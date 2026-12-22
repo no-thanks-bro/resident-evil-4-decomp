@@ -20,7 +20,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F11 | lane 4 | F4, F6 | modules partly in C++ |
 | M1 | lane 1 | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
-| M3 | lane 6 | F6 | the PS2 system units |
+| M3 | done | F6 | the PS2 system units |
 
 F1, F2 and F3 start together (three lanes). The checks themselves are still being finished in this
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
@@ -49,12 +49,6 @@ line `apart:` of `tools/progress.py` also appears in the landing line and in `RE
 `tools/progress_svg.py`), with a plain sentence that these functions are vector assembly in the original too and
 are not part of the main number. The main number and its total stay as they are.
 
-### Part M3: the PS2 system units
-`ps2os`, `ps2scheduler`, `ps2_dma`, `ps2init`, `ps2ot`, `ps2vi`, `ps2gif`, `ps2global`, `ps2vif1`, then `ps2gx`,
-`ps2pad`, `ps2dvd`. Mostly `-O2`, some on weak evidence: correct `opt` in `config/units.csv` by what matches. Sony
-library functions and structures get their public names and types, in one header each. System control
-instructions (`sync`, `ei`, `di`) follow the rule for vector code: small named inlines in one header.
-
 ## Gate before the mass work
 
 All of F1–F11 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
@@ -81,6 +75,7 @@ parked and the unit goes on.
 | C10 | open | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
 | C11 | open | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | lane 2 | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
+| C13 | lane 6 | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
 
 Later: the 60 larger units, one or two to a part, and the module files after F8 (`wep…`, `pl…`, then the
 `em10` family, stages, `sscrn`).

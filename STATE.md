@@ -1,7 +1,7 @@
 # State
 
 **Where we are: 0.867% in matching C/C++ (292 functions, 2026-12-22 late evening). F1-F7, F9, F10 done,
-`cselib` complete. Running: `process/queue.md`, M1, C12, C1, F11, C5, M3, F8, C7, C4, C8 in lanes 1 to 10. Then
+`cselib` complete. Running: `process/queue.md`, M1, C12, C1, F11, C5, C13, F8, C7, C4, C8 in lanes 1 to 10. Then
 the open parts of phase 1, and the module files as soon as F8 has shown what a near-copy costs.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -43,6 +43,10 @@ the open parts of phase 1, and the module files as soon as F8 has shown what a n
   used inline assembly helpers. Allowed only as small named helpers (`include/vu0math.h`,
   `vu0packet.h`; 11 of them explain 929 of 969 such functions). 12 functions that are nothing
   else are in neither side of the main number, but reported apart: asm never counts as done.
+- **Asm of ordinary instructions is not allowed**, even where the original very probably had it: the
+  helper `sd, sd, addiu` for packets (20 functions, `process/parked/ps2_dma/`). The functions stay
+  parked and uncounted unless the user allows it. `include/eectrl.h` holds five system control helpers
+  with fixed text; two contain the loop around such an instruction.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
 ## Approvals by the user
