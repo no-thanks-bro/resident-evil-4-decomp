@@ -773,12 +773,12 @@ void getBoundingBox(cModelData* data, cBoundingBox* box)
 {
     cBoundingBox* src = (cBoundingBox*)((u32)data + data->field_0x28);
 
-    box->field_0x00.x = src->field_0x00.x;
-    box->field_0x00.y = src->field_0x00.y;
-    box->field_0x00.z = src->field_0x00.z;
-    box->field_0x10.x = src->field_0x10.x;
-    box->field_0x10.y = src->field_0x10.y;
-    box->field_0x10.z = src->field_0x10.z;
+    box->center.x = src->center.x;
+    box->center.y = src->center.y;
+    box->center.z = src->center.z;
+    box->size.x = src->size.x;
+    box->size.y = src->size.y;
+    box->size.z = src->size.z;
 }
 
 cPartsMgr::cPartsMgr() : cManager<cParts>(sizeof(cParts), 0)

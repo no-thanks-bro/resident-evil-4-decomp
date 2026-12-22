@@ -141,10 +141,10 @@ cObj* SetObj18(u32 model, u32 tpl, tagVec* pos, tagVec* ang, OBJ18_TYPE type)
     Vec offset;
     cModelInfo* info = obj->model_info;
     cBoundingBox* box = &info->bounding_box;
-    size.x = box->field_0x10.x;
-    size.y = box->field_0x10.y;
-    size.z = box->field_0x10.z;
-    PSVECSubtract(&info->bounding_box.field_0x00, &obj->parts->pos, &offset);
+    size.x = box->size.x;
+    size.y = box->size.y;
+    size.z = box->size.z;
+    PSVECSubtract(&info->bounding_box.center, &obj->parts->pos, &offset);
     obj->light_info.init2(2, 1, &offset, &size, light);
     if (pos) {
         obj->pos = *pos;

@@ -2,6 +2,7 @@
 #define EXAMINE_H
 
 #include "types.h"
+#include "camera.h"
 
 class cLight;
 class IDSystem;
@@ -37,5 +38,7 @@ public:
     void quit();
     void reset();
 };
+
+extern CAMERA itemCamera; /* the camera that shows the item */
 
 #endif

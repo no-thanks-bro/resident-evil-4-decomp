@@ -40,9 +40,8 @@ struct TEXBLEND_TBL {
 };
 
 struct cBoundingBox {
-    Vec field_0x00;                  /* 0x00 ? */
-    Vec field_0x10;                  /* 0x10 ? */
-    /* size 0x20 or more */
+    Vec center;
+    Vec size;                        /* 0x10 */
 };
 
 struct cModelData {
@@ -114,10 +113,7 @@ public:
     TEXPalette* tex_palette;         /* 0x10 */
     cModelInfo* next_info;           /* 0x14 */
     _GXColor color;                  /* 0x18 */
-    u8 field_0x1c;                   /* 0x1C ? */
-    u8 field_0x1d;                   /* 0x1D */
-    u8 field_0x1e;                   /* 0x1E */
-    u8 field_0x1f;                   /* 0x1F */
+    _GXColor color2;                 /* 0x1C */
     MODEL_MATERIAL* field_0x20;      /* 0x20 */
     u32 shape_data;                  /* 0x24: a motion file, for ShapeMove() */
     s32 field_0x28;                  /* 0x28 */

@@ -25,6 +25,17 @@ struct SCREEN {
 
 extern SCREEN Screen;
 
+/* How the picture is made; the fields of a GXRenderModeObj */
+struct RENDER_MODE {
+    u32 vi_mode;    /* 0x00 */
+    u16 fb_width;   /* 0x04 */
+    u16 efb_height; /* 0x06 */
+    u16 xfb_height; /* 0x08 */
+    u8 field_0x0a[0x3A];
+};
+
+extern RENDER_MODE Rmode;
+
 void ScreenGXSet();
 void ScreenReSize(int, int);
 void SetScreenMode();

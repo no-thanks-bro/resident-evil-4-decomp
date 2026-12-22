@@ -11,7 +11,9 @@ class cObj;
 
 class cObj : public cModel {
 public:
-    u8 field_0x3e0[0x10];            /* 0x3E0 */
+    u8 field_0x3e0[0x4];             /* 0x3E0 */
+    s32 smd_no;                      /* 0x3E4: the call of SmdSetup it comes from, -1 = none, -2 = new */
+    u8 field_0x3e8[0x8];             /* 0x3E8 */
     /* size 0x3F0 or more */
 
     cObj();

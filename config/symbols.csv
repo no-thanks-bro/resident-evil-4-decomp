@@ -217,3 +217,8 @@ main,0x321e10,item_r1_tbl
 main,0x322088,switch_r1_tbl
 main,0x322098,torch_r0_tbl
 main,0x3220a8,torch_r1_tbl
+main,0x2752b0,initObj__FP4cObj
+main,0x275330,setupObj__Fi
+main,0x2754c8,setObj__FP7cObjScrP8SMD_WORK
+main,0x275838,setSmx__FP7cObjScri
+main,0x2758a0,setSmxData__FP7cObjScrP8SMX_DATA

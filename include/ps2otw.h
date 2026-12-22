@@ -23,12 +23,12 @@ public:
     void Init();
     void OtReset();
     void ClearOt(OT_TYPE);
-    void Render();
+    static void Render();
     int Capacity(OT_TYPE);
     void Open();
     void Close();
     void Append(void*, void (*)(void*), OT_TYPE, u16);
-    void ExecOt(OT_TYPE);
+    static void ExecOt(OT_TYPE);
     void InsEND();
     void InsCLT(const TEXHeader*);
     void InsCLTNonTexture(const TEXHeader*, int);

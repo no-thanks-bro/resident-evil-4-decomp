@@ -21,6 +21,12 @@ struct OBJ_SWING {
     float base_z;  /* 0x30 */
 };
 
+/* The work as the file of the room gives it */
+struct OBJ_SCR_WORK {
+    u32 field_0x00[0x1D];
+    _GXColor color; /* 0x74 */
+};
+
 class cObjScr : public cObj {
 public:
     union {
@@ -29,9 +35,10 @@ public:
             u8 flag;         /* 0x400: 0x1 = turns the first part, not the model */
         } rotate;
         OBJ_SWING swing;     /* 0x3F0 */
+        OBJ_SCR_WORK work;   /* 0x3F0 */
     };
-    u8 field_0x430[0xB8];    /* 0x430 */
-    u8 field_0x4e8;          /* 0x4E8 */
+    u8 field_0x470[0x78];    /* 0x470 */
+    u8 field_0x4e8;          /* 0x4E8: 0x1, 0x4 = the next object belongs to the same group */
     void (*callback)(cObjScr*); /* 0x4EC */
 
     cObjScr();

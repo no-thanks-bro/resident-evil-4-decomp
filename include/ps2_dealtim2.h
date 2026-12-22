@@ -28,7 +28,7 @@ struct TEXHeader {
 /* A texture file: its pictures */
 struct TEXPalette {
     u8 field_0x00[4];
-    u16 num;                         /* 0x04 */
+    u32 num;                         /* 0x04 */
     TEXHeader* header;               /* 0x08 */
 };
 
