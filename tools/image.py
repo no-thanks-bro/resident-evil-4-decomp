@@ -23,10 +23,12 @@ so its targets are exact; pairing a %hi with its %lo follows the registers. main
 targets are recovered from jal/j, lui+addiu/load/store and gp-relative accesses, and are a guess where
 a constant happens to look like an address. relocs(func) gives (offset, 'R_MIPS_26|HI16|LO16|GPREL16|32',
 name or address, addend). A target inside the image without a name is given as a number.
-Parsed images are cached in build/image_cache (keyed by the file and this script).
+Parsed images are cached in build/image_cache (keyed by the contents of the file and of this script).
 """
 import bisect
+import functools
 import glob
+import hashlib
 import os
 import pickle
 import re
@@ -654,12 +656,22 @@ class Image:
 _loaded = {}
 
 
+@functools.lru_cache(None)
+def own_hash():
+    with open(os.path.abspath(__file__), 'rb') as f:
+        return hashlib.sha1(f.read()).hexdigest()
+
+
+def cached(name):
+    """Is there a parsed image in the cache (current or not)?"""
+    return os.path.exists(os.path.join(CACHE, name + '.pkl'))
+
+
 def load(name):
     if name in _loaded:
         return _loaded[name]
     img = Image(name)
-    st = os.stat(img.path)
-    key = (st.st_size, int(st.st_mtime), int(os.stat(os.path.abspath(__file__)).st_mtime))
+    key = (hashlib.sha1(img.data).hexdigest(), own_hash())
     pk = os.path.join(CACHE, name + '.pkl')
     attrs = ('bias', 'gp', 'header', 'sections', 'reloc_at', 'bounds', 'stats', 'tables', 'residue')
     try:

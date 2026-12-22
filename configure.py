@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Write build.ninja and everything it needs. Then `ninja` rebuilds the game's files in build/out/.
 
-    tools/dk.sh python3 configure.py && tools/dk.sh ninja        (always both: see fresh())
+    tools/dk.sh python3 configure.py && tools/dk.sh ninja        (configure.py after a new or removed file)
+
+Both work in build/tree/, the build's own copy of the source: see tools/tree.py.
 
 One object per source file of the game (config/units.csv, in link order):
   src/<unit>.cpp or .c when it exists, compiled by tools/cc.py (config/compiler.json), then without
@@ -12,11 +14,11 @@ The linker script gives every unit its original address in every section, so tha
 wrong size shows up at its own place and does not move the others.
 The loadable modules (disc/modules/*.rel) are built the same way by tools/modbuild.py.
 """
+import concurrent.futures as cf
 import json
 import os
 import re
 import sys
-import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -24,6 +26,7 @@ import deadstrip  # noqa: E402
 import image as im  # noqa: E402
 import modbuild  # noqa: E402
 import split  # noqa: E402
+import tree  # noqa: E402
 
 AS = 'mips-ps2-decompals-as -EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -I include -I .'
 LD = 'mips-ps2-decompals-ld -EL'
@@ -67,39 +70,6 @@ def write(path, text, always=False):
                 return
     with open(p, 'w', encoding='utf-8', newline='\n') as f:
         f.write(text)
-
-
-def next_second():
-    """In ns. A time set on a file of the host keeps only whole seconds, so it is rounded up."""
-    return (time.time_ns() // 10 ** 9 + 1) * 10 ** 9
-
-
-def fresh():
-    """Give every source file that was changed since the last run the present time.
-
-    src/, include/, config/ and tools/ are on the host, whose clock can be behind the one of the container
-    where build/ is. An edit right after a build would look older than the build, and ninja would skip it."""
-    p = os.path.join(ROOT, 'build', 'seen.json')
-    old = {}
-    if os.path.exists(p):
-        with open(p) as f:
-            old = json.load(f)
-    seen, now = {}, next_second()
-    files = [os.path.join(ROOT, 'configure.py')]
-    for top in ('src', 'include', 'config', 'tools'):
-        for d, dirs, names in os.walk(os.path.join(ROOT, top)):
-            dirs[:] = [x for x in dirs if x not in ('compilers', '__pycache__')]
-            files += [os.path.join(d, n) for n in names]
-    for f in files:
-        st = os.stat(f)
-        k = os.path.relpath(f, ROOT)
-        if old and old.get(k) != [st.st_size, st.st_mtime_ns]:
-            os.utime(f, ns=(now, now))
-            st = os.stat(f)
-        seen[k] = [st.st_size, st.st_mtime_ns]
-    os.makedirs(os.path.dirname(p), exist_ok=True)
-    with open(p, 'w') as f:
-        json.dump(seen, f)
 
 
 def source(unit):
@@ -177,18 +147,26 @@ def linker_script(m, table, objs, data, provide):
     return '\n'.join(w) + '\n'
 
 
+def parse(name):
+    im.load(name)
+
+
 def main():
-    fresh()
+    if not tree.inside():
+        tree.run(['python3', 'configure.py'])
     split.split()
+    with cf.ProcessPoolExecutor(8) as ex:           # the parsed images, where build/image_cache lacks them
+        list(ex.map(parse, [n for n in im.names() if not im.cached(n)]))
     m, table = im.load('main'), split.units()
-    n = [RULES]
+    n = [RULES, 'build cc_needs: phony tools/cc.py tools/ps2as.py config/compiler.json config/functions.csv ' + ' '.join(
+        f for c in tree.compilers(ROOT) for f in tree.listing(ROOT, 'tools/compilers/' + c))]
     objs, data, manifest = {}, {}, []       # data: units whose data comes from the game's file
     for u, d in table:
         src = source(u)
         if src:
             objs[u] = 'build/src/%s.o' % u
-            n.append('build build/cc/%s.o: cc %s | tools/cc.py tools/ps2as.py config/compiler.json config/units.csv' % (u, src))
-            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py asm/units.json config/symbols.csv\n  unit = %s\n  partial = %s' % (
+            n.append('build build/cc/%s.o: cc %s | cc_needs config/units.csv' % (u, src))
+            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py tools/mkrel.py tools/image.py asm/units.json config/symbols.csv\n  unit = %s\n  partial = %s' % (
                 objs[u], u, u, '--partial' if deadstrip.partial(src) else ''))
             if deadstrip.partial(src):
                 data[u] = 'build/asm/%s.data.o' % u
@@ -213,8 +191,6 @@ def main():
     n.append('build build.ninja: configure | configure.py tools/split.py tools/image.py tools/modbuild.py '
              'config/units.csv config/sections.csv config/module_sections.csv config/symbols.csv')
     write('build.ninja', '\n'.join(n) + '\n', always=True)
-    now = next_second()                             # its time must not be older than its inputs
-    os.utime(os.path.join(ROOT, 'build.ninja'), ns=(now, now))
     write('build/manifest.json', json.dumps({'units': manifest}, indent=1) + '\n')
     print('configure: %d units and %d modules, %d sources in src/ (%d not complete)' % (
         len(table), len(modbuild.tables()), len(manifest),

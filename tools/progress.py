@@ -48,15 +48,14 @@ def ref(image, addr):
 
 
 def tool_version():
+    """Part of every key: what is compared, and how, is decided by the tools and the tables."""
     h = hashlib.sha1()
-    for f in ("objcmp.py", "wall.py", "image.py", "try.py", "progress.py", "split.py"):
-        with open(os.path.join(ROOT, "tools", f), "rb") as fh:
-            h.update(fh.read())
-    for f in ("functions.csv", "symbols.csv", "units.csv"):
-        p = os.path.join(ROOT, "config", f)
-        if os.path.exists(p):
-            with open(p, "rb") as fh:
-                h.update(fh.read())
+    for d, end in (("tools", ".py"), ("config", "")):
+        for f in sorted(os.listdir(os.path.join(ROOT, d))):
+            p = os.path.join(ROOT, d, f)
+            if f.endswith(end) and os.path.isfile(p):
+                with open(p, "rb") as fh:
+                    h.update(f.encode() + b"\0" + hashlib.sha1(fh.read()).digest())
     return h.hexdigest()[:16]
 
 

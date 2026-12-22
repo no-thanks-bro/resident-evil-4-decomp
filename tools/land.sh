@@ -51,8 +51,10 @@ case "$branch" in lane/*) ;; *) no "this folder is on '$branch', not on a lane b
 check() { out="$(tools/verify.sh 2>&1)"; rc=$?; echo "$out" | tail -25; [ $rc -eq 0 ]; }
 git add -A
 if ! git diff --cached --quiet; then
+    tree="$(git write-tree)"
     check || no "the check failed in the lane"
-    git add -A; msgargs "$what"
+    git add -A; [ "$(git write-tree)" = "$tree" ] || no "files were changed during the check; run it again"
+    msgargs "$what"
     git commit -q "${ARGS[@]}" || no "git commit failed (a PERSONAL CHECK FAIL names the file and line)"
 fi
 [ "$(git rev-list --count main..HEAD)" -gt 0 ] || no "nothing to land"

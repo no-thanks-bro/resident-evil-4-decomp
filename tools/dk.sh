@@ -15,6 +15,8 @@
 #    (tools/dk.sh cat build/x.map), not to host tools.
 #  - disc/ and tools/compilers/ exist once, in the main folder, and are mounted read-only
 #    into the lanes.
+#  - `ninja` and configure.py work in build/tree/, a copy of the source on the fast side that
+#    tools/tree.py brings up to date first; verify.sh does the same.
 #  - stdin is closed unless -i is given, and every command has a time limit, so that a
 #    command that waits for input can never hang a lane.
 #
@@ -32,6 +34,7 @@ host() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else print
 
 STDIN=()
 case "${1:-}" in
+ninja)      set -- python3 /work/tools/tree.py "$@" ;;      # the build works on its own copy of the source
 --build)    shift; exec docker build -t "$IMAGE" -f "$(host "$ROOT/docker/Dockerfile")" "$@" "$(host "$ROOT/docker")" ;;
 --ps)       exec docker ps -a --filter name='^re4-' --format '{{.Names}}\t{{.Status}}' ;;
 --reset)    docker rm -f "$NAME" >/dev/null 2>&1 || true
@@ -39,7 +42,7 @@ case "${1:-}" in
             echo "container $NAME removed"; exit 0 ;;
 --versions) set -- cat /opt/toolchain-versions.txt ;;
 -i)         shift; STDIN=(-i) ;;
--h|--help|"") sed -n '2,24p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+-h|--help|"") sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
 esac
 
 start() {

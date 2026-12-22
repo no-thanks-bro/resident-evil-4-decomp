@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py, progress.py, check_rules.py and deadstrip.py without a game
+"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py, progress.py, check_rules.py, deadstrip.py and tree.py without a game
 compiler: about ten real functions are turned back into assembly source, go through the
 `selftest` profile and must match; then each is broken on purpose and the class must be right.
 
@@ -7,6 +7,7 @@ compiler: about ten real functions are turned back into assembly source, go thro
 
 Everything it writes is under build/selftest/ (never tracked: it holds game code).
 """
+import hashlib
 import importlib
 import json
 import os
@@ -119,9 +120,109 @@ def main():
     try_ = importlib.import_module("try")
     code = Functions(image, objcmp, wall)
     code.run(try_, cc)
+    copy_of_the_source()
+    build()
     print("%d checks, %d failed, %.1f s" % (sum(COUNT), COUNT[1], time.time() - t0))
     print("SELFTEST FAILED" if COUNT[1] else "SELFTEST OK")
     return 1 if COUNT[1] else 0
+
+
+def put(root, name, text, like=None):
+    """Write a file; with like (an os.stat), it keeps that time, so that only its contents tell the change."""
+    p = os.path.join(root, name)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, "w") as f:
+        f.write(text)
+    if like:
+        os.utime(p, ns=(like.st_atime_ns, like.st_mtime_ns))
+    return os.stat(p)
+
+
+def copy_of_the_source():
+    """tools/tree.py: the copy that is built follows every change of the source, seen by content alone."""
+    import tree
+    a, b = os.path.join(WORK, "tree_from"), os.path.join(WORK, "tree_to")
+    conf = json.dumps({"default": "p", "profiles": {"p": {"path": "ours"}, "q": {"path": "other"}}, "units": {}})
+    files = {"configure.py": "x = 1\n", "src/a.cpp": "int a;\n", "src/modules/m.cpp": "int m;\n", "include/a.h": "#define A 1\n",
+             "tools/t.py": "V = 1\n", "tools/__pycache__/t.pyc": "-", "config/compiler.json": conf, "disc/G": "game",
+             "tools/compilers/ours/cc1": "one", "tools/compilers/other/cc1": "two",
+             "config/checksums.sha1": hashlib.sha1(b"game").hexdigest() + "  G\n"}
+    st = {n: put(a, n, t) for n, t in files.items()}
+    first = tree.sync(a, b)
+    check("tree.py: a new copy", os.path.exists(os.path.join(b, "disc/G")) and "tools/compilers/ours/cc1" in first and "src/modules/m.cpp" in first
+          and not [n for n in first if "other" in n or "pycache" in n], first)
+    check("tree.py: nothing changed", tree.sync(a, b) == [])
+    for what, n, text in (("a header", "include/a.h", "#define A 2\n"), ("a source", "src/a.cpp", "int b;\n"),
+                          ("the compiler", "tools/compilers/ours/cc1", "ONE"),
+                          ("a compiler setting", "config/compiler.json", conf.replace('"units"', '"UNITS"'))):
+        before = os.stat(os.path.join(b, n)).st_mtime_ns
+        put(a, n, text, st[n])
+        got = tree.sync(a, b)
+        check("tree.py: %s changed, same size and time" % what, got == [n] and tree.read(os.path.join(b, n)) == text.encode()
+              and os.stat(os.path.join(b, n)).st_mtime_ns > before, got)
+    value = [sys.executable, "-c", "import sys; sys.path.insert(0, %r); import t; print(t.V)" % os.path.join(b, "tools")]
+    run = [subprocess.run(value, capture_output=True, text=True).stdout.strip()]
+    put(a, "tools/t.py", "V = 2\n", st["tools/t.py"])
+    old = os.stat(os.path.join(b, "tools/t.py"))
+    tree.sync(a, b)
+    os.utime(os.path.join(b, "tools/t.py"), ns=(old.st_atime_ns, old.st_mtime_ns))
+    run.append(subprocess.run(value, capture_output=True, text=True).stdout.strip())
+    check("tree.py: a changed tool runs in its new form", run == ["1", "2"], run)
+    for n in ("src/a.cpp", "disc/G"):
+        x = tree.read(os.path.join(b, n))
+        put(b, n, "oops")
+        tree.sync(a, b)
+        check("tree.py: a damaged copy is repaired: " + n, tree.read(os.path.join(b, n)) == x)
+    os.remove(os.path.join(a, "src/modules/m.cpp"))
+    check("tree.py: a removed file", tree.sync(a, b) == ["src/modules/m.cpp"] and not os.path.exists(os.path.join(b, "src/modules/m.cpp")))
+    put(a, "disc/G", "lame")
+    put(b, "disc/G", "lame")
+    try:
+        tree.sync(a, b)
+        check("tree.py: a wrong file of the disc is an error", False)
+    except SystemExit as e:
+        check("tree.py: a wrong file of the disc is an error", "disc/G" in str(e), e)
+
+
+def build():
+    """The real build: what a change makes it do again (ninja -n), and that a damaged file is found."""
+    import tree
+    if subprocess.run([sys.executable, "tools/tree.py", "bash", "-c", "python3 configure.py && ninja"], cwd=ROOT, capture_output=True).returncode:
+        return check("the build", False, "it fails: run tools/verify.sh")
+    root = os.path.join(ROOT, "build", "tree")
+    tree.lock()
+
+    def sh(*cmd):
+        p = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+        return p.returncode, p.stdout
+    check("build: nothing to do", "no work to do" in sh("ninja", "-n")[1])
+    with open(os.path.join(root, "build/manifest.json")) as f:
+        jobs = sum(len(u["images"]) for u in json.load(f)["units"])
+    for n, least in (("tools/cc.py", jobs), ("tools/ps2as.py", jobs), ("config/compiler.json", jobs), ("tools/deadstrip.py", jobs),
+                     ("tools/mkrel.py", 135), ("include/include_asm.h", 1), ("tools/image.py", 1), ("config/functions.csv", jobs),
+                     (tree.listing(root, "tools/compilers")[0], jobs)):
+        p = os.path.join(root, n)
+        st = os.stat(p)
+        os.utime(p)
+        got = sh("ninja", "-n")[1].count("\n")
+        os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
+        check("build: a change of %s is seen" % n, got >= least, "%d steps, expected %d" % (got, least))
+    check("build: as before", "no work to do" in sh("ninja", "-n")[1])
+    for n in ("build/out/modules/em10.rel", "build/out/SLUS_211.34"):
+        p = os.path.join(root, n)
+        with open(p, "r+b") as f:
+            f.seek(0x1000)
+            x = f.read(1)
+            f.seek(0x1000)
+            f.write(bytes([x[0] ^ 1]))
+        e, o = sh("python3", "tools/check_files.py")
+        check("check_files.py: a damaged output: " + n, e == 1 and "WRONG " + n[10:] in o, o)
+        os.remove(p)
+        e, o = sh("python3", "tools/check_files.py")
+        check("check_files.py: a missing output: " + n, e == 1 and "MISSING " + n[10:] in o, o)
+    sh("ninja")
+    e, o = sh("python3", "tools/check_files.py")
+    check("build: a missing output is made again", e == 0, o)
 
 
 class Functions:

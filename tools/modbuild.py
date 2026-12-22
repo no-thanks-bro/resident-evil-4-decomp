@@ -150,7 +150,7 @@ def ninja(write, manifest):
                 part = deadstrip.partial(src)
                 here[u] = 'part' if part else 'src'
                 obj = 'build/cc/modules/%s/%s.o' % (m, u)
-                n.append('build %s: modcc %s | tools/cc.py tools/ps2as.py config/compiler.json\n  module = %s' % (obj, src, m))
+                n.append('build %s: modcc %s | cc_needs\n  module = %s' % (obj, src, m))
                 n.append('build %s: modstrip %s | %s build/modules/%s.units\n  module = %s\n  unit = %s\n  partial = %s' % (
                     objs[u], obj, helpers, m, m, u, '--partial' if part else ''))
                 files = [asm_file(m, u, s) for s in SECTIONS if s in d and s != '.text'] if part else []
