@@ -12,10 +12,10 @@ public:
     virtual void move();
 };
 
-int GetCtrlCtrl11();
-int Ctrl11SetSe(cCtrl*, cEm*, short, u8, u8);
-int Ctrl11SetSe2(cCtrl*, cEm*, short, u8, u8, u16);
-int Ctrl11StopAndSetSe(cCtrl*, cEm*, short, u8, u8);
-int Ctrl11SetSeEm38(cCtrl*, cEm*, u8);
+cCtrl* GetCtrlCtrl11();
+int Ctrl11SetSe(cCtrl* ctrl, cEm* em, s16 time, u8 se, u8 no);
+int Ctrl11SetSe2(cCtrl* ctrl, cEm* em, s16 time, u8 se, u8 no, u16 bank);
+int Ctrl11StopAndSetSe(cCtrl* ctrl, cEm* em, s16 time, u8 se, u8 no);
+int Ctrl11SetSeEm38(cCtrl* ctrl, cEm* em, u8 se);
 
 #endif

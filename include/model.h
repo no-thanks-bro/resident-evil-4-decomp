@@ -4,6 +4,7 @@
 #include "types.h"
 #include "coord.h"
 #include "manager.h"
+#include "ps2otw.h"
 #include "vec.h"
 #include "unit.h"
 
@@ -25,6 +26,16 @@ struct cModelData {
 
 class cModel : public cCoord {
 public:
+    cParts* parts;            /* 0x110 */
+    u32 field_0x114;          /* 0x114 */
+    u8 r_no[4];               /* 0x118: which step of move() */
+    u8 id;                    /* 0x11C */
+    u8 field_0x11d[0x39];     /* 0x11D */
+    u8 field_0x156;           /* 0x156 */
+    u8 field_0x157[0x265];    /* 0x157 */
+    OTW otw;                  /* 0x3BC */
+    u8 field_0x3d4[0xC];      /* 0x3D4 */
+
     cModel();
     virtual void matUpdate();
     virtual void move() {}
@@ -81,9 +92,6 @@ public:
 
 class cParts : public cCoord {
 public:
-    u8 field_0x0c[0x84]; /* 0x0C */
-    Vec world;           /* 0x90 */
-
     cParts();
 };
 

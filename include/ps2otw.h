@@ -10,8 +10,13 @@ struct tagVec;
 
 enum OT_TYPE { OT_TYPE_0 };
 
-class OTW : public PS2GIF, public PS2VIF1 {
+class OTW : public PS2VIF1, public PS2GIF {
 public:
+    u32 vif1_start; /* 0x08 */
+    u32 vif1_ptr;   /* 0x0C */
+    u32 gif_start;  /* 0x10 */
+    u32 gif_ptr;    /* 0x14 */
+
     OTW();
     virtual ~OTW();
 

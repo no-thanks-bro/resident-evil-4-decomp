@@ -20,6 +20,10 @@ public:
 
 class cCtrl : public cUnit {
 public:
+    u8 id;             /* 0x0C */
+    u8 field_0x0d[7];  /* 0x0D */
+    u8 work[0x200];    /* 0x14: for the functions of this kind */
+
     virtual void move();
     virtual void trans();
 };
@@ -35,5 +39,7 @@ public:
 class cCtrl10 : public cCtrl {
 public:
 };
+
+extern cCtrlMgr CtrlMgr;
 
 #endif

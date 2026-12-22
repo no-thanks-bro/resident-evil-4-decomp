@@ -13,12 +13,12 @@ public:
     T* active;      /* 0x10: first unit of the list */
     int field_0x14; /* 0x14 */
 
-    cManager(u32 unit_size, u8 destroy_type) : array(0), num(0), size(unit_size), type(destroy_type), active(0) {}
+    cManager(u32 unit_size, u8 destroy_type);
     virtual ~cManager() {}
     virtual void* memAlloc(u32 bytes) = 0;
     virtual void memFree(void* p) = 0;
     virtual void memClear(void* p, u32 bytes) = 0;
-    virtual void log(char*, ...) {}
+    virtual void log(char* format, ...) {}
     virtual void destroy(T* unit);
     virtual int construct(T* unit, u32 id) = 0;
 
@@ -26,6 +26,13 @@ public:
     {
         u32 offset = size * no;
         return (T*)((u32)array + offset);
+    }
+    T* at(u32 no)
+    {
+        if (no >= num) {
+            return 0;
+        }
+        return fastAt(no);
     }
     T* getActiveWork() { return active; }
     T* getNext(T* unit) { return (T*)unit->getNext(); }
@@ -47,6 +54,11 @@ public:
     void beginEvent(u32 no);
     void endEvent(u32 no);
 };
+
+template <class T> cManager<T>::cManager(u32 unit_size, u8 destroy_type)
+    : array(0), num(0), size(unit_size), type(destroy_type), active(0)
+{
+}
 
 template <class T> inline void cManager<T>::addListFront(T* unit)
 {
@@ -199,7 +211,7 @@ template <class T> T* cManager<T>::getPrevWork(T* unit)
     return prev;
 }
 
-template <class T> void cManager<T>::destroy(T* unit)
+template <class T> inline void cManager<T>::destroy(T* unit)
 {
     if ((u32)unit < 0x100000 || (u32)unit > 0x7FFFFFF) {
         return;

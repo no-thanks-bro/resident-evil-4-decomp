@@ -9,6 +9,9 @@ Format: `[class] symptom in the asm -> what to write (function that proved it)`
 
 ## calls
 
+- [flow] a loop with its test at the top and `b` at the end -> the test calls an inline function: `i < getArrayNum()`; `i < num`
+  gives a test at the end (cMapMgr::move). Write the plain `for`, not a `while` with `i++` in the middle (construct, room).
+
 - [calls] the same call twice in both arms of an if, ours only once -> assign to a variable in both arms and `return p;` after it; `return f();` in each arm is merged (mem_alloc)
 
 ## flow
@@ -45,6 +48,11 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [order] two constants or an `ori` one place off -> swap the two independent assignments in the source (temp_mem_alloc); a structure filled with constants: its first loaded constant is the first statement (SystemMemInit)
 
 ## data, virtual tables, static objects
+
+- [data] inline functions of a unit come out in another order (`deadstrip`: "function N is X in the game") -> the order of the class
+  definitions: the unit class stands before its manager, `class cMap` then `class cMapMgr` (map_obj). A template member that comes
+  before the static constructor is not `inline`, one behind it is.
+- [data] a varargs function saves one register too many -> give the last parameter a name, `log(char* format, ...)` (cManager<T>::log)
 
 - [data] variables with values stand in `.data`, and `static` ones without in `.bss`, in the order of their definitions (ps2os)
 
