@@ -1,15 +1,35 @@
 #include "ps2gif.h"
-#include "include_asm.h"
+#include "new.h"
 
-INCLUDE_ASM(__6PS2GIF);
+#define PACKET_SIZE 0x40
 
-INCLUDE_ASM(_$_6PS2GIF);
+u128* PS2GIF::packet_buff;
+u128* PS2GIF::gif_packet_buff[2];
+u128* PS2GIF::nose_gif;
+u128* PS2GIF::tail_gif;
 
-INCLUDE_ASM(GIFInit__6PS2GIF);
+PS2GIF::PS2GIF()
+{
+}
 
-INCLUDE_ASM(GetGIFBuff__6PS2GIF);
+PS2GIF::~PS2GIF()
+{
+}
 
-INCLUDE_ASM(SetGIFBuff__6PS2GIFPUx);
+void PS2GIF::GIFInit()
+{
+    packet_buff = new u128[PACKET_SIZE * 2];
+    gif_packet_buff[0] = packet_buff;
+    gif_packet_buff[1] = packet_buff + PACKET_SIZE;
+    nose_gif = tail_gif = gif_packet_buff[0];
+}
 
-/* inline functions */
-INCLUDE_ASM(__tf6PS2GIF);
+u128* PS2GIF::GetGIFBuff()
+{
+    return tail_gif;
+}
+
+void PS2GIF::SetGIFBuff(u128* p)
+{
+    tail_gif = p;
+}

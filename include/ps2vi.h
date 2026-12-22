@@ -8,8 +8,8 @@ extern "C" {
 void VIWaitForRetrace();
 void VIInit();
 void VIFlush();
-void VIConfigure();
-void VISetBlack();
+void VIConfigure(void* mode);
+void VISetBlack(int black);
 }
 
 #endif

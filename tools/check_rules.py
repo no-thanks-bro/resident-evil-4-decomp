@@ -7,6 +7,9 @@ FAIL (nothing lands):
   - asm. `asm` stands only
       in include/include_asm.h (the macros for functions that are not written yet);
       in include/vu0*.h, inside an `inline` function;
+      in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
+      listed there. These are the only places of the game with system control instructions, which the
+      compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
       code. It has one asm statement and no control flow, and in the game at least 85% of its
       instructions are vector or 128-bit ones. tools/progress.py reports these functions apart.
@@ -38,6 +41,14 @@ STEP = re.compile(r"addiu\s+(%\d),\s*\1,\s*(\d+)$")
 LOOP = {"add", "addi", "beqz", "bnez", "b"}
 OPERAND = re.compile(r"(?:%\d|-?(?:0x[0-9a-fA-F]+|\d+)|\$?(?:vf|vi)\d+[xyzw]*|\$\d+|ACC|Q|I|R"
                      r"|(?:-?(?:0x[0-9a-fA-F]+|\d+))?\((?:%\d|\$\d+)\))$")
+CONTROL_FILE = "include/eectrl.h"
+CONTROL = {
+    "SyncL": "sync",
+    "SyncP": "sync.p",
+    "ExitHandler": "sync; ei",
+    "WaitDma": "bc0t 1f; 0:; nop; nop; nop; nop; bc0f 0b; nop; 1:",
+    "WaitVu1": "0:; cfc2 $6, $vi29; andi $2, $6, 0x100; nop; nop; nop; nop; bnez $2, 0b; nop",
+}
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
 RAW = re.compile(r"\.(word|byte|half|dword|incbin)\b", re.I)
@@ -85,6 +96,21 @@ def functions(code):
             head = i + 1
         i += 1
     return out
+
+
+def control_bad(text, code, m, name):
+    """The same for include/eectrl.h: the text must be the one of the list."""
+    k = code.find("(", m.end())
+    if name not in CONTROL:
+        return "%s is not one of the control functions" % name
+    if k < 0 or code[m.end():k].strip() not in ("", "volatile", "__volatile__"):
+        return "not an asm statement"
+    part = blank(text[k + 1:closing(code, k)], False)
+    x = re.match(r'\s*((?:"(?:\\.|[^"\\])*"\s*)+)(?::\s*:\s*:\s*"\$\d+"(?:\s*,\s*"\$\d+")*\s*)?$', part)
+    lines = "".join(re.findall(r'"((?:\\.|[^"\\])*)"', x.group(1))).split("\\n") if x else []
+    if "; ".join(re.sub(r"\s+", " ", y.strip()) for y in lines) != CONTROL[name]:
+        return "%s has other instructions than its entry in CONTROL" % name
+    return ""
 
 
 def asm_bad(text, code, m, loop):
@@ -168,6 +194,13 @@ def check_asm(rel, text, listed):
         f = next((f for f in funcs if f[2] < m.start() < f[3]), None)
         if not f:
             yield at + "asm outside of a function"
+            continue
+        if rel == CONTROL_FILE:
+            w = control_bad(text, code, m, f[0])
+            if not re.search(r"\binline\b", code[f[1]:f[2]]):
+                w = "%s is not an inline function" % f[0]
+            if w:
+                yield at + w
             continue
         if HELPERS.match(rel):
             if not re.search(r"\binline\b", code[f[1]:f[2]]):

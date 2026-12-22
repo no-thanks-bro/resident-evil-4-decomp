@@ -5,8 +5,6 @@
 
 #include "types.h"
 
-typedef unsigned int u128 __attribute__((mode(TI)));
-
 /* Two doublewords, the lower one first: a GIF tag, or a value and its register number. */
 inline void PutQuad(u128 *&p, u64 lo, u64 hi)
 {

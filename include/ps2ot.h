@@ -3,15 +3,29 @@
 
 #include "types.h"
 
+/* One entry of an ordering table: a function to call with its data. They are linked. */
+struct OT_ENTRY {
+    void* data;
+    void (*func)(void*); /* 0x4 */
+    OT_ENTRY* next;      /* 0x8 */
+    u32 field_0x0c;
+};
+
+/* An ordering table: the drawing functions of a frame by depth. */
 class PS2OT {
 public:
-    int create(u32);
+    enum { ENTRY_NUM = 0x2000 };
+
+    OT_ENTRY* m_ot;
+    u32 m_size; /* 0x4 */
+
+    static OT_ENTRY* create(u32 num);
     void reset();
-    void append(void*, void (*)(void*), u16);
+    void append(void* data, void (*func)(void*), u16 no);
     void exec();
 
-    // static variable: m_num
-    // static variable: ot_buff
+    static u32 m_num;
+    static OT_ENTRY ot_buff[ENTRY_NUM];
 };
 
 #endif

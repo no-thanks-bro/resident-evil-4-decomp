@@ -647,6 +647,20 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("comment and string", "src/u.cpp", '/* asm("x") */ const char *s = "asm(1)";\n', "")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
+        dma = "inline void WaitDma()\n{\n    asm volatile(\"bc0t 1f\\n\"\n \"0:\\nnop\\nnop\\nnop\\nnop\\nbc0f 0b\\nnop\\n1:\");\n}\n"
+        for what, rel, text, want in (
+                ("control function", "include/eectrl.h", dma, ""),
+                ("control function with clobbers", "include/eectrl.h", dma.replace('1:"', '1:" : : : "$2", "$6"'), ""),
+                ("control function in another header", "include/x.h", dma, "include/vu0"),
+                ("control function in a source file", "src/u.cpp", dma, "include/vu0"),
+                ("control function in a vector header", "include/vu0x.h", dma, "is not a vector"),
+                ("control function that is not inline", "include/eectrl.h", dma.replace("inline ", ""), "not an inline"),
+                ("control function with one more instruction", "include/eectrl.h", dma.replace("bc0f 0b", "bc0f 0b\\naddu $2, $3, $4"), "other instructions"),
+                ("control function with an operand", "include/eectrl.h", dma.replace('1:"', '1:" : : "r"(p)'), "other instructions"),
+                ("unknown control function", "include/eectrl.h", dma.replace("WaitDma", "Wait"), "not one of"),
+                ("vector block in the control header", "include/eectrl.h", inl % good, "not one of")):
+            got = list(R.check_asm(rel, text, listed))
+            check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
         main = self.src[next(n for n, x in self.src.items() if x[0].name == "main")][1]
         got = list(R.check_list([dict(image="main", addr="0x%x" % main.addr, unit="u", name=main.name)]))
         check("check_rules.py: ordinary code on the list", len(got) == 1 and "ordinary" in got[0], got)

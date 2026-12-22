@@ -8,7 +8,9 @@ enum DEBUG_FLAG { DEBUG_FLAG_0 };
 
 /* The state of the game that all files share. */
 struct GLOBAL_WORK {
-    u8 field_0x00[0x4C];     /* 0x00 */
+    u8 field_0x00[0x1C];     /* 0x00 */
+    u32 field_0x1c;          /* 0x1C */
+    u8 field_0x20[0x2C];     /* 0x20 */
     u32* field_0x4c;         /* 0x4C: a data file, begins with a table of offsets */
     u8 field_0x50[0x18];     /* 0x50 */
     u32 debug_flag[2];       /* 0x68: at least this long */

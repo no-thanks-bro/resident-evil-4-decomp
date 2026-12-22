@@ -1,12 +1,35 @@
 #include "ps2vi.h"
-#include "include_asm.h"
+#include "eekernel.h"
+#include "global.h"
+#include "new.h"
+#include "ps2gif.h"
+#include "ps2vif1.h"
 
-INCLUDE_ASM(VIWaitForRetrace);
+extern "C" {
 
-INCLUDE_ASM(VIInit);
+void VIWaitForRetrace()
+{
+}
 
-INCLUDE_ASM(VIFlush);
+void VIInit()
+{
+    PS2GIF::GIFInit();
+    PS2VIF1::VIF1Init();
+    pG->field_0x1c = 0;
+    FlushCache(0);
+    PS2VIF1::build_model_trans_packet();
+}
 
-INCLUDE_ASM(VIConfigure);
+void VIFlush()
+{
+}
 
-INCLUDE_ASM(VISetBlack);
+void VIConfigure(void*)
+{
+}
+
+void VISetBlack(int)
+{
+}
+
+}

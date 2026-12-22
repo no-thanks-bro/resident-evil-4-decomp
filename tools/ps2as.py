@@ -33,7 +33,8 @@ MIN = 6                                                   # instructions of the 
 OP = {"beq": 4, "bne": 5, "beql": 20, "bnel": 21, "blez": 6, "bgtz": 7, "blezl": 22, "bgtzl": 23}
 RI = {"bltz": 0, "bgez": 1, "bltzl": 2, "bgezl": 3}
 C1 = {"bc1f": 0, "bc1t": 1, "bc1fl": 2, "bc1tl": 3}
-BRANCH = re.compile(r"^\s*(b|beqz|bnez|beqzl|bnezl|%s)\s+(\S.*?)\s*(#.*)?$" % "|".join([*OP, *RI, *C1]))
+C0 = {"bc0f": 0, "bc0t": 1, "bc0fl": 2, "bc0tl": 3}
+BRANCH = re.compile(r"^\s*(b|beqz|bnez|beqzl|bnezl|%s)\s+(\S.*?)\s*(#.*)?$" % "|".join([*OP, *RI, *C1, *C0]))
 CTOR = re.compile(r"(_GLOBAL_\$([IDF])\$\d?[\w.$]*?([^_./\\]\w*\.(?:cpp|cc|c|C)))[A-Za-z0-9]{6}(?![\w.$])")
 
 
@@ -68,6 +69,8 @@ def encode(op, args):
     off = (1 - MIN) & 0xFFFF
     if op in C1:
         return 0x45000000 | C1[op] << 16 | off
+    if op in C0:
+        return 0x41000000 | C0[op] << 16 | off
     if op in RI:
         return 1 << 26 | reg[0] << 21 | RI[op] << 16 | off
     op = {"b": "beq", "beqz": "beq", "bnez": "bne", "beqzl": "beql", "bnezl": "bnel"}.get(op, op)
@@ -77,7 +80,7 @@ def encode(op, args):
 
 def jump(x):
     op = x >> 26
-    return op in (1, 2, 3, 4, 5, 6, 7, 20, 21, 22, 23) or op == 0 and x & 0x3E == 8 or x >> 21 == 0x228
+    return op in (1, 2, 3, 4, 5, 6, 7, 20, 21, 22, 23) or op == 0 and x & 0x3E == 8 or x >> 21 in (0x208, 0x228)
 
 
 def loops(path):
@@ -104,7 +107,7 @@ def loops(path):
         count = {}
         for i, x in enumerate(w):
             op = x >> 26
-            if op in (4, 5, 6, 7, 20, 21, 22, 23) or op == 1 and x >> 16 & 31 < 4 or x >> 21 == 0x228:
+            if op in (4, 5, 6, 7, 20, 21, 22, 23) or op == 1 and x >> 16 & 31 < 4 or x >> 21 in (0x208, 0x228):
                 t = i + 1 + (((x & 0xFFFF) ^ 0x8000) - 0x8000)
                 names = at.get((k, 4 * t), [])
                 num = count[t] = count.get(t, -1) + 1
@@ -120,6 +123,20 @@ def loops(path):
     return out
 
 
+def named(text):
+    """The numbered labels of inline assembly (`0:` ... `0b`) as names of their own, so that loops() finds them."""
+    out, seen = [], {}
+    for ln in text.split("\n"):
+        m = re.match(r"\s*(\d+):\s*$", ln)
+        if m:
+            seen[m[1]] = seen.get(m[1], -1) + 1
+            ln = "$LN%s_%d:" % (m[1], seen[m[1]])
+        elif re.match(r"\s*b", ln):
+            ln = re.sub(r"(?<![\w$])(\d+)([bf])\s*$", lambda m: "$LN%s_%d" % (m[1], seen.get(m[1], -1) + (m[2] == "f")), ln)
+        out.append(ln)
+    return "\n".join(out)
+
+
 def shorten(lines, todo):
     """todo: {(label, number of the branch): nops in front of it}"""
     out, seen, reorder = [], {}, True
@@ -132,7 +149,10 @@ def shorten(lines, todo):
             label = m[2].split(",")[-1].strip()
             num = seen[label] = seen.get(label, -1) + 1
             if (label, num) in todo:
-                out += ["\tnop"] * todo.pop((label, num)) + ["\t.word\t0x%08x\t# %s" % (encode(m[1], m[2]), ln.strip())]
+                k = 0                               # those that inline assembly has itself
+                while k < len(out) and out[-1 - k].strip() == "nop":
+                    k += 1
+                out += ["\tnop"] * (todo.pop((label, num)) - k) + ["\t.word\t0x%08x\t# %s" % (encode(m[1], m[2]), ln.strip())]
                 out += ["\tnop"] if reorder else []
                 continue
         out.append(ln)
@@ -183,7 +203,7 @@ def main(argv):
     opts = rest[:k] + rest[k + 3:]
     with open(src, encoding="latin-1", newline="") as f:
         text = f.read().replace("\r\n", "\n")
-    text = rename(text, os.path.splitext(os.path.basename(src))[0])
+    text = named(rename(text, os.path.splitext(os.path.basename(src))[0]))
     tmp, probe = src + ".fixed.s", dst + ".probe"
     put = lambda t: open(tmp, "w", encoding="latin-1", newline="\n").write(t)
     put(text)

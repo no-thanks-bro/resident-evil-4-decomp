@@ -72,3 +72,6 @@ main,0x299b88,readHeader
 main,0x299cb8,readTrackHeader
 main,0x299d38,stopNotes
 main,0x299da8,execEvent
+main,0x432740,finishPacket
+main,0x457a80,clearPacket
+main,0x326da8,displayList

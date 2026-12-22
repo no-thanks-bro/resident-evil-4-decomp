@@ -6,6 +6,6 @@
 void InitSystem();
 void DmaInit();
 void InitGraphics();
-void ClearVRAM(u8, u8, u8, u8);
+void ClearVRAM(u8 r, u8 g, u8 b, u8 a);
 
 #endif

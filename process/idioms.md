@@ -52,8 +52,13 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [code] `memset(&x, 0, 16)` on a local is a call, ours is `por; sq` -> through a pointer: an inline `clear(X* p)` (mlSeKeyOn)
 - [code] `lw v0; jr ra; nop`, ours loads in the delay slot; the same variable loaded again in one statement -> `volatile` (mlRpcQueueGetNumVtransReq)
 - [code] `ori a, i, 0x80; or b, a, b` in a loop, ours has moved `| 0x80` out of it -> a variable of its own: `u32 track = i | 0x80;` (stopNotes)
+- [flow] `while (*REG & BIT) { }` tests once before the loop in the game, not in ours -> it depends on what stands before it: an `asm` statement or a call there gives the extra test (SyncPath, GSWait)
+- [code] `slti x, 15; movn` where ours has `li 14; slt; movz` -> change the parameter itself, `if (no >= 15) no = 0; type = no;` (VIF1Vu1SetMpg)
+- [code] a global pointer is loaded again after every store through it -> it is a small class with `operator->`, not a plain pointer (pCTask)
 
 ## regs
+
+- [regs] the address of a member counts from another base than ours -> the store goes through a cast, `*(u64*)&packet.clear.rgbaq = ...`, as in Sony's samples (ClearVRAM)
 
 ## order
 
@@ -67,6 +72,8 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [data] a varargs function saves one register too many -> give the last parameter a name, `log(char* format, ...)` (cManager<T>::log)
 
 - [data] variables with values stand in `.data`, and `static` ones without in `.bss`, in the order of their definitions (ps2os)
+
+- [data] a unit's `.rodata` begins with "bad_alloc" -> `#include "new.h"` (ps2vi, ps2gif, ps2vif1, ps2ot)
 
 ## vector unit
 

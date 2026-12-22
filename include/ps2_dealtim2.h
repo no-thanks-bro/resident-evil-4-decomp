@@ -28,6 +28,10 @@ public:
     void put_draw_env();
     void dma_request();
     void clip_matrix(float, float);
+
+    u8 field_0x000[0x110];
+    f32 field_0x110;
+    u8 field_0x114[0x9C]; /* 0x114 */
 };
 
 class PS2TEX {

@@ -10,6 +10,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long s64;
 typedef unsigned long u64;
+typedef unsigned long long u128; /* the compiler has 128 bits for it */
 typedef float f32;
 
 #ifndef NULL
