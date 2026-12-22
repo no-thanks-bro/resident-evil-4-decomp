@@ -16,6 +16,7 @@ struct tagGEOM_CONE_REV {
 struct tagGEOM_HEXAHEDRON {
     Vec normal[6]; /* 0x00: three sides at corner[0], three at corner[6] */
     Vec corner[8]; /* 0x60 */
+    Vec field_0xe0[2]; /* 0xE0 */
 };
 
 struct tagGEOM_POINT {

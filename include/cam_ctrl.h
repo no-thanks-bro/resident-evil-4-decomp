@@ -123,7 +123,7 @@ public:
     float field_0x20;                /* 0x20 */
     float field_0x24;                /* 0x24 ? */
     u8 field_0x28[0x8];              /* 0x28 */
-    s32 field_0x30;                  /* 0x30 */
+    u32 field_0x30;                  /* 0x30 */
     /* size 0x40 or more */
 
     void set(int, CAMERA_POINT&);
@@ -145,7 +145,7 @@ public:
     u8 field_0x28;                   /* 0x28 */
     u8 field_0x29[0x3];              /* 0x29 */
     s32 field_0x2c;                  /* 0x2C */
-    s32 field_0x30;                  /* 0x30 */
+    u32 field_0x30;                  /* 0x30 */
     u8 field_0x34;                   /* 0x34 */
     u8 field_0x35;                   /* 0x35 */
     u8 field_0x36;                   /* 0x36 */
@@ -270,7 +270,6 @@ public:
 int cameraHitCheck(tagVec*, tagVec*, tagVec, tagVec);
 void CameraSetCutData(CAMERA*, _CAMERA_DATA*);
 void CamCtrlShoulderSetSearchFrame(int);
-extern CameraControl CamCtrl;
 
 void CamCtrlShoulderSetAim(tagVec&);
 void Parametrize(_CAMERA_DATA*, _CAM_B_SPLINE*);

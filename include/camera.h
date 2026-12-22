@@ -8,19 +8,19 @@ struct tagGEOM_HEXAHEDRON;
 struct tagVec;
 
 struct CAMERA {
-    Mtx field_0x00;       /* 0x00 */
+    Mtx mtx;              /* 0x00: from the camera to the world */
     Mtx view;             /* 0x40 */
-    Mtx view_proj;        /* 0x80 */
-    Vec up;               /* 0xC0 */
-    Vec field_0xd0;       /* 0xD0 */
-    Vec field_0xe0;       /* 0xE0 */
+    Mtx proj;             /* 0x80 */
+    Vec up;               /* 0xC0: the y axis */
+    Vec back;             /* 0xD0: the z axis, from the target to the camera */
+    Vec right;            /* 0xE0: the x axis */
     Vec field_0xf0;       /* 0xF0 */
     Vec pos;              /* 0x100 */
     Vec target;           /* 0x110 */
     float roll;           /* 0x120 */
     float fovy;           /* 0x124: in degrees */
     u8 field_0x128[0xC];  /* 0x128 */
-    float field_0x134;    /* 0x134 */
+    float distance;       /* 0x134: between pos and target */
     u8 field_0x138[8];    /* 0x138 */
 };
 

@@ -103,7 +103,7 @@ static void quakeCamera()
         Quake.rnd_no = (Quake.rnd_no + 1) & 0xF;
         move.z = rnd_tbl[Quake.rnd_no] * Quake.power;
     }
-    PSMTXMultVecSR(cam->field_0x00, &move, &move);
+    PSMTXMultVecSR(cam->mtx, &move, &move);
     PSVECAdd(&cam->pos, &move, &cam->pos);
     PSVECAdd(&cam->target, &move, &cam->target);
     CameraSetOrientationUp(cam);

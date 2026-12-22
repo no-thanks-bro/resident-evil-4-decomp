@@ -343,7 +343,7 @@ void GXProject(f32 x, f32 y, f32 z, f32 (*mtx)[4], f32* proj, f32* viewport, f32
     Mtx m;
     Vec v;
 
-    PSMTXConcat(pG->camera.view_proj, mtx, m);
+    PSMTXConcat(pG->camera.proj, mtx, m);
     v.x = x;
     v.y = y;
     v.z = z;
