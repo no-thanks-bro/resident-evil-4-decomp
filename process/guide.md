@@ -28,7 +28,9 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 
 | tool | for |
 | --- | --- |
-| `card.py FUNC` | everything to start a function in one call (phase 0, part F5) |
+| `card.py FUNC` | everything to start a function in one call; `--only asm`, `--skip near,callers` |
+| `abi.py FUNC` | its arguments and return type, read from the code |
+| `cppscan.py NAME` | where a function, class or variable stands in the source |
 | `funcasm.py FUNC [--draft]` | readable asm; with a first C draft |
 | `similar.py FUNC` / `--clusters` / `--order` | nearest finished functions; sibling groups; work order |
 | `refs.py SYM` | who calls or reads it, strings, unit evidence |

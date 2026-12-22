@@ -12,6 +12,9 @@ usage with `-h` and cache in `build/`. A function is written `image:0xaddr` ever
 | `tools/similar.py` | nearest neighbours by opcodes, `--clusters`, `--cluster FUNC`, `--order` (reads `progress.py --done` once a build exists) |
 | `tools/refs.py` | users of a function or address over all images, `--from`, `--strings`, `--ctors` |
 | `tools/units.py` | the source files of main (`config/units.csv`): check, `--list`, `--csv` |
+| `tools/card.py` | everything about one function in one call; `--only`, `--skip`, `--selftest`; 1 to 4 s |
+| `tools/abi.py` | arguments and return type read from the code; `--check` tests that against the names and callers of main |
+| `tools/cppscan.py` | where a function, class or variable is defined or declared in `src/` and `include/` |
 | `tools/funcasm.py` | one function as GNU as text with names, strings, floats, switch tables; `--draft` = m2c's C |
 
 ## The SNDLL format (`SNR2`)
@@ -62,6 +65,20 @@ are not functions, but a byte-exact main has to reproduce them (`Image.residue` 
 
 Settled in part F1: `process/notes/F1_inventory.md`. Other facts: 9,889 distinct names, 6,701 mangled and all demangled, 3,188
 plain C. 281 classes in main, 198 with a virtual table (8-byte entries {delta, index, function}, entry 0 is the type_info function).
+
+## Return types and drafts (`tools/abi.py`)
+
+A mangled name never says the return type; the code does: v0 (f0) written and not read before the return. In the game code of main
+callers read 7,250 results of 21,257 calls and contradict that in a handful of functions (v0 left over on purpose). 3,607 of 3,634 mangled
+names take exactly the registers the code reads, or more; most others are `...` functions. Static member functions (19 found) do not
+show in the name: their callers never set the last register.
+
+m2c gets these declarations for the function and its callees (`funcasm.py --draft`). Without them its calls were often wrong
+(arguments dropped or in another order). Its stack arguments are set to 8 bytes each, and `cvt.w.s`, which rabbitizer does not
+know, is given as `trunc.w.s`. Clean drafts now: 86-88% of random game functions; nearly all others hold vector-unit code.
+
+**-O0 twins.** The unnamed functions of the `em10` family stand in the same order in `em40`-`em45`: 346 of 355 pair up between the named ones, and in
+312 of the 322 that use names the names agree. `card.py` prints the twin; its draft shows every variable and inline function.
 
 ## How it was checked
 

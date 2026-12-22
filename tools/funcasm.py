@@ -10,20 +10,35 @@
 Notes in the output: demangled callees, the text of strings, the value of float constants (lui + mtc1),
 fields of virtual calls ({delta, index, function}, 8 bytes each: +0x14 is entry 2's function).
 A target without a name is func_XXXXXXXX (code) or D_XXXXXXXX (data), jtbl_XXXXXXXX (switch table); in a module the number is the offset
-in the file. m2c is run as `-t mipsee-gcc-c` (MIPS R5900, GCC style switch tables); in the draft names
-that are not C identifiers get '_' for '$' and '.', and an unaligned ldl/ldr (sdl/sdr) pair becomes one ld (sd). Needs rabbitizer: run it as tools/dk.sh python3 tools/funcasm.py ...
+in the file. m2c is run as `-t mipsee-gcc-c` (MIPS R5900, GCC style switch tables); in the draft the
+arguments and return types of the callees come from their names and code (tools/abi.py), a class is a struct with unknown
+fields (unk408 = offset 0x408), and an unaligned ldl/ldr (sdl/sdr) pair becomes one ld (sd). Needs rabbitizer: run it as tools/dk.sh python3 tools/funcasm.py ...
 """
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import demangle as dm  # noqa: E402
 import image as im  # noqa: E402
 
 M2C = '/opt/m2c/m2c.py'
+# m2c counts 4 bytes for an argument on the stack; in this ABI each takes 8
+RUN = '''import inspect, runpy, sys
+sys.path.insert(0, sys.argv[1].rsplit("/", 1)[0])
+import m2c.arch_mips as a
+s = inspect.getsource(a.MipseeArch)
+if s.count("stack_offset += 4") == 1:
+    exec(s.replace("stack_offset += 4", "stack_offset += 8"), a.__dict__)
+sys.argv = sys.argv[1:]
+from m2c.main import main
+sys.setrecursionlimit(10000)
+main()
+'''
 
 
 def label_of(img, t):
@@ -119,6 +134,8 @@ def render(img, f, raw=False, data=True, draft=False):
         s = ins.disassemble(immOverride=imm) if imm else ins.disassemble()
         if not ins.isValid() or s.startswith('.word') or '/* invalid' in s.lower():
             s = '.word      0x%08X' % w
+            if w & 0xFFFF003F == 0x46000024:               # rabbitizer does not know this one, GNU as has it as trunc.w.s
+                s = 'trunc.w.s   $f%d, $f%d' % (w >> 6 & 31, w >> 11 & 31)
         if draft:                                          # forms that m2c does not know
             s = re.sub(r'^(?:por|paddub)\s+(\S+), (\S+), \$zero$', r'move        \1, \2', s)
             s = re.sub(r'^[ls]dl\s.*', 'nop', re.sub(r'^([ls]d)r\s', r'\1          ', s))   # unaligned pair -> ld/sd
@@ -142,15 +159,37 @@ def render(img, f, raw=False, data=True, draft=False):
     return '\n'.join(out) + '\n'
 
 
-def draft(img, f, extra=()):
-    os.makedirs(os.path.join(im.ROOT, 'build', 'draft'), exist_ok=True)
-    p = os.path.join(im.ROOT, 'build', 'draft', '%s_%08X.s' % (img.name, f.addr))
-    with open(p, 'w', encoding='utf8') as h:
-        h.write(render(img, f, draft=True))
+def draft_start(img, f, ret=None, extra=()):
+    """Start m2c on f; draft_end() waits for it. The declarations of f and its callees come from their mangled
+    names and their code (abi.py); without them m2c guesses the arguments of a call, often wrongly."""
+    import abi
     if not os.path.exists(M2C):
         sys.exit('funcasm.py: no m2c here; run it in the container (tools/dk.sh python3 tools/funcasm.py ...)')
-    r = subprocess.run([sys.executable, M2C, '-t', 'mipsee-gcc-c', *extra, p], capture_output=True, text=True)
-    return '/* %s  %s */\n' % (f.ref, f.demangled) + r.stdout + ('\n' + r.stderr if r.returncode else '')
+    p = tempfile.mkdtemp(prefix='draft')
+    for e, t in (('f.s', render(img, f, draft=True)), ('f.c', abi.context(img, f, ret or abi.settled(img, f)[0]))):
+        with open(os.path.join(p, e), 'w', encoding='utf8') as h:
+            h.write(t)
+    return p, subprocess.Popen([sys.executable, '-c', RUN, M2C, '-t', 'mipsee-gcc-c', '--no-cache', '--context', p + '/f.c', *extra, p + '/f.s'],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf8')
+
+
+def draft_end(img, f, run):
+    """(the C with readable names, [what m2c could not do])"""
+    out, err = run[1].communicate()
+    shutil.rmtree(run[0], ignore_errors=True)
+    r = subprocess.CompletedProcess('', run[1].returncode, out, err)
+    out = r.stdout if r.returncode == 0 else ''
+    bad = [re.sub(r'\s+on line \d+$', '', x.strip()) for x in re.findall(r'M2C_ERROR\(/\* (.*?) \*/\)', out)]
+    if not out or 'Decompilation failure' in out:
+        bad.append('m2c stopped: ' + ((r.stderr or out).strip().splitlines() or ['no output'])[-1][:120])
+    names = {re.sub(r'[$.]', '_', n): n for n in [f.name] + [x[2] for x in img.relocs(f) if isinstance(x[2], str)]}
+
+    def readable(m):
+        n = dm.parse(names.get(m.group(), ''))
+        return (n.cls + '::' if n.cls else '') + n.base if n and n.kind in ('func', 'oper', 'ctor', 'dtor', 'static') else \
+            n.cls.replace('::', '_') + '_vtable' if n and n.kind == 'vtable' else m.group()
+    out = '\n'.join(x for x in out.split('\n') if not re.match(r'/\* Warning: struct .* is not defined', x))
+    return re.sub(r'\b[A-Za-z_]\w*\b', readable, out).strip('\n') + '\n', bad
 
 
 def main(a):
@@ -170,7 +209,10 @@ def main(a):
         sys.exit('funcasm.py: no function ' + x)
     img = im.load(f.image)
     if '--draft' in a:
-        print(draft(img, f, extra), end='')
+        text, bad = draft_end(img, f, draft_start(img, f, extra=extra))
+        print('/* %s  %s */\n%s' % (f.ref, f.demangled, text), end='')
+        if bad:
+            print('/* NOT RELIABLE, m2c does not know: %s */' % '; '.join(sorted(set(bad))))
         return
     try:
         print(render(img, f, '--raw' in a, '--no-data' not in a, '--draft-asm' in a), end='')

@@ -15,8 +15,7 @@ Similarity = 2 x matching opcodes / total (Levenshtein ratio of the opcode strin
 addresses do not count). 1.00 means the same opcodes in the same order. Only game and asm functions are
 in the index, each distinct masked code once. The index (build/similar.pkl) holds the 12 best neighbours of
 every function; it takes 10 to 30 seconds to build, with or without the python-Levenshtein package.
-Finished functions come from `tools/progress.py --done`, if that script exists: one function on
-each line, as 'image:0xaddr' or a mangled name (further words on the line are ignored).
+Finished functions come from the last run of tools/progress.py (build/progress_cache.json).
 """
 import collections
 import os
@@ -134,23 +133,27 @@ def index():
     return build()
 
 
-def done():
-    """Refs ('image:0xaddr') of finished functions, as first copies."""
-    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'progress.py')
-    if not os.path.exists(p) or not os.path.exists(os.path.join(im.ROOT, 'build', 'manifest.json')):
-        return set()                                       # nothing is built yet
-    r = subprocess.run([sys.executable, p, '--done'], capture_output=True, text=True)
-    if r.returncode:
-        print('similar.py: progress.py --done failed, no function counts as finished', file=sys.stderr)
-        return set()
-    out = set()
-    for line in r.stdout.splitlines():
-        w = line.split()
-        if w:
-            f = im.find(w[0])
-            if f:
-                out.add(first_copy(f))
-    return out
+def done(root=im.ROOT, fresh=False):
+    """Refs ('image:0xaddr') of finished functions, as first copies: what tools/progress.py found MATCH in its last run
+    (every check of the build runs it); it runs again when a source was never compared, or with fresh."""
+    import csv
+    import json
+    memo, manifest = (os.path.join(root, 'build', x) for x in ('progress_cache.json', 'manifest.json'))
+
+    def load(p):
+        try:
+            with open(p, encoding='utf-8') as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return {}
+    jobs = sum(len(u['images']) for u in load(manifest).get('units', []) if not u['src'].endswith(('.s', '.S')))
+    if not jobs:
+        return set()                                       # nothing is written in C yet
+    if fresh or len(load(memo)) < jobs:
+        subprocess.run([sys.executable, os.path.join(root, 'tools', 'progress.py')], capture_output=True, text=True)
+    good = {r for res, _ in load(memo).values() for r, ok, _ in res if ok}
+    with open(os.path.join(im.ROOT, 'config', 'functions.csv'), newline='', encoding='utf-8') as f:
+        return {r['dup_of'] or r['image'] + ':' + r['addr'] for r in csv.DictReader(f) if r['image'] + ':' + r['addr'] in good}
 
 
 def first_copy(f):
