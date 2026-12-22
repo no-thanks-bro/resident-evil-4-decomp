@@ -257,3 +257,5 @@ main,0x262bb0,linkEm__FP10MODULE_DATUi
 main,0x262c90,getEmNo__FUc
 main,0x262dc0,searchFree__Fv
 main,0x4561e8,OldWepId
+main,0x1212f0,checkArea__FP3cEmi
+main,0x3ce178,Light_area_file

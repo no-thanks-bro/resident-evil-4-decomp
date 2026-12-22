@@ -90,7 +90,7 @@ struct MODEL_MATERIAL {
 
 struct cModelState {
     s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
+    u32 field_0x04;                  /* 0x04 */
     s32 field_0x08;                  /* 0x08 */
     float field_0x0c;                /* 0x0C */
     /* size 0x10 */
@@ -98,6 +98,8 @@ struct cModelState {
     cModelState() : field_0x00(0), field_0x04(0), field_0x08(0), field_0x0c(0.0f) {}
     void SetLightIgnore(int);
     void setFlag(u32 bit) { field_0x04 |= bit; }
+    void clearFlag(u32 bit) { field_0x04 &= ~bit; }
+    bool isLit() { return (field_0x04 & 1) ? true : false; }
 };
 
 /* A shape that is mixed into a model: a frame of a motion file. */

@@ -306,9 +306,9 @@ static void Obj00_ParentMove(cObj00* obj)
     } else {
         PSMTXCopy(mat, obj->field_0x10);
     }
-    if (wk->oya && (wk->oya->light_info.field_0x78 & 2)) {
-        obj->light_info.field_0x78 &= ~0x10;
-        obj->light_info.field_0x78 |= 0x02;
+    if (wk->oya && (wk->oya->light_info.flag & 2)) {
+        obj->light_info.flag &= ~0x10;
+        obj->light_info.flag |= 0x02;
     }
 }
 

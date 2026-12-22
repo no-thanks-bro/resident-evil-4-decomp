@@ -128,3 +128,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `lui %hi(X+0x82); lhu %lo(X+0x82)`, later `addiu a1, -0x82` for a member of a global struct, where ours takes the address of X first: the member is used through a pointer, `u16* flag = &X.flag; if (!(*flag & 2)) ... *flag |= 2;` (ReadWepData).
 - `addiu $v0, $zero, -0x80; and` = the constant is signed: `(int)(x + 0x7F) & ~0x7F`; with a `u32` it is `lui 0xFFFF; ori 0xFF80`.
 - The same constant loaded twice, once into a saved register: the variable is set after the first use, `pG->x = (u32*)ADDR; u32 addr = ADDR;` (ReadPlayerData).
+- light_area: a valid address check whose `lui 0xFFF0` is in another register than the sum -> `if (!IsValidAdr(p)) { p = model; } model = p;` (getPos). `addiu a1,v1,0; movz a1,zero,x` = an inline that returns `(flag & 1) ? true : false`, compared with `== true`.
+- C11, open: `foot_shadow`, `movie_browser`, `tv_mode` are only skeletons. tv_mode: a task (0x27FDF0) with a table of 4 states at 0x32ABA0, work of 8 bytes at 0x456CA8.

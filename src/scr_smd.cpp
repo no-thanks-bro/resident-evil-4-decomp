@@ -235,7 +235,7 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
         return;
     }
     obj->field_0x11d = data->type;
-    obj->light_info.field_0x70 = data->light_mask;
+    obj->light_info.mask = data->light_mask;
     obj->field_0x157 = data->field_0x02;
     SmxSetFlag(obj, data->flag);
     obj->field_0x15c_b[1] = data->field_0x03;

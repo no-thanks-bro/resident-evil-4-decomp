@@ -20,7 +20,7 @@ void cObj04::move()
         return;
     }
     cLightInfo* light = &model->light_info;
-    if ((light->field_0x79 & 3) == 2) {
+    if ((light->type & 3) == 2) {
         light->updateMatrix(model);
     }
     if (w->flag & 8) {

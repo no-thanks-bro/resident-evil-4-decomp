@@ -183,7 +183,7 @@ cObj* SetObj18(u32 model, u32 tpl, tagVec* pos, tagVec* ang, OBJ18_TYPE type)
             if (EvtMgr.GetBin(&bin, "em/pl02/pl020f.bin", 0) && EvtMgr.GetBin(&bin_tpl, "em/pl02/pl020a.tpl", 0)) {
                 if (wk->chain) {
                     wk->chain->setNoSuspend(1);
-                    wk->chain->light_info.field_0x78 = obj->light_info.field_0x78;
+                    wk->chain->light_info.flag = obj->light_info.flag;
                 }
             }
         }
@@ -409,9 +409,9 @@ static void Obj18_ParentMove(cObj18* obj)
     } else {
         PSMTXCopy(mat, obj->field_0x10);
     }
-    if (wk->oya && (wk->oya->light_info.field_0x78 & 2)) {
-        obj->light_info.field_0x78 &= ~0x10;
-        obj->light_info.field_0x78 |= 0x02;
+    if (wk->oya && (wk->oya->light_info.flag & 2)) {
+        obj->light_info.flag &= ~0x10;
+        obj->light_info.flag |= 0x02;
     }
 }
 
