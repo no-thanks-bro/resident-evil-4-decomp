@@ -5,7 +5,7 @@
 #include "filter00.h"
 #include "global.h"
 #include "include_asm.h"
-#include "main.h"
+#include "main_sub.h"
 #include "model.h"
 #include "new.h"
 #include "ps2mtx.h"
@@ -61,8 +61,8 @@ void Esp45_Trans(cEsp* esp)
     PSMTXMultVec(pG->camera.view, &wk->pos, &view);
     PSMTX44MultVec(pG->camera.view_proj, &view, &scr);
     PSVECScale(&scr, &scr, 1.0f / scr.w);
-    x = (scr.x - 1792.0f) / Screen.width;
-    y = -(scr.y - 1824.0f) / Screen.height;
+    x = (scr.x - 1792.0f) / Screen.w;
+    y = -(scr.y - 1824.0f) / Screen.h;
     alpha = wk->alpha;
     if (wk->flag & 2) {
         alpha = (u8)(alpha * wk->rate);
@@ -80,8 +80,8 @@ void Esp45_Trans(cEsp* esp)
         alpha = (u8)(alpha * GetDistAlpha(wk->dist, &wk->pos));
     }
     Filter00SetAddSpread(wk->type, 1, (u8)esp->r, (u8)esp->g, (u8)esp->b, alpha >> 1, wk->blend, x, y, wk->size, 1);
-    scr.x = scr.x - 2048.0f + Screen.width * 0.5f;
-    scr.y = -(scr.y - 2048.0f) + Screen.height * 0.5f;
+    scr.x = scr.x - 2048.0f + Screen.w * 0.5f;
+    scr.y = -(scr.y - 2048.0f) + Screen.h * 0.5f;
     scr.z = 0.0f;
     wk->old_x = wk->x;
     wk->old_y = wk->y;
