@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Land this lane's work on main: check, commit, rebase, check again if main moved, publish.
+# The only way anything reaches main. Every lane does it for itself, so there is no separate
+# "build agent" that finished work has to wait for.
+#
+#   .lanes/<N>/tools/land.sh "<what was done>"       from a lane
+#   tools/land.sh --main "<what>" <paths...>         the main session: commits only these paths
+#                                                    (docs and planning; nothing is built)
+#
+# Env: COAUTHOR="Co-Authored-By: ..."   commit trailer
+#      ALLOW_PROTECTED=1                only when the task itself says to change a protected file
+#
+# Last line: "RESULT: LANDED <hash> | <message>"  or  "RESULT: NOT LANDED - <why>" (work stays
+# in the lane; fix it and run this again).
+set -u
+export TZ=UTC
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+ROOT="$(pwd -P)"; MAIN="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
+LOCK="$MAIN/.git/land.lock"; HELD=0
+PROTECTED='^(CLAUDE\.md|\.claude/|config/checksums\.sha1|tools/(verify|land|lane|push|check_personal)\.sh|tools/check_rules\.py|docker/)'
+release() { [ $HELD = 1 ] && rm -rf "$LOCK"; HELD=0; }
+trap release EXIT
+no() { echo "RESULT: NOT LANDED - $*"; exit 1; }
+take() {   # one landing at a time; a lock older than 30 minutes belongs to a dead run
+    local i=0
+    until mkdir "$LOCK" 2>/dev/null; do
+        [ -n "$(find "$LOCK" -maxdepth 0 -mmin +30 2>/dev/null)" ] && rm -rf "$LOCK"
+        i=$((i + 1)); [ $i -le 300 ] || no "waited 10 minutes for another landing; run it again"
+        sleep 2
+    done; HELD=1
+}
+msgargs() { ARGS=(-m "$1"); [ -n "${COAUTHOR:-}" ] && ARGS+=(-m "$COAUTHOR"); return 0; }
+
+if [ "${1:-}" = --main ]; then
+    [ "$ROOT" = "$MAIN" ] || no "--main is for the main folder"
+    [ $# -ge 3 ] || no "usage: tools/land.sh --main \"<what>\" <paths...>"
+    what="$2"; shift 2
+    for p in "$@"; do case "$p" in src/*|include/*|src|include|config/*|config) no "code lands from a lane, not from the main folder ($p)" ;; esac; done
+    take; git add -A -- "$@" || no "git add failed"
+    msgargs "$what"
+    git commit -q --only "${ARGS[@]}" -- "$@" || no "git commit failed (see above)"
+    release; tools/push.sh | tail -1
+    echo "RESULT: LANDED $(git rev-parse --short HEAD) | $what"; exit 0
+fi
+
+[ "$ROOT" != "$MAIN" ] || no "run a lane's own copy: .lanes/<N>/tools/land.sh"
+[ $# -eq 1 ] && [ -n "$1" ] || no "usage: tools/land.sh \"<what was done>\""
+what="$1"; branch="$(git rev-parse --abbrev-ref HEAD)"
+case "$branch" in lane/*) ;; *) no "this folder is on '$branch', not on a lane branch" ;; esac
+
+check() { out="$(tools/verify.sh 2>&1)"; rc=$?; echo "$out" | tail -25; [ $rc -eq 0 ]; }
+git add -A
+if ! git diff --cached --quiet; then
+    check || no "the check failed in the lane"
+    git add -A; msgargs "$what"
+    git commit -q "${ARGS[@]}" || no "git commit failed (a PERSONAL CHECK FAIL names the file and line)"
+fi
+[ "$(git rev-list --count main..HEAD)" -gt 0 ] || no "nothing to land"
+bad="$(git diff --name-only main...HEAD | grep -E "$PROTECTED" || true)"
+[ -z "$bad" ] || [ "${ALLOW_PROTECTED:-0}" = 1 ] || no "protected files changed: $(echo $bad)"
+
+# Optimistic: check outside the lock, land only if main has not moved meanwhile. After two
+# misses the lock is held during the check, so a lane can never starve.
+for try in 1 2 3; do
+    [ $try = 3 ] && take
+    base="$(git rev-parse main)"
+    if [ "$(git merge-base main HEAD)" != "$base" ]; then
+        git rebase -q main || { f="$(git diff --name-only --diff-filter=U | tr '\n' ' ')"; git rebase --abort
+            no "conflict with main in: $f(run 'git rebase main' in the lane, resolve, 'git rebase --continue', land again)"; }
+        check || no "the check fails on top of the current main: another lane changed something this work uses"
+    elif [ -z "${out:-}" ]; then check || no "the check failed in the lane"; fi
+    [ $try = 3 ] || take
+    [ "$(git rev-parse main)" = "$base" ] && break
+    release
+done
+# The number in README.md changes only here, under the lock, so lanes never conflict on it.
+prog="$(echo "$out" | grep '^progress:' | tail -1)"
+case "$prog" in *functions*)
+    tools/dk.sh python3 tools/progress_svg.py "$prog" >/dev/null || no "tools/progress_svg.py failed"
+    git add README.md docs/progress-dark.svg docs/progress-light.svg
+    git diff --cached --quiet || git commit -q --amend --no-edit || no "could not add the progress display" ;;
+esac
+git -C "$MAIN" merge -q --ff-only "$branch" || no "main could not take the commit (uncommitted changes in the main folder touch the same files?)"
+release
+tools/push.sh | tail -1
+echo "RESULT: LANDED $(git rev-parse --short HEAD) | $what | ${prog#progress: }"

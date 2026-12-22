@@ -1,0 +1,40 @@
+# State
+
+**Where we are: set up, nothing decompiled yet (0%). Next: phase 0 of `process/queue.md`,
+parts F1, F2 and F3 in three lanes.** Nothing is running.
+
+## What is known (measured during the set-up, December 2026)
+
+- Boot ELF `SLUS_211.34`: 3,096,892 bytes, sha1 `98b2a702…` (`config/checksums.sha1`). `.text`
+  0x100000–0x2EF91C (2.0 MB: game, Sony libraries, middleware). A real section table.
+- It carries a symbol table (`.sndata`, SN Systems format) with 7,409 symbols, about 6,000 of
+  them functions, with GCC 2 mangled C++ names: classes, members and parameter types.
+- 135 distinct loadable code modules (`disc/modules/*.rel`) in `DATA/BIO4DAT.AFS`: enemies,
+  weapons, player costumes, stages, the sub-screen. Many are near-copies (the `em10` … `em20`
+  family, the weapons), so 18 MB of code hold about 3.3 MB of distinct code.
+- Compiler: GCC 2.9x family, C++, SN linker. Exact build and flags unknown: part F2.
+- No existing decompilation is used or looked at (`CLAUDE.md` §5).
+
+## Decisions
+
+- **Goal in numbers:** every distinct game function once, boot ELF and modules together.
+  Libraries of Sony and middleware makers stay asm and do not count. Total: from part F1.
+- The hash check covers the boot ELF and all 135 modules.
+- Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
+
+## Approvals by the user
+
+| what | state |
+| --- | --- |
+| Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | **not asked yet: ask before part F2** |
+| `decomp-permuter` (public tool, for nearly finished functions only) | **not asked yet** |
+| Publishing on GitHub | not decided; no remote |
+
+## Tools
+
+Set-up notes: `process/notes/setup_tools_analysis.md`, `process/notes/setup_tools_harness.md`.
+Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
+
+## Progress log (one line per checkpoint)
+
+- 2026-12-22: set up.

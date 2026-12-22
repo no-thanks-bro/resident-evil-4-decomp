@@ -1,0 +1,94 @@
+# Resident Evil 4 (PS2) decomp — ground rules
+
+Set by the user; they govern the whole project. **When the user says "let's start", "start"
+or "continue": read this file, `STATE.md`, `process/playbook.md` and `process/queue.md`, say
+in two lines what you begin with, and run the loop. Do not ask for permission to start.** A
+new chat has no other context, and needs none.
+
+Goal: a matching decompilation, from 0% to 100%: C/C++ source that compiles to exactly the
+game's own bytes. The game is the disc image in `iso/`; the files taken from it are in
+`disc/`. Both, and everything generated from them, stay out of git (`.gitignore`).
+
+## 1. Who does what
+
+- **Only Opus 5.6**, for the main session and for every agent (`model: "opus"`). No other
+  model for any part, however small. If the main session runs on another model, say so once
+  and carry on.
+- The **main session** plans, hands out work, reviews and decides. It does no bulk work
+  itself: anything beyond a few tool calls goes to an agent. This keeps its context small,
+  which is what lets it run for a long time.
+- **Agents** (`subagent_type: "decomp-worker"`) do the work, each in its own lane, and land
+  it themselves through `tools/land.sh`.
+- The main session decides everything technical (scope, tools, order, number of agents). It
+  tells the user the decision in a line and notes it in `STATE.md`; it does not stop to ask.
+
+## 2. Speed
+
+- The user wants this **as fast as possible** and has much usage **until 3 January 2027**:
+  use it. The main session sets the number of lanes by the rule in `process/playbook.md` §3
+  (few while the foundation is built, then about 10, more when the PC and the limits allow).
+- After that date: go down to 3 lanes unless the user says otherwise.
+- Speed never comes from a weaker check. A function counts only when it is compiled from
+  C/C++ in the build, compares as MATCH, and the whole build has the game's hashes.
+
+## 3. The loop
+
+Work until the user says stop or the goal is reached. Never end a turn to ask "should I
+continue?". Hand out work → agents land it → keep every lane supplied → at a checkpoint
+review, apply what was learned, refill the queue, update `STATE.md`, report → go on.
+Stop only for a real blocker: something only the user can install, allow or decide.
+
+At every checkpoint ask: Is the result right, and is it really C? What did this stretch
+teach that changes the next one? Is there a better tool, order or instruction?
+
+## 4. Clean from the first day
+
+- **Everything about the process lives in `process/`, `CLAUDE.md`, `STATE.md` and
+  `.claude/`** — nowhere else. Code, comments, `docs/`, tools and `README.md` speak only about
+  the game and its source. At the end those four are deleted and the repo is presentable.
+- **Real names from the start.** The game's files carry a symbol table: functions, classes
+  and members get those names in the code at once, not `func_…` with renaming later.
+- **Honest source.** Code is written the way a programmer would have written it. If only an
+  unnatural form matches, it is marked `/* FAKE: why */`; the number of such places is
+  reported with the progress. Asm is never pasted into C to count as done
+  (`tools/check_rules.py`).
+
+## 5. From scratch
+
+Do not look for, open or use an existing decompilation, source, leaked material or symbol
+file of this game, not on the web and not in neighbouring folders. Allowed: what is on the
+disc, public documentation, general tools and compilers, and knowledge about the compiler
+from other games' projects.
+
+## 6. Always resumable
+
+- Work lands in small pieces: after every matched function or small group. Nothing valuable
+  stays only in a lane for long, nothing at all only in the chat.
+- `STATE.md` (main session only, under 150 lines) always says where the project is.
+- **When the user says stop:** let the running pieces land or save them in their lanes, then
+  do the handoff of `process/playbook.md` §7. The next step is a brand-new chat, possibly on
+  another Claude account, where the user only says "continue".
+
+## 7. Reports to the user
+
+Print one roughly every 1–2 hours of work and at milestones; never pause for it. A few
+lines, simple words, no jargon: the progress number and what it means, what was done, what
+changed or went wrong, what is next. When something is slower than expected, say why without
+being asked.
+
+## 8. Git and privacy
+
+- Commits only through `tools/land.sh`, pushes only through `tools/push.sh`. Published
+  history is never rewritten and never force-pushed.
+- There is no remote yet. Publishing is the user's decision; once they give one, every
+  landing pushes by itself.
+- **No personal details anywhere**: no real name, e-mail address, user name, machine name or
+  user-profile path in a file or commit message; paths relative to the repo root. The local
+  hooks enforce it (`tools/check_personal.sh`); on a new PC set them up first (playbook §1).
+- Downloads need the user's yes. What they have allowed is listed in `STATE.md`.
+- Stop or remove only containers named `re4-…`; the PC runs other things in Docker.
+- `README.md` stays short until the end; its progress part is written by a script.
+
+## 9. Temporary rules from the user
+
+(none — write them here with the date and how long they hold, remove them when they end)

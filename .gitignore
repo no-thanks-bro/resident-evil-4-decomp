@@ -1,0 +1,28 @@
+# The game: never committed (disc image, files taken from it, anything generated from them)
+/iso/
+/disc/
+*.iso
+*.ISO
+*.afs
+*.AFS
+*.rel
+SLUS_*
+/asm/
+/assets/
+/build/
+expected/
+
+# Local tools: fetched, never committed
+/tools/compilers/
+.venv/
+__pycache__/
+*.pyc
+
+# Working copies of the lanes and scratch space
+/.lanes/
+/scratch/
+scratch_*/
+*.log
+.claude/settings.local.json
+.claude/worktrees/
+Thumbs.db
