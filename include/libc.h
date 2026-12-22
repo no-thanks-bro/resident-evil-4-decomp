@@ -31,7 +31,10 @@ void free(void* p);
 int strcmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 size);
 void exit(int status);
+void abort();
+int puts(const char* s);
 
+double pow(double x, double y);
 float sqrtf(float x);
 float sinf(float x);
 float cosf(float x);

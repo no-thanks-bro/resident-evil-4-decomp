@@ -10,13 +10,14 @@ class FILTER09 : public FILTER {
 public:
     struct FIL09FREE;
 
+    virtual ~FILTER09() {}
     virtual void Trans();
     virtual void Init();
     virtual void Draw();
 
     void fade_render(FIL09FREE*, OTW*);
     void draw_scrn(OTW*, float, u8, float);
-    void Render(void*);
+    static void Render(void*);
 };
 
 void Filter09GetEFB();

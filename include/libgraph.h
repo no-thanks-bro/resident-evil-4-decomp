@@ -78,6 +78,53 @@ struct sceGsClear {
 #define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
     ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | ((u64)(q) << 32))
 
+#define SCE_GS_SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix)                                          \
+    ((u64)(prim) | ((u64)(iip) << 3) | ((u64)(tme) << 4) | ((u64)(fge) << 5) | ((u64)(abe) << 6) |                  \
+     ((u64)(aa1) << 7) | ((u64)(fst) << 8) | ((u64)(ctxt) << 9) | ((u64)(fix) << 10))
+#define SCE_GS_SET_UV(u, v) ((u64)(u) | ((u64)(v) << 16))
+#define SCE_GS_SET_XYZ(x, y, z) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32))
+#define SCE_GS_SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld)                              \
+    ((u64)(tbp) | ((u64)(tbw) << 14) | ((u64)(psm) << 20) | ((u64)(tw) << 26) | ((u64)(th) << 30) |                 \
+     ((u64)(tcc) << 34) | ((u64)(tfx) << 35) | ((u64)(cbp) << 37) | ((u64)(cpsm) << 51) | ((u64)(csm) << 55) |      \
+     ((u64)(csa) << 56) | ((u64)(cld) << 61))
+#define SCE_GS_SET_TEX1(lcm, mxl, mmag, mmin, mtba, l, k)                                                       \
+    ((u64)(lcm) | ((u64)(mxl) << 2) | ((u64)(mmag) << 5) | ((u64)(mmin) << 6) | ((u64)(mtba) << 9) |                \
+     ((u64)(l) << 19) | ((u64)(k) << 32))
+#define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv)                                                      \
+    ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | ((u64)(minv) << 24) |              \
+     ((u64)(maxv) << 34))
+#define SCE_GS_SET_SCISSOR(scax0, scax1, scay0, scay1)                                                          \
+    ((u64)(scax0) | ((u64)(scax1) << 16) | ((u64)(scay0) << 32) | ((u64)(scay1) << 48))
+#define SCE_GS_SET_ALPHA(a, b, c, d, fix)                                                                       \
+    ((u64)(a) | ((u64)(b) << 2) | ((u64)(c) << 4) | ((u64)(d) << 6) | ((u64)(fix) << 32))
+#define SCE_GS_SET_TEST(ate, atst, aref, afail, date, datm, zte, ztst)                                          \
+    ((u64)(ate) | ((u64)(atst) << 1) | ((u64)(aref) << 4) | ((u64)(afail) << 12) | ((u64)(date) << 14) |            \
+     ((u64)(datm) << 15) | ((u64)(zte) << 16) | ((u64)(ztst) << 17))
+#define SCE_GS_SET_FRAME(fbp, fbw, psm, fbmask)                                                                 \
+    ((u64)(fbp) | ((u64)(fbw) << 16) | ((u64)(psm) << 24) | ((u64)(fbmask) << 32))
+#define SCE_GS_SET_ZBUF(zbp, psm, zmsk) ((u64)(zbp) | ((u64)(psm) << 24) | ((u64)(zmsk) << 32))
+
+/* The registers of the graphics synthesizer; _1 and _2 are its two contexts */
+#define SCE_GS_PRIM 0x00
+#define SCE_GS_RGBAQ 0x01
+#define SCE_GS_ST 0x02
+#define SCE_GS_UV 0x03
+#define SCE_GS_XYZ2 0x05
+#define SCE_GS_TEX0_2 0x07
+#define SCE_GS_CLAMP_2 0x09
+#define SCE_GS_XYZ3 0x0D
+#define SCE_GS_TEX1_2 0x15
+#define SCE_GS_TEXFLUSH 0x3F
+#define SCE_GS_SCISSOR_2 0x41
+#define SCE_GS_ALPHA_1 0x42
+#define SCE_GS_ALPHA_2 0x43
+#define SCE_GS_COLCLAMP 0x46
+#define SCE_GS_TEST_1 0x47
+#define SCE_GS_TEST_2 0x48
+#define SCE_GS_FRAME_1 0x4C
+#define SCE_GS_FRAME_2 0x4D
+#define SCE_GS_ZBUF_2 0x4F
+
 extern "C" {
 void sceGsResetPath();
 void sceGsResetGraph(int mode, int interlace, int omode, int ffmode);

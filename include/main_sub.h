@@ -15,6 +15,16 @@ int Render_checkBlurPermission();
 void systemVISetBlack(int);
 void SetScissorState();
 void SetNoScissor();
+/* The part of the picture that is shown */
+struct SCREEN {
+    float x; /* 0x00 */
+    float y; /* 0x04 */
+    float w; /* 0x08 */
+    float h; /* 0x0C */
+};
+
+extern SCREEN Screen;
+
 void ScreenGXSet();
 void ScreenReSize(int, int);
 void SetScreenMode();

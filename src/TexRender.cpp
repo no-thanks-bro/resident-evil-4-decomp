@@ -64,7 +64,7 @@ void TexRenderMgrInit()
         g_RndMgr[i].Init();
     }
     render_flag = 0;
-    render_mem.init(FILTER::mEnv.render_top, FILTER::mEnv.render_end);
+    render_mem.init(FILTER::mEnv.tbp[1], FILTER::mEnv.tbp[2]);
 }
 
 void TexRenderMgrRoomInit()
@@ -74,7 +74,7 @@ void TexRenderMgrRoomInit()
         g_RndMgr[i].Init();
     }
     render_flag = 0;
-    render_mem.init(FILTER::mEnv.render_top, FILTER::mEnv.render_end);
+    render_mem.init(FILTER::mEnv.tbp[1], FILTER::mEnv.tbp[2]);
 }
 
 int GetTexRenderMgr(TexRenderMng** p)

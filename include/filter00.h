@@ -10,6 +10,7 @@ class FILTER00 : public FILTER {
 public:
     struct FIL00FREE;
 
+    virtual ~FILTER00() {}
     virtual void Trans();
     virtual void Init();
     virtual void Draw();
@@ -17,7 +18,7 @@ public:
     void blur_render(OTW*, FIL00FREE*);
     void eff_spread(OTW*, FIL00FREE*);
     void contrast(OTW*, FIL00FREE*);
-    void Render(void*);
+    static void Render(void*);
 };
 
 void Filter00SetContrast(u8, u8, u8);

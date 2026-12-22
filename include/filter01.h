@@ -8,11 +8,12 @@ class OTW;
 
 class FILTER01 : public FILTER {
 public:
+    virtual ~FILTER01() {}
     virtual void Trans();
     virtual void Init();
     virtual void Draw();
 
-    void Render(void*);
+    static void Render(void*);
     void filter01_copy_frame(OTW*);
     void filter01_bokashi_normal(OTW*, u8, int);
     void filter01_bokashi_beautiful(OTW*, float);

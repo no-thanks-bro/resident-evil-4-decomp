@@ -8,11 +8,12 @@ class OTW;
 
 class FILTER07 : public FILTER {
 public:
+    virtual ~FILTER07() {}
     virtual void Trans();
     virtual void Init();
     virtual void Draw();
 
-    void Render(void*);
+    static void Render(void*);
     void filter07_init(OTW*);
     void filter07_copy_down_size(OTW*, FILTER::BUFFTYPE, u32, u32, FILTER::BUFFTYPE, u32, u32);
     void filter07_blend(OTW*, float);

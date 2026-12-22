@@ -10,12 +10,13 @@ class FILTER0D : public FILTER {
 public:
     struct FIL0DFREE;
 
+    virtual ~FILTER0D() {}
     virtual void Trans();
     virtual void Init();
     virtual void Draw();
 
     void blur_render(OTW*, FIL0DFREE*);
-    void Render(void*);
+    static void Render(void*);
 };
 
 void Filter0dCapture();

@@ -10,7 +10,14 @@ struct _GXColor {
     u8 a;
 };
 
-enum _GXFogType { _GXFogType_0 };
+enum _GXFogType {
+    GX_FOG_NONE = 0,
+    GX_FOG_LIN = 2,
+    GX_FOG_EXP = 4,
+    GX_FOG_EXP2 = 5,
+    GX_FOG_REVEXP = 6,
+    GX_FOG_REVEXP2 = 7
+};
 
 struct OSFontHeader {
     u8 field_0x00[0x10];             /* 0x00 */

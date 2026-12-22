@@ -9,16 +9,16 @@ struct _GXColor;
 
 class FILTER0C : public FILTER {
 public:
-    u8 field_0xa8[0x8];              /* 0xA8 */
-    u32 field_0xb0;                  /* 0xB0 */
-    u8 field_0xb4[0x4];              /* 0xB4 */
-    /* size 0xB8 or more */
+    struct FIL0CFREE;
 
+    u32 clut[256]; /* 0xB0: the colours by depth, in the order of the hardware */
+
+    virtual ~FILTER0C() {}
     virtual void Trans();
     virtual void Init();
     virtual void Draw();
 
-    void Render(void*);
+    static void Render(void*);
     void set_parameter(_GXFogType, float, float, float, float, _GXColor, _GXFogType, _GXColor);
 };
 
