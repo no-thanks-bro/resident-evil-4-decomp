@@ -294,7 +294,7 @@ def returns(img, f, _memo={}):
         k = {returns(*c) if c else 'maybe' for c in (callee(img, t) for t in calls)}
         r = 'void' if k == {'void'} else 'maybe'
     else:
-        r = 'void'                                         # of 157 functions with only a slot write, callers read 6
+        r = 'maybe' if (v | fl) & BIT['slot'] else 'void'
     _memo[f.ref] = r
     return r
 
@@ -338,7 +338,7 @@ def settled(img, f, most=60):
             got.update(read_after(m, g, a))
     if got and r not in got:
         r = got.most_common(1)[0][0]
-    elif r == 'maybe' and n and not got:
+    elif r == 'maybe' and (n or not exits(img, f)[0] & BIT['call']):      # slot writes only: of 157 such functions callers read 6
         r = 'void'
     return r, n, sum(got.values())
 

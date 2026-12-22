@@ -168,7 +168,7 @@ def head(img, f, row, ref, names, fin, d):
         r = abi.settled(im.load(o[0].image), o[0])[0]
     own = abi.returns(img, f)
     why = {'int': 'v0 is set for the caller', 'float': 'f0 is set for the caller', 'void': 'neither v0 nor f0 is set for a caller',
-           'maybe': 'its own code leaves it open, the result of its last call is still in v0'}[own]
+           'maybe': 'its own code leaves it open (v0 holds the result of the last call or of a branch slot)'}[own]
     out.append('   argument registers read: %s; returns %s: %s, %s' % (
         text, {'int': 'an integer or pointer', 'float': 'a float', 'void': 'nothing', 'maybe': 'perhaps nothing (as in the draft)'}[r], why,
         'read by %d of %d calls' % (k, n) if n else 'no direct call seen'))
