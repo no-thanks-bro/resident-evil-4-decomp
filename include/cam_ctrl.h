@@ -187,6 +187,7 @@ public:
     CameraControl();
 
     int HermiteExport(_CAMERA_DATA*, u8*);
+    void SetExtraCamera(CAMERA* cam) { field_0x300 = cam; }
     void Comeback(u32);
     void Disable();
     void AreaCheckOnOff(int);
