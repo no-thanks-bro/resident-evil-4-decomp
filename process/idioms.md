@@ -97,9 +97,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 [flow] clamp: `acosf(c < -1.0f ? -1.0f : (c > 1.0f ? 1.0f : c))`, or the parameter itself assigned (VecAngle, GetDistAlpha).
 [flow] -O0: `b; nop; b; nop` at the end of a void inline function, or none: it depends on the order in the header, none after
 the first function with a `register` variable that is returned.
-- [order] a plain global or static (`pG`, `pEffParentWorld`, a float) is loaded after a store to a member, ours loads it before -> the compiler
-  must not see one of the two directly: static float through an inline with `const float&` (esp1b, natural); the store through `float*` (esp17, esp49: FAKE).
-  Not a flag (30 tried); all users of `pG` and `pEffParentWorld` also match when these are no plain variables.
+- [order] a plain global or static (`pG`, `pEffParentWorld`, a float) is loaded after a store to a member, ours loads it before; [code] it is loaded
+  again after a store through a pointer, ours keeps it -> one rule of our compiler build that the game's seems not to have, not the declaration: see
+  `process/notes/F2_compiler.md`, "A rule that is too much". Write the plain source, park or mark FAKE what then differs only in this.
 - [code] `andi v, 0x800; sltiu v, 1; beq v, 1`, ours `sra; xori; andi` -> an inline with the flag as parameter compared with `true`:
   `bool isOff(X* p, u32 flag) { return (p->be_flag & flag) == 0; }` (ESP_IsActive)
 - [code] two `|=` on the same byte are not merged into one -> another member is set from a table between them (cEsp4c::SetFreeWork)

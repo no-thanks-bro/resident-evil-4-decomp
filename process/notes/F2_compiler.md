@@ -29,7 +29,7 @@ Every function that 1.14 matches, 1.36 matches too. The rest of the misses are s
   into `_GLOBAL_$I$D__ps2_Bio4_Prog_light.cpp……`; the older ones take the first function's name.
 - **A later SN build cannot be excluded.** The collection ends at 1.36. The game's assembler is certainly another
   one than the 1.9.25 that comes with it: it fills short loops to 6 instructions (128 loops, none
-  shorter), 1.9.25 to 7. `tools/ps2as.py` makes up for that. No difference of the compiler itself was found.
+  shorter), 1.9.25 to 7. `tools/ps2as.py` makes up for that. One difference of the compiler itself: "A rule that is too much" below.
 - **It is the plain `-O` level that differs, by source file.** On the O1 samples `-O1` has 33 of 36, `-O2` 4, `-O2` without
   both scheduling passes 21; on the O2 samples `-O2` has 19 of 22, `-O1` 4, `-O1` with both scheduling passes 14, and `-O1` with
   every pass of `-O2` the same 19. So no single level with an extra flag explains both groups.
@@ -54,6 +54,29 @@ Every function that 1.14 matches, 1.36 matches too. The rest of the misses are s
 Cannot be told apart by these samples (no effect on any of them): `-f(no-)strict-aliasing`, `-fcaller-saves`, `-fregmove`,
 `-fshort-enums`, `-funsigned-char`, `-fdefault-single-float`, `-frelax-128`, `-fno-common`, `-ffunction-sections`, `-fconserve-space`,
 `-fno-implement-inlines`. They are left at their defaults. If a whole class of functions never matches, look here first.
+
+## A rule that is too much
+
+`fixed_scalar_and_varying_struct_p` (GCC, alias.c; in build 1.36 at 0x478A20 of cc1plus.exe) says: a store to a member through a
+pointer cannot change a plain variable at a fixed address. Our compiler therefore loads such a variable before the store, or keeps its
+value. The game does neither, in every place found where it matters. Test with a copy of cc1plus in which this function
+always answers "no" (first bytes 31 C0 C3), in `scratch/` only, plain source without helpers:
+
+| place | build 1.36 | without the rule |
+| --- | --- | --- |
+| `pG`, cEsp17::move | 94.12% | match |
+| `pEffParentWorld`, cEsp49::move | 97.12% | match |
+| static float, cEsp1b::SetFreeWork | 90.74% | match |
+| `pCTask` as `TASK*`: TaskSleep, TaskChain, TaskExit | 67.74%, 62.07%, 97.14% | match, unit 21 of 21 |
+| `pFlrSys` as `FLR_SYS*`: FlrAtInit | 90.70% | match, unit 5 of 5 |
+| all of `src/` at fa9deef | 652 match | the same 652 |
+
+- Not the declaration: a class with `operator->` matches at `-O2`, but at `-O0` its operator is a call, and the em40 family reads `pG`
+  with a plain `lui; lw`. `struct { T* p; }` gives the right code at every level, but every use would have to say `.p`.
+- Not a flag: both forms of strict-aliasing, all volatile, argument-alias, force-addr / force-mem, gcse and both scheduling flags at `-O1` and `-O2`.
+  The function reads no flag. SN's builds 1.14 and 2.73a hold the same function.
+- So probably a later SN build than 1.36 without this rule. Inferred, not seen: no such compiler is at hand, and the 652 show no
+  contradiction but were not counted for how many of them could have shown one. Whether the build may use a changed copy is open.
 
 ## The harness against the real compiler
 
