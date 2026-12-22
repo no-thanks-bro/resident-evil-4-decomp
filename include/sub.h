@@ -2,34 +2,34 @@
 #define SUB_H
 
 #include "types.h"
+#include "vec.h"
 
 class cEm;
-struct tagVec;
 
-int HitCheckPoint4(tagVec*, tagVec*);
-float GetXZAngle(const tagVec*, const tagVec*);
-float GetXYAngle(const tagVec*, const tagVec*);
-float GetXZAngleLocal(const tagVec*, const tagVec*, float);
-float GetDistance(const tagVec*, const tagVec*);
-float GetDistance(const tagVec&, const tagVec&);
-float GetDistanceXZ(const tagVec*, const tagVec*);
-float Muku(tagVec*, tagVec*, float, float);
+int HitCheckPoint4(Vec*, Vec*);
+float GetXZAngle(const Vec*, const Vec*);
+float GetXYAngle(const Vec*, const Vec*);
+float GetXZAngleLocal(const Vec*, const Vec*, float);
+float GetDistance(const Vec*, const Vec*);
+float GetDistance(const Vec&, const Vec&);
+float GetDistanceXZ(const Vec*, const Vec*);
+float Muku(Vec*, Vec*, float, float);
 float Muku2(float, float, float);
-float Muku3(float, tagVec*, float);
+float Muku3(float, Vec*, float);
 int Front_check(cEm*, cEm*, float);
-int Front_check(cEm*, tagVec*, float);
-int Front_check(tagVec*, float, tagVec*, float);
-void AddSpeed(cEm*, const tagVec&);
-float RootSumSquare3(tagVec*);
-float GetDistance3(tagVec*, tagVec*);
-void RotVector(const tagVec*, const tagVec*, tagVec*);
-void BoxWorldCalc(tagVec*, tagVec*, tagVec*, tagVec*);
-int GetScreenPos(tagVec, tagVec*);
-void PosToPos(tagVec*, tagVec*, tagVec*, float);
-int LineSphereCrossCk(tagVec*, tagVec*, tagVec*, float, tagVec*);
-int SphereHitCk(tagVec*, tagVec*, float, float);
-void CalcParabolaVector(tagVec&, tagVec&, tagVec&, float);
+int Front_check(cEm*, Vec*, float);
+int Front_check(Vec*, float, Vec*, float);
+void AddSpeed(cEm*, const Vec&);
+float RootSumSquare3(Vec*);
+float GetDistance3(Vec*, Vec*);
+void RotVector(const Vec*, const Vec*, Vec*);
+void BoxWorldCalc(Vec*, Vec*, Vec*, Vec*);
+int GetScreenPos(Vec, Vec*);
+void PosToPos(Vec*, Vec*, Vec*, float);
+int LineSphereCrossCk(Vec*, Vec*, Vec*, float, Vec*);
+int SphereHitCk(Vec*, Vec*, float, float);
+void CalcParabolaVector(Vec&, Vec&, Vec&, float);
 float CalcStopDist(float, float);
-int CalcMovePosDist(tagVec*, const tagVec*, float);
+int CalcMovePosDist(Vec*, const Vec*, float);
 
 #endif

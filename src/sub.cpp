@@ -1,52 +1,308 @@
 #include "sub.h"
+#include "camera.h"
+#include "em.h"
+#include "global.h"
 #include "include_asm.h"
+#include "math.h"
+#include "ps2gx.h"
+#include "ps2mtx.h"
+#include "vu0math.h"
 
+/* Whether a point lies in a four-sided area, seen from above. */
 INCLUDE_ASM(HitCheckPoint4__FP6tagVecT0);
 
 INCLUDE_ASM(GetXZAngle__FPC6tagVecT0);
 
 INCLUDE_ASM(GetXYAngle__FPC6tagVecT0);
 
+/* The direction to a point as seen by somebody who looks in the direction ang. */
 INCLUDE_ASM(GetXZAngleLocal__FPC6tagVecT0f);
 
-INCLUDE_ASM(GetDistance__FPC6tagVecT0);
+/* The square of the distance, like the next two. */
+f32 GetDistance(const Vec* a, const Vec* b)
+{
+    return PSVECSquareDistance(a, b);
+}
 
-INCLUDE_ASM(GetDistance__FRC6tagVecT0);
+f32 GetDistance(const Vec& a, const Vec& b)
+{
+    return PSVECSquareDistance(&a, &b);
+}
 
-INCLUDE_ASM(GetDistanceXZ__FPC6tagVecT0);
+f32 GetDistanceXZ(const Vec* a, const Vec* b)
+{
+    f32 x = b->x - a->x;
+    f32 z = b->z - a->z;
 
+    return x * x + z * z;
+}
+
+/* How far to turn from the direction ang towards a point, at most by limit. */
 INCLUDE_ASM(Muku__FP6tagVecT0ff);
 
-INCLUDE_ASM(Muku2__Ffff);
+/* How far to turn from one direction to another, at most by limit. */
+f32 Muku2(f32 from, f32 to, f32 limit)
+{
+    f32 d = to - from;
 
-INCLUDE_ASM(Muku3__FfP6tagVecf);
+    if (d < 0.0f) {
+        d += 2 * PI;
+    }
+    if (d < PI) {
+        if (d < limit) {
+            limit = d;
+        }
+    } else {
+        to = d - 2 * PI;
+        if (-to < limit) {
+            limit = to;
+        } else {
+            limit = -limit;
+        }
+    }
+    return limit;
+}
 
-INCLUDE_ASM(Front_check__FP3cEmT0f);
+f32 Muku3(f32 from, Vec* dir, f32 limit)
+{
+    return Muku2(from, Vu0Atan2f(dir->x, dir->z), limit);
+}
 
-INCLUDE_ASM(Front_check__FP3cEmP6tagVecf);
+int Front_check(cEm* em, cEm* target, f32 limit)
+{
+    f32 ang = GetXZAngleLocal(&em->pos, &target->pos, em->ang.y);
 
-INCLUDE_ASM(Front_check__FP6tagVecfT0f);
+    if (ang < -limit || ang > limit) {
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(AddSpeed__FP3cEmRC6tagVec);
+int Front_check(cEm* em, Vec* target, f32 limit)
+{
+    f32 ang = GetXZAngleLocal(&em->pos, target, em->ang.y);
 
-INCLUDE_ASM(RootSumSquare3__FP6tagVec);
+    if (ang < -limit || ang > limit) {
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(GetDistance3__FP6tagVecT0);
+int Front_check(Vec* pos, f32 dir, Vec* target, f32 limit)
+{
+    f32 ang = GetXZAngleLocal(pos, target, dir);
 
-INCLUDE_ASM(RotVector__FPC6tagVecT0P6tagVec);
+    if (ang < -limit || ang > limit) {
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(BoxWorldCalc__FP6tagVecN30);
+/* Moves an enemy by a speed in its own directions. */
+void AddSpeed(cEm* em, const Vec& speed)
+{
+    Vec v;
+    Mtx m;
 
-INCLUDE_ASM(GetScreenPos__FG6tagVecP6tagVec);
+    low_RotMatrix(m, em->ang);
+    PSMTXMultVec(m, &speed, &v);
+    em->pos.x += v.x;
+    em->pos.y += v.y;
+    em->pos.z += v.z;
+}
 
-INCLUDE_ASM(PosToPos__FP6tagVecN20f);
+f32 RootSumSquare3(Vec* v)
+{
+    register f32 len;
+    asm("lqc2 vf20, 0(%1)\n"
+        "vaddw.x vf31, vf0, vf0w\n"
+        "vmul.xyz vf20, vf20, vf20\n"
+        "vadday.x ACC, vf20, vf20y\n"
+        "vmaddz.x vf20, vf31, vf20z\n"
+        "vsqrt Q, vf20x\n"
+        "vwaitq\n"
+        "cfc2.ni %0, vi22"
+        : "=r"(len) : "r"(v));
+    return len;
+}
 
-INCLUDE_ASM(LineSphereCrossCk__FP6tagVecN20fT0);
+f32 GetDistance3(Vec* a, Vec* b)
+{
+    register f32 dist;
+    asm("lqc2 vf20, 0(%1)\n"
+        "lqc2 vf21, 0(%2)\n"
+        "vaddw.x vf31, vf0, vf0w\n"
+        "vsub.xyz vf22, vf20, vf21\n"
+        "vmul.xyz vf22, vf22, vf22\n"
+        "vadday.x ACC, vf22, vf22y\n"
+        "vmaddz.x vf22, vf31, vf22z\n"
+        "vsqrt Q, vf22x\n"
+        "vwaitq\n"
+        "cfc2.ni %0, vi22"
+        : "=r"(dist) : "r"(a), "r"(b));
+    return dist;
+}
 
-INCLUDE_ASM(SphereHitCk__FP6tagVecT0ff);
+void RotVector(const Vec* v, const Vec* ang, Vec* out)
+{
+    Mtx m;
 
-INCLUDE_ASM(CalcParabolaVector__FR6tagVecN20f);
+    low_RotMatrix(m, *ang);
+    PSMTXMultVec(m, v, out);
+}
 
-INCLUDE_ASM(CalcStopDist__Fff);
+/* The eight corners of a box in the world. */
+void BoxWorldCalc(Vec* corner, Vec* out, Vec* pos, Vec* ang)
+{
+    Mtx m;
+    int i;
 
-INCLUDE_ASM(CalcMovePosDist__FP6tagVecPC6tagVecf);
+    RotMatrix(m, *ang);
+    TransMatrix(m, *pos);
+    for (i = 0; i < 8; i++) {
+        PSMTXMultVec(m, &corner[i], &out[i]);
+    }
+}
+
+/* Whether the point lies in front of the camera. */
+int GetScreenPos(Vec pos, Vec* out)
+{
+    f32 projection[7];
+    f32 viewport[6];
+    Vec v;
+
+    CameraCurrentProjection();
+    GXGetProjectionv(projection);
+    GXGetViewportv(viewport);
+    GXProject(pos.x, pos.y, pos.z, pG->view, projection, viewport, &out->x, &out->y, &out->z);
+    PSMTXMultVec(pG->view, &pos, &v);
+    return v.z < -0.0f ? 1 : 0;
+}
+
+/* The point at t between a (0) and b (1). */
+void PosToPos(Vec* a, Vec* b, Vec* out, f32 t)
+{
+    Vec v, w;
+
+    PSVECScale(a, &v, 1.0f - t);
+    PSVECScale(b, &w, t);
+    PSVECAdd(&v, &w, out);
+}
+
+inline f32 SquareDistance(const Vec* a, const Vec* b)
+{
+    return (a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y) + (a->z - b->z) * (a->z - b->z);
+}
+
+/* Whether the line from a to b meets a sphere, and where first. */
+int LineSphereCrossCk(Vec* a, Vec* b, Vec* center, f32 radius, Vec* out)
+{
+    Vec ab, ac, foot, cross, v, w;
+    f32 r2 = radius * radius;
+    f32 len2, d, e;
+
+    d = SquareDistance(a, center);
+    if (d < r2) {
+        if (out != NULL) {
+            *out = *a;
+        }
+        return 1;
+    }
+    len2 = SquareDistance(a, b);
+    if (len2 <= 0.1f) {
+        return 0;
+    }
+    PSVECSubtract(b, a, &ab);
+    PSVECSubtract(center, a, &ac);
+    PSVECScale(&ab, &foot, PSVECDotProduct(&ab, &ac) / len2);
+    PSVECAdd(&foot, a, &foot);
+    e = SquareDistance(&foot, center);
+    if (e >= r2) {
+        return 0;
+    }
+    e = SQRTF(r2 - e);
+    PSVECSubtract(a, &foot, &cross);
+    d = PSVECMag(&cross);
+    d = e / d;
+    PSVECScale(&cross, &cross, d);
+    PSVECAdd(&cross, &foot, &cross);
+    d = SquareDistance(a, &cross);
+    if (d > len2) {
+        return 0;
+    }
+    PSVECSubtract(a, &cross, &v);
+    PSVECSubtract(a, b, &w);
+    if (PSVECDotProduct(&v, &w) < 0.0f) {
+        return 0;
+    }
+    PSVECSubtract(b, &cross, &v);
+    PSVECSubtract(b, a, &w);
+    if (PSVECDotProduct(&v, &w) < 0.0f) {
+        return 0;
+    }
+    if (out != NULL) {
+        *out = cross;
+    }
+    return 1;
+}
+
+int SphereHitCk(Vec* a, Vec* b, f32 radiusA, f32 radiusB)
+{
+    Vec d;
+    f32 r = radiusA + radiusB;
+
+    PSVECSubtract(a, b, &d);
+    if (d.x * d.x + d.y * d.y + d.z * d.z < r * r) {
+        return 1;
+    }
+    return 0;
+}
+
+/* The speed for a throw from one point to another that rises by height above the higher of the two. */
+void CalcParabolaVector(Vec& speed, Vec& from, Vec& to, f32 height)
+{
+    f32 t;
+
+    if (height <= 0.0f) {
+        PSVECSubtract(&to, &from, &speed);
+        return;
+    }
+    if (from.y > to.y) {
+        height += from.y;
+    } else {
+        height += to.y;
+    }
+    t = SQRTF(2.0f * (height - from.y) / 20.0f);
+    t += SQRTF(2.0f * (height - to.y) / 20.0f);
+    PSVECSubtract(&to, &from, &speed);
+    PSVECScale(&speed, &speed, 1.0f / t);
+    speed.y = SQRTF((height - from.y) * 40.0f);
+}
+
+/* The way until something with this speed stands still. */
+f32 CalcStopDist(f32 speed, f32 brake)
+{
+    f32 d = 0.0f;
+
+    do {
+        d += speed;
+        speed -= brake;
+    } while (!(speed <= 0.0f));
+    return d;
+}
+
+/* Moves pos towards a point. Returns whether it has reached it. */
+int CalcMovePosDist(Vec* pos, const Vec* to, f32 dist)
+{
+    Vec v;
+
+    if (GetDistance(pos, to) <= dist * dist) {
+        *pos = *to;
+        return 1;
+    }
+    PSVECSubtract(to, pos, &v);
+    VECNormalize(&v, &v)
+    PSVECScale(&v, &v, dist);
+    PSVECAdd(pos, &v, pos);
+    return 0;
+}

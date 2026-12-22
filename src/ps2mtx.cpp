@@ -1,6 +1,7 @@
 #include "ps2mtx.h"
 #include "include_asm.h"
 #include "libc.h"
+#include "math.h"
 #include "vu0math.h"
 #include "vu0ps2mtx.h"
 

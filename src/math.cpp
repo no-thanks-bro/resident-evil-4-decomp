@@ -6,8 +6,6 @@
 #include "vu0math.h"
 #include "vu0rot.h"
 
-#define PI 3.1415926535f
-
 /* The axes of m from a z axis and an approximate x axis. */
 void SetOrientationZX(Vec* zAxis, Vec* xAxis, Mtx m)
 {
