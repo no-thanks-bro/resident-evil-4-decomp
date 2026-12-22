@@ -253,6 +253,9 @@ def opened(t):
 
 
 MEMBER = {}
+ENUM = [(r'STA_(?:CK|ON|OFF)', 'STATUS_FLAG', 2), (r'SYS_(?:CK|ON|OFF)', 'SYSTEM_FLAG', 2), (r'SPF_(?:CK|ON|OFF)', 'STOP_FLAG', 2),
+        (r'DPF_(?:CK|ON|OFF)', 'DISP_FLAG', 2), (r'DBG_(?:CK|ON|OFF)', 'DEBUG_FLAG', 2),
+        (r'(?:set|clear|check)Status', 'EM_STATUS', 1), (r'Ctrl12(?:Ck|Set)', 'CTRL12_ID', 1), (r'Ctrl12Cnt(?:Ck|Add)', 'CTRL12_ID_CNT', 1)]
 
 
 def tidy(t, names):
@@ -285,6 +288,9 @@ def tidy(t, names):
     t = re.sub(r'(\S+) = \1 ([-+|*/&]) (?=[^;]*;)', r'\1 \2= ', t)
     t = re.sub(r'&= ~?0xFFFF([0-9A-F]{4});', lambda x: '&= ~0x%X;' % (~int(x[1], 16) & 0xFFFF), t)
     t = re.sub(r'\b(0x[0-9A-F]+|\d+)U\b', r'\1', t)
+    for call, enum, w in ENUM:
+        t = re.sub(r'(\b%s\((?:[^(),]*, )?)(0x[0-9A-F]+|\d+)(?=[,)])' % call, lambda x: '%s%s_%0*X' % (x[1], enum, w, int(x[2], 0)), t)
+    t = t.replace('f32 ', 'float ').replace(' != NULL', '').replace(' *em) {', '* em)\n{')
     t = re.sub(r'&= 0x(F[0-9A-F]{7});', lambda x: '&= ~0x%X;' % (~int(x[1], 16) & 0xFFFFFFFF), t)
     t = re.sub(r'&= 0x(F[0-9A-F]{3});', lambda x: '&= ~0x%X;' % (~int(x[1], 16) & 0xFFFF), t)
     t = re.sub(r'\(\((\S+) \^ (\w+)\) & \2\)', r'(!(\1 & \2))', t)

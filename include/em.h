@@ -13,7 +13,10 @@ class cEm;
 class cPlayer;
 struct tagVec;
 
-enum EM_STATUS { EM_STATUS_0 };
+enum EM_STATUS {
+    EM_STATUS_0, EM_STATUS_1, EM_STATUS_2, EM_STATUS_3, EM_STATUS_4, EM_STATUS_5,
+    EM_STATUS_6, EM_STATUS_7, EM_STATUS_8, EM_STATUS_9, EM_STATUS_A, EM_STATUS_B
+};
 
 class cEmMgr : public cManager<cEm> {
 public:
@@ -130,8 +133,14 @@ public:
 int IsGanado(int);
 
 extern cEmMgr EmMgr;
+/* The player, and who goes with him. A cPtr has the effect of the plain pointer under optimisation. */
+#ifdef __OPTIMIZE__
 extern cPtr<cPlayer> pPL;
 extern cPtr<cPlayer> pSUB;
+#else
+extern cPlayer* pPL;
+extern cPlayer* pSUB;
+#endif
 extern void (*EmInitFunc)(cEm*);
 
 #endif
