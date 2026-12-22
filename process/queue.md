@@ -84,7 +84,7 @@ parked and the unit goes on.
 | C4 | done | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
 | C5 | done (left: `obj04` `obj_gon`, with C6) | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
 | C6 | lane 5 | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
-| C7 | lane 8 | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
+| C7 | done (left: `dmg`, with D15) | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
 | C8 | lane 10 | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | lane 1 | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
@@ -111,9 +111,9 @@ relatives; the next agent goes on where the last one stopped.
 | D12 | open | camera and movement: `cam_qfps` `cam_app` `cam_ctrl` |
 | D13 | open | ways and bones: `path` `ik` `route` `cloth` `motion` `pen_cloth` |
 | D14 | open | hits: `atari` `at_check` `sce_at` |
-| D15 | open | loading: `datactrl` `read` `dvd` `main` `game` |
+| D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | open | drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
-| D17 | open | screens: `id_tex` `examine` `sscrn` `cockpit` `option` `title` |
+| D17 | open | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
 | D19 | open | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
 | D20 | open | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
