@@ -16,7 +16,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F7 | done | F6 | pilot of one C++ unit with virtual functions and static objects |
 | F8 | lane 7 | F6, F11 | pilot of one module and its near-copies |
 | F9 | done | F2 | how the vector-unit code was written |
-| F10 | lane 2 | F2 | the class map |
+| F10 | done | F2 | the class map |
 | F11 | lane 4 | F4, F6 | modules partly in C++ |
 | M1 | lane 1 | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
@@ -29,19 +29,6 @@ run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they
 
 ### Part F8: pilot of a module
 One small module (`wep…` or `pl…`) completely, then its near-copies from the same source.
-
-### Part F10: the class map
-The types decide how fast the mass work goes. Collect what the game's files say about its classes, for the
-boot ELF and the modules together, with a script that can run again: names and namespaces from mangled names;
-base classes from `__tf` functions, constructors and virtual tables; virtual functions with their slot; size from
-`new`, arrays, `cManager<T>` and the like; methods with parameter types; members from the offsets that methods of the
-class use on `this` (offset, width, signedness, float, pointer to what, how often, by whom). Every entry says
-whether it is proven or a guess. Output: `tools/classes.py NAME` (one class at a glance, under a second),
-a table under `config/` if others need it, and `tools/card.py` shows the class of the function in short form.
-Then write the headers of the classes most units depend on (by number of functions that use them: `cUnit`, `cModel`,
-`cEm`, `cManager<T>` ... the script decides), in the layout that part F6 lands. Unknown members get a neutral name with
-their offset (`field_0x1c`), never an invented meaning.
-Done: the tool, the list of the 40 most used classes with size and how sure, the first shared headers.
 
 ### Part F11: modules partly in C++
 `INCLUDE_ASM` works in the boot ELF but not in modules (`process/notes/F4_modules.md`, "Open"): make it work,
@@ -85,14 +72,15 @@ parked and the unit goes on.
 | C1 | lane 3 | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
 | C2 | open | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
 | C3 | open | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
-| C4 | open | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
+| C4 | lane 9 | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
 | C5 | lane 5 | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
 | C6 | open | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
 | C7 | lane 8 | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
-| C8 | open | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
+| C8 | lane 10 | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | open | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
 | C11 | open | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
+| C12 | lane 2 | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 
 Later: the 60 larger units, one or two to a part, and the module files after F8 (`wep…`, `pl…`, then the
 `em10` family, stages, `sscrn`).

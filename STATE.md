@@ -1,8 +1,8 @@
 # State
 
-**Where we are: 0.601% in matching C/C++ (225 functions, 2026-12-22 23:20). F1-F7 and F9 done, `cselib`
-complete. Running: `process/queue.md`, M1, F10, C1, F11, C5, M3, F8, C7 in lanes 1 to 8. Then the
-open parts of phase 1, and the module files as soon as F8 has shown what a near-copy costs.**
+**Where we are: 0.867% in matching C/C++ (292 functions, 2026-12-22 late evening). F1-F7, F9, F10 done,
+`cselib` complete. Running: `process/queue.md`, M1, C12, C1, F11, C5, M3, F8, C7, C4, C8 in lanes 1 to 10. Then
+the open parts of phase 1, and the module files as soon as F8 has shown what a near-copy costs.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -30,6 +30,8 @@ open parts of phase 1, and the module files as soon as F8 has shown what a near-
   names are guesses). The leftovers of functions the linker removed
   are made by `tools/deadstrip.py` (`process/notes/F3_rebuild.md`).
 - `configure.py` always runs before `ninja` (the container's clock is about 2 s ahead).
+- `tools/classes.py NAME` shows a class; members of about 260 classes stand in `include/`, read from the
+  code; types with `?` are guesses (`process/notes/F10_classes.md`). Module classes have no headers yet.
 - No existing decompilation is used or looked at (`CLAUDE.md` §5).
 
 ## Decisions
