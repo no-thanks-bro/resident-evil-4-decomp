@@ -21,7 +21,7 @@ struct TEXHeader {
     long field_0x18;                 /* 0x18 ? */
     s32 field_0x20;                  /* 0x20 */
     void* field_0x24;                /* 0x24 ? */
-    long field_0x28;                 /* 0x28 ? */
+    u64 tex0;                        /* 0x28: for the register TEX0 */
     /* size 0x30 */
 };
 
@@ -79,10 +79,10 @@ public:
     /* size 0x58 or more */
 
     void BuildTex(TEXHeader*&, OTW*, u64&, bool&);
-    int BuildTex(TEXHeader*&, OTW*, u8);
+    static int BuildTex(TEXHeader*&, OTW*, u8);
     int DivBuild(TEXHeader*&, OTW*, u8, u32);
     static void Assign(TEXPalette*);
-    void TEXReset();
+    static void TEXReset();
     void VRAMDirect(u32);
     void BuildTexThermo(TEXHeader*&, OTW*, u64&, bool&, int);
 
@@ -100,7 +100,7 @@ public:
 };
 
 int Conv_psm(u8);
-int Calc_twh(u16);
+u16 Calc_twh(u16);
 int Calc_tbs(u16, u16, u16);
 int Unite_size(u16);
 int PSM_size(u16);

@@ -22,4 +22,8 @@ public:
     void filter0a_mask_blend(OTW*);
 };
 
+extern u8 use_filter0a;
+extern u8 filter0a_mask_flag;
+extern u8 filter0a_mask_id;
+
 #endif
