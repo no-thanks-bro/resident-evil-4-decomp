@@ -178,8 +178,17 @@ public:
     u8 field_0x118[0x8];             /* 0x118 */
     Mtx field_0x120;                 /* 0x120 */
     u8 field_0x160[0x50];            /* 0x160 */
-    Vec field_0x1b0;                 /* 0x1B0 */
-    u8 field_0x1c0[0x20];            /* 0x1C0 */
+    union {
+        struct {
+            Vec field_0x1b0;         /* 0x1B0 */
+            u8 field_0x1c0[0x20];    /* 0x1C0 */
+        };
+        struct {
+            s32 state;               /* 0x1B0: 0 = still in place, 1 = flies, 2 = lies */
+            Vec speed;               /* 0x1C0 */
+            Vec ang_speed;           /* 0x1D0 */
+        } brk;                       /* 0x1B0: a part that breaks off (cObj05) */
+    };
     Vec field_0x1e0;                 /* 0x1E0 */
     u8 field_0x1f0[0x20];            /* 0x1F0 */
     Vec field_0x210;                 /* 0x210 */

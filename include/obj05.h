@@ -2,51 +2,55 @@
 #define OBJ05_H
 
 #include "types.h"
-#include "vec.h"
+#include "esp_array.h"
+#include "gx.h"
 #include "obj.h"
+#include "vec.h"
 
-class cObj;
+/* Like the members of cEsp. */
+struct OBJ05_WORK {
+    cEffectCore core;     /* 0x00 */
+    Vec ang_speed;        /* 0x10 */
+    float width;          /* 0x20 */
+    float height;         /* 0x24 */
+    float scale;          /* 0x28 */
+    float scale_speed;    /* 0x2C */
+    float scale_rate;     /* 0x30 */
+    _GXColor start_color; /* 0x34 */
+    float r;              /* 0x38: 0 to 255 */
+    float g;              /* 0x3C */
+    float b;              /* 0x40 */
+    float a;              /* 0x44 */
+    float r_rate;         /* 0x48 */
+    float g_rate;         /* 0x4C */
+    float b_rate;         /* 0x50 */
+    float a_rate;         /* 0x54 */
+    u16 fade_in_time;     /* 0x58 */
+    u16 keep_time;        /* 0x5A */
+    u16 field_0x5c;       /* 0x5C */
+    u16 scale_start;      /* 0x5E */
+    u16 life;             /* 0x60: 0 = no end */
+    u16 time;             /* 0x62 */
+    u32 flag;             /* 0x64: 0x1 = hits the floor, 0x2 = hits walls too, 0x8 = the parts come to lie flat */
+    u8 field_0x68[8];     /* 0x68 */
+    Vec center;           /* 0x70: of the blast */
+    u8 power;             /* 0x80: how fast the parts fly off */
+    u8 spread;            /* 0x81: how fast the blast reaches them; 0xFF = at once */
+    u8 random;            /* 0x82 */
+    u8 rot;               /* 0x83: how fast they turn */
+    float gravity;        /* 0x84 */
+    float speed_rate;     /* 0x88 */
+    u32 floor_height;     /* 0x8C: over the floor */
+    float friction;       /* 0x90 */
+    float bounce;         /* 0x94 */
+    u8 field_0x98[8];     /* 0x98 */
+    u32 seed;             /* 0xA0 */
+};
 
+/* A model as an effect that breaks into its parts. */
 class cObj05 : public cObj {
 public:
-    u8 field_0x3f0[0x10];            /* 0x3F0 */
-    Vec field_0x400;                 /* 0x400 ? */
-    float field_0x410;               /* 0x410 ? */
-    float field_0x414;               /* 0x414 ? */
-    float field_0x418;               /* 0x418 ? */
-    float field_0x41c;               /* 0x41C ? */
-    float field_0x420;               /* 0x420 ? */
-    u8 field_0x424[0x3];             /* 0x424 */
-    u8 field_0x427;                  /* 0x427 ? */
-    float field_0x428;               /* 0x428 ? */
-    float field_0x42c;               /* 0x42C ? */
-    float field_0x430;               /* 0x430 ? */
-    float field_0x434;               /* 0x434 ? */
-    float field_0x438;               /* 0x438 ? */
-    float field_0x43c;               /* 0x43C ? */
-    float field_0x440;               /* 0x440 ? */
-    float field_0x444;               /* 0x444 ? */
-    u16 field_0x448;                 /* 0x448 ? */
-    u16 field_0x44a;                 /* 0x44A ? */
-    u8 field_0x44c[0x2];             /* 0x44C */
-    u16 field_0x44e;                 /* 0x44E ? */
-    u16 field_0x450;                 /* 0x450 ? */
-    u16 field_0x452;                 /* 0x452 ? */
-    s32 field_0x454;                 /* 0x454 ? */
-    u8 field_0x458[0x8];             /* 0x458 */
-    Vec field_0x460;                 /* 0x460 ? */
-    u8 field_0x470;                  /* 0x470 ? */
-    u8 field_0x471;                  /* 0x471 ? */
-    u8 field_0x472;                  /* 0x472 ? */
-    u8 field_0x473;                  /* 0x473 ? */
-    float field_0x474;               /* 0x474 ? */
-    float field_0x478;               /* 0x478 ? */
-    s32 field_0x47c;                 /* 0x47C ? */
-    float field_0x480;               /* 0x480 ? */
-    float field_0x484;               /* 0x484 ? */
-    u8 field_0x488[0x8];             /* 0x488 */
-    u32 field_0x490;                 /* 0x490 */
-    /* size 0x4A0 or more */
+    OBJ05_WORK wk; /* 0x3F0 */
 
     virtual void move();
 };
