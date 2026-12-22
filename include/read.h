@@ -45,4 +45,16 @@ void ReadMemcardData(u32, u32*);
 int GetOPDataHeaderSize();
 void ReadOPData(u32, u32*);
 
+struct ROOM_DATA;
+
+/* The rooms of the stages */
+extern ROOM_DATA St0_data_tbl[];
+extern ROOM_DATA St1_data_tbl[];
+extern ROOM_DATA St2_data_tbl[];
+extern ROOM_DATA St3_data_tbl[];
+extern ROOM_DATA St4_data_tbl[];
+extern ROOM_DATA St5_data_tbl[];
+extern ROOM_DATA St6_data_tbl[];
+extern ROOM_DATA St7_data_tbl[];
+
 #endif

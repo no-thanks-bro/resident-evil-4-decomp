@@ -158,7 +158,7 @@ void StageSet()
     bool read = RoomData.checkRelRead(pG->room_no) == true;
     if (read == true || change == true) {
         RoomData.stopRelData();
-        RoomData.field_0x28 = 0;
+        RoomData.rel_no = 0;
         MemDestroyHeap(4);
         if (change == true) {
             cMes.stageInit();

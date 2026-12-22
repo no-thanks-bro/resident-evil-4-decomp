@@ -5,52 +5,72 @@
 
 struct OSModuleHeader;
 
+/* A room: its module, and its functions if they are in the main program */
+struct ROOM_DATA {
+    u8 save;         /* 0x0: 1 = the game remembers its state */
+    u16 rel_no;      /* 0x2: the file of the module */
+    void (*init)();  /* 0x4 */
+    void (*main)();  /* 0x8 */
+};
+
+/* The rooms of a stage */
+struct ROOM_DATA_TBL {
+    ROOM_DATA* room;
+    u16 num; /* 0x4 */
+};
+
+/* What the game remembers of a room */
+struct ROOM_SAVE {
+    union {
+        u16 room_no;
+        struct {
+            u8 room;
+            u8 stage;
+        };
+    };
+    u8 passed; /* 0x2: a bit for each part of the room */
+    u8 field_0x03;
+    u32 field_0x04[0x35]; /* 0x4 */
+    /* size 0xD8 */
+};
+
 struct ROOM_SAVE_HEAD {
-    u8 field_0x00[0x4];              /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
-    u8 field_0x08[0x8];              /* 0x08 */
-    u16 field_0x10;                  /* 0x10 */
-    u8 field_0x12[0x6];              /* 0x12 */
-    long field_0x18;                 /* 0x18 ? */
-    long field_0x20;                 /* 0x20 ? */
-    long field_0x28;                 /* 0x28 ? */
-    long field_0x30;                 /* 0x30 ? */
-    long field_0x38;                 /* 0x38 ? */
-    long field_0x40;                 /* 0x40 ? */
-    long field_0x48;                 /* 0x48 ? */
-    /* size 0x50 or more */
+    u32 size;
+    u32 num;             /* 0x4 */
+    u32 field_0x08[2];   /* 0x8 */
 };
 
 class cRoomData {
 public:
-    u16 field_0x00;                  /* 0x00 ? */
-    u16 field_0x02;                  /* 0x02 */
-    u16 field_0x04;                  /* 0x04 */
-    u16 field_0x06;                  /* 0x06 */
-    u16 field_0x08;                  /* 0x08 */
-    u16 field_0x0a;                  /* 0x0A */
-    u16 field_0x0c;                  /* 0x0C */
-    u16 field_0x0e;                  /* 0x0E */
-    s32 field_0x10;                  /* 0x10 */
-    OSModuleHeader* field_0x14;      /* 0x14 */
-    s32 field_0x18;                  /* 0x18 */
-    u8 field_0x1c[0x4];              /* 0x1C */
-    void* field_0x20;                /* 0x20 ? */
-    s32 field_0x24;                  /* 0x24 */
-    u16 field_0x28;                  /* 0x28 */
-    u8 field_0x2a[0x2];              /* 0x2A */
-    /* size 0x2C or more */
+    u16 room_num;         /* 0x00 */
+    u16 save_num;         /* 0x02 */
+    u16 leon_num;         /* 0x04: rooms of stage 1 to 3 */
+    u16 ada_num;          /* 0x06: rooms of stage 5 */
+    u16 leon_top;         /* 0x08 */
+    u16 ada_top;          /* 0x0A */
+    u16 flag;             /* 0x0C: 0x1 = the module is not linked */
+    u16 now_room;         /* 0x0E */
+    ROOM_SAVE* now_save;  /* 0x10 */
+    OSModuleHeader* rel;  /* 0x14 */
+    void* bss;            /* 0x18 */
+    u8 field_0x1c[0x4];   /* 0x1C */
+    ROOM_SAVE_HEAD* head; /* 0x20 */
+    ROOM_SAVE* save_data; /* 0x24 */
+    u16 rel_no;           /* 0x28 */
+
+    cRoomData() { flag = 0; }
+    ~cRoomData() {}
 
     void init();
     void initRoomSet();
     void save(ROOM_SAVE_HEAD*);
     void load(ROOM_SAVE_HEAD*);
     void clear(ROOM_SAVE_HEAD*);
-    int getRoomSavePtr(u16);
-    int getRoomSavePtr2(u16);
+    ROOM_SAVE* getRoomSavePtr(u16);
+    ROOM_SAVE* getRoomSavePtr2(u16);
     void execInitFunc(u16);
     void execMainFunc(u16);
-    int checkRoomRange(u8, u8);
+    bool checkRoomRange(u8, u8);
     bool checkRelRead(u16);
     void linkRelData(u16);
     void stopRelData();
@@ -60,5 +80,6 @@ public:
 };
 
 extern cRoomData RoomData;
+extern ROOM_DATA_TBL Room_data_tbl[];
 
 #endif
