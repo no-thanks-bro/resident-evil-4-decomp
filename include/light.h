@@ -2,22 +2,109 @@
 #define LIGHT_H
 
 #include "types.h"
+#include "vec.h"
 #include "manager.h"
 #include "unit.h"
 
+class cLit;
 class cLight;
 class cLightEnv;
 class cModel;
 struct tagVec;
 
 struct ESP_LIGHT_ENV {
+    cLight* field_0x00[8];           /* 0x00 ? */
+    u8 field_0x20;                   /* 0x20 ? */
+    u8 field_0x21[0x3];              /* 0x21 */
+    /* size 0x24 or more */
 };
 
 struct cLightWork {
+    u8 field_0x00;                   /* 0x00 ? */
+    u8 field_0x01;                   /* 0x01 ? */
+    u8 field_0x02;                   /* 0x02 */
+    u8 field_0x03;                   /* 0x03 ? */
+    float field_0x04;                /* 0x04 ? */
+    u8 field_0x08[0x4];              /* 0x08 */
+    float field_0x0c;                /* 0x0C ? */
+    float field_0x10;                /* 0x10 ? */
+    float field_0x14;                /* 0x14 ? */
+    float field_0x18;                /* 0x18 ? */
+    u8 field_0x1c;                   /* 0x1C ? */
+    u8 field_0x1d;                   /* 0x1D ? */
+    u8 field_0x1e;                   /* 0x1E ? */
+    u8 field_0x1f;                   /* 0x1F ? */
+    s32 field_0x20;                  /* 0x20 ? */
+    u16 field_0x24;                  /* 0x24 ? */
+    u16 field_0x26;                  /* 0x26 ? */
+    s32 field_0x28;                  /* 0x28 ? */
+    float field_0x2c;                /* 0x2C ? */
+    float field_0x30;                /* 0x30 ? */
+    float field_0x34;                /* 0x34 ? */
+    s32 field_0x38;                  /* 0x38 ? */
+    float field_0x3c;                /* 0x3C ? */
+    u8 field_0x40[0xc];              /* 0x40 */
+    s32 field_0x4c;                  /* 0x4C ? */
+    u8 field_0x50[0x18];             /* 0x50 */
+    s32 field_0x68;                  /* 0x68 ? */
+    u8 field_0x6c[0x4];              /* 0x6C */
+    /* size 0x70 or more */
 };
 
 class cLightMgr : public cManager<cLight> {
 public:
+    cLit* field_0x1c;                /* 0x1C */
+    long field_0x20;                 /* 0x20 ? */
+    s32 field_0x28;                  /* 0x28 */
+    float field_0x2c;                /* 0x2C */
+    float field_0x30;                /* 0x30 */
+    u8 field_0x34;                   /* 0x34 */
+    u8 field_0x35;                   /* 0x35 ? */
+    u8 field_0x36;                   /* 0x36 ? */
+    u8 field_0x37;                   /* 0x37 */
+    s32 field_0x38;                  /* 0x38 */
+    u8 field_0x3c[0x4];              /* 0x3C */
+    s32 field_0x40;                  /* 0x40 ? */
+    u8 field_0x44[0x4];              /* 0x44 */
+    long field_0x48;                 /* 0x48 ? */
+    long field_0x50;                 /* 0x50 ? */
+    long field_0x58;                 /* 0x58 ? */
+    u8 field_0x60[0x4];              /* 0x60 */
+    float field_0x64;                /* 0x64 */
+    u8 field_0x68[0x8];              /* 0x68 */
+    u8 field_0x70;                   /* 0x70 ? */
+    s8 field_0x71;                   /* 0x71 ? */
+    u8 field_0x72[0x3];              /* 0x72 */
+    s8 field_0x75;                   /* 0x75 ? */
+    s8 field_0x76;                   /* 0x76 ? */
+    s8 field_0x77;                   /* 0x77 ? */
+    u8 field_0x78[0xc];              /* 0x78 */
+    s32 field_0x84[16];              /* 0x84 */
+    s32 field_0xc4;                  /* 0xC4 */
+    s32 field_0xc8;                  /* 0xC8 */
+    s32 field_0xcc;                  /* 0xCC */
+    s32 field_0xd0;                  /* 0xD0 */
+    s32 field_0xd4;                  /* 0xD4 ? */
+    u8 field_0xd8;                   /* 0xD8 */
+    u8 field_0xd9[0x3];              /* 0xD9 */
+    float field_0xdc;                /* 0xDC */
+    u8 field_0xe0[0x4];              /* 0xE0 */
+    u8 field_0xe4;                   /* 0xE4 ? */
+    u8 field_0xe5;                   /* 0xE5 ? */
+    u8 field_0xe6;                   /* 0xE6 ? */
+    u8 field_0xe7;                   /* 0xE7 ? */
+    u8 field_0xe8;                   /* 0xE8 ? */
+    u8 field_0xe9;                   /* 0xE9 ? */
+    u8 field_0xea;                   /* 0xEA ? */
+    u8 field_0xeb;                   /* 0xEB ? */
+    u8 field_0xec;                   /* 0xEC ? */
+    u8 field_0xed;                   /* 0xED ? */
+    u8 field_0xee;                   /* 0xEE ? */
+    u8 field_0xef;                   /* 0xEF ? */
+    s32 field_0xf0;                  /* 0xF0 ? */
+    u8 field_0xf4[0x4];              /* 0xF4 */
+    /* size 0xF8 or more */
+
     enum LIT_TYPE { LIT_TYPE_0 };
 
     cLightMgr();
@@ -33,11 +120,11 @@ public:
     cLight* create(u32 id) { return cManager<cLight>::create(id); }
     cLight* create() { return cManager<cLight>::create(); }
     cLight* create(u32 id, u32 no) { return cManager<cLight>::create(id, no); }
-    int create(const cLightWork*);
-    int createBack(const cLightWork*);
-    int create(u32, int, int, u8);
-    int createBack(u32, int, int, u8);
-    int create(LIT_TYPE, int, int, u8);
+    cLight* create(const cLightWork*);
+    cLight* createBack(const cLightWork*);
+    cLight* create(u32, int, int, u8);
+    cLight* createBack(u32, int, int, u8);
+    cLight* create(LIT_TYPE, int, int, u8);
     int createBack(LIT_TYPE, int, int, u8);
     int onKind(u8);
     int offKind(u8);
@@ -54,7 +141,7 @@ public:
     int update(int, s8);
     int setThermo();
     int registCut(cLightEnv*, s8);
-    int getCutAddr(LIT_TYPE, int);
+    cLit* getCutAddr(LIT_TYPE, int);
     void setFogStart(float);
     void setFogEnd(float);
     void setFog();
@@ -76,24 +163,128 @@ public:
     // static variable: FarDistance
 };
 
+class cPenWind {
+public:
+    s8 field_0x00;                   /* 0x00 ? */
+    u8 field_0x01;                   /* 0x01 ? */
+    u8 field_0x02;                   /* 0x02 ? */
+    u8 field_0x03[0x1];              /* 0x03 */
+    /* size 0x4 or more */
+
+    void set();
+};
+
 class cLightEnv {
 public:
-    int getLightWork(u32);
+    long field_0x00;                 /* 0x00 ? */
+    long field_0x08;                 /* 0x08 ? */
+    long field_0x10;                 /* 0x10 ? */
+    long field_0x18;                 /* 0x18 ? */
+    s32 field_0x20;                  /* 0x20 ? */
+    u8 field_0x24[0x4];              /* 0x24 */
+    long field_0x28;                 /* 0x28 ? */
+    u8 field_0x30;                   /* 0x30 */
+    u8 field_0x31[0x7];              /* 0x31 */
+    long field_0x38;                 /* 0x38 ? */
+    u8 field_0x40;                   /* 0x40 ? */
+    u8 field_0x41;                   /* 0x41 ? */
+    u8 field_0x42[0x6];              /* 0x42 */
+    u8 field_0x48;                   /* 0x48 ? */
+    u8 field_0x49;                   /* 0x49 ? */
+    u8 field_0x4a[0x2];              /* 0x4A */
+    cPenWind field_0x4c;             /* 0x4C */
+    u8 field_0x50[0x2];              /* 0x50 */
+    u8 field_0x52;                   /* 0x52 ? */
+    u8 field_0x53;                   /* 0x53 */
+    u8 field_0x54;                   /* 0x54 ? */
+    u8 field_0x55[0x3];              /* 0x55 */
+    float field_0x58;                /* 0x58 ? */
+    u8 field_0x5c[0x4];              /* 0x5C */
+    /* size 0x60 or more */
+
+    cLightEnv* getLightWork(u32);
 };
 
 class cLit {
 public:
+    u16 field_0x00;                  /* 0x00 */
+    u8 field_0x02;                   /* 0x02 ? */
+    u8 field_0x03;                   /* 0x03 ? */
+    s32 field_0x04[11];              /* 0x04 */
+    u8 field_0x30;                   /* 0x30 ? */
+    u8 field_0x31[0x3];              /* 0x31 */
+    u8 field_0x34;                   /* 0x34 ? */
+    u8 field_0x35;                   /* 0x35 ? */
+    u8 field_0x36;                   /* 0x36 ? */
+    u8 field_0x37;                   /* 0x37 ? */
+    u8 field_0x38;                   /* 0x38 ? */
+    u8 field_0x39;                   /* 0x39 ? */
+    u8 field_0x3a;                   /* 0x3A ? */
+    u8 field_0x3b;                   /* 0x3B ? */
+    u8 field_0x3c;                   /* 0x3C ? */
+    u8 field_0x3d;                   /* 0x3D ? */
+    u8 field_0x3e;                   /* 0x3E ? */
+    u8 field_0x3f;                   /* 0x3F ? */
+    u8 field_0x40;                   /* 0x40 ? */
+    u8 field_0x41;                   /* 0x41 ? */
+    u8 field_0x42[0x6];              /* 0x42 */
+    u8 field_0x48;                   /* 0x48 ? */
+    u8 field_0x49;                   /* 0x49 ? */
+    u8 field_0x4a[0x2];              /* 0x4A */
+    u8 field_0x4c;                   /* 0x4C ? */
+    u8 field_0x4d;                   /* 0x4D ? */
+    u8 field_0x4e;                   /* 0x4E ? */
+    u8 field_0x4f[0x3];              /* 0x4F */
+    u8 field_0x52;                   /* 0x52 ? */
+    u8 field_0x53;                   /* 0x53 ? */
+    u8 field_0x54;                   /* 0x54 ? */
+    u8 field_0x55;                   /* 0x55 ? */
+    u8 field_0x56;                   /* 0x56 ? */
+    u8 field_0x57;                   /* 0x57 ? */
+    s32 field_0x58;                  /* 0x58 ? */
+    /* size 0x5C or more */
+
     int getSafeCutNo(int);
-    int getCut(u16);
+    cLit* getCut(u16);
     int versionUp();
     int getMaxLight();
 };
 
 class cLight : public cUnit {
 public:
-    u8 field_0x0c[0x58]; /* 0x0C */
-    u8 work[0x24];       /* 0x64: for the function of the light's type */
-    u16 parent;          /* 0x88 */
+    u8 field_0x0c[0x1];              /* 0x0C */
+    u8 field_0x0d;                   /* 0x0D */
+    u8 field_0x0e;                   /* 0x0E */
+    u8 field_0x0f;                   /* 0x0F */
+    float field_0x10;                /* 0x10 */
+    u8 field_0x14;                   /* 0x14 */
+    u8 field_0x15;                   /* 0x15 */
+    u8 field_0x16;                   /* 0x16 */
+    u8 field_0x17;                   /* 0x17 */
+    float field_0x18;                /* 0x18 */
+    u8 field_0x1c[0x4];              /* 0x1C */
+    Vec field_0x20;                  /* 0x20 */
+    u8 field_0x30;                   /* 0x30 */
+    u8 field_0x31;                   /* 0x31 */
+    u8 field_0x32;                   /* 0x32 */
+    u8 field_0x33;                   /* 0x33 */
+    s32 field_0x34;                  /* 0x34 ? */
+    u16 field_0x38;                  /* 0x38 */
+    u16 field_0x3a;                  /* 0x3A ? */
+    s32 field_0x3c;                  /* 0x3C ? */
+    Vec field_0x40;                  /* 0x40 */
+    float field_0x50;                /* 0x50 ? */
+    float field_0x54;                /* 0x54 */
+    float field_0x58;                /* 0x58 */
+    float field_0x5c;                /* 0x5C ? */
+    float field_0x60;                /* 0x60 ? */
+    u8 work[0x24];                   /* 0x64 */
+    u16 parent;                      /* 0x88 ? */
+    u8 field_0x8a[0x6];              /* 0x8A */
+    Vec field_0x90;                  /* 0x90 */
+    cModel* field_0xa0;              /* 0xA0 */
+    /* size 0xB0 or more */
+
 
     cLight();
 
@@ -111,11 +302,6 @@ public:
     void hitAdjust();
     void setSpotNormal(tagVec&);
     void setSpotTarget(tagVec&);
-};
-
-class cPenWind {
-public:
-    void set();
 };
 
 class cLight02 : public cLight {

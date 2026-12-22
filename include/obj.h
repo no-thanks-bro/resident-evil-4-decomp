@@ -9,6 +9,9 @@ class cObj;
 
 class cObjMgr : public cManager<cObj> {
 public:
+    s32 field_0x1c;                  /* 0x1C */
+    /* size 0x20 or more */
+
     enum ID { ID_0 };
 
     cObjMgr();
@@ -25,6 +28,9 @@ public:
 
 class cObj : public cModel {
 public:
+    u8 field_0x3e0[0x10];            /* 0x3E0 */
+    /* size 0x3F0 or more */
+
     cObj();
 };
 

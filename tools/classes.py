@@ -210,8 +210,9 @@ def build(quiet=False):
     K.base = {c: b[0] for c, b in bases.items() if b}
     hand = {r['class']: r for r in table() if r['how'].startswith('hand')}
     for c, r in hand.items():
-        if r['base'] and c not in bases:
-            K.base[c] = r['base']
+        if r['base']:
+            bases[c] = r['base'].split()
+            K.base[c] = bases[c][0]
     funcs, info = {}, {}
     for nm, rs in inventory.scan():
         for f, _, ref, kind in rs:
@@ -280,6 +281,11 @@ def sizes(facts, K, hand):
             low[c] = max(low[c], off + w)
             seen[c][off] += 1
             align[c] = max(align[c], w)
+    with_this = set(low)
+    for c, off, st, kind, w, rw in facts['access']:        # a plain struct: what anybody uses
+        if off >= 0 and not st and c not in with_this and c not in K.base:
+            low[c] = max(low[c], off + w)
+            align[c] = max(align[c], w)
     for c, v in facts['size'].items():
         new = {n for how, n in v if how == 'new'}
         mgr = {n for how, n in v if how == 'manager'}
@@ -336,11 +342,17 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
         t, ok = choose(named, K, cf)
         if not t and named:
             t, ok = named.most_common(1)[0][0], len(named) == 1
-        if t and (off or t in size) and not (c in size and size[c][2] == '!' and off >= size[c][0]):
+        if t and (off or t in size) and c not in K.chain(t) and t not in K.chain(c) and not (c in size and size[c][2] == '!' and off >= size[c][0]):
             z = SIZES.get(t) or (size[t][0] if t in size else 0)
-            inner.setdefault(c, []).append((off, off + z, t, st, ok))
-    for l in inner.values():
-        l.sort()
+            how = 3 if types_only(v, ('ctor', 'dtor')) else 2 if types_only(v, ('this',)) else 1
+            inner.setdefault(c, []).append((-how, -sum(named.values()), off, off + z, t, st, ok))
+    for c, l in inner.items():                             # where two overlap, the better proven one stays
+        keep = []
+        for _, _, a, e, t, st, ok in sorted(l):
+            if not any(a < y and x < e for x, y, *_ in keep):
+                keep.append((a, e, t, st, ok))
+        inner[c] = sorted(x for x in keep if x[0] or x[1] < size.get(c, (1 << 30,))[0])   # the same address: a real part is smaller
+    loose = {t for l in inner.values() for a, _, t, _, _ in l if a % 16}      # those are not aligned to 16
     mem, users = {}, collections.defaultdict(set)
 
     def put(c, off, st, kind, w, rw, fs, depth=0):
@@ -369,6 +381,19 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
         users[c].update(fs)
     for f, c in owner.items():
         users[c].add(f)
+    copies = {}                                            # functions that copy 16 bytes there, and nothing beside them
+    for (c, off, st, kind, w, rw), fs in facts['access'].items():
+        if (kind, w) in (('part', 8), ('64', 8)):
+            copies.setdefault((own(c, off), rw), {}).setdefault(off, set()).update(fs)
+    for (c, rw), at in copies.items():
+        for off, fs in at.items():
+            fs = (fs & at.get(off + 8, set())) - at.get(off - 8, set()) - at.get(off + 16, set())
+            if fs and off in mem.get(c, {}):
+                mem[c][off]['kind']['copy', 16, rw] = len(fs)
+    points = collections.Counter()
+    for org, v in facts['deref'].items():
+        if org[0] == 'm':
+            points[org[1:]] += sum(v.values())
     out = {}
     slotuse = facts['slot']
     for c in set(mem) | set(methods) | set(bases) | set(size) | set(K.base):
@@ -384,6 +409,9 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
                 if m:
                     t = K.members[k]
                     m[4] = (t, sure[org]) if not m[4] or m[4][0] == t else (lowest([t, m[4][0]], K) or t, False)
+        for m in ms:
+            if not m[4] and points[c, m[0]] and any(k[0] == 'int' for k in m[1]):
+                m[4] = ('void', points[c, m[0]] > 1)
         for a, e, t, s, ok in inner.get(c, ()):
             if a in at:
                 at[a][5] = (t, s, ok)
@@ -401,9 +429,24 @@ def assemble(facts, K, bases, methods, ret, owner, names, sure, hand, special, c
         for nm, a, name, weak, sz in methods.get(c, []):
             n = dm.parse(name)
             fs.append((nm, a, name, str(n), n.kind, weak, sz, ret.get(name), K.rets.get(name), name in K.statics, n.args or [], n.base, n.const))
-        out[c] = dict(bases=bases.get(c, [K.base[c]] if c in K.base else []), rtti=c in bases, size=size.get(c), vptr=K.vtable_at(c),
+        out[c] = dict(bases=bases.get(c, [K.base[c]] if c in K.base else []), rtti=c in bases, size=size.get(c), vptr=K.vtable_at(c), loose=c in loose,
                       members=ms, slots=sl, methods=fs, users=len(users[c]), kids=sorted(k for k, b in K.base.items() if b == c))
-    return dict(classes=out, names=names, base=K.base)
+    d = dict(classes=out, names=names, base=K.base)
+    for _ in range(3):                                     # an embedded object can reach beyond the last access
+        for k, c in out.items():
+            ms = [(m[0] + width(m[1], d), m[1]) for m in flat(c, d)]
+            old = c['size'] or (0, 'at least', '?')
+            if ms and old[2] == '?' and 'below' not in old[1]:
+                b = K.base.get(k)
+                z = 16 if any(m[1] == 'tagVec' or (out.get(m[1]) or {}).get('align') == 16 for m in flat(c, d)) or \
+                    b and (out[b].get('align') == 16 or 'cCoord' in K.chain(b)) else 8 if any(m[1] == 'long' for x in (c, out.get(b)) if x for m in flat(x, d)) else 4
+                c['align'] = z
+                if c['vptr'] is not None and (not b or c['vptr'] >= (out[b]['size'] or (0,))[0]):
+                    ms.append((c['vptr'] + 4, ''))
+                e = (max(ms)[0] + z - 1) // z * z
+                if e > old[0]:
+                    c['size'] = (e, 'at least', '?')
+    return d
 
 
 def data(fresh=False):
@@ -465,10 +508,32 @@ def width(t, d):
 
 def flat(c, d):
     """Members without those that lie inside an embedded object: (offset, type, stride, proven, functions, reads, writes)."""
-    out, end = [], 0
+    out, end, at = [], 0, {m[0]: m for m in c['members']}
+
+    def kind(off, *ks):
+        return off in at and not at[off][4] and not at[off][5] and any(k[:2] in ks for k in at[off][1])
     for m in c['members']:
         t, st, ok = member_type(m)
-        if m[0] < end or t == 'part':
+        o = m[0]
+        if o < end or t == 'part' and not kind(o, ('part', 8)):
+            continue
+        if t == 'tagVec' and (o % 16 or c.get('loose')):                       # its alignment is 16
+            m = m[:5] + [None]
+            t, st, ok = member_type(m)
+            t = 'float' if t == 'tagVec' else t
+        if o % 16 == 0 and not c.get('loose') and not m[4] and not m[5] and t in ('part', 'long', 'float', 'int', 'tagVec'):
+            f3 = [kind(o + i, ('float', 4)) for i in (0, 4, 8, 12)]
+            if not any(kind(o + i, ('int', 4), ('u8', 1), ('u16', 2), ('s16', 2), ('s8', 1)) for i in range(16)) and \
+                    (kind(o, ('copy', 16)) or kind(o + 8, ('part', 8), ('64', 8)) and kind(o, ('part', 8), ('64', 8)) and f3[:3] == [True] * 3):
+                t, st, ok = 'tagVec', st if st >= 16 else 0, True             # copied as a struct
+            elif t == 'float' and f3 == [True, True, True, False] and \
+                    not any(o + i in at and set(k[0] for k in at[o + i][1]) - {'zero'} for i in range(12, 16)):
+                t, st, ok = 'tagVec', st if st >= 16 else 0, False
+        if t in ('u16', 's16') and any(k[:2] in (('u8', 1), ('8', 1), ('s8', 1)) for k in (at[o + 1][1] if o + 1 in at else ())):
+            t, ok = 'u8', False                            # two bytes that are sometimes read at once
+        if t == 'long' and (c.get('size') or (0,))[0] % 8:
+            t = 'int'
+        if t == 'part' or o % (16 if t == 'float[4]' else min(width(t, d), 8 if t == 'long' else 4)):
             continue
         if t not in NAMES.values() or t[-1] == '*':
             end = m[0] + width(t, d)
@@ -560,37 +625,55 @@ def cpp(t):
     return t
 
 
-def fields(name, d):
-    """The data members as lines for a header, without the members of the base."""
+def fields(name, d, names=None, types=None):
+    """The data members as lines for a header, without the members of the base: [text], [(offset, field name, type)].
+    names: {offset: a better name than field_0x..}, types: {offset: (type, bytes)} where they are known better."""
     c = d['classes'][name]
     base = chain(name, d)[1:2]
-    pos = start = d['classes'][base[0]]['size'][0] if base and d['classes'][base[0]].get('size') else 0
+    pos = d['classes'][base[0]]['size'][0] if base and d['classes'][base[0]].get('size') else 0
     end = c['size'][0] if c.get('size') else 1 << 30
-    ms = [m for m in flat(c, d) if start <= m[0] < end]
-    if c['vptr'] is not None and not base:
-        ms = sorted([m for m in ms if m[0] != c['vptr']] + [(c['vptr'], None, 0, True, [], 0, 0)])
+    out, used = [], []
+    for b in c['bases'][1:]:                               # further bases follow the first one
+        pos += (d['classes'][b]['size'] or (0,))[0]
+    ms = [m for m in flat(c, d) if pos <= m[0] < end and not any(o <= m[0] < o + n for o, (_, n) in (types or {}).items())]
+    ms = sorted(ms + [(o, t, 0, True, [], 0, 0) for o, (t, _) in (types or {}).items()], key=lambda m: m[0])
+    own_table = c['vptr'] is not None and c['vptr'] >= pos  # the compiler puts the pointer behind the data members
+    if own_table:
+        ms = [m for m in ms if m[0] < c['vptr']]
+        tail, end = end, c['vptr']
 
-    def line(t, n, off, note=''):
-        print('    %-32s /* 0x%02X%s */' % ('%s %s;' % (t, n), off, note))
+    def line(t, n, off, count='', note=''):
+        n = (names or {}).get(off, n) if not n.endswith(' pad') else n[:-4]
+        out.append('    %-32s /* 0x%02X%s */' % ('%s %s%s;' % (t, n, count), off, note))
+        used.append((off, n, t))
     for i, (off, t, st, ok, fs, r, w) in enumerate(ms):
-        if off > pos:
-            line('u8', 'field_0x%02x[0x%x]' % (pos, off - pos), pos)
-        if t is None:
-            print('    %-32s /* 0x%02X: virtual table */' % ('', off))
-            pos = off + 4
+        if off < pos:
             continue
-        wd = width(t, d)
-        nxt = ms[i + 1][0] if i + 1 < len(ms) else min(end, off + wd)
+        if off > pos:
+            line('u8', 'field_0x%02x pad' % pos, pos, '[0x%x]' % (off - pos))
+        wd = types[off][1] if types and off in types else width(t, d)
+        nxt = next((m[0] for m in ms[i + 1:] if m[0] >= off + wd), min(end, off + wd))
         n = (nxt - off) // st if st >= wd else 1
+        nm, note = 'field_0x%02x' % off, '' if ok else ' ?'
         if st > wd and n > 1:
-            line('u8', 'field_0x%02x[%d][0x%x]' % (off, n, st), off, ' ?: %s first in each' % cpp(t))
+            line('u8', nm, off, '[%d][0x%x]' % (n, st), ' ?: %s first in each' % cpp(t))
             pos = off + n * st
             continue
-        line('s32' if t == 'int' else cpp(t), 'field_0x%02x%s' % (off, '[%d]' % n if n > 1 else ''), off, '' if ok else ' ?')
+        if '::' in t:                                      # a type inside another class: see its header
+            t, count = ('void*', '') if t[-1] == '*' else ('u8', '[0x%x]' % wd)
+            line(t, nm, off, count, note)
+            pos = off + wd
+            continue
+        t = 's32' if t == 'int' else 'Vec' if t == 'tagVec' else cpp(t)
+        line(t, nm, off, '[%d]' % n if n > 1 else '', note)
         pos = off + max(n, 1) * wd
-    if end < 1 << 30 and pos < end:
-        line('u8', 'field_0x%02x[0x%x]' % (pos, end - pos), pos)
-    print('    /* size 0x%x%s */' % (end, '' if c['size'][2] == '!' else ' or more') if end < 1 << 30 else '    /* size unknown */')
+    if end < 1 << 30 and pos < end and (not own_table or ms) and not (end - pos < 16 and any(x[2] == 'Vec' for x in used) and end % 16 == 0):
+        line('u8', 'field_0x%02x pad' % pos, pos, '[0x%x]' % (end - pos))
+    if own_table:
+        out.append('    /* 0x%02X: virtual table */' % end)
+        end = tail
+    size = 'unknown' if end == 1 << 30 else '0x%X%s' % (end, '' if c['size'][2] == '!' else ' or more')
+    return out, used, size
 
 
 def merge_template(name, d):
@@ -713,7 +796,11 @@ def main(argv):
             near = [x for x in d['classes'] if k.lower() in x.lower()]
             print('no class %s%s' % (k, '; near: ' + ' '.join(sorted(near)[:20]) if near else ''))
             return 1
-        fields(k, d) if a.fields else show_at(k, int(a.at, 0), d) if a.at else show(k, d, a)
+        if a.fields:
+            lines, _, size = fields(k, d)
+            print('\n'.join(lines + ['    /* size ' + size + ' */']))
+            return 0
+        show_at(k, int(a.at, 0), d) if a.at else show(k, d, a)
     return 0
 
 

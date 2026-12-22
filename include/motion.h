@@ -4,6 +4,7 @@
 #include "types.h"
 #include "vec.h"
 
+class cParts;
 struct CAMERA;
 class cModel;
 struct tagVec;
@@ -55,7 +56,7 @@ struct _HERMITE_SET {
     u32 key; /* 0x10 */
 };
 
-int PartsWorldPosCalc(cModel*);
+cParts* PartsWorldPosCalc(cModel*);
 void MotionBlendOff(cModel*);
 void MotionPause(cModel*);
 void MotionPlay(cModel*);

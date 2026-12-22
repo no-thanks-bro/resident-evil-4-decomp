@@ -108,6 +108,8 @@ tables and the type_info functions; now edited by hand. What that means for you:
   pointer or `bool`), `void` (may return something nobody reads), whether an implicit constructor or destructor was
   written. `struct X { };` and `enum X { X_0 };` are places to fill. `// inline` = the body belongs there.
 - A variable: `extern` in the header of the unit in whose `.data` / `.bss` it lies.
+- The members come from the code (`tools/classes.py`): offsets are right, a type with `?` is a guess, `field_0x..` has no known
+  meaning. Give a real name only with evidence. Classes of modules without a header: `classes.py NAME --fields`.
 - Members in order with their offset: `u16 parent; /* 0x88 */`, unknown stretches `u8 field_0x0c[0x58]; /* 0x0C */`. Split a
   stretch only where you need it, one member per line: then two lanes rarely touch the same line. A changed shared
   header: `tools/verify.sh` checks all users; land it at once.

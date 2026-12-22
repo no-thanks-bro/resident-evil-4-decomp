@@ -152,6 +152,8 @@ def plus(a, n):
 
 def index(p, x):
     """Pointer plus index * constant."""
+    if p[0] == 'T' and p[2] == 0 and x[2] == 1 and p[1] not in SCALAR:
+        return p[:3] + (0, None)                           # a number of bytes that is not known: another object of an array
     if p[0] in 'TG':
         return p[:3] + (math.gcd(p[3], abs(x[2])),) + p[4:]
     return None
@@ -309,6 +311,8 @@ class Walk:
         b = self.norm(b)
         if not b:
             return None
+        if b[0] == 'L':
+            self.add('deref', b[1], (b[2], kind))
         self.access(b, kind, width, 'r')
         if op == 33 and b[0] == 'V':
             return ('X', a, 1)
@@ -369,6 +373,8 @@ class Walk:
                 return
             o, b = b, self.norm(b)
             if b:
+                if b[0] == 'L':
+                    self.add('deref', b[1], (b[2], kind))
                 self.access(b, 'zero' if rt == 0 and op in (40, 41, 43) else kind, width, 'w')
                 if op == 43 and v and v[0] == 'G' and v[2] == 0 and v[1].startswith('_vt$') and b[0] == 'T' and not b[3]:
                     self.add('vptr', b[1], (b[2], v[1]))
@@ -466,7 +472,7 @@ class Walk:
         return self
 
 
-FACTS = 'access use embed gis size clear slot table passed vptr store ret calls own'.split()
+FACTS = 'access use embed gis size clear slot table passed vptr store ret calls own deref'.split()
 
 
 def work(job):

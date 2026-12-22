@@ -2,12 +2,29 @@
 #define ATARI_INFO_H
 
 #include "types.h"
+#include "vec.h"
 
 class cModel;
 struct tagVec;
 
 class cAtariInfo {
 public:
+    Vec field_0x00;                  /* 0x00 */
+    float field_0x10;                /* 0x10 */
+    float field_0x14;                /* 0x14 */
+    float field_0x18;                /* 0x18 */
+    s16 field_0x1c;                  /* 0x1C */
+    u16 flag;                        /* 0x1E */
+    float field_0x20;                /* 0x20 */
+    float field_0x24;                /* 0x24 */
+    u16 field_0x28;                  /* 0x28 */
+    u16 field_0x2a;                  /* 0x2A */
+    cModel* field_0x2c;              /* 0x2C */
+    float field_0x30;                /* 0x30 */
+    u8 field_0x34[0x2c];             /* 0x34 */
+    s32 field_0x60;                  /* 0x60 */
+    /* size 0x70 */
+
     enum PRIORITY { PRIORITY_0 };
 
     cAtariInfo();

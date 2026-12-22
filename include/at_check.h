@@ -2,6 +2,7 @@
 #define AT_CHECK_H
 
 #include "types.h"
+#include "vec.h"
 
 class cAtariInfo;
 class cEm;
@@ -10,6 +11,17 @@ class cSat;
 struct tagVec;
 
 struct YARARE_INFO {
+    Vec field_0x00;                  /* 0x00 */
+    Vec field_0x10;                  /* 0x10 */
+    float field_0x20;                /* 0x20 */
+    float field_0x24;                /* 0x24 */
+    float field_0x28;                /* 0x28 ? */
+    u16 field_0x2c;                  /* 0x2C */
+    s16 field_0x2e;                  /* 0x2E ? */
+    float field_0x30;                /* 0x30 */
+    float field_0x34;                /* 0x34 ? */
+    s32 field_0x38;                  /* 0x38 ? */
+    /* size 0x40 or more */
 };
 
 void YarareInit(cEm*, float, float, float, float, float, short, u16);
