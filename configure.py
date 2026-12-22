@@ -9,6 +9,7 @@ One object per source file of the game (config/units.csv, in link order):
   else its assembly in asm/, which tools/split.py makes from the disc.
 The linker script gives every unit its original address in every section, so that a unit of the
 wrong size shows up at its own place and does not move the others.
+The loadable modules (disc/modules/*.rel) are built the same way by tools/modbuild.py.
 """
 import json
 import os
@@ -18,6 +19,7 @@ import time
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import image as im  # noqa: E402
+import modbuild  # noqa: E402
 import split  # noqa: E402
 
 AS = 'mips-ps2-decompals-as -EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -I include -I .'
@@ -158,13 +160,15 @@ def main():
     n.append('build build/%s.elf: ld | $\n  %s $\n  build/%s.ld asm/undefined_funcs.txt asm/undefined_syms.txt\n'
              '  script = build/%s.ld\n  map = build/%s.map' % (NAME, ' $\n  '.join(every), NAME, NAME, NAME))
     n.append('build build/out/%s: raw build/%s.elf' % (NAME, NAME))
-    n.append('build build.ninja: configure | configure.py tools/split.py tools/image.py config/units.csv config/sections.csv')
     n.append('default build/out/%s' % NAME)
+    n += modbuild.ninja(write, manifest)            # the modules: build/out/modules/*.rel
+    n.append('build build.ninja: configure | configure.py tools/split.py tools/image.py tools/modbuild.py '
+             'config/units.csv config/sections.csv config/module_sections.csv')
     write('build.ninja', '\n'.join(n) + '\n', always=True)
     now = next_second()                             # its time must not be older than its inputs
     os.utime(os.path.join(ROOT, 'build.ninja'), ns=(now, now))
     write('build/manifest.json', json.dumps({'units': manifest}, indent=1) + '\n')
-    print('configure: %d units, %d of them from src/' % (len(table), len(manifest)))
+    print('configure: %d units and %d modules, %d sources in src/' % (len(table), len(modbuild.tables()), len(manifest)))
 
 
 if __name__ == '__main__':

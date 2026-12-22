@@ -8,6 +8,13 @@
 \label:
 .endm
 
+# the same for a function that other objects may define too
+.macro weaklabel label
+    .weak \label
+    .type \label, @function
+\label:
+.endm
+
 .macro endlabel label
     .size \label, . - \label
 .endm
@@ -29,6 +36,12 @@
 
 .macro dlabel label
     .globl \label
+    .type \label, @object
+\label:
+.endm
+
+.macro weakdlabel label
+    .weak \label
     .type \label, @object
 \label:
 .endm

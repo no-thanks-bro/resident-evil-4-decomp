@@ -30,7 +30,7 @@ def show(name):
     diff = [i for i in range(0, min(len(new), len(old)), 4) if new[i:i + 4] != old[i:i + 4]]
     print('  %s: %d different words' % (name, len(diff)))
     if name != 'SLUS_211.34':
-        print('  first at ' + ', '.join('0x%x' % i for i in diff[:8]))
+        show_module(os.path.basename(name)[:-4], diff, new, old)
         return
     import image
     import split
@@ -50,6 +50,29 @@ def show(name):
                 break
             print('    0x%08X  %s %s  %s  is %s, should be %s' % (
                 a, unit, s or 'file 0x%x' % i, m.label(a), new[i:i + 4][::-1].hex(), old[i:i + 4][::-1].hex()))
+
+
+def show_module(name, diff, new, old):
+    """The first different functions and variables of a module; without any: the tables behind the image."""
+    import image
+    import modbuild
+    m, end = image.load(name), modbuild.image_end(name)
+    starts = sorted((r[0], u, s) for u, d in modbuild.units(name) for s, r in d.items())
+    seen = []
+    for i in diff:
+        k = bisect.bisect_right(starts, (i, '~')) - 1
+        w = 'the header' if i < 0x80 else '%s %s  %s' % (*starts[k][1:], m.label(i).split('+')[0]) if i < end else \
+            'behind the image: %s' % next((t for t, a in (
+                ('own relocations', m.header['local_relocs']), ('symbols', m.header['symbols'][0]),
+                ('imported relocations', m.header['relocs'][0])) if i >= a), 'names')
+        if w not in seen:
+            seen.append(w)
+            if len(seen) > 12:
+                print('    ...')
+                break
+            print('    0x%05X  %s  is %s, should be %s' % (i, w, new[i:i + 4][::-1].hex(), old[i:i + 4][::-1].hex()))
+    if seen and all(w.startswith('behind') or w == 'the header' for w in seen):
+        print('    (the image is right: a relocation or a symbol differs)')
 
 
 def main():

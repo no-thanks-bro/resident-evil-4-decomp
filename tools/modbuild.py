@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""The build of the loadable modules (disc/modules/*.rel): what configure.py writes for them.
+
+For each module: tools/modsplit.py takes it apart into asm/modules/<module>/, the units are assembled or
+compiled, ld links them at address 0 and keeps the relocations, tools/mkrel.py makes the .rel from that.
+
+config/module_sections.csv   image,unit,.text,.data,.rodata,.gcc_except_table,.sbss,.bss
+  The units of every module in link order and where each one starts in every section (empty = nothing
+  there; it ends where the next one starts). The last two rows of a module are not units of the game:
+    runtime   the compiler's runtime library and the C library functions linked into the module
+    linker    what the linker itself made: the lists of constructors and destructors, the frame table,
+              the common variables
+
+  modbuild.py em10     the units of a module with their places
+Library: units(module) -> [(unit, {section: (start, end)})], ninja() -> lines for build.ninja.
+"""
+import csv
+import os
+import struct
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+TABLE = os.path.join(ROOT, 'config', 'module_sections.csv')
+SECTIONS = ['.text', '.data', '.rodata', '.gcc_except_table', '.sbss', '.bss']
+NOBITS = ('.sbss', '.bss')
+LD = 'mips-ps2-decompals-ld -EL -q --unresolved-symbols=ignore-all --no-warn-mismatch'
+RULES = '''
+rule modsplit
+  command = python3 tools/modsplit.py $module
+  description = split $module
+rule modld
+  command = %s -T $script -Map $map -o $out $in
+  description = ld $out
+rule mkrel
+  command = python3 tools/mkrel.py $in -o $out
+  description = $out
+rule modcc
+  command = python3 tools/cc.py $in --image $module -o $out --dep $out.d
+  depfile = $out.d
+  deps = gcc
+  restat = 1
+  description = cc $in for $module
+rule install
+  command = cp $in $out
+  description = $out
+''' % LD
+
+
+def image_end(module):
+    """Address behind the last variable: the names of the symbols start there."""
+    with open(os.path.join(ROOT, 'disc', 'modules', module + '.rel'), 'rb') as f:
+        f.seek(12)
+        tab, = struct.unpack('<I', f.read(4))
+        f.seek(tab)
+        return struct.unpack('<I', f.read(4))[0]
+
+
+def tables(_memo={}):
+    """{module: [row]} in the order of the table."""
+    if not _memo and os.path.exists(TABLE):
+        with open(TABLE, newline='', encoding='utf-8') as f:
+            for r in csv.DictReader(f):
+                _memo.setdefault(r['image'], []).append(r)
+    return _memo
+
+
+def places(rows, end):
+    out = [(r['unit'], {}) for r in rows]
+    for s in reversed(SECTIONS):
+        for r, (u, d) in reversed(list(zip(rows, out))):
+            if r[s]:
+                a = int(r[s], 16)
+                if a > end:
+                    sys.exit('config/module_sections.csv: %s: %s of %s starts after the next unit' % (r['image'], s, u))
+                if a < end:
+                    d[s] = (a, end)
+                end = a
+    return out
+
+
+def units(module):
+    return places(tables()[module], image_end(module))
+
+
+# the parts of a compiled object that go into a section
+INPUT = {'.rodata': '.rodata .rdata'}
+
+
+def asm_file(module, unit, section):
+    return 'asm/modules/%s/%s%s.s' % (module, unit, '' if section == '.text' else section)
+
+
+def source(unit):
+    for ext in ('.cpp', '.c'):
+        if os.path.exists(os.path.join(ROOT, 'src', unit + ext)):
+            return 'src/' + unit + ext
+    return None
+
+
+def linker_script(us, objs):
+    w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)', 'SECTIONS', '{']
+    for s in SECTIONS:
+        here = [(u, d[s]) for u, d in us if s in d]
+        if here:
+            a = here[0][1][0]
+            w.append('  %s 0x%X%s : {' % (s, a, ' (NOLOAD)' if s in NOBITS else ''))
+            w += ['    . = 0x%X; %s(%s)' % (p[0] - a, objs[u], INPUT.get(s, s)) for u, p in here]
+            w.append('    . = MAX(., 0x%X);' % (here[-1][1][1] - a))
+            w.append('  }' + ('' if s in NOBITS else ' = 0'))
+    w += ['  .symtab 0 : { *(.symtab) }', '  .strtab 0 : { *(.strtab) }', '  .shstrtab 0 : { *(.shstrtab) }',
+          '  /DISCARD/ : { *(*) }', '}']
+    return '\n'.join(w) + '\n'
+
+
+def ninja(write, manifest):
+    """The lines for build.ninja. write(path, text) writes a file when it changed; compiled units are added
+    to manifest."""
+    n, compiled = [RULES], {}
+    for m in tables():
+        us, objs, here, split_out = units(m), {}, set(), ['asm/modules/%s/symbols.txt' % m]
+        for u, d in us:
+            objs[u] = 'build/modules/%s/%s.o' % (m, u)
+            src = source(u) if u not in ('runtime', 'linker') else None
+            if src:
+                compiled.setdefault(src, []).append(m)
+                n.append('build %s: modcc %s | tools/cc.py config/compiler.json\n  module = %s' % (objs[u], src, m))
+                here.add(u)
+                continue
+            files = [asm_file(m, u, s) for s in SECTIONS if s in d]
+            split_out += files
+            n.append('build %s: as %s | include/macro.inc' % (objs[u], ' '.join(files)))
+        n.append('build %s: modsplit disc/modules/%s.rel | tools/modsplit.py tools/modbuild.py tools/image.py build/modules/%s.units\n'
+                 '  module = %s' % (' '.join(split_out), m, m, m))
+        write('build/modules/%s.ld' % m, linker_script(us, objs))
+        write('build/modules/%s.units' % m, ''.join('%s %s %s\n' % (
+            u, 'src' if u in here else 'asm', ' '.join('%s=0x%X' % (s, d[s][0]) for s in SECTIONS if s in d))
+            for u, d in us))
+        n.append('build build/modules/%s.elf: modld %s | build/modules/%s.ld\n  script = build/modules/%s.ld\n  map = build/modules/%s.map'
+                 % (m, ' '.join(objs.values()), m, m, m))
+        n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '
+                 'tools/mkrel.py tools/image.py' % (m, m, m, m))
+        n.append('build build/out/modules/%s.rel: install build/modules/%s.rel' % (m, m))
+        n.append('default build/out/modules/%s.rel' % m)
+    manifest += [{'src': src, 'images': ms} for src, ms in compiled.items()]
+    return n
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 2 or sys.argv[1] not in tables():
+        print(__doc__)
+    else:
+        for u, d in units(sys.argv[1]):
+            print('%-16s %s' % (u, '  '.join('%s 0x%x-0x%x' % (s, *d[s]) for s in SECTIONS if s in d)))

@@ -291,6 +291,17 @@ class Image:
                 v = self.word(a)
                 raw[a] = (r[0], (v & 0x3FFFFFF) << 2 if r[0] == 2 else v if r[0] == 3 else None, 0)
         self.reloc_at = raw
+        # the stream has every %hi directly in front of a %lo with the same target: those pairs are exact
+        his = []
+        for a, t in local:
+            if t == 1:
+                his.append(a)
+            elif t == 0 and his:
+                lo16 = self.word(a) & 0xFFFF
+                v = ((self.word(his[0]) & 0xFFFF) << 16) + (lo16 - 0x10000 if lo16 & 0x8000 else lo16)
+                for x in his + [a]:
+                    raw[x] = (raw[x][0], v, 0)
+                his = []
         self._text = (0x80, last, strings)
         self._pair_module(0x80, min(last + 4, strings))
         return strings
@@ -348,7 +359,7 @@ class Image:
                 return a
             if r and r[0] == 0:
                 h = regs.get(rs)
-                if r[1] is not None:                       # imported: the symbol tells whether the tracker is right
+                if r[1] is not None:                       # known: this tells whether the tracker is right
                     st['checked'] += 1
                     if h is None or raw[h][1] != r[1]:
                         st['wrong'] += 1
@@ -369,25 +380,22 @@ class Image:
                 return regs.get(rs, regs.get(rt))
             return None
         self._walk_regs(lo, hi, visit)
-        # left over: a %hi copied into a delay slot, whose %lo is reached by a branch. Take the %lo of the
-        # nearest instruction with the same register and the same high part.
+        # left over: a %lo without its own %hi, in a register that the walk has lost. Its target is one that
+        # an exact pair has too; the nearest %hi with the same register decides, else the nearest one.
+        known, his = {}, sorted(a for a, r in raw.items() if r[0] == 1 and isinstance(r[1], int))
+        for a in his:
+            known.setdefault(raw[a][1] & 0xFFFF, set()).add(raw[a][1])
         for a, r in raw.items():
-            if r[1] is not None or r[0] not in (0, 1) or not lo <= a < hi:
+            if r[1] is not None or r[0] != 0:
                 continue
-            reg, top = (self.word(a) >> 16) & 31, self.word(a) & 0xFFFF
-            t = None
-            if r[0] == 1:
-                for k in range(1, 80):
-                    for x in (a + 4 * k, a - 4 * k):
-                        q = raw.get(x)
-                        if q and q[0] == 0 and isinstance(q[1], int) and (self.word(x) >> 21) & 31 == reg and \
-                                (q[1] + 0x8000) >> 16 == top:
-                            t = q[1]
-                            break
-                    if t is not None:
-                        break
+            reg, low = (self.word(a) >> 21) & 31, self.word(a) & 0xFFFF
+            near = [(((self.word(h) >> 16) & 31 != reg) * 0x4000 + abs(h - a), raw[h][1]) for h in
+                    his[max(0, bisect.bisect(his, a) - 400):bisect.bisect(his, a) + 400]
+                    if raw[h][1] & 0xFFFF == low]
+            t = min(near)[1] if near else min(known.get(low, [None]), key=lambda t: t or 0)
             st['unpaired'] = st.get('unpaired', 0) + (t is None)
-            raw[a] = (r[0], t if t is not None else top << 16 if r[0] == 1 else top, 0)
+            st['nearest'] = st.get('nearest', 0) + (t is not None)
+            raw[a] = (0, t if t is not None else low, 0)
         self.stats['pairs'] = st
 
     def _parse_main(self):
