@@ -17,7 +17,7 @@ Search `process/idioms.md` when something does not match; do not read it through
   from whatever folder you are in. Never write into the main folder or another lane.
 - Inside your lane git is yours to look at (`git -C .lanes/N log / show / diff`). Commits only
   through `tools/land.sh`. After a conflict it reports: `git -C .lanes/N rebase main`, resolve
-  so that both sides' work stays, `git add`, `git rebase --continue`, land again.
+  so that both sides' work stays, `git add`, `TZ=UTC git rebase --continue`, land again.
 - `asm/` and `build/` exist only inside the container: `tools/dk.sh cat build/...`.
 - A heredoc or pipe needs `tools/dk.sh -i`. Nothing may wait for input. Scratch: `scratch/`.
 - Stay in your unit. If you need a change in a shared header, make it small, check that all

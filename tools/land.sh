@@ -56,6 +56,10 @@ if ! git diff --cached --quiet; then
     git commit -q "${ARGS[@]}" || no "git commit failed (a PERSONAL CHECK FAIL names the file and line)"
 fi
 [ "$(git rev-list --count main..HEAD)" -gt 0 ] || no "nothing to land"
+# A rebase continued by hand stores the local time zone, which the push refuses: store UTC.
+if git log --format=%cd --date=format:%z main..HEAD | grep -qvx -F '+0000'; then
+    git rebase -q --force-rebase "$(git merge-base main HEAD)" || no "could not store the commit times in UTC"
+fi
 bad="$(git diff --name-only main...HEAD | grep -E "$PROTECTED" || true)"
 [ -z "$bad" ] || [ "${ALLOW_PROTECTED:-0}" = 1 ] || no "protected files changed: $(echo $bad)"
 

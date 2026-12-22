@@ -7,11 +7,11 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 
 | part | state | after | what |
 | --- | --- | --- | --- |
-| F1 | lane 1 | - | inventory settled |
+| F1 | done | - | inventory settled |
 | F2 | lane 2 | - | the compiler and its flags |
 | F3 | lane 3 | - | split and byte-identical rebuild of the boot ELF |
-| F4 | open | F3 | the modules: split and byte-identical rebuild |
-| F5 | open | F1 | `card.py`: everything about a function in one call |
+| F4 | lane 4 | F3 | the modules: split and byte-identical rebuild |
+| F5 | lane 1 | F1 | `card.py`: everything about a function in one call |
 | F6 | open | F2, F3, F5 | C in the build; pilot of one plain unit |
 | F7 | open | F6 | pilot of one C++ unit with virtual functions and static objects |
 | F8 | open | F4, F6 | pilot of one module and its near-copies |
@@ -20,15 +20,6 @@ F1, F2 and F3 start together (three lanes). The checks themselves are still bein
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
-
-### Part F1: inventory settled
-`config/functions.csv` and `config/module_funcs.csv` are there as a first version. Settle the
-doubtful points of `process/notes/setup_tools_analysis.md` (library or game, the 11 rows of kind
-`asm`, whether `cselib` counts, unit borders from `tools/refs.py --units`); fill the `unit` column for the boot ELF as far as the
-evidence goes. Notes: the goal in numbers
-(distinct game functions and bytes, boot ELF and modules apart), the list of units with size,
-the biggest clusters, the 20 largest functions, functions with vector-unit code.
-Done: the progress total is fixed and explained; the main session writes it into `STATE.md`.
 
 ### Part F2: the compiler and its flags
 Needs the compiler downloads listed in `STATE.md` (allowed? else the main session asks first).

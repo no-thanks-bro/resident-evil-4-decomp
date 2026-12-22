@@ -1,7 +1,7 @@
 # State
 
-**Where we are: set up, nothing decompiled yet (0%). Running: phase 0 of
-`process/queue.md`, parts F1, F2 and F3 in lanes 1, 2 and 3.**
+**Where we are: set up, nothing decompiled yet (0%). F1 done. Running:
+phase 0 of `process/queue.md`, parts F5, F2, F3 and F4 in lanes 1 to 4.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -13,10 +13,11 @@
   weapons, player costumes, stages, the sub-screen. Many are near-copies (the `em10` … `em20`
   family, the weapons), so 18 MB of code hold about 3.4 MB of distinct code.
 - Compiler: GCC 2.9x family, C++, SN linker. Exact build and flags unknown: part F2.
-- First inventory (part F1 confirms it): **10,105 distinct game functions, 4,802,460 bytes**:
-  boot ELF 1,443,928, modules 3,358,532. Named: 78% of the boot ELF's functions, 24% of the
-  modules'. 18% of the bytes use vector-unit instructions; 48 functions have over 1,000
-  instructions; 12.6% of the bytes are near-copies of a sibling.
+- **100% = 10,206 distinct game functions, 4,817,720 bytes**: boot ELF 4,153 / 1,459,172,
+  modules 6,053 / 3,358,548. Named: 77% of the boot ELF's functions, 24% of the modules'.
+  Details and evidence: `process/notes/F1_inventory.md`.
+- The boot ELF comes from 265 source files (`config/units.csv`, checked by `tools/units.py`);
+  216 of the file names and 47 of the starts are guesses.
 - The boot ELF's code holds 1,523 leftovers of 8 bytes from functions the linker removed; the
   rebuild must reproduce them (`Image.residue` in `tools/image.py`).
 - No existing decompilation is used or looked at (`CLAUDE.md` §5).
@@ -24,7 +25,7 @@
 ## Decisions
 
 - **Goal in numbers:** every distinct game function once, boot ELF and modules together.
-  Libraries (Sony, middleware, the C runtime) stay asm and do not count. Total: from part F1.
+  Libraries (Sony, middleware, the C runtime) stay asm and do not count. `cselib` (Capcom's own sound code, 0.3%) counts.
 - The hash check covers the boot ELF and all 135 modules.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
