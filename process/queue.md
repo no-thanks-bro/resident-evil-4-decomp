@@ -17,7 +17,9 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F8 | lane 7 | F6, F11 | pilot of one module and its near-copies |
 | F9 | done | F2 | how the vector-unit code was written |
 | F10 | done | F2 | the class map |
-| F11 | lane 4 | F4, F6 | modules partly in C++ |
+| F11 | done | F4, F6 | modules partly in C++ |
+| T1 | lane 4 | F11 | landing time |
+| E1 | lane 12 | F11 | the common enemy file `em10`: classes and first functions |
 | A1 | lane 11 | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
@@ -31,18 +33,6 @@ run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they
 ### Part F8: pilot of a module
 One small module (`wep…` or `pl…`) completely, then its near-copies from the same source.
 
-### Part F11: modules partly in C++
-`INCLUDE_ASM` works in the boot ELF but not in modules (`process/notes/F4_modules.md`, "Open"): make it work,
-with the relocations of the functions still in assembly, also for a source that is linked into several modules
-or built several times with other defines or another `-O` level. Then prove what no module source has shown yet,
-each with a real file of the game: virtual tables, commons, `.ctors` / static objects, second copies of inline
-functions. Settle which modules are `-O0` (F2 says em40-em45 and em4e, F4 says em40-4d and 4f) and correct
-`config/compiler.json` and the notes. A function that stands in several modules must be counted once.
-Done: one module file with some functions in C++ and the rest `INCLUDE_ASM`, landed, all 135 hashes right; the way
-to turn a module file into C++ in `process/guide.md`.
-
-
-
 ### Part A1: the six allowed asm helpers
 `CLAUDE.md` §4, `STATE.md` "Decisions". Text in `process/parked/math/fpu_5.cpp`, `process/parked/ps2mtx/all_24.cpp`,
 `process/parked/ps2_dma/GSWait__6PS2DMA.cpp`. (1) `tools/check_rules.py`: these six by name, file and exact text, as
@@ -51,6 +41,27 @@ the six passes, the same with one changed instruction fails, a seventh fails. (2
 headers, the parked functions of `math`, `sub`, `ps2mtx`, `ps2_dma` into `src/`. Land (1) and (2) together and
 at once: other lanes wait for them. (3) `process/leads.md`: replace the two "NOT allowed" lines by how to use the
 helpers; the other parked functions they solve (`process/parked/`), in units no lane works on.
+
+### Part T1: landing time
+With eleven lanes at work: `configure.py` 40 s, ninja with nothing to do 4 s, `progress.py` 15 s, rules 3 s, while the
+processor is nearly idle. Every landing pays this one to three times. Suspect: thousands of file accesses on the
+shared folder (`/work`), which are slow; `build/` and `asm/` are in a volume and fast. Measure (`strace -c`, a
+profile), then fix: one listing instead of single `stat` calls, a cache in `build/` keyed by content, steps that do not depend
+on each other at the same time, no rebuild of all modules when a tool changes that does not touch their bytes. Look
+at the whole landing: what a second and third `verify.sh` after a rebase has to repeat. The checks themselves stay
+complete: every hash, every C function, every rule, at every landing; a cache may only skip what is proven unchanged by
+content. Goal: an incremental `verify.sh` under 15 s with ten lanes busy, `--clean` under 90 s.
+Done: a table before / after, measured with the other lanes at work.
+
+### Part E1: the common enemy file `em10`
+One source file, linked into 31 modules, `-O1` in some and `-O0` in others: 805 distinct functions, 803 KB, 17% of the
+game. The `-O0` build shows every inline and every member access. E1 prepares it for several lanes: the class
+of the enemy (`cEm10` or as the symbols say) with its members and the inline functions in headers, names
+for the functions without one where the `-O0` build or the code gives them, the order of the functions, and a table in
+`process/notes/E1_em10.md` that cuts the file into 8 to 10 stretches of neighbouring functions with their size, one to a lane.
+Then the first stretch. A function counts at both levels: match both. Lanes will edit different stretches of
+the same file at the same time; keep the text in the order of the file so that git merges it.
+Done: header and table landed early, first stretch as far as one session goes.
 
 ## Gate before the mass work
 
