@@ -44,7 +44,8 @@ struct MOTION_INFO {
     float field_0xd8;      /* 0xD8 */
     u8 field_0xdc[2];      /* 0xDC */
     u8 field_0xde;         /* 0xDE */
-    u8 field_0xdf[9];      /* 0xDF */
+    u8 field_0xdf[5];      /* 0xDF */
+    void* field_0xe4;      /* 0xE4 ? */
     u8 track_num;          /* 0xE8 */
     u8 field_0xe9[7];      /* 0xE9 */
 };

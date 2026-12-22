@@ -2,8 +2,11 @@
 #define COORD_H
 
 #include "types.h"
+#include "math.h"
+#include "ps2mtx.h"
 #include "unit.h"
 #include "vec.h"
+#include "vu0math.h"
 
 class cCoord : public cUnit {
 public:
@@ -22,7 +25,25 @@ public:
     int field_0x108;    /* 0x108 */
     u8 field_0x10c[4];  /* 0x10C */
 
-    virtual void matUpdate();    // inline
+    cCoord()
+    {
+        PSMTXIdentity(field_0x10);
+        PSMTXIdentity(field_0x50);
+        parent = NULL;
+        sca.x = 1.0f;
+        sca.y = 1.0f;
+        sca.z = 1.0f;
+        field_0xf0.x = 1.0f;
+        field_0xf0.y = 1.0f;
+        field_0xf0.z = 1.0f;
+    }
+    virtual void matUpdate()
+    {
+        RotMatrix(field_0x50, ang);
+        TransMatrix(field_0x50, pos);
+        ScaleMatrix(field_0x50, sca);
+        PSMTXCopy(field_0x50, field_0x10);
+    }
 };
 
 #endif

@@ -59,3 +59,8 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `main_sub` begins its `.rodata` at 0x3be1d8 with "bad_alloc" (`new.h`), "vector", "Level %d, Warning %03d"; `math` begins at 0x3be220. math is complete; its `SinCosTest` is a removed function: texts, frame of 0x90 and odd length are the game's, the rest a guess.
 - em10 and other module files with `INCLUDE_ASM(ABSF__Ff)` / `INCLUDE_ASM(LIMIT_ANGLE__Ff)`: with `vu0math.h` included and a C++ user the compiler writes these functions itself, the lines go.
 - ps2dvd is complete, ps2pad lacks one static function (parked). Sony's `libpad.h`, `sifdev.h`, CRI's `ADXF_...` in `cri_adx.h`; `DVDFileInfo` (`ps2dvd.h`): the handle of the ADX library stands at 0x38.
+- Global pointers that are read again after every store (`pPL`, `cModel::mm`, `cModel::pm`, as `pCTask`): declare them `cPtr<cPlayer> pPL;` (`ptr.h`), use them like a pointer; a plain pointer is loaded too early at `-O2`. Local copy for `->`: `cPlayer* pl = pPL;`.
+- `cUnit()` sets `be_flag = 1`; `cCoord()` two `PSMTXIdentity`, `parent`, `sca`, `field_0xf0`; both are in `unit.h`, `coord.h`, so the constructor of a class derived from `cUnit` comes out by itself. `cCoord::matUpdate` has its body too.
+- `getPartsPtr` and `isTrans` of `cModel` are real calls everywhere (inline only inside `model.cpp`, behind the first uses).
+- `model.h`: order of the classes is the game's (cModelInfo, cModInfoMgr, cParts, cPartsMgr, cModel); `JOINT_DATA`, `MODEL_MATERIAL`, `cModelState` (0x10 bytes); `0x15C` and `0x180` are used as four bytes and as one word (`_b[]`).
+- An inline destructor behind its `__tf...` in the game, ours in front of it -> the class has a written one, `virtual ~cModelInfo() {}`.

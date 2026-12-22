@@ -9,6 +9,7 @@ public:
     u32 be_flag; /* 0x00: 0x1 = in use */
     cUnit* next; /* 0x04 */
 
+    cUnit() { be_flag = 1; }
     cUnit* getNext() { return next; }
     void setNext(cUnit* unit) { next = unit; }
     bool isAlive() { return (be_flag & 0x201) == 0x1; }

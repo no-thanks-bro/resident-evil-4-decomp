@@ -114,3 +114,4 @@ main,0x255b08,convertStick__FUcUc
 main,0x16c8f8,execCancel__Fv
 main,0x16c938,checkFile__FPiT0
 main,0x3aea00,afsfilenum
+main,0x22c520,setPlayerParts__FP6cModel

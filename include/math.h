@@ -2,9 +2,8 @@
 #define MATH_H
 
 #include "types.h"
+#include "angle.h"
 #include "vec.h"
-
-#define PI 3.1415926535f
 
 void SetOrientationZX(Vec*, Vec*, Mtx);
 void SetOrientationZY(Vec*, Vec*, Mtx);

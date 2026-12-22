@@ -5,6 +5,7 @@
 #include "vec.h"
 #include "manager.h"
 #include "model.h"
+#include "ptr.h"
 
 class cModel;
 struct YARARE_INFO;
@@ -129,7 +130,7 @@ public:
 int IsGanado(int);
 
 extern cEmMgr EmMgr;
-extern cPlayer* pPL;
+extern cPtr<cPlayer> pPL;
 extern void (*EmInitFunc)(cEm*);
 
 #endif

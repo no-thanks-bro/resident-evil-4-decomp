@@ -82,7 +82,7 @@ public:
     void BuildTex(TEXHeader*&, OTW*, u64&, bool&);
     int BuildTex(TEXHeader*&, OTW*, u8);
     int DivBuild(TEXHeader*&, OTW*, u8, u32);
-    void Assign(TEXPalette*);
+    static void Assign(TEXPalette*);
     void TEXReset();
     void VRAMDirect(u32);
     void BuildTexThermo(TEXHeader*&, OTW*, u64&, bool&, int);
