@@ -1,0 +1,266 @@
+#include "act_btn.h"
+#include "cockpit.h"
+#include "global.h"
+#include "include_asm.h"
+#include "id_sys.h"
+#include "mes.h"
+#include "pad.h"
+#include "pl_sub.h"
+#include "player.h"
+#include "libgpu.h"
+
+/* The button of an action, ActionButton::DISP_FLAG */
+enum {
+    BTN_NONE,
+    BTN_A,
+    BTN_A_2,
+    BTN_L_R,
+    BTN_A_B,
+    BTN_B,
+    BTN_SUB,
+    BTN_A_14 = 14
+};
+
+/* ACT_WORK::flag */
+enum {
+    ACT_FLAG_SET_STATUS = 0x1,
+    ACT_FLAG_TRG = 0x2,
+    ACT_FLAG_TASK_LEVEL = 0x4,
+    ACT_FLAG_NO_DISP = 0x8,
+    ACT_FLAG_ON = 0x10,
+    ACT_FLAG_OFF = 0x20,
+    ACT_FLAG_ONLY = 0x40,
+    ACT_FLAG_COLOR_7 = 0x80,
+    ACT_FLAG_COLOR_11 = 0x100
+};
+
+#define KEY_SUB 0x200UL
+#define KEY_L 0x400000UL
+#define KEY_R 0x800000UL
+#define KEY_A 0x10000000000UL
+#define KEY_B 0x40000000000UL
+#define KEY_ALL (KEY_A | KEY_B | KEY_L | KEY_R | KEY_SUB)
+
+#define OT_END 0xFFFFFFFF
+
+cActionButton ActBtn;
+
+
+void cActionButton::init()
+{
+    ClearOTagR(ot, OT_NUM);
+    num = 0;
+    STA_OFF(STATUS_FLAG_11);
+    STA_OFF(STATUS_FLAG_0A);
+    stop = SPF_CK(STOP_FLAG_17) ? 1 : 0;
+}
+
+INCLUDE_ASM(move__13cActionButton);
+
+void cActionButton::disp(ACT_WORK* wk)
+{
+    u8 type = wk->type;
+    u8 btn = wk->disp_flag;
+    u8 color;
+    ID_UNIT* unit;
+    s16 x, y;
+
+    if (wk->flag & ACT_FLAG_COLOR_7) {
+        color = 7;
+    } else if (wk->flag & ACT_FLAG_COLOR_11) {
+        color = 11;
+    } else {
+        color = 0;
+    }
+    cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)1);
+    switch (btn) {
+    case 1:
+    case 6:
+    case 12:
+    case 15:
+    case 16: {
+        unit = IdSys.unitPtr(1, (ID_CLASS)0x20);
+        x = (s16)unit->field_0xc0.x;
+        y = (s16)unit->field_0xc0.y;
+        s8 h = cMes.getFontHeight(1);
+        x = (x + 320.0f) * 0.8f;
+        y = (240.0f - y) * 0.8f;
+        y -= h / 2;
+        cMes.MesSet(type + 0x16, x, y, 0x200F1, 1, color, 4);
+        break;
+    }
+    default: {
+        unit = IdSys.unitPtr(0xF0, (ID_CLASS)0x20);
+        x = (s16)unit->field_0xc0.x;
+        y = (s16)unit->field_0xc0.y;
+        s8 h = cMes.getFontHeight(1);
+        x = (x + 320.0f) * 0.8f;
+        y = (240.0f - y) * 0.8f;
+        y -= h / 2;
+        cMes.MesSet(type + 0x16, x, y, 0xF1, 1, color, 4);
+        break;
+    }
+    }
+    Cckpt.field_0xc8.field_0x00 = btn;
+}
+
+bool cActionButton::checkButton(ACT_WORK* wk)
+{
+    u64 on = Key.on & KEY_ALL;
+    u64 trg = Key.trg & KEY_ALL;
+
+    switch (wk->disp_flag) {
+    case BTN_A:
+    case BTN_A_2:
+    case BTN_A_14:
+        if (!(wk->flag & ACT_FLAG_ONLY)) {
+            if (!(wk->flag & ACT_FLAG_TRG)) {
+                if (wk->flag & ACT_FLAG_ON) {
+                    if (on & KEY_A) {
+                        return true;
+                    }
+                } else if (STA_CK(STATUS_FLAG_11)) {
+                    return true;
+                }
+            } else {
+                if (wk->flag & ACT_FLAG_ON) {
+                    if (on & KEY_A) {
+                        return true;
+                    }
+                } else if (trg & KEY_A) {
+                    return true;
+                }
+            }
+        } else {
+            if (!(wk->flag & ACT_FLAG_TRG)) {
+                if (wk->flag & ACT_FLAG_ON) {
+                    if (on == KEY_A) {
+                        return true;
+                    }
+                } else if (STA_CK(STATUS_FLAG_11) && !(trg & ~KEY_A)) {
+                    return true;
+                }
+            } else {
+                if (wk->flag & ACT_FLAG_ON) {
+                    if (on == KEY_A) {
+                        return true;
+                    }
+                } else if (trg == KEY_A) {
+                    return true;
+                }
+            }
+        }
+        break;
+    case BTN_L_R:
+        if ((trg & (KEY_L | KEY_R)) == (KEY_L | KEY_R) || (on & KEY_L && trg & KEY_R) || (trg & KEY_L && on & KEY_R)) {
+            if (wk->flag & ACT_FLAG_ONLY) {
+                if ((on & (KEY_A | KEY_B)) != (KEY_A | KEY_B)) {
+                    return true;
+                }
+                return false;
+            }
+            return true;
+        }
+        break;
+    case BTN_A_B:
+        if ((trg & (KEY_A | KEY_B)) == (KEY_A | KEY_B) || (on & KEY_A && trg & KEY_B) || (trg & KEY_A && on & KEY_B)) {
+            if (wk->flag & ACT_FLAG_ONLY) {
+                if ((on & (KEY_L | KEY_R)) != (KEY_L | KEY_R)) {
+                    return true;
+                }
+                return false;
+            }
+            return true;
+        }
+        break;
+    case BTN_B:
+        if (trg & KEY_B) {
+            if (wk->flag & ACT_FLAG_ONLY) {
+                if (!(on & ~KEY_B)) {
+                    return true;
+                }
+            } else {
+                return true;
+            }
+        }
+        break;
+    case BTN_SUB:
+        if (trg & KEY_SUB) {
+            if (wk->flag & ACT_FLAG_ONLY) {
+                if (!(on & ~KEY_SUB)) {
+                    return true;
+                }
+            } else {
+                return true;
+            }
+        }
+        break;
+    }
+    return false;
+}
+
+bool cActionButton::checkPLStatus(ACT_WORK* wk)
+{
+    if (pPL->field_0x4b0 <= 0) {
+        return false;
+    }
+    if (!(wk->flag & ACT_FLAG_TRG) && !pPL->actCheck()) {
+        return false;
+    }
+    switch (wk->disp_flag) {
+    case BTN_A:
+    case BTN_A_2:
+    case BTN_A_B:
+    case BTN_A_14:
+        if (PlGetStatus() & 0x10) {
+            if (wk->flag & ACT_FLAG_SET_STATUS) {
+                STA_ON(STATUS_FLAG_0A);
+                return true;
+            }
+            return false;
+        }
+        break;
+    }
+    return true;
+}
+
+cActionButton::ACT_WORK* cActionButton::pullWork()
+{
+    if (num >= WORK_NUM) {
+        return NULL;
+    }
+    ACT_WORK* wk = &work[num];
+    num++;
+    return wk;
+}
+
+void cActionButton::set(ACTION_TYPE type, SCE_PRIORITY prio, void* func, void* arg, u32 flag,
+                        ActionButton::DISP_FLAG disp_flag, ACTION_FUNC_TYPE func_type, void* model)
+{
+    ACT_WORK* wk = pullWork();
+
+    if (wk) {
+        if (type > ACTION_TYPE_MAX) {
+            type = ACTION_TYPE_MAX;
+        }
+        wk->type = type;
+        wk->func = func;
+        wk->arg = arg;
+        wk->func_type = func_type;
+        wk->flag = flag;
+        wk->disp_flag = disp_flag;
+        wk->prio = prio;
+        wk->model = (cModel*)model;
+        AddPrim(&ot[prio], &wk->tag);
+        switch (wk->disp_flag) {
+        case BTN_A:
+        case BTN_A_2:
+        case BTN_A_B:
+        case BTN_A_14:
+            if (wk->flag & ACT_FLAG_SET_STATUS) {
+                STA_ON(STATUS_FLAG_0A);
+            }
+            break;
+        }
+    }
+}

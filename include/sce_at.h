@@ -35,7 +35,10 @@ struct SCE_AT_DATA {
     float field_0x30;                /* 0x30 ? */
     u8 field_0x34;                   /* 0x34 ? */
     u8 field_0x35;                   /* 0x35 ? */
-    u8 field_0x36[0x16];             /* 0x36 */
+    u8 field_0x36;                   /* 0x36 */
+    u8 field_0x37;                   /* 0x37 */
+    u8 field_0x38;                   /* 0x38 */
+    u8 field_0x39[0x13];             /* 0x39 */
     cModel* field_0x4c;              /* 0x4C ? */
     u16 field_0x50;                  /* 0x50 ? */
     u8 field_0x52[0xe];              /* 0x52 */

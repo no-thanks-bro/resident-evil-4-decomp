@@ -146,4 +146,6 @@ public:
     void frameIn();
 };
 
+extern Cockpit Cckpt;
+
 #endif

@@ -159,21 +159,7 @@ public:
 class MessageControl {
 public:
     s32 field_0x00;                  /* 0x00 ? */
-    Message field_0x04;              /* 0x04 */
-    Message field_0x100;             /* 0x100 */
-    u8 field_0x1fc[0x19];            /* 0x1FC */
-    s8 field_0x215;                  /* 0x215 ? */
-    u8 field_0x216[0x5c];            /* 0x216 */
-    u16 field_0x272;                 /* 0x272 ? */
-    u16 field_0x274;                 /* 0x274 ? */
-    u8 field_0x276[0x1f4];           /* 0x276 */
-    u16 field_0x46a;                 /* 0x46A ? */
-    u16 field_0x46c;                 /* 0x46C ? */
-    u8 field_0x46e[0x782];           /* 0x46E */
-    u16 field_0xbf0;                 /* 0xBF0 ? */
-    u16 field_0xbf2;                 /* 0xBF2 ? */
-    u8 field_0xbf4[0x2d4];           /* 0xBF4 */
-    Message field_0xec8;             /* 0xEC8 */
+    Message mes[16];                 /* 0x04 */
     u8* field_0xfc4;                 /* 0xFC4 ? */
     s32 field_0xfc8;                 /* 0xFC8 ? */
     s32 field_0xfcc;                 /* 0xFCC ? */
@@ -190,6 +176,7 @@ public:
     virtual ~MessageControl();    // inline
 
     void setLayout(int, LAYOUT_TYPE);
+    int getFontHeight(int no) { return mes[no].field_0x19; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
     int loadFont(short, short, int, u8);
@@ -213,5 +200,7 @@ public:
     void Delete(int);
     void WaitEnd(int);
 };
+
+extern MessageControl cMes;
 
 #endif

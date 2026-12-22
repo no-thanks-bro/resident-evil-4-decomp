@@ -180,4 +180,6 @@ void IdShimmerTrans(ID_UNIT*, u8, u32);
 void IdAllocBuffer();
 void IdFreeBuffer();
 
+extern IDSystem IdSys;
+
 #endif

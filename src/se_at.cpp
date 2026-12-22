@@ -24,7 +24,7 @@ void SeAtCheck()
 {
     SND_WORK* snd = &Snd;
 
-    if (pG->field_0x1c4 & 0x800) {
+    if (SPF_CK(STOP_FLAG_14)) {
         return;
     }
     if (pG->r_no != 3) {
