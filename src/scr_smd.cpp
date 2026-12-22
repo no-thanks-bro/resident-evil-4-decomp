@@ -2,9 +2,11 @@
 #include "global.h"
 #include "include_asm.h"
 #include "libc.h"
+#include "light.h"
 #include "main_mem.h"
 #include "model.h"
 #include "motion.h"
+#include "new.h"
 #include "obj.h"
 #include "ps2_dealtim2.h"
 #include "vu0math.h"
@@ -22,12 +24,12 @@ static cObj** pGroupObj;
 static cObj** pObj;
 static int objNum;
 
-int setupObj(int no);
-int setObj(cObjScr* obj, SMD_WORK* wk);
-void setSmx(cObjScr* obj, int group);
-void setSmxData(cObjScr* obj, SMX_DATA* data);
+static int setupObj(int no);
+static int setObj(cObjScr* obj, SMD_WORK* wk);
+static void setSmx(cObjScr* obj, int group);
+static void setSmxData(cObjScr* obj, SMX_DATA* data);
 
-static u32 DmyZeroTpl[] = { 0x0020AF30, 0, 0x0C, 0 };
+u32 DmyZeroTpl[] = { 0x0020AF30, 0, 0x0C, 0 };
 
 int SmdInit(cSmd* smd, cSmxData* smx, cSmd* common)
 {
@@ -64,7 +66,7 @@ void SmdClear(int mode)
     }
 }
 
-void initObj(cObj* obj)
+static void initObj(cObj* obj)
 {
     obj->setNoSuspend(1);
     obj->field_0x156 = 2;
@@ -80,9 +82,44 @@ void SmdSetup(int no)
     }
 }
 
-INCLUDE_ASM(setupObj__Fi);
+static int setupObj(int no)
+{
+    SMD_WORK* wk = pSmd->getWorkPtr(0);
 
-int setObj(cObjScr* obj, SMD_WORK* wk)
+    for (int i = 0; i < pSmd->num; i++, wk++) {
+        if (wk->group == SMD_GROUP_OFF) {
+            continue;
+        }
+        cObjScr* obj = (cObjScr*)ScrMgr.createBack(cObjMgr::ID_SCR);
+        if (obj == NULL) {
+            continue;
+        }
+        initObj(obj);
+        if (pGroupObj[wk->group] == NULL && wk->group != SMD_GROUP_NO) {
+            pGroupObj[wk->group] = obj;
+        }
+        pObj[i] = obj;
+        if (obj->smd_no != -2 && obj->smd_no != no) {
+            continue;
+        }
+        obj->smd_no = no;
+        if (!setObj(obj, wk)) {
+            return -1;
+        }
+        if (pSmx) {
+            if (wk->group != SMD_GROUP_NO) {
+                setSmx(obj, wk->group);
+            }
+        }
+        if (obj->field_0x11d == 0) {
+            obj->be_flag &= ~0x20;
+        }
+        obj->matUpdate();
+    }
+    return 0;
+}
+
+static int setObj(cObjScr* obj, SMD_WORK* wk)
 {
     u32 bin;
     u32 tpl;
@@ -180,7 +217,7 @@ void SmxSetFlag(cObj* obj, u32 flag)
     }
 }
 
-void setSmx(cObjScr* obj, int group)
+static void setSmx(cObjScr* obj, int group)
 {
     SMX_DATA* data = pSmx->data;
 
@@ -192,7 +229,7 @@ void setSmx(cObjScr* obj, int group)
     }
 }
 
-void setSmxData(cObjScr* obj, SMX_DATA* data)
+static void setSmxData(cObjScr* obj, SMX_DATA* data)
 {
     if (data->group >= SMD_GROUP_NUM || !IsValidAdr(obj) || !obj->isAlive()) {
         return;
@@ -379,3 +416,5 @@ cObj* SetObjSmd(u32 bin, u32 tpl, const tagVec& pos, const tagVec& ang, u8 light
     }
     return NULL;
 }
+
+INCLUDE_DATA
