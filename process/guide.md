@@ -17,7 +17,7 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
     `obj00`–`obj18`, `cockpit`, `cam_app`, `cam_qfps`, `em_shield`, `ps2otw`, `ps2sofdec`, …
   - `-O2`: the other files of main. Column `opt` of `config/units.csv`, used by `tools/cc.py`; a `?`
     there is weak evidence: when nothing fits, try the other level (`--flags`).
-  - `-O0`: `em40`–`em45`, `em4e`. **`em40` is the source of the `em10` family, not optimised**: every
+  - `-O0`: `em40`–`em4f`. **`em40` is the source of the `em10` family, not optimised**: every
     variable, inline function and block can be read there. Look at the em40 copy first.
 - `-g` is part of the match: the assembler puts two `nop`s in front of a `div.s` / `sqrt.s` / `div` that
   is less than two instructions behind a label, and `-g` makes a label for every source line.
