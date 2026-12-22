@@ -141,4 +141,10 @@ inline void TransMatrix(Mtx m, const Vec &pos)
         : : "r"(m), "r"(&pos) : "memory");
 }
 
+inline f32 ABSF(register f32 x)
+{
+    x = ({ __builtin_fabsf(x); });
+    return x;
+}
+
 #endif

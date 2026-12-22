@@ -4,7 +4,9 @@
 #include "types.h"
 
 void RndInit(u16);
-int Rnd();
+extern u16 Random;
+
+u8 Rnd();
 float fRand0_1();
 float fRand1_1();
 float fRandSeed0_1(u32*);

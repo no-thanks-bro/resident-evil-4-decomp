@@ -8,7 +8,13 @@ public:
     PS2GLOBAL();
 
     ~PS2GLOBAL();
+
+    u8 field_0x00[0x110];
+    f32 field_0x110; /* 0x110 */
+    u8 field_0x114[0x194]; /* 0x114 */
 };
+
+extern PS2GLOBAL ps2gl;
 
 
 extern "C" {

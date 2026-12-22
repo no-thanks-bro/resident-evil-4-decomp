@@ -5,15 +5,35 @@
 #include "types.h"
 #include "eekernel.h"
 
+typedef struct FILE FILE;
+
+/* The state of the library; only its start is known here. */
+struct _reent {
+    int _errno;
+    FILE* _stdin;
+    FILE* _stdout;
+    FILE* _stderr;
+};
+
+#define stderr (_impure_ptr->_stderr)
+
 #ifdef __cplusplus
 extern "C" {
 #endif
+extern struct _reent* _impure_ptr;
+
 void* memset(void* p, int value, u32 size);
 void* memcpy(void* to, const void* from, u32 size);
 char* strcpy(char* to, const char* from);
 int strcmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 size);
 void exit(int status);
+
+float sqrtf(float x);
+float asinf(float x);
+float acosf(float x);
+
+int fprintf(FILE* file, const char* format, ...);
 #ifdef __cplusplus
 }
 #endif

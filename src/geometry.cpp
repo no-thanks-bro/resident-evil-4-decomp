@@ -1,0 +1,10 @@
+#include "geometry.h"
+#include "include_asm.h"
+
+INCLUDE_ASM(collision_point_cone_rev_play__FP13tagGEOM_POINTP16tagGEOM_CONE_REVf);
+
+INCLUDE_ASM(collision_point_cone_rev_play_face__FP13tagGEOM_POINTP16tagGEOM_CONE_REVfP6tagVecf);
+
+INCLUDE_ASM(collision_sphere_hexahedron__FP14tagGEOM_SPHEREP18tagGEOM_HEXAHEDRON);
+
+INCLUDE_ASM(bio4_GXSetCopyClear__FG8_GXColorUi);
