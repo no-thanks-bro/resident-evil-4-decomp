@@ -7,21 +7,24 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP0C_WORK {
+    u8 eff_no;       /* 0x00 */
+    u8 est_no;       /* 0x01 */
+    u8 water_eff_no; /* 0x02 */
+    u8 water_est_no; /* 0x03 */
+    int in_water;    /* 0x04 */
+};
+
+/* Starts another effect on the ground, or on the water. */
 class cEsp0c : public cEsp {
 public:
-    u8 field_0x150;                  /* 0x150 */
-    u8 field_0x151;                  /* 0x151 */
-    u8 field_0x152;                  /* 0x152 */
-    u8 field_0x153;                  /* 0x153 */
-    s32 field_0x154;                 /* 0x154 */
-    u8 field_0x158[0x8];             /* 0x158 */
-    /* size 0x160 or more */
+    ESP0C_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp0c_Create();
+cEsp* Esp0c_Create();
 void Esp0c_Trans(cEsp*);
 
 #endif

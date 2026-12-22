@@ -175,6 +175,9 @@ public:
     cSatHeader* getSat(u8);
 };
 
+extern cSatMgr SatMgr;
+extern cEatMgr EatMgr;
+
 void at_pos_calc(cModel*, tagVec&);
 
 #endif

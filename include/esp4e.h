@@ -33,7 +33,7 @@ public:
     virtual void Destruct();
 };
 
-int Esp4e_Create();
+cEsp* Esp4e_Create();
 void Esp4e_Trans(cEsp*);
 
 #endif

@@ -3,7 +3,6 @@
 
 #include "types.h"
 #include "vec.h"
-#include "light.h"
 
 struct tagPATH_HEADER;
 class cSmd;
@@ -15,12 +14,18 @@ struct _GXColor;
 struct cAnm;
 class cCoord;
 class cEsp;
+class cLight;
 class cModel;
 struct tagVec;
 
-enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0, ESP_DATALOAD_FLG_1 };
+enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0 };
 
-extern cCoord* pEffParentWorld;
+struct ESP_LIGHT_ENV {
+    cLight* field_0x00[8];           /* 0x00 ? */
+    u8 field_0x20;                   /* 0x20 ? */
+    u8 field_0x21[0x3];              /* 0x21 */
+    /* size 0x24 or more */
+};
 
 class cEspSystem {
 public:
@@ -85,6 +90,11 @@ public:
     int GetTexObjFlag(u32);
     void SetTexObjFlag(u32, int);
 };
+
+extern cEsp g_DmyEsp;
+extern cCoord g_EffParentWorld;
+extern cCoord* pEffParentWorld; /* the parent of an effect without a model */
+extern cEspSystem* g_pEspSys;
 
 void EspInit();
 void EspRoomInit();

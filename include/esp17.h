@@ -2,21 +2,24 @@
 #define ESP17_H
 
 #include "types.h"
-#include "vec.h"
 #include "esp_array.h"
+#include "vec.h"
 
 struct cEspSeqTbl;
 
+struct ESP17_WORK {
+    Vec pos; /* 0x00: in the space of the camera */
+};
+
+/* Stays in front of the camera. */
 class cEsp17 : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 */
-    u8 field_0x160[0x10];            /* 0x160 */
-    /* size 0x170 or more */
+    ESP17_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp17_Create();
+cEsp* Esp17_Create();
 
 #endif

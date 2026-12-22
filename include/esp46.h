@@ -7,19 +7,22 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP46_WORK {
+    int type;      /* 0x00 */
+    u8 field_0x04; /* 0x04 */
+    u8 field_0x05; /* 0x05 */
+};
+
+/* The glare filter. */
 class cEsp46 : public cEsp {
 public:
-    s32 field_0x150;                 /* 0x150 ? */
-    u8 field_0x154;                  /* 0x154 ? */
-    u8 field_0x155;                  /* 0x155 ? */
-    u8 field_0x156[0xa];             /* 0x156 */
-    /* size 0x160 or more */
+    ESP46_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp46_Create();
+cEsp* Esp46_Create();
 void Esp46_Trans(cEsp*);
 
 #endif

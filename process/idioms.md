@@ -56,10 +56,6 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [code] `slti x, 15; movn` where ours has `li 14; slt; movz` -> change the parameter itself, `if (no >= 15) no = 0; type = no;` (VIF1Vu1SetMpg)
 - [code] a global pointer is loaded again after every store through it -> it is a small class with `operator->`, not a plain pointer (pCTask)
 
-[code] `pG` is loaded again after a store to a member, ours keeps it -> the store goes through a reference: `SetDataAdr(field_0x3f0, ...)` (cObjRuger::init)
-[code] `addiu s0,s1,0x320` kept for a member object, then `lhu 0x1E(s0)` -> an inline member function of that object: `atari_info.off()` (cObjRuger::init)
-[code] a float constant one bit off -> it was calculated: `2.86f / 5.0f`, not 0.572f (cObjVp70::init)
-
 ## regs
 
 - [regs] the address of a member counts from another base than ours -> the store goes through a cast, `*(u64*)&packet.clear.rgbaq = ...`, as in Sony's samples (ClearVRAM)
@@ -79,9 +75,6 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 
 - [data] a unit's `.rodata` begins with "bad_alloc" -> `#include "new.h"` (ps2vi, ps2gif, ps2vif1, ps2ot)
 
-- [data] constants without a name stand before the virtual table in `.rodata`, ours come behind it -> `static const` inside the function that
-  uses them, not at the top of the file (cObjRuger::init, moveReload). `try.py` does not see it, only `check_files.py`.
-
 ## vector unit
 
 (the blocks and their functions: guide, "Vector unit and 128-bit code")
@@ -92,3 +85,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 [flow] clamp: `acosf(c < -1.0f ? -1.0f : (c > 1.0f ? 1.0f : c))`, or the parameter itself assigned (VecAngle, GetDistAlpha).
 [flow] -O0: `b; nop; b; nop` at the end of a void inline function, or none: it depends on the order in the header, none after
 the first function with a `register` variable that is returned.
+- [order] a plain global or static (`pG`, `pEffParentWorld`, a float) is loaded after a store to a member, ours loads it before -> the compiler
+  must not see one of the two directly: static float through an inline with `const float&` (esp1b, natural); the store through `float*` (esp17, esp49: FAKE).
+  Not a flag (30 tried); all users of `pG` and `pEffParentWorld` also match when these are no plain variables.
+- [code] `andi v, 0x800; sltiu v, 1; beq v, 1`, ours `sra; xori; andi` -> an inline with the flag as parameter compared with `true`:
+  `bool isOff(X* p, u32 flag) { return (p->be_flag & flag) == 0; }` (ESP_IsActive)
+- [code] two `|=` on the same byte are not merged into one -> another member is set from a table between them (cEsp4c::SetFreeWork)

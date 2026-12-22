@@ -1,8 +1,8 @@
 # State
 
-**Where we are: 1.543% in matching C/C++ (455 functions, 2026-12-22 23:42). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, C12, C1, T1, C5, C13, W1, C7, C4, C8, A1, E1 in lanes 1 to 12. Then
-the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the other module files.**
+**Where we are: 0.979% in matching C/C++ (326 functions, 2026-12-22 late evening). F1-F7, F9, F10 done,
+`cselib` complete. Running: `process/queue.md`, C10, C12, C1, F11, C5, C13, F8, C7, C4, C8, A1 in lanes 1 to 11. Then
+the open parts of phase 1, and the module files as soon as F8 has shown what a near-copy costs.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -15,8 +15,8 @@ the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the o
   family, the weapons), so 18 MB of code hold about 3.4 MB of distinct code.
 - **Compiler: SN GCC 2.95.3 build 1.36**, `-G0 -g -fno-exceptions`: 58 of 64 samples match, the
   best other build 23 (`process/notes/F2_compiler.md`). Level per source file: boot ELF 129
-  units `-O2`, 90 `-O1`, 46 on weak evidence (`opt` in `config/units.csv`); modules `-O1`,
-  em40 to em4f `-O0`; `cselib` is C with `-O1 -G8`.
+  units `-O2`, 90 `-O1`, 46 on weak evidence (`opt` in `config/units.csv`); modules `-O1`, the
+  em40 family `-O0` (F11 settles which exactly); `cselib` is C with `-O1 -G8`.
 - The game's assembler was newer than the one we have; `tools/ps2as.py` makes up for the one
   known difference. Worth asking the user for a later SN build only if functions fail in a way
   that no source form explains.
@@ -29,10 +29,6 @@ the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the o
   modules from 321 source files, 21 of them shared (`process/notes/F4_modules.md`; 145 file
   names are guesses). The leftovers of functions the linker removed
   are made by `tools/deadstrip.py` (`process/notes/F3_rebuild.md`).
-- Where the module bytes are: `em10` (one file, 31 modules, both levels) 803 KB, then `em39` 103, `em2d` 73,
-  `em2c` 70, `em2b` 68, `em32` 61, `em36` 56, `em31` 56, `em35` 55, `em3f` 47; 303 files in all.
-- Cost (F8, weapon files): first member of a family about 10 minutes, a near-copy about 0.1 turns and
-  seconds of time per function; landing and repairs as much again.
 - `configure.py` always runs before `ninja` (the container's clock is about 2 s ahead).
 - `tools/classes.py NAME` shows a class; members of about 260 classes stand in `include/`, read from the
   code; types with `?` are guesses (`process/notes/F10_classes.md`). Module classes have no headers yet.

@@ -18,7 +18,7 @@ public:
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp09_Create();
+cEsp* Esp09_Create();
 void Esp09_Trans(cEsp*);
 void Esp09_HideCheck(cEsp*, tagVec*, tagVec*);
 

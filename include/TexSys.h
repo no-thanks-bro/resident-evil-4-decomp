@@ -7,7 +7,12 @@ struct TEXHeader;
 
 enum TEX_OWNER { TEX_OWNER_0 };
 
+/* Head of the pictures of an animation. */
 struct cAnm {
+    u8 field_0x00[8]; /* 0x00 */
+    u16 num;          /* 0x08: pictures */
+    u8 field_0x0a;    /* 0x0A */
+    u8 loop;          /* 0x0B: 0 = ends, 1 = from the start again, 2 = stays at the last one */
 };
 
 class cTexSys {

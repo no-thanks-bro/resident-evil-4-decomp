@@ -11,14 +11,8 @@ class cLit;
 class cLight;
 class cLightEnv;
 class cModel;
+struct ESP_LIGHT_ENV;
 struct tagVec;
-
-struct ESP_LIGHT_ENV {
-    cLight* field_0x00[8];           /* 0x00 ? */
-    u8 field_0x20;                   /* 0x20 ? */
-    u8 field_0x21[0x3];              /* 0x21 */
-    /* size 0x24 or more */
-};
 
 struct cLightWork {
     u8 field_0x00;                   /* 0x00 ? */

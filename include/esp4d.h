@@ -7,17 +7,20 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP4D_WORK {
+    u8 type; /* 0x00: 0 = up, 1 = down */
+};
+
+/* Waves on the water. */
 class cEsp4d : public cEsp {
 public:
-    u8 field_0x150;                  /* 0x150 */
-    u8 field_0x151[0xf];             /* 0x151 */
-    /* size 0x160 or more */
+    ESP4D_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp4d_Create();
+cEsp* Esp4d_Create();
 void Esp4d_Trans(cEsp*);
 
 #endif

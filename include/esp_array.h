@@ -2,77 +2,92 @@
 #define ESP_ARRAY_H
 
 #include "types.h"
-#include "vec.h"
-#include "espgen10.h"
+#include "gx.h"
 #include "ps2otw.h"
+#include "vec.h"
 
-class cModel;
-struct _GXColor;
+class cCoord;
 class cEsp;
+class cModel;
 struct cEspSeqTbl;
-struct tagVec;
 
+/* Who made an effect: to find it again when it has to be removed. */
+struct cEffectCore {
+    u16 field_0x00; /* 0x00 */
+    u8 field_0x02;  /* 0x02 */
+    u8 field_0x03;  /* 0x03 */
+    u8 field_0x04;  /* 0x04 */
+    void* owner;    /* 0x08 */
+};
+
+/* A sprite. Every kind has a class of its own, with its work behind these members. */
 class cEsp {
 public:
-    cEffectCore field_0x00;          /* 0x00 */
-    u8 field_0x10;                   /* 0x10 */
-    u8 field_0x11;                   /* 0x11 ? */
-    u8 field_0x12[0x1];              /* 0x12 */
-    u8 field_0x13;                   /* 0x13 */
-    u16 field_0x14;                  /* 0x14 */
-    u16 field_0x16;                  /* 0x16 */
-    s32 field_0x18;                  /* 0x18 */
-    cModel* field_0x1c;              /* 0x1C */
-    Vec field_0x20;                  /* 0x20 ? */
-    Vec field_0x30;                  /* 0x30 */
-    Vec field_0x40;                  /* 0x40 */
-    float field_0x50;                /* 0x50 */
-    u8 field_0x54[0xc];              /* 0x54 */
-    Vec field_0x60;                  /* 0x60 ? */
-    Vec field_0x70;                  /* 0x70 */
-    Vec field_0x80;                  /* 0x80 */
-    float field_0x90;                /* 0x90 */
-    float field_0x94;                /* 0x94 */
-    float field_0x98;                /* 0x98 */
-    float field_0x9c;                /* 0x9C */
-    float field_0xa0;                /* 0xA0 */
-    u8 field_0xa4;                   /* 0xA4 */
-    u8 field_0xa5;                   /* 0xA5 */
-    u8 field_0xa6;                   /* 0xA6 */
-    u8 field_0xa7;                   /* 0xA7 */
-    float field_0xa8;                /* 0xA8 */
-    float field_0xac;                /* 0xAC */
-    float field_0xb0;                /* 0xB0 */
-    float field_0xb4;                /* 0xB4 */
-    float field_0xb8;                /* 0xB8 */
-    float field_0xbc;                /* 0xBC */
-    float field_0xc0;                /* 0xC0 */
-    float field_0xc4;                /* 0xC4 */
-    u16 field_0xc8;                  /* 0xC8 ? */
-    u16 field_0xca;                  /* 0xCA ? */
-    u16 field_0xcc;                  /* 0xCC */
-    u16 field_0xce;                  /* 0xCE */
-    u16 field_0xd0;                  /* 0xD0 */
-    u16 field_0xd2;                  /* 0xD2 */
-    u8 field_0xd4;                   /* 0xD4 */
-    u8 field_0xd5;                   /* 0xD5 ? */
-    u16 field_0xd6;                  /* 0xD6 ? */
-    float field_0xd8;                /* 0xD8 ? */
-    u8 field_0xdc[0x4];              /* 0xDC */
-    Mtx field_0xe0;                  /* 0xE0 */
-    u8 field_0x120;                  /* 0x120 */
-    u8 field_0x121;                  /* 0x121 */
-    u16 field_0x122;                 /* 0x122 ? */
-    u8 field_0x124;                  /* 0x124 */
-    u8 field_0x125;                  /* 0x125 */
-    u8 field_0x126;                  /* 0x126 */
-    u8 field_0x127[0x1];             /* 0x127 */
-    OTW field_0x128;                 /* 0x128 */
-    u8 field_0x140[0x4];             /* 0x140 */
-    s16 field_0x144;                 /* 0x144 ? */
-    s16 field_0x146;                 /* 0x146 */
-    /* 0x148: virtual table */
-    /* size 0x150 or more */
+    cEffectCore core;     /* 0x00 */
+    u8 be_flag;           /* 0x0C: 0x1 = in use */
+    u8 id;                /* 0x0D: the kind, N of cEspN */
+    u8 tex_id;            /* 0x0E */
+    u8 field_0x0f;        /* 0x0F */
+    u8 field_0x10;        /* 0x10 */
+    u8 field_0x11;        /* 0x11 */
+    u8 field_0x12;        /* 0x12 */
+    u8 field_0x13;        /* 0x13 */
+    u16 fade_end;         /* 0x14: nearer to the camera than this it is not seen */
+    u16 fade_start;       /* 0x16 */
+    u32 flag;             /* 0x18: from the table */
+    cModel* model;        /* 0x1C */
+    u32 model_no;         /* 0x20: field_0x114 of the model */
+    cCoord* parent;       /* 0x24: a part of the model, or pEffParentWorld */
+    u8 parts_no;          /* 0x28: 0xF8 and more: special parents */
+    u8 parent_time;       /* 0x29: when it leaves the parent; 0xFF = never */
+    u16 flag2;            /* 0x2A: 0x1000 = does not move, 0x2000 = does not turn */
+    u8 field_0x2c[4];     /* 0x2C */
+    Vec pos;              /* 0x30 */
+    Vec speed;            /* 0x40 */
+    float speed_rate;     /* 0x50 */
+    u8 field_0x54[0xC];   /* 0x54 */
+    Vec accel;            /* 0x60 */
+    Vec ang;              /* 0x70 */
+    Vec ang_speed;        /* 0x80 */
+    float width;          /* 0x90 */
+    float height;         /* 0x94 */
+    float scale;          /* 0x98 */
+    float scale_speed;    /* 0x9C */
+    float scale_rate;     /* 0xA0 */
+    _GXColor start_color; /* 0xA4 */
+    float r;              /* 0xA8: 0 to 255 */
+    float g;              /* 0xAC */
+    float b;              /* 0xB0 */
+    float a;              /* 0xB4 */
+    float r_rate;         /* 0xB8 */
+    float g_rate;         /* 0xBC */
+    float b_rate;         /* 0xC0 */
+    float a_rate;         /* 0xC4 */
+    u16 fade_in_time;     /* 0xC8 */
+    u16 keep_time;        /* 0xCA */
+    u16 move_start;       /* 0xCC */
+    u16 scale_start;      /* 0xCE */
+    u16 life;             /* 0xD0: 0 = no end */
+    u16 time;             /* 0xD2 */
+    u8 anm_no;            /* 0xD4 */
+    u8 anm_speed;         /* 0xD5: 0x20 = one picture in a frame */
+    u16 anm_count;        /* 0xD6 */
+    float field_0xd8;     /* 0xD8 */
+    float field_0xdc;     /* 0xDC */
+    Mtx mat;              /* 0xE0 */
+    u8 type;              /* 0x120: 0 = turned to the camera */
+    u8 field_0x121;       /* 0x121 */
+    u16 mask_count;       /* 0x122 */
+    u8 mask_no;           /* 0x124 */
+    u8 mask_tex_id;       /* 0x125 */
+    u8 blend;             /* 0x126 */
+    u8 field_0x127;       /* 0x127 */
+    OTW otw;              /* 0x128 */
+    u8 field_0x140[4];    /* 0x140 */
+    s16 field_0x144;      /* 0x144 */
+    s16 field_0x146;      /* 0x146 */
+
+    bool isEmpty() { return (be_flag & 1) == 0; }
 
     cEsp();
     virtual ~cEsp();
@@ -85,8 +100,12 @@ public:
     int ColorUpdate();
     int AnmMove();
     int ColorSet(_GXColor&);
-    void ApplyMatrix(float ((*)[4])[4]);
+    void ApplyMatrix(float ((*parent)[4])[4]);
 };
+
+/* By the kind of the effect. */
+extern void (*EspTransTbl[0x100])(cEsp*);
+extern cEsp* (*EspCreateTbl[0x100])();
 
 int PullEsp(cEsp**, u8);
 void PushEsp(cEsp*);

@@ -2,20 +2,25 @@
 #define ESP05_H
 
 #include "types.h"
-#include "vec.h"
 #include "esp_array.h"
 
 struct cEspSeqTbl;
 
+struct ESP05_WORK {
+    float width; /* 0x00 */
+    float speed; /* 0x04 */
+    float phase; /* 0x08 */
+};
+
+/* Floats, like dust. */
 class cEsp05 : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 ? */
-    /* size 0x160 or more */
+    ESP05_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp05_Create();
+cEsp* Esp05_Create();
 
 #endif

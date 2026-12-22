@@ -18,7 +18,7 @@ public:
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp1a_Create();
+cEsp* Esp1a_Create();
 void get_angle(const tagVec&, float&, float&);
 
 #endif

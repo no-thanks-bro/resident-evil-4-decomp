@@ -2,24 +2,27 @@
 #define ESP41_H
 
 #include "types.h"
-#include "vec.h"
 #include "esp_array.h"
+#include "vec.h"
 
 struct cEspSeqTbl;
 
+struct ESP41_WORK {
+    float range; /* 0x00 */
+    float power; /* 0x04 */
+    Vec offset;  /* 0x10: from the player */
+    u8 type;     /* 0x20: only 0 is used */
+};
+
+/* Is pushed away by the player. */
 class cEsp41 : public cEsp {
 public:
-    float field_0x150;               /* 0x150 */
-    float field_0x154;               /* 0x154 */
-    u8 field_0x158[0x8];             /* 0x158 */
-    Vec field_0x160;                 /* 0x160 ? */
-    u8 field_0x170;                  /* 0x170 */
-    /* size 0x180 or more */
+    ESP41_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp41_Create();
+cEsp* Esp41_Create();
 
 #endif

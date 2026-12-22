@@ -38,9 +38,9 @@ public:
     void setPriority(PRIORITY);
     void on() { flag |= 0x300; }
     void off() { flag &= ~0x300; }
-    void onSca() { flag |= 0x100; }
-    void offSca() { flag &= ~0x100; }
-    void offOba() { flag &= ~0x200; }
+    void onSca() { flag |= 0x200; }
+    void offSca() { flag &= ~0x200; }
+    void offOba() { flag &= ~0x100; }
 };
 
 #endif

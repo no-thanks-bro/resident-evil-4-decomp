@@ -9,6 +9,6 @@ public:
     virtual void move();
 };
 
-int Esp00_Create();
+cEsp* Esp00_Create();
 
 #endif

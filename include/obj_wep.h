@@ -4,7 +4,6 @@
 #include "types.h"
 #include "vec.h"
 #include "obj.h"
-#include "angle.h"
 
 class cEm;
 class cModel;
@@ -13,8 +12,8 @@ struct tagVec;
 
 class cObjWep : public cObj {
 public:
-    u32 field_0x3f0;                 /* 0x3F0: the motion at rest, with bullets */
-    u32 field_0x3f4;                 /* 0x3F4: and without */
+    s32 field_0x3f0;                 /* 0x3F0 */
+    s32 field_0x3f4;                 /* 0x3F4 */
     float field_0x3f8;               /* 0x3F8 */
     float field_0x3fc;               /* 0x3FC */
     float field_0x400;               /* 0x400 */
@@ -48,7 +47,7 @@ public:
     virtual void moveDown() {}
     virtual void moveReload() {}
     virtual void moveDrop() {}
-    virtual void init(const cModel*) { setAbility(5.73f, 2.86f, 0.2864f, 0.2864f); }
+    virtual void init(const cModel*);    // inline
     virtual void setMotion(cPlayer*) {}
     virtual void setHand() {}
     virtual void interrupt();
@@ -66,13 +65,7 @@ public:
     int bulletNum();
     void drawLaserSight(bool, bool, bool);
     void getMarkerPos(tagVec&, tagVec&);
-    void setAbility(float a, float b, float c, float d)
-    {
-        field_0x3f8 = a * DEG_TO_RAD;
-        field_0x3fc = b * DEG_TO_RAD;
-        field_0x400 = c * DEG_TO_RAD;
-        field_0x404 = d * DEG_TO_RAD;
-    }
+    void setAbility(float, float, float, float);    // inline
 };
 
 class cObjHand {

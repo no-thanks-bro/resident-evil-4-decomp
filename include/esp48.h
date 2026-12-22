@@ -2,25 +2,31 @@
 #define ESP48_H
 
 #include "types.h"
-#include "vec.h"
 #include "esp_array.h"
+#include "vec.h"
 
 struct cEspSeqTbl;
 
+struct ESP48_WORK {
+    float x_width; /* 0x00 */
+    float x_speed; /* 0x04 */
+    float y_width; /* 0x08 */
+    float y_speed; /* 0x0C */
+    float z_width; /* 0x10 */
+    float z_speed; /* 0x14 */
+    float time;    /* 0x18 */
+    Vec ang;       /* 0x20: how far it is turned now */
+};
+
+/* Swings. */
 class cEsp48 : public cEsp {
 public:
-    float field_0x150;               /* 0x150 */
-    float field_0x154;               /* 0x154 */
-    float field_0x158;               /* 0x158 */
-    float field_0x15c;               /* 0x15C */
-    Vec field_0x160;                 /* 0x160 ? */
-    Vec field_0x170;                 /* 0x170 ? */
-    /* size 0x180 or more */
+    ESP48_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp48_Create();
+cEsp* Esp48_Create();
 
 #endif

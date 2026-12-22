@@ -23,7 +23,7 @@ public:
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp01_Create();
+cEsp* Esp01_Create();
 void Esp01_Trans(cEsp*);
 int EspStrip_draw_poly(cEsp*, int, tagVec*, u8, u32, float ((*)[4])[4], _GXColor, u16);
 

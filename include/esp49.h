@@ -6,21 +6,24 @@
 
 struct cEspSeqTbl;
 
+struct ESP49_WORK {
+    float depth_min; /* 0x00: at this depth it ends */
+    float depth_max; /* 0x04: from this depth on it fades */
+    float a;         /* 0x08: alpha without the fading */
+    u8 type;         /* 0x0C: 1 = ends with an effect */
+    u8 eff_no;       /* 0x0D */
+    u8 est_no;       /* 0x0E */
+};
+
+/* Fades just below the surface of the water, and ends there. */
 class cEsp49 : public cEsp {
 public:
-    float field_0x150;               /* 0x150 */
-    float field_0x154;               /* 0x154 */
-    float field_0x158;               /* 0x158 */
-    u8 field_0x15c;                  /* 0x15C */
-    u8 field_0x15d;                  /* 0x15D */
-    u8 field_0x15e;                  /* 0x15E */
-    u8 field_0x15f[0x1];             /* 0x15F */
-    /* size 0x160 or more */
+    ESP49_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp49_Create();
+cEsp* Esp49_Create();
 
 #endif

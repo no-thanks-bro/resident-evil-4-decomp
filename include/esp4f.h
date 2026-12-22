@@ -6,16 +6,19 @@
 
 struct cEspSeqTbl;
 
+struct ESP4F_WORK {
+    u8 area_no; /* 0x00: seen only outside of this area */
+};
+
+/* Disappears in an area of the room. */
 class cEsp4f : public cEsp {
 public:
-    u8 field_0x150;                  /* 0x150 */
-    u8 field_0x151[0xf];             /* 0x151 */
-    /* size 0x160 or more */
+    ESP4F_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp4f_Create();
+cEsp* Esp4f_Create();
 
 #endif

@@ -13,7 +13,7 @@ public:
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp0f_Create();
+cEsp* Esp0f_Create();
 void Esp0f_Trans(cEsp*);
 
 #endif

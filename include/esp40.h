@@ -2,24 +2,28 @@
 #define ESP40_H
 
 #include "types.h"
-#include "vec.h"
 #include "esp_array.h"
+#include "vec.h"
 
 struct cEspSeqTbl;
 
+struct ESP40_WORK {
+    Vec pos;      /* 0x00: in the space of the parent */
+    float height; /* 0x10: above the water */
+    float y;      /* 0x14 */
+    float speed;  /* 0x18 */
+    float accel;  /* 0x1C */
+};
+
+/* Floats on the water. */
 class cEsp40 : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 */
-    float field_0x160;               /* 0x160 */
-    float field_0x164;               /* 0x164 ? */
-    float field_0x168;               /* 0x168 */
-    float field_0x16c;               /* 0x16C */
-    /* size 0x170 or more */
+    ESP40_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp40_Create();
+cEsp* Esp40_Create();
 
 #endif

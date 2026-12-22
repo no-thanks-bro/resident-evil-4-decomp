@@ -128,8 +128,6 @@ public:
     int countFiles();
 };
 
-extern cItemMgr ItemMgr;
-
 int lifeLevel(int, int, int);
 float getPowerRatio(u16, int);
 float getSpeedRatio(u16, int);

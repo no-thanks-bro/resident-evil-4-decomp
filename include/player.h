@@ -33,8 +33,8 @@ public:
     Vec field_0x500;                 /* 0x500 */
     Vec field_0x510;                 /* 0x510 */
     s32 field_0x520;                 /* 0x520 ? */
-    u32 field_0x524;                 /* 0x524 */
-    u32* field_0x528;                /* 0x528: the motions, 95 of them */
+    s32 field_0x524;                 /* 0x524 */
+    s32 field_0x528;                 /* 0x528 */
     s32 field_0x52c;                 /* 0x52C */
     MOTION_INFO field_0x530;         /* 0x530 */
     u8 field_0x620;                  /* 0x620 */
@@ -107,11 +107,7 @@ public:
     virtual void setNoSuspend(int);
     virtual void construct2() {}
     virtual int checkXbutton() { return 0; }
-    virtual void setModel() = 0;
     virtual void setMotion() {}
-    virtual void setRightHand(u32) = 0;
-    virtual void setLeftHand(u32) = 0;
-    virtual void setFace(FACE_TYPE) = 0;
     virtual void setHead(u32) {}
     virtual void setHead(u32, u32) {}
     virtual void setWound() {}
@@ -160,8 +156,6 @@ public:
     // static variable: SPEED_WALK_TURN
     // static variable: SPEED_RUN_TURN
 };
-
-extern void (*WeaponMoveFunc)(cPlayer*);
 
 void PlayerInit();
 void PlayerLifeReset();

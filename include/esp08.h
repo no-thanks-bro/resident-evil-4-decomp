@@ -29,7 +29,7 @@ public:
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp08_Create();
+cEsp* Esp08_Create();
 void Esp08_Trans(cEsp*);
 void Esp08_ShimmerTransPoly(cEsp*, tagVec*, tagVec*, _GXColor, float, int&);
 

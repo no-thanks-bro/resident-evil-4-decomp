@@ -28,7 +28,7 @@ public:
     virtual void Destruct();
 };
 
-int Esp16_Create();
+cEsp* Esp16_Create();
 void Esp16_Trans(cEsp*);
 
 #endif

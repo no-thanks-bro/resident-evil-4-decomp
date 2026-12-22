@@ -21,6 +21,6 @@ public:
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };
 
-int Esp15_Create();
+cEsp* Esp15_Create();
 
 #endif
