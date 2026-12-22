@@ -90,7 +90,7 @@ parked and the unit goes on.
 | C10 | lane 1 | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
 | C11 | lane 11 | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | lane 2 | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
-| C13 | lane 6 | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
+| C13 | done | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
 
 Larger units, each part 15 to 40 KB: more than one session. Start with the unit that has the most finished
 relatives; the next agent goes on where the last one stopped.
@@ -109,7 +109,7 @@ relatives; the next agent goes on where the last one stopped.
 | D10 | open | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | open | `pl_npc` |
 | D12 | open | camera and movement: `cam_qfps` `cam_app` `cam_ctrl` |
-| D13 | open | ways and bones: `path` `ik` `route` `cloth` `motion` `pen_cloth` |
+| D13 | lane 6 | ways and bones: `path` `ik` `route` `cloth` `motion` `pen_cloth` |
 | D14 | open | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | open | drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
