@@ -21,7 +21,6 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | T1 | done | F11 | landing time |
 | S1 | done | C1 | why globals are loaded late |
 | W1 | lane 7 | F8 | `GLOBAL_WORK` once for all; the other weapon files |
-| E1 | lane 12 | F11 | the common enemy file `em10`: classes and first functions |
 | A1 | done | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
@@ -32,35 +31,15 @@ phase, so parts F2, F3, F4 and F6 may change protected files: they land with `AL
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
 
-### Part E1: the common enemy file `em10`
-One source file, linked into 31 modules, `-O1` in some and `-O0` in others: 805 distinct functions, 803 KB, 17% of the
-game. The `-O0` build shows every inline and every member access. E1 prepares it for several lanes: the class
-of the enemy (`cEm10` or as the symbols say) with its members and the inline functions in headers, names
-for the functions without one where the `-O0` build or the code gives them, the order of the functions, and a table in
-`process/notes/E1_em10.md` that cuts the file into 8 to 10 stretches of neighbouring functions with their size, one to a lane.
-Then the first stretch. A function counts at both levels: match both. Lanes will edit different stretches of
-the same file at the same time; keep the text in the order of the file so that git merges it.
-Done: header and table landed early, first stretch as far as one session goes.
-
-### Part W1: the global structure, then the other weapon files
-(1) `include/global.h`: every lane adds members to `GLOBAL_WORK` and they conflict at every rebase. Fill it once: all
-offsets that the boot ELF and the modules use through `pG` (and the other global work structures of the same kind), with
-width, sign and type from the code, one member to a line in the order of the offsets, neutral names with the
-offset where the meaning is not plain, names already used by matched code kept. Land it within about 15 turns and put a line in
-`process/leads.md`: from then on a lane only renames or retypes single lines.
-(2) The weapon modules' other files, in families: `pl_knife`, `pl_machine`, `pl_rifle`, `pl_shotgun`, `pl_rocket`,
-`pl_handgun`, `pl_klauser`, `pl_adabow`, `pl_grenade`, `pl_laser`, `pl_blade`, `pl_bow`, then `obj_machinegun`, `obj_tompson`, `obj_mine`,
-`obj_laser`, then the `pl_wepNN` left. First member of a family, then its near-copies.
-A miss to know: `tools/try.py` does not notice a wrong order in `.rodata`; only the full build does. Make it notice.
-
-### Parts E2 to E9: the stretches of `em10`
-The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
+### Parts E1 to E9: the stretches of `em10`
+`em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. E1 now: the rest of stretch 1
+(functions 2-10, 12-14, the parked 19). The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
 both levels. First take the drafts from the `-O0` code (`tools/draft0.py`). Land after every few functions; other lanes
 write in other stretches of the same file at the same time. A stretch is more than one session.
 
-| part | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | lane 4 | lane 2 | open | open | open | open | open | open |
+| part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| state | lane 12 | lane 4 | lane 2 | lane 13 | lane 14 | open | open | open | open |
 
 ## Gate before the mass work
 

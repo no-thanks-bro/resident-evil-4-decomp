@@ -40,7 +40,7 @@ Launch with `subagent_type: "decomp-worker"`, `model: "opus"`, in the background
 | --- | --- |
 | foundation (phase 0) | 1–3, only for steps that do not wait for each other |
 | pilot | 3 |
-| mass work | 8, then 10–12 |
+| mass work | 8, then 10–12, then 14–16 while landings stay under a minute |
 | the tail (few functions left, each hard) | as many as there are independent functions, up to 12 |
 
 Go up by two when, over the last hour, landings did not queue (`waited` never appears in

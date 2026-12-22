@@ -1,8 +1,8 @@
 # State
 
-**Where we are: 3.57% in matching C/C++ (843 functions, 2026-12-23 00:23). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, E3, C2, E2, C6, D13, W1, D15, D1, C8, C11, E1 in lanes 1 to 12. Then
-the open parts of phase 1, free lanes first to `em10` (parts E3 to E9), and the other module files.**
+**Where we are: 4.33% in matching C/C++ (920 functions, 2026-12-23 00:30). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, E3, C2, E2, C6, D13, W1, D15, D1, C8, C11, E1, E4, E5 in lanes 1 to 14. Then
+the open parts of phase 1, free lanes first to `em10` (parts E6 to E9), and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -33,6 +33,8 @@ the open parts of phase 1, free lanes first to `em10` (parts E3 to E9), and the 
   `em2c` 70, `em2b` 68, `em32` 61, `em36` 56, `em31` 56, `em35` 55, `em3f` 47; 303 files in all.
 - Cost (F8, weapon files): first member of a family about 10 minutes, a near-copy about 0.1 turns and
   seconds of time per function; landing and repairs as much again.
+- `em10`: a function costs about 2 turns and 3 minutes for both levels when it starts from `tools/draft0.py`
+  (measured on states of 300 to 1,600 bytes).
 - The build works on a copy in `build/tree/` and compares sources by content: a check takes 4 to 12 s, a
   whole landing about 30 s, `--clean` 42 s. `configure.py` always runs before `ninja`.
 - `tools/classes.py NAME` shows a class; members of about 260 classes stand in `include/`, read from the
