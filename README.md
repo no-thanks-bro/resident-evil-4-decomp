@@ -12,7 +12,7 @@ C++ source that compiles to a byte-identical copy of the original code. Work in 
 </picture>
 
 <!-- progress:begin -->
-**10.66%** of the game's code is matching C: 1,459 of 10,194 functions, 513,680 of 4,816,676 bytes.
+**10.75%** of the game's code is matching C: 1,478 of 10,194 functions, 517,788 of 4,816,676 bytes.
 
 Not part of this number: 12 functions (1,044 bytes) that are PS2 vector assembly in the original game too, not C++. 10 of them (628 bytes) are done.
 <!-- progress:end -->

@@ -125,3 +125,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Two saved registers swapped in a function with several ways to the same last `return`: no `goto` and no nesting, but the whole `return getDistance(a, b);` (an inline) in every branch (RouteCkPosToPosDis); two pointers in both halves of a loop: declare both once in front of it (RouteCkGetDist).
 - `sq 0(sp)` of a zero or a copy to 0(sp), then one copy to the target: `*pos = cond ? a : (Vec){ 0.0f, 0.0f, 0.0f };` (RouteCkGetPoint). `Vec a = { x, y, z, 1.0f };` with values from memory is built in a second place and copied by `lq/sq`.
 - `x > ABSF(y)` with the constant first when its `lui` stands in front of the subtraction (route).
+- read: all but 4 functions (3 of them `late load`), tables of files included: `EMD_READ_SET`, `MODULE_DAT` with names, `EmReadModule` / `PlReadModule` / `WepReadModule` in `read.h`; `GetDataExt` returns `u32`; `DVD_READINFO` = 64 addresses, 64 sizes (`dvd.h`); `SceSys` in `sce_sys.h`.
+- `lui %hi(X+0x82); lhu %lo(X+0x82)`, later `addiu a1, -0x82` for a member of a global struct, where ours takes the address of X first: the member is used through a pointer, `u16* flag = &X.flag; if (!(*flag & 2)) ... *flag |= 2;` (ReadWepData).
+- `addiu $v0, $zero, -0x80; and` = the constant is signed: `(int)(x + 0x7F) & ~0x7F`; with a `u32` it is `lui 0xFFFF; ori 0xFF80`.
+- The same constant loaded twice, once into a saved register: the variable is set after the first use, `pG->x = (u32*)ADDR; u32 addr = ADDR;` (ReadPlayerData).

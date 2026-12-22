@@ -35,6 +35,14 @@ public:
     int alloc();
 };
 
+struct GAME_SYSTEM {
+    u8 field_0x00[0x18];
+    u32 field_0x18; /* 0x18 */
+    /* size 0x1C or more */
+};
+
+extern GAME_SYSTEM Game;
+
 void DoorFlagInit();
 void GameTask();
 void GameLoad();

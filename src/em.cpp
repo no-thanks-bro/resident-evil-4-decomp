@@ -84,7 +84,7 @@ int cEmMgr::construct(cEm* em, u32 id)
     case 12:
     case 13:
     case 14:
-        em->field_0x480 = (u32*)EmReadSearch(id, NULL, 0);
+        em->field_0x480 = EmReadSearch(id, NULL, 0);
         if (em->field_0x480 == NULL) {
             return 0;
         }
@@ -145,7 +145,7 @@ int cEmMgr::construct(cEm* em, u32 id)
         em = new (em) cEm;
         break;
     default:
-        em->field_0x480 = (u32*)EmReadSearch(id, NULL, 0);
+        em->field_0x480 = EmReadSearch(id, NULL, 0);
         if (em->field_0x480 == NULL) {
             return 0;
         }

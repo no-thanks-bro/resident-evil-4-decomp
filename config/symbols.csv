@@ -251,3 +251,9 @@ main,0x42d9b4,pRouteTbl
 main,0x265c68,hitCheck__FP6tagVecT0UiUi
 main,0x265d08,getNearPointEm__FP3cEmiUi
 main,0x265d48,getNearPoint__FP6tagVeciUi
+main,0x261ff0,isSndFile__Fi
+main,0x262708,readEmFile__FP10MODULE_DATUiUiUi
+main,0x262bb0,linkEm__FP10MODULE_DATUi
+main,0x262c90,getEmNo__FUc
+main,0x262dc0,searchFree__Fv
+main,0x4561e8,OldWepId

@@ -59,6 +59,8 @@ public:
     int checkCTaskRange();
 };
 
+extern cSceSys SceSys;
+
 void ScenarioInit();
 void ScenarioRoomInit();
 void ScenarioTaskAllOff();

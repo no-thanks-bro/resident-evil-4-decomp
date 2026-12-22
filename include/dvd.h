@@ -6,24 +6,15 @@
 struct cAramQueue;
 class cDvdQueue;
 
+enum { DVD_BLOCK_NUM = 64 };
+
+/* Where the blocks of a file were loaded to */
 struct DVD_READINFO {
-    long field_0x00;                 /* 0x00 ? */
-    long field_0x08;                 /* 0x08 ? */
-    long field_0x10;                 /* 0x10 ? */
-    long field_0x18;                 /* 0x18 ? */
-    long field_0x20;                 /* 0x20 ? */
-    long field_0x28;                 /* 0x28 ? */
-    long field_0x30;                 /* 0x30 ? */
-    u8 field_0x38[6][0x20];          /* 0x38 ?: long first in each */
-    u8 field_0xf8[0x8];              /* 0xF8 */
-    long field_0x100;                /* 0x100 ? */
-    long field_0x108;                /* 0x108 ? */
-    long field_0x110;                /* 0x110 ? */
-    u8 field_0x118[7][0x20];         /* 0x118 ?: long first in each */
-    u8 field_0x1f8[0x8];             /* 0x1F8 */
-    s32 field_0x200;                 /* 0x200 ? */
-    s32 field_0x204;                 /* 0x204 ? */
-    /* size 0x208 or more */
+    u32 addr[DVD_BLOCK_NUM]; /* 0x000 */
+    u32 size[DVD_BLOCK_NUM]; /* 0x100 */
+    s32 field_0x200;         /* 0x200 ? */
+    s32 field_0x204;         /* 0x204 ? */
+    u8 field_0x208[8];       /* 0x208 */
 };
 
 struct cAramQueue {
