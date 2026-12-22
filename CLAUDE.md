@@ -54,7 +54,10 @@ teach that changes the next one? Is there a better tool, order or instruction?
   (`tools/check_rules.py`). Exception, allowed by the user on 2026-12-22: six small helpers that the
   original programmers wrote in assembly themselves (angle limit, absolute value as function and as macro,
   square root, matrix clear, packet quadword), each with its exact text fixed in the checker, with
-  real C++ around them. Any further one of ordinary instructions needs a new yes from the user.
+  real C++ around them. On 2026-12-23 the user allowed two more, sisters of the packet quadword: `sd, sw, sw, addiu 16`
+  and `sw, sw, sw, sw, addiu 16`. Any further one of ordinary instructions needs a new yes from the user.
+- **Compiler:** SN GCC 2.95.3 build 1.36 in a copy with one alias rule switched off (3 bytes), allowed by the user on
+  2026-12-23 on the condition that `README.md` says so openly. No other change to a compiler without a new yes.
 
 ## 5. From scratch
 

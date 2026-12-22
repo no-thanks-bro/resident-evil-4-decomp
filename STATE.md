@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 5.08% in matching C/C++ (1,085 functions, 2026-12-23 00:34). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, E3, C2, E2, C6, D13, W1, D15, D1, E6, C11, E1, E4, E5 in lanes 1 to 14. Then
+**Where we are: 5.59% in matching C/C++ (1,165 functions, 2026-12-23 00:39). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, E3, C2, E2, C6, D13, W1, D15, D1, E6, C11, E1, E4, E5 in lanes 1 to 14, A2 in lane 15. Then
 the open parts of phase 1, free lanes first to `em10` (parts E7 to E9), and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -54,17 +54,15 @@ the open parts of phase 1, free lanes first to `em10` (parts E7 to E9), and the 
   the original had them: `LIMIT_ANGLE` (certain: `addi` stands 133 times in the boot ELF's game code
   against 53,149 `addiu`, 127 of them its line; a named function in em40), `ABSF`, the `abs.s` macro,
   `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
-  **Open question to the user (2026-12-23):** two sister forms of the packet helper, `sd, sw, sw, addiu`
-  (18 functions) and `sw x4, addiu` (2); not allowed until a yes; the allowed form alone finishes 2 functions.
-  A third one waits likewise: `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`), evidence not yet looked at.
-:  Also open: `ABSF` without `volatile` (`r1_beetle` then matches, `checkAction` gets closer); not allowed until a yes.
+  Two sister forms of the packet helper are allowed since 2026-12-23: `sd, sw, sw, addiu` (18 functions) and
+  `sw x4, addiu` (2). **Not allowed** (not asked in earnest yet; collect how many functions need them first):
+  `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`) and `ABSF` without `volatile` (`em_*`: `r1_beetle`).
   Any further one needs the user's yes: park the function as matching text and put the question in the report.
-- **Open question to the user (asked 2026-12-23): the compiler's alias rule.** The game's compiler does not have a
-  rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"): plain globals are loaded
-  after member stores. In a test copy without the rule (3 bytes changed) plain source matches in all five places
-  tried and all 652 earlier matches stay. Probably the game had a later SN build; the public collection has none.
-  Choices: a real later build, if the user can provide one; the changed copy, disclosed in the README; or
-  neither. Until then such functions are parked with the words `late load`, and the build uses 1.36 unchanged.
+- **The compiler's alias rule: the changed copy is allowed** (user, 2026-12-23), disclosed in the README. The game's
+  compiler does not have a rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"):
+  plain globals are loaded after member stores. In a test copy without the rule (3 bytes changed) plain source matched in
+  all five places tried and all 652 matches of that time stayed. Probably the game had a later SN build; the public
+  collection has none. Part A2 (lane 15) builds it in; if a real later build turns up, it replaces the copy.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
 ## Approvals by the user
@@ -73,7 +71,9 @@ the open parts of phase 1, free lanes first to `em10` (parts E7 to E9), and the 
 | --- | --- |
 | Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | yes, 2026-12-22 |
 | `decomp-permuter` (public tool, for nearly finished functions only) | yes, 2026-12-22 (`simonlindholm/decomp-permuter`) |
-| Six asm helpers of the original, exact text fixed in the checker | yes, 2026-12-22; no others |
+| Six asm helpers of the original, exact text fixed in the checker | yes, 2026-12-22 |
+| Two sister forms of the packet helper (`sd, sw, sw, addiu 16`; `sw x4, addiu 16`) | yes, 2026-12-23; no others |
+| A copy of the compiler with the one alias rule switched off, disclosed in the README | yes, 2026-12-23 |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
 ## Tools
