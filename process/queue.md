@@ -9,10 +9,10 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | --- | --- | --- | --- |
 | F1 | done | - | inventory settled |
 | F2 | lane 2 | - | the compiler and its flags |
-| F3 | lane 3 | - | split and byte-identical rebuild of the boot ELF |
+| F3 | done | - | split and byte-identical rebuild of the boot ELF |
 | F4 | lane 4 | F3 | the modules: split and byte-identical rebuild |
 | F5 | lane 1 | F1 | `card.py`: everything about a function in one call |
-| F6 | open | F2, F3, F5 | C in the build; pilot of one plain unit |
+| F6 | lane 3 | F2, F3, F5 | C in the build; pilot of one plain unit |
 | F7 | open | F6 | pilot of one C++ unit with virtual functions and static objects |
 | F8 | open | F4, F6 | pilot of one module and its near-copies |
 
@@ -32,17 +32,6 @@ compilers and flags (`-O1/-O2/-O3`, `-G`, exceptions, rtti, alignment, `-fno-…
 (`cselib`) apart: it may use other flags.
 Done: one compiler id and flag set that matches clearly more than any other, with the samples
 that decide it; `config/compiler.json`; `process/guide.md` "The game's build" written.
-
-### Part F3: split and byte-identical rebuild of the boot ELF
-splat config with the ELF's real section table, names from the symbol table, `configure.py` +
-ninja, everything still asm. Output `build/out/SLUS_211.34`, compared through
-`config/checksums.sha1` (`tools/verify.sh` names the contract). The `.DVP.overlay` sections, the
-symbol table `.sndata` and the bytes after the last section belong to the file too, and so do the 1,523 leftovers of
-removed functions in `.text` (`Image.residue`): find out how the original linker made them, so that
-C units produce them too. One object
-per unit as soon as F1 knows the units. ninja must rebuild when a header changes; a full build
-from nothing should stay under a minute.
-Done: `tools/verify.sh --clean` passes with the hash check on.
 
 ### Part F4: the modules
 The same for `disc/modules/*.rel` (format: `process/notes/setup_tools_analysis.md`): a tool that
