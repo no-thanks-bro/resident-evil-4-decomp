@@ -122,7 +122,7 @@ static void Chain_Delete(cObjChain* obj)
 }
 
 /* Takes the scale out of a matrix; x, y, z: work for its axes. */
-#define MtxNormalize(m, x, y, z)                                                \
+#define MtxNormalizeXYZ(m, x, y, z)                                                \
     x.x = (m)[0][0];                                                            \
     x.y = (m)[0][1];                                                            \
     x.z = (m)[0][2];                                                            \
@@ -174,8 +174,8 @@ static void Chain_Parent(cObjChain* obj)
         cParts* parts2 = em->getPartsPtr(wk->parts_no2);
         PSMTXConcat(parts2->field_0x10, obj->field_0x10, mat2);
         if (!(wk->flag & 2)) {
-            MtxNormalize(mat, x, y, z);
-            MtxNormalize(mat2, x, y, z);
+            MtxNormalizeXYZ(mat, x, y, z);
+            MtxNormalizeXYZ(mat2, x, y, z);
         }
         Quaternion q1;
         Quaternion q2;

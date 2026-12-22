@@ -229,3 +229,9 @@ main,0x325770,path_use_tangent
 main,0x325774,path_use_curve
 main,0x297180,solveLimb__FP6cPartsN20
 main,0x2973a0,setEndByToe__FPA3_fP6cPartsP6tagVec
+main,0x1450f8,Missile_Wait__FP11cObjMissile
+main,0x145120,Missile_Hang__FP11cObjMissile
+main,0x145488,Missile_Ignite__FP11cObjMissile
+main,0x145888,Missile_Fly__FP11cObjMissile
+main,0x145ca8,Missile_Delete__FP11cObjMissile
+main,0x145d88,Missile_Bomb__FP11cObjMissileP6tagVec

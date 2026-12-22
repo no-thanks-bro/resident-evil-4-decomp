@@ -113,6 +113,13 @@ def branch_target(a, w):
     return None
 
 
+def is_likely(w):
+    """A branch whose delay slot runs only when it is taken (beql, bnel, bgezl, bc1tl ...)."""
+    op = w >> 26
+    return op in (20, 21, 22, 23) or (op == 1 and ((w >> 16) & 31) in (2, 3, 18, 19)) or \
+        (op in (16, 17, 18) and ((w >> 21) & 31) == 8 and bool((w >> 17) & 1))
+
+
 def is_uncond(w):
     """b target (beq/beql of a register with itself, bgez zero) or j."""
     op = w >> 26
@@ -311,7 +318,7 @@ class Image:
     def _walk_regs(self, lo, hi, visit):
         """Linear pass that keeps the state of the registers and carries it over forward branches.
         visit(a, w, regs) returns the new value of the written register or None."""
-        regs, saved, pend = {}, {}, None
+        regs, saved, pend, skipped = {}, {}, None, None
         for a in range(lo, hi, 4):
             if a in saved:
                 s = saved.pop(a)
@@ -337,6 +344,8 @@ class Image:
                 saved.setdefault(pend, dict(regs))
                 if stop:
                     regs = {}
+            if skipped is not None:                        # not taken: the delay slot has not run
+                regs, skipped = {} if stop else skipped, None
             op, pend, stop = w >> 26, None, False
             if op == 3 or (op == 0 and (w & 63) == 9):
                 pend = 'call'
@@ -346,6 +355,7 @@ class Image:
                 t = branch_target(a, w)
                 if t is not None:
                     pend, stop = t, is_uncond(w)
+                    skipped = dict(regs) if is_likely(w) else None
                 elif op == 2:
                     pend = 'stop'
 

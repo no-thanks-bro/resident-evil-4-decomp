@@ -8,7 +8,7 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define MtxNormalize(m, x, y, z)                                                \
+#define MtxNormalizeXYZ(m, x, y, z)                                                \
     x.x = (m)[0][0];                                                            \
     x.y = (m)[0][1];                                                            \
     x.z = (m)[0][2];                                                            \
@@ -280,7 +280,7 @@ static void Obj00_ParentMove(cObj00* obj)
     }
     cParts* parts = wk->oya->getPartsPtr(wk->parts_no);
     PSMTXCopy(parts->field_0x10, mat);
-    MtxNormalize(mat, x, y, z);
+    MtxNormalizeXYZ(mat, x, y, z);
     PSMTXConcat(mat, obj->field_0x10, mat);
     if (wk->ratio < 1.0f) {
         wk->ratio += wk->ratio_speed;

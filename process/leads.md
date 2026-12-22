@@ -114,3 +114,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - path: all but `PathGetMatEm` (parked, 81%, a loop). A pointer in front of the current one written out each time, `(p - dir)->length`, matched where a variable `prev = p - dir` gave another order of the loads (PathGetPos, PathGetPosEm).
 - `MTXClear` of two local matrices with the address of the second made before the first is cleared -> a small inline that clears both, `ClearMatrices(world, inverse)` (path).
 - `mult a0, n, (n * 4)` in the size of `mem_alloc` -> `sizeof(f32) * n * n` (FuncPathParametrize).
+- `MtxNormalize(m)` of `math.h` fits where the three vectors lie in the block of the matrix (obj_missile). In obj00 and obj1d they are variables of the whole function, so these have `MtxNormalizeXYZ(m, x, y, z)`.
+- `tools/image.py`: the delay slot of a likely branch no longer counts on the path where the branch is not taken; before, `beql; lui v0; lw v0,0(v0)` was read as an address (`move__11cObjMissile` matched, but was refused with "the original has two").
