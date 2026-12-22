@@ -19,7 +19,7 @@ public:
     void disp(ACT_WORK*);
     int checkButton(ACT_WORK*);
     int checkPLStatus(ACT_WORK*);
-    int pullWork();
+    cActionButton* pullWork();
     void set(ACTION_TYPE, SCE_PRIORITY, void*, void*, u32, ActionButton::DISP_FLAG, ACTION_FUNC_TYPE, void*);
 };
 

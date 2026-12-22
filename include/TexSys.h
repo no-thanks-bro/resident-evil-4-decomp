@@ -12,6 +12,22 @@ struct cAnm {
 
 class cTexSys {
 public:
+    s32 field_0x00;                  /* 0x00 */
+    u16 field_0x04;                  /* 0x04 */
+    u8 field_0x06[0x2];              /* 0x06 */
+    s32 field_0x08;                  /* 0x08 ? */
+    s32 field_0x0c;                  /* 0x0C */
+    s32 field_0x10;                  /* 0x10 */
+    u8 field_0x14[0x5c];             /* 0x14 */
+    u8 field_0x70[254][0x60];        /* 0x70 ?: int first in each */
+    u8 field_0x5fb0[0x50];           /* 0x5FB0 */
+    s32 field_0x6000;                /* 0x6000 */
+    s32 field_0x6004;                /* 0x6004 */
+    char* field_0x6008;              /* 0x6008 ? */
+    u16 field_0x600c;                /* 0x600C ? */
+    u16 field_0x600e;                /* 0x600E */
+    /* size 0x6010 or more */
+
     void Init(char*, u32);
     void Clear();
     int GetTexObjFlag(u32);

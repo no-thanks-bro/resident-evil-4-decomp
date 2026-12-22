@@ -4,6 +4,7 @@
 #include "types.h"
 #include "ctrl.h"
 
+class cCtrl;
 struct tagVec;
 
 class cCtrl14 : public cCtrl {
@@ -23,6 +24,6 @@ public:
     virtual int ckHitFireBlocked();
 };
 
-int GetCtrlDragon(u32);
+cCtrl* GetCtrlDragon(u32);
 
 #endif

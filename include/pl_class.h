@@ -2,11 +2,80 @@
 #define PL_CLASS_H
 
 #include "types.h"
+#include "motion.h"
 
+class cModelInfo;
+class cEm;
 class cModel;
 
 class cPlBody {
 public:
+    s32 field_0x00;                  /* 0x00 ? */
+    s32 field_0x04;                  /* 0x04 ? */
+    s32 field_0x08;                  /* 0x08 ? */
+    s32 field_0x0c;                  /* 0x0C */
+    cModelInfo* field_0x10;          /* 0x10 */
+    s32 field_0x14;                  /* 0x14 ? */
+    s32 field_0x18;                  /* 0x18 ? */
+    cModelInfo* field_0x1c;          /* 0x1C */
+    cModelInfo* field_0x20;          /* 0x20 */
+    cModelInfo* field_0x24;          /* 0x24 */
+    cModelInfo* field_0x28;          /* 0x28 */
+    cModelInfo* field_0x2c;          /* 0x2C */
+    s32 field_0x30;                  /* 0x30 */
+    s32 field_0x34;                  /* 0x34 */
+    cModel* field_0x38;              /* 0x38 */
+    float field_0x3c;                /* 0x3C */
+    s32 field_0x40;                  /* 0x40 ? */
+    s32 field_0x44;                  /* 0x44 ? */
+    s32 field_0x48;                  /* 0x48 ? */
+    u16 field_0x4c;                  /* 0x4C ? */
+    u16 field_0x4e;                  /* 0x4E ? */
+    s32 field_0x50;                  /* 0x50 ? */
+    u16 field_0x54;                  /* 0x54 ? */
+    u16 field_0x56;                  /* 0x56 ? */
+    s32 field_0x58;                  /* 0x58 ? */
+    float field_0x5c;                /* 0x5C ? */
+    s32 field_0x60;                  /* 0x60 ? */
+    s32 field_0x64;                  /* 0x64 ? */
+    s32 field_0x68;                  /* 0x68 ? */
+    s32 field_0x6c;                  /* 0x6C ? */
+    s32 field_0x70;                  /* 0x70 ? */
+    s32 field_0x74;                  /* 0x74 ? */
+    s32 field_0x78;                  /* 0x78 ? */
+    s32 field_0x7c;                  /* 0x7C ? */
+    s32 field_0x80;                  /* 0x80 ? */
+    s32 field_0x84;                  /* 0x84 ? */
+    s32 field_0x88;                  /* 0x88 ? */
+    float field_0x8c;                /* 0x8C ? */
+    s32 field_0x90;                  /* 0x90 ? */
+    s32 field_0x94;                  /* 0x94 ? */
+    s32 field_0x98;                  /* 0x98 ? */
+    s32 field_0x9c;                  /* 0x9C ? */
+    s32 field_0xa0;                  /* 0xA0 ? */
+    u16 field_0xa4;                  /* 0xA4 ? */
+    u16 field_0xa6;                  /* 0xA6 ? */
+    s32 field_0xa8;                  /* 0xA8 ? */
+    u16 field_0xac;                  /* 0xAC ? */
+    u16 field_0xae;                  /* 0xAE ? */
+    s32 field_0xb0;                  /* 0xB0 ? */
+    float field_0xb4;                /* 0xB4 ? */
+    s32 field_0xb8;                  /* 0xB8 ? */
+    s32 field_0xbc;                  /* 0xBC ? */
+    s32 field_0xc0;                  /* 0xC0 ? */
+    s32 field_0xc4;                  /* 0xC4 ? */
+    s32 field_0xc8;                  /* 0xC8 ? */
+    s32 field_0xcc;                  /* 0xCC ? */
+    s32 field_0xd0;                  /* 0xD0 ? */
+    s32 field_0xd4;                  /* 0xD4 ? */
+    s32 field_0xd8;                  /* 0xD8 ? */
+    s32 field_0xdc;                  /* 0xDC ? */
+    s32 field_0xe0;                  /* 0xE0 ? */
+    float field_0xe4;                /* 0xE4 ? */
+    s32 field_0xe8;                  /* 0xE8 ? */
+    s32 field_0xec;                  /* 0xEC ? */
+    /* size 0xF0 */
+
     cPlBody(cModel*);
 
     void move();
@@ -18,12 +87,23 @@ public:
 
 class cPlNeck {
 public:
+    cModel* field_0x00;              /* 0x00 ? */
+    cEm* field_0x04;                 /* 0x04 ? */
+    s32 field_0x08;                  /* 0x08 */
+    u16 field_0x0c;                  /* 0x0C */
+    u8 field_0x0e;                   /* 0x0E */
+    u8 field_0x0f[0x1];              /* 0x0F */
+    float field_0x10;                /* 0x10 */
+    s32 field_0x14;                  /* 0x14 */
+    s32 field_0x18;                  /* 0x18 */
+    /* size 0x1C */
+
     cPlNeck(cModel*);
 
     void init(u32, u32, u16);
     void move();
     void motSet(u32, u16);
-    int getTarget();
+    cEm* getTarget();
     void setMode(int);
 
     // static variable: Speed
@@ -33,6 +113,11 @@ public:
 
 class cPlWaist {
 public:
+    u8 field_0x00[0x4];              /* 0x00 */
+    float field_0x04;                /* 0x04 */
+    u8 field_0x08[0x8];              /* 0x08 */
+    /* size 0x10 */
+
     cPlWaist();
 
     float set(float, float);
@@ -44,6 +129,16 @@ public:
 
 class cMot3 {
 public:
+    cModel* field_0x00;              /* 0x00 */
+    float field_0x04;                /* 0x04 */
+    s32 field_0x08;                  /* 0x08 ? */
+    s32 field_0x0c;                  /* 0x0C */
+    s32 field_0x10;                  /* 0x10 */
+    s32 field_0x14;                  /* 0x14 */
+    u8 field_0x18[0x8];              /* 0x18 */
+    MOTION_INFO field_0x20;          /* 0x20 */
+    /* size 0x110 or more */
+
     enum MODE { MODE_0 };
 
     cMot3();

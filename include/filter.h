@@ -8,6 +8,23 @@ class OTW;
 
 class FILTER {
 public:
+    void* field_0x00;                /* 0x00 */
+    void* field_0x04;                /* 0x04 */
+    long field_0x08;                 /* 0x08 ? */
+    u8 field_0x10;                   /* 0x10 */
+    u8 field_0x11[0xf];              /* 0x11 */
+    u8 field_0x20[0x20];             /* 0x20 ? */
+    s32 field_0x40;                  /* 0x40 ? */
+    float field_0x44;                /* 0x44 */
+    float field_0x48;                /* 0x48 */
+    float field_0x4c;                /* 0x4C */
+    float field_0x50;                /* 0x50 */
+    s32 field_0x54;                  /* 0x54 ? */
+    u8 field_0x58;                   /* 0x58 ? */
+    u8 field_0x59[0x47];             /* 0x59 */
+    /* 0xA0: virtual table */
+    /* size 0xA8 */
+
     enum BUFFTYPE { BUFFTYPE_0 };
     class FILENV {
     public:

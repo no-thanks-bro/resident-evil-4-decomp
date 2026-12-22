@@ -2,7 +2,14 @@
 #define SSCRN_H
 
 #include "types.h"
+#include "vec.h"
 #include "mercenaries.h"
+
+class pzlPlayer;
+class cModel;
+class cLight;
+struct cItem;
+class Merchant;
 
 enum OpeMdtNo { OpeMdtNo_0 };
 
@@ -11,9 +18,128 @@ enum SS_ATTR_FLAG { SS_ATTR_FLAG_0 };
 enum SS_OPEN_FLAG { SS_OPEN_FLAG_0 };
 
 struct SSCRN_SAVE_DATA {
+    u8 field_0x00[0x8];              /* 0x00 */
+    /* size 0x8 or more */
 };
 
 struct SUB_SCREEN {
+    long field_0x00;                 /* 0x00 ? */
+    u8 field_0x08[0x20];             /* 0x08 */
+    u8 field_0x28;                   /* 0x28 */
+    u8 field_0x29[0x3];              /* 0x29 */
+    s32 field_0x2c;                  /* 0x2C */
+    s32 field_0x30;                  /* 0x30 */
+    s32 field_0x34;                  /* 0x34 */
+    s32 field_0x38;                  /* 0x38 */
+    s32 field_0x3c;                  /* 0x3C */
+    s32 field_0x40;                  /* 0x40 */
+    s32 field_0x44;                  /* 0x44 */
+    s32 field_0x48;                  /* 0x48 */
+    s32 field_0x4c;                  /* 0x4C */
+    s32 field_0x50;                  /* 0x50 */
+    s32 field_0x54;                  /* 0x54 */
+    u8 field_0x58[0x8];              /* 0x58 */
+    Vec field_0x60;                  /* 0x60 ? */
+    Vec field_0x70;                  /* 0x70 ? */
+    Vec field_0x80;                  /* 0x80 ? */
+    u8 field_0x90[8][0x20];          /* 0x90 ?: tagVec first in each */
+    u8 field_0x190[0x10];            /* 0x190 */
+    Mtx field_0x1a0;                 /* 0x1A0 */
+    Mtx field_0x1e0;                 /* 0x1E0 */
+    s8 field_0x220;                  /* 0x220 */
+    u8 field_0x221[0x1];             /* 0x221 */
+    u16 field_0x222;                 /* 0x222 */
+    s8 field_0x224;                  /* 0x224 */
+    s8 field_0x225;                  /* 0x225 */
+    s8 field_0x226;                  /* 0x226 */
+    s8 field_0x227;                  /* 0x227 */
+    s8 field_0x228;                  /* 0x228 */
+    u8 field_0x229[0x3];             /* 0x229 */
+    s32 field_0x22c;                 /* 0x22C */
+    s32 field_0x230;                 /* 0x230 */
+    s32 field_0x234;                 /* 0x234 */
+    s32 field_0x238;                 /* 0x238 ? */
+    s32 field_0x23c;                 /* 0x23C ? */
+    s32 field_0x240;                 /* 0x240 */
+    s32 field_0x244;                 /* 0x244 */
+    s32 field_0x248;                 /* 0x248 */
+    void* field_0x24c;               /* 0x24C */
+    s32 field_0x250;                 /* 0x250 */
+    void* field_0x254;               /* 0x254 */
+    void* field_0x258;               /* 0x258 */
+    void* field_0x25c;               /* 0x25C */
+    s32 field_0x260;                 /* 0x260 */
+    void* field_0x264;               /* 0x264 */
+    void* field_0x268;               /* 0x268 */
+    void* field_0x26c;               /* 0x26C */
+    void* field_0x270;               /* 0x270 */
+    void* field_0x274;               /* 0x274 */
+    s32 field_0x278;                 /* 0x278 */
+    s32 field_0x27c;                 /* 0x27C */
+    s32 field_0x280;                 /* 0x280 */
+    u32 field_0x284;                 /* 0x284 */
+    u32 field_0x288;                 /* 0x288 */
+    cLight* field_0x28c;             /* 0x28C ? */
+    u8 field_0x290[0x1c];            /* 0x290 */
+    s32 field_0x2ac;                 /* 0x2AC */
+    s32 field_0x2b0;                 /* 0x2B0 ? */
+    s32 field_0x2b4;                 /* 0x2B4 ? */
+    cItem* field_0x2b8;              /* 0x2B8 */
+    cModel* field_0x2bc;             /* 0x2BC */
+    u8 field_0x2c0;                  /* 0x2C0 ? */
+    s8 field_0x2c1;                  /* 0x2C1 ? */
+    u16 field_0x2c2;                 /* 0x2C2 ? */
+    s32 field_0x2c4;                 /* 0x2C4 */
+    u16 field_0x2c8;                 /* 0x2C8 */
+    u16 field_0x2ca;                 /* 0x2CA */
+    s32 field_0x2cc;                 /* 0x2CC ? */
+    u8 field_0x2d0[0x4];             /* 0x2D0 */
+    s8 field_0x2d4;                  /* 0x2D4 ? */
+    s8 field_0x2d5;                  /* 0x2D5 ? */
+    s8 field_0x2d6;                  /* 0x2D6 */
+    u8 field_0x2d7;                  /* 0x2D7 */
+    u8 field_0x2d8;                  /* 0x2D8 */
+    u8 field_0x2d9;                  /* 0x2D9 */
+    s16 field_0x2da;                 /* 0x2DA ? */
+    s8 field_0x2dc;                  /* 0x2DC ? */
+    u8 field_0x2dd[0x3];             /* 0x2DD */
+    Mtx field_0x2e0;                 /* 0x2E0 */
+    u8 field_0x320[0x1];             /* 0x320 */
+    s8 field_0x321;                  /* 0x321 ? */
+    s8 field_0x322;                  /* 0x322 */
+    u8 field_0x323[0xa];             /* 0x323 */
+    u8 field_0x32d;                  /* 0x32D ? */
+    s8 field_0x32e;                  /* 0x32E ? */
+    s8 field_0x32f;                  /* 0x32F ? */
+    pzlPlayer* field_0x330;          /* 0x330 */
+    u8 field_0x334;                  /* 0x334 ? */
+    u8 field_0x335[0x45];            /* 0x335 */
+    u16 field_0x37a;                 /* 0x37A */
+    u16 field_0x37c;                 /* 0x37C */
+    u8 field_0x37e[0x2];             /* 0x37E */
+    cItem* field_0x380;              /* 0x380 */
+    void* field_0x384;               /* 0x384 */
+    void* field_0x388;               /* 0x388 */
+    void* field_0x38c;               /* 0x38C */
+    void* field_0x390;               /* 0x390 */
+    void* field_0x394;               /* 0x394 */
+    Merchant* field_0x398;           /* 0x398 */
+    s32 field_0x39c;                 /* 0x39C */
+    s32 field_0x3a0;                 /* 0x3A0 */
+    s32 field_0x3a4;                 /* 0x3A4 */
+    u8 field_0x3a8[0x8];             /* 0x3A8 */
+    Vec field_0x3b0;                 /* 0x3B0 */
+    Vec field_0x3c0;                 /* 0x3C0 */
+    s32 field_0x3d0;                 /* 0x3D0 ? */
+    u8 field_0x3d4[0x4];             /* 0x3D4 */
+    s8 field_0x3d8;                  /* 0x3D8 */
+    u8 field_0x3d9[0x3];             /* 0x3D9 */
+    u32 field_0x3dc;                 /* 0x3DC */
+    u8 field_0x3e0;                  /* 0x3E0 */
+    u8 field_0x3e1[0x3];             /* 0x3E1 */
+    s32 field_0x3e4;                 /* 0x3E4 */
+    s32 field_0x3e8;                 /* 0x3E8 */
+    /* size 0x3F0 or more */
 };
 
 int SscrnDataSize();

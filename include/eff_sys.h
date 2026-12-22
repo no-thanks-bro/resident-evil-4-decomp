@@ -2,7 +2,14 @@
 #define EFF_SYS_H
 
 #include "types.h"
+#include "vec.h"
+#include "light.h"
 
+struct tagPATH_HEADER;
+class cSmd;
+struct cEspSeqHead;
+struct TEXPalette;
+class PS2TEX;
 struct TEXHeader;
 struct _GXColor;
 struct cAnm;
@@ -14,6 +21,64 @@ enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0 };
 
 class cEspSystem {
 public:
+    s32 field_0x00;                  /* 0x00 */
+    cSmd* field_0x04;                /* 0x04 ? */
+    void* field_0x08;                /* 0x08 ? */
+    s32 field_0x0c;                  /* 0x0C ? */
+    s32 field_0x10;                  /* 0x10 */
+    u8 field_0x14[0x3c];             /* 0x14 */
+    PS2TEX* field_0x50;              /* 0x50 ? */
+    TEXPalette* field_0x54;          /* 0x54 ? */
+    s32 field_0x58;                  /* 0x58 */
+    u8 field_0x5c[0x5c];             /* 0x5C */
+    u8 field_0xb8[254][0x60];        /* 0xB8 ?: int first in each */
+    u8 field_0x5ff8[0x18];           /* 0x5FF8 */
+    s32 field_0x6010;                /* 0x6010 */
+    u8 field_0x6014[0x10];           /* 0x6014 */
+    u8 field_0x6024[254][0x14];      /* 0x6024 ?: int first in each */
+    u8 field_0x73fc[0xc];            /* 0x73FC */
+    s32 field_0x7408;                /* 0x7408 */
+    u8 field_0x740c[0x8];            /* 0x740C */
+    u8 field_0x7414[214][0xc];       /* 0x7414 ?: int first in each */
+    s32 field_0x7e1c;                /* 0x7E1C */
+    u8 field_0x7e20[0x8];            /* 0x7E20 */
+    u8 field_0x7e28[214][0xc];       /* 0x7E28 ?: int first in each */
+    s32 field_0x8830;                /* 0x8830 */
+    u8 field_0x8834[0x8];            /* 0x8834 */
+    u8 field_0x883c[213][0xc];       /* 0x883C ?: int first in each */
+    u8 field_0x9238[0x4];            /* 0x9238 */
+    u8 field_0x923c[216];            /* 0x923C */
+    void* field_0x9314;              /* 0x9314 */
+    u8 field_0x9318[0x7d0];          /* 0x9318 */
+    u8 field_0x9ae8[68];             /* 0x9AE8 */
+    s32 field_0x9b2c;                /* 0x9B2C */
+    s32 field_0x9b30;                /* 0x9B30 */
+    u8 field_0x9b34[0x4];            /* 0x9B34 */
+    s32 field_0x9b38;                /* 0x9B38 */
+    u8 field_0x9b3c[0x4];            /* 0x9B3C */
+    cEsp* field_0x9b40;              /* 0x9B40 ? */
+    u8 field_0x9b44;                 /* 0x9B44 ? */
+    u8 field_0x9b45;                 /* 0x9B45 */
+    u8 field_0x9b46;                 /* 0x9B46 */
+    u8 field_0x9b47[0x1];            /* 0x9B47 */
+    s32 field_0x9b48;                /* 0x9B48 */
+    ESP_LIGHT_ENV field_0x9b4c;      /* 0x9B4C */
+    u8 field_0x9b70[0x4];            /* 0x9B70 */
+    s32 field_0x9b74;                /* 0x9B74 */
+    u8 field_0x9b78;                 /* 0x9B78 ? */
+    u8 field_0x9b79;                 /* 0x9B79 */
+    u8 field_0x9b7a;                 /* 0x9B7A */
+    u8 field_0x9b7b;                 /* 0x9B7B */
+    float field_0x9b7c;              /* 0x9B7C */
+    float field_0x9b80;              /* 0x9B80 */
+    s32 field_0x9b84;                /* 0x9B84 */
+    s32 field_0x9b88;                /* 0x9B88 */
+    u8 field_0x9b8c[36];             /* 0x9B8C */
+    Vec field_0x9bb0;                /* 0x9BB0 */
+    s32 field_0x9bc0[8];             /* 0x9BC0 */
+    s32 field_0x9be0;                /* 0x9BE0 */
+    /* size 0x9BF0 or more */
+
     int GetTexObjFlag(u32);
     void SetTexObjFlag(u32, int);
 };
@@ -31,8 +96,8 @@ int EspGetTexObj(u8, u32);
 int EspGetTplAddr(u8, u32*);
 int EspGetAnmAddr(u8, cAnm**);
 int EspChkTexId(u8);
-int EspGetEstAddr(u32, u8, int);
-int EspGetPathAddr(u32, u8);
+cEspSeqHead* EspGetEstAddr(u32, u8, int);
+tagPATH_HEADER* EspGetPathAddr(u32, u8);
 int EspGetEfmAddr(u8, u32*, u32*);
 int EspGetEfmTplAddr(u8, u32*);
 int EspGetEfmMotAddr(u8, u32, u32*);

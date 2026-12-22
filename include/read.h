@@ -3,10 +3,26 @@
 
 #include "types.h"
 
+struct OSModuleHeader;
+
 struct EMD_READ_SET {
+    u16 field_0x00;                  /* 0x00 ? */
+    u8 field_0x02[0x2];              /* 0x02 */
+    u16 field_0x04;                  /* 0x04 ? */
+    u8 field_0x06[0x2];              /* 0x06 */
+    /* size 0x8 or more */
 };
 
 struct MODULE_DAT {
+    u8 field_0x00[0x80];             /* 0x00 */
+    u16 field_0x80;                  /* 0x80 */
+    u16 field_0x82;                  /* 0x82 */
+    void* field_0x84;                /* 0x84 ? */
+    OSModuleHeader* field_0x88;      /* 0x88 */
+    s32 field_0x8c;                  /* 0x8C */
+    s32 field_0x90;                  /* 0x90 ? */
+    s32 field_0x94;                  /* 0x94 ? */
+    /* size 0x98 */
 };
 
 void ReadAreaData();
@@ -16,7 +32,7 @@ void InitModule(MODULE_DAT*);
 int readEm(u32, void*, u32);
 void EmReadInit();
 int EmReadSearch(u8, void*, u32);
-int SearchEmModule(u8);
+MODULE_DAT* SearchEmModule(u8);
 void ReadPlayerData(u8, u8);
 void ReleasePlData();
 void ReleaseWepData();

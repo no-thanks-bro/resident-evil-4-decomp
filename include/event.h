@@ -88,8 +88,47 @@ public:
     void FlgOnStatus(EvtStatusFlag);    // inline
 };
 
+class DatTbl {
+public:
+    s32 field_0x00;                  /* 0x00 */
+    s32 field_0x04;                  /* 0x04 */
+    /* size 0x8 or more */
+
+    DatTbl();
+
+    ~DatTbl();
+    int init(int);
+    int end();
+    int SetDat(const char*, u32, u8, u32, u8, int*);
+    int GetDat(u32*, u8*, const char*, int*);
+    int ChkDat(const char*);
+    int GetWkNo(u32*, const char*);
+    int GetNumDat();
+    int GetDatWkNo(u32*, u8*, int);
+    int ChkDatWkNoName(int, const char*);
+    int DelDatWkNo(int);
+    int DelDat(const char*);
+    int DelAll(bool);
+};
+
 class EventMgr : public cManager<Event> {
 public:
+    char field_0x1c;                 /* 0x1C */
+    u8 field_0x1d[0x2f];             /* 0x1D */
+    u8 field_0x4c;                   /* 0x4C */
+    u8 field_0x4d;                   /* 0x4D */
+    u8 field_0x4e[0x3e];             /* 0x4E */
+    s32 field_0x8c;                  /* 0x8C ? */
+    u8 field_0x90[0x9c];             /* 0x90 */
+    s32 field_0x12c;                 /* 0x12C */
+    s32 field_0x130;                 /* 0x130 */
+    s32 field_0x134;                 /* 0x134 */
+    DatTbl field_0x138;              /* 0x138 */
+    DatTbl field_0x140;              /* 0x140 */
+    DatTbl field_0x148;              /* 0x148 */
+    DatTbl field_0x150;              /* 0x150 */
+    /* size 0x158 or more */
+
     enum AliveEvtType { AliveEvtType_0 };
     enum EvtReadBlockType { EvtReadBlockType_0 };
     enum EvtReadLoadType { EvtReadLoadType_0 };
@@ -136,25 +175,6 @@ public:
     void ClearEmWindowFcv();
     void SetEmWindowFcv(u32, u32, u32);
     void GetEmWindowFcv(u32*, u32*, u32*);
-};
-
-class DatTbl {
-public:
-    DatTbl();
-
-    ~DatTbl();
-    int init(int);
-    int end();
-    int SetDat(const char*, u32, u8, u32, u8, int*);
-    int GetDat(u32*, u8*, const char*, int*);
-    int ChkDat(const char*);
-    int GetWkNo(u32*, const char*);
-    int GetNumDat();
-    int GetDatWkNo(u32*, u8*, int);
-    int ChkDatWkNoName(int, const char*);
-    int DelDatWkNo(int);
-    int DelDat(const char*);
-    int DelAll(bool);
 };
 
 int SndStrPlayBlock(int, int, float);

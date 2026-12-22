@@ -2,10 +2,27 @@
 #define GAME_H
 
 #include "types.h"
+#include "vec.h"
+
+struct _ITEM_SAVE_DATA;
+struct SSCRN_SAVE_DATA;
+struct ROOM_SAVE_HEAD;
+struct MERCHANT_DATA;
 
 enum LVADD { LVADD_0 };
 
 struct SAVE_DATA_HEAD {
+    SAVE_DATA_HEAD* field_0x00;      /* 0x00 ? */
+    u8 field_0x04[0x4];              /* 0x04 */
+    SAVE_DATA_HEAD* field_0x08;      /* 0x08 ? */
+    _ITEM_SAVE_DATA* field_0x0c;     /* 0x0C */
+    ROOM_SAVE_HEAD* field_0x10;      /* 0x10 */
+    SSCRN_SAVE_DATA* field_0x14;     /* 0x14 */
+    MERCHANT_DATA* field_0x18;       /* 0x18 */
+    u8 field_0x1c[0x4];              /* 0x1C */
+    Vec field_0x20;                  /* 0x20 ? */
+    Vec field_0x30;                  /* 0x30 ? */
+    /* size 0x40 or more */
 };
 
 class cGameSave {

@@ -2,6 +2,7 @@
 #define ESP09_H
 
 #include "types.h"
+#include "vec.h"
 #include "esp_array.h"
 
 class cEsp;
@@ -10,6 +11,9 @@ struct tagVec;
 
 class cEsp09 : public cEsp {
 public:
+    Vec field_0x150;                 /* 0x150 */
+    /* size 0x160 or more */
+
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };

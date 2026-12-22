@@ -2,6 +2,7 @@
 #define DMG_H
 
 #include "types.h"
+#include "vec.h"
 #include "manager.h"
 #include "unit.h"
 
@@ -29,16 +30,32 @@ public:
 
 class cDmg : public cUnit {
 public:
+    s32 field_0x0c;                  /* 0x0C ? */
+    /* size 0x10 or more */
+
     virtual void beginEvent(u32);
 };
 
 class cDmgCyl : public cDmg {
 public:
+    s32 field_0x10;                  /* 0x10 ? */
+    u8 field_0x14[0xc];              /* 0x14 */
+    Vec field_0x20;                  /* 0x20 */
+    float field_0x30;                /* 0x30 ? */
+    float field_0x34;                /* 0x34 ? */
+    /* size 0x40 or more */
+
     virtual int hitCheck(tagVec*, tagVec*);
 };
 
 class cDmgP4 : public cDmg {
 public:
+    s32 field_0x10;                  /* 0x10 ? */
+    u8 field_0x14[0xc];              /* 0x14 */
+    Vec field_0x20;                  /* 0x20 */
+    Vec field_0x30;                  /* 0x30 ? */
+    /* size 0x40 or more */
+
     virtual int hitCheck(tagVec*, tagVec*);
 };
 

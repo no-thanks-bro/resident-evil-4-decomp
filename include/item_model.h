@@ -5,6 +5,12 @@
 
 class cItmSys {
 public:
+    s32 field_0x00;                  /* 0x00 */
+    s32 field_0x04;                  /* 0x04 */
+    s32 field_0x08;                  /* 0x08 ? */
+    s32 field_0x0c;                  /* 0x0C ? */
+    /* size 0x10 or more */
+
     void WorkClear();
     void Init();
     int DataLoad(u32);

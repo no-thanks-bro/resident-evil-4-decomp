@@ -2,14 +2,41 @@
 #define OBJ_WEP_H
 
 #include "types.h"
+#include "vec.h"
 #include "obj.h"
 
+class cEm;
 class cModel;
 class cPlayer;
 struct tagVec;
 
 class cObjWep : public cObj {
 public:
+    s32 field_0x3f0;                 /* 0x3F0 */
+    s32 field_0x3f4;                 /* 0x3F4 */
+    float field_0x3f8;               /* 0x3F8 */
+    float field_0x3fc;               /* 0x3FC */
+    float field_0x400;               /* 0x400 */
+    float field_0x404;               /* 0x404 */
+    u8 field_0x408;                  /* 0x408 ? */
+    u8 field_0x409;                  /* 0x409 ? */
+    u8 field_0x40a;                  /* 0x40A ? */
+    u8 field_0x40b;                  /* 0x40B ? */
+    u8 field_0x40c[0x4];             /* 0x40C */
+    cModel* field_0x410;             /* 0x410 */
+    u16 field_0x414;                 /* 0x414 ? */
+    u8 field_0x416;                  /* 0x416 */
+    u8 field_0x417;                  /* 0x417 */
+    u8 field_0x418;                  /* 0x418 */
+    u8 field_0x419;                  /* 0x419 */
+    s8 field_0x41a;                  /* 0x41A ? */
+    u8 field_0x41b[0x1];             /* 0x41B */
+    s32 field_0x41c;                 /* 0x41C */
+    Vec field_0x420;                 /* 0x420 */
+    cEm* field_0x430;                /* 0x430 */
+    s32 field_0x434;                 /* 0x434 */
+    /* size 0x440 or more */
+
     cObjWep();
     virtual void move();
     virtual void moveAll() {}

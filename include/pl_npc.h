@@ -2,12 +2,100 @@
 #define PL_NPC_H
 
 #include "types.h"
+#include "vec.h"
+#include "motion.h"
+#include "cdataswap.h"
+#include "at_check.h"
 #include "em.h"
 
+class cModelInfo;
 struct tagVec;
 
 class cSubChar : public cEm {
 public:
+    cSubChar* field_0x4d0;           /* 0x4D0 */
+    s32 field_0x4d4;                 /* 0x4D4 */
+    u8 field_0x4d8[0x8];             /* 0x4D8 */
+    s32 field_0x4e0;                 /* 0x4E0 ? */
+    float field_0x4e4;               /* 0x4E4 */
+    s32 field_0x4e8;                 /* 0x4E8 ? */
+    u8 field_0x4ec[0x4];             /* 0x4EC */
+    Vec field_0x4f0;                 /* 0x4F0 */
+    u16 field_0x500;                 /* 0x500 */
+    u16 field_0x502;                 /* 0x502 */
+    u8 field_0x504;                  /* 0x504 */
+    u8 field_0x505;                  /* 0x505 */
+    u16 field_0x506;                 /* 0x506 */
+    u8 field_0x508;                  /* 0x508 */
+    u8 field_0x509;                  /* 0x509 */
+    u8 field_0x50a;                  /* 0x50A */
+    u8 field_0x50b[0x1];             /* 0x50B */
+    float field_0x50c;               /* 0x50C */
+    float field_0x510;               /* 0x510 */
+    float field_0x514;               /* 0x514 */
+    u8 field_0x518[0x8];             /* 0x518 */
+    Vec field_0x520;                 /* 0x520 */
+    float field_0x530;               /* 0x530 ? */
+    u8 field_0x534[0xc];             /* 0x534 */
+    Vec field_0x540;                 /* 0x540 */
+    s32 field_0x550;                 /* 0x550 */
+    s32 field_0x554;                 /* 0x554 */
+    u8 field_0x558[0x8];             /* 0x558 */
+    Vec field_0x560;                 /* 0x560 */
+    Vec field_0x570;                 /* 0x570 */
+    MOTION_INFO field_0x580;         /* 0x580 */
+    cModelInfo* field_0x670;         /* 0x670 ? */
+    cModelInfo* field_0x674;         /* 0x674 ? */
+    float field_0x678;               /* 0x678 */
+    s32 field_0x67c;                 /* 0x67C */
+    s32 field_0x680;                 /* 0x680 */
+    s32 field_0x684;                 /* 0x684 */
+    s32 field_0x688;                 /* 0x688 */
+    s32 field_0x68c;                 /* 0x68C ? */
+    Vec field_0x690;                 /* 0x690 */
+    u8 field_0x6a0;                  /* 0x6A0 */
+    u8 field_0x6a1[0x3];             /* 0x6A1 */
+    void* field_0x6a4;               /* 0x6A4 */
+    u8 field_0x6a8[0x8];             /* 0x6A8 */
+    Vec field_0x6b0;                 /* 0x6B0 */
+    float field_0x6c0;               /* 0x6C0 */
+    s32 field_0x6c4;                 /* 0x6C4 */
+    s32 field_0x6c8;                 /* 0x6C8 */
+    u8 field_0x6cc;                  /* 0x6CC ? */
+    u8 field_0x6cd[0x3];             /* 0x6CD */
+    float field_0x6d0;               /* 0x6D0 */
+    float field_0x6d4;               /* 0x6D4 ? */
+    float field_0x6d8;               /* 0x6D8 */
+    u8 field_0x6dc;                  /* 0x6DC ? */
+    u8 field_0x6dd[0x3];             /* 0x6DD */
+    float field_0x6e0;               /* 0x6E0 */
+    u8 field_0x6e4;                  /* 0x6E4 */
+    u8 field_0x6e5;                  /* 0x6E5 ? */
+    u8 field_0x6e6[0x2];             /* 0x6E6 */
+    s32 field_0x6e8;                 /* 0x6E8 */
+    s32 field_0x6ec;                 /* 0x6EC */
+    cMotBase field_0x6f0;            /* 0x6F0 */
+    s32 field_0x750;                 /* 0x750 */
+    float field_0x754;               /* 0x754 */
+    u8 field_0x758[0x8];             /* 0x758 */
+    YARARE_INFO field_0x760;         /* 0x760 */
+    YARARE_INFO field_0x7a0;         /* 0x7A0 */
+    YARARE_INFO field_0x7e0;         /* 0x7E0 */
+    YARARE_INFO field_0x820;         /* 0x820 */
+    u8 field_0x860[0x180];           /* 0x860 */
+    void* field_0x9e0;               /* 0x9E0 */
+    s32 field_0x9e4;                 /* 0x9E4 */
+    u8 field_0x9e8[0x8];             /* 0x9E8 */
+    Vec field_0x9f0;                 /* 0x9F0 */
+    cModelInfo* field_0xa00;         /* 0xA00 */
+    s32 field_0xa04;                 /* 0xA04 */
+    u8 field_0xa08[0x8];             /* 0xA08 */
+    Vec field_0xa10;                 /* 0xA10 */
+    Vec field_0xa20;                 /* 0xA20 */
+    Vec field_0xa30;                 /* 0xA30 */
+    u8 field_0xa40[0x10];            /* 0xA40 */
+    /* size 0xA50 or more */
+
     enum MODE { MODE_0 };
 
     cSubChar();

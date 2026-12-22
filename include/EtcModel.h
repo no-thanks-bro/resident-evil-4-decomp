@@ -4,6 +4,7 @@
 #include "types.h"
 #include "vec.h"
 
+struct ETS_DATA;
 class cEm;
 class cEmBarred;
 class cEmBarrel;
@@ -32,6 +33,14 @@ struct ETS_DATA {
 
 class cEtcTbl {
 public:
+    s32 field_0x00;                  /* 0x00 */
+    ETS_DATA* field_0x04;            /* 0x04 ? */
+    s32 field_0x08;                  /* 0x08 */
+    s32 field_0x0c;                  /* 0x0C ? */
+    s32 field_0x10;                  /* 0x10 ? */
+    s32 field_0x14;                  /* 0x14 ? */
+    /* size 0x18 or more */
+
     void Init();    // inline
 };
 

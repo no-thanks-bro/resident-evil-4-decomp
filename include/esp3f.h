@@ -10,6 +10,14 @@ struct cEspSeqTbl;
 
 class cEsp3f : public cEsp {
 public:
+    u8 field_0x150[0x2];             /* 0x150 */
+    u8 field_0x152;                  /* 0x152 ? */
+    u8 field_0x153[0x1];             /* 0x153 */
+    s32 field_0x154;                 /* 0x154 ? */
+    s32 field_0x158;                 /* 0x158 ? */
+    u8 field_0x15c[0x4];             /* 0x15C */
+    /* size 0x160 or more */
+
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
     virtual void Destruct();

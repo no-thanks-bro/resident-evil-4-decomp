@@ -4,6 +4,7 @@
 #include "types.h"
 #include "vec.h"
 
+struct tagGEOM_HEXAHEDRON;
 struct tagVec;
 
 struct CAMERA {
@@ -36,7 +37,7 @@ void CameraCurrentProjection();
 void CameraGameInit();
 void CameraRoomInit();
 void CameraMove();
-int CameraViewFrustumPtr(CAMERA*);
+tagGEOM_HEXAHEDRON* CameraViewFrustumPtr(CAMERA*);
 void CameraGetUpVec(CAMERA*, tagVec*);
 void CamPos2ScrnVec(float, float, tagVec&);
 

@@ -10,9 +10,27 @@ class cModelInfo;
 struct tagVec;
 
 struct WEIGHT {
+    u8 field_0x00;                   /* 0x00 ? */
+    u8 field_0x01[2];                /* 0x01 ? */
+    u8 field_0x03;                   /* 0x03 ? */
+    u8 field_0x04;                   /* 0x04 ? */
+    u8 field_0x05;                   /* 0x05 ? */
+    u8 field_0x06[0x2];              /* 0x06 */
+    /* size 0x8 or more */
 };
 
 struct cPolyHeader {
+    u8 field_0x00;                   /* 0x00 ? */
+    u8 field_0x01;                   /* 0x01 ? */
+    u8 field_0x02[0x2];              /* 0x02 */
+    u8 field_0x04;                   /* 0x04 ? */
+    u8 field_0x05;                   /* 0x05 ? */
+    u8 field_0x06;                   /* 0x06 ? */
+    u8 field_0x07;                   /* 0x07 ? */
+    u8 field_0x08[0x2];              /* 0x08 */
+    u8 field_0x0a;                   /* 0x0A ? */
+    u8 field_0x0b[0x1];              /* 0x0B */
+    /* size 0xC or more */
 };
 
 void Trans_before();

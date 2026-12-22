@@ -15,7 +15,7 @@ public:
     virtual void move();
 };
 
-int GetCtrlCtrl12();
+cCtrl* GetCtrlCtrl12();
 void Ctrl12Set(cCtrl*, CTRL12_ID, short);
 int Ctrl12Ck(cCtrl*, CTRL12_ID);
 void Ctrl12CntAdd(cCtrl*, CTRL12_ID_CNT, int);

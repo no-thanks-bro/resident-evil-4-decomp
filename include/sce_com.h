@@ -2,6 +2,7 @@
 #define SCE_COM_H
 
 #include "types.h"
+#include "vec.h"
 
 class cEm;
 struct tagVec;
@@ -15,6 +16,21 @@ enum SAVE_FREE_WORK { SAVE_FREE_WORK_0 };
 enum UP_CUT_ATTR { UP_CUT_ATTR_0 };
 
 struct ElevatorParam {
+    s32 field_0x00;                  /* 0x00 */
+    s32 field_0x04;                  /* 0x04 */
+    u8 field_0x08[0x8];              /* 0x08 */
+    Vec field_0x10;                  /* 0x10 */
+    Vec field_0x20;                  /* 0x20 */
+    Vec field_0x30;                  /* 0x30 */
+    s32 field_0x40;                  /* 0x40 ? */
+    u16 field_0x44;                  /* 0x44 */
+    u8 field_0x46[0x2];              /* 0x46 */
+    u16 field_0x48;                  /* 0x48 */
+    u8 field_0x4a[0x6];              /* 0x4A */
+    Vec field_0x50;                  /* 0x50 */
+    Vec field_0x60;                  /* 0x60 */
+    u16 field_0x70;                  /* 0x70 */
+    /* size 0x80 or more */
 };
 
 void SceEventStart(bool);
