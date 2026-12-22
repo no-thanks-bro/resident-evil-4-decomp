@@ -2,16 +2,46 @@
 #define PS2_DEALTIM2_H
 
 #include "types.h"
+#include "vec.h"
 
+struct TEXHeader;
 class OTW;
 
 struct TEXHeader {
+    u16 field_0x00;                  /* 0x00 */
+    u16 field_0x02;                  /* 0x02 */
+    u16 field_0x04;                  /* 0x04 ? */
+    u16 field_0x06;                  /* 0x06 */
+    u16 field_0x08;                  /* 0x08 */
+    u16 field_0x0a;                  /* 0x0A */
+    u16 field_0x0c;                  /* 0x0C */
+    u8 field_0x0e[0x2];              /* 0x0E */
+    TEXHeader* field_0x10;           /* 0x10 */
+    TEXHeader* field_0x14;           /* 0x14 */
+    long field_0x18;                 /* 0x18 ? */
+    s32 field_0x20;                  /* 0x20 */
+    void* field_0x24;                /* 0x24 ? */
+    long field_0x28;                 /* 0x28 ? */
+    Vec field_0x30;                  /* 0x30 ? */
+    Vec field_0x40;                  /* 0x40 ? */
+    Vec field_0x50;                  /* 0x50 ? */
+    Vec field_0x60;                  /* 0x60 ? */
+    Vec field_0x70;                  /* 0x70 ? */
+    /* size 0x80 or more */
 };
 
 struct TEXPalette {
 };
 
 struct bioGsDispEnv {
+    long field_0x00;                 /* 0x00 ? */
+    long field_0x08;                 /* 0x08 ? */
+    long field_0x10;                 /* 0x10 ? */
+    long field_0x18;                 /* 0x18 ? */
+    long field_0x20;                 /* 0x20 ? */
+    long field_0x28;                 /* 0x28 ? */
+    long field_0x30;                 /* 0x30 ? */
+    /* size 0x38 or more */
 };
 
 class PS2SET {
@@ -36,6 +66,19 @@ public:
 
 class PS2TEX {
 public:
+    TEXHeader* field_0x00;           /* 0x00 */
+    s32 field_0x04;                  /* 0x04 ? */
+    PS2TEX* field_0x08;              /* 0x08 ? */
+    s32 field_0x0c;                  /* 0x0C */
+    PS2TEX* field_0x10;              /* 0x10 ? */
+    s32 field_0x14[3];               /* 0x14 ? */
+    PS2TEX* field_0x20;              /* 0x20 ? */
+    PS2TEX* field_0x24;              /* 0x24 ? */
+    u8 field_0x28[0x28];             /* 0x28 */
+    PS2TEX* field_0x50;              /* 0x50 ? */
+    s32 field_0x54;                  /* 0x54 ? */
+    /* size 0x58 or more */
+
     void BuildTex(TEXHeader*&, OTW*, u64&, bool&);
     int BuildTex(TEXHeader*&, OTW*, u8);
     int DivBuild(TEXHeader*&, OTW*, u8, u32);
