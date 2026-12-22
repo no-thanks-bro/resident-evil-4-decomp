@@ -91,7 +91,9 @@ tables and the type_info functions; now edited by hand. What that means for you:
   header: `tools/verify.sh` checks all users; land it at once.
 - Include only what you use; `struct X;` is enough for pointers and references.
 
-A `cXxxMgr` hides the `create` of its base: call `LightMgr.cManager<cLight>::create(...)`.
+A `cXxxMgr` hides the `create` of its base: call `LightMgr.cManager<cLight>::create(...)`; `cLightMgr` has inline ones that pass it on.
+`new.h` (the library's `<new>`: "bad_alloc") and `light.h` (its three `cManager<cLight>::create`) are visible in a unit's literals and
+leftovers: include them in a `.cpp` exactly when the game has these marks.
 
 Functions of the C library and the kernel: `libc.h` (add there). `HALT(line)` in `debug.h` is the game's
 `OSReport("HALT %s(%d)\n", __FILE__, __LINE__)` + write to 0x11111111; the unit defines `SOURCE_FILE` with the original path.

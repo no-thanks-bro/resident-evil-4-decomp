@@ -22,7 +22,11 @@ public:
     virtual void destroy(T* unit);
     virtual int construct(T* unit, u32 id) = 0;
 
-    T* fastAt(u32 no) { return (T*)((u8*)array + size * no); }
+    T* fastAt(u32 no)
+    {
+        u32 offset = size * no;
+        return (T*)((u32)array + offset);
+    }
     T* getActiveWork() { return active; }
     T* getNext(T* unit) { return (T*)unit->getNext(); }
     u32 getArrayNum() { return num; }

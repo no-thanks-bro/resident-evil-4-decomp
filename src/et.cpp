@@ -2,7 +2,8 @@
 #include "EtcModel.h"
 #include "eff_sys.h"
 #include "em_window.h"
-#include "include_asm.h"
+#include "light.h"
+#include "new.h"
 #include "vec.h"
 
 /* The effect data of model N is number EFF_ET00 + N. */
@@ -26,6 +27,12 @@ int EtXX_init(u32 no, ETS_DATA* data, void** out, u8 type, char* bin, char* tpl,
     }
     *out = em;
     return 1;
+}
+
+/* A model without files (not used) */
+int EtNone_init(u32 no, ETS_DATA* data, void** out, u8 type)
+{
+    return EtXX_init(no, data, out, type, "", "", "", 0);
 }
 
 int Et00_init(u32 no, ETS_DATA* data, void** out, u8 type)
@@ -173,4 +180,3 @@ int Et65_init(u32 no, ETS_DATA* data, void** out, u8 type)
     return EtXX_init(no, data, out, type, "et6500.bin", "et6500.tpl", "et65.eff", EFF_ET00 + 0x65);
 }
 
-INCLUDE_DATA

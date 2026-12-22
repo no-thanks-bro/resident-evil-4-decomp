@@ -29,6 +29,10 @@ public:
 
     void init(void (**)(cLight*));
     int roomInit(u32, u32, u32);
+    /* the functions of the manager, which the ones below would hide */
+    cLight* create(u32 id) { return cManager<cLight>::create(id); }
+    cLight* create() { return cManager<cLight>::create(); }
+    cLight* create(u32 id, u32 no) { return cManager<cLight>::create(id, no); }
     int create(const cLightWork*);
     int createBack(const cLightWork*);
     int create(u32, int, int, u8);
