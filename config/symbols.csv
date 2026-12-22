@@ -128,3 +128,5 @@ main,0x19de08,areaHitCircle__FP11AREA_SQUAREPC6tagVec
 main,0x32aa88,render_flag
 main,0x456bf8,render_mem
 main,0x456c04,render_num
+main,0x20a000,draw__FPv
+main,0x20a310,readDebugAlloc__FPCcPPvib

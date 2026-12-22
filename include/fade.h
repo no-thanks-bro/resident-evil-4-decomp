@@ -12,6 +12,6 @@ void FadeKillAll();
 void FadeKill(FADE_NO);
 void FadeInit();
 void FadeControl(u32);
-void HDReadDebugAlloc(const char*, void**, bool);
+int HDReadDebugAlloc(const char*, void**, bool);
 
 #endif

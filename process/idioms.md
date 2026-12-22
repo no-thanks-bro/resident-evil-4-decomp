@@ -107,3 +107,6 @@ the first function with a `register` variable that is returned.
 - [regs] two float registers swapped in `x * x + z * z` against a constant, in two places of a function -> one variable for both, `length = ...; if (length > 2500.0f)` (Obj1c_Slide)
 - [code] a flag test `(r_no[0] == 1 && r_no[1] == 0)` returned: `movn` -> `if (...) { return 1; } return 0;`, `sltiu` -> the expression itself (cObjBell::ckBreak)
 - [order] `li v0,1; sb; li v0,2; sb` where `setRno(1, 2, 0, 0)` loads both first -> the four `r_no[i] = ...` written out (cObj1c::setCrashBig)
+- `lui; addiu $v1; ...; daddu $s0, $v1` in front of a loop over an array, where the plain loop has `addiu $s0` directly: the body is an inline function that takes `&tbl[i]` (PreTexRender).
+- A static number read again after a store into a member: `u32& num = tbl_num;` at the top (GetTexRenderMgr). A struct around it would match too but is aligned to 8 in .bss.
+- `x >= N` tests with products: no variables for the differences, the whole expression each time, `||` (areaHitSquare). `andi` behind the `sb` of the same value: `switch (data->type)`, not the parameter (AreaDataInit).
