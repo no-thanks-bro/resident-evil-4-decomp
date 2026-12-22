@@ -60,8 +60,12 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 [code] `pG` is loaded again after a store to a member, ours keeps it -> the store goes through a reference: `SetDataAdr(field_0x3f0, ...)` (cObjRuger::init)
 [code] `addiu s0,s1,0x320` kept for a member object, then `lhu 0x1E(s0)` -> an inline member function of that object: `atari_info.off()` (cObjRuger::init)
 [code] a float constant one bit off -> it was calculated: `2.86f / 5.0f`, not 0.572f (cObjVp70::init)
+- [code] the loop's counter is copied to another register behind the loop (`daddu a0, s0`) and used there -> a second variable set before the `break`: `dir = i; break;` (DVDNameToIDPlusNo)
+- [code] `sh/sw` of a member through `index + (base + offset)`, others of the same structure through `(base + index) + offset` -> the first ones are casts, `*(u16*)pad[i].button`; the second plain members (PADRead)
 
 ## regs
+- [regs] `addu a1, index, base` where ours has `base, index` -> a pointer variable: `u8* from = x.offset % 2048 + x.buffer;` (DVDReadExec)
+- [order] `lui` of a flag's constant before the `lw` of the flag word, ours after it -> an inline with a reference, `check(volatile u32& flag, u32 bit)` (DVDReadAsyncPrio)
 
 - [regs] the address of a member counts from another base than ours -> the store goes through a cast, `*(u64*)&packet.clear.rgbaq = ...`, as in Sony's samples (ClearVRAM)
 

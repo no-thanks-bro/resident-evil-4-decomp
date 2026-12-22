@@ -23,6 +23,14 @@ typedef struct sceSifClientData {
     void* serve; /* 0x24 */
 } sceSifClientData;
 
+/* A transfer to the I/O processor's memory */
+typedef struct sceSifDmaData {
+    void* data;
+    void* addr;
+    u32 size;
+    u32 mode;
+} sceSifDmaData;
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -34,6 +42,9 @@ int sceSifCheckStatRpc(sceSifRpcData* rpcd);
 int sceSifRebootIop(const char* image);
 int sceSifSyncIop();
 int sceSifInitIopHeap();
+void* sceSifAllocIopHeap(u32 size);
+int sceSifFreeIopHeap(void* addr);
+u32 sceSifSetDma(sceSifDmaData* data, int num);
 int sceFsReset();
 #ifdef __cplusplus
 }

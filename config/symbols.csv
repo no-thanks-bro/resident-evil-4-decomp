@@ -110,3 +110,7 @@ main,0x2f2750,Bell_parent
 main,0x2f2758,Bell_child
 main,0x2f2760,Bell_limit
 main,0x233490,ObjMove__FP4cObj
+main,0x255b08,convertStick__FUcUc
+main,0x16c8f8,execCancel__Fv
+main,0x16c938,checkFile__FPiT0
+main,0x3aea00,afsfilenum

@@ -25,6 +25,9 @@ extern struct _reent* _impure_ptr;
 void* memset(void* p, int value, u32 size);
 void* memcpy(void* to, const void* from, u32 size);
 char* strcpy(char* to, const char* from);
+char* strupr(char* s);
+void* memalign(u32 align, u32 size);
+void free(void* p);
 int strcmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 size);
 void exit(int status);
@@ -35,6 +38,7 @@ float cosf(float x);
 float asinf(float x);
 float acosf(float x);
 
+int sprintf(char* to, const char* format, ...);
 int fprintf(FILE* file, const char* format, ...);
 #ifdef __cplusplus
 }

@@ -137,8 +137,8 @@ def named(text):
     return "\n".join(out)
 
 
-def shorten(lines, todo):
-    """todo: {(label, number of the branch): nops in front of it}"""
+def shorten(lines, todo, same):
+    """todo: {(label, number of the branch): nops in front of it}; same: {label: the one todo has for its place}"""
     out, seen, reorder = [], {}, True
     for ln in lines:
         q = ln.split("#")[0].split()
@@ -147,6 +147,7 @@ def shorten(lines, todo):
         m = BRANCH.match(ln)
         if m:
             label = m[2].split(",")[-1].strip()
+            label = same.get(label, label)
             num = seen[label] = seen.get(label, -1) + 1
             if (label, num) in todo:
                 k = 0                               # those that inline assembly has itself
@@ -208,7 +209,7 @@ def main(argv):
     put = lambda t: open(tmp, "w", encoding="latin-1", newline="\n").write(t)
     put(text)
     log = run(exe, opts + ["-L"], tmp, probe)
-    todo = {}
+    todo, same = {}, {}
     while True:
         found = loops(probe)
         # A nop of `.align` inside the loop was counted with the others: then the branch misses its label. One less.
@@ -222,14 +223,15 @@ def main(argv):
         for labels, num, length, nops, need in [] if lost else found:
             if length == MIN + 1 and nops > need:
                 own = [x for x in labels if re.search(r"(?m)^\s*b\w*\s[^\n]*%s\s*$" % re.escape(x), text)]
-                if len(own) != 1:
+                if not own:
                     sys.exit("ps2as: a short loop with the labels %s" % labels)
+                same.update((x, own[0]) for x in own)
                 if (own[0], num) not in todo:
                     new[own[0], num] = nops - 1
         if not lost and not new:                          # a shorter loop can make the one around it too short
             break
         todo.update(new)
-        put("\n".join(shorten(text.split("\n"), dict(todo))))
+        put("\n".join(shorten(text.split("\n"), dict(todo), same)))
         log = run(exe, opts + ["-L"], tmp, probe)
     if todo:
         bad = [x for x in loops(probe) if x[2] < MIN]
