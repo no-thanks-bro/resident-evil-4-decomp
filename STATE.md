@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 1.160% in matching C/C++ (393 functions, 2026-12-22 23:42). Foundation done but F8; `cselib`
-complete. Running: `process/queue.md`, C10, C12, C1, T1, C5, C13, F8, C7, C4, C8, A1, E1 in lanes 1 to 12. Then
+**Where we are: 1.543% in matching C/C++ (455 functions, 2026-12-22 23:55). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, C12, C1, T1, C5, C13, W1, C7, C4, C8, A1, E1 in lanes 1 to 12. Then
 the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -31,6 +31,8 @@ the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the o
   are made by `tools/deadstrip.py` (`process/notes/F3_rebuild.md`).
 - Where the module bytes are: `em10` (one file, 31 modules, both levels) 803 KB, then `em39` 103, `em2d` 73,
   `em2c` 70, `em2b` 68, `em32` 61, `em36` 56, `em31` 56, `em35` 55, `em3f` 47; 303 files in all.
+- Cost (F8, weapon files): first member of a family about 10 minutes, a near-copy about 0.1 turns and
+  seconds of time per function; landing and repairs as much again.
 - `configure.py` always runs before `ninja` (the container's clock is about 2 s ahead).
 - `tools/classes.py NAME` shows a class; members of about 260 classes stand in `include/`, read from the
   code; types with `?` are guesses (`process/notes/F10_classes.md`). Module classes have no headers yet.
