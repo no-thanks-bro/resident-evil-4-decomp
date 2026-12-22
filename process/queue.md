@@ -39,7 +39,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | lane 12 | lane 4 | lane 2 | lane 13 | lane 14 | open | open | open | open |
+| state | lane 12 | lane 4 | lane 2 | lane 13 | lane 14 | lane 10 | open | open | open |
 
 ## Gate before the mass work
 
@@ -62,7 +62,7 @@ parked and the unit goes on.
 | C5 | done (left: `obj04` `obj_gon`, with C6) | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
 | C6 | lane 5 | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
 | C7 | done (left: `dmg`, with D15) | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
-| C8 | lane 10 | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
+| C8 | done (9 functions parked) | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | lane 1 | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
 | C11 | lane 11 | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |

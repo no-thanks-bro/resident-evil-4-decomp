@@ -1,8 +1,8 @@
 # State
 
-**Where we are: 4.33% in matching C/C++ (920 functions, 2026-12-23 00:30). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, E3, C2, E2, C6, D13, W1, D15, D1, C8, C11, E1, E4, E5 in lanes 1 to 14. Then
-the open parts of phase 1, free lanes first to `em10` (parts E6 to E9), and the other module files.**
+**Where we are: 4.83% in matching C/C++ (1,069 functions, 2026-12-23 00:31). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, E3, C2, E2, C6, D13, W1, D15, D1, E6, C11, E1, E4, E5 in lanes 1 to 14. Then
+the open parts of phase 1, free lanes first to `em10` (parts E7 to E9), and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -57,7 +57,8 @@ the open parts of phase 1, free lanes first to `em10` (parts E6 to E9), and the 
   **Open question to the user (2026-12-23):** two sister forms of the packet helper, `sd, sw, sw, addiu`
   (18 functions) and `sw x4, addiu` (2); not allowed until a yes; the allowed form alone finishes 2 functions.
   A third one waits likewise: `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`), evidence not yet looked at.
-  Any further one needs the user's yes: park the function as matching text and put the question in the report.
+:  Also open: `ABSF` without `volatile` (`r1_beetle` then matches, `checkAction` gets closer); not allowed until a yes.
+  Any further one needs the user's yes:: park the function as matching text and put the question in the report.
 - **Open question to the user (asked 2026-12-23): the compiler's alias rule.** The game's compiler does not have a
   rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"): plain globals are loaded
   after member stores. In a test copy without the rule (3 bytes changed) plain source matches in all five places
