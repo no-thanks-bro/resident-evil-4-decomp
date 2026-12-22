@@ -121,3 +121,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - pad: `data = info->data; data += i;` in two statements keeps the pointer from becoming a loop pointer of its own (`addiu a1,s1,4; addu a1,a1,i*8` each time, VibSetDataCore). A loop that ends with `bne x,-1` is `while (i--)`.
 - pad: the start value of a variable taken before a guard (`vib = Joy[0].vib; if (!...) return NULL;`) puts its `lui` first (getVibWork). `Joy[4]`, `Key` and their members are in `pad.h`; members of `CAMERA` are `mtx`, `view`, `proj`.
 - view: addresses of members computed twice in front of a loop -> one pointer variable used for several objects, the work in a macro, not an inline function.
+- ik is complete; `cParts::ik` (0x1B0, `PARTS_IK`) and the flags of a part (`cParts` 0x114, now `u32`): `src/ik.cpp`. The ways of a room: `pG->route` (`ROUTE_DATA`, `route.h`), macros `ROUTE_POINTS()`, `ROUTE_NEXT(from, to)`.
+- Two saved registers swapped in a function with several ways to the same last `return`: no `goto` and no nesting, but the whole `return getDistance(a, b);` (an inline) in every branch (RouteCkPosToPosDis); two pointers in both halves of a loop: declare both once in front of it (RouteCkGetDist).
+- `sq 0(sp)` of a zero or a copy to 0(sp), then one copy to the target: `*pos = cond ? a : (Vec){ 0.0f, 0.0f, 0.0f };` (RouteCkGetPoint). `Vec a = { x, y, z, 1.0f };` with values from memory is built in a second place and copied by `lq/sq`.
+- `x > ABSF(y)` with the constant first when its `lui` stands in front of the subtraction (route).

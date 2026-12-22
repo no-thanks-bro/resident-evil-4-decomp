@@ -247,3 +247,7 @@ main,0x325768,key_mask
 main,0x432358,joy_reset
 main,0x43235c,joy_connect
 main,0x432360,pad_status
+main,0x42d9b4,pRouteTbl
+main,0x265c68,hitCheck__FP6tagVecT0UiUi
+main,0x265d08,getNearPointEm__FP3cEmiUi
+main,0x265d48,getNearPoint__FP6tagVeciUi

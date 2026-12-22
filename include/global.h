@@ -7,6 +7,8 @@
 #include "camera.h"
 #include "em_set.h"
 
+struct ROUTE_DATA;
+
 enum SYSTEM_FLAG {
     SYSTEM_FLAG_00, SYSTEM_FLAG_01, SYSTEM_FLAG_02, SYSTEM_FLAG_03,
     SYSTEM_FLAG_04, SYSTEM_FLAG_05, SYSTEM_FLAG_06, SYSTEM_FLAG_07,
@@ -251,7 +253,7 @@ struct GLOBAL_WORK {
     u32* field_0x7e08;       /* 0x7E08: the file "MDT" of the room */
     u32* field_0x7e0c;       /* 0x7E0C: camera data */
     u32* field_0x7e10;       /* 0x7E10: camera data of the room */
-    u32* field_0x7e14;       /* 0x7E14: the ways the enemies can go */
+    ROUTE_DATA* route;       /* 0x7E14: the ways the enemies can go */
     u32* field_0x7e18;       /* 0x7E18: the file "EMI" of the room */
     u32* field_0x7e1c;       /* 0x7E1C: the file "OSD" of the room */
     u8 field_0x7e20[0x10];   /* 0x7E20 */
