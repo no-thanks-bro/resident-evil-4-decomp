@@ -5902,15 +5902,591 @@ void Em10_R1_2A(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-INCLUDE_ASM(Em10_R1_2B__FP5cEm10);
+/* Swings the chainsaw at the place of the player. */
+void Em10_R1_2B(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    void* mot;
+    void* seq;
 
-INCLUDE_ASM(Em10_R1_ck_6D__FP5cEm10);
+    if (Em10BattleCk(em)) {
+        wk->field_0x3ae = 150;
+    }
+    switch (em->r_no[2]) {
+    case 0:
+        mot = EmMotion(em, 284);
+        seq = EmMotion(em, 285);
+        MotionSetCore(em, &em->motion, mot, seq, 0xA, 1, 0);
+        Em10CallVoice(em, wk->field_0x408, 8);
+        wk->field_0x3ae = 0;
+        wk->timer = 20;
+        if (pG->rank < 4) {
+            wk->timer = 5;
+        }
+        if (pG->rank > 6) {
+            wk->timer = 30;
+        }
+        wk->field_0x100 = 0;
+        wk->field_0x3d1 = 0;
+        em->r_no[2]++;
+    case 1:
+        if (wk->timer) {
+            wk->timer--;
+        }
+        if (wk->timer || (em->motion.field_0xcc & 8)) {
+            float step;
 
-INCLUDE_ASM(Em10_R1_6D__FP5cEm10);
+            if (em->motion.field_0xcc & 8) {
+                step = PI / 64.0f;
+            } else {
+                step = PI / 16.0f;
+            }
+            em->ang.y += Muku(&em->pos, &wk->field_0x50, em->ang.y, step);
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        if (em->motion.field_0xcc & 0x20) {
+            SndCall(8, 0x3D, &em->pos, em->id, 0, em);
+        }
+        if (em->motion.field_0xcc & 3) {
+            cParts* parts;
+            u32 type = 0xD;
+            u8 no;
+            Vec pos0;
+            Vec pos1;
 
-INCLUDE_ASM(Em10_R1_2C__FP5cEm10);
+            wk->field_0x3d1 = 0;
+            no = 10;
+            if (em->motion.field_0xcc & 2) {
+                no = 16;
+                pos1.x = -500.0f;
+                pos1.y = 0.0f;
+                pos1.z = 0.0f;
+                parts = em->getPartsPtr(no);
+                PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+                pos0.x = -300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+                pos0.x = 0.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+                pos0.x = 300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+                pos0.x = 600.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+            } else {
+                no = 10;
+                pos1.x = 500.0f;
+                pos1.y = 0.0f;
+                pos1.z = 0.0f;
+                parts = em->getPartsPtr(no);
+                PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+                pos0.x = 300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+                pos0.x = 0.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+                pos0.x = -300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+                pos0.x = -600.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, no);
+            }
+            if (wk->field_0x3d1) {
+                wk->field_0x100++;
+            }
+        }
+        if (MotionMove(em, NULL)) {
+            if (wk->field_0x3d1 == 0) {
+                GameAddPoint(LVADD_11);
+            }
+            if (wk->field_0x3d1) {
+                wk->field_0x3c0 = 15;
+                if (pG->rank < 4) {
+                    wk->field_0x3c0 = 45;
+                }
+                if (pG->rank < 2) {
+                    wk->field_0x3c0 = 90;
+                }
+            }
+            if (wk->field_0x3ae == 0) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x5D;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            Em10NextAct(em);
+            break;
+        }
+        if ((em->motion.field_0xcc & 4) && wk->field_0x3d1 == 0) {
+            if (wk->field_0x3ae && (u8)(Rnd() % 10u) >= 5) {
+                if (Em10ChainsawAtkCk2(em)) {
+                    break;
+                }
+                float dist = SQ_DIST_XZ(&em->pos, &wk->field_0x50);
+                if (dist > 4000.0f * 4000.0f) {
+                    if (em->r_no[0] != 1 || em->r_no[1] != 0x11) {
+                        Em10CallVoice(em, 0x71, 6);
+                        wk->field_0x3e1 = 0;
+                        em->r_no[0] = 1;
+                        em->r_no[1] = 0x11;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                        break;
+                    }
+                }
+            } else {
+                wk->field_0x3ae = 0;
+            }
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
 
-INCLUDE_ASM(Em10_R1_ck_2D__FP5cEm10);
+/* What ends the attack while running. */
+void Em10_R1_ck_6D(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    if (em->hp <= 0) {
+        return;
+    }
+    if (Em10LostCk(em)) {
+        return;
+    }
+    if (Em10DoorCk(em, 0)) {
+        return;
+    }
+    if (Em10RackCk(em)) {
+        return;
+    }
+    if (Em10LadderClimbCk(em)) {
+        return;
+    }
+    if (Em10LadderCk(em)) {
+        return;
+    }
+    if (Em10LadderResetCk(em)) {
+        return;
+    }
+    if (Em10DropCk(em)) {
+        return;
+    }
+    if (Em10JumpCk(em)) {
+        return;
+    }
+    Em10HidePointCk(em);
+    if (Em10FenceCk(em)) {
+        return;
+    }
+    if (Em10WindowCk(em)) {
+        return;
+    }
+    if ((em->field_0x4ac & 0x400) && wk->field_0x340 == 0 && wk->field_0x364 > 30) {
+        float ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(180.0f));
+        ang = ABSF(ang);
+        if (ang < RAD(30.0f)) {
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1C;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+    }
+    if (Em10BombAct(em)) {
+        return;
+    }
+    if (Em10ChainsawAct(em)) {
+        return;
+    }
+    if (Em10ChainsawWaitCk(em)) {
+        return;
+    }
+    if (wk->flag & 0x20000000) {
+        float dist = SQ_DIST_XZ(&em->pos, &wk->field_0x20);
+        if (dist < 2000.0f * 2000.0f) {
+            wk->flag &= ~0x20000000;
+            em->r_no[0] = 1;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (em->pl_dist < 2000.0f * 2000.0f && wk->field_0x2d0 < em->field_0x4a4) {
+            wk->flag &= ~0x20000000;
+        }
+    }
+    if (Em10AreaOutCk(em)) {
+        return;
+    }
+}
+
+/* Strikes while it runs on. */
+void Em10_R1_6D(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int end;
+    float ang;
+    float pl_ang;
+    cParts* parts;
+    u32 type;
+    u8 no;
+    Vec pos0;
+    Vec pos1;
+
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 700), EmMotion(em, 701), 5, 5, 0);
+        Em10CallVoice(em, wk->field_0x408, 8);
+        wk->timer = 20;
+        if (pG->rank < 4) {
+            wk->timer = 5;
+        }
+        if (pG->rank > 6) {
+            wk->timer = 30;
+        }
+        wk->field_0x100 = 0;
+        wk->field_0x3d1 = 0;
+        em->r_no[2]++;
+    case 1:
+        ang = Muku(&em->pos, &wk->field_0x70, em->ang.y, RAD(180.0f));
+        wk->field_0xfc = ang * 0.3f;
+        wk->field_0xfc = Muku2(0.0f, wk->field_0xfc, RAD(9.0f));
+        em->ang.y += wk->field_0xfc;
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        end = MotionMove(em, NULL);
+        if ((wk->flag & 0x80) && wk->field_0x3f6 == 0 && em->hp == 1) {
+            em->hp = 0;
+        }
+        if (em->hp <= 0) {
+            if (end) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 9;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            break;
+        }
+        if (end || (em->motion.field_0xcc & 4)) {
+            if (pG->pl_life <= 0) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x1B;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            if (pSUB && pG->sub_life <= 0) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x1B;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            if ((em->field_0x4ac & 0x400) && wk->field_0x340 == 0 && em->pos.y > pPL->pos.y + 500.0f) {
+                pl_ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(180.0f));
+                pl_ang = ABSF(pl_ang);
+                if (wk->field_0x3fa <= 0 && pl_ang > PI * 0.875f && em->pl_dist > 6000.0f * 6000.0f) {
+                    em->r_no[0] = 1;
+                    em->r_no[1] = 0x15;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    break;
+                }
+            } else if (wk->field_0x3fa <= 0 && wk->field_0x2bc > PI * 0.875f && em->pl_dist > 6000.0f * 6000.0f) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x15;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            if (wk->field_0x3d1) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x1B;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+        }
+        if (end) {
+            if ((u8)(Rnd() % 10u) == 0 && !Ctrl12Ck(wk->ctrl12, CTRL12_ID_C)) {
+                Em10CallVoice(em, wk->field_0x40b, 8);
+            }
+        }
+        if (em->motion.field_0xcc & 0x20) {
+            SndCall(8, 0x3D, &em->pos, em->id, 0, em);
+            if (pG->room_no == 0x404 && (em->motion.frame == 3.0f || em->motion.frame == 46.0f)) {
+                SndCall(6, 0x50, &em->pos, em->id, 0, em);
+            }
+        }
+        if (em->motion.field_0xcc & 1) {
+            type = 0xD;
+            wk->field_0x3d1 = 0;
+            no = 10;
+            no = 10;
+            pos1.x = 500.0f;
+            pos1.y = 0.0f;
+            pos1.z = 0.0f;
+            parts = em->getPartsPtr(no);
+            PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+            pos0.x = 300.0f;
+            pos0.y = 0.0f;
+            pos0.z = 0.0f;
+            PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+            Em10AtkHitCk(em, &pos0, &pos1, 0xC, no);
+            pos0.x = 0.0f;
+            pos0.y = 0.0f;
+            pos0.z = 0.0f;
+            PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+            Em10AtkHitCk(em, &pos0, &pos1, 0xC, no);
+            pos0.x = -300.0f;
+            pos0.y = 0.0f;
+            pos0.z = 0.0f;
+            PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+            Em10AtkHitCk(em, &pos0, &pos1, 0xC, no);
+            pos0.x = -600.0f;
+            pos0.y = 0.0f;
+            pos0.z = 0.0f;
+            PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+            Em10AtkHitCk(em, &pos0, &pos1, 0xC, no);
+        }
+        break;
+    }
+    Em10SetVoiceRnd(em);
+    Em10SetHandModel(em, 0);
+    Em10CallVoiceRnd(em);
+    Em10BattleVoice(em);
+}
+
+/* Runs to the player and swings the chainsaw again and again. */
+void Em10_R1_2C(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int end;
+    float ang;
+    float dist;
+    cParts* parts;
+
+    if (em->r_no[2] == 0 && (wk->field_0x3f3 == 4 || wk->field_0x3f4 == 4)) {
+        em->r_no[2] = 2;
+    }
+    if (Em10BattleCk(em)) {
+        wk->field_0x3ae = 150;
+    }
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 289), EmMotion(em, 290), 0xA, 5, 0);
+        Em10CallVoice(em, wk->field_0x408, 8);
+        wk->field_0x3ae = 0;
+        wk->timer = (u8)(Rnd() % 5u) + 10;
+        wk->field_0x100 = 0;
+        wk->field_0x3d1 = 0;
+        em->r_no[2]++;
+    case 1:
+        dist = SQ_DIST(&em->pos, &wk->field_0x50);
+        if (dist < 1000.0f * 1000.0f) {
+            wk->timer = 0;
+        } else {
+            ang = Muku(&em->pos, &wk->field_0x70, em->ang.y, RAD(180.0f));
+            wk->field_0xfc = ang * 0.3f;
+            wk->field_0xfc = Muku2(0.0f, wk->field_0xfc, PI / 16.0f);
+            em->ang.y += wk->field_0xfc;
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        end = MotionMove(em, NULL);
+        if (em->motion.field_0xcc & 0x20) {
+            SndCall(8, 0x3D, &em->pos, em->id, 0, em);
+        }
+        if (em->motion.field_0xcc & 3) {
+            u32 type = 0xD;
+            Vec pos0;
+            Vec pos1;
+
+            if (em->motion.field_0xcc & 2) {
+                pos1.x = -500.0f;
+                pos1.y = 0.0f;
+                pos1.z = 0.0f;
+                parts = em->getPartsPtr(0x10);
+                PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+                pos0.x = -300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+                pos0.x = 0.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+                pos0.x = 300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+                pos0.x = 600.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+            } else {
+                pos1.x = 500.0f;
+                pos1.y = 0.0f;
+                pos1.z = 0.0f;
+                parts = em->getPartsPtr(0xA);
+                PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+                pos0.x = 300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+                pos0.x = 0.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+                pos0.x = -300.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+                pos0.x = -600.0f;
+                pos0.y = 0.0f;
+                pos0.z = 0.0f;
+                PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+                Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+            }
+        }
+        if (end || (em->motion.field_0xcc & 4)) {
+            if (wk->field_0x3d1) {
+                wk->timer = 0;
+            }
+            if (wk->timer) {
+                wk->timer--;
+            } else {
+                wk->field_0x3c0 = 15;
+                if (pG->rank < 4) {
+                    wk->field_0x3c0 = 45;
+                }
+                if (pG->rank < 2) {
+                    wk->field_0x3c0 = 90;
+                }
+                if (wk->field_0x3ae == 0) {
+                    em->r_no[0] = 1;
+                    em->r_no[1] = 0x5D;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    break;
+                }
+                Em10NextAct(em);
+                break;
+            }
+            if (wk->field_0x3fa <= 0 && wk->field_0x2bc > PI * 0.625f) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x15;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            break;
+        }
+        break;
+    case 2: {
+        MotionSetCore(em, &em->motion, EmMotion(em, 277), NULL, 3, 1, 0);
+        wk->timer = 25;
+        wk->field_0xe8 = 46;
+        cParts* body = em->getPartsPtr(0);
+        SndCall(6, 0x71, &body->world, 0, 0, em);
+        em->r_no[2]++;
+    }
+    case 3:
+        if (em->motion.field_0xd4 > 9.7f && em->motion.field_0xd4 < 10.3f) {
+            wk->field_0x3f3 = 1;
+            wk->field_0x3f4 = 1;
+        }
+        if (MotionMove(em, NULL)) {
+            em->r_no[2] = 0;
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
+
+/* Cuts the head of the player off when the chainsaw hits him for the last time. */
+void Em10_R1_ck_2D(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    cParts* parts;
+    u32 type;
+    Vec pos0;
+    Vec pos1;
+
+    if (em->hp <= 0) {
+        return;
+    }
+    if (em->r_no[2] != 5) {
+        return;
+    }
+    if (!(em->motion.field_0xcc & 1)) {
+        return;
+    }
+    type = 0xE;
+    pos1.x = 500.0f;
+    pos1.y = 0.0f;
+    pos1.z = 0.0f;
+    parts = em->getPartsPtr(0xA);
+    PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+    pos0.x = 0.0f;
+    pos0.y = 0.0f;
+    pos0.z = 0.0f;
+    PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+    Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+    pos0.x = -300.0f;
+    pos0.y = 0.0f;
+    pos0.z = 0.0f;
+    PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+    Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+    pos0.x = -600.0f;
+    pos0.y = 0.0f;
+    pos0.z = 0.0f;
+    PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
+    Em10AtkHitCk(em, &pos0, &pos1, type, 0);
+    switch (pG->field_0x7eea) {
+    case 0:
+    case 3:
+    case 5:
+        if (!isEffJpn() && wk->field_0x3d1 && pG->pl_life <= 0) {
+            pG->pl_life = 1;
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x2E;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(Em10_R1_2D__FP5cEm10);
 

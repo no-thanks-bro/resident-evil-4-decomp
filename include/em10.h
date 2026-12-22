@@ -198,7 +198,7 @@ struct EM10_WORK {
     s32 field_0x354;                  /* 0x354 */
     s32 field_0x358;                  /* 0x358 ? */
     u8 field_0x35c[0x8];              /* 0x35C */
-    s32 field_0x364;                  /* 0x364 */
+    u32 field_0x364;                  /* 0x364 */
     s32 field_0x368;                  /* 0x368 */
     s32 field_0x36c;                  /* 0x36C */
     s32 field_0x370;                  /* 0x370 */
