@@ -1,7 +1,8 @@
 # State
 
-**Where we are: foundation nearly done, first functions in C++ (0.005%). F1-F5 done.
-Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F11 in lanes 1 to 4.**
+**Where we are: foundation nearly done, 0.110% in matching C++ (60 functions). F1-F6 and F9 done.
+Running: `process/queue.md`, parts M1, F10, F7, F11, M2, M3 in lanes 1 to 6. Next: F8, then the
+gate and the mass work.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -19,8 +20,8 @@ Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F11 in lanes 1 to 
 - The game's assembler was newer than the one we have; `tools/ps2as.py` makes up for the one
   known difference. Worth asking the user for a later SN build only if functions fail in a way
   that no source form explains.
-- **100% = 10,206 distinct game functions, 4,817,720 bytes**: boot ELF 4,153 / 1,459,172,
-  modules 6,053 / 3,358,548. Named: 77% of the boot ELF's functions, 24% of the modules'.
+- **100% = 10,194 distinct game functions, 4,816,676 bytes** (boot ELF about 1.46 MB, modules 3.36).
+  Apart from it: 12 functions, 1,044 bytes, that are one block of vector assembly. Named: 77% of the boot ELF's functions, 24% of the modules'.
   Details and evidence: `process/notes/F1_inventory.md`.
 - The boot ELF comes from 265 source files (`config/units.csv`, checked by `tools/units.py`);
   216 of the file names and 47 of the starts are guesses.
@@ -37,8 +38,9 @@ Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F11 in lanes 1 to 
   Libraries (Sony, middleware, the C runtime) stay asm and do not count. `cselib` (Capcom's own sound code, 0.3%) counts.
 - The hash check covers the boot ELF and all 135 modules.
 - **Vector-unit code:** the compiler cannot produce these instructions, so the original must have
-  used inline assembly helpers. Allowed only as small named helpers in one math header; functions
-  that are nothing else are counted but reported apart (part F9).
+  used inline assembly helpers. Allowed only as small named helpers (`include/vu0math.h`,
+  `vu0packet.h`; 11 of them explain 929 of 969 such functions). 12 functions that are nothing
+  else are in neither side of the main number, but reported apart: asm never counts as done.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
 ## Approvals by the user
@@ -56,4 +58,4 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
 
 ## Progress log (one line per checkpoint)
 
-- 2026-12-22: set up.
+- 2026-12-22: set up; foundation F1-F6 and F9; 0.110% (60 functions).
