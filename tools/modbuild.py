@@ -15,6 +15,7 @@ config/module_sections.csv   image,unit,.text,.data,.rodata,.gcc_except_table,.s
 Library: units(module) -> [(unit, {section: (start, end)})], ninja() -> lines for build.ninja.
 """
 import csv
+import functools
 import os
 import struct
 import sys
@@ -52,6 +53,7 @@ rule install
 ''' % LD
 
 
+@functools.lru_cache(None)
 def image_end(module):
     """Address behind the last variable: the names of the symbols start there."""
     with open(os.path.join(ROOT, 'disc', 'modules', module + '.rel'), 'rb') as f:
@@ -96,6 +98,7 @@ def asm_file(module, unit, section):
     return 'asm/modules/%s/%s%s.s' % (module, unit, '' if section == '.text' else section)
 
 
+@functools.lru_cache(None)                                # a file system call takes long on the host folder
 def source(unit):
     """In a folder of their own: `sscrn` is a file of the main program and a module."""
     for ext in ('.cpp', '.c'):

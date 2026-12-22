@@ -46,3 +46,5 @@ name and start are, `like` = nearest other file). `tools/modunits.py [MODULE | -
 - Largest test: `em10` as 394 / 440 `INCLUDE_ASM` lines, linked into 31 modules at both levels: all hashes right, 12 s for all.
 - Counting: `config/functions.csv` lists each distinct code once, for the first image that has it; `progress.py` counts a
   function only when the source for that image is C. The `-O0` copies are other code and count for themselves.
+- Time of `tools/verify.sh` after one changed function: 13 s on a quiet PC, 25 to 50 s with ten lanes at work; `em10` with its 31 modules
+  adds about 10 s. Everything is built again (1 to 2 minutes) when `deadstrip.py`, `modsplit.py`, `mkrel.py` or `image.py` changed.

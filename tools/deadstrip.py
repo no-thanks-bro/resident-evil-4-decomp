@@ -47,6 +47,7 @@ the game's file, and those of virtual tables into .rdata.
 """
 import argparse
 import csv
+import functools
 import json
 import os
 import re
@@ -384,6 +385,7 @@ def strip(data, unit, say=lambda s: None, disc=None, module=None):
     return e.pack()
 
 
+@functools.lru_cache(None)
 def partial(src):
     """Does a source file still have an INCLUDE_ASM or INCLUDE_DATA?"""
     with open(os.path.join(ROOT, src), encoding='utf-8') as f:
