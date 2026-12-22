@@ -1,0 +1,412 @@
+class,base,size,sure,users,how
+ActionButton,,0x4,no,4,at least
+AdaMissionStart,,0x10,no,13,at least
+AdaResult,,0x34,no,3,at least
+AdasReport,,0x30,no,16,at least
+ADJUSTSCREEN,FILTER,0xa8,no,4,at least
+AtEffInfo,,0x44,no,20,at least
+BulletInfo,,0x14,no,4,at least
+BuyConfirm,SWidget,0x18,no,2,at least
+BuyItemNum,SWidget,0x20,no,2,at least
+BuyMenuSelect,SWidget,0x14,no,2,at least
+BuyPuzzleEnd,SWidget,0x10,no,2,at least
+cAction,,0x24,no,19,at least
+cActionButton,,0x44,no,131,at least
+cActionLeon,,0x14,no,10,at least
+CameraAttachedToMotion,cCamera,0x280,no,4,cleared as a whole
+CameraBattery,cCamera,0x280,no,4,cleared as a whole
+CameraBinocular,cCamera,0x280,no,6,cleared as a whole
+CameraControl,,0x910,no,709,at least
+CameraInterpolation,,0x40,no,10,at least
+CameraLookAt,cCamera,0x280,no,3,cleared as a whole
+CameraLookDownEm,cCamera,0x280,no,2,cleared as a whole
+CameraMotion,cCamera,0x280,no,6,cleared as a whole
+CameraPushObject,cCamera,0x280,no,3,cleared as a whole
+CameraQuasiFPS,,0x2a0,no,34,at least
+CameraScope,cCamera,0x280,no,8,cleared as a whole
+CameraSmooth,,0x1d0,no,11,at least
+cAnalysis,,0x20,no,15,at least
+cAnalysisLeon,,0x1c,no,6,at least
+CapSelect,SWidget,0x14,no,1,at least
+cAram,,0x1a8,yes,16,cleared as a whole
+CardID,,0x80,no,15,at least
+CaseChange,SWidget,0x30,no,3,at least
+cAtariInfo,,0x70,yes,679,cleared as a whole
+cCamera,CAMERA,0x150,no,25,"below 0x150, the first member of a derived class"
+cCap,,0x4,no,14,at least
+cCard,,0x3e0,no,44,at least
+cCatapult,,0x60,no,18,at least
+cCatapult214,,0x58,no,7,at least
+cCoord,cUnit,0x110,yes,2461,hand: 0x100 is set by its constructor in cModel and cParts and it holds 16-byte vectors
+cCtrl,cUnit,0x14,no,15,"below 0x14, the first member of a derived class"
+cCtrl11,cCtrl,0x18,no,3,at least
+cCtrl12,cCtrl,0x3c,no,1,at least
+cCtrl14,cCtrl,0x40,no,13,at least
+cCtrlMgr,cManager<cCtrl>,0x1c,no,5,at least
+cDataCtrl,,0xa10,no,20,at least
+cDataSwap,,0x10,no,10,at least
+cDataUnit,,0x50,no,32,at least
+cDmg,cUnit,0x10,no,2,"below 0x10, the first member of a derived class"
+cDmgCyl,cDmg,0x38,no,1,at least
+cDmgInfo,,0x20,no,662,at least
+cDmgMgr,cManager<cDmg>,0x1c,no,62,at least
+cDmgP4,cDmg,0x30,no,1,at least
+cDvd,,0x2ddc,yes,87,cleared as a whole
+cDvdQueue,,0x2d8,no,27,at least
+cEatMgr,cSatMgr,0x244,no,36,at least
+cEm,cModel,0x4d0,yes,1916,hand: em40 to em45 take the work area as (EM_WORK *)(em + 1)
+cEm09,cEm,0x4e0,no,13,at least
+cEm10,cEm,0xed0,yes,623,operator new
+cEm18,cEm,0x4e0,no,11,at least
+cEm21,cEm,0x690,no,7,at least
+cEm22,cEm,0x870,no,23,at least
+cEm23,cEm,0x570,no,13,at least
+cEm24,cEm,0x820,no,9,at least
+cEm25,cEm,0x960,no,32,at least
+cEm26,cEm,0x4e0,no,10,at least
+cEm27,cEm,0x5c0,no,16,at least
+cEm28,cEm,0x690,no,10,at least
+cEm29,cEm,0x5a0,no,20,at least
+cEm2a,cEm,0x4e0,no,6,at least
+cEm2b,cEm,0xc40,no,68,at least
+cEm2c,cEm,0xbb0,no,80,at least
+cEm2d,cEm,0xb60,no,95,at least
+cEm2e,cEm,0x4e0,no,3,at least
+cEm2f,cEm,0xbe0,no,23,at least
+cEm30,cEm,0x4e0,no,8,at least
+cEm31,cEm,0x1020,no,103,at least
+cEm32,cEm,0x1080,no,73,at least
+cEm34,cEm,0x4e0,no,7,at least
+cEm35,cEm,0x1020,no,66,at least
+cEm36,cEm,0xe40,no,71,at least
+cEm38,cEm,0xc60,no,43,at least
+cEm39,cEm,0xf70,no,112,at least
+cEm3a,cEm,0x820,no,11,at least
+cEm3b,cEm,0x7c0,no,11,at least
+cEm3c,cEm,0x9a0,no,27,at least
+cEm3d,cEm,0x850,no,15,at least
+cEm3f,cEm,0x5f0,no,40,at least
+cEm4e,cEm,0xb70,no,39,at least
+cEmBar,cEm,0x640,no,5,at least
+cEmBarred,cEm,0x7a0,no,66,at least
+cEmBarrel,cEm,0x590,no,6,at least
+cEmBox,cEm,0x7a0,no,16,at least
+cEmControl,,0x220,no,15,at least
+cEmDoor,cEm,0xa10,no,172,at least
+cEmGuard,,0x23c,no,4,at least
+cEmHit,cEm,0x7a0,no,63,at least
+cEmItem,cEm,0x7c0,no,12,at least
+cEmMark,cEm,0x600,no,21,at least
+cEmMgr,cManager<cEm>,0x20,no,120,at least
+cEmMine,cEm,0x570,no,21,at least
+cEmObj,cEm,0x7d0,no,23,"below 0x7d0, the first member of a derived class"
+cEmPatrol,,0x220,no,15,at least
+cEmRack,cEm,0xed0,no,38,at least
+cEmRock,cEm,0x5e0,no,31,at least
+cEmRouteExec,,0x220,no,2,at least
+cEmRouteRun,,0x220,no,4,at least
+cEmRun,,0x224,no,4,at least
+cEmShield,cEm,0x590,no,48,at least
+cEmSwitch,cEm,0x790,no,39,at least
+cEmTorch,cEm,0x560,no,17,at least
+cEmTree,cEm,0x560,no,19,at least
+cEmWep,cEm,0x760,no,116,at least
+cEmWindow,cEmObj,0x840,no,56,at least
+cEmWrap,,0x4ac,no,763,cleared as a whole
+cEsp,,0x150,no,141,"below 0x150, the first member of a derived class"
+cEsp00,cEsp,0x150,no,1,at least
+cEsp01,cEsp,0x180,no,2,at least
+cEsp02,cEsp,0x1b0,no,2,at least
+cEsp03,cEsp,0x160,no,3,at least
+cEsp04,cEsp,0x170,no,4,at least
+cEsp05,cEsp,0x160,no,2,at least
+cEsp06,cEsp,0x1c0,no,1,at least
+cEsp07,cEsp,0x180,no,5,at least
+cEsp08,cEsp,0x180,no,2,at least
+cEsp09,cEsp,0x160,no,2,at least
+cEsp0a,cEsp,0x160,no,2,at least
+cEsp0b,cEsp,0x190,no,2,at least
+cEsp0c,cEsp,0x160,no,2,at least
+cEsp0e,cEsp,0x1b0,no,2,at least
+cEsp10,cEsp,0x150,no,1,at least
+cEsp11,cEsp,0x160,no,1,at least
+cEsp12,cEsp,0x160,no,3,at least
+cEsp14,cEsp,0x180,no,2,at least
+cEsp15,cEsp,0x170,no,2,at least
+cEsp16,cEsp,0x190,no,3,at least
+cEsp17,cEsp,0x170,no,2,at least
+cEsp18,cEsp,0x170,no,1,at least
+cEsp19,cEsp,0x170,no,2,at least
+cEsp1a,cEsp,0x170,no,2,at least
+cEsp1b,cEsp,0x190,no,1,at least
+cEsp3f,cEsp,0x160,no,1,at least
+cEsp40,cEsp,0x170,no,2,at least
+cEsp41,cEsp,0x180,no,2,at least
+cEsp44,cEsp,0x150,no,1,at least
+cEsp45,cEsp,0x1a0,no,2,at least
+cEsp46,cEsp,0x160,no,2,at least
+cEsp48,cEsp,0x180,no,2,at least
+cEsp49,cEsp,0x160,no,2,at least
+cEsp4a,cEsp,0x160,no,2,at least
+cEsp4b,cEsp,0x150,no,1,at least
+cEsp4c,cEsp,0x180,no,2,at least
+cEsp4d,cEsp,0x160,no,2,at least
+cEsp4e,cEsp,0x190,no,3,at least
+cEsp4f,cEsp,0x160,no,2,at least
+cEspSystem,,,no,59,
+cEtcTbl,,0xc,no,6,at least
+cFence,,0x40,no,7,at least
+cFence20e,,0x2c,no,8,at least
+cGameSave,,,no,56,
+ChapterEnd,,0x8,no,3,at least
+cItemMgr,,0x30,no,294,at least
+cItemObj,cObj,0x340,no,3,at least
+cItmSys,,0x8,no,8,at least
+cLantern,,0x8,no,3,at least
+cLanternUnit,,0x1c,no,7,at least
+cLight,cUnit,0xb0,no,44,at least
+cLight01,cLight,0xb0,no,2,at least
+cLight07,cLight,0xb0,no,1,at least
+cLight08,cLight,0xb0,no,1,at least
+cLightEnv,,0x8,no,11,at least
+cLightInfo,,0x80,no,252,at least
+cLightMgr,cManager<cLight>,0xf8,no,109,at least
+cLightPath,,0xc,no,11,at least
+cLit,,0x4,no,9,at least
+Cloth,,0x90,no,9,at least
+cManager<cCtrl>,,0x1c,no,10,at least
+cManager<cDmg>,,0x18,no,12,"below 0x18, the first member of a derived class"
+cManager<cEm>,,0x1c,no,208,"below 0x1c, the first member of a derived class"
+cManager<cLight>,,0x1c,no,34,"below 0x1c, the first member of a derived class"
+cManager<cMap>,,0x1c,no,36,at least
+cManager<cModelInfo>,,0x1c,no,16,at least
+cManager<cObj>,,0x1c,no,131,"below 0x1c, the first member of a derived class"
+cManager<cParts>,,0x0,no,10,"below 0x0, the first member of a derived class"
+cManager<cSat>,,0x1c,no,23,"below 0x1c, the first member of a derived class"
+cManager<Event>,,0x0,no,5,"below 0x0, the first member of a derived class"
+cMap,cModel,0x3f0,yes,5,its manager
+cMapMgr,cManager<cMap>,0x1c,no,12,at least
+cModel,cCoord,0x3e0,yes,4085,hand: cMap (0x3f0 with its manager) has one member at 0x3e0
+cModelInfo,cUnit,0x130,no,119,at least
+cModelState,,0x8,no,21,at least
+cModInfoMgr,cManager<cModelInfo>,0x1c,no,121,at least
+cMot3,,0xe4,no,77,at least
+cMotBase,,0x60,yes,17,operator new
+cObj,cModel,0x3f0,no,58,"below 0x3f0, the first member of a derived class"
+cObj00,cObj,0x410,no,5,at least
+cObj01,cObj,0x490,no,5,at least
+cObj03,cObj,0x410,no,3,at least
+cObj04,cObj,0x490,no,1,at least
+cObj05,cObj,0x490,no,1,at least
+cObj08,cObj,0x450,no,6,at least
+cObj09,cObj,0x4e0,no,4,at least
+cObj12,cObj,0x480,no,23,at least
+cObj16,cObj,0x490,no,103,at least
+cObj18,cObj,0x480,no,2,at least
+cObj1c,cObj,0x450,no,9,at least
+cObj26,cObj,0x400,no,1,at least
+cObj41,cObj,0x430,no,6,at least
+cObjAdaAllow,cObjWep,0x440,no,1,at least
+cObjAdaBow,cObjWep,0x450,no,11,at least
+cObjAllow,cObjWep,0x440,no,1,at least
+cObjBattery,cObj,0x400,no,16,at least
+cObjBell,cObj,0x160,no,11,at least
+cObjBow,cObjWep,0x450,no,12,at least
+cObjBox,cObj,0x160,no,2,at least
+cObjBull,cObj,0x460,no,49,at least
+cObjChain,cObj,0x440,no,16,at least
+cObjCivilian,cObjWep,0x440,no,5,at least
+cObjEgg,cSubWep,0x4a0,no,2,at least
+cObjFn57,cObjWep,0x440,no,4,at least
+cObjGatling,cObj,0x430,no,28,at least
+cObjGon,cObj,0x410,no,5,at least
+cObjGondola,cObj,0x470,no,25,at least
+cObjGovernment,cObjWep,0x440,no,6,at least
+cObjGreFire,cSubWep,0x4a0,no,4,at least
+cObjGreLight,cSubWep,0x4a0,no,3,at least
+cObjGrenade,cSubWep,0x4a0,no,5,at least
+cObjHand,cObjWep,0x440,no,11,at least
+cObjHandGre,cObjWep,0x440,no,8,at least
+cObjHkSniper,cObjWep,0x440,no,10,at least
+cObjKnife,cObjWep,0x440,no,6,at least
+cObjLadder,cObj,0x490,no,76,at least
+cObjLaser,cObjWep,0x460,no,9,at least
+cObjLauncher,cObjWep,0x480,no,28,at least
+cObjLuisItem,cObj,0x420,no,3,at least
+cObjMachinegun,cObjWep,0x440,no,15,at least
+cObjMagnum,cObjWep,0x440,no,3,at least
+cObjMauser,cObjWep,0x440,no,7,at least
+cObjMgr,cManager<cObj>,0x20,no,139,at least
+cObjMine,cObjWep,0x440,no,10,at least
+cObjMissile,cObj,0x430,no,12,at least
+cObjObaModel,cObj,0x420,no,1,at least
+cObjPillar,cObj,0x460,no,21,at least
+cObjRobo,cObj,0x480,no,24,at least
+cObjRocket,cObj,0x410,no,6,at least
+cObjRuger,cObjWep,0x440,no,11,at least
+cObjScr,cObj,0x4f0,no,7,at least
+cObjShotgun,cObjWep,0x440,no,12,at least
+cObjSniper,cObjWep,0x440,no,5,at least
+cObjSpear,cObj,0x470,no,20,at least
+cObjStriker,cObjWep,0x440,no,6,at least
+cObjTompson,cObjWep,0x440,no,6,at least
+cObjTompsonAda,cObjWep,0x440,no,3,at least
+cObjTrolley,cObj,0x400,no,11,at least
+cObjVp70,cObjWep,0x440,no,7,at least
+cObjWep,cObj,0x440,no,230,"below 0x440, the first member of a derived class"
+cObjXd9,cObjWep,0x440,no,7,at least
+cObjYagura,cObj,0x430,no,4,at least
+Cockpit,,,no,57,
+CountDown,,0x14,no,41,at least
+cParticle06,,0x30,no,4,at least
+cParts,cCoord,0x270,yes,37,its manager
+cPartsMgr,cManager<cParts>,0x1c,no,7,at least
+cPatrol,,0x10,no,2,at least
+cPatrol104,,0x48,no,4,at least
+cPenWind,,0x4,no,2,at least
+cPl03,cEm,0x4e0,no,3,at least
+cPl0e,cEm,0x610,no,14,at least
+cPl0f,cEm,0x690,no,50,at least
+cPlAda,cPlayer,0xac0,no,9,at least
+cPlAshley,cPlayer,0xac0,no,9,at least
+cPlayer,cEm,0xac0,no,559,at least
+cPlBody,,0xf0,yes,96,operator new
+cPlHunk,cPlayer,0xac0,no,4,at least
+cPlKlauser,cPlayer,0xac0,no,9,at least
+cPlLeon,cPlayer,0xac0,no,13,at least
+cPlNeck,,0x1c,yes,42,operator new
+cPlPush,,0x10,no,13,at least
+cPlWaist,,0x10,yes,38,operator new
+cPlWep,,0x44,yes,234,operator new
+cPlWesker,cPlayer,0xac0,no,5,at least
+cR209Door,,0x50,no,139,at least
+cR212Door,,0x40,no,19,at least
+cR216Door,,0x38,no,14,at least
+cR216Pole,,0x44,no,15,at least
+cR305Shutter,,0x40,no,13,at least
+cR31CCountDown,,0x8,no,9,at least
+cR31CDoor,,0x48,no,26,at least
+cR31CPost,,0x60,no,8,at least
+cR50fDoor,,0x40,no,11,at least
+cR51ECountDown,,0x8,no,3,at least
+cRoomData,,0x2c,no,888,at least
+cRoutine,,0x188,no,37,at least
+cRoutineLeon,,0x178,no,21,at least
+cSat,cUnit,0xf0,yes,108,its manager
+cSatBlock,,0x18,no,6,at least
+cSatFile,,,no,2,
+cSatHeader,,,no,3,
+cSatMgr,cManager<cSat>,0x24,no,609,"below 0x24, the first member of a derived class"
+cSceObj,,0x140,no,61,at least
+cSceSys,,0x140,yes,27,cleared as a whole
+cSmd,,0x18,no,9,at least
+cSofdec,,0x2a8,no,42,at least
+cSubAda,cSubChar,0xa50,no,2,at least
+cSubAshley,cSubChar,0xa50,no,4,at least
+cSubChar,cEm,0xa50,no,129,at least
+cSubLeon,cSubChar,0xa50,no,1,at least
+cSubLuis,cEm,0x990,no,22,at least
+cSubSubLeon,cEm,0x980,no,14,at least
+cSubWep,cObj,0x4a0,no,18,at least
+cTexSys,,0x6010,no,18,at least
+cUnit,,0xc,yes,1597,hand: next and the virtual table; cLight and cParts go on at 0xc and 0x10
+cVoice,,0xc,no,10,at least
+cWepItem,cObj,0x490,no,4,at least
+DatTbl,,0x8,no,35,at least
+EmReset,,0x28,no,4,at least
+Event,cUnit,0x140,yes,110,its manager
+EventMgr,cManager<Event>,0x138,no,227,at least
+FileSelect,SWidget,0x14,no,1,at least
+FILTER,,0x20,no,35,"below 0x20, the first member of a derived class"
+FILTER00,FILTER,0x40,no,7,at least
+FILTER01,FILTER,0x30,no,7,at least
+FILTER03,FILTER,0x38,no,6,at least
+FILTER06,FILTER,0xa8,no,6,at least
+FILTER07,FILTER,0x28,no,10,at least
+FILTER09,FILTER,0x30,no,7,at least
+FILTER0A,FILTER,0x18,no,7,at least
+FILTER0C,FILTER,0x50,no,6,at least
+FILTER0D,FILTER,0x30,no,5,at least
+FILTER::FILENV,,0x30,no,25,at least
+FocusAnimation,,0x10,no,11,at least
+GameResult,,0xc,no,5,at least
+IDAdaMissionEnd,,0x4,no,5,at least
+IDAdaResult,,0x8,no,5,at least
+IDApplication,,0x4,no,6,"below 0x4, the first member of a derived class"
+IdBinocular,IDApplication,0x68,no,6,at least
+idR330,,0x8,no,3,at least
+IdScope,IDApplication,0x10,no,11,at least
+IDSystem,,0x54,no,289,at least
+ItemCombine,SWidget,0x10,no,3,at least
+ItemCommand,SWidget,0x9c,no,3,at least
+ItemExamine,,0x70,no,10,at least
+ItemSelect,SWidget,0x14,no,2,at least
+LifeMeter,,0x6c,no,30,at least
+LvUpConfirm,SWidget,0x20,no,3,at least
+LvUpItemSelect,SWidget,0x10,no,1,at least
+LvUpMenuSelect,SWidget,0x14,no,2,at least
+MapEntire,SWidget,0x10,no,1,at least
+MapFocus,SWidget,0x10,no,1,at least
+MapModeSelect,SWidget,0x10,no,3,at least
+MapRead,SWidget,0x10,no,1,at least
+MapZoomIn,SWidget,0x14,no,2,at least
+MapZoomOut,SWidget,0x14,no,2,at least
+Merchant,,0x914,yes,64,operator new
+MERCHANT_DATA,,0x200,yes,7,cleared as a whole
+MerchantCharacter,,0x14,no,8,at least
+MercID,,0x14,no,9,at least
+MercResult,,0x34,no,3,at least
+Message,,0xfc,no,239,at least
+MessageControl,,0x1020,no,284,at least
+MessageData,,0x4,no,32,at least
+MessageDisplay,SWidget,0x1c,no,3,at least
+MessageFont,,0x24,no,7,at least
+MODULE_DAT,,0x98,yes,12,cleared as a whole
+MovieBrowser,,0x1c,yes,11,operator new
+omakeGet,,0x34,no,3,at least
+OptionScreen,,0x14,no,12,at least
+OTW,PS2GIF PS2VIF1,0x18,no,184,at least
+PieceCombine,SWidget,0x14,no,1,at least
+PieceCommand,SWidget,0x9c,no,2,at least
+PiecePopUp,SWidget,0x14,no,1,at least
+PieceSelect,SWidget,0x18,no,3,at least
+PS2DMA,,,no,5,
+PS2GIF,,0x0,no,6,"below 0x0, the first member of a derived class"
+PS2GLOBAL,,,no,19,
+PS2OT,,0x8,no,7,at least
+PS2SET,,0x1b0,no,25,at least
+PS2TEX,,0x10,no,42,at least
+PS2VIF1,,0x4,no,25,at least
+pzlBoard,,0x54,no,49,at least
+pzlPiece,,0x24,no,39,at least
+pzlPlayer,,0x34,no,51,at least
+PzzlThinking,SWidget,0x10,no,2,at least
+R22C_WORK,,0x60,no,31,at least
+ResultScreen,,0x8,no,9,at least
+RomFont,,0x4,yes,4,operator new
+SellConfirm,SWidget,0x14,no,2,at least
+SellItemNum,SWidget,0x14,no,2,at least
+SellMenuSelect,SWidget,0x14,no,2,at least
+ShopTopMenu,SWidget,0x30,no,3,at least
+SsCapInit,SWidget,0x14,no,3,at least
+SsCapMain,SWidget,0x24,no,4,at least
+SsExitInit,SWidget,0x14,no,2,at least
+SsExitMain,SWidget,0x10,no,2,at least
+SsFileInit,SWidget,0x14,no,2,at least
+SsFileMain,SWidget,0x2c,no,4,at least
+SsItemExamine,SWidget,0x14,no,2,at least
+SsItemInit,SWidget,0x14,no,2,at least
+SsItemMain,SWidget,0x2c,no,4,at least
+SsMapInit,SWidget,0x14,no,2,at least
+SsMapMain,SWidget,0x38,no,3,at least
+SsPrim,,0x10,no,9,at least
+SsPzzlInit,SWidget,0x14,no,1,at least
+SsPzzlMain,SWidget,0x40,no,3,at least
+SsShopInit,SWidget,0x14,no,2,at least
+SsShopMain,SWidget,0x58,no,3,at least
+SsTermInit,SWidget,0x18,no,2,at least
+SsTermMain,SWidget,0x50,no,15,at least
+TexRenderMng,,0x68,no,43,at least
+TRAP,,0x30,no,4,at least
+VIEW,,0x4f0,no,13,at least
+Widget<SUB_SCREEN>,,0x10,no,55,at least

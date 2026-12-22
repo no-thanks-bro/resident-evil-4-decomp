@@ -184,7 +184,7 @@ class P:
             return self.type(' %s::%s' % (k, decl))
         if c == 'A':
             self.take()
-            n = '' if self.peek() == '_' else str(self.num())
+            n = '' if self.peek() == '_' else str(self.num() + 1)      # the name holds the last index
             self.take('_')
             return self.type(('(%s)' % decl if decl else '') + '[%s]' % n)
         if c == 'T':

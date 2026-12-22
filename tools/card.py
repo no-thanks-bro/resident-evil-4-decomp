@@ -13,7 +13,7 @@ Parts, in this order:
             copies, siblings, the same function in a module built without optimisation (-O0)
   parked    head comment of a saved version, and what the leads file says about the function or its unit
   near      the three nearest finished functions with their source
-  class     the declaration of its class
+  class     the declaration of its class, its size, bases and most used members as the code shows them (tools/classes.py)
   calls     its callees: declaration from the headers, else the name and what the code says it returns
   data      strings, constants and variables: how they are read or written, who else uses them
   callers   who calls it or points to it, and whether the result is read
@@ -33,6 +33,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import abi  # noqa: E402
+import classes  # noqa: E402
 import cppscan  # noqa: E402
 import demangle as dm  # noqa: E402
 import funcasm  # noqa: E402
@@ -443,6 +444,7 @@ def card(x, parts, room, fresh=False):
         part('class ' + m.cls + ('  %s:%d' % (c.path, c.first) if c else ''),
              c.text.split('\n') if c else ['not declared in the headers yet; its functions: %sdemangle.py --classes %s' % (CMD, m.cls)], 60,
              '%s:%d-%d' % (c.path, c.first, c.last) if c else '')
+        out.extend(classes.brief(m.cls) + ['more: %sclasses.py %s' % (CMD, m.cls)])
     if 'calls' in parts:
         part('calls', call_part(img, f, calls, names, fin), 45, '%srefs.py %s --from' % (CMD, f.ref))
     if 'data' in parts:
