@@ -224,3 +224,6 @@ main,0x275838,setSmx__FP7cObjScri
 main,0x2758a0,setSmxData__FP7cObjScrP8SMX_DATA
 main,0x23b648,Obj10_Fall__FP8cWepItem
 main,0x23bac0,Obj10_WaterCk__FP8cWepItem
+main,0x240098,getWeightMatrix__FPA3_fP6cModelP10PATH_POINT
+main,0x325770,path_use_tangent
+main,0x325774,path_use_curve
