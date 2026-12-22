@@ -30,6 +30,8 @@ int strncmp(const char* a, const char* b, u32 size);
 void exit(int status);
 
 float sqrtf(float x);
+float sinf(float x);
+float cosf(float x);
 float asinf(float x);
 float acosf(float x);
 

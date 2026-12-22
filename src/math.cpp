@@ -1,8 +1,8 @@
 #include "math.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main_mem.h"
 #include "ps2mtx.h"
+#include "ps2os.h"
 #include "vu0math.h"
 #include "vu0rot.h"
 
@@ -91,7 +91,12 @@ void Matrix2AxisAngle(Mtx m, Vec& ang)
     ang.z = Vu0Atan2f(w.y, w.x);
 }
 
-INCLUDE_ASM(VecRadLimit__FPf);
+void VecRadLimit(f32* ang)
+{
+    ang[0] = LIMIT_ANGLE(ang[0]);
+    ang[1] = LIMIT_ANGLE(ang[1]);
+    ang[2] = LIMIT_ANGLE(ang[2]);
+}
 
 /* The angle between two vectors. */
 f32 VecAngle(const Vec& a, const Vec& b)
@@ -367,7 +372,46 @@ int de_Boor_Cox(int n, f32* time, f32 t, int degree, f32* weight)
 
 /* Takes the n x n matrix a apart into a lower and an upper triangle, in place; row[] is the order of
    the rows. Returns the determinant. */
-INCLUDE_ASM(MtxNNLUDecomposition__FiPfPi);
+f32 MtxNNLUDecomposition(int n, f32* a, int* row)
+{
+    int i, j, k;
+    int pivot = 0;
+    f32 det, max, v;
+
+    for (i = 0; i < n; i++) {
+        row[i] = i;
+    }
+    det = 1.0f;
+    for (k = 0; k < n; k++) {
+        max = -1.0f;
+        for (i = k; i < n; i++) {
+            v = ABSF(a[row[i] * n + k]);
+            if (v > max) {
+                max = v;
+                pivot = i;
+            }
+        }
+        if (pivot != k) {
+            j = row[pivot];
+            row[pivot] = row[k];
+            row[k] = j;
+            det = -det;
+        }
+        max = a[row[k] * n + k];
+        det *= max;
+        if (max == 0.0f) {
+            fprintf(stderr, "Error: Can't calc Inverse Matrix !\n");
+            return 0.0f;
+        }
+        for (i = k + 1; i < n; i++) {
+            v = a[row[i] * n + k] /= max;
+            for (j = k + 1; j < n; j++) {
+                a[row[i] * n + j] -= v * a[row[k] * n + j];
+            }
+        }
+    }
+    return det;
+}
 
 /* Returns the determinant, 0 if there is no inverse matrix. */
 f32 MtxNNInverse(int n, f32* a, f32* inv)
@@ -430,8 +474,67 @@ void MtxNNMultVecSR(int n, int m, f32* a, f32* src, f32* dst)
     }
 }
 
-INCLUDE_ASM(SQRTF__Ff);
+f32 SQRTF(f32 x)
+{
+    if (x == 0.0f) {
+        return 0.0f;
+    }
+    return FpuSqrt(x);
+}
 
-INCLUDE_ASM(SINF__Ff);
+/* Prints the results of SINF and COSF beside those of the library, and the time that each takes. */
+void SinCosTest()
+{
+    int i;
+    f32 x, a, b;
+    u32 t0, t1, t2, t3;
 
-INCLUDE_ASM(COSF__Ff);
+    OSReport("\nsinf\n");
+    for (x = -PI; x <= PI; x += PI / 180) {
+        a = sinf(x);
+        b = SINF(x);
+        OSReport("% f:\t% f,% f\tdiff(% f)\n", x, a, b, a - b);
+    }
+    OSReport("\n");
+    OSReport("\ncosf\n");
+    for (x = -PI; x <= PI; x += PI / 180) {
+        a = cosf(x);
+        b = COSF(x);
+        OSReport("% f:\t% f,% f\tdiff(% f)\n", x, a, b, a - b);
+    }
+    OSReport("\n");
+    t0 = OSGetTick();
+    for (i = 0; i < 10000; i++) {
+        sinf(i * 0.001f);
+    }
+    t0 = OSGetTick() - t0;
+    t1 = OSGetTick();
+    for (i = 0; i < 10000; i++) {
+        SINF(i * 0.001f);
+    }
+    t1 = OSGetTick() - t1;
+    t2 = OSGetTick();
+    for (i = 0; i < 10000; i++) {
+        cosf(i * 0.001f);
+    }
+    t2 = OSGetTick() - t2;
+    t3 = OSGetTick();
+    for (i = 0; i < 10000; i++) {
+        COSF(i * 0.001f);
+    }
+    t3 = OSGetTick() - t3;
+    OSReport("sinf =%d\n", t0);
+    OSReport("SINF =%d\n", t1);
+    OSReport("cosf =%d\n", t2);
+    OSReport("COSF =%d\n", t3);
+}
+
+f32 SINF(f32 x)
+{
+    return Vu0Sinf(LIMIT_ANGLE(x));
+}
+
+f32 COSF(f32 x)
+{
+    return Vu0Sinf(LIMIT_ANGLE(x + PI / 2));
+}

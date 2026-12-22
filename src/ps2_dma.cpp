@@ -2,7 +2,9 @@
 #include "eectrl.h"
 #include "eekernel.h"
 #include "eeregs.h"
-#include "include_asm.h"
+#include "vu0packet.h"
+
+static u64 finishPacket[8] __attribute__((aligned(64)));
 
 extern "C" {
 
@@ -58,7 +60,29 @@ void PS2DMA::SyncPath()
     WaitVu1();
 }
 
-INCLUDE_ASM(GSWait__6PS2DMA);
+/* Waits until everything sent to the graphics synthesizer is drawn. */
+void PS2DMA::GSWait()
+{
+    u64* packet = (u64*)UNCACHED(finishPacket);
+    u64* p = packet;
+    int i;
+
+    AddQuad(p, 0x1000000000008002, 0xE);
+    AddQuad(p, 0, 0x3F);
+    AddQuad(p, 0, 0x61);
+    for (i = 0; *D2_CHCR & CHCR_STR; i++) {
+    }
+    *GS_CSR = CSR_FINISH;
+    *D2_QWC = 3;
+    *D2_MADR = (u32)packet & 0xFFFFFFF;
+    *D2_CHCR = 0x101;
+    SyncL();
+    SyncP();
+    for (i = 0; *D2_CHCR & CHCR_STR; i++) {
+    }
+    while (!(*GS_CSR & CSR_FINISH)) {
+    }
+}
 
 /* Waits for the end of the transfer to the vector unit 1. */
 inline void D1Sync()

@@ -11,12 +11,24 @@
 /* Whether a point lies in a four-sided area, seen from above. */
 INCLUDE_ASM(HitCheckPoint4__FP6tagVecT0);
 
-INCLUDE_ASM(GetXZAngle__FPC6tagVecT0);
+f32 GetXZAngle(const Vec* from, const Vec* to)
+{
+    return LIMIT_ANGLE(Vu0Atan2f(to->x - from->x, to->z - from->z));
+}
 
-INCLUDE_ASM(GetXYAngle__FPC6tagVecT0);
+f32 GetXYAngle(const Vec* from, const Vec* to)
+{
+    f32 x = to->x - from->x;
+    f32 y = to->y - from->y;
+
+    return LIMIT_ANGLE(Vu0Atan2f(y, x));
+}
 
 /* The direction to a point as seen by somebody who looks in the direction ang. */
-INCLUDE_ASM(GetXZAngleLocal__FPC6tagVecT0f);
+f32 GetXZAngleLocal(const Vec* from, const Vec* to, f32 ang)
+{
+    return LIMIT_ANGLE(GetXZAngle(from, to) - ang);
+}
 
 /* The square of the distance, like the next two. */
 f32 GetDistance(const Vec* a, const Vec* b)
@@ -38,7 +50,21 @@ f32 GetDistanceXZ(const Vec* a, const Vec* b)
 }
 
 /* How far to turn from the direction ang towards a point, at most by limit. */
-INCLUDE_ASM(Muku__FP6tagVecT0ff);
+f32 Muku(Vec* from, Vec* to, f32 ang, f32 limit)
+{
+    f32 d = LIMIT_ANGLE(GetXZAngle(from, to) - ang);
+
+    if (d > 0.0f) {
+        if (d < limit) {
+            limit = d;
+        }
+    } else {
+        if (d > -limit) {
+            limit = -d;
+        }
+    }
+    return d >= 0.0f ? limit : -limit;
+}
 
 /* How far to turn from one direction to another, at most by limit. */
 f32 Muku2(f32 from, f32 to, f32 limit)

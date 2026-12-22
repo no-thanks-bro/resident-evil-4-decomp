@@ -5,6 +5,19 @@
 #include "types.h"
 #include "vec.h"
 
+/* x becomes its absolute value. */
+#define MAKE_ABS(x) asm volatile("abs.s %0, %0" : "=f"(x) : "0"(x))
+
+/* Sets all of a matrix to 0. */
+inline void MTXClear(Mtx m)
+{
+    asm("sq $0, 0x00(%0)\n"
+        "sq $0, 0x10(%0)\n"
+        "sq $0, 0x20(%0)\n"
+        "sq $0, 0x30(%0)"
+        : : "r"(m) : "memory");
+}
+
 /* x + c[3] x^3 + c[2] x^5 + c[1] x^7 + c[0] x^9 */
 inline f32 SinSeries(f32 x, const f32 *c)
 {

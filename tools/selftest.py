@@ -762,6 +762,41 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("vector block in the control header", "include/eectrl.h", inl % good, "not one of")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
+        # the six helpers with ordinary instructions: as they stand in the headers, and changed in any way
+        check("check_rules.py: six ordinary helpers", len(R.ORDINARY) == 6, sorted(R.ORDINARY))
+        for name, (rel, stmt) in sorted(R.ORDINARY.items()):
+            made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
+            text = made % (name, stmt)
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                real = f.read()
+            i = real.index("#define %s(" % name if name == "MAKE_ABS" else " %s(" % name)
+            real = real[real.rindex("\n", 0, i) + 1:real.index("\n" if name == "MAKE_ABS" else "\n}\n", i) + 3]
+            op = re.search(r'"([a-z][\w.]*) ', stmt).group(1)
+            other = "include/vu0x.h"
+            cases = [("the header's text", rel, real, ""),
+                     ("the text of the list", rel, text, ""),
+                     ("one changed instruction", rel, text.replace('"%s ' % op, '"neg.s ', 1), "another text"),
+                     ("one changed operand", rel, re.sub(r'(%\d|\$\d+), ', "$2, ", text, count=1), "another text"),
+                     ("one more instruction", rel, text.replace('" :', '\\naddu $2, $3, $4" :', 1), "another text"),
+                     ("other constraints", rel, text.replace(' : "', ' : "m"(q), "', 1), "another text"),
+                     ("another name", rel, text.replace(name, "Seventh"), ""),
+                     ("another header", other, text, ""),
+                     ("a source file", "src/u.cpp", text, "")]
+            if name != "MAKE_ABS":
+                cases += [("not inline", rel, text.replace("inline ", ""), "not an inline"),
+                          ("a second statement", rel, text.replace(";\n}", ";\n    %s;\n}" % stmt), "a second asm")]
+            else:
+                cases += [("a macro with more", rel, text.replace("(x) asm", "(x) y; asm"), "outside"),
+                          ("a macro with more behind", rel, text.replace("\n", "; y\n"), "outside")]
+            for what, r, t, want in cases:
+                got = list(R.check_asm(r, t, listed))
+                ok = not got if what.startswith("the ") else len(got) >= 1 and any(want in g for g in got)
+                check("check_rules.py: %s, %s" % (name, what), ok, got)
+        got = list(R.check_asm("include/vu0math.h", "#define NEG(x) asm(\"neg.s %0, %0\" : \"=f\"(x) : \"0\"(x))\n", listed))
+        check("check_rules.py: a seventh, as a macro", len(got) == 1 and "outside" in got[0], got)
+        both = "#define M(x) y(x)\n" + inl % good
+        got = list(R.check_asm("include/vu0x.h", both, listed)) + list(R.check_asm("include/vu0x.h", both.replace("inline ", ""), listed))
+        check("check_rules.py: a macro in front of a helper", len(got) == 1 and "asm in F, which is not" in got[0], got)
         main = self.src[next(n for n, x in self.src.items() if x[0].name == "main")][1]
         got = list(R.check_list([dict(image="main", addr="0x%x" % main.addr, unit="u", name=main.name)]))
         check("check_rules.py: ordinary code on the list", len(got) == 1 and "ordinary" in got[0], got)

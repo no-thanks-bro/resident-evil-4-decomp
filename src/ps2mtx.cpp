@@ -1,11 +1,14 @@
 #include "ps2mtx.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "math.h"
+#include "ps2global.h"
 #include "vu0math.h"
 #include "vu0ps2mtx.h"
 
 #define PI 3.1415926535f
+
+static f32 screenScaleX = 0.863f;
+static f32 screenScaleY = 4.0f / 3.0f;
 
 extern "C" {
 
@@ -71,7 +74,38 @@ void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab)
         : : "r"(a), "r"(b), "r"(ab) : "memory");
 }
 
-INCLUDE_ASM(PSMTXRotRad);
+void PSMTXRotRad(Mtx m, char axis, f32 rad)
+{
+    f32 s, c;
+
+    rad = LIMIT_ANGLE(rad);
+    PSMTXIdentity(m);
+    s = Vu0Sinf(rad);
+    c = Vu0Cosf(rad);
+    switch (axis) {
+    case 'X':
+    case 'x':
+        m[1][1] = c;
+        m[1][2] = s;
+        m[2][1] = -s;
+        m[2][2] = c;
+        break;
+    case 'Y':
+    case 'y':
+        m[0][0] = c;
+        m[2][0] = s;
+        m[0][2] = -s;
+        m[2][2] = c;
+        break;
+    case 'Z':
+    case 'z':
+        m[0][0] = c;
+        m[0][1] = s;
+        m[1][0] = -s;
+        m[1][1] = c;
+        break;
+    }
+}
 
 void PSMTXMultVec(const Mtx m, const Vec *src, Vec *dst)
 {
@@ -260,7 +294,26 @@ void C_MTXLookAt(Mtx m, const Vec *camPos, const Vec *camUp, const Vec *target)
     PSMTXInverse(m, m);
 }
 
-INCLUDE_ASM(C_MTXPerspective);
+void C_MTXPerspective(Mtx m, f32 fovY, f32 aspect, f32 n, f32 f)
+{
+    PS2GLOBAL *gl, *unused;
+    f32 ang;
+
+    fovY *= PI / 180;
+    ang = LIMIT_ANGLE(fovY);
+    unused = &ps2gl; /* FAKE: the address is formed here, before the call, and again at the end */
+    fovY = 224.0f / Vu0Tanf(ang * 0.5f);
+    MTXClear(m);
+    m[0][0] = fovY * screenScaleX;
+    m[1][1] = fovY * screenScaleY;
+    m[2][0] = 2048.0f;
+    m[2][1] = 2048.0f;
+    m[2][3] = 1.0f;
+    m[2][2] = -(g_zmax * n - g_zmin * f) / (f - n);
+    m[3][2] = (g_zmax * f * n - g_zmin * f * n) / (f - n);
+    gl = &ps2gl;
+    gl->field_0x110 = fovY;
+}
 
 void C_MTXOrtho(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f)
 {
@@ -402,7 +455,28 @@ f32 Vu0Sinf(f32 x)
     return SinSeries(x, &c.x);
 }
 
-INCLUDE_ASM(Vu0Cosf__Ff);
+f32 Vu0Cosf(f32 x)
+{
+    static const Vec c = { 2.4801588e-05f, -0.00138888892f, 0.0416666679f, -0.5f };
+    s32 neg = 0;
+
+    MAKE_ABS(x);
+    if (x > 2 * PI) {
+        x -= (s32)(x / (2 * PI)) * (2 * PI);
+    }
+    if (x > PI) {
+        x = 2 * PI - x;
+    }
+    if (x > PI / 2) {
+        x = PI - x;
+        neg = 1;
+    }
+    x = CosSeries(x, &c.x);
+    if (neg) {
+        x = -x;
+    }
+    return x;
+}
 
 f32 Vu0Tanf(f32 x)
 {
@@ -418,4 +492,47 @@ f32 Vu0Tanf(f32 x)
     return DivideBy(c, s);
 }
 
-INCLUDE_ASM(Vu0Atan2f__Fff);
+f32 Vu0Atan2f(f32 y, f32 x)
+{
+    static const Vec c[3] = {
+        { 0.999999344f, -0.333298564f, 0.199465364f, -0.139085338f },
+        { 0.0964200422f, -0.055909887f, 0.0218612291f, -0.00405405788f },
+        { PI / 4 },
+    };
+    f32 ax = x;
+    f32 ay = y;
+    f32 r;
+
+    MAKE_ABS(ax);
+    MAKE_ABS(ay);
+
+    if (ax < 0.00001f) {
+        if (ay < 0.00001f) {
+            return 0.0f;
+        }
+        if (y < 0.0f) {
+            return -PI / 2;
+        }
+        return PI / 2;
+    }
+    if (ay < 0.00001f) {
+        if (x < 0.0f) {
+            if (y < 0.0f) {
+                return -PI;
+            }
+            return PI;
+        }
+        return 0.0f;
+    }
+    r = AtanSeries(ax, ay, &c[0].x);
+    if (x < 0.0f) {
+        if (y < 0.0f) {
+            r = r - PI;
+        } else {
+            r = PI - r;
+        }
+    } else if (y < 0.0f) {
+        r = -r;
+    }
+    return r;
+}

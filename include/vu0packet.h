@@ -24,6 +24,15 @@ inline void PutQuad(u128 *&p, u64 lo, u32 z, u32 w)
         : "=&r"(p) : "r"(lo), "r"(z), "r"(w), "0"(p) : "$8", "$9", "memory");
 }
 
+/* Two doublewords, stored one after the other. */
+inline void AddQuad(u64*& p, u64 lo, u64 hi)
+{
+    asm("sd %1, 0(%0)\n"
+        "sd %2, 8(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(p) : "r"(lo), "r"(hi), "0"(p) : "memory");
+}
+
 /* Four words. */
 inline void PutQuad(u128 *&p, u32 x, u32 y, u32 z, u32 w)
 {

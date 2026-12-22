@@ -1,6 +1,6 @@
 /* VIF1Vu1SetEnv, build_model_trans_packet: no match yet, best 38.7% and 22% with the forms below (order and copies of the pointer differ).
-   They need the helper of process/parked/ps2_dma/GSWait__6PS2DMA.cpp (sd, sd, addiu) and the same one for four words
-   (sw, sw, sw, sw, addiu); tools/check_rules.py allows neither so far. */
+   The first helper is allowed and stands in include/vu0packet.h. The two others (four words: sw, sw, sw, sw, addiu;
+   sd, sw, sw, addiu) are ordinary instructions that tools/check_rules.py does not allow: they need the user's yes. */
 inline void AddQuad(u64*& p, u64 lo, u64 hi)
 {
     asm("sd %1, 0(%0)\n"

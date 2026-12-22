@@ -107,4 +107,8 @@ int Unite_size(u16);
 int PSM_size(u16);
 void Bg_color_setting(bool);
 
+/* The nearest and the farthest value of the depth buffer */
+extern f32 g_zmin;
+extern f32 g_zmax;
+
 #endif

@@ -10,6 +10,9 @@ FAIL (nothing lands):
       in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
       listed there. These are the only places of the game with system control instructions, which the
       compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
+      in the six helpers of ORDINARY below, which hold ordinary instructions because the game's programmers
+      wrote them that way (the compiler never makes this code): each by its name, in its file, with exactly
+      the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
       code. It has one asm statement and no control flow, and in the game at least 85% of its
       instructions are vector or 128-bit ones. tools/progress.py reports these functions apart.
@@ -49,6 +52,21 @@ CONTROL = {
     "WaitDma": "bc0t 1f; 0:; nop; nop; nop; nop; bc0f 0b; nop; 1:",
     "WaitVu1": "0:; cfc2 $6, $vi29; andi $2, $6, 0x100; nop; nop; nop; nop; bnez $2, 0b; nop",
 }
+# name: (file, the whole statement; every string is one line)
+ORDINARY = {
+    "LIMIT_ANGLE": ("include/vu0math.h",
+        'asm volatile("lwc1 $f6, 0(%2)\\n" "mfc1 $8, %1\\n" "slt $8, $0, $8\\n" "mul.s $f7, %1, $f6\\n" '
+        '"cvt.w.s $f8, $f7\\n" "lwc1 $f6, 0(%3)\\n" "mfc1 $9, $f8\\n" "addi $10, $0, -2\\n" "add $9, $9, $8\\n" '
+        '"and $9, $9, $10\\n" "mtc1 $9, $f8\\n" "cvt.s.w $f7, $f8\\n" "mul.s $f8, $f7, $f6\\n" "sub.s %0, %1, $f8" '
+        ': "=&f"(ret) : "f"(ang), "r"(&inv_pi), "r"(&pi) : "$8", "$9", "$10", "$f6", "$f7", "$f8")'),
+    "ABSF": ("include/vu0math.h", 'asm volatile("abs.s %0, %1" : "=&f"(x) : "f"(x))'),
+    "FpuSqrt": ("include/vu0math.h", 'asm volatile("sqrt.s %0, %1" : "=f"(r) : "f"(x))'),
+    "MAKE_ABS": ("include/vu0ps2mtx.h", 'asm volatile("abs.s %0, %0" : "=f"(x) : "0"(x))'),   # a macro
+    "MTXClear": ("include/vu0ps2mtx.h",
+        'asm("sq $0, 0x00(%0)\\n" "sq $0, 0x10(%0)\\n" "sq $0, 0x20(%0)\\n" "sq $0, 0x30(%0)" : : "r"(m) : "memory")'),
+    "AddQuad": ("include/vu0packet.h",
+        'asm("sd %1, 0(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" : "=&r"(p) : "r"(lo), "r"(hi), "0"(p) : "memory")'),
+}
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
 RAW = re.compile(r"\.(word|byte|half|dword|incbin)\b", re.I)
@@ -81,6 +99,8 @@ def closing(code, i, a="(", b=")"):
 
 def functions(code):
     """Function definitions of blanked code: (name, start of the head, start of the body, its end)."""
+    # a macro is no part of the head of the function behind it
+    code = re.sub(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), code, flags=re.M)
     out, i, head = [], 0, 0
     while i < len(code):
         c = code[i]
@@ -96,6 +116,21 @@ def functions(code):
             head = i + 1
         i += 1
     return out
+
+
+def macro(code, m):
+    """The name of the macro that is only the asm statement at m ('' = none)."""
+    x = re.search(r"^#define (\w+)\(\w+\) \Z", code[:m.start()], re.M)
+    line = code[m.start():].split("\n", 1)[0].rstrip()
+    k = line.find("(")
+    return x.group(1) if x and k > 0 and closing(line, k) == len(line) - 1 else ""
+
+
+def ordinary_bad(text, code, m, name):
+    """The same for a helper of ORDINARY: the whole statement must be the one of the list."""
+    k = code.find("(", m.end())
+    got = blank(text[m.start():closing(code, k) + 1], False) if k >= 0 else ""
+    return "" if re.sub(r"\s+", "", got) == re.sub(r"\s+", "", ORDINARY[name][1]) else "%s has another text than its entry in ORDINARY" % name
 
 
 def control_bad(text, code, m, name):
@@ -192,6 +227,15 @@ def check_asm(rel, text, listed):
     for m in found:
         at = "%s:%d: " % (rel, text.count("\n", 0, m.start()) + 1)
         f = next((f for f in funcs if f[2] < m.start() < f[3]), None)
+        name = f[0] if f else macro(code, m)
+        if name in ORDINARY and ORDINARY[name][0] == rel and (name == "MAKE_ABS") == (f is None):
+            seen[name] = seen.get(name, 0) + 1
+            w = "a second asm statement in %s" % name if seen[name] > 1 else ordinary_bad(text, code, m, name)
+            if f and not re.search(r"\binline\b", code[f[1]:f[2]]):
+                w = "asm in %s, which is not an inline function" % name
+            if w:
+                yield at + w
+            continue
         if not f:
             yield at + "asm outside of a function"
             continue
