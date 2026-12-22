@@ -9,7 +9,7 @@ struct SSCRN_SAVE_DATA;
 struct ROOM_SAVE_HEAD;
 struct MERCHANT_DATA;
 
-enum LVADD { LVADD_0 };
+enum LVADD { LVADD_0, LVADD_11 = 11 };
 
 struct SAVE_DATA_HEAD {
     SAVE_DATA_HEAD* field_0x00;      /* 0x00 ? */

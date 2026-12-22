@@ -34,6 +34,8 @@ public:
 
     cDmgInfo();
 
+    bool isDamage() { return flag != 0 || time != 0; }
+
     void set(u8 flag, u8 time, u8 kind, tagVec& pos, float, YARARE_INFO*);
     void set(u8 flag, u8 time);
     void clear();

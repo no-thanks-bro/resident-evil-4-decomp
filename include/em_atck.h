@@ -10,11 +10,11 @@ struct tagVec;
 
 struct ATK_INFO {
     float field_0x00;                /* 0x00 */
-    u8 field_0x04[0x4];              /* 0x04 */
+    u32 field_0x04;                  /* 0x04 */
     u16 field_0x08;                  /* 0x08 */
     u16 field_0x0a;                  /* 0x0A */
-    u8 field_0x0c[0xc];              /* 0x0C */
-    /* size 0x18 or more */
+    u32 field_0x0c;                  /* 0x0C */
+    /* size 0x10 */
 };
 
 struct tagTARGET_WK {
