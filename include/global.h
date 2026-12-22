@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-enum STATUS_FLAG { STATUS_FLAG_0, STATUS_FLAG_2E = 0x2E };
+enum STATUS_FLAG { STATUS_FLAG_0, STATUS_FLAG_0B = 0x0B, STATUS_FLAG_23 = 0x23, STATUS_FLAG_2E = 0x2E };
 enum DEBUG_FLAG { DEBUG_FLAG_0 };
 
 /* The state of the game that all files share. */

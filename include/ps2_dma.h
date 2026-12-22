@@ -5,9 +5,9 @@
 
 class PS2DMA {
 public:
-    void ExecVIF1(u32, bool);
-    void SyncPath();
-    void GSWait();
+    static void ExecVIF1(u32, bool);
+    static void SyncPath();
+    static void GSWait();
 };
 
 

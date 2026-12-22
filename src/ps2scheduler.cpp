@@ -1,48 +1,293 @@
 #include "ps2scheduler.h"
+#include "eekernel.h"
+#include "global.h"
+#include "libc.h"
+#include "libgraph.h"
+#include "main_mem.h"
+#include "new.h"
+#include "ps2_dma.h"
+#include "ps2os.h"
 #include "include_asm.h"
 
-INCLUDE_ASM(PPCSync);
+extern u8 _gp[];
 
-INCLUDE_ASM(TaskSchedulerInit__Fv);
+TASK* CTASK_MAIN = (TASK*)0xFFFFFFFF;
+static int interruptTask = 0;
+CTASK pCTask = CTASK_MAIN;
+TASK Task[TASK_NUM];
+int ps2_GlobalSema;
+int ps2_SceSema;
+int mainThreadId;
+ThreadParam threadParam;
 
-INCLUDE_ASM(TaskAllClear__Fv);
+inline void TaskFree(TASK* task)
+{
+    task->status = TASK_FREE;
+    task->suspend = 0;
+}
 
-INCLUDE_ASM(GetStackSize__FUi);
+extern "C" void PPCSync()
+{
+    PS2DMA::SyncPath();
+    PS2DMA::GSWait();
+}
 
-INCLUDE_ASM(CheckMainThread__Fv);
+void TaskSchedulerInit()
+{
+    SemaParam sema;
+    u32 size = 0;
+    u32 i;
 
-INCLUDE_ASM(TaskScheduler__Fv);
+    mainThreadId = GetThreadId();
+    ChangeThreadPriority(mainThreadId, 24);
+    sema.maxCount = 1;
+    sema.initCount = 0;
+    ps2_GlobalSema = CreateSema(&sema);
+    ps2_SceSema = CreateSema(&sema);
+    for (i = 0; i < TASK_NUM; i++) {
+        Task[i].stackSize = GetStackSize(i);
+        size += Task[i].stackSize;
+    }
+    u8* stack = (u8*)mem_alloc(size, NULL, 0, true, 13, 0x10);
+    memset(stack, 0xB3, size);
+    for (i = 0; i < TASK_NUM; i++) {
+        memset(stack, 0xB0 + i, Task[i].stackSize);
+        Task[i].stack = stack;
+        Task[i].no = i;
+        Task[i].thread = -1;
+        Task[i].suspend = 0;
+        Task[i].status = TASK_FREE;
+        Task[i].sema = CreateSema(&sema);
+        stack = (u8*)Task[i].stack + Task[i].stackSize;
+    }
+    interruptTask = 0;
+}
 
-INCLUDE_ASM(TaskSchedulerMain__FP4TASK);
+void TaskAllClear()
+{
+    for (u32 i = 0; i < TASK_NUM; i++) {
+        TaskKill(i);
+    }
+    interruptTask = 0;
+}
 
-INCLUDE_ASM(TaskExec__FUiPvT1);
+int GetStackSize(u32 no)
+{
+    if (no != 4) {
+        return no <= 6 ? 0x2000 : 0x1600;
+    }
+    return 0x3000;
+}
 
-INCLUDE_ASM(TaskSleep__FUi);
+bool CheckMainThread()
+{
+    return mainThreadId == GetThreadId();
+}
 
-INCLUDE_ASM(TaskChain__FPvT0);
+void TaskScheduler()
+{
+    pCTask = Task;
+    for (u32 i = 0; i < 7; i++) {
+        if (i != TASK_INTERRUPT) {
+            pCTask = &Task[i];
+            TaskSchedulerMain(&Task[i]);
+        }
+    }
+}
 
-INCLUDE_ASM(TaskExit__Fv);
+/* Lets a task run until it gives the semaphore back. */
+void TaskSchedulerMain(TASK* task)
+{
+    if (TaskStatus(4) != TASK_FREE) {
+        if (task >= &Task[7] || task == &Task[0]) {
+            return;
+        }
+    }
+    if (STA_CK(STATUS_FLAG_23) && !task->checkAttr(1)) {
+        return;
+    }
+    if (STA_CK(STATUS_FLAG_0B) && !task->checkAttr(2)) {
+        return;
+    }
+    switch (task->status) {
+    case TASK_WAKEUP:
+        task->status = TASK_START;
+        WakeupThread(task->thread);
+        break;
+    case TASK_START:
+        threadParam.entry = (void (*)(void*))task->func;
+        threadParam.stack = task->stack;
+        threadParam.stackSize = task->stackSize;
+        threadParam.gpReg = _gp;
+        threadParam.initPriority = task->priority;
+        task->thread = CreateThread(&threadParam);
+        task->status = TASK_RUN;
+        StartThread(task->thread, task->arg);
+        if (task->priority == PRIORITY_SCE) {
+            WaitSema(ps2_SceSema);
+        } else {
+            WaitSema(ps2_GlobalSema);
+        }
+        break;
+    case TASK_SLEEP:
+        if (--task->sleep == 0) {
+            task->status = TASK_RUN;
+            SignalSema(task->sema);
+            if (task->priority != PRIORITY_SCE) {
+                WaitSema(ps2_GlobalSema);
+            } else {
+                WaitSema(ps2_SceSema);
+            }
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(TaskKill__FUi);
+TASK* TaskExec(u32 no, void* func, void* arg)
+{
+    if (TaskStatus(no) != TASK_FREE) {
+        return NULL;
+    }
+    TASK* task = &Task[no];
+    task->func = func;
+    task->field_0x344 = func;
+    task->status = TASK_START;
+    task->arg = arg;
+    task->attr = 6;
+    task->priority = PRIORITY_TASK;
+    return task;
+}
 
-INCLUDE_ASM(TaskKill__FP4TASK);
+void TaskSleep(u32 frames)
+{
+    pCTask->sleep = frames;
+    pCTask->status = (pCTask->status & TASK_SUSPEND) | TASK_SLEEP;
+    if (pCTask->priority != PRIORITY_SCE) {
+        SignalSema(ps2_GlobalSema);
+    } else {
+        SignalSema(ps2_SceSema);
+    }
+    WaitSema(pCTask->sema);
+}
 
-INCLUDE_ASM(TaskSuspend__FUi);
+void TaskChain(void* func, void* arg)
+{
+    pCTask->func = func;
+    pCTask->field_0x344 = func;
+    pCTask->status = TASK_START;
+    pCTask->arg = arg;
+    if (pCTask->priority != PRIORITY_SCE) {
+        SignalSema(ps2_GlobalSema);
+    } else {
+        SignalSema(ps2_SceSema);
+    }
+    ExitDeleteThread();
+}
 
-INCLUDE_ASM(TaskSignal__FUi);
+void TaskExit()
+{
+    if (CheckMainThread()) {
+        OSReport("ERROR!!! Main Thread Exit.");
+        while (true) {
+            sceGsSyncV(0);
+        }
+    }
+    TaskFree(pCTask);
+    if (pCTask->priority != PRIORITY_SCE) {
+        SignalSema(ps2_GlobalSema);
+    } else {
+        SignalSema(ps2_SceSema);
+    }
+    ExitDeleteThread();
+}
 
-INCLUDE_ASM(TaskStatus__FUi);
+void TaskKill(u32 no)
+{
+    TASK* task = &Task[no];
 
-INCLUDE_ASM(SetTaskModelPtr__FP6cModelP4TASK);
+    if (task->status != TASK_FREE) {
+        if (task->status != TASK_START) {
+            TerminateThread(task->thread);
+            DeleteThread(task->thread);
+        }
+        TaskFree(task);
+    }
+}
 
-INCLUDE_ASM(iTaskScheduler__Fv);
+void TaskKill(TASK* task)
+{
+    if (task->status != TASK_FREE) {
+        if (task->status != TASK_START) {
+            TerminateThread(task->thread);
+            DeleteThread(task->thread);
+        }
+        TaskFree(task);
+    }
+}
 
-INCLUDE_ASM(iTaskExec__FPv);
+void TaskSuspend(u32 no)
+{
+    Task[no].suspend++;
+    Task[no].status |= TASK_SUSPEND;
+}
 
-INCLUDE_ASM(iTaskKill__Fv);
+void TaskSignal(u32 no)
+{
+    TASK* task = &Task[no];
 
-INCLUDE_ASM(iTaskExit__Fv);
+    if (task->suspend != 0) {
+        if (--task->suspend == 0) {
+            task->status &= ~TASK_SUSPEND;
+        }
+    }
+}
 
-INCLUDE_ASM(func_002563F8);
+int TaskStatus(u32 no)
+{
+    return Task[no].status;
+}
 
-INCLUDE_ASM(_GLOBAL_$I$D__ps2_Bio4_Prog_ps2scheduler.cpp0Fdaaa);
+void SetTaskModelPtr(cModel* model, TASK* task)
+{
+    if (task == NULL) {
+        pCTask->model = model;
+    } else {
+        task->model = model;
+    }
+}
+
+void iTaskScheduler()
+{
+    if (interruptTask == 1) {
+        TASK* task = &Task[TASK_INTERRUPT];
+        pCTask = task;
+        task->status &= ~TASK_SUSPEND;
+        TaskSchedulerMain(task);
+        pCTask = NULL;
+    }
+}
+
+TASK* iTaskExec(void* func)
+{
+    if (interruptTask == 0) {
+        interruptTask = 1;
+        TASK* task = TaskExec(TASK_INTERRUPT, func, NULL);
+        task->priority = 20;
+        return task;
+    }
+    return NULL;
+}
+
+void iTaskKill()
+{
+    interruptTask = 0;
+    TaskKill(&Task[TASK_INTERRUPT]);
+}
+
+void iTaskExit()
+{
+    interruptTask = 0;
+    TaskExit();
+}
+
+INCLUDE_DATA

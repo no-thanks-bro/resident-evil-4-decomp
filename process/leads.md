@@ -27,3 +27,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Global state and flags: `include/global.h` has `pG`, `Global`, `Flg_on/off/ck(flags, no)`, `STA_ON/OFF/CK(STATUS_FLAG)`, `DBG_ON/OFF/CK(DEBUG_FLAG)`; the `-O0` copies in em40 match. A mask of one bit on `pG + 0x7F50..` or `pG + 0x68..` is one of these: no = 32 * word + (31 - bit). Add members there.
 - Data file with a table of offsets: `u32* data = ...; u32 bin = data[4]; f(bin + (u32)data)`: with the offset in a variable of its own the `addu` has the original's operand order (cSubAda::modelSet).
 - `em10` (31 modules, `-O1` and `-O0`): `src/modules/em10.cpp` is in the build, nearly all `INCLUDE_ASM`. Its table at 0x511A0 = pairs {check, action} by `rno1` (0x119).
+- A constant 1 in a register before the first test of a function, used again much later = `STA_CK(...)` tested first (TaskSchedulerMain).
+- ps2scheduler: all 23 functions done, `INCLUDE_DATA`: missing are the literals of a removed function before `TaskExit` ("Stack overflow in Thread %d !!" ...) and 4 bytes of `.bss` behind `Task`.
+- `pCTask` is a small class (`CTASK`, `ps2scheduler.h`), not a plain pointer: therefore it is loaded again after each store through it.
