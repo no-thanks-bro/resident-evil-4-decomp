@@ -130,3 +130,7 @@ main,0x456bf8,render_mem
 main,0x456c04,render_num
 main,0x20a000,draw__FPv
 main,0x20a310,readDebugAlloc__FPCcPPvib
+main,0x2564a8,drawFrame__FPv
+main,0x256910,errorFunc__FPvPCc
+main,0x455910,headerInfo
+main,0x326d98,framePlayer

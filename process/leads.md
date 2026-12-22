@@ -79,3 +79,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - A zero vector stored to a member as `por; sq 0(sp); ldl .. sdr` with a stack place of its own per block = `Vec zero = { 0.0f, 0.0f, 0.0f }; em->x = zero;`, not `(Vec){ ... }` (obj_gon).
 - `obj_gon.cpp` has a small `cEm10` of its own (`wep`, 0x710): use `em10.h` there when it is on main.
 - ssprim is no unit: its functions (0x175600-0x1756c8) and `cManager<cMap>::roomInit` are the end of `sscrn` (opt 1); join them in units/sections/functions.csv when sscrn is written. The "bad_alloc" at 0x3aef80 belongs to libgcc's tinfo2.
+- `sd, sw, sw, addiu 16` on a packet pointer (17 functions, nearly all of those with `AddQuad`): a second helper of ordinary instructions, not allowed so far; list in `process/parked/ps2sofdec/drawFrame__FPv.cpp`.
+- ps2sofdec: all but drawFrame; movies = `cri_mw.h`; `SCREEN Screen` is in `main.h`. A whole flag word is set with `Flg_set(pG->stop_flag, bits)` (`global.h`): `pG` is loaded again behind it.

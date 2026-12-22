@@ -177,6 +177,8 @@ public:
     int GetDiscNo();
 };
 
+extern cDvd Dvd;
+
 int DvdRead(u16, u32, u32, u32, u32, u32, char*, short);
 int DvdReadN(const char*, u32, u32, u32, u32, u32, char*, short);
 void MemorySwap(void*, void*, u32);

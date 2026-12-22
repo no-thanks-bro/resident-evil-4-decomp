@@ -49,6 +49,7 @@ void ADXPS2_SetupMemFs(void* param);
 void ADXPS2_SetupDvdFs(ADXPS2_SPRM_DVD* param);
 int ADXPS2_LoadFcacheDvd(ADXPS2_FCACHE* cache);
 void ADXM_SetupThrd(void* param);
+void ADXM_SetCbErr(void (*func)(void* obj, const char* message), void* obj);
 void ADXM_ExecMain();
 void ADXT_Init();
 int ADXF_LoadPartitionNw(int partition, const char* name, void* dir, void* info);

@@ -63,6 +63,8 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [code] the loop's counter is copied to another register behind the loop (`daddu a0, s0`) and used there -> a second variable set before the `break`: `dir = i; break;` (DVDNameToIDPlusNo)
 - [code] `sh/sw` of a member through `index + (base + offset)`, others of the same structure through `(base + index) + offset` -> the first ones are casts, `*(u16*)pad[i].button`; the second plain members (PADRead)
 
+- [code] `lbu 1(p); andi 1` for bit 0x100 of a word, ours `lw; andi 0x100` -> the bit goes through a `u8`: `u8 keep = (flag & 0x100) >> 8;` (cSofdec::DispReset)
+
 ## regs
 - [regs] `addu a1, index, base` where ours has `base, index` -> a pointer variable: `u8* from = x.offset % 2048 + x.buffer;` (DVDReadExec)
 - [order] `lui` of a flag's constant before the `lw` of the flag word, ours after it -> an inline with a reference, `check(volatile u32& flag, u32 bit)` (DVDReadAsyncPrio)

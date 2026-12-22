@@ -2,59 +2,54 @@
 #define PS2SOFDEC_H
 
 #include "types.h"
+#include "cri_mw.h"
+
+/* What belongs to a movie that plays */
+struct SOFDEC_WORK {
+    MWPLY ply;
+    u8 field_0x04[0x20];
+    MwsfdCrePrm prm;    /* 0x24 */
+    int stat;           /* 0x54 */
+    MwsfdFrmObj frame;  /* 0x58 */
+    void* work;         /* 0xE0 */
+    int field_0xe4;     /* 0xE4 */
+    int field_0xe8;     /* 0xE8 */
+    char name[0x40];    /* 0xEC */
+    u16 fno;            /* 0x12C */
+    int field_0x130[2]; /* 0x130 */
+};
+
+/* cSofdec::flag */
+#define SOFDEC_PLAY 0x0001
+#define SOFDEC_PAUSE 0x0004
+#define SOFDEC_CANCEL 0x0020
+#define SOFDEC_KEEP_BLACK 0x0100
+#define SOFDEC_NO_TASK 0x0200
+#define SOFDEC_DEMO 0x0400  /* in the game, which goes on; no button ends it */
+#define SOFDEC_READ_SIZE 0x0800
 
 class cSofdec {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    u8 field_0x04[0x4];              /* 0x04 */
-    void* field_0x08;                /* 0x08 */
-    u8 field_0x0c[0x20];             /* 0x0C */
-    s32 field_0x2c;                  /* 0x2C ? */
-    s32 field_0x30;                  /* 0x30 ? */
-    s32 field_0x34;                  /* 0x34 ? */
-    s32 field_0x38;                  /* 0x38 ? */
-    s32 field_0x3c;                  /* 0x3C ? */
-    s32 field_0x40;                  /* 0x40 ? */
-    s32 field_0x44;                  /* 0x44 ? */
-    s32 field_0x48;                  /* 0x48 ? */
-    s32 field_0x4c;                  /* 0x4C ? */
-    u8 field_0x50[0xc];              /* 0x50 */
-    s32 field_0x5c;                  /* 0x5C ? */
-    long field_0x60;                 /* 0x60 ? */
-    long field_0x68;                 /* 0x68 ? */
-    long field_0x70;                 /* 0x70 ? */
-    long field_0x78;                 /* 0x78 ? */
-    s32 field_0x80;                  /* 0x80 ? */
-    u8 field_0x84[0x4];              /* 0x84 */
-    long field_0x88;                 /* 0x88 ? */
-    long field_0x90;                 /* 0x90 ? */
-    u8 field_0x98[2][0x20];          /* 0x98 ?: long first in each */
-    u8 field_0xd8[0x10];             /* 0xD8 */
-    s32 field_0xe8;                  /* 0xE8 ? */
-    s32 field_0xec;                  /* 0xEC ? */
-    s32 field_0xf0;                  /* 0xF0 ? */
-    char field_0xf4;                 /* 0xF4 */
-    u8 field_0xf5[0x3f];             /* 0xF5 */
-    u16 field_0x134;                 /* 0x134 */
-    u8 field_0x136[0x12a];           /* 0x136 */
-    s16 field_0x260;                 /* 0x260 */
-    s16 field_0x262;                 /* 0x262 */
-    s32 field_0x264;                 /* 0x264 ? */
-    s32 field_0x268;                 /* 0x268 */
-    s32 field_0x26c;                 /* 0x26C */
-    s32 field_0x270;                 /* 0x270 */
-    u8 field_0x274;                  /* 0x274 */
-    s8 field_0x275;                  /* 0x275 */
-    u16 field_0x276;                 /* 0x276 ? */
-    u16 field_0x278;                 /* 0x278 ? */
-    u8 field_0x27a[0x2];             /* 0x27A */
-    s32 field_0x27c;                 /* 0x27C */
-    u8 field_0x280[0x4];             /* 0x280 */
-    char field_0x284;                /* 0x284 */
-    u8 field_0x285[0x1f];            /* 0x285 */
-    u16 field_0x2a4;                 /* 0x2A4 */
-    u8 field_0x2a6[0x2];             /* 0x2A6 */
-    /* size 0x2A8 or more */
+    u32 flag;
+    SOFDEC_WORK wk;     /* 0x08 */
+    u8 field_0x140[0x120]; /* 0x140 */
+    s16 width;          /* 0x260 */
+    s16 height;         /* 0x262 */
+    int field_0x264;    /* 0x264 */
+    u32 stop_flag;      /* 0x268: those of the game, put back at the end */
+    u32 disp_flag;      /* 0x26C */
+    int work_size;      /* 0x270 */
+    u8 heap;            /* 0x274: the heap of before */
+    s8 vcnt;            /* 0x275 */
+    u16 frame_no;       /* 0x276 */
+    u16 frame_num;      /* 0x278 */
+    int resized;        /* 0x27C: the screen was made smaller */
+    int field_0x280;
+    char name[0x20];    /* 0x284 */
+    u16 fno;            /* 0x2A4 */
+
+    cSofdec() { }
+    ~cSofdec() { }
 
     void initApp();
     int startApp();
@@ -66,13 +61,16 @@ public:
     void initSub(u16, u32);
     int initSubSub(u32);
     int Move();
-    void ThreadMove(cSofdec*);
+    static void ThreadMove(cSofdec*);
     void PlayPause(bool);
     void PlayCancel();
     void ResetPlayCancel();
     void DispReset();
-    int GetFno();
+    u16 GetFno();
 };
+
+extern cSofdec Sofdec;
+extern u16 seamlessList[];
 
 void SofdecInit();
 
