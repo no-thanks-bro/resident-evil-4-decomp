@@ -83,7 +83,7 @@ public:
     u8 blend;             /* 0x126 */
     u8 field_0x127;       /* 0x127 */
     OTW otw;              /* 0x128 */
-    u8 field_0x140[4];    /* 0x140 */
+    OT_TYPE ot_type;      /* 0x140 */
     s16 field_0x144;      /* 0x144 */
     s16 field_0x146;      /* 0x146 */
 

@@ -8,28 +8,32 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP0E_WORK {
+    Vec pos;           /* 0x00: in the world */
+    Vec dir;           /* 0x10: where it shines */
+    float ang;         /* 0x20: how wide */
+    float range;       /* 0x24: part of the picture in which it is seen */
+    float size_rate;   /* 0x28: how much smaller it gets when it is weak */
+    float dist;        /* 0x2C: farther away it is not seen */
+    float x;           /* 0x30: on the screen */
+    float y;           /* 0x34 */
+    float z;           /* 0x38 */
+    float old_x;       /* 0x3C: the same three of the frame before */
+    float old_y;       /* 0x40 */
+    float old_z;       /* 0x44 */
+    int field_0x48;    /* 0x48 */
+    float field_0x4c;  /* 0x4C */
+    float alpha;       /* 0x50: 0 to 0.5 */
+    u16 flag;          /* 0x54: 1 = shines in one direction, 2 = things can be in front of it */
+    u16 count;         /* 0x56 */
+    u32 seed;          /* 0x58 */
+    cEspSeqTbl* tbl;   /* 0x5C */
+};
+
+/* The flare of a lamp. */
 class cEsp0e : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 */
-    Vec field_0x160;                 /* 0x160 */
-    float field_0x170;               /* 0x170 */
-    float field_0x174;               /* 0x174 */
-    float field_0x178;               /* 0x178 ? */
-    float field_0x17c;               /* 0x17C */
-    float field_0x180;               /* 0x180 ? */
-    float field_0x184;               /* 0x184 ? */
-    float field_0x188;               /* 0x188 ? */
-    float field_0x18c;               /* 0x18C ? */
-    float field_0x190;               /* 0x190 ? */
-    float field_0x194;               /* 0x194 ? */
-    s32 field_0x198;                 /* 0x198 ? */
-    float field_0x19c;               /* 0x19C ? */
-    float field_0x1a0;               /* 0x1A0 ? */
-    u16 field_0x1a4;                 /* 0x1A4 */
-    u16 field_0x1a6;                 /* 0x1A6 ? */
-    s32 field_0x1a8;                 /* 0x1A8 ? */
-    cEspSeqTbl* field_0x1ac;         /* 0x1AC ? */
-    /* size 0x1B0 or more */
+    ESP0E_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

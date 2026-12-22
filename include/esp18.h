@@ -8,11 +8,15 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP18_WORK {
+    Vec base;           /* 0x00: where it was set */
+    float field_0x10;   /* 0x10 */
+};
+
+/* Air that shimmers, drawn from the picture behind it. */
 class cEsp18 : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 */
-    float field_0x160;               /* 0x160 ? */
-    /* size 0x170 or more */
+    ESP18_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

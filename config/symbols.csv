@@ -235,3 +235,9 @@ main,0x145488,Missile_Ignite__FP11cObjMissile
 main,0x145888,Missile_Fly__FP11cObjMissile
 main,0x145ca8,Missile_Delete__FP11cObjMissile
 main,0x145d88,Missile_Bomb__FP11cObjMissileP6tagVec
+main,0x287b68,hit_floor__FP4cEspf
+main,0x287de0,move_start_floor__FP4cEsp
+main,0x287e60,move_floor__FP4cEsp
+main,0x287eb8,move_wall__FP4cEsp
+main,0x287240,get_path_pos__FP4cEsp
+main,0x2872d0,path_move__FP4cEsp

@@ -66,8 +66,7 @@ struct cEspSeqTbl {
     u8 fade_end;            /* 0xC7 */
     /* What the rest means depends on the kind of effect. */
     s8 prm[4];              /* 0xC8 */
-    int prm_int[2];         /* 0xCC */
-    float prm_float;        /* 0xD4 */
+    int prm_int[3];         /* 0xCC */
     ESP_VECTOR prm_vec[3];  /* 0xD8 */
     u8 prm_sub[4];          /* 0xFC */
     u8 field_0x100[0x2C];   /* 0x100: at least this long */

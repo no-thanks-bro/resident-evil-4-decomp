@@ -7,12 +7,15 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP12_WORK {
+    u32 num;    /* 0x00: points of the trace */
+    cEsp* line; /* 0x04: the points, newest first */
+};
+
+/* A sprite that draws a band behind it. */
 class cEsp12 : public cEsp {
 public:
-    s32 field_0x150;                 /* 0x150 */
-    cEsp* field_0x154;               /* 0x154 */
-    u8 field_0x158[0x8];             /* 0x158 */
-    /* size 0x160 or more */
+    ESP12_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
