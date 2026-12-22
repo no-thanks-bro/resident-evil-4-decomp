@@ -39,4 +39,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - System control instructions (`sync`, `ei`, `bc0f`, `cfc2 $vi29`): the inline functions of `include/eectrl.h`, nothing else (`main`'s interrupt handlers end with `ExitHandler()`). Hardware registers: `eeregs.h`; `libdma.h`, `libgraph.h` for Sony's.
 - `sd, sd, addiu 16, sw 0(sp)` on a packet pointer is an inline with one `asm` (proof: `process/parked/ps2_dma/GSWait__6PS2DMA.cpp`, MATCH with it); 20 functions have it, `tools/check_rules.py` does not allow it so far.
 - `unsigned long long` is the 128-bit type (`PUx` in a mangled name): `u128` in `types.h`; `x = 0` on it is `por; sq`.
-- Static class members without a value are common variables: just define them in the unit, the link finds their place. A `static_initialization` function without a name needs no entry in `config/symbols.csv`.
+- Static class members without a value are common variables: just define them in the unit, the link finds their place.
