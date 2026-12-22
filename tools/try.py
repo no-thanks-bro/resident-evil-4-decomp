@@ -384,7 +384,7 @@ def run_variants(a, image):
     text = open(a.src, encoding="utf-8").read() if a.src else ""
     ours, _, rest = split_spec(a.func[0])
     f = original(image).func(rest) if not rest.startswith("0x") else original(image).img.func(int(rest, 16))
-    name = ours or (f.name if f else rest)
+    name = ours or (f.name if f and (f.named or rest.startswith("0x")) else rest)
     base = os.path.dirname(cc.rel(a.src or a.variants))
     tmp = os.path.join(ROOT, "build", "variants")
     os.makedirs(tmp, exist_ok=True)

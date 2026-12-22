@@ -3,7 +3,7 @@
 One line each: `unit or symptom | the fact | from which function`. Delete a line once it is
 used up or has become an entry in `process/idioms.md`. This file merges by itself.
 
-- Compiler flags: the game never uses gp-relative access (`-G 0`), `cselib` (0x298790-0x29c800) does, 51 places: other flags.
+- Sound library `cselib` (C): all 12 units done, headers `CseApi.h` (what the game calls), `emlSe.h` (`SE_PARAM`, its flags), `emlTsb.h` (`TSB_REQUEST`). `eekernel.h`, `sif.h`, `libc.h` are read by C files too: declare there with `typedef struct X X;` and inside the `#ifdef __cplusplus` / `extern "C"`.
 - Sections: every unit has one block in `.rodata`, in the order of the units (`tools/units.py --csv`); the pieces of removed inline functions stand at the end of its `.text`.
 - Optimisation level: about 150 units of the boot ELF are `-O2`, about 90 `-O1`; list and test in `process/notes/F3_rebuild.md`. An "order" miss everywhere in a unit = the other level.
 - em10 family, enemies: `em40` is the same source built with `-O0`; its inline functions stand there as named functions (0x7db50-0x81548: Flg_on, STA_CK, cUnit::isAlive, PSVECAdd, cManager<cLight>::create ...), also those of the shared headers.

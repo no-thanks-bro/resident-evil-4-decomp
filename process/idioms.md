@@ -24,6 +24,12 @@ after that 0 (1). So they tell which inline functions stand before it in the fil
 [flow] `beq` to a block at the end that loads 0 -> test the other way round with the early return first:
 `if (type != 1) return 0.0f; return x;` (getBulletRatio)
 
+- [flow] a switch over 0, 1, 2 tests `== 1`, `== 0`, `== 2` with no `slti` between, ours has one -> the variable is unsigned (CseSetSoundMode)
+- [flow] a switch tests ranges (`slti 0x30`, `0x5A`, `0x58`) that all go to the default -> cases with the default's body, written
+  out in front of `default:`; which test comes first tells how many there are on each side (systemMeta in ealMidSeq)
+- [flow] a `return x;` out of a loop that does the same as the code behind the loop -> `break;`; it changes also how addresses
+  in the loop are made (`sym+4` from a register instead of its own `lui`) (mlRpcQueueSend)
+
 ## code
 
 - [code] `ldl/ldr` + `lw` + `lb` for a string copy, ours has `lwl/lwr` -> `strcpy((char*)p, "...")` with p a pointer to a structure of words, not `char*` (SystemMemInit)
@@ -43,6 +49,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 
 [code] a structure on the stack is used through a saved register inside a loop (`addiu/daddu $s2, $sp`), directly before it
 -> a pointer variable to it, `SET* hs = &set;`, used everywhere (CameraMotion::move)
+- [code] `memset(&x, 0, 16)` on a local is a call, ours is `por; sq` -> through a pointer: an inline `clear(X* p)` (mlSeKeyOn)
+- [code] `lw v0; jr ra; nop`, ours loads in the delay slot; the same variable loaded again in one statement -> `volatile` (mlRpcQueueGetNumVtransReq)
+- [code] `ori a, i, 0x80; or b, a, b` in a loop, ours has moved `| 0x80` out of it -> a variable of its own: `u32 track = i | 0x80;` (stopNotes)
 
 ## regs
 

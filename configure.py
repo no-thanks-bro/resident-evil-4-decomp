@@ -150,7 +150,7 @@ def second_names(m, table, sources):
 def linker_script(m, table, objs, data, provide):
     """ELF file = header, sections, then the parts that are not loaded. The output is taken out raw."""
     w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)', 'ENTRY(ENTRYPOINT)',
-         'INCLUDE asm/undefined_funcs.txt', 'INCLUDE asm/undefined_syms.txt', '_gp = 0x%X;' % m.gp]
+         'INCLUDE asm/undefined_funcs.txt', 'INCLUDE asm/undefined_syms.txt', '_gp = 0x%X;' % m.gp, 'PROVIDE(_fbss = 0x%X);' % m.sections['.sbss'][0]]
     for x in m.symbols:                             # a second name for one address
         if x.kind in ('global', 'weak') and m.section(x.addr) and m.sym_at(x.addr) != x.name:
             w.append('%s = %s;' % (x.name, m.sym_at(x.addr)))

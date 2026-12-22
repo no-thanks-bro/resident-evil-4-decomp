@@ -206,6 +206,16 @@ def asm_includes(text, seen):
     return seen
 
 
+def shift_jis(text):
+    """The Japanese strings of a source file (UTF-8, here read as latin-1) as the original had them."""
+    if text.isascii():
+        return text
+    try:
+        return text.encode("latin-1").decode("utf-8").encode("cp932").decode("latin-1")
+    except UnicodeError as e:
+        raise CompileError("text that is not Shift-JIS: %s" % e)
+
+
 def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_pre=False):
     """Compile one file. -> Result(obj = path of the object in the cache, key, cached, pre = the
     preprocessed text without line markers, deps, log, profile). Raises CompileError."""
@@ -220,6 +230,11 @@ def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_
         log = run_step(steps[0], prof, fl, rel(src), ii)
         with open(ii, encoding="latin-1", newline="") as f:
             raw = f.read().replace("\r\n", "\n")
+        sjis = shift_jis(raw)
+        if sjis != raw:
+            raw = sjis
+            with open(ii, "w", encoding="latin-1", newline="\n") as f:
+                f.write(raw)
         deps = [rel(src)]
         for m in MARK.finditer(raw):
             n = m.group(1).replace("\\\\", "\\").replace("\\", "/")

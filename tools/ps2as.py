@@ -15,6 +15,9 @@ tools/cc.py calls it as the last step of a compile.
    config/functions.csv has one for this source file, otherwise the name without the letters. The function
    that both call has the same name in every file: it gets the file's name behind it,
    `__static_initialization_and_destruction_0$map_obj`, as in config/symbols.csv.
+3. The global pointer. The assembler takes gp as 0x4000 behind the start of the object's small data (.reginfo) and
+   writes its gp-relative fields for that. They are written again for gp = 0: then a field holds the
+   plain offset, as in the other kinds of relocations.
 """
 import csv
 import functools
@@ -148,6 +151,31 @@ def run(exe, opts, src, dst):
     return log
 
 
+def plain_gp(path):
+    """gp value 0 in .reginfo; the fields against local symbols, which count from it, are changed with it."""
+    with open(path, "rb") as f:
+        b = bytearray(f.read())
+    shoff, = struct.unpack_from("<I", b, 0x20)
+    n, = struct.unpack_from("<H", b, 0x30)
+    secs = [struct.unpack_from("<10I", b, shoff + 40 * i) for i in range(n)]
+    info = [s for s in secs if s[1] == 0x70000006]
+    gp = struct.unpack_from("<I", b, info[0][4] + 20)[0] if info else 0
+    if not gp:
+        return
+    struct.pack_into("<I", b, info[0][4] + 20, 0)
+    for s in secs:
+        if s[1] != 9:
+            continue
+        for p in range(s[4], s[4] + s[5], 8):
+            off, r = struct.unpack_from("<2I", b, p)
+            bind = b[secs[s[6]][4] + 16 * (r >> 8) + 12] >> 4
+            if r & 255 == 7 and bind == 0:
+                at = secs[s[7]][4] + off
+                struct.pack_into("<H", b, at, struct.unpack_from("<H", b, at)[0] + gp & 0xFFFF)
+    with open(path, "wb") as f:
+        f.write(b)
+
+
 def main(argv):
     exe, rest = argv[0], argv[1:]
     k = rest.index("-o")
@@ -174,6 +202,7 @@ def main(argv):
         if bad:
             sys.exit("ps2as: loops too short: %s" % bad)
     log = run(exe, opts, tmp, dst)
+    plain_gp(dst)
     os.unlink(probe)
     os.unlink(tmp)
     if log:

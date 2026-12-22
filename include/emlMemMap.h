@@ -3,14 +3,17 @@
 
 #include "types.h"
 
-
+#ifdef __cplusplus
 extern "C" {
-void mlMemMapInit();
-void mlMemMapChgPage();
-void mlMemMapGetBankAddr();
-void mlMemMapGetEEA();
-void mlMemMapSetPhdAddr();
-void mlMemMapGetPhdAddr();
+#endif
+int mlMemMapInit(void* map);
+int mlMemMapChgPage(u32 page);
+u32 mlMemMapGetBankAddr(u32 bank);
+u32 mlMemMapGetEEA(int core);
+int mlMemMapSetPhdAddr(u32 bank, void* phd);
+void* mlMemMapGetPhdAddr(u32 bank);
+#ifdef __cplusplus
 }
+#endif
 
 #endif

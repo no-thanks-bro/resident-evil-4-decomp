@@ -3,10 +3,13 @@
 
 #include "types.h"
 
-
+#ifdef __cplusplus
 extern "C" {
-void mlGuidInit();
-void CreateGuid();
+#endif
+int mlGuidInit();
+u32 CreateGuid();
+#ifdef __cplusplus
 }
+#endif
 
 #endif

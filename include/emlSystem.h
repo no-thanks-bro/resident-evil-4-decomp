@@ -3,15 +3,18 @@
 
 #include "types.h"
 
-
+#ifdef __cplusplus
 extern "C" {
-void mlSysInitSoundEngine();
-void mlSysSetMono();
-void mlSysSetMasterVolume();
-void mlSysSetBankVolume();
-void mlSysSetBankFade();
-void mlSysResetMasterFade();
-void mlSysResetBankFade();
+#endif
+int mlSysInitSoundEngine(int mode);
+int mlSysSetMono(int mono);
+int mlSysSetMasterVolume(int volume);
+int mlSysSetBankVolume(int bank, int volume);
+int mlSysSetBankFade(int bank, int volume, int time);
+int mlSysResetMasterFade();
+int mlSysResetBankFade(int bank);
+#ifdef __cplusplus
 }
+#endif
 
 #endif

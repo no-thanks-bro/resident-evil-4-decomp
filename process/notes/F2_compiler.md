@@ -42,8 +42,8 @@ Every function that 1.14 matches, 1.36 matches too. The rest of the misses are s
   `__tf`, or nothing but the neighbours (46 units, all small).
 - **Modules**: `-O1`, but `em40`-`em4f` (all sixteen) `-O0`, key `opt` of `config/compiler.json`. Settled in F11: in these sixteen
   every game function sets up `$fp`, in the other 119 modules none does; all 260 `__tf…` of the others have the `-O1` form.
-- **`cselib`**: C, `-O1 -G8 -g` (3 of 8 samples match; `-O2` 1). `-G8` follows from the 51 gp-relative places, the samples alone do not
-  separate it from `-G0`. Profile `ee-gcc2.95.3-136-c`, used for `.c` files.
+- **`cselib`**: C, `-O1 -G8 -g`, settled by its 12 units, 117 functions, all in the build. `-O2 -G8` matches 28 of them, `-O1 -G0`
+  97 (without small data the 51 gp-relative places are missing); with or without `-g` is the same. Profile `ee-gcc2.95.3-136-c`.
 - **`-O3` is out**: it would put static functions into their callers (`EffGetAreaState`, `isUseOk`).
 - **`-g`**: labels at source lines, seen by the assembler's padding in front of divisions (`cPenWind::set`). 261 of
   737 `div.s` / `sqrt.s` of the game are padded, 196 of them without a branch or a branch target near.

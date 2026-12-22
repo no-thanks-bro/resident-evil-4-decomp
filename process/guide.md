@@ -24,7 +24,10 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
   So `nop; nop; div.s` in the middle of a block = a statement (line) begins there.
 - Types: `bool` is 4 bytes, `long` 8, `long long` 16, `float` constants need the `f`.
 - rtti is on; `__tf…` functions and virtual tables (`_vt$5cEm10`) come from the class.
-- `cselib` (C, a library here): the same compiler's `cc1`, `-O1 -G8 -g`, profile `ee-gcc2.95.3-136-c`.
+- `cselib` (C, a library here; all 12 units done): the same compiler's `cc1`, `-O1 -G8 -g`, profile `ee-gcc2.95.3-136-c`, used for
+  every `.c` file. Small variables are gp-relative (`.sdata`, `.sbss`); a static without a value is written at the end of the file, so
+  its uses are `lui` + `lw`, gp-relative only in a delay slot. That is the assembler's work, not a sign of `volatile`.
+- Japanese strings: write them as they are, in UTF-8; `tools/cc.py` gives them to the compiler as Shift-JIS.
 - The linker removed unused functions and second copies of inline ones; one with an odd number of
   instructions left its last word there. The build does the same (`tools/deadstrip.py`): write classes
   complete, unused inline functions included, and the leftovers come out by themselves.

@@ -3,12 +3,15 @@
 
 #include "types.h"
 
-
+#ifdef __cplusplus
 extern "C" {
-void flSpuMapInit();
-void flSpuMapChgPage();
-void flSpuMapGetBankAddr();
-void flSpuMapGetEEA();
+#endif
+int flSpuMapInit(void* map);
+int flSpuMapChgPage(u32 page);
+u32 flSpuMapGetBankAddr(u32 bank);
+u32 flSpuMapGetEEA(int core);
+#ifdef __cplusplus
 }
+#endif
 
 #endif

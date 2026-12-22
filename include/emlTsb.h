@@ -3,13 +3,62 @@
 
 #include "types.h"
 
+/* A table of sounds: which program and note, and how. A sound can have a next one. */
+enum { TSB_NONE, TSB_KEY_ON, TSB_KEY_OFF, TSB_STOP, TSB_LFO = 5, TSB_KIND_MAX = 12 };
 
+typedef struct TSB_DATA {
+    u8 kind; /* 0x00 */
+    u8 field_0x01[3];
+    u16 flag;       /* 0x04 */
+    u8 prog;        /* 0x06 */
+    u8 note;        /* 0x07 */
+    u8 attr;        /* 0x08 */
+    u8 priority;    /* 0x09 */
+    u8 id1;         /* 0x0A */
+    u8 id2;         /* 0x0B */
+    u8 vol;         /* 0x0C */
+    u8 pan;         /* 0x0D */
+    u16 pitch;      /* 0x0E */
+    u32 field_0x10; /* 0x10 */
+    u8 field_0x14;  /* 0x14 */
+    u16 next;       /* 0x16: 0xFFFF = none */
+    u16 lfo[4];     /* 0x18 */
+} TSB_DATA;
+
+typedef struct TSB_HEAD {
+    u8 field_0x00[0xC];
+    u32 num;          /* 0x0C */
+    TSB_DATA data[1]; /* 0x10 */
+} TSB_HEAD;
+
+/* What the caller adds to the values of the table */
+typedef struct TSB_REQUEST {
+    int prog;       /* 0x00 */
+    int note;       /* 0x04 */
+    int id1;        /* 0x08 */
+    int id2;        /* 0x0C */
+    int priority;   /* 0x10 */
+    int vol;        /* 0x14 */
+    int pan;        /* 0x18 */
+    int pitch;      /* 0x1C */
+    int field_0x20; /* 0x20 */
+    int field_0x24; /* 0x24 */
+    int vol_rate;   /* 0x28: percent */
+    int attr;       /* 0x2C */
+    int song_vol;   /* 0x30 */
+    int song_pan;   /* 0x34 */
+} TSB_REQUEST;
+
+#ifdef __cplusplus
 extern "C" {
-void mlTsbInit();
-void mlTsbExecServer();
-void mlTsbSetBankAddr();
-void mlTsbGetDataAddr();
-void mlTsbRequest();
+#endif
+int mlTsbInit();
+int mlTsbExecServer();
+int mlTsbSetBankAddr(int bank, void* tsb);
+TSB_DATA* mlTsbGetDataAddr(u32 bank, u32 no);
+u32 mlTsbRequest(u16 bank, u16 no, TSB_REQUEST* request);
+#ifdef __cplusplus
 }
+#endif
 
 #endif
