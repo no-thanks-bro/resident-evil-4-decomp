@@ -40,3 +40,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `sd, sd, addiu 16, sw 0(sp)` on a packet pointer is an inline with one `asm` (proof: `process/parked/ps2_dma/GSWait__6PS2DMA.cpp`, MATCH with it); 20 functions have it, `tools/check_rules.py` does not allow it so far.
 - `unsigned long long` is the 128-bit type (`PUx` in a mangled name): `u128` in `types.h`; `x = 0` on it is `por; sq`.
 - Static class members without a value are common variables: just define them in the unit, the link finds their place.
+- `ps2gl` is 0x4C0 bytes: `PS2SET` first, then projection, 8 lights (0x290), 2 colour channels (0x490): `ps2global.h`. All GX functions have their parameters now: `ps2gx.h` (types that are enums there are `u32`).
+- ps2vif1 (2), ps2_dma (1), ps2gx (4): parked with their leads in `process/parked/`; `ps2pad`, `ps2dvd` not begun.

@@ -2,6 +2,7 @@
 #define GLOBAL_H
 
 #include "types.h"
+#include "vec.h"
 
 enum STATUS_FLAG { STATUS_FLAG_0, STATUS_FLAG_0B = 0x0B, STATUS_FLAG_23 = 0x23, STATUS_FLAG_2E = 0x2E };
 enum DEBUG_FLAG { DEBUG_FLAG_0 };
@@ -14,7 +15,10 @@ struct GLOBAL_WORK {
     u32* field_0x4c;         /* 0x4C: a data file, begins with a table of offsets */
     u8 field_0x50[0x18];     /* 0x50 */
     u32 debug_flag[2];       /* 0x68: at least this long */
-    u8 field_0x70[0x7EE0];   /* 0x70 */
+    u8 field_0x70[0x50];     /* 0x70 */
+    Mtx view;                /* 0xC0 */
+    Mtx view_proj;           /* 0x100 */
+    u8 field_0x140[0x7E10];  /* 0x140 */
     u32 status_flag[4];      /* 0x7F50: at least this long */
     u8 field_0x7f60[0x3460]; /* 0x7F60 */
     /* size 0xB3C0 or less */

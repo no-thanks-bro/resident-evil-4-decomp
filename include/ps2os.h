@@ -6,7 +6,9 @@
 
 /* A loadable code module, as far as the game reads it */
 struct OSModuleHeader {
-    u8 field_0x00[0x34];
+    u8 field_0x00[0x20];
+    int bssSize; /* 0x20 */
+    u8 field_0x24[0x10];
     u32 prolog; /* 0x34 */
     u32 epilog; /* 0x38 */
 };

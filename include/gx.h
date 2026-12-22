@@ -25,13 +25,20 @@ struct OSFontHeader {
     /* size 0x24 or more */
 };
 
-struct OSModuleHeader {
-    u8 field_0x00[0x20];             /* 0x00 */
-    s32 field_0x20;                  /* 0x20 ? */
-    u8 field_0x24[0x10];             /* 0x24 */
-    s32 field_0x34;                  /* 0x34 */
-    s32 field_0x38;                  /* 0x38 ? */
-    /* size 0x3C or more */
+struct OSModuleHeader; /* ps2os.h */
+
+/* A light, as the game sets it up */
+struct _GXLightObj {
+    f32 pos[3];
+    f32 color[3]; /* 0x0C */
+    u8 field_0x18[4];
+    f32 a0; /* 0x1C: the cone */
+    f32 a1;
+    f32 a2;
+    f32 k0; /* 0x28: the distance */
+    f32 k1;
+    f32 k2;
+    f32 dir[3]; /* 0x34 */
 };
 
 struct _GXTexObj {
