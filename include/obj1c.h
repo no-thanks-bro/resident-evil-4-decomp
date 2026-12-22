@@ -7,22 +7,23 @@
 
 struct tagVec;
 
+struct OBJ1C_WORK {
+    int field_0x00;       /* 0x00 */
+    u8 field_0x04[8];     /* 0x04 */
+    int crash_time;       /* 0x0C: how long ckCrash() tells it */
+    int wave_time;        /* 0x10: until the next waves around it */
+    int splash_time;      /* 0x14: until a crash can splash again */
+    u8 field_0x18[8];     /* 0x18 */
+    Vec speed;            /* 0x20 */
+    Vec base;             /* 0x30: its place */
+    u8 core;              /* 0x40: its effects */
+    u32 motion[4];        /* 0x44: normal, crash, the same for a big one */
+};
+
+/* An island that floats on the water. */
 class cObj1c : public cObj {
 public:
-    u8 field_0x3f0[0xc];             /* 0x3F0 */
-    s32 field_0x3fc;                 /* 0x3FC */
-    u8 field_0x400[0x4];             /* 0x400 */
-    s32 field_0x404;                 /* 0x404 */
-    u8 field_0x408[0x8];             /* 0x408 */
-    Vec field_0x410;                 /* 0x410 ? */
-    u8 field_0x420[0x10];            /* 0x420 */
-    u8 field_0x430;                  /* 0x430 */
-    u8 field_0x431[0x3];             /* 0x431 */
-    s32 field_0x434;                 /* 0x434 ? */
-    s32 field_0x438;                 /* 0x438 */
-    s32 field_0x43c;                 /* 0x43C ? */
-    s32 field_0x440;                 /* 0x440 */
-    /* size 0x450 or more */
+    OBJ1C_WORK wk; /* 0x3F0 */
 
     virtual void move();
 

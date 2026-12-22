@@ -91,3 +91,7 @@ the first function with a `register` variable that is returned.
 - [code] `andi v, 0x800; sltiu v, 1; beq v, 1`, ours `sra; xori; andi` -> an inline with the flag as parameter compared with `true`:
   `bool isOff(X* p, u32 flag) { return (p->be_flag & flag) == 0; }` (ESP_IsActive)
 - [code] two `|=` on the same byte are not merged into one -> another member is set from a table between them (cEsp4c::SetFreeWork)
+- [code] a list walked with `now = obj; obj = next` has an extra register or the test as `bnel` -> `T* obj = active; while (obj) { T* now = obj; obj = (T*)obj->next; ... }`, the members themselves and not `getActiveWork()` / `getNext()` (cObjMgr::move)
+- [regs] two float registers swapped in `x * x + z * z` against a constant, in two places of a function -> one variable for both, `length = ...; if (length > 2500.0f)` (Obj1c_Slide)
+- [code] a flag test `(r_no[0] == 1 && r_no[1] == 0)` returned: `movn` -> `if (...) { return 1; } return 0;`, `sltiu` -> the expression itself (cObjBell::ckBreak)
+- [order] `li v0,1; sb; li v0,2; sb` where `setRno(1, 2, 0, 0)` loads both first -> the four `r_no[i] = ...` written out (cObj1c::setCrashBig)

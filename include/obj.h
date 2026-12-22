@@ -2,29 +2,12 @@
 #define OBJ_H
 
 #include "types.h"
+#include "libc.h"
+#include "main_mem.h"
 #include "manager.h"
 #include "model.h"
 
 class cObj;
-
-class cObjMgr : public cManager<cObj> {
-public:
-    s32 field_0x1c;                  /* 0x1C */
-    /* size 0x20 or more */
-
-    enum ID { ID_0, ID_ADA_ALLOW = 0x10, ID_ADA_BOW = 0x11 };
-
-    cObjMgr();
-    virtual void* memAlloc(u32);    // inline
-    virtual void memFree(void*);    // inline
-    virtual void memClear(void*, u32);    // inline
-    virtual void log(char*, ...);
-    virtual void destroy(cObj*);
-    virtual int construct(cObj*, u32);
-
-    int construct(cObj*, ID);
-    void move();
-};
 
 class cObj : public cModel {
 public:
@@ -34,7 +17,70 @@ public:
     cObj();
 };
 
+class cObjMgr : public cManager<cObj> {
+public:
+    int serial_no; /* 0x1C: of the next object */
+
+    enum ID {
+        ID_OBJ00,
+        ID_OBJ01,
+        ID_SCR,
+        ID_OBJ03,
+        ID_OBJ04,
+        ID_OBJ05,
+        ID_BOX,
+        ID_OBJ08 = 0x08,
+        ID_OBJ09,
+        ID_WEP_ITEM,
+        ID_WEP,
+        ID_ADA_ALLOW = 0x10,
+        ID_ADA_BOW,
+        ID_OBJ12,
+        ID_LADDER,
+        ID_BELL,
+        ID_GATLING,
+        ID_OBJ16,
+        ID_OBJ18 = 0x18,
+        ID_ITEM,
+        ID_GRENADE,
+        ID_SPEAR,
+        ID_OBJ1C,
+        ID_CHAIN,
+        ID_PILLAR = 0x1F,
+        ID_OBA_MODEL,
+        ID_ROCKET = 0x22,
+        ID_LAUNCHER,
+        ID_OBJ26 = 0x26,
+        ID_GRE_FIRE = 0x29,
+        ID_GRE_LIGHT,
+        ID_GONDOLA = 0x35,
+        ID_ROBO = 0x37,
+        ID_MISSILE,
+        ID_YAGURA,
+        ID_EGG,
+        ID_TROLLEY,
+        ID_BULL = 0x3E,
+        ID_GON = 0x40,
+        ID_OBJ41,
+        ID_BATTERY = 0x43,
+    };
+
+    cObjMgr();
+    virtual void* memAlloc(u32 bytes) { return mem_alloc(bytes, NULL, 0, true, 13, 16); }
+    virtual void memFree(void* p) { Mem_free(p); }
+    virtual void memClear(void* p, u32 bytes) { memset(p, 0, bytes); }
+    virtual void log(char* format, ...);
+    virtual void destroy(cObj*);
+    virtual int construct(cObj*, u32);
+
+    int construct(cObj*, ID);
+    void move();
+};
+
 extern cObjMgr ObjMgr;
+extern cObjMgr ScrMgr; /* the moving parts of the room */
 extern void (*ObjInitFunc[])(cObj*);    // by cObjMgr::ID
+
+void ObjInitLight(cObj* obj);
 
 #endif

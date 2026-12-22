@@ -8,7 +8,18 @@
 enum SYSTEM_FLAG { SYSTEM_FLAG_0, SYSTEM_FLAG_01, SYSTEM_FLAG_0C = 0x0C, SYSTEM_FLAG_12 = 0x12, SYSTEM_FLAG_17 = 0x17 };
 enum DISP_FLAG { DISP_FLAG_0, DISP_FLAG_13 = 0x13 };
 enum STOP_FLAG { STOP_FLAG_0, STOP_FLAG_14 = 0x14, STOP_FLAG_17 = 0x17 };
-enum STATUS_FLAG { STATUS_FLAG_0, STATUS_FLAG_03 = 0x03, STATUS_FLAG_0A = 0x0A, STATUS_FLAG_0B = 0x0B, STATUS_FLAG_11 = 0x11, STATUS_FLAG_23 = 0x23, STATUS_FLAG_2E = 0x2E };
+enum STATUS_FLAG {
+    STATUS_FLAG_0,
+    STATUS_FLAG_03 = 0x03,
+    STATUS_FLAG_08 = 0x08,
+    STATUS_FLAG_0A = 0x0A,
+    STATUS_FLAG_0B = 0x0B,
+    STATUS_FLAG_11 = 0x11,
+    STATUS_FLAG_22 = 0x22,
+    STATUS_FLAG_23 = 0x23,
+    STATUS_FLAG_2C = 0x2C,
+    STATUS_FLAG_2E = 0x2E
+};
 enum DEBUG_FLAG { DEBUG_FLAG_0 };
 
 /* The state of the game that all files share. */
@@ -30,7 +41,12 @@ struct GLOBAL_WORK {
     u8 field_0x1c0[4];       /* 0x1C0 */
     u32 stop_flag[1];        /* 0x1C4 */
     u32 room_flag[4];        /* 0x1C8: at least this long */
-    u8 field_0x1d8[0x7CC8];  /* 0x1D8 */
+    u8 field_0x1d8[0x7C58];  /* 0x1D8 */
+    Vec sound_pos;           /* 0x7E30: where the enemies hear a sound from */
+    u8 sound_kind;           /* 0x7E40 */
+    u8 field_0x7e41[0x3F];   /* 0x7E41 */
+    Vec field_0x7e80;        /* 0x7E80 */
+    u8 field_0x7e90[0x10];   /* 0x7E90 */
     Vec pl_pos;              /* 0x7EA0 */
     u8 field_0x7eb0[8];      /* 0x7EB0 */
     union {
@@ -50,7 +66,12 @@ struct GLOBAL_WORK {
     };
     u8 field_0x7ed4;         /* 0x7ED4 */
     s8 em_list_no;           /* 0x7ED5: the list of enemies in em_list */
-    u8 field_0x7ed6[0x7A];   /* 0x7ED6 */
+    u8 field_0x7ed6[0xC];    /* 0x7ED6 */
+    u8 field_0x7ee2;         /* 0x7EE2: the weapon */
+    u8 field_0x7ee3;         /* 0x7EE3: 1 = the other model of the weapon */
+    u8 field_0x7ee4[0x8];    /* 0x7EE4 */
+    u8 field_0x7eec;         /* 0x7EEC: how fast the weapon reloads, 0 to 2 */
+    u8 field_0x7eed[0x63];   /* 0x7EED */
     u32 status_flag[4];      /* 0x7F50: at least this long */
     u8 field_0x7f60[0x2A0];  /* 0x7F60 */
     u32 scenario_flag[2];    /* 0x8200: at least this long */

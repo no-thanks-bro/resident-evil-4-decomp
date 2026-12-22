@@ -209,15 +209,29 @@ def main(argv):
     put(text)
     log = run(exe, opts + ["-L"], tmp, probe)
     todo = {}
-    for labels, num, length, nops, need in loops(probe):
-        if length == MIN + 1 and nops > need:
-            own = [x for x in labels if re.search(r"(?m)^\s*b\w*\s[^\n]*%s\s*$" % re.escape(x), text)]
-            if len(own) != 1:
-                sys.exit("ps2as: a short loop with the labels %s" % labels)
-            todo[own[0], num] = nops - 1
-    if todo:
-        put("\n".join(shorten(text.split("\n"), todo)))
+    while True:
+        found = loops(probe)
+        # A nop of `.align` inside the loop was counted with the others: then the branch misses its label. One less.
+        hit = {(q, x[1]) for x in found for q in x[0]}
+        lost = [k for k in todo if k not in hit]
+        for k in lost:
+            todo[k] -= 1
+            if todo[k] < 0:
+                sys.exit("ps2as: a branch that misses its label: %s" % (k,))
+        new = {}
+        for labels, num, length, nops, need in [] if lost else found:
+            if length == MIN + 1 and nops > need:
+                own = [x for x in labels if re.search(r"(?m)^\s*b\w*\s[^\n]*%s\s*$" % re.escape(x), text)]
+                if len(own) != 1:
+                    sys.exit("ps2as: a short loop with the labels %s" % labels)
+                if (own[0], num) not in todo:
+                    new[own[0], num] = nops - 1
+        if not lost and not new:                          # a shorter loop can make the one around it too short
+            break
+        todo.update(new)
+        put("\n".join(shorten(text.split("\n"), dict(todo))))
         log = run(exe, opts + ["-L"], tmp, probe)
+    if todo:
         bad = [x for x in loops(probe) if x[2] < MIN]
         if bad:
             sys.exit("ps2as: loops too short: %s" % bad)

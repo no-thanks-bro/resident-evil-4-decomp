@@ -249,7 +249,9 @@ public:
     Vec field_0x150;                 /* 0x150 ? */
     u8 field_0x160[0x50];            /* 0x160 */
     s32 field_0x1b0;                 /* 0x1B0 ? */
-    u8 field_0x1b4[0xbc];            /* 0x1B4 */
+    u8 field_0x1b4[0x2c];            /* 0x1B4 */
+    Vec field_0x1e0;                 /* 0x1E0 */
+    u8 field_0x1f0[0x80];            /* 0x1F0 */
     /* size 0x270 */
 
     cParts();
