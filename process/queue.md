@@ -18,7 +18,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F9 | done | F2 | how the vector-unit code was written |
 | F10 | done | F2 | the class map |
 | F11 | lane 4 | F4, F6 | modules partly in C++ |
-| M1 | lane 1 | F9 | the math units; the second progress number |
+| M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
 | M3 | done | F6 | the PS2 system units |
 
@@ -41,13 +41,6 @@ Done: one module file with some functions in C++ and the rest `INCLUDE_ASM`, lan
 to turn a module file into C++ in `process/guide.md`.
 
 
-
-### Part M1: the math units
-`ps2mtx` (23 functions), `math` (22), `sub` (24), `geometry` (4), `rnd` (6), all `-O2`: many units call them and use
-their inlines, so they come first. Find the `ABSF` form (`Vu0Cosf`, `Vu0Atan2f`). First of all a small thing: the
-line `apart:` of `tools/progress.py` also appears in the landing line and in `README.md` (`tools/land.sh`,
-`tools/progress_svg.py`), with a plain sentence that these functions are vector assembly in the original too and
-are not part of the main number. The main number and its total stay as they are.
 
 ## Gate before the mass work
 
@@ -72,7 +65,7 @@ parked and the unit goes on.
 | C7 | lane 8 | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
 | C8 | lane 10 | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
-| C10 | open | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
+| C10 | lane 1 | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
 | C11 | open | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | lane 2 | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 | C13 | lane 6 | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
