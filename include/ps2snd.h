@@ -5,6 +5,18 @@
 
 class cModel;
 struct tagVec;
+struct SE_AT;
+struct SE_AT_FILE;
+
+/* The state of the sound */
+struct SND_WORK {
+    u8 field_0x00[0x94];
+    SE_AT_FILE* se_at_file; /* 0x94: the sounds of places in the room */
+    SE_AT* se_at;           /* 0x98 */
+    /* size 0xDF0 or less */
+};
+
+extern SND_WORK Snd;
 
 int SndGetBgmVol(u16, u16);
 int SndSeqVolCalc(s8, s8, int);

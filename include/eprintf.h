@@ -3,6 +3,8 @@
 
 #include "types.h"
 
-int eprintf(int, int, u8, int, const char*, ...);
+extern int eprintf_init;
+
+void eprintf(int, int, u8, int, const char*, ...);
 
 #endif

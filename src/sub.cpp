@@ -174,8 +174,8 @@ int GetScreenPos(Vec pos, Vec* out)
     CameraCurrentProjection();
     GXGetProjectionv(projection);
     GXGetViewportv(viewport);
-    GXProject(pos.x, pos.y, pos.z, pG->view, projection, viewport, &out->x, &out->y, &out->z);
-    PSMTXMultVec(pG->view, &pos, &v);
+    GXProject(pos.x, pos.y, pos.z, pG->camera.view, projection, viewport, &out->x, &out->y, &out->z);
+    PSMTXMultVec(pG->camera.view, &pos, &v);
     return v.z < -0.0f ? 1 : 0;
 }
 

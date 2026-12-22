@@ -3,19 +3,17 @@
 
 #include "types.h"
 
+/* A curve of one value, piece by piece between points. */
 struct _HERMITE_1_POINT {
-    s32 field_0x00;                  /* 0x00 ? */
-    float field_0x04;                /* 0x04 */
-    float field_0x08;                /* 0x08 */
-    float field_0x0c;                /* 0x0C */
-    /* size 0x10 or more */
+    float time;    /* 0x0 */
+    float value;   /* 0x4 */
+    float out_tan; /* 0x8 */
+    float in_tan;  /* 0xC */
 };
 
 struct HERMITE_1_PTR {
-    _HERMITE_1_POINT field_0x00;     /* 0x00 */
-    u8 field_0x10[0x4];              /* 0x10 */
-    float field_0x14;                /* 0x14 ? */
-    /* size 0x18 or more */
+    int num;
+    _HERMITE_1_POINT point[1]; /* 0x4 */
 };
 
 int Hermite_1CurveRight(HERMITE_1_PTR*, float);

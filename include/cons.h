@@ -4,6 +4,6 @@
 #include "types.h"
 
 int ConsInitRoom(u32);
-int ConsGetRoomValue(u32);
+u32 ConsGetRoomValue(u32);
 
 #endif

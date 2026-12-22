@@ -60,7 +60,7 @@ start,unit,name_from,start_from,opt
 0x1aa068,cam_motion,guess,weak,2
 0x1aa570,cam_qfps,guess,weak,1
 0x1ac808,camera,guess,names,2
-0x1ad778,cdataswap,guess,leftovers,2?
+0x1ad778,cdataswap,guess,leftovers,2
 0x1adb10,cockpit,guess,names,1
 0x1b0950,ctrl,symbol,names,2
 0x1b11a0,datactrl,symbol,init,2
@@ -85,7 +85,7 @@ start,unit,name_from,start_from,opt
 0x1e4438,em_torch,guess,weak,2
 0x1e5660,em_tree,guess,weak,2
 0x1e73e0,em_window,guess,weak,2
-0x1e9ab8,eprintf,symbol,weak,2?
+0x1e9ab8,eprintf,symbol,weak,2
 0x1e9c78,esp,guess,init,2?
 0x1e9da0,esp_array,guess,constants,2
 0x1eac20,esp_call,guess,leftovers,2
@@ -120,10 +120,10 @@ start,unit,name_from,start_from,opt
 0x217118,flr_at,guess,weak,2
 0x217480,game,path,leftovers,2
 0x21bad8,geometry,guess,weak,2?
-0x21bf90,hermite,guess,leftovers,2?
+0x21bf90,hermite,guess,leftovers,2
 0x21c238,id_sys,guess,constants,1
 0x220250,id_tex,guess,constants,1
-0x2213f8,item_model,guess,names,2?
+0x2213f8,item_model,guess,names,2
 0x2216a0,libgpu,guess,names,2?
 0x221808,light,symbol,names,2
 0x226c48,light01,guess,init,2
@@ -184,7 +184,7 @@ start,unit,name_from,start_from,opt
 0x270328,sce_com,path,leftovers,2
 0x2740d8,sce_sys,symbol,weak,2
 0x275150,scr_smd,guess,init,2
-0x276020,se_at,guess,weak,2?
+0x276020,se_at,guess,weak,2
 0x276348,shape,guess,leftovers,2?
 0x2769a0,stage,path,names,2
 0x277468,sub,guess,leftovers,2
@@ -198,8 +198,8 @@ start,unit,name_from,start_from,opt
 0x281db8,at_eff_info,guess,names,2?
 0x281e70,cinesco,guess,names,2?
 0x2822d0,cloth,symbol,constants,2
-0x2834d0,cons,guess,init,2?
-0x283590,data_swap,guess,leftovers,2?
+0x2834d0,cons,guess,init,2
+0x283590,data_swap,guess,leftovers,2
 0x283700,em_obj,guess,leftovers,2?
 0x283ba0,esp00,guess,constants,2
 0x283c98,esp01,guess,weak,2

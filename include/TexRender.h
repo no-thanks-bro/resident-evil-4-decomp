@@ -4,8 +4,6 @@
 #include "types.h"
 #include "vec.h"
 
-class TexRenderMng;
-
 enum RTX_REPTYPE { RTX_REPTYPE_0 };
 
 class TexRenderMng {

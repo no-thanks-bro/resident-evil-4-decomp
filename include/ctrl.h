@@ -2,30 +2,33 @@
 #define CTRL_H
 
 #include "types.h"
+#include "libc.h"
+#include "main_mem.h"
 #include "manager.h"
 #include "unit.h"
 
-class cCtrl;
-
-class cCtrlMgr : public cManager<cCtrl> {
-public:
-    cCtrlMgr();
-    virtual void* memAlloc(u32);    // inline
-    virtual void memFree(void*);    // inline
-    virtual void memClear(void*, u32);    // inline
-    virtual int construct(cCtrl*, u32);
-
-    void move();
-};
-
+/* Something that runs in the background and that several models share. */
 class cCtrl : public cUnit {
 public:
     u8 id;             /* 0x0C */
     u8 field_0x0d[7];  /* 0x0D */
     u8 work[0x200];    /* 0x14: for the functions of this kind */
 
+    cCtrl() { be_flag = 1; }
     virtual void move();
     virtual void trans();
+};
+
+/* All of them. */
+class cCtrlMgr : public cManager<cCtrl> {
+public:
+    cCtrlMgr();
+    virtual void* memAlloc(u32 bytes) { return mem_alloc(bytes, NULL, 0, true, 13, 16); }
+    virtual void memFree(void* p) { Mem_free(p); }
+    virtual void memClear(void* p, u32 bytes) { memset(p, 0, bytes); }
+    virtual int construct(cCtrl*, u32);
+
+    void move();
 };
 
 class cCtrl00 : public cCtrl {

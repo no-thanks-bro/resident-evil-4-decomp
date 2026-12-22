@@ -3,13 +3,15 @@
 
 #include "types.h"
 
+/* The models of the items: a model and its textures for each item number. */
 class cItmSys {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
-    s32 field_0x08;                  /* 0x08 ? */
-    s32 field_0x0c;                  /* 0x0C ? */
-    /* size 0x10 or more */
+    struct ITM_WORK {
+        u32 bin;
+        u32 tpl;
+    };
+
+    ITM_WORK work[256]; /* 0x000 */
 
     void WorkClear();
     void Init();

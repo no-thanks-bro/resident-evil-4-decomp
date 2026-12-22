@@ -9,7 +9,8 @@ struct tagVec;
 
 struct CAMERA {
     Mtx field_0x00;       /* 0x00 */
-    u8 field_0x40[0x80];  /* 0x40 */
+    Mtx view;             /* 0x40 */
+    Mtx view_proj;        /* 0x80 */
     Vec up;               /* 0xC0 */
     Vec field_0xd0;       /* 0xD0 */
     Vec field_0xe0;       /* 0xE0 */

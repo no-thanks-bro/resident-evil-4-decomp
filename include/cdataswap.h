@@ -5,15 +5,13 @@
 #include "vec.h"
 
 class cModel;
-struct tagVec;
 
 class cDataSwap {
 public:
-    s32 field_0x00;                  /* 0x00 ? */
-    s32 field_0x04;                  /* 0x04 ? */
-    s32 field_0x08;                  /* 0x08 ? */
-    s32 field_0x0c;                  /* 0x0C ? */
-    /* size 0x10 or more */
+    u32 field_0x00;
+    u32 field_0x04;
+    u32 field_0x08;
+    u32 field_0x0c;
 
     cDataSwap();
 
@@ -22,18 +20,15 @@ public:
     void SwapIn();
 };
 
+/* A place and a direction that the motion of a model starts from: the model comes there in some frames. */
 class cMotBase {
 public:
-    cModel* field_0x00;              /* 0x00 */
-    u8 field_0x04[0xc];              /* 0x04 */
-    Vec field_0x10;                  /* 0x10 */
-    Vec field_0x20;                  /* 0x20 */
-    Vec field_0x30;                  /* 0x30 */
-    u8 field_0x40[0x4];              /* 0x40 */
-    float field_0x44;                /* 0x44 ? */
-    u8 field_0x48[0x8];              /* 0x48 */
-    u8 field_0x50;                   /* 0x50 */
-    /* size 0x60 */
+    cModel* model;
+    Vec pos;      /* 0x10 */
+    Vec ang;      /* 0x20 */
+    Vec old_pos;  /* 0x30: the model after the last frame */
+    Vec old_ang;  /* 0x40 */
+    u8 count;     /* 0x50: frames that are left, 0 = it is there, 0xFF = not in use */
 
     cMotBase();
 

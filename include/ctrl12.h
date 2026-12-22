@@ -6,9 +6,11 @@
 
 class cCtrl;
 
-enum CTRL12_ID { CTRL12_ID_0 };
+class TexRenderMng;
 
-enum CTRL12_ID_CNT { CTRL12_ID_CNT_0 };
+enum CTRL12_ID { CTRL12_ID_0, CTRL12_ID_NUM = 13 };
+
+enum CTRL12_ID_CNT { CTRL12_ID_CNT_0, CTRL12_ID_CNT_NUM = 6 };
 
 class cCtrl12 : public cCtrl {
 public:
@@ -20,7 +22,7 @@ void Ctrl12Set(cCtrl*, CTRL12_ID, short);
 int Ctrl12Ck(cCtrl*, CTRL12_ID);
 void Ctrl12CntAdd(cCtrl*, CTRL12_ID_CNT, int);
 int Ctrl12CntCk(cCtrl*, CTRL12_ID_CNT, u32);
-int Ctrl12GetTexRenderEm2b(cCtrl*);
-int Ctrl12GetTexRenderEm2c(cCtrl*);
+TexRenderMng* Ctrl12GetTexRenderEm2b(cCtrl*);
+TexRenderMng* Ctrl12GetTexRenderEm2c(cCtrl*);
 
 #endif

@@ -13,11 +13,12 @@ struct EMD_READ_SET {
     /* size 0x8 or more */
 };
 
+/* A module that is loaded */
 struct MODULE_DAT {
     u8 field_0x00[0x80];             /* 0x00 */
     u16 field_0x80;                  /* 0x80 */
     u16 field_0x82;                  /* 0x82 */
-    void* field_0x84;                /* 0x84 ? */
+    u32* data;                       /* 0x84: its data file */
     OSModuleHeader* field_0x88;      /* 0x88 */
     s32 field_0x8c;                  /* 0x8C */
     s32 field_0x90;                  /* 0x90 ? */

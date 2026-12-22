@@ -319,7 +319,7 @@ void GXSetProjection(f32 (*mtx)[4], int type)
         ps2gl.proj[3][2] = mtx[3][2];
         ps2gl.proj[3][3] = 1.0f;
     }
-    PSMTXConcat(ps2gl.proj, pG->view, ps2gl.view_proj);
+    PSMTXConcat(ps2gl.proj, pG->camera.view, ps2gl.view_proj);
 }
 
 void GXLoadTexMtxImm(f32 (*)[4], u32, u32)
@@ -343,7 +343,7 @@ void GXProject(f32 x, f32 y, f32 z, f32 (*mtx)[4], f32* proj, f32* viewport, f32
     Mtx m;
     Vec v;
 
-    PSMTXConcat(pG->view_proj, mtx, m);
+    PSMTXConcat(pG->camera.view_proj, mtx, m);
     v.x = x;
     v.y = y;
     v.z = z;

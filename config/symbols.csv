@@ -82,3 +82,14 @@ main,0x13c1b8,Obj26_MatCalc__FP6cObj26
 main,0x1515d8,Yagura_Move__FP10cObjYagura
 main,0x2f2818,Obj26_move_tbl
 main,0x2f2a58,Yagura_move_tbl
+main,0x283590,getEmEffNo__FUc
+main,0x425a84,pItmSys
+main,0x457730,pRoom
+main,0x32abc8,cons_tbl
+main,0x424c28,FlrSys
+main,0x328448,rnd_tbl
+main,0x261dd0,quakeCalc__Fv
+main,0x261e90,quakeCamera__Fv
+main,0x322bd0,back_color
+main,0x1e9b48,setWork__FP12EPRINTF_WORKiiUiiUi
+main,0x1e9b60,print__FP12EPRINTF_WORKiiPCcPc

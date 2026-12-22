@@ -1,0 +1,16 @@
+#include "area.h"
+#include "include_asm.h"
+
+INCLUDE_ASM(AreaHitCheck__FP13AREA_HIT_DATAPC6tagVec);
+
+INCLUDE_ASM(func_0019DD08);
+
+INCLUDE_ASM(func_0019DE08);
+
+INCLUDE_ASM(AreaViewCheck__FP13AREA_HIT_DATAP16tagGEOM_CONE_REV);
+
+INCLUDE_ASM(AreaGetCenterPos__FR6tagVecRC13AREA_HIT_DATA);
+
+INCLUDE_ASM(AreaGetInsidePos__FR6tagVecRC13AREA_HIT_DATA);
+
+INCLUDE_ASM(AreaDataInit__FP13AREA_HIT_DATAP6tagVecffUc);
