@@ -2,6 +2,7 @@
 #include "eekernel.h"
 #include "libdma.h"
 #include "libgraph.h"
+#include "new.h"
 
 struct CLEAR_PACKET {
     sceGifTag tag;
