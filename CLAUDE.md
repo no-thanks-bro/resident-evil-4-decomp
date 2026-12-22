@@ -51,7 +51,10 @@ teach that changes the next one? Is there a better tool, order or instruction?
 - **Honest source.** Code is written the way a programmer would have written it. If only an
   unnatural form matches, it is marked `/* FAKE: why */`; the number of such places is
   reported with the progress. Asm is never pasted into C to count as done
-  (`tools/check_rules.py`).
+  (`tools/check_rules.py`). Exception, allowed by the user on 2026-12-22: six small helpers that the
+  original programmers wrote in assembly themselves (angle limit, absolute value as function and as macro,
+  square root, matrix clear, packet quadword), each with its exact text fixed in the checker, with
+  real C++ around them. Any further one of ordinary instructions needs a new yes from the user.
 
 ## 5. From scratch
 

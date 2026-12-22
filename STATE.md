@@ -1,7 +1,7 @@
 # State
 
 **Where we are: 0.979% in matching C/C++ (326 functions, 2026-12-22 late evening). F1-F7, F9, F10 done,
-`cselib` complete. Running: `process/queue.md`, C10, C12, C1, F11, C5, C13, F8, C7, C4, C8 in lanes 1 to 10. Then
+`cselib` complete. Running: `process/queue.md`, C10, C12, C1, F11, C5, C13, F8, C7, C4, C8, A1 in lanes 1 to 11. Then
 the open parts of phase 1, and the module files as soon as F8 has shown what a near-copy costs.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -43,13 +43,11 @@ the open parts of phase 1, and the module files as soon as F8 has shown what a n
   used inline assembly helpers. Allowed only as small named helpers (`include/vu0math.h`,
   `vu0packet.h`; 11 of them explain 929 of 969 such functions). 12 functions that are nothing
   else are in neither side of the main number, but reported apart: asm never counts as done.
-- **Open question to the user (asked 2026-12-22): asm helpers with ordinary instructions.** The original
-  had them beyond doubt: `LIMIT_ANGLE` (`addi` stands 133 times in the boot ELF's game code against
-  53,149 `addiu`, 127 of them its line `addi $10, $0, -2`; a named function in em40), `ABSF`, `sqrt.s`,
-  `MTXClear`; very probably the packet helper `sd, sd, addiu` (20 functions). Until a yes the
-  checker stays as it is, and such functions are parked as matching text (`process/parked/`),
-  uncounted. After a yes: exact text of each helper in `check_rules.py`, as for `include/eectrl.h`
-  (five system control helpers), the rule into `CLAUDE.md`, then unpark.
+- **Six asm helpers with ordinary instructions are allowed** (user, 2026-12-22; `CLAUDE.md` §4), because
+  the original had them: `LIMIT_ANGLE` (certain: `addi` stands 133 times in the boot ELF's game code
+  against 53,149 `addiu`, 127 of them its line; a named function in em40), `ABSF`, the `abs.s` macro,
+  `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
+  A seventh needs the user's yes: park the function as matching text and put the question in the report.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
 ## Approvals by the user
@@ -58,6 +56,7 @@ the open parts of phase 1, and the module files as soon as F8 has shown what a n
 | --- | --- |
 | Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | yes, 2026-12-22 |
 | `decomp-permuter` (public tool, for nearly finished functions only) | yes, 2026-12-22 (`simonlindholm/decomp-permuter`) |
+| Six asm helpers of the original, exact text fixed in the checker | yes, 2026-12-22; no others |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
 ## Tools

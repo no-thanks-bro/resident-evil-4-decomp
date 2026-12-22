@@ -18,6 +18,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F9 | done | F2 | how the vector-unit code was written |
 | F10 | done | F2 | the class map |
 | F11 | lane 4 | F4, F6 | modules partly in C++ |
+| A1 | lane 11 | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
 | M3 | done | F6 | the PS2 system units |
@@ -41,6 +42,15 @@ Done: one module file with some functions in C++ and the rest `INCLUDE_ASM`, lan
 to turn a module file into C++ in `process/guide.md`.
 
 
+
+### Part A1: the six allowed asm helpers
+`CLAUDE.md` §4, `STATE.md` "Decisions". Text in `process/parked/math/fpu_5.cpp`, `process/parked/ps2mtx/all_24.cpp`,
+`process/parked/ps2_dma/GSWait__6PS2DMA.cpp`. (1) `tools/check_rules.py`: these six by name, file and exact text, as
+`CONTROL` does for `include/eectrl.h`; everything else stays as strict as it is; tests in `tools/selftest.py`: each of
+the six passes, the same with one changed instruction fails, a seventh fails. (2) The helpers in their
+headers, the parked functions of `math`, `sub`, `ps2mtx`, `ps2_dma` into `src/`. Land (1) and (2) together and
+at once: other lanes wait for them. (3) `process/leads.md`: replace the two "NOT allowed" lines by how to use the
+helpers; the other parked functions they solve (`process/parked/`), in units no lane works on.
 
 ## Gate before the mass work
 
