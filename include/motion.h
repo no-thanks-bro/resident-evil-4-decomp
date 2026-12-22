@@ -83,4 +83,7 @@ int MotionGetState(cModel*);
 int HermiteInterpolation(_HERMITE_SET*, float*, u16*, bool);
 int Fcc_next_axis_addr(u8, u16);
 
+/* How far a sequence is, 0 to 255. */
+#define MotionFrame255(info) ((u8)((info)->field_0xd4 * 255.0f / (info)->field_0xdc))
+
 #endif

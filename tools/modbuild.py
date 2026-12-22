@@ -69,9 +69,11 @@ def image_end(module):
 def tables(_memo={}):
     """{module: [row]} in the order of the table."""
     if not _memo and os.path.exists(TABLE):
+        t = {}
         with open(TABLE, newline='', encoding='utf-8') as f:
             for r in csv.DictReader(f):
-                _memo.setdefault(r['image'], []).append(r)
+                t.setdefault(r['image'], []).append(r)
+        _memo.update(t)         # in one step: several threads ask for it
     return _memo
 
 

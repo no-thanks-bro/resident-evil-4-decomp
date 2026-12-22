@@ -115,3 +115,6 @@ the first function with a `register` variable that is returned.
 - A static number read again after a store into a member: `u32& num = tbl_num;` at the top (GetTexRenderMgr). A struct around it would match too but is aligned to 8 in .bss.
 - `x >= N` tests with products: no variables for the differences, the whole expression each time, `||` (areaHitSquare). `andi` behind the `sb` of the same value: `switch (data->type)`, not the parameter (AreaDataInit).
 - [flow] `li v1,4` / `bnez` / `li v1,5` where ours always makes `movn`: the choice stands in an inline function with a small return type and two `return`s, `inline char f(p) { if (!x) return 5; return 4; }` (AdaBow_ready00).
+
+[regs] `-O0` matches, at `-O1` only the saved registers are dealt out in another order -> one variable that is used in two branches is two, each declared
+in its own block (`bool hit = true;` in both); they share one stack place at `-O0`, so nothing shows there (Em10_R1_3D, 3F)
