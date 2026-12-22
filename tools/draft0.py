@@ -238,6 +238,17 @@ def opened(t):
             del ls[i + 1:i + 3]
             continue
         inside = any(re.match(r'\s{0,%d}switch ' % max(len(m[1]) - 1, 0), x) for x in ls[:i])
+        end = next(k for k in range(i + 3, len(ls)) if ls[k] == m[1] + '}')
+        if any(x.strip() not in ('', '}') for x in ls[end + 1:]):
+            # code follows the chain: the empty branch only skips the others
+            if m[2]:
+                i += 2
+                continue
+            cond = ' || '.join('(%s %s %s)' % (x[1], flip[x[2]], x[3]) for x in terms) if all(terms) else '!(%s)' % m[3]
+            ls[i:end + 1] = ['%sif (%s) {' % (m[1], cond), m[1] + '    ' + n[2] + '{'] + \
+                ['    ' + x if x.strip() else x for x in ls[i + 3:end]] + [m[1] + '    }', m[1] + '}']
+            i += 1
+            continue
         ls[i + 1] = m[1] + '    ' + ('break;' if inside else 'return;')
         if m[2]:
             i += 2

@@ -702,7 +702,141 @@ void cEm10::setNoSuspend(int flag)
 
 INCLUDE_ASM(Em10DamageCk__FP5cEm10); HAS_SWITCH(Em10DamageCk__FP5cEm10)
 
-INCLUDE_ASM(Em10DmgSet_00__FP5cEm10);
+void Em10DmgSet_00(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare = em->dmg_info.yarare;
+
+    em->dmg_info.set(0, 8);
+    if ((yarare->field_0x2e == 5 || yarare->field_0x2e == 0x25) && wk->parasite) {
+        SndCall(8, 0x83, &em->pos, em->id, 0, em);
+    } else {
+        SndCall(8, 0xC, &em->pos, em->id, 0, em);
+    }
+    if (em->dmg_info.kind == 0x25) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0x12;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    Em10HitEffSet(em);
+    if (wk->field_0x3c6 != 0) {
+        wk->field_0x390 = 0x78;
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xB;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x4000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xC;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x20000) {
+        if (em->hp > 0 && em->field_0x11d == 0x16) {
+            return;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 5;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000) {
+        if (em->hp > 0 && em->field_0x11d == 0x16) {
+            return;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000000) {
+        if (em->hp > 0 && em->field_0x11d == 0x16) {
+            return;
+        }
+        if (em->hp <= 0) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x100000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x40000000) {
+        if (pG->field_0x7eea == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0x13;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        return;
+    }
+    if (em->hp <= 0) {
+        Em10HeadBreak(em, 0, 0);
+        if (wk->flag & 0x40) {
+            if (yarare->field_0x2e == 0x13 || yarare->field_0x2e == 0x17 || yarare->field_0x2e == 0x14 || yarare->field_0x2e == 0x18) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 3;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        return;
+    }
+    if (wk->flag & 8) {
+        wk->field_0x3be = 0;
+        return;
+    }
+    if (wk->flag & 0x10) {
+        wk->field_0x3be = 0;
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xA;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->dmg_info.kind == 0x24) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (pG->field_0x7eea == 5) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0x13;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    em->r_no[0] = 2;
+    em->r_no[1] = 4;
+    em->r_no[2] = 0;
+    em->r_no[3] = 1;
+}
 
 INCLUDE_ASM(Em10DmgSet_01__FP5cEm10);
 
@@ -710,9 +844,352 @@ INCLUDE_ASM(Em10DmgSet_02__FP5cEm10);
 
 INCLUDE_ASM(Em10DmgSet_03__FP5cEm10);
 
-INCLUDE_ASM(Em10DmgSet_04__FP5cEm10);
+void Em10DmgSet_04(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
 
-INCLUDE_ASM(Em10DmgSet_05__FP5cEm10);
+    em->dmg_info.time = 1;
+    yarare = em->dmg_info.yarare;
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        return;
+    }
+    if (em->field_0x4bd == 0x19) {
+        return;
+    }
+    if (wk->gatling) {
+        return;
+    }
+    if (wk->shield) {
+        return;
+    }
+    if (wk->parasite || wk->parasite_em) {
+        em->hp = 0;
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        Em10MercPointSet(em);
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x56, 0, 0, em, NULL);
+        Em10ParasiteLost(em, 0, 0);
+        if (wk->flag & 0x10) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (Em10DownAngSet(em)) {
+            return;
+        }
+        if (wk->field_0x3c6 != 0) {
+            wk->field_0x390 = 0x78;
+            em->r_no[0] = 2;
+            em->r_no[1] = 0xB;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x4000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0xC;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x20000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 5;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x10000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 6;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x10000000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x100000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        em->r_no[0] = 3;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->field_0x3c6 != 0) {
+        wk->field_0x390 = 0x78;
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xB;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x4000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xC;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x20000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 5;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000000) {
+        if (em->hp <= 0) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x100000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->hp <= 0) {
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        Em10MercPointSet(em);
+        if (wk->flag & 0x10) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (Em10DownAngSet(em)) {
+            return;
+        }
+        em->r_no[0] = 3;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 8) {
+        wk->field_0x3be = 0;
+        return;
+    }
+    if (wk->flag & 0x10) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xA;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (Em10DownAngSet(em)) {
+        return;
+    }
+    em->r_no[0] = 2;
+    em->r_no[1] = 0xD;
+    em->r_no[2] = 0;
+    em->r_no[3] = 0;
+    return;
+}
+
+void Em10DmgSet_05(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
+
+    em->dmg_info.time = 1;
+    yarare = em->dmg_info.yarare;
+    if (wk->parasite || wk->parasite_em) {
+        em->hp = 0;
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        Em10MercPointSet(em);
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x56, 0, 0, em, NULL);
+        Em10ParasiteLost(em, 0, 0);
+        if (wk->flag & 0x10) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (Em10DownAngSet(em)) {
+            return;
+        }
+        if (wk->field_0x3c6 != 0) {
+            wk->field_0x390 = 0x78;
+            em->r_no[0] = 2;
+            em->r_no[1] = 0xB;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x4000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0xC;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x20000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 5;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x10000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 6;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x10000000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x100000) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        em->r_no[0] = 3;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->field_0x3c6 != 0) {
+        wk->field_0x390 = 0x78;
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xB;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x4000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xC;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x20000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 5;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000000) {
+        if (em->hp <= 0) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x100000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->hp <= 0) {
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        Em10MercPointSet(em);
+        if (wk->flag & 0x10) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (Em10DownAngSet(em)) {
+            return;
+        }
+        em->r_no[0] = 3;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        Em10BloodSet(em, 0);
+        if (Em10DownAngSet(em)) {
+            return;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 9;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 8) {
+        wk->field_0x3be = 0;
+        return;
+    }
+    if (wk->flag & 0x10) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xA;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (Em10DownAngSet(em)) {
+        return;
+    }
+    Em10BloodSet(em, 0);
+    cPlayer* pl = pPL;
+    if (pl->field_0x990 == 1) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 9;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+    } else {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xD;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+    }
+    return;
+}
 
 INCLUDE_ASM(Em10BloodSet__FP5cEm10Ui);
 
