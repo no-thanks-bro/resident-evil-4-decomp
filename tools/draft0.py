@@ -270,6 +270,8 @@ ENUM = [(r'STA_(?:CK|ON|OFF)', 'STATUS_FLAG', 2), (r'SYS_(?:CK|ON|OFF)', 'SYSTEM
 
 
 def tidy(t, names):
+    if '{' not in t:
+        return t
     """m2c's C as our source would say it."""
     for a, b in names.items():
         t = re.sub(r'\b%s\b' % a, re.search(r'(\w+)\(', b)[1], t)

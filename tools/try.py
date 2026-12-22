@@ -162,6 +162,12 @@ def module_file(src):
 _AT = {}
 
 
+def declared(src):
+    """Names of the last ordinary functions of a file: its last INCLUDE_ASM line in front of the lists of inline functions."""
+    t = open(os.path.join(cc.ROOT, src), encoding="utf-8").read().split("#ifdef __OPTIMIZE__\n\nINCLUDE_ASM")[0]
+    return re.findall(r"^INCLUDE_ASM\((\w+)\)", t, re.M)[-1:]
+
+
 def places(src, image, *how):
     """{name: address} for the functions of a file of the modules, INCLUDE_ASM ones too: nothing was removed there, so
     the order in the object is the order in the module. {} when the numbers differ."""
@@ -177,6 +183,10 @@ def places(src, image, *how):
     game = [f for f in im.load(image).funcs if modunits.unit_of(image, f.addr) == unit]
     if deadstrip.partial(src):
         ours = deadstrip.in_place(ours, lambda n: n, [f.name for f in game])
+    if len(ours) != len(game):
+        last = max([i for i, n in enumerate(ours) if n in declared(src)] or [0])
+        print("%s: %d functions, the game has %d. Behind the last one of the source:\n  ours: %s\n  game: %s" % (
+            image, len(ours), len(game), " ".join(ours[last + 1:]), " ".join(f.name for f in game[last + 1:])))
     _AT[src, image, how] = dict(zip(ours, [f.addr for f in game])) if len(ours) == len(game) else {}
     return _AT[src, image, how]
 

@@ -76,7 +76,7 @@ public:
     float field_0x4a0;               /* 0x4A0 */
     float field_0x4a4;               /* 0x4A4 */
     s32 status;                      /* 0x4A8 */
-    s32 field_0x4ac;                 /* 0x4AC */
+    u32 field_0x4ac;                 /* 0x4AC */
     s16 hp;                          /* 0x4B0 */
     s16 max_hp;                      /* 0x4B2 */
     u16 field_0x4b4;                 /* 0x4B4 */

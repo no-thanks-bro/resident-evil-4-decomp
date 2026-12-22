@@ -7,9 +7,11 @@
 #include "camera.h"
 #include "em.h"
 #include "em_cloth.h"
+#include "global.h"
 #include "motion.h"
 
 class cCtrl;
+class cCtrl14;
 class cEm25;
 class cEmShield;
 class cEmSwitch;
@@ -41,7 +43,7 @@ struct EM10_WORK {
     Vec field_0xc0;                   /* 0xC0 */
     Vec field_0xd0;                   /* 0xD0 */
     u32 flag;                         /* 0xE0 */
-    u32 flag2;                        /* 0xE4 */
+    s32 timer;                        /* 0xE4: counts down */
     s32 field_0xe8;                   /* 0xE8 */
     s32 field_0xec;                   /* 0xEC */
     s32 field_0xf0;                   /* 0xF0 ? */
@@ -170,7 +172,7 @@ struct EM10_WORK {
     cObjGondola* gondola;             /* 0x2DC */
     cModel* field_0x2e0;              /* 0x2E0 */
     cObjGatling* gatling;             /* 0x2E4 */
-    cCtrl* field_0x2e8;               /* 0x2E8 */
+    cCtrl14* ctrl14;                  /* 0x2E8 */
     cObj16* parasite;                 /* 0x2EC */
     cObj16* parasite_parts[5];        /* 0x2F0 */
     cEm25* parasite_em;               /* 0x304: the parasite that is an enemy of its own */
@@ -178,8 +180,8 @@ struct EM10_WORK {
     cObjChain* chain2;                /* 0x30C */
     cCtrl* ctrl12;                    /* 0x310: waiting times that all enemies share */
     cCtrl* ctrl11;                    /* 0x314: voices */
-    cSat* field_0x318;                /* 0x318 */
-    cSat* field_0x31c;                /* 0x31C ? */
+    s32 field_0x318;                  /* 0x318 */
+    s32 field_0x31c;                  /* 0x31C */
     s32 field_0x320;                  /* 0x320 */
     s32 field_0x324;                  /* 0x324 */
     float field_0x328;                /* 0x328 */
@@ -355,6 +357,14 @@ public:
     virtual void setUFOCatch(u32, u32);
     virtual int ckR305BomberEnable();
 };
+
+/* A motion of an enemy's data file. */
+#define EmMotion(em, no) ((void*)DataAdr((em)->field_0x480, no))
+
+/* Square of the distance of two points, with and without the height. */
+#define SQ_DIST(a, b)                                                                                                  \
+    (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->y - (b)->y) * ((a)->y - (b)->y) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
+#define SQ_DIST_XZ(a, b) (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
 
 void Em10SetSeTbl(cEm*, u32);
 void Em1fClothSet(cEm*, CLOTH_INFO*);
