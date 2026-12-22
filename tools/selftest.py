@@ -296,8 +296,10 @@ def build():
     """The real build: what a change makes it do again (ninja -n), and that a damaged file is found."""
     import late_loads
     import tree
-    if subprocess.run([sys.executable, "tools/tree.py", "bash", "-c", "python3 configure.py && ninja"], cwd=ROOT, capture_output=True).returncode:
-        return check("the build", False, "it fails: run tools/verify.sh")
+    p = subprocess.run([sys.executable, "tools/tree.py", "bash", "-c", "python3 configure.py && ninja"], cwd=ROOT, capture_output=True, text=True,
+                       env={k: v for k, v in os.environ.items() if not k.startswith("CC_")})      # not the stand-in compiler of the tests above
+    if p.returncode:
+        return check("the build", False, "it fails: run tools/verify.sh\n" + (p.stdout + p.stderr)[-1500:])
     root = os.path.join(ROOT, "build", "tree")
     tree.lock()
 
@@ -871,8 +873,8 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ("vector block in the control header", "include/eectrl.h", inl % good, "not one of")):
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
-        # the six helpers with ordinary instructions: as they stand in the headers, and changed in any way
-        check("check_rules.py: six ordinary helpers", len(R.ORDINARY) == 6, sorted(R.ORDINARY))
+        # the eight helpers with ordinary instructions: as they stand in the headers, and changed in any way
+        check("check_rules.py: eight ordinary helpers", len(R.ORDINARY) == 8, sorted(R.ORDINARY))
         for name, (rel, stmt) in sorted(R.ORDINARY.items()):
             made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
             text = made % (name, stmt)
@@ -888,7 +890,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                      ("one changed operand", rel, re.sub(r'(%\d|\$\d+), ', "$2, ", text, count=1), "another text"),
                      ("one more instruction", rel, text.replace('" :', '\\naddu $2, $3, $4" :', 1), "another text"),
                      ("other constraints", rel, text.replace(' : "', ' : "m"(q), "', 1), "another text"),
-                     ("another name", rel, text.replace(name, "Seventh"), ""),
+                     ("another name", rel, text.replace(name, "Ninth"), ""),
                      ("another header", other, text, ""),
                      ("a source file", "src/u.cpp", text, "")]
             if name != "MAKE_ABS":
@@ -902,7 +904,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 ok = not got if what.startswith("the ") else len(got) >= 1 and any(want in g for g in got)
                 check("check_rules.py: %s, %s" % (name, what), ok, got)
         got = list(R.check_asm("include/vu0math.h", "#define NEG(x) asm(\"neg.s %0, %0\" : \"=f\"(x) : \"0\"(x))\n", listed))
-        check("check_rules.py: a seventh, as a macro", len(got) == 1 and "outside" in got[0], got)
+        check("check_rules.py: a ninth, as a macro", len(got) == 1 and "outside" in got[0], got)
         both = "#define M(x) y(x)\n" + inl % good
         got = list(R.check_asm("include/vu0x.h", both, listed)) + list(R.check_asm("include/vu0x.h", both.replace("inline ", ""), listed))
         check("check_rules.py: a macro in front of a helper", len(got) == 1 and "asm in F, which is not" in got[0], got)

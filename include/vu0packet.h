@@ -33,6 +33,27 @@ inline void AddQuad(u64*& p, u64 lo, u64 hi)
         : "=&r"(p) : "r"(lo), "r"(hi), "0"(p) : "memory");
 }
 
+/* A doubleword and two words, stored one after the other: a DMA tag with its two VIF codes. */
+inline void AddTag(u64*& p, u64 lo, u32 z, u32 w)
+{
+    asm("sd %1, 0(%0)\n"
+        "sw %2, 8(%0)\n"
+        "sw %3, 12(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(p) : "r"(lo), "r"(z), "r"(w), "0"(p) : "memory");
+}
+
+/* Four words, stored one after the other: VIF codes. */
+inline void AddWords(u64*& p, u32 x, u32 y, u32 z, u32 w)
+{
+    asm("sw %1, 0(%0)\n"
+        "sw %2, 4(%0)\n"
+        "sw %3, 8(%0)\n"
+        "sw %4, 12(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory");
+}
+
 /* Four words. */
 inline void PutQuad(u128 *&p, u32 x, u32 y, u32 z, u32 w)
 {

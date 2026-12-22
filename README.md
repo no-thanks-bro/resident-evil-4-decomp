@@ -19,7 +19,7 @@ Not part of this number: 12 functions (1,044 bytes) that are PS2 vector assembly
 
 100% means all of the game's own code. The Sony, middleware and C runtime libraries it is linked
 with stay in assembly and are not counted. Where the original programmers used small assembly helpers
-inside their C++ (vector instructions, and six short helpers such as the one that limits an angle), the
+inside their C++ (vector instructions, and eight short helpers such as the one that limits an angle), the
 source has them too.
 
 ## Building

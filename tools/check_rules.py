@@ -10,7 +10,7 @@ FAIL (nothing lands):
       in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
       listed there. These are the only places of the game with system control instructions, which the
       compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
-      in the six helpers of ORDINARY below, which hold ordinary instructions because the game's programmers
+      in the eight helpers of ORDINARY below, which hold ordinary instructions because the game's programmers
       wrote them that way (the compiler never makes this code): each by its name, in its file, with exactly
       the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
@@ -66,6 +66,12 @@ ORDINARY = {
         'asm("sq $0, 0x00(%0)\\n" "sq $0, 0x10(%0)\\n" "sq $0, 0x20(%0)\\n" "sq $0, 0x30(%0)" : : "r"(m) : "memory")'),
     "AddQuad": ("include/vu0packet.h",
         'asm("sd %1, 0(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" : "=&r"(p) : "r"(lo), "r"(hi), "0"(p) : "memory")'),
+    "AddTag": ("include/vu0packet.h",
+        'asm("sd %1, 0(%0)\\n" "sw %2, 8(%0)\\n" "sw %3, 12(%0)\\n" "addiu %0, %0, 16" '
+        ': "=&r"(p) : "r"(lo), "r"(z), "r"(w), "0"(p) : "memory")'),
+    "AddWords": ("include/vu0packet.h",
+        'asm("sw %1, 0(%0)\\n" "sw %2, 4(%0)\\n" "sw %3, 8(%0)\\n" "sw %4, 12(%0)\\n" "addiu %0, %0, 16" '
+        ': "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory")'),
 }
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
