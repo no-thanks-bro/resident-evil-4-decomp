@@ -18,6 +18,7 @@ config/compiler.json:
               {"name": "cpp"|"cc1plus"|"as"|..., "run": "native"|"wibo"|"host", "cmd": [...],
                "ext": extension of the output, "stdout": true when the tool writes there}
               native = Linux program (also 32-bit), wibo = Windows program, host = container tool.
+              A program named by its path in the repo: see tools/late_loads.py, which makes that one.
               In cmd: {dir} {in} {out} and, as whole items, {cppflags} {cflags} {asflags}.
               The first step is the preprocessor; it must keep its `# 1 "file"` lines (no -P):
               the depfile comes from them. The last one writes the object.
@@ -51,6 +52,7 @@ import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import late_loads  # noqa: E402
 import ps2as  # noqa: E402
 
 CONFIG = os.environ.get("CC_CONFIG") or os.path.join(ROOT, "config", "compiler.json")
@@ -121,6 +123,11 @@ def missing(prof):
         return "tools/compilers/%s is not there" % prof["path"]
     for s in prof["steps"]:
         exe = s["cmd"][0].replace("{dir}", d)
+        if exe == late_loads.COPY:
+            try:
+                exe = os.path.join(ROOT, late_loads.make(ROOT))
+            except (OSError, ValueError) as e:
+                return str(e)
         if not (os.path.isfile(exe) or shutil.which(exe)):
             return "%s is not there" % rel(exe)
     return ""
@@ -129,7 +136,7 @@ def missing(prof):
 @functools.lru_cache(None)
 def tool_digest(path, hosts):
     """Digest of the programs: every file of the compiler's directory except headers and manuals,
-    and the container tools used. Contents are remembered by size and time."""
+    the programs named by their path in the repo, and the container tools used. Contents are remembered by size and time."""
     memo_p = os.path.join(CACHE, "tools.json")
     try:
         memo = json.load(open(memo_p))
@@ -141,7 +148,7 @@ def tool_digest(path, hosts):
         for top, dirs, files in os.walk(os.path.join(ROOT, "tools", "compilers", path)):
             dirs[:] = sorted(x for x in dirs if x not in ("include", "doc", "man", "info", "share"))
             todo += [os.path.join(top, f) for f in sorted(files)]
-    todo += [os.path.join(ROOT, x) if x.startswith("tools/") else os.path.realpath(shutil.which(x)) for x in hosts]
+    todo += [os.path.join(ROOT, x) if x.startswith(("tools/", "build/")) else os.path.realpath(shutil.which(x)) for x in hosts]
     for p in todo:
         st = os.stat(p)
         k = "%s|%d|%d" % (rel(p), st.st_size, st.st_mtime_ns)
@@ -247,8 +254,8 @@ def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_
         h = hashlib.sha256()
         text = raw if any(re.match(r"-g(?!0)", f) for f in fl["cflags"]) else pre
         for part in [VERSION, stem, text, json.dumps(steps), json.dumps([fl["cflags"], fl["asflags"]]),
-                     tool_digest(prof.get("path", ""), tuple(x for s in steps if s["run"] == "host" for x in
-                                 [s["cmd"][0]] + [y for y in s["cmd"] if y.startswith("tools/")])),
+                     tool_digest(prof.get("path", ""), tuple(x for s in steps for x in
+                                 ([s["cmd"][0]] if s["run"] == "host" else []) + [y for y in s["cmd"] if y.startswith(("tools/", "build/"))])),
                      json.dumps(ps2as.names_of(stem))] + [k + hashlib.sha256(v).hexdigest() for k, v in sorted(inc.items())]:
             h.update(part.encode("latin-1", "replace") + b"\0")
         key = h.hexdigest()[:40]

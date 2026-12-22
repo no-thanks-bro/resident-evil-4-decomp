@@ -7,7 +7,6 @@
 #include "vec.h"
 #include "manager.h"
 #include "model.h"
-#include "ptr.h"
 
 class cModel;
 struct YARARE_INFO;
@@ -143,17 +142,10 @@ public:
 int IsGanado(int);
 
 extern cEmMgr EmMgr;
-/* The player, and who goes with him. A cPtr has the effect of the plain pointer under optimisation.
-   em.cpp has them as plain pointers: a cPtr would lie on 8 bytes. */
-#if defined(__OPTIMIZE__) && !defined(EM_DEFINES_PLAYERS)
-extern cPtr<cPlayer> pPL;
-extern cPtr<cPlayer> pSUB;
-extern cPtr<cPlayer> pSUB2;
-#else
+/* The player, and who goes with him. */
 extern cPlayer* pPL;
 extern cPlayer* pSUB;
 extern cPlayer* pSUB2;
-#endif
 extern cEm* errEm;
 extern void (*EmInitFunc)(cEm*);
 extern void (*PlInitFunc)(cEm*);

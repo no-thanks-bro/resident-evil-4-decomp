@@ -25,6 +25,7 @@ os.environ["CC_CONFIG"] = os.path.join(WORK, "compiler.json")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 VERBOSE = "-v" in sys.argv
 COUNT = [0, 0]
+REAL = {}         # config/compiler.json as it is
 
 
 def check(what, ok, info=""):
@@ -98,6 +99,7 @@ def main():
     os.makedirs(WORK)
     with open(os.path.join(ROOT, "config", "compiler.json")) as f:
         cfg = json.load(f)
+    REAL.update(json.loads(json.dumps(cfg)))
     cfg["units"] = {"build/selftest/pair.s": {"images": {"em10": "-DEM=10", "em11": "-DEM=11"}}}
     # a stand-in compiler with three steps, so that C++ sources, units and a compiler directory are tested
     os.makedirs(os.path.join(WORK, "fakecc"))
@@ -121,6 +123,7 @@ def main():
     code = Functions(image, objcmp, wall)
     code.run(try_, cc)
     copy_of_the_source()
+    compiler_copy()
     saving()
     splitting()
     build()
@@ -264,8 +267,34 @@ def tree_read(p):
     return tree.read(p)
 
 
+def compiler_copy():
+    """tools/late_loads.py: only the right compiler is changed, by three bytes, and a damaged copy is made anew."""
+    import late_loads as L
+    good = L.read(os.path.join(ROOT, L.FROM))
+    if not good:
+        return print("SKIP late_loads.py: %s is not there" % L.FROM)
+    new = L.changed(good)
+    diff = [i for i, (x, y) in enumerate(zip(good, new)) if x != y]
+    check("late_loads.py: three bytes", len(new) == len(good) and diff == list(range(diff[0], diff[0] + 3)), diff[:9])
+    try:
+        L.changed(good[:-1] + bytes([good[-1] ^ 1]))
+        check("late_loads.py: another compiler", False, "accepted")
+    except ValueError as e:
+        check("late_loads.py: another compiler", "sha1" in str(e), e)
+    root = os.path.join(WORK, "late")
+    os.makedirs(os.path.dirname(os.path.join(root, L.FROM)))
+    shutil.copyfile(os.path.join(ROOT, L.FROM), os.path.join(root, L.FROM))
+    for what in ("missing", "damaged"):
+        p = os.path.join(root, L.make(root))
+        check("late_loads.py: the copy was " + what, L.read(p) == new and L.read(os.path.join(root, L.FROM)) == good)
+        with open(p, "r+b") as f:
+            f.write(b"XX")
+    check("late_loads.py: the C++ files use it", any(L.COPY in s["cmd"] for s in REAL["profiles"][REAL["default"]]["steps"]), REAL["default"])
+
+
 def build():
     """The real build: what a change makes it do again (ninja -n), and that a damaged file is found."""
+    import late_loads
     import tree
     if subprocess.run([sys.executable, "tools/tree.py", "bash", "-c", "python3 configure.py && ninja"], cwd=ROOT, capture_output=True).returncode:
         return check("the build", False, "it fails: run tools/verify.sh")
@@ -280,7 +309,7 @@ def build():
         jobs = sum(len(u["images"]) for u in json.load(f)["units"])
     for n, least in (("tools/cc.py", jobs), ("tools/ps2as.py", jobs), ("config/compiler.json", jobs), ("tools/deadstrip.py", jobs),
                      ("tools/mkrel.py", 135), ("include/include_asm.h", 1), ("tools/image.py", 1), ("config/functions.csv", jobs),
-                     (tree.listing(root, "tools/compilers")[0], jobs)):
+                     (tree.listing(root, "tools/compilers")[0], jobs), (late_loads.COPY, jobs)):
         p = os.path.join(root, n)
         st = os.stat(p)
         os.utime(p)

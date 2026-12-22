@@ -26,7 +26,7 @@ void cEsp49::move()
 
         Vec world;
         float height;
-        *(float*)&wk->a = a; /* FAKE: with a plain store pEffParentWorld is loaded before it */
+        wk->a = a;
         if (parent != pEffParentWorld && (parent_time == 0xFF || time >= parent_time)) {
             PSMTXMultVec(parent->field_0x10, &pos, &world);
         } else {

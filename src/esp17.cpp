@@ -16,10 +16,9 @@ void cEsp17::move()
             PushEsp(this);
         } else {
             Mtx inv;
-            float* z = &pos.z; /* FAKE: pG is loaded after the store only when it goes through a pointer */
 
             work.pos = pos;
-            *z = -*z;
+            pos.z = -pos.z;
             PSMTXInverse(pG->camera.view, inv);
             PSMTXMultVec(inv, &pos, &pos);
         }

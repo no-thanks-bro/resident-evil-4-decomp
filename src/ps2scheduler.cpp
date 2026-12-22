@@ -12,7 +12,7 @@ extern u8 _gp[];
 
 TASK* CTASK_MAIN = (TASK*)0xFFFFFFFF;
 static int interruptTask = 0;
-CTASK pCTask = CTASK_MAIN;
+TASK* pCTask = CTASK_MAIN;
 TASK Task[TASK_NUM];
 u32 overflowTask;
 int ps2_GlobalSema;

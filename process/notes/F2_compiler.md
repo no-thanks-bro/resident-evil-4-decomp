@@ -57,6 +57,14 @@ Cannot be told apart by these samples (no effect on any of them): `-f(no-)strict
 
 ## A rule that is too much
 
+**State since 2026-12-23: the build uses the changed copy** (allowed by the user, disclosed in `README.md`). `tools/late_loads.py` makes
+`build/compilers/late_loads/cc1plus.exe` from the untouched original, checks both by sha1, and is called by `configure.py` and `cc.py`;
+profile `ee-gcc2.95.3-136-late-loads`, the default. The unchanged compiler stays as `ee-gcc2.95.3-136` for comparisons (`--profile`).
+All 1,178 functions that matched before still match (the lists with all copies, 3,335 places, are equal). The stand-ins for this
+rule are gone: the FAKE places in esp17, esp49 and the head of `em.cpp`, the classes `cPtr`, `CTASK`, `FLR_SYS_PTR`. `cc1` (plain C) has the
+same function (file offset 0xF000) and is not changed: all 117 functions of `cselib` match with and without it, so they say nothing about it.
+How it was found:
+
 `fixed_scalar_and_varying_struct_p` (GCC, alias.c; in build 1.36 at 0x478A20 of cc1plus.exe) says: a store to a member through a
 pointer cannot change a plain variable at a fixed address. Our compiler therefore loads such a variable before the store, or keeps its
 value. The game does neither, in every place found where it matters. Test with a copy of cc1plus in which this function
@@ -76,7 +84,7 @@ always answers "no" (first bytes 31 C0 C3), in `scratch/` only, plain source wit
 - Not a flag: both forms of strict-aliasing, all volatile, argument-alias, force-addr / force-mem, gcse and both scheduling flags at `-O1` and `-O2`.
   The function reads no flag. SN's builds 1.14 and 2.73a hold the same function.
 - So probably a later SN build than 1.36 without this rule. Inferred, not seen: no such compiler is at hand, and the 652 show no
-  contradiction but were not counted for how many of them could have shown one. Whether the build may use a changed copy is open.
+  contradiction but were not counted for how many of them could have shown one.
 
 ## The harness against the real compiler
 

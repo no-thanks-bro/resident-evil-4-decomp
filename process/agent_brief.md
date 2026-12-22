@@ -47,6 +47,9 @@ Search `process/idioms.md` when something does not match; do not read it through
 7. A match that only works in a form nobody would write is kept but marked `/* FAKE: why */`.
    Look first for the missing helper, class or type; that is what it nearly always is.
 
+Late loads (a global read after a store, or read again) are no reason to park any more: write the plain form,
+the build's compiler does it (`process/leads.md`, "Late loads are solved").
+
 Rules for the code: names from the game's symbol table; one declaration per type and global,
 in the header of the unit that owns it; member access through the class, never pointer
 arithmetic with offsets; no asm in C; no word about our process in code or comments

@@ -11,7 +11,7 @@
 #include "vu0model.h"
 #include "vu0ps2mtx.h"
 
-cPtr<cModInfoMgr> cModel::mm = { &ModInfoMgr };
+cModInfoMgr* cModel::mm = &ModInfoMgr;
 cPartsMgr* cModel::pm = &PartsMgr;
 
 static _GXColor default_color = { 0xFF, 0xFF, 0xFF, 0xFF };

@@ -36,15 +36,7 @@ struct FLR_SYS {
     u8 field_0x4a[0x41];  /* 0x4A */
 };
 
-struct FLR_SYS_PTR {
-    FLR_SYS* p;
-
-    void operator=(FLR_SYS* sys) { p = sys; }
-    operator FLR_SYS*() { return p; }
-    FLR_SYS* operator->() { return p; }
-};
-
-extern FLR_SYS_PTR pFlrSys;
+extern FLR_SYS* pFlrSys;
 
 void FlrAtInit();
 FLR_AT* FlrAtCheck(u8 type, tagVec* pos, u8 mask);

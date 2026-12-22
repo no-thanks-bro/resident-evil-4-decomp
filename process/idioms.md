@@ -54,7 +54,6 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [flow] `while (*REG & BIT) { }` tests once before the loop in the game, not in ours -> it depends on what stands before it: a call does it (SyncPath); behind an
   inline function count the rounds: `for (i = 0; *REG & BIT; i++) { }`, the counter disappears (GSWait)
 - [code] `slti x, 15; movn` where ours has `li 14; slt; movz` -> change the parameter itself, `if (no >= 15) no = 0; type = no;` (VIF1Vu1SetMpg)
-- [code] a global pointer is loaded again after every store through it -> it is a small class with `operator->`, not a plain pointer (pCTask)
 
 [code] `pG` is loaded again after a store to a member, ours keeps it -> the store goes through a reference: `SetDataAdr(field_0x3f0, ...)` (cObjRuger::init)
 [code] `addiu s0,s1,0x320` kept for a member object, then `lhu 0x1E(s0)` -> an inline member function of that object: `atari_info.off()` (cObjRuger::init)
@@ -103,9 +102,8 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 [flow] clamp: `acosf(c < -1.0f ? -1.0f : (c > 1.0f ? 1.0f : c))`, or the parameter itself assigned (VecAngle, GetDistAlpha).
 [flow] -O0: `b; nop; b; nop` at the end of a void inline function, or none: it depends on the order in the header, none after
 the first function with a `register` variable that is returned.
-- [order] a plain global or static (`pG`, `pEffParentWorld`, a float) is loaded after a store to a member, ours loads it before; [code] it is loaded
-  again after a store through a pointer, ours keeps it -> one rule of our compiler build that the game's seems not to have, not the declaration: see
-  `process/notes/F2_compiler.md`, "A rule that is too much". Write the plain source, park or mark FAKE what then differs only in this.
+- [order] a plain global or static is loaded before a store to a member, the game loads it after -> not our compiler any more (`tools/late_loads.py`):
+  look for a local copy of the pointer or value in the source that should not be there
 - [code] `andi v, 0x800; sltiu v, 1; beq v, 1`, ours `sra; xori; andi` -> an inline with the flag as parameter compared with `true`:
   `bool isOff(X* p, u32 flag) { return (p->be_flag & flag) == 0; }` (ESP_IsActive)
 - [code] two `|=` on the same byte are not merged into one -> another member is set from a table between them (cEsp4c::SetFreeWork)

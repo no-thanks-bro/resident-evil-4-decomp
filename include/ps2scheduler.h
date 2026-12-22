@@ -47,15 +47,7 @@ struct TASK {
 };
 
 extern TASK* CTASK_MAIN;
-/* The task that runs */
-struct CTASK {
-    TASK* p;
-
-    CTASK(TASK* task) : p(task) { }
-    operator TASK*() { return p; }
-    TASK* operator->() { return p; }
-};
-extern CTASK pCTask;
+extern TASK* pCTask; /* the task that runs */
 extern TASK Task[TASK_NUM];
 extern u32 overflowTask;
 extern int ps2_GlobalSema;

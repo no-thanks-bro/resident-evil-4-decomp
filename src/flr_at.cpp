@@ -5,7 +5,7 @@
 #include "read.h"
 #include "vec.h"
 
-FLR_SYS_PTR pFlrSys;
+FLR_SYS* pFlrSys;
 
 static FLR_SYS FlrSys;
 

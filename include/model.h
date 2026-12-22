@@ -11,7 +11,6 @@
 #include "coord.h"
 #include "manager.h"
 #include "ps2otw.h"
-#include "ptr.h"
 #include "vec.h"
 #include "unit.h"
 
@@ -331,7 +330,7 @@ public:
     cParts* getPartsPtr(int no) const;
 
     /* The managers in use: a screen with a memory of its own puts others in. */
-    static cPtr<cModInfoMgr> mm;
+    static cModInfoMgr* mm;
     static cPartsMgr* pm;
 };
 

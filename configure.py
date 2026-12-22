@@ -26,6 +26,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import deadstrip  # noqa: E402
 import image as im  # noqa: E402
+import late_loads  # noqa: E402
 import modbuild  # noqa: E402
 import split  # noqa: E402
 import tree  # noqa: E402
@@ -159,8 +160,8 @@ def main():
         tree.run(['python3', 'configure.py'] + sys.argv[1:])
     with cf.ProcessPoolExecutor(8) as ex:           # the parsed images, where build/image_cache lacks them
         list(ex.map(parse, [n for n in im.names() if not im.cached(n)]))
-    needs = 'build cc_needs: phony tools/cc.py tools/ps2as.py config/compiler.json config/functions.csv ' + ' '.join(
-        f for c in tree.compilers(ROOT) for f in tree.listing(ROOT, 'tools/compilers/' + c))
+    needs = 'build cc_needs: phony tools/cc.py tools/ps2as.py config/compiler.json config/functions.csv ' + ' '.join([late_loads.make(ROOT)] + [
+        f for c in tree.compilers(ROOT) for f in tree.listing(ROOT, 'tools/compilers/' + c)])
     if '--modules' in sys.argv:
         write('build/modules.ninja', '\n'.join([RULES, needs] + modbuild.ninja(write, [])) + '\n')
         return

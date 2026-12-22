@@ -27,6 +27,11 @@ source has them too.
 This repository contains no game data. To build it you need your own copy of the game.
 Build instructions follow once the first source files are in.
 
+The compiler is SN Systems' GCC 2.95.3, build 1.36, the closest one publicly available, with one change: for the
+C++ code the build makes a copy of it in which a single optimisation rule is switched off (three bytes, see
+`tools/late_loads.py`). The rule lets the compiler read a global variable before a store through a pointer instead of
+after it; the original code never shows this, so the game was probably built with a slightly different version.
+
 ## How it is made
 
 The work is done by AI coding agents (Claude) under human direction. A function only counts as

@@ -1,5 +1,3 @@
-/* FAKE: the three pointers to the players are of the class cPtr for all other files, only the plain form lies on 4 bytes. */
-#define EM_DEFINES_PLAYERS
 #include "em.h"
 #include "em_bar.h"
 #include "em_barred.h"
