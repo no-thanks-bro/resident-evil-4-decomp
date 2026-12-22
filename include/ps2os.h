@@ -32,6 +32,7 @@ void OSInit();
 u32 OSGetTick();
 u64 OSGetTime();
 void OSReport(const char* format, ...);
+void OSPanic(const char* file, int line, const char* message, ...);
 void OSInitAlarm();
 void* OSInitAlloc(void* lo, void* hi, int heaps);
 int OSSetCurrentHeap(int heap);

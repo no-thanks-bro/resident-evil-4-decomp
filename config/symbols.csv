@@ -134,3 +134,17 @@ main,0x2564a8,drawFrame__FPv
 main,0x256910,errorFunc__FPvPCc
 main,0x455910,headerInfo
 main,0x326d98,framePlayer
+main,0x16b370,initSystemIconSys__Fv
+main,0x16b5f0,initGameIconSys__Fv
+main,0x16b848,setTitle__Fi
+main,0x3d7590,systemIconSys
+main,0x3d7958,gameIconSys
+main,0x3d7d1c,iconSize
+main,0x3d7d20,maxIconSize
+main,0x3d7d24,dummySize
+main,0x3d7d28,dummySizeGame
+main,0x3d7d2c,dummySizeAda
+main,0x3d7d30,systemIcon
+main,0x3d7d34,gameIcon
+main,0x3d7d38,dummy
+main,0x3d7d40,comment

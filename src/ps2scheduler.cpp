@@ -7,7 +7,6 @@
 #include "new.h"
 #include "ps2_dma.h"
 #include "ps2os.h"
-#include "include_asm.h"
 
 extern u8 _gp[];
 
@@ -15,6 +14,7 @@ TASK* CTASK_MAIN = (TASK*)0xFFFFFFFF;
 static int interruptTask = 0;
 CTASK pCTask = CTASK_MAIN;
 TASK Task[TASK_NUM];
+u32 overflowTask;
 int ps2_GlobalSema;
 int ps2_SceSema;
 int mainThreadId;
@@ -140,6 +140,18 @@ void TaskSchedulerMain(TASK* task)
             }
         }
         break;
+    }
+}
+
+/* Stops the game when the task that runs has used its stack up to the last byte. (not used) */
+void TaskStackCheck()
+{
+    if (*(u8*)pCTask->stack != 0xB0 + pCTask->no) {
+        overflowTask = pCTask->no;
+        OSReport("***************************************\n");
+        OSReport("Stack overflow in Thread %d !!\n", overflowTask);
+        OSReport("***************************************\n");
+        OSPanic("D:/ps2/Bio4/Prog/ps2scheduler.cpp", __LINE__, "End of biohazard4");
     }
 }
 
@@ -289,5 +301,3 @@ void iTaskExit()
     interruptTask = 0;
     TaskExit();
 }
-
-INCLUDE_DATA

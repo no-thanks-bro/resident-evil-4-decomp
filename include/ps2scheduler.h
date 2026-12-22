@@ -57,6 +57,7 @@ struct CTASK {
 };
 extern CTASK pCTask;
 extern TASK Task[TASK_NUM];
+extern u32 overflowTask;
 extern int ps2_GlobalSema;
 extern int ps2_SceSema;
 extern int mainThreadId;
@@ -67,6 +68,7 @@ int GetStackSize(u32);
 bool CheckMainThread();
 void TaskScheduler();
 void TaskSchedulerMain(TASK*);
+void TaskStackCheck();
 TASK* TaskExec(u32 no, void* func, void* arg);
 void TaskSleep(u32);
 void TaskChain(void*, void*);

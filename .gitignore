@@ -31,3 +31,4 @@ scratch_*/
 .claude/settings.local.json
 .claude/worktrees/
 Thumbs.db
+.ninja_log

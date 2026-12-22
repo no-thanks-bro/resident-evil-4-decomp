@@ -89,6 +89,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [data] constants without a name stand before the virtual table in `.rodata`, ours come behind it -> `static const` inside the function that
   uses them, not at the top of the file (cObjRuger::init, moveReload). `try.py` does not see it, only `check_files.py`.
 
+- [data] a variable without a value lies at another place in `.bss` than its line in the source -> the order is that of the first declaration, `extern` in the header included: put the `extern` line there (ps2scheduler)
+- [order] `lui s0, %hi(var)` before a call whose result goes to `var`, ours behind it -> the types differ, a conversion stands between: `static u32 size; size = getSize();` with an `int` function (CARDIconAlloc)
+
 ## vector unit
 
 (the blocks and their functions: guide, "Vector unit and 128-bit code")
