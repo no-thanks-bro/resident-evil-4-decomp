@@ -18,7 +18,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F9 | done | F2 | how the vector-unit code was written |
 | F10 | done | F2 | the class map |
 | F11 | done | F4, F6 | modules partly in C++ |
-| T1 | lane 4 | F11 | landing time |
+| T1 | done | F11 | landing time |
 | S1 | done | C1 | why globals are loaded late |
 | W1 | lane 7 | F8 | `GLOBAL_WORK` once for all; the other weapon files |
 | E1 | lane 12 | F11 | the common enemy file `em10`: classes and first functions |
@@ -31,17 +31,6 @@ F1, F2 and F3 start together (three lanes). The checks themselves are still bein
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
-
-### Part T1: landing time
-With eleven lanes at work: `configure.py` 40 s, ninja with nothing to do 4 s, `progress.py` 15 s, rules 3 s, while the
-processor is nearly idle. Every landing pays this one to three times. Suspect: thousands of file accesses on the
-shared folder (`/work`), which are slow; `build/` and `asm/` are in a volume and fast. Measure (`strace -c`, a
-profile), then fix: one listing instead of single `stat` calls, a cache in `build/` keyed by content, steps that do not depend
-on each other at the same time, no rebuild of all modules when a tool changes that does not touch their bytes. Look
-at the whole landing: what a second and third `verify.sh` after a rebase has to repeat. The checks themselves stay
-complete: every hash, every C function, every rule, at every landing; a cache may only skip what is proven unchanged by
-content. Goal: an incremental `verify.sh` under 15 s with ten lanes busy, `--clean` under 90 s.
-Done: a table before / after, measured with the other lanes at work.
 
 ### Part E1: the common enemy file `em10`
 One source file, linked into 31 modules, `-O1` in some and `-O0` in others: 805 distinct functions, 803 KB, 17% of the
@@ -63,6 +52,15 @@ offset where the meaning is not plain, names already used by matched code kept. 
 `pl_handgun`, `pl_klauser`, `pl_adabow`, `pl_grenade`, `pl_laser`, `pl_blade`, `pl_bow`, then `obj_machinegun`, `obj_tompson`, `obj_mine`,
 `obj_laser`, then the `pl_wepNN` left. First member of a family, then its near-copies.
 A miss to know: `tools/try.py` does not notice a wrong order in `.rodata`; only the full build does. Make it notice.
+
+### Parts E2 to E9: the stretches of `em10`
+The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
+both levels. First take the drafts from the `-O0` code (`tools/draft0.py`). Land after every few functions; other lanes
+write in other stretches of the same file at the same time. A stretch is more than one session.
+
+| part | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| state | lane 4 | open | open | open | open | open | open | open |
 
 ## Gate before the mass work
 
