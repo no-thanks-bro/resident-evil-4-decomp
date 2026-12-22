@@ -64,7 +64,7 @@ parked and the unit goes on.
 | C7 | done (left: `dmg`, with D15) | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
 | C8 | done (9 functions parked) | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
-| C10 | lane 1 | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
+| C10 | lane 1, 2nd session | game system, middle: `sce_cable` `sce_sys` `est`, `DrawTexture` in `main_sub` (`stage` `roomdata` done; `act_btn` `scr_smd` `main_sub` but for parked functions) |
 | C11 | lane 11 | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | done | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 | C13 | done | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
