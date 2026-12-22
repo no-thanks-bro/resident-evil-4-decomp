@@ -2,61 +2,61 @@
 #define DMG_H
 
 #include "types.h"
-#include "vec.h"
+#include "libc.h"
+#include "main_mem.h"
 #include "manager.h"
 #include "unit.h"
-
-class cDmg;
-struct tagVec;
+#include "vec.h"
 
 enum DMG_TYPE { DMG_TYPE_0 };
 
-class cDmgMgr : public cManager<cDmg> {
-public:
-    enum ID { ID_0 };
-
-    cDmgMgr();
-    virtual void* memAlloc(u32);    // inline
-    virtual void memFree(void*);    // inline
-    virtual void memClear(void*, u32);    // inline
-    virtual int construct(cDmg*, u32);
-
-    int construct(cDmg*, ID);
-    void move();
-    int set(DMG_TYPE, u32, tagVec*, float, float);
-    int set(DMG_TYPE, u32, tagVec*, float);
-    int hitCheck(tagVec*, tagVec*);
-};
-
+/* A place that hurts who stands in it, for some frames. */
 class cDmg : public cUnit {
 public:
-    s32 field_0x0c;                  /* 0x0C ? */
-    /* size 0x10 or more */
+    u32 id;        /* 0x0C: cDmgMgr::ID, the shape */
+    DMG_TYPE type; /* 0x10 */
+    u32 time;      /* 0x14: frames left */
 
     virtual void beginEvent(u32);
+    virtual int hitCheck(tagVec* p, tagVec* center) = 0;
 };
 
+/* a cylinder */
 class cDmgCyl : public cDmg {
 public:
-    s32 field_0x10;                  /* 0x10 ? */
-    u8 field_0x14[0xc];              /* 0x14 */
-    Vec field_0x20;                  /* 0x20 */
-    float field_0x30;                /* 0x30 ? */
-    float field_0x34;                /* 0x34 ? */
-    /* size 0x40 or more */
+    Vec pos;      /* 0x20 */
+    float radius; /* 0x30 */
+    float height; /* 0x34: up and down from pos */
 
-    virtual int hitCheck(tagVec*, tagVec*);
+    virtual int hitCheck(tagVec* p, tagVec* center);
 };
 
+/* an area with four corners */
 class cDmgP4 : public cDmg {
 public:
-    s32 field_0x10;                  /* 0x10 ? */
-    u8 field_0x14[0xc];              /* 0x14 */
-    Vec field_0x20;                  /* 0x20 */
-    Vec field_0x30;                  /* 0x30 ? */
-    /* size 0x40 or more */
+    Vec point[4]; /* 0x20 */
+    float height; /* 0x60 */
 
-    virtual int hitCheck(tagVec*, tagVec*);
+    virtual int hitCheck(tagVec* p, tagVec* center);
 };
+
+class cDmgMgr : public cManager<cDmg> {
+public:
+    enum ID { ID_CYL, ID_P4 };
+
+    cDmgMgr();
+    virtual void* memAlloc(u32 bytes) { return mem_alloc(bytes, NULL, 0, true, 13, 16); }
+    virtual void memFree(void* p) { Mem_free(p); }
+    virtual void memClear(void* p, u32 bytes) { memset(p, 0, bytes); }
+    virtual int construct(cDmg* dmg, u32 id);
+
+    int construct(cDmg* dmg, ID id);
+    void move();
+    int set(DMG_TYPE type, u32 time, tagVec* pos, float radius, float height);
+    int set(DMG_TYPE type, u32 time, tagVec* point, float height);
+    int hitCheck(tagVec* p, tagVec* center);
+};
+
+extern cDmgMgr DmgMgr;
 
 #endif

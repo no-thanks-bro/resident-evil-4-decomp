@@ -1,66 +1,127 @@
 #include "dmg.h"
-#include "include_asm.h"
+#include "sub.h"
+#include "vu0math.h"
 
-INCLUDE_ASM(__7cDmgMgr);
+/* room for the members of each shape */
+enum { DMG_WORK_SIZE = 0x100 };
 
-INCLUDE_ASM(construct__7cDmgMgrP4cDmgQ27cDmgMgr2ID);
+cDmgMgr DmgMgr;
 
-INCLUDE_ASM(construct__7cDmgMgrP4cDmgUi);
+cDmgMgr::cDmgMgr() : cManager<cDmg>(sizeof(cDmg) + DMG_WORK_SIZE, 2)
+{
+}
 
-INCLUDE_ASM(move__7cDmgMgr);
+int cDmgMgr::construct(cDmg* dmg, ID id)
+{
+    switch (id) {
+    case ID_CYL:
+    default:
+        dmg = new (dmg) cDmgCyl;
+        break;
+    case ID_P4:
+        dmg = new (dmg) cDmgP4;
+        break;
+    }
+    dmg->id = id;
+    return 1;
+}
 
-INCLUDE_ASM(set__7cDmgMgr8DMG_TYPEUiP6tagVecff);
+int cDmgMgr::construct(cDmg* dmg, u32 id)
+{
+    return construct(dmg, (ID)id);
+}
 
-INCLUDE_ASM(set__7cDmgMgr8DMG_TYPEUiP6tagVecf);
+void cDmgMgr::move()
+{
+    for (u32 i = 0; i < getArrayNum(); i++) {
+        cDmg* dmg = fastAt(i);
+        dieCheck();
+        if (dmg->isAlive()) {
+            if (--dmg->time == 0) {
+                destroy(dmg);
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(hitCheck__7cDmgMgrP6tagVecT1);
+int cDmgMgr::set(DMG_TYPE type, u32 time, tagVec* pos, float radius, float height)
+{
+    cDmgCyl* dmg = (cDmgCyl*)create(ID_CYL);
 
-INCLUDE_ASM(hitCheck__7cDmgCylP6tagVecT1);
+    if (dmg == NULL) {
+        return 0;
+    }
+    dmg->type = type;
+    dmg->time = time;
+    dmg->pos = *pos;
+    dmg->radius = radius;
+    dmg->height = height;
+    return 1;
+}
 
-INCLUDE_ASM(hitCheck__6cDmgP4P6tagVecT1);
+int cDmgMgr::set(DMG_TYPE type, u32 time, tagVec* point, float height)
+{
+    cDmgP4* dmg = (cDmgP4*)create(ID_P4);
 
-INCLUDE_ASM(beginEvent__4cDmgUi);
+    if (dmg == NULL) {
+        return 0;
+    }
+    dmg->type = type;
+    dmg->time = time;
+    dmg->point[0] = point[0];
+    dmg->point[1] = point[1];
+    dmg->point[2] = point[2];
+    dmg->point[3] = point[3];
+    dmg->height = height;
+    return 1;
+}
 
-/* inline functions */
-INCLUDE_ASM(__t8cManager1Z4cDmgUiUc);
+/* Returns the kind of damage at a point, and the middle of its place. */
+int cDmgMgr::hitCheck(tagVec* p, tagVec* center)
+{
+    for (u32 i = 0; i < getArrayNum(); i++) {
+        cDmg* dmg = fastAt(i);
+        if (dmg->isAlive() && dmg->hitCheck(p, center)) {
+            return dmg->type;
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM(dieCheck__t8cManager1Z4cDmg);
+int cDmgCyl::hitCheck(tagVec* p, tagVec* center)
+{
+    if (pos.y + height < p->y || pos.y - height > p->y) {
+        return 0;
+    }
+    float x = p->x - pos.x;
+    float z = p->z - pos.z;
+    if (x * x + z * z > radius * radius) {
+        return 0;
+    }
+    if (center) {
+        *center = pos;
+    }
+    return type;
+}
 
-INCLUDE_ASM(create__t8cManager1Z4cDmgUi);
+int cDmgP4::hitCheck(tagVec* p, tagVec* center)
+{
+    if (HitCheckPoint4(p, point)) {
+        if (center) {
+            center->x = 0.0f;
+            center->y = 0.0f;
+            center->z = 0.0f;
+            for (u32 i = 0; i < 4; i++) {
+                PSVECAdd(center, &point[i], center);
+            }
+            PSVECScale(center, center, 0.25f);
+        }
+        return type;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(log__t8cManager1Z4cDmgPce);
-
-INCLUDE_ASM(__static_initialization_and_destruction_0$dmg);
-
-/* inline functions */
-INCLUDE_ASM(_$_4cDmg);
-
-INCLUDE_ASM(__tf4cDmg);
-
-INCLUDE_ASM(_$_7cDmgCyl);
-
-INCLUDE_ASM(__tf7cDmgCyl);
-
-INCLUDE_ASM(_$_6cDmgP4);
-
-INCLUDE_ASM(__tf6cDmgP4);
-
-INCLUDE_ASM(__tft8cManager1Z4cDmg);
-
-INCLUDE_ASM(_$_7cDmgMgr);
-
-INCLUDE_ASM(__tf7cDmgMgr);
-
-INCLUDE_ASM(memAlloc__7cDmgMgrUi);
-
-INCLUDE_ASM(memFree__7cDmgMgrPv);
-
-INCLUDE_ASM(memClear__7cDmgMgrPvUi);
-
-INCLUDE_ASM(_$_t8cManager1Z4cDmg);
-
-INCLUDE_ASM(destroy__t8cManager1Z4cDmgP4cDmg);
-
-INCLUDE_ASM(_GLOBAL_$I$D__ps2_Bio4_Prog_dmg.cpprycaaa);
-
-INCLUDE_ASM(_GLOBAL_$D$D__ps2_Bio4_Prog_dmg.cppYWeaaa);
+void cDmg::beginEvent(u32)
+{
+    DmgMgr.destroy(this);
+}
