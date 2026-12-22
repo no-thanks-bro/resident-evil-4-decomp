@@ -189,7 +189,7 @@ start,unit,name_from,start_from
 0x2769a0,stage,path,names
 0x277468,sub,guess,leftovers
 0x278340,TexRender,symbol,names
-0x278820,tex_sys,guess,init
+0x278820,TexSys,guess,init
 0x278d08,title,path,names
 0x27e558,trans,guess,leftovers
 0x27e888,trans_light,guess,leftovers
