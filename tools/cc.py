@@ -24,6 +24,8 @@ config/compiler.json:
      tested   false = written from memory, no such compiler has run here yet }}
   units     {"src/x.cpp": {"profile": id, "cflags": replaces, "add": appended,
              "images": {"em10": "-DEM=10", "em11": "-DEM=11"}}}   (appended for that image)
+  -O level of a file in src/: "opt" {module: level} when the module is a directory or the name in its path,
+  else the column opt of config/units.csv (units of main), else what cflags says. "cflags" of a unit replaces all.
   -D -U -I words (written in one piece) always go to the preprocessor, all others to the compiler.
 
 Cache: build/cache/<2>/<key>.o. The key covers the preprocessed text without its line markers,
@@ -33,6 +35,7 @@ with the object and shown again.
 """
 import argparse
 import collections
+import csv
 import functools
 import hashlib
 import json
@@ -45,9 +48,12 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import ps2as  # noqa: E402
+
 CONFIG = os.environ.get("CC_CONFIG") or os.path.join(ROOT, "config", "compiler.json")
 CACHE = os.environ.get("CC_CACHE") or os.path.join(ROOT, "build", "cache")
-VERSION = "1"       # part of every key: raise it when the meaning of a key changes
+VERSION = "2"       # part of every key: raise it when the meaning of a key changes
 TIMEOUT = 300
 Result = collections.namedtuple("Result", "obj key cached pre deps log profile")
 MARK = re.compile(r'^#(?:line)?[ \t]+\d+[ \t]+"((?:[^"\\]|\\.)*)"[^\n]*$', re.M)
@@ -72,6 +78,13 @@ def rel(path):
     return os.path.abspath(path) if p.startswith("..") else p.replace(os.sep, "/")
 
 
+@functools.lru_cache(None)
+def opt_levels():
+    """{unit: "1" or "2"} from config/units.csv, for the source files of main."""
+    with open(os.path.join(ROOT, "config", "units.csv"), encoding="utf-8", newline="") as f:
+        return {r["unit"]: r["opt"].rstrip("?") for r in csv.DictReader(f) if r.get("opt")}
+
+
 def settings(src, profile=None, flags=None, image=None, add=""):
     """(profile id, profile, {cppflags, cflags, asflags}) for one source file."""
     cfg = config()
@@ -85,6 +98,11 @@ def settings(src, profile=None, flags=None, image=None, add=""):
         image = next(iter(images))
     more = " ".join(x for x in (unit.get("add", ""), images.get(image, ""), add) if x)
     cflags = flags if flags is not None else unit.get("cflags", prof.get("cflags", ""))
+    if flags is None and "cflags" not in unit and rel(src).startswith("src/"):
+        parts = os.path.splitext(rel(src))[0].split("/")
+        level = next((cfg["opt"][x] for x in parts if x in cfg.get("opt", {})), opt_levels().get(parts[-1]))
+        if level:
+            cflags = re.sub(r"(^|\s)-O\d\b", r"\g<1>-O" + level, cflags)
     words = shlex.split(cflags) + shlex.split(more)
     pre = [w for w in words if w[:2] in ("-D", "-U", "-I")]
     out = {"cppflags": shlex.split(prof.get("cppflags", "")) + pre,
@@ -119,7 +137,7 @@ def tool_digest(path, hosts):
         for top, dirs, files in os.walk(os.path.join(ROOT, "tools", "compilers", path)):
             dirs[:] = sorted(x for x in dirs if x not in ("include", "doc", "man", "info", "share"))
             todo += [os.path.join(top, f) for f in sorted(files)]
-    todo += [os.path.realpath(shutil.which(x)) for x in hosts]
+    todo += [os.path.join(ROOT, x) if x.startswith("tools/") else os.path.realpath(shutil.which(x)) for x in hosts]
     for p in todo:
         st = os.stat(p)
         k = "%s|%d|%d" % (rel(p), st.st_size, st.st_mtime_ns)
@@ -210,7 +228,9 @@ def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_
         h = hashlib.sha256()
         text = raw if any(re.match(r"-g(?!0)", f) for f in fl["cflags"]) else pre
         for part in [VERSION, stem, text, json.dumps(steps), json.dumps([fl["cflags"], fl["asflags"]]),
-                     tool_digest(prof.get("path", ""), tuple(s["cmd"][0] for s in steps if s["run"] == "host"))] + [k + hashlib.sha256(v).hexdigest() for k, v in sorted(inc.items())]:
+                     tool_digest(prof.get("path", ""), tuple(x for s in steps if s["run"] == "host" for x in
+                                 [s["cmd"][0]] + [y for y in s["cmd"] if y.startswith("tools/")])),
+                     json.dumps(ps2as.names_of(stem))] + [k + hashlib.sha256(v).hexdigest() for k, v in sorted(inc.items())]:
             h.update(part.encode("latin-1", "replace") + b"\0")
         key = h.hexdigest()[:40]
         deps += [k for k in sorted(inc) if k not in deps]
@@ -224,7 +244,8 @@ def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_
         for n, s in enumerate(steps[1:]):
             out = os.path.join(tmp, stem + s.get("ext", ".o" if n == len(steps) - 2 else ".s"))
             if out == cur:
-                out = os.path.join(tmp, "%d_%s" % (n, os.path.basename(out)))
+                out = os.path.join(tmp, str(n), os.path.basename(out))  # ps2as.py needs the source file's name
+                os.makedirs(os.path.dirname(out), exist_ok=True)
             later += run_step(s, prof, fl, cur, out)
             cur = out
         with open(cur, "rb") as f:

@@ -141,7 +141,7 @@ def main():
         src = source(u)
         if src:
             objs[u] = 'build/src/%s.o' % u
-            n.append('build build/cc/%s.o: cc %s | tools/cc.py config/compiler.json' % (u, src))
+            n.append('build build/cc/%s.o: cc %s | tools/cc.py tools/ps2as.py config/compiler.json config/units.csv' % (u, src))
             n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py asm/units.json\n  unit = %s' % (objs[u], u, u))
             manifest.append({'src': src, 'images': ['main']})
         else:

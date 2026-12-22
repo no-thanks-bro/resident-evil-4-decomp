@@ -10,17 +10,24 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 - An object's order: ordinary functions in source order, then inline and implicit ones (weak in
   the symbol table), then `_GLOBAL_$I$`, `_GLOBAL_$D$`. A function without a name was `static`.
 - Virtual tables: 8-byte entries {delta, index, function}; entry 0 is the type_info function.
-- Compiler: SN Systems' build of GCC, `2.95.3 SN BUILD 1.36` (`tools/get_compilers.sh` fetches it),
-  assembled with its own `ps2eeas`. Flags: `-O1 -G0 -fno-exceptions`, rtti on; the modules, and about 90
-  units of the boot ELF. **About 150 units of the boot ELF are `-O2`**: list in `process/notes/F3_rebuild.md`. Profile `ee-gcc2.95.3-136` in `config/compiler.json`, the default of every C/C++ file.
-- **`em40`–`em45` and `em4e` are built with `-O0`** (every game function sets up `$fp`). `em40` is the
-  same source as `em10`, not optimised: every variable, inline function and block of the `em10`
-  family can be read there. Look at the em40 copy of a function first.
+- Compiler: SN Systems' build of GCC, `2.95.3 SN BUILD 1.36`; assembler `ps2eeas` through
+  `tools/ps2as.py` (short loops are filled to 6 instructions, ours alone would fill to 7).
+  Flags: `-G0 -g -fno-exceptions` and, by source file:
+  - `-O1`: all modules; main from `cam_ctrl` to `ssprim`, and in the second run `event`, `filter…`, `id_sys`,
+    `obj00`–`obj18`, `cockpit`, `cam_app`, `cam_qfps`, `em_shield`, `ps2otw`, `ps2sofdec`, …
+  - `-O2`: the other files of main. Column `opt` of `config/units.csv`, used by `tools/cc.py`; a `?`
+    there is weak evidence: when nothing fits, try the other level (`--flags`).
+  - `-O0`: `em40`–`em45`, `em4e`. **`em40` is the source of the `em10` family, not optimised**: every
+    variable, inline function and block can be read there. Look at the em40 copy first.
+- `-g` is part of the match: the assembler puts two `nop`s in front of a `div.s` / `sqrt.s` / `div` that
+  is less than two instructions behind a label, and `-g` makes a label for every source line.
+  So `nop; nop; div.s` in the middle of a block = a statement (line) begins there.
+- Types: `bool` is 4 bytes, `long` 8, `long long` 16, `float` constants need the `f`.
+- rtti is on; `__tf…` functions and virtual tables (`_vt$5cEm10`) come from the class.
+- `cselib` (C, a library here): the same compiler's `cc1`, `-O1 -G8 -g`, profile `ee-gcc2.95.3-136-c`.
 - The linker removed unused functions and second copies of inline ones; one with an odd number of
   instructions left its last word there. The build does the same (`tools/deadstrip.py`): write classes
   complete, unused inline functions included, and the leftovers come out by themselves.
-- `.sdata` holds only 0x128 bytes: the game code most likely does not use gp-relative
-  addressing (`-G 0`). (open)
 - Sony's libraries and middleware (video, sound) were built with other compilers; they are
   not part of the goal.
 

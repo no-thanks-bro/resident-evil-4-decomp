@@ -5,13 +5,16 @@
   units.py --list     every unit with its size and where its literals and static data lie
   units.py --csv      the same as CSV: unit,start,end,functions,bytes,rodata,data_first,data_last,bss_first,bss_last
 
-config/units.csv     start,unit,name_from,start_from
+config/units.csv     start,unit,name_from,start_from,opt
   A unit reaches from its start to the start of the next one (or to the end of the game's range).
   name_from   symbol (the name is in _GLOBAL_$I$...), path (its own path is in a string), guess
   start_from  why the file starts here: init (after _GLOBAL_$I$/$D$ of the file before), weak (an ordinary
               function after weak ones), leftovers (after the leftovers of removed header functions, which
               end every object), constants (a new block of literals starts here), names (only the names
               and the subject change: a guess), range (start of the game's code)
+  opt         the unit's optimisation level (-O1 or -O2; tools/cc.py uses it). At -O2 the compiler mixes the
+              saving of registers at the start of a function with other instructions, at -O1 it never does.
+              A '?' marks the units with too few functions that show it.
 
 rodata = start of the unit's literals in .rodata; every unit has one block there, in the order of the
 units. Many begin with the string "bad_alloc" (it comes from a header). Empty = the unit has none that

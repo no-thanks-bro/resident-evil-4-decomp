@@ -1,0 +1,70 @@
+# F2: the compiler and its flags
+
+Result: `process/guide.md` "The game's build". Candidates and profiles: `process/notes/compiler_candidates.json`
+(use it with `CC_CONFIG=`), samples by `-O` level: `process/compiler_samples/`. Repeat:
+
+    tools/get_compilers.sh --candidates
+    tools/dk.sh env CC_CONFIG=/work/process/notes/compiler_candidates.json python3 tools/bakeoff.py \
+      process/compiler_samples/O1 --profile all --flags "-O1 -G0 -g -fno-exceptions"
+
+## Matches
+
+| compiler | O1 samples | O2 samples | O0 samples |
+| --- | --- | --- | --- |
+| sn-136 | 33 of 36 (96%) | 19 of 22 (96%) | 6 of 6 (100%) |
+| sn-114 | 11 of 36 (86%) | 6 of 22 (82%) | 4 of 6 (94%) |
+| sn-273a | 12 of 36 (86%) | 7 of 22 (82%) | 4 of 6 (94%) |
+| sony-990721 | 12 of 36 (78%) | 8 of 22 (78%) | 0 of 6 (88%) |
+| sony-991111 | 11 of 36 (78%) | 8 of 22 (78%) | 0 of 6 (88%) |
+| sony-991111a | 11 of 36 (78%) | 7 of 22 (77%) | 0 of 6 (88%) |
+| sony-991111-01 | 11 of 36 (78%) | 7 of 22 (77%) | 0 of 6 (88%) |
+| sony-296 | 8 of 36 (69%) | 3 of 22 (57%) | 0 of 6 (40%) |
+
+Every function that 1.14 matches, 1.36 matches too. The rest of the misses are source forms, not flags.
+
+## What decides
+
+- **Build 1.36 against 1.14 and 2.73a**: almost every function with a delay slot, a call or a saved
+  register (`endPushObject`, `workDestroy`, `setEm`, `func_00009E78` ...). Also the names: only 1.36 puts the source path
+  into `_GLOBAL_$I$D__ps2_Bio4_Prog_light.cpp……`; the older ones take the first function's name.
+- **A later SN build cannot be excluded.** The collection ends at 1.36. The game's assembler is certainly another
+  one than the 1.9.25 that comes with it: it fills short loops to 6 instructions (128 loops, none
+  shorter), 1.9.25 to 7. `tools/ps2as.py` makes up for that. No difference of the compiler itself was found.
+- **It is the plain `-O` level that differs, by source file.** On the O1 samples `-O1` has 33 of 36, `-O2` 4, `-O2` without
+  both scheduling passes 21; on the O2 samples `-O2` has 19 of 22, `-O1` 4, `-O1` with both scheduling passes 14, and `-O1` with
+  every pass of `-O2` the same 19. So no single level with an extra flag explains both groups.
+  Units with matching samples: `-O1` cam_ctrl card ctrl12 em_bar eye_of_ada item mes, between `-O2` units cockpit em_shield event
+  id_sys and light08 (the whole unit), modules em27 em31 em32 sscrn st1_0 st1_3 st2_1 st2_2 st3_2 st5_0 wep09 wep50; `-O2` datactrl
+  eff_sys em_set esp4b fade flr_at light main_sub motion quake rnd trans.
+- **Column `opt` of `config/units.csv`**: from the form of `__tf…` (one per level, never both in a unit); without one, from the
+  register saves at the start of three or more functions. In units with a known `__tf`, an `-O2` start is seen in 5 of 514 `-O1`
+  functions (stores of parameters or locals), an `-O1` start in 21 of 429 `-O2` functions. `?` = weaker: less than three such functions and no
+  `__tf`, or nothing but the neighbours (46 units, all small).
+- **Modules**: all `-O1` in every module, but `em40`-`em45` and `em4e` `-O0` (key `opt` of `config/compiler.json`).
+- **`cselib`**: C, `-O1 -G8 -g` (3 of 8 samples match; `-O2` 1). `-G8` follows from the 51 gp-relative places, the samples alone do not
+  separate it from `-G0`. Profile `ee-gcc2.95.3-136-c`, used for `.c` files.
+- **`-O3` is out**: it would put static functions into their callers (`EffGetAreaState`, `isUseOk`).
+- **`-g`**: labels at source lines, seen by the assembler's padding in front of divisions (`cPenWind::set`). 261 of
+  737 `div.s` / `sqrt.s` of the game are padded, 196 of them without a branch or a branch target near.
+- **`-G0`**: `-G8` loses matches. **`-fno-exceptions`**: no game file has a `_GLOBAL_$F$` frame table.
+- **`bool` 4 bytes, `long` 8**: `PS2TEX::BuildTex(…, unsigned long &, bool &)` stores with `sd` and `sw`; so no
+  `-fbyte-bool`, no `-mlong32`.
+
+Cannot be told apart by these samples (no effect on any of them): `-f(no-)strict-aliasing`, `-fcaller-saves`, `-fregmove`,
+`-fshort-enums`, `-funsigned-char`, `-fdefault-single-float`, `-frelax-128`, `-fno-common`, `-ffunction-sections`, `-fconserve-space`,
+`-fno-implement-inlines`. They are left at their defaults. If a whole class of functions never matches, look here first.
+
+## The harness against the real compiler
+
+1. The driver splits into cpp / cc1plus / assembler; the split gives the same `.text` as one `-c` call of the driver. `wibo` runs
+   all of them. The compiler's own `cpp.exe` is used and gives good line markers. The driver's default
+   assembler is GNU `as.exe`; the game used `ps2eeas` (option `-snas`): `nop` between `mtc1` and `cvt.s.w`.
+2. The modern `mips-linux-gnu-as` is not used for compiled code. ps2eeas does not fill delay slots; it adds the
+   hazard nops, the loop nops and the division padding.
+3. Objects are REL; functions have type and size; labels are `$L…`. Inline functions, `__tf…` and virtual tables lie in
+   `.gnu.linkonce.t/d.NAME` sections of their own (weak). With `-g` the object has a `.mdebug` section, which the link must drop.
+4. Names: `_vt$5cEm10`, `_$_5cEm10`, as in the images.
+5. Static functions carry their name in our object and none in the original; try.py prints `unnamed`.
+6. One compile takes 0.4 s, 32 samples x 60 flag sets on 20 threads about a minute.
+7. The random letters at the end of `_GLOBAL_$I$…` made objects differ from run to run; `tools/ps2as.py` gives them the
+   game's name (one byte of `.mdebug` still changes at random; the link drops that section). Because of `-g` a changed line number compiles again (cc.py's key holds the line markers).

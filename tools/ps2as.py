@@ -1,0 +1,174 @@
+#!/usr/bin/env python3
+"""The game's assembler: runs SN's ps2eeas and makes up for the one difference to the game's own copy.
+
+    tools/dk.sh python3 tools/ps2as.py PS2EEAS.EXE [ps2eeas options] -o OUT.o IN.s
+
+tools/cc.py calls it as the last step of a compile.
+
+1. Short loops. The R5900 needs a minimum length for a loop, and the assembler fills up shorter ones
+   with nops in front of the branch. The game's assembler fills up to 6 instructions (delay slot
+   included: over 900 loops of exactly 6 in the game, none shorter, none filled to 7), the one we
+   have (1.9.25) up to 7. Every loop that got one nop too many is written again with one less, its
+   branch as a word, so that the assembler does not lengthen it a second time.
+2. Names. The compiler ends the names of a file's static constructor and destructor functions with
+   random letters (`_GLOBAL_$I$D__ps2_Bio4_Prog_light.cppfEcaaa`). They get the game's own name when
+   config/functions.csv has one for this source file, otherwise the name without the letters.
+"""
+import csv
+import functools
+import os
+import re
+import struct
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+MIN = 6                                                   # instructions of the shortest loop
+OP = {"beq": 4, "bne": 5, "beql": 20, "bnel": 21, "blez": 6, "bgtz": 7, "blezl": 22, "bgtzl": 23}
+RI = {"bltz": 0, "bgez": 1, "bltzl": 2, "bgezl": 3}
+C1 = {"bc1f": 0, "bc1t": 1, "bc1fl": 2, "bc1tl": 3}
+BRANCH = re.compile(r"^\s*(b|beqz|bnez|beqzl|bnezl|%s)\s+(\S.*?)\s*(#.*)?$" % "|".join([*OP, *RI, *C1]))
+CTOR = re.compile(r"(_GLOBAL_\$([IDF])\$\d?[\w.$]*?([^_./\\]\w*\.(?:cpp|cc|c|C)))[A-Za-z0-9]{6}(?![\w.$])")
+
+
+@functools.lru_cache(None)
+def ctor_names():
+    """{(I or D, source file name): the game's name}"""
+    out = {}
+    with open(os.path.join(ROOT, "config", "functions.csv"), encoding="utf-8") as f:
+        for r in csv.reader(f):
+            m = len(r) > 3 and re.match(r"_GLOBAL_\$([ID])\$D__ps2_Bio4_(?:Prog_)?(.*\.cpp)\w{6}$", r[3])
+            if m:
+                out[m[1], m[2]] = r[3]
+    return out
+
+
+def names_of(stem):
+    return [ctor_names().get((k, stem + ".cpp"), "") for k in "ID"]
+
+
+def rename(text, stem):
+    own = dict(zip("ID", names_of(stem)))
+    return CTOR.sub(lambda m: own.get(m[2]) or m[1], text)
+
+
+def encode(op, args):
+    """The branch as a word, for a loop of MIN instructions."""
+    a = [x.strip() for x in args.split(",")][:-1]
+    reg = [int(x[1:]) for x in a if re.match(r"\$\d+$", x)]
+    if len(reg) != len(a):
+        raise ValueError("ps2as: registers of %s %s" % (op, args))
+    off = (1 - MIN) & 0xFFFF
+    if op in C1:
+        return 0x45000000 | C1[op] << 16 | off
+    if op in RI:
+        return 1 << 26 | reg[0] << 21 | RI[op] << 16 | off
+    op = {"b": "beq", "beqz": "beq", "bnez": "bne", "beqzl": "beql", "bnezl": "bnel"}.get(op, op)
+    reg += [0] * (2 - len(reg))
+    return OP[op] << 26 | reg[0] << 21 | reg[1] << 16 | off
+
+
+def loops(path):
+    """[(label, its section and address, number of the branch to it, length, nops before the branch)]"""
+    with open(path, "rb") as f:
+        b = f.read()
+    shoff, = struct.unpack_from("<I", b, 0x20)
+    n, = struct.unpack_from("<H", b, 0x30)
+    secs = [struct.unpack_from("<10I", b, shoff + 40 * i) for i in range(n)]
+    at = {}
+    for s in secs:
+        if s[1] == 2:
+            st = secs[s[6]][4]
+            for p in range(s[4], s[4] + s[5], 16):
+                nm, val, _, _, _, shn = struct.unpack_from("<IIIBBH", b, p)
+                q = b[st + nm:b.index(b"\0", st + nm)].decode("latin-1")
+                if q.startswith("$L"):
+                    at.setdefault((shn, val), []).append(q)
+    out = []
+    for k, s in enumerate(secs):
+        if s[1] != 1 or not s[2] & 4:
+            continue
+        w = struct.unpack_from("<%dI" % (s[5] // 4), b, s[4])
+        count = {}
+        for i, x in enumerate(w):
+            op = x >> 26
+            if op in (4, 5, 6, 7, 20, 21, 22, 23) or op == 1 and x >> 16 & 31 < 4 or x >> 21 == 0x228:
+                t = i + 1 + (((x & 0xFFFF) ^ 0x8000) - 0x8000)
+                names = at.get((k, 4 * t), [])
+                num = count[t] = count.get(t, -1) + 1
+                if t <= i:
+                    j = i
+                    while j > t and w[j - 1] == 0:
+                        j -= 1
+                    # c.cond.s needs one nop before bc1t / bc1f in any case
+                    need = int(x >> 21 == 0x228 and j > t and w[j - 1] >> 21 == 0x230 and w[j - 1] & 0x30 == 0x30)
+                    out.append((names, num, i - t + 2, i - j, need))
+    return out
+
+
+def shorten(lines, todo):
+    """todo: {(label, number of the branch): nops in front of it}"""
+    out, seen, reorder = [], {}, True
+    for ln in lines:
+        q = ln.split("#")[0].split()
+        if q[:1] == [".set"] and q[1:2] in (["reorder"], ["noreorder"]):
+            reorder = q[1] == "reorder"
+        m = BRANCH.match(ln)
+        if m:
+            label = m[2].split(",")[-1].strip()
+            num = seen[label] = seen.get(label, -1) + 1
+            if (label, num) in todo:
+                out += ["\tnop"] * todo.pop((label, num)) + ["\t.word\t0x%08x\t# %s" % (encode(m[1], m[2]), ln.strip())]
+                out += ["\tnop"] if reorder else []
+                continue
+        out.append(ln)
+    if todo:
+        raise ValueError("ps2as: loops not found in the text: %s" % todo)
+    return out
+
+
+def run(exe, opts, src, dst):
+    p = subprocess.run(["wibo", exe, *opts, "-o", dst, src], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT)
+    log = "\n".join(x for x in p.stdout.decode("latin-1").split("\n")
+                    if x.strip() and not re.match(r"ps2eeas version|First pass|Second pass", x))
+    if p.returncode or not os.path.exists(dst):
+        sys.exit("%s\nps2eeas: exit %d" % (log, p.returncode))
+    return log
+
+
+def main(argv):
+    exe, rest = argv[0], argv[1:]
+    k = rest.index("-o")
+    dst, src = rest[k + 1], rest[k + 2]
+    opts = rest[:k] + rest[k + 3:]
+    with open(src, encoding="latin-1", newline="") as f:
+        text = f.read().replace("\r\n", "\n")
+    text = rename(text, os.path.splitext(os.path.basename(src))[0])
+    tmp, probe = src + ".fixed.s", dst + ".probe"
+    put = lambda t: open(tmp, "w", encoding="latin-1", newline="\n").write(t)
+    put(text)
+    log = run(exe, opts + ["-L"], tmp, probe)
+    todo = {}
+    for labels, num, length, nops, need in loops(probe):
+        if length == MIN + 1 and nops > need:
+            own = [x for x in labels if re.search(r"(?m)^\s*b\w*\s[^\n]*%s\s*$" % re.escape(x), text)]
+            if len(own) != 1:
+                sys.exit("ps2as: a short loop with the labels %s" % labels)
+            todo[own[0], num] = nops - 1
+    if todo:
+        put("\n".join(shorten(text.split("\n"), todo)))
+        log = run(exe, opts + ["-L"], tmp, probe)
+        bad = [x for x in loops(probe) if x[2] < MIN]
+        if bad:
+            sys.exit("ps2as: loops too short: %s" % bad)
+    log = run(exe, opts, tmp, dst)
+    os.unlink(probe)
+    os.unlink(tmp)
+    if log:
+        print(log.replace(tmp, src), file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

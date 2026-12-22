@@ -1,7 +1,8 @@
 {
   "default": "ee-gcc2.95.3-136",
   "by_ext": {
-    ".s": "selftest"
+    ".s": "selftest",
+    ".c": "ee-gcc2.95.3-136-c"
   },
   "profiles": {
     "selftest": {
@@ -43,7 +44,7 @@
       "tested": true,
       "path": "ee-gcc2.95.3-136",
       "cppflags": "-undef -nostdinc -I include -D__GNUC__=2 -D__GNUG__=2 -D__cplusplus -D__GNUC_MINOR__=95 -Dmips -DR5900 -D__mips__ -D__R5900__ -D__mips=3 -D__mips64 -D__mips_eabi -D__OPTIMIZE__ -D__LANGUAGE_C -D__SIZE_TYPE__=unsigned -D__PTRDIFF_TYPE__=int",
-      "cflags": "-O1 -G0 -fno-exceptions",
+      "cflags": "-O1 -G0 -g -fno-exceptions",
       "asflags": "-O2 -mabi=eabi -G0",
       "steps": [
         {
@@ -85,9 +86,71 @@
         },
         {
           "name": "as",
-          "run": "wibo",
+          "run": "host",
           "ext": ".o",
           "cmd": [
+            "python3",
+            "tools/ps2as.py",
+            "{dir}/lib/gcc-lib/ee/2.95.3/Ps2EeAs.exe",
+            "{asflags}",
+            "-o",
+            "{out}",
+            "{in}"
+          ]
+        }
+      ]
+    },
+    "ee-gcc2.95.3-136-c": {
+      "tested": true,
+      "path": "ee-gcc2.95.3-136",
+      "cppflags": "-undef -nostdinc -I include -D__GNUC__=2 -D__GNUC_MINOR__=95 -Dmips -DR5900 -D__mips__ -D__R5900__ -D__mips=3 -D__mips64 -D__mips_eabi -D__OPTIMIZE__ -D__LANGUAGE_C -D__SIZE_TYPE__=unsigned -D__PTRDIFF_TYPE__=int",
+      "cflags": "-O1 -G8 -g",
+      "asflags": "-O2 -mabi=eabi -G8",
+      "steps": [
+        {
+          "name": "cpp",
+          "run": "wibo",
+          "ext": ".i",
+          "cmd": [
+            "{dir}/lib/gcc-lib/ee/2.95.3/cpp.exe",
+            "-lang-c",
+            "{cppflags}",
+            "{in}",
+            "{out}"
+          ]
+        },
+        {
+          "name": "cc1",
+          "run": "wibo",
+          "ext": ".s",
+          "cmd": [
+            "{dir}/lib/gcc-lib/ee/2.95.3/cc1.exe",
+            "-quiet",
+            "{cflags}",
+            "{in}",
+            "-o",
+            "{out}"
+          ]
+        },
+        {
+          "name": "sections",
+          "run": "host",
+          "ext": ".s",
+          "stdout": true,
+          "cmd": [
+            "sed",
+            "-E",
+            "s/^\\t\\.section[ \\t]+\\.gnu\\.linkonce\\.t\\..*/\\t.text/; s/^\\t\\.section[ \\t]+\\.gnu\\.linkonce\\.d\\..*/\\t.rdata/",
+            "{in}"
+          ]
+        },
+        {
+          "name": "as",
+          "run": "host",
+          "ext": ".o",
+          "cmd": [
+            "python3",
+            "tools/ps2as.py",
             "{dir}/lib/gcc-lib/ee/2.95.3/Ps2EeAs.exe",
             "{asflags}",
             "-o",
@@ -97,6 +160,15 @@
         }
       ]
     }
+  },
+  "opt": {
+    "em40": "0",
+    "em41": "0",
+    "em42": "0",
+    "em43": "0",
+    "em44": "0",
+    "em45": "0",
+    "em4e": "0"
   },
   "units": {}
 }

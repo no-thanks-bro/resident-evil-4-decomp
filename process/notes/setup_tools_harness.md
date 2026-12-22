@@ -60,6 +60,8 @@ A C function that does not match makes progress.py exit 1.
 
 ## What the first real compiler run has to confirm
 
+Answered point by point in `process/notes/F2_compiler.md`.
+
 1. The profile: does the driver split into preprocess / compile / assemble, and does the split give
    the same object as one `-c` call? Does `wibo` find the compiler's own files? The container's `cpp`
    has no C++ mode (no g++): the host step uses `-x c -std=gnu99 -D__cplusplus=1`; the compiler's own

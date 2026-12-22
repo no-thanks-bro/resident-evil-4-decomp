@@ -49,26 +49,5 @@ then `lui`; `-O2`: `lui` in second place). Checked with the compiler: `__tf` at 
 `__tf6cEsp43`, at `-O1` that of `__tf8cLight08`. No unit has both forms. Units without a `__tf` are judged by how their functions
 save registers (over 70% in one block: `-O1`, under 30%: `-O2`), which is weaker evidence.
 
-`-O1`: cam_ctrl card ctrl11 ctrl12 ctrl14 em_bar em_wep eye_of_ada item map_obj mc mercenaries merchant mes
-movie_browser obj13 obj14 obj15 obj16 obj19 obj1b obj1c obj1d obj20 obj26 obj41 obj_battery obj_bull obj_gon
-obj_gondola obj_missile obj_pillar obj_robo obj_rocket obj_subwep obj_trolley obj_wep obj_yagura option pl_ashley
-pl_damage pl_event pl_leon pl_npc ps2card ps2dvd ps2snd sscrn cam_app cam_qfps cockpit em_shield event examine filter
-filter00 filter01 filter03 filter07 filter09 filter0a filter0c filter0d id_sys id_tex light07 light08 obj00 obj01
-obj03 obj04 obj05 obj06 obj08 obj09 obj10 obj12 obj18 ps2otw ps2sofdec rnd CseBase ealMidSeq eflSifRpc emlPhd
-emlRpcQueue emlSystem emlSe emlTsb
-
-`-O2`: area at_check atari atari_info cam_motion camera cdataswap ctrl datactrl dmg dvd eff_sys em em_cloth em_set
-em_atck em_barred em_barrel em_box em_door em_hit em_item em_mine em_rack em_rock em_switch em_torch em_tree em_window
-eprintf esp_array esp_call esp_efm esp_sub espgen espgen00 espgen01 espgen02 espgen10 espgen42 espgen43 espgen45 est
-EtcModel fade filter06 flr_at game geometry hermite item_model light light01 light02 light03 light05 main main_mem
-main_sub math model motion obj obj02 pad path pen_cloth pl_class pl_sub pl_wep ps2_dealtim2 ps2_dma ps2gx ps2mtx ps2os
-ps2scheduler ps2trans ps2vif1 pzl quake read roomdata route sce_at sce_cable sce_com sce_sys scr_smd se_at shape stage
-sub TexRender TexSys title trans trans_light tv_mode view cloth data_swap em_obj esp00 esp01 esp02 esp03 esp04 esp05
-esp06 esp07 esp08 esp09 esp0a esp0b esp0c esp0d esp0e esp0f esp10 esp11 esp12 esp13 esp14 esp15 esp16 esp17 esp18
-esp19 esp1a esp1b esp3f esp40 esp41 esp42 esp43 esp44 esp45 esp46 esp47 esp48 esp49 esp4a esp4b esp4c esp4d esp4e
-esp4f et foot_shadow ik ps2ot ps2gif ps2init
-
-Open (too few functions, or mixed): light_area pl_push player act_btn ps2pad ssprim esp espgen40 espgen44 filter05 light04 light06
-light10 ps2global ps2vi at_eff_info cinesco cons CseApi emlGuid emlMemMap eflSpuMap. `cselib` (Cse*, eal*, eml*, efl*) has other
-flags anyway. Modules: `em09` to `em3f`, `pl…`, `sscrn`, `wep…` and the stages that have a `__tf` show the `-O1` form;
-`em40` to `em4f` all have a third one (112 bytes), the unoptimised code of `em40`.
+The list is now column `opt` of `config/units.csv`, checked with compiled functions: `process/notes/F2_compiler.md`. Modules:
+all `-O1`, but `em40`-`em45` and `em4e` `-O0`.
