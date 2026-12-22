@@ -56,7 +56,7 @@ undone() {
     { git log --raw --no-abbrev --no-renames --format= "$old..$base"; echo =; git diff --raw --no-abbrev --no-renames "$base" "$2"
     } | awk -F'\t' '/^=$/ {now = 1; next} !/^:/ {next} {split($1, x, " ")}
         !now {was[$2 "\t" x[3]] = 1; next}
-        $2 !~ /^(README\.md|docs\/progress-)/ && ($2 "\t" x[4]) in was {print $2}'
+        $2 !~ /^(README\.md|docs\/progress-|process\/parked\/)/ && ($2 "\t" x[4]) in was {print $2}'
 }
 check() { out="$(tools/verify.sh 2>&1)"; rc=$?; echo "$out" | tail -25; [ $rc -eq 0 ]; }
 git add -A

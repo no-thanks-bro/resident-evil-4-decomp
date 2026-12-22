@@ -81,7 +81,7 @@ parked and the unit goes on.
 | C1 | done | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
 | C2 | lane 3 | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
 | C3 | open | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
-| C4 | lane 9 | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
+| C4 | done | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
 | C5 | done (left: `obj04` `obj_gon`, with C6) | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
 | C6 | lane 5 | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
 | C7 | lane 8 | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
@@ -92,5 +92,31 @@ parked and the unit goes on.
 | C12 | lane 2 | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 | C13 | lane 6 | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
 
-Later: the 60 larger units, one or two to a part, and the module files after F8 (`wep…`, `pl…`, then the
-`em10` family, stages, `sscrn`).
+Larger units, each part 15 to 40 KB: more than one session. Start with the unit that has the most finished
+relatives; the next agent goes on where the last one stopped.
+
+| part | state | units |
+| --- | --- | --- |
+| D1 | lane 9 | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
+| D2 | open | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
+| D3 | open | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
+| D4 | open | objects: `obj01` `obj15` `obj12` `obj41` `obj1b` `obj09` |
+| D5 | open | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
+| D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
+| D7 | open | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
+| D8 | open | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
+| D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
+| D10 | open | player: `pl_wep` `pl_sub` `pl_class` `player` |
+| D11 | open | `pl_npc` |
+| D12 | open | camera and movement: `cam_qfps` `cam_app` `cam_ctrl` |
+| D13 | open | ways and bones: `path` `ik` `route` `cloth` `motion` `pen_cloth` |
+| D14 | open | hits: `atari` `at_check` `sce_at` |
+| D15 | open | loading: `datactrl` `read` `dvd` `main` `game` |
+| D16 | open | drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
+| D17 | open | screens: `id_tex` `examine` `sscrn` `cockpit` `option` `title` |
+| D18 | open | screens: `mes` `id_sys` `mc` `card` |
+| D19 | open | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
+| D20 | open | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
+
+Module files: `em10` first (E1 cuts it into stretches), then the enemies of their own (`em39` `em2d` `em2c` `em2b`
+`em32` `em36` `em31` `em35` `em3f` `em22` `em38` ...), the other screens (`ss_…`), the stages (`r…`).

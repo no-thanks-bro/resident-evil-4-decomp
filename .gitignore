@@ -10,6 +10,8 @@ SLUS_*
 /asm/
 /assets/
 /build/
+.ninja_log
+.ninja_deps
 /build.ninja
 /.ninja_log
 /.ninja_deps

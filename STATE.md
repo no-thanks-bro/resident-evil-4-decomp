@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 2.506% in matching C/C++ (694 functions, 2026-12-23 00:09). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, C12, C2, T1, C6, C13, W1, C7, C4, C8, C11, E1 in lanes 1 to 12. Then
+**Where we are: 2.816% in matching C/C++ (739 functions, 2026-12-23 00:11). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, C12, C2, T1, C6, C13, W1, C7, D1, C8, C11, E1 in lanes 1 to 12. Then
 the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -53,6 +53,7 @@ the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the o
   `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
   **Open question to the user (2026-12-23):** two sister forms of the packet helper, `sd, sw, sw, addiu`
   (18 functions) and `sw x4, addiu` (2); not allowed until a yes; the allowed form alone finishes 2 functions.
+  A third one waits likewise: `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`), evidence not yet looked at.
   Any further one needs the user's yes: park the function as matching text and put the question in the report.
 - **Open question to the user (asked 2026-12-23): the compiler's alias rule.** The game's compiler does not have a
   rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"): plain globals are loaded
