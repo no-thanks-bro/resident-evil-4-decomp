@@ -1,0 +1,217 @@
+#!/usr/bin/env python3
+"""Take the main program (disc/SLUS_211.34) apart into assembly: writes asm/.
+
+    tools/dk.sh python3 tools/split.py [--force]      configure.py calls it; does nothing when asm/ is current
+
+    asm/<unit>.s                       the code of a unit
+    asm/data/<unit>.<section>.s        its .data, .rodata, ... (names as splat gives them)
+    asm/sndata.s                       the symbol table of the SN loader, by name
+    asm/bin/*.bin                      ELF header, section table and vector unit overlays: raw
+    asm/undefined_*.txt                names for addresses that are not in any section
+
+The work is done by splat, with a configuration written here from
+  - the section table of the ELF,
+  - config/sections.csv: the source files in link order and where each one starts in every section
+    (empty = the unit has nothing there; it ends where the next one starts),
+  - the names and function boundaries of tools/image.py, plus config/symbols.csv.
+
+Pieces of 8 bytes named leftover_XXXXXXXX are not functions: see tools/deadstrip.py.
+"""
+import csv
+import hashlib
+import os
+import shutil
+import struct
+import subprocess
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import image as im  # noqa: E402
+
+ROOT = im.ROOT
+UNITS = os.path.join(ROOT, "config", "sections.csv")
+SYMBOLS = os.path.join(ROOT, 'config', 'symbols.csv')
+ASM = os.path.join(ROOT, 'asm')
+TMP = os.path.join(ROOT, 'build', 'split')
+STAMP = os.path.join(TMP, 'stamp')
+# the order of the sections in the file; .sndata belongs to the linker, not to a unit
+SECTIONS = ['.text', '.data', '.rodata', '.gcc_except_table', '.sdata', '.sbss', '.bss']
+KIND = {'.text': 'asm', '.data': 'data', '.rodata': 'rodata', '.gcc_except_table': 'gcc_except_table', '.sdata': 'sdata',
+        '.sbss': 'sbss', '.bss': 'bss'}
+FILE = {'.text': 'asm/%s.s', '.data': 'asm/data/%s.data.s', '.rodata': 'asm/data/%s.rodata.s',
+        '.gcc_except_table': 'asm/data/%s.gcc_except_table.s', '.sdata': 'asm/data/%s.sdata.s',
+        '.sbss': 'asm/data/%s.sbss.s', '.bss': 'asm/data/%s.bss.s'}
+
+
+def units():
+    """[(unit, {section: (start, end)})] in link order."""
+    with open(UNITS, newline='', encoding='utf-8') as f:
+        rows = list(csv.DictReader(f))
+    ends = {s: b for s, (a, b) in im.load('main').sections.items()}
+    out = [(r['unit'], {}) for r in rows]
+    for s in SECTIONS:
+        end = ends[s]
+        for r, (_, d) in reversed(list(zip(rows, out))):
+            if r[s]:
+                a = int(r[s], 16)
+                if a > end or (a == end and s == '.text'):
+                    sys.exit('config/sections.csv: %s of %s starts after the next unit' % (s, r['unit']))
+                d[s] = (a, end)
+                end = a
+        if end != im.load('main').sections[s][0]:
+            sys.exit('config/sections.csv: no unit at the start of ' + s)
+    return out
+
+
+def section_headers(d):
+    off, = struct.unpack_from('<I', d, 32)
+    size, num, names = struct.unpack_from('<3H', d, 46)
+    raw = [struct.unpack_from('<10I', d, off + size * i) for i in range(num)]
+    base = raw[names][4]
+    return off, [(d[base + r[0]:d.index(b'\0', base + r[0])].decode(),) + r[1:] for r in raw]
+
+
+def raw_segments(d):
+    """The parts of the file that are not loaded: [(file offset, name)]."""
+    off, heads = section_headers(d)
+    end = max(h[4] + h[5] for h in heads if h[3] and h[5] and h[1] != 8)
+    out = [(end, 'gap')]
+    for h in heads:
+        if not h[3] and h[5]:
+            n = 'vu_overlays' if h[0].startswith('.DVP.overlay.') else h[0].strip('.').replace('.', '_')
+            if n not in [x for _, x in out]:
+                out.append((h[4], n))
+    return sorted(out + [(off, 'section_table')])
+
+
+def write_symbols(m, path):
+    with open(path, 'w', encoding='utf-8') as o:
+        seen = set()
+        for f in m.funcs:
+            o.write('%s = 0x%X; // type:func size:0x%X\n' % (f.name, f.addr, f.size))
+            seen.add(f.addr)
+        for a in m.residue:
+            o.write('leftover_%08X = 0x%X; // type:func size:0x8\n' % (a, a))
+            seen.add(a)
+        named = [(s.addr, s.name) for s in m.symbols if s.kind in ('global', 'weak')]
+        if os.path.exists(SYMBOLS):
+            with open(SYMBOLS, newline='', encoding='utf-8') as f:
+                named += [(int(r['addr'], 16), r['name']) for r in csv.DictReader(f) if r['image'] == 'main']
+        for a, n in named:
+            if a not in seen and m.section(a):
+                seen.add(a)
+                o.write('%s = 0x%X;\n' % (n, a))
+
+
+def config(m, table):
+    off = lambda a: a - m.bias  # noqa: E731
+    sub = []
+    for s in SECTIONS:
+        for name, d in table:
+            if s in d and d[s][0] < d[s][1]:
+                a = d[s][0]
+                sub.append({'type': KIND[s], 'vram': a, 'name': name} if s in ('.sbss', '.bss') else [off(a), KIND[s], name])
+        if s == '.data':
+            sub.append([off(m.sections['.sndata'][0]), 'bin', 'sndata'])
+    raw = raw_segments(m.data)
+    segs = [{'name': 'elf_header', 'type': 'bin', 'start': 0},
+            {'name': 'main', 'type': 'code', 'start': off(m.sections['.text'][0]), 'vram': m.sections['.text'][0],
+             'bss_size': m.sections['.bss'][1] - m.bias - raw[0][0], 'subsegments': sub}]
+    segs += [{'name': n, 'type': 'bin', 'start': a} for a, n in raw] + [[len(m.data)]]
+    return {'name': 'Resident Evil 4 (USA)', 'sha1': hashlib.sha1(m.data).hexdigest(), 'segments': segs, 'options': {
+        'basename': 'SLUS_211.34', 'target_path': 'disc/SLUS_211.34', 'base_path': '../..',
+        'platform': 'ps2', 'compiler': 'EEGCC', 'gp_value': m.gp,
+        'asm_path': 'asm', 'asset_path': 'asm/bin', 'src_path': 'build/split/src', 'build_path': 'build',
+        'cache_path': 'build/split/cache', 'ld_script_path': 'build/split/unused.ld',
+        'symbol_addrs_path': ['build/split/symbols.txt'],
+        'undefined_funcs_auto_path': 'asm/undefined_funcs.txt', 'undefined_syms_auto_path': 'asm/undefined_syms.txt',
+        'section_order': SECTIONS,
+        'find_file_boundaries': False, 'create_c_files': False, 'generate_asm_macros_files': False,
+        'pair_rodata_to_text': False, 'disasm_unknown': True, 'string_encoding': 'ASCII', 'data_string_encoding': 'ASCII',
+        'rodata_string_guesser_level': 2, 'data_string_guesser_level': 2}}
+
+
+def write_sndata(m, path):
+    """The loader's symbol table: header, names, entries {name, address, kind << 16 | hash of the name}."""
+    lo, hi = m.sections['.sndata']
+    hi = next(a for s, (a, _) in m.sections.items() if s == '.rodata')
+    tab, n = m.header['symbols']
+    word = m.word
+    names, out = {0: None}, ['.section .sndata, "wa"', '', 'dlabel __sn_symbol_table']
+    first = min(word(tab + 12 * i) for i in range(n) if word(tab + 12 * i))
+    head = {3: 'sn_symbols', 1: 'sn_symbols', 8: 'sn_symbols_end'}
+    known = {'sn_symbols': tab, 'sn_symbols_end': tab + 12 * n}
+    for i in range((first - lo) // 4):
+        v = word(lo + 4 * i)
+        out.append('    .word %s' % (head[i] if i in head and v == known[head[i]] else '0x%X' % v))
+    out.append('')
+    a = first
+    for i in range(n):
+        p = word(tab + 12 * i)
+        if p and p not in names:
+            if p != a:
+                sys.exit('split.py: the names of .sndata are not in one run')
+            s = m.data[p - m.bias:m.data.index(b'\0', p - m.bias)].decode('ascii')
+            names[p] = s
+            out.append('.Ln%d: .asciz "%s"' % (i, s))
+            a += len(s) + 1
+    out += ['    .balign 4', '', 'sn_symbols:']
+    for i in range(n):
+        p, v, f = (word(tab + 12 * i + 4 * k) for k in range(3))
+        sym = m.symbols[i]
+        by_name = sym.kind in ('global', 'weak') and m.section(v) and sym.name != '__sn_symbol_table'
+        out.append('    .word %s, %s, 0x%X' % ('.Ln%d' % i if p else 0, '"%s"' % sym.name if by_name else '0x%X' % v, f))
+    out.append('sn_symbols_end:')
+    rest = [word(x) for x in range(tab + 12 * n, hi, 4)]
+    while rest and rest[-1] == 0:
+        rest.pop()
+    out += ['    .word 0x%X' % v for v in rest]
+    with open(path, 'w', encoding='utf-8') as o:
+        o.write('.include "macro.inc"\n\n' + '\n'.join(out) + '\n')
+
+
+def key():
+    h = hashlib.sha1()
+    for p in (im.MAIN, UNITS, SYMBOLS, im.__file__, os.path.abspath(__file__)):
+        if os.path.exists(p):
+            with open(p, 'rb') as f:
+                h.update(hashlib.sha1(f.read()).digest())
+        else:
+            h.update(b'-')
+    return h.hexdigest()
+
+
+def split(force=False):
+    """-> True when asm/ was written anew."""
+    k = key()
+    if not force and os.path.exists(STAMP):
+        with open(STAMP) as f:
+            if f.read() == k:
+                return False
+    import yaml
+    shutil.rmtree(TMP, ignore_errors=True)
+    os.makedirs(TMP)
+    for n in os.listdir(ASM):                       # asm/ itself is a mounted volume
+        p = os.path.join(ASM, n)
+        shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    m = im.load('main')
+    write_symbols(m, os.path.join(TMP, 'symbols.txt'))
+    y = os.path.join(TMP, 'SLUS_211.34.yaml')
+    with open(y, 'w', encoding='utf-8') as f:
+        yaml.safe_dump(config(m, units()), f, sort_keys=False)
+    r = subprocess.run(['splat', 'split', y], capture_output=True, text=True, cwd=ROOT)
+    with open(os.path.join(TMP, 'splat.log'), 'w') as f:
+        f.write(r.stdout + r.stderr)
+    if r.returncode:
+        sys.exit(r.stdout[-3000:] + r.stderr[-3000:] + 'split.py: splat failed')
+    write_sndata(m, os.path.join(ASM, 'sndata.s'))
+    with open(STAMP, 'w') as f:
+        f.write(k)
+    return True
+
+
+if __name__ == '__main__':
+    if '-h' in sys.argv or '--help' in sys.argv:
+        print(__doc__)
+    else:
+        print('split: ' + ('asm/ written' if split('--force' in sys.argv) else 'asm/ is current'))

@@ -1,0 +1,2 @@
+unit,.text,.data,.rodata,.gcc_except_table,.sdata,.sbss,.bss
+main,0x100000,0x2ef980,0x3a7d00,0x3c9d80,0x3c9e00,0x3c9f80,0x3ca000
