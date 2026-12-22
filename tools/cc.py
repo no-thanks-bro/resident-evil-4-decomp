@@ -27,6 +27,7 @@ config/compiler.json:
   -O level of a file in src/: "opt" {module: level} for the module it is compiled for (--image), or when the
   module is a directory or the name in its path,
   else the column opt of config/units.csv (units of main), else what cflags says. "cflags" of a unit replaces all.
+  Without optimisation __OPTIMIZE__ is not defined.
   -D -U -I words (written in one piece) always go to the preprocessor, all others to the compiler.
 
 Cache: build/cache/<2>/<key>.o. The key covers the preprocessed text without its line markers,
@@ -104,6 +105,8 @@ def settings(src, profile=None, flags=None, image=None, add=""):
         level = next((cfg["opt"][x] for x in [image] + parts if x in cfg.get("opt", {})), opt_levels().get(parts[-1]))
         if level:
             cflags = re.sub(r"(^|\s)-O\d\b", r"\g<1>-O" + level, cflags)
+        if level == "0":                                    # as the compiler's driver does it
+            cflags += " -U__OPTIMIZE__"
     words = shlex.split(cflags) + shlex.split(more)
     pre = [w for w in words if w[:2] in ("-D", "-U", "-I")]
     out = {"cppflags": shlex.split(prof.get("cppflags", "")) + pre,

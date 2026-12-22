@@ -149,11 +149,42 @@ def split_spec(spec):
     return (ours, m.group(1), m.group(2)) if m else (ours, None, rest)
 
 
-def pick(obj, org, spec):
-    """(name in the object, original Func) of one -f value. Raises LookupError."""
+def module_file(src):
+    """[modules] that are linked with this source file, the first one first."""
+    d, f = os.path.split(cc.rel(src))
+    if d != "src/modules":
+        return []
+    import modunits
+    return modunits.load().get(os.path.splitext(f)[0], {"modules": []})["modules"]
+
+
+_AT = {}
+
+
+def places(src, image, *how):
+    """{name: address} for the functions of a file of the modules, INCLUDE_ASM ones too: nothing was removed there, so
+    the order in the object is the order in the module. {} when the numbers differ."""
+    if image not in module_file(src):
+        return {}
+    if (src, image, how) in _AT:
+        return _AT[src, image, how]
+    import image as im
+    import modunits
+    funcs = objcmp.Obj(cc.compile(src, *how).obj).funcs
+    ours = sorted(funcs, key=lambda n: funcs[n][1])
+    unit = os.path.splitext(os.path.basename(src))[0]
+    game = [f.addr for f in im.load(image).funcs if modunits.unit_of(image, f.addr) == unit]
+    _AT[src, image, how] = dict(zip(ours, game)) if len(ours) == len(game) else {}
+    return _AT[src, image, how]
+
+
+def pick(obj, org, spec, at={}):
+    """(name in the object, original Func) of one -f value. Raises LookupError. at: from places()"""
     ours, im, rest = split_spec(spec)
     if im and im != org.name:
         raise LookupError("%s: this run compares with %s" % (spec, org.name))
+    if not ours and rest in at and rest in obj.funcs:
+        return rest, org.img.func(at[rest])
     if re.fullmatch(r"0x[0-9A-Fa-f]+", rest):
         f = org.img.func(int(rest, 16))
     else:
@@ -169,7 +200,7 @@ def pick(obj, org, spec):
     if ours:
         cand = [ours]
     else:
-        cand = [f.name, org.at.get(f.addr), rest]
+        cand = [n for n, a in at.items() if a == f.addr] + [f.name, org.at.get(f.addr), rest]
     for n in cand:
         if n in obj.funcs:
             return n, f
@@ -194,6 +225,7 @@ def default_image(src, specs):
             return split_spec(s)[1]
     if src:
         im = cc.config().get("units", {}).get(cc.rel(src), {}).get("images")
+        im = im or module_file(src)
         if im:
             return next(iter(im))
     if specs:
@@ -206,21 +238,23 @@ def default_image(src, specs):
     return "main"
 
 
-def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None):
-    """Compile and compare. -> (cc.Result, [objcmp.Result], [data rows], [errors])."""
+def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None, home=None):
+    """Compile and compare. -> (cc.Result, [objcmp.Result], [data rows], [errors]).
+    home: the source file that src is a version of."""
     r = cc.compile(src, profile, flags, image, (add + " " + SKIP).strip())
     obj = objcmp.Obj(r.obj)
-    unit = cc.config().get("units", {}).get(cc.rel(src), {}).get("images") or {image: ""}
+    unit = cc.config().get("units", {}).get(cc.rel(src), {}).get("images") or module_file(src) or [image]
+    at = places(home or src, image, profile, flags, image, add)
     org = original(image, next(iter(unit)) == image if auto is None else auto)
-    fmap, res, errs, todo = originals(obj, org), [], [], []
+    fmap, res, errs, todo = at or originals(obj, org), [], [], []
     for s in specs:
         try:
-            todo.append(pick(obj, org, s))
+            todo.append(pick(obj, org, s, at))
         except LookupError as e:
             errs.append(str(e))
     if every:
         done = {n for n, _ in todo}
-        todo += [(n, org.img.func(a)) for n, a in fmap.items() if n not in done]
+        todo += [(n, org.img.func(a)) for n, a in fmap.items() if n not in done and n in obj.funcs]
     fmap.update({n: f.addr for n, f in todo})
     for n, f in todo:
         res.append(objcmp.compare(obj, n, org, f, fmap))
@@ -366,7 +400,7 @@ def run_variants(a, image):
             with open(p, "w", encoding="utf-8", newline="\n") as fh:
                 fh.write(whole)
             try:
-                return v[0], evaluate(p, a.func[:1], image, auto=auto, profile=a.profile or unit.get("profile"),
+                return v[0], evaluate(p, a.func[:1], image, auto=auto, home=a.src or None, profile=a.profile or unit.get("profile"),
                                       flags=flags,
                                       add=" ".join(x for x in (unit.get("add"), (unit.get("images") or {}).get(image),
                                                                a.add, "-I" + (base or ".")) if x))

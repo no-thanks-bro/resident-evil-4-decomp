@@ -109,11 +109,6 @@ def source(unit):
     return None
 
 
-def partial(src):
-    with open(os.path.join(ROOT, src), encoding='utf-8') as f:
-        return re.search(r'^\s*INCLUDE_(ASM|DATA)\b', f.read(), re.M) is not None
-
-
 def write_data(m, u, d):
     """The data of a unit out of the game's file, with the names the game has for it."""
     w = []
@@ -192,8 +187,8 @@ def main():
             objs[u] = 'build/src/%s.o' % u
             n.append('build build/cc/%s.o: cc %s | tools/cc.py tools/ps2as.py config/compiler.json config/units.csv' % (u, src))
             n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py asm/units.json config/symbols.csv\n  unit = %s\n  partial = %s' % (
-                objs[u], u, u, '--partial' if partial(src) else ''))
-            if partial(src):
+                objs[u], u, u, '--partial' if deadstrip.partial(src) else ''))
+            if deadstrip.partial(src):
                 data[u] = 'build/asm/%s.data.o' % u
                 n.append('build %s: as %s | disc/%s' % (data[u], write_data(m, u, d), NAME))
             manifest.append({'src': src, 'images': ['main']})
@@ -220,7 +215,8 @@ def main():
     os.utime(os.path.join(ROOT, 'build.ninja'), ns=(now, now))
     write('build/manifest.json', json.dumps({'units': manifest}, indent=1) + '\n')
     print('configure: %d units and %d modules, %d sources in src/ (%d not complete)' % (
-        len(table), len(modbuild.tables()), len(manifest), len(data)))
+        len(table), len(modbuild.tables()), len(manifest),
+        sum(deadstrip.partial(x['src']) for x in manifest)))
 
 
 if __name__ == '__main__':

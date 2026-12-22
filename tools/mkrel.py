@@ -7,10 +7,11 @@ The ELF file is linked at address 0 with its relocations kept (ld -q). A module 
 to the end of .bss, names of the symbols, name of the ELF file, relocations against imported symbols, symbols,
 the entry points, and the module's own relocations as a stream of steps.
 symbols.txt gives the order of the symbol table; the values, the kinds and the hashes are made here.
-The .units file says where every unit starts and whether it is assembled ("asm") or compiled ("src").
+The .units file says where every unit starts and whether it is assembled ("asm"), compiled ("src") or
+compiled with functions that still come from the module ("part").
 
 Order of the relocations: by address, but a %hi stands directly in front of "its" %lo, as the original
-assemblers left them. Compiled units have that from their assembler. For assembled ones it is done here:
+assemblers left them. Compiled units have that from their assembler. For the others it is done here:
 the game's units with next_lo, each object of the runtime library with first_free_lo (an older assembler).
 """
 import collections
@@ -178,7 +179,7 @@ def make(elf_path, sym_path, unit_path):
     gone = [n for n in table if n not in by_name]
     if gone:
         sys.exit('mkrel.py: %s: no such symbol: %s' % (elf_path, ' '.join(gone[:10])))
-    new = [n for n, s in by_name.items() if n not in index and (s[3] == 0 or not n.startswith(('func_', 'D_', 'jtbl_')))]
+    new = [n for n, s in by_name.items() if n not in index and (s[3] == 0 or not n.startswith(('func_', 'D_', 'jtbl_', '.L')))]
     if new:
         sys.exit('mkrel.py: %s: symbols that the module does not have: %s' % (elf_path, ' '.join(new[:10])))
     value = {s[0]: s[1] for s in e.syms if s[3]}
@@ -186,16 +187,16 @@ def make(elf_path, sym_path, unit_path):
     value[AFTER + ' end'] = after[0] if after else end
     word = lambda a: struct.unpack_from('<I', img, a)[0]  # noqa: E731
 
-    # what a %hi and its %lo have in common: the symbol and the whole addend
+    # what a %hi and its %lo have in common: the symbol and the addend, or the address in the module
     rel, key, open_ = [r for r in e.relocs() if r[1] != PC16], {}, []
     for a, t, s in rel:
         if t == HI16:
             open_.append((a, s))
         elif t == LO16:
-            lo = (word(a) & 0xFFFF ^ 0x8000) - 0x8000
-            key[a] = (s, lo & 0xFFFF)
+            lo, v = word(a) & 0xFFFF, e.syms[s][1]
+            key[a] = v + (lo - v + 0x8000 & 0xFFFF) - 0x8000 if e.syms[s][3] else (s, lo)
             for h, hs in open_:
-                key[h] = (s, lo & 0xFFFF)
+                key[h] = key[a]
                 if hs != s:
                     sys.exit('mkrel.py: %s: %%hi at 0x%x without its %%lo' % (elf_path, h))
             open_ = []

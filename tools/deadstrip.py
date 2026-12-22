@@ -2,6 +2,7 @@
 """What the original linker did to a compiled object: take out the functions that nobody uses.
 
     tools/dk.sh python3 tools/deadstrip.py OBJ --unit light08 -o OUT [-v]      (a step of build.ninja)
+    tools/dk.sh python3 tools/deadstrip.py OBJ --module em10 --unit em10 -o OUT [-v]
 
 SN's linker removed every function without a user, and every copy but the first of an inline function
 that several files contain. It cut whole units of 8 bytes, but functions are any multiple of 4 long and
@@ -35,6 +36,11 @@ game's file (configure.py), so the object's own ones go: a variable with a name 
 name, a literal or static variable the address that the game's code has at the same instruction. That their contents are
 right is checked for variables with a name here, for the others by the comparison of tools/progress.py.
 
+A module (--module) was linked without that removal: all functions of the object are there. A second copy of an
+inline function has lost its name, nobody uses it. INCLUDE_ASM works as in main, but the code comes with the
+relocations of the module's own table. The order of the functions decides which one an INCLUDE_ASM stands for, so
+that a source can be linked into several modules, where a function without a name has another address each time.
+
 The compiler must have put every function into .text: the profile in config/compiler.json turns the
 .gnu.linkonce sections of inline functions into .text, in the order in which they are written, as in
 the game's file, and those of virtual tables into .rdata.
@@ -51,8 +57,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS = os.path.join(ROOT, 'asm', 'units.json')
 SYMBOLS = os.path.join(ROOT, 'config', 'symbols.csv')
 STUB = 0x00DEC0DE                                       # first word of an INCLUDE_ASM
-LOCAL, GLOBAL, FUNC, SECTION = 0, 1, 2, 3
+LOCAL, GLOBAL, WEAK = 0, 1, 2
+FUNC, SECTION = 2, 3
 R32, R26, HI16, LO16 = 2, 4, 5, 6
+MASK = {R32: 0, R26: 0xFC000000, HI16: 0xFFFF0000, LO16: 0xFFFF0000}     # what the linker leaves of a field
 
 
 class Error(Exception):
@@ -73,6 +81,7 @@ class Elf:
         self.name = [self.cstr(names, s[0]) for s in self.sh]
         self.symtab = next(i for i, s in enumerate(self.sh) if s[1] == 2)
         self.strtab = self.sh[self.symtab][6]
+        self.index = {}                                     # name -> symbol, see symbol()
         b = self.body[self.symtab]
         self.syms = [list(struct.unpack_from('<3I2BH', b, k)) for k in range(0, len(b), 16)]
         self.rels = {s[7]: [list(struct.unpack_from('<2I', self.body[i], k)) for k in range(0, len(self.body[i]), 8)]
@@ -91,6 +100,32 @@ class Elf:
     def rename(self, s, name):
         s[0] = len(self.body[self.strtab])
         self.body[self.strtab] += name.encode('latin-1') + b'\0'
+        self.index = {}
+
+    def symbol(self, name):
+        """Index of a symbol with this name, a new undefined one if there is none."""
+        if not self.index:
+            self.index = {self.sym_name(s): k for k, s in enumerate(self.syms) if s[3] >> 4 != LOCAL}
+        if name not in self.index:
+            index = self.index
+            self.syms.append([0, 0, 0, GLOBAL << 4, 0, 0])
+            self.rename(self.syms[-1], name)
+            self.index = index
+            index[name] = len(self.syms) - 1
+        return self.index[name]
+
+    def need_rels(self, sec):
+        """A section without relocations gets a list for them."""
+        if sec in self.rels:
+            return
+        names, = struct.unpack_from('<H', self.head, 50)
+        name = '.rel' + self.name[sec]
+        self.sh.append([len(self.body[names]), 9, 0, 0, 0, 0, self.symtab, sec, 4, 8])
+        self.body[names] += name.encode('latin-1') + b'\0'
+        self.body.append(bytearray())
+        self.name.append(name)
+        self.rels[sec], self.relsec[sec] = [], len(self.sh) - 1
+        struct.pack_into('<H', self.head, 48, len(self.sh))
 
     def pack(self):
         self.body[self.symtab] = bytearray(b''.join(struct.pack('<3I2BH', *s) for s in self.syms))
@@ -114,7 +149,18 @@ def word(b, o):
     return struct.unpack_from('<I', b, o)[0]
 
 
-def without_data(e, unit, text, span, live, place, disc):
+def field(e, module, off, addr):
+    """The word at off in .text becomes the one the module has at addr, with its relocation: -> [offset, info]."""
+    ty, name, add = module.reloc(addr)
+    text = e.name.index('.text')
+    w = word(e.body[text], off) & MASK[ty]
+    w |= add >> 2 & 0x3FFFFFF if ty == R26 else add + 0x8000 >> 16 & 0xFFFF if ty == HI16 else \
+        add & 0xFFFF if ty == LO16 else add & 0xFFFFFFFF
+    struct.pack_into('<I', e.body[text], off, w)
+    return [off, e.symbol(name) << 8 | ty]
+
+
+def without_data(e, unit, text, span, live, place, disc, module=None):
     """Partial unit: the object's data goes; what the code needs of it is found in the game's file."""
     own = {i for i, s in enumerate(e.sh) if s[2] & 2 and i != text and s[5]}
     local = lambda s: s[3] >> 4 == LOCAL                # noqa: E731
@@ -130,8 +176,7 @@ def without_data(e, unit, text, span, live, place, disc):
             raise Error('%s differs from the game at byte 0x%X' % (
                 e.sym_name(s), next((i for i, (x, y) in enumerate(zip(ours, theirs)) if x != y), len(theirs))))
 
-    masks = {R32: 0, R26: 0xFC000000, HI16: 0xFFFF0000, LO16: 0xFFFF0000}
-    fields = {off: masks.get(info & 255, 0xFFFFFFFF) for off, info in e.rels.get(text, [])}
+    fields = {off: MASK.get(info & 255, 0xFFFFFFFF) for off, info in e.rels.get(text, [])}
     for k in live:
         a, z = span[k]
         want = place.get(k)
@@ -144,12 +189,16 @@ def without_data(e, unit, text, span, live, place, disc):
             if (word(e.body[text], off) ^ word(disc(want[0] + off - a, 4), 0)) & fields.get(off, 0xFFFFFFFF):
                 raise Error('%s differs from the game at +0x%X (tools/try.py shows the difference)' % (
                     e.sym_name(e.syms[k]), off - a))
+            if module and (module.reloc(want[0] + off - a) is None) != (off not in fields):
+                raise Error('%s: at +0x%X only one of game and object has an address' % (e.sym_name(e.syms[k]), off - a))
     keep = []
     for off, info in e.rels.get(text, []):              # literals and static variables: the game's address
         s = e.syms[info >> 8]
         if s[5] in own and local(s):
             k = next((k for k in live if span[k][0] <= off < span[k][1]), None)
-            if k is not None:
+            if k is not None and module:
+                keep.append(field(e, module, off, place[k][0] + off - span[k][0]))
+            elif k is not None:
                 e.body[text][off:off + 4] = disc(place[k][0] + off - span[k][0], 4)
         else:
             keep.append([off, info])
@@ -165,9 +214,10 @@ def without_data(e, unit, text, span, live, place, disc):
             e.rels[i] = []
 
 
-def strip(data, unit, say=lambda s: None, disc=None):
+def strip(data, unit, say=lambda s: None, disc=None, module=None):
     """object, {'head': [words], 'functions': [[name, [words], address, size], ...]} -> object
-    disc(address, size): the game's bytes; given for a partial unit only."""
+    disc(address, size): the game's bytes; given for a partial unit only.
+    module: tools/modsplit.py's Unit; nothing is removed then."""
     e = Elf(data)
     if [n for n in e.name if n.startswith('.gnu.linkonce.t')]:
         raise Error('inline functions are in sections of their own; the compiler profile must put them into .text')
@@ -220,8 +270,8 @@ def strip(data, unit, say=lambda s: None, disc=None):
                 raise Error('relocation type %d against .text' % t)
 
     # who stays
-    live = {k for k in funcs if e.syms[k][3] >> 4 != LOCAL and e.sym_name(e.syms[k]) in here}
-    todo = set(live)
+    live = {k for k in funcs if module or e.syms[k][3] >> 4 != LOCAL and e.sym_name(e.syms[k]) in here}
+    todo = set() if module else set(live)
     while todo:
         new = set()
         for sec, rel in e.rels.items():
@@ -243,14 +293,21 @@ def strip(data, unit, say=lambda s: None, disc=None):
     label = lambda k: e.sym_name(e.syms[k])             # noqa: E731
     for i in range(max(len(kept), len(here))):
         have, want = label(kept[i]) if i < len(kept) else 'nothing', here[i] if i < len(here) else 'nothing'
-        static = i < len(kept) and e.syms[kept[i]][3] >> 4 == LOCAL
+        static = i < len(kept) and (e.syms[kept[i]][3] >> 4 == LOCAL or module)
         if have != want and not (static and want.startswith('func_')):
             raise Error('function %d of the unit is %s in the game, %s in the object' % (i + 1, want, have))
 
     stubs = {k for k in kept if span[k][1] - span[k][0] == 8 and word(code, span[k][0]) == STUB}
     if disc:
         where = {k: f[2:4] for k, f in zip(kept, unit['functions'])}
-        without_data(e, unit, text, span, live, {k: v for k, v in where.items() if k not in stubs}, disc)
+        if module:
+            e.need_rels(text)
+            for k, f in zip(kept, unit['functions']):
+                if k in stubs:                          # the names and kinds of the module's own table
+                    if label(k) != f[0]:
+                        e.rename(e.syms[k], f[0])
+                    e.syms[k][3] = (WEAK if module.weak(f[2]) else GLOBAL) << 4 | FUNC
+        without_data(e, unit, text, span, live, {k: v for k, v in where.items() if k not in stubs}, disc, module)
     elif stubs:
         raise Error('INCLUDE_ASM in a unit that is built as complete')
 
@@ -303,6 +360,14 @@ def strip(data, unit, say=lambda s: None, disc=None):
                 struct.pack_into('<I', e.body[sec], at_, w)
             keep.append([at_, info])
         e.rels[sec] = keep
+    if module:
+        import mkrel                                    # the linker wants every %hi in front of its %lo
+        for k in sorted(stubs):
+            at_ = {new[k] + o: where[k][0] + o for o in range(0, where[k][1], 4) if module.reloc(where[k][0] + o)}
+            rel = [field(e, module, x, y) for x, y in at_.items()]
+            key = {x: module.reloc(y)[1:] for x, y in at_.items()}
+            e.rels[text] += [[x, sym << 8 | ty] for x, ty, sym in
+                             mkrel.next_lo([(x, info & 255, info >> 8) for x, info in rel], key)]
     for k, s in enumerate(e.syms):
         if s[5] != text or s[3] & 15 == SECTION:
             continue
@@ -319,6 +384,12 @@ def strip(data, unit, say=lambda s: None, disc=None):
     return e.pack()
 
 
+def partial(src):
+    """Does a source file still have an INCLUDE_ASM or INCLUDE_DATA?"""
+    with open(os.path.join(ROOT, src), encoding='utf-8') as f:
+        return re.search(r'^\s*INCLUDE_(ASM|DATA)\b', f.read(), re.M) is not None
+
+
 def names():
     """[(address, name)] of config/symbols.csv for main."""
     if not os.path.exists(SYMBOLS):
@@ -331,31 +402,39 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('obj')
     ap.add_argument('--unit', required=True)
+    ap.add_argument('--module')
     ap.add_argument('-o', '--out', required=True)
     ap.add_argument('--partial', action='store_true', help='the source still has INCLUDE_ASM or INCLUDE_DATA')
     ap.add_argument('-v', action='store_true', help='every leftover that the source does not give')
     a = ap.parse_args()
-    with open(UNITS, encoding='utf-8') as f:
-        unit = json.load(f)[a.unit]
-    unit['names'] = {'func_%08X' % x: n for x, n in names()}
+    module = None
+    if a.module:
+        import modsplit
+        module = modsplit.Unit(a.module, a.unit)
+        unit = module.info
+    else:
+        with open(UNITS, encoding='utf-8') as f:
+            unit = json.load(f)[a.unit]
+        unit['names'] = {'func_%08X' % x: n for x, n in names()}
     with open(a.obj, 'rb') as f:
         data = f.read()
+    who = '%s of %s' % (a.unit, a.module) if a.module else a.unit
     notes = []
     disc = None
     if a.partial:
         import image
-        main_ = image.load('main')
+        whole = module.m if module else image.load('main')
 
         def disc(addr, size):
-            return main_.data[addr - main_.bias:addr - main_.bias + size]
+            return whole.data[addr - whole.bias:addr - whole.bias + size]
     try:
-        new = strip(data, unit, notes.append, disc)
+        new = strip(data, unit, notes.append, disc, module)
     except Error as x:
-        print('deadstrip: %s: %s' % (a.unit, x), file=sys.stderr)
+        print('deadstrip: %s: %s' % (who, x), file=sys.stderr)
         return 1
     for t in notes:
         if a.v or t.startswith('WRONG'):
-            print('deadstrip: %s: %s' % (a.unit, t), file=sys.stderr)
+            print('deadstrip: %s: %s' % (who, t), file=sys.stderr)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, 'wb') as f:
         f.write(new)

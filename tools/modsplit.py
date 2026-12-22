@@ -15,6 +15,7 @@ have a name exactly where the original has a relocation, imported names included
 from the module's own table; the others are func_, D_ and jtbl_ with the offset in the module.
 """
 import collections
+import functools
 import os
 import re
 import sys
@@ -25,6 +26,7 @@ import modbuild as mb  # noqa: E402
 
 ELF_NAME = '..\\PS2_EE_RELEASE\\%s.elf'
 OPERAND = '@@'
+ELF_TYPE = {0: 6, 1: 5, 2: 4, 3: 2}                     # type of the module format -> of an ELF object
 
 
 class Split:
@@ -38,14 +40,19 @@ class Split:
         self.func = {f.addr: f for f in m.funcs}
         self.tab = {t: n for t, n in m.tables.values()}
         self.text = m.sections['.text']
-        # every address that something refers to gets a label
-        self.targets = {r[1] for r in m.reloc_at.values() if isinstance(r[1], int)}
+        self.memo = {}
+
+    @functools.cached_property
+    def targets(self):
+        """Every address that something refers to: it gets a label."""
+        m = self.m
+        out = {r[1] for r in m.reloc_at.values() if isinstance(r[1], int)}
         for f in m.funcs:
             for a in range(f.addr, f.addr + f.size, 4):
                 t = im.branch_target(a, m.word(a))
                 if t is not None:
-                    self.targets.add(t)
-        self.memo = {}
+                    out.add(t)
+        return out
 
     def label(self, t):
         if t in self.names:
@@ -355,6 +362,27 @@ def table():
     for n, rows in done.items():
         for r in rows:
             w.writerow([n, r['unit']] + ['0x%x' % r[s] if r.get(s) else '' for s in mb.SECTIONS])
+
+
+class Unit:
+    """A unit of a module as tools/deadstrip.py needs it for a compiled source."""
+
+    def __init__(self, module, unit):
+        self.split = s = Split(module)
+        self.m = m = s.m
+        d = dict(mb.units(module))[unit]
+        lo, hi = d.get('.text', (0, 0))
+        inside = lambda a: any(x <= a < y for k, (x, y) in d.items() if k != '.text')  # noqa: E731
+        self.info = {'head': [], 'functions': [[f.name, [], f.addr, f.size] for f in m.funcs if lo <= f.addr < hi],
+                     'data': {n: a for a, ns in s.names.items() if inside(a) for n, _ in ns}}
+
+    def weak(self, addr):
+        return any(w for _, w in self.split.names.get(addr, ()))
+
+    def reloc(self, addr):
+        """The relocated field at an address: (type, name, addend) or None."""
+        r = self.m.reloc_at.get(addr)
+        return r and (ELF_TYPE[r[0]], r[1] if isinstance(r[1], str) else self.split.label(r[1]), r[2])
 
 
 def one(n):

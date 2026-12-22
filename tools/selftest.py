@@ -175,6 +175,7 @@ class Functions:
         self.progress()
         self.rules()
         self.deadstrip()
+        self.module_stubs()
 
     # ---- one deliberate mistake each
     def judge(self, what, name, lines, want, text=""):
@@ -538,6 +539,37 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 check("deadstrip.py --partial: " + want, False)
             except D.Error as x:
                 check("deadstrip.py --partial: " + want, want in str(x), x)
+
+    # ---- INCLUDE_ASM in a module: the code with the relocations of the module's table
+    def module_stubs(self):
+        import deadstrip as D
+        import modsplit
+        u = modsplit.Unit("st3_1", "r312")
+        fs = u.info["functions"]
+        names = [f[0] if not f[0].startswith("func_") else "static%d" % k for k, f in enumerate(fs)]
+
+        def build(names):
+            write("ms.s", [".text"] + [".align 3\n.globl %s\n.type %s, @function\n%s:\n    .word 0x00DEC0DE\n    .word 0\n.size %s, 8" % (
+                n, n, n, n) for n in names])
+            o = os.path.join(WORK, "ms.o")
+            subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-o", o,
+                            os.path.join(WORK, "ms.s")], cwd=ROOT, check=True)
+            with open(o, "rb") as f:
+                return f.read()
+        disc = lambda a, n: u.m.data[a:a + n]
+        z = D.Elf(D.strip(build(names), u.info, disc=disc, module=u))
+        code, lo = bytes(z.body[z.name.index(".text")]), fs[0][2]
+        rel = {lo + o: (i & 255, z.sym_name(z.syms[i >> 8])) for o, i in z.rels[z.name.index(".text")]}
+        want = {a: u.reloc(a)[:2] for f in fs for a in range(f[2], f[2] + f[3], 4) if u.reloc(a)}
+        off = [a for f in fs for a in range(f[2], f[2] + f[3], 4) if a not in want and code[a - lo:a - lo + 4] != disc(a, 4)]
+        check("deadstrip.py --module: the module's code", not off, off)
+        check("deadstrip.py --module: its relocations", len(want) > 8 and rel == want, (rel, want))
+        for bad, text in ((names[:-1], "function 4 of the unit"), (["R313Init__Fv"] + names[1:], "function 1 of the unit is R312Init__Fv")):
+            try:
+                D.strip(build(bad), u.info, disc=disc, module=u)
+                check("deadstrip.py --module: a wrong function is an error", False)
+            except D.Error as x:
+                check("deadstrip.py --module: a wrong function is an error", text in str(x), x)
 
     # ---- the compiler search
     def bakeoff(self):

@@ -19,6 +19,9 @@ import os
 import struct
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deadstrip  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TABLE = os.path.join(ROOT, 'config', 'module_sections.csv')
 SECTIONS = ['.text', '.data', '.rodata', '.gcc_except_table', '.sbss', '.bss']
@@ -40,6 +43,9 @@ rule modcc
   deps = gcc
   restat = 1
   description = cc $in for $module
+rule modstrip
+  command = python3 tools/deadstrip.py $in --module $module --unit $unit $partial -o $out
+  description = deadstrip $unit of $module
 rule install
   command = cp $in $out
   description = $out
@@ -98,14 +104,26 @@ def source(unit):
     return None
 
 
-def linker_script(us, objs):
-    w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)', 'SECTIONS', '{']
+def inner_names(module, us, here):
+    """The names that assembly uses for places in the code of the compiled units: functions without a name in the
+    module, the cases of jump tables."""
+    import modsplit
+    s = modsplit.Split(module)
+    code = [d['.text'] for u, d in us if u in here and '.text' in d]
+    to = {f.addr for f in s.m.funcs} | {r[1] for a, r in s.m.reloc_at.items() if r[0] == 3 and isinstance(r[1], int)}
+    return ['PROVIDE("%s" = 0x%X);' % (s.label(t), t) for t in sorted(to)
+            if t not in s.names and any(a <= t < e for a, e in code)]
+
+
+def linker_script(us, objs, data, provide):
+    w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)'] + provide + ['SECTIONS', '{']
     for s in SECTIONS:
         here = [(u, d[s]) for u, d in us if s in d]
         if here:
             a = here[0][1][0]
             w.append('  %s 0x%X%s : {' % (s, a, ' (NOLOAD)' if s in NOBITS else ''))
-            w += ['    . = 0x%X; %s(%s)' % (p[0] - a, objs[u], INPUT.get(s, s)) for u, p in here]
+            w += ['    . = 0x%X; %s(%s)' % (p[0] - a, objs[u] if s == '.text' else data.get(u, objs[u]), INPUT.get(s, s))
+                  for u, p in here]
             w.append('    . = MAX(., 0x%X);' % (here[-1][1][1] - a))
             w.append('  }' + ('' if s in NOBITS else ' = 0'))
     w += ['  .symtab 0 : { *(.symtab) }', '  .strtab 0 : { *(.strtab) }', '  .shstrtab 0 : { *(.shstrtab) }',
@@ -117,27 +135,37 @@ def ninja(write, manifest):
     """The lines for build.ninja. write(path, text) writes a file when it changed; compiled units are added
     to manifest."""
     n, compiled = [RULES], {}
+    helpers = 'tools/deadstrip.py tools/modsplit.py tools/modbuild.py tools/image.py tools/mkrel.py'
     for m in tables():
-        us, objs, here, split_out = units(m), {}, set(), ['asm/modules/%s/symbols.txt' % m]
+        us, objs, here, split_out = units(m), {}, {}, ['asm/modules/%s/symbols.txt' % m]
+        data = {}                                           # not complete: the data still comes from the module
         for u, d in us:
             objs[u] = 'build/modules/%s/%s.o' % (m, u)
             src = source(u) if u not in ('runtime', 'linker') else None
             if src:
                 compiled.setdefault(src, []).append(m)
-                n.append('build %s: modcc %s | tools/cc.py config/compiler.json\n  module = %s' % (objs[u], src, m))
-                here.add(u)
-                continue
-            files = [asm_file(m, u, s) for s in SECTIONS if s in d]
-            split_out += files
-            n.append('build %s: as %s | include/macro.inc' % (objs[u], ' '.join(files)))
+                part = deadstrip.partial(src)
+                here[u] = 'part' if part else 'src'
+                obj = 'build/cc/modules/%s/%s.o' % (m, u)
+                n.append('build %s: modcc %s | tools/cc.py tools/ps2as.py config/compiler.json\n  module = %s' % (obj, src, m))
+                n.append('build %s: modstrip %s | %s build/modules/%s.units\n  module = %s\n  unit = %s\n  partial = %s' % (
+                    objs[u], obj, helpers, m, m, u, '--partial' if part else ''))
+                files = [asm_file(m, u, s) for s in SECTIONS if s in d and s != '.text'] if part else []
+                if files:
+                    data[u] = 'build/modules/%s/%s.data.o' % (m, u)
+            else:
+                files = [asm_file(m, u, s) for s in SECTIONS if s in d]
+            if files:
+                split_out += files
+                n.append('build %s: as %s | include/macro.inc' % (data.get(u, objs[u]), ' '.join(files)))
         n.append('build %s: modsplit disc/modules/%s.rel | tools/modsplit.py tools/modbuild.py tools/image.py build/modules/%s.units\n'
                  '  module = %s' % (' '.join(split_out), m, m, m))
-        write('build/modules/%s.ld' % m, linker_script(us, objs))
+        write('build/modules/%s.ld' % m, linker_script(us, objs, data, inner_names(m, us, here) if here else []))
         write('build/modules/%s.units' % m, ''.join('%s %s %s\n' % (
-            u, 'src' if u in here else 'asm', ' '.join('%s=0x%X' % (s, d[s][0]) for s in SECTIONS if s in d))
+            u, here.get(u, 'asm'), ' '.join('%s=0x%X' % (s, d[s][0]) for s in SECTIONS if s in d))
             for u, d in us))
         n.append('build build/modules/%s.elf: modld %s | build/modules/%s.ld\n  script = build/modules/%s.ld\n  map = build/modules/%s.map'
-                 % (m, ' '.join(objs.values()), m, m, m))
+                 % (m, ' '.join([*objs.values(), *data.values()]), m, m, m))
         n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '
                  'tools/mkrel.py tools/image.py' % (m, m, m, m))
         n.append('build build/out/modules/%s.rel: install build/modules/%s.rel' % (m, m))
