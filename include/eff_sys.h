@@ -13,11 +13,14 @@ class PS2TEX;
 struct TEXHeader;
 struct _GXColor;
 struct cAnm;
+class cCoord;
 class cEsp;
 class cModel;
 struct tagVec;
 
 enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0 };
+
+extern cCoord* pEffParentWorld;
 
 class cEspSystem {
 public:

@@ -4,14 +4,20 @@
 #include "types.h"
 #include "obj.h"
 
+struct OBJ26_WORK {
+    u8 field_0x00[8];    /* 0x00 */
+    cModel* model;       /* 0x08: what it hangs on */
+    u8 field_0x0c[0x14]; /* 0x0C */
+    Vec scale;           /* 0x20: the size it grows to */
+};
+
 class cObj26 : public cObj {
 public:
-    u8 field_0x3f0[0x8];             /* 0x3F0 */
-    s32 field_0x3f8;                 /* 0x3F8 ? */
-    u8 field_0x3fc[0x4];             /* 0x3FC */
-    /* size 0x400 or more */
+    OBJ26_WORK wk; /* 0x3F0 */
 
     virtual void move();
 };
+
+void Obj26_InitLight(cObj26* obj);
 
 #endif

@@ -166,7 +166,13 @@ public:
     void motionSet(u32, u8, u16, u16, u32);
     int motionMove();
     void motionPause();
-    void setRno(u8, u8, u8, u8);    // inline
+    void setRno(u8 no0, u8 no1, u8 no2, u8 no3)
+    {
+        r_no[0] = no0;
+        r_no[1] = no1;
+        r_no[2] = no2;
+        r_no[3] = no3;
+    }
     int isTrans() const;    // inline
     cParts* getPartsPtr(int no) const;    // inline
 

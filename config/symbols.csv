@@ -76,3 +76,9 @@ main,0x432740,finishPacket
 main,0x457a80,clearPacket
 main,0x326da8,displayList
 main,0x3252bc,geometry_unused
+main,0x13c018,Obj26_Appear__FP6cObj26
+main,0x13c0e8,Obj26_Vanish__FP6cObj26
+main,0x13c1b8,Obj26_MatCalc__FP6cObj26
+main,0x1515d8,Yagura_Move__FP10cObjYagura
+main,0x2f2818,Obj26_move_tbl
+main,0x2f2a58,Yagura_move_tbl

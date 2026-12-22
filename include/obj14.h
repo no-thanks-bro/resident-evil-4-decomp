@@ -6,15 +6,19 @@
 #include "obj.h"
 
 class cEmHit;
+
 struct tagVec;
+
+struct OBJ_BELL_WORK {
+    u8 field_0x00[0xA]; /* 0x00 */
+    s16 ring_time;      /* 0x0A: how long it is heard */
+    cEmHit* hit;        /* 0x0C: what the shots hit */
+    CLOTH_INFO cloth;   /* 0x10 */
+};
 
 class cObjBell : public cObj {
 public:
-    u8 field_0x3f0[0xa];             /* 0x3F0 */
-    s16 field_0x3fa;                 /* 0x3FA ? */
-    cEmHit* field_0x3fc;             /* 0x3FC */
-    CLOTH_INFO field_0x400;          /* 0x400 */
-    /* size 0x460 or more */
+    OBJ_BELL_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
@@ -23,6 +27,6 @@ public:
     int ckBreak();
 };
 
-int SetObjBell(u32, u32, tagVec*, tagVec*);
+cObjBell* SetObjBell(u32, u32, tagVec*, tagVec*);
 
 #endif

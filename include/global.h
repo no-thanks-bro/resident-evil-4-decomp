@@ -13,7 +13,8 @@ struct GLOBAL_WORK {
     u32 field_0x1c;          /* 0x1C */
     u8 field_0x20[0x2C];     /* 0x20 */
     u32* field_0x4c;         /* 0x4C: a data file, begins with a table of offsets */
-    u8 field_0x50[0x18];     /* 0x50 */
+    u32* field_0x50;         /* 0x50: a data file, begins with a table of offsets */
+    u8 field_0x54[0x14];     /* 0x54 */
     u32 debug_flag[2];       /* 0x68: at least this long */
     u8 field_0x70[0x50];     /* 0x70 */
     Mtx view;                /* 0xC0 */

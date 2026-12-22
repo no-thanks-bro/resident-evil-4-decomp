@@ -6,12 +6,14 @@
 
 struct tagVec;
 
+struct OBJ_YAGURA_WORK {
+    u8 field_0x00[0x30]; /* 0x00 */
+    u32 motion_vib;      /* 0x30: the motion that shakes it */
+};
+
 class cObjYagura : public cObj {
 public:
-    u8 field_0x3f0[0x30];            /* 0x3F0 */
-    s32 field_0x420;                 /* 0x420 */
-    u8 field_0x424[0xc];             /* 0x424 */
-    /* size 0x430 or more */
+    OBJ_YAGURA_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
