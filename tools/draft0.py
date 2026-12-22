@@ -269,6 +269,24 @@ ENUM = [(r'STA_(?:CK|ON|OFF)', 'STATUS_FLAG', 2), (r'SYS_(?:CK|ON|OFF)', 'SYSTEM
         (r'(?:set|clear|check)Status', 'EM_STATUS', 1), (r'Ctrl12(?:Ck|Set)', 'CTRL12_ID', 1), (r'Ctrl12Cnt(?:Ck|Add)', 'CTRL12_ID_CNT', 1)]
 
 
+def macros(t):
+    """The macros of em10.h, and Rnd() % n without the compiler's check for n == 0."""
+    t = re.sub(r'DataAdr\(em->field_0x480, (\d+)\)', r'EmMotion(em, \1)', t)
+    t = re.sub(r'\(s32\) (?=[&s])', '', t)
+    t = re.sub(r'(field_0xcc|Rnd\(\))(?:\[0\])? & (\w+) & 0xFF\b', r'\1 & \2', t)
+    check = re.compile(r'^\s+(temp_\w+) = (.*? % \w+);\n\s+if \(\w+ == 0\) \{\n\s+M2C_BREAK\(0\);\n\s+\}\n', re.M)
+    while True:
+        m = check.search(t)
+        if not m:
+            break
+        t = t[:m.start()] + re.sub(r'\(%s & 0xFF\)|\b%s\b' % (m[1], m[1]), lambda _: '(%s)' % m[2], t[m.end():], count=1)
+    p = r'\(\((\w+(?:->\w+)*)\.x - (\w+(?:->\w+)*)\.x\) \* \(\1\.x - \2\.x\)\)'
+    q = r' \+ \(\(\1\.%s - \2\.%s\) \* \(\1\.%s - \2\.%s\)\)'
+    y, z = (q % ((c,) * 4) for c in 'yz')
+    t = re.sub(p + y + z, r'SQ_DIST(&\1, &\2)', t)
+    return re.sub(p + z, r'SQ_DIST_XZ(&\1, &\2)', t)
+
+
 def tidy(t, names):
     if '{' not in t:
         return t
@@ -320,7 +338,7 @@ def tidy(t, names):
     t = re.sub(r'\(([\w>.\-\[\]]+) & (0x[0-9A-F]+|\d+)\) != 0', r'\1 & \2', t)
     t = re.sub(r'\((?:tagVec|Vec|cModel|cEm|cCoord) \*\) ?(?=[&\w])', '', t)
     t = re.sub(r'(?<=[\w.])f\b(?=[;,) ])', 'f', t)
-    return re.sub(r'\n{3,}', '\n\n', opened(t))
+    return macros(re.sub(r'\n{3,}', '\n\n', opened(t)))
 
 
 def draft(spec, decl):
