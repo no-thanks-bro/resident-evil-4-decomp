@@ -128,7 +128,7 @@ int Et67_init(u32, ETS_DATA*, void**);
 int Et68_init(u32, ETS_DATA*, void**);
 int Et69_init(u32, ETS_DATA*, void**);
 int EtcGetDasAddr(u32, u32*);
-int GetEtcFlgPtr(u32, u16);
+u16* GetEtcFlgPtr(u32, u16);
 int getRoomEtcBreak(u32, cEm**, int);
 int getRoomEtcOnLight(u32, cEm**, int);
 int getRoomEtcWindow(u32, cEmWindow**, int);

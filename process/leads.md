@@ -64,3 +64,8 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `getPartsPtr` and `isTrans` of `cModel` are real calls everywhere (inline only inside `model.cpp`, behind the first uses).
 - `model.h`: order of the classes is the game's (cModelInfo, cModInfoMgr, cParts, cPartsMgr, cModel); `JOINT_DATA`, `MODEL_MATERIAL`, `cModelState` (0x10 bytes); `0x15C` and `0x180` are used as four bytes and as one word (`_b[]`).
 - An inline destructor behind its `__tf...` in the game, ours in front of it -> the class has a written one, `virtual ~cModelInfo() {}`.
+- Two branches of a `switch` or `if` with the same work, not joined at the end and with other registers than ours: their variables are declared once at the start of the function (`ID_UNIT* unit; s16 x, y;`), not in each branch (cActionButton::disp).
+- `xori $v0, $v0, 1; beqz` after a call and the constant 1 in a saved register set before it: `bool read = f() == true; if (read == true || change == true)` (StageSet).
+- `return 4;` of a later branch jumps back to an earlier `return 4;`: the later one stands at the end, `if (!flag) { ...; return 3; } return 4;` (checkEmListNo).
+- Flag words of `Global`: `SYS_CK` 0x5C, `DPF_CK` 0x60, `DBG_CK` 0x68, `SPF_CK` 0x1C4, `RMF_CK` 0x1C8, `STA_CK` 0x7F50, `SCF_CK` 0x8200 (this name is ours); `pG->room_no` / `stage` / `room` 0x7EB8; `Key.on`, `Key.trg` (`pad.h`).
+- `stage`: all functions done, `INCLUDE_DATA`: missing are "...no string", "?????" of a removed function behind `checkEmListNo`.

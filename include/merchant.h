@@ -195,4 +195,7 @@ void stockDataAdd(MERCHANT_DATA*, STOCK_INFO*, u32);
 void levelDataInit(MERCHANT_DATA*);
 void levelDataAdd(MERCHANT_DATA*, LEVEL_INFO*, u32);
 
+extern MERCHANT_DATA merchantData;
+extern STOCK_INFO stock_1st_mission[];
+
 #endif

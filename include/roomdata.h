@@ -51,12 +51,14 @@ public:
     void execInitFunc(u16);
     void execMainFunc(u16);
     int checkRoomRange(u8, u8);
-    int checkRelRead(u16);
+    bool checkRelRead(u16);
     void linkRelData(u16);
     void stopRelData();
     int checkPassed(u16, u8);
     void setPassed(u16, u8);
     void setDefaultPtr(u16);
 };
+
+extern cRoomData RoomData;
 
 #endif

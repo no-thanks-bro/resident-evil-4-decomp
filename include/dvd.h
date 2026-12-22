@@ -184,4 +184,6 @@ void DvdReadProc();
 void RomFontSetting();
 int DvdQueueIsEmpty();
 
+extern cDvd Dvd;
+
 #endif
