@@ -167,10 +167,19 @@ public:
     cModelInfo* create(u32, u32);
 };
 
+struct PARTS_IK {
+    Mtx to_axes;                     /* 0x1B0: from the limb's directions at rest to the axes */
+    Vec axis;                        /* 0x1F0: the limb bends around it */
+    Vec dir;                         /* 0x200: from the first joint to the last, at rest */
+    u8 field_0x60[0x30];             /* 0x210 */
+    float twist;                     /* 0x240: the last angle between the last two parts */
+    float length;                    /* 0x244: to the next part */
+};
+
 class cParts : public cCoord {
 public:
     cParts* next_parts;              /* 0x110 */
-    s32 field_0x114;                 /* 0x114 */
+    u32 field_0x114;                 /* 0x114 */
     u8 field_0x118[0x8];             /* 0x118 */
     Mtx field_0x120;                 /* 0x120 */
     u8 field_0x160[0x50];            /* 0x160 */
@@ -178,19 +187,20 @@ public:
         struct {
             Vec field_0x1b0;         /* 0x1B0 */
             u8 field_0x1c0[0x20];    /* 0x1C0 */
+            Vec field_0x1e0;         /* 0x1E0 */
+            u8 field_0x1f0[0x20];    /* 0x1F0 */
+            Vec field_0x210;         /* 0x210 */
+            Vec field_0x220;         /* 0x220 */
+            Vec field_0x230;         /* 0x230 */
+            u8 field_0x240[0x30];    /* 0x240 */
         };
+        PARTS_IK ik;                 /* 0x1B0: a limb whose end is led to a place (ik) */
         struct {
             s32 state;               /* 0x1B0: 0 = still in place, 1 = flies, 2 = lies */
             Vec speed;               /* 0x1C0 */
             Vec ang_speed;           /* 0x1D0 */
         } brk;                       /* 0x1B0: a part that breaks off (cObj05) */
     };
-    Vec field_0x1e0;                 /* 0x1E0 */
-    u8 field_0x1f0[0x20];            /* 0x1F0 */
-    Vec field_0x210;                 /* 0x210 */
-    Vec field_0x220;                 /* 0x220 */
-    Vec field_0x230;                 /* 0x230 */
-    u8 field_0x240[0x30];            /* 0x240 */
     /* size 0x270 */
 
     cParts();
