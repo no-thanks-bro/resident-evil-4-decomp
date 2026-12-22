@@ -52,10 +52,10 @@ start,unit,name_from,start_from,opt
 0x172f88,sscrn,path,weak,1
 0x175600,ssprim,guess,names,1?
 0x19d290,act_btn,symbol,range,2?
-0x19dc90,area,guess,init,2?
+0x19dc90,area,guess,init,2
 0x19e3c8,at_check,guess,names,2
 0x1a18e8,atari,symbol,weak,2
-0x1a6000,atari_info,guess,init,2?
+0x1a6000,atari_info,guess,init,2
 0x1a63a8,cam_app,guess,names,1
 0x1aa068,cam_motion,guess,weak,2
 0x1aa570,cam_qfps,guess,weak,1
@@ -185,7 +185,7 @@ start,unit,name_from,start_from,opt
 0x2740d8,sce_sys,symbol,weak,2
 0x275150,scr_smd,guess,init,2
 0x276020,se_at,guess,weak,2
-0x276348,shape,guess,leftovers,2?
+0x276348,shape,guess,leftovers,2
 0x2769a0,stage,path,names,2
 0x277468,sub,guess,leftovers,2
 0x278340,TexRender,symbol,names,2
@@ -196,7 +196,7 @@ start,unit,name_from,start_from,opt
 0x27fd98,tv_mode,path,leftovers,2
 0x280f98,view,guess,leftovers,2?
 0x281db8,at_eff_info,guess,names,2?
-0x281e70,cinesco,guess,names,2?
+0x281e70,cinesco,guess,names,1
 0x2822d0,cloth,symbol,constants,2
 0x2834d0,cons,guess,init,2
 0x283590,data_swap,guess,leftovers,2

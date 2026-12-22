@@ -22,15 +22,14 @@ struct TEXHeader {
     s32 field_0x20;                  /* 0x20 */
     void* field_0x24;                /* 0x24 ? */
     long field_0x28;                 /* 0x28 ? */
-    Vec field_0x30;                  /* 0x30 ? */
-    Vec field_0x40;                  /* 0x40 ? */
-    Vec field_0x50;                  /* 0x50 ? */
-    Vec field_0x60;                  /* 0x60 ? */
-    Vec field_0x70;                  /* 0x70 ? */
-    /* size 0x80 or more */
+    /* size 0x30 */
 };
 
+/* A texture file: its pictures */
 struct TEXPalette {
+    u8 field_0x00[4];
+    u16 num;                         /* 0x04 */
+    TEXHeader* header;               /* 0x08 */
 };
 
 struct bioGsDispEnv {

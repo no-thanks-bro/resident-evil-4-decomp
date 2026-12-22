@@ -4,6 +4,9 @@
 #include "types.h"
 
 class cModel;
+
+/* cModelInfo::shape_flag */
+enum { SHAPE_LOOP = 0x1, SHAPE_STOP = 0x2, SHAPE_REVERSE = 0x4, SHAPE_WIDE = 0x8 };
 class cModelInfo;
 
 int ShapeSet(cModelInfo*, short, u32, u32);

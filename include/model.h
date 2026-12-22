@@ -51,7 +51,7 @@ struct cModelData {
     u8 field_0x02;                   /* 0x02 ? */
     u8 field_0x03;                   /* 0x03 ? */
     s32 joint_offset;                /* 0x04: to the table of JOINT_DATA */
-    u8 field_0x08;                   /* 0x08 */
+    u8 point_shift;                  /* 0x08: how many bits of a point are behind the comma */
     u8 parts_num;                    /* 0x09 */
     u16 field_0x0a;                  /* 0x0A */
     s32 field_0x0c;                  /* 0x0C */
@@ -102,6 +102,12 @@ struct cModelState {
     void setFlag(u32 bit) { field_0x04 |= bit; }
 };
 
+/* A shape that is mixed into a model: a frame of a motion file. */
+struct MODEL_SHAPE {
+    float frame;
+    u32 data;    /* 0x04: 0 = none */
+};
+
 class cModelInfo : public cUnit {
 public:
     cModelData* model_data;          /* 0x0C */
@@ -119,16 +125,14 @@ public:
     s32 field_0x30;                  /* 0x30 ? */
     u8 field_0x34;                   /* 0x34 */
     u8 field_0x35[0x7];              /* 0x35 */
-    s32 field_0x3c;                  /* 0x3C */
-    u16 field_0x40;                  /* 0x40 ? */
+    u32 shape_flag;                  /* 0x3C */
+    s16 shape_frame;                 /* 0x40 */
     u8 field_0x42[0x2];              /* 0x42 */
     float field_0x44;                /* 0x44 */
     s32 field_0x48;                  /* 0x48 ? */
     s32 tpl_addr;                    /* 0x4C ? */
     u8 field_0x50[0xc];              /* 0x50 */
-    float field_0x5c;                /* 0x5C */
-    u8 field_0x60[4][0x8];           /* 0x60 ?: int first in each */
-    u8 field_0x80[0x4];              /* 0x80 */
+    MODEL_SHAPE shape[5];            /* 0x5C */
     u16 blend_flag;                  /* 0x84 */
     u16 blend_ratio;                 /* 0x86 ? */
     u8 field_0x88[0x1];              /* 0x88 */

@@ -25,7 +25,7 @@ public:
     s32 field_0x60;                  /* 0x60 */
     /* size 0x70 */
 
-    enum PRIORITY { PRIORITY_0, PRIORITY_1 };
+    enum PRIORITY { PRIORITY_0, PRIORITY_1, PRIORITY_2, PRIORITY_3 };
 
     cAtariInfo();
 

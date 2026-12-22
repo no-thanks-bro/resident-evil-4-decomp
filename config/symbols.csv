@@ -119,3 +119,12 @@ main,0x276bf0,getEmListFile__Fi
 main,0x276f48,checkSubMission1__Fv
 main,0x2773c8,checkSubMission2__Fv
 main,0x2773d0,checkSubMission3__Fv
+main,0x281ec0,cinescoCheck__FP9CINE_WORK
+main,0x281f18,cinescoIn__FP9CINE_WORK
+main,0x281f88,cinescoOut__FP9CINE_WORK
+main,0x32abb8,cinesco_tbl
+main,0x19dd08,areaHitSquare__FP11AREA_SQUAREPC6tagVec
+main,0x19de08,areaHitCircle__FP11AREA_SQUAREPC6tagVec
+main,0x32aa88,render_flag
+main,0x456bf8,render_mem
+main,0x456c04,render_num

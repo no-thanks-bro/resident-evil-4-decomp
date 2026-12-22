@@ -6,6 +6,13 @@
 class FILTER;
 class OTW;
 
+struct FILTER_ENV {
+    u8 field_0x00[0x14];
+    u32 render_top;      /* 0x14: video memory for the textures of TexRenderMng */
+    u32 render_end;      /* 0x18 */
+    /* at least this long */
+};
+
 class FILTER {
 public:
     void* field_0x00;                /* 0x00 */
@@ -51,7 +58,7 @@ public:
     void end_fil(OTW*);
     void ClearStcl(u8, u8, u8, u8, BUFFTYPE);
 
-    // static variable: mEnv
+    static FILTER_ENV mEnv;
     // static variable: use_blur
     // static variable: create_depth_map
     // static variable: depth_clut

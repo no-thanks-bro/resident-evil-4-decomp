@@ -14,7 +14,11 @@ public:
     u8 field_0x0d[7];  /* 0x0D */
     u8 work[0x200];    /* 0x14: for the functions of this kind */
 
-    cCtrl() { be_flag = 1; }
+    void* operator new(u32, void* p)
+    {
+        ((cCtrl*)p)->be_flag = 1;
+        return p;
+    }
     virtual void move();
     virtual void trans();
 };
