@@ -40,6 +40,7 @@ public:
     void off() { flag &= ~0x300; }
     void onSca() { flag |= 0x100; }
     void offSca() { flag &= ~0x100; }
+    void onOba() { flag |= 0x200; }
     void offOba() { flag &= ~0x200; }
 };
 

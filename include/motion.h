@@ -40,9 +40,10 @@ struct MOTION_INFO {
     int state;             /* 0xC0 */
     void* field_0xc4;      /* 0xC4 */
     int field_0xc8;        /* 0xC8 */
-    u8 field_0xcc[0xC];    /* 0xCC */
+    u8 field_0xcc[8];      /* 0xCC */
+    float field_0xd4;      /* 0xD4: the frame of the sequence */
     float field_0xd8;      /* 0xD8 */
-    u8 field_0xdc[2];      /* 0xDC */
+    u16 field_0xdc;        /* 0xDC: the number of its frames */
     u8 field_0xde;         /* 0xDE */
     u8 field_0xdf[5];      /* 0xDF */
     void* field_0xe4;      /* 0xE4 ? */

@@ -148,6 +148,45 @@ public:
     void move(float);
 };
 
+/* How far up or down the player aims, -1 to 1: `now` follows `target`. */
+class cMot3Ratio {
+public:
+    float now;    /* 0x00 */
+    float target; /* 0x04 */
+    float keep;   /* 0x08: how much of `now` stays in a frame, 0 = none */
+
+    void set(float ratio)
+    {
+        target = ratio;
+        if (keep == 0.0f) {
+            now = target;
+        }
+    }
+    void limit(float min, float max)
+    {
+        if (target < min) {
+            target = min;
+        } else if (target > max) {
+            target = max;
+        }
+        if (keep == 0.0f) {
+            now = target;
+        }
+    }
+    float move()
+    {
+        now = now * keep + (1.0f - keep) * target;
+        return now;
+    }
+};
+
+extern cMot3 mot3;
+extern cMot3Ratio m3r;
+
+/* The frames when a weapon can shoot again and when a reload can be left, for each weapon and level. */
+extern const float PlShotFrameTbl[][5];
+extern const float PlReloadEndTbl[][3];
+
 int dmMotCk();
 
 #endif

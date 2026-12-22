@@ -53,7 +53,7 @@ public:
     virtual void setHand() {}
     virtual void interrupt();
     virtual void endReload(int);
-    virtual void reloadable();
+    virtual int reloadable();
     virtual int keyKamae();    // inline
     virtual void fire() {}
     virtual void beginReload() {}
@@ -66,6 +66,11 @@ public:
     int bulletNum();
     void drawLaserSight(bool, bool, bool);
     void getMarkerPos(tagVec&, tagVec&);
+    void setMode(u8 mode)
+    {
+        field_0x416 = mode;
+        field_0x417 = 0;
+    }
     void setAbility(float a, float b, float c, float d)
     {
         field_0x3f8 = a * DEG_TO_RAD;

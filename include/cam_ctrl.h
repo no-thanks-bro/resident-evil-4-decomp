@@ -270,6 +270,8 @@ public:
 int cameraHitCheck(tagVec*, tagVec*, tagVec, tagVec);
 void CameraSetCutData(CAMERA*, _CAMERA_DATA*);
 void CamCtrlShoulderSetSearchFrame(int);
+extern CameraControl CamCtrl;
+
 void CamCtrlShoulderSetAim(tagVec&);
 void Parametrize(_CAMERA_DATA*, _CAM_B_SPLINE*);
 void searchRail(_CAM_B_SPLINE*, _CAMERA_DATA*, tagVec*, u32);
