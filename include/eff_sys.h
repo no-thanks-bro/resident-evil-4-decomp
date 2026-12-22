@@ -18,7 +18,7 @@ class cEsp;
 class cModel;
 struct tagVec;
 
-enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0 };
+enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0, ESP_DATALOAD_FLG_1 };
 
 extern cCoord* pEffParentWorld;
 

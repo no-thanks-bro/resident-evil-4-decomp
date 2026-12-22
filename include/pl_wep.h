@@ -40,6 +40,8 @@ public:
     int lockNext();
 };
 
+extern void (*WeaponInitFunc)(cPlayer*);
+
 int PlWepHitCheck(cPlayer*, tagVec*, u16, u32);
 int PlWepHitCheck2(cPlayer*, tagVec*, tagVec*, u16, u32, float);
 int PlWepHitCheck3(tagVec*, u16, float, u32);
