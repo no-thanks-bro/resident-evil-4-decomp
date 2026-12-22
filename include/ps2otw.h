@@ -1,0 +1,44 @@
+#ifndef PS2OTW_H
+#define PS2OTW_H
+
+#include "types.h"
+#include "ps2gif.h"
+#include "ps2vif1.h"
+
+struct TEXHeader;
+struct tagVec;
+
+enum OT_TYPE { OT_TYPE_0 };
+
+class OTW : public PS2GIF, public PS2VIF1 {
+public:
+    OTW();
+    virtual ~OTW();
+
+    void Init();
+    void OtReset();
+    void ClearOt(OT_TYPE);
+    void Render();
+    int Capacity(OT_TYPE);
+    void Open();
+    void Close();
+    void Append(void*, void (*)(void*), OT_TYPE, u16);
+    void ExecOt(OT_TYPE);
+    void InsEND();
+    void InsCLT(const TEXHeader*);
+    void InsCLTNonTexture(const TEXHeader*, int);
+    void InsTEX(const TEXHeader*, u32);
+    void InsP32(const TEXHeader*, u32);
+    void InsIMG(u32, u16, u16, u16, u16, u16, u16, u16);
+
+    // static variable: clt_packet
+    // static variable: tex_packet
+    // static variable: ot_depth_tbl
+    // static variable: ot
+    // static variable: store_num
+};
+
+int sphere_clip(tagVec*, float);
+void OtSort(tagVec*, float, float, OT_TYPE, u16&);
+
+#endif

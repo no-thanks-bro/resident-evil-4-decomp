@@ -48,20 +48,46 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `variants.py` | many forms of one function in one go |
 | `deadstrip.py OBJ --unit U -v -o OUT` | leftovers of removed functions: source against game |
 | `check_files.py` | after `configure.py && ninja`: which file, unit and symbol differs |
+| `newunit.py UNIT` | turns an asm unit into `src/<unit>.cpp` with one `INCLUDE_ASM` per function |
+| `headers.py --owner TYPE` / `--print CLASS` | the header a type belongs in; a class as the names and tables give it |
 | `selftest.py` | after any change to the compare tools |
 | `progress.py --units` | what is done, per unit |
 
 ## Functions and units
 
-- One source file per original source file: `src/<unit>.cpp`, unit = name in `config/units.csv`; as soon
-  as the file exists the build uses it. Always `configure.py` and then `ninja`. When a unit's `.data`,
+- One source file per original source file: `src/<unit>.cpp`, unit = name in `config/units.csv` (a module's
+  file: `src/modules/`); as soon as the file exists the build uses it. Always `configure.py` and then `ninja`. When a unit's `.data`,
   `.rodata` or `.bss` starts at the wrong place, correct `config/sections.csv`. Function order in the file = address order.
   `_GLOBAL_$I$...` / `$D$...` functions are generated from static objects and end a unit.
-- A function that is not written yet is one `INCLUDE_ASM` line in its place.
+- Start a unit: `newunit.py UNIT`, build, land or go on. Then replace one `INCLUDE_ASM(name);` after the other by
+  its function. Lines of inline functions and of `_GLOBAL_$I$...` go when the class or static object that makes the
+  compiler write them is there: `deadstrip` says which function it misses, or has too many.
+- As long as a file has an `INCLUDE_ASM`, its `.data`, `.rodata` and `.bss` come from the game's file. So any function
+  can land alone. Named variables you define are compared with the game's, literals by `try.py` / `progress.py`; a
+  variable you only use is `extern`. When the last `INCLUDE_ASM` is gone the file must give all its data itself;
+  is that not possible yet, write `INCLUDE_DATA` (one line) in its place and say so in `leads.md`.
+- A static function or variable without a name in the game: give it one, add `main,0xADDR,name` to
+  `config/symbols.csv` (mangled as the compiler writes it), use it in `INCLUDE_ASM` and calls too.
 - A byte-identical build does not prove a unit's borders: also check that its `.rodata`,
   strings and static data follow the same order.
 - Modules: near-copies are one source built several times with other defines, not several
   sources. Match one, then look at what the others change.
+
+## Headers
+
+`include/<unit>.h` for each unit of main, written once by `tools/headers.py` from the symbol table, the virtual
+tables and the type_info functions; now edited by hand. What that means for you:
+- Every class and named function is already declared, in the header of the unit that owns it; types used by many have
+  `types.h`, `vec.h`, `unit.h`, `coord.h`, `manager.h`, `gx.h`. Look with `cppscan.py NAME` or `headers.py --owner`
+  before writing a type; never declare it a second time. A type that only one file uses stands in that `.cpp`.
+- Sure: names, parameters, `const`, base classes, what is virtual and its slot. **Not sure**: `int` as return type (often a
+  pointer or `bool`), `void` (may return something nobody reads), whether an implicit constructor or destructor was
+  written. `struct X { };` and `enum X { X_0 };` are places to fill. `// inline` = the body belongs there.
+- A variable: `extern` in the header of the unit in whose `.data` / `.bss` it lies.
+- Members in order with their offset: `u16 parent; /* 0x88 */`, unknown stretches `u8 field_0x0c[0x58]; /* 0x0C */`. Split a
+  stretch only where you need it, one member per line: then two lanes rarely touch the same line. A changed shared
+  header: `tools/verify.sh` checks all users; land it at once.
+- Include only what you use; `struct X;` is enough for pointers and references.
 
 ## C++ things to look for before anything clever (open: confirm with the pilot)
 

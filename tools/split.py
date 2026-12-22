@@ -6,7 +6,7 @@
     asm/<unit>.s                       the code of a unit
     asm/data/<unit>.<section>.s        its .data, .rodata, ... (names as splat gives them)
     asm/sndata.s                       the symbol table of the SN loader, by name
-    asm/units.json                     the functions of every unit, for tools/deadstrip.py
+    asm/units.json                     the functions and named data of every unit, for tools/deadstrip.py
     asm/bin/*.bin                      ELF header, section table and vector unit overlays: raw
     asm/undefined_*.txt                names for addresses that are not in any section
 
@@ -18,7 +18,8 @@ The work is done by splat, with a configuration written here from
     The starts come from the unique users of every variable (.data: 1,285 of 1,301 are in this order;
     .bss: 610 of 868, because variables shared by files are laid out apart) and from the blocks of
     literals of tools/units.py. A start can be some variables off: move it when a unit shows it,
-  - the names and function boundaries of tools/image.py, plus config/symbols.csv.
+  - the names and function boundaries of tools/image.py. The names in config/symbols.csv are not used here:
+    they are second names for the addresses (configure.py), so that a new name does not split everything anew.
 
 Pieces of 8 bytes named leftover_XXXXXXXX are not functions: see tools/deadstrip.py.
 """
@@ -38,7 +39,6 @@ import image as im  # noqa: E402
 ROOT = im.ROOT
 UNITS = os.path.join(ROOT, 'config', 'units.csv')
 PLACES = os.path.join(ROOT, 'config', 'sections.csv')
-SYMBOLS = os.path.join(ROOT, 'config', 'symbols.csv')
 ASM = os.path.join(ROOT, 'asm')
 TMP = os.path.join(ROOT, 'build', 'split')
 STAMP = os.path.join(TMP, 'stamp')
@@ -110,9 +110,6 @@ def write_symbols(m, path):
             o.write('leftover_%08X = 0x%X; // type:func size:0x8\n' % (a, a))
             seen.add(a)
         named = [(s.addr, s.name) for s in m.symbols if s.kind in ('global', 'weak')]
-        if os.path.exists(SYMBOLS):
-            with open(SYMBOLS, newline='', encoding='utf-8') as f:
-                named += [(int(r['addr'], 16), r['name']) for r in csv.DictReader(f) if r['image'] == 'main']
         for a, n in named:
             if a not in seen and m.section(a):
                 seen.add(a)
@@ -187,25 +184,29 @@ def write_sndata(m, path):
 
 
 def write_units(m, table, path):
-    """For tools/deadstrip.py: the functions of every unit in order, each with the leftovers behind it."""
+    """For tools/deadstrip.py: the functions of every unit in order: [name, leftovers behind it, address, size];
+    and its other sections {name: [start, end]} with the named variables {name: address}."""
     out = {}
+    data = [(x.addr, x.name) for x in m.symbols if x.kind in ('global', 'weak') and m.section(x.addr) not in (None, '.text')]
     for u, d in table:
         lo, hi = d['.text']
         fs = [f for f in m.funcs if lo <= f.addr < hi]
-        row = {'head': [], 'functions': []}
-        for a, name, end in [(lo, None, fs[0].addr if fs else hi)] + \
-                [(f.addr + f.size, f.name, g.addr if g else hi) for f, g in zip(fs, fs[1:] + [None])]:
+        places = {s: x for s, x in d.items() if s != '.text' and x[0] < x[1]}
+        row = {'head': [], 'functions': [], 'sections': places,
+               'data': {n: a for a, n in data if any(x <= a < y for x, y in places.values())}}
+        for a, f, end in [(lo, None, fs[0].addr if fs else hi)] + \
+                [(f.addr + f.size, f, g.addr if g else hi) for f, g in zip(fs, fs[1:] + [None])]:
             ws = [(m.word(x), m.word(x + 4)) for x in range((a + 7) & ~7, end, 8)]
             if end == hi:                               # zeros at the end of a unit are the padding of its section
                 while ws and ws[-1] == (0, 0):
                     ws.pop()
             if any(b for _, b in ws):
-                sys.exit('split.py: unknown bytes after %s of %s' % (name, u))
+                sys.exit('split.py: unknown bytes after %s of %s' % (f and f.name, u))
             ws = [w for w, _ in ws]
-            if name is None:
+            if f is None:
                 row['head'] = ws
             else:
-                row['functions'].append([name, ws])
+                row['functions'].append([f.name, ws, f.addr, f.size])
         out[u] = row
     with open(path, 'w', encoding='utf-8') as o:
         json.dump(out, o, indent=0)
@@ -213,7 +214,7 @@ def write_units(m, table, path):
 
 def key():
     h = hashlib.sha1()
-    for p in (im.MAIN, UNITS, PLACES, SYMBOLS, im.__file__, os.path.abspath(__file__)):
+    for p in (im.MAIN, UNITS, PLACES, im.__file__, os.path.abspath(__file__)):
         if os.path.exists(p):
             with open(p, 'rb') as f:
                 h.update(hashlib.sha1(f.read()).digest())

@@ -91,9 +91,10 @@ def asm_file(module, unit, section):
 
 
 def source(unit):
+    """In a folder of their own: `sscrn` is a file of the main program and a module."""
     for ext in ('.cpp', '.c'):
-        if os.path.exists(os.path.join(ROOT, 'src', unit + ext)):
-            return 'src/' + unit + ext
+        if os.path.exists(os.path.join(ROOT, 'src', 'modules', unit + ext)):
+            return 'src/modules/' + unit + ext
     return None
 
 

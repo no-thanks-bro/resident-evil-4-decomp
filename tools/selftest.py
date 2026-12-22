@@ -507,6 +507,36 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             check("deadstrip.py: a missing function is an error", False)
         except D.Error as x:
             check("deadstrip.py: a missing function is an error", "function 3 of the unit is _$_8cLight08" in str(x), x)
+        # a unit that is not complete: one function is an INCLUDE_ASM, and the data comes from the game's file
+        import image
+        m = image.load("main")
+        disc = lambda a, n: m.data[a - m.bias:a - m.bias + n]
+        name, _, at, size = unit["functions"][1]
+        a = bare.index("nonmatching %s," % name)
+        e = bare.index("endlabel %s\n" % name) + len("endlabel %s\n" % name)
+        stub = "glabel %s\n    .word 0x00DEC0DE\n    .word 0\nendlabel %s\n" % (name, name)
+        part = []
+        for n, t in (("part", bare[:a] + stub + bare[e:]), ("wrong", (bare[:a] + stub + bare[e:]).replace("0x10($sp)", "0x18($sp)", 1).replace("$sp, -0x10", "$sp, -0x20", 1))):
+            t = t.replace("D_003BE068", "local") + '\n.section .rodata\n    .word 0\nlocal:\n    .asciz "8cLight08"\n'
+            write("ds_%s.s" % n, [t])
+            o = os.path.join(WORK, "ds_%s.o" % n)
+            subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-I", "include",
+                            "-o", o, os.path.join(WORK, "ds_%s.s" % n)], cwd=ROOT, check=True)
+            with open(o, "rb") as f:
+                part.append(f.read())
+        z = D.Elf(D.strip(part[0], unit, notes.append, disc))
+        code, rel = bytes(z.body[z.name.index(".text")]), {o: z.sym_name(z.syms[i >> 8]) for o, i in z.rels[z.name.index(".text")]}
+        lo = unit["functions"][0][2]
+        off = [i for i in range(0, len(code) & ~3, 4) if i not in rel and code[i:i + 4] != disc(lo + i, 4)]
+        check("deadstrip.py --partial: the game's code, literals at the game's address", not off and code[at - lo:at - lo + size] == disc(at, size), off)
+        check("deadstrip.py --partial: names stay for the linker", rel and all(x and x != "local" for x in rel.values()), rel)
+        check("deadstrip.py --partial: the object keeps no data", not any(z.body[i] for i, h in enumerate(z.sh) if h[2] & 2 and z.name[i] == ".rodata"))
+        for d, f, want in ((part[0], None, "INCLUDE_ASM in a unit"), (part[1], disc, "differs from the game")):
+            try:
+                D.strip(d, unit, notes.append, f)
+                check("deadstrip.py --partial: " + want, False)
+            except D.Error as x:
+                check("deadstrip.py --partial: " + want, want in str(x), x)
 
     # ---- the compiler search
     def bakeoff(self):

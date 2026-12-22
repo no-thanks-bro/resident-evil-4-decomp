@@ -1,0 +1,96 @@
+#ifndef PS2SND_H
+#define PS2SND_H
+
+#include "types.h"
+
+class cModel;
+struct tagVec;
+
+int SndGetBgmVol(u16, u16);
+int SndSeqVolCalc(s8, s8, int);
+void SndInit();
+void SndInit2();
+void SndBgmTblInit();
+void SndDriverInit();
+void SndSystemReset();
+int EmSeCall(u16, tagVec*, u8, u8, u32, cModel*);
+int RoomSeCall(u16, tagVec*, u8, u32, cModel*);
+void PlSeCall(u16, tagVec*, u8, u32, cModel*);
+void CoreSeCall(u16, tagVec*, u8, u32, cModel*);
+void FootSeCall(u16, tagVec*, u8, u32);
+int DoorSeCall(u16);
+int SndCall(u16, u16, tagVec*, u8, u32, cModel*);
+int SndSetDopPitch(u32, short);
+int SndStop(u32, int);
+void SndSeStopDoor();
+void SndBlkStop(u16);
+int SndEndCheck(u32);
+int SndStrReq(int, int, u32, int, int, float);
+int SndAdxStrReq(u32, u32, u32, int, int, int);
+int SndAdxSetVol(int);
+int SndStrReq(u32, int, int, int);
+int SndStrStatusCk(int, int, u32);
+int SndStrStatusCk(u32, u32);
+int SndStrVolSet(int, int, int, int);
+int SndStrVolReset(int, int, int);
+void SndWatcher();
+void nextRoomBgmCheck(u16);
+void nextRoomBgmPreCheck(u16);
+void SndNextRoomInit();
+void SndReadAddrInit();
+int SndRoomStartInit();
+void SndRoomBgmLoad();
+void SndRoomBgmStartCheck(u32);
+int SndRoomBgmStart(u8, s8);
+void SndRoomBgmStop(u8, int);
+int SndRoomBgmVolSet(u8, int, int);
+int SndRoomBgmVolReset(u8, int);
+int SndRoomBgmMute(u8, bool, s8);
+void SndRoomBgmMuteAll(bool, s8);
+void SndRoomStrStartCheck();
+void SndRoomStrStart(u8, u32, bool);
+void SndRoomStrStop(int);
+int SndRoomStrVolSet(int, int);
+int SndRoomStrVolReset(int);
+int SndVolCalc(u8, u8);
+int SndSetMasterVol(u32, u8);
+void SndSetOutputMode(u32, u8);
+void SndAllStop();
+void SndAllStopMovie();
+void SndAllFadeOut(int);
+void SndAllFadeOutDead();
+void Snd_se_pause_on2();
+void Snd_se_pause_off2();
+void SndSePause(u32, short);
+void SndSeAbsPause();
+void SndSePauseAll(u32);
+int SndBgmTblSet(u16, u8);
+int SndBgmTblSet2(u16, u8);
+void SndBgmTblSetEnable(u32, bool);
+void SndBgmTblSetDisable(u32, bool);
+void SndSubScreenInit();
+void SndSubScreenExit();
+void SndEventStrStop(u32);
+void SndEventInit();
+void SndEventEnd();
+int SndEmDataReadCheck(u32);
+void SndBlkInit(u32, u32, u32);
+void SndSetSBL(u32);
+void SndBgmLoad2(u16, u32);
+int SndBgmDataReadCheck(u32);
+void SndSetReverb();
+void SndCseInit();
+int SndCseHdAddrInit(u32, u32, u32);
+int SndCseBdAddrInit(u32);
+void SndCseBdInit(u32, u32);
+void SndCseBdInitReq(u32, u32, u32);
+void SndAdxInit();
+int SndReadcheck();
+
+extern "C" {
+void CseBH4CheckVoiceStatusByGUID();
+void Snd_get_sit_adrs();
+void Snd_rnd();
+}
+
+#endif

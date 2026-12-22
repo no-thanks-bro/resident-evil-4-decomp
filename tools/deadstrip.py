@@ -28,11 +28,19 @@ So here, for the functions in the object's .text, in order:
     the source is reported (-v: every one), because then a removed function is not right yet;
   - _GLOBAL_$I$... and _GLOBAL_$D$... get the game's names (the compiler makes up the last letters).
 
+A source that is not complete (INCLUDE_ASM or INCLUDE_DATA of include/include_asm.h; --partial) goes through
+here too. Each INCLUDE_ASM left a function of two words, which gets the code of the game's file. Every other
+function must already be the game's: the same size and words. The unit's .data, .rodata, .bss come from the
+game's file (configure.py), so the object's own ones go: a variable with a name becomes a reference to that
+name, a literal or static variable the address that the game's code has at the same instruction. That their contents are
+right is checked for variables with a name here, for the others by the comparison of tools/progress.py.
+
 The compiler must have put every function into .text: the profile in config/compiler.json turns the
 .gnu.linkonce sections of inline functions into .text, in the order in which they are written, as in
 the game's file, and those of virtual tables into .rdata.
 """
 import argparse
+import csv
 import json
 import os
 import re
@@ -41,6 +49,8 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNITS = os.path.join(ROOT, 'asm', 'units.json')
+SYMBOLS = os.path.join(ROOT, 'config', 'symbols.csv')
+STUB = 0x00DEC0DE                                       # first word of an INCLUDE_ASM
 LOCAL, GLOBAL, FUNC, SECTION = 0, 1, 2, 3
 R32, R26, HI16, LO16 = 2, 4, 5, 6
 
@@ -104,8 +114,60 @@ def word(b, o):
     return struct.unpack_from('<I', b, o)[0]
 
 
-def strip(data, unit, say=lambda s: None):
-    """object, {'head': [words], 'functions': [[name, [words]], ...]} -> object"""
+def without_data(e, unit, text, span, live, place, disc):
+    """Partial unit: the object's data goes; what the code needs of it is found in the game's file."""
+    own = {i for i, s in enumerate(e.sh) if s[2] & 2 and i != text and s[5]}
+    local = lambda s: s[3] >> 4 == LOCAL                # noqa: E731
+    for s in e.syms:                                    # variables with a name: the same contents as the game's
+        a = unit['data'].get(e.sym_name(s))
+        if a is None or s[5] not in own or local(s) or e.sh[s[5]][1] == 8:
+            continue
+        ours, theirs = e.body[s[5]][s[1]:s[1] + s[2]], bytearray(disc(a, s[2]))
+        for off, _ in e.rels.get(s[5], []):             # addresses in it: `tools/try.py --data` compares them
+            if s[1] <= off < s[1] + s[2]:
+                ours[off - s[1]:off - s[1] + 4] = theirs[off - s[1]:off - s[1] + 4] = bytes(4)
+        if ours != theirs:
+            raise Error('%s differs from the game at byte 0x%X' % (
+                e.sym_name(s), next((i for i, (x, y) in enumerate(zip(ours, theirs)) if x != y), len(theirs))))
+
+    masks = {R32: 0, R26: 0xFC000000, HI16: 0xFFFF0000, LO16: 0xFFFF0000}
+    fields = {off: masks.get(info & 255, 0xFFFFFFFF) for off, info in e.rels.get(text, [])}
+    for k in live:
+        a, z = span[k]
+        want = place.get(k)
+        if want is None:                                # an INCLUDE_ASM
+            continue
+        if z - a != want[1]:
+            raise Error('%s has 0x%X bytes, 0x%X in the game (tools/try.py shows the difference)' % (
+                e.sym_name(e.syms[k]), z - a, want[1]))
+        for off in range(a, z, 4):
+            if (word(e.body[text], off) ^ word(disc(want[0] + off - a, 4), 0)) & fields.get(off, 0xFFFFFFFF):
+                raise Error('%s differs from the game at +0x%X (tools/try.py shows the difference)' % (
+                    e.sym_name(e.syms[k]), off - a))
+    keep = []
+    for off, info in e.rels.get(text, []):              # literals and static variables: the game's address
+        s = e.syms[info >> 8]
+        if s[5] in own and local(s):
+            k = next((k for k in live if span[k][0] <= off < span[k][1]), None)
+            if k is not None:
+                e.body[text][off:off + 4] = disc(place[k][0] + off - span[k][0], 4)
+        else:
+            keep.append([off, info])
+    if text in e.rels:
+        e.rels[text] = keep
+    for s in e.syms:                                    # the linker finds the variables with a name
+        if s[5] in own and s[3] & 15 != SECTION:
+            s[1] = s[2] = 0
+            s[3], s[5] = (s[3], 0xFFF1) if local(s) else (GLOBAL << 4, 0)
+    for i in own:
+        e.body[i] = bytearray()
+        if i in e.rels:
+            e.rels[i] = []
+
+
+def strip(data, unit, say=lambda s: None, disc=None):
+    """object, {'head': [words], 'functions': [[name, [words], address, size], ...]} -> object
+    disc(address, size): the game's bytes; given for a partial unit only."""
     e = Elf(data)
     if [n for n in e.name if n.startswith('.gnu.linkonce.t')]:
         raise Error('inline functions are in sections of their own; the compiler profile must put them into .text')
@@ -113,7 +175,8 @@ def strip(data, unit, say=lambda s: None):
         return data
     text = e.name.index('.text')
     code = e.body[text]
-    here = [n for n, _ in unit['functions']]
+    # by config/symbols.csv, a function without a name in the game can have one
+    here = [unit.get('names', {}).get(f[0], f[0]) for f in unit['functions']]
     for s in e.syms:                                    # the made-up part of the names of static initialisers
         m = re.match(r'_GLOBAL_\$[ID]\$', e.sym_name(s))
         want = [n for n in here if m and n.startswith(m.group(0))]
@@ -184,22 +247,29 @@ def strip(data, unit, say=lambda s: None):
         if have != want and not (static and want.startswith('func_')):
             raise Error('function %d of the unit is %s in the game, %s in the object' % (i + 1, want, have))
 
+    stubs = {k for k in kept if span[k][1] - span[k][0] == 8 and word(code, span[k][0]) == STUB}
+    if disc:
+        where = {k: f[2:4] for k, f in zip(kept, unit['functions'])}
+        without_data(e, unit, text, span, live, {k: v for k, v in where.items() if k not in stubs}, disc)
+    elif stubs:
+        raise Error('INCLUDE_ASM in a unit that is built as complete')
+
     # the new code
     out, new, src = bytearray(), {}, []
-    at = [unit['head']] + [w for _, w in unit['functions']]
+    at = [unit['head']] + [f[1] for f in unit['functions']]
     order, given = [None] + kept, []
     for k, words in zip(order, at):
         if k is not None:
             out += bytes(-len(out) % 8)
             new[k] = len(out)
-            out += code[span[k][0]:span[k][1]]
+            out += disc(*where[k]) if k in stubs else code[span[k][0]:span[k][1]]
         lo = span[k][1] if k is not None else 0
         up = next((span[x][0] for x in kept if span[x][0] >= lo), len(code))
         mine = [word(code, span[x][1] - 4) for x in funcs if x not in live and lo <= span[x][0] < up and e.syms[x][2] & 4]
         rest = iter(words)
         fits = all(any(x == y for y in rest) for x in mine)
         given.append((len(mine), len(words)))
-        if mine != words:
+        if mine != words and not disc:
             src.append('%safter %s: the source gives [%s], the game has [%s]' % (
                 '' if fits else 'WRONG ', label(k) if k is not None else 'the start',
                 ' '.join('%08x' % x for x in mine), ' '.join('%08x' % x for x in words)))
@@ -244,7 +314,17 @@ def strip(data, unit, say=lambda s: None):
                 s[3], s[5] = GLOBAL << 4, 0
         else:
             s[1] = moved(s[1]) or 0
+            if k in stubs:
+                s[2] = where[k][1]
     return e.pack()
+
+
+def names():
+    """[(address, name)] of config/symbols.csv for main."""
+    if not os.path.exists(SYMBOLS):
+        return []
+    with open(SYMBOLS, newline='', encoding='utf-8') as f:
+        return [(int(r['addr'], 16), r['name']) for r in csv.DictReader(f) if r['image'] == 'main']
 
 
 def main():
@@ -252,15 +332,24 @@ def main():
     ap.add_argument('obj')
     ap.add_argument('--unit', required=True)
     ap.add_argument('-o', '--out', required=True)
+    ap.add_argument('--partial', action='store_true', help='the source still has INCLUDE_ASM or INCLUDE_DATA')
     ap.add_argument('-v', action='store_true', help='every leftover that the source does not give')
     a = ap.parse_args()
     with open(UNITS, encoding='utf-8') as f:
         unit = json.load(f)[a.unit]
+    unit['names'] = {'func_%08X' % x: n for x, n in names()}
     with open(a.obj, 'rb') as f:
         data = f.read()
     notes = []
+    disc = None
+    if a.partial:
+        import image
+        main_ = image.load('main')
+
+        def disc(addr, size):
+            return main_.data[addr - main_.bias:addr - main_.bias + size]
     try:
-        new = strip(data, unit, notes.append)
+        new = strip(data, unit, notes.append, disc)
     except Error as x:
         print('deadstrip: %s: %s' % (a.unit, x), file=sys.stderr)
         return 1

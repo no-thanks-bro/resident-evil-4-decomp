@@ -5,7 +5,8 @@
 
 One object per source file of the game (config/units.csv, in link order):
   src/<unit>.cpp or .c when it exists, compiled by tools/cc.py (config/compiler.json), then without
-  its unused functions (tools/deadstrip.py: what the original linker did);
+  its unused functions (tools/deadstrip.py: what the original linker did). When it still has an INCLUDE_ASM
+  or INCLUDE_DATA line, the missing functions, .data, .rodata and .bss come from the game's file;
   else its assembly in asm/, which tools/split.py makes from the disc.
 The linker script gives every unit its original address in every section, so that a unit of the
 wrong size shows up at its own place and does not move the others.
@@ -13,11 +14,13 @@ The loadable modules (disc/modules/*.rel) are built the same way by tools/modbui
 """
 import json
 import os
+import re
 import sys
 import time
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import deadstrip  # noqa: E402
 import image as im  # noqa: E402
 import modbuild  # noqa: E402
 import split  # noqa: E402
@@ -43,7 +46,7 @@ rule cc
   restat = 1
   description = cc $in
 rule deadstrip
-  command = python3 tools/deadstrip.py $in --unit $unit -o $out
+  command = python3 tools/deadstrip.py $in --unit $unit $partial -o $out
   description = deadstrip $unit
 rule ld
   command = %s -T $script -Map $map -o $out
@@ -106,13 +109,57 @@ def source(unit):
     return None
 
 
-def linker_script(m, table, objs):
+def partial(src):
+    with open(os.path.join(ROOT, src), encoding='utf-8') as f:
+        return re.search(r'^\s*INCLUDE_(ASM|DATA)\b', f.read(), re.M) is not None
+
+
+def write_data(m, u, d):
+    """The data of a unit out of the game's file, with the names the game has for it."""
+    w = []
+    for s, (a, e) in sorted(d.items()):
+        if s == '.text' or a >= e:
+            continue
+        nobits = s in ('.bss', '.sbss')
+        w.append('.section %s, "%s", @%s' % (s, 'a' if s == '.rodata' else 'wa', 'nobits' if nobits else 'progbits'))
+        named = sorted({(x.addr, x.name) for x in m.symbols if x.kind in ('global', 'weak') and a <= x.addr < e})
+        at = a
+        for x, n in named + [(e, None)]:
+            if x > at:
+                w.append('.space 0x%X' % (x - at) if nobits else '.incbin "disc/%s", 0x%X, 0x%X' % (NAME, at - m.bias, x - at))
+                at = x
+            if n:
+                w.append('.globl "%s"\n"%s":' % (n, n))
+    p = 'build/asm/%s.data.s' % u
+    write(p, '\n'.join(w) + '\n')
+    return p
+
+
+def second_names(m, table, sources):
+    """Names that the assembly of other units may use for something in a C unit, and those of config/symbols.csv."""
+    out = dict((n, a) for a, n in deadstrip.names())
+    for u, d in table:
+        if u not in sources:
+            continue
+        for s in d:
+            p = os.path.join(ROOT, split.FILE[s] % u)
+            if os.path.exists(p):
+                with open(p, encoding='utf-8') as f:
+                    for n in re.findall(r'^[adgj]label (\S+)$', f.read(), re.M):
+                        x = re.search(r'_([0-9A-F]{8})$', n)
+                        if x and not n.startswith(('leftover_', '.')):
+                            out[n] = int(x.group(1), 16)
+    return ['PROVIDE("%s" = 0x%X);' % x for x in sorted(out.items())]
+
+
+def linker_script(m, table, objs, data, provide):
     """ELF file = header, sections, then the parts that are not loaded. The output is taken out raw."""
     w = ['/* written by configure.py */', 'OUTPUT_ARCH(mips:5900)', 'ENTRY(ENTRYPOINT)',
          'INCLUDE asm/undefined_funcs.txt', 'INCLUDE asm/undefined_syms.txt', '_gp = 0x%X;' % m.gp]
     for x in m.symbols:                             # a second name for one address
         if x.kind in ('global', 'weak') and m.section(x.addr) and m.sym_at(x.addr) != x.name:
             w.append('%s = %s;' % (x.name, m.sym_at(x.addr)))
+    w += provide
     w += ['SECTIONS', '{',
           '  .elf_header 0 : AT(0) { build/asm/elf_header.o(.data) }']
     for s in sorted(m.sections, key=lambda s: m.sections[s]):
@@ -124,7 +171,7 @@ def linker_script(m, table, objs):
             w.append('    build/asm/sndata.o(.sndata)')
         for u, d in table:
             if s in d and d[s][0] < d[s][1]:
-                w.append('    . = 0x%X; %s(%s%s)' % (d[s][0] - a, objs[u], s, ' COMMON' if s == '.bss' else ''))
+                w.append('    . = 0x%X; %s(%s%s)' % (d[s][0] - a, objs[u] if s == '.text' else data.get(u, objs[u]), s, ' COMMON' if s == '.bss' else ''))
         w.append('    . = MAX(., 0x%X);' % (e - a))
         w.append('  }%s' % ('' if nobits else ' = 0'))
     for off, n in split.raw_segments(m.data):
@@ -138,13 +185,17 @@ def main():
     split.split()
     m, table = im.load('main'), split.units()
     n = [RULES]
-    objs, manifest = {}, []
+    objs, data, manifest = {}, {}, []       # data: units whose data comes from the game's file
     for u, d in table:
         src = source(u)
         if src:
             objs[u] = 'build/src/%s.o' % u
             n.append('build build/cc/%s.o: cc %s | tools/cc.py tools/ps2as.py config/compiler.json config/units.csv' % (u, src))
-            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py asm/units.json\n  unit = %s' % (objs[u], u, u))
+            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py asm/units.json config/symbols.csv\n  unit = %s\n  partial = %s' % (
+                objs[u], u, u, '--partial' if partial(src) else ''))
+            if partial(src):
+                data[u] = 'build/asm/%s.data.o' % u
+                n.append('build %s: as %s | disc/%s' % (data[u], write_data(m, u, d), NAME))
             manifest.append({'src': src, 'images': ['main']})
         else:
             objs[u] = 'build/asm/%s.o' % u
@@ -155,20 +206,21 @@ def main():
         write('build/asm/%s.s' % x, '.section .data\n.incbin "asm/bin/%s.bin"\n' % x)
         n.append('build build/asm/%s.o: as build/asm/%s.s | asm/bin/%s.bin' % (x, x, x))
     n.append('build build/asm/sndata.o: as asm/sndata.s | include/macro.inc')
-    write('build/%s.ld' % NAME, linker_script(m, table, objs))
-    every = list(objs.values()) + ['build/asm/%s.o' % x for x in raw] + ['build/asm/sndata.o']
+    write('build/%s.ld' % NAME, linker_script(m, table, objs, data, second_names(m, table, [x['src'][4:].rsplit('.', 1)[0] for x in manifest])))
+    every = list(objs.values()) + list(data.values()) + ['build/asm/%s.o' % x for x in raw] + ['build/asm/sndata.o']
     n.append('build build/%s.elf: ld | $\n  %s $\n  build/%s.ld asm/undefined_funcs.txt asm/undefined_syms.txt\n'
              '  script = build/%s.ld\n  map = build/%s.map' % (NAME, ' $\n  '.join(every), NAME, NAME, NAME))
     n.append('build build/out/%s: raw build/%s.elf' % (NAME, NAME))
     n.append('default build/out/%s' % NAME)
     n += modbuild.ninja(write, manifest)            # the modules: build/out/modules/*.rel
     n.append('build build.ninja: configure | configure.py tools/split.py tools/image.py tools/modbuild.py '
-             'config/units.csv config/sections.csv config/module_sections.csv')
+             'config/units.csv config/sections.csv config/module_sections.csv config/symbols.csv')
     write('build.ninja', '\n'.join(n) + '\n', always=True)
     now = next_second()                             # its time must not be older than its inputs
     os.utime(os.path.join(ROOT, 'build.ninja'), ns=(now, now))
     write('build/manifest.json', json.dumps({'units': manifest}, indent=1) + '\n')
-    print('configure: %d units and %d modules, %d sources in src/' % (len(table), len(modbuild.tables()), len(manifest)))
+    print('configure: %d units and %d modules, %d sources in src/ (%d not complete)' % (
+        len(table), len(modbuild.tables()), len(manifest), len(data)))
 
 
 if __name__ == '__main__':

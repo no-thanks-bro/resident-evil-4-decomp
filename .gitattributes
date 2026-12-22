@@ -29,3 +29,4 @@ Dockerfile text eol=lf
 # Append-only files that several lanes add lines to: keep both sides, never a conflict.
 process/leads.md  merge=union
 process/idioms.md merge=union
+config/symbols.csv     merge=union

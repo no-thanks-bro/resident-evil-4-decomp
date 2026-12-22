@@ -1,0 +1,163 @@
+#ifndef EVENT_H
+#define EVENT_H
+
+#include "types.h"
+#include "act_btn.h"
+#include "manager.h"
+#include "unit.h"
+
+class Event;
+class cModel;
+struct tagVec;
+
+class Event : public cUnit {
+public:
+    struct DatFocus;
+    struct DatFog;
+    enum EvtFuncType { EvtFuncType_0 };
+    enum EvtStatusFlag { EvtStatusFlag_0 };
+
+    Event(u32);
+    virtual ~Event();
+
+    int init(const char*, u32);
+    int Run();
+    void EspSetModelPtr(cModel*);
+    int RunEvtCancel(u32);
+    void CancelSet();
+    void CancelNoSet();
+    void ControlTransFlag();
+    int IsExePacket();
+    int ExePacket();
+    int ExePacket_BeginEvt(Event*);
+    int ExePacket_SetPl(Event*);
+    int ExePacket_SetEm(Event*);
+    int ExePacket_SetOm(Event*);
+    void ExePacket_SetParts(Event*);
+    int ExePacket_SetPartsSub(Event*, char*, char*, char*, char*);
+    int ExePacket_SetList(Event*);
+    int ExePacket_SetEff(Event*);
+    int ExePacket_SetMdt(Event*);
+    int ExePacket_Cam(Event*);
+    int ExePacket_CamPos(Event*);
+    int ExePacket_CamDammy(Event*);
+    int ExePacket_Pos(Event*);
+    int ExePacket_PosPl(Event*);
+    int ExePacket_Mot(Event*);
+    int ExePacket_Shp(Event*);
+    int ExePacket_Esp(Event*);
+    int ExePacket_Lit(Event*);
+    int ExePacket_Fog(Event*);
+    int ExePacket_Focus(Event*);
+    int ExePacket_Str(Event*);
+    int ExePacket_Se(Event*);
+    int ExePacket_Fade(Event*);
+    int ExePacket_Mes(Event*);
+    int ExePacket_Func(Event*);
+    int ExePacket_ParentOn(Event*);
+    int ExePacket_ParentOff(Event*);
+    int ExePacket_EndPl(Event*);
+    int ExePacket_EndEm(Event*);
+    int ExePacket_EndOm(Event*);
+    int ExePacket_EndParts(Event*);
+    int ExePacket_EndList(Event*);
+    int ExePacket_EndEvt(Event*);
+    int ExePacket_EndPac(Event*);
+    void ExeBeginEvt(Event*, u32);
+    void ExeEndEvt(Event*, u32);
+    int ExeFunc(EvtFuncType, u32);
+    void CalNextPacket();
+    void CalNextFrame();
+    void ChkCutZero();
+    int CalMaxCut(int*);
+    int CalMaxFrame(int*, int);
+    int CalMaxTotalFrame(int*, int*);
+    void SetDiedemoExec();
+    void BeginActBtn(ACTION_TYPE);
+    void EndActBtn();
+    int GetActBtnCount();
+    void ExecActBtn();
+    void MesSet(int, int, int, int);
+    void MesClear();
+    void FogMove(Event*, DatFog*);
+    void FocusMove(Event*, DatFocus*);
+    void MotClear();
+    void ActBtnInit();
+    int SetMod(const char*, u32, u8, u32, u8, int*);
+    int GetMod(u32*, const char*, u8*, int*);
+    void FlgOnStatus(EvtStatusFlag);    // inline
+};
+
+class EventMgr : public cManager<Event> {
+public:
+    enum AliveEvtType { AliveEvtType_0 };
+    enum EvtReadBlockType { EvtReadBlockType_0 };
+    enum EvtReadLoadType { EvtReadLoadType_0 };
+    enum EvtTsfFlag { EvtTsfFlag_0 };
+
+    EventMgr();
+    virtual ~EventMgr();
+    virtual void* memAlloc(u32);    // inline
+    virtual void memFree(void*);    // inline
+    virtual void memClear(void*, u32);    // inline
+    virtual int construct(Event*, u32);
+
+    int init();
+    int myRoomInit();
+    int DelAll();
+    int Run();
+    int IsAliveEvt(const char*, Event**, AliveEvtType);
+    int EvtReadMram(const char*, u8, u32*, EvtReadBlockType, u32);
+    int NameChange(const char*);
+    int EvtReadSub(const char*, EvtReadLoadType, u8, u32*, EvtReadBlockType, u32);
+    int EvtReadExec(const char*, u8, u32);
+    int EvtFree(const char*);
+    void DivEvent(bool);
+    int SetEvt(u32, Event**);
+    int SetEvt(const char*, Event**);
+    int GetEvt(const char*, Event**);
+    int DelEvt(Event*, bool);
+    int SetBin(const char*, u32, u32, s8);
+    int GetBin(u32*, const char*, int);
+    int DelBin(const char*);
+    int SetEvd(const char*, u32, u32, s8);
+    int GetEvd(u32*, const char*, int);
+    int DelEvd(const char*);
+    int SetFunc(const char*, u32);
+    int GetFunc(u32*, const char*);
+    int SetRead(const char*, u32*, u32);
+    int GetRead(u32*, u32*, const char*);
+    int DelRead(const char*);
+    int SetEvs(u32);
+    int EvtSndStrStop(const char*, int, EvtTsfFlag);
+    void EvtSndStrPlay(const char*, int, int, EvtTsfFlag, float);
+    int GetZeroPartsWorldPos(cModel*, tagVec*, tagVec*);
+    int EvtPosSet(float, float, float, float);
+    void ClearEmWindowFcv();
+    void SetEmWindowFcv(u32, u32, u32);
+    void GetEmWindowFcv(u32*, u32*, u32*);
+};
+
+class DatTbl {
+public:
+    DatTbl();
+
+    ~DatTbl();
+    int init(int);
+    int end();
+    int SetDat(const char*, u32, u8, u32, u8, int*);
+    int GetDat(u32*, u8*, const char*, int*);
+    int ChkDat(const char*);
+    int GetWkNo(u32*, const char*);
+    int GetNumDat();
+    int GetDatWkNo(u32*, u8*, int);
+    int ChkDatWkNoName(int, const char*);
+    int DelDatWkNo(int);
+    int DelDat(const char*);
+    int DelAll(bool);
+};
+
+int SndStrPlayBlock(int, int, float);
+void SndStrStopBlock(u32);
+
+#endif
