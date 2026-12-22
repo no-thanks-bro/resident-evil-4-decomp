@@ -1,7 +1,7 @@
 # State
 
-**Where we are: set up, nothing decompiled yet (0%). Next: phase 0 of `process/queue.md`,
-parts F1, F2 and F3 in three lanes.** Nothing is running.
+**Where we are: set up, nothing decompiled yet (0%). Running: phase 0 of
+`process/queue.md`, parts F1, F2 and F3 in lanes 1, 2 and 3.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -32,8 +32,8 @@ parts F1, F2 and F3 in three lanes.** Nothing is running.
 
 | what | state |
 | --- | --- |
-| Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | **not asked yet: ask before part F2** |
-| `decomp-permuter` (public tool, for nearly finished functions only) | **not asked yet** |
+| Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | yes, 2026-12-22 |
+| `decomp-permuter` (public tool, for nearly finished functions only) | yes, 2026-12-22 (`simonlindholm/decomp-permuter`) |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
 ## Tools

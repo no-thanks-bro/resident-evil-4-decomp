@@ -8,7 +8,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | part | state | after | what |
 | --- | --- | --- | --- |
 | F1 | lane 1 | - | inventory settled |
-| F2 | open | - | the compiler and its flags |
+| F2 | lane 2 | - | the compiler and its flags |
 | F3 | lane 3 | - | split and byte-identical rebuild of the boot ELF |
 | F4 | open | F3 | the modules: split and byte-identical rebuild |
 | F5 | open | F1 | `card.py`: everything about a function in one call |
