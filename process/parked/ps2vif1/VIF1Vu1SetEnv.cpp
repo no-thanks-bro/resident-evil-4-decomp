@@ -1,4 +1,5 @@
-/* VIF1Vu1SetEnv, build_model_trans_packet: no match yet, best 38.7% and 22% with the forms below (order and copies of the pointer differ).
+/* VIF1Vu1SetEnv, build_model_trans_packet: no match yet, VIF1Vu1SetEnv 83% (order: the game makes the 0 before 0x70000001), the other 16% with
+   the forms below; the number of instructions is right in both (30, 83). With plain C++ in place of the two others 30% and 14%.
    The first helper is allowed and stands in include/vu0packet.h. The two others (four words: sw, sw, sw, sw, addiu;
    sd, sw, sw, addiu) are ordinary instructions that tools/check_rules.py does not allow: they need the user's yes. */
 inline void AddQuad(u64*& p, u64 lo, u64 hi)
