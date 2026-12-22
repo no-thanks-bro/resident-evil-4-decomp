@@ -8,7 +8,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | part | state | after | what |
 | --- | --- | --- | --- |
 | F1 | done | - | inventory settled |
-| F2 | lane 2 | - | the compiler and its flags |
+| F2 | done | - | the compiler and its flags |
 | F3 | done | - | split and byte-identical rebuild of the boot ELF |
 | F4 | lane 4 | F3 | the modules: split and byte-identical rebuild |
 | F5 | done | F1 | `card.py`: everything about a function in one call |
@@ -16,23 +16,12 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F7 | open | F6 | pilot of one C++ unit with virtual functions and static objects |
 | F8 | open | F4, F6 | pilot of one module and its near-copies |
 | F9 | lane 1 | F2 | how the vector-unit code was written |
+| F10 | lane 2 | F2 | the class map |
 
 F1, F2 and F3 start together (three lanes). The checks themselves are still being finished in this
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
-
-### Part F2: the compiler and its flags
-Needs the compiler downloads listed in `STATE.md` (allowed? else the main session asks first).
-Start from the list "What the first real compiler run has to confirm" in
-`process/notes/setup_tools_harness.md`. Candidates: every Sony ee-gcc 2.9x / 2.96 and every SN ProDG 2.95.x build. Evidence in the ELF:
-section names (`.sndata`, `.mdebug.eabi64`, `.gcc_except_table`), name mangling, `move` encoding,
-how saved registers are stored, loop alignment. Then `tools/bakeoff.py`: 30–50 small and middle
-functions of different units and of two modules, written in C++ from their asm, over all
-compilers and flags (`-O1/-O2/-O3`, `-G`, exceptions, rtti, alignment, `-fno-…`). C library code
-(`cselib`) apart: it may use other flags.
-Done: one compiler id and flag set that matches clearly more than any other, with the samples
-that decide it; `config/compiler.json`; `process/guide.md` "The game's build" written.
 
 ### Part F4: the modules
 The same for `disc/modules/*.rel` (format: `process/notes/setup_tools_analysis.md`): a tool that
@@ -69,9 +58,22 @@ listed apart, so that its number and bytes can be reported. `tools/check_rules.p
 Done: the header, the rule in the checker, the list with counts, a section in `process/guide.md`; what
 share of the 18% the found helpers explain, and what is left.
 
+### Part F10: the class map
+The types decide how fast the mass work goes. Collect what the game's files say about its classes, for the
+boot ELF and the modules together, with a script that can run again: names and namespaces from mangled names;
+base classes from `__tf` functions, constructors and virtual tables; virtual functions with their slot; size from
+`new`, arrays, `cManager<T>` and the like; methods with parameter types; members from the offsets that methods of the
+class use on `this` (offset, width, signedness, float, pointer to what, how often, by whom). Every entry says
+whether it is proven or a guess. Output: `tools/classes.py NAME` (one class at a glance, under a second),
+a table under `config/` if others need it, and `tools/card.py` shows the class of the function in short form.
+Then write the headers of the classes most units depend on (by number of functions that use them: `cUnit`, `cModel`,
+`cEm`, `cManager<T>` ... the script decides), in the layout that part F6 lands. Unknown members get a neutral name with
+their offset (`field_0x1c`), never an invented meaning.
+Done: the tool, the list of the 40 most used classes with size and how sure, the first shared headers.
+
 ## Gate before the mass work
 
-All of F1–F9 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
+All of F1–F10 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
 landed at the same time without trouble. Then `process/playbook.md` §3: go up to 8 lanes.
 
 ## Phase 1 and later
