@@ -78,13 +78,13 @@ for try in 1 2 3; do
     release
 done
 # The number in README.md changes only here, under the lock, so lanes never conflict on it.
-prog="$(echo "$out" | grep '^progress:' | tail -1)"
+prog="$(echo "$out" | grep '^progress:' | tail -1)"; apart="$(echo "$out" | grep '^apart:' | tail -1)"
 case "$prog" in *functions*)
-    tools/dk.sh python3 tools/progress_svg.py "$prog" >/dev/null || no "tools/progress_svg.py failed"
+    tools/dk.sh python3 tools/progress_svg.py "$prog" "$apart" >/dev/null || no "tools/progress_svg.py failed"
     git add README.md docs/progress-dark.svg docs/progress-light.svg
     git diff --cached --quiet || git commit -q --amend --no-edit || no "could not add the progress display" ;;
 esac
 git -C "$MAIN" merge -q --ff-only "$branch" || no "main could not take the commit (uncommitted changes in the main folder touch the same files?)"
 release
 tools/push.sh | tail -1
-echo "RESULT: LANDED $(git rev-parse --short HEAD) | $what | ${prog#progress: }"
+echo "RESULT: LANDED $(git rev-parse --short HEAD) | $what | ${prog#progress: }${apart:+ | $apart}"
