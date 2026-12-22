@@ -118,3 +118,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `LIMIT_ANGLE`, result in `$f5` in the game, `$f4` in ours (Em10_R1_01, 15, 1B): the helper in `vu0math.h` most likely names `"$f4"` among the registers it destroys too. Tried in a lane:
   15 and 1B match at both levels, no other function of em10 that was tried changes. The text is fixed in `tools/check_rules.py` (`ORDINARY`), so the main session decides; until then park such functions with this reason.
 - `MotionFrame255(&em->motion)` (`motion.h`): `addiu v0, v1, 0x220; lwc1 0xD4(v0)`.
+- pad: `data = info->data; data += i;` in two statements keeps the pointer from becoming a loop pointer of its own (`addiu a1,s1,4; addu a1,a1,i*8` each time, VibSetDataCore). A loop that ends with `bne x,-1` is `while (i--)`.
+- pad: the start value of a variable taken before a guard (`vib = Joy[0].vib; if (!...) return NULL;`) puts its `lui` first (getVibWork). `Joy[4]`, `Key` and their members are in `pad.h`; members of `CAMERA` are `mtx`, `view`, `proj`.
+- view: addresses of members computed twice in front of a loop -> one pointer variable used for several objects, the work in a macro, not an inline function.

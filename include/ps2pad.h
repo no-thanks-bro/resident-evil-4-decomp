@@ -39,9 +39,9 @@ int PADInit();
 int PADRead(PADStatus* status);
 void PADClamp(PADStatus* status);
 void PADControlMotor(int chan, u32 command);
-int PADReset();
+int PADReset(u32 mask);
 int PADRecalibrate();
-void PADSetAnalogMode();
+void PADSetAnalogMode(u32 mode);
 }
 
 #endif

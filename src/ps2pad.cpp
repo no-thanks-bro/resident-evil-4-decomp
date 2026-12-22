@@ -285,7 +285,7 @@ void PADControlMotor(int chan, u32 command)
     scePadSetActDirect(0, 0, act);
 }
 
-int PADReset()
+int PADReset(u32 mask)
 {
     return 1;
 }
@@ -295,7 +295,7 @@ int PADRecalibrate()
     return 1;
 }
 
-void PADSetAnalogMode()
+void PADSetAnalogMode(u32 mode)
 {
 }
 

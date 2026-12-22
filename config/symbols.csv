@@ -241,3 +241,9 @@ main,0x287e60,move_floor__FP4cEsp
 main,0x287eb8,move_wall__FP4cEsp
 main,0x287240,get_path_pos__FP4cEsp
 main,0x2872d0,path_move__FP4cEsp
+main,0x23f1d8,getVibWork__Fv
+main,0x325760,vib_count
+main,0x325768,key_mask
+main,0x432358,joy_reset
+main,0x43235c,joy_connect
+main,0x432360,pad_status
