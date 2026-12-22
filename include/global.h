@@ -359,6 +359,9 @@ extern GLOBAL_WORK* pG;
 extern SYSTEM_SAVE SystemSave;
 extern SYSTEM_SAVE* pSys;
 
+/* Are the effects those of the Japanese version? */
+inline bool isEffJpn() { return pSys->field_0x09 == 0; }
+
 /* Is it an address in the memory of the game at all? */
 #define IsValidAdr(p) ((u32)(p) >= 0x100000 && (u32)(p) < 0x8000000)
 
