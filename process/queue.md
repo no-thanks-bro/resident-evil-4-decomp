@@ -10,25 +10,19 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F1 | done | - | inventory settled |
 | F2 | done | - | the compiler and its flags |
 | F3 | done | - | split and byte-identical rebuild of the boot ELF |
-| F4 | lane 4 | F3 | the modules: split and byte-identical rebuild |
+| F4 | done | F3 | the modules: split and byte-identical rebuild |
 | F5 | done | F1 | `card.py`: everything about a function in one call |
 | F6 | lane 3 | F2, F3, F5 | C in the build; pilot of one plain unit |
 | F7 | open | F6 | pilot of one C++ unit with virtual functions and static objects |
-| F8 | open | F4, F6 | pilot of one module and its near-copies |
+| F8 | open | F6, F11 | pilot of one module and its near-copies |
 | F9 | lane 1 | F2 | how the vector-unit code was written |
 | F10 | lane 2 | F2 | the class map |
+| F11 | lane 4 | F4, F6 | modules partly in C++ |
 
 F1, F2 and F3 start together (three lanes). The checks themselves are still being finished in this
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
-
-### Part F4: the modules
-The same for `disc/modules/*.rel` (format: `process/notes/setup_tools_analysis.md`): a tool that
-takes a module apart into asm with symbolic relocations and one that builds the `.rel` again from
-an object. All 135 byte-identical in `build/out/modules/`. Find out which modules are one source
-built with other defines and write the groups to `config/modules.csv`.
-Done: `tools/verify.sh --clean` passes for all 136 files.
 
 ### Part F6: C in the build, pilot of one plain unit
 `INCLUDE_ASM` for functions not written yet (empty under `-DSKIP_ASM`), C units in `configure.py`,
@@ -71,9 +65,19 @@ Then write the headers of the classes most units depend on (by number of functio
 their offset (`field_0x1c`), never an invented meaning.
 Done: the tool, the list of the 40 most used classes with size and how sure, the first shared headers.
 
-## Gate before the mass work
+### Part F11: modules partly in C++
+`INCLUDE_ASM` works in the boot ELF but not in modules (`process/notes/F4_modules.md`, "Open"): make it work,
+with the relocations of the functions still in assembly, also for a source that is linked into several modules
+or built several times with other defines or another `-O` level. Then prove what no module source has shown yet,
+each with a real file of the game: virtual tables, commons, `.ctors` / static objects, second copies of inline
+functions. Settle which modules are `-O0` (F2 says em40-em45 and em4e, F4 says em40-4d and 4f) and correct
+`config/compiler.json` and the notes. A function that stands in several modules must be counted once.
+Done: one module file with some functions in C++ and the rest `INCLUDE_ASM`, landed, all 135 hashes right; the way
+to turn a module file into C++ in `process/guide.md`.
 
-All of F1–F10 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
+
+
+All of F1–F11 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
 landed at the same time without trouble. Then `process/playbook.md` §3: go up to 8 lanes.
 
 ## Phase 1 and later

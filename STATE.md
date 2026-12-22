@@ -1,7 +1,7 @@
 # State
 
-**Where we are: set up, nothing decompiled yet (0%). F1, F2, F3, F5 done.
-Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F4 in lanes 1 to 4.**
+**Where we are: foundation nearly done, first functions in C++ (0.005%). F1-F5 done.
+Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F11 in lanes 1 to 4.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -14,8 +14,8 @@ Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F4 in lanes 1 to 4
   family, the weapons), so 18 MB of code hold about 3.4 MB of distinct code.
 - **Compiler: SN GCC 2.95.3 build 1.36**, `-G0 -g -fno-exceptions`: 58 of 64 samples match, the
   best other build 23 (`process/notes/F2_compiler.md`). Level per source file: boot ELF 129
-  units `-O2`, 90 `-O1`, 46 on weak evidence (`opt` in `config/units.csv`); modules `-O1`, but
-  em40-em45 and em4e `-O0`; `cselib` is C with `-G8` (weak: 3 of 8 samples).
+  units `-O2`, 90 `-O1`, 46 on weak evidence (`opt` in `config/units.csv`); modules `-O1`, the
+  em40 family `-O0` (F11 settles which exactly); `cselib` is C with `-G8` (weak: 3 of 8 samples).
 - The game's assembler was newer than the one we have; `tools/ps2as.py` makes up for the one
   known difference. Worth asking the user for a later SN build only if functions fail in a way
   that no source form explains.
@@ -25,7 +25,8 @@ Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F4 in lanes 1 to 4
 - The boot ELF comes from 265 source files (`config/units.csv`, checked by `tools/units.py`);
   216 of the file names and 47 of the starts are guesses.
 - Both are rebuilt byte-identical from assembly: the boot ELF from 268 unit objects, all 135
-  modules (F4 goes on with units and groups). The leftovers of functions the linker removed
+  modules from 321 source files, 21 of them shared (`process/notes/F4_modules.md`; 145 file
+  names are guesses). The leftovers of functions the linker removed
   are made by `tools/deadstrip.py` (`process/notes/F3_rebuild.md`).
 - `configure.py` always runs before `ninja` (the container's clock is about 2 s ahead).
 - No existing decompilation is used or looked at (`CLAUDE.md` §5).
