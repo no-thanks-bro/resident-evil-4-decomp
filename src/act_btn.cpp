@@ -201,7 +201,7 @@ bool cActionButton::checkButton(ACT_WORK* wk)
 
 bool cActionButton::checkPLStatus(ACT_WORK* wk)
 {
-    if (pPL->field_0x4b0 <= 0) {
+    if (pPL->hp <= 0) {
         return false;
     }
     if (!(wk->flag & ACT_FLAG_TRG) && !pPL->actCheck()) {

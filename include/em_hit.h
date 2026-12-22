@@ -4,31 +4,36 @@
 #include "types.h"
 #include "em.h"
 
-class cEm;
 struct tagVec;
 
+struct EM_HIT_WORK {
+    u32 flag;                        /* 0x00 */
+    s32 time;                        /* 0x04 */
+    u8 field_0x08[0x4];              /* 0x08 */
+    s32 status;                      /* 0x0C: 1 = was hit */
+    cEm* parent;                     /* 0x10 */
+    u32 parent_parts;                /* 0x14 */
+    u32 parent_scale;                /* 0x18: 1 = takes the size of the parent too */
+    u8 field_0x1c[0x284];            /* 0x1C */
+    Vec speed;                       /* 0x2A0 */
+    float w;                         /* 0x2B0 */
+    float h;                         /* 0x2B4 */
+    float d;                         /* 0x2B8 */
+    void* motion[3];                 /* 0x2BC: of a beetle: sits, starts, flies */
+    u8 eff;                          /* 0x2C8 */
+};
+
+/* A thing to shoot at, alone or on a part of another one. */
 class cEmHit : public cEm {
 public:
-    u8 field_0x4d0[0xc];             /* 0x4D0 */
-    s32 field_0x4dc;                 /* 0x4DC */
-    cEm* field_0x4e0;                /* 0x4E0 ? */
-    s32 field_0x4e4;                 /* 0x4E4 ? */
-    s32 field_0x4e8;                 /* 0x4E8 ? */
-    u8 field_0x4ec[0x1e0];           /* 0x4EC */
-    u8 field_0x6cc;                  /* 0x6CC ? */
-    u8 field_0x6cd[0xbf];            /* 0x6CD */
-    s32 field_0x78c;                 /* 0x78C ? */
-    s32 field_0x790;                 /* 0x790 ? */
-    s32 field_0x794;                 /* 0x794 ? */
-    u8 field_0x798[0x8];             /* 0x798 */
-    /* size 0x7A0 or more */
+    EM_HIT_WORK wk;                  /* 0x4D0 */
 
     virtual void move();
 
     int ckStatus();
-    int ckDmgWeapon();
+    u8 ckDmgWeapon();
     void clearDmgWeapon();
-    void setParent(cEm*, u32, u32);
+    void setParent(cEm* parent, u32 parts, u32 scale);
     void setBeetle(u32, u32, u32);
 };
 

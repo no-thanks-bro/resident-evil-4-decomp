@@ -8,38 +8,42 @@
 class cSat;
 struct tagVec;
 
+struct EM_OBJ_WORK {
+    u32 flag;                        /* 0x00: 1 = has a motion, 2 = has a wall, 4 = has a wall for shots */
+    u8 field_0x04[0x290];            /* 0x04 */
+    cSat* sat;                       /* 0x294 */
+    cSat* eat;                       /* 0x298 */
+    u8 field_0x29c[0x4];             /* 0x29C */
+    Vec sat_pos;                     /* 0x2A0: middle of the wall */
+    Vec eat_pos;                     /* 0x2B0 */
+    Vec sat_size;                    /* 0x2C0: half the width, the height, half the depth */
+    Vec eat_size;                    /* 0x2D0 */
+    u32 sat_attr;                    /* 0x2E0 */
+    u32 eat_attr;                    /* 0x2E4 */
+    u32 sat_flag;                    /* 0x2E8 */
+    u32 eat_flag;                    /* 0x2EC */
+    u8 eff;                          /* 0x2F0 */
+    u8 etc;                          /* 0x2F1 */
+};
+
+/* A thing that stands in a room and can be a wall. */
 class cEmObj : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 */
-    u8 field_0x4d4[0x290];           /* 0x4D4 */
-    cSat* field_0x764;               /* 0x764 */
-    cSat* field_0x768;               /* 0x768 */
-    u8 field_0x76c[0x4];             /* 0x76C */
-    Vec field_0x770;                 /* 0x770 */
-    Vec field_0x780;                 /* 0x780 */
-    Vec field_0x790;                 /* 0x790 ? */
-    Vec field_0x7a0;                 /* 0x7A0 ? */
-    s32 field_0x7b0;                 /* 0x7B0 */
-    s32 field_0x7b4;                 /* 0x7B4 */
-    s32 field_0x7b8;                 /* 0x7B8 */
-    s32 field_0x7bc;                 /* 0x7BC */
-    u8 field_0x7c0;                  /* 0x7C0 */
-    u8 field_0x7c1;                  /* 0x7C1 */
-    /* size 0x7D0 or more */
+    EM_OBJ_WORK wk;                  /* 0x4D0 */
 
     void EmObjInit();
     void EmObjMove();
-    void setSat(float, float, float, tagVec*, u32, u32, u32);
+    void setSat(float w, float h, float d, tagVec* pos, u32 attr, u32 flag, u32);
     void setSatMain();
     void clrSat();
-    void setEat(float, float, float, tagVec*, u32, u32, u32);
+    void setEat(float w, float h, float d, tagVec* pos, u32 attr, u32 flag, u32);
     void setEatMain();
     void clrEat();
     void setYarare(u32, float, float, float, tagVec*, u32, u32);
     void setEff(u8);
-    int getEff();
+    u8 getEff();
     void setEtc(u8);
-    int getEtc();
+    u8 getEtc();
 };
 
 #endif

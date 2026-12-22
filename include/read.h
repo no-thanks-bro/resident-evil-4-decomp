@@ -32,7 +32,7 @@ void OptionDataRead();
 void InitModule(MODULE_DAT*);
 int readEm(u32, void*, u32);
 void EmReadInit();
-int EmReadSearch(u8, void*, u32);
+void* EmReadSearch(u8, void*, u32);
 MODULE_DAT* SearchEmModule(u8);
 void ReadPlayerData(u8, u8);
 void ReleasePlData();

@@ -4,27 +4,36 @@
 #include "types.h"
 #include "em.h"
 
-class cEm;
 struct tagVec;
 
+struct EM_TORCH_WORK {
+    u32 flag;                        /* 0x00: 1 = takes the size of the parent too */
+    s32 time;                        /* 0x04 */
+    u8 field_0x08[0x4];              /* 0x08 */
+    cEm* parent;                     /* 0x0C */
+    u32 parent_parts;                /* 0x10 */
+    u8 field_0x14[0x4C];             /* 0x14 */
+    float w;                         /* 0x60 */
+    float h;                         /* 0x64 */
+    float d;                         /* 0x68 */
+    Vec speed;                       /* 0x70 */
+    s32 broken_time;                 /* 0x80 */
+    u8 eff_id;                       /* 0x84: its effects are deleted by this number */
+    u8 eff;                          /* 0x85: number of the effects, 0xFF = none */
+    u8 no;                           /* 0x86: number of its flag */
+};
+
+/* A torch or a lamp. */
 class cEmTorch : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 ? */
-    u8 field_0x4d4[0x8];             /* 0x4D4 */
-    cEm* field_0x4dc;                /* 0x4DC ? */
-    s32 field_0x4e0;                 /* 0x4E0 ? */
-    u8 field_0x4e4[0x70];            /* 0x4E4 */
-    u8 field_0x554;                  /* 0x554 ? */
-    u8 field_0x555;                  /* 0x555 ? */
-    u8 field_0x556[0xa];             /* 0x556 */
-    /* size 0x560 or more */
+    EM_TORCH_WORK wk;               /* 0x4D0 */
 
     virtual void move();
 
     void setBreak();
     void setDelete();
     void setEff(u8);
-    void setParent(cEm*, u32, u32);
+    void setParent(cEm* parent, u32 parts, u32 scale);
 };
 
 cEmTorch* SetTorch(u32, u32, tagVec*, tagVec*, u8, u8);

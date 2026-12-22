@@ -7,44 +7,48 @@
 class cEmBarred;
 struct tagVec;
 
+class cEmSwitch;
+
+struct EM_SWITCH_WORK {
+    u8 field_0x00[0x290];            /* 0x00 */
+    s32 status;                      /* 0x290: 0 = it moves, 1 = open, 2 = closed */
+    s32 open;                        /* 0x294 */
+    u8 field_0x298[0x4];             /* 0x298 */
+    cEmBarred* barred;               /* 0x29C: what it opens */
+    cEmBarred* barred2;              /* 0x2A0 */
+    cEmSwitch* connect;              /* 0x2A4: moves with it */
+    u8 mode;                         /* 0x2A8: 1 = opens only, 2 = closes by itself, 3 = opens by itself */
+    u8 shoot;                        /* 0x2A9: 1 = a hit moves it */
+    u8 barrel;                       /* 0x2AA: 1 = a barrel comes when it is closed */
+    s32 barrel_time;                 /* 0x2AC: until the next barrel can come */
+    float dist;                      /* 0x2B0: how near the player must be */
+    u8 no;                           /* 0x2B4: number of its flag */
+    s32 act_button;                  /* 0x2B8 */
+};
+
+/* A lever that opens and closes a door of bars. */
 class cEmSwitch : public cEm {
 public:
-    u8 field_0x4d0[0x290];           /* 0x4D0 */
-    s32 field_0x760;                 /* 0x760 */
-    s32 field_0x764;                 /* 0x764 */
-    u8 field_0x768[0x4];             /* 0x768 */
-    cEmBarred* field_0x76c;          /* 0x76C */
-    cEmBarred* field_0x770;          /* 0x770 */
-    cEmSwitch* field_0x774;          /* 0x774 */
-    u8 field_0x778;                  /* 0x778 */
-    u8 field_0x779;                  /* 0x779 ? */
-    u8 field_0x77a;                  /* 0x77A */
-    u8 field_0x77b[0x1];             /* 0x77B */
-    s32 field_0x77c;                 /* 0x77C */
-    float field_0x780;               /* 0x780 */
-    u8 field_0x784[0x4];             /* 0x784 */
-    s32 field_0x788;                 /* 0x788 */
-    u8 field_0x78c[0x4];             /* 0x78C */
-    /* size 0x790 or more */
+    EM_SWITCH_WORK wk;               /* 0x4D0 */
 
     virtual void move();
 
     int ckSwitch();
-    int ckOpen();
+    bool ckOpen();
     void setOpen();
     void setClose();
     void setOpened();
     void setClosed();
-    void setBarred(cEmBarred*);
-    void setBarred2nd(cEmBarred*);
-    void setConnectSwitch(cEmSwitch*);
-    void setActButton(bool);
+    void setBarred(cEmBarred* barred);
+    void setBarred2nd(cEmBarred* barred);
+    void setConnectSwitch(cEmSwitch* connect);
+    void setActButton(bool on);
     void setOpenOnly();
     void setAutoOpen();
     void setBarrel();
     void setLongCk();
 };
 
-int SetEmSwitch(u32, u32, tagVec*, tagVec*, u8);
+cEmSwitch* SetEmSwitch(u32, u32, tagVec*, tagVec*, u8);
 
 #endif

@@ -117,7 +117,7 @@ static void Bell_Break(cObjBell* obj)
     if (obj->r_no[2] == 0) {
         obj->be_flag &= ~2;
         if (wk->hit) {
-            wk->hit->field_0x4b0 = 0;
+            wk->hit->hp = 0;
         }
         EstSet(NULL, -1, &obj->pos, &obj->ang, 1, 7, 0, 0, NULL, NULL);
         obj->r_no[2]++;

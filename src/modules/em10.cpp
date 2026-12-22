@@ -976,7 +976,7 @@ void Em10_R1_04(cEm10* em)
         wk->field_0x70 = wk->field_0x50;
         wk->field_0x2b8 = wk->field_0x2a4;
         wk->field_0x2bc = wk->pl_ang;
-        wk->field_0x2c0 = em->field_0x498;
+        wk->field_0x2c0 = em->pl_dist;
         em->r_no[2]++;
     case 3:
         em->dmg_info.time = 0xA;

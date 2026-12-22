@@ -20,7 +20,7 @@ void Pl12Init(cEm* em)
 
 cSubAda::cSubAda()
 {
-    field_0x4b0 = 0x4B0;
+    hp = 0x4B0;
     state.setFlag(1);
 }
 

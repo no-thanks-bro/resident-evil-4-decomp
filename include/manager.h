@@ -53,6 +53,7 @@ public:
     T* getPrevWork(T* unit);
     void beginEvent(u32 no);
     void endEvent(u32 no);
+    void forEach(void (*func)(T*));
 };
 
 template <class T> cManager<T>::cManager(u32 unit_size, u8 destroy_type)
@@ -232,6 +233,17 @@ template <class T> inline void cManager<T>::destroy(T* unit)
     case 2:
         unit->be_flag |= 0x200;
         break;
+    }
+}
+
+template <class T> inline void cManager<T>::forEach(void (*func)(T*))
+{
+    T* p = getActiveWork();
+
+    while (p) {
+        T* unit = p;
+        p = getNext(p);
+        func(unit);
     }
 }
 

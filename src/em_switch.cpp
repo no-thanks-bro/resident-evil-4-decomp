@@ -1,0 +1,329 @@
+#include "em_switch.h"
+#include "EtcModel.h"
+#include "at_check.h"
+#include "act_btn.h"
+#include "em_atck.h"
+#include "em_barred.h"
+#include "em_barrel.h"
+#include "global.h"
+#include "math.h"
+#include "player.h"
+#include "ps2snd.h"
+#include "sub.h"
+#include "vu0math.h"
+#include "include_asm.h"
+
+static void checkDamage(cEmSwitch* em);
+static void r1_stand(cEmSwitch* em);
+static void r1_open(cEmSwitch* em);
+static void r1_close(cEmSwitch* em);
+void checkAction(cEmSwitch* em);
+void openAct(cEmSwitch* em);
+void closeAct(cEmSwitch* em);
+
+static void (*switch_r1_tbl[3])(cEmSwitch*) = { r1_stand, r1_open, r1_close };
+
+static void checkDamage(cEmSwitch* em)
+{
+    EM_SWITCH_WORK* wk = &em->wk;
+    int near;
+
+    if (em->dmg_info.flag == 0) {
+        return;
+    }
+    em->dmg_info.flag = 0;
+    near = 0;
+    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+        near = 1;
+    }
+    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
+        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F
+        || em->dmg_info.kind == 0x20) {
+        return;
+    }
+    em->dmg_info.time = 1;
+    if (em->dmg_info.kind == 0x10) {
+        em->dmg_info.time = 0x11;
+    }
+    switch (em->dmg_info.kind) {
+    case 0xD:
+    case 0x12:
+    case 0x13:
+    case 0x29:
+    case 0x2D:
+        return;
+    case 7:
+    case 8:
+    case 0x21:
+        if (near) {
+            EmDmBloodSet2(em, 0x66, 1, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x66, 0, 0, 0, 0);
+        }
+        break;
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 0xB:
+    case 0xC:
+    case 0x10:
+    case 0x11:
+    case 0x1B:
+    case 0x1D:
+    case 0x26:
+    case 0x27:
+    case 0x2B:
+        EmDmBloodSet2(em, 0x66, 0, 0, 0, 0);
+        break;
+    case 5:
+    case 6:
+    case 9:
+    case 0xA:
+    case 0xE:
+    case 0xF:
+    case 0x28:
+    case 0x2C:
+        EmDmBloodSet2(em, 0x66, 0, 0, 0, 0);
+        break;
+    }
+    if (wk->shoot) {
+        if (em->ckOpen()) {
+            em->setClose();
+        } else {
+            em->setOpen();
+        }
+    }
+}
+
+INCLUDE_ASM(SetEmSwitch__FUiUiP6tagVecT2Uc);
+
+void cEmSwitch::move()
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    if (p->barrel_time) {
+        p->barrel_time--;
+    }
+    checkDamage(this);
+    switch_r1_tbl[r_no[1]](this);
+}
+
+static void r1_stand(cEmSwitch* em)
+{
+    em->matUpdate();
+    checkAction(em);
+}
+
+static void r1_open(cEmSwitch* em)
+{
+    EM_SWITCH_WORK* wk = &em->wk;
+    cParts* parts;
+
+    switch (em->r_no[2]) {
+    case 0:
+        SndCall(6, 0x23, &em->pos, 0, 0, em);
+        em->r_no[2]++;
+    case 1:
+        parts = em->getPartsPtr(1);
+        parts->ang.x -= RAD(10.0f);
+        if (parts->ang.x < 0.0f) {
+            parts->ang.x = 0.0f;
+            if (wk->barred) {
+                wk->barred->setOpen(0);
+            }
+            if (wk->barred2) {
+                wk->barred2->setOpen(0);
+            }
+            wk->status = 1;
+            if (wk->mode == 2) {
+                wk->status = 0;
+                wk->open = 0;
+                em->setRno(1, 2, 0, 0);
+            } else {
+                em->setRno(1, 0, 0, 0);
+            }
+        }
+        break;
+    }
+    em->matUpdate();
+}
+
+static void r1_close(cEmSwitch* em)
+{
+    EM_SWITCH_WORK* wk = &em->wk;
+    cParts* parts;
+
+    switch (em->r_no[2]) {
+    case 0:
+        SndCall(6, 0x23, &em->pos, 0, 0, em);
+        em->r_no[2]++;
+    case 1:
+        parts = em->getPartsPtr(1);
+        parts->ang.x += RAD(10.0f);
+        if (parts->ang.x > RAD(78.0f)) {
+            parts->ang.x = RAD(78.0f);
+            if (wk->barred) {
+                wk->barred->setClose(0);
+            }
+            if (wk->barred2) {
+                wk->barred2->setClose(0);
+            }
+            if (wk->barrel && wk->barrel_time == 0) {
+                Vec pos;
+                Vec ang;
+                pos.x = -63.0f;
+                pos.y = 20000.0f;
+                pos.z = -11699.0f;
+                ang.x = 0.0f;
+                ang.y = RAD(78.75f);
+                ang.z = 0.0f;
+                SetR227Barrel(&pos, &ang);
+                wk->barrel_time = 150;
+            }
+            wk->status = 2;
+            if (wk->mode == 3) {
+                wk->status = 0;
+                wk->open = 1;
+                em->setRno(1, 1, 0, 0);
+            } else {
+                em->setRno(1, 0, 0, 0);
+            }
+        }
+        break;
+    }
+    em->matUpdate();
+}
+
+int cEmSwitch::ckSwitch()
+{
+    return wk.status;
+}
+
+bool cEmSwitch::ckOpen()
+{
+    return wk.open != 0;
+}
+
+void cEmSwitch::setOpen()
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    if (p->status == 2) {
+        p->status = 0;
+        p->open = 1;
+        setRno(1, 1, 0, 0);
+        if (p->connect) {
+            p->connect->setOpen();
+        }
+    }
+}
+
+void cEmSwitch::setClose()
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    if (p->status == 1 && p->mode != 1) {
+        p->status = 0;
+        p->open = 0;
+        setRno(1, 2, 0, 0);
+        if (p->connect) {
+            p->connect->setClose();
+        }
+    }
+}
+
+void cEmSwitch::setOpened()
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    getPartsPtr(1)->ang.x = 0.0f;
+    p->status = 1;
+    p->open = 1;
+}
+
+void cEmSwitch::setClosed()
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    getPartsPtr(1)->ang.x = RAD(78.0f);
+    p->status = 2;
+    p->open = 0;
+}
+
+void cEmSwitch::setBarred(cEmBarred* barred)
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    p->barred = barred;
+    if (p->status == 1) {
+        barred->setOpened();
+    }
+    if (p->status == 2) {
+        barred->setClosed();
+    }
+}
+
+void cEmSwitch::setBarred2nd(cEmBarred* barred)
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    p->barred2 = barred;
+    if (p->status == 1) {
+        barred->setOpened();
+    }
+    if (p->status == 2) {
+        barred->setClosed();
+    }
+}
+
+void cEmSwitch::setConnectSwitch(cEmSwitch* connect)
+{
+    EM_SWITCH_WORK* p = &wk;
+
+    p->connect = connect;
+    if (p->status == 1) {
+        connect->setOpened();
+    }
+    if (p->status == 2) {
+        connect->setClosed();
+    }
+}
+
+void cEmSwitch::setActButton(bool on)
+{
+    wk.act_button = on;
+}
+
+INCLUDE_ASM(checkAction__FP9cEmSwitch);
+
+void openAct(cEmSwitch* em)
+{
+    em->setOpen();
+}
+
+void closeAct(cEmSwitch* em)
+{
+    em->setClose();
+}
+
+void cEmSwitch::setOpenOnly()
+{
+    wk.mode = 1;
+}
+
+void cEmSwitch::setAutoOpen()
+{
+    wk.mode = 3;
+}
+
+void cEmSwitch::setBarrel()
+{
+    wk.barrel = 1;
+}
+
+void cEmSwitch::setLongCk()
+{
+    wk.dist = 2000.0f;
+}

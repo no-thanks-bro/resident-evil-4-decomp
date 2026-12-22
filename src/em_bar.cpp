@@ -1,0 +1,325 @@
+#include "new.h"
+#include "em_bar.h"
+#include "EtcModel.h"
+#include "act_btn.h"
+#include "em_atck.h"
+#include "est.h"
+#include "global.h"
+#include "math.h"
+#include "pl_sub.h"
+#include "pl_wep.h"
+#include "player.h"
+#include "ps2mtx.h"
+#include "ps2snd.h"
+#include "sub.h"
+#include "vu0math.h"
+
+static void checkDamage(cEmBar* em);
+static void breakBar(cEmBar* em, u32 type);
+static void r0_init(cEmBar* em);
+static void r0_move(cEmBar* em);
+static void r1_stand(cEmBar* em);
+static void pushButton(cEmBar* em);
+static void pushPlayer(cPlayer* pl);
+static void r1_broken(cEmBar* em);
+static void initYarare(cEmBar* em);
+int checkBomb(cEmBar* em);
+
+static void (*bar_r0_tbl[4])(cEmBar*) = { r0_init, r0_move };
+static void (*bar_r1_tbl[2])(cEmBar*) = { r1_stand, r1_broken };
+
+cEmBar* SetBar(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
+{
+    cEmBar* em = (cEmBar*)EmMgr.create(0x61);
+    if (em == NULL) {
+        return NULL;
+    }
+    EM_BAR_WORK* wk = &em->wk;
+    if (pos) {
+        em->pos = *(Vec*)pos;
+    }
+    if (ang) {
+        em->ang = *(Vec*)ang;
+    }
+    if (!em->modelInit(model, tpl)) {
+        EmMgr.destroy(em);
+        return NULL;
+    }
+    EtcSetAddAmb(em, (ETC_AMB_KIND)0xD);
+    wk->eff = 0xFF;
+    wk->w = 3500.0f;
+    wk->h = 400.0f;
+    wk->d = 10.0f;
+    em->atari_info.init(0.0f, 0.0f, 0.0f, 700.0f, 400.0f, 500.0f, 500.0f, 0, 2, 0);
+    em->atari_info.off();
+    initYarare(em);
+    em->max_hp = em->hp;
+    em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 0x10);
+    em->setTarget(0, 0.0f, 0.0f, 0.0f);
+    em->setStatus((EM_STATUS)1);
+    em->setStatus((EM_STATUS)0xB);
+    em->be_flag &= ~0x1000000;
+    em->be_flag &= ~0x10;
+    em->hp = 1000;
+    wk->flag = 0;
+    wk->no = no;
+    u16* flg = GetEtcFlgPtr(wk->no, pG->room_no);
+    if (flg && *flg & 1) {
+        em->hp = 0;
+    }
+    if (em->hp <= 0) {
+        em->setRno(1, 1, 0, 0);
+    } else {
+        em->setRno(1, 0, 0, 0);
+    }
+    return em;
+}
+
+static void checkDamage(cEmBar* em)
+{
+    if (em->dmg_info.flag == 0) {
+        return;
+    }
+    em->dmg_info.flag = 0;
+    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
+        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
+        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        return;
+    }
+    switch (em->dmg_info.kind) {
+    case 0xB:
+    case 0xC:
+    case 0x1B:
+    case 0x1D:
+    case 0x27:
+        em->dmg_info.time = 0;
+        break;
+    }
+    switch (em->dmg_info.kind) {
+    case 0:
+        em->hp = 0;
+        break;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        em->hp = 0;
+        break;
+    case 7:
+    case 8:
+    case 0x21:
+        em->hp = 0;
+        break;
+    case 9:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+        em->hp = 0;
+        break;
+    case 0x2D:
+        em->hp = 0;
+        break;
+    default:
+        em->hp = 0;
+        break;
+    }
+    switch (em->dmg_info.kind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 9:
+    case 0xA:
+    case 0xB:
+    case 0xC:
+    case 0x10:
+    case 0x11:
+    case 0x14:
+    case 0x15:
+    case 0x1B:
+    case 0x1D:
+    case 0x26:
+    case 0x27:
+    case 0x28:
+    case 0x2B:
+        breakBar(em, 0);
+        break;
+    case 7:
+    case 8:
+    case 0x21:
+        if (em->dmg_info.field_0x10 > 36000000.0f) {
+            breakBar(em, 0);
+        } else {
+            breakBar(em, 1);
+        }
+        break;
+    case 0x2D:
+    default:
+        breakBar(em, 1);
+        break;
+    }
+}
+
+static void breakBar(cEmBar* em, u32 type)
+{
+    EM_BAR_WORK* wk = &em->wk;
+
+    em->hp = 0;
+    if (wk->eff != 0xFF) {
+        switch (type) {
+        case 0:
+        default:
+            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 0, 0, 0, NULL, NULL);
+            SndCall(6, 8, &em->pos, 0, 0, em);
+            break;
+        case 1:
+            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 1, 0, 0, NULL, NULL);
+            SndCall(6, 8, &em->pos, 0, 0, em);
+            break;
+        case 2:
+            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 2, 0, 0, NULL, NULL);
+            SndCall(6, 7, &em->pos, 0, 0, em);
+            break;
+        }
+    }
+    em->be_flag &= ~2;
+    em->setRno(1, 1, 0, 0);
+}
+
+void cEmBar::move()
+{
+    checkDamage(this);
+    be_flag &= ~0x4000;
+    bar_r0_tbl[r_no[0]](this);
+}
+
+static void r0_init(cEmBar* em)
+{
+    em->setRno(1, 0, 0, 0);
+}
+
+static void r0_move(cEmBar* em)
+{
+    bar_r1_tbl[em->r_no[1]](em);
+}
+
+static void r1_stand(cEmBar* em)
+{
+    EM_BAR_WORK* wk = &em->wk;
+
+    if (em->r_no[2] == 0) {
+        RotMatrix(em->field_0x10, em->ang);
+        TransMatrix(em->field_0x10, em->pos);
+        ScaleMatrix(em->field_0x10, em->sca);
+        em->partsMatCalc();
+        em->partsWorldCalc();
+        wk->time = 30;
+        wk->used = 0;
+        em->r_no[2]++;
+    }
+    em->be_flag |= 0x4000;
+    if (em->pl_dist < 25000000.0f && wk->used == 0) {
+        if (ABSF(Muku(&em->pos, &pPL->pos, em->ang.y, PI)) < PI / 2) {
+            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)pushButton, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+        }
+    }
+    checkBomb(em);
+}
+
+static void pushButton(cEmBar* em)
+{
+    em->wk.used = 1;
+    SetPlDamage(em, pushPlayer);
+}
+
+/* The player while he pushes the bar. */
+static void pushPlayer(cPlayer* pl)
+{
+    EM_BAR_WORK* wk = &((cEmBar*)pl->field_0x490)->wk;
+
+    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->dmg_info.set(0, 15);
+    switch (pl->r_no[2]) {
+    case 0:
+        MotionSetCore(pl, &pl->motion, wk->motion, NULL, 5, 1, 0);
+        pl->r_no[2]++;
+    case 1:
+        if (MotionMove(pl, NULL)) {
+            EndPlDamage();
+        }
+        break;
+    }
+    pl->field_0x480 = pl->field_0x484;
+}
+
+static void r1_broken(cEmBar* em)
+{
+    EM_BAR_WORK* wk = &em->wk;
+
+    if (em->r_no[2] == 0) {
+        u16* flg = GetEtcFlgPtr(wk->no, pG->room_no);
+        if (flg) {
+            *flg |= 1;
+        }
+        em->hp = 0;
+        em->be_flag &= ~2;
+        em->r_no[2]++;
+    }
+    em->be_flag |= 0x4000;
+}
+
+static void initYarare(cEmBar* em)
+{
+    EM_BAR_WORK* wk = &em->wk;
+
+    YarareInitCube(em, 0.0f, -wk->h * 0.5f, 0.0f, wk->w * 0.5f + 50.0f, wk->h, wk->d * 0.5f + 50.0f, 0, 1);
+}
+
+void cEmBar::setEff(u8 no)
+{
+    wk.eff = no;
+}
+
+void cEmBar::setMotion(u32 motion)
+{
+    wk.motion = (void*)motion;
+}
+
+/* Bombs and the knife hit the bar at three places. */
+int checkBomb(cEmBar* em)
+{
+    Vec pos;
+
+    if (em->hp <= 0) {
+        return 0;
+    }
+    cParts* parts = em->getPartsPtr(0);
+    em->dmg_info.time = 1;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
+        breakBar(em, 2);
+        return 1;
+    }
+    pos.x = -400.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
+        breakBar(em, 2);
+        return 1;
+    }
+    pos.x = 400.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    if (!PlBombHitCk(&pos, 500.0f) && !PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
+        em->dmg_info.time = 0;
+        return 0;
+    }
+    breakBar(em, 2);
+    return 1;
+}
