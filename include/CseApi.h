@@ -5,7 +5,7 @@
 
 
 extern "C" {
-void CseSetupThrd();
+void CseSetupThrd(int priority);
 void CseInit();
 void CseExecServer();
 void CseSetSoundMode();

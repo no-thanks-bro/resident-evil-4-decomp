@@ -21,3 +21,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `ABSF(f32)` is an inline of a shared header; `Vu0Cosf`, `Vu0Atan2f` use it on a copy of the parameter (`mov.s; abs.s` on the same register): form not found yet.
 - main_mem: all 28 functions done, `INCLUDE_DATA`: missing are the literals of a removed function behind mem_calloc ("Memory Realloc Failed.", "Memory Realloc Failed. %s %d"; its last word is `addiu sp,sp,0x70`), and .data / .bss definitions.
 - Statics that a card shows as `func_XXXXXXXX`: name them in `config/symbols.csv` at once (`isHeapReady__Fi`), then headers, `INCLUDE_ASM` and `try.py` know them.
+- Sony's and CRI's libraries: one header each, `eekernel.h` (threads, semaphores, cache, timer, heap), `sif.h`, `libcdvd.h`, `libsn.h`, `cri_adx.h`: add functions there (lane 6 writes the PS2 system units).
+- `tools/ps2as.py`: a loop that begins with a call without arguments (`while (f() == 0) ;`) was one nop too long; corrected.

@@ -46,6 +46,8 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 
 ## data, virtual tables, static objects
 
+- [data] variables with values stand in `.data`, and `static` ones without in `.bss`, in the order of their definitions (ps2os)
+
 ## vector unit
 
 (the blocks and their functions: guide, "Vector unit and 128-bit code")

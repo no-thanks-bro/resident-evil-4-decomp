@@ -168,6 +168,8 @@ def linker_script(m, table, objs, data, provide):
             if s in d and d[s][0] < d[s][1]:
                 w.append('    . = 0x%X; %s(%s%s)' % (d[s][0] - a, objs[u] if s == '.text' else data.get(u, objs[u]), s, ' COMMON' if s == '.bss' else ''))
         w.append('    . = MAX(., 0x%X);' % (e - a))
+        if s == '.bss':
+            w.append('    PROVIDE(end = .); PROVIDE(_end = .);')
         w.append('  }%s' % ('' if nobits else ' = 0'))
     for off, n in split.raw_segments(m.data):
         w.append('  .raw_%s 0x%X : AT(0x%X) { build/asm/%s.o(.data) }' % (n, 0x10000000 + off, off, n))

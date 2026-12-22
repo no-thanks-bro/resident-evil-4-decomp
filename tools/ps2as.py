@@ -69,6 +69,11 @@ def encode(op, args):
     return OP[op] << 26 | reg[0] << 21 | reg[1] << 16 | off
 
 
+def jump(x):
+    op = x >> 26
+    return op in (1, 2, 3, 4, 5, 6, 7, 20, 21, 22, 23) or op == 0 and x & 0x3E == 8 or x >> 21 == 0x228
+
+
 def loops(path):
     """[(label, its section and address, number of the branch to it, length, nops before the branch)]"""
     with open(path, "rb") as f:
@@ -101,6 +106,8 @@ def loops(path):
                     j = i
                     while j > t and w[j - 1] == 0:
                         j -= 1
+                    if j < i and j > t and jump(w[j - 1]):    # the delay slot of a call
+                        j += 1
                     # c.cond.s needs one nop before bc1t / bc1f in any case
                     need = int(x >> 21 == 0x228 and j > t and w[j - 1] >> 21 == 0x230 and w[j - 1] & 0x30 == 0x30)
                     out.append((names, num, i - t + 2, i - j, need))

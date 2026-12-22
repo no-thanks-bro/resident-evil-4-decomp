@@ -7,3 +7,6 @@ main,0x431c89,CurrentDbgHeap
 main,0x228eb0,clearHeapList__Fv
 main,0x228f90,getSignal__Fi
 main,0x228fa8,isHeapReady__Fi
+main,0x432c40,DvdParam
+main,0x432c58,HeapHandle
+main,0x442018,AlignList
