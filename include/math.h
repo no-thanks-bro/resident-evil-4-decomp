@@ -2,23 +2,22 @@
 #define MATH_H
 
 #include "types.h"
+#include "vec.h"
 
-struct tagVec;
-
-void SetOrientationZX(tagVec*, tagVec*, float (*)[4]);
-void SetOrientationZY(tagVec*, tagVec*, float (*)[4]);
-void Matrix2AxisAngle(float (*)[4], tagVec&);
+void SetOrientationZX(Vec*, Vec*, Mtx);
+void SetOrientationZY(Vec*, Vec*, Mtx);
+void Matrix2AxisAngle(Mtx, Vec&);
 void VecRadLimit(float*);
-float VecAngle(const tagVec&, const tagVec&);
-float VecElevation(const tagVec&);
-void MtxRotAxisPosRad(float (*)[4], const tagVec&, const tagVec&, float);
-void VecLinearCombination(const tagVec&, float, const tagVec&, float, tagVec&);
-void VecInternalDivisionAngle(const tagVec&, float, const tagVec&, float, tagVec&);
-void VecLinearDecomposition(const tagVec&, const tagVec&, const tagVec&, float*, float*);
-void ScaleMatrix(float (*)[4], const tagVec&);
-void RotMatrix(float (*)[4], const tagVec&);
-void low_RotMatrix(float (*)[4], const tagVec&);
-void RotMatrixZXY(float (*)[4], const tagVec&);
+float VecAngle(const Vec&, const Vec&);
+float VecElevation(const Vec&);
+void MtxRotAxisPosRad(Mtx, const Vec&, const Vec&, float);
+void VecLinearCombination(const Vec&, float, const Vec&, float, Vec&);
+void VecInternalDivisionAngle(const Vec&, float, const Vec&, float, Vec&);
+void VecLinearDecomposition(const Vec&, const Vec&, const Vec&, float*, float*);
+void ScaleMatrix(Mtx, const Vec&);
+void RotMatrix(Mtx, const Vec&);
+void low_RotMatrix(Mtx, const Vec&);
+void RotMatrixZXY(Mtx, const Vec&);
 float hermite(float*, float*, float);
 int de_Boor_Cox(int, float*, float, int, float*);
 float MtxNNLUDecomposition(int, float*, int*);

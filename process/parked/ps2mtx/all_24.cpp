@@ -3,30 +3,7 @@
    instructions in asm; the game's code cannot come from the compiler: `addi $10, $0, -2`, fixed $8-$10 / $f6-$f8).
    When the rule allows them: move the helpers into the headers named below, this file to src/ps2mtx.cpp. */
 
-/* ---- include/vu0math.h, behind ABSF (em40 has it as a function of its own: LIMIT_ANGLE__Ff, matches at -O0 too) */
-/* The angle that is the same direction, from -pi to pi. */
-inline f32 LIMIT_ANGLE(register f32 ang)
-{
-    f32 inv_pi = 0.3183098732f;
-    f32 pi = 3.1415926535f;
-    register f32 ret;
-    asm volatile("lwc1 $f6, 0(%2)\n"
-        "mfc1 $8, %1\n"
-        "slt $8, $0, $8\n"
-        "mul.s $f7, %1, $f6\n"
-        "cvt.w.s $f8, $f7\n"
-        "lwc1 $f6, 0(%3)\n"
-        "mfc1 $9, $f8\n"
-        "addi $10, $0, -2\n"
-        "add $9, $9, $8\n"
-        "and $9, $9, $10\n"
-        "mtc1 $9, $f8\n"
-        "cvt.s.w $f7, $f8\n"
-        "mul.s $f8, $f7, $f6\n"
-        "sub.s %0, %1, $f8"
-        : "=f"(ret) : "f"(ang), "r"(&inv_pi), "r"(&pi) : "$8", "$9", "$10", "$f6", "$f7", "$f8");
-    return ret;
-}
+/* ---- include/vu0math.h: LIMIT_ANGLE of process/parked/math/fpu_5.cpp */
 
 /* ---- include/vu0ps2mtx.h */
 #define MAKE_ABS(x) asm volatile("abs.s %0, %0" : "=f"(x) : "0"(x))
