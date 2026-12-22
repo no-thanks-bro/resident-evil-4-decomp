@@ -3,23 +3,31 @@
 
 #include "types.h"
 
+/* What stays in memory over a reset. */
+struct RESET_KEEP {
+    char mark[0x10]; /* 0x00: "_reset_keep_" when the rest is valid */
+    u32 field_0x10[12];
+};
+
+extern RESET_KEEP* pRK;
+
 void SystemMemInit();
 void MemSignalHeap(u32);
-int MemSetCurrentHeap(u32);
-int MemSetCurrentDbgHeap(u32);
-int MemGetCurrentHeap();
-int MemGetCurrentDbgHeap();
-int MemGetHeapStartAddr(u32);
-int MemCheckHeapEnd(u32);
-int MemCreateHeap(u32, void*, void*);
-int MemDestroyHeap(u32);
-int MemReplaceHeap(u32, u32);
+bool MemSetCurrentHeap(u32);
+bool MemSetCurrentDbgHeap(u32);
+u8 MemGetCurrentHeap();
+u8 MemGetCurrentDbgHeap();
+void* MemGetHeapStartAddr(u32);
+void* MemCheckHeapEnd(u32);
+bool MemCreateHeap(u32, void*, void*);
+bool MemDestroyHeap(u32);
+bool MemReplaceHeap(u32, u32);
 void MemClearAllHeap();
 void* mem_alloc(u32, const char*, int, bool, u32, u32);
 void* mem_calloc(u32, const char*, int, bool, u32, u32);
 void* temp_mem_alloc(u32, const char*, int);
 void temp_mem_free(void*);
-int temp_mem_using();
+bool temp_mem_using();
 void temp_mem_reset();
 void mem_copy(void*, void*, u32);
 void Mem_free(void*);

@@ -93,6 +93,10 @@ tables and the type_info functions; now edited by hand. What that means for you:
 
 A `cXxxMgr` hides the `create` of its base: call `LightMgr.cManager<cLight>::create(...)`.
 
+Functions of the C library and the kernel: `libc.h` (add there). `HALT(line)` in `debug.h` is the game's
+`OSReport("HALT %s(%d)\n", __FILE__, __LINE__)` + write to 0x11111111; the unit defines `SOURCE_FILE` with the original path.
+Model units: `src/light08.cpp` (complete with data), `src/main_mem.cpp` (statics, structs, arrays), `src/et.cpp`.
+
 ## Vector unit and 128-bit code
 
 18% of the game's bytes are functions with vector-unit instructions; 97% of those are ordinary C++ around the 11 inline

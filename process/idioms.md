@@ -9,7 +9,11 @@ Format: `[class] symptom in the asm -> what to write (function that proved it)`
 
 ## calls
 
+- [calls] the same call twice in both arms of an if, ours only once -> assign to a variable in both arms and `return p;` after it; `return f();` in each arm is merged (mem_alloc)
+
 ## flow
+
+- [flow] `bltz` where the game has `bgez` over a shared `return false` -> guard first (`if (!ready) return false;`), last test positive: `if (x >= 0) { ...; return true; } return false;` (MemCreateHeap)
 
 [flow] dead `b` pairs at the end of a `-O0` function: every function has 2 (3 with a return value) until
 the compiler has seen a function that only returns its parameter (`int f(int a) { return a; }`, a getter);
@@ -18,6 +22,8 @@ after that 0 (1). So they tell which inline functions stand before it in the fil
 `if (type != 1) return 0.0f; return x;` (getBulletRatio)
 
 ## code
+
+- [code] `ldl/ldr` + `lw` + `lb` for a string copy, ours has `lwl/lwr` -> `strcpy((char*)p, "...")` with p a pointer to a structure of words, not `char*` (SystemMemInit)
 
 [code] `nop; nop` in front of `div.s`, `sqrt.s`, `div` in the middle of a block -> the division begins a
 statement: give it its own line, `x = a * PI; x /= 127.0f;` (cPenWind::set)
@@ -35,6 +41,8 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 ## regs
 
 ## order
+
+- [order] two constants or an `ori` one place off -> swap the two independent assignments in the source (temp_mem_alloc); a structure filled with constants: its first loaded constant is the first statement (SystemMemInit)
 
 ## data, virtual tables, static objects
 

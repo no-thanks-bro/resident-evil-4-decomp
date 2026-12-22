@@ -19,3 +19,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Array dimensions in the names were read one too small (`A3_f` is `float[4]`): `demangle.py` and all headers corrected.
 - ps2mtx, sub, math: `PSMTX...`, `RootSumSquare3`, `GetDistance3`, `ScaleMatrix` match as they stand in `process/compiler_samples/O2/vu0whole.cpp`; more functions of `vu0.cpp` beside it (O1, O2).
 - `ABSF(f32)` is an inline of a shared header; `Vu0Cosf`, `Vu0Atan2f` use it on a copy of the parameter (`mov.s; abs.s` on the same register): form not found yet.
+- main_mem: all 28 functions done, `INCLUDE_DATA`: missing are the literals of a removed function behind mem_calloc ("Memory Realloc Failed.", "Memory Realloc Failed. %s %d"; its last word is `addiu sp,sp,0x70`), and .data / .bss definitions.
+- Statics that a card shows as `func_XXXXXXXX`: name them in `config/symbols.csv` at once (`isHeapReady__Fi`), then headers, `INCLUDE_ASM` and `try.py` know them.

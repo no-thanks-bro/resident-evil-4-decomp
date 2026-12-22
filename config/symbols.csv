@@ -1,1 +1,9 @@
 image,addr,name
+main,0x431b68,ArenaLo
+main,0x431b6c,ArenaStart
+main,0x431b70,ArenaHi
+main,0x431bb8,HeapHead
+main,0x431c89,CurrentDbgHeap
+main,0x228eb0,clearHeapList__Fv
+main,0x228f90,getSignal__Fi
+main,0x228fa8,isHeapReady__Fi

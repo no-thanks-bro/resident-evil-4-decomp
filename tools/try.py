@@ -354,6 +354,10 @@ def run_variants(a, image):
     os.makedirs(tmp, exist_ok=True)
     unit = cc.config().get("units", {}).get(cc.rel(a.src), {}) if a.src else {}
 
+    flags = a.flags                                 # those of the unit: -O2 is found by the name in src/
+    if flags is None and a.src:
+        flags = " ".join(cc.settings(a.src, a.profile, None, image)[2]["cflags"])
+
     def one(v):
         # not beside the source (a build must never see it): its folder goes on the include path
         whole = substitute(text, name, prefix + v[1]) if a.src else prefix + v[1]
@@ -363,7 +367,7 @@ def run_variants(a, image):
                 fh.write(whole)
             try:
                 return v[0], evaluate(p, a.func[:1], image, auto=auto, profile=a.profile or unit.get("profile"),
-                                      flags=a.flags if a.flags is not None else unit.get("cflags"),
+                                      flags=flags,
                                       add=" ".join(x for x in (unit.get("add"), (unit.get("images") or {}).get(image),
                                                                a.add, "-I" + (base or ".")) if x))
             except cc.CompileError as e:
