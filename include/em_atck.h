@@ -25,7 +25,7 @@ void EmSubBloodSet(cEm*, tagVec*, u32, u8, u8);
 int emLineAtCk(cEm*, tagVec*, tagVec*, float, u16);
 int emLineAtCk2(cEm*, tagVec*, tagVec*, float, tagVec*, u16);
 int emLineCapsuleCrossCk(tagVec*, tagVec*, tagVec*, tagVec*, tagVec*, float);
-int emLineCubeCrossCk(tagVec*, tagVec*, float (*)[3], tagVec*, tagVec*, float, float, float);
+int emLineCubeCrossCk(tagVec*, tagVec*, float (*)[4], tagVec*, tagVec*, float, float, float);
 int GetWepTargetList(tagVec*, tagVec*, tagTARGET_WK*, u32, u16);
 int GetWepTargetList2(tagVec*, tagVec*, tagTARGET_WK*, u32, tagVec*, tagVec*, u32&, u16, u32);
 int GetWepTargetListBomb(tagVec*, float, tagTARGET_WK*, u32, u16, u32);

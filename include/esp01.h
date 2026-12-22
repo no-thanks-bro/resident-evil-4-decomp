@@ -17,6 +17,6 @@ public:
 
 int Esp01_Create();
 void Esp01_Trans(cEsp*);
-int EspStrip_draw_poly(cEsp*, int, tagVec*, u8, u32, float ((*)[3])[3], _GXColor, u16);
+int EspStrip_draw_poly(cEsp*, int, tagVec*, u8, u32, float ((*)[4])[4], _GXColor, u16);
 
 #endif

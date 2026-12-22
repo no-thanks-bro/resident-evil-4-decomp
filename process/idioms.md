@@ -40,5 +40,11 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 
 ## vector unit
 
-[code] `lqc2 vf20, lqc2 vf21, vadd.xyz vf22, vmove.w vf22,vf0, sqc2 vf22` -> an inline with one asm statement and "m"
-operands (process/compiler_samples/O2/mot.cpp); in em40 these are PSVECAdd, PSVECSubtract, PSVECScale, TransMatrix.
+(the blocks and their functions: guide, "Vector unit and 128-bit code")
+[code] 16 bytes copied by `ldl/ldr/sdl/sdr` where ours has `lq/sq`, or the other way round -> `Vec` (aligned typedef) against
+`tagVec`, or the copy is that of a struct around it.
+[code] `addiu v0,v0,16; daddu v1,v0,zero; sw v1,0(sp); sw v1,0xC(a1)` after a `sq` -> asm output `"=&r"` on a member with input `"0"`:
+`PutQuad(otw->ptr, ...)`. A zero loaded long before its quadword = a `u64` variable that is 0 there.
+[flow] clamp: `acosf(c < -1.0f ? -1.0f : (c > 1.0f ? 1.0f : c))`, or the parameter itself assigned (VecAngle, GetDistAlpha).
+[flow] -O0: `b; nop; b; nop` at the end of a void inline function, or none: it depends on the order in the header, none after
+the first function with a `register` variable that is returned.

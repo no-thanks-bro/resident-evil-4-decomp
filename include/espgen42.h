@@ -19,6 +19,6 @@ void Espgen42_Move(cEspgen*);
 void Espgen42_Trans(cEspgen*);
 int SetWaterWork(cEspgen*, tagVec&, tagVec&, u32, u32, float, float);
 void Espgen42_Destruct(cEspgen*);
-int Espgen42_SetFreeWork(cEspgen*, cEspSeqTbl*, cEspSeqHead*, cModel*, u32, float ((*)[3])[3], tagVec*, tagVec*, ESPSEQ_CONTROL*);
+int Espgen42_SetFreeWork(cEspgen*, cEspSeqTbl*, cEspSeqHead*, cModel*, u32, float ((*)[4])[4], tagVec*, tagVec*, ESPSEQ_CONTROL*);
 
 #endif

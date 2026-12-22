@@ -15,6 +15,6 @@ int IdTexDataLoad(u32, TEX_OWNER);
 int IdTexSet(u8, u32, ID_UNIT*);
 int IdGetAnmAddr(u8, cAnm**);
 int IdGetTexWk(u8, int);
-int IdTexSetShimmer(u8, u32, ID_UNIT*, int (*)[3], tagVec*);
+int IdTexSetShimmer(u8, u32, ID_UNIT*, int (*)[4], tagVec*);
 
 #endif

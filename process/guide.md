@@ -93,6 +93,23 @@ tables and the type_info functions; now edited by hand. What that means for you:
 
 A `cXxxMgr` hides the `create` of its base: call `LightMgr.cManager<cLight>::create(...)`.
 
+## Vector unit and 128-bit code
+
+18% of the game's bytes are functions with vector-unit instructions; 97% of those are ordinary C++ around the 11 inline
+functions of `include/vu0math.h`. They are the GameCube library's names; the game's code calls them like that.
+- `PSVECAdd(a, b, &d)`, `PSVECSubtract`, `PSVECCrossProduct`, `PSVECScale(a, &d, f)`, `PSVECMag`, `PSVECSquareMag`, `PSVECDotProduct`,
+  `PSVECDistance`, `PSVECSquareDistance`, `PSMTXIdentity(m)`, `TransMatrix(m, pos)`. Read the block, call the function; the operands are
+  the `lqc2` (sources) and the `sqc2` (result). The others (`PSMTXConcat`, `PSVECNormalize`, ...) are real calls: `ps2mtx.h`.
+- `pcpyld` / `pextlw` on `t0`-`t2`, `sq`, `addiu 16`, `sw 0(sp)`, `sw` = one `PutQuad(otw->ptr, ...)` of `include/vu0packet.h`, on the member itself.
+- **Declare vectors as `Vec`, not `tagVec`** (`vec.h`): `Vec` lies on 16 bytes. `a = b` is then `ldl/ldr/sdl/sdr`; a copy of a struct that holds
+  a `Vec`, and one passed by value, is `lq/sq`; `Vec v = { 0.0f, 0.0f, x }` is `por; sq` and the member stores that are not 0.
+- A `lui at, 0x7000` in the middle of a block is the same function with a fixed address in the scratch pad as operand.
+- A block that no function there makes: a small named `inline` function in `include/vu0<unit>.h` (two units: `vu0math.h`), one `asm` statement,
+  C++ operands: `"m"(*v)` when the offset is in the `lqc2` itself (`0xC0(a0)`), `"r"(v)` with `"memory"` when it is 0 behind an `addiu`.
+  Never `volatile`. Floats go in and out with `"r"`; `mfc1 $t0` inside the block means `"f"` and `$8`.
+- Functions that are as a whole one block stand in `config/vector_functions.csv`: plain functions in the `.cpp` with one `asm`. `progress.py`
+  reports them apart. `tools/check_rules.py` refuses every other `asm`. Which places are left: `process/notes/F9_vector.md`.
+
 ## C++ things to look for before anything clever (open: confirm with the pilot)
 
 - Member function or free function, `const` or not, reference or pointer: the mangled name

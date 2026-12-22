@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""How much of the game is matching C. Prints one line:
+"""How much of the game is matching C. Prints two lines:
 
     progress: 22.338% of game code in matching C (494,816 / 2,215,120 bytes; 1489 / 4974 functions)
+    apart: 4 / 12 functions that are as a whole vector unit code (312 / 1,308 bytes), not in the number above
+
+The second one: the functions of config/vector_functions.csv. They stand in the source as one asm block
+(tools/check_rules.py checks the list), so they are not C and count in neither side of the first line.
 
     tools/dk.sh python3 tools/progress.py [--done | --units]
       --done    the finished functions instead, one image:addr per line (copies too)
@@ -33,6 +37,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+VECTOR = os.path.join(ROOT, "config", "vector_functions.csv")
 FUNCTIONS = os.path.join(ROOT, "config", "functions.csv")
 MANIFEST = os.path.join(ROOT, "build", "manifest.json")
 MEMO = os.path.join(ROOT, "build", "progress_cache.json")
@@ -149,6 +154,23 @@ def line(t):
         100.0 * t[0] / t[1] if t[1] else 0.0, format(t[0], ","), format(t[1], ","), t[2], t[3])
 
 
+def split_vector(rows):
+    """-> (the rows of C functions, the rows of the functions that are as a whole vector unit code)."""
+    if not os.path.exists(VECTOR):
+        return rows, []
+    with open(VECTOR, newline="", encoding="utf-8") as f:
+        v = {ref(r["image"], r["addr"]) for r in csv.DictReader(f)}
+    both = [], []
+    for r in rows:
+        both[ref(r["image"], r["addr"]) in v].append(r)
+    return both
+
+
+def apart(t):
+    return "apart: %d / %d functions that are as a whole vector unit code (%s / %s bytes), not in the number above" % (
+        t[2], t[3], format(t[0], ","), format(t[1], ","))
+
+
 def main():
     if len(sys.argv) > 1 and sys.argv[1] not in ("--done", "--units"):
         print(__doc__)
@@ -161,6 +183,7 @@ def main():
         rows = list(csv.DictReader(f))
     with open(MANIFEST, encoding="utf-8") as f:
         done, bad, lost = collect(json.load(f))
+    rows, vector = split_vector(rows)
     tot, units = count(rows, done)
     if "--done" in sys.argv:
         print("\n".join(sorted(done)))
@@ -170,6 +193,7 @@ def main():
             print("%-28s %9s %9s %5d/%-5d %6.2f%%" % (u, format(t[0], ","), format(t[1], ","), t[2], t[3], 100.0 * t[0] / max(1, t[1])))
     else:
         print(line(tot))
+        print(apart(count(vector, done)[0]))
     for t in bad:
         print("C, but not matching: " + t, file=sys.stderr)
     for t in lost[:20]:

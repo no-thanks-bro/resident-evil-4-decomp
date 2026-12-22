@@ -4,9 +4,15 @@
     python3 tools/check_rules.py [--list]
 
 FAIL (nothing lands):
-  - asm pasted into C: .word / .byte / .incbin, or a function whose body is only asm. Allowed:
-    the INCLUDE_ASM / INCLUDE_RODATA macros, include/include_asm.h, and include/vu0*.h
-    (inline helpers for the vector unit);
+  - asm. `asm` stands only
+      in include/include_asm.h (the macros for functions that are not written yet);
+      in include/vu0*.h, inside an `inline` function;
+      in a function of config/vector_functions.csv: a function that is as a whole one block of vector
+      code. It has one asm statement and no control flow, and in the game at least 85% of its
+      instructions are vector or 128-bit ones. tools/progress.py reports these functions apart.
+    Everywhere only instructions of the vector unit and the 128-bit ones, which the compiler cannot
+    produce, with the moves to and from them (lq, sq, mfc1, mtc1) and a pointer moved on by quadwords; in the functions of the list also the
+    few of a loop (LOOP). No addresses, symbols, directives or .word / .byte / .incbin;
   - words of the working process (agent, batch, lane, parked, queue, scores in %): the code
     must read as if only the game existed, so that no clean-up is needed at the end;
   - addresses of the original kept as comments in bulk (dumps) and very large data arrays
@@ -14,12 +20,24 @@ FAIL (nothing lands):
 COUNT (reported, never silently): `FAKE` comments - code written only to match, which nobody
 would have written like that. Every such place carries `/* FAKE: why */`.
 """
+import csv
 import os
 import re
 import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-ASM_OK = re.compile(r"^include/(include_asm\.h|vu0\w*\.h|macro\.inc)$")
+RAW_OK = re.compile(r"^include/(include_asm\.h|macro\.inc)$")
+HELPERS = re.compile(r"^include/vu0\w*\.h$")
+VECTOR_LIST = os.path.join(ROOT, "config", "vector_functions.csv")
+VECTOR_PART = 0.85
+ASM = re.compile(r"\b(?:__asm__|__asm|asm)\b")
+# what the compiler cannot produce, and the moves that go with it
+VECTOR = re.compile(r"(?:v[a-z][a-z0-9]*(?:\.[xyzw]+)?|[ls]qc2|qm[tf]c2(?:\.n?i)?|c[tf]c2(?:\.n?i)?|p[a-z][a-z0-9]+|prot3w)$")
+MOVES = {"lq", "sq", "mfc1", "mtc1", "nop"}
+STEP = re.compile(r"addiu\s+(%\d),\s*\1,\s*(\d+)$")
+LOOP = {"add", "addi", "beqz", "bnez", "b"}
+OPERAND = re.compile(r"(?:%\d|-?(?:0x[0-9a-fA-F]+|\d+)|\$?(?:vf|vi)\d+[xyzw]*|\$\d+|ACC|Q|I|R"
+                     r"|(?:-?(?:0x[0-9a-fA-F]+|\d+))?\((?:%\d|\$\d+)\))$")
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
 RAW = re.compile(r"\.(word|byte|half|dword|incbin)\b", re.I)
@@ -31,8 +49,146 @@ def comments(text):
         yield text.count("\n", 0, m.start()) + 1, m.group(0)
 
 
+def blank(text, strings=True):
+    """The text with comments (and the inside of strings) as spaces; the length stays."""
+    def f(m):
+        s = m.group(0)
+        if s[0] == "/":
+            return re.sub(r"[^\n]", " ", s)
+        return s[0] + re.sub(r"[^\n]", " ", s[1:-1]) + s[-1] if strings else s
+    return re.sub(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', f, text, flags=re.S)
+
+
+def closing(code, i, a="(", b=")"):
+    n = 0
+    for k in range(i, len(code)):
+        n += (code[k] == a) - (code[k] == b)
+        if n == 0:
+            return k
+    return len(code)
+
+
+def functions(code):
+    """Function definitions of blanked code: (name, start of the head, start of the body, its end)."""
+    out, i, head = [], 0, 0
+    while i < len(code):
+        c = code[i]
+        if c == ";" or c == "}":
+            head = i + 1
+        elif c == "{":
+            h = code[head:i]
+            m = re.search(r"([~\w]+)\s*\([^{}]*\)\s*(?:const\s*)?(?::[^{};]*)?$", h, re.S)
+            if m and not re.search(r"\b(?:class|struct|union|enum|namespace)\s+\w+\s*$", h):
+                e = closing(code, i, "{", "}")
+                out.append((m.group(1), head, i, e))
+                i = e
+            head = i + 1
+        i += 1
+    return out
+
+
+def asm_bad(text, code, m, loop):
+    """What is wrong with one asm statement ('' = nothing)."""
+    k = code.find("(", m.end())
+    if k < 0 or code[m.end():k].strip() not in ("", "volatile", "__volatile__"):
+        return "not an asm statement"
+    e = closing(code, k)
+    stop = code.find(":", k, e)
+    part = text[k + 1:stop if stop > 0 else e]
+    body = blank(part, False)
+    lines = "".join(re.findall(r'"((?:\\.|[^"\\])*)"', body, re.S)).replace("\\n", "\n").replace("\\t", " ")
+    if re.sub(r'"(?:\\.|[^"\\])*"', "", body, flags=re.S).strip():
+        return "the text is not a plain string"
+    real = 0
+    for line in re.split(r"[\n;]", lines):
+        line = line.strip()
+        if not line or (loop and re.match(r"\d+:$", line)):
+            continue
+        step = STEP.match(line)
+        if step and int(step.group(2)) % 16 == 0:
+            real += "sq " in lines
+            continue
+        op, _, rest = line.partition(" ")
+        ok = VECTOR.match(op)
+        real += bool(ok)
+        if not (ok or op in MOVES or (loop and op in LOOP)):
+            return "`%s` is not a vector or 128-bit instruction" % line
+        for x in filter(None, (y.strip() for y in rest.split(","))):
+            if not OPERAND.match(x) and not (loop and re.match(r"\d+[bf]$", x)):
+                return "operand `%s` in `%s`" % (x, line)
+    if not real and not (loop and re.search(r"\blq\b", lines)):
+        return "no vector instruction: the compiler can produce this"
+    return ""
+
+
+def vector_list():
+    if not os.path.exists(VECTOR_LIST):
+        return []
+    with open(VECTOR_LIST, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def vector_part(img, f):
+    """Share of vector and 128-bit instructions in a function of the game (nop and jr ra not counted)."""
+    ws = [w for w in (img.word(a) for a in range(f.addr, f.addr + f.size, 4)) if w not in (0, 0x03E00008)]
+    return sum(w >> 26 in (0x12, 0x36, 0x3E, 0x1C) or (w >> 26 in (0x1E, 0x1F) and w >> 21 & 31 != 29)
+               for w in ws) / max(1, len(ws))
+
+
+def check_list(rows):
+    """The list itself against the game's code."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import image
+    for r in rows:
+        try:
+            img = image.load(r["image"])
+        except OSError:
+            return
+        f = img.func(int(r["addr"], 16))
+        n = "config/vector_functions.csv: %s " % r["name"]
+        if not f:
+            yield n + "is not the start of a function"
+        elif f.name != r["name"] and not f.name.startswith(r["name"] + "__"):
+            yield n + "has another name in the game: " + f.name
+        elif vector_part(img, f) < VECTOR_PART:
+            yield n + "is ordinary code with vector parts: only %d%%" % (100 * vector_part(img, f))
+
+
+def check_asm(rel, text, listed):
+    """Rules for asm in one file -> texts."""
+    code = blank(text)
+    found = [m for m in ASM.finditer(code)]
+    if not found:
+        return
+    funcs = functions(code)
+    unit = os.path.splitext(rel.split("/", 1)[1])[0]
+    seen = {}
+    for m in found:
+        at = "%s:%d: " % (rel, text.count("\n", 0, m.start()) + 1)
+        f = next((f for f in funcs if f[2] < m.start() < f[3]), None)
+        if not f:
+            yield at + "asm outside of a function"
+            continue
+        if HELPERS.match(rel):
+            if not re.search(r"\binline\b", code[f[1]:f[2]]):
+                yield at + "asm in %s, which is not an inline function" % f[0]
+        elif (unit, f[0]) not in listed:
+            yield at + "asm in %s: put it into a small named inline function in include/vu0*.h" % f[0]
+            continue
+        else:
+            seen[f] = seen.get(f, 0) + 1
+            if seen[f] == 2 or re.search(r"\b(if|for|while|do|switch|goto)\b|\?", code[f[2]:f[3]]):
+                yield at + "%s is not as a whole one asm block" % f[0]
+        w = asm_bad(text, code, m, not HELPERS.match(rel))
+        if w:
+            yield at + w
+
+
 def main():
     bad, fake = [], []
+    rows = vector_list()
+    listed = {(r["unit"], r["name"]) for r in rows}
+    bad += check_list(rows)
     for top in ("src", "include"):
         for d, _, files in os.walk(os.path.join(ROOT, top)):
             for f in sorted(files):
@@ -41,12 +197,11 @@ def main():
                 p = os.path.join(d, f)
                 rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
                 t = open(p, encoding="utf-8").read()
-                if not ASM_OK.match(rel):
+                if not RAW_OK.match(rel):
                     for i, line in enumerate(t.split("\n"), 1):
                         if RAW.search(line):
                             bad.append("%s:%d: raw asm data" % (rel, i))
-                    for m in re.finditer(r"\)\s*\{\s*(__asm__|asm)\b[^;]*;\s*\}", t):
-                        bad.append("%s:%d: a function that is only asm" % (rel, t.count("\n", 0, m.start()) + 1))
+                    bad += check_asm(rel, t, listed)
                 for m in re.finditer(r"\{(\s*(0x[0-9A-Fa-f]+|-?\d+)\s*,){256,}", t):
                     bad.append("%s:%d: very large data array" % (rel, t.count("\n", 0, m.start()) + 1))
                 for i, c in comments(t):

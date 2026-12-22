@@ -1,0 +1,14 @@
+image,addr,unit,name
+main,0x1f3ec8,esp_sub,EspMTXInverse
+main,0x1f4888,esp_sub,func_001F4888
+main,0x22b4c8,math,ScaleMatrix
+main,0x2527a8,ps2mtx,PSMTXCopy
+main,0x2527d0,ps2mtx,PSMTXConcat
+main,0x252998,ps2mtx,PSMTXMultVec
+main,0x2529d0,ps2mtx,PSMTXInverse
+main,0x252a40,ps2mtx,PSMTXTranspose
+main,0x252a88,ps2mtx,PSMTXMultVecSR
+main,0x252ab8,ps2mtx,PSVECNormalize
+main,0x253680,ps2mtx,PSMTX44MultVec
+main,0x277ac8,sub,RootSumSquare3
+main,0x277af8,sub,GetDistance3

@@ -82,7 +82,7 @@ public:
 class cParts : public cCoord {
 public:
     u8 field_0x0c[0x84]; /* 0x0C */
-    tagVec world;        /* 0x90 */
+    Vec world;           /* 0x90 */
 
     cParts();
 };

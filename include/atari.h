@@ -62,7 +62,7 @@ class cSat : public cUnit {
 public:
     void init(cSatFile*, const tagVec&, const tagVec&);
     void setCoord(const tagVec&, const tagVec&);
-    void setMatrix(const float (*)[3]);
+    void setMatrix(const float (*)[4]);
     void operator=(cSatFile&);
     void blockInit(cSatBlock*);
 };

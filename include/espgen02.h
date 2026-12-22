@@ -12,6 +12,6 @@ struct tagVec;
 
 void espgen02_UpdateMatrix(cEspgen*);
 void Espgen02_Move(cEspgen*);
-int Espgen02_SetFreeWork(cEspgen*, cEspSeqTbl*, cEspSeqHead*, cModel*, u32, float ((*)[3])[3], tagVec*, tagVec*, ESPSEQ_CONTROL*, int);
+int Espgen02_SetFreeWork(cEspgen*, cEspSeqTbl*, cEspSeqHead*, cModel*, u32, float ((*)[4])[4], tagVec*, tagVec*, ESPSEQ_CONTROL*, int);
 
 #endif

@@ -11,6 +11,6 @@ public:
     virtual void move();
 };
 
-void Efm05RotMatrix(cObj*, float ((*)[3])[3]);
+void Efm05RotMatrix(cObj*, float ((*)[4])[4]);
 
 #endif

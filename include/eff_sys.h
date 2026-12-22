@@ -26,7 +26,7 @@ int EffAreaDataLoad(u32);
 int EspDataRelease(u32, int, int);
 int EspGetTexWk(u8, int);
 int EspTexSet(u8, u32, cEsp*);
-int EspTexSetShimmer(u8, u32, cEsp*, int (*)[3], tagVec*, int);
+int EspTexSetShimmer(u8, u32, cEsp*, int (*)[4], tagVec*, int);
 int EspGetTexObj(u8, u32);
 int EspGetTplAddr(u8, u32*);
 int EspGetAnmAddr(u8, cAnm**);
@@ -51,7 +51,7 @@ void EffClearToolState();
 void EffSetToolStateCallBack(u8, void (*)(), void (*)());
 void EffCallToolStateCallBack();
 void RoomEfmRegist(cModel*, u8);
-int create_screen_tex(cEsp*, TEXHeader*, int (*)[3], tagVec*);
-int create_screen_tex_sci(cEsp*, TEXHeader*, int (*)[3], tagVec*, int);
+int create_screen_tex(cEsp*, TEXHeader*, int (*)[4], tagVec*);
+int create_screen_tex_sci(cEsp*, TEXHeader*, int (*)[4], tagVec*, int);
 
 #endif

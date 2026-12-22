@@ -24,8 +24,8 @@ void InsertPacketSS(cModel*);
 float calc_src_col(tagVec&, tagVec&, cModel*);
 void uv_animate(cModelInfo*);
 int TexBlend(const cPolyHeader*, cModelInfo*, TEXHeader*&);
-void MakeWeightPalette(const WEIGHT*, cModel*, int, float ((*)[3])[3]);
-void specular_setup(const cPolyHeader*, const cModelInfo*, const TEXHeader*, const float (*)[3], const tagVec&, u32&, OTW*);
-void calc_specular_mtx(cModel*, float (*)[3]);
+void MakeWeightPalette(const WEIGHT*, cModel*, int, float ((*)[4])[4]);
+void specular_setup(const cPolyHeader*, const cModelInfo*, const TEXHeader*, const float (*)[4], const tagVec&, u32&, OTW*);
+void calc_specular_mtx(cModel*, float (*)[4]);
 
 #endif

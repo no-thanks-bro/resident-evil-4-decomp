@@ -22,7 +22,7 @@ public:
     int ColorUpdate();
     int AnmMove();
     int ColorSet(_GXColor&);
-    void ApplyMatrix(float ((*)[3])[3]);
+    void ApplyMatrix(float ((*)[4])[4]);
 };
 
 int PullEsp(cEsp**, u8);

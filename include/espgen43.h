@@ -20,6 +20,6 @@ void Espgen43_Trans(cEspgen*);
 void Espgen43_TransSub(cEspgen*);
 int SetSandWork(cEspgen*, tagVec&, tagVec&, u32, u32, float, float);
 void Espgen43_Destruct(cEspgen*);
-int Espgen43_SetFreeWork(cEspgen*, cEspSeqTbl*, cEspSeqHead*, cModel*, u32, float ((*)[3])[3], tagVec*, tagVec*, ESPSEQ_CONTROL*);
+int Espgen43_SetFreeWork(cEspgen*, cEspSeqTbl*, cEspSeqHead*, cModel*, u32, float ((*)[4])[4], tagVec*, tagVec*, ESPSEQ_CONTROL*);
 
 #endif

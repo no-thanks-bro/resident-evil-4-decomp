@@ -101,7 +101,7 @@ public:
 
 class CameraBattery : public cCamera {
 public:
-    CameraBattery(float (*)[3], int, bool);
+    CameraBattery(float (*)[4], int, bool);
     virtual ~CameraBattery();
     virtual void move();
 };

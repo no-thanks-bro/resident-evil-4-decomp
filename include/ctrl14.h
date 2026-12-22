@@ -10,7 +10,7 @@ class cCtrl14 : public cCtrl {
 public:
     virtual void move();
     virtual void getPos(tagVec*);
-    virtual void getBaseMtx(float (*)[3], u32);
+    virtual void getBaseMtx(float (*)[4], u32);
     virtual float getDir();
     virtual float getDir2();
     virtual void addWidth(float);

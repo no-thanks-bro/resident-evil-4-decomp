@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py, progress.py and deadstrip.py without a game
+"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py, progress.py, check_rules.py and deadstrip.py without a game
 compiler: about ten real functions are turned back into assembly source, go through the
 `selftest` profile and must match; then each is broken on purpose and the class must be right.
 
@@ -173,6 +173,7 @@ class Functions:
         self.cplusplus()
         self.bakeoff()
         self.progress()
+        self.rules()
         self.deadstrip()
 
     # ---- one deliberate mistake each
@@ -576,6 +577,46 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         write("broken.s", HEAD + self.src[main[0][0]][2] + [l if "jal" not in l else "    nop" for l in self.src[main[1][0]][2]])
         done, bad, lost = P.collect(man, True, memo)
         check("progress.py: a C function that does not match is an error", len(bad) == 1 and main[1][0] in bad[0] and len(done) == 6, bad)
+        old, P.VECTOR = P.VECTOR, write("vector.csv", ["image,addr,unit,name", "main,%s,u,x" % rows[0]["addr"]])
+        c, v = P.split_vector(rows)
+        P.VECTOR = old
+        done = {P.ref(r["image"], r["addr"]) for r in rows}
+        n, m = P.count(c, done)[0], P.count(v, done)[0]
+        check("progress.py: a function of the vector list counts apart only", len(v) == 1 and [a + b for a, b in zip(n, m)] == P.count(rows, done)[0]
+              and P.apart(m).startswith("apart: 1 / 1 "), (n, m))
+
+    # ---- where asm may stand
+    def rules(self):
+        import check_rules as R
+        good = 'asm("lqc2 vf20, %1\\n"\n "vadd.xyz vf22, vf20, vf21x\\n"\n "sqc2 vf22, 0x10(%0)" : : "r"(a), "m"(*b) : "memory");'
+        inl = "extern \"C\" {\ninline void F(Vec *a, const Vec *b)\n{\n    %s\n}\n}\n"
+        fun = "f32 cX::Whole(Vec *a, Vec *b) const\n{\n    f32 r;\n    %s\n    return r;\n}\n"
+        listed = {("u", "Whole")}
+        for what, rel, text, want in (
+                ("helper", "include/vu0x.h", inl % good, ""),
+                ("helper that is not inline", "include/vu0x.h", (inl % good).replace("inline ", ""), "not an inline"),
+                ("helper in another header", "include/x.h", inl % good, "include/vu0"),
+                ("whole function of the list", "src/u.cpp", fun % good, ""),
+                ("whole function not in the list", "src/v.cpp", fun % good, "include/vu0"),
+                ("two blocks", "src/u.cpp", fun % (good + good), "one asm block"),
+                ("control flow around it", "src/u.cpp", fun % ("if (a) " + good), "one asm block"),
+                ("block in ordinary code", "src/u.cpp", "void G()\n{\n    int i = 0;\n    %s\n}\n" % good, "include/vu0"),
+                ("outside of a function", "src/u.cpp", 'asm("vnop");\n', "outside"),
+                ("ordinary instruction", "include/vu0x.h", inl % good.replace("vadd.xyz vf22, vf20, vf21x", "addu $2, $3, $4"), "is not a vector"),
+                ("pointer moved on", "include/vu0x.h", inl % good.replace("vadd.xyz vf22, vf20, vf21x", "addiu %0, %0, 16"), ""),
+                ("addition", "include/vu0x.h", inl % good.replace("vadd.xyz vf22, vf20, vf21x", "addiu %0, %0, 4"), "is not a vector"),
+                ("call", "include/vu0x.h", inl % good.replace("vadd.xyz vf22, vf20, vf21x", "jal F"), "is not a vector"),
+                ("symbol", "include/vu0x.h", inl % good.replace("0x10(%0)", "%lo(gX)(%0)"), "operand"),
+                ("directive", "include/vu0x.h", inl % good.replace("vadd.xyz", ".set noreorder; vadd.xyz"), "is not a vector"),
+                ("nothing for the vector unit", "include/vu0x.h", inl % 'asm("lq $8, 0(%0)\\n sq $8, 0(%1)" : : "r"(a), "r"(b));', "can produce"),
+                ("comment and string", "src/u.cpp", '/* asm("x") */ const char *s = "asm(1)";\n', "")):
+            got = list(R.check_asm(rel, text, listed))
+            check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
+        main = self.src[next(n for n, x in self.src.items() if x[0].name == "main")][1]
+        got = list(R.check_list([dict(image="main", addr="0x%x" % main.addr, unit="u", name=main.name)]))
+        check("check_rules.py: ordinary code on the list", len(got) == 1 and "ordinary" in got[0], got)
+        got = list(R.check_list(R.vector_list()))
+        check("check_rules.py: the list", not got, got)
 
 
 if __name__ == "__main__":

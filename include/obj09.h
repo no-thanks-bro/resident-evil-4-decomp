@@ -12,6 +12,6 @@ public:
 };
 
 void Obj09HitCheck(cObj*);
-float LinerEquation3(float (*)[2], float*, float*);
+float LinerEquation3(float (*)[3], float*, float*);
 
 #endif

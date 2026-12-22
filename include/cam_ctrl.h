@@ -75,14 +75,14 @@ public:
     void MotionSet(u32, float, int);
     int IsMotionSet();
     int IsMotionEnd();
-    void setMotionBaseMatPtr(float ((*)[3])[3]);
+    void setMotionBaseMatPtr(float ((*)[4])[4]);
     void clearAttachCamera();
     void registAttachCamera(ATTACH_CAMERA*, cModel*);
     void deleteAttachCamera(ATTACH_CAMERA*, cModel*);
     int getAttachModel(cModel*);
     int getAttachCamera(cModel*);
     void checkAttachCamera();
-    void startBattery(float (*)[3], int, bool);
+    void startBattery(float (*)[4], int, bool);
     void endBattery();
 };
 
