@@ -6,6 +6,7 @@
     asm/<unit>.s                       the code of a unit
     asm/data/<unit>.<section>.s        its .data, .rodata, ... (names as splat gives them)
     asm/sndata.s                       the symbol table of the SN loader, by name
+    asm/units.json                     the functions of every unit, for tools/deadstrip.py
     asm/bin/*.bin                      ELF header, section table and vector unit overlays: raw
     asm/undefined_*.txt                names for addresses that are not in any section
 
@@ -23,7 +24,9 @@ Pieces of 8 bytes named leftover_XXXXXXXX are not functions: see tools/deadstrip
 """
 import csv
 import hashlib
+import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -183,6 +186,31 @@ def write_sndata(m, path):
         o.write('.include "macro.inc"\n\n' + '\n'.join(out) + '\n')
 
 
+def write_units(m, table, path):
+    """For tools/deadstrip.py: the functions of every unit in order, each with the leftovers behind it."""
+    out = {}
+    for u, d in table:
+        lo, hi = d['.text']
+        fs = [f for f in m.funcs if lo <= f.addr < hi]
+        row = {'head': [], 'functions': []}
+        for a, name, end in [(lo, None, fs[0].addr if fs else hi)] + \
+                [(f.addr + f.size, f.name, g.addr if g else hi) for f, g in zip(fs, fs[1:] + [None])]:
+            ws = [(m.word(x), m.word(x + 4)) for x in range((a + 7) & ~7, end, 8)]
+            if end == hi:                               # zeros at the end of a unit are the padding of its section
+                while ws and ws[-1] == (0, 0):
+                    ws.pop()
+            if any(b for _, b in ws):
+                sys.exit('split.py: unknown bytes after %s of %s' % (name, u))
+            ws = [w for w, _ in ws]
+            if name is None:
+                row['head'] = ws
+            else:
+                row['functions'].append([name, ws])
+        out[u] = row
+    with open(path, 'w', encoding='utf-8') as o:
+        json.dump(out, o, indent=0)
+
+
 def key():
     h = hashlib.sha1()
     for p in (im.MAIN, UNITS, PLACES, SYMBOLS, im.__file__, os.path.abspath(__file__)):
@@ -208,16 +236,25 @@ def split(force=False):
         p = os.path.join(ASM, n)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     m = im.load('main')
+    table = units()
     write_symbols(m, os.path.join(TMP, 'symbols.txt'))
     y = os.path.join(TMP, 'SLUS_211.34.yaml')
     with open(y, 'w', encoding='utf-8') as f:
-        yaml.safe_dump(config(m, units()), f, sort_keys=False)
+        yaml.safe_dump(config(m, table), f, sort_keys=False)
     r = subprocess.run(['splat', 'split', y], capture_output=True, text=True, cwd=ROOT)
     with open(os.path.join(TMP, 'splat.log'), 'w') as f:
         f.write(r.stdout + r.stderr)
     if r.returncode:
         sys.exit(r.stdout[-3000:] + r.stderr[-3000:] + 'split.py: splat failed')
     write_sndata(m, os.path.join(ASM, 'sndata.s'))
+    for u, d in table:                              # so that common variables of C units can be merged with them
+        p = os.path.join(ROOT, FILE['.bss'] % u)
+        if '.bss' in d and os.path.exists(p):
+            with open(p, encoding='utf-8') as f:
+                s = f.read()
+            with open(p, 'w', encoding='utf-8') as f:
+                f.write(re.sub(r'(\.section \.bss[^\n]*\n)', r'\1.align 3\n', s, count=1))
+    write_units(m, table, os.path.join(ASM, 'units.json'))
     with open(STAMP, 'w') as f:
         f.write(k)
     return True

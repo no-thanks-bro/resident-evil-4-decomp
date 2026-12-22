@@ -11,11 +11,14 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
   the symbol table), then `_GLOBAL_$I$`, `_GLOBAL_$D$`. A function without a name was `static`.
 - Virtual tables: 8-byte entries {delta, index, function}; entry 0 is the type_info function.
 - Compiler: SN Systems' build of GCC, `2.95.3 SN BUILD 1.36` (`tools/get_compilers.sh` fetches it),
-  assembled with its own `ps2eeas`. Flags: `-O1 -G0 -fno-exceptions`, rtti on; boot ELF and modules
-  alike. Profile `ee-gcc2.95.3-136` in `config/compiler.json`, the default of every C/C++ file.
+  assembled with its own `ps2eeas`. Flags: `-O1 -G0 -fno-exceptions`, rtti on; the modules, and about 90
+  units of the boot ELF. **About 150 units of the boot ELF are `-O2`**: list in `process/notes/F3_rebuild.md`. Profile `ee-gcc2.95.3-136` in `config/compiler.json`, the default of every C/C++ file.
 - **`em40`–`em45` and `em4e` are built with `-O0`** (every game function sets up `$fp`). `em40` is the
   same source as `em10`, not optimised: every variable, inline function and block of the `em10`
   family can be read there. Look at the em40 copy of a function first.
+- The linker removed unused functions and second copies of inline ones; one with an odd number of
+  instructions left its last word there. The build does the same (`tools/deadstrip.py`): write classes
+  complete, unused inline functions included, and the leftovers come out by themselves.
 - `.sdata` holds only 0x128 bytes: the game code most likely does not use gp-relative
   addressing (`-G 0`). (open)
 - Sony's libraries and middleware (video, sound) were built with other compilers; they are
@@ -34,12 +37,16 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `image.py em10 --info` | a module: sections, functions, imports |
 | `try.py SRC -f FUNC` | compile and compare: score, class, first differing rows, attempt log |
 | `variants.py` | many forms of one function in one go |
+| `deadstrip.py OBJ --unit U -v -o OUT` | leftovers of removed functions: source against game |
+| `check_files.py` | after `configure.py && ninja`: which file, unit and symbol differs |
 | `selftest.py` | after any change to the compare tools |
 | `progress.py --units` | what is done, per unit |
 
 ## Functions and units
 
-- One source file per original source file. Function order in the file = address order.
+- One source file per original source file: `src/<unit>.cpp`, unit = name in `config/units.csv`; as soon
+  as the file exists the build uses it. Always `configure.py` and then `ninja`. When a unit's `.data`,
+  `.rodata` or `.bss` starts at the wrong place, correct `config/sections.csv`. Function order in the file = address order.
   `_GLOBAL_$I$...` / `$D$...` functions are generated from static objects and end a unit.
 - A function that is not written yet is one `INCLUDE_ASM` line in its place.
 - A byte-identical build does not prove a unit's borders: also check that its `.rodata`,

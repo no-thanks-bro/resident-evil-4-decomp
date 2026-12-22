@@ -72,6 +72,18 @@
           ]
         },
         {
+          "name": "sections",
+          "run": "host",
+          "ext": ".s",
+          "stdout": true,
+          "cmd": [
+            "sed",
+            "-E",
+            "s/^\\t\\.section[ \\t]+\\.gnu\\.linkonce\\.t\\..*/\\t.text/; s/^\\t\\.section[ \\t]+\\.gnu\\.linkonce\\.d\\..*/\\t.rdata/",
+            "{in}"
+          ]
+        },
+        {
           "name": "as",
           "run": "wibo",
           "ext": ".o",

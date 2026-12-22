@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""What the original linker did to a compiled object: take out the functions that nobody uses.
+
+    tools/dk.sh python3 tools/deadstrip.py OBJ --unit light08 -o OUT [-v]      (a step of build.ninja)
+
+SN's linker removed every function without a user, and every copy but the first of an inline function
+that several files contain. It cut whole units of 8 bytes, but functions are any multiple of 4 long and
+start at multiples of 8. So a removed function with an odd number of instructions left its last
+instruction and the padding word behind; one with an even number left nothing:
+
+    addiu $sp, $sp, 0x10        the delay slot of the removed function's `jr $ra`
+    nop                         padding
+
+1,523 such leftovers are in the .text of main, 805 of them in game code. (Seen best in the GCC runtime,
+which the modules contain whole: main has lost nine functions between __unpack_f and fptoui and in their
+place are the last words of fpadd's helper, fpsub, fpmul, __fpcmp_parts_f, fpcmp and fptosi, which are
+odd, and nothing of fpadd, fpdiv and sitofp, which are even.) Only code was treated like this: the
+literals and the second copies of virtual tables of removed code are still in .rodata. A field that
+needed a relocation was never filled in there: `lw $v0, 0($v1)`.
+
+So here, for the functions in the object's .text, in order:
+  - a global or weak function is kept when main has it inside this unit (asm/units.json, from
+    tools/split.py), a static one when a kept function or a table uses it; everything else is removed,
+    and calls to it go to the copy that another unit has;
+  - the kept ones must be the unit's functions, in the game's order;
+  - after each one follow the leftovers main has there. The ones the object's own removed functions
+    give are compared with them: a difference that cannot be explained by a function that is missing in
+    the source is reported (-v: every one), because then a removed function is not right yet;
+  - _GLOBAL_$I$... and _GLOBAL_$D$... get the game's names (the compiler makes up the last letters).
+
+The compiler must have put every function into .text: the profile in config/compiler.json turns the
+.gnu.linkonce sections of inline functions into .text, in the order in which they are written, as in
+the game's file, and those of virtual tables into .rdata.
+"""
+import argparse
+import json
+import os
+import re
+import struct
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UNITS = os.path.join(ROOT, 'asm', 'units.json')
+LOCAL, GLOBAL, FUNC, SECTION = 0, 1, 2, 3
+R32, R26, HI16, LO16 = 2, 4, 5, 6
+
+
+class Error(Exception):
+    pass
+
+
+class Elf:
+    """A relocatable MIPS object with REL sections, taken apart and written again."""
+
+    def __init__(self, data):
+        if data[:7] != b'\x7fELF\x01\x01\x01':
+            raise Error('not a little-endian ELF32 object')
+        self.head = bytearray(data[:52])
+        off, = struct.unpack_from('<I', data, 32)
+        n, names = struct.unpack_from('<2H', data, 48)
+        self.sh = [list(struct.unpack_from('<10I', data, off + 40 * i)) for i in range(n)]
+        self.body = [bytearray(data[s[4]:s[4] + s[5]]) if s[1] not in (0, 8) else bytearray() for s in self.sh]
+        self.name = [self.cstr(names, s[0]) for s in self.sh]
+        self.symtab = next(i for i, s in enumerate(self.sh) if s[1] == 2)
+        self.strtab = self.sh[self.symtab][6]
+        b = self.body[self.symtab]
+        self.syms = [list(struct.unpack_from('<3I2BH', b, k)) for k in range(0, len(b), 16)]
+        self.rels = {s[7]: [list(struct.unpack_from('<2I', self.body[i], k)) for k in range(0, len(self.body[i]), 8)]
+                     for i, s in enumerate(self.sh) if s[1] == 9}
+        self.relsec = {s[7]: i for i, s in enumerate(self.sh) if s[1] == 9}
+        if any(s[1] == 4 for s in self.sh):
+            raise Error('RELA sections are not supported')
+
+    def cstr(self, sec, off):
+        b = self.body[sec]
+        return b[off:b.index(b'\0', off)].decode('latin-1')
+
+    def sym_name(self, s):
+        return self.cstr(self.strtab, s[0])
+
+    def rename(self, s, name):
+        s[0] = len(self.body[self.strtab])
+        self.body[self.strtab] += name.encode('latin-1') + b'\0'
+
+    def pack(self):
+        self.body[self.symtab] = bytearray(b''.join(struct.pack('<3I2BH', *s) for s in self.syms))
+        for t, r in self.rels.items():
+            self.body[self.relsec[t]] = bytearray(b''.join(struct.pack('<2I', *x) for x in r))
+        out = bytearray(self.head)
+        for s, b in zip(self.sh, self.body):
+            if s[1] == 0:
+                continue
+            out += bytes(-len(out) % max(4, s[8]))
+            s[4] = len(out)
+            if s[1] != 8:
+                s[5] = len(b)
+                out += b
+        out += bytes(-len(out) % 4)
+        struct.pack_into('<I', out, 32, len(out))
+        return bytes(out + b''.join(struct.pack('<10I', *s) for s in self.sh))
+
+
+def word(b, o):
+    return struct.unpack_from('<I', b, o)[0]
+
+
+def strip(data, unit, say=lambda s: None):
+    """object, {'head': [words], 'functions': [[name, [words]], ...]} -> object"""
+    e = Elf(data)
+    if [n for n in e.name if n.startswith('.gnu.linkonce.t')]:
+        raise Error('inline functions are in sections of their own; the compiler profile must put them into .text')
+    if '.text' not in e.name:
+        return data
+    text = e.name.index('.text')
+    code = e.body[text]
+    here = [n for n, _ in unit['functions']]
+    for s in e.syms:                                    # the made-up part of the names of static initialisers
+        m = re.match(r'_GLOBAL_\$[ID]\$', e.sym_name(s))
+        want = [n for n in here if m and n.startswith(m.group(0))]
+        if want and s[5] == text:
+            e.rename(s, want[0])
+    funcs = sorted([k for k, s in enumerate(e.syms) if s[5] == text and s[3] & 15 == FUNC], key=lambda k: e.syms[k][1])
+    starts = {e.syms[k][1]: k for k in funcs}
+    if len(starts) != len(funcs):
+        raise Error('two functions at one address')
+    span = {k: (e.syms[k][1], e.syms[k][1] + e.syms[k][2]) for k in funcs}
+    for k in funcs:
+        if not e.syms[k][2] or e.syms[k][2] & 3 or e.syms[k][1] & 7:
+            raise Error('%s: no size, or not at a multiple of 8' % e.sym_name(e.syms[k]))
+
+    def owner(off):
+        return next((k for k in funcs if span[k][0] <= off < span[k][1]), None)
+
+    # section-relative fields: (section, reloc index) -> offset in .text that the field stands for
+    target = {}
+    for sec, rel in e.rels.items():
+        hi = []
+        for i, (off, info) in enumerate(rel):
+            s, t = e.syms[info >> 8], info & 255
+            if not (s[3] & 15 == SECTION and s[5] == text):
+                continue
+            w = word(e.body[sec], off)
+            if t == R32:
+                target[sec, i] = w
+            elif t == R26:
+                target[sec, i] = (w & 0x3FFFFFF) << 2
+            elif t == HI16:
+                hi.append(i)
+            elif t == LO16:
+                lo = (w & 0xFFFF) - ((w & 0x8000) << 1)
+                if not hi and not any(target.get((sec, j)) is not None for j in range(i)):
+                    raise Error('%lo without %hi')
+                for j in hi or [max(j for x, j in target if x == sec and rel[j][1] & 255 == HI16 and j < i)]:
+                    target[sec, j] = target[sec, i] = ((word(e.body[sec], rel[j][0]) & 0xFFFF) << 16) + lo
+                hi = []
+            else:
+                raise Error('relocation type %d against .text' % t)
+
+    # who stays
+    live = {k for k in funcs if e.syms[k][3] >> 4 != LOCAL and e.sym_name(e.syms[k]) in here}
+    todo = set(live)
+    while todo:
+        new = set()
+        for sec, rel in e.rels.items():
+            for i, (off, info) in enumerate(rel):
+                if sec == text:
+                    if owner(off) not in todo:
+                        continue
+                    t = target.get((sec, i))
+                    k = owner(t) if t is not None else info >> 8
+                else:                                   # tables: only whole functions, not the cases of a switch
+                    t = target.get((sec, i))
+                    k = starts.get(t) if t is not None else info >> 8
+                if k in span and e.syms[k][3] >> 4 == LOCAL and k not in live:
+                    new.add(k)
+        live |= new
+        todo = new
+
+    kept = [k for k in funcs if k in live]
+    label = lambda k: e.sym_name(e.syms[k])             # noqa: E731
+    for i in range(max(len(kept), len(here))):
+        have, want = label(kept[i]) if i < len(kept) else 'nothing', here[i] if i < len(here) else 'nothing'
+        static = i < len(kept) and e.syms[kept[i]][3] >> 4 == LOCAL
+        if have != want and not (static and want.startswith('func_')):
+            raise Error('function %d of the unit is %s in the game, %s in the object' % (i + 1, want, have))
+
+    # the new code
+    out, new, src = bytearray(), {}, []
+    at = [unit['head']] + [w for _, w in unit['functions']]
+    order, given = [None] + kept, []
+    for k, words in zip(order, at):
+        if k is not None:
+            out += bytes(-len(out) % 8)
+            new[k] = len(out)
+            out += code[span[k][0]:span[k][1]]
+        lo = span[k][1] if k is not None else 0
+        up = next((span[x][0] for x in kept if span[x][0] >= lo), len(code))
+        mine = [word(code, span[x][1] - 4) for x in funcs if x not in live and lo <= span[x][0] < up and e.syms[x][2] & 4]
+        rest = iter(words)
+        fits = all(any(x == y for y in rest) for x in mine)
+        given.append((len(mine), len(words)))
+        if mine != words:
+            src.append('%safter %s: the source gives [%s], the game has [%s]' % (
+                '' if fits else 'WRONG ', label(k) if k is not None else 'the start',
+                ' '.join('%08x' % x for x in mine), ' '.join('%08x' % x for x in words)))
+        for w in words:
+            out += bytes(-len(out) % 8) + struct.pack('<2I', w, 0)
+    for t in src:
+        say(t)
+
+    def moved(off):
+        k = owner(off)
+        if k is None:
+            k = next((x for x in funcs if span[x][1] == off), None)
+        return off - span[k][0] + new[k] if k in new else None
+
+    # relocations: the fields first (in the old places), then their list
+    e.body[text] = out
+    for sec, rel in e.rels.items():
+        keep = []
+        for i, (off, info) in enumerate(rel):
+            at_ = off if sec != text else moved(off)
+            if at_ is None:
+                continue
+            t = target.get((sec, i))
+            if t is not None:
+                n = moved(t)
+                if n is None:                           # a table of a removed function: left as it is
+                    continue
+                w, ty = word(e.body[sec], at_), info & 255
+                w = n if ty == R32 else w & 0xFC000000 | n >> 2 if ty == R26 else \
+                    w & 0xFFFF0000 | (n + 0x8000 >> 16 if ty == HI16 else n & 0xFFFF)
+                struct.pack_into('<I', e.body[sec], at_, w)
+            keep.append([at_, info])
+        e.rels[sec] = keep
+    for k, s in enumerate(e.syms):
+        if s[5] != text or s[3] & 15 == SECTION:
+            continue
+        if k in span and k not in live:                 # another unit has it, or nobody
+            s[1] = s[2] = 0
+            if s[3] >> 4 == LOCAL:
+                s[5] = 0xFFF1
+            else:
+                s[3], s[5] = GLOBAL << 4, 0
+        else:
+            s[1] = moved(s[1]) or 0
+    return e.pack()
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('obj')
+    ap.add_argument('--unit', required=True)
+    ap.add_argument('-o', '--out', required=True)
+    ap.add_argument('-v', action='store_true', help='every leftover that the source does not give')
+    a = ap.parse_args()
+    with open(UNITS, encoding='utf-8') as f:
+        unit = json.load(f)[a.unit]
+    with open(a.obj, 'rb') as f:
+        data = f.read()
+    notes = []
+    try:
+        new = strip(data, unit, notes.append)
+    except Error as x:
+        print('deadstrip: %s: %s' % (a.unit, x), file=sys.stderr)
+        return 1
+    for t in notes:
+        if a.v or t.startswith('WRONG'):
+            print('deadstrip: %s: %s' % (a.unit, t), file=sys.stderr)
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    with open(a.out, 'wb') as f:
+        f.write(new)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -17,7 +17,8 @@ What is C comes from build/manifest.json, written by configure.py:
                 "functions": {"init_10": "em10:0x1f2b8"}}]}   optional: functions that no table
                                                   names under the name used in the source
 Every function of such a unit's object counts, except those still included as assembly (the unit is
-compiled with -DSKIP_ASM, which leaves them out). Assembly sources never count.
+compiled with -DSKIP_ASM, which leaves them out), and except copies of inline functions whose place in
+main is in another unit. Assembly sources never count.
 
 Exit 1 when a function that is C does not match (named on stderr) or a table is missing.
 """
@@ -43,15 +44,23 @@ def ref(image, addr):
 
 def tool_version():
     h = hashlib.sha1()
-    for f in ("objcmp.py", "wall.py", "image.py", "try.py"):
+    for f in ("objcmp.py", "wall.py", "image.py", "try.py", "progress.py", "split.py"):
         with open(os.path.join(ROOT, "tools", f), "rb") as fh:
             h.update(fh.read())
-    for f in ("functions.csv", "symbols.csv"):
+    for f in ("functions.csv", "symbols.csv", "units.csv"):
         p = os.path.join(ROOT, "config", f)
         if os.path.exists(p):
             with open(p, "rb") as fh:
                 h.update(fh.read())
     return h.hexdigest()[:16]
+
+
+def unit_range(src, _memo={}):
+    """Where the code of a unit of main starts and ends."""
+    if not _memo:
+        import split
+        _memo.update({u: d[".text"] for u, d in split.units()})
+    return _memo.get(os.path.splitext(src)[0].split("/", 1)[-1], (0, 1 << 32))
 
 
 def unit_result(job):
@@ -70,10 +79,16 @@ def unit_result(job):
         return key, memo[key][0], memo[key][1]
     specs = ["%s@%s" % (n, r) for n, r in names.items() if r.split(":")[0] == image]
     _, res, _, errs = T.evaluate(path, specs, image, every=True)
+    known = {r.name for r in res}
+    lost = [n for n in objcmp.Obj(c.obj).funcs if n not in known]
+    if image == "main":
+        # a copy of an inline function that belongs to another unit is not in the build: tools/deadstrip.py
+        # removes it, and checks that the unit has all its functions and no other
+        a, e = unit_range(src)
+        res, lost = [r for r in res if a <= r.addr < e], []
     out = [[ref(image, r.addr), r.match, "" if r.match else T.head(r)] for r in res]
     out += [[src, False, e] for e in errs]
-    known = {r.name for r in res}
-    return key, out, [n for n in objcmp.Obj(c.obj).funcs if n not in known]
+    return key, out, lost
 
 
 def collect(manifest, count_asm=False, memo_path=MEMO):

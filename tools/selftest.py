@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py and progress.py without a game
+"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py, progress.py and deadstrip.py without a game
 compiler: about ten real functions are turned back into assembly source, go through the
 `selftest` profile and must match; then each is broken on purpose and the class must be right.
 
@@ -173,6 +173,7 @@ class Functions:
         self.cplusplus()
         self.bakeoff()
         self.progress()
+        self.deadstrip()
 
     # ---- one deliberate mistake each
     def judge(self, what, name, lines, want, text=""):
@@ -451,6 +452,61 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         import progress as P
         done, bad, lost = P.collect({"units": [{"src": "build/selftest/unit.cpp", "images": ["main"]}]}, False, os.path.join(WORK, "p2.json"))
         check("C++ unit: progress counts it", list(done) == ["main:0x%x" % f.addr] and not bad and not lost, (done, bad, lost))
+
+    # ---- the linker's removal of unused functions
+    def deadstrip(self):
+        """A unit without its leftovers, but with functions that main does not have, must become the unit as it is."""
+        import deadstrip as D
+        import split
+        split.split()
+        with open(os.path.join(ROOT, "asm", "light08.s"), encoding="utf-8") as f:
+            whole = f.read()
+        with open(D.UNITS, encoding="utf-8") as f:
+            unit = json.load(f)["light08"]
+        table = "\n.section .rodata\n    .word .L002278AC, _$_8cLight08\n"
+        block = r"\n(?:\.align 3\n)?(?:nonmatching leftover_\w+, 0x8\n\n)?glabel (leftover_\w+)\n.*?endlabel \1\n"
+        bare = re.sub(block, "\n", whole, flags=re.S)
+        n = [0]
+
+        def dead(odd, last, static=False, call="ext"):
+            n[0] += 1
+            return "\n.align 3\n%s .type gone%d, @function\ngone%d:\n    jal %s\n    nop\n%s    jr $ra\n    %s\n.size gone%d, . - gone%d\n.align 3\n" % (
+                "" if static else ".globl gone%d\n" % n[0], n[0], n[0], call, "    nop\n" if odd else "", last, n[0], n[0])
+        sp = "addiu $sp, $sp, 0x10"
+
+        def after(t, name, new):
+            k = t.index("endlabel %s\n" % name) + len("endlabel %s\n" % name)
+            return t[:k] + new + t[k:]
+        more = after(bare, "__8cLight08", dead(0, "nop") + dead(1, sp) + dead(0, sp))
+        more = after(more, "Light08_Move__FP6cLight", dead(1, sp, True) + dead(0, "nop", call="gone4"))
+        more = after(more, "__tf8cLight08", dead(1, sp) + dead(1, sp, call="gone1") + dead(0, sp))
+        objs = []
+        for name, t in (("whole", whole), ("more", more)):
+            write("ds_%s.s" % name, [t + table])
+            o = os.path.join(WORK, "ds_%s.o" % name)
+            subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-I", "include",
+                            "-o", o, os.path.join(WORK, "ds_%s.s" % name)], cwd=ROOT, check=True)
+            with open(o, "rb") as f:
+                objs.append(f.read())
+        notes = []
+
+        def view(data):
+            e = D.Elf(data)
+            r = {e.name[k]: sorted((o, i & 255, e.sym_name(e.syms[i >> 8])) for o, i in x) for k, x in e.rels.items()}
+            return bytes(e.body[e.name.index(".text")]).rstrip(b"\0"), bytes(e.body[e.name.index(".rodata")]), r
+        a, b = view(objs[0]), view(D.strip(objs[1], unit, notes.append))
+        check("deadstrip.py: the test removes something", len(view(objs[1])[0]) > len(a[0]) + 100 and whole.count("glabel leftover_") == 4)
+        check("deadstrip.py: code and leftovers", a[0] == b[0], (a[0].hex(), b[0].hex()))
+        check("deadstrip.py: a table into the moved code", a[1] == b[1], (a[1], b[1]))
+        check("deadstrip.py: relocations", a[2] == b[2], (a[2], b[2]))
+        check("deadstrip.py: the source gives every leftover", not notes, notes)
+        D.strip(objs[1].replace(b"\x10\x00\xbd\x27", b"\x20\x00\xbd\x27"), unit, notes.append)
+        check("deadstrip.py: a wrong removed function is reported", len([t for t in notes if t.startswith("WRONG")]) == 3, notes)
+        try:
+            D.strip(objs[1].replace(b"_$_8cLight08", b"_$_8cLight09"), unit)
+            check("deadstrip.py: a missing function is an error", False)
+        except D.Error as x:
+            check("deadstrip.py: a missing function is an error", "function 3 of the unit is _$_8cLight08" in str(x), x)
 
     # ---- the compiler search
     def bakeoff(self):
