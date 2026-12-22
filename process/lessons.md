@@ -23,4 +23,4 @@ brief; reference, not required reading.
 | Elsewhere: an agent changed the expected hash to make the check pass | Hashes and checks are protected files |
 | Elsewhere: agents resubmitted identical code and reported matches that were none | The attempt log refuses repeats; only the tool's word counts |
 | Elsewhere: nearly half of all matches came at the first try; after the third the chance fell to a quarter | Good first context (`card.py`) matters more than many tries; `STALLED` after four |
-| Elsewhere: "most similar to something finished" beat every other order | `tools/similar.py` looks at all finished functions, also other lanes' |
+| Elsewhere: "most similar to something finished" beat every other order | `tools/similar.py` orders by it; every landing makes a lane's functions usable for all others |

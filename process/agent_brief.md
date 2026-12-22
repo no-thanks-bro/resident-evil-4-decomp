@@ -57,6 +57,7 @@ same text, look for an existing decompilation of this game.
   without a timeout of your own. **Land after every matched function of size, or every small
   group**, at the latest every 30 minutes: what is not landed does not count and helps no one.
 - `RESULT: NOT LANDED - ...`: read the reason, fix it, run it again. Never work around it.
+- Landing also brings the other lanes' finished work into yours.
 - Something others can use at once (a cause that solved a miss, a type, a macro): one line in
   `process/leads.md` under the unit or symptom. A general one: one entry in
   `process/idioms.md`, symptom first, three lines at most. Both land with your work.

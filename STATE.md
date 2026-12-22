@@ -11,14 +11,20 @@ parts F1, F2 and F3 in three lanes.** Nothing is running.
   them functions, with GCC 2 mangled C++ names: classes, members and parameter types.
 - 135 distinct loadable code modules (`disc/modules/*.rel`) in `DATA/BIO4DAT.AFS`: enemies,
   weapons, player costumes, stages, the sub-screen. Many are near-copies (the `em10` … `em20`
-  family, the weapons), so 18 MB of code hold about 3.3 MB of distinct code.
+  family, the weapons), so 18 MB of code hold about 3.4 MB of distinct code.
 - Compiler: GCC 2.9x family, C++, SN linker. Exact build and flags unknown: part F2.
+- First inventory (part F1 confirms it): **10,105 distinct game functions, 4,802,460 bytes**:
+  boot ELF 1,443,928, modules 3,358,532. Named: 78% of the boot ELF's functions, 24% of the
+  modules'. 18% of the bytes use vector-unit instructions; 48 functions have over 1,000
+  instructions; 12.6% of the bytes are near-copies of a sibling.
+- The boot ELF's code holds 1,523 leftovers of 8 bytes from functions the linker removed; the
+  rebuild must reproduce them (`Image.residue` in `tools/image.py`).
 - No existing decompilation is used or looked at (`CLAUDE.md` §5).
 
 ## Decisions
 
 - **Goal in numbers:** every distinct game function once, boot ELF and modules together.
-  Libraries of Sony and middleware makers stay asm and do not count. Total: from part F1.
+  Libraries (Sony, middleware, the C runtime) stay asm and do not count. Total: from part F1.
 - The hash check covers the boot ELF and all 135 modules.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
@@ -32,7 +38,7 @@ parts F1, F2 and F3 in three lanes.** Nothing is running.
 
 ## Tools
 
-Set-up notes: `process/notes/setup_tools_analysis.md`, `process/notes/setup_tools_harness.md`.
+`tools/selftest.py` proves the compare tools (no compiler needed). Set-up notes: `process/notes/setup_tools_analysis.md`, `process/notes/setup_tools_harness.md`.
 Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
 
 ## Progress log (one line per checkpoint)

@@ -17,7 +17,7 @@ export TZ=UTC
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ROOT="$(pwd -P)"; MAIN="$(cd "$(git rev-parse --git-common-dir)/.." && pwd -P)"
 LOCK="$MAIN/.git/land.lock"; HELD=0
-PROTECTED='^(CLAUDE\.md|\.claude/|config/checksums\.sha1|tools/(verify|land|lane|push|check_personal)\.sh|tools/check_rules\.py|docker/)'
+PROTECTED='^(CLAUDE\.md|\.claude/|config/checksums\.sha1|tools/(verify|land|lane|push|check_personal)\.sh|tools/(check_rules|objcmp|progress|selftest)\.py|docker/)'
 release() { [ $HELD = 1 ] && rm -rf "$LOCK"; HELD=0; }
 trap release EXIT
 no() { echo "RESULT: NOT LANDED - $*"; exit 1; }

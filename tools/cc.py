@@ -1,0 +1,291 @@
+#!/usr/bin/env python3
+"""Source file -> object. The ONE place that runs a compiler: build.ninja, tools/try.py and
+tools/bakeoff.py all go through compile() below, so the harness sees exactly the build's object.
+
+    tools/dk.sh python3 tools/cc.py src/x.cpp -o build/src/x.o --dep build/src/x.o.d
+    tools/dk.sh python3 tools/cc.py src/x.cpp --image em11 -o ...    # the unit's flags for em11
+    tools/dk.sh python3 tools/cc.py src/x.cpp -E                     # the preprocessed text
+    options: --profile ID, --flags "..." (replaces the profile's cflags), --add "..." (appended to
+             all flags), --no-cache, --list (the profiles and whether they can run here)
+
+config/compiler.json:
+  default   id of the profile of every C/C++ file
+  by_ext    {".s": profile} for other kinds of files
+  profiles  {id: {
+     path     compiler directory under tools/compilers/ ("" = tools of the container)
+     cppflags, cflags, asflags   strings
+     steps    a list, run in order, the output of one is the input of the next:
+              {"name": "cpp"|"cc1plus"|"as"|..., "run": "native"|"wibo"|"host", "cmd": [...],
+               "ext": extension of the output, "stdout": true when the tool writes there}
+              native = Linux program (also 32-bit), wibo = Windows program, host = container tool.
+              In cmd: {dir} {in} {out} and, as whole items, {cppflags} {cflags} {asflags}.
+              The first step is the preprocessor; it must keep its `# 1 "file"` lines (no -P):
+              the depfile comes from them. The last one writes the object.
+     tested   false = written from memory, no such compiler has run here yet }}
+  units     {"src/x.cpp": {"profile": id, "cflags": replaces, "add": appended,
+             "images": {"em10": "-DEM=10", "em11": "-DEM=11"}}}   (appended for that image)
+  -D -U -I words (written in one piece) always go to the preprocessor, all others to the compiler.
+
+Cache: build/cache/<2>/<key>.o. The key covers the preprocessed text without its line markers,
+the files that `.include` / `.incbin` lines in it name, the commands of the later steps, and the
+digest of the compiler's programs. An unchanged input is never compiled twice; warnings are kept
+with the object and shown again.
+"""
+import argparse
+import collections
+import functools
+import hashlib
+import json
+import os
+import re
+import shlex
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG = os.environ.get("CC_CONFIG") or os.path.join(ROOT, "config", "compiler.json")
+CACHE = os.environ.get("CC_CACHE") or os.path.join(ROOT, "build", "cache")
+VERSION = "1"       # part of every key: raise it when the meaning of a key changes
+TIMEOUT = 300
+Result = collections.namedtuple("Result", "obj key cached pre deps log profile")
+MARK = re.compile(r'^#(?:line)?[ \t]+\d+[ \t]+"((?:[^"\\]|\\.)*)"[^\n]*$', re.M)
+INCL = re.compile(r'\.inc(?:lude|bin)\s+\\?"([^"\\]+)\\?"')
+_CFG = {}
+
+
+class CompileError(Exception):
+    pass
+
+
+def config():
+    if CONFIG not in _CFG:
+        with open(CONFIG, encoding="utf-8") as f:
+            _CFG[CONFIG] = json.load(f)
+    return _CFG[CONFIG]
+
+
+def rel(path):
+    """repo-relative with forward slashes (absolute when outside the repo)."""
+    p = os.path.relpath(os.path.abspath(path), ROOT)
+    return os.path.abspath(path) if p.startswith("..") else p.replace(os.sep, "/")
+
+
+def settings(src, profile=None, flags=None, image=None, add=""):
+    """(profile id, profile, {cppflags, cflags, asflags}) for one source file."""
+    cfg = config()
+    unit = cfg.get("units", {}).get(rel(src), {})
+    pid = profile or unit.get("profile") or cfg.get("by_ext", {}).get(os.path.splitext(src)[1]) or cfg.get("default")
+    if pid not in cfg["profiles"]:
+        raise CompileError("no profile %r in %s" % (pid, rel(CONFIG)))
+    prof = cfg["profiles"][pid]
+    images = unit.get("images", {})
+    if images and image is None:
+        image = next(iter(images))
+    more = " ".join(x for x in (unit.get("add", ""), images.get(image, ""), add) if x)
+    cflags = flags if flags is not None else unit.get("cflags", prof.get("cflags", ""))
+    words = shlex.split(cflags) + shlex.split(more)
+    pre = [w for w in words if w[:2] in ("-D", "-U", "-I")]
+    out = {"cppflags": shlex.split(prof.get("cppflags", "")) + pre,
+           "cflags": [w for w in words if w not in pre], "asflags": shlex.split(prof.get("asflags", ""))}
+    return pid, prof, out
+
+
+def missing(prof):
+    """Why this profile cannot run here ('' = it can)."""
+    d = os.path.join(ROOT, "tools", "compilers", prof.get("path", ""))
+    if prof.get("path") and not os.path.isdir(d):
+        return "tools/compilers/%s is not there" % prof["path"]
+    for s in prof["steps"]:
+        exe = s["cmd"][0].replace("{dir}", d)
+        if not (os.path.isfile(exe) or shutil.which(exe)):
+            return "%s is not there" % rel(exe)
+    return ""
+
+
+@functools.lru_cache(None)
+def tool_digest(path, hosts):
+    """Digest of the programs: every file of the compiler's directory except headers and manuals,
+    and the container tools used. Contents are remembered by size and time."""
+    memo_p = os.path.join(CACHE, "tools.json")
+    try:
+        memo = json.load(open(memo_p))
+    except (OSError, ValueError):
+        memo = {}
+    h, new = hashlib.sha256(), False
+    todo = []
+    if path:
+        for top, dirs, files in os.walk(os.path.join(ROOT, "tools", "compilers", path)):
+            dirs[:] = sorted(x for x in dirs if x not in ("include", "doc", "man", "info", "share"))
+            todo += [os.path.join(top, f) for f in sorted(files)]
+    todo += [os.path.realpath(shutil.which(x)) for x in hosts]
+    for p in todo:
+        st = os.stat(p)
+        k = "%s|%d|%d" % (rel(p), st.st_size, st.st_mtime_ns)
+        if k not in memo:
+            with open(p, "rb") as f:
+                memo[k] = hashlib.sha256(f.read()).hexdigest()
+            new = True
+        h.update((os.path.basename(p) + memo[k]).encode())
+    if new:
+        put(memo_p, json.dumps(memo).encode())
+    return h.hexdigest()
+
+
+def put(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path))
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def run_step(step, prof, fl, src, dst):
+    d = os.path.join(ROOT, "tools", "compilers", prof.get("path", "")).rstrip("/")
+    cmd = []
+    for a in step["cmd"]:
+        if a in ("{cppflags}", "{cflags}", "{asflags}"):
+            cmd += fl[a[1:-1]]
+        else:
+            cmd.append(a.replace("{dir}", d).replace("{in}", src).replace("{out}", dst))
+    if step["run"] == "wibo":
+        cmd.insert(0, "wibo")
+    try:
+        p = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, timeout=TIMEOUT)
+    except OSError as e:
+        raise CompileError("%s: cannot run %s (%s)" % (step["name"], cmd[0], e.strerror))
+    except subprocess.TimeoutExpired:
+        raise CompileError("%s: no end after %d s" % (step["name"], TIMEOUT))
+    log = p.stderr.decode("latin-1")
+    if step.get("stdout"):
+        with open(dst, "wb") as f:
+            f.write(p.stdout)
+    else:
+        log = p.stdout.decode("latin-1") + log
+    if p.returncode or not os.path.exists(dst):
+        raise CompileError("%s: exit %d\n%s" % (step["name"], p.returncode, log.strip()))
+    return log
+
+
+def asm_includes(text, seen):
+    """Files that .include / .incbin lines name, recursively (they are not in the preprocessed text)."""
+    for name in INCL.findall(text):
+        for base in ("", "include"):
+            p = os.path.join(ROOT, base, name)
+            if os.path.isfile(p) and rel(p) not in seen:
+                with open(p, "rb") as f:
+                    data = f.read()
+                seen[rel(p)] = data
+                asm_includes(data.decode("latin-1"), seen)
+                break
+    return seen
+
+
+def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_pre=False):
+    """Compile one file. -> Result(obj = path of the object in the cache, key, cached, pre = the
+    preprocessed text without line markers, deps, log, profile). Raises CompileError."""
+    pid, prof, fl = settings(src, profile, flags, image, add)
+    why = missing(prof)
+    if why:
+        raise CompileError("profile %s: %s" % (pid, why))
+    stem = os.path.splitext(os.path.basename(src))[0]
+    steps = prof["steps"]
+    with tempfile.TemporaryDirectory(prefix="cc_") as tmp:
+        ii = os.path.join(tmp, stem + steps[0].get("ext", ".ii"))
+        log = run_step(steps[0], prof, fl, rel(src), ii)
+        with open(ii, encoding="latin-1", newline="") as f:
+            raw = f.read().replace("\r\n", "\n")
+        deps = [rel(src)]
+        for m in MARK.finditer(raw):
+            n = m.group(1).replace("\\\\", "\\").replace("\\", "/")
+            if n and n[0] != "<" and os.path.isfile(os.path.join(ROOT, n)) and rel(os.path.join(ROOT, n)) not in deps:
+                deps.append(rel(os.path.join(ROOT, n)))
+        pre = re.sub(r"\n{2,}", "\n", MARK.sub("", raw))
+        if only_pre:
+            return Result(None, None, False, pre, deps, log, pid)
+        inc = asm_includes(pre, {})
+        h = hashlib.sha256()
+        text = raw if any(re.match(r"-g(?!0)", f) for f in fl["cflags"]) else pre
+        for part in [VERSION, stem, text, json.dumps(steps), json.dumps([fl["cflags"], fl["asflags"]]),
+                     tool_digest(prof.get("path", ""), tuple(s["cmd"][0] for s in steps if s["run"] == "host"))] + [k + hashlib.sha256(v).hexdigest() for k, v in sorted(inc.items())]:
+            h.update(part.encode("latin-1", "replace") + b"\0")
+        key = h.hexdigest()[:40]
+        deps += [k for k in sorted(inc) if k not in deps]
+        obj = os.path.join(CACHE, key[:2], key + ".o")
+        logp = obj[:-2] + ".log"
+        if cache and os.path.exists(obj):
+            if os.path.exists(logp):
+                log += open(logp, encoding="utf-8").read()
+            return Result(obj, key, True, pre, deps, log, pid)
+        cur, later = ii, ""
+        for n, s in enumerate(steps[1:]):
+            out = os.path.join(tmp, stem + s.get("ext", ".o" if n == len(steps) - 2 else ".s"))
+            if out == cur:
+                out = os.path.join(tmp, "%d_%s" % (n, os.path.basename(out)))
+            later += run_step(s, prof, fl, cur, out)
+            cur = out
+        with open(cur, "rb") as f:
+            data = f.read()
+        if data[:4] != b"\x7fELF":
+            raise CompileError("%s: the last step did not write an ELF object" % pid)
+        later = later.replace(tmp + "/", "")
+        if later:
+            put(logp, later.encode())
+        put(obj, data)
+        return Result(obj, key, False, pre, deps, log + later, pid)
+
+
+def glue(argv, names=("--flags", "--add", "--grid")):
+    """argparse takes a value like -O2 for an option: write `--flags -O2` as `--flags=-O2`."""
+    out = []
+    for a in argv:
+        if out and out[-1] in names:
+            out[-1] += "=" + a
+        else:
+            out.append(a)
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("src", nargs="?")
+    ap.add_argument("-o", "--out")
+    ap.add_argument("--dep", help="write a depfile for ninja (deps = gcc)")
+    ap.add_argument("--image")
+    ap.add_argument("--profile")
+    ap.add_argument("--flags")
+    ap.add_argument("--add", default="")
+    ap.add_argument("--no-cache", action="store_true")
+    ap.add_argument("-E", dest="pre", action="store_true")
+    ap.add_argument("--list", action="store_true")
+    a = ap.parse_args(glue(sys.argv[1:]))
+    if a.list:
+        for k, p in config()["profiles"].items():
+            print("%-24s %-8s %s%s" % (k, "" if p.get("tested") else "untested", missing(p) or "ready",
+                                        "  (default)" if k == config().get("default") else ""))
+        return 0
+    if not a.src or not (a.out or a.pre):
+        ap.error("SRC and -o OUT (or -E) are needed")
+    try:
+        r = compile(a.src, a.profile, a.flags, a.image, a.add, not a.no_cache, a.pre)
+    except CompileError as e:
+        print("%s: %s" % (a.src, e), file=sys.stderr)
+        return 1
+    if r.log.strip():
+        print(r.log.rstrip(), file=sys.stderr)
+    if a.pre:
+        sys.stdout.write(r.pre)
+        return 0
+    data = open(r.obj, "rb").read()
+    if not (os.path.exists(a.out) and open(a.out, "rb").read() == data):   # restat: same object, no relink
+        put(os.path.abspath(a.out), data)
+    if a.dep:
+        put(os.path.abspath(a.dep), ("%s: %s\n" % (a.out, " \\\n  ".join(d.replace(" ", "\\ ") for d in r.deps))).encode())
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

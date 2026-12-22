@@ -7,6 +7,9 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 
 - C++ (`D:/ps2/Bio4/Prog/*.cpp`) and C libraries (`D:/ps2/Bio4/cselib/src/...`), GCC 2.9x name
   mangling (`endEvent__8cSubCharUi`), virtual tables, SN Systems loadable modules (`SNR2`).
+- An object's order: ordinary functions in source order, then inline and implicit ones (weak in
+  the symbol table), then `_GLOBAL_$I$`, `_GLOBAL_$D$`. A function without a name was `static`.
+- Virtual tables: 8-byte entries {delta, index, function}; entry 0 is the type_info function.
 - Compiler, version and flags: (open) — phase 0, part F2. Then written here exactly.
 - `.sdata` holds only 0x128 bytes: the game code most likely does not use gp-relative
   addressing (`-G 0`). (open)
@@ -21,10 +24,12 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `funcasm.py FUNC [--draft]` | readable asm; with a first C draft |
 | `similar.py FUNC` / `--clusters` / `--order` | nearest finished functions; sibling groups; work order |
 | `refs.py SYM` | who calls or reads it, strings, unit evidence |
+| `inventory.py em10` | a module's functions with the first copy of each |
 | `demangle.py --classes` | classes with their members and virtual tables |
 | `image.py em10 --info` | a module: sections, functions, imports |
 | `try.py SRC -f FUNC` | compile and compare: score, class, first differing rows, attempt log |
 | `variants.py` | many forms of one function in one go |
+| `selftest.py` | after any change to the compare tools |
 | `progress.py --units` | what is done, per unit |
 
 ## Functions and units

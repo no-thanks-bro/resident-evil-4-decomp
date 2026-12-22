@@ -1,0 +1,42 @@
+{
+  "default": null,
+  "by_ext": {".s": "selftest"},
+  "profiles": {
+    "selftest": {
+      "tested": true,
+      "path": "",
+      "cppflags": "-undef -nostdinc -I include",
+      "cflags": "",
+      "asflags": "-EL -march=r5900 -mabi=eabi -G0 -no-pad-sections -I include -I .",
+      "steps": [
+        {"name": "cpp", "run": "host", "ext": ".i", "cmd": ["cpp", "-x", "assembler-with-cpp", "{cppflags}", "{in}", "-o", "{out}"]},
+        {"name": "as", "run": "host", "ext": ".o", "cmd": ["mips-linux-gnu-as", "{asflags}", "{in}", "-o", "{out}"]}
+      ]
+    },
+    "ee-gcc-2.9-native": {
+      "tested": false,
+      "path": "ee-gcc2.9-991111",
+      "cppflags": "-nostdinc -I include",
+      "cflags": "-O2 -G0 -fno-exceptions",
+      "asflags": "-G0",
+      "steps": [
+        {"name": "cpp", "run": "native", "ext": ".ii", "cmd": ["{dir}/bin/ee-gcc", "-B{dir}/bin/ee-", "-E", "-x", "c++", "{cppflags}", "{in}", "-o", "{out}"]},
+        {"name": "cc1plus", "run": "native", "ext": ".s", "cmd": ["{dir}/bin/ee-gcc", "-B{dir}/bin/ee-", "-S", "-x", "c++-cpp-output", "{cflags}", "{in}", "-o", "{out}"]},
+        {"name": "as", "run": "native", "ext": ".o", "cmd": ["{dir}/bin/ee-gcc", "-B{dir}/bin/ee-", "-c", "-x", "assembler", "{asflags}", "{in}", "-o", "{out}"]}
+      ]
+    },
+    "sn-prodg-wibo": {
+      "tested": false,
+      "path": "prodg-2.95.3",
+      "cppflags": "-undef -nostdinc -I include -D__GNUC__=2 -D__cplusplus=1",
+      "cflags": "-O2 -G0 -quiet -fno-exceptions",
+      "asflags": "-EL -march=r5900 -mabi=eabi -G0 -I include -I .",
+      "steps": [
+        {"name": "cpp", "run": "host", "ext": ".ii", "cmd": ["cpp", "-x", "c", "-std=gnu99", "{cppflags}", "{in}", "-o", "{out}"]},
+        {"name": "cc1plus", "run": "wibo", "ext": ".s", "cmd": ["{dir}/cc1plus.exe", "{cflags}", "{in}", "-o", "{out}"]},
+        {"name": "as", "run": "host", "ext": ".o", "cmd": ["mips-linux-gnu-as", "{asflags}", "{in}", "-o", "{out}"]}
+      ]
+    }
+  },
+  "units": {}
+}

@@ -1,0 +1,496 @@
+#!/usr/bin/env python3
+"""Checks tools/cc.py, try.py, wall.py, variants.py, bakeoff.py and progress.py without a game
+compiler: about ten real functions are turned back into assembly source, go through the
+`selftest` profile and must match; then each is broken on purpose and the class must be right.
+
+    tools/dk.sh python3 tools/selftest.py [-v]          ends with SELFTEST OK (under 30 s)
+
+Everything it writes is under build/selftest/ (never tracked: it holds game code).
+"""
+import importlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+WORK = os.path.join(ROOT, "build", "selftest")
+os.environ["TRY_LOG"] = os.path.join(WORK, "attempts.jsonl")
+os.environ["CC_CACHE"] = os.path.join(WORK, "cache")
+os.environ["CC_CONFIG"] = os.path.join(WORK, "compiler.json")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+VERBOSE = "-v" in sys.argv
+COUNT = [0, 0]
+
+
+def check(what, ok, info=""):
+    COUNT[not ok] += 1
+    if VERBOSE or not ok:
+        print("%s %s%s" % ("ok  " if ok else "FAIL", what, "" if ok and not VERBOSE else "  " + str(info)[:400]))
+    return ok
+
+
+def disassemble(img, f, syms):
+    """Assembly source of one original function (objdump's text with labels and symbols)."""
+    p = os.path.join(WORK, "f.bin")
+    with open(p, "wb") as fh:
+        fh.write(img.read(f.addr, f.size))
+    txt = subprocess.run(["mips-linux-gnu-objdump", "-D", "-z", "-b", "binary", "-m", "mips:5900", "-EL", "-M",
+                          "no-aliases,gpr-names=numeric,fpr-names=numeric", p], capture_output=True, text=True).stdout
+    txt = re.sub(r"\bc[01]_\w+$", lambda m: {"c1_fcsr": "$31", "c0_taglo": "$28"}.get(m[0], m[0]), txt, flags=re.M)
+    ins = {int(m[1], 16): (m[2], m[3]) for m in re.finditer(r"^\s*([0-9a-f]+):\t[0-9a-f]{8} \t(\S+)\t?([^\n]*)$", txt, re.M)}
+    labels, out = set(), []
+    for off, (op, arg) in sorted(ins.items()):
+        arg = arg.split(" <")[0].strip()
+        r = img.reloc_at.get(f.addr + off)
+        m = re.search(r"0x([0-9a-f]+)$", arg)
+        if r and r[0] in (0, 1, 2):
+            t = syms(r, f.addr + off)
+            if r[0] == 2:
+                arg = t
+            elif r[0] == 1:
+                arg = re.sub(r"[^,]+$", "%%hi(%s)" % t, arg)
+            else:
+                arg = re.sub(r"[^,(]+(\(\$\d+\))?$", lambda q: "%%lo(%s)%s" % (t, q[1] or ""), arg)
+        elif m and re.match(r"b(?!reak)", op):
+            to = int(m[1], 16)
+            labels.add(to)
+            arg = arg[:m.start()] + ".L%s_%X" % (f.name, to)
+        elif m and op in ("j", "jal"):
+            arg = arg[:m.start()] + "0x%x" % ((int(m[1], 16)))
+        out.append((off, op, arg))
+    s = ["/* %s */" % f.name, ".globl %s" % f.name, ".type %s, @function" % f.name, "%s:" % f.name]
+    for off, op, arg in out:
+        if off in labels:
+            s.append(".L%s_%X:" % (f.name, off))
+        s.append("    %s %s" % (op, arg))
+    return s + [".size %s, . - %s" % (f.name, f.name)]
+
+
+FAKE = r"""#!/usr/bin/env python3
+import re, sys
+*flags, src, dst = sys.argv[1:]
+t = open(src, encoding="latin-1").read()
+assert "-O2" in flags and not any(f.startswith("-D") for f in flags)
+out = [".set noreorder", ".set noat", ".set nomacro", ".text"] + ["nop"] * ("-O1" in flags)
+for fn, body in re.findall(r'__fn\("(\w+)"\);(.*?)\n}', t, re.S):
+    out += [".globl " + fn, ".type %s, @function" % fn, fn + ":"]
+    out += re.findall(r'__op\("([^"]*)"\);', body) + [".size %s, . - %s" % (fn, fn)]
+open(dst, "w").write("\n".join(out) + "\n")
+"""
+HEAD = [".set noreorder", ".set noat", ".set nomacro", ".text"]
+
+
+def write(name, lines):
+    p = os.path.join(WORK, name)
+    with open(p, "w", encoding="latin-1") as f:
+        f.write("\n".join(lines) + "\n")
+    return p
+
+
+def main():
+    t0 = time.time()
+    shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(WORK)
+    with open(os.path.join(ROOT, "config", "compiler.json")) as f:
+        cfg = json.load(f)
+    cfg["units"] = {"build/selftest/pair.s": {"images": {"em10": "-DEM=10", "em11": "-DEM=11"}}}
+    # a stand-in compiler with three steps, so that C++ sources, units and a compiler directory are tested
+    os.makedirs(os.path.join(WORK, "fakecc"))
+    with open(os.path.join(WORK, "fakecc", "cc1plus"), "w") as f:
+        f.write(FAKE)
+    os.chmod(f.name, 0o755)
+    asm = cfg["profiles"]["selftest"]
+    cfg["profiles"]["fake"] = {"path": "../../build/selftest/fakecc", "cppflags": "-undef -nostdinc", "cflags": "-O2",
+        "asflags": asm["asflags"], "steps": [
+            {"name": "cpp", "run": "host", "ext": ".ii", "cmd": ["cpp", "-x", "c", "-std=gnu99", "{cppflags}", "{in}", "-o", "{out}"]},
+            {"name": "cc1plus", "run": "native", "ext": ".s", "cmd": ["{dir}/cc1plus", "{cflags}", "{in}", "{out}"]}, asm["steps"][1]]}
+    cfg["default"] = "fake"
+    cfg["units"]["build/selftest/unit.cpp"] = {"add": "-DUNIT -fslow"}
+    with open(os.environ["CC_CONFIG"], "w") as f:
+        json.dump(cfg, f)
+    import cc
+    import image
+    import objcmp
+    import wall
+    try_ = importlib.import_module("try")
+    code = Functions(image, objcmp, wall)
+    code.run(try_, cc)
+    print("%d checks, %d failed, %.1f s" % (sum(COUNT), COUNT[1], time.time() - t0))
+    print("SELFTEST FAILED" if COUNT[1] else "SELFTEST OK")
+    return 1 if COUNT[1] else 0
+
+
+class Functions:
+    def __init__(self, image, objcmp, wall):
+        self.image, self.objcmp, self.wall = image, objcmp, wall
+        self.org = {n: objcmp.Original(n) for n in ("main", "em10")}
+
+    def sym(self, org):
+        def one(r, at):
+            if r[1] is None:                    # a %hi without a %lo
+                return "0x%X" % ((org.img.word(at) & 0xFFFF) << 16)
+            if isinstance(r[1], str):
+                return r[1] + ("+%d" % r[2] if r[2] else "")
+            n = org.at.get(r[1] + r[2])
+            g = org.img.func(r[1] + r[2])
+            return n or (g.name if g else "D_%08X" % (r[1] + r[2]))
+        return one
+
+    def choose(self, org, n):
+        """n functions with calls, globals and branches, 0x60 to 0x180 bytes, spread over the image."""
+        img, out = org.img, []
+        for f in img.funcs[::7]:
+            if not 0x60 <= f.size <= 0x180:
+                continue
+            ws = org.words(f)
+            kinds = [r[1] for r in img.relocs(f)]
+            if kinds.count("R_MIPS_26") >= 2 and kinds.count("R_MIPS_LO16") >= 1 and \
+                    any(self.wall.branch(w) for w in ws) and not any(w & 0xFC1FFFFF == 8 and w != 0x03E00008 for w in ws):
+                out.append(f)
+        return out[::max(1, len(out) // n)][:n]
+
+    def run(self, T, cc):
+        self.T, self.cc, self.src = T, cc, {}
+        for name, org in self.org.items():
+            fs = self.choose(org, 5)
+            for f in fs:
+                self.src[f.name] = (org, f, disassemble(org.img, f, self.sym(org)))
+            p = write("same_%s.s" % name, HEAD + sum((self.src[f.name][2] for f in fs), []))
+            c, res, data, errs = T.evaluate(p, [f.name for f in fs], name)
+            check("%s: %d functions taken" % (name, len(fs)), len(fs) == 5 and len(res) == 5 and not errs, errs)
+            for r in res:
+                check("%s %s matches" % (name, r.name), r.match and not r.unnamed, T.head(r))
+        self.breaks()
+        self.local_data()
+        self.near_copies()
+        self.log_and_cli()
+        self.cache()
+        self.variants()
+        self.cplusplus()
+        self.bakeoff()
+        self.progress()
+
+    # ---- one deliberate mistake each
+    def judge(self, what, name, lines, want, text=""):
+        org, f, _ = self.src[name]
+        c, res, _, errs = self.T.evaluate(write("broken.s", HEAD + lines), [name], org.name)
+        r = res[0] if res else None
+        return check("%s: %s in %s" % (want, what, name), r and not r.match and r.score < 100 and r.cls == want
+                     and text in r.detail, self.T.head(r) if r else errs)
+
+    def breaks(self):
+        W = self.wall
+        for name, (org, f, s) in self.src.items():
+            body = lambda pat: [k for k, l in enumerate(s) if re.match(pat, l)]
+            calls = body(r"    jal [A-Za-z_]")
+            other = next(l[8:] for n, (o, _, t) in self.src.items() if o is org and n != name
+                         for l in t if l.startswith("    jal ") and not any(l[8:] == s[k][8:] for k in calls))
+            t = list(s)
+            t[calls[0]] = "    jal " + other
+            self.judge("another callee", name, t, "referent", other)
+            los = body(r"    \w+ .*%lo\([A-Za-z_]\w*\)")
+            if los:
+                g = re.search(r"%lo\((\w+)\)", s[los[0]])[1]
+                self.judge("another global", name, [re.sub(r"\(%s([)+])" % g, r"(errno\1", l) for l in s], "referent", g)
+                self.judge("a member of the right global", name, [l.replace("(%s)" % g, "(%s+4)" % g) for l in s], "referent", g + "+0x4")
+            imm = [k for k in body(r"    (lw|sw|lbu|lhu|sb|lwc1|addiu) .*,\d+(\(\$(?!29)\d+\))?$") if "$29" not in s[k]]
+            if imm:
+                t = list(s)
+                t[imm[0]] = re.sub(r",(\d+)(\(|$)", lambda m: ",%d%s" % (int(m[1]) + 4, m[2]), t[imm[0]])
+                self.judge("another member offset", name, t, "referent", "immediate")
+            t = list(s)
+            t[calls[0]] = "    nop"
+            self.judge("a call left out", name, t, "calls", "-" + s[calls[0]][8:].split("+")[0])
+            a = next(((x, y) for x in calls for y in calls if s[x] != s[y]), None)
+            if a:
+                t = list(s)
+                t[a[0]], t[a[1]] = t[a[1]], t[a[0]]
+                self.judge("two calls exchanged", name, t, "calls", "other order")
+            br = body(r"    (beq|bne|beql|bnel|blez|bgtz|bltz|bgez) ")
+            flip = {"beq": "bne", "bne": "beq", "beql": "beq", "bnel": "bne", "blez": "bgtz", "bgtz": "blez",
+                    "bltz": "bgez", "bgez": "bltz"}
+            if br:
+                t = list(s)
+                t[br[0]] = re.sub(r"\w+", lambda m: flip[m[0]], t[br[0]], count=1)
+                self.judge("a branch turned round", name, t, "flow")
+                t = list(s)
+                t[br[0]] = re.sub(r"\.L\S+$", ".Lnew", t[br[0]])
+                t.insert(br[0] + 2, ".Lnew:")
+                self.judge("a branch to another block", name, t, "flow", "block")
+            k = body(r"    jal ")[-1]
+            self.judge("an instruction added", name, s[:k] + ["    andi $4,$4,0xff"] + s[k:], "code", "+andi")
+            mv = [k for k in body(r"    (daddu|addiu|lw|lui) ") if "$29" not in s[k] and "%" not in s[k]]
+            if mv:
+                self.judge("an instruction missing", name, s[:mv[0]] + s[mv[0] + 1:], "code", "-")
+            regs = [l for l in s if re.search(r"\$(16|17)\b", l)]
+            if any("$17" in l for l in regs) and any("$16" in l for l in regs):
+                swap = lambda l: re.sub(r"\$(16|17)\b", lambda m: "$17" if m[1] == "16" else "$16", l)
+                self.judge("two registers exchanged", name, [swap(l) for l in s], "regs", "registers")
+            pair = next((k for k in range(5, len(s) - 2) if self.free(s[k], s[k + 1])), None)
+            if pair:
+                t = list(s)
+                t[pair], t[pair + 1] = t[pair + 1], t[pair]
+                self.judge("two instructions exchanged", name, t, "order", "order")
+
+    @staticmethod
+    def free(a, b):
+        op = lambda l: l.split()[0] if l.startswith("    ") else ""
+        plain = ("lw", "sw", "addiu", "daddu", "lui", "sq", "sd", "lq", "ld", "swc1", "lwc1", "mov.s", "andi")
+        return op(a) in plain and op(b) in plain and op(a) != op(b)
+
+    # ---- strings, constants and jump tables that the object holds itself
+    def local_data(self):
+        T, org = self.T, self.org["main"]
+        img, W = org.img, self.wall
+        for f in img.funcs:
+            ws = org.words(f)
+            jr = [i for i, w in enumerate(ws) if w & 0xFC1FFFFF == 8 and w != 0x03E00008]
+            tabs = {r[2] for r in img.relocs(f) if r[1] == "R_MIPS_LO16" and isinstance(r[2], int)
+                    and f.addr <= img.word(r[2]) < f.addr + f.size}
+            if len(jr) == 1 and len(tabs) == 1 and f.size < 0x200:
+                break
+        tab = tabs.pop()
+        n = 0
+        while f.addr <= img.word(tab + 4 * n) < f.addr + f.size:
+            n += 1
+        s = disassemble(img, f, self.sym(org))
+        s = [l.replace("D_%08X" % tab, ".Ltab") for l in s]
+        offs = [img.word(tab + 4 * k) - f.addr for k in range(n)]
+        at = {}
+        k = off = 0
+        for k, l in enumerate(s):
+            if l.startswith("    "):
+                at.setdefault(off, k)
+                off += 4
+        for o in sorted(set(offs), reverse=True):
+            s.insert(at[o], ".Lcase_%X:" % o)
+        rod = lambda o: [".section .rodata", ".align 3", ".Ltab:"] + ["    .word .Lcase_%X" % x for x in o] + [".text"]
+        run = lambda lines, data=True: T.evaluate(write("table.s", HEAD + lines), [f.name], "main", data=data)
+        _, res, data, _ = run(rod(offs) + s)
+        check("a jump table of the object matches", res[0].match and data and all(d[0] for d in data), (T.head(res[0]), data))
+        k = next(i for i in range(1, n) if offs[i] != offs[0])
+        o = list(offs)
+        o[0], o[k] = o[k], o[0]
+        _, res, data, _ = run(rod(o) + s)
+        check("referent: two cases exchanged in the table", not res[0].match and res[0].cls == "referent"
+              and "table entry" in res[0].detail and not all(d[0] for d in data), T.head(res[0]))
+        # a string
+        for g in img.funcs[200:]:
+            q = next((r[2] for r in img.relocs(g) if r[1] == "R_MIPS_LO16" and isinstance(r[2], int)
+                      and img.section(r[2]) == ".rodata" and re.fullmatch(r"[\w %.:/]{6,30}", img.cstring(r[2]) or "")), None)
+            if q and g.size < 0x200 and g.named:
+                break
+        s = [l.replace("D_%08X" % q, ".Lstr") for l in disassemble(img, g, self.sym(org))]
+        for text, good in ((img.cstring(q), True), (img.cstring(q)[:-1] + "?", False)):
+            p = write("string.s", HEAD + [".section .rodata", '.Lstr: .asciz "%s"' % text, ".align 3", ".text"] + s)
+            _, res, data, _ = T.evaluate(p, [g.name], "main", data=True)
+            check("a string of the object: %s" % ("equal" if good else "a wrong letter is a referent miss"),
+                  res[0].match == good and data[0][0] == good and (good or res[0].cls == "referent"), T.head(res[0]))
+        # a named table and a name nobody knows
+        a = next(x for x in img.symbols if x.kind == "global" and img.section(x.addr) == ".data"
+                 and any(img.read(x.addr, 16)) and not any(x.addr + k in img.reloc_at for k in range(0, 16, 4)))
+        raw = img.read(a.addr, 16)
+        for d, good in ((raw, True), (raw[:15] + bytes([raw[15] ^ 1]), False)):
+            p = write("named.s", HEAD + s + [".data", ".globl %s" % a.name, "%s: .byte %s" % (a.name, ",".join(map(str, d)))])
+            _, res, data, _ = T.evaluate(p, [g.name], "main", data=True)
+            check("named data: %s" % ("equal" if good else "a wrong byte"), any(x[0] == good and a.name in x[1] for x in data), data)
+        p = write("unnamed.s", HEAD + [l.replace(".Lstr", "sHello") for l in s])
+        _, res, _, _ = T.evaluate(p, [g.name], "main")
+        check("a name for an unnamed address is accepted and reported", res[0].match and res[0].unnamed == {"sHello": q},
+              (T.head(res[0]), res[0].unnamed))
+
+    # ---- one source for two modules
+    def near_copies(self):
+        T, a = self.T, self.org["em10"]
+        b = self.objcmp.Original("em11")
+        both = [(f, b.func(f.name)) for f in a.img.funcs if f.named and 0x40 < f.size < 0x200 and f.name in b.addr]
+        f, g = next((f, g) for f, g in both if g and a.img.masked(f) == b.img.masked(g) and a.img.relocs(f))
+        s = disassemble(a.img, f, self.sym(a))
+        k = next(i for i, l in enumerate(s) if re.match(r"    addiu \$29,\$29,-\d+$", l) or l.startswith("    lui"))
+        alt = re.sub(r"\$\d+,", "$1,", s[k], count=1)
+        p = write("pair.s", HEAD + s[:k] + ["#if EM == 11 && defined(BAD)", alt, "#else", s[k], "#endif",
+                                            "#ifndef EM", "#error no flags", "#endif"] + s[k + 1:])
+        for im, add, good in (("em10", "", 1), ("em11", "", 1), ("em10", "-DBAD", 1), ("em11", "-DBAD", 0)):
+            _, res, _, errs = T.evaluate(p, [f.name], im, add=add)
+            check("one source for em10 and em11: %s %s" % (im, add), res and res[0].match == bool(good), T.head(res[0]) if res else errs)
+
+    # ---- the command line, the attempt log, STALLED
+    def cli(self, *args, tool="try.py"):
+        p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", tool)] + list(args), cwd=ROOT,
+                           capture_output=True, text=True)
+        return p.returncode, p.stdout + p.stderr
+
+    def log_and_cli(self):
+        name, (org, f, s) = next((n, x) for n, x in self.src.items() if x[0].name == "em10")
+        p, ref = os.path.join(WORK, "log.s"), "em10:0x%x" % f.addr
+        k = max(i for i, l in enumerate(s) if l.startswith("    jal "))
+        def go(n, *args):
+            write("log.s", HEAD + s[:k] + ["    andi $4,$4,%d" % (i + n) for i in range(1 + (n > 1))] + s[k:])
+            return self.cli(p, "-f", ref, *args)
+        c, o = go(1)
+        check("try.py: a miss", c == 1 and "[code] +andi" in o and "(run 1)" in o and "original" in o, o)
+        c, o = go(1)
+        check("attempt log: the same text is no new run", "same text as run 1" in o, o)
+        o = [go(n)[1] for n in (2, 3, 4)]
+        check("attempt log: best so far", "run 4, best" in o[2] and "in run 1" in o[2] and "STALLED" not in o[2], o[2])
+        o = go(5)[1]
+        check("attempt log: STALLED after 4 runs without a better score", re.search(r"^STALLED: change the approach or park "
+              r"\(best \d+\.\d% in run 1\)", o, re.M), o)
+        write("log.s", HEAD + s)
+        c, o = self.cli(p, "-f", ref)
+        check("try.py: MATCH by image:address", c == 0 and o.startswith("MATCH ") and "STALLED" not in o, o)
+        c, o = self.cli(p, "-f", "%s@%s" % (name, ref), "--json", "--no-log")
+        check("try.py --json", c == 0 and json.loads(o)[0]["match"], o)
+        c, o = self.cli(p, "-f", ref, "--diff", "--no-log")
+        check("try.py --diff", c == 0 and len(o.split("\n")) > f.size // 4, o)
+        c, o = self.cli(os.path.join(WORK, "same_em10.s"), "--all", "--image", "em10", "--data", "--no-log")
+        check("try.py --all --data", c == 0 and "5 of 5 functions match" in o, o)
+        x = next(g for g in org.img.funcs if g.named and "(" in g.demangled)
+        T = self.T
+        import types
+        obj = types.SimpleNamespace(funcs={x.name: 0})
+        check("an unmangled name finds its function", T.pick(obj, org, x.demangled)[1] is x, x.demangled)
+
+    # ---- the cache and the depfile
+    def cache(self):
+        cc = self.cc
+        write("part.inc", ["    .word 1"])
+        p = write("cached.s", ['#include "cached.h"', ".text", '.include "build/selftest/part.inc"'])
+        write("cached.h", ["/* one */", "nop"])
+        a = cc.compile(p)
+        write("cached.h", ["/* two: only a comment */", "", "nop"])
+        b = cc.compile(p)
+        check("cache: hit after a change in a comment", not a.cached and b.cached and a.obj == b.obj, (a[1:3], b[1:3]))
+        write("part.inc", ["    .word 2"])
+        c = cc.compile(p)
+        check("cache: an .include'd file belongs to the key", not c.cached and c.key != a.key)
+        write("cached.h", ["break"])
+        check("cache: a changed header compiles again", not cc.compile(p).cached)
+        o, d = os.path.join(WORK, "x.o"), os.path.join(WORK, "x.d")
+        e, out = self.cli(p, "-o", o, "--dep", d, tool="cc.py")
+        dep = open(d).read() if os.path.exists(d) else ""
+        check("depfile names the header and the .include'd file", e == 0 and os.path.exists(o) and "build/selftest/cached.h" in dep
+              and "build/selftest/part.inc" in dep, out + dep)
+        t = os.stat(o).st_mtime_ns
+        self.cli(p, "-o", o, tool="cc.py")
+        check("an unchanged object is not rewritten", os.stat(o).st_mtime_ns == t)
+        write("bad.s", ["    frobnicate $1"])
+        e, out = self.cli(os.path.join(WORK, "bad.s"), "-f", "main:0x100248", "--no-log")
+        check("a compile error is reported", e == 2 and "COMPILE ERROR" in out and "frobnicate" in out, out)
+
+    # ---- templates and variants
+    def variants(self):
+        name, (org, f, s) = next((n, x) for n, x in self.src.items() if x[0].name == "main")
+        import variants as V
+        k = next(i for i in range(5, len(s) - 2) if self.free(s[i], s[i + 1]))
+        c = max(i for i, l in enumerate(s) if l.startswith("    jal "))
+        assert k + 1 < c
+        t = "\n".join(HEAD + ["//%% BASE"] + s[:k] + ["@{ORD}"] + s[k + 2:c] + ["@{EXTRA}"] + s[c:]
+                      + ["//%% EXTRA and", "    andi $4,$4,255", "//%% EXTRA none", "", "//%%perm ORD", s[k + 1], s[k]])
+        out, n, total = V.expand(t + "\n")
+        check("variants.py: every combination", n == total == 4 and out.count("//== ") == 4, out)
+        check("variants.py: capped", V.expand(t + "\n", cap=3)[1:] == (3, 4))
+        p = write("v.s", [out])
+        e, o = self.cli("--variants", p, "-f", name, "--image", org.name)
+        check("try.py --variants: all scored, the best named", e == 0 and "best: 10_none" in o and o.count("MATCH") == 2
+              and all(x in o for x in ("01_and", "10_and", "01_none")), o)
+        base = write("unit.s", HEAD + s[:c] + ["    nop"] + s[c:] + ["/* after */"])
+        p = write("v2.s", ["//== wrong"] + s[:k] + s[k + 1:] + ["//== broken", "    frobnicate", "//== right"] + s)
+        e, o = self.cli(base, "--variants", p, "-f", name, "--image", org.name)
+        check("try.py --variants: in place of the function in a unit", e == 0 and "best: right" in o and "ERROR" in o, o)
+        sw, n, runs = V.sweep("//== a\nvoid f() {\n    a = 1;\n    b = 2;\n    c = a;\n    p->x = b;\n}\n")
+        bad = [v for v in re.split(r"//== .*\n", sw)[1:] if v.index("a = 1") > v.index("c = a") or v.index("b = 2") > v.index("= b;")]
+        check("variants.py --sweep: only legal orders", n == 5 and not bad, (n, bad))
+
+    # ---- finding functions in C++ text
+    def cplusplus(self):
+        T = self.T
+        src = ("""// cEm10::move() in a comment { \nstruct cEm10 { void move(int); int get() { return 1; } };
+void cEm10::move(int); int x = f(cEm10::move(3));
+void
+cEm10::move(int a)
+{ if (a) { g("}"); } }
+cEm10::cEm10() : cEm(1), b(2) { h(); }
+static int helper(int a, char *b) { return '{'; }
+INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
+""")
+        get = lambda n: [src[a:b] for a, b in T.spans(src, n)]
+        check("C++: a member function is found", get("move__5cEm10i") == [src[src.index("void\n"):src.index("cEm10::cEm10")].rstrip("\n")], get("move__5cEm10i"))
+        check("C++: a constructor with initializers", get("__5cEm10") == ["cEm10::cEm10() : cEm(1), b(2) { h(); }"], get("__5cEm10"))
+        check("C++: a function inside its class", len(get("get__5cEm10")) == 1 and "return 1" in get("get__5cEm10")[0], get("get__5cEm10"))
+        check("C++: a plain function", get("helper__FiPc") == ["static int helper(int a, char *b) { return '{'; }"], get("helper__FiPc"))
+        n = T.substitute(src, "setFindPL__5cEm10", "NEW")
+        check("C++: a version takes the place of INCLUDE_ASM", "NEW" in n and "INCLUDE_ASM" not in n)
+        h = T.text_hash
+        check("C++: the hash covers one function, not layout", h(src, ["helper__FiPc"]) == h(src.replace("h();", "k();").replace(
+              "int a, char", "int a,  char"), ["helper__FiPc"]) != h(src.replace("'{'", "'}'"), ["helper__FiPc"]))
+
+        # a unit with one function in C++ and one still in assembly, through the three-step profile
+        main = [(n, x[1], x[2]) for n, x in self.src.items() if x[0].name == "main"]
+        name, f, s = next(x for x in main if "__13CameraControl" in x[0])
+        other = next(x[0] for x in main if x[0] != name)
+        d = f.demangled.replace("Vec *", "tagVec *")
+        cpp = lambda ops: "%s %s\n{\n    __fn(\"%s\");\n%s\n}\n" % ("void", d, name, "\n".join('    __op("%s");' % o.strip() for o in ops))
+        ops = [l for l in s if l.startswith((" ", ".L"))]
+        top = ("#ifdef SKIP_ASM\n#define INCLUDE_ASM(d, f)\n#else\n#error the build includes the assembly here\n#endif\n"
+               "#ifndef UNIT\n#error the unit's flags are missing\n#endif\n")
+        p = write("unit.cpp", [top + "INCLUDE_ASM(\"asm/x\", %s);\n" % other + cpp(ops)])
+        e, o = self.cli(p, "--all")
+        check("C++ unit: only what is C is compared", e == 0 and "1 of 1 functions match" in o, o)
+        q = write("unit_v.cpp", ["//== worse\n" + cpp(ops[:-1] + ["andi $2,$2,1", ops[-1]]) + "//== right\n" + cpp(ops)])
+        write("unit.cpp", [top + "INCLUDE_ASM(\"asm/x\", %s);\nINCLUDE_ASM(\"asm/x\", %s);\n" % (other, name)])
+        e, o = self.cli(p, "--variants", q, "-f", name)
+        check("C++ unit: versions in place of INCLUDE_ASM", e == 0 and "best: right" in o and "worse " in o and "ERROR" not in o, o)
+        e, o = self.cli(p, "-f", other)
+        check("C++ unit: a function still in assembly is not a match", e == 1 and "is not in the object" in o, o)
+        write("unit.cpp", [top + "INCLUDE_ASM(\"asm/x\", %s);\n" % other + cpp(ops)])
+        import progress as P
+        done, bad, lost = P.collect({"units": [{"src": "build/selftest/unit.cpp", "images": ["main"]}]}, False, os.path.join(WORK, "p2.json"))
+        check("C++ unit: progress counts it", list(done) == ["main:0x%x" % f.addr] and not bad and not lost, (done, bad, lost))
+
+    # ---- the compiler search
+    def bakeoff(self):
+        d = os.path.join(WORK, "samples")
+        os.makedirs(d)
+        n = [x for x in self.src.items() if x[1][0].name == "main"][:3]
+        for k, (name, (org, f, s)) in enumerate(n):
+            c = next(i for i, l in enumerate(s) if l.startswith("    jal "))
+            write("samples/s%d.s" % k, ["/*@ main:0x%x */" % f.addr] + HEAD + s[:c]
+                  + (["#ifdef WORSE", "    nop", "#endif"] if k else []) + s[c:])
+        e, o = self.cli(d, "--profile", "selftest", "--grid", "-DWORSE|-DBETTER|-DTHIRD", tool="bakeoff.py")
+        rows = [l.split() for l in o.split("\n") if re.match(r"\s+\d+ ", l)]
+        check("bakeoff.py: ranking", e == 0 and len(rows) == 2 and rows[0][1] == "3/3" and rows[0][-1] == "-DBETTER"
+              and "= selftest  -DTHIRD" in o and rows[1][1] == "1/3" and rows[1][-1] == "-DWORSE", o)
+        check("bakeoff.py: what tells two candidates apart", "s1.s" in o and "s2.s" in o and "s0.s" not in o, o)
+
+    # ---- the count
+    def progress(self):
+        import progress as P
+        main, em = ([(n, x[1]) for n, x in self.src.items() if x[0].name == i] for i in ("main", "em10"))
+        rows = [dict(image=i, addr="0x%x" % f.addr, size=str(f.size), name=n, unit="u", kind="game", dup_of="")
+                for i, fs in (("main", main), ("em10", em)) for n, f in fs]
+        rows += [dict(rows[0], addr="0x1", dup_of="main:" + rows[0]["addr"]), dict(rows[1], addr="0x2", kind="lib"),
+                 dict(rows[1], addr="0x3")]
+        man = {"units": [{"src": "build/selftest/same_main.s", "images": ["main"]},
+                         {"src": "build/selftest/same_em10.s", "images": ["em10"]}]}
+        memo = os.path.join(WORK, "progress.json")
+        for again in (0, 1):
+            done, bad, lost = P.collect(man, True, memo)
+            t, units = P.count(rows, done)
+            size = sum(int(r["size"]) for r in rows[:10])
+            want = "progress: %.3f%% of game code in matching C (%s / %s bytes; 10 / 11 functions)" % (
+                100.0 * size / (size + int(rows[1]["size"])), format(size, ","), format(size + int(rows[1]["size"]), ","))
+            check("progress.py: the line%s" % (" from its cache" if again else ""), P.line(t) == want and not bad and not lost, (P.line(t), want, bad, lost))
+        check("progress.py: assembly never counts", P.collect(man, False, memo)[0] == {})
+        man["units"][0]["src"] = "build/selftest/broken.s"
+        write("broken.s", HEAD + self.src[main[0][0]][2] + [l if "jal" not in l else "    nop" for l in self.src[main[1][0]][2]])
+        done, bad, lost = P.collect(man, True, memo)
+        check("progress.py: a C function that does not match is an error", len(bad) == 1 and main[1][0] in bad[0] and len(done) == 6, bad)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
