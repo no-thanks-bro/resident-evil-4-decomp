@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 1.874% in matching C/C++ (530 functions, 2026-12-22 23:54). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, C12, S1, T1, C6, C13, W1, C7, C4, C8, A1, E1 in lanes 1 to 12. Then
+**Where we are: 2.083% in matching C/C++ (569 functions, 2026-12-23 00:00). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, C12, C2, T1, C6, C13, W1, C7, C4, C8, A1, E1 in lanes 1 to 12. Then
 the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -52,6 +52,12 @@ the open parts of phase 1, more lanes on `em10` when E1 has cut it up, and the o
   against 53,149 `addiu`, 127 of them its line; a named function in em40), `ABSF`, the `abs.s` macro,
   `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
   A seventh needs the user's yes: park the function as matching text and put the question in the report.
+- **Open question to the user (asked 2026-12-23): the compiler's alias rule.** The game's compiler does not have a
+  rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"): plain globals are loaded
+  after member stores. In a test copy without the rule (3 bytes changed) plain source matches in all five places
+  tried and all 652 earlier matches stay. Probably the game had a later SN build; the public collection has none.
+  Choices: a real later build, if the user can provide one; the changed copy, disclosed in the README; or
+  neither. Until then such functions are parked with the words `late load`, and the build uses 1.36 unchanged.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
 ## Approvals by the user
