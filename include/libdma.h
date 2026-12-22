@@ -34,4 +34,12 @@ void sceDmaSendN(sceDmaChan* chan, void* data, int size);
 int sceDmaSync(sceDmaChan* chan, int mode, int timeout);
 }
 
+/* Tags in front of a part of a packet: the data follow (CNT), or lie at adr (REF); qwc is their size in quadwords */
+inline u64 DMA_CNT(u32 qwc) { return (u64)(0x10000000 | qwc); }
+inline u64 DMA_REF(u32 qwc, u32 adr) { return (u64)(0x30000000 | qwc) | ((u64)(adr & 0x0FFFFFFF) << 32); }
+
+/* Codes for the interface to the vector unit: wait until it is ready, pass qwc quadwords on to the graphics synthesizer */
+#define VIF_FLUSHE 0x10000000
+#define VIF_DIRECT(qwc) (0x50000000 | (qwc))
+
 #endif

@@ -93,6 +93,17 @@ struct sceGsClear {
 #define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv)                                                      \
     ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | ((u64)(minv) << 24) |              \
      ((u64)(maxv) << 34))
+#define SCE_GS_SET_TEXA(ta0, aem, ta1) ((u64)(ta0) | ((u64)(aem) << 15) | ((u64)(ta1) << 32))
+#define SCE_GS_SET_BITBLTBUF(sbp, sbw, spsm, dbp, dbw, dpsm)                                                    \
+    ((u64)(sbp) | ((u64)(sbw) << 16) | ((u64)(spsm) << 24) | ((u64)(dbp) << 32) | ((u64)(dbw) << 48) |              \
+     ((u64)(dpsm) << 56))
+#define SCE_GS_SET_TRXPOS(ssax, ssay, dsax, dsay, dir)                                                          \
+    ((u64)(ssax) | ((u64)(ssay) << 16) | ((u64)(dsax) << 32) | ((u64)(dsay) << 48) | ((u64)(dir) << 59))
+#define SCE_GS_SET_TRXREG(rrw, rrh) ((u64)(rrw) | ((u64)(rrh) << 32))
+#define SCE_GS_SET_TRXDIR(xdr) ((u64)(xdr))
+#define SCE_GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg)                                                       \
+    ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(pre) << 46) | ((u64)(prim) << 47) | ((u64)(flg) << 58) |            \
+     ((u64)(nreg) << 60))
 #define SCE_GS_SET_SCISSOR(scax0, scax1, scay0, scay1)                                                          \
     ((u64)(scax0) | ((u64)(scax1) << 16) | ((u64)(scay0) << 32) | ((u64)(scay1) << 48))
 #define SCE_GS_SET_ALPHA(a, b, c, d, fix)                                                                       \
@@ -116,6 +127,7 @@ struct sceGsClear {
 #define SCE_GS_XYZ3 0x0D
 #define SCE_GS_TEX1_2 0x15
 #define SCE_GS_XYOFFSET_2 0x19
+#define SCE_GS_TEXA 0x3B
 #define SCE_GS_TEXFLUSH 0x3F
 #define SCE_GS_SCISSOR_2 0x41
 #define SCE_GS_ALPHA_1 0x42
@@ -126,6 +138,14 @@ struct sceGsClear {
 #define SCE_GS_FRAME_1 0x4C
 #define SCE_GS_FRAME_2 0x4D
 #define SCE_GS_ZBUF_2 0x4F
+#define SCE_GS_BITBLTBUF 0x50
+#define SCE_GS_TRXPOS 0x51
+#define SCE_GS_TRXREG 0x52
+#define SCE_GS_TRXDIR 0x53
+
+/* Formats of a pixel */
+#define SCE_GS_PSMCT16S 0x0A
+#define SCE_GS_PSMT8H 0x1B
 
 extern "C" {
 void sceGsResetPath();
