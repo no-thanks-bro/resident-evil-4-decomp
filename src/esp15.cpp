@@ -2,7 +2,6 @@
 #include "eff_sys.h"
 #include "esp_sub.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light.h"
 #include "math.h"
 #include "new.h"
@@ -109,4 +108,27 @@ void cEsp15::move()
     }
 }
 
-INCLUDE_ASM(SetFreeWork__6cEsp15P10cEspSeqTblPUi);
+int cEsp15::SetFreeWork(cEspSeqTbl* tbl, u32* seed)
+{
+    ESP15_WORK* wk = &work;
+
+    fade_start = tbl->prm[0] * 10;
+    fade_end = tbl->prm[1] * 10;
+    wk->fade = tbl->prm[2] / 100.0f;
+    if (wk->fade > 1.0f) {
+        wk->fade = 1.0f;
+    }
+    wk->fade = 1.0f - wk->fade;
+    wk->stop_time = tbl->prm[3];
+    wk->range = tbl->pos_rand.z;
+    pos.x += wk->range * fRandSeed1_1(seed);
+    pos.y += wk->range * fRandSeed1_1(seed);
+    pos.z += wk->range * fRandSeed1_1(seed);
+    wk->a = a;
+    wk->floor = tbl->prm_vec[0].x;
+    if (STA_CK(STATUS_FLAG_26)) {
+        a = 0.0f;
+        wk->stop_count = wk->stop_time;
+    }
+    return 1;
+}
