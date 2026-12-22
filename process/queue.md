@@ -11,10 +11,11 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F2 | lane 2 | - | the compiler and its flags |
 | F3 | done | - | split and byte-identical rebuild of the boot ELF |
 | F4 | lane 4 | F3 | the modules: split and byte-identical rebuild |
-| F5 | lane 1 | F1 | `card.py`: everything about a function in one call |
+| F5 | done | F1 | `card.py`: everything about a function in one call |
 | F6 | lane 3 | F2, F3, F5 | C in the build; pilot of one plain unit |
 | F7 | open | F6 | pilot of one C++ unit with virtual functions and static objects |
 | F8 | open | F4, F6 | pilot of one module and its near-copies |
+| F9 | lane 1 | F2 | how the vector-unit code was written |
 
 F1, F2 and F3 start together (three lanes). The checks themselves are still being finished in this
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
@@ -40,12 +41,6 @@ an object. All 135 byte-identical in `build/out/modules/`. Find out which module
 built with other defines and write the groups to `config/modules.csv`.
 Done: `tools/verify.sh --clean` passes for all 136 files.
 
-### Part F5: card.py
-`tools/card.py FUNC`: size, unit, class and signature; asm; m2c draft; callees with their
-declarations from `include/`; data and strings it uses; callers; the three nearest finished
-functions **with their source**; a parked version's head comment. One call, under 400 lines of
-output, `--skip` for parts. Measure it on five functions: under 5 seconds a call.
-
 ### Part F6: C in the build, pilot of one plain unit
 `INCLUDE_ASM` for functions not written yet (empty under `-DSKIP_ASM`), C units in `configure.py`,
 `build/manifest.json` for `tools/progress.py` (format: `process/notes/setup_tools_harness.md`), `tools/verify.sh` complete. Then match one plain unit of 15–30 small
@@ -60,9 +55,23 @@ pattern into `process/guide.md` as the model for all later units.
 ### Part F8: pilot of a module
 One small module (`wep…` or `pl…`) completely, then its near-copies from the same source.
 
+### Part F9: how the vector-unit code was written
+18% of the game's bytes use vector-unit (VU0 macro mode) or 128-bit instructions, which this compiler
+does not produce from plain C++. Find out what the source looked like: sort all such places in the boot
+ELF and the modules by their instruction sequence (registers and offsets as wildcards) and find the
+recurring blocks = inline helpers of a math header. For each: name (from the symbol table or the plain
+meaning), signature, operands, which units use it, how often. Prove the form by matching at least ten
+functions of different units that contain them, ordinary C++ around the helpers.
+The rule: `asm` statements are allowed only for instructions the compiler cannot produce, inside a small
+named inline function of one shared math header, with C++ operands. Ordinary code around them is C++. A
+function that is as a whole such a block (`PSMTXConcat` and its like) is written that way too, but is
+listed apart, so that its number and bytes can be reported. `tools/check_rules.py` enforces exactly this.
+Done: the header, the rule in the checker, the list with counts, a section in `process/guide.md`; what
+share of the 18% the found helpers explain, and what is left.
+
 ## Gate before the mass work
 
-All of F1–F8 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
+All of F1–F9 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
 landed at the same time without trouble. Then `process/playbook.md` §3: go up to 8 lanes.
 
 ## Phase 1 and later

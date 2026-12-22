@@ -1,7 +1,7 @@
 # State
 
-**Where we are: set up, nothing decompiled yet (0%). F1 and F3 done. Running:
-phase 0 of `process/queue.md`, parts F5, F2, F6 and F4 in lanes 1 to 4.**
+**Where we are: set up, nothing decompiled yet (0%). F1, F3 and F5 done.
+Running: phase 0 of `process/queue.md`, parts F9, F2, F6 and F4 in lanes 1 to 4.**
 
 ## What is known (measured during the set-up, December 2026)
 
