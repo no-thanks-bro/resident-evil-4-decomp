@@ -2,7 +2,7 @@
 """The build's own copy of the source: brings it up to date and runs a command in it.
 
     python3 tools/tree.py CMD [args...]       in the container; tools/dk.sh does it for `ninja`
-    python3 tools/tree.py --clean CMD ...     from an empty build/
+    python3 tools/tree.py --clean CMD ...     from an empty build/ and asm/
 
 /work is a shared folder: one look at a file takes 2 to 15 ms there and a build needs thousands.
 So the build works in build/tree/, which is on the container's own disk:
@@ -164,7 +164,7 @@ def run(cmd, clean=False):
     lock()
     tools, stamp = container(), os.path.join(tree, '.container')
     if clean or read(stamp) not in (None, tools):           # ninja cannot see that the container is another one
-        for e in os.scandir(os.path.join(ROOT, 'build')):
+        for e in [e for d in ('build', 'asm') for e in os.scandir(os.path.join(ROOT, d))]:
             shutil.rmtree(e.path) if e.is_dir(follow_symlinks=False) else os.remove(e.path)
     sync(ROOT, tree)
     put(stamp, tools)

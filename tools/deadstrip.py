@@ -437,9 +437,8 @@ def main():
     for t in notes:
         if a.v or t.startswith('WRONG'):
             print('deadstrip: %s: %s' % (who, t), file=sys.stderr)
-    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-    with open(a.out, 'wb') as f:
-        f.write(new)
+    import image
+    image.save(a.out, new)
     return 0
 
 

@@ -121,6 +121,7 @@ def main():
     code = Functions(image, objcmp, wall)
     code.run(try_, cc)
     copy_of_the_source()
+    saving()
     build()
     print("%d checks, %d failed, %.1f s" % (sum(COUNT), COUNT[1], time.time() - t0))
     print("SELFTEST FAILED" if COUNT[1] else "SELFTEST OK")
@@ -182,6 +183,18 @@ def copy_of_the_source():
         check("tree.py: a wrong file of the disc is an error", False)
     except SystemExit as e:
         check("tree.py: a wrong file of the disc is an error", "disc/G" in str(e), e)
+
+
+def saving():
+    """tools/image.py: save() writes when, and only when, the content is another."""
+    import image
+    p = os.path.join(WORK, "saved")
+    t = put(WORK, "saved", "one").st_mtime_ns
+    image.save(p, "one")
+    check("image.save: the same content leaves the file", os.stat(p).st_mtime_ns == t)
+    os.utime(p, ns=(1, 1))
+    image.save(p, b"two")
+    check("image.save: another content of the same length", open(p).read() == "two" and os.stat(p).st_mtime_ns > 1)
 
 
 def build():

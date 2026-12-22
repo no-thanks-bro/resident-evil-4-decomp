@@ -196,10 +196,8 @@ class Split:
                 body = ['.set noat', '.set noreorder'] + self.code(a, b) if s == '.text' else self.data(a, b, s in mb.NOBITS)
                 p = os.path.join(im.ROOT, mb.asm_file(m.name, u, s))
                 new.add(os.path.basename(p))
-                with open(p, 'w', encoding='utf-8', newline='\n') as f:
-                    f.write('\n'.join(head + body) + '\n')
-        with open(os.path.join(d, 'symbols.txt'), 'w', encoding='utf-8', newline='\n') as f:
-            f.write('elf %s\n' % m.header['elf_name'] + ''.join('%s\n' % s.name for s in m.symbols[1:]))
+                im.save(p, '\n'.join(head + body) + '\n')
+        im.save(os.path.join(d, 'symbols.txt'), 'elf %s\n' % m.header['elf_name'] + ''.join('%s\n' % s.name for s in m.symbols[1:]))
         for n in os.listdir(d):
             if n not in new:
                 os.remove(os.path.join(d, n))

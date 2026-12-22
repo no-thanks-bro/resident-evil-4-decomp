@@ -31,12 +31,14 @@ LD = 'mips-ps2-decompals-ld -EL -q --unresolved-symbols=ignore-all --no-warn-mis
 RULES = '''
 rule modsplit
   command = python3 tools/modsplit.py $module
+  restat = 1
   description = split $module
 rule modld
   command = %s -T $script -Map $map -o $out $in
   description = ld $out
 rule mkrel
   command = python3 tools/mkrel.py $in -o $out
+  restat = 1
   description = $out
 rule modcc
   command = python3 tools/cc.py $in --image $module -o $out --dep $out.d
@@ -46,6 +48,7 @@ rule modcc
   description = cc $in for $module
 rule modstrip
   command = python3 tools/deadstrip.py $in --module $module --unit $unit $partial -o $out
+  restat = 1
   description = deadstrip $unit of $module
 rule install
   command = cp $in $out

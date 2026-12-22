@@ -233,7 +233,7 @@ def split(force=False):
     import yaml
     shutil.rmtree(TMP, ignore_errors=True)
     os.makedirs(TMP)
-    for n in os.listdir(ASM):                       # asm/ itself is a mounted volume
+    for n in set(os.listdir(ASM)) - {'modules'}:    # asm/ itself is a mounted volume; modules/ is of tools/modsplit.py
         p = os.path.join(ASM, n)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
     m = im.load('main')

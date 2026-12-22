@@ -662,6 +662,19 @@ def own_hash():
         return hashlib.sha1(f.read()).hexdigest()
 
 
+def save(path, data):
+    """Write a file of the build. The same content leaves it untouched, so that ninja does not go on from there."""
+    if isinstance(data, str):
+        data = data.encode('utf-8')
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            if f.read() == data:
+                return
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(data)
+
+
 def cached(name):
     """Is there a parsed image in the cache (current or not)?"""
     return os.path.exists(os.path.join(CACHE, name + '.pkl'))

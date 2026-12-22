@@ -20,7 +20,7 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from image import branch_target  # noqa: E402
+from image import branch_target, save  # noqa: E402
 
 R32, R26, HI16, LO16, PC16 = 2, 4, 5, 6, 10
 STEP_TYPE = {LO16: 0, HI16: 1, R26: 2, R32: 3}
@@ -257,5 +257,4 @@ if __name__ == '__main__':
         print(__doc__)
         sys.exit(len(sys.argv) > 1 and sys.argv[1] not in ('-h', '--help'))
     data = make(*sys.argv[1:4])
-    with open(sys.argv[5], 'wb') as f:
-        f.write(data)
+    save(sys.argv[5], data)

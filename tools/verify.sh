@@ -2,7 +2,7 @@
 # The full check of this checkout. Exit 0 only when everything holds.
 #
 #   tools/verify.sh            incremental: rules, configure, build, hashes, every C function
-#   tools/verify.sh --clean    the same from an empty build/ (checkpoints, and the final proof)
+#   tools/verify.sh --clean    the same from an empty build/ and asm/ (checkpoints, and the final proof)
 #
 # Prints "progress: ..." (from the build) and, last, "VERIFY PASS - files: <n> of 136 identical, ..."
 # (which says what is not rebuilt yet) or "VERIFY FAIL - <why>".
@@ -29,17 +29,29 @@ if [ "${1:-}" != --inside ]; then
 fi
 
 [ "$(pwd -P)" = /work/build/tree ] || fail "--inside is only for this script itself"
-t0=$(date +%s)
+t0=$EPOCHREALTIME; t1=$t0; took=""
+lap() { local t=$EPOCHREALTIME; took="$took $1 $(( (${t/./} - ${t1/./}) / 100000 ))"; t1=$t; }     # in tenths of a second
 python3 tools/check_rules.py || fail "code rules (see above)"
+lap rules
 # The outputs go first: a link that fails must never leave an old, good file to be hashed.
 rm -rf build/out || fail "could not empty build/out"
+if [ ! -e build/split/stamp ]; then      # from nothing: the modules do not have to wait for the assembly of the main program
+    { python3 configure.py --modules && nice -n 15 ninja -k 20 -f build/modules.ninja; } >build/modules.log 2>&1 & modules=$!
+    python3 tools/split.py || fail "tools/split.py"
+    wait $modules || { grep -v '^\[' build/modules.log | tail -60; fail "the build of the modules"; }
+    lap from_nothing
+fi
 python3 configure.py || fail "configure.py"
+lap configure
 ninja -k 20 >build/ninja.log 2>&1 || { grep -v '^\[' build/ninja.log | tail -60; fail "the build"; }
 tail -1 build/ninja.log
+lap build
 # build/out/ mirrors disc/: every file listed in config/checksums.sha1 is hashed; the ones that cannot be
 # rebuilt yet are in config/not_rebuilt.txt and are named on the last line, never passed over silently.
 files="$(python3 tools/check_files.py)" || { echo "$files"; fail "a rebuilt file differs from the game's or is missing"; }
 files="$(echo "$files" | tail -1)"
+lap hashes
 python3 tools/progress.py || fail "tools/progress.py (a function counted as C does not match, or the count is broken)"
-echo "timing: $(( $(date +%s) - t0 )) s"
+lap functions; t1=$t0; sum="$took"; took=""; lap all
+echo "timing in tenths of a second:$took =$sum"
 echo "VERIFY PASS - $files"

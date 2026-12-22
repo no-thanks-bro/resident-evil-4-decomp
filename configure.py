@@ -12,6 +12,8 @@ One object per source file of the game (config/units.csv, in link order):
   else its assembly in asm/, which tools/split.py makes from the disc.
 The linker script gives every unit its original address in every section, so that a unit of the
 wrong size shows up at its own place and does not move the others.
+With --modules only the part of the modules is written, build/modules.ninja. It does not need the assembly of the
+main program, so tools/verify.sh builds it while a new asm/ is made.
 The loadable modules (disc/modules/*.rel) are built the same way by tools/modbuild.py.
 """
 import concurrent.futures as cf
@@ -50,6 +52,7 @@ rule cc
   description = cc $in
 rule deadstrip
   command = python3 tools/deadstrip.py $in --unit $unit $partial -o $out
+  restat = 1
   description = deadstrip $unit
 rule ld
   command = %s -T $script -Map $map -o $out
@@ -153,13 +156,17 @@ def parse(name):
 
 def main():
     if not tree.inside():
-        tree.run(['python3', 'configure.py'])
-    split.split()
+        tree.run(['python3', 'configure.py'] + sys.argv[1:])
     with cf.ProcessPoolExecutor(8) as ex:           # the parsed images, where build/image_cache lacks them
         list(ex.map(parse, [n for n in im.names() if not im.cached(n)]))
+    needs = 'build cc_needs: phony tools/cc.py tools/ps2as.py config/compiler.json config/functions.csv ' + ' '.join(
+        f for c in tree.compilers(ROOT) for f in tree.listing(ROOT, 'tools/compilers/' + c))
+    if '--modules' in sys.argv:
+        write('build/modules.ninja', '\n'.join([RULES, needs] + modbuild.ninja(write, [])) + '\n')
+        return
+    split.split()
     m, table = im.load('main'), split.units()
-    n = [RULES, 'build cc_needs: phony tools/cc.py tools/ps2as.py config/compiler.json config/functions.csv ' + ' '.join(
-        f for c in tree.compilers(ROOT) for f in tree.listing(ROOT, 'tools/compilers/' + c))]
+    n = [RULES, needs]
     objs, data, manifest = {}, {}, []       # data: units whose data comes from the game's file
     for u, d in table:
         src = source(u)
