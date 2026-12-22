@@ -12,6 +12,6 @@ public:
     virtual void move();
 };
 
-int setItemObj(u32, u32, const tagVec&, const tagVec&);
+cItemObj* setItemObj(u32, u32, const tagVec&, const tagVec&);
 
 #endif
