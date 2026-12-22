@@ -11,6 +11,7 @@
 #include "pl_wep.h"
 #include "ps2mtx.h"
 #include "ps2snd.h"
+#include "roomdata.h"
 #include "sub.h"
 #include "vu0math.h"
 

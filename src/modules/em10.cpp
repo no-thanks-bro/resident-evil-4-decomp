@@ -1,5 +1,6 @@
 #include "include_asm.h"
 #include "flag.h"
+#include "global.h"
 #include "vu0math.h"
 #include "em10.h"
 #include "atari.h"
@@ -16,7 +17,6 @@
 #include "est.h"
 #include "EtcModel.h"
 #include "game.h"
-#include "global.h"
 #include "math.h"
 #include "motion.h"
 #include "obj.h"
@@ -31,6 +31,7 @@
 #include "rnd.h"
 #include "ps2mtx.h"
 #include "rnd.h"
+#include "roomdata.h"
 #include "route.h"
 #include "sub.h"
 
@@ -854,11 +855,941 @@ void Em10DmgSet_00(cEm10* em)
     em->r_no[3] = 1;
 }
 
-INCLUDE_ASM(Em10DmgSet_01__FP5cEm10);
+void Em10DmgSet_01(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
 
-INCLUDE_ASM(Em10DmgSet_02__FP5cEm10);
+    em->dmg_info.time = 1;
+    yarare = em->dmg_info.yarare;
+    if ((yarare->field_0x2e == 5 || yarare->field_0x2e == 0x25) && wk->parasite) {
+        SndCall(8, 0x83, &em->pos, em->id, 0, em);
+    } else if (Em10HeadShotCk(em, yarare->field_0x2e)) {
+        SndCall(8, 0xD, &em->pos, em->id, 0, em);
+    } else {
+        SndCall(8, 0xC, &em->pos, em->id, 0, em);
+    }
+    int react = 1;
+    if (Em10HeadShotCk(em, yarare->field_0x2e)) {
+        react = 0;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        if (Rnd() & 3) {
+            react = 0;
+        }
+    }
+    if (wk->field_0x3c6 != 0) {
+        wk->field_0x390 = 0x78;
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xB;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x4000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && em->dmg_info.kind != 0x10) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+            if (wk->wep_type == 4 || wk->parasite || wk->parasite_em) {
+                if (wk->field_0x3f0) {
+                    wk->field_0x3f0--;
+                    return;
+                }
+                wk->field_0x3f0 = Rnd() % 3 + 2;
+            }
+        }
+        if (react) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0xC;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x20000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && em->dmg_info.kind != 0x10) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+            if (wk->wep_type == 4 || wk->parasite || wk->parasite_em) {
+                if (wk->field_0x3f0) {
+                    wk->field_0x3f0--;
+                    return;
+                }
+                wk->field_0x3f0 = Rnd() % 3 + 2;
+            }
+        }
+        if (react) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 5;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x10000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && em->dmg_info.kind != 0x10) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+            if (wk->wep_type == 4 || wk->parasite || wk->parasite_em) {
+                if (wk->field_0x3f0) {
+                    wk->field_0x3f0--;
+                    return;
+                }
+                wk->field_0x3f0 = Rnd() % 3 + 2;
+            }
+        }
+        if (react) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 6;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x10000000) {
+        Em10BloodSet(em, 0);
+        if (em->hp <= 0) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else if (em->field_0x11d == 0x16) {
+            return;
+        }
+        return;
+    }
+    if (wk->flag & 0x100000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && em->dmg_info.kind != 0x10) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+        }
+        if (react) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x40000000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && em->dmg_info.kind != 0x10) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+            if (wk->wep_type == 4 || wk->parasite || wk->parasite_em) {
+                if (wk->field_0x3f0) {
+                    wk->field_0x3f0--;
+                    return;
+                }
+                wk->field_0x3f0 = Rnd() % 3 + 2;
+            }
+        }
+        if (react) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 8;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (Em10HeadBreakCk(em)) {
+        return;
+    }
+    if (em->hp <= 0) {
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        Em10MercPointSet(em);
+        if (em->field_0x11d == 0xA || em->field_0x11d == 0xD || em->field_0x11d == 2 || em->field_0x11d == 0x16) {
+            Em10BloodSet(em, 0);
+            em->r_no[0] = 3;
+            em->r_no[1] = 2;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x10) {
+            if (yarare->field_0x2e == 5 && em->dmg_info.kind != 0x10) {
+                Em10HeadBreak(em, 1, 0);
+                GameAddPoint(LVADD_9);
+            } else {
+                Em10BloodSet(em, 0);
+            }
+            em->r_no[0] = 3;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x40) {
+            if (yarare->field_0x2e == 0x13 || yarare->field_0x2e == 0x17 || yarare->field_0x2e == 0x14 || yarare->field_0x2e == 0x18) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 3;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return;
+            }
+        }
+        if (Em10DownAngSet(em)) {
+            Em10BloodSet(em, 0);
+            return;
+        }
+        if (yarare->field_0x2e == 5 && em->dmg_info.kind != 0x10) {
+            Em10HeadBreak(em, 0, 0);
+            GameAddPoint(LVADD_9);
+            if (Rnd() % 3 == 0 || !Em10EyeEffCk(em)) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 4;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return;
+            }
+            if (em->r_no[0] == 1) {
+                if (em->r_no[1] == 0x10 || em->r_no[1] == 0x39 || em->r_no[1] == 0x33) {
+                    if ((wk->flag & 0x80) && Em10EyeEffCk(em) && wk->wep_type != 4) {
+                        if ((pG->stage == 1 && pG->room == 0) || em->field_0x4bd == 0x19) {
+                            em->r_no[0] = 2;
+                            em->r_no[1] = 9;
+                            em->r_no[2] = 0;
+                            em->r_no[3] = 0;
+                        }
+                        if ((Rnd() & 0xF) == 5) {
+                            wk->field_0x3f6 = 0x5A;
+                            em->hp = 1;
+                        }
+                        return;
+                    }
+                }
+            }
+            em->r_no[0] = 2;
+            em->r_no[1] = 9;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (yarare->field_0x2e == 8 || yarare->field_0x2e == 0xE) {
+            if (Rnd() % 3) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 4;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                STA_ON(STATUS_FLAG_2E);
+                return;
+            }
+        }
+        em->r_no[0] = 3;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        Em10BloodSet(em, 0);
+        return;
+    }
+    if (wk->flag & 8) {
+        wk->field_0x3be = 0;
+        Em10BloodSet(em, 0);
+        return;
+    }
+    if (wk->flag & 0x10) {
+        wk->field_0x3be = 0;
+        Em10BloodSet(em, 0);
+        if (react) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0xA;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    Em10BloodSet(em, 0);
+    if (Em10DownAngSet(em)) {
+        return;
+    }
+    if (em->field_0x11d == 6) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->field_0x11d == 2) {
+        switch (em->dmg_info.kind) {
+        default:
+            if (yarare->field_0x2e == 5) {
+                if (Rnd() % 10 == 0) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 1;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+            }
+            return;
+        case 9:
+        case 0xA:
+            if (yarare->field_0x2e == 5) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 1;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return;
+            }
+            if (Rnd() % 10 >= 5) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 0x11;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                return;
+            }
+            return;
+        }
+    }
+    if (yarare->field_0x2e == 5 && !wk->shield) {
+        if (wk->wep_type == 4) {
+            if (wk->field_0x3f0) {
+                wk->field_0x3f0--;
+                return;
+            }
+            wk->field_0x3f0 = Rnd() % 3 + 2;
+        }
+        if (react) {
+            if (wk->parasite && wk->field_0x3fb == 1) {
+                if (Rnd() & 3) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 0;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                }
+                return;
+            }
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (yarare->field_0x2e == 0x25) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xF;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x40) {
+        if (wk->wep_type == 4 || wk->parasite || wk->parasite_em) {
+            if (wk->field_0x3f0) {
+                wk->field_0x3f0--;
+                return;
+            }
+            wk->field_0x3f0 = Rnd() % 3 + 2;
+        }
+        if (react) {
+            if (yarare->field_0x2e == 0x13 || yarare->field_0x2e == 0x17 || yarare->field_0x2e == 0x14 || yarare->field_0x2e == 0x18) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 3;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            } else {
+                em->r_no[0] = 2;
+                em->r_no[1] = 2;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+        }
+        return;
+    }
+    if (em->dmg_info.kind == 0x10 && pG->field_0x7eea != 4) {
+        if (Rnd() % 3 == 0) {
+            return;
+        }
+        if (!react) {
+            return;
+        }
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        return;
+    }
+    if (wk->wep_type == 4 || wk->parasite || wk->parasite_em) {
+        if (wk->field_0x3f0) {
+            wk->field_0x3f0--;
+            return;
+        }
+        wk->field_0x3f0 = Rnd() % 3 + 2;
+    }
+    if (em->field_0x11d == 0x16) {
+        return;
+    }
+    if (react) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+    }
+    return;
+}
 
-INCLUDE_ASM(Em10DmgSet_03__FP5cEm10);
+void Em10DmgSet_02(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare = em->dmg_info.yarare;
+
+    em->dmg_info.time = 1;
+    u8 near = 0;
+    if (yarare->field_0x30 < 36000000.0f) {
+        near = 1;
+    }
+    int react = 1;
+    if (Em10HeadShotCk(em, yarare->field_0x2e)) {
+        react = 0;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD || em->field_0x11d == 2 || em->field_0x11d == 0x16) {
+        if (Rnd() & 3) {
+            react = 0;
+        }
+    }
+    if ((yarare->field_0x2e == 5 || yarare->field_0x2e == 0x25) && wk->parasite) {
+        SndCall(8, 0x83, &em->pos, em->id, 0, em);
+    } else if (Em10HeadShotCk(em, yarare->field_0x2e)) {
+        SndCall(8, 0xD, &em->pos, em->id, 0, em);
+    } else if (near) {
+        SndCall(8, 0x7A, &em->pos, em->id, 0, em);
+    } else {
+        SndCall(8, 0xC, &em->pos, em->id, 0, em);
+    }
+    if (wk->field_0x3c6 != 0) {
+        wk->field_0x390 = 0x78;
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xB;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x4000) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xC;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x20000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, near);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, near);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000000) {
+        Em10BloodSet(em, 0);
+        if (em->hp <= 0) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else if (em->field_0x11d == 0x16) {
+            return;
+        }
+        return;
+    }
+    if (wk->flag & 0x100000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, near);
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x40000000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, near);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 8;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (Em10HeadBreakCk(em)) {
+        return;
+    }
+    if (em->hp <= 0) {
+        Em10BloodSet(em, near);
+        if (em->field_0x11d == 0xA || em->field_0x11d == 0xD || em->field_0x11d == 2 || em->field_0x11d == 0x16) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 2;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 0x10) {
+            if (yarare->field_0x2e == 5 && near) {
+                Em10HeadBreak(em, 1, 0);
+                GameAddPoint(LVADD_9);
+            } else {
+                Em10BloodSet(em, near);
+            }
+            em->r_no[0] = 3;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (yarare->field_0x2e == 5 && near) {
+            Em10HeadBreak(em, 0, 0);
+            GameAddPoint(LVADD_9);
+            if (em->r_no[0] == 1) {
+                if (em->r_no[1] == 0x10 || em->r_no[1] == 0x39 || em->r_no[1] == 0x33) {
+                    if ((wk->flag & 0x80) && Em10EyeEffCk(em) && wk->wep_type != 4) {
+                        if ((pG->stage == 1 && pG->room == 0) || em->field_0x4bd == 0x19) {
+                            em->r_no[0] = 2;
+                            em->r_no[1] = 4;
+                            em->r_no[2] = 0;
+                            em->r_no[3] = 0;
+                        }
+                        if ((Rnd() & 0xF) == 5) {
+                            wk->field_0x3f6 = 0x5A;
+                            em->hp = 1;
+                        }
+                        return;
+                    }
+                }
+            }
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        Em10BloodSet(em, near);
+        if (Em10DownAngSet(em)) {
+            return;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 8) {
+        wk->field_0x3be = 0;
+        Em10BloodSet(em, near);
+        return;
+    }
+    if (wk->flag & 0x10) {
+        wk->field_0x3be = 0;
+        Em10BloodSet(em, near);
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xA;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->shield) {
+        Em10BloodSet(em, near);
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    Em10BloodSet(em, near);
+    if (Em10DownAngSet(em)) {
+        return;
+    }
+    if (yarare->field_0x2e == 0x25) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xF;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (near && em->field_0x11d == 2) {
+        if (yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (Rnd() % 10 >= 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0x11;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD || em->field_0x11d == 2) {
+        return;
+    }
+    if (near) {
+        if (em->field_0x11d == 0x16) {
+            if (Rnd() % 10 >= 5 || yarare->field_0x2e == 5) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+            return;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->field_0x11d == 0x16) {
+        return;
+    }
+    if (wk->flag & 0x40) {
+        if (yarare->field_0x2e == 0x13 || yarare->field_0x2e == 0x17 || yarare->field_0x2e == 0x14 || yarare->field_0x2e == 0x18) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 3;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else {
+            em->r_no[0] = 2;
+            em->r_no[1] = 2;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    em->r_no[0] = 2;
+    em->r_no[1] = 0;
+    em->r_no[2] = 0;
+    em->r_no[3] = 0;
+    return;
+}
+
+void Em10DmgSet_03(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare = em->dmg_info.yarare;
+    int burst = 0;
+
+    switch (em->dmg_info.kind) {
+    default:
+        burst = 0;
+        em->dmg_info.set(0, 5);
+        break;
+    case 0xD:
+    case 0x12:
+    case 0x13:
+    case 0x29:
+    case 0x2D:
+        burst = 1;
+        em->dmg_info.set(0, 0x1E);
+        break;
+    }
+    if (em->dmg_info.kind == 0x2D) {
+        em->hp = 0;
+        em->r_no[0] = 3;
+        em->r_no[1] = 5;
+        em->r_no[2] = 0;
+        em->r_no[3] = 2;
+        return;
+    }
+    cParts* parts = em->getPartsPtr(yarare->field_0x2e - 1);
+    if ((yarare->field_0x2e == 5 || yarare->field_0x2e == 0x25) && wk->parasite) {
+        SndCall(8, 0x83, &parts->world, em->id, 0, em);
+    } else if (Em10HeadShotCk(em, yarare->field_0x2e)) {
+        SndCall(8, 0xD, &parts->world, em->id, 0, em);
+    } else if (em->dmg_info.kind == 0x1C) {
+        SndCall(8, 0x81, &parts->world, em->id, 0, em);
+    } else {
+        SndCall(8, 0xC, &parts->world, em->id, 0, em);
+    }
+    if (wk->wep_type == 9) {
+        switch (em->dmg_info.kind) {
+        default:
+            break;
+        case 0xD:
+        case 0x12:
+        case 0x13:
+        case 0x29:
+            em->hp = 0;
+            em->r_no[0] = 3;
+            em->r_no[1] = 5;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+    }
+    if (wk->field_0x3c6 != 0) {
+        wk->field_0x390 = 0x78;
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xB;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x4000) {
+        Em10BloodSet(em, 0);
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xC;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x20000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && !burst) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && !burst) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x10000000) {
+        Em10BloodSet(em, 0);
+        if (em->hp <= 0) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x100000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && !burst) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x40000000) {
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && !burst) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+            if (em->field_0x11d == 0x16) {
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 8;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (!burst && Em10HeadBreakCk(em)) {
+        return;
+    }
+    if (em->hp <= 0) {
+        if (em->field_0x11d == 0xA || em->field_0x11d == 0xD || em->field_0x11d == 2) {
+            Em10BloodSet(em, 0);
+            em->r_no[0] = 3;
+            em->r_no[1] = 2;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (yarare->field_0x30 < 1000000.0f && wk->wep_type != 4 && em->field_0x11d != 0xA && em->field_0x11d != 0xD && pG->room_no != 0x100 &&
+            em->field_0x4bd != 0x39 && em->field_0x11d != 0x1A && em->field_0x11d != 2) {
+            switch (em->dmg_info.kind) {
+            case 0xD:
+            case 0x13:
+            case 0x29:
+                em->r_no[0] = 3;
+                em->r_no[1] = 5;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                return;
+            }
+        }
+        if (em->hp <= 0 && yarare->field_0x2e == 5 && !burst) {
+            Em10HeadBreak(em, 1, 0);
+            GameAddPoint(LVADD_9);
+        } else {
+            Em10BloodSet(em, 0);
+        }
+        if (pG->room_no == 0x513 && wk->wep_type != 4 && em->field_0x11d != 0xA && em->field_0x11d != 0xD && pG->room_no != 0x100 &&
+            em->field_0x4bd != 0x39 && em->field_0x11d != 0x1A && em->field_0x11d != 2) {
+            switch (em->dmg_info.kind) {
+            case 0xD:
+                em->r_no[0] = 3;
+                em->r_no[1] = 5;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                return;
+            }
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 8) {
+        wk->field_0x3be = 0;
+        Em10BloodSet(em, 0);
+        return;
+    }
+    if (wk->flag & 0x10) {
+        wk->field_0x3be = 0;
+        Em10BloodSet(em, 0);
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xA;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (yarare->field_0x2e == 0x25) {
+        Em10BloodSet(em, 0);
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xF;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        Em10BloodSet(em, 0);
+        em->r_no[0] = 2;
+        em->r_no[1] = 0xE;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if ((em->dmg_info.kind != 0x13 || em->dmg_info.kind != 0x29) && em->field_0x11d == 2) {
+        Em10BloodSet(em, 0);
+        if (yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        em->r_no[0] = 2;
+        em->r_no[1] = 0x11;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->field_0x11d == 0x16) {
+        Em10BloodSet(em, 0);
+        if (Rnd() % 10 >= 5 || yarare->field_0x2e == 5) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (em->dmg_info.kind == 0x1C) {
+        Em10BloodSet(em, 0);
+        if (yarare->field_0x2e == 5 && !wk->shield) {
+            if (wk->parasite && wk->field_0x3fb == 1) {
+                if (Rnd() & 3) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 4;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                }
+                return;
+            }
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (yarare->field_0x2e == 0x13 || yarare->field_0x2e == 0x17 || yarare->field_0x2e == 0x14 || yarare->field_0x2e == 0x18) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+    }
+    Em10BloodSet(em, 0);
+    em->r_no[0] = 2;
+    em->r_no[1] = 4;
+    em->r_no[2] = 0;
+    em->r_no[3] = 0;
+}
 
 void Em10DmgSet_04(cEm10* em)
 {
@@ -9364,7 +10295,6 @@ INCLUDE_ASM(SetLightIgnore__11cModelStatei);
 
 INCLUDE_ASM(SYS_CK__F11SYSTEM_FLAG);
 
-INCLUDE_ASM(STA_ON__F11STATUS_FLAG);
 
 INCLUDE_ASM(STA_CK__F11STATUS_FLAG);
 
@@ -9386,7 +10316,6 @@ INCLUDE_ASM(getActiveWork__t8cManager1Z4cObj);
 
 INCLUDE_ASM(getNext__t8cManager1Z4cObjP4cObj);
 
-INCLUDE_ASM(Flg_on__FPUiUi);
 
 INCLUDE_ASM(Flg_off__FPUiUi);
 

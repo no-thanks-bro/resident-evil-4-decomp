@@ -361,8 +361,6 @@ extern GLOBAL_WORK* pG;
 extern SYSTEM_SAVE SystemSave;
 extern SYSTEM_SAVE* pSys;
 
-/* Are the effects those of the Japanese version? */
-inline bool isEffJpn() { return pSys->field_0x09 == 0; }
 
 /* Is it an address in the memory of the game at all? */
 #define IsValidAdr(p) ((u32)(p) >= 0x100000 && (u32)(p) < 0x8000000)
@@ -380,9 +378,6 @@ inline u32 DPF_CK(DISP_FLAG no) { return Flg_ck(pG->disp_flag, no); }
 inline void SPF_ON(STOP_FLAG no) { Flg_on(pG->stop_flag, no); }
 inline void SPF_OFF(STOP_FLAG no) { Flg_off(pG->stop_flag, no); }
 inline u32 SPF_CK(STOP_FLAG no) { return Flg_ck(pG->stop_flag, no); }
-inline void RMF_ON(u32 no) { Flg_on(pG->room_flag, no); }
-inline void RMF_OFF(u32 no) { Flg_off(pG->room_flag, no); }
-inline u32 RMF_CK(u32 no) { return Flg_ck(pG->room_flag, no); }
 inline void SCF_ON(SCENARIO_FLAG no) { Flg_on(pG->scenario_flag, no); }
 inline void SCF_OFF(SCENARIO_FLAG no) { Flg_off(pG->scenario_flag, no); }
 inline u32 SCF_CK(SCENARIO_FLAG no) { return Flg_ck(pG->scenario_flag, no); }

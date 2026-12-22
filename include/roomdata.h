@@ -2,6 +2,7 @@
 #define ROOMDATA_H
 
 #include "types.h"
+#include "global.h"
 
 struct OSModuleHeader;
 
@@ -81,5 +82,10 @@ public:
 
 extern cRoomData RoomData;
 extern ROOM_DATA_TBL Room_data_tbl[];
+
+/* The flags of a room, cleared when another one begins. */
+inline void RMF_ON(u32 no) { Flg_on(pG->room_flag, no); }
+inline void RMF_OFF(u32 no) { Flg_off(pG->room_flag, no); }
+inline u32 RMF_CK(u32 no) { return Flg_ck(pG->room_flag, no); }
 
 #endif
