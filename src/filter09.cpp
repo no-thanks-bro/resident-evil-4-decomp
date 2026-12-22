@@ -1,0 +1,25 @@
+#include "filter09.h"
+#include "include_asm.h"
+
+INCLUDE_ASM(Init__8FILTER09);
+
+INCLUDE_ASM(Trans__8FILTER09);
+
+INCLUDE_ASM(Draw__8FILTER09);
+
+INCLUDE_ASM(fade_render__8FILTER09PQ28FILTER099FIL09FREEP3OTW);
+
+INCLUDE_ASM(draw_scrn__8FILTER09P3OTWfUcf);
+
+INCLUDE_ASM(Render__8FILTER09Pv);
+
+INCLUDE_ASM(Filter09GetEFB__Fv);
+
+INCLUDE_ASM(Filter09SetbUse__Fii);
+
+INCLUDE_ASM(Filter09GetbUse__Fv);
+
+/* inline functions */
+INCLUDE_ASM(__tf8FILTER09);
+
+INCLUDE_ASM(_$_8FILTER09);

@@ -1,0 +1,19 @@
+#include "filter0d.h"
+#include "include_asm.h"
+
+INCLUDE_ASM(Init__8FILTER0D);
+
+INCLUDE_ASM(Trans__8FILTER0D);
+
+INCLUDE_ASM(Draw__8FILTER0D);
+
+INCLUDE_ASM(blur_render__8FILTER0DP3OTWPQ28FILTER0D9FIL0DFREE);
+
+INCLUDE_ASM(Render__8FILTER0DPv);
+
+INCLUDE_ASM(Filter0dCapture__Fv);
+
+/* inline functions */
+INCLUDE_ASM(__tf8FILTER0D);
+
+INCLUDE_ASM(_$_8FILTER0D);

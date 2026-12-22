@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "vec.h"
+#include "gx.h"
 #include "manager.h"
 #include "unit.h"
 
@@ -257,10 +258,7 @@ public:
     u8 field_0x0e;                   /* 0x0E */
     u8 field_0x0f;                   /* 0x0F */
     float field_0x10;                /* 0x10 */
-    u8 field_0x14;                   /* 0x14 */
-    u8 field_0x15;                   /* 0x15 */
-    u8 field_0x16;                   /* 0x16 */
-    u8 field_0x17;                   /* 0x17 */
+    _GXColor base_color;             /* 0x14 */
     float field_0x18;                /* 0x18 */
     u8 field_0x1c[0x4];              /* 0x1C */
     Vec field_0x20;                  /* 0x20 */
@@ -272,13 +270,16 @@ public:
     u16 field_0x38;                  /* 0x38 */
     u16 field_0x3a;                  /* 0x3A ? */
     s32 field_0x3c;                  /* 0x3C ? */
-    Vec field_0x40;                  /* 0x40 */
+    Vec normal;                      /* 0x40 */
     float field_0x50;                /* 0x50 ? */
     float field_0x54;                /* 0x54 */
     float field_0x58;                /* 0x58 */
     float field_0x5c;                /* 0x5C ? */
     float field_0x60;                /* 0x60 ? */
-    u8 work[0x24];                   /* 0x64 */
+    u8 work[0x1C];                   /* 0x64 */
+    u8 r_no;                         /* 0x80 */
+    u8 field_0x81[0x3];              /* 0x81 */
+    _GXColor color;                  /* 0x84: base_color as the move function changes it */
     u16 parent;                      /* 0x88 ? */
     u8 field_0x8a[0x6];              /* 0x8A */
     Vec field_0x90;                  /* 0x90 */
