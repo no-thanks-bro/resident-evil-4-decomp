@@ -22,7 +22,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | S1 | done | C1 | why globals are loaded late |
 | W1 | lane 7 | F8 | `GLOBAL_WORK` once for all; the other weapon files |
 | E1 | lane 12 | F11 | the common enemy file `em10`: classes and first functions |
-| A1 | lane 11 | - | the six allowed asm helpers |
+| A1 | done | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
 | M3 | done | F6 | the PS2 system units |
@@ -31,15 +31,6 @@ F1, F2 and F3 start together (three lanes). The checks themselves are still bein
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
-
-### Part A1: the six allowed asm helpers
-`CLAUDE.md` §4, `STATE.md` "Decisions". Text in `process/parked/math/fpu_5.cpp`, `process/parked/ps2mtx/all_24.cpp`,
-`process/parked/ps2_dma/GSWait__6PS2DMA.cpp`. (1) `tools/check_rules.py`: these six by name, file and exact text, as
-`CONTROL` does for `include/eectrl.h`; everything else stays as strict as it is; tests in `tools/selftest.py`: each of
-the six passes, the same with one changed instruction fails, a seventh fails. (2) The helpers in their
-headers, the parked functions of `math`, `sub`, `ps2mtx`, `ps2_dma` into `src/`. Land (1) and (2) together and
-at once: other lanes wait for them. (3) `process/leads.md`: replace the two "NOT allowed" lines by how to use the
-helpers; the other parked functions they solve (`process/parked/`), in units no lane works on.
 
 ### Part T1: landing time
 With eleven lanes at work: `configure.py` 40 s, ninja with nothing to do 4 s, `progress.py` 15 s, rules 3 s, while the
@@ -97,7 +88,7 @@ parked and the unit goes on.
 | C8 | lane 10 | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | lane 1 | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
-| C11 | open | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
+| C11 | lane 11 | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | lane 2 | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 | C13 | lane 6 | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
 
