@@ -116,6 +116,17 @@ leftovers: include them in a `.cpp` exactly when the game has these marks.
 
 Functions of the C library and the kernel: `libc.h` (add there). `HALT(line)` in `debug.h` is the game's
 `OSReport("HALT %s(%d)\n", __FILE__, __LINE__)` + write to 0x11111111; the unit defines `SOURCE_FILE` with the original path.
+**A unit with classes, step by step** (model: `src/map_obj.cpp` with `include/map_obj.h`; smaller: `src/ctrl11.cpp`):
+1. The unit's class first, its manager behind it: the order of the class definitions is the order of their inline functions, type_info
+   functions and virtual tables in the object.
+2. The manager: `memAlloc`, `memFree`, `memClear` get their one-line bodies in the class; constructor `: cManager<cMap>(sizeof(cMap), 0)`.
+   The first argument in the asm is the size of the class: use it to check the members.
+3. Destructors: write none that is not in the names. An implicit one that calls `_$_3OTW` or the like comes from a member with a destructor.
+4. The object itself (`cMapMgr MapMgr;`) gives the static constructor and destructor. The function both call has the name
+   `__static_initialization_and_destruction_0$map_obj`.
+5. Work memory `u8 work[...]` of a general class: a struct of the unit, `CTRL11_WORK* wk = (CTRL11_WORK*)work;`.
+6. No `INCLUDE_ASM` left: `deadstrip` compares order and leftovers, `check_files.py` the data; a start of `.data` / `.bss` that the unit's own
+   variables contradict is wrong in `config/sections.csv`.
 Model units: `src/light08.cpp` (complete with data), `src/main_mem.cpp` (statics, structs, arrays), `src/et.cpp`.
 
 ## Vector unit and 128-bit code

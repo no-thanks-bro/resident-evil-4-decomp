@@ -1,6 +1,5 @@
 #include "main_mem.h"
 #include "debug.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "ps2os.h"
 
@@ -53,18 +52,18 @@ struct HEAP_HEAD {
     u64 field_0x8;
 };
 
-extern SYS_MEM SysMem;
-extern u8* ArenaLo;
-extern u8* ArenaStart;
-extern u8* ArenaHi;
-extern TEMP_MEM tempMemList[TEMP_NUM];
-extern HEAP_HEAD HeapHead[HEAP_NUM];
-extern u8 CurrentHeap;
-extern u8 CurrentDbgHeap;
-extern HEAP Heap[HEAP_NUM];
+HEAP Heap[HEAP_NUM];
+SYS_MEM SysMem;
+u8* ArenaLo;
+u8* ArenaStart;
+u8* ArenaHi;
+TEMP_MEM tempMemList[TEMP_NUM];
+HEAP_HEAD HeapHead[HEAP_NUM];
+u8 CurrentHeap;
+u8 CurrentDbgHeap;
+void* pMemTile;
+u8 Dalloc_flg = 0;
 extern int heap_set_up;
-extern u8 Dalloc_flg;
-extern void* pMemTile;
 
 static void clearHeapList();
 static u8 getSignal(int no);
@@ -273,6 +272,26 @@ void* mem_calloc(u32 size, const char* name, int line, bool flag, u32 no, u32 al
     return p;
 }
 
+/* (not used) */
+void* mem_realloc(void* p, u32 size, const char* name, int line, bool flag, u32 no, u32 align)
+{
+    void* q = mem_alloc(size, name, line, flag, no, align);
+
+    if (p != NULL) {
+        if (q == NULL) {
+            if (name == NULL) {
+                OSReport("Memory Realloc Failed.");
+            } else {
+                OSReport("Memory Realloc Failed. %s %d", name, line);
+            }
+            return NULL;
+        }
+        memcpy(q, p, size);
+        Mem_free_h(p, no);
+    }
+    return q;
+}
+
 /* A block from the room for temporary data: behind the last one before the first gap that is large enough. */
 void* temp_mem_alloc(u32 size, const char*, int)
 {
@@ -410,4 +429,3 @@ void Debug_free_h(void* p, u32 no)
     }
 }
 
-INCLUDE_DATA

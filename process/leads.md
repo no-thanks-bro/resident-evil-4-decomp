@@ -20,7 +20,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Array dimensions in the names were read one too small (`A3_f` is `float[4]`): `demangle.py` and all headers corrected.
 - ps2mtx, sub, math: `PSMTX...`, `RootSumSquare3`, `GetDistance3`, `ScaleMatrix` match as they stand in `process/compiler_samples/O2/vu0whole.cpp`; more functions of `vu0.cpp` beside it (O1, O2).
 - `ABSF(f32)` is an inline of a shared header; `Vu0Cosf`, `Vu0Atan2f` use it on a copy of the parameter (`mov.s; abs.s` on the same register): form not found yet.
-- main_mem: all 28 functions done, `INCLUDE_DATA`: missing are the literals of a removed function behind mem_calloc ("Memory Realloc Failed.", "Memory Realloc Failed. %s %d"; its last word is `addiu sp,sp,0x70`), and .data / .bss definitions.
 - Statics that a card shows as `func_XXXXXXXX`: name them in `config/symbols.csv` at once (`isHeapReady__Fi`), then headers, `INCLUDE_ASM` and `try.py` know them.
 - Sony's and CRI's libraries: one header each, `eekernel.h` (threads, semaphores, cache, timer, heap), `sif.h`, `libcdvd.h`, `libsn.h`, `cri_adx.h`: add functions there (lane 6 writes the PS2 system units).
 - `tools/ps2as.py`: a loop that begins with a call without arguments (`while (f() == 0) ;`) was one nop too long; corrected.
@@ -33,3 +32,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Members of `cCoord` (`world` 0x90, `pos` 0xC0, `ang` 0xD0, `sca` 0xE0), the frame of `cModel` (0x110-0x3DF: `parts`, `r_no`, `id` 0x11C, `otw` 0x3BC) and `cCtrl` (`id`, `work[0x200]`) are in the headers; `OTW` = `PS2VIF1`, then `PS2GIF`.
 - The function that `_GLOBAL_$I$` and `$D$` call now has a name in every unit of main: `__static_initialization_and_destruction_0$<unit>` (`config/symbols.csv`, `tools/ps2as.py`); an `INCLUDE_ASM(func_...)` of it must use that name.
 - `CAMERA` (`up`, `pos`, `target`, `roll`, `fovy`), `MOTION_INFO` (from 0x80 on) and `_HERMITE_SET` have named members now (cam_motion). `cam_motion` lacks one removed function behind `move()`: its frame is 0xF0, the same as that of `move()`.
+- main_mem is complete with its data. Its `mem_realloc` is a removed function: the two texts, the frame of 0x70 and the odd length are the game's, the rest a guess. Removed functions without any text are left to `deadstrip` (it takes the leftovers from the disc): do not make them up.

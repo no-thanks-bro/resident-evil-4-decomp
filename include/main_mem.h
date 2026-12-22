@@ -25,6 +25,7 @@ bool MemReplaceHeap(u32, u32);
 void MemClearAllHeap();
 void* mem_alloc(u32, const char*, int, bool, u32, u32);
 void* mem_calloc(u32, const char*, int, bool, u32, u32);
+void* mem_realloc(void*, u32, const char*, int, bool, u32, u32);
 void* temp_mem_alloc(u32, const char*, int);
 void temp_mem_free(void*);
 bool temp_mem_using();
