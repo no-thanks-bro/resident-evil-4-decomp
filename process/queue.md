@@ -43,7 +43,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | lane 12 | lane 4 | lane 2 | lane 13 | lane 14 | lane 10 | open | open | open |
+| state | lane 12 | done | lane 2 | lane 13 | lane 14 | lane 10 | lane 4 | open | open |
 
 ## Gate before the mass work
 
