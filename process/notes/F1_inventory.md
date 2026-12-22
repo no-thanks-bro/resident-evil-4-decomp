@@ -60,7 +60,7 @@ the files stand in three alphabetical runs (cam_ctrl ... ssprim, act_btn ... vie
 The guesses `em_cloth`, `em_set`, `em_atck` do not: their real names sort between `em` and `em_barred`. The numbers
 of `obj13` to `obj41` are the ids that the `Set...` functions pass to `ObjMgr`; `obj02` and `obj06` follow from the order.
 
-The modules have the same marks (`bad_alloc`, `_GLOBAL_$I$`, paths such as `ss_map.cpp`, `r51e.cpp`, `st1.cpp`), but not the leftovers. Their files are not split
+The modules have the same marks (`bad_alloc`, `_GLOBAL_$I$`, paths such as `ss_map.cpp`, `r51e.cpp`, `st1.cpp`), but not the leftovers. Their files: `process/notes/F4_modules.md`. Not split
 here (`unit` is empty): part F4.
 
 ## Clusters

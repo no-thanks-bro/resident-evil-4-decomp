@@ -43,6 +43,7 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `refs.py SYM` | who calls or reads it, strings, unit evidence |
 | `inventory.py em10` | a module's functions with the first copy of each |
 | `demangle.py --classes` | classes with their members and virtual tables |
+| `modunits.py em10`, `--unit U` | the source files of a module, the functions of one file |
 | `image.py em10 --info` | a module: sections, functions, imports |
 | `try.py SRC -f FUNC` | compile and compare: score, class, first differing rows, attempt log |
 | `variants.py` | many forms of one function in one go |

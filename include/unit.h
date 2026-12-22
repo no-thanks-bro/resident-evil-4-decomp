@@ -13,6 +13,9 @@ public:
     virtual void beginEvent(u32) {}
     virtual void endEvent(u32) {}
 
+    cUnit* getNext() { return next; }
+    void setNext(cUnit* unit) { next = unit; }
+
     void operator delete(void*, u32) {}
 };
 
