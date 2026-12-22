@@ -59,7 +59,7 @@ void Esp45_Trans(cEsp* esp)
         PSMTXMultVec(esp->model->getPartsPtr(esp->parts_no)->field_0x10, &esp->pos, &wk->pos);
     }
     PSMTXMultVec(pG->camera.view, &wk->pos, &view);
-    PSMTX44MultVec(pG->camera.view_proj, &view, &scr);
+    PSMTX44MultVec(pG->camera.proj, &view, &scr);
     PSVECScale(&scr, &scr, 1.0f / scr.w);
     x = (scr.x - 1792.0f) / Screen.w;
     y = -(scr.y - 1824.0f) / Screen.h;
