@@ -252,3 +252,15 @@ start,unit,name_from,start_from
 0x2982b0,ps2ot,guess,names
 0x298470,ps2gif,guess,names
 0x298598,ps2init,guess,weak
+0x298790,CseApi,guess,names
+0x298ad0,CseBase,path,names
+0x298e18,ealMidSeq,path,names
+0x299ee8,eflSifRpc,path,names
+0x29a660,emlGuid,guess,names
+0x29a6f0,emlMemMap,guess,names
+0x29a890,emlPhd,guess,names
+0x29ae08,emlRpcQueue,path,names
+0x29b5d8,emlSystem,guess,names
+0x29b820,emlSe,guess,names
+0x29c188,emlTsb,guess,names
+0x29c4e0,eflSpuMap,guess,names

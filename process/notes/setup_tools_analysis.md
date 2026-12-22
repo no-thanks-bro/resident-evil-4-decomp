@@ -1,6 +1,6 @@
 # Set-up: the analysis tools
 
-All six are Python 3 without packages (`funcasm.py` alone needs rabbitizer, so the container), print their
+All are Python 3 without packages (`funcasm.py` alone needs rabbitizer, so the container), print their
 usage with `-h` and cache in `build/`. A function is written `image:0xaddr` everywhere (`main:0x19e418`,
 `em10:0x4130`); a name works too, mangled or not.
 
@@ -10,7 +10,8 @@ usage with `-h` and cache in `build/`. A function is written `image:0xaddr` ever
 | `tools/demangle.py` | GCC 2.9x names to readable ones; `--classes [CLASS]` members, statics, virtual table; `--check` |
 | `tools/inventory.py` | writes `config/functions.csv` and `config/module_funcs.csv`, prints the totals below; `inventory.py em10` lists a module with the first copy of each function |
 | `tools/similar.py` | nearest neighbours by opcodes, `--clusters`, `--cluster FUNC`, `--order` (reads `progress.py --done` once a build exists) |
-| `tools/refs.py` | users of a function or address over all images, `--from`, `--strings`, `--ctors`, `--units` |
+| `tools/refs.py` | users of a function or address over all images, `--from`, `--strings`, `--ctors` |
+| `tools/units.py` | the source files of main (`config/units.csv`): check, `--list`, `--csv` |
 | `tools/funcasm.py` | one function as GNU as text with names, strings, floats, switch tables; `--draft` = m2c's C |
 
 ## The SNDLL format (`SNR2`)
@@ -57,35 +58,10 @@ GCC uses `b` inside functions; every forward `j` in main is a tail call (library
 in units of 8 bytes, so that one with an odd number of instructions leaves its last one. They
 are not functions, but a byte-exact main has to reproduce them (`Image.residue` lists them). Modules have none.
 
-## Inventory
+## Inventory, source files of main
 
-| | functions | bytes | distinct | distinct bytes | named or with a named copy |
-|---|---|---|---|---|---|
-| main, game | 4,960 | 1,493,384 | 4,043 | 1,442,896 | 78% |
-| main, hand-written (guess) | 12 | 1,084 | 11 | 1,032 | 36% |
-| main, library | 3,263 | 507,600 | 2,596 | 483,148 | 59% |
-| modules, game | 25,081 | 16,067,320 | 6,051 | 3,358,532 | 24% |
-| modules, library | 16,760 | 2,090,716 | 56 | 6,920 | 91% |
-
-- **Distinct game code: 4,802,460 bytes in 10,105 functions** (main 1,443,928, modules 3,358,532). Library share of main: 25%.
-- Biggest modules by new code: em40 526 KB, em10 307 KB, st5_0 193 KB, sscrn 182 KB, st2_3 119 KB, st2_1 114 KB, em39 106 KB.
-- VU0 macro instructions in 535 functions of main (443,788 bytes) and 434 of the modules (416,912 bytes): 18% of the
-  game code, so inline VU0 assembly is a main topic.
-- Over 1,000 instructions: 48 functions, 256,396 bytes; the largest are em40:0x3eee8 (2,554), em40:0x93f8 (2,026), em40:0x4cd98 (1,979).
-- Siblings at 0.85 opcode similarity: 949 clusters, 3,408 functions, 607 KB that follow from a sibling (12.6%);
-  at 0.70: 1,205 clusters, 1,106 KB (23%). Largest: `setMotion` of the weapon objects (36 members, 19 KB),
-  `Em1xSet` (10 + 6, 22 KB), `PenClothMove3` (3, 11 KB), `EtNN_init` (45 + 26, 15 KB).
-- Names: 9,889 distinct, 6,701 mangled and all demangled, 3,188 plain C. 281 classes in main, 198 with a virtual table.
-  Virtual tables have 8-byte entries {delta, index, function}, entry 0 is the type_info function.
-
-## Source files of main
-
-`refs.py --units` proposes 241 files: 157 starts are hard, 83 soft, 1 from a doubled string; 39 have a known name.
-An object is laid out as ordinary functions in source order, weak ones, `_GLOBAL_$I$`, `_GLOBAL_$D$`. None of the
-hard starts is contradicted by a static function or a literal shared across it. The game's files come
-in two alphabetical runs: cam_ctrl ... sscrn (0x100250 to 0x1756f0) and act_btn ... tv_mode, effects
-(0x19d290 to 0x298790); between them the GCC runtime and CRI ADX, after them cselib, Sony's libraries, newlib, CRI Sofdec.
-cselib has path strings `D:/ps2/Bio4/cselib/src/*.c`; it counts as library here.
+Settled in part F1: `process/notes/F1_inventory.md`. Other facts: 9,889 distinct names, 6,701 mangled and all demangled, 3,188
+plain C. 281 classes in main, 198 with a virtual table (8-byte entries {delta, index, function}, entry 0 is the type_info function).
 
 ## How it was checked
 
@@ -99,9 +75,6 @@ cselib has path strings `D:/ps2/Bio4/cselib/src/*.c`; it counts as library here.
 
 - References of main are recovered, not stored: a constant such as 0x3a0010 built by lui+addiu looks like an
   address, and a data word in the address range counts as a pointer. This also touches the masked code of main.
-- `kind` is by address range and content only. The 12 `asm` rows (`PSMTXConcat`, ...) may be C functions with inline VU0 code.
 - `dup_of` joins all tiny functions with the same code (`return 0`), whatever class they belong to.
-- Soft unit starts split too much where one file has several classes, and two files without weak functions,
-  constructors or a change of names between them stay joined.
 - There is no second GCC 2.x demangler here to compare with: binutils dropped that style. Checked by hand and by complete parsing only.
 - Register names: `funcasm.py` prints t0 to t7 for $8 to $15; the drafts use a4 to a7, t0 to t3, as m2c wants for the EE.

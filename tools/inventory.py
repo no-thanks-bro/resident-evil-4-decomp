@@ -35,7 +35,7 @@ MCSV = os.path.join(im.ROOT, 'config', 'module_funcs.csv')
 # library ranges of main, by the first and the last function of each (None = to the end of .text)
 LIB = [('ENTRYPOINT', 'func_00100250', 'start-up'), ('exit', '_fini', 'gcc runtime'),
        ('__do_global_dtors', '__muldi3', 'gcc runtime'), ('__muldi3', 'ahxsbf_mult_win15', 'gcc runtime and CRI ADX'),
-       ('SetGsCrt', None, 'Sony SDK, newlib, CRI Sofdec')]
+       ('func_0029C800', None, 'Sony SDK, newlib, CRI Sofdec')]
 
 
 def digest(img, f):
