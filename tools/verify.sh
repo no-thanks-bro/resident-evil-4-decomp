@@ -14,7 +14,12 @@ fail() { echo "VERIFY FAIL - $*"; exit 1; }
 t0=$(date +%s)
 tools/dk.sh python3 tools/check_rules.py || fail "code rules (see above)"
 if [ ! -f configure.py ]; then
-    echo "progress: 0.000% (no build yet: phase 0)"; echo "VERIFY PASS"; exit 0
+    # no build yet: nothing is done, but the totals are known
+    awk -F, 'NR>1 && $6=="game" && $7=="" {n++; b+=$3} END {
+        while (match(b, /[0-9][0-9][0-9][0-9]($|,)/)) b = substr(b, 1, RSTART) "," substr(b, RSTART+1)
+        printf "progress: 0.000%% of game code in matching C (0 / %s bytes; 0 / %d functions)\n", b, n }' \
+        config/functions.csv || fail "config/functions.csv"
+    echo "VERIFY PASS"; exit 0
 fi
 # The outputs go first: a link that fails must never leave an old, good file to be hashed.
 if [ "${1:-}" = "--clean" ]; then tools/dk.sh bash -c 'find build -mindepth 1 -delete' || fail "could not empty build/"

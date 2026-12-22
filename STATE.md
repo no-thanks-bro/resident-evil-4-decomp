@@ -34,7 +34,7 @@ parts F1, F2 and F3 in three lanes.** Nothing is running.
 | --- | --- |
 | Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | **not asked yet: ask before part F2** |
 | `decomp-permuter` (public tool, for nearly finished functions only) | **not asked yet** |
-| Publishing on GitHub | not decided; no remote |
+| Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
 ## Tools
 

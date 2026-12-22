@@ -80,8 +80,8 @@ being asked.
 
 - Commits only through `tools/land.sh`, pushes only through `tools/push.sh`. Published
   history is never rewritten and never force-pushed.
-- There is no remote yet. Publishing is the user's decision; once they give one, every
-  landing pushes by itself.
+- The repo is public on GitHub, working files included. **Every landing pushes at once** and
+  updates the progress in `README.md` (`tools/land.sh` does both).
 - **No personal details anywhere**: no real name, e-mail address, user name, machine name or
   user-profile path in a file or commit message; paths relative to the repo root. The local
   hooks enforce it (`tools/check_personal.sh`); on a new PC set them up first (playbook §1).
