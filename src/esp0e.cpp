@@ -56,7 +56,7 @@ void cEsp0e::move()
             PSMTXMultVec(rot, &wk->dir, &dir);
         }
         PSMTXMultVec(pG->camera.view, &wk->pos, &view);
-        PSMTX44MultVec(pG->camera.view_proj, &view, &scr);
+        PSMTX44MultVec(pG->camera.proj, &view, &scr);
         PSVECScale(&scr, &scr, 1.0f / scr.w);
         scr.x = scr.x - 2048.0f + Screen.w * 0.5f;
         scr.y = -(scr.y - 2048.0f) + Screen.h * 0.5f;
