@@ -85,7 +85,7 @@ public:
     s32 field_0x488;                 /* 0x488 ? */
     u8 field_0x48c[0x4];             /* 0x48C */
     cModel* field_0x490;             /* 0x490 */
-    s32 field_0x494;                 /* 0x494 */
+    u32 field_0x494;                 /* 0x494 */
     float field_0x498;               /* 0x498 */
     float field_0x49c;               /* 0x49C */
     float field_0x4a0;               /* 0x4A0 */

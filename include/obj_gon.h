@@ -8,27 +8,29 @@ class cSat;
 class cModel;
 struct tagVec;
 
+struct OBJ_GON_WORK {
+    u8 field_0x00; /* 0x00 */
+    s8 step;       /* 0x01 */
+    cSat* sat[2];  /* 0x04: its floor and walls */
+    cSat* eat[2];  /* 0x0C: the same for shots */
+    cModel* smd;   /* 0x14 */
+    u32 no;        /* 0x18: 0 to 3 */
+    int moving;    /* 0x1C */
+};
+
+/* A gondola of the ride: carries whoever stands on it. */
 class cObjGon : public cObj {
 public:
-    u8 field_0x3f0[0x1];             /* 0x3F0 */
-    s8 field_0x3f1;                  /* 0x3F1 ? */
-    u8 field_0x3f2[0x2];             /* 0x3F2 */
-    s32 field_0x3f4;                 /* 0x3F4 ? */
-    u8 field_0x3f8[0x4];             /* 0x3F8 */
-    cSat* field_0x3fc[2];            /* 0x3FC ? */
-    cModel* field_0x404;             /* 0x404 ? */
-    s32 field_0x408;                 /* 0x408 */
-    s32 field_0x40c;                 /* 0x40C ? */
-    /* size 0x410 or more */
+    OBJ_GON_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
-    void R0Init(cObjGon*);
-    void R0Move(cObjGon*);
+    static void R0Init(cObjGon*);
+    static void R0Move(cObjGon*);
     void SatMove(cObjGon*, tagVec*);
     int SatMoveSub(cObjGon*, cModel*, tagVec*, tagVec*);
 };
 
-int SetObjGon(u32, u32, tagVec*, tagVec*, u32);
+cObjGon* SetObjGon(u32, u32, tagVec*, tagVec*, u32);
 
 #endif

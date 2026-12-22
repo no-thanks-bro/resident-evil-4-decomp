@@ -75,3 +75,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `__tf` of a class in front of its destructor in the game, ours the other way round -> the class has a written `virtual ~X() {}` (all filters).
 - `Em.._fsd_dat`, `.._fs_tbl` (.data 0x325088-0x325230) belong neither to `filter0c` nor to `flr_at` nor surely to `game`, where they stand now: probably a file of data alone between `flr_at` and `game` (foot shadows).
 - An asm helper of ordinary instructions besides the six: `lw $8, 0(&s); lw $9, 0(&t); sw; sw; sd reg 2; addiu 16` = texture coordinates (ST) as two floats into a packet: `FILTER09::draw_scrn`, `FILTER::draw_scrn(OTW*, float, ...)`. Not allowed so far; draft in `process/parked/filter09/`.
+- Loop over all enemies: `for (u32 i = 0; i < EmMgr.getArrayNum(); i++) { cEm* em = EmMgr.fastAt(i); if (em->isAlive() && ...) ...` (`at(i)` when the test of the number stands there twice). `abs.s $f0, $f0` = `fabsf` (`libc.h`), `abs.s $f1, $f0` = `ABSF` (SatMove, SatMoveSub of obj_gon).
+- A zero vector stored to a member as `por; sq 0(sp); ldl .. sdr` with a stack place of its own per block = `Vec zero = { 0.0f, 0.0f, 0.0f }; em->x = zero;`, not `(Vec){ ... }` (obj_gon).
+- `obj_gon.cpp` has a small `cEm10` of its own (`wep`, 0x710): use `em10.h` there when it is on main.

@@ -35,6 +35,7 @@ void abort();
 int puts(const char* s);
 
 double pow(double x, double y);
+float fabsf(float x);
 float sqrtf(float x);
 float sinf(float x);
 float cosf(float x);
