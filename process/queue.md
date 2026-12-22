@@ -13,28 +13,19 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F4 | done | F3 | the modules: split and byte-identical rebuild |
 | F5 | done | F1 | `card.py`: everything about a function in one call |
 | F6 | done | F2, F3, F5 | C in the build; pilot of one plain unit |
-| F7 | lane 3 | F6 | pilot of one C++ unit with virtual functions and static objects |
+| F7 | done | F6 | pilot of one C++ unit with virtual functions and static objects |
 | F8 | lane 7 | F6, F11 | pilot of one module and its near-copies |
 | F9 | done | F2 | how the vector-unit code was written |
 | F10 | lane 2 | F2 | the class map |
 | F11 | lane 4 | F4, F6 | modules partly in C++ |
 | M1 | lane 1 | F9 | the math units; the second progress number |
-| M2 | lane 5 | F6 | the sound engine `cselib` (C) |
+| M2 | done | F6 | the sound engine `cselib` (C) |
 | M3 | lane 6 | F6 | the PS2 system units |
 
 F1, F2 and F3 start together (three lanes). The checks themselves are still being finished in this
 phase, so parts F2, F3, F4 and F6 may change protected files: they land with `ALLOW_PROTECTED=1`,
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
-
-### Part F7: pilot of C++ units with classes
-First the shared header behind the "bad_alloc" and "vector" literals and the leftovers of
-`cManager<cLight>::create` (see `process/leads.md`): until it is found, most units cannot give their own data and
-need `INCLUDE_DATA`. Also `cManager<T>::destroy` (one `nop` off). Then `ctrl11` (11 functions, `-O1`, virtual
-functions) and `map_obj` (16, `-O1`, virtual functions) completely with their own data, no `INCLUDE_DATA`; then
-`cam_motion` (5, `-O2`). Solve what comes from the class definition: virtual table, destructors, static
-initialiser, inline members. Then take `INCLUDE_DATA` out of `et` and `main_mem` if the leads now allow it.
-Done: these units landed; the pattern in `process/guide.md` as the model for all later units.
 
 ### Part F8: pilot of a module
 One small module (`wep…` or `pl…`) completely, then its near-copies from the same source.
@@ -71,11 +62,6 @@ line `apart:` of `tools/progress.py` also appears in the landing line and in `RE
 `tools/progress_svg.py`), with a plain sentence that these functions are vector assembly in the original too and
 are not part of the main number. The main number and its total stay as they are.
 
-### Part M2: the sound engine `cselib`
-12 small units of C code (`Cse*`, `eml*`, `efl*`, `ealMidSeq`; 16 KB), Capcom's own library. Its flags are not
-settled: only 3 of 8 samples match with `-O1 -G8 -g` (`process/notes/F2_compiler.md`). Settle them first, with
-samples that decide, then match the units one by one.
-
 ### Part M3: the PS2 system units
 `ps2os`, `ps2scheduler`, `ps2_dma`, `ps2init`, `ps2ot`, `ps2vi`, `ps2gif`, `ps2global`, `ps2vif1`, then `ps2gx`,
 `ps2pad`, `ps2dvd`. Mostly `-O2`, some on weak evidence: correct `opt` in `config/units.csv` by what matches. Sony
@@ -87,7 +73,26 @@ instructions (`sync`, `ei`, `di`) follow the rule for vector code: small named i
 All of F1–F11 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
 landed at the same time without trouble. Then `process/playbook.md` §3: go up to 8 lanes.
 
-## Phase 1 and later
+## Phase 1: the units of the boot ELF
 
-Written by the main session after the gate: units and clusters by `process/playbook.md` §4. Boot
-ELF units and module groups from the beginning in parallel, because they share classes.
+Every part: whole units, with their own data, in the order given; when the session ends (about 70 turns), say which
+units are left. Members of a list are often near-copies: solve one, then the siblings
+(`tools/similar.py`). The unit is finished when no `INCLUDE_ASM` / `INCLUDE_DATA` is left; a function that stalls is
+parked and the unit goes on.
+
+| part | state | units |
+| --- | --- | --- |
+| C1 | lane 3 | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
+| C2 | open | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
+| C3 | open | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
+| C4 | open | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
+| C5 | lane 5 | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
+| C6 | open | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
+| C7 | lane 8 | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
+| C8 | open | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
+| C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
+| C10 | open | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
+| C11 | open | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
+
+Later: the 60 larger units, one or two to a part, and the module files after F8 (`wep…`, `pl…`, then the
+`em10` family, stages, `sscrn`).

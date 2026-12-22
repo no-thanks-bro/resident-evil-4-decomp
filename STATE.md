@@ -1,8 +1,8 @@
 # State
 
-**Where we are: foundation nearly done, 0.110% in matching C++ (60 functions). F1-F6 and F9 done.
-Running: `process/queue.md`, parts M1, F10, F7, F11, M2, M3 in lanes 1 to 6. Next: F8, then the
-gate and the mass work.**
+**Where we are: 0.601% in matching C/C++ (225 functions, 2026-12-22 23:20). F1-F7 and F9 done, `cselib`
+complete. Running: `process/queue.md`, M1, F10, C1, F11, C5, M3, F8, C7 in lanes 1 to 8. Then the
+open parts of phase 1, and the module files as soon as F8 has shown what a near-copy costs.**
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -16,7 +16,7 @@ gate and the mass work.**
 - **Compiler: SN GCC 2.95.3 build 1.36**, `-G0 -g -fno-exceptions`: 58 of 64 samples match, the
   best other build 23 (`process/notes/F2_compiler.md`). Level per source file: boot ELF 129
   units `-O2`, 90 `-O1`, 46 on weak evidence (`opt` in `config/units.csv`); modules `-O1`, the
-  em40 family `-O0` (F11 settles which exactly); `cselib` is C with `-G8` (weak: 3 of 8 samples).
+  em40 family `-O0` (F11 settles which exactly); `cselib` is C with `-O1 -G8`.
 - The game's assembler was newer than the one we have; `tools/ps2as.py` makes up for the one
   known difference. Worth asking the user for a later SN build only if functions fail in a way
   that no source form explains.
@@ -58,4 +58,4 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
 
 ## Progress log (one line per checkpoint)
 
-- 2026-12-22: set up; foundation F1-F6 and F9; 0.110% (60 functions).
+- 2026-12-22: set up; foundation F1-F7 and F9; 0.601% (225 functions).
