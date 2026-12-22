@@ -3,7 +3,7 @@
 
     tools/dk.sh python3 configure.py && tools/dk.sh ninja
 
-One object per source file of the game (config/sections.csv, in link order):
+One object per source file of the game (config/units.csv, in link order):
   src/<unit>.cpp or .c when it exists, compiled by tools/cc.py (config/compiler.json);
   else its assembly in asm/, which tools/split.py makes from the disc.
 The linker script gives every unit its original address in every section, so that a unit of the
@@ -117,7 +117,7 @@ def main():
     n.append('build build/%s.elf: ld | $\n  %s $\n  build/%s.ld asm/undefined_funcs.txt asm/undefined_syms.txt\n'
              '  script = build/%s.ld\n  map = build/%s.map' % (NAME, ' $\n  '.join(every), NAME, NAME, NAME))
     n.append('build build/out/%s: raw build/%s.elf' % (NAME, NAME))
-    n.append('build build.ninja: configure | configure.py tools/split.py tools/image.py config/sections.csv')
+    n.append('build build.ninja: configure | configure.py tools/split.py tools/image.py config/units.csv config/sections.csv')
     n.append('default build/out/%s' % NAME)
     write('build.ninja', '\n'.join(n) + '\n', always=True)       # its time must be newer than its inputs
     write('build/manifest.json', json.dumps({'units': manifest}, indent=1) + '\n')

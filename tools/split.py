@@ -11,8 +11,12 @@
 
 The work is done by splat, with a configuration written here from
   - the section table of the ELF,
-  - config/sections.csv: the source files in link order and where each one starts in every section
-    (empty = the unit has nothing there; it ends where the next one starts),
+  - config/units.csv: the source files and where the code of each one starts,
+  - config/sections.csv: where each one starts in the other sections (empty or no line = it has nothing
+    there; it ends where the next one starts), and three pieces of library code: crt0, lib_cri_adx, lib.
+    The starts come from the unique users of every variable (.data: 1,285 of 1,301 are in this order;
+    .bss: 610 of 868, because variables shared by files are laid out apart) and from the blocks of
+    literals of tools/units.py. A start can be some variables off: move it when a unit shows it,
   - the names and function boundaries of tools/image.py, plus config/symbols.csv.
 
 Pieces of 8 bytes named leftover_XXXXXXXX are not functions: see tools/deadstrip.py.
@@ -29,7 +33,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import image as im  # noqa: E402
 
 ROOT = im.ROOT
-UNITS = os.path.join(ROOT, "config", "sections.csv")
+UNITS = os.path.join(ROOT, 'config', 'units.csv')
+PLACES = os.path.join(ROOT, 'config', 'sections.csv')
 SYMBOLS = os.path.join(ROOT, 'config', 'symbols.csv')
 ASM = os.path.join(ROOT, 'asm')
 TMP = os.path.join(ROOT, 'build', 'split')
@@ -45,17 +50,25 @@ FILE = {'.text': 'asm/%s.s', '.data': 'asm/data/%s.data.s', '.rodata': 'asm/data
 
 def units():
     """[(unit, {section: (start, end)})] in link order."""
-    with open(UNITS, newline='', encoding='utf-8') as f:
-        rows = list(csv.DictReader(f))
     ends = {s: b for s, (a, b) in im.load('main').sections.items()}
-    out = [(r['unit'], {}) for r in rows]
+    with open(UNITS, newline='', encoding='utf-8') as f:
+        text = {r['unit']: r['start'] for r in csv.DictReader(f)}
+    with open(PLACES, newline='', encoding='utf-8') as f:
+        rows = {r['unit']: r for r in csv.DictReader(f)}
+    for u, r in rows.items():
+        if bool(r['.text']) == (u in text):
+            sys.exit('config/sections.csv: %s needs its .text in exactly one of units.csv and sections.csv' % u)
+        text.setdefault(u, r['.text'])
+    names = sorted(text, key=lambda u: int(text[u], 16))
+    out = [(u, {}) for u in names]
     for s in SECTIONS:
         end = ends[s]
-        for r, (_, d) in reversed(list(zip(rows, out))):
-            if r[s]:
-                a = int(r[s], 16)
+        for u, d in reversed(out):
+            v = text[u] if s == '.text' else rows.get(u, {}).get(s)
+            if v:
+                a = int(v, 16)
                 if a > end or (a == end and s == '.text'):
-                    sys.exit('config/sections.csv: %s of %s starts after the next unit' % (s, r['unit']))
+                    sys.exit('config/sections.csv: %s of %s starts after the next unit' % (s, u))
                 d[s] = (a, end)
                 end = a
         if end != im.load('main').sections[s][0]:
@@ -172,7 +185,7 @@ def write_sndata(m, path):
 
 def key():
     h = hashlib.sha1()
-    for p in (im.MAIN, UNITS, SYMBOLS, im.__file__, os.path.abspath(__file__)):
+    for p in (im.MAIN, UNITS, PLACES, SYMBOLS, im.__file__, os.path.abspath(__file__)):
         if os.path.exists(p):
             with open(p, 'rb') as f:
                 h.update(hashlib.sha1(f.read()).digest())
