@@ -30,9 +30,10 @@ struct GLOBAL_WORK {
     u32 field_0x1c;          /* 0x1C */
     u8 field_0x20[0x28];     /* 0x20 */
     u32* room_data;          /* 0x48: a file that holds the files of the room */
-    u32* field_0x4c;         /* 0x4C: a data file, begins with a table of offsets */
+    u32* field_0x4c;         /* 0x4C: the data file of the weapon, begins with a table of offsets */
     u32* field_0x50;         /* 0x50: a data file, begins with a table of offsets */
-    u8 field_0x54[8];        /* 0x54 */
+    u8 field_0x54[4];        /* 0x54 */
+    u32* field_0x58;         /* 0x58: a data file */
     u32 system_flag[1];      /* 0x5C */
     u32 disp_flag[2];        /* 0x60 */
     u32 debug_flag[3];       /* 0x68: at least this long */
@@ -85,6 +86,13 @@ struct GLOBAL_WORK {
 
 extern GLOBAL_WORK Global;
 extern GLOBAL_WORK* pG;
+
+/* Is it an address in the memory of the game at all? */
+#define IsValidAdr(p) ((u32)(p) >= 0x100000 && (u32)(p) < 0x8000000)
+
+/* A data file begins with a table of offsets. */
+#define DataAdr(data, no) ((data)[no] + (u32)(data))
+inline void SetDataAdr(u32& dst, u32 adr) { dst = adr; }
 
 /* Flags are numbered from the highest bit of the first word. */
 inline void Flg_on(u32* flg, u32 no) { flg[no >> 5] |= 0x80000000 >> (no & 31); }

@@ -56,6 +56,10 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [code] `slti x, 15; movn` where ours has `li 14; slt; movz` -> change the parameter itself, `if (no >= 15) no = 0; type = no;` (VIF1Vu1SetMpg)
 - [code] a global pointer is loaded again after every store through it -> it is a small class with `operator->`, not a plain pointer (pCTask)
 
+[code] `pG` is loaded again after a store to a member, ours keeps it -> the store goes through a reference: `SetDataAdr(field_0x3f0, ...)` (cObjRuger::init)
+[code] `addiu s0,s1,0x320` kept for a member object, then `lhu 0x1E(s0)` -> an inline member function of that object: `atari_info.off()` (cObjRuger::init)
+[code] a float constant one bit off -> it was calculated: `2.86f / 5.0f`, not 0.572f (cObjVp70::init)
+
 ## regs
 
 - [regs] the address of a member counts from another base than ours -> the store goes through a cast, `*(u64*)&packet.clear.rgbaq = ...`, as in Sony's samples (ClearVRAM)
@@ -74,6 +78,9 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 - [data] variables with values stand in `.data`, and `static` ones without in `.bss`, in the order of their definitions (ps2os)
 
 - [data] a unit's `.rodata` begins with "bad_alloc" -> `#include "new.h"` (ps2vi, ps2gif, ps2vif1, ps2ot)
+
+- [data] constants without a name stand before the virtual table in `.rodata`, ours come behind it -> `static const` inside the function that
+  uses them, not at the top of the file (cObjRuger::init, moveReload). `try.py` does not see it, only `check_files.py`.
 
 ## vector unit
 

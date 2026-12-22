@@ -18,7 +18,7 @@ class cLight;
 class cModel;
 struct tagVec;
 
-enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0 };
+enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0, ESP_DATALOAD_FLG_1 };
 
 struct ESP_LIGHT_ENV {
     cLight* field_0x00[8];           /* 0x00 ? */

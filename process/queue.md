@@ -14,10 +14,13 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F5 | done | F1 | `card.py`: everything about a function in one call |
 | F6 | done | F2, F3, F5 | C in the build; pilot of one plain unit |
 | F7 | done | F6 | pilot of one C++ unit with virtual functions and static objects |
-| F8 | lane 7 | F6, F11 | pilot of one module and its near-copies |
+| F8 | done | F6, F11 | pilot of one module and its near-copies |
 | F9 | done | F2 | how the vector-unit code was written |
 | F10 | done | F2 | the class map |
-| F11 | lane 4 | F4, F6 | modules partly in C++ |
+| F11 | done | F4, F6 | modules partly in C++ |
+| T1 | lane 4 | F11 | landing time |
+| W1 | lane 7 | F8 | `GLOBAL_WORK` once for all; the other weapon files |
+| E1 | lane 12 | F11 | the common enemy file `em10`: classes and first functions |
 | A1 | lane 11 | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
@@ -28,21 +31,6 @@ phase, so parts F2, F3, F4 and F6 may change protected files: they land with `AL
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
 
-### Part F8: pilot of a module
-One small module (`wep…` or `pl…`) completely, then its near-copies from the same source.
-
-### Part F11: modules partly in C++
-`INCLUDE_ASM` works in the boot ELF but not in modules (`process/notes/F4_modules.md`, "Open"): make it work,
-with the relocations of the functions still in assembly, also for a source that is linked into several modules
-or built several times with other defines or another `-O` level. Then prove what no module source has shown yet,
-each with a real file of the game: virtual tables, commons, `.ctors` / static objects, second copies of inline
-functions. Settle which modules are `-O0` (F2 says em40-em45 and em4e, F4 says em40-4d and 4f) and correct
-`config/compiler.json` and the notes. A function that stands in several modules must be counted once.
-Done: one module file with some functions in C++ and the rest `INCLUDE_ASM`, landed, all 135 hashes right; the way
-to turn a module file into C++ in `process/guide.md`.
-
-
-
 ### Part A1: the six allowed asm helpers
 `CLAUDE.md` §4, `STATE.md` "Decisions". Text in `process/parked/math/fpu_5.cpp`, `process/parked/ps2mtx/all_24.cpp`,
 `process/parked/ps2_dma/GSWait__6PS2DMA.cpp`. (1) `tools/check_rules.py`: these six by name, file and exact text, as
@@ -51,6 +39,38 @@ the six passes, the same with one changed instruction fails, a seventh fails. (2
 headers, the parked functions of `math`, `sub`, `ps2mtx`, `ps2_dma` into `src/`. Land (1) and (2) together and
 at once: other lanes wait for them. (3) `process/leads.md`: replace the two "NOT allowed" lines by how to use the
 helpers; the other parked functions they solve (`process/parked/`), in units no lane works on.
+
+### Part T1: landing time
+With eleven lanes at work: `configure.py` 40 s, ninja with nothing to do 4 s, `progress.py` 15 s, rules 3 s, while the
+processor is nearly idle. Every landing pays this one to three times. Suspect: thousands of file accesses on the
+shared folder (`/work`), which are slow; `build/` and `asm/` are in a volume and fast. Measure (`strace -c`, a
+profile), then fix: one listing instead of single `stat` calls, a cache in `build/` keyed by content, steps that do not depend
+on each other at the same time, no rebuild of all modules when a tool changes that does not touch their bytes. Look
+at the whole landing: what a second and third `verify.sh` after a rebase has to repeat. The checks themselves stay
+complete: every hash, every C function, every rule, at every landing; a cache may only skip what is proven unchanged by
+content. Goal: an incremental `verify.sh` under 15 s with ten lanes busy, `--clean` under 90 s.
+Done: a table before / after, measured with the other lanes at work.
+
+### Part E1: the common enemy file `em10`
+One source file, linked into 31 modules, `-O1` in some and `-O0` in others: 805 distinct functions, 803 KB, 17% of the
+game. The `-O0` build shows every inline and every member access. E1 prepares it for several lanes: the class
+of the enemy (`cEm10` or as the symbols say) with its members and the inline functions in headers, names
+for the functions without one where the `-O0` build or the code gives them, the order of the functions, and a table in
+`process/notes/E1_em10.md` that cuts the file into 8 to 10 stretches of neighbouring functions with their size, one to a lane.
+Then the first stretch. A function counts at both levels: match both. Lanes will edit different stretches of
+the same file at the same time; keep the text in the order of the file so that git merges it.
+Done: header and table landed early, first stretch as far as one session goes.
+
+### Part W1: the global structure, then the other weapon files
+(1) `include/global.h`: every lane adds members to `GLOBAL_WORK` and they conflict at every rebase. Fill it once: all
+offsets that the boot ELF and the modules use through `pG` (and the other global work structures of the same kind), with
+width, sign and type from the code, one member to a line in the order of the offsets, neutral names with the
+offset where the meaning is not plain, names already used by matched code kept. Land it within about 15 turns and put a line in
+`process/leads.md`: from then on a lane only renames or retypes single lines.
+(2) The weapon modules' other files, in families: `pl_knife`, `pl_machine`, `pl_rifle`, `pl_shotgun`, `pl_rocket`,
+`pl_handgun`, `pl_klauser`, `pl_adabow`, `pl_grenade`, `pl_laser`, `pl_blade`, `pl_bow`, then `obj_machinegun`, `obj_tompson`, `obj_mine`,
+`obj_laser`, then the `pl_wepNN` left. First member of a family, then its near-copies.
+A miss to know: `tools/try.py` does not notice a wrong order in `.rodata`; only the full build does. Make it notice.
 
 ## Gate before the mass work
 
