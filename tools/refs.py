@@ -5,20 +5,11 @@
   refs.py X --from          the other direction: what the function X calls and reads
   refs.py --strings [RE] [--image em10]   strings with their users (main by default)
   refs.py --ctors [--image em10|all]      static constructors and destructors in the order of the lists
-  refs.py --units [--csv]   proposed source files of main, with the evidence for each start
 
 Users in modules are given for the first copy of a function only; '(+N copies)' counts the modules that
 hold the same code. Users of main addresses inside a named object are found by address: 0x3ca1e8 is
 shown as CamCtrl+0x8, and `refs.py CamCtrl` lists the users of every address up to the next symbol
 (sizes are not known). main is linked, so its references are recovered (see image.py).
-
---units: in GCC 2.9x every object holds its functions in source order, then its weak ones (inline
-functions, implicit members, each only in the first object that needs it), then _GLOBAL_$I$ / $D$. So a
-new file starts for sure ('hard') after $D$ (or $I$), and where weak functions are followed by an
-ordinary one. 'soft' starts are guesses: a change of class or name family, allowed only where no static
-function and no literal is shared across the place; 'dup' means that a string literal occurs twice around
-it, which one file would not have. Two files without any of this between them stay joined, and one
-file may be split at a soft start.
 """
 import bisect
 import collections
@@ -222,154 +213,6 @@ def ctors(names):
                 print('  %s 0x%06x  0x%06x %6d  %s' % (k, a, f.addr, f.size, p.base if p else f.name))
 
 
-def family(f):
-    p = dm.parse(f.name) if f.named else None
-    if p and p.cls:
-        return p.cls
-    n = p.base if p else f.name if f.named else ''
-    m = re.match(r'[A-Z]{2,}(?=[A-Z][a-z]|\d|_|$)|[A-Z]+[a-z]*\d*[a-z]?(?=_)|[A-Z][a-z]+\d*|[a-z]+', n)
-    return m.group() if m else ''
-
-
-def units():
-    """[dict(start, end, funcs, how, name, evidence)] for the game part of main."""
-    import inventory
-    m = im.load('main')
-    kd = inventory.kinds(m)
-    weak = {s.addr for s in m.symbols if s.kind == 'weak'}
-    fs = [f for f in m.funcs if kd[f.addr] != 'lib']
-    pos = {f.addr: i for i, f in enumerate(fs)}
-    n = len(fs)
-
-    def cl(f):
-        k = f.name[:10]
-        return 'I' if k == '_GLOBAL_$I' else 'D' if k == '_GLOBAL_$D' else 'w' if f.addr in weak else 'g' if f.named else '.'
-    c = [cl(f) for f in fs]
-    hard = {0: 'start'}
-    for i in range(1, n):
-        if fs[i].addr - (fs[i - 1].addr + fs[i - 1].size) > 0x10000:
-            hard[i] = 'after a library range'
-        elif c[i - 1] == 'D' or (c[i - 1] == 'I' and c[i] != 'D'):
-            hard[i] = 'after _GLOBAL_$%s$' % c[i - 1]
-        elif c[i - 1] == 'w' and c[i] in 'g.' and next((x for x in c[i:] if x != '.'), 'g') == 'g':
-            hard[i] = 'after weak functions'
-    # places that a static function or a literal joins
-    joined = [0] * (n + 1)
-    text = {}
-    for i, f in enumerate(fs):
-        for a in range(f.addr, f.addr + f.size, 4):
-            r = m.reloc_at.get(a)
-            if not r or r[0] == 1:
-                continue
-            t = r[1]
-            j = pos.get(t)
-            if j is not None and not fs[j].named and j != i:
-                joined[min(i, j) + 1] += 1
-                joined[max(i, j) + 1] -= 1
-            elif m.section(t) == '.rodata' and m.sym_at(t) is None:
-                text.setdefault(t, []).append(i)
-    for t, us in text.items():
-        if us[-1] != us[0]:
-            joined[us[0] + 1] += 1
-            joined[us[-1] + 1] -= 1
-    for i in range(1, n + 1):
-        joined[i] += joined[i - 1]
-    conflict = sum(1 for i in hard if joined[i])
-    # the same string at two addresses: a file must end between the users
-    bytext, need = collections.defaultdict(list), []
-    for t, us in text.items():
-        s = m.cstring(t)
-        if s and len(s) > 3:
-            bytext[s].append((us[0], us[-1]))
-    for l in bytext.values():
-        l.sort()
-        need += [(l[k][1], l[k + 1][0]) for k in range(len(l) - 1) if l[k][1] < l[k + 1][0]]
-    fam = [family(f) for f in fs]
-    run = [1] * n                                         # length of the run of one family that starts here
-    last = None
-    prevrun = [0] * (n + 1)                               # length of the family run that ends before here
-    for i in range(n - 2, -1, -1):
-        j = next((k for k in range(i + 1, min(n, i + 40)) if fam[k]), None)
-        run[i] = run[j] + 1 if j and fam[j] == fam[i] and j not in hard else 1
-    cnt = 0
-    for i in range(n):
-        if i in hard:
-            cnt, last = 0, None
-        prevrun[i] = cnt
-        if fam[i]:
-            cnt = cnt + 1 if fam[i] == last else 1
-            last = fam[i]
-    cuts = dict((i, ('hard', w)) for i, w in hard.items())
-    last = None
-    for i in range(1, n):
-        if i in cuts:
-            last = None
-        elif fam[i] and last and fam[i] != last and prevrun[i] >= 3 and run[i] >= 3:
-            j = i
-            while not fam[j - 1]:                         # unnamed (static) functions in front go with the next file
-                j -= 1
-            j = next((k for k in range(j, i + 1) if not joined[k]), None)
-            if j and j not in cuts:
-                cuts[j] = ('soft', '%s -> %s' % (last, fam[i]))
-        last = fam[i] or last
-    srt = sorted(cuts)
-    for a, b in sorted(need, key=lambda x: x[1] - x[0]):
-        k = bisect.bisect_right(srt, a)
-        if k < len(srt) and srt[k] <= b:
-            continue
-        free = [i for i in range(a + 1, b + 1) if not joined[i]]
-        if free:
-            i = max(free, key=lambda i: (bool(fam[i]) and fam[i] != fam[i - 1], -abs(i - (a + b) / 2)))
-            cuts[i] = ('dup', 'a string occurs twice around it')
-            srt = sorted(cuts)
-    out = []
-    files = {}
-    for t, us in text.items():
-        s = m.cstring(t)
-        mo = re.search(r'([\w.]+\.(?:cpp|c))$', s or '')
-        if mo and '/' in s:
-            for u in us:
-                files.setdefault(u, mo.group(1))
-    for k, i in enumerate(srt):
-        j = srt[k + 1] if k + 1 < len(srt) else n
-        g = fs[i:j]
-        nm = src = None
-        for f in g:
-            if f.name.startswith('_GLOBAL_'):
-                nm, src = re.sub(r'^ps2_Bio4_Prog_', '', dm.parse(f.name).base), 'init symbol'
-        named = {files[x] for x in range(i, j) if x in files}
-        if not nm and len(named) == 1:
-            nm, src = named.pop(), 'path string'
-        elif nm and named - {nm}:
-            src += ', but also strings ' + ' '.join(sorted(named - {nm}))
-        elif len(named) > 1:
-            nm, src = '+'.join(sorted(named)), 'several path strings: more than one file'
-        fc = collections.Counter(x for x, y in zip(fam[i:j], c[i:j]) if x and y == 'g')
-        out.append({'start': g[0].addr, 'end': g[-1].addr + g[-1].size, 'funcs': len(g), 'how': cuts[i][0],
-                    'why': cuts[i][1], 'name': nm or '', 'src': src or '',
-                    'families': ' '.join('%s:%d' % x for x in fc.most_common(4))})
-    return out, conflict
-
-
-def show_units(csvform):
-    us, conflict = units()
-    if csvform:
-        import csv
-        w = csv.writer(sys.stdout, lineterminator='\n')
-        w.writerow(['start', 'end', 'funcs', 'start_evidence', 'why', 'name', 'name_from', 'families'])
-        for u in us:
-            w.writerow(['0x%x' % u['start'], '0x%x' % u['end'], u['funcs'], u['how'], u['why'], u['name'], u['src'], u['families']])
-        return
-    print('%-8s %6s %5s %-4s %-24s %s' % ('start', 'bytes', 'funcs', 'by', 'name', 'families of the ordinary functions / why'))
-    for u in us:
-        print('0x%06x %6d %5d %-4s %-24s %s  [%s]%s' % (u['start'], u['end'] - u['start'], u['funcs'], u['how'], u['name'] or '?',
-                                                        u['families'], u['why'], ' ' + u['src'] if 'more' in u['src'] or 'also' in u['src'] else ''))
-    k = collections.Counter(u['how'] for u in us)
-    print('%d proposed units: %d hard, %d soft, %d by a doubled string; %d with a known file name; '
-          '%d hard starts contradicted by a shared static or literal' % (
-              len(us), k['hard'], k['soft'], k['dup'], sum(bool(u['name']) for u in us), conflict))
-
-
 def main(a):
     if not a or a[0] in ('-h', '--help'):
         print(__doc__)
@@ -388,8 +231,6 @@ def main(a):
                                               (' +%d' % (len(fs) - 4) if len(fs) > 4 else '')))
     elif a[0] == '--ctors':
         ctors(names)
-    elif a[0] == '--units':
-        show_units('--csv' in a)
     elif '--from' in a:
         a.remove('--from')
         uses(a[0])
