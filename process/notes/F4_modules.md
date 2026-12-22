@@ -19,7 +19,7 @@ name and start are, `like` = nearest other file). `tools/modunits.py [MODULE | -
 
 - 321 files in 135 modules, 21 of them in more than one; those are the same object linked several times: write them once.
 - `new` (operators new and delete) is in every module. The `em10` file is one source: `-O1` in em10-17, 19-20,
-  `-O0` in em40-4d, 4f. Every enemy adds its own `emNN_set`.
+  `-O0` in em40-4d, 4f (em4e is `-O0` too, but another file). Every enemy adds its own `emNN_set`.
 - The ten modules em45-4d, 4f have the same code.
 - Names from symbols or paths are 16; from a function (`R100Init`) 160; 145 are guesses. Starts marked `names` or
   `range` are the weak ones: look there first when a file has a function too many or too few.
@@ -32,9 +32,15 @@ name and start are, `like` = nearest other file). `tools/modunits.py [MODULE | -
   em40's `em10` .rodata (before 0x8ab10) has more, still to be put into headers.
 - The return form of `-O0` (see `[flow]` in `process/idioms.md`) proves that a getter stood in a header of `new.cpp`.
 
-## Open
+## Files partly in C++ (F11)
 
-- `INCLUDE_ASM` does not work in modules: a source there must be complete. `tools/deadstrip.py --partial` has to fill functions
-  with their relocations (`image.reloc_at`) and must run per module.
-- Only `new` and `r534` were built from C++. Not tried yet: a file with virtual tables, commons, `.ctors`, or
-  duplicate inline functions.
+- One mechanism with main: `INCLUDE_ASM` leaves two words, `tools/deadstrip.py --module M --unit U --partial` puts the function in, with
+  relocations out of the module's table (`modsplit.Unit`). Nothing is removed in a module, so the n-th function of the
+  object is the n-th of the file: a name is needed only where the module has one, and a source serves all its modules.
+- `.data`, `.rodata`, `.bss` of a file that is not complete are assembled apart (`<unit>.data.o`). Function names and
+  jump table cases that this assembly uses are addresses in the linker script (`modbuild.inner_names`).
+- `tools/try.py` and `tools/progress.py` find static functions by the same order (`try.places`): no line in `config/symbols.csv`.
+- Relocation order (`.units` file): `src` = as the compiler's assembler left it, `part` and `asm` = rule `next_lo`.
+- Largest test: `em10` as 394 / 440 `INCLUDE_ASM` lines, linked into 31 modules at both levels: all hashes right, 12 s for all.
+- Counting: `config/functions.csv` lists each distinct code once, for the first image that has it; `progress.py` counts a
+  function only when the source for that image is C. The `-O0` copies are other code and count for themselves.

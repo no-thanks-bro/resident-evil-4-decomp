@@ -8,7 +8,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Optimisation level: about 150 units of the boot ELF are `-O2`, about 90 `-O1`; list and test in `process/notes/F3_rebuild.md`. An "order" miss everywhere in a unit = the other level.
 - em10 family, enemies: `em40` is the same source built with `-O0`; its inline functions stand there as named functions (0x7db50-0x81548: Flg_on, STA_CK, cUnit::isAlive, PSVECAdd, cManager<cLight>::create ...), also those of the shared headers.
 - Compiler, flags, `-O` level by source file: `process/guide.md` "The game's build"; 58 matching samples with their source in `process/compiler_samples/`.
-- Sources of modules stand in `src/modules/` (`sscrn` is also a file of main). `INCLUDE_ASM` works for main only so far: it leaves a function of two words (`include/include_asm.h`), the step after the compiler puts the code in (`tools/deadstrip.py --partial`); a module needs the same with relocations.
+- Files of modules: `src/modules/`, INCLUDE_ASM works there as in main; start with `newunit.py modules/UNIT`. Guide, "Files of the modules".
 - Headers: `include/<unit>.h` exist for all units of main with all classes and functions (`tools/headers.py`); see the guide, "Headers".
 - `cManager<T>`: `include/manager.h` is written from the `-O0` copy in `em40`; create (3), createBack, arrayAlloc, arrayFree, dieCheck, roomInit, destroyNow, getPrevWork, beginEvent, endEvent give the game's code at both levels. `destroy` is one `nop` off (0x1bbbb8 +0x64: our short loop is filled to 7 instructions, the game's stays at 6): a case for `tools/ps2as.py`.
 - "bad_alloc" is the first literal of a unit -> `#include "new.h"` (done: et). "vector": an inline function of the STL's `vector` (units with a leftover `27bd0080` too), no header for it yet.
@@ -24,3 +24,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Statics that a card shows as `func_XXXXXXXX`: name them in `config/symbols.csv` at once (`isHeapReady__Fi`), then headers, `INCLUDE_ASM` and `try.py` know them.
 - Sony's and CRI's libraries: one header each, `eekernel.h` (threads, semaphores, cache, timer, heap), `sif.h`, `libcdvd.h`, `libsn.h`, `cri_adx.h`: add functions there (lane 6 writes the PS2 system units).
 - `tools/ps2as.py`: a loop that begins with a call without arguments (`while (f() == 0) ;`) was one nop too long; corrected.
+- Global state and flags: `include/global.h` has `pG`, `Global`, `Flg_on/off/ck(flags, no)`, `STA_ON/OFF/CK(STATUS_FLAG)`, `DBG_ON/OFF/CK(DEBUG_FLAG)`; the `-O0` copies in em40 match. A mask of one bit on `pG + 0x7F50..` or `pG + 0x68..` is one of these: no = 32 * word + (31 - bit). Add members there.
+- Data file with a table of offsets: `u32* data = ...; u32 bin = data[4]; f(bin + (u32)data)`: with the offset in a variable of its own the `addu` has the original's operand order (cSubAda::modelSet).

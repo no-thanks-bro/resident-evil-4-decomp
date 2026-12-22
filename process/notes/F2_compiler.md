@@ -40,7 +40,8 @@ Every function that 1.14 matches, 1.36 matches too. The rest of the misses are s
   register saves at the start of three or more functions. In units with a known `__tf`, an `-O2` start is seen in 5 of 514 `-O1`
   functions (stores of parameters or locals), an `-O1` start in 21 of 429 `-O2` functions. `?` = weaker: less than three such functions and no
   `__tf`, or nothing but the neighbours (46 units, all small).
-- **Modules**: all `-O1` in every module, but `em40`-`em45` and `em4e` `-O0` (key `opt` of `config/compiler.json`).
+- **Modules**: `-O1`, but `em40`-`em4f` (all sixteen) `-O0`, key `opt` of `config/compiler.json`. Settled in F11: in these sixteen
+  every game function sets up `$fp`, in the other 119 modules none does; all 260 `__tf…` of the others have the `-O1` form.
 - **`cselib`**: C, `-O1 -G8 -g` (3 of 8 samples match; `-O2` 1). `-G8` follows from the 51 gp-relative places, the samples alone do not
   separate it from `-G0`. Profile `ee-gcc2.95.3-136-c`, used for `.c` files.
 - **`-O3` is out**: it would put static functions into their callers (`EffGetAreaState`, `isUseOk`).

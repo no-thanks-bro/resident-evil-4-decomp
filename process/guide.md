@@ -75,6 +75,22 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 - Modules: near-copies are one source built several times with other defines, not several
   sources. Match one, then look at what the others change.
 
+## Files of the modules
+
+- `modunits.py em10` lists the files of a module, `config/module_units.csv` where each is linked. One source `src/modules/<file>.cpp`
+  serves all its modules; a file that is in `em40`-`em4f` too must match at `-O1` and `-O0`.
+- `newunit.py modules/<file>`, then `configure.py`, `ninja`, land. From there as in main: one `INCLUDE_ASM` after the other becomes C++.
+  `func_…` in a line is only a label (address in the first module): the order of the functions counts. When you write a
+  static function, just name it; no line in `config/symbols.csv`. A static function that is still `INCLUDE_ASM` is `extern "C"` for its callers.
+- `try.py src/modules/x.cpp --all` compares with the first module, `--image em40` with another one; `progress.py` checks all.
+- Nothing was removed in a module. **All functions the compiler writes must be there, and no more**: the inline ones at the end
+  tell which classes and templates the file uses. A nameless one there is the second copy in the module; `newunit.py` names it.
+  These lines go together: when the class is defined and its first virtual function is C++, `~X`, `__tfX`, `beginEvent`, ...
+  appear by themselves, class by class in the order of the definitions.
+- `_prolog`, `_epilog`, `_unresolved` are `extern "C"` functions of the file: they put the module's functions into pointers of main.
+- Static object: `cMot3 mot3Wep50;` gives `__static_initialization_and_destruction_0` and `_GLOBAL_$I$...`; both `INCLUDE_ASM` lines go.
+- A file built with other defines per module: `"units": {"src/modules/x.cpp": {"images": {"em10": "-DEM=10"}}}` in `config/compiler.json`.
+
 ## Headers
 
 `include/<unit>.h` for each unit of main, written once by `tools/headers.py` from the symbol table, the virtual

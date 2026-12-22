@@ -105,9 +105,9 @@ def settings(src, profile=None, flags=None, image=None, add=""):
         level = next((cfg["opt"][x] for x in [image] + parts if x in cfg.get("opt", {})), opt_levels().get(parts[-1]))
         if level:
             cflags = re.sub(r"(^|\s)-O\d\b", r"\g<1>-O" + level, cflags)
-        if level == "0":                                    # as the compiler's driver does it
-            cflags += " -U__OPTIMIZE__"
     words = shlex.split(cflags) + shlex.split(more)
+    if "-O0" in words:                                      # as the compiler's driver does it
+        words.append("-U__OPTIMIZE__")
     pre = [w for w in words if w[:2] in ("-D", "-U", "-I")]
     out = {"cppflags": shlex.split(prof.get("cppflags", "")) + pre,
            "cflags": [w for w in words if w not in pre], "asflags": shlex.split(prof.get("asflags", ""))}

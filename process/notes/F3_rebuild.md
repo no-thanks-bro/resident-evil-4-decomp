@@ -50,4 +50,4 @@ then `lui`; `-O2`: `lui` in second place). Checked with the compiler: `__tf` at 
 save registers (over 70% in one block: `-O1`, under 30%: `-O2`), which is weaker evidence.
 
 The list is now column `opt` of `config/units.csv`, checked with compiled functions: `process/notes/F2_compiler.md`. Modules:
-all `-O1`, but `em40`-`em45` and `em4e` `-O0`.
+all `-O1`, but `em40`-`em4f` `-O0`.
