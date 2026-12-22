@@ -16,6 +16,7 @@ void PlHandgunMove(cPlayer*);
 void PlMachineMove(cPlayer*);
 void PlRifleMove(cPlayer*);
 void PlRocketMove(cPlayer*);
+void PlShotgunMove(cPlayer*);
 void Wep51_move(cPlayer*);
 
 void ObjCivilian_init(cObj*);
