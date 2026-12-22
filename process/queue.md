@@ -60,7 +60,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | lane 4 | open | open | open | open | open | open | open |
+| state | lane 4 | lane 2 | open | open | open | open | open | open |
 
 ## Gate before the mass work
 
@@ -87,7 +87,7 @@ parked and the unit goes on.
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | lane 1 | game system, middle: `act_btn` `stage` `roomdata` `scr_smd` `main_sub` `sce_cable` `sce_sys` `est` |
 | C11 | lane 11 | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
-| C12 | lane 2 | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
+| C12 | done | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 | C13 | done | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
 
 Larger units, each part 15 to 40 KB: more than one session. Start with the unit that has the most finished
