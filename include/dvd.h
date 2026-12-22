@@ -178,6 +178,7 @@ public:
 };
 
 extern cDvd Dvd;
+extern cAram Aram;
 
 int DvdRead(u16, u32, u32, u32, u32, u32, char*, short);
 int DvdReadN(const char*, u32, u32, u32, u32, u32, char*, short);
@@ -187,5 +188,6 @@ void RomFontSetting();
 int DvdQueueIsEmpty();
 
 extern cDvd Dvd;
+extern cAram Aram;
 
 #endif

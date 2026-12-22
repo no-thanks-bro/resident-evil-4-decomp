@@ -6,9 +6,9 @@
 
 /* Stops the game with a message. SOURCE_FILE is the path that the file had, and the line is the one it had there. */
 #define HALT(line)                                      \
-    do {                                                \
+    {                                                   \
         OSReport("HALT %s(%d)\n", SOURCE_FILE, line);   \
         *(int*)0x11111111 = 0;                          \
-    } while (0)
+    }
 
 #endif

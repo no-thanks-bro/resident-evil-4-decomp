@@ -3,46 +3,91 @@
 
 #include "types.h"
 
-enum DATA_COMMAND { DATA_COMMAND_0 };
+enum DATA_COMMAND {
+    DATA_COMMAND_NONE,
+    DATA_COMMAND_LOAD_TO_MRAM,
+    DATA_COMMAND_LOAD_TO_ARAM,
+    DATA_COMMAND_CLEAR,
+    DATA_COMMAND_DELETE
+};
 
-enum DATA_CONDITION { DATA_CONDITION_0 };
+/* Where the data is, or on which way (MRAM = main memory, ARAM = memory of the sound processor) */
+enum DATA_CONDITION {
+    DATA_CONDITION_NONE,
+    DATA_CONDITION_LOAD_TO_MRAM,
+    DATA_CONDITION_ON_MRAM,
+    DATA_CONDITION_LOAD_TO_ARAM,
+    DATA_CONDITION_ON_ARAM,
+    DATA_CONDITION_ARAM_TO_MRAM,
+    DATA_CONDITION_MRAM_TO_ARAM,
+    DATA_CONDITION_ARAM_TO_ARAM,
+    DATA_CONDITION_MRAM_TO_MRAM
+};
 
+enum DATA_ERROR {
+    DATA_ERROR_NONE,
+    DATA_ERROR_NO_MRAM,
+    DATA_ERROR_DVD,
+    DATA_ERROR_ARAM_DMA,
+    DATA_ERROR_NO_ARAM,
+    DATA_ERROR_NO_COMMAND
+};
+
+enum { DATA_UNIT_NUM = 32, DATA_NAME_SIZE = 32 };
+
+/* One file, that is moved between the disc and the two memories */
 class cDataUnit {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
-    s32 field_0x08;                  /* 0x08 */
-    u8 field_0x0c;                   /* 0x0C */
-    u8 field_0x0d;                   /* 0x0D */
-    u8 field_0x0e;                   /* 0x0E */
-    u8 field_0x0f;                   /* 0x0F */
-    s32 field_0x10;                  /* 0x10 */
-    s32 field_0x14;                  /* 0x14 */
-    s32 field_0x18;                  /* 0x18 */
-    s32 field_0x1c;                  /* 0x1C */
-    s32 field_0x20;                  /* 0x20 ? */
-    s32 field_0x24;                  /* 0x24 */
-    u8 field_0x28[0x4];              /* 0x28 */
-    char field_0x2c;                 /* 0x2C */
-    u8 field_0x2d[0x1f];             /* 0x2D */
-    s32 field_0x4c;                  /* 0x4C */
-    /* size 0x50 or more */
+    DATA_CONDITION condition;  /* 0x00 */
+    DATA_COMMAND command;      /* 0x04 */
+    DATA_ERROR error;          /* 0x08 */
+    u8 be_flag;                /* 0x0C: 1 = in use, 2 = its memory was allocated here */
+    u8 mode;                   /* 0x0D: 1 = at once */
+    u8 wait;                   /* 0x0E: 1 = the next check waits for the end */
+    u8 heap;                   /* 0x0F: of the allocated memory */
+    u32 addr;                  /* 0x10: where the data is */
+    u32 to_addr;               /* 0x14: where the command wants it */
+    void* alloc_addr;          /* 0x18 */
+    u32 dest_addr;             /* 0x1C: where it is on the way to */
+    u32 fix_addr;              /* 0x20: place in main memory that never changes */
+    u32 size;                  /* 0x24 */
+    int field_0x28;            /* 0x28 */
+    char name[DATA_NAME_SIZE]; /* 0x2C */
+    int request;               /* 0x4C: number of the transfer */
+
+    cDataUnit() {}
+    ~cDataUnit() {}
+    bool isUsed()
+    {
+        if (be_flag & 1) {
+            return true;
+        }
+        return false;
+    }
+    bool isMalloc()
+    {
+        if (be_flag & 2) {
+            return true;
+        }
+        return false;
+    }
+    void setName(const char* file);
 
     void setCommand(DATA_COMMAND, void*, u8);
-    int getCommand();
+    DATA_COMMAND getCommand();
     void setCondition(DATA_CONDITION);
-    int getCondition();
+    DATA_CONDITION getCondition();
     void checkMallocRelease();
     void setMallocInfo(bool, void*);
     void fixMramAddr(void*);
-    int isUseOk();
-    int waitUseOk();
-    int isLoadOk();
-    int waitLoadOk();
+    bool isUseOk();
+    bool waitUseOk();
+    bool isLoadOk();
+    bool waitLoadOk();
     void setLoadToMram();
     void setLoadToAram();
-    int setClear();
-    int setDelete();
+    bool setClear();
+    bool setDelete();
     void checkLoadToMram();
     void checkLoadToAram();
     void checkAramToMram();
@@ -55,23 +100,23 @@ public:
 
 class cDataCtrl {
 public:
-    cDataUnit field_0x00;            /* 0x00 */
-    cDataUnit field_0x50[31];        /* 0x50 */
-    s32 field_0xa00;                 /* 0xA00 ? */
-    s32 field_0xa04;                 /* 0xA04 ? */
-    s32 field_0xa08;                 /* 0xA08 */
-    s32 field_0xa0c;                 /* 0xA0C */
-    /* size 0xA10 or more */
+    cDataUnit unit[DATA_UNIT_NUM]; /* 0x000 */
+    u32 aram_end;                  /* 0xA00: first free address behind the data */
+    bool aram_sort;                /* 0xA04 */
+    bool active;                   /* 0xA08 */
+    bool stop;                     /* 0xA0C */
 
-    int getAramFree(u32);
+    u32 getAramFree(u32);
     void init();
     void initDataUnit();
     void deleteAll();
-    cDataCtrl* setData(const char*);
-    cDataCtrl* getNewUnit();
+    cDataUnit* setData(const char*);
+    cDataUnit* getNewUnit();
     void setAramSort(bool);
-    int checkAramSort();
+    bool checkAramSort();
     void check();
 };
+
+extern cDataCtrl DC;
 
 #endif

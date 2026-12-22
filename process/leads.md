@@ -107,3 +107,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `ABSF` where the constant of the comparison is loaded between the call and `abs.s` (`mtc1 $at, $f2; abs.s $f1, $f0; c.lt.s`): only an asm without `volatile` gives it (r1_beetle of em_hit: MATCH then); that text is not among the allowed helpers, park it.
 - An empty debug check that leaves a dead `and $v0,$v1,$v0` in the delay slot of `b` to the shared `return NULL`: `if (!DBG_CK(a) || !DBG_CK(b)) { return NULL; } return NULL;` (SmdGetObjPtr); the nested form gives a second `jr $ra`.
 - `referent … the original has two: main:0x450000 and X` at a `bnel` whose slot holds the `lui`: tools/image.py pairs the slot's `lui` with the store on the fall-through path. All bytes can be equal; see `process/parked/scr_smd/setupObj__Fi.cpp`.
+- `HALT(line)` is a plain block now, no `do ... while (0)`: that one gives a `nop` too much in an inline function (`cDataUnit::setName`). dmg, datactrl: complete with their data.
+- `li 1; movz v, zero, flag; beql v` for a test of a flag in a loop: `bool isUsed() { if (be_flag & 1) return true; return false; }`, inline (datactrl).
+- `ld: Segmentation fault` = the linker wants to report an error in a unit with `-g`: link again with `objcopy -R .mdebug` of that object to read it (usually a wrong start of `.bss` in `config/sections.csv`).
+- `ARAM_FREE_BASE` is in `ps2snd.h`, `Aram` / `Dvd` in `dvd.h`, `DC` in `datactrl.h`.

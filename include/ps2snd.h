@@ -17,6 +17,7 @@ struct SND_WORK {
 };
 
 extern SND_WORK Snd;
+extern u32 ARAM_FREE_BASE; /* first address behind the sound data */
 
 int SndGetBgmVol(u16, u16);
 int SndSeqVolCalc(s8, s8, int);
