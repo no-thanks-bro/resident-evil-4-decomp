@@ -255,7 +255,9 @@ def evaluate(src, specs, image, every=False, data=False, profile=None, flags=Non
     if every:
         done = {n for n, _ in todo}
         todo += [(n, org.img.func(a)) for n, a in fmap.items() if n not in done and n in obj.funcs]
-    fmap.update({n: f.addr for n, f in todo})
+    fmap = {**fmap, **{n: f.addr for n, f in todo}}
+    if at:                                              # calls go to the first copy of an inline function in the module
+        fmap.update({s[0]: org.addr[s[0]] for s in obj.syms if s[4] == 2 and s[0] in fmap and s[0] in org.addr})
     for n, f in todo:
         res.append(objcmp.compare(obj, n, org, f, fmap))
     return r, res, objcmp.compare_data(obj, org, res, fmap) if data else [], errs

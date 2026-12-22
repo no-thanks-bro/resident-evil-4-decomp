@@ -81,12 +81,15 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
   serves all its modules; a file that is in `em40`-`em4f` too must match at `-O1` and `-O0`.
 - `newunit.py modules/<file>`, then `configure.py`, `ninja`, land. From there as in main: one `INCLUDE_ASM` after the other becomes C++.
   `func_…` in a line is only a label (address in the first module): the order of the functions counts. When you write a
-  static function, just name it; no line in `config/symbols.csv`. A static function that is still `INCLUDE_ASM` is `extern "C"` for its callers.
+  static function, just name it; no line in `config/symbols.csv`. A static function that is still
+  `INCLUDE_ASM` and has callers in C++: declare it without `static` and give its line your name, `INCLUDE_ASM(openBox__Fi);`.
 - `try.py src/modules/x.cpp --all` compares with the first module, `--image em40` with another one; `progress.py` checks all.
 - Nothing was removed in a module. **All functions the compiler writes must be there, and no more**: the inline ones at the end
   tell which classes and templates the file uses. A nameless one there is the second copy in the module; `newunit.py` names it.
   These lines go together: when the class is defined and its first virtual function is C++, `~X`, `__tfX`, `beginEvent`, ...
   appear by themselves, class by class in the order of the definitions.
+- Without optimisation more inline functions stand at the end of a file: `newunit.py` writes both lists between `#ifdef __OPTIMIZE__`
+  and `#endif` (`src/modules/em10.cpp`); the block goes as soon as the headers make the compiler write them.
 - `_prolog`, `_epilog`, `_unresolved` are `extern "C"` functions of the file: they put the module's functions into pointers of main.
 - Static object: `cMot3 mot3Wep50;` gives `__static_initialization_and_destruction_0` and `_GLOBAL_$I$...`; both `INCLUDE_ASM` lines go.
 - A file built with other defines per module: `"units": {"src/modules/x.cpp": {"images": {"em10": "-DEM=10"}}}` in `config/compiler.json`.

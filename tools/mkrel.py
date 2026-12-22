@@ -11,7 +11,7 @@ The .units file says where every unit starts and whether it is assembled ("asm")
 compiled with functions that still come from the module ("part").
 
 Order of the relocations: by address, but a %hi stands directly in front of "its" %lo, as the original
-assemblers left them. Compiled units have that from their assembler. For the others it is done here:
+assemblers left them (ours leaves some at other places, so it is done here for compiled units too):
 the game's units with next_lo, each object of the runtime library with first_free_lo (an older assembler).
 """
 import collections
@@ -123,9 +123,7 @@ def order(rel, units, key, word, text_end):
     out = []
     for (a, how), (b, _) in zip(units, units[1:] + [(1 << 32, '')]):
         part = [r for r in rest if a <= r[0] < b]
-        if how == 'src':
-            out += [r for r in rel if a <= r[0] < b]
-        elif how == 'game':
+        if how == 'game':
             out += next_lo(part, key)
         else:                                               # branches had an entry in this assembler's list too
             hi = min(b, text_end) if part else a
@@ -142,7 +140,7 @@ def read_units(path, value):
             u, how, *places = line.split()
             start = dict(p.split('=') for p in places).get('.text')
             if start and u != 'runtime':
-                out.append((int(start, 16), 'src' if how == 'src' else 'game'))
+                out.append((int(start, 16), 'game'))
             elif start:
                 out += [(value[n], 'runtime') for n in RUNTIME if n in value]
                 if AFTER in value:
@@ -188,13 +186,17 @@ def make(elf_path, sym_path, unit_path):
     word = lambda a: struct.unpack_from('<I', img, a)[0]  # noqa: E731
 
     # what a %hi and its %lo have in common: the symbol and the addend, or the address in the module
-    rel, key, open_ = [r for r in e.relocs() if r[1] != PC16], {}, []
+    rel, key, open_, at = [r for r in e.relocs() if r[1] != PC16], {}, [], {}
     for a, t, s in rel:
         if t == HI16:
             open_.append((a, s))
         elif t == LO16:
-            lo, v = word(a) & 0xFFFF, e.syms[s][1]
-            key[a] = v + (lo - v + 0x8000 & 0xFFFF) - 0x8000 if e.syms[s][3] else (s, lo)
+            lo = word(a) & 0xFFFF
+            if e.syms[s][3]:
+                near = (word(open_[0][0]) & 0xFFFF) << 16 if open_ else at.get(s, e.syms[s][1])
+                key[a] = at[s] = near + (lo - near + 0x8000 & 0xFFFF) - 0x8000
+            else:
+                key[a] = (s, lo)
             for h, hs in open_:
                 key[h] = key[a]
                 if hs != s:

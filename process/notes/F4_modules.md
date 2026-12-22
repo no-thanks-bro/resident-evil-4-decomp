@@ -40,7 +40,9 @@ name and start are, `like` = nearest other file). `tools/modunits.py [MODULE | -
 - `.data`, `.rodata`, `.bss` of a file that is not complete are assembled apart (`<unit>.data.o`). Function names and
   jump table cases that this assembly uses are addresses in the linker script (`modbuild.inner_names`).
 - `tools/try.py` and `tools/progress.py` find static functions by the same order (`try.places`): no line in `config/symbols.csv`.
-- Relocation order (`.units` file): `src` = as the compiler's assembler left it, `part` and `asm` = rule `next_lo`.
+- Relocation order: rule `next_lo` for compiled files too; our assembler puts a `%hi` in a branch's delay slot elsewhere (`__tf7cSubAda`).
+- Proven with real files: `sub_ada` complete (virtual table, type_info common, relocations); `pl_wep50` in part (static object with
+  `.ctors` entry, two virtual tables, templates and the second copies of `cManager<cLight>::create`, which `light.h` alone brings).
 - Largest test: `em10` as 394 / 440 `INCLUDE_ASM` lines, linked into 31 modules at both levels: all hashes right, 12 s for all.
 - Counting: `config/functions.csv` lists each distinct code once, for the first image that has it; `progress.py` counts a
   function only when the source for that image is C. The `-O0` copies are other code and count for themselves.
