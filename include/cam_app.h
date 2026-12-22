@@ -13,6 +13,9 @@ struct tagVec;
 
 class cCamera : public CAMERA {
 public:
+    virtual ~cCamera() {}
+    virtual void move() = 0;
+
     void operator delete(void*, u32) {}
 };
 

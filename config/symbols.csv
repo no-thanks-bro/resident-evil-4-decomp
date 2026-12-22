@@ -39,3 +39,4 @@ main,0x264710,__static_initialization_and_destruction_0$roomdata
 main,0x2750f8,__static_initialization_and_destruction_0$sce_sys
 main,0x278740,__static_initialization_and_destruction_0$TexRender
 main,0x2833f0,__static_initialization_and_destruction_0$cloth
+main,0x1aa480,motionNextFrame__FP11MOTION_INFO

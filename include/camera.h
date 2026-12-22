@@ -2,10 +2,24 @@
 #define CAMERA_H
 
 #include "types.h"
+#include "vec.h"
 
 struct tagVec;
 
 struct CAMERA {
+    Mtx field_0x00;       /* 0x00 */
+    u8 field_0x40[0x80];  /* 0x40 */
+    Vec up;               /* 0xC0 */
+    Vec field_0xd0;       /* 0xD0 */
+    Vec field_0xe0;       /* 0xE0 */
+    Vec field_0xf0;       /* 0xF0 */
+    Vec pos;              /* 0x100 */
+    Vec target;           /* 0x110 */
+    float roll;           /* 0x120 */
+    float fovy;           /* 0x124: in degrees */
+    u8 field_0x128[0xC];  /* 0x128 */
+    float field_0x134;    /* 0x134 */
+    u8 field_0x138[8];    /* 0x138 */
 };
 
 void CameraSetOrientationUp(CAMERA*);

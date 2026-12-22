@@ -41,6 +41,9 @@ is a variable set before the pointer: `int n = 75; COMB *p = tbl;` (itemCombineC
 [code] the register keeps a member's value across a branch where ours loads it again -> a local
 variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 
+[code] a structure on the stack is used through a saved register inside a loop (`addiu/daddu $s2, $sp`), directly before it
+-> a pointer variable to it, `SET* hs = &set;`, used everywhere (CameraMotion::move)
+
 ## regs
 
 ## order
