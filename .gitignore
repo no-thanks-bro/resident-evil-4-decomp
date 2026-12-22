@@ -11,6 +11,8 @@ SLUS_*
 /assets/
 /build/
 /build.ninja
+/.ninja_log
+/.ninja_deps
 expected/
 
 # Local tools: fetched, never committed
