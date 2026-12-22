@@ -361,7 +361,7 @@ void cModelInfo::init(u32 bin, u32 tpl)
     field_0x28 = model_data->field_0x0a;
     field_0x30 = model_data->field_0x14;
     if (model_data->field_0x20) {
-        field_0x24 = bin + model_data->field_0x20;
+        shape_data = bin + model_data->field_0x20;
         be_flag |= 0x2;
     }
     field_0x34 = 0;

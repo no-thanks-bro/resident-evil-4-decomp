@@ -119,7 +119,7 @@ public:
     u8 field_0x1e;                   /* 0x1E */
     u8 field_0x1f;                   /* 0x1F */
     MODEL_MATERIAL* field_0x20;      /* 0x20 */
-    s32 field_0x24;                  /* 0x24 */
+    u32 shape_data;                  /* 0x24: a motion file, for ShapeMove() */
     s32 field_0x28;                  /* 0x28 */
     s32 field_0x2c;                  /* 0x2C ? */
     s32 field_0x30;                  /* 0x30 ? */
