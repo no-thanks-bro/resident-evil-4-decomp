@@ -19,6 +19,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F10 | done | F2 | the class map |
 | F11 | done | F4, F6 | modules partly in C++ |
 | T1 | lane 4 | F11 | landing time |
+| S1 | lane 3 | C1 | why globals are loaded late |
 | W1 | lane 7 | F8 | `GLOBAL_WORK` once for all; the other weapon files |
 | E1 | lane 12 | F11 | the common enemy file `em10`: classes and first functions |
 | A1 | lane 11 | - | the six allowed asm helpers |
@@ -72,6 +73,18 @@ offset where the meaning is not plain, names already used by matched code kept. 
 `obj_laser`, then the `pl_wepNN` left. First member of a family, then its near-copies.
 A miss to know: `tools/try.py` does not notice a wrong order in `.rodata`; only the full build does. Make it notice.
 
+### Part S1: why globals are loaded late
+In the original `pG`, `pEffParentWorld`, `pCTask` and some statics are loaded after a store to a member, in ours before
+(`process/idioms.md`, "a plain global or static"; `FAKE` in `src/esp17.cpp`, `src/esp49.cpp`). First idea: the
+scheduler of this compiler takes a store into a structure and a load of a plain scalar at a fixed address as
+independent, but not when the global itself is a structure or a member of one. So `pG` would be a small class with
+`operator->`, a member of a structure, or an element of an array, as `pCTask` already is. Decide it with all matched and
+several unmatched users of each global, at `-O1`, `-O2` and `-O0` (the em40 family shows whether an `operator->` or a
+conversion function is called or inlined), not with one function. Other causes to exclude: `-fstrict-aliasing`, the
+declaration (`extern "C"`, `volatile`, reference). Then change the declaration in the shared header once, see that all
+units still match, remove the two FAKE places, and write the rule for recognising such a global in `process/idioms.md`.
+At most about 35 turns; if it stays open, write down what is excluded.
+
 ## Gate before the mass work
 
 All of F1–F11 done, `tools/verify.sh --clean` passes, one landing under 90 seconds, three lanes
@@ -86,12 +99,12 @@ parked and the unit goes on.
 
 | part | state | units |
 | --- | --- | --- |
-| C1 | lane 3 | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
-| C2 | open | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
+| C1 | done | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
+| C2 | lane 3 (after S1) | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
 | C3 | open | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
 | C4 | lane 9 | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
-| C5 | lane 5 | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
-| C6 | open | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
+| C5 | done (left: `obj04` `obj_gon`, with C6) | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
+| C6 | lane 5 | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
 | C7 | lane 8 | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
 | C8 | lane 10 | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |

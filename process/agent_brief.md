@@ -18,6 +18,8 @@ Search `process/idioms.md` when something does not match; do not read it through
 - Inside your lane git is yours to look at (`git -C .lanes/N log / show / diff`). Commits only
   through `tools/land.sh`. After a conflict it reports: `git -C .lanes/N rebase main`, resolve
   so that both sides' work stays, `git add`, `TZ=UTC git rebase --continue`, land again.
+  To join commits: `git reset --soft $(git merge-base main HEAD)`, never `git reset --soft main`: that puts your
+  old files over what others landed. The landing refuses files that go back to an older state.
 - Never `git stash`: all lanes share it and it blocks every push. Set work aside in `scratch/`.
   No "wip" commits: every commit reaches the public history as it is, so its message says what was done.
 - `asm/` and `build/` exist only inside the container: `tools/dk.sh cat build/...`.

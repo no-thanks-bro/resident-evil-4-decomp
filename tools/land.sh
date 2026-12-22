@@ -48,6 +48,16 @@ fi
 what="$1"; branch="$(git rev-parse --abbrev-ref HEAD)"
 case "$branch" in lane/*) ;; *) no "this folder is on '$branch', not on a lane branch" ;; esac
 
+# Files that this landing would set back to a state main had before: the sign of old files put on top
+# of a newer main (after "git reset --soft main", for example), which takes back what others landed.
+undone() {
+    local base old; base="$1"
+    old="$(git rev-parse -q --verify "$base~60" || git rev-list --max-parents=0 HEAD | tail -1)"
+    { git log --raw --no-abbrev --no-renames --format= "$old..$base"; echo =; git diff --raw --no-abbrev --no-renames "$base" "$2"
+    } | awk -F'\t' '/^=$/ {now = 1; next} !/^:/ {next} {split($1, x, " ")}
+        !now {was[$2 "\t" x[3]] = 1; next}
+        $2 !~ /^(README\.md|docs\/progress-)/ && ($2 "\t" x[4]) in was {print $2}'
+}
 check() { out="$(tools/verify.sh 2>&1)"; rc=$?; echo "$out" | tail -25; [ $rc -eq 0 ]; }
 git add -A
 if ! git diff --cached --quiet; then
@@ -79,6 +89,9 @@ for try in 1 2 3; do
     [ "$(git rev-parse main)" = "$base" ] && break
     release
 done
+u="$(undone "$(git merge-base main HEAD)" HEAD)"
+[ -z "$u" ] || [ "${ALLOW_UNDO:-0}" = 1 ] || { echo "$u" | head -20
+    no "$(echo "$u" | wc -l) files (above) would go back to an older state and undo what others landed. To join commits use 'git reset --soft \$(git merge-base main HEAD)', never 'main'; if it is meant: ALLOW_UNDO=1"; }
 # The number in README.md changes only here, under the lock, so lanes never conflict on it.
 prog="$(echo "$out" | grep '^progress:' | tail -1)"; apart="$(echo "$out" | grep '^apart:' | tail -1)"
 case "$prog" in *functions*)
