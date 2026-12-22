@@ -10,7 +10,12 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 - An object's order: ordinary functions in source order, then inline and implicit ones (weak in
   the symbol table), then `_GLOBAL_$I$`, `_GLOBAL_$D$`. A function without a name was `static`.
 - Virtual tables: 8-byte entries {delta, index, function}; entry 0 is the type_info function.
-- Compiler, version and flags: (open) — phase 0, part F2. Then written here exactly.
+- Compiler: SN Systems' build of GCC, `2.95.3 SN BUILD 1.36` (`tools/get_compilers.sh` fetches it),
+  assembled with its own `ps2eeas`. Flags: `-O1 -G0 -fno-exceptions`, rtti on; boot ELF and modules
+  alike. Profile `ee-gcc2.95.3-136` in `config/compiler.json`, the default of every C/C++ file.
+- **`em40`–`em45` and `em4e` are built with `-O0`** (every game function sets up `$fp`). `em40` is the
+  same source as `em10`, not optimised: every variable, inline function and block of the `em10`
+  family can be read there. Look at the em40 copy of a function first.
 - `.sdata` holds only 0x128 bytes: the game code most likely does not use gp-relative
   addressing (`-G 0`). (open)
 - Sony's libraries and middleware (video, sound) were built with other compilers; they are
