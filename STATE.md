@@ -12,3 +12,47 @@ Running: phase 0 of `process/queue.md`, parts F9, F10, F6 and F4 in lanes 1 to 4
 - 135 distinct loadable code modules (`disc/modules/*.rel`) in `DATA/BIO4DAT.AFS`: enemies,
   weapons, player costumes, stages, the sub-screen. Many are near-copies (the `em10` … `em20`
   family, the weapons), so 18 MB of code hold about 3.4 MB of distinct code.
+- **Compiler: SN GCC 2.95.3 build 1.36**, `-G0 -g -fno-exceptions`: 58 of 64 samples match, the
+  best other build 23 (`process/notes/F2_compiler.md`). Level per source file: boot ELF 129
+  units `-O2`, 90 `-O1`, 46 on weak evidence (`opt` in `config/units.csv`); modules `-O1`, but
+  em40-em45 and em4e `-O0`; `cselib` is C with `-G8` (weak: 3 of 8 samples).
+- The game's assembler was newer than the one we have; `tools/ps2as.py` makes up for the one
+  known difference. Worth asking the user for a later SN build only if functions fail in a way
+  that no source form explains.
+- **100% = 10,206 distinct game functions, 4,817,720 bytes**: boot ELF 4,153 / 1,459,172,
+  modules 6,053 / 3,358,548. Named: 77% of the boot ELF's functions, 24% of the modules'.
+  Details and evidence: `process/notes/F1_inventory.md`.
+- The boot ELF comes from 265 source files (`config/units.csv`, checked by `tools/units.py`);
+  216 of the file names and 47 of the starts are guesses.
+- Both are rebuilt byte-identical from assembly: the boot ELF from 268 unit objects, all 135
+  modules (F4 goes on with units and groups). The leftovers of functions the linker removed
+  are made by `tools/deadstrip.py` (`process/notes/F3_rebuild.md`).
+- `configure.py` always runs before `ninja` (the container's clock is about 2 s ahead).
+- No existing decompilation is used or looked at (`CLAUDE.md` §5).
+
+## Decisions
+
+- **Goal in numbers:** every distinct game function once, boot ELF and modules together.
+  Libraries (Sony, middleware, the C runtime) stay asm and do not count. `cselib` (Capcom's own sound code, 0.3%) counts.
+- The hash check covers the boot ELF and all 135 modules.
+- **Vector-unit code:** the compiler cannot produce these instructions, so the original must have
+  used inline assembly helpers. Allowed only as small named helpers in one math header; functions
+  that are nothing else are counted but reported apart (part F9).
+- Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
+
+## Approvals by the user
+
+| what | state |
+| --- | --- |
+| Compilers: GCC-based PS2 builds (Sony ee-gcc, SN ProDG) from the public collection `decompme/compilers` | yes, 2026-12-22 |
+| `decomp-permuter` (public tool, for nearly finished functions only) | yes, 2026-12-22 (`simonlindholm/decomp-permuter`) |
+| Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
+
+## Tools
+
+`tools/selftest.py` proves the compare tools (no compiler needed). Set-up notes: `process/notes/setup_tools_analysis.md`, `process/notes/setup_tools_harness.md`.
+Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
+
+## Progress log (one line per checkpoint)
+
+- 2026-12-22: set up.
