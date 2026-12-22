@@ -160,4 +160,6 @@ public:
 void PlayerInit();
 void PlayerLifeReset();
 
+extern void (*WeaponMoveFunc)(cPlayer*);
+
 #endif

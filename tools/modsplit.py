@@ -191,6 +191,8 @@ class Split:
             for s, (a, b) in places.items():
                 flags = {'.text': ', "ax"', '.rodata': ', "a"', '.gcc_except_table': ', "aw"', '.data': ', "aw"'}.get(s, ', "aw", @nobits')
                 head = ['.include "macro.inc"', '', '.section %s%s' % (s, flags)]
+                if u == 'linker' and s in mb.NOBITS and a % 8 == 0:   # common variables, also of compiled files
+                    head.append('.align 3')
                 body = ['.set noat', '.set noreorder'] + self.code(a, b) if s == '.text' else self.data(a, b, s in mb.NOBITS)
                 p = os.path.join(im.ROOT, mb.asm_file(m.name, u, s))
                 new.add(os.path.basename(p))

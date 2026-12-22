@@ -12,7 +12,7 @@ public:
     s32 field_0x1c;                  /* 0x1C */
     /* size 0x20 or more */
 
-    enum ID { ID_0 };
+    enum ID { ID_0, ID_ADA_ALLOW = 0x10, ID_ADA_BOW = 0x11 };
 
     cObjMgr();
     virtual void* memAlloc(u32);    // inline
@@ -35,5 +35,6 @@ public:
 };
 
 extern cObjMgr ObjMgr;
+extern void (*ObjInitFunc[])(cObj*);    // by cObjMgr::ID
 
 #endif

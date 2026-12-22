@@ -9,6 +9,7 @@
 class cModel;
 struct YARARE_INFO;
 class cEm;
+class cPlayer;
 struct tagVec;
 
 enum EM_STATUS { EM_STATUS_0 };
@@ -128,5 +129,7 @@ public:
 int IsGanado(int);
 
 extern cEmMgr EmMgr;
+extern cPlayer* pPL;
+extern void (*EmInitFunc)(cEm*);
 
 #endif

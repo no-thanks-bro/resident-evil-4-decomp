@@ -103,6 +103,7 @@ public:
     virtual void beginEvent(u32);
     virtual void endEvent(u32);
     virtual void move();
+    virtual void modelSet() = 0;
     virtual void setFace(u32) {}
     virtual void setHand(u32) {}
     virtual void initCloth() {}

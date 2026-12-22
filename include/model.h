@@ -69,6 +69,7 @@ struct cModelState {
     /* size 0x8 or more */
 
     void SetLightIgnore(int);
+    void setFlag(u32 bit) { field_0x04 |= bit; }
 };
 
 class cModel : public cCoord {
