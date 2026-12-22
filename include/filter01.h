@@ -8,6 +8,8 @@ class OTW;
 
 class FILTER01 : public FILTER {
 public:
+    struct FIL01FREE;
+
     virtual ~FILTER01() {}
     virtual void Trans();
     virtual void Init();

@@ -129,7 +129,7 @@ public:
     int roomLitCheck();
     int move();
     void hokanMove();
-    int getEnvPtr();
+    cLightEnv* getEnvPtr();
     void setModel2(cModel*);
     void setCloth(cModel*, u32);
     void setEsp(ESP_LIGHT_ENV*, u32);
@@ -177,7 +177,11 @@ public:
     long field_0x18;                 /* 0x18 ? */
     s32 field_0x20;                  /* 0x20 ? */
     u8 field_0x24[0x4];              /* 0x24 */
-    long field_0x28;                 /* 0x28 ? */
+    s32 focus_z;                     /* 0x28: from here on the picture is blurred, as a value of the depth buffer */
+    u8 field_0x2c;                   /* 0x2C */
+    u8 focus_power;                  /* 0x2D */
+    u8 focus_level;                  /* 0x2E */
+    u8 field_0x2f;                   /* 0x2F */
     u8 field_0x30;                   /* 0x30 */
     u8 field_0x31[0x7];              /* 0x31 */
     long field_0x38;                 /* 0x38 ? */

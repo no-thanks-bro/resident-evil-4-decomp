@@ -107,6 +107,8 @@ public:
 
 extern FILTER_LIST g_filter;
 
+extern int filter_test;
+
 int FilterInit();
 int FilterRoomInit();
 void FilterTrans();
