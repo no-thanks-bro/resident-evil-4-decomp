@@ -13,7 +13,7 @@ INCLUDE_ASM(__9PS2GLOBAL);
 
 INCLUDE_ASM(_$_9PS2GLOBAL);
 
-INCLUDE_ASM(func_00251A00);
+INCLUDE_ASM(__static_initialization_and_destruction_0$ps2global);
 
 INCLUDE_ASM(_GLOBAL_$I$D__ps2_Bio4_Prog_ps2global.cppIadaaa);
 

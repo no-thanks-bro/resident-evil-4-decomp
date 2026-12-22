@@ -12,7 +12,9 @@ tools/cc.py calls it as the last step of a compile.
    branch as a word, so that the assembler does not lengthen it a second time.
 2. Names. The compiler ends the names of a file's static constructor and destructor functions with
    random letters (`_GLOBAL_$I$D__ps2_Bio4_Prog_light.cppfEcaaa`). They get the game's own name when
-   config/functions.csv has one for this source file, otherwise the name without the letters.
+   config/functions.csv has one for this source file, otherwise the name without the letters. The function
+   that both call has the same name in every file: it gets the file's name behind it,
+   `__static_initialization_and_destruction_0$map_obj`, as in config/symbols.csv.
 """
 import csv
 import functools
@@ -50,6 +52,7 @@ def names_of(stem):
 
 def rename(text, stem):
     own = dict(zip("ID", names_of(stem)))
+    text = re.sub(r"(__static_initialization_and_destruction_0)(?![\w.$])", lambda m: m[1] + "$" + stem, text)
     return CTOR.sub(lambda m: own.get(m[2]) or m[1], text)
 
 

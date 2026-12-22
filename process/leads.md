@@ -31,3 +31,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - ps2scheduler: all 23 functions done, `INCLUDE_DATA`: missing are the literals of a removed function before `TaskExit` ("Stack overflow in Thread %d !!" ...) and 4 bytes of `.bss` behind `Task`.
 - `pCTask` is a small class (`CTASK`, `ps2scheduler.h`), not a plain pointer: therefore it is loaded again after each store through it.
 - Members of `cCoord` (`world` 0x90, `pos` 0xC0, `ang` 0xD0, `sca` 0xE0), the frame of `cModel` (0x110-0x3DF: `parts`, `r_no`, `id` 0x11C, `otw` 0x3BC) and `cCtrl` (`id`, `work[0x200]`) are in the headers; `OTW` = `PS2VIF1`, then `PS2GIF`.
+- The function that `_GLOBAL_$I$` and `$D$` call now has a name in every unit of main: `__static_initialization_and_destruction_0$<unit>` (`config/symbols.csv`, `tools/ps2as.py`); an `INCLUDE_ASM(func_...)` of it must use that name.
