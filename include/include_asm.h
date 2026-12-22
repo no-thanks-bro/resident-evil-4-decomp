@@ -19,4 +19,10 @@
 
 #define INCLUDE_DATA
 
+/* Without optimisation a function also decides how the following ones end: one with a switch adds two needless
+   branches there, one that returns a local variable takes them away. These stand behind the INCLUDE_ASM line of such a
+   function, do the same and write no code. */
+#define HAS_SWITCH(name) inline void name##_switch(int a) { switch (a) { case 0: break; } }
+#define RETURNS_LOCAL(name) inline int name##_local(int a) { return a; }
+
 #endif

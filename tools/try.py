@@ -45,6 +45,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import cc  # noqa: E402
+import deadstrip  # noqa: E402
 import objcmp  # noqa: E402
 
 LOG = os.environ.get("TRY_LOG") or os.path.join(ROOT, "build", "attempts.jsonl")
@@ -173,8 +174,10 @@ def places(src, image, *how):
     funcs = objcmp.Obj(cc.compile(src, *how).obj).funcs
     ours = sorted(funcs, key=lambda n: funcs[n][1])
     unit = os.path.splitext(os.path.basename(src))[0]
-    game = [f.addr for f in im.load(image).funcs if modunits.unit_of(image, f.addr) == unit]
-    _AT[src, image, how] = dict(zip(ours, game)) if len(ours) == len(game) else {}
+    game = [f for f in im.load(image).funcs if modunits.unit_of(image, f.addr) == unit]
+    if deadstrip.partial(src):
+        ours = deadstrip.in_place(ours, lambda n: n, [f.name for f in game])
+    _AT[src, image, how] = dict(zip(ours, [f.addr for f in game])) if len(ours) == len(game) else {}
     return _AT[src, image, how]
 
 

@@ -292,6 +292,8 @@ def strip(data, unit, say=lambda s: None, disc=None, module=None):
 
     kept = [k for k in funcs if k in live]
     label = lambda k: e.sym_name(e.syms[k])             # noqa: E731
+    if module and disc:
+        kept = in_place(kept, label, here)
     for i in range(max(len(kept), len(here))):
         have, want = label(kept[i]) if i < len(kept) else 'nothing', here[i] if i < len(here) else 'nothing'
         static = i < len(kept) and (e.syms[kept[i]][3] >> 4 == LOCAL or module)
@@ -308,6 +310,8 @@ def strip(data, unit, say=lambda s: None, disc=None, module=None):
                     if label(k) != f[0]:
                         e.rename(e.syms[k], f[0])
                     e.syms[k][3] = (WEAK if module.weak(f[2]) else GLOBAL) << 4 | FUNC
+                elif f[0].startswith('func_') and e.syms[k][3] >> 4 == GLOBAL:
+                    e.rename(e.syms[k], f[0])           # static in the game, not yet in the source
         without_data(e, unit, text, span, live, {k: v for k, v in where.items() if k not in stubs}, disc, module)
     elif stubs:
         raise Error('INCLUDE_ASM in a unit that is built as complete')
@@ -383,6 +387,17 @@ def strip(data, unit, say=lambda s: None, disc=None, module=None):
             if k in stubs:
                 s[2] = where[k][1]
     return e.pack()
+
+
+def in_place(ours, label, game):
+    """The functions of a file of the modules that is C++ in part, in the game's order: a named one where the game has
+    that name, the others in their own order in the places left. The compiler writes inline functions
+    at the end of the file, behind those that are still INCLUDE_ASM."""
+    at = {n: i for i, n in enumerate(game) if not n.startswith('func_')}
+    fixed = {at[label(k)]: k for k in ours if label(k) in at}
+    rest = iter([k for k in ours if label(k) not in at])
+    out = [fixed[i] if i in fixed else next(rest, None) for i in range(max(len(ours), len(game)))]
+    return [k for k in out if k is not None] + list(rest)
 
 
 @functools.lru_cache(None)

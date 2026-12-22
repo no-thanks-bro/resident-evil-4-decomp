@@ -18,9 +18,8 @@ Format: `[class] symptom in the asm -> what to write (function that proved it)`
 
 - [flow] `bltz` where the game has `bgez` over a shared `return false` -> guard first (`if (!ready) return false;`), last test positive: `if (x >= 0) { ...; return true; } return false;` (MemCreateHeap)
 
-[flow] dead `b` pairs at the end of a `-O0` function: every function has 2 (3 with a return value) until
-the compiler has seen a function that only returns its parameter (`int f(int a) { return a; }`, a getter);
-after that 0 (1). So they tell which inline functions stand before it in the file (em40 isEffJpn).
+[flow] dead `b` pairs at the end of a `-O0` function (2, 3 with a return value; or 0 and 1): the function before it decides. One that
+returns a local variable or its parameter takes them away for all that follow, one with a `switch` brings them back (em10; em40 isEffJpn).
 [flow] `beq` to a block at the end that loads 0 -> test the other way round with the early return first:
 `if (type != 1) return 0.0f; return x;` (getBulletRatio)
 

@@ -80,7 +80,7 @@ public:
     s32 field_0x45c;                 /* 0x45C ? */
     Vec field_0x460;                 /* 0x460 */
     Vec field_0x470;                 /* 0x470 */
-    void* field_0x480;               /* 0x480 */
+    u32* field_0x480;                /* 0x480: a data file with its motions */
     void* field_0x484;               /* 0x484 ? */
     s32 field_0x488;                 /* 0x488 ? */
     u8 field_0x48c[0x4];             /* 0x48C */

@@ -1,589 +1,1294 @@
 #include "include_asm.h"
+#include "em10.h"
+#include "em25.h"
+#include "em_atck.h"
+#include "em_shield.h"
+#include "em_wep.h"
+#include "est.h"
+#include "global.h"
+#include "motion.h"
+#include "obj.h"
+#include "obj12.h"
+#include "obj15.h"
+#include "obj16.h"
+#include "obj1d.h"
+#include "player.h"
+#include "ps2snd.h"
+#include "sub.h"
 
-class cEm10;
+/* The states: r_no[0] and r_no[1] of the enemy. */
+void Em10_R0_Init(cEm10* em);
+void Em10_R0_Move(cEm10* em);
+void Em10_R1_ck_none(cEm10* em);
+void Em10_R1_ck_00(cEm10* em);
+void Em10_R1_00(cEm10* em);
+void Em10_R1_01(cEm10* em);
+void Em10_R1_02(cEm10* em);
+void Em10_R1_03(cEm10* em);
+void Em10_R1_04(cEm10* em);
+void Em10_R1_4A(cEm10* em);
+void Em10_R1_4B(cEm10* em);
+void Em10_R1_51(cEm10* em);
+void Em10_R1_52(cEm10* em);
+void Em10_R1_53(cEm10* em);
+void Em10_R1_54(cEm10* em);
+void Em10_R1_55(cEm10* em);
+void Em10_R1_61(cEm10* em);
+void Em10_R1_62(cEm10* em);
+void Em10_R1_63(cEm10* em);
+void Em10_R1_56(cEm10* em);
+void Em10_R1_57(cEm10* em);
+void Em10_R1_58(cEm10* em);
+void Em10_R1_59(cEm10* em);
+void Em10_R1_5A(cEm10* em);
+void Em10_R1_5B(cEm10* em);
+void Em10_R1_5C(cEm10* em);
+void Em10_R1_5F(cEm10* em);
+void Em10_R1_5E(cEm10* em);
+void Em10_R1_5D(cEm10* em);
+void Em10_R1_4C(cEm10* em);
+void Em10_R1_4D(cEm10* em);
+void Em10_R1_4E(cEm10* em);
+void Em10_R1_4F(cEm10* em);
+void Em10_R1_05(cEm10* em);
+void Em10_R1_06(cEm10* em);
+void Em10_R1_07(cEm10* em);
+void Em10_R1_08(cEm10* em);
+void Em10_R1_64(cEm10* em);
+void Em10_R1_65(cEm10* em);
+void Em10_R1_66(cEm10* em);
+void Em10_R1_67(cEm10* em);
+void Em10_R1_68(cEm10* em);
+void Em10_R1_6B(cEm10* em);
+void Em10_R1_69(cEm10* em);
+void Em10_R1_6E(cEm10* em);
+void Em10_R1_09(cEm10* em);
+void Em10_R1_ck_0A(cEm10* em);
+void Em10_R1_0A(cEm10* em);
+void Em10_R1_ck_0B(cEm10* em);
+void Em10_R1_0B(cEm10* em);
+void Em10_R1_0C(cEm10* em);
+void Em10_R1_0D(cEm10* em);
+void Em10_R1_0E(cEm10* em);
+void Em10_R1_0F(cEm10* em);
+void Em10_R1_ck_10(cEm10* em);
+void Em10_R1_10(cEm10* em);
+void Em10_R1_ck_11(cEm10* em);
+void Em10_R1_11(cEm10* em);
+void Em10_R1_ck_12(cEm10* em);
+void Em10_R1_12(cEm10* em);
+void Em10_R1_ck_13(cEm10* em);
+void Em10_R1_13(cEm10* em);
+void Em10_R1_14(cEm10* em);
+void Em10_R1_15(cEm10* em);
+void Em10_R1_16(cEm10* em);
+void Em10_R1_17(cEm10* em);
+void Em10_R1_18(cEm10* em);
+void Em10_R1_19(cEm10* em);
+void Em10_R1_1A(cEm10* em);
+void Em10_R1_1B(cEm10* em);
+void Em10_R1_1C(cEm10* em);
+void Em10_R1_1D(cEm10* em);
+void Em10_R1_1E(cEm10* em);
+void Em10_R1_1F(cEm10* em);
+void Em10_R1_3B(cEm10* em);
+void Em10_R1_3C(cEm10* em);
+void Em10_R1_3D(cEm10* em);
+void Em10_R1_3E(cEm10* em);
+void Em10_R1_3F(cEm10* em);
+void Em10_R1_40(cEm10* em);
+void Em10_R1_41(cEm10* em);
+void Em10_R1_42(cEm10* em);
+void Em10_R1_43(cEm10* em);
+void Em10_R1_44(cEm10* em);
+void Em10_R1_45(cEm10* em);
+void Em10_R1_46(cEm10* em);
+void Em10_R1_47(cEm10* em);
+void Em10_R1_48(cEm10* em);
+void Em10_R1_49(cEm10* em);
+void Em10_R1_20(cEm10* em);
+void Em10_R1_21(cEm10* em);
+void Em10_R1_22(cEm10* em);
+void Em10_R1_23(cEm10* em);
+void Em10_R1_24(cEm10* em);
+void Em10_R1_25(cEm10* em);
+void Em10_R1_50(cEm10* em);
+void Em10_R1_6A(cEm10* em);
+void Em10_R1_6C(cEm10* em);
+void Em10_R1_60(cEm10* em);
+void Em10_R1_26(cEm10* em);
+void Em10_R1_27(cEm10* em);
+void Em10_R1_28(cEm10* em);
+void Em10_R1_29(cEm10* em);
+void Em10_R1_2A(cEm10* em);
+void Em10_R1_2B(cEm10* em);
+void Em10_R1_ck_6D(cEm10* em);
+void Em10_R1_6D(cEm10* em);
+void Em10_R1_2C(cEm10* em);
+void Em10_R1_ck_2D(cEm10* em);
+void Em10_R1_2D(cEm10* em);
+void Em10_R1_2E(cEm10* em);
+void Em10_R1_ck_2F(cEm10* em);
+void Em10_R1_2F(cEm10* em);
+void Em10_R1_30(cEm10* em);
+void Em10_R1_ck_31(cEm10* em);
+void Em10_R1_31(cEm10* em);
+void Em10_R1_32(cEm10* em);
+void Em10_R1_ck_33(cEm10* em);
+void Em10_R1_33(cEm10* em);
+void Em10_R1_34(cEm10* em);
+void Em10_R1_35(cEm10* em);
+void Em10_R1_36(cEm10* em);
+void Em10_R1_37(cEm10* em);
+void Em10_R1_38(cEm10* em);
+void Em10_R1_ck_39(cEm10* em);
+void Em10_R1_39(cEm10* em);
+void Em10_R1_3A(cEm10* em);
+void Em10_R0_Damage(cEm10* em);
+void Em10_R1_Dm_00(cEm10* em);
+void Em10_R1_Dm_01(cEm10* em);
+void Em10_R1_Dm_0D(cEm10* em);
+void Em10_R1_Dm_0E(cEm10* em);
+void Em10_R1_Dm_0F(cEm10* em);
+void Em10_R1_Dm_11(cEm10* em);
+void Em10_R1_Dm_10(cEm10* em);
+void Em10_R1_Dm_14(cEm10* em);
+void Em10_R1_Dm_15(cEm10* em);
+void Em10_R1_Dm_12(cEm10* em);
+void Em10_R1_Dm_13(cEm10* em);
+void Em10_R1_Dm_02(cEm10* em);
+void Em10_R1_Dm_03(cEm10* em);
+void Em10_R1_Dm_04(cEm10* em);
+void Em10_R1_Dm_05(cEm10* em);
+void Em10_R1_Dm_06(cEm10* em);
+void Em10_R1_Dm_07(cEm10* em);
+void Em10_R1_Dm_08(cEm10* em);
+void Em10_R1_Dm_09(cEm10* em);
+void Em10_R1_Dm_0A(cEm10* em);
+void Em10_R1_Dm_0B(cEm10* em);
+void Em10_R1_Dm_0C(cEm10* em);
+void Em10_R0_Die(cEm10* em);
+void Em10_R1_Die_00(cEm10* em);
+void Em10_R1_Die_03(cEm10* em);
+void Em10_R1_Die_01(cEm10* em);
+void Em10_R1_Die_02(cEm10* em);
+void Em10_R1_Die_04(cEm10* em);
+void Em10_R1_Die_05(cEm10* em);
 
-INCLUDE_ASM(_$_5cEm10);
+/* The functions the states share. */
+void Em10DamageCk(cEm10* em);
+void Em10DmgSet_00(cEm10* em);
+void Em10DmgSet_01(cEm10* em);
+void Em10DmgSet_02(cEm10* em);
+void Em10DmgSet_03(cEm10* em);
+void Em10DmgSet_04(cEm10* em);
+void Em10DmgSet_05(cEm10* em);
+void Em10BloodSet(cEm10* em, u32 type);
+void Em10BloodSet2(cEm10* em, u32 type);
+void Em10HitEffSet(cEm10* em);
+void Em10SetInit(cEm10* em);
+void Em10PlCatch_00(cPlayer* pl);
+void Em10PlCatch_01(cPlayer* pl);
+void Em10PlCatch_02(cPlayer* pl);
+void Em10PlCatch_03(cPlayer* pl);
+void Em10SubCatch_00();
+void Em10PlCatch_04(cPlayer* pl);
+void Em10PlCatch_05(cPlayer* pl);
+void Em10PlCatch_06(cPlayer* pl);
+void Em10SubCarry();
+void Em10SubCarryCamera(cEm10* em);
+void Em10RouteCk(cEm10* em);
+int Em10GetActiveNum(cEm10* em);
+bool Em10ActiveCk(cEm10* em);
+int Em10GetRndPoint(cEm10* em);
+int Em10GetNextPoint(cEm10* em);
+void Em10GetPointPos(cEm10* em, Vec* pos);
+int Em10NextPointCk(cEm10* em, int no);
+bool Em10PointMove(cEm10* em);
+bool Em10AttackCk(cEm10* em, u32 mode);
+bool Em10ReadyCk(cEm10* em);
+bool Em10FireThrowCk(cEm10* em);
+bool Em10CatchPLCk(cEm10* em);
+bool Em10CatchSubCk(cEm10* em);
+bool Em10RushHitCk(cEm10* em);
+bool Em10EyeEffCk(cEm10* em);
+bool Em10HeadBreak(cEm10* em, u32 type, u32 eff);
+void Em10SetVoice(cEm10* em, u8 no);
+void Em10CallVoice(cEm10* em, u8 no, u16 prio);
+void Em10SetVoiceRnd(cEm10* em);
+void Em10CallVoiceRnd(cEm10* em);
+bool Em10ModelInit(cEm10* em);
+void Em10WeaponInit(cEm10* em);
+void Em10PartsInit(cEm10* em);
+cEmWep* Em10CreateWeapon(cEm10* em, u8 type);
+void Em10WeaponParent(cEm10* em);
+void Em10Weapon2Init(cEm10* em);
+void Em10WeaponSeSet(cEm10* em, cEmWep* wep, u8 type);
+void Em10ShieldInit(cEm10* em);
+void Em10SetHandModel(cEm10* em, u32 type);
+void Em10SetFaceModel(cEm10* em, u32 type);
+void Em10SetBodyModel(cEm10* em, u32 type);
+void Em10DispSubModel(cEm10* em, u32 disp);
+void Em10HeadModelInit(cEm10* em);
+int Em10GetFenceType(cEm10* em);
+bool Em10FenceCk(cEm10* em);
+int Em10GetWindowType(cEm10* em);
+bool Em10WindowCk(cEm10* em);
+bool Em10DoorCk(cEm10* em, u32 mode);
+bool Em10DoorAtkCk(cEm10* em);
+bool Em10DoorHitCk(cEm10* em, u32 power);
+bool Em10RackCk(cEm10* em);
+bool Em10RackAtkCk(cEm10* em);
+void Em10RackHitCk(cEm10* em, u32 power);
+bool Em10LadderClimbCk(cEm10* em);
+bool Em10LadderCk(cEm10* em);
+bool Em10LadderResetCk(cEm10* em);
+int Em10GetDropType(cEm10* em);
+bool Em10DropCk(cEm10* em);
+bool Em10JumpCk(cEm10* em);
+bool Em10BullCk(cEm10* em);
+void Em10HidePointCk(cEm10* em);
+bool Em10ParasiteAtkCk(cEm10* em);
+bool Em10BowgunAtkCk(cEm10* em);
+bool Em10RocketAtkCk(cEm10* em);
+bool Em10GatlingAtkCk(cEm10* em);
+bool Em10ThrowAtkCk(cEm10* em);
+bool Em10BombAtkCk(cEm10* em);
+bool Em10WepAtkCk_00(cEm10* em);
+bool Em10WepAtkCk_01(cEm10* em);
+bool Em10WepAtkCk_02(cEm10* em);
+bool Em10WepAtkCk_03(cEm10* em);
+bool Em10ChainsawAtkCk(cEm10* em);
+bool Em10ChainsawAtkCk2(cEm10* em);
+bool Em10TorchAtkCk(cEm10* em);
+bool Em10TurnCk(cEm10* em);
+bool Em10FrontCk(cEm10* em);
+bool Em10AimedCk(cEm10* em);
+void Em10NeckMove(cEm10* em);
+void Em10WaistMove(cEm10* em);
+void Em10ScaleMove(cEm10* em);
+bool Em10FindCk(cEm10* em, u32 mode);
+bool Em10BattleCk(cEm10* em);
+bool Em10OtherWalkCk(cEm10* em);
+bool Em10TeleportCk(cEm10* em);
+bool Em10OtherFindCk(cEm10* em);
+bool Em10NearCk(cEm10* em);
+void Em10FindCall(cEm10* em);
+void Em10NextAct(cEm10* em);
+bool Em10LostCk(cEm10* em);
+bool Em10WaitCk(cEm10* em);
+void Em10SlopeMove(cEm10* em);
+void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1);
+void Em10WaterCamera(cEm10* em);
+void Em10HoldCamera(cEm10* em);
+void Em10DieCamera(cEm10* em, u32 no0, u32 no1);
+void Em10DieCamera2(cEm10* em, u32 no);
+void Em10ParasiteInit(cEm10* em);
+void Em10SetStandMotion(cEm10* em, u32 hokan);
+void Em10SetWalkMotion(cEm10* em, u32 hokan);
+void Em10SetRunMotion(cEm10* em);
+bool Em10RunCk(cEm10* em);
+bool Em10DashCk(cEm10* em);
+bool Em10OtherDashCk(cEm10* em);
+void Em10FuseMove(cEm10* em);
+bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag);
+bool Em10GatlingShoot(cEm10* em);
+void Em10BellHitCk(cEm10* em, Vec* pos0, Vec* pos1);
+bool Em10PushPLCk(cEm10* em);
+bool Em10RushPLCk(cEm10* em);
+void Em10DownPLCk(cEm10* em);
+void Em10PlDamage_00(cPlayer* pl);
+void Em10PlDamage_01(cPlayer* pl);
+void Em10SubDamage();
+void Em10PlDamage_02(cPlayer* pl);
+void Em10PlDamage_03(cPlayer* pl);
+void Em10FindAct(cEm10* em);
+void Em10ActBtnCk(cEm10* em);
+void Em10ActKick(cEm* em);
+void Em10ActSuplex(cEm* em);
+void Em10PlKick(cPlayer* pl);
+void Em10PlRoundKick(cPlayer* pl);
+void Em10ActBtnCk2(cEm10* em);
+void Em10ActKnife(cEm* em);
+void Em10PlAct_00(cPlayer* pl);
+void Em10PlAct_01(cPlayer* pl);
+void Em10PlAct_02(cPlayer* pl);
+void Em10PlActCamera(cPlayer* pl, u8 type);
+void Em10PlAct_03(cPlayer* pl);
+void Em10ActBtnCk3(cEm10* em);
+void Em10ActShop(cEm* em);
+void Em10PlDamageCamera(cPlayer* pl, u32 type);
+void Em10DmgAreaSet(cEm10* em, float r);
+bool Em10LadderDownCk(cEm10* em);
+void Em10HandAngReset(cEm10* em);
+bool Em10DownWallCk(cEm10* em, float ang, u32 attr);
+bool Em10DownAngSet(cEm10* em);
+void Em10FootSe(cEm10* em);
+bool Em10OtherWaitCk(cEm10* em);
+bool Em10LineCk(cEm10* em);
+void Em10AimMotionSet(cEm10* em, void* mot0, void* mot1, void* mot2, void* mot3, u32 hokan, u32 flag, u16 frame);
+bool Em10AimAngSet(cEm10* em);
+bool Em10TurnSet(cEm10* em);
+bool Em10BackCk(cEm10* em, u8 type);
+void Em10ArrowDisp(cEm10* em);
+void Em10BattleVoice(cEm10* em);
+int Em10GetDamage(cEm10* em);
+bool Em10RobotCk(cEm10* em);
+bool Em10ParasiteEmCk(cEm10* em);
+void Em10ParasiteEmFree(cEm10* em);
+void Em10DamageVoice(cEm10* em, u8 no, u8 die_no);
+bool Em10HeadBreakCk(cEm10* em);
+void Em10DownEffSet(cEm10* em, u32 no);
+void Em10RouteAngSet(cEm10* em);
+void Em10JumpPointCk(cEm10* em);
+bool Em10HidePointSet(cEm10* em);
+bool Em10AreaOutCk(cEm10* em);
+void Em10WaterEffSet(cEm10* em);
+bool Em10ReturnCk(cEm10* em);
+void Em10BreathMove(cEm10* em);
+bool Em10DispCk(cEm10* em);
+bool Em10ShotLineCk(cEm10* em);
+bool Em10ThrowLineCk(cEm10* em);
+void Em10AtkWaitSet(cEm10* em, u32 flag);
+bool Em10BombAct(cEm10* em);
+bool Em10ChainsawAct(cEm10* em);
+bool Em10ChainsawWaitCk(cEm10* em);
+void Em10PlHeadBreak();
+void Em10BombThrow(cEm10* em);
+cObj* Em10GetGondola(cEm10* em);
+void Em10ChainInit(cEm10* em);
+void Em10ChainInit2(cEm10* em);
+void Em10ChainMove(cEm10* em);
+bool Em10HeadShotCk(cEm10* em, u32 no);
+void Em10ParasiteLost(cEm10* em, u32 type, u32 flag);
+void Em10ParasiteFree(cEm10* em);
+void Em10LandEffSet(cEm10* em);
+float Em10GetDamageRate(cEm10* em);
+void Em10SawMove(cEm10* em);
+void Em10MercPointSet(cEm10* em);
 
-INCLUDE_ASM(setNoSuspend__5cEm10i);
+typedef void (*Em10Func)(cEm10* em);
 
-INCLUDE_ASM(func_000007F0);
+Em10Func Em10_set_func;
 
-INCLUDE_ASM(func_00001030);
+/* By r_no[0]. */
+static Em10Func Em10_R0_tbl[] = {
+    Em10_R0_Init, Em10_R0_Move, Em10_R0_Damage, Em10_R0_Die, (Em10Func)Em_R0_Scenario,
+};
 
-INCLUDE_ASM(func_00001328);
+/* By r_no[1]: two functions for every state, a check and an action. Most need no check. */
+static Em10Func Em10_R1_tbl[] = {
+    /* 00 */ Em10_R1_ck_00, Em10_R1_00,
+    /* 01 */ Em10_R1_ck_none, Em10_R1_01,
+    /* 02 */ Em10_R1_ck_none, Em10_R1_02,
+    /* 03 */ Em10_R1_ck_none, Em10_R1_03,
+    /* 04 */ Em10_R1_ck_none, Em10_R1_04,
+    /* 05 */ Em10_R1_ck_none, Em10_R1_05,
+    /* 06 */ Em10_R1_ck_none, Em10_R1_06,
+    /* 07 */ Em10_R1_ck_none, Em10_R1_07,
+    /* 08 */ Em10_R1_ck_none, Em10_R1_08,
+    /* 09 */ Em10_R1_ck_none, Em10_R1_09,
+    /* 0A */ Em10_R1_ck_0A, Em10_R1_0A,
+    /* 0B */ Em10_R1_ck_0B, Em10_R1_0B,
+    /* 0C */ Em10_R1_ck_none, Em10_R1_0C,
+    /* 0D */ Em10_R1_ck_none, Em10_R1_0D,
+    /* 0E */ Em10_R1_ck_none, Em10_R1_0E,
+    /* 0F */ Em10_R1_ck_none, Em10_R1_0F,
+    /* 10 */ Em10_R1_ck_10, Em10_R1_10,
+    /* 11 */ Em10_R1_ck_11, Em10_R1_11,
+    /* 12 */ Em10_R1_ck_12, Em10_R1_12,
+    /* 13 */ Em10_R1_ck_13, Em10_R1_13,
+    /* 14 */ Em10_R1_ck_none, Em10_R1_14,
+    /* 15 */ Em10_R1_ck_none, Em10_R1_15,
+    /* 16 */ Em10_R1_ck_none, Em10_R1_16,
+    /* 17 */ Em10_R1_ck_none, Em10_R1_17,
+    /* 18 */ Em10_R1_ck_none, Em10_R1_18,
+    /* 19 */ Em10_R1_ck_none, Em10_R1_19,
+    /* 1A */ Em10_R1_ck_none, Em10_R1_1A,
+    /* 1B */ Em10_R1_ck_none, Em10_R1_1B,
+    /* 1C */ Em10_R1_ck_none, Em10_R1_1C,
+    /* 1D */ Em10_R1_ck_none, Em10_R1_1D,
+    /* 1E */ Em10_R1_ck_none, Em10_R1_1E,
+    /* 1F */ Em10_R1_ck_none, Em10_R1_1F,
+    /* 20 */ Em10_R1_ck_none, Em10_R1_20,
+    /* 21 */ Em10_R1_ck_none, Em10_R1_21,
+    /* 22 */ Em10_R1_ck_none, Em10_R1_22,
+    /* 23 */ Em10_R1_ck_none, Em10_R1_23,
+    /* 24 */ Em10_R1_ck_none, Em10_R1_24,
+    /* 25 */ Em10_R1_ck_none, Em10_R1_25,
+    /* 26 */ Em10_R1_ck_none, Em10_R1_26,
+    /* 27 */ Em10_R1_ck_none, Em10_R1_27,
+    /* 28 */ Em10_R1_ck_none, Em10_R1_28,
+    /* 29 */ Em10_R1_ck_none, Em10_R1_29,
+    /* 2A */ Em10_R1_ck_none, Em10_R1_2A,
+    /* 2B */ Em10_R1_ck_none, Em10_R1_2B,
+    /* 2C */ Em10_R1_ck_none, Em10_R1_2C,
+    /* 2D */ Em10_R1_ck_2D, Em10_R1_2D,
+    /* 2E */ Em10_R1_ck_none, Em10_R1_2E,
+    /* 2F */ Em10_R1_ck_2F, Em10_R1_2F,
+    /* 30 */ Em10_R1_ck_none, Em10_R1_30,
+    /* 31 */ Em10_R1_ck_31, Em10_R1_31,
+    /* 32 */ Em10_R1_ck_none, Em10_R1_32,
+    /* 33 */ Em10_R1_ck_33, Em10_R1_33,
+    /* 34 */ Em10_R1_ck_none, Em10_R1_34,
+    /* 35 */ Em10_R1_ck_none, Em10_R1_35,
+    /* 36 */ Em10_R1_ck_none, Em10_R1_36,
+    /* 37 */ Em10_R1_ck_none, Em10_R1_37,
+    /* 38 */ Em10_R1_ck_none, Em10_R1_38,
+    /* 39 */ Em10_R1_ck_39, Em10_R1_39,
+    /* 3A */ Em10_R1_ck_none, Em10_R1_3A,
+    /* 3B */ Em10_R1_ck_none, Em10_R1_3B,
+    /* 3C */ Em10_R1_ck_none, Em10_R1_3C,
+    /* 3D */ Em10_R1_ck_none, Em10_R1_3D,
+    /* 3E */ Em10_R1_ck_none, Em10_R1_3E,
+    /* 3F */ Em10_R1_ck_none, Em10_R1_3F,
+    /* 40 */ Em10_R1_ck_none, Em10_R1_40,
+    /* 41 */ Em10_R1_ck_none, Em10_R1_41,
+    /* 42 */ Em10_R1_ck_none, Em10_R1_42,
+    /* 43 */ Em10_R1_ck_none, Em10_R1_43,
+    /* 44 */ Em10_R1_ck_none, Em10_R1_44,
+    /* 45 */ Em10_R1_ck_none, Em10_R1_45,
+    /* 46 */ Em10_R1_ck_none, Em10_R1_46,
+    /* 47 */ Em10_R1_ck_none, Em10_R1_47,
+    /* 48 */ Em10_R1_ck_none, Em10_R1_48,
+    /* 49 */ Em10_R1_ck_none, Em10_R1_49,
+    /* 4A */ Em10_R1_ck_none, Em10_R1_4A,
+    /* 4B */ Em10_R1_ck_none, Em10_R1_4B,
+    /* 4C */ Em10_R1_ck_none, Em10_R1_4C,
+    /* 4D */ Em10_R1_ck_none, Em10_R1_4D,
+    /* 4E */ Em10_R1_ck_none, Em10_R1_4E,
+    /* 4F */ Em10_R1_ck_none, Em10_R1_4F,
+    /* 50 */ Em10_R1_ck_none, Em10_R1_50,
+    /* 51 */ Em10_R1_ck_none, Em10_R1_51,
+    /* 52 */ Em10_R1_ck_none, Em10_R1_52,
+    /* 53 */ Em10_R1_ck_none, Em10_R1_53,
+    /* 54 */ Em10_R1_ck_none, Em10_R1_54,
+    /* 55 */ Em10_R1_ck_none, Em10_R1_55,
+    /* 56 */ Em10_R1_ck_none, Em10_R1_56,
+    /* 57 */ Em10_R1_ck_none, Em10_R1_57,
+    /* 58 */ Em10_R1_ck_none, Em10_R1_58,
+    /* 59 */ Em10_R1_ck_none, Em10_R1_59,
+    /* 5A */ Em10_R1_ck_none, Em10_R1_5A,
+    /* 5B */ Em10_R1_ck_none, Em10_R1_5B,
+    /* 5C */ Em10_R1_ck_none, Em10_R1_5C,
+    /* 5D */ Em10_R1_ck_none, Em10_R1_5D,
+    /* 5E */ Em10_R1_ck_none, Em10_R1_5E,
+    /* 5F */ Em10_R1_ck_none, Em10_R1_5F,
+    /* 60 */ Em10_R1_ck_none, Em10_R1_60,
+    /* 61 */ Em10_R1_ck_none, Em10_R1_61,
+    /* 62 */ Em10_R1_ck_none, Em10_R1_62,
+    /* 63 */ Em10_R1_ck_none, Em10_R1_63,
+    /* 64 */ Em10_R1_ck_none, Em10_R1_64,
+    /* 65 */ Em10_R1_ck_none, Em10_R1_65,
+    /* 66 */ Em10_R1_ck_none, Em10_R1_66,
+    /* 67 */ Em10_R1_ck_none, Em10_R1_67,
+    /* 68 */ Em10_R1_ck_none, Em10_R1_68,
+    /* 69 */ Em10_R1_ck_none, Em10_R1_69,
+    /* 6A */ Em10_R1_ck_none, Em10_R1_6A,
+    /* 6B */ Em10_R1_ck_none, Em10_R1_6B,
+    /* 6C */ Em10_R1_ck_none, Em10_R1_6C,
+    /* 6D */ Em10_R1_ck_6D, Em10_R1_6D,
+    /* 6E */ Em10_R1_ck_none, Em10_R1_6E,
+};
 
-INCLUDE_ASM(func_00001EE0);
+/* By r_no[1] when it is hit. */
+static Em10Func Em10_R1_Dm_tbl[] = {
+    Em10_R1_Dm_00, Em10_R1_Dm_01, Em10_R1_Dm_02, Em10_R1_Dm_03,
+    Em10_R1_Dm_04, Em10_R1_Dm_05, Em10_R1_Dm_06, Em10_R1_Dm_07,
+    Em10_R1_Dm_08, Em10_R1_Dm_09, Em10_R1_Dm_0A, Em10_R1_Dm_0B,
+    Em10_R1_Dm_0C, Em10_R1_Dm_0D, Em10_R1_Dm_0E, Em10_R1_Dm_0F,
+    Em10_R1_Dm_10, Em10_R1_Dm_11, Em10_R1_Dm_12, Em10_R1_Dm_13,
+    Em10_R1_Dm_14, Em10_R1_Dm_15,
+};
 
-INCLUDE_ASM(func_00002620);
+/* By r_no[1] when it dies. */
+static Em10Func Em10_R1_Die_tbl[] = {
+    Em10_R1_Die_00, Em10_R1_Die_01, Em10_R1_Die_02, Em10_R1_Die_03,
+    Em10_R1_Die_04, Em10_R1_Die_05,
+};
 
-INCLUDE_ASM(func_00002DF0);
+/* By the weapon that hits it. */
+static Em10Func Em10_DmgSet_tbl[] = {
+    Em10DmgSet_00, Em10DmgSet_01, Em10DmgSet_01, Em10DmgSet_01,
+    Em10DmgSet_01, Em10DmgSet_03, Em10DmgSet_03, Em10DmgSet_02,
+    Em10DmgSet_02, Em10DmgSet_01, Em10DmgSet_01, Em10DmgSet_01,
+    Em10DmgSet_01, Em10DmgSet_03, Em10DmgSet_01, Em10DmgSet_03,
+    Em10DmgSet_01, Em10DmgSet_01, Em10DmgSet_03, Em10DmgSet_03,
+    Em10DmgSet_00, Em10DmgSet_01, Em10DmgSet_01, Em10DmgSet_04,
+    Em10DmgSet_01, Em10DmgSet_01, Em10DmgSet_01, Em10DmgSet_01,
+    Em10DmgSet_03, Em10DmgSet_01, Em10DmgSet_01, Em10DmgSet_01,
+    Em10DmgSet_01, Em10DmgSet_02, Em10DmgSet_00, Em10DmgSet_00,
+    Em10DmgSet_00, Em10DmgSet_00, Em10DmgSet_01, Em10DmgSet_01,
+    Em10DmgSet_01, Em10DmgSet_03, Em10DmgSet_04, Em10DmgSet_01,
+    Em10DmgSet_03, Em10DmgSet_03, Em10DmgSet_05, Em10DmgSet_05,
+    Em10DmgSet_03,
+};
 
-INCLUDE_ASM(func_00003148);
+cEm10::~cEm10()
+{
+    cEm10* em = this;
+    EM10_WORK* wk = &em->wk;
 
-INCLUDE_ASM(func_000034C0);
+    if (wk->wep) {
+        if (wk->wep->isAlive()) {
+            EmMgr.destroy(wk->wep);
+        }
+        wk->wep = NULL;
+        wk->wep_type = 0;
+    }
+    if (wk->wep2) {
+        if (wk->wep2->isAlive()) {
+            EmMgr.destroy(wk->wep2);
+        }
+        wk->wep2 = NULL;
+        wk->wep2_type = 0;
+    }
+    if (wk->field_0x24c) {
+        if (wk->field_0x24c->isAlive()) {
+            ObjMgr.destroy(wk->field_0x24c);
+        }
+        wk->field_0x24c = NULL;
+    }
+    if (wk->field_0x250) {
+        if (wk->field_0x250->isAlive()) {
+            ObjMgr.destroy(wk->field_0x250);
+        }
+        wk->field_0x250 = NULL;
+    }
+    if (wk->shield) {
+        if (wk->shield->isAlive()) {
+            EmMgr.destroy(wk->shield);
+        }
+        wk->shield = NULL;
+    }
+    if (wk->field_0x254 && wk->field_0x1d0) {
+        MotionSetCore(wk->field_0x254, &wk->field_0x254->motion, (void*)wk->field_0x1d0, NULL, 0, 0, 0);
+        wk->field_0x254->atari_info.init(0.0f, 150.0f, -300.0f, 300.0f, 300.0f, 300.0f, 150.0f, 1, 0x2000, 10);
+        wk->field_0x254->atari_info.flag &= ~0x100;
+        wk->field_0x254->atari_info.flag |= 0x200;
+        wk->field_0x254->atari_info.flag |= 0x8;
+        wk->field_0x254 = NULL;
+    }
+    if (wk->wep_type == 4) {
+        SndStop(wk->field_0x38c, 0);
+    }
+    SndStop(wk->field_0x398, 0);
+    if (wk->chain) {
+        if (wk->chain->isAlive()) {
+            ObjMgr.destroy(wk->chain);
+        }
+        wk->chain = NULL;
+    }
+    if (wk->chain2) {
+        if (wk->chain2->isAlive()) {
+            ObjMgr.destroy(wk->chain2);
+        }
+        wk->chain2 = NULL;
+    }
+    if (wk->parasite) {
+        if (wk->parasite->isAlive()) {
+            ObjMgr.destroy(wk->parasite);
+        }
+        wk->parasite = NULL;
+    }
+    if (wk->parasite_em) {
+        if (wk->parasite_em->isAlive()) {
+            wk->parasite_em->setHide();
+        }
+        wk->parasite_em = NULL;
+    }
+    for (u32 i = 0; i < 5; i++) {
+        if (wk->parasite_parts[i]) {
+            if (wk->parasite_parts[i]->isAlive()) {
+                ObjMgr.destroy(wk->parasite_parts[i]);
+            }
+            wk->parasite_parts[i] = NULL;
+        }
+    }
+}
 
-INCLUDE_ASM(func_00003B20);
+void cEm10::setNoSuspend(int flag)
+{
+    cEm10* em = this;
+    EM10_WORK* wk = &em->wk;
 
-INCLUDE_ASM(func_00004068);
+    cModel::setNoSuspend(flag);
+    if (wk->wep) {
+        if (wk->wep->isAlive()) {
+            wk->wep->setNoSuspend(flag);
+        } else {
+            wk->wep = NULL;
+        }
+    }
+    if (wk->wep2) {
+        if (wk->wep2->isAlive()) {
+            wk->wep2->setNoSuspend(flag);
+        } else {
+            wk->wep2 = NULL;
+        }
+    }
+    if (wk->field_0x24c) {
+        if (wk->field_0x24c->isAlive()) {
+            wk->field_0x24c->setNoSuspend(flag);
+        } else {
+            wk->field_0x24c = NULL;
+        }
+    }
+    if (wk->field_0x250) {
+        if (wk->field_0x250->isAlive()) {
+            wk->field_0x250->setNoSuspend(flag);
+        } else {
+            wk->field_0x250 = NULL;
+        }
+    }
+    if (wk->field_0x254) {
+        if (wk->field_0x254->isAlive()) {
+            wk->field_0x254->setNoSuspend(flag);
+        } else {
+            wk->field_0x254 = NULL;
+        }
+    }
+    if (wk->shield) {
+        if (wk->shield->isAlive()) {
+            wk->shield->setNoSuspend(flag);
+        } else {
+            wk->shield = NULL;
+        }
+    }
+    if (wk->chain) {
+        if (wk->chain->isAlive()) {
+            wk->chain->setNoSuspend(flag);
+        } else {
+            wk->chain = NULL;
+        }
+    }
+    if (wk->chain2) {
+        if (wk->chain2->isAlive()) {
+            wk->chain2->setNoSuspend(flag);
+        } else {
+            wk->chain2 = NULL;
+        }
+    }
+    if (wk->parasite_em) {
+        if (wk->parasite_em->isAlive()) {
+            wk->parasite_em->setNoSuspend(flag);
+        } else {
+            wk->parasite_em = NULL;
+        }
+    }
+    if (wk->parasite) {
+        if (wk->parasite->isAlive()) {
+            wk->parasite->setNoSuspend(flag);
+        } else {
+            wk->parasite = NULL;
+        }
+    }
+    for (u32 i = 0; i < 5; i++) {
+        if (wk->parasite_parts[i]) {
+            if (wk->parasite_parts[i]->isAlive()) {
+                wk->parasite_parts[i]->setNoSuspend(flag);
+            } else {
+                wk->parasite_parts[i] = NULL;
+            }
+        }
+    }
+}
+
+INCLUDE_ASM(Em10DamageCk__FP5cEm10); HAS_SWITCH(Em10DamageCk__FP5cEm10)
+
+INCLUDE_ASM(Em10DmgSet_00__FP5cEm10);
+
+INCLUDE_ASM(Em10DmgSet_01__FP5cEm10);
+
+INCLUDE_ASM(Em10DmgSet_02__FP5cEm10);
+
+INCLUDE_ASM(Em10DmgSet_03__FP5cEm10);
+
+INCLUDE_ASM(Em10DmgSet_04__FP5cEm10);
+
+INCLUDE_ASM(Em10DmgSet_05__FP5cEm10);
+
+INCLUDE_ASM(Em10BloodSet__FP5cEm10Ui);
+
+INCLUDE_ASM(Em10BloodSet2__FP5cEm10Ui);
+
+/* Sparks where a hit does no damage. */
+void Em10HitEffSet(cEm10* em)
+{
+    cParts* parts = em->getPartsPtr(4);
+    Vec ang;
+
+    ang.x = 0.0f;
+    ang.y = GetXZAngle(&em->dmg_info.pos, &em->pos);
+    ang.z = 0.0f;
+    if (ChkWaterEffectEnable(em->pos)) {
+        EstSet(NULL, 0xFFFFFFFF, &parts->world, &ang, 0x10, 0x38, 0, 0, NULL, NULL);
+    } else {
+        EstSet(NULL, 0xFFFFFFFF, &parts->world, &ang, 0x10, 0x25, 0, 0, NULL, NULL);
+    }
+}
 
 INCLUDE_ASM(move__5cEm10);
 
-INCLUDE_ASM(func_00004F90);
+INCLUDE_ASM(Em10SetInit__FP5cEm10);
 
-INCLUDE_ASM(func_00005FD8);
+INCLUDE_ASM(Em10_R0_Init__FP5cEm10);
 
-INCLUDE_ASM(func_000069B0);
+void Em10_R0_Move(cEm10* em)
+{
+    Em10_R1_tbl[em->r_no[1] * 2](em);
+    Em10_R1_tbl[em->r_no[1] * 2 + 1](em);
+}
 
-/* Every state of the enemy is a pair of functions, a check and an action. Most need no check. */
-static void Em10_R1_ck_none(cEm10* em)
+void Em10_R1_ck_none(cEm10* em)
 {
 }
 
-static void Em10_R1_ck_00(cEm10* em)
+void Em10_R1_ck_00(cEm10* em)
 {
 }
 
-INCLUDE_ASM(func_00006A28);
+INCLUDE_ASM(Em10_R1_00__FP5cEm10);
 
-INCLUDE_ASM(func_00006C88);
+INCLUDE_ASM(Em10_R1_01__FP5cEm10);
 
-INCLUDE_ASM(func_000072D0);
+INCLUDE_ASM(Em10_R1_02__FP5cEm10);
 
-INCLUDE_ASM(func_00007500);
+INCLUDE_ASM(Em10_R1_03__FP5cEm10);
 
-INCLUDE_ASM(func_00007780);
+INCLUDE_ASM(Em10_R1_04__FP5cEm10);
 
-INCLUDE_ASM(func_00007BA8);
+INCLUDE_ASM(Em10_R1_4A__FP5cEm10);
 
-INCLUDE_ASM(func_00007CF0);
+INCLUDE_ASM(Em10_R1_4B__FP5cEm10);
 
-INCLUDE_ASM(func_00007EF8);
+INCLUDE_ASM(Em10_R1_51__FP5cEm10);
 
-INCLUDE_ASM(func_00007FD8);
+INCLUDE_ASM(Em10_R1_52__FP5cEm10);
 
-INCLUDE_ASM(func_000087F0);
+INCLUDE_ASM(Em10_R1_53__FP5cEm10);
 
-INCLUDE_ASM(func_00009048);
+INCLUDE_ASM(Em10_R1_54__FP5cEm10);
 
-INCLUDE_ASM(func_00009680);
+INCLUDE_ASM(Em10_R1_55__FP5cEm10);
 
-INCLUDE_ASM(func_00009810);
+INCLUDE_ASM(Em10_R1_61__FP5cEm10);
 
-INCLUDE_ASM(func_000098E8);
+INCLUDE_ASM(Em10_R1_62__FP5cEm10);
 
-INCLUDE_ASM(func_00009A78);
+INCLUDE_ASM(Em10_R1_63__FP5cEm10);
 
-INCLUDE_ASM(func_00009BC0);
+INCLUDE_ASM(Em10_R1_56__FP5cEm10);
 
-INCLUDE_ASM(func_0000A1D0);
+INCLUDE_ASM(Em10_R1_57__FP5cEm10);
 
-INCLUDE_ASM(func_0000AB30);
+INCLUDE_ASM(Em10_R1_58__FP5cEm10);
 
-INCLUDE_ASM(func_0000AC00);
+INCLUDE_ASM(Em10_R1_59__FP5cEm10);
 
-INCLUDE_ASM(func_0000B058);
+INCLUDE_ASM(Em10_R1_5A__FP5cEm10);
 
-INCLUDE_ASM(func_0000B2C8);
+INCLUDE_ASM(Em10_R1_5B__FP5cEm10);
 
-INCLUDE_ASM(func_0000B518);
+INCLUDE_ASM(Em10_R1_5C__FP5cEm10);
 
-INCLUDE_ASM(func_0000B7C0);
+INCLUDE_ASM(Em10_R1_5F__FP5cEm10);
 
-INCLUDE_ASM(func_0000BC10);
+INCLUDE_ASM(Em10_R1_5E__FP5cEm10);
 
-INCLUDE_ASM(func_0000BF28);
+INCLUDE_ASM(Em10_R1_5D__FP5cEm10);
 
-INCLUDE_ASM(func_0000C018);
+INCLUDE_ASM(Em10_R1_4C__FP5cEm10);
 
-INCLUDE_ASM(func_0000C160);
+INCLUDE_ASM(Em10_R1_4D__FP5cEm10);
 
-INCLUDE_ASM(func_0000C2C0);
+INCLUDE_ASM(Em10_R1_4E__FP5cEm10);
 
-INCLUDE_ASM(func_0000C460);
+INCLUDE_ASM(Em10_R1_4F__FP5cEm10);
 
-INCLUDE_ASM(func_0000C818);
+INCLUDE_ASM(Em10_R1_05__FP5cEm10);
 
-INCLUDE_ASM(func_0000C9D0);
+INCLUDE_ASM(Em10_R1_06__FP5cEm10);
 
-INCLUDE_ASM(func_0000CCC0);
+INCLUDE_ASM(Em10_R1_07__FP5cEm10);
 
-INCLUDE_ASM(func_0000D3B8);
+INCLUDE_ASM(Em10_R1_08__FP5cEm10);
 
-INCLUDE_ASM(func_0000D640);
+INCLUDE_ASM(Em10_R1_64__FP5cEm10);
 
-INCLUDE_ASM(func_0000D6E8);
+INCLUDE_ASM(Em10_R1_65__FP5cEm10);
 
-INCLUDE_ASM(func_0000D8A0);
+INCLUDE_ASM(Em10_R1_66__FP5cEm10);
 
-INCLUDE_ASM(func_0000D930);
+INCLUDE_ASM(Em10_R1_67__FP5cEm10);
 
-INCLUDE_ASM(func_0000DBC0);
+INCLUDE_ASM(Em10_R1_68__FP5cEm10);
 
-INCLUDE_ASM(func_0000DDC8);
+INCLUDE_ASM(Em10_R1_6B__FP5cEm10);
 
-INCLUDE_ASM(func_0000DDE0);
+INCLUDE_ASM(Em10_R1_69__FP5cEm10);
 
-INCLUDE_ASM(func_0000DF70);
+INCLUDE_ASM(Em10_R1_6E__FP5cEm10);
 
-INCLUDE_ASM(func_0000E110);
+INCLUDE_ASM(Em10_R1_09__FP5cEm10);
 
-INCLUDE_ASM(func_0000E478);
+INCLUDE_ASM(Em10_R1_ck_0A__FP5cEm10);
 
-INCLUDE_ASM(func_0000E520);
+INCLUDE_ASM(Em10_R1_0A__FP5cEm10);
 
-INCLUDE_ASM(func_0000E8D0);
+INCLUDE_ASM(Em10_R1_ck_0B__FP5cEm10);
 
-INCLUDE_ASM(func_0000E978);
+INCLUDE_ASM(Em10_R1_0B__FP5cEm10);
 
-INCLUDE_ASM(func_0000EB70);
+INCLUDE_ASM(Em10_R1_0C__FP5cEm10);
 
-INCLUDE_ASM(func_0000EDD0);
+INCLUDE_ASM(Em10_R1_0D__FP5cEm10);
 
-INCLUDE_ASM(func_0000EFD8);
+INCLUDE_ASM(Em10_R1_0E__FP5cEm10);
 
-INCLUDE_ASM(func_0000F260);
+INCLUDE_ASM(Em10_R1_0F__FP5cEm10);
 
-INCLUDE_ASM(func_0000F408);
+INCLUDE_ASM(Em10_R1_ck_10__FP5cEm10);
 
-INCLUDE_ASM(func_0000F658);
+INCLUDE_ASM(Em10_R1_10__FP5cEm10);
 
-INCLUDE_ASM(func_0000FC00);
+INCLUDE_ASM(Em10_R1_ck_11__FP5cEm10);
 
-INCLUDE_ASM(func_0000FDD8);
+INCLUDE_ASM(Em10_R1_11__FP5cEm10);
 
-INCLUDE_ASM(func_000103E8);
+INCLUDE_ASM(Em10_R1_ck_12__FP5cEm10);
 
-INCLUDE_ASM(func_00010410);
+INCLUDE_ASM(Em10_R1_12__FP5cEm10);
 
-INCLUDE_ASM(func_000107E8);
+INCLUDE_ASM(Em10_R1_ck_13__FP5cEm10);
 
-INCLUDE_ASM(func_00010968);
+INCLUDE_ASM(Em10_R1_13__FP5cEm10);
 
-INCLUDE_ASM(func_00011620);
+INCLUDE_ASM(Em10_R1_14__FP5cEm10);
 
-INCLUDE_ASM(func_00011968);
+INCLUDE_ASM(Em10_R1_15__FP5cEm10);
 
-INCLUDE_ASM(func_00011F60);
+INCLUDE_ASM(Em10_R1_16__FP5cEm10);
 
-INCLUDE_ASM(func_00012158);
+INCLUDE_ASM(Em10_R1_17__FP5cEm10);
 
-INCLUDE_ASM(func_00012300);
+INCLUDE_ASM(Em10_R1_18__FP5cEm10);
 
-INCLUDE_ASM(func_000124B0);
+INCLUDE_ASM(Em10_R1_19__FP5cEm10);
 
-INCLUDE_ASM(func_000125E0);
+INCLUDE_ASM(Em10_R1_1A__FP5cEm10);
 
-INCLUDE_ASM(func_00012A28);
+INCLUDE_ASM(Em10_R1_1B__FP5cEm10);
 
-INCLUDE_ASM(func_00013080);
+INCLUDE_ASM(Em10_R1_1C__FP5cEm10);
 
-INCLUDE_ASM(func_000132B8);
+INCLUDE_ASM(Em10_R1_1D__FP5cEm10);
 
-INCLUDE_ASM(func_000136C0);
+INCLUDE_ASM(Em10_R1_1E__FP5cEm10);
 
-INCLUDE_ASM(func_00013820);
+INCLUDE_ASM(Em10_R1_1F__FP5cEm10);
 
-INCLUDE_ASM(func_00013A20);
+INCLUDE_ASM(Em10_R1_3B__FP5cEm10);
 
-INCLUDE_ASM(func_00013B58);
+INCLUDE_ASM(Em10_R1_3C__FP5cEm10);
 
-INCLUDE_ASM(func_00013CF0);
+INCLUDE_ASM(Em10_R1_3D__FP5cEm10);
 
-INCLUDE_ASM(func_00013FB8);
+INCLUDE_ASM(Em10_R1_3E__FP5cEm10);
 
-INCLUDE_ASM(func_000141E8);
+INCLUDE_ASM(Em10_R1_3F__FP5cEm10);
 
-INCLUDE_ASM(func_00014530);
+INCLUDE_ASM(Em10_R1_40__FP5cEm10);
 
-INCLUDE_ASM(func_00014D90);
+INCLUDE_ASM(Em10_R1_41__FP5cEm10);
 
-INCLUDE_ASM(func_00015498);
+INCLUDE_ASM(Em10_R1_42__FP5cEm10);
 
-INCLUDE_ASM(func_000157D0);
+INCLUDE_ASM(Em10_R1_43__FP5cEm10);
 
-INCLUDE_ASM(func_00015E18);
+INCLUDE_ASM(Em10_R1_44__FP5cEm10);
 
-INCLUDE_ASM(func_00016560);
+INCLUDE_ASM(Em10_R1_45__FP5cEm10);
 
-INCLUDE_ASM(func_00016828);
+INCLUDE_ASM(Em10_R1_46__FP5cEm10);
 
-INCLUDE_ASM(func_00016BE0);
+INCLUDE_ASM(Em10_R1_47__FP5cEm10);
 
-INCLUDE_ASM(func_00016E70);
+INCLUDE_ASM(Em10_R1_48__FP5cEm10);
 
-INCLUDE_ASM(func_00016FD8);
+INCLUDE_ASM(Em10_R1_49__FP5cEm10);
 
-INCLUDE_ASM(func_000171B8);
+INCLUDE_ASM(Em10_R1_20__FP5cEm10);
 
-INCLUDE_ASM(func_00017448);
+INCLUDE_ASM(Em10_R1_21__FP5cEm10);
 
-INCLUDE_ASM(func_00018178);
+INCLUDE_ASM(Em10_R1_22__FP5cEm10);
 
-INCLUDE_ASM(func_00018B48);
+INCLUDE_ASM(Em10_R1_23__FP5cEm10);
 
-INCLUDE_ASM(func_00019658);
+INCLUDE_ASM(Em10_R1_24__FP5cEm10);
 
-INCLUDE_ASM(func_00019CD8);
+INCLUDE_ASM(Em10_R1_25__FP5cEm10);
 
-INCLUDE_ASM(func_00019EF0);
+INCLUDE_ASM(Em10_R1_50__FP5cEm10);
 
-INCLUDE_ASM(func_0001A980);
+INCLUDE_ASM(Em10_R1_6A__FP5cEm10);
 
-INCLUDE_ASM(func_0001ADF8);
+INCLUDE_ASM(Em10_R1_6C__FP5cEm10);
 
-INCLUDE_ASM(func_0001B218);
+INCLUDE_ASM(Em10_R1_60__FP5cEm10);
 
-INCLUDE_ASM(func_0001B388);
+INCLUDE_ASM(Em10_R1_26__FP5cEm10);
 
-INCLUDE_ASM(func_0001BC28);
+INCLUDE_ASM(Em10_R1_27__FP5cEm10);
 
-INCLUDE_ASM(func_0001BFE8);
+INCLUDE_ASM(Em10_R1_28__FP5cEm10);
 
-INCLUDE_ASM(func_0001C308);
+INCLUDE_ASM(Em10_R1_29__FP5cEm10);
 
-INCLUDE_ASM(func_0001C8C0);
+INCLUDE_ASM(Em10_R1_2A__FP5cEm10);
 
-INCLUDE_ASM(func_0001CD88);
+INCLUDE_ASM(Em10_R1_2B__FP5cEm10);
 
-INCLUDE_ASM(func_0001D3A8);
+INCLUDE_ASM(Em10_R1_ck_6D__FP5cEm10);
 
-INCLUDE_ASM(func_0001D5F8);
+INCLUDE_ASM(Em10_R1_6D__FP5cEm10);
 
-INCLUDE_ASM(func_0001DBE0);
+INCLUDE_ASM(Em10_R1_2C__FP5cEm10);
 
-INCLUDE_ASM(func_0001E2B8);
+INCLUDE_ASM(Em10_R1_ck_2D__FP5cEm10);
 
-INCLUDE_ASM(func_0001E490);
+INCLUDE_ASM(Em10_R1_2D__FP5cEm10);
 
-INCLUDE_ASM(func_0001EF40);
+INCLUDE_ASM(Em10_R1_2E__FP5cEm10);
 
-INCLUDE_ASM(func_0001F118);
+INCLUDE_ASM(Em10PlCatch_00__FP7cPlayer);
 
-INCLUDE_ASM(func_0001F2B8);
+INCLUDE_ASM(Em10_R1_ck_2F__FP5cEm10);
 
-INCLUDE_ASM(func_0001F318);
+INCLUDE_ASM(Em10_R1_2F__FP5cEm10);
 
-INCLUDE_ASM(func_0001F550);
+INCLUDE_ASM(Em10_R1_30__FP5cEm10);
 
-INCLUDE_ASM(func_0001FAE0);
+INCLUDE_ASM(Em10PlCatch_01__FP7cPlayer);
 
-INCLUDE_ASM(func_0001FF30);
+INCLUDE_ASM(Em10_R1_ck_31__FP5cEm10);
 
-INCLUDE_ASM(func_0001FFC0);
+INCLUDE_ASM(Em10_R1_31__FP5cEm10);
 
-INCLUDE_ASM(func_000201D8);
+INCLUDE_ASM(Em10_R1_32__FP5cEm10);
 
-INCLUDE_ASM(func_00020528);
+INCLUDE_ASM(Em10PlCatch_02__FP7cPlayer);
 
-INCLUDE_ASM(func_00020870);
+INCLUDE_ASM(Em10_R1_ck_33__FP5cEm10);
 
-INCLUDE_ASM(func_00020998);
+INCLUDE_ASM(Em10_R1_33__FP5cEm10);
 
-INCLUDE_ASM(func_00020E60);
+INCLUDE_ASM(Em10_R1_34__FP5cEm10);
 
-INCLUDE_ASM(func_000218B0);
+INCLUDE_ASM(Em10PlCatch_03__FP7cPlayer);
 
-INCLUDE_ASM(func_00022198);
+INCLUDE_ASM(Em10_R1_35__FP5cEm10);
 
-INCLUDE_ASM(func_00022568);
+INCLUDE_ASM(Em10SubCatch_00__Fv);
 
-INCLUDE_ASM(func_000227D0);
+INCLUDE_ASM(Em10_R1_36__FP5cEm10);
 
-INCLUDE_ASM(func_00022DD0);
+INCLUDE_ASM(Em10PlCatch_04__FP7cPlayer);
 
-INCLUDE_ASM(func_000231B8);
+INCLUDE_ASM(Em10_R1_37__FP5cEm10);
 
-INCLUDE_ASM(func_00023908);
+INCLUDE_ASM(Em10PlCatch_05__FP7cPlayer);
 
-INCLUDE_ASM(func_00023B28);
+INCLUDE_ASM(Em10_R1_38__FP5cEm10);
 
-INCLUDE_ASM(func_00024248);
+INCLUDE_ASM(Em10PlCatch_06__FP7cPlayer);
 
-INCLUDE_ASM(func_000244C8);
+INCLUDE_ASM(Em10_R1_ck_39__FP5cEm10);
 
-INCLUDE_ASM(func_000245B0);
+INCLUDE_ASM(Em10_R1_39__FP5cEm10);
 
-INCLUDE_ASM(func_00024830);
+INCLUDE_ASM(Em10_R1_3A__FP5cEm10);
 
-INCLUDE_ASM(func_00025658);
+INCLUDE_ASM(Em10SubCarry__Fv);
 
-INCLUDE_ASM(func_000263E8);
+INCLUDE_ASM(Em10SubCarryCamera__FP5cEm10);
 
-INCLUDE_ASM(func_00026560);
+INCLUDE_ASM(Em10_R0_Damage__FP5cEm10);
 
-INCLUDE_ASM(func_000265A8);
+INCLUDE_ASM(Em10_R1_Dm_00__FP5cEm10);
 
-INCLUDE_ASM(func_00027690);
+INCLUDE_ASM(Em10_R1_Dm_01__FP5cEm10);
 
-INCLUDE_ASM(func_00027AF0);
+INCLUDE_ASM(Em10_R1_Dm_0D__FP5cEm10);
 
-INCLUDE_ASM(func_00027E68);
+INCLUDE_ASM(Em10_R1_Dm_0E__FP5cEm10);
 
-INCLUDE_ASM(func_00028070);
+INCLUDE_ASM(Em10_R1_Dm_0F__FP5cEm10);
 
-INCLUDE_ASM(func_00028348);
+INCLUDE_ASM(Em10_R1_Dm_11__FP5cEm10);
 
-INCLUDE_ASM(func_000284F0);
+INCLUDE_ASM(Em10_R1_Dm_10__FP5cEm10);
 
-INCLUDE_ASM(func_00028B38);
+INCLUDE_ASM(Em10_R1_Dm_14__FP5cEm10);
 
-INCLUDE_ASM(func_00028FE8);
+INCLUDE_ASM(Em10_R1_Dm_15__FP5cEm10);
 
-INCLUDE_ASM(func_00029310);
+INCLUDE_ASM(Em10_R1_Dm_12__FP5cEm10);
 
-INCLUDE_ASM(func_00029A50);
+INCLUDE_ASM(Em10_R1_Dm_13__FP5cEm10);
 
-INCLUDE_ASM(func_00029CA0);
+INCLUDE_ASM(Em10_R1_Dm_02__FP5cEm10);
 
-INCLUDE_ASM(func_00029E30);
+INCLUDE_ASM(Em10_R1_Dm_03__FP5cEm10);
 
-INCLUDE_ASM(func_0002A0B8);
+INCLUDE_ASM(Em10_R1_Dm_04__FP5cEm10);
 
-INCLUDE_ASM(func_0002B218);
+INCLUDE_ASM(Em10_R1_Dm_05__FP5cEm10);
 
-INCLUDE_ASM(func_0002B4F0);
+INCLUDE_ASM(Em10_R1_Dm_06__FP5cEm10);
 
-INCLUDE_ASM(func_0002BB50);
+INCLUDE_ASM(Em10_R1_Dm_07__FP5cEm10);
 
-INCLUDE_ASM(func_0002C650);
+INCLUDE_ASM(Em10_R1_Dm_08__FP5cEm10);
 
-INCLUDE_ASM(func_0002C948);
+INCLUDE_ASM(Em10_R1_Dm_09__FP5cEm10);
 
-INCLUDE_ASM(func_0002CC30);
+INCLUDE_ASM(Em10_R1_Dm_0A__FP5cEm10);
 
-INCLUDE_ASM(func_0002CDF8);
+INCLUDE_ASM(Em10_R1_Dm_0B__FP5cEm10);
 
-INCLUDE_ASM(func_0002D1A8);
+INCLUDE_ASM(Em10_R1_Dm_0C__FP5cEm10);
 
-INCLUDE_ASM(func_0002D318);
+INCLUDE_ASM(Em10_R0_Die__FP5cEm10);
 
-INCLUDE_ASM(func_0002D378);
+INCLUDE_ASM(Em10_R1_Die_00__FP5cEm10);
 
-INCLUDE_ASM(func_0002D6E8);
+INCLUDE_ASM(Em10_R1_Die_03__FP5cEm10);
 
-INCLUDE_ASM(func_0002DB08);
+INCLUDE_ASM(Em10_R1_Die_01__FP5cEm10);
 
-INCLUDE_ASM(func_0002DC98);
+INCLUDE_ASM(Em10_R1_Die_02__FP5cEm10);
 
-INCLUDE_ASM(func_0002E098);
+INCLUDE_ASM(Em10_R1_Die_04__FP5cEm10);
 
-INCLUDE_ASM(func_0002E280);
+INCLUDE_ASM(Em10_R1_Die_05__FP5cEm10);
 
-INCLUDE_ASM(func_0002E6E0);
+INCLUDE_ASM(Em10RouteCk__FP5cEm10);
 
-INCLUDE_ASM(func_0002F868);
+INCLUDE_ASM(Em10GetActiveNum__FP5cEm10); RETURNS_LOCAL(Em10GetActiveNum__FP5cEm10)
 
-INCLUDE_ASM(func_0002F950);
+INCLUDE_ASM(Em10ActiveCk__FP5cEm10);
 
-INCLUDE_ASM(func_0002FC60);
+INCLUDE_ASM(Em10GetRndPoint__FP5cEm10);
 
-INCLUDE_ASM(func_0002FDB8);
+INCLUDE_ASM(Em10GetNextPoint__FP5cEm10);
 
-INCLUDE_ASM(func_0002FE40);
+INCLUDE_ASM(Em10GetPointPos__FP5cEm10P6tagVec);
 
-INCLUDE_ASM(func_0002FED8);
+INCLUDE_ASM(Em10NextPointCk__FP5cEm10i);
 
-INCLUDE_ASM(func_0002FF80);
+INCLUDE_ASM(Em10PointMove__FP5cEm10);
 
-INCLUDE_ASM(func_00030050);
+INCLUDE_ASM(Em10AttackCk__FP5cEm10Ui); HAS_SWITCH(Em10AttackCk__FP5cEm10Ui)
 
-INCLUDE_ASM(func_00030230);
+INCLUDE_ASM(Em10ReadyCk__FP5cEm10);
 
-INCLUDE_ASM(func_00030610);
+INCLUDE_ASM(Em10FireThrowCk__FP5cEm10);
 
-INCLUDE_ASM(func_00030850);
+INCLUDE_ASM(Em10CatchPLCk__FP5cEm10);
 
-INCLUDE_ASM(func_00030C60);
+INCLUDE_ASM(Em10CatchSubCk__FP5cEm10);
 
-INCLUDE_ASM(func_00031128);
+INCLUDE_ASM(Em10RushHitCk__FP5cEm10);
 
-INCLUDE_ASM(func_00031468);
+INCLUDE_ASM(Em10EyeEffCk__FP5cEm10);
 
-INCLUDE_ASM(func_00031518);
+INCLUDE_ASM(Em10HeadBreak__FP5cEm10UiUi);
 
-INCLUDE_ASM(func_00031BF0);
+INCLUDE_ASM(Em10SetVoice__FP5cEm10Uc);
 
-INCLUDE_ASM(func_00031D10);
+INCLUDE_ASM(Em10CallVoice__FP5cEm10UcUs);
 
-INCLUDE_ASM(func_00031DE0);
+INCLUDE_ASM(Em10SetVoiceRnd__FP5cEm10);
 
-INCLUDE_ASM(func_00031E98);
+INCLUDE_ASM(Em10CallVoiceRnd__FP5cEm10);
 
-INCLUDE_ASM(func_00031FE0);
+INCLUDE_ASM(Em10ModelInit__FP5cEm10);
 
 INCLUDE_ASM(Em10SetSeTbl__FP3cEmUi);
 
-INCLUDE_ASM(func_00032388);
+INCLUDE_ASM(Em10WeaponInit__FP5cEm10);
 
-INCLUDE_ASM(func_00032720);
+INCLUDE_ASM(Em10PartsInit__FP5cEm10);
 
-INCLUDE_ASM(func_000333B0);
+INCLUDE_ASM(Em10CreateWeapon__FP5cEm10Uc); RETURNS_LOCAL(Em10CreateWeapon__FP5cEm10Uc)
 
-INCLUDE_ASM(func_000336B8);
+INCLUDE_ASM(Em10WeaponParent__FP5cEm10); HAS_SWITCH(Em10WeaponParent__FP5cEm10)
 
-INCLUDE_ASM(func_00033BD0);
+INCLUDE_ASM(Em10Weapon2Init__FP5cEm10);
 
-INCLUDE_ASM(func_00033E00);
+INCLUDE_ASM(Em10WeaponSeSet__FP5cEm10P6cEmWepUc);
 
-INCLUDE_ASM(func_00033FF0);
+INCLUDE_ASM(Em10ShieldInit__FP5cEm10);
 
-INCLUDE_ASM(func_000341B8);
+INCLUDE_ASM(Em10SetHandModel__FP5cEm10Ui);
 
 INCLUDE_ASM(setHand__5cEm10UiUi);
 
-INCLUDE_ASM(func_00034530);
+INCLUDE_ASM(Em10SetFaceModel__FP5cEm10Ui);
 
-INCLUDE_ASM(func_00034660);
+INCLUDE_ASM(Em10SetBodyModel__FP5cEm10Ui);
 
-INCLUDE_ASM(func_00034700);
+INCLUDE_ASM(Em10DispSubModel__FP5cEm10Ui);
 
-INCLUDE_ASM(func_000347B0);
+INCLUDE_ASM(Em10HeadModelInit__FP5cEm10);
 
-INCLUDE_ASM(func_000348B0);
+INCLUDE_ASM(Em10GetFenceType__FP5cEm10);
 
-INCLUDE_ASM(func_00034C30);
+INCLUDE_ASM(Em10FenceCk__FP5cEm10);
 
-INCLUDE_ASM(func_00034CE0);
+INCLUDE_ASM(Em10GetWindowType__FP5cEm10);
 
-INCLUDE_ASM(func_00034F98);
+INCLUDE_ASM(Em10WindowCk__FP5cEm10);
 
-INCLUDE_ASM(func_00035078);
+INCLUDE_ASM(Em10DoorCk__FP5cEm10Ui);
 
-INCLUDE_ASM(func_00035418);
+INCLUDE_ASM(Em10DoorAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_000356D8);
+INCLUDE_ASM(Em10DoorHitCk__FP5cEm10Ui); RETURNS_LOCAL(Em10DoorHitCk__FP5cEm10Ui)
 
-INCLUDE_ASM(func_00035B68);
+INCLUDE_ASM(Em10RackCk__FP5cEm10);
 
-INCLUDE_ASM(func_00035EB8);
+INCLUDE_ASM(Em10RackAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_000360E8);
+INCLUDE_ASM(Em10RackHitCk__FP5cEm10Ui); HAS_SWITCH(Em10RackHitCk__FP5cEm10Ui)
 
-INCLUDE_ASM(func_00036350);
+INCLUDE_ASM(Em10LadderClimbCk__FP5cEm10);
 
-INCLUDE_ASM(func_000365D8);
+INCLUDE_ASM(Em10LadderCk__FP5cEm10);
 
-INCLUDE_ASM(func_000369D8);
+INCLUDE_ASM(Em10LadderResetCk__FP5cEm10);
 
-INCLUDE_ASM(func_00036B60);
+INCLUDE_ASM(Em10GetDropType__FP5cEm10);
 
-INCLUDE_ASM(func_00036EE0);
+INCLUDE_ASM(Em10DropCk__FP5cEm10);
 
-INCLUDE_ASM(func_00037070);
+INCLUDE_ASM(Em10JumpCk__FP5cEm10);
 
-INCLUDE_ASM(func_000376D0);
+INCLUDE_ASM(Em10BullCk__FP5cEm10);
 
-INCLUDE_ASM(func_00037908);
+INCLUDE_ASM(Em10HidePointCk__FP5cEm10);
 
-INCLUDE_ASM(func_00037928);
+INCLUDE_ASM(Em10ParasiteAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_00037D30);
+INCLUDE_ASM(Em10BowgunAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_00037E80);
+INCLUDE_ASM(Em10RocketAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_00037FB0);
+INCLUDE_ASM(Em10GatlingAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_00038160);
+INCLUDE_ASM(Em10ThrowAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_00038560);
+INCLUDE_ASM(Em10BombAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_00038890);
+INCLUDE_ASM(Em10WepAtkCk_00__FP5cEm10);
 
-INCLUDE_ASM(func_00038DD0);
+INCLUDE_ASM(Em10WepAtkCk_01__FP5cEm10);
 
-INCLUDE_ASM(func_000391F8);
+INCLUDE_ASM(Em10WepAtkCk_02__FP5cEm10);
 
-INCLUDE_ASM(func_00039528);
+INCLUDE_ASM(Em10WepAtkCk_03__FP5cEm10);
 
-INCLUDE_ASM(func_00039858);
+INCLUDE_ASM(Em10ChainsawAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_00039AD8);
+INCLUDE_ASM(Em10ChainsawAtkCk2__FP5cEm10);
 
-INCLUDE_ASM(func_00039DE0);
+INCLUDE_ASM(Em10TorchAtkCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003A238);
+INCLUDE_ASM(Em10TurnCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003A418);
+INCLUDE_ASM(Em10FrontCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003A538);
+INCLUDE_ASM(Em10AimedCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003A7D0);
+INCLUDE_ASM(Em10NeckMove__FP5cEm10);
 
-INCLUDE_ASM(func_0003AAF8);
+INCLUDE_ASM(Em10WaistMove__FP5cEm10);
 
-INCLUDE_ASM(func_0003AC70);
+INCLUDE_ASM(Em10ScaleMove__FP5cEm10);
 
-INCLUDE_ASM(func_0003AD38);
+INCLUDE_ASM(Em10FindCk__FP5cEm10Ui);
 
-INCLUDE_ASM(func_0003B038);
+INCLUDE_ASM(Em10BattleCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003B280);
+INCLUDE_ASM(Em10OtherWalkCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003B368);
+INCLUDE_ASM(Em10TeleportCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003B518);
+INCLUDE_ASM(Em10OtherFindCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003B6E8);
+INCLUDE_ASM(Em10NearCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003B808);
+INCLUDE_ASM(Em10FindCall__FP5cEm10);
 
-INCLUDE_ASM(func_0003B940);
+INCLUDE_ASM(Em10NextAct__FP5cEm10);
 
-INCLUDE_ASM(func_0003BD10);
+INCLUDE_ASM(Em10LostCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003BD40);
+INCLUDE_ASM(Em10WaitCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003BE50);
+INCLUDE_ASM(Em10SlopeMove__FP5cEm10);
 
-INCLUDE_ASM(func_0003C340);
+INCLUDE_ASM(Em10CatchCamera__FP5cEm10UifUi);
 
-INCLUDE_ASM(func_0003C7F0);
+INCLUDE_ASM(Em10WaterCamera__FP5cEm10);
 
-INCLUDE_ASM(func_0003CAB0);
+INCLUDE_ASM(Em10HoldCamera__FP5cEm10);
 
-INCLUDE_ASM(func_0003CE00);
+INCLUDE_ASM(Em10DieCamera__FP5cEm10UiUi);
 
-INCLUDE_ASM(func_0003D498);
+INCLUDE_ASM(Em10DieCamera2__FP5cEm10Ui);
 
-INCLUDE_ASM(func_0003D8F0);
+INCLUDE_ASM(Em10ParasiteInit__FP5cEm10);
 
-INCLUDE_ASM(func_0003DD18);
+INCLUDE_ASM(Em10SetStandMotion__FP5cEm10Ui);
 
-INCLUDE_ASM(func_0003DF20);
+INCLUDE_ASM(Em10SetWalkMotion__FP5cEm10Ui);
 
-INCLUDE_ASM(func_0003E508);
+INCLUDE_ASM(Em10SetRunMotion__FP5cEm10);
 
-INCLUDE_ASM(func_0003E940);
+INCLUDE_ASM(Em10RunCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003ECD0);
+INCLUDE_ASM(Em10DashCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003F148);
+INCLUDE_ASM(Em10OtherDashCk__FP5cEm10);
 
-INCLUDE_ASM(func_0003F388);
+INCLUDE_ASM(Em10FuseMove__FP5cEm10);
 
-INCLUDE_ASM(func_0003F400);
+INCLUDE_ASM(Em10AtkHitCk__FP5cEm10P6tagVecT1UiUi);
 
-INCLUDE_ASM(func_00040660);
+INCLUDE_ASM(Em10GatlingShoot__FP5cEm10);
 
-INCLUDE_ASM(func_00040968);
+INCLUDE_ASM(Em10BellHitCk__FP5cEm10P6tagVecT1);
 
-INCLUDE_ASM(func_00040AF0);
+INCLUDE_ASM(Em10PushPLCk__FP5cEm10);
 
-INCLUDE_ASM(func_00040CB0);
+INCLUDE_ASM(Em10RushPLCk__FP5cEm10);
 
-INCLUDE_ASM(func_00040F08);
+INCLUDE_ASM(Em10DownPLCk__FP5cEm10);
 
-INCLUDE_ASM(func_00041148);
+INCLUDE_ASM(Em10PlDamage_00__FP7cPlayer);
 
-INCLUDE_ASM(func_00041348);
+INCLUDE_ASM(Em10PlDamage_01__FP7cPlayer);
 
-INCLUDE_ASM(func_00041448);
+INCLUDE_ASM(Em10SubDamage__Fv);
 
-INCLUDE_ASM(func_000415B8);
+INCLUDE_ASM(Em10PlDamage_02__FP7cPlayer);
 
-INCLUDE_ASM(func_000416C0);
+INCLUDE_ASM(Em10PlDamage_03__FP7cPlayer);
 
-INCLUDE_ASM(func_00041830);
+INCLUDE_ASM(Em10FindAct__FP5cEm10);
 
 INCLUDE_ASM(setWeaponFall__5cEm10);
 
@@ -609,51 +1314,51 @@ INCLUDE_ASM(setGotoSwitch__5cEm10P9cEmSwitchUiP6tagVec);
 
 INCLUDE_ASM(setSwitch__5cEm10P9cEmSwitch);
 
-INCLUDE_ASM(func_00042058);
+INCLUDE_ASM(Em10ActBtnCk__FP5cEm10);
 
-INCLUDE_ASM(func_00042500);
+INCLUDE_ASM(Em10ActKick__FP3cEm);
 
-INCLUDE_ASM(func_00042618);
+INCLUDE_ASM(Em10ActSuplex__FP3cEm);
 
-INCLUDE_ASM(func_000426C0);
+INCLUDE_ASM(Em10PlKick__FP7cPlayer);
 
-INCLUDE_ASM(func_00042D08);
+INCLUDE_ASM(Em10PlRoundKick__FP7cPlayer);
 
-INCLUDE_ASM(func_000431F8);
+INCLUDE_ASM(Em10ActBtnCk2__FP5cEm10);
 
-INCLUDE_ASM(func_000434E0);
+INCLUDE_ASM(Em10ActKnife__FP3cEm);
 
-INCLUDE_ASM(func_00043640);
+INCLUDE_ASM(Em10PlAct_00__FP7cPlayer);
 
-INCLUDE_ASM(func_00043848);
+INCLUDE_ASM(Em10PlAct_01__FP7cPlayer);
 
-INCLUDE_ASM(func_00043B00);
+INCLUDE_ASM(Em10PlAct_02__FP7cPlayer);
 
-INCLUDE_ASM(func_00043DD8);
+INCLUDE_ASM(Em10PlActCamera__FP7cPlayerUc);
 
-INCLUDE_ASM(func_00043FB8);
+INCLUDE_ASM(Em10PlAct_03__FP7cPlayer);
 
-INCLUDE_ASM(func_00044550);
+INCLUDE_ASM(Em10ActBtnCk3__FP5cEm10);
 
-INCLUDE_ASM(func_00044898);
+INCLUDE_ASM(Em10ActShop__FP3cEm);
 
-INCLUDE_ASM(func_000449C0);
+INCLUDE_ASM(Em10PlDamageCamera__FP7cPlayerUi);
 
-INCLUDE_ASM(func_000449D0);
+INCLUDE_ASM(Em10DmgAreaSet__FP5cEm10f);
 
-INCLUDE_ASM(func_00044A20);
+INCLUDE_ASM(Em10LadderDownCk__FP5cEm10);
 
-INCLUDE_ASM(func_00044C58);
+INCLUDE_ASM(Em10HandAngReset__FP5cEm10);
 
-INCLUDE_ASM(func_00044D38);
+INCLUDE_ASM(Em10DownWallCk__FP5cEm10fUi);
 
-INCLUDE_ASM(func_00044F28);
+INCLUDE_ASM(Em10DownAngSet__FP5cEm10);
 
-INCLUDE_ASM(func_00045618);
+INCLUDE_ASM(Em10FootSe__FP5cEm10);
 
-INCLUDE_ASM(func_00045950);
+INCLUDE_ASM(Em10OtherWaitCk__FP5cEm10);
 
-INCLUDE_ASM(func_00045AA8);
+INCLUDE_ASM(Em10LineCk__FP5cEm10);
 
 INCLUDE_ASM(checkThrow__5cEm10);
 
@@ -679,77 +1384,77 @@ INCLUDE_ASM(setUFOCatch__5cEm10UiUi);
 
 INCLUDE_ASM(setLost__5cEm10);
 
-INCLUDE_ASM(func_00046260);
+INCLUDE_ASM(Em10AimMotionSet__FP5cEm10PvN31UiUiUs);
 
-INCLUDE_ASM(func_00046388);
+INCLUDE_ASM(Em10AimAngSet__FP5cEm10);
 
-INCLUDE_ASM(func_000468E8);
+INCLUDE_ASM(Em10TurnSet__FP5cEm10);
 
-INCLUDE_ASM(func_00046D00);
+INCLUDE_ASM(Em10BackCk__FP5cEm10Uc);
 
-INCLUDE_ASM(func_00046EE8);
+INCLUDE_ASM(Em10ArrowDisp__FP5cEm10);
 
-INCLUDE_ASM(func_00047018);
+INCLUDE_ASM(Em10BattleVoice__FP5cEm10);
 
-INCLUDE_ASM(func_00047158);
+INCLUDE_ASM(Em10GetDamage__FP5cEm10); RETURNS_LOCAL(Em10GetDamage__FP5cEm10)
 
-INCLUDE_ASM(func_00047610);
+INCLUDE_ASM(Em10RobotCk__FP5cEm10);
 
-INCLUDE_ASM(func_00047680);
+INCLUDE_ASM(Em10ParasiteEmCk__FP5cEm10);
 
-INCLUDE_ASM(func_000477A0);
+INCLUDE_ASM(Em10ParasiteEmFree__FP5cEm10);
 
-INCLUDE_ASM(func_00047820);
+INCLUDE_ASM(Em10DamageVoice__FP5cEm10UcUc); HAS_SWITCH(Em10DamageVoice__FP5cEm10UcUc)
 
-INCLUDE_ASM(func_00047940);
+INCLUDE_ASM(Em10HeadBreakCk__FP5cEm10); RETURNS_LOCAL(Em10HeadBreakCk__FP5cEm10)
 
-INCLUDE_ASM(func_00047A10);
+INCLUDE_ASM(Em10DownEffSet__FP5cEm10Ui); HAS_SWITCH(Em10DownEffSet__FP5cEm10Ui)
 
-INCLUDE_ASM(func_00047B30);
+INCLUDE_ASM(Em10RouteAngSet__FP5cEm10);
 
-INCLUDE_ASM(func_00048000);
+INCLUDE_ASM(Em10JumpPointCk__FP5cEm10);
 
-INCLUDE_ASM(func_00048190);
+INCLUDE_ASM(Em10HidePointSet__FP5cEm10);
 
-INCLUDE_ASM(func_000482D8);
+INCLUDE_ASM(Em10AreaOutCk__FP5cEm10);
 
-INCLUDE_ASM(func_000486A0);
+INCLUDE_ASM(Em10WaterEffSet__FP5cEm10);
 
-INCLUDE_ASM(func_00048810);
+INCLUDE_ASM(Em10ReturnCk__FP5cEm10);
 
-INCLUDE_ASM(func_00048978);
+INCLUDE_ASM(Em10BreathMove__FP5cEm10);
 
-INCLUDE_ASM(func_00048BD0);
+INCLUDE_ASM(Em10DispCk__FP5cEm10);
 
-INCLUDE_ASM(func_00048D48);
+INCLUDE_ASM(Em10ShotLineCk__FP5cEm10);
 
-INCLUDE_ASM(func_00048EB8);
+INCLUDE_ASM(Em10ThrowLineCk__FP5cEm10);
 
-INCLUDE_ASM(func_00048FF8);
+INCLUDE_ASM(Em10AtkWaitSet__FP5cEm10Ui);
 
-INCLUDE_ASM(func_00049078);
+INCLUDE_ASM(Em10BombAct__FP5cEm10);
 
-INCLUDE_ASM(func_000491A8);
+INCLUDE_ASM(Em10ChainsawAct__FP5cEm10);
 
-INCLUDE_ASM(func_00049318);
+INCLUDE_ASM(Em10ChainsawWaitCk__FP5cEm10);
 
-INCLUDE_ASM(func_000493B8);
+INCLUDE_ASM(Em10PlHeadBreak__Fv);
 
-INCLUDE_ASM(func_00049638);
+INCLUDE_ASM(Em10BombThrow__FP5cEm10);
 
-INCLUDE_ASM(func_00049860);
+INCLUDE_ASM(Em10GetGondola__FP5cEm10);
 
-INCLUDE_ASM(func_000498C8);
+INCLUDE_ASM(Em10ChainInit__FP5cEm10);
 
-INCLUDE_ASM(func_00049A30);
+INCLUDE_ASM(Em10ChainInit2__FP5cEm10);
 
-INCLUDE_ASM(func_00049B88);
+INCLUDE_ASM(Em10ChainMove__FP5cEm10);
 
-INCLUDE_ASM(func_0004A428);
+INCLUDE_ASM(Em10HeadShotCk__FP5cEm10Ui);
 
-INCLUDE_ASM(func_0004A538);
+INCLUDE_ASM(Em10ParasiteLost__FP5cEm10UiUi);
 
-INCLUDE_ASM(func_0004A770);
+INCLUDE_ASM(Em10ParasiteFree__FP5cEm10);
 
 INCLUDE_ASM(setWeapon__5cEm10UiUiUi);
 
@@ -759,17 +1464,17 @@ INCLUDE_ASM(ckTakeAway__5cEm10);
 
 INCLUDE_ASM(ckR305BomberEnable__5cEm10);
 
-INCLUDE_ASM(func_0004A8E0);
+INCLUDE_ASM(Em10LandEffSet__FP5cEm10);
 
-INCLUDE_ASM(func_0004A9F8);
+INCLUDE_ASM(Em10GetDamageRate__FP5cEm10); RETURNS_LOCAL(Em10GetDamageRate__FP5cEm10)
 
-INCLUDE_ASM(func_0004AA90);
+INCLUDE_ASM(Em10SawMove__FP5cEm10);
 
 INCLUDE_ASM(Em1fClothSet__FP3cEmP10CLOTH_INFO);
 
 INCLUDE_ASM(Em1fClothMove__FP3cEmP10CLOTH_INFO);
 
-INCLUDE_ASM(func_0004AC88);
+INCLUDE_ASM(Em10MercPointSet__FP5cEm10); HAS_SWITCH(Em10MercPointSet__FP5cEm10)
 
 #ifdef __OPTIMIZE__
 
@@ -778,18 +1483,6 @@ INCLUDE_ASM(create__t8cManager1Z6cLightUi);
 INCLUDE_ASM(create__t8cManager1Z6cLight);
 
 INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
-
-INCLUDE_ASM(__tf5cUnit);
-
-INCLUDE_ASM(_$_5cUnit);
-
-INCLUDE_ASM(beginEvent__5cUnitUi);
-
-INCLUDE_ASM(endEvent__5cUnitUi);
-
-INCLUDE_ASM(__tf5cEm10);
-
-INCLUDE_ASM(__dl__5cUnitPvUi);
 
 INCLUDE_ASM(func_0004B010);
 
@@ -809,9 +1502,7 @@ INCLUDE_ASM(create__t8cManager1Z6cLightUi);
 
 INCLUDE_ASM(create__t8cManager1Z6cLight);
 
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
-
-INCLUDE_ASM(__tf5cEm10);
+INCLUDE_ASM(create__t8cManager1Z6cLightUiUi); RETURNS_LOCAL(create__t8cManager1Z6cLightUiUi)
 
 INCLUDE_ASM(PSMTXIdentity);
 
@@ -830,14 +1521,6 @@ INCLUDE_ASM(LogErr__Fe);
 INCLUDE_ASM(getNext__5cUnit);
 
 INCLUDE_ASM(setNext__5cUnitP5cUnit);
-
-INCLUDE_ASM(beginEvent__5cUnitUi);
-
-INCLUDE_ASM(endEvent__5cUnitUi);
-
-INCLUDE_ASM(__dl__5cUnitPvUi);
-
-INCLUDE_ASM(isAlive__5cUnit);
 
 INCLUDE_ASM(isEmpty__5cUnit);
 
