@@ -1,7 +1,7 @@
 /* FILTER09::draw_scrn: not a match yet (46%), everything else of the unit is done. Needs the helper PutST below (instructions
    seen in the asm; ordinary ones, a seventh helper, not allowed so far). Open besides it: the two calls of __fixunssfdi for 112.0f
    and 224.0f (the constants are not folded in the game: they reached the conversion as variables whose value the compiler did not
-   know there), y = 0x720 is loaded again inside the loop in the game (no register left for it). dx, dy, bottom before the loop: right. */
+   know there; tried without success: literals, products of w and h as float or int, 288 versions), y = 0x720 is loaded again inside the loop in the game (no register left for it). dx, dy, bottom before the loop: right. */
 inline void PutST(u128 *&p, f32 s, f32 t)
 {
     asm("lw $8, 0(%2)\n"
