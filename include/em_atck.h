@@ -18,13 +18,8 @@ struct ATK_INFO {
 };
 
 struct tagTARGET_WK {
-    cEm* field_0x00;                 /* 0x00 */
-    YARARE_INFO* field_0x04;         /* 0x04 */
-    u8 field_0x08[0x4];              /* 0x08 */
-    void* field_0x0c;                /* 0x0C */
-    u8 field_0x10[0x4];              /* 0x10 */
-    void* field_0x14;                /* 0x14 */
-    /* size 0x18 or more */
+    cEm* em;             /* 0x00 */
+    YARARE_INFO* yarare; /* 0x04: the part of its body */
 };
 
 void Em_R0_Scenario(cEm*);

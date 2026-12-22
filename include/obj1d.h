@@ -4,23 +4,26 @@
 #include "types.h"
 #include "obj.h"
 
-class cModel;
-struct CLOTH_INFO;
 class cEm;
+struct CLOTH_INFO;
 struct tagVec;
+
+struct OBJ_CHAIN_WORK {
+    u32 flag;             /* 0x00: 0x2 = the parts it hangs on have no scale */
+    int time;             /* 0x04 */
+    u8 field_0x08[4];     /* 0x08 */
+    cEm* em;              /* 0x0C: who it hangs on */
+    u32 parts_no;         /* 0x10: between these two parts */
+    u32 parts_no2;        /* 0x14 */
+    u8 field_0x18[8];     /* 0x18 */
+    Vec offset;           /* 0x20 */
+    Vec offset2;          /* 0x30 */
+    CLOTH_INFO* cloth;    /* 0x40 */
+};
 
 class cObjChain : public cObj {
 public:
-    s32 field_0x3f0;                 /* 0x3F0 */
-    s32 field_0x3f4;                 /* 0x3F4 ? */
-    u8 field_0x3f8[0x4];             /* 0x3F8 */
-    cModel* field_0x3fc;             /* 0x3FC */
-    s32 field_0x400;                 /* 0x400 */
-    s32 field_0x404;                 /* 0x404 */
-    u8 field_0x408[0x28];            /* 0x408 */
-    CLOTH_INFO* field_0x430;         /* 0x430 */
-    u8 field_0x434[0xc];             /* 0x434 */
-    /* size 0x440 or more */
+    OBJ_CHAIN_WORK wk; /* 0x3F0 */
 
     virtual void move();
 

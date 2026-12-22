@@ -148,3 +148,13 @@ main,0x3d7d30,systemIcon
 main,0x3d7d34,gameIcon
 main,0x3d7d38,dummy
 main,0x3d7d40,comment
+main,0x13b090,Chain_Normal__FP9cObjChain
+main,0x13b110,Chain_Vanish__FP9cObjChain
+main,0x13b258,Chain_Delete__FP9cObjChain
+main,0x13b2b8,Chain_Parent__FP9cObjChain
+main,0x23e178,Obj18_ParentMove__FP6cObj18
+main,0x238240,Obj08_Speed__FP6cObj08
+main,0x238270,Obj08_HitSat__FP6cObj08
+main,0x238438,Obj08_AtkEm__FP6cObj08
+main,0x2386c8,Obj08_AtkPl__FP6cObj08
+main,0x238830,Obj08_HitEst__FP6cObj08P3cEmP6tagVecP11YARARE_INFO

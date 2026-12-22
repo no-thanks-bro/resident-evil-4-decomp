@@ -131,6 +131,7 @@ int IsGanado(int);
 
 extern cEmMgr EmMgr;
 extern cPtr<cPlayer> pPL;
+extern cPtr<cPlayer> pSUB;
 extern void (*EmInitFunc)(cEm*);
 
 #endif

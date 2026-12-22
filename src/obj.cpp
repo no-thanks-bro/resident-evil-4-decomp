@@ -59,9 +59,9 @@ void cObjMgr::log(char* format, ...)
 }
 
 /* Nothing in the game calls it. */
-void ObjInitLight(cObj* obj)
+void ObjInitLight(cLightInfo* light)
 {
-    obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 0.0f, 0.0f, 0.0f }, 0x10);
+    light->init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 0.0f, 0.0f, 0.0f }, 0x10);
 }
 
 int cObjMgr::construct(cObj* obj, ID id)

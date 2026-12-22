@@ -8,23 +8,58 @@
 class cEm;
 class cModel;
 class cObj;
+class cObjChain;
 struct tagVec;
 
-enum OBJ18_TYPE { OBJ18_TYPE_0 };
+enum OBJ18_TYPE {
+    OBJ18_TYPE_00,
+    OBJ18_TYPE_LEON,
+    OBJ18_TYPE_GIRL,
+    OBJ18_TYPE_ADA,
+    OBJ18_TYPE_LUIS,
+    OBJ18_TYPE_05,
+    OBJ18_TYPE_06,
+    OBJ18_TYPE_07,
+    OBJ18_TYPE_EM34,
+    OBJ18_TYPE_EM37,
+    OBJ18_TYPE_EM30,
+    OBJ18_TYPE_EM2B,
+    OBJ18_TYPE_0C,
+    OBJ18_TYPE_0D,
+    OBJ18_TYPE_0E,
+    OBJ18_TYPE_0F,
+    OBJ18_TYPE_10,
+    OBJ18_TYPE_11,
+    OBJ18_TYPE_12,
+    OBJ18_TYPE_EM33,
+    OBJ18_TYPE_EM33_2,
+    OBJ18_TYPE_EM33_SHORT,
+    OBJ18_TYPE_EM33_2_SHORT,
+    OBJ18_TYPE_17,
+    OBJ18_TYPE_18,
+};
 
+struct OBJ18_WORK {
+    u32 flag;              /* 0x00: 0x8 = goes over to its parent, 0x40 = cloth stands still */
+    u8 field_0x04[0xC];    /* 0x04 */
+    cModel* oya;           /* 0x10: the model it hangs on */
+    u32 parts_no;          /* 0x14 */
+    float ratio;           /* 0x18: 1 = has arrived at its parent */
+    float ratio_speed;     /* 0x1C */
+    u8 field_0x20[0x20];   /* 0x20 */
+    Mtx mat;               /* 0x40: of the frame before */
+    u8 field_0x80[4];      /* 0x80 */
+    OBJ18_TYPE type;       /* 0x84 */
+    u32 cmf;               /* 0x88 */
+    cObjChain* chain;      /* 0x8C */
+    s32 field_0x90;        /* 0x90 */
+    u8 field_0x94[0x1C];   /* 0x94 */
+};
+
+/* A model of an event: a person or a thing in a hand. */
 class cObj18 : public cObj {
 public:
-    s32 field_0x3f0;                 /* 0x3F0 */
-    u8 field_0x3f4[0xc];             /* 0x3F4 */
-    cModel* field_0x400;             /* 0x400 */
-    s32 field_0x404;                 /* 0x404 ? */
-    float field_0x408;               /* 0x408 ? */
-    float field_0x40c;               /* 0x40C ? */
-    u8 field_0x410[0x50];            /* 0x410 */
-    Vec field_0x460;                 /* 0x460 ? */
-    u8 field_0x470[0x4];             /* 0x470 */
-    s32 field_0x474;                 /* 0x474 ? */
-    /* size 0x480 or more */
+    OBJ18_WORK wk; /* 0x3F0 */
 
     virtual void move();
 };
@@ -34,6 +69,6 @@ int DelObj18(cObj*);
 void OyaSetObj18(cObj*, cEm*, u32);
 int obj18GetOya(cModel**, cObj*);
 void Obj18CmfSet(cObj*, u32);
-int Obj18CmfGet(cObj*);
+u32 Obj18CmfGet(cObj*);
 
 #endif

@@ -81,6 +81,6 @@ extern cObjMgr ObjMgr;
 extern cObjMgr ScrMgr; /* the moving parts of the room */
 extern void (*ObjInitFunc[])(cObj*);    // by cObjMgr::ID
 
-void ObjInitLight(cObj* obj);
+void ObjInitLight(cLightInfo* light);
 
 #endif

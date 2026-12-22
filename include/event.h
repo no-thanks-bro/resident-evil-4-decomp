@@ -180,4 +180,6 @@ public:
 int SndStrPlayBlock(int, int, float);
 void SndStrStopBlock(u32);
 
+extern EventMgr EvtMgr;
+
 #endif
