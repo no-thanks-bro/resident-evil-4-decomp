@@ -14,7 +14,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F5 | done | F1 | `card.py`: everything about a function in one call |
 | F6 | done | F2, F3, F5 | C in the build; pilot of one plain unit |
 | F7 | lane 3 | F6 | pilot of one C++ unit with virtual functions and static objects |
-| F8 | open | F6, F11 | pilot of one module and its near-copies |
+| F8 | lane 7 | F6, F11 | pilot of one module and its near-copies |
 | F9 | done | F2 | how the vector-unit code was written |
 | F10 | lane 2 | F2 | the class map |
 | F11 | lane 4 | F4, F6 | modules partly in C++ |

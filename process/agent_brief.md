@@ -19,6 +19,7 @@ Search `process/idioms.md` when something does not match; do not read it through
   through `tools/land.sh`. After a conflict it reports: `git -C .lanes/N rebase main`, resolve
   so that both sides' work stays, `git add`, `TZ=UTC git rebase --continue`, land again.
 - Never `git stash`: all lanes share it and it blocks every push. Set work aside in `scratch/`.
+  No "wip" commits: every commit reaches the public history as it is, so its message says what was done.
 - `asm/` and `build/` exist only inside the container: `tools/dk.sh cat build/...`.
 - A heredoc or pipe needs `tools/dk.sh -i`. Nothing may wait for input. Scratch: `scratch/`.
 - Stay in your unit. If you need a change in a shared header, make it small, check that all
