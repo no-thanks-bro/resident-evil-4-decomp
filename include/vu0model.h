@@ -28,4 +28,182 @@ inline void LerpVec(const Vec *a, const Vec *b, Vec *ab, register f32 t)
         : "=m"(*ab) : "m"(*a), "m"(*b), "r"(t));
 }
 
+/* The world matrix of a part is made in the registers of the vector unit, by the functions below, one after the other:
+   vf1-vf4 the matrix of the parent, vf5-vf8 that of the part in its parent, vf9-vf11 the axes of the result,
+   vf13 the scale of the parent, vf15 the own one, vf16 the position in the world, vf31 cosine (x) and sine (y). */
+inline void LoadPartsMatrix(const Mtx parent, const Mtx local, const Vec &parent_scale, const Vec &scale, Vec &world)
+{
+    asm("lqc2 vf1, 0(%0)\n"
+        "lqc2 vf2, 0x10(%0)\n"
+        "lqc2 vf3, 0x20(%0)\n"
+        "lqc2 vf4, %5\n"
+        "lqc2 vf5, 0(%1)\n"
+        "lqc2 vf6, 0x10(%1)\n"
+        "lqc2 vf7, 0x20(%1)\n"
+        "lqc2 vf8, 0x30(%1)\n"
+        "lqc2 vf13, 0(%2)\n"
+        "lqc2 vf15, 0(%3)\n"
+        "vmulax.xyzw ACC, vf1, vf8x\n"
+        "vmadday.xyzw ACC, vf2, vf8y\n"
+        "vmaddaz.xyzw ACC, vf3, vf8z\n"
+        "vmaddw.xyzw vf16, vf4, vf0w"
+        : : "r"(parent), "r"(local), "r"(&parent_scale), "r"(&scale), "r"(&world),
+          "m"(*(const Vec*)parent[3]) : "memory");
+}
+
+inline void ConcatPartsMatrix(Mtx m)
+{
+    asm("vmulax.xyzw ACC, vf1, vf5x\n"
+        "vmadday.xyzw ACC, vf2, vf5y\n"
+        "vmaddaz.xyzw ACC, vf3, vf5z\n"
+        "vmaddw.xyzw vf9, vf4, vf5w\n"
+        "vmulax.xyzw ACC, vf1, vf6x\n"
+        "vmadday.xyzw ACC, vf2, vf6y\n"
+        "vmaddaz.xyzw ACC, vf3, vf6z\n"
+        "vmaddw.xyzw vf10, vf4, vf6w\n"
+        "vmulax.xyzw ACC, vf1, vf7x\n"
+        "vmadday.xyzw ACC, vf2, vf7y\n"
+        "vmaddaz.xyzw ACC, vf3, vf7z\n"
+        "vmaddw.xyzw vf11, vf4, vf7w"
+        : : "r"(m) : "memory");
+}
+
+/* For a parent whose scale is not the same on all axes: without the scale first, then with it again. */
+inline void ConcatPartsMatrixScale(Mtx m, const Vec &inverse)
+{
+    asm("lqc2 vf22, %1\n"
+        "vmove.w vf16, vf0\n"
+        "vmulx.xyzw vf18, vf1, vf22x\n"
+        "vmuly.xyzw vf19, vf2, vf22y\n"
+        "vmulz.xyzw vf20, vf3, vf22z\n"
+        "vmulw.xyzw vf21, vf4, vf0w\n"
+        "vmulax.xyzw ACC, vf18, vf5x\n"
+        "vmadday.xyzw ACC, vf19, vf5y\n"
+        "vmaddaz.xyzw ACC, vf20, vf5z\n"
+        "vmaddw.xyzw vf9, vf21, vf5w\n"
+        "vmulax.xyzw ACC, vf18, vf6x\n"
+        "vmadday.xyzw ACC, vf19, vf6y\n"
+        "vmaddaz.xyzw ACC, vf20, vf6z\n"
+        "vmaddw.xyzw vf10, vf21, vf6w\n"
+        "vmulax.xyzw ACC, vf18, vf7x\n"
+        "vmadday.xyzw ACC, vf19, vf7y\n"
+        "vmaddaz.xyzw ACC, vf20, vf7z\n"
+        "vmaddw.xyzw vf11, vf21, vf7w\n"
+        "vmulx.xyzw vf9, vf9, vf13x\n"
+        "vmuly.xyzw vf10, vf10, vf13y\n"
+        "vmulz.xyzw vf11, vf11, vf13z"
+        : : "r"(m), "m"(inverse) : "memory");
+}
+
+/* 1 + c.w x^2 + c.z x^4 + c.y x^6 + c.x x^8 */
+inline f32 PartsCosSeries(f32 x, const tagVec &c)
+{
+    register f32 r;
+    asm volatile("mfc1 $8, %1\n"
+        "qmtc2.ni $8, vf22\n"
+        "vaddw.x vf20, vf0, vf0w\n"
+        "vmul.x vf22, vf22, vf22\n"
+        "lqc2 vf21, %2\n"
+        "vmulx.xyzw vf23, vf21, vf22x\n"
+        "vaddw.x vf20, vf20, vf23w\n"
+        "vmulx.xyz vf23, vf23, vf22x\n"
+        "vaddz.x vf20, vf20, vf23z\n"
+        "vmulx.xy vf23, vf23, vf22x\n"
+        "vaddy.x vf20, vf20, vf23y\n"
+        "vmulx.x vf23, vf23, vf22x\n"
+        "vaddx.x vf20, vf20, vf23x\n"
+        "qmfc2.ni $8, vf20\n"
+        "mtc1 $8, %0"
+        : "=&f"(r) : "f"(x), "m"(c) : "$8");
+    return r;
+}
+
+inline void SetPartsCos(f32 c)
+{
+    asm("mfc1 $8, %0\n"
+        "qmtc2.ni $8, vf31"
+        : : "f"(c) : "$8");
+}
+
+/* The sine of x, a series as in Vu0Sinf */
+inline void SetPartsSin(f32 x, const tagVec &c)
+{
+    asm("mfc1 $8, %0\n"
+        "qmtc2.ni $8, vf22\n"
+        "lqc2 vf21, %1\n"
+        "vmr32.w vf22, vf22\n"
+        "vaddx.x vf20, vf0, vf22x\n"
+        "vmul.x vf22, vf22, vf22\n"
+        "vmulx.yzw vf20, vf20, vf0x\n"
+        "vmulw.xyzw vf23, vf21, vf22w\n"
+        "vmulx.xyzw vf23, vf23, vf22x\n"
+        "vmulx.xyz vf23, vf23, vf22x\n"
+        "vaddw.x vf20, vf20, vf23w\n"
+        "vmulx.xy vf23, vf23, vf22x\n"
+        "vaddz.x vf20, vf20, vf23z\n"
+        "vmulx.x vf23, vf23, vf22x\n"
+        "vaddy.x vf20, vf20, vf23y\n"
+        "vaddx.x vf20, vf20, vf23x\n"
+        "vaddx.y vf31, vf0, vf20x"
+        : : "f"(x), "m"(c) : "$8");
+}
+
+/* Turns the axes y and z about x */
+inline void TurnAxesYZ(Mtx m)
+{
+    asm("vmulax.xyzw ACC, vf10, vf31x\n"
+        "vmaddy.xyzw vf22, vf11, vf31y\n"
+        "vmulax.xyzw ACC, vf11, vf31x\n"
+        "vmsuby.xyzw vf23, vf10, vf31y\n"
+        "vmove.xyzw vf10, vf22\n"
+        "vmove.xyzw vf11, vf23"
+        : : "r"(m) : "memory");
+}
+
+/* Turns the axes x and y about z */
+inline void TurnAxesXY(Mtx m)
+{
+    asm("vmulax.xyzw ACC, vf9, vf31x\n"
+        "vmaddy.xyzw vf22, vf10, vf31y\n"
+        "vmulax.xyzw ACC, vf10, vf31x\n"
+        "vmsuby.xyzw vf23, vf9, vf31y\n"
+        "vmove.xyzw vf9, vf22\n"
+        "vmove.xyzw vf10, vf23"
+        : : "r"(m) : "memory");
+}
+
+inline void RotPartsMatrix(const Mtx rot)
+{
+    asm("lqc2 vf18, 0(%0)\n"
+        "lqc2 vf19, 0x10(%0)\n"
+        "lqc2 vf20, 0x20(%0)\n"
+        "lqc2 vf21, 0x30(%0)\n"
+        "vmulax.xyzw ACC, vf18, vf9x\n"
+        "vmadday.xyzw ACC, vf19, vf9y\n"
+        "vmaddaz.xyzw ACC, vf20, vf9z\n"
+        "vmaddw.xyzw vf9, vf21, vf9w\n"
+        "vmulax.xyzw ACC, vf18, vf10x\n"
+        "vmadday.xyzw ACC, vf19, vf10y\n"
+        "vmaddaz.xyzw ACC, vf20, vf10z\n"
+        "vmaddw.xyzw vf10, vf21, vf10w\n"
+        "vmulax.xyzw ACC, vf18, vf11x\n"
+        "vmadday.xyzw ACC, vf19, vf11y\n"
+        "vmaddaz.xyzw ACC, vf20, vf11z\n"
+        "vmaddw.xyzw vf11, vf21, vf11w"
+        : : "r"(rot) : "memory");
+}
+
+inline void StorePartsMatrix(Mtx m, Vec &world, Vec &scale)
+{
+    asm("vmove.xyzw vf12, vf16\n"
+        "vmul.xyz vf14, vf13, vf15\n"
+        "sqc2 vf9, 0(%0)\n"
+        "sqc2 vf10, 0x10(%0)\n"
+        "sqc2 vf11, 0x20(%0)\n"
+        "sqc2 vf12, 0x30(%0)\n"
+        "sqc2 vf16, 0(%1)\n"
+        "sqc2 vf14, 0(%2)"
+        : : "r"(m), "r"(&world), "r"(&scale) : "memory");
+}
+
 #endif

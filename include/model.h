@@ -317,7 +317,7 @@ public:
 
     /* The managers in use: a screen with a memory of its own puts others in. */
     static cPtr<cModInfoMgr> mm;
-    static cPtr<cPartsMgr> pm;
+    static cPartsMgr* pm;
 };
 
 extern cPartsMgr PartsMgr;

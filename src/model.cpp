@@ -1,6 +1,6 @@
 #include "model.h"
-#include "include_asm.h"
 #include "light_area.h"
+#include "eeregs.h"
 #include "math.h"
 #include "motion.h"
 #include "new.h"
@@ -9,9 +9,10 @@
 #include "player.h"
 #include "vu0math.h"
 #include "vu0model.h"
+#include "vu0ps2mtx.h"
 
 cPtr<cModInfoMgr> cModel::mm = { &ModInfoMgr };
-cPtr<cPartsMgr> cModel::pm = { &PartsMgr };
+cPartsMgr* cModel::pm = &PartsMgr;
 
 static _GXColor default_color = { 0xFF, 0xFF, 0xFF, 0xFF };
 
@@ -198,7 +199,104 @@ void cModel::partsMatCalc()
     }
 }
 
-INCLUDE_ASM(matBlend__6cModelfUi);
+inline void SetMatrix(Mtx m, const Vec &x, const Vec &y, const Vec &z, const Vec &trans)
+{
+    m[0][0] = x.x;
+    m[0][1] = x.y;
+    m[0][2] = x.z;
+    m[0][3] = 0.0f;
+    m[1][0] = y.x;
+    m[1][1] = y.y;
+    m[1][2] = y.z;
+    m[1][3] = 0.0f;
+    m[2][0] = z.x;
+    m[2][1] = z.y;
+    m[2][2] = z.z;
+    m[2][3] = 0.0f;
+    m[3][0] = trans.x;
+    m[3][1] = trans.y;
+    m[3][2] = trans.z;
+    m[3][3] = 1.0f;
+}
+
+void cModel::matBlend(float ratio, u32 marked)
+{
+    for (cParts* p = parts; p; p = p->next_parts) {
+        if (p->field_0x114 & 0x3000000) {
+            continue;
+        }
+        if (marked && !(p->field_0x114 & 0x80000000)) {
+            continue;
+        }
+        if (ratio == 1.0f) {
+            RotMatrix(p->field_0x50, p->ang);
+            TransMatrix(p->field_0x50, p->pos);
+            ScaleMatrix(p->field_0x50, p->sca);
+            continue;
+        }
+        bool same_sca = (p->sca.x == p->field_0x230.x && p->sca.y == p->field_0x230.y && p->sca.z == p->field_0x230.z);
+        bool same_pos = (p->pos.x == p->field_0x210.x && p->pos.y == p->field_0x210.y && p->pos.z == p->field_0x210.z);
+        bool same_ang = (p->ang.x == p->field_0x220.x && p->ang.y == p->field_0x220.y && p->ang.z == p->field_0x220.z);
+        if (same_sca && same_pos && same_ang) {
+            continue;
+        }
+        Mtx m;
+        Quaternion now, old, q;
+        Vec scale;
+        if (!same_sca) {
+            Vec x, y, z, trans;
+            f32 inv;
+            f32 (*mtx)[4] = p->field_0x50;
+            x.x = p->field_0x50[0][0];
+            x.y = p->field_0x50[0][1];
+            x.z = p->field_0x50[0][2];
+            scale.x = PSVECMag(&x);
+            y.x = p->field_0x50[1][0];
+            y.y = p->field_0x50[1][1];
+            y.z = p->field_0x50[1][2];
+            scale.y = PSVECMag(&y);
+            z.x = p->field_0x50[2][0];
+            z.y = p->field_0x50[2][1];
+            z.z = p->field_0x50[2][2];
+            scale.z = PSVECMag(&z);
+            trans.x = p->field_0x50[3][0];
+            trans.y = p->field_0x50[3][1];
+            trans.z = p->field_0x50[3][2];
+            if (scale.x != 0.0f && scale.y != 0.0f && scale.z != 0.0f) {
+                if (scale.x != 1.0f) {
+                    inv = 1.0f / scale.x;
+                    PSVECScale(&x, &x, inv);
+                }
+                if (scale.y != 1.0f) {
+                    inv = 1.0f / scale.y;
+                    PSVECScale(&y, &y, inv);
+                }
+                if (scale.z != 1.0f) {
+                    inv = 1.0f / scale.z;
+                    PSVECScale(&z, &z, inv);
+                }
+                SetMatrix(mtx, x, y, z, trans);
+            }
+            PSVECScale(&scale, &scale, 1.0f - ratio);
+            PSVECScale(&p->sca, &p->sca, ratio);
+            PSVECAdd(&p->sca, &scale, &p->sca);
+        }
+        if (!same_pos) {
+            LerpVec(&p->pos, (Vec*)p->field_0x50[3], &p->pos, ratio);
+        }
+        if (!same_ang) {
+            RotMatrix(m, p->ang);
+            C_QUATMtx(&now, m);
+            C_QUATMtx(&old, p->field_0x50);
+            C_QUATSlerp(&now, &old, &q, 1.0f - ratio);
+            PSMTXQuat(p->field_0x50, &q);
+        } else {
+            RotMatrix(p->field_0x50, p->ang);
+        }
+        TransMatrix(p->field_0x50, p->pos);
+        ScaleMatrix(p->field_0x50, p->sca);
+    }
+}
 
 inline bool cModel::isTrans() const
 {
@@ -234,7 +332,97 @@ void cModel::zeroPartsPosInit(tagVec& pos, tagVec& ang)
     matUpdate();
 }
 
-INCLUDE_ASM(partsWorldCalc__6cModel);
+/* Sine and cosine of an angle go into the registers, for the rotation behind them. */
+inline void PartsSin(f32 x)
+{
+    if (x > PI / 2) {
+        x -= (s32)(x / (2 * PI)) * (2 * PI);
+        if (x > PI * 3 / 2) {
+            x -= 2 * PI;
+        }
+        if (x > PI / 2) {
+            x = PI - x;
+        }
+    } else if (x < -PI / 2) {
+        x -= (s32)(x / (2 * PI)) * (2 * PI);
+        if (x < -PI * 3 / 2) {
+            x += 2 * PI;
+        }
+        if (x < -PI / 2) {
+            x = -PI - x;
+        }
+    }
+    const tagVec c = { 2.60190291e-06f, -0.00019807418f, 0.00833302457f, -0.166666552f };
+    SetPartsSin(x, c);
+}
+
+inline void PartsCos(f32 x)
+{
+    bool minus = false;
+
+    MAKE_ABS(x);
+    if (x > 2 * PI) {
+        x -= (s32)(x / (2 * PI)) * (2 * PI);
+    }
+    if (x > PI) {
+        x = 2 * PI - x;
+    }
+    if (x > PI / 2) {
+        x = PI - x;
+        minus = true;
+    }
+    const tagVec c = { 2.48015876e-05f, -0.00138888892f, 0.0416666679f, -0.5f };
+    x = PartsCosSeries(x, c);
+    if (minus) {
+        x = -x;
+    }
+    SetPartsCos(x);
+}
+
+inline void RotPartsX(Mtx m, f32 rad)
+{
+    PartsCos(rad);
+    PartsSin(rad);
+    TurnAxesYZ(m);
+}
+
+inline void RotPartsZ(Mtx m, f32 rad)
+{
+    PartsCos(rad);
+    PartsSin(rad);
+    TurnAxesXY(m);
+}
+
+void cModel::partsWorldCalc()
+{
+    field_0xf0 = sca;
+    for (cParts* p = parts; p; p = p->next_parts) {
+        cCoord* coord = p->parent;
+        if (p->field_0x114 & 0x2) {
+            continue;
+        }
+        LoadPartsMatrix(coord->field_0x10, p->field_0x50, coord->field_0xf0, p->sca, p->world);
+        if (field_0x3b4 == 0
+            && !(coord->field_0xf0.x == coord->field_0xf0.y && coord->field_0xf0.y == coord->field_0xf0.z)) {
+            Vec inverse;
+            inverse.x = (coord->field_0xf0.x == 0.0f) ? 0.0f : 1.0f / coord->field_0xf0.x;
+            inverse.y = (coord->field_0xf0.y == 0.0f) ? 0.0f : 1.0f / coord->field_0xf0.y;
+            inverse.z = (coord->field_0xf0.z == 0.0f) ? 0.0f : 1.0f / coord->field_0xf0.z;
+            ConcatPartsMatrixScale(p->field_0x10, inverse);
+        } else {
+            ConcatPartsMatrix(p->field_0x10);
+        }
+        if (p->field_0x114 & 0x40000000) {
+            p->field_0x114 &= ~0x40000000;
+            RotPartsX(p->field_0x10, p->field_0x1b0.x);
+            RotPartsZ(p->field_0x10, p->field_0x1b0.z);
+            PSMTXRotRad(*(Mtx*)SCRATCH_PAD, 'y', p->field_0x1b0.y);
+            RotPartsMatrix(*(Mtx*)SCRATCH_PAD);
+        }
+        StorePartsMatrix(p->field_0x10, p->world, p->field_0xf0);
+    }
+    motion.field_0x70 = pos;
+}
 
 void cModel::setParent(cCoord* coord, tagVec& pos, tagVec& ang)
 {

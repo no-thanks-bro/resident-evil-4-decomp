@@ -4,6 +4,9 @@
 
 #include "types.h"
 
+/* The start of the 16 KB of fast memory on the chip */
+#define SCRATCH_PAD 0x70000000
+
 /* The interface to the vector unit 1 */
 #define VIF1_STAT ((volatile u32*)0x10003C00)
 
