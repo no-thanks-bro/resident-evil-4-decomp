@@ -8,13 +8,19 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP0B_WORK {
+    Vec shake;      /* 0x00: what was added to the position */
+    float width;    /* 0x10: how far it shakes */
+    float height;   /* 0x14 */
+    float near_ofs; /* 0x18: nearer to the camera by this */
+    Vec base;       /* 0x20: position without the shaking */
+    u16 flag;       /* 0x30: 1 = it does not move by itself */
+};
+
+/* Shakes, like the air around a flame. */
 class cEsp0b : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 ? */
-    Vec field_0x160;                 /* 0x160 ? */
-    Vec field_0x170;                 /* 0x170 */
-    u16 field_0x180;                 /* 0x180 */
-    /* size 0x190 or more */
+    ESP0B_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

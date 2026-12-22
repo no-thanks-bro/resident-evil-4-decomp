@@ -7,8 +7,11 @@
 class cEsp;
 struct cEspSeqTbl;
 
+/* A sprite in screen coordinates that comes back on the other side. */
 class cEsp47 : public cEsp {
 public:
+    u8 work[0x10]; /* 0x150 */
+
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
 };

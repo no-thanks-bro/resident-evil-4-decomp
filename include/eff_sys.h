@@ -103,7 +103,7 @@ int EspDataLoad(u32, u32, ESP_DATALOAD_FLG);
 int EffAreaDataLoad(u32);
 int EspDataRelease(u32, int, int);
 int EspGetTexWk(u8, int);
-int EspTexSet(u8, u32, cEsp*);
+u16 EspTexSet(u8, u32, cEsp*);
 int EspTexSetShimmer(u8, u32, cEsp*, int (*)[4], tagVec*, int);
 int EspGetTexObj(u8, u32);
 int EspGetTplAddr(u8, u32*);

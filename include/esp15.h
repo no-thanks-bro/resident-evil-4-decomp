@@ -6,16 +6,19 @@
 
 struct cEspSeqTbl;
 
+struct ESP15_WORK {
+    float range;     /* 0x00: size of the space around the camera it stays in */
+    float fade;      /* 0x04 */
+    float a;         /* 0x08 */
+    float floor;     /* 0x0C: 0 = none */
+    u8 stop_time;    /* 0x10 */
+    u8 stop_count;   /* 0x11 */
+};
+
+/* Snow or dust everywhere around the camera. */
 class cEsp15 : public cEsp {
 public:
-    float field_0x150;               /* 0x150 */
-    float field_0x154;               /* 0x154 */
-    float field_0x158;               /* 0x158 */
-    float field_0x15c;               /* 0x15C */
-    u8 field_0x160;                  /* 0x160 */
-    u8 field_0x161;                  /* 0x161 */
-    u8 field_0x162[0xe];             /* 0x162 */
-    /* size 0x170 or more */
+    ESP15_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

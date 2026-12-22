@@ -8,11 +8,17 @@
 struct cEspSeqTbl;
 struct tagVec;
 
+struct ESP1A_WORK {
+    Vec shake;        /* 0x00: what was added to the position */
+    float width;      /* 0x10: how far it shakes */
+    float height;     /* 0x14 */
+    float near_ofs;   /* 0x18: nearer to the camera by this */
+};
+
+/* Comes out of the line between two parts of a model. */
 class cEsp1a : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 ? */
-    Vec field_0x160;                 /* 0x160 ? */
-    /* size 0x170 or more */
+    ESP1A_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

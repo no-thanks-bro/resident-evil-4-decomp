@@ -8,15 +8,15 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP02_WORK {
+    Mtx mat; /* 0x00: of the parent when it left it */
+    Vec pos; /* 0x40 */
+};
+
+/* A flat sprite with a direction of its own. */
 class cEsp02 : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 ? */
-    Vec field_0x160;                 /* 0x160 ? */
-    Vec field_0x170;                 /* 0x170 ? */
-    Vec field_0x180;                 /* 0x180 ? */
-    Vec field_0x190;                 /* 0x190 */
-    u8 field_0x1a0[0x10];            /* 0x1A0 */
-    /* size 0x1B0 or more */
+    ESP02_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

@@ -158,3 +158,6 @@ main,0x238270,Obj08_HitSat__FP6cObj08
 main,0x238438,Obj08_AtkEm__FP6cObj08
 main,0x2386c8,Obj08_AtkPl__FP6cObj08
 main,0x238830,Obj08_HitEst__FP6cObj08P3cEmP6tagVecP11YARARE_INFO
+main,0x2850a8,calc_matrix__FP4cEsp
+main,0x285170,draw__FP4cEsp
+main,0x291540,draw_laser__FP6tagVecT0PA3_fUifP4cEsp

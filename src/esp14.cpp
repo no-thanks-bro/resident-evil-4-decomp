@@ -1,0 +1,75 @@
+#include "esp14.h"
+#include "global.h"
+#include "include_asm.h"
+#include "light.h"
+#include "math.h"
+#include "new.h"
+#include "ps2mtx.h"
+#include "vu0math.h"
+
+cEsp* Esp14_Create()
+{
+    return new cEsp14;
+}
+
+void cEsp14::move()
+{
+    ESP14_WORK* wk = &work;
+
+    if (!AnmMove()) {
+        PushEsp(this);
+        return;
+    }
+
+    Vec dir, side;
+    float len, rate;
+
+    PSVECSubtract(&pos, &pG->camera.pos, &dir);
+    PSVECCrossProduct(&dir, &pG->camera.up, &side);
+    ang.x = PI_1_2;
+    ang.y = Vu0Atan2f(-side.z, side.x);
+    len = SQRTF(dir.x * dir.x + dir.z * dir.z);
+    rate = dir.y / PSVECMag(&dir);
+    if (rate < 0.0f) {
+        rate = -rate;
+    }
+    rate = 1.0f - rate;
+    rate *= rate;
+    rate *= rate;
+    rate *= rate;
+    height = wk->height + len * wk->rate * rate;
+    if (height < wk->height) {
+        height = width;
+    }
+    if (wk->pos.x != 0.0f || wk->pos.z != 0.0f) {
+        float x0 = -wk->size.x + wk->pos.x;
+        float x1 = -wk->size.x - wk->pos.x;
+        float z0 = -wk->size.z + wk->pos.z;
+        float z1 = -wk->size.z - wk->pos.z;
+        float t = 1.0f;
+        float x = Vu0Sinf(ang.y) * height;
+        float z = Vu0Cosf(ang.y) * height;
+
+        if (x > x0 && x0 / x < t) {
+            t = x0 / x;
+        }
+        if (x < x1 && x1 / x < t) {
+            t = x1 / x;
+        }
+        if (z > z0 && z0 / z < t) {
+            t = z0 / z;
+        }
+        if (z < z1 && z1 / z < t) {
+            t = z1 / z;
+        }
+        if (t != 1.0f) {
+            x *= t;
+            z *= t;
+            height = SQRTF(x * x + z * z);
+        }
+    }
+    field_0xd8 = 1.0e8f;
+    flag2 |= 2;
+}
+
+INCLUDE_ASM(SetFreeWork__6cEsp14P10cEspSeqTblPUi);
