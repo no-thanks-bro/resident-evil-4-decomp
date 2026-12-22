@@ -90,6 +90,8 @@ tables and the type_info functions; now edited by hand. What that means for you:
   header: `tools/verify.sh` checks all users; land it at once.
 - Include only what you use; `struct X;` is enough for pointers and references.
 
+A `cXxxMgr` hides the `create` of its base: call `LightMgr.cManager<cLight>::create(...)`.
+
 ## C++ things to look for before anything clever (open: confirm with the pilot)
 
 - Member function or free function, `const` or not, reference or pointer: the mangled name

@@ -12,7 +12,7 @@ C++ source that compiles to a byte-identical copy of the original code. Work in 
 </picture>
 
 <!-- progress:begin -->
-**0.01%** of the game's code is matching C: 3 of 10,206 functions, 260 of 4,817,720 bytes.
+**0.05%** of the game's code is matching C: 33 of 10,206 functions, 2,168 of 4,817,720 bytes.
 <!-- progress:end -->
 
 ## Building

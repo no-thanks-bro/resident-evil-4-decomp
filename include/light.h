@@ -124,4 +124,6 @@ public:
 
 void Light00_Move(cLight*);
 
+extern cLightMgr LightMgr;
+
 #endif

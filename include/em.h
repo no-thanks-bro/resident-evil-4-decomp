@@ -18,7 +18,7 @@ public:
     virtual void memFree(void*);    // inline
     virtual void memClear(void*, u32);    // inline
     virtual void log(char*, ...);
-    virtual int destroy(cEm*);
+    virtual void destroy(cEm*);
     virtual int construct(cEm*, u32);
 
     int arrayAlloc(u32);

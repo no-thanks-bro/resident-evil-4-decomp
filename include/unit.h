@@ -9,13 +9,16 @@ public:
     u32 be_flag; /* 0x00: 0x1 = in use */
     cUnit* next; /* 0x04 */
 
+    cUnit* getNext() { return next; }
+    void setNext(cUnit* unit) { next = unit; }
+    bool isAlive() { return (be_flag & 0x201) == 0x1; }
+    bool isEmpty() { return (be_flag & 0x601) == 0; }
+
     virtual ~cUnit() { be_flag &= ~0x601; }
     virtual void beginEvent(u32) {}
     virtual void endEvent(u32) {}
 
-    cUnit* getNext() { return next; }
-    void setNext(cUnit* unit) { next = unit; }
-
+    void* operator new(u32, void* p) { return p; }
     void operator delete(void*, u32) {}
 };
 

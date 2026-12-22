@@ -36,7 +36,7 @@ HOME = {'tagVec': 'vec', 'tagVEC': 'vec', 'cUnit': 'unit', 'cCoord': 'coord', '_
 # by value in a parameter list stands an enumeration, but these are structures
 STRUCTS = {'tagVec', '_GXColor'}
 # what the virtual functions of cManager<T> return, for its derived classes (include/manager.h)
-MANAGER = {'memAlloc': 'void* ', 'memFree': 'void ', 'memClear': 'void ', 'log': 'void ', 'destroy': 'int ', 'construct': 'int '}
+MANAGER = {'memAlloc': 'void* ', 'memFree': 'void ', 'memClear': 'void ', 'log': 'void ', 'destroy': 'void ', 'construct': 'int '}
 LIBRARY = re.compile(r'^(_STL|__\w+_type_info|bad_\w+|exception|type_info|cAllocator)')
 
 

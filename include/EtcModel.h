@@ -2,6 +2,7 @@
 #define ETCMODEL_H
 
 #include "types.h"
+#include "vec.h"
 
 class cEm;
 class cEmBarred;
@@ -20,7 +21,13 @@ enum ETCMODEL_ID { ETCMODEL_ID_0 };
 
 enum ETC_AMB_KIND { ETC_AMB_KIND_0 };
 
+/* One model of a room's list. */
 struct ETS_DATA {
+    u8 field_0x00[0x10]; /* 0x00 */
+    tagVec ang;          /* 0x10 */
+    tagVec pos;          /* 0x20 */
+    u16 field_0x30;      /* 0x30 */
+    u8 field_0x32;       /* 0x32 */
 };
 
 class cEtcTbl {
@@ -29,7 +36,7 @@ public:
 };
 
 int getRoomEtc(u32, ETCMODEL_ID, void**, int);
-int GetEtcAddr(u32, char*);
+u32 GetEtcAddr(u32, char*);
 void EtcModelInit();
 void EtcModelRoomInit();
 int EtcModelDataLoad(u32);

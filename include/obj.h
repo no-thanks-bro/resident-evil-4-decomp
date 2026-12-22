@@ -16,7 +16,7 @@ public:
     virtual void memFree(void*);    // inline
     virtual void memClear(void*, u32);    // inline
     virtual void log(char*, ...);
-    virtual int destroy(cObj*);
+    virtual void destroy(cObj*);
     virtual int construct(cObj*, u32);
 
     int construct(cObj*, ID);
@@ -27,5 +27,7 @@ class cObj : public cModel {
 public:
     cObj();
 };
+
+extern cObjMgr ObjMgr;
 
 #endif

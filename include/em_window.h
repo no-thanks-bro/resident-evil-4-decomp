@@ -41,7 +41,7 @@ public:
     int ChkEnableFence(EnableFenceFlag);
 };
 
-int SetWindow(u32, u32, tagVec*, tagVec*, u8, u8, u32);
+cEmWindow* SetWindow(u32, u32, tagVec*, tagVec*, u8, u8, u32);
 int GetWindowSize(tagVec*, cEmWindow*);
 int ChkWindow(cModel*, tagVec*, tagVec*, FIELD_ID, u16*, tagVec*, tagVec*, cEmWindow**);
 

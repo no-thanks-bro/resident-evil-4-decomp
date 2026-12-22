@@ -23,7 +23,7 @@ public:
     virtual void memFree(void*);    // inline
     virtual void memClear(void*, u32);    // inline
     virtual void log(char*, ...);
-    virtual int destroy(cSat*);
+    virtual void destroy(cSat*);
     virtual int construct(cSat*, u32);
 
     int check(cModel*, u32);
