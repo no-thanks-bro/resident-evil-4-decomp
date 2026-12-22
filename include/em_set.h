@@ -22,7 +22,8 @@ struct EM_LIST {
     s16 field_0x16;                  /* 0x16 ? */
     u8 field_0x18[0x2];              /* 0x18 */
     s16 field_0x1a;                  /* 0x1A ? */
-    /* size 0x1C or more */
+    u8 field_0x1c[0x4];              /* 0x1C */
+    /* size 0x20 */
 };
 
 void EmSetFromList();
