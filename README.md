@@ -17,6 +17,11 @@ C++ source that compiles to a byte-identical copy of the original code. Work in 
 Not part of this number: 12 functions (1,044 bytes) that are PS2 vector assembly in the original game too, not C++. 10 of them (628 bytes) are done.
 <!-- progress:end -->
 
+100% means all of the game's own code. The Sony, middleware and C runtime libraries it is linked
+with stay in assembly and are not counted. Where the original programmers used small assembly helpers
+inside their C++ (vector instructions, and six short helpers such as the one that limits an angle), the
+source has them too.
+
 ## Building
 
 This repository contains no game data. To build it you need your own copy of the game.
