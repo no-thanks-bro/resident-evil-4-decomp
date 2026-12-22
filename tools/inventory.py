@@ -10,7 +10,8 @@ config/functions.csv     image,addr,size,name,unit,kind,dup_of
   with relocated fields cleared) occurs in no earlier image. dup_of = image:addr of the first function with
   the same masked code (only filled for main; a module's repeats are not listed here at all). Game and
   library code are compared apart, so a game function is never hidden behind a library function.
-  unit = the source file, from config/units.csv (tools/units.py; main only).
+  unit = the source file, from config/units.csv (main, tools/units.py) or config/module_sections.csv
+  (modules, tools/modunits.py).
   kind: lib = the ranges in LIB (compiler runtime, CRI ADX/Sofdec, the Sony libraries, newlib; in a
   module everything from __do_global_dtors on), game = everything else, with Capcom's own sound library
   cselib. Functions that are mostly vector-unit code are game: they stand between compiled functions of
@@ -133,6 +134,7 @@ def module_functions(name, _memo={}):
 
 
 def write(data):
+    import modunits
     import units
     with open(FCSV, 'w', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
@@ -142,7 +144,7 @@ def write(data):
                 own = ref == fn.ref
                 if n == 'main' or own:
                     a = '0x%x' % fn.addr
-                    w.writerow([n, a, fn.size, fn.name, units.unit_of(fn.addr) if n == 'main' else '', kind, '' if own else ref])
+                    w.writerow([n, a, fn.size, fn.name, units.unit_of(fn.addr) if n == 'main' else modunits.unit_of(n, fn.addr), kind, '' if own else ref])
     with open(MCSV, 'w', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
         w.writerow(['image', 'functions', 'runs'])

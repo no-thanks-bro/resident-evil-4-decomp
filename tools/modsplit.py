@@ -248,7 +248,7 @@ def borders(m):
 def data_starts(m, rows):
     """Where the units start in .data, .rodata and .bss, from the units' starts in .text: a nameless variable or
     literal belongs to the unit whose code uses it, and the units have the same order in every section.
-    -> ([{section: start}], contradictions)"""
+    -> ([{section: start}], contradictions, {section: start} of the runtime)"""
     import bisect
     out, run, link = borders(m)
     first = [r['.text'] for r in rows]
@@ -296,29 +296,64 @@ def data_starts(m, rows):
         odd += ['%s 0x%x is used by unit %d only' % (s, t, u) for t, u in own if (t, u) not in best]
         for t, u in best:
             res[u].setdefault(s, t)
+        if s == '.rodata':
+            # nearly every file begins with "bad_alloc", an unused string from a header: it stands in front of
+            # the unit's first literal, and is all that a unit without literals has
+            bad = [lo + x.start() for x in re.finditer(rb'bad_alloc\0', m.data[lo:hi])]
+            last = {u: t for t, u in best}
+            for u, t in last.items():
+                res[u]['last'] = t
+            # (the small file with the operators new and delete does not have it)
+            have = sorted(last) + [len(rows)]
+            for i, j in zip(have, have[1:]):
+                p = [x for x in bad if last[i] < x < (res[j][s] if j < len(rows) else hi)]
+                free = [u for u in range(i + 1, j + 1) if u == len(rows) or rows[u]['unit'] != 'new']
+                n = min(len(p), len(free))
+                for u, x in zip(free[len(free) - n:], p[len(p) - n:]):
+                    if u < len(rows):
+                        res[u][s] = x
+                    else:
+                        run[s] = x
         if best:
             res[best[0][1]][s] = lo
         else:
             res[0][s] = lo
-    return res, odd
+    return res, odd, run
 
 
 def table():
     """config/module_sections.csv anew, from its units and their starts in .text."""
     import csv
-    w = csv.writer(sys.stdout, lineterminator='\n')
-    w.writerow(['image', 'unit'] + mb.SECTIONS)
+    done = {}
     for n in im.names()[1:]:
         m = im.load(n)
-        _, run, link = borders(m)
+        _, _, link = borders(m)
         rows = [{'unit': r['unit'], '.text': int(r['.text'], 16)} for r in mb.tables().get(n, [])
                 if r['unit'] not in ('runtime', 'linker')] or [{'unit': n, '.text': m.funcs[0].addr}]
-        res, odd = data_starts(m, rows)
+        res, odd, run = data_starts(m, rows)
         for x in odd:
             print('%s: %s' % (n, x), file=sys.stderr)
         for r, d in zip(rows, res):
             r.update(d)
-        for r in rows + [dict(run, unit='runtime'), dict(link, unit='linker')]:
+        done[n] = rows + [dict(run, unit='runtime'), dict(link, unit='linker')]
+    # a file that is in several modules has the same literals in each: what is more belongs to the next unit
+    moved = True
+    while moved:
+        moved, size = False, collections.defaultdict(list)
+        for rows in done.values():
+            for i, r in enumerate(rows[:-2]):
+                nxt = [x['.rodata'] for x in rows[i + 1:] if x.get('.rodata')]
+                if r.get('.rodata') and nxt:
+                    size[r['unit'], rows[i + 1]['.text'] - r['.text']].append((nxt[0] - r['.rodata'], r, rows[i + 1]))
+        for x in size.values():
+            least = min(v[0] for v in x)
+            for much, r, after in x:
+                if much > least and r['.rodata'] + least > r.get('last', 0):
+                    after['.rodata'], moved = r['.rodata'] + least, True
+    w = csv.writer(sys.stdout, lineterminator='\n')
+    w.writerow(['image', 'unit'] + mb.SECTIONS)
+    for n, rows in done.items():
+        for r in rows:
             w.writerow([n, r['unit']] + ['0x%x' % r[s] if r.get(s) else '' for s in mb.SECTIONS])
 
 

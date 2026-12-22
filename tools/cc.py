@@ -24,7 +24,8 @@ config/compiler.json:
      tested   false = written from memory, no such compiler has run here yet }}
   units     {"src/x.cpp": {"profile": id, "cflags": replaces, "add": appended,
              "images": {"em10": "-DEM=10", "em11": "-DEM=11"}}}   (appended for that image)
-  -O level of a file in src/: "opt" {module: level} when the module is a directory or the name in its path,
+  -O level of a file in src/: "opt" {module: level} for the module it is compiled for (--image), or when the
+  module is a directory or the name in its path,
   else the column opt of config/units.csv (units of main), else what cflags says. "cflags" of a unit replaces all.
   -D -U -I words (written in one piece) always go to the preprocessor, all others to the compiler.
 
@@ -100,7 +101,7 @@ def settings(src, profile=None, flags=None, image=None, add=""):
     cflags = flags if flags is not None else unit.get("cflags", prof.get("cflags", ""))
     if flags is None and "cflags" not in unit and rel(src).startswith("src/"):
         parts = os.path.splitext(rel(src))[0].split("/")
-        level = next((cfg["opt"][x] for x in parts if x in cfg.get("opt", {})), opt_levels().get(parts[-1]))
+        level = next((cfg["opt"][x] for x in [image] + parts if x in cfg.get("opt", {})), opt_levels().get(parts[-1]))
         if level:
             cflags = re.sub(r"(^|\s)-O\d\b", r"\g<1>-O" + level, cflags)
     words = shlex.split(cflags) + shlex.split(more)
