@@ -65,6 +65,8 @@ variable: `u8 no = t->ptn;` (cEsp4b::SetFreeWork, MotionCheckCrossFrame)
 
 - [code] `lbu 1(p); andi 1` for bit 0x100 of a word, ours `lw; andi 0x100` -> the bit goes through a `u8`: `u8 keep = (flag & 0x100) >> 8;` (cSofdec::DispReset)
 
+- [code] a dead `sll x, 24` (or another test's first half) in front of a calculation, and an `andi` behind it that ours has merged -> an `if` whose two arms give the same code: `if (v < 0x80) v = 0x7F - v; else v = -(v - 0x7F);` (convertStick in ps2pad)
+
 ## regs
 - [regs] `addu a1, index, base` where ours has `base, index` -> a pointer variable: `u8* from = x.offset % 2048 + x.buffer;` (DVDReadExec)
 - [order] `lui` of a flag's constant before the `lw` of the flag word, ours after it -> an inline with a reference, `check(volatile u32& flag, u32 bit)` (DVDReadAsyncPrio)

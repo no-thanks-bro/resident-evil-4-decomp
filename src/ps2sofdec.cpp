@@ -176,7 +176,7 @@ void cSofdec::initSync()
     systemVISetBlack(1);
     field_0x264 = 1;
     vcnt = GetSystemVcnt();
-    if (Screen.width != 512.0f) {
+    if (Screen.w != 512.0f) {
         resized = 1;
         ScreenReSize(512, 448);
     }

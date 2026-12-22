@@ -1,7 +1,6 @@
 #include "ps2pad.h"
 #include "libpad.h"
 #include "ps2os.h"
-#include "include_asm.h"
 
 #define PAD_NUM 2
 
@@ -59,7 +58,7 @@ static int padState[PAD_NUM];
 static PAD_DATA padData[PAD_NUM];
 static PAD_WORK padWork[PAD_NUM];
 
-s8 convertStick(u8 vertical, u8 value);
+static s8 convertStick(u8 vertical, u8 value);
 
 int PADInit()
 {
@@ -300,4 +299,19 @@ void PADSetAnalogMode()
 {
 }
 
-INCLUDE_ASM(convertStick__FUcUc);
+/* The value of a stick's axis as the GameCube has it: 0 in the middle, up and right positive. */
+static s8 convertStick(u8 vertical, u8 value)
+{
+    if (value == 0x80) {
+        return 0;
+    }
+    if (vertical) {
+        value = ~value;
+    }
+    if (value < 0x80) {
+        value = 0x7F - value;
+    } else {
+        value = -(value - 0x7F);
+    }
+    return value;
+}

@@ -58,7 +58,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `cAtariInfo::onSca/offSca` is bit 0x100, `offOba` 0x200 (em40); the pure virtuals of `cPlayer` (`setModel`, `setRightHand`, `setLeftHand`, `setFace`) are in `player.h`; `pPL` in `em.h`, `ObjInitFunc` in `obj.h`, `WeaponInitFunc` in `pl_wep.h`, `WeaponMoveFunc` in `player.h`.
 - `main_sub` begins its `.rodata` at 0x3be1d8 with "bad_alloc" (`new.h`), "vector", "Level %d, Warning %03d"; `math` begins at 0x3be220. math is complete; its `SinCosTest` is a removed function: texts, frame of 0x90 and odd length are the game's, the rest a guess.
 - em10 and other module files with `INCLUDE_ASM(ABSF__Ff)` / `INCLUDE_ASM(LIMIT_ANGLE__Ff)`: with `vu0math.h` included and a C++ user the compiler writes these functions itself, the lines go.
-- ps2dvd is complete, ps2pad lacks one static function (parked). Sony's `libpad.h`, `sifdev.h`, CRI's `ADXF_...` in `cri_adx.h`; `DVDFileInfo` (`ps2dvd.h`): the handle of the ADX library stands at 0x38.
+- ps2dvd and ps2pad are complete. Sony's `libpad.h`, `sifdev.h`, CRI's `ADXF_...` in `cri_adx.h`; `DVDFileInfo` (`ps2dvd.h`): the handle of the ADX library stands at 0x38.
 - Global pointers that are read again after every store (`pPL`, `cModel::mm`, `cModel::pm`, as `pCTask`): declare them `cPtr<cPlayer> pPL;` (`ptr.h`), use them like a pointer; a plain pointer is loaded too early at `-O2`. Local copy for `->`: `cPlayer* pl = pPL;`.
 - `cUnit()` sets `be_flag = 1`; `cCoord()` two `PSMTXIdentity`, `parent`, `sca`, `field_0xf0`; both are in `unit.h`, `coord.h`, so the constructor of a class derived from `cUnit` comes out by itself. `cCoord::matUpdate` has its body too.
 - `getPartsPtr` and `isTrans` of `cModel` are real calls everywhere (inline only inside `model.cpp`, behind the first uses).
@@ -80,4 +80,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `obj_gon.cpp` has a small `cEm10` of its own (`wep`, 0x710): use `em10.h` there when it is on main.
 - ssprim is no unit: its functions (0x175600-0x1756c8) and `cManager<cMap>::roomInit` are the end of `sscrn` (opt 1); join them in units/sections/functions.csv when sscrn is written. The "bad_alloc" at 0x3aef80 belongs to libgcc's tinfo2.
 - `sd, sw, sw, addiu 16` on a packet pointer (17 functions, nearly all of those with `AddQuad`): a second helper of ordinary instructions, not allowed so far; list in `process/parked/ps2sofdec/drawFrame__FPv.cpp`.
-- ps2sofdec: all but drawFrame; movies = `cri_mw.h`; `SCREEN Screen` is in `main.h`. A whole flag word is set with `Flg_set(pG->stop_flag, bits)` (`global.h`): `pG` is loaded again behind it.
+- ps2sofdec: all but drawFrame; movies = `cri_mw.h`; A whole flag word is set with `Flg_set(pG->stop_flag, bits)` (`global.h`): `pG` is loaded again behind it.
