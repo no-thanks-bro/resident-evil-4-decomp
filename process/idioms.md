@@ -116,3 +116,4 @@ the first function with a `register` variable that is returned.
 - `lui; addiu $v1; ...; daddu $s0, $v1` in front of a loop over an array, where the plain loop has `addiu $s0` directly: the body is an inline function that takes `&tbl[i]` (PreTexRender).
 - A static number read again after a store into a member: `u32& num = tbl_num;` at the top (GetTexRenderMgr). A struct around it would match too but is aligned to 8 in .bss.
 - `x >= N` tests with products: no variables for the differences, the whole expression each time, `||` (areaHitSquare). `andi` behind the `sb` of the same value: `switch (data->type)`, not the parameter (AreaDataInit).
+- [flow] `li v1,4` / `bnez` / `li v1,5` where ours always makes `movn`: the choice stands in an inline function with a small return type and two `return`s, `inline char f(p) { if (!x) return 5; return 4; }` (AdaBow_ready00).

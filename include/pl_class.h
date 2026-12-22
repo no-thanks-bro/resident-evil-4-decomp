@@ -155,6 +155,12 @@ public:
     float target; /* 0x04 */
     float keep;   /* 0x08: how much of `now` stays in a frame, 0 = none */
 
+    void init(float ratio)
+    {
+        target = ratio;
+        now = ratio;
+    }
+    void setKeep(float rate) { keep = rate; }
     void set(float ratio)
     {
         target = ratio;

@@ -11,6 +11,7 @@ class cPlayer;
 /* An address in the data file of the weapon in the player's hand. */
 #define WepData(no) DataAdr(pG->field_0x4c, no)
 
+void PlAdaBowMove(cPlayer*);
 void PlHandgunMove(cPlayer*);
 void PlMachineMove(cPlayer*);
 void PlRifleMove(cPlayer*);

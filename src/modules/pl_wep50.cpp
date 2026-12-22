@@ -4,39 +4,14 @@
 #include "light.h"
 #include "motion.h"
 #include "obj.h"
+#include "obj_adabow.h"
 #include "obj_wep.h"
 #include "pl_class.h"
 #include "pl_wep.h"
 #include "player.h"
-
-/* The arrow on Ada's bow */
-class cObjAdaAllow : public cObjWep {
-public:
-    virtual void moveFire();
-    virtual void init(const cModel*);
-    virtual void setMotion(cPlayer*);
-};
-
-/* Ada's bow */
-class cObjAdaBow : public cObjWep {
-public:
-    cObjWep* allow; /* 0x440 */
-
-    virtual void moveReady();
-    virtual void moveFire();
-    virtual void moveDown();
-    virtual void moveReload();
-    virtual void init(const cModel*);
-    virtual void setMotion(cPlayer*);
-    virtual void setHand();
-    virtual void interrupt();
-
-    void setDispAllow(bool);
-    void setAllow();
-};
+#include "weapon.h"
 
 void Wep50_init(cPlayer*);
-void PlAdaBowMove(cPlayer*);
 
 cMot3 mot3Wep50;
 

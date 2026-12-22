@@ -35,7 +35,7 @@ public:
     s32 field_0x41c;                 /* 0x41C */
     Vec field_0x420;                 /* 0x420 */
     cEm* field_0x430;                /* 0x430 */
-    s32 field_0x434;                 /* 0x434 */
+    u32 field_0x434;                 /* 0x434 */
     /* size 0x440 or more */
 
     cObjWep();
