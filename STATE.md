@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 5.08% in matching C/C++ (1,085 functions, 2026-12-23 00:32). Foundation done; `cselib`
+**Where we are: 5.08% in matching C/C++ (1,085 functions, 2026-12-23 00:34). Foundation done; `cselib`
 complete. Running: `process/queue.md`, C10, E3, C2, E2, C6, D13, W1, D15, D1, E6, C11, E1, E4, E5 in lanes 1 to 14. Then
 the open parts of phase 1, free lanes first to `em10` (parts E7 to E9), and the other module files.**
 
@@ -84,3 +84,6 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
 ## Progress log (one line per checkpoint)
 
 - 2026-12-22: set up; foundation F1-F7 and F9; 0.601% (225 functions).
+- 2026-12-23 00:33: 5.078% (1,085 functions), 14 lanes. `verify.sh --clean` PASS, 136 of 136, 52 s. 5 FAKE places
+  (`em` 2, `esp17`, `esp49`, `ps2mtx`), 34 parked files, 9 of them late loads. Three landed files read: real C++; many
+  members of `cEm10` are still called by their offset (`field_0x…`), to be named when their use is known.
