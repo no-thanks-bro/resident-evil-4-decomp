@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 21.79% in matching C/C++ (2,136 functions, 2026-12-23 02:02). Foundation done; `cselib`
+**Where we are: 22.15% in matching C/C++ (2,155 functions, 2026-12-23 02:06). Foundation done; `cselib`
 complete. Running: `process/queue.md`, C9, E3, D3, E7, D5, D13, W1, D15, D2, E6, D12, E1, C3, G1 in lanes 1 to 14, D16 in lane 15, E9 in lane 16, T2 in lane 17. Then
 the open parts of phase 1, and the other module files.**
 
