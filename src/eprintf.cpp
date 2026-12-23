@@ -1,3 +1,4 @@
+#include "new.h"
 #include "eprintf.h"
 #include "gx.h"
 #include "ps2otw.h"

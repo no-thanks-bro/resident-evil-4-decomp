@@ -9,31 +9,20 @@ class cEmWindow;
 class cModel;
 struct tagVec;
 
-enum FIELD_ID { FIELD_ID_0 };
+/* What kind of window: the player can go through one of kind 1, enemies through both. */
+enum FIELD_ID { FIELD_ID_0, FIELD_ID_WINDOW };
 
 class cEmWindow : public cEmObj {
 public:
-    s32 field_0x7d0;                 /* 0x7D0 */
-    s32 field_0x7d4[3];              /* 0x7D4 */
-    s32 field_0x7e0;                 /* 0x7E0 ? */
-    s32 field_0x7e4;                 /* 0x7E4 ? */
-    u8 field_0x7e8[0x30];            /* 0x7E8 */
-    s32 field_0x818;                 /* 0x818 */
-    u8 field_0x81c[0x4];             /* 0x81C */
-    Vec field_0x820;                 /* 0x820 ? */
-    u8 field_0x830;                  /* 0x830 */
-    u8 field_0x831;                  /* 0x831 ? */
-    /* size 0x840 or more */
-
-    enum EnableFenceFlag { EnableFenceFlag_0 };
-    enum EspBreakType { EspBreakType_0 };
-    enum EtfWindow { EtfWindow_0 };
+    enum EnableFenceFlag { ENABLE_FENCE_ALL, ENABLE_FENCE_PLAYER, ENABLE_FENCE_ENEMY };
+    enum EspBreakType { EspBreakType_0, EspBreakType_1 };
+    enum EtfWindow { ETF_NO_DAMAGE, ETF_NO_PLAYER, ETF_NO_ENEMY, ETF_NO_BREAK };
 
     virtual void move();
 
-    int init(u32, u32, tagVec*, tagVec*, u8, u8, u32);
+    bool init(u32, u32, tagVec*, tagVec*, u8, u8, u32);
     void DmCk();
-    int ExeWindowEvent(cEmWindow*);
+    static int ExeWindowEvent(cEmWindow*);
     void CalFloor();
     int GetFloor();
     int ChkBreakDir(tagVec*);
@@ -43,13 +32,13 @@ public:
     int ckObj();
     int SetBreakAll(tagVec*, int, EspBreakType);
     int SetBreakModel();
-    int SetChangeModel(u32, u32);
+    bool SetChangeModel(u32, u32);
     int SetAtariOff();
     void SetBreakEsp(int, int, EspBreakType);
     void SetEnableDamage(bool);
-    int ChkEnableDamage();
+    bool ChkEnableDamage();
     void SetEtcFlag(EtfWindow, bool);
-    int ChkEtcFlag(EtfWindow);
+    bool ChkEtcFlag(EtfWindow);
     int SetEnableFence(bool, EnableFenceFlag);
     int ChkEnableFence(EnableFenceFlag);
 };

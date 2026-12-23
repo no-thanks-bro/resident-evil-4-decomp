@@ -24,6 +24,16 @@ struct EM_OBJ_WORK {
     u32 eat_flag;                    /* 0x2EC */
     u8 eff;                          /* 0x2F0 */
     u8 etc;                          /* 0x2F1 */
+    u8 field_0x2f2[0xe];             /* 0x2F2 */
+    /* what follows is only for windows */
+    u32 no;                          /* 0x300: the list of models it comes from */
+    u32 etc_flag[3];                 /* 0x304: cEmWindow::EtfWindow, the first one is the highest bit */
+    int field_at[2];                 /* 0x310: the places where one can go through */
+    u8 field_0x318[0x30];            /* 0x318 */
+    s32 shake;                       /* 0x348: how long it still shakes */
+    Vec ang;                         /* 0x350: the angle it has at rest */
+    u8 floor;                        /* 0x360: no ground on one side */
+    u8 dir;                          /* 0x361: how the player goes through, see cEmWindow::ChkBreakDir */
 };
 
 /* A thing that stands in a room and can be a wall. */
