@@ -246,7 +246,7 @@ class Room:
             if w:
                 return self.loops(t[:m.start()] + '%swhile (%s) {\n%s%s}\n' % (ind, w[2], w[3], ind) + t[m.end() + w.end():])
             e = re.search(r'^%sgoto loop_%s;\n' % (ind, n), t, re.M)
-            if e:
+            if e and e.start() >= m.end():      # a jump forwards is no loop
                 body = ''.join('    ' + x + '\n' if x.strip() else '\n' for x in t[m.end():e.start()].split('\n')[:-1])
                 return self.loops(t[:m.start()] + ind + 'for (;;) {\n' + body + ind + '}\n' + t[e.end():])
         return t
