@@ -2,7 +2,9 @@
    Known: the block from iTaskScheduler() on has exactly 3 local registers here (pG, the flags, the 1 of
    the comparison); GCC sorts up to 3 of them wrongly, 4 or more (or 2) by priority, which gives the
    original's choice. So one more, or one less, local value is missing in that block. Tried without success:
-   33 forms of the flag, the test and the loop (break, do-while, for, labels, ret variable, inline). */
+   50 forms of the flag, the test and the loop (break, do-while, for, labels, ret variable, a loop variable, switch, inline). The loop with
+   `goto reset` is right: every other loop falls to 73-76%. Next: a second variable that takes a value of this block over (a copy that leaves no
+   instruction, as in readEmFile and ErrCheck), or a block border between SYS_OFF and the comparison. */
 int main()
 {
     systemInit();
