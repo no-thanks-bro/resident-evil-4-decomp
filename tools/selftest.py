@@ -719,7 +719,7 @@ class Functions:
         o = [go(n)[1] for n in (2, 3, 4)]
         check("attempt log: best so far", "run 4, best" in o[2] and "in run 1" in o[2] and "STALLED" not in o[2], o[2])
         o = go(5)[1]
-        check("attempt log: STALLED after 4 runs without a better score", re.search(r"^STALLED: change the approach or park "
+        check("attempt log: STALLED after 4 runs without a better score", re.search(r"^STALLED: change the approach "
               r"\(best \d+\.\d% in run 1\)", o, re.M), o)
         write("log.s", HEAD + s)
         c, o = self.cli(p, "-f", ref)

@@ -27,6 +27,4 @@ Dockerfile text eol=lf
 *.dll  binary
 
 # Files that only get lines added: a merge keeps those of both sides.
-process/leads.md  merge=union
-process/idioms.md merge=union
 config/symbols.csv     merge=union

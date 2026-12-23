@@ -43,8 +43,3 @@ or at the top of its file. FUNC is a mangled or demangled name, an address of th
 | `lreg.py`, `gcse.py`, `breaks0.py` | why a variable got its register or its place on the stack; where each `break` stands without optimisation |
 | `members.py` | uses of a class member, and a safe way to rename it everywhere |
 | `bakeoff.py` | compares compilers and flags on samples (`compiler_samples/`) |
-
-## First versions from the assembly
-
-Only of use where a function is still an `INCLUDE_ASM` line: `newunit.py` (a source file with such lines), `headers.py` (headers from the symbol
-table), `draft0.py`, `draft_room.py`, `motion_table.py` (first C++ drafts).

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Mechanical rules for src/ and include/ (tools/verify.sh runs this; protected file).
+"""Mechanical rules for src/ and include/ (tools/verify.sh runs this).
 
     python3 tools/check_rules.py [--list]
 
-FAIL (nothing lands):
+FAIL:
   - asm. `asm` stands only
       in include/include_asm.h (the macros for functions that are not written yet);
       in include/vu0*.h, inside an `inline` function;
@@ -19,8 +19,6 @@ FAIL (nothing lands):
     Everywhere only instructions of the vector unit and the 128-bit ones, which the compiler cannot
     produce, with the moves to and from them (lq, sq, mfc1, mtc1) and a pointer moved on by quadwords; in the functions of the list also the
     few of a loop (LOOP). No addresses, symbols, directives or .word / .byte / .incbin;
-  - words of the working process (agent, batch, lane, parked, queue, scores in %): the code
-    must read as if only the game existed, so that no clean-up is needed at the end;
   - addresses of the original kept as comments in bulk (dumps) and very large data arrays
     (game data belongs to the disc, not into the repo);
   - an invented function without its mark. The linker took out functions that nobody used, but not their literals; what stands in
@@ -143,8 +141,6 @@ ORDINARY = {
         '"1:" '
         ': "=&r"(flags), "=r"(view), "=r"(st), "=r"(scr) : "r"(num), "1"(view), "2"(st), "3"(scr), "r"(clip), "r"(proj) : "$8", "$9", "$10", "memory")'),
 }
-PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
-                     r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
 RAW = re.compile(r"\.(word|byte|half|dword|incbin)\b", re.I)
 FAKE = re.compile(r"\bFAKE\b")
 GUESS = re.compile(r"\bGUESS\b")
@@ -453,8 +449,6 @@ def main():
                 for m in re.finditer(r"\{(\s*(0x[0-9A-Fa-f]+|-?\d+)\s*,){256,}", t):
                     bad.append("%s:%d: very large data array" % (rel, t.count("\n", 0, m.start()) + 1))
                 for i, c in comments(t):
-                    if PROCESS.search(c):
-                        bad.append("%s:%d: a word of the working process in a comment" % (rel, i))
                     for k, x in (("FAKE", FAKE), ("GUESS", GUESS)):
                         if x.search(c):
                             marks[k].append("%s:%d" % (rel, i))

@@ -36,7 +36,7 @@ SETUP=2                 # raise it when start() changes in a way that existing c
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 common="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd -P)"
 MAIN="$(dirname "$common")"
-if [ "$ROOT" = "$MAIN" ]; then ID=main; else ID="lane-$(basename "$ROOT")"; fi
+if [ "$ROOT" = "$MAIN" ]; then ID=main; else ID="$(basename "$ROOT")"; fi
 NAME="$PREFIX-$ID"
 host() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 
@@ -110,5 +110,5 @@ esac
 
 WD=/work
 cwd="$(pwd -P)"
-case "$cwd/" in "$ROOT"/*) [ "${cwd#"$ROOT"/.lanes}" = "$cwd" ] && WD="/work${cwd#"$ROOT"}" ;; esac
+case "$cwd/" in "$ROOT"/*) WD="/work${cwd#"$ROOT"}" ;; esac
 exec docker exec ${STDIN[@]+"${STDIN[@]}"} -w "$WD" "$NAME" timeout -k 5 "${DK_TIMEOUT:-900}" "$@"

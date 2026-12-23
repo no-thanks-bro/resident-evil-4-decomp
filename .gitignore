@@ -23,12 +23,9 @@ expected/
 __pycache__/
 *.pyc
 
-# Further working copies and scratch space
-/.lanes/
+# Scratch space
 /scratch/
 scratch_*/
 *.log
-.claude/settings.local.json
-.claude/worktrees/
 Thumbs.db
 .ninja_log

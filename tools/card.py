@@ -11,7 +11,6 @@
 Parts, in this order:
   head      size, unit and neighbours in it, state in the source, arguments and return value (tools/abi.py),
             copies, siblings, the same function in a module built without optimisation (-O0)
-  parked    head comment of a saved version, and what the leads file says about the function or its unit
   near      the three nearest finished functions with their source
   class     the declaration of its class, its size, bases and most used members as the code shows them (tools/classes.py)
   calls     its callees: declaration from the headers, else the name and what the code says it returns
@@ -22,7 +21,6 @@ Parts, in this order:
 """
 import collections
 import csv
-import glob
 import json
 import os
 import re
@@ -41,7 +39,7 @@ import inventory  # noqa: E402
 import refs  # noqa: E402
 import similar  # noqa: E402
 
-PARTS = 'parked near class calls data callers draft asm'.split()
+PARTS = 'near class calls data callers draft asm'.split()
 WIDTH = {32: 's8', 33: 's16', 34: 's32', 35: 's32', 36: 'u8', 37: 'u16', 38: 's32', 39: 'u32', 49: 'f32', 55: 's64', 26: 's64', 27: 's64',
          30: '128 bit', 54: 'vector', 40: 's8', 41: 's16', 42: 's32', 43: 's32', 46: 's32', 57: 'f32', 63: 's64', 44: 's64', 45: 's64',
          31: '128 bit', 62: 'vector', 9: 'address', 8: 'address'}
@@ -184,31 +182,6 @@ def head(img, f, row, ref, names, fin, d):
         out.append('   NOT OPTIMISED (-O0) in %s (%s), %d instructions: every variable and inline function shows; %sfuncasm.py %s --draft' % (
             o[0].ref, o[1], o[0].size // 4, CMD, o[0].ref))
     return out, unit, r
-
-
-def parked(f, names, unit):
-    out, base = [], key(names.get(f.ref) or f.name)[0]
-    stems = {f.name, names.get(f.ref), '%s_%s' % (f.image, f.name), '::'.join(x for x in base if x), '%s_0x%x' % (f.image, f.addr),
-             f.demangled.split('(')[0].replace('::', '_')} - {None}
-    if len(base[1]) > 4 and not base[0]:
-        stems.add(base[1])
-    for p in glob.glob(os.path.join(cppscan.ROOT, 'process', 'parked', '**', '*.c*'), recursive=True):
-        folder = os.path.basename(os.path.dirname(p))
-        if os.path.splitext(os.path.basename(p))[0] not in stems or f.name.startswith('func_') and folder not in (unit, f.image, 'parked'):
-            continue
-        with open(p, encoding='utf-8') as h:
-            t = h.read()
-        m = re.match(r'\s*(/\*.*?\*/|(?:[ \t]*//[^\n]*\n)+)', t, re.S)
-        rel = os.path.relpath(p, cppscan.ROOT).replace(os.sep, '/')
-        out += ['saved version: ' + rel] + cut((m.group(1) if m else '(no head comment)').strip().split('\n'), 25, rel)
-    p = os.path.join(cppscan.ROOT, 'process', 'leads.md')
-    if os.path.exists(p):
-        words = [w for w in {f.name, f.ref, unit, '::'.join(x for x in base if x)} if len(w) > 3]
-        rx = re.compile(r'(?<![\w:])(%s)(?!\w)' % '|'.join(map(re.escape, words)))
-        with open(p, encoding='utf-8') as h:
-            hit = [short(x.strip(), 300) for x in h if rx.search(x)]
-        out += cut(['lead: ' + x for x in hit], 12, 'process/leads.md')
-    return out
 
 
 def near(f, ref, names, fin, tab, d, room):
@@ -428,10 +401,6 @@ def card(x, parts, room, fresh=False):
 
     def part(title, lines, n=None, rest=''):
         out.extend(['', '== ' + title] + (cut(lines, n, rest) if n else lines))
-    if 'parked' in parts:
-        p = parked(f, names, unit)
-        if p:
-            part('saved work', p)
     if 'near' in parts:
         lines, left = near(f, ref, names, fin, tab, d, 120)
         part('nearest finished functions', lines)
@@ -463,7 +432,7 @@ def card(x, parts, room, fresh=False):
 
 
 def selftest():
-    """A made-up tree: a header, one C++ unit with finished functions, a saved version, a lead."""
+    """A made-up tree: a header, one C++ unit with finished functions."""
     top = os.path.join(im.ROOT, 'build', 'card_test')
     shutil.rmtree(top, ignore_errors=True)
     files = {
@@ -473,8 +442,6 @@ def selftest():
         'src/em_wep.cpp': '#include "em_wep.h"\n\nstatic const char *text = "} { ;";\n\n/* Sets the hit box. */\nvoid cEmWep::setYarareCube(float x, float y, float z, tagVec *pos)\n{\n'
                           '    if (pos != NULL) { // a brace }\n        YarareInitCube(this, pos->x, pos->y, pos->z, x, y, z, 0, 1);\n    }\n}\n\n'
                           'INCLUDE_ASM("asm/em_wep", move__6cEmWep);\n',
-        'process/parked/em_wep/move__6cEmWep.cpp': '/* best 71, class regs.\n   next: the loop counter as short */\nvoid cEmWep::move() {}\n',
-        'process/leads.md': '# Leads\n- em_wep: the flags are a bit field\n- other: nothing\n',
         'build/manifest.json': json.dumps({'units': [{'src': 'src/em_wep.cpp', 'images': ['main']}]}),
         'build/progress_cache.json': json.dumps({'k main v 0': [[['main:0x116c28', True, '']], []]})}
     for p, t in files.items():
@@ -492,9 +459,9 @@ def selftest():
                 print('MISSING in %s: %r' % (name, w))
     a = '\n'.join(card('cEmWep::setYarareCube', parts, 390))
     expect('finished function', a, 'C in src/em_wep.cpp:5-11, finished', 'class cEmWep : public cEm {', 'int m_id;',
-           'void YarareInitCube(cEm *em, float x', 'include/em_wep.h:9', 'lead: - em_wep: the flags')
+           'void YarareInitCube(cEm *em, float x', 'include/em_wep.h:9')
     b = '\n'.join(card('move__6cEmWep', parts, 390))
-    expect('unfinished member', b, 'still assembly, src/em_wep.cpp:13', 'saved version: process/parked/em_wep/move__6cEmWep.cpp', 'next: the loop counter',
+    expect('unfinished member', b, 'still assembly, src/em_wep.cpp:13',
            '-- main:0x116c28', 'same class', '/* Sets the hit box. */', 'YarareInitCube(this, pos->x')
     fake = im.load('main').func(0x1dec98)
     c = '\n'.join(card(fake.ref, parts, 390))

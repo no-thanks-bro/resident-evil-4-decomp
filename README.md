@@ -2,7 +2,7 @@
 
 A matching decompilation of *Resident Evil 4* (PlayStation 2, USA, `SLUS-211.34`): the main
 executable and the loadable code modules for enemies, weapons and stages. The goal is C and
-C++ source that compiles to a byte-identical copy of the original code. Work in progress.
+C++ source that compiles to a byte-identical copy of the original code.
 
 ## Progress
 
