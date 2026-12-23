@@ -21,6 +21,9 @@ without it 98.9% and 99.7%.
 Question for the user (asked 2026-12-23, **no test before a yes**): a test only, nothing landed, with a separate copy of the compiler without the rule
 that joins one constant of two widths in a loop (`process/leads.md`, "One constant, two widths"; 5 functions of `em2b`, 3 of `em10`, perhaps `Em39WarpCk`).
 
+Question for the user (not asked yet, **not allowed until a yes**): ordinary instructions inside the vector helpers of `esp_sub`: one `sw $8` at the end of
+the length in `cEsp::CommonMove`; loops with `add`, `addi`, `and`, `bnez` in `EspCalcVertex2D` and `EspCalcVertex3D`. Show the exact text first.
+
 Question for the user, only when it is worth it: a helper for `InsCLT` and `InsCLTNonTexture` (`lq, dsll32, or, sq, addiu 0x80`,
 452 bytes). **Not allowed until a yes.** `MotionMove` and `getKeyFF` hold two more such sequences (`process/leads.md`): count them first.
 
