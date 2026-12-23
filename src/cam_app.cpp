@@ -84,32 +84,6 @@ static inline void clearVec(Vec& v)
     v.x = v.y = v.z = 0.0f;
 }
 
-/* The picture of the text in the language of the game */
-static inline void setLanguageAnm(ID_UNIT* unit)
-{
-    unit->field_0xb3 |= 2;
-    switch (pSys->field_0x08) {
-    case 0:
-    case 1:
-    case 2:
-    case 7:
-        unit->field_0xa2 = 0;
-        break;
-    case 4:
-        unit->field_0xa2 = 1;
-        break;
-    case 3:
-        unit->field_0xa2 = 2;
-        break;
-    case 6:
-        unit->field_0xa2 = 3;
-        break;
-    case 5:
-        unit->field_0xa2 = 4;
-        break;
-    }
-}
-
 CameraAttachedToMotion::CameraAttachedToMotion(cModel* m)
 {
     model = m;

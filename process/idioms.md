@@ -147,3 +147,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] a short `bool` check with `bne` over the body and `return 0` as the last block; ours begins with `beql` -> early return first: `if (kind != 1) { return false; } if (flag & bit) { return true; } return false;` (cEm31::ckAtkHit)
 - [flow] two branches with the same last tests are merged in ours -> `return a < b;` as the last test in one of them (Em31CatchCk)
 - A loop over a local table compares with a register (`li $s2, 6; ... slt`), not `slti`, and adds `sll i, 2` to two bases: `int num = sizeof(list) / sizeof(list[0]); for (int i = 0; i < num; i++) f(list[i].id, list[i].num);` in place. In an inline function the count becomes `slti`.
+- [flow] `beql x; lbu; b end; li s, 3` for the second arm of an if-else chain and `bnez end; li s, 4` for the first, ours has `bnez` for both -> the variable is not set before the chain: `int state; if (ok) { chain } else { state = 0; }` (BulletInfo::move)
+- [flow] every case of a `switch` keeps its own `sb`, ours has one at the end -> `default:` stands last, it hides in the slots of the tests (BulletInfo::move)

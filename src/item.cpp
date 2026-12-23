@@ -2361,17 +2361,17 @@ int cItemMgr::bulletNumTotal(u16 id)
     return total;
 }
 
-u32 cItemMgr::bulletNum()
+u16 cItemMgr::bulletNum()
 {
     return bulletNumCurrent();
 }
 
-u32 cItemMgr::bulletNumCurrent()
+u16 cItemMgr::bulletNumCurrent()
 {
     if (chara == 1) {
         return 0;
     }
-    u32 ret;
+    u16 ret;
 
     switch (itemType(weapon_id)) {
     case ITEM_TYPE_WEAPON:
@@ -2388,7 +2388,7 @@ u32 cItemMgr::bulletNumCurrent()
     return ret;
 }
 
-int cItemMgr::bulletNum(u16 id)
+u16 cItemMgr::bulletNum(u16 id)
 {
     cItem* p = item;
     u16 num = 0;
@@ -2404,12 +2404,12 @@ int cItemMgr::bulletNum(u16 id)
     return num;
 }
 
-int cItemMgr::bulletNum(cItem* p)
+u16 cItemMgr::bulletNum(cItem* p)
 {
     if (p == NULL) {
         return 0;
     }
-    int ret;
+    u16 ret;
 
     switch (itemType(p->id)) {
     case ITEM_TYPE_WEAPON:

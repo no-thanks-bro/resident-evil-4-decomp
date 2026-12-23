@@ -1192,3 +1192,7 @@ main,0x124358,opWrite__FiiiPUcii
 main,0x124758,opMakeFolder__Fii
 main,0x124900,opCreateFile__Fiii
 main,0x124c50,opFormat__Fi
+main,0x1ae028,getSubLifeLevel__Fv
+main,0x1afd38,isBulletDisp__FUcUc
+main,0x1afdc0,getWeaponIcon__FUc
+main,0x31e6b4,smooth_rate

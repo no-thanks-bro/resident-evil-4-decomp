@@ -189,10 +189,10 @@ public:
     u16 weaponId(cItem*);
     cItem* weaponParts(cItem*, int);
     int bulletNumTotal(u16);
-    u32 bulletNum();
-    u32 bulletNumCurrent();
-    int bulletNum(u16);
-    int bulletNum(cItem*);
+    u16 bulletNum();
+    u16 bulletNumCurrent();
+    u16 bulletNum(u16);
+    u16 bulletNum(cItem*);
     int saveDataSize();
     void save(_ITEM_SAVE_DATA*);
     void load(_ITEM_SAVE_DATA*);

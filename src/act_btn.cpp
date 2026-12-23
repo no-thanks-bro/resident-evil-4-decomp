@@ -101,7 +101,7 @@ void cActionButton::disp(ACT_WORK* wk)
         break;
     }
     }
-    Cckpt.field_0xc8.field_0x00 = btn;
+    Cckpt.action_button.btn = btn;
 }
 
 bool cActionButton::checkButton(ACT_WORK* wk)
