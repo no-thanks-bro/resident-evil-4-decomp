@@ -1,7 +1,7 @@
 # G11: small enemies with a file of their own
 
-State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` (all functions and data). Next:
-`em2a` `em23` `em3d` `em29`. Start from a
+State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` `em2a` (all functions and data). Next:
+`em23` `em3d` `em29`. Start from a
 finished one as a template (`em26` is the shortest full set).
 
 - The file of an enemy's module begins with `_prolog` (`EmInitFunc = EmXXInit;`), `_epilog`, `_unresolved` (both empty) and
@@ -45,3 +45,13 @@ From em28, em3b, em27:
 - `attr = r_no[3] ? 0x41 : 1;` in a local before the call. `x ? 0 : 0x40` as `movn`: `if (x) { attr = 0; } else { attr = 0x40; }`.
 - A loop over the enemies that reads `size` before `array`: `EmMgr.at(i)`; with both after `lui %lo`: `EmMgr.fastAt(i)`.
 - One `float dist;` and one `u32 i;` for all loops of a function: registers `f2` and `s2` in all of them.
+
+## From em2a
+
+- `EM_LIST* list = &pG->em_list[em->list_no];` as a local variable adds the index before it loads `pG`; the
+  member written directly loads `pG` first.
+- `r_no[2]` written last with a constant of its own (`li 1` a second time): four values, then `em->r_no[2]++`.
+- Text at the bottom: `336 - getLineSpace() - getHeight() - 9` loads `getHeight` first.
+- What the player has at 0x4D0 through a pointer of its own (`addiu s2, s0, 0x4D0`): a small struct in the header
+  of the enemy and `(EM2A_PL_WORK*)&pl->field_0x4d0`.
+- Pairs of functions by `r_no[1]` (what it looks for, what it does): `tbl[r * 2](em); tbl[r * 2 + 1](em);`.
