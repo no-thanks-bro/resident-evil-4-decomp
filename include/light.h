@@ -23,7 +23,7 @@ struct cLightWork {
     u8 field_0x02;                   /* 0x02 */
     u8 field_0x03;                   /* 0x03 ? */
     float field_0x04;                /* 0x04 ? */
-    u8 field_0x08[0x4];              /* 0x08 */
+    _GXColor color;                  /* 0x08 */
     float field_0x0c;                /* 0x0C ? */
     float field_0x10;                /* 0x10 ? */
     float field_0x14;                /* 0x14 ? */
@@ -32,7 +32,7 @@ struct cLightWork {
     u8 field_0x1d;                   /* 0x1D ? */
     u8 field_0x1e;                   /* 0x1E ? */
     u8 field_0x1f;                   /* 0x1F ? */
-    s32 field_0x20;                  /* 0x20 ? */
+    u32 field_0x20;                  /* 0x20 ? */
     u16 field_0x24;                  /* 0x24 ? */
     u16 field_0x26;                  /* 0x26 ? */
     s32 field_0x28;                  /* 0x28 ? */
@@ -147,7 +147,13 @@ public:
     u8 field_0x31;                   /* 0x31 */
     u8 field_0x32;                   /* 0x32 */
     u8 field_0x33;                   /* 0x33 */
-    u32 parent_no;                   /* 0x34: which model, in the upper half which part */
+    union {
+        u32 parent_no;               /* 0x34: which model, in the upper half which part */
+        struct {
+            u16 parent_id;
+            u16 parent_parts;        /* 0x36 */
+        };
+    };
     u16 field_0x38;                  /* 0x38 */
     u16 field_0x3a;                  /* 0x3A ? */
     s32 field_0x3c;                  /* 0x3C ? */
@@ -179,7 +185,7 @@ public:
     cLight();
 
     void move();
-    void operator=(const cLightWork&);
+    cLight& operator=(const cLightWork&);
     bool ckFlag(u32 bit) { return (be_flag & bit) != 0; }
     bool checkScr();
     int setParent(u8, u32);

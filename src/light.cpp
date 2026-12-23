@@ -18,6 +18,7 @@
 #include "pen_cloth.h"
 #include "ps2_dealtim2.h"
 #include "ps2gx.h"
+#include "ps2vif1.h"
 #include "scr_smd.h"
 #include "sub.h"
 #include "view.h"
@@ -28,11 +29,16 @@ cLightMgr LightMgr;
 static u32 save_num;
 static cLight* save_active;
 
-void light_move(cLight* light);
+/* The fog that hokanMove goes to */
+static LIGHT_FOG next_fog;
+
+extern u8 gxCsScale[2];
+
+static void light_move(cLight* light);
 static bool check_hit(cModel* model, cLight* light);
-bool check_capsule(cModel* model, cLight* light);
+static bool check_capsule(cModel* model, cLight* light);
 static bool check_sphere(cModel* model, cLight* light);
-bool check_box(cModel* model, cLight* light);
+static bool check_box(cModel* model, cLight* light);
 
 /* Does a light reach a model? By the shape of cLightInfo */
 static bool (*check_func[4])(cModel*, cLight*) = { check_capsule, check_sphere, check_box, check_sphere };
@@ -283,9 +289,49 @@ int cLightMgr::move()
     return 1;
 }
 
-INCLUDE_ASM(hokanMove__9cLightMgr);
+/* Moves the fog step by step to the one of the new cut. */
+void cLightMgr::hokanMove()
+{
+    if (field_0xd8 == 0) {
+        return;
+    }
+    field_0xd8--;
+    LIGHT_FOG* fog = &env.fog;
+    fog->start = (fog->start * field_0xd8 + next_fog.start) / (field_0xd8 + 1);
+    fog->end = (fog->end * field_0xd8 + next_fog.end) / (field_0xd8 + 1);
+    fog->color.r = ((float)fog->color.r * field_0xd8 + next_fog.color.r) / (field_0xd8 + 1);
+    fog->color.g = ((float)fog->color.g * field_0xd8 + next_fog.color.g) / (field_0xd8 + 1);
+    fog->color.b = ((float)fog->color.b * field_0xd8 + next_fog.color.b) / (field_0xd8 + 1);
+    fog->color.a = ((float)fog->color.a * field_0xd8 + next_fog.color.a) / (field_0xd8 + 1);
+    GXSetFog((_GXFogType)env.fog.type, fog->start, fog->end, ZNEAR, ZFAR, env.fog.color);
+    PS2SkyFogSet((_GXFogType)env.sky_fog_type, env.sky_fog_color);
+    if (env.fog.type == GX_FOG_NONE) {
+        View.setFarPlane(ZFAR);
+    } else {
+        View.setFarPlane(fog->end * (1.0f - env.field_0x44) + 1.0f);
+    }
+}
 
-INCLUDE_ASM(light_move__FP6cLight);
+static void light_move(cLight* light)
+{
+    if (light->field_0xa0 != NULL && !light->field_0xa0->isAlive()) {
+        if (light->isAlive()) {
+            LightMgr.cManager<cLight>::destroy(light);
+        }
+        return;
+    }
+    if (light->be_flag & 0x2) {
+        light->calcPos(&light->field_0x20, &light->field_0x90);
+    }
+    light->hitAdjust();
+    light->move();
+    if (light->field_0x30 == 3) {
+        cEm* em;
+        if (getRoomEtcOnLight(light->parent_no, &em, 0) == 1 && em->hp <= 0) {
+            light->be_flag &= ~0x2;
+        }
+    }
+}
 
 cLightEnv* cLightMgr::getEnvPtr()
 {
@@ -364,9 +410,61 @@ static bool check_sphere(cModel* model, cLight* light)
     return false;
 }
 
-INCLUDE_ASM(check_capsule__FP6cModelP6cLight);
+/* A line up and down from the middle: the light reaches one of its ends. */
+static bool check_capsule(cModel* model, cLight* light)
+{
+    static const Vec up = { 0.0f, 1.0f, 0.0f };
+    cLightInfo* info = &model->light_info;
+    Vec center;
+    Vec end;
+    cCoord* coord = (cCoord*)info->getPos(model, center);
+    Vec pos = light->getPos();
+    float range = light->field_0x10;
 
-INCLUDE_ASM(check_box__FP6cModelP6cLight);
+    if (range == 0.0f) {
+        return true;
+    }
+    PSVECScale(&up, &end, -info->size.y);
+    PSMTXMultVecSR(coord->field_0x10, &end, &end);
+    PSVECAdd(&center, &end, &end);
+    if (GetDistance3(&end, &pos) < info->size.x + range) {
+        return true;
+    }
+    PSVECScale(&up, &end, info->size.y);
+    PSMTXMultVecSR(coord->field_0x10, &end, &end);
+    PSVECAdd(&center, &end, &end);
+    if (GetDistance3(&end, &pos) < info->size.x + range) {
+        return true;
+    }
+    return false;
+}
+
+static bool check_box(cModel* model, cLight* light)
+{
+    if (light->field_0x10 == 0.0f) {
+        return true;
+    }
+    Vec pos = light->field_0x90;
+    PSMTXMultVec(model->light_info.inv, &pos, &pos);
+    Vec* size = &model->light_info.size;
+    float range = light->field_0x10;
+    if (pG->room_no == 0x20E) {
+        range += 2000.0f;
+    }
+    float x = size->x * model->sca.x;
+    float y = size->y * model->sca.y;
+    float z = size->z * model->sca.z;
+    if (x < pos.x - range || pos.x + range < -x) {
+        return false;
+    }
+    if (z < pos.z - range || pos.z + range < -z) {
+        return false;
+    }
+    if (y < pos.y - range || pos.y + range < -y) {
+        return false;
+    }
+    return true;
+}
 
 /* Sets the lights and the environment of a cut. */
 int cLightMgr::update(int no, s8 time)
@@ -501,7 +599,40 @@ void cLightMgr::offScr(u32 mask)
     }
 }
 
-INCLUDE_ASM(setEnv__9cLightMgrP9cLightEnvSc);
+/* time: how many frames the fog takes to change, below 0: what the cut says */
+int cLightMgr::setEnv(cLightEnv* cut, s8 time)
+{
+    next_fog = cut->fog;
+    if (time < 0) {
+        field_0xd8 = cut->field_0x48;
+    } else {
+        field_0xd8 = time;
+    }
+    if (field_0xd8 != 0) {
+        float start = env.fog.start;
+        float end = env.fog.end;
+        _GXColor color = env.fog.color;
+        env = *cut;
+        env.fog.start = start;
+        env.fog.end = end;
+        env.fog.color = color;
+    } else {
+        env = *cut;
+    }
+    setFog();
+    setBlur();
+    setMipmap(cut);
+    setTune(cut);
+    cut->wind.set();
+    if (pG->room_no == 0x20E) {
+        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)14, (MPGSETTING)0);
+    } else {
+        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)cut->field_0x49, (MPGSETTING)0);
+    }
+    gxCsScale[0] = cut->field_0x40[0];
+    gxCsScale[1] = cut->field_0x40[1];
+    return 1;
+}
 
 void cLightMgr::setTune(cLightEnv* cut)
 {
@@ -581,7 +712,51 @@ void cLight::move()
     ((void (**)(cLight*))LightMgr.field_0x14)[field_0x0e](this);
 }
 
-INCLUDE_ASM(__as__6cLightRC10cLightWork);
+cLight& cLight::operator=(const cLightWork& work_data)
+{
+    be_flag = work_data.field_0x00;
+    field_0x0d = work_data.field_0x01;
+    field_0x0e = work_data.field_0x02;
+    field_0x0f = work_data.field_0x03;
+    field_0x20.x = work_data.field_0x10;
+    field_0x20.y = work_data.field_0x14;
+    field_0x20.z = work_data.field_0x18;
+    field_0x20.w = 1.0f;
+    field_0x10 = work_data.field_0x04;
+    base_color = work_data.color;
+    field_0x18 = work_data.field_0x0c;
+    field_0x30 = work_data.field_0x1c;
+    field_0x31 = work_data.field_0x1d;
+    field_0x32 = work_data.field_0x1e;
+    field_0x33 = work_data.field_0x1f;
+    parent_no = work_data.field_0x20;
+    field_0x38 = work_data.field_0x24;
+    field_0x3a = work_data.field_0x26;
+    field_0x3c = work_data.field_0x28;
+    setParent(work_data.field_0x1c, work_data.field_0x20);
+    memcpy(&normal, &work_data.field_0x2c, 0x24);
+    memcpy(work, work_data.field_0x50, sizeof(work));
+    switch (field_0x0d) {
+    case 3:
+    case 6:
+        spot.normal.x = work_data.field_0x2c;
+        spot.normal.y = work_data.field_0x30;
+        spot.normal.z = work_data.field_0x34;
+        spot.normal.w = 1.0f;
+        spot.cutoff = *(float*)&work_data.field_0x38;
+        spot.fade = work_data.field_0x3c;
+        break;
+    case 5:
+        parallel.dir.x = work_data.field_0x2c;
+        parallel.dir.y = work_data.field_0x30;
+        parallel.dir.z = work_data.field_0x34;
+        parallel.dir.w = 1.0f;
+        parallel.flag = work_data.field_0x38;
+        parallel.fade = work_data.field_0x3c;
+        break;
+    }
+    return *this;
+}
 
 bool cLight::checkScr()
 {
@@ -596,7 +771,37 @@ int cLight::setParent(u8 kind, u32 no)
     return 1;
 }
 
-INCLUDE_ASM(setParent__6cLightP6cModel);
+/* Hangs the light on a model: an enemy, a part of the room or an object. */
+bool cLight::setParent(cModel* model)
+{
+    u32 i;
+    u32 cnt;
+
+    if (!IsValidAdr(model)) {
+        return false;
+    }
+    cnt = EmMgr.getArrayNum();
+    for (i = 0; i < cnt; i++) {
+        if (EmMgr.fastAt(i) == model) {
+            setParent(1, (parent_no & 0xFFFF0000) | model->id);
+            return true;
+        }
+    }
+    for (i = 0; i < 250; i++) {
+        if (SmdGetGroupObjPtr2(i) == model) {
+            setParent(2, (parent_no & 0xFFFF0000) | i);
+            return true;
+        }
+    }
+    cnt = ObjMgr.getArrayNum();
+    for (i = 0; i < cnt; i++) {
+        if (ObjMgr.fastAt(i) == model) {
+            setParent(4, (parent_no & 0xFFFF0000) | i);
+            return true;
+        }
+    }
+    return false;
+}
 
 /* Looks for the model that the light hangs on. */
 cModel* cLight::calcParent()
@@ -645,9 +850,103 @@ bool cLight::isParent(const cModel* model)
     return model == field_0xa0;
 }
 
-INCLUDE_ASM(calcPos__6cLightP6tagVecT1);
+/* From the place on the parent into the world */
+int cLight::calcPos(tagVec* src, tagVec* dst)
+{
+    if (!IsValidAdr(dst)) {
+        return 0;
+    }
+    switch (field_0x30) {
+    case 0:
+    default:
+        *(Vec*)dst = *(Vec*)src;
+        break;
+    case 1:
+    case 2:
+    case 4: {
+        cParts* parts = getCoord();
+        if (parts != NULL) {
+            PSMTXMultVec(parts->field_0x10, (Vec*)src, (Vec*)dst);
+        } else if (!(field_0x30 == 1 && parent_id == 3)) {
+            setTrans(0);
+        }
+        break;
+    }
+    case 3: {
+        cEm* em;
+        int no = parent_no >> 16;
+        if (!getRoomEtcOnLight(parent_no, &em, 0)) {
+            em = NULL;
+            break;
+        }
+        if (em != NULL && em->isAlive() && no < em->parts_num) {
+            PSMTXMultVec(em->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+        }
+        break;
+    }
+    }
+    return 1;
+}
 
-INCLUDE_ASM(getNormal__6cLightP6tagVecT1);
+/* A direction from the parent into the world */
+int cLight::getNormal(tagVec* src, tagVec* dst)
+{
+    cModel* model;
+    int no;
+
+    if (!IsValidAdr(dst)) {
+        return 0;
+    }
+    switch (field_0x30) {
+    case 0:
+    default:
+        *(Vec*)dst = *(Vec*)src;
+        break;
+    case 1: {
+        u32 parent = parent_no;
+        no = parent >> 16;
+        model = EmMgr.getEmPtr((u8)parent, NULL);
+        if (!IsValidAdr(model) || !model->isAlive() || no >= model->parts_num) {
+            *(Vec*)dst = *(Vec*)src;
+            return 0;
+        }
+        PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+        break;
+    }
+    case 2: {
+        u32 parent = parent_no;
+        no = parent >> 16;
+        model = SmdGetGroupObjPtr((u16)parent);
+        if (model->isAlive() && no < model->parts_num) {
+            PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+            if (dst->x == 0.0f && dst->y == 0.0f && dst->z == 0.0f) {
+                dst->x = 0.001f;
+            }
+        }
+        break;
+    }
+    case 3: {
+        u32 parent = parent_no;
+        no = parent >> 16;
+        if (!getRoomEtcOnLight(parent, (cEm**)&model, 0)) {
+            model = NULL;
+            break;
+        }
+        if ((model->be_flag & 0x1) && no < model->parts_num) {
+            PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+        }
+        break;
+    }
+    case 4: {
+        u32 parent = parent_no;
+        no = parent >> 16;
+        model = ObjMgr.at((u16)parent);
+        PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+        break;
+    }
+    }
+    return 1;
+}
 
 void cLight::setTrans(int on)
 {

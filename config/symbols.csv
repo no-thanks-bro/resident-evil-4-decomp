@@ -757,3 +757,4 @@ main,0x1c88e0,setEat__FP9cEmBarred
 main,0x1c8e78,isNear__FP9cEmBarred
 main,0x1c9180,isUnder__FP9cEmBarred
 main,0x321d30,barred_r1_tbl
+main,0x425b88,next_fog
