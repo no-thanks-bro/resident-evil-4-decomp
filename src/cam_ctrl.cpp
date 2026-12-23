@@ -22,6 +22,7 @@
 #include "vu0math.h"
 
 extern Vec aim_ofs;
+extern const f32 smooth_tbl[9];
 
 CameraControl CamCtrl;
 
@@ -571,11 +572,77 @@ void CameraControl::r0_Fix()
     mode = CAM_MODE_WAIT;
 }
 
-INCLUDE_ASM(r0_Pan__13CameraControl);
+void CameraControl::r0_Pan()
+{
+    _CAMERA_DATA* data = cut->data;
+    CAMERA_POINT p;
 
-INCLUDE_ASM(r0_Track__13CameraControl);
+    switch (step) {
+    case 0:
+        p.pos = data->pos[0];
+        p.roll = data->roll[0];
+        p.fovy = data->fovy[0];
+        p.target = aim;
+        point = p;
+        CamSmth.start(smooth_tbl[0]);
+        step++;
+    case 1:
+        p.pos = camera.pos;
+        p.roll = camera.roll;
+        p.fovy = camera.fovy;
+        p.target = aim;
+        point = p;
+        break;
+    }
+}
 
-INCLUDE_ASM(r0_RailPan__13CameraControl);
+void CameraControl::r0_Track()
+{
+    _CAM_B_SPLINE* spline = &CamBSpline;
+    _CAMERA_DATA* data = cut->data;
+    CAMERA cam;
+
+    switch (step) {
+    case 0:
+        Parametrize(data, spline);
+        searchRail(spline, data, &aim, 0);
+        calcSpline(spline, &cam, 0);
+        point = cam.point;
+        CamSmth.start(smooth_tbl[1]);
+        step++;
+        break;
+    case 1:
+        searchRail(spline, data, &aim, 0);
+        calcSpline(spline, &cam, 0);
+        point = cam.point;
+        break;
+    }
+}
+
+void CameraControl::r0_RailPan()
+{
+    _CAM_B_SPLINE* spline = &CamBSpline;
+    _CAMERA_DATA* data = cut->data;
+    CAMERA cam;
+
+    switch (step) {
+    case 0:
+        Parametrize(data, spline);
+        searchRail(spline, data, &aim, 0);
+        calcSpline(spline, &cam, 0);
+        cam.target = aim;
+        point = cam.point;
+        CamSmth.start(smooth_tbl[1]);
+        step++;
+        break;
+    case 1:
+        searchRail(spline, data, &aim, 0);
+        calcSpline(spline, &cam, 0);
+        cam.target = aim;
+        point = cam.point;
+        break;
+    }
+}
 
 void CameraControl::r0_UpCut()
 {

@@ -309,6 +309,7 @@ public:
 
     void init(CAMERA_POINT&);
     void move(CAMERA_POINT&);
+    void start(float r) { rate = r; flag |= 1; }
 };
 
 int cameraHitCheck(tagVec*, tagVec*, tagVec, tagVec);
