@@ -16,7 +16,7 @@ class cObj;
 class cObj16;
 class cObjChain;
 class cObjYagura;
-class cSat;
+class TexRenderMng;
 struct EMI_POINT;
 
 /* What the giant has in addition to every enemy. */
@@ -54,7 +54,7 @@ struct EM2B_WORK {
     Vec field_0x310;                  /* 0x310 */
     cCtrl* ctrl12;                    /* 0x320: waiting times that all enemies share */
     cModelInfo* field_0x324;          /* 0x324 */
-    cSat* field_0x328;                /* 0x328 */
+    TexRenderMng* field_0x328;        /* 0x328 */
     TEXBLEND_TBL field_0x32c;         /* 0x32C */
     float aim_ang;                    /* 0x34C */
     s32 aim_hokan;                    /* 0x350 */
