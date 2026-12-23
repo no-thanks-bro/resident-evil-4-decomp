@@ -1,14 +1,14 @@
 # State
 
-**Where we are: 67.35% in matching C/C++ (7,011 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
+**Where we are: 70.61% in matching C/C++ (7,374 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
 who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
 
 1. The hanging assembler is cured (`process/notes/T3_hang.md`). All lanes have new containers with the shared cache.
 2. Ask the user the open questions below, together, in one message; do not wait for the answer.
-3. Fill the lanes from `process/queue.md`: next open are G17, G18, G19 (rooms; wait for `process/notes/G16_rooms.md` of lane 4), then the tail: what is
-   marked "for the tail" there and the parked functions, by a fresh agent each. How a big enemy file goes: `process/notes/G1_em39.md`.
+3. Fill the lanes from `process/queue.md`: all rooms are handed out (G16 to G19, G22 to G24, more than one session each). Then the tail: what is marked
+   "for the tail" there and the parked functions, by a fresh agent each. How a room goes: `process/notes/G16_rooms.md`.
 4. Lanes: 14 run well (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). Shared headers (`em.h`, `em10.h`, `atari.h`,
    `player.h`): a change to them lands at once and alone.
 5. If the main session's shell stands in `.lanes/fix` after a landing: tell every new agent the full path of its lane. One agent landed from
@@ -134,3 +134,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   lines (3 new ones in `sce_at`: `on++` in `itemCreate` is the weakest, try it again in the tail). Read: `pl_npc`, `sce_at`, `mercenaries`: real C++.
 - 2026-12-23, third session, second checkpoint: 67.35% (7,011 functions), 16 lanes. Enemies done but for `em4e` `em21` and the tail; rooms have begun. Part T4 closes a
   gap: a static function without a line in `config/symbols.csv` was not compared by name.
+- 2026-12-23, third session, third checkpoint: 70.61% (7,374 functions), 16 lanes. Every function is now compared by name (`verify.sh` refuses one without a name); five were
+  not, all matched. Data still asm: only `ss_cap`. Decided: stand-ins for functions the linker removed are invented code; they get `/* GUESS: ... */` and are counted (part T5).
