@@ -21,10 +21,10 @@ started, the 12 running agents finish and land. Who had what stands in `process/
 | what | what it brings | asked |
 | --- | --- | --- |
 | The second compiler rule switched off in the build too (2 more bytes in the copy, disclosed in the README): `process/notes/S3_widths.md` | 14 functions, 11,388 bytes, match from plain source (17, 18,104 bytes with the em40 copies); all 6,717 matches of that time stay, all 345 objects byte-identical. After a yes: `tools/late_loads.py`, README, the 14 texts of `process/parked/`, `verify.sh --clean` | 2026-12-23 (third session): asked, never answered, so not allowed. `Em21EscapeCall` waits for it too (15 functions by now) |
-| Ordinary instructions inside vector helpers of `esp_sub`: one `sw $8` behind the length; loops with `add`, `addi`, `and`, `bnez` | `cEsp::CommonMove`; `EspCalcVertex2D`, `EspCalcVertex3D` | no |
+| Three vector helpers with some ordinary instructions, exact texts in `process/parked/esp_sub/`: `SetLength2` (one `sw $8`); `ScreenPoints` in two forms, with and without texture coordinates (a loop: `addiu`, `add`, `and`, `addi`, `bnez`) | `cEsp::CommonMove` 472, `EspCalcVertex2D` 236, `EspCalcVertex3D` 264 bytes: each matches in a try | texts ready, not asked |
 | `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
 
-Show the exact text of each helper when asking. The exact texts of these two are not written out yet, so they were not asked.
+Show the exact text of each helper when asking. Those of the last row are not written out yet.
 
 ## What is known (measured during the set-up, December 2026)
 
