@@ -9,21 +9,23 @@ class cEsp;
 struct cEspSeqTbl;
 struct tagVec;
 
+struct ESP08_WORK {
+    float rep_x;       /* 0x00: how often the picture is repeated */
+    float rep_y;       /* 0x04 */
+    float speed_x;     /* 0x08: the picture moves over the square */
+    float speed_y;     /* 0x0C */
+    float scroll_x;    /* 0x10: 0 to 1 */
+    float scroll_y;    /* 0x14 */
+    u8 type;           /* 0x18: 0 or 1 */
+    float a;           /* 0x1C: opacity at the start */
+    u8 stop_time;      /* 0x20: frames until it is gone while the game is stopped */
+    u8 stop_count;     /* 0x21 */
+};
+
+/* A square whose picture is repeated and moves. */
 class cEsp08 : public cEsp {
 public:
-    float field_0x150;               /* 0x150 ? */
-    float field_0x154;               /* 0x154 ? */
-    float field_0x158;               /* 0x158 */
-    float field_0x15c;               /* 0x15C */
-    float field_0x160;               /* 0x160 */
-    float field_0x164;               /* 0x164 */
-    u8 field_0x168;                  /* 0x168 ? */
-    u8 field_0x169[0x3];             /* 0x169 */
-    float field_0x16c;               /* 0x16C */
-    u8 field_0x170;                  /* 0x170 */
-    u8 field_0x171;                  /* 0x171 ? */
-    u8 field_0x172[0xe];             /* 0x172 */
-    /* size 0x180 or more */
+    ESP08_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
