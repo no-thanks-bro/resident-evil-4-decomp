@@ -37,7 +37,7 @@ struct EM3F_WORK {
     float time;                      /* 0x78: frames since the motion began */
     float atk_gauge;                 /* 0x7C: it attacks when this is 100 */
     float atk_wait;                  /* 0x80 */
-    u8 field_0x84[0x4];              /* 0x84 */
+    float shot_time;                 /* 0x84: frames until the next shot */
     float jump_time;                 /* 0x88 */
     float head_damage;               /* 0x8C */
     float damage;                    /* 0x90: what it has taken lately */
@@ -50,7 +50,7 @@ struct EM3F_WORK {
     s16 dist_kind;                   /* 0xA6: 0 near .. 5 far */
     s16 route_kind;                  /* 0xA8: the same for route_len */
     s16 gun_hit;                     /* 0xAA: counts hits of small weapons */
-    s16 field_0xac;                  /* 0xAC */
+    s16 shot_num;                    /* 0xAC: shots that are left */
     u8 side;                         /* 0xAE: which of two motions */
     u8 range;                        /* 0xAF: how near it goes to the player: 1 middle, 0 near, 2 far */
     u8 est_id;                       /* 0xB0: its effects */
@@ -61,8 +61,8 @@ struct EM3F_WORK {
     u8 obj_damage;                   /* 0xB5: a cObj41 was hit */
     u8 pl_hit;                       /* 0xB6: the player was hit in this blow */
     u8 field_0xb7;                   /* 0xB7 */
-    float field_0xb8;                /* 0xB8 */
-    u8 field_0xbc[0x4];              /* 0xBC */
+    float wait;                      /* 0xB8: frames until the next step of an attack */
+    s32 count;                       /* 0xBC: how often it repeats a step */
     void* se_motion[8];              /* 0xC0: sounds: the motion they belong to */
     float se_frame[8];               /* 0xE0 */
     u8 se_no[8];                     /* 0x100 */
@@ -73,7 +73,7 @@ struct EM3F_WORK {
     u8 combo;                        /* 0x11C: attacks one after the other */
     u8 gun_hit_pl;                   /* 0x11D: a shot has hit the player */
     u8 field_0x11e;                  /* 0x11E */
-    u8 field_0x11f;                  /* 0x11F */
+    u8 movie_init;                   /* 0x11F: the movie is prepared */
     YARARE_INFO yarare[10];          /* 0x120: the other parts of its body that can be hit */
     CLOTH_INFO cloth;                /* 0x3A0 */
     CLOTH_INFO cloth2;               /* 0x400 */
