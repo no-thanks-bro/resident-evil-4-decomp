@@ -22,6 +22,7 @@ struct ESPSEQ_CONTROL {
 };
 
 struct cEspSeqHead {
+    u16 num;          /* 0x00: of its effects */
 };
 
 void EspgenDummyMove(cEspgen*);

@@ -16,6 +16,9 @@
 #include "em_switch.h"
 #include "em_wep.h"
 #include "em_window.h"
+#include "esp_array.h"
+#include "esp_sub.h"
+#include "espgen.h"
 #include "est.h"
 #include "EtcModel.h"
 #include "game.h"
@@ -2145,9 +2148,435 @@ void Em10DmgSet_05(cEm10* em)
     return;
 }
 
-INCLUDE_ASM(Em10BloodSet__FP5cEm10Ui);
+/* Blood where a shot has hit, by the kind of the weapon. type 1 = from near. */
+void Em10BloodSet(cEm10* em, u32 type)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
+    CAMERA* cam = &pG->camera;
 
-INCLUDE_ASM(Em10BloodSet2__FP5cEm10Ui);
+    switch (em->dmg_info.kind) {
+    case 25:
+    case 31:
+    case 32:
+        return;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        Em10BloodSet2(em, type);
+        return;
+    }
+    cParts* parts = em->getPartsPtr(0);
+    float dist = SQ_DIST(&cam->pos, &parts->world);
+    yarare = em->dmg_info.yarare;
+    if (!yarare) {
+        return;
+    }
+    Vec pos;
+    Vec nrm;
+    if (Em10HeadShotCk(em, yarare->field_0x2e)) {
+        switch (em->dmg_info.kind) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 17:
+        case 25:
+        case 28:
+        case 31:
+        case 32:
+        case 38:
+        case 43:
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+            break;
+        case 16:
+        case 26:
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+            break;
+        case 11:
+        case 12:
+        case 27:
+        case 29:
+        case 39:
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+            break;
+        case 7:
+        case 8:
+        case 33:
+            if (type) {
+                EmDmBloodSet2(em, 0x10, 0x65, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+            }
+            break;
+        case 45:
+        default:
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+            break;
+        case 0:
+        case 20:
+        case 23:
+        case 34:
+        case 35:
+        case 36:
+        case 37:
+        case 42:
+            break;
+        }
+        return;
+    }
+    if (yarare->field_0x2e == 5 && (wk->parasite || wk->parasite_em)) {
+        EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
+        return;
+    }
+    switch (em->dmg_info.kind) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 17:
+    case 25:
+    case 28:
+    case 31:
+    case 32:
+    case 38:
+    case 43:
+        if (ChkWaterEffectEnable(em->pos)) {
+            EmDmBloodSet2(em, 0x10, 0x3B, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x10, 1, 0, 0, 0);
+        }
+        break;
+    case 16:
+    case 26:
+        EmDmBloodSet2(em, 0x10, 0x29, 0, 0, 0);
+        break;
+    case 11:
+    case 12:
+    case 27:
+    case 29:
+    case 39:
+        if (ChkWaterEffectEnable(em->pos)) {
+            EmDmBloodSet2(em, 0x10, 0x3D, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x10, 0xC, 0, 0, 0);
+        }
+        if ((Rnd() & 3) == 0) {
+            if (EmGetDmPos(em, &pos, &nrm)) {
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0x10, 0xD, 0, 0, NULL, NULL);
+            }
+        }
+        break;
+    case 7:
+    case 8:
+    case 33:
+        if (type) {
+            if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_B)) {
+                if (dist < 16000000.0f) {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x40, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 0x37, 0, 0, 0);
+                    }
+                } else {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x3E, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 0x35, 0, 0, 0);
+                    }
+                }
+            } else {
+                if (dist < 16000000.0f) {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x3F, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 0x36, 0, 0, 0);
+                    }
+                } else {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x3C, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 2, 0, 0, 0);
+                    }
+                }
+                Ctrl12Set(wk->ctrl12, CTRL12_ID_B, 45);
+            }
+        } else {
+            if (ChkWaterEffectEnable(em->pos)) {
+                EmDmBloodSet2(em, 0x10, 0x3B, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x10, 1, 0, 0, 0);
+            }
+        }
+        break;
+    case 9:
+    case 10:
+    case 40:
+        EmDmBloodSet2(em, 0x10, 0x87, 0, 0, 0);
+        if (EmGetDmPos(em, &pos, &nrm)) {
+            cEsp* esp;
+            cEspSeqHead* head = EspGetEstAddr(0x10, 0x88, 1);
+            if (head) {
+                for (u32 i = 0; i < head->num; i++) {
+                    if (EspEstSetSelect(0x10, 0x88, i, &esp, 0)) {
+                        Mtx inv;
+                        esp->pos = pos;
+                        esp->parent = em->getPartsPtr(yarare->field_0x2e - 1);
+                        PSMTXInverse(esp->parent->field_0x10, inv);
+                        PSMTXMultVec(inv, &esp->pos, &esp->pos);
+                        esp->parts_no = yarare->field_0x2e - 1;
+                    }
+                }
+            }
+        }
+        break;
+    case 45:
+    default:
+        if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_B)) {
+            if (dist < 16000000.0f) {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x40, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 0x37, 0, 0, 0);
+                }
+            } else {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x3E, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 0x35, 0, 0, 0);
+                }
+            }
+        } else {
+            if (dist < 16000000.0f) {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x3F, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 0x36, 0, 0, 0);
+                }
+            } else {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x3C, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 2, 0, 0, 0);
+                }
+            }
+            Ctrl12Set(wk->ctrl12, CTRL12_ID_B, 45);
+        }
+        break;
+    case 0:
+    case 20:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+    case 42:
+        break;
+    }
+}
+
+/* The same for the ones with armour. */
+void Em10BloodSet2(cEm10* em, u32 type)
+{
+    EM10_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
+    CAMERA* cam = &pG->camera;
+    cParts* parts = em->getPartsPtr(0);
+    float dist = SQ_DIST(&cam->pos, &parts->world);
+    yarare = em->dmg_info.yarare;
+    if (yarare->field_0x2e == 0x25) {
+        switch (em->dmg_info.kind) {
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 9:
+        case 10:
+        case 17:
+        case 25:
+        case 28:
+        case 31:
+        case 32:
+        case 38:
+        case 40:
+        case 43:
+            EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
+            break;
+        case 16:
+        case 26:
+            EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
+            break;
+        case 11:
+        case 12:
+        case 27:
+        case 29:
+        case 39:
+            EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
+            break;
+        case 7:
+        case 8:
+        case 33:
+            if (type) {
+                EmDmBloodSet2(em, 0x10, 0x27, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
+            }
+            break;
+        case 45:
+        default:
+            EmDmBloodSet2(em, 0x10, 0x27, 0, 0, 0);
+            break;
+        case 0:
+        case 20:
+        case 34:
+        case 35:
+        case 36:
+        case 37:
+            break;
+        }
+        return;
+    }
+    int head = 0;
+    if (Em10HeadShotCk(em, yarare->field_0x2e)) {
+        head = 1;
+    }
+    Vec pos;
+    Vec nrm;
+    switch (em->dmg_info.kind) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 9:
+    case 10:
+    case 17:
+    case 25:
+    case 28:
+    case 31:
+    case 32:
+    case 38:
+    case 40:
+    case 43:
+        if (head) {
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+        } else if (ChkWaterEffectEnable(em->pos)) {
+            EmDmBloodSet2(em, 0x10, 0x3B, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x10, 1, 0, 0, 0);
+        }
+        break;
+    case 16:
+    case 26:
+        if (head) {
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x10, 0x29, 0, 0, 0);
+        }
+        break;
+    case 11:
+    case 12:
+    case 27:
+    case 29:
+    case 39:
+        if (head) {
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+        } else {
+            if (ChkWaterEffectEnable(em->pos)) {
+                EmDmBloodSet2(em, 0x10, 0x3D, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x10, 0xC, 0, 0, 0);
+            }
+            if ((Rnd() & 3) == 0) {
+                if (EmGetDmPos(em, &pos, &nrm)) {
+                    EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0x10, 0xD, 0, 0, NULL, NULL);
+                }
+            }
+        }
+        break;
+    case 7:
+    case 8:
+    case 33:
+        if (type) {
+            if (head) {
+                EmDmBloodSet2(em, 0x10, 0x65, 0, 0, 0);
+            } else if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_B)) {
+                if (dist < 16000000.0f) {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x40, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 0x37, 0, 0, 0);
+                    }
+                } else {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x3E, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 0x35, 0, 0, 0);
+                    }
+                }
+            } else {
+                if (dist < 16000000.0f) {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x3F, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 0x36, 0, 0, 0);
+                    }
+                } else {
+                    if (ChkWaterEffectEnable(em->pos)) {
+                        EmDmBloodSet2(em, 0x10, 0x3C, 0, 0, 0);
+                    } else {
+                        EmDmBloodSet2(em, 0x10, 2, 0, 0, 0);
+                    }
+                }
+                Ctrl12Set(wk->ctrl12, CTRL12_ID_B, 45);
+            }
+        } else {
+            if (head) {
+                EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+            } else if (ChkWaterEffectEnable(em->pos)) {
+                EmDmBloodSet2(em, 0x10, 0x3B, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x10, 1, 0, 0, 0);
+            }
+        }
+        break;
+    case 45:
+    default:
+        if (head) {
+            EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
+        } else if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_B)) {
+            if (dist < 16000000.0f) {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x40, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 0x37, 0, 0, 0);
+                }
+            } else {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x3E, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 0x35, 0, 0, 0);
+                }
+            }
+        } else {
+            if (dist < 16000000.0f) {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x3F, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 0x36, 0, 0, 0);
+                }
+            } else {
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EmDmBloodSet2(em, 0x10, 0x3C, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x10, 2, 0, 0, 0);
+                }
+            }
+            Ctrl12Set(wk->ctrl12, CTRL12_ID_B, 45);
+        }
+        break;
+    case 0:
+    case 20:
+        break;
+    }
+}
 
 /* Sparks where a hit does no damage. */
 void Em10HitEffSet(cEm10* em)
