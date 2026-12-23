@@ -8,7 +8,10 @@
    Numbers of tools/lreg.py: wk has 8 uses over 58 instructions = 414, ret 4 uses over 11 = 727; the game has wk first, so ret
    has 3 uses, or lives over 20 and more. Second round, 270 forms: `int atk = ret; if (wait) atk = Em3fAttackCk(em);` as a
    second variable gives all other registers right (97.84%), but the first test then uses $v1; `bool ret` 96.40%.
-   Small inline functions around the tests, all types for ret, functions that return bool: no. */
+   Small inline functions around the tests, all types for ret, functions that return bool: no.
+   Third round, 120 forms: equal arms (process/idioms.md) around each part. `ret = Em3fAttackCk(em)` or the four lines of `if (ret == 1)`
+   in two equal arms join again without a trace, but the priorities stay; around the last part they do not join. wk would come first
+   with 15 uses (now 8). */
 /* What it does next while it stands or walks. 1 = something else than that. */
 int Em3fNextAct(cEm3f* em)
 {

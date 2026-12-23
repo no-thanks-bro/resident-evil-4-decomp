@@ -1,11 +1,17 @@
-/* r1_fly (em_mine), parked at 97.13%, class order (the length is right, 349 instructions).
+/* r1_fly (em_mine), parked at 97.13% (97.42% with the order of the third round), class order (the length is right, 349 instructions).
    Left: the last `else` of the hit branch (no effect info, no water: est_id 0, est_no 0x36, se_type 1, se_no 0x14, state 1/2/0/0, SndCall).
    The game: 0x14 in v1 stored first, then est_no, est_id's zero late; the constant 1 is shared by se_type and r_no[0].
    Tried: all 24 orders of the four values before the state, setRno inline or direct in each place, 560 of the 1680
    interleavings of the four values with the four direct writes of r_no (best: this one).
    With it back, its declaration and `homing` are static again.
    All 1680 interleavings are tried by now (best 97.13%), also an inline helper that sets the four values, before and after setRno (96.57%).
-   Next: a variable for the 1 (as in SetDoor), or r_no written in another order than 0, 1, 2, 3. */
+   Third round: 1,500 random orders of all eight writes, r_no in any order: best 97.42% (se_no, est_id, r_no[1], est_no, se_type, r_no[2],
+   r_no[3], r_no[0]); two orders with r_no together after the four values and the four values in any order give 95.42% or 94.84%.
+   A hint: `if (wk->hit_wall) { r_no.. } else { r_no.. }` with equal arms behind the four values gives exactly the game's registers
+   (1 in a1, 0x14 in v1, 0x36 and 2 in v0) but leaves the `lbu` and a block that is not scheduled together with the call. So in the game
+   the values and r_no were given registers in two blocks, or the arguments of SndCall were there earlier (the game sets t0 and t1 first).
+   The sister r1_flyArrow has `if (type == TYPE_BOMB_ARROW) setBomb(); else r_no..` at this place.
+   Next: something that ends a block before the registers are given and is gone before the second scheduling. */
 static void r1_fly(cEmMine* em)
 {
     EM_MINE_WORK* wk = &em->wk;

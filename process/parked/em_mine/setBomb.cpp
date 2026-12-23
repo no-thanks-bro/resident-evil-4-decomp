@@ -5,7 +5,11 @@
    What decides: the block of the last path must be reached twice while the compiler looks for equal values, else it takes s0 there.
    Tried: `case 0:` beside `default:`, or `&& this` in the last test (97.20%, 143 instructions: all right but for that test, which stays);
    two variables for r_no[0] and r_no[1], a variable for the kind, a constant variable in the last test, else-if, return, switch.
-   Next: the early path with its own setRno(1, 5, 0, 0) and a last test whose second half disappears late.
+   Second session (560 forms): the early path with its own setRno(1, 5, 0, 0) and `if (arrow) setRno(1, 10..) else setRno(1, 6..)` is right but for
+   the 1 of the last arm (94.33%, 139): it is taken from s0, because the arm has one way in while equal values are looked for. No gain: equal arms
+   around each part, eight kinds of an inline `isBombArrow()`, loops around the arms, all widths of the 1, the switch with every set of cases,
+   a constant flag in the last test (it is folded too early, the 1 is shared again).
+   Next: a second way into the last arm that is folded only after the second search for equal values (cse2).
    With it back, `setWallEffect` is static again. */
 void cEmMine::setBomb()
 {

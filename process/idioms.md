@@ -285,3 +285,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `b` back to the top of a loop with the exit in the middle, ours turns the loop round -> `select = 0; while (select == 0) { ...; if (end) { select = 1; break; } TaskSleep(1); }` (tvModeWide).
 - [code] `v0 = this + n; s1 = v0; cmp v0` in front of a loop where ours computes the address into `s1` at once, and the first round of the loop reads `n(this)` directly -> the address must not be made before: the loop
   has no pointer that starts at `&tbl[n]`; `if (tbl[n] != END) { p = (T*)tbl[n]; for (;;) { ...; if (p->next == END) { break; } p = p->next; } }` (cActionButton::move).
+- [regs] all operations right, only the saved registers dealt out differently; `lreg.py` says a variable lives in one block (`local`) or has too few uses -> the source has the same code in both arms of an `if`:
+  `if (em->hp <= 0) { X } else { X }`. At `-O1` the arms are joined after the registers are given and the test goes too, but only when X does not end with a call. Try several conditions with
+  `try.py --variants`: a loaded member can leave its load behind (Em31DamageCk2, FAKE).

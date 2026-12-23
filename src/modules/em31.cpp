@@ -1,4 +1,4 @@
-#include "include_asm.h"
+#include "new.h"
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"
@@ -63,94 +63,94 @@
 
 /* The functions of this file in their order; Em31_R1_1B = the state r_no[1] 0x1B. */
 void Em31Init(cEm* em);
-void Em31DamageCk(cEm31* em);
-void Em31DamageCk2(cEm31* em);
-void Em31_R0_Init(cEm31* em);
-void Em31_R0_Move(cEm31* em);
-void Em31_R1_ck_none(cEm31* em);
-void Em31_R1_00(cEm31* em);
-void Em31_R1_01(cEm31* em);
-void Em31_R1_02(cEm31* em);
-void Em31_R1_03(cEm31* em);
-void Em31_R1_04(cEm31* em);
-void Em31_R1_07(cEm31* em);
-void Em31_R1_08(cEm31* em);
-void Em31_R1_05(cEm31* em);
-void Em31_R1_06(cEm31* em);
-void Em31_R1_09(cEm31* em);
-void Em31ActAvoid(cEm* e);
-void Em31PlAvoid(cPlayer* pl);
-void Em31PlAvoidCamera(cEm31* em);
-void Em31_R1_0A(cEm31* em);
-void Em31_R1_ck_0B(cEm31* em);
-void Em31_R1_0B(cEm31* em);
-void Em31_R1_0C(cEm31* em);
-void Em31PlCatch_00(cPlayer* pl);
-void Em31_R1_ck_0D(cEm31* em);
-void Em31_R1_0D(cEm31* em);
-void Em31_R1_0E(cEm31* em);
-void Em31PlCatch_01(cPlayer* pl);
-void Em31_R1_0F(cEm31* em);
-void Em31_R1_10(cEm31* em);
-void Em31_R1_11(cEm31* em);
-void Em31_R1_12(cEm31* em);
-void Em31_R1_16(cEm31* em);
-void Em31_R1_17(cEm31* em);
-void Em31_R1_18(cEm31* em);
-void Em31_R1_13(cEm31* em);
-void Em31_R1_14(cEm31* em);
-void Em31_R1_15(cEm31* em);
-void Em31_R1_19(cEm31* em);
-void Em31_R1_1A(cEm31* em);
-void Em31_R1_1B(cEm31* em);
-void Em31_R1_1C(cEm31* em);
-void Em31_R1_1D(cEm31* em);
-void Em31_R1_1E(cEm31* em);
-void Em31_R1_1F(cEm31* em);
-void Em31_R1_20(cEm31* em);
-void Em31_R1_21(cEm31* em);
-void Em31_R1_22(cEm31* em);
-void Em31_R0_Damage(cEm31* em);
-void Em31_R1_Dm_00(cEm31* em);
-void Em31_R1_Dm_01(cEm31* em);
-void Em31_R1_Dm_02(cEm31* em);
-void Em31_R1_Dm_03(cEm31* em);
-void Em31PlClimb(cPlayer* pl);
-void Em31ActClimb(cEm* e);
-void Em31_R0_Die(cEm31* em);
-void Em31_R1_Die_00(cEm31* em);
-void Em31RouteCk(cEm31* em);
-bool Em31AtkHitCk(cEm31* em, Vec* pos, Vec* old, u32 no);
-void Em31PlDamage(cPlayer* pl);
-void Em31PlDamageCamera(cEm31* em);
-void Em31BodyCk(cEm31* em);
-void Em31BodyMatSet(cEm31* em);
-void Em31TentacleMove(cEm31* em);
-void Em31EyeInit(cEm31* em);
-void Em31EyeMove(cEm31* em);
-bool Em31EyeCk(cEm31* em, u8 damage);
-void Em31BodyMatCopy(cEm31* em);
-void Em31TentacleMotSet(cEm31* em);
-int Em31GetDamage(cEm31* em);
-void Em31YarareSet(cEm31* em, int no);
-int Em31PillarCk(cEm31* em);
-int Em31PillarCk2(cEm31* em);
-void Em31PillarBreak(cEm31* em, Vec* pos);
-int Em31PillarCk3(cEm31* em);
-void Em31DamageEff(cEm31* em);
-void Em31DamageEff2(cEm31* em);
-void Em31TentacleSet(cEm31* em);
-void Em31FootSe(cEm31* em);
-bool Em31DashCk(cEm31* em);
-bool Em31CatchCk(cEm31* em, u32 flag);
-bool Em31AtkCk(cEm31* em);
-void Em31PosMove(cEm31* em, u32 no);
-bool Em31PlAreaCk(cEm31* em);
-void Em31PlDie();
-void Em31ObjSet(cEm31* em);
-void Em31ObjDispCk(cEm31* em);
-void Em31BreathSe(cEm31* em);
-void Em31VoiceStop(cEm31* em);
+static void Em31DamageCk(cEm31* em);
+static void Em31DamageCk2(cEm31* em);
+static void Em31_R0_Init(cEm31* em);
+static void Em31_R0_Move(cEm31* em);
+static void Em31_R1_ck_none(cEm31* em);
+static void Em31_R1_00(cEm31* em);
+static void Em31_R1_01(cEm31* em);
+static void Em31_R1_02(cEm31* em);
+static void Em31_R1_03(cEm31* em);
+static void Em31_R1_04(cEm31* em);
+static void Em31_R1_07(cEm31* em);
+static void Em31_R1_08(cEm31* em);
+static void Em31_R1_05(cEm31* em);
+static void Em31_R1_06(cEm31* em);
+static void Em31_R1_09(cEm31* em);
+static void Em31ActAvoid(cEm* e);
+static void Em31PlAvoid(cPlayer* pl);
+static void Em31PlAvoidCamera(cEm31* em);
+static void Em31_R1_0A(cEm31* em);
+static void Em31_R1_ck_0B(cEm31* em);
+static void Em31_R1_0B(cEm31* em);
+static void Em31_R1_0C(cEm31* em);
+static void Em31PlCatch_00(cPlayer* pl);
+static void Em31_R1_ck_0D(cEm31* em);
+static void Em31_R1_0D(cEm31* em);
+static void Em31_R1_0E(cEm31* em);
+static void Em31PlCatch_01(cPlayer* pl);
+static void Em31_R1_0F(cEm31* em);
+static void Em31_R1_10(cEm31* em);
+static void Em31_R1_11(cEm31* em);
+static void Em31_R1_12(cEm31* em);
+static void Em31_R1_16(cEm31* em);
+static void Em31_R1_17(cEm31* em);
+static void Em31_R1_18(cEm31* em);
+static void Em31_R1_13(cEm31* em);
+static void Em31_R1_14(cEm31* em);
+static void Em31_R1_15(cEm31* em);
+static void Em31_R1_19(cEm31* em);
+static void Em31_R1_1A(cEm31* em);
+static void Em31_R1_1B(cEm31* em);
+static void Em31_R1_1C(cEm31* em);
+static void Em31_R1_1D(cEm31* em);
+static void Em31_R1_1E(cEm31* em);
+static void Em31_R1_1F(cEm31* em);
+static void Em31_R1_20(cEm31* em);
+static void Em31_R1_21(cEm31* em);
+static void Em31_R1_22(cEm31* em);
+static void Em31_R0_Damage(cEm31* em);
+static void Em31_R1_Dm_00(cEm31* em);
+static void Em31_R1_Dm_01(cEm31* em);
+static void Em31_R1_Dm_02(cEm31* em);
+static void Em31_R1_Dm_03(cEm31* em);
+static void Em31PlClimb(cPlayer* pl);
+static void Em31ActClimb(cEm* e);
+static void Em31_R0_Die(cEm31* em);
+static void Em31_R1_Die_00(cEm31* em);
+static void Em31RouteCk(cEm31* em);
+static bool Em31AtkHitCk(cEm31* em, Vec* pos, Vec* old, u32 no);
+static void Em31PlDamage(cPlayer* pl);
+static void Em31PlDamageCamera(cEm31* em);
+static void Em31BodyCk(cEm31* em);
+static void Em31BodyMatSet(cEm31* em);
+static void Em31TentacleMove(cEm31* em);
+static void Em31EyeInit(cEm31* em);
+static void Em31EyeMove(cEm31* em);
+static bool Em31EyeCk(cEm31* em, u8 damage);
+static void Em31BodyMatCopy(cEm31* em);
+static void Em31TentacleMotSet(cEm31* em);
+static int Em31GetDamage(cEm31* em);
+static void Em31YarareSet(cEm31* em, int no);
+static int Em31PillarCk(cEm31* em);
+static int Em31PillarCk2(cEm31* em);
+static void Em31PillarBreak(cEm31* em, Vec* pos);
+static int Em31PillarCk3(cEm31* em);
+static void Em31DamageEff(cEm31* em);
+static void Em31DamageEff2(cEm31* em);
+static void Em31TentacleSet(cEm31* em);
+static void Em31FootSe(cEm31* em);
+static bool Em31DashCk(cEm31* em);
+static bool Em31CatchCk(cEm31* em, u32 flag);
+static bool Em31AtkCk(cEm31* em);
+static void Em31PosMove(cEm31* em, u32 no);
+static bool Em31PlAreaCk(cEm31* em);
+static void Em31PlDie();
+static void Em31ObjSet(cEm31* em);
+static void Em31ObjDispCk(cEm31* em);
+static void Em31BreathSe(cEm31* em);
+static void Em31VoiceStop(cEm31* em);
 
 typedef void (*Em31Func)(cEm31* em);
 
@@ -261,7 +261,7 @@ void Em31Init(cEm* em)
     new (em) cEm31;
 }
 
-void Em31DamageCk(cEm31* em)
+static void Em31DamageCk(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -418,7 +418,42 @@ void Em31DamageCk(cEm31* em)
     }
 }
 
-INCLUDE_ASM(Em31DamageCk2__FP5cEm31);
+static void Em31DamageCk2(cEm31* em)
+{
+    EM31_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
+    int damage;
+
+    if (em->hp <= 0) {
+        return;
+    }
+    if (em->dmg_info.flag == 0) {
+        return;
+    }
+    em->dmg_info.flag = 0;
+    em->dmg_info.time = 1;
+    if (em->dmg_info.kind == 0x10) {
+        em->dmg_info.time = 0x11;
+    }
+    yarare = em->dmg_info.yarare;
+    damage = Em31GetDamage(em);
+    LifeDownSet2(em, damage, 0, 0);
+    /* FAKE: both arms are the same and the compiler joins them again; the game has the marks of such a pair, not what it asked. */
+    if (em->hp <= 0) {
+        if (yarare->field_0x2e == 12) {
+            wk->flag |= 0x100;
+            wk->total_damage += damage;
+            wk->flag |= 0x2000;
+        }
+    } else {
+        if (yarare->field_0x2e == 12) {
+            wk->flag |= 0x100;
+            wk->total_damage += damage;
+            wk->flag |= 0x2000;
+        }
+    }
+    Em31DamageEff2(em);
+}
 
 void cEm31::move()
 {
@@ -487,7 +522,7 @@ void cEm31::move()
     Em31ObjDispCk(em);
 }
 
-void Em31_R0_Init(cEm31* em)
+static void Em31_R0_Init(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     cParts* parts;
@@ -630,17 +665,17 @@ void Em31_R0_Init(cEm31* em)
     Em31_R0_Move(em);
 }
 
-void Em31_R0_Move(cEm31* em)
+static void Em31_R0_Move(cEm31* em)
 {
     Em31_R1_tbl[em->r_no[1] * 2](em);
     Em31_R1_tbl[em->r_no[1] * 2 + 1](em);
 }
 
-void Em31_R1_ck_none(cEm31* em)
+static void Em31_R1_ck_none(cEm31* em)
 {
 }
 
-void Em31_R1_00(cEm31* em)
+static void Em31_R1_00(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -675,7 +710,7 @@ void Em31_R1_00(cEm31* em)
     }
 }
 
-void Em31_R1_01(cEm31* em)
+static void Em31_R1_01(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -758,7 +793,7 @@ void Em31_R1_01(cEm31* em)
     }
 }
 
-void Em31_R1_02(cEm31* em)
+static void Em31_R1_02(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -868,7 +903,7 @@ void Em31_R1_02(cEm31* em)
     }
 }
 
-void Em31_R1_03(cEm31* em)
+static void Em31_R1_03(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -954,7 +989,7 @@ void Em31_R1_03(cEm31* em)
     }
 }
 
-void Em31_R1_04(cEm31* em)
+static void Em31_R1_04(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1023,7 +1058,7 @@ void Em31_R1_04(cEm31* em)
     }
 }
 
-void Em31_R1_07(cEm31* em)
+static void Em31_R1_07(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     float ang;
@@ -1226,7 +1261,7 @@ void Em31_R1_07(cEm31* em)
 }
 
 
-void Em31_R1_08(cEm31* em)
+static void Em31_R1_08(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     cParts* parts;
@@ -1305,7 +1340,7 @@ void Em31_R1_08(cEm31* em)
     }
 }
 
-void Em31_R1_05(cEm31* em)
+static void Em31_R1_05(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1338,7 +1373,7 @@ void Em31_R1_05(cEm31* em)
     }
 }
 
-void Em31_R1_06(cEm31* em)
+static void Em31_R1_06(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1369,7 +1404,7 @@ void Em31_R1_06(cEm31* em)
     }
 }
 
-void Em31_R1_09(cEm31* em)
+static void Em31_R1_09(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -1495,7 +1530,7 @@ void Em31_R1_09(cEm31* em)
     }
 }
 
-void Em31ActAvoid(cEm* e)
+static void Em31ActAvoid(cEm* e)
 {
     cEm31* em = (cEm31*)e;
     EM31_WORK* wk = &em->wk;
@@ -1504,7 +1539,7 @@ void Em31ActAvoid(cEm* e)
     SetPlDamage(em, Em31PlAvoid);
 }
 
-void Em31PlAvoid(cPlayer* pl)
+static void Em31PlAvoid(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.time = 2;
@@ -1541,7 +1576,7 @@ void Em31PlAvoid(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em31PlAvoidCamera(cEm31* em)
+static void Em31PlAvoidCamera(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -1582,7 +1617,7 @@ void Em31PlAvoidCamera(cEm31* em)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-void Em31_R1_0A(cEm31* em)
+static void Em31_R1_0A(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -1701,7 +1736,7 @@ void Em31_R1_0A(cEm31* em)
     }
 }
 
-void Em31_R1_ck_0B(cEm31* em)
+static void Em31_R1_ck_0B(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1722,7 +1757,7 @@ void Em31_R1_ck_0B(cEm31* em)
     }
 }
 
-void Em31_R1_0B(cEm31* em)
+static void Em31_R1_0B(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1746,7 +1781,7 @@ void Em31_R1_0B(cEm31* em)
     }
 }
 
-void Em31_R1_0C(cEm31* em)
+static void Em31_R1_0C(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1796,7 +1831,7 @@ void Em31_R1_0C(cEm31* em)
     }
 }
 
-void Em31PlCatch_00(cPlayer* pl)
+static void Em31PlCatch_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -1853,7 +1888,7 @@ void Em31PlCatch_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em31_R1_ck_0D(cEm31* em)
+static void Em31_R1_ck_0D(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1874,7 +1909,7 @@ void Em31_R1_ck_0D(cEm31* em)
     }
 }
 
-void Em31_R1_0D(cEm31* em)
+static void Em31_R1_0D(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1901,7 +1936,7 @@ void Em31_R1_0D(cEm31* em)
     }
 }
 
-void Em31_R1_0E(cEm31* em)
+static void Em31_R1_0E(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -1951,7 +1986,7 @@ void Em31_R1_0E(cEm31* em)
     }
 }
 
-void Em31PlCatch_01(cPlayer* pl)
+static void Em31PlCatch_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -2008,7 +2043,7 @@ void Em31PlCatch_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em31_R1_0F(cEm31* em)
+static void Em31_R1_0F(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -2106,7 +2141,7 @@ void Em31_R1_0F(cEm31* em)
     }
 }
 
-void Em31_R1_10(cEm31* em)
+static void Em31_R1_10(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -2157,7 +2192,7 @@ void Em31_R1_10(cEm31* em)
     }
 }
 
-void Em31_R1_11(cEm31* em)
+static void Em31_R1_11(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2191,7 +2226,7 @@ void Em31_R1_11(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_12(cEm31* em)
+static void Em31_R1_12(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     void* mot;
@@ -2238,7 +2273,7 @@ void Em31_R1_12(cEm31* em)
     Em31BreathSe(em);
 }
 
-void Em31_R1_16(cEm31* em)
+static void Em31_R1_16(cEm31* em)
 {
     void* mot;
     void* mot2;
@@ -2292,7 +2327,7 @@ void Em31_R1_16(cEm31* em)
     Em31BreathSe(em);
 }
 
-void Em31_R1_17(cEm31* em)
+static void Em31_R1_17(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     void* mot;
@@ -2383,7 +2418,7 @@ void Em31_R1_17(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_18(cEm31* em)
+static void Em31_R1_18(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2431,7 +2466,7 @@ void Em31_R1_18(cEm31* em)
     Em31YarareSet(em, 1);
 }
 
-void Em31_R1_13(cEm31* em)
+static void Em31_R1_13(cEm31* em)
 {
     Em31BodyCk(em);
     switch (em->r_no[2]) {
@@ -2451,7 +2486,7 @@ void Em31_R1_13(cEm31* em)
     Em31YarareSet(em, 1);
 }
 
-void Em31_R1_14(cEm31* em)
+static void Em31_R1_14(cEm31* em)
 {
     Em31BodyCk(em);
     switch (em->r_no[2]) {
@@ -2471,7 +2506,7 @@ void Em31_R1_14(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_15(cEm31* em)
+static void Em31_R1_15(cEm31* em)
 {
     Em31BodyCk(em);
     switch (em->r_no[2]) {
@@ -2492,7 +2527,7 @@ void Em31_R1_15(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_19(cEm31* em)
+static void Em31_R1_19(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Mtx mat;
@@ -2529,7 +2564,7 @@ void Em31_R1_19(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_1A(cEm31* em)
+static void Em31_R1_1A(cEm31* em)
 {
     Em31BodyCk(em);
     em->dmg_info.time = 2;
@@ -2551,7 +2586,7 @@ void Em31_R1_1A(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_1B(cEm31* em)
+static void Em31_R1_1B(cEm31* em)
 {
     Em31BodyCk(em);
     switch (em->r_no[2]) {
@@ -2571,7 +2606,7 @@ void Em31_R1_1B(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_1C(cEm31* em)
+static void Em31_R1_1C(cEm31* em)
 {
     Em31BodyCk(em);
     em->dmg_info.time = 2;
@@ -2593,7 +2628,7 @@ void Em31_R1_1C(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_1D(cEm31* em)
+static void Em31_R1_1D(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -2634,7 +2669,7 @@ void Em31_R1_1D(cEm31* em)
     Em31YarareSet(em, 0);
 }
 
-void Em31_R1_1E(cEm31* em)
+static void Em31_R1_1E(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2663,7 +2698,7 @@ void Em31_R1_1E(cEm31* em)
     }
 }
 
-void Em31_R1_1F(cEm31* em)
+static void Em31_R1_1F(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2761,7 +2796,7 @@ void Em31_R1_1F(cEm31* em)
     }
 }
 
-void Em31_R1_20(cEm31* em)
+static void Em31_R1_20(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2794,7 +2829,7 @@ void Em31_R1_20(cEm31* em)
     }
 }
 
-void Em31_R1_21(cEm31* em)
+static void Em31_R1_21(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2844,7 +2879,7 @@ void Em31_R1_21(cEm31* em)
     }
 }
 
-void Em31_R1_22(cEm31* em)
+static void Em31_R1_22(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2877,13 +2912,13 @@ void Em31_R1_22(cEm31* em)
     }
 }
 
-void Em31_R0_Damage(cEm31* em)
+static void Em31_R0_Damage(cEm31* em)
 {
     em->wk.flag |= 8;
     Em31_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em31_R1_Dm_00(cEm31* em)
+static void Em31_R1_Dm_00(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -2915,7 +2950,7 @@ void Em31_R1_Dm_00(cEm31* em)
     }
 }
 
-void Em31_R1_Dm_01(cEm31* em)
+static void Em31_R1_Dm_01(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     u32 flag;
@@ -3062,7 +3097,7 @@ void Em31_R1_Dm_01(cEm31* em)
     }
 }
 
-void Em31_R1_Dm_02(cEm31* em)
+static void Em31_R1_Dm_02(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -3094,7 +3129,7 @@ void Em31_R1_Dm_02(cEm31* em)
     }
 }
 
-void Em31_R1_Dm_03(cEm31* em)
+static void Em31_R1_Dm_03(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -3146,7 +3181,7 @@ void Em31_R1_Dm_03(cEm31* em)
     }
 }
 
-void Em31PlClimb(cPlayer* pl)
+static void Em31PlClimb(cPlayer* pl)
 {
     cParts* parts = pl->getPartsPtr(4);
 
@@ -3240,7 +3275,7 @@ void Em31PlClimb(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em31ActClimb(cEm* e)
+static void Em31ActClimb(cEm* e)
 {
     e->r_no[0] = 2;
     e->r_no[1] = 3;
@@ -3250,13 +3285,13 @@ void Em31ActClimb(cEm* e)
     pPL->dmg_info.set(0, 30);
 }
 
-void Em31_R0_Die(cEm31* em)
+static void Em31_R0_Die(cEm31* em)
 {
     em->wk.flag |= 8;
     Em31_Die_tbl[em->r_no[1]](em);
 }
 
-void Em31_R1_Die_00(cEm31* em)
+static void Em31_R1_Die_00(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -3403,7 +3438,7 @@ void Em31_R1_Die_00(cEm31* em)
     }
 }
 
-void Em31RouteCk(cEm31* em)
+static void Em31RouteCk(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -3613,7 +3648,7 @@ void Em31ClothMove3(cEm* e, CLOTH_INFO* info)
     }
 }
 
-bool Em31AtkHitCk(cEm31* em, Vec* pos, Vec* old, u32 no)
+static bool Em31AtkHitCk(cEm31* em, Vec* pos, Vec* old, u32 no)
 {
     EM31_WORK* wk = &em->wk;
     ATK_INFO* atk;
@@ -3708,7 +3743,7 @@ bool Em31AtkHitCk(cEm31* em, Vec* pos, Vec* old, u32 no)
     return false;
 }
 
-void Em31PlDamage(cPlayer* pl)
+static void Em31PlDamage(cPlayer* pl)
 {
     int end;
 
@@ -3754,7 +3789,7 @@ void Em31PlDamage(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em31PlDamageCamera(cEm31* em)
+static void Em31PlDamageCamera(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -3778,7 +3813,7 @@ void Em31PlDamageCamera(cEm31* em)
 }
 
 /* Looks for the other half and tells it who its body is. */
-void Em31BodyCk(cEm31* em)
+static void Em31BodyCk(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -3798,7 +3833,7 @@ void Em31BodyCk(cEm31* em)
     }
 }
 
-void Em31BodyMatSet(cEm31* em)
+static void Em31BodyMatSet(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     cParts* parts;
@@ -4110,7 +4145,7 @@ int cEm31::getTotalDamage()
     return wk.total_damage;
 }
 
-void Em31TentacleMove(cEm31* em)
+static void Em31TentacleMove(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     u32 i;
@@ -4144,7 +4179,7 @@ void Em31TentacleMove(cEm31* em)
     wk->hit = hit;
 }
 
-void Em31EyeInit(cEm31* em)
+static void Em31EyeInit(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     cParts* parts;
@@ -4194,7 +4229,7 @@ void Em31EyeInit(cEm31* em)
     wk->eye[3].hp = 1;
 }
 
-void Em31EyeMove(cEm31* em)
+static void Em31EyeMove(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec target;
@@ -4299,7 +4334,7 @@ void Em31EyeMove(cEm31* em)
 }
 
 /* Was one of the open eyes hit? It loses one of its few points when damage is set. */
-bool Em31EyeCk(cEm31* em, u8 damage)
+static bool Em31EyeCk(cEm31* em, u8 damage)
 {
     EM31_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -4334,7 +4369,7 @@ bool Em31EyeCk(cEm31* em, u8 damage)
     return false;
 }
 
-void Em31BodyMatCopy(cEm31* em)
+static void Em31BodyMatCopy(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     cParts* parts;
@@ -4365,7 +4400,7 @@ void cEm31::setHitCrane(tagVec* p)
 }
 
 /* They reach out when the player is near. */
-void Em31TentacleMotSet(cEm31* em)
+static void Em31TentacleMotSet(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     u32 num;
@@ -4406,7 +4441,7 @@ bool cEm31::ckBerserk()
     return false;
 }
 
-int Em31GetDamage(cEm31* em)
+static int Em31GetDamage(cEm31* em)
 {
     YARARE_INFO* yarare = em->dmg_info.yarare;
     u32 near;
@@ -4438,7 +4473,7 @@ int Em31GetDamage(cEm31* em)
 }
 
 /* Chooses which of the first two parts of its body can be hit. */
-void Em31YarareSet(cEm31* em, int body)
+static void Em31YarareSet(cEm31* em, int body)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -4482,7 +4517,7 @@ void cEm31::setDieCancel()
     }
 }
 
-int Em31PillarCk(cEm31* em)
+static int Em31PillarCk(cEm31* em)
 {
     Mtx mat;
     Vec pos;
@@ -4519,7 +4554,7 @@ int Em31PillarCk(cEm31* em)
 }
 
 /* 1 = one stands on its left, 2 = on its right */
-int Em31PillarCk2(cEm31* em)
+static int Em31PillarCk2(cEm31* em)
 {
     Mtx mat;
     Vec pos;
@@ -4547,7 +4582,7 @@ int Em31PillarCk2(cEm31* em)
     return 0;
 }
 
-void Em31PillarBreak(cEm31* em, Vec* pos)
+static void Em31PillarBreak(cEm31* em, Vec* pos)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -4573,7 +4608,7 @@ void Em31PillarBreak(cEm31* em, Vec* pos)
 }
 
 /* Jumps at the player when no pillar stands between them. */
-int Em31PillarCk3(cEm31* em)
+static int Em31PillarCk3(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Mtx mat;
@@ -4628,7 +4663,7 @@ int Em31PillarCk3(cEm31* em)
     return true;
 }
 
-void Em31DamageEff(cEm31* em)
+static void Em31DamageEff(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -4833,7 +4868,7 @@ void Em31DamageEff(cEm31* em)
     }
 }
 
-void Em31DamageEff2(cEm31* em)
+static void Em31DamageEff2(cEm31* em)
 {
     Vec pos;
     Vec ang;
@@ -4965,7 +5000,7 @@ void Em31DamageEff2(cEm31* em)
     }
 }
 
-void Em31TentacleSet(cEm31* em)
+static void Em31TentacleSet(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     cParts* parts;
@@ -5067,7 +5102,7 @@ void cEm31::setAppearCancel()
     }
 }
 
-void Em31FootSe(cEm31* em)
+static void Em31FootSe(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -5191,7 +5226,7 @@ int cEm31::ckEyeBreak()
     return 1;
 }
 
-bool Em31DashCk(cEm31* em)
+static bool Em31DashCk(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Mtx mat;
@@ -5250,7 +5285,7 @@ bool Em31DashCk(cEm31* em)
 }
 
 /* Do the two stand on different grounds? */
-bool Em31CatchCk(cEm31* em, u32 flag)
+static bool Em31CatchCk(cEm31* em, u32 flag)
 {
     if (flag) {
         if (pPL->pos.x < -49000.0f && em->pos.x > -39000.0f && em->pos.x < -34000.0f && em->pos.z > 55000.0f) {
@@ -5270,7 +5305,7 @@ bool Em31CatchCk(cEm31* em, u32 flag)
     return false;
 }
 
-bool Em31AtkCk(cEm31* em)
+static bool Em31AtkCk(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Mtx mat;
@@ -5373,7 +5408,7 @@ bool Em31AtkCk(cEm31* em)
 }
 
 /* Puts it on the middle of the ground it stands on, along the way. */
-void Em31PosMove(cEm31* em, u32 no)
+static void Em31PosMove(cEm31* em, u32 no)
 {
     if (em->pos.x < -44500.0f) {
         em->pos.x = -53000.0f;
@@ -5439,7 +5474,7 @@ void Em31PosMove(cEm31* em, u32 no)
     }
 }
 
-bool Em31PlAreaCk(cEm31* em)
+static bool Em31PlAreaCk(cEm31* em)
 {
     Vec pos[2] = {
         { -51085.0f, 19361.0f, 52299.0f },
@@ -5458,7 +5493,7 @@ bool Em31PlAreaCk(cEm31* em)
     return false;
 }
 
-void Em31PlDie()
+static void Em31PlDie()
 {
     Vec pos;
     Vec speed;
@@ -5505,7 +5540,7 @@ void Em31PlDie()
 }
 
 /* What the infrared scope shows of the weak places. */
-void Em31ObjSet(cEm31* em)
+static void Em31ObjSet(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
     Vec pos;
@@ -5547,7 +5582,7 @@ void Em31ObjSet(cEm31* em)
     }
 }
 
-void Em31ObjDispCk(cEm31* em)
+static void Em31ObjDispCk(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -5594,7 +5629,7 @@ void cEm31::setVoice(u32 no, int wait)
     }
 }
 
-void Em31BreathSe(cEm31* em)
+static void Em31BreathSe(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
@@ -5609,7 +5644,7 @@ void Em31BreathSe(cEm31* em)
 }
 
 /* Some motions have a voice of their own. */
-void Em31VoiceStop(cEm31* em)
+static void Em31VoiceStop(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
 
