@@ -1355,8 +1355,7 @@ void SetSubDamage(cEm* em, void (*func)())
             sub->field_0x490 = em;
         } else {
             cSubLuis* luis = (cSubLuis*)sub;
-            luis->field_0x6d4 = func;
-            luis->field_0x6dc |= 0x40;
+            luis->setEmFunc(func);
             luis->setRno(4, 0, 0, 0);
             sub->dmg_info.set(0, 10);
             sub->atari_info.onOba();

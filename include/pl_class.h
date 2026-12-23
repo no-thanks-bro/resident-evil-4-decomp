@@ -188,4 +188,15 @@ extern const float PlReloadSpeedTbl[][3];
 
 int dmMotCk();
 
+/* Eight flags */
+class cFlag8 {
+public:
+    u8 bits;
+
+    void init() { bits = 0; }
+    int check(u32 bit) { return bits & bit; }
+    void on(u32 bit) { bits |= bit; }
+    void off(u32 bit) { bits &= ~bit; }
+};
+
 #endif
