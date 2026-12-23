@@ -514,7 +514,88 @@ static void screenToWorld(Vec* scrn, Vec* world)
 }
 
 /* Where the model of each item is in the data of the screen */
-INCLUDE_ASM(pieceTblInit__FP10SUB_SCREEN);
+void pieceTblInit(SUB_SCREEN* wk)
+{
+    int i = 0;
+
+    if (piece_info[i].id == 0xFFFF) {
+        return;
+    }
+    do {
+        int bin_no;
+        int tpl_no;
+        int bin;
+        int tpl;
+
+        /* some items share a model, or its textures */
+        switch (piece_info[i].id) {
+        case 0x40:
+            bin_no = 0x21;
+            break;
+        case 0x17:
+        case 0x35:
+        case 0x6D:
+            bin_no = 0x35;
+            break;
+        case 0x12:
+        case 0x13:
+        case 0x14:
+        case 0x15:
+        case 0x16:
+        case 0xA8:
+            bin_no = 0x12;
+            break;
+        case 0x01:
+        case 0x02:
+        case 0x0E:
+            bin_no = 1;
+            break;
+        case 0x08:
+        case 0x09:
+        case 0x0A:
+            bin_no = 8;
+            break;
+        case 0x06:
+        case 0x19:
+        case 0x1C:
+            bin_no = 6;
+            break;
+        case 0x00:
+        case 0x04:
+        case 0x07:
+        case 0x18:
+        case 0x1A:
+        case 0x20:
+        case 0x6A:
+        case 0xA0:
+            bin_no = 0;
+            break;
+        default:
+            bin_no = piece_info[i].id;
+            break;
+        }
+        bin = bin_no * 2 + 4;
+        switch (piece_info[i].id) {
+        case 0x40:
+            tpl_no = 0x21;
+            break;
+        case 0x95:
+        case 0x97:
+            tpl_no = 0x95;
+            break;
+        case 0x6D:
+            tpl_no = 0x35;
+            break;
+        default:
+            tpl_no = piece_info[i].id;
+            break;
+        }
+        tpl = tpl_no * 2 + 5;
+        piece_info[i].model.bin = DataAdr(wk->field_0x254, bin);
+        piece_info[i].model.tpl = DataAdr(wk->field_0x254, tpl);
+        i++;
+    } while (piece_info[i].id != 0xFFFF);
+}
 
 /* The board that a piece is on */
 static inline pzlBoard* pieceBoard(SUB_SCREEN* wk, pzlPiece* piece)
@@ -523,14 +604,74 @@ static inline pzlBoard* pieceBoard(SUB_SCREEN* wk, pzlPiece* piece)
         if (wk->field_0x330->item_case->search(piece)) {
             return wk->field_0x330->item_case;
         }
-        wk->field_0x330->side_board->search(piece);
+        /* FAKE: the result of this search makes no difference */
+        if (wk->field_0x330->side_board->search(piece)) {
+            return wk->field_0x330->side_board;
+        }
         return wk->field_0x330->side_board;
     }
     return wk->field_0x330->board;
 }
 
 /* Puts the model of a piece where it lies. */
-INCLUDE_ASM(pieceModelOrientation__FP10SUB_SCREENP9itemPiece);
+void pieceModelOrientation(SUB_SCREEN* wk, itemPiece* piece)
+{
+    cModel* model;
+    pzlBoard* board;
+
+    if (piece == NULL) {
+        return;
+    }
+    model = piece->model;
+    switch (piece->dir) {
+    case 0:
+        model->ang.x = 0.0f;
+        model->ang.y = 0.0f;
+        model->ang.z = 0.0f;
+        break;
+    case 1:
+        model->ang.x = 0.0f;
+        model->ang.y = 0.0f;
+        model->ang.z = RAD(-90.0f);
+        break;
+    case 2:
+        model->ang.x = 0.0f;
+        model->ang.y = 0.0f;
+        model->ang.z = RAD(-180.0f);
+        break;
+    case 3:
+        model->ang.x = 0.0f;
+        model->ang.y = 0.0f;
+        model->ang.z = RAD(-270.0f);
+        break;
+    case 4:
+        model->ang.x = RAD(180.0f);
+        model->ang.y = 0.0f;
+        model->ang.z = RAD(180.0f);
+        break;
+    case 5:
+        model->ang.x = RAD(180.0f);
+        model->ang.y = 0.0f;
+        model->ang.z = RAD(90.0f);
+        break;
+    case 6:
+        model->ang.x = RAD(180.0f);
+        model->ang.y = 0.0f;
+        model->ang.z = 0.0f;
+        break;
+    case 7:
+        model->ang.x = RAD(180.0f);
+        model->ang.y = 0.0f;
+        model->ang.z = RAD(-90.0f);
+        break;
+    }
+    board = pieceBoard(wk, piece);
+    model->pos.x = pzlBoard::getGridSize() * (piece->x + 0.5f);
+    model->pos.y = -pzlBoard::getGridSize() * (piece->y + 0.5f);
+    model->matUpdate();
+    PSMTXConcat(board->mtx, model->field_0x10, model->field_0x10);
+    model->partsWorldCalc();
+}
 
 /* The four corners of a model on the board; is_front = not those of its shadow on the bottom */
 static void modelVtx(cModel* model, Vec* vtx, u8 is_front)
@@ -776,7 +917,94 @@ void pieceModelSet(itemPiece* piece)
 }
 
 /* Moves the case and the board beside it with their pictures; is_out = they are still outside. */
-INCLUDE_ASM(caseModelMove__FUi);
+void caseModelMove(u32 is_out)
+{
+    static int side_time = 0;
+    SUB_SCREEN* wk = &SubScreenWk;
+    Vec case_out = { -1280.0f, 0.0f, 0.0f };
+    Vec side_out = { 1280.0f, 0.0f, 0.0f };
+    Vec scrn;
+    Vec side_pos;
+    ID_UNIT* pos_unit = IdSub.unitPtr(0xFE, (ID_CLASS)ID_CASE);
+    ID_UNIT* ang_unit = IdSub.unitPtr(0xFD, (ID_CLASS)ID_CASE);
+    cMap* model = MapMgr.at(4);
+    cParts* parts = model->getPartsPtr(1);
+    pzlBoard* board;
+
+    if (is_out) {
+        scrn = case_out;
+    } else {
+        scrn = pos_unit->field_0xd0;
+    }
+    scrn.y += g_case_y_scrn_ofs;
+    screenToWorld(&scrn, &model->pos);
+    PSVECScale(&ang_unit->field_0x160, &parts->ang, RAD(1.0f));
+    model->pos.z = g_case_z_wrld_ofs;
+    model->matUpdate();
+    pzlBoard::setGridSize(100.0f);
+    board = wk->field_0x330->item_case;
+    {
+        Mtx mtx;
+        Vec corner;
+        Vec x, y, z;
+
+        corner.x = board->w * -0.5f * pzlBoard::m_grid_size;
+        corner.y = -0.0f;
+        corner.z = 0.0f;
+        PSMTXMultVec(model->field_0x10, &corner, &corner);
+        mtx = model->field_0x10;
+        x.x = model->field_0x10[0][0];
+        x.y = model->field_0x10[0][1];
+        x.z = model->field_0x10[0][2];
+        y.x = model->field_0x10[1][0];
+        y.y = model->field_0x10[1][1];
+        y.z = model->field_0x10[1][2];
+        z.x = model->field_0x10[2][0];
+        z.y = model->field_0x10[2][1];
+        z.z = model->field_0x10[2][2];
+        SetMatrix(mtx, x, y, z, corner);
+        board->mtx = mtx;
+    }
+
+    pos_unit = IdSub.unitPtr(0, (ID_CLASS)ID_SIDE);
+    board = wk->field_0x330->side_board;
+    if (is_out == 0 && (pos_unit->field_0xb9 & 1)) {
+        if (side_time++ >= 6) {
+            return;
+        }
+    } else {
+        side_time = 0;
+    }
+    screenToWorld(&pos_unit->field_0xd0, &side_pos);
+    if (is_out) {
+        side_pos = side_out;
+    }
+    {
+        Vec name_pos;
+        Mtx mtx;
+        Vec pos;
+        Vec ofs;
+        Vec unused;
+        Mtx case_mtx;
+
+        case_mtx = wk->field_0x330->item_case->mtx;
+        ofs.x = 0.0f;
+        ofs.y = 2.0f * pzlBoard::m_grid_size;
+        ofs.z = 0.0f;
+        PSMTXMultVecSR(case_mtx, &ofs, &ofs);
+        pos.x = case_mtx[3][0];
+        pos.y = case_mtx[3][1];
+        pos.z = case_mtx[3][2];
+        PSVECAdd(&pos, &ofs, &pos);
+        mtx = case_mtx;
+        mtx[3][0] = side_pos.x;
+        mtx[3][1] = pos.y;
+        mtx[3][2] = pos.z;
+        board->mtx = mtx;
+        worldToScreen(&side_pos, &name_pos);
+        pos_unit->field_0xc0.y = name_pos.y;
+    }
+}
 
 void SsPzzlInit::move(SUB_SCREEN* wk)
 {
@@ -1621,7 +1849,104 @@ void PieceCombine::init(SUB_SCREEN* wk)
     step = 0;
 }
 
-INCLUDE_ASM(move__12PieceCombineP10SUB_SCREEN);
+void PieceCombine::move(SUB_SCREEN* wk)
+{
+    pzlBoard* board;
+    pzlBoard* other;
+
+    wk->field_0x2d7 = 2;
+    board = wk->field_0x330->board;
+    other = board == wk->field_0x330->item_case ? wk->field_0x330->side_board : wk->field_0x330->item_case;
+    switch (step) {
+    case 0:
+        if (Key.trg & 0x40000000) {
+            wk->field_0x330->loadCursor();
+            g_p_Item_piece = (itemPiece*)wk->field_0x330->ptrPiece(wk->field_0x330->board);
+            change(1, wk);
+        } else if (Key.trg & 0x80000000) {
+            if (wk->field_0x330->ptrPiece(wk->field_0x330->board)) {
+                pzlPiece* piece = wk->field_0x330->ptrPiece(wk->field_0x330->board);
+                bool is_extra = false;
+                u16 id, item_id;
+
+                if (piece == wk->field_0x330->extra) {
+                    is_extra = true;
+                }
+                if (g_p_Item_piece == wk->field_0x330->extra) {
+                    is_extra = true;
+                }
+                id = piece->item->id;
+                item_id = g_p_Item_piece->item->id;
+                if (piece != g_p_Item_piece) {
+                    if (ItemMgr.combine(piece->item, g_p_Item_piece->item, 0)) {
+                        if (is_extra == true) {
+                            wk->field_0x330->giveupExtraPiece();
+                        }
+                        if (id != piece->item->id) {
+                            pieceModelSet((itemPiece*)piece);
+                            pieceModelOrientation(wk, (itemPiece*)piece);
+                        }
+                        if (item_id != g_p_Item_piece->item->id) {
+                            pieceModelSet(g_p_Item_piece);
+                            pieceModelOrientation(wk, g_p_Item_piece);
+                        }
+                        wk->field_0x330->rehash();
+                        change(0, wk);
+                        SndCall(0, combineSe(item_id), NULL, 0, 0, NULL);
+                    } else {
+                        u32 no;
+
+                        if (partsMessageCk(piece->item->id, g_p_Item_piece->item->id, &no)) {
+                            messageSet(wk, no);
+                            step = 1;
+                        }
+                        SndCall(0, 7, NULL, 0, 0, NULL);
+                    }
+                } else {
+                    SndCall(0, 7, NULL, 0, 0, NULL);
+                }
+            } else {
+                SndCall(0, 7, NULL, 0, 0, NULL);
+            }
+        } else {
+            int ret = wk->field_0x330->selPiece(wk->field_0x330->board, 0);
+
+            if (ret) {
+                wk->field_0x2d8 |= 1;
+                SndCall(0, 6, NULL, 0, 0, NULL);
+            }
+            switch (ret) {
+            case 1:
+                board->cursor_y = board->size_y() - 1;
+                break;
+            case 2:
+                board->cursor_y = 0;
+                break;
+            case 3:
+                if (other->getPieceNum()) {
+                    wk->field_0x330->board = other;
+                    board = wk->field_0x330->board;
+                }
+                board->cursor_x = board->size_x() - 1;
+                break;
+            case 4:
+                if (other->getPieceNum()) {
+                    wk->field_0x330->board = other;
+                    board = wk->field_0x330->board;
+                }
+                board->cursor_x = 0;
+                break;
+            }
+        }
+        break;
+    case 1:
+        if (messageEndCk(wk)) {
+            messageDelete(wk);
+            step = 0;
+        }
+        break;
+    }
+}
 
 void PieceCombine::quit(SUB_SCREEN* wk)
 {

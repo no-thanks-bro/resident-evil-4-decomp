@@ -90,6 +90,7 @@ public:
 
     s8 size_x() { return w; }
     s8 size_y() { return h; }
+    static void setGridSize(float size) { m_grid_size = size; }
     static float getGridSize() { return m_grid_size; }
 
     bool init(u8, u8, u8);
