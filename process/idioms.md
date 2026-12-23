@@ -345,3 +345,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs/code] Same blocks, joined at the very end. An address is computed into `$v0` and copied to `$sN` where ours has it in `$sN` at once, and a float seems to have one more use than the code shows: the source
   holds a block twice, `if (a) { X; if (b) { Y; } } else { if (b) { Y; } }`; the last pass joins the two Y, but until then they count as uses and their labels end the reach of cse. The final code
   looks exactly like `if (a) { X; } if (b) { Y; }` (EspCommonTrans; tried 15,000 forms before). Test for the cause first: a condition that adds a second jump to the label in question.
+- [flow]/[code] a test whose result is known (`li v0,1; bnez v0`), or a plain `if (x) y = 1;` with a branch where ours gives `movz` -> a variable that only ever gets 1 (`int ok = 1;` at the
+  top, tested later; set again beside `y = 1`): it gets no register, its stores vanish, the 1 is made at the test. It is there though the code shows only the test (SndCall, 700 forms had missed it).

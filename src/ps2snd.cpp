@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "ps2snd.h"
 #include "CseApi.h"
 #include "area.h"
@@ -105,6 +104,8 @@ u32 SpuMap[0x400] __attribute__((aligned(64)));
 u8 phdBuf[14][0x1800] __attribute__((aligned(64)));
 u8 tsbBuf[2][0x1000] __attribute__((aligned(64)));
 u8 seqBuf[2][0x1C00] __attribute__((aligned(64)));
+/* GUESS: nothing reads these bytes; known is only that 1 to 64 of them stand here. The sizes of the files, as sitsize has them? */
+u32 seqsize[2];
 u8 sitBuf[14][0x2000] __attribute__((aligned(64)));
 u32 sitsize[14];
 u8 sblBuf[14][0x800] __attribute__((aligned(64)));
@@ -197,7 +198,7 @@ SND_VOL bio4se_p[281] = {
 
 s16 sndcalc_wait_cnt = 0;
 u32 bdBuf_p = 0;
-u32 sitfg[1] = { 0 };
+u32 sitfg = 0;
 int bdInitExec = 0;
 int bdInitExec2 = 0;
 int bdInitReqExec = 0;
@@ -205,11 +206,11 @@ int bdInitReqExec = 0;
 static s8 SndCalcDistVol(SND_CURVE* curve, float dist, float vol);
 static s16 SndCalcDistPitch(SND_CURVE* curve, float dist);
 static bool SndWallCheck(tagVec* pos);
-void SndSetRndSe(u16 blk, u16* no);
+static void SndSetRndSe(u16 blk, u16* no);
 static s8 SndStrGetFree();
 static SND_STR* SndStrSearch(int type, int no);
 static SND_STR* SndStrSearch(u32 id);
-void SndCalcPos(float* ang, float* ang_x, float* dist, tagVec* pos);
+static void SndCalcPos(float* ang, float* ang_x, float* dist, tagVec* pos);
 static void SndSeMove();
 static void SndCseBdInitTask(void*);
 static void SndAdxStart(ADXCS adxcs, int type, int no);
@@ -316,7 +317,7 @@ int SndSeqVolCalc(s8 now, s8 to, int time)
 static inline void SndBlkOff(u32 blk)
 {
     Flg_off(pSnd->blk_flag, blk);
-    Flg_off(sitfg, blk);
+    Flg_off(&sitfg, blk);
 }
 
 /* A sound that is not there was called. */
@@ -413,7 +414,7 @@ void SndSystemReset()
 }
 
 /* An angle as a place between left and right */
-s8 SndGetPan(float ang)
+static s8 SndGetPan(float ang)
 {
     float a = ABSF(ang);
 
@@ -427,7 +428,7 @@ s8 SndGetPan(float ang)
 }
 
 /* The same between front and back */
-s8 SndGetPan2(float ang)
+static s8 SndGetPan2(float ang)
 {
     float a = ABSF(ang);
     s8 pan = 127.0f - a * 40.743665f;
@@ -435,7 +436,7 @@ s8 SndGetPan2(float ang)
     return 127 - pan;
 }
 
-s8 SndGetDistVol(s8 vol, s8 no, float dist)
+static s8 SndGetDistVol(s8 vol, s8 no, float dist)
 {
     if (no != -1 && pSnd->stb && pSnd->stb->vol_curve[no]) {
         return SndCalcDistVol((SND_CURVE*)((u32)pSnd->stb + pSnd->stb->vol_curve[no]), dist, vol);
@@ -466,7 +467,7 @@ static s8 SndCalcDistVol(SND_CURVE* curve, float dist, float vol)
     return vol * 0.0078125f * val;
 }
 
-s16 SndGetDistPitch(s8 no, float dist)
+static s16 SndGetDistPitch(s8 no, float dist)
 {
     if (no != -1 && pSnd->stb && pSnd->stb->pitch_curve[no]) {
         return SndCalcDistPitch((SND_CURVE*)((u32)pSnd->stb + pSnd->stb->pitch_curve[no]), dist);
@@ -497,13 +498,13 @@ static s16 SndCalcDistPitch(SND_CURVE* curve, float dist)
     return val;
 }
 
-bool SndBlkCheck(u16 blk, u16 no)
+static bool SndBlkCheck(u16 blk, u16 no)
 {
     return Flg_ck(pSnd->blk_flag, blk) != 0;
 }
 
 /* A wall between the sound and the player */
-void SndSetWallVol(SND_SIT* sit, s8* vol, s8* vol2, tagVec* pos)
+static void SndSetWallVol(SND_SIT* sit, s8* vol, s8* vol2, tagVec* pos)
 {
     if (pos) {
         if (sit->wall_vol > 0 && sit->wall_vol < 100) {
@@ -540,7 +541,7 @@ static bool SndWallCheck(tagVec* pos)
 }
 
 /* Where the player stands, only the sounds of that area are heard. */
-void SndSetAreaVol(SND_SIT* sit, s8* vol, s8* vol2, tagVec* pos)
+static void SndSetAreaVol(SND_SIT* sit, s8* vol, s8* vol2, tagVec* pos)
 {
     if (pos && sit->field_0x14 & 0x20) {
         FLR_AT* flr = FlrAtCheck(1, &pPL->pos, 0);
@@ -555,7 +556,7 @@ void SndSetAreaVol(SND_SIT* sit, s8* vol, s8* vol2, tagVec* pos)
     }
 }
 
-int SndSetFloorVol(SND_SIT* sit, s8* vol, s8* vol2)
+static int SndSetFloorVol(SND_SIT* sit, s8* vol, s8* vol2)
 {
     int ret = 0;
 
@@ -580,7 +581,7 @@ int SndSetFloorVol(SND_SIT* sit, s8* vol, s8* vol2)
 }
 
 /* A step: the sound depends on the floor. */
-int SndSetFootSe(u16* no, tagVec* pos)
+static int SndSetFootSe(u16* no, tagVec* pos)
 {
     FLR_AT* flr;
     int ret;
@@ -617,7 +618,7 @@ int SndSetFootSe(u16* no, tagVec* pos)
 }
 
 /* The block with the sounds of an enemy. The same sound is not played twice in a moment. */
-int SndSetEmSe(u16* blk, u16* no, u8 em)
+static int SndSetEmSe(u16* blk, u16* no, u8 em)
 {
     int i;
     int ret;
@@ -693,7 +694,7 @@ int SndSetEmSe(u16* blk, u16* no, u8 em)
     return ret;
 }
 
-int SndSetCoreSe(u16* no, tagVec* pos)
+static int SndSetCoreSe(u16* no, tagVec* pos)
 {
     if (pos && *no == 15) {
         FLR_AT* flr = FlrAtCheck(0, pos, 4);
@@ -707,7 +708,7 @@ int SndSetCoreSe(u16* no, tagVec* pos)
 }
 
 /* Take one of the sounds that belong together, not the one of the last time. The lists: how many, the last one, the sounds. */
-void SndSetRndSe(u16 blk, u16* no)
+static void SndSetRndSe(u16 blk, u16* no)
 {
     s8 cnt = 5;
 
@@ -793,7 +794,291 @@ int DoorSeCall(u16 close)
     return 0;
 }
 
-INCLUDE_ASM(SndCall__FUsUsP6tagVecUcUiP6cModel);
+int SndCall(u16 blk, u16 no, tagVec* pos, u8 em, u32 flag, cModel* model)
+{
+    SE_PARAM param;
+    s8 vol;
+    s8 vol2;
+    float ang;
+    float dist;
+    u32 guid;
+    u32 guid2 = 0;
+    int vol2_curve = 0;
+    int vol_curve = 0;
+    int pitch_curve = 0;
+    int curve = 0;
+    u8 plain = 0;
+    int dir_move;
+    int floor = 0;
+    int dist_move;
+    int ret;
+    int dir_on;
+    int dist_on;
+    s16 pitch;
+    int pan;
+    int pan2;
+    int play = 1; /* nothing sets it to 0 */
+    SND_SIT* sit;
+
+    memset(&param, 0, sizeof(param));
+    if (DBG_CK(DEBUG_FLAG_4C)) {
+        return 0;
+    }
+    dir_move = 1;
+    dir_on = 1;
+    dist_move = 1;
+    dist_on = 1;
+    switch (blk) {
+    case 8:
+        ret = SndSetEmSe(&blk, &no, em);
+        break;
+    case 5:
+        ret = SndSetFootSe(&no, pos);
+        break;
+    case 2:
+        ret = SndSetCoreSe(&no, pos);
+        break;
+    case 3:
+    case 4:
+    case 6:
+    case 7:
+    default:
+        SndSetRndSe(blk, &no);
+        ret = SndBlkCheck(blk, no);
+        if (!ret) {
+            SndNoDataLog(blk, no);
+        }
+        break;
+    }
+    if (!ret) {
+        return 0;
+    }
+    if (blk == 3 || blk == 4) {
+        if (blk == 3) {
+            ealMidSeqPlay(0, seqBuf[0]);
+        } else {
+            ealMidSeqPlay(1, seqBuf[1]);
+        }
+        if (blk == 3 || blk == 4) {
+            if (flag & 0xFF) {
+                vol = flag;
+                vol2 = flag;
+            } else {
+                vol = SndGetBgmVol(blk, no);
+            }
+            pSnd->seq[blk - 3].used = 1;
+            pSnd->seq[blk - 3].id = blk - 3;
+            pSnd->seq[blk - 3].vol = vol;
+            pSnd->seq[blk - 3].vol_def = SndGetBgmVol(blk, no);
+            pSnd->seq[blk - 3].no = no;
+            pSnd->seq[blk - 3].vol_add = 0;
+            pSnd->seq[blk - 3].vol_to = pSnd->seq[blk - 3].vol;
+            pSnd->seq[blk - 3].mute = 0;
+            ealMidSeqSetSongVol(blk - 3, pSnd->seq[blk - 3].vol);
+        }
+        return 1;
+    }
+    if (!Flg_ck(&sitfg, blk)) {
+        return 0;
+    }
+    sit = Snd_get_sit_adrs(blk, no);
+    vol = sit->vol;
+    vol2 = sit->vol2;
+    pan = sit->pan;
+    pan2 = sit->pan2;
+    pitch = 0;
+    if (sit->kind == 1 || sit->kind == 4 || STA_CK(STATUS_FLAG_0D)) {
+        dist_move = 0;
+        dist_on = 0;
+        dir_move = 0;
+        dir_on = 0;
+    } else if (sit->dist == -1) {
+        dist_on = 0;
+    }
+    if (sit->flag & 4) {
+        plain = 1;
+        play = 1;
+    }
+    if (pos) {
+        SndCalcPos(&ang, NULL, &dist, pos);
+        if (plain == 0 && dir_on == 1) {
+            if (sit->pan < 0) {
+                pan = SndGetPan(ang);
+            } else {
+                pan = sit->pan;
+                dir_move = 0;
+            }
+            if (sit->pan2 < 0) {
+                pan2 = SndGetPan2(ang);
+            } else {
+                pan2 = sit->pan2;
+                dir_move = 0;
+            }
+        }
+    } else {
+        dist_move = 0;
+        dist_on = 0;
+        dir_move = 0;
+    }
+    if (sit->dist >= 0 && pSnd->stb && pSnd->stb->dist[sit->dist]) {
+        SND_DIST* d = (SND_DIST*)((u32)pSnd->stb + pSnd->stb->dist[sit->dist]);
+        if (dist_on == 1) {
+            int surround = pSys->sound_mode != CSE_SOUND_SURROUND;
+            vol2_curve = d->vol2_curve;
+            vol_curve = d->vol_curve;
+            vol = SndGetDistVol(vol, vol_curve, dist);
+            vol2 = SndGetDistVol(vol2, vol2_curve, dist);
+            pitch_curve = d->pitch_curve[surround];
+            pitch = SndGetDistPitch(pitch_curve, dist);
+            curve = d->field_0x4[surround];
+        } else {
+            dist_move = 0;
+        }
+    } else {
+        dist_move = 0;
+    }
+    if (flag & 0xFF) {
+        vol = flag;
+        vol2 = flag;
+        dist_move = 0;
+    }
+    SndSetWallVol(sit, &vol, &vol2, pos);
+    SndSetAreaVol(sit, &vol, &vol2, pos);
+    if (sit->floor_vol) {
+        if (pos == NULL) {
+            floor = 1;
+        }
+        dist_move = 1;
+        SndSetFloorVol(sit, &vol, &vol2);
+    }
+    if (vol == 0 || vol2 == 0 || play == 0) {
+        return 0;
+    }
+    if (pan == -1) {
+        pan = 0x40;
+    }
+    if (pan2 == -1) {
+        pan2 = 0x40;
+    }
+    param.flag = 0;
+    param.attr = 0;
+    if (sit->field_0x02 == 0 && sit->id1 == 0 && sit->id2 == 0) {
+        param.flag |= 0x2900;
+    } else {
+        param.flag |= 0x2968;
+    }
+    if (sit->attr == -1) {
+        param.attr = 0xF;
+    } else {
+        param.attr = 2;
+    }
+    if (pSys->sound_mode == CSE_SOUND_SURROUND && sit->kind) {
+        if (pan2 < 0x40) {
+            param.attr |= 0x80;
+        }
+        if (pan > 0x40) {
+            param.attr |= 0x40;
+        }
+        param.vol = vol2;
+    } else {
+        param.vol = vol;
+    }
+    param.pan = pan;
+    param.priority = sit->priority;
+    param.bank = blk;
+    param.note = sit->prog;
+    param.id1 = sit->id1;
+    param.id2 = sit->id2;
+    param.field_0x12 = sit->field_0x02;
+    param.song_vol = 0x7F;
+    param.song_pan = 0x7F;
+    if (sit->pitch != sit->pitch_max) {
+        s16 range = sit->pitch_max - sit->pitch;
+        s16 add;
+        if (range <= 16) {
+            add = Snd_rnd() % (range + 1);
+        } else {
+            add = (u8)(Snd_rnd() % 17u);
+            add *= range / 16;
+        }
+        add += sit->pitch;
+        pitch += add;
+    } else {
+        pitch += sit->pitch;
+    }
+    param.pitch = pitch;
+    guid = mlSeKeyOn(&param, sit->prog >> 8);
+    if (sit->flag & 0x2000) {
+        sit++;
+        param.flag = 0;
+        if (sit->field_0x02 == 0 && sit->id1 == 0 && sit->id2 == 0) {
+            param.flag |= 0x2900;
+        } else {
+            param.flag |= 0x2968;
+        }
+        param.priority = sit->priority;
+        param.bank = blk;
+        param.note = sit->prog;
+        param.id1 = sit->id1;
+        param.id2 = sit->id2;
+        param.pan = sit->pan;
+        param.song_vol = 0x7F;
+        param.song_pan = 0x7F;
+        if (param.pan == -1) {
+            param.pan = 0x40;
+        }
+        param.pitch = pitch;
+        param.field_0x12 = sit->field_0x02;
+        guid2 = mlSeKeyOn(&param, sit->prog >> 8);
+    }
+    if (blk == 3 || blk == 4) {
+        pSnd->seq[blk - 3].used = 1;
+        pSnd->seq[blk - 3].id = guid;
+        pSnd->seq[blk - 3].vol = vol;
+        pSnd->seq[blk - 3].vol_def = sit->vol;
+        pSnd->seq[blk - 3].no = no;
+    }
+    if (sit->kind == 3 || sit->kind == 5) {
+        dist_move = 0;
+        dir_move = 0;
+    }
+    if (guid) {
+        if (dir_move || dist_move || sit->kind == 4 || sit->kind == 5) {
+            for (int i = 0; i < SND_SE_NUM; i++) {
+                SND_SE* se = &pSnd->se[i];
+                if (se->flag == 0) {
+                    se->flag = plain | 0x80;
+                    if (sit->kind == 4 || sit->kind == 5) {
+                        se->flag = plain | 0xC0;
+                    }
+                    se->guid = guid;
+                    se->guid2 = guid2;
+                    se->no = no;
+                    se->blk = blk;
+                    se->vol2_curve = vol2_curve;
+                    se->vol_curve = vol_curve;
+                    se->pitch_curve = pitch_curve;
+                    se->field_0x04 = curve;
+                    se->dir = dir_move;
+                    se->dist = dist_move;
+                    se->floor = floor;
+                    se->model = model;
+                    if (pos) {
+                        se->pos.x = pos->x;
+                        se->pos.y = pos->y;
+                        se->pos.z = pos->z;
+                        if (flag & 0x80000000 || model) {
+                            se->pos_p = pos;
+                        }
+                    }
+                    se->vol = vol;
+                    break;
+                }
+            }
+        }
+    }
+    return guid;
+}
 
 int SndSetDopPitch(u32 guid, short pitch)
 {
@@ -1826,7 +2111,7 @@ static inline void SetAxisMatrix(Mtx m, const Vec& x, const Vec& y, const Vec& z
 }
 
 /* Where a sound is, seen by the camera, but from the place of the player */
-void SndCalcPos(float* ang, float* ang_x, float* dist, tagVec* pos)
+static void SndCalcPos(float* ang, float* ang_x, float* dist, tagVec* pos)
 {
     CAMERA* cam = &pG->camera;
 
@@ -2501,7 +2786,7 @@ void SndCseInit()
 int SndCseHdAddrInit(u32 blk, u32 kind, u32 size)
 {
     if (kind == SND_ADR_TSB) {
-        Flg_on(sitfg, blk);
+        Flg_on(&sitfg, blk);
         u8* adr = tsbBuf[blk - 3];
         CseRegistTsb(blk, adr);
         return (u32)adr;
@@ -2512,7 +2797,7 @@ int SndCseHdAddrInit(u32 blk, u32 kind, u32 size)
         return (u32)adr;
     }
     if (kind == SND_ADR_SIT) {
-        Flg_on(sitfg, blk);
+        Flg_on(&sitfg, blk);
         sitsize[blk] = size;
         return (u32)sitBuf[blk];
     }
