@@ -2,43 +2,12 @@
 #include "atari.h"
 #include "em.h"
 #include "global.h"
+#include "math.h"
 #include "motion.h"
 #include "ps2mtx.h"
 #include "ps2snd.h"
 #include "sub.h"
 #include "vu0math.h"
-
-#define MtxNormalizeXYZ(m, x, y, z)                                                \
-    x.x = (m)[0][0];                                                            \
-    x.y = (m)[0][1];                                                            \
-    x.z = (m)[0][2];                                                            \
-    y.x = (m)[1][0];                                                            \
-    y.y = (m)[1][1];                                                            \
-    y.z = (m)[1][2];                                                            \
-    z.x = (m)[2][0];                                                            \
-    z.y = (m)[2][1];                                                            \
-    z.z = (m)[2][2];                                                            \
-    if (x.x == 0.0f && x.y == 0.0f && x.z == 0.0f) {                            \
-        x.x = 1.0f;                                                             \
-    }                                                                           \
-    VECNormalize(&x, &x);                                                       \
-    if (y.x == 0.0f && y.y == 0.0f && y.z == 0.0f) {                            \
-        y.y = 1.0f;                                                             \
-    }                                                                           \
-    VECNormalize(&y, &y);                                                       \
-    if (z.x == 0.0f && z.y == 0.0f && z.z == 0.0f) {                            \
-        z.z = 1.0f;                                                             \
-    }                                                                           \
-    VECNormalize(&z, &z);                                                       \
-    (m)[0][0] = x.x;                                                            \
-    (m)[0][1] = x.y;                                                            \
-    (m)[0][2] = x.z;                                                            \
-    (m)[1][0] = y.x;                                                            \
-    (m)[1][1] = y.y;                                                            \
-    (m)[1][2] = y.z;                                                            \
-    (m)[2][0] = z.x;                                                            \
-    (m)[2][1] = z.y;                                                            \
-    (m)[2][2] = z.z;
 
 /* A corner of the triangle that falls. */
 struct OBJ00_POINT {
