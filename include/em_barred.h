@@ -3,33 +3,36 @@
 
 #include "types.h"
 #include "vec.h"
+#include "at_check.h"
 #include "em.h"
 
 class cSat;
+class cEmBarred;
 struct tagVec;
 
+struct EM_BARRED_WORK {
+    u32 flag;                        /* 0x00: 0x1 = stays open, 0x2 = stops above somebody who is under it */
+    s32 timer;                       /* 0x04 */
+    float speed;                     /* 0x08: when it falls */
+    YARARE_INFO yarare[10];          /* 0x10 */
+    Vec base;                        /* 0x290: its place when it is closed */
+    float height;                    /* 0x2A0: how far it goes up */
+    float width;                     /* 0x2A4: half of it */
+    cSat* eat;                       /* 0x2A8 */
+    cSat* frame_eat[4];              /* 0x2AC: left, right, below, above of the one with a frame */
+    s32 status;                      /* 0x2BC: 0 = it moves, 1 = open, 2 = closed */
+    s32 open;                        /* 0x2C0 */
+    u32 se;                          /* 0x2C4 */
+    cEmBarred* pair;                 /* 0x2C8: opens and closes with it */
+    u8 lock;                         /* 0x2CC: does not move by itself */
+    u8 eff;                          /* 0x2CD: number of the effects, 0xFF = none */
+    u8 no;                           /* 0x2CE: number of its flag */
+};
+
+/* A grating: it goes up, or to the side when somebody is near. */
 class cEmBarred : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 */
-    s32 field_0x4d4;                 /* 0x4D4 */
-    float field_0x4d8;               /* 0x4D8 ? */
-    u8 field_0x4dc[0x284];           /* 0x4DC */
-    Vec field_0x760;                 /* 0x760 */
-    float field_0x770;               /* 0x770 ? */
-    float field_0x774;               /* 0x774 ? */
-    cSat* field_0x778;               /* 0x778 ? */
-    cSat* field_0x77c;               /* 0x77C ? */
-    cSat* field_0x780;               /* 0x780 ? */
-    cSat* field_0x784;               /* 0x784 ? */
-    cSat* field_0x788;               /* 0x788 ? */
-    s32 field_0x78c;                 /* 0x78C */
-    s32 field_0x790;                 /* 0x790 */
-    s32 field_0x794;                 /* 0x794 */
-    cEmBarred* field_0x798;          /* 0x798 */
-    u8 field_0x79c;                  /* 0x79C */
-    u8 field_0x79d;                  /* 0x79D */
-    u8 field_0x79e;                  /* 0x79E */
-    /* size 0x7A0 or more */
+    EM_BARRED_WORK wk;               /* 0x4D0 */
 
     virtual void move();
 
@@ -39,7 +42,7 @@ public:
     void setClosed();
     void setLockMode(u8);
     int ckStatus();
-    int ckOpen();
+    bool ckOpen();
     void setEff(u8);
     void setBreak(tagVec*);
     void setNoClose();

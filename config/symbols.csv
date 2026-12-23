@@ -736,3 +736,12 @@ main,0x224278,check_box__FP6cModelP6cLight
 main,0x3252f8,check_func
 main,0x425b7c,save_num
 main,0x425b80,save_active
+main,0x1c7860,checkDamage__FP9cEmBarred
+main,0x1c7d80,r1_stand__FP9cEmBarred
+main,0x1c7ed0,r1_open__FP9cEmBarred
+main,0x1c8328,r1_close__FP9cEmBarred
+main,0x1c8840,r1_broken__FP9cEmBarred
+main,0x1c88e0,setEat__FP9cEmBarred
+main,0x1c8e78,isNear__FP9cEmBarred
+main,0x1c9180,isUnder__FP9cEmBarred
+main,0x321d30,barred_r1_tbl
