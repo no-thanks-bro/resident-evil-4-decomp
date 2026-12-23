@@ -1,101 +1,865 @@
 #include "dvd.h"
+#include "global.h"
 #include "include_asm.h"
+#include "libc.h"
+#include "main.h"
+#include "main_mem.h"
+#include "ps2os.h"
+#include "ps2scheduler.h"
 
-INCLUDE_ASM(DvdRead__FUsUiUiUiUiUiPcs);
+/* Memory that MemorySwap uses */
+enum { SWAP_ADDR_A = 0x500800, SWAP_ADDR_B = 0x510800, SWAP_SIZE = 0x10000 };
 
-INCLUDE_ASM(DvdReadN__FPCcUiUiUiUiUiPcs);
+typedef void (cDvdQueue::*DVD_FUNC)();
+extern DVD_FUNC ReadFunc[4];
 
-INCLUDE_ASM(MemorySwap__FPvT0Ui);
+/* A part of a file and where it goes */
+struct DVD_BLK {
+    u32 type;       /* 0x00: 0xFFFFFFFF = end of the list */
+    u32 size;       /* 0x04 */
+    u32 field_0x08; /* 0x08 */
+    u32 offset;     /* 0x0C */
+    u32 field_0x10; /* 0x10 */
+    u32 pad_0x14[3];
+};
 
-INCLUDE_ASM(trans2mram__9cDvdQueueUiUiUi);
+struct DVD_BLK_WORK {
+    DVD_BLK blk[2][32];
+} __attribute__((aligned(16)));
 
-INCLUDE_ASM(func_001B3640);
+struct DVD_BLK_PTR {
+    DVD_BLK* p[2];
+};
 
-INCLUDE_ASM(trans2aram__9cDvdQueueUiUiUi);
+extern DVD_BLK_PTR blkPtr;
+extern DVD_BLK_PTR blkPtrBak;
+extern DVD_BLK_WORK blkWork;
+extern DVD_BLK_WORK blkWorkBak;
+extern u32 startAddrBak;
 
-INCLUDE_ASM(func_001B36F0);
+struct TRANS_FUNC_TBL {
+    void (cDvdQueue::*func[4])(u32 src, u32 dst, u32 size);
+};
 
-INCLUDE_ASM(readInit__9cDvdQueue);
+int DvdRead(u16 no, u32 mram, u32 aram, u32 a, u32 b, u32 mode, char* file, short line)
+{
+    memset(&DvdReqWork, 0, sizeof(DVD_REQ_WORK));
+    DvdReqWork.no = no;
+    DvdReqWork.mram = mram;
+    DvdReqWork.aram = aram;
+    DvdReqWork.field_0x10 = a;
+    DvdReqWork.field_0x14 = b;
+    DvdReqWork.prio = 4;
+    DvdReqWork.mode = mode;
+    return Dvd.ReadReq();
+}
+
+int DvdReadN(const char* name, u32 mram, u32 aram, u32 a, u32 b, u32 mode, char* file, short line)
+{
+    memset(&DvdReqWork, 0, sizeof(DVD_REQ_WORK));
+    sprintf(DvdReqWork.name, "%s", name);
+    DvdReqWork.no = 0xFFFF;
+    DvdReqWork.mram = mram;
+    DvdReqWork.aram = aram;
+    DvdReqWork.field_0x10 = a;
+    DvdReqWork.field_0x14 = b;
+    DvdReqWork.prio = 4;
+    DvdReqWork.mode = mode;
+    return Dvd.ReadReq();
+}
+
+void MemorySwap(void* a, void* b, u32 size)
+{
+    if (Dvd.now) {
+        while (Dvd.now->flag & DVD_READING) {
+            Dvd.now->Read();
+        }
+    }
+    u8* p = (u8*)a;
+    u8* q = (u8*)b;
+    u32 rest = (size + 0x1F) & 0xFFFFFFE0;
+    DCFlushRange(a, size);
+    while (rest) {
+        u32 n = rest > SWAP_SIZE ? SWAP_SIZE : rest;
+        memcpy((void*)SWAP_ADDR_A, p, n);
+        rest -= n;
+        memcpy((void*)SWAP_ADDR_B, q, n);
+        memcpy(p, (void*)SWAP_ADDR_B, n);
+        p += n;
+        memcpy(q, (void*)SWAP_ADDR_A, n);
+        q += n;
+    }
+    DCFlushRange(a, size);
+}
+
+void cDvdQueue::trans2mram(u32 src, u32 dst, u32 size)
+{
+    mem_copy((void*)dst, (void*)src, size);
+    mram_size += size;
+    DCFlushRange((void*)dst, size);
+}
+
+static void transCallBack(u32 arg)
+{
+    ARQRequest* request = (ARQRequest*)arg;
+    cDvdQueue* q = (cDvdQueue*)request->owner;
+
+    q->flag &= ~DVD_ARAM_BUSY;
+    q->aram_size += request->length;
+}
+
+void cDvdQueue::trans2aram(u32 src, u32 dst, u32 size)
+{
+    size = (size + 0x1F) / 32 * 32;
+    DCFlushRange((void*)src, size);
+    ARQPostRequest(&arq, (u32)this, 0, 1, src, dst, size, transCallBack);
+}
+
+static void readCallBack(s32 result, DVDFileInfo* info)
+{
+    cDvdQueue* q = (cDvdQueue*)info->userData;
+
+    q->flag &= ~DVD_FILE_BUSY;
+    switch (result) {
+    case -3:
+        q->flag |= DVD_CANCEL;
+        break;
+    case -1:
+        q->flag |= DVD_ERROR;
+        break;
+    default:
+        if ((long)result != (u32)(q->read_size + 0x1F) / 32 * 32) {
+            q->read_size = result;
+        }
+        break;
+    }
+}
+
+void cDvdQueue::readInit()
+{
+    u32 size;
+    void* p;
+
+    switch (r_no_1) {
+    case 0:
+        memset(&blkWork, 0, sizeof(blkWork));
+        if (!fileOpen()) {
+            r_no_0 = 3;
+            r_no_1 = 0;
+            flag |= DVD_ERROR;
+            error = -1;
+            break;
+        }
+        if (file_size == 0) {
+            file_size = fileGetLength();
+            field_0x6c = DVDGetSize(entry);
+        } else {
+            field_0x6c = 0;
+        }
+        setResult(DVD_RESULT_READ);
+        r_no_1 = 1;
+    case 1:
+        blkPtr.p[level] = blkWork.blk[level];
+        blkPtr.p[level]->type = field_0xa8;
+        blkPtr.p[level]->size = file_size;
+        blkPtr.p[level]->offset = field_0x78;
+        blkPtr.p[level]->field_0x10 = 0;
+        blkPtr.p[level]->field_0x08 = 0;
+        blkPtr.p[level][1].type = 0xFFFFFFFF;
+        if (flag & 0x80000000 || (flag & (DVD_ALLOC | DVD_DEBUG_ALLOC | DVD_ALLOC_BACK) && level == 0)) {
+            r_no_1 = 3;
+        } else {
+            r_no_1 = 10;
+        }
+        break;
+    case 3:
+        size = file_size;
+        blkPtr.p[level]->type = 0;
+        if (flag & DVD_ALLOC) {
+            u32 old = MemGetCurrentHeap();
+            if (heap != old) {
+                MemSetCurrentHeap(heap);
+            }
+            if (flag & 0x10) {
+                u32 num = (size + 0x7FF) / 2048;
+                for (;;) {
+                    p = temp_mem_alloc(num * 2048, NULL, 0);
+                    if (p == NULL) {
+                        TaskSleep(1);
+                    } else {
+                        break;
+                    }
+                }
+            } else {
+                p = mem_alloc((size + 0x7FF) / 2048 * 2048, NULL, 0, true, 0xD, 0x40);
+            }
+            MemSetCurrentHeap(old);
+        } else if (flag & 0x80000000) {
+            if (flag & 0x10) {
+                u32 num = (size + 0x7FF) / 2048;
+                for (;;) {
+                    p = temp_mem_alloc(num * 2048, NULL, 0);
+                    if (p == NULL) {
+                        TaskSleep(1);
+                    } else {
+                        break;
+                    }
+                }
+            } else {
+                p = mem_alloc((size + 0x7FF) / 2048 * 2048, NULL, 0, true, 0xD, 0x40);
+            }
+            startAddrBak = mram;
+        } else if (flag & DVD_ALLOC_BACK) {
+            u32 old = MemGetCurrentHeap();
+            if (heap != old) {
+                MemSetCurrentHeap(heap);
+            }
+            p = OSAllocFromHeap(MemGetCurrentHeap(), (size + 0x7FF) / 2048 * 2048, 0x80);
+            MemSetCurrentHeap(old);
+        } else {
+            u32 old = MemGetCurrentDbgHeap();
+            if (heap != old) {
+                MemSetCurrentDbgHeap(heap);
+            }
+            p = NULL;
+            MemSetCurrentDbgHeap(heap);
+        }
+        if (p == NULL) {
+            r_no_0 = 3;
+            r_no_1 = 0;
+            flag |= DVD_ERROR;
+            error = -3;
+        } else {
+            mram = (u32)p;
+            r_no_1 = 10;
+        }
+        break;
+    case 10:
+        r_no_0 = 1;
+        r_no_1 = 0;
+        if (level == 0) {
+            if (flag & 0x10 && !(flag & 0x80000000)) {
+                size = blkPtr.p[level]->size;
+                mram -= (size + 0x1F) / 32 * 32;
+            }
+            mram_now = mram;
+            aram_now = aram;
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(readMain__9cDvdQueue);
 
-INCLUDE_ASM(readCancelWait__9cDvdQueue);
+void cDvdQueue::readCancelWait()
+{
+    if (flag & DVD_CANCEL) {
+        r_no_0 = 3;
+    }
+}
 
-INCLUDE_ASM(readExit__9cDvdQueue);
+void cDvdQueue::readExit()
+{
+    fileClose();
+    if (flag & DVD_OK) {
+        setResult(DVD_RESULT_OK);
+    } else if (flag & DVD_CANCEL) {
+        setResult(DVD_RESULT_CANCEL);
+    } else if (flag & DVD_ERROR) {
+        setResult(DVD_RESULT_ERROR);
+    }
+    flag |= DVD_END;
+}
 
-INCLUDE_ASM(Read__9cDvdQueue);
+int cDvdQueue::Read()
+{
+    int ret = 1;
+    bool on = SYS_CK(SYSTEM_FLAG_0E) != 0;
 
-INCLUDE_ASM(Initialize__9cDvdQueue);
+    if (system_flag) {
+        SYS_ON(SYSTEM_FLAG_0E);
+    } else {
+        SYS_OFF(SYSTEM_FLAG_0E);
+    }
+    (this->*ReadFunc[r_no_0])();
+    if (on) {
+        SYS_ON(SYSTEM_FLAG_0E);
+    } else {
+        SYS_OFF(SYSTEM_FLAG_0E);
+    }
+    if (flag & DVD_END) {
+        ret = 0;
+    } else if (!ckFlag(DVD_USED)) {
+        ret = 0;
+    }
+    return ret;
+}
+
+void cDvdQueue::Initialize()
+{
+    DVD_REQ_WORK* req = &DvdReqWork;
+
+    if (req->no != 0xFFFF) {
+        entry = req->no;
+        sprintf(name, "%s", DVDIndexToName(req->no >> 12, req->no & 0xFFF));
+    } else {
+        entry = DVDConvertPathToEntrynum(req->name);
+        sprintf(name, "%s", req->name);
+    }
+    no = req->no;
+    mram = req->mram;
+    aram = req->aram;
+    field_0x78 = req->field_0x10;
+    file_size = req->field_0x14;
+    prio = req->prio;
+    if (req->mode & DVD_MODE_ALLOC_BACK) {
+        field_0xa8 = 3;
+    } else {
+        field_0xa8 = 0;
+    }
+    if (req->mode & DVD_MODE_BLOCK) {
+        flag |= DVD_BLOCK;
+    } else if (req->mode & DVD_MODE_INTERRUPT) {
+        flag |= DVD_INTERRUPT;
+    }
+    if (req->mode & 0x8000) {
+        flag |= 0x80000000;
+    }
+    if (req->mode & DVD_MODE_ALLOC) {
+        heap = MemGetCurrentHeap();
+        flag |= DVD_ALLOC;
+    } else if (req->mode & DVD_MODE_ALLOC_BACK && req->mode & DVD_MODE_DEBUG_ALLOC) {
+        heap = MemGetCurrentDbgHeap();
+        flag |= DVD_ALLOC_BACK;
+        flag |= DVD_DEBUG_ALLOC;
+    } else if (req->mode & DVD_MODE_ALLOC_BACK) {
+        heap = MemGetCurrentHeap();
+        flag |= DVD_ALLOC_BACK;
+    } else if (req->mode & DVD_MODE_DEBUG_ALLOC) {
+        heap = MemGetCurrentDbgHeap();
+        flag |= DVD_DEBUG_ALLOC;
+    }
+    if (req->mode & 0x10) {
+        flag |= 0x10;
+    }
+    if (req->mode & 0x20) {
+        flag |= 0x10;
+    }
+    if (req->mode & 0x40) {
+        flag |= DVD_FORGET;
+    }
+    system_flag = SYS_CK(SYSTEM_FLAG_0E) != 0;
+}
 
 INCLUDE_ASM(LinkQueue__9cDvdQueue);
 
-INCLUDE_ASM(PushQueue__9cDvdQueue);
+void cDvdQueue::PushQueue()
+{
+    flag &= ~DVD_USED;
+}
 
-INCLUDE_ASM(ErrMemFree__9cDvdQueue);
+void cDvdQueue::ErrMemFree()
+{
+    if (flag & (DVD_ALLOC | DVD_DEBUG_ALLOC | DVD_ALLOC_BACK) && mram) {
+        if (flag & DVD_ALLOC) {
+            Mem_free((void*)mram);
+        } else {
+            Debug_free((void*)mram);
+        }
+    }
+}
 
-INCLUDE_ASM(fileOpen__9cDvdQueue);
+int cDvdQueue::fileOpen()
+{
+    int ret = 1;
 
-INCLUDE_ASM(fileGetLength__9cDvdQueue);
+    if (entry == -1) {
+        ret = 0;
+    } else {
+        DVDFastOpen(entry, &info);
+    }
+    return ret;
+}
 
-INCLUDE_ASM(fileReadAsync__9cDvdQueuePvUiUi);
+int cDvdQueue::fileGetLength()
+{
+    return info.length;
+}
 
-INCLUDE_ASM(fileClose__9cDvdQueue);
+void cDvdQueue::fileReadAsync(void* p, u32 size, u32 offset)
+{
+    size = (size + 0x1F) / 32 * 32;
+    flag |= DVD_FILE_BUSY;
+    info.userData = (volatile u32*)this;
+    DVDReadAsyncPrio(&info, (u8*)p, size, offset, readCallBack, 2);
+}
 
-INCLUDE_ASM(TransRam__9cDvdQueueUiUiUiUiUi);
+int cDvdQueue::fileClose()
+{
+    int ret = 0;
+
+    if (entry != -1) {
+        DVDClose(&info);
+        ret = 1;
+    }
+    return ret;
+}
+
+void cDvdQueue::TransRam(u32 to, u32 direct, u32 src, u32 dst, u32 size)
+{
+    static const TRANS_FUNC_TBL tbl = {
+        { &cDvdQueue::trans2mram, &cDvdQueue::trans2mram, &cDvdQueue::trans2aram, &cDvdQueue::trans2aram }
+    };
+    TRANS_FUNC_TBL func = tbl;
+
+    if (direct) {
+        if (dst) {
+            trans2mram(src, dst, size);
+        }
+    } else if (dst) {
+        (this->*func.func[to])(src, dst, size);
+    }
+}
 
 INCLUDE_ASM(func_001B4C20);
 
-INCLUDE_ASM(DmaTransReq__5cAramUiUiUiUiUc);
+/* Returns the number of the request, or -1. */
+int cAram::DmaTransReq(u32 type, u32 src, u32 dst, u32 size, u8 sync)
+{
+    u32 no;
+    cAramQueue* q = pullAramQueue(no);
 
-INCLUDE_ASM(pullAramQueue__5cAramRUi);
+    if (q == NULL) {
+        OSReport("No ARAM Queue\n");
+        return -1;
+    }
+    q->type = type;
+    q->src = src;
+    q->dst = dst;
+    q->size = size;
+    if (sync) {
+        now = q;
+        DmaTrans(q, 1);
+    } else {
+        if (wait == NULL) {
+            wait = q;
+        } else {
+            cAramQueue* p = wait;
+            while (p->next) {
+                p = p->next;
+            }
+            p->next = q;
+        }
+        q->next = NULL;
+    }
+    return no;
+}
 
-INCLUDE_ASM(func_001B56C0);
+cAramQueue* cAram::pullAramQueue(u32& no)
+{
+    for (int i = 0; i < ARAM_QUEUE_NUM; i++) {
+        cAramQueue* q = &queue[i];
+        if (q->flag == 0) {
+            memset(q, 0, sizeof(cAramQueue));
+            q->flag |= ARAM_USED;
+            no = i;
+            return q;
+        }
+    }
+    return NULL;
+}
 
-INCLUDE_ASM(DmaTrans__5cAramP10cAramQueueUc);
+static void aramCallBack(u32 arg)
+{
+    ARQRequest* request = (ARQRequest*)arg;
+    cAramQueue* q = (cAramQueue*)request->owner;
 
-INCLUDE_ASM(TransCheck__5cArami);
+    q->flag |= ARAM_END;
+    Aram.now = NULL;
+}
 
-INCLUDE_ASM(DmaCancel__5cArami);
+void cAram::DmaTrans(cAramQueue* q, u8 sync)
+{
+    q->size = (q->size + 0x1F) / 32 * 32;
+    DCFlushRange((void*)(q->type == 0 ? q->src : q->dst), q->size);
+    ARQPostRequest(&arq, (u32)q, q->type, 1, q->src, q->dst, q->size, aramCallBack);
+    if (sync & 1) {
+        do {
+        } while (!(q->flag & ARAM_END));
+        q->flag = 0;
+    }
+}
 
-INCLUDE_ASM(DmaCancelAll__5cAram);
+int cAram::TransCheck(int no)
+{
+    cAramQueue* q = &queue[no];
 
-INCLUDE_ASM(Init__4cDvd);
+    if (q->flag == 0 || q->flag & ARAM_END) {
+        q->flag = 0;
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM(DvdReadProc__Fv);
+int cAram::DmaCancel(int no)
+{
+    int ret = 0;
 
-INCLUDE_ASM(ReadProc__4cDvd);
+    if (now == &queue[no]) {
+        while (!TransCheck(no)) {
+        }
+        ret = 1;
+    } else if (wait) {
+        for (cAramQueue* p = wait; p->next; p = p->next) {
+            if (p->next == &queue[no]) {
+                p->next = p->next->next;
+                queue[no].clear();
+                ret = 1;
+                break;
+            }
+        }
+    }
+    return ret;
+}
 
-INCLUDE_ASM(readProcMain__4cDvdP9cDvdQueue);
+void cAram::DmaCancelAll()
+{
+    if (now) {
+        for (int i = 0; i < ARAM_QUEUE_NUM; i++) {
+            if (now == &queue[i]) {
+                while (!TransCheck(i)) {
+                }
+                break;
+            }
+        }
+    }
+    while (wait) {
+        wait->flag = 0;
+        wait = wait->next;
+    }
+    ARQFlushQueue();
+}
 
-INCLUDE_ASM(ReadNblk2Blk__4cDvdi);
+void cDvd::Init()
+{
+    DVDLoadPartition();
+    FileTblExistCheck();
+    memset(this, 0, sizeof(cDvd));
+    memset(&Aram, 0, sizeof(cAram));
+    next_id = 1;
+}
 
-INCLUDE_ASM(FileTblExistCheck__4cDvd);
+void DvdReadProc()
+{
+    Dvd.ReadProc();
+}
 
-INCLUDE_ASM(FileExistCheck__4cDvdPCcPUi);
+/* The task that reads one file. */
+void cDvd::ReadProc()
+{
+    cDvdQueue* q = now;
 
-INCLUDE_ASM(FileExistCheck__4cDvdiPUi);
+    readProcMain(q);
+    now = NULL;
+    bool block = q->ckFlag(DVD_BLOCK);
+    bool interrupt = q->ckFlag(DVD_INTERRUPT);
+    if (q->flag & DVD_FORGET) {
+        q->PushQueue();
+    } else {
+        q->flag |= DVD_LEAVE;
+    }
+    if (!block) {
+        if (interrupt == true) {
+            iTaskExit();
+        } else {
+            TaskExit();
+        }
+    }
+}
 
-INCLUDE_ASM(ReadReq__4cDvd);
+void cDvd::readProcMain(cDvdQueue* q)
+{
+    while (q->Read() == 1) {
+        if (!(q->flag & DVD_BLOCK)) {
+            if (!(q->flag & DVD_INTERRUPT)) {
+                TaskSleep(1);
+            }
+        } else {
+            ErrCheck(-1, 0);
+            systemResetCheck();
+        }
+    }
+}
 
-INCLUDE_ASM(blockRead__4cDvdP9cDvdQueue);
+/* Waits for a file that was to be read in the background. */
+void cDvd::ReadNblk2Blk(int id)
+{
+    cDvdQueue* q = getQueuePtr(id);
 
-INCLUDE_ASM(Watcher__4cDvd);
+    if (q) {
+        switch (q->getResult()) {
+        case 1:
+            q->flag |= DVD_BLOCK;
+            if (q->ckFlag(DVD_INTERRUPT) == true) {
+                iTaskKill();
+            } else {
+                TaskKill(5);
+            }
+            readProcMain(q);
+            q->flag |= DVD_LEAVE;
+            now = NULL;
+            break;
+        case 0:
+            q->flag |= DVD_BLOCK;
+            if (q == now) {
+                now = NULL;
+                if (q->flag & DVD_INTERRUPT) {
+                    iTaskKill();
+                } else {
+                    TaskKill(5);
+                }
+            } else {
+                if (q == wait) {
+                    wait = q->next;
+                } else {
+                    cDvdQueue* p = wait;
+                    cDvdQueue* next = q->next;
+                    for (;;) {
+                        if (p->next == q) {
+                            p->next = next;
+                            break;
+                        }
+                        p = p->next;
+                    }
+                }
+            }
+            blockRead(q);
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM(func_001B6030);
+void cDvd::FileTblExistCheck()
+{
+}
 
-INCLUDE_ASM(ReadCancel__4cDvdiUi);
+int cDvd::FileExistCheck(const char* name, u32* size)
+{
+    int no;
 
-INCLUDE_ASM(ReadCancelAll__4cDvd);
+    if (SYS_CK(SYSTEM_FLAG_0E)) {
+        no = -1;
+    } else {
+        no = DVDConvertPathToEntrynum(name);
+        if (size && no != -1) {
+            *size = DVDGetSize(no);
+        }
+    }
+    return no;
+}
 
-INCLUDE_ASM(pullReadQueue__4cDvd);
+int cDvd::FileExistCheck(int no, u32* size)
+{
+    if (SYS_CK(SYSTEM_FLAG_0E)) {
+        no = -1;
+    } else if (size && no != -1) {
+        *size = DVDGetSize(no);
+    }
+    return no;
+}
 
-INCLUDE_ASM(ReadCheck__4cDvdiPUiN22);
+int cDvd::ReadReq()
+{
+    cDvdQueue* q = pullReadQueue();
 
-INCLUDE_ASM(ReadCheck__4cDvdiP12DVD_READINFO);
+    int ret = -2;
+    if (q) {
+        q->Initialize();
+        if (!(q->flag & DVD_BLOCK)) {
+            ret = q->LinkQueue();
+        } else {
+            int id = q->id;
+            blockRead(q);
+            ret = id;
+        }
+    }
+    return ret;
+}
+
+/* Reads a file at once, also when another one is being read. */
+void cDvd::blockRead(cDvdQueue* q)
+{
+    cDvdQueue* old = NULL;
+
+    if (now) {
+        while (now->ckFlag(DVD_READING) == true) {
+            now->Read();
+            if (!(now->flag & DVD_BLOCK)) {
+                DVDReadExec();
+            }
+        }
+        old = now;
+        blkWorkBak = blkWork;
+        blkPtrBak = blkPtr;
+    }
+    now = q;
+    ReadProc();
+    if (old) {
+        now = old;
+        blkWork = blkWorkBak;
+        blkPtr = blkPtrBak;
+    }
+}
+
+void cDvd::Watcher()
+{
+    DVDDispSerial();
+    if (now == NULL && wait) {
+        bool start;
+        if (wait->flag & DVD_INTERRUPT) {
+            start = iTaskExec((void*)DvdReadProc) != NULL;
+        } else {
+            start = TaskExec(5, (void*)DvdReadProc, NULL) != NULL;
+        }
+        if (start) {
+            now = wait;
+            wait = now->next;
+        }
+    }
+    if (Aram.now == NULL && Aram.wait) {
+        Aram.now = Aram.wait;
+        Aram.wait = Aram.wait->next;
+        Aram.DmaTrans(Aram.now, 0);
+    }
+    ErrCheck(-1, 0);
+}
+
+static void cancelCallBack(s32 result, DVDFileInfo* info)
+{
+    cDvdQueue* q = (cDvdQueue*)info->userData;
+
+    q->flag |= DVD_CANCEL;
+    q->flag &= ~DVD_READING;
+}
+
+int cDvd::ReadCancel(int id, u32 mode)
+{
+    int ret = 0;
+    cDvdQueue* q = getQueuePtr(id);
+
+    if (q == NULL) {
+        ret = -2;
+    } else if ((q->flag & DVD_RESULT) == 0) {
+        if (q == now) {
+            q->flag |= DVD_CANCEL;
+            if (mode == 0x40) {
+                q->flag |= DVD_FORGET;
+            }
+            q->r_no_0 = 3;
+        } else {
+            removeWait(q);
+            if (mode == 0x40) {
+                q->PushQueue();
+            } else {
+                q->setResult(DVD_RESULT_CANCEL);
+            }
+        }
+        ret = 0;
+    } else if (q->getResult() == 1) {
+        if (mode == 0x40) {
+            q->flag |= DVD_FORGET;
+        }
+        q->info.userData = (volatile u32*)q;
+        DVDCancelAsync(&q->info, cancelCallBack);
+        q->r_no_0 = 2;
+    } else if (q->getResult() == 2) {
+        if (mode == 0x40) {
+            q->PushQueue();
+        }
+    } else {
+        ret = -1;
+    }
+    return ret;
+}
+
+void cDvd::ReadCancelAll()
+{
+    if (now) {
+        now->info.userData = (volatile u32*)now;
+        DVDCancelAsync(&now->info, cancelCallBack);
+        if (CheckMainThread()) {
+            while (!(now->flag & DVD_CANCEL)) {
+                TaskScheduler();
+            }
+        } else {
+            while (!(now->flag & DVD_CANCEL)) {
+                TaskSleep(1);
+            }
+        }
+        DVDClose(&now->info);
+        if (now->flag & DVD_INTERRUPT) {
+            iTaskKill();
+        } else {
+            TaskKill(5);
+        }
+    }
+    memset(queue, 0, sizeof(queue));
+    now = NULL;
+    wait = NULL;
+}
+
+cDvdQueue* cDvd::pullReadQueue()
+{
+    for (int i = 0; i < DVD_QUEUE_NUM; i++) {
+        cDvdQueue* q = &queue[i];
+        if (q->isEmpty()) {
+            memset(q, 0, sizeof(cDvdQueue));
+            q->flag |= DVD_USED;
+            q->id = next_id++;
+            if (next_id == 0) {
+                next_id = 1;
+            }
+            return q;
+        }
+    }
+    return NULL;
+}
+
+int cDvd::ReadCheck(int id, u32* mram_size, u32* aram_size, u32* addr)
+{
+    DVD_READINFO info;
+    int ret = readCheckMain(id, &info);
+
+    if (ret == 1) {
+        if (mram_size) {
+            *mram_size = info.mram_size;
+        }
+        if (aram_size) {
+            *aram_size = info.aram_size;
+        }
+        if (addr) {
+            *addr = info.addr[0];
+        }
+    }
+    return ret;
+}
+
+int cDvd::ReadCheck(int id, DVD_READINFO* info)
+{
+    return readCheckMain(id, info);
+}
 
 INCLUDE_ASM(readCheckMain__4cDvdiP12DVD_READINFO);
 
-INCLUDE_ASM(getQueuePtr__4cDvdUc);
+cDvdQueue* cDvd::getQueuePtr(u8 id)
+{
+    for (int i = 0; i < DVD_QUEUE_NUM; i++) {
+        if (queue[i].id == id) {
+            return &queue[i];
+        }
+    }
+    return NULL;
+}
 
 INCLUDE_ASM(ErrCheck__4cDvdiUi);
 
@@ -105,8 +869,27 @@ INCLUDE_ASM(func_001B6C60);
 
 INCLUDE_ASM(func_001B6D28);
 
-INCLUDE_ASM(GetDiscNo__4cDvd);
+int cDvd::GetDiscNo()
+{
+    return 0;
+}
 
-INCLUDE_ASM(RomFontSetting__Fv);
+void RomFontSetting()
+{
+    if (OSGetFontEncode() == 1) {
+        pG->field_0x0c = 0x1ED3100;
+    } else {
+        pG->field_0x0c = 0x1FD3EE0;
+    }
+    OSInitFont((void*)pG->field_0x0c);
+}
 
-INCLUDE_ASM(DvdQueueIsEmpty__Fv);
+int DvdQueueIsEmpty()
+{
+    for (int i = 0; i < DVD_QUEUE_NUM; i++) {
+        if (!Dvd.queue[i].isEmpty()) {
+            return 0;
+        }
+    }
+    return 1;
+}

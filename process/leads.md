@@ -124,7 +124,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Two saved registers swapped in a function with several ways to the same last `return`: no `goto` and no nesting, but the whole `return getDistance(a, b);` (an inline) in every branch (RouteCkPosToPosDis); two pointers in both halves of a loop: declare both once in front of it (RouteCkGetDist).
 - `sq 0(sp)` of a zero or a copy to 0(sp), then one copy to the target: `*pos = cond ? a : (Vec){ 0.0f, 0.0f, 0.0f };` (RouteCkGetPoint). `Vec a = { x, y, z, 1.0f };` with values from memory is built in a second place and copied by `lq/sq`.
 - `x > ABSF(y)` with the constant first when its `lui` stands in front of the subtraction (route).
-- read: all but 4 functions (3 of them `late load`), tables of files included: `EMD_READ_SET`, `MODULE_DAT` with names, `EmReadModule` / `PlReadModule` / `WepReadModule` in `read.h`; `GetDataExt` returns `u32`; `DVD_READINFO` = 64 addresses, 64 sizes (`dvd.h`); `SceSys` in `sce_sys.h`.
+- read: all but `readEmFile` (parked), tables of files included: `EMD_READ_SET`, `MODULE_DAT` with names, `EmReadModule` / `PlReadModule` / `WepReadModule` in `read.h`; `GetDataExt` returns `u32`; `DVD_READINFO` = 64 addresses, 64 sizes (`dvd.h`); `SceSys` in `sce_sys.h`.
 - `lui %hi(X+0x82); lhu %lo(X+0x82)`, later `addiu a1, -0x82` for a member of a global struct, where ours takes the address of X first: the member is used through a pointer, `u16* flag = &X.flag; if (!(*flag & 2)) ... *flag |= 2;` (ReadWepData).
 - `addiu $v0, $zero, -0x80; and` = the constant is signed: `(int)(x + 0x7F) & ~0x7F`; with a `u32` it is `lui 0xFFFF; ori 0xFF80`.
 - The same constant loaded twice, once into a saved register: the variable is set after the first use, `pG->x = (u32*)ADDR; u32 addr = ADDR;` (ReadPlayerData).
@@ -147,3 +147,9 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - filter0a_bokashi (97.8%, two registers swapped) and FilterInit (only an unused stack slot missing) are parked.
 - `srl v1, v1, 4; addiu v1, v1, -1` in one register (dma_end): `u32 num = (a - b) >> 4; num -= 1;`; `/ 16 - 1` takes a second register.
 - Order of the inline functions at the end of a unit: destructor before `__tf` = the class has no destructor of its own in the source (ADJUSTSCREEN), `__tf` before destructor = it declares one.
+- dvd: classes complete in `dvd.h` (`cDvdQueue`, `cAram`, `cAramQueue`, `cDvd`, `DVD_REQ_WORK`, flags `DVD_...`), 47 of 55 functions. Left: `readMain`, `func_001B4C20`, `ErrCheck`, `func_001B6B18`, `func_001B6C60`, `func_001B6D28` (not started), `LinkQueue`, `readCheckMain` (parked). The lists of parts are `blkPtr` / `blkWork` with a copy `...Bak` each (`blockRead`).
+- `sltu x, zero, x` (or `xori` after the branch's other instructions) instead of a shift of one bit: the bit test is an inline function with the bit as parameter, `bool ckFlag(s32 bit) { return (flag & bit) != 0; }`, and `isEmpty()` calls it: `return !ckFlag(DVD_USED);`.
+- `lw` of a `u16` member and one test of two bits (`andi 0xA; bne 0xA`): two conditions, `x->mode & 8 && x->mode & 2`; the compiler joins them.
+- `Internal compiler error at varasm.c:2449`: a local table of member functions with start values. A `static const` struct with the table and a local copy of it gives the game's code (`cDvdQueue::TransRam`).
+- Endless loop not turned round (test at the top, `b` at the end): `if (p == NULL) { TaskSleep(1); } else { break; }`; with `if (p) break;` it is turned round.
+- `addu v0, no * size, this; addiu v0, 0x28` for `queue[no]`: an inline method of the element, `queue[no].clear();`.

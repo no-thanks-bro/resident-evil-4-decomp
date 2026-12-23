@@ -2,9 +2,9 @@
 #define DVD_H
 
 #include "types.h"
+#include "ps2_dma.h"
+#include "ps2dvd.h"
 
-struct cAramQueue;
-class cDvdQueue;
 
 enum { DVD_BLOCK_NUM = 64 };
 
@@ -12,87 +12,118 @@ enum { DVD_BLOCK_NUM = 64 };
 struct DVD_READINFO {
     u32 addr[DVD_BLOCK_NUM]; /* 0x000 */
     u32 size[DVD_BLOCK_NUM]; /* 0x100 */
-    s32 field_0x200;         /* 0x200 ? */
-    s32 field_0x204;         /* 0x204 ? */
+    u32 mram_size;           /* 0x200 */
+    u32 aram_size;           /* 0x204 */
     u8 field_0x208[8];       /* 0x208 */
 };
 
+/* A request for a transfer between the main memory and the memory of the sound processor */
 struct cAramQueue {
-    s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
-    s32 field_0x08;                  /* 0x08 */
-    s32 field_0x0c;                  /* 0x0C */
-    s32 field_0x10;                  /* 0x10 */
-    cAramQueue* field_0x14;          /* 0x14 */
-    /* size 0x18 or more */
+    volatile u32 flag; /* 0x00: ARAM_... */
+    u32 type;          /* 0x04: 0 = to the sound memory, 1 = back */
+    u32 src;           /* 0x08 */
+    u32 dst;           /* 0x0C */
+    u32 size;          /* 0x10 */
+    cAramQueue* next;  /* 0x14 */
+
+    void clear() { flag = 0; }
 };
 
+enum { ARAM_USED = 1, ARAM_END = 0x4000000 };
+
+/* The arguments of DvdRead */
+struct DVD_REQ_WORK {
+    u32 mram;       /* 0x00 */
+    u32 aram;       /* 0x04 */
+    u16 no;         /* 0x08: number of the file, 0xFFFF = by name */
+    u16 prio;       /* 0x0A */
+    u16 mode;       /* 0x0C: DVD_MODE_... */
+    u32 field_0x10; /* 0x10 */
+    u32 field_0x14; /* 0x14 */
+    char name[32];  /* 0x18 */
+};
+
+extern DVD_REQ_WORK DvdReqWork;
+
+enum {
+    DVD_MODE_BLOCK = 0x1, /* waits until the file is there */
+    DVD_MODE_DEBUG_ALLOC = 0x2,
+    DVD_MODE_ALLOC = 0x4,
+    DVD_MODE_ALLOC_BACK = 0x8,
+    DVD_MODE_INTERRUPT = 0x100
+};
+
+/* cDvdQueue::flag */
+#define DVD_USED 0x1
+#define DVD_ALLOC 0x2
+#define DVD_DEBUG_ALLOC 0x4
+#define DVD_ALLOC_BACK 0x8
+#define DVD_READING 0x20
+#define DVD_INTERRUPT 0x100
+#define DVD_LEAVE 0x800
+#define DVD_RESULT 0x70000
+#define DVD_RESULT_READ 0x10000
+#define DVD_RESULT_OK 0x20000
+#define DVD_RESULT_CANCEL 0x30000
+#define DVD_RESULT_ERROR 0x40000
+#define DVD_CANCEL 0x100000
+#define DVD_ERROR 0x200000
+#define DVD_END 0x400000
+#define DVD_ARAM_BUSY 0x1000000
+#define DVD_FILE_BUSY 0x2000000
+#define DVD_OK 0x4000000
+#define DVD_FORGET 0x20000000  /* nobody asks for the result */
+#define DVD_BLOCK 0x40000000
+
+/* A file that is read or waits for it */
 class cDvdQueue {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    s8 field_0x04;                   /* 0x04 */
-    s8 field_0x05;                   /* 0x05 */
-    u8 field_0x06[0x2e];             /* 0x06 */
-    cDvdQueue* field_0x34;           /* 0x34 */
-    u8 field_0x38[0x4];              /* 0x38 */
-    s32 field_0x3c;                  /* 0x3C ? */
-    u8 field_0x40[0x8];              /* 0x40 */
-    s32 field_0x48;                  /* 0x48 */
-    u16 field_0x4c;                  /* 0x4C ? */
-    u8 field_0x4e;                   /* 0x4E */
-    u8 field_0x4f;                   /* 0x4F */
-    void* field_0x50;                /* 0x50 ? */
-    s32 field_0x54;                  /* 0x54 */
-    s32 field_0x58;                  /* 0x58 */
-    s32 field_0x5c;                  /* 0x5C */
-    s32 field_0x60;                  /* 0x60 */
-    s32 field_0x64;                  /* 0x64 ? */
-    s32 field_0x68;                  /* 0x68 */
-    s32 field_0x6c;                  /* 0x6C ? */
-    s32 field_0x70;                  /* 0x70 ? */
-    s32 field_0x74;                  /* 0x74 ? */
-    s32 field_0x78;                  /* 0x78 */
-    s32 field_0x7c[2];               /* 0x7C ? */
-    s32 field_0x84;                  /* 0x84 ? */
-    u8 field_0x88[0x20];             /* 0x88 */
-    u8 field_0xa8;                   /* 0xA8 */
-    u8 field_0xa9;                   /* 0xA9 */
-    u8 field_0xaa;                   /* 0xAA */
-    s8 field_0xab;                   /* 0xAB */
-    u8 field_0xac[0x20];             /* 0xAC */
-    s32 field_0xcc;                  /* 0xCC ? */
-    u8 field_0xd0[0x4];              /* 0xD0 */
-    s32 field_0xd4;                  /* 0xD4 ? */
-    u8 field_0xd8[0x4];              /* 0xD8 */
-    s32 field_0xdc;                  /* 0xDC ? */
-    u8 field_0xe0[0x4];              /* 0xE0 */
-    s32 field_0xe4;                  /* 0xE4 ? */
-    u8 field_0xe8[0x4];              /* 0xE8 */
-    s32 field_0xec;                  /* 0xEC ? */
-    u8 field_0xf0[0x4];              /* 0xF0 */
-    s32 field_0xf4;                  /* 0xF4 ? */
-    u8 field_0xf8[0x4];              /* 0xF8 */
-    s32 field_0xfc;                  /* 0xFC ? */
-    u8 field_0x100[0x4];             /* 0x100 */
-    u8 field_0x104[6][0x20];         /* 0x104 ?: int first in each */
-    u8 field_0x1c4[0x8];             /* 0x1C4 */
-    s32 field_0x1cc;                 /* 0x1CC ? */
-    u8 field_0x1d0[0x4];             /* 0x1D0 */
-    s32 field_0x1d4;                 /* 0x1D4 ? */
-    u8 field_0x1d8[0x4];             /* 0x1D8 */
-    s32 field_0x1dc;                 /* 0x1DC ? */
-    u8 field_0x1e0[0x4];             /* 0x1E0 */
-    u8 field_0x1e4[7][0x20];         /* 0x1E4 ?: int first in each */
-    u8 field_0x2c4[0x8];             /* 0x2C4 */
-    s32 field_0x2cc;                 /* 0x2CC */
-    s32 field_0x2d0;                 /* 0x2D0 ? */
-    s32 field_0x2d4;                 /* 0x2D4 */
-    u16 field_0x2d8;                 /* 0x2D8 ? */
-    u8 field_0x2da[0x2];             /* 0x2DA */
-    /* size 0x2DC or more */
+    volatile s32 flag;          /* 0x000: DVD_... */
+    s8 r_no_0;                  /* 0x004 */
+    s8 r_no_1;                  /* 0x005 */
+    u8 field_0x06[2];           /* 0x006 */
+    DVDFileInfo info;           /* 0x008 */
+    u32 field_0x44;             /* 0x044 */
+    s32 entry;                  /* 0x048: -1 = no such file */
+    u16 no;                     /* 0x04C */
+    u8 prio;                    /* 0x04E: the lowest is read first */
+    u8 id;                      /* 0x04F */
+    cDvdQueue* next;            /* 0x050 */
+    u32 mram;                   /* 0x054 */
+    u32 aram;                   /* 0x058 */
+    u32 mram_now;               /* 0x05C */
+    u32 aram_now;               /* 0x060 */
+    s32 field_0x64;             /* 0x064 ? */
+    u32 file_size;              /* 0x068 */
+    s32 field_0x6c;             /* 0x06C ? */
+    s32 field_0x70;             /* 0x070 ? */
+    s32 read_size;              /* 0x074: of the last read */
+    s32 field_0x78;             /* 0x078 */
+    s32 field_0x7c[3];          /* 0x07C ? */
+    ARQRequest arq;             /* 0x088 */
+    u8 field_0xa8;              /* 0x0A8 */
+    u8 level;                   /* 0x0A9 */
+    u8 heap;                    /* 0x0AA */
+    s8 error;                   /* 0x0AB */
+    char name[32];              /* 0x0AC */
+    u32 block_addr[DVD_BLOCK_NUM]; /* 0x0CC */
+    u32 block_size[DVD_BLOCK_NUM]; /* 0x1CC */
+    u32 mram_size;              /* 0x2CC: bytes that are in main memory */
+    u32 aram_size;              /* 0x2D0 */
+    bool system_flag;           /* 0x2D4: SYSTEM_FLAG_0E when it was asked for */
+    u16 field_0x2d8;            /* 0x2D8 ? */
 
-    void trans2mram(u32, u32, u32);
-    void trans2aram(u32, u32, u32);
+    bool ckFlag(s32 bit) { return (flag & bit) != 0; }
+    bool isEmpty() { return !ckFlag(DVD_USED); }
+    u32 getResult() { return (u32)(flag & DVD_RESULT) >> 16; }
+    void setResult(s32 result)
+    {
+        flag &= ~DVD_RESULT;
+        flag |= result;
+    }
+
+    void trans2mram(u32 src, u32 dst, u32 size);
+    void trans2aram(u32 src, u32 dst, u32 size);
     void readInit();
     void readMain();
     void readCancelWait();
@@ -104,72 +135,74 @@ public:
     void ErrMemFree();
     int fileOpen();
     int fileGetLength();
-    void fileReadAsync(void*, u32, u32);
+    void fileReadAsync(void* p, u32 size, u32 offset);
     int fileClose();
-    void TransRam(u32, u32, u32, u32, u32);
+    void TransRam(u32 to, u32 direct, u32 src, u32 dst, u32 size);
 };
+
+enum { ARAM_QUEUE_NUM = 16, DVD_QUEUE_NUM = 16 };
 
 class cAram {
 public:
-    cAramQueue* field_0x00;          /* 0x00 */
-    cAramQueue* field_0x04;          /* 0x04 */
-    u8 field_0x08[0x20];             /* 0x08 */
-    s32 field_0x28;                  /* 0x28 */
-    u8 field_0x2c[0x14];             /* 0x2C */
-    s32 field_0x40;                  /* 0x40 ? */
-    u8 field_0x44[0x164];            /* 0x44 */
-    /* size 0x1A8 */
+    cAramQueue* now;                  /* 0x00 */
+    cAramQueue* wait;                 /* 0x04 */
+    ARQRequest arq;                   /* 0x08 */
+    cAramQueue queue[ARAM_QUEUE_NUM]; /* 0x28 */
 
-    int DmaTransReq(u32, u32, u32, u32, u8);
-    cAramQueue* pullAramQueue(u32&);
-    void DmaTrans(cAramQueue*, u8);
-    int TransCheck(int);
-    int DmaCancel(int);
+    int DmaTransReq(u32 type, u32 src, u32 dst, u32 size, u8 sync);
+    cAramQueue* pullAramQueue(u32& no);
+    void DmaTrans(cAramQueue* q, u8 sync);
+    int TransCheck(int no);
+    int DmaCancel(int no);
     void DmaCancelAll();
 };
 
 class cDvd {
 public:
-    u8 field_0x00[0x4];              /* 0x00 */
-    cDvdQueue* field_0x04;           /* 0x04 */
-    cDvdQueue* field_0x08;           /* 0x08 */
-    s32 field_0x0c;                  /* 0x0C ? */
-    u8 field_0x10[0x4b];             /* 0x10 */
-    u8 field_0x5b;                   /* 0x5B */
-    u8 field_0x5c[0x28c];            /* 0x5C */
-    s32 field_0x2e8;                 /* 0x2E8 ? */
-    u8 field_0x2ec[0x4b];            /* 0x2EC */
-    u8 field_0x337[14][0x2dc];       /* 0x337 ?: u8 first in each */
-    u8 field_0x2b3f[0x291];          /* 0x2B3F */
-    s32 field_0x2dd0;                /* 0x2DD0 ? */
-    u8 field_0x2dd4;                 /* 0x2DD4 */
-    u8 field_0x2dd5[0x3];            /* 0x2DD5 */
-    s32 field_0x2dd8;                /* 0x2DD8 ? */
-    /* size 0x2DDC */
+    u32 field_0x00;                 /* 0x0000 */
+    cDvdQueue* now;                 /* 0x0004 */
+    cDvdQueue* wait;                /* 0x0008 */
+    cDvdQueue queue[DVD_QUEUE_NUM]; /* 0x000C */
+    u32 field_0x2dcc;               /* 0x2DCC */
+    s32 field_0x2dd0;               /* 0x2DD0 ? */
+    u8 next_id;                     /* 0x2DD4: never 0 */
+    u8 field_0x2dd5[3];             /* 0x2DD5 */
+    s32 field_0x2dd8;               /* 0x2DD8 ? */
+
+    void removeWait(cDvdQueue* q)
+    {
+        if (q == wait) {
+            wait = q->next;
+        } else {
+            cDvdQueue* p = wait;
+            cDvdQueue* next = q->next;
+            while (p->next != q) {
+                p = p->next;
+            }
+            p->next = next;
+        }
+    }
 
     void Init();
     void ReadProc();
-    void readProcMain(cDvdQueue*);
-    void ReadNblk2Blk(int);
+    void readProcMain(cDvdQueue* q);
+    void ReadNblk2Blk(int id);
     void FileTblExistCheck();
-    int FileExistCheck(const char*, u32*);
-    int FileExistCheck(int, u32*);
+    int FileExistCheck(const char* name, u32* size);
+    int FileExistCheck(int no, u32* size);
     int ReadReq();
-    void blockRead(cDvdQueue*);
+    void blockRead(cDvdQueue* q);
     void Watcher();
-    int ReadCancel(int, u32);
+    int ReadCancel(int id, u32 mode);
     void ReadCancelAll();
     cDvdQueue* pullReadQueue();
-    int ReadCheck(int, u32*, u32*, u32*);
-    int ReadCheck(int, DVD_READINFO*);
-    int readCheckMain(int, DVD_READINFO*);
-    cDvdQueue* getQueuePtr(u8);
+    int ReadCheck(int id, u32* mram_size, u32* aram_size, u32* addr);
+    int ReadCheck(int id, DVD_READINFO* info);
+    int readCheckMain(int id, DVD_READINFO* info);
+    cDvdQueue* getQueuePtr(u8 id);
     int ErrCheck(int, u32);
     int GetDiscNo();
 };
-
-extern cDvd Dvd;
-extern cAram Aram;
 
 int DvdRead(u16, u32, u32, u32, u32, u32, char*, short);
 int DvdReadN(const char*, u32, u32, u32, u32, u32, char*, short);

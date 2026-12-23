@@ -1049,7 +1049,51 @@ found:
     return 1;
 }
 
-INCLUDE_ASM(ReadAreaData__Fv);
+void ReadAreaData()
+{
+    char name[0x40];
+    char low[0x20];
+    int no;
+    int req;
+
+    sprintf(name, "st%x/r%03x.dat", pG->stage, pG->room_no);
+    if (SYS_CK(SYSTEM_FLAG_06)) {
+        SYS_OFF(SYSTEM_FLAG_06);
+    } else {
+        StopwatchStart();
+        if (SCF_CK(SCENARIO_FLAG_36) && (pG->room_no == 0x331 || pG->room_no == 0x333)) {
+            sprintf(low, "ST%x\\R%03x.DAT", pG->stage, pG->room_no);
+            no = 0x1202;
+            for (;;) {
+                if (!(no & 0xFFF)) {
+                    no = DVDNameToIndex(0, name);
+                    break;
+                }
+                if (strcmp(low, DVDIndexToName(no)) == 0) {
+                    break;
+                }
+                no--;
+            }
+        } else {
+            no = DVDNameToIndex(0, name);
+        }
+        if (isSndFile(no)) {
+            req = DvdRead(no - 1, 0, 0, 0, 0, 0x8100, SOURCE_FILE, 385);
+            while (Dvd.ReadCheck(req, NULL, NULL, NULL) != 1) {
+                TaskSleep(1);
+            }
+        }
+        req = DvdRead(no, 0, 0, 0, 0, 0x104, SOURCE_FILE, 392);
+        while (Dvd.ReadCheck(req, NULL, NULL, (u32*)&pG->room_data) != 1) {
+            TaskSleep(1);
+        }
+        StopwatchStop(NULL);
+    }
+    pG->route = (ROUTE_DATA*)GetDataExt(pG->room_data, "RTP", 0);
+    pG->field_0x7e08 = (u32*)GetDataExt(pG->room_data, "MDT", 0);
+    pG->field_0x7e1c = (u32*)GetDataExt(pG->room_data, "OSD", 0);
+    pG->emi = (EMI_DATA*)GetDataExt(pG->room_data, "EMI", 0);
+}
 
 void CoreDataRead()
 {
@@ -1064,7 +1108,16 @@ void CoreDataRead()
     PS2TEX::Assign((TEXPalette*)(pG->field_0x50[4] + (u32)pG->field_0x50));
 }
 
-INCLUDE_ASM(OptionDataRead__Fv);
+void OptionDataRead()
+{
+    DVD_READINFO info;
+    int file[12] = { 0x8E9, 0x568, 0x568, 0x692, 0x637, 0x5C3, 0x6ED, 0x568, 0x568 }; /* for each language */
+    int req;
+
+    pG->field_0x54 = (u32*)OPTION_DATA_ADDR;
+    req = DvdRead(file[pSys->field_0x08], OPTION_DATA_ADDR, 0, 0, 0, 1, SOURCE_FILE, 527);
+    Dvd.ReadCheck(req, &info);
+}
 
 void InitModule(MODULE_DAT* p)
 {
@@ -1171,7 +1224,16 @@ static u8 getEmNo(u8 no)
     return no;
 }
 
-INCLUDE_ASM(EmReadSearch__FUcPvUi);
+u32* EmReadSearch(u8 no, void* addr, u32 size)
+{
+    no = getEmNo(no);
+    MODULE_DAT* p = SearchEmModule(no);
+    if (p) {
+        EmInitFunc = p->init;
+        return p->data;
+    }
+    return readEm(no, addr, size);
+}
 
 MODULE_DAT* SearchEmModule(u8 no)
 {

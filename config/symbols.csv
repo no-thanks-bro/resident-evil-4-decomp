@@ -270,3 +270,12 @@ main,0x3ce178,Light_area_file
 main,0x282c78,clothTrans__FPv
 main,0x150ab8,LaserMarkSet__FP6tagVecT0
 main,0x150e70,DrawLine3d__FPC6tagVecT0PA3_fUiUi
+main,0x31e6d8,ReadFunc
+main,0x1b3640,transCallBack__FUi
+main,0x1b36f0,readCallBack__FiP11DVDFileInfo
+main,0x1b56c0,aramCallBack__FUi
+main,0x1b6030,cancelCallBack__FiP11DVDFileInfo
+main,0x41f0c0,blkPtr
+main,0x41f0c8,blkPtrBak
+main,0x41f100,blkWork
+main,0x41f900,blkWorkBak
