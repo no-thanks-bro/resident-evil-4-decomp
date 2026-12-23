@@ -1,3 +1,4 @@
+/* Room 11d: a yard with buildings: the hiding place, the man with the item, enemies that patrol */
 #include "new.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -35,6 +36,27 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R11D_SAVE_FLAG {
+    RSF_EM_TASK_STARTED = 0,
+    RSF_HIDE_CUT_SEEN = 1,           /* the first of the two views from the hiding place */
+    RSF_START_DONE = 2,
+    RSF_SCENE_DONE = 3,
+    RSF_ITEM_TAKEN = 4,
+    RSF_SECOND_EM_SEEN = 5,
+    RSF_PATROL_SET = 6,
+    RSF_YARD_SET = 7,
+    RSF_RESERVE_SET = 8,
+    RSF_GOTO_DONE = 9
+};
+
+/* What holds until the player leaves. */
+enum R11D_ROOM_FLAG {
+    RMF_ITEM_EM_SET = 0,
+    RMF_SECOND_EM_SET = 1,
+    RMF_SCENE_ON = 2
+};
 
 struct R11D_WORK {
     u8 item_core;                    /* 0x000: the effects of what the enemy carries */
@@ -135,7 +157,7 @@ void R11dInit()
     EstSet(pPL, -1, NULL, NULL, 1, 0, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
     EmReadSearch(GetEmIdFromList(0xE6), NULL, 0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_TASK_STARTED)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)emTask, NULL, 1);
     } else {
         SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -149,13 +171,13 @@ void R11dInit()
     SceAtDataSet_hide(3, (void*)hideFunc0);
     SceAtDataSet_hide(4, (void*)hideFunc1);
     SceAtDataSet_hide(5, (void*)hideFunc2);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_SCENE_DONE)) {
         SmdGetObjPtr(0x1A)->be_flag &= ~BE_TRANS;
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     } else {
@@ -174,13 +196,13 @@ void R11dInit()
     if (getRoomEtcLadder(1, &ladder, 1)) {
         ladder->setCamera(12);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_PATROL_SET)) {
         SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)patrolTask, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_YARD_SET)) {
         SceAtDataSet_exec(0x17, SCE_LEVEL_ANY, 0, (void*)yardTask, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_GOTO_DONE)) {
         SceAtDataSet_exec(0x19, SCE_LEVEL_ANY, 0, (void*)gotoTask, NULL, 1);
     }
     pWork->em_dc.setEm(0xDC, -1, false, true, true);
@@ -200,7 +222,7 @@ static void patrolTask()
 {
     Vec pos[2];
 
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_PATROL_SET);
     pWork->em_df.destroy();
     pWork->em_e0.destroy();
     pWork->em_e1.destroy();
@@ -232,7 +254,7 @@ static void patrolTask()
 
 static void yardTask()
 {
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_YARD_SET);
     pWork->em_ed.setPtr(0xED, -1, false);
     pWork->em_f2.setPtr(0xF2, -1, false);
     pWork->em_f4.setPtr(0xF4, -1, false);
@@ -250,9 +272,9 @@ static void reserveTask()
 {
     SceSleep(2);
     for (;;) {
-        if (!RSF_CK(pG->room_no, 8) && Flg_ck(pG->loop_flag, 0) && (!pWork->em_df.isActive() || !pWork->em_e0.isActive() || !pWork->em_e1.isActive() || !pWork->em_e3.isActive() || !pWork->em_e4.isActive())) {
+        if (!RSF_CK(pG->room_no, RSF_RESERVE_SET) && Flg_ck(pG->loop_flag, 0) && (!pWork->em_df.isActive() || !pWork->em_e0.isActive() || !pWork->em_e1.isActive() || !pWork->em_e3.isActive() || !pWork->em_e4.isActive())) {
             pWork->em_e5.setEm(0xE5, -1, false, true, true);
-            RSF_ON(pG->room_no, 8);
+            RSF_ON(pG->room_no, RSF_RESERVE_SET);
         }
         SceSleep(1);
     }
@@ -260,7 +282,7 @@ static void reserveTask()
 
 static void gotoTask()
 {
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_GOTO_DONE);
     Vec pos[3] = { { 5440.0f, 3200.0f, -2220.0f }, { 10960.0f, 3200.0f, -10500.0f }, { -1840.0f, 3200.0f, -15170.0f } };
     pWork->em_ed.setPtr(0xED, -1, false);
     pWork->em_f2.setPtr(0xF2, -1, false);
@@ -315,7 +337,7 @@ static void itemTask()
     while (SceAtItemFlgCk(0x80) == 0) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_ITEM_TAKEN);
     pWork->item_model->be_flag &= ~INFO_BE_TRANS;
     EffectEspDelete(0, pWork->item_core, NULL, NULL);
     EffectEspgenDelete(0, pWork->item_core, NULL);
@@ -326,7 +348,7 @@ static void itemTask()
 static void setItemEm()
 {
     pWork->item_em.setEm(0xE6, -1, false, true, true);
-    RMF_ON(0);
+    RMF_ON(RMF_ITEM_EM_SET);
     if (pWork->item_em.isAlive() == 1) {
         Vec pos = { 0.0f, -2.0f, 180.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
@@ -351,11 +373,11 @@ static void setSecondEm()
             em->setR11DMotion(DataAdr(pG->room_data, 35));
         }
     }
-    RMF_ON(1);
+    RMF_ON(RMF_SECOND_EM_SET);
     SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
     SmdGetObjPtr(0x1A)->be_flag |= BE_TRANS;
-    if (!RSF_CK(pG->room_no, 5)) {
-        RSF_ON(pG->room_no, 5);
+    if (!RSF_CK(pG->room_no, RSF_SECOND_EM_SEEN)) {
+        RSF_ON(pG->room_no, RSF_SECOND_EM_SEEN);
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 0, NULL, NULL);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 8, 1, 0, NULL, NULL);
@@ -374,7 +396,7 @@ static void sceneEnd()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_46);
-    RMF_OFF(2);
+    RMF_OFF(RMF_SCENE_ON);
     /* The ones that were there go, others come */
     u32 old_no[11] = { 0xDD, 0xDF, 0xE0, 0xE1, 0xE2, 0xE3, 0xE4, 0xE5, 0xE7, 0xE8, 0xF5 };
     u32 new_no[3] = { 0xED, 0xF2, 0xF4 };
@@ -402,8 +424,8 @@ static void sceneEnd()
 
 static void sceneTask()
 {
-    RSF_ON(pG->room_no, 3);
-    RMF_ON(2);
+    RSF_ON(pG->room_no, RSF_SCENE_DONE);
+    RMF_ON(RMF_SCENE_ON);
     pWork->str_id = SndStrReq(1, 8, 0x80000001, 0, 0, 0.0f);
     while (PlGetStatus() & 0x80000) {
         SceSleep(1);
@@ -456,10 +478,10 @@ static void sceneTask()
 
 static void setSceneEm()
 {
-    if (!RSF_CK(pG->room_no, 4) && !RMF_CK(0)) {
+    if (!RSF_CK(pG->room_no, RSF_ITEM_TAKEN) && !RMF_CK(RMF_ITEM_EM_SET)) {
         setItemEm();
     }
-    if (!RMF_CK(1)) {
+    if (!RMF_CK(RMF_SECOND_EM_SET)) {
         setSecondEm();
     }
 }
@@ -481,7 +503,7 @@ static void startEnd()
 static void startTask()
 {
     SceSleep(1);
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     pWork->str_id = SndStrReq(0, 0x16, 0x80000003, 0, 0, 0.0f);
     SceSetEventCancel(true, (void*)startEnd, NULL, -1, true);
     SceEventStart(true);
@@ -534,13 +556,13 @@ static void moveLid(int step, int smd_no)
 static void hideFunc0(int step)
 {
     if (step == 0) {
-        if (!RSF_CK(pG->room_no, 1)) {
-            RSF_ON(pG->room_no, 1);
+        if (!RSF_CK(pG->room_no, RSF_HIDE_CUT_SEEN)) {
+            RSF_ON(pG->room_no, RSF_HIDE_CUT_SEEN);
             SceAtPtr(3)->hide.cut_no = 8;
         } else {
             hide_count++;
             if (hide_count >= 8) {
-                RSF_OFF(pG->room_no, 1);
+                RSF_OFF(pG->room_no, RSF_HIDE_CUT_SEEN);
                 hide_count = 0;
             }
             SceAtPtr(3)->hide.cut_no = 12;
@@ -576,7 +598,7 @@ static void takeTask()
 
 static void emTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EM_TASK_STARTED);
     u8 em_no[10] = { 0xD2, 0xD7, 0xD3, 0xD8, 0xD4, 0xD9, 0xD5, 0xDA, 0xD6, 0xDB };
     int i = 0;
     SceSleep(1);
@@ -603,7 +625,7 @@ static void thunderTask()
     int wait = (u8)(Rnd() % 30) * 5 + 90;
     for (;;) {
         /* not during the scene */
-        while (RMF_CK(2)) {
+        while (RMF_CK(RMF_SCENE_ON)) {
             SceSleep(1);
         }
         if (wait == 0) {

@@ -1,3 +1,4 @@
+/* Room 213: the nest under the ceiling, and the bridge that comes down when its two chains are shot */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -37,6 +38,22 @@
 #include "scr_smd.h"
 #include "sub.h"
 #include "vu0vec.h"
+
+/* What the game remembers of this room. */
+enum R213_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_LEVER_PULLED = 1,
+    RSF_NEST_FALLEN = 2,
+    RSF_CHAIN_CUT_0 = 3,
+    RSF_CHAIN_CUT_1 = 4,
+    RSF_BRIDGE_DOWN = 7,
+    RSF_BRIDGE_HALF = 8,
+    RSF_BOX_OPEN_0 = 9,
+    RSF_BOX_OPEN_1 = 10,
+    RSF_BOX_OPEN_2 = 11,
+    RSF_EM_C3_SET = 12,
+    RSF_EM_CA_SET = 13
+};
 
 enum { R213_EM_NUM = 9, R213_SAT_MAX = 3, R213_CHAIN_NUM = 2, R213_CHAIN_PARTS = 18 };
 
@@ -141,7 +158,7 @@ void R213Init()
     if (getRoomEtcDoor(0x22, &door0, 1) && getRoomEtcDoor(0x23, &door1, 1)) {
         door0->setDoor(door1);
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         EmReadSearch(GetEmIdFromList(0xC4), NULL, 0);
         SceAtSetEnable(2, true);
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
@@ -150,9 +167,9 @@ void R213Init()
         SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     nestInit();
-    SceSetItemEvent(0xA, 0x81, 9, 9, (void*)boxFirst, (void*)boxOpen, (void*)0x81, false);
-    SceSetItemEvent(0xB, 0x84, 10, 12, (void*)boxFirst, (void*)boxOpen, (void*)0x84, false);
-    SceSetItemEvent(0xC, 0x90, 11, 13, (void*)boxFirst, (void*)boxOpen, (void*)0x90, false);
+    SceSetItemEvent(0xA, 0x81, RSF_BOX_OPEN_0, 9, (void*)boxFirst, (void*)boxOpen, (void*)0x81, false);
+    SceSetItemEvent(0xB, 0x84, RSF_BOX_OPEN_1, 12, (void*)boxFirst, (void*)boxOpen, (void*)0x84, false);
+    SceSetItemEvent(0xC, 0x90, RSF_BOX_OPEN_2, 13, (void*)boxFirst, (void*)boxOpen, (void*)0x90, false);
     bridgeInit();
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SetSstAddAreaFlag(0x800);
@@ -194,7 +211,7 @@ static void nestInit()
     TEXBLEND_TBL* tbl = &tex_blend;
 
     pWork->tex_render = NULL;
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_NEST_FALLEN)) {
         nestClear();
         return;
     }
@@ -275,7 +292,7 @@ static void nestTask()
         nest1->sca.x = 1.0f + Vu0Sinf(x) * nest_size_x;
         nest1->sca.y = 1.0f + Vu0Cosf(y) * nest_size_y;
         nest1->sca.z = 1.0f + Vu0Sinf(z) * nest_size_z;
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_NEST_FALLEN)) {
             cEmHit* hit = pWork->hit[0];
 
             if (hit && hit->ckStatus() == 1) {
@@ -352,10 +369,10 @@ static void nestClear()
 
 static void nestFall()
 {
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_NEST_FALLEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_NEST_FALLEN);
     SceEventStart(true);
     cEmHit* hit = pWork->hit[0];
     if (hit) {
@@ -396,7 +413,7 @@ static void enemyTask()
     pWork->em[4].setPtr(0xC6, -1, false);
     pWork->em[5].setPtr(0xC7, -1, false);
     pWork->em[7].setPtr(0xC9, -1, false);
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_NEST_FALLEN)) {
         if (isEasy() != true) {
             pWork->em[0].setFlag(0x20000000);
             pWork->em[1].setFlag(0x20000000);
@@ -408,14 +425,14 @@ static void enemyTask()
         pWork->em[8].setFlag(0x20000000);
     }
     for (;;) {
-        if (!RSF_CK(pG->room_no, 12) && isEasy() != true && !pWork->em[0].isActive()) {
+        if (!RSF_CK(pG->room_no, RSF_EM_C3_SET) && isEasy() != true && !pWork->em[0].isActive()) {
             pWork->em[1].setPtr(0xC3, -1, false);
-            RSF_ON(pG->room_no, 12);
+            RSF_ON(pG->room_no, RSF_EM_C3_SET);
         }
-        if (!RSF_CK(pG->room_no, 13) && (!pWork->em[2].isActive() || !pWork->em[4].isActive() ||
+        if (!RSF_CK(pG->room_no, RSF_EM_CA_SET) && (!pWork->em[2].isActive() || !pWork->em[4].isActive() ||
                                          !pWork->em[5].isActive() || !pWork->em[7].isActive())) {
             pWork->em[8].setPtr(0xCA, -1, false);
-            RSF_ON(pG->room_no, 13);
+            RSF_ON(pG->room_no, RSF_EM_CA_SET);
         }
         SceSleep(1);
     }
@@ -423,18 +440,18 @@ static void enemyTask()
 
 static void bridgeInit()
 {
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)leverPull, NULL, 1);
         leverSet(false);
     } else {
         leverSet(true);
     }
-    chainInit(0, 0x40, 1, 3);
-    chainInit(1, 0x41, 2, 4);
+    chainInit(0, 0x40, 1, RSF_CHAIN_CUT_0);
+    chainInit(1, 0x41, 2, RSF_CHAIN_CUT_1);
     countCut();
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         SceExec(SCE_TASK_ANY, (void*)bridgeTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
             bridgeSet(BRIDGE_UP);
         } else {
             bridgeSet(BRIDGE_HALF);
@@ -448,10 +465,10 @@ static void chainInit(int no, int obj_no, int hit_no, int flag)
 {
     chainSet(CHAIN_CREATE, no, obj_no, hit_no, flag);
     if (!RSF_CK(pG->room_no, flag)) {
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
             chainSet(CHAIN_TARGET, no, obj_no, hit_no, flag);
         }
-    } else if (!RSF_CK(pG->room_no, 7)) {
+    } else if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         chainSet(CHAIN_CUT, no, obj_no, hit_no, flag);
     } else {
         chainSet(CHAIN_REMOVE, no, obj_no, hit_no, flag);
@@ -472,7 +489,7 @@ static void leverSet(int is_pulled)
 static void bridgeSet(int state)
 {
     if (state == BRIDGE_DOWN) {
-        RSF_ON(pG->room_no, 4);
+        RSF_ON(pG->room_no, RSF_CHAIN_CUT_1);
         if (pWork->sat[1]) {
             pWork->sat[1]->offFlag(4);
         }
@@ -581,7 +598,7 @@ static void chainSet(int kind, int no, int obj_no, int hit_no, int flag)
 /* Waits until the chains are shot; the bridge comes down a little with each one. */
 static void bridgeTask()
 {
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         SceExit();
     }
     for (;;) {
@@ -591,29 +608,29 @@ static void bridgeTask()
         for (int i = 0; i < R213_CHAIN_NUM; i++) {
             is_cut[i] = false;
         }
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_0)) {
             is_cut[0] = true;
         }
-        if (RSF_CK(pG->room_no, 4)) {
+        if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_1)) {
             is_cut[1] = true;
         }
-        chainDamage(0, 0x40, 1, 3);
-        chainDamage(1, 0x41, 2, 4);
+        chainDamage(0, 0x40, 1, RSF_CHAIN_CUT_0);
+        chainDamage(1, 0x41, 2, RSF_CHAIN_CUT_1);
         countCut();
         int cut_num = pWork->cut_num - old_num;
         if (cut_num > 0) {
             int is_right = false;
 
             pWork->ang_next = cut_num * (0.1f * PI / 180.0f) + pWork->ang;
-            if (RSF_CK(pG->room_no, 3) && !is_cut[0]) {
+            if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_0) && !is_cut[0]) {
                 is_right = false;
             }
-            if (RSF_CK(pG->room_no, 4) && !is_cut[1]) {
+            if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_1) && !is_cut[1]) {
                 is_right = true;
             }
             SceExec(SCE_TASK_ANY, (void*)chainCut, (void*)is_right, 0, SCE_PRIORITY_2, NULL);
         }
-        if (RSF_CK(pG->room_no, 3) && RSF_CK(pG->room_no, 4)) {
+        if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_0) && RSF_CK(pG->room_no, RSF_CHAIN_CUT_1)) {
             SceExit();
         }
         SceSleep(1);
@@ -672,8 +689,8 @@ static void bridgeAng(float ang)
             pWork->eat[2]->setCoord(bridge_pos, bridge->ang);
         }
     }
-    chainMove(0, 0x40, 3, ang, false);
-    chainMove(1, 0x41, 4, ang, false);
+    chainMove(0, 0x40, RSF_CHAIN_CUT_0, ang, false);
+    chainMove(1, 0x41, RSF_CHAIN_CUT_1, ang, false);
 }
 
 /* Lets a chain go along with the bridge, and what hangs at its end with the chain. */
@@ -696,7 +713,7 @@ static void chainMove(int no, int obj_no, int flag, float ang, int is_force)
 
             float rate = 0.22f;
             chain->setAng(chain->ang.x, chain->ang.y, bridge->ang.z * rate - PI / 2.0f);
-            if (RSF_CK(pG->room_no, 8)) {
+            if (RSF_CK(pG->room_no, RSF_BRIDGE_HALF)) {
                 cObj* obj = SmdGetObjPtr(obj_no);
 
                 if (obj) {
@@ -753,17 +770,17 @@ static void chainDamage(int no, int obj_no, int hit_no, int flag)
 static void countCut()
 {
     pWork->cut_num = 0;
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_0)) {
         pWork->cut_num++;
     }
-    if (RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_1)) {
         pWork->cut_num++;
     }
 }
 
 static void leverPull()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         SceExit();
     }
     SceEventStart(true);
@@ -775,7 +792,7 @@ static void leverPull()
         SceEventEnd(0);
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_LEVER_PULLED);
     SceAtSetEnable(4, false);
     SceSetEventCancel(true, (void*)leverPullEnd, NULL, -1, true);
     cObj* lever = SmdGetObjPtr(0x1E);
@@ -790,7 +807,7 @@ static void leverPull()
         }
         lever->setAng(PI / 2.0f, lever->ang.y, lever->ang.z);
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         CamCtrl.CutCall(4);
         SceSleep(10);
         cObj* obj = SmdGetObjPtr(0x3B);
@@ -801,7 +818,7 @@ static void leverPull()
         SceSleep(20);
         CamCtrl.CutCall(7);
         SceSleep(10);
-        RSF_ON(pG->room_no, 8);
+        RSF_ON(pG->room_no, RSF_BRIDGE_HALF);
         obj = SmdGetObjPtr(0x40);
         EstSet(NULL, 0xFFFFFFFF, &obj->pos, &obj->ang, 1, 12, 1, 6, NULL, NULL);
         obj = SmdGetObjPtr(0x41);
@@ -820,14 +837,14 @@ static void leverPull()
 static void leverPullEnd()
 {
     leverSet(true);
-    RSF_ON(pG->room_no, 8);
-    if (!RSF_CK(pG->room_no, 3)) {
-        chainSet(CHAIN_TARGET, 0, 0x40, 1, 3);
+    RSF_ON(pG->room_no, RSF_BRIDGE_HALF);
+    if (!RSF_CK(pG->room_no, RSF_CHAIN_CUT_0)) {
+        chainSet(CHAIN_TARGET, 0, 0x40, 1, RSF_CHAIN_CUT_0);
     }
-    if (!RSF_CK(pG->room_no, 4)) {
-        chainSet(CHAIN_TARGET, 1, 0x41, 2, 4);
+    if (!RSF_CK(pG->room_no, RSF_CHAIN_CUT_1)) {
+        chainSet(CHAIN_TARGET, 1, 0x41, 2, RSF_CHAIN_CUT_1);
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         bridgeSet(BRIDGE_HALF);
     }
     EffectEspDelete(1, 6, NULL, NULL);
@@ -860,7 +877,7 @@ static void chainCut(int is_right)
 static void chainCutEnd()
 {
     bridgeSet(BRIDGE_HALF);
-    if (RSF_CK(pG->room_no, 3) && RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_CHAIN_CUT_0) && RSF_CK(pG->room_no, RSF_CHAIN_CUT_1)) {
         SceExec(SCE_TASK_ANY, (void*)bridgeFall, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     CamCtrl.Comeback(0);
@@ -871,10 +888,10 @@ static void chainCutEnd()
 /* Both chains are cut. */
 static void bridgeFall()
 {
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_BRIDGE_DOWN);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)bridgeFallEnd, NULL, -1, true);
     CamCtrl.CutCall(6);
@@ -898,8 +915,8 @@ static void bridgeFallEnd()
     EffectEspDelete(1, 7, NULL, NULL);
     EffectEspgenDelete(1, 7, NULL);
     EffectEfmDelete(1, 7, NULL);
-    chainSet(CHAIN_REMOVE, 0, 0x40, 1, 3);
-    chainSet(CHAIN_REMOVE, 1, 0x41, 2, 4);
+    chainSet(CHAIN_REMOVE, 0, 0x40, 1, RSF_CHAIN_CUT_0);
+    chainSet(CHAIN_REMOVE, 1, 0x41, 2, RSF_CHAIN_CUT_1);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();
@@ -924,10 +941,10 @@ static void strTask()
 
 static void eventTask()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceAtSetEnable(2, false);
     SCF_ON(SCENARIO_FLAG_39);
     SubCharCtrl((SCC_MODE)2, 0);

@@ -1,3 +1,4 @@
+/* Room 11b: the shore in the rain where the boat lands */
 #include "new.h"
 #include "noname.h"
 #include "fade_white.h"
@@ -28,6 +29,18 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R11B_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_EM_SCENE_STARTED = 1,
+    RSF_BOAT_FAR = 2,                /* the boat was left at the other shore */
+    RSF_EM_3E_SET = 3,
+    RSF_EM_3F_SET = 4,
+    RSF_NEXT_EM_SET = 5,             /* both of them */
+    RSF_EM_SCENE_DONE = 6,
+    RSF_SHORE_EM_DEAD = 7            /* one for each of the eight at the shore */
+};
 
 struct R11B_WORK {
     cEm* em[7];                      /* 0x00: of the scene in which they come */
@@ -74,7 +87,7 @@ void R11bInit()
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 2, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)waitTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     EM_LIST* list = &pG->em_list[0x3C];
@@ -91,24 +104,24 @@ void R11bInit()
     } else {
         pWork->boat = EmSetFromList2(0x3C, 0);
         list->set_no = 1;
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_BOAT_FAR)) {
             Vec pos = { 127560.0f, -1300.0f, 149100.0f };
             Vec ang = { 0.0f, 3.089821f, 0.0f };
 
             pWork->boat->setPos(pos);
             pWork->boat->setAng(ang);
-            if (!RSF_CK(pG->room_no, 0)) {
-                RSF_ON(pG->room_no, 0);
+            if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
+                RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
                 SceExec(SCE_TASK_ANY, (void*)evt00Task, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
     }
     if (pG->room_no_old == 0x11A) {
-        RSF_ON(pG->room_no, 1);
-        RSF_ON(pG->room_no, 6);
+        RSF_ON(pG->room_no, RSF_EM_SCENE_STARTED);
+        RSF_ON(pG->room_no, RSF_EM_SCENE_DONE);
         setEmAlive();
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SCENE_STARTED)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emSceneTask, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
     }
@@ -194,7 +207,10 @@ void R11bEmSet()
     SceSleep(2);
     for (;;) {
         int em_no[8] = { 0, 1, 2, 3, 4, 5, 6, 7 };
-        int flag_no[8] = { 7, 8, 9, 10, 11, 12, 13, 14 };
+        int flag_no[8] = {
+            RSF_SHORE_EM_DEAD, RSF_SHORE_EM_DEAD + 1, RSF_SHORE_EM_DEAD + 2, RSF_SHORE_EM_DEAD + 3,
+            RSF_SHORE_EM_DEAD + 4, RSF_SHORE_EM_DEAD + 5, RSF_SHORE_EM_DEAD + 6, RSF_SHORE_EM_DEAD + 7
+        };
 
         for (int i = 0; i < 8; i++) {
             if (!RSF_CK(pG->room_no, flag_no[i])) {
@@ -212,13 +228,14 @@ void R11bEmSet()
                 }
             }
         }
-        if (RSF_CK(pG->room_no, 6) && !RSF_CK(pG->room_no, 5) && Flg_ck(pG->loop_flag, 2) && SceCountEmAlive(0x22, 0x22) < 2) {
-            if (!RSF_CK(pG->room_no, 3)) {
-                RSF_ON(pG->room_no, 3);
+        if (RSF_CK(pG->room_no, RSF_EM_SCENE_DONE) && !RSF_CK(pG->room_no, RSF_NEXT_EM_SET) &&
+            Flg_ck(pG->loop_flag, 2) && SceCountEmAlive(0x22, 0x22) < 2) {
+            if (!RSF_CK(pG->room_no, RSF_EM_3E_SET)) {
+                RSF_ON(pG->room_no, RSF_EM_3E_SET);
                 pWork->em_next[0] = EmSetFromList2(0x3E, 1);
-            } else if (!RSF_CK(pG->room_no, 4)) {
-                RSF_ON(pG->room_no, 4);
-                RSF_ON(pG->room_no, 5);
+            } else if (!RSF_CK(pG->room_no, RSF_EM_3F_SET)) {
+                RSF_ON(pG->room_no, RSF_EM_3F_SET);
+                RSF_ON(pG->room_no, RSF_NEXT_EM_SET);
                 pWork->em_next[1] = EmSetFromList2(0x3F, 1);
             }
         }
@@ -308,7 +325,7 @@ static void emSceneEnd()
     EffectEspDelete(1, 2, NULL, NULL);
     EffectEspgenDelete(1, 2, NULL);
     EffectEfmDelete(1, 2, NULL);
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_EM_SCENE_DONE);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();
@@ -316,8 +333,8 @@ static void emSceneEnd()
 
 static void emSceneTask()
 {
-    if (!RSF_CK(pG->room_no, 1)) {
-        RSF_ON(pG->room_no, 1);
+    if (!RSF_CK(pG->room_no, RSF_EM_SCENE_STARTED)) {
+        RSF_ON(pG->room_no, RSF_EM_SCENE_STARTED);
         pWork->em[0] = EmSetFromList2(0x40, 1);
         pWork->em[1] = EmSetFromList2(0x41, 1);
         pWork->em[2] = EmSetFromList2(0x42, 1);
@@ -391,10 +408,10 @@ static void evt00Task()
 
 static void bgmTask()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SCENE_STARTED)) {
         SceExit();
     }
-    while (!RSF_CK(pG->room_no, 1)) {
+    while (!RSF_CK(pG->room_no, RSF_EM_SCENE_STARTED)) {
         SceSleep(1);
     }
     SndRoomStrStart(1, 0, true);
@@ -436,9 +453,9 @@ static void boatTask()
 
                 ride = false;
                 if (SQ_DIST_XZ(&pos, &far_pos) < SQ_DIST_XZ(&pos, &near_pos)) {
-                    RSF_ON(pG->room_no, 2);
+                    RSF_ON(pG->room_no, RSF_BOAT_FAR);
                 } else {
-                    RSF_OFF(pG->room_no, 2);
+                    RSF_OFF(pG->room_no, RSF_BOAT_FAR);
                 }
             }
         } else if (STA_CK(STATUS_FLAG_2A)) {

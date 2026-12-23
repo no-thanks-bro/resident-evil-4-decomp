@@ -189,7 +189,7 @@ void cObjRobo::R0Init(cObjRobo* obj)
     }
     SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)TaskSwitchBack, obj, 1);
     SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)TaskSwitchFront, obj, 1);
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         wk->mode = ROBO_MODE_WAIT_GONDOLA;
     } else {
         wk->mode = ROBO_MODE_EVENT;
@@ -285,10 +285,10 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
         for (int i = 0; i < 2; i++) {
             obj->SatMove(obj, &pos[i], i);
         }
-        if (wk->hit[13] && wk->hit[13]->ckStatus() == 1 && !RMF_CK(0)) {
+        if (wk->hit[13] && wk->hit[13]->ckStatus() == 1 && !RMF_CK(RMF_LEVER_FRONT_MOVES)) {
             SceExec(SCE_TASK_ANY, (void*)TaskSwitchFront, obj, 0, SCE_PRIORITY_2, NULL);
         }
-        if (wk->hit[12] && wk->hit[12]->ckStatus() == 1 && !RMF_CK(1)) {
+        if (wk->hit[12] && wk->hit[12]->ckStatus() == 1 && !RMF_CK(RMF_LEVER_BACK_MOVES)) {
             SceExec(SCE_TASK_ANY, (void*)TaskSwitchBack, obj, 0, SCE_PRIORITY_2, NULL);
         }
         for (int i = 0; i < ROBO_HIT_NUM; i++) {
@@ -341,7 +341,7 @@ void cObjRobo::R0WaitDoor(cObjRobo* obj)
             EffectEspDelete(1, 3, NULL, NULL);
             EffectEspgenDelete(1, 3, NULL);
             EffectEfmDelete(1, 3, NULL);
-            RMF_ON(15);
+            RMF_ON(RMF_ROBO_AT_DOOR);
             MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 0x5C),
                           (void*)DataAdr(pG->room_data, 0x65), 60, 4, 0);
             Robo_setPos(obj, -55597.9f, obj->pos.y, obj->pos.z);
@@ -372,8 +372,14 @@ void cObjRobo::R0WalkBridge(cObjRobo* obj)
 {
     ROBO_WORK* wk = &obj->wk;
     int smd_no[] = { 0x43, 0x44, 0x4F, 0x50, 0x51, 0x52 };
-    int break_flag[] = { 18, 19, 20, 21, 22, 23 };
-    int fallen_flag[] = { 24, 25, 26, 27, 28, 29 };
+    int break_flag[] = {
+        RMF_BRIDGE_BREAKS, RMF_BRIDGE_BREAKS + 1, RMF_BRIDGE_BREAKS + 2,
+        RMF_BRIDGE_BREAKS + 3, RMF_BRIDGE_BREAKS + 4, RMF_BRIDGE_BREAKS + 5
+    };
+    int fallen_flag[] = {
+        RMF_BRIDGE_FALLEN, RMF_BRIDGE_FALLEN + 1, RMF_BRIDGE_FALLEN + 2,
+        RMF_BRIDGE_FALLEN + 3, RMF_BRIDGE_FALLEN + 4, RMF_BRIDGE_FALLEN + 5
+    };
     int eff_kind[] = { 3, 4, 5, 6, 7, 8 };
     int est_no[] = { 0x17, 0x18, 0x19, 0x1A, 0x1B, 0x1C };
     int num = 6;
@@ -525,16 +531,16 @@ void cObjRobo::TaskSwitchFront(cObjRobo* obj)
     int i;
     cParts* parts = obj->getPartsPtr(ROBO_PARTS_LEVER_FRONT);
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_LEVER_FRONT_MOVES)) {
         SceExit();
     }
-    RMF_ON(0);
+    RMF_ON(RMF_LEVER_FRONT_MOVES);
     SceAtSetEnable(4, false);
     if (parts) {
         SndCall(6, 5, &parts->pos, 0, 0, NULL);
     }
-    if (!RMF_CK(16)) {
-        RMF_ON(16);
+    if (!RMF_CK(RMF_LEVER_FRONT_ON)) {
+        RMF_ON(RMF_LEVER_FRONT_ON);
         for (i = 0; i < time; i++) {
             parts->ang.y = (on - off) * i / time + off;
             SceSleep(1);
@@ -543,7 +549,7 @@ void cObjRobo::TaskSwitchFront(cObjRobo* obj)
         MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 0x61),
                       (void*)DataAdr(pG->room_data, 0x66), 0xF0, 4, 0);
     } else {
-        RMF_OFF(16);
+        RMF_OFF(RMF_LEVER_FRONT_ON);
         for (i = 0; i < time; i++) {
             parts->ang.y = (off - on) * i / time + on;
             SceSleep(1);
@@ -552,10 +558,10 @@ void cObjRobo::TaskSwitchFront(cObjRobo* obj)
         MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 0x62),
                       (void*)DataAdr(pG->room_data, 0x67), 0xF0, 4, 0);
     }
-    RMF_OFF(17);
+    RMF_OFF(RMF_LEVER_BACK_ON);
     obj->getPartsPtr(ROBO_PARTS_LEVER_BACK)->ang.x = 0.0f;
     SceSleep(1);
-    RMF_OFF(0);
+    RMF_OFF(RMF_LEVER_FRONT_MOVES);
     SceAtSetEnable(4, true);
     SceExit();
 }
@@ -568,16 +574,16 @@ void cObjRobo::TaskSwitchBack(cObjRobo* obj)
     int i;
     cParts* parts = obj->getPartsPtr(ROBO_PARTS_LEVER_BACK);
 
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_LEVER_BACK_MOVES)) {
         SceExit();
     }
-    RMF_ON(1);
+    RMF_ON(RMF_LEVER_BACK_MOVES);
     SceAtSetEnable(3, false);
     if (parts) {
         SndCall(6, 5, &parts->pos, 0, 0, NULL);
     }
-    if (!RMF_CK(17)) {
-        RMF_ON(17);
+    if (!RMF_CK(RMF_LEVER_BACK_ON)) {
+        RMF_ON(RMF_LEVER_BACK_ON);
         for (i = 0; i < time; i++) {
             parts->ang.x = (on - off) * i / time + off;
             SceSleep(1);
@@ -586,7 +592,7 @@ void cObjRobo::TaskSwitchBack(cObjRobo* obj)
         MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 0x22),
                       (void*)DataAdr(pG->room_data, 0x45), 0xF0, 4, 0);
     } else {
-        RMF_OFF(17);
+        RMF_OFF(RMF_LEVER_BACK_ON);
         for (i = 0; i < time; i++) {
             parts->ang.x = (off - on) * i / time + on;
             SceSleep(1);
@@ -595,10 +601,10 @@ void cObjRobo::TaskSwitchBack(cObjRobo* obj)
         MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 0x62),
                       (void*)DataAdr(pG->room_data, 0x67), 0xF0, 4, 0);
     }
-    RMF_OFF(16);
+    RMF_OFF(RMF_LEVER_FRONT_ON);
     obj->getPartsPtr(ROBO_PARTS_LEVER_FRONT)->ang.y = 0.0f;
     SceSleep(1);
-    RMF_OFF(1);
+    RMF_OFF(RMF_LEVER_BACK_MOVES);
     SceAtSetEnable(3, true);
     SceExit();
 }
@@ -617,7 +623,7 @@ int cObjRobo::WalkHitCk(cObjRobo* obj)
     if (dist > Robo_step_range) {
         return 0;
     }
-    RMF_ON(32);
+    RMF_ON(RMF_PL_CRUSHED);
     return 1;
 }
 

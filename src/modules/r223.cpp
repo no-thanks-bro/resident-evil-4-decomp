@@ -1,3 +1,4 @@
+/* Room 223: the lift with its lever and button, and the rock that dynamite breaks */
 #include "flag_rsf.h"
 #include "area.h"
 #include "at_check.h"
@@ -25,6 +26,26 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R223_SAVE_FLAG {
+    RSF_LOWER_EM_SET = 0,
+    RSF_JUMP_DOWN_DONE = 1,
+    RSF_EM_D0_SET = 2,
+    RSF_EM_RESET_DONE = 3,
+    RSF_EM_CF_SET = 4,
+    RSF_EM_D5_SET = 5,
+    RSF_LEVER_READY = 6,
+    RSF_LEVER_PULLED_1 = 7,
+    RSF_BUTTON_PUSHED = 8,
+    RSF_LEVER_PULLED_2 = 9,
+    RSF_ROCK_BROKEN = 10             /* or the dynamite lies in front of it */
+};
+
+/* What holds until the player leaves. */
+enum R223_ROOM_FLAG {
+    RMF_ROCK_BREAKS = 0
+};
 
 /* The objects of the scenery */
 enum {
@@ -79,7 +100,7 @@ static void bgmTask();
 void R223Init()
 {
     pWork = (R223_WORK*)mem_calloc(sizeof(R223_WORK), NULL, 0, true, 13, 16);
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_LEVER_READY);
     SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)lookLever, NULL, 1);
     SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)lookButton, NULL, 1);
     SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)lookNothing, NULL, 1);
@@ -103,18 +124,18 @@ void R223Init()
         pWork->em[4].setEm(0xD7, 5, true, true, true);
         pWork->em[22].setEm(0xE1, -1, true, true, true);
     }
-    if (setNextEnemy(1, 4, 3, 16, 0xCF) == true) {
+    if (setNextEnemy(1, RSF_EM_CF_SET, 3, 16, 0xCF) == true) {
         Vec pos;
 
         AreaGetCenterPos(pos, SceAtPtr(0xB)->area);
         pWork->em[16].setGoto(&pos, 7);
     }
     SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED_2)) {
         SceAtSetEnable(0x80, false);
     }
     SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)takeItem, NULL, 1);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_BROKEN)) {
         SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)lookRock, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)rockTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -126,7 +147,7 @@ void R223Init()
         SmdGetObjPtr(OBJ_ROCK)->be_flag &= ~BE_TRANS;
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER_PULLED_1)) {
         float down;
 
         SmdGetObjPtr(OBJ_CORPSE)->setPos(-7794.0f, 4315.0f, -37212.0f);
@@ -135,7 +156,7 @@ void R223Init()
         SmdGetObjPtr(OBJ_CORPSE)->be_flag |= BE_TRANS;
         pWork->fall_obj->be_flag &= ~BE_TRANS;
         pWork->item_obj->setPos(-7935.68f, 4376.0f, -37032.8f);
-        if (RSF_CK(pG->room_no, 9)) {
+        if (RSF_CK(pG->room_no, RSF_LEVER_PULLED_2)) {
             down = 3600.0f;
             EstSet(NULL, -1, NULL, NULL, 1, 0x16, 1, 3, NULL, NULL);
             EstSet(NULL, -1, NULL, NULL, 1, 0x18, 1, 3, NULL, NULL);
@@ -172,12 +193,12 @@ static void rockTask()
 {
     Vec pos = { 125.0f, 450.0f, -32060.0f };
 
-    if (RSF_CK(pG->room_no, 10)) {
+    if (RSF_CK(pG->room_no, RSF_ROCK_BROKEN)) {
         SceExit();
     }
     cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &hit_ang, 1);
     YarareInitCube(hit, 0.0f, 0.0f, 0.0f, 400.0f, 400.0f, 400.0f, 0, 0xC1);
-    while (!RMF_CK(0)) {
+    while (!RMF_CK(RMF_ROCK_BREAKS)) {
         if (hit->ckStatus() == 1) {
             u8 weapon = hit->ckDmgWeapon();
             if (weapon == 13 || weapon == 18) {
@@ -279,7 +300,7 @@ static void lever2Cancel()
 /* The lever for the second time: the lift goes down to the ground. */
 static void pullLever2()
 {
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_LEVER_PULLED_2);
     moveLever(SmdGetObjPtr(OBJ_LEVER), lever_start, lever_end, 1, 1);
     SceSleep(15);
     SmdGetObjPtr(OBJ_LEVER)->ang.x = lever_start;
@@ -344,10 +365,10 @@ static void pullLever1()
 {
     moveLever(SmdGetObjPtr(OBJ_LEVER), lever_start, lever_end, 1, 1);
     SceSleep(15);
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_READY)) {
         SceMesSet(3, 0x20, 1, 100, mesBottom());
-    } else if (!RSF_CK(pG->room_no, 7)) {
-        RSF_ON(pG->room_no, 7);
+    } else if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED_1)) {
+        RSF_ON(pG->room_no, RSF_LEVER_PULLED_1);
         SceExec(SCE_TASK_ANY, (void*)lever1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceMesSet(5, 0x20, 1, 100, mesBottom());
@@ -361,14 +382,14 @@ static void lookLever()
 {
     SceEventStart(true);
     CamCtrl.CutCall(0xA);
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER_PULLED_2)) {
         SceMesSet(4, 0x20, 1, 100, mesBottom());
         CamCtrl.Comeback(0);
         SceEventEnd(0);
     } else {
         SceMesSet(2, 0x20, 1, 100, mesBottom());
         if (SceMesGetSelection() == 1) {
-            if (RSF_CK(pG->room_no, 8)) {
+            if (RSF_CK(pG->room_no, RSF_BUTTON_PUSHED)) {
                 pullLever2();
             } else {
                 pullLever1();
@@ -387,12 +408,12 @@ static void lookButton()
 {
     SceEventStart(true);
     CamCtrl.CutCall(0xB);
-    if (!RSF_CK(pG->room_no, 7) || RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED_1) || RSF_CK(pG->room_no, RSF_BUTTON_PUSHED)) {
         SceMesSet(7, 0x20, 1, 100, mesBottom());
     } else {
         SceMesSet(6, 0x20, 1, 100, mesBottom());
         if (SceMesGetSelection() == 1) {
-            RSF_ON(pG->room_no, 8);
+            RSF_ON(pG->room_no, RSF_BUTTON_PUSHED);
             moveLever(SmdGetObjPtr(OBJ_BUTTON), button_start, button_end, 0, 2);
             EffectEspDelete(1, 3, NULL, NULL);
             EffectEspgenDelete(1, 3, NULL);
@@ -444,7 +465,7 @@ static void lookNothing()
 /* Two or more of the enemies of the lower floor are dead. */
 static bool ckLowerDead()
 {
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_BUTTON_PUSHED)) {
         return false;
     }
     u32 num = 0;
@@ -469,7 +490,7 @@ static bool ckLowerDead()
 
 static bool ckButton()
 {
-    return RSF_CK(pG->room_no, 8) != 0;
+    return RSF_CK(pG->room_no, RSF_BUTTON_PUSHED) != 0;
 }
 
 static void setFindGanade(cEmWrap* em)
@@ -585,8 +606,8 @@ static void enemyTask()
                 }
             }
         }
-        if (!RSF_CK(pG->room_no, 0) && Flg_ck(pG->loop_flag, 0) && ckLowerDead() == true) {
-            RSF_ON(pG->room_no, 0);
+        if (!RSF_CK(pG->room_no, RSF_LOWER_EM_SET) && Flg_ck(pG->loop_flag, 0) && ckLowerDead() == true) {
+            RSF_ON(pG->room_no, RSF_LOWER_EM_SET);
             pWork->em[9].setEm(0xDC, 5, true, true, true);
             pWork->em[10].setEm(0xDD, 5, true, true, true);
             pWork->em[11].setEm(0xDE, 5, true, true, true);
@@ -598,8 +619,8 @@ static void enemyTask()
             pWork->em[12].setGoto(&pos, 7);
             pWork->em[13].setGoto(&pos, 7);
         }
-        if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0) && ckButton() == true) {
-            RSF_ON(pG->room_no, 1);
+        if (!RSF_CK(pG->room_no, RSF_JUMP_DOWN_DONE) && Flg_ck(pG->loop_flag, 0) && ckButton() == true) {
+            RSF_ON(pG->room_no, RSF_JUMP_DOWN_DONE);
             if (pG->level >= 4) {
                 SceExec(SCE_TASK_ANY, (void*)jumpDownTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
@@ -607,8 +628,8 @@ static void enemyTask()
         count++;
         if (count > 100) {
             count = 100;
-            if (pWork->em[3].isActive() == true && Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, 2)) {
-                RSF_ON(pG->room_no, 2);
+            if (pWork->em[3].isActive() == true && Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, RSF_EM_D0_SET)) {
+                RSF_ON(pG->room_no, RSF_EM_D0_SET);
                 pWork->em[3].setGoto(&pPL->pos, 8);
                 pWork->em[17].setEm(0xD0, 5, true, true, true);
                 pWork->em[20].setEm(0xD6, 5, true, true, true);
@@ -618,17 +639,17 @@ static void enemyTask()
                 pWork->em[17].setGoto(&pos, 7);
             }
         }
-        if (setNextEnemy(0, 4, 3, 16, 0xCF) == true) {
+        if (setNextEnemy(0, RSF_EM_CF_SET, 3, 16, 0xCF) == true) {
             AreaGetCenterPos(pos, SceAtPtr(0xB)->area);
             pWork->em[16].setGoto(&pos, 7);
         }
-        setNextEnemy(0, 5, 2, 19, 0xD5);
-        if (setNextEnemy(0, 4, 3, 16, 0xCF)) {
+        setNextEnemy(0, RSF_EM_D5_SET, 2, 19, 0xD5);
+        if (setNextEnemy(0, RSF_EM_CF_SET, 3, 16, 0xCF)) {
             AreaGetCenterPos(pos, SceAtPtr(0xB)->area);
             pWork->em[16].setGoto(&pos, 7);
         }
-        if (!RSF_CK(pG->room_no, 3) && resetEnemy(20, &time[0]) == true) {
-            RSF_ON(pG->room_no, 3);
+        if (!RSF_CK(pG->room_no, RSF_EM_RESET_DONE) && resetEnemy(20, &time[0]) == true) {
+            RSF_ON(pG->room_no, RSF_EM_RESET_DONE);
         }
         SceSleep(1);
     }
@@ -747,7 +768,7 @@ static void itemTask()
     }
     pWork->item_obj->setPos(-650.0f, 800.0f, -32100.0f);
     pWork->item_obj->be_flag |= BE_TRANS;
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_ROCK_BROKEN);
     SceExec(SCE_TASK_ANY, (void*)bombTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
@@ -765,8 +786,8 @@ static void breakRock()
 {
     Vec pos = { -2039.0f, 525.0f, -31894.0f };
 
-    if (!RMF_CK(0)) {
-        RMF_ON(0);
+    if (!RMF_CK(RMF_ROCK_BREAKS)) {
+        RMF_ON(RMF_ROCK_BREAKS);
         EffectEspDelete(1, 2, NULL, NULL);
         EffectEspgenDelete(1, 2, NULL);
         EffectEfmDelete(1, 2, NULL);
@@ -778,7 +799,7 @@ static void breakRock()
         SceAtSetEnable(0x12, false);
         SceAtSetEnable(0x13, false);
         SceAtSetEnable(0x14, false);
-        RSF_ON(pG->room_no, 10);
+        RSF_ON(pG->room_no, RSF_ROCK_BROKEN);
         pWork->em[21].setFindPL();
         pWork->em[22].setFindPL();
         if (pWork->em[21].isActive()) {

@@ -1,3 +1,4 @@
+/* Room 21d: the two mirrors that lead the light to the gate, and the traps behind it */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "TexRender.h"
@@ -32,6 +33,23 @@
 
 #define ENEMY_MAX 16
 #define TRAP_NUM 5
+
+/* What the game remembers of this room. */
+enum R21D_SAVE_FLAG {
+    RSF_GATE_OPEN = 0,
+    RSF_LEFT = 4,
+    RSF_UPPER_EM_SET = 5,
+    RSF_RUSH_STARTED = 6,
+    RSF_MIRROR_TURNED_0 = 7,
+    RSF_MIRROR_TURNED_1 = 8,
+    RSF_LEVER_PULLED = 9
+};
+
+/* What holds until the player leaves. */
+enum R21D_ROOM_FLAG {
+    RMF_SKIPPED = 0,
+    RMF_TRAP_STOPPED = 1
+};
 
 struct TRAP_DATA {
     int obj;                         /* 0x0 */
@@ -141,7 +159,7 @@ static void lookLever();
 static void initLever();
 
 /* The player wants to skip what he sees, or did so before. */
-#define IS_SKIP() ((Key.trg & 0x20000000) || RMF_CK(0))
+#define IS_SKIP() ((Key.trg & 0x20000000) || RMF_CK(RMF_SKIPPED))
 
 void R21dInit()
 {
@@ -194,7 +212,7 @@ static void getResetPos(Vec* pos, float* ang)
             *ang = -0.7f;
             break;
         }
-    } else if (!RSF_CK(pG->room_no, 5)) {
+    } else if (!RSF_CK(pG->room_no, RSF_UPPER_EM_SET)) {
         switch ((u8)(Rnd() % 3)) {
         case 0:
             *pos = em_set_pos2;
@@ -280,7 +298,7 @@ static void addEnemy(int no)
 /* The way is open: many come, first at once, then one after the other. */
 static void rushTask()
 {
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_RUSH_STARTED);
     pWork->alive_max = 8;
     pWork->set_max = 6;
     pWork->set_count = 0;
@@ -307,7 +325,7 @@ static void setMirrorEnemy1()
 
 static void setUpperEnemy()
 {
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_UPPER_EM_SET);
     SceAtSetEnable(0xD, false);
     SceAtSetEnable(0x10, false);
     addEnemy(0x1D);
@@ -396,7 +414,7 @@ static void turnMirror(int no, int at_once)
             CamCtrl.CutCall(cut);
             for (u32 i = 0; i < 10; i++) {
                 if (IS_SKIP()) {
-                    RMF_ON(0);
+                    RMF_ON(RMF_SKIPPED);
                     break;
                 }
                 SceSleep(1);
@@ -408,7 +426,7 @@ static void turnMirror(int no, int at_once)
         if (at_once == 0) {
             while (!CamCtrl.IsMotionEnd()) {
                 if (IS_SKIP()) {
-                    RMF_ON(0);
+                    RMF_ON(RMF_SKIPPED);
                     break;
                 }
                 pWork->cur_mirror->move();
@@ -417,7 +435,7 @@ static void turnMirror(int no, int at_once)
             CamCtrl.CutCall(cut_light);
             for (u32 i = 0; i < 10; i++) {
                 if (IS_SKIP()) {
-                    RMF_ON(0);
+                    RMF_ON(RMF_SKIPPED);
                     break;
                 }
                 SceSleep(1);
@@ -435,7 +453,7 @@ static void turnMirror(int no, int at_once)
             light->range = 0.0f;
             while (!CamCtrl.IsMotionEnd()) {
                 if (IS_SKIP()) {
-                    RMF_ON(0);
+                    RMF_ON(RMF_SKIPPED);
                     break;
                 }
                 if (light->range <= power) {
@@ -459,7 +477,7 @@ static void mirrorEnd(u32 num)
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SndRoomBgmMuteAll(false, 0);
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_SKIPPED)) {
         FadeIn(0, 10);
         SubScreenWait(20);
         if (pWork->str_id != 0xFFFFFFFF) {
@@ -510,22 +528,22 @@ static void lookMirror(int no)
     }
     switch (no) {
     case 0:
-        RSF_ON(pG->room_no, 7);
+        RSF_ON(pG->room_no, RSF_MIRROR_TURNED_0);
         setMirrorEnemy0();
         break;
     case 1:
-        RSF_ON(pG->room_no, 8);
+        RSF_ON(pG->room_no, RSF_MIRROR_TURNED_1);
         break;
     }
     u32 num = 0;
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_MIRROR_TURNED_0)) {
         num++;
     }
-    if (RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_MIRROR_TURNED_1)) {
         num++;
     }
     pWork->str_id = 0xFFFFFFFF;
-    RMF_OFF(0);
+    RMF_OFF(RMF_SKIPPED);
     SceEventStart(true);
     switch (num) {
     case 0:
@@ -562,14 +580,14 @@ static void initMirror()
     pWork->mirror[0].initMove1_pos(obj0, 2, move, 0.0f, 0.0f);
     PSVECSubtract(&pos1, &obj1->pos, &move);
     pWork->mirror[1].initMove1_pos(obj1, 2, move, 0.0f, 0.0f);
-    if (!RSF_CK(pG->room_no, 7) || !RSF_CK(pG->room_no, 8)) {
-        if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_MIRROR_TURNED_0) || !RSF_CK(pG->room_no, RSF_MIRROR_TURNED_1)) {
+        if (!RSF_CK(pG->room_no, RSF_MIRROR_TURNED_0)) {
             SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)lookMirror, (void*)0, 1);
             LightMgr.offKind(1);
         } else {
             turnMirror(0, 1);
         }
-        if (!RSF_CK(pG->room_no, 8)) {
+        if (!RSF_CK(pG->room_no, RSF_MIRROR_TURNED_1)) {
             SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)lookMirror, (void*)1, 1);
             LightMgr.offKind(2);
         } else {
@@ -595,7 +613,7 @@ static void openGate()
     CamCtrl.CutCall(0x10);
     for (;;) {
         if (IS_SKIP()) {
-            RMF_ON(0);
+            RMF_ON(RMF_SKIPPED);
             pWork->gate[0].setEndPos();
             pWork->gate[1].setEndPos();
             break;
@@ -609,7 +627,7 @@ static void openGate()
     SndCall(6, 6, NULL, 0, 0, NULL);
     for (u32 i = 0; i < 15; i++) {
         if (IS_SKIP()) {
-            RMF_ON(0);
+            RMF_ON(RMF_SKIPPED);
             FadeIn(0, 10);
             SubScreenWait(20);
             break;
@@ -631,17 +649,17 @@ static void lookGate()
         SceExit();
         break;
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_GATE_OPEN);
     Flg_on(pG->door_flag, 0x49);
     SceAtSetEnable(0x13, false);
-    RMF_OFF(0);
+    RMF_OFF(RMF_SKIPPED);
     SceEventStart(true);
     openGate();
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceAtSetEnable(0x12, false);
     SceExec(SCE_TASK_ANY, (void*)trapTask, NULL, 6, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)lookLever, NULL, 1);
     }
     GameSave.save(pSaveData, -1);
@@ -657,14 +675,14 @@ static void initGate()
         pWork->gate[0].initMove1_pos(obj0, 60, move, 20.0f, 0.0f);
         pWork->gate[1].initMove1_pos(obj1, 60, move, 20.0f, 0.0f);
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
         SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)lookGate, NULL, 1);
     } else {
         pWork->gate[0].setReverse(true);
         pWork->gate[1].setReverse(true);
         SceAtSetEnable(0x12, false);
         SceExec(SCE_TASK_ANY, (void*)trapTask, NULL, 6, SCE_PRIORITY_2, NULL);
-        if (!RSF_CK(pG->room_no, 9)) {
+        if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
             SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)lookLever, NULL, 1);
         }
     }
@@ -723,8 +741,8 @@ static void liftTask(int leave)
 static void liftLeave()
 {
     liftTask(1);
-    if (!RSF_CK(pG->room_no, 4)) {
-        RSF_ON(pG->room_no, 4);
+    if (!RSF_CK(pG->room_no, RSF_LEFT)) {
+        RSF_ON(pG->room_no, RSF_LEFT);
         SubScreenWait(20);
         SceSleep(16);
         SceSetChapterEnd((CHAPTER_NO)11, 0xC);
@@ -837,10 +855,10 @@ static void trapTask()
         pWork->trap[i].init(&data_tbl[i]);
     }
     SceSleep(1);
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         SceExec(SCE_TASK_ANY, (void*)stopTrap, NULL, 2, SCE_PRIORITY_2, NULL);
     }
-    while (!RSF_CK(pG->room_no, 4)) {
+    while (!RSF_CK(pG->room_no, RSF_LEFT)) {
         for (i = 0; i < TRAP_NUM; i++) {
             pWork->trap[i].move();
         }
@@ -854,9 +872,9 @@ static void trapTask()
 
 static void lookLeverEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_SKIPPED)) {
         pWork->lever.setEndPos();
-        if (!RMF_CK(1)) {
+        if (!RMF_CK(RMF_TRAP_STOPPED)) {
             SceExec(SCE_TASK_ANY, (void*)stopTrap, NULL, 2, SCE_PRIORITY_2, NULL);
         }
     }
@@ -878,10 +896,10 @@ static void lookLever()
         SceExit();
         break;
     }
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_LEVER_PULLED);
     SceAtSetEnable(0x15, false);
-    RMF_OFF(1);
-    SceSetEventCancel(true, (void*)lookLeverEnd, NULL, 0, true);
+    RMF_OFF(RMF_TRAP_STOPPED);
+    SceSetEventCancel(true, (void*)lookLeverEnd, NULL, RMF_SKIPPED, true);
     SceEventStart(true);
     CamCtrl.CutCall(0x19);
     SceSleep(15);
@@ -889,7 +907,7 @@ static void lookLever()
     while (pWork->lever.move()) {
         SceSleep(1);
     }
-    RMF_ON(1);
+    RMF_ON(RMF_TRAP_STOPPED);
     SceExec(SCE_TASK_ANY, (void*)stopTrap, NULL, 2, SCE_PRIORITY_2, NULL);
     SceSleep(150);
     while (!CamCtrl.IsMotionEnd()) {
@@ -906,7 +924,7 @@ static void initLever()
     cObj* obj = SmdGetObjPtr(0x26);
     pWork->lever.initMove1_ang(obj, 8, ang, 30.0f, 0.0f, SCE_OBJ_PARTS_ANG);
     pWork->lever.setVibration(2, 2, 3.0f, 0.0f, 3.0f);
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         pWork->lever.setEndPos();
     }
 }

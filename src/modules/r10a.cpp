@@ -1,3 +1,4 @@
+/* Room 10a: the water with the rock that rolls, and enemies in three groups, the next when few are left */
 #include "new.h"
 #include "flag_rsf.h"
 #include "atari.h"
@@ -13,6 +14,18 @@
 #include "roomdata.h"
 #include "sce_at.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R10A_SAVE_FLAG {
+    RSF_EM_SET_1 = 0,
+    RSF_EM_SET_2 = 1,
+    RSF_ROCK_ROLLED = 2
+};
+
+/* What holds until the player leaves. */
+enum R10A_ROOM_FLAG {
+    RMF_BGM_TASK_ON = 0
+};
 
 struct R10A_WORK {
     u32 field_0x00;                  /* 0x00 */
@@ -73,7 +86,7 @@ void R10aInit()
     SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bgmTask, NULL, 1);
     SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)bgmTask, NULL, 1);
     SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_ROLLED)) {
         Vec pos;
         Vec ang;
         u32 tpl;
@@ -160,10 +173,10 @@ void R10aInit()
         }
     }
     setEm0();
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET_1)) {
         setEm1();
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET_2)) {
         setEm2();
     }
 }
@@ -171,9 +184,9 @@ void R10aInit()
 void R10aMain()
 {
     setPlWaterOtType();
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_ROLLED)) {
         if (pWork->rock && (pWork->rock->em_flag & 1)) {
-            RSF_ON(pG->room_no, 2);
+            RSF_ON(pG->room_no, RSF_ROCK_ROLLED);
         }
     }
 }
@@ -182,10 +195,10 @@ static void bgmTask()
 {
     int play = 0;
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_BGM_TASK_ON)) {
         SceExit();
     }
-    RMF_ON(0);
+    RMF_ON(RMF_BGM_TASK_ON);
     for (;;) {
         if (SceCkFindPL(NULL) == true) {
             if (play == 0) {
@@ -236,7 +249,7 @@ static void setEmTask()
     if (pWork->em0[9].isActive() == true) {
         num++;
     }
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET_1)) {
         if (pWork->em1[0].isActive() == true) {
             num++;
         }
@@ -253,14 +266,14 @@ static void setEmTask()
             num++;
         }
     }
-    if (RSF_CK(pG->room_no, 0)) {
-        if (!RSF_CK(pG->room_no, 1) && num < 6) {
-            RSF_ON(pG->room_no, 1);
+    if (RSF_CK(pG->room_no, RSF_EM_SET_1)) {
+        if (!RSF_CK(pG->room_no, RSF_EM_SET_2) && num < 6) {
+            RSF_ON(pG->room_no, RSF_EM_SET_2);
             setEm2();
         }
     }
-    if (!RSF_CK(pG->room_no, 0) && num < 6) {
-        RSF_ON(pG->room_no, 0);
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_1) && num < 6) {
+        RSF_ON(pG->room_no, RSF_EM_SET_1);
         setEm1();
     }
     SceExit();

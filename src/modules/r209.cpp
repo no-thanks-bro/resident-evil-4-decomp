@@ -1,3 +1,4 @@
+/* Room 209: the leader in the upper room, and the big hall with its four doors, the bridges and the lift */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -46,6 +47,28 @@
 #define PANEL_NUM 4
 #define AREA_NUM 8
 #define ROUTE_MAX 5
+
+/* What the game remembers of this room. */
+enum R209_SAVE_FLAG {
+    RSF_LEADER_LEFT = 1,             /* he is behind the wall that closes */
+    RSF_KEY_DOOR_OPEN = 2,
+    RSF_LEADER_DEAD = 3,
+    RSF_HALL_DONE = 4,
+    RSF_BRIDGE_UP = 5,
+    RSF_PANEL_DONE = 6,
+    RSF_GATLING_UP = 7,
+    RSF_BRIDGE2_OUT = 8,
+    RSF_BOX_OPEN = 10
+};
+
+/* What holds until the player leaves. */
+enum R209_ROOM_FLAG {
+    RMF_PL_WAS_OUT = 1,
+    RMF_LEADER_WAS_OUT = 2,
+    RMF_LIFT_USED = 5,
+    RMF_DOORS_DONE = 10,             /* the play around the two doors is over */
+    RMF_CANCEL = 11                  /* the player has skipped the scene */
+};
 
 /* The place that opens or closes in the hall: two gates and a lift go up and down, four doors turn. */
 class cR209Door {
@@ -249,22 +272,22 @@ void R209Init()
     pWork->lift.init(cR209Door::SMD_LIFT);
     pWork->gate[0].setOpened();
     pWork->gate[1].setOpened();
-    if (!RSF_CK(pG->room_no, 2) && getRoomEtcDoor(9, &pWork->key_door, 1) == 1) {
+    if (!RSF_CK(pG->room_no, RSF_KEY_DOOR_OPEN) && getRoomEtcDoor(9, &pWork->key_door, 1) == 1) {
         pWork->key_door->setCloseLock();
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)keyDoorTask, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_HALL_DONE)) {
         EmReadSearch(0x1A, NULL, 0);
         EvtMgr.SetFunc("evt_r209s00_func", (u32)evtFunc);
         getRoomEtcDoor(4, &pWork->hall_door, 1);
         SceExec(SCE_TASK_ANY, (void*)hallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_LEADER_DEAD)) {
         Vec pos = { 0.0f, -2.0f, 180.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
 
-        RSF_OFF(pG->room_no, 1);
+        RSF_OFF(pG->room_no, RSF_LEADER_LEFT);
         Flg_off(pG->door_flag, 0x4E);
         pWork->leader.em.setEm(0x7D, 3, true, false, false);
         pWork->leader_obj = SetObj00(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), &pos, &ang);
@@ -284,7 +307,7 @@ void R209Init()
         pWork->str_id = SndStrReq(0, 0x14, 0x80000003, 0, 0, 0.0f);
         SceAtSetEnable(0x8F, false);
     }
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_LEADER_DEAD)) {
         SmdGetObjPtr(0xAC)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(12, false);
     }
@@ -296,7 +319,7 @@ void R209Init()
     for (u32 i = 0; i < PANEL_NUM; i++) {
         PSVECSubtract(&pWork->panel[i]->pos, &pWork->panel_base->pos, &pWork->panel_pos[i]);
     }
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_PANEL_DONE)) {
         const float ang[PANEL_NUM] = { 0.0f, PI, PI, 0.0f };
 
         pWork->panel_base->pos.z = 14530.0f;
@@ -319,7 +342,7 @@ void R209Init()
     SmdGetObjPtr(2)->be_flag &= ~BE_TRANS;
     SmdGetObjPtr(3)->be_flag &= ~BE_TRANS;
     pWork->gap_sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero_vec, &zero_vec, 2);
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE2_OUT)) {
         SmdGetObjPtr(0xAD)->pos.z = 0.0f;
         SmdGetObjPtr(0xAD)->matUpdate();
     } else {
@@ -327,7 +350,7 @@ void R209Init()
         pWork->bridge2_sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero_vec, &zero_vec, 4);
         pWork->bridge2_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &zero_vec, &zero_vec, 3);
     }
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_UP)) {
         SmdGetObjPtr(1)->pos.y = 4000.0f;
         SmdGetObjPtr(1)->matUpdate();
         SmdGetObjPtr(0xB7)->pos.y = 1491.0f;
@@ -343,7 +366,7 @@ void R209Init()
 
         model->setSca(sca);
     }
-    SceSetItemEvent(0x17, 0x82, 10, 0x17, (void*)openBox, (void*)setOpenedBox, (void*)0xB7, false);
+    SceSetItemEvent(0x17, 0x82, RSF_BOX_OPEN, 0x17, (void*)openBox, (void*)setOpenedBox, (void*)0xB7, false);
 }
 
 void R209Main()
@@ -353,7 +376,7 @@ void R209Main()
     u32 i;
 
     pWork->em_num = 0;
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_LEADER_DEAD)) {
         for (i = 0; i < 8; i++) {
             R209_EM* em = &pWork->em[hall_em[i]];
 
@@ -388,16 +411,16 @@ void R209Main()
         pWork->area_on[i] = (pWork->area_old[i] ^ area[i]) & area[i];
         pWork->area_off[i] = (pWork->area_old[i] ^ area[i]) & pWork->area_old[i];
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_LEADER_DEAD)) {
         if (!pWork->leader.em.isActive()) {
-            RSF_ON(pG->room_no, 3);
+            RSF_ON(pG->room_no, RSF_LEADER_DEAD);
             pWork->leader_obj->be_flag &= ~BE_TRANS;
             EffectEspDelete(1, 2, NULL, NULL);
             EffectEspgenDelete(1, 2, NULL);
             EffectEfmDelete(1, 2, NULL);
         } else {
-            if (RSF_CK(pG->room_no, 1) && !RSF_CK(pG->room_no, 7) && RMF_CK(10)) {
-                RSF_ON(pG->room_no, 7);
+            if (RSF_CK(pG->room_no, RSF_LEADER_LEFT) && !RSF_CK(pG->room_no, RSF_GATLING_UP) && RMF_CK(RMF_DOORS_DONE)) {
+                RSF_ON(pG->room_no, RSF_GATLING_UP);
                 SceExec(SCE_TASK_ANY, (void*)gatlingTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if (pWork->leader.em.ckGoto() != 1) {
@@ -406,15 +429,15 @@ void R209Main()
             pWork->leader_in = ckUpperRoom(pWork->leader.em.getPtr());
             pWork->pl_in = ckUpperRoom(pPL);
             if (pWork->leader_in == 0) {
-                RMF_ON(2);
+                RMF_ON(RMF_LEADER_WAS_OUT);
             }
             if (pWork->pl_in == 0) {
-                RMF_ON(1);
+                RMF_ON(RMF_PL_WAS_OUT);
                 pWork->pl_out_time++;
             } else {
                 pWork->pl_out_time = 0;
             }
-            if (RMF_CK(2) && pWork->leader_in == 1 && pWork->pl_in == 1) {
+            if (RMF_CK(RMF_LEADER_WAS_OUT) && pWork->leader_in == 1 && pWork->pl_in == 1) {
                 int leader_side = SceAtCheckHitModel(4, pWork->leader.em.getPtr()) ? 1 : 2;
                 int pl_side = SceAtCheckHitModel(4, pPL) ? 1 : 2;
 
@@ -470,7 +493,7 @@ static void leaderTask()
 
     while (loop) {
         em->setFindPL();
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_LEADER_LEFT)) {
             loop = false;
         }
         if (em->isActive()) {
@@ -614,7 +637,7 @@ static void door0Task(int at)
     } else {
         if (pWork->side == 2) {
             if (pWork->leader_in == 1) {
-                RMF_ON(10);
+                RMF_ON(RMF_DOORS_DONE);
                 SceAtSetEnable(0x19, false);
                 SceAtSetEnable(0x1A, false);
                 SceAtSetEnable(0x1C, false);
@@ -631,7 +654,7 @@ static void door0Task(int at)
             }
         } else if (pWork->leader_in == 1) {
             if (pWork->pl_out_time >= 150) {
-                RMF_ON(10);
+                RMF_ON(RMF_DOORS_DONE);
                 SceAtSetEnable(0x19, false);
                 SceAtSetEnable(0x1A, false);
                 SceAtSetEnable(0x1C, false);
@@ -713,7 +736,7 @@ static void door1Task(int at)
     } else {
         if (pWork->side == 1) {
             if (pWork->leader_in == 1) {
-                RMF_ON(10);
+                RMF_ON(RMF_DOORS_DONE);
                 SceAtSetEnable(0x19, false);
                 SceAtSetEnable(0x1A, false);
                 SceAtSetEnable(0x1C, false);
@@ -730,7 +753,7 @@ static void door1Task(int at)
             }
         } else if (pWork->leader_in == 1) {
             if (pWork->pl_out_time >= 150) {
-                RMF_ON(10);
+                RMF_ON(RMF_DOORS_DONE);
                 SceAtSetEnable(0x19, false);
                 SceAtSetEnable(0x1A, false);
                 SceAtSetEnable(0x1C, false);
@@ -784,8 +807,8 @@ static void liftWallTask()
     pWork->leader_obj->setNoSuspend(true);
     leaderGoto(7, 1);
     CamCtrl.CutCall(12);
-    RMF_OFF(11);
-    SceSetEventCancel(true, (void*)liftWallEnd, NULL, 11, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)liftWallEnd, NULL, RMF_CANCEL, true);
     pWork->se_id = RoomSeCall(3, &obj->pos, 0, 0, NULL);
     while (obj->pos.y < 2900.0f) {
         obj->pos.y += 33.0f;
@@ -810,7 +833,7 @@ static void liftWallEnd()
 {
     cEmWrap* em = &pWork->leader.em;
 
-    if (RMF_CK(11)) {
+    if (RMF_CK(RMF_CANCEL)) {
         setPosAng(em, -20980.0f, 6000.0f, 7828.0f, 1.11f);
         SmdGetObjPtr(0xAC)->be_flag &= ~BE_TRANS;
         SndStop(pWork->se_id, 0);
@@ -820,7 +843,7 @@ static void liftWallEnd()
         EmMgr.destroy(ptr);
     }
     CamCtrl.Comeback(0);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_LEADER_LEFT);
     em->getPtr()->atari_info.onOba();
     em->setNoSuspend(false);
     pWork->leader_obj->setNoSuspend(false);
@@ -856,7 +879,7 @@ static void keyTask()
     while (!ItemMgr.check(0xA3)) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_KEY_DOOR_OPEN);
     Flg_on(pG->door_flag, 0x35);
     SceAtSetEnable(2, false);
     pWork->key_door->setNormal();
@@ -899,8 +922,8 @@ static void gatlingTask()
     pWork->leader_obj->setNoSuspend(true);
     pWork->gatling->setNoSuspend(true);
     CamCtrl.CutCall(0x11);
-    RMF_OFF(11);
-    SceSetEventCancel(true, (void*)gatlingEnd, NULL, 11, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)gatlingEnd, NULL, RMF_CANCEL, true);
     pWork->se_id = RoomSeCall(7, &pWork->gatling->pos, 0, 0, NULL);
     while (pWork->gatling->pos.y < 3250.0f) {
         pWork->gatling->pos.y += 30.0f;
@@ -917,7 +940,7 @@ static void gatlingTask()
 
 static void gatlingEnd()
 {
-    if (RMF_CK(11)) {
+    if (RMF_CK(RMF_CANCEL)) {
         SndStop(pWork->se_id, 0);
         pWork->gatling->pos.y = 3250.0f;
     }
@@ -981,7 +1004,7 @@ static void hallTask()
         pPL->dmg_info.time = 2;
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_LEADER_DEAD);
     SceDestroyEm(0x10, 0x20);
     memset(pWork->em, 0, sizeof(pWork->em));
     SceSleep(2);
@@ -1034,7 +1057,7 @@ static void hallEmTask()
     const R209_EM_SET tbl[] = { { 4, 0xA3, -1 }, { 5, 0xA4, -1 }, { 6, 0xA5, -1 } };
     u32 lift_flag = 0;
 
-    while (!RSF_CK(pG->room_no, 4)) {
+    while (!RSF_CK(pG->room_no, RSF_HALL_DONE)) {
         u32 num = SceCountEmAlive(0x10, 0x20);
 
         switch (step) {
@@ -1063,7 +1086,7 @@ static void hallEmTask()
             step++;
             break;
         case 3:
-            if (RSF_CK(pG->room_no, 8) && pWork->em_num < 2) {
+            if (RSF_CK(pG->room_no, RSF_BRIDGE2_OUT) && pWork->em_num < 2) {
                 if (pG->rank >= 8) {
                     for (u32 i = 0; i < 3; i++) {
                         pWork->em[tbl[i].em].em.setEm(tbl[i].list, 3, true, false, false);
@@ -1079,7 +1102,7 @@ static void hallEmTask()
         if (pG->not_easy) {
             bool call = false;
 
-            if (Flg_ck(pWork->area_on, 0x40) && !RMF_CK(5)) {
+            if (Flg_ck(pWork->area_on, 0x40) && !RMF_CK(RMF_LIFT_USED)) {
                 if (!(lift_flag & 1)) {
                     u32 dead = 0;
 
@@ -1101,7 +1124,7 @@ static void hallEmTask()
                         lift_no = 0;
                     }
                 }
-                if (!(lift_flag & 2) && RSF_CK(pG->room_no, 5)) {
+                if (!(lift_flag & 2) && RSF_CK(pG->room_no, RSF_BRIDGE_UP)) {
                     lift_flag |= 2;
                     call = true;
                     lift_no = 1;
@@ -1126,8 +1149,8 @@ static void hallDoorTask()
         pWork->task[0] = SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
         pWork->task[2] = SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)2, 0, SCE_PRIORITY_2, NULL);
     }
-    RMF_OFF(11);
-    SceSetEventCancel(true, (void*)hallDoorEnd, NULL, 11, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)hallDoorEnd, NULL, RMF_CANCEL, true);
     CamCtrl.CutCall(0x12);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -1145,7 +1168,7 @@ static void hallDoorEnd()
 {
     const R209_EM_SET tbl[] = { { 9, 0x98, 3 }, { 11, 0x9A, 1 }, { 12, 0x9B, 0 }, { 10, 0x99, 2 } };
 
-    if (RMF_CK(11)) {
+    if (RMF_CK(RMF_CANCEL)) {
         for (u32 i = 0; i < 4; i++) {
             if (isEasy() == true && (i == 0 || i == 2)) {
                 continue;
@@ -1176,8 +1199,8 @@ static void gateTask()
         SceSleep(1);
     }
     SceEventStart(true);
-    RMF_OFF(11);
-    SceSetEventCancel(true, (void*)gateEnd, NULL, 11, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)gateEnd, NULL, RMF_CANCEL, true);
     CamCtrl.CutCall(4);
     pWork->gate[1].setOpen();
     while (pWork->gate[1].getStatus() != cR209Door::STATUS_OPENED) {
@@ -1194,7 +1217,7 @@ static void gateTask()
 
 static void gateEnd()
 {
-    if (RMF_CK(11)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->gate[0].setOpened();
         pWork->gate[1].setOpened();
     }
@@ -1204,7 +1227,7 @@ static void gateEnd()
     SmdGetObjPtr(3)->be_flag &= ~BE_TRANS;
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_HALL_DONE);
     SceExit();
 }
 
@@ -1215,10 +1238,10 @@ static void bridgeTask()
     cObj* bridge2 = SmdGetObjPtr(0xB7);
     s16 room_no = pG->room_no;
 
-    if (!RSF_CK(room_no, 5)) {
+    if (!RSF_CK(room_no, RSF_BRIDGE_UP)) {
         SceMesSet(4, 0, 1, 100, mesBottom());
         if (SceMesGetSelection() == 1) {
-            RSF_ON(pG->room_no, 5);
+            RSF_ON(pG->room_no, RSF_BRIDGE_UP);
             RoomSeCall(0x17, NULL, 0, 0, NULL);
             SceEventStart(true);
             CamCtrl.CutCall(6);
@@ -1229,8 +1252,8 @@ static void bridgeTask()
                 pWork->hit->atari_info.offSca();
             }
             EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 2, NULL, NULL);
-            RMF_OFF(11);
-            SceSetEventCancel(true, (void*)bridgeEnd, NULL, 11, true);
+            RMF_OFF(RMF_CANCEL);
+            SceSetEventCancel(true, (void*)bridgeEnd, NULL, RMF_CANCEL, true);
             pWork->se_id = RoomSeCall(13, NULL, 0, 0, NULL);
             bridge->be_flag |= BE_MOVE;
             bridge2->be_flag |= BE_MOVE;
@@ -1257,7 +1280,7 @@ static void bridgeEnd()
     cObj* bridge = SmdGetObjPtr(1);
     cObj* bridge2 = SmdGetObjPtr(0xB7);
 
-    if (RMF_CK(11)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (pWork->se_id) {
             SndStop(pWork->se_id, 0);
         }
@@ -1306,17 +1329,17 @@ static void bridge2Task()
 {
     cObj* obj = SmdGetObjPtr(0xAD);
 
-    if (RSF_CK(pG->room_no, 5) && !RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_BRIDGE_UP) && !RSF_CK(pG->room_no, RSF_BRIDGE2_OUT)) {
         SceMesSet(5, 0, 1, 100, mesBottom());
         if (SceMesGetSelection() == 1) {
             RoomSeCall(0x17, NULL, 0, 0, NULL);
-            RSF_ON(pG->room_no, 8);
+            RSF_ON(pG->room_no, RSF_BRIDGE2_OUT);
             SceAtSetEnable(0x1B, false);
             SceEventStart(true);
             EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 2, NULL, NULL);
             CamCtrl.CutCall(14);
-            RMF_OFF(11);
-            SceSetEventCancel(true, (void*)bridge2End, NULL, 11, true);
+            RMF_OFF(RMF_CANCEL);
+            SceSetEventCancel(true, (void*)bridge2End, NULL, RMF_CANCEL, true);
             obj->be_flag |= BE_MOVE;
             pWork->se_id = RoomSeCall(15, NULL, 0, 0, NULL);
             while (obj->pos.z < 3322.0f) {
@@ -1341,7 +1364,7 @@ static void bridge2End()
 {
     cObj* obj = SmdGetObjPtr(0xAD);
 
-    if (RMF_CK(11)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (pWork->se_id) {
             SndStop(pWork->se_id, 0);
         }
@@ -1381,7 +1404,7 @@ static void bridge2End()
 /* Two enemies come up with the lift. */
 static void liftTask(u32 no)
 {
-    RMF_ON(5);
+    RMF_ON(RMF_LIFT_USED);
     while (pWork->lift.getStatus() != cR209Door::STATUS_CLOSED) {
         SceSleep(1);
     }
@@ -1403,8 +1426,8 @@ static void liftTask(u32 no)
     pWork->lift_em[0].setNoSuspend(true);
     pWork->lift_em[1].setNoSuspend(true);
     CamCtrl.CutCall(15);
-    RMF_OFF(11);
-    SceSetEventCancel(true, (void*)liftEnd, NULL, 11, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)liftEnd, NULL, RMF_CANCEL, true);
     pWork->lift.setOpen();
     while (pWork->lift.getStatus() != cR209Door::STATUS_OPENED) {
         SceSleep(1);
@@ -1418,7 +1441,7 @@ static void liftTask(u32 no)
 
 static void liftEnd()
 {
-    if (RMF_CK(11)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->lift.setOpened();
     }
     CamCtrl.Comeback(0);
@@ -1440,7 +1463,7 @@ static void liftCloseTask()
     }
     pWork->lift_em[0].destroy();
     pWork->lift_em[1].destroy();
-    RMF_OFF(5);
+    RMF_OFF(RMF_LIFT_USED);
     SceExit();
 }
 
@@ -1832,7 +1855,7 @@ static void panelEnd()
         PSVECAdd(&pWork->panel_base->pos, &pWork->panel_pos[i], &pWork->panel[i]->pos);
     }
     SceAtSetEnable(0x1E, false);
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_PANEL_DONE);
     SceAtSetEnable(0x21, false);
     SceAtSetEnable(0x2E, false);
     SceAtSetEnable(0x2F, false);

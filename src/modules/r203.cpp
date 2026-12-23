@@ -1,3 +1,4 @@
+/* Room 203: a hall with a locked door, where Ashley runs away and is found again */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -22,6 +23,13 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R203_SAVE_FLAG {
+    RSF_ASHLEY_BACK = 3,
+    RSF_BOX_OPEN_0 = 4,
+    RSF_BOX_OPEN_1 = 6
+};
 
 struct R203_WORK {
     cEmWrap em[14];                  /* 0x00 */
@@ -100,7 +108,7 @@ void R203Init()
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lockLook, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)lockTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_ASHLEY_BACK)) {
         if (!STA_CK(STATUS_FLAG_65)) {
             STA_ON(STATUS_FLAG_65);
             SubCharInit(1, pPL->pos, pPL->ang.y);
@@ -110,8 +118,8 @@ void R203Init()
         EvtMgr.SetFunc("evt_r203s00_func", (u32)Evt_R203S00_Func);
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(7, 0x8A, 4, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
-    SceSetItemEvent(8, 0x88, 6, 4, (void*)openBox2, (void*)setBoxOpen2, NULL, false);
+    SceSetItemEvent(7, 0x8A, RSF_BOX_OPEN_0, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
+    SceSetItemEvent(8, 0x88, RSF_BOX_OPEN_1, 4, (void*)openBox2, (void*)setBoxOpen2, NULL, false);
 }
 
 void R203Main()
@@ -235,7 +243,7 @@ static void ashleyEvent()
 {
     Vec pos = { -27823.0f, 4155.0f, -7863.0f };
 
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_ASHLEY_BACK);
     SearchEmModule(0x11);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r203s00.evd", 0, 0);

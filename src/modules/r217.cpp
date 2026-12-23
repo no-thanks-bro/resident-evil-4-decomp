@@ -1,3 +1,4 @@
+/* Room 217: the machine that starts when the five targets are hit */
 #include "flag_rsf.h"
 #include "at_check.h"
 #include "cam_ctrl.h"
@@ -27,6 +28,18 @@
 #define TURN_OBJ_MAX 76
 #define TARGET_MAX 5
 #define TARGET_OBJ 0x83
+
+/* What the game remembers of this room. */
+enum R217_SAVE_FLAG {
+    RSF_SECOND_EM_SET = 1,
+    RSF_TARGET_HIT = 2,              /* one for each of the five targets */
+    RSF_ALL_TARGETS_HIT = 8
+};
+
+/* What holds until the player leaves. */
+enum R217_ROOM_FLAG {
+    RMF_EM_SENT = 6
+};
 
 struct R217_WORK {
     cEmWrap em[10];                  /* 0x000 */
@@ -86,10 +99,10 @@ static int turnLid(cObj* obj, float* speed, float end, float start, int);
 void R217Init()
 {
     pWork = (R217_WORK*)mem_calloc(sizeof(R217_WORK), NULL, 0, true, 13, 16);
-    RSF_ON(pG->room_no, 2);
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_TARGET_HIT);
+    RSF_ON(pG->room_no, RSF_TARGET_HIT + 1);
     for (u32 i = 0; i < TARGET_MAX; i++) {
-        if (!RSF_CK(pG->room_no, i + 2)) {
+        if (!RSF_CK(pG->room_no, i + RSF_TARGET_HIT)) {
             pWork->hit[i] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(i + TARGET_OBJ)->pos,
                                      &SmdGetObjPtr(i + TARGET_OBJ)->ang, 0);
             YarareInitCube(pWork->hit[i], 0.0f, target_y, target_z, target_w, target_h, target_d, 0, 1);
@@ -128,15 +141,15 @@ void R217Init()
 
 void R217Main()
 {
-    if (SCF_CK(SCENARIO_FLAG_21) && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0)) {
-        RSF_ON(pG->room_no, 1);
+    if (SCF_CK(SCENARIO_FLAG_21) && !RSF_CK(pG->room_no, RSF_SECOND_EM_SET) && Flg_ck(pG->loop_flag, 0)) {
+        RSF_ON(pG->room_no, RSF_SECOND_EM_SET);
         SceExec(SCE_TASK_ANY, (void*)secondTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     int count = 0;
     for (u32 i = 0; i < TARGET_MAX; i++) {
-        if (!RSF_CK(pG->room_no, i + 2)) {
+        if (!RSF_CK(pG->room_no, i + RSF_TARGET_HIT)) {
             if (pWork->hit[i]->ckStatus() == 1 || DebugTrg(1)) {
-                RSF_ON(pG->room_no, i + 2);
+                RSF_ON(pG->room_no, i + RSF_TARGET_HIT);
                 Vec ang = pWork->hit[i]->ang;
                 ang.y += PI / 2;
                 SndCall(6, 4, &pWork->hit[i]->pos, 0, 0, NULL);
@@ -148,7 +161,7 @@ void R217Main()
         }
     }
     if (count == TARGET_MAX) {
-        RSF_ON(pG->room_no, 8);
+        RSF_ON(pG->room_no, RSF_ALL_TARGETS_HIT);
     }
     if (SCF_CK(SCENARIO_FLAG_21)) {
         if (!RMF_CK(0) && pWork->em[0].ckFindPL()) {
@@ -217,9 +230,9 @@ void R217Main()
             }
         }
     }
-    if (RSF_CK(pG->room_no, 1) && (u32)SceCountEmAlive(0x10, 0x20) < 5) {
-        if (!RMF_CK(6)) {
-            RMF_ON(6);
+    if (RSF_CK(pG->room_no, RSF_SECOND_EM_SET) && (u32)SceCountEmAlive(0x10, 0x20) < 5) {
+        if (!RMF_CK(RMF_EM_SENT)) {
+            RMF_ON(RMF_EM_SENT);
             Vec pos = { -5674.0f, 0.0f, -8930.0f };
             pWork->em[8].setGoto(&pos, 1);
             pWork->em[9].setGoto(&pPL->pos, 1);
@@ -423,7 +436,7 @@ static void startEvent()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_ALL_TARGETS_HIT)) {
         CamCtrl.CutCall(6);
         SndCall(6, 3, NULL, 0, 0, NULL);
         SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);

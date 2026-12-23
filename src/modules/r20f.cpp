@@ -1,3 +1,4 @@
+/* Room 20f: the gate that a valve opens, and three groups of enemies */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "angle.h"
@@ -22,6 +23,14 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "stage.h"
+
+/* What the game remembers of this room. */
+enum R20F_SAVE_FLAG {
+    RSF_GATE_OPEN = 1,
+    RSF_EM_SET_1 = 2,
+    RSF_EM_SET_2 = 3,
+    RSF_EM_SET_3 = 4
+};
 
 struct R20F_WORK {
     u8 field_0x00[0x10];             /* 0x000 */
@@ -78,7 +87,7 @@ void R20fInit()
     cObj* gate = SmdGetObjPtr(0x18);
     cObj* valve = SmdGetObjPtr(0x19);
     if (gate && valve) {
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
             setGateOpen(0);
         } else {
             gate->setPos(gate->pos.x, 0.0f, gate->pos.z);
@@ -155,8 +164,8 @@ static void gateEvent()
     cObj* gate = SmdGetObjPtr(0x18);
     cObj* valve = SmdGetObjPtr(0x19);
 
-    if (!RSF_CK(pG->room_no, 1)) {
-        RSF_ON(pG->room_no, 1);
+    if (!RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
+        RSF_ON(pG->room_no, RSF_GATE_OPEN);
         SceAtSetEnable(5, false);
         SceEventStart(true);
         SceSetEventCancel(true, (void*)setGateOpen, (void*)1, -1, true);
@@ -254,16 +263,16 @@ static void enemyTask()
     }
     setPatrol();
     for (;;) {
-        if (RSF_CK(pG->room_no, 1)) {
-            if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->loop_flag, 1)) {
-                RSF_ON(pG->room_no, 2);
+        if (RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
+            if (!RSF_CK(pG->room_no, RSF_EM_SET_1) && Flg_ck(pG->loop_flag, 1)) {
+                RSF_ON(pG->room_no, RSF_EM_SET_1);
                 setEm1();
             }
-            if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->loop_flag, 0)) {
-                RSF_ON(pG->room_no, 3);
+            if (!RSF_CK(pG->room_no, RSF_EM_SET_2) && Flg_ck(pG->loop_flag, 0)) {
+                RSF_ON(pG->room_no, RSF_EM_SET_2);
                 setEm2();
             }
-            if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->loop_flag, 0)) {
+            if (!RSF_CK(pG->room_no, RSF_EM_SET_3) && Flg_ck(pG->loop_flag, 0)) {
                 int dead = 0;
                 if (!pWork->em[2].isActive()) {
                     dead++;
@@ -281,7 +290,7 @@ static void enemyTask()
                     dead++;
                 }
                 if (dead >= 3) {
-                    RSF_ON(pG->room_no, 4);
+                    RSF_ON(pG->room_no, RSF_EM_SET_3);
                     setEm3();
                 }
             }

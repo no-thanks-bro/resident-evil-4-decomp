@@ -1,3 +1,4 @@
+/* Room 224: the two giants (em2b) over the melted iron: the trapdoor with its lever, and the wire */
 #include "flag_rsf.h"
 #include "act_btn.h"
 #include "atari.h"
@@ -27,6 +28,19 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R224_SAVE_FLAG {
+    RSF_GIANT_DROPPED = 0,
+    RSF_GATE_OPEN = 1
+};
+
+/* What holds until the player leaves, beside the flags of em2b.h. */
+enum R224_ROOM_FLAG {
+    RMF_LEVER_DOWN = 1,
+    RMF_SLIDES = 4,
+    RMF_START_DONE = 5
+};
 
 struct R224_WORK {
     cObj* pulley;                    /* 0x000: on the wire on which the player slides down */
@@ -104,7 +118,7 @@ void R224Init()
         yagura->setMotionVib(DataAdr(pG->room_data, 44));
         yagura->setAddColor(30, 40, 40);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
         cObj* gate = SmdGetObjPtr(0x16);
         gate->be_flag |= BE_MOVE;
         gate->pos.y = 7838.0f;
@@ -126,8 +140,8 @@ void R224Init()
 
 void R224Main()
 {
-    if (RMF_CK(2)) {
-        RMF_OFF(2);
+    if (RMF_CK(RMF_AT_WIRE)) {
+        RMF_OFF(RMF_AT_WIRE);
         ActBtn.set((ACTION_TYPE)0x1B, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         if (Key.trg & 0x10000000000) {
             SceExec(SCE_TASK_ANY, (void*)slideDown, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -141,7 +155,7 @@ static void gateCamera()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    if (!RMF_CK(5)) {
+    if (!RMF_CK(RMF_START_DONE)) {
         CamCtrl.CutCall(7);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
@@ -159,7 +173,7 @@ static void endStart()
     SmdGetObjPtr(0x16)->pos.y = 7838.0f;
     pWork->em[0].getPtr()->atari_info.on();
     pWork->em[1].getPtr()->atari_info.on();
-    RMF_ON(5);
+    RMF_ON(RMF_START_DONE);
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookGate, NULL, 1);
     SceExec(SCE_TASK_ANY, (void*)waitAllDead, NULL, 0, SCE_PRIORITY_2, NULL);
     GamePointBossReset();
@@ -230,10 +244,10 @@ static void slideDown()
 {
     cPlayer* pl = pPL;
 
-    if (RMF_CK(4)) {
+    if (RMF_CK(RMF_SLIDES)) {
         SceExit();
     }
-    RMF_ON(4);
+    RMF_ON(RMF_SLIDES);
     pl->beginAction();
     pPL->atari_info.offSca();
     pPL->atari_info.offOba();
@@ -268,7 +282,7 @@ static void slideDown()
     pPL->atari_info.onSca();
     pPL->atari_info.onOba();
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_0);
-    RMF_OFF(4);
+    RMF_OFF(RMF_SLIDES);
     SceExit();
 }
 
@@ -309,7 +323,7 @@ static void moveLever()
         if (speed >= 0.0f) {
             if ((up && *p < end) || (!up && *p > end)) {
                 speed += accel * 1.85f;
-            } else if (RMF_CK(1)) {
+            } else if (RMF_CK(RMF_LEVER_DOWN)) {
                 speed = 0.0f;
                 *p = lever_end;
             } else {
@@ -333,16 +347,16 @@ static void moveLever()
 static void dropGiant()
 {
     SceSleep(15);
-    RMF_ON(0);
+    RMF_ON(RMF_LID_OPEN);
     cEm2b* em0 = (cEm2b*)pWork->em[0].getPtr();
     cEm2b* em1 = (cEm2b*)pWork->em[1].getPtr();
     if (em0) {
         if (em0->ckR224Drop() == 1) {
-            RSF_ON(pG->room_no, 0);
+            RSF_ON(pG->room_no, RSF_GIANT_DROPPED);
             em0->setNoSuspend(1);
         }
     }
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_GIANT_DROPPED)) {
         if (em1) {
             Vec center = { -4450.0f, 0.0f, -562.0f };
             Vec dir;
@@ -358,7 +372,7 @@ static void dropGiant()
         }
     } else if (em1) {
         if (em1->ckR224Drop() == 1) {
-            RSF_ON(pG->room_no, 0);
+            RSF_ON(pG->room_no, RSF_GIANT_DROPPED);
             em1->setNoSuspend(1);
         }
     }
@@ -378,12 +392,12 @@ static void dropGiant()
     SceSleep(750);
     EffectEspgenDelete(0, 2, NULL);
     SceSleep(15);
-    RMF_OFF(0);
+    RMF_OFF(RMF_LID_OPEN);
     SceSleep(135);
     EstSet(NULL, -1, NULL, NULL, 1, 0x3F, 1, 2, NULL, NULL);
     closeLid();
-    if (RSF_CK(pG->room_no, 0)) {
-        RMF_ON(3);
+    if (RSF_CK(pG->room_no, RSF_GIANT_DROPPED)) {
+        RMF_ON(RMF_ONE_GIANT_LEFT);
     }
     SceExit();
 }
@@ -442,7 +456,7 @@ static void closeLid()
     SceAtSetEnable(7, true);
     pWork->lid_wall->atari_info.offSca();
     pWork->lid_wall->atari_info.offOba();
-    RMF_OFF(1);
+    RMF_OFF(RMF_LEVER_DOWN);
 }
 
 /* The player takes the lever; he can look to the sides until he pulls it. */
@@ -450,7 +464,7 @@ static void useLever()
 {
     int state = 0;
 
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_GIANT_DROPPED)) {
         SceMesSet(0, 0, 1, 100, mesBottom());
     } else {
         pPL->beginEvent(0);
@@ -497,8 +511,8 @@ static void useLever()
                     wait = (u32)MotionGetMaxFrame(&pPL->motion);
                     SceExec(SCE_TASK_ANY, (void*)moveLever, NULL, 0, SCE_PRIORITY_2, NULL);
                     state = 2;
-                    if (!RMF_CK(1)) {
-                        RMF_ON(1);
+                    if (!RMF_CK(RMF_LEVER_DOWN)) {
+                        RMF_ON(RMF_LEVER_DOWN);
                         SceExec(SCE_TASK_ANY, (void*)dropGiant, NULL, 0, SCE_PRIORITY_2, NULL);
                     }
                 }
@@ -521,7 +535,7 @@ static void waitAllDead()
     while (SceCountEmAlive(0x2B, -1)) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_GATE_OPEN);
     SceSleep(270);
     openGate(0);
     Flg_on(pG->door_flag, 75);

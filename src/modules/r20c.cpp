@@ -1,3 +1,4 @@
+/* Room 20c: the target that turns when the bell is shot, and the grating that falls behind the player */
 #include "flag_rsf.h"
 #include "new.h"
 #include "light.h"
@@ -27,6 +28,21 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "stage.h"
+
+/* What the game remembers of this room. */
+enum R20C_SAVE_FLAG {
+    RSF_TARGET_HIT = 0,              /* the way is open */
+    RSF_AMBUSH_DONE = 3,
+    RSF_BOX_OPEN = 4,
+    RSF_FEW_EM = 6                   /* only one at a time is sent, for the easier games */
+};
+
+/* What holds until the player leaves. */
+enum R20C_ROOM_FLAG {
+    RMF_GRATING_DOWN = 0,
+    RMF_TARGET_FRONT = 7,
+    RMF_BELL_RUNG = 8
+};
 
 enum { R20C_EM_MAX = 11, R20C_ACTIVE_MAX = 2, R20C_SAT_MAX = 1 };
 
@@ -106,7 +122,7 @@ void R20cInit()
         pWork->sat[0] = SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 1);
         pWork->eat[0] = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 1);
         gratingUp();
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
             gratingDown(false);
             SndBgmTblSet(0x20C, 2);
             SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -120,12 +136,12 @@ void R20cInit()
         }
         obj->matUpdate();
     }
-    SceSetItemEvent(10, 0x85, 4, 0xD, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(10, 0x85, RSF_BOX_OPEN, 0xD, (void*)openBox, (void*)setOpenedBox, NULL, false);
 }
 
 void R20cMain()
 {
-    if (!RSF_CK(pG->room_no, 0) && !RMF_CK(8) && pWork->bell && pWork->bell->ckStatus() == 1) {
+    if (!RSF_CK(pG->room_no, RSF_TARGET_HIT) && !RMF_CK(RMF_BELL_RUNG) && pWork->bell && pWork->bell->ckStatus() == 1) {
         SceExec(SCE_TASK_ANY, (void*)bellRing, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
@@ -190,10 +206,10 @@ static void gratingDown(int is_lock)
     cEmDoor* door0;
     cEmDoor* door1;
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_GRATING_DOWN)) {
         return;
     }
-    RMF_ON(0);
+    RMF_ON(RMF_GRATING_DOWN);
     cObj* grating = SmdGetObjPtr(6);
     getRoomEtcDoor(13, &door0, 1);
     getRoomEtcDoor(14, &door1, 1);
@@ -234,13 +250,13 @@ static void ambush()
 
     getRoomEtcDoor(13, &door0, 1);
     getRoomEtcDoor(14, &door1, 1);
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_AMBUSH_DONE);
     SceAtSetEnable(3, false);
     if (pG->rank < 4 || isEasy() == true) {
-        RSF_ON(pG->room_no, 6);
+        RSF_ON(pG->room_no, RSF_FEW_EM);
     }
     pWork->em[1].setEm(0xCC, -1, false, true, true);
     pWork->em[0].setEm(0xCB, -1, false, true, true);
@@ -304,7 +320,7 @@ static void ambush()
     CamCtrl.CutCall(9);
     pWork->active_num = 0;
     int num = R20C_ACTIVE_MAX;
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_FEW_EM)) {
         num = 1;
     }
     for (i = 0; i < num; i++) {
@@ -340,13 +356,13 @@ static void ambushEnd()
     pWork->em[2].setGoto(&pos210, 1);
     pWork->active_num = 0;
     int num = R20C_ACTIVE_MAX;
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_FEW_EM)) {
         num = 1;
     }
     for (int i = 0; i < num; i++) {
         sendEnemy(i);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_FEW_EM)) {
         SceExec(SCE_TASK_ANY, (void*)sendTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceEventEnd(0);
@@ -412,7 +428,7 @@ static void targetSet(int is_front)
     if (is_front == true) {
         board->setAng(board->ang.x, board->ang.y, 0.0f);
         post->setAng(post->ang.x, post->ang.y, 0.0f);
-        RMF_ON(7);
+        RMF_ON(RMF_TARGET_FRONT);
         if (pWork->target[0]) {
             pWork->target[0]->hp = 1;
         }
@@ -423,7 +439,7 @@ static void targetSet(int is_front)
     } else {
         board->setAng(board->ang.x, board->ang.y, PI);
         post->setAng(post->ang.x, post->ang.y, PI);
-        RMF_OFF(7);
+        RMF_OFF(RMF_TARGET_FRONT);
         if (pWork->target[0]) {
             pWork->target[0]->hp = 0;
         }
@@ -445,12 +461,12 @@ static void targetTurn(int is_front)
     }
     if (is_front == true) {
         SndCall(6, 3, &board->pos, 0, 0, NULL);
-        if (RMF_CK(7)) {
+        if (RMF_CK(RMF_TARGET_FRONT)) {
             board->setAng(board->ang.x, board->ang.y, 0.0f);
             post->setAng(post->ang.x, post->ang.y, 0.0f);
             return;
         }
-        RMF_ON(7);
+        RMF_ON(RMF_TARGET_FRONT);
         while (board->ang.z >= 0.0f) {
             board->setAng(board->ang.x, board->ang.y, board->ang.z - 5.0f * PI / 180.0f);
             post->setAng(post->ang.x, post->ang.y, post->ang.z - 5.0f * PI / 180.0f);
@@ -459,12 +475,12 @@ static void targetTurn(int is_front)
         targetSet(is_front);
     } else {
         SndCall(6, 4, &board->pos, 0, 0, NULL);
-        if (!RMF_CK(7)) {
+        if (!RMF_CK(RMF_TARGET_FRONT)) {
             board->setAng(board->ang.x, board->ang.y, PI);
             post->setAng(post->ang.x, post->ang.y, PI);
             return;
         }
-        RMF_OFF(7);
+        RMF_OFF(RMF_TARGET_FRONT);
         while (board->ang.z <= PI) {
             board->setAng(board->ang.x, board->ang.y, board->ang.z + 20.0f * PI / 180.0f);
             post->setAng(post->ang.x, post->ang.y, post->ang.z + 20.0f * PI / 180.0f);
@@ -477,13 +493,13 @@ static void targetTurn(int is_front)
 /* A shot at the bell turns the target to the front. */
 static void bellRing()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_TARGET_HIT)) {
         SceExit();
     }
-    if (RMF_CK(8)) {
+    if (RMF_CK(RMF_BELL_RUNG)) {
         SceExit();
     }
-    RMF_ON(8);
+    RMF_ON(RMF_BELL_RUNG);
     cObj* obj = SmdGetObjPtr(8);
     if (obj) {
         SndCall(6, 2, &obj->pos, 0, 0, NULL);
@@ -508,7 +524,7 @@ static void bellRingEnd()
 
 static void targetInit()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_TARGET_HIT)) {
         barredOpened(false);
         targetSet(true);
         SmdSetTrans(9, 0);
@@ -554,7 +570,7 @@ static void targetTask()
         SceSleep(1);
     }
     targetTurn(false);
-    RMF_OFF(8);
+    RMF_OFF(RMF_BELL_RUNG);
     SceExit();
 }
 
@@ -562,10 +578,10 @@ static void targetHit()
 {
     cEmBarred* barred;
 
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_TARGET_HIT)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_TARGET_HIT);
     if (pWork->target[0]) {
         pWork->target[0]->hp = 0;
     }

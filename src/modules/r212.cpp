@@ -1,3 +1,4 @@
+/* Room 212: the ceiling that comes down, four switches in the floor and the machine with the drill */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -40,6 +41,29 @@
 #include "vu0vec.h"
 
 #define SWITCH_NUM 4
+
+/* What the game remembers of this room. */
+enum R212_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_SWITCHES_DOWN = 1,
+    RSF_DRILL_STOPPED = 2,
+    RSF_BOX_OPEN_0 = 3,
+    RSF_BOX_OPEN_1 = 4,
+    RSF_RACK_ON_SWITCH_0 = 5,        /* the first rack stands on it, one for each of the four switches */
+    RSF_RACK_ON_SWITCH_1 = 9         /* the same for the second rack */
+};
+
+/* What holds until the player leaves. */
+enum R212_ROOM_FLAG {
+    RMF_CANCEL = 1,                  /* the player has skipped the scene */
+    RMF_CEILING_STOPPED = 2,
+    RMF_CHAIN_BROKEN_0 = 3,
+    RMF_CHAIN_BROKEN_1 = 4,
+    RMF_CHAIN_BROKEN_2 = 5,
+    RMF_CHAIN_BROKEN_3 = 6,
+    RMF_DOOR_LOOKED = 7,
+    RMF_DRILL_AT_END = 8
+};
 
 /* A door that goes up into the wall. */
 class cR212Door {
@@ -119,7 +143,12 @@ static void openBox(int no);
 static void setBoxOpen(int no);
 
 /* The flags of the room for each switch: which rack stands on it */
-static int rack_flag[SWITCH_NUM][2] = { { 5, 9 }, { 6, 10 }, { 7, 11 }, { 8, 12 } };
+static int rack_flag[SWITCH_NUM][2] = {
+    { RSF_RACK_ON_SWITCH_0, RSF_RACK_ON_SWITCH_1 },
+    { RSF_RACK_ON_SWITCH_0 + 1, RSF_RACK_ON_SWITCH_1 + 1 },
+    { RSF_RACK_ON_SWITCH_0 + 2, RSF_RACK_ON_SWITCH_1 + 2 },
+    { RSF_RACK_ON_SWITCH_0 + 3, RSF_RACK_ON_SWITCH_1 + 3 }
+};
 static Vec rack_pos[SWITCH_NUM] = {
     { 2058.0f, 0.0f, 4099.0f },
     { 2058.0f, 0.0f, 11891.0f },
@@ -137,8 +166,8 @@ void R212Init()
     pWork->drill_door.setOpened();
     initRoom();
     SceExec(SCE_TASK_ANY, (void*)lockTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(11, 0x81, 3, 10, (void*)openBox, (void*)setBoxOpen, (void*)6, false);
-    SceSetItemEvent(12, 0x80, 4, 11, (void*)openBox, (void*)setBoxOpen, (void*)62, false);
+    SceSetItemEvent(11, 0x81, RSF_BOX_OPEN_0, 10, (void*)openBox, (void*)setBoxOpen, (void*)6, false);
+    SceSetItemEvent(12, 0x80, RSF_BOX_OPEN_1, 11, (void*)openBox, (void*)setBoxOpen, (void*)62, false);
 }
 
 static void initRoom()
@@ -147,7 +176,7 @@ static void initRoom()
 
     ceiling->be_flag &= ~BE_TRANS;
     pWork->ceiling_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &ceiling->pos, &ceiling->ang, 2);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
         EvtMgr.SetFunc("evt_r212s00_func", (u32)Evt_R212S00_Func);
         SceExec(SCE_TASK_ANY, (void*)chainTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -159,9 +188,9 @@ static void initRoom()
     if (getRoomEtcRack(6, &pWork->rack[1], 1)) {
         pWork->rack[1]->setRange(5300.0f, 2800.0f, 6556.0f, 2800.0f);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
         SceAtSetEnable(6, false);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
             pWork->entrance.setOpened();
         }
         for (int i = 0; i < SWITCH_NUM; i++) {
@@ -196,7 +225,7 @@ static void initRoom()
     pWork->switch_y[2] = SmdGetObjPtr(0x12)->pos.y;
     pWork->switch_y[3] = SmdGetObjPtr(0x10)->pos.y;
     pWork->drill_door.setOpened();
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_DRILL_STOPPED)) {
         cObj* drill = SmdGetObjPtr(0x2A);
         cEm10* em;
 
@@ -304,12 +333,12 @@ static void checkSwitch()
 /* With all four switches down the door opens. */
 static void switchEvent()
 {
-    while (!RSF_CK(pG->room_no, 1)) {
+    while (!RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
         if ((pWork->on & 0xF) == 0xF) {
-            RSF_ON(pG->room_no, 1);
+            RSF_ON(pG->room_no, RSF_SWITCHES_DOWN);
         }
         if (DebugTrg(0) == 1) {
-            RSF_ON(pG->room_no, 1);
+            RSF_ON(pG->room_no, RSF_SWITCHES_DOWN);
         }
         SceSleep(1);
     }
@@ -328,7 +357,7 @@ static void switchEvent()
     pWork->rack[0]->range_flag |= 0x20;
     pWork->rack[1]->range_flag |= 0x20;
     pWork->entrance.setOpen();
-    SceSetEventCancel(true, (void*)switchEventEnd, NULL, 1, true);
+    SceSetEventCancel(true, (void*)switchEventEnd, NULL, RMF_CANCEL, true);
     while (pWork->entrance.getStatus() != cR212Door::STATUS_OPENED) {
         SceSleep(1);
     }
@@ -341,7 +370,7 @@ static void switchEvent()
 
 static void switchEventEnd()
 {
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->entrance.setOpened();
     }
     CamCtrl.Comeback(0);
@@ -357,7 +386,7 @@ static void startEvent()
     Vec pos = { -508.0f, 0.0f, -2166.0f };
 
     SearchEmModule(0x11);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r212s00.evd", 0, 0);
     EvtMgr.EvtPosSet(1628.86f, 2.1748f, -4288.25f, 2.46986f);
@@ -429,7 +458,7 @@ static void ceilingTask()
             DiedemoExec(0x2D, 0);
         }
         SceSleep(1);
-    } while (!RMF_CK(2));
+    } while (!RMF_CK(RMF_CEILING_STOPPED));
     RoomSeCall(0x15, &pos, 0, 0, NULL);
     SndRoomStrStop(2);
     SndBgmTblSet(0x212, 1);
@@ -471,9 +500,9 @@ static void chainTask()
     }
     for (;;) {
         for (i = 0; i < 4; i++) {
-            if (!RMF_CK(i + 3)) {
+            if (!RMF_CK(i + RMF_CHAIN_BROKEN_0)) {
                 if (pWork->hit[i]->ckStatus() == 1) {
-                    RMF_ON(i + 3);
+                    RMF_ON(i + RMF_CHAIN_BROKEN_0);
                     EffectEspDelete(0x800, eff[i].id, NULL, NULL);
                     EffectEspgenDelete(0x800, eff[i].id, NULL);
                     EffectEfmDelete(0x800, eff[i].id, NULL);
@@ -482,7 +511,7 @@ static void chainTask()
                 }
             }
         }
-        if (RMF_CK(3) && RMF_CK(4) && RMF_CK(5) && RMF_CK(6)) {
+        if (RMF_CK(RMF_CHAIN_BROKEN_0) && RMF_CK(RMF_CHAIN_BROKEN_1) && RMF_CK(RMF_CHAIN_BROKEN_2) && RMF_CK(RMF_CHAIN_BROKEN_3)) {
             break;
         }
         if (SceAtHitCheck(7) || SceAtHitCheck(8)) {
@@ -490,7 +519,7 @@ static void chainTask()
         }
         SceSleep(1);
     }
-    RMF_ON(2);
+    RMF_ON(RMF_CEILING_STOPPED);
     pWork->ceiling_door.setOpen();
     SceExit();
 }
@@ -498,8 +527,8 @@ static void chainTask()
 static void lookDoor()
 {
     SceMesSet(2, 0, 1, 100, mesBottom());
-    if (!RMF_CK(7)) {
-        RMF_ON(7);
+    if (!RMF_CK(RMF_DOOR_LOOKED)) {
+        RMF_ON(RMF_DOOR_LOOKED);
         SceExec(SCE_TASK_ANY, (void*)lookCallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
@@ -509,15 +538,15 @@ static void lookDoor()
 static void ceilingCallTask()
 {
     SceSleep(750);
-    if (!RMF_CK(7)) {
-        RMF_ON(7);
+    if (!RMF_CK(RMF_DOOR_LOOKED)) {
+        RMF_ON(RMF_DOOR_LOOKED);
         pWork->mes_no = 5;
-        if (!RMF_CK(3) && !RMF_CK(4) && !RMF_CK(5) && !RMF_CK(6)) {
+        if (!RMF_CK(RMF_CHAIN_BROKEN_0) && !RMF_CK(RMF_CHAIN_BROKEN_1) && !RMF_CK(RMF_CHAIN_BROKEN_2) && !RMF_CK(RMF_CHAIN_BROKEN_3)) {
             SetSubAux(ashleyCall, NULL);
         }
     }
     SceSleep(300);
-    if (!RMF_CK(2)) {
+    if (!RMF_CK(RMF_CEILING_STOPPED)) {
         pWork->mes_no = 4;
         SetSubAux(ashleyCall, NULL);
     }
@@ -569,7 +598,7 @@ static void lookCallTask()
 {
     SceSleep(150);
     pWork->mes_no = 3;
-    if (!RMF_CK(3) && !RMF_CK(4) && !RMF_CK(5) && !RMF_CK(6)) {
+    if (!RMF_CK(RMF_CHAIN_BROKEN_0) && !RMF_CK(RMF_CHAIN_BROKEN_1) && !RMF_CK(RMF_CHAIN_BROKEN_2) && !RMF_CK(RMF_CHAIN_BROKEN_3)) {
         SetSubAux(ashleyCall, NULL);
     }
     SceExit();
@@ -589,8 +618,8 @@ static void drillEvent()
     setPosAng(pSUB, -15000.0f, 0.0f, 16160.0f, 0.0f);
     SetSubAux(ashleyStep, NULL);
     CamCtrl.CutCall(9);
-    RMF_OFF(1);
-    SceSetEventCancel(true, (void*)drillEventEnd, NULL, 1, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)drillEventEnd, NULL, RMF_CANCEL, true);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 13, 1, 6, NULL, NULL);
     pWork->drill_door.setClose();
     while (pWork->drill_door.getStatus() != cR212Door::STATUS_CLOSED) {
@@ -622,7 +651,7 @@ static void drillEvent()
 
 static void drillEventEnd()
 {
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->drill_door.setClosed();
         SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
         RoomSeCall(0, &SmdGetObjPtr(0x2C)->pos, 0, 0x80000000, NULL);
@@ -653,11 +682,11 @@ static void drillStopTask()
 {
     for (;;) {
         if (!pWork->em[0].isActive() && !pWork->em[1].isActive()) {
-            RSF_ON(pG->room_no, 2);
+            RSF_ON(pG->room_no, RSF_DRILL_STOPPED);
             break;
         }
-        if (pG->sub_costume == 2 && RMF_CK(8)) {
-            RSF_ON(pG->room_no, 2);
+        if (pG->sub_costume == 2 && RMF_CK(RMF_DRILL_AT_END)) {
+            RSF_ON(pG->room_no, RSF_DRILL_STOPPED);
             break;
         }
         if (pG->sub_costume == 2 && pSUB) {
@@ -734,7 +763,7 @@ static void drillTask()
     car->be_flag &= ~BE_MOVE;
     wheel->be_flag &= ~BE_MOVE;
     drill->be_flag &= ~BE_MOVE;
-    RMF_ON(8);
+    RMF_ON(RMF_DRILL_AT_END);
     SndRoomStrStop(2);
     SceExit();
 }

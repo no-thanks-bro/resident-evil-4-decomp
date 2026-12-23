@@ -1,9 +1,11 @@
+/* Room 221: the boss in the corridors (em2c): the lift that needs its time, and the tanks of cold gas */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "TexRender.h"
 #include "cam_ctrl.h"
 #include "eff_sys.h"
 #include "em.h"
+#include "em2c.h"
 #include "em_wrap.h"
 #include "est.h"
 #include "game.h"
@@ -37,6 +39,36 @@
 #define SE_NONE 0xFFFFFFFF
 #define DOOR_TIME 60
 #define LIFT_TIME 90
+
+/* What the game remembers of this room. */
+enum R221_SAVE_FLAG {
+    RSF_TANK_FALLEN_0 = 0,
+    RSF_TANK_FALLEN_1 = 1,
+    RSF_TANK_FALLEN_2 = 2,
+    RSF_BOSS_CAME = 3,
+    RSF_CHASE_STARTED = 4,
+    RSF_LIFT_CALLED = 5,
+    RSF_LIFT_THERE = 6,
+    RSF_TANK_FALLEN_3 = 7,
+    RSF_SWITCH_PUSHED = 8,
+    RSF_WINDOW_SEEN = 9,
+    RSF_LEFT = 10,
+    RSF_SHUTTER_OPEN = 11
+};
+
+/* What holds until the player leaves. */
+enum R221_ROOM_FLAG {
+    RMF_GAS_HIT = 0,
+    RMF_CANCEL = 2,                  /* the player has skipped the scene */
+    RMF_ROPE_STARTED = 3,
+    RMF_LIFT_LAMP_0 = 4,
+    RMF_LIFT_LAMP_1 = 5,
+    RMF_LIFT_LAMP_8 = 6,
+    RMF_BOSS_BGM_ON = 7,
+    RMF_BOSS_OUT = 8,
+    RMF_CANCEL_SWITCH = 9,           /* the player has skipped the scene */
+    RMF_BOSS_FIGHT_ON = 10
+};
 
 struct R221_WORK {
     cObj* tank[4];                   /* 0x00: the tanks with the cold gas */
@@ -91,7 +123,7 @@ static void meetBoss()
 
     boss.setPtr(EM_BOSS, -1, false);
     boss.setFlag(1);
-    RMF_ON(10);
+    RMF_ON(RMF_BOSS_FIGHT_ON);
     SceExec(SCE_TASK_ANY, (void*)bossBgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
@@ -111,7 +143,7 @@ static void setShutterLamp(int closed)
 
 static void openShutterEnd()
 {
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_SHUTTER_OPEN);
     if (pWork->se_shutter) {
         SndStop(pWork->se_shutter, 0);
     }
@@ -128,10 +160,10 @@ static void openShutterTask()
     u32 time = isEasy() ? 900 : 1800;
 
     boss.setPtr(EM_BOSS, -1, true);
-    if (!RMF_CK(8) || boss.checkStatus(EM_STATUS_FROZEN)) {
+    if (!RMF_CK(RMF_BOSS_OUT) || boss.checkStatus(EM_STATUS_FROZEN)) {
         for (u32 i = 0; i < time; i++) {
             boss.setPtr(EM_BOSS, -1, true);
-            if (RMF_CK(8) && !boss.checkStatus(EM_STATUS_FROZEN)) {
+            if (RMF_CK(RMF_BOSS_OUT) && !boss.checkStatus(EM_STATUS_FROZEN)) {
                 SceSleep(30);
                 break;
             }
@@ -151,10 +183,10 @@ static void openShutterTask()
 
 static void pushSwitchEnd()
 {
-    if (RMF_CK(9)) {
-        if (!RSF_CK(pG->room_no, 3)) {
-            RSF_ON(pG->room_no, 3);
-            RMF_ON(2);
+    if (RMF_CK(RMF_CANCEL_SWITCH)) {
+        if (!RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
+            RSF_ON(pG->room_no, RSF_BOSS_CAME);
+            RMF_ON(RMF_CANCEL);
             SceEventStart(false);
             appearBoss();
         }
@@ -163,7 +195,7 @@ static void pushSwitchEnd()
     setShutterLamp(1);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_SWITCH_PUSHED);
     openShutterTask();
 }
 
@@ -182,7 +214,7 @@ static void pushSwitch()
     }
     SceAtSetEnable(0x18, false);
     cEmWrap boss;
-    SceSetEventCancel(true, (void*)pushSwitchEnd, NULL, 9, true);
+    SceSetEventCancel(true, (void*)pushSwitchEnd, NULL, RMF_CANCEL_SWITCH, true);
     SceEventStart(true);
     CamCtrl.CutCall(8);
     SceSleep(10);
@@ -261,7 +293,7 @@ static void initShutter()
         pWork->shutter_close.initMove3_y(shutter, speed, -10.0f, -height, 0.1f);
         pWork->lamp_kind = EspPullCoreKind();
         moveShutter(1, 1);
-        if (RSF_CK(pG->room_no, 8)) {
+        if (RSF_CK(pG->room_no, RSF_SWITCH_PUSHED)) {
             setShutterLamp(1);
         }
     }
@@ -278,7 +310,7 @@ static void lookWindow()
 /* The way he looks at from the window falls down. */
 static void windowMovie()
 {
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_WINDOW_SEEN);
     Flg_off(pG->door_flag, 82);
     SceEventStart(true);
     pPL->setNoSuspend(1);
@@ -470,8 +502,8 @@ static void moveLift(u32 mode)
         SceSleep(1);
     }
     if (leave == 1) {
-        if (!RSF_CK(pG->room_no, 10)) {
-            RSF_ON(pG->room_no, 10);
+        if (!RSF_CK(pG->room_no, RSF_LEFT)) {
+            RSF_ON(pG->room_no, RSF_LEFT);
             SceAtExecRoomJump(0x22B, vecZero, vecZero, 0, (DOOR_EFF_TYPE)1);
         } else {
             SceAtExecute(15);
@@ -529,8 +561,8 @@ static void setLiftLamp(int no)
 
 static void liftComesEnd()
 {
-    if (RMF_CK(2)) {
-        if (!RMF_CK(6)) {
+    if (RMF_CK(RMF_CANCEL)) {
+        if (!RMF_CK(RMF_LIFT_LAMP_8)) {
             setLiftLamp(8);
         }
         cObj* lift = SmdGetObjPtr(0x41);
@@ -586,12 +618,12 @@ static void liftTask()
         }
         cEmWrap boss;
         boss.setPtr(EM_BOSS, -1, true);
-        if (RMF_CK(8) && !boss.checkStatus(EM_STATUS_FROZEN)) {
+        if (RMF_CK(RMF_BOSS_OUT) && !boss.checkStatus(EM_STATUS_FROZEN)) {
             for (u32 j = 0; j < 180; j++) {
                 SceSleep(1);
             }
             for (;;) {
-                if (SceCheckEventStart() == 1 && RSF_CK(pG->room_no, 11)) {
+                if (SceCheckEventStart() == 1 && RSF_CK(pG->room_no, RSF_SHUTTER_OPEN)) {
                     break;
                 }
                 SceSleep(1);
@@ -614,23 +646,23 @@ static void liftTask()
         SceSleep(1);
     }
     for (;;) {
-        if (SceCheckEventStart() == 1 && RSF_CK(pG->room_no, 11)) {
+        if (SceCheckEventStart() == 1 && RSF_CK(pG->room_no, RSF_SHUTTER_OPEN)) {
             break;
         }
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_LIFT_THERE);
     Flg_on(pG->door_flag, 74);
     pWork->rope_stop = NULL;
     pWork->se_door = 0;
     pWork->se_lift = 0;
-    RMF_OFF(6);
-    SceSetEventCancel(true, (void*)liftComesEnd, NULL, 2, true);
+    RMF_OFF(RMF_LIFT_LAMP_8);
+    SceSetEventCancel(true, (void*)liftComesEnd, NULL, RMF_CANCEL, true);
     SceEventStart(true);
     CamCtrl.CutCall(4);
     SceSleep(15);
     SndCall(6, 12, NULL, 0, 0, NULL);
-    RMF_ON(6);
+    RMF_ON(RMF_LIFT_LAMP_8);
     setLiftLamp(8);
     SceSleep(15);
     while (!CamCtrl.IsMotionEnd()) {
@@ -648,7 +680,7 @@ static void liftTask()
 /* The player leaves with the lift; a boss that lives waits near the door. */
 static void rideLift()
 {
-    if (!ckEmDie(5, EM_BOSS) && RMF_CK(10)) {
+    if (!ckEmDie(5, EM_BOSS) && RMF_CK(RMF_BOSS_FIGHT_ON)) {
         cEmWrap boss;
         boss.setPtr(EM_BOSS, -1, true);
         pG->em_list[EM_BOSS].set_no = 2;
@@ -699,7 +731,7 @@ static void appearBoss()
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_46);
     GamePointBossReset();
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_CANCEL)) {
         CamCtrl.clearAttachCamera();
         boss.destroy();
         ClearEmDie(EM_BOSS);
@@ -711,7 +743,7 @@ static void appearBoss()
         pG->em_list[EM_BOSS].ang_y = -3003;
         boss.setEm(EM_BOSS, -1, true, true, true);
         SceAtSetEmItem(boss.getPtr(), 0x85);
-        if (!RMF_CK(7)) {
+        if (!RMF_CK(RMF_BOSS_BGM_ON)) {
             SceExec(SCE_TASK_ANY, (void*)bossBgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
@@ -729,8 +761,8 @@ static void appearBoss()
     SceAtPtr(3)->hit_type |= 0x80;
     SceAtPtr(0x10)->hit_type |= 0x80;
     boss.setNoSuspend(false);
-    RMF_ON(8);
-    RMF_ON(10);
+    RMF_ON(RMF_BOSS_OUT);
+    RMF_ON(RMF_BOSS_FIGHT_ON);
 }
 
 /* He comes out of the ceiling after some time, or when the player is at the switch. */
@@ -745,21 +777,21 @@ static void waitBossTask()
     boss.setFlag(2);
     u32 time = isEasy() ? 600 : 900;
     for (u32 i = 0; i < time; i++) {
-        if (RSF_CK(pG->room_no, 8)) {
+        if (RSF_CK(pG->room_no, RSF_SWITCH_PUSHED)) {
             break;
         }
         SceSleep(1);
     }
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
-    RMF_OFF(7);
-    SceSetEventCancel(true, (void*)appearBossEnd, NULL, 2, true);
+    RSF_ON(pG->room_no, RSF_BOSS_CAME);
+    RMF_OFF(RMF_BOSS_BGM_ON);
+    SceSetEventCancel(true, (void*)appearBossEnd, NULL, RMF_CANCEL, true);
     SceEventStart(true);
     STA_ON(STATUS_FLAG_46);
     EstSet(boss.getPtr(), -1, NULL, NULL, 0x24, 1, 1, 2, boss.getPtr(), NULL);
-    RMF_ON(7);
+    RMF_ON(RMF_BOSS_BGM_ON);
     CamCtrl.clearAttachCamera();
     boss.setFlag(1);
     boss.setNoSuspend(true);
@@ -799,14 +831,14 @@ static void moveLever(int at_once)
 
 static void callLiftEnd()
 {
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_CANCEL)) {
         moveLever(1);
         moveShutter(0, 1);
         setShutterLamp(0);
         if (pWork->se_shutter) {
             SndStop(pWork->se_shutter, 0);
         }
-        if (!RMF_CK(3)) {
+        if (!RMF_CK(RMF_ROPE_STARTED)) {
             pWork->rope_start = SceExec(SCE_TASK_ANY, (void*)ropeTask, NULL, 2, SCE_PRIORITY_2, NULL);
         }
         if (pWork->se_lift_start == 0) {
@@ -815,10 +847,10 @@ static void callLiftEnd()
                 pWork->se_lift_start = SndCall(6, 0, &lift->pos, 0, 0, NULL);
             }
         }
-        if (!RMF_CK(4)) {
+        if (!RMF_CK(RMF_LIFT_LAMP_0)) {
             setLiftLamp(0);
         }
-        if (!RMF_CK(5)) {
+        if (!RMF_CK(RMF_LIFT_LAMP_1)) {
             setLiftLamp(1);
         }
     }
@@ -847,9 +879,9 @@ static void callLift()
     pWork->se_shutter = 0;
     pWork->se_lift_start = 0;
     pWork->rope_start = NULL;
-    SceSetEventCancel(true, (void*)callLiftEnd, NULL, 2, true);
+    SceSetEventCancel(true, (void*)callLiftEnd, NULL, RMF_CANCEL, true);
     SceEventStart(false);
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_LIFT_CALLED);
     CamCtrl.CutCall(3);
     moveLever(0);
     SceMesSet(3, 0x30, 1, 100, mesBottom());
@@ -865,16 +897,16 @@ static void callLift()
         pWork->se_lift_start = SndCall(6, 0, &lift->pos, 0, 0, NULL);
     }
     pWork->rope_start = SceExec(SCE_TASK_ANY, (void*)ropeTask, NULL, 2, SCE_PRIORITY_2, NULL);
-    RMF_ON(3);
+    RMF_ON(RMF_ROPE_STARTED);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
     CamCtrl.CutCall(4);
     setLiftLamp(0);
-    RMF_ON(4);
+    RMF_ON(RMF_LIFT_LAMP_0);
     SceSleep(15);
     setLiftLamp(1);
-    RMF_ON(5);
+    RMF_ON(RMF_LIFT_LAMP_1);
     if (isEasy() == true) {
         SceMesSet(10, 0x30, 1, 100, mesBottom());
     } else {
@@ -891,7 +923,7 @@ static void callLift()
 /* From now on he strikes from the ceiling. */
 static void startChase()
 {
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_CHASE_STARTED);
     cEmWrap hidden;
     hidden.setPtr(EM_BOSS_HIDDEN, -1, true);
     hidden.setFlag(1);
@@ -901,10 +933,10 @@ static void startChase()
     SceAtSetEnable(11, false);
     SceAtSetEnable(12, false);
     for (;;) {
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
             SceExit();
         }
-        if (RMF_CK(1)) {
+        if (RMF_CK(RMF_BOSS_STRUCK)) {
             break;
         }
         SceSleep(1);
@@ -916,8 +948,8 @@ static void startChase()
 /* The door of the lift is closed: the player looks at it. */
 static void lookLiftDoor()
 {
-    if (!RSF_CK(pG->room_no, 5)) {
-        if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_LIFT_CALLED)) {
+        if (!RSF_CK(pG->room_no, RSF_CHASE_STARTED)) {
             SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)startChase, NULL, 1);
         }
         SceEventStart(false);
@@ -932,7 +964,7 @@ static void lookLiftDoor()
             break;
         }
         SceEventEnd(0);
-    } else if (!RSF_CK(pG->room_no, 6)) {
+    } else if (!RSF_CK(pG->room_no, RSF_LIFT_THERE)) {
         SceMesSet(5, 0, 1, 100, mesBottom());
     }
     SceExit();
@@ -940,7 +972,7 @@ static void lookLiftDoor()
 
 static void enterCorridor()
 {
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_CHASE_STARTED)) {
         SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)startChase, NULL, 1);
     }
     SceExit();
@@ -949,13 +981,13 @@ static void enterCorridor()
 static void initLift()
 {
     initLever();
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_LIFT_CALLED)) {
         SceAtDataSet_exec(0xD, SCE_LEVEL_ANY, 0, (void*)callLift, NULL, 1);
     } else {
         moveLever(1);
     }
     initShutter();
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_WINDOW_SEEN)) {
         SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)windowMovie, NULL, 1);
         cObj* after = SmdGetObjPtr(0x45);
         if (after) {
@@ -987,14 +1019,14 @@ static void initLift()
         pWork->door[0].setVibration(10, 10, 1.0f, 0.3f, 1.0f);
         pWork->door[1].setVibration(10, 10, 1.0f, 0.3f, 1.0f);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_LIFT_THERE)) {
         cObj* lift = SmdGetObjPtr(0x41);
         if (lift) {
             lift->be_flag &= ~BE_TRANS;
             pWork->lift_y = lift->pos.y;
         }
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)lookLiftDoor, NULL, 1);
-        if (RSF_CK(pG->room_no, 5)) {
+        if (RSF_CK(pG->room_no, RSF_LIFT_CALLED)) {
             SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         moveLiftDoor(0, 1);
@@ -1017,11 +1049,11 @@ static void initLift()
     }
     SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)rideLift, NULL, 1);
     SceAtSetActColor(0x16, (SCEAT_ACT_COL)1);
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_CHASE_STARTED)) {
         SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)startChase, NULL, 1);
         SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)enterCorridor, NULL, 1);
     } else {
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
             setEm(EM_BOSS_HIDDEN, -1, true, true, true);
         } else {
             cEmWrap boss;
@@ -1060,7 +1092,7 @@ static void initTanks()
     SceAtSetEnable(5, false);
     SceAtSetEnable(6, false);
     SceAtSetEnable(0x11, false);
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
         SceAtPtr(1)->act_type = 1;
         SceAtPtr(2)->act_type = 1;
         SceAtPtr(3)->act_type = 1;
@@ -1075,25 +1107,25 @@ static void initTanks()
         SceAtPtr(3)->hit_type |= 0x80;
         SceAtPtr(0x10)->hit_type |= 0x80;
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_TANK_FALLEN_0)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)fallTank, NULL, 1);
     } else {
         SceAtSetEnable(0x12, false);
         pWork->tank[0]->be_flag &= ~BE_TRANS;
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_TANK_FALLEN_1)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)1, 1);
     } else {
         SceAtSetEnable(0x13, false);
         pWork->tank[1]->be_flag &= ~BE_TRANS;
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_TANK_FALLEN_2)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)2, 1);
     } else {
         SceAtSetEnable(0x14, false);
         pWork->tank[2]->be_flag &= ~BE_TRANS;
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_TANK_FALLEN_3)) {
         SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)3, 1);
     } else {
         SceAtSetEnable(0x15, false);
@@ -1142,7 +1174,7 @@ static void clearTankTask(cObj* tank)
 /* The player throws the tank over, and the cold gas fills the place. */
 static void fallTank(u32 no)
 {
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
         SceMesSet(7, 0, 1, 100, mesBottom());
         SceExit();
     }
@@ -1161,7 +1193,7 @@ static void fallTank(u32 no)
     switch (no) {
     case 0:
         tank = pWork->tank[0];
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_TANK_FALLEN_0);
         at_no = 4;
         est_gas = 0;
         est_floor = 6;
@@ -1179,7 +1211,7 @@ static void fallTank(u32 no)
         break;
     case 1:
         tank = pWork->tank[1];
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_TANK_FALLEN_1);
         at_no = 5;
         est_gas = 2;
         est_floor = 7;
@@ -1198,7 +1230,7 @@ static void fallTank(u32 no)
         break;
     case 2:
         tank = pWork->tank[2];
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_TANK_FALLEN_2);
         at_no = 6;
         est_gas = 4;
         est_floor = 8;
@@ -1216,7 +1248,7 @@ static void fallTank(u32 no)
         break;
     case 3:
         tank = pWork->tank[3];
-        RSF_ON(pG->room_no, 7);
+        RSF_ON(pG->room_no, RSF_TANK_FALLEN_3);
         at_no = 0x11;
         est_gas = 11;
         est_floor = 13;
@@ -1273,12 +1305,12 @@ static void fallTank(u32 no)
     pPL->setNoSuspend(0);
     tank->setNoSuspend(0);
     SceEventEnd(0);
-    RMF_OFF(0);
+    RMF_OFF(RMF_GAS_HIT);
     for (u32 i = 0; i < 300; i++) {
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_GAS_HIT)) {
             SceAtSetEnable(at_no, false);
         }
-        RMF_OFF(0);
+        RMF_OFF(RMF_GAS_HIT);
         SceSleep(1);
     }
     SceAtSetEnable(at_no, false);

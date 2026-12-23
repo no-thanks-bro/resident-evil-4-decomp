@@ -53,4 +53,19 @@ public:
 
 cObjRobo* SetObjRobo(u32 model, u32 tpl, tagVec* pos, tagVec* ang);
 
+/* The flags of r226 that the statue sets or reads as well: one of the saved game, and those that hold until the player leaves */
+enum R226_ROBO_SAVE_FLAG {
+    RSF_AMBUSH_DONE = 9
+};
+enum R226_ROBO_ROOM_FLAG {
+    RMF_LEVER_FRONT_MOVES = 0,
+    RMF_LEVER_BACK_MOVES = 1,
+    RMF_ROBO_AT_DOOR = 15,
+    RMF_LEVER_FRONT_ON = 16,
+    RMF_LEVER_BACK_ON = 17,
+    RMF_BRIDGE_BREAKS = 18,          /* one for each of the six pieces of the bridge */
+    RMF_BRIDGE_FALLEN = 24,          /* the same a moment later: it does not carry the player any more */
+    RMF_PL_CRUSHED = 32
+};
+
 #endif

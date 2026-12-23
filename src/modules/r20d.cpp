@@ -1,3 +1,4 @@
+/* Room 20d: Ashley alone: the gratings with their handles, and the statue that opens the gate */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -39,6 +40,24 @@
 #include "sub.h"
 #include "vu0math.h"
 #include "vu0rot.h"
+
+/* What the game remembers of this room. */
+enum R20D_SAVE_FLAG {
+    RSF_FENCE_OPEN_0 = 0,
+    RSF_FENCE_OPEN_1 = 1,
+    RSF_GATE_OPEN = 2,
+    RSF_ITEM_PUT = 3,
+    RSF_BOX_OPEN = 4,
+    RSF_DRAWER_OPEN_0 = 5,
+    RSF_DRAWER_OPEN_1 = 6,
+    RSF_DRAWER_OPEN_2 = 7,
+    RSF_FENCE_OPEN_2 = 8
+};
+
+/* What holds until the player leaves. */
+enum R20D_ROOM_FLAG {
+    RMF_HANDLE_TURNS = 1
+};
 
 struct FENCE_DATA {
     int smd_no;                      /* 0x00 */
@@ -175,7 +194,7 @@ void R20dInit()
         initFence();
         initHandle();
         SceExec(SCE_TASK_ANY, (void*)destroyEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_FENCE_OPEN_0)) {
             SceExec(SCE_TASK_ANY, (void*)switchTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             SceExec(SCE_TASK_ANY, (void*)switchTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
@@ -203,10 +222,10 @@ void R20dInit()
         pWork->fence[2].move(1.0f);
     }
     initStatue();
-    SceSetItemEvent(0x14, 0x81, 4, 6, (void*)openBox, (void*)setBoxOpen, NULL, false);
-    SceSetItemEvent(0x15, 0x80, 5, 5, (void*)openDrawer, (void*)setDrawerOpen, NULL, false);
-    SceSetItemEvent(0x16, 0x83, 6, 7, (void*)openDrawer, (void*)setDrawerOpen, (void*)1, false);
-    SceSetItemEvent(0x17, 0x86, 7, 8, (void*)openDrawer, (void*)setDrawerOpen, (void*)2, false);
+    SceSetItemEvent(0x14, 0x81, RSF_BOX_OPEN, 6, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(0x15, 0x80, RSF_DRAWER_OPEN_0, 5, (void*)openDrawer, (void*)setDrawerOpen, NULL, false);
+    SceSetItemEvent(0x16, 0x83, RSF_DRAWER_OPEN_1, 7, (void*)openDrawer, (void*)setDrawerOpen, (void*)1, false);
+    SceSetItemEvent(0x17, 0x86, RSF_DRAWER_OPEN_2, 8, (void*)openDrawer, (void*)setDrawerOpen, (void*)2, false);
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetActColor(0x1B, (SCEAT_ACT_COL)1);
     Flg_on(pG->door_flag, 83);
@@ -387,7 +406,7 @@ static void switchTask(int is_open_)
             if (rate != 0.0f) {
                 is_open = true;
                 sw->setOpen();
-                if (RMF_CK(1)) {
+                if (RMF_CK(RMF_HANDLE_TURNS)) {
                     continue;
                 }
             }
@@ -445,17 +464,17 @@ static void initHandle()
     pWork->handle[0] = SetObjSmd(DataAdr(pG->room_data, 41), DataAdr(pG->room_data, 42), pos0, ang, 0x10, true);
     pWork->handle[1] = SetObjSmd(DataAdr(pG->room_data, 41), DataAdr(pG->room_data, 42), pos1, ang, 0x10, true);
     pWork->handle[2] = SetObjSmd(DataAdr(pG->room_data, 41), DataAdr(pG->room_data, 42), pos2, ang, 0x10, true);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_FENCE_OPEN_0)) {
         SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)handleTask, NULL, 1);
     } else {
         pWork->fence[0].move(1.0f);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_FENCE_OPEN_1)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)handleTask, (void*)1, 1);
     } else {
         pWork->fence[1].move(1.0f);
     }
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_FENCE_OPEN_2)) {
         SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)handleTask, (void*)2, 1);
     } else {
         pWork->fence[2].move(1.0f);
@@ -468,7 +487,7 @@ static void handleTask(u32 no)
     cObj* handle = NULL;
     int fence = 0;
 
-    RMF_ON(1);
+    RMF_ON(RMF_HANDLE_TURNS);
     switch (no) {
     case 0:
         SceAtSetEnable(0, false);
@@ -645,7 +664,7 @@ static void handleTask(u32 no)
             break;
         }
     }
-    RMF_OFF(1);
+    RMF_OFF(RMF_HANDLE_TURNS);
     CamCtrl.Comeback(0);
     SceExit();
 }
@@ -686,9 +705,9 @@ void cFence::init(FENCE_DATA* data)
 
 static void openFence()
 {
-    RSF_ON(pG->room_no, 0);
-    RSF_ON(pG->room_no, 1);
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_FENCE_OPEN_0);
+    RSF_ON(pG->room_no, RSF_FENCE_OPEN_1);
+    RSF_ON(pG->room_no, RSF_FENCE_OPEN_2);
     SceExit();
 }
 
@@ -735,7 +754,7 @@ static void gateTask()
 static void openGate()
 {
     SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_GATE_OPEN);
     Flg_on(pG->door_flag, 63);
     SceAtSetEnable(0xD, false);
 }
@@ -747,7 +766,7 @@ static void itemTask()
         SceSleep(1);
     }
     SceEventStart(false);
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_ITEM_PUT);
     CamCtrl.CutCall(0x3C);
     SceSleep(20);
     SndCall(6, 4, NULL, 0, 0, NULL);
@@ -760,7 +779,7 @@ static void itemTask()
 /* The player turns the statue, which opens the gate. */
 static void turnStatue()
 {
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_ITEM_PUT)) {
         SceUpCut(1, 0x3C, -1, (UP_CUT_ATTR)4);
         if (ItemMgr.num(0xF) == 0) {
             CamCtrl.Comeback(0);
@@ -834,11 +853,11 @@ static void initStatue()
         model->light_info.flag &= ~0x20;
         model->light_info.flag |= 0x10;
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_ITEM_PUT)) {
         SceAtSetEnable(0x85, false);
     }
     if (pG->pl_type == 1) {
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
             SceAtDataSet_exec(0xD, SCE_LEVEL_ANY, 0, (void*)turnStatue, NULL, 1);
             SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)dieDemo, NULL, 1);

@@ -1,3 +1,4 @@
+/* Room 228: the fight with the boss (em38) and its scenes */
 #include "fade_white.h"
 #include "new.h"
 #include "flag_rsf.h"
@@ -26,6 +27,20 @@
 #include "scr_smd.h"
 
 #define R228_EVENT_POS 115.522f, 4031.24f, 1885.42f, -2.71905f
+
+/* What the game remembers of this room. */
+enum R228_SAVE_FLAG {
+    RSF_BOSS_MET = 0,
+    RSF_BOSS_DEAD = 1,
+    RSF_BOSS_DOWN = 2
+};
+
+/* What holds until the player leaves. */
+enum R228_ROOM_FLAG {
+    RMF_EVENT_CANCELLED = 0,         /* the player has skipped the scene */
+    RMF_EVENT_S01_READ = 10,
+    RMF_EVENT_S02_READ = 11
+};
 
 struct R228_WORK {
     TexRenderMng* tex_render[2];     /* 0x000 */
@@ -115,10 +130,10 @@ static void bossTask()
         if (!boss.isActive()) {
             break;
         }
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_BOSS_DOWN)) {
             cEm38* em = (cEm38*)head.getPtr();
             if (em && em->ckDown() == true) {
-                RSF_ON(pG->room_no, 2);
+                RSF_ON(pG->room_no, RSF_BOSS_DOWN);
                 pWork->down_task = NULL;
                 pWork->down_task = SceExec(SCE_TASK_ANY, (void*)bossDownTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
@@ -156,7 +171,7 @@ static void bossTask()
     SceAtSetEnable(2, true);
     SceEventEnd(0);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 0, 0, NULL, NULL);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_BOSS_DEAD);
     Flg_on(pG->door_flag, 69);
     SceAtSetEnable(0x8C, true);
     SatMgr.destroy(pWork->sat);
@@ -166,15 +181,15 @@ static void bossTask()
 
 static void bossEvent()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_BOSS_MET);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r228s00.evd", 0, 0);
     EvtMgr.EvtPosSet(R228_EVENT_POS);
-    if (!RMF_CK(0)) {
+    if (!RMF_CK(RMF_EVENT_CANCELLED)) {
         EvtMgr.EvtReadExec("event/evd/r228s01.evd", 0, 0);
         EvtMgr.EvtPosSet(R228_EVENT_POS);
     }
-    if (!RMF_CK(0)) {
+    if (!RMF_CK(RMF_EVENT_CANCELLED)) {
         EvtMgr.EvtReadExec("event/evd/r228s02.evd", 0, 0);
         EvtMgr.EvtPosSet(R228_EVENT_POS);
     }
@@ -220,7 +235,7 @@ static void setRoom()
     pWork->fence[1] = SmdGetObjPtr(0x78);
     pWork->fence_open[0] = SmdGetObjPtr(0x77);
     pWork->fence_open[1] = SmdGetObjPtr(0x79);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_MET)) {
         EmReadSearch(GetEmIdFromList(0x2C), NULL, 0);
         EmReadSearch(GetEmIdFromList(0x2E), NULL, 0);
         EvtMgr.EvtReadMram("event/evd/r228s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
@@ -245,13 +260,13 @@ static void setRoom()
         if (pWork->fence_open[1]) {
             pWork->fence_open[1]->be_flag &= ~BE_TRANS;
         }
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_BOSS_DEAD)) {
             SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     pWork->sat = NULL;
     pWork->eat = NULL;
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_DEAD)) {
         SceAtSetEnable(2, false);
         Vec pos = { 0.0f, 0.0f, 0.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
@@ -306,8 +321,8 @@ void Evt_R228S00_Func(Event* evt, u32 arg)
         SmdSetTrans(1, 1);
         break;
     case EVT_FUNC_CANCEL:
-        RMF_ON(0);
-        if (RMF_CK(10)) {
+        RMF_ON(RMF_EVENT_CANCELLED);
+        if (RMF_CK(RMF_EVENT_S01_READ)) {
             EvtMgr.EvtFree("event/evd/r228s01.evd");
         }
         break;
@@ -323,7 +338,7 @@ void Evt_R228S01_Func(Event* evt, u32 arg)
         switch (evt->cut) {
         case 0:
             if (evt->getFrame() == 0) {
-                RMF_ON(11);
+                RMF_ON(RMF_EVENT_S02_READ);
                 FadeIn(2, 20);
             }
             if (evt->getFrame() == 1) {
@@ -335,8 +350,8 @@ void Evt_R228S01_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RMF_ON(0);
-        if (RMF_CK(11)) {
+        RMF_ON(RMF_EVENT_CANCELLED);
+        if (RMF_CK(RMF_EVENT_S02_READ)) {
             EvtMgr.EvtFree("event/evd/r228s02.evd");
         }
         break;

@@ -1,3 +1,4 @@
+/* Room 10d: empty */
 #include "flag_rsf.h"
 #include "main_mem.h"
 

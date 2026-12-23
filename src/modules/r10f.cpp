@@ -1,3 +1,4 @@
+/* Room 10f: the gondola lift */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -45,6 +46,17 @@
 #define GONDOLA_EM_NUM 11
 #define GONDOLA_FRAME 450       /* from one cabin to the next */
 #define GONDOLA_FRAME_ALL (GONDOLA_NUM * GONDOLA_FRAME)
+
+/* What the game remembers of this room. */
+enum R10F_SAVE_FLAG {
+    RSF_RIDE_DONE = 0,
+    RSF_BOX_OPEN_0 = 1,
+    RSF_BOX_OPEN_1 = 2,
+    RSF_BOX_OPEN_2 = 3,
+    RSF_SHELF_OPEN = 4,
+    RSF_RIDE_SAVED = 5,              /* the game was saved behind the first ride */
+    RSF_EM_SET = 6
+};
 
 struct R10F_WORK {
     cObjGondola* gondola[GONDOLA_NUM]; /* 0x00 */
@@ -114,7 +126,7 @@ void R10fInit()
     SeAtSetOnOff(4, 0);
     SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)0, 1);
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)1, 1);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_RIDE_DONE)) {
         cEm10* em;
 
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)getOffTask, (void*)1, 1);
@@ -135,11 +147,11 @@ void R10fInit()
     if (getRoomEtcWindow(12, &window, 1)) {
         window->SetBreakModel();
     }
-    SceSetItemEvent(10, 0x81, 1, 13, (void*)openBox, (void*)openedBox, (void*)0x35, false);
-    SceSetItemEvent(11, 0x8E, 2, 15, (void*)openBox, (void*)openedBox, (void*)0x36, false);
-    SceSetItemEvent(12, 0x8D, 3, 14, (void*)openBox, (void*)openedBox, (void*)0x38, false);
-    SceSetItemEvent(14, 0x87, 4, 16, (void*)openShelf, (void*)openedShelf, (void*)0x5E, false);
-    if (!RSF_CK(pG->room_no, 6)) {
+    SceSetItemEvent(10, 0x81, RSF_BOX_OPEN_0, 13, (void*)openBox, (void*)openedBox, (void*)0x35, false);
+    SceSetItemEvent(11, 0x8E, RSF_BOX_OPEN_1, 15, (void*)openBox, (void*)openedBox, (void*)0x36, false);
+    SceSetItemEvent(12, 0x8D, RSF_BOX_OPEN_2, 14, (void*)openBox, (void*)openedBox, (void*)0x38, false);
+    SceSetItemEvent(14, 0x87, RSF_SHELF_OPEN, 16, (void*)openShelf, (void*)openedShelf, (void*)0x5E, false);
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
     }
     SceExec(SCE_TASK_ANY, (void*)farEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -179,7 +191,7 @@ static void farEmTask()
 
 static void setEmTask()
 {
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     pWork->em[0].setEm(0x2E, -1, false, true, true);
     pWork->em[1].setEm(0x2F, -1, false, true, true);
     pWork->em[2].setEm(0x30, -1, false, true, true);
@@ -249,7 +261,7 @@ static void rideTask(int side)
         }
         SceSleep(1);
     }
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_RIDE_DONE)) {
         for (u32 i = 0; i < GONDOLA_NUM; i++) {
             if (pWork->gondola[i]) {
                 u32 frame;
@@ -317,7 +329,7 @@ static void rideTask(int side)
         pSUB->setNoSuspend(0);
     }
     SceEventEnd(0);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_RIDE_DONE)) {
         getOff(side == 0);
     }
     SubCharCtrl((SCC_MODE)1, 0);
@@ -363,7 +375,7 @@ static void getOff(int side)
     cObj* door = SetObj00(DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36), &pos, &ang);
     door->setNoSuspend(1);
     MotSetObj00(door, mot[side][GONDOLA_MOT_DOOR], 1, 0);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_RIDE_DONE)) {
         FadeIn(0, 10);
     }
     SeAtSetOnOff(4, 0);
@@ -387,11 +399,11 @@ static void getOff(int side)
     SceEventEnd(0);
     SubCharCtrl((SCC_MODE)1, 0);
     pWork->gondola[pWork->ride_no]->setGetOffPL();
-    if (!RSF_CK(pG->room_no, 0)) {
-        RSF_ON(pG->room_no, 0);
+    if (!RSF_CK(pG->room_no, RSF_RIDE_DONE)) {
+        RSF_ON(pG->room_no, RSF_RIDE_DONE);
     }
-    if (!RSF_CK(pG->room_no, 5)) {
-        RSF_ON(pG->room_no, 5);
+    if (!RSF_CK(pG->room_no, RSF_RIDE_SAVED)) {
+        RSF_ON(pG->room_no, RSF_RIDE_SAVED);
         GameSave.save(pSaveData, -1);
         for (int i = 0; i < GONDOLA_EM_NUM; i++) {
             pWork->ride_em[i].destroy();

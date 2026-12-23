@@ -1,3 +1,4 @@
+/* Room 229: the film of the boss and the end of the chapter */
 #include "new.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -18,6 +19,13 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R229_SAVE_FLAG {
+    RSF_MOVIE_DONE = 0,
+    RSF_BOSS_EVENT_DONE = 1,
+    RSF_TERM_OPENED = 2
+};
 
 struct R229_WORK {
     TexRenderMng* tex_render[2];     /* 0x00 */
@@ -44,7 +52,7 @@ void R229Init()
 {
     SYS_OFF(SYSTEM_FLAG_15);
     pWork = (R229_WORK*)mem_calloc(sizeof(R229_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_MOVIE_DONE)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)movieEvent, NULL, 1);
     }
     /* GUESS: this part is switched off in the game; known are only the two texts and that it uses the two functions */
@@ -53,7 +61,7 @@ void R229Init()
         EvtMgr.SetFunc("evt_r229s00_func", (u32)Evt_R229S00_Func);
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)bossEvent, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
         SceExec(SCE_TASK_ANY, (void*)radioTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     setTexBlend();
@@ -68,7 +76,7 @@ void R229Main()
 
 static void radioTask()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_TERM_OPENED);
     OpeSetOpenTerm((OpeMdtNo)0x11, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     SceExit();
 }
@@ -92,7 +100,7 @@ static void movieEventEnd()
 
 static void movieEvent()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_MOVIE_DONE);
     while (!SceCheckEventStart()) {
         SceSleep(1);
     }
@@ -110,7 +118,7 @@ static void movieEvent()
 
 static void bossEvent()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_BOSS_EVENT_DONE);
     while (!SceCheckEventStart()) {
         SceSleep(1);
     }

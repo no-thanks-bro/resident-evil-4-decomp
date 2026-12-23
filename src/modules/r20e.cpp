@@ -1,3 +1,4 @@
+/* Room 20e: Ashley alone: the picture of nine stones, the levers with their gratings, the armours */
 #include "new.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -32,6 +33,23 @@
 #include "st2.h"
 #include "sub.h"
 #include "vu0vec.h"
+
+/* What the game remembers of this room. */
+enum R20E_SAVE_FLAG {
+    RSF_BOX_OPEN_0 = 0,
+    RSF_BOX_OPEN_1 = 1,
+    RSF_LID_OPEN = 2,
+    RSF_PUZZLE_SOLVED = 3,
+    RSF_PIECE_SET = 4,
+    RSF_FENCE_OPEN_0 = 5,
+    RSF_FENCE_OPEN_1 = 6,
+    RSF_FENCE_OPEN_2 = 7
+};
+
+/* What holds until the player leaves. */
+enum R20E_ROOM_FLAG {
+    RMF_CANCEL = 0                   /* the player has skipped the scene */
+};
 
 /* A stone of the picture; it slides to its new place. */
 class cPiece20e {
@@ -214,9 +232,9 @@ static void setBoxOpen(int no);
 static void openBox(int no);
 
 static FENCE_DATA fence_data[3] = {
-    { 0x37, 0xE, 0x19, 7, 8, 5 },
-    { 0x38, 0xF, 0x17, 3, 4, 6 },
-    { 0x39, 0x10, 0x18, 5, 6, 7 },
+    { 0x37, 0xE, 0x19, 7, 8, RSF_FENCE_OPEN_0 },
+    { 0x38, 0xF, 0x17, 3, 4, RSF_FENCE_OPEN_1 },
+    { 0x39, 0x10, 0x18, 5, 6, RSF_FENCE_OPEN_2 },
 };
 
 /* The two ends of the low passage */
@@ -264,9 +282,9 @@ void R20eInit()
         }
         initFence();
     }
-    SceSetItemEvent(2, 0x81, 0, 2, (void*)openBox, (void*)setBoxOpen, NULL, false);
-    SceSetItemEvent(3, 0x83, 1, 3, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
-    SceSetItemEvent(4, 0x82, 2, 4, (void*)openLid, (void*)setLidOpen, NULL, false);
+    SceSetItemEvent(2, 0x81, RSF_BOX_OPEN_0, 2, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(3, 0x83, RSF_BOX_OPEN_1, 3, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
+    SceSetItemEvent(4, 0x82, RSF_LID_OPEN, 4, (void*)openLid, (void*)setLidOpen, NULL, false);
     SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)crawlTask, NULL, 1);
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)1, 1);
     cObj* obj = SmdGetObjPtr(0x43);
@@ -789,7 +807,7 @@ static void itemEventEnd()
         SndStop(pWork->se, 0);
         pWork->se = 0;
     }
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         EffectEspDelete(0, pWork->eff_id, NULL, NULL);
         EffectEspgenDelete(0, pWork->eff_id, NULL);
         EffectEfmDelete(0, pWork->eff_id, NULL);
@@ -841,7 +859,7 @@ static void itemEvent()
     SceEventStart(false);
     CamCtrl.CutCall(7);
     pWork->se = 0;
-    SceSetEventCancel(true, (void*)itemEventEnd, NULL, 0, true);
+    SceSetEventCancel(true, (void*)itemEventEnd, NULL, RMF_CANCEL, true);
     SceSleep(15);
     openShelf(0);
     while (!CamCtrl.IsMotionEnd()) {
@@ -863,7 +881,7 @@ static void pieceEventEnd()
         SndStop(pWork->se, 0);
         pWork->se = 0;
     }
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         EffectEspDelete(0, pWork->eff_id, NULL, NULL);
         EffectEspgenDelete(0, pWork->eff_id, NULL);
         EffectEfmDelete(0, pWork->eff_id, NULL);
@@ -889,7 +907,7 @@ static void pieceTask()
         SceSleep(1);
     }
     SceEventStart(false);
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_PIECE_SET);
     SceAtSetEnable(5, false);
     SceAtSetEnable(1, false);
     SceAtSetEnable(0x11, false);
@@ -901,7 +919,7 @@ static void pieceTask()
     SceSleep(30);
     SceMesWait();
     pWork->se = 0;
-    SceSetEventCancel(true, (void*)pieceEventEnd, NULL, 0, true);
+    SceSetEventCancel(true, (void*)pieceEventEnd, NULL, RMF_CANCEL, true);
     CamCtrl.CutCall(6);
     moveDoor(1, 0);
     while (!CamCtrl.IsMotionEnd()) {
@@ -1057,7 +1075,7 @@ static void puzzleEvent()
                 pWork->puzzle.movePiece();
                 SceSleep(1);
             }
-            RSF_ON(pG->room_no, 3);
+            RSF_ON(pG->room_no, RSF_PUZZLE_SOLVED);
             SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookPuzzle, NULL, 1);
             SceExec(SCE_TASK_ANY, (void*)pieceTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceMesSet(1, 0, 1, 100, mesBottom());
@@ -1131,13 +1149,13 @@ inline void cPuzzle20e::init()
 static void initPuzzle()
 {
     pWork->puzzle.init();
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_PUZZLE_SOLVED)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)puzzleEvent, NULL, 1);
         SceAtSetEnable(0xD, false);
         moveDoor(0, 1);
     } else {
         pWork->puzzle.setEnd();
-        if (!RSF_CK(pG->room_no, 4)) {
+        if (!RSF_CK(pG->room_no, RSF_PIECE_SET)) {
             SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookPuzzle, NULL, 1);
             SceExec(SCE_TASK_ANY, (void*)pieceTask, NULL, 0, SCE_PRIORITY_2, NULL);
             moveDoor(0, 1);

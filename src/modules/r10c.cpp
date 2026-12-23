@@ -1,3 +1,4 @@
+/* Room 10c: the waterfall: the lever that shuts the water off, the three boxes on ropes, the cover behind */
 #include "noname.h"
 #include "new.h"
 #include "light.h"
@@ -43,6 +44,30 @@
 #include "sscrn.h"
 #include "st1.h"
 #include "vu0vec.h"
+
+/* What the game remembers of this room. */
+enum R10C_SAVE_FLAG {
+    RSF_EM_EVENT_DONE = 1,
+    RSF_LEVER_PULLED = 5,
+    RSF_GEAR_TURNS = 6,
+    RSF_WATER_OFF = 7,
+    RSF_COVER_OPEN = 8,
+    RSF_DRY_EVENT_DONE = 9,
+    RSF_WARPED = 10,                 /* the player has been behind the waterfall */
+    RSF_BOX_AT_WALL_0 = 11,
+    RSF_BOX_AT_WALL_1 = 12,
+    RSF_BOX_AT_WALL_2 = 13,
+    RSF_BOX_SHOT_0 = 14,
+    RSF_BOX_SHOT_1 = 15,
+    RSF_BOX_SHOT_2 = 16
+};
+
+/* What holds until the player leaves. */
+enum R10C_ROOM_FLAG {
+    RMF_EM_EVENT_BGM = 4,            /* the music begins before anybody has seen the player */
+    RMF_BGM_STOP = 5,
+    RMF_EAT_CHANGED = 6
+};
 
 struct R10C_WORK {
     TexRenderMng* tex_render;        /* 0x00 */
@@ -133,40 +158,40 @@ void R10cInit()
     setTexBlend();
     SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)warpTask, NULL, 1);
     SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)warpTask, (void*)1, 1);
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)gateEventTask, NULL, 1);
     } else {
         SmdGetObjPtr(12)->setMove(true);
         SmdGetObjPtr(12)->parts->ang.z = -1.6f;
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_EVENT_DONE)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)emEventTask, NULL, 1);
     }
     /* FAKE: the value is not used; the three questions are in the game, but not which flags they ask for */
     float box_y;
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_BOX_AT_WALL_0)) {
         box_y = -16601.0f;
     }
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_BOX_AT_WALL_1)) {
         box_y = -16601.0f;
     }
-    if (RSF_CK(pG->room_no, 13)) {
+    if (RSF_CK(pG->room_no, RSF_BOX_AT_WALL_2)) {
         box_y = -16601.0f;
     }
     SceExec(SCE_TASK_ANY, (void*)boxTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
     SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)coverTask, NULL, 1);
     SceAtPtr(0x80)->act_type = 1;
-    if (RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_COVER_OPEN)) {
         SceAtSetEnable(7, false);
         cObj* cover = SmdGetObjPtr(0x71);
         cover->setMove(true);
         cover->pos.y = 2800.0f;
     }
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         SetSstDispFlag(9, 1);
-        RMF_OFF(5);
-        RSF_ON(pG->room_no, 7);
+        RMF_OFF(RMF_BGM_STOP);
+        RSF_ON(pG->room_no, RSF_WATER_OFF);
         SetSstDispFlag(0, 0);
         EffectEspDelete(0, 13, NULL, NULL);
         EffectEspgenDelete(0, 13, NULL);
@@ -187,7 +212,7 @@ void R10cInit()
         SceAtSetEnable(12, false);
         SceAtSetEnable(13, false);
         eatChange();
-        if (!RSF_CK(pG->room_no, 9)) {
+        if (!RSF_CK(pG->room_no, RSF_DRY_EVENT_DONE)) {
             SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)dryEventTask, NULL, 1);
         }
     } else {
@@ -201,17 +226,17 @@ void R10cInit()
         SceAtSetEnable(15, false);
     }
     if (pPL->pos.y < -5000.0f) {
-        RMF_ON(5);
+        RMF_ON(RMF_BGM_STOP);
     }
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_BOX_AT_WALL_0)) {
         SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 2);
     }
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_BOX_AT_WALL_1)) {
         SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 3);
     }
-    if (RSF_CK(pG->room_no, 13)) {
+    if (RSF_CK(pG->room_no, RSF_BOX_AT_WALL_2)) {
         SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 4);
     }
     pWork->box_eat0 = EatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 1);
@@ -280,10 +305,10 @@ static void warpTask(int out)
             Vec next = { 68595.0f, -15000.0f, 26806.0f };
             setPosAng(pPL, next, 1.82f);
         }
-        if (RSF_CK(pG->room_no, 5)) {
-            RMF_OFF(5);
+        if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
+            RMF_OFF(RMF_BGM_STOP);
         } else {
-            RMF_ON(5);
+            RMF_ON(RMF_BGM_STOP);
         }
     } else {
         SndStrReq(1, 0x26, 0x80000003, 0, 0, 0.0f);
@@ -310,7 +335,7 @@ static void warpTask(int out)
             Vec next = { 65038.0f, -768.0f, 28296.0f };
             setPosAng(pPL, next, -1.56f);
         }
-        RMF_OFF(5);
+        RMF_OFF(RMF_BGM_STOP);
     }
     PlSetHand(0, 0);
     pl->setRightHand(1);
@@ -319,8 +344,8 @@ static void warpTask(int out)
     CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     FadeIn(2, 30);
     SmdSetTrans(0x5C, 1);
-    if (!RSF_CK(pG->room_no, 10)) {
-        RSF_ON(pG->room_no, 10);
+    if (!RSF_CK(pG->room_no, RSF_WARPED)) {
+        RSF_ON(pG->room_no, RSF_WARPED);
         OpeOwTypeSet(2);
     }
     SceExit();
@@ -348,7 +373,7 @@ static void emEventEnd()
     pWork->man1.setPtr(em, true);
     pPL->setPos(6609.0f, 0.0f, 17172.0f);
     pPL->setAng(0.0f, 0.56f, 0.0f);
-    RMF_OFF(4);
+    RMF_OFF(RMF_EM_EVENT_BGM);
     SceExit();
 }
 
@@ -356,9 +381,9 @@ static void emEventTask()
 {
     int time = 0;
 
-    if (!RSF_CK(pG->room_no, 1)) {
-        RSF_ON(pG->room_no, 1);
-        RMF_OFF(5);
+    if (!RSF_CK(pG->room_no, RSF_EM_EVENT_DONE)) {
+        RSF_ON(pG->room_no, RSF_EM_EVENT_DONE);
+        RMF_OFF(RMF_BGM_STOP);
         EM_LIST* list = &pG->em_list[2];
         cEm* em = EmSetFromList2(2, 1);
         list->set_no = 0;
@@ -381,7 +406,7 @@ static void emEventTask()
             time++;
             if (time == 220) {
                 RMF_ON(3);
-                RMF_ON(4);
+                RMF_ON(RMF_EM_EVENT_BGM);
             }
             SceSleep(1);
         }
@@ -403,7 +428,7 @@ static void bgmTask()
     int play = 0;
 
     for (;;) {
-        if ((SceCkFindPL(NULL) == true || RMF_CK(4)) && !RMF_CK(5)) {
+        if ((SceCkFindPL(NULL) == true || RMF_CK(RMF_EM_EVENT_BGM)) && !RMF_CK(RMF_BGM_STOP)) {
             if (play == 0) {
                 SndRoomStrStart(1, 0, true);
                 play = 1;
@@ -597,7 +622,7 @@ static void gateEventEnd()
     EffectEspgenDelete(0x2001, 5, NULL);
     EffectEfmDelete(0x2001, 5, NULL);
     SetSstDispFlag(9, 1);
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_WATER_OFF);
     SetSstDispFlag(0, 0);
     EffectEspDelete(0, 13, NULL, NULL);
     EffectEspgenDelete(0, 13, NULL);
@@ -635,7 +660,7 @@ static void gateEventTask()
         SceAtSetEnable(5, false);
         STA_ON(STATUS_FLAG_4F);
         SndCall(6, 3, NULL, 0, 0, NULL);
-        RMF_ON(5);
+        RMF_ON(RMF_BGM_STOP);
         CamCtrl.CutCall(0x14);
         float speed = 0.0f;
         SmdGetObjPtr(12)->setMove(true);
@@ -648,13 +673,13 @@ static void gateEventTask()
         }
         pWork->event_str = SndStrReq(1, 0xC7, 0x80000003, 0, 0, 0.0f);
         SceSetEventCancel(true, (void*)gateEventEnd, NULL, -1, true);
-        RSF_ON(pG->room_no, 5);
+        RSF_ON(pG->room_no, RSF_LEVER_PULLED);
         EstSet(NULL, -1, NULL, NULL, 1, 4, 0x2001, 6, NULL, NULL);
         CamCtrl.CutCall(0x15);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
         }
-        RSF_ON(pG->room_no, 6);
+        RSF_ON(pG->room_no, RSF_GEAR_TURNS);
         CamCtrl.CutCall(0x16);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
@@ -666,7 +691,7 @@ static void gateEventTask()
         CamCtrl.CutCall(0x18);
         EstSet(NULL, -1, NULL, NULL, 1, 9, 0x2001, 6, NULL, NULL);
         SceSleep(80);
-        RSF_ON(pG->room_no, 7);
+        RSF_ON(pG->room_no, RSF_WATER_OFF);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
         }
@@ -721,10 +746,10 @@ static void dryEventEnd()
 /* The enemies that come when the water is off */
 static void dryEventTask()
 {
-    if (!RSF_CK(pG->room_no, 9)) {
-        RSF_ON(pG->room_no, 9);
+    if (!RSF_CK(pG->room_no, RSF_DRY_EVENT_DONE)) {
+        RSF_ON(pG->room_no, RSF_DRY_EVENT_DONE);
         SceSleep(30);
-        RMF_OFF(5);
+        RMF_OFF(RMF_BGM_STOP);
         SndStrReq(1, 7, 3, 0, 0, 0.0f);
         SceEventStart(true);
         CamCtrl.CutCall(0x1B);
@@ -785,7 +810,7 @@ static void waterTask()
     gate0->setMove(true);
     gate1->setMove(true);
     for (;;) {
-        if (RSF_CK(pG->room_no, 5)) {
+        if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
             if (pWork->time < 100) {
                 door0->ang.y = -1.2f;
             }
@@ -807,7 +832,7 @@ static void waterTask()
                 door1->ang.y = door0->ang.y;
             }
         }
-        if (RSF_CK(pG->room_no, 7)) {
+        if (RSF_CK(pG->room_no, RSF_WATER_OFF)) {
             if (pWork->time > 100 && gate_speed == 30.0f) {
                 SndStop(pWork->water_snd1, 0);
             }
@@ -826,7 +851,7 @@ static void waterTask()
                 water->pos.y += (gate0->pos.y - 1300.0f + -647.0f - water->pos.y) * 0.12f;
             }
         }
-        if (!RSF_CK(pG->room_no, 6) && !RSF_CK(pG->room_no, 7)) {
+        if (!RSF_CK(pG->room_no, RSF_GEAR_TURNS) && !RSF_CK(pG->room_no, RSF_WATER_OFF)) {
             if (wheel_speed == 0.0f) {
                 EffectEspDelete(0x2001, 4, NULL, NULL);
                 EffectEspgenDelete(0x2001, 4, NULL);
@@ -853,8 +878,8 @@ static void waterTask()
         rot0->z = wheel_speed;
         rot1->z = -wheel_speed;
         rot2->y = -wheel_speed;
-        if (RSF_CK(pG->room_no, 6)) {
-            if (RSF_CK(pG->room_no, 7)) {
+        if (RSF_CK(pG->room_no, RSF_GEAR_TURNS)) {
+            if (RSF_CK(pG->room_no, RSF_WATER_OFF)) {
                 if (gear_speed != 0.0f) {
                     gear_speed = 0.0f;
                     EffectEspDelete(0x2001, 5, NULL, NULL);
@@ -947,7 +972,7 @@ static void boxTask()
     float speed0 = 0.01f;
     float speed1 = 0.05f;
     float speed2 = 0.06f;
-    if (!RSF_CK(pG->room_no, 14)) {
+    if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_0)) {
         pWork->hit0 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit0, 0.0f, 0.0f, 0.0f, 750.0f, 1500.0f, 750.0f, 0, 1);
         pWork->hit1 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
@@ -962,7 +987,7 @@ static void boxTask()
         box->pos.y = -16601.0f;
         box->pos.z = 32568.0f;
     }
-    if (!RSF_CK(pG->room_no, 15)) {
+    if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_1)) {
         pWork->hit3 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x62)->ang, 0);
         YarareInitCube(pWork->hit3, 0.0f, 0.0f, 0.0f, 750.0f, 1500.0f, 750.0f, 0, 1);
         pWork->hit4 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x61)->ang, 0);
@@ -977,7 +1002,7 @@ static void boxTask()
         box->pos.y = -16601.0f;
         box->pos.z = 42216.0f;
     }
-    if (!RSF_CK(pG->room_no, 16)) {
+    if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_2)) {
         pWork->hit6 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x63)->ang, 0);
         YarareInitCube(pWork->hit6, 0.0f, 0.0f, 0.0f, 750.0f, 1500.0f, 750.0f, 0, 1);
         pWork->hit7 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x61)->ang, 0);
@@ -1011,7 +1036,7 @@ static void boxTask()
         } else {
             speed2 += swing_add;
         }
-        if (!RSF_CK(pG->room_no, 14)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_0)) {
             SmdGetObjPtr(0x5E)->ang.y = ang0;
             SmdGetObjPtr(0x61)->ang.y = ang0;
             SmdGetObjPtr(0x6A)->ang.y = ang0;
@@ -1031,7 +1056,7 @@ static void boxTask()
             hitMatUpdate(pWork->hit1);
             hitMatUpdate(pWork->hit2);
         }
-        if (!RSF_CK(pG->room_no, 15)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_1)) {
             SmdGetObjPtr(0x5F)->ang.y = ang1;
             SmdGetObjPtr(0x62)->ang.y = ang1;
             SmdGetObjPtr(0x6B)->ang.y = ang1;
@@ -1051,7 +1076,7 @@ static void boxTask()
             hitMatUpdate(pWork->hit4);
             hitMatUpdate(pWork->hit5);
         }
-        if (!RSF_CK(pG->room_no, 16)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_2)) {
             SmdGetObjPtr(0x60)->ang.y = ang2;
             SmdGetObjPtr(0x63)->ang.y = ang2;
             SmdGetObjPtr(0x6C)->ang.y = ang2;
@@ -1071,7 +1096,7 @@ static void boxTask()
             hitMatUpdate(pWork->hit7);
             hitMatUpdate(pWork->hit8);
         }
-        if (!RSF_CK(pG->room_no, 14)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_0)) {
             if (pWork->hit0->ckStatus() == 1 || pWork->hit1->ckStatus() == 1 || pWork->hit2->ckStatus() == 1) {
                 pWork->hit0->hp = 0;
                 pWork->hit1->hp = 0;
@@ -1080,10 +1105,10 @@ static void boxTask()
                 SndCall(6, 1, &SmdGetObjPtr(0x61)->pos, 0, 0, NULL);
                 EstSet(NULL, -1, &SmdGetObjPtr(0x61)->pos, NULL, 1, 10, 0, 0, NULL, NULL);
                 SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x61), 0, SCE_PRIORITY_2, NULL);
-                RSF_ON(pG->room_no, 14);
+                RSF_ON(pG->room_no, RSF_BOX_SHOT_0);
             }
         }
-        if (!RSF_CK(pG->room_no, 15)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_1)) {
             if (pWork->hit3->ckStatus() == 1 || pWork->hit4->ckStatus() == 1 || pWork->hit5->ckStatus() == 1) {
                 pWork->hit3->hp = 0;
                 pWork->hit4->hp = 0;
@@ -1092,10 +1117,10 @@ static void boxTask()
                 SndCall(6, 1, &SmdGetObjPtr(0x62)->pos, 0, 0, NULL);
                 EstSet(NULL, -1, &SmdGetObjPtr(0x62)->pos, NULL, 1, 10, 0, 0, NULL, NULL);
                 SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x62), 0, SCE_PRIORITY_2, NULL);
-                RSF_ON(pG->room_no, 15);
+                RSF_ON(pG->room_no, RSF_BOX_SHOT_1);
             }
         }
-        if (!RSF_CK(pG->room_no, 16)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX_SHOT_2)) {
             if (pWork->hit6->ckStatus() == 1 || pWork->hit7->ckStatus() == 1 || pWork->hit8->ckStatus() == 1) {
                 pWork->hit6->hp = 0;
                 pWork->hit7->hp = 0;
@@ -1104,7 +1129,7 @@ static void boxTask()
                 SndCall(6, 1, &SmdGetObjPtr(0x63)->pos, 0, 0, NULL);
                 EstSet(NULL, -1, &SmdGetObjPtr(0x63)->pos, NULL, 1, 10, 0, 0, NULL, NULL);
                 SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x63), 0, SCE_PRIORITY_2, NULL);
-                RSF_ON(pG->room_no, 16);
+                RSF_ON(pG->room_no, RSF_BOX_SHOT_2);
             }
         }
         SceSleep(1);
@@ -1156,15 +1181,15 @@ static void boxFallTask(cObj* box)
                 Vec pos = { 0.0f, 0.0f, 0.0f };
                 Vec ang = { 0.0f, 0.0f, 0.0f };
                 if (box == SmdGetObjPtr(0x61)) {
-                    RSF_ON(pG->room_no, 11);
+                    RSF_ON(pG->room_no, RSF_BOX_AT_WALL_0);
                     SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 2);
                 }
                 if (box == SmdGetObjPtr(0x62)) {
-                    RSF_ON(pG->room_no, 12);
+                    RSF_ON(pG->room_no, RSF_BOX_AT_WALL_1);
                     SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 3);
                 }
                 if (box == SmdGetObjPtr(0x63)) {
-                    RSF_ON(pG->room_no, 13);
+                    RSF_ON(pG->room_no, RSF_BOX_AT_WALL_2);
                     SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 4);
                 }
             }
@@ -1218,7 +1243,7 @@ static void coverTask()
     }
     SndCall(6, 6, NULL, 0, 0, NULL);
     SceAtSetEnable(7, false);
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_COVER_OPEN);
     Flg_on(pG->door_flag, 0x27);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -1236,8 +1261,8 @@ static void coverTask()
 /* Without the water shots go through where it was. */
 static void eatChange()
 {
-    if (!RMF_CK(6)) {
-        RMF_ON(6);
+    if (!RMF_CK(RMF_EAT_CHANGED)) {
+        RMF_ON(RMF_EAT_CHANGED);
         Vec zero = { 0.0f, 0.0f, 0.0f };
         pWork->dry_eat = EatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 7);
         EatMgr.destroy(pWork->water_eat);

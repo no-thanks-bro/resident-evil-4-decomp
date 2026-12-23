@@ -1,3 +1,4 @@
+/* Room 207: the door that opens when both halves are in their places */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
@@ -25,6 +26,25 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R207_SAVE_FLAG {
+    RSF_STARTED = 0,
+    RSF_DOOR_OPEN = 1,
+    RSF_BOX_OPEN_0 = 2,
+    RSF_BOX_OPEN_1 = 3,
+    RSF_HALF_0_LEFT = 4,             /* right: the first half on the left, the second on the right */
+    RSF_HALF_0_RIGHT = 5,
+    RSF_HALF_1_LEFT = 6,
+    RSF_HALF_1_RIGHT = 7,
+    RSF_TERM_OPENED = 10,
+    RSF_AMBUSH_DONE = 11
+};
+
+/* What holds until the player leaves. */
+enum R207_ROOM_FLAG {
+    RMF_CANCEL_AMBUSH = 1            /* the player has skipped the scene */
+};
 
 enum { R207_EM_MAX = 10, R207_AREA_MAX = 4 };
 
@@ -89,13 +109,13 @@ void R207Init()
     cObj* door = SmdGetObjPtr(0x18);
 
     pWork = (R207_WORK*)mem_calloc(sizeof(R207_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
-        RSF_ON(pG->room_no, 0);
-        RSF_ON(pG->room_no, 5);
-        RSF_ON(pG->room_no, 6);
+    if (!RSF_CK(pG->room_no, RSF_STARTED)) {
+        RSF_ON(pG->room_no, RSF_STARTED);
+        RSF_ON(pG->room_no, RSF_HALF_0_RIGHT);
+        RSF_ON(pG->room_no, RSF_HALF_1_LEFT);
     }
     PSVECSubtract(&item_pos[1], &door->pos, &pWork->right_pos);
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         u32 bin;
         u32 tpl;
 
@@ -122,9 +142,9 @@ void R207Init()
             Flg_off(pG->item_flag, 11);
             SceAtSetEnable(0x80, true);
             cModel* model = SceAtItemModelPtr(0x80);
-            if (RSF_CK(pG->room_no, 4)) {
+            if (RSF_CK(pG->room_no, RSF_HALF_0_LEFT)) {
                 setItem(model, 2);
-            } else if (RSF_CK(pG->room_no, 5)) {
+            } else if (RSF_CK(pG->room_no, RSF_HALF_0_RIGHT)) {
                 setItem(model, 3);
             }
         }
@@ -132,13 +152,13 @@ void R207Init()
             Flg_off(pG->item_flag, 12);
             SceAtSetEnable(0x87, true);
             cModel* model = SceAtItemModelPtr(0x87);
-            if (RSF_CK(pG->room_no, 6)) {
+            if (RSF_CK(pG->room_no, RSF_HALF_1_LEFT)) {
                 setItem(model, 2);
-            } else if (RSF_CK(pG->room_no, 7)) {
+            } else if (RSF_CK(pG->room_no, RSF_HALF_1_RIGHT)) {
                 setItem(model, 3);
             }
         }
-        if (!RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 6)) {
+        if (!RSF_CK(pG->room_no, RSF_HALF_0_LEFT) && !RSF_CK(pG->room_no, RSF_HALF_1_LEFT)) {
             SceAtSetEnable(0xF, true);
             SceAtSetEnable(0xA, true);
             SceAtSetEnable(9, true);
@@ -147,7 +167,7 @@ void R207Init()
             SceAtSetEnable(0xA, false);
             SceAtSetEnable(9, false);
         }
-        if (!RSF_CK(pG->room_no, 5) && !RSF_CK(pG->room_no, 7)) {
+        if (!RSF_CK(pG->room_no, RSF_HALF_0_RIGHT) && !RSF_CK(pG->room_no, RSF_HALF_1_RIGHT)) {
             SceAtSetEnable(2, true);
             SceAtSetEnable(0xC, true);
             SceAtSetEnable(0xB, true);
@@ -157,17 +177,17 @@ void R207Init()
             SceAtSetEnable(0xB, false);
         }
         SceAtSetEnable(1, false);
-        if (!RSF_CK(pG->room_no, 11)) {
+        if (!RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
             SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     pWork->em[7].em.setEm(0xD8, -1, false, true, true);
     pWork->em[8].em.setEm(0xD9, -1, false, true, true);
     pWork->em[9].em.setEm(0xDA, -1, false, true, true);
-    SceSetItemEvent(3, 0x83, 2, 5, (void*)boxFirst, (void*)boxOpen, NULL, false);
-    SceSetItemEvent(4, 0x84, 3, 6, (void*)boxFirst, (void*)boxOpen, (void*)1, false);
+    SceSetItemEvent(3, 0x83, RSF_BOX_OPEN_0, 5, (void*)boxFirst, (void*)boxOpen, NULL, false);
+    SceSetItemEvent(4, 0x84, RSF_BOX_OPEN_1, 6, (void*)boxFirst, (void*)boxOpen, (void*)1, false);
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
         SceExec(SCE_TASK_ANY, (void*)operatorTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
@@ -201,7 +221,7 @@ void R207Main()
 
 static void operatorTask()
 {
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_TERM_OPENED);
     OpeSetOpenTerm((OpeMdtNo)13, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     GameSave.save(pSaveData, -1);
     SceExit();
@@ -421,7 +441,7 @@ static void ambushTask()
         SceSleep(1);
     }
     RoomSeCall(2, &se_pos, 0, 0, NULL);
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_AMBUSH_DONE);
     SceEventStart(true);
     if (pSUB) {
         pSUB->atari_info.offOba();
@@ -436,7 +456,7 @@ static void ambushTask()
     pWork->em[4].em.setNoSuspend(true);
     SceSleep(1);
     CamCtrl.CutCall(7);
-    SceSetEventCancel(true, (void*)ambushEnd, NULL, 1, true);
+    SceSetEventCancel(true, (void*)ambushEnd, NULL, RMF_CANCEL_AMBUSH, true);
     pWork->em[2].em.setGoto(&pos, 8);
     SceSleep(30);
     pWork->em[3].em.setGoto(&pos, 13);
@@ -460,7 +480,7 @@ static void ambushEnd()
     Vec pos = { -1834.0f, 4149.0f, -11795.0f };
     int is_more = true;
 
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_CANCEL_AMBUSH)) {
         pWork->em[3].em.setGoto(&pos, 13);
         pWork->em[4].em.setGoto(&pos, 13);
         pWork->em[3].em.setFindPL();
@@ -521,19 +541,19 @@ static void takeTask(int at)
 
     switch (at) {
     case 2:
-        if (RSF_CK(pG->room_no, 4)) {
+        if (RSF_CK(pG->room_no, RSF_HALF_0_LEFT)) {
             item = 0x80;
             mes = 3;
-        } else if (RSF_CK(pG->room_no, 6)) {
+        } else if (RSF_CK(pG->room_no, RSF_HALF_1_LEFT)) {
             item = 0x87;
             mes = 4;
         }
         break;
     case 3:
-        if (RSF_CK(pG->room_no, 5)) {
+        if (RSF_CK(pG->room_no, RSF_HALF_0_RIGHT)) {
             item = 0x80;
             mes = 5;
-        } else if (RSF_CK(pG->room_no, 7)) {
+        } else if (RSF_CK(pG->room_no, RSF_HALF_1_RIGHT)) {
             item = 0x87;
             mes = 6;
         }
@@ -549,10 +569,10 @@ static void takeTask(int at)
     }
     switch (at) {
     case 2:
-        if (RSF_CK(pG->room_no, 4)) {
-            RSF_OFF(pG->room_no, 4);
-        } else if (RSF_CK(pG->room_no, 6)) {
-            RSF_OFF(pG->room_no, 6);
+        if (RSF_CK(pG->room_no, RSF_HALF_0_LEFT)) {
+            RSF_OFF(pG->room_no, RSF_HALF_0_LEFT);
+        } else if (RSF_CK(pG->room_no, RSF_HALF_1_LEFT)) {
+            RSF_OFF(pG->room_no, RSF_HALF_1_LEFT);
         }
         SceAtSetEnable(0xD, false);
         SceAtSetEnable(0xF, true);
@@ -560,10 +580,10 @@ static void takeTask(int at)
         SceAtSetEnable(0xA, true);
         break;
     case 3:
-        if (RSF_CK(pG->room_no, 5)) {
-            RSF_OFF(pG->room_no, 5);
-        } else if (RSF_CK(pG->room_no, 7)) {
-            RSF_OFF(pG->room_no, 7);
+        if (RSF_CK(pG->room_no, RSF_HALF_0_RIGHT)) {
+            RSF_OFF(pG->room_no, RSF_HALF_0_RIGHT);
+        } else if (RSF_CK(pG->room_no, RSF_HALF_1_RIGHT)) {
+            RSF_OFF(pG->room_no, RSF_HALF_1_RIGHT);
         }
         SceAtSetEnable(0xE, false);
         SceAtSetEnable(2, true);
@@ -621,7 +641,7 @@ static void putTask()
             putItem(kind, at);
         }
         SceSleep(1);
-    } while (!RSF_CK(pG->room_no, 1));
+    } while (!RSF_CK(pG->room_no, RSF_DOOR_OPEN));
     SceExit();
 }
 
@@ -635,12 +655,12 @@ static void putItem(int kind, int at)
     case 2:
         SceAtSetEnable(0xF, false);
         if (kind == 0) {
-            RSF_ON(pG->room_no, 4);
+            RSF_ON(pG->room_no, RSF_HALF_0_LEFT);
             Flg_off(pG->item_flag, 11);
             item = 0x80;
             mes = 1;
         } else {
-            RSF_ON(pG->room_no, 6);
+            RSF_ON(pG->room_no, RSF_HALF_1_LEFT);
             Flg_off(pG->item_flag, 12);
             item = 0x87;
             mes = 2;
@@ -651,12 +671,12 @@ static void putItem(int kind, int at)
     case 3:
         SceAtSetEnable(2, false);
         if (kind == 0) {
-            RSF_ON(pG->room_no, 5);
+            RSF_ON(pG->room_no, RSF_HALF_0_RIGHT);
             Flg_off(pG->item_flag, 11);
             item = 0x80;
             mes = 1;
         } else {
-            RSF_ON(pG->room_no, 7);
+            RSF_ON(pG->room_no, RSF_HALF_1_RIGHT);
             Flg_off(pG->item_flag, 12);
             item = 0x87;
             mes = 2;
@@ -674,7 +694,7 @@ static void putItem(int kind, int at)
     if (isJapanese() == true) {
         SceMesSet(mes, 0, 1, 100, mesBottom());
     }
-    if (RSF_CK(pG->room_no, 4) && RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_HALF_0_LEFT) && RSF_CK(pG->room_no, RSF_HALF_1_RIGHT)) {
         SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
@@ -703,7 +723,7 @@ static void doorTask()
         pWork->obj_left = SetObj00(bin, tpl, &item_pos[0], &item_ang[0]);
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     CamCtrl.CutCall(3);
     SceSetEventCancel(true, (void*)doorEnd, NULL, -1, true);
     RoomSeCall(0, &door->pos, 0, 0, door);

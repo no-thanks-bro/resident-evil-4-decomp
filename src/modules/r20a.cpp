@@ -1,3 +1,4 @@
+/* Room 20a: the wall that Ashley is lifted over to open the door from the other side */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "act_btn.h"
@@ -16,6 +17,16 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R20A_SAVE_FLAG {
+    RSF_DOOR_OPEN = 0,
+    RSF_BOX_OPEN_0 = 2,
+    RSF_BOX_OPEN_1 = 3,
+    RSF_BOX_OPEN_2 = 4,
+    RSF_BOX_OPEN_3 = 5,
+    RSF_BOX_OPEN_4 = 6
+};
 
 struct R20A_WORK {
     cEmDoor* door;                   /* 0x00 */
@@ -36,7 +47,7 @@ static void doorLockTask();
 void R20aInit()
 {
     pWork = (R20A_WORK*)mem_calloc(sizeof(R20A_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         if (getRoomEtcDoor(0x11, &pWork->door, 1) == 0) {
             pWork->door = NULL;
         } else {
@@ -48,11 +59,11 @@ void R20aInit()
         SceAtSetEnable(5, false);
     }
     SceExec(SCE_TASK_ANY, (void*)doorLockTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(7, 0x88, 2, 9, (void*)openBox, (void*)setBoxOpen, (void*)0x21, false);
-    SceSetItemEvent(8, 0x90, 3, 0xA, (void*)openBox, (void*)setBoxOpen, (void*)0x23, false);
-    SceSetItemEvent(0xC, 0x8A, 4, 0xB, (void*)openBox, (void*)setBoxOpen, (void*)0x26, false);
-    SceSetItemEvent(0xB, 0x80, 5, 0xC, (void*)openBox, (void*)setBoxOpen, (void*)0x27, false);
-    SceSetItemEvent(0xE, 0x91, 6, 0xD, (void*)openBox, (void*)setBoxOpen, (void*)0x2A, false);
+    SceSetItemEvent(7, 0x88, RSF_BOX_OPEN_0, 9, (void*)openBox, (void*)setBoxOpen, (void*)0x21, false);
+    SceSetItemEvent(8, 0x90, RSF_BOX_OPEN_1, 0xA, (void*)openBox, (void*)setBoxOpen, (void*)0x23, false);
+    SceSetItemEvent(0xC, 0x8A, RSF_BOX_OPEN_2, 0xB, (void*)openBox, (void*)setBoxOpen, (void*)0x26, false);
+    SceSetItemEvent(0xB, 0x80, RSF_BOX_OPEN_3, 0xC, (void*)openBox, (void*)setBoxOpen, (void*)0x27, false);
+    SceSetItemEvent(0xE, 0x91, RSF_BOX_OPEN_4, 0xD, (void*)openBox, (void*)setBoxOpen, (void*)0x2A, false);
     if (!SCF_CK(SCENARIO_FLAG_23)) {
         SceAtSetEnable(0xD, false);
     } else {
@@ -69,7 +80,7 @@ void R20aMain()
 /* Ashley is lifted over the wall and opens the door from the other side. */
 static void doorEvent()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     SceAtSetEnable(5, false);
     SceSleep(1);
     SceEventStart(false);

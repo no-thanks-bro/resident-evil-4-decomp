@@ -1,3 +1,5 @@
+/* Room 208: the hall with the bridge: two switches in the floor, and the handles that Ashley turns while the player
+   protects her */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "act_btn.h"
@@ -36,6 +38,45 @@
 #include "sub.h"
 #include "vu0math.h"
 #include "vu0rot.h"
+
+/* What the game remembers of this room. */
+enum R208_SAVE_FLAG {
+    RSF_SWITCH_EM_SET = 1,
+    RSF_BACK_EM_SET = 2,
+    RSF_BRIDGE_EM_SET = 3,
+    RSF_GATE_EM_SET = 4,
+    RSF_SWITCHES_DOWN = 5,
+    RSF_BRIDGE_DOWN = 6,
+    RSF_DOORS_OPEN = 9,
+    RSF_DOOR_OPEN_0 = 10,
+    RSF_DOOR_OPEN_1 = 11,
+    RSF_SAVED = 12,
+    RSF_ASHLEY_UP = 13,
+    RSF_DOORS_SEEN = 14,
+    RSF_SEND_COUNT_1 = 15,           /* how many have been sent, bit by bit */
+    RSF_SEND_COUNT_2 = 16,
+    RSF_SEND_COUNT_4 = 17,
+    RSF_SEND_COUNT_8 = 18,
+    RSF_SEND_COUNT_16 = 19
+};
+
+/* What holds until the player leaves. */
+enum R208_ROOM_FLAG {
+    RMF_AT_DOOR_0 = 0,               /* Ashley's next handle is the one of the first door */
+    RMF_DOOR_DONE_0 = 1,
+    RMF_DOOR_DONE_1 = 2,
+    RMF_BGM_ON = 3,
+    RMF_AT_BRIDGE = 4,
+    RMF_HANDLE_TURNS = 5,
+    RMF_SWITCH_DOWN_0 = 6,
+    RMF_SWITCH_DOWN_1 = 7,
+    RMF_GATE_EVENT_ON = 8,
+    RMF_ASHLEY_LOOK = 10,
+    RMF_GUARD_SEND_0 = 11,           /* the next one is to come, when there is a place for him */
+    RMF_GUARD_SEND_1 = 12,
+    RMF_GUARD_SEND_2 = 13,
+    RMF_GUARD_SEND_3 = 14
+};
 
 enum { R208_EM_MAX = 32, R208_GUARD_MAX = 20, R208_SET_MAX = 40 };
 
@@ -151,29 +192,29 @@ static const AtEffInfo eff_info1 = { 1, 1, 0x12, 1, 0x15, 1, 0x14, 1, 0x13, 1, 0
 static void setSendCount(int count)
 {
     if (count & 1) {
-        RSF_ON(pG->room_no, 15);
+        RSF_ON(pG->room_no, RSF_SEND_COUNT_1);
     } else {
-        RSF_OFF(pG->room_no, 15);
+        RSF_OFF(pG->room_no, RSF_SEND_COUNT_1);
     }
     if (count & 2) {
-        RSF_ON(pG->room_no, 16);
+        RSF_ON(pG->room_no, RSF_SEND_COUNT_2);
     } else {
-        RSF_OFF(pG->room_no, 16);
+        RSF_OFF(pG->room_no, RSF_SEND_COUNT_2);
     }
     if (count & 4) {
-        RSF_ON(pG->room_no, 17);
+        RSF_ON(pG->room_no, RSF_SEND_COUNT_4);
     } else {
-        RSF_OFF(pG->room_no, 17);
+        RSF_OFF(pG->room_no, RSF_SEND_COUNT_4);
     }
     if (count & 8) {
-        RSF_ON(pG->room_no, 18);
+        RSF_ON(pG->room_no, RSF_SEND_COUNT_8);
     } else {
-        RSF_OFF(pG->room_no, 18);
+        RSF_OFF(pG->room_no, RSF_SEND_COUNT_8);
     }
     if (count & 0x10) {
-        RSF_ON(pG->room_no, 19);
+        RSF_ON(pG->room_no, RSF_SEND_COUNT_16);
     } else {
-        RSF_OFF(pG->room_no, 19);
+        RSF_OFF(pG->room_no, RSF_SEND_COUNT_16);
     }
 }
 
@@ -181,19 +222,19 @@ static u32 getSendCount()
 {
     int count = 0;
 
-    if (RSF_CK(pG->room_no, 15)) {
+    if (RSF_CK(pG->room_no, RSF_SEND_COUNT_1)) {
         count += 1;
     }
-    if (RSF_CK(pG->room_no, 16)) {
+    if (RSF_CK(pG->room_no, RSF_SEND_COUNT_2)) {
         count += 2;
     }
-    if (RSF_CK(pG->room_no, 17)) {
+    if (RSF_CK(pG->room_no, RSF_SEND_COUNT_4)) {
         count += 4;
     }
-    if (RSF_CK(pG->room_no, 18)) {
+    if (RSF_CK(pG->room_no, RSF_SEND_COUNT_8)) {
         count += 8;
     }
-    if (RSF_CK(pG->room_no, 19)) {
+    if (RSF_CK(pG->room_no, RSF_SEND_COUNT_16)) {
         count += 0x10;
     }
     return count;
@@ -233,15 +274,15 @@ void R208Init()
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)enterSide, NULL, 1);
     SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)enterSide, NULL, 1);
     SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)enterGate, NULL, 1);
-    if (!RSF_CK(pG->room_no, 14)) {
+    if (!RSF_CK(pG->room_no, RSF_DOORS_SEEN)) {
         SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)doorEvent, NULL, 1);
     }
     pWork->bridge = EatMgr.create(DataAdr(pG->room_data, 5), 0, &bridge_pos, &pos_zero, 3);
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
         SmdSetTrans(0x4E, 1);
         SmdSetTrans(0x4F, 1);
         SceAtSetEnable(0xD, true);
-        if (!RSF_CK(pG->room_no, 6)) {
+        if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
             SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)lookHandle, NULL, 1);
         } else {
             SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
@@ -255,23 +296,23 @@ void R208Init()
         SceAtSetEnable(0xD, false);
         SceExec(SCE_TASK_ANY, (void*)startEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_DOORS_OPEN)) {
         SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
         SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
-        RMF_ON(3);
+        RMF_ON(RMF_BGM_ON);
     } else {
         SceAtSetEnable(0x1D, false);
         SceAtSetEnable(0x1E, false);
     }
     SmdGetObjPtr(0x57)->be_flag |= BE_MOVE;
     SmdGetObjPtr(0x58)->be_flag |= BE_MOVE;
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN_0)) {
         SmdGetObjPtr(0x57)->pos.y = 2900.0f;
     } else {
         SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos_zero, &pos_zero, 1);
         EatMgr.create(DataAdr(pG->room_data, 5), 0, &pos_zero, &pos_zero, 5);
     }
-    if (!RSF_CK(pG->room_no, 11)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN_1)) {
         SmdGetObjPtr(0x58)->pos.y = 2900.0f;
     } else {
         SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos_zero, &pos_zero, 2);
@@ -283,14 +324,14 @@ void R208Init()
         gate0->setClosed();
         gate1->setClosed();
     }
-    if (RSF_CK(pG->room_no, 12) && SYS_CK(SYSTEM_FLAG_0C)) {
+    if (RSF_CK(pG->room_no, RSF_SAVED) && SYS_CK(SYSTEM_FLAG_0C)) {
         pWork->em[22].setEm(0xAA, 2, false, true, true);
         pWork->em[23].setEm(0xAB, 2, false, true, true);
         pWork->em[24].setEm(0xAC, 2, false, true, true);
         pWork->em[25].setEm(0xAD, 2, false, true, true);
         pWork->em[26].setEm(0xAE, 2, false, true, true);
     }
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_SAVED)) {
         SceExec(SCE_TASK_ANY, (void*)deleteEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExec(SCE_TASK_ANY, (void*)handleStopTask, NULL, 4, SCE_PRIORITY_2, NULL);
@@ -307,14 +348,14 @@ static void deleteEmTask()
 void R208Main()
 {
     moveBgm();
-    if (!RSF_CK(pG->room_no, 5)) {
-        if ((RMF_CK(6) && RMF_CK(7)) || DebugTrg(0)) {
-            RSF_ON(pG->room_no, 5);
+    if (!RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
+        if ((RMF_CK(RMF_SWITCH_DOWN_0) && RMF_CK(RMF_SWITCH_DOWN_1)) || DebugTrg(0)) {
+            RSF_ON(pG->room_no, RSF_SWITCHES_DOWN);
             SceExec(SCE_TASK_ANY, (void*)handleEvent, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     /* The gates are open as long as somebody stands in front of them. */
-    if (!RMF_CK(8)) {
+    if (!RMF_CK(RMF_GATE_EVENT_ON)) {
         cEmBarred* gate0;
         cEmBarred* gate1;
 
@@ -341,11 +382,11 @@ void R208Main()
     u32 num = SceCountEmAlive(0x10, 0x20);
 
     /* One enemy after the other comes from the side where the player is. */
-    if (RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_EM_SET) && !RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         if (pWork->send_wait == 0) {
-            if ((!RSF_CK(pG->room_no, 5) && getSendCount() < 2) ||
-                (pG->level >= 4 && RSF_CK(pG->room_no, 5) && getSendCount() < 9)) {
-                if (RSF_CK(pG->room_no, 5)) {
+            if ((!RSF_CK(pG->room_no, RSF_SWITCHES_DOWN) && getSendCount() < 2) ||
+                (pG->level >= 4 && RSF_CK(pG->room_no, RSF_SWITCHES_DOWN) && getSendCount() < 9)) {
+                if (RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
                     pWork->send_wait = 300;
                 } else {
                     pWork->send_wait = 190;
@@ -391,7 +432,7 @@ void R208Main()
         }
     }
     /* When there are many, the one who is farthest away goes somewhere else. */
-    if (!RSF_CK(pG->room_no, 6) && num >= 6) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN) && num >= 6) {
         if (pWork->goto_wait == 0) {
             cEm10* em = (cEm10*)getMostFarEm(10000.0f);
             int area = 0;
@@ -439,29 +480,29 @@ void R208Main()
             pWork->em[i].destroy();
         }
     }
-    if (!RSF_CK(pG->room_no, 13) && pSUB && pSUB->pos.z < -58000.0f && pSUB->pos.x > 5000.0f && pSUB->pos.y > 1000.0f &&
+    if (!RSF_CK(pG->room_no, RSF_ASHLEY_UP) && pSUB && pSUB->pos.z < -58000.0f && pSUB->pos.x > 5000.0f && pSUB->pos.y > 1000.0f &&
         CheckAshleyActive()) {
         SceAtSetEnable(0xE, true);
     } else {
         SceAtSetEnable(0xE, false);
     }
-    if (!RSF_CK(pG->room_no, 13) && pSUB && pSUB->pos.z < -58000.0f && pSUB->pos.x < -5000.0f && pSUB->pos.y > 1000.0f &&
+    if (!RSF_CK(pG->room_no, RSF_ASHLEY_UP) && pSUB && pSUB->pos.z < -58000.0f && pSUB->pos.x < -5000.0f && pSUB->pos.y > 1000.0f &&
         CheckAshleyActive()) {
         SceAtSetEnable(0x16, true);
     } else {
         SceAtSetEnable(0x16, false);
     }
     /* The two switches in the floor */
-    if (Flg_ck(pG->loop_flag, 0) || RSF_CK(pG->room_no, 5)) {
+    if (Flg_ck(pG->loop_flag, 0) || RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
         pWork->switch_y[0] += 15.0f;
     }
-    if (!Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, 5)) {
+    if (!Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
         pWork->switch_y[0] -= 15.0f;
     }
-    if (Flg_ck(pG->loop_flag, 1) || RSF_CK(pG->room_no, 5)) {
+    if (Flg_ck(pG->loop_flag, 1) || RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
         pWork->switch_y[1] += 15.0f;
     }
-    if (!Flg_ck(pG->loop_flag, 1) && !RSF_CK(pG->room_no, 5)) {
+    if (!Flg_ck(pG->loop_flag, 1) && !RSF_CK(pG->room_no, RSF_SWITCHES_DOWN)) {
         pWork->switch_y[1] -= 15.0f;
     }
     if (pWork->switch_y[0] < 0.0f) {
@@ -471,28 +512,28 @@ void R208Main()
         pWork->switch_y[1] = 0.0f;
     }
     if (pWork->switch_y[0] > 150.0f) {
-        if (!RMF_CK(6)) {
+        if (!RMF_CK(RMF_SWITCH_DOWN_0)) {
             SndCall(6, 8, &SmdGetObjPtr(0x5A)->pos, 0, 0, NULL);
         }
-        RMF_ON(6);
+        RMF_ON(RMF_SWITCH_DOWN_0);
         pWork->switch_y[0] = 150.0f;
     } else {
-        if (RMF_CK(6)) {
+        if (RMF_CK(RMF_SWITCH_DOWN_0)) {
             SndCall(6, 9, &SmdGetObjPtr(0x5A)->pos, 0, 0, NULL);
         }
-        RMF_OFF(6);
+        RMF_OFF(RMF_SWITCH_DOWN_0);
     }
     if (pWork->switch_y[1] > 150.0f) {
-        if (!RMF_CK(7)) {
+        if (!RMF_CK(RMF_SWITCH_DOWN_1)) {
             SndCall(6, 8, &SmdGetObjPtr(0x59)->pos, 0, 0, NULL);
         }
-        RMF_ON(7);
+        RMF_ON(RMF_SWITCH_DOWN_1);
         pWork->switch_y[1] = 150.0f;
     } else {
-        if (RMF_CK(7)) {
+        if (RMF_CK(RMF_SWITCH_DOWN_1)) {
             SndCall(6, 9, &SmdGetObjPtr(0x59)->pos, 0, 0, NULL);
         }
-        RMF_OFF(7);
+        RMF_OFF(RMF_SWITCH_DOWN_1);
     }
     SmdGetObjPtr(0x59)->be_flag |= BE_MOVE;
     SmdGetObjPtr(0x5A)->be_flag |= BE_MOVE;
@@ -511,12 +552,12 @@ void R208Main()
     pos.z = -67283.7f;
     pos.y -= pWork->switch_y[0];
     sat->setCoord(pos, vecZero);
-    if (RMF_CK(10) && (SubCharGetStatus() & 0x800000)) {
+    if (RMF_CK(RMF_ASHLEY_LOOK) && (SubCharGetStatus() & 0x800000)) {
         if (pSUB) {
             pSUB->dmg_info.set(0, 0x80);
         }
         SetSubAux(ashleyLook, NULL);
-        RMF_OFF(10);
+        RMF_OFF(RMF_ASHLEY_LOOK);
     }
     if (pWork->se_time >= 60) {
         pWork->se_time = 0;
@@ -528,7 +569,7 @@ void R208Main()
 static void handleStopTask()
 {
     for (;;) {
-        if (!RMF_CK(5) && !(SubCharGetStatus() & 0x1000000)) {
+        if (!RMF_CK(RMF_HANDLE_TURNS) && !(SubCharGetStatus() & 0x1000000)) {
             SmdGetObjPtr(0x4E)->motion.flag |= 8;
             SmdGetObjPtr(0x50)->motion.flag |= 8;
             SmdGetObjPtr(0x52)->motion.flag |= 8;
@@ -583,9 +624,9 @@ static void ashleyHandle(cSubChar* sub)
     pWork->handle = NULL;
     if (pSUB) {
         pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_3);
-        if (RMF_CK(4)) {
+        if (RMF_CK(RMF_AT_BRIDGE)) {
             pWork->handle = SmdGetObjPtr(0x4E);
-        } else if (RMF_CK(0)) {
+        } else if (RMF_CK(RMF_AT_DOOR_0)) {
             pWork->handle = SmdGetObjPtr(0x50);
         } else {
             pWork->handle = SmdGetObjPtr(0x52);
@@ -611,12 +652,12 @@ static void ashleyHandle(cSubChar* sub)
                 MotionCheckCrossFrame(&sub->motion, 100.0f) == 1) {
                 SndCall(6, 0x35, &sub->pos, 0, 0, NULL);
             }
-            if (RMF_CK(2) || RMF_CK(1)) {
+            if (RMF_CK(RMF_DOOR_DONE_1) || RMF_CK(RMF_DOOR_DONE_0)) {
                 time = door_time1;
             } else {
                 time = door_time0;
             }
-            if (RMF_CK(4)) {
+            if (RMF_CK(RMF_AT_BRIDGE)) {
                 pWork->se_time++;
                 SmdGetObjPtr(0x21)->be_flag |= BE_MOVE;
                 if (SmdGetObjPtr(0x21)->ang.x < 1.0f) {
@@ -625,44 +666,44 @@ static void ashleyHandle(cSubChar* sub)
                     bridge->ang.x += speed;
                 } else {
                     SceExec(SCE_TASK_ANY, (void*)bridgeEvent, NULL, 0, SCE_PRIORITY_2, NULL);
-                    RMF_OFF(4);
+                    RMF_OFF(RMF_AT_BRIDGE);
                     sub->setRno(0, 0, 0, 0);
                     SubCharCtrl((SCC_MODE)1, 0);
                 }
-            } else if (RMF_CK(0)) {
+            } else if (RMF_CK(RMF_AT_DOOR_0)) {
                 pWork->door_time[0]++;
                 if (pWork->door_time[0] > time) {
-                    RMF_ON(1);
+                    RMF_ON(RMF_DOOR_DONE_0);
                     SceExec(SCE_TASK_ANY, (void*)door0Event, NULL, 0, SCE_PRIORITY_2, NULL);
-                    RMF_OFF(0);
+                    RMF_OFF(RMF_AT_DOOR_0);
                     sub->setRno(0, 0, 0, 0);
                     SubCharCtrl((SCC_MODE)1, 0);
-                    if (RMF_CK(2)) {
-                        RSF_ON(pG->room_no, 9);
+                    if (RMF_CK(RMF_DOOR_DONE_1)) {
+                        RSF_ON(pG->room_no, RSF_DOORS_OPEN);
                         Vec pos;
                         pos.x = 10603.0f;
                         pos.y = 10000.0f;
                         pos.z = -60554.0f;
                         SubCharMoveTo(pos.x, pos.y, pos.z, 193.0f, 0);
-                        RMF_ON(10);
+                        RMF_ON(RMF_ASHLEY_LOOK);
                     }
                 }
             } else {
                 pWork->door_time[1]++;
                 if (pWork->door_time[1] > time) {
-                    RMF_ON(2);
+                    RMF_ON(RMF_DOOR_DONE_1);
                     SceExec(SCE_TASK_ANY, (void*)door1Event, NULL, 0, SCE_PRIORITY_2, NULL);
-                    RMF_ON(0);
+                    RMF_ON(RMF_AT_DOOR_0);
                     sub->setRno(0, 0, 0, 0);
                     SubCharCtrl((SCC_MODE)1, 0);
-                    if (RMF_CK(1)) {
-                        RSF_ON(pG->room_no, 9);
+                    if (RMF_CK(RMF_DOOR_DONE_0)) {
+                        RSF_ON(pG->room_no, RSF_DOORS_OPEN);
                         Vec pos;
                         pos.x = -10603.0f;
                         pos.y = 10000.0f;
                         pos.z = -60554.0f;
                         SubCharMoveTo(pos.x, pos.y, pos.z, 193.0f, 0);
-                        RMF_ON(10);
+                        RMF_ON(RMF_ASHLEY_LOOK);
                     }
                 }
             }
@@ -725,10 +766,10 @@ static void doorEvent()
     while (pl->checkEvent() == 0 || CheckDoorJumpWithAshley() == 0) {
         SceSleep(1);
     }
-    if (RSF_CK(pG->room_no, 13)) {
+    if (RSF_CK(pG->room_no, RSF_ASHLEY_UP)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 14);
+    RSF_ON(pG->room_no, RSF_DOORS_SEEN);
     SceEventStart(true);
     SPF_ON(STOP_FLAG_00);
     pSUB->dmg_info.set(0, 0x80);
@@ -860,8 +901,8 @@ static void enterGate()
 
 static void setSwitchEm()
 {
-    if (!RSF_CK(pG->room_no, 1)) {
-        RSF_ON(pG->room_no, 1);
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_EM_SET)) {
+        RSF_ON(pG->room_no, RSF_SWITCH_EM_SET);
         u32 num = SceCountEmAlive(0x10, 0x20);
         if (num < 4) {
             R208_EmSetEvent(&pG->em_list[0x20]);
@@ -877,22 +918,22 @@ static void setSwitchEm()
 
 static void setBackEm()
 {
-    if (!RSF_CK(pG->room_no, 2)) {
-        RSF_ON(pG->room_no, 2);
+    if (!RSF_CK(pG->room_no, RSF_BACK_EM_SET)) {
+        RSF_ON(pG->room_no, RSF_BACK_EM_SET);
     }
 }
 
 static void setSideEm()
 {
-    if (!RSF_CK(pG->room_no, 2)) {
-        RSF_ON(pG->room_no, 2);
+    if (!RSF_CK(pG->room_no, RSF_BACK_EM_SET)) {
+        RSF_ON(pG->room_no, RSF_BACK_EM_SET);
     }
 }
 
 static void setBridgeEm()
 {
-    if (!RSF_CK(pG->room_no, 3)) {
-        RSF_ON(pG->room_no, 3);
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_EM_SET)) {
+        RSF_ON(pG->room_no, RSF_BRIDGE_EM_SET);
         pWork->em[22].setEm(0xAA, 2, false, true, true);
         pWork->em[23].setEm(0xAB, 2, false, true, true);
         pWork->em[24].setEm(0xAC, 2, false, true, true);
@@ -904,11 +945,11 @@ static void setBridgeEm()
 /* The two gates open and enemies come out. */
 static void setGateEm()
 {
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_GATE_EM_SET)) {
         cEmBarred* gate0;
         cEmBarred* gate1;
 
-        RSF_ON(pG->room_no, 4);
+        RSF_ON(pG->room_no, RSF_GATE_EM_SET);
         pWork->em[28].setEm(0x23, 2, false, true, true);
         pWork->em[30].setEm(0x25, 2, false, true, true);
         pWork->em[28].setNoSuspend(true);
@@ -916,7 +957,7 @@ static void setGateEm()
         pWork->em[30].setNoSuspend(true);
         pWork->em[31].setNoSuspend(true);
         SceEventStart(true);
-        RMF_ON(8);
+        RMF_ON(RMF_GATE_EVENT_ON);
         CamCtrl.CutCall(0xA);
         SceSleep(1);
         pWork->em[0].setGoto(&gate_pos1, 12);
@@ -951,7 +992,7 @@ static void setGateEm()
         }
         CamCtrl.Comeback(0);
         SceEventEnd(0);
-        RMF_OFF(8);
+        RMF_OFF(RMF_GATE_EVENT_ON);
         pWork->em[28].setNoSuspend(false);
         pWork->em[29].setNoSuspend(false);
         pWork->em[30].setNoSuspend(false);
@@ -962,14 +1003,14 @@ static void setGateEm()
 /* The bridge falls down. */
 static void bridgeEvent()
 {
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_GATE_EM_SET);
     SceEventStart(true);
     CamCtrl.CutCall(6);
     SndCall(6, 1, NULL, 0, 0, NULL);
     SmdGetObjPtr(0x4E)->motion.flag |= 8;
     SmdGetObjPtr(0x4E)->setNoSuspend(1);
-    RSF_ON(pG->room_no, 6);
-    RMF_ON(3);
+    RSF_ON(pG->room_no, RSF_BRIDGE_DOWN);
+    RMF_ON(RMF_BGM_ON);
     pWork->bridge->setCoord(bridge_pos, SmdGetObjPtr(0x21)->ang);
     Vec pos_old = pPL->pos;
     pPL->setPos(0.0f, -4000.0f, -500.0f);
@@ -1077,7 +1118,7 @@ static void lookHandle()
 /* The player turns the handle and lets the bridge down, the faster the quicker he presses the button. */
 static void handleTask()
 {
-    RMF_ON(5);
+    RMF_ON(RMF_HANDLE_TURNS);
 
     int power = 0;
     int speed_old = 0;
@@ -1191,11 +1232,11 @@ static void handleTask()
     PlSetHand(0, 0);
     pPL->endEvent(0);
     pWork->handle->endEvent(0);
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         SceAtSetEnable(2, true);
     }
     CamCtrl.Comeback(0);
-    RMF_OFF(5);
+    RMF_OFF(RMF_HANDLE_TURNS);
     SceExit();
 }
 
@@ -1250,7 +1291,7 @@ static void guardTask()
 
     for (;;) {
         /* The same flag twice in the game too; 10 is the one of the other door. */
-        if (RSF_CK(pG->room_no, 11) && RSF_CK(pG->room_no, 11)) {
+        if (RSF_CK(pG->room_no, RSF_DOOR_OPEN_1) && RSF_CK(pG->room_no, RSF_DOOR_OPEN_1)) {
             break;
         }
         if (i < pWork->guard_num && getGuardAlive() < 2) {
@@ -1288,7 +1329,7 @@ static void doorTask()
     SceAtSetEnable(0xE, false);
     SceAtSetEnable(0x16, false);
     throwEvent();
-    RSF_ON(pG->room_no, 13);
+    RSF_ON(pG->room_no, RSF_ASHLEY_UP);
     SceExec(SCE_TASK_ANY, (void*)guardTask, NULL, 0, SCE_PRIORITY_2, NULL);
     R208_setEm(0x16);
     R208_setEm(0x19);
@@ -1301,7 +1342,7 @@ static void doorTask()
     Vec pos0 = { 15838.0f, 10007.0f, -51919.0f };
     Vec pos1 = { -15838.0f, 10007.0f, -51919.0f };
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_AT_DOOR_0)) {
         pos = pos0;
     } else {
         pos = pos1;
@@ -1311,7 +1352,7 @@ static void doorTask()
     for (;;) {
         Vec d;
 
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_AT_DOOR_0)) {
             pos = pos0;
         } else {
             pos = pos1;
@@ -1322,21 +1363,21 @@ static void doorTask()
                 SetSubAux(ashleyHandle, NULL);
             }
         } else if (SubCharGetStatus() & 1) {
-            if (RMF_CK(0)) {
+            if (RMF_CK(RMF_AT_DOOR_0)) {
                 pos = pos0;
             } else {
                 pos = pos1;
             }
             SubCharMoveTo(pos.x, pos.y, pos.z, 193.0f, 0);
         }
-        if (RMF_CK(2) && RMF_CK(1)) {
+        if (RMF_CK(RMF_DOOR_DONE_1) && RMF_CK(RMF_DOOR_DONE_0)) {
             SceAtSetEnable(0x1D, false);
             SceAtSetEnable(0x1E, false);
             break;
         }
         if (pWork->door_time[0] == 1) {
             pWork->door_time[0] = 2;
-            RMF_ON(11);
+            RMF_ON(RMF_GUARD_SEND_0);
             addGuard();
             if (pG->rank >= 7) {
                 addGuard();
@@ -1348,7 +1389,7 @@ static void doorTask()
         }
         if (pWork->door_time[0] == 600) {
             pWork->door_time[0] = 601;
-            RMF_ON(12);
+            RMF_ON(RMF_GUARD_SEND_1);
             addGuard();
         }
         if (pWork->door_time[0] == 750) {
@@ -1363,7 +1404,7 @@ static void doorTask()
         }
         if (pWork->door_time[1] == 1) {
             pWork->door_time[1] = 2;
-            RMF_ON(13);
+            RMF_ON(RMF_GUARD_SEND_2);
             if (pG->rank >= 7) {
                 addGuard();
             }
@@ -1375,7 +1416,7 @@ static void doorTask()
         }
         if (pWork->door_time[1] == 600) {
             pWork->door_time[1] = 601;
-            RMF_ON(14);
+            RMF_ON(RMF_GUARD_SEND_3);
             addGuard();
         }
         if (pWork->door_time[1] == 750) {
@@ -1390,27 +1431,27 @@ static void doorTask()
         }
         if (pWork->set_wait == 0) {
             if ((u32)countHighEm(0x10, 0x20) < pWork->high_max) {
-                if (RMF_CK(11)) {
+                if (RMF_CK(RMF_GUARD_SEND_0)) {
                     cEm10* em = (cEm10*)R208_EmSetEvent(&pG->em_list[0x19]);
-                    if (RMF_CK(2) && em) {
+                    if (RMF_CK(RMF_DOOR_DONE_1) && em) {
                         em->setGoto(&pSUB->pos, 12);
                     }
-                    RMF_OFF(11);
+                    RMF_OFF(RMF_GUARD_SEND_0);
                     pWork->set_wait = 60;
-                } else if (RMF_CK(12)) {
+                } else if (RMF_CK(RMF_GUARD_SEND_1)) {
                     R208_EmSetEvent(&pG->em_list[0xB0]);
-                    RMF_OFF(12);
+                    RMF_OFF(RMF_GUARD_SEND_1);
                     pWork->set_wait = 60;
-                } else if (RMF_CK(13)) {
+                } else if (RMF_CK(RMF_GUARD_SEND_2)) {
                     cEm10* em = (cEm10*)R208_EmSetEvent(&pG->em_list[0xB]);
-                    if (RMF_CK(1) && em) {
+                    if (RMF_CK(RMF_DOOR_DONE_0) && em) {
                         em->setGoto(&pSUB->pos, 12);
                     }
-                    RMF_OFF(13);
+                    RMF_OFF(RMF_GUARD_SEND_2);
                     pWork->set_wait = 60;
-                } else if (RMF_CK(14)) {
+                } else if (RMF_CK(RMF_GUARD_SEND_3)) {
                     R208_EmSetEvent(&pG->em_list[0x1A]);
-                    RMF_OFF(14);
+                    RMF_OFF(RMF_GUARD_SEND_3);
                     pWork->set_wait = 60;
                 }
             }
@@ -1443,7 +1484,7 @@ static void throwEvent()
             pos_up.x = 10148.0f;
             pos_up.y = 10000.0f;
             pos_up.z = -61054.0f;
-            RMF_ON(0);
+            RMF_ON(RMF_AT_DOOR_0);
         } else {
             pos.x = -8842.0f;
             pos.y = 7000.0f;
@@ -1452,7 +1493,7 @@ static void throwEvent()
             pos_up.x = -10148.0f;
             pos_up.y = 10000.0f;
             pos_up.z = -61054.0f;
-            RMF_OFF(0);
+            RMF_OFF(RMF_AT_DOOR_0);
         }
 
         Vec pl_add = { 0.0f, 0.0f, -532.5f };
@@ -1527,9 +1568,9 @@ static void throwEvent()
 /* The music plays while an enemy sees the player, or until both doors are open. */
 static void moveBgm()
 {
-    if (SceCkFindPL(NULL) == 1 || RMF_CK(3)) {
-        if (!RSF_CK(pG->room_no, 9)) {
-            if (RSF_CK(pG->room_no, 13)) {
+    if (SceCkFindPL(NULL) == 1 || RMF_CK(RMF_BGM_ON)) {
+        if (!RSF_CK(pG->room_no, RSF_DOORS_OPEN)) {
+            if (RSF_CK(pG->room_no, RSF_ASHLEY_UP)) {
                 if (pWork->is_changed == 0 && pWork->is_str == 1) {
                     SndRoomStrStop(3);
                     SndBgmTblSet(0x208, 1);
@@ -1567,7 +1608,7 @@ static void door0EventEnd()
 
 static void door0Event()
 {
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN_0);
     SceEventStart(true);
     CamCtrl.CutCall(0xE);
     EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
@@ -1608,7 +1649,7 @@ static void door1EventEnd()
 
 static void door1Event()
 {
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN_1);
     SceEventStart(true);
     EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 2, NULL, NULL);
     CamCtrl.CutCall(0xE);
@@ -1644,13 +1685,13 @@ static void ashleyTask()
     if (pSUB) {
         Vec pos = { 447.0f, 4000.0f, -29225.0f };
 
-        RMF_ON(4);
+        RMF_ON(RMF_AT_BRIDGE);
         for (;;) {
             Vec d;
 
             PSVECSubtract(&pSUB->pos, &pos, &d);
             float dis = PSVECMag(&d);
-            if (RSF_CK(pG->room_no, 6)) {
+            if (RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
                 break;
             }
             if (dis < 500.0f) {
@@ -1669,9 +1710,9 @@ static void ashleyTask()
             }
             SceSleep(1);
         }
-        RMF_OFF(4);
+        RMF_OFF(RMF_AT_BRIDGE);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_DOWN)) {
         SceAtSetEnable(2, true);
     }
     SceExit();
@@ -1679,7 +1720,7 @@ static void ashleyTask()
 
 static void saveGame()
 {
-    RSF_ON(pG->room_no, 12);
+    RSF_ON(pG->room_no, RSF_SAVED);
     GameSave.save(pSaveData, -1);
     SceExit();
 }

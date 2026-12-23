@@ -117,4 +117,11 @@ public:
     virtual int ckSit();
 };
 
+/* The flags of room 224 that the giants set or read as well; they hold until the player leaves. */
+enum R224_GIANT_FLAG {
+    RMF_LID_OPEN = 0,                /* the trapdoor: who stands on it falls into the melted iron */
+    RMF_AT_WIRE = 2,                 /* the player falls from the tower and can catch the wire now */
+    RMF_ONE_GIANT_LEFT = 3
+};
+
 #endif

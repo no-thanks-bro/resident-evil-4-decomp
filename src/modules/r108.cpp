@@ -1,3 +1,4 @@
+/* Room 108: the bell, and the door with the dial and its seven signs */
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
 #include "eff_sys.h"
@@ -24,6 +25,17 @@
 #include "sscrn.h"
 #include "vu0math.h"
 
+/* What the game remembers of this room. */
+enum R108_SAVE_FLAG {
+    RSF_TERM_OPENED = 0,
+    RSF_SCENE_DONE = 1
+};
+
+/* What holds until the player leaves. */
+enum R108_ROOM_FLAG {
+    RMF_SIGN_LIT = 0                 /* one for each of the seven signs of the dial */
+};
+
 struct R108_WORK {
     u8 bgm_quiet;                    /* 0x00 */
     u32 str_id;                      /* 0x04: the speech of the scene */
@@ -48,13 +60,13 @@ static cModel* pDoorL;
 static cModel* pDoorR;
 
 static LOCK_SIGN sign_tbl[SIGN_NUM] = {
-    { 0, 9, 1, 0 },
-    { 1, 10, 0, 0 },
-    { 2, 11, 1, 0 },
-    { 3, 12, 1, 0 },
-    { 4, 13, 0, 0 },
-    { 5, 14, 0, 0 },
-    { 6, 15, 0, 0 },
+    { RMF_SIGN_LIT, 9, 1, 0 },
+    { RMF_SIGN_LIT + 1, 10, 0, 0 },
+    { RMF_SIGN_LIT + 2, 11, 1, 0 },
+    { RMF_SIGN_LIT + 3, 12, 1, 0 },
+    { RMF_SIGN_LIT + 4, 13, 0, 0 },
+    { RMF_SIGN_LIT + 5, 14, 0, 0 },
+    { RMF_SIGN_LIT + 6, 15, 0, 0 },
 };
 
 static void sceneEnd();
@@ -80,10 +92,10 @@ void R108Init()
     SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
     SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EmReadSearch(0x17, NULL, 0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)termTask, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_SCENE_DONE)) {
         SceAtDataSet_exec(18, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     }
     SceAtSetActColor(4, (SCEAT_ACT_COL)1);
@@ -103,7 +115,7 @@ static void sceneEnd()
 
 static void sceneTask()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_SCENE_DONE);
     pWork->str_id = SndStrReq(0, 0x33, 0x80000003, 0, 0, 0.0f);
     SceSetEventCancel(true, (void*)sceneEnd, NULL, -1, true);
     SceEventStart(true);
@@ -119,7 +131,7 @@ static void sceneTask()
 static void termTask()
 {
     if (!SCF_CK(SCENARIO_FLAG_2C)) {
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_TERM_OPENED);
         OpeSetOpenTerm((OpeMdtNo)6, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     }
     SceExit();

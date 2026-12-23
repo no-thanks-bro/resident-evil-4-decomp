@@ -1,3 +1,4 @@
+/* Room 11f: the burning house: the fight with the boss (em35) */
 #include "noname.h"
 #include "fade_white.h"
 #include "new.h"
@@ -35,6 +36,20 @@
 #include "se_at.h"
 #include "st1.h"
 
+/* What the game remembers of this room. */
+enum R11F_SAVE_FLAG {
+    RSF_BOSS_MET = 0,
+    RSF_SMD_SHOWN = 1
+};
+
+/* What holds until the player leaves. */
+enum R11F_ROOM_FLAG {
+    RMF_BUTTON_PRESSED = 0,
+    RMF_BOSS_DEAD = 1,
+    RMF_CANCEL_UPPER = 2,            /* the player has skipped the scene */
+    RMF_EVENT_S00_CANCELLED = 3      /* the player has skipped the scene */
+};
+
 struct R11F_WORK {
     cEmWrap boss[2];                 /* 0x00: as a whole; his upper half */
     cEmBarrel* dram;                 /* 0x18 */
@@ -63,7 +78,7 @@ static void ashleyTask();
 void R11fInit()
 {
     pWork = (R11F_WORK*)mem_calloc(sizeof(R11F_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_MET)) {
         EmReadSearch(0x35, NULL, 0);
         SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)bossTask, NULL, 1);
         EvtMgr.SetFunc("evt_r11fs00_func", (u32)Evt_R11FS00_Func);
@@ -116,7 +131,7 @@ void R11fInit()
     if (em) {
         em->setBeetle(DataAdr(pG->room_data, 45), DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 46));
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_SMD_SHOWN)) {
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)smdTask, NULL, 1);
     }
     SmdSetTrans(0x10, 0);
@@ -162,7 +177,7 @@ void R11fMain()
 
 static void smdTask()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_SMD_SHOWN);
     SmdSetTrans(0x1E, 1);
     SmdSetTrans(0xF, 1);
     SceExit();
@@ -170,7 +185,7 @@ static void smdTask()
 
 static void bossTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_BOSS_MET);
     Flg_off(pG->door_flag, 0x31);
     SceAtSetEnable(0x18, false);
     SndRoomBgmVolSet(0, 1, 600);
@@ -193,11 +208,11 @@ static void bossTask()
     SmdSetTrans(0x13, 0);
     EvtMgr.DivEvent(true);
     EvtMgr.EvtReadExec("event/evd/r11fs00.evd", 0, 0);
-    if (RMF_CK(3)) {
+    if (RMF_CK(RMF_EVENT_S00_CANCELLED)) {
         EvtMgr.EvtReadExec("event/evd/r11fs00c.evd", 0, 0);
     }
     setFire();
-    if (!RMF_CK(0)) {
+    if (!RMF_CK(RMF_BUTTON_PRESSED)) {
         EvtMgr.EvtReadExec("event/evd/r11fs01.evd", 0, 2);
         SceExit();
         return;
@@ -228,7 +243,7 @@ static void bossTask()
 /* The player pressed the button in time. */
 static void actBtnFunc()
 {
-    RMF_ON(0);
+    RMF_ON(RMF_BUTTON_PRESSED);
     SceExit();
 }
 
@@ -239,9 +254,9 @@ void Evt_R11FS00_Func(Event* evt, u32 no)
 
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        RMF_OFF(0);
+        RMF_OFF(RMF_BUTTON_PRESSED);
         button = (Rnd() & 1) ? 3 : 4;
-        if (RMF_CK(3)) {
+        if (RMF_CK(RMF_EVENT_S00_CANCELLED)) {
             EvtCancelCut(evt, 16);
         }
         break;
@@ -262,12 +277,12 @@ void Evt_R11FS00_Func(Event* evt, u32 no)
         break;
     case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
-            RMF_ON(3);
+            RMF_ON(RMF_EVENT_S00_CANCELLED);
         }
         break;
     }
     if (act_on == 1) {
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_BUTTON_PRESSED)) {
             act_on = 0;
             evt->CancelSet();
         } else {
@@ -341,8 +356,8 @@ static void upperTask()
     CamCtrl.SetAreaAttr(8, 0, 3);
     CamCtrl.CutCall(5);
     pWork->str_id = SndStrReq(1, 0x2C, 0x80000003, 0, 0, 0.0f);
-    RMF_OFF(2);
-    SceSetEventCancel(true, (void*)upperCancel, NULL, 2, true);
+    RMF_OFF(RMF_CANCEL_UPPER);
+    SceSetEventCancel(true, (void*)upperCancel, NULL, RMF_CANCEL_UPPER, true);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
@@ -364,7 +379,7 @@ static void upperEnd()
 {
     Vec pos = { 36459.0f, -8000.0f, -63991.0f };
 
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_CANCEL_UPPER)) {
         SndStrReq(pWork->str_id, 8, 0, 0);
     }
     CamCtrl.Comeback(0);
@@ -405,7 +420,7 @@ static void endTask()
     EspGenSetMoveLoop(200);
     SceAtExecute(0x80);
     setPosAng(pPL, pos, 1.33f);
-    RMF_ON(1);
+    RMF_ON(RMF_BOSS_DEAD);
     SmdSetTrans(0x11, 1);
     SmdSetTrans(0xB, 1);
     SmdSetTrans(4, 1);

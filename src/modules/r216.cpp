@@ -1,3 +1,4 @@
+/* Room 216: the gate closes when the player takes the item, and three poles bring six enemies */
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
 #include "eff_sys.h"
@@ -18,6 +19,18 @@
 #include "scr_smd.h"
 
 #define POLE_MAX 3
+
+/* What the game remembers of this room. */
+enum R216_SAVE_FLAG {
+    RSF_BATTLE_DONE = 0
+};
+
+/* What holds until the player leaves. */
+enum R216_ROOM_FLAG {
+    RMF_CANCEL = 2,                  /* the player has skipped the scene */
+    RMF_SECOND_SET = 3,
+    RMF_CAMERA_DONE = 4
+};
 
 enum R216_STATUS { R216_CLOSED, R216_OPENED, R216_MOVING };
 
@@ -119,7 +132,7 @@ void R216Init()
     pWork->pole[1].init(1);
     pWork->pole[2].init(2);
     pWork->door.setOpened();
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_BATTLE_DONE)) {
         pWork->pole[0].setOpened();
         pWork->pole[1].setOpened();
         pWork->pole[2].setOpened();
@@ -162,8 +175,8 @@ static void closeTask()
         em->em.setNoSuspend(true);
     }
     CamCtrl.CutCall(1);
-    RMF_OFF(2);
-    SceSetEventCancel(true, (void*)closeEventEnd, NULL, 2, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)closeEventEnd, NULL, RMF_CANCEL, true);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 6, 1, 5, NULL, NULL);
     pWork->door.setClose();
     while (pWork->door.getStatus() != R216_CLOSED) {
@@ -172,7 +185,7 @@ static void closeTask()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    RMF_OFF(4);
+    RMF_OFF(RMF_CAMERA_DONE);
     pWork->cam_task = SceExec(SCE_TASK_ANY, (void*)cameraTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->pole[0].setOpen();
     pWork->pole[1].setOpen();
@@ -186,7 +199,7 @@ static void closeTask()
         em->em.setFlag(1);
         em->on = 1;
     }
-    while (!RMF_CK(4)) {
+    while (!RMF_CK(RMF_CAMERA_DONE)) {
         SceSleep(1);
     }
     SceSetEventCancel(false, NULL, NULL, -1, true);
@@ -195,7 +208,7 @@ static void closeTask()
 
 static void closeEventEnd()
 {
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (pWork->cam_task) {
             SceKill(pWork->cam_task);
         }
@@ -231,7 +244,7 @@ static void cameraTask()
             SceSleep(1);
         }
     }
-    RMF_ON(4);
+    RMF_ON(RMF_CAMERA_DONE);
     SceExit();
 }
 
@@ -281,8 +294,8 @@ static void battleTask()
             SceExec(SCE_TASK_ANY, (void*)openTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceExit();
         } else if (dead == 3) {
-            if (!RMF_CK(3)) {
-                RMF_ON(3);
+            if (!RMF_CK(RMF_SECOND_SET)) {
+                RMF_ON(RMF_SECOND_SET);
                 SceExec(SCE_TASK_ANY, (void*)secondTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
@@ -296,7 +309,7 @@ static void openTask()
     Flg_on(pG->door_flag, 86);
     SceEventStart(false);
     CamCtrl.CutCall(1);
-    RMF_OFF(2);
+    RMF_OFF(RMF_CANCEL);
     SceSetEventCancel(true, (void*)openEventEnd, NULL, -1, true);
     pWork->door.setOpen();
     while (pWork->door.getStatus() != R216_OPENED) {
@@ -311,11 +324,11 @@ static void openTask()
 
 static void openEventEnd()
 {
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->door.setOpened();
     }
     CamCtrl.Comeback(0);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_BATTLE_DONE);
     SceEventEnd(0);
     SceExit();
 }

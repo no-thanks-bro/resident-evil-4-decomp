@@ -1,3 +1,4 @@
+/* Room 113: a place like r103, later: three shelves, the hidden door and the scene with Ashley */
 #include "new.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -29,6 +30,14 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R113_SAVE_FLAG {
+    RSF_SHELF_OPEN_0 = 0,
+    RSF_SHELF_OPEN_1 = 1,
+    RSF_SHELF_OPEN_2 = 2,
+    RSF_EM_B7_SET = 3
+};
 
 struct R113_WORK {
     u32 field_0x00;                  /* 0x00 */
@@ -77,9 +86,9 @@ void R113Init()
     if (getRoomEtcRack(6, &rack, 1)) {
         rack->setRange(0.0f, 3000.0f, 0.0f, 3000.0f);
     }
-    SceSetItemEvent(8, 0x8E, 0, 10, (void*)r113_openShelf, (void*)r113_openedShelf, &shelf[0], false);
-    SceSetItemEvent(9, 0x8F, 1, 11, (void*)r113_openShelf, (void*)r113_openedShelf, &shelf[1], false);
-    SceSetItemEvent(10, 0x8B, 2, 9, (void*)r113_openShelf, (void*)r113_openedShelf, &shelf[2], false);
+    SceSetItemEvent(8, 0x8E, RSF_SHELF_OPEN_0, 10, (void*)r113_openShelf, (void*)r113_openedShelf, &shelf[0], false);
+    SceSetItemEvent(9, 0x8F, RSF_SHELF_OPEN_1, 11, (void*)r113_openShelf, (void*)r113_openedShelf, &shelf[1], false);
+    SceSetItemEvent(10, 0x8B, RSF_SHELF_OPEN_2, 9, (void*)r113_openShelf, (void*)r113_openedShelf, &shelf[2], false);
     SceAtDataSet_hide(4, (void*)hideDoorTask);
     FlrAtSetDefVal(0, 0, 3);
     if (!Flg_ck(pG->item_flag, 20)) {
@@ -92,9 +101,9 @@ void R113Init()
 void R113Main()
 {
     if (Flg_ck(pG->loop_flag, 0)) {
-        if (!RSF_CK(pG->room_no, 3) && SceCountEmAlive(0x10, 0x20) < 6) {
+        if (!RSF_CK(pG->room_no, RSF_EM_B7_SET) && SceCountEmAlive(0x10, 0x20) < 6) {
             EmSetFromList2(0xB7, 1);
-            RSF_ON(pG->room_no, 3);
+            RSF_ON(pG->room_no, RSF_EM_B7_SET);
         }
     }
 }

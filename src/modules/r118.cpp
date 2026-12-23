@@ -1,3 +1,4 @@
+/* Room 118: thunder, a scene when the player comes, and Ashley, who speaks to him */
 #include "new.h"
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
@@ -25,6 +26,13 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R118_SAVE_FLAG {
+    RSF_SCENE_DONE = 0,
+    RSF_ASHLEY_DONE = 1,
+    RSF_EM_7D_SET = 2
+};
 
 struct R118_WORK {
     u8 bgm_quiet;                    /* 0x00 */
@@ -86,12 +94,12 @@ void R118Init()
         EmSetFromList2(0x7F, 1);
         SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SndRoomStrStart(1, 5, true);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_SCENE_DONE)) {
             SceExec(SCE_TASK_ANY, (void*)sceneTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, ESP_DATALOAD_FLG_0);
         pWork->em.setEm(0x78, -1, false, true, true);
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_ASHLEY_DONE)) {
             SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)ashleyTask, NULL, 1);
         }
         SceAtSetEnable(1, false);
@@ -121,7 +129,7 @@ static void sceneEnd()
 static void sceneTask()
 {
     SceSleep(1);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_SCENE_DONE);
     pWork->str_id = SndStrReq(1, 0xE0, 0x80000003, 0, 0, 0.0f);
     SceSetEventCancel(true, (void*)sceneEnd, NULL, -1, true);
     SceEventStart(false);
@@ -152,7 +160,7 @@ static void ashleyMesTask()
 
 static void ashleyTask()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_ASHLEY_DONE);
     if (CheckAshleyActive() == 0) {
         SceExit();
     }
@@ -287,9 +295,9 @@ static void thunderTask()
 static void emTask()
 {
     for (;;) {
-        if (Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, 2) && SceCountEmAlive(0x10, 0x20) < 6) {
+        if (Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, RSF_EM_7D_SET) && SceCountEmAlive(0x10, 0x20) < 6) {
             EmSetFromList2(0x7D, 1);
-            RSF_ON(pG->room_no, 2);
+            RSF_ON(pG->room_no, RSF_EM_7D_SET);
             SceExit();
         }
         SceSleep(1);

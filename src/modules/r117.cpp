@@ -1,3 +1,4 @@
+/* Room 117: the puzzle of the three coloured lights that opens the bars, and the way down to Ashley */
 #include "new.h"
 #include "noname.h"
 #include "fade_white.h"
@@ -36,6 +37,18 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R117_SAVE_FLAG {
+    RSF_LIGHT_SOLVED = 1,
+    RSF_LIGHT_ON = 2,
+    RSF_LIGHT_ROT_0 = 3,             /* one for each of the four places of the first light */
+    RSF_LIGHT_ROT_1 = 7,
+    RSF_LIGHT_ROT_2 = 11,
+    RSF_LAMP_ROT_0 = 15,             /* the same for the three lamps */
+    RSF_LAMP_ROT_1 = 19,
+    RSF_LAMP_ROT_2 = 23
+};
 
 struct R117_STEP {
     u8 no;                           /* 0x00: number in light_func */
@@ -117,67 +130,66 @@ void R117Init()
     }
 }
 
-/* The flags of the room: 3 to 14 = light_rot, 15 to 26 = lamp_rot, four for each light */
 static void initLight()
 {
     int i;
 
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_LIGHT_SOLVED)) {
         pWork->light_rot[0] = 0;
         pWork->light_rot[1] = 0;
         pWork->light_rot[2] = 0;
         openBars();
         EstSet(NULL, -1, NULL, NULL, 1, 0x25, 1, 2, NULL, NULL);
         for (i = 0; i < 4; i++) {
-            if (RSF_CK(pG->room_no, i + 15)) {
+            if (RSF_CK(pG->room_no, i + RSF_LAMP_ROT_0)) {
                 pWork->lamp_rot[0] = i;
             }
-            if (RSF_CK(pG->room_no, i + 19)) {
+            if (RSF_CK(pG->room_no, i + RSF_LAMP_ROT_1)) {
                 pWork->lamp_rot[1] = i;
             }
-            if (RSF_CK(pG->room_no, i + 23)) {
+            if (RSF_CK(pG->room_no, i + RSF_LAMP_ROT_2)) {
                 pWork->lamp_rot[2] = i;
             }
         }
     } else {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 8, (void*)lightTask, NULL, 1);
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_LIGHT_ON)) {
             pWork->light_rot[0] = 2;
             pWork->light_rot[1] = 3;
             pWork->light_rot[2] = 1;
-            for (i = 3; i < 15; i++) {
+            for (i = RSF_LIGHT_ROT_0; i < RSF_LAMP_ROT_0; i++) {
                 RSF_OFF(pG->room_no, i);
             }
-            RSF_ON(pG->room_no, pWork->light_rot[0] + 3);
-            RSF_ON(pG->room_no, pWork->light_rot[1] + 7);
-            RSF_ON(pG->room_no, pWork->light_rot[2] + 11);
+            RSF_ON(pG->room_no, pWork->light_rot[0] + RSF_LIGHT_ROT_0);
+            RSF_ON(pG->room_no, pWork->light_rot[1] + RSF_LIGHT_ROT_1);
+            RSF_ON(pG->room_no, pWork->light_rot[2] + RSF_LIGHT_ROT_2);
             pWork->lamp_rot[0] = 0;
             pWork->lamp_rot[1] = 0;
             pWork->lamp_rot[2] = 0;
-            for (i = 15; i < 27; i++) {
+            for (i = RSF_LAMP_ROT_0; i < RSF_LAMP_ROT_0 + 12; i++) {
                 RSF_OFF(pG->room_no, i);
             }
-            RSF_ON(pG->room_no, pWork->lamp_rot[0] + 15);
-            RSF_ON(pG->room_no, pWork->lamp_rot[1] + 19);
-            RSF_ON(pG->room_no, pWork->lamp_rot[2] + 23);
+            RSF_ON(pG->room_no, pWork->lamp_rot[0] + RSF_LAMP_ROT_0);
+            RSF_ON(pG->room_no, pWork->lamp_rot[1] + RSF_LAMP_ROT_1);
+            RSF_ON(pG->room_no, pWork->lamp_rot[2] + RSF_LAMP_ROT_2);
         } else {
             for (i = 0; i < 4; i++) {
-                if (RSF_CK(pG->room_no, i + 3)) {
+                if (RSF_CK(pG->room_no, i + RSF_LIGHT_ROT_0)) {
                     pWork->light_rot[0] = i;
                 }
-                if (RSF_CK(pG->room_no, i + 7)) {
+                if (RSF_CK(pG->room_no, i + RSF_LIGHT_ROT_1)) {
                     pWork->light_rot[1] = i;
                 }
-                if (RSF_CK(pG->room_no, i + 11)) {
+                if (RSF_CK(pG->room_no, i + RSF_LIGHT_ROT_2)) {
                     pWork->light_rot[2] = i;
                 }
-                if (RSF_CK(pG->room_no, i + 15)) {
+                if (RSF_CK(pG->room_no, i + RSF_LAMP_ROT_0)) {
                     pWork->lamp_rot[0] = i;
                 }
-                if (RSF_CK(pG->room_no, i + 19)) {
+                if (RSF_CK(pG->room_no, i + RSF_LAMP_ROT_1)) {
                     pWork->lamp_rot[1] = i;
                 }
-                if (RSF_CK(pG->room_no, i + 23)) {
+                if (RSF_CK(pG->room_no, i + RSF_LAMP_ROT_2)) {
                     pWork->lamp_rot[2] = i;
                 }
             }
@@ -261,7 +273,7 @@ static void setLight(int kind)
 
 void R117Main()
 {
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_LIGHT_ON)) {
         moveLamp(0);
         moveLamp(1);
         moveLamp(2);
@@ -367,7 +379,7 @@ static void lightTask()
 static void lightStart()
 {
     SceEventStart(true);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_LIGHT_ON)) {
         EstSet(NULL, -1, NULL, NULL, 1, 0x29, 1, 4, NULL, NULL);
         CamCtrl.CutCall(4);
         SceSleep(30);
@@ -377,7 +389,7 @@ static void lightStart()
         EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 2, NULL, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
         RoomSeCall(15, NULL, 0, 0, NULL);
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_LIGHT_ON);
         while (CamCtrl.IsMotionEnd() == 0) {
             SceSleep(1);
         }
@@ -442,10 +454,10 @@ static void lightSelect()
             pWork->light_rot[pWork->select] = ROUND_LIMIT(pWork->light_rot[pWork->select], 0, 3);
             pWork->lamp_rot[pWork->select] = ROUND_LIMIT(pWork->lamp_rot[pWork->select], 0, 3);
             turnLight(pWork->select, -1.0f);
-            RSF_OFF(pG->room_no, pWork->select * 4 + light_old + 3);
-            RSF_OFF(pG->room_no, pWork->select * 4 + lamp_old + 15);
-            RSF_ON(pG->room_no, pWork->select * 4 + pWork->light_rot[pWork->select] + 3);
-            RSF_ON(pG->room_no, pWork->select * 4 + pWork->lamp_rot[pWork->select] + 15);
+            RSF_OFF(pG->room_no, pWork->select * 4 + light_old + RSF_LIGHT_ROT_0);
+            RSF_OFF(pG->room_no, pWork->select * 4 + lamp_old + RSF_LAMP_ROT_0);
+            RSF_ON(pG->room_no, pWork->select * 4 + pWork->light_rot[pWork->select] + RSF_LIGHT_ROT_0);
+            RSF_ON(pG->room_no, pWork->select * 4 + pWork->lamp_rot[pWork->select] + RSF_LAMP_ROT_0);
         }
         break;
     }
@@ -494,7 +506,7 @@ static void lightSelect()
         break;
     }
     case 3:
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_LIGHT_SOLVED);
         SceAtDataReset(8);
         CamCtrl.CutCall(5);
         pWork->snd_id = RoomSeCall(13, NULL, 0, 0, NULL);
@@ -524,7 +536,7 @@ static void lightEnd(int clear)
     if (clear) {
         SndStop(pWork->snd_id, 0);
         openBars();
-        RSF_OFF(pG->room_no, 2);
+        RSF_OFF(pG->room_no, RSF_LIGHT_ON);
         EffectEspDelete(1, 2, NULL, NULL);
         EffectEspgenDelete(1, 2, NULL);
         EffectEfmDelete(1, 2, NULL);

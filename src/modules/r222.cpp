@@ -1,3 +1,4 @@
+/* Room 222: the cage and the two lids that hang on chains over the water */
 #include "new.h"
 #include "flag_rsf.h"
 #include "at_check.h"
@@ -26,6 +27,31 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R222_SAVE_FLAG {
+    RSF_CAGE_FALLEN = 0,
+    RSF_LID_FALLEN_0 = 1,
+    RSF_LID_FALLEN_1 = 2,
+    RSF_CAGE_SEEN = 3,
+    RSF_START_DONE = 4,
+    RSF_LIDS_SEEN = 5,
+    RSF_BOX_OPEN = 6,
+    RSF_LID_OPEN_0 = 7,
+    RSF_LID_OPEN_1 = 8,
+    RSF_COME_NUM_1 = 9,              /* how many enemies have come, bit by bit */
+    RSF_COME_NUM_2 = 10,
+    RSF_COME_NUM_4 = 11,
+    RSF_COME_NUM_8 = 12,
+    RSF_COME_NUM_16 = 13
+};
+
+/* What holds until the player leaves. */
+enum R222_ROOM_FLAG {
+    RMF_AT_CAGE = 0,
+    RMF_GATE_MOVES_0 = 2,
+    RMF_GATE_MOVES_1 = 3
+};
 
 /* The objects of the scenery */
 enum {
@@ -128,7 +154,7 @@ void R222Init()
     SmdGetObjPtr(OBJ_LID1_R)->be_flag |= BE_MOVE;
     SmdGetObjPtr(OBJ_CAGE_L)->be_flag |= BE_MOVE;
     SmdGetObjPtr(OBJ_CAGE_R)->be_flag |= BE_MOVE;
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_CAGE_FALLEN)) {
         SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 4);
         EatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 5);
         SceAtSetEnable(5, false);
@@ -153,12 +179,12 @@ void R222Init()
     }
     pWork->em[0].setEm(0x16, -1, true, true, true);
     if (CkEmDie(0x14)) {
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_LID_FALLEN_0);
     }
     if (CkEmDie(0x15)) {
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_LID_FALLEN_1);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_LID_FALLEN_0)) {
         SmdGetObjPtr(OBJ_LID0_L)->be_flag &= ~BE_TRANS;
         SmdGetObjPtr(OBJ_LID0_R)->be_flag &= ~BE_TRANS;
         SmdGetObjPtr(OBJ_CHAIN0_L)->be_flag &= ~BE_TRANS;
@@ -185,7 +211,7 @@ void R222Init()
         SmdGetObjPtr(OBJ_GATE0_ARM_R)->parts->ang.z = RAD(90.0f);
         SceAtSetEnable(9, false);
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_LID_FALLEN_1)) {
         SmdGetObjPtr(OBJ_LID1_L)->be_flag &= ~BE_TRANS;
         SmdGetObjPtr(OBJ_LID1_R)->be_flag &= ~BE_TRANS;
         SmdGetObjPtr(OBJ_CHAIN1_L)->be_flag &= ~BE_TRANS;
@@ -218,19 +244,19 @@ void R222Init()
     pWork->pos.z = -8329.0f;
     pWork->ang.y = SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y;
     pWork->eat->setCoord(pWork->pos, pWork->ang);
-    if (!RSF_CK(pG->room_no, 4)) {
-        RSF_ON(pG->room_no, 4);
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
+        RSF_ON(pG->room_no, RSF_START_DONE);
         SceExec(SCE_TASK_ANY, (void*)startScene, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_LIDS_SEEN)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)lookLid, NULL, 1);
     } else {
         pWork->em[1].setEm(0x14, -1, true, true, true);
         pWork->em[2].setEm(0x15, -1, true, true, true);
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_LID_FALLEN_0)) {
             pWork->em[1].destroy();
         }
-        if (RSF_CK(pG->room_no, 2)) {
+        if (RSF_CK(pG->room_no, RSF_LID_FALLEN_1)) {
             pWork->em[2].destroy();
         }
     }
@@ -241,9 +267,9 @@ void R222Init()
         Vec sca = { 0.65f, 0.65f, 0.65f };
         item->setSca(sca);
     }
-    SceSetItemEvent(1, 0x80, 6, 8, (void*)boxOpen, (void*)boxOpened, (void*)0x1A, false);
-    SceSetItemEvent(9, 0x82, 7, 0xD, (void*)lidOpen, (void*)lidOpened, (void*)9, false);
-    SceSetItemEvent(0xA, 0x81, 8, 0xF, (void*)lidOpen, (void*)lidOpened, (void*)7, false);
+    SceSetItemEvent(1, 0x80, RSF_BOX_OPEN, 8, (void*)boxOpen, (void*)boxOpened, (void*)0x1A, false);
+    SceSetItemEvent(9, 0x82, RSF_LID_OPEN_0, 0xD, (void*)lidOpen, (void*)lidOpened, (void*)9, false);
+    SceSetItemEvent(0xA, 0x81, RSF_LID_OPEN_1, 0xF, (void*)lidOpen, (void*)lidOpened, (void*)7, false);
     STA_ON(STATUS_FLAG_55);
     EstSet(NULL, -1, NULL, NULL, 1, 0x11, 0xC01, 0, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 0x13, 0xC01, 0, NULL, NULL);
@@ -359,8 +385,8 @@ void R222Main()
 static void chainTask()
 {
     for (;;) {
-        if (!RSF_CK(pG->room_no, 0)) {
-            if (RMF_CK(0)) {
+        if (!RSF_CK(pG->room_no, RSF_CAGE_FALLEN)) {
+            if (RMF_CK(RMF_AT_CAGE)) {
                 comeEnemy();
             }
             pWork->hit[0]->pos = SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->pos;
@@ -377,15 +403,15 @@ static void chainTask()
                 pWork->em[0].setHp(0);
                 SceExec(SCE_TASK_ANY, (void*)fallCage, NULL, 0, SCE_PRIORITY_2, NULL);
             }
-            if (!RSF_CK(pG->room_no, 3) && RMF_CK(0)) {
-                RSF_ON(pG->room_no, 3);
+            if (!RSF_CK(pG->room_no, RSF_CAGE_SEEN) && RMF_CK(RMF_AT_CAGE)) {
+                RSF_ON(pG->room_no, RSF_CAGE_SEEN);
                 SceExec(SCE_TASK_ANY, (void*)lookCage, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if ((pWork->em[0].isAlive() == true && pWork->em[0].ckResetEnable()) || pWork->em[0].getPosY() < -10000.0f) {
                 SceExec(SCE_TASK_ANY, (void*)fallCage, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_LID_FALLEN_0)) {
             pWork->hit[2]->pos = SmdGetObjPtr(OBJ_CHAIN0_L)->pos;
             pWork->hit[3]->pos = SmdGetObjPtr(OBJ_CHAIN0_R)->pos;
             updateHit(pWork->hit[2]);
@@ -404,7 +430,7 @@ static void chainTask()
                 SceExec(SCE_TASK_ANY, (void*)fallLid0, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_LID_FALLEN_1)) {
             pWork->hit[4]->pos = SmdGetObjPtr(OBJ_CHAIN1_L)->pos;
             pWork->hit[5]->pos = SmdGetObjPtr(OBJ_CHAIN1_R)->pos;
             updateHit(pWork->hit[4]);
@@ -448,7 +474,7 @@ static void fallCage()
     cObj* stand = SmdGetObjPtr(OBJ_STAND);
     stand->be_flag |= BE_MOVE;
     stand->pos.y = -7500.0f;
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_CAGE_FALLEN);
     SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 4);
     EatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 5);
     SceAtSetEnable(5, false);
@@ -507,7 +533,7 @@ static void endGate0()
     SmdGetObjPtr(OBJ_GATE0)->pos.y = pWork->gate0_y[0];
     SmdGetObjPtr(OBJ_GATE0_L)->pos.y = pWork->gate0_y[1];
     SmdGetObjPtr(OBJ_GATE0_R)->pos.y = pWork->gate0_y[2];
-    RMF_OFF(2);
+    RMF_OFF(RMF_GATE_MOVES_0);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceAtSetEnable(9, true);
@@ -519,11 +545,11 @@ static void openGate0()
 {
     float org_y[3];
 
-    while (RMF_CK(3)) {
+    while (RMF_CK(RMF_GATE_MOVES_1)) {
         SceSleep(1);
     }
     SceEventStart(true);
-    RMF_ON(2);
+    RMF_ON(RMF_GATE_MOVES_0);
     CamCtrl.CutCall(0xC);
     SmdGetObjPtr(OBJ_GATE0_ARM_L)->parts->ang.z = 0.0f;
     SmdGetObjPtr(OBJ_GATE0_ARM_R)->parts->ang.z = 0.0f;
@@ -551,7 +577,7 @@ static void openGate0()
 /* The first lid falls into the water, and its gate opens */
 static void fallLid0()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_LID_FALLEN_0);
     cObj* lid_l = SmdGetObjPtr(OBJ_LID0_L);
     cObj* lid_r = SmdGetObjPtr(OBJ_LID0_R);
     EstSet(NULL, -1, &SmdGetObjPtr(OBJ_CHAIN0_L)->pos, NULL, 1, 0xB, 1, 0, NULL, NULL);
@@ -588,7 +614,7 @@ static void endGate1()
     SmdGetObjPtr(OBJ_GATE1)->pos.y = pWork->gate1_y[0];
     SmdGetObjPtr(OBJ_GATE1_L)->pos.y = pWork->gate1_y[1];
     SmdGetObjPtr(OBJ_GATE1_R)->pos.y = pWork->gate1_y[2];
-    RMF_OFF(3);
+    RMF_OFF(RMF_GATE_MOVES_1);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceAtSetEnable(0xA, true);
@@ -600,11 +626,11 @@ static void openGate1()
 {
     float org_y[3];
 
-    while (RMF_CK(2)) {
+    while (RMF_CK(RMF_GATE_MOVES_0)) {
         SceSleep(1);
     }
     SceEventStart(true);
-    RMF_ON(3);
+    RMF_ON(RMF_GATE_MOVES_1);
     CamCtrl.CutCall(0xE);
     SmdGetObjPtr(OBJ_GATE1_ARM_L)->parts->ang.z = 0.0f;
     SmdGetObjPtr(OBJ_GATE1_ARM_R)->parts->ang.z = 0.0f;
@@ -632,7 +658,7 @@ static void openGate1()
 /* The second lid falls into the water, and its gate opens */
 static void fallLid1()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_LID_FALLEN_1);
     cObj* lid_l = SmdGetObjPtr(OBJ_LID1_L);
     cObj* lid_r = SmdGetObjPtr(OBJ_LID1_R);
     MotionSetCore(lid_l, &lid_l->motion, (void*)DataAdr(pG->room_data, 31), NULL, 0, 1, 0);
@@ -737,14 +763,14 @@ static void endLookLid()
 
 static void lookLid()
 {
-    RSF_ON(pG->room_no, 5);
-    if (!RSF_CK(pG->room_no, 1)) {
+    RSF_ON(pG->room_no, RSF_LIDS_SEEN);
+    if (!RSF_CK(pG->room_no, RSF_LID_FALLEN_0)) {
         pWork->em[1].setEm(0x14, -1, true, true, true);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_LID_FALLEN_1)) {
         pWork->em[2].setEm(0x15, -1, true, true, true);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_LID_FALLEN_0)) {
         SceEventStart(true);
         pWork->em[1].setNoSuspend(true);
         pWork->em[2].setNoSuspend(true);
@@ -763,29 +789,29 @@ static void lookLid()
 static void setComeNum(u32 num)
 {
     if (num & 1) {
-        RSF_ON(pG->room_no, 9);
+        RSF_ON(pG->room_no, RSF_COME_NUM_1);
     } else {
-        RSF_OFF(pG->room_no, 9);
+        RSF_OFF(pG->room_no, RSF_COME_NUM_1);
     }
     if (num & 2) {
-        RSF_ON(pG->room_no, 10);
+        RSF_ON(pG->room_no, RSF_COME_NUM_2);
     } else {
-        RSF_OFF(pG->room_no, 10);
+        RSF_OFF(pG->room_no, RSF_COME_NUM_2);
     }
     if (num & 4) {
-        RSF_ON(pG->room_no, 11);
+        RSF_ON(pG->room_no, RSF_COME_NUM_4);
     } else {
-        RSF_OFF(pG->room_no, 11);
+        RSF_OFF(pG->room_no, RSF_COME_NUM_4);
     }
     if (num & 8) {
-        RSF_ON(pG->room_no, 12);
+        RSF_ON(pG->room_no, RSF_COME_NUM_8);
     } else {
-        RSF_OFF(pG->room_no, 12);
+        RSF_OFF(pG->room_no, RSF_COME_NUM_8);
     }
     if (num & 16) {
-        RSF_ON(pG->room_no, 13);
+        RSF_ON(pG->room_no, RSF_COME_NUM_16);
     } else {
-        RSF_OFF(pG->room_no, 13);
+        RSF_OFF(pG->room_no, RSF_COME_NUM_16);
     }
 }
 
@@ -793,19 +819,19 @@ static u32 getComeNum()
 {
     u32 num = 0;
 
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_COME_NUM_1)) {
         num += 1;
     }
-    if (RSF_CK(pG->room_no, 10)) {
+    if (RSF_CK(pG->room_no, RSF_COME_NUM_2)) {
         num += 2;
     }
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_COME_NUM_4)) {
         num += 4;
     }
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_COME_NUM_8)) {
         num += 8;
     }
-    if (RSF_CK(pG->room_no, 13)) {
+    if (RSF_CK(pG->room_no, RSF_COME_NUM_16)) {
         num += 16;
     }
     return num;

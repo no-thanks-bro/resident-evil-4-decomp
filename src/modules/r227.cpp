@@ -1,3 +1,4 @@
+/* Room 227: the lift with the two cupboards that enemies jump onto, and the gondola */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -41,6 +42,27 @@
 #define FALL_EM_MAX 16
 #define BOX_MAX 3
 #define LIFT_HEIGHT 15015.0f
+
+/* What the game remembers of this room. */
+enum R227_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_RACK_FALLEN_0 = 1,
+    RSF_RACK_FALLEN_1 = 2,
+    RSF_LIFT_STARTED = 3,
+    RSF_BOX_OPEN_0 = 4,
+    RSF_BOX_OPEN_1 = 5,
+    RSF_GONDOLA_USED = 6,
+    RSF_SWITCH_SEEN = 7,
+    RSF_ENEMY_SEEN = 8
+};
+
+/* What holds until the player leaves. */
+enum R227_ROOM_FLAG {
+    RMF_BUTTON_PRESSED = 0,
+    RMF_BUTTON_KIND = 1,             /* which of the two buttons has to be pressed */
+    RMF_EVENT_S00_CANCELLED = 2,     /* the player has skipped the scene */
+    RMF_EM_EF_SET = 3
+};
 
 struct R227_WORK {
     cDataUnit* evd[3];               /* 0x000 */
@@ -104,14 +126,14 @@ void R227Init()
         pWork->sw->setBarrel();
     }
     if (DebugTrg(1)) {
-        RSF_OFF(pG->room_no, 0);
+        RSF_OFF(pG->room_no, RSF_EVENT_S00_DONE);
     }
     EmReadSearch(0x14, NULL, 0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         if (Rnd() & 0x80) {
-            RMF_ON(1);
+            RMF_ON(RMF_BUTTON_KIND);
         } else {
-            RMF_OFF(1);
+            RMF_OFF(RMF_BUTTON_KIND);
         }
         SceExec(SCE_TASK_ANY, (void*)startScene, NULL, 0, SCE_PRIORITY_2, NULL);
         EvtMgr.SetFunc("evt_r227s00_func", (u32)evtFunc00);
@@ -122,15 +144,15 @@ void R227Init()
         pWork->evd[2] = DC.setData(EvtMgr.NameChange("evd/r227s02.evd"));
     } else {
         setEnemyEvent();
-        if (!RSF_CK(pG->room_no, 6)) {
+        if (!RSF_CK(pG->room_no, RSF_GONDOLA_USED)) {
             SndRoomStrStart(1, 3, true);
         }
     }
     initGondola();
     initLift();
     PlRegistMotion(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    SceSetItemEvent(0x11, 0x86, 4, 9, (void*)boxOpen, (void*)boxOpened, (void*)0, false);
-    SceSetItemEvent(0x12, 0x85, 5, 0xA, (void*)boxOpen, (void*)boxOpened, (void*)1, false);
+    SceSetItemEvent(0x11, 0x86, RSF_BOX_OPEN_0, 9, (void*)boxOpen, (void*)boxOpened, (void*)0, false);
+    SceSetItemEvent(0x12, 0x85, RSF_BOX_OPEN_1, 0xA, (void*)boxOpen, (void*)boxOpened, (void*)1, false);
 }
 
 void R227Main()
@@ -211,7 +233,7 @@ static void rackTask0()
     while (SceAtCheckHitModel(0xE, pWork->rack[0]) == true) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_RACK_FALLEN_0);
     for (;;) {
         pWork->rack[0]->parts->ang.x += RAD(-2.0f);
         if (pWork->rack[0]->parts->ang.x < RAD(-30.0f)) {
@@ -248,7 +270,7 @@ static void rackTask1()
     while (SceAtCheckHitModel(0xE, pWork->rack[1]) == true) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_RACK_FALLEN_1);
     for (;;) {
         pWork->rack[1]->parts->ang.z += RAD(2.0f);
         if (pWork->rack[1]->parts->ang.z > RAD(30.0f)) {
@@ -303,7 +325,7 @@ static void addFallEm(cEm* em)
 static void fallTask()
 {
     for (;;) {
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_LIFT_STARTED)) {
             SceExit();
         }
         for (u32 i = 0; i < FALL_EM_MAX; i++) {
@@ -348,7 +370,7 @@ static void resetTask()
     addFallEm(pWork->em[21].getPtr());
     pWork->reset_num = 2;
     for (;;) {
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_LIFT_STARTED)) {
             SceExit();
         }
         if (pWork->reset_num >= 3) {
@@ -381,7 +403,7 @@ static void resetTask()
     addFallEm(pWork->em[23].getPtr());
     pWork->reset_num += 2;
     for (;;) {
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_LIFT_STARTED)) {
             SceExit();
         }
         if (pWork->reset_num >= 15) {
@@ -450,10 +472,10 @@ static void setLiftY(float y)
 /* Is the lift light enough? The cupboards must be gone; an enemy weighs as much as two barrels. */
 static bool ckLiftWeight()
 {
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_RACK_FALLEN_0)) {
         return false;
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_RACK_FALLEN_1)) {
         return false;
     }
 
@@ -517,7 +539,7 @@ static void useLift()
     STA_OFF(STATUS_FLAG_51);
     SndCall(6, 0xA, &pWork->lift->pos, 0, 0, NULL);
     QuakeExec(0, 0, 10, 20.0f, 2);
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_LIFT_STARTED);
     SceAtSetEnable(0xD, false);
     SceAtSetEnable(0x10, false);
     SceExit();
@@ -552,7 +574,7 @@ static void initLift()
         SceAtSetParent(0xB, pWork->lift, 0);
         SceAtSetParent(0xC, pWork->lift, 0);
         SceAtSetParent(0xD, pWork->lift, 0);
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_LIFT_STARTED)) {
             SceAtSetEnable(0xA, true);
             SceAtSetEnable(0xB, true);
             SceAtSetEnable(0xC, true);
@@ -572,11 +594,11 @@ static void initLift()
             setLiftY(0.0f);
             SceExec(SCE_TASK_ANY, (void*)liftStay, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        if (getRoomEtcRack(5, &pWork->rack[0], 1) && !RSF_CK(pG->room_no, 1)) {
+        if (getRoomEtcRack(5, &pWork->rack[0], 1) && !RSF_CK(pG->room_no, RSF_RACK_FALLEN_0)) {
             pWork->rack[0]->setRange(0.0f, 0.0f, 3000.0f, 0.0f);
             SceExec(SCE_TASK_ANY, (void*)rackTask0, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        if (getRoomEtcRack(9, &pWork->rack[1], 1) && !RSF_CK(pG->room_no, 2)) {
+        if (getRoomEtcRack(9, &pWork->rack[1], 1) && !RSF_CK(pG->room_no, RSF_RACK_FALLEN_1)) {
             pWork->rack[1]->setRange(0.0f, 0.0f, 0.0f, 3000.0f);
             SceExec(SCE_TASK_ANY, (void*)rackTask1, NULL, 0, SCE_PRIORITY_2, NULL);
         }
@@ -614,7 +636,7 @@ static void setEnemyAgain()
 
 static void lookEnemy()
 {
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_ENEMY_SEEN);
     SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em[5].setEm(0xF0, -1, false, true, true);
     pWork->em[6].setEm(0xF1, -1, false, true, true);
@@ -665,7 +687,7 @@ static void lookSwitch()
 {
     bool skip;
 
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_SWITCH_SEEN);
     pWork->em[0].setEm(0xE9, -1, true, true, true);
     pWork->em[4].setEm(0xED, -1, true, true, true);
     pWork->em[2].setEm(0xE6, -1, true, true, true);
@@ -741,10 +763,10 @@ static void lookSwitch()
 
 static void setEnemyEvent()
 {
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_SEEN)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)lookSwitch, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_ENEMY_SEEN)) {
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)lookEnemy, NULL, 1);
     } else {
         SceExec(SCE_TASK_ANY, (void*)setEnemyAgain, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -769,8 +791,8 @@ static void initGondola()
 /* The player goes up or down */
 static void useGondola(int up)
 {
-    if (!RMF_CK(3)) {
-        RMF_ON(3);
+    if (!RMF_CK(RMF_EM_EF_SET)) {
+        RMF_ON(RMF_EM_EF_SET);
         pWork->em[1].setEm(0xEF, -1, true, true, true);
     }
     SceEventStart(false);
@@ -793,7 +815,7 @@ static void useGondola(int up)
     }
     SndCall(6, 1, NULL, 0, 0, NULL);
     SndRoomStrStop(5);
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_GONDOLA_USED);
     pPL->setNoSuspend(0);
     pWork->gondola.removeChild(pPL);
     CamCtrl.Comeback(0);
@@ -805,7 +827,7 @@ static void useGondola(int up)
 
 static void startScene()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     Flg_on(pG->door_flag, 70);
     SceEventStart(false);
     EvtMgr.DivEvent(true);
@@ -815,10 +837,10 @@ static void startScene()
         SmdGetObjPtr(0x9A)->be_flag &= ~BE_TRANS;
     }
     EvtMgr.EvtReadExec("event/evd/r227s00.evd", 0, 0x20);
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_EVENT_S00_CANCELLED)) {
         EvtMgr.EvtReadExec("event/evd/r227s00c.evd", 0, 0x20);
     }
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_BUTTON_PRESSED)) {
         EvtMgr.EvtReadExec("event/evd/r227s01.evd", 0, 0x20);
     } else {
         EvtMgr.EvtReadExec("event/evd/r227s02.evd", 0, 2);
@@ -839,7 +861,7 @@ static void startScene()
 
 static void pushButton()
 {
-    RMF_ON(0);
+    RMF_ON(RMF_BUTTON_PRESSED);
     SceExit();
 }
 
@@ -848,7 +870,7 @@ static void evtFunc00(Event* evt, u32 arg)
 {
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        if (RMF_CK(2)) {
+        if (RMF_CK(RMF_EVENT_S00_CANCELLED)) {
             EvtCancelCut(evt, 10);
         }
         break;
@@ -859,10 +881,10 @@ static void evtFunc00(Event* evt, u32 arg)
             break;
         case 11:
             SPF_OFF(STOP_FLAG_17);
-            if (!RMF_CK(0)) {
+            if (!RMF_CK(RMF_BUTTON_PRESSED)) {
                 if (evt->frame >= 16) {
                     evt->ActBtnInit();
-                    if (!RMF_CK(1)) {
+                    if (!RMF_CK(RMF_BUTTON_KIND)) {
                         ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
                         ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
@@ -878,7 +900,7 @@ static void evtFunc00(Event* evt, u32 arg)
         break;
     case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
-            RMF_ON(2);
+            RMF_ON(RMF_EVENT_S00_CANCELLED);
         }
         break;
     }

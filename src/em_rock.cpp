@@ -10,6 +10,7 @@
 #include "est.h"
 #include "flag.h"
 #include "game.h"
+#include "giant_room.h"
 #include "global.h"
 #include "math.h"
 #include "motion.h"
@@ -1134,28 +1135,28 @@ void openWay(cEmRock* em)
             if (point->param0 == 0) {
                 switch (point->kind) {
                 case 0:
-                    Flg_on(pG->room_flag, 0);
-                    Flg_on(pG->room_flag, 3);
+                    Flg_on(pG->room_flag, RMF_BREAK_HUT_0);
+                    Flg_on(pG->room_flag, RMF_CRACK_HUT_0);
                     break;
                 case 1:
-                    Flg_on(pG->room_flag, 1);
-                    Flg_on(pG->room_flag, 4);
+                    Flg_on(pG->room_flag, RMF_BREAK_HUT_1);
+                    Flg_on(pG->room_flag, RMF_CRACK_HUT_1);
                     break;
                 case 2:
-                    Flg_on(pG->room_flag, 2);
-                    Flg_on(pG->room_flag, 5);
+                    Flg_on(pG->room_flag, RMF_BREAK_HUT_2);
+                    Flg_on(pG->room_flag, RMF_CRACK_HUT_2);
                     break;
                 }
             } else {
                 switch (point->kind) {
                 case 0:
-                    Flg_on(pG->room_flag, 0);
+                    Flg_on(pG->room_flag, RMF_BREAK_HUT_0);
                     break;
                 case 1:
-                    Flg_on(pG->room_flag, 1);
+                    Flg_on(pG->room_flag, RMF_BREAK_HUT_1);
                     break;
                 case 2:
-                    Flg_on(pG->room_flag, 2);
+                    Flg_on(pG->room_flag, RMF_BREAK_HUT_2);
                     break;
                 }
             }

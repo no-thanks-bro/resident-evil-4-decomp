@@ -1,3 +1,4 @@
+/* Room 21b: the ride on the train with its two switches */
 #include "flag_rsf.h"
 #include "at_check.h"
 #include "atari.h"
@@ -18,6 +19,18 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R21B_SAVE_FLAG {
+    RSF_WALL_OPEN = 0
+};
+
+/* What holds until the player leaves. */
+enum R21B_ROOM_FLAG {
+    RMF_CANCEL = 0,                  /* the player has skipped the scene */
+    RMF_SWITCH_HIT_0 = 1,
+    RMF_SWITCH_HIT_1 = 2
+};
 
 /* An enemy of a group, and when he comes to life */
 struct R21B_SET {
@@ -93,7 +106,7 @@ void R21bInit()
     pWork->hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL, 1);
     pWork->hit[0]->setParent((cEm*)SmdGetObjPtr(0xC8), 0, 0);
     YarareInit(pWork->hit[0], 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 0, 1);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_WALL_OPEN)) {
         SmdGetObjPtr(0xB9)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(2, false);
         SmdGetObjPtr(0xAF)->be_flag &= ~BE_TRANS;
@@ -203,20 +216,20 @@ static void switchTask(int no)
     Vec* pos;
 
     if (no == 0) {
-        if (RMF_CK(1)) {
+        if (RMF_CK(RMF_SWITCH_HIT_0)) {
             SceExit();
         }
-        RMF_ON(1);
+        RMF_ON(RMF_SWITCH_HIT_0);
         obj = SmdGetObjPtr(0xC8);
         pos = &obj->pos;
         if (pWork->sat) {
             pWork->sat->flag &= ~0x4;
         }
     } else {
-        if (RMF_CK(2)) {
+        if (RMF_CK(RMF_SWITCH_HIT_1)) {
             SceExit();
         }
-        RMF_ON(2);
+        RMF_ON(RMF_SWITCH_HIT_1);
         obj = SmdGetObjPtr(0xC9);
         pos = &obj->pos;
     }
@@ -254,11 +267,11 @@ static void openTask()
     while (!SceAtItemFlgCk(item)) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_WALL_OPEN);
     SceEventStart(true);
     wall->be_flag |= BE_MOVE;
     pWork->se_id = 0;
-    SceSetEventCancel(true, (void*)openEventEnd, NULL, 0, true);
+    SceSetEventCancel(true, (void*)openEventEnd, NULL, RMF_CANCEL, true);
     CamCtrl.CutCall(1);
     pWork->se_id = RoomSeCall(5, &wall->pos, 0, 0, NULL);
     while (wall->pos.x >= -203450.0f) {
@@ -277,7 +290,7 @@ static void openEventEnd()
 {
     cObj* wall = SmdGetObjPtr(0xB9);
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (pWork->se_id) {
             SndStop(pWork->se_id, 0);
             pWork->se_id = 0;
@@ -338,8 +351,8 @@ static void stopEvent()
     }
     CamCtrl.CutCall(2);
     pWork->se_id = 0;
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)stopEventEnd, NULL, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)stopEventEnd, NULL, RMF_CANCEL, true);
     SceSleep(5);
     pWork->se_id = RoomSeCall(4, &lever->pos, 0, 0, NULL);
     while (lever->ang.x > 0.0f) {
@@ -358,7 +371,7 @@ static void stopEventEnd()
 {
     cObj* lever = SmdGetObjPtr(0xC9);
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (pWork->se_id) {
             SndStop(pWork->se_id, 0);
             pWork->se_id = 0;

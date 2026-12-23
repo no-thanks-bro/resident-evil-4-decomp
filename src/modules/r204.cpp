@@ -1,3 +1,4 @@
+/* Room 204: the gate that the enemies let down when they have seen the player */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "light.h"
@@ -37,6 +38,29 @@
 #include "scr_smd.h"
 #include "stage.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R204_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_VIEW_DONE = 1,
+    RSF_FOUND = 2,
+    RSF_BOX_OPEN_0 = 3,
+    RSF_BOX_OPEN_1 = 4,
+    RSF_SHELF_OPEN = 5,
+    RSF_SWITCH_USED = 6,
+    RSF_TERM_OPENED = 7,
+    RSF_GATE_DOWN = 8,
+    RSF_BARRED_OPEN = 9
+};
+
+/* What holds until the player leaves. */
+enum R204_ROOM_FLAG {
+    RMF_BARRED_SEEN = 0,             /* somebody has opened the way: they run to it */
+    RMF_FOUND_NOW = 1,
+    RMF_GATE_FALLS = 2,
+    RMF_ALL_THROUGH = 3,
+    RMF_GATE_SHOWN = 4
+};
 
 enum { R204_EM_NUM = 11, R204_EM_MAX = 88, R204_LIST_TOP = 0x4A };
 
@@ -91,7 +115,7 @@ void R204Init()
     pWork = (R204_WORK*)mem_calloc(sizeof(R204_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r204s00_func", (u32)Evt_R204S00_Func);
     SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
-    if (RSF_CK(pG->room_no, 0) && !RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE) && !RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
         SceExec(SCE_TASK_ANY, (void*)operatorTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     getRoomEtcSwitch(8, &pWork->sw, 1);
@@ -101,7 +125,7 @@ void R204Init()
         pWork->sw->setBarred(pWork->barred0);
         pWork->sw->setBarred2nd(pWork->barred1);
         pWork->sw->setOpenOnly();
-        if (RSF_CK(pG->room_no, 9)) {
+        if (RSF_CK(pG->room_no, RSF_BARRED_OPEN)) {
             pWork->sw->setOpened();
             pWork->barred0->setOpened();
             pWork->barred1->setOpened();
@@ -136,19 +160,19 @@ void R204Init()
     if ((pG->room_no_old == 0x205 && pG->part == 1) || DebugTrg(1)) {
         SCF_ON(SCENARIO_FLAG_2D);
         readEmList(1);
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_VIEW_DONE)) {
             SceExec(SCE_TASK_ANY, (void*)viewTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_VIEW_DONE);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_VIEW_DONE)) {
         if (pG->room_no_old == 0x205 && pG->part == 0) {
-            RSF_ON(pG->room_no, 2);
+            RSF_ON(pG->room_no, RSF_FOUND);
             for (u32 i = 0; i < R204_EM_NUM; i++) {
                 pG->em_list[i + R204_LIST_TOP].flag &= ~0x1;
             }
         }
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_FOUND)) {
             pWork->str_no = SndStrReq(1, 0x32, 0x80000003, 0, 0, 0.0f);
             SceExec(SCE_TASK_ANY, (void*)torchTask, NULL, 0, SCE_PRIORITY_2, NULL);
             for (u32 i = 0; i < R204_EM_NUM; i++) {
@@ -230,7 +254,7 @@ void R204Init()
             em0 = setEm(89, -1, true, true, true);
         }
         em1 = setEm(85, -1, true, true, true);
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_VIEW_DONE)) {
             if (em0 && em0->isAlive() == true) {
                 EmMgr.destroy(em0);
             }
@@ -246,10 +270,10 @@ void R204Init()
         SceAtSetEnable(0x11, false);
     }
     roomSetup();
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         EmReadSearch(0x14, NULL, 0);
     }
-    if (SYS_CK(SYSTEM_FLAG_17) && RSF_CK(pG->room_no, 8)) {
+    if (SYS_CK(SYSTEM_FLAG_17) && RSF_CK(pG->room_no, RSF_GATE_DOWN)) {
         SceAtSetEnable(0xF, true);
         SmdGetObjPtr(0x39)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x39)->pos.y = 0.0f;
@@ -264,7 +288,7 @@ void R204Init()
 
 static void roomExit()
 {
-    RSF_OFF(pG->room_no, 8);
+    RSF_OFF(pG->room_no, RSF_GATE_DOWN);
 }
 
 static void roomSetup()
@@ -285,17 +309,17 @@ static void roomSetup()
     obj->model_info->setBlendType((TEXANM_BLND_TYPE)2);
     SceAtLinkEtcDead(8, 0x2B, 1);
     SceAtLinkEtcDead(0x16, 2, 1);
-    SceSetItemEvent(8, 0x88, 3, 5, (void*)boxFirst, (void*)boxOpen, NULL, false);
-    SceSetItemEvent(0x16, 0x81, 4, 6, (void*)boxFirst, (void*)boxOpen, (void*)1, false);
-    SceSetItemEvent(0x17, 0x87, 5, 7, (void*)shelfFirst, (void*)shelfOpen, NULL, false);
+    SceSetItemEvent(8, 0x88, RSF_BOX_OPEN_0, 5, (void*)boxFirst, (void*)boxOpen, NULL, false);
+    SceSetItemEvent(0x16, 0x81, RSF_BOX_OPEN_1, 6, (void*)boxFirst, (void*)boxOpen, (void*)1, false);
+    SceSetItemEvent(0x17, 0x87, RSF_SHELF_OPEN, 7, (void*)shelfFirst, (void*)shelfOpen, NULL, false);
 }
 
 void R204Main()
 {
-    if (RSF_CK(pG->room_no, 1)) {
-        if (!RMF_CK(0) && pWork->barred1->ckOpen() == true) {
-            RMF_ON(0);
-            if (RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_VIEW_DONE)) {
+        if (!RMF_CK(RMF_BARRED_SEEN) && pWork->barred1->ckOpen() == true) {
+            RMF_ON(RMF_BARRED_SEEN);
+            if (RSF_CK(pG->room_no, RSF_GATE_DOWN)) {
                 for (u32 i = 0; i < R204_EM_NUM; i++) {
                     pWork->em[i].setFindPL();
                 }
@@ -308,7 +332,7 @@ void R204Main()
                 pWork->em[9].setGoto(&pos, 12);
             }
         }
-        if (!RMF_CK(1) && !RSF_CK(pG->room_no, 2)) {
+        if (!RMF_CK(RMF_FOUND_NOW) && !RSF_CK(pG->room_no, RSF_FOUND)) {
             if (Flg_ck(pG->loop_flag, 1)) {
                 pWork->near_time++;
                 if (pWork->near_time == 270) {
@@ -318,8 +342,8 @@ void R204Main()
                 pWork->near_time = 0;
             }
             if (SceCkFindPL(NULL) == true || Flg_ck(pG->loop_flag, 0) || STA_CK(STATUS_FLAG_08)) {
-                RMF_ON(1);
-                RSF_ON(pG->room_no, 2);
+                RMF_ON(RMF_FOUND_NOW);
+                RSF_ON(pG->room_no, RSF_FOUND);
                 pWork->time = 1;
                 SndStrReq(pWork->str_no, 4, 200, 0);
                 for (u32 i = 0; i < R204_EM_NUM; i++) {
@@ -328,9 +352,9 @@ void R204Main()
             }
         }
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_USED)) {
         if (pWork->sw->ckSwitch() == 1 || DebugTrg(0)) {
-            RSF_ON(pG->room_no, 6);
+            RSF_ON(pG->room_no, RSF_SWITCH_USED);
             SceExec(SCE_TASK_ANY, (void*)switchTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
@@ -494,9 +518,9 @@ static void enemyTask()
             }
 
             cPlayer* pl = pPL;
-            if (!is_talk && pl->checkEvent() == true && (num >= 4 || RMF_CK(4))) {
+            if (!is_talk && pl->checkEvent() == true && (num >= 4 || RMF_CK(RMF_GATE_SHOWN))) {
                 if (pWork->time == 1) {
-                    RMF_ON(4);
+                    RMF_ON(RMF_GATE_SHOWN);
                     SndStrReq(pWork->str_no, 4, 200, 0);
                     SceUpCutStart();
                     STA_OFF(STATUS_FLAG_23);
@@ -514,7 +538,7 @@ static void enemyTask()
                 if (pWork->time == 51) {
                     pWork->em[7].setGoto(&gate, 8);
                     if (!SPF_CK(STOP_FLAG_03)) {
-                        RMF_ON(4);
+                        RMF_ON(RMF_GATE_SHOWN);
                         SceUpCutStart();
                         STA_OFF(STATUS_FLAG_23);
                         pPL->dmg_info.set(0, 0x80);
@@ -532,10 +556,10 @@ static void enemyTask()
                         pWork->em[7].setAng(0.0f, -1.84f, 0.0f);
                     }
                 }
-                if (pWork->time == 135 && !RMF_CK(2)) {
+                if (pWork->time == 135 && !RMF_CK(RMF_GATE_FALLS)) {
                     pWork->em[7].setGoto(&gate, 1);
                 }
-                if (pWork->time == 140 && RMF_CK(4)) {
+                if (pWork->time == 140 && RMF_CK(RMF_GATE_SHOWN)) {
                     for (u32 i = 0; i < R204_EM_NUM; i++) {
                         pWork->em[i].setNoSuspend(false);
                     }
@@ -546,7 +570,7 @@ static void enemyTask()
                     SceUpCutEnd();
                 }
             }
-            if (!RMF_CK(2)) {
+            if (!RMF_CK(RMF_GATE_FALLS)) {
                 switch (pWork->time - 30) {
                 case 8:
                     pWork->em[0].setGoto(&gate, 1);
@@ -605,7 +629,7 @@ static void enemyTask()
                 }
             }
             if (num) {
-                if (!RMF_CK(2)) {
+                if (!RMF_CK(RMF_GATE_FALLS)) {
                     int is_through = false;
 
                     for (u32 i = 0; i < R204_EM_NUM; i++) {
@@ -618,14 +642,14 @@ static void enemyTask()
                     }
                     if (pWork->time > 300) {
                         SmdGetObjPtr(0x39)->pos.y -= GATE_HEIGHT / 750.0f;
-                        if (!RMF_CK(2) && SmdGetObjPtr(0x39)->pos.y < 1800.0f) {
+                        if (!RMF_CK(RMF_GATE_FALLS) && SmdGetObjPtr(0x39)->pos.y < 1800.0f) {
                             SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
                         }
                     }
                 }
-            } else if (!RMF_CK(3)) {
-                RMF_ON(3);
-                RMF_ON(2);
+            } else if (!RMF_CK(RMF_ALL_THROUGH)) {
+                RMF_ON(RMF_ALL_THROUGH);
+                RMF_ON(RMF_GATE_FALLS);
                 for (u32 i = 0; i < R204_EM_NUM; i++) {
                     Vec pos = { 0.0f, 0.0f, -10400.0f };
                     pWork->em[i].setGoto(&pos, 12);
@@ -633,7 +657,7 @@ static void enemyTask()
             }
             pWork->time++;
         }
-        if (num && !RMF_CK(2) && pPL->pos.y < 3000.0f && pPL->pos.z < -25000.0f) {
+        if (num && !RMF_CK(RMF_GATE_FALLS) && pPL->pos.y < 3000.0f && pPL->pos.z < -25000.0f) {
             SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         SceSleep(1);
@@ -643,7 +667,7 @@ static void enemyTask()
 /* The gate comes down; those who stand under it step back, those behind it are gone. */
 static void gateTask()
 {
-    RMF_ON(2);
+    RMF_ON(RMF_GATE_FALLS);
     for (u32 i = 0; i < R204_EM_NUM; i++) {
         if (pWork->em[i].getPosZ() < -26000.0f) {
             pWork->em[i].setNoSuspend(true);
@@ -692,7 +716,7 @@ static void gateTask()
     }
     pWork->rope[0]->setNoSuspend(1);
     pWork->rope[1]->setNoSuspend(1);
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_GATE_DOWN);
     SceSleep(1);
     for (u32 i = 0; i < R204_EM_NUM; i++) {
         Vec pos = { 0.0f, 0.0f, -10400.0f };
@@ -898,8 +922,8 @@ static void rope1()
 
 static void eventTask()
 {
-    if (!RSF_CK(pG->room_no, 0)) {
-        RSF_ON(pG->room_no, 0);
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
+        RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
         SCF_ON(SCENARIO_FLAG_2D);
         SndRoomStrVolSet(1, 200);
         EvtMgr.EvtReadExec("event/evd/r204s00.evd", 0, 0x10);
@@ -917,7 +941,7 @@ static void eventTask()
 
 static void operatorTask()
 {
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_TERM_OPENED);
     OpeSetOpenTerm((OpeMdtNo)14, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     SceExit();
 }
@@ -970,6 +994,6 @@ static void switchTask()
     SPF_OFF(STOP_FLAG_00);
     SceEventEnd(0);
     pPL->setNoSuspend(0);
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_BARRED_OPEN);
     SceExit();
 }

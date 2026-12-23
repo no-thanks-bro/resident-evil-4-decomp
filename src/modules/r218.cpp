@@ -1,3 +1,4 @@
+/* Room 218: the fences that lock the player in with two enemies, and two bells */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
@@ -15,6 +16,19 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R218_SAVE_FLAG {
+    RSF_FENCES_OPEN = 0,
+    RSF_BELL_BROKEN_0 = 1,
+    RSF_BELL_BROKEN_1 = 2,
+    RSF_EM_SET = 3
+};
+
+/* What holds until the player leaves. */
+enum R218_ROOM_FLAG {
+    RMF_CANCEL = 0                   /* the player has skipped the scene */
+};
 
 struct R218_WORK {
     cObjBell* bell[2];               /* 0x00 */
@@ -41,7 +55,7 @@ void R218Init()
         door->setDoor(door2);
     }
     SceAtSetEnable(2, false);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_FENCES_OPEN)) {
         EmReadSearch(0x1C, NULL, 0);
         SceExec(SCE_TASK_ANY, (void*)closeTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(2, true);
@@ -60,12 +74,12 @@ void R218Init()
         pG->em_list[1].pos_x = -405;
         pG->em_list[1].pos_y = 1;
         pG->em_list[1].pos_z = 0;
-    } else if (!RSF_CK(pG->room_no, 3)) {
+    } else if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceExec(SCE_TASK_ANY, (void*)setEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     Vec pos;
     Vec ang;
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_BELL_BROKEN_0)) {
         pos.x = -13650.0f;
         pos.y = 1060.0f;
         pos.z = 4367.0f;
@@ -74,7 +88,7 @@ void R218Init()
         ang.z = 0.0f;
         pWork->bell[0] = SetObjBell(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), &pos, &ang);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_BELL_BROKEN_1)) {
         pos.x = -5352.0f;
         pos.y = 2131.0f;
         pos.z = 4378.0f;
@@ -99,7 +113,7 @@ static void setEmTask()
     while (!SceAtHitCheck(4)) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     setEm(0x11, -1, true, true, true);
     setEm(0x12, -1, true, true, true);
     setEm(0x13, -1, true, true, true);
@@ -109,15 +123,15 @@ static void setEmTask()
 /* Remembers which bells the player has broken. */
 static void bellTask()
 {
-    u32 broken0 = RSF_CK(pG->room_no, 1);
-    u32 broken1 = RSF_CK(pG->room_no, 2);
+    u32 broken0 = RSF_CK(pG->room_no, RSF_BELL_BROKEN_0);
+    u32 broken1 = RSF_CK(pG->room_no, RSF_BELL_BROKEN_1);
 
-    while (!RSF_CK(pG->room_no, 1) || !RSF_CK(pG->room_no, 2)) {
-        if (!RSF_CK(pG->room_no, 1) && pWork->bell[0] && pWork->bell[0]->ckBreak() == 1) {
-            RSF_ON(pG->room_no, 1);
+    while (!RSF_CK(pG->room_no, RSF_BELL_BROKEN_0) || !RSF_CK(pG->room_no, RSF_BELL_BROKEN_1)) {
+        if (!RSF_CK(pG->room_no, RSF_BELL_BROKEN_0) && pWork->bell[0] && pWork->bell[0]->ckBreak() == 1) {
+            RSF_ON(pG->room_no, RSF_BELL_BROKEN_0);
         }
-        if (!RSF_CK(pG->room_no, 2) && pWork->bell[1] && pWork->bell[1]->ckBreak() == 1) {
-            RSF_ON(pG->room_no, 2);
+        if (!RSF_CK(pG->room_no, RSF_BELL_BROKEN_1) && pWork->bell[1] && pWork->bell[1]->ckBreak() == 1) {
+            RSF_ON(pG->room_no, RSF_BELL_BROKEN_1);
         }
         SceSleep(1);
     }
@@ -129,7 +143,7 @@ static void openEventEnd()
     cObj* fence0 = SmdGetObjPtr(0x28);
     cObj* fence1 = SmdGetObjPtr(0x29);
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (pWork->se_id) {
             SndStop(pWork->se_id, 0);
         }
@@ -170,13 +184,13 @@ static void openTask()
     while (em0.isActive() == true || em1.isActive() == true) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_FENCES_OPEN);
     Flg_on(pG->door_flag, 60);
     Flg_on(pG->door_flag, 87);
     SceAtSetEnable(0, true);
     SceAtSetEnable(2, false);
     pWork->se_id = 0;
-    SceSetEventCancel(true, (void*)openEventEnd, NULL, 0, true);
+    SceSetEventCancel(true, (void*)openEventEnd, NULL, RMF_CANCEL, true);
     float speed = 40.0f;
     SceEventStart(true);
     CamCtrl.CutCall(1);
@@ -205,7 +219,7 @@ static void openTask()
 
 static void closeEventEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (pWork->se_id) {
             SndStop(pWork->se_id, 0);
         }
@@ -255,7 +269,7 @@ static void closeTask()
     while (SceAtHitCheck(3) == 1) {
         if (em0.isActive() == false && em1.isActive() == false) {
             SceAtSetEnable(2, false);
-            RSF_ON(pG->room_no, 0);
+            RSF_ON(pG->room_no, RSF_FENCES_OPEN);
             SndRoomStrStop(3);
             SceExit();
         }
@@ -264,7 +278,7 @@ static void closeTask()
     SceAtSetEnable(0, false);
     SceAtSetEnable(2, true);
     pWork->se_id = 0;
-    SceSetEventCancel(true, (void*)closeEventEnd, NULL, 0, true);
+    SceSetEventCancel(true, (void*)closeEventEnd, NULL, RMF_CANCEL, true);
     SceEventStart(true);
     CamCtrl.CutCall(1);
     pWork->se_id = SndCall(6, 2, NULL, 0, 0, NULL);

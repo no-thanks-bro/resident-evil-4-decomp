@@ -1,3 +1,4 @@
+/* Room 119: the fight with the giant (em2b) between three huts */
 #include "new.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -14,6 +15,7 @@
 #include "est.h"
 #include "event.h"
 #include "flr_at.h"
+#include "giant_room.h"
 #include "game.h"
 #include "global.h"
 #include "light.h"
@@ -31,6 +33,24 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R119_SAVE_FLAG {
+    RSF_BOSS_MET = 0,
+    RSF_HUT_BROKEN_0 = 1,
+    RSF_HUT_BROKEN_1 = 2,
+    RSF_HUT_BROKEN_2 = 3,
+    RSF_HUT_CRACKED_0 = 4,
+    RSF_HUT_CRACKED_1 = 5,
+    RSF_HUT_CRACKED_2 = 6,
+    RSF_BOSS_DEAD = 7
+};
+
+/* What holds until the player leaves, behind the flags of giant_room.h. */
+enum R119_ROOM_FLAG {
+    RMF_HELPER_STARTED = 6,
+    RMF_PARASITE_STARTED = 7
+};
 
 struct R119_WORK {
     cEm* boss;                       /* 0x00: a giant */
@@ -105,7 +125,7 @@ void R119Init()
     EvtMgr.SetFunc("evt_r119s00_func", (u32)Evt_R119S00_Func);
     EvtMgr.SetFunc("evt_r119s10_func", (u32)Evt_R119S10_Func);
     EvtMgr.SetFunc("evt_r119s20_func", (u32)Evt_R119S20_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_MET)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)bossTask, NULL, 1);
         SmdSetTrans(0x2C, 0);
         SceAtSetEnable(5, false);
@@ -125,27 +145,27 @@ void R119Init()
     pWork->eat[1] = EatMgr.create(DataAdr(pG->room_data, 32), 0, &hut_pos[1], &hut_ang[1], 0);
     pWork->eat[2] = EatMgr.create(DataAdr(pG->room_data, 32), 0, &hut_pos[2], &hut_ang[2], 0);
     setHutSmd();
-    if (RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_CRACKED_0)) {
         setCrack0();
     }
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_CRACKED_1)) {
         setCrack1();
     }
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_CRACKED_2)) {
         setCrack2();
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_BROKEN_0)) {
         deleteHut0();
     } else {
         SceAtSetEnable(0xA3, false);
         SceAtSetEnable(0xA4, false);
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_BROKEN_1)) {
         deleteHut1();
     } else {
         SceAtSetEnable(0xA2, false);
     }
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_BROKEN_2)) {
         deleteHut2();
     } else {
         SceAtSetEnable(0x9F, false);
@@ -237,7 +257,7 @@ static void bossTask()
 {
     cObj* obj;
 
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_BOSS_MET);
     STA_ON(STATUS_FLAG_34);
     EvtMgr.EvtReadExec("event/evd/r119s00.evd", 0, 0);
     EvtMgr.EvtPosSet(117298.0f, 2306.12f, 11272.3f, 2.70456f);
@@ -274,7 +294,7 @@ static void bossTask()
     u32 time = 0;
     for (;;) {
         if (!pWork->boss->checkStatus(EM_STATUS_5)) {
-            RSF_ON(pG->room_no, 7);
+            RSF_ON(pG->room_no, RSF_BOSS_DEAD);
             SndRoomStrStop(3);
             STA_ON(STATUS_FLAG_34);
             EvtMgr.EvtReadExec("event/evd/r119s20.evd", 0, 0);
@@ -296,7 +316,7 @@ static void bossTask()
         }
         cPlayer* pl = pPL;
         time++;
-        if (SCF_CK(SCENARIO_FLAG_0C) && !RMF_CK(6)) {
+        if (SCF_CK(SCENARIO_FLAG_0C) && !RMF_CK(RMF_HELPER_STARTED)) {
             if (time >= 900) {
                 /* not while something flies or lies there that can explode */
                 for (cObj* p = ObjMgr.getActiveWork(); p; p = ObjMgr.getNext(p)) {
@@ -306,12 +326,12 @@ static void bossTask()
                 }
             }
             if (time > 900 && pl->checkEvent() == 1 && !(pWork->boss->em_flag & 0x10) && !((cEm2b*)pWork->boss)->ckSit()) {
-                RMF_ON(6);
+                RMF_ON(RMF_HELPER_STARTED);
                 SceExec(SCE_TASK_ANY, (void*)helperTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
-        if (((cEm2b*)pWork->boss)->ckParasite() && !RMF_CK(7)) {
-            RMF_ON(7);
+        if (((cEm2b*)pWork->boss)->ckParasite() && !RMF_CK(RMF_PARASITE_STARTED)) {
+            RMF_ON(RMF_PARASITE_STARTED);
             SceExec(SCE_TASK_ANY, (void*)parasiteTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         SceSleep(1);
@@ -355,25 +375,25 @@ static void helperTask()
 static void hutTask()
 {
     for (;;) {
-        if (RMF_CK(0) && !RSF_CK(pG->room_no, 1)) {
-            RSF_ON(pG->room_no, 1);
+        if (RMF_CK(RMF_BREAK_HUT_0) && !RSF_CK(pG->room_no, RSF_HUT_BROKEN_0)) {
+            RSF_ON(pG->room_no, RSF_HUT_BROKEN_0);
             breakHut0();
-        } else if (RMF_CK(3) && !RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 1)) {
-            RSF_ON(pG->room_no, 4);
+        } else if (RMF_CK(RMF_CRACK_HUT_0) && !RSF_CK(pG->room_no, RSF_HUT_CRACKED_0) && !RSF_CK(pG->room_no, RSF_HUT_BROKEN_0)) {
+            RSF_ON(pG->room_no, RSF_HUT_CRACKED_0);
             crackHut0();
         }
-        if (RMF_CK(1) && !RSF_CK(pG->room_no, 2)) {
-            RSF_ON(pG->room_no, 2);
+        if (RMF_CK(RMF_BREAK_HUT_1) && !RSF_CK(pG->room_no, RSF_HUT_BROKEN_1)) {
+            RSF_ON(pG->room_no, RSF_HUT_BROKEN_1);
             breakHut1();
-        } else if (RMF_CK(4) && !RSF_CK(pG->room_no, 5) && !RSF_CK(pG->room_no, 2)) {
-            RSF_ON(pG->room_no, 5);
+        } else if (RMF_CK(RMF_CRACK_HUT_1) && !RSF_CK(pG->room_no, RSF_HUT_CRACKED_1) && !RSF_CK(pG->room_no, RSF_HUT_BROKEN_1)) {
+            RSF_ON(pG->room_no, RSF_HUT_CRACKED_1);
             crackHut1();
         }
-        if (RMF_CK(2) && !RSF_CK(pG->room_no, 3)) {
-            RSF_ON(pG->room_no, 3);
+        if (RMF_CK(RMF_BREAK_HUT_2) && !RSF_CK(pG->room_no, RSF_HUT_BROKEN_2)) {
+            RSF_ON(pG->room_no, RSF_HUT_BROKEN_2);
             breakHut2();
-        } else if (RMF_CK(5) && !RSF_CK(pG->room_no, 6) && !RSF_CK(pG->room_no, 3)) {
-            RSF_ON(pG->room_no, 6);
+        } else if (RMF_CK(RMF_CRACK_HUT_2) && !RSF_CK(pG->room_no, RSF_HUT_CRACKED_2) && !RSF_CK(pG->room_no, RSF_HUT_BROKEN_2)) {
+            RSF_ON(pG->room_no, RSF_HUT_CRACKED_2);
             crackHut2();
         }
         SceSleep(1);
@@ -387,7 +407,7 @@ static void breakHut0()
     cEmTorch* torch;
 
     SndCall(8, 0x1B, &pos, 0x2B, 0, NULL);
-    if (RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_CRACKED_0)) {
         EstSet(NULL, -1, &pos, &ang, 1, 5, 0, 0, NULL, NULL);
     } else {
         EstSet(NULL, -1, &pos, &ang, 1, 3, 0, 0, NULL, NULL);
@@ -406,7 +426,7 @@ static void breakHut1()
     cEmTorch* torch;
 
     SndCall(8, 0x1B, &pos, 0x2B, 0, NULL);
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_CRACKED_1)) {
         EstSet(NULL, -1, &pos, &ang, 1, 5, 0, 0, NULL, NULL);
     } else {
         EstSet(NULL, -1, &pos, &ang, 1, 3, 0, 0, NULL, NULL);
@@ -425,7 +445,7 @@ static void breakHut2()
     cEmTorch* torch;
 
     SndCall(8, 0x1B, &pos, 0x2B, 0, NULL);
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_HUT_CRACKED_2)) {
         EstSet(NULL, -1, &pos, &ang, 1, 5, 0, 0, NULL, NULL);
     } else {
         EstSet(NULL, -1, &pos, &ang, 1, 3, 0, 0, NULL, NULL);

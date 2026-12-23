@@ -1,3 +1,4 @@
+/* Room 210: the lift that the player and Ashley ride */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
@@ -20,6 +21,11 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What holds until the player leaves. */
+enum R210_ROOM_FLAG {
+    RMF_LIFT_UP = 0
+};
 
 struct R210_WORK {
 };
@@ -143,8 +149,8 @@ static void liftReset()
 {
     SceAtSetEnable(5, true);
     SceAtSetEnable(6, true);
-    if (RMF_CK(0)) {
-        RMF_OFF(0);
+    if (RMF_CK(RMF_LIFT_UP)) {
+        RMF_OFF(RMF_LIFT_UP);
         SCF_OFF(SCENARIO_FLAG_18);
     }
     SceExit();
@@ -238,7 +244,7 @@ static void liftUp()
     float radius = 2244.0f;
     float speed = 0.0f;
 
-    RMF_ON(0);
+    RMF_ON(RMF_LIFT_UP);
     SceEventStart(false);
     pPL->setNoSuspend(1);
     if (pSUB) {

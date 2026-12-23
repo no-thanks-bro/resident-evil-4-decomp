@@ -184,4 +184,9 @@ public:
     void init(tagVec* pos, float ang);
 };
 
+/* The flag of room 11c that Luis sets when the player has shot him too often: he shoots back, and the room ends the fight. */
+enum R11C_LUIS_FLAG {
+    RMF_LUIS_ANGRY = 2
+};
+
 #endif

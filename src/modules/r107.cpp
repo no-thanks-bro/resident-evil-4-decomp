@@ -1,3 +1,4 @@
+/* Room 107: two shelves and three groups of enemies that come when the player goes by */
 #include "new.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -17,6 +18,16 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R107_SAVE_FLAG {
+    RSF_VISITED = 0,
+    RSF_SHELF_OPEN_0 = 1,
+    RSF_SHELF_OPEN_1 = 2,
+    RSF_EM_SET_0 = 3,
+    RSF_EM_SET_1 = 4,
+    RSF_EM_SET_2 = 5
+};
 
 struct R107_WORK {
 };
@@ -46,20 +57,20 @@ void R107Init()
         door->setDoor(door2);
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 0)) {
-        RSF_ON(pG->room_no, 0);
+    if (!RSF_CK(pG->room_no, RSF_VISITED)) {
+        RSF_ON(pG->room_no, RSF_VISITED);
     }
-    SceSetItemEvent(3, 0x92, 1, 0xB, (void*)openShelf, (void*)openedShelf, NULL, false);
-    SceSetItemEvent(5, 0x93, 2, 0xC, (void*)openShelf, (void*)openedShelf, (void*)1, false);
+    SceSetItemEvent(3, 0x92, RSF_SHELF_OPEN_0, 0xB, (void*)openShelf, (void*)openedShelf, NULL, false);
+    SceSetItemEvent(5, 0x93, RSF_SHELF_OPEN_1, 0xC, (void*)openShelf, (void*)openedShelf, (void*)1, false);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
     SceExec(SCE_TASK_ANY, (void*)setWaterTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_0)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)setEmTask0, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_1)) {
         SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)setEmTask1, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_2)) {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)setEmTask2, NULL, 1);
     }
     EmReadSearch(GetEmIdFromList(0xEF) & 0xFF, NULL, 0);
@@ -95,21 +106,21 @@ void R107Main()
 
 static void setEmTask0()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_EM_SET_0);
     setEm(0xEF, -1, true, true, true);
     SceExit();
 }
 
 static void setEmTask1()
 {
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_EM_SET_1);
     setEm(0xED, -1, true, true, true);
     SceExit();
 }
 
 static void setEmTask2()
 {
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_EM_SET_2);
     setEm(0xEE, -1, true, true, true);
     setEm(0xA5, -1, true, true, true);
     setEm(0xA6, -1, true, true, true);

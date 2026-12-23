@@ -1,3 +1,4 @@
+/* Room 219: the lift that comes up with the player, and a box */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "est.h"
@@ -17,6 +18,11 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R219_SAVE_FLAG {
+    RSF_BOX_OPEN = 1
+};
 
 struct R219_WORK {
 };
@@ -51,7 +57,7 @@ void R219Init()
     if ((pG->room_no_old == 0x219 && pG->part == 2) || pG->room_no_old == 0x201) {
         SndRoomBgmStart(0, 0);
     }
-    SceSetItemEvent(4, 0x84, 1, 3, (void*)boxOpened, (void*)boxOpen, NULL, false);
+    SceSetItemEvent(4, 0x84, RSF_BOX_OPEN, 3, (void*)boxOpened, (void*)boxOpen, NULL, false);
     SceAtPtr(4)->act_type = 1;
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0xC01, 0, NULL, NULL);
 }

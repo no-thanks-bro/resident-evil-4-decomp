@@ -1,3 +1,4 @@
+/* Room 106: the way with the rock that rolls after the player, two doors with an item, the end of a chapter */
 #include "new.h"
 #include "noname.h"
 #include "fade_white.h"
@@ -28,6 +29,13 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R106_SAVE_FLAG {
+    RSF_DOOR_OPEN_0 = 0,
+    RSF_DOOR_OPEN_1 = 1,
+    RSF_ROCK_ROLLED = 2
+};
 
 struct R106_WORK {
     u8 field_0x00[0x4];              /* 0x00 */
@@ -72,8 +80,8 @@ void R106Init()
     if (getRoomEtcDoor(8, &door, 1)) {
         door->setLock(DataAdr(pG->room_data, 50), DataAdr(pG->room_data, 51), 0, 0);
     }
-    SceSetItemEvent(6, 0x85, 0, 6, (void*)doorOpen, (void*)doorOpened, (void*)0, false);
-    SceSetItemEvent(7, 0x86, 1, 7, (void*)doorOpen, (void*)doorOpened, (void*)1, false);
+    SceSetItemEvent(6, 0x85, RSF_DOOR_OPEN_0, 6, (void*)doorOpen, (void*)doorOpened, (void*)0, false);
+    SceSetItemEvent(7, 0x86, RSF_DOOR_OPEN_1, 7, (void*)doorOpen, (void*)doorOpened, (void*)1, false);
     if (!SCF_CK(SCENARIO_FLAG_0A)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)chapterEndTask, NULL, 1);
         EmReadSearch(0x12, NULL, 0);
@@ -88,7 +96,7 @@ void R106Init()
     }
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)emGotoTask0, NULL, 1);
     SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)emGotoTask1, NULL, 1);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_ROLLED)) {
         setRock();
     }
     setAnimal();
@@ -118,7 +126,7 @@ static void rockTask()
 {
     for (;;) {
         if (pWork->rock && (pWork->rock->em_flag & 1)) {
-            RSF_ON(pG->room_no, 2);
+            RSF_ON(pG->room_no, RSF_ROCK_ROLLED);
         }
         SceSleep(1);
     }

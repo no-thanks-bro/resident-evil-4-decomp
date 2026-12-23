@@ -1,3 +1,4 @@
+/* Room 214: the catapults in front of the gate, and the hall behind it */
 #include "flag_rsf.h"
 #include "noname.h"
 #include "EtcModel.h"
@@ -40,6 +41,25 @@
 
 #define CATAPULT_NUM 3
 #define CATAPULT_AREA_MAX 4
+
+/* What the game remembers of this room. */
+enum R214_SAVE_FLAG {
+    RSF_CATAPULTS_ON = 0,
+    RSF_HALL_ENTERED = 1,
+    RSF_BACK_EM_SET = 2,
+    RSF_WATCH_DONE = 3,
+    RSF_HALL_EM_DONE = 4,
+    RSF_START_DONE = 5,
+    RSF_HALL_SCENE_SEEN = 7          /* to the place where the two in front are gone */
+};
+
+/* What holds until the player leaves. */
+enum R214_ROOM_FLAG {
+    RMF_GATE_CUT_DONE = 0,
+    RMF_CATAPULTS_READY = 1,
+    RMF_SMD_HIDDEN = 2,
+    RMF_DEBUG_GATE = 33
+};
 
 /* A catapult and the one who serves it. */
 class cCatapult214 {
@@ -151,7 +171,7 @@ void R214Init()
         pWork->is_gate_event = 1;
         SceExec(SCE_TASK_ANY, (void*)gateEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
-        if (!RSF_CK(pG->room_no, 5)) {
+        if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
             SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
         }
         if (isEasy() == true) {
@@ -172,8 +192,8 @@ void R214Init()
 
 void R214Main()
 {
-    if (DebugTrg(0) == 1 && !RMF_CK(33)) {
-        RMF_ON(33);
+    if (DebugTrg(0) == 1 && !RMF_CK(RMF_DEBUG_GATE)) {
+        RMF_ON(RMF_DEBUG_GATE);
         SmdGetObjPtr(0x15)->ang.y = 0.0f;
         SmdGetObjPtr(0x15)->matUpdate();
         SmdGetObjPtr(0x16)->ang.y = 0.0f;
@@ -181,16 +201,16 @@ void R214Main()
         SceExec(SCE_TASK_ANY, (void*)gateEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!Flg_ck(pG->loop_flag, 0)) {
-        if (!RMF_CK(2)) {
-            RMF_ON(2);
+        if (!RMF_CK(RMF_SMD_HIDDEN)) {
+            RMF_ON(RMF_SMD_HIDDEN);
             SmdSetTrans(4, 0);
             SmdSetTrans(0x10, 0);
             SmdSetTrans(0x19, 0);
             SmdSetTrans(0x21, 0);
         }
     } else {
-        if (RMF_CK(2)) {
-            RMF_OFF(2);
+        if (RMF_CK(RMF_SMD_HIDDEN)) {
+            RMF_OFF(RMF_SMD_HIDDEN);
             SmdSetTrans(4, 1);
             SmdSetTrans(0x10, 1);
             SmdSetTrans(0x19, 1);
@@ -207,7 +227,7 @@ static void setEmLeon()
     setLightObj(0);
     if (!SCF_CK(SCENARIO_FLAG_21)) {
         setGate(0);
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_WATCH_DONE)) {
             setEm(0xE4, 4, false, true, false);
             setEm(0xEC, 4, true, true, false);
             setEm(0xED, 4, true, true, false);
@@ -217,7 +237,7 @@ static void setEmLeon()
             for (u32 i = 0; i < 5; i++) {
                 setEm(em_no_first[i], 4, false, true, false);
             }
-            if (RSF_CK(pG->room_no, 0)) {
+            if (RSF_CK(pG->room_no, RSF_CATAPULTS_ON)) {
                 for (u32 i = 0; i < 3; i++) {
                     setEm(em_no_catapult[i], 4, false, true, false);
                 }
@@ -237,7 +257,7 @@ static void setEmLeon()
         pWork->patrol[1].SetPatrol(0xED, pos, 3, 0, false);
         em.setPtr(0xED, -1, false);
         em.setPos(pos[0]);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_CATAPULTS_ON)) {
             SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)watchEvent, NULL, 1);
         } else {
             setCatapult(catapult_data);
@@ -246,15 +266,15 @@ static void setEmLeon()
         setGate(1);
         EmReadSearch(0x1A, NULL, 0);
         EmReadSearch(0x25, NULL, 0);
-        if (RSF_CK(pG->room_no, 2) || pG->part == 1) {
-            RSF_ON(pG->room_no, 2);
+        if (RSF_CK(pG->room_no, RSF_BACK_EM_SET) || pG->part == 1) {
+            RSF_ON(pG->room_no, RSF_BACK_EM_SET);
             for (u32 i = 0; i < 3; i++) {
                 if (setEm(em_no_back[i], 4, false, true, false)) {
                     num++;
                 }
             }
         }
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_HALL_ENTERED)) {
             SceAtDataSet_exec(0xD, SCE_LEVEL_ANY, 0, (void*)hallEvent, NULL, 1);
             num += 7;
         } else {
@@ -263,7 +283,7 @@ static void setEmLeon()
                     num++;
                 }
             }
-            if (!RSF_CK(pG->room_no, 4)) {
+            if (!RSF_CK(pG->room_no, RSF_HALL_EM_DONE)) {
                 SceExec(SCE_TASK_ANY, (void*)hallEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
@@ -391,7 +411,7 @@ static void setGate(int open)
 
 static void startEvent()
 {
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     OpeSetOpenTerm((OpeMdtNo)0x12, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r214s00.evd", 0, 0x20);
@@ -463,13 +483,13 @@ static void hallEmTask()
         }
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_HALL_EM_DONE);
     SceExit();
 }
 
 static void hallEventEnd()
 {
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_HALL_SCENE_SEEN)) {
         pWork->scene_em[0].destroy();
         pWork->scene_em[1].destroy();
     }
@@ -494,7 +514,7 @@ static void hallEventEnd()
 /* The bars of the hall go up, they run at the player from both sides. */
 static void hallEvent()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_HALL_ENTERED);
     if (pWork->barred[0]) {
         pWork->barred[0]->setNoSuspend(1);
         pWork->barred[0]->setOpen(0);
@@ -520,7 +540,7 @@ static void hallEvent()
     pWork->ang_y[4] = pWork->hall_em[4].getAngY();
     pWork->hall_em2[0].setEm(0xF5, 4, true, true, false);
     pWork->hall_em2[1].setEm(0xF6, 4, true, true, false);
-    RSF_OFF(pG->room_no, 7);
+    RSF_OFF(pG->room_no, RSF_HALL_SCENE_SEEN);
     SceSetEventCancel(true, (void*)hallEventEnd, NULL, -1, true);
     SndRoomStrStart(1, 3, true);
     SceEventStart(false);
@@ -555,7 +575,7 @@ static void hallEvent()
     SceSleep(1);
     pWork->scene_em[0].destroy();
     pWork->scene_em[1].destroy();
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_HALL_SCENE_SEEN);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
@@ -606,7 +626,7 @@ static void watchEventEnd()
 /* One of the two on the wall sees the player and runs off, the others go to the catapults. */
 static void watchEvent()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_WATCH_DONE);
 
     cEmWrap em0;
     cEmWrap em1;
@@ -635,7 +655,7 @@ static void watchEvent()
     pWork->catapult_em[0].getAng(pWork->catapult_ang[0]);
     pWork->catapult_em[1].getAng(pWork->catapult_ang[1]);
     pWork->catapult_em[2].getAng(pWork->catapult_ang[2]);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_CATAPULTS_ON);
     SndRoomStrStart(1, 0, true);
     SceSetEventCancel(true, (void*)watchEventEnd, NULL, -1, true);
     SceEventStart(false);
@@ -677,7 +697,7 @@ static void setNextCatapult()
     for (int i = 0; i < CATAPULT_NUM; i++) {
         pWork->catapult[i].is_next = 1;
     }
-    RMF_ON(1);
+    RMF_ON(RMF_CATAPULTS_READY);
 }
 
 static void setCatapult(const CATAPULT_DATA* data)
@@ -753,7 +773,7 @@ void cCatapult214::move()
         step = 2;
         break;
     case 2:
-        if (ready == true && RMF_CK(1)) {
+        if (ready == true && RMF_CK(RMF_CATAPULTS_READY)) {
             step = 3;
         }
         break;
@@ -957,7 +977,7 @@ static void gateEvent()
         right->matUpdate();
         SceSleep(1);
     }
-    while (!RMF_CK(0)) {
+    while (!RMF_CK(RMF_GATE_CUT_DONE)) {
         SceSleep(1);
     }
     SceSetEventCancel(false, NULL, NULL, -1, true);
@@ -975,7 +995,7 @@ static void gateEventEnd()
     right->matUpdate();
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    RMF_OFF(33);
+    RMF_OFF(RMF_DEBUG_GATE);
     if (pWork->is_gate_event == true) {
         SceAtExecute(8);
     }
@@ -991,7 +1011,7 @@ static void gateCutTask()
         }
     }
     SceSleep(30);
-    RMF_ON(0);
+    RMF_ON(RMF_GATE_CUT_DONE);
     SceExit();
 }
 

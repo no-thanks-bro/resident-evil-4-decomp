@@ -1,3 +1,4 @@
+/* Room 22a: the ladder and the lift; an event ends the chapter */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -23,6 +24,11 @@
 #include "scr_smd.h"
 #include "vu0math.h"
 
+/* What the game remembers of this room. */
+enum R22A_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0
+};
+
 struct R22A_WORK {
 };
 
@@ -44,7 +50,7 @@ void R22aInit()
     SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ladderTask, (void*)1, 1);
     EvtMgr.SetFunc("evt_r22as00_func", (u32)Evt_R22AS00_Func);
     EvtMgr.SetFunc("evt_r22as99_func", (u32)Evt_R22AS00_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtSetEnable(6, true);
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)R22A_Event, NULL, 1);
         EvtMgr.EvtReadMram("event/evd/r22as00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
@@ -149,10 +155,10 @@ static void ladderTask(int no)
 void R22A_Event()
 {
     SceEventStart(false);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceAtSetEnable(6, false);
     EvtMgr.EvtReadExec("event/evd/r22as00.evd", 0, 0x50);
     SceSleep(1);

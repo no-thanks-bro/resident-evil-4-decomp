@@ -1,3 +1,4 @@
+/* Room 225: the wheel that opens the door, the wall with the key, and the lift that ends the chapter */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "act_btn.h"
@@ -31,6 +32,21 @@
 
 #define WHEEL_POWER_MAX 160
 
+/* What the game remembers of this room. */
+enum R225_SAVE_FLAG {
+    RSF_DOOR_OPEN = 0,
+    RSF_WALL_UP = 1,
+    RSF_BACK_WAY_OPEN = 2,           /* the player has come from r21b */
+    RSF_START_DONE = 3,
+    RSF_CHAPTER_DONE = 4
+};
+
+/* What holds until the player leaves. */
+enum R225_ROOM_FLAG {
+    RMF_WHEEL_TURNS = 0,
+    RMF_CANCEL_LOOK = 1              /* the player has skipped the scene */
+};
+
 struct R225_WORK {
     cObj* wheel;                     /* 0x00: the player turns it to open the door */
     cObj* key;                       /* 0x04: the thing that he puts into the wall */
@@ -62,7 +78,7 @@ void SceElevator_r225(ElevatorParam* param);
 void R225Init()
 {
     pWork = (R225_WORK*)mem_calloc(sizeof(R225_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)turnWheel, NULL, 1);
         SceAtSetEnable(5, false);
         SceAtSetEnable(6, false);
@@ -74,7 +90,7 @@ void R225Init()
         SmdGetObjPtr(0x27)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x27)->pos.x = 1393.0f;
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_WALL_UP)) {
         SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)lookWall, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)waitKey, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0xD, true);
@@ -84,9 +100,9 @@ void R225Init()
         SceAtSetEnable(0xD, false);
     }
     if (pG->room_no_old == 0x21B) {
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_BACK_WAY_OPEN);
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_BACK_WAY_OPEN)) {
         SmdGetObjPtr(0x28)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x28)->pos.x = 71275.0f;
         SceAtSetEnable(9, true);
@@ -121,7 +137,7 @@ void R225Init()
             SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)startLook, NULL, 1);
     }
     Vec pos;
@@ -156,7 +172,7 @@ static void openDoor()
     }
     SmdGetObjPtr(0x27)->pos.x = 1393.0f;
     SceSleep(35);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     SceAtSetEnable(5, true);
     SceAtSetEnable(6, true);
     CamCtrl.Comeback(0);
@@ -166,7 +182,7 @@ static void openDoor()
 /* The player turns the wheel, faster the quicker the button is pressed. */
 static void turnWheel()
 {
-    RMF_ON(0);
+    RMF_ON(RMF_WHEEL_TURNS);
     int power = 0;
     int level_old = 0;
     int wait = 0;
@@ -277,13 +293,13 @@ static void turnWheel()
     PlSetHand(0, 0);
     pPL->endEvent(0);
     pWork->wheel->endEvent(0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SceAtSetEnable(4, true);
     } else {
         SceAtSetEnable(4, false);
     }
     CamCtrl.Comeback(0);
-    RMF_OFF(0);
+    RMF_OFF(RMF_WHEEL_TURNS);
     SceExit();
 }
 
@@ -328,7 +344,7 @@ static void waitKey()
     while (ItemMgr.check(0x82) != 1) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_WALL_UP);
     openWall();
     SceExit();
 }
@@ -402,7 +418,7 @@ static void endLook()
 {
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_CANCEL_LOOK)) {
         SndRoomStrStop(0);
     }
     SceExit();
@@ -410,10 +426,10 @@ static void endLook()
 
 static void startLook()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SceEventStart(true);
     SndRoomStrStart(1, 0, true);
-    SceSetEventCancel(true, (void*)endLook, NULL, 1, true);
+    SceSetEventCancel(true, (void*)endLook, NULL, RMF_CANCEL_LOOK, true);
     CamCtrl.CutCall(12);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -484,8 +500,8 @@ void SceElevator_r225(ElevatorParam* param)
             }
             SceSleep(1);
         }
-        if (!RSF_CK(pG->room_no, 4)) {
-            RSF_ON(pG->room_no, 4);
+        if (!RSF_CK(pG->room_no, RSF_CHAPTER_DONE)) {
+            RSF_ON(pG->room_no, RSF_CHAPTER_DONE);
             SceEventEnd(0);
             SndSeStopDoor();
             SndBlkStop(3);

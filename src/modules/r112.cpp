@@ -1,3 +1,4 @@
+/* Room 112: the place of r102 later: thunder, and the same two groups of lamps */
 #include "new.h"
 #include "EtcModel.h"
 #include "espgen42.h"

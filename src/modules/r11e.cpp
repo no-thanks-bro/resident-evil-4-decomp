@@ -1,3 +1,4 @@
+/* Room 11e: the giants (em2b), the two rocks that a shot lets fall, the walls and doors that break */
 #include "new.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -13,6 +14,7 @@
 #include "em_wrap.h"
 #include "est.h"
 #include "flr_at.h"
+#include "giant_room.h"
 #include "game.h"
 #include "global.h"
 #include "item.h"
@@ -35,6 +37,17 @@
 #include "sscrn.h"
 #include "st1.h"
 #include "sub.h"
+
+/* What the game remembers of this room. */
+enum R11E_SAVE_FLAG {
+    RSF_WALL_BROKEN_0 = 0,
+    RSF_WALL_BROKEN_1 = 1,
+    RSF_DOOR_BROKEN_0 = 2,
+    RSF_DOOR_BROKEN_1 = 3,
+    RSF_ROCK_FALLEN_0 = 4,
+    RSF_ROCK_FALLEN_1 = 5,
+    RSF_SCENE_DONE = 6
+};
 
 struct R11E_WORK {
     cEmRock* rock[2];                /* 0x00 */
@@ -99,7 +112,7 @@ void R11eInit()
     pWork->eat[3] = EatMgr.create(DataAdr(pG->room_data, 42), 0, &wall_pos[3], &wall_ang[3], 0);
     getRoomEtcDoor(14, &door, 1);
     getRoomEtcDoor(15, &door, 1);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_WALL_BROKEN_0)) {
         deleteWall0();
     } else {
         SceAtSetEnable(0xA0, false);
@@ -108,7 +121,7 @@ void R11eInit()
         SceAtSetEnable(0xA3, false);
         SceAtSetEnable(0xA4, false);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_WALL_BROKEN_1)) {
         deleteWall1();
     } else {
         SceAtSetEnable(0xA5, false);
@@ -119,14 +132,14 @@ void R11eInit()
         SceAtSetEnable(0xAA, false);
         SceAtSetEnable(0xAB, false);
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_BROKEN_0)) {
         deleteDoor0();
     }
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_BROKEN_1)) {
         deleteDoor1();
     }
     SceExec(SCE_TASK_ANY, (void*)rockTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_SCENE_DONE)) {
         pWork->str_id = SndStrReq(1, 0x4C, 0x80000001, 0, 0, 0.0f);
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     }
@@ -172,7 +185,7 @@ void funcAshley(cSubChar* sub)
 
 void R11eMain()
 {
-    if (RSF_CK(pG->room_no, 6) && !SceCountEmAlive(0x2B, -1)) {
+    if (RSF_CK(pG->room_no, RSF_SCENE_DONE) && !SceCountEmAlive(0x2B, -1)) {
         CamCtrl.AreaOnOff(1, 0, 0);
     }
 }
@@ -181,20 +194,20 @@ void R11eMain()
 static void breakTask()
 {
     for (;;) {
-        if (RMF_CK(0) && !RSF_CK(pG->room_no, 0)) {
-            RSF_ON(pG->room_no, 0);
+        if (RMF_CK(RMF_BREAK_WALL_0) && !RSF_CK(pG->room_no, RSF_WALL_BROKEN_0)) {
+            RSF_ON(pG->room_no, RSF_WALL_BROKEN_0);
             breakWall0();
         }
-        if (RMF_CK(1) && !RSF_CK(pG->room_no, 1)) {
-            RSF_ON(pG->room_no, 1);
+        if (RMF_CK(RMF_BREAK_WALL_1) && !RSF_CK(pG->room_no, RSF_WALL_BROKEN_1)) {
+            RSF_ON(pG->room_no, RSF_WALL_BROKEN_1);
             breakWall1();
         }
-        if (RMF_CK(2) && !RSF_CK(pG->room_no, 2)) {
-            RSF_ON(pG->room_no, 2);
+        if (RMF_CK(RMF_BREAK_DOOR_0) && !RSF_CK(pG->room_no, RSF_DOOR_BROKEN_0)) {
+            RSF_ON(pG->room_no, RSF_DOOR_BROKEN_0);
             breakDoor0();
         }
-        if (RMF_CK(3) && !RSF_CK(pG->room_no, 3)) {
-            RSF_ON(pG->room_no, 3);
+        if (RMF_CK(RMF_BREAK_DOOR_1) && !RSF_CK(pG->room_no, RSF_DOOR_BROKEN_1)) {
+            RSF_ON(pG->room_no, RSF_DOOR_BROKEN_1);
             breakDoor1();
         }
         SceSleep(1);
@@ -334,7 +347,7 @@ static void rockTask()
     if (!EspGetEfmTplAddr(0x20, &tpl)) {
         SceExit();
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_FALLEN_0)) {
         setStay(&em0, stay0);
         pos.x = -8182.04f;
         pos.y = 0.0f;
@@ -351,7 +364,7 @@ static void rockTask()
     } else {
         stay0->be_flag &= ~BE_TRANS;
     }
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_FALLEN_1)) {
         setStay(&em1, stay1);
         pos.x = 31737.52f;
         pos.y = 0.0f;
@@ -369,14 +382,14 @@ static void rockTask()
         stay1->be_flag &= ~BE_TRANS;
     }
     for (;;) {
-        if (!RSF_CK(pG->room_no, 4) && em0->ckStatus() == 1) {
-            RSF_ON(pG->room_no, 4);
+        if (!RSF_CK(pG->room_no, RSF_ROCK_FALLEN_0) && em0->ckStatus() == 1) {
+            RSF_ON(pG->room_no, RSF_ROCK_FALLEN_0);
             EstSet(NULL, -1, &eff_pos0, &eff_ang0, 1, 0, 0, 0, NULL, NULL);
             stay0->be_flag &= ~BE_TRANS;
             pWork->rock[0]->em_flag |= 1;
         }
-        if (!RSF_CK(pG->room_no, 5) && em1->ckStatus() == 1) {
-            RSF_ON(pG->room_no, 5);
+        if (!RSF_CK(pG->room_no, RSF_ROCK_FALLEN_1) && em1->ckStatus() == 1) {
+            RSF_ON(pG->room_no, RSF_ROCK_FALLEN_1);
             EstSet(NULL, -1, &eff_pos1, &eff_ang1, 1, 0, 0, 0, NULL, NULL);
             stay1->be_flag &= ~BE_TRANS;
             pWork->rock[1]->em_flag |= 1;
@@ -401,7 +414,7 @@ static void sceneEnd()
     em.setEm(0xF0, -1, true, true, true);
     em.setPos(529.26f, -25.64f, 5624.71f);
     em.setAng(0.0f, -0.3f, 0.0f);
-    if (!RSF_CK(pG->room_no, 4) && pSUB && (SubCharGetStatus() & 0x20000000)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_FALLEN_0) && pSUB && (SubCharGetStatus() & 0x20000000)) {
         pSUB->setPos(219.0f, 0.0f, 23932.0f);
         pSUB->setAng(0.0f, 3.1f, 0.0f);
         SetSubAux(funcAshley, NULL);
@@ -412,7 +425,7 @@ static void sceneEnd()
 
 static void sceneTask()
 {
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_SCENE_DONE);
     pWork->em.setEm(0xF1, -1, true, true, true);
     EM_LIST* list = &pG->em_list[0xF0];
     list->pos_x = -165;
@@ -429,7 +442,7 @@ static void sceneTask()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK_FALLEN_0)) {
         CamCtrl.CutCall(3);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);

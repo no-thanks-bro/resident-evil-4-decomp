@@ -1,3 +1,4 @@
+/* Room 11c: the house that the player holds together with Luis, and the lever for the two gates */
 #include "noname.h"
 #include "fade_white.h"
 #include "new.h"
@@ -25,6 +26,7 @@
 #include "motion.h"
 #include "obj.h"
 #include "obj13.h"
+#include "pl_luis.h"
 #include "pl_sub.h"
 #include "player.h"
 #include "ps2snd.h"
@@ -38,6 +40,23 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R11C_SAVE_FLAG {
+    RSF_LEVER_PULLED = 1,
+    RSF_LEVER_RIGHT = 2,             /* the second gate is open, not the first */
+    RSF_LADDERS_SET = 6,
+    RSF_LADDER_UP_0 = 7,
+    RSF_LADDER_UP_1 = 8,
+    RSF_LADDER_UP_2 = 9,
+    RSF_LADDER_UP_3 = 10
+};
+
+/* What holds until the player leaves. */
+enum R11C_ROOM_FLAG {
+    RMF_FIGHT_ON = 1,
+    RMF_CANCEL_LEVER = 3             /* the player has skipped the scene */
+};
 
 struct R11C_WORK {
     u8 field_0x00[0x4];              /* 0x00 */
@@ -126,7 +145,7 @@ void R11cInit()
     getRoomEtcLadder(7, &pWork->ladder1, 1);
     getRoomEtcLadder(8, &pWork->ladder2, 1);
     getRoomEtcLadder(9, &pWork->ladder3, 1);
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_LADDERS_SET)) {
         if (pWork->ladder0) {
             pWork->ladder0->setOff();
             pWork->ladder0->setDowned();
@@ -144,16 +163,16 @@ void R11cInit()
             pWork->ladder3->setDowned();
         }
     } else {
-        if (!RSF_CK(pG->room_no, 7) && pWork->ladder0) {
+        if (!RSF_CK(pG->room_no, RSF_LADDER_UP_0) && pWork->ladder0) {
             pWork->ladder0->setDowned();
         }
-        if (!RSF_CK(pG->room_no, 8) && pWork->ladder1) {
+        if (!RSF_CK(pG->room_no, RSF_LADDER_UP_1) && pWork->ladder1) {
             pWork->ladder1->setDowned();
         }
-        if (!RSF_CK(pG->room_no, 9) && pWork->ladder2) {
+        if (!RSF_CK(pG->room_no, RSF_LADDER_UP_2) && pWork->ladder2) {
             pWork->ladder2->setDowned();
         }
-        if (!RSF_CK(pG->room_no, 10) && pWork->ladder3) {
+        if (!RSF_CK(pG->room_no, RSF_LADDER_UP_3) && pWork->ladder3) {
             pWork->ladder3->setDowned();
         }
     }
@@ -217,18 +236,18 @@ void R11cMain()
 {
     cObjLadder* ladder;
 
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_LADDERS_SET)) {
         if (getRoomEtcLadder(6, &ladder, 1) && ladder->getStatus() == 0) {
-            RSF_ON(pG->room_no, 7);
+            RSF_ON(pG->room_no, RSF_LADDER_UP_0);
         }
         if (getRoomEtcLadder(7, &ladder, 1) && ladder->getStatus() == 0) {
-            RSF_ON(pG->room_no, 8);
+            RSF_ON(pG->room_no, RSF_LADDER_UP_1);
         }
         if (getRoomEtcLadder(8, &ladder, 1) && ladder->getStatus() == 0) {
-            RSF_ON(pG->room_no, 9);
+            RSF_ON(pG->room_no, RSF_LADDER_UP_2);
         }
         if (getRoomEtcLadder(9, &ladder, 1) && ladder->getStatus() == 0) {
-            RSF_ON(pG->room_no, 10);
+            RSF_ON(pG->room_no, RSF_LADDER_UP_3);
         }
     }
 }
@@ -295,7 +314,7 @@ static void emLadderSet(cEm* em, int no)
 static int emResetCk(cEm* em, int* count)
 {
     if (((cEm10*)em)->ckResetEnable() == 1) {
-        if (RSF_CK(pG->room_no, 6)) {
+        if (RSF_CK(pG->room_no, RSF_LADDERS_SET)) {
             ((cEm10*)em)->chgSet(14);
         }
         ((cEm10*)em)->setReset();
@@ -337,7 +356,7 @@ static void fightTask()
 {
     SCF_ON(SCENARIO_FLAG_0E);
     Flg_off(pG->door_flag, 0x2E);
-    RMF_ON(1);
+    RMF_ON(RMF_FIGHT_ON);
     EffectEspDelete(0, pWork->core_kind, NULL, NULL);
     EffectEspgenDelete(0, pWork->core_kind, NULL);
     EffectEfmDelete(0, pWork->core_kind, NULL);
@@ -414,7 +433,7 @@ static void fightTask()
     int count = 0;
     int time = 0;
     for (;;) {
-        if (RMF_CK(2)) {
+        if (RMF_CK(RMF_LUIS_ANGRY)) {
             SceEventStart(false);
             SndRoomStrStop(3);
             SYS_ON(SYSTEM_FLAG_15);
@@ -458,7 +477,7 @@ static void fightTask()
         }
         time++;
         if (time == 3600) {
-            RSF_ON(pG->room_no, 6);
+            RSF_ON(pG->room_no, RSF_LADDERS_SET);
             pWork->luis->set_no = 2;
             cObjLadder* ladder;
             if (getRoomEtcLadder(6, &ladder, 1)) {
@@ -474,7 +493,7 @@ static void fightTask()
                 ladder->setOn();
             }
         }
-        if (RSF_CK(pG->room_no, 6)) {
+        if (RSF_CK(pG->room_no, RSF_LADDERS_SET)) {
             ladderReset();
         }
         if (count >= count_max) {
@@ -586,7 +605,7 @@ static void fightTask()
     SceAtSetEnable(9, false);
     SmdGetObjPtr(0x3F)->setTrans(false);
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 0, NULL, NULL);
-    RMF_OFF(1);
+    RMF_OFF(RMF_FIGHT_ON);
     SceSetChapterEnd((CHAPTER_NO)4, -1);
     SceExit();
 }
@@ -596,7 +615,7 @@ static void thunderTask()
     SceSleep(1);
     int time = 0;
     for (;;) {
-        if (!RMF_CK(1)) {
+        if (!RMF_CK(RMF_FIGHT_ON)) {
             if (time <= 0) {
                 if (!EffGetAreaState(3)) {
                     EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
@@ -628,11 +647,11 @@ static void gateInit()
             gate1->pos.y += 3600.0f;
         } else {
             SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)leverTask, NULL, 2);
-            if (!RSF_CK(pG->room_no, 1)) {
+            if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
                 gate0->pos.y = 0.0f;
                 gate1->pos.y = 0.0f;
             } else {
-                if (RSF_CK(pG->room_no, 2)) {
+                if (RSF_CK(pG->room_no, RSF_LEVER_RIGHT)) {
                     gate1->pos.y += 3600.0f;
                     SceAtSetEnable(5, false);
                 } else {
@@ -809,7 +828,7 @@ static void leverEnd(int dir)
     cObj* gate1 = SmdGetObjPtr(0x34);
     cObj* lever = SmdGetObjPtr(0x35);
 
-    if (RMF_CK(3)) {
+    if (RMF_CK(RMF_CANCEL_LEVER)) {
         if (lever) {
             lever->parts->ang.z = 0.0f;
         }
@@ -839,7 +858,7 @@ static void leverEnd(int dir)
     pWork->gear_snd = 0;
     pWork->gate_snd = 0;
     if (dir < 0) {
-        if (RMF_CK(3)) {
+        if (RMF_CK(RMF_CANCEL_LEVER)) {
             if (gate0) {
                 gate0->pos.y = pWork->gate_y0 + 3600.0f;
             }
@@ -847,14 +866,14 @@ static void leverEnd(int dir)
                 gate1->pos.y = pWork->gate_y1;
             }
         }
-        RSF_ON(pG->room_no, 1);
-        RSF_OFF(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_LEVER_PULLED);
+        RSF_OFF(pG->room_no, RSF_LEVER_RIGHT);
         SceAtSetEnable(6, false);
         SceAtSetEnable(5, true);
         SceAtSetEnable(10, false);
         SceAtSetEnable(11, false);
     } else {
-        if (RMF_CK(3)) {
+        if (RMF_CK(RMF_CANCEL_LEVER)) {
             if (gate0) {
                 gate0->pos.y = pWork->gate_y0;
             }
@@ -862,8 +881,8 @@ static void leverEnd(int dir)
                 gate1->pos.y = pWork->gate_y1 + 3600.0f;
             }
         }
-        RSF_ON(pG->room_no, 1);
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_LEVER_PULLED);
+        RSF_ON(pG->room_no, RSF_LEVER_RIGHT);
         SceAtSetEnable(6, true);
         SceAtSetEnable(5, false);
         SceAtSetEnable(10, false);
@@ -890,11 +909,11 @@ static void leverTask()
     case 1:
         Flg_off(pG->door_flag, 0x2F);
         Flg_on(pG->door_flag, 0x30);
-        if (RSF_CK(pG->room_no, 1) && !RSF_CK(pG->room_no, 2)) {
+        if (RSF_CK(pG->room_no, RSF_LEVER_PULLED) && !RSF_CK(pG->room_no, RSF_LEVER_RIGHT)) {
             leverMove(-1, 1);
             SceExec(SCE_TASK_ANY, (void*)leverBackTask, (void*)-1, 0, SCE_PRIORITY_2, NULL);
         } else {
-            SceSetEventCancel(true, (void*)leverEnd, (void*)-1, 3, true);
+            SceSetEventCancel(true, (void*)leverEnd, (void*)-1, RMF_CANCEL_LEVER, true);
             leverMove(-1, 0);
             CamCtrl.CutCall(4);
             while (!CamCtrl.IsMotionEnd()) {
@@ -906,7 +925,7 @@ static void leverTask()
             }
             CamCtrl.CutCall(6);
             gateOpen(0x33);
-            if (RSF_CK(pG->room_no, 1)) {
+            if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
                 pWork->gate_task = SceExec(SCE_TASK_ANY, (void*)gateCloseTask, (void*)0x34, 0, SCE_PRIORITY_2, NULL);
             }
             while (!CamCtrl.IsMotionEnd()) {
@@ -921,11 +940,11 @@ static void leverTask()
     case 2:
         Flg_on(pG->door_flag, 0x2F);
         Flg_off(pG->door_flag, 0x30);
-        if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 2)) {
+        if (RSF_CK(pG->room_no, RSF_LEVER_PULLED) && RSF_CK(pG->room_no, RSF_LEVER_RIGHT)) {
             leverMove(1, 1);
             SceExec(SCE_TASK_ANY, (void*)leverBackTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
         } else {
-            SceSetEventCancel(true, (void*)leverEnd, (void*)1, 3, true);
+            SceSetEventCancel(true, (void*)leverEnd, (void*)1, RMF_CANCEL_LEVER, true);
             leverMove(1, 0);
             CamCtrl.CutCall(4);
             while (!CamCtrl.IsMotionEnd()) {
@@ -937,7 +956,7 @@ static void leverTask()
             }
             CamCtrl.CutCall(7);
             gateOpen(0x34);
-            if (RSF_CK(pG->room_no, 1)) {
+            if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
                 pWork->gate_task = SceExec(SCE_TASK_ANY, (void*)gateCloseTask, (void*)0x33, 0, SCE_PRIORITY_2, NULL);
             }
             while (!CamCtrl.IsMotionEnd()) {

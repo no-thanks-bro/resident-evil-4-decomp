@@ -1,3 +1,4 @@
+/* Room 10b: the lake: the boat and the boss in the water */
 #include "new.h"
 #include "noname.h"
 #include "fade_white.h"
@@ -27,6 +28,19 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R10B_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0
+};
+
+/* What holds until the player leaves. */
+enum R10B_ROOM_FLAG {
+    RMF_IN_AREA_0 = 0,               /* on in the first area of the room's data, off in the second */
+    RMF_BOSS_STARTED = 1,
+    RMF_BOAT_RIDE = 2,
+    RMF_EVENT_S20_CANCELLED = 6      /* the player has skipped the scene */
+};
 
 struct R10B_WORK {
     cEm* boss;                       /* 0x00 */
@@ -65,7 +79,7 @@ void R10bInit()
     pWork = (R10B_WORK*)mem_calloc(sizeof(R10B_WORK), NULL, 0, true, 13, 16);
     SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 2, SCE_PRIORITY_2, NULL);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)evt00Task, NULL, 1);
     }
     EvtMgr.SetFunc("evt_r10bs00_func", (u32)Evt_R10BS00_Func);
@@ -160,7 +174,7 @@ static void bossDeadTask()
             if (EvtMgr.EvtReadExec("event/evd/r10bs20.evd", 0, 0) == 0) {
                 pWork->act_btn_count = 30;
             }
-            if (RMF_CK(6)) {
+            if (RMF_CK(RMF_EVENT_S20_CANCELLED)) {
                 if (EvtMgr.EvtReadExec("event/evd/r10bs20c.evd", 0, 0) == 0) {
                     pWork->act_btn_count = 30;
                 }
@@ -184,8 +198,8 @@ static void bossDeadTask()
 static void bossTask()
 {
     for (;;) {
-        if (!RMF_CK(1) && Flg_ck(pG->loop_flag, 2)) {
-            RMF_ON(1);
+        if (!RMF_CK(RMF_BOSS_STARTED) && Flg_ck(pG->loop_flag, 2)) {
+            RMF_ON(RMF_BOSS_STARTED);
             EmMgr.destroy(pWork->boss_far);
             EffectEventDelete();
             DmgMgr.beginEvent(0);
@@ -206,24 +220,24 @@ static void bossTask()
             boat->setBossStart(&pos, -1.12f);
             pPL->ot_kind = 0;
         }
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_IN_AREA_0)) {
             if (Flg_ck(pG->loop_flag, 1)) {
-                RMF_OFF(0);
+                RMF_OFF(RMF_IN_AREA_0);
                 SceSleep(1);
             }
         } else {
             if (Flg_ck(pG->loop_flag, 0)) {
-                RMF_ON(0);
+                RMF_ON(RMF_IN_AREA_0);
                 SceSleep(1);
             }
         }
         if (STA_CK(STATUS_FLAG_2A)) {
-            if (!RMF_CK(2)) {
-                RMF_ON(2);
+            if (!RMF_CK(RMF_BOAT_RIDE)) {
+                RMF_ON(RMF_BOAT_RIDE);
             }
         } else {
-            if (RMF_CK(2)) {
-                RMF_OFF(2);
+            if (RMF_CK(RMF_BOAT_RIDE)) {
+                RMF_OFF(RMF_BOAT_RIDE);
             }
         }
         if (STA_CK(STATUS_FLAG_2A)) {
@@ -237,11 +251,11 @@ static void bossTask()
 
 static void evt00Task()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExit();
     }
     SceAtSetEnable(4, false);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SCF_ON(SCENARIO_FLAG_5A);
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
@@ -285,7 +299,7 @@ void Evt_R10BS20_Func(Event* evt, u32)
 {
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        if (RMF_CK(6)) {
+        if (RMF_CK(RMF_EVENT_S20_CANCELLED)) {
             EvtCancelCut(evt, 9);
         }
         break;
@@ -302,7 +316,7 @@ void Evt_R10BS20_Func(Event* evt, u32)
         pWork->act_btn_count = evt->GetActBtnCount();
         break;
     case EVT_FUNC_CANCEL:
-        RMF_ON(6);
+        RMF_ON(RMF_EVENT_S20_CANCELLED);
         break;
     }
 }

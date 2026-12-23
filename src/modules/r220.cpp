@@ -1,3 +1,4 @@
+/* Room 220: a lift; no enemies and no events */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "cam_ctrl.h"

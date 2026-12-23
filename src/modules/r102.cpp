@@ -1,3 +1,4 @@
+/* Room 102: the lid of a coffin, two groups of lamps and the event r102s00 */
 #include "noname.h"
 #include "new.h"
 #include "fade_white.h"
@@ -22,6 +23,12 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 
+/* What the game remembers of this room. */
+enum R102_SAVE_FLAG {
+    RSF_LID_OPEN = 0,
+    RSF_EVENT_S00_DONE = 1
+};
+
 struct R102_WORK {
     u8 field_0x00[0x4];              /* 0x00 */
 };
@@ -39,13 +46,13 @@ void R102Init()
 {
     pWork = (R102_WORK*)mem_calloc(sizeof(R102_WORK), NULL, 0, true, 13, 16);
     Espgen42SetNoWater(1);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_LID_OPEN)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)openLidTask, NULL, 2);
     } else {
         SmdGetObjPtr(0x25)->parts->ang.z = -2.46091f;
         SmdGetObjPtr(0x25)->be_flag |= BE_MOVE;
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)evt00Task, NULL, 1);
         EmReadSearch(0x18, NULL, 0);
     }
@@ -60,7 +67,7 @@ void R102Main()
 
 static void evt00Task()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r102s00.evd", 0, 0);
     EvtMgr.EvtPosSet(-7850.35f, -8513.58f, 35152.8f, -1.30632f);
@@ -104,7 +111,7 @@ void r102_checkBgm()
 
 static void openLidTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_LID_OPEN);
     SceEventStart(false);
     CamCtrl.CutCall(4);
     SndCall(6, 3, NULL, 0, 0, NULL);

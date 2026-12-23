@@ -1,3 +1,5 @@
+/* Room 200: the bridge to the castle: the enemy that sets the barrels on fire, the bridge that goes up behind the
+   player */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "atari.h"
@@ -19,6 +21,19 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R200_SAVE_FLAG {
+    RSF_TORCH_DONE = 0,
+    RSF_BRIDGE_UP = 2,
+    RSF_START_DONE = 4,
+    RSF_LID_OPEN = 5
+};
+
+/* What holds until the player leaves. */
+enum R200_ROOM_FLAG {
+    RMF_BARREL_FIRE = 0
+};
 
 struct R200_WORK {
     u8 field_0x00[0x8];              /* 0x00 */
@@ -47,16 +62,16 @@ void Evt_R200S00_Func(Event* evt, u32 arg);
 void R200Init()
 {
     pWork = (R200_WORK*)mem_calloc(sizeof(R200_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_UP)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bridgeEvent, NULL, 1);
         EvtMgr.EvtReadMram("event/evd/r200s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         EmReadSearch(3, NULL, 0);
         EmReadSearch(0x12, NULL, 0);
         EmReadSearch(0x3B, NULL, 0);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_TORCH_DONE)) {
             SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)torchEvent, NULL, 1);
             SceAtSetEnable(0x8A, false);
         }
@@ -67,7 +82,7 @@ void R200Init()
         SmdGetObjPtr(9)->parts->ang.x = 0.87266463f;
     }
     EvtMgr.SetFunc("evt_r200s00_func", (u32)Evt_R200S00_Func);
-    SceSetItemEvent(8, 0x84, 5, 6, (void*)openLidTask, (void*)setLidOpen, NULL, false);
+    SceSetItemEvent(8, 0x84, RSF_LID_OPEN, 6, (void*)openLidTask, (void*)setLidOpen, NULL, false);
     pWork->fire_kind = EspPullCoreKind();
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 2, 1, pWork->fire_kind, NULL, NULL);
     if (Flg_ck(pG->em_die_flag[2], 0) || Flg_ck(pG->em_die_flag[3], 0) || Flg_ck(pG->em_die_flag[4], 29)) {
@@ -146,7 +161,7 @@ static void startEventEnd()
 /* The view of the castle when the player comes for the first time. */
 static void startEvent()
 {
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     if (SYS_CK(SYSTEM_FLAG_19)) {
         SceExit();
     }
@@ -166,7 +181,7 @@ static void startEvent()
 /* The bridge goes up behind the player: the end of the chapter. */
 static void bridgeEvent()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_BRIDGE_UP);
     SndRoomStrStop(3);
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
@@ -224,7 +239,7 @@ static void ambushTask()
     setEm(0x6F, 1, true, true, true);
     setEm(0x70, 1, true, true, true);
     SndRoomStrStart(1, 3, true);
-    while (SceCountEmAlive(0x10, 0x20) && !RSF_CK(pG->room_no, 2)) {
+    while (SceCountEmAlive(0x10, 0x20) && !RSF_CK(pG->room_no, RSF_BRIDGE_UP)) {
         SceSleep(1);
     }
     SndRoomStrStop(3);
@@ -242,7 +257,7 @@ static void torchEventEnd()
     EffectEspgenDelete(0, pWork->eff_kind, NULL);
     EffectEfmDelete(0, pWork->eff_kind, NULL);
     SceEventEnd(0);
-    if (!RMF_CK(0)) {
+    if (!RMF_CK(RMF_BARREL_FIRE)) {
         EstSet(pWork->em[0].getPtr(), 0xFFFFFFFF, NULL, NULL, 1, 0x20, 0, 0, pWork->em[0].getPtr(), NULL);
     }
     pWork->em[0].setNoSuspend(false);
@@ -270,7 +285,7 @@ static void torchEvent()
     }
     pWork->em[0].setNoSuspend(true);
     pWork->em[1].setNoSuspend(true);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_TORCH_DONE);
     SceEventStart(true);
     CamCtrl.CutCall(2);
     pWork->em[0].setFlag(1);
@@ -280,7 +295,7 @@ static void torchEvent()
     SceSleep(10);
     SndCall(6, 5, &pWork->em[0].getPtr()->getPartsPtr(1)->world, 0, 0, pWork->em[0].getPtr());
     SceSleep(10);
-    RMF_ON(0);
+    RMF_ON(RMF_BARREL_FIRE);
     EstSet(pWork->em[0].getPtr(), 0xFFFFFFFF, NULL, NULL, 1, 0x20, 0, 0, pWork->em[0].getPtr(), NULL);
     EstSet(pWork->em[0].getPtr(), 0xFFFFFFFF, NULL, NULL, 1, 1, 1, pWork->eff_kind, NULL, NULL);
     SceSleep(70);

@@ -1,3 +1,4 @@
+/* Room 205: the water that a lever lets off, enemies one after the other, and the blades */
 #include "new.h"
 #include "light.h"
 #include "flag_rsf.h"
@@ -29,6 +30,26 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R205_SAVE_FLAG {
+    RSF_WATER_OFF = 0,
+    RSF_EM_SET_0 = 1,
+    RSF_EM_SET_1 = 2,
+    RSF_EM_SET_2 = 3,
+    RSF_EM_SET_3 = 4,
+    RSF_EM_SET_4 = 6,
+    RSF_EM_SET_5 = 7,
+    RSF_LAST_EM_SET = 8,
+    RSF_SE_DONE = 10,
+    RSF_BOX_OPEN = 11,
+    RSF_SAVED = 12
+};
+
+/* What holds until the player leaves. */
+enum R205_ROOM_FLAG {
+    RMF_BLADE_HIT = 1
+};
 
 /* A blade that swings through the corridor */
 struct R205_BLADE {
@@ -73,7 +94,9 @@ static void boxOpen(int no);
 static void saveGame();
 
 /* The enemies that are there again when the player comes back: the flag, his line in the list, his place */
-static int again_flag[7] = { 1, 2, 3, 4, 6, 7, 8 };
+static int again_flag[7] = {
+    RSF_EM_SET_0, RSF_EM_SET_1, RSF_EM_SET_2, RSF_EM_SET_3, RSF_EM_SET_4, RSF_EM_SET_5, RSF_LAST_EM_SET
+};
 static int again_no[7] = { 0x68, 0x69, 0x6A, 0x6B, 0x6E, 0x6F, 0x58 };
 static int again_em[7] = { 0, 1, 2, 3, 4, 5, 0 };
 
@@ -95,10 +118,10 @@ void R205Init()
 
     STA_ON(STATUS_FLAG_35);
     pWork = (R205_WORK*)mem_calloc(sizeof(R205_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 12)) {
+    if (!RSF_CK(pG->room_no, RSF_SAVED)) {
         SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)saveGame, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_WATER_OFF)) {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)drainWater, NULL, 1);
         SetSstDispFlag(0xC, 1);
         SetSstDispFlag(0xD, 0);
@@ -145,10 +168,10 @@ void R205Init()
     }
     SceAtSetEnable(0x21, false);
     SceAtSetEnable(0x22, false);
-    if (getRoomEtcDoor(0x13, &pWork->door[0], 1) && !RSF_CK(pG->room_no, 7)) {
+    if (getRoomEtcDoor(0x13, &pWork->door[0], 1) && !RSF_CK(pG->room_no, RSF_EM_SET_5)) {
         pWork->door[0]->setCloseLock();
     }
-    if (getRoomEtcDoor(0x14, &pWork->door[1], 1) && !RSF_CK(pG->room_no, 2)) {
+    if (getRoomEtcDoor(0x14, &pWork->door[1], 1) && !RSF_CK(pG->room_no, RSF_EM_SET_1)) {
         pWork->door[1]->setCloseLock();
     }
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -160,7 +183,7 @@ void R205Init()
         YarareInitCube(pWork->hit[i], 0.0f, -400.0f, 0.0f, 1700.0f, 1300.0f, 100.0f, 0, 1);
     }
     SceAtSetDoorFunc(0, (void*)changeBgm, NULL);
-    SceSetItemEvent(5, 0x8E, 0xB, 0xB, (void*)boxFirst, (void*)boxOpen, (void*)0x8B, false);
+    SceSetItemEvent(5, 0x8E, RSF_BOX_OPEN, 0xB, (void*)boxFirst, (void*)boxOpen, (void*)0x8B, false);
 }
 
 void R205Main()
@@ -194,8 +217,8 @@ void R205Main()
     if (SceAtHitCheck(23) && !pWork->em[6].dead) {
         pWork->em[6].em.setFlag(1);
     }
-    if (!RSF_CK(pG->room_no, 10) && SceAtHitCheck(22) == 1) {
-        RSF_ON(pG->room_no, 10);
+    if (!RSF_CK(pG->room_no, RSF_SE_DONE) && SceAtHitCheck(22) == 1) {
+        RSF_ON(pG->room_no, RSF_SE_DONE);
         RoomSeCall(4, &se_pos, 0, 0, NULL);
     }
 }
@@ -203,12 +226,12 @@ void R205Main()
 /* He comes through the door when the first one is dead. */
 static void enemy1()
 {
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_1)) {
         SceAtSetEnable(0x22, true);
         if (pWork->em[6].dead == true) {
             Vec pos;
 
-            RSF_ON(pG->room_no, 2);
+            RSF_ON(pG->room_no, RSF_EM_SET_1);
             pWork->em[1].em.setEm(0x69, -1, true, true, true);
             pWork->em[1].em.setFlag(1);
             pWork->em[1].em.getPos(pos);
@@ -220,37 +243,37 @@ static void enemy1()
 
 static void enemy2()
 {
-    if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->loop_flag, 0) && pWork->em[0].dead == true && pWork->em[7].dead == true) {
-        RSF_ON(pG->room_no, 3);
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_2) && Flg_ck(pG->loop_flag, 0) && pWork->em[0].dead == true && pWork->em[7].dead == true) {
+        RSF_ON(pG->room_no, RSF_EM_SET_2);
         pWork->em[2].em.setEm(0x6A, -1, true, true, true);
     }
 }
 
 static void enemy3()
 {
-    if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->loop_flag, 1) && RSF_CK(pG->room_no, 2) && RSF_CK(pG->room_no, 7)
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_3) && Flg_ck(pG->loop_flag, 1) && RSF_CK(pG->room_no, RSF_EM_SET_1) && RSF_CK(pG->room_no, RSF_EM_SET_5)
         && countEnemy(13, 14) < 2) {
-        RSF_ON(pG->room_no, 4);
+        RSF_ON(pG->room_no, RSF_EM_SET_3);
         pWork->em[3].em.setEm(0x6B, -1, true, true, true);
     }
 }
 
 static void enemy4()
 {
-    if (!RSF_CK(pG->room_no, 6) && Flg_ck(pG->loop_flag, 2) && RSF_CK(pG->room_no, 0) && countEnemy(12, -1) < 2) {
-        RSF_ON(pG->room_no, 6);
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_4) && Flg_ck(pG->loop_flag, 2) && RSF_CK(pG->room_no, RSF_WATER_OFF) && countEnemy(12, -1) < 2) {
+        RSF_ON(pG->room_no, RSF_EM_SET_4);
         pWork->em[4].em.setEm(0x6E, -1, true, true, true);
     }
 }
 
 static void enemy5()
 {
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_5)) {
         SceAtSetEnable(0x21, true);
-        if (RMF_CK(0) && RSF_CK(pG->room_no, 0) && pWork->em[6].dead == true) {
+        if (RMF_CK(0) && RSF_CK(pG->room_no, RSF_WATER_OFF) && pWork->em[6].dead == true) {
             Vec pos;
 
-            RSF_ON(pG->room_no, 7);
+            RSF_ON(pG->room_no, RSF_EM_SET_5);
             pWork->em[5].em.setEm(0x6F, -1, true, true, true);
             pWork->em[5].em.setFlag(1);
             pWork->em[5].em.getPos(pos);
@@ -262,7 +285,7 @@ static void enemy5()
 
 static void lastEnemy()
 {
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_LAST_EM_SET);
     pWork->em[5].em.setEm(0x58, -1, true, true, true);
     pWork->em[5].em.setFlag(1);
     SceExit();
@@ -356,10 +379,10 @@ static void bladeHit(R205_BLADE* blade)
     CAMERA cam;
     int flag = 1;
 
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_BLADE_HIT)) {
         SceExit();
     }
-    RMF_ON(1);
+    RMF_ON(RMF_BLADE_HIT);
     SYS_ON(SYSTEM_FLAG_19);
     pPL->beginEvent(0);
     pPL->dmg_info.time = 0x80;
@@ -418,7 +441,7 @@ static void drainWater()
     SceMesSet(0, 0x20, 1, 100, mesBottom());
     if (SceMesGetSelection() == 1) {
         SndRoomStrVolSet(1, 350);
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_WATER_OFF);
         SceAtSetEnable(8, false);
         SceAtSetEnable(7, false);
         CamCtrl.CutCall(7);
@@ -449,7 +472,7 @@ static void drainWaterEnd()
     EffectEfmDelete(1, 3, NULL);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EM_SET_0);
     pWork->em[0].em.setEm(0x68, -1, true, true, true);
     SceAtSetEnable(0x11, true);
     SndRoomStrVolReset(350);
@@ -501,7 +524,7 @@ static void boxOpen(int no)
 
 static void saveGame()
 {
-    RSF_ON(pG->room_no, 12);
+    RSF_ON(pG->room_no, RSF_SAVED);
     GameSave.save(pSaveData, -1);
     SceExit();
 }

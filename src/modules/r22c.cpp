@@ -1,3 +1,4 @@
+/* Room 22c: the shooting range of the merchant with its four games */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -57,6 +58,24 @@
 #define ID_CLASS_RESULT ((ID_CLASS)0x28)
 #define ID_CLASS_RELOAD ((ID_CLASS)0x2C)
 #define ID_CLASS_NUMBER 0x40
+
+/* What the game remembers of this room. */
+enum R22C_SAVE_FLAG {
+    RSF_MERCHANT_DEAD_A = 0,
+    RSF_MERCHANT_DEAD_B = 1,
+    RSF_MERCHANT_DEAD_C = 2,
+    RSF_MERCHANT_DEAD_D = 3
+};
+
+/* What holds until the player leaves. */
+enum R22C_ROOM_FLAG {
+    RMF_WEAPON_LENT = 0,
+    RMF_BONUS_ON = 1,
+    RMF_GAME_ON = 2,
+    RMF_CURTAIN_MOVES = 3,
+    RMF_GIVEN_UP = 4,
+    RMF_TALKED = 5
+};
 
 /* What a line of a round does instead of making a target */
 #define MARK_ASHLEY 0xFC             /* the targets of type 4 go down */
@@ -818,12 +837,12 @@ void R22cMain()
 static void talkMerchant()
 {
     SceAtSetEnable(1, false);
-    if (!RMF_CK(5)) {
+    if (!RMF_CK(RMF_TALKED)) {
         cEm* em = pWork->merchant;
         SndCall(8, 9, &em->pos, em->id, 0, NULL);
-        RMF_ON(5);
+        RMF_ON(RMF_TALKED);
     }
-    if (!RMF_CK(0)) {
+    if (!RMF_CK(RMF_WEAPON_LENT)) {
         pWork->weaponSelect(0);
     } else {
         SceMesSet(6, 0x200, 1, 100, mesBottom());
@@ -877,7 +896,7 @@ int R22C_WORK::weaponSelect(s16 no)
     switch (sel) {
     case 1:
         SPF_ON(STOP_FLAG_03);
-        if (!RMF_CK(0)) {
+        if (!RMF_CK(RMF_WEAPON_LENT)) {
             itemSave();
         }
         itemCheck();
@@ -900,7 +919,7 @@ int R22C_WORK::weaponSelect(s16 no)
         break;
     case 2:
         SPF_ON(STOP_FLAG_03);
-        if (!RMF_CK(0)) {
+        if (!RMF_CK(RMF_WEAPON_LENT)) {
             itemSave();
         }
         itemCheck();
@@ -937,7 +956,7 @@ void R22C_WORK::itemSave()
 {
     old_weapon = pG->wep_no;
     old_weapon_type = pG->wep_type;
-    RMF_ON(0);
+    RMF_ON(RMF_WEAPON_LENT);
     SceAtSetEnable(9, false);
     door[0]->setNormal();
     door[1]->setNormal();
@@ -1060,7 +1079,7 @@ static void returnWeapon()
     }
     pG->stop_flag[0] = stop_flag;
     pl->setNoSuspend(1);
-    RMF_OFF(0);
+    RMF_OFF(RMF_WEAPON_LENT);
     SceAtSetEnable(9, true);
     pWork->door[0]->setCloseLock();
     pWork->door[1]->setCloseLock();
@@ -1140,7 +1159,7 @@ static void gameTask()
     static void (*tbl[])() = { rangeInit, rangeReady, rangePlay, rangeResult, rangeEnd };
 
     SndCall(6, 5, &pPL->parts->world, 0, 0, NULL);
-    RMF_ON(2);
+    RMF_ON(RMF_GAME_ON);
     pWork->selectGame();
     if (pWork->round == 0) {
         SceExit();
@@ -1162,8 +1181,8 @@ static void rangeInit()
     pWork->door[1]->setCloseLock();
     SceAtSetEnable(10, true);
     STA_ON(STATUS_FLAG_0E);
-    RMF_OFF(1);
-    RMF_OFF(4);
+    RMF_OFF(RMF_BONUS_ON);
+    RMF_OFF(RMF_GIVEN_UP);
     pWork->weaponSelect(pWork->weapon);
     ItemMgr.reload();
     PlReloadBullet();
@@ -1247,16 +1266,16 @@ static void rangeReady()
     }
     if ((pWork->game == GAME_B && pWork->round == 2) || (pWork->game == GAME_C && pWork->round == 2)
         || (pWork->game == GAME_D && pWork->round == 1) || (pWork->game == GAME_D && pWork->round == 2)) {
-        RMF_ON(3);
+        RMF_ON(RMF_CURTAIN_MOVES);
     } else {
-        RMF_OFF(3);
+        RMF_OFF(RMF_CURTAIN_MOVES);
     }
 }
 
 static void rangePlay()
 {
     if (pWork->wait == 0 && pWork->reload_time != 0) {
-        if (!RMF_CK(1)) {
+        if (!RMF_CK(RMF_BONUS_ON)) {
             if (pWork->reload_time == RELOAD_TIME) {
                 pWork->screen.reloadtime();
             }
@@ -1290,7 +1309,7 @@ static void rangePlay()
                 }
             }
             if (pWork->time > pWork->table[1]) {
-                if (!RMF_CK(1)) {
+                if (!RMF_CK(RMF_BONUS_ON)) {
                     pWork->time = 0;
                     pWork->step = 0;
                     pWork->state = RANGE_RESULT;
@@ -1303,7 +1322,7 @@ static void rangePlay()
             }
             if (pWork->combo >= 5 && pWork->state == RANGE_PLAY) {
                 pWork->combo = 0;
-                if (!RMF_CK(1)) {
+                if (!RMF_CK(RMF_BONUS_ON)) {
                     SceExec(SCE_TASK_ANY, (void*)bonusTask, NULL, 0, SCE_PRIORITY_2, NULL);
                     pWork->wait = 3;
                 }
@@ -1313,7 +1332,7 @@ static void rangePlay()
     }
     if ((pWork->game == GAME_B && pWork->round == 2) || (pWork->game == GAME_C && pWork->round == 2)
         || (pWork->game == GAME_D && pWork->round == 1) || (pWork->game == GAME_D && pWork->round == 2)) {
-        RMF_ON(3);
+        RMF_ON(RMF_CURTAIN_MOVES);
     }
     if (pWork->wait) {
         pWork->wait--;
@@ -1403,8 +1422,8 @@ static void rangeEnd()
     STA_OFF(STATUS_FLAG_0E);
     setDay();
     SPF_OFF(STOP_FLAG_00);
-    RMF_OFF(2);
-    RMF_OFF(4);
+    RMF_OFF(RMF_GAME_ON);
+    RMF_OFF(RMF_GIVEN_UP);
     SceAtSetEnable(0, true);
     SceAtSetEnable(9, false);
     pWork->door[0]->setNormal();
@@ -1483,9 +1502,9 @@ static void bonusTask()
     u32 se;
     int i;
 
-    RMF_ON(1);
+    RMF_ON(RMF_BONUS_ON);
     for (i = 0; i < 30; i++) {
-        RMF_ON(3);
+        RMF_ON(RMF_CURTAIN_MOVES);
         SceSleep(1);
     }
     em = (cEmMark*)EmMgr.create(0x3E);
@@ -1495,14 +1514,14 @@ static void bonusTask()
         if (se) {
             SndStop(se, 0);
         }
-        RMF_ON(3);
+        RMF_ON(RMF_CURTAIN_MOVES);
         SceSleep(1);
     }
     for (i = 0; i < 15; i++) {
-        RMF_ON(3);
+        RMF_ON(RMF_CURTAIN_MOVES);
         SceSleep(1);
     }
-    RMF_OFF(1);
+    RMF_OFF(RMF_BONUS_ON);
     SceExit();
 }
 
@@ -1591,8 +1610,8 @@ static void curtainTask()
     left->init(type, 0.0f, 0.0f, 0.0f, mark);
     is_move = 0;
     for (;;) {
-        if (RMF_CK(3)) {
-            RMF_OFF(3);
+        if (RMF_CK(RMF_CURTAIN_MOVES)) {
+            RMF_OFF(RMF_CURTAIN_MOVES);
             if (right->pos.x < 5000.0f) {
                 right->pos.x += 100.0f;
                 if (!is_move) {
@@ -1639,16 +1658,16 @@ static int isMerchantAlive()
     switch (pWork->game) {
     case GAME_A:
     default:
-        no = 0;
+        no = RSF_MERCHANT_DEAD_A;
         break;
     case GAME_B:
-        no = 1;
+        no = RSF_MERCHANT_DEAD_B;
         break;
     case GAME_C:
-        no = 2;
+        no = RSF_MERCHANT_DEAD_C;
         break;
     case GAME_D:
-        no = 3;
+        no = RSF_MERCHANT_DEAD_D;
         break;
     }
     return !RSF_CK(pG->room_no, no);
@@ -1661,16 +1680,16 @@ static void merchantDead()
     switch (pWork->game) {
     case GAME_A:
     default:
-        no = 0;
+        no = RSF_MERCHANT_DEAD_A;
         break;
     case GAME_B:
-        no = 1;
+        no = RSF_MERCHANT_DEAD_B;
         break;
     case GAME_C:
-        no = 2;
+        no = RSF_MERCHANT_DEAD_C;
         break;
     case GAME_D:
-        no = 3;
+        no = RSF_MERCHANT_DEAD_D;
         break;
     }
     RSF_ON(pG->room_no, no);
@@ -2159,7 +2178,7 @@ static void giveUpTask()
     case 1:
         SceAtSetEnable(10, false);
         SndCall(0, 4, NULL, 0, 0, NULL);
-        RMF_ON(4);
+        RMF_ON(RMF_GIVEN_UP);
         downAll();
         stopEffect();
         pWork->time = 0;
@@ -2207,7 +2226,7 @@ static void leaveTask()
 {
     u32 no;
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_WEAPON_LENT)) {
         SceAtSetEnable(2, false);
         askReturnWeapon();
         if (!isMerchantAlive()) {

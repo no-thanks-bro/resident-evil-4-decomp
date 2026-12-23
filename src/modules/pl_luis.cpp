@@ -973,7 +973,7 @@ void cAction::moveGo2F(cAnalysis& ana, cRoutine& routine)
 void cAction::moveAttackPl(cAnalysis&, cRoutine&)
 {
     if (step[0] == 0) {
-        Flg_on(pG->room_flag, 2);
+        Flg_on(pG->room_flag, RMF_LUIS_ANGRY);
         step[0] = 1;
     }
 }

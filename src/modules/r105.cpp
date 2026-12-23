@@ -1,3 +1,5 @@
+/* Room 105: a house with a puzzle at the door, five boxes, the cesspit with a lid that a shot lets fall, the end of a
+   chapter */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -32,6 +34,32 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R105_SAVE_FLAG {
+    RSF_PUZZLE_SOLVED = 0,
+    RSF_EVENT_S00_DONE = 1,
+    RSF_EVENT_S10_DONE = 2,
+    RSF_LID_LIFTED = 3,
+    RSF_LID_FALLEN = 4,
+    RSF_ITEM_DIRTY = 5,
+    RSF_BOX_OPEN_0 = 6,
+    RSF_BOX_OPEN_1 = 7,
+    RSF_BOX_OPEN_2 = 8,
+    RSF_BOX_OPEN_3 = 9,
+    RSF_BOX_OPEN_4 = 10,
+    RSF_TERM_OPENED = 11,
+    RSF_ITEM_TAKEN = 12
+};
+
+/* What holds until the player leaves. */
+enum R105_ROOM_FLAG {
+    RMF_EVENT_READY = 1,             /* the item is taken: the next step to the door starts the event */
+    RMF_FOUND = 3,
+    RMF_BGM_ON = 4,
+    RMF_CESSPIT_ITEM_FOUND = 5,
+    RMF_CESSPIT_ITEM_TAKEN = 6
+};
 
 /* A part of the ball in the locked door and how it is turned */
 struct R105_PIECE {
@@ -124,12 +152,12 @@ void R105Init()
     EvtMgr.SetFunc("evt_r105s00_func", (u32)Evt_R105S00_Func);
     EvtMgr.SetFunc("evt_r105s10_func", (u32)Evt_R105S10_Func);
     EvtMgr.SetFunc("evt_r105s99_func", (u32)Evt_R105S10_Func);
-    SceSetItemEvent(10, 0x92, 6, 8, (void*)openBox, (void*)openedBox, (void*)0x92, false);
-    SceSetItemEvent(11, 0x93, 7, 6, (void*)openBox, (void*)openedBox, (void*)0x93, false);
-    SceSetItemEvent(13, 0x94, 8, 9, (void*)openBox, (void*)openedBox, (void*)0x94, false);
-    SceSetItemEvent(14, 0x88, 9, 11, (void*)openBox, (void*)openedBox, (void*)0x88, false);
-    SceSetItemEvent(15, 0x8B, 10, 10, (void*)openBox, (void*)openedBox, (void*)0x8B, false);
-    if (!RSF_CK(pG->room_no, 12)) {
+    SceSetItemEvent(10, 0x92, RSF_BOX_OPEN_0, 8, (void*)openBox, (void*)openedBox, (void*)0x92, false);
+    SceSetItemEvent(11, 0x93, RSF_BOX_OPEN_1, 6, (void*)openBox, (void*)openedBox, (void*)0x93, false);
+    SceSetItemEvent(13, 0x94, RSF_BOX_OPEN_2, 9, (void*)openBox, (void*)openedBox, (void*)0x94, false);
+    SceSetItemEvent(14, 0x88, RSF_BOX_OPEN_3, 11, (void*)openBox, (void*)openedBox, (void*)0x88, false);
+    SceSetItemEvent(15, 0x8B, RSF_BOX_OPEN_4, 10, (void*)openBox, (void*)openedBox, (void*)0x8B, false);
+    if (!RSF_CK(pG->room_no, RSF_ITEM_TAKEN)) {
         SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
     }
     SceExec(SCE_TASK_ANY, (void*)emptyTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -139,7 +167,7 @@ void R105Init()
     } else {
         SmdSetTrans(0x23, 0);
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_PUZZLE_SOLVED)) {
         initPuzzle();
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)puzzleTask, NULL, 1);
         cObj* obj = SmdGetObjPtr(0x22);
@@ -151,8 +179,8 @@ void R105Init()
         deleteDoor();
         SceAtSetEnable(6, false);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
-        if (RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
+        if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
             EvtMgr.EvtReadMram("event/evd/r105s10.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         }
         SceAtSetEnable(0x17, false);
@@ -162,12 +190,12 @@ void R105Init()
         }
         SceAtSetEnable(0x17, true);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         EmReadSearch(GetEmIdFromList(0x64), NULL, 0);
         EvtMgr.EvtReadMram("event/evd/r105s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
     } else {
         setEnemy();
-        if (!RSF_CK(pG->room_no, 11)) {
+        if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
             SceExec(SCE_TASK_ANY, (void*)openTermTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
@@ -187,9 +215,9 @@ void R105Main()
     cEmDoor* door;
 
     getRoomEtcDoor(1, &door, 1);
-    if (Flg_ck(pG->item_flag, 2) && !RMF_CK(1)) {
-        RMF_ON(1);
-        if (!RSF_CK(pG->room_no, 1) || !RSF_CK(pG->room_no, 2)) {
+    if (Flg_ck(pG->item_flag, 2) && !RMF_CK(RMF_EVENT_READY)) {
+        RMF_ON(RMF_EVENT_READY);
+        if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE) || !RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
             SceAtSetEnable(8, true);
             SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
             if (door) {
@@ -240,10 +268,10 @@ static void openBox(int item)
 
 static void itemTask()
 {
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_TAKEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 12);
+    RSF_ON(pG->room_no, RSF_ITEM_TAKEN);
     SceEventStart(true);
     cModel* item = SceAtItemModelPtr(0x8E);
     if (item) {
@@ -451,7 +479,7 @@ static void puzzleOpen()
         if (puzzle->count > 90) {
             deleteDoor();
             SceAtSetEnable(6, false);
-            RSF_ON(pG->room_no, 0);
+            RSF_ON(pG->room_no, RSF_PUZZLE_SOLVED);
             pWork->step_sub++;
         }
         break;
@@ -550,8 +578,8 @@ static void copyRot(Mtx dst, Mtx src)
 static void eventTask()
 {
     SceEventStart(false);
-    if (!RSF_CK(pG->room_no, 1)) {
-        RSF_ON(pG->room_no, 1);
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
+        RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
         SndRoomStrStop(0);
         EvtMgr.EvtReadExec("event/evd/r105s00.evd", 0, 0x10);
         EvtMgr.EvtPosSet(5847.85f, 6344.18f, 2087.89f, -0.78303f);
@@ -562,8 +590,8 @@ static void eventTask()
     } else {
         cEmDoor* door;
 
-        RSF_ON(pG->room_no, 2);
-        RMF_OFF(4);
+        RSF_ON(pG->room_no, RSF_EVENT_S10_DONE);
+        RMF_OFF(RMF_BGM_ON);
         SndRoomStrStop(0);
         EvtMgr.EvtReadExec("event/evd/r105s10.evd", 0, 0);
         EvtMgr.EvtPosSet(12251.7f, 6343.68f, 4464.2f, 0.76757f);
@@ -575,7 +603,7 @@ static void eventTask()
     }
     SYS_OFF(SYSTEM_FLAG_15);
     SceEventEnd(0);
-    if (!RSF_CK(pG->room_no, 11)) {
+    if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
         SceSetChapterEnd((CHAPTER_NO)1, -1);
         setOpenTerm();
     }
@@ -584,14 +612,14 @@ static void eventTask()
 
 static void openTermTask()
 {
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_TERM_OPENED);
     OpeSetOpenTerm((OpeMdtNo)5, 0, 6630.0f, 6344.0f, 2664.0f, -0.58f);
     SceExit();
 }
 
 static void setOpenTerm()
 {
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_TERM_OPENED);
     OpeSetOpenTerm((OpeMdtNo)5, 0, 6630.0f, 6344.0f, 2664.0f, -0.58f);
 }
 
@@ -612,25 +640,25 @@ static void setEnemy()
 
 static void bgmTask()
 {
-    RMF_OFF(4);
+    RMF_OFF(RMF_BGM_ON);
     for (;;) {
         if (SceCkFindPL(NULL) == 1) {
-            RMF_ON(3);
+            RMF_ON(RMF_FOUND);
         } else {
-            RMF_OFF(3);
+            RMF_OFF(RMF_FOUND);
         }
         if (STA_CK(STATUS_FLAG_13)) {
-            RMF_OFF(3);
+            RMF_OFF(RMF_FOUND);
         }
-        if (RMF_CK(3)) {
-            if (!RMF_CK(4)) {
-                RMF_ON(4);
+        if (RMF_CK(RMF_FOUND)) {
+            if (!RMF_CK(RMF_BGM_ON)) {
+                RMF_ON(RMF_BGM_ON);
                 SndStrReq(0, 2, 0x80000003, 0, 0, 0.0f);
                 SceSleep(30);
             }
         } else {
-            if (RMF_CK(4)) {
-                RMF_OFF(4);
+            if (RMF_CK(RMF_BGM_ON)) {
+                RMF_OFF(RMF_BGM_ON);
                 SndStrReq(0, 2, 4, 600, 0, 0.0f);
                 SceSleep(30);
             }
@@ -680,7 +708,7 @@ void Evt_R105S10_Func(Event* evt, u32 no)
 /* The player lifts the lid again. */
 static void cesspitUpTask()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_LID_LIFTED);
     cObj* obj = SmdGetObjPtr(0x30);
     SndCall(6, 0x5F, &obj->pos, 0, 0, NULL);
     float speed = 0.06981317f;
@@ -716,7 +744,7 @@ static void cesspitDownTask()
     SndCall(6, 0x5D, &stay->pos, 0, 0, NULL);
     stay->be_flag &= ~BE_TRANS;
     SceAtSetEnable(0x11, true);
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_LID_FALLEN);
     float speed = 0.0f;
     do {
         lid->parts->ang.z += speed;
@@ -729,7 +757,7 @@ static void cesspitDownTask()
     } while (1);
     SndCall(6, 0x5E, &lid->pos, 0, 0, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 0x11, 0, 0, NULL, NULL);
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_LID_FALLEN);
     lid->parts->ang.z -= 0.06981317f;
     SceSleep(1);
     lid->parts->ang.z -= 0.02617994f;
@@ -746,16 +774,16 @@ void r105_checkCesspit0()
 {
     SCE_AT_DATA* at = SceAtPtr(0x8D);
 
-    while (!RSF_CK(pG->room_no, 4)) {
-        if (!RSF_CK(pG->room_no, 5) && SceAtItemFindFlgCk(0x8D) == 1) {
-            RSF_ON(pG->room_no, 5);
+    while (!RSF_CK(pG->room_no, RSF_LID_FALLEN)) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtItemFindFlgCk(0x8D) == 1) {
+            RSF_ON(pG->room_no, RSF_ITEM_DIRTY);
             setDirtyItem(at);
         }
         SceSleep(1);
     }
     ((SCE_AT_DATA_ITEM_EX*)&at->item)->se_no = 0x5B;
     SceAtSetEnable(0x11, true);
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         SceAtSetEnable(0x8D, false);
     }
     SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)cesspitUpTask, NULL, 1);
@@ -768,9 +796,9 @@ void r105_checkCesspit1()
 {
     SCE_AT_DATA* at = SceAtPtr(0x8D);
 
-    while (!RSF_CK(pG->room_no, 3)) {
-        if (!RSF_CK(pG->room_no, 5)) {
-            if (!RMF_CK(5)) {
+    while (!RSF_CK(pG->room_no, RSF_LID_LIFTED)) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
+            if (!RMF_CK(RMF_CESSPIT_ITEM_FOUND)) {
                 cEmItem* item = (cEmItem*)SceAtPtr(0x8D)->item.model;
 
                 if (item && item->ckStatus() == 3) {
@@ -778,12 +806,12 @@ void r105_checkCesspit1()
                 }
                 if (SceAtItemFindFlgCk(0x8D) == 1) {
                     SceAtSetEnable(12, false);
-                    RMF_ON(5);
+                    RMF_ON(RMF_CESSPIT_ITEM_FOUND);
                 }
-            } else if (!RMF_CK(6)) {
+            } else if (!RMF_CK(RMF_CESSPIT_ITEM_TAKEN)) {
                 if (SceAtItemFlgCk(0x8D) == 1) {
                     SceAtSetEnable(12, true);
-                    RMF_ON(6);
+                    RMF_ON(RMF_CESSPIT_ITEM_TAKEN);
                 }
             }
         }
@@ -795,7 +823,7 @@ void r105_checkCesspit1()
     if (SceAtItemFlgCk(0x8D) == 1) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         at->item.flag |= 0x10;
         at->item.model->pos.y += 10.0f;
         SceAtSetEnable(0x8D, true);
@@ -809,8 +837,8 @@ void r105_checkCesspit2()
     SCE_AT_DATA* at = SceAtPtr(0x8D);
 
     for (;;) {
-        if (!RSF_CK(pG->room_no, 5) && SceAtItemFindFlgCk(0x8D) == 1) {
-            RSF_ON(pG->room_no, 5);
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtItemFindFlgCk(0x8D) == 1) {
+            RSF_ON(pG->room_no, RSF_ITEM_DIRTY);
             setDirtyItem(at);
             break;
         }
@@ -825,18 +853,18 @@ static void cesspitTask()
 
     SceAtSetEnable(0x9B, true);
     SmdGetObjPtr(0x30)->be_flag |= BE_MOVE;
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_LID_FALLEN)) {
         SceExec(SCE_TASK_ANY, (void*)cesspitDownTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)r105_checkCesspit0, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x8D, true);
     } else {
         SmdGetObjPtr(0x31)->be_flag &= ~BE_TRANS;
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_LID_LIFTED)) {
             SmdGetObjPtr(0x30)->parts->ang.z = 0.69f;
             SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)cesspitUpTask, NULL, 1);
             SceAtSetEnable(9, false);
-            if (RSF_CK(pG->room_no, 5)) {
+            if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
                 SceAtSetEnable(0x8D, true);
                 SceAtSetEnable(0x8D, false);
                 SceAtSetEnable(0x11, true);
@@ -856,7 +884,7 @@ static void cesspitTask()
         }
     }
     SceSleep(1);
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         setDirtyItem(at);
     }
     SceExit();

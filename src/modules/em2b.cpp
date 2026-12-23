@@ -23,6 +23,7 @@
 #include "foot_shadow.h"
 #include "game.h"
 #include "geometry.h"
+#include "giant_room.h"
 #include "light.h"
 #include "math.h"
 #include "motion.h"
@@ -1918,28 +1919,28 @@ static void Em2b_R1_0B(cEm2b* em)
                     if (wk->house_point->param0 == 0) {
                         switch (wk->house_point->kind) {
                         case 0:
-                            RMF_ON(0);
-                            RMF_ON(3);
+                            RMF_ON(RMF_BREAK_HUT_0);
+                            RMF_ON(RMF_CRACK_HUT_0);
                             break;
                         case 1:
-                            RMF_ON(1);
-                            RMF_ON(4);
+                            RMF_ON(RMF_BREAK_HUT_1);
+                            RMF_ON(RMF_CRACK_HUT_1);
                             break;
                         case 2:
-                            RMF_ON(2);
-                            RMF_ON(5);
+                            RMF_ON(RMF_BREAK_HUT_2);
+                            RMF_ON(RMF_CRACK_HUT_2);
                             break;
                         }
                     } else {
                         switch (wk->house_point->kind) {
                         case 0:
-                            RMF_ON(0);
+                            RMF_ON(RMF_BREAK_HUT_0);
                             break;
                         case 1:
-                            RMF_ON(1);
+                            RMF_ON(RMF_BREAK_HUT_1);
                             break;
                         case 2:
-                            RMF_ON(2);
+                            RMF_ON(RMF_BREAK_HUT_2);
                             break;
                         }
                     }
@@ -2007,28 +2008,28 @@ static void Em2b_R1_0B(cEm2b* em)
                     if (wk->house_point->param0 == 0) {
                         switch (wk->house_point->kind) {
                         case 0:
-                            RMF_ON(0);
-                            RMF_ON(3);
+                            RMF_ON(RMF_BREAK_HUT_0);
+                            RMF_ON(RMF_CRACK_HUT_0);
                             break;
                         case 1:
-                            RMF_ON(1);
-                            RMF_ON(4);
+                            RMF_ON(RMF_BREAK_HUT_1);
+                            RMF_ON(RMF_CRACK_HUT_1);
                             break;
                         case 2:
-                            RMF_ON(2);
-                            RMF_ON(5);
+                            RMF_ON(RMF_BREAK_HUT_2);
+                            RMF_ON(RMF_CRACK_HUT_2);
                             break;
                         }
                     } else {
                         switch (wk->house_point->kind) {
                         case 0:
-                            RMF_ON(0);
+                            RMF_ON(RMF_BREAK_HUT_0);
                             break;
                         case 1:
-                            RMF_ON(1);
+                            RMF_ON(RMF_BREAK_HUT_1);
                             break;
                         case 2:
-                            RMF_ON(2);
+                            RMF_ON(RMF_BREAK_HUT_2);
                             break;
                         }
                     }
@@ -2059,13 +2060,13 @@ static void Em2b_R1_0B(cEm2b* em)
             if (wk->house_point) {
                 switch (wk->house_point->kind) {
                 case 0:
-                    RMF_ON(3);
+                    RMF_ON(RMF_CRACK_HUT_0);
                     break;
                 case 1:
-                    RMF_ON(4);
+                    RMF_ON(RMF_CRACK_HUT_1);
                     break;
                 case 2:
-                    RMF_ON(5);
+                    RMF_ON(RMF_CRACK_HUT_2);
                     break;
                 }
                 wk->house_point->param0 = 1;
@@ -3078,7 +3079,7 @@ static void Em2b_R1_16(cEm2b* em)
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionSetCore(em, &em->motion, EmMotion(em, 230), EmMotion(em, 231), 0, 1, 0);
         MotionMove(em, NULL);
-        if (!(pG->room_flag[0] & 0x80000000)) {
+        if (!(pG->room_flag[0] & 0x80000000)) { /* RMF_LID_OPEN */
             em->r_no[2] = 4;
             break;
         }
@@ -3167,7 +3168,7 @@ static void Em2bPlYaguraFall(cPlayer* pl)
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         if (pl->work1) {
             pl->work1--;
-            Flg_on(pG->room_flag, 2);
+            Flg_on(pG->room_flag, RMF_AT_WIRE);
         }
         if (pl->work0) {
             pl->work0--;
@@ -5240,28 +5241,28 @@ static int Em2bTreeHitHouse(cEm2b* em)
             if (emi->param0 == 0) {
                 switch (emi->kind) {
                 case 0:
-                    RMF_ON(0);
-                    RMF_ON(3);
+                    RMF_ON(RMF_BREAK_HUT_0);
+                    RMF_ON(RMF_CRACK_HUT_0);
                     break;
                 case 1:
-                    RMF_ON(1);
-                    RMF_ON(4);
+                    RMF_ON(RMF_BREAK_HUT_1);
+                    RMF_ON(RMF_CRACK_HUT_1);
                     break;
                 case 2:
-                    RMF_ON(2);
-                    RMF_ON(5);
+                    RMF_ON(RMF_BREAK_HUT_2);
+                    RMF_ON(RMF_CRACK_HUT_2);
                     break;
                 }
             } else {
                 switch (emi->kind) {
                 case 0:
-                    RMF_ON(0);
+                    RMF_ON(RMF_BREAK_HUT_0);
                     break;
                 case 1:
-                    RMF_ON(1);
+                    RMF_ON(RMF_BREAK_HUT_1);
                     break;
                 case 2:
-                    RMF_ON(2);
+                    RMF_ON(RMF_BREAK_HUT_2);
                     break;
                 }
             }
@@ -5298,28 +5299,28 @@ static void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
             if (emi->param0 == 0) {
                 switch (emi->kind) {
                 case 0:
-                    RMF_ON(0);
-                    RMF_ON(3);
+                    RMF_ON(RMF_BREAK_HUT_0);
+                    RMF_ON(RMF_CRACK_HUT_0);
                     break;
                 case 1:
-                    RMF_ON(1);
-                    RMF_ON(4);
+                    RMF_ON(RMF_BREAK_HUT_1);
+                    RMF_ON(RMF_CRACK_HUT_1);
                     break;
                 case 2:
-                    RMF_ON(2);
-                    RMF_ON(5);
+                    RMF_ON(RMF_BREAK_HUT_2);
+                    RMF_ON(RMF_CRACK_HUT_2);
                     break;
                 }
             } else {
                 switch (emi->kind) {
                 case 0:
-                    RMF_ON(0);
+                    RMF_ON(RMF_BREAK_HUT_0);
                     break;
                 case 1:
-                    RMF_ON(1);
+                    RMF_ON(RMF_BREAK_HUT_1);
                     break;
                 case 2:
-                    RMF_ON(2);
+                    RMF_ON(RMF_BREAK_HUT_2);
                     break;
                 }
             }
@@ -5328,19 +5329,19 @@ static void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
         if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->param0 == 0) {
             switch (emi->kind) {
             case 0:
-                RMF_ON(2);
+                RMF_ON(RMF_BREAK_DOOR_0);
                 emi->param0 = 3;
                 break;
             case 1:
-                RMF_ON(3);
+                RMF_ON(RMF_BREAK_DOOR_1);
                 emi->param0 = 3;
                 break;
             case 2:
-                RMF_ON(0);
+                RMF_ON(RMF_BREAK_WALL_0);
                 emi->param0 = 3;
                 break;
             case 3:
-                RMF_ON(1);
+                RMF_ON(RMF_BREAK_WALL_1);
                 emi->param0 = 3;
                 break;
             }
@@ -5408,22 +5409,22 @@ static void Em2bHouseRush(cEm2b* em)
         switch (emi->kind) {
         case 0:
             if (wk->stop_count >= 3) {
-                RMF_ON(2);
+                RMF_ON(RMF_BREAK_DOOR_0);
                 emi->param0 = 3;
             }
             break;
         case 1:
             if (wk->stop_count >= 3) {
-                RMF_ON(3);
+                RMF_ON(RMF_BREAK_DOOR_1);
                 emi->param0 = 3;
             }
             break;
         case 2:
-            RMF_ON(0);
+            RMF_ON(RMF_BREAK_WALL_0);
             emi->param0 = 3;
             break;
         case 3:
-            RMF_ON(1);
+            RMF_ON(RMF_BREAK_WALL_1);
             emi->param0 = 3;
             break;
         }
@@ -5460,11 +5461,11 @@ static void Em2bHouseBreak(cEm2b* em, Vec* pos, float r)
         case 1:
             break;
         case 2:
-            RMF_ON(0);
+            RMF_ON(RMF_BREAK_WALL_0);
             emi->param0 = 3;
             break;
         case 3:
-            RMF_ON(1);
+            RMF_ON(RMF_BREAK_WALL_1);
             emi->param0 = 3;
             break;
         }
@@ -5494,28 +5495,28 @@ static void Em2bPlHouseBreak(cPlayer* pl)
             if (emi->param0 == 0) {
                 switch (emi->kind) {
                 case 0:
-                    RMF_ON(0);
-                    RMF_ON(3);
+                    RMF_ON(RMF_BREAK_HUT_0);
+                    RMF_ON(RMF_CRACK_HUT_0);
                     break;
                 case 1:
-                    RMF_ON(1);
-                    RMF_ON(4);
+                    RMF_ON(RMF_BREAK_HUT_1);
+                    RMF_ON(RMF_CRACK_HUT_1);
                     break;
                 case 2:
-                    RMF_ON(2);
-                    RMF_ON(5);
+                    RMF_ON(RMF_BREAK_HUT_2);
+                    RMF_ON(RMF_CRACK_HUT_2);
                     break;
                 }
             } else {
                 switch (emi->kind) {
                 case 0:
-                    RMF_ON(0);
+                    RMF_ON(RMF_BREAK_HUT_0);
                     break;
                 case 1:
-                    RMF_ON(1);
+                    RMF_ON(RMF_BREAK_HUT_1);
                     break;
                 case 2:
-                    RMF_ON(2);
+                    RMF_ON(RMF_BREAK_HUT_2);
                     break;
                 }
             }
@@ -5524,19 +5525,19 @@ static void Em2bPlHouseBreak(cPlayer* pl)
         if ((pG->room_no == 0x11E || pG->room_no == 0x50A) && emi->param0 == 0) {
             switch (emi->kind) {
             case 0:
-                RMF_ON(2);
+                RMF_ON(RMF_BREAK_DOOR_0);
                 emi->param0 = 3;
                 break;
             case 1:
-                RMF_ON(3);
+                RMF_ON(RMF_BREAK_DOOR_1);
                 emi->param0 = 3;
                 break;
             case 2:
-                RMF_ON(0);
+                RMF_ON(RMF_BREAK_WALL_0);
                 emi->param0 = 3;
                 break;
             case 3:
-                RMF_ON(1);
+                RMF_ON(RMF_BREAK_WALL_1);
                 emi->param0 = 3;
                 break;
             }
@@ -5895,7 +5896,7 @@ static int Em2bAttackCk(cEm2b* em)
         if (pSUB) {
             rush = 0;
         }
-        if (pG->room_no == 0x224 && !Flg_ck(pG->room_flag, 3)) {
+        if (pG->room_no == 0x224 && !Flg_ck(pG->room_flag, RMF_ONE_GIANT_LEFT)) {
             rush = 0;
         }
         if (pG->room_no == 0x50A) {
@@ -6646,7 +6647,7 @@ int cEm2b::ckR224Drop()
     if (dist > 8000.0f * 8000.0f) {
         return 0;
     }
-    if ((int)pG->room_flag[0] >= 0) {
+    if ((int)pG->room_flag[0] >= 0) { /* not RMF_LID_OPEN */
         return 0;
     }
     if (dist > 5000.0f * 5000.0f) {

@@ -1,3 +1,4 @@
+/* Room 226: the giant statue (obj_robo) that runs after the player through the passage and over the bridge */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -47,6 +48,43 @@
 #define KEY_BUTTON_A 0x400000
 #define KEY_BUTTON_B 0x800000
 #define STR_NONE 0xFFFFFFFF
+
+/* What the game remembers of this room. */
+enum R226_SAVE_FLAG {
+    RSF_ROBO_STARTED = 2,
+    RSF_PASSAGE_DONE = 3,
+    RSF_BRIDGE_STARTED = 5,
+    RSF_WALL_OPEN_0 = 7,
+    RSF_WALL_OPEN_1 = 8,
+    RSF_ROBO_SEEN = 10,
+    RSF_EM_AE_SET = 11,
+    RSF_BRIDGE_DONE = 13,
+    RSF_DOOR_OPEN = 14,
+    RSF_EM_C3_SET = 15,
+    RSF_EM_AA_SET = 16,
+    RSF_SAVED = 17,
+    RSF_EM_B3_SET = 18,
+    RSF_EM_B5_SET = 19,
+    RSF_LAST_EM_SET = 20
+};
+
+/* What holds until the player leaves. */
+enum R226_ROOM_FLAG {
+    RMF_BUTTON_TIME = 2,
+    RMF_BUTTON_PRESSED = 3,
+    RMF_LAST_PILLAR = 4,
+    RMF_PILLAR_8_FALLS = 5,
+    RMF_PILLAR_10_FALLS = 7,
+    RMF_PILLAR_13_FALLS = 10,
+    RMF_PILLAR_14_FALLS = 11,
+    RMF_JUMP_TIME = 30,              /* the player is at the end of the bridge */
+    RMF_JUMP_MISSED = 31,
+    RMF_PL_FALLEN = 33,
+    RMF_DIE_STARTED = 34,
+    RMF_BGM_ON = 35,
+    RMF_AT_DOOR = 36,
+    RMF_ON_PIECE = 65                /* the player stands on it, one for each of the six pieces of the bridge */
+};
 
 struct R226_WORK {
     int field_0x00;                  /* 0x00 */
@@ -135,7 +173,7 @@ void R226Init()
     EmReadSearch(GetEmIdFromList(0xB9), NULL, 0);
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)SceElevator, &elevator_leave, 1);
     SceAtSetActColor(0, (SCEAT_ACT_COL)1);
-    if ((!SYS_CK(SYSTEM_FLAG_0C) || !RSF_CK(pG->room_no, 17)) && !SYS_CK(SYSTEM_FLAG_17)) {
+    if ((!SYS_CK(SYSTEM_FLAG_0C) || !RSF_CK(pG->room_no, RSF_SAVED)) && !SYS_CK(SYSTEM_FLAG_17)) {
         if (pG->room_no_old == 0x225) {
             SceExec(SCE_TASK_ANY, (void*)SceElevator, &elevator_arrive, 0, SCE_PRIORITY_2, NULL);
         }
@@ -157,7 +195,7 @@ void R226Init()
     pWork->eat[2] = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 5);
     pWork->eat[3] = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 3);
     SmdSetTrans(0x47, 0);
-    if (!RSF_CK(pG->room_no, 13)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_DONE)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)startRobo, NULL, 1);
         SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)waitDoor, NULL, 1);
         SceAtSetEnable(0x11, false);
@@ -191,7 +229,7 @@ void R226Init()
             door->be_flag &= ~BE_TRANS;
         }
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_WALL_OPEN_0)) {
         SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)pullLever, NULL, 1);
         cObj* wall = SmdGetObjPtr(0x3D);
         if (wall) {
@@ -207,7 +245,7 @@ void R226Init()
         SceAtSetEnable(0x14, false);
         setSat(pWork->eat[1], true);
     }
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_WALL_OPEN_1)) {
         SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)pullLever, (void*)1, 1);
         cObj* wall = SmdGetObjPtr(0x3E);
         if (wall) {
@@ -228,7 +266,7 @@ void R226Init()
         }
         SceAtSetEnable(0x23, false);
     }
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         SceAtDataSet_exec(0x17, SCE_LEVEL_ANY, 0, (void*)ambush, NULL, 1);
         cObj* wall = SmdGetObjPtr(0x3D);
         if (wall) {
@@ -246,12 +284,12 @@ void R226Init()
         if (lever) {
             lever->setAng(lever->ang.x, lever->ang.y, -PI / 2);
         }
-    } else if (!RSF_CK(pG->room_no, 13)) {
+    } else if (!RSF_CK(pG->room_no, RSF_BRIDGE_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SndRoomStrStart(1, 0, true);
-        RMF_ON(35);
+        RMF_ON(RMF_BGM_ON);
     }
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_ROBO_SEEN)) {
         SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)lookRobo, NULL, 1);
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -263,39 +301,39 @@ void R226Init()
 
 void R226Main()
 {
-    if (RMF_CK(36) && !RSF_CK(pG->room_no, 14)) {
+    if (RMF_CK(RMF_AT_DOOR) && !RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         pWork->door_time++;
         if (pWork->door_time >= 600) {
             pWork->door_time = 0;
             SceExec(SCE_TASK_ANY, (void*)caughtTask, NULL, 4, SCE_PRIORITY_2, NULL);
         }
     }
-    if (RMF_CK(32) && !RMF_CK(34)) {
-        RMF_ON(34);
+    if (RMF_CK(RMF_PL_CRUSHED) && !RMF_CK(RMF_DIE_STARTED)) {
+        RMF_ON(RMF_DIE_STARTED);
         startDie(NULL, 0);
         return;
     }
-    if (RMF_CK(33) && !RMF_CK(34)) {
-        RMF_ON(34);
+    if (RMF_CK(RMF_PL_FALLEN) && !RMF_CK(RMF_DIE_STARTED)) {
+        RMF_ON(RMF_DIE_STARTED);
         startDie(NULL, 1);
         return;
     }
-    if (RSF_CK(pG->room_no, 20)) {
+    if (RSF_CK(pG->room_no, RSF_LAST_EM_SET)) {
         return;
     }
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         return;
     }
     if ((Flg_ck(pG->loop_flag, 7) || Flg_ck(pG->loop_flag, 8)) && SceCountEmAlive(0x10, 0x20) < 11) {
-        if (!RSF_CK(pG->room_no, 18)) {
+        if (!RSF_CK(pG->room_no, RSF_EM_B3_SET)) {
             pWork->em[3].setEm(0xB3, -1, false, true, true);
             pWork->em[3].setNoSuspend(false);
-            RSF_ON(pG->room_no, 18);
-        } else if (!RSF_CK(pG->room_no, 19)) {
+            RSF_ON(pG->room_no, RSF_EM_B3_SET);
+        } else if (!RSF_CK(pG->room_no, RSF_EM_B5_SET)) {
             pWork->em[5].setEm(0xB5, -1, false, true, true);
             pWork->em[5].setNoSuspend(false);
-            RSF_ON(pG->room_no, 19);
-            RSF_ON(pG->room_no, 20);
+            RSF_ON(pG->room_no, RSF_EM_B5_SET);
+            RSF_ON(pG->room_no, RSF_LAST_EM_SET);
         }
     }
 }
@@ -323,10 +361,10 @@ static void lookRobo()
     if (pPL->pl_flag & 0x100) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 10)) {
+    if (RSF_CK(pG->room_no, RSF_ROBO_SEEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_ROBO_SEEN);
     SceAtSetEnable(0x18, false);
     SceEventStart(true);
     robo->SetBeginEvent(0);
@@ -362,10 +400,10 @@ static void ambush()
 {
     cObjRobo* robo = pWork->robo;
 
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_AMBUSH_DONE);
     SceAtSetEnable(0x17, false);
     cObj* obj = SmdGetObjPtr(0x3D);
     if (obj) {
@@ -392,7 +430,7 @@ static void ambush()
         SceSleep(1);
     }
     SndRoomStrStart(1, 0, true);
-    RMF_ON(35);
+    RMF_ON(RMF_BGM_ON);
     obj = SmdGetObjPtr(0x3C);
     if (obj) {
         SndCall(6, 0, &obj->pos, 0, 0, NULL);
@@ -468,9 +506,9 @@ static void ambushEnd()
         SndStrReq(pWork->str, 8, 0, 0);
         pWork->str = STR_NONE;
     }
-    if (!RMF_CK(35)) {
+    if (!RMF_CK(RMF_BGM_ON)) {
         SndRoomStrStart(1, 0, true);
-        RMF_ON(35);
+        RMF_ON(RMF_BGM_ON);
     }
     cObj* obj = SmdGetObjPtr(0x3D);
     if (obj) {
@@ -523,7 +561,7 @@ static void pullLever(int no)
     int est;
 
     if (no == 0) {
-        flag = 7;
+        flag = RSF_WALL_OPEN_0;
         at = 0x12;
         lever_no = 0x3B;
         wall_no = 0x3D;
@@ -531,7 +569,7 @@ static void pullLever(int no)
         cut_wall = 8;
         est = 0x1E;
     } else {
-        flag = 8;
+        flag = RSF_WALL_OPEN_1;
         at = 0x13;
         lever_no = 0x3C;
         wall_no = 0x3E;
@@ -648,8 +686,8 @@ static void pullLeverEnd(int no)
         }
     }
     if (no == 0) {
-        if (!RSF_CK(pG->room_no, 15) && countEnemy() < 8) {
-            RSF_ON(pG->room_no, 15);
+        if (!RSF_CK(pG->room_no, RSF_EM_C3_SET) && countEnemy() < 8) {
+            RSF_ON(pG->room_no, RSF_EM_C3_SET);
             pWork->em[16].setEm(0xC3, -1, false, true, true);
             pWork->em[17].setEm(0xC4, -1, false, true, true);
             pWork->em[18].setEm(0xC5, -1, false, true, true);
@@ -658,8 +696,8 @@ static void pullLeverEnd(int no)
             pWork->em[18].setFlag(1);
         }
     } else {
-        if (!RSF_CK(pG->room_no, 11) && countEnemy() < 9) {
-            RSF_ON(pG->room_no, 11);
+        if (!RSF_CK(pG->room_no, RSF_EM_AE_SET) && countEnemy() < 9) {
+            RSF_ON(pG->room_no, RSF_EM_AE_SET);
             pWork->em[0].setEm(0xAE, -1, false, true, true);
             pWork->em[1].setEm(0xAF, -1, false, true, true);
             pWork->em[2].setEm(0xB0, -1, false, true, true);
@@ -667,8 +705,8 @@ static void pullLeverEnd(int no)
             pWork->em[1].setFlag(1);
             pWork->em[2].setFlag(1);
         }
-        if (!RSF_CK(pG->room_no, 16) && countEnemy() < 6) {
-            RSF_ON(pG->room_no, 16);
+        if (!RSF_CK(pG->room_no, RSF_EM_AA_SET) && countEnemy() < 6) {
+            RSF_ON(pG->room_no, RSF_EM_AA_SET);
             pWork->em[19].setEm(0xAA, -1, false, true, true);
             pWork->em[20].setEm(0xAB, -1, false, true, true);
             pWork->em[21].setEm(0xAC, -1, false, true, true);
@@ -688,10 +726,10 @@ static void startRobo()
     cObjRobo* robo = pWork->robo;
     ROBO_WORK* wk = &robo->wk;
 
-    if (!RSF_CK(pG->room_no, 7) || !RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_WALL_OPEN_0) || !RSF_CK(pG->room_no, RSF_WALL_OPEN_1)) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ROBO_STARTED)) {
         SceExit();
     }
     cPlayer* pl = pPL;
@@ -699,9 +737,9 @@ static void startRobo()
     pPL->pos.y = 1000.0f;
     pPL->pos.z = -16430.0f;
     pl->ang.y = -PI / 2;
-    RSF_ON(pG->room_no, 17);
+    RSF_ON(pG->room_no, RSF_SAVED);
     GameSave.save(pSaveData, -1);
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_ROBO_STARTED);
     SceAtSetEnable(5, false);
     SceEventStart(false);
     SceDestroyEm(0x10, 0x20);
@@ -738,10 +776,10 @@ static void passageEnd()
     cObjRobo* robo = pWork->robo;
     ROBO_WORK* wk = &robo->wk;
 
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_PASSAGE_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_PASSAGE_DONE);
     SceEventStart(false);
     pPL->beginEvent(0);
     pPL->setNoSuspend(1);
@@ -770,10 +808,10 @@ static void passageEnd()
 /* As soon as the door to the bridge is open, the statue comes again. */
 static void waitDoor()
 {
-    if (RSF_CK(pG->room_no, 14)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 14);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     SceAtSetEnable(0x22, false);
     cEmDoor* door;
     getRoomEtcDoor(10, &door, 1);
@@ -828,10 +866,10 @@ static void bridgeTask()
     cObjRobo* robo = pWork->robo;
     ROBO_WORK* wk = &robo->wk;
 
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_BRIDGE_STARTED)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_BRIDGE_STARTED);
     SceAtSetEnable(0xF, false);
     SceEventStart(false);
     robo->SetBeginEvent(0);
@@ -941,7 +979,7 @@ static void bgmTask()
 {
     int play = 0;
 
-    while (!RSF_CK(pG->room_no, 2)) {
+    while (!RSF_CK(pG->room_no, RSF_ROBO_STARTED)) {
         if (SceCkFindPL(NULL) == true) {
             if (play == 0) {
                 SndRoomStrStart(1, 0, true);
@@ -986,11 +1024,11 @@ static void passageMove(cPlayer* pl)
         pl->r_no[2] = 2;
     case 2:
         setPassageCam(pl, 1.0f);
-        checkPillar(robo, 8, -3000.0f, 5, 1);
-        checkPillar(robo, 13, -3000.0f, 10, 2);
-        checkPillar(robo, 10, -3000.0f, 7, 0);
-        checkPillar(robo, 14, -4500.0f, 11, 0);
-        if (!RMF_CK(2)) {
+        checkPillar(robo, 8, -3000.0f, RMF_PILLAR_8_FALLS, 1);
+        checkPillar(robo, 13, -3000.0f, RMF_PILLAR_13_FALLS, 2);
+        checkPillar(robo, 10, -3000.0f, RMF_PILLAR_10_FALLS, 0);
+        checkPillar(robo, 14, -4500.0f, RMF_PILLAR_14_FALLS, 0);
+        if (!RMF_CK(RMF_BUTTON_TIME)) {
             ButtonCount(&pWork->run_power, &pWork->run_level_old, &pWork->run_level, &pWork->run_wait, 10, 5, 3, 5, DataAdr(pG->room_data, 44), seq);
             ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
@@ -1018,8 +1056,8 @@ static void passageMove(cPlayer* pl)
                 break;
             }
             if (push) {
-                RMF_OFF(2);
-                RMF_ON(3);
+                RMF_OFF(RMF_BUTTON_TIME);
+                RMF_ON(RMF_BUTTON_PRESSED);
                 pl->r_no[2] = 3;
                 break;
             }
@@ -1035,8 +1073,8 @@ static void passageMove(cPlayer* pl)
         setPassageCam(pl, 1.0f);
         pl->dmg_info.time = 120;
         if (MotionMove(pl, NULL)) {
-            RMF_OFF(3);
-            if (RMF_CK(4)) {
+            RMF_OFF(RMF_BUTTON_PRESSED);
+            if (RMF_CK(RMF_LAST_PILLAR)) {
                 pl->r_no[2] = 5;
                 SceExec(SCE_TASK_ANY, (void*)passageEnd, robo, 0, SCE_PRIORITY_2, NULL);
                 EndPlDamage();
@@ -1057,8 +1095,14 @@ static void bridgeMove(cPlayer* pl)
         DataAdr(pG->room_data, 45), DataAdr(pG->room_data, 46), DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 48),
         DataAdr(pG->room_data, 49), DataAdr(pG->room_data, 50), DataAdr(pG->room_data, 51), DataAdr(pG->room_data, 52)
     };
-    u32 break_flag[6] = { 24, 25, 26, 27, 28, 29 };
-    u32 stand_flag[6] = { 65, 66, 67, 68, 69, 70 };
+    u32 fallen_flag[6] = {
+        RMF_BRIDGE_FALLEN, RMF_BRIDGE_FALLEN + 1, RMF_BRIDGE_FALLEN + 2,
+        RMF_BRIDGE_FALLEN + 3, RMF_BRIDGE_FALLEN + 4, RMF_BRIDGE_FALLEN + 5
+    };
+    u32 stand_flag[6] = {
+        RMF_ON_PIECE, RMF_ON_PIECE + 1, RMF_ON_PIECE + 2,
+        RMF_ON_PIECE + 3, RMF_ON_PIECE + 4, RMF_ON_PIECE + 5
+    };
     int num = 6;
 
     switch (pl->r_no[2]) {
@@ -1082,14 +1126,14 @@ static void bridgeMove(cPlayer* pl)
         pl->r_no[2] = 2;
     case 2:
         setBridgeCam(pl, 1.0f);
-        if (RMF_CK(31)) {
-            RMF_ON(33);
-        } else if (RMF_CK(30)) {
+        if (RMF_CK(RMF_JUMP_MISSED)) {
+            RMF_ON(RMF_PL_FALLEN);
+        } else if (RMF_CK(RMF_JUMP_TIME)) {
             ActBtn.set((ACTION_TYPE)0xC, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
             if (((Key.trg & KEY_BUTTON_A) && (Key.on & KEY_BUTTON_B)) || ((Key.on & KEY_BUTTON_A) && (Key.trg & KEY_BUTTON_B))) {
                 SndCall(1, 0x43, &pl->pos, 0, 0, NULL);
-                RMF_OFF(2);
-                RMF_ON(3);
+                RMF_OFF(RMF_BUTTON_TIME);
+                RMF_ON(RMF_BUTTON_PRESSED);
                 pl->r_no[2] = 3;
                 break;
             }
@@ -1098,8 +1142,8 @@ static void bridgeMove(cPlayer* pl)
             ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         for (int i = 0; i < num; i++) {
-            if (RMF_CK(break_flag[i]) && RMF_CK(stand_flag[i])) {
-                RMF_ON(33);
+            if (RMF_CK(fallen_flag[i]) && RMF_CK(stand_flag[i])) {
+                RMF_ON(RMF_PL_FALLEN);
             }
         }
         MotionMove(pl, NULL);
@@ -1167,8 +1211,8 @@ static void bridgeMove(cPlayer* pl)
     case 6:
         pl->dmg_info.time = 130;
         if (MotionMove(pl, NULL)) {
-            RMF_OFF(3);
-            RSF_ON(pG->room_no, 13);
+            RMF_OFF(RMF_BUTTON_PRESSED);
+            RSF_ON(pG->room_no, RSF_BRIDGE_DONE);
             pPL->be_flag |= BE_FOOT_SHADOW;
             pl->r_no[2] = 8;
             SceAtSetEnable(0x16, true);
@@ -1286,7 +1330,7 @@ static void setBridgeCam(cPlayer* pl, float rate)
     Vec target;
 
     run_cam.fovy = bridge_cam_fovy;
-    if (RMF_CK(18)) {
+    if (RMF_CK(RMF_BRIDGE_BREAKS)) {
         pWork->cam_pos.x += bridge_cam_pos_speed.x;
         pWork->cam_pos.y += bridge_cam_pos_speed.y;
         pWork->cam_pos.z += bridge_cam_pos_speed.z;
@@ -1376,7 +1420,7 @@ static void pillarTask(int no)
     int time = 0;
     int alive = 1;
     if (no == 14) {
-        RMF_ON(4);
+        RMF_ON(RMF_LAST_PILLAR);
     }
     if (no >= 8 && no <= 11) {
         MotionSetCore(pillar, &pillar->motion, (void*)DataAdr(pG->room_data, 64), NULL, 0, 1, 0);
@@ -1390,25 +1434,25 @@ static void pillarTask(int no)
         time++;
         if (time >= fall_time[index]) {
             SndCall(6, 11, &pillar->pos, 0, 0, NULL);
-            RMF_OFF(2);
+            RMF_OFF(RMF_BUTTON_TIME);
             pillar->be_flag &= ~BE_TRANS;
             break;
         }
         if (alive == 1 && time >= fall_time[index] * 90 / 100) {
             alive = 0;
-            RMF_ON(32);
+            RMF_ON(RMF_PL_CRUSHED);
         }
-        if (RMF_CK(2) && alive == 1 && time >= fall_time[index] * 80 / 100) {
+        if (RMF_CK(RMF_BUTTON_TIME) && alive == 1 && time >= fall_time[index] * 80 / 100) {
             if (pPL->pos.x > pillar->pos.x + -3000.0f - time * robo_speed) {
                 alive = 0;
-                RMF_ON(32);
+                RMF_ON(RMF_PL_CRUSHED);
             }
         }
-        if (RMF_CK(3)) {
+        if (RMF_CK(RMF_BUTTON_PRESSED)) {
             alive = 0;
         }
         if (alive == 1 && pl->pos.x < pillar->pos.x - 8000.0f) {
-            RMF_ON(2);
+            RMF_ON(RMF_BUTTON_TIME);
         }
         SceSleep(1);
     }

@@ -1,3 +1,4 @@
+/* Room 104: groups of enemies that come again, those that patrol, and the event with the button at the first visit */
 #include "new.h"
 #include "noname.h"
 #include "fade_white.h"
@@ -27,6 +28,38 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R104_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 1,
+    RSF_SCENE_DONE = 14,
+    RSF_RESERVE_SET = 15,
+    RSF_DOOR_OPEN_0 = 16,
+    RSF_DOOR_OPEN_1 = 17,
+    RSF_DOOR_OPEN_2 = 18,
+    RSF_LID_OPEN_0 = 19,
+    RSF_LID_OPEN_1 = 20,
+    RSF_EVENT_S10_DONE = 21,
+    RSF_EVENT_S20_DONE = 22,
+    RSF_LEFT = 23,
+    RSF_RESET_END_0 = 24,            /* the first of the four groups does not come any more */
+    RSF_RESET_END_1 = 25,
+    RSF_RESET_END_2 = 26,
+    RSF_RESET_END_3 = 27,
+    RSF_EM_F8_SET = 29,
+    RSF_EM_F2_SET = 30
+};
+
+/* What holds until the player leaves. */
+enum R104_ROOM_FLAG {
+    RMF_BUTTON_PRESSED = 0,
+    RMF_RESET_SET_0 = 1,             /* the first of the four groups is there */
+    RMF_RESET_SET_1 = 2,
+    RMF_RESET_SET_2 = 3,
+    RMF_RESET_SET_3 = 4,
+    RMF_BUTTON_KIND = 5,             /* which of the two buttons has to be pressed */
+    RMF_EVENT_S00_CANCELLED = 8      /* the player has skipped the scene */
+};
 
 /* Three enemies that come back when all of them are dead */
 struct EM_RESET_DATA {
@@ -88,10 +121,10 @@ struct R104_WORK {
 static R104_WORK* pWork;
 
 EM_RESET_DATA em_reset_data[4] = {
-    { { 0xD9, 0xDA, 0xDB }, 2, 3, 4, 1, 24 },
-    { { 0xDC, 0xDD, 0xDE }, 5, 6, 7, 2, 25 },
-    { { 0xDF, 0xE0, 0xE1 }, 8, 9, 10, 3, 26 },
-    { { 0xE2, 0xE3, 0xE4 }, 11, 12, 13, 4, 27 }
+    { { 0xD9, 0xDA, 0xDB }, 2, 3, 4, RMF_RESET_SET_0, RSF_RESET_END_0 },
+    { { 0xDC, 0xDD, 0xDE }, 5, 6, 7, RMF_RESET_SET_1, RSF_RESET_END_1 },
+    { { 0xDF, 0xE0, 0xE1 }, 8, 9, 10, RMF_RESET_SET_2, RSF_RESET_END_2 },
+    { { 0xE2, 0xE3, 0xE4 }, 11, 12, 13, RMF_RESET_SET_3, RSF_RESET_END_3 }
 };
 EM_PATROL_DATA em_patrol_data[6] = {
     { 0xF0, { 16350.0f, 70.0f, -4050.0f }, 0 },
@@ -140,20 +173,20 @@ void R104Init()
     EvtMgr.SetFunc("evt_r104s00_func", (u32)Evt_R104S00_Func);
     EvtMgr.SetFunc("evt_r104s01_func", (u32)Evt_R104S01_Func);
     if (DebugTrg(1) == 1) {
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     }
     EmReadSearch(0x13, NULL, 0);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)event00Task, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)patrolTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 21)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
         SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)event10Task, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 22)) {
-        if (RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S20_DONE)) {
+        if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
             EvtMgr.EvtReadMram("event/evd/r104s20.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         }
         SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)event20Task, NULL, 1);
@@ -169,26 +202,26 @@ void R104Init()
         SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lockTask, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 14)) {
+    if (!RSF_CK(pG->room_no, RSF_SCENE_DONE)) {
         SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 15)) {
+    if (!RSF_CK(pG->room_no, RSF_RESERVE_SET)) {
         SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)reserveTask, NULL, 1);
     }
-    SceSetItemEvent(11, 0x84, 16, 7, (void*)openDoorTask, (void*)setOpenedDoor, (void*)0, false);
-    SceSetItemEvent(12, 0x8E, 17, 8, (void*)openDoorTask, (void*)setOpenedDoor, (void*)1, false);
-    SceSetItemEvent(13, 0x89, 18, 9, (void*)openDoorTask, (void*)setOpenedDoor, (void*)2, false);
-    SceSetItemEvent(15, 0x8F, 19, 10, (void*)openLidTask, (void*)setOpenedLid, (void*)0, false);
-    SceSetItemEvent(16, 0x90, 20, 11, (void*)openLidTask, (void*)setOpenedLid, (void*)1, false);
+    SceSetItemEvent(11, 0x84, RSF_DOOR_OPEN_0, 7, (void*)openDoorTask, (void*)setOpenedDoor, (void*)0, false);
+    SceSetItemEvent(12, 0x8E, RSF_DOOR_OPEN_1, 8, (void*)openDoorTask, (void*)setOpenedDoor, (void*)1, false);
+    SceSetItemEvent(13, 0x89, RSF_DOOR_OPEN_2, 9, (void*)openDoorTask, (void*)setOpenedDoor, (void*)2, false);
+    SceSetItemEvent(15, 0x8F, RSF_LID_OPEN_0, 10, (void*)openLidTask, (void*)setOpenedLid, (void*)0, false);
+    SceSetItemEvent(16, 0x90, RSF_LID_OPEN_1, 11, (void*)openLidTask, (void*)setOpenedLid, (void*)1, false);
     pWork->bgm_task = SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 23)) {
+    if (!RSF_CK(pG->room_no, RSF_LEFT)) {
         SceAtSetDoorFunc(0, (void*)exitFunc, NULL);
     }
 }
 
 void R104Main()
 {
-    if (RSF_CK(pG->room_no, 22)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S20_DONE)) {
         if (Flg_ck(pG->loop_flag, 0)) {
             pWork->em.setTrans(true);
             pWork->em.setMove(true);
@@ -207,8 +240,9 @@ static void bgmTask()
     }
     SndRoomStrStart(1, 3, true);
     for (;;) {
-        if (RSF_CK(pG->room_no, 24) && RSF_CK(pG->room_no, 25) && RSF_CK(pG->room_no, 26) && RSF_CK(pG->room_no, 27) &&
-            RSF_CK(pG->room_no, 15) && RSF_CK(pG->room_no, 29) && RSF_CK(pG->room_no, 30)) {
+        if (RSF_CK(pG->room_no, RSF_RESET_END_0) && RSF_CK(pG->room_no, RSF_RESET_END_1) &&
+            RSF_CK(pG->room_no, RSF_RESET_END_2) && RSF_CK(pG->room_no, RSF_RESET_END_3) &&
+            RSF_CK(pG->room_no, RSF_RESERVE_SET) && RSF_CK(pG->room_no, RSF_EM_F8_SET) && RSF_CK(pG->room_no, RSF_EM_F2_SET)) {
             break;
         }
         SceSleep(1);
@@ -222,7 +256,7 @@ static void bgmTask()
 
 static void reserveTask()
 {
-    RSF_ON(pG->room_no, 15);
+    RSF_ON(pG->room_no, RSF_RESERVE_SET);
     pG->em_list[0xFC].flag |= 1;
     pG->em_list[0xFD].flag |= 1;
     setEm(0xFC, -1, false, true, true);
@@ -357,7 +391,7 @@ void cPatrol104::move()
     if (!on) {
         return;
     }
-    if (RSF_CK(pG->room_no, 15)) {
+    if (RSF_CK(pG->room_no, RSF_RESERVE_SET)) {
         if (mode == 1) {
             em.destroy();
             return;
@@ -408,7 +442,7 @@ static void sceneEnd()
 
 static void sceneTask()
 {
-    RSF_ON(pG->room_no, 14);
+    RSF_ON(pG->room_no, RSF_SCENE_DONE);
     if (SceCkFindPL(NULL) == 1) {
         SceExit();
     }
@@ -563,7 +597,7 @@ static void emTask()
     }
     for (;;) {
         SceSleep(1);
-        if (!RSF_CK(pG->room_no, 15)) {
+        if (!RSF_CK(pG->room_no, RSF_RESERVE_SET)) {
             continue;
         }
         u32 num = SceCountEmAlive(0x10, 0x20);
@@ -573,15 +607,15 @@ static void emTask()
             RSF_ON(pG->room_no, 6);
             RSF_ON(pG->room_no, 7);
         }
-        if (!RSF_CK(pG->room_no, 29) && SceAtHitCheck(0x15) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_EM_F8_SET) && SceAtHitCheck(0x15) == 1) {
             EmFarDeleteNoWrap(7, 0);
-            RSF_ON(pG->room_no, 29);
+            RSF_ON(pG->room_no, RSF_EM_F8_SET);
             setEm(0xF8, -1, false, true, true);
             setEm(0xF9, -1, false, true, true);
             continue;
         }
-        if (!RSF_CK(pG->room_no, 30) && num < 8 && (SceAtHitCheck(0x16) == 1 || SceAtHitCheck(0x17) == 1)) {
-            RSF_ON(pG->room_no, 30);
+        if (!RSF_CK(pG->room_no, RSF_EM_F2_SET) && num < 8 && (SceAtHitCheck(0x16) == 1 || SceAtHitCheck(0x17) == 1)) {
+            RSF_ON(pG->room_no, RSF_EM_F2_SET);
             setEm(0xF2, -1, false, true, true);
             setEm(0xFE, -1, false, true, true);
             continue;
@@ -600,7 +634,7 @@ static void event20Task()
     }
     SndRoomStrStop(3);
     SceKill(pWork->bgm_task);
-    RSF_ON(pG->room_no, 22);
+    RSF_ON(pG->room_no, RSF_EVENT_S20_DONE);
     EvtMgr.EvtReadExec("event/evd/r104s20.evd", 0, 0);
     FadeOut(1, 0);
     cEm* em = setEm(0x5E, -1, false, true, true);
@@ -619,19 +653,19 @@ static void event10Task()
         SceSleep(1);
     }
     SCF_ON(SCENARIO_FLAG_31);
-    RSF_ON(pG->room_no, 21);
+    RSF_ON(pG->room_no, RSF_EVENT_S10_DONE);
     EvtMgr.EvtReadExec("event/evd/r104s10.evd", 0, 0);
     SceExit();
 }
 
 static void event00Task()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     /* which of the two buttons has to be pressed */
     if (Rnd() & 0x80) {
-        RMF_ON(5);
+        RMF_ON(RMF_BUTTON_KIND);
     } else {
-        RMF_OFF(5);
+        RMF_OFF(RMF_BUTTON_KIND);
     }
     bool skip = SYS_CK(SYSTEM_FLAG_19) != 0;
     if (SYS_CK(SYSTEM_FLAG_19) == 0) {
@@ -645,9 +679,9 @@ static void event00Task()
         }
         EvtMgr.DivEvent(true);
         if (EvtMgr.EvtReadExec("event/evd/r104s00.evd", 0, 0x20) &&
-            (!RMF_CK(8) || EvtMgr.EvtReadExec("event/evd/r104s00c.evd", 0, 0x20))) {
+            (!RMF_CK(RMF_EVENT_S00_CANCELLED) || EvtMgr.EvtReadExec("event/evd/r104s00c.evd", 0, 0x20))) {
             SYS_ON(SYSTEM_FLAG_15);
-            if (RMF_CK(0)) {
+            if (RMF_CK(RMF_BUTTON_PRESSED)) {
                 EvtMgr.EvtReadExec("event/evd/r104s01.evd", 0, 0x20);
             } else {
                 SYS_OFF(SYSTEM_FLAG_19);
@@ -687,20 +721,20 @@ static void event00Task()
 
 static void actBtnFunc()
 {
-    RMF_ON(0);
+    RMF_ON(RMF_BUTTON_PRESSED);
 }
 
 static void exitFunc()
 {
     SndBgmTblSet(0x104, 1);
-    RSF_ON(pG->room_no, 23);
+    RSF_ON(pG->room_no, RSF_LEFT);
 }
 
 static void Evt_R104S00_Func(Event* evt, u32 no)
 {
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        if (RMF_CK(8)) {
+        if (RMF_CK(RMF_EVENT_S00_CANCELLED)) {
             EvtCancelCut(evt, 30);
         }
         break;
@@ -717,9 +751,9 @@ static void Evt_R104S00_Func(Event* evt, u32 no)
         case 30:
             evt->CancelNoSet();
             SPF_OFF(STOP_FLAG_17);
-            if (!RMF_CK(0)) {
+            if (!RMF_CK(RMF_BUTTON_PRESSED)) {
                 evt->ActBtnInit();
-                if (!RMF_CK(5)) {
+                if (!RMF_CK(RMF_BUTTON_KIND)) {
                     ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4,
                                ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
@@ -736,7 +770,7 @@ static void Evt_R104S00_Func(Event* evt, u32 no)
         break;
     case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
-            RMF_ON(8);
+            RMF_ON(RMF_EVENT_S00_CANCELLED);
         }
         break;
     }

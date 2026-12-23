@@ -1,3 +1,4 @@
+/* Room 120: no place: plays the opening films and goes on to r100 */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"

@@ -4071,7 +4071,7 @@ static void Em2c_R1_21(cEm2c* em)
         wk->timer = 10;
         wk->atk_hit = 0;
         em->em_flag &= ~4;
-        Flg_on(pG->room_flag, 1);
+        Flg_on(pG->room_flag, RMF_BOSS_STRUCK);
         em->r_no[2]++;
     case 5:
         em->be_flag |= BE_TRANS;
@@ -4382,7 +4382,7 @@ static void Em2c_R1_24(cEm2c* em)
         wk->atk_hit = 0;
         em->em_flag &= ~4;
         em->em_flag |= 0x40000000;
-        pG->room_flag[0] |= 0x40000000;
+        pG->room_flag[0] |= 0x40000000; /* RMF_BOSS_STRUCK */
         em->r_no[2]++;
     case 5:
         em->be_flag |= BE_TRANS;

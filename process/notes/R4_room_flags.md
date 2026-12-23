@@ -7,12 +7,12 @@ At the head of the file, behind the `#include` lines and before the `RNNN_WORK` 
     /* What the game remembers of this room. */
     enum R102_SAVE_FLAG {
         RSF_LID_OPEN = 0,
-        RSF_EVENT_00_DONE = 1,           /* a comment only where the name does not say it */
+        RSF_EVENT_S00_DONE = 1           /* a comment only where the name does not say it */
     };
 
     /* What holds until the player leaves. */
     enum R102_ROOM_FLAG {
-        RMF_BGM_ON = 0,
+        RMF_BGM_ON = 0
     };
 
 - Every line has its number, in ascending order. A flag without a clear meaning is not in the enum and stays a number in the code.
@@ -24,6 +24,7 @@ At the head of the file, behind the `#include` lines and before the `RNNN_WORK` 
 - Set and never tested: name it when the place that sets it is clear.
 - Flags given as an argument (`SceEventStart`'s cancel flag, tables `flag_no[i]`, `event->flag_no`) get the name too.
 - Same flag in two files: the enum goes to the header of the unit that owns the thing (`obj_robo.h`), both files include it.
+  Done so: `giant_room.h` (r119, r11e, r50a: what em2b and em_rock break), `em2b.h` (r224), `em2c.h` (r221), `pl_luis.h` (r11c).
   A single test from a second file: a header `include/rNNN.h` with the enum only.
 - First line of the file, before the `#include` lines: `/* Room 102: what it is, from what the code does there. */`. One or two lines, no guess.
 - The bytes cannot change (constants), so a landing is quick; still never an edit that is not a constant or a comment.

@@ -1,3 +1,4 @@
+/* Room 11a: a way with enemies that come one after the other */
 #include "new.h"
 #include "at_eff_info.h"
 #include "atari.h"
@@ -12,6 +13,14 @@
 #include "player.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R11A_SAVE_FLAG {
+    RSF_EM_16_SET = 0,
+    RSF_EM_18_SET = 1,
+    RSF_EM_1C_SET = 2,
+    RSF_EM_1D_SET = 3
+};
 
 struct R11A_WORK {
 };
@@ -50,20 +59,20 @@ static void setEmTask()
     for (;;) {
         if ((u32)SceCountEmAlive(0x10, 0x20) < 9) {
             if (Flg_ck(pG->loop_flag, 1)) {
-                if (RSF_CK(pG->room_no, 0) == 0) {
-                    RSF_ON(pG->room_no, 0);
+                if (RSF_CK(pG->room_no, RSF_EM_16_SET) == 0) {
+                    RSF_ON(pG->room_no, RSF_EM_16_SET);
                     setEm(0x16, -1, false, true, true);
-                } else if (RSF_CK(pG->room_no, 1) == 0) {
-                    RSF_ON(pG->room_no, 1);
+                } else if (RSF_CK(pG->room_no, RSF_EM_18_SET) == 0) {
+                    RSF_ON(pG->room_no, RSF_EM_18_SET);
                     setEm(0x18, -1, false, true, true);
                 }
             }
             if (Flg_ck(pG->loop_flag, 0)) {
-                if (RSF_CK(pG->room_no, 2) == 0) {
-                    RSF_ON(pG->room_no, 2);
+                if (RSF_CK(pG->room_no, RSF_EM_1C_SET) == 0) {
+                    RSF_ON(pG->room_no, RSF_EM_1C_SET);
                     setEm(0x1C, -1, false, true, true);
-                } else if (RSF_CK(pG->room_no, 3) == 0) {
-                    RSF_ON(pG->room_no, 3);
+                } else if (RSF_CK(pG->room_no, RSF_EM_1D_SET) == 0) {
+                    RSF_ON(pG->room_no, RSF_EM_1D_SET);
                     setEm(0x1D, -1, false, true, true);
                 }
             }

@@ -1,3 +1,4 @@
+/* Room 206: Ashley chained to the wall: the shots that free her, and her way out while the player protects her */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -36,6 +37,25 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "vu0vec.h"
+
+/* What the game remembers of this room. */
+enum R206_SAVE_FLAG {
+    RSF_ASHLEY_AWAY = 0,             /* she has gone through the door */
+    RSF_SHACKLE_BROKEN_0 = 1,
+    RSF_SHACKLE_BROKEN_1 = 2,
+    RSF_SHACKLE_BROKEN_2 = 3,
+    RSF_EVENT_S20_DONE = 4,
+    RSF_EVENT_S00_DONE = 5,
+    RSF_CALL_DONE = 6,
+    RSF_TERM_OPENED = 7,
+    RSF_BOX_OPEN = 8,
+    RSF_PLAYER_CHANGED = 9           /* Leon plays again */
+};
+
+/* What holds until the player leaves. */
+enum R206_ROOM_FLAG {
+    RMF_EM_DEAD = 0
+};
 
 enum { R206_EM_NUM = 14, R206_TAR_NUM = 5 };
 
@@ -122,11 +142,11 @@ static Vec wait_pos = { 5250.0f, 0.0f, -19342.0f };
 void R206Init()
 {
     pWork = (R206_WORK*)mem_calloc(sizeof(R206_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(9, 0x80, 8, 10, (void*)boxFirst, (void*)boxOpen, NULL, false);
+    SceSetItemEvent(9, 0x80, RSF_BOX_OPEN, 10, (void*)boxFirst, (void*)boxOpen, NULL, false);
     SceAtPtr(9)->act_type = 1;
     EmReadSearch(GetEmIdFromList(0x60), NULL, 0);
     SceAtSetEnable(0xB, false);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_ASHLEY_AWAY)) {
         Vec pos = { 0.0f, 0.0f, 900.0f };
 
         SubCharInit(1, pos, -3.14f);
@@ -135,12 +155,12 @@ void R206Init()
     } else {
         shackleSet();
     }
-    if (RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S20_DONE) && !RSF_CK(pG->room_no, RSF_PLAYER_CHANGED)) {
         FadeOut(1, 0);
         SceExec(SCE_TASK_ANY, (void*)changePlayer, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (pG->room_no_old == 0x20D && !RSF_CK(pG->room_no, 4)) {
-        RSF_ON(pG->room_no, 4);
+    if (pG->room_no_old == 0x20D && !RSF_CK(pG->room_no, RSF_EVENT_S20_DONE)) {
+        RSF_ON(pG->room_no, RSF_EVENT_S20_DONE);
         SceExec(SCE_TASK_ANY, (void*)event20Task, NULL, 0, SCE_PRIORITY_2, NULL);
         SCF_ON(SCENARIO_FLAG_23);
         STA_ON(STATUS_FLAG_65);
@@ -150,17 +170,17 @@ void R206Init()
     EvtMgr.SetFunc("evt_r206s20_func", (u32)Evt_R206S20_Func);
     SmdSetTrans(8, 0);
     SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)mesEnd, NULL, 1);
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S20_DONE)) {
         SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)mesDoor, NULL, 1);
     }
-    if (RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S20_DONE)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)mesShackle, NULL, 1);
         SmdSetTrans(0xC, 0);
         SmdSetTrans(0xD, 0);
         SmdSetTrans(0xE, 0);
         SceExec(SCE_TASK_ANY, (void*)keyAtOff, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_CALL_DONE)) {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)ashleyCall, NULL, 1);
     }
     TexRenderInit(&pWork->tex_render, 0, (RTX_REPTYPE)2);
@@ -198,7 +218,7 @@ inline void fadeInHold(u32 no, u32 time)
 /* Leon plays again: he takes over what Ashley has found. */
 static void changePlayer()
 {
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_PLAYER_CHANGED);
     pG->money += pG->other_money;
     pG->other_money = 0;
     if (ItemMgr.takeOver()) {
@@ -220,7 +240,7 @@ static void changePlayer()
 
 static void openTerm()
 {
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_TERM_OPENED);
     OpeSetOpenTerm((OpeMdtNo)0x10, 0, 0.0f, 0.0f, 0.0f, 0.0f);
 }
 
@@ -435,21 +455,21 @@ static void ashleyTask()
     cEmHit* body1;
 
     SCF_ON(SCENARIO_FLAG_18);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_0)) {
         hit0 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos0, &hit_ang, 0);
         shackle0->be_flag |= BE_MOVE;
         YarareInitCube(hit0, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
         shackle0->be_flag &= ~BE_TRANS;
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_1)) {
         hit1 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos1, &hit_ang, 0);
         shackle1->be_flag |= BE_MOVE;
         YarareInitCube(hit1, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
         shackle1->be_flag &= ~BE_TRANS;
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_2)) {
         hit2 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos2, &hit_ang, 0);
         shackle2->be_flag |= BE_MOVE;
         YarareInitCube(hit2, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
@@ -461,8 +481,8 @@ static void ashleyTask()
     body1 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pSUB->pos, &hit_ang, 1);
     YarareInitCube(body1, 0.0f, body1_y, body1_z, body1_w, body1_h, body1_d, 0, 1);
     SceSleep(1);
-    if (!RSF_CK(pG->room_no, 5)) {
-        RSF_ON(pG->room_no, 5);
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
+        RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
         event00();
     }
     shackleSet();
@@ -479,7 +499,7 @@ static void ashleyTask()
         pWork->voice_wait--;
         if (pWork->voice_wait == 0) {
             pWork->voice_wait = (u32)(fRand0_1() * 60.0f) + 60;
-            if (RSF_CK(pG->room_no, 6)) {
+            if (RSF_CK(pG->room_no, RSF_CALL_DONE)) {
                 pWork->voice_num++;
             }
             if (pWork->voice_num > 8) {
@@ -494,20 +514,20 @@ static void ashleyTask()
         int new_num;
         u32 cut_num;
 
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_0)) {
             old_num++;
         }
-        if (RSF_CK(pG->room_no, 2)) {
+        if (RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_1)) {
             old_num++;
         }
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_2)) {
             old_num++;
         }
         new_num = 0;
         cut_num = 0;
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_0)) {
             if (hit0->ckStatus() == 1) {
-                RSF_ON(pG->room_no, 1);
+                RSF_ON(pG->room_no, RSF_SHACKLE_BROKEN_0);
                 EstSet(NULL, 0xFFFFFFFF, &hit_pos0, &hit_ang, 1, 0, 0, 0, NULL, NULL);
                 shackle0->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
@@ -523,9 +543,9 @@ static void ashleyTask()
         } else {
             cut_num++;
         }
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_1)) {
             if (hit1->ckStatus() == 1) {
-                RSF_ON(pG->room_no, 2);
+                RSF_ON(pG->room_no, RSF_SHACKLE_BROKEN_1);
                 EstSet(NULL, 0xFFFFFFFF, &hit_pos1, &hit_ang, 1, 0, 0, 0, NULL, NULL);
                 shackle1->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
@@ -541,9 +561,9 @@ static void ashleyTask()
         } else {
             cut_num++;
         }
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_2)) {
             if (hit2->ckStatus() == 1) {
-                RSF_ON(pG->room_no, 3);
+                RSF_ON(pG->room_no, RSF_SHACKLE_BROKEN_2);
                 EstSet(NULL, 0xFFFFFFFF, &hit_pos2, &hit_ang, 1, 0, 0, 0, NULL, NULL);
                 shackle2->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
@@ -559,7 +579,7 @@ static void ashleyTask()
         } else {
             cut_num++;
         }
-        if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 2)) {
+        if (RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_0) && RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_1)) {
             if (pWork->free_time == 0) {
                 pSUB->cModel::motionSet(DataAdr(pG->room_data, 37), 0, 0, 1, 0);
                 pWork->free_motion_time = (u32)MotionGetMaxFrame(&pSUB->motion);
@@ -572,7 +592,7 @@ static void ashleyTask()
         }
         if (pG->sub_costume != 2 && (isAshleyHit() == 1 || body0->ckStatus() == 1 || body1->ckStatus() == 1)) {
             pG->sub_life = -1;
-            if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 2)) {
+            if (RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_0) && RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_1)) {
                 pSUB->cModel::motionSet(DataAdr(pG->room_data, 46), 0, 0, 1, 0);
             } else {
                 pSUB->cModel::motionSet(DataAdr(pG->room_data, 36), 0, 0, 1, 0);
@@ -594,7 +614,7 @@ static void ashleyTask()
         pSUB->setPos(pos);
     }
     SceAtSetEnable(8, false);
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_CALL_DONE);
     pSUB->dmg_info.clear();
     SubCharMoveTo(0.0f, 0.0f, -2000.0f, 193.0f, 1);
     pWork->em[0].setEm(0x60, -1, true, true, true);
@@ -608,8 +628,8 @@ static void ashleyTask()
     while (countEnemy()) {
         SceSleep(1);
     }
-    if (!RMF_CK(0)) {
-        RMF_ON(0);
+    if (!RMF_CK(RMF_EM_DEAD)) {
+        RMF_ON(RMF_EM_DEAD);
     }
     SetSubAux(ashleyLook, NULL);
     SceSleep(1);
@@ -786,7 +806,7 @@ static void ashleyTask()
     SCF_ON(SCENARIO_FLAG_44);
     PlSelect(1);
     SceAtExecute(0);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_ASHLEY_AWAY);
     SceEventEnd(0);
     SceExit();
 }
@@ -902,7 +922,7 @@ static void ashleyCallEnd()
     if (pSUB) {
         pSUB->setNoSuspend(0);
     }
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_CALL_DONE);
     SceExit();
 }
 

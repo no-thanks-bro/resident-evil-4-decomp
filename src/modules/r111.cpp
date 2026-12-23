@@ -1,3 +1,4 @@
+/* Room 111: the village (r101) later, in a thunderstorm */
 #include "new.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -17,6 +18,19 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R111_SAVE_FLAG {
+    RSF_EM_A1_SET = 0,
+    RSF_EM_A6_SET = 1,
+    RSF_AREA_0_EM_SET = 2,           /* both of the first area have come */
+    RSF_EM_A7_SET = 3
+};
+
+/* What holds until the player leaves. */
+enum R111_ROOM_FLAG {
+    RMF_SMD_HIDDEN = 0               /* what stands in the way of two cameras */
+};
 
 struct R111_WORK {
     u8 field_0x00[0x1C];              /* 0x00 */
@@ -62,13 +76,13 @@ void R111Init()
 void R111Main()
 {
     if ((u32) (CamCtrl.CurrentCameraNo() - 0xD) < 2) {
-        if (!RMF_CK(0)) {
-            RMF_ON(0);
+        if (!RMF_CK(RMF_SMD_HIDDEN)) {
+            RMF_ON(RMF_SMD_HIDDEN);
             SmdSetTrans(0x1E, 0);
         }
     } else {
-        if (RMF_CK(0)) {
-            RMF_OFF(0);
+        if (RMF_CK(RMF_SMD_HIDDEN)) {
+            RMF_OFF(RMF_SMD_HIDDEN);
             SmdSetTrans(0x1E, 1);
         }
     }
@@ -78,19 +92,19 @@ void R111EmSet()
 {
     SceSleep(2);
     for (;;) {
-        if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->loop_flag, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_EM_A7_SET) && Flg_ck(pG->loop_flag, 1)) {
             if (SceCountEmAlive(0x10, 0x20) < 5) {
-                RSF_ON(pG->room_no, 3);
+                RSF_ON(pG->room_no, RSF_EM_A7_SET);
                 EmSetFromList2(0xA7, 1);
             }
         }
-        if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->loop_flag, 0) && (SceCountEmAlive(0x10, 0x20) < 5)) {
-            if (!RSF_CK(pG->room_no, 0)) {
-                RSF_ON(pG->room_no, 0);
+        if (!RSF_CK(pG->room_no, RSF_AREA_0_EM_SET) && Flg_ck(pG->loop_flag, 0) && (SceCountEmAlive(0x10, 0x20) < 5)) {
+            if (!RSF_CK(pG->room_no, RSF_EM_A1_SET)) {
+                RSF_ON(pG->room_no, RSF_EM_A1_SET);
                 EmSetFromList2(0xA1, 1);
-            } else if (!RSF_CK(pG->room_no, 1)) {
-                RSF_ON(pG->room_no, 1);
-                RSF_ON(pG->room_no, 2);
+            } else if (!RSF_CK(pG->room_no, RSF_EM_A6_SET)) {
+                RSF_ON(pG->room_no, RSF_EM_A6_SET);
+                RSF_ON(pG->room_no, RSF_AREA_0_EM_SET);
                 EmSetFromList2(0xA6, 1);
             }
         }

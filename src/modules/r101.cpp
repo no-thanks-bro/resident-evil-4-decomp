@@ -1,3 +1,4 @@
+/* Room 101: the village: the fight until the bell rings */
 #include "noname.h"
 #include "new.h"
 #include "filter.h"
@@ -39,6 +40,31 @@
 #include "sscrn.h"
 #include "st1.h"
 #include "sub.h"
+
+/* What the game remembers of this room. */
+enum R101_SAVE_FLAG {
+    RSF_GATE_EM_SET_0 = 0,           /* they came through the first gate */
+    RSF_GATE_EM_SET_1 = 1,
+    RSF_REINFORCED = 2,
+    RSF_GATE_EM_SET = 3,
+    RSF_BINOCULAR_DONE = 5,
+    RSF_FIGHT_STARTED = 6,
+    RSF_FIGHT_END = 7,
+    RSF_HOUSE_ENTERED = 8,           /* the man with the saw has come */
+    RSF_RETURN_EM_SET = 9,           /* the ones for a later visit */
+    RSF_TERM_OPENED = 10,
+    RSF_AMBUSH_SET = 11,
+    RSF_EM_1B_SET = 12,
+    RSF_EM_1A_SET = 13,
+    RSF_GATE_EM_IN = 15
+};
+
+/* What holds until the player leaves. */
+enum R101_ROOM_FLAG {
+    RMF_BELL_DONE = 2,
+    RMF_BELL_STARTED = 3,
+    RMF_SMD_HIDDEN = 4               /* what stands in the way of two cameras */
+};
 
 struct R101_WORK {
     s8 em_num;                       /* 0x00: how many villagers have come so far */
@@ -82,7 +108,7 @@ void Evt_R101S30_Func(Event* evt, u32 no);
 /* The villagers go away: the fight counts as won, the doors open. */
 inline void setFightEnd()
 {
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_FIGHT_END);
     SCF_OFF(SCENARIO_FLAG_24);
     Flg_on(pG->door_flag, 0x1E);
     Flg_on(pG->door_flag, 0x22);
@@ -121,7 +147,7 @@ void R101Init()
     }
     if (getRoomEtcRack(0xF, &rack, 1)) {
         rack->setRange(2000.0f, 2000.0f, 0.0f, 2600.0f);
-        if (!RSF_CK(pG->room_no, 7)) {
+        if (!RSF_CK(pG->room_no, RSF_FIGHT_END)) {
             rack->em_flag |= 0x80000000;
         }
     }
@@ -131,7 +157,7 @@ void R101Init()
         rack->pos.z = 8925.0f;
         rack->setRange(2000.0f, 800.0f, 0.0f, 4400.0f);
     }
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_HOUSE_ENTERED)) {
         if (getRoomEtcLadder(5, &pWork->ladder[0], 1)) {
             pWork->ladder[0]->setOff();
         }
@@ -152,11 +178,11 @@ void R101Init()
     pos.y = 1550.0f;
     SndCall(6, 0x58, &pos, 0, 0, NULL);
     SceAtDataSet_exec(0x20, SCE_LEVEL_ANY, 0, (void*)bridgeTask, NULL, 1);
-    if (!RSF_CK(pG->room_no, 7)) {
-        if (!RSF_CK(pG->room_no, 11)) {
+    if (!RSF_CK(pG->room_no, RSF_FIGHT_END)) {
+        if (!RSF_CK(pG->room_no, RSF_AMBUSH_SET)) {
             SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
         }
-        if (!RSF_CK(pG->room_no, 6)) {
+        if (!RSF_CK(pG->room_no, RSF_FIGHT_STARTED)) {
             SceExec(SCE_TASK_ANY, (void*)findTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)talkTask, NULL, 1);
             EmReadSearch(0x26, NULL, 0);
@@ -166,7 +192,7 @@ void R101Init()
             SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)gateMes0, NULL, 1);
             SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)gateMes1, NULL, 1);
         }
-        if (!RSF_CK(pG->room_no, 8)) {
+        if (!RSF_CK(pG->room_no, RSF_HOUSE_ENTERED)) {
             EmReadSearch(0x15, NULL, 0);
             if (getRoomEtcWindow(0, &window, 1)) {
                 window->SetEnableDamage(false);
@@ -180,12 +206,12 @@ void R101Init()
         SceExec(SCE_TASK_ANY, (void*)torchTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceExec(SCE_TASK_ANY, (void*)rackTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        if (!RSF_CK(pG->room_no, 10)) {
+        if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
             SceExec(SCE_TASK_ANY, (void*)openTermTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (SCF_CK(SCENARIO_FLAG_0A)) {
-            if (!RSF_CK(pG->room_no, 9)) {
-                RSF_ON(pG->room_no, 9);
+            if (!RSF_CK(pG->room_no, RSF_RETURN_EM_SET)) {
+                RSF_ON(pG->room_no, RSF_RETURN_EM_SET);
                 pG->em_list[0x14].flag |= 1;
                 pG->em_list[0x15].flag |= 1;
                 pG->em_list[0x16].flag |= 1;
@@ -221,15 +247,15 @@ void R101Init()
 
 void R101Main()
 {
-    if (!RSF_CK(pG->room_no, 7)) {
-        if (!RSF_CK(pG->room_no, 12) && Flg_ck(pG->loop_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
-            RSF_ON(pG->room_no, 12);
+    if (!RSF_CK(pG->room_no, RSF_FIGHT_END)) {
+        if (!RSF_CK(pG->room_no, RSF_EM_1B_SET) && Flg_ck(pG->loop_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
+            RSF_ON(pG->room_no, RSF_EM_1B_SET);
             EmListSetAlive(0x1B, false);
             setEm(0x1B, -1, true, true, true);
             pWork->em_num++;
         }
-        if (!RSF_CK(pG->room_no, 13) && Flg_ck(pG->loop_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
-            RSF_ON(pG->room_no, 13);
+        if (!RSF_CK(pG->room_no, RSF_EM_1A_SET) && Flg_ck(pG->loop_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
+            RSF_ON(pG->room_no, RSF_EM_1A_SET);
             EmListSetAlive(0x1A, false);
             setEm(0x1A, -1, true, true, true);
             pWork->em_num++;
@@ -237,13 +263,13 @@ void R101Main()
     }
     int cam_no = CamCtrl.CurrentCameraNo();
     if (cam_no == 0x18 || cam_no == 0x1A) {
-        if (!RMF_CK(4)) {
-            RMF_ON(4);
+        if (!RMF_CK(RMF_SMD_HIDDEN)) {
+            RMF_ON(RMF_SMD_HIDDEN);
             SmdSetTrans(0x1E, 0);
         }
     } else {
-        if (RMF_CK(4)) {
-            RMF_OFF(4);
+        if (RMF_CK(RMF_SMD_HIDDEN)) {
+            RMF_OFF(RMF_SMD_HIDDEN);
             SmdSetTrans(0x1E, 1);
         }
     }
@@ -271,7 +297,7 @@ static void torchTask()
         } else {
             time = 0;
         }
-        if (RSF_CK(pG->room_no, 7)) {
+        if (RSF_CK(pG->room_no, RSF_FIGHT_END)) {
             break;
         }
         SceSleep(1);
@@ -299,42 +325,42 @@ static void fightTask()
     int time = 0;
     for (;;) {
         SceSleep(1);
-        if (RMF_CK(3)) {
+        if (RMF_CK(RMF_BELL_STARTED)) {
             continue;
         }
         int alive = SceCountEmAlive(0x10, 0x20);
-        if (!RSF_CK(pG->room_no, 3) && SceCountEmAlive(0x10, 0x20) < 5) {
-            RSF_ON(pG->room_no, 3);
+        if (!RSF_CK(pG->room_no, RSF_GATE_EM_SET) && SceCountEmAlive(0x10, 0x20) < 5) {
+            RSF_ON(pG->room_no, RSF_GATE_EM_SET);
             SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
             continue;
         }
-        if (RSF_CK(pG->room_no, 15) && !RSF_CK(pG->room_no, 2) && SceCountEmAlive(0x10, 0x20) < 5) {
-            RSF_ON(pG->room_no, 2);
+        if (RSF_CK(pG->room_no, RSF_GATE_EM_IN) && !RSF_CK(pG->room_no, RSF_REINFORCED) && SceCountEmAlive(0x10, 0x20) < 5) {
+            RSF_ON(pG->room_no, RSF_REINFORCED);
             SceExec(SCE_TASK_ANY, (void*)reinforceTask, NULL, 0, SCE_PRIORITY_2, NULL);
             continue;
         }
-        if (RSF_CK(pG->room_no, 7)) {
+        if (RSF_CK(pG->room_no, RSF_FIGHT_END)) {
             break;
         }
-        if (!RSF_CK(pG->room_no, 8)) {
+        if (!RSF_CK(pG->room_no, RSF_HOUSE_ENTERED)) {
             if (pWork->em_num - alive >= 15 || time > 11700) {
                 setFightEnd();
                 SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
-                RMF_ON(3);
+                RMF_ON(RMF_BELL_STARTED);
                 break;
             }
         } else {
             if (pWork->em_num - alive >= 18 || time > 13500) {
                 setFightEnd();
                 SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
-                RMF_ON(3);
+                RMF_ON(RMF_BELL_STARTED);
                 break;
             }
         }
         if (DebugTrg(0) == 1) {
             setFightEnd();
             SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
-            RMF_ON(3);
+            RMF_ON(RMF_BELL_STARTED);
             break;
         }
         if (!STA_CK(STATUS_FLAG_13)) {
@@ -393,7 +419,7 @@ static void bellTask()
     Vec ang;
 
     setFightEnd();
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_HOUSE_ENTERED)) {
         SceAtSetEnable(8, false);
         if (getRoomEtcRack(0xF, &rack, 1)) {
             rack->em_flag &= ~0x80000000;
@@ -411,7 +437,7 @@ static void bellTask()
     EvtMgr.EvtReadExec("event/evd/r101s30.evd", 0, 0);
     EvtMgr.EvtPosSet(98.1656f, 0.00183f, -1186.45f, -1.05297f);
     STA_OFF(STATUS_FLAG_73);
-    RMF_ON(2);
+    RMF_ON(RMF_BELL_DONE);
     SceEventEnd(0);
     SceAtDataReset(0);
     SceAtDataReset(2);
@@ -457,7 +483,7 @@ static void bellTask()
     EmListSetAlive(0x43, false);
     EmListSetAlive(0x45, false);
     EmListSetAlive(0x46, false);
-    if (RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_HOUSE_ENTERED)) {
         if (getRoomEtcLadder(5, &ladder, 1) && ladder->getStatus() == 4) {
             ladder->setStand();
         }
@@ -468,7 +494,7 @@ static void bellTask()
             ladder->setStand();
         }
     }
-    RMF_OFF(3);
+    RMF_OFF(RMF_BELL_STARTED);
     openTermTask();
     SceExit();
 }
@@ -487,7 +513,7 @@ static void saveTask()
 
 static void openTermTask()
 {
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_TERM_OPENED);
     OpeOwTypeSet(1);
     OpeSetOpenTerm((OpeMdtNo)2, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     SceExit();
@@ -502,7 +528,7 @@ static void doorTask()
         SceExit();
     }
     door->setNoSuspend(0);
-    while (!RSF_CK(pG->room_no, 8) && !RSF_CK(pG->room_no, 7)) {
+    while (!RSF_CK(pG->room_no, RSF_HOUSE_ENTERED) && !RSF_CK(pG->room_no, RSF_FIGHT_END)) {
         door->setOpenLock(0);
         SceSleep(1);
     }
@@ -519,10 +545,10 @@ static void houseTask()
     cEmRack* rack;
     cEmWindow* window;
 
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_FIGHT_END)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_HOUSE_ENTERED);
     int dead = pWork->em_num - SceCountEmAlive(0x10, 0x20);
     SceAtSetEnable(8, false);
     SceEventStart(false);
@@ -572,7 +598,7 @@ static void houseTask()
     }
     Vec pos = { 2666.0f, 0.0f, -8495.0f };
     setPosAng(pPL, pos, -1.21f);
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_FIGHT_STARTED)) {
         startFight();
     }
     SndRoomStrStart(1, 3, true);
@@ -586,9 +612,9 @@ static void houseTask()
 /* Five more come from where the player is not. */
 static void reinforceTask()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_REINFORCED);
     if (SceAtHitCheck(0x1A) == 1 || SceAtHitCheck(0x17) == 1) {
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_GATE_EM_SET_0)) {
             setEm(0x28, -1, true, true, true);
             setEm(0x29, -1, true, true, true);
             setEm(0x2A, -1, true, true, true);
@@ -631,7 +657,7 @@ static void gateEnd(int group)
         pWork->group1[4]->setNoSuspend(false);
         pWork->em_num += 5;
     }
-    RSF_ON(pG->room_no, 15);
+    RSF_ON(pG->room_no, RSF_GATE_EM_IN);
     SceEventEnd(0);
     SceExit();
 }
@@ -639,22 +665,22 @@ static void gateEnd(int group)
 /* Five come through the gate that is farther away. */
 static void gateTask()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_GATE_EM_SET);
     if (pPL->pos.x > -3300.0f) {
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_GATE_EM_SET_0);
     } else {
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_GATE_EM_SET_1);
     }
     cPlayer* pl = pPL;
     while (pl->checkEvent() != 1) {
         SceSleep(1);
     }
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_FIGHT_END)) {
         SceExit();
     }
     SceEventStart(true);
     int group;
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_EM_SET_0)) {
         SndStrReq(1, 0x3E, 0x80000003, 0, 0, 0.0f);
         group = 0;
         pWork->group0[0]->setEm(0x28, -1, true, true, true);
@@ -744,7 +770,7 @@ static void findTask(int again)
     }
     switch (again) {
     case 0:
-        if (!RSF_CK(pG->room_no, 6)) {
+        if (!RSF_CK(pG->room_no, RSF_FIGHT_STARTED)) {
             startFight();
         }
         break;
@@ -768,19 +794,19 @@ static void musicTask()
 /* Three more, when the player leaves the place in the middle of the fight. */
 static void ambushTask()
 {
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_FIGHT_STARTED)) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_FIGHT_END)) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_HOUSE_ENTERED)) {
         SceExit();
     }
     if (SceCountEmAlive(0x10, 0x20) > 6) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_AMBUSH_SET);
     SceAtSetEnable(15, false);
     setEm(0x22, -1, true, true, true);
     setEm(0x23, -1, true, true, true);
@@ -791,7 +817,7 @@ static void ambushTask()
 
 static void startFight()
 {
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_FIGHT_STARTED);
     SCF_ON(SCENARIO_FLAG_24);
     Flg_off(pG->door_flag, 0x1E);
     Flg_off(pG->door_flag, 0x22);
@@ -819,8 +845,8 @@ static void rackTask()
 /* Looks at the village through the binoculars. */
 static void binocularTask()
 {
-    if (!RSF_CK(pG->room_no, 5)) {
-        RSF_ON(pG->room_no, 5);
+    if (!RSF_CK(pG->room_no, RSF_BINOCULAR_DONE)) {
+        RSF_ON(pG->room_no, RSF_BINOCULAR_DONE);
         SceEventStart(false);
         EvtMgr.EvtReadExec("event/evd/r101s00.evd", 0, 0);
         EvtMgr.EvtPosSet(-38485.9f, 0.0f, 10296.5f, 0.82747f);
@@ -861,7 +887,7 @@ static void talkTask()
     Vec pos = { -5356.0f, 1000.0f, 3250.0f };
     int old = -1;
 
-    while (!RSF_CK(pG->room_no, 6)) {
+    while (!RSF_CK(pG->room_no, RSF_FIGHT_STARTED)) {
         int no;
         do {
             no = voice[(u8)(Rnd() % 10)];

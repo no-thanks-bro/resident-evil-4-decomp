@@ -1,3 +1,5 @@
+/* Room 100: the road where the game begins: the car with the two policemen, the house with the first villager, the
+   bridge */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -37,6 +39,23 @@
 #include "se_at.h"
 #include "sscrn.h"
 #include "st1.h"
+
+/* What the game remembers of this room. */
+enum R100_SAVE_FLAG {
+    RSF_MAN_MET = 3,
+    RSF_HOUSE_LEFT = 4,              /* and somebody outside may have seen the player */
+    RSF_BRIDGE_BROKEN = 10,          /* the man is dead, the car and the truck have fallen */
+    RSF_HOUSE_SOUND_OFF = 12,
+    RSF_STARTED = 13,
+    RSF_BRIDGE_SEEN = 14,
+    RSF_MOVIE_DONE = 15
+};
+
+/* What holds until the player leaves. */
+enum R100_ROOM_FLAG {
+    RMF_HOUSE_DOOR_CLOSE = 0,
+    RMF_RADIO_END = 2
+};
 
 struct R100_WORK {
     TexRenderMng* tex_render;        /* 0x00 */
@@ -137,7 +156,7 @@ void R100Init()
     SmdGetObjPtr(0x44)->be_flag |= BE_TRANS;
     setTexBlend();
     SceAtSetEnable(1, false);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         EM_LIST list;
 
         list.id = 0x12;
@@ -203,7 +222,7 @@ void R100Init()
     }
     pWork->truck->be_flag |= BE_FOOT_SHADOW;
     obj->setNoSuspend(0);
-    if (RSF_CK(pG->room_no, 10)) {
+    if (RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         setCarFallen();
         setLateEnemies();
         SceAtSetEnable(1, true);
@@ -241,14 +260,14 @@ void R100Init()
         obj->setNoSuspend(0);
     }
     SceAtSetEnable(10, false);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         if (pWork->man && pWork->man != errEm) {
             SceExecLinkEmDead(pWork->man, 20, (void*)manDeadTask, pWork->man, 0);
         }
     } else {
         setEnemies();
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_MAN_MET)) {
         SceAtSetEnable(10, true);
         SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)houseTask, NULL, 2);
     } else {
@@ -271,7 +290,7 @@ void R100Init()
     SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)doorMes, NULL, 1);
     SceAtSetEnable(11, false);
     SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)policeTask2, NULL, 1);
-    if (RSF_CK(pG->room_no, 10)) {
+    if (RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         SceAtSetEnable(12, false);
         SceAtSetEnable(0x19, false);
         SceAtSetEnable(0x1A, false);
@@ -282,8 +301,8 @@ void R100Init()
         SceAtSetEnable(0x1C, false);
         SceAtSetEnable(0x1E, true);
     }
-    if (!RSF_CK(pG->room_no, 13)) {
-        RSF_ON(pG->room_no, 13);
+    if (!RSF_CK(pG->room_no, RSF_STARTED)) {
+        RSF_ON(pG->room_no, RSF_STARTED);
         SeAtSetOnOff(2, 0);
         SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
@@ -306,14 +325,14 @@ void R100Main()
     if (!RSF_CK(pG->room_no, 1) && (SceAtHitCheck(7) || SceAtHitCheck(8))) {
         RSF_ON(pG->room_no, 1);
     }
-    if (!RSF_CK(pG->room_no, 12) && RSF_CK(pG->room_no, 3) && !SceAtHitCheck(13) && !STA_CK(STATUS_FLAG_13)) {
-        RSF_ON(pG->room_no, 12);
+    if (!RSF_CK(pG->room_no, RSF_HOUSE_SOUND_OFF) && RSF_CK(pG->room_no, RSF_MAN_MET) && !SceAtHitCheck(13) && !STA_CK(STATUS_FLAG_13)) {
+        RSF_ON(pG->room_no, RSF_HOUSE_SOUND_OFF);
         SndStrReq(1, 4, 4, 400, 0, 0.0f);
         SndStrReq(1, 5, 4, 400, 0, 0.0f);
         SndStrReq(1, 6, 4, 400, 0, 0.0f);
     }
     /* The player can talk to the two at the car. */
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         if (pWork->talk_time) {
             pWork->talk_time--;
             if (pWork->talk_time == 0) {
@@ -351,7 +370,7 @@ static void setEnemies()
 /* Looks down where the bridge was. */
 static void bridgeTask(int arg)
 {
-    if (RSF_CK(pG->room_no, 14)) {
+    if (RSF_CK(pG->room_no, RSF_BRIDGE_SEEN)) {
         pWork->car->setNoSuspend(1);
         pWork->truck->setNoSuspend(1);
         SceEventStart(false);
@@ -363,7 +382,7 @@ static void bridgeTask(int arg)
         CamCtrl.Comeback(0);
         SceEventEnd(0);
     } else {
-        RSF_ON(pG->room_no, 14);
+        RSF_ON(pG->room_no, RSF_BRIDGE_SEEN);
         Vec pos = pPL->pos;
         SceEventStart(false);
         if (SndStrStatusCk(1, 10, 0x10)) {
@@ -425,14 +444,14 @@ static void doorTask()
     if (!getRoomEtcDoor(2, &door, 1)) {
         SceExit();
     }
-    while (!RSF_CK(pG->room_no, 3)) {
+    while (!RSF_CK(pG->room_no, RSF_MAN_MET)) {
         door->setOpenLock(0);
         SceSleep(1);
     }
     int close = 0;
-    RMF_OFF(0);
-    while (!RSF_CK(pG->room_no, 4)) {
-        if (RMF_CK(0)) {
+    RMF_OFF(RMF_HOUSE_DOOR_CLOSE);
+    while (!RSF_CK(pG->room_no, RSF_HOUSE_LEFT)) {
+        if (RMF_CK(RMF_HOUSE_DOOR_CLOSE)) {
             close = 1;
         }
         if (close == 1) {
@@ -441,7 +460,7 @@ static void doorTask()
             }
             break;
         }
-        if (RSF_CK(pG->room_no, 10)) {
+        if (RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
             cEm* em0 = pWork->em[0];
             cEm* em1 = pWork->em[1];
             cEm* em2 = pWork->em[2];
@@ -465,7 +484,7 @@ static void doorTask()
         SceSleep(1);
     }
     int time = 0;
-    while (!RSF_CK(pG->room_no, 4)) {
+    while (!RSF_CK(pG->room_no, RSF_HOUSE_LEFT)) {
         door->setCloseLock();
         SceSleep(1);
         time++;
@@ -490,16 +509,16 @@ static void windowTask()
     if (!getRoomEtcWindow(1, &window1, 1)) {
         SceExit();
     }
-    while (!RSF_CK(pG->room_no, 10)) {
+    while (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         window0->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
         window1->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
         SceSleep(1);
     }
     window0->SetEnableFence(true, (cEmWindow::EnableFenceFlag)0);
     window1->SetEnableFence(true, (cEmWindow::EnableFenceFlag)0);
-    while (!RSF_CK(pG->room_no, 4)) {
+    while (!RSF_CK(pG->room_no, RSF_HOUSE_LEFT)) {
         if (!Flg_ck(pG->loop_flag, 0)) {
-            RSF_ON(pG->room_no, 4);
+            RSF_ON(pG->room_no, RSF_HOUSE_LEFT);
             if (pG->level >= 4 && pWork->em[0] != errEm) {
                 pWork->em[0]->em_flag |= 0x80;
             }
@@ -519,8 +538,8 @@ static void windowTask()
 static void movieTask()
 {
     SceAtSetEnable(0x15, false);
-    if (!RSF_CK(pG->room_no, 15)) {
-        RSF_ON(pG->room_no, 15);
+    if (!RSF_CK(pG->room_no, RSF_MOVIE_DONE)) {
+        RSF_ON(pG->room_no, RSF_MOVIE_DONE);
         SceEventStart(false);
         pPL->setPos(-80540.0f, -8.0f, -12073.0f);
         pPL->setAng(0.0f, 2.99f, 0.0f);
@@ -540,7 +559,7 @@ static void musicTask()
     int hold = 0;
     int time = (u8)(Rnd() % 45) + 60;
 
-    while (!RSF_CK(pG->room_no, 3)) {
+    while (!RSF_CK(pG->room_no, RSF_MAN_MET)) {
         if (Flg_ck(pG->loop_flag, 0)) {
             time--;
             if (time <= 0) {
@@ -550,15 +569,15 @@ static void musicTask()
         }
         SceSleep(1);
     }
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         start = 0;
         hold = 1;
-        while (!RSF_CK(pG->room_no, 10)) {
+        while (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
             SceSleep(1);
         }
     }
     for (;;) {
-        if (RSF_CK(pG->room_no, 10)) {
+        if (RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
             cEm* em0 = pWork->em[0];
             cEm* em1 = pWork->em[1];
             cEm* em2 = pWork->em[2];
@@ -588,7 +607,7 @@ static void musicTask()
             if (em6 != errEm && ((cEm10*)em6)->ckFindPL() == 1 && em6->pl_dist < near_dist) {
                 find = 1;
             }
-            if (RSF_CK(pG->room_no, 4)) {
+            if (RSF_CK(pG->room_no, RSF_HOUSE_LEFT)) {
                 start = 1;
             }
             if (start == 0) {
@@ -619,7 +638,7 @@ static void houseTask()
 {
     SceEventStart(false);
     SceAtSetEnable(10, false);
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_MAN_MET);
     SYS_ON(SYSTEM_FLAG_15);
     SceSleep(2);
     EvtMgr.EvtReadExec("event/evd/r100s03.evd", 0, 0);
@@ -713,7 +732,7 @@ static void manDeadTask(cEm* em)
     SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)cliffMes, NULL, 1);
     SceAtSetEnable(0x1C, true);
     SceAtSetEnable(0x1E, false);
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_BRIDGE_BROKEN);
     SCF_ON(SCENARIO_FLAG_11);
     SYS_OFF(SYSTEM_FLAG_15);
     DC.setAramSort(true);
@@ -835,7 +854,7 @@ static void manMes()
 
 static void policeTask0()
 {
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         pWork->car->setNoSuspend(1);
         pWork->police0->setNoSuspend(1);
         pWork->police1->setNoSuspend(0);
@@ -856,7 +875,7 @@ static void policeTask0()
 
 static void policeTask1()
 {
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         pWork->car->setNoSuspend(1);
         pWork->police1->setNoSuspend(1);
         pWork->police0->setNoSuspend(0);
@@ -877,9 +896,9 @@ static void policeTask1()
 
 static void cliffMes()
 {
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         SceMesSet(15, 0, 1, 100, mesBottom());
-    } else if (!RSF_CK(pG->room_no, 14)) {
+    } else if (!RSF_CK(pG->room_no, RSF_BRIDGE_SEEN)) {
         bridgeTask(0);
     } else {
         SceEventStart(false);
@@ -896,7 +915,7 @@ static void cliffMes()
 
 static void policeTask2()
 {
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_BRIDGE_BROKEN)) {
         Vec pos;
         pos.x = -112251.0f;
         pos.y = -193.0f;
@@ -977,7 +996,7 @@ static void radioStrTask()
     SndRoomStrVolSet(1, 200);
     u32 str = SndStrReq(0, 0x12, 3, 0, 0, 0.0f);
     SceSleep(1);
-    while (SndStrStatusCk(str, 0x16) && !RMF_CK(2)) {
+    while (SndStrStatusCk(str, 0x16) && !RMF_CK(RMF_RADIO_END)) {
         SceSleep(1);
     }
     SndStrReq(str, 8, 0, 0);
@@ -988,10 +1007,10 @@ static void radioStrTask()
 /* A close look, with a sound as long as it lasts. */
 static void radioTask()
 {
-    RMF_OFF(2);
+    RMF_OFF(RMF_RADIO_END);
     SceExec(SCE_TASK_ANY, (void*)radioStrTask, NULL, 2, SCE_PRIORITY_2, NULL);
     SceUpCut(0x2F, 11, -1, (UP_CUT_ATTR)0);
-    RMF_ON(2);
+    RMF_ON(RMF_RADIO_END);
     SceExit();
 }
 

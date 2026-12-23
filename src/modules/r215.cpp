@@ -1,3 +1,4 @@
+/* Room 215: no place: the player falls and has to press the button in time */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -11,6 +12,17 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R215_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0
+};
+
+/* What holds until the player leaves. */
+enum R215_ROOM_FLAG {
+    RMF_NOT_ESCAPED = 0,
+    RMF_EVENT_S00_CANCELLED = 1      /* the player has skipped the scene */
+};
 
 struct R215_WORK {
 };
@@ -29,7 +41,7 @@ void R215Init()
     EvtMgr.SetFunc("evt_r215s00_func", (u32)Evt_R215S00_Func);
     EvtMgr.SetFunc("evt_r215s01_func", (u32)Evt_R215S01_Func);
     EvtMgr.SetFunc("evt_r215s02_func", (u32)Evt_R215S02_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         EvtMgr.EvtReadMram("event/evd/r215s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         SceExec(SCE_TASK_ANY, (void*)R215_Event, NULL, 0, SCE_PRIORITY_2, NULL);
     }
@@ -44,17 +56,17 @@ void R215_Event()
 {
     SceEventStart(false);
     SceSleep(1);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     EvtMgr.DivEvent(true);
-    RMF_ON(0);
+    RMF_ON(RMF_NOT_ESCAPED);
     EvtMgr.EvtReadExec("event/evd/r215s00.evd", 0, 0);
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_EVENT_S00_CANCELLED)) {
         EvtMgr.EvtReadExec("event/evd/r215s00c.evd", 0, 0);
     }
-    if (!RMF_CK(0)) {
+    if (!RMF_CK(RMF_NOT_ESCAPED)) {
         EvtMgr.EvtReadExec("event/evd/r215s01.evd", 0, 0);
         Vec pos = { 39050.0f, 3000.0f, 200.0f };
         setPosAng(pPL, pos, 1.5707964f);
@@ -73,7 +85,7 @@ void R215_Event()
 
 static void escapeOk()
 {
-    RMF_OFF(0);
+    RMF_OFF(RMF_NOT_ESCAPED);
     SceExit();
 }
 
@@ -81,7 +93,7 @@ void Evt_R215S00_Func(Event* evt, u32 arg)
 {
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        if (RMF_CK(1)) {
+        if (RMF_CK(RMF_EVENT_S00_CANCELLED)) {
             EvtCancelCut(evt, 9);
         }
         break;
@@ -92,7 +104,7 @@ void Evt_R215S00_Func(Event* evt, u32 arg)
             break;
         case 10:
             evt->ActBtnInit();
-            if (RMF_CK(0)) {
+            if (RMF_CK(RMF_NOT_ESCAPED)) {
                 ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
                 evt->CancelSet();
@@ -104,7 +116,7 @@ void Evt_R215S00_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
-            RMF_ON(1);
+            RMF_ON(RMF_EVENT_S00_CANCELLED);
         }
         break;
     }

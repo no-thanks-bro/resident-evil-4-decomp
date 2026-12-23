@@ -107,4 +107,9 @@ public:
 /* Sets r_no[0] and r_no[1] and clears the other two at once. */
 #define Em2cSetState(em, no0, no1) (*(u32*)(em)->r_no = (no0) | (no1) << 8)
 
+/* The flag of room 221 that he sets with his first blow from the ceiling: the music of the chase begins. */
+enum R221_EM2C_FLAG {
+    RMF_BOSS_STRUCK = 1
+};
+
 #endif

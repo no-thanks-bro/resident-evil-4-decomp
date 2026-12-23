@@ -1,3 +1,4 @@
+/* Room 103: three shelves, the dead villager and the cesspits whose covers the player can close */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "atari.h"
@@ -20,6 +21,19 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R103_SAVE_FLAG {
+    RSF_SHELF_OPEN_0 = 0,
+    RSF_SHELF_OPEN_1 = 1,
+    RSF_SHELF_OPEN_2 = 2
+};
+
+/* What holds until the player leaves. */
+enum R103_ROOM_FLAG {
+    RMF_ITEM_FOUND = 0,
+    RMF_ITEM_TAKEN = 1
+};
 
 struct R103_WORK {
     u32 core_kind;                   /* 0x00: the number of the effect at the treasure */
@@ -67,9 +81,9 @@ void R103Init()
     if (getRoomEtcRack(6, &rack, 1)) {
         rack->setRange(0.0f, 3000.0f, 0.0f, 3000.0f);
     }
-    SceSetItemEvent(7, 0x92, 0, 10, (void*)r103_openShelf, (void*)r103_openedShelf, &shelf[0], false);
-    SceSetItemEvent(8, 0x81, 1, 11, (void*)r103_openShelf, (void*)r103_openedShelf, &shelf[1], false);
-    SceSetItemEvent(9, 0x83, 2, 9, (void*)r103_openShelf, (void*)r103_openedShelf, &shelf[2], false);
+    SceSetItemEvent(7, 0x92, RSF_SHELF_OPEN_0, 10, (void*)r103_openShelf, (void*)r103_openedShelf, &shelf[0], false);
+    SceSetItemEvent(8, 0x81, RSF_SHELF_OPEN_1, 11, (void*)r103_openShelf, (void*)r103_openedShelf, &shelf[1], false);
+    SceSetItemEvent(9, 0x83, RSF_SHELF_OPEN_2, 9, (void*)r103_openShelf, (void*)r103_openedShelf, &shelf[2], false);
     if (!Flg_ck(pG->item_flag, 20)) {
         pWork->core_kind = EspPullCoreKind();
         EstSet(NULL, -1, NULL, NULL, 1, 6, 1, pWork->core_kind, NULL, NULL);
@@ -296,19 +310,19 @@ void r103_checkCesspit1(_DATA_WORK* work)
 
     while (!SCF_CK(SCENARIO_FLAG_25)) {
         if (!SCF_CK(SCENARIO_FLAG_1B)) {
-            if (!RMF_CK(0)) {
+            if (!RMF_CK(RMF_ITEM_FOUND)) {
                 cEmItem* em = (cEmItem*)SceAtPtr(work->item_at)->item.model;
                 if (em && em->ckStatus() == 3) {
                     SceAtSetEnable(work->close_at, false);
                 }
                 if (SceAtItemFindFlgCk(work->item_at) == 1) {
                     SceAtSetEnable(work->close_at, false);
-                    RMF_ON(0);
+                    RMF_ON(RMF_ITEM_FOUND);
                 }
-            } else if (!RMF_CK(1)) {
+            } else if (!RMF_CK(RMF_ITEM_TAKEN)) {
                 if (SceAtItemFlgCk(work->item_at) == 1) {
                     SceAtSetEnable(work->close_at, true);
-                    RMF_ON(1);
+                    RMF_ON(RMF_ITEM_TAKEN);
                 }
             }
         }
