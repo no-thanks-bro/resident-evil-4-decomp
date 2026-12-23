@@ -115,7 +115,7 @@ relatives; the next agent goes on where the last one stopped.
 | G8 | lane 4 | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
-| G11 | lane 7 (start with `em2e` `em30` `em34`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
+| G11 | open, 2nd session (8 of 15 done; left, not begun: `em28` `em3b` `em27` `em2a` `em23` `em3d` `em29`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | open | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
 | G14 | open | screens: `ss_map` 43, `ss_shop` 39, `ss_pzzl` 33 |
