@@ -14,6 +14,7 @@ class Merchant;
 class IDSystem;
 class cObj;
 struct ID_UNIT;
+struct SS_ITEM_WORK;
 struct SS_MAP_WORK;
 struct SS_FILE_WORK;
 struct SS_CAP_WORK;
@@ -77,7 +78,7 @@ struct SUB_SCREEN {
     u32* field_0x24c;                /* 0x24C */
     u32* field_0x250;                /* 0x250 */
     u32* field_0x254;                /* 0x254: the data file of the case */
-    void* field_0x258;               /* 0x258 */
+    u32* field_0x258;                /* 0x258: the data file of the key items */
     u32* field_0x25c;                /* 0x25C: the data file of the radio */
     u32 op_data;                     /* 0x260: the calls: a header, then the data file */
     u32* field_0x264;                /* 0x264: the data file of the screen */
@@ -124,7 +125,7 @@ struct SUB_SCREEN {
     u16 field_0x37c;                 /* 0x37C */
     u8 field_0x37e[0x2];             /* 0x37E */
     cItem* field_0x380;              /* 0x380 */
-    void* field_0x384;               /* 0x384 */
+    SS_ITEM_WORK* item;              /* 0x384: of the key items */
     SS_MAP_WORK* map;                /* 0x388: of the map screen */
     SS_FILE_WORK* file;              /* 0x38C: of the list of files */
     SS_CAP_WORK* cap;                /* 0x390: of the bottle caps */

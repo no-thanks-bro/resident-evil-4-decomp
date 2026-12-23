@@ -155,9 +155,9 @@ public:
     void setSize(s8 w, s8 h) { width = w; height = h; }
     void offUse() { state &= ~1; }
     void setQueue(MES_CHAR* q) { queue = q; }
-    void setCharSpace(s8 space) { char_space = space; }
+    void setCharSpace(short space) { char_space = space; }
     s8 getHeight() { return height; }
-    void setLineSpace(s8 space) { line_space = space; }
+    void setLineSpace(short space) { line_space = space; }
     s8 getLineSpace() { return line_space; }
     void putSelCursol();
     void putNextCursol(bool);
@@ -204,8 +204,8 @@ public:
 
     void setLayout(int, LAYOUT_TYPE);
     Message* getMes(int no) { return &mes[no]; }
-    void setCharSpace(int no, int space) { mes[no].setCharSpace(space); }
-    void setLineSpace(int no, int space) { mes[no].setLineSpace(space); }
+    void setCharSpace(int no, s8 space) { mes[no].setCharSpace(space); }
+    void setLineSpace(int no, s8 space) { mes[no].setLineSpace(space); }
     void setOt(int no, u16 type, u16 ot)
     {
         mes[no].ot_type = type;

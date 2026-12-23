@@ -108,7 +108,7 @@ public:
     virtual void move(SUB_SCREEN*);
 };
 
-void fileListDisp(SUB_SCREEN*, int);
+static void fileListDisp(SUB_SCREEN*, int);
 
 FILE_MSG file_msg_tbl[] = {
     { 0x00, 0, 2, 1 },
@@ -759,7 +759,101 @@ static int isFoundKey(SUB_SCREEN* wk)
         mes_col_tbl[no] |= (u8)(unit)->field_0x144;            \
     }
 
-INCLUDE_ASM(fileListDisp__FP10SUB_SCREENi);
+/* The list; disp_num lines of it are seen. */
+static void fileListDisp(SUB_SCREEN* wk, int disp_num)
+{
+    static int font_w = 0x11;
+    static int font_h = 0x13;
+    static int font_space = 0;
+    static int line_font_w = 0x11;
+    static int line_font_h = 0x13;
+    static int line_font_space = 0;
+    SS_FILE_WORK* file = wk->file;
+    int top = file->top;
+    int n = 0;
+    int num = fileLineNum(file->kind);
+
+    dispScrollBar(top, disp_num, num, IdSub.unitPtr(0xFC, ID_FILE), IdSub.unitPtr(0xFE, ID_FILE), IdSub.unitPtr(0xFD, ID_FILE));
+    if (file->step == 2) {
+        IdSub.unitPtr(1, ID_FILE)->field_0x00 &= ~8;
+    } else {
+        IdSub.unitPtr(1, ID_FILE)->field_0x00 |= 8;
+    }
+    if (file->step == 0) {
+        ID_UNIT* unit = IdSub.unitPtr(0x10, ID_FILE);
+        IdSub.unitPtr(1, ID_FILE)->field_0xc0 = unit->field_0xc0;
+    }
+    /* the colours of the texts are those of two units */
+    ID_UNIT* color_unit = IdSub.unitPtr(0xF9, ID_FILE);
+    MES_COLOR_SET(8, color_unit);
+    color_unit = IdSub.unitPtr(0xF8, ID_FILE);
+    MES_COLOR_SET(9, color_unit);
+
+    ID_UNIT* title = IdSub.unitPtr(0x20, ID_FILE);
+    int title_x = (int)((title->field_0xc0.x + 320.0f) * 0.8f);
+    int title_y = (int)((240.0f - title->field_0xc0.y) * 0.8f);
+    cMes.setFontSize(4, font_w, font_h);
+    cMes.setCharSpace(4, font_space);
+    cMes.setLineSpace(4, 0);
+    int mes;
+    switch (file->kind) {
+    case 0:
+    default:
+        mes = 3;
+        break;
+    case 1:
+        mes = 4;
+        break;
+    case 2:
+        mes = 5;
+        break;
+    case 3:
+        mes = 0x40;
+        break;
+    }
+    cMes.MesSet(mes, title_x, title_y, 0x20081, 4, 8, 3);
+
+    for (int i = top; i < top + disp_num; i++, n++) {
+        int id = 0;
+        u8 color;
+        u8 no;
+
+        if (file->step == 1) {
+            ID_UNIT* unit = IdSub.unitPtr(n + 0x11, ID_FILE);
+            if (i == file->line) {
+                IdSub.unitPtr(1, ID_FILE)->field_0xc0 = unit->field_0xc0;
+            }
+        }
+        if (i == 0 && fileNum(file->kind) != fileLineNum(file->kind)) {
+            color = 9;
+            if (OpeGetMdtNo() != LOG_NONE) {
+                color = 8;
+            }
+        } else {
+            if (fileNum(file->kind) != fileLineNum(file->kind)) {
+                id = fileId(file->kind, i - 1);
+            } else {
+                id = fileId(file->kind, i);
+            }
+            if (id == FILE_NONE) {
+                continue;
+            }
+            color = 8;
+        }
+        ID_UNIT* pos = IdSub.unitPtr(n + 0x21, ID_FILE);
+        int x = (int)((pos->field_0xc0.x + 320.0f) * 0.8f);
+        int y = (int)((240.0f - pos->field_0xc0.y) * 0.8f);
+        no = n + 8;
+        cMes.setFontSize(no, line_font_w, line_font_h);
+        cMes.setCharSpace(no, line_font_space);
+        cMes.setLineSpace(no, 0);
+        if (i == 0 && fileNum(file->kind) != fileLineNum(file->kind)) {
+            cMes.MesSet(2, x, y, 0x20081, no, color, 3);
+        } else {
+            cMes.MesSet(id, x, y, 0x20088, no, color, 4);
+        }
+    }
+}
 
 void FileSelect::init(SUB_SCREEN* wk) {}
 

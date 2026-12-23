@@ -28,7 +28,7 @@ public:
     ItemCombine* combine;            /* 0x1C */
     SsItemExamine* examine;          /* 0x20 */
     Widget<SUB_SCREEN>* now;         /* 0x24 */
-    int field_0x28;                  /* 0x28 */
+    Widget<SUB_SCREEN>* after;       /* 0x28: the state of the next frame */
 
     SsItemMain() : SWidget(6) {}
     virtual void init(SUB_SCREEN*);
