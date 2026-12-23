@@ -40,7 +40,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | done (`Em10_R1_01` parked) | done | done (13, 15, 1B parked) | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | lane 4 | done (`Em10ActBtnCk` parked) | done (5 parked) |
+| state | done (`Em10_R1_01` parked) | done | done (13, 15, 1B parked) | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | done (`Em10JumpCk` `Em10DoorCk` parked) | done (`Em10ActBtnCk` parked) | done (5 parked) |
 
 ## Gate before the mass work
 
@@ -104,7 +104,7 @@ relatives; the next agent goes on where the last one stopped.
 | --- | --- | --- |
 | G1 | lane 14 | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
 | G2 | lane 12 | `em2d` 76, `em2c` 72 (76% alike) |
-| G3 | open | `em2b` 70 |
+| G3 | lane 4 | `em2b` 70 |
 | G4 | open | `em32` 63 |
 | G5 | open | `em31` 58 |
 | G6 | open | `em36` 58 |
