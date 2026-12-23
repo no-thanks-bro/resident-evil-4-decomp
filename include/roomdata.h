@@ -34,7 +34,9 @@ struct ROOM_SAVE {
     u32 flag[1];         /* 0x4 */
     u32 item_flag[4];    /* 0x8 */
     u32 item_find_flag[4]; /* 0x18 */
-    u16 etc_flag[88];    /* 0x28: for each model of EtcModel */
+    u16 etc_flag[64];    /* 0x28: for each model of EtcModel */
+    u32 bgm[6];          /* 0xA8: SND_WORK::bgm_tbl */
+    u32 str[6];          /* 0xC0: SND_WORK::str_tbl */
     /* size 0xD8 */
 };
 

@@ -386,7 +386,7 @@ void cDvdQueue::readMain()
                 SndMem.hd[no] = 0;
             }
             read_addr = SndMem.hd[no];
-            Snd.field_0x20 &= ~(1 << no);
+            Snd.blk_flag[0] &= ~(1 << no);
             rest = (*blk)->size;
             offset = base[level] + (*blk)->offset;
             r_no_1 = 1;
@@ -848,7 +848,7 @@ static void transFromRam(cDvdQueue* q)
                     SndMem.hd[no] = 0;
                 }
                 dst = SndMem.hd[no];
-                Snd.field_0x20 &= ~(1 << no);
+                Snd.blk_flag[0] &= ~(1 << no);
                 size = (*blk)->size;
                 src = base[level] + (*blk)->offset;
                 step++;
@@ -1524,7 +1524,7 @@ int cDvd::ErrCheck(int id, u32 mode)
                 GXCopyDisp(pCurrent_buff, true);
                 SND_STR* str = Snd.str;
                 for (u32 i = 0; i < 4; i++, str++) {
-                    if (str->used == 1 && str->field_0xa == 1) {
+                    if (str->used == 1 && str->type == 1) {
                         if (SndStrStatusCk(str->id, 0x10)) {
                             SndStrReq(str->id, 8, 0, 0);
                         }

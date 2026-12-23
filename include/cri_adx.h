@@ -62,6 +62,48 @@ int ADXF_StopNw(ADXF adxf);
 int ADXF_Seek(ADXF adxf, int sector, int type);
 int ADXF_GetStat(ADXF adxf);
 int ADXF_GetFsizeSct(ADXF adxf);
+void ADXT_SetOutputMono(int sw);
+}
+
+/* A player of streams that fades */
+typedef void* ADXCS;
+
+struct ADXCS_CPRM {
+    int field_0x00;
+    int max_nch;    /* 0x04 */
+    int sfreq;      /* 0x08 */
+    int field_0x0c;
+    int field_0x10;
+    u8 field_0x14;
+    int field_0x18;
+    int field_0x1c;
+    int field_0x20;
+    int field_0x24;
+};
+
+/* What ADXCS_GetStat() returns */
+enum {
+    ADXCS_STAT_STOP,
+    ADXCS_STAT_PREP,
+    ADXCS_STAT_PLAYING,
+    ADXCS_STAT_PLAYEND,
+    ADXCS_STAT_ERROR
+};
+
+extern "C" {
+void ADXCS_Init();
+int ADXCS_CalcWorkCprm(ADXCS_CPRM* prm);
+ADXCS ADXCS_Create(ADXCS_CPRM* prm, void* work, int size);
+void ADXCS_StartAfs(ADXCS adxcs, int partition, int file);
+void ADXCS_Stop(ADXCS adxcs);
+int ADXCS_GetStat(ADXCS adxcs);
+void ADXCS_Pause(ADXCS adxcs, int sw);
+void ADXCS_SetOutVol(ADXCS adxcs, int vol);
+void ADXCS_SetFadeInTime(ADXCS adxcs, int time);
+void ADXCS_SetFadeOutTime(ADXCS adxcs, int time);
+void ADXCS_SetVolChangeTime(ADXCS adxcs, int time);
+int ADXCS_GetFadeStat(ADXCS adxcs);
+void ADXCS_CancelFading(ADXCS adxcs);
 }
 
 #endif

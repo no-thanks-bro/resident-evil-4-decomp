@@ -10,9 +10,8 @@ enum { CSE_SOUND_MONO, CSE_SOUND_STEREO, CSE_SOUND_SURROUND };
 typedef struct CSE_EFFECT {
     u16 mode;     /* 0x0 */
     s16 depth;    /* 0x2 */
-    u8 delay;     /* 0x4 */
-    u8 field_0x5; /* 0x5 */
-    u8 feedback;  /* 0x6 */
+    u16 delay;    /* 0x4 */
+    u16 feedback; /* 0x6 */
 } CSE_EFFECT;
 
 #ifdef __cplusplus
