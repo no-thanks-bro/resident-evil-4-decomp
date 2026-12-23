@@ -32,7 +32,7 @@ enum {
 static int percent_ptn = 10;
 static u32 result_time = 255;
 static u32 omake_time = 300;
-/* Nothing that is left reads these three. */
+/* GUESS: nothing reads these bytes; known are only the three numbers. */
 static int unused_0 = 15;
 static int unused_1 = 0x7461;
 static int unused_2 = 0x20000;

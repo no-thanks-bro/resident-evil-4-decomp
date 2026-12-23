@@ -487,6 +487,7 @@ static Vec focus_size_st4 = { 320.0f, 0.0f, 240.0f };
 static Vec focus_size = { 9600.0f, 0.0f, 6400.0f };
 static float focus_near_rate = 2.0f;
 static int init_wait = 0;
+/* GUESS: nothing reads these bytes; known is only that two zero words stand here. */
 static int unused_0 = 0;
 static int unused_1 = 0;
 int g_pl_flag = 0;

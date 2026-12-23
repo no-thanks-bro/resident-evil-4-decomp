@@ -86,8 +86,9 @@ static int picture_time[4] = { 600, 5, 1215, 444 };
 
 static Vec tel_pos = { 435.0f, -1580.0f, 850.0f };
 static Vec hunnigan_pos = { 0.0f, -1600.0f, 950.0f };
-static Vec tel_ang = { 0.0f, 0.0f, 0.0f };
-static Vec hunnigan_ang = { 0.0f, 0.0f, 0.0f };
+/* GUESS: nothing reads these bytes; known is only that two vectors of zeros stand here. */
+static Vec unused_0 = { 0.0f, 0.0f, 0.0f };
+static Vec unused_1 = { 0.0f, 0.0f, 0.0f };
 
 /* The address of a file in the data of the calls */
 static inline u32 OpeDataAdr(SUB_SCREEN* wk, int no)

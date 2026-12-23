@@ -12,12 +12,16 @@
 #include "light.h"
 #include "main.h"
 #include "main_mem.h"
+#include "main_sub.h"
 #include "math.h"
+#include "new.h"
 #include "path.h"
 #include "ps2global.h"
 #include "ps2gx.h"
 #include "ps2mtx.h"
 #include "ps2otw.h"
+#include "rnd.h"
+#include "vu0id_sys.h"
 #include "vu0math.h"
 #include "vu0packet.h"
 
@@ -1155,7 +1159,206 @@ void IdNegativeTrans(ID_UNIT* u, u32)
     AppendQuad(&u->field_0x180, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
 }
 
-INCLUDE_ASM(IdShimmerTrans__FP7ID_UNITUcUi);
+/* Points of the net of a shimmer in each direction */
+#define NET_NUM 11
+
+/* Draws a net of 10 x 10 pieces with what is behind the picture, each point a little out of its place.
+   no: how strong; kind: 3 = the whole net is moved too */
+void IdShimmerTrans(ID_UNIT* u, u8 no, u32 kind)
+{
+    /* Where the points are on the screen, and in the picture behind it */
+    static sceVu0IVECTOR net_vtx[NET_NUM * NET_NUM];
+    static float net_st[NET_NUM * NET_NUM][2];
+
+    if (u->field_0x144 <= 1.0f) {
+        return;
+    }
+    u64 alpha[5] = {
+        SCE_GS_SET_ALPHA(0, 1, 0, 1, 0x80), SCE_GS_SET_ALPHA(0, 2, 0, 1, 0x80), SCE_GS_SET_ALPHA(0, 2, 2, 1, 0x80),
+        SCE_GS_SET_ALPHA(0, 2, 2, 1, 0x80), SCE_GS_SET_ALPHA(0, 1, 2, 1, 0x80)
+    };
+    float power = no / 32.0f + 1.0f;
+    Vec v = { 0.0f, 0.0f, -1.0f };
+    Vec pos;
+    Mtx mat;
+    Vec st[4];
+    Vec uv;
+    int scr[4];
+    int vtx[4][4];
+    int i;
+    int j;
+
+    pos.x = u->field_0x10[3][0];
+    pos.y = u->field_0x10[3][1];
+    pos.z = u->field_0x10[3][2];
+    pos.w = 1.0f;
+    float dist = PSVECDotProduct(&v, &pos);
+    if (dist < 1500.0f) {
+        dist = 1500.0f;
+    }
+    power *= u->field_0x144 * (1.0f / 255.0f) * 0.04f * 1000.0f / dist;
+    CameraCurrentProjection();
+    PSMTXConcat(ps2gl.proj, IDSystem::m_scrn_mat, mat);
+    PSMTXConcat(mat, u->field_0x10, mat);
+    for (i = 0; i < 4; i++) {
+        v.x = u->vtx[i].x;
+        v.y = u->vtx[i].y;
+        v.z = u->vtx[i].z;
+        v.w = 1.0f;
+        PSMTXMultVec(mat, &v, &v);
+        PSVECScale(&v, &v, 1.0f / v.w);
+        sceVu0FTOI4Vector(scr, (float*)&v);
+        pos.x = ((u16)scr[0] >> 4) - 1792.0f;
+        pos.y = ((u16)scr[1] >> 4) - 1824.0f;
+        if ((u->field_0xb3 & 1) || u->field_0xa0 == 0xE) {
+            pos.x = pos.x * 0.5f + 1792.0f;
+            pos.y = pos.y * 0.5f + 1824.0f;
+            sceVu0FTOI4Vector(vtx[i], (float*)&pos);
+        }
+    }
+    if (u->field_0xb3 & 1) {
+        st[0].x = 0.0f;
+        st[0].y = 0.0f;
+        st[0].z = 0.0f;
+        st[1].x = 1.0f;
+        st[1].y = 0.0f;
+        st[1].z = 0.0f;
+        st[2].x = 1.0f;
+        st[2].y = 1.0f;
+        st[2].z = 0.0f;
+        st[3].x = 0.0f;
+        st[3].y = 1.0f;
+        st[3].z = 0.0f;
+        IdTexSetShimmer(u->field_0xa1, u->field_0xa3, u, vtx, st);
+    } else if (u->field_0xa0 == 0xE) {
+        st[0].x = 0.0f;
+        st[0].y = 0.0f;
+        st[0].z = 0.0f;
+        st[1].x = 1.0f;
+        st[1].y = 0.0f;
+        st[1].z = 0.0f;
+        st[2].x = 1.0f;
+        st[2].y = 0.4f;
+        st[2].z = 0.0f;
+        st[3].x = 0.0f;
+        st[3].y = 0.4f;
+        st[3].z = 0.0f;
+        IdTexSetShimmer(u->field_0xa0, u->field_0xa2, u, vtx, st);
+    } else {
+        IdTexSetShimmer(0, 0, u, NULL, NULL);
+    }
+
+    _GXColor col;
+    col.r = (u8)u->field_0x138 >> 1;
+    col.g = (u8)u->field_0x13c >> 1;
+    col.b = (u8)u->field_0x140 >> 1;
+    col.a = (u8)u->field_0x144 >> 1;
+    Vec corner[4];
+    {
+        Vec dx;
+        Vec dy;
+
+        for (i = 0; i < 4; i++) {
+            corner[i] = u->vtx[i];
+            if (corner[i].x < -301.0f) {
+                corner[i].x = -301.0f;
+            } else if (corner[i].x > 301.0f) {
+                corner[i].x = 301.0f;
+            }
+            if (corner[i].y < -224.0f) {
+                corner[i].y = -224.0f;
+            } else if (corner[i].y > 224.0f) {
+                corner[i].y = 224.0f;
+            }
+        }
+        PSVECSubtract(&corner[1], &corner[0], &dx);
+        PSVECScale(&dx, &dx, 0.1f);
+        PSVECSubtract(&corner[3], &corner[0], &dy);
+        PSVECScale(&dy, &dy, 0.1f);
+        pos.z = u->vtx[0].z;
+        pos.w = 1.0f;
+        uv.z = 0.0f;
+        uv.w = 1.0f;
+        LoadNetMatrix(mat);
+        for (j = 0; j < NET_NUM; j++) {
+            float rate;
+
+            pos.x = j * dy.x + corner[0].x;
+            pos.y = j * dy.y + corner[0].y;
+            if (j < 6) {
+                rate = 6 - j;
+            } else {
+                rate = -(float)(j - 4);
+            }
+            for (i = 0; i < NET_NUM; i++) {
+                if (i != 0) {
+                    pos.x += dx.x;
+                    pos.y += dx.y;
+                }
+                NetPoint(&pos, scr);
+                uv.x = (((u16)scr[0] >> 4) - 1792.0f) / Screen.w;
+                uv.y = ((((u16)scr[1] >> 4) - 1824.0f) / Screen.h - 0.0625f - 0.5f) * 0.875f + 0.5f;
+                if (u->field_0xa0 == 0x11) {
+                    if (kind == 3) {
+                        uv.x += power;
+                        uv.y -= power;
+                    }
+                    if (j != 5 || i != 5) {
+                        float len = i < 6 ? 5 - i : i - 5;
+                        float len2 = len > 0.0f ? len - 1.0f : 0.0f;
+
+                        uv.y += Vu0Sinf((move_count * 45.0f * (len2 * 0.3f + 1.0f) + len * 90.0f + len2 * 30.0f) * DEG_TO_RAD) * (power * 4.0f)
+                            / (len + 1.0f) / (rate * 3.0f);
+                    }
+                } else if (u->field_0xa0 == 0xE) {
+                    if (kind == 3) {
+                        uv.x -= power * 0.1f;
+                    }
+                    uv.x += (move_count & 1) == 0 ? -power * 0.5f : power * 0.5f;
+                } else {
+                    uv.x += fRand1_1() * (power * 0.1f);
+                    uv.y += fRand1_1() * (power * 0.1f);
+                }
+                net_vtx[j * NET_NUM + i] = scr;
+                float (*to)[2] = net_st;
+                to[j * NET_NUM + i][0] = uv.x;
+                to[j * NET_NUM + i][1] = uv.y;
+            }
+        }
+    }
+
+    int skip = 2;
+    u64 prim = SCE_GS_PRIM;
+    u32 num = 1 + 5 + NET_NUM * 2 * (NET_NUM - 1) * 2 + 1;
+    AppendQuad(&u->field_0x180, DMA_CNT(num), VIF_FLUSH, VIF_DIRECT(num));
+    u64 rgbaq = SCE_GS_RGBAQ;
+    AppendQuad(&u->field_0x180, SCE_GIF_SET_TAG(5 + NET_NUM * 2 * (NET_NUM - 1) * 2 + 1, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 1), SCE_GS_TEST_1);
+    AppendQuad(&u->field_0x180, alpha[u->field_0xb8], SCE_GS_ALPHA_1);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 0, 0), prim);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, 0x3F800000), rgbaq);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_CLAMP(2, 2, 0, 255, 0, 223), SCE_GS_CLAMP_1);
+    for (int i = 0; i < NET_NUM - 1; i++) {
+        for (int j = 0; j < NET_NUM * 2; j++) {
+            int x = j >> 1;
+            int y = i + (j & 1);
+
+            scr = net_vtx[y * NET_NUM + x];
+            float* from = net_st[y * NET_NUM + x];
+            uv.x = from[0];
+            uv.y = from[1];
+            AppendST(&u->field_0x180, uv.x, uv.y);
+            if (skip > 0) {
+                AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)scr[0], (u16)scr[1], scr[2]), SCE_GS_XYZ3);
+                skip--;
+            } else {
+                AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)scr[0], (u16)scr[1], scr[2]), SCE_GS_XYZ2);
+            }
+        }
+        skip = 2;
+    }
+    AppendQuad(&u->field_0x180, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
+}
 
 void IdAllocBuffer()
 {

@@ -225,3 +225,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] `lui a0; sw zero, sym+0x1C(a0)` where ours uses `v0`: the pointer variable of the other blocks of the function is used here too, `map = SpuMap; map += 7; map[0] = 0;` (nextRoomBgmCheck).
 - [code] `lhu` and `lh` of the same global, and it is loaded again though nothing was stored: one side reads it by `*(s16*)&x`, a cast of the value keeps it in a register (Snd_rnd, FAKE).
 - [regs] a float result one register off (`f2`, the game `f1`) in one `case` -> the variable of the product is used in another `case` too: there it holds the angle, `ang = Muku(..); x = ang * K;` (Em2b_R1_05).
+- [code] The addresses for a vector block (`addiu v1,sp,0x40; addiu v0,sp,0xE0; lqc2`) stay inside a loop, ours takes them out: the parameters of the inline function live over two
+  block notes, life 4 in place of 2. Copy them first in the function: `register const Vec* from = pos;` and use `from` in the `asm` (`NetPoint`, vu0id_sys.h).
+- [code] The base of a table is taken out of a loop in the game, ours computes it inside -> a local pointer to the table, then the index: `float (*to)[2] = tbl; to[n][0] = x;` (IdShimmerTrans).
+- [order] `VIF_DIRECT(n)` is loaded before the address of the packet, `VIF_FLUSH` after it -> the size is in a variable, `u32 num = ...; AppendQuad(p, DMA_CNT(num), VIF_FLUSH, VIF_DIRECT(num))` (IdShimmerTrans).
