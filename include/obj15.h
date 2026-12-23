@@ -10,29 +10,32 @@ class cEmHit;
 class cEm;
 struct tagVec;
 
+struct OBJ15_WORK {
+    u8 field_0x00[4];      /* 0x00 */
+    s32 wait;              /* 0x04: after a round, till it aims again */
+    u8 field_0x08[2];      /* 0x08 */
+    s16 fire_time;         /* 0x0A */
+    u8 fire_req;           /* 0x0C: setFire was called */
+    u8 fire;               /* 0x0D */
+    u8 bullet;             /* 0x0E */
+    u8 break_mode;         /* 0x0F: 1 = cannot be broken by a hit */
+    float base_ang;        /* 0x10: the direction it was placed in */
+    float max_rot;         /* 0x14: how far it turns from there, PI = all around */
+    s32 target_time;       /* 0x18: till it goes back to the player */
+    u8 snd_on;             /* 0x1C: the barrel turns */
+    u8 field_0x1d[3];      /* 0x1D */
+    u32 snd;               /* 0x20: the sound of the barrel */
+    cSat* eat;             /* 0x24 */
+    cEmHit* hit[3];        /* 0x28 */
+    cEm* ride;             /* 0x34: who shoots with it */
+    cEm* target;           /* 0x38 */
+    /* size 0x40 */
+};
+
+/* A gun on a stand that an enemy shoots with. */
 class cObjGatling : public cObj {
 public:
-    u8 field_0x3f0[0x4];             /* 0x3F0 */
-    s32 field_0x3f4;                 /* 0x3F4 ? */
-    u8 field_0x3f8[0x2];             /* 0x3F8 */
-    s16 field_0x3fa;                 /* 0x3FA ? */
-    u8 field_0x3fc;                  /* 0x3FC */
-    u8 field_0x3fd;                  /* 0x3FD */
-    u8 field_0x3fe;                  /* 0x3FE */
-    u8 field_0x3ff;                  /* 0x3FF */
-    float field_0x400;               /* 0x400 ? */
-    float field_0x404;               /* 0x404 */
-    s32 field_0x408;                 /* 0x408 ? */
-    u8 field_0x40c;                  /* 0x40C ? */
-    u8 field_0x40d[0x3];             /* 0x40D */
-    s32 field_0x410;                 /* 0x410 */
-    cSat* field_0x414;               /* 0x414 */
-    cEmHit* field_0x418;             /* 0x418 */
-    u8 field_0x41c[0x8];             /* 0x41C */
-    cEm* field_0x424;                /* 0x424 ? */
-    cPlayer* field_0x428;            /* 0x428 */
-    u8 field_0x42c[0x4];             /* 0x42C */
-    /* size 0x430 or more */
+    OBJ15_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
@@ -48,6 +51,6 @@ public:
     void setBreak();
 };
 
-int SetObjGatling(u32, u32, tagVec*, tagVec*);
+cObjGatling* SetObjGatling(u32, u32, tagVec*, tagVec*);
 
 #endif

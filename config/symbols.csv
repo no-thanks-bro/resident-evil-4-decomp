@@ -281,3 +281,9 @@ main,0x41f0c8,blkPtrBak
 main,0x41f100,blkWork
 main,0x41f900,blkWorkBak
 main,0x235610,Obj01_Fall__FP6cObj01
+main,0x133d50,Gatling_Normal__FP11cObjGatling
+main,0x134270,Gatling_Break__FP11cObjGatling
+main,0x134358,Gatling_Aim__FP11cObjGatling
+main,0x134590,Gatling_MatUpdate__FP11cObjGatling
+main,0x134628,Gatling_Fire__FP11cObjGatling
+main,0x134990,Gatling_DmgCk__FP11cObjGatling
