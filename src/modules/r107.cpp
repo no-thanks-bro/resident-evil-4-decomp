@@ -1,28 +1,199 @@
-#include "include_asm.h"
+#include "new.h"
+#include "flag_rsf.h"
+#include "EtcModel.h"
+#include "atari.h"
+#include "em27.h"
+#include "em_door.h"
+#include "em_set.h"
+#include "em_wrap.h"
+#include "esp_call.h"
+#include "global.h"
+#include "light.h"
+#include "main_mem.h"
+#include "ps2snd.h"
+#include "read.h"
+#include "roomdata.h"
+#include "sce_at.h"
+#include "sce_com.h"
+#include "sce_sys.h"
+#include "scr_smd.h"
 
-INCLUDE_ASM(R107Init__Fv);
+struct R107_WORK {
+};
 
-INCLUDE_ASM(R107Main__Fv);
+static R107_WORK* pWork;
 
-INCLUDE_ASM(func_0000F250);
+static void setEmTask0();
+static void setEmTask1();
+static void setEmTask2();
+static void setWaterTask();
+static void openShelf_main(int no, int opened);
+static void openedShelf(int no);
+static void openShelf(int no);
+static void bgmTask();
 
-INCLUDE_ASM(func_0000F2B0);
+static const AtEffInfo eff_info = {
+    1, 1, 0x2C, 1, 0x2F, 1, 0x2E, 1, 0x2D, 1, 0x20, 1, 0x20, 1, 0x2B, 1, 0x2F
+};
 
-INCLUDE_ASM(func_0000F310);
+void R107Init()
+{
+    cEmDoor* door;
+    cEmDoor* door2;
 
-INCLUDE_ASM(func_0000F3E8);
+    pWork = (R107_WORK*)mem_calloc(sizeof(R107_WORK), NULL, 0, true, 13, 16);
+    if ((getRoomEtcDoor(0, &door, 1) != 0) && (getRoomEtcDoor(0x15, &door2, 1) != 0)) {
+        door->setDoor(door2);
+    }
+    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    if (!RSF_CK(pG->room_no, 0)) {
+        RSF_ON(pG->room_no, 0);
+    }
+    SceSetItemEvent(3, 0x92, 1, 0xB, (void*)openShelf, (void*)openedShelf, NULL, false);
+    SceSetItemEvent(5, 0x93, 2, 0xC, (void*)openShelf, (void*)openedShelf, (void*)1, false);
+    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
+    SceExec(20, (void*)setWaterTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    if (!RSF_CK(pG->room_no, 3)) {
+        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)setEmTask0, NULL, 1);
+    }
+    if (!RSF_CK(pG->room_no, 4)) {
+        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)setEmTask1, NULL, 1);
+    }
+    if (!RSF_CK(pG->room_no, 5)) {
+        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)setEmTask2, NULL, 1);
+    }
+    EmReadSearch(GetEmIdFromList(0xEF) & 0xFF, NULL, 0);
+    EmReadSearch(GetEmIdFromList(0xA5) & 0xFF, NULL, 0);
+}
 
-INCLUDE_ASM(func_0000F4B0);
+void R107Main()
+{
+    setPlWaterOtType();
+    if (Flg_ck(pG->field_0x1d0, 0)) {
+        SmdSetTrans(0x32, 0);
+        SmdSetTrans(0x64, 0);
+        SmdSetTrans(0x3C, 1);
+        SmdSetTrans(0x46, 1);
+        SmdSetTrans(0x50, 1);
+        SmdSetTrans(0x5A, 1);
+    } else if (Flg_ck(pG->field_0x1d0, 1)) {
+        SmdSetTrans(0x32, 0);
+        SmdSetTrans(0x3C, 0);
+        SmdSetTrans(0x46, 0);
+        SmdSetTrans(0x50, 0);
+        SmdSetTrans(0x5A, 1);
+        SmdSetTrans(0x64, 1);
+    } else {
+        SmdSetTrans(0x46, 0);
+        SmdSetTrans(0x50, 0);
+        SmdSetTrans(0x5A, 0);
+        SmdSetTrans(0x64, 0);
+        SmdSetTrans(0x32, 1);
+        SmdSetTrans(0x3C, 1);
+    }
+}
 
-INCLUDE_ASM(func_0000F620);
+static void setEmTask0()
+{
+    RSF_ON(pG->room_no, 3);
+    setEm(0xEF, -1, true, true, true);
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000F648);
+static void setEmTask1()
+{
+    RSF_ON(pG->room_no, 4);
+    setEm(0xED, -1, true, true, true);
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000F668);
+static void setEmTask2()
+{
+    RSF_ON(pG->room_no, 5);
+    setEm(0xEE, -1, true, true, true);
+    setEm(0xA5, -1, true, true, true);
+    setEm(0xA6, -1, true, true, true);
+    setEm(0xA7, -1, true, true, true);
+    setEm(0xA8, -1, true, true, true);
+    setEm(0xA9, -1, true, true, true);
+    SceExit();
+}
 
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+/* The water that the fish swim in */
+static void setWaterTask()
+{
+    SceSleep(1);
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        cEm27* em = (cEm27*)EmMgr.fastAt(i);
+        if (em->id == 0x27 && em->isAlive() == true) {
+            em->setWaterHeight(-13700.0f);
+        }
+    }
+    SceExit();
+}
 
-INCLUDE_ASM(create__t8cManager1Z6cLight);
+/* The two doors of a shelf turn open, or are open at once. */
+static void openShelf_main(int no, int opened)
+{
+    cObj* left = NULL;
+    cObj* right = NULL;
+    float ang = 0.0f;
 
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
+    switch (no) {
+    case 0:
+        left = SmdGetObjPtr(0x3F);
+        right = SmdGetObjPtr(0x40);
+        ang = -1.9f;
+        break;
+    case 1:
+        left = SmdGetObjPtr(0x41);
+        right = SmdGetObjPtr(0x42);
+        ang = 1.9f;
+        break;
+    default:
+        SceExit();
+        break;
+    }
+    if (left && right) {
+        left->be_flag |= 0x20;
+        right->be_flag |= 0x20;
+        if (opened == 1) {
+            left->parts->ang.y -= ang;
+            right->parts->ang.y += ang;
+        } else {
+            ang /= 30.0f;
+            SndCall(6, 0x1C, NULL, 0, 0, NULL);
+            for (int i = 0; i < 30; i++) {
+                left->parts->ang.y -= ang;
+                right->parts->ang.y += ang;
+                SceSleep(1);
+            }
+        }
+    }
+}
+
+static void openedShelf(int no)
+{
+    openShelf_main(no, 1);
+    SceExit();
+}
+
+static void openShelf(int no)
+{
+    openShelf_main(no, 0);
+}
+
+static void bgmTask()
+{
+    for (;;) {
+        while (SceCkFindPL(NULL) != true) {
+            SceSleep(1);
+        }
+        SndRoomStrStart(1, 3, true);
+        while (SceCountEmAlive(0x10, 0x20) != 0) {
+            SceSleep(1);
+        }
+        SndRoomStrStop(3);
+        SceSleep(30);
+    }
+}

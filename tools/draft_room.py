@@ -86,6 +86,7 @@ class Room:
         self.img = im.load(self.image)
         self.funcs = [f for f in self.img.funcs if modunits.unit_of(self.image, f.addr) == unit]
         inline = newunit.module_functions(unit, self.image)
+        self.light = any(n.startswith('create__t8cManager1Z6cLight') for n, _ in inline)
         self.funcs = [f for f, (_, weak) in zip(self.funcs, inline) if not weak]
         self.tasks = {r[2] for f in self.funcs for r in self.img.relocs(f) if 'LO16' in r[1]}
         self.enums, self.ret, self.used = enums(), draft0.returns(), set()
@@ -320,13 +321,21 @@ class Room:
                     m = re.match(r'(\s*)[\w ]*?[\w*]+[ *]+(~?\w+)\([^;]*\)', l)
                     if m:
                         where.setdefault((cls if m[1] else '', m[2]), p)
+                    m = re.match(r'extern (?:const )?\w+[ *]+(\w+)(?:\[|;)', l)
+                    if m:
+                        where.setdefault(('extern', m[1]), p)
+        for n in set(re.findall(r'\b[A-Za-z_]\w+\b', self.all)):
+            if ('extern', n) in where:
+                out.add(where['extern', n])
         for c, n in self.used:
             h = where.get((c, n))
             if h:
                 out.add(h)
         first = self.marks()
         out -= {'new.h', 'flag_rsf.h', 'fade_white.h', 'noname.h', 'fade.h' if 'fade_white.h' in first else ''}
-        return first + sorted(out)
+        if self.light:
+            out.add('light.h')      # its create functions stand at the end of the code
+        return first + sorted(out - set(first))
 
     def marks(self):
         """The headers with literals of their own, in the order of the file: read from the start of its .rodata."""
@@ -346,7 +355,7 @@ class Room:
         return out
 
     def file(self):
-        body, decl, size = [], [], 1
+        body, decl, size, self.all = [], [], 1, ''
         for f in self.funcs:
             t = self.draft(f)
             head, _, rest = t.partition('\n')
@@ -359,6 +368,7 @@ class Room:
                 decl.append(('' if n else 'static ') + m[1] + ';')
                 rest = ('' if n else 'static ') + rest
             body.append(rest)
+        self.all = '\n'.join(body)
         asm = funcasm.render(self.img, self.funcs[0], draft=True)
         m = re.search(r'addiu\s+\$a0, \$zero, (0x[0-9A-F]+)(?:(?!jal).)*?jal\s+mem_calloc', asm, re.S)
         size = int(m[1], 16) if m else 1

@@ -71,6 +71,7 @@ public:
         }
         return false;
     }
+    bool isCancel() { return (flag & SOFDEC_CANCEL) != 0; }
     void ResetPlayCancel();
     void DispReset();
     u16 GetFno();
