@@ -334,4 +334,7 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Loop with a message behind it that is only reached when the count runs out: `for` with `goto near` out of it.
 - `r_no == a && getFrame() == b` many times in a row in a Main: plain ifs. A call whose result is not used = an `if` with an
   empty body (r30f, r334: two each, the number in them is a GUESS).
+- `li 4; beqz` before a loop that ends with `slti 4`: the number is a local variable, `int num = 4;` (r30b `craneTask`).
+- `tbl[work->num - 1]` with the subtraction before the `lui` of another global: `int last = work->num - 1;` first (r30b).
+- Eight zeros can stand before or behind the "HALT" part: `noname.h` before or after `flag_rsf.h`. Only `verify.sh` sees it.
 - The virtual functions in a draft can be one slot off: the compare says the offset, count in the class.
