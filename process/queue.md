@@ -40,7 +40,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | done (`Em10_R1_01` parked) | done | lane 2 | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | lane 4 | done (`Em10ActBtnCk` parked) | lane 16 |
+| state | done (`Em10_R1_01` parked) | done | done (13, 15, 1B parked) | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | lane 4 | done (`Em10ActBtnCk` parked) | lane 16 |
 
 ## Gate before the mass work
 
@@ -88,7 +88,7 @@ relatives; the next agent goes on where the last one stopped.
 | D11 | open | `pl_npc` |
 | D12 | lane 11, 2nd session | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | lane 6, 2nd session | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
-| D14 | open | hits: `atari` `at_check` `sce_at` |
+| D14 | lane 2 | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | lane 15 | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | open | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
