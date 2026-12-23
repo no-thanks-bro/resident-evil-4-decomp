@@ -171,12 +171,12 @@ The symbol table names functions and classes, not members: 2,629 members in `inc
 | --- | --- | --- |
 | N1 | done | `tools/members.py`, about 185 members of 17 shared classes; uses without a name: 41,600 before, 19,800 after |
 
-How a part goes, the tool, and what was left out on purpose: `process/notes/N1_names.md`. Land once per class or two, with all names that are clear. One lane per row:
+How a part goes, the tool, and what was left out on purpose: `process/notes/N1_names.md`. Land once per class or two, with all names that are clear. One lane per row. The functions that are left go first: these parts get the lanes that are over.
 
 | part | state | classes |
 | --- | --- | --- |
-| N2 | lane 14 | `EM10_WORK`, offsets below 0x300 (half of 9,648 uses, 255 members) |
-| N3 | open, after N2 | `EM10_WORK`, the rest |
+| N2 | done | `EM10_WORK` below 0x300: 129 members named, 4 left on purpose. For N3 to N6: `..._ang_dir` carries the sign, `..._ang` does not (`em30` `em34` have it the other way round: do not swap them); `_bin` model, `_tpl` textures, `_mot` motion; work space with changing meaning is `work0`, `work_f0`, `work_vec0` |
+| N3 | open | `EM10_WORK`, the rest |
 | N4 | open | `EM39_WORK` `EM32_WORK` `EM38_WORK` `EM31_WORK` |
 | N5 | open | `EM2C_WORK` `EM2D_WORK` `EM2B_WORK` |
 | N6 | open | `EM35_WORK` `EM36_WORK` `EM3C_WORK` `EM3F_WORK` `EM_SHIELD_WORK`, the other `cEm..` and `EM.._WORK` |
