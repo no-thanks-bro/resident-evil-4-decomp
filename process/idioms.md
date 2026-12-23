@@ -183,3 +183,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   if in front of it; the compiler joins them, but it counted two uses (levelInit of title)
 - [code] after a call of a function that is `void` for us, `lbu $v1` instead of `$v0` for the next value, not joined with equal code elsewhere -> the
   function returns a value that nobody reads (cSofdec::Initialize, titleMain)
+- [flow] `bnez x, L; b end; li v0, 0; L:` where the game has `beqz x, L` and `return 0` at the very end -> the other way round, early return: `if (x == NULL) { return 0; } ...; return 1;`; more than one test: each with its own early return (DatTbl::init, end, EventMgr::GetRead).
+- [regs] The address of a list element is `sll a1, i, 6; addu a1, a1, base` with the base in `$v0` -> `u32 list = ...; T* p = (T*)(i * sizeof(T) + list);` (EventMgr::SetEvd).
