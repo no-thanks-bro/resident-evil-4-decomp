@@ -131,7 +131,7 @@ relatives; the next agent goes on where the last one stopped.
 | G13 | done | players of the modules: `pl0e` 18, `pl_ada`, `pl_wesker` |
 | G14 | done | screens: `ss_map` 43 |
 | G20 | done (for the tail: two parked functions of `ss_shop`) | screens: `ss_shop` |
-| G21 | lane 7, 2nd session (`ss_pzzl` 92 of 93) | screens: `ss_pzzl`, then `ss_term` (48 functions) and `ss_model` (55) |
+| G21 | done | screens: `ss_pzzl` `ss_term` `ss_model` |
 | G15 | lane 2, 2nd session (`ss_lib` `ss_cap` begun, headers stand unlanded in the lane) | screens: `ss_main` (71 functions) `ss_item` (50) `ss_file` (51); `ss_model`, `ss_term`: lane 7 |
 | G16 | lane 4, 3rd session (`sce_obj` `st1` and 15 rooms complete) | rooms of the village left: `r100` `r101` `r104` to `r106` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
 | G17 | lane 13, 2nd session | rooms of the castle, first half: `r200` to `r215`, small ones first |
@@ -156,4 +156,4 @@ unit as it is now. New causes have been found since most were parked (`process/i
 | H2 | open | effects: `esp_sub` (11) `esp04` `esp08` (2) `esp16`, then `DrawTexture` of `main_sub`, `esp12` `esp18` `esp19` `esp1a` |
 | H3 | open | system: `ps2trans` (5) `ps2gx` (4) `ps2_dealtim2` `ps2sofdec` `pad` `rnd` `sub` `tv_mode` (2) `main` `fade` `cdataswap` `cons` |
 | H4 | open | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
-| H5 | open | items, player, screens: `pl_wep` (3) `item` (`combine`) `pzl` (2) `merchant` `mercenaries` `examine` (2) `sscrn` (2) `act_btn` `ss_shop` (2) `id_sys` (`IdShimmerTrans`) |
+| H5 | lane 7 | items, player, screens: first the `GUESS` mark for data nothing reads (`ss_term` two zero vectors, `ss_map` two zero words, `eye_of_ada` `unused_0` to `unused_2`); then `pl_wep` (3) `item` (`combine`) `pzl` (2) `mercenaries` `examine` (2) `sscrn` (2) `act_btn` `ss_shop` (what is left) `id_sys` (`IdShimmerTrans`) |
