@@ -174,12 +174,13 @@ def ninja(write, manifest):
             if files:
                 split_out += files
                 n.append('build %s: as %s | include/macro.inc' % (data.get(u, objs[u]), ' '.join(files)))
-        n.append('build %s: modsplit disc/modules/%s.rel | tools/modsplit.py tools/modbuild.py tools/image.py build/modules/%s.units\n'
+        n.append('build %s: modsplit disc/modules/%s.rel | tools/modsplit.py tools/modbuild.py tools/image.py build/modules/%s.places\n'
                  '  module = %s' % (' '.join(split_out), m, m, m))
         write('build/modules/%s.ld' % m, linker_script(us, objs, data, inner_names(m, us, here) if here else []))
         write('build/modules/%s.units' % m, ''.join('%s %s %s\n' % (
             u, here.get(u, 'asm'), ' '.join('%s=0x%X' % (s, d[s][0]) for s in SECTIONS if s in d))
             for u, d in us))
+        write('build/modules/%s.places' % m, ''.join('%s %s\n' % (u, d) for u, d in us))     # all that the assembly depends on
         n.append('build build/modules/%s.elf: modld %s | build/modules/%s.ld\n  script = build/modules/%s.ld\n  map = build/modules/%s.map'
                  % (m, ' '.join([*objs.values(), *data.values()]), m, m, m))
         n.append('build build/modules/%s.rel: mkrel build/modules/%s.elf asm/modules/%s/symbols.txt build/modules/%s.units | '

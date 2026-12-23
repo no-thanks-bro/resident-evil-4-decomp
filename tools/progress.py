@@ -24,7 +24,7 @@ Every function of such a unit's object counts, except those still included as as
 leaves them out), and except copies of inline functions whose place in
 main is in another unit. Assembly sources never count.
 
-A result is kept (build/progress_cache.json) under a hash of all that it depends on, see inputs(). A comparison
+A result is kept (build/progress_cache.json and the store of tools/store.py) under a hash of all that it depends on, see inputs(). A comparison
 that reads any other file of the repo says so and is not kept.
 
 Exit 1 when a function that is C does not match (named on stderr) or a table is missing.
@@ -114,7 +114,23 @@ def loaded(path):
 
 
 def unit_result(job):
-    """One source for one image -> [[ref, matches, text]], [names without an original], may it be kept?"""
+    """One source for one image -> [[ref, matches, text]], [names without an original]; from the store or compared now."""
+    k, job = job
+    kept = []
+
+    def make():
+        out, lost, other = comparison(job)
+        if other:
+            print("progress.py: not kept, it depends on %s too" % other[0], file=sys.stderr)
+            kept.append((out, lost))
+            return None
+        return json.dumps([out, lost]).encode()
+    data = store.result("compare", k, make)
+    return (*json.loads(data), True) if data else (*kept[0], False)
+
+
+def comparison(job):
+    """-> [[ref, matches, text]], [names without an original], [what it depends on that is not in the key]"""
     src, image, names, key, obj = job
     if watch not in HOOKS:
         HOOKS.append(watch)
@@ -178,15 +194,13 @@ def collect(manifest, count_asm=False, memo_path=MEMO):
         else:
             todo.append((k, (s, im, names, key, obj)))
     if len(todo) < 4:
-        res = [unit_result(j) for _, j in todo]
+        res = [unit_result(j) for j in todo]
     else:
         with cf.ProcessPoolExecutor(WORKERS) as ex:
-            res = list(ex.map(unit_result, [j for _, j in todo], chunksize=2))
-    for (k, j), (out, un, other) in zip(todo, res):
+            res = list(ex.map(unit_result, todo, chunksize=2))
+    for (k, j), (out, un, keep) in zip(todo, res):
         got[j[:2]] = out, un
-        if other:
-            print("progress.py: not kept, it depends on %s too" % other[0], file=sys.stderr)
-        else:
+        if keep:
             new[k] = out, un
     done, bad, lost = {}, [], []
     for s, im, _ in jobs:

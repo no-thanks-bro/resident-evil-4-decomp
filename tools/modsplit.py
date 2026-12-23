@@ -23,6 +23,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import image as im  # noqa: E402
 import modbuild as mb  # noqa: E402
+import store  # noqa: E402
 
 ELF_NAME = '..\\PS2_EE_RELEASE\\%s.elf'
 OPERAND = '@@'
@@ -181,12 +182,11 @@ class Split:
         return ''.join('\\' + chr(c) if c in b'"\\' else chr(c) if 32 <= c < 127 else
                        {9: '\\t', 10: '\\n', 13: '\\r'}.get(c, '\\%03o' % c) for c in s)
 
-    def write(self):
+    def files(self):
+        """{path: contents} of all that is written for the module."""
         m = self.m
-        d = os.path.join(im.ROOT, 'asm', 'modules', m.name)
-        os.makedirs(d, exist_ok=True)
         us = mb.units(m.name)
-        new = {'symbols.txt'}
+        out = {}
         for u, places in us:
             for s, (a, b) in places.items():
                 flags = {'.text': ', "ax"', '.rodata': ', "a"', '.gcc_except_table': ', "aw"', '.data': ', "aw"'}.get(s, ', "aw", @nobits')
@@ -194,13 +194,9 @@ class Split:
                 if u == 'linker' and s in mb.NOBITS and a % 8 == 0:   # common variables, also of compiled files
                     head.append('.align 3')
                 body = ['.set noat', '.set noreorder'] + self.code(a, b) if s == '.text' else self.data(a, b, s in mb.NOBITS)
-                p = os.path.join(im.ROOT, mb.asm_file(m.name, u, s))
-                new.add(os.path.basename(p))
-                im.save(p, '\n'.join(head + body) + '\n')
-        im.save(os.path.join(d, 'symbols.txt'), 'elf %s\n' % m.header['elf_name'] + ''.join('%s\n' % s.name for s in m.symbols[1:]))
-        for n in os.listdir(d):
-            if n not in new:
-                os.remove(os.path.join(d, n))
+                out[mb.asm_file(m.name, u, s)] = ('\n'.join(head + body) + '\n').encode()
+        out['asm/modules/%s/symbols.txt' % m.name] = ('elf %s\n' % m.header['elf_name'] + ''.join('%s\n' % s.name for s in m.symbols[1:])).encode()
+        return out
 
 
 def borders(m):
@@ -386,7 +382,17 @@ class Unit:
 
 
 def one(n):
-    Split(n).write()
+    """The files of a module. What decides them: its .rel, its rows of config/module_sections.csv and the scripts."""
+    key = store.digest(n, store.scripts('modsplit'), store.container(), store.read(os.path.join(im.MODDIR, n + '.rel')),
+                       store.rows('module_sections.csv', n))
+    files = store.unpack(store.result('modsplit', key, lambda: store.pack(Split(n).files())))
+    d = os.path.join(im.ROOT, 'asm', 'modules', n)
+    os.makedirs(d, exist_ok=True)
+    for p, b in files.items():
+        im.save(os.path.join(im.ROOT, p), b)
+    for x in os.listdir(d):
+        if 'asm/modules/%s/%s' % (n, x) not in files:
+            os.remove(os.path.join(d, x))
 
 
 if __name__ == '__main__':

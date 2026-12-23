@@ -37,6 +37,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import demangle as dm  # noqa: E402
+import store  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN = os.path.join(ROOT, 'disc', 'SLUS_211.34')
@@ -744,28 +745,34 @@ def load(name):
     img = Image(name)
     key = (hashlib.sha1(img.data).hexdigest(), own_hash())
     pk = os.path.join(CACHE, name + '.pkl')
+    def take(img, c):
+        for k in attrs:
+            setattr(img, k, c[k])
+        img.symbols = [Sym(*s) for s in c['symbols']]
+        img.funcs = [Func(name, *f) for f in c['funcs']]
     attrs = ('bias', 'gp', 'header', 'sections', 'reloc_at', 'bounds', 'stats', 'tables', 'residue')
     try:
         with open(pk, 'rb') as f:
             c = pickle.load(f)
         if c['key'] != key:
             raise ValueError
-        for k in attrs:
-            setattr(img, k, c[k])
-        img.symbols = [Sym(*s) for s in c['symbols']]
-        img.funcs = [Func(name, *f) for f in c['funcs']]
+        take(img, c)
     except (OSError, ValueError, KeyError, EOFError, pickle.PickleError):
-        img._build()
+        def make():
+            img._build()
+            return pickle.dumps(dict({k: getattr(img, k) for k in attrs}, key=key,
+                                     symbols=[(s.name, s.addr, s.kind) for s in img.symbols],
+                                     funcs=[(f.addr, f.size, f.name, f.how) for f in img.funcs]), 4)
+        c = store.result('image', store.digest(name, *key, store.scripts('image'), store.container()), make)
         try:
             os.makedirs(CACHE, exist_ok=True)
             tmp = '%s.%d' % (pk, os.getpid())
             with open(tmp, 'wb') as f:
-                pickle.dump(dict({k: getattr(img, k) for k in attrs}, key=key,
-                                 symbols=[(s.name, s.addr, s.kind) for s in img.symbols],
-                                 funcs=[(f.addr, f.size, f.name, f.how) for f in img.funcs]), f, 4)
+                f.write(c)
             os.replace(tmp, pk)
         except OSError:
             pass
+        take(img, pickle.loads(c))
     img._index()
     _loaded[name] = img
     return img

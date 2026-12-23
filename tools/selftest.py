@@ -22,6 +22,7 @@ WORK = os.path.join(ROOT, "build", "selftest")
 os.environ["TRY_LOG"] = os.path.join(WORK, "attempts.jsonl")
 os.environ["CC_CACHE"] = os.path.join(WORK, "cache")
 os.environ["CC_CONFIG"] = os.path.join(WORK, "compiler.json")
+os.environ["RESULT_STORE"] = os.path.join(WORK, "store")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 VERBOSE = "-v" in sys.argv
 COUNT = [0, 0]
@@ -124,6 +125,7 @@ def main():
     code.run(try_, cc)
     copy_of_the_source()
     keys()
+    sharing()
     compiler_copy()
     saving()
     splitting()
@@ -312,6 +314,106 @@ def keys():
     check("keys: as before", key() == first)
 
 
+SLOW = """#!/usr/bin/env python3
+import sys, time
+t = open(sys.argv[-2]).read()
+time.sleep(0.7 if "slow" in t else 0)
+open(sys.argv[-1], "w").write(".text\\n" + "nop\\n" * len(t.split()))
+"""
+
+
+def writers(home, n):
+    """Many entries under few keys, written and read at the same time by several processes -> wrong ones read."""
+    os.environ["RESULT_STORE"] = home
+    import store
+    store.home.cache_clear()
+    bad = 0
+    for i in range(150):
+        k = store.digest(i % 5)
+        store.put("test", k, (k * 3000).encode() + bytes([n]))
+        got = store.get("test", k)
+        bad += got is None or got[:-1] != (k * 3000).encode()
+    return bad
+
+
+def sharing():
+    """tools/store.py: a result is taken only when everything that decides it is the same."""
+    import concurrent.futures as cf
+    import store
+    root, home = os.path.join(WORK, "share"), os.path.join(WORK, "share", "store")
+    for n in ("tools", "config"):
+        shutil.copytree(os.path.join(ROOT, n), os.path.join(root, n), ignore=shutil.ignore_patterns("compilers", "__pycache__"))
+    exe = os.path.join(root, "tools/compilers/slow/cc1plus")
+    put(root, "tools/compilers/slow/cc1plus", SLOW)
+    os.chmod(exe, 0o755)
+    conf = json.loads(tree_read(os.environ["CC_CONFIG"]))
+    prof = dict(conf["profiles"]["fake"], path="slow")
+    put(root, "config/compiler.json", json.dumps({"default": "slow", "profiles": {"slow": prof}, "units": {}}))
+    put(root, "src/a.cpp", '#include "a.h"\nint x;\n')
+    put(root, "src/a.h", "int one;\n")
+    lane = [0]
+
+    def cc(*more, store_at=home):
+        """One compile in a working copy without results of its own -> (made, taken, damaged), the object."""
+        lane[0] += 1
+        out, log = os.path.join(root, "out%d.o" % lane[0]), os.path.join(root, "count%d" % lane[0])
+        env = dict({k: v for k, v in os.environ.items() if not k.startswith("CC_")},
+                   CC_CACHE=os.path.join(root, "own%d" % lane[0]), RESULT_STORE=store_at, STORE_COUNT=log)
+        p = subprocess.run([sys.executable, "tools/cc.py", "src/a.cpp", "-o", out, *more], cwd=root, env=env, capture_output=True, text=True)
+        n = (tree_read(log) or b"").decode().split()
+        return tuple(n.count(x) for x in ("made", "taken", "damaged")), tree_read(out) if p.returncode == 0 else p.stderr[-500:]
+    made, taken = (1, 0, 0), (0, 1, 0)
+    n, first = cc()
+    check("store: the first compile is made", n == made and first[:4] == b"\x7fELF", (n, first[:300]))
+    check("store: another working copy takes it", cc() == (taken, first))
+    for what, f, change in (("header", "src/a.h", "int one, two;\n"), ("compiler", "tools/compilers/slow/cc1plus", SLOW + "# changed\n"),
+                            ("script", "tools/ps2as.py", None), ("compiler setting", "config/compiler.json", None)):
+        p = os.path.join(root, f)
+        old = tree_read(p).decode()
+        put(root, f, change or (old + "\n# changed\n" if f.endswith(".py") else old.replace('"cflags": "-O2"', '"cflags": "-O2 -x"')))
+        os.chmod(p, 0o755)
+        a, b = cc()[0], cc()[0]
+        put(root, f, old)
+        os.chmod(p, 0o755)
+        check("store: a changed %s is compiled anew, and that is shared too" % what, (a, b) == (made, taken), (a, b))
+        check("store: the %s as before gives the first object" % what, cc() == (taken, first))
+    check("store: a changed flag is compiled anew", cc("--add", "-O2 -DY")[0] == made and cc("--add", "-fz")[0] == made)
+    every = {p: tree_read(p) for p in tree_files(os.path.join(home, "v1", "cc"))}
+    for what, damage in (("one other byte", lambda b: b[:200] + bytes([b[200] ^ 1]) + b[201:]), ("cut off", lambda b: b[:len(b) // 2]),
+                         ("empty", lambda b: b""), ("the entry of another key", lambda b: next(x for x in every.values() if x != b))):
+        for p, b in every.items():
+            with open(p, "wb") as f:
+                f.write(damage(b))
+        a, b = cc(), cc()
+        check("store: a damaged entry (%s) is noticed and made anew" % what, a == ((1, 0, 1), first) and b == (taken, first), (a[0], b[0]))
+    size = len(tree_files(home))
+    check("store: switched off, nothing is taken or left", cc(store_at="off") == ((1, 0, 0), first) and len(tree_files(home)) == size)
+    put(root, "src/a.h", "int slow;\n")
+    with cf.ThreadPoolExecutor(6) as ex:
+        got = list(ex.map(lambda _: cc(), range(6)))
+    check("store: six at the same time compile once", sorted(x[0] for x in got) == [taken] * 5 + [made] and len({x[1] for x in got}) == 1,
+          [x[0] for x in got])
+    with cf.ProcessPoolExecutor(6) as ex:
+        bad = list(ex.map(writers, [os.path.join(root, "store2")] * 6, range(6)))
+    check("store: several write and read the same entries", not any(bad), bad)
+    old = os.environ["RESULT_STORE"]
+    os.environ["RESULT_STORE"] = os.path.join(root, "store3")
+    store.home.cache_clear()
+    for i in range(10):
+        store.put("test", "%02d" % i, os.urandom(10000))
+        os.utime(store.path("test", "%02d" % i), (1000 + i, 1000 + i))
+    store.get("test", "00")
+    store.tidy(80000, 0)
+    left = sorted(os.path.basename(p) for p in tree_files(os.path.join(store.home(), "test")))
+    check("store: over the limit the entries that were not used for the longest time go", left == ["00", "05", "06", "07", "08", "09"], left)
+    os.environ["RESULT_STORE"] = old
+    store.home.cache_clear()
+
+
+def tree_files(top):
+    return [os.path.join(d, f) for d, _, fs in os.walk(top) for f in fs]
+
+
 def compiler_copy():
     """tools/late_loads.py: only the right compiler is changed, by three bytes, and a damaged copy is made anew."""
     import late_loads as L
@@ -342,7 +444,7 @@ def build():
     import late_loads
     import tree
     p = subprocess.run([sys.executable, "tools/tree.py", "bash", "-c", "python3 configure.py && ninja"], cwd=ROOT, capture_output=True, text=True,
-                       env={k: v for k, v in os.environ.items() if not k.startswith("CC_")})      # not the stand-in compiler of the tests above
+                       env={k: v for k, v in os.environ.items() if not k.startswith(("CC_", "RESULT_STORE"))})      # not the stand-in compiler of the tests above
     if p.returncode:
         return check("the build", False, "it fails: run tools/verify.sh\n" + (p.stdout + p.stderr)[-1500:])
     root = os.path.join(ROOT, "build", "tree")

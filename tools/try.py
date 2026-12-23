@@ -48,6 +48,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 import cc  # noqa: E402
 import deadstrip  # noqa: E402
 import objcmp  # noqa: E402
+import store  # noqa: E402
 
 LOG = os.environ.get("TRY_LOG") or os.path.join(ROOT, "build", "attempts.jsonl")
 STALL = 4
@@ -518,6 +519,7 @@ def run_variants(a, image):
 
 
 def main():
+    store.SHARE = False
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("src", nargs="?")
     ap.add_argument("-f", dest="func", action="append", nargs="+", default=[])

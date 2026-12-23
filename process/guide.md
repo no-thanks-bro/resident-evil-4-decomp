@@ -53,6 +53,7 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `variants.py` | many forms of one function in one go |
 | `deadstrip.py OBJ --unit U -v -o OUT` | leftovers of removed functions: source against game |
 | `verify.sh` | the whole check, as landing does it: 5 to 10 s, so use it freely. It and `ninja` build in `build/tree/`, a copy of your files (`tools/tree.py`) |
+| `store.py` | the results that all lanes share (`verify.sh` says how many it took); works by itself, `--check` reads every entry |
 | `check_files.py` | after `configure.py && ninja`: which file, unit and symbol differs |
 | `newunit.py UNIT` | turns an asm unit into `src/<unit>.cpp` with one `INCLUDE_ASM` per function |
 | `headers.py --owner TYPE` / `--print CLASS` | the header a type belongs in; a class as the names and tables give it |

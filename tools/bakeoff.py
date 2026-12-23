@@ -31,6 +31,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import cc  # noqa: E402
+import store  # noqa: E402
 
 try_ = importlib.import_module("try")
 
@@ -94,6 +95,7 @@ def table(d, profiles, flagsets, add="", jobs=None):
 
 
 def main():
+    store.SHARE = False
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("dir")
     ap.add_argument("--profile", default="all")

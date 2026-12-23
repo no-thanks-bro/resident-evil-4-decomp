@@ -31,10 +31,11 @@ config/compiler.json:
   Without optimisation __OPTIMIZE__ is not defined.
   -D -U -I words (written in one piece) always go to the preprocessor, all others to the compiler.
 
-Cache: build/cache/<2>/<key>.o. The key covers the preprocessed text without its line markers,
+Cache: build/cache/<2>/<key>.o, and behind it the store that all working copies share (tools/store.py).
+The key covers the preprocessed text without its line markers,
 the files that `.include` / `.incbin` lines in it name, the commands of the later steps, and the
-digest of the compiler's programs. An unchanged input is never compiled twice; warnings are kept
-with the object and shown again.
+digest of the compiler's programs, of this script with those it uses, and of the container's programs.
+An unchanged input is never compiled twice; warnings are kept with the object and shown again.
 """
 import argparse
 import collections
@@ -54,6 +55,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import late_loads  # noqa: E402
 import ps2as  # noqa: E402
+import store  # noqa: E402
 
 CONFIG = os.environ.get("CC_CONFIG") or os.path.join(ROOT, "config", "compiler.json")
 CACHE = os.environ.get("CC_CACHE") or os.path.join(ROOT, "build", "cache")
@@ -182,7 +184,8 @@ def run_step(step, prof, fl, src, dst):
     if step["run"] == "wibo":
         cmd.insert(0, "wibo")
     try:
-        p = subprocess.run(cmd, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+        # always the same environment: SN's assembler leaves a few bytes of its stack in the debug section
+        p = subprocess.run(cmd, cwd=ROOT, env={"PATH": os.environ["PATH"], "LC_ALL": "C.UTF-8"}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                            stderr=subprocess.PIPE, timeout=TIMEOUT)
     except OSError as e:
         raise CompileError("%s: cannot run %s (%s)" % (step["name"], cmd[0], e.strerror))
@@ -253,7 +256,7 @@ def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_
         inc = asm_includes(pre, {})
         h = hashlib.sha256()
         text = raw if any(re.match(r"-g(?!0)", f) for f in fl["cflags"]) else pre
-        for part in [VERSION, stem, text, json.dumps(steps), json.dumps([fl["cflags"], fl["asflags"]]),
+        for part in [VERSION, store.scripts("cc"), store.container(), stem, text, json.dumps(steps), json.dumps([fl["cflags"], fl["asflags"]]),
                      tool_digest(prof.get("path", ""), tuple(x for s in steps for x in
                                  ([s["cmd"][0]] if s["run"] == "host" else []) + [y for y in s["cmd"] if y.startswith(("tools/", "build/"))])),
                      json.dumps(ps2as.names_of(stem))] + [k + hashlib.sha256(v).hexdigest() for k, v in sorted(inc.items())]:
@@ -263,26 +266,31 @@ def compile(src, profile=None, flags=None, image=None, add="", cache=True, only_
         obj = os.path.join(CACHE, key[:2], key + ".o")
         logp = obj[:-2] + ".log"
         if cache and os.path.exists(obj):
-            if os.path.exists(logp):
-                log += open(logp, encoding="utf-8").read()
-            return Result(obj, key, True, pre, deps, log, pid)
-        cur, later = ii, ""
-        for n, s in enumerate(steps[1:]):
-            out = os.path.join(tmp, stem + s.get("ext", ".o" if n == len(steps) - 2 else ".s"))
-            if out == cur:
-                out = os.path.join(tmp, str(n), os.path.basename(out))  # ps2as.py needs the source file's name
-                os.makedirs(os.path.dirname(out), exist_ok=True)
-            later += run_step(s, prof, fl, cur, out)
-            cur = out
-        with open(cur, "rb") as f:
-            data = f.read()
-        if data[:4] != b"\x7fELF":
-            raise CompileError("%s: the last step did not write an ELF object" % pid)
-        later = later.replace(tmp + "/", "")
-        if later:
-            put(logp, later.encode())
-        put(obj, data)
-        return Result(obj, key, False, pre, deps, log + later, pid)
+            later = store.read(logp) if os.path.exists(logp) else b""
+            if store.SHARE and store.home() and not store.has("cc", key):      # made by tools/try.py
+                store.put("cc", key, store.pack({"obj": store.read(obj), "log": later}))
+            return Result(obj, key, True, pre, deps, log + later.decode(), pid)
+        made = []
+
+        def make():
+            made.append(1)
+            cur, later = ii, ""
+            for n, s in enumerate(steps[1:]):
+                out = os.path.join(tmp, stem + s.get("ext", ".o" if n == len(steps) - 2 else ".s"))
+                if out == cur:
+                    out = os.path.join(tmp, str(n), os.path.basename(out))  # ps2as.py needs the source file's name
+                    os.makedirs(os.path.dirname(out), exist_ok=True)
+                later += run_step(s, prof, fl, cur, out)
+                cur = out
+            data = store.read(cur)
+            if data[:4] != b"\x7fELF":
+                raise CompileError("%s: the last step did not write an ELF object" % pid)
+            return store.pack({"obj": data, "log": later.replace(tmp + "/", "").encode()})
+        parts = store.unpack(store.result("cc", key, make) if cache else make())
+        if parts["log"]:
+            put(logp, parts["log"])
+        put(obj, parts["obj"])
+        return Result(obj, key, not made, pre, deps, log + parts["log"].decode(), pid)
 
 
 def glue(argv, names=("--flags", "--add", "--grid")):

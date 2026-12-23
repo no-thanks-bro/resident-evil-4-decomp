@@ -2,9 +2,10 @@
 # The full check of this checkout. Exit 0 only when everything holds.
 #
 #   tools/verify.sh            incremental: rules, configure, build, hashes, every C function
-#   tools/verify.sh --clean    the same from an empty build/ and asm/ (checkpoints, and the final proof)
+#   tools/verify.sh --clean    the same from an empty build/ and asm/ (checkpoints, and the final proof);
+#                              nothing comes from the store of finished results (tools/store.py)
 #
-# Prints "progress: ..." (from the build) and, last, "VERIFY PASS - files: <n> of 136 identical, ..."
+# Prints "progress: ..." (from the build), "store: ..." (how many results were taken from it) and, last, "VERIFY PASS - files: <n> of 136 identical, ..."
 # (which says what is not rebuilt yet) or "VERIFY FAIL - <why>".
 # The whole check runs in build/tree/, a copy of this checkout made at the start (tools/tree.py: every file
 # compared by content), so an edit during the check does not mix two states.
@@ -29,6 +30,7 @@ if [ "${1:-}" != --inside ]; then
 fi
 
 [ "$(pwd -P)" = /work/build/tree ] || fail "--inside is only for this script itself"
+rm -f build/store_count; export STORE_COUNT=/work/build/tree/build/store_count
 t0=$EPOCHREALTIME; t1=$t0; took=""
 lap() { local t=$EPOCHREALTIME; took="$took $1 $(( (${t/./} - ${t1/./}) / 100000 ))"; t1=$t; }     # in tenths of a second
 python3 tools/check_rules.py || fail "code rules (see above)"
@@ -54,4 +56,5 @@ lap hashes
 python3 tools/progress.py || fail "tools/progress.py (a function counted as C does not match, or the count is broken)"
 lap functions; t1=$t0; sum="$took"; took=""; lap all
 echo "timing in tenths of a second:$took =$sum"
+python3 tools/store.py --summary build/store_count
 echo "VERIFY PASS - $files"
