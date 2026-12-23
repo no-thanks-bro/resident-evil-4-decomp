@@ -2,7 +2,6 @@
 #include "atari.h"
 #include "em.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "math.h"
 #include "player.h"
@@ -304,7 +303,24 @@ int RouteCkPosToPos(tagVec* start, tagVec* target, tagVec* pos)
     return 0;
 }
 
-INCLUDE_ASM(RouteCkConnectPosCk__FP6tagVecT0);
+static inline int getNearPoint(tagVec* pos)
+{
+    return getNearPoint(pos, 0, 0);
+}
+
+/* Is there a way between two places? */
+int RouteCkConnectPosCk(tagVec* a, tagVec* b)
+{
+    int from = getNearPoint(a);
+    if (from == -1) {
+        return 0;
+    }
+    int to = getNearPoint(b);
+    if (to == -1) {
+        return 0;
+    }
+    return ROUTE_NEXT(from, to) != -1;
+}
 
 inline f32 getDistance(tagVec* a, tagVec* b)
 {
