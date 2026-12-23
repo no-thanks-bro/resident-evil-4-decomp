@@ -173,3 +173,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   the variable is one of the whole function, used again further down (`max` in pzlPlayer::movePiece); the same for two loops' `i`, `j` (pzlBoard::putPiece).
 - [flow] `bnel v0; b end; li v0,0` for `if (!f()) return false;` -> `if (f()) { ...; return true; } else { return false; }` (pzlPlayer::putPiece, relPiece).
 - [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x; its registers: `s8 size;` set in every case and in `default:`, one `return size;`); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.
+- [regs] `daddu $s2, $s1, $zero` at the top of a method and both used, or `daddu $s0, $a0, $zero` behind the first branch: `cEmWep* em = this;`, the method uses `em` in some places and `this` in others (`cEmWep::move`, `setYarare`).
+- [order] a constant is loaded before a call or a vector operation that does not need it: it is a variable declared there (`float rad = RAD(36.0f);` between `rate` and `PSVECCrossProduct`, em_wep).

@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "vec.h"
+#include "camera.h"
 #include "em_cloth.h"
 #include "em.h"
 
@@ -11,81 +12,78 @@ struct ATK_INFO;
 class cEm;
 struct tagVec;
 
+/* What a thrown or carried weapon does. */
+enum EM_WEP_FLAG {
+    EM_WEP_FLAG_KEEP_SCALE = 1,      /* the scale of the parent's part counts too */
+    EM_WEP_FLAG_NO_TRANS = 2,        /* not drawn */
+    EM_WEP_FLAG_CLOTH = 4            /* it has something that hangs */
+};
+
+struct EM_WEP_WORK {
+    u32 flag;                        /* 0x00: EM_WEP_FLAG */
+    u32 timer;                       /* 0x04 */
+    s32 count;                       /* 0x08: how long it still flies, or has flown */
+    u32 hit_timer;                   /* 0x0C: until then it goes through walls */
+    u32 bounce_se;                   /* 0x10: 1 = no sound of the first bounce yet */
+    u8 field_0x14[0xc];              /* 0x14 */
+    u32 drop_timer;                  /* 0x20: how long it stays with its parent */
+    CLOTH_INFO cloth;                /* 0x24 */
+    cEm* parent;                     /* 0x84: who holds it */
+    cEm* owner;                      /* 0x88: who has thrown it */
+    u32 parent_parts;                /* 0x8C */
+    s32 se_id;                       /* 0x90: the sound of the flight */
+    s32 at_no;                       /* 0x94: its event on the map, -1 = none */
+    s32 bomb_timer;                  /* 0x98 */
+    void* avoid_motion;              /* 0x9C: the motions of the player when he sees the grenade */
+    void* front_motion;              /* 0xA0 */
+    void* side_motion;               /* 0xA4 */
+    void* avoid_seq;                 /* 0xA8 */
+    u8 field_0xac[0x4];              /* 0xAC */
+    CAMERA camera;                   /* 0xB0 */
+    Vec eff_pos;                     /* 0x1F0: where the effect of setEffAlways2 is, as the part sees it */
+    u8 eff_parts;                    /* 0x200 */
+    u8 field_0x201[0x1];             /* 0x201 */
+    u16 eff_time;                    /* 0x202: between two of them */
+    s16 eff_timer;                   /* 0x204 */
+    u8 field_0x206[0x2];             /* 0x206 */
+    float gravity;                   /* 0x208 */
+    float rocket_ang;                /* 0x20C */
+    float rocket_ang_speed;          /* 0x210 */
+    u8 field_0x214[0xc];             /* 0x214 */
+    Vec fall_speed[3];               /* 0x220: of the three points it falls as */
+    Vec speed;                       /* 0x250 */
+    u8 se_fall[3];                   /* 0x260: sounds: file, number, kind; 0xFF = none */
+    u8 se_fall_end;                  /* 0x263: 1 = has been heard */
+    u8 fall_type;                    /* 0x264: which three points */
+    u8 se_hit[3];                    /* 0x265 */
+    u8 se_damage[3];                 /* 0x268 */
+    u8 se_throw[3];                  /* 0x26B */
+    u8 se_throw_time;                /* 0x26E */
+    u8 se_hit_wall[3];               /* 0x26F */
+    u8 se_always_timer;              /* 0x272 */
+    u8 se_always_time;               /* 0x273 */
+    u8 se_always[3];                 /* 0x274 */
+    u8 eff_fall[2];                  /* 0x277: effects: file, number; 0xFF = none */
+    u8 eff_hit[2];                   /* 0x279 */
+    u8 eff_damage[2];                /* 0x27B */
+    u8 eff_water[2];                 /* 0x27D */
+    u8 eff_always[2];                /* 0x27F */
+    u8 esp_no;                       /* 0x281 */
+    u8 in_water;                     /* 0x282 */
+    u8 avoid;                        /* 0x283: the player has pressed the button */
+    ATK_INFO* atk;                   /* 0x284 */
+};
+
 class cEmWep : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 */
-    s32 field_0x4d4;                 /* 0x4D4 */
-    s32 field_0x4d8;                 /* 0x4D8 */
-    u8 field_0x4dc[0x4];             /* 0x4DC */
-    s32 field_0x4e0;                 /* 0x4E0 */
-    u8 field_0x4e4[0xc];             /* 0x4E4 */
-    s32 field_0x4f0;                 /* 0x4F0 */
-    CLOTH_INFO field_0x4f4;          /* 0x4F4 */
-    cModel* field_0x554;             /* 0x554 */
-    cModel* field_0x558;             /* 0x558 ? */
-    s32 field_0x55c;                 /* 0x55C */
-    s32 field_0x560;                 /* 0x560 */
-    s32 field_0x564;                 /* 0x564 */
-    s32 field_0x568;                 /* 0x568 */
-    s32 field_0x56c;                 /* 0x56C ? */
-    s32 field_0x570;                 /* 0x570 ? */
-    s32 field_0x574;                 /* 0x574 ? */
-    s32 field_0x578;                 /* 0x578 ? */
-    u8 field_0x57c[0x144];           /* 0x57C */
-    Vec field_0x6c0;                 /* 0x6C0 */
-    u8 field_0x6d0;                  /* 0x6D0 */
-    u8 field_0x6d1[0x1];             /* 0x6D1 */
-    u16 field_0x6d2;                 /* 0x6D2 */
-    s16 field_0x6d4;                 /* 0x6D4 ? */
-    u8 field_0x6d6[0x2];             /* 0x6D6 */
-    float field_0x6d8;               /* 0x6D8 */
-    u8 field_0x6dc[0x14];            /* 0x6DC */
-    Vec field_0x6f0[3];              /* 0x6F0 ? */
-    Vec field_0x720;                 /* 0x720 */
-    u8 field_0x730;                  /* 0x730 ? */
-    u8 field_0x731;                  /* 0x731 ? */
-    u8 field_0x732;                  /* 0x732 ? */
-    u8 field_0x733;                  /* 0x733 ? */
-    u8 field_0x734;                  /* 0x734 ? */
-    u8 field_0x735;                  /* 0x735 */
-    u8 field_0x736;                  /* 0x736 */
-    u8 field_0x737;                  /* 0x737 */
-    u8 field_0x738;                  /* 0x738 */
-    u8 field_0x739;                  /* 0x739 */
-    u8 field_0x73a;                  /* 0x73A */
-    u8 field_0x73b;                  /* 0x73B */
-    u8 field_0x73c;                  /* 0x73C */
-    u8 field_0x73d;                  /* 0x73D */
-    u8 field_0x73e;                  /* 0x73E */
-    u8 field_0x73f;                  /* 0x73F */
-    u8 field_0x740;                  /* 0x740 */
-    u8 field_0x741;                  /* 0x741 */
-    u8 field_0x742;                  /* 0x742 */
-    u8 field_0x743;                  /* 0x743 */
-    u8 field_0x744;                  /* 0x744 */
-    u8 field_0x745;                  /* 0x745 */
-    u8 field_0x746;                  /* 0x746 */
-    u8 field_0x747;                  /* 0x747 ? */
-    u8 field_0x748;                  /* 0x748 ? */
-    u8 field_0x749;                  /* 0x749 */
-    u8 field_0x74a;                  /* 0x74A */
-    u8 field_0x74b;                  /* 0x74B */
-    u8 field_0x74c;                  /* 0x74C */
-    u8 field_0x74d;                  /* 0x74D */
-    u8 field_0x74e;                  /* 0x74E */
-    u8 field_0x74f;                  /* 0x74F */
-    u8 field_0x750;                  /* 0x750 */
-    u8 field_0x751;                  /* 0x751 */
-    u8 field_0x752;                  /* 0x752 */
-    u8 field_0x753;                  /* 0x753 ? */
-    ATK_INFO* field_0x754;           /* 0x754 */
-    /* size 0x760 or more */
+    EM_WEP_WORK wk;                  /* 0x4D0 */
+    /* size 0x760 */
 
     virtual void beginEvent(u32);
     virtual void move();
 
-    void setParent(cEm*, u32, u32);
-    void setFall(u8, tagVec*, float);
+    void setParent(cEm* parent, u32 parts_no, u32 keep_scale);
+    void setFall(u8 type, tagVec* speed, float gravity);
     void setThrow(tagVec*, ATK_INFO*, float);
     void setThrowScythe(tagVec*, ATK_INFO*);
     void setShot(tagVec*, ATK_INFO*);
