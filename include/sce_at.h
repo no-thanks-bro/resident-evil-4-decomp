@@ -32,7 +32,8 @@ struct SCE_AT_DATA_DOOR {
     u8 field_0x13;                   /* 0x13 */
     void* func;                      /* 0x14 */
     u8 field_0x18;                   /* 0x18 */
-    u8 field_0x19[0x2];              /* 0x19 */
+    u8 se_no;                        /* 0x19 */
+    u8 field_0x1a;                   /* 0x1A */
     u8 eff_type;                     /* 0x1B: DOOR_EFF_TYPE */
     void* arg;                       /* 0x1C */
 };
@@ -46,7 +47,7 @@ struct SCE_AT_DATA_ITEM {
     u16 flag_no;                     /* 0x26: its flag in item_flag */
     u16 num;                         /* 0x28 */
     u16 room_flag_no;                /* 0x2A: its flag in the memory of the room */
-    s8 field_0x2c;                   /* 0x2C */
+    u8 field_0x2c;                   /* 0x2C: the kind of its light, 0 = none */
     u8 field_0x2d;                   /* 0x2D */
     u8 field_0x2e;                   /* 0x2E */
     u8 field_0x2f;                   /* 0x2F */
@@ -74,8 +75,11 @@ struct SCE_AT_DATA_SCR_AT {
     cSat* sat;                       /* 0x00 */
     cSat* eat;                       /* 0x04 */
     u8 made;                         /* 0x08 */
-    u8 field_0x09[0xb];              /* 0x09 */
+    u8 field_0x09[0x3];              /* 0x09 */
+    u32 sat_attr;                    /* 0x0C */
+    u32 eat_attr;                    /* 0x10 */
     u32 flag;                        /* 0x14: 0x1 = not in EatMgr, 0x2 = not in SatMgr */
+    u32 field_0x18;                  /* 0x18 */
 };
 
 /* 15: a function that is called with a key */
@@ -93,6 +97,50 @@ struct SCE_AT_DATA_LADDER {
     s8 step;                         /* 0x14 */
     u8 field_0x15[0x2];              /* 0x15 */
     u8 cut_no[3];                    /* 0x17: the camera on the way */
+};
+
+/* 4: switches a flag */
+struct SCE_AT_DATA_FLAG {
+    u8 kind;                         /* 0x00: 0 = room_flag, 1 = of the memory of the room, 2 = scenario_flag */
+    u8 off;                          /* 0x01 */
+    u16 no;                          /* 0x02 */
+};
+
+/* 10: hurts who comes in */
+struct SCE_AT_DATA_DAMAGE {
+    u32 time;                        /* 0x00: in frames */
+    u8 type;                         /* 0x04: DMG_TYPE */
+    u8 flag;                         /* 0x05: 0x2 = from the direction ang */
+    u8 field_0x06[0x2];              /* 0x06 */
+    u32 point;                       /* 0x08 */
+    float ang;                       /* 0x0C */
+};
+
+/* 12: a corner where the camera looks to the side */
+struct SCE_AT_DATA_CORNER {
+    Vec pos;                         /* 0x00 */
+    float ang;                       /* 0x10 */
+    u8 field_0x14;                   /* 0x14 */
+    u8 type;                         /* 0x15 */
+    u8 field_0x16[0x2];              /* 0x16 */
+    float r;                         /* 0x18 */
+    float r_add;                     /* 0x1C: so much further it stays when it is on */
+};
+
+/* 18: a place where Ashley hides */
+struct SCE_AT_DATA_HIDE {
+    Vec pos;                         /* 0x00 */
+    u8 field_0x10[0x3];              /* 0x10 */
+    u8 step;                         /* 0x13: of ashleyHideMove */
+    u8 field_0x14[0x20];             /* 0x14 */
+    void* func;                      /* 0x34 */
+    u8 cut_no;                       /* 0x38: the camera when she comes out */
+};
+
+/* 13: what one stands on */
+struct SCE_AT_DATA_FIELD_INFO {
+    int id;                          /* 0x00: FIELD_ID */
+    cModel* model;                   /* 0x04 */
 };
 
 /* A place in a room where something happens. */
@@ -131,19 +179,17 @@ struct SCE_AT_DATA {
         SCE_AT_DATA_SCR_AT scr_at;
         SCE_AT_DATA_EXEC exec;
         SCE_AT_DATA_LADDER ladder;
+        SCE_AT_DATA_FLAG flg;
+        SCE_AT_DATA_DAMAGE damage;
+        SCE_AT_DATA_CORNER corner;
+        SCE_AT_DATA_HIDE hide;
+        SCE_AT_DATA_FIELD_INFO field;
         struct {
             Vec field_0x60;          /* 0x60 */
             Vec field_0x70;          /* 0x70 */
         };
-        struct {
-            u8 field_0x60_b[0x34];
-            void* hide;              /* 0x94 */
-        };
     } __attribute__((aligned(16)));
     /* size 0xA0 */
-};
-
-struct SCE_AT_DATA_FIELD_INFO {
 };
 
 /* The head of a file; the data follow. */

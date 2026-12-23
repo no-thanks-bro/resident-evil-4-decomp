@@ -15,4 +15,12 @@ inline void RSF_ON(u16 room_no, int no)
     Flg_on(RoomData.getRoomSavePtr(room_no)->flag, no);
 }
 
+inline void RSF_OFF(u16 room_no, int no)
+{
+    if (no >= 32) {
+        HALT_IN("D:/ps2/Bio4/Prog/flag_rsf.h", 21);
+    }
+    Flg_off(RoomData.getRoomSavePtr(room_no)->flag, no);
+}
+
 #endif

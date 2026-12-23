@@ -758,3 +758,6 @@ main,0x1c8e78,isNear__FP9cEmBarred
 main,0x1c9180,isUnder__FP9cEmBarred
 main,0x321d30,barred_r1_tbl
 main,0x425b88,next_fog
+main,0x26b4b0,cornerMove__Fv
+main,0x26e870,itemEffSet__FP11SCE_AT_DATAP6cModel
+main,0x456250,pl_corner

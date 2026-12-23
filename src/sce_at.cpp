@@ -7,7 +7,16 @@
 #include "card.h"
 #include "em.h"
 #include "em_item.h"
+#include "est.h"
+#include "eff_sys.h"
+#include "geometry.h"
+#include "dmg.h"
+#include "dvd.h"
+#include "cockpit.h"
+#include "pl_wep.h"
+#include "angle.h"
 #include "flag.h"
+#include "flag_rsf.h"
 #include "global.h"
 #include "include_asm.h"
 #include "item.h"
@@ -35,6 +44,10 @@
 #include "sub.h"
 #include "vu0math.h"
 
+#define SOURCE_FILE "D:/ps2/Bio4/Prog/sce_at.cpp"
+
+#define RAD_TO_DEG (180.0f / PI)
+
 /* The memory of the model of an item that is gone */
 struct SCE_AT_MODEL_FREE {
     s16 time;                        /* 0x00: in frames */
@@ -60,7 +73,7 @@ struct SCE_AT_SYS {
     u32 stop_flag;                   /* 0x94 */
     u8 field_0x98;                   /* 0x98 */
     SCE_AT_RESERVE reserve[16];      /* 0x9C */
-    s32 field_0x11c;                 /* 0x11C */
+    SCE_AT_DATA_CORNER* corner;      /* 0x11C: the camera looks around it now */
     /* size 0x120 */
 };
 
@@ -71,6 +84,7 @@ struct SCE_AT_FUNC {
 };
 
 extern int hide_time;
+extern SCE_AT_DATA_CORNER pl_corner;
 extern SCE_AT_SYS SceAtSys;
 extern SCE_AT_MODEL_FREE model_free[8];
 extern SCE_AT_SYS* pSceAtSys;
@@ -78,25 +92,87 @@ extern SCE_AT_FUNC sce_at_func[];
 extern cModel* pShotItem;
 
 /* The line of a message at the bottom of the picture */
-#define mesBottom() (336 - cMes.getFontHeight(0) - cMes.getMes(0)->getLineSpace() - 1)
+#define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->field_0x19 - 1)
 
-static inline int mesIsOn() { return cMes.getMes(0)->field_0x0c & 1; }
+static inline int mesIsOn() { return cMes.mes[0].field_0x0c & 1; }
 
 void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at);
 int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* pos, tagVec* pos2);
-int atDoor(SCE_AT_DATA* at, cModel* model);
+static void doorLockTask(SCE_AT_DATA* at);
+static int atDoor(SCE_AT_DATA* at, cModel* model);
+static void modelFreeInit();
+void modelFreeSet(void* bin, void* tpl);
 void keyExecTask(SCE_AT_DATA* at);
 void ladderCamTask(SCE_AT_DATA* at);
-void ladderPos(SCE_AT_DATA_LADDER* ladder, tagVec& pos, float& ang);
-int ladderFreeCk(SCE_AT_DATA_LADDER* ladder, cEm* em);
-void scrAtCreate(SCE_AT_DATA* at);
-void scrAtDelete(SCE_AT_DATA* at);
+static void ladderPos(SCE_AT_DATA_LADDER* ladder, tagVec& pos, float& ang);
+static int ladderFreeCk(SCE_AT_DATA_LADDER* ladder, cEm* em);
+static int ashleyHideCk();
+static void scrAtCreate(SCE_AT_DATA* at);
+static void scrAtDelete(SCE_AT_DATA* at);
+static int newId(u8* id);
 static int itemFlgCk(SCE_AT_DATA_ITEM* item);
 static int itemFindFlgCk(SCE_AT_DATA_ITEM* item);
+int itemSaveCk(u16 id, s8 eff_type);
+static int saveItemFree();
 static void itemModelParent(SCE_AT_DATA* at);
 void itemCreate(SCE_AT_DATA* at);
-void itemDelete(SCE_AT_DATA* at);
-INCLUDE_ASM(SceAtInit__FP13SCE_AT_HEADERT0);
+static void itemDelete(SCE_AT_DATA* at);
+static void itemEffDelete(SCE_AT_DATA_ITEM* item);
+void itemEffSet(SCE_AT_DATA* at, cModel* model);
+
+static inline void saveItemSet(int no, const tagVec& pos, u16 id, u32 num, s8 eff_type)
+{
+    pG->save_item[no].field_0x04 = pG->room_no;
+    pG->save_item[no].field_0x00 = 0;
+    pG->save_item[no].field_0x01 = 0;
+    pG->save_item[no].field_0x06 = id;
+    pG->save_item[no].field_0x08 = num;
+    pG->save_item[no].field_0x02 = eff_type;
+    pG->save_item[no].field_0x0a = (s16)(pos.x / 10.0f);
+    pG->save_item[no].field_0x0c = (s16)(pos.y / 10.0f);
+    pG->save_item[no].field_0x0e = (s16)(pos.z / 10.0f);
+}
+
+static inline u8 itemKind(u16 id)
+{
+    ITEM_INFO info;
+
+    itemInfo(id, &info);
+    return info.field_0x02;
+}
+void SceAtInit(SCE_AT_HEADER* at_file, SCE_AT_HEADER* item_file)
+{
+    int i;
+
+    pSceAtSys = &SceAtSys;
+    SceAtSys.at_file = NULL;
+    SceAtSys.at = NULL;
+    SceAtSys.corner = NULL;
+    SceAtSys.field_0x98 = 0;
+    ClearOTagR(SceAtSys.ot, 16);
+    modelFreeInit();
+    for (i = 0; i < 16; i++) {
+        SceAtSys.reserve[i].em = NULL;
+        SceAtSys.reserve[i].save_no = 0;
+    }
+    SceAtWorkLoopInit();
+
+    if (at_file && strcmp(at_file->id, "AEV") == 0 && at_file->version == 0x104) {
+        pSceAtSys->at_file = at_file;
+        pSceAtSys->at = (SCE_AT_DATA*)(at_file + 1);
+        for (i = pSceAtSys->at_file->num - 1; i >= 0; i--) {
+            AddPrim(&pSceAtSys->ot[pSceAtSys->at[i].priority], &pSceAtSys->at[i].tag);
+        }
+    }
+    if (item_file && strcmp(item_file->id, "ITA") == 0 && item_file->version == 0x105) {
+        pSceAtSys->item_file = item_file;
+        pSceAtSys->item = (SCE_AT_ITEM*)(item_file + 1);
+        for (i = pSceAtSys->item_file->num - 1; i >= 0; i--) {
+            pSceAtSys->item[i].id += 0x80;
+            AddPrim(&pSceAtSys->ot[pSceAtSys->item[i].priority], &pSceAtSys->item[i].tag);
+        }
+    }
+}
 
 SCE_AT_DATA* sceAtSetOtStart()
 {
@@ -167,15 +243,120 @@ INCLUDE_ASM(areaWorldCalc__FP13AREA_HIT_DATAP11SCE_AT_DATA);
 
 INCLUDE_ASM(areaHitCheck__FP11SCE_AT_DATAP6cModelP6tagVecT2);
 
-INCLUDE_ASM(atHitModel__FP11SCE_AT_DATAP6cModel);
+/* Notes the model as one that is in the area */
+int atHitModel(SCE_AT_DATA* at, cModel* model)
+{
+    for (u32 i = 0; i < 16; i++) {
+        if (at->model[i] == NULL) {
+            at->model[i] = model;
+            break;
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM(doorLockTask__FP11SCE_AT_DATA);
+/* The player reads that the door is locked, or unlocks it */
+static void doorLockTask(SCE_AT_DATA* at)
+{
+    switch (at->door.field_0x12) {
+    case 1:
+        SndCall(6, (s8)at->door.se_no, &pPL->pos, 0, 0, NULL);
+        if (pG->field_0x7eea == 2) {
+            SceMesSet(0xB2, 0x11, 1, 100, mesBottom());
+        } else {
+            SceMesSet(10, 0x11, 1, 100, mesBottom());
+        }
+        while (mesIsOn()) {
+            TaskSleep(1);
+        }
+        break;
+    case 2:
+        SndCall(6, (s8)at->door.se_no, &pPL->pos, 0, 0, NULL);
+        if (pG->field_0x7eea == 2) {
+            SceMesSet(0xB3, 0x11, 1, 100, mesBottom());
+        } else {
+            SceMesSet(11, 0x11, 1, 100, mesBottom());
+        }
+        while (mesIsOn()) {
+            TaskSleep(1);
+        }
+        Flg_on(pG->door_flag, at->door.field_0x13);
+        break;
+    }
+    SceAtStopSemiautoCheck();
+    pG->stop_flag[0] = pSceAtSys->stop_flag;
+    at->flag |= 1;
+    TaskExit();
+}
 
-INCLUDE_ASM(CheckAshleyActive__Fv);
+int CheckAshleyActive()
+{
+    if (pSUB == NULL) {
+        return 0;
+    }
+    if (RouteCkPosToPosDis(&pPL->pos, &pSUB->pos) > 5000.0f || ashleyHideCk() == 1 ||
+        (pG->status_flag[2] & 0x20000000) || (SubCharGetStatus() & 0x2000000)) {
+        return 0;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(CheckDoorJumpWithAshley__Fv);
+int CheckDoorJumpWithAshley()
+{
+    if (pG->system_flag[0] & 0x1000) {
+        return 1;
+    }
+    if (pSUB && !Flg_ck(pG->scenario_flag, 24)) {
+        if (!CheckAshleyActive()) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
-INCLUDE_ASM(atDoor__FP11SCE_AT_DATAP6cModel);
+static int atDoor(SCE_AT_DATA* at, cModel* model)
+{
+    if (!CheckDoorJumpWithAshley()) {
+        cMes.MesSet(0x76, 100, mesBottom(), 1, 0, 0, 4);
+        Cckpt.lifeMeterDisp(false);
+        return 1;
+    }
+    pSceAtSys->stop_flag = pG->stop_flag[0];
+    KeyStop(0x540EFCF1000ULL);
+    pG->stop_flag[0] = 0xFFFFFFFF;
+    if (at->door.field_0x12 && !Flg_ck(pG->door_flag, at->door.field_0x13)) {
+        switch (at->door.field_0x12) {
+        case 1:
+        case 2:
+            TaskExec(1, (void*)doorLockTask, at);
+            at->flag &= ~1;
+            return 1;
+        }
+    }
+    if (at->door.func) {
+        SceSys.jump_func2 = (void (*)(void*))at->door.func;
+        SceSys.jump_arg2 = at->door.arg;
+        at->door.func = NULL;
+    }
+    SceSys.field_0x75 = at->door.eff_type;
+    pG->next_pos.x = at->door.pos.x;
+    pG->next_pos.y = at->door.pos.y;
+    pG->next_pos.z = at->door.pos.z;
+    pG->next_ang = at->door.pos.w;
+    pG->room_no_old = pG->room_no;
+    pG->field_0x7ed4 = pG->field_0x7ed0;
+    pG->next_stage = at->door.room[0];
+    pG->next_room = at->door.room[1];
+    pG->field_0x22 = at->door.field_0x18;
+    pG->field_0x7e91 = at->door.field_0x1a;
+    pG->r_no = 4;
+    pG->field_0x19 = 0;
+    pG->field_0x1a = 0;
+    pG->field_0x1b = 0;
+    pG->field_0x7ec6 = 0;
+    Flg_off(pG->system_flag, 25);
+    return 1;
+}
 
 int atExec(SCE_AT_DATA* at, cModel* model)
 {
@@ -191,18 +372,115 @@ int atExec(SCE_AT_DATA* at, cModel* model)
     return 1;
 }
 
-void modelFreeInit()
+static void modelFreeInit()
 {
     memset(model_free, 0, sizeof(model_free));
 }
 
-INCLUDE_ASM(modelFreeSet__FPvT0);
+/* The memory of a model is freed two frames later */
+void modelFreeSet(void* bin, void* tpl)
+{
+    for (u32 i = 0; i < 8; i++) {
+        SCE_AT_MODEL_FREE* p = &model_free[i];
+        if (p->time == 0) {
+            p->bin = bin;
+            p->tpl = tpl;
+            p->time = 3;
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM(modelFreeMove__Fv);
+void modelFreeMove()
+{
+    for (u32 i = 0; i < 8; i++) {
+        SCE_AT_MODEL_FREE* p = &model_free[i];
+        if (p->time > 0) {
+            p->time--;
+            if (p->time <= 0) {
+                if (p->bin) {
+                    Mem_free(p->bin);
+                }
+                if (p->tpl) {
+                    Mem_free(p->tpl);
+                }
+                p->bin = NULL;
+                p->tpl = NULL;
+                p->time = 0;
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(itemModelRead__FP11SCE_AT_DATA);
+/* Makes the model of the item from its files */
+int itemModelRead(SCE_AT_DATA* at)
+{
+    SCE_AT_DATA_ITEM* item = &at->item;
 
-INCLUDE_ASM(itemModelFree__FP11SCE_AT_DATAi);
+    if ((item->id == 0x95 || item->id == 0x97) && item->model) {
+        pShotItem = item->model;
+        item->model = NULL;
+        at->item.field_0x2f |= 8;
+    }
+    if (item->model == NULL) {
+        char bin_name[32];
+        char tpl_name[32];
+        u32 bin;
+        u32 tpl;
+        int id;
+        cObj* obj;
+
+        sprintf(bin_name, "SS/cmn/itm%02x.bin", item->id);
+        sprintf(tpl_name, "SS/cmn/itm%02x.tpl", item->id);
+        bin = 0;
+        tpl = 0;
+        id = DvdReadN(bin_name, 0, 0, 0, 0, 5, SOURCE_FILE, 1071);
+        if (Dvd.ReadCheck(id, NULL, NULL, &bin) < 0) {
+            return 0;
+        }
+        id = DvdReadN(tpl_name, 0, 0, 0, 0, 5, SOURCE_FILE, 1081);
+        if (Dvd.ReadCheck(id, NULL, NULL, &tpl) < 0) {
+            if (bin) {
+                Mem_free((void*)bin);
+            }
+            return 0;
+        }
+        obj = setItemObj(bin, tpl, vecZero, vecZero);
+        if (obj == NULL) {
+            if (bin) {
+                Mem_free((void*)bin);
+            }
+            if (tpl) {
+                Mem_free((void*)tpl);
+            }
+            return 0;
+        }
+        SceAtSetItemModel((SCE_AT_ITEM*)at, obj);
+        at->item.field_0x2f |= 2;
+    }
+    return 1;
+}
+
+void itemModelFree(SCE_AT_DATA* at, int keep)
+{
+    if ((at->item.field_0x2f & 2) && at->item.model) {
+        void* bin = at->item.model->model_info->model_data;
+        void* tpl = at->item.model->model_info->tex_palette;
+        ObjMgr.destroy((cObj*)at->item.model);
+        modelFreeSet(bin, tpl);
+        at->item.model = NULL;
+        at->item.field_0x2f &= ~2;
+    }
+    if (at->item.field_0x2f & 8) {
+        at->item.model = pShotItem;
+        pShotItem = NULL;
+        at->item.field_0x2f &= ~8;
+        if (!keep) {
+            EmMgr.destroy((cEm*)at->item.model);
+            at->item.model = NULL;
+        }
+    }
+}
 
 INCLUDE_ASM(func_00267AD8);
 
@@ -210,7 +488,35 @@ INCLUDE_ASM(func_00268678);
 
 INCLUDE_ASM(func_00268F50);
 
-INCLUDE_ASM(atFlag__FP11SCE_AT_DATAP6cModel);
+int atFlag(SCE_AT_DATA* at, cModel* model)
+{
+    SCE_AT_DATA_FLAG* flg = &at->flg;
+
+    switch (flg->kind) {
+    case 0:
+        if (flg->off == 0) {
+            Flg_on(pG->room_flag, flg->no);
+        } else {
+            Flg_off(pG->room_flag, flg->no);
+        }
+        break;
+    case 1:
+        if (flg->off == 0) {
+            RSF_ON(pG->room_no, flg->no);
+        } else {
+            RSF_OFF(pG->room_no, flg->no);
+        }
+        break;
+    case 2:
+        if (flg->off == 0) {
+            Flg_on(pG->scenario_flag, flg->no);
+        } else {
+            Flg_off(pG->scenario_flag, flg->no);
+        }
+        break;
+    }
+    return 0;
+}
 
 int atMes(SCE_AT_DATA* at, cModel* model)
 {
@@ -230,9 +536,50 @@ void SceAtSetMesThred(SCE_AT_DATA_MES* mes)
     SceExit();
 }
 
-INCLUDE_ASM(SceAtSetMes__FP15SCE_AT_DATA_MES);
+void SceAtSetMes(SCE_AT_DATA_MES* mes)
+{
+    u32 flag = 0x10;
 
-INCLUDE_ASM(atSave__FP11SCE_AT_DATAP6cModel);
+    if (mes->cut_no) {
+        SceUpCutStart();
+        CamCtrl.CutCall(mes->cut_no - 1);
+        flag = 0x30;
+    }
+    if (mes->mes_no >= 0) {
+        if (mes->field_0x00 == 0) {
+            SceMesSet(mes->mes_no, flag, 1, 100, mesBottom());
+        } else {
+            SceMesSet(mes->mes_no, flag | 1, 1, 100, mesBottom());
+        }
+    }
+    if (mes->se_no) {
+        if (mes->se_bank == 0) {
+            SndCall(6, mes->se_no - 1, NULL, 0, 0, NULL);
+        } else {
+            SndCall(0, mes->se_no - 1, NULL, 0, 0, NULL);
+        }
+    }
+    if (mes->cut_no) {
+        if (mes->mes_no >= 0) {
+            SceMesWait();
+        }
+        if (!(mes->flag & 4)) {
+            CamCtrl.Comeback(0);
+        }
+        SceUpCutEnd();
+    }
+}
+
+int atSave(SCE_AT_DATA* at, cModel* model)
+{
+    if (pSUB && pG->status_flag[2] & 0x20000000) {
+        cMes.MesSet(0xA6, 100, mesBottom(), 1, 0, 0, 4);
+        return 1;
+    } else {
+        CardSave(*(u32*)at->work, 1);
+        return 1;
+    }
+}
 
 int atNone(SCE_AT_DATA* at, cModel* model)
 {
@@ -273,7 +620,15 @@ int atKeyExec(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-INCLUDE_ASM(keyExecTask__FP11SCE_AT_DATA);
+void keyExecTask(SCE_AT_DATA* at)
+{
+    cMes.MesSet(12, 100, mesBottom(), 1, 0, 0, 4);
+    while (mesIsOn()) {
+        TaskSleep(1);
+    }
+    pG->stop_flag[0] = pSceAtSys->stop_flag;
+    TaskExit();
+}
 
 /* The camera while the player climbs */
 void ladderCamTask(SCE_AT_DATA* at)
@@ -315,9 +670,49 @@ int atLadder(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-INCLUDE_ASM(ladderPos__FP18SCE_AT_DATA_LADDERR6tagVecRf);
+/* Where one stands before the ladder */
+static void ladderPos(SCE_AT_DATA_LADDER* ladder, tagVec& pos, float& ang)
+{
+    Vec ofs = { 0.0f, 0.0f, 300.0f };
+    Vec rot = (Vec){ 0.0f, ladder->ang, 0.0f };
+    Mtx mat;
 
-INCLUDE_ASM(ladderFreeCk__FP18SCE_AT_DATA_LADDERP3cEm);
+    low_RotMatrix(mat, rot);
+    TransMatrix(mat, ladder->pos);
+    PSMTXMultVec(mat, &ofs, (Vec*)&pos);
+    ang = ladder->ang + 3.1415927f;
+    ang = LIMIT_ANGLE(ang);
+}
+
+/* No other enemy stands before the ladder */
+static int ladderFreeCk(SCE_AT_DATA_LADDER* ladder, cEm* em)
+{
+    AREA_HIT_DATA area;
+    Vec pos;
+    float ang;
+
+    ladderPos(ladder, pos, ang);
+    AreaDataInit(&area, &pos, 500.0f, 2000.0f, 2);
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        cEm* other = EmMgr.fastAt(i);
+        if (!other->isAlive()) {
+            continue;
+        }
+        if (other->hp <= 0) {
+            continue;
+        }
+        if (other->id > 0x20) {
+            continue;
+        }
+        if (em == other) {
+            continue;
+        }
+        if (AreaHitCheck(&area, &other->pos) == 1) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 int atItemUse(SCE_AT_DATA* at, cModel* model)
 {
@@ -338,11 +733,18 @@ void SceAtDataSet_hide(u32 id, void* data)
     SCE_AT_DATA* at = SceAtPtr(id);
 
     if (at && at->type == 0x12) {
-        at->hide = data;
+        at->hide.func = data;
     }
 }
 
-INCLUDE_ASM(ashleyHideCk__Fv);
+static int ashleyHideCk()
+{
+    if ((SubCharGetStatus() & 0x4000000) || (SubCharGetStatus() & 0x8000000) || (SubCharGetStatus() & 0x10000000) ||
+        pSceAtSys->field_0x98) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM(ashleyHideMove__Fv);
 
@@ -372,9 +774,74 @@ void SceAtStopSemiautoCheck()
 
 INCLUDE_ASM(SceAtRoomSet__Fv);
 
-INCLUDE_ASM(scrAtCreate__FP11SCE_AT_DATA);
+static void scrAtCreate(SCE_AT_DATA* at)
+{
+    if (at->area.type != AREA_TYPE_SQUARE || at->scr_at.made) {
+        return;
+    }
+    Vec pos;
+    Vec ang = { 0.0f, 0.0f, 0.0f };
+    Vec point[4];
+    float height;
 
-INCLUDE_ASM(scrAtDelete__FP11SCE_AT_DATA);
+    if (at->parent) {
+        pos = at->parent->pos;
+        point[0].x = at->parent->sca.x * at->area.square.corner[0][0];
+        point[0].y = at->parent->sca.y * at->area.square.y;
+        point[0].z = at->parent->sca.z * at->area.square.corner[0][1];
+        point[1].x = at->parent->sca.x * at->area.square.corner[1][0];
+        point[1].y = at->parent->sca.y * at->area.square.y;
+        point[1].z = at->parent->sca.z * at->area.square.corner[1][1];
+        point[2].x = at->parent->sca.x * at->area.square.corner[2][0];
+        point[2].y = at->parent->sca.y * at->area.square.y;
+        point[2].z = at->parent->sca.z * at->area.square.corner[2][1];
+        point[3].x = at->parent->sca.x * at->area.square.corner[3][0];
+        point[3].y = at->parent->sca.y * at->area.square.y;
+        point[3].z = at->parent->sca.z * at->area.square.corner[3][1];
+    } else {
+        pos.x = at->area.square.corner[0][0];
+        pos.y = at->area.square.y;
+        pos.z = at->area.square.corner[0][1];
+        point[0].x = 0.0f;
+        point[0].y = 0.0f;
+        point[0].z = 0.0f;
+        point[1].x = at->area.square.corner[1][0] - at->area.square.corner[0][0];
+        point[1].y = 0.0f;
+        point[1].z = at->area.square.corner[1][1] - at->area.square.corner[0][1];
+        point[2].x = at->area.square.corner[2][0] - at->area.square.corner[0][0];
+        point[2].y = 0.0f;
+        point[2].z = at->area.square.corner[2][1] - at->area.square.corner[0][1];
+        point[3].x = at->area.square.corner[3][0] - at->area.square.corner[0][0];
+        point[3].y = 0.0f;
+        point[3].z = at->area.square.corner[3][1] - at->area.square.corner[0][1];
+    }
+    height = at->area.square.height;
+    if (!(at->scr_at.flag & 2)) {
+        if (!(at->scr_at.flag & 4)) {
+            at->scr_at.sat_attr |= 0x40;
+        }
+        at->scr_at.sat = SatMgr.create(&pos, &ang, point, height, at->scr_at.sat_attr, at->scr_at.field_0x18);
+    }
+    if (!(at->scr_at.flag & 1)) {
+        at->scr_at.eat = EatMgr.create(&pos, &ang, point, height, at->scr_at.eat_attr, at->scr_at.field_0x18);
+    }
+    at->scr_at.made = 1;
+}
+
+static void scrAtDelete(SCE_AT_DATA* at)
+{
+    if (at->scr_at.made == 1) {
+        if (!(at->scr_at.flag & 2)) {
+            SatMgr.destroy(at->scr_at.sat);
+        }
+        if (!(at->scr_at.flag & 1)) {
+            EatMgr.cSatMgr::destroy(at->scr_at.eat);
+        }
+        at->scr_at.sat = NULL;
+        at->scr_at.eat = NULL;
+        at->scr_at.made = 0;
+    }
+}
 
 void SceAtCheckMoveScrAt()
 {
@@ -411,7 +878,7 @@ SCE_AT_DATA* SceAtPtr(u32 id)
 }
 
 /* A number that no area has yet */
-int newId(u8* id)
+static int newId(u8* id)
 {
     u32 used[8];
     SCE_AT_DATA* at;
@@ -430,11 +897,63 @@ int newId(u8* id)
     return 0;
 }
 
-INCLUDE_ASM(SceAtSetDoorFunc__FUiPvT1);
+void SceAtSetDoorFunc(u32 id, void* func, void* arg)
+{
+    SCE_AT_DATA* at = SceAtPtr(id);
 
-INCLUDE_ASM(SceAtDataSet_exec__FUi9SCE_LEVELUiPvT3Uc);
+    if (at) {
+        at->door.func = func;
+        at->door.arg = arg;
+    }
+}
 
-INCLUDE_ASM(SceAtDataReset__FUi);
+void SceAtDataSet_exec(u32 id, SCE_LEVEL level, u32 hit_type, void* func, void* arg, u8 priority)
+{
+    SCE_AT_DATA* at = SceAtPtr(id);
+
+    if (at == NULL) {
+        return;
+    }
+    if (at->type == 15) {
+        at->exec.arg = arg;
+        at->exec.func = func;
+        at->exec.priority = priority;
+        if (at->level > 20) {
+            at->exec.level = 20;
+        } else {
+            at->exec.level = level;
+        }
+    } else {
+        if (hit_type) {
+            if (at->hit_type_old == 0) {
+                at->hit_type_old = at->hit_type;
+            }
+            at->hit_type = hit_type;
+        }
+        if (at->level > 20) {
+            at->level = 20;
+        } else {
+            at->level = level;
+        }
+        at->func = (void (*)(void*))func;
+        at->arg = arg;
+        at->task_priority = priority;
+    }
+}
+
+void SceAtDataReset(u32 id)
+{
+    SCE_AT_DATA* at = SceAtPtr(id);
+
+    if (at) {
+        if (at->hit_type_old) {
+            at->hit_type = at->hit_type_old;
+            at->hit_type_old = 0;
+        }
+        at->level = 0;
+        at->func = NULL;
+    }
+}
 
 void SceAtSetEnable(u32 id, bool on)
 {
@@ -534,9 +1053,100 @@ void SceAtGetCenterPos(tagVec& pos, u32 id)
     }
 }
 
-INCLUDE_ASM(SceAtSetParent__FP11SCE_AT_DATAP6cModelUi);
+/* The area moves with the model from now on */
+int SceAtSetParent(SCE_AT_DATA* at, cModel* model, u32 flag)
+{
+    if (model == NULL) {
+        return 0;
+    }
+    if (at->parent == model) {
+        return 0;
+    }
+    Vec inv = { 0.0f, 0.0f, 0.0f };
+    if (model->sca.x != 0.0f) {
+        inv.x = 1.0f / model->sca.x;
+    }
+    if (model->sca.y != 0.0f) {
+        inv.y = 1.0f / model->sca.y;
+    }
+    if (model->sca.z != 0.0f) {
+        inv.z = 1.0f / model->sca.z;
+    }
+    at->parent = model;
+    at->parts = -1;
+    at->flag |= flag;
+    switch (at->area.type) {
+    case AREA_TYPE_SQUARE:
+        at->area.square.y -= model->pos.y;
+        at->area.square.corner[0][0] -= model->pos.x;
+        at->area.square.corner[0][1] -= model->pos.z;
+        at->area.square.corner[1][0] -= model->pos.x;
+        at->area.square.corner[1][1] -= model->pos.z;
+        at->area.square.corner[2][0] -= model->pos.x;
+        at->area.square.corner[2][1] -= model->pos.z;
+        at->area.square.corner[3][0] -= model->pos.x;
+        at->area.square.corner[3][1] -= model->pos.z;
+        at->area.square.y *= inv.y;
+        at->area.square.corner[0][0] *= inv.x;
+        at->area.square.corner[0][1] *= inv.z;
+        at->area.square.corner[1][0] *= inv.x;
+        at->area.square.corner[1][1] *= inv.z;
+        at->area.square.corner[2][0] *= inv.x;
+        at->area.square.corner[2][1] *= inv.z;
+        at->area.square.corner[3][0] *= inv.x;
+        at->area.square.corner[3][1] *= inv.z;
+        break;
+    case AREA_TYPE_CIRCLE:
+    case AREA_TYPE_CONE:
+        at->area.square.corner[0][0] -= model->pos.x;
+        at->area.square.y -= model->pos.y;
+        at->area.square.corner[0][1] -= model->pos.z;
+        at->area.square.corner[0][0] *= inv.x;
+        at->area.square.y *= inv.y;
+        at->area.square.corner[0][1] *= inv.z;
+        break;
+    default:
+        return 0;
+    }
+    if (at->type == 3) {
+        at->item.pos.x -= model->pos.x;
+        at->item.pos.y -= model->pos.y;
+        at->item.pos.z -= model->pos.z;
+        at->item.pos.x *= inv.x;
+        at->item.pos.y *= inv.y;
+        at->item.pos.z *= inv.z;
+        at->item.field_0x10.x *= inv.x;
+        at->item.field_0x10.y *= inv.y;
+        at->item.field_0x10.z *= inv.z;
+        if (at->item.field_0x2d) {
+            itemEffDelete(&at->item);
+            itemEffSet(at, NULL);
+        }
+        if (at->item.model) {
+            at->item.model->pos.x -= at->parent->pos.x;
+            at->item.model->pos.y -= at->parent->pos.y;
+            at->item.model->pos.z -= at->parent->pos.z;
+            at->item.model->pos.x *= inv.x;
+            at->item.model->pos.y *= inv.y;
+            at->item.model->pos.z *= inv.z;
+            itemModelParent(at);
+        }
+    }
+    return 1;
+}
 
-INCLUDE_ASM(SceAtSetParent__FUiP6cModelUi);
+int SceAtSetParent(u32 id, cModel* model, u32 flag)
+{
+    SCE_AT_DATA* at = SceAtPtr(id);
+    int ret;
+
+    if (at) {
+        ret = SceAtSetParent(at, model, flag);
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 /* The point is in the middle of the picture */
 int InScreenCheck(const tagVec* pos)
@@ -625,11 +1235,45 @@ int SceAtCheckLadder(cEm* em, tagVec& pos, float& ang, s8& step)
 
 INCLUDE_ASM(SceAtSearchLadder__FP3cEmR6tagVecRfRSc);
 
-INCLUDE_ASM(func_0026B4B0);
+INCLUDE_ASM(cornerMove__Fv);
 
 INCLUDE_ASM(func_0026B950);
 
-INCLUDE_ASM(SceAtItemEmItemDelete__Fv);
+void SceAtItemEmItemDelete()
+{
+    SCE_AT_DATA* at = sceAtSetOtStart();
+
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        if (!(at->flag & 1)) {
+            continue;
+        }
+        if (at->type != 3) {
+            continue;
+        }
+        SCE_AT_DATA_ITEM* item = &at->item;
+        if (item->flag & 0x20) {
+            itemEffDelete(item);
+            at->item.flag &= ~0x20;
+            SceAtSetEnable(at->id, false);
+            if (at->item.model) {
+                switch (at->item.model->field_0x156) {
+                case 0:
+                    EmMgr.destroy((cEm*)at->item.model);
+                    at->item.model = NULL;
+                    break;
+                case 1:
+                    ObjMgr.destroy((cObj*)at->item.model);
+                    at->item.model = NULL;
+                    break;
+                }
+            }
+            if (at->flag & 4) {
+                Mem_free(at);
+                DelPrim(&pSceAtSys->ot[15], &at->tag);
+            }
+        }
+    }
+}
 
 void SceAtItemFlgOn(u16 flag_no, u16 room_flag_no)
 {
@@ -739,11 +1383,80 @@ int SceAtDestroy(u32 id)
 
 INCLUDE_ASM(SceAtCreateExecAt__FP6cModelP6tagVecfUcUcUcUcffUc9SCE_LEVELPvT11_Uc);
 
-INCLUDE_ASM(SceAtCreateFieldAt__FP6cModelP6tagVecfUcUcUcUcffUc8FIELD_IDPP22SCE_AT_DATA_FIELD_INFO);
+int SceAtCreateFieldAt(cModel* model, tagVec* point, float height, u8 field_0x37, u8 hit_type, u8 who, u8 priority,
+                       float ang, float width, u8 act_type, FIELD_ID id, SCE_AT_DATA_FIELD_INFO** info)
+{
+    SCE_AT_DATA* at = (SCE_AT_DATA*)mem_calloc(sizeof(SCE_AT_DATA), NULL, 0, true, 13, 16);
+
+    *info = NULL;
+    if (at && newId(&at->id)) {
+        at->field_0x37 = field_0x37;
+        at->hit_type = hit_type;
+        at->who = who;
+        at->act_type = act_type;
+        at->level = 0;
+        at->func = NULL;
+        at->arg = NULL;
+        at->priority = priority;
+        at->task_priority = 0;
+        at->parent = model;
+        at->flag = 7;
+        at->type = 13;
+        at->parts = -1;
+        at->field_0x48 = (int)(ang * 0.5f * RAD_TO_DEG);
+        at->field_0x49 = (int)(width * 0.5f * RAD_TO_DEG);
+        AreaDataInit(&at->area, &model->pos, 1500.0f, height, AREA_TYPE_SQUARE);
+        at->area.square.y = (point[0].y + point[1].y + point[2].y + point[3].y) * 0.25f;
+        at->area.square.corner[0][0] = point[0].x;
+        at->area.square.corner[0][1] = point[0].z;
+        at->area.square.corner[1][0] = point[1].x;
+        at->area.square.corner[1][1] = point[1].z;
+        at->area.square.corner[2][0] = point[2].x;
+        at->area.square.corner[2][1] = point[2].z;
+        at->area.square.corner[3][0] = point[3].x;
+        at->area.square.corner[3][1] = point[3].z;
+        at->field.id = id;
+        at->field.model = model;
+        AddPrim(&pSceAtSys->ot[at->priority], &at->tag);
+        *info = &at->field;
+        return at->id;
+    }
+    return -1;
+}
 
 INCLUDE_ASM(SceAtCreateItemAt__FRC6tagVecUsUiSciP6cModels);
 
-INCLUDE_ASM(SceAtReserveItemAt__FP3cEmRC6tagVecUsUiSci);
+void SceAtReserveItemAt(cEm* em, const tagVec& pos, u16 id, u32 num, s8 eff_type, int save_no)
+{
+    int i;
+    int no;
+
+    if (save_no >= 0) {
+        return;
+    }
+    if (itemSaveCk(id, eff_type) != 1) {
+        return;
+    }
+    for (i = 0; i < 16; i++) {
+        if (SceAtSys.reserve[i].em == em) {
+            return;
+        }
+    }
+    for (i = 0; i < 16; i++) {
+        if (SceAtSys.reserve[i].em == NULL) {
+            break;
+        }
+    }
+    if (i == 16) {
+        return;
+    }
+    no = saveItemFree();
+    SceAtSys.reserve[i].save_no = no;
+    SceAtSys.reserve[i].em = em;
+    if (no >= 0) {
+        saveItemSet(no, pos, id, num, eff_type);
+    }
+}
 
 void SceAtCancelItemAt(cEm* em)
 {
@@ -757,15 +1470,79 @@ void SceAtCancelItemAt(cEm* em)
     }
 }
 
-INCLUDE_ASM(itemEffType__FUs);
+int itemEffType(u16 id)
+{
+    if (id == 0x8C) {
+        return 8;
+    }
+    switch (itemKind(id)) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+        return 5;
+    case 6:
+        return 4;
+    case 0:
+    case 5:
+    case 7:
+        return 2;
+    case 8:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    default:
+        return 3;
+    }
+}
 
 INCLUDE_ASM(itemSaveCk__FUsSc);
 
-INCLUDE_ASM(SceAtLinkEtcDead__FUiUiUi);
+void SceAtLinkEtcDead(u32 id, u32 etc_no, u32 mode)
+{
+    SCE_AT_DATA* at = SceAtPtr(id);
+    cEm* em[4];
+
+    if (at == NULL) {
+        return;
+    }
+    if (getRoomEtcBreak(etc_no, em, 1) != 1) {
+        return;
+    }
+    if (!(*GetEtcFlgPtr(etc_no, pG->room_no) & 1)) {
+        at->field_0x47 = etc_no;
+        at->field_0x46 = 2;
+        if (mode == 1) {
+            SceAtSetEnable(id, false);
+        } else {
+            SceAtSetEnable(id, true);
+        }
+    } else {
+        at->field_0x46 = 0;
+        at->field_0x47 = 0;
+        if (mode == 1) {
+            SceAtSetEnable(id, true);
+        } else {
+            SceAtSetEnable(id, false);
+        }
+    }
+}
 
 INCLUDE_ASM(func_0026D030);
 
-INCLUDE_ASM(SceAtSetEmItem__FP3cEmUi);
+int SceAtSetEmItem(cEm* em, u32 id)
+{
+    SCE_AT_DATA* at = SceAtPtr(id);
+    int ret;
+
+    if (at) {
+        ret = SceAtSetEmItem(em, (SCE_AT_ITEM*)at);
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 int SceAtSetEmItem(cEm* em, SCE_AT_ITEM* at)
 {
@@ -777,9 +1554,34 @@ int SceAtSetEmItem(cEm* em, SCE_AT_ITEM* at)
     return 1;
 }
 
-INCLUDE_ASM(SceAtSetSaveItem__Fv);
+void SceAtSetSaveItem()
+{
+    for (int i = 0; i < 256; i++) {
+        if (pG->save_item[i].field_0x04 == 0 || pG->save_item[i].field_0x04 != pG->room_no) {
+            continue;
+        }
+        switch (pG->save_item[i].field_0x00) {
+        case 0: {
+            Vec pos;
+            pos.x = pG->save_item[i].field_0x0a * 10.0f;
+            pos.y = pG->save_item[i].field_0x0c * 10.0f;
+            pos.z = pG->save_item[i].field_0x0e * 10.0f;
+            SceAtCreateItemAt(pos, pG->save_item[i].field_0x06, pG->save_item[i].field_0x08, pG->save_item[i].field_0x02, i, NULL, -1);
+            break;
+        }
+        case 1: {
+            SCE_AT_DATA* at = SceAtPtr(pG->save_item[i].field_0x01);
+            at->item.id = pG->save_item[i].field_0x06;
+            at->item.num = pG->save_item[i].field_0x08;
+            at->item.flag |= 8;
+            at->item.save_no = i;
+            break;
+        }
+        }
+    }
+}
 
-int saveItemFree()
+static int saveItemFree()
 {
     for (int i = 0; i < 256; i++) {
         if (pG->save_item[i].field_0x04 == 0) {
@@ -854,7 +1656,19 @@ static void itemModelParent(SCE_AT_DATA* at)
     }
 }
 
-INCLUDE_ASM(SceAtSetItemModel__FUiP4cObj);
+int SceAtSetItemModel(u32 id, cObj* obj)
+{
+    SCE_AT_DATA* at = SceAtPtr(id);
+    int ret;
+
+    if (at) {
+        SceAtSetItemModel((SCE_AT_ITEM*)at, obj);
+        ret = 1;
+    } else {
+        ret = 0;
+    }
+    return ret;
+}
 
 int SceAtSetItemModel(SCE_AT_ITEM* at, cObj* obj)
 {
@@ -918,12 +1732,38 @@ INCLUDE_ASM(SceAtCheckSystemItemSet__FUiRUiT1RC6tagVecT3);
 
 INCLUDE_ASM(itemCreate__FP11SCE_AT_DATA);
 
-INCLUDE_ASM(SceAtItemAutoArea__FR13AREA_HIT_DATARC6tagVecf);
+void SceAtItemAutoArea(AREA_HIT_DATA& area, const tagVec& item_pos, float r)
+{
+    Vec pos = item_pos;
 
-INCLUDE_ASM(itemDelete__FP11SCE_AT_DATA);
+    pos.y -= 2000.0f;
+    if (r == 0.0f) {
+        r = 1500.0f;
+    }
+    AreaDataInit(&area, &pos, r * 2.0f, 3000.0f, AREA_TYPE_CIRCLE);
+}
 
-INCLUDE_ASM(itemEffDelete__FP16SCE_AT_DATA_ITEM);
+static void itemDelete(SCE_AT_DATA* at)
+{
+    SCE_AT_DATA_ITEM* item = &at->item;
 
-INCLUDE_ASM(func_0026E870);
+    itemEffDelete(item);
+    if (item->model) {
+        item->model->be_flag &= ~2;
+    }
+}
+
+static void itemEffDelete(SCE_AT_DATA_ITEM* item)
+{
+    if (item->field_0x2c && item->field_0x2d) {
+        EffectEspDelete(0, item->field_0x2d, NULL, NULL);
+        EffectEspgenDelete(0, item->field_0x2d, NULL);
+        EffectEfmDelete(0, item->field_0x2d, NULL);
+        EspPushCoreKind(item->field_0x2d);
+        item->field_0x2d = 0;
+    }
+}
+
+INCLUDE_ASM(itemEffSet__FP11SCE_AT_DATAP6cModel);
 
 INCLUDE_ASM(func_0026F0F0);
