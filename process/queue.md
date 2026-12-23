@@ -145,14 +145,16 @@ relatives; the next agent goes on where the last one stopped.
 Functions that stalled once. A fresh agent each, whole small groups; read the parked text's head and `process/leads.md`, then write the function new against the
 unit as it is now. New causes have been found since most were parked (`process/idioms.md`: read it once here). Two approaches failed = leave it, with what was learned.
 
-**Not to be touched, they wait for a rule of the compiler that is not allowed (`process/notes/S3_widths.md`):** `Em2bBreakCk` `Em2bHouseBreak` `Em2bHouseRush`
+### Part S4 (lane 16): the second compiler rule, allowed by the user on 2026-12-23
+Build it in: `tools/late_loads.py` (2 more bytes, `process/notes/S3_widths.md`), the check of the copy's sha1, `README.md` says openly that two rules are switched
+off and why; `selftest.py` and `verify.sh --clean` pass; land that first, alone. Then the functions that waited (parked texts, or written new), at every level a file is built with: `Em2bBreakCk` `Em2bHouseBreak` `Em2bHouseRush`
 `Em2bPlHouseBreak` `Em2bTreeHitHouse` `Em10AimAngSet` `Em10TurnSet` `Em10DoorCk` `Em39WarpCk` `Em3fSeMove` `Em2cDoorShockCk` `Em32JumpPosCk` `openWay` `cItemMgr::load` `Em21EscapeCall`.
 
 | part | state | functions |
 | --- | --- | --- |
 | H1 | done (left: `Em31DamageCk2`, `Em3fNextAct`, registers only: `tools/lreg.py`; the data of `em10_light`) | enemies |
 | H2 | lane 1, 2nd session | effects, all but `esp_sub`. Not begun: `Esp08_Trans` first (3,920 bytes; model: `func_00289970`, matched). Parked with causes: `Esp18_Trans` 98.6%, `SetFreeWork` of `esp1a` 98.4%, `DrawTexture` of `main_sub` 91.5%, `Esp04_Trans` 82.6%. `tools/gcse.py` helps |
-| H8 | lane 6 | `esp_sub` only. Not begun: `EspSeqSet` (5,000 bytes) first, `EspCommonTransVu1` (1,812). Parked with causes: `EspCalcVertexScissor` 98.0%, `EspEstSetSelect` 94.4%, `EspCommonTrans` 94.3%, `EspCalcVertexScr` 91.5%. `tools/gcse.py` helps. Three wait for the user (`STATE.md`): `CommonMove` `EspCalcVertex2D` `EspCalcVertex3D` |
+| H8 | lane 6 | `esp_sub` only. Not begun: `EspSeqSet` (5,000 bytes) first, `EspCommonTransVu1` (1,812). Parked with causes: `EspCalcVertexScissor` 98.0%, `EspEstSetSelect` 94.4%, `EspCommonTrans` 94.3%, `EspCalcVertexScr` 91.5%. `tools/gcse.py` helps. `CommonMove` `EspCalcVertex2D` `EspCalcVertex3D`: their three helpers are allowed since 2026-12-23, build in the exact parked texts |
 | H3 | open, 2nd session, next free lane ( `rnd` `cdataswap` `ps2gx` complete) | system. Not begun: `sub` `main` `tv_mode` `ps2_dealtim2` `ps2sofdec`, `SndCall` of `ps2snd` (99.7%, two instructions). Parked with causes: `PadRead` of `pad`, `draw` of `fade`, `cons` (one quick try only) |
 | H7 | lane 15 | `ps2trans`, 5 functions, a part of its own: first `InsertPacketSCR` (89.7%; its Thermo sister is the same function); `process/leads.md`, `process/parked/ps2trans/` |
 | H4 | lane 5 | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |

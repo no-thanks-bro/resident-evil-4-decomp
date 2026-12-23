@@ -21,8 +21,6 @@
 
 | what | what it brings | asked |
 | --- | --- | --- |
-| The second compiler rule switched off in the build too (2 more bytes in the copy, disclosed in the README): `process/notes/S3_widths.md` | 14 functions, 11,388 bytes, match from plain source (17, 18,104 bytes with the em40 copies); all 6,717 matches of that time stay, all 345 objects byte-identical. After a yes: `tools/late_loads.py`, README, the 14 texts of `process/parked/`, `verify.sh --clean` | 2026-12-23 (third session): asked, never answered, so not allowed. `Em21EscapeCall` waits for it too (15 functions by now) |
-| Three vector helpers with some ordinary instructions, exact texts in `process/parked/esp_sub/`: `SetLength2` (one `sw $8`); `ScreenPoints` in two forms, with and without texture coordinates (a loop: `addiu`, `add`, `and`, `addi`, `bnez`) | `cEsp::CommonMove` 472, `EspCalcVertex2D` 236, `EspCalcVertex3D` 264 bytes: each matches in a try | texts ready, not asked |
 | `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
 
 Show the exact text of each helper when asking. Those of the last row are not written out yet.
@@ -103,7 +101,8 @@ Show the exact text of each helper when asking. Those of the last row are not wr
 | A second form of the texture coordinate helper: the same six instructions with `otw->vif1_ptr` itself as the operand (`AppendST`, in since d6e8ed5) | yes, 2026-12-23 |
 | A copy of the compiler with the one alias rule switched off, disclosed in the README | yes, 2026-12-23 |
 | `AddST` / `AppendST` with the register number as a parameter (`"r"(reg)`); the matrix copy `lq` x4, `sq` x4, `addiu 64` (`PutMatrix`, text in `process/parked/ps2trans/`); the pose copy `lq` x3, `sq` x3 and pose clear `sq $0` x3 (texts in `process/parked/motion/MotionMove.cpp`) | yes, 2026-12-23 (part A4) |
-| A test, nothing landed: a separate copy of the compiler without the rule that joins one constant of two widths in a loop | yes, 2026-12-23, test only (part S3); using it in the build needs a new yes |
+| The second compiler rule (one constant of two widths in a loop) switched off in the build's copy, disclosed in the README (`process/notes/S3_widths.md`) | yes, 2026-12-23, fourth session (part S4) |
+| `SetLength2` and `ScreenPoints` in two forms, exact texts in `process/parked/esp_sub/` | yes, 2026-12-23, fourth session (part H8) |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
 ## Tools
