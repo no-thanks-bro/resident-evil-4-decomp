@@ -316,3 +316,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] a value that dies in an asm takes a register that the packet pointer should have, or the other way round -> the order of the asm's input operands: the compiler hands register wishes on through the
   operands that die there, last operand first, and the scheduler sorts those notes by the operands (nothing done before it matters). A value behind `"0"(p)` in the list gets no wish from it: `: "=&r"(p) : "0"(p), "r"(lo), ..`
   (StoreQuad, InsertPacketThermo). With 128-bit instructions the order is ours to choose; the helpers of ordinary instructions have a fixed text.
+- [code] `mov.s x, lim; sub.s x, x, y` where ours has one `sub.s x, lim, y`, `lim` being a negated variable -> the negation is written as a product, `-1.0f * max - y` (ItemExamine::move; cam_app has one too).
