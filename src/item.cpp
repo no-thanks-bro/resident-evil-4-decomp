@@ -135,7 +135,7 @@ static inline u16 itemNumMax(u16 id)
 }
 
 /* Heals the player or the partner; false when there is nothing to heal. */
-bool lifeUp(s16 num)
+static bool lifeUp(s16 num)
 {
     if (ItemMgr.target == 0) {
         if (pG->pl_life < pG->pl_life_max) {
@@ -798,15 +798,262 @@ void cItemMgr::ordering(u16 id)
     qsort(order, num, sizeof(ITEM_ORDER), itemNumCompare);
 }
 
-int moneyUp(int num)
+static int moneyUp(int num)
 {
     pG->money += num;
     return 1;
 }
 
-INCLUDE_ASM(get__8cItemMgrUsUs);
+int cItemMgr::get(u16 id, u16 num)
+{
+    ITEM_INFO info;
+    ITEM_INFO* p_info = &info;
+    int num_max;
+    cItem* p;
 
-INCLUDE_ASM(use__8cItemMgrP5cItem);
+    switch (id) {
+    case 0x78:
+        if (num == 0) {
+            return moneyUp(300);
+        }
+        return moneyUp(num * 10);
+    case 0x79:
+        if (num == 0) {
+            return moneyUp(3000);
+        }
+        return moneyUp(num * 100);
+    case 0x71:
+        if (num != 0) {
+            return moneyUp(num * 1000);
+        }
+        return moneyUp(5000);
+    case 0x73:
+        add_time = num;
+        MercSysSetAddTime(num);
+        pG->field_0x7e92 = add_time;
+        return 1;
+    case 0x75:
+        if (num == 0) {
+            num = 30;
+        }
+        bonus_time = num;
+        MercSysSetBonusTime(num * 30);
+        return 1;
+    }
+    switch (itemType(id)) {
+    case ITEM_TYPE_TREASURE:
+    case ITEM_TYPE_FILE:
+    case ITEM_TYPE_12:
+    case ITEM_TYPE_13:
+        p = item;
+        for (int i = 0; i < item_num; i++, p++) {
+            if (p->isOwner(chara) && id == p->id) {
+                if (num == 0) {
+                    num = itemNum(id);
+                }
+                switch (itemType(id)) {
+                case ITEM_TYPE_TREASURE:
+                case ITEM_TYPE_12:
+                    if (p->num + num <= itemNumMax(p->id)) {
+                        p->num += num;
+                        return 1;
+                    }
+                    p->num = itemNumMax(p->id);
+                    return 1;
+                case ITEM_TYPE_FILE:
+                case ITEM_TYPE_13:
+                    return 1;
+                }
+            }
+        }
+        break;
+    }
+    itemInfo(id, p_info);
+    if (p_info->type == ITEM_TYPE_WEAPON || p_info->type == ITEM_TYPE_PARTS) {
+        num = 1;
+        num_max = 1;
+    } else {
+        if (num == 0) {
+            num = p_info->num;
+        }
+        num_max = p_info->num_max;
+    }
+    if (num > num_max) {
+        num = num_max;
+    }
+    get_item = NULL;
+    p = item;
+    for (int i = 0; i < item_num; i++, p++) {
+        if (p->isFree()) {
+            get_item = p;
+            construct(p, id);
+            p->num = num;
+            break;
+        }
+    }
+    return get_item != NULL;
+}
+
+int cItemMgr::use(cItem* p)
+{
+    bool max_up;
+    bool up;
+    int num;
+    int level;
+
+    if (p == NULL) {
+        return 0;
+    }
+    if (itemType(p->id) == ITEM_TYPE_WEAPON) {
+        return 0;
+    }
+    if (p->num == 0) {
+        return 0;
+    }
+    switch (p->id) {
+    case 0x15:
+    case 0x16:
+        max_up = false;
+        up = false;
+        num = 0;
+        if (!partnerHeal()) {
+            level = lifeLevel(20, pG->pl_life_max, 1200);
+            if (level < 20) {
+                level++;
+                pG->pl_life_max = 1200;
+                pG->pl_life_max += (int)(level * 60 + 0.5f);
+                max_up = true;
+            }
+        } else if (pG->field_0x7eea == 1) {
+            level = lifeLevel(5, pG->pl_life_max, 600);
+            if (level < 5) {
+                level++;
+                pG->pl_life_max = 600;
+                pG->pl_life_max += (int)(level * 120 + 0.5f);
+                max_up = true;
+            }
+        } else {
+            level = lifeLevel(5, pG->sub_life_max, 600);
+            if (level < 5) {
+                level++;
+                pG->sub_life_max = 600;
+                pG->sub_life_max += (int)(level * 120 + 0.5f);
+                max_up = true;
+            }
+        }
+        switch (p->id) {
+        case 0x16:
+            num = 600;
+            break;
+        case 0x15:
+            num = 2400;
+            break;
+        }
+        if (num != 0) {
+            if (lifeUp(num)) {
+                up = true;
+            }
+        }
+        if (max_up || up) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x08:
+        if (lifeUp(400)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x09:
+        if (lifeUp(800)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x0A:
+        if (lifeUp(2400)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x05:
+        if (lifeUp(2400)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x95:
+        if (lifeUp(900)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x97:
+        if (lifeUp(2400)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x06:
+        if (lifeUp(600)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x12:
+        if (lifeUp(1300)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x13:
+        if (lifeUp(2400)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    case 0x14:
+        if (lifeUp(2400)) {
+            p->num--;
+        } else {
+            return 0;
+        }
+        break;
+    default:
+        if (Flg_ck(available_flag, p->id)) {
+            flagclear();
+            use_id = p->id;
+            if (p->id != 0x84 && p->id != 0x92) {
+                p->num--;
+            }
+        } else {
+            return 0;
+        }
+        break;
+    case 0x01:
+    case 0x02:
+    case 0x0E:
+    case 0x17:
+    case 0x35:
+        p->num--;
+        break;
+    }
+    if (p->num == 0) {
+        p->flag = 0;
+    }
+    return 1;
+}
 
 void cItemMgr::erase(cItem* p)
 {
@@ -1286,7 +1533,54 @@ int cItemMgr::bulletNum(u16 id)
     return num;
 }
 
-INCLUDE_ASM(bulletNum__8cItemMgrP5cItem);
+int cItemMgr::bulletNum(cItem* p)
+{
+    if (p == NULL) {
+        return 0;
+    }
+    int ret;
+
+    switch (itemType(p->id)) {
+    case ITEM_TYPE_WEAPON:
+        switch (p->id) {
+        case 0x52:
+            ret = num(0x72);
+            break;
+        case 0x10:
+            ret = num(0x11);
+            break;
+        case 0x34:
+        case 0x37:
+        case 0x53:
+            if (WeaponId2ChargeNum(p->id, p->chargeLevel()) == 0x8000) {
+                ret = 1;
+                break;
+            }
+        default:
+            ret = p->bullet_num;
+            break;
+        }
+        break;
+    case ITEM_TYPE_RECOVER:
+        switch (p->id) {
+        case 8:
+        case 9:
+        case 10:
+            ret = p->num;
+            break;
+        default:
+            return 0;
+        }
+        break;
+    case ITEM_TYPE_GRENADE:
+        ret = p->num;
+        break;
+    default:
+        ret = 0;
+        break;
+    }
+    return ret;
+}
 
 int cItemMgr::saveDataSize()
 {

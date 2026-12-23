@@ -1,6 +1,7 @@
 #ifndef ITEM_H
 #define ITEM_H
 
+#include "global.h"
 #include "types.h"
 
 enum ITEM_CHAR_TYPE { ITEM_CHAR_TYPE_0 };
@@ -198,6 +199,15 @@ public:
     int offboardDump(cItem*);
     int takeOver();
     int countFiles();
+
+    /* Healing is for the partner, not for Leon. */
+    bool partnerHeal()
+    {
+        if (target == 0) {
+            return pG->field_0x7eea == 1;
+        }
+        return true;
+    }
 };
 
 extern cItemMgr ItemMgr;
