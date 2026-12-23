@@ -3,19 +3,19 @@
 
 #define OT_END 0xFFFFFFFF
 
-void drawPolyG3(void* data);
-void drawPolyG4(void* data);
-static void drawPolyF3(void* data);
-static void drawPolyF4(void* data);
-static void drawTile(void* data);
-void drawLineG2(void* data);
-void drawLineG3(void* data);
-void drawLineG4(void* data);
-static void drawLineF2(void* data);
-static void drawLineF3(void* data);
-static void drawLineF4(void* data);
+void drawPolyG3(u32 data);
+void drawPolyG4(u32 data);
+static void drawPolyF3(u32 data);
+static void drawPolyF4(u32 data);
+static void drawTile(u32 data);
+void drawLineG2(u32 data);
+void drawLineG3(u32 data);
+void drawLineG4(u32 data);
+static void drawLineF2(u32 data);
+static void drawLineF3(u32 data);
+static void drawLineF4(u32 data);
 
-static void (*drawFunc[])(void*) = {
+static void (*drawFunc[])(u32) = {
     drawPolyG3,
     drawPolyG4,
     drawPolyF3,
@@ -66,20 +66,20 @@ void DrawOTag(u32* ot)
     while (*ot != OT_END) {
         u32* prim = (u32*)*ot;
         if (prim > start || prim < end) {
-            drawFunc[prim[1] & 0x1F](prim);
+            drawFunc[prim[1] & 0x1F](*ot);
         }
         ot = (u32*)*ot;
     }
 }
 
-INCLUDE_ASM(drawPolyG3__FPv);
+INCLUDE_ASM(drawPolyG3__FUi);
 
-INCLUDE_ASM(drawPolyG4__FPv);
+INCLUDE_ASM(drawPolyG4__FUi);
 
 /* The kinds with one colour are drawn as the kind with a colour for each point. */
-static void drawPolyF3(void* data)
+static void drawPolyF3(u32 data)
 {
-    POLY_F3*& p = (POLY_F3*&)data;
+    POLY_F3* p = (POLY_F3*)data;
     POLY_G3 q;
 
     q.x0 = p->x0;
@@ -95,12 +95,12 @@ static void drawPolyF3(void* data)
     q.g0 = q.g1 = q.g2 = p->g0;
     q.b0 = q.b1 = q.b2 = p->b0;
     q.a0 = q.a1 = q.a2 = p->a0;
-    drawPolyG3(&q);
+    drawPolyG3((u32)&q);
 }
 
-static void drawPolyF4(void* data)
+static void drawPolyF4(u32 data)
 {
-    POLY_F4*& p = (POLY_F4*&)data;
+    POLY_F4* p = (POLY_F4*)data;
     POLY_G4 q;
 
     q.x0 = p->x0;
@@ -119,12 +119,12 @@ static void drawPolyF4(void* data)
     q.g0 = q.g1 = q.g2 = q.g3 = p->g0;
     q.b0 = q.b1 = q.b2 = q.b3 = p->b0;
     q.a0 = q.a1 = q.a2 = q.a3 = p->a0;
-    drawPolyG4(&q);
+    drawPolyG4((u32)&q);
 }
 
-static void drawTile(void* data)
+static void drawTile(u32 data)
 {
-    TILE*& p = (TILE*&)data;
+    TILE* p = (TILE*)data;
     POLY_G4 q;
 
     if (p->w > 0 && p->h > 0) {
@@ -137,19 +137,19 @@ static void drawTile(void* data)
         q.g0 = q.g1 = q.g2 = q.g3 = p->g0;
         q.b0 = q.b1 = q.b2 = q.b3 = p->b0;
         q.a0 = q.a1 = q.a2 = q.a3 = p->a0;
-        drawPolyG4(&q);
+        drawPolyG4((u32)&q);
     }
 }
 
-INCLUDE_ASM(drawLineG2__FPv);
+INCLUDE_ASM(drawLineG2__FUi);
 
-INCLUDE_ASM(drawLineG3__FPv);
+INCLUDE_ASM(drawLineG3__FUi);
 
-INCLUDE_ASM(drawLineG4__FPv);
+INCLUDE_ASM(drawLineG4__FUi);
 
-static void drawLineF2(void* data)
+static void drawLineF2(u32 data)
 {
-    LINE_F2*& p = (LINE_F2*&)data;
+    LINE_F2* p = (LINE_F2*)data;
     LINE_G2 q;
 
     q.x0 = p->x0;
@@ -162,12 +162,12 @@ static void drawLineF2(void* data)
     q.g0 = q.g1 = p->g0;
     q.b0 = q.b1 = p->b0;
     q.a0 = q.a1 = p->a0;
-    drawLineG2(&q);
+    drawLineG2((u32)&q);
 }
 
-static void drawLineF3(void* data)
+static void drawLineF3(u32 data)
 {
-    POLY_F3*& p = (POLY_F3*&)data;
+    POLY_F3* p = (POLY_F3*)data;
     POLY_G3 q;
 
     q.x0 = p->x0;
@@ -183,12 +183,12 @@ static void drawLineF3(void* data)
     q.g0 = q.g1 = q.g2 = p->g0;
     q.b0 = q.b1 = q.b2 = p->b0;
     q.a0 = q.a1 = q.a2 = p->a0;
-    drawLineG3(&q);
+    drawLineG3((u32)&q);
 }
 
-static void drawLineF4(void* data)
+static void drawLineF4(u32 data)
 {
-    POLY_F4*& p = (POLY_F4*&)data;
+    POLY_F4* p = (POLY_F4*)data;
     POLY_G4 q;
 
     q.x0 = p->x0;
@@ -207,5 +207,5 @@ static void drawLineF4(void* data)
     q.g0 = q.g1 = q.g2 = q.g3 = p->g0;
     q.b0 = q.b1 = q.b2 = q.b3 = p->b0;
     q.a0 = q.a1 = q.a2 = q.a3 = p->a0;
-    drawLineG4(&q);
+    drawLineG4((u32)&q);
 }

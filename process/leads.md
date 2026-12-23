@@ -178,3 +178,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Same operations, but f0 and f1 changed over in two places far apart (a length in a loop, a sum of squares at the end) = one local variable used in both, declared at the top of the function; it is then allocated for the whole function (obj12, `fallMove`).
 - `ld` where `!(flag & 2) && !(flag & 4)` gives `lw` for us = the struct the flag is in has an alignment of 16; a gap before a matrix (0x32 to 0x40) shows the same: `Mtx mat __attribute__((aligned(16)))` (obj12).
 - `MtxNormalizeXYZ` and `MtxNormalize` (the scale out of a matrix) are in `math.h`.
+- `libgpu` (0x2216a0-0x222f68, before counted to `light`) has PSX-like primitives (`POLY_G3`, `LINE_F2`, ...).
+- Loads through a parameter never pass stores to a local struct, a value is loaded twice (all of libgpu): the parameter is an integer, `void f(u32 data)`, `POLY_F3* p = (POLY_F3*)data;`. The compiler marks only a register declared as a pointer as "cannot point into the stack".

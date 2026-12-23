@@ -2,7 +2,7 @@
    (G2). All instructions are there. Two things are left, the same in all five:
    - the constant 0x3F80000080000000 (alpha and q) is made in front of the loads of the colours and lies in $a2, ours behind them;
    - the last AddQuad and AddTag use the stack slot 0x20($sp) of the other packet writes, ours that of v.
-   Settled: the reference cast of data; the packet writes directly in the function, right in front of pos and color; ox, oy, far as
+   Settled: data is a u32; the packet writes directly in the function, right in front of pos and color; ox, oy, far as
    variables from the top; v aligned to 16 in the loop; the colours through color[i], not through a pointer.
    Tried for the constant: inline functions with four orders of parameters, alpha and q as variables. v outside of the loop is worse. */
 #include "libgpu.h"
@@ -31,9 +31,9 @@ inline void ClosePacket(OTW& otw, u64* dma, u64* gif, u64 tag)
     otw.Close();
 }
 
-static void drawPolyG3(void* data)
+static void drawPolyG3(u32 data)
 {
-    POLY_G3*& p = (POLY_G3*&)data;
+    POLY_G3* p = (POLY_G3*)data;
     OTW otw;
 
     float ox = 1792.0f;
@@ -83,9 +83,9 @@ static void drawPolyG3(void* data)
     ClosePacket(otw, dma, gif, GIF_PRIM(PRIM_TRI));
 }
 
-static void drawPolyG4(void* data)
+static void drawPolyG4(u32 data)
 {
-    POLY_G4*& p = (POLY_G4*&)data;
+    POLY_G4* p = (POLY_G4*)data;
     OTW otw;
 
     float ox = 1792.0f;
@@ -142,9 +142,9 @@ static void drawPolyG4(void* data)
     ClosePacket(otw, dma, gif, GIF_PRIM(PRIM_TRI_STRIP));
 }
 
-static void drawLineG2(void* data)
+static void drawLineG2(u32 data)
 {
-    LINE_G2*& p = (LINE_G2*&)data;
+    LINE_G2* p = (LINE_G2*)data;
     OTW otw;
 
     float ox = 1792.0f;
@@ -187,9 +187,9 @@ static void drawLineG2(void* data)
     ClosePacket(otw, dma, gif, GIF_PRIM(PRIM_LINE));
 }
 
-static void drawLineG3(void* data)
+static void drawLineG3(u32 data)
 {
-    POLY_G3*& p = (POLY_G3*&)data;
+    POLY_G3* p = (POLY_G3*)data;
     OTW otw;
 
     float ox = 1792.0f;
@@ -239,9 +239,9 @@ static void drawLineG3(void* data)
     ClosePacket(otw, dma, gif, GIF_PRIM(PRIM_LINE_STRIP));
 }
 
-static void drawLineG4(void* data)
+static void drawLineG4(u32 data)
 {
-    POLY_G4*& p = (POLY_G4*&)data;
+    POLY_G4* p = (POLY_G4*)data;
     OTW otw;
 
     float ox = 1792.0f;
