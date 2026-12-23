@@ -1,13 +1,12 @@
-/* 99.62%, class code: one instruction. In front of the first loop (case 0) the game has the address of cMes.mes[0] in two registers, $s3 for sel_no and
-   $s6 (copied from $s3) for result; here both reads use $s3.
-   Solved: the 3 of the last comparison is made at its use. The loop holds a block twice (idioms.md, "Same blocks, joined at the very end"): with the call of choice 2
-   in both branches of a test that leaves no trace the loop pass counts 68 and 61 instructions, and moves 2 and 1 out of the loop but not 3. Which test
-   it was is not known, `select == 0` is a stand-in (FAKE). Choice 1 or 3 twice, or the end of the loop twice, is not joined again (97 to 98%).
-   Left: the loop pass finds the second address equal to the first ("done move-insn matches 206" in the .loop dump) and joins them. It does not do so for a register
-   that is used outside of the loop too (my reading of the compiler, not proven by a form that matches).
-   Tried on top of the doubled call: a pointer variable set before and in the loop, all accessors, select read again behind the loop (its load stays),
-   seven forms of the loop, a second copy of the end of the loop in each branch.
-   Next idea: something behind the loop, or in the second copy, that uses the address and leaves no code. */
+/* 98.12%, class regs: all 533 instructions are the game's, only $s7 and $fp are swapped (wk and the constant 0x1C2 of case 1; 10 places).
+   Solved: the second address of cMes.mes[0] ($s6) comes from getMes(), which checks its number (mes.h, since r306). The scores of older notes (98.69%, 99.62%)
+   were made with the getMes() without the check and do not count any more.
+   Left: the constant 3 of the last comparison has to stay in the loop. The loop pass (.loop dump) counts 59 and then 50 instructions in the first loop; at 50 it moves 2, 1 and 3
+   out, the game only 2 and 1. By the counts it needs about 8 to 12 instructions more that leave no code. The call of choice 2 in both branches of a test does it
+   (idioms.md, "Same blocks, joined at the very end"); `if (wk)` is a stand-in (FAKE), and its one use more of wk is what swaps $s7 and $fp.
+   So: another test on something that lies in a register and is not wk, or another reason for the instructions.
+   Tried with the new getMes(): 14 other tests (select, cursor, globals: 84 to 90%, or folded away: 98.13% with the 3 outside), choice 1 or 3 twice (one more jump), the end of the
+   loop twice, accessors that test the pointer for NULL (leave code), the arguments of MesSet in variables (98.50%, 3 outside), one call behind the switch (92.7%), five forms of the loop. */
 void tvModeWide(TV_MODE_WORK* wk)
 {
     static u32 time;
@@ -35,7 +34,7 @@ void tvModeWide(TV_MODE_WORK* wk)
                 cMes.MesSet(9, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
                 break;
             case 2:
-                if (select == 0) { /* FAKE: the same call in both branches */
+                if (wk) { /* FAKE: the same call in both branches */
                     cMes.MesSet(10, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
                 } else {
                     cMes.MesSet(10, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
