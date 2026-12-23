@@ -128,7 +128,8 @@ relatives; the next agent goes on where the last one stopped.
 | G16 | lane 4, 3rd session | rooms of the village left, small ones first, without those of G27 |
 | G27 | lane 3 | the big rooms of the village: `r101`, `r100`, `r11c`, `r10c`, in this order |
 | G17 | lane 13, 3rd session (`getKeyAt` of `r206` parked, 86.4%, for the tail) | rooms of the castle, first half, what is left: `r201` and `r202` (same size, probably copies), `r214` `r212` `r20e` `r20d` `r208` `r209`, in this order |
-| G22 | lane 16, 3rd session (`moveLever` of `r224` parked, 99.1%, for the tail) | rooms of the castle, second half, what is left: `r21a` `r21d` `r223` `r227` `r222` `r221` `r22c` `r226`, in this order |
+| G22 | lane 16, 3rd session (`moveLever` of `r224` parked, 99.1%, for the tail) | rooms of the castle, second half, what is left: `r21a` `r21d` `r223` `r227` `r222`, in this order |
+| G28 | lane 12 | the big rooms of the castle, second half: `r221`, `r226`, `r22c`, in this order |
 | G18 | lane 10, 3rd session (`keyTask` of `r306` parked, about 70%, for the tail) | rooms of the island, first half, what is left: `r30f` with `r334` (95% alike, 24 KB each), `r311` `r310` `r317` `r30b` `r318` `r300`, in this order |
 | G23 | lane 14, 3rd session (all others complete; there is no `r319`) | the three big rooms of the island: `r31b` 30, `r31c` 31, `r320` 36 KB; first drafts in `scratch/` of the lane |
 | G19 | done | rooms `r400` to `r40f` |
@@ -146,7 +147,7 @@ unit as it is now. New causes have been found since most were parked (`process/i
 
 | part | state | functions |
 | --- | --- | --- |
-| H1 | lane 12 | what is left in `em10` (about 26 lines of `INCLUDE_ASM`), `em_wrap` (4), `em31` (1), `em3f` (`Em3fNextAct`), `em2b` (what does not wait) |
+| H1 | done (left: `Em31DamageCk2`, `Em3fNextAct`, registers only: `tools/lreg.py`; the data of `em10_light`) | enemies |
 | H2 | lane 1 | effects: `esp_sub` (11) `esp04` `esp08` (2) `esp16`, then `DrawTexture` of `main_sub`, `esp12` `esp18` `esp19` `esp1a` |
 | H3 | lane 11 | system: `SndCall` of `ps2snd` (99.7%), `ps2trans` (5) `ps2gx` (4) `ps2_dealtim2` `ps2sofdec` `pad` `rnd` `sub` `tv_mode` (2) `main` `fade` `cdataswap` `cons` |
 | H4 | open | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
