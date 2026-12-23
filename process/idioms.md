@@ -140,3 +140,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   (life length); let `variants.py` try orders in which the stack places keep the game's order (create_screen_tex: 94% to 100%).
 - [code] `daddu $sN, $zero, $zero` early, `dsll x, $sN, 24` much later: a `u16 psm = 0;` from the top of the function used in both blocks, not a literal 0 (create_screen_tex).
 - [order] in a block of loads from one pointer the game has another member last: the last statement of the source that uses the pointer is preferred, so put it one earlier.
+- [flow] A call stands once behind a `switch` whose cases only load its first argument, and the pointer is read in the slot (`beql; lw a2`): every case has the
+  whole `if (em->modelInit(...) == 0) { ...; return; } break;`, the compiler joins them. With a variable for the argument one `lw` stays too many (Em2c_R0_Init).
+- [flow] Both arms of `if (a) { if (x > 1) A else B } else { if (x > 0) A else B }` jump to one A and one B: `if (a ? x > 1.0f : x > 0.0f) A else B` (Em2cDamageCk).
+- [code] `lui 0x10; and; sltu $zero` for a flag kept over a call, ours `sra; andi 1`: `bool f = false; if (flag & X) { f = true; }`, not `!= 0` or `? :` (Em2cDamageCk).

@@ -21,11 +21,23 @@ function in one file, copy it to the other and change what differs.
 
 ## State
 
-`em2c`: 46 functions done (helpers, `_R0_Move`, `_R0_Damage`, `_R0_Die`, `Die_01` to `Die_03`), 8 parked in `process/parked/em2c/` with the reason. Not begun:
-the 38 states, `_Dm_00` to `_Dm_08`, `Die_04`, `DamageCk`, `DamageCk2`, `SetInit`, `R0_Init`, `move`, `RouteCk`, `AtkHitCk`, 
-`PlAvoid2` to `PlAvoid4`, `PlActCamera`, `ActKick`, `PlKick`. `em2d`: class, tables, declarations and order of the functions; no function of its own yet.
-Next: the equal helpers of `em2d`, copied from `em2c` (`ScaleMove`, `FloorMove`, `PlHeadBreak`, `GetAngle`, `ThrowLineCk`, `FallCk`, `FieldCk`, `PlDie_00`, `R0_...`),
-then states 0x10 to 0x20 of `em2c` with their twins of `em2d` (0x10 to 0x19).
+`em2d`: 126 functions done. Open: `Em2dInit` (parked, 47.4%) and the six at the end that belong to the class itself (`beginEvent`, `endEvent`, the
+destructors, `__tf...`, `__dl__5cUnit`).
+
+`em2c`: 108 functions done. Open:
+- not begun: `Em2cPlAvoid2` (1732 bytes), `Em2cPlAvoid3`, `Em2cPlAvoid4` (560 each, probably twins of each other), `Em2cPlActCamera` (660);
+- parked in `process/parked/em2c/`: `Em2cInit` (same problem as `Em2dInit`), `Em2c_R1_Die_00`, `Em2cDoorShockCk`, `Em2cAimMotionSet`, `Em2cAimMotionSet2`,
+  `Em2cTexBlendSet`;
+- the seven at the end that belong to the class itself.
+
+`Em2cInit` / `Em2dInit`: `EmMgr.cknew<...>`, placement `new` with 7 forms of the pointer and 5 forms of the constructor all give the same 47.4%. Solve it once
+for all enemies with a file of their own.
+
+What helped, beyond `process/idioms.md`:
+- Two attacks in one state: `float ang` / `max` are declared in the block of each attack, not once at the top (`R1_08`).
+- An argument register set before a call whose callee ignores it: the function has an unused parameter (`Em2cCk_00`, `Em2cCk_01` take the enemy).
+- `slti` against `sltiu` tells whether a counter of the work is `s32` or `u32` (`field_0x68c`).
+- The bounds of a jump table come from cases without code (`case 23: case 42: break;` in the damage checks): compare the table's entries, not only the code.
 
 ## `em2c`: stretches
 
