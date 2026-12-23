@@ -45,7 +45,7 @@ void PlGachaInit();
 void PlGachaMove();
 u32 PlGachaGet();
 void PlSetDamageSe(int);
-int PlGetStatus();
+u32 PlGetStatus();
 void PlSetCrouch();
 void PlSetHand(u32, u32);
 void PlDeleteEff();

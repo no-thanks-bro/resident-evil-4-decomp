@@ -31,11 +31,11 @@ struct ATTACH_CAMERA {
 };
 
 struct CAMERA_POINT {
-    Vec field_0x00;                  /* 0x00 */
-    Vec field_0x10;                  /* 0x10 */
-    float field_0x20;                /* 0x20 */
-    float field_0x24;                /* 0x24 */
-    /* size 0x30 or more */
+    Vec pos;                         /* 0x00 */
+    Vec target;                      /* 0x10 */
+    float roll;                      /* 0x20 */
+    float fovy;                      /* 0x24 */
+    /* size 0x30 */
 };
 
 struct _CAMERA_DATA {

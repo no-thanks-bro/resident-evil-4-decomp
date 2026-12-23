@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "vec.h"
+#include "camera.h"
 
 struct CAMERA_POINT;
 struct _CAMERA_DATA;
@@ -10,22 +11,17 @@ struct _CUT_INFO;
 struct tagVec;
 
 struct QFPS_OFFSET {
-    Vec field_0x00;                  /* 0x00 */
-    Vec field_0x10;                  /* 0x10 */
-    Vec field_0x20;                  /* 0x20 */
-    float field_0x30;                /* 0x30 */
-    float field_0x34;                /* 0x34 */
-    /* size 0x40 or more */
+    Vec pos;                         /* 0x00: of the camera, from the player */
+    Vec pivot;                       /* 0x10: by the player, the view turns round it */
+    Vec target;                      /* 0x20 */
+    float roll;                      /* 0x30 */
+    float fovy;                      /* 0x34 */
+    /* size 0x40 */
 };
 
 class CameraQuasiFPS {
 public:
-    u8 field_0x00[0x100];            /* 0x00 */
-    Vec field_0x100;                 /* 0x100 ? */
-    Vec field_0x110;                 /* 0x110 ? */
-    float field_0x120;               /* 0x120 */
-    float field_0x124;               /* 0x124 ? */
-    u8 field_0x128[0x18];            /* 0x128 */
+    CAMERA camera;                   /* 0x00 */
     QFPS_OFFSET (*offset_tbl[15])[2][3]; /* 0x140: by the way the player stands */
     QFPS_OFFSET (*move_tbl[6])[2][3];    /* 0x17C: by the kind of player */
     QFPS_OFFSET (*offset)[2][3];     /* 0x194 */
