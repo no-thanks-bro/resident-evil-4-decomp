@@ -131,7 +131,7 @@ void cObjHkSniper::setHand()
 {
     cPlayer* pl = pPL;
 
-    pl->field_0x964->initWepHand(WepData(13));
+    pl->body->initWepHand(WepData(13));
     pl->setRightHand(1);
     pl->setLeftHand(2);
 }

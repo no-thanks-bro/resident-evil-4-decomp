@@ -102,7 +102,7 @@ static void Rocket_ready00(cPlayer* pl)
     m3r.setKeep(0.0f);
     pl->field_0x4f0 = 0.0f;
     pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
-    pl->field_0x95c->init(0, 0, 0);
+    pl->neck->init(0, 0, 0);
     pl->field_0x958->lockInit();
     mot3.set(pl, WepData(24), WepData(24), WepData(24), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
@@ -129,7 +129,7 @@ static void Rocket_ready01(cPlayer* pl)
         pl->field_0x958->field_0x30 -= turn;
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
     pl->motionMove();
     if (MotionCheckCrossFrame(&pl->motion, 11.0f)) {
         getLauncher(pl)->grip(true);
@@ -149,7 +149,7 @@ static void Rocket_ready02(cPlayer* pl)
 static void Rocket_ready03(cPlayer* pl)
 {
     if (MotionCheckCrossFrame(&pl->motion, 5.0f)) {
-        cModelInfo* info = pl->field_0x964->field_0x2c;
+        cModelInfo* info = pl->body->field_0x2c;
         if (IsValidAdr(info)) {
             info->be_flag &= ~8;
         }
@@ -161,7 +161,7 @@ static void Rocket_ready03(cPlayer* pl)
         pl->setRno(0, 6, 1, 0);
     }
     if (!joyKamae()) {
-        cModelInfo* info = pl->field_0x964->field_0x2c;
+        cModelInfo* info = pl->body->field_0x2c;
         if (IsValidAdr(info)) {
             info->be_flag &= ~8;
         }
@@ -326,7 +326,7 @@ static void Rocket_down(cPlayer* pl)
     };
 
     tbl[pl->r_no[3]](pl);
-    pl->ang.y -= pl->field_0x960->set(0.0f, 0.4f);
+    pl->ang.y -= pl->waist->set(0.0f, 0.4f);
     STA_ON(STATUS_FLAG_06);
     pl->checkCtrl();
 }
@@ -397,7 +397,7 @@ static void Rocket_down03(cPlayer* pl)
         }
     }
     if (MotionCheckCrossFrame(&pl->motion, 13.0f)) {
-        cModelInfo* info = pl->field_0x964->field_0x2c;
+        cModelInfo* info = pl->body->field_0x2c;
         if (IsValidAdr(info)) {
             info->be_flag |= 8;
         }
@@ -405,7 +405,7 @@ static void Rocket_down03(cPlayer* pl)
     if (!joyLKamae()) {
         getLauncher(pl)->grip(false);
 
-        cModelInfo* info = pl->field_0x964->field_0x2c;
+        cModelInfo* info = pl->body->field_0x2c;
         if (IsValidAdr(info)) {
             info->be_flag &= ~8;
         }
@@ -453,8 +453,8 @@ static void Rocket_next(cPlayer* pl)
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
         pl->field_0x4f0 = 0.0f;
-        pl->field_0x960->set(pl->field_0x4f0, 0.4f);
-        pl->field_0x964->waistMove();
+        pl->waist->set(pl->field_0x4f0, 0.4f);
+        pl->body->waistMove();
         pl->motionMove();
         if (pl->field_0x4d0++ >= 10) {
             pl->setRno(0, 6, 1, 0);

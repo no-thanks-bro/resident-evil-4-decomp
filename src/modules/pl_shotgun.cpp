@@ -101,7 +101,7 @@ static void Shotgun_ready00(cPlayer* pl)
     m3r.init(pitch);
     m3r.setKeep(0.0f);
     pl->field_0x4f0 = 0.0f;
-    pl->field_0x95c->init(0, 0, 0);
+    pl->neck->init(0, 0, 0);
     pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
     pl->field_0x958->lockInit();
     mot3.set(pl, WepData(24), WepData(24), WepData(24), 0, 3, cMot3::MODE_0, Shotgun_blend(pl), 0);
@@ -138,7 +138,7 @@ static void Shotgun_ready01(cPlayer* pl)
         pl->setRno(0, 6, 1, 0);
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 static void Shotgun_ready02(cPlayer* pl)
@@ -148,7 +148,7 @@ static void Shotgun_ready02(cPlayer* pl)
         pl->setRno(0, 6, 1, 0);
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 /* Aims. */
@@ -259,7 +259,7 @@ static void Shotgun_fire00(cPlayer* pl)
     mot3.set(pl, WepData(30), WepData(33), WepData(35), 0, 0, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     MotionMove(pl, NULL);
-    pl->field_0x964->waistMove();
+    pl->body->waistMove();
     pl->partsWorldCalc();
 
     float ang = fRand1_1();
@@ -385,7 +385,7 @@ static void Shotgun_fire01(cPlayer* pl)
         pl->setRno(0, 6, 1, 4);
     }
     if (pl->motion.field_0xd4 >= 10.0f) {
-        pl->field_0x964->waistMove();
+        pl->body->waistMove();
         pl->partsWorldCalc();
     }
 }

@@ -163,7 +163,7 @@ void cObjSniper::setMotion(cPlayer* pl)
     pl->field_0x528[0x42] = WepData(61);
     pl->field_0x528[0x3F] = WepData(56);
     pl->field_0x528[0x40] = WepData(57);
-    pl->field_0x964->initWepHand(WepData(13));
+    pl->body->initWepHand(WepData(13));
     pl->setRightHand(1);
     pl->setLeftHand(2);
 }

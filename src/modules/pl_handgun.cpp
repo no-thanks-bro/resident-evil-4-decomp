@@ -87,7 +87,7 @@ static void Handgun_ready00(cPlayer* pl)
     pl->field_0x958->lockInit();
     PlSetLockPitch(pl);
     pl->field_0x4f0 = 0.0f;
-    pl->field_0x95c->init(0, 0, 0);
+    pl->neck->init(0, 0, 0);
     pl->field_0x958->field_0x34->setMode(1);
     if (pG->field_0x7ee2 == 2) {
         pl->field_0x958->field_0x34->atari_info.onOba();
@@ -117,7 +117,7 @@ static void Handgun_ready01(cPlayer* pl)
         pl->setRno(0, 6, 1, 4);
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 static void Handgun_ready02(cPlayer* pl)
@@ -127,7 +127,7 @@ static void Handgun_ready02(cPlayer* pl)
         pl->setRno(0, 6, 1, 4);
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 static void Handgun_ready03(cPlayer* pl)
@@ -152,7 +152,7 @@ static void Handgun_ready03(cPlayer* pl)
     m3r.set(add + m3r.target);
     m3r.limit(-1.0f, 1.0f);
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 /* Aims. */
@@ -236,9 +236,9 @@ static void Handgun_fire00(cPlayer* pl)
     mot3.move(m3r.now);
     MotionMove(pl, NULL);
     mot3.move(m3r.move());
-    pl->field_0x960->set(pl->field_0x4f0, 0.4f);
+    pl->waist->set(pl->field_0x4f0, 0.4f);
     pl->field_0x958->field_0x34->atari_info.offOba();
-    pl->field_0x964->waistMove();
+    pl->body->waistMove();
     pl->partsWorldCalc();
 
     cParts* parts = pl->getPartsPtr(10);
@@ -298,7 +298,7 @@ static void Handgun_down(cPlayer* pl)
     pl->motionMove();
     pl->field_0x958->field_0x34->setMode(4);
     pl->field_0x958->field_0x34->atari_info.offOba();
-    pl->ang.y -= pl->field_0x960->set(0.0f, 0.4f);
+    pl->ang.y -= pl->waist->set(0.0f, 0.4f);
 }
 
 static void Handgun_reload(cPlayer* pl)

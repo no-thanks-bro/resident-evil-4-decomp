@@ -197,7 +197,7 @@ void cObjFn57::setMotion(cPlayer* pl)
     pl->field_0x528[0x40] = WepData(30);
     pl->field_0x528[0x5D] = WepData(31);
     pl->field_0x528[0x5E] = WepData(32);
-    pl->field_0x964->initWepHand(WepData(10));
+    pl->body->initWepHand(WepData(10));
     pl->setRightHand(1);
     pl->setLeftHand(4);
 }

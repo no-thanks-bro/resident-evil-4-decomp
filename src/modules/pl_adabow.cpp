@@ -90,7 +90,7 @@ static void AdaBow_ready00(cPlayer* pl)
     m3r.init(pitch);
     m3r.setKeep(0.0f);
     pl->field_0x4f0 = 0.0f;
-    pl->field_0x95c->init(0, 0, 0);
+    pl->neck->init(0, 0, 0);
     pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
     pl->field_0x958->field_0x34->setMode(1);
 
@@ -113,7 +113,7 @@ static void AdaBow_ready01(cPlayer* pl)
         pl->setRno(0, 6, 1, 0);
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 static void AdaBow_ready02(cPlayer* pl)
@@ -122,7 +122,7 @@ static void AdaBow_ready02(cPlayer* pl)
         pl->setRno(0, 6, 1, 0);
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 /* Aims. */

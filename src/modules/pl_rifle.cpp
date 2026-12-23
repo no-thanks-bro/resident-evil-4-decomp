@@ -107,7 +107,7 @@ static void Rifle_ready00(cPlayer* pl)
 {
     pl->field_0x958->field_0x28 = pl->field_0x958->field_0x2c = 0.0f;
     pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
-    pl->field_0x95c->init(0, 0, 0);
+    pl->neck->init(0, 0, 0);
     pl->field_0x958->lockInit();
     mot3.set(pl, WepData(20), WepData(20), WepData(20), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
@@ -128,7 +128,7 @@ static void Rifle_ready01(cPlayer* pl)
         pl->setRno(0, 6, 1, 0);
         pl->field_0x4e0 = 10;
     }
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 /* Looks through the scope. */

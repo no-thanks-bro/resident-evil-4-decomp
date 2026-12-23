@@ -9,12 +9,12 @@ struct tagVec;
 
 class cPlPush {
 public:
-    cEm* field_0x00;                 /* 0x00 */
-    cEmRack* field_0x04;             /* 0x04 */
+    cEm* pl;                         /* 0x00 */
+    cEmRack* target;                 /* 0x04: what he pushes */
     u8 field_0x08;                   /* 0x08 ? */
-    u8 field_0x09;                   /* 0x09 */
+    u8 flag;                         /* 0x09: 1 = he pulls it */
     u8 field_0x0a[0x2];              /* 0x0A */
-    s32 field_0x0c;                  /* 0x0C ? */
+    s32 dir;                         /* 0x0C: the side of the target where he stands, 4 = none */
     /* size 0x10 or more */
 
     int catchCheck();

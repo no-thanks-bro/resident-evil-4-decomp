@@ -2,6 +2,9 @@
 #define PL_LEON_H
 
 #include "types.h"
+#include "global.h"
+#include "pl_class.h"
+#include "pl_sub.h"
 #include "player.h"
 
 class cPlLeon : public cPlayer {
@@ -18,8 +21,18 @@ public:
     virtual void setHead(u32);
     virtual void setHead(u32, u32);
     virtual void setWound();
-    virtual void initCloth();    // inline
-    virtual void moveCloth();    // inline
+    virtual void initCloth()
+    {
+        if (pG->field_0x7eeb != 2) {
+            PlClothSetLeon(this, &leonHair, &leonJacket, &leonHolster);
+        }
+    }
+    virtual void moveCloth()
+    {
+        if (pG->field_0x7eeb != 2) {
+            PlClothMoveLeon(this, &leonHair, &leonJacket, &leonHolster);
+        }
+    }
 };
 
 #endif

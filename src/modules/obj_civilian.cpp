@@ -140,7 +140,7 @@ void cObjCivilian::setHand()
 {
     cPlayer* pl = pPL;
 
-    pl->field_0x964->initWepHand(WepData(8));
+    pl->body->initWepHand(WepData(8));
     pl->setRightHand(1);
     pl->setLeftHand(WepData(9));
 }

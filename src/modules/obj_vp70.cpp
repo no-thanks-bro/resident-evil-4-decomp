@@ -198,7 +198,7 @@ void cObjVp70::setHand()
 {
     cPlayer* pl = pPL;
 
-    pl->field_0x964->initWepHand(WepData(9));
+    pl->body->initWepHand(WepData(9));
     pl->setRightHand(1);
     pl->setLeftHand(4);
 }

@@ -366,3 +366,7 @@ main,0x424d00,diedemo_work
 main,0x3bdbd8,eat_eff_water
 main,0x3bdc20,eat_eff_blood
 main,0x3bdc68,pl_eff_room
+main,0x155f18,setMotionAshley__FP7cPlayer
+main,0x156d10,Damage_normal__FP7cPlayer
+main,0x157430,Damage_blow__FP7cPlayer
+main,0x157b28,Damage_small__FP7cPlayer

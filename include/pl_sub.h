@@ -9,7 +9,7 @@ class cPlayer;
 class cSubChar;
 struct tagVec;
 
-enum SCC_MODE { SCC_MODE_0 };
+enum SCC_MODE { SCC_MODE_0, SCC_MODE_1 };
 
 struct PlEffRoom {
     s32 field_0x00;                  /* 0x00 ? */

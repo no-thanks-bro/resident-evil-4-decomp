@@ -18,6 +18,9 @@ class cModelInfo;
 class cEm;
 struct PlEffRoom;
 
+/* An address in the data file of the player. */
+#define PlData(no) DataAdr(pG->field_0x58, no)
+
 class cPlayer : public cEm {
 public:
     s32 field_0x4d0;                 /* 0x4D0 */
@@ -40,7 +43,7 @@ public:
     u8 field_0x620;                  /* 0x620 */
     u8 field_0x621;                  /* 0x621 */
     u8 field_0x622;                  /* 0x622 */
-    u8 field_0x623;                  /* 0x623 */
+    u8 call_time;                    /* 0x623: until the partner can be called again */
     float field_0x624;               /* 0x624 */
     s32 field_0x628;                 /* 0x628 */
     cEm* field_0x62c;                /* 0x62C */
@@ -76,29 +79,20 @@ public:
     s32 field_0x950;                 /* 0x950 */
     u8 field_0x954[0x4];             /* 0x954 */
     cPlWep* field_0x958;             /* 0x958 */
-    cPlNeck* field_0x95c;            /* 0x95C */
-    cPlWaist* field_0x960;           /* 0x960 */
-    cPlBody* field_0x964;            /* 0x964 */
+    cPlNeck* neck;                   /* 0x95C */
+    cPlWaist* waist;                 /* 0x960 */
+    cPlBody* body;                   /* 0x964 */
     u8 field_0x968[0x8];             /* 0x968 */
-    cPlPush* field_0x970;            /* 0x970 */
+    cPlPush* push;                   /* 0x970 */
     cMotBase* field_0x974;           /* 0x974 */
     u8 field_0x978[0x8];             /* 0x978 */
     Vec field_0x980;                 /* 0x980 */
     s32 field_0x990;                 /* 0x990 */
     float field_0x994;               /* 0x994 ? */
     u8 field_0x998[0x8];             /* 0x998 */
-    cModelInfo* field_0x9a0;         /* 0x9A0 ? */
-    cModelInfo* field_0x9a4;         /* 0x9A4 ? */
-    u8 field_0x9a8[0x4];             /* 0x9A8 */
-    cModelInfo* field_0x9ac;         /* 0x9AC */
-    s32 field_0x9b0;                 /* 0x9B0 ? */
-    u8 field_0x9b4[0xc];             /* 0x9B4 */
-    MOTION_INFO field_0x9c0;         /* 0x9C0 */
-    s32 field_0xab0;                 /* 0xAB0 */
-    s32 field_0xab4;                 /* 0xAB4 */
-    /* size 0xAC0 or more */
+    /* size 0x9A0 */
 
-    enum FACE_TYPE { FACE_TYPE_0 };
+    enum FACE_TYPE { FACE_TYPE_0, FACE_TYPE_1, FACE_TYPE_2 };
 
     cPlayer();
     virtual void beginEvent(u32);

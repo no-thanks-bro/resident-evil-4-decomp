@@ -94,7 +94,7 @@ static void Machine_ready00(cPlayer* pl)
     pitch *= 2.0f / PI;
     m3r.init(pitch);
     m3r.setKeep(0.0f);
-    pl->field_0x95c->init(0, 0, 0);
+    pl->neck->init(0, 0, 0);
     if (pG->field_0x7ee2 == 11) {
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
     }
@@ -125,7 +125,7 @@ static void Machine_ready01(cPlayer* pl)
     }
     MotionMove(pl, NULL);
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 static void Machine_ready02(cPlayer* pl)
@@ -136,7 +136,7 @@ static void Machine_ready02(cPlayer* pl)
         pl->field_0x4d0 = 0;
     }
     mot3.move(m3r.move());
-    pl->field_0x960->set(0.0f, 0.4f);
+    pl->waist->set(0.0f, 0.4f);
 }
 
 /* Aims. */
@@ -229,7 +229,7 @@ static Vec shot_target;
 
 inline void Machine_shot(cPlayer* pl)
 {
-    pl->field_0x964->waistMove();
+    pl->body->waistMove();
     pl->partsWorldCalc();
 
     cParts* parts = pl->getPartsPtr(10);

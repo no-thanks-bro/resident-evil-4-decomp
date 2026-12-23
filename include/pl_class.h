@@ -4,26 +4,27 @@
 #include "types.h"
 #include "motion.h"
 
+struct CLOTH_INFO;
 class cModelInfo;
 class cEm;
 class cModel;
 
 class cPlBody {
 public:
-    s32 field_0x00;                  /* 0x00 ? */
-    s32 field_0x04;                  /* 0x04 ? */
-    s32 field_0x08;                  /* 0x08 ? */
-    s32 field_0x0c;                  /* 0x0C */
-    cModelInfo* field_0x10;          /* 0x10 */
+    u32 right_hand_model;            /* 0x00: 0 = none */
+    u32 left_hand_model;             /* 0x04 */
+    u32 face_model;                  /* 0x08: the address of its model */
+    u32 wep_hand_model;              /* 0x0C: the hand that holds the weapon */
+    cModelInfo* face;                /* 0x10 */
     s32 field_0x14;                  /* 0x14 ? */
     s32 field_0x18;                  /* 0x18 ? */
-    cModelInfo* field_0x1c;          /* 0x1C */
-    cModelInfo* field_0x20;          /* 0x20 */
+    cModelInfo* right_hand;          /* 0x1C */
+    cModelInfo* left_hand;           /* 0x20 */
     cModelInfo* field_0x24;          /* 0x24 */
     cModelInfo* field_0x28;          /* 0x28 */
     cModelInfo* field_0x2c;          /* 0x2C */
-    s32 field_0x30;                  /* 0x30 */
-    s32 field_0x34;                  /* 0x34 */
+    u32 left_hand_no;                /* 0x30: argument of setLeftHand */
+    u32 left_hand_no_old;            /* 0x34 */
     cModel* field_0x38;              /* 0x38 */
     float field_0x3c;                /* 0x3C */
     s32 field_0x40;                  /* 0x40 ? */
@@ -188,6 +189,14 @@ public:
 
 extern cMot3 mot3;
 extern cMot3Ratio m3r;
+
+/* The parts of the clothes that swing */
+extern CLOTH_INFO leonHair;
+extern CLOTH_INFO leonJacket;
+extern CLOTH_INFO leonHolster;
+extern CLOTH_INFO girlHair;
+extern CLOTH_INFO girlSkirt;
+extern CLOTH_INFO girlSweater;
 
 /* The frames when a weapon can shoot again and when a reload can be left, for each weapon and level. */
 extern const float PlShotFrameTbl[][5];

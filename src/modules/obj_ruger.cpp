@@ -208,7 +208,7 @@ void cObjRuger::setHand()
 {
     cPlayer* pl = pPL;
 
-    pl->field_0x964->initWepHand(WepData(10));
+    pl->body->initWepHand(WepData(10));
     pl->setRightHand(1);
     pl->setLeftHand(4);
 }
