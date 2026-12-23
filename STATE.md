@@ -5,8 +5,8 @@ who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
 
-1. One lane first: why the assembler hangs. Since fecd707 `tools/cc.py` stops and starts it again after 60, 120 and 300 s, but three landings still
-   ran out of time (`light08`, `wep47`, `cloth`; the next try always went through). So it hangs several times in a row; the cause is not known.
+1. The hanging assembler is cured (`process/notes/T3_hang.md`). Containers of lanes 5, 11, 12, 13 are still the old ones, without the shared
+   cache: when such a lane is idle, `.lanes/N/tools/dk.sh --reset` (without `--wipe`).
 2. Ask the user the open questions below, together, in one message; do not wait for the answer.
 3. Fill the lanes from `process/queue.md`: D9, D11, D17, D18, D19, D20, D14, C3; the enemies G9, G10, G11 (rest); then G13 to G19 (rooms, screens,
    players: 290 files at the start, many near-copies: write once, adapt). Parked functions (100 files) come last, by a fresh agent each.
