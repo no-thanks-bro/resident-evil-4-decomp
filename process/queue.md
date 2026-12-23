@@ -106,12 +106,12 @@ relatives; the next agent goes on where the last one stopped.
 | part | state | files |
 | --- | --- | --- |
 | G1 | done (left for the tail: `Em39WarpCk` parked at 98.5%, three `cManager<cLight>::create` copies at the end of the file) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
-| G2 | lane 12, 2nd session (`em2c` 46 done, 8 parked, about 61 left; `em2d`: copy the finished helpers first; `process/notes/G2_em2c.md`) | `em2d` 76, `em2c` 72 (76% alike) |
+| G2 | done (for the tail, `process/notes/G2_em2c.md`: `Em2cInit` `Em2dInit` 47%, five more parked in `em2c`, `Em2cPlAvoid2` to `4`, `Em2cPlActCamera`, 13 made by the classes) | `em2d` 76, `em2c` 72 (76% alike) |
 | G3 | lane 4, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
 | G4 | lane 14 | `em32` 63 |
 | G5 | lane 13 | `em31` 58 |
 | G6 | lane 9 | `em36` 58 |
-| G7 | open | `em35` 57 |
+| G7 | lane 12 | `em35` 57 |
 | G8 | open | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
