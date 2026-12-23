@@ -1073,3 +1073,14 @@ main,0x322020,Rock_run_pos
 main,0x322030,Rock_run_target
 main,0x322040,Rock_jump_pos
 main,0x322050,Rock_jump_target
+main,0x1358f8,Obj16_Wait__FP6cObj16
+main,0x135938,Obj16_Normal__FP6cObj16
+main,0x135fc8,Obj16_Atk__FP6cObj16
+main,0x136558,Obj16_Critical__FP6cObj16
+main,0x136be8,Obj16_Damage__FP6cObj16
+main,0x136e90,Obj16_LostJpn__FP6cObj16
+main,0x136f98,Obj16_MatCalc__FP6cObj16
+main,0x137360,Obj16_AtkCk__FP6cObj16Uii
+main,0x137a30,Obj16_PlKill__FP6cObj16
+main,0x137c18,Obj16_NeckMove__FP6cObj16
+main,0x138040,Obj16_PlDamage__FP7cPlayer
