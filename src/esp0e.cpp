@@ -133,4 +133,47 @@ void Esp0e_Trans(cEsp* esp)
     }
 }
 
-INCLUDE_ASM(SetFreeWork__6cEsp0eP10cEspSeqTblPUi);
+int cEsp0e::SetFreeWork(cEspSeqTbl* tbl, u32*)
+{
+    ESP0E_WORK* wk = &work;
+
+    flag2 |= 8;
+    wk->flag = 0;
+    if (tbl->prm_vec[2].z != 0.0f) {
+        Mtx m, rot;
+        float ang_x, ang_y;
+
+        wk->ang = tbl->prm_vec[2].z * PI * 2.0f / 360.0f * 0.5f;
+        wk->dir.x = 0.0f;
+        wk->dir.y = 0.0f;
+        wk->dir.z = 1.0f;
+        wk->ang = LIMIT_ANGLE(wk->ang);
+        ang_x = tbl->prm_vec[2].x * PI * 2.0f / 360.0f;
+        ang_y = tbl->prm_vec[2].y * PI * 2.0f / 360.0f;
+        ang_x = LIMIT_ANGLE(ang_x);
+        ang_y = LIMIT_ANGLE(ang_y);
+        PSMTXRotRad(m, 'Y', ang_y);
+        PSMTXRotRad(rot, 'X', ang_x);
+        PSMTXConcat(m, rot, m);
+        PSMTXMultVec(m, &wk->dir, &wk->dir);
+        VECNormalize(&wk->dir, &wk->dir);
+        wk->flag |= 1;
+    }
+    wk->range = 1.0f - tbl->prm_vec[0].x * 0.01f;
+    if (wk->range > 1.0f) {
+        wk->range = 1.0f;
+    }
+    wk->size_rate = tbl->prm_vec[0].y * 0.01f;
+    wk->dist = tbl->prm_vec[0].z;
+    if (tbl->prm_vec[1].x != 0.0f) {
+        wk->field_0x4c = tbl->prm_vec[1].x;
+        wk->flag |= 2;
+    }
+    wk->tbl = tbl;
+    wk->seed = 0x12345678;
+    if (parts_no != 0xFE && parent_time == 0) {
+        parent_time = 0xFF;
+    }
+    core.field_0x00 |= 0x400;
+    return 1;
+}

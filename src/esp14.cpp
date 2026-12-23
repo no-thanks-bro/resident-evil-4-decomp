@@ -72,4 +72,22 @@ void cEsp14::move()
     flag2 |= 2;
 }
 
-INCLUDE_ASM(SetFreeWork__6cEsp14P10cEspSeqTblPUi);
+int cEsp14::SetFreeWork(cEspSeqTbl* tbl, u32*)
+{
+    ESP14_WORK* wk = &work;
+
+    wk->rate = tbl->prm[0] * 0.05f + 0.25f;
+    wk->height = height;
+    wk->pos.x = tbl->prm_vec[0].x;
+    wk->pos.y = tbl->prm_vec[0].y;
+    wk->pos.z = tbl->prm_vec[0].z;
+    wk->size.x = tbl->prm_vec[1].x;
+    wk->size.y = tbl->prm_vec[1].y;
+    wk->size.z = tbl->prm_vec[1].z;
+    if (ABSF(tbl->prm_vec[0].x) < ABSF(tbl->prm_vec[1].x) || ABSF(tbl->prm_vec[0].z) < ABSF(tbl->prm_vec[1].z) ||
+        ABSF(tbl->prm_vec[0].y) != 0.0f || ABSF(tbl->prm_vec[1].y) != 0.0f) {
+        return 0;
+    }
+    flag |= 1;
+    return 1;
+}

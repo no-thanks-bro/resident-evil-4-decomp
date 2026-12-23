@@ -1,3 +1,4 @@
+#include "new.h"
 #include "em_item.h"
 #include "EtcModel.h"
 #include "at_check.h"
@@ -23,7 +24,7 @@ static void r1_parent(cEmItem* em);
 static void r1_fall(cEmItem* em);
 static void r1_broken(cEmItem* em);
 static void initYarare(cEmItem* em);
-void rotate(cEmItem* em);
+static void rotate(cEmItem* em);
 
 static void (*item_r0_tbl[4])(cEmItem*) = { r0_init, r0_move };
 static void (*item_r1_tbl[])(cEmItem*) = { r1_stand, r1_hang, r1_parent, r1_fall, r1_broken };
@@ -345,4 +346,36 @@ void cEmItem::setRotType(u8 type)
     wk.rot_type = type;
 }
 
-INCLUDE_ASM(rotate__FP7cEmItem);
+/* Turns the first part: 1 = it swings, 2 = it keeps its own direction. */
+static void rotate(cEmItem* em)
+{
+    EM_ITEM_WORK* wk = &em->wk;
+    cParts* parts;
+    Mtx mat;
+
+    switch (wk->rot_type) {
+    case 1:
+        parts = em->getPartsPtr(0);
+        PSMTXRotRad(mat, 'x', SINF(wk->rot_x) * wk->max_x);
+        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
+        TransMatrix(parts->field_0x10, parts->world);
+        PSMTXRotRad(mat, 'z', SINF(wk->rot_z) * wk->max_z);
+        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
+        TransMatrix(parts->field_0x10, parts->world);
+        PSMTXRotRad(mat, 'y', SINF(wk->rot_y) * wk->max_y);
+        PSMTXConcat(parts->field_0x10, mat, parts->field_0x10);
+        TransMatrix(parts->field_0x10, parts->world);
+        wk->rot_x += wk->speed_x;
+        wk->rot_x = LIMIT_ANGLE(wk->rot_x);
+        wk->rot_y += wk->speed_y;
+        wk->rot_y = LIMIT_ANGLE(wk->rot_y);
+        wk->rot_z += wk->speed_z;
+        wk->rot_z = LIMIT_ANGLE(wk->rot_z);
+        break;
+    case 2:
+        parts = em->getPartsPtr(0);
+        RotMatrix(parts->field_0x10, em->ang);
+        TransMatrix(parts->field_0x10, parts->world);
+        break;
+    }
+}
