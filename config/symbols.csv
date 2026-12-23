@@ -877,12 +877,6 @@ main,0x26e7b0,itemDelete__FP11SCE_AT_DATA
 main,0x26e7f8,itemEffDelete__FP16SCE_AT_DATA_ITEM
 main,0x32a810,sce_at_func
 main,0x32a8c0,pShotItem
-main,0x456230,get_disp_flag
-main,0x456234,get_sscrn
-main,0x456238,get_reload
-main,0x45623c,get_alpha
-main,0x456240,full_sscrn
-main,0x456244,full_reload
 main,0x456248,hide_time
 main,0x456390,model_free
 main,0x4563f0,pSceAtSys

@@ -93,19 +93,10 @@ struct SCE_AT_FUNC {
     int once;                        /* 0x04: only one of these in a frame */
 };
 
-extern u32 get_disp_flag;
-extern int get_sscrn;
-extern int get_reload;
-extern u8 get_alpha;
-extern int full_sscrn;
-extern int full_reload;
-extern int hide_time;
-extern SCE_AT_DATA_CORNER pl_corner;
-extern SCE_AT_SYS SceAtSys;
-extern SCE_AT_MODEL_FREE model_free[8];
-extern SCE_AT_SYS* pSceAtSys;
-extern SCE_AT_FUNC sce_at_func[];
-extern cModel* pShotItem;
+static SCE_AT_DATA_CORNER pl_corner;
+static SCE_AT_SYS SceAtSys;
+static SCE_AT_MODEL_FREE model_free[8];
+static SCE_AT_SYS* pSceAtSys;
 
 /* The line of a message at the bottom of the picture */
 #define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->field_0x19 - 1)
@@ -137,18 +128,61 @@ static void scrAtDelete(SCE_AT_DATA* at);
 static int newId(u8* id);
 static int itemFlgCk(SCE_AT_DATA_ITEM* item);
 static int itemFindFlgCk(SCE_AT_DATA_ITEM* item);
-void itemFlgOn(SCE_AT_DATA_ITEM* item);
+static void itemFlgOn(SCE_AT_DATA_ITEM* item);
 static void itemFindFlgOn(SCE_AT_DATA_ITEM* item);
 static int itemEffType(u16 id);
 static void itemParentSet(SCE_AT_DATA* item);
 static int itemSaveCk(u16 id, s8 eff_type);
 static int saveItemFree();
 static void itemModelParent(SCE_AT_DATA* at);
-void itemCreate(SCE_AT_DATA* at);
+static void itemCreate(SCE_AT_DATA* at);
 static void itemDelete(SCE_AT_DATA* at);
 static void itemEffDelete(SCE_AT_DATA_ITEM* item);
 static void itemEffSet(SCE_AT_DATA* at, cModel* model);
 static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model);
+static int atCrouch(SCE_AT_DATA* at, cModel* model);
+static int atDamage(SCE_AT_DATA* at, cModel* model);
+static int atExec(SCE_AT_DATA* at, cModel* model);
+static int atField(SCE_AT_DATA* at, cModel* model);
+static int atFlag(SCE_AT_DATA* at, cModel* model);
+static int atHide(SCE_AT_DATA* at, cModel* model);
+static int atHitModel(SCE_AT_DATA* at, cModel* model);
+static int atItem(SCE_AT_DATA* at, cModel* model);
+static int atItemUse(SCE_AT_DATA* at, cModel* model);
+static int atKeyExec(SCE_AT_DATA* at, cModel* model);
+static int atLadder(SCE_AT_DATA* at, cModel* model);
+static int atMes(SCE_AT_DATA* at, cModel* model);
+static int atNone(SCE_AT_DATA* at, cModel* model);
+static int atPlMove(SCE_AT_DATA* at, cModel* model);
+static int atSave(SCE_AT_DATA* at, cModel* model);
+static int atScrAt(SCE_AT_DATA* at, cModel* model);
+static int atWire(SCE_AT_DATA* at, cModel* model);
+
+static SCE_AT_FUNC sce_at_func[] = {
+    { atHitModel, 0 },
+    { atDoor, 1 },
+    { atExec, 0 },
+    { atItem, 1 },
+    { atFlag, 0 },
+    { atMes, 1 },
+    { atHitModel, 1 },
+    { atHitModel, 0 },
+    { atSave, 1 },
+    { atNone, 0 },
+    { atDamage, 0 },
+    { atScrAt, 0 },
+    { atHitModel, 0 },
+    { atField, 0 },
+    { atCrouch, 0 },
+    { atKeyExec, 1 },
+    { atLadder, 1 },
+    { atItemUse, 0 },
+    { atHide, 0 },
+    { atPlMove, 0 },
+    { atHitModel, 0 },
+    { atWire, 0 },
+};
+static cModel* pShotItem = NULL; /* the item that is still to be shot, while its model is shown */
 
 static inline void saveItemSet(int no, const tagVec& pos, u16 id, u32 num, s8 eff_type)
 {
@@ -594,7 +628,7 @@ static int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* front, tagVec* p
 }
 
 /* Notes the model as one that is in the area */
-int atHitModel(SCE_AT_DATA* at, cModel* model)
+static int atHitModel(SCE_AT_DATA* at, cModel* model)
 {
     for (u32 i = 0; i < 16; i++) {
         if (at->model[i] == NULL) {
@@ -708,7 +742,7 @@ static int atDoor(SCE_AT_DATA* at, cModel* model)
     return 1;
 }
 
-int atExec(SCE_AT_DATA* at, cModel* model)
+static int atExec(SCE_AT_DATA* at, cModel* model)
 {
     if (at->func == NULL) {
         return 0;
@@ -853,6 +887,10 @@ static inline void itemGetCancel(SCE_AT_DATA* at, SCE_AT_DATA_ITEM* item)
 /* Shows an item that was found, with its model, until it is taken or left */
 static void itemGetTask(SCE_AT_DATA* at)
 {
+    static u32 disp_flag;
+    static int sscrn;
+    static int reload;
+    static u8 alpha;
     SCE_AT_DATA_ITEM* item = &at->item;
     cModel* model = at->item.model;
     int select = 0;
@@ -861,7 +899,7 @@ static void itemGetTask(SCE_AT_DATA* at)
 
     PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_SSCRN, MPGSETTING_KEEP);
     SceUpCutStart();
-    get_reload = 0;
+    reload = 0;
     Flg_on(pG->stop_flag, 1);
 
     switch (itemKind(item->id)) {
@@ -910,7 +948,7 @@ static void itemGetTask(SCE_AT_DATA* at)
     }
     case 3:
         if (itemKind(ItemMgr.weapon_id) == 3) {
-            get_reload = 1;
+            reload = 1;
         }
         /* fall through */
     case 1:
@@ -937,7 +975,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         break;
     case 6:
         if (itemKind(ItemMgr.weapon_id) == 6) {
-            get_reload = 1;
+            reload = 1;
         }
         switch (item->id) {
         case 5:
@@ -970,7 +1008,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         }
         SubScreenWk.field_0x37a = item->id;
         SubScreenWk.field_0x37c = 1;
-        get_sscrn = 1;
+        sscrn = 1;
         break;
     case 11:
     case 13:
@@ -984,7 +1022,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         item->field_0x2f |= 4;
     }
     Flg_on(pG->status_flag, 62);
-    get_disp_flag = pG->disp_flag[0];
+    disp_flag = pG->disp_flag[0];
     pG->disp_flag[0] = 0xFFFFFFFF;
     Flg_off(pG->disp_flag, 15);
     Flg_off(pG->disp_flag, 5);
@@ -992,11 +1030,11 @@ static void itemGetTask(SCE_AT_DATA* at)
     Flg_off(pG->disp_flag, 20);
     Flg_off(pG->disp_flag, 11);
     int cancel = 0;
-    Filter00SetAlpha(get_alpha);
+    Filter00SetAlpha(alpha);
     itemExam.init(at->item.id, model, 0);
     LightMgr.offScr(0x20);
     LightMgr.create(cLightMgr::LIT_TYPE_0, 9, -2, 0);
-    get_sscrn = 0;
+    sscrn = 0;
     if (select) {
         while (cMes.getMes(0)->field_0xf1 == 0 && !cancel) {
             itemExam.move();
@@ -1017,7 +1055,7 @@ static void itemGetTask(SCE_AT_DATA* at)
                     }
                     SubScreenWk.field_0x37a = item->id;
                     SubScreenWk.field_0x37c = item->num;
-                    get_sscrn = 1;
+                    sscrn = 1;
                 }
             } else if (cMes.mes[0].field_0xf1 == 2) {
                 ret = 0;
@@ -1044,7 +1082,7 @@ static void itemGetTask(SCE_AT_DATA* at)
     }
 
     itemExam.quit();
-    pG->disp_flag[0] = get_disp_flag;
+    pG->disp_flag[0] = disp_flag;
     if (CamCtrl.area_no != -1) {
         LightMgr.update(CamCtrl.area_no, 0);
     } else {
@@ -1053,7 +1091,7 @@ static void itemGetTask(SCE_AT_DATA* at)
     EffectEspDelete(1, 0x3B, model, NULL);
     EffectEspgenDelete(1, 0x3B, model);
     EffectEfmDelete(1, 0x3B, model);
-    if (get_sscrn) {
+    if (sscrn) {
         while (SubScreenWk.field_0x34 == 0) {
             SceSleep(1);
         }
@@ -1066,7 +1104,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         return;
     }
     itemFlgOn(item);
-    if (get_reload) {
+    if (reload) {
         PlReloadBullet();
     }
     SceAtSetEnable(at->id, false);
@@ -1111,6 +1149,8 @@ static inline void itemFullEnd()
 /* The same for an item without a model */
 static void itemFullTask(SCE_AT_DATA* at)
 {
+    static int sscrn;
+    static int reload;
     SCE_AT_DATA_ITEM* item = &at->item;
     int select = 0;
     int ret = 1;
@@ -1119,7 +1159,7 @@ static void itemFullTask(SCE_AT_DATA* at)
     SceUpCutStart();
     pPL->setNoSuspend(1);
     Flg_off(pG->disp_flag, 1);
-    full_reload = 0;
+    reload = 0;
 
     switch (itemKind(item->id)) {
     case 0:
@@ -1167,7 +1207,7 @@ static void itemFullTask(SCE_AT_DATA* at)
     }
     case 3:
         if (itemKind(ItemMgr.weapon_id) == 3) {
-            full_reload = 1;
+            reload = 1;
         }
         /* fall through */
     case 1:
@@ -1194,7 +1234,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         break;
     case 6:
         if (itemKind(ItemMgr.weapon_id) == 6) {
-            full_reload = 1;
+            reload = 1;
         }
         switch (item->id) {
         case 5:
@@ -1227,7 +1267,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         }
         SubScreenWk.field_0x37a = item->id;
         SubScreenWk.field_0x37c = 1;
-        full_sscrn = 1;
+        sscrn = 1;
         break;
     case 11:
     case 13:
@@ -1235,7 +1275,7 @@ static void itemFullTask(SCE_AT_DATA* at)
     }
 
     int cancel = 0;
-    full_sscrn = 0;
+    sscrn = 0;
     if (select) {
         while (cMes.getMes(0)->field_0xf1 == 0 && !cancel) {
             if (Key.trg & 0x40000000) {
@@ -1254,7 +1294,7 @@ static void itemFullTask(SCE_AT_DATA* at)
                     }
                     SubScreenWk.field_0x37a = item->id;
                     SubScreenWk.field_0x37c = item->num;
-                    full_sscrn = 1;
+                    sscrn = 1;
                 }
             } else if (cMes.mes[0].field_0xf1 == 2) {
                 itemFullEnd();
@@ -1279,7 +1319,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         }
     }
 
-    if (full_sscrn) {
+    if (sscrn) {
         while (SubScreenWk.field_0x34 == 0) {
             SceSleep(1);
         }
@@ -1292,7 +1332,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         return;
     }
     itemFlgOn(item);
-    if (full_reload) {
+    if (reload) {
         PlReloadBullet();
     }
     SceAtSetEnable(at->id, false);
@@ -1309,7 +1349,7 @@ static void itemFullTask(SCE_AT_DATA* at)
     itemFullEnd();
 }
 
-int atItem(SCE_AT_DATA* at, cModel* model)
+static int atItem(SCE_AT_DATA* at, cModel* model)
 {
     SCE_AT_DATA_ITEM* item = &at->item;
     SCE_TASK* task;
@@ -1333,7 +1373,7 @@ int atItem(SCE_AT_DATA* at, cModel* model)
     return 1;
 }
 
-int atFlag(SCE_AT_DATA* at, cModel* model)
+static int atFlag(SCE_AT_DATA* at, cModel* model)
 {
     SCE_AT_DATA_FLAG* flg = &at->flg;
 
@@ -1363,7 +1403,7 @@ int atFlag(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-int atMes(SCE_AT_DATA* at, cModel* model)
+static int atMes(SCE_AT_DATA* at, cModel* model)
 {
     SCE_AT_DATA_MES* mes = &at->mes;
 
@@ -1415,7 +1455,7 @@ void SceAtSetMes(SCE_AT_DATA_MES* mes)
     }
 }
 
-int atSave(SCE_AT_DATA* at, cModel* model)
+static int atSave(SCE_AT_DATA* at, cModel* model)
 {
     if (pSUB && pG->status_flag[2] & 0x20000000) {
         cMes.MesSet(0xA6, 100, mesBottom(), 1, 0, 0, 4);
@@ -1426,7 +1466,7 @@ int atSave(SCE_AT_DATA* at, cModel* model)
     }
 }
 
-int atNone(SCE_AT_DATA* at, cModel* model)
+static int atNone(SCE_AT_DATA* at, cModel* model)
 {
     return 0;
 }
@@ -1435,7 +1475,7 @@ static void atNoHit(SCE_AT_DATA* at)
 {
 }
 
-int atDamage(SCE_AT_DATA* at, cModel* model)
+static int atDamage(SCE_AT_DATA* at, cModel* model)
 {
     u32 time = at->damage.time;
 
@@ -1503,12 +1543,12 @@ int atDamage(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-int atScrAt(SCE_AT_DATA* at, cModel* model)
+static int atScrAt(SCE_AT_DATA* at, cModel* model)
 {
     return 0;
 }
 
-int atField(SCE_AT_DATA* at, cModel* model)
+static int atField(SCE_AT_DATA* at, cModel* model)
 {
     if (*(int*)at->work == 0) {
         model->state.field_0x00 |= 1;
@@ -1516,13 +1556,13 @@ int atField(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-int atCrouch(SCE_AT_DATA* at, cModel* model)
+static int atCrouch(SCE_AT_DATA* at, cModel* model)
 {
     PlSetCrouch();
     return 0;
 }
 
-int atKeyExec(SCE_AT_DATA* at, cModel* model)
+static int atKeyExec(SCE_AT_DATA* at, cModel* model)
 {
     pSceAtSys->stop_flag = pG->stop_flag[0];
     KeyStop(0x540EFCF1000ULL);
@@ -1568,7 +1608,7 @@ static void ladderCamTask(SCE_AT_DATA* at)
     SceExit();
 }
 
-int atLadder(SCE_AT_DATA* at, cModel* model)
+static int atLadder(SCE_AT_DATA* at, cModel* model)
 {
     Vec pos;
     float ang;
@@ -1625,13 +1665,13 @@ static int ladderFreeCk(SCE_AT_DATA_LADDER* ladder, cEm* em)
     return 1;
 }
 
-int atItemUse(SCE_AT_DATA* at, cModel* model)
+static int atItemUse(SCE_AT_DATA* at, cModel* model)
 {
     ItemMgr.available(*(u16*)at->work);
     return 0;
 }
 
-int atHide(SCE_AT_DATA* at, cModel* model)
+static int atHide(SCE_AT_DATA* at, cModel* model)
 {
     SubCharCtrlHide(at->field_0x60, at->work[0x10]);
     at->work[0x13] = 1;
@@ -1660,6 +1700,7 @@ static int ashleyHideCk()
 /* Ashley comes out of the place where she hides, when the player whistles */
 static void ashleyHideMove()
 {
+    static int hide_time;
     SCE_AT_DATA* at = sceAtSetOtStart();
 
     while ((at = sceAtGetOtAddr(at)) != NULL) {
@@ -1733,7 +1774,7 @@ found:
     }
 }
 
-int atPlMove(SCE_AT_DATA* at, cModel* model)
+static int atPlMove(SCE_AT_DATA* at, cModel* model)
 {
     Vec ang;
 
@@ -1746,7 +1787,7 @@ int atPlMove(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-int atWire(SCE_AT_DATA* at, cModel* model)
+static int atWire(SCE_AT_DATA* at, cModel* model)
 {
     SceExec(0x14, (void*)SceAdaHookShot, at, 0, (SCE_PRIORITY)2, NULL);
     return 0;
@@ -2626,7 +2667,7 @@ int SceAtItemFindFlgCk(u32 id)
     return 0;
 }
 
-void itemFlgOn(SCE_AT_DATA_ITEM* item)
+static void itemFlgOn(SCE_AT_DATA_ITEM* item)
 {
     if (item->flag_no) {
         Flg_on(pG->item_flag, item->flag_no);
@@ -3432,7 +3473,205 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
     return 0;
 }
 
-INCLUDE_ASM(itemCreate__FP11SCE_AT_DATA);
+/* Is the item not for the easy mode, or not for the others? */
+static inline int modeOff(SCE_AT_DATA* at)
+{
+    if (pG->field_0x7ec9 == 0) {
+        return at->field_0x52 & 2;
+    } else {
+        return at->field_0x52 & 1;
+    }
+}
+
+/* Puts the item in its place, if it is there already and was not taken */
+static void itemCreate(SCE_AT_DATA* at)
+{
+    SCE_AT_DATA_ITEM_EX* item;
+    cEm* em = NULL;
+    int on = 1;
+    int player;
+
+    if (modeOff(at)) {
+        SceAtSetEnable(at->id, false);
+        return;
+    }
+
+    item = (SCE_AT_DATA_ITEM_EX*)&at->item;
+    if (pG->field_0x7eea == 0) {
+        player = 1;
+    } else {
+        player = 2;
+    }
+
+    switch (at->field_0x46) {
+    case 1: {
+        cEm* list_em = GetEmPtrFromList(at->field_0x47);
+        if (CkEmDie(at->field_0x47)) {
+            if (!(item->flag & 1)) {
+                if (list_em) {
+                    item->pos = list_em->pos;
+                } else {
+                    on = 0;
+                }
+            }
+        } else {
+            on = 0;
+        }
+        break;
+    }
+    case 2:
+        if (!getRoomEtcBreak(at->field_0x47, &em, 1)) {
+            on = 0;
+            break;
+        }
+        if (SYS_CK(SYSTEM_FLAG_13)) {
+            if (item->field_0x2c >= 3 && item->field_0x2c <= 6) {
+                item->field_0x2c = 2;
+            }
+        }
+        if (!(*GetEtcFlgPtr(at->field_0x47, pG->room_no) & 1)) {
+            on = 0;
+            break;
+        }
+        if (!(item->flag & 1) && em) {
+            item->pos = em->pos;
+            item->pos.y += 50.0f;
+            if (item->field_0x40 == 0.0f) {
+                item->ang_x = 0.0f;
+                item->field_0x40 = 1.0f;
+                item->ang_y = GetXZAngle(&em->pos, &pPL->pos);
+            }
+        }
+        break;
+    }
+
+    on++; /* FAKE: does nothing; the variable needs one more use for the registers of the game */
+    on--;
+    if (!itemFlgCk(item) && (item->field_0x2e & player || item->field_0x2e == 0) && on == 1) {
+        u32 id;
+        u32 num;
+        Vec ang;
+        ang.x = item->ang_x;
+        ang.y = item->ang_y;
+        ang.z = item->field_0x40;
+        int ret_id = SceAtCheckSystemItemSet(item->id, id, num, item->pos, ang);
+        if (ret_id != 1) {
+            at->flag &= ~1;
+            itemFlgOn(item);
+            return;
+        }
+        if (item->id != id) {
+            item->id = id;
+            item->num = num;
+            int no = saveItemFree();
+            if (no >= 0) {
+                pG->save_item[no].field_0x04 = pG->room_no;
+                pG->save_item[no].field_0x00 = ret_id;
+                pG->save_item[no].field_0x01 = at->id;
+                pG->save_item[no].field_0x06 = id;
+                pG->save_item[no].field_0x08 = num;
+                pG->save_item[no].field_0x02 = 0xFF;
+            }
+        }
+        at->field_0x46 = 0;
+        at->field_0x47 = 0;
+        if (!(item->flag & 0x80)) {
+            if (!(at->hit_type & 8)) {
+                at->hit_type = 8;
+                at->act_type = 0x28;
+            } else {
+                at->hit_type &= 0x7F;
+            }
+        } else {
+            at->hit_type = 2;
+        }
+        if (!(item->flag & 1)) {
+            if (item->flag & 0x10) {
+                if (item->model) {
+                    item->pos = item->model->pos;
+                }
+                if (itemFindFlgCk(item) == 1) {
+                    item->flag &= ~0x10;
+                    item->pos.y = EatMgr.getFloor(&item->pos, NULL, 0.0f, 100000.0f, 0);
+                    item->field_0x40 = 0.0f;
+                    item->field_0x2c = 2;
+                }
+            }
+            if (item->flag & 0x40) {
+                if (itemFindFlgCk(item) == 1) {
+                    item->flag &= ~0x40;
+                    item->pos.y = EatMgr.getFloor(&item->pos, NULL, 0.0f, 100000.0f, 0);
+                    item->field_0x2c = 2;
+                }
+            }
+        }
+        if (!(item->flag & 2)) {
+            SceAtItemAutoArea(at->area, item->pos, item->field_0x34);
+        }
+        if (item->field_0x2c == 6) {
+            item->field_0x2c = itemEffType(item->id);
+        }
+        if (item->model == NULL) {
+            u32 bin;
+            u32 tpl;
+            int ret;
+
+            switch (item->id) {
+            case 0x106:
+            case 0x107:
+            case 0x108:
+            case 0x109:
+            case 0x10A:
+                ret = 1;
+                bin = pG->field_0x50[8] + (u32)pG->field_0x50;
+                tpl = pG->field_0x50[9] + (u32)pG->field_0x50;
+                break;
+            default:
+                ret = ItemGetBinTplAddr(item->id, &bin, &tpl) != 0;
+                if (!ret) {
+                    bin = pG->field_0x50[8] + (u32)pG->field_0x50;
+                    tpl = pG->field_0x50[9] + (u32)pG->field_0x50;
+                }
+                break;
+            }
+            if (item->flag & 0x10) {
+                SceAtSetShootDownItem((SCE_AT_ITEM*)at, bin, tpl);
+                if (item->field_0x2d == 0) {
+                    itemEffSet(at, at->item.model);
+                }
+            } else if (item->flag & 0x40) {
+                SceAtSetItemModel((SCE_AT_ITEM*)at, setItemObj(bin, tpl, vecZero, vecZero));
+                if (!ret && item->field_0x2c == 0) {
+                    item->field_0x2c = 1;
+                }
+                ((cItemObj*)at->item.model)->speed = 0.0f;
+                if (item->field_0x2d == 0) {
+                    itemEffSet(at, at->item.model);
+                }
+            } else {
+                if (ret == 1) {
+                    SceAtSetItemModel((SCE_AT_ITEM*)at, setItemObj(bin, tpl, vecZero, vecZero));
+                } else if (item->field_0x2c == 0) {
+                    item->field_0x2c = 1;
+                }
+                if (item->field_0x2d == 0) {
+                    itemEffSet(at, NULL);
+                }
+            }
+        } else {
+            item->model->be_flag |= 0x2;
+            if (item->field_0x2d == 0) {
+                itemEffSet(at, NULL);
+            }
+        }
+        itemParentSet(at);
+    } else {
+        at->flag &= ~1;
+        if (item->model) {
+            item->model->be_flag &= ~0x2;
+        }
+    }
+}
 
 void SceAtItemAutoArea(AREA_HIT_DATA& area, const tagVec& item_pos, float r)
 {
@@ -3873,3 +4112,5 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
         }
     }
 }
+
+INCLUDE_DATA
