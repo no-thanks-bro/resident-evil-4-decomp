@@ -903,7 +903,8 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
         SYS_OFF(SYSTEM_FLAG_15);
         for (int i = 0; i < 21; i++) {
             if (Key.trg & 0x20000000) {
-                goto cancel;
+                OpeSetOpenTermCancel();
+                goto end;
             }
             SceSleep(1);
         }
@@ -930,14 +931,11 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
         pl->setLeftHand(2);
         while (MotionGetState(pl) == 0) {
             if (Key.trg & 0x20000000) {
-                goto cancel;
+                OpeSetOpenTermCancel();
+                goto end;
             }
             SceSleep(1);
         }
-        goto open;
-    cancel:
-        OpeSetOpenTermCancel();
-        goto end;
     } else {
         SYS_OFF(SYSTEM_FLAG_15);
         for (int i = 0; i < 60; i++) {
@@ -950,7 +948,6 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
         IdTexRelease((TEX_OWNER)7);
         IdSys.kill(0xFF, (ID_CLASS)0x28);
     }
-open:
     SubScreenOpen((SS_OPEN_FLAG)0x20, SS_ATTR_FLAG_0);
     SubScreenWait(0);
     SceSleep(1);

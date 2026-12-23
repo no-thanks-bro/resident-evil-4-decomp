@@ -777,10 +777,16 @@ void CameraControl::areaHitCheck()
         }
         f = file;
         if (cameraDataVersion((char*)f) < 2) {
-            goto none;
+            sub_no = area_no = camera_no = -1;
+            mode = CAM_MODE_QFPS;
+            if (old_area != -1 || (flag & CAM_FLAG_RESET)) {
+                qfps.init();
+                flag &= ~CAM_FLAG_RESET;
+            }
+            cut = NULL;
+            return;
         }
     } else {
-none:
         sub_no = area_no = camera_no = -1;
         mode = CAM_MODE_QFPS;
         if (old_area != -1 || (flag & CAM_FLAG_RESET)) {

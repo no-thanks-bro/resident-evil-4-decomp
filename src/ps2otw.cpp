@@ -276,36 +276,35 @@ int sphere_clip(tagVec* pos, float r)
 /* The place in an ordering table by the distance from the camera, 0xFFFF = not to be drawn */
 void OtSort(tagVec* pos, float r, float near, OT_TYPE type, u16& no)
 {
-    if (sphere_clip(pos, r) != 1) {
-        goto out;
-    }
-    if (type == OT_TYPE_0A || type == OT_TYPE_06 || type == OT_TYPE_0B) {
-        Vec front;
-        Vec d;
-        front.x = -pG->camera.back.x;
-        front.y = -pG->camera.back.y;
-        front.z = -pG->camera.back.z;
-        d.x = pos->x - pG->camera.pos.x;
-        d.y = pos->y - pG->camera.pos.y;
-        d.z = pos->z - pG->camera.pos.z;
-        float z = PSVECDotProduct(&front, &d);
-        if (z + r < near) {
-            if (near != 0.0f) {
-                goto out;
+    if (sphere_clip(pos, r) == 1) {
+        if (type == OT_TYPE_0A || type == OT_TYPE_06 || type == OT_TYPE_0B) {
+            Vec front;
+            Vec d;
+            front.x = -pG->camera.back.x;
+            front.y = -pG->camera.back.y;
+            front.z = -pG->camera.back.z;
+            d.x = pos->x - pG->camera.pos.x;
+            d.y = pos->y - pG->camera.pos.y;
+            d.z = pos->z - pG->camera.pos.z;
+            float z = PSVECDotProduct(&front, &d);
+            if (z + r < near) {
+                if (near != 0.0f) {
+                    no = 0xFFFF;
+                    return;
+                }
+                z = near;
             }
-            z = near;
+            if (type == OT_TYPE_0A || type == OT_TYPE_0B || type == OT_TYPE_06) {
+                no = (int)(z * 0.01f);
+            } else {
+                no = (int)(z * 0.05f);
+            }
+            u32 num = OTW::Capacity(type);
+            if (no >= num) {
+                no = num - 1;
+            }
         }
-        if (type == OT_TYPE_0A || type == OT_TYPE_0B || type == OT_TYPE_06) {
-            no = (int)(z * 0.01f);
-        } else {
-            no = (int)(z * 0.05f);
-        }
-        u32 num = OTW::Capacity(type);
-        if (no >= num) {
-            no = num - 1;
-        }
+    } else {
+        no = 0xFFFF;
     }
-    return;
-out:
-    no = 0xFFFF;
 }

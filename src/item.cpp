@@ -2089,6 +2089,7 @@ static bool itemCombine(u16 id0, u16 id1, u16* id)
 /* Puts two items together: bullets into a weapon, parts on a weapon, two stacks of bullets into one, herbs. Returns 0 when they do not fit. */
 int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
 {
+    u8 next;
     int ret = 0;
     u16 id0;
     u16 id1;
@@ -2109,12 +2110,7 @@ int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
         id1 = p1->id;
     }
     if (itemType(p0->id) == ITEM_TYPE_WEAPON) {
-        /* FAKE: the same level in both branches, for the registers */
-        if (reload) {
-            level = p0->chargeLevel();
-        } else {
-            level = p0->chargeLevel();
-        }
+        level = p0->chargeLevel();
         if (itemType(p1->id) == ITEM_TYPE_BULLET) {
             if (!reload) {
                 ret = 0;
@@ -2124,7 +2120,7 @@ int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
             if (id1 == WeaponId2BulletId(id0, type)) {
                 ret = bulletCharge(p0, p1, WeaponId2ChargeNum(id0, level));
             } else {
-                u8 next = type == 0;
+                next = type == 0;
                 if (id1 == WeaponId2BulletId(id0, next)) {
                     int num = p1->num;
                     p1->id = WeaponId2BulletId(id0, type);
@@ -2144,12 +2140,7 @@ int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
             ret = partsCombine(p0, p1);
         }
     } else if (itemType(p1->id) == ITEM_TYPE_WEAPON) {
-        /* FAKE: the same level in both branches, for the registers */
-        if (reload) {
-            level = p1->chargeLevel();
-        } else {
-            level = p1->chargeLevel();
-        }
+        level = p1->chargeLevel();
         if (itemType(p0->id) == ITEM_TYPE_BULLET) {
             if (!reload) {
                 ret = 0;
@@ -2159,7 +2150,7 @@ int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
             if (id0 == WeaponId2BulletId(id1, type)) {
                 ret = bulletCharge(p1, p0, WeaponId2ChargeNum(id1, level));
             } else {
-                u8 next = type == 0;
+                next = type == 0;
                 if (id0 == WeaponId2BulletId(id1, next)) {
                     int num = p0->num;
                     p0->id = WeaponId2BulletId(id1, type);
