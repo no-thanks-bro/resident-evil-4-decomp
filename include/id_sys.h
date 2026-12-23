@@ -169,7 +169,7 @@ public:
     void unitTrans(ID_UNIT*);
 
     // static variable: m_scrn_mat
-    // static variable: m_wrap_mode
+    static int m_wrap_mode;
 };
 
 void IdCalcVertex(ID_UNIT*);

@@ -121,6 +121,8 @@ public:
     void WidthCk();
     void QueSet(u16, MessageFont*);
     void setNumber(u32, u16, u32);
+    void setCharSpace(int space) { field_0x78 = space; }
+    s8 getHeight() { return field_0x19; }
     void setLineSpace(int space) { field_0x76 = space; }
     s8 getLineSpace() { return field_0x76; }
     void putSelCursol();
@@ -171,6 +173,8 @@ public:
 
     void setLayout(int, LAYOUT_TYPE);
     Message* getMes(int no) { return &mes[no]; }
+    void setCharSpace(int no, s8 space) { getMes(no)->setCharSpace(space); }
+    void setLineSpace(int no, s8 space) { getMes(no)->setLineSpace(space); }
     int getFontHeight(int no) { return mes[no].field_0x19; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);

@@ -80,6 +80,7 @@ public:
     iterator begin() { return _M_start; }
     iterator end() { return _M_finish; }
     size_type size() const { return size_type(_M_finish - _M_start); }
+    size_type capacity() const { return size_type(_M_end_of_storage._M_data - _M_start); }
     T& operator[](size_type n) { return *(begin() + n); }
     T& at(size_type n)
     {
@@ -110,6 +111,12 @@ protected:
         _M_clear();
         _M_set(new_start, new_finish, new_start + len);
     }
+    T* _M_allocate_and_copy(size_type n, T* first, T* last)
+    {
+        T* result = _M_end_of_storage.allocate(n);
+        __copy_trivial(first, last, result);
+        return result;
+    }
     void _M_clear()
     {
         if (_M_start) {
@@ -129,6 +136,22 @@ protected:
         }
     }
 };
+
+/* Makes the storage at least n elements big. */
+template <class T, class Alloc> void vector<T, Alloc>::reserve(size_type n)
+{
+    if (capacity() < n) {
+        const size_type old_size = size();
+        T* tmp;
+        if (_M_start) {
+            tmp = _M_allocate_and_copy(n, _M_start, _M_finish);
+            _M_clear();
+        } else {
+            tmp = _M_end_of_storage.allocate(n);
+        }
+        _M_set(tmp, tmp + old_size, tmp + n);
+    }
+}
 
 }
 

@@ -25,5 +25,6 @@ public:
 extern u8 use_filter0a;
 extern u8 filter0a_mask_flag;
 extern u8 filter0a_mask_id;
+extern u8 filter0a_mask_alpha;
 
 #endif

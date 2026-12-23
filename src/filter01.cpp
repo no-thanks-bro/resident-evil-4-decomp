@@ -1,6 +1,6 @@
+#include "light.h"
 #include "filter01.h"
 #include "libgraph.h"
-#include "light.h"
 #include "main.h"
 #include "main_sub.h"
 #include "ps2_dealtim2.h"

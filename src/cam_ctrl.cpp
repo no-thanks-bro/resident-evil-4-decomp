@@ -1827,13 +1827,13 @@ void CameraControl::getTrajectory(tagVec* pos, tagVec* target)
 void CameraControl::saveScopeParam()
 {
     ((CameraScope*)now_camera)->getParam(scope_param[0], scope_param[1]);
-    ((CameraScope*)now_camera)->field_0x1d0.save(NULL);
+    ((CameraScope*)now_camera)->id.save(NULL);
 }
 
 void CameraControl::loadScopeParam()
 {
     ((CameraScope*)now_camera)->setParam(scope_param[0], scope_param[1]);
-    ((CameraScope*)now_camera)->field_0x1d0.load(NULL);
+    ((CameraScope*)now_camera)->id.load(NULL);
 }
 
 void CameraControl::SetBinocularRange(f32 a, f32 b, f32 c, f32 d)
@@ -1862,8 +1862,8 @@ void CameraControl::LowerBinocular()
 
 void CameraControl::GetBinocularIDAddr(u32& id0, u32& id1)
 {
-    id0 = ((CameraBinocular*)now_camera)->field_0x250;
-    id1 = ((CameraBinocular*)now_camera)->field_0x254;
+    id0 = ((CameraBinocular*)now_camera)->tex_adr;
+    id1 = ((CameraBinocular*)now_camera)->id_adr;
 }
 
 void CameraControl::MotionSet(u32 data, f32 frame, int count)
