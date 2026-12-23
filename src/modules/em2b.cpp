@@ -20,6 +20,7 @@
 #include "esp_sub.h"
 #include "espgen.h"
 #include "est.h"
+#include "foot_shadow.h"
 #include "game.h"
 #include "geometry.h"
 #include "math.h"
@@ -43,6 +44,8 @@
 #include "roomdata.h"
 #include "route.h"
 #include "sub.h"
+
+void Em2bInit(cEm* em);
 
 /* The states: r_no[0] and r_no[1] of the enemy. */
 void Em2b_R0_Init(cEm2b* em);
@@ -229,23 +232,666 @@ static inline void Em2bAttackEnd(cEm2b* em, EM2B_WORK* wk)
     Em2bNextAct(em);
 }
 
-INCLUDE_ASM(_prolog);
+extern "C" void _prolog()
+{
+    EmInitFunc = Em2bInit;
+}
 
-INCLUDE_ASM(_epilog);
+extern "C" void _epilog()
+{
+}
 
-INCLUDE_ASM(_unresolved);
+extern "C" void _unresolved()
+{
+}
 
-INCLUDE_ASM(Em2bInit__FP3cEm);
+void Em2bInit(cEm* em)
+{
+    new (em) cEm2b;
+}
 
-INCLUDE_ASM(_$_5cEm2b);
+cEm2b::~cEm2b()
+{
+    cEm2b* em = this;
+    EM2B_WORK* wk = &em->wk;
+    u32 i;
 
-INCLUDE_ASM(setNoSuspend__5cEm2bi);
+    if (wk->parasite && wk->parasite->isAlive()) {
+        ObjMgr.destroy(wk->parasite);
+    }
+    for (i = 0; i < 10; i++) {
+        if (wk->parasite_parts[i]) {
+            ObjMgr.destroy(wk->parasite_parts[i]);
+        }
+    }
+    if (wk->chain && wk->chain->isAlive()) {
+        ObjMgr.destroy(wk->chain);
+    }
+    if (wk->field_0x594 && wk->field_0x594->isAlive()) {
+        ObjMgr.destroy(wk->field_0x594);
+    }
+    if (wk->field_0x598 && wk->field_0x598->isAlive()) {
+        ObjMgr.destroy(wk->field_0x598);
+    }
+}
 
-INCLUDE_ASM(Em2bDamageCk__FP5cEm2b);
+void cEm2b::setNoSuspend(int flag)
+{
+    cEm2b* em = this;
+    EM2B_WORK* wk = &em->wk;
+    u32 i;
 
-INCLUDE_ASM(move__5cEm2b);
+    cModel::setNoSuspend(flag);
+    if (wk->parasite) {
+        if (wk->parasite->isAlive()) {
+            wk->parasite->setNoSuspend(flag);
+        } else {
+            wk->parasite = NULL;
+        }
+    }
+    for (i = 0; i < 10; i++) {
+        if (wk->parasite_parts[i]) {
+            if (wk->parasite_parts[i]->isAlive()) {
+                wk->parasite_parts[i]->setNoSuspend(flag);
+            } else {
+                wk->parasite_parts[i] = NULL;
+            }
+        }
+    }
+    if (wk->chain) {
+        if (wk->chain->isAlive()) {
+            wk->chain->setNoSuspend(flag);
+        } else {
+            wk->chain = NULL;
+        }
+    }
+    if (wk->field_0x594) {
+        if (wk->field_0x594->isAlive()) {
+            wk->field_0x594->setNoSuspend(flag);
+        } else {
+            wk->field_0x594 = NULL;
+        }
+    }
+    if (wk->field_0x598) {
+        if (wk->field_0x598->isAlive()) {
+            wk->field_0x598->setNoSuspend(flag);
+        } else {
+            wk->field_0x598 = NULL;
+        }
+    }
+}
 
-INCLUDE_ASM(Em2b_R0_Init__FP5cEm2b);
+void Em2bDamageCk(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    YARARE_INFO* yarare;
+    u32 near;
+    int damage;
+
+    if (em->dmg_info.flag == 0) {
+        return;
+    }
+    em->dmg_info.flag = 0;
+    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        return;
+    }
+    if (wk->dog_time > 30) {
+        wk->dog_time -= 30;
+    } else {
+        wk->dog_time = 0;
+        wk->flag &= ~0x80;
+        if (wk->dog_wait == 0) {
+            wk->dog_wait = 600;
+        }
+    }
+    em->dmg_info.time = 1;
+    if (em->dmg_info.kind == 0x10) {
+        em->dmg_info.time = 17;
+    }
+    yarare = em->dmg_info.yarare;
+    near = 0;
+    if (yarare->field_0x30 < 8000.0f * 8000.0f) {
+        near = 1;
+    }
+    damage = Em2bGetDamage(em);
+    wk->field_0x754 += damage * 2;
+    wk->field_0x750 -= damage;
+    switch (em->dmg_info.kind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 9:
+    case 10:
+    case 14:
+    case 16:
+    case 17:
+    case 20:
+    case 21:
+    case 38:
+    case 40:
+    case 43:
+        if (yarare->field_0x2e == 0x3F) {
+            EmDmBloodSet2(em, wk->eff_no, 0x25, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, wk->eff_no, 0, 0, 0, 0);
+        }
+        break;
+    case 11:
+    case 12:
+    case 27:
+    case 29:
+    case 39:
+        if (yarare->field_0x2e == 0x3F) {
+            EmDmBloodSet2(em, wk->eff_no, 0x25, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, wk->eff_no, 1, 0, 0, 0);
+        }
+        break;
+    case 7:
+    case 8:
+    case 33:
+        if (yarare->field_0x2e == 0x3F) {
+            if (near) {
+                EmDmBloodSet2(em, wk->eff_no, 0x26, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, wk->eff_no, 0x25, 0, 0, 0);
+            }
+        } else {
+            if (near) {
+                EmDmBloodSet2(em, wk->eff_no, 2, 0, 0, 0);
+                EmDmBloodSet2(em, wk->eff_no, 0, 1, 0, 0);
+            } else {
+                EmDmBloodSet2(em, wk->eff_no, 0, 0, 0, 0);
+            }
+        }
+        break;
+    case 5:
+    case 6:
+    case 15:
+    case 18:
+    case 19:
+    case 22:
+    case 24:
+    case 25:
+    case 26:
+    case 28:
+    case 30:
+    case 31:
+    case 32:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+    case 41:
+    case 44:
+    case 45:
+    default:
+        if (yarare->field_0x2e == 0x3F) {
+            EmDmBloodSet2(em, wk->eff_no, 0x26, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, wk->eff_no, 2, 0, 0, 0);
+            EmDmBloodSet2(em, wk->eff_no, 0, 1, 0, 0);
+        }
+        break;
+    case 13:
+        if (yarare->field_0x2e == 0x3F) {
+            EmDmBloodSet2(em, wk->eff_no, 0x26, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, wk->eff_no, 2, 0, 0, 0);
+            EmDmBloodSet2(em, wk->eff_no, 0, 1, 0, 0);
+        }
+        em->hp = 0;
+        break;
+    case 23:
+    case 42:
+        break;
+    }
+    if (yarare->field_0x2e == 0x3F) {
+        SndCall(8, 0x2F, &em->pos, em->id, 0, em);
+        SndCall(8, 0x2D, &em->pos, em->id, 0, em);
+    } else {
+        SndCall(8, 8, &em->pos, em->id, 0, em);
+    }
+    if (yarare->field_0x2e == 0x3F) {
+        switch (em->dmg_info.kind) {
+        case 0x17:
+        case 0x2A:
+            break;
+        case 0x2E:
+            em->hp = 0;
+            break;
+        default:
+            em->hp -= damage * 2;
+            break;
+        }
+        if ((wk->flag & 0x2000) && em->hp > 0 && wk->field_0x754 > 400) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 3;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (em->hp > 0) {
+            return;
+        }
+    }
+    if (em->hp <= 0) {
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        EmSetDieCnt(em);
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[0] = 3;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->field_0x4ac & 8) {
+        return;
+    }
+    if (wk->flag & 8) {
+        return;
+    }
+    if (!(wk->flag & 0x400)) {
+        switch (em->dmg_info.kind) {
+        case 0x17:
+        case 0x2A:
+            em->r_no[0] = 2;
+            em->r_no[1] = 5;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+    }
+    wk->field_0x730 += damage;
+    if (wk->field_0x730 < 1000) {
+        switch (em->dmg_info.kind) {
+        case 13:
+        case 18:
+        case 19:
+        case 45:
+            em->r_no[0] = 2;
+            em->r_no[1] = 6;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        return;
+    }
+    wk->field_0x730 = 0;
+    switch (em->dmg_info.kind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 9:
+    case 10:
+    case 11:
+    case 12:
+    case 16:
+    case 17:
+    case 20:
+    case 21:
+    case 27:
+    case 29:
+    case 38:
+    case 39:
+    case 40:
+    case 43:
+        if (wk->tree) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        break;
+    case 7:
+    case 8:
+    case 33:
+        if (wk->tree) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        break;
+    case 5:
+    case 6:
+    case 13:
+    case 14:
+    case 15:
+    case 18:
+    case 19:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+    case 26:
+    case 28:
+    case 30:
+    case 31:
+    case 32:
+    case 34:
+    case 35:
+    case 36:
+    case 37:
+    case 41:
+    case 42:
+    case 44:
+    case 45:
+    default:
+        if (wk->tree) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else {
+            em->r_no[0] = 2;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        break;
+    }
+}
+
+void cEm2b::move()
+{
+    cEm2b* em = this;
+    EM2B_WORK* wk = &em->wk;
+    float old_dist;
+    float dist;
+
+    if (em->r_no[0] != 0) {
+        Em2bDamageCk(em);
+    }
+    em->field_0x4ac &= ~0x10;
+    wk->flag &= ~0x6D5B;
+    if (wk->field_0x734) {
+        wk->field_0x734--;
+    }
+    if (wk->field_0x738) {
+        wk->field_0x738--;
+    }
+    if (wk->wait_time) {
+        wk->wait_time--;
+    }
+    if (wk->rush_wait) {
+        wk->rush_wait--;
+    }
+    if (wk->field_0x744) {
+        wk->field_0x744--;
+    }
+    if (wk->dog_time) {
+        wk->dog_time--;
+        if (wk->dog_time == 0) {
+            wk->flag &= ~0x80;
+            if (wk->dog_wait == 0) {
+                wk->dog_wait = 600;
+            }
+        }
+    }
+    if (wk->dog_wait) {
+        wk->dog_wait--;
+    }
+    if (wk->field_0x74c) {
+        wk->field_0x74c--;
+    }
+    em->field_0x4ac &= ~4;
+    em->field_0x4ac &= ~8;
+    if (wk->dog && !wk->dog->isAlive()) {
+        wk->dog = NULL;
+    }
+    Em2bRouteCk(em);
+    Em2b_R0_tbl[em->r_no[0]](em);
+    if (em->r_no[0] == 0xFF) {
+        EmMgr.destroy(em);
+        return;
+    }
+    Em2bNeckMove(em);
+    em->partsWorldCalc();
+    Em2bScaleMove(em);
+    if (em->getPartsPtr(0)->world.y < em->pos.y + 2500.0f) {
+        em->atari_info.field_0x00.y = em->pos.y;
+    } else {
+        em->atari_info.field_0x00.y = 2500.0f;
+    }
+    old_dist = SQRTF(SQ_DIST_XZ(&em->old_pos, &em->pos));
+    Em2bPushOther(em);
+    EmAtCheck(em);
+    em->atari_info.move();
+    SatMgr.check(em, 0);
+    if (pG->room_no == 0x11E && (em->r_no[0] == 1 || em->r_no[0] == 2) && em->pos.y < -50.0f) {
+        em->pos.y = -26.0f;
+    }
+    dist = SQRTF(SQ_DIST_XZ(&em->pos, &em->old_pos));
+    if (dist < old_dist * 0.5f) {
+        wk->stop_count++;
+    } else {
+        if (wk->stop_count > 45) {
+            wk->stop_count = 45;
+        }
+        if (wk->stop_count) {
+            wk->stop_count--;
+        }
+    }
+    Em2bFootSe(em);
+    Em2bFootCk(em);
+    Em2bClothMove(em);
+    Em2bDogCk(em);
+    if (wk->tree) {
+        wk->field_0x764 = 90;
+    }
+    if (wk->rock) {
+        wk->field_0x764 = 90;
+    }
+    if (wk->field_0x764) {
+        wk->field_0x764--;
+        em->field_0x4ac |= 0x10;
+    }
+    if (wk->parasite && em->hp > 0) {
+        wk->field_0x270.field_0x2c |= 1;
+    } else {
+        wk->field_0x270.field_0x2c &= ~1;
+    }
+    if (wk->lost_tree) {
+        if (wk->field_0x748) {
+            wk->field_0x748--;
+            return;
+        }
+        if (wk->flag & 0x200) {
+            EstSet(wk->lost_tree, 0xFFFFFFFF, NULL, NULL, 1, 0xE, 0, 0, wk->lost_tree, NULL);
+        } else {
+            EstSet(wk->lost_tree, 0xFFFFFFFF, NULL, NULL, 1, 0xD, 0, 0, wk->lost_tree, NULL);
+        }
+        wk->lost_tree->setLost();
+        wk->lost_tree = NULL;
+    }
+}
+
+extern FOOT_SHADOW_TBL Em2b_fs_tbl;
+
+/* The parts, by the numbers that the motions use. */
+static s16 Em2b_parts_tbl[] = {
+    0, 1, 2, 3, 4, 11, 12, 13, 14, 15, 16, 5, 6, 7, 8, 9, 10, 17,
+    22, 23, 24, 25, 18, 19, 20, 21, 26, 37, 38, 39, 40, 41, 42, 43, 44, 45,
+    46, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 47, 48, 50, 49, 51, 52, 54,
+    53, 56, 55, 58, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71,
+    72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89,
+};
+
+void Em2b_R0_Init(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    u32 i;
+    Vec ofs;
+
+    switch (em->field_0x11d) {
+    case 0:
+    default:
+        if (!em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 7))) {
+            em->r_no[0] = 0xFF;
+            return;
+        }
+        wk->field_0x324 = ModInfoMgr.create(DataAdr(em->field_0x480, 6), DataAdr(em->field_0x480, 7));
+        if (wk->field_0x324) {
+            em->addModel(wk->field_0x324);
+        }
+        break;
+    case 1:
+        if (!em->modelInit(DataAdr(em->field_0x480, 8), DataAdr(em->field_0x480, 10))) {
+            em->r_no[0] = 0xFF;
+            return;
+        }
+        wk->field_0x324 = ModInfoMgr.create(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 10));
+        if (wk->field_0x324) {
+            em->addModel(wk->field_0x324);
+        }
+        break;
+    case 2:
+        if (!em->modelInit(DataAdr(em->field_0x480, 11), DataAdr(em->field_0x480, 13))) {
+            em->r_no[0] = 0xFF;
+            return;
+        }
+        wk->field_0x324 = ModInfoMgr.create(DataAdr(em->field_0x480, 12), DataAdr(em->field_0x480, 13));
+        if (wk->field_0x324) {
+            em->addModel(wk->field_0x324);
+        }
+        break;
+    case 3:
+        if (!em->modelInit(DataAdr(em->field_0x480, 14), DataAdr(em->field_0x480, 16))) {
+            em->r_no[0] = 0xFF;
+            return;
+        }
+        wk->field_0x324 = ModInfoMgr.create(DataAdr(em->field_0x480, 15), DataAdr(em->field_0x480, 16));
+        if (wk->field_0x324) {
+            em->addModel(wk->field_0x324);
+        }
+        break;
+    }
+    wk->ctrl12 = GetCtrlCtrl12();
+    Em2bTexRenderSet(em);
+    em->field_0x398 = &Em2b_fs_tbl;
+    em->field_0x314 = (s32)Em2b_parts_tbl;
+    Em2bClothSet(em);
+    em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
+    em->atari_info.init(0.0f, 0.0f, 0.0f, 1700.0f, 1500.0f, 1500.0f, 3000.0f, 1, 0x2000, 10);
+    em->atari_info.setPriority((cAtariInfo::PRIORITY)1);
+    YarareInit(em, 0.0f, -200.0f, 0.0f, 500.0f, 400.0f, 5, 1);
+    YarareAdd(em, &wk->field_0x30, 0.0f, -100.0f, 0.0f, 900.0f, 1300.0f, 2, 1);
+    YarareAdd(em, &wk->field_0x70, -80.0f, -1600.0f, 0.0f, 500.0f, 1600.0f, 20, 1);
+    YarareAdd(em, &wk->field_0xb0, 80.0f, -1600.0f, 0.0f, 500.0f, 1600.0f, 24, 1);
+    YarareAdd(em, &wk->field_0xf0, -1200.0f, 0.0f, 0.0f, 400.0f, 1600.0f, 9, 3);
+    YarareAdd(em, &wk->field_0x130, 0.0f, 0.0f, 0.0f, 400.0f, 1600.0f, 15, 3);
+    YarareAdd(em, &wk->field_0x170, -80.0f, -1200.0f, 0.0f, 550.0f, 1200.0f, 19, 1);
+    YarareAdd(em, &wk->field_0x1b0, 80.0f, -1200.0f, 0.0f, 550.0f, 1200.0f, 23, 1);
+    YarareAdd(em, &wk->field_0x1f0, -1200.0f, 0.0f, 0.0f, 480.0f, 1200.0f, 8, 3);
+    YarareAdd(em, &wk->field_0x230, 0.0f, 0.0f, 0.0f, 480.0f, 1200.0f, 14, 3);
+    YarareAdd(em, &wk->field_0x270, 0.0f, 0.0f, 0.0f, 300.0f, 800.0f, 63, 0);
+    em->setTarget(0, 0.0f, 0.0f, 0.0f);
+    EspDataLoad((u32)EmMotion(em, 4), 0x23, (ESP_DATALOAD_FLG)0);
+    wk->eff_kind = EspPullCoreKind();
+    wk->field_0x76d = EspPullCoreKind();
+    wk->flag = 0;
+    wk->neck_ang = 0.0f;
+    wk->foot = 0;
+    wk->house_point = NULL;
+    wk->tree = NULL;
+    wk->lost_tree = NULL;
+    wk->field_0x748 = 0;
+    wk->near_tree = NULL;
+    wk->rock = NULL;
+    wk->rock_point = NULL;
+    wk->field_0x730 = 0;
+    wk->field_0x734 = 0;
+    wk->field_0x738 = 0;
+    wk->dog = NULL;
+    wk->wait_time = 0;
+    wk->rush_wait = 900;
+    wk->field_0x744 = 900;
+    wk->dog_time = 0;
+    wk->dog_wait = 0;
+    wk->field_0x764 = 0;
+    wk->yagura = NULL;
+    wk->field_0x74c = 0;
+    wk->field_0x768 = 1.0f;
+    wk->field_0x754 = 0;
+    wk->eff_no = 0x23;
+    if (pG->room_no == 0x224) {
+        wk->eff_no = 1;
+    }
+    wk->parasite = NULL;
+    for (i = 0; i < 10; i++) {
+        wk->parasite_parts[i] = NULL;
+    }
+    wk->chain = NULL;
+    wk->field_0x594 = NULL;
+    wk->field_0x598 = NULL;
+    if (em->field_0x11d == 0) {
+        Em2bRopeSet(em);
+    }
+    if (em->field_0x11d == 3) {
+        Em2bChainSet(em);
+    }
+    ofs.x = 0.0f;
+    ofs.y = 0.0f;
+    ofs.z = 0.0f;
+    SetObaModel(em, 19, &ofs, 700.0f, 1000.0f, 0);
+    SetObaModel(em, 20, &ofs, 600.0f, 1000.0f, 0);
+    SetObaModel(em, 21, &ofs, 500.0f, 1000.0f, 0);
+    SetObaModel(em, 23, &ofs, 700.0f, 1000.0f, 0);
+    SetObaModel(em, 24, &ofs, 600.0f, 1000.0f, 0);
+    SetObaModel(em, 25, &ofs, 500.0f, 1000.0f, 0);
+    em->setStatus((EM_STATUS)9);
+    em->setStatus(EM_STATUS_5);
+    switch (em->field_0x4bd) {
+    case 0:
+    default:
+        MotionSetCore(em, &em->motion, EmMotion(em, 25), NULL, 0, 1, 0);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 1:
+        MotionSetCore(em, &em->motion, EmMotion(em, 83), NULL, 0, 1, 0);
+        em->r_no[0] = 1;
+        em->r_no[1] = 1;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 2:
+        MotionSetCore(em, &em->motion, EmMotion(em, 89), NULL, 0, 1, 0);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x14;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 3:
+        MotionSetCore(em, &em->motion, EmMotion(em, 89), NULL, 0, 1, 0);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x17;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    }
+    MotionMove(em, NULL);
+    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 3, 0, 0, em, NULL);
+    Em2b_R0_Move(em);
+}
 
 void Em2b_R0_Move(cEm2b* em)
 {
@@ -5594,14 +6240,3 @@ INCLUDE_ASM(create__t8cManager1Z6cLight);
 
 INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
 
-INCLUDE_ASM(__tf5cUnit);
-
-INCLUDE_ASM(_$_5cUnit);
-
-INCLUDE_ASM(beginEvent__5cUnitUi);
-
-INCLUDE_ASM(endEvent__5cUnitUi);
-
-INCLUDE_ASM(__tf5cEm2b);
-
-INCLUDE_ASM(__dl__5cUnitPvUi);

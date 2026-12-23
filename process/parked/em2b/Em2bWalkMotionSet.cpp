@@ -1,6 +1,6 @@
 /* 97.30%, code: one daddu. Ours sets a0 and a3 of the first MotionSetCore in front of the abs.s of ABSF, the game behind it and a0 not at all again.
    Tried: the motion and sequence of the side in variables of their own (right), as parameters set again (worse), two calls (much worse).
-   Not tried: the other texts of ABSF (process/leads.md). */
+   ABSF on a variable that is set again (`ang = wk->aim_ang; ang = ABSF(ang);`): 95.95%, one mov.s too many. */
 void Em2bWalkMotionSet(cEm2b* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag)
 {
     EM2B_WORK* wk = &em->wk;
