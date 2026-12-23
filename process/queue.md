@@ -42,10 +42,11 @@ How a part goes, the tool, and what was left out on purpose: `process/notes/N1_n
 | part | state | classes |
 | --- | --- | --- |
 | N2 | done | `EM10_WORK` below 0x300: 129 members named, 4 left on purpose. For N3 to N6: `..._ang_dir` carries the sign, `..._ang` does not (`em30` `em34` have it the other way round: do not swap them); `_bin` model, `_tpl` textures, `_mot` motion; work space with changing meaning is `work0`, `work_f0`, `work_vec0` |
-| N3 | lane 14 | `EM10_WORK`, the rest |
+| N3 | done | `EM10_WORK` from 0x300 on; 164 uses without a name left in the class |
 | N4 | done | `em39` `em32` `em38` `em31`: 14 uses without a name left; hit areas are arrays `yarare[n]` |
 | N5 | lane 16 | `EM2C_WORK` `EM2D_WORK` `EM2B_WORK` |
 | N6 | lane 13 | `EM35_WORK` `EM36_WORK` `EM3C_WORK` `EM3F_WORK` `EM_SHIELD_WORK`, the other `cEm..` and `EM.._WORK` |
 | N7 | lane 4 | `SUB_SCREEN` `ID_UNIT` (rest) `IDSystem` `ID_DATA_1` `ID_DATA_2` `OptionScreen` `Message`, the `ss_...` classes |
 | N8 | lane 15 | `GLOBAL_WORK` `SYSTEM_SAVE` `SAVE_ITEM` `RESET_KEEP` `EMI_POINT` `cSceSys` `SCE_AT_...` |
-| N9 | open | `cModel` (first split `field_0x15c_b`: it is four members) `cModelInfo` `cModelData` `cPlayer` `cSubChar` `cPl...` `cObjWep` `cLight...` `AtEffInfo` `TEX...`, cameras, effects |
+| N9 | lane 14 | `cModel` (first split `field_0x15c_b`: it is four members) `cModelInfo` `cModelData` `cPlayer` `cSubChar` `cPl...` `cObjWep`, the other `cObj...` |
+| N10 | lane 10 | `cLight...` `AtEffInfo` `TEX...`, cameras, effects (`cEsp...`, their work classes), filters, sound, and every class no other row names (`tools/members.py --top`) |
