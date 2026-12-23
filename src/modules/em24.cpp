@@ -195,23 +195,24 @@ static void Em24_R0_Init(cEm24* em)
     wk->slope.x = 0.0f;
     wk->slope.y = 0.0f;
     wk->slope.z = 0.0f;
-    if (em->field_0x4bd) {
-        /* FAKE: the number of the state in a variable, only here */
-        int no = 1;
-
+    switch (em->field_0x4bd) {
+    case 1:
+    default:
         MotionSetCore(em, &em->motion, EmMotion(em, 15), NULL, 0, 5, 0);
         MotionMove(em, NULL);
-        em->r_no[0] = no;
+        em->r_no[0] = 1;
         em->r_no[1] = 2;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
-    } else {
+        break;
+    case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 15), NULL, 0, 5, 0);
         MotionMove(em, NULL);
         em->r_no[0] = 1;
         em->r_no[1] = 0;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
+        break;
     }
     Em24_R0_Move(em);
 }

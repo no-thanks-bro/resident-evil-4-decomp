@@ -294,3 +294,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] An endless loop with its exits (`break`) in the game not turned round, ours is, and only `goto end` seems to match -> try, before any `goto`: `for (;;)`, `while (1)` and `do { } while (1)` with `break`
   (they differ: `while (1)` in targetTask of r20c, `do` in rope0 of r204), then the test the other way round, `if (go on) { ...; SceSleep(1); } else { break; }` (cEmPatrol::TaskMove, ambushTask of r200).
 - [flow] `a == 9 && f >= 0 || a == 10 && f >= 0` becomes one test of a range in ours, two in the game -> the value is read by an inline getter, `evt->getFrame() >= 0` (Evt_R317S13_Func).
+- [regs] `beqz x, else` and `li s0, 1` in its slot, long before the `= 1` that stores it -> `switch (x) { case 1: default: ...; break; case 0: ...; break; }`: the 1 is the one of the dropped test for `case 1` (Em24_R0_Init).
