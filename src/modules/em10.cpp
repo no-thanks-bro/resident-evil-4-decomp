@@ -22010,7 +22010,7 @@ bool Em10ThrowAtkCk(cEm10* em)
     case 5:
     case 6:
         break;
-        break;
+        break; /* FAKE: a second break, only the code without optimisation shows it */
     }
     if (wk->wep == NULL) {
         return false;
