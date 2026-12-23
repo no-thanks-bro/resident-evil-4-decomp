@@ -9,6 +9,7 @@
 extern "C" {
 #endif
 int scePrintf(const char* format, ...);
+int sceSnprintf(char* to, unsigned int size, const char* format, ...);
 void __assert(const char* file, int line, const char* expression);
 #ifdef __cplusplus
 }
