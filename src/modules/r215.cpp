@@ -7,7 +7,7 @@
 #include "global.h"
 #include "main_mem.h"
 #include "player.h"
-#include "room.h"
+#include "room_sub.h"
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
@@ -57,7 +57,7 @@ void R215_Event()
     if (!RMF_CK(0)) {
         EvtMgr.EvtReadExec("event/evd/r215s01.evd", 0, 0);
         Vec pos = { 39050.0f, 3000.0f, 200.0f };
-        SetPosAng(pPL, pos, 1.5707964f);
+        setPosAng(pPL, pos, 1.5707964f);
     } else {
         EvtMgr.EvtReadExec("event/evd/r215s02.evd", 0, 2);
         for (;;) {

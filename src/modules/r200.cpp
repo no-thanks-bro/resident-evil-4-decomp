@@ -14,7 +14,7 @@
 #include "player.h"
 #include "ps2snd.h"
 #include "read.h"
-#include "room.h"
+#include "room_sub.h"
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
@@ -304,7 +304,7 @@ void Evt_R200S00_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_END:
         if (pSUB) {
-            SetPosAng(pSUB, pPL->pos, pPL->ang);
+            setPosAng(pSUB, pPL->pos, pPL->ang);
         }
         SndRoomStrStop(3);
         break;

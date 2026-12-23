@@ -1,36 +1,319 @@
-#include "include_asm.h"
+#include "noname.h"
+#include "flag_rsf.h"
+#include "EtcModel.h"
+#include "cam_ctrl.h"
+#include "em10.h"
+#include "em_ctrl.h"
+#include "em_door.h"
+#include "em_wrap.h"
+#include "event.h"
+#include "game.h"
+#include "global.h"
+#include "item.h"
+#include "light.h"
+#include "main_mem.h"
+#include "pl_sub.h"
+#include "player.h"
+#include "ps2snd.h"
+#include "read.h"
+#include "room.h"
+#include "room_sub.h"
+#include "sce_at.h"
+#include "sce_com.h"
+#include "sce_sys.h"
+#include "sscrn.h"
 
-INCLUDE_ASM(R203Init__Fv);
+struct R203_WORK {
+    cEmWrap em[14];                  /* 0x00 */
+    u8 field_0xa8[0x4];              /* 0xA8 */
+    /* size 0xAC */
+};
 
-INCLUDE_ASM(R203Main__Fv);
+/* The same memory when the player comes back later */
+struct R203_WANDER {
+    cEmWrap em[3];                   /* 0x00 */
+    s8 place[3];                     /* 0x24: where each of them goes */
+};
 
-INCLUDE_ASM(func_0000DFF0);
+/* An enemy: his place in the work memory, his line in the list */
+struct R203_EM {
+    int no;
+    u32 id;
+};
 
-INCLUDE_ASM(func_0000E058);
+static R203_WORK* pWork;
 
-INCLUDE_ASM(func_0000E0E0);
+inline R203_WANDER* Wander() { return (R203_WANDER*)pWork; }
 
-INCLUDE_ASM(func_0000E1E0);
+static void lockLook();
+static void lockTask();
+static void gatherTask();
+static void ambush();
+static void wanderTask(int no);
+static void ashleyEvent();
+static void openBox(int no);
+static void setBoxOpen(int no);
+static void openBox2();
+static void setBoxOpen2();
+static void bgmTask();
+void Evt_R203S00_Func(Event* evt, u32 arg);
 
-INCLUDE_ASM(func_0000E578);
+static Vec wander_pos[3] = { { -54690.0f, 3172.0f, 6440.0f }, { -38430.0f, 4155.0f, -9730.0f }, { -49710.0f, 4155.0f, -18410.0f } };
 
-INCLUDE_ASM(func_0000E6B0);
+void R203Init()
+{
+    const R203_EM tbl[7] = { { 2, 0x46 }, { 3, 0x47 }, { 4, 0x48 }, { 5, 0x37 }, { 6, 0x39 }, { 7, 0x3A }, { 8, 0x3B } };
 
-INCLUDE_ASM(func_0000E868);
+    pWork = (R203_WORK*)mem_calloc(sizeof(R203_WORK), NULL, 0, true, 13, 16);
+    if (isEasy() == true) {
+        cEmDoor* door;
+        Flg_on(pG->door_flag, 14);
+        if (getRoomEtcDoor(5, &door, 1)) {
+            door->setCloseLock();
+        }
+    } else {
+        SceAtSetEnable(6, false);
+    }
+    EmReadSearch(0x11, NULL, 0);
+    if (SCF_CK(SCENARIO_FLAG_0F)) {
+        setEm(0x27, -1, false, true, false);
+        setEm(0x29, -1, false, true, false);
+        if (pG->field_0x7ec9) {
+            if (pWork->em[0].setEm(0x34, 2, false, true, false) == true) {
+                SceExec(20, (void*)wanderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            }
+            if (pWork->em[1].setEm(0x35, 2, false, true, false) == true) {
+                SceExec(20, (void*)wanderTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            }
+            if (pWork->em[2].setEm(0x36, 2, false, true, false) == true) {
+                SceExec(20, (void*)wanderTask, (void*)2, 0, (SCE_PRIORITY)2, NULL);
+            }
+        }
+    } else if (pG->field_0x7ec9) {
+        for (u32 i = 0; i < 7; i++) {
+            pWork->em[tbl[i].no].setEm(tbl[i].id, 2, false, true, false);
+        }
+        SceAtDataSet_exec(0x8A, (SCE_LEVEL)0x14, 0, (void*)ambush, NULL, 1);
+        SceExec(20, (void*)gatherTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    if (!Flg_ck(pG->door_flag, 14)) {
+        SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)lockLook, NULL, 1);
+        SceExec(20, (void*)lockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    if (!RSF_CK(pG->room_no, 3)) {
+        if (!STA_CK(STATUS_FLAG_65)) {
+            STA_ON(STATUS_FLAG_65);
+            SubCharInit(1, pPL->pos, pPL->ang.y);
+            SubCharCtrl(SCC_MODE_1, 0);
+        }
+        SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)ashleyEvent, NULL, 1);
+        EvtMgr.SetFunc("evt_r203s00_func", (u32)Evt_R203S00_Func);
+    }
+    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceSetItemEvent(7, 0x8A, 4, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
+    SceSetItemEvent(8, 0x88, 6, 4, (void*)openBox2, (void*)setBoxOpen2, NULL, false);
+}
 
-INCLUDE_ASM(func_0000E898);
+void R203Main()
+{
+}
 
-INCLUDE_ASM(func_0000E8D0);
+static void lockLook()
+{
+    SceUpCut(0, -1, 3, (UP_CUT_ATTR)4);
+    if (ItemMgr.num(0xA7)) {
+        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+    } else {
+        CamCtrl.Comeback(0);
+    }
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000E900);
+/* Waits until the key is used. */
+static void lockTask()
+{
+    while (!ItemMgr.check(0xA7)) {
+        SceSleep(1);
+    }
+    SceAtDataReset(1);
+    Flg_on(pG->door_flag, 14);
+    SceUpCut(1, -1, 4, (UP_CUT_ATTR)0);
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000E938);
+/* One of them runs off when he has seen the player, another comes. */
+static void gatherTask()
+{
+    Vec pos[3] = { { -42953.0f, 4155.0f, -15051.0f }, { -50199.0f, 4155.0f, -19637.0f }, { -48575.0f, 4155.0f, -7620.0f } };
 
-INCLUDE_ASM(Evt_R203S00_Func__FP5EventUi);
+    while (pWork->em[6].ckFindPL() != true) {
+        SceSleep(1);
+    }
+    pWork->em[6].setGoto(&pos[0], 1);
+    while (pWork->em[6].ckGoto() == 1) {
+        SceSleep(1);
+    }
+    pWork->em[6].setGoto(&pos[1], 1);
+    SceSleep(150);
+    if (!Flg_ck(pG->field_0x1d0, 0)) {
+        pWork->em[2].setGoto(&pPL->pos, 0xD);
+    }
+    SceExit();
+}
 
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+/* New ones come for those who are not in the hall. */
+static void ambush()
+{
+    const R203_EM tbl[4] = { { 9, 0x4B }, { 10, 0x4C }, { 11, 0x4D }, { 12, 0x4E } };
+    const int no[7] = { 2, 3, 4, 5, 6, 7, 8 };
+    Vec pos[2] = { { -61082.0f, 4189.0f, 1275.0f }, { -65049.0f, 3156.0f, 8665.0f } };
+    u32 hit = 0;
+    u32 max = 4;
+    u32 num = 4;
+    u32 i;
 
-INCLUDE_ASM(create__t8cManager1Z6cLight);
+    SceAtDataReset(0x8A);
+    SceAtExecute(0x8A);
+    for (i = 0; i < 7; i++) {
+        if (SceAtCheckHitModel(2, pWork->em[no[i]].getPtr()) == true) {
+            hit++;
+        }
+    }
+    if (max >= hit) {
+        num = max - hit;
+    }
+    for (i = 0; i < num; i++) {
+        pWork->em[tbl[i].no].setEm(tbl[i].id, 2, false, true, false);
+        pWork->em[tbl[i].no].setGoto(&pos[i & 1], 0xD);
+    }
+    {
+        const R203_EM tbl[2] = { { 0, 0x44 }, { 1, 0x45 } };
+        Vec pos[2] = { { -58190.0f, 3156.0f, 9560.0f }, { -58190.0f, 3156.0f, 9560.0f } };
+        u32 num = 2;
+        for (i = 0; i < num; i++) {
+            pWork->em[tbl[i].no].setEm(tbl[i].id, 2, false, true, false);
+            pWork->em[tbl[i].no].setGoto(&pos[i & 1], 0xD);
+        }
+    }
+    {
+        const R203_EM tbl[4] = { { 2, 0x46 }, { 3, 0x47 }, { 4, 0x48 }, { 6, 0x39 } };
+        Vec pos[2] = { { -52300.0f, 3166.0f, 8840.0f }, { -58190.0f, 3156.0f, 9560.0f } };
+        u32 num = 4;
+        for (i = 0; i < num; i++) {
+            if (pWork->em[tbl[i].no].isAlive() == true) {
+                pWork->em[tbl[i].no].setGoto(&pos[i & 1], 0xD);
+            }
+        }
+    }
+    SceExit();
+}
 
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
+/* He goes from place to place until he finds the player. */
+static void wanderTask(int no)
+{
+    bool on = true;
+
+    Wander()->place[no] = no;
+    do {
+        cEmWrap* em = &pWork->em[no];
+        if (em->ckFindPL() == true) {
+            on = false;
+        } else if (!em->isActive()) {
+            on = false;
+        } else if (em->ckGoto() != 6) {
+            Wander()->place[no]++;
+            Wander()->place[no] = ROUND_LIMIT(Wander()->place[no], 0, 2);
+            em->setGoto(&wander_pos[Wander()->place[no]], 6);
+        }
+        SceSleep(1);
+    } while (on);
+    SceExit();
+}
+
+/* Ashley is found again. */
+static void ashleyEvent()
+{
+    Vec pos = { -27823.0f, 4155.0f, -7863.0f };
+
+    RSF_ON(pG->room_no, 3);
+    SearchEmModule(0x11);
+    SceEventStart(false);
+    EvtMgr.EvtReadExec("event/evd/r203s00.evd", 0, 0);
+    EvtMgr.EvtPosSet(-27822.5f, 4155.77f, -7861.77f, 0.76103f);
+    setPosAng(pPL, pos, -2.45f);
+    if (pSUB) {
+        setPosAng(pSUB, pPL->pos, -2.45f);
+        SubCharCtrl(SCC_MODE_1, 0);
+    }
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    GameSave.save(pSaveData, -1);
+    SceExit();
+}
+
+static void openBox(int no)
+{
+    OpenBoxMain((OpenBoxType)5, false, 0x5B, no, -1, -1);
+}
+
+static void setBoxOpen(int no)
+{
+    OpenBoxMain((OpenBoxType)5, true, 0x5B, no, -1, -1);
+    SceExit();
+}
+
+static void openBox2()
+{
+    OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x1B, 0x1A, -1);
+}
+
+static void setBoxOpen2()
+{
+    OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x1B, 0x1A, -1);
+    SceExit();
+}
+
+/* The music of the fight, as long as an enemy near the player knows of him. */
+static void bgmTask()
+{
+    float dis = 30000.0f * 30000.0f;
+    bool play = false;
+
+    for (;;) {
+        bool find = false;
+        for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+            cEm* em = EmMgr.fastAt(i);
+            if (em->id >= 0x10 && em->id <= 0x20) {
+                if (!em->checkStatus(EM_STATUS_5)) {
+                    continue;
+                }
+                if (em->hp <= 0) {
+                    continue;
+                }
+                if (em->isAlive() != true) {
+                    continue;
+                }
+                if (((cEm10*)em)->ckFindPL() != true) {
+                    continue;
+                }
+                if (em->pl_dist < dis) {
+                    find = true;
+                }
+            }
+        }
+        if (find == true) {
+            if (!play) {
+                SndRoomStrStart(1, 0, true);
+                play = true;
+            }
+        } else if (play == true) {
+            SndRoomStrStop(3);
+            play = false;
+        }
+        SceSleep(1);
+    }
+}
+
+void Evt_R203S00_Func(Event* evt, u32 arg)
+{
+}

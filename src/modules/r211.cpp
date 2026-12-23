@@ -9,6 +9,7 @@
 #include "light.h"
 #include "main_mem.h"
 #include "ps2snd.h"
+#include "room.h"
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
@@ -32,8 +33,6 @@ static void setBoxOpen(int no);
 /* The two grails, when they stand in their places. */
 Vec seihai_pos[2] = { { 12229.0f, 1469.0f, -20709.0f }, { 6244.0f, 1403.0f, -20920.0f } };
 Vec seihai_ang = { 0.0f, 0.0f, 0.0f };
-
-inline bool isEasy() { return pG->field_0x7ec9 == 0; }
 
 void R211Init()
 {

@@ -50,3 +50,16 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Two or three small tables next to each other whose labels are 2 bytes apart are one array.
 - `Vec` that is cleared with `sq` first = written with `= { x, y, z }`; single `swc1` without it = members set one by one.
 - r113 (r103 at night) and r118 use functions of r103 and r108: `r103.h`, `r108.h`.
+
+## Found with the castle
+
+- `em_ctrl.h` (complete, in every stage module): `cEmPatrol`, `cEmGuard`, `cEmRouteRun`, `cEmRouteExec` = `SetPatrol(no, pos, num, level, flag)` ... in the work
+  memory, 0x220 bytes each (`cEmGuard` 0x240); `ROUND_LIMIT(x, min, max)`.
+- `room.h`: `isEasy()`.
+- `Vec pos[2] = {...}` in a function: `lq/sq` when it is not `const`, `ldl/ldr` when it is `const`.
+- **An endless loop that has its first test at the top, `b` back at the end** (ours turned it round, `SceSleep` comes first): leave it with `goto end`
+  (or `return` when nothing follows), not `break`: `for (;;) { if (!x) { goto end; } ...; SceSleep(1); } end:`.
+- `beqz x, false; ...; li v0, 1; b end; false: v0 = 0` = `if (!x) { return false; } ...; return true;`.
+- A switch over the number of a list (`pG->em_list_no`) with two equal cases has the body twice in the source.
+- A second pair of vectors on the stack place of the first: the first one stands in a block `{ Vec pos = ...; pPL->setPos(pos); }`.
+- A copy `v1 = v0` of `SetObjSmd(...)` in each case of a switch: one variable declared in front of the switch.

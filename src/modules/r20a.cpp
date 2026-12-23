@@ -11,7 +11,7 @@
 #include "player.h"
 #include "ps2mtx.h"
 #include "ps2snd.h"
-#include "room.h"
+#include "room_sub.h"
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
@@ -89,11 +89,11 @@ static void doorEvent()
     low_RotMatrix(mtx, ang);
     TransMatrix(mtx, pos);
     PSMTXMultVec(mtx, &pl_ofs, &pl_pos);
-    SetPosAng(pPL, pl_pos, PI);
+    setPosAng(pPL, pl_pos, PI);
     low_RotMatrix(mtx, pPL->ang);
     TransMatrix(mtx, pl_pos);
     PSMTXMultVec(mtx, &sub_ofs, &sub_pos);
-    SetPosAng(pSUB, sub_pos, pPL->ang);
+    setPosAng(pSUB, sub_pos, pPL->ang);
     pSUB->be_flag |= 0x200000;
     pPL->cModel::motionSet(DataAdr(pG->room_data, 31), 10, 0, 1, 0);
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 32), 10, 0, 1, 0);
@@ -148,7 +148,7 @@ static void doorEventEnd()
 
     pPL->setNoSuspend(0);
     pSUB->setNoSuspend(0);
-    SetPosAng(pSUB, pos, pPL->ang);
+    setPosAng(pSUB, pos, pPL->ang);
     SubCharCtrl(SCC_MODE_0, 0);
     SceEventEnd(0);
     if (pWork->door) {

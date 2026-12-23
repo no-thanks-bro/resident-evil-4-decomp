@@ -2,21 +2,9 @@
 #define ROOM_H
 
 #include "types.h"
-#include "vec.h"
-#include "model.h"
+#include "global.h"
 
-/* Small helpers that the files of the rooms share. */
-
-inline void SetPosAng(cModel* model, const tagVec& pos, const tagVec& ang)
-{
-    model->setPos(pos);
-    model->setAng(ang);
-}
-
-inline void SetPosAng(cModel* model, const tagVec& pos, float ang_y)
-{
-    model->setPos(pos);
-    model->setAng(0.0f, ang_y, 0.0f);
-}
+/* The game is played at the easiest level: some rooms are shorter then. */
+inline bool isEasy() { return pG->field_0x7ec9 == 0; }
 
 #endif
