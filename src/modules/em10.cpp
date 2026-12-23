@@ -32,6 +32,7 @@
 #include "pad.h"
 #include "pl_wep.h"
 #include "obj12.h"
+#include "obj13.h"
 #include "obj15.h"
 #include "obj16.h"
 #include "obj1d.h"
@@ -46,6 +47,7 @@
 #include "rnd.h"
 #include "roomdata.h"
 #include "route.h"
+#include "sscrn.h"
 #include "sub.h"
 
 /* The states: r_no[0] and r_no[1] of the enemy. */
@@ -7675,25 +7677,940 @@ void Em10_R1_3F(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-INCLUDE_ASM(Em10_R1_40__FP5cEm10);
+void Em10_R1_40(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    cParts* parts;
+    float dist;
+    s32 status;
+    Vec v;
+    Vec speed;
+    Vec ang_speed;
+    float scale;
+    s32 flag;
+    Mtx m;
+    Vec pos;
+    float floor;
 
-INCLUDE_ASM(Em10_R1_41__FP5cEm10);
+    switch (em->r_no[2]) {
+    case 0:
+        PSMTXRotRad(m, 'y', wk->ladder->ang.y);
+        TransMatrix(m, wk->ladder->pos);
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 300.0f;
+        PSMTXMultVec(m, &pos, &pos);
+        PSVECSubtract(&pos, &em->pos, &wk->field_0xa0);
+        em->ang.y = wk->ladder->ang.y + 3.1415927f;
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        em->r_no[3] = Rnd() & 1;
+        if (em->r_no[3] != 0) {
+            flag = 0;
+        } else {
+            flag = 0x40;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 188), EmMotion(em, 189), 0xA, flag, 0);
+        wk->timer = wk->ladder->getLadderNum();
+        wk->field_0x0 = em->pos;
+        em->r_no[2]++;
+    case 1:
+        wk->flag |= 0x10000;
+        em->setStatus(EM_STATUS_3);
+        em->pos.x = wk->field_0x0.x;
+        em->pos.z = wk->field_0x0.z;
+        PSVECScale(&wk->field_0xa0, &v, 0.3f);
+        PSVECAdd(&em->pos, &v, &em->pos);
+        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
+        scale = 1.0f / em->sca.x;
+        PSVECScale(&speed, &speed, scale);
+        MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
+        if (MotionMove(em, NULL)) {
+            wk->timer -= 4;
+            if (wk->timer <= 0) {
+                em->r_no[2] = 4;
+            } else {
+                em->r_no[2]++;
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (em->r_no[3] != 0) {
+            flag = 4;
+        } else {
+            flag = 0x44;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 190), EmMotion(em, 191), 0xA, flag, 0);
+        em->r_no[2]++;
+    case 3:
+        wk->flag |= 0x10000;
+        em->setStatus(EM_STATUS_3);
+        em->pos.x = wk->field_0x0.x;
+        em->pos.z = wk->field_0x0.z;
+        MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
+        scale = 1.0f / em->sca.x;
+        PSVECScale(&speed, &speed, scale);
+        MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
+        if (MotionMove(em, NULL)) {
+            wk->timer -= 2;
+            if (wk->timer <= 0) {
+                em->r_no[2] = 4;
+            }
+            break;
+        }
+        if (STA_CK(STATUS_FLAG_2D)) {
+            parts = pPL->getPartsPtr(4);
+            pos = parts->world;
+            dist = SQ_DIST(&em->pos, &pos);
+            if (dist < 90000.0f) {
+                em->dmg_info.pos = pPL->pos;
+                em->r_no[0] = 2;
+                em->r_no[1] = 6;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+        }
+        break;
+    case 4:
+        if (em->r_no[3] != 0) {
+            flag = 0;
+        } else {
+            flag = 0x40;
+        }
+        if (wk->ladder->getType() == 1) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 194), EmMotion(em, 195), 0xA, flag, 0);
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 192), EmMotion(em, 193), 0xA, flag, 0);
+        }
+        em->r_no[2]++;
+    case 5:
+        if (!(em->motion.field_0xcc & 4)) {
+            em->pos.x = wk->field_0x0.x;
+            em->pos.z = wk->field_0x0.z;
+            wk->flag |= 0x10000;
+            em->setStatus(EM_STATUS_3);
+        }
+        if (em->motion.field_0xcc & 8) {
+            floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
+            if (em->pos.y < floor) {
+                em->pos.y = floor;
+            }
+        }
+        MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
+        scale = 1.0f / em->sca.x;
+        PSVECScale(&speed, &speed, scale);
+        MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
+        if (MotionMove(em, NULL)) {
+            wk->field_0x3c0 = 0xF;
+            Em10NextAct(em);
+            wk->field_0x3ee = 0;
+            wk->field_0x3ef = 0;
+            break;
+        }
+        if (STA_CK(STATUS_FLAG_2D) && !(em->motion.field_0xcc & 4)) {
+            parts = pPL->getPartsPtr(4);
+            pos = parts->world;
+            dist = SQ_DIST(&em->pos, &pos);
+            if (dist < 90000.0f) {
+                em->dmg_info.pos = pPL->pos;
+                em->r_no[0] = 2;
+                em->r_no[1] = 6;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    wk->field_0x0 = em->pos;
+    status = wk->ladder->getStatus();
+    if ((wk->flag & 0x10000) && status == 3) {
+        em->dmg_info.pos = pPL->pos;
+        em->r_no[0] = 2;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    Em10SetHandModel(em, 0);
+    if (em->r_no[3] != 0) {
+        if (em->motion.field_0xcc & 1) {
+            SndCall(6, 0x46, &em->pos, 0, 0, em);
+        }
+        if (em->motion.field_0xcc & 2) {
+            SndCall(6, 0x45, &em->pos, 0, 0, em);
+        }
+    } else {
+        if (em->motion.field_0xcc & 1) {
+            SndCall(6, 0x45, &em->pos, 0, 0, em);
+        }
+        if (em->motion.field_0xcc & 2) {
+            SndCall(6, 0x46, &em->pos, 0, 0, em);
+        }
+    }
+}
 
-INCLUDE_ASM(Em10_R1_42__FP5cEm10);
+void Em10_R1_41(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    cParts* parts;
+    float dist;
+    Vec v;
+    Vec speed;
+    Vec ang_speed;
+    float scale;
+    s32 flag;
+    Mtx m;
+    Vec pos;
 
-INCLUDE_ASM(Em10_R1_43__FP5cEm10);
+    switch (em->r_no[2]) {
+    case 0:
+        PSMTXRotRad(m, 'y', wk->field_0x33c + 3.1415927f);
+        TransMatrix(m, wk->field_0xa0);
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 100.0f;
+        PSMTXMultVec(m, &pos, &pos);
+        PSVECSubtract(&pos, &em->pos, &wk->field_0xa0);
+        wk->timer = em->r_no[3];
+        em->r_no[3] = Rnd() & 1;
+        if (em->r_no[3] != 0) {
+            flag = 0;
+        } else {
+            flag = 0x40;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 196), EmMotion(em, 197), 0xA, flag, 0);
+        em->r_no[2]++;
+    case 1:
+        wk->flag |= 0x10000;
+        em->setStatus(EM_STATUS_3);
+        PSVECScale(&wk->field_0xa0, &v, 0.3f);
+        PSVECAdd(&em->pos, &v, &em->pos);
+        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        em->ang.y += Muku2(em->ang.y, wk->field_0x33c, 0.3926991f);
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
+        scale = 1.0f / em->sca.x;
+        PSVECScale(&speed, &speed, scale);
+        MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
+        if (MotionMove(em, NULL)) {
+            wk->timer -= 2;
+            if (wk->timer <= 0) {
+                em->r_no[2] = 4;
+            } else {
+                em->r_no[2]++;
+            }
+            break;
+        }
+        break;
+    case 2:
+        if (em->r_no[3] != 0) {
+            flag = 4;
+        } else {
+            flag = 0x44;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 198), EmMotion(em, 199), 0xA, flag, 0);
+        em->r_no[2]++;
+    case 3:
+        wk->flag |= 0x10000;
+        em->setStatus(EM_STATUS_3);
+        MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
+        scale = 1.0f / em->sca.x;
+        PSVECScale(&speed, &speed, scale);
+        MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
+        if (MotionMove(em, NULL)) {
+            wk->timer -= 1;
+            if (wk->timer <= 0) {
+                em->r_no[2] = 4;
+            }
+            break;
+        }
+        if (STA_CK(STATUS_FLAG_2D)) {
+            parts = pPL->getPartsPtr(4);
+            pos = parts->world;
+            dist = SQ_DIST(&em->pos, &pos);
+            if (dist < 90000.0f) {
+                em->dmg_info.pos = pPL->pos;
+                em->r_no[0] = 2;
+                em->r_no[1] = 6;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+        }
+        break;
+    case 4:
+        if (em->r_no[3] != 0) {
+            flag = 0;
+        } else {
+            flag = 0x40;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 200), EmMotion(em, 201), 0xA, flag, 0);
+        em->r_no[2]++;
+    case 5:
+        if (!(em->motion.field_0xcc & 4)) {
+            wk->flag |= 0x10000;
+            em->setStatus(EM_STATUS_3);
+        }
+        MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
+        scale = 1.0f / em->sca.x;
+        PSVECScale(&speed, &speed, scale);
+        MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
+        if (MotionMove(em, NULL)) {
+            wk->field_0x3c0 = 0xF;
+            Em10NextAct(em);
+            break;
+        }
+        if (STA_CK(STATUS_FLAG_2D) && !(em->motion.field_0xcc & 4)) {
+            parts = pPL->getPartsPtr(4);
+            pos = parts->world;
+            dist = SQ_DIST(&em->pos, &pos);
+            if (dist < 90000.0f) {
+                em->dmg_info.pos = pPL->pos;
+                em->r_no[0] = 2;
+                em->r_no[1] = 6;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+    if (em->r_no[3] != 0) {
+        if (em->motion.field_0xcc & 1) {
+            SndCall(6, 0x63, &em->pos, 0, 0, em);
+        }
+        if (em->motion.field_0xcc & 2) {
+            SndCall(6, 0x62, &em->pos, 0, 0, em);
+        }
+    } else {
+        if (em->motion.field_0xcc & 1) {
+            SndCall(6, 0x62, &em->pos, 0, 0, em);
+        }
+        if (em->motion.field_0xcc & 2) {
+            SndCall(6, 0x63, &em->pos, 0, 0, em);
+        }
+    }
+}
 
-INCLUDE_ASM(Em10_R1_44__FP5cEm10);
+void Em10_R1_42(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    Vec v;
+    float ang;
+    Mtx m;
+    Vec pos;
+    s32 flag;
 
-INCLUDE_ASM(Em10_R1_45__FP5cEm10);
+    switch (em->r_no[2]) {
+    case 0:
+        PSMTXRotRad(m, 'y', wk->ladder->ang.y);
+        TransMatrix(m, wk->ladder->pos);
+        ang = Muku2(wk->ladder->ang.y, em->ang.y, 3.1415927f);
+        if (ang > 0.0f) {
+            pos.x = -615.27f;
+            pos.y = 0.0f;
+            pos.z = 1432.8f;
+            flag = 1;
+            wk->field_0x33c = wk->ladder->ang.y + 1.5707964f;
+        } else {
+            pos.x = 615.27f;
+            pos.y = 0.0f;
+            pos.z = 1432.8f;
+            flag = 0x41;
+            wk->field_0x33c = wk->ladder->ang.y - 1.5707964f;
+        }
+        wk->field_0x33c = Muku2(em->ang.y, wk->field_0x33c, 3.1415927f);
+        PSMTXMultVec(m, &pos, &pos);
+        PSVECSubtract(&pos, &em->pos, &wk->field_0xa0);
+        MotionSetCore(em, &em->motion, EmMotion(em, 186), NULL, 0xA, flag, 0);
+        wk->timer = 0x1F;
+        wk->field_0xe8 = wk->timer + 0x52;
+        em->r_no[2]++;
+    case 1:
+        PSVECScale(&wk->field_0xa0, &v, 0.2f);
+        PSVECAdd(&em->pos, &v, &em->pos);
+        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        ang = wk->field_0x33c * 0.2f;
+        em->ang.y += ang;
+        wk->field_0x33c -= ang;
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        if (wk->timer != 0) {
+            wk->timer--;
+            if (wk->timer == 0) {
+                wk->ladder->setReset(1);
+            }
+        }
+        if (wk->field_0xe8 != 0) {
+            wk->field_0xe8--;
+            if (wk->timer == 0) {
+                wk->flag |= 0x200000;
+            }
+        } else if (wk->ladder) {
+            wk->ladder = NULL;
+        }
+        if (MotionMove(em, NULL)) {
+            wk->field_0x3c0 = 0xF;
+            Em10NextAct(em);
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
 
-INCLUDE_ASM(Em10_R1_46__FP5cEm10);
+void Em10_R1_43(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    float floor;
+    s32 end;
+    Vec v;
 
-INCLUDE_ASM(Em10_R1_47__FP5cEm10);
+    switch (em->r_no[2]) {
+    case 0:
+        if (em->r_no[3] != 0) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 35), EmMotion(em, 36), 3, 1, 0);
+            PSVECSubtract(&wk->field_0xa0, &em->pos, &wk->field_0xa0);
+            wk->field_0xa0.y = 0.0f;
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 33), EmMotion(em, 34), 3, 1, 0);
+            wk->field_0xa0.x = 0.0f;
+            wk->field_0xa0.y = 0.0f;
+            wk->field_0xa0.z = 0.0f;
+        }
+        wk->field_0x100 = 0;
+        Em10CallVoice(em, wk->field_0x40e, 8);
+        em->r_no[2]++;
+    case 1:
+        PSVECScale(&wk->field_0xa0, &v, 0.2f);
+        PSVECAdd(&em->pos, &v, &em->pos);
+        PSVECSubtract(&wk->field_0xa0, &v, &wk->field_0xa0);
+        wk->flag |= 0x10080000;
+        em->setStatus(EM_STATUS_3);
+        end = MotionMove(em, NULL);
+        if (wk->field_0x100 == 0) {
+            Em10LandEffSet(em);
+            if (CheckInWater(em, 0) != 0) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        }
+        if (em->motion.field_0xcc & 0x40) {
+            break;
+        }
+        v = em->pos;
+        v.y = em->old_pos.y;
+        floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
+        if (em->pos.y < floor) {
+            em->pos.y = floor;
+            wk->field_0x90.y = 0.0f;
+            SndCall(8, 5, &em->pos, em->id, 0, em);
+            MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
+            MotionMove(em, NULL);
+            em->r_no[2] = 4;
+            break;
+        }
+        if (end != 0) {
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 2:
+        wk->field_0x90.x = 0.0f;
+        wk->field_0x90.y = -400.0f;
+        wk->field_0x90.z = 0.0f;
+        em->r_no[2]++;
+    case 3:
+        wk->flag |= 0x10080000;
+        em->setStatus(EM_STATUS_3);
+        PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
+        wk->field_0x90.y -= 20.0f;
+        if (wk->field_0x100 == 0) {
+            Em10LandEffSet(em);
+            if (CheckInWater(em, 0) != 0) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        }
+        MotionMove(em, NULL);
+        v = em->pos;
+        v.y = em->old_pos.y;
+        floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
+        if (em->pos.y < floor) {
+            em->pos.y = floor;
+            wk->field_0x90.y = 0.0f;
+            SndCall(8, 5, &em->pos, em->id, 0, em);
+            MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
+            MotionMove(em, NULL);
+            em->r_no[2] = 4;
+            break;
+        }
+        break;
+    case 4:
+        if (CheckInWater(em, 0) != 0) {
+            Em10LandEffSet(em);
+            if (wk->field_0x100 == 0) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        } else if (ChkWaterEffectEnable(em->pos) != 0) {
+            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x31, 0, 0, em, NULL);
+        } else {
+            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x17, 0, 0, em, NULL);
+        }
+        em->r_no[2]++;
+    case 5:
+        if (MotionMove(em, NULL)) {
+            wk->field_0x3c0 = 0xF;
+            Em10NextAct(em);
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+    Em10DmgAreaSet(em, 800.0f);
+}
 
-INCLUDE_ASM(Em10_R1_48__FP5cEm10);
+void Em10_R1_44(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    Mtx m;
+    Vec v;
+    Vec pos;
+    float floor;
+    float scale;
+    float dist;
+    Vec speed;
+    Vec ang_speed;
 
-INCLUDE_ASM(Em10_R1_49__FP5cEm10);
+    switch (em->r_no[2]) {
+    case 0:
+        if (wk->field_0x40f == 1 && pG->field_0x7e70 != 0) {
+            MotionSetCore(em, &em->motion, (void*)pG->field_0x7e70, EmMotion(em, 141), 0xA, 0, 0);
+            dist = 3000.0f;
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 140), EmMotion(em, 141), 0xA, 0, 0);
+            dist = 4000.0f;
+        }
+        PSMTXRotRad(m, 'y', em->ang.y);
+        TransMatrix(m, em->pos);
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = dist;
+        PSMTXMultVec(m, &pos, &pos);
+        floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+        wk->field_0xf8 = floor - em->pos.y;
+        if (floor > 1000.0f) {
+            wk->field_0xf8 = 0.0f;
+        }
+        if (floor < 0.0f) {
+            wk->field_0xf8 = 0.0f;
+        }
+        wk->field_0x100 = 0;
+        Em10CallVoice(em, wk->field_0x40e, 8);
+        em->r_no[2]++;
+    case 1:
+        MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
+        if (em->motion.field_0xcc & 4) {
+            wk->flag |= 0x80000;
+            wk->flag |= 0x100000;
+            wk->flag |= 0x1000;
+            floor = wk->field_0xf8 * 0.1f;
+            em->pos.y += floor;
+            wk->field_0xf8 -= floor;
+            scale = 1.0f / em->sca.x;
+            PSVECScale(&speed, &speed, scale);
+        }
+        MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
+        em->setStatus(EM_STATUS_3);
+        if (wk->field_0x100 == 0) {
+            Em10LandEffSet(em);
+            if (CheckInWater(em, 0) != 0) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        }
+        if (em->motion.field_0xcc & 1) {
+            v = em->pos;
+            v.y = em->old_pos.y;
+            floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
+            if (em->pos.y < floor) {
+                em->pos.y = floor;
+                wk->field_0x90.y = 0.0f;
+                SndCall(8, 5, &em->pos, em->id, 0, em);
+                MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
+                MotionMove(em, NULL);
+                em->r_no[2] = 4;
+                break;
+            }
+        }
+        if (MotionMove(em, NULL)) {
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 2:
+        wk->field_0x90.x = 0.0f;
+        wk->field_0x90.y = -400.0f;
+        wk->field_0x90.z = 0.0f;
+        em->r_no[2]++;
+    case 3:
+        wk->flag |= 0x10080000;
+        em->setStatus(EM_STATUS_3);
+        PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
+        wk->field_0x90.y -= 20.0f;
+        if (wk->field_0x100 == 0) {
+            Em10LandEffSet(em);
+            if (CheckInWater(em, 0) != 0) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        }
+        MotionMove(em, NULL);
+        v = em->pos;
+        v.y = em->old_pos.y;
+        floor = SatMgr.getFloor(&v, NULL, 600.0f, 100000.0f, 0);
+        if (em->pos.y < floor) {
+            em->pos.y = floor;
+            wk->field_0x90.y = 0.0f;
+            SndCall(8, 5, &em->pos, em->id, 0, em);
+            MotionSetCore(em, &em->motion, EmMotion(em, 37), NULL, 3, 1, 0);
+            MotionMove(em, NULL);
+            em->r_no[2] = 4;
+            break;
+        }
+        break;
+    case 4:
+        if (CheckInWater(em, 0) != 0) {
+            Em10LandEffSet(em);
+            if (wk->field_0x100 == 0) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        } else if (ChkWaterEffectEnable(em->pos) != 0) {
+            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x31, 0, 0, em, NULL);
+        } else {
+            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x17, 0, 0, em, NULL);
+        }
+        em->r_no[2]++;
+    case 5:
+        if (MotionMove(em, NULL)) {
+            wk->field_0x3c0 = 0xF;
+            Em10NextAct(em);
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+    Em10DmgAreaSet(em, 800.0f);
+}
+
+void Em10_R1_45(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    Mtx m;
+    Vec pos0;
+    Vec pos1;
+    Vec v;
+
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 416), EmMotion(em, 417), 0xA, 1, 0);
+        wk->field_0xf8 = (wk->field_0xa0.y - em->pos.y) + 500.0f;
+        wk->field_0xf8 *= 0.010989011f;
+        wk->field_0x90.x = 0.0f;
+        wk->field_0x90.y = wk->field_0xf8 * 13.0f;
+        wk->field_0x90.z = 0.0f;
+        em->ang.y = wk->field_0x33c;
+        PSMTXRotRad(m, 'y', wk->field_0x33c);
+        TransMatrix(m, wk->field_0xa0);
+        ScaleMatrix(m, em->sca);
+        pos0.x = 0.0f;
+        pos0.y = 0.0f;
+        pos0.z = 1448.59f;
+        PSMTXMultVec(m, &pos0, &pos0);
+        RotMatrix(em->field_0x10, em->ang);
+        TransMatrix(em->field_0x10, em->pos);
+        ScaleMatrix(em->field_0x10, em->sca);
+        pos1.x = 0.0f;
+        pos1.y = 0.0f;
+        pos1.z = 1448.59f;
+        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        PSVECSubtract(&pos0, &pos1, &wk->field_0x0);
+        wk->field_0x0.y = 0.0f;
+        Em10CallVoice(em, wk->field_0x40d, 8);
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xcc & 0x40) {
+            wk->flag |= 0x80000;
+            wk->flag |= 0x100000;
+            if (em->motion.field_0xcc & 4) {
+                PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
+                wk->field_0x90.y -= 33.333332f;
+            } else {
+                em->dmg_info.time = 2;
+                PSVECAdd(&em->pos, &wk->field_0x90, &em->pos);
+                wk->field_0x90.y -= wk->field_0xf8;
+            }
+            PSVECScale(&wk->field_0x0, &v, 0.1f);
+            PSVECAdd(&em->pos, &v, &em->pos);
+            PSVECSubtract(&wk->field_0x0, &v, &wk->field_0x0);
+        }
+        if (MotionMove(em, NULL)) {
+            wk->field_0x3c0 = 0xF;
+            Em10NextAct(em);
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+    Em10DmgAreaSet(em, 800.0f);
+}
+
+void Em10_R1_46(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 165), NULL, 0xA, 1, 0);
+        KeyStop(0x540EFCF1000UL);
+        wk->field_0x318 = SndCall(8, 0x84, &em->pos, em->id, 0, em);
+        em->r_no[2]++;
+    case 1:
+        em->dmg_info.time = 2;
+        if (em->motion.field_0xd4 > 35.7f && em->motion.field_0xd4 < 36.3f) {
+            Em10SetBodyModel(em, 1);
+            SndCall(8, 0x86, &em->pos, em->id, 0, em);
+        }
+        if (em->motion.field_0xd4 > 40.7f && em->motion.field_0xd4 < 41.3f) {
+            Em10DispSubModel(em, 1);
+        }
+        em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, 0.09817477f);
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        if (MotionMove(em, NULL)) {
+            em->r_no[2]++;
+        }
+        break;
+    case 2:
+        if (SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0) != 0) {
+            em->r_no[2]++;
+        }
+        break;
+    case 3:
+        MotionSetCore(em, &em->motion, EmMotion(em, 167), NULL, 0xA, 1, 0);
+        SndCall(8, 0x86, &em->pos, em->id, 0, em);
+        wk->field_0x318 = SndCall(8, 0x9A, &em->pos, em->id, 0, em);
+        SPF_OFF(STOP_FLAG_00);
+        em->r_no[2]++;
+    case 4:
+        if (em->motion.field_0xd4 > 33.7f && em->motion.field_0xd4 < 34.3f) {
+            Em10SetBodyModel(em, 0);
+        }
+        if (em->motion.field_0xd4 > 26.7f && em->motion.field_0xd4 < 27.3f) {
+            Em10DispSubModel(em, 0);
+        }
+        if (MotionMove(em, NULL)) {
+            em->r_no[0] = 1;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
+
+void Em10_R1_47(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    cParts* parts;
+
+    em->atari_info.flag &= ~0x300;
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 442), NULL, 0, 5, 0);
+        wk->field_0x2d8 = NULL;
+        wk->field_0xc0.x = 1.0f;
+        wk->field_0xc0.y = 1.0f;
+        wk->field_0xc0.z = 1.0f;
+        em->r_no[2]++;
+    case 1:
+        MotionMove(em, NULL);
+        if (Em10RobotCk(em)) {
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 2:
+        MotionSetCore(em, &em->motion, EmMotion(em, 442), NULL, 0, 5, 0);
+        em->r_no[2]++;
+    case 3:
+        em->pos.x = 0.0f;
+        em->pos.y = 0.0f;
+        em->pos.z = 0.0f;
+        em->ang.x = 0.0f;
+        em->ang.y = 0.0f;
+        em->ang.z = 0.0f;
+        RotMatrix(em->field_0x10, em->ang);
+        TransMatrix(em->field_0x10, em->pos);
+        ScaleMatrix(em->field_0x10, em->sca);
+        parts = wk->field_0x2d8->getPartsPtr(0);
+        PSMTXConcat(parts->field_0x10, em->field_0x10, em->field_0x10);
+        em->motion.state |= 0x40000000;
+        MotionMove(em, NULL);
+        if (em->hp <= 0 || (((cEm*)wk->field_0x2d8)->field_0x4ac & 2)) {
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 4:
+        MotionSetCore(em, &em->motion, EmMotion(em, 443), NULL, 3, 1, 0);
+        em->hp = 0;
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[2]++;
+    case 5:
+        em->pos.x = 0.0f;
+        em->pos.y = -100.0f;
+        em->pos.z = 0.0f;
+        em->ang.x = 0.0f;
+        em->ang.y = 0.0f;
+        em->ang.z = 0.0f;
+        parts = wk->field_0x2d8->getPartsPtr(0);
+        RotMatrix(em->field_0x10, em->ang);
+        TransMatrix(em->field_0x10, em->pos);
+        ScaleMatrix(em->field_0x10, em->sca);
+        PSMTXConcat(parts->field_0x10, em->field_0x10, em->field_0x10);
+        em->motion.state |= 0x40000000;
+        MotionMove(em, NULL);
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
+
+void Em10_R1_48(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    u32 frame;
+
+    wk->flag |= 0x8000;
+    switch (em->r_no[2]) {
+    case 0:
+        frame = *(u16*)EmMotion(em, 5) & 0x3FFF;
+        frame = Rnd() % frame;
+        MotionSetCore(em, &em->motion, EmMotion(em, 5), NULL, 0xA, 5, frame);
+        em->hp = 1;
+        em->r_no[2]++;
+    case 1:
+        wk->flag |= 0x40000;
+        MotionMove(em, NULL);
+        if (em->field_0x4ac & 1) {
+            em->field_0x4ac &= ~0x1;
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 2:
+        em->r_no[2]++;
+    case 3:
+        if (MotionMove(em, NULL)) {
+            em->r_no[2] = 0;
+            break;
+        }
+        break;
+    }
+    if (Em10LostCk(em)) {
+        return;
+    }
+    Em10SetHandModel(em, 0);
+}
+
+void Em10_R1_49(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    wk->flag |= 0x8000;
+    em->atari_info.off();
+    em->dmg_info.time = 2;
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 5), NULL, 0, 5, 0);
+        em->be_flag &= ~0x2;
+        em->motion.state &= ~0x2200000;
+        em->r_no[2]++;
+    case 1:
+        MotionMove(em, NULL);
+        if (em->field_0x4ac & 1) {
+            em->field_0x4ac &= ~0x1;
+            em->be_flag |= 2;
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 2:
+        wk->timer = 0x96;
+        em->r_no[2]++;
+    case 3:
+        if (wk->timer != 0) {
+            wk->timer--;
+        } else {
+            em->field_0x188 = 0.0f;
+            em->be_flag &= ~0x2;
+            wk->flag |= 0x400000;
+        }
+        if (MotionMove(em, NULL)) {
+            em->hp = 0;
+            em->field_0x188 = 0.0f;
+            em->be_flag &= ~0x2;
+            em->motion.state |= 0x02200000;
+            wk->flag |= 0x400000;
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
 
 INCLUDE_ASM(Em10_R1_20__FP5cEm10);
 
@@ -16394,8 +17311,6 @@ INCLUDE_ASM(setNext__5cUnitP5cUnit);
 INCLUDE_ASM(isEmpty__5cUnit);
 
 INCLUDE_ASM(SetLightIgnore__11cModelStatei);
-
-INCLUDE_ASM(SPF_OFF__F9STOP_FLAG);
 
 INCLUDE_ASM(DBG_CK__F10DEBUG_FLAG);
 
