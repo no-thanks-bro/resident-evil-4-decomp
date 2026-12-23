@@ -346,3 +346,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `PlSetLockPitch` (pl_wep): the end written out in every branch, `init` with the product, a pointer to `m3r`: all worse than the parked form.
 - mc complete with its data (`libmc.h`: Sony's memory card calls). The `ff ff ff ff 0 0 0 0` in front of `mercenaries` is the white colour of `fade.h`: its `.rodata` starts at 0x3aa390.
 - `sce_com`: complete. `sce_sys` has `INCLUDE_DATA` until the header with `""` is found: `sce_com` includes `event.h`, `sce_at.h`, `sce_sys.h`, `sscrn.h`, `fade.h`, `flag_rsf.h` and does not begin with `""`, so it is none of these.
+- pl0f (the boat): `include/pl0f.h` has its work; `(x) ? 1.0f : 2.0f` after `Rnd() & 1` puts the constant behind the call; a loop pointer `p` declared once for the whole function and used by every loop gives the original's registers (PointMove, SatMove). pl0e is its older sister.
