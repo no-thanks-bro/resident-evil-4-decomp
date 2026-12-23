@@ -667,7 +667,7 @@ static void ashleyHandle(cSubChar* sub)
                 } else {
                     SceExec(SCE_TASK_ANY, (void*)bridgeEvent, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_OFF(RMF_AT_BRIDGE);
-                    sub->setRno(0, 0, 0, 0);
+                    sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
                     SubCharCtrl(SCC_MODE_FOLLOW, 0);
                 }
             } else if (RMF_CK(RMF_AT_DOOR_0)) {
@@ -676,7 +676,7 @@ static void ashleyHandle(cSubChar* sub)
                     RMF_ON(RMF_DOOR_DONE_0);
                     SceExec(SCE_TASK_ANY, (void*)door0Event, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_OFF(RMF_AT_DOOR_0);
-                    sub->setRno(0, 0, 0, 0);
+                    sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
                     SubCharCtrl(SCC_MODE_FOLLOW, 0);
                     if (RMF_CK(RMF_DOOR_DONE_1)) {
                         RSF_ON(pG->room_no, RSF_DOORS_OPEN);
@@ -694,7 +694,7 @@ static void ashleyHandle(cSubChar* sub)
                     RMF_ON(RMF_DOOR_DONE_1);
                     SceExec(SCE_TASK_ANY, (void*)door1Event, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_ON(RMF_AT_DOOR_0);
-                    sub->setRno(0, 0, 0, 0);
+                    sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
                     SubCharCtrl(SCC_MODE_FOLLOW, 0);
                     if (RMF_CK(RMF_DOOR_DONE_0)) {
                         RSF_ON(pG->room_no, RSF_DOORS_OPEN);
@@ -729,7 +729,7 @@ static void ashleyLook(cSubChar* sub)
         SndCall(8, 1, &sub->pos, sub->id, 0, NULL);
     }
     if (sub->motionMove()) {
-        sub->setRno(0, 0, 0, 0);
+        sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         pSUB->dmg_info.clear();
         pSUB->atari_info.on();
         SubCharCtrl(SCC_MODE_FOLLOW, 0);
@@ -751,7 +751,7 @@ static void ashleyPoint(cSubChar* sub)
     sub->ang.y += Muku(&sub->pos, &pos, sub->ang.y, PI / 32.0f);
     pWork->time++;
     if (sub->motionMove()) {
-        sub->setRno(0, 0, 0, 0);
+        sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         pSUB->atari_info.on();
         SubCharSetHand(0);
         SubCharCtrl(SCC_MODE_FOLLOW, 0);

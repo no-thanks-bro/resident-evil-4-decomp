@@ -2037,7 +2037,7 @@ void Em35PlDamage_00(cPlayer* pl)
     case 1:
         if (MotionMove(pl, NULL) && pG->pl_life > 0) {
             pl->atari_info.on();
-            pPL->setRno(1, 0, 10, 0);
+            pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
             break;
         }
         if (pl->motion.seq_frame > 39.7f && pl->motion.seq_frame < 40.3f) {
@@ -2477,7 +2477,7 @@ void Em35PlDamage_02(cPlayer* pl)
     case 1:
         Em35PlDamageCamera((cEm35*)pl->catch_em);
         if (MotionMove(pl, NULL) && pG->pl_life > 0) {
-            pPL->setRno(1, 0, 10, 0);
+            pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
         }
         break;
     }
@@ -4404,10 +4404,10 @@ bool Em35PlBackCk(cEm35* em)
     Vec pos;
     float ang;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 3) {
+    if (pPL->r_no[1] != PL_R1_RUN) {
         return false;
     }
     if (pG->rank < 4) {
@@ -4779,10 +4779,10 @@ bool Em35AimedCk(cEm35* em)
     Mtx mat;
     Vec pos;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 6) {
+    if (pPL->r_no[1] != PL_R1_WEAPON) {
         return false;
     }
     if (em->pl_dist > 144000000.0f) {

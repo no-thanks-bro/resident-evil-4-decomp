@@ -78,9 +78,9 @@ static void Grenade_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     }
     if (pl->lock_em != NULL) {
@@ -130,7 +130,7 @@ static void Grenade_ready01(cPlayer* pl)
     }
     pl->motionMove();
     if (pl->motion.seq_frame >= 4.0f) {
-        pl->setRno(0, 6, 1, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -140,7 +140,7 @@ static void Grenade_ready02(cPlayer* pl)
 {
     MotionMove(pl, NULL);
     if (pl->motion.seq_frame >= 4.0f) {
-        pl->setRno(0, 6, 1, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -161,7 +161,7 @@ static void Grenade_ready03(cPlayer* pl)
 {
     if (MotionMove(pl, NULL)) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     pl->ang.y += Muku(&pl->pos, &Grenade_target, pl->ang.y, PI / 8.0f);
     pl->pos.x = pl->pos.x * 0.6f + Grenade_pos.x * 0.4f;
@@ -196,12 +196,12 @@ static void Grenade_set(cPlayer* pl)
     }
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
     } else if ((joyFireTrg() || joyFireOn()) && ItemMgr.bulletNum() != 0) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
     }
 }
 
@@ -334,14 +334,14 @@ static void Grenade_fire01(cPlayer* pl)
             SndCall(1, 0, &pl->parts->world, 0, 0, NULL);
         }
         if (pl->motion.seq_frame >= 30.0f) {
-            pl->setRno(0, 6, 1, 4);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
         }
     } else if (pl->motion.seq_frame >= 15.0f) {
         pl->setRightHand(1);
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
         }
     }
 }
@@ -351,9 +351,9 @@ static void Grenade_down(cPlayer* pl)
 {
     if (dmMotCk()) {
         MotionSetCore(pl, &pl->motion, (void*)WepData(16), NULL, 3, 5, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }
@@ -381,21 +381,21 @@ static void Grenade_next(cPlayer* pl)
         pl->body->waistMove();
         pl->motionMove();
         if (pl->work0++ >= 10) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
         break;
     }
     if (Key.trg & 0x20) {
         if (pl->wep->lockNext()) {
-            pl->setRno(0, 6, 5, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_NEXT, 0);
         } else {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
     } else if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
     }
 }

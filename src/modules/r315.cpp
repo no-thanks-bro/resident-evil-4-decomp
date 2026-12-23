@@ -83,8 +83,8 @@ static void ashleyLand(cSubChar* sub)
     case 1:
     default:
         if (sub->motionMove()) {
-            sub->r_no[0] = 0;
-            sub->r_no[1] = 0;
+            sub->r_no[0] = SUB_R0_CORE;
+            sub->r_no[1] = SUB_R1_FOOTWORK;
             sub->r_no[2] = 0;
             sub->r_no[3] = 0;
             pSUB->atari_info.on();

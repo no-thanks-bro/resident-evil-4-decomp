@@ -21,6 +21,50 @@ struct PlEffRoom;
 /* An address in the data file of the player. */
 #define PlData(no) DataAdr(pG->pl_data, no)
 
+/* r_no[0] of the player: Pl_func_tbl */
+enum {
+    PL_R0_MOVE,
+    PL_R0_DAMAGE,
+    PL_R0_DIE,
+    PL_R0_SCENARIO,
+    PL_R0_EVENT = 5,
+    PL_R0_SUB_DIE
+};
+
+/* r_no[1] while he moves by himself: Pl_func_move_tbl */
+enum {
+    PL_R1_STAND,
+    PL_R1_WALK,
+    PL_R1_BACK,
+    PL_R1_RUN,
+    PL_R1_TURN,
+    PL_R1_QUICK_TURN,
+    PL_R1_WEAPON,
+    PL_R1_STEP_UP,
+    PL_R1_STEP_DOWN,
+    PL_R1_PUSH,
+    PL_R1_SPECIAL,
+    PL_R1_KNIFE,
+    PL_R1_FENCE,
+    PL_R1_FALL = 14,
+    PL_R1_BOAT,
+    PL_R1_LADDER,
+    PL_R1_SQUAT,
+    PL_R1_JUMP = 19,
+    PL_R1_CALL
+};
+
+/* r_no[2] while he has a weapon in the hand: the table of each file pl_... of a weapon */
+enum {
+    PL_WEP_READY,
+    PL_WEP_SET,
+    PL_WEP_FIRE,
+    PL_WEP_DOWN,
+    PL_WEP_RELOAD,
+    PL_WEP_NEXT,
+    PL_WEP_DROP
+};
+
 class cPlayer : public cEm {
 public:
     s32 work0;                       /* 0x4D0: 0x4D0 to 0x500: for the action he is at */

@@ -422,7 +422,7 @@ int MotionMove(cModel* model, CAMERA* camera)
                     sphere.pos.y += cam_model_height;
                     if (PSVECDistance(&pG->camera.pos, &model->pos) < g_cam_circle_dist) {
                         visible = true;
-                    } else if (pPL->r_no[0] == 0 && pPL->r_no[1] == 5) {
+                    } else if (pPL->r_no[0] == PL_R0_MOVE && pPL->r_no[1] == PL_R1_QUICK_TURN) {
                         Vec v;
                         visible = false;
                         PSMTXMultVec(pG->camera.view, &model->pos, &v);

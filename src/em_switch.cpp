@@ -21,6 +21,9 @@ static void checkAction(cEmSwitch* em);
 void openAct(cEmSwitch* em);
 void closeAct(cEmSwitch* em);
 
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_OPEN, R1_CLOSE };
+
 static void (*switch_r1_tbl[3])(cEmSwitch*) = { r1_stand, r1_open, r1_close };
 
 static void checkDamage(cEmSwitch* em)
@@ -144,7 +147,7 @@ cEmSwitch* SetEmSwitch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
     wk->barrel_time = 0;
     wk->dist = 1500.0f;
     em->setActButton(true);
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
     return em;
 }
 
@@ -189,9 +192,9 @@ static void r1_open(cEmSwitch* em)
             if (wk->mode == 2) {
                 wk->status = 0;
                 wk->open = 0;
-                em->setRno(1, 2, 0, 0);
+                em->setRno(1, R1_CLOSE, 0, 0);
             } else {
-                em->setRno(1, 0, 0, 0);
+                em->setRno(1, R1_STAND, 0, 0);
             }
         }
         break;
@@ -235,9 +238,9 @@ static void r1_close(cEmSwitch* em)
             if (wk->mode == 3) {
                 wk->status = 0;
                 wk->open = 1;
-                em->setRno(1, 1, 0, 0);
+                em->setRno(1, R1_OPEN, 0, 0);
             } else {
-                em->setRno(1, 0, 0, 0);
+                em->setRno(1, R1_STAND, 0, 0);
             }
         }
         break;
@@ -262,7 +265,7 @@ void cEmSwitch::setOpen()
     if (p->status == 2) {
         p->status = 0;
         p->open = 1;
-        setRno(1, 1, 0, 0);
+        setRno(1, R1_OPEN, 0, 0);
         if (p->connect) {
             p->connect->setOpen();
         }
@@ -276,7 +279,7 @@ void cEmSwitch::setClose()
     if (p->status == 1 && p->mode != 1) {
         p->status = 0;
         p->open = 0;
-        setRno(1, 2, 0, 0);
+        setRno(1, R1_CLOSE, 0, 0);
         if (p->connect) {
             p->connect->setClose();
         }

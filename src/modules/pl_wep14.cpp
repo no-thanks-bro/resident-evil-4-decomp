@@ -88,16 +88,16 @@ static void Mine_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
             pl->wep->obj->setMode(4);
         }
         wep14changeRightHand(pl, WepData(9));
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
         wep14changeRightHand(pl, WepData(9));
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     } else if (pl->lock_em != NULL) {
         CamCtrlShoulderSetAim(pl->lock_em->pos);
@@ -156,7 +156,7 @@ static void Mine_ready01(cPlayer* pl)
     pl->waist->set(0.0f, 0.4f);
     if (pl->motionMove()) {
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
 }
 
@@ -164,7 +164,7 @@ static void Mine_ready02(cPlayer* pl)
 {
     if (pl->motionMove()) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -175,7 +175,7 @@ static void Mine_ready03(cPlayer* pl)
 {
     if (pl->motionMove()) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     pl->ang.y += Muku(&pl->pos, &wall_target, pl->ang.y, PI / 8);
     pl->pos.x = pl->pos.x * 0.6f + wall_pos.x * 0.4f;
@@ -211,30 +211,30 @@ static void Mine_set(cPlayer* pl)
     }
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
         return;
     }
     if (joyFireTrg()) {
         if (pl->wep->obj->bulletNum()) {
-            pl->setRno(0, 6, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
             return;
         }
         if (pl->wep->obj->reloadable()) {
             pl->wep->reload_flag |= 1;
-            pl->setRno(0, 6, 4, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
             pl->work0 = 0;
             return;
         }
         SndCall(2, 3, &pl->getPartsPtr(4)->world, 0, 0, NULL);
     } else if (joyFireOn() && pl->wep->obj->bulletNum()) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
         return;
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     }
 }
@@ -322,7 +322,7 @@ static void Mine_fire01(cPlayer* pl)
     }
     pl->motionMove();
     if (pl->motion.seq_frame >= pl->motion.seq_max_frame - 1 || (pl->motion.seq_frame >= 31.0f && !joyKamae())) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
 }
 
@@ -336,9 +336,9 @@ static void Mine_down(cPlayer* pl)
     }
     if (dmMotCk()) {
         pl->cModel::motionSet(WepData(21), 7, 0, 1, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }
@@ -378,9 +378,9 @@ static void Mine_reload(cPlayer* pl)
                 CameraMove();
                 pl->pl_flag |= 0x10;
             }
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         } else if (PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.seq_frame && !joyKamae()) {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
         break;
     }

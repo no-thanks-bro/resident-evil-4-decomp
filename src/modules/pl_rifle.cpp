@@ -48,7 +48,7 @@ static const float RifleWaitTbl[][5] = {
 /* Back to the state for a kneeling player, with the weapon in the hands. */
 inline void Rifle_kneel(cPlayer* pl)
 {
-    pl->setRno(0, 0x11, 0, 0);
+    pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
     pl->wep->obj->setDisp(1, true);
 }
 
@@ -82,7 +82,7 @@ static void Rifle_ready(cPlayer* pl)
         if (pl->pl_flag & 0x40) {
             Rifle_kneel(pl);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     } else {
         if (pl->lock_em != NULL) {
@@ -97,7 +97,7 @@ static void Rifle_ready(cPlayer* pl)
         }
         if (pl->keyReload() && pl->wep->obj->reloadable()) {
             pl->wep->reload_flag |= 1;
-            pl->setRno(0, 6, 4, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
             pl->wep->obj->setDisp(1, true);
             pl->work0 = 1;
         }
@@ -126,7 +126,7 @@ static void Rifle_ready01(cPlayer* pl)
         pl->wep->turn -= turn;
     }
     if (pl->motionMove()) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         pl->work4 = 10;
     }
     pl->waist->set(0.0f, 0.4f);
@@ -155,7 +155,7 @@ static void Rifle_set(cPlayer* pl)
             Rifle_kneel(pl);
             pl->work0 = 0;
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
             pl->work0 = 0;
         }
 
@@ -165,13 +165,13 @@ static void Rifle_set(cPlayer* pl)
         return;
     }
     if (joyFireOn() && pl->work4 == 0 && pl->wep->obj->bulletNum() != 0) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
         return;
     }
     if (joyFireTrg() && pl->wep->obj->bulletNum() == 0) {
         if (pl->wep->obj->reloadable()) {
             pl->wep->reload_flag |= 1;
-            pl->setRno(0, 6, 4, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
             pl->wep->obj->setDisp(1, true);
             pl->work0 = 0;
             return;
@@ -181,7 +181,7 @@ static void Rifle_set(cPlayer* pl)
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->obj->setDisp(1, true);
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     }
 }
@@ -256,13 +256,13 @@ static void Rifle_fire01(cPlayer* pl)
     pl->work4++;
     if (pl->work4 > wait) {
         if (pG->wep_no != WEP_SNIPER || pl->wep->obj->bulletNum() == 0) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
             pl->work4 = 10;
         } else {
             pl->r_no[3] = 2;
         }
     } else if (pG->wep_no != WEP_SNIPER && pl->work4 > 10 && !joyKamae()) {
-        pl->setRno(0, 6, 3, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         pl->work0 = 0;
     }
 }
@@ -286,7 +286,7 @@ static void Rifle_fire03(cPlayer* pl)
         if (pl->pl_flag & 0x40) {
             Rifle_kneel(pl);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
             pl->work0 = 1;
         }
     } else if (pl->motionMove()) {
@@ -295,11 +295,11 @@ static void Rifle_fire03(cPlayer* pl)
             CamCtrl.loadScopeParam();
             CameraMove();
             Rifle_thermo(pl);
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         } else if (pl->pl_flag & 0x40) {
             Rifle_kneel(pl);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
             pl->work0 = 1;
         }
     }
@@ -325,9 +325,9 @@ static void Rifle_down(cPlayer* pl)
             wep->setMode(0);
         }
         mot3.move(m3r.now);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }
@@ -366,10 +366,10 @@ static void Rifle_reload(cPlayer* pl)
 
             if (PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.frame) {
                 if (pl->pl_flag & 0x40) {
-                    pl->setRno(0, 0x11, 0, 0);
+                    pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
                     wep->obj->setDisp(1, true);
                 } else {
-                    pl->setRno(0, 6, 3, 0);
+                    pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
                     pl->work0 = 1;
                 }
             }
@@ -380,7 +380,7 @@ static void Rifle_reload(cPlayer* pl)
             Rifle_thermo(pl);
             SndCall(2, 9, &pl->parts->world, 0, 0, NULL);
             pl->work1 = 1;
-            pl->setRno(0, 6, 1, 2);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 2);
             pl->work4 = 10;
         }
         MotionMove(pl, NULL);
@@ -403,15 +403,15 @@ static void Rifle_next(cPlayer* pl)
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
         if (pl->work0++ >= 10) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
         break;
     }
     if (Key.trg & 0x20) {
         if (pl->wep->lockNext()) {
-            pl->setRno(0, 6, 5, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_NEXT, 0);
         } else {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
         return;
     }
@@ -419,7 +419,7 @@ static void Rifle_next(cPlayer* pl)
         if (pl->pl_flag & 0x40) {
             Rifle_kneel(pl);
         } else {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
     }
     CameraMove();

@@ -1886,7 +1886,7 @@ void PlSetDamage(int kind, int damage, u32 flag)
             if (kind != 7) {
                 pG->pl_life = 0;
                 pPL->dmg_info.time = 0x80;
-                pPL->setRno(2, 0, 0, 0);
+                pPL->setRno(PL_R0_DIE, 0, 0, 0);
                 return;
             }
         }

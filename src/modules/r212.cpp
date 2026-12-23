@@ -584,8 +584,8 @@ static void ashleyCall(cSubChar* sub)
             if (pG->sub_costume == 2) {
                 pSUB->dmg_info.clear();
             }
-            sub->r_no[0] = 0;
-            sub->r_no[1] = 0;
+            sub->r_no[0] = SUB_R0_CORE;
+            sub->r_no[1] = SUB_R1_FOOTWORK;
             sub->r_no[2] = 0;
             sub->r_no[3] = 0;
         }

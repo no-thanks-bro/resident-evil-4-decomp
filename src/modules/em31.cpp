@@ -3782,7 +3782,7 @@ static void Em31PlDamage(cPlayer* pl)
         if (MotionMove(pl, NULL) || end == 1) {
             if (pG->pl_life > 0) {
                 pl->atari_info.on();
-                pPL->setRno(1, 0, 10, 0);
+                pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
             }
         }
         break;

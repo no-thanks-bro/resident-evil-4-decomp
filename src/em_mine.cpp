@@ -46,7 +46,25 @@ static void r1_fall(cEmMine* em);
 static void r1_lost(cEmMine* em);
 static int checkHitEm(cEmMine* em);
 
+/* r_no[0]: what it does */
+enum { R0_INIT, R0_MOVE };
+
 static void (*mine_r0_tbl[4])(cEmMine*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum {
+    R1_FLY,
+    R1_FLY_ARROW,
+    R1_STICK,
+    R1_WATER,
+    R1_PARENT,
+    R1_BOMB_WAIT,
+    R1_BOMB,
+    R1_FALL,
+    R1_LOST,
+    R1_BOMB_WAIT_ARROW,
+    R1_BOMB_ARROW
+};
+
 static void (*mine_r1_tbl[12])(cEmMine*) = {
     r1_fly, r1_flyArrow, r1_stick, r1_water, r1_parent, r1_bombWait,
     r1_bomb, r1_fall, r1_lost, r1_bombWaitArrow, r1_bombArrow,
@@ -146,9 +164,9 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
     }
     if (type == cEmMine::TYPE_ARROW || type == cEmMine::TYPE_BOMB_ARROW) {
         em->hp = 0;
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_FLY_ARROW, 0, 0);
     } else {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_FLY, 0, 0);
     }
     r0_move(em);
     return em;
@@ -183,7 +201,7 @@ void cEmMine::move()
 
 static void r0_init(cEmMine* em)
 {
-    em->setRno(1, 8, 0, 0);
+    em->setRno(1, R1_LOST, 0, 0);
 }
 
 static void r0_move(cEmMine* em)
@@ -251,16 +269,16 @@ static void r1_fly(cEmMine* em)
                 wk->se_no = 0x17;
                 wk->hit_wall = 0;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
-                em->r_no[0] = 1;
-                em->r_no[1] = 3;
+                em->r_no[0] = R0_MOVE;
+                em->r_no[1] = R1_WATER;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
             } else {
                 wk->se_type = 1;
                 wk->se_no = 0x14;
                 SndCall(2, 0x14, &em->pos, 0, 0, em);
-                em->r_no[0] = 1;
-                em->r_no[1] = 2;
+                em->r_no[0] = R0_MOVE;
+                em->r_no[1] = R1_STICK;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
             }
@@ -293,8 +311,8 @@ static void r1_fly(cEmMine* em)
             EffectEspDelete(0, wk->esp_no, em, NULL);
             EffectEspgenDelete(0, wk->esp_no, em);
             EffectEfmDelete(0, wk->esp_no, em);
-            em->r_no[0] = 1;
-            em->r_no[1] = 3;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_WATER;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         } else {
@@ -302,8 +320,8 @@ static void r1_fly(cEmMine* em)
             wk->est_no = 0x36;
             wk->se_type = 1;
             wk->se_no = 0x14;
-            em->r_no[0] = 1;
-            em->r_no[1] = 2;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_STICK;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             SndCall(2, 0x14, &em->pos, 0, 0, em);
@@ -338,8 +356,8 @@ static void r1_fly(cEmMine* em)
             EffectEspDelete(0, wk->esp_no, em, NULL);
             EffectEspgenDelete(0, wk->esp_no, em);
             EffectEfmDelete(0, wk->esp_no, em);
-            em->r_no[0] = 1;
-            em->r_no[1] = 3;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_WATER;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         } else {
@@ -435,8 +453,8 @@ static void r1_flyArrow(cEmMine* em)
                 if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                     em->setBomb();
                 } else {
-                    em->r_no[0] = 1;
-                    em->r_no[1] = 2;
+                    em->r_no[0] = R0_MOVE;
+                    em->r_no[1] = R1_STICK;
                     em->r_no[2] = 0;
                     em->r_no[3] = 0;
                 }
@@ -482,8 +500,8 @@ static void r1_flyArrow(cEmMine* em)
             if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setBomb();
             } else {
-                em->r_no[0] = 1;
-                em->r_no[1] = 2;
+                em->r_no[0] = R0_MOVE;
+                em->r_no[1] = R1_STICK;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
             }
@@ -1178,14 +1196,14 @@ void cEmMine::setParent(cEm* em, u32 parts_no)
 
     p->parent = em;
     p->parent_parts = parts_no;
-    setRno(1, 4, 0, 0);
+    setRno(1, R1_PARENT, 0, 0);
 }
 
 void cEmMine::setLost()
 {
     be_flag &= ~BE_TRANS;
     hp = 0;
-    setRno(1, 8, 0, 0);
+    setRno(1, R1_LOST, 0, 0);
 }
 
 void cEmMine::setBomb()
@@ -1195,7 +1213,7 @@ void cEmMine::setBomb()
 
     hp = 0;
     if (type != TYPE_BOMB_ARROW && p->hit_wall) {
-        setRno(1, 5, 0, 0);
+        setRno(1, R1_BOMB_WAIT, 0, 0);
         return;
     }
     setWallEffect(this);
@@ -1221,8 +1239,8 @@ void cEmMine::setBomb()
     pG->sound_kind = 1;
     setLost();
     if (type == TYPE_BOMB_ARROW) {
-        r_no[0] = 1;
-        r_no[1] = 10;
+        r_no[0] = R0_MOVE;
+        r_no[1] = R1_BOMB_ARROW;
         r_no[2] = 0;
         r_no[3] = 0;
     } else {
@@ -1251,7 +1269,7 @@ void cEmMine::setFall()
     pos.y = mat[3][1];
     pos.z = mat[3][2];
     Matrix2AxisAngle(mat, ang);
-    setRno(1, 7, 0, 0);
+    setRno(1, R1_FALL, 0, 0);
 }
 
 /* 1: it has hit somebody on its way and sticks to him */

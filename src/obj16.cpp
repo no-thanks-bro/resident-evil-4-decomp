@@ -31,6 +31,9 @@ static void Obj16_PlKill(cObj16* obj);
 static void Obj16_NeckMove(cObj16* obj);
 static void Obj16_PlDamage(cPlayer* pl);
 
+/* r_no[1]: what it does */
+enum { OBJ16_WAIT, OBJ16_NORMAL, OBJ16_ATK, OBJ16_CRITICAL, OBJ16_DAMAGE, OBJ16_LOST_JPN };
+
 static void (*Obj16_move_tbl[])(cObj16*) = {
     Obj16_Wait,
     Obj16_Normal,
@@ -147,7 +150,7 @@ cObj* SetObj16(u32 model, u32 tpl, cEm* em, cEm* parent, u32 parts_no, u32 type,
     wk->field_0x76 = 60;
     Obj16_MatCalc(obj);
     wk->field_0x28 = 0;
-    obj->setRno(1, 0, 0, 0);
+    obj->setRno(1, OBJ16_WAIT, 0, 0);
     if (obj->type == 3 || obj->type == 13) {
         obj->motion.state |= 0x80000;
     }
@@ -590,7 +593,7 @@ static void Obj16_Atk(cObj16* obj)
         obj->r_no[2]++;
     case 3:
         if (MotionMove(obj, NULL)) {
-            obj->setRno(1, 1, 0, 0);
+            obj->setRno(1, OBJ16_NORMAL, 0, 0);
         } else {
             if (wk->timer) {
                 if (--wk->timer == 0) {
@@ -699,7 +702,7 @@ static void Obj16_Critical(cObj16* obj)
     }
     case 3:
         if (MotionMove(obj, NULL)) {
-            obj->setRno(1, 1, 0, 0);
+            obj->setRno(1, OBJ16_NORMAL, 0, 0);
         } else {
             if (wk->timer) {
                 wk->timer--;
@@ -789,9 +792,9 @@ static void Obj16_Damage(cObj16* obj)
                 SndStop(wk->voice, 0);
             }
             if (wk->parent && wk->parent->hp > 0 && Rnd() % 10 >= 6 && obj->type == 2) {
-                obj->setRno(1, 2, 0, 0);
+                obj->setRno(1, OBJ16_ATK, 0, 0);
             } else {
-                obj->setRno(1, 1, 0, 0);
+                obj->setRno(1, OBJ16_NORMAL, 0, 0);
             }
         }
         break;
@@ -870,7 +873,7 @@ void cObj16::clearLostJpn()
 {
     wk.flag |= 2;
     r_no[0] = 1;
-    r_no[1] = 5;
+    r_no[1] = OBJ16_LOST_JPN;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -910,7 +913,7 @@ void cObj16::setMotData(u32 mot0, u32 mot1, u32 mot2, u32 mot3, u32 mot4, u32 mo
         EstSet(this, -1, NULL, NULL, 0x31, 0x1A, 0, w->eff_id, this, NULL);
         EstSet(this, -1, NULL, NULL, 0x31, 0xF, 0, w->eff_id2, this, NULL);
     }
-    setRno(1, 1, 1, 0);
+    setRno(1, OBJ16_NORMAL, 1, 0);
 }
 
 void cObj16::setPlDmgMot(u32 mot, u32 seq)
@@ -925,7 +928,7 @@ void cObj16::setAtk(u8 side)
 {
     wk.atk_hit = 0;
     r_no[0] = 1;
-    r_no[1] = 2;
+    r_no[1] = OBJ16_ATK;
     r_no[2] = 0;
     r_no[3] = side;
 }
@@ -934,7 +937,7 @@ void cObj16::setCritical()
 {
     wk.atk_hit = 0;
     r_no[0] = 1;
-    r_no[1] = 3;
+    r_no[1] = OBJ16_CRITICAL;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -942,7 +945,7 @@ void cObj16::setCritical()
 void cObj16::setDamage()
 {
     r_no[0] = 1;
-    r_no[1] = 4;
+    r_no[1] = OBJ16_DAMAGE;
     r_no[2] = 0;
     r_no[3] = 0;
 }

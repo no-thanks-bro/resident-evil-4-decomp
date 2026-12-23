@@ -3004,7 +3004,7 @@ static void Em32_R1_19(cEm32* em)
             break;
         }
         if (wk->timer >= 45) {
-            if (pPL->r_no[0] == 0 && (pPL->r_no[1] == 1 || pPL->r_no[1] == 2 || pPL->r_no[1] == 3)) {
+            if (pPL->r_no[0] == PL_R0_MOVE && (pPL->r_no[1] == PL_R1_WALK || pPL->r_no[1] == PL_R1_BACK || pPL->r_no[1] == PL_R1_RUN)) {
                 if (wk->timer) {
                     wk->timer--;
                 }

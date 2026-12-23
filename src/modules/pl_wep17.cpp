@@ -116,15 +116,15 @@ static void Vp70_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
             pl->wep->obj->atari_info.offOba();
         }
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     } else if (pl->lock_em != NULL) {
         CamCtrlShoulderSetAim(pl->lock_em->pos);
@@ -277,7 +277,7 @@ static void Vp70_ready01(cPlayer* pl)
     }
     MotionMove(pl, NULL);
     if (pl->motion.seq_frame >= 4.0f) {
-        pl->setRno(0, 6, 1, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -287,7 +287,7 @@ static void Vp70_ready02(cPlayer* pl)
 {
     MotionMove(pl, NULL);
     if (pl->motion.seq_frame >= 4.0f) {
-        pl->setRno(0, 6, 1, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -297,7 +297,7 @@ static void Vp70_ready03(cPlayer* pl)
 {
     if (MotionMove(pl, NULL)) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     pl->ang.y += Muku(&pl->pos, &wall_target, pl->ang.y, PI / 8);
     pl->pos.x = pl->pos.x * 0.6f + wall_pos.x * 0.4f;
@@ -335,27 +335,27 @@ static void Vp70_set(cPlayer* pl)
             Vp70_down(pl);
             return;
         }
-        pl->setRno(0, 0x11, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
     }
     if (joyFireTrg()) {
         if (pl->wep->obj->bulletNum() != 0) {
-            pl->setRno(0, 6, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
             return;
         }
         if (pl->wep->obj->reloadable()) {
             pl->wep->reload_flag |= 1;
-            pl->setRno(0, 6, 4, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
             pl->work0 = 0;
             return;
         }
         SndCall(2, 0x17, &pl->getPartsPtr(4)->world, 0, 0, NULL);
     } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
         return;
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     }
 }
@@ -484,7 +484,7 @@ static void Vp70_fire01(cPlayer* pl)
     if (MotionCheckCrossFrame(&pl->motion, 5.0f)) {
         pl->work4 = 0;
         pl->wep->obj->atari_info.onOba();
-        pl->setRno(0, 6, 1, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
     }
 }
 
@@ -503,9 +503,9 @@ static void Vp70_down(cPlayer* pl)
             start = 7;
         }
         MotionSetCore(pl, &pl->motion, (void*)WepData(21), NULL, frame, 5, start);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }
@@ -560,16 +560,16 @@ static void Vp70_reload(cPlayer* pl)
     case 1:
         if (!joyKamae() && PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.frame) {
             if (pl->pl_flag & 0x40) {
-                pl->setRno(0, 0x11, 0, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
             } else {
                 Vp70_down(pl);
                 pl->r_no[3] = 1;
             }
         } else if (MotionMove(pl, NULL)) {
             if (joyKamae()) {
-                pl->setRno(0, 6, 1, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
             } else if (pl->pl_flag & 0x40) {
-                pl->setRno(0, 0x11, 0, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
             } else {
                 Vp70_down(pl);
             }

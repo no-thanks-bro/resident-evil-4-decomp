@@ -3196,7 +3196,7 @@ static void Em2bPlYaguraFall(cPlayer* pl)
         if (MotionMove(pl, NULL)) {
             if (pG->pl_life > 0) {
                 pl->atari_info.on();
-                pPL->setRno(1, 0, 10, 0);
+                pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
             }
         }
         break;
@@ -3865,7 +3865,7 @@ static void Em2bPlClimb(cPlayer* pl)
                 }
                 pl->wep->setTrans(1, 0);
                 pl->atari_info.on();
-                pPL->setRno(1, 0, 10, 0);
+                pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
             }
             break;
         }
@@ -4497,7 +4497,7 @@ static void Em2bPlDamage_00(cPlayer* pl)
         if (MotionMove(pl, NULL) || (pl->motion.seq_frame > 49.7f && pl->motion.seq_frame < 50.3f)) {
             if (pG->pl_life > 0) {
                 pl->atari_info.on();
-                pPL->setRno(1, 0, 10, 0);
+                pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
             }
         }
         break;
@@ -4556,7 +4556,7 @@ static void Em2bPlDamage_02(cPlayer* pl)
         if (MotionMove(pl, NULL)) {
             if (pG->pl_life > 0) {
                 pl->atari_info.on();
-                pPL->setRno(1, 0, 10, 0);
+                pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
             }
         }
         break;
@@ -6167,10 +6167,10 @@ static int Em2bBehindCk(cEm2b* em)
     Mtx m;
     Vec pos;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return 0;
     }
-    if (pPL->r_no[1] != 3) {
+    if (pPL->r_no[1] != PL_R1_RUN) {
         return 0;
     }
     if (pG->rank < 4) {

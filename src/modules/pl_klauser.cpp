@@ -165,7 +165,7 @@ int cPlKlauser::checkXbutton()
 {
     if ((Key.trg & 0x200) && !STA_CK(STATUS_FLAG_68) && parasite_time == 0) {
         special_func = (s32)Klauser_transform;
-        setRno(0, 10, 0, 0);
+        setRno(PL_R0_MOVE, PL_R1_SPECIAL, 0, 0);
         return 1;
     }
     return 0;
@@ -406,7 +406,7 @@ static void Klauser_transform(cPlayer* pl)
             EffectEspgenDelete(0, 0x3f, pl);
             EffectEfmDelete(0, 0x3f, pl);
             klauser->parasite_time = 1350;
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     case 30:
@@ -421,7 +421,7 @@ static void Klauser_transform(cPlayer* pl)
         pl->r_no[2] = 31;
     case 31:
         if (pl->motionMove()) {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     }

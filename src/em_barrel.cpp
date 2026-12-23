@@ -35,7 +35,13 @@ static void setAt(cEmBarrel* em);
 static int hitPlayer(cEmBarrel* em);
 static void hitGanado(cEmBarrel* em);
 
+/* r_no[0]: what it does */
+enum { R0_INIT, R0_MOVE };
+
 static void (*barrel_r0_tbl[4])(cEmBarrel*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_BROKEN, R1_ROLL };
+
 static void (*barrel_r1_tbl[3])(cEmBarrel*) = { r1_stand, r1_broken, r1_roll };
 
 cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
@@ -93,10 +99,10 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
     }
     if (em->hp <= 0) {
         em->clearStatus(EM_STATUS_5);
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
     } else {
         em->setStatus(EM_STATUS_5);
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
     }
     setAt(em);
     return em;
@@ -137,8 +143,8 @@ int SetR227Barrel(tagVec* pos, tagVec* ang)
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~BE_FOOT_SHADOW;
     wk->flag = 0;
-    em->r_no[0] = 1;
-    em->r_no[1] = 2;
+    em->r_no[0] = R0_MOVE;
+    em->r_no[1] = R1_ROLL;
     em->r_no[2] = 0;
     em->r_no[3] = 0;
     return (int)em;
@@ -374,7 +380,7 @@ static void breakBarrel(cEmBarrel* em, int)
             SndCall(6, 3, &em->pos, 0, 0, em);
         }
     }
-    em->setRno(1, 1, 0, 0);
+    em->setRno(1, R1_BROKEN, 0, 0);
 }
 
 void cEmBarrel::move()
@@ -403,7 +409,7 @@ void cEmBarrel::move()
 
 static void r0_init(cEmBarrel* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmBarrel* em)
@@ -467,7 +473,7 @@ static void r1_roll(cEmBarrel* em)
             em->pos.y = em->mat[3][1];
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_BROKEN, 0, 0);
             return;
         }
         em->atari_info.off();

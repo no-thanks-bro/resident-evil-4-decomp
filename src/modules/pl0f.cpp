@@ -457,10 +457,10 @@ static void Pl0f_R1_01(cPl0f* em)
     em->partsMatCalc();
     em->partsWorldCalc();
     if (wk->boss && (wk->boss->em_flag & 0x10) && SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
-        pPL->setRno(0, 15, 7, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 7, 0);
         RNO_SET(em, 1, 7);
     } else if (Pl0fHitCk(em)) {
-        pPL->setRno(0, 15, 7, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 7, 0);
         RNO_SET(em, 1, 3);
     }
 }
@@ -476,7 +476,7 @@ static void Pl0f_R1_02(cPl0f* em)
     pl->wep->setTrans(false, 0);
     pl->boat = em;
     BoatMoveFunc = PlBoatMove;
-    pPL->setRno(0, 15, 2, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
     wk->flag |= 1;
     wk->engine_se = SndCall(8, 0x11, &em->pos, 15, 0, NULL);
     if (pSUB) {
@@ -514,7 +514,7 @@ static void Pl0f_R1_06(cPl0f* em)
     case 1:
         if (wk->boss && (wk->boss->em_flag & 0x10) &&
             SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
-            pPL->setRno(0, 15, 7, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 7, 0);
             RNO_SET(em, 1, 7);
             break;
         }
@@ -524,7 +524,7 @@ static void Pl0f_R1_06(cPl0f* em)
         }
         if (wk->boss && Pl0fHitCk(em)) {
             if (wk->speed > 200.0f || (wk->boss->em_flag & 4)) {
-                pPL->setRno(0, 15, 5, 0);
+                pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 5, 0);
                 cPlayer* pl = pPL;
                 if (pl->spear) {
                     pl->spear->setLost();
@@ -533,7 +533,7 @@ static void Pl0f_R1_06(cPl0f* em)
                 RNO_SET(em, 1, 4);
                 wk->towed = 1;
             } else {
-                pPL->setRno(0, 15, 7, 0);
+                pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 7, 0);
                 RNO_SET(em, 1, 7);
             }
         }
@@ -563,10 +563,10 @@ static void Pl0f_R1_03(cPl0f* em)
     em->partsMatCalc();
     em->partsWorldCalc();
     if (wk->boss && (wk->boss->em_flag & 0x10) && SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
-        pPL->setRno(0, 15, 7, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 7, 0);
         RNO_SET(em, 1, 7);
     } else if (Pl0fHitCk(em)) {
-        pPL->setRno(0, 15, 7, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 7, 0);
         RNO_SET(em, 1, 3);
     }
 }
@@ -681,7 +681,7 @@ static void Pl0f_R1_08(cPl0f* em)
     case 0:
         pl->boat = em;
         BoatMoveFunc = PlBoatMove;
-        pPL->setRno(0, 15, 13, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 13, 0);
         if (pSUB) {
             SetSubDamage(em, SubBoat_08);
         }
@@ -713,7 +713,7 @@ static void Pl0f_R1_08(cPl0f* em)
         p->work_vec.x = -500.0f;
         p->work_vec.y = -2280.0f;
         p->work_vec.z = -16870.0f;
-        p->setRno(0, 15, 1, 0);
+        p->setRno(PL_R0_MOVE, PL_R1_BOAT, 1, 0);
         RNO_SET(em, 1, 0);
         em->wk.flag &= ~1;
         SndStop(em->wk.engine_se, 0);
@@ -743,7 +743,7 @@ static void Pl0f_R1_0A(cPl0f* em)
     case 0:
         pl->boat = em;
         BoatMoveFunc = PlBoatMove;
-        pPL->setRno(0, 15, 15, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 15, 0);
         if (pSUB) {
             SetSubDamage(em, SubBoat_0A);
         }
@@ -775,7 +775,7 @@ static void Pl0f_R1_0A(cPl0f* em)
         p->work_vec.x = 38250.0f;
         p->work_vec.y = -15000.0f;
         p->work_vec.z = 52360.0f;
-        p->setRno(0, 15, 1, 0);
+        p->setRno(PL_R0_MOVE, PL_R1_BOAT, 1, 0);
         RNO_SET(em, 1, 0);
         em->wk.flag &= ~1;
         SndStop(em->wk.engine_se, 0);
@@ -805,7 +805,7 @@ static void Pl0f_R1_0C(cPl0f* em)
     case 0:
         pl->boat = em;
         BoatMoveFunc = PlBoatMove;
-        pPL->setRno(0, 15, 17, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 17, 0);
         if (pSUB) {
             SetSubDamage(em, SubBoat_0C);
         }
@@ -837,7 +837,7 @@ static void Pl0f_R1_0C(cPl0f* em)
         p->work_vec.x = -46610.0f;
         p->work_vec.y = -15000.0f;
         p->work_vec.z = 39280.0f;
-        p->setRno(0, 15, 1, 0);
+        p->setRno(PL_R0_MOVE, PL_R1_BOAT, 1, 0);
         RNO_SET(em, 1, 0);
         em->wk.flag &= ~1;
         SndStop(em->wk.engine_se, 0);
@@ -942,7 +942,7 @@ static void Pl0fPointMove(cPl0f* em)
     }
     cPlayer* pl = pPL;
     cParts* tiller = em->getPartsPtr(1);
-    if (pPL->r_no[0] == 0 && pPL->r_no[1] == 15 && pPL->r_no[2] == 2) {
+    if (pPL->r_no[0] == PL_R0_MOVE && pPL->r_no[1] == PL_R1_BOAT && pPL->r_no[2] == 2) {
         tiller->ang.y = pl->mot_blend * (1.0f / 255.0f) * (-PI / 6.0f);
     } else {
         tiller->ang.y *= 0.9f;
@@ -1564,7 +1564,7 @@ static void Pl0fActRide(cPl0f* em)
     pPL->boat = em;
     BoatMoveFunc = PlBoatMove;
     pPL->dmg_info.time = 30;
-    pPL->setRno(0, 15, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 0, 0);
     RNO_SET(em, 1, 1);
     if (pSUB) {
         pSUB->dmg_info.time = 30;
@@ -1576,7 +1576,7 @@ static void Pl0fActRide1(cPl0f* em)
 {
     pPL->boat = em;
     BoatMoveFunc = PlBoatMove;
-    pPL->setRno(0, 15, 14, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 14, 0);
     RNO_SET(em, 1, 9);
     if (pSUB) {
         SetSubDamage(em, SubBoatRide);
@@ -1587,7 +1587,7 @@ static void Pl0fActRide2(cPl0f* em)
 {
     pPL->boat = em;
     BoatMoveFunc = PlBoatMove;
-    pPL->setRno(0, 15, 16, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 16, 0);
     RNO_SET(em, 1, 11);
     if (pSUB) {
         SetSubDamage(em, SubBoatRide);
@@ -1598,7 +1598,7 @@ static void Pl0fActRide4(cPl0f* em)
 {
     pPL->boat = em;
     BoatMoveFunc = PlBoatMove;
-    pPL->setRno(0, 15, 18, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 18, 0);
     RNO_SET(em, 1, 13);
     if (pSUB) {
         SetSubDamage(em, SubBoatRide);
@@ -1612,7 +1612,7 @@ static void Pl0fActLand(cPl0f* em)
 
     pl->work_f = wk->land_ang;
     pl->work_vec = wk->land_pos;
-    pl->setRno(0, 15, 1, 0);
+    pl->setRno(PL_R0_MOVE, PL_R1_BOAT, 1, 0);
     RNO_SET(em, 1, 0);
     wk->flag &= ~1;
     SndStop(wk->engine_se, 0);
@@ -1836,7 +1836,7 @@ static void PlBoat_00(cPlayer* pl)
             v = boat->pos;
             v.y += 500.0f;
             wk->engine_se = SndCall(8, 0x11, &v, 15, 0, NULL);
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         }
         break;
     }
@@ -1934,7 +1934,7 @@ static void PlBoat_02(cPlayer* pl)
         PlBoatPosSet(pl);
         MotionMove(pl, NULL);
         if (Key.on & 0x10) {
-            pPL->setRno(0, 15, 3, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 3, 0);
         }
         break;
     }
@@ -1945,7 +1945,7 @@ static void PlBoat_02(cPlayer* pl)
         Pl0fCamMove(PL_BOAT(pl), 0);
     }
     if (boss && (boss->em_flag & 0x20)) {
-        pPL->setRno(0, 15, 10, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 10, 0);
     } else if (boss == NULL) {
         Pl0fLandCk(boat);
     }
@@ -2035,7 +2035,7 @@ static void PlBoat_03(cPlayer* pl)
                 pl->spear = NULL;
             }
             pl->mot_blend = 0.0f;
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
             break;
         }
         if (boss && (boss->em_flag & 0x20)) {
@@ -2044,7 +2044,7 @@ static void PlBoat_03(cPlayer* pl)
                 pl->spear = NULL;
             }
             pl->mot_blend = 0.0f;
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         }
         break;
     case 2:
@@ -2062,7 +2062,7 @@ static void PlBoat_03(cPlayer* pl)
         if ((boss && (boss->em_flag & 0x20)) || !(Key.on & 0x10)) {
             pl->r_no[3]++;
         } else if (Key.trg & 0x80) {
-            pPL->setRno(0, 15, 4, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 4, 0);
         }
         break;
     case 4:
@@ -2079,7 +2079,7 @@ static void PlBoat_03(cPlayer* pl)
         }
         if (MotionMove(pl, NULL)) {
             pl->mot_blend = 0.0f;
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         }
         break;
     }
@@ -2107,7 +2107,7 @@ static void PlBoat_04(cPlayer* pl)
         PlBoatMotionSet(pl, EmMotion(pl, 17), EmMotion(pl, 18), EmMotion(pl, 16), NULL, NULL, NULL);
         PlBoatPosSet(pl);
         if (MotionMove(pl, NULL)) {
-            pPL->setRno(0, 15, 3, 2);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 3, 2);
         } else {
             if (FRAME_CK(pl->motion, 12.0f)) {
                 PlBoatSpearThrow(pl);
@@ -2119,9 +2119,9 @@ static void PlBoat_04(cPlayer* pl)
             if (pl->work0 > 20 && !(Key.on & 0x10)) {
                 if (pl->work0 > 30 && pl->work0 < 50) {
                     pl->mot_blend = 0.0f;
-                    pPL->setRno(0, 15, 2, 0);
+                    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
                 } else {
-                    pPL->setRno(0, 15, 3, 4);
+                    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 3, 4);
                 }
             }
         }
@@ -2175,7 +2175,7 @@ static void PlBoat_0A(cPlayer* pl)
         if (boss && !(boss->em_flag & 0x20)) {
             pl->r_no[3]++;
         } else if (Key.trg & 0x80) {
-            pPL->setRno(0, 15, 11, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 11, 0);
         }
         break;
     case 4:
@@ -2191,7 +2191,7 @@ static void PlBoat_0A(cPlayer* pl)
             }
         }
         if (MotionMove(pl, NULL)) {
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         }
         break;
     }
@@ -2220,7 +2220,7 @@ static void PlBoat_0B(cPlayer* pl)
         PlBoatMotionSet(pl, EmMotion(pl, 17), EmMotion(pl, 18), EmMotion(pl, 16), NULL, NULL, NULL);
         PlBoatPosSet(pl);
         if (MotionMove(pl, NULL)) {
-            pPL->setRno(0, 15, 10, 2);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 10, 2);
         } else {
             if (FRAME_CK(pl->motion, 12.0f)) {
                 PlBoatSpearThrow(pl);
@@ -2268,7 +2268,7 @@ static void PlBoat_0C(cPlayer* pl)
             }
         }
         if (MotionMove(pl, NULL)) {
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         }
         break;
     }
@@ -2292,7 +2292,7 @@ static void PlBoat_07(cPlayer* pl)
     case 1:
         PlBoatPosSet(pl);
         if (MotionMove(pl, NULL)) {
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         }
         break;
     }
@@ -2367,7 +2367,7 @@ static void PlBoat_05(cPlayer* pl)
         }
         if (MotionMove(pl, NULL)) {
             if (pG->pl_life > 0) {
-                pPL->setRno(0, 15, 6, 0);
+                pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 6, 0);
             }
         }
         break;
@@ -2528,7 +2528,7 @@ static void PlBoat_06(cPlayer* pl)
     if (pl->work5) {
         pl->work5--;
     } else if (pl->boat->pl_dist < 1800.0f * 1800.0f) {
-        pPL->setRno(0, 15, 8, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 8, 0);
         RNO_SET(pl->boat, 1, 5);
     }
     if (pl->work3) {
@@ -2588,7 +2588,7 @@ static void PlBoat_08(cPlayer* pl)
             pl->body->initWepHand((u32)EmMotion(pl, 8));
             pl->setRightHand(1);
             pl->wep->setTrans(false, 0);
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         }
         break;
     }
@@ -3851,7 +3851,7 @@ void cPl0f::setBossStart(tagVec* pos, float ang)
         pPL->ang.y = ang;
         pPL->pos = em->pos;
         EffectDelete(0x35, em);
-        pPL->setRno(0, 15, 2, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
         RNO_SET(em, 1, 6);
         cPlayer* pl = pPL;
         pl->body->initWepHand((u32)EmMotion(em, 8));

@@ -21,6 +21,9 @@ static void setEat(cEmBarred* em);
 static int isNear(cEmBarred* em);
 static int isUnder(cEmBarred* em);
 
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_OPEN, R1_CLOSE, R1_BROKEN };
+
 static void (*barred_r1_tbl[4])(cEmBarred*) = { r1_stand, r1_open, r1_close, r1_broken };
 
 /* Its size, by the type. */
@@ -204,13 +207,13 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
         wk->status = 2;
         wk->open = 0;
     }
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
     if (flg && *flg & 1) {
         em->hp = 0;
         em->be_flag &= ~BE_TRANS;
         em->atari_info.off();
         em->clearStatus(EM_STATUS_5);
-        em->setRno(1, 3, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
     }
     setEat(em);
     return em;
@@ -327,12 +330,12 @@ void cEmBarred::setOpen(u8 mode)
     if (p->status == 1) {
         return;
     }
-    if (r_no[1] == 1 || r_no[1] == 3) {
+    if (r_no[1] == R1_OPEN || r_no[1] == R1_BROKEN) {
         return;
     }
     p->status = 0;
     p->open = 1;
-    setRno(1, 1, 0, mode);
+    setRno(1, R1_OPEN, 0, mode);
 }
 
 void cEmBarred::setClose(u8 mode)
@@ -342,43 +345,43 @@ void cEmBarred::setClose(u8 mode)
     if (p->status == 2) {
         return;
     }
-    if (r_no[1] == 2) {
+    if (r_no[1] == R1_CLOSE) {
         return;
     }
-    if (r_no[1] == 3) {
+    if (r_no[1] == R1_BROKEN) {
         return;
     }
     p->status = 0;
     p->open = 0;
-    setRno(1, 2, 0, mode);
+    setRno(1, R1_CLOSE, 0, mode);
 }
 
 void cEmBarred::setOpened()
 {
     EM_BARRED_WORK* p = &wk;
 
-    if (r_no[1] == 3) {
+    if (r_no[1] == R1_BROKEN) {
         return;
     }
     p->status = 1;
     p->open = 1;
     pos.y = p->base.y + 2500.0f;
     SndStop(p->se, 0);
-    setRno(1, 0, 0, 0);
+    setRno(1, R1_STAND, 0, 0);
 }
 
 void cEmBarred::setClosed()
 {
     EM_BARRED_WORK* p = &wk;
 
-    if (r_no[1] == 3) {
+    if (r_no[1] == R1_BROKEN) {
         return;
     }
     p->status = 2;
     p->open = 0;
     pos = wk.base;
     SndStop(p->se, 0);
-    setRno(1, 0, 0, 0);
+    setRno(1, R1_STAND, 0, 0);
 }
 
 void cEmBarred::setLockMode(u8 mode)
@@ -411,7 +414,7 @@ static void r1_stand(cEmBarred* em)
             if (wk->status != 1 && wk->lock == 0) {
                 wk->status = 0;
                 wk->open = 1;
-                em->setRno(1, 1, 0, 0);
+                em->setRno(1, R1_OPEN, 0, 0);
                 if (wk->pair) {
                     wk->pair->setOpen(1);
                 }
@@ -421,7 +424,7 @@ static void r1_stand(cEmBarred* em)
             if (wk->status == 1 && wk->timer > 30 && wk->lock == 0) {
                 wk->status = 0;
                 wk->open = 0;
-                em->setRno(1, 2, 0, 0);
+                em->setRno(1, R1_CLOSE, 0, 0);
                 if (wk->pair) {
                     wk->pair->setClose(1);
                 }
@@ -478,7 +481,7 @@ static void r1_open(cEmBarred* em)
             PSVECAdd(&em->pos, &v, &em->pos);
             if (SQ_DIST(&em->pos, &wk->base) > 1690000.0f) {
                 wk->status = 1;
-                em->setRno(1, 0, 0, 0);
+                em->setRno(1, R1_STAND, 0, 0);
             }
             break;
         case 8:
@@ -489,7 +492,7 @@ static void r1_open(cEmBarred* em)
             PSVECAdd(&em->pos, &v, &em->pos);
             if (SQ_DIST(&em->pos, &wk->base) > 2890000.0f) {
                 wk->status = 1;
-                em->setRno(1, 0, 0, 0);
+                em->setRno(1, R1_STAND, 0, 0);
             }
             break;
         case 9:
@@ -500,7 +503,7 @@ static void r1_open(cEmBarred* em)
             PSVECAdd(&em->pos, &v, &em->pos);
             if (SQ_DIST(&em->pos, &wk->base) > 2890000.0f) {
                 wk->status = 1;
-                em->setRno(1, 0, 0, 0);
+                em->setRno(1, R1_STAND, 0, 0);
             }
             break;
         }
@@ -522,7 +525,7 @@ static void r1_open(cEmBarred* em)
             em->pos = wk->base;
             em->pos.y = wk->base.y + wk->height;
             wk->status = 1;
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
         }
         break;
     }
@@ -593,7 +596,7 @@ static void r1_close(cEmBarred* em)
         if (isUnder(em)) {
             wk->status = 0;
             wk->open = 1;
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_OPEN, 0, 0);
             if (wk->pair) {
                 wk->pair->setOpen(1);
             }
@@ -636,7 +639,7 @@ static void r1_close(cEmBarred* em)
         } else {
             em->pos = wk->base;
             wk->status = 2;
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
         }
         break;
     }
@@ -646,7 +649,7 @@ static void r1_close(cEmBarred* em)
             if (isNear(em) && wk->status != 1) {
                 wk->status = 0;
                 wk->open = 1;
-                em->setRno(1, 1, 0, 0);
+                em->setRno(1, R1_OPEN, 0, 0);
                 if (wk->pair) {
                     wk->pair->setOpen(1);
                 }
@@ -915,7 +918,7 @@ void cEmBarred::setBreak(tagVec* from)
     EstSet(NULL, -1, &pos, &v, p->eff, 3, 0, 0, NULL, NULL);
     atari_info.off();
     hp = 0;
-    setRno(1, 3, 0, 0);
+    setRno(1, R1_BROKEN, 0, 0);
 }
 
 void cEmBarred::setNoClose()

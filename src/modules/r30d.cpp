@@ -315,7 +315,7 @@ static void ashleyTask()
     while (!(SubCharGetStatus() & 0x800000)) {
         SceSleep(1);
     }
-    pSUB->setRno(0, 0, 0, 0);
+    pSUB->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
     SubCharCtrl(SCC_MODE_WAIT, 0);
     for (int i = 0; i < 40; i++) {
         SceSleep(1);
@@ -337,7 +337,7 @@ static void ashleyTask()
         SndCall(6, 0x25, &door->pos, 0, 0, NULL);
     }
     pSUB->dmg_info.clear();
-    pSUB->setRno(0, 0, 0, 0);
+    pSUB->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
     SubCharCtrl(SCC_MODE_FOLLOW, 0);
     pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
     SceExit();
@@ -506,7 +506,7 @@ static void crankTask()
     } while (crank->active);
     CamCtrl.Comeback(0);
     pPL->endEvent(2);
-    pSUB->setRno(0, 0, 0, 0);
+    pSUB->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
     SubCharCtrl(SCC_MODE_FOLLOW, 0);
     SceExit();
 }

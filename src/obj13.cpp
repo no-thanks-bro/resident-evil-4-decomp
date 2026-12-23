@@ -43,6 +43,9 @@ static void Ladder_ResetAct(cObjLadder* obj);
 static void Ladder_PlReset(cPlayer* pl);
 static void Ladder_ResetCamera(cPlayer* pl);
 
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_FALL, R1_DOWN, R1_RESET };
+
 static void (*Ladder_move_tbl[])(cObjLadder*) = {
     Ladder_Stand,
     Ladder_Fall,
@@ -168,7 +171,7 @@ static void Ladder_Fall(cObjLadder* obj)
             if (MotionMove(obj, NULL)) {
                 wk->status = LADDER_DOWN;
                 obj->r_no[0] = 1;
-                obj->r_no[1] = 2;
+                obj->r_no[1] = R1_DOWN;
                 obj->r_no[2] = 0;
                 obj->r_no[3] = 0;
             }
@@ -226,7 +229,7 @@ static void Ladder_Reset(cObjLadder* obj)
             if (MotionMove(obj, NULL)) {
                 wk->status = LADDER_STAND;
                 obj->r_no[0] = 1;
-                obj->r_no[1] = 0;
+                obj->r_no[1] = R1_STAND;
                 obj->r_no[2] = 0;
                 obj->r_no[3] = 0;
             }
@@ -287,7 +290,7 @@ void cObjLadder::setStand()
 {
     wk.status = LADDER_STAND;
     r_no[0] = 1;
-    r_no[1] = 0;
+    r_no[1] = R1_STAND;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -307,7 +310,7 @@ void cObjLadder::setDowned()
     p->ang.y = 0.0f;
     p->ang.z = 0.0f;
     r_no[0] = 1;
-    r_no[1] = 2;
+    r_no[1] = R1_DOWN;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -324,7 +327,7 @@ void cObjLadder::setDown(u32 mot, u32 seq)
     }
     MotionSetCore(this, &motion, (void*)mot, (void*)seq, 0, 1, 0);
     r_no[0] = 1;
-    r_no[1] = 1;
+    r_no[1] = R1_FALL;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -374,7 +377,7 @@ void cObjLadder::setDown2()
     }
     MotionSetCore(this, &motion, mot, seq, 0, 1, frame);
     r_no[0] = 1;
-    r_no[1] = 1;
+    r_no[1] = R1_FALL;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -407,7 +410,7 @@ void cObjLadder::setReset(u32 type)
         break;
     }
     r_no[0] = 1;
-    r_no[1] = 3;
+    r_no[1] = R1_RESET;
     r_no[2] = 0;
     r_no[3] = 0;
 }

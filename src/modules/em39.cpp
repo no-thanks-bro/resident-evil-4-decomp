@@ -5038,7 +5038,7 @@ static void Em39_R1_24(cEm39* em)
         if (pG->pl_life <= 0) {
             wk->work2 = 0;
         }
-        if (pPL->r_no[0] == 1) {
+        if (pPL->r_no[0] == PL_R0_DAMAGE) {
             wk->work2 = 0;
         }
         if (Em39PointCk_00(em)) {
@@ -7773,10 +7773,10 @@ static bool Em39AimedCk(cEm39* em)
     if (pG->rank < 2) {
         return false;
     }
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 6) {
+    if (pPL->r_no[1] != PL_R1_WEAPON) {
         return false;
     }
     if (pG->wep_no == WEP_KNIFE) {

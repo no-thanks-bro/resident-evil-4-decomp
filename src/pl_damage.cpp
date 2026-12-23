@@ -41,7 +41,7 @@ static inline void endDamage(cPlayer* pl)
     pl->dmg_info.flag = 0;
     pl->dmg_info.time = 5;
     EndPlDamage();
-    pl->setRno(0, 0, 0, 0);
+    pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
 }
 
 /* He lies on the ground and gets up. */
@@ -125,7 +125,7 @@ static void Damage_normal(cPlayer* pl)
         }
         if (pl->motionMove() || (pl->work0 == 0 && Key.on & 0x10F)) {
             if (pl->r_no[3] == 6) {
-                pl->setRno(2, 2, 0, 0);
+                pl->setRno(PL_R0_DIE, 2, 0, 0);
             } else {
                 endDamage(pl);
             }
@@ -210,7 +210,7 @@ static void Damage_blow(cPlayer* pl)
         }
         if (pl->motionMove()) {
             if (pl->work0) {
-                pl->setRno(2, 2, 0, 0);
+                pl->setRno(PL_R0_DIE, 2, 0, 0);
             } else {
                 pl->r_no[2] = 10;
             }

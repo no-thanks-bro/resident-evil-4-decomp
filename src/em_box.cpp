@@ -33,6 +33,9 @@ static void pushButton(cEmBox* em);
 static void dropItem(cEmBox* em);
 
 static void (*box_r0_tbl[4])(cEmBox*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_BROKEN };
+
 static void (*box_r1_tbl[2])(cEmBox*) = { r1_stand, r1_broken };
 
 cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
@@ -160,10 +163,10 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         em->hp = 0;
     }
     if (em->hp <= 0) {
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
         em->clearStatus(EM_STATUS_5);
     } else {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
         em->setStatus(EM_STATUS_5);
     }
     return em;
@@ -384,7 +387,7 @@ static void breakBox(cEmBox* em, u32 type)
     if (wk->item != 0xFFFFFFFF) {
         dropItem(em);
     }
-    em->setRno(1, 1, 0, 0);
+    em->setRno(1, R1_BROKEN, 0, 0);
 }
 
 void cEmBox::move()
@@ -401,7 +404,7 @@ void cEmBox::move()
 
 static void r0_init(cEmBox* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmBox* em)

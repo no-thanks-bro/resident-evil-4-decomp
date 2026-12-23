@@ -13,6 +13,38 @@ struct EMI_POINT;
 class cModelInfo;
 struct tagVec;
 
+/* r_no[0] of the partner: move_tbl */
+enum {
+    SUB_R0_CORE,
+    SUB_R0_DAMAGE,
+    SUB_R0_DIE,
+    SUB_R0_BULL,
+    SUB_R0_EVENT = 5,
+    SUB_R0_DIJECTION
+};
+
+/* r_no[1] while she moves by herself: core_tbl */
+enum {
+    SUB_R1_FOOTWORK,
+    SUB_R1_MOVE,
+    SUB_R1_BEHIND,
+    SUB_R1_KAGAMU = 4,
+    SUB_R1_BEHIND2,           /* the same function as SUB_R1_BEHIND */
+    SUB_R1_PANTS,
+    SUB_R1_DOWN,
+    SUB_R1_FENCE,
+    SUB_R1_FALL,
+    SUB_R1_ACTION,
+    SUB_R1_LADDER = 12,
+    SUB_R1_BACK = 14,
+    SUB_R1_AUX,
+    SUB_R1_HIDE,
+    SUB_R1_STOOP,
+    SUB_R1_FALL_WAIT,
+    SUB_R1_LADDER_WAIT,
+    SUB_R1_WINDOW_WAIT
+};
+
 class cSubChar : public cEm {
 public:
     cSubChar* self;                  /* 0x4D0 */

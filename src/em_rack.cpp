@@ -28,6 +28,9 @@ static void clearAt(cEmRack* em);
 static void initYarare(cEmRack* em);
 
 static void (*rack_r0_tbl[5])(cEmRack*) = { r0_init, r0_move, NULL, NULL, (void (*)(cEmRack*))Em_R0_Scenario };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_DOWN, R1_BROKEN, R1_SHOCK };
+
 static void (*rack_r1_tbl[4])(cEmRack*) = { r1_stand, r1_down, r1_broken, r1_shock };
 
 cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
@@ -114,9 +117,9 @@ cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         em->hp = 0;
     }
     if (em->hp <= 0) {
-        em->setRno(1, 2, 0, 4);
+        em->setRno(1, R1_BROKEN, 0, 4);
     } else {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
     }
     setAt(em);
     return em;
@@ -137,7 +140,7 @@ static void checkDamage(cEmRack* em)
             case DMG_TYPE_FIRE_5:
             case DMG_TYPE_FIRE_7:
                 em->hp = 0;
-                em->setRno(1, 2, 0, 0);
+                em->setRno(1, R1_BROKEN, 0, 0);
                 return;
             }
             break;
@@ -192,7 +195,7 @@ static void checkDamage(cEmRack* em)
         em->hp -= 100;
         if (em->hp <= 0) {
             em->hp = 0;
-            em->setRno(1, 2, 0, 0);
+            em->setRno(1, R1_BROKEN, 0, 0);
         }
         break;
     case WEP_SHOTGUN:
@@ -200,7 +203,7 @@ static void checkDamage(cEmRack* em)
     case WEP_RIOT_GUN:
         if (yarare->dist2 < 36000000.0f) {
             if (wk->glass <= 0.0f) {
-                em->setRno(1, 2, 0, 3);
+                em->setRno(1, R1_BROKEN, 0, 3);
                 break;
             }
             if (yarare->parts_no != 0) {
@@ -236,7 +239,7 @@ static void checkDamage(cEmRack* em)
     case WEP_WESKER_GOVERNMENT:
     case WEP_KLAUSER_BLADE:
     default:
-        em->setRno(1, 2, 0, 2);
+        em->setRno(1, R1_BROKEN, 0, 2);
         break;
     case WEP_NONE:
     case WEP_KICK:
@@ -258,7 +261,7 @@ void cEmRack::move()
 
 static void r0_init(cEmRack* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmRack* em)
@@ -322,7 +325,7 @@ static void r1_down(cEmRack* em)
         }
         wk->down_speed += 0.01f;
         if (end) {
-            em->setRno(1, 2, 0, 1);
+            em->setRno(1, R1_BROKEN, 0, 1);
         }
         break;
     }
@@ -439,7 +442,7 @@ static void r1_shock(cEmRack* em)
             }
         } else {
             parts->ang.y = 0.0f;
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
         }
         break;
     }
@@ -557,9 +560,9 @@ static void initYarare(cEmRack* em)
 void cEmRack::setBreak(tagVec*)
 {
     if (type == 4) {
-        setRno(1, 2, 0, 5);
+        setRno(1, R1_BROKEN, 0, 5);
     } else {
-        setRno(1, 2, 0, 0);
+        setRno(1, R1_BROKEN, 0, 0);
     }
 }
 
@@ -580,15 +583,15 @@ void cEmRack::setDown(tagVec* from)
     }
 
     if (r_no[3] == 0 && type == 1) {
-        setRno(1, 1, 0);
+        setRno(1, R1_DOWN, 0);
     } else {
-        setRno(1, 2, 0, 0);
+        setRno(1, R1_BROKEN, 0, 0);
     }
 }
 
 void cEmRack::setShock()
 {
-    setRno(1, 3, 0, 0);
+    setRno(1, R1_SHOCK, 0, 0);
 }
 
 void cEmRack::setEff(u8 no)

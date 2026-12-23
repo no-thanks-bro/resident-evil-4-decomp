@@ -25,6 +25,9 @@ static void r1_fall(cEmTorch* em);
 static void initYarare(cEmTorch* em);
 
 static void (*torch_r0_tbl[4])(cEmTorch*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_PARENT, R1_BROKEN, R1_FALL };
+
 static void (*torch_r1_tbl[4])(cEmTorch*) = { r1_stand, r1_parent, r1_broken, r1_fall };
 
 cEmTorch* SetTorch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
@@ -127,9 +130,9 @@ cEmTorch* SetTorch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         em->hp = 0;
     }
     if (em->hp <= 0) {
-        em->setRno(1, 2, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
     } else {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
     }
     return em;
 }
@@ -275,7 +278,7 @@ static void breakTorch(cEmTorch* em, u32 type)
     case 0:
         em->be_flag &= ~BE_TRANS;
         SndCall(1, 0x40, &em->pos, 0, 0, em);
-        em->setRno(1, 2, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
         break;
     case 2:
     case 3:
@@ -285,10 +288,10 @@ static void breakTorch(cEmTorch* em, u32 type)
     case 4:
         em->be_flag &= ~BE_TRANS;
         SndCall(6, 0x2A, &em->pos, 0, 0, em);
-        em->setRno(1, 2, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
         break;
     case 5:
-        em->setRno(1, 3, 0, 0);
+        em->setRno(1, R1_FALL, 0, 0);
         break;
     }
 }
@@ -302,7 +305,7 @@ void cEmTorch::move()
 
 static void r0_init(cEmTorch* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmTorch* em)
@@ -450,7 +453,7 @@ void cEmTorch::setBreak()
 
 void cEmTorch::setDelete()
 {
-    setRno(1, 2, 0, 0);
+    setRno(1, R1_BROKEN, 0, 0);
 }
 
 void cEmTorch::setEff(u8 no)
@@ -474,5 +477,5 @@ void cEmTorch::setParent(cEm* parent, u32 parts, u32 scale)
     } else {
         wk.flag &= ~1;
     }
-    setRno(1, 1, 0, 0);
+    setRno(1, R1_PARENT, 0, 0);
 }

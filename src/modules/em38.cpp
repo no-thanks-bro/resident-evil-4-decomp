@@ -1097,7 +1097,7 @@ void Em38_R1_09(cEm38* em)
             Em38AtkHitCk(em, 0, 0x11);
             Em38AtkHitCk(em, 0, 0x12);
         }
-        if (pPL->r_no[0] == 1 || pPL->r_no[0] == 2 || STA_CK(STATUS_FLAG_30)) {
+        if (pPL->r_no[0] == PL_R0_DAMAGE || pPL->r_no[0] == PL_R0_DIE || STA_CK(STATUS_FLAG_30)) {
             wk->avoid = 1;
         }
         if (wk->timer && wk->hit == 0 && wk->avoid == 0) {
@@ -1201,7 +1201,7 @@ void Em38_R1_0A(cEm38* em)
             em->r_no[3] = 0;
             break;
         }
-        if (pPL->r_no[0] == 1 || pPL->r_no[0] == 2 || STA_CK(STATUS_FLAG_30)) {
+        if (pPL->r_no[0] == PL_R0_DAMAGE || pPL->r_no[0] == PL_R0_DIE || STA_CK(STATUS_FLAG_30)) {
             wk->avoid = 1;
         }
         if (wk->button_wait) {
@@ -1307,7 +1307,7 @@ void Em38_R1_0B(cEm38* em)
             em->r_no[3] = 0;
             break;
         }
-        if (pPL->r_no[0] == 1 || pPL->r_no[0] == 2 || STA_CK(STATUS_FLAG_30)) {
+        if (pPL->r_no[0] == PL_R0_DAMAGE || pPL->r_no[0] == PL_R0_DIE || STA_CK(STATUS_FLAG_30)) {
             wk->avoid = 1;
         }
         if (wk->button_wait) {

@@ -36,6 +36,9 @@ static void Spear_Fall(cObjSpear* obj);
 static void Spear_Throw(cObjSpear* obj);
 static int Spear_HitCk(cObjSpear* obj);
 
+/* r_no[1]: what it does */
+enum { SPEAR_NORMAL, SPEAR_GROUND, SPEAR_LOST, SPEAR_PARENT, SPEAR_FALL, SPEAR_THROW };
+
 static void (*Spear_move_tbl[])(cObjSpear*) = {
     Spear_Normal,
     Spear_Ground,
@@ -85,7 +88,7 @@ cObjSpear* SetSpear(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
             wk->field_0x7c = 0xFF;
             wk->field_0x7d = 0xFF;
             wk->est_del_id = 50;
-            obj->setRno(1, 0, 0, 0);
+            obj->setRno(1, SPEAR_NORMAL, 0, 0);
             RotMatrix(obj->mat, obj->ang);
             TransMatrix(obj->mat, obj->pos);
             ScaleMatrix(obj->mat, obj->sca);
@@ -166,7 +169,7 @@ static void Spear_Ground(cObjSpear* obj)
             if (obj->alpha <= 0.0f) {
                 obj->alpha = 0.0f;
                 obj->r_no[0] = 1;
-                obj->r_no[1] = 2;
+                obj->r_no[1] = SPEAR_LOST;
                 obj->r_no[2] = 0;
                 obj->r_no[3] = 0;
                 break;
@@ -175,7 +178,7 @@ static void Spear_Ground(cObjSpear* obj)
         GetScreenPos(obj->pos, &screen);
         if (screen.z > 1.0f) {
             obj->r_no[0] = 1;
-            obj->r_no[1] = 2;
+            obj->r_no[1] = SPEAR_LOST;
             obj->r_no[2] = 0;
             obj->r_no[3] = 0;
         }
@@ -415,7 +418,7 @@ static void Spear_Fall(cObjSpear* obj)
         obj->pos.y = obj->mat[3][1];
         obj->pos.z = obj->mat[3][2];
         Matrix2AxisAngle(obj->mat, obj->ang);
-        obj->setRno(1, 1, 0, 0);
+        obj->setRno(1, SPEAR_GROUND, 0, 0);
     }
     obj->partsWorldCalc();
 }
@@ -442,7 +445,7 @@ static void Spear_Throw(cObjSpear* obj)
         }
         if (wk->life == 0) {
             obj->r_no[0] = 1;
-            obj->r_no[1] = 2;
+            obj->r_no[1] = SPEAR_LOST;
             obj->r_no[2] = 0;
             obj->r_no[3] = 0;
             return;
@@ -455,7 +458,7 @@ static void Spear_Throw(cObjSpear* obj)
     if (EatMgr.hitCheck(obj->old_pos, obj->pos, &hit, NULL, 0, 0)) {
         obj->pos = hit;
         SndCall(6, 1, &obj->pos, 0, 0, NULL);
-        obj->setRno(1, 1, 0, 0);
+        obj->setRno(1, SPEAR_GROUND, 0, 0);
         return;
     }
     PSVECSubtract(&obj->pos, &obj->old_pos, &d);
@@ -556,7 +559,7 @@ void cObjSpear::setParent(cEm* em, u32 parts_no, u32 scale)
         w->flag &= ~1;
     }
     r_no[0] = 1;
-    r_no[1] = 3;
+    r_no[1] = SPEAR_PARENT;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -605,7 +608,7 @@ void cObjSpear::setFall(u8 type, tagVec* speed)
     pos.z = this->mat[3][2];
     Matrix2AxisAngle(this->mat, ang);
     r_no[0] = 1;
-    r_no[1] = 4;
+    r_no[1] = SPEAR_FALL;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -636,7 +639,7 @@ void cObjSpear::setThrow(tagVec* speed)
     TransMatrix(mat, pos);
     w->em = NULL;
     r_no[0] = 1;
-    r_no[1] = 5;
+    r_no[1] = SPEAR_THROW;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -644,7 +647,7 @@ void cObjSpear::setThrow(tagVec* speed)
 void cObjSpear::setLost()
 {
     r_no[0] = 1;
-    r_no[1] = 2;
+    r_no[1] = SPEAR_LOST;
     r_no[2] = 0;
     r_no[3] = 0;
 }

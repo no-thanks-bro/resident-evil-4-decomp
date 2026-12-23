@@ -5383,10 +5383,10 @@ static bool Em2dAimedCk(cEm2d* em)
     Vec pos;
     cParts* parts;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 6) {
+    if (pPL->r_no[1] != PL_R1_WEAPON) {
         return false;
     }
     if (em->pl_dist > 6.4e7f) {
@@ -6259,7 +6259,7 @@ static bool Em2dThrowLineCk(cEm2d* em)
 
 static bool Em2dPlDieCk(cEm2d* em)
 {
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
     return pPL->r_no[1] == 3;

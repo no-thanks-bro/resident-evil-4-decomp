@@ -26,6 +26,9 @@ static void Gondola_SatClear(cObjGondola* obj);
 static void Gondola_SatSet(cObjGondola* obj);
 static void Gondola_EmMove(cObjGondola* obj, Vec* move);
 
+/* r_no[0]: what it does */
+enum { GONDOLA_STOP, GONDOLA_MOVE, GONDOLA_PL_UP, GONDOLA_PL_DOWN, GONDOLA_FALL };
+
 static void (*Gondola_move_tbl[])(cObjGondola*) = {
     Gondola_Stop,
     Gondola_Move,
@@ -78,7 +81,7 @@ cObjGondola* SetGondola(u32 model, u32 tpl, Vec* pos, Vec* ang)
     wk->sub_motion = NULL;
     wk->vib_data = 0;
     wk->break_data = 0;
-    obj->r_no[0] = 0;
+    obj->r_no[0] = GONDOLA_STOP;
     obj->r_no[1] = 0;
     obj->r_no[2] = 0;
     obj->r_no[3] = 0;
@@ -202,7 +205,7 @@ static void Gondola_PlDown(cObjGondola* obj)
         }
         STA_OFF(STATUS_FLAG_1A);
         wk->pl_ride = 0;
-        obj->r_no[0] = 1;
+        obj->r_no[0] = GONDOLA_MOVE;
         obj->r_no[1] = 0;
         obj->r_no[2] = 0;
         obj->r_no[3] = 0;
@@ -388,7 +391,7 @@ static void Gondola_SatSet(cObjGondola* obj)
 void cObjGondola::setMoveMotion(u32 data, u16 frame)
 {
     MotionSetCore(this, &motion, (void*)data, NULL, 0, 0x8005, frame);
-    r_no[0] = 1;
+    r_no[0] = GONDOLA_MOVE;
     r_no[1] = 0;
     r_no[2] = 0;
     r_no[3] = 0;
@@ -441,7 +444,7 @@ void cObjGondola::setBreak()
 {
     QuakeExec(0, 0, 10, 30.0f, 2);
     VibSetData(DataAdr(pG->core_data, 7), 7, 1);
-    r_no[0] = 4;
+    r_no[0] = GONDOLA_FALL;
     r_no[1] = 0;
     r_no[2] = 0;
     r_no[3] = 0;
@@ -491,7 +494,7 @@ void cObjGondola::setRidePL()
         w->sub_ride = 1;
     }
     STA_ON(STATUS_FLAG_1A);
-    r_no[0] = 2;
+    r_no[0] = GONDOLA_PL_UP;
     r_no[1] = 0;
     r_no[2] = 0;
     r_no[3] = 0;
@@ -500,7 +503,7 @@ void cObjGondola::setRidePL()
 void cObjGondola::setGetOffPL()
 {
     STA_OFF(STATUS_FLAG_1A);
-    r_no[0] = 1;
+    r_no[0] = GONDOLA_MOVE;
     r_no[1] = 0;
     r_no[2] = 0;
     r_no[3] = 0;

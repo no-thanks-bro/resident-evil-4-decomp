@@ -224,7 +224,7 @@ void cPlayer::startUp()
     matUpdate();
     mot_frame = 0;
     mot_hokan = 0;
-    setRno(0, 0, 0, 1);
+    setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
     move();
     motionMove();
     motionMove();
@@ -273,7 +273,7 @@ void cPlayer::move()
         moved = 1;
     } else {
         moved = 1;
-        if (r_no[0] == 0 && r_no[1] == 0 && r_no[2] == 1 && !STA_CK(STATUS_FLAG_1A)) {
+        if (r_no[0] == PL_R0_MOVE && r_no[1] == PL_R1_STAND && r_no[2] == 1 && !STA_CK(STATUS_FLAG_1A)) {
             moved = 0;
         }
     }
@@ -298,7 +298,7 @@ void cPlayer::move()
     moveBinocular();
     subCharLiveCheck();
     Pl_func_tbl[r_no[0]](this);
-    if (r_no[0] == 0 && r_no[1] == 6 && r_no[2] == 0) {
+    if (r_no[0] == PL_R0_MOVE && r_no[1] == PL_R1_WEAPON && r_no[2] == 0) {
         parts->ang.y *= 0.5f;
     }
     ang.y = LIMIT_ANGLE(ang.y);
@@ -383,7 +383,7 @@ static void moveStand(cPlayer* pl)
         return;
     }
     if ((Key.on & 1) && (Key.on & 0x40) && !joyKamae()) {
-        pl->setRno(0, 3, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_RUN, 0, 0);
     } else {
         pl->checkCtrl();
     }
@@ -416,13 +416,13 @@ static void moveWalk(cPlayer* pl)
         return;
     }
     if ((Key.on & 0x40) && !joyKamae()) {
-        pl->setRno(0, 3, 2, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_RUN, 2, 4);
         pl->mot_frame = MotionFrame255(&pl->motion);
         pl->mot_hokan = 5;
         return;
     }
     if (!(Key.on & 1)) {
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         return;
     }
     if (Key.on & 4) {
@@ -451,7 +451,7 @@ static void moveBack(cPlayer* pl)
         return;
     }
     if (!(Key.on & 2)) {
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         return;
     }
     if (Key.on & 4) {
@@ -523,7 +523,7 @@ static void moveRun(cPlayer* pl)
         return;
     }
     if ((Key.on & 1) && !(Key.on & 0x40)) {
-        pl->setRno(0, 1, 0, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WALK, 0, 4);
         pl->mot_frame = MotionFrame255(&pl->motion);
         pl->mot_hokan = 5;
         return;
@@ -535,14 +535,14 @@ static void moveRun(cPlayer* pl)
     }
     pl->ang.y = LIMIT_ANGLE(pl->ang.y);
     if (joyKamae()) {
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     } else if (!(Key.on & 0x40) || !(Key.on & 1)) {
         if (Key.on & 1) {
             pl->mot_frame = MotionFrame255(&pl->motion);
             pl->mot_hokan = 5;
-            pl->setRno(0, 1, 0, 4);
+            pl->setRno(PL_R0_MOVE, PL_R1_WALK, 0, 4);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         return;
     }
@@ -559,7 +559,7 @@ static void moveTurn(cPlayer* pl)
         pl->r_no[2] = 1;
     case 1:
         if (!(Key.on & 4)) {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     case 2:
@@ -568,7 +568,7 @@ static void moveTurn(cPlayer* pl)
         pl->r_no[2] = 3;
     case 3:
         if (!(Key.on & 8)) {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     }
@@ -625,7 +625,7 @@ static void moveQuickTurn(cPlayer* pl)
         }
         if (end) {
             pl->turn_time = 0;
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
             CamCtrlShoulderSetSearchFrame(0);
             return;
         }
@@ -637,7 +637,7 @@ static void moveQuickTurn(cPlayer* pl)
 static void moveWeapon(cPlayer* pl)
 {
     if (pG->pl_type == 1) {
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     } else {
         WeaponMoveFunc(pl);
         pl->checkXbutton();
@@ -713,7 +713,7 @@ static void moveLadder(cPlayer* pl)
             pl->dmg_info.clear();
             pl->atari_info.on();
             Flg_on(&pl->pl_flag, 20);
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     case 10:
@@ -757,7 +757,7 @@ static void moveLadder(cPlayer* pl)
             pl->work_f -= 500.0f;
             pl->dmg_info.clear();
             pl->atari_info.on();
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     }
@@ -827,7 +827,7 @@ static void moveSquat(cPlayer* pl)
         pl->parts->ang.y *= 0.5f;
         if (MotionCheckCrossFrame(&pl->motion, 8.0f)) {
             pl->parts->ang.y = 0.0f;
-            pl->setRno(0, 0, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
         }
         break;
     }
@@ -840,7 +840,7 @@ static void moveSquat(cPlayer* pl)
         }
         if (joyKamae()) {
             Flg_off(&pl->pl_flag, 19);
-            pl->setRno(0, 6, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_READY, 0);
         }
     }
 }
@@ -876,7 +876,7 @@ static void moveJump(cPlayer* pl)
     case 2:
         pl->motionMove();
         if (pl->motion.seq_frame >= 20.0f) {
-            pl->setRno(0, 0, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
         }
         break;
     }
@@ -896,7 +896,7 @@ static void moveCall(cPlayer* pl)
             STA_ON(STATUS_FLAG_08);
         }
         if (pl->motionMove()) {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     }
@@ -940,7 +940,7 @@ static void moveStepUp(cPlayer* pl)
     case 1:
         if (pl->motionMove()) {
             Flg_off(&pl->pl_flag, 20);
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
             pl->atari_info.on();
         }
         break;
@@ -973,7 +973,7 @@ static void moveStepDown(cPlayer* pl)
                 pl->pos.y -= 1000.0f;
             }
             Flg_on(&pl->pl_flag, 20);
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
             pl->atari_info.on();
         }
         break;
@@ -1032,13 +1032,13 @@ static void movePush(cPlayer* pl)
         CamCtrl.endPushObject();
         Flg_off(&pl->pl_flag, 28);
         MotionSetCore(pl, &pl->motion, (void*)PlData(34), NULL, 5, 5, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
         break;
     case 50:
         CamCtrl.endPushObject();
         Flg_off(&pl->pl_flag, 28);
         MotionSetCore(pl, &pl->motion, (void*)pl->mot_tbl[0], NULL, 15, 5, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
         break;
     }
 }
@@ -1116,7 +1116,7 @@ static void moveFance(cPlayer* pl)
     if (end) {
         pl->atari_info.setPriority(cAtariInfo::PRIORITY_0);
         pl->atari_info.onSca();
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     }
     pl->dmg_info.set(0, 2);
 }
@@ -1284,7 +1284,7 @@ static void moveFall(cPlayer* pl)
             pl->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             pl->atari_info.on();
             pl->dmg_info.clear();
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     }
@@ -1293,7 +1293,7 @@ static void moveFall(cPlayer* pl)
 /* The partner is dead. */
 static void moveSubDie(cPlayer* pl)
 {
-    if (pl->r_no[1] == 0) {
+    if (pl->r_no[1] == PL_R1_STAND) {
         pl->endCamera();
         if (IsValidAdr(pl->body->knife)) {
             pl->body->knife->be_flag &= ~INFO_BE_TRANS;

@@ -34,6 +34,9 @@ static void Obj41_SeClear(cObj41* obj);
 static int Obj41_SeSet(cObj41* obj, u8 no, float frame, u8 flag);
 static void Obj41_SeMove(cObj41* obj);
 
+/* r_no[1]: what it does */
+enum { OBJ41_NORMAL, OBJ41_ATTACK };
+
 static void (*Obj41_move_tbl[])(cObj41*) = {
     Obj41_Normal,
     Obj41_Attack,
@@ -200,7 +203,7 @@ static void Obj41_Attack(cObj41* obj)
         } else {
             if (MotionMove(obj, NULL)) {
                 wk->est_on = 0;
-                obj->setRno(1, 0, 0, 0);
+                obj->setRno(1, OBJ41_NORMAL, 0, 0);
                 Obj41_MatUpdate(obj);
                 return;
             }

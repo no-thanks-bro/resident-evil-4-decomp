@@ -198,14 +198,14 @@ void cSubChar::moveCore()
     (this->*core_tbl[r_no[1]])();
     if (pG->pl_life <= 0) {
         switch (r_no[1]) {
-        case 0:
-        case 1:
-        case 2:
+        case SUB_R1_FOOTWORK:
+        case SUB_R1_MOVE:
+        case SUB_R1_BEHIND:
         case 3:
-        case 5:
-        case 6:
-        case 14:
-            setRno(6, 0, 0, 0);
+        case SUB_R1_BEHIND2:
+        case SUB_R1_PANTS:
+        case SUB_R1_BACK:
+            setRno(SUB_R0_DIJECTION, 0, 0, 0);
             dmg_info.set(0, 0x80);
             break;
         }
@@ -242,7 +242,7 @@ void cSubChar::moveFootwork()
         }
         if (ckFlag(8)) {
             if (next_dist > 400.0f) {
-                setRno(0, 1, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_MOVE, 0, 0);
                 return;
             }
             r_no[2] = 50;
@@ -385,19 +385,19 @@ void cSubChar::moveFootwork()
     }
     backCheckCtrlFootwork();
     if (ckState(this, 4)) {
-        setRno(0, 6, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_PANTS, 0, 0);
         return;
     }
     if (ckState(this, 0x10)) {
-        setRno(0, 4, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_KAGAMU, 0, 0);
         return;
     }
     if (plDownCheck()) {
-        setRno(0, 17, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_STOOP, 0, 0);
         return;
     }
     if (!ckState(this, 2) && ckState(this, 1)) {
-        setRno(0, 7, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_DOWN, 0, 0);
         return;
     }
     if (ckFlag(2)) {
@@ -419,7 +419,7 @@ void cSubChar::moveFootwork()
         return;
     }
     if (STA_CK(STATUS_FLAG_30) && ckState(this, 2)) {
-        setRno(0, 7, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_DOWN, 0, 0);
         return;
     }
     if (STA_CK(STATUS_FLAG_41) && ckState(this, 2)) {
@@ -432,7 +432,7 @@ void cSubChar::moveFootwork()
         return;
     }
     if (readyCheck()) {
-        setRno(0, 1, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_MOVE, 0, 0);
         return;
     }
     switch (actCheck()) {
@@ -454,13 +454,13 @@ void cSubChar::moveFootwork()
     case 6:
         break;
     case 7:
-        setRno(0, 2, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_BEHIND, 0, 0);
         break;
     case 8:
-        setRno(0, 10, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_ACTION, 0, 0);
         break;
     case 9:
-        setRno(0, 12, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_LADDER, 0, 0);
         break;
     }
 }
@@ -566,12 +566,12 @@ void cSubChar::moveMove()
                 work0 = 0;
             }
         } else if (next_dist <= 400.0f) {
-            if (pPL->r_no[0] == 0 && (pPL->r_no[1] == 0 || pPL->r_no[1] == 4)) {
+            if (pPL->r_no[0] == PL_R0_MOVE && (pPL->r_no[1] == PL_R1_STAND || pPL->r_no[1] == PL_R1_TURN)) {
                 next_dist = 0.0f;
-                setRno(0, 0, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
             } else if (pPL->r_no[0] == 4) {
                 next_dist = 0.0f;
-                setRno(0, 0, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
             }
         }
         break;
@@ -581,7 +581,7 @@ void cSubChar::moveMove()
         if (next_dist < 50.0f || work0 > 6) {
             setPos(next_pos);
             if (go_ang == 193.0f) {
-                setRno(0, 0, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
                 state_flag |= 0x40;
             } else {
                 r_no[2] = 10;
@@ -603,7 +603,7 @@ void cSubChar::moveMove()
         if (Muku2(ang.y, go_ang, PI) > 0.0f) {
             ang.y = go_ang;
             state_flag |= 0x40;
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     case 12:
@@ -611,7 +611,7 @@ void cSubChar::moveMove()
         if (Muku2(ang.y, go_ang, PI) < 0.0f) {
             ang.y = go_ang;
             state_flag |= 0x40;
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -654,73 +654,73 @@ void cSubChar::moveMove()
         work_count++;
     }
     if (ckState(this, 4)) {
-        setRno(0, 6, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_PANTS, 0, 0);
         return;
     }
     if (ckState(this, 0x10)) {
-        setRno(0, 4, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_KAGAMU, 0, 0);
         return;
     }
     if (STA_CK(STATUS_FLAG_41) && ckState(this, 2)) {
-        setRno(0, 0, 50, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 50, 0);
         return;
     }
     if (!ckState(this, 2) && ckState(this, 1)) {
-        setRno(0, 7, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_DOWN, 0, 0);
         return;
     }
     if (STA_CK(STATUS_FLAG_30) && ckState(this, 2)) {
-        setRno(0, 7, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_DOWN, 0, 0);
         return;
     }
     if (ckFlag(2)) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         return;
     }
     if (ckState(this, 0x100)) {
         return;
     }
     if (route_wait) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         return;
     }
     if (pl_status & 0x400 && !ckFlag(8)) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         return;
     }
     if (pl_status & 0x40000) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         return;
     }
     if (pl_status & 0x20000 && next_dist < 1000.0f && !ckFlag(8)) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         return;
     }
     switch (actCheck()) {
     case 1:
-        setRno(0, 8, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FENCE, 0, 0);
         break;
     case 2:
-        setRno(0, 8, 0, 1);
+        setRno(SUB_R0_CORE, SUB_R1_FENCE, 0, 1);
         break;
     case 3:
         state_flag |= 0x80;
-        setRno(0, 18, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FALL_WAIT, 0, 0);
         break;
     case 4:
-        setRno(0, 20, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_WINDOW_WAIT, 0, 0);
         break;
     case 7:
-        setRno(0, 2, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_BEHIND, 0, 0);
         break;
     case 8:
-        setRno(0, 10, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_ACTION, 0, 0);
         break;
     case 9:
-        setRno(0, 12, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_LADDER, 0, 0);
         break;
     case 11:
-        setRno(0, 19, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_LADDER_WAIT, 0, 0);
         break;
     }
 }
@@ -820,7 +820,7 @@ void cSubChar::moveBehind()
         flag &= ~0x100;
         inSat();
         atari_info.set(300.0f, 200.0f, -10);
-        setRno(0, 0, 40, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 40, 0);
         break;
     }
     if (r_no[2] < 20 && pl_status & 0x10) {
@@ -865,7 +865,7 @@ void cSubChar::moveKagamu()
         }
         case 2:
             self->motionMove();
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
             break;
         }
     } else {
@@ -913,7 +913,7 @@ void cSubChar::moveKagamu()
                 state_flag &= ~0x20;
             }
             if (self->motionMove()) {
-                setRno(0, 0, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
             }
             break;
         }
@@ -954,7 +954,7 @@ void cSubChar::movePants()
         break;
     case 4:
         if (MotionMove(self, NULL)) {
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -990,7 +990,7 @@ void cSubChar::moveDown()
     case 4:
         if (motionMove()) {
             state_flag &= ~0x20;
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1034,7 +1034,7 @@ void cSubChar::moveFance()
     case 0:
         if (self->r_no[3] == 0) {
             if (!getScrActionPoint(p, dir, 0x20)) {
-                setRno(0, 0, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
                 return;
             }
         } else {
@@ -1056,7 +1056,7 @@ void cSubChar::moveFance()
             self->atari_info.onSca();
             atari_info.setPriority(cAtariInfo::PRIORITY_0);
             self->dmg_info.clear();
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1085,11 +1085,11 @@ static void plFall(cPlayer* pl)
 {
     pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[1]) {
-    case 0:
+    case PL_R1_STAND:
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(pl->motion_data, 65), (void*)DataAdr(pl->motion_data, 107), 0, 5, 0);
         pl->wep->setTrans(false, 0);
         pl->r_no[1] = 1;
-    case 1:
+    case PL_R1_WALK:
         if (pl->motionMove()) {
             pl->wep->setTrans(true, 0);
             pl->endAction(0);
@@ -1151,7 +1151,7 @@ void cSubChar::moveFall()
             atari_info.setPriority(cAtariInfo::PRIORITY_0);
             dmg_info.clear();
             flag &= ~0x20;
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1208,7 +1208,7 @@ void cSubChar::moveAction()
         if (motionMove()) {
             atari_info.on();
             dmg_info.clear();
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     case 2:
@@ -1234,7 +1234,7 @@ void cSubChar::moveAction()
         if (motionMove()) {
             atari_info.on();
             dmg_info.clear();
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1295,7 +1295,7 @@ void cSubChar::moveLadder()
             atari_info.on();
             dmg_info.clear();
             flag &= ~0x20;
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1387,7 +1387,7 @@ void cSubChar::moveBack()
         break;
     }
     if (!STA_CK(STATUS_FLAG_30)) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
     }
 }
 
@@ -1532,7 +1532,7 @@ void cSubChar::moveHide()
             STA_OFF(STATUS_FLAG_14);
             self->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             atari_info.on();
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         motionMove();
         break;
@@ -1606,7 +1606,7 @@ void cSubChar::moveHide()
             self->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             atari_info.on();
             dmg_info.clear();
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1642,7 +1642,7 @@ void cSubChar::moveStoop()
         break;
     case 4:
         if (motionMove()) {
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1747,7 +1747,7 @@ void cSubChar::moveFallWait()
         r_no[2] = 31;
     case 31:
         if (motionMove()) {
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     }
@@ -1780,7 +1780,7 @@ void cSubChar::moveFallWait()
         work3 = 1;
     }
     if (!SatMgr.hitCheck(parts->world, pPL->parts->world, NULL, NULL, 0, 0) || ABSF(p.y - pos.y) < 900.0f) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         state_flag &= ~0x80;
     }
 }
@@ -1806,7 +1806,7 @@ void cSubChar::moveLadderWait()
     }
     if (SatMgr.hitCheck(parts->world, pPL->parts->world, NULL, NULL, 0, 0) == 0 &&
         SatMgr.hitCheck(pPL->parts->world, parts->world, NULL, NULL, 0, 0) == 0) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
     }
 }
 
@@ -1837,7 +1837,7 @@ void cSubChar::moveWindowWait()
     }
     if (SatMgr.hitCheck(parts->world, pPL->parts->world, NULL, NULL, 0, 0) == 0 &&
         SatMgr.hitCheck(pPL->parts->world, parts->world, NULL, NULL, 0, 0) == 0) {
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
     }
 }
 
@@ -1984,7 +1984,7 @@ void cSubChar::moveDamage()
             switch (work0) {
             default:
                 setFace(0);
-                setRno(0, 0, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
                 break;
             case 6:
             case 7:
@@ -2023,7 +2023,7 @@ void cSubChar::moveDamage()
     case 6:
         if (motionMove()) {
             endDamage();
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     case 7:
@@ -2113,7 +2113,7 @@ void cSubChar::moveEvent()
                 } else {
                     MotionSetCore(self, &self->motion, (void*)NpcData(113), NULL, 7, 5, 0);
                 }
-                setRno(5, 0, 0, 0);
+                setRno(SUB_R0_EVENT, 0, 0, 0);
             }
             break;
         }
@@ -2333,7 +2333,7 @@ u32 cSubChar::windowCheck()
         }
         if (window->ChkBreakDir(&self->pos) == 2) {
             state_flag |= 0x80;
-            setRno(0, 18, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FALL_WAIT, 0, 0);
             return 2;
         }
         work_f = Vu0Atan2f(-normal.x, -normal.z);
@@ -2387,7 +2387,7 @@ static void subAction()
 
     pPL->dmg_info.set(0, 0x80);
     sub->dmg_info.set(0, 0x80);
-    sub->setRno(0, 9, 0, 0);
+    sub->setRno(SUB_R0_CORE, SUB_R1_FALL, 0, 0);
     if (sub->action_time) {
         Vec p;
 
@@ -2445,7 +2445,7 @@ int cSubChar::actionCheck()
                 self->work0 = 3;
                 ret = 1;
             } else if (!action_time) {
-                setRno(0, 18, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FALL_WAIT, 0, 0);
             }
         }
     }
@@ -2466,7 +2466,7 @@ int cSubChar::actionCheck()
                 self->work0 = 3;
                 ret = 1;
             } else {
-                setRno(0, 18, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FALL_WAIT, 0, 0);
             }
         }
     }
@@ -2556,7 +2556,7 @@ void cSubChar::pantsCheck()
     if (EatMgr.hitCheck(*pl_pos, *sub_pos, NULL, NULL, 0, 0)) {
         return;
     }
-    if (pPL->r_no[0] == 0 && pPL->r_no[1] < 7) {
+    if (pPL->r_no[0] == PL_R0_MOVE && pPL->r_no[1] < 7) {
         PSVECSubtract(&pG->camera.target, &pG->camera.pos, &v);
         if (VecElevation(v) < PI / 7.0f) {
             return;
@@ -2909,7 +2909,7 @@ void cSubChar::analyze()
         } else {
             float y;
 
-            if (r_no[1] != 0 && r_no[1] != 2) {
+            if (r_no[1] != SUB_R1_FOOTWORK && r_no[1] != SUB_R1_BEHIND) {
                 if (pl_status & 4) {
                     static const Vec front = { 400.0f, 300.0f, 200.0f };
 
@@ -3029,8 +3029,8 @@ void cSubChar::control(MODE mode)
         flag |= 1;
         break;
     case MODE_WAIT:
-        if (r_no[0] == 5) {
-            setRno(0, 0, 0, 0);
+        if (r_no[0] == SUB_R0_EVENT) {
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         if (*(u16*)r_no != 0x1000) {
             flag &= ~1;
@@ -3038,16 +3038,16 @@ void cSubChar::control(MODE mode)
         }
         break;
     case MODE_WARP:
-        if (r_no[0] == 5) {
-            setRno(0, 0, 0, 0);
+        if (r_no[0] == SUB_R0_EVENT) {
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         if (*(u16*)r_no != 0x1000) {
             setPos(pPL->pos);
         }
-        setRno(0, 0, 0, 1);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 1);
     case MODE_FOLLOW:
-        if (r_no[0] == 5) {
-            setRno(0, 0, 0, 0);
+        if (r_no[0] == SUB_R0_EVENT) {
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         if (*(u16*)r_no != 0x1000) {
             flag &= ~3;
@@ -3057,24 +3057,24 @@ void cSubChar::control(MODE mode)
         flag &= ~2;
         flag |= 8;
         if (go_pos.x != 193.0f) {
-            setRno(0, 1, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_MOVE, 0, 0);
         } else if (go_ang != 193.0f) {
             go_pos = pos;
-            setRno(0, 1, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_MOVE, 0, 0);
         } else {
-            setRno(0, 0, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         }
         break;
     case MODE_INIT:
         init();
-        setRno(0, 0, 0, 0);
+        setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         break;
     case MODE_STAY:
-        if (r_no[0] == 0) {
+        if (r_no[0] == SUB_R0_CORE) {
             if (ckFlag(0x40)) {
                 flag |= 2;
                 flag &= ~0x40;
-                setRno(0, 0, 0, 0);
+                setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
             }
         }
         break;
@@ -3127,15 +3127,15 @@ int SubCharGetStatus()
     int status = 0;
 
     switch (sub->r_no[0]) {
-    case 0:
+    case SUB_R0_CORE:
         switch (sub->r_no[1]) {
-        case 0:
+        case SUB_R1_FOOTWORK:
             status |= 1;
             break;
-        case 1:
+        case SUB_R1_MOVE:
             status |= 2;
             break;
-        case 10:
+        case SUB_R1_ACTION:
             switch (sub->work0) {
             case 0:
             case 3:
@@ -3149,10 +3149,10 @@ int SubCharGetStatus()
                 break;
             }
             break;
-        case 15:
+        case SUB_R1_AUX:
             status |= 0x1000000;
             break;
-        case 16:
+        case SUB_R1_HIDE:
             if (sub->r_no[2] < 13) {
                 status |= 0x4000000;
             } else if (sub->r_no[2] < 14) {
@@ -3163,19 +3163,19 @@ int SubCharGetStatus()
             break;
         }
         break;
-    case 1:
-    case 2:
-    case 3:
+    case SUB_R0_DAMAGE:
+    case SUB_R0_DIE:
+    case SUB_R0_BULL:
         status |= 0x80;
         break;
     case 4:
         break;
-    case 5:
+    case SUB_R0_EVENT:
         switch (sub->r_no[1]) {
-        case 0:
+        case SUB_R1_FOOTWORK:
             status |= 1;
             break;
-        case 1:
+        case SUB_R1_MOVE:
             status |= 8;
             break;
         }
@@ -3440,7 +3440,7 @@ void cSubChar::damageCheck()
         }
     }
     if (aux_end_func) {
-        setRno(1, 0, 0, 0);
+        setRno(SUB_R0_DAMAGE, 0, 0, 0);
         dmg_info.flag = 0;
         return;
     }
@@ -3450,14 +3450,14 @@ void cSubChar::damageCheck()
         dmg_info.time = 1;
         LifeDownSet2(this, 9999, 0, 0);
         if (STA_CK(STATUS_FLAG_3C)) {
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 11;
         } else if (pG->sub_life > 0) {
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 2;
         } else {
             dmg_info.time = 0x80;
-            setRno(2, 0, 0, 0);
+            setRno(SUB_R0_DIE, 0, 0, 0);
         }
         STA_OFF(STATUS_FLAG_3C);
         break;
@@ -3471,10 +3471,10 @@ void cSubChar::damageCheck()
             }
         }
         if (dmg_info.dist2 > 3000.0f * 3000.0f) {
-            setRno(0, 7, 0, 0);
+            setRno(SUB_R0_CORE, SUB_R1_DOWN, 0, 0);
         } else {
             LifeDownSet2(this, 9999, 0, 0);
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             if (Front_check(this, &dmg_info.pos, PI / 2.0f)) {
                 work0 = 7;
                 ang.y += Muku(&pos, &dmg_info.pos, PI, PI);
@@ -3489,19 +3489,19 @@ void cSubChar::damageCheck()
         dmg_info.time = 60;
         LifeDownSet2(this, 300, 0, 0);
         if (pG->sub_life > 0) {
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 2;
         } else {
             dmg_info.time = 0x80;
-            setRno(2, 0, 0, 0);
+            setRno(SUB_R0_DIE, 0, 0, 0);
         }
         STA_OFF(STATUS_FLAG_3C);
         break;
     case WEP_EGG:
     case WEP_EGG_BROWN:
     case WEP_EGG_GOLD:
-        if (r_no[0] != 5) {
-            setRno(1, 0, 0, 0);
+        if (r_no[0] != SUB_R0_EVENT) {
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             if (Front_check(this, pPL, PI / 2.0f)) {
                 work0 = 2;
             } else {
@@ -3560,7 +3560,7 @@ void cSubChar::setDamage(u8 kind, u32 damage, u32, u8, float dir)
     } else {
         work_f = 123.0f;
     }
-    setRno(1, 0, 0, 0);
+    setRno(SUB_R0_DAMAGE, 0, 0, 0);
     work0 = kind;
 }
 
@@ -3773,7 +3773,7 @@ void cSubChar::dmgCheck()
     }
     if (aux_end_func) {
         if (type == 1 || type == 4) {
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
         }
         dmg_info.flag = 0;
         return;
@@ -3781,7 +3781,7 @@ void cSubChar::dmgCheck()
     if (pG->sub_costume == 2) {
         return;
     }
-    if (r_no[0] == 5) {
+    if (r_no[0] == SUB_R0_EVENT) {
         return;
     }
     switch (type) {
@@ -3789,54 +3789,54 @@ void cSubChar::dmgCheck()
     case 8:
         LifeDownSet2(this, pG->sub_life_max, 0, 0);
         if (STA_CK(STATUS_FLAG_3C)) {
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 11;
         } else if (pG->sub_life > 0) {
             dmg_info.time = 90;
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 2;
         } else {
             dmg_info.time = 0x80;
-            setRno(2, 0, 0, 0);
+            setRno(SUB_R0_DIE, 0, 0, 0);
         }
         STA_OFF(STATUS_FLAG_3C);
         LifeDownSet2(this, pG->sub_life_max, 0, 0);
         if (STA_CK(STATUS_FLAG_3C)) {
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 11;
         } else if (pG->sub_life > 0) {
             dmg_info.time = 90;
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 2;
         } else {
             dmg_info.time = 0x80;
-            setRno(2, 0, 0, 0);
+            setRno(SUB_R0_DIE, 0, 0, 0);
         }
         break;
     case 1:
     case 4:
         LifeDownSet2(this, pG->sub_life_max, 0, 0);
         if (STA_CK(STATUS_FLAG_3C)) {
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 11;
         } else if (pG->sub_life > 0) {
             dmg_info.time = 90;
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 2;
         } else {
             dmg_info.time = 0x80;
-            setRno(2, 0, 0, 0);
+            setRno(SUB_R0_DIE, 0, 0, 0);
         }
         break;
     case 5:
         LifeDownSet2(this, 300, 0, 0);
         if (pG->sub_life > 0) {
             dmg_info.time = 90;
-            setRno(1, 0, 0, 0);
+            setRno(SUB_R0_DAMAGE, 0, 0, 0);
             work0 = 2;
         } else {
             dmg_info.time = 0x80;
-            setRno(2, 0, 0, 0);
+            setRno(SUB_R0_DIE, 0, 0, 0);
         }
         break;
     }
@@ -3880,15 +3880,15 @@ int SubCharHideCheck()
         return 0;
     }
     cPlayer* sub = pSUB;
-    if (sub->r_no[0] != 0) {
+    if (sub->r_no[0] != PL_R0_MOVE) {
         return 0;
     }
     switch (sub->r_no[1]) {
-    case 0:
-    case 1:
-    case 2:
-    case 5:
-    case 6:
+    case PL_R1_STAND:
+    case PL_R1_WALK:
+    case PL_R1_BACK:
+    case PL_R1_QUICK_TURN:
+    case PL_R1_WEAPON:
         break;
     default:
         return 0;
@@ -3956,9 +3956,9 @@ int SubCharGetCondition()
         condition |= 8;
     } else if (sub->flag & 8) {
         condition |= 0x20;
-    } else if (sub->r_no[0] == 5) {
+    } else if (sub->r_no[0] == SUB_R0_EVENT) {
         condition |= 0x20;
-    } else if (sub->r_no[0] == 0 && (sub->r_no[1] == 0x13 || sub->r_no[1] == 0x14)) {
+    } else if (sub->r_no[0] == SUB_R0_CORE && (sub->r_no[1] == SUB_R1_LADDER_WAIT || sub->r_no[1] == SUB_R1_WINDOW_WAIT)) {
         condition |= 0x10;
     } else if (*(u16*)sub->r_no == 0x1200) {
         condition |= 0x20;

@@ -19,7 +19,13 @@ static void r1_broken(cEmHit* em);
 static void r1_beetle(cEmHit* em);
 static void initYarare(cEmHit* em);
 
+/* r_no[0]: what it does */
+enum { R0_INIT, R0_MOVE };
+
 static void (*hit_r0_tbl[4])(cEmHit*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_PARENT, R1_BROKEN, R1_BEETLE };
+
 static void (*hit_r1_tbl[4])(cEmHit*) = { r1_stand, r1_parent, r1_broken, r1_beetle };
 
 cEmHit* SetEmHit(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
@@ -61,7 +67,7 @@ cEmHit* SetEmHit(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     wk->parent = NULL;
     wk->parent_parts = 0;
     wk->parent_scale = 0;
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
     return em;
 }
 
@@ -87,7 +93,7 @@ static void checkDamage(cEmHit* em)
     default:
         em->hp = 0;
         wk->status = 1;
-        em->setRno(1, 2, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
         break;
     case 1:
     case 3:
@@ -109,7 +115,7 @@ void cEmHit::move()
 
 static void r0_init(cEmHit* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmHit* em)
@@ -258,7 +264,7 @@ void cEmHit::setParent(cEm* parent, u32 parts, u32 scale)
     p->parent = parent;
     p->parent_parts = parts;
     p->parent_scale = scale;
-    setRno(1, 1, 0, 0);
+    setRno(1, R1_PARENT, 0, 0);
     atari_info.off();
 }
 
@@ -272,8 +278,8 @@ void cEmHit::setBeetle(u32 sit, u32 start, u32 fly)
     if (sit && start && fly) {
         YarareInitCube(this, 0.0f, 0.0f, 0.0f, 50.0f, 100.0f, 100.0f, 1, 1);
         hp = 1;
-        r_no[0] = 1;
-        r_no[1] = 3;
+        r_no[0] = R0_MOVE;
+        r_no[1] = R1_BEETLE;
         r_no[2] = 0;
         r_no[3] = 0;
     }

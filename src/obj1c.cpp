@@ -15,6 +15,9 @@ static void Obj1c_Crash(cObj1c* obj);
 static void Obj1c_CrashBig(cObj1c* obj);
 static void Obj1c_Slide(cObj1c* obj);
 
+/* r_no[1]: what it does */
+enum { OBJ1C_NORMAL, OBJ1C_CRASH, OBJ1C_CRASH_BIG };
+
 static void (*Obj1c_move_tbl[])(cObj1c*) = {
     Obj1c_Normal,
     Obj1c_Crash,
@@ -46,7 +49,7 @@ cObj1c* SetFloatIsland(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
             wk->speed.y = 0.0f;
             wk->speed.z = 0.0f;
             wk->core = EspPullCoreKind();
-            obj->setRno(1, 0, 0, 0);
+            obj->setRno(1, OBJ1C_NORMAL, 0, 0);
             RotMatrix(obj->mat, obj->ang);
             TransMatrix(obj->mat, obj->pos);
             ScaleMatrix(obj->mat, obj->sca);
@@ -119,7 +122,7 @@ static void Obj1c_Crash(cObj1c* obj)
             } else {
                 MotionSetCore(obj, &obj->motion, (void*)wk->motion[0], NULL, 0, 5, 0);
             }
-            obj->setRno(1, 0, 0, 0);
+            obj->setRno(1, OBJ1C_NORMAL, 0, 0);
         }
     } else {
         RotMatrix(obj->mat, obj->ang);
@@ -142,7 +145,7 @@ static void Obj1c_CrashBig(cObj1c* obj)
             } else {
                 MotionSetCore(obj, &obj->motion, (void*)wk->motion[0], NULL, 0, 5, 0);
             }
-            obj->setRno(1, 0, 0, 0);
+            obj->setRno(1, OBJ1C_NORMAL, 0, 0);
         }
     } else {
         RotMatrix(obj->mat, obj->ang);
@@ -178,7 +181,7 @@ void cObj1c::setCrash()
         } else {
             MotionSetCore(this, &motion, (void*)w->motion[1], NULL, 0, 1, 0);
         }
-        setRno(1, 1, 0, 0);
+        setRno(1, OBJ1C_CRASH, 0, 0);
     }
     if (w->splash_time == 0) {
         w->splash_time = 15;
@@ -206,7 +209,7 @@ void cObj1c::setCrashBig(tagVec* from)
             MotionSetCore(this, &motion, (void*)w->motion[1], NULL, 0, 1, 0);
         }
         r_no[0] = 1;
-        r_no[1] = 2;
+        r_no[1] = OBJ1C_CRASH_BIG;
         r_no[2] = 0;
         r_no[3] = 0;
     }

@@ -27,6 +27,9 @@ static void initYarare(cEmBar* em);
 int checkBomb(cEmBar* em);
 
 static void (*bar_r0_tbl[4])(cEmBar*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_BROKEN };
+
 static void (*bar_r1_tbl[2])(cEmBar*) = { r1_stand, r1_broken };
 
 cEmBar* SetBar(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
@@ -69,9 +72,9 @@ cEmBar* SetBar(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
         em->hp = 0;
     }
     if (em->hp <= 0) {
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
     } else {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
     }
     return em;
 }
@@ -183,7 +186,7 @@ static void breakBar(cEmBar* em, u32 type)
         }
     }
     em->be_flag &= ~BE_TRANS;
-    em->setRno(1, 1, 0, 0);
+    em->setRno(1, R1_BROKEN, 0, 0);
 }
 
 void cEmBar::move()
@@ -195,7 +198,7 @@ void cEmBar::move()
 
 static void r0_init(cEmBar* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmBar* em)

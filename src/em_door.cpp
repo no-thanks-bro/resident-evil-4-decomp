@@ -67,6 +67,20 @@ static void dropArrows(cEmDoor* em);
 static s16 door_mirror[20] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 };
 
 static void (*door_r0_tbl[5])(cEmDoor*) = { r0_init, r0_move, NULL, NULL, (void (*)(cEmDoor*))Em_R0_Scenario };
+/* r_no[1]: what it does */
+enum {
+    R1_STAND,
+    R1_OPEN,
+    R1_OPEN_MOTION,
+    R1_CLOSE,
+    R1_BROKEN,
+    R1_SHOCK,
+    R1_OPEN_LOCK,
+    R1_CLOSE_LOCK,
+    R1_DOWN,
+    R1_DOWNED
+};
+
 static void (*door_r1_tbl[10])(cEmDoor*) = {
     r1_stand, r1_open, r1_openMotion, r1_close, r1_broken,
     r1_shock, r1_openLock, r1_closeLock, r1_down, r1_downed,
@@ -215,7 +229,7 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
         em->hp = 0;
     }
     if (em->hp <= 0) {
-        em->setRno(1, 4, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
         em->clearStatus(EM_STATUS_5);
         if (flg && *flg & 0xC0) {
             if (*flg & 0x40) {
@@ -223,10 +237,10 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
             } else {
                 setOpenDir(wk, 1);
             }
-            em->setRno(1, 9, 0, 0);
+            em->setRno(1, R1_DOWNED, 0, 0);
         }
     } else {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
         em->setStatus(EM_STATUS_5);
     }
     if (em->hp > 0) {
@@ -470,7 +484,7 @@ static void checkDamage(cEmDoor* em)
         breakChain(em, 2);
         EstSet(em, -1, NULL, NULL, wk->eff, 6, 0, 0, em, NULL);
         SndCall(6, 0x37, &em->pos, 0, 0, em);
-        em->setRno(1, 4, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
     }
 }
 
@@ -1399,7 +1413,7 @@ static void blowOff(cEmDoor* em, Vec* pos)
         }
     }
     SndCall(6, 0x37, &em->pos, 0, 0, em);
-    em->setRno(1, 4, 0, 0);
+    em->setRno(1, R1_BROKEN, 0, 0);
 }
 
 /* More than three boards are gone. */
@@ -1464,7 +1478,7 @@ void cEmDoor::move()
 
 static void r0_init(cEmDoor* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmDoor* em)
@@ -1584,7 +1598,7 @@ static void r1_open(cEmDoor* em)
         } else {
             em->ang.y = ang;
             em->em_flag |= 0x10000000;
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
             wk->se_cancel = 0;
         }
         break;
@@ -1643,7 +1657,7 @@ static void r1_openMotion(cEmDoor* em)
         if (MotionMove(em, NULL)) {
             em->em_flag |= 0x20000000;
             em->em_flag |= 0x10000000;
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
         }
         break;
     }
@@ -1840,7 +1854,7 @@ static void r1_close(cEmDoor* em)
             wk->timer--;
         } else {
             em->ang.y = wk->base_ang;
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
         }
         break;
     }
@@ -1901,7 +1915,7 @@ static void r1_shock(cEmDoor* em)
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         } else {
             em->ang.y = wk->base_ang;
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
         }
         break;
     }
@@ -1929,7 +1943,7 @@ static void r1_openLock(cEmDoor* em)
         em->r_no[2]++;
     case 1:
         if (isNormal(wk)) {
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
         }
         break;
     }
@@ -1954,7 +1968,7 @@ static void r1_closeLock(cEmDoor* em)
         } else {
             em->ang.y = wk->base_ang;
             if (isNormal(wk)) {
-                em->setRno(1, 0, 0, 0);
+                em->setRno(1, R1_STAND, 0, 0);
             }
         }
         break;
@@ -2375,7 +2389,7 @@ static int autoClose(cEmDoor* em)
         if (em->ckObj()) {
             em->em_flag &= ~0x20000000;
             em->r_no[0] = 1;
-            em->r_no[1] = 3;
+            em->r_no[1] = R1_CLOSE;
             em->r_no[3] = 0;
             em->r_no[2] = 0;
             return 1;
@@ -2741,23 +2755,23 @@ void cEmDoor::setOpen(tagVec* from, u32 kick, u32 no_se, u32 down)
     case 2:
     case 3:
         if (kick) {
-            setRno(1, 8, 0, 1);
+            setRno(1, R1_DOWN, 0, 1);
         } else {
-            setRno(1, 8, 0, 0);
+            setRno(1, R1_DOWN, 0, 0);
         }
         break;
     default:
         if (down) {
             if (kick) {
-                setRno(1, 8, 0, 1);
+                setRno(1, R1_DOWN, 0, 1);
             } else {
-                setRno(1, 8, 0, 0);
+                setRno(1, R1_DOWN, 0, 0);
             }
         } else {
             if (kick) {
-                setRno(1, 1, 0, 1);
+                setRno(1, R1_OPEN, 0, 1);
             } else {
-                setRno(1, 1, 0, 0);
+                setRno(1, R1_OPEN, 0, 0);
             }
         }
         break;
@@ -2816,15 +2830,15 @@ void cEmDoor::setOpen2(u32 back)
     }
     if (near) {
         if (back) {
-            setRno(1, 2, 0, 3);
+            setRno(1, R1_OPEN_MOTION, 0, 3);
         } else {
-            setRno(1, 2, 0, 2);
+            setRno(1, R1_OPEN_MOTION, 0, 2);
         }
     } else {
         if (back) {
-            setRno(1, 2, 0, 1);
+            setRno(1, R1_OPEN_MOTION, 0, 1);
         } else {
-            setRno(1, 2, 0, 0);
+            setRno(1, R1_OPEN_MOTION, 0, 0);
         }
     }
     em_flag |= 0x20000000;
@@ -2945,7 +2959,7 @@ void cEmDoor::setShock(u32 kind, tagVec* from, u32 no_se)
             SndCall(6, 0x5D, &pos, 0, 0, this);
         }
     }
-    setRno(1, 5, 0, 0);
+    setRno(1, R1_SHOCK, 0, 0);
 }
 
 void cEmDoor::setBreak(tagVec* from)
@@ -2965,7 +2979,7 @@ void cEmDoor::setBreak(tagVec* from)
     EstSet(this, -1, NULL, NULL, p->eff, 6, 0, 0, this, NULL);
     SndCall(6, 0x37, &pos, 0, 0, this);
     hp = 0;
-    setRno(1, 4, 0, 0);
+    setRno(1, R1_BROKEN, 0, 0);
 }
 
 /* The player can open it when he stands in front of it and looks at it. */
@@ -3252,7 +3266,7 @@ static void plOpen(cPlayer* pl)
                 pl->r_no[3] = both;
                 pl->r_no[2] = 4;
                 em->r_no[0] = 1;
-                em->r_no[1] = 0;
+                em->r_no[1] = R1_STAND;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
                 if (pl->r_no[3] && wk->pair) {
@@ -3310,7 +3324,7 @@ int cEmDoor::ckObj()
 /* It stays open until setNormal. */
 void cEmDoor::setOpenLock(u8 back)
 {
-    setRno(1, 6, 0, back);
+    setRno(1, R1_OPEN_LOCK, 0, back);
     em_flag |= 0x20000000;
     wk.flag |= 1;
 }
@@ -3318,14 +3332,14 @@ void cEmDoor::setOpenLock(u8 back)
 /* It stays shut until setNormal. */
 void cEmDoor::setCloseLock()
 {
-    setRno(1, 7, 0, 0);
+    setRno(1, R1_CLOSE_LOCK, 0, 0);
     em_flag &= ~0x20000000;
     wk.flag |= 1;
 }
 
 void cEmDoor::setClose()
 {
-    setRno(1, 0, 0, 0);
+    setRno(1, R1_STAND, 0, 0);
     ang.y = wk.base_ang;
     calcMatrix(this);
 }
@@ -3344,7 +3358,7 @@ void cEmDoor::setDowned(u8 dir)
             *flg |= 0x80;
         }
     }
-    setRno(1, 9, 0, 0);
+    setRno(1, R1_DOWNED, 0, 0);
 }
 
 void cEmDoor::setNormal()

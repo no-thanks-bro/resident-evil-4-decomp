@@ -68,7 +68,13 @@ static void subDie();
 static void clearAt(cEmRock* em);
 static void setAt(cEmRock* em);
 
+/* r_no[0]: what it does */
+enum { R0_INIT, R0_MOVE };
+
 static void (*rock_r0_tbl[4])(cEmRock*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_LOST, R1_PARENT, R1_FALL, R1_THROW, R1_THROW2, R1_ROLL, R1_DROP, R1_DROP2 };
+
 static void (*rock_r1_tbl[9])(cEmRock*) = {
     r1_stand, r1_lost, r1_parent, r1_fall, r1_throw, r1_throw2, r1_roll, r1_drop, r1_drop2,
 };
@@ -187,7 +193,7 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     wk->esp_no = 0x4E;
     em->setStatus(EM_STATUS_5);
     em->em_flag &= ~1;
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
     r0_move(em);
     return em;
 }
@@ -230,7 +236,7 @@ void cEmRock::move()
 
 static void r0_init(cEmRock* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmRock* em)
@@ -259,8 +265,8 @@ static void r1_stand(cEmRock* em)
         if (wk->started == 0 && em->type == cEmRock::TYPE_ROLL && isPlayerNear(em)) {
             wk->started = 1;
             em->em_flag |= 1;
-            em->r_no[0] = 1;
-            em->r_no[1] = 6;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_ROLL;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
@@ -334,7 +340,7 @@ static void r1_fall(cEmRock* em)
             em->pos.y = em->mat[3][1];
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
             EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         }
         break;
@@ -351,7 +357,7 @@ static void r1_fall(cEmRock* em)
         em->pos.y = em->mat[3][1];
         em->pos.z = em->mat[3][2];
         Matrix2AxisAngle(em->mat, em->ang);
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_LOST, 0, 0);
         EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         return;
     }
@@ -422,7 +428,7 @@ static void r1_throw(cEmRock* em)
             em->pos.y = em->mat[3][1];
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
             EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         }
         break;
@@ -443,7 +449,7 @@ static void r1_throw(cEmRock* em)
             em->pos.y = em->mat[3][1];
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
             EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
             return;
         }
@@ -528,7 +534,7 @@ static void r1_throw2(cEmRock* em)
             em->pos.y = em->mat[3][1];
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
         }
         break;
     }
@@ -557,7 +563,7 @@ static void r1_throw2(cEmRock* em)
         }
         SndCall(6, 0x4A, &em->pos, 0, 0, em);
         em->be_flag &= ~BE_TRANS;
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_LOST, 0, 0);
         return;
     }
     {
@@ -610,7 +616,7 @@ static void r1_roll(cEmRock* em)
             em->pos.y = em->mat[3][1];
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
-            em->setRno(1, 0, 0, 0);
+            em->setRno(1, R1_STAND, 0, 0);
             return;
         }
         switch (pG->room) {
@@ -653,7 +659,7 @@ static void r1_roll(cEmRock* em)
             SndCall(6, 6, &em->pos, 0, 0, em);
             EstSet(NULL, -1, &em->pos, NULL, 1, 0x1F, 0, 0, NULL, NULL);
             em->be_flag &= ~BE_TRANS;
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
             return;
         }
         break;
@@ -749,7 +755,7 @@ static void r1_drop(cEmRock* em)
                 em->be_flag &= ~BE_TRANS;
                 em->hp = 0;
                 em->atari_info.flag &= ~0x200;
-                em->setRno(1, 1, 0, 0);
+                em->setRno(1, R1_LOST, 0, 0);
                 EffectEspgenDelete(0, wk->esp_no, em);
                 EstSet(NULL, -1, &em->getPartsPtr(0)->world, NULL, 1, 1, 0, 0, NULL, NULL);
                 SndCall(6, 7, &em->pos, 0, 0, em);
@@ -822,7 +828,7 @@ static void r1_drop2(cEmRock* em)
         if (MotionMove(em, NULL)) {
             SndCall(6, 5, &em->pos, 0, 0, em);
             em->be_flag &= ~BE_TRANS;
-            em->setRno(1, 1, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
             break;
         }
         if (wk->timer) {
@@ -944,7 +950,7 @@ void cEmRock::setParent(cEm* em, u32 parts_no, u32 scale)
     } else {
         wk.flag &= ~1;
     }
-    setRno(1, 2, 0, 0);
+    setRno(1, R1_PARENT, 0, 0);
     atari_info.flag &= ~0x200;
 }
 
@@ -976,7 +982,7 @@ void cEmRock::setFall(ATK_INFO* atk)
         p->atk = &Rock_atk;
         Rock_atk.radius = p->radius;
     }
-    setRno(1, 3, 0, 0);
+    setRno(1, R1_FALL, 0, 0);
 }
 
 void cEmRock::setThrow(tagVec* speed, ATK_INFO* atk)
@@ -1023,7 +1029,7 @@ void cEmRock::setThrow(tagVec* speed, ATK_INFO* atk)
         p->atk = &Rock_atk;
         Rock_atk.radius = p->radius;
     }
-    setRno(1, 4, 0, 0);
+    setRno(1, R1_THROW, 0, 0);
 }
 
 void cEmRock::setThrow2(tagVec* speed, ATK_INFO* atk)
@@ -1070,7 +1076,7 @@ void cEmRock::setThrow2(tagVec* speed, ATK_INFO* atk)
         p->atk = &Rock_atk;
         Rock_atk.radius = p->radius;
     }
-    setRno(1, 5, 0, 0);
+    setRno(1, R1_THROW2, 0, 0);
 }
 
 void cEmRock::setSeFall(u8 bank, u8 no, u8 id)
@@ -1834,7 +1840,7 @@ void cEmRock::setDropMot(u32 wait_motion, u32 drop_motion, u32 pl_motion, u32 su
     p->drop_motion = drop_motion;
     p->pl_die_motion = pl_motion;
     p->sub_die_motion = sub_motion;
-    setRno(1, 7, 0, 0);
+    setRno(1, R1_DROP, 0, 0);
 }
 
 void cEmRock::setDropMot2(u32 drop_motion, u32 pl_die_motion, u32 pl_avoid_motion, u32 pl_look_motion,
@@ -1849,7 +1855,7 @@ void cEmRock::setDropMot2(u32 drop_motion, u32 pl_die_motion, u32 pl_avoid_motio
     p->push_motion[0] = push_motion0;
     p->push_motion[1] = push_motion1;
     p->push_motion[2] = push_motion2;
-    setRno(1, 8, 0, 0);
+    setRno(1, R1_DROP2, 0, 0);
 }
 
 static int dropOnPlayer(cEmRock* em)
@@ -1973,7 +1979,7 @@ void cEmRock::setBreakR11E()
     be_flag &= ~BE_TRANS;
     hp = 0;
     atari_info.flag &= ~0x200;
-    setRno(1, 1, 0, 0);
+    setRno(1, R1_LOST, 0, 0);
     EffectEspgenDelete(0, p->esp_no, this);
 }
 

@@ -64,7 +64,7 @@ static void Event_motion(cPlayer* pl)
     }
     if (pl->motionMove() && pl->event_flag & 0x100) {
         pl->event_flag &= ~0x100;
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     }
 }
 
@@ -163,9 +163,9 @@ static void Knife_ready(cPlayer* pl)
         }
         pl->setRightHand(1);
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     } else if (pl->lock_em) {
         CamCtrlShoulderSetAim(pl->lock_em->pos);
@@ -247,11 +247,11 @@ static void Knife_set(cPlayer* pl)
     }
     if (!joyLKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else if (pG->wep_no == WEP_LAUNCHER && joyKamae()) {
-            pl->setRno(0, 6, 0, 2);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_READY, 2);
         } else {
-            pl->setRno(0, 0xB, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_KNIFE, 3, 0);
         }
     } else if (joyFireTrg() || joyFireOn()) {
         pl->r_no[2] = 2;
@@ -496,7 +496,7 @@ static void Knife_down00(cPlayer* pl)
         }
         pl->setRightHand(1);
         setWepDisp(pl, true);
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     } else {
         if (pG->wep_no == WEP_MINE && pG->wep_type == 0) {
             flag = 0x100;
@@ -527,13 +527,13 @@ static void Knife_down01(cPlayer* pl)
         if (pl->work0) {
             cPlWep* wep;
 
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
             wep = pl->wep;
             wep->aim_x = 0.0f;
             m3r.init(wep->aim_x);
             pl->work1 = 0;
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     } else if (Key.on & 0x10F || (pl->work0 && !joyKamae()) || (pl->work0 == 0 && joyKamae())) {
         cModelInfo* info = pl->body->knife;
@@ -545,7 +545,7 @@ static void Knife_down01(cPlayer* pl)
         if (IS_LAUNCHER()) {
             getLauncher(pl)->grip(false);
         }
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     }
 }
 

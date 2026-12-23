@@ -57,14 +57,14 @@ static void Shotgun_ready(cPlayer* pl)
     if (!joyKamae()) {
         pl->motion.seq_speed = 1.0f;
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     } else if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->motion.seq_speed = 1.0f;
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     } else if (pl->lock_em != NULL) {
         CamCtrlShoulderSetAim(pl->lock_em->pos);
@@ -136,7 +136,7 @@ static void Shotgun_ready01(cPlayer* pl)
     if (pl->motion.seq_frame >= end) {
         pl->motion.seq_speed = 1.0f;
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -146,7 +146,7 @@ static void Shotgun_ready02(cPlayer* pl)
 {
     if (MotionMove(pl, NULL)) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -164,7 +164,7 @@ static void Shotgun_set(cPlayer* pl)
     pl->setLaserSight(true, false, false);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
             Shotgun_down(pl);
         }
@@ -172,23 +172,23 @@ static void Shotgun_set(cPlayer* pl)
     }
     if (joyFireTrg()) {
         if (pl->wep->obj->bulletNum() != 0) {
-            pl->setRno(0, 6, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
             return;
         }
         if (pl->wep->obj->reloadable()) {
             pl->wep->reload_flag |= 1;
-            pl->setRno(0, 6, 4, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
             pl->work0 = 0;
             return;
         }
         SndCall(2, 3, &pl->getPartsPtr(4)->world, 0, 0, NULL);
     } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
         return;
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     }
 }
@@ -378,7 +378,7 @@ static void Shotgun_fire01(cPlayer* pl)
         if (joyKamae() && joyFireOn() && pl->wep->obj->bulletNum() == 0) {
             SndCall(2, 3, &pl->getPartsPtr(4)->world, 0, 0, NULL);
         }
-        pl->setRno(0, 6, 1, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
     }
     if (pl->motion.seq_frame >= 10.0f) {
         pl->body->waistMove();
@@ -391,9 +391,9 @@ static void Shotgun_down(cPlayer* pl)
 {
     if (dmMotCk()) {
         MotionSetCore(pl, &pl->motion, (void*)WepData(31), NULL, 3, 5, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }
@@ -431,25 +431,25 @@ static void Shotgun_reload(cPlayer* pl)
                 if (joyKamae()) {
                     pl->r_no[3] = 2;
                 } else if (pl->pl_flag & 0x40) {
-                    pl->setRno(0, 0x11, 0, 0);
+                    pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
                 } else {
                     pl->mot_frame = 0;
                     pl->mot_hokan = 9;
-                    pl->setRno(0, 0, 0, 2);
+                    pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 2);
                 }
             }
         } else {
             if (!joyKamae() && pl->motion.seq_frame >= PlReloadEndTbl[pG->wep_no][pG->reload_level]) {
                 if (pl->pl_flag & 0x40) {
-                    pl->setRno(0, 0x11, 0, 0);
+                    pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
                 } else {
                     pl->mot_frame = 0;
                     pl->mot_hokan = 9;
-                    pl->setRno(0, 0, 0, 2);
+                    pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 2);
                 }
             }
             if (pl->motion.seq_frame >= pl->motion.seq_max_frame - 1) {
-                pl->setRno(0, 6, 1, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
             }
         }
         break;
@@ -459,7 +459,7 @@ static void Shotgun_reload(cPlayer* pl)
         pl->r_no[3] = 3;
     case 3:
         if (++pl->work0 > 8) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
         mot3.move(m3r.now);
         pl->motionMove();

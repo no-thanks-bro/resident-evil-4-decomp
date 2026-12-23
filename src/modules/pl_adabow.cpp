@@ -50,13 +50,13 @@ static void AdaBow_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 3, 6);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 6);
         }
     } else if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
@@ -111,7 +111,7 @@ static void AdaBow_ready01(cPlayer* pl)
         SndCall(2, 9, &pl->getPartsPtr(4)->world, 0, 0, NULL);
     }
     if (pl->motionMove()) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -120,7 +120,7 @@ static void AdaBow_ready01(cPlayer* pl)
 static void AdaBow_ready02(cPlayer* pl)
 {
     if (MotionMove(pl, NULL)) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -138,7 +138,7 @@ static void AdaBow_set(cPlayer* pl)
     PlWepLockCtrl(pl, 0);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
             AdaBow_down(pl);
         }
@@ -147,21 +147,21 @@ static void AdaBow_set(cPlayer* pl)
     if (joyFireTrg()) {
         if ((pl->wep->obj->state_flag & 1) && pl->wep->obj->bulletNum() != 0) {
             pl->wep->reload_flag |= 1;
-            pl->setRno(0, 6, 4, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
             pl->work0 = 0;
             return;
         }
         if (pl->wep->obj->bulletNum() != 0) {
-            pl->setRno(0, 6, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
             return;
         }
         SndCall(2, 2, &pl->getPartsPtr(4)->world, 0, 0, NULL);
     } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
         return;
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     }
 }
@@ -275,9 +275,9 @@ static void AdaBow_fire01(cPlayer* pl)
     }
     PlWepLockCtrl(pl, 0);
     if (pl->motionMove()) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     } else if (pl->motion.seq_frame >= end && !joyKamae()) {
-        pl->setRno(0, 6, 3, 13);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 13);
     }
 }
 
@@ -287,9 +287,9 @@ static void AdaBow_down(cPlayer* pl)
     pl->wep->obj->setMode(4);
     if (dmMotCk()) {
         pl->cModel::motionSet(WepData(27), 15, pl->r_no[3], 1, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }
@@ -342,7 +342,7 @@ static void AdaBow_reload(cPlayer* pl)
                 if (joyKamae()) {
                     pl->r_no[3] = 2;
                 } else if (pl->pl_flag & 0x40) {
-                    pl->setRno(0, 0x11, 0, 0);
+                    pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
                 } else {
                     AdaBow_down(pl);
                     pl->r_no[3] = 1;
@@ -350,13 +350,13 @@ static void AdaBow_reload(cPlayer* pl)
             }
         } else if (!joyKamae() && PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.frame) {
             if (pl->pl_flag & 0x40) {
-                pl->setRno(0, 0x11, 0, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
             } else {
                 AdaBow_down(pl);
                 pl->r_no[3] = 1;
             }
         } else if (pl->motion.seq_frame >= pl->motion.seq_max_frame - 1) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
         pl->motionMove();
         break;
@@ -366,7 +366,7 @@ static void AdaBow_reload(cPlayer* pl)
         pl->r_no[3] = 3;
     case 3:
         if (++pl->work0 > 8) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
         mot3.move(m3r.now);
         pl->motionMove();

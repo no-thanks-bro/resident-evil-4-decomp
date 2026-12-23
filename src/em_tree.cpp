@@ -36,7 +36,13 @@ static void r1_fall(cEmTree* em);
 static void r1_throw(cEmTree* em);
 static void r1_shoot(cEmTree* em);
 
+/* r_no[0]: what it does */
+enum { R0_INIT, R0_MOVE };
+
 static void (*tree_r0_tbl[4])(cEmTree*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_GROUND, R1_LOST, R1_PARENT, R1_FALL, R1_THROW, R1_SHOOT };
+
 static void (*tree_r1_tbl[8])(cEmTree*) = { r1_stand, r1_ground, r1_lost, r1_parent, r1_fall, r1_throw, r1_shoot };
 
 int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
@@ -99,7 +105,7 @@ int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     wk->blood_no = 0xFF;
     em->motion.data = NULL;
     wk->esp_no = 0x32;
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
     r0_move(em);
     return (int)em;
 }
@@ -144,7 +150,7 @@ void cEmTree::move()
 
 static void r0_init(cEmTree* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmTree* em)
@@ -180,7 +186,7 @@ static void r1_ground(cEmTree* em)
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
-                em->setRno(1, 2, 0, 0);
+                em->setRno(1, R1_LOST, 0, 0);
                 break;
             }
         } else {
@@ -188,7 +194,7 @@ static void r1_ground(cEmTree* em)
         }
         GetScreenPos(em->pos, &screen);
         if (screen.z > 1.0f) {
-            em->setRno(1, 2, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
         }
         break;
     }
@@ -339,8 +345,8 @@ static void r1_fall(cEmTree* em)
                 if (wk->ground_est_id != 0xFF && wk->ground_est_no != 0xFF) {
                     EstSet(em, -1, NULL, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, em, NULL);
                     em->be_flag &= ~BE_TRANS;
-                    em->r_no[0] = 1;
-                    em->r_no[1] = 2;
+                    em->r_no[0] = R0_MOVE;
+                    em->r_no[1] = R1_LOST;
                     em->r_no[2] = 0;
                     em->r_no[3] = 0;
                     return;
@@ -396,7 +402,7 @@ static void r1_fall(cEmTree* em)
         em->pos.y = em->mat[3][1];
         em->pos.z = em->mat[3][2];
         Matrix2AxisAngle(em->mat, em->ang);
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_GROUND, 0, 0);
     }
     em->partsWorldCalc();
 }
@@ -499,7 +505,7 @@ static void r1_shoot(cEmTree* em)
         if (wk->life) {
             wk->life--;
         } else {
-            em->setRno(1, 2, 0, 0);
+            em->setRno(1, R1_LOST, 0, 0);
             return;
         }
         break;
@@ -583,14 +589,14 @@ void cEmTree::setParent(cEm* em, u32 parts_no, u32 scale)
     } else {
         p->flag &= ~1;
     }
-    setRno(1, 3, 0, 0);
+    setRno(1, R1_PARENT, 0, 0);
     atari_info.flag &= ~0x200;
 }
 
 void cEmTree::clearParent()
 {
     wk.parent = NULL;
-    setRno(1, 0, 0, 0);
+    setRno(1, R1_STAND, 0, 0);
 }
 
 void cEmTree::setFall()
@@ -616,7 +622,7 @@ void cEmTree::setFall()
     parts->ang.z = 0.0f;
     RotMatrix(parts->local_mat, parts->ang);
     TransMatrix(parts->local_mat, parts->pos);
-    setRno(1, 4, 0, 0);
+    setRno(1, R1_FALL, 0, 0);
 }
 
 int cEmTree::ckCatch()
@@ -634,5 +640,5 @@ void cEmTree::setLost()
     be_flag &= ~BE_TRANS;
     hp = 0;
     atari_info.flag &= ~0x200;
-    setRno(1, 2, 0, 0);
+    setRno(1, R1_LOST, 0, 0);
 }

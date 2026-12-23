@@ -28,6 +28,9 @@ static void Gatling_MatUpdate(cObjGatling* obj);
 static int Gatling_Fire(cObjGatling* obj);
 static void Gatling_DmgCk(cObjGatling* obj);
 
+/* r_no[1]: what it does */
+enum { GATLING_NORMAL, GATLING_BREAK };
+
 static void (*Gatling_move_tbl[])(cObjGatling*) = {
     Gatling_Normal,
     Gatling_Break,
@@ -114,7 +117,7 @@ cObjGatling* SetObjGatling(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
         YarareInitCube(wk->hit[2], 0.0f, 0.0f, 0.0f, 300.0f, 1600.0f, 300.0f, 1, 1);
     }
     wk->eat = NULL;
-    obj->setRno(1, 0, 0, 0);
+    obj->setRno(1, GATLING_NORMAL, 0, 0);
     return obj;
 }
 
@@ -391,7 +394,7 @@ static void Gatling_DmgCk(cObjGatling* obj)
 {
     OBJ15_WORK* wk = &obj->wk;
 
-    if (obj->r_no[0] == 1 && obj->r_no[1] == 1) {
+    if (obj->r_no[0] == 1 && obj->r_no[1] == GATLING_BREAK) {
         return;
     }
     for (u32 i = 0; i < 3; i++) {
@@ -410,7 +413,7 @@ static void Gatling_DmgCk(cObjGatling* obj)
         case WEP_LAUNCHER:
         case WEP_BLAST:
             if (wk->break_mode == 0) {
-                obj->setRno(1, 1, 0, 0);
+                obj->setRno(1, GATLING_BREAK, 0, 0);
                 return;
             }
             break;
@@ -432,7 +435,7 @@ void cObjGatling::setMaxRot(float rot)
 
 int cObjGatling::ckBreak()
 {
-    if (r_no[0] == 1 && r_no[1] == 1) {
+    if (r_no[0] == 1 && r_no[1] == GATLING_BREAK) {
         return 1;
     }
     return 0;
@@ -447,7 +450,7 @@ void cObjGatling::setBreak()
 {
     OBJ15_WORK* w = &wk;
 
-    if (r_no[0] == 1 && r_no[1] == 1) {
+    if (r_no[0] == 1 && r_no[1] == GATLING_BREAK) {
         return;
     }
     SndStop(w->snd, 0);
@@ -461,5 +464,5 @@ void cObjGatling::setBreak()
     if (w->eat) {
         w->eat->flag &= ~4;
     }
-    setRno(1, 1, 1, 0);
+    setRno(1, GATLING_BREAK, 1, 0);
 }

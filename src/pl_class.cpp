@@ -484,9 +484,9 @@ static void actFance()
 
     if (pl->work0) {
         PlFanceFlag = 0;
-        pl->setRno(0, 12, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_FENCE, 0, 0);
     } else {
-        pl->setRno(0, 12, 0, 5);
+        pl->setRno(PL_R0_MOVE, PL_R1_FENCE, 0, 5);
         PlFanceFlag = 1;
     }
     pl->dmg_info.set(0, 10);
@@ -512,41 +512,41 @@ static int fallCheck(cPlayer* pl)
 
 static void actFall()
 {
-    pPL->setRno(0, 14, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_FALL, 0, 0);
     pPL->dmg_info.set(0, 0x80);
 }
 
 static void actStepUp()
 {
-    pPL->setRno(0, 7, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_STEP_UP, 0, 0);
     pPL->work0 = 0;
     pPL->dmg_info.set(0, 10);
 }
 
 static void actStepDown()
 {
-    pPL->setRno(0, 8, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_STEP_DOWN, 0, 0);
     pPL->work0 = 0;
     pPL->dmg_info.set(0, 10);
 }
 
 static void actStepUp2()
 {
-    pPL->setRno(0, 7, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_STEP_UP, 0, 0);
     pPL->work0 = 1;
     pPL->dmg_info.set(0, 10);
 }
 
 static void actStepDown2()
 {
-    pPL->setRno(0, 8, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_STEP_DOWN, 0, 0);
     pPL->work0 = 1;
     pPL->dmg_info.set(0, 10);
 }
 
 static void actPush()
 {
-    pPL->setRno(0, 9, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_PUSH, 0, 0);
 }
 
 /* Can he jump across the gap in front of him? */
@@ -605,7 +605,7 @@ static void actJump()
 {
     Vec* dir = &pPL->jump_dir;
 
-    pPL->setRno(0, 19, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_JUMP, 0, 0);
     pPL->ang.y += Muku3(pPL->ang.y, dir, PI);
     pPL->dmg_info.set(0, 0x80);
 }
@@ -659,7 +659,7 @@ int cPlayer::actionSelect()
     u8 dir;
     cEmWindow* window;
 
-    if (r_no[0] != 0) {
+    if (r_no[0] != PL_R0_MOVE) {
         return 0;
     }
     if ((Key.on & 1) && (Key.on & 2)) {
@@ -668,37 +668,37 @@ int cPlayer::actionSelect()
     STA_ON(STATUS_FLAG_06);
     if (joyKamae()) {
         Flg_off(&pl_flag, 19);
-        setRno(0, 6, 0, 0);
+        setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_READY, 0);
         return 1;
     }
     if (joyLKamae()) {
-        setRno(0, 11, 0, 0);
+        setRno(PL_R0_MOVE, PL_R1_KNIFE, 0, 0);
         return 1;
     }
-    if (r_no[1] != 5 && (Key.trg & 0x100)) {
-        setRno(0, 5, 0, 0);
+    if (r_no[1] != PL_R1_QUICK_TURN && (Key.trg & 0x100)) {
+        setRno(PL_R0_MOVE, PL_R1_QUICK_TURN, 0, 0);
         return 1;
     }
-    if (r_no[1] == 0) {
+    if (r_no[1] == PL_R1_STAND) {
         if (Key.on & 4) {
-            setRno(0, 4, 0, 0);
+            setRno(PL_R0_MOVE, PL_R1_TURN, 0, 0);
             return 1;
         }
         if (Key.on & 8) {
-            setRno(0, 4, 2, 0);
+            setRno(PL_R0_MOVE, PL_R1_TURN, 2, 0);
             return 1;
         }
     }
-    if (r_no[1] != 1 && r_no[1] != 3 && (Key.on & 1)) {
-        setRno(0, 1, 0, 0);
+    if (r_no[1] != PL_R1_WALK && r_no[1] != PL_R1_RUN && (Key.on & 1)) {
+        setRno(PL_R0_MOVE, PL_R1_WALK, 0, 0);
         return 1;
     }
-    if (r_no[1] != 2 && (Key.on & 2)) {
-        setRno(0, 2, 0, 0);
+    if (r_no[1] != PL_R1_BACK && (Key.on & 2)) {
+        setRno(PL_R0_MOVE, PL_R1_BACK, 0, 0);
         return 1;
     }
     if (keyReload() && wep->obj && wep->obj->reloadable()) {
-        setRno(0, 6, 4, 0);
+        setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         work0 = 1;
         return 1;
     }
@@ -823,14 +823,14 @@ void cPlayer::setDamage(u8 type, u32 point, u32, u8 power, float ang)
         }
         switch (type) {
         default:
-            setRno(1, 0, 0, type);
+            setRno(PL_R0_DAMAGE, 0, 0, type);
             break;
         case 7:
         case 8:
-            setRno(1, 1, 0, 0);
+            setRno(PL_R0_DAMAGE, 1, 0, 0);
             break;
         case 9:
-            setRno(1, 2, 0, 0);
+            setRno(PL_R0_DAMAGE, 2, 0, 0);
             break;
         }
         damage_power = 0;
@@ -859,18 +859,18 @@ void cPlayer::visibleCtrl()
 /* Can the inventory be opened now? */
 int cPlayer::subScrCheck()
 {
-    if (r_no[0] != 0) {
+    if (r_no[0] != PL_R0_MOVE) {
         return 0;
     }
-    if (r_no[1] == 6) {
+    if (r_no[1] == PL_R1_WEAPON) {
         if (r_no[2] == 2 || r_no[2] == 4 || r_no[2] == 5) {
             return 0;
         }
-    } else if (r_no[1] == 11) {
+    } else if (r_no[1] == PL_R1_KNIFE) {
         if (r_no[2] == 2 || r_no[2] == 4 || r_no[2] == 5) {
             return 0;
         }
-    } else if (r_no[1] == 15) {
+    } else if (r_no[1] == PL_R1_BOAT) {
         if (r_no[2] == 2) {
             return 1;
         }
@@ -879,7 +879,7 @@ int cPlayer::subScrCheck()
         }
         return 0;
     } else {
-        if (r_no[1] >= 5 && r_no[1] != 17) {
+        if (r_no[1] >= 5 && r_no[1] != PL_R1_SQUAT) {
             return 0;
         }
     }
@@ -1037,7 +1037,7 @@ void cPlayer::seqSeCtrl()
 /* Does he aim? */
 int cPlayer::isKamae()
 {
-    if (r_no[1] == 6) {
+    if (r_no[1] == PL_R1_WEAPON) {
         if (r_no[2] == 0 && r_no[3] == 0) {
             return 0;
         }
@@ -1047,7 +1047,7 @@ int cPlayer::isKamae()
         if (r_no[2] != 6 && r_no[2] != 3) {
             return 1;
         }
-    } else if (r_no[1] == 11) {
+    } else if (r_no[1] == PL_R1_KNIFE) {
         if (r_no[2] == 3 && !joyKamae()) {
             return 0;
         }
@@ -1116,20 +1116,20 @@ int cPlayer::actCheck()
     if (pl_flag & 4) {
         return 0;
     }
-    if (r_no[0] != 0) {
+    if (r_no[0] != PL_R0_MOVE) {
         return 0;
     }
     switch (r_no[1]) {
-    case 5:
-    case 7:
-    case 8:
-    case 9:
-    case 12:
-    case 14:
-    case 16:
+    case PL_R1_QUICK_TURN:
+    case PL_R1_STEP_UP:
+    case PL_R1_STEP_DOWN:
+    case PL_R1_PUSH:
+    case PL_R1_FENCE:
+    case PL_R1_FALL:
+    case PL_R1_LADDER:
         return 0;
     }
-    if (pG->pl_type == 4 && r_no[0] == 0 && r_no[1] == 10) {
+    if (pG->pl_type == 4 && r_no[0] == PL_R0_MOVE && r_no[1] == PL_R1_SPECIAL) {
         return 0;
     }
     return 1;
@@ -1195,7 +1195,7 @@ void cPlayer::beginEvent(u32 mode)
     neck->mot = 0;
     switch (mode) {
     case 0:
-        setRno(5, 0, 0, 0);
+        setRno(PL_R0_EVENT, 0, 0, 0);
         MotionBlendOff(this);
         atari_info.off();
         be_flag |= 0x4000000;
@@ -1206,7 +1206,7 @@ void cPlayer::beginEvent(u32 mode)
         event_flag &= ~0x100;
         break;
     case 1:
-        setRno(5, 2, 0, 0);
+        setRno(PL_R0_EVENT, 2, 0, 0);
         break;
     }
     Flg_on(&pl_flag, 30);
@@ -1329,13 +1329,13 @@ void cPlayer::endEvent0(u32 mode)
             case 0:
                 mot_hokan = 0;
                 mot_frame = 0;
-                setRno(0, 0, 0, 1);
+                setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
                 break;
             case 1:
                 event_flag |= 0x100;
                 break;
             case 2:
-                setRno(0, 0, 0, 0);
+                setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
                 break;
             }
         }
@@ -1345,13 +1345,13 @@ void cPlayer::endEvent0(u32 mode)
 
 int cPlayer::checkEvent()
 {
-    return r_no[0] == 0;
+    return r_no[0] == PL_R0_MOVE;
 }
 
 void cPlayer::beginAction()
 {
     endCamera();
-    setRno(5, 0, 0, 0);
+    setRno(PL_R0_EVENT, 0, 0, 0);
     MotionBlendOff(this);
     if (wep->obj) {
         wep->obj->resetMotion();
@@ -1368,7 +1368,7 @@ void cPlayer::endAction(u8 hokan)
         Flg_off(&pl_flag, 30);
         mot_hokan = hokan;
         mot_frame = 0;
-        setRno(0, 0, 0, 1);
+        setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
     }
 }
 
@@ -1641,7 +1641,7 @@ void cPlNeck::move()
         target = NULL;
         lock_time = 0;
     }
-    if (pPL->r_no[0] != 0 || pPL->r_no[1] >= 4) {
+    if (pPL->r_no[0] != PL_R0_MOVE || pPL->r_no[1] >= 4) {
         lock_time = 0;
     }
     if (lock_time) {
@@ -1835,16 +1835,16 @@ void cMot3::move(float ratio)
 inline void cPlayer::subCharLiveCheck()
 {
     if (pSUB && pSUB->id == 3 && pSUB->hp <= 0) {
-        if (r_no[0] == 0) {
+        if (r_no[0] == PL_R0_MOVE) {
             switch (r_no[1]) {
-            case 0:
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-                setRno(6, 0, 0, 0);
+            case PL_R1_STAND:
+            case PL_R1_WALK:
+            case PL_R1_BACK:
+            case PL_R1_RUN:
+            case PL_R1_TURN:
+            case PL_R1_QUICK_TURN:
+            case PL_R1_WEAPON:
+                setRno(PL_R0_SUB_DIE, 0, 0, 0);
                 dmg_info.set(0, 0x80);
                 wep->obj->interrupt();
                 break;

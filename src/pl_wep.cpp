@@ -155,13 +155,13 @@ void cPlayer::weaponInit()
         WeaponInitFunc(this);
     }
     if (!STA_CK(STATUS_FLAG_2A)) {
-        if (r_no[0] != 0 || r_no[1] != 17) {
-            setRno(0, 0, 0, 1);
+        if (r_no[0] != PL_R0_MOVE || r_no[1] != PL_R1_SQUAT) {
+            setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
             mot_hokan = 0;
             mot_frame = 0;
             Flg_off(&pl_flag, 25);
         } else if (r_no[2] == 20) {
-            setRno(0, 0, 0, 1);
+            setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
             mot_hokan = 0;
             mot_frame = 0;
             Flg_off(&pl_flag, 25);
@@ -503,10 +503,10 @@ int PlWepHitCheck3(Vec* pos, u16 no, float range, u32 max)
 
 float cPlWep::getAngle()
 {
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return 0.0f;
     }
-    if (pPL->r_no[1] != 6 && pPL->r_no[1] != 11) {
+    if (pPL->r_no[1] != PL_R1_WEAPON && pPL->r_no[1] != PL_R1_KNIFE) {
         return 0.0f;
     }
     if (pPL->r_no[2] == 3) {
@@ -517,10 +517,10 @@ float cPlWep::getAngle()
 
 float cPlWep::getPitch()
 {
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return 0.0f;
     }
-    if (pPL->r_no[1] != 6 && pPL->r_no[1] != 11) {
+    if (pPL->r_no[1] != PL_R1_WEAPON && pPL->r_no[1] != PL_R1_KNIFE) {
         return 0.0f;
     }
     if (pPL->r_no[2] == 3) {
@@ -730,7 +730,7 @@ int PlCornerCheck()
     Vec side_pos;
     Vec front_pos;
 
-    if (pPL->r_no[0] == 0 && pPL->r_no[1] == 0xD) {
+    if (pPL->r_no[0] == PL_R0_MOVE && pPL->r_no[1] == 0xD) {
         ang.y += PI;
         ang.y = LIMIT_ANGLE(ang.y);
     }

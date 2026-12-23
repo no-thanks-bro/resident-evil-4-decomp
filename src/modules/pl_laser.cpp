@@ -60,9 +60,9 @@ static void Laser_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         pl->wep->obj->setMode(4);
         pl->wep->obj->atari_info.offOba();
@@ -121,7 +121,7 @@ static void Laser_ready01(cPlayer* pl)
     pl->waist->set(0.0f, 0.4f);
     if (pl->motionMove()) {
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
 }
 
@@ -129,7 +129,7 @@ static void Laser_ready02(cPlayer* pl)
 {
     if (pl->motionMove()) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -153,9 +153,9 @@ static void Laser_set(cPlayer* pl)
     }
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
         pl->wep->obj->setMode(4);
         pl->wep->obj->atari_info.offOba();
@@ -179,7 +179,7 @@ static void Laser_set(cPlayer* pl)
                 }
             }
             if (joyFireOff()) {
-                pl->setRno(0, 6, 2, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
                 if (ckState(wep, cObjLaser::FLAG_SCOPE)) {
                     CamCtrl.endScope();
                     CameraMove();
@@ -267,7 +267,7 @@ static void Laser_fire01(cPlayer* pl)
 {
     pl->motionMove();
     if (pl->motion.seq_frame >= pl->motion.seq_max_frame - 1 || (pl->motion.seq_frame >= 31.0f && !joyKamae())) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
 }
 
@@ -281,9 +281,9 @@ static void Laser_down(cPlayer* pl)
     }
     if (dmMotCk()) {
         pl->cModel::motionSet(WepData(20), 7, 0, 1, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }

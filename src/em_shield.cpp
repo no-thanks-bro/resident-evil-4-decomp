@@ -30,6 +30,9 @@ static void r1_lost(cEmShield* em);
 static void r1_parent(cEmShield* em);
 static void r1_fall(cEmShield* em);
 
+/* r_no[0]: what it does */
+enum { R0_INIT, R0_MOVE };
+
 static void (*shield_r0_tbl[4])(cEmShield*) = { r0_init, r0_move };
 /* r_no[1]: what it does */
 enum { R1_STAND, R1_GROUND, R1_LOST, R1_PARENT, R1_FALL };
@@ -192,7 +195,7 @@ static void checkDamage(cEmShield* em)
                     SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
                 }
                 em->hp = 0;
-                em->r_no[0] = 1;
+                em->r_no[0] = R0_MOVE;
                 em->r_no[1] = R1_LOST;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
@@ -220,7 +223,7 @@ static void checkDamage(cEmShield* em)
                     SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
                 }
                 em->hp = 0;
-                em->r_no[0] = 1;
+                em->r_no[0] = R0_MOVE;
                 em->r_no[1] = R1_LOST;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
@@ -257,7 +260,7 @@ static void checkDamage(cEmShield* em)
         Matrix2AxisAngle(parts->mat, ang);
         EstSet(NULL, -1, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
         em->hp = 0;
-        em->r_no[0] = 1;
+        em->r_no[0] = R0_MOVE;
         em->r_no[1] = R1_LOST;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
@@ -277,7 +280,7 @@ static void checkDamage(cEmShield* em)
             Matrix2AxisAngle(parts->mat, ang);
             EstSet(NULL, -1, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
             em->hp = 0;
-            em->r_no[0] = 1;
+            em->r_no[0] = R0_MOVE;
             em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
@@ -388,7 +391,7 @@ static void r1_ground(cEmShield* em)
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
-                em->r_no[0] = 1;
+                em->r_no[0] = R0_MOVE;
                 em->r_no[1] = R1_LOST;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
@@ -399,7 +402,7 @@ static void r1_ground(cEmShield* em)
         }
         GetScreenPos(em->pos, &screen);
         if (screen.z > 1.0f) {
-            em->r_no[0] = 1;
+            em->r_no[0] = R0_MOVE;
             em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
@@ -630,7 +633,7 @@ void cEmShield::setParent(cEm* parent, u32 parts_no, u32 scale)
     } else {
         w->flag &= ~1;
     }
-    r_no[0] = 1;
+    r_no[0] = R0_MOVE;
     r_no[1] = R1_PARENT;
     r_no[2] = 0;
     r_no[3] = 0;
@@ -681,7 +684,7 @@ void cEmShield::setFall(tagVec* speed, float gravity)
     pos.y = this->mat[3][1];
     pos.z = this->mat[3][2];
     Matrix2AxisAngle(this->mat, ang);
-    r_no[0] = 1;
+    r_no[0] = R0_MOVE;
     r_no[1] = R1_FALL;
     r_no[2] = 0;
     r_no[3] = 0;

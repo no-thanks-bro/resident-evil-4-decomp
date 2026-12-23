@@ -28,6 +28,9 @@ static void Battery_MatCalc(cObjBattery* obj);
 static int Battery_Shot(cObjBattery* obj);
 static void Battery_HitVib(cObjBattery* obj);
 
+/* r_no[1]: what it does */
+enum { BATTERY_MOVE, BATTERY_BREAK };
+
 static void (*Battery_move_tbl[])(cObjBattery*) = {
     Battery_Move,
     Battery_Break,
@@ -120,7 +123,7 @@ cObjBattery* SetObjBattery(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 typ
     }
     obj->yarareOnOff(false);
     wk->sat = NULL;
-    obj->setRno(1, 0, 0, 0);
+    obj->setRno(1, BATTERY_MOVE, 0, 0);
     wk->turn.x = 0.0f;
     wk->turn.y = 0.0f;
     wk->turn.z = 0.0f;

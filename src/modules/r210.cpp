@@ -171,7 +171,7 @@ static void jumpMove(cSubChar* sub)
     }
     if (sub->motionMove()) {
         sub->motion.seq_speed = 1.0f;
-        sub->setRno(0, 0, 0, 0);
+        sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         pSUB->atari_info.on();
         SubCharCtrl(SCC_MODE_FOLLOW, 0);
     }

@@ -3019,7 +3019,7 @@ void cEm10::move()
     if (wk->atk_wait) {
         wk->atk_wait--;
     }
-    if (pPL->r_no[0] == 1 || STA_CK(STATUS_FLAG_30)) {
+    if (pPL->r_no[0] == PL_R0_DAMAGE || STA_CK(STATUS_FLAG_30)) {
         if (wk->atk_wait < 5) {
             wk->atk_wait = 5;
         }
@@ -14651,7 +14651,7 @@ static void Em10PlCatch_03(cPlayer* pl)
         if (end) {
             if (pG->pl_life > 0) {
                 pl->wep->setTrans(1, 0);
-                pPL->setRno(1, 0, 10, 0);
+                pPL->setRno(PL_R0_DAMAGE, 0, 10, 0);
                 break;
             } else {
                 pl->r_no[2] = 6;
@@ -24537,10 +24537,10 @@ static bool Em10TurnCk(cEm10* em)
     Mtx mat;
     Vec pos;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 3) {
+    if (pPL->r_no[1] != PL_R1_RUN) {
         return false;
     }
     if (wk->shield) {
@@ -24589,10 +24589,10 @@ static bool Em10FrontCk(cEm10* em)
     Mtx mat;
     Vec pos;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 3) {
+    if (pPL->r_no[1] != PL_R1_RUN) {
         return false;
     }
     if (pG->rank < 4) {
@@ -24621,10 +24621,10 @@ static bool Em10AimedCk(cEm10* em)
     Mtx mat;
     Vec pos;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 6) {
+    if (pPL->r_no[1] != PL_R1_WEAPON) {
         return false;
     }
     if (em->pl_dist > 64000000.0f) {
@@ -24957,7 +24957,7 @@ static bool Em10BattleCk(cEm10* em)
     }
     if (STA_CK(STATUS_FLAG_20)) {
         float dis = 1.225e7f;
-        if (pPL->r_no[0] == 0 && pPL->r_no[1] == 3) {
+        if (pPL->r_no[0] == PL_R0_MOVE && pPL->r_no[1] == PL_R1_RUN) {
             dis = 6.4e7f;
         }
         if (em->pl_dist < dis) {
@@ -27538,7 +27538,7 @@ static void Em10PlDamage_03(cPlayer* pl)
             break;
         }
         if (pl->motion.seq_frame > 16.7f && pl->motion.seq_frame < 17.3f && pG->pl_life <= 0) {
-            pPL->setRno(2, 0, 0, 0);
+            pPL->setRno(PL_R0_DIE, 0, 0, 0);
             break;
         }
         break;

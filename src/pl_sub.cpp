@@ -1118,7 +1118,7 @@ void PlChangeData()
     EspDataLoad(PlData(26), 3, ESP_DATALOAD_FLG_0);
     pPL->weaponInit();
     pl->be_flag |= BE_MOVE;
-    pl->setRno(0, 0, 0, 1);
+    pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
     pl->mot_hokan = 0;
     pl->mot_frame = 0;
     pl->initCloth();
@@ -1174,24 +1174,24 @@ u32 PlGetStatus()
     u32 status;
 
     switch (pl->r_no[0]) {
-    case 0:
+    case PL_R0_MOVE:
         switch (pl->r_no[1]) {
-        case 0:
+        case PL_R1_STAND:
             status = 0x1;
             break;
-        case 1:
-        case 4:
-        case 5:
+        case PL_R1_WALK:
+        case PL_R1_TURN:
+        case PL_R1_QUICK_TURN:
             status = 0x2;
             break;
-        case 2:
+        case PL_R1_BACK:
             status = 0x4;
             break;
-        case 3:
+        case PL_R1_RUN:
             status = 0x8;
             break;
-        case 6:
-        case 11:
+        case PL_R1_WEAPON:
+        case PL_R1_KNIFE:
             status = pl->r_no[2] ? 0x10 : 0;
             switch (pl->r_no[2]) {
             case 1:
@@ -1211,25 +1211,25 @@ u32 PlGetStatus()
                 break;
             }
             break;
-        case 17:
+        case PL_R1_SQUAT:
             status = 0x8000;
             break;
-        case 9:
+        case PL_R1_PUSH:
             status = 0x400;
             break;
-        case 7:
+        case PL_R1_STEP_UP:
             status = 0x100;
             break;
-        case 16:
+        case PL_R1_LADDER:
             status = 0x40000;
             break;
-        case 8:
+        case PL_R1_STEP_DOWN:
             status = 0x200;
             break;
         case 18:
             status = 0x10000;
             break;
-        case 14:
+        case PL_R1_FALL:
             status = 0x80000;
             break;
         default:
@@ -1237,11 +1237,11 @@ u32 PlGetStatus()
             break;
         }
         break;
-    case 1:
+    case PL_R0_DAMAGE:
     case 4:
         status = 0x80;
         break;
-    case 2:
+    case PL_R0_DIE:
         status = 0x2000;
         break;
     default:
@@ -1256,7 +1256,7 @@ u32 PlGetStatus()
 
 void PlSetCrouch()
 {
-    pPL->setRno(0, 0x11, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
 }
 
 void PlSetHand(u32 mode, u32 no)
@@ -1298,7 +1298,7 @@ void EndPlDamage()
 
     pl->motion_data = pl->org_motion_data;
     pl->dmg_info.clear();
-    pPL->setRno(0, 0, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     pl->atari_info.on();
     pl->atari_info.setPriority(cAtariInfo::PRIORITY_0);
     if (pG->pl_type != 1) {
@@ -1319,7 +1319,7 @@ void SetSubAux(void (*func)(cSubChar*), void (*end)(cSubChar*))
         sub->aux_func = func;
         sub->aux_end_func = end;
         sub->dmg_info.flag = 0;
-        sub->setRno(0, 0xF, 0, 0);
+        sub->setRno(SUB_R0_CORE, SUB_R1_AUX, 0, 0);
     }
 }
 
@@ -1330,7 +1330,7 @@ void SetSubBulldozer(void (*func)(cSubChar*), void (*end)(cSubChar*))
     if (sub && sub->id != 2) {
         sub->aux_func = func;
         sub->aux_end_func = end;
-        sub->setRno(3, 0, 0, 0);
+        sub->setRno(SUB_R0_BULL, 0, 0, 0);
     }
 }
 
@@ -1477,14 +1477,14 @@ void SubCharCtrl(SCC_MODE mode, u32 option)
         case SCC_MODE_WAIT:
             sub->control(cSubChar::MODE_WAIT);
             if (option & 1) {
-                sub->setRno(0, 0, 0, 1);
+                sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 1);
                 sub->move();
             }
             break;
         case SCC_MODE_FOLLOW:
             sub->control(cSubChar::MODE_FOLLOW);
             if (option & 1) {
-                sub->setRno(0, 0, 0, 1);
+                sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 1);
                 sub->move();
             }
             break;
@@ -1500,7 +1500,7 @@ void SubCharCtrl(SCC_MODE mode, u32 option)
             break;
         case SCC_MODE_EVENT:
             sub->dmg_info.flag = 0;
-            sub->setRno(5, 0, 0, 0);
+            sub->setRno(SUB_R0_EVENT, 0, 0, 0);
             break;
         case SCC_MODE_INIT:
             sub->control(cSubChar::MODE_INIT);
@@ -1514,7 +1514,7 @@ void SubCharCtrl(SCC_MODE mode, u32 option)
         } else {
             sub->flag &= ~0x80;
         }
-        if (sub->r_no[0] != 0 || sub->r_no[1] != 0xF) {
+        if (sub->r_no[0] != SUB_R0_CORE || sub->r_no[1] != SUB_R1_AUX) {
             sub->aux_func = NULL;
         }
         sub->aux_end_func = NULL;
@@ -1541,32 +1541,32 @@ int SubCharCheckCtrl()
     if (sub->flag & 8) {
         return 0;
     }
-    if (sub->r_no[0] != 0) {
+    if (sub->r_no[0] != SUB_R0_CORE) {
         return 0;
     }
     switch (sub->r_no[1]) {
     case 3:
-    case 15:
-    case 16:
+    case SUB_R1_AUX:
+    case SUB_R1_HIDE:
     default:
         return 0;
-    case 0:
-    case 1:
-    case 2:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
+    case SUB_R1_FOOTWORK:
+    case SUB_R1_MOVE:
+    case SUB_R1_BEHIND:
+    case SUB_R1_KAGAMU:
+    case SUB_R1_BEHIND2:
+    case SUB_R1_PANTS:
+    case SUB_R1_DOWN:
+    case SUB_R1_FENCE:
+    case SUB_R1_FALL:
+    case SUB_R1_ACTION:
     case 11:
-    case 12:
+    case SUB_R1_LADDER:
     case 13:
-    case 14:
-    case 17:
-    case 18:
-    case 19:
+    case SUB_R1_BACK:
+    case SUB_R1_STOOP:
+    case SUB_R1_FALL_WAIT:
+    case SUB_R1_LADDER_WAIT:
         return 1;
     }
 }
@@ -1588,7 +1588,7 @@ void SubCharCtrlHide(const Vec& pos, int kind)
         }
         sub->hide_pos = pos;
         sub->work0 = kind;
-        sub->setRno(0, 0x10, 0, 0);
+        sub->setRno(SUB_R0_CORE, SUB_R1_HIDE, 0, 0);
     }
 }
 
@@ -1631,7 +1631,7 @@ void PlSetLadder(Vec& pos, float ang, int num)
     a.y = ang;
     a.z = 0.0f;
     pl->setAng(a);
-    pl->setRno(0, 0x10, 0, 0);
+    pl->setRno(PL_R0_MOVE, PL_R1_LADDER, 0, 0);
     if (num > 0) {
         pl->r_no[2] = 0;
         pl->work0 = num - 2;
@@ -1654,7 +1654,7 @@ void PlEndCamera()
         if (pl->wep->obj) {
             pl->wep->obj->interrupt();
         }
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     }
 }
 
@@ -1898,10 +1898,10 @@ void PlMotionReset()
 {
     pPL->motion.seq_speed = 1.0f;
     cPlayer* pl = pPL;
-    if (pl->r_no[0] != 0) {
+    if (pl->r_no[0] != PL_R0_MOVE) {
         return;
     }
-    if (pl->r_no[1] == 0xF || pl->r_no[1] == 0x11 || pl->r_no[1] == 6) {
+    if (pl->r_no[1] == PL_R1_BOAT || pl->r_no[1] == PL_R1_SQUAT || pl->r_no[1] == PL_R1_WEAPON) {
         return;
     }
     switch (pG->pl_type) {
@@ -1926,7 +1926,7 @@ void PlMotionReset()
     }
     pl->mot_frame = 0;
     pl->mot_hokan = 0;
-    pl->setRno(0, 0, 0, 1);
+    pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
 }
 
 /* Can the player heal the partner? -1 = the partner does it to him */
@@ -1953,7 +1953,7 @@ int SubCharCheckHealing()
             return 0;
         }
     }
-    if (pSUB->r_no[0] == 0 && pSUB->r_no[1] == 0x10) {
+    if (pSUB->r_no[0] == SUB_R0_CORE && pSUB->r_no[1] == SUB_R1_HIDE) {
         return 0;
     }
     return 1;
@@ -1963,13 +1963,13 @@ int SubCharMotionReset()
 {
     cSubChar* sub = (cSubChar*)pSUB;
 
-    if (sub == NULL || sub->r_no[0] != 0) {
+    if (sub == NULL || sub->r_no[0] != SUB_R0_CORE) {
         return 0;
     }
     if (sub->r_no[1] >= 2) {
         return 0;
     }
-    sub->setRno(0, 0, 0, 1);
+    sub->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 1);
     return 1;
 }
 
@@ -2018,7 +2018,7 @@ int PlSetWhistle()
     if (pl->r_no[1] >= 7) {
         return 0;
     }
-    if (pl->r_no[1] == 6) {
+    if (pl->r_no[1] == PL_R1_WEAPON) {
         switch (pl->r_no[2]) {
         case 2:
         case 4:
@@ -2027,7 +2027,7 @@ int PlSetWhistle()
         }
     }
     pl->interrupt();
-    pl->setRno(0, 0x14, 0, 0);
+    pl->setRno(PL_R0_MOVE, PL_R1_CALL, 0, 0);
     return 1;
 }
 
@@ -2035,7 +2035,7 @@ int PlGetWeaponNo()
 {
     cPlayer* pl = pPL;
 
-    if (pl->r_no[0] == 0 && pl->r_no[1] == 0xB && pl->r_no[2] != 3) {
+    if (pl->r_no[0] == PL_R0_MOVE && pl->r_no[1] == PL_R1_KNIFE && pl->r_no[2] != 3) {
         return WEP_KNIFE;
     }
     if (!joyLKamae()) {

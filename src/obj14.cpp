@@ -22,6 +22,9 @@ static void Bell_Damage(cObjBell* obj);
 static void Bell_ClothInit(cObjBell* obj);
 static void Bell_ClothMove(cObjBell* obj);
 
+/* r_no[1]: what it does */
+enum { BELL_NORMAL, BELL_BREAK };
+
 static void (*Bell_move_tbl[])(cObjBell*) = {
     Bell_Normal,
     Bell_Break,
@@ -81,7 +84,7 @@ cObjBell* SetObjBell(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
         wk->hit->setParent((cEm*)obj, 1, 0);
         YarareInit(wk->hit, 0.0f, -650.0f, 0.0f, 300.0f, 50.0f, 1, 1);
     }
-    obj->setRno(1, 0, 0, 0);
+    obj->setRno(1, BELL_NORMAL, 0, 0);
     return obj;
 }
 
@@ -216,12 +219,12 @@ static void Bell_Damage(cObjBell* obj)
 
 void cObjBell::setBreak()
 {
-    setRno(1, 1, 0, 0);
+    setRno(1, BELL_BREAK, 0, 0);
 }
 
 int cObjBell::ckBreakEnable()
 {
-    if (r_no[0] == 1 && r_no[1] == 0) {
+    if (r_no[0] == 1 && r_no[1] == BELL_NORMAL) {
         return 1;
     }
     return 0;
@@ -229,7 +232,7 @@ int cObjBell::ckBreakEnable()
 
 int cObjBell::ckBreak()
 {
-    if (r_no[0] == 1 && r_no[1] == 1) {
+    if (r_no[0] == 1 && r_no[1] == BELL_BREAK) {
         return 1;
     }
     return 0;

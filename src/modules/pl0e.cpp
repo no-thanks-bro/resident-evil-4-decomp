@@ -373,7 +373,7 @@ static void Pl0e_R1_03(cPl0e* em)
         if ((Joy[0].on & 0x60) == 0x60) {
             if (wk->flag & 8) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 20), NULL, 10, 1, 0);
-                pPL->setRno(0, 15, 2, 0);
+                pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
                 pPL->work0 = 2;
                 if (pSUB) {
                     SetSubDamage(em, SubBoat_02);
@@ -381,7 +381,7 @@ static void Pl0e_R1_03(cPl0e* em)
                 }
             } else {
                 MotionSetCore(em, &em->motion, EmMotion(em, 14), NULL, 10, 1, 0);
-                pPL->setRno(0, 15, 2, 0);
+                pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
                 pPL->work0 = 1;
                 if (pSUB) {
                     SetSubDamage(em, SubBoat_02);
@@ -390,7 +390,7 @@ static void Pl0e_R1_03(cPl0e* em)
             }
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 11), NULL, 10, 1, 0);
-            pPL->setRno(0, 15, 2, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 2, 0);
             pPL->work0 = 0;
             if (pSUB) {
                 SetSubDamage(em, SubBoat_02);
@@ -429,7 +429,7 @@ static void Pl0e_R1_03(cPl0e* em)
         wk->mot_frame = 0;
         wk->mot_frame_old = 0;
         wk->lean = 0.0f;
-        pPL->setRno(0, 15, 3, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 3, 0);
         if (pSUB) {
             SetSubDamage(em, SubBoat_03);
         }
@@ -478,7 +478,7 @@ static void Pl0e_R1_04(cPl0e* em)
         } else {
             EstSet(em, -1, NULL, NULL, 14, 5, 0, 0, em, NULL);
         }
-        pPL->setRno(0, 15, 4, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 4, 0);
         if (pSUB) {
             SetSubDamage(em, SubBoat_04);
         }
@@ -512,7 +512,7 @@ static void Pl0e_R1_05(cPl0e* em)
         pG->pl_life = 0;
         DiedemoExec(30, 0);
         wk->die_time = 20;
-        pPL->setRno(0, 15, 5, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 5, 0);
         if (pSUB) {
             SetSubDamage(em, SubBoat_05);
         }
@@ -547,7 +547,7 @@ static void Pl0e_R1_06(cPl0e* em)
         pG->pl_life = 0;
         DiedemoExec(30, 0);
         wk->die_time = 20;
-        pPL->setRno(0, 15, 6, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 6, 0);
         if (pSUB) {
             SetSubDamage(em, SubBoat_06);
         }
@@ -720,7 +720,7 @@ static void Pl0eActRide(cPl0e* em)
     RNO_SET(em, 1, 1);
     pl->boat = em;
     BoatMoveFunc = PlBoatMove;
-    pPL->setRno(0, 15, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 0, 0);
     if (pSUB) {
         SetSubDamage(em, SubBoat_00);
     }
@@ -734,7 +734,7 @@ void cPl0e::setRide()
         RNO_SET(this, 1, 1);
         pl->boat = this;
         BoatMoveFunc = PlBoatMove;
-        pPL->setRno(0, 15, 0, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 0, 0);
         if (pSUB) {
             SetSubDamage(this, SubBoat_00);
         }
@@ -814,7 +814,7 @@ static void PlBoat_00(cPlayer* pl)
         pl->r_no[3]++;
     case 1:
         if (MotionMove(pl, NULL)) {
-            pPL->setRno(0, 15, 1, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 1, 0);
         }
         break;
     }
@@ -896,7 +896,7 @@ static void PlBoat_03(cPlayer* pl)
         pl->mot_frame = wk->mot_frame_old;
         PlBoatPosSet(pl);
         if (MotionMove(pl, NULL)) {
-            pPL->setRno(0, 15, 1, 0);
+            pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 1, 0);
         }
         break;
     }
@@ -1439,7 +1439,7 @@ void cPl0e::set2ndRail()
     wk->ofs_speed = 0.0f;
     RNO_SET(em, 1, 2);
     BoatMoveFunc = PlBoatMove;
-    pPL->setRno(0, 15, 1, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 1, 0);
     if (pSUB) {
         SetSubDamage(em, SubBoat_01);
     }

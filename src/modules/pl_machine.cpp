@@ -62,13 +62,13 @@ static void Machine_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     } else if (!IS_ADA_TOMPSON && pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
@@ -121,7 +121,7 @@ static void Machine_ready01(cPlayer* pl)
         SndCall(1, se, &pl->getPartsPtr(0)->world, 0, 0, NULL);
     }
     if (pl->motion.seq_frame >= 5.0f) {
-        pl->setRno(0, 6, 1, 4);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 4);
         pl->work0 = 0;
     }
     MotionMove(pl, NULL);
@@ -133,7 +133,7 @@ static void Machine_ready02(cPlayer* pl)
 {
     if (MotionMove(pl, NULL)) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         pl->work0 = 0;
     }
     mot3.move(m3r.move());
@@ -152,15 +152,15 @@ static void Machine_set(cPlayer* pl)
     pl->setLaserSight(true, false, false);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
         return;
     }
     if (joyFireTrg()) {
         if (pl->wep->obj->bulletNum() != 0) {
-            pl->setRno(0, 6, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
             pl->work6 = 0;
             pl->work7 = 0;
             PlWepLockRandInit();
@@ -169,14 +169,14 @@ static void Machine_set(cPlayer* pl)
         if (pl->wep->obj->reloadable()) {
             if (!IS_ADA_TOMPSON) {
                 pl->wep->reload_flag |= 1;
-                pl->setRno(0, 6, 4, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
                 return;
             }
         } else {
             SndCall(2, 0x17, &pl->getPartsPtr(4)->world, 0, 0, NULL);
         }
     } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
         pl->work6 = 0;
         pl->work7 = 0;
         PlWepLockRandInit();
@@ -184,7 +184,7 @@ static void Machine_set(cPlayer* pl)
     }
     if (!IS_ADA_TOMPSON && pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->reload_flag |= 1;
-        pl->setRno(0, 6, 4, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_RELOAD, 0);
         pl->work0 = 1;
     }
 }
@@ -280,19 +280,19 @@ static void Machine_fire01(cPlayer* pl)
             if (joyFireOn()) {
                 if (pl->wep->obj->bulletNum() == 0) {
                     SndCall(2, 0x17, &pl->getPartsPtr(4)->world, 0, 0, NULL);
-                    pl->setRno(0, 6, 1, 0);
+                    pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
                 } else {
                     pl->r_no[3] = 0;
                 }
                 pl->work0 = 1;
             } else {
                 pl->work0 = 0;
-                pl->setRno(0, 6, 1, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
             }
         } else if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
     }
 }
@@ -302,9 +302,9 @@ static void Machine_down(cPlayer* pl)
 {
     if (dmMotCk()) {
         MotionSetCore(pl, &pl->motion, (void*)WepData(29), NULL, 3, 5, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }
@@ -360,22 +360,22 @@ static void Machine_reload(cPlayer* pl)
             if (MotionCheckCrossFrame(&pl->motion, PlReloadEndTbl[pG->wep_no][pG->reload_level]) && !joyKamae()) {
                 if (pl->pl_flag & 0x40) {
                     Machine_stopVoice(pl);
-                    pl->setRno(0, 0x11, 0, 0);
+                    pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
                 } else {
-                    pl->r_no[2] = 3;
+                    pl->r_no[2] = PL_WEP_DOWN;
                 }
                 break;
             }
         }
         if (MotionMove(pl, NULL)) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
             pl->work0 = 0;
         }
         break;
     case 3:
         if (MotionMove(pl, NULL)) {
             Machine_stopVoice(pl);
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
         break;
     }

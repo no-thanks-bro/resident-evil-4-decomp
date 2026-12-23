@@ -346,7 +346,7 @@ static void ashleyDoor(cSubChar* pl)
         pl->r_no[2] = 5;
     default:
         if (pl->motionMove()) {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
             pSUB->atari_info.on();
             SubCharCtrl(SCC_MODE_STAY, 0);
         }
@@ -367,7 +367,7 @@ static void ashleyLook(cSubChar* pl)
         pl->r_no[2] = 1;
     }
     if (pl->motionMove()) {
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         pSUB->atari_info.on();
         SubCharCtrl(SCC_MODE_STAY, 0);
     }
@@ -394,7 +394,7 @@ static void ashleyTake(cSubChar* pl)
         }
         break;
     default:
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
         pSUB->atari_info.on();
         SubCharCtrl(SCC_MODE_STAY, 0);
         break;
@@ -599,7 +599,7 @@ static void ashleyTask()
             }
         }
         if (pG->sub_life != -1 && cut_num >= 3) {
-            pSUB->setRno(0, 0, 0, 0);
+            pSUB->setRno(SUB_R0_CORE, SUB_R1_FOOTWORK, 0, 0);
             break;
         }
         SceSleep(1);

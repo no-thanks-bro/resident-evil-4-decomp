@@ -149,8 +149,8 @@ static void playerTask()
     FadeOut(1, 0);
     pPL->pos = pos;
     SceSleep(1);
-    pPL->setRno(0, 19, 0, 0);
-    pPL->setRno(0, 14, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_JUMP, 0, 0);
+    pPL->setRno(PL_R0_MOVE, PL_R1_FALL, 0, 0);
     SceSleep(2);
     se_pos = pPL->pos;
     SndCall(6, 59, &se_pos, 0, 0, NULL);

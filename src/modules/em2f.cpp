@@ -726,7 +726,7 @@ static void Em2f_R1_07(cEm2f* em)
         } else {
             if (em->motion.seq_flag & 1) {
                 if (STA_CK(STATUS_FLAG_29)) {
-                    pPL->setRno(0, 15, 9, 0);
+                    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 9, 0);
                     SndCall(8, 30, &em->pos, em->id, 0, em);
                     SndCall(8, 31, &pPL->pos, em->id, 0, pPL);
                 }
@@ -837,7 +837,7 @@ static void Em2f_R1_08(cEm2f* em)
         } else {
             if (em->motion.seq_flag & 1) {
                 if (STA_CK(STATUS_FLAG_29)) {
-                    pPL->setRno(0, 15, 9, 0);
+                    pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 9, 0);
                     pPL->setTrans(false);
                     SndCall(8, 30, &em->pos, em->id, 0, em);
                 }
@@ -1158,7 +1158,7 @@ static void Em2f_R1_Die_00(cEm2f* em)
     case 0:
         Em2fHide(em);
         MotionSetCore(em, &em->motion, EmMotion(em, 46), NULL, 0, 0x401, 0);
-        pPL->setRno(0, 15, 12, 0);
+        pPL->setRno(PL_R0_MOVE, PL_R1_BOAT, 12, 0);
         if (wk->boat) {
             wk->boat->r_no[0] = 1;
             wk->boat->r_no[1] = 1;

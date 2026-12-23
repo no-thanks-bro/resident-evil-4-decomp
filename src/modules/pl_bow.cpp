@@ -55,9 +55,9 @@ static void Bow_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 3, 13);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 13);
         }
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
@@ -115,7 +115,7 @@ static void Bow_ready01(cPlayer* pl)
         getBow(pl)->setDispAllow(true);
     }
     if (pl->motionMove()) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -124,7 +124,7 @@ static void Bow_ready01(cPlayer* pl)
 static void Bow_ready02(cPlayer* pl)
 {
     if (MotionMove(pl, NULL)) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -142,12 +142,12 @@ static void Bow_set(cPlayer* pl)
     PlWepLockCtrl(pl, 0);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
             Bow_down(pl);
         }
     } else if ((joyFireTrg() || joyFireOn()) && pl->wep->obj->bulletNum() != 0) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
     }
 }
 
@@ -241,9 +241,9 @@ static void Bow_fire01(cPlayer* pl)
         getBow(pl)->setDispAllow(true);
     }
     if (pl->motionMove()) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     } else if (pl->motion.seq_frame >= end && !joyKamae()) {
-        pl->setRno(0, 6, 3, 13);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 13);
     }
 }
 
@@ -255,9 +255,9 @@ static void Bow_down(cPlayer* pl)
     pl->wep->obj->setMode(4);
     if (dmMotCk()) {
         pl->cModel::motionSet(WepData(32), 3, pl->r_no[3], 1, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }

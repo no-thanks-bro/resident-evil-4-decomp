@@ -45,7 +45,7 @@ static void Blade_ready(cPlayer* pl)
 
     tbl[pl->r_no[3]](pl);
     if (!joyKamae()) {
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
@@ -93,7 +93,7 @@ static void Blade_ready01(cPlayer* pl)
         PlWepLockCtrl(pl, 0);
     }
     if (pl->motionMove()) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -102,7 +102,7 @@ static void Blade_ready01(cPlayer* pl)
 static void Blade_ready02(cPlayer* pl)
 {
     if (MotionMove(pl, NULL)) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -120,7 +120,7 @@ static void Blade_set(cPlayer* pl)
     if (!joyKamae()) {
         Blade_down(pl);
     } else if (joyFireOn()) {
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
     }
 }
 
@@ -160,7 +160,7 @@ static void Blade_fire00(cPlayer* pl)
 static void Blade_fire01(cPlayer* pl)
 {
     if (pl->motionMove()) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
 }
 
@@ -170,9 +170,9 @@ static void Blade_down(cPlayer* pl)
     pl->motionMove();
     if (dmMotCk()) {
         MotionSetCore(pl, &pl->motion, (void*)WepCommonData(144), NULL, 3, 5, 0);
-        pl->setRno(0, 0, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
     } else {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     }

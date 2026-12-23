@@ -2723,10 +2723,10 @@ bool Em22AimedCk(cEm22* em)
     Vec pos;
     float ang;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 6) {
+    if (pPL->r_no[1] != PL_R1_WEAPON) {
         return false;
     }
     if (em->pl_dist > 6.4e7f) {
@@ -2860,10 +2860,10 @@ bool Em22WallCk(cEm22* em)
 
 bool Em22PlRunCk(cEm22* em)
 {
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    return pPL->r_no[1] == 3;
+    return pPL->r_no[1] == PL_R1_RUN;
 }
 
 /* The player runs at it. */
@@ -2873,10 +2873,10 @@ bool Em22PlRunCk2(cEm22* em)
     Vec pos;
     float ang;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 3) {
+    if (pPL->r_no[1] != PL_R1_RUN) {
         return false;
     }
     ang = Muku(&em->pos, &pPL->pos, em->ang.y, PI);

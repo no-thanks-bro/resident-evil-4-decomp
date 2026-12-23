@@ -71,9 +71,9 @@ static void Rocket_ready(cPlayer* pl)
         getLauncher(pl)->grip(false);
         pl->wep->obj->resetMotion();
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     }
     if (pl->lock_em != NULL) {
@@ -136,7 +136,7 @@ static void Rocket_ready01(cPlayer* pl)
         getLauncher(pl)->grip(true);
     }
     if (MotionCheckCrossFrame(&pl->motion, 32.0f)) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
 }
 
@@ -159,7 +159,7 @@ static void Rocket_ready03(cPlayer* pl)
         getLauncher(pl)->grip(true);
     }
     if (MotionCheckCrossFrame(&pl->motion, 39.0f)) {
-        pl->setRno(0, 6, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
     }
     if (!joyKamae()) {
         cModelInfo* info = pl->body->knife;
@@ -169,9 +169,9 @@ static void Rocket_ready03(cPlayer* pl)
         getLauncher(pl)->grip(false);
         pl->wep->obj->resetMotion();
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 0, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
         }
     }
     pl->motionMove();
@@ -188,11 +188,11 @@ static void Rocket_set(cPlayer* pl)
     pl->setLaserSight(false, false, false);
     if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
             pl->wep->obj->setDisp(1, true);
             getLauncher(pl)->grip(false);
         } else {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
     } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
         Vec aim;
@@ -211,7 +211,7 @@ static void Rocket_set(cPlayer* pl)
         wep->target = target;
         pl->endCamera();
         pl->wep->obj->setDisp(1, true);
-        pl->setRno(0, 6, 2, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_FIRE, 0);
     }
 }
 
@@ -300,20 +300,20 @@ static void Rocket_fire01(cPlayer* pl)
     pl->motionMove();
     if (pG->wep_type != 2) {
         if (MotionCheckCrossFrame(&pl->motion, 39.0f)) {
-            pl->setRno(0, 6, 6, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DROP, 0);
         }
     } else {
         if (!joyKamae() && pl->motion.seq_frame >= 45.0f) {
-            pl->setRno(0, 6, 3, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
         }
         if (MotionGetState(pl)) {
             if (joyKamae()) {
                 CamCtrl.startScope(NULL, NULL);
                 CameraMove();
                 pl->pl_flag |= 0x10;
-                pl->setRno(0, 6, 1, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
             } else {
-                pl->setRno(0, 6, 3, 0);
+                pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_DOWN, 0);
             }
         }
     }
@@ -357,12 +357,12 @@ static void Rocket_down01(cPlayer* pl)
     int end = pl->motionMove();
 
     if (!dmMotCk() && pl->motion.seq_frame >= 15.0f) {
-        pl->setRno(0, 0, 0, 1);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 1);
         pl->mot_hokan = 15;
         pl->mot_frame = 0;
     } else if (end) {
         SndCall(5, 2, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     }
     if (MotionCheckCrossFrame(&pl->motion, 13.0f)) {
         getLauncher(pl)->grip(false);
@@ -372,12 +372,12 @@ static void Rocket_down01(cPlayer* pl)
     }
     if (joyLKamae()) {
         getLauncher(pl)->grip(false);
-        pl->setRno(0, 0xb, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_KNIFE, 0, 0);
     } else if (joyKamae()) {
-        pl->setRno(0, 6, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_READY, 0);
     } else if (Key.on & 0x10f) {
         getLauncher(pl)->grip(false);
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     }
 }
 
@@ -410,11 +410,11 @@ static void Rocket_down03(cPlayer* pl)
         if (IsValidAdr(info)) {
             info->be_flag &= ~INFO_BE_TRANS;
         }
-        pl->setRno(0, 0, 0, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_STAND, 0, 0);
     }
     if (pl->motionMove()) {
         SndCall(5, 2, &pl->getPartsPtr(20)->world, 0, 0, NULL);
-        pl->setRno(0, 0xb, 1, 0);
+        pl->setRno(PL_R0_MOVE, PL_R1_KNIFE, 1, 0);
     }
 }
 
@@ -431,7 +431,7 @@ static void Rocket_drop(cPlayer* pl)
             pl->pl_flag |= 0x400;
             pl->wep->obj->setMode(6);
             pl->wep->obj->setMotion(pl);
-            pl->setRno(0, 0, 2, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_STAND, 2, 0);
         }
         pl->motionMove();
         break;
@@ -458,21 +458,21 @@ static void Rocket_next(cPlayer* pl)
         pl->body->waistMove();
         pl->motionMove();
         if (pl->work0++ >= 10) {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
         break;
     }
     if (Key.trg & 0x20) {
         if (pl->wep->lockNext()) {
-            pl->setRno(0, 6, 5, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_NEXT, 0);
         } else {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
     } else if (!joyKamae()) {
         if (pl->pl_flag & 0x40) {
-            pl->setRno(0, 0x11, 0, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_SQUAT, 0, 0);
         } else {
-            pl->setRno(0, 6, 1, 0);
+            pl->setRno(PL_R0_MOVE, PL_R1_WEAPON, PL_WEP_SET, 0);
         }
     }
 }

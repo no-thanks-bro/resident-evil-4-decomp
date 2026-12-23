@@ -3077,10 +3077,10 @@ static int Em3fAimedCk(cEm3f* em)
     EM3F_WORK* wk = &em->wk;
     cEm* target;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return 0;
     }
-    if (pPL->r_no[1] != 6) {
+    if (pPL->r_no[1] != PL_R1_WEAPON) {
         return 0;
     }
     if (pG->wep_no == WEP_KNIFE) {

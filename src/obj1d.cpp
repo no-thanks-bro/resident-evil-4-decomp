@@ -13,6 +13,9 @@ static void Chain_Vanish(cObjChain* obj);
 static void Chain_Delete(cObjChain* obj);
 static void Chain_Parent(cObjChain* obj);
 
+/* r_no[1]: what it does */
+enum { CHAIN_NORMAL, CHAIN_VANISH, CHAIN_DELETE, CHAIN_PARENT };
+
 static void (*Chain_move_tbl[])(cObjChain*) = {
     Chain_Normal,
     Chain_Vanish,
@@ -36,7 +39,7 @@ cObjChain* SetChain(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
             wk->parts_no = 0;
             wk->parts_no2 = 0;
             wk->cloth = NULL;
-            obj->setRno(1, 0, 0, 0);
+            obj->setRno(1, CHAIN_NORMAL, 0, 0);
             Chain_move_tbl[0](obj);
             return obj;
         }
@@ -89,7 +92,7 @@ static void Chain_Vanish(cObjChain* obj)
             if (obj->alpha <= 0.0f) {
                 obj->alpha = 0.0f;
                 obj->r_no[0] = 1;
-                obj->r_no[1] = 2;
+                obj->r_no[1] = CHAIN_DELETE;
                 obj->r_no[2] = 0;
                 obj->r_no[3] = 0;
                 break;
@@ -99,7 +102,7 @@ static void Chain_Vanish(cObjChain* obj)
         GetScreenPos(obj->pos, &screen);
         if (screen.z > 1.0f) {
             obj->r_no[0] = 1;
-            obj->r_no[1] = 2;
+            obj->r_no[1] = CHAIN_DELETE;
             obj->r_no[2] = 0;
             obj->r_no[3] = 0;
         }
@@ -184,7 +187,7 @@ void cObjChain::setParent(cEm* em, u32 parts_no, tagVec* offset, u32 no_scale)
         w->flag &= ~2;
     }
     r_no[0] = 1;
-    r_no[1] = 3;
+    r_no[1] = CHAIN_PARENT;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -204,7 +207,7 @@ void cObjChain::setParent2(cEm* em, u32 parts_no, tagVec* offset, u32 parts_no2,
         w->flag &= ~2;
     }
     r_no[0] = 1;
-    r_no[1] = 3;
+    r_no[1] = CHAIN_PARENT;
     r_no[2] = 0;
     r_no[3] = 0;
 }

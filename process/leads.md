@@ -510,3 +510,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   `moveFire` of pl_wep33: the dead number is no argument of `EstSet` (98.9%, `li t0` too early). `pieceBoard`: one variable, `else if`, hand first, 20 forms of the two lines behind it: at best 86%;
   3,900 permutations: 99.18% with `piece->model` read again in the last line: `piece` must live longer or `wk` be used more often.
   `crankTask` of r30d: the game's code tests at the bottom and jumps back into the block, three times: `while` with a `break` at its end is what stood there, no `if` can give it.
+
+`r_no` has names now: the player `PL_R0_...`, `PL_R1_...`, `PL_WEP_...` (`include/player.h`), the partner `SUB_R0_...`, `SUB_R1_...` (`include/pl_npc.h`); things of a room and objects
+have an enum `R1_...` beside their table of functions. What a numbered file is: `docs/files.md`.

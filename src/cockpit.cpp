@@ -803,7 +803,7 @@ static int isBulletDisp(u8 no, u8 type)
     if (pG->pl_type == 1) {
         return 0;
     }
-    if (pPL->r_no[0] == 0 && pPL->r_no[1] == 0xF) {
+    if (pPL->r_no[0] == PL_R0_MOVE && pPL->r_no[1] == PL_R1_BOAT) {
         return 0;
     }
     switch (no) {
@@ -851,7 +851,7 @@ static u8 getWeaponIcon(u8 no)
     if (pG->pl_type == 1) {
         return WEAPON_NONE;
     }
-    if (pPL->r_no[0] == 0 && pPL->r_no[1] == 0xF) {
+    if (pPL->r_no[0] == PL_R0_MOVE && pPL->r_no[1] == PL_R1_BOAT) {
         if (pG->room_no == 0x333) {
             return WEAPON_NONE;
         }

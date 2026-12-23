@@ -1425,7 +1425,7 @@ static void Em2c_R1_01(cEm2c* em)
             max = 1690000.0f;
         }
         if (em->pl_dist < max && wk->pl_ang < RAD(30.0f)) {
-            if (pPL->r_no[0] != 0 && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
+            if (pPL->r_no[0] != PL_R0_MOVE && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
                 && !(wk->flag & 0x800)) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 7;
@@ -1622,7 +1622,7 @@ static void Em2c_R1_02(cEm2c* em)
             max = 1690000.0f;
         }
         if (em->pl_dist < max && wk->pl_ang < RAD(30.0f)) {
-            if (pPL->r_no[0] != 0 && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
+            if (pPL->r_no[0] != PL_R0_MOVE && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
                 && !(wk->flag & 0x800)) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 7;
@@ -1907,7 +1907,7 @@ static void Em2c_R1_05(cEm2c* em)
                 max = 4000000.0f;
             }
             if (em->pl_dist < max && wk->pl_ang < RAD(30.0f)) {
-                if (pPL->r_no[0] != 0 && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
+                if (pPL->r_no[0] != PL_R0_MOVE && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
                     && !(wk->flag & 0x800)) {
                     em->r_no[0] = 1;
                     em->r_no[1] = 7;
@@ -1995,7 +1995,7 @@ static void Em2c_R1_06(cEm2c* em)
                 em->r_no[1] = 0x12;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
-            } else if (pPL->r_no[0] != 0 && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
+            } else if (pPL->r_no[0] != PL_R0_MOVE && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
                     && !(wk->flag & 0x800)) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 7;
@@ -2484,7 +2484,7 @@ static void Em2c_R1_0C(cEm2c* em)
             }
             break;
         }
-        if (pPL->r_no[0] == 1 && (pPL->dmg_info.time & 0x80)) {
+        if (pPL->r_no[0] == PL_R0_DAMAGE && (pPL->dmg_info.time & 0x80)) {
             pPL->dmg_info.time = 8;
         }
         if (em->motion.seq_flag & 1) {
@@ -4010,7 +4010,7 @@ static void Em2c_R1_21(cEm2c* em)
             wk->timer = (u8)(Rnd() % 60) + 60;
         }
         if (wk->timer >= 45) {
-            if (pPL->r_no[0] == 0 && (pPL->r_no[1] == 1 || pPL->r_no[1] == 2 || pPL->r_no[1] == 3)) {
+            if (pPL->r_no[0] == PL_R0_MOVE && (pPL->r_no[1] == PL_R1_WALK || pPL->r_no[1] == PL_R1_BACK || pPL->r_no[1] == PL_R1_RUN)) {
                 if (wk->timer) {
                     wk->timer--;
                 }
@@ -4840,7 +4840,7 @@ static void Em2c_R1_Dm_04(cEm2c* em)
                 max = 4000000.0f;
             }
             if (em->pl_dist < max && wk->pl_ang < RAD(30.0f)) {
-                if (pPL->r_no[0] != 0 && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
+                if (pPL->r_no[0] != PL_R0_MOVE && pPL->r_no[1] != 6 && ItemMgr.bulletNumCurrent() == 0 && Rnd() % 10 >= 5
                     && !(wk->flag & 0x800)) {
                     em->r_no[0] = 1;
                     em->r_no[1] = 7;
@@ -5583,10 +5583,10 @@ static bool Em2cAimedCk(cEm2c* em)
     Vec pos;
     cParts* parts;
 
-    if (pPL->r_no[0] != 0) {
+    if (pPL->r_no[0] != PL_R0_MOVE) {
         return false;
     }
-    if (pPL->r_no[1] != 6) {
+    if (pPL->r_no[1] != PL_R1_WEAPON) {
         return false;
     }
     if (em->pl_dist > 144000000.0f) {

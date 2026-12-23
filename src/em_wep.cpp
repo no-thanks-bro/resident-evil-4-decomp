@@ -60,7 +60,27 @@ static void plDamageSide(cPlayer* pl);
 static void setAvoidCamera(cEmWep* em);
 static void plHeadBreak();
 
+/* r_no[0]: what it does */
+enum { R0_INIT, R0_MOVE };
+
 static void (*wep_r0_tbl[4])(cEmWep*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum {
+    R1_WAIT,
+    R1_VANISH,
+    R1_LOST,
+    R1_PARENT,
+    R1_FALL,
+    R1_THROW,
+    R1_SHOT,
+    R1_SHOT_ARROW,
+    R1_ROCKET,
+    R1_BOMB_THROW,
+    R1_THROW_SCYTHE,
+    R1_FLASH_THROW,
+    R1_GRENADE_THROW
+};
+
 static void (*wep_r1_tbl[13])(cEmWep*) = {
     r1_wait, r1_vanish, r1_lost, r1_parent, r1_fall, r1_throw, r1_shot,
     r1_shotArrow, r1_rocket, r1_bombThrow, r1_throwScythe, r1_flashThrow, r1_grenadeThrow,
@@ -159,7 +179,7 @@ cEmWep* SetWeapon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     wk->side_motion = NULL;
     wk->avoid_seq = NULL;
     wk->esp_no = 50;
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_WAIT, 0, 0);
     RotMatrix(em->mat, em->ang);
     TransMatrix(em->mat, em->pos);
     ScaleMatrix(em->mat, em->sca);
@@ -212,17 +232,17 @@ static void checkDamage(cEmWep* em)
         STA_ON(STATUS_FLAG_2E);
         GameAddPoint(LVADD_9);
         break;
-    case 7:
+    case R1_SHOT_ARROW:
         STA_ON(STATUS_FLAG_2E);
         GameAddPoint(LVADD_9);
         bombArrow(em);
         break;
-    case 8:
+    case R1_ROCKET:
         STA_ON(STATUS_FLAG_2E);
         GameAddPoint(LVADD_9);
         bombRocket(em);
         break;
-    case 9: {
+    case R1_BOMB_THROW: {
         STA_ON(STATUS_FLAG_2E);
         GameAddPoint(LVADD_9);
         CAMERA* camera = &pG->camera;
@@ -263,8 +283,8 @@ static void checkDamage(cEmWep* em)
         if (wk->eff_damage[0] != 0xFF && wk->eff_damage[1] != 0xFF) {
             EstSet(NULL, -1, &em->pos, &em->ang, wk->eff_damage[0], wk->eff_damage[1], 0, 0, NULL, NULL);
         }
-        em->r_no[0] = 1;
-        em->r_no[1] = 2;
+        em->r_no[0] = R0_MOVE;
+        em->r_no[1] = R1_LOST;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
         if (wk->se_damage[0] != 0xFF) {
@@ -327,8 +347,8 @@ void cEmWep::move()
 
 static void r0_init(cEmWep* em)
 {
-    em->r_no[0] = 1;
-    em->r_no[1] = 0;
+    em->r_no[0] = R0_MOVE;
+    em->r_no[1] = R1_WAIT;
     em->r_no[2] = 0;
     em->r_no[3] = 0;
 }
@@ -365,8 +385,8 @@ static void r1_wait(cEmWep* em)
     em->partsWorldCalc();
     if (em->type == 1 && !(em->be_flag & BE_TRANS)) {
         em->hp = 0;
-        em->r_no[0] = 1;
-        em->r_no[1] = 2;
+        em->r_no[0] = R0_MOVE;
+        em->r_no[1] = R1_LOST;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
     }
@@ -392,8 +412,8 @@ static void r1_vanish(cEmWep* em)
             em->alpha -= 0.1f;
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
-                em->r_no[0] = 1;
-                em->r_no[1] = 2;
+                em->r_no[0] = R0_MOVE;
+                em->r_no[1] = R1_LOST;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
                 break;
@@ -403,8 +423,8 @@ static void r1_vanish(cEmWep* em)
         }
         GetScreenPos(em->pos, &scr);
         if (scr.z > 1.0f) {
-            em->r_no[0] = 1;
-            em->r_no[1] = 2;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
@@ -599,8 +619,8 @@ static void r1_fall(cEmWep* em)
         em->pos.y = em->mat[3][1];
         em->pos.z = em->mat[3][2];
         Matrix2AxisAngle(em->mat, em->ang);
-        em->r_no[0] = 1;
-        em->r_no[1] = 1;
+        em->r_no[0] = R0_MOVE;
+        em->r_no[1] = R1_VANISH;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
     }
@@ -801,8 +821,8 @@ static void r1_shot(cEmWep* em)
         if (wk->count) {
             wk->count--;
         } else {
-            em->r_no[0] = 1;
-            em->r_no[1] = 2;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             return;
@@ -968,8 +988,8 @@ static void r1_shotArrow(cEmWep* em)
         if (wk->count) {
             wk->count--;
         } else {
-            em->r_no[0] = 1;
-            em->r_no[1] = 2;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             return;
@@ -1103,8 +1123,8 @@ static void r1_rocket(cEmWep* em)
             wk->rocket_ang_speed = 30.0f;
         }
         if (wk->count == 0) {
-            em->r_no[0] = 1;
-            em->r_no[1] = 2;
+            em->r_no[0] = R0_MOVE;
+            em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             return;
@@ -1664,8 +1684,8 @@ void cEmWep::setParent(cEm* parent, u32 parts_no, u32 keep_scale)
     } else {
         wk->flag &= ~EM_WEP_FLAG_KEEP_SCALE;
     }
-    r_no[0] = 1;
-    r_no[1] = 3;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_PARENT;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -1716,8 +1736,8 @@ void cEmWep::setFall(u8 type, tagVec* speed, float gravity)
     pos.y = this->mat[3][1];
     pos.z = this->mat[3][2];
     Matrix2AxisAngle(this->mat, ang);
-    r_no[0] = 1;
-    r_no[1] = 4;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_FALL;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -1766,8 +1786,8 @@ void cEmWep::setThrow(tagVec* speed, ATK_INFO* atk, float gravity)
     } else {
         wk->atk = &default_atk;
     }
-    r_no[0] = 1;
-    r_no[1] = 5;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_THROW;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -1811,8 +1831,8 @@ void cEmWep::setThrowScythe(tagVec* speed, ATK_INFO* atk)
     } else {
         wk->atk = &default_atk;
     }
-    r_no[0] = 1;
-    r_no[1] = 10;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_THROW_SCYTHE;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -1860,8 +1880,8 @@ void cEmWep::setShot(tagVec* speed, ATK_INFO* atk)
     } else {
         wk->atk = &default_atk;
     }
-    r_no[0] = 1;
-    r_no[1] = 6;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_SHOT;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -1908,8 +1928,8 @@ void cEmWep::setShotArrow(tagVec* speed, ATK_INFO* atk)
     } else {
         wk->atk = &default_atk;
     }
-    r_no[0] = 1;
-    r_no[1] = 7;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_SHOT_ARROW;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -1955,8 +1975,8 @@ void cEmWep::setRocket(cEm* owner, tagVec* speed, ATK_INFO* atk)
     } else {
         wk->atk = &default_atk;
     }
-    r_no[0] = 1;
-    r_no[1] = 8;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_ROCKET;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -2002,8 +2022,8 @@ void cEmWep::setBombThrow(tagVec* speed, u32 time)
     setYarareCube(400.0f, 800.0f, 400.0f, NULL);
     wk->bomb_timer = time;
     wk->atk = NULL;
-    r_no[0] = 1;
-    r_no[1] = 9;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_BOMB_THROW;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -2048,8 +2068,8 @@ void cEmWep::setFlashThrow(tagVec* speed, u32 time)
     hp = 0;
     wk->bomb_timer = time;
     wk->atk = NULL;
-    r_no[0] = 1;
-    r_no[1] = 11;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_FLASH_THROW;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -2099,8 +2119,8 @@ void cEmWep::setGrenadeThrow(tagVec* speed, u32 time, u32 avoid_motion, u32 avoi
     wk->avoid_seq = (void*)avoid_seq;
     wk->front_motion = (void*)front_motion;
     wk->side_motion = (void*)side_motion;
-    r_no[0] = 1;
-    r_no[1] = 12;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_GRENADE_THROW;
     r_no[2] = 0;
     r_no[3] = 0;
 }
@@ -2257,8 +2277,8 @@ void cEmWep::setLost()
 {
     be_flag &= ~BE_TRANS;
     hp = 0;
-    r_no[0] = 1;
-    r_no[1] = 2;
+    r_no[0] = R0_MOVE;
+    r_no[1] = R1_LOST;
     r_no[2] = 0;
     r_no[3] = 0;
 }
