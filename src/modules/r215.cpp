@@ -113,7 +113,7 @@ void Evt_R215S00_Func(Event* evt, u32 arg)
 void Evt_R215S01_Func(Event* evt, u32 arg)
 {
     if (evt->func_no == EVT_FUNC_MOVE && evt->cut == 18 && evt->frame == 90) {
-        FadeSet(2, (_GXColor){ 0, 0, 0, 0 }, (_GXColor){ 0, 0, 0, 0xFF }, 30, 0, 0);
+        FadeOut(2, 30);
     }
 }
 
