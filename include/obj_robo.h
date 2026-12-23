@@ -9,50 +9,47 @@ class cEmHit;
 class cModel;
 struct tagVec;
 
+struct ROBO_WORK {
+    s8 mode;           /* 0x00: the number of its function R0... */
+    s8 step;           /* 0x01 */
+    u8 field_0x02[0xA]; /* 0x02 */
+    cSat* sat[2];      /* 0x0C: the hit models of its two hands, on which one can stand, */
+    cSat* eat[2];      /* 0x14: and the same for shots */
+    cEmHit* hit[14];   /* 0x1C: what can be shot at; the last two are the switches */
+    cSat* body_eat;    /* 0x54 */
+    cModel* smd[2];    /* 0x58 */
+    float speed;       /* 0x60 */
+    int timer;         /* 0x64 */
+    int break_time[6]; /* 0x68: how long each piece of the bridge has been falling */
+    float break_x;     /* 0x80: up to here the bridge is broken */
+    int door_timer;    /* 0x84 */
+};
+
+/* The giant statue that walks after the player. */
 class cObjRobo : public cObj {
 public:
-    s8 field_0x3f0;                  /* 0x3F0 */
-    s8 field_0x3f1;                  /* 0x3F1 ? */
-    u8 field_0x3f2[0xa];             /* 0x3F2 */
-    cSat* field_0x3fc;               /* 0x3FC */
-    cSat* field_0x400;               /* 0x400 ? */
-    cSat* field_0x404;               /* 0x404 */
-    cSat* field_0x408;               /* 0x408 ? */
-    cEmHit* field_0x40c;             /* 0x40C */
-    u8 field_0x410[0x2c];            /* 0x410 */
-    cEmHit* field_0x43c;             /* 0x43C ? */
-    cEmHit* field_0x440;             /* 0x440 ? */
-    cSat* field_0x444;               /* 0x444 ? */
-    cModel* field_0x448[2];          /* 0x448 */
-    float field_0x450;               /* 0x450 ? */
-    s32 field_0x454;                 /* 0x454 ? */
-    s32 field_0x458;                 /* 0x458 ? */
-    u8 field_0x45c[0x14];            /* 0x45C */
-    float field_0x470;               /* 0x470 ? */
-    s32 field_0x474;                 /* 0x474 ? */
-    u8 field_0x478[0x8];             /* 0x478 */
-    /* size 0x480 or more */
+    ROBO_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
     void SetBeginEvent(u32);
     void SetEndEvent(u32);
-    void R0Init(cObjRobo*);
-    void R0WaitGondola(cObjRobo*);
-    void R0WalkPassage(cObjRobo*);
-    void R0WaitDoor(cObjRobo*);
-    void R0WalkBridge(cObjRobo*);
-    void R0WaitBreak(cObjRobo*);
-    void R0WaitDie(cObjRobo*);
-    void R0Event(cObjRobo*);
+    static void R0Init(cObjRobo*);
+    static void R0WaitGondola(cObjRobo*);
+    static void R0WalkPassage(cObjRobo*);
+    static void R0WaitDoor(cObjRobo*);
+    static void R0WalkBridge(cObjRobo*);
+    static void R0WaitBreak(cObjRobo*);
+    static void R0WaitDie(cObjRobo*);
+    static void R0Event(cObjRobo*);
     void WalkSequence(cObjRobo*, bool);
-    void TaskSwitchFront(cObjRobo*);
-    void TaskSwitchBack(cObjRobo*);
+    static void TaskSwitchFront(cObjRobo*);
+    static void TaskSwitchBack(cObjRobo*);
     int WalkHitCk(cObjRobo*);
     void SatMove(cObjRobo*, tagVec*, u32);
     int SatMoveSub(cModel*, tagVec*, tagVec*);
 };
 
-int SetObjRobo(u32, u32, tagVec*, tagVec*);
+cObjRobo* SetObjRobo(u32 model, u32 tpl, tagVec* pos, tagVec* ang);
 
 #endif
