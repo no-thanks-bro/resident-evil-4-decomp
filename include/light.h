@@ -171,7 +171,10 @@ public:
 
 class cLightEnv {
 public:
-    long field_0x00;                 /* 0x00 ? */
+    union {
+        long field_0x00;             /* 0x00 ? */
+        _GXColor ambient_scr;        /* 0x00: the least light on the parts of the room */
+    };
     long field_0x08;                 /* 0x08 ? */
     long field_0x10;                 /* 0x10 ? */
     long field_0x18;                 /* 0x18 ? */
@@ -198,8 +201,9 @@ public:
     u8 field_0x54;                   /* 0x54 ? */
     u8 field_0x55[0x3];              /* 0x55 */
     float field_0x58;                /* 0x58 ? */
-    u8 field_0x5c[0x4];              /* 0x5C */
-    /* size 0x60 or more */
+    _GXColor ambient;                /* 0x5C: the least light on a model */
+    _GXColor ambient_em;             /* 0x60: the same for those with the flag 8 */
+    /* size 0x64 or more */
 
     cLightEnv* getLightWork(u32);
 };
@@ -249,6 +253,34 @@ public:
     int getMaxLight();
 };
 
+struct LIGHT_POINT {
+    float fade;                      /* 0x00: over how long a way the light goes down to nothing */
+};
+
+struct LIGHT_SPOT {
+    Vec normal;                      /* 0x00 */
+    float cutoff;                    /* 0x10: the angle of the cone */
+    float fade;                      /* 0x14 */
+};
+
+/* The values for GXInitLightAttn as they are */
+struct LIGHT_ATTN {
+    Vec normal;                      /* 0x00 */
+    float a0;                        /* 0x10 */
+    float a1;                        /* 0x14 */
+    float a2;                        /* 0x18 */
+    float k0;                        /* 0x1C */
+    float k1;                        /* 0x20 */
+    float k2;                        /* 0x24 */
+};
+
+/* A light that comes from the same side everywhere */
+struct LIGHT_PARALLEL {
+    Vec dir;                         /* 0x00 */
+    u32 flag;                        /* 0x10: 1 = dir is seen from the camera */
+    float fade;                      /* 0x14 */
+};
+
 class cLight : public cUnit {
 public:
     u8 field_0x0c[0x1];              /* 0x0C */
@@ -268,13 +300,21 @@ public:
     u16 field_0x38;                  /* 0x38 */
     u16 field_0x3a;                  /* 0x3A ? */
     s32 field_0x3c;                  /* 0x3C ? */
-    Vec normal;                      /* 0x40 */
-    float field_0x50;                /* 0x50 ? */
-    float field_0x54;                /* 0x54 */
-    float field_0x58;                /* 0x58 */
-    float field_0x5c;                /* 0x5C ? */
-    float field_0x60;                /* 0x60 ? */
-    u8 work[0x1C];                   /* 0x64 */
+    union {                          /* 0x40: by the kind of the light */
+        struct {
+            Vec normal;              /* 0x40 */
+            float field_0x50;        /* 0x50 ? */
+            float field_0x54;        /* 0x54 */
+            float field_0x58;        /* 0x58 */
+            float field_0x5c;        /* 0x5C ? */
+            float field_0x60;        /* 0x60 ? */
+            u8 work[0x1C];           /* 0x64 */
+        };
+        LIGHT_POINT point;
+        LIGHT_SPOT spot;
+        LIGHT_ATTN attn;
+        LIGHT_PARALLEL parallel;
+    };
     u8 r_no;                         /* 0x80 */
     u8 field_0x81[0x3];              /* 0x81 */
     _GXColor color;                  /* 0x84: base_color as the move function changes it */
@@ -296,6 +336,7 @@ public:
     int getCoord();
     int isParent(const cModel*);
     int calcPos(tagVec*, tagVec*);
+    Vec getPos() { return field_0x90; }
     int getNormal(tagVec*, tagVec*);
     void setTrans(int);
     void hitAdjust();

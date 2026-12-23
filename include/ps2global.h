@@ -48,7 +48,8 @@ public:
     f32 proj[4][4]; /* 0x1B0 */
     u8 field_0x1f0[0x40];
     f32 view_proj[4][4]; /* 0x230 */
-    u8 field_0x270[0x10];
+    u8 field_0x270; /* 0x270 */
+    u8 field_0x271[0xF];
     u32 light_mask; /* 0x280 */
     u8 field_0x284[0xC];
     PS2LIGHT light[8]; /* 0x290 */

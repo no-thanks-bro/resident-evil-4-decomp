@@ -106,6 +106,14 @@ struct cModelState {
     void setFlag(u32 bit) { field_0x04 |= bit; }
     void clearFlag(u32 bit) { field_0x04 &= ~bit; }
     bool isLit() { return (field_0x04 & 1) ? true : false; }
+    /* Does field_0x0c hold for the light field_0x08? */
+    bool isScale()
+    {
+        if (field_0x04 & 2) {
+            return true;
+        }
+        return false;
+    }
 };
 
 /* A shape that is mixed into a model: a frame of a motion file. */
