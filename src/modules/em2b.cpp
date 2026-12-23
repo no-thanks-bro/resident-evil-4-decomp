@@ -112,7 +112,7 @@ void Em2bActEscape2(cEm* em);
 void Em2bPlEscape2(cPlayer* pl);
 void Em2bCameraInit(cEm2b* em, float ang);
 void Em2bPlMotionSet(cPlayer* pl, void* mot, void* mot2, void* seq, void* seq2);
-int Em2bDummyCk(cEm2b* em);
+void Em2bDummyCk(cEm2b* em, Vec* pos);
 int Em2bDogCk(cEm2b* em);
 int Em2bAttackCk(cEm2b* em);
 void Em2bNextAct(cEm2b* em);
@@ -164,6 +164,36 @@ static inline void Em2bParasiteFree(EM2B_WORK* wk)
         wk->parasite->clearLostWait();
         wk->parasite = NULL;
     }
+}
+
+/* An attack is over: when the dog is there the giant looks at it, after a hit it waits. */
+static inline void Em2bAttackEnd(cEm2b* em, EM2B_WORK* wk)
+{
+    if (wk->dog) {
+        if (wk->atk_hit) {
+            wk->flag |= 0x80;
+            wk->dog_time = 900;
+            wk->dog_wait = 0;
+            Em2bNextAct(em);
+            return;
+        }
+        if (!(wk->flag & 0x80) && wk->dog_wait == 0) {
+            wk->flag |= 0x80;
+            wk->dog_time = 900;
+            wk->dog_wait = 0;
+            Em2bNextAct(em);
+            return;
+        }
+    }
+    if (wk->atk_hit) {
+        wk->wait_time = 150;
+        em->r_no[0] = 1;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    Em2bNextAct(em);
 }
 
 INCLUDE_ASM(_prolog);
@@ -394,19 +424,759 @@ void Em2b_R1_04(cEm2b* em)
 
 INCLUDE_ASM(Em2b_R1_05__FP5cEm2b);
 
-INCLUDE_ASM(Em2b_R1_06__FP5cEm2b);
+void Em2b_R1_06(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    Vec* pos;
+    u32 flag;
 
-INCLUDE_ASM(Em2b_R1_07__FP5cEm2b);
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 35), EmMotion(em, 106), 10, flag, 0);
+        wk->atk_hit = 0;
+        wk->field_0x744 = 1800;
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xcc & 1) {
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0x10);
+            } else {
+                parts = em->getPartsPtr(0xA);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bHouseBreak(em, &parts->world, 3000.0f);
+        }
+        if (em->motion.field_0xcc & 2) {
+            if (em->motion.flag & 0x40) {
+                pos = &em->getPartsPtr(0x10)->world;
+                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            } else {
+                pos = &em->getPartsPtr(0xA)->world;
+                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            }
+        }
+        if (MotionMove(em, NULL)) {
+            Em2bAttackEnd(em, wk);
+            break;
+        }
+        if ((em->motion.field_0xcc & 4) && wk->atk_hit == 0) {
+            Em2bNextAct(em);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(Em2b_R1_08__FP5cEm2b);
+void Em2b_R1_07(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    void* mot;
+    void* seq;
+    u32 flag;
 
-INCLUDE_ASM(Em2b_R1_09__FP5cEm2b);
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        flag = 1;
+        if (wk->pl_ang_dir < 0.0f) {
+            flag = 0x41;
+        }
+        switch (wk->foot) {
+        case 0:
+        default:
+            mot = EmMotion(em, 69);
+            seq = EmMotion(em, 147);
+            break;
+        case 1:
+            mot = EmMotion(em, 70);
+            seq = EmMotion(em, 148);
+            break;
+        }
+        MotionSetCore(em, &em->motion, mot, seq, 10, flag, 0);
+        switch (wk->foot) {
+        case 0:
+        default:
+            if (em->motion.flag & 0x40) {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x19, 0, 0, em, NULL);
+            } else {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x15, 0, 0, em, NULL);
+            }
+            break;
+        case 1:
+            if (em->motion.flag & 0x40) {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1A, 0, 0, em, NULL);
+            } else {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x16, 0, 0, em, NULL);
+            }
+            break;
+        }
+        wk->atk_hit = 0;
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xcc & 1) {
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0x10);
+            } else {
+                parts = em->getPartsPtr(0xA);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0xF);
+            } else {
+                parts = em->getPartsPtr(9);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            Em2bHouseBreak(em, &parts->world, 3000.0f);
+        }
+        if (MotionMove(em, NULL)) {
+            Em2bAttackEnd(em, wk);
+            break;
+        }
+        if ((em->motion.field_0xcc & 4) && wk->atk_hit == 0) {
+            Em2bNextAct(em);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(Em2b_R1_0A__FP5cEm2b);
+void Em2b_R1_08(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    void* mot;
+    void* seq;
+    u32 flag;
 
-INCLUDE_ASM(Em2b_R1_0B__FP5cEm2b);
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        flag = 1;
+        if (wk->pl_ang_dir < 0.0f) {
+            flag = 0x41;
+        }
+        switch (wk->foot) {
+        case 0:
+        default:
+            mot = EmMotion(em, 67);
+            seq = EmMotion(em, 145);
+            break;
+        case 1:
+            mot = EmMotion(em, 68);
+            seq = EmMotion(em, 146);
+            break;
+        }
+        MotionSetCore(em, &em->motion, mot, seq, 10, flag, 0);
+        switch (wk->foot) {
+        case 0:
+        default:
+            if (em->motion.flag & 0x40) {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x17, 0, 0, em, NULL);
+            } else {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x13, 0, 0, em, NULL);
+            }
+            break;
+        case 1:
+            if (em->motion.flag & 0x40) {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x18, 0, 0, em, NULL);
+            } else {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x14, 0, 0, em, NULL);
+            }
+            break;
+        }
+        wk->atk_hit = 0;
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xcc & 1) {
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0x10);
+            } else {
+                parts = em->getPartsPtr(0xA);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0xF);
+            } else {
+                parts = em->getPartsPtr(9);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0xE);
+            } else {
+                parts = em->getPartsPtr(8);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            Em2bHouseBreak(em, &parts->world, 3000.0f);
+        }
+        if (MotionMove(em, NULL)) {
+            Em2bAttackEnd(em, wk);
+            break;
+        }
+        if ((em->motion.field_0xcc & 4) && wk->atk_hit == 0) {
+            Em2bNextAct(em);
+        }
+        break;
+    }
+}
 
-INCLUDE_ASM(Em2b_R1_0C__FP5cEm2b);
+void Em2b_R1_09(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    Vec* pos;
+    u32 flag;
+
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        if (wk->goal_ang_dir < 0.0f) {
+            switch (wk->foot) {
+            case 0:
+            default:
+                em->r_no[3] = 0;
+                MotionSetCore(em, &em->motion, EmMotion(em, 42), EmMotion(em, 113), 10, 1, 0);
+                break;
+            case 1:
+                em->r_no[3] = 1;
+                MotionSetCore(em, &em->motion, EmMotion(em, 42), EmMotion(em, 155), 10, 0x41, 0);
+                break;
+            }
+        } else {
+            switch (wk->foot) {
+            case 0:
+            default:
+                MotionSetCore(em, &em->motion, EmMotion(em, 42), EmMotion(em, 113), 10, 0x41, 0);
+                break;
+            case 1:
+                MotionSetCore(em, &em->motion, EmMotion(em, 42), EmMotion(em, 155), 10, 1, 0);
+                break;
+            }
+        }
+        wk->atk_hit = 0;
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xcc & 1) {
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0x18);
+            } else {
+                parts = em->getPartsPtr(0x14);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 4);
+            Em2bHouseBreak(em, &parts->world, 3000.0f);
+        }
+        if (MotionMove(em, NULL)) {
+            if (wk->atk_hit) {
+                wk->wait_time = 150;
+                em->r_no[0] = 1;
+                em->r_no[1] = 4;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            Em2bNextAct(em);
+            break;
+        }
+        if ((em->motion.field_0xcc & 0x20) && wk->atk_hit && em->pl_dist > 4000.0f * 4000.0f && (Rnd() & 1)) {
+            em->r_no[2]++;
+            break;
+        }
+        if ((em->motion.field_0xcc & 4) && wk->atk_hit == 0) {
+            Em2bNextAct(em);
+        }
+        break;
+    case 2:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        if (em->r_no[3]) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 43), EmMotion(em, 114), 10, flag, 0);
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 88), EmMotion(em, 165), 10, flag, 0);
+        }
+        wk->atk_hit = 0;
+        wk->timer = 15;
+        em->r_no[2]++;
+    case 3:
+        if (wk->timer) {
+            wk->timer--;
+            em->ang.y += Muku(&em->pos, &wk->goal, em->ang.y, RAD(1.40625f));
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        if (em->motion.field_0xcc & 1) {
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0xA);
+            } else {
+                parts = em->getPartsPtr(0x10);
+            }
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bHouseBreak(em, &parts->world, 3000.0f);
+        }
+        if (em->motion.field_0xcc & 2) {
+            if (em->motion.flag & 0x40) {
+                pos = &em->getPartsPtr(0xA)->world;
+                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            } else {
+                pos = &em->getPartsPtr(0x10)->world;
+                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            }
+        }
+        if (MotionMove(em, NULL)) {
+            Em2bAttackEnd(em, wk);
+        }
+        break;
+    }
+}
+
+void Em2b_R1_0A(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    Vec pos0;
+    Vec pos1;
+    u32 flag;
+    int end;
+
+    switch (em->r_no[2]) {
+    case 0:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 71), EmMotion(em, 149), 10, flag, 0);
+        wk->atk_hit = 0;
+        wk->rush_wait = 1800;
+        wk->timer = 30;
+        em->r_no[2]++;
+    case 1:
+        wk->flag |= 0x100;
+        if (wk->timer) {
+            wk->timer--;
+            em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, RAD(2.8125f));
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        end = MotionMove(em, NULL);
+        if (em->motion.field_0xcc & 1) {
+            pos0 = em->pos;
+            pos1 = em->old_pos;
+            pos0.y += 500.0f;
+            pos1.y += 500.0f;
+            Em2bAtkHitCk(em, &pos0, &pos1, 5);
+            Em2bBreakCk(em, &em->pos, 3500.0f);
+        }
+        if (end) {
+            em->r_no[2]++;
+        }
+        break;
+    case 2:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x45;
+            break;
+        case 1:
+            flag = 5;
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 72), EmMotion(em, 150), 10, flag, 0);
+        wk->stop_count = 0;
+        em->r_no[2]++;
+    case 3:
+        wk->flag |= 0x100;
+        MotionMove(em, NULL);
+        if (em->motion.field_0xcc & 1) {
+            pos0 = em->pos;
+            pos1 = em->old_pos;
+            pos0.y += 500.0f;
+            pos1.y += 500.0f;
+            Em2bAtkHitCk(em, &pos0, &pos1, 5);
+            Em2bBreakCk(em, &em->pos, 3500.0f);
+        }
+        if (wk->stop_count >= 3) {
+            em->r_no[2]++;
+            break;
+        }
+        pos0.x = 0.0f;
+        pos0.y = 500.0f;
+        pos0.z = 0.0f;
+        pos1.x = 0.0f;
+        pos1.y = 500.0f;
+        pos1.z = 3000.0f;
+        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
+        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
+            em->r_no[2]++;
+            break;
+        }
+        pos0.x = 1000.0f;
+        pos0.y = 500.0f;
+        pos0.z = 0.0f;
+        pos1.x = 1000.0f;
+        pos1.y = 500.0f;
+        pos1.z = 3000.0f;
+        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
+        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
+            em->r_no[2]++;
+            break;
+        }
+        pos0.x = -1000.0f;
+        pos0.y = 500.0f;
+        pos0.z = 0.0f;
+        pos1.x = -1000.0f;
+        pos1.y = 500.0f;
+        pos1.z = 3000.0f;
+        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
+        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 4:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 73), EmMotion(em, 151), 10, flag, 0);
+        wk->atk_hit = 0;
+        wk->stop_count = 0;
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0xE, 0, 0, em, NULL);
+        em->r_no[2]++;
+    case 5:
+        if (MotionMove(em, NULL)) {
+            Em2bAttackEnd(em, wk);
+        }
+        break;
+    }
+    if (Em2bFootHitCk(em)) {
+        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+    }
+}
+
+void Em2b_R1_0B(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    Vec* pos;
+    u32 flag;
+
+    if (em->r_no[2] == 0 && !(wk->flag & 0x20)) {
+        wk->flag |= 0x20;
+        em->r_no[2] = 2;
+    }
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 37), EmMotion(em, 108), 10, flag, 0);
+        wk->atk_hit = 0;
+        em->r_no[2]++;
+    case 1:
+        if (wk->timer) {
+            wk->timer--;
+            if (wk->house_point) {
+                em->ang.y += Muku(&em->pos, &wk->house_point->pos, em->ang.y, RAD(5.625f));
+            }
+        }
+        if (em->motion.field_0xcc & 1) {
+            parts = em->getPartsPtr(0x10);
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            parts = em->getPartsPtr(0xA);
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+        }
+        if (em->motion.field_0xcc & 2) {
+            if (wk->house_point) {
+                if (pG->room_no == 0x119) {
+                    if (wk->house_point->field_0x16 == 0) {
+                        switch (wk->house_point->kind) {
+                        case 0:
+                            RMF_ON(0);
+                            RMF_ON(3);
+                            break;
+                        case 1:
+                            RMF_ON(1);
+                            RMF_ON(4);
+                            break;
+                        case 2:
+                            RMF_ON(2);
+                            RMF_ON(5);
+                            break;
+                        }
+                    } else {
+                        switch (wk->house_point->kind) {
+                        case 0:
+                            RMF_ON(0);
+                            break;
+                        case 1:
+                            RMF_ON(1);
+                            break;
+                        case 2:
+                            RMF_ON(2);
+                            break;
+                        }
+                    }
+                }
+                wk->house_point->field_0x16 = 3;
+                wk->house_point = NULL;
+            }
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0x10);
+                pos = &parts->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            } else {
+                parts = em->getPartsPtr(0xA);
+                pos = &parts->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            }
+            if (pG->pl_life > 0 && !pPL->dmg_info.isDamage()) {
+                if (SQ_DIST(&pPL->pos, &parts->world) < 6000.0f * 6000.0f) {
+                    PlSetDamage(9, 0, 0);
+                }
+            }
+        }
+        if (em->motion.field_0xd4 > 72.7f && em->motion.field_0xd4 < 73.3f) {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
+        }
+        if (MotionMove(em, NULL)) {
+            Em2bNextAct(em);
+        }
+        break;
+    case 2:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 91), EmMotion(em, 168), 10, flag, 0);
+        wk->atk_hit = 0;
+        wk->timer = 10;
+        em->r_no[2]++;
+    case 3:
+        if (wk->timer) {
+            wk->timer--;
+            if (wk->house_point) {
+                em->ang.y += Muku(&em->pos, &wk->house_point->pos, em->ang.y, RAD(5.625f));
+            }
+        }
+        if (em->motion.field_0xcc & 1) {
+            parts = em->getPartsPtr(0x10);
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            parts = em->getPartsPtr(0xA);
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+        }
+        if (em->motion.field_0xcc & 2) {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
+            if (wk->house_point) {
+                if (pG->room_no == 0x119) {
+                    if (wk->house_point->field_0x16 == 0) {
+                        switch (wk->house_point->kind) {
+                        case 0:
+                            RMF_ON(0);
+                            RMF_ON(3);
+                            break;
+                        case 1:
+                            RMF_ON(1);
+                            RMF_ON(4);
+                            break;
+                        case 2:
+                            RMF_ON(2);
+                            RMF_ON(5);
+                            break;
+                        }
+                    } else {
+                        switch (wk->house_point->kind) {
+                        case 0:
+                            RMF_ON(0);
+                            break;
+                        case 1:
+                            RMF_ON(1);
+                            break;
+                        case 2:
+                            RMF_ON(2);
+                            break;
+                        }
+                    }
+                }
+                wk->house_point->field_0x16 = 3;
+                wk->house_point = NULL;
+            }
+            if (em->motion.flag & 0x40) {
+                parts = em->getPartsPtr(0x10);
+                pos = &parts->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            } else {
+                parts = em->getPartsPtr(0xA);
+                pos = &parts->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            }
+            if (pG->pl_life > 0 && !pPL->dmg_info.isDamage()) {
+                if (SQ_DIST(&pPL->pos, &parts->world) < 6000.0f * 6000.0f) {
+                    PlSetDamage(9, 0, 0);
+                }
+            }
+        }
+        if (em->motion.field_0xcc & 0x10) {
+            if (wk->house_point) {
+                switch (wk->house_point->kind) {
+                case 0:
+                    RMF_ON(3);
+                    break;
+                case 1:
+                    RMF_ON(4);
+                    break;
+                case 2:
+                    RMF_ON(5);
+                    break;
+                }
+                wk->house_point->field_0x16 = 1;
+            }
+            if (em->motion.flag & 0x40) {
+                pos = &em->getPartsPtr(0x10)->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            } else {
+                pos = &em->getPartsPtr(0xA)->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            }
+        }
+        if (MotionMove(em, NULL)) {
+            if (wk->house_point) {
+                if (SQ_DIST_XZ(&pPL->pos, &wk->house_point->pos) < 1500.0f * 1500.0f) {
+                    em->r_no[2] = 0;
+                    break;
+                }
+                wk->house_point = NULL;
+            }
+            Em2bNextAct(em);
+            break;
+        }
+        if ((em->motion.field_0xcc & 4) && wk->house_point) {
+            if (SQ_DIST_XZ(&pPL->pos, &wk->house_point->pos) < 1500.0f * 1500.0f) {
+                em->r_no[2] = 0;
+            }
+        }
+        break;
+    }
+}
+
+void Em2b_R1_0C(cEm2b* em)
+{
+    EM2B_WORK* wk = &em->wk;
+    cParts* parts;
+    u32 flag;
+
+    wk->flag |= 0x10;
+    switch (em->r_no[2]) {
+    case 0:
+        switch (wk->foot) {
+        case 0:
+        default:
+            flag = 0x41;
+            break;
+        case 1:
+            flag = 1;
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 37), EmMotion(em, 108), 10, flag, 0);
+        wk->atk_hit = 0;
+        em->r_no[2]++;
+    case 1:
+        if (wk->timer) {
+            wk->timer--;
+            if (wk->house_point) {
+                em->ang.y += Muku(&em->pos, &wk->house_point->pos, em->ang.y, RAD(5.625f));
+            }
+        }
+        if (em->motion.field_0xcc & 1) {
+            parts = em->getPartsPtr(0x10);
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            parts = em->getPartsPtr(0xA);
+            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+        }
+        if (em->motion.field_0xcc & 2) {
+            Em2bBreakCk(em, &em->getPartsPtr(0xA)->world, 1000.0f);
+            Em2bBreakCk(em, &em->getPartsPtr(0x10)->world, 1000.0f);
+            if (em->motion.flag & 0x40) {
+                Vec* pos = &em->getPartsPtr(0x10)->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            } else {
+                Vec* pos = &em->getPartsPtr(0xA)->world;
+                Em2bQuake(pos);
+                SndCall(8, 7, pos, em->id, 0, em);
+                Em2bDummyCk(em, pos);
+            }
+        }
+        if (em->motion.field_0xd4 > 72.7f && em->motion.field_0xd4 < 73.3f) {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
+        }
+        if (MotionMove(em, NULL)) {
+            Em2bNextAct(em);
+        }
+        break;
+    }
+}
 
 INCLUDE_ASM(Em2b_R1_0D__FP5cEm2b);
 
@@ -1000,7 +1770,7 @@ INCLUDE_ASM(Em2bPlMotionSet__FP7cPlayerPvT1T1T1);
 
 INCLUDE_ASM(setEventDie__5cEm2b);
 
-INCLUDE_ASM(Em2bDummyCk__FP5cEm2b);
+INCLUDE_ASM(Em2bDummyCk__FP5cEm2bP6tagVec);
 
 INCLUDE_ASM(Em2bDogCk__FP5cEm2b);
 

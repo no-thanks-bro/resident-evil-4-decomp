@@ -140,7 +140,7 @@ class Types:
 # ------------------------------------------------------------------ functions
 def in_order(t):
     """The names of the functions of a file in their order, INCLUDE_ASM lines too."""
-    p = r'^INCLUDE_ASM\(([\w$]+?)(?:__(?:F|\d)\w*)?\);|^(?:extern "C" )?(?:\w[\w ]*[\w*]? \**)?(?:\w+::)?(~?\w+)\([^()\n]*\)\n\{'
+    p = r'^INCLUDE_ASM\(([\w$]+?)(?:__(?:F|\d)\w*)?\);|^(?!(?:static )?inline )(?:extern "C" )?(?:\w[\w ]*[\w*]? \**)?(?:\w+::)?(~?\w+)\([^()\n]*\)\n\{'
     return [m[1] or m[2] for m in re.finditer(p, t, re.M)]
 
 
