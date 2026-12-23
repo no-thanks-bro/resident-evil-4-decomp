@@ -21,8 +21,7 @@ One source, `src/modules/em2b.cpp` (module em2b, `-O1`), class and work in `incl
 
 1. `Em2bHouseBreak`, `Em2bPlHouseBreak`, `Em2bHouseRush`, `Em2bBreakCk`, `Em2bTreeHitHouse`: loops over the room's points (`process/parked/em2b/`), all wait for "one constant, two widths" in `process/leads.md`.
 2. `Em2b_R1_05` (99.14%) and `Em2bWalkMotionSet` (97.30%): registers and order, parked.
-3. Three `create__t8cManager1Z6cLight..`: from the template of `cManager`, nothing in the source asks for them yet.
-4. Fields of `EM2B_WORK` without a name; the data (`.data`, `.rodata`) is in the source but not compared as a whole.
+3. Fields of `EM2B_WORK` without a name; the data (`.data`, `.rodata`) is in the source but not compared as a whole.
 
 ## Forms that matched
 
@@ -164,9 +163,9 @@ ff88 256 Em2bFootHitCk *
 11470 192 Em2bYaguraCk *
 11530 152 Em2bTexRenderSet *
 115c8 16 ckSit *
-115d8 240 create__t8cManager1Z6cLightUi
-116c8 28 create__t8cManager1Z6cLight
-116e8 208 create__t8cManager1Z6cLightUiUi
+115d8 240 create__t8cManager1Z6cLightUi *
+116c8 28 create__t8cManager1Z6cLight *
+116e8 208 create__t8cManager1Z6cLightUiUi *
 117b8 240 create__t8cManager1Z4cObjUi *
 118a8 60 __tf5cUnit *
 118e8 68 _$_5cUnit *

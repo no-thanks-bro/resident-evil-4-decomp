@@ -23,6 +23,7 @@
 #include "foot_shadow.h"
 #include "game.h"
 #include "geometry.h"
+#include "light.h"
 #include "math.h"
 #include "motion.h"
 #include "obj.h"
@@ -6232,11 +6233,3 @@ int cEm2b::ckSit()
     }
     return 0;
 }
-
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(create__t8cManager1Z6cLight);
-
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
-
