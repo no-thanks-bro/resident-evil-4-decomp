@@ -1,8 +1,9 @@
-/* MotionHokan: 97.50% [regs], 480 of 480 instructions, with an ABSF whose asm has "memory" in its clobber list; with the
-   allowed text it is 87.7% (the limits and p->sca.x are not loaded again), with `volatile` limits 93.75%.
-   So in the game something in the size test makes the compiler forget what it knows of memory, and leaves no instruction.
-   The rest of the 97.5%: `rest` is in f26 and old_z in f27, the game has them the other way round (12 rows).
-   Tried for that: rest computed in the loop, written out, the sums turned round.
+/* MotionHokan: 97.50% [regs], 480 of 480 instructions: only `rest` (f26) and old_z (f27) are the other way round (12 rows).
+   Why: the allocator takes the higher priority first, log2(uses) * uses / length: rest 3*13/305 = 0.12787, old_z 3*8/188 = 0.12766.
+   One instruction more in the loop outside the life of old_z (in front of PSVECMag(&z) or behind the sums), or one less inside
+   it, turns them round; it must be one that `combine` removes again, so that the code stays the same.
+   Seen: `bool all = (model->motion.flag & 0x2000) != 0; if (!all)` has the right registers and one `srl` too many (99.38%).
+   Tried without effect: 6 forms of the size test, parent as a variable, nested tests, flags through an inline, all sums turned round.
    isScaleModel becomes static when this function is C++. sca_same = main:0x325378, sca_inverse = main:0x32537C (.data). */
 extern f32 sca_same;    /* 2e-05 */
 extern f32 sca_inverse; /* 0.1 */
