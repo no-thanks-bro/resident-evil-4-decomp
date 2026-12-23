@@ -1,7 +1,7 @@
 # G3: `em2b`, the giant
 
 One source, `src/modules/em2b.cpp` (module em2b, `-O1`), class and work in `include/em2b.h` (`EM2B_WORK` at 0x4D0 of the enemy, size 0x780).
-125 functions, 71624 bytes; 114 are C++ (65800 bytes, `*` in the table). All names of functions without a symbol are ours, given from what they do.
+125 functions, 71624 bytes; 115 are C++ (66040 bytes, `*` in the table). All names of functions without a symbol are ours, given from what they do.
 
 ## What is known
 
@@ -167,7 +167,7 @@ ff88 256 Em2bFootHitCk *
 115d8 240 create__t8cManager1Z6cLightUi
 116c8 28 create__t8cManager1Z6cLight
 116e8 208 create__t8cManager1Z6cLightUiUi
-117b8 240 create__t8cManager1Z4cObjUi
+117b8 240 create__t8cManager1Z4cObjUi *
 118a8 60 __tf5cUnit *
 118e8 68 _$_5cUnit *
 11930 8 beginEvent__5cUnitUi *
