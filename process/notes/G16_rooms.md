@@ -171,6 +171,20 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Still open in G24, nothing written yet but what `tools/draft_room.py` gives: r504, r505, r506, r507, r50e, r50f (81% like r20c), `st5`. r50e: its `bgmTask` is the one of
   r203, its start the one of r512 (`AdaMissionStart`), the drawers those of r326. (r500, r502, r503, r508, r513, r518, r51e: part G26.)
 
+### r502, read but not begun
+
+- Work memory 0x1C4: `u8` at 0 (which music plays), float 0x14 (height of object 200), `cEmWrap em[35]` at 0x18 (loops go to 0x23),
+  `cEmWrap` 0x1B0 behind it (index 34), `u32` sound id 0x1BC, `cEmHit*` 0x1C0.
+- The dial puzzle (0xB860 to 0xC4B8) has its own statics behind `pWork`: `u8` 0x3ED0C (position 0 to 6), `u8` 0x3ED0D (first message),
+  `cObj*` 0x3ED10, 0x3ED14, 0x3ED18 (dial, two doors). Its table at 0x3BFA0 is 7 times 4 bytes: number of the `RMF` flag, effect, must it
+  be on, kind of the effect (filled in with `EspPullCoreKind()`).
+- `.data`: 0x3BFBC and 0x3BFE0 are the 1000.0f of a function that asks whether an enemy is in the picture (`tagGEOM_SPHERE`, `y += 1000`,
+  `collision_sphere_hexahedron`), used in 0xD5B8 and 0xE6A0: probably an inline with a `static float`. `FS_WP` (index in `em`) and `FS_NO`
+  (number in the list) between them have 4 numbers each.
+- The square of the distance in both calls `getPtr()` six times: a macro whose arguments are `em->getPtr()->pos`.
+- `.rodata` order: `fade_white.h`, `new.h`, (`"c"`, 8 bytes), `flag_rsf.h`.
+- 0xD990 is the `Init` of the second visit; it uses the same tasks. `moveLever`-like sliding of the doors: 0xBD68, 10 per frame up to 220.
+
 ## Found with the island
 
 - `.rodata` of a file with a jump table (or a table of 16 bytes) starts on 16 bytes: 8 zero bytes in front of such a room are the gap, not `noname.h`.
