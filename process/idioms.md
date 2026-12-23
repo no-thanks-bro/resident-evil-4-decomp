@@ -251,3 +251,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] `$v1` in ours for every value kept on the stack, `$v0` in the game: ours needs a second register for them somewhere; look for the one place where `$v0` is taken, e.g. two statements exchanged behind a call (idSet).
 - [code] `tbl[a][b].x` of a class member: the game has `b * size + (a * row + this)`, ours adds `this` a second time or last -> the element has accessors, `tbl[a][b].getX()` / `.setX(v)`; the return type counts
   (`s8`, not `int`), `.pos` of the same element is read directly (cPuzzle20e, r20e). Try accessors of the element before pointer forms.
+- [flow] A search loop is a real loop (its top is aligned) but keeps its constants inside, ours moves them out into saved registers; `goto` keeps them but is not aligned -> `do { p = next(p); if (p == NULL) { break; } if (ok) { return p; } } while (1); return NULL;` (getKeyAt, r206).

@@ -1,7 +1,6 @@
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
-#include "include_asm.h"
 #include "light.h"
 #include "EtcModel.h"
 #include "TexRender.h"
@@ -62,11 +61,11 @@ static void event00();
 static void event20Task();
 static void changePlayer();
 static void openTerm();
-SCE_AT_DATA* getKeyAt();
+static SCE_AT_DATA* getKeyAt();
 static void barredTask();
-void Evt_R206S00_Func(Event* evt, u32 arg1);
-void Evt_R206S10_Func(Event* evt, u32 arg1);
-void Evt_R206S20_Func(Event* evt, u32 arg1);
+static void Evt_R206S00_Func(Event* evt, u32 arg1);
+static void Evt_R206S10_Func(Event* evt, u32 arg1);
+static void Evt_R206S20_Func(Event* evt, u32 arg1);
 static void ashleyDoor(cSubChar* pl);
 static void ashleyLook(cSubChar* pl);
 static void ashleyTake(cSubChar* pl);
@@ -226,7 +225,21 @@ static void openTerm()
 }
 
 /* The place where the key lies. */
-INCLUDE_ASM(getKeyAt__Fv);
+static SCE_AT_DATA* getKeyAt()
+{
+    SCE_AT_DATA* at = sceAtSetOtStart();
+
+    do {
+        at = sceAtGetOtAddr(at);
+        if (at == NULL) {
+            break;
+        }
+        if (at->type == 3 && at->item.id == 0xA3) {
+            return at;
+        }
+    } while (1);
+    return NULL;
+}
 
 /* The two gratings follow the flags of the room. */
 static void barredTask()
@@ -268,15 +281,15 @@ static void barredTask()
     SceExit();
 }
 
-void Evt_R206S00_Func(Event* evt, u32 arg1)
+static void Evt_R206S00_Func(Event* evt, u32 arg1)
 {
 }
 
-void Evt_R206S10_Func(Event* evt, u32 arg1)
+static void Evt_R206S10_Func(Event* evt, u32 arg1)
 {
 }
 
-void Evt_R206S20_Func(Event* evt, u32 arg1)
+static void Evt_R206S20_Func(Event* evt, u32 arg1)
 {
 }
 
