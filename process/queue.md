@@ -105,7 +105,7 @@ relatives; the next agent goes on where the last one stopped.
 | D11 | done | `pl_npc` |
 | D12 | done (for the tail: `HermiteExport` 97.0%, `IdScope::move` 99.5%; the data of `cam_app`) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
-| D14 | lane 2, 4th session (`sce_at` 113 of 118: next `itemGetTask` and `itemFullTask`, which share one switch, `process/leads.md`; parked `SceAtCheckSystemItemSet` 99.0% `itemCreate` 98.8% `cornerMove` 97.0%; then `At_em_sphere_sphere_ck` of `at_check`, `hitCheckSphere` of `atari`) | hits: `atari` `at_check` `sce_at` |
+| D14 | done (for the tail: `At_em_sphere_sphere_ck` of `at_check` 91.9%, `hitCheckSphere` of `atari` not begun; the data of `sce_at`, `process/leads.md`) | hits: `atari` `at_check` `sce_at` |
 | D15 | done (for the tail: `roomInit` 99.9%, `main` 98.9%) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | open, for the tail (`ps2trans` 9 of 19; 4 wait for the matrix copy, `STATE.md`; 6 need helpers of vector instructions, which are allowed as small named helpers: list in `process/leads.md`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` wait; the data of `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | lane 5, 2nd session (not begun: `cockpit` `option` `title`; parked: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`; `create_screen_tex` of `id_tex` waits for the user's answer, `STATE.md`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
@@ -136,7 +136,7 @@ relatives; the next agent goes on where the last one stopped.
 | G14 | lane 1 | screens: `ss_map` 43 |
 | G20 | lane 8 | screens: `ss_shop` 39 |
 | G21 | lane 7 | screens: `ss_pzzl` 33 |
-| G15 | open | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
+| G15 | lane 2 | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
 | G16 | lane 4 | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
 | G17 | open | rooms of the castle `r200` to `r22c`, small ones first |
 | G18 | open | rooms of the island `r300` to `r334`, small ones first (`r30f` and `r334` are 95% alike) |
