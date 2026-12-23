@@ -458,7 +458,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   When a rebase or landing stops with a conflict because of renamed members (or the compiler says "no member named `field_0x..`"): `git rebase --abort`, then in the lane, on your own state,
   `git show main:tools/members.py > tools/members.py; git show main:process/member_names.txt > scratch/names.txt; tools/dk.sh python3 tools/members.py --rename --done -f scratch/names.txt`, `git add -A; git commit --amend --no-edit`, and
   land again: both sides then have the same lines. Parked files in `scratch/` are not seen: rename there by hand.
-- `fade`: its `.rodata` begins at 0x3bd1a0 with four bytes 0xFF, in front of "bad_alloc" (probably `fade_white.h` before `new.h`, not tried; needed when `draw` is in and the unit gives its own data); `.bss` at 0x424700.
+- `fade`: complete with its data. `fade_white.h`, `new.h`, then "not write..." of a removed function (GUESS); behind its last function the game has the ends of four removed ones (stack frames 0x10, 0x10, 0x40, 0x10), one of them is written.
 - FAKE places of the boot ELF, tried again on 2026-12-23 without a better form (do not repeat): `itemCreate` (45 forms; nearest 99.8% with `default: on = 1;`, one `li` in
   a delay slot too many; the counter needs one use that is gone after the flow pass), `cDmgInfo::move` (bit field, inline tests, nesting: the second load only stays with
   `volatile`), `cLightMgr::setModel2`, `EventMgr::construct` (also matches as `event->no = i = -1;`), `cDataUnit::setClear`, `cCard::initialize`, `Event::ExeFunc`, `SceMesSet`,

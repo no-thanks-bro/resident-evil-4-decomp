@@ -359,6 +359,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   not join a register that is set twice. Seen in `cc1plus -dL` as `consec 1` (`MessageControl::getMes`; solved `keyTask` of r306).
 - [regs/order] One loaded pointer lies in two registers (`lw a1; a0 = a1`) though it is one variable, `-O2`: two loads of the same member whose addresses are built differently (`a->info.sub`, and through a pointer into the
   middle of `info`); the first passes see two addresses, combine makes them equal, the pass after the register allocation turns the second `lw` into a copy (At_em_sphere_sphere_ck, 130 forms with copies had failed).
+- [regs/order] `-O2`, a `lw` from the stack is missing in the game, but registers and order look as if it had been there until the registers were given -> an `if (a && b) { X } else { Y }` whose flags are known (0), but
+  only after the first cse: they were set through a reference by an inline function (`setFlag(a, 0)`). Plain `u32 a = 0` folds too early and does nothing; one flag alone does nothing either. The arm that is left is the game's
+  packet (`draw` of fade, FAKE; `switch` on such a flag and `(a & 1) && a < 4` match as well, so the real condition is open; some 900 forms without a test had failed).
 - [flow/code] `-O1`, a member is loaded again right after a test though nothing was stored: a variable of 32 bits was filled through a reference or pointer by an inline function, `get(now, value)`. Until the first cse is over that
   is a store that may hit everything; then it vanishes (movePath, 200 forms had failed). A `u8` variable would stay on the stack. A `do { } while (0)` does the same but aligns the next label behind a jump to 8.
 - [order] In front of a loop `srl v0, w, 1; daddu a3, v0; andi v0, v0, 0xFFFF`, in the loop `andi a0, a3, 0xFFFF`, and no variable gives it -> there is none: the expression
