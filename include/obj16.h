@@ -74,7 +74,7 @@ public:
     int ckAtkHit();
 };
 
-cObj16* SetObj16(u32, u32, cEm*, cEm*, u32, u32, tagVec*, tagVec*);
+cObj* SetObj16(u32, u32, cEm*, cEm*, u32, u32, tagVec*, tagVec*);
 void MotSetObj16(cObj*, u32, u32, u32);
 
 #endif

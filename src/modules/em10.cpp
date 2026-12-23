@@ -22,6 +22,7 @@
 #include "esp_array.h"
 #include "esp_sub.h"
 #include "espgen.h"
+#include "espgen42.h"
 #include "est.h"
 #include "foot_shadow.h"
 #include "game.h"
@@ -17311,7 +17312,7 @@ void Em10NextAct(cEm10* em)
         return;
     }
     if (wk->wep_type == 8 || wk->wep_type == 0xC) {
-        if (em->pl_dist < 9e6f && (u8)pG->rank < 10 && !(em->be_flag & 0x20000000)) {
+        if (em->pl_dist < 9e6f && pG->rank < 10 && !(em->be_flag & 0x20000000)) {
             wk->field_0x3a8 = 120;
             em->r_no[0] = 1;
             em->r_no[1] = 0x11;
@@ -17421,33 +17422,1355 @@ bool Em10WaitCk(cEm10* em)
     return true;
 }
 
-INCLUDE_ASM(Em10SlopeMove__FP5cEm10);
+void Em10SlopeMove(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    Vec front;
+    Vec back;
+    Vec ofs;
+    Mtx mat;
+    float ang;
+    float len;
+    float y0;
+    float y1;
 
-INCLUDE_ASM(Em10CatchCamera__FP5cEm10UifUi);
+    if (STA_CK(STATUS_FLAG_13)) {
+        return;
+    }
+    if (wk->flag & 0x400000) {
+        return;
+    }
+    if (wk->flag & 0x400) {
+        return;
+    }
+    if (em->motion.state & 0x40000000) {
+        return;
+    }
+    if (em->hp <= 0) {
+        em->atari_info.field_0x14 = 0.0f;
+    } else {
+        if (wk->shield || em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+            em->atari_info.field_0x14 = em->atari_info.field_0x14 * 0.8f + 800.0f * 0.2f;
+        } else {
+            em->atari_info.field_0x14 = em->atari_info.field_0x14 * 0.8f + 250.0f * 0.2f;
+        }
+    }
+    em->atari_info.field_0x24 = em->atari_info.field_0x14;
+    if (wk->flag & 0x1000000) {
+        em->atari_info.field_0x10 = em->atari_info.field_0x10 * 0.7f + 600.0f * 0.3f;
+    } else if (wk->shield) {
+        em->atari_info.field_0x10 = em->atari_info.field_0x10 * 0.7f + 500.0f * 0.3f;
+    } else {
+        em->atari_info.field_0x10 = em->atari_info.field_0x10 * 0.7f + 400.0f * 0.3f;
+    }
+    em->atari_info.field_0x20 = em->atari_info.field_0x10;
+    em->atari_info.field_0x14 = em->atari_info.field_0x14 * 0.7f + 250.0f * 0.3f;
+    if (wk->flag & 0x1000000) {
+        len = em->atari_info.field_0x10 * em->sca.z - 100.0f;
+        front.x = 0.0f;
+        front.y = 1000.0f;
+        front.z = len;
+        back.x = 0.0f;
+        back.y = 1000.0f;
+        back.z = -len;
+        PSMTXMultVec(em->field_0x10, &front, &front);
+        PSMTXMultVec(em->field_0x10, &back, &back);
+        y0 = SatMgr.getFloor(&front, NULL, 600.0f, 100000.0f, 0);
+        y1 = SatMgr.getFloor(&back, NULL, 600.0f, 100000.0f, 0);
+        if (y0 == -100000.0f) {
+            y0 = em->pos.y;
+        }
+        if (y1 == -100000.0f) {
+            y1 = em->pos.y;
+        }
+        y0 = y0 - y1;
+        if (y0 > 1500.0f) {
+            y0 = 0.0f;
+        }
+        if (y0 < -1500.0f) {
+            y0 = 0.0f;
+        }
+        len = SQRTF(SQ_DIST_XZ(&front, &back));
+        ang = -Vu0Atan2f(y0, len);
+        if (wk->field_0x3b8 != 0) {
+            wk->field_0x3b8--;
+        }
+    } else {
+        ang = 0.0f;
+        wk->field_0x3b8 = 30;
+    }
+    wk->field_0x80.x = wk->field_0x80.x * 0.95f + ang * 0.05f;
+    RotMatrix(mat, wk->field_0x80);
+    len = wk->field_0x80.x;
+    if (len > 0.0f) {
+        len -= 0.1f;
+        if (len < 0.0f) {
+            len = 0.0f;
+        }
+    } else {
+        len += 0.1f;
+        if (len > 0.0f) {
+            len = 0.0f;
+        }
+    }
+    if (wk->field_0x3b8 == 0 || wk->field_0x3b8 == 30) {
+        len = 0.0f;
+    }
+    len *= 150.0f;
+    wk->field_0x384 = wk->field_0x384 * 0.9f + len * 0.1f;
+    ofs.x = 0.0f;
+    ofs.y = 0.0f;
+    ofs.z = wk->field_0x384;
+    PSMTXMultVecSR(em->field_0x10, &ofs, &ofs);
+    PSVECAdd(&em->pos, &ofs, &em->pos);
+    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+    TransMatrix(em->field_0x10, em->pos);
+}
 
-INCLUDE_ASM(Em10WaterCamera__FP5cEm10);
+void Em10CatchCamera(cEm10* em, u32 no0, float dist, u32 no1)
+{
+    static float dist_max = 3000.0f;
+    EM10_WORK* wk = &em->wk;
+    CAMERA* cam = &pG->camera;
+    cParts* pl_parts;
+    cParts* parts;
+    Vec pos;
 
-INCLUDE_ASM(Em10HoldCamera__FP5cEm10);
+    switch (no0) {
+    case 0:
+    default:
+        pos.x = 500.0f;
+        pos.y = 1600.0f;
+        pos.z = -2000.0f;
+        PSMTXMultVec(pPL->field_0x10, &pos, &wk->field_0xd0);
+        break;
+    case 1:
+        pos.x = 1500.0f;
+        pos.y = 1600.0f;
+        pos.z = 500.0f;
+        PSMTXMultVec(pPL->field_0x10, &pos, &wk->field_0xd0);
+        break;
+    }
+    pl_parts = pPL->getPartsPtr(4);
+    parts = em->getPartsPtr(4);
+    PSVECAdd(&pl_parts->world, &parts->world, &pos);
+    PSVECScale(&pos, &pos, 0.5f);
+    {
+        float len;
+        Vec dir;
+        PSVECSubtract(&cam->target, &cam->pos, &dir);
+        len = PSVECMag(&dir);
+        if (len > dist_max) {
+            VECNormalize(&dir, &dir);
+            PSVECScale(&dir, &dir, dist_max);
+            PSVECAdd(&cam->pos, &dir, &cam->target);
+        }
+    }
+    if (no1 != 0) {
+        PosToPos(&cam->target, &pos, &wk->camera.target, dist);
+        PosToPos(&cam->pos, &wk->field_0xd0, &wk->camera.pos, dist);
+        pos.x = fRand1_1() * 10.0f;
+        pos.y = fRand1_1() * 10.0f;
+        pos.z = fRand1_1() * 10.0f;
+        PSVECAdd(&wk->camera.pos, &pos, &wk->camera.pos);
+        PSVECAdd(&wk->camera.target, &pos, &wk->camera.target);
+    } else {
+        PosToPos(&cam->target, &pos, &wk->camera.target, dist);
+        PosToPos(&cam->pos, &wk->field_0xd0, &wk->camera.pos, dist);
+    }
+    float dis = SQ_DIST(&wk->camera.pos, &wk->camera.target);
+    Vec hit;
+    if (dis > 100.0f) {
+        Vec dir;
+        PSVECSubtract(&wk->camera.pos, &wk->camera.target, &dir);
+        VECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, 250.0f);
+        PSVECAdd(&wk->camera.pos, &dir, &wk->camera.pos);
+        if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
+            wk->camera.pos = hit;
+        }
+        PSVECSubtract(&wk->camera.pos, &dir, &wk->camera.pos);
+    }
+    wk->camera.up.x = 0.0f;
+    wk->camera.up.y = -1.0f;
+    wk->camera.up.z = 0.0f;
+    wk->camera.distance = SQRTF(SQ_DIST(&wk->camera.pos, &wk->camera.target));
+    wk->camera.fovy = 55.0f;
+    CameraSetOrientationUp(&wk->camera);
+    CamCtrl.SetExtraCamera(&wk->camera);
+}
 
-INCLUDE_ASM(Em10DieCamera__FP5cEm10UiUi);
+void Em10WaterCamera(cEm10* em)
+{
+    static Vec right = { 1300.0f, 500.0f, 0.0f };
+    static Vec left = { -1300.0f, 500.0f, 0.0f };
+    EM10_WORK* wk = &em->wk;
+    cParts* parts;
+    Vec pos;
+    Vec hit;
+    float height;
 
-INCLUDE_ASM(Em10DieCamera2__FP5cEm10Ui);
+    if (Rnd() & 1) {
+        pos = right;
+    } else {
+        pos = left;
+    }
+    PSMTXMultVec(em->field_0x10, &pos, &wk->field_0xd0);
+    parts = pPL->getPartsPtr(4);
+    pos = parts->world;
+    if (GetWaterHeight(em->pos, &height) && wk->field_0xd0.y < height) {
+        wk->field_0xd0.y = em->pos.y + 1500.0f;
+    }
+    if (EatMgr.hitCheck(pos, wk->field_0xd0, &hit, NULL, 0, 0)) {
+        Vec dir;
+        float len;
+        PSVECSubtract(&hit, &pos, &dir);
+        len = SQRTF(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+        len -= 250.0f;
+        VECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, len);
+        PSVECAdd(&pos, &dir, &wk->field_0xd0);
+    }
+    wk->camera.target = pos;
+    wk->camera.pos = wk->field_0xd0;
+    wk->camera.up.x = 0.0f;
+    wk->camera.up.y = -1.0f;
+    wk->camera.up.z = 0.0f;
+    wk->camera.distance = SQRTF(SQ_DIST(&wk->camera.pos, &wk->camera.target));
+    wk->camera.fovy = 55.0f;
+    CameraSetOrientationUp(&wk->camera);
+}
 
-INCLUDE_ASM(Em10ParasiteInit__FP5cEm10);
+void Em10HoldCamera(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    CAMERA* cam = &pG->camera;
+    cParts* parts = pPL->getPartsPtr(4);
+    Vec pos;
+    Vec dir;
+    float len;
+    float dis;
+    Vec hit;
 
-INCLUDE_ASM(Em10SetStandMotion__FP5cEm10Ui);
+    pos = parts->world;
+    PSVECSubtract(&wk->field_0xd0, &pos, &dir);
+    len = dir.x * dir.x + dir.z * dir.z;
+    if (len > 2890000.0f) {
+        dir.y = 0.0f;
+        VECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, 1700.0f);
+        PSVECAdd(&pos, &dir, &dir);
+        dir.y = wk->field_0xd0.y;
+        PosToPos(&wk->field_0xd0, &dir, &wk->field_0xd0, 0.2f);
+    }
+    PosToPos(&cam->target, &pos, &wk->camera.target, 1.0f);
+    PosToPos(&cam->pos, &wk->field_0xd0, &wk->camera.pos, 1.0f);
+    dis = SQ_DIST(&wk->camera.pos, &wk->camera.target);
+    if (dis > 100.0f) {
+        Vec dir;
+        PSVECSubtract(&wk->camera.pos, &wk->camera.target, &dir);
+        VECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, 250.0f);
+        PSVECAdd(&wk->camera.pos, &dir, &wk->camera.pos);
+        if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
+            wk->camera.pos = hit;
+        }
+        PSVECSubtract(&wk->camera.pos, &dir, &wk->camera.pos);
+    }
+    wk->camera.up.x = 0.0f;
+    wk->camera.up.y = -1.0f;
+    wk->camera.up.z = 0.0f;
+    wk->camera.distance = SQRTF(SQ_DIST(&wk->camera.pos, &wk->camera.target));
+    wk->camera.fovy = 55.0f;
+    CameraSetOrientationUp(&wk->camera);
+    CamCtrl.SetExtraCamera(&wk->camera);
+}
 
-INCLUDE_ASM(Em10SetWalkMotion__FP5cEm10Ui);
+void Em10DieCamera(cEm10* em, u32 no0, u32 no1)
+{
+    EM10_WORK* wk = &em->wk;
+    CAMERA* cam = &pG->camera;
+    Vec pos;
+    Vec target;
+    float dis;
+    Vec hit;
 
-INCLUDE_ASM(Em10SetRunMotion__FP5cEm10);
+    switch (no0) {
+    case 0:
+    default:
+        pos.x = 1716.6f;
+        pos.y = 3074.7f;
+        pos.z = 266.8f;
+        target.x = -124.6f;
+        target.y = 748.4f;
+        target.z = -23.5f;
+        wk->camera.fovy = 50.0f;
+        break;
+    case 1:
+        if (isEffJpn()) {
+            pos.x = 762.0f;
+            pos.y = 1953.0f;
+            pos.z = 263.0f;
+            target.x = -110.0f;
+            target.y = 1083.0f;
+            target.z = 212.0f;
+        } else {
+            pos.x = -651.2f;
+            pos.y = 2688.1f;
+            pos.z = 147.3f;
+            target.x = 174.0f;
+            target.y = 887.6f;
+            target.z = -17.1f;
+        }
+        wk->camera.fovy = 50.0f;
+        break;
+    case 2:
+        pos.x = 120.0f;
+        pos.y = 1689.9f;
+        pos.z = 1118.5f;
+        target.x = 9.2f;
+        target.y = 1518.8f;
+        target.z = -149.1f;
+        wk->camera.fovy = 30.0f;
+        break;
+    case 3:
+        if (isEffJpn()) {
+            pos.x = -1120.0f;
+            pos.y = 1269.0f;
+            pos.z = -494.1f;
+            target.x = -16.0f;
+            target.y = 1288.0f;
+            target.z = 90.0f;
+        } else {
+            pos.x = -87.3f;
+            pos.y = 1451.2f;
+            pos.z = -543.1f;
+            target.x = 15.6f;
+            target.y = 1250.6f;
+            target.z = 293.6f;
+        }
+        wk->camera.fovy = 50.0f;
+        break;
+    case 4:
+        pos.x = -957.6f;
+        pos.y = 1741.7f;
+        pos.z = -87.0f;
+        target.x = 104.5f;
+        target.y = 1234.5f;
+        target.z = 120.06f;
+        wk->camera.fovy = 50.0f;
+        break;
+    }
+    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    if (no1 != 0) {
+        PosToPos(&cam->target, &target, &wk->camera.target, 1.0f);
+        PosToPos(&cam->pos, &pos, &wk->camera.pos, 1.0f);
+        pos.x = fRand1_1() * 10.0f;
+        pos.y = fRand1_1() * 10.0f;
+        pos.z = fRand1_1() * 10.0f;
+        PSVECAdd(&wk->camera.pos, &pos, &wk->camera.pos);
+        PSVECAdd(&wk->camera.target, &pos, &wk->camera.target);
+    } else {
+        PosToPos(&cam->target, &target, &wk->camera.target, 1.0f);
+        PosToPos(&cam->pos, &pos, &wk->camera.pos, 1.0f);
+    }
+    dis = SQ_DIST(&wk->camera.pos, &wk->camera.target);
+    if (dis > 100.0f) {
+        Vec dir;
+        PSVECSubtract(&wk->camera.pos, &wk->camera.target, &dir);
+        VECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, 250.0f);
+        PSVECAdd(&wk->camera.pos, &dir, &wk->camera.pos);
+        if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
+            wk->camera.pos = hit;
+        }
+        PSVECSubtract(&wk->camera.pos, &dir, &wk->camera.pos);
+    }
+    wk->camera.up.x = 0.0f;
+    wk->camera.up.y = -1.0f;
+    wk->camera.up.z = 0.0f;
+    wk->camera.distance = SQRTF(SQ_DIST(&wk->camera.pos, &wk->camera.target));
+    CameraSetOrientationUp(&wk->camera);
+    CamCtrl.SetExtraCamera(&wk->camera);
+}
 
-INCLUDE_ASM(Em10RunCk__FP5cEm10);
+void Em10DieCamera2(cEm10* em, u32 no)
+{
+    EM10_WORK* wk = &em->wk;
+    CAMERA* cam = &pG->camera;
+    Vec pos;
+    Vec target;
+    float dis;
+    Vec hit;
 
-INCLUDE_ASM(Em10DashCk__FP5cEm10);
+    switch (no) {
+    case 0:
+    default:
+        pos.x = 957.0f;
+        pos.y = 1872.0f;
+        pos.z = 676.0f;
+        target.x = -122.0f;
+        target.y = 1622.0f;
+        target.z = 49.0f;
+        break;
+    case 1:
+        pos.x = -1105.0f;
+        pos.y = 1590.1884f;
+        pos.z = -686.0f;
+        target.x = -114.0f;
+        target.y = 1589.0f;
+        target.z = 54.0f;
+        break;
+    case 2:
+        pos.x = -1665.0f;
+        pos.y = 1750.1f;
+        pos.z = 1387.4f;
+        target.x = -39.4f;
+        target.y = 1339.7f;
+        target.z = 376.8f;
+        break;
+    case 3:
+        pos.x = 1563.0f;
+        pos.y = 976.6f;
+        pos.z = -693.4f;
+        target.x = -71.6f;
+        target.y = 1339.7f;
+        target.z = 318.0f;
+        break;
+    }
+    wk->camera.fovy = 50.0f;
+    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PosToPos(&cam->target, &target, &wk->camera.target, 0.2f);
+    PosToPos(&cam->pos, &pos, &wk->camera.pos, 0.2f);
+    dis = SQ_DIST(&wk->camera.pos, &wk->camera.target);
+    if (dis > 100.0f) {
+        Vec dir;
+        PSVECSubtract(&wk->camera.pos, &wk->camera.target, &dir);
+        VECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, 250.0f);
+        PSVECAdd(&wk->camera.pos, &dir, &wk->camera.pos);
+        if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
+            wk->camera.pos = hit;
+        }
+        PSVECSubtract(&wk->camera.pos, &dir, &wk->camera.pos);
+    }
+    wk->camera.up.x = 0.0f;
+    wk->camera.up.y = -1.0f;
+    wk->camera.up.z = 0.0f;
+    wk->camera.distance = SQRTF(SQ_DIST(&wk->camera.pos, &wk->camera.target));
+    CameraSetOrientationUp(&wk->camera);
+    CamCtrl.SetExtraCamera(&wk->camera);
+}
 
-INCLUDE_ASM(Em10OtherDashCk__FP5cEm10);
+void Em10ParasiteInit(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    cObj16* obj;
+    Vec pos;
+    Vec ang;
+    u32 mdl;
+    u32 tex;
+    u32 kind;
+    u32 mot0;
+    u32 mot1;
+    u32 mot2;
+    u32 mot3;
+    u32 mot4;
+    u32 mot5;
+    u32 mot6;
+    u32 mot7;
+    u32 mot8;
+    u32 mot9;
+    u32 mot10;
+    int parts;
+    u32 frame;
 
-INCLUDE_ASM(Em10FuseMove__FP5cEm10);
+    if (em->hp <= 0) {
+        return;
+    }
+    em->field_0x4ac |= 0x20;
+    em->field_0x4ac &= ~0x80;
+    if (wk->field_0x3fb == 1) {
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x5B, 0, 0, em, NULL);
+    } else {
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 8, 0, 0, em, NULL);
+    }
+    if (Em10ParasiteEmCk(em)) {
+        return;
+    }
+    frame = (*(u16*)EmMotion(em, 595) & 0x3FFF) / 4;
+    switch (wk->field_0x3fb) {
+    case 0:
+    case 2:
+    default:
+        mdl = (u32)EmMotion(em, 633);
+        tex = (u32)EmMotion(em, 634);
+        kind = 2;
+        mot0 = (u32)EmMotion(em, 635);
+        mot1 = (u32)EmMotion(em, 636);
+        mot2 = (u32)EmMotion(em, 640);
+        mot3 = (u32)EmMotion(em, 642);
+        mot4 = (u32)EmMotion(em, 643);
+        mot5 = (u32)EmMotion(em, 643);
+        mot6 = (u32)EmMotion(em, 643);
+        mot7 = (u32)EmMotion(em, 637);
+        mot8 = (u32)EmMotion(em, 641);
+        mot9 = (u32)EmMotion(em, 638);
+        mot10 = (u32)EmMotion(em, 639);
+        parts = 1;
+        break;
+    case 1:
+        mdl = (u32)EmMotion(em, 644);
+        tex = (u32)EmMotion(em, 645);
+        kind = 3;
+        mot0 = (u32)EmMotion(em, 646);
+        mot1 = (u32)EmMotion(em, 646);
+        mot2 = (u32)EmMotion(em, 647);
+        mot3 = (u32)EmMotion(em, 648);
+        mot4 = (u32)EmMotion(em, 652);
+        mot5 = (u32)EmMotion(em, 650);
+        mot6 = (u32)EmMotion(em, 653);
+        mot7 = (u32)EmMotion(em, 649);
+        mot8 = (u32)EmMotion(em, 649);
+        mot9 = (u32)EmMotion(em, 651);
+        mot10 = (u32)EmMotion(em, 651);
+        parts = 0;
+        break;
+    }
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    ang.x = 0.0f;
+    ang.y = 0.0f;
+    ang.z = 0.0f;
+    wk->parasite = (cObj16*)SetObj16(mdl, tex, em, em, 3, kind, &pos, &ang);
+    if (wk->parasite) {
+        wk->parasite->setDieEff();
+        wk->parasite->setMotData(mot0, mot1, mot2, mot3, mot4, mot5, mot6, mot7, mot8, mot9, mot10);
+        EstSet(wk->parasite, 0xFFFFFFFF, NULL, NULL, 0x10, 0xE, 0, wk->field_0x3da, wk->parasite, NULL);
+        wk->parasite->setPlDmgMot((u32)EmMotion(em, 378), (u32)EmMotion(em, 379));
+    }
+    if (pG->room_no >= 0x400 && pG->room_no < 0x405) {
+        parts = 0;
+    }
+    if (parts) {
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        ang.x = RAD(-38.0f);
+        ang.y = 0.0f;
+        ang.z = 0.0f;
+        obj = (cObj16*)SetObj16((u32)EmMotion(em, 593), (u32)EmMotion(em, 594), em, (cEm*)wk->parasite, 0x16, 1, &pos, &ang);
+        if (obj) {
+            MotSetObj16(obj, (u32)EmMotion(em, 595), 4, 0);
+            wk->parasite_parts[0] = obj;
+        }
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        ang.x = 0.0f;
+        ang.y = 0.0f;
+        ang.z = RAD(-30.0f);
+        obj = (cObj16*)SetObj16((u32)EmMotion(em, 593), (u32)EmMotion(em, 594), em, (cEm*)wk->parasite, 0x18, 1, &pos, &ang);
+        if (obj) {
+            MotSetObj16(obj, (u32)EmMotion(em, 595), 4, frame * 2);
+            wk->parasite_parts[2] = obj;
+        }
+    }
+    SndCall(8, 0x8A, &em->pos, em->id, 0, em);
+    wk->field_0x3c0 = 45;
+}
+
+void Em10SetStandMotion(cEm10* em, u32 hokan)
+{
+    EM10_WORK* wk = &em->wk;
+    u32 flag;
+    void* mot;
+    u32 frame;
+
+    if (em->field_0x4ac & 0x1000000) {
+        flag = 0x45;
+    } else {
+        flag = 5;
+    }
+    if (em->field_0x11d == 6) {
+        flag &= ~1;
+    }
+    mot = EmMotion(em, 5);
+    if (wk->wep) {
+        if (wk->wep_type == 1) {
+            mot = EmMotion(em, 330);
+        }
+        if (wk->wep_type == 4) {
+            mot = EmMotion(em, 230);
+        }
+        if (wk->wep_type == 0xB) {
+            mot = EmMotion(em, 215);
+        }
+        if (wk->wep_type == 7) {
+            mot = EmMotion(em, 215);
+        }
+        if (wk->wep_type == 9) {
+            mot = EmMotion(em, 215);
+        }
+        if (wk->wep_type == 6) {
+            mot = EmMotion(em, 314);
+        }
+        if (wk->wep_type == 0xC) {
+            mot = EmMotion(em, 380);
+        }
+    }
+    if (wk->shield) {
+        mot = EmMotion(em, 357);
+    }
+    if (em->field_0x11d == 6) {
+        mot = EmMotion(em, 164);
+    }
+    if (em->field_0x11d == 0xA) {
+        mot = EmMotion(em, 264);
+    }
+    if (em->field_0x11d == 0xD) {
+        mot = EmMotion(em, 264);
+    }
+    if (em->field_0x11d == 2) {
+        mot = EmMotion(em, 399);
+    }
+    frame = *(u16*)mot & 0x3FFF;
+    frame = Rnd() % frame;
+    MotionSetCore(em, &em->motion, mot, NULL, hokan, flag, frame);
+}
+
+void Em10SetWalkMotion(cEm10* em, u32 hokan)
+{
+    EM10_WORK* wk = &em->wk;
+    void* mot;
+    void* seq;
+    u32 frame;
+    u32 flag;
+    u32 no;
+    u32 type;
+
+    type = 0;
+    if (wk->field_0x3fb == 1) {
+        type = 8;
+    }
+    if (em->field_0x11d == 6) {
+        type = 7;
+    }
+    if (wk->wep) {
+        if (!(wk->flag & 0x20000000) && (wk->flag & 0x100)) {
+            type = 3;
+        }
+        if (wk->wep_type == 1) {
+            type = 4;
+        }
+        if (wk->wep_type == 4) {
+            type = 5;
+        }
+        if (wk->wep_type == 8 || wk->wep_type == 0xC) {
+            type = 6;
+        }
+        if (wk->wep_type == 6) {
+            type = 9;
+        }
+        if (wk->wep_type == 0xC) {
+            type = 12;
+        }
+    }
+    if (wk->shield) {
+        type = 10;
+    }
+    if (em->field_0x11d == 0xA) {
+        type = 11;
+    }
+    if (em->field_0x11d == 0xD) {
+        type = 11;
+    }
+    if (em->field_0x11d == 2) {
+        type = 13;
+    }
+    if (em->field_0x4ac & 0x1000000) {
+        flag = 0x45;
+    } else {
+        flag = 5;
+    }
+    no = em->list_no % 5;
+    if (CheckInWater(em, 0)) {
+        no = 1;
+    }
+    if (SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01)) {
+        if (no == 2) {
+            no = 1;
+        }
+        if (no == 4) {
+            no = 3;
+        }
+    }
+    switch (type) {
+    case 0:
+    default:
+        switch (wk->field_0x3d4) {
+        case 0:
+        default:
+            mot = EmMotion(em, 8);
+            switch (no) {
+            case 0:
+            default:
+                seq = EmMotion(em, 9);
+                break;
+            case 1:
+                seq = EmMotion(em, 10);
+                break;
+            case 2:
+                seq = EmMotion(em, 11);
+                break;
+            case 3:
+                seq = EmMotion(em, 12);
+                break;
+            case 4:
+                seq = EmMotion(em, 13);
+                break;
+            }
+            break;
+        case 1:
+            mot = EmMotion(em, 14);
+            switch (no) {
+            case 0:
+            default:
+                seq = EmMotion(em, 15);
+                break;
+            case 1:
+                seq = EmMotion(em, 16);
+                break;
+            case 2:
+                seq = EmMotion(em, 17);
+                break;
+            case 3:
+                seq = EmMotion(em, 18);
+                break;
+            case 4:
+                seq = EmMotion(em, 19);
+                break;
+            }
+            break;
+        }
+        break;
+    case 3:
+        mot = EmMotion(em, 216);
+        switch (no) {
+        case 0:
+        default:
+            seq = EmMotion(em, 217);
+            break;
+        case 1:
+            seq = EmMotion(em, 218);
+            break;
+        case 2:
+            seq = EmMotion(em, 219);
+            break;
+        case 3:
+            seq = EmMotion(em, 220);
+            break;
+        case 4:
+            seq = EmMotion(em, 221);
+            break;
+        }
+        break;
+    case 4:
+        mot = EmMotion(em, 331);
+        switch (no) {
+        case 0:
+        default:
+            seq = EmMotion(em, 332);
+            break;
+        case 1:
+            seq = EmMotion(em, 333);
+            break;
+        case 2:
+            seq = EmMotion(em, 334);
+            break;
+        case 3:
+            seq = EmMotion(em, 335);
+            break;
+        case 4:
+            seq = EmMotion(em, 336);
+            break;
+        }
+        break;
+    case 5:
+        if (wk->flag & 0x100) {
+            mot = EmMotion(em, 239);
+            seq = EmMotion(em, 240);
+        } else {
+            mot = EmMotion(em, 237);
+            seq = EmMotion(em, 238);
+        }
+        break;
+    case 6:
+        mot = EmMotion(em, 294);
+        switch (no) {
+        case 0:
+        default:
+            seq = EmMotion(em, 295);
+            break;
+        case 1:
+            seq = EmMotion(em, 296);
+            break;
+        case 2:
+            seq = EmMotion(em, 297);
+            break;
+        case 3:
+            seq = EmMotion(em, 298);
+            break;
+        case 4:
+            seq = EmMotion(em, 299);
+            break;
+        }
+        if (!(wk->flag & 0x100)) {
+            mot = EmMotion(em, 292);
+            seq = EmMotion(em, 293);
+        }
+        break;
+    case 7:
+        mot = EmMotion(em, 168);
+        seq = EmMotion(em, 171);
+        break;
+    case 8:
+        mot = EmMotion(em, 206);
+        switch (no) {
+        case 0:
+        default:
+            seq = EmMotion(em, 207);
+            break;
+        case 1:
+            seq = EmMotion(em, 208);
+            break;
+        case 2:
+            seq = EmMotion(em, 209);
+            break;
+        case 3:
+            seq = EmMotion(em, 210);
+            break;
+        case 4:
+            seq = EmMotion(em, 211);
+            break;
+        }
+        break;
+    case 9:
+        mot = EmMotion(em, 315);
+        seq = EmMotion(em, 316);
+        break;
+    case 10:
+        mot = EmMotion(em, 358);
+        seq = EmMotion(em, 359);
+        break;
+    case 11:
+        mot = EmMotion(em, 265);
+        seq = EmMotion(em, 266);
+        break;
+    case 12:
+        mot = EmMotion(em, 381);
+        seq = EmMotion(em, 382);
+        break;
+    case 13:
+        mot = EmMotion(em, 400);
+        seq = EmMotion(em, 401);
+        break;
+    }
+    frame = (u32)((float)(*(u16*)mot & 0x3FFF) * em->r_no[3] / 256.0f);
+    MotionSetCore(em, &em->motion, mot, seq, hokan, flag, frame);
+}
+
+void Em10SetRunMotion(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    void* mot;
+    void* seq;
+    u32 frame;
+    u32 flag;
+    u32 no;
+
+    if (em->field_0x4ac & 0x1000000) {
+        flag = 0x45;
+    } else {
+        flag = 5;
+    }
+    no = em->list_no % 5;
+    if (CheckInWater(em, 0)) {
+        no = 1;
+    }
+    if (SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01)) {
+        if (no == 2) {
+            no = 1;
+        }
+        if (no == 4) {
+            no = 3;
+        }
+    }
+    if (pG->room_no == 0x30F || pG->room_no == 0x334) {
+    }
+    mot = EmMotion(em, 174);
+    switch (no) {
+    default:
+        seq = EmMotion(em, 175);
+        break;
+    case 1:
+        seq = EmMotion(em, 176);
+        break;
+    case 2:
+        seq = EmMotion(em, 177);
+        break;
+    case 3:
+        seq = EmMotion(em, 178);
+        break;
+    case 4:
+        seq = EmMotion(em, 179);
+        break;
+    }
+    if (wk->wep && wk->wep_type == 4) {
+        mot = EmMotion(em, 241);
+        switch (no) {
+        default:
+            seq = EmMotion(em, 242);
+            break;
+        case 1:
+            seq = EmMotion(em, 243);
+            break;
+        case 2:
+            seq = EmMotion(em, 244);
+            break;
+        case 3:
+            seq = EmMotion(em, 245);
+            break;
+        case 4:
+            seq = EmMotion(em, 246);
+            break;
+        }
+    }
+    if (wk->wep && wk->wep_type == 1) {
+        mot = EmMotion(em, 337);
+        switch (no) {
+        default:
+            seq = EmMotion(em, 338);
+            break;
+        case 1:
+            seq = EmMotion(em, 339);
+            break;
+        case 2:
+            seq = EmMotion(em, 340);
+            break;
+        case 3:
+            seq = EmMotion(em, 341);
+            break;
+        case 4:
+            seq = EmMotion(em, 342);
+            break;
+        }
+    }
+    if (wk->wep && wk->wep_type == 6) {
+        mot = EmMotion(em, 320);
+        seq = EmMotion(em, 321);
+    }
+    if (wk->wep && (wk->wep_type == 7 || wk->wep_type == 0xB || wk->wep_type == 9)) {
+        mot = EmMotion(em, 222);
+        switch (no) {
+        default:
+            seq = EmMotion(em, 223);
+            break;
+        case 1:
+            seq = EmMotion(em, 224);
+            break;
+        case 2:
+            seq = EmMotion(em, 225);
+            break;
+        case 3:
+            seq = EmMotion(em, 226);
+            break;
+        case 4:
+            seq = EmMotion(em, 227);
+            break;
+        }
+    }
+    if (em->field_0x11d == 6) {
+        mot = EmMotion(em, 169);
+        seq = EmMotion(em, 172);
+    }
+    if (wk->shield) {
+        mot = EmMotion(em, 360);
+        seq = EmMotion(em, 361);
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        mot = EmMotion(em, 269);
+        seq = EmMotion(em, 270);
+    }
+    if (wk->wep && wk->wep_type == 0xC) {
+        mot = EmMotion(em, 383);
+        seq = EmMotion(em, 384);
+    }
+    if (em->field_0x11d == 2) {
+        mot = EmMotion(em, 402);
+        seq = EmMotion(em, 403);
+    }
+    frame = (u32)((float)(*(u16*)mot & 0x3FFF) * em->r_no[3] / 256.0f);
+    MotionSetCore(em, &em->motion, mot, seq, 5, flag, frame);
+}
+
+bool Em10RunCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    float dis;
+    float ang;
+    cEm* e;
+    u32 i;
+    u32 num;
+    u32 max;
+    u8 frame;
+
+    if (wk->wep_type == 9 && wk->field_0x370 != 0) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x11;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        return false;
+    }
+    if (wk->parasite_em) {
+        return false;
+    }
+    if (wk->parasite) {
+        return false;
+    }
+    if ((em->field_0x4ac & 0x400) && wk->field_0x340 == 0) {
+        return false;
+    }
+    if (em->field_0x4ac & 0x40) {
+        return false;
+    }
+    if (pG->rank < 2) {
+        return false;
+    }
+    if (em->field_0x4ac & 0x80) {
+        wk->field_0x3e1 = Rnd() % 3;
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x11;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (em->field_0x4ca == 3) {
+        if (em->r_no[0] == 1 && em->r_no[1] == 0x1B) {
+            return true;
+        }
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (wk->flag & 0x20000000) {
+        wk->field_0x3e1 = Rnd() % 3;
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x11;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    dis = 1.225e7f;
+    if (pG->rank >= 7) {
+        dis = 4000000.0f;
+    }
+    if (em->pl_dist < dis) {
+        return false;
+    }
+    if (wk->field_0x388 != 0) {
+        return false;
+    }
+    if (!(wk->flag & 1)) {
+        return false;
+    }
+    ang = Muku(&pPL->pos, &em->pos, pPL->ang.y, PI);
+    ang = ABSF(ang);
+    if (pG->rank < 7 && ang > RAD(22.5f)) {
+        return false;
+    }
+    num = 0;
+    for (i = 0; i < EmMgr.getArrayNum(); i++) {
+        e = EmMgr.fastAt(i);
+        if (!e->isAlive()) {
+            continue;
+        }
+        if (!IsGanado(e->id)) {
+            continue;
+        }
+        if (e->hp <= 0) {
+            continue;
+        }
+        if (e == em) {
+            continue;
+        }
+        if (!e->checkStatus(EM_STATUS_5)) {
+            continue;
+        }
+        if (e->pl_dist < 1.225e7f) {
+            num++;
+        }
+    }
+    max = 0;
+    if (pG->rank >= 4) {
+        max = 1;
+    }
+    if (wk->field_0x3fb != 0) {
+        max = 2;
+    }
+    if (pG->rank >= 7) {
+        max = 3;
+    }
+    if (pG->rank >= 10) {
+        max = 6;
+    }
+    if (num > max) {
+        return false;
+    }
+    frame = MotionRate(&em->motion);
+    frame = 0;
+    wk->field_0x3e1 = Rnd() % 3;
+    em->r_no[0] = 1;
+    em->r_no[1] = 0x11;
+    em->r_no[2] = 0;
+    em->r_no[3] = frame;
+    return true;
+}
+
+bool Em10DashCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    EM10_WORK* e_wk;
+    u32 num;
+
+    if (Em10LostCk(em)) {
+        return true;
+    }
+    if (em->field_0x4ac & 0x40) {
+        return false;
+    }
+    if (wk->flag & 0x8000000) {
+        return false;
+    }
+    if (em->field_0x11d == 0x16) {
+        return false;
+    }
+    if (em->field_0x4ac & 0x80) {
+        wk->field_0x3e1 = Rnd() % 3;
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x11;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (wk->wep_type == 9 && wk->field_0x370 != 0) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x11;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if ((pG->stage == 1 && pG->room == 1) || (pG->stage == 1 && pG->room == 0x11) || (pG->stage == 4 && pG->room == 0) ||
+        (pG->stage == 5 && pG->room == 0) || (pG->stage == 5 && pG->room == 4)) {
+        if (pPL->pos.y > 6000.0f && em->pl_dist < 1.44e8f) {
+            if (em->pl_dist < 3.6e7f) {
+                Vec point[4] = {
+                    { 13913.0f, 215.0f, 322.0f },
+                    { 10172.0f, 215.0f, 1311.0f },
+                    { 14208.0f, 215.0f, -11076.0f },
+                    { 23407.0f, 1215.0f, -1110.0f },
+                };
+                em->setGoto(&point[Rnd() & 3], 12);
+                return false;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1B;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return true;
+        }
+    }
+    if (em->field_0x4ca == 3) {
+        if (em->r_no[0] == 1 && em->r_no[1] == 0x1B) {
+            return true;
+        }
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (Em10ReturnCk(em)) {
+        return true;
+    }
+    if (em->field_0x4ca == 0 && wk->field_0x3ed == 0 && wk->field_0x2cc > em->field_0x4a4 + 2000.0f) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (wk->flag & 0x8000000) {
+        if (Em10OtherDashCk(em)) {
+            return true;
+        }
+        return false;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        return false;
+    }
+    num = 0;
+    cEm* e;
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        e = EmMgr.fastAt(i);
+        if (!e->isAlive()) {
+            continue;
+        }
+        if (!IsGanado(e->id)) {
+            continue;
+        }
+        if (e->hp <= 0) {
+            continue;
+        }
+        if (e == em) {
+            continue;
+        }
+        if (!e->checkStatus(EM_STATUS_5)) {
+            continue;
+        }
+        e_wk = &((cEm10*)e)->wk;
+        if (e_wk->field_0x2c4 < wk->field_0x2c4) {
+            num++;
+        }
+    }
+    if (pG->rank < 2 && num == 0) {
+        return false;
+    }
+    if (pG->rank < 4 && num < 2) {
+        return false;
+    }
+    if (num < 4) {
+        return false;
+    }
+    if (em->field_0x4ca == 2 || em->field_0x4ca == 6 || em->field_0x4ca == 7) {
+        if (pG->rank < 4) {
+            if (wk->field_0x2c4 > 6000.0f) {
+                return false;
+            }
+        } else {
+            if (wk->field_0x2c4 > 4000.0f) {
+                return false;
+            }
+        }
+    }
+    if (num < 8 && wk->field_0x2c4 > 8000.0f) {
+        return false;
+    }
+    if (wk->field_0x2c4 > 12000.0f) {
+        return false;
+    }
+    em->r_no[0] = 1;
+    em->r_no[1] = 0x1B;
+    em->r_no[2] = 0;
+    em->r_no[3] = 0;
+    return true;
+}
+
+bool Em10OtherDashCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    EM10_WORK* e_wk;
+    u32 num;
+    cEm* e;
+
+    if (!(wk->flag & 0x8000000)) {
+        return false;
+    }
+    num = 0;
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        e = EmMgr.fastAt(i);
+        if (!e->isAlive()) {
+            continue;
+        }
+        if (!IsGanado(e->id)) {
+            continue;
+        }
+        if (e->hp <= 0) {
+            continue;
+        }
+        if (e == em) {
+            continue;
+        }
+        if (!e->checkStatus(EM_STATUS_5)) {
+            continue;
+        }
+        e_wk = &((cEm10*)e)->wk;
+        if (!(e_wk->flag & 0x8000000)) {
+            continue;
+        }
+        if (e_wk->field_0x2c8 < wk->field_0x2c8) {
+            num++;
+        }
+    }
+    if (pG->rank < 4) {
+        if (num < 2) {
+            return false;
+        }
+    } else {
+        if (num < 4) {
+            return false;
+        }
+    }
+    if (em->field_0x4ca == 2 || em->field_0x4ca == 6 || em->field_0x4ca == 7) {
+        if (pG->rank < 4) {
+            if (wk->field_0x2c8 > 6000.0f) {
+                return false;
+            }
+        } else {
+            if (wk->field_0x2c8 > 4000.0f) {
+                return false;
+            }
+        }
+    }
+    if (num < 8 && wk->field_0x2c8 > 8000.0f) {
+        return false;
+    }
+    if (wk->field_0x2c8 > 12000.0f) {
+        return false;
+    }
+    em->r_no[0] = 1;
+    em->r_no[1] = 0x1B;
+    em->r_no[2] = 0;
+    em->r_no[3] = 0;
+    return true;
+}
+
+void Em10FuseMove(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    cParts* parts;
+
+    if (wk->wep_type != 4) {
+        return;
+    }
+    if (wk->wep == NULL) {
+        return;
+    }
+    parts = wk->wep->getPartsPtr(1);
+    if (pG->field_0x8240[0] & 1) {
+        parts->pos.z = 0.0f;
+    } else {
+        parts->pos.z = 10.0f;
+    }
+}
 
 INCLUDE_ASM(Em10AtkHitCk__FP5cEm10P6tagVecT1UiUi);
 
@@ -17688,8 +19011,6 @@ INCLUDE_ASM(create__t8cManager1Z6cLight);
 INCLUDE_ASM(create__t8cManager1Z6cLightUiUi); RETURNS_LOCAL(create__t8cManager1Z6cLightUiUi)
 
 INCLUDE_ASM(PSMTXIdentity);
-
-INCLUDE_ASM(PSVECMag);
 
 INCLUDE_ASM(getNext__5cUnit);
 
