@@ -69,7 +69,11 @@ struct cEspSeqTbl {
     int prm_int[3];         /* 0xCC */
     ESP_VECTOR prm_vec[3];  /* 0xD8 */
     u8 prm_sub[4];          /* 0xFC */
-    u8 field_0x100[8];      /* 0x100 */
+    u8 field_0x100[4];      /* 0x100 */
+    u8 gen_path_no;         /* 0x104: the path along which kind 2 makes them */
+    u8 gen_path_file;       /* 0x105 */
+    u8 gen_path_pos;        /* 0x106: where on it, in hundredths */
+    u8 gen_path_pos_rand;   /* 0x107 */
     /* For a line that is a generator. */
     u8 is_gen;              /* 0x108 */
     u8 gen_id;              /* 0x109: its kind, 0xFF = the file is repeated */
@@ -80,13 +84,16 @@ struct cEspSeqTbl {
     s8 gen_rnd;             /* 0x10E */
     u8 field_0x10f;         /* 0x10F */
     s16 gen_life;           /* 0x110 */
-    u8 field_0x112[0x12];   /* 0x112 */
+    u8 field_0x112[6];      /* 0x112 */
+    ESP_VECTOR gen_path_scale; /* 0x118: in tenths, 0 = as it is */
     u8 gen_size;            /* 0x124: how these change until the end */
     u8 gen_speed;           /* 0x125 */
     u8 gen_alpha;           /* 0x126 */
     s8 gen_wait_change;     /* 0x127 */
     u8 gen_wait_rand;       /* 0x128 */
-    u8 field_0x129[3];      /* 0x129 */
+    u8 gen_path_ang_x;      /* 0x129: 256 = one turn */
+    u8 gen_path_ang_y;      /* 0x12A */
+    u8 gen_path_flag;       /* 0x12B: 0x1, 0x2 = the effects look along the path */
 };
 
 void EspCommonTrans(cEsp*);
