@@ -107,12 +107,12 @@ relatives; the next agent goes on where the last one stopped.
 | --- | --- | --- |
 | G1 | done (left for the tail: `Em39WarpCk` parked at 98.5%, three `cManager<cLight>::create` copies at the end of the file) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
 | G2 | done (for the tail, `process/notes/G2_em2c.md`: `Em2cInit` `Em2dInit` 47%, five more parked in `em2c`, `Em2cPlAvoid2` to `4`, `Em2cPlActCamera`, 13 made by the classes) | `em2d` 76, `em2c` 72 (76% alike) |
-| G3 | lane 4, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
+| G3 | done (for the tail, `process/notes/G3_em2b.md`: 7 parked, 5 of them "One constant, two widths" in `process/leads.md`) | `em2b` 70 |
 | G4 | lane 14 | `em32` 63 |
 | G5 | lane 13 | `em31` 58 |
 | G6 | lane 9 | `em36` 58 |
 | G7 | lane 12 | `em35` 57 |
-| G8 | open | `em3f` 50 |
+| G8 | lane 4 | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
 | G11 | lane 7 (start with `em2e` `em30` `em34`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
