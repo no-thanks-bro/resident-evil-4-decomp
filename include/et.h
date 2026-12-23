@@ -5,6 +5,9 @@
 
 struct ETS_DATA;
 
+/* The effect data of model N is number EFF_ET00 + N; the others belong to parts of doors. */
+enum { EFF_ET00 = 0x58, EFF_OBM2B = 0xCD, EFF_OBM4C = 0xCF };
+
 int EtXX_init(u32, ETS_DATA*, void**, u8, char*, char*, char*, u32);
 int Et00_init(u32, ETS_DATA*, void**, u8);
 int Et07_init(u32, ETS_DATA*, void**, u8);

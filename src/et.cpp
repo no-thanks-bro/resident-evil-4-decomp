@@ -6,15 +6,12 @@
 #include "new.h"
 #include "vec.h"
 
-/* The effect data of model N is number EFF_ET00 + N. */
-enum { EFF_ET00 = 0x58 };
-
 /* Windows and other breakable models: one piece of data, one texture file and one effect file each. */
 int EtXX_init(u32 no, ETS_DATA* data, void** out, u8 type, char* bin, char* tpl, char* eff, u32 eff_no)
 {
     u32 bin_addr = GetEtcAddr(no, bin);
     u32 tpl_addr = GetEtcAddr(no, tpl);
-    cEmWindow* em = SetWindow(bin_addr, tpl_addr, &data->pos, &data->ang, type, data->field_0x32, no);
+    cEmWindow* em = SetWindow(bin_addr, tpl_addr, &data->pos, &data->ang, type, data->no, no);
 
     if (em == NULL) {
         return 0;

@@ -34,7 +34,7 @@ struct ROOM_SAVE {
     u32 flag[1];         /* 0x4 */
     u32 item_flag[4];    /* 0x8 */
     u32 item_find_flag[4]; /* 0x18 */
-    u32 field_0x28[0x2C]; /* 0x28 */
+    u16 etc_flag[88];    /* 0x28: for each model of EtcModel */
     /* size 0xD8 */
 };
 

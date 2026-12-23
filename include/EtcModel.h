@@ -20,28 +20,53 @@ class cObjLadder;
 
 enum ETCMODEL_ID { ETCMODEL_ID_0 };
 
-enum ETC_AMB_KIND { ETC_AMB_KIND_0 };
+enum ETC_AMB_KIND { ETC_AMB_KIND_0, ETC_AMB_KIND_MAX = 18 };
+
+enum {
+    ETC_MODEL_MAX = 64,              /* models in a room */
+    ETC_KIND_MAX = 0x6A              /* kinds of models: ETCMODEL_ID */
+};
 
 /* One model of a room's list. */
 struct ETS_DATA {
     u8 field_0x00[0x10]; /* 0x00 */
     Vec ang;             /* 0x10 */
     Vec pos;             /* 0x20 */
-    u16 field_0x30;      /* 0x30 */
-    u8 field_0x32;       /* 0x32 */
+    u16 id;              /* 0x30: ETCMODEL_ID */
+    u16 no;              /* 0x32 */
+    u8 field_0x34[0xC];  /* 0x34 */
 };
 
+struct ETS_HEAD {
+    u16 num;             /* 0x00 */
+    u8 field_0x02[0xE];  /* 0x02 */
+    ETS_DATA data[1];    /* 0x10 */
+};
+
+/* A model that is there */
 class cEtcTbl {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    ETS_DATA* field_0x04;            /* 0x04 ? */
-    s32 field_0x08;                  /* 0x08 */
-    s32 field_0x0c;                  /* 0x0C ? */
-    s32 field_0x10;                  /* 0x10 ? */
-    s32 field_0x14;                  /* 0x14 ? */
-    /* size 0x18 or more */
+    u32 be_flag;                     /* 0x00: 1 = in use */
+    ETS_DATA* set;                   /* 0x04 */
+    cModel* model;                   /* 0x08 */
+    /* size 0xC */
 
-    void Init();    // inline
+    cEtcTbl() { Init(); }
+    void Init()
+    {
+        be_flag = 0;
+        set = NULL;
+        model = NULL;
+    }
+    bool isAlive() { return be_flag == 1; }
+    void Set(cModel* model_, ETS_DATA* set_)
+    {
+        if (be_flag != 1) {
+            model = model_;
+            set = set_;
+            be_flag = 1;
+        }
+    }
 };
 
 int getRoomEtc(u32, ETCMODEL_ID, void**, int);

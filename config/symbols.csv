@@ -32,6 +32,8 @@ main,0x16a750,moveSubDie__FP7cPlayer
 main,0x16a848,landCheck__FP7cPlayer
 main,0x16a8e0,fanceHeight__FP7cPlayer
 main,0x1fb838,EspDeleteEvent__Fv
+main,0x1fc020,getEtcId__FUi
+main,0x200a48,etcModelSet__FP8ETS_DATA
 main,0x221808,drawPolyG3__FUi
 main,0x221bc8,drawPolyG4__FUi
 main,0x221fe0,drawPolyF3__FUi
