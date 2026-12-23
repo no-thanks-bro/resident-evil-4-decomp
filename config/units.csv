@@ -125,7 +125,7 @@ start,unit,name_from,start_from,opt
 0x220250,id_tex,guess,constants,1
 0x2213f8,item_model,guess,names,2
 0x2216a0,libgpu,guess,names,2?
-0x221808,light,symbol,names,2
+0x222f68,light,symbol,names,2
 0x226c48,light01,guess,init,2
 0x226df0,light02,guess,weak,2
 0x226fe8,light03,guess,leftovers,2

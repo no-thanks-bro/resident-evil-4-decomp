@@ -1,5 +1,17 @@
 image,addr,name
 main,0x1fb838,EspDeleteEvent__Fv
+main,0x221808,drawPolyG3__FPv
+main,0x221bc8,drawPolyG4__FPv
+main,0x221fe0,drawPolyF3__FPv
+main,0x222088,drawPolyF4__FPv
+main,0x222158,drawTile__FPv
+main,0x222230,drawLineG2__FPv
+main,0x222598,drawLineG3__FPv
+main,0x222958,drawLineG4__FPv
+main,0x222d70,drawLineF2__FPv
+main,0x222df0,drawLineF3__FPv
+main,0x222e98,drawLineF4__FPv
+main,0x3252c8,drawFunc
 main,0x431b68,ArenaLo
 main,0x431b6c,ArenaStart
 main,0x431b70,ArenaHi
