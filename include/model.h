@@ -269,9 +269,9 @@ public:
             u8 field_0x1c0[0x20];    /* 0x1C0 */
             Vec field_0x1e0;         /* 0x1E0 */
             u8 field_0x1f0[0x20];    /* 0x1F0 */
-            Vec field_0x210;         /* 0x210 */
-            Vec field_0x220;         /* 0x220 */
-            Vec field_0x230;         /* 0x230 */
+            Vec save_pos;            /* 0x210: pos, ang and sca as SavePoseM() kept them */
+            Vec save_ang;            /* 0x220 */
+            Vec save_sca;            /* 0x230 */
             u8 field_0x240[0x8];     /* 0x240 */
             u16 ang_key[3];          /* 0x248: where in the keys of the motion the part is */
             u16 pos_key[3];          /* 0x24E */

@@ -79,6 +79,9 @@ cAtariInfo field_0x2c sub_model    # it is pushed along
 cParts field_0x114 flag            # PARTS_..., IK_...
 cParts field_0x120 offset_mat      # from the model at rest to the part
 cParts field_0x1b0 add_ang         # turned on top of the motion: a look, a bend
+cParts field_0x210 save_pos    # pos, ang and sca as SavePoseM() kept them
+cParts field_0x220 save_ang
+cParts field_0x230 save_sca
 cPlWep field_0x28 aim_x            # up and down, before it trembles
 cPlWep field_0x2c aim_y
 cPlWep field_0x30 turn             # how far he still has to turn to where the camera looks

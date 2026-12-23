@@ -277,7 +277,7 @@ inline void SavePoseM(cParts* p)
         "sq $8, %0\n"
         "sq $9, %1\n"
         "sq $10, %2"
-        : "=m"(p->field_0x220), "=m"(p->field_0x210), "=m"(p->field_0x230) : "m"(p->ang), "m"(p->pos), "m"(p->sca) : "$8", "$9", "$10");
+        : "=m"(p->save_ang), "=m"(p->save_pos), "=m"(p->save_sca) : "m"(p->ang), "m"(p->pos), "m"(p->sca) : "$8", "$9", "$10");
 }
 
 /* Sets angle, place and size of a part to zero, to be added up again. */
@@ -304,7 +304,7 @@ inline void AddPose(cParts* p)
         "sqc2 vf26, %0\n"
         "sqc2 vf27, %1\n"
         "sqc2 vf28, %2"
-        : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca) : "m"(p->field_0x220), "m"(p->field_0x210), "m"(p->field_0x230));
+        : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca) : "m"(p->save_ang), "m"(p->save_pos), "m"(p->save_sca));
 }
 
 /* The numbers of two keys: value and second tangent of the first, value and first tangent of the second. They lie on any address. */

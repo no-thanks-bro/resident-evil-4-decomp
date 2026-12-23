@@ -214,9 +214,9 @@ void cModel::matBlend(float ratio, u32 marked)
             ScaleMatrix(p->local_mat, p->sca);
             continue;
         }
-        bool same_sca = (p->sca.x == p->field_0x230.x && p->sca.y == p->field_0x230.y && p->sca.z == p->field_0x230.z);
-        bool same_pos = (p->pos.x == p->field_0x210.x && p->pos.y == p->field_0x210.y && p->pos.z == p->field_0x210.z);
-        bool same_ang = (p->ang.x == p->field_0x220.x && p->ang.y == p->field_0x220.y && p->ang.z == p->field_0x220.z);
+        bool same_sca = (p->sca.x == p->save_sca.x && p->sca.y == p->save_sca.y && p->sca.z == p->save_sca.z);
+        bool same_pos = (p->pos.x == p->save_pos.x && p->pos.y == p->save_pos.y && p->pos.z == p->save_pos.z);
+        bool same_ang = (p->ang.x == p->save_ang.x && p->ang.y == p->save_ang.y && p->ang.z == p->save_ang.z);
         if (same_sca && same_pos && same_ang) {
             continue;
         }

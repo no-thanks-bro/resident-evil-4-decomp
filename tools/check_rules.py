@@ -104,7 +104,7 @@ ORDINARY = {
         ': "=&r"(p) : "r"(m), "0"(p) : "$8", "$9", "$10", "$11", "memory")'),
     "SavePoseM": ("include/vu0model.h",
         'asm("lq $8, %3\\n" "lq $9, %4\\n" "lq $10, %5\\n" "sq $8, %0\\n" "sq $9, %1\\n" "sq $10, %2" '
-        ': "=m"(p->field_0x220), "=m"(p->field_0x210), "=m"(p->field_0x230) '
+        ': "=m"(p->save_ang), "=m"(p->save_pos), "=m"(p->save_sca) '
         ': "m"(p->ang), "m"(p->pos), "m"(p->sca) : "$8", "$9", "$10")'),
     "ClearPose": ("include/vu0model.h",
         'asm("sq $0, %0\\n" "sq $0, %1\\n" "sq $0, %2" : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca))'),

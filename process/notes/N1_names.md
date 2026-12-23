@@ -21,7 +21,8 @@
 4. Lines of shared classes go into `process/member_names.txt` (the script for the other lanes reads it). Classes that only one source file uses need no line there, unless a lane works in that file.
 5. Members that become one array: `--rename` each to a name of its own (`shot_frame_a0`), then replace text. The tool does not see the last name: look yourself whether a base class has it (`cEm::yarare`),
    and whether a file has a static of that name (`face` in `pl_npc.cpp`): the compiler says it, `grep FAILED -A4` in the output of `verify.sh`; the lines "WRONG after" of `deadstrip` are no failure.
-6. `cParts` 0x210, 0x220, 0x230 are the saved position, angle and scale of `SavePoseM()`. They keep `field_0x..`: the text of that assembly helper is fixed in `tools/check_rules.py`.
+6. A member that stands in the fixed text of an assembly helper (`cParts::save_pos`, `save_ang`, `save_sca` in `SavePoseM()`): `--rename` does the source, the text in `tools/check_rules.py` is changed by hand,
+   `tools/dk.sh python3 tools/selftest.py` must stay OK, and the landing needs `ALLOW_PROTECTED=1`.
 
 Cost, measured: 185 members with about 21,000 uses in three landings; per member one screen of evidence (0.5 to 1 thousand tokens) and nothing else, the landing costs the same for 5 names or 100.
 So take as many as are clear in one landing, one landing per class or two. Style: lower case with `_`, short, the game's own words (`no`, `ck`, `hokan`, `yarare`, `r_no`), as in `include/model.h`.
