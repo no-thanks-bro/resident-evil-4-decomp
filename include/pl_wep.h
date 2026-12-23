@@ -49,7 +49,6 @@ float rangeDist(const tagVec*, const cEm*, float);
 cEm* SearchLockEm(tagVec*, cEm*);
 cEm* SearchTargetEm(tagVec*, cEm*, float);
 int PlCornerCheck();
-extern u8 lockCtr;
 
 void PlWepLockCtrl(cPlayer*, u8);
 void PlWepLockRandInit();

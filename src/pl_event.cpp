@@ -14,6 +14,7 @@
 #include "pl_class.h"
 #include "pl_sub.h"
 #include "pl_wep.h"
+#include "weapon.h"
 #include "player.h"
 #include "ps2mtx.h"
 #include "ps2snd.h"

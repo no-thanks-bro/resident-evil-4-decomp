@@ -364,3 +364,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] saved registers go round in a ring of three, the instructions are the same, and a variable that lives long has `$s0` though its priority is lower: it is copied from one that lives in a single block over
   a call (that one gets `$s0` first, the other wants the same, the rest avoid it: regs_someone_prefers). In the source: `T* p = &a->b;` in front of the `if` with the calls, used behind it, while earlier uses write `a->b`
   (PenClothMove3). Try every place of the declaration with every choice of uses: `process/notes/mass_forms.py` compiles 700 forms of 1,500 instructions in about a minute.
+- [regs] `-O2`, two saved registers exchanged, priorities almost equal: the length in `.lreg` is counted after combine and the first scheduling, so accessors, casts and extra copies that combine removes do NOT change it.
+  What does and leaves no code: a block without a call that stands in both arms of an `if` on a register that is there anyway (joined after the registers are given), a call right in front of a label (+1). Test it with a
+  probe `if (i == 0) { X } else { X }` on each short block, then look for the real condition (PlWepHitCheck2: `dmg->flag |= 0x20;`, FAKE; 250 forms by hand had failed).

@@ -14,6 +14,9 @@ class cPlayer;
 /* An address in the data file that all weapons use. */
 #define WepCommonData(no) DataAdr(pG->pl_data, no)
 
+/* For how many frames the player still cannot aim at an enemy again; pl_wep.cpp. */
+extern u8 lockCtr;
+
 void PlAdaBowMove(cPlayer*);
 void PlBladeMove(cPlayer*);
 void PlBowMove(cPlayer*);
