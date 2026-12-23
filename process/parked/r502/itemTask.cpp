@@ -6,6 +6,8 @@
  * Tried without gain: every order and nesting of the three conditions, continue / goto / return, bool / u8 / s32, mesBottom() as inline function with
  * and without a local pointer, 125 mixtures of macro, cMes.mes[0], a local `Message* m`, a variable y and the members themselves. Nearest: 97.6% with
  * cMes.mes[0] in the second and third message and the macro in the first (then cMes is not taken out at all, one addiu too many).
+ * Then 84 mixtures with variables of the whole function (`Message* m`, `MessageControl* c`, `int y`, set at each message, at the top of the function or
+ * of the loop): 97.6% at best (`m = cMes.getMes(0);` in the second and third message), but then the address is worked out in the loop, 411 instructions.
  * Next idea: something that all three share (a helper around SceMesSet + SceMesWait with the pointer as a parameter).
  * Goes in place of the INCLUDE_ASM line; the declaration at the top becomes static again. */
 /* Waits until the player lays one of the two things behind the dial's door, or the crest into the big door. */
