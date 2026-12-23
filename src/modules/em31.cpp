@@ -1024,6 +1024,7 @@ void Em31_R1_04(cEm31* em)
 
 INCLUDE_ASM(Em31_R1_07__FP5cEm31);
 
+
 void Em31_R1_08(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
@@ -3411,7 +3412,100 @@ void Em31ClothMove3(cEm* e, CLOTH_INFO* info)
     }
 }
 
-INCLUDE_ASM(Em31AtkHitCk__FP5cEm31P6tagVecT1Ui);
+bool Em31AtkHitCk(cEm31* em, Vec* pos, Vec* old, u32 no)
+{
+    EM31_WORK* wk = &em->wk;
+    ATK_INFO* atk;
+    int hit;
+
+    Em31PillarBreak(em, pos);
+    if (wk->hit) {
+        return false;
+    }
+    atk = &Em31_atk[no];
+    if (pG->pl_life >= 2) {
+        atk->field_0x0a |= 4;
+    } else {
+        atk->field_0x0a &= ~4;
+    }
+    hit = EmAtkHitCk(atk, pos, old, 1);
+    if (hit) {
+        if (hit & 1) {
+            wk->hit = 1;
+            wk->flag |= 0x400;
+            switch (no) {
+            case 0:
+                SndCall(8, 0x2A, &pPL->pos, em->id, 0, pPL);
+                pPL->pos.x = pos->x;
+                pPL->pos.z = pos->z;
+                SetPlDamage(em, Em31PlDamage);
+                break;
+            case 1:
+                SndCall(8, 0x2A, &pPL->pos, em->id, 0, pPL);
+                pPL->pos.x = pos->x;
+                pPL->pos.z = pos->z;
+                SetPlDamage(em, Em31PlDamage);
+                pPL->r_no[3] = 1;
+                break;
+            case 2:
+                SndCall(8, 0x2A, &pPL->pos, em->id, 0, pPL);
+                pPL->pos.x = pos->x;
+                pPL->pos.z = pos->z;
+                SetPlDamage(em, Em31PlDamage);
+                pPL->r_no[3] = 3;
+                break;
+            case 4:
+                SndCall(8, 0x2A, &pPL->pos, em->id, 0, pPL);
+                SetPlDamage(em, Em31PlDamage);
+                pPL->r_no[3] = 2;
+                break;
+            case 5:
+                if (pG->pl_life <= 0) {
+                    Em31PlDie();
+                } else {
+                    EstSet(pPL, -1, NULL, NULL, 0x29, 0x1B, 0, 0, pPL, NULL);
+                    EstSet(em, -1, NULL, NULL, 0x29, 0x1C, 0, 0, em, NULL);
+                }
+                SndCall(8, 0xF, &pPL->pos, em->id, 0, pPL);
+                break;
+            case 6:
+                if (pG->pl_life <= 0) {
+                    Em31PlDie();
+                } else {
+                    EstSet(pPL, -1, NULL, NULL, 0x29, 0x1B, 0, 0, pPL, NULL);
+                    EstSet(em, -1, NULL, NULL, 0x29, 0x1C, 0, 0, em, NULL);
+                }
+                SndCall(8, 0xF, &pPL->pos, em->id, 0, pPL);
+                pPL->ang.y = GetXZAngle(&pPL->pos, &em->pos);
+                if (pG->pl_life <= 0) {
+                    EstSet(pPL, -1, NULL, NULL, 0x29, 0x3A, 0, 0, pPL, NULL);
+                } else {
+                    EstSet(pPL, -1, NULL, NULL, 0x29, 0x3B, 0, 0, pPL, NULL);
+                }
+                PlSetDamage(8, 0, 0);
+                break;
+            case 3:
+                EmPlBloodSet2(em, pos, 1, 0x29, 0x3D);
+                SndCall(8, 0xF, &pPL->pos, em->id, 0, pPL);
+                pPL->ang.y = GetXZAngle(&pPL->pos, &em->pos);
+                if (pG->pl_life <= 0) {
+                    EstSet(pPL, -1, NULL, NULL, 0x29, 0x3A, 0, 0, pPL, NULL);
+                } else {
+                    EstSet(pPL, -1, NULL, NULL, 0x29, 0x3B, 0, 0, pPL, NULL);
+                }
+                PlSetDamage(8, 0, 0);
+                break;
+            case 7:
+                SndCall(8, 0xF, &pPL->pos, em->id, 0, pPL);
+                break;
+            }
+            QuakeExec(0, 0, 5, 22.0f, 2);
+            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            return true;
+        }
+    }
+    return false;
+}
 
 void Em31PlDamage(cPlayer* pl)
 {
