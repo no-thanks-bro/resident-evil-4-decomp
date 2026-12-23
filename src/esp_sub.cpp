@@ -6,7 +6,6 @@
 #include "esp_efm.h"
 #include "espgen.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libdma.h"
 #include "libgraph.h"
@@ -14,6 +13,7 @@
 #include "main_sub.h"
 #include "math.h"
 #include "model.h"
+#include "new.h"
 #include "ps2global.h"
 #include "ps2mtx.h"
 #include "ps2otw.h"
@@ -115,20 +115,133 @@ inline void LimitColor(_GXColor& color, u8 max)
     }
 }
 
-/* Mirrors the picture. */
+/* Mirrors the picture from left to right and upside down. */
+inline void MirrorX(cEsp* esp)
+{
+    esp->mat[0][0] = -esp->mat[0][0];
+    esp->mat[3][0] = -esp->mat[3][0];
+}
+
+inline void MirrorY(cEsp* esp)
+{
+    esp->mat[1][1] = -esp->mat[1][1];
+    esp->mat[3][1] = -esp->mat[3][1];
+}
+
 inline void FlipPicture(cEsp* esp)
 {
     if (esp->flag & 2) {
-        esp->mat[0][0] = -esp->mat[0][0];
-        esp->mat[3][0] = -esp->mat[3][0];
-    }
-    if (esp->flag & 4) {
-        esp->mat[1][1] = -esp->mat[1][1];
-        esp->mat[3][1] = -esp->mat[3][1];
+        MirrorX(esp);
+        if (esp->flag & 4) {
+            MirrorY(esp);
+        }
+    } else {
+        if (esp->flag & 4) {
+            MirrorY(esp);
+        }
     }
 }
 
-INCLUDE_ASM(EspCommonTrans__FP4cEsp);
+/* On the screen itself y points down. */
+inline void FlipPictureScreen(cEsp* esp)
+{
+    if (esp->flag & 2) {
+        MirrorX(esp);
+        if (!(esp->flag & 4)) {
+            MirrorY(esp);
+        }
+    } else {
+        if (!(esp->flag & 4)) {
+            MirrorY(esp);
+        }
+    }
+}
+
+/* Draws an effect: its matrix from the size of the picture, its angle and its place. */
+void EspCommonTrans(cEsp* esp)
+{
+    Mtx m;
+    cAnm* anm;
+    float w, h, x, y;
+
+    if (esp->type != 0) {
+        EspTransType(esp, esp->field_0x121, esp->type);
+        return;
+    }
+    if (!EspGetAnmAddr(esp->tex_id, &anm)) {
+        return;
+    }
+    w = esp->width * esp->scale;
+    h = esp->height * esp->scale;
+    if (anm->ofs_x == 0) {
+        x = -0.5f;
+    } else {
+        x = (float)-anm->ofs_x / (float)anm->width;
+    }
+    if (anm->ofs_y == 0) {
+        y = -0.5f;
+    } else {
+        y = -1.0f + (float)anm->ofs_y / (float)anm->height;
+    }
+    PSMTXIdentity(esp->mat);
+    esp->mat[0][0] = w;
+    esp->mat[1][1] = h;
+    esp->mat[3][0] = x * w;
+    esp->mat[3][1] = y * h;
+    if (IS_SCREEN_PARTS(esp->parts_no)) {
+        FlipPictureScreen(esp);
+        PSMTXRotRad(m, 'z', esp->ang.z);
+        PSMTXConcat(m, esp->mat, esp->mat);
+        esp->mat[3][0] += esp->pos.x;
+        esp->mat[3][1] += esp->pos.y;
+        esp->mat[3][2] += esp->pos.z;
+        esp->pos_type = ESP_POS_SCREEN;
+    } else {
+        CameraCurrentProjection();
+        if (!(esp->flag & 1) && !(esp->flag & 0x80000)) {
+            Vec pos;
+            Mtx view;
+
+            FlipPicture(esp);
+            MirrorX(esp);
+            MirrorY(esp);
+            PSMTXRotRad(m, 'z', esp->ang.z);
+            PSMTXConcat(m, esp->mat, esp->mat);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
+            PSMTXMultVec(view, &esp->pos, &pos);
+            esp->mat[3][0] += pos.x;
+            esp->mat[3][1] += pos.y;
+            esp->mat[3][2] += pos.z;
+            esp->pos_type = ESP_POS_2D;
+        } else {
+            FlipPicture(esp);
+            low_RotMatrix(m, esp->ang);
+            PSMTXConcat(m, esp->mat, esp->mat);
+            if (esp->flag & 0x80000) {
+                Mtx pan;
+
+                PSMTXRotRad(pan, 'y', RAD(EspGetCameraPan()));
+                PSMTXConcat(pan, esp->mat, esp->mat);
+            }
+            esp->mat[3][0] += esp->pos.x;
+            esp->mat[3][1] += esp->pos.y;
+            esp->mat[3][2] += esp->pos.z;
+            PSMTXConcat(esp->parent->mat, esp->mat, esp->mat);
+            PSMTXConcat(pG->camera.view, esp->mat, esp->mat);
+            esp->pos_type = ESP_POS_3D;
+        }
+    }
+    if (esp->flag2 & 0x10) {
+        EspTransDivided(esp);
+    } else if (esp->flag2 & 0x20) {
+        EspTransScr(esp);
+    } else {
+        EspTransCommon(esp);
+    }
+    if (esp->flag & 0x10000) {
+        SetScissorState();
+    }
+}
 
 /* Draws an effect that bends the picture behind it, stronger the nearer it is. */
 void EspTransType(cEsp* esp, u8 no, int type)
@@ -2215,14 +2328,17 @@ void EspCommonTransVu1(cEsp* esp)
     esp->mat[1][1] = h;
     esp->mat[3][0] = x * w;
     esp->mat[3][1] = y * h;
-    FlipPicture(esp);
+    if (esp->flag & 2) {
+        MirrorX(esp);
+    }
+    if (esp->flag & 4) {
+        MirrorY(esp);
+    }
 
     int to_camera = !(esp->flag & 1) && !(esp->flag & 0x80000);
     if (to_camera) {
-        esp->mat[0][0] = -esp->mat[0][0];
-        esp->mat[3][0] = -esp->mat[3][0];
-        esp->mat[1][1] = -esp->mat[1][1];
-        esp->mat[3][1] = -esp->mat[3][1];
+        MirrorX(esp);
+        MirrorY(esp);
         PSMTXRotRad(rot, 'z', esp->ang.z);
     } else {
         low_RotMatrix(rot, esp->ang);

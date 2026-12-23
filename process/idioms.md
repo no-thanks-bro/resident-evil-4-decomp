@@ -340,3 +340,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   or the exit stands in the last `else`; a loop with a short body wants `do { } while (1)` in place of `for (;;)`. Try every pair when two loops follow each other (ashleyTask of r206; `while (1)` in bridge2End of r209).
 - [order] The addresses of a loop are set up in one order and stepped in another (or two steps at the end of a loop are the wrong way round, `-O2`): the loop pass uses one order for both, but one group for each
   counter. So the two addresses belong to two counters that run side by side: `for (i = 0; i < num; i++, cut++)`, the second one vanishes (EspCalcVertexScissor, after 23,000 forms with one counter).
+- [regs/code] Same blocks, joined at the very end. An address is computed into `$v0` and copied to `$sN` where ours has it in `$sN` at once, and a float seems to have one more use than the code shows: the source
+  holds a block twice, `if (a) { X; if (b) { Y; } } else { if (b) { Y; } }`; the last pass joins the two Y, but until then they count as uses and their labels end the reach of cse. The final code
+  looks exactly like `if (a) { X; } if (b) { Y; }` (EspCommonTrans; tried 15,000 forms before). Test for the cause first: a condition that adds a second jump to the label in question.
