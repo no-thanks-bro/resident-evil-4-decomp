@@ -158,4 +158,11 @@ extern STOCK_INFO stock_1st_mission[];
 extern STOCK_INFO stock_2st_first[];
 extern LEVEL_INFO level_r200[];
 
+extern MERCHANT_INFO merchant_info_A;
+extern LEVEL_PRICE level_price[];
+extern PRICE_INFO g_item_price_tbl[];
+extern LEVEL_INFO level_null[];
+extern STOCK_INFO stock_r11c[];
+extern STOCK_INFO stock_r11c_after_event[];
+
 #endif

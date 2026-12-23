@@ -282,6 +282,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - r117 has the same puzzle of three lights as r503. `sh zero, 0(pWork)` = both steps at once: a `union` of `{ u8 no; u8 sub; }` and `u16 step_all`.
 - An event function that tests ==2, `slti 3`, ==3: `case EVT_FUNC_MOVE: break; case EVT_FUNC_END: x; break; case 3: x; break;` with the same text twice (r117).
 - One counter for all loops of a function (`u32 count`, also with a `while` between), declared once: else the address of `pPL` is not made anew for the loop (r117).
+- The first turn of a loop stands once more in front of it, with a `b` to the test, and a constant is loaded anew in each turn: `for (;;) { ..; if (y < end) { y = end; break; } SceSleep(1); }`,
+  the last value set **inside** the `if` in front of `break`, not behind the loop (r11c).
+- `mtc1 s2, $f1; cvt` and then `mul.s $f21, $f1, $f0` where ours has `$f21` three times: the number as `float` in a variable of its own, `float fdir = dir; float speed = fdir * RAD(5.5f);` (r11c).
+- `bltz no; slti no, 4` instead of one `sltiu`: `if (no < 0) { return; } if (no < 4) { .. }` (r11c).
+- Slots of a big function: block variables whose address is taken (`cEmDoor* door;`) lie behind all arrays; an array can lie in the place of an earlier `Vec` of a closed block (r11c).
 
 ## Found with the big rooms of the castle (G28)
 
