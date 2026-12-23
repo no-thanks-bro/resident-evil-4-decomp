@@ -46,6 +46,8 @@ Search `process/idioms.md` when something does not match; do not read it through
    the next idea. Go on with the next function.
 7. A match that only works in a form nobody would write is kept but marked `/* FAKE: why */`.
    Look first for the missing helper, class or type; that is what it nearly always is.
+8. Code that stands for a function the linker removed is invented: only its literals or its place in the data are known. It is marked
+   `/* GUESS: the game removed this function; known is only ... */`, never passed off as the game's own, and named in the report.
 
 Late loads (a global read after a store, or read again) are no reason to park any more: write the plain form,
 the build's compiler does it (`process/leads.md`, "Late loads are solved").

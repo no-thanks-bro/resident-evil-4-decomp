@@ -37,13 +37,13 @@ run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they
 Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
 `ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
 
-### Part T4 (lane 5): functions that are not compared, and data that is still asm
-(1) A static C++ function without a line in `config/symbols.csv` is not compared by name (`tools/objcmp.py`: "is not compared: no original known for it"), and
-`verify.sh` says only PASS. Find out what that means: is such a function still covered by the hash of the whole file, is it counted in the progress, and how many
-are there now? List and fix them all (a line in `symbols.csv` each). Then let `verify.sh` and so `land.sh` refuse new ones with a clear message; a test for it in `tools/selftest.py`.
-(2) A landing checks only its last commit: 3599e43 does not build alone. Say in `process/agent_brief.md` that commits which need each other are joined before landing.
-(3) The units that still have `INCLUDE_DATA` (`grep -rl INCLUDE_DATA src`): make their data C++. Common causes: the white fade of `fade.h`, an unknown header with `""`,
-leftovers of `light.h` / `filter.h` (`process/leads.md`). A shared header lands at once and alone.
+### Part T5 (lane 5): mark what is invented
+Decided by the main session: stand-ins for functions the linker removed carry `/* GUESS: ... */` (`process/agent_brief.md`, "Working a function", 8) and are counted.
+(1) Mark every one: `stage` `scr_smd` `eff_sys` `sce_cable` `eye_of_ada` `trans_light` `title` `text_max.h` `vector_at.h`, and the older ones: every function of our
+objects that `tools/deadstrip.py` throws away because the game does not have it, inline functions of classes left out. (2) `tools/check_rules.py --list` shows `GUESS` places
+beside `FAKE`, each with its number; it must also run outside the container (`fcntl` is missing there: import it only where it is needed). If it can be told
+cheaply, refuse a thrown-away function without the mark. (3) The 14 "WRONG after" notes of `deadstrip.py -v`: list them in `process/leads.md` with what is known; no hunt.
+Then go on with part G24.
 
 ### Parts E1 to E9: the stretches of `em10`
 `em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. All stretches are worked through. The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
@@ -139,4 +139,4 @@ relatives; the next agent goes on where the last one stopped.
 | G18 | lane 10 | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
 | G23 | lane 14 | rooms of the island, second half: `r319` to `r333`, small ones first |
 | G19 | lane 1 | rooms `r400` to `r40f`, small ones first |
-| G24 | open | rooms `r500` to `r532`, small ones first |
+| G24 | lane 5 | rooms `r500` to `r532`, small ones first |
