@@ -65,7 +65,7 @@ static cObjWep* HandGre_create(cPlayer* pl)
     pl->wep->obj = NULL;
     pl->wep->obj2 = NULL;
 
-    obj = (cObjWep*)ObjMgr.createBack(0x3C);
+    obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_HAND_GRE);
     obj->init(pl);
     pl->wep->obj = obj;
     pos.x = -120.0f;
@@ -84,7 +84,7 @@ static cObjWep* HandGre_create(cPlayer* pl)
         obj->setDisp(0, false);
     }
 
-    obj = (cObjWep*)ObjMgr.createBack(0x3C);
+    obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_HAND_GRE);
     obj->init(pl);
     pos.x = -95.0f;
     pos.y = -30.0f;
@@ -219,12 +219,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep42_init;
     WeaponMoveFunc = PlGrenadeMove;
-    ObjInitFunc[0x3C] = ObjHandGre_init;
+    ObjInitFunc[cObjMgr::ID_HAND_GRE] = ObjHandGre_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x3C] = NULL;
+    ObjInitFunc[cObjMgr::ID_HAND_GRE] = NULL;
 }
 
 extern "C" void _unresolved()

@@ -61,8 +61,8 @@ static void targetTask();
 static void targetHit();
 static void barredOpened(u8 is_event);
 static void barredEnd(u8 is_event);
-static void boxOpen();
-static void boxFirst();
+static void setOpenedBox();
+static void openBox();
 static void strTask();
 
 Vec pos203 = { 35700.0f, 3500.0f, 17000.0f };
@@ -109,24 +109,24 @@ void R20cInit()
         if (RSF_CK(pG->room_no, 3)) {
             gratingDown(false);
             SndBgmTblSet(0x20C, 2);
-            SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
             if (checkEmListNo(pG->room_no) == 3 && !STA_CK(STATUS_FLAG_65)) {
-                SceExec(20, (void*)enemyBack, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)enemyBack, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         } else {
-            SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)ambush, NULL, 1);
+            SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ambush, NULL, 1);
             SndBgmTblSet(0x20C, 0);
             SndRoomStrStart(1, 0, true);
         }
         obj->matUpdate();
     }
-    SceSetItemEvent(10, 0x85, 4, 0xD, (void*)boxFirst, (void*)boxOpen, NULL, false);
+    SceSetItemEvent(10, 0x85, 4, 0xD, (void*)openBox, (void*)setOpenedBox, NULL, false);
 }
 
 void R20cMain()
 {
     if (!RSF_CK(pG->room_no, 0) && !RMF_CK(8) && pWork->bell && pWork->bell->ckStatus() == 1) {
-        SceExec(20, (void*)bellRing, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bellRing, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -256,7 +256,7 @@ static void ambush()
     SndRoomStrStop(3);
     SndBgmTblSet(0x20C, 1);
     SndRoomStrStart(1, 0, true);
-    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventStart(false);
     SceSetEventCancel(true, (void*)ambushEnd, NULL, -1, true);
     CamCtrl.CutCall(6);
@@ -347,7 +347,7 @@ static void ambushEnd()
         sendEnemy(i);
     }
     if (!RSF_CK(pG->room_no, 6)) {
-        SceExec(20, (void*)sendTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)sendTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceEventEnd(0);
     SceExit();
@@ -500,7 +500,7 @@ static void bellRing()
 static void bellRingEnd()
 {
     targetSet(true);
-    SceExec(20, (void*)targetTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)targetTask, NULL, 0, SCE_PRIORITY_2, NULL);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();
@@ -521,7 +521,7 @@ static void targetInit()
     if (barred) {
         barred->setClosed();
     }
-    SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)bellRing, NULL, 1);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)bellRing, NULL, 1);
     cObj* obj = SmdGetObjPtr(7);
     if (obj) {
         pWork->target[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &obj->pos, NULL, 1);
@@ -540,12 +540,12 @@ static void targetInit()
     targetSet(false);
 }
 
-/* Waits for the shot: the board opens the way, the post turns it away again. */
+/* Waits for a shot: on the board it opens the way, on the post it only turns the target away again. */
 static void targetTask()
 {
     while (1) {
         if (pWork->target[0] && pWork->target[0]->ckStatus() == 1) {
-            SceExec(20, (void*)targetHit, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)targetHit, NULL, 0, SCE_PRIORITY_2, NULL);
             SceExit();
         }
         if (pWork->target[1] && pWork->target[1]->ckStatus() == 1) {
@@ -606,6 +606,7 @@ static void barredOpened(u8 is_event)
     barredEnd(is_event);
 }
 
+/* The game is saved when the way is open. */
 static void barredEnd(u8 is_event)
 {
     if (is_event) {
@@ -615,15 +616,15 @@ static void barredEnd(u8 is_event)
     }
 }
 
-static void boxOpen()
+static void setOpenedBox()
 {
-    OpenBoxMain((OpenBoxType)6, true, 0x5B, 0x11, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_Z_MINUS, true, 0x5B, 0x11, -1, -1);
     SceExit();
 }
 
-static void boxFirst()
+static void openBox()
 {
-    OpenBoxMain((OpenBoxType)6, false, 0x5B, 0x11, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_Z_MINUS, false, 0x5B, 0x11, -1, -1);
 }
 
 /* The music plays as long as an enemy sees the player. */

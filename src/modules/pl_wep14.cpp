@@ -387,7 +387,7 @@ static void Mine_reload(cPlayer* pl)
 
 static cObjWep* Mine_create(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x36);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_MINE);
 
     obj->init(pl);
     return obj;
@@ -405,7 +405,7 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep14_init;
     WeaponMoveFunc = Wep14_move;
-    ObjInitFunc[0x36] = ObjMine_init;
+    ObjInitFunc[cObjMgr::ID_MINE] = ObjMine_init;
 }
 
 extern "C" void _epilog()

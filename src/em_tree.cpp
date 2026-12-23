@@ -61,10 +61,10 @@ int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     em->max_hp = em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 20000.0f, 20000.0f, 20000.0f }, 0x10);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
     em->be_flag &= ~0x10;
     wk->flag = 0;

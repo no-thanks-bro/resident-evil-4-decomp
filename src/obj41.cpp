@@ -19,7 +19,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 static void Obj41_Normal(cObj41* obj);
 static void Obj41_Attack(cObj41* obj);
@@ -57,7 +56,7 @@ cObj41* SetObj41(cEm* em, u32 type)
     if (em->parts == NULL) {
         return NULL;
     }
-    cObj41* obj = (cObj41*)ObjMgr.createBack(0x41);
+    cObj41* obj = (cObj41*)ObjMgr.createBack(cObjMgr::ID_OBJ41);
     if (obj == NULL) {
         return NULL;
     }

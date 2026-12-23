@@ -20,7 +20,6 @@
 #include "fade.h"
 #include "game.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light.h"
 #include "main_mem.h"
 #include "math.h"
@@ -587,7 +586,7 @@ static void startTask()
 
 static void evtFunc(Event* evt)
 {
-    if (evt->func_no == 1 && evt->cut == 13 && evt->frame == 82) {
+    if (evt->func_no == EVT_FUNC_MOVE && evt->cut == 13 && evt->frame == 82) {
         FadeOut(2, 60);
     }
 }
@@ -829,7 +828,7 @@ static void mirror0Task()
         RMF_OFF(ROOM_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
-            ActBtn.set((ACTION_TYPE)0x42, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x42, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (pWork->count == 0) {
                 if (Key.trg & 0x40000000) {
@@ -920,7 +919,7 @@ static void mirror1Task()
         RMF_OFF(ROOM_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
-            ActBtn.set((ACTION_TYPE)0x42, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x42, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (pWork->count == 0) {
                 if (Key.trg & 0x40000000) {

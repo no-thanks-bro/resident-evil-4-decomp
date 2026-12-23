@@ -23,7 +23,7 @@ public:
 
 void Wep15_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x2C);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_MAGNUM);
 
     if (obj != NULL) {
         pl->wep->obj = obj;
@@ -151,12 +151,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep15_init;
     WeaponMoveFunc = PlHandgunMove;
-    ObjInitFunc[0x2C] = ObjMagnum_init;
+    ObjInitFunc[cObjMgr::ID_MAGNUM] = ObjMagnum_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x2C] = NULL;
+    ObjInitFunc[cObjMgr::ID_MAGNUM] = NULL;
 }
 
 extern "C" void _unresolved()

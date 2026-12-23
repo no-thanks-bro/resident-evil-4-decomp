@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"
@@ -563,7 +562,7 @@ static void Em32_R0_Init(cEm32* em)
     em->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 800.0f, 700.0f, 700.0f, 1500.0f, 1, 0x2000, 10);
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)1);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     em->state.setFlag(1);
     ofs.x = 0.0f;
     ofs.y = 0.0f;
@@ -1856,7 +1855,7 @@ static void Em32_R1_0E(cEm32* em)
         }
         if (wk->work0 && wk->hit == 0 && em->pl_dist < 36000000.0f) {
             wk->work0--;
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }
@@ -2262,7 +2261,7 @@ static void Em32_R1_12(cEm32* em)
             PSMTXInverse(em->mat, mat);
             PSMTXMultVec(mat, &pPL->pos, &pos);
             if (pos.x > -1000.0f && pos.x < 1000.0f && pos.z > -500.0f && pos.z < 7000.0f) {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid4, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid4, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
@@ -2725,10 +2724,10 @@ static void Em32_R1_16(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }
@@ -2767,10 +2766,10 @@ static void Em32_R1_16(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }
@@ -3130,10 +3129,10 @@ static void Em32_R1_1A(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }
@@ -3590,7 +3589,7 @@ static void Em32PlCatch_02(cPlayer* pl)
         pl->be_flag |= 2;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 160), NULL, 0, 1, 0);
         pl->wep->setTrans(false, 0);
-        wk->pl_wep = (cObjWep*)ObjMgr.create(11);
+        wk->pl_wep = (cObjWep*)ObjMgr.create(cObjMgr::ID_WEP);
         if (wk->pl_wep) {
             wk->pl_wep->modelInit(DataAdr(pl->motion_data, 172), DataAdr(pl->motion_data, 171));
             wk->pl_wep->atari_info.flag &= ~0x300;
@@ -3686,10 +3685,10 @@ static void Em32_R1_1F(cEm32* em)
             switch (wk->work2) {
             case 0:
             default:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                 break;
             }
         }

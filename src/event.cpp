@@ -70,7 +70,6 @@ struct MTX_COPY {
     Mtx m;
 } __attribute__((aligned(16)));
 
-
 EventMgr EvtMgr;
 
 Event::Event(u32 no)
@@ -155,7 +154,7 @@ int Event::Run()
     }
     FogMove(this, fog);
     FocusMove(this, focus);
-    ExeFunc((EvtFuncType)1, 0);
+    ExeFunc((EvtFuncType)EVT_FUNC_MOVE, 0);
     ControlTransFlag();
     ExecActBtn();
     CalNextFrame();
@@ -207,7 +206,7 @@ int Event::RunEvtCancel(u32 keep_movie)
     if (!keep_movie) {
         Sofdec.PlayCancel();
     }
-    ExeFunc((EvtFuncType)3, 0);
+    ExeFunc((EvtFuncType)EVT_FUNC_CANCEL, 0);
     if (FlgCkStatus(EVT_STATUS_03)) {
         FadeKill((FADE_NO)2);
         FadeIn(1, 10);
@@ -925,7 +924,7 @@ void Event::ExeBeginEvt(Event* event, u32)
     STA_ON(STATUS_FLAG_4F);
     STA_OFF(STATUS_FLAG_67);
     CamCtrl.clearAttachCamera();
-    ExeFunc((EvtFuncType)0, 0);
+    ExeFunc((EvtFuncType)EVT_FUNC_BEGIN, 0);
     if (pG->pl_type == 0) {
         EvtMgr.SetBin("em/pl00/pl000a.bin", DataAdr(pG->pl_data, 4), 0, 2);
         EvtMgr.SetBin("em/pl00/pl000a.tpl", DataAdr(pG->pl_data, 5), 0, 2);
@@ -1011,7 +1010,7 @@ void Event::ExeEndEvt(Event* event, u32 flag)
         cMes.loadStageFont();
     }
     cMes.DeleteAll();
-    ExeFunc((EvtFuncType)2, 0);
+    ExeFunc((EvtFuncType)EVT_FUNC_END, 0);
     if (!event->FlgCkStatus(EVT_STATUS_20)) {
         PlMotionReset();
     }
@@ -1038,7 +1037,7 @@ int Event::ExeFunc(EvtFuncType type, u32 arg)
     if (FlgCkStatus(EVT_STATUS_14)) {
         return 1;
     }
-    if (type == 1 && FlgCkStatus(EVT_STATUS_04)) {
+    if (type == EVT_FUNC_MOVE && FlgCkStatus(EVT_STATUS_04)) {
         return 1;
     }
     func_no = type;
@@ -1088,7 +1087,7 @@ void Event::CalNextFrame()
 void Event::ChkCutZero()
 {
     if (old_packet && old_packet->cut < 0 && packet->cut == 0) {
-        ExeFunc((EvtFuncType)1, 0);
+        ExeFunc((EvtFuncType)EVT_FUNC_MOVE, 0);
     }
 }
 

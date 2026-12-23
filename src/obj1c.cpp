@@ -22,7 +22,7 @@ static void (*Obj1c_move_tbl[])(cObj1c*) = {
 
 cObj1c* SetFloatIsland(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObj1c* obj = (cObj1c*)ObjMgr.create(0x1C);
+    cObj1c* obj = (cObj1c*)ObjMgr.create(cObjMgr::ID_OBJ1C);
 
     if (obj) {
         OBJ1C_WORK* wk = &obj->wk;

@@ -8,7 +8,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 /* The enemy whose turn it is to look for a way */
 cEm* pEm10Rck = NULL;

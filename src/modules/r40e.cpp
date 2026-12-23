@@ -384,7 +384,7 @@ static void endingTask()
 void Evt_R40ES00_Func(Event* evt, u32 arg)
 {
     switch (evt->func_no) {
-    case 2:
+    case EVT_FUNC_END:
         FadeOut(2, 0);
         break;
     }

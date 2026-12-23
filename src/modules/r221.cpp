@@ -33,7 +33,7 @@
 
 #define EM_BOSS 0x8C          /* the one with the long tail */
 #define EM_BOSS_HIDDEN 0x8D   /* the same as long as he only strikes from the ceiling */
-#define EM_STATUS_FROZEN ((EM_STATUS)5)
+#define EM_STATUS_FROZEN (EM_STATUS_5)
 #define SE_NONE 0xFFFFFFFF
 #define DOOR_TIME 60
 #define LIFT_TIME 90

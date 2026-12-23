@@ -721,10 +721,10 @@ static void Evt_R104S00_Func(Event* evt, u32 no)
                 evt->ActBtnInit();
                 if (!RMF_CK(5)) {
                     ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4,
-                               (ACTION_FUNC_TYPE)0, NULL);
+                               ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
                     ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3,
-                               (ACTION_FUNC_TYPE)0, NULL);
+                               ACTION_FUNC_TYPE_CALL, NULL);
                 }
             } else {
                 evt->CancelSet();
@@ -734,8 +734,8 @@ static void Evt_R104S00_Func(Event* evt, u32 no)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
-        if (!evt->FlgCkStatus((Event::EvtStatusFlag)17)) {
+    case EVT_FUNC_CANCEL:
+        if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
             RMF_ON(8);
         }
         break;

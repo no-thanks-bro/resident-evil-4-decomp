@@ -146,7 +146,7 @@ static void bossDeadTask()
     cEm* em = pWork->boss;
     Cckpt.life_meter.boss = em;
     for (;;) {
-        if (em != NULL && em->checkStatus((EM_STATUS)5) == 0) {
+        if (em != NULL && em->checkStatus(EM_STATUS_5) == 0) {
             SndRoomStrStop(0);
             SndEventStrStop(0);
             ((cPl0f*)GetEmPtrFromList(0xA0))->stopEngine();
@@ -275,7 +275,7 @@ void Evt_R10BS10_Func(Event* evt, u32)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SndRoomStrStart(1, 0, true);
         break;
     }
@@ -301,7 +301,7 @@ void Evt_R10BS20_Func(Event* evt, u32)
         evt->EndActBtn();
         pWork->act_btn_count = evt->GetActBtnCount();
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(6);
         break;
     }

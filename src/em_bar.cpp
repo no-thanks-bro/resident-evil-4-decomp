@@ -56,8 +56,8 @@ cEmBar* SetBar(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
     em->max_hp = em->hp;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 0x10);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
     em->hp = 1000;
@@ -221,7 +221,7 @@ static void r1_stand(cEmBar* em)
     em->be_flag |= 0x4000;
     if (em->pl_dist < 25000000.0f && wk->used == 0) {
         if (ABSF(Muku(&em->pos, &pPL->pos, em->ang.y, PI)) < PI / 2) {
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)pushButton, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)pushButton, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
     }
     checkBomb(em);

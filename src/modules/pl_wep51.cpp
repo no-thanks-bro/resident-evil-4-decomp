@@ -22,7 +22,7 @@ void Wep51_init(cPlayer* pl)
 
 static cObjWep* Wep51_createObj(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x42);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_LASER);
 
     obj->init(pl);
     return obj;
@@ -32,7 +32,7 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep51_init;
     WeaponMoveFunc = Wep51_move;
-    ObjInitFunc[0x42] = ObjLaser_init;
+    ObjInitFunc[cObjMgr::ID_LASER] = ObjLaser_init;
 }
 
 extern "C" void _epilog()

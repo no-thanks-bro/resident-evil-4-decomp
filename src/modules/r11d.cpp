@@ -145,7 +145,7 @@ void R11dInit()
     } else {
         SmdGetObjPtr(0x20)->be_flag &= ~2;
     }
-    EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, (ESP_DATALOAD_FLG)0);
+    EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, ESP_DATALOAD_FLG_0);
     SceAtDataSet_hide(3, (void*)hideFunc0);
     SceAtDataSet_hide(4, (void*)hideFunc1);
     SceAtDataSet_hide(5, (void*)hideFunc2);

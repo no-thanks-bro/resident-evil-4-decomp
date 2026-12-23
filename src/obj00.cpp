@@ -56,7 +56,7 @@ void cObj00::move()
 
 cObj* SetObj00(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObj00* obj = (cObj00*)ObjMgr.create(0);
+    cObj00* obj = (cObj00*)ObjMgr.create(cObjMgr::ID_OBJ00);
     OBJ00_WORK* wk = &obj->wk;
 
     if (obj == NULL) {

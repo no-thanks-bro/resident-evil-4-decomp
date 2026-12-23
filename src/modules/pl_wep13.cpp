@@ -11,7 +11,7 @@ void Wep13_init(cPlayer* pl)
 {
     Flg_off(&pl->pl_flag, 21);
 
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x23);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_LAUNCHER);
 
     obj->init(pl);
     pl->wep->obj = obj;

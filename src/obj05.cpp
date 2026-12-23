@@ -1,14 +1,12 @@
 #include "obj05.h"
 #include "atari.h"
 #include "esp_sub.h"
-#include "include_asm.h"
 #include "math.h"
 #include "ps2mtx.h"
 #include "rnd.h"
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 void cObj05::move()
 {
@@ -197,4 +195,3 @@ void Efm05RotMatrix(cObj* obj, Mtx* parent)
 }
 
 /* inline functions */
-

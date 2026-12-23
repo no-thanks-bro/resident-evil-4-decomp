@@ -260,8 +260,8 @@ void Evt_R11FS00_Func(Event* evt, u32 no)
     case EVT_FUNC_END:
         act_on = 0;
         break;
-    case 3:
-        if (!evt->FlgCkStatus((Event::EvtStatusFlag)17)) {
+    case EVT_FUNC_CANCEL:
+        if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
             RMF_ON(3);
         }
         break;
@@ -273,7 +273,7 @@ void Evt_R11FS00_Func(Event* evt, u32 no)
         } else {
             evt->ActBtnInit();
             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x46, (ActionButton::DISP_FLAG)button,
-                       (ACTION_FUNC_TYPE)1, NULL);
+                       ACTION_FUNC_TYPE_TASK, NULL);
             SPF_OFF(STOP_FLAG_17);
         }
     }
@@ -307,7 +307,7 @@ void Evt_R11FS11_Func(Event* evt, u32 no)
         SmdSetTrans(0x15, 1);
         SmdSetTrans(0x16, 1);
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SmdSetTrans(0xE, 1);
         SmdSetTrans(0xD, 1);
         SmdSetTrans(0xD, 1);

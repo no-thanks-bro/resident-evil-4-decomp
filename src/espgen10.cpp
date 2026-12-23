@@ -19,12 +19,12 @@ int EspgenDataSet(cEspSeqHead* head, u32 no, cEffectCore* core, u32* rnd, cModel
     int ret = 1;
 
     if (core->flag & 0x1000) {
-        u32 no = tbl->model_no;
+        u32 model_no = tbl->model_no;
         cModel** list = EspEvModList;
-        if (no >= 0x80) {
+        if (model_no >= 0x80) {
             model = NULL;
         } else {
-            model = list[no];
+            model = list[model_no];
         }
     }
     switch (tbl->is_gen) {

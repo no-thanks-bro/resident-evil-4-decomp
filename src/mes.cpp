@@ -621,7 +621,6 @@ void Message::init(u32 no, int px, int py, u32 at, u8 col, MessageFont* f)
     ot_no = 2;
 }
 
-
 void Message::move()
 {
     if (!(state & 2) && (attr & ATTR_NO_MOVE)) {

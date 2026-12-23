@@ -305,7 +305,7 @@ void Evt_R228S00_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         SmdSetTrans(1, 1);
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(0);
         if (RMF_CK(10)) {
             EvtMgr.EvtFree("event/evd/r228s01.evd");
@@ -334,7 +334,7 @@ void Evt_R228S01_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(0);
         if (RMF_CK(11)) {
             EvtMgr.EvtFree("event/evd/r228s02.evd");

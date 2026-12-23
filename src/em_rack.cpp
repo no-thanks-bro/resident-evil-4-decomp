@@ -89,13 +89,13 @@ cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->target.x = 0.0f;
     em->target.y = 0.0f;
     em->target.z = 0.0f;
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     em->range_flag = 0;
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
     em->atari_info.init(0.0f, wk->h * 0.5f, 0.0f, wk->w - 100.0f, wk->d - 100.0f, wk->d - 100.0f, wk->h * 0.5f);
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
     wk->field_0x124 = 0;
     wk->eat[2] = NULL;

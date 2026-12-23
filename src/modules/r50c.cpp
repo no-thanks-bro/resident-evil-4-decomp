@@ -97,7 +97,7 @@ static void Evt_R60cS00_Func(Event* evt, u32 arg)
     case EVT_FUNC_MOVE:
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RSF_ON(pG->room_no, 10);
         break;
     }
@@ -110,7 +110,7 @@ static void Evt_R206S00_Func(Event* evt, u32 arg)
     case EVT_FUNC_MOVE:
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RSF_ON(pG->room_no, 10);
         break;
     }

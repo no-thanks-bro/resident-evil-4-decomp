@@ -992,26 +992,26 @@ static void passageMove(cPlayer* pl)
         checkPillar(robo, 14, -4500.0f, 11, 0);
         if (!RMF_CK(2)) {
             ButtonCount(&pWork->run_power, &pWork->run_level_old, &pWork->run_level, &pWork->run_wait, 10, 5, 3, 5, DataAdr(pG->room_data, 44), seq);
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
             int push = 0;
 
             switch (wk->button) {
             default:
             case 0:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)1, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                 if (((Key.trg & KEY_BUTTON_A) && (Key.on & KEY_BUTTON_B)) || ((Key.on & KEY_BUTTON_A) && (Key.trg & KEY_BUTTON_B))) {
                     push = 1;
                 }
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)9, (ACTION_FUNC_TYPE)1, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)9, ACTION_FUNC_TYPE_TASK, NULL);
                 if (Key.trg & KEY_BUTTON_A) {
                     push = 1;
                 }
                 break;
             case 2:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)10, (ACTION_FUNC_TYPE)1, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)10, ACTION_FUNC_TYPE_TASK, NULL);
                 if (Key.trg & KEY_BUTTON_B) {
                     push = 1;
                 }
@@ -1085,7 +1085,7 @@ static void bridgeMove(cPlayer* pl)
         if (RMF_CK(31)) {
             RMF_ON(33);
         } else if (RMF_CK(30)) {
-            ActBtn.set((ACTION_TYPE)0xC, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)1, NULL);
+            ActBtn.set((ACTION_TYPE)0xC, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
             if (((Key.trg & KEY_BUTTON_A) && (Key.on & KEY_BUTTON_B)) || ((Key.on & KEY_BUTTON_A) && (Key.trg & KEY_BUTTON_B))) {
                 SndCall(1, 0x43, &pl->pos, 0, 0, NULL);
                 RMF_OFF(2);
@@ -1095,7 +1095,7 @@ static void bridgeMove(cPlayer* pl)
             }
         } else {
             ButtonCount(&pWork->run_power, &pWork->run_level_old, &pWork->run_level, &pWork->run_wait, 10, 5, 3, 5, DataAdr(pG->room_data, 44), seq);
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         for (int i = 0; i < num; i++) {
             if (RMF_CK(break_flag[i]) && RMF_CK(stand_flag[i])) {
@@ -1121,7 +1121,7 @@ static void bridgeMove(cPlayer* pl)
             if (Key.trg & KEY_PUSH) {
                 pWork->hang_count++;
             }
-            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (model->motion.seq_frame > 9.7f && model->motion.seq_frame < 10.3f) {
             SndCall(1, 0x10, &pPL->pos, 0, 0, NULL);
@@ -1145,7 +1145,7 @@ static void bridgeMove(cPlayer* pl)
         if (Key.trg & KEY_PUSH) {
             pWork->hang_count++;
         }
-        ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         MotionMove(pl, NULL);
         pWork->hang_time++;
         if (pWork->hang_time > 90) {

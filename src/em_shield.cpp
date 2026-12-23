@@ -12,7 +12,7 @@
 #include "sub.h"
 #include "vu0math.h"
 
-/* The shield falls as three points that keep their distances. */
+/* While it falls the shield is three points that keep their distances from each other. */
 struct EM_SHIELD_POINT {
     Vec pos;                         /* 0x00 */
     Vec old_pos;                     /* 0x10 */
@@ -31,6 +31,9 @@ static void r1_parent(cEmShield* em);
 static void r1_fall(cEmShield* em);
 
 static void (*shield_r0_tbl[4])(cEmShield*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_GROUND, R1_LOST, R1_PARENT, R1_FALL };
+
 static void (*shield_r1_tbl[6])(cEmShield*) = { r1_stand, r1_ground, r1_lost, r1_parent, r1_fall };
 
 cEmShield* SetShield(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
@@ -64,10 +67,10 @@ cEmShield* SetShield(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     em->max_hp = em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.off();
     em->be_flag &= ~0x10;
     wk->flag = 0;
@@ -115,7 +118,7 @@ cEmShield* SetShield(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     wk->est_pos.y = 0.0f;
     wk->est_pos.z = 0.0f;
     wk->esp_no = 0x32;
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
     r0_move(em);
     return em;
 }
@@ -192,7 +195,7 @@ static void checkDamage(cEmShield* em)
                 }
                 em->hp = 0;
                 em->r_no[0] = 1;
-                em->r_no[1] = 2;
+                em->r_no[1] = R1_LOST;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
             }
@@ -220,7 +223,7 @@ static void checkDamage(cEmShield* em)
                 }
                 em->hp = 0;
                 em->r_no[0] = 1;
-                em->r_no[1] = 2;
+                em->r_no[1] = R1_LOST;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
             } else {
@@ -257,7 +260,7 @@ static void checkDamage(cEmShield* em)
         EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
         em->hp = 0;
         em->r_no[0] = 1;
-        em->r_no[1] = 2;
+        em->r_no[1] = R1_LOST;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
         if (wk->parent) {
@@ -277,7 +280,7 @@ static void checkDamage(cEmShield* em)
             EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
             em->hp = 0;
             em->r_no[0] = 1;
-            em->r_no[1] = 2;
+            em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             if (wk->parent) {
@@ -312,45 +315,45 @@ static void checkDamage(cEmShield* em)
 void cEmShield::move()
 {
     cEmShield* em = this;
-    EM_SHIELD_WORK* p = &wk;
+    EM_SHIELD_WORK* w = &wk;
 
     checkDamage(this);
     shield_r0_tbl[r_no[0]](this);
     if (!isAlive()) {
         return;
     }
-    if (p->parent) {
-        alpha = p->parent->alpha;
-        alpha2 = p->parent->alpha2;
-        if (p->parent->be_flag & 2) {
+    if (w->parent) {
+        alpha = w->parent->alpha;
+        alpha2 = w->parent->alpha2;
+        if (w->parent->be_flag & 2) {
             em->be_flag |= 2;
         } else {
             em->be_flag &= ~2;
         }
     }
-    if (p->flag & 2) {
+    if (w->flag & 2) {
         em->be_flag &= ~2;
     }
-    if ((em->be_flag & 2) && p->est_id != 0xFF && p->est_no != 0xFF && p->est_timer != 0) {
-        p->est_timer--;
-        if (p->est_timer == 0) {
+    if ((em->be_flag & 2) && w->est_id != 0xFF && w->est_no != 0xFF && w->est_timer != 0) {
+        w->est_timer--;
+        if (w->est_timer == 0) {
             Vec est_pos;
-            PSMTXMultVec(em->getPartsPtr(p->est_parts)->mat, &p->est_pos, &est_pos);
-            EstSet(NULL, 0xFFFFFFFF, &est_pos, NULL, p->est_id, p->est_no, 0, 0, NULL, NULL);
-            p->est_timer = p->est_time;
+            PSMTXMultVec(em->getPartsPtr(w->est_parts)->mat, &w->est_pos, &est_pos);
+            EstSet(NULL, 0xFFFFFFFF, &est_pos, NULL, w->est_id, w->est_no, 0, 0, NULL, NULL);
+            w->est_timer = w->est_time;
         }
     }
-    if (p->parent && p->parent->hp <= 0) {
+    if (w->parent && w->parent->hp <= 0) {
         hp = 0;
     }
-    if (p->parent && !p->parent->isAlive()) {
+    if (w->parent && !w->parent->isAlive()) {
         EmMgr.destroy(this);
     }
 }
 
 static void r0_init(cEmShield* em)
 {
-    em->setRno(1, 0, 0, 0);
+    em->setRno(1, R1_STAND, 0, 0);
 }
 
 static void r0_move(cEmShield* em)
@@ -379,7 +382,7 @@ static void r1_ground(cEmShield* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         wk->timer = 90;
         em->r_no[2]++;
     case 1:
@@ -388,7 +391,7 @@ static void r1_ground(cEmShield* em)
             if (em->alpha <= 0.0f) {
                 em->alpha = 0.0f;
                 em->r_no[0] = 1;
-                em->r_no[1] = 2;
+                em->r_no[1] = R1_LOST;
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
                 break;
@@ -399,7 +402,7 @@ static void r1_ground(cEmShield* em)
         GetScreenPos(em->pos, &screen);
         if (screen.z > 1.0f) {
             em->r_no[0] = 1;
-            em->r_no[1] = 2;
+            em->r_no[1] = R1_LOST;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
@@ -421,7 +424,7 @@ static void r1_lost(cEmShield* em)
         em->be_flag &= ~2;
         em->be_flag &= ~0x20;
         em->hp = 0;
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         EffectEspDelete(0, wk->esp_no, em, NULL);
         EffectEspgenDelete(0, wk->esp_no, em);
         EffectEfmDelete(0, wk->esp_no, em);
@@ -431,7 +434,7 @@ static void r1_lost(cEmShield* em)
     }
 }
 
-/* It moves with a part of its parent. */
+/* It moves with a part of the enemy who holds it. */
 static void r1_parent(cEmShield* em)
 {
     EM_SHIELD_WORK* wk = &em->wk;
@@ -463,6 +466,7 @@ static void r1_parent(cEmShield* em)
     }
 }
 
+/* Moves the three points, and lays the shield through them. */
 static void r1_fall(cEmShield* em)
 {
     EM_SHIELD_WORK* wk = &em->wk;
@@ -483,7 +487,7 @@ static void r1_fall(cEmShield* em)
     float length;
 
     em->hp = 0;
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     float ground = EatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0) + 80.0f;
     for (i = 0; i < 3; i++) {
         p = &point[i];
@@ -602,7 +606,7 @@ static void r1_fall(cEmShield* em)
         em->pos.y = em->mat[3][1];
         em->pos.z = em->mat[3][2];
         Matrix2AxisAngle(em->mat, em->ang);
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_GROUND, 0, 0);
     }
     em->partsWorldCalc();
     if (wk->in_water == 0) {
@@ -617,26 +621,26 @@ static void r1_fall(cEmShield* em)
     }
 }
 
-void cEmShield::setParent(cEm* em, u32 parts_no, u32 scale)
+void cEmShield::setParent(cEm* parent, u32 parts_no, u32 scale)
 {
-    EM_SHIELD_WORK* p = &wk;
+    EM_SHIELD_WORK* w = &wk;
 
-    p->parent = em;
-    p->parent_parts = parts_no;
+    w->parent = parent;
+    w->parent_parts = parts_no;
     if (scale) {
-        p->flag |= 1;
+        w->flag |= 1;
     } else {
-        p->flag &= ~1;
+        w->flag &= ~1;
     }
     r_no[0] = 1;
-    r_no[1] = 3;
+    r_no[1] = R1_PARENT;
     r_no[2] = 0;
     r_no[3] = 0;
 }
 
 void cEmShield::setFall(tagVec* speed, float gravity)
 {
-    EM_SHIELD_WORK* p = &wk;
+    EM_SHIELD_WORK* w = &wk;
     Mtx mat;
     Vec v;
 
@@ -646,41 +650,41 @@ void cEmShield::setFall(tagVec* speed, float gravity)
             switch (i) {
             case 0:
             default:
-                p->speed[i].x = speed->x;
-                p->speed[i].y = speed->y;
-                p->speed[i].z = speed->z;
+                w->speed[i].x = speed->x;
+                w->speed[i].y = speed->y;
+                w->speed[i].z = speed->z;
                 break;
             case 1:
                 PSMTXRotRad(mat, 'y', GetDirY(speed) + PI / 2);
                 PSMTXMultVec(mat, speed, &v);
-                p->speed[i].x = v.x;
-                p->speed[i].y = v.y;
-                p->speed[i].z = v.z;
+                w->speed[i].x = v.x;
+                w->speed[i].y = v.y;
+                w->speed[i].z = v.z;
                 break;
             case 2:
                 PSMTXRotRad(mat, 'y', GetDirY(speed) - PI / 2);
                 PSMTXMultVec(mat, speed, &v);
-                p->speed[i].x = v.x;
-                p->speed[i].y = v.y;
-                p->speed[i].z = v.z;
+                w->speed[i].x = v.x;
+                w->speed[i].y = v.y;
+                w->speed[i].z = v.z;
                 break;
             }
         } else {
-            p->speed[i].x = fRand1_1() * 20.0f;
-            p->speed[i].y = fRand1_1() * 20.0f;
-            p->speed[i].z = fRand1_1() * 20.0f;
+            w->speed[i].x = fRand1_1() * 20.0f;
+            w->speed[i].y = fRand1_1() * 20.0f;
+            w->speed[i].z = fRand1_1() * 20.0f;
         }
     }
-    p->old_parent = p->parent;
-    p->parent = NULL;
+    w->old_parent = w->parent;
+    w->parent = NULL;
     hp = 0;
-    p->gravity = gravity;
+    w->gravity = gravity;
     pos.x = this->mat[3][0];
     pos.y = this->mat[3][1];
     pos.z = this->mat[3][2];
     Matrix2AxisAngle(this->mat, ang);
     r_no[0] = 1;
-    r_no[1] = 4;
+    r_no[1] = R1_FALL;
     r_no[2] = 0;
     r_no[3] = 0;
 }

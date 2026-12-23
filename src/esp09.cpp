@@ -5,7 +5,6 @@
 #include "eff_sys.h"
 #include "esp_sub.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light.h"
 #include "main_sub.h"
 #include "math.h"

@@ -335,7 +335,6 @@ void CameraControl::CoreDataRead(u8* data)
     pG->core_camera = calcAddr(data);
 }
 
-
 static inline f32 distanceXZ(Vec b, Vec a)
 {
     b.y = 0.0f;
@@ -1000,7 +999,6 @@ void CameraControl::Check()
     }
 }
 
-
 void CameraControl::Move()
 {
     if (STA_CK(STATUS_FLAG_0D) || !(field_0x28 & 1)) {
@@ -1149,7 +1147,6 @@ void CameraInterpolation::move(CAMERA_POINT& to)
         point = to;
     }
 }
-
 
 /* Is the camera too near to the head of the player? Then it goes to the side. */
 static int keepOffHead(Mtx m, Vec* pos)
@@ -1721,7 +1718,6 @@ void CameraControl::r0_Free()
         break;
     }
 }
-
 
 void CamCtrlShoulderSetSearchFrame(int frame)
 {

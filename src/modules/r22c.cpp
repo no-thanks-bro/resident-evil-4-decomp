@@ -2075,7 +2075,7 @@ static void effectTask4()
     SceSleep(60);
     SceSleep(9);
     if (pWork->state == RANGE_PLAY) {
-        cObj* obj = ObjMgr.create(2);
+        cObj* obj = ObjMgr.create(cObjMgr::ID_SCR);
 
         obj->setPos(-3951.0f, 9000.0f, -25337.0f);
         obj->modelInit(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32));
@@ -2193,10 +2193,10 @@ static void ashleyTask()
     if (pSUB) {
         SubCharCtrl((SCC_MODE)7, 1);
         setPosAng(pSUB, -1600.0f, 0.0f, -270.0f, 3.0f);
-        pSUB->atari_info.setPriority((cAtariInfo::PRIORITY)1);
+        pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_1);
         for (;;) {
             pSUB->setPos(-1600.0f, 0.0f, -270.0f);
-            pSUB->atari_info.setPriority((cAtariInfo::PRIORITY)1);
+            pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_1);
             SceSleep(1);
         }
     }

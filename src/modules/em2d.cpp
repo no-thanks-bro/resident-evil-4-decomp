@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "new.h"
 #include "flag.h"
 #include "global.h"
@@ -1034,7 +1033,7 @@ static void Em2d_R0_Init(cEm2d* em)
     em->target.x = 0.0f;
     em->target.y = 0.0f;
     em->target.z = 0.0f;
-    EspDataLoad(DataAdr(em->motion_data, 4), 0x25, (ESP_DATALOAD_FLG)0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x25, ESP_DATALOAD_FLG_0);
     EffEm2d_setTexRender(em);
     wk->blend_ratio = 0;
     em->model_info->setBlendRatio(0);
@@ -1996,7 +1995,7 @@ static void Em2d_R1_0B(cEm2d* em)
         em->r_no[2]++;
     case 5:
         if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             wk->far_atk_wait = (u8)(Rnd() % 150) + 150;
             wk->atk_wait = 100;
             if (pG->rank >= 2) {
@@ -2263,7 +2262,7 @@ static void Em2d_R1_0C(cEm2d* em)
             wk->timer--;
             EmCatchMotionMove(em, 0.3f, 0.2f);
         } else if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
             if (em->pos.y < floor + 500.0f) {
                 em->pos.y = floor;
@@ -2310,7 +2309,7 @@ static void Em2d_R1_0C(cEm2d* em)
             }
         }
         if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             wk->far_atk_wait = (u8)(Rnd() % 150) + 150;
             wk->atk_wait = 100;
             if (pG->rank >= 2) {
@@ -2454,7 +2453,7 @@ static void Em2dKickBtnSet(cEm2d* em, u32 no)
     if (ABSF(em->pos.y - pPL->pos.y) > 700.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em2dActKick, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+    ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em2dActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Em2dActKick(cEm* em)
@@ -3970,7 +3969,7 @@ static void Em2d_R1_25(cEm2d* em)
             wk->timer--;
             EmCatchMotionMove(em, 0.3f, 0.2f);
         } else if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             wk->atk_wait = 30;
             Em2dFlyMove(em);
         }
@@ -4031,7 +4030,7 @@ static void Em2d_R1_26(cEm2d* em)
         }
         MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
         if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             em->r_no[0] = 1;
             em->r_no[1] = 0x1E;
             em->r_no[2] = 0;
@@ -4044,7 +4043,7 @@ static void Em2d_R1_26(cEm2d* em)
         em->r_no[2]++;
     case 5:
         if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             wk->far_atk_wait = (u8)(Rnd() % 150) + 150;
             wk->atk_wait = 75;
             em->r_no[0] = 1;
@@ -4096,7 +4095,7 @@ static void Em2d_R1_26(cEm2d* em)
         }
         MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
         if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             em->r_no[0] = 1;
             em->r_no[1] = 0x1E;
             em->r_no[2] = 0;
@@ -4115,7 +4114,7 @@ static void Em2d_R1_26(cEm2d* em)
         }
         MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
         if (MotionMove(em, NULL)) {
-            em->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            em->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             em->r_no[0] = 1;
             em->r_no[1] = 0x1E;
             em->r_no[2] = 0;

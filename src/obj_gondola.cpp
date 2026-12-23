@@ -38,7 +38,7 @@ static CAMERA Gondola_cam;
 
 cObjGondola* SetGondola(u32 model, u32 tpl, Vec* pos, Vec* ang)
 {
-    cObjGondola* obj = (cObjGondola*)ObjMgr.create(0x35);
+    cObjGondola* obj = (cObjGondola*)ObjMgr.create(cObjMgr::ID_GONDOLA);
     if (obj == NULL) {
         return NULL;
     }

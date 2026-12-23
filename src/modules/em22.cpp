@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "global.h"
 #include "vu0math.h"
 #include "em22.h"

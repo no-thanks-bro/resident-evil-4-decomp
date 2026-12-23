@@ -782,7 +782,7 @@ static void startEvent()
 
 static void eventFunc(Event* evt)
 {
-    if (evt->func_no == 1 && evt->cut == 0) {
+    if (evt->func_no == EVT_FUNC_MOVE && evt->cut == 0) {
         if (evt->frame == 0) {
             FadeOut(2, 0);
         }

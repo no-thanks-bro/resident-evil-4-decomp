@@ -292,7 +292,7 @@ static void gateEnd(int down)
         pWork->gate_hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(200)->pos, &ang, 1);
         if (pWork->gate_hit) {
             pWork->gate_hit->atari_info.init(0.0f, 0.0f, 0.0f, 300.0f, 1500.0f, 1500.0f, 1500.0f, 0, 2, 0);
-            pWork->gate_hit->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+            pWork->gate_hit->atari_info.setPriority(cAtariInfo::PRIORITY_3);
             pWork->gate_hit->atari_info.offSca();
         }
         SceAtSetEnable(0x1B, true);
@@ -791,7 +791,6 @@ static void itemTask()
     SceExit();
 }
 
-
 /* When the third enemy of the group sees the player, the two others know it too. */
 static void foundTask()
 {
@@ -1074,7 +1073,7 @@ static void initAgain()
 {
     float width = DOOR_WIDTH;
 
-    EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, (ESP_DATALOAD_FLG)0);
+    EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, ESP_DATALOAD_FLG_0);
     SceAtSetEnable(0x1E, false);
     SceAtSetEnable(0x85, false);
     SceAtSetEnable(0x83, false);

@@ -5,7 +5,6 @@
 #include "model.h"
 #include "pad.h"
 #include "vu0math.h"
-#include "include_asm.h"
 
 /* How big the pieces are, and which cells of w * h they fill. */
 ITEM_PIECE_INFO piece_info[] = {

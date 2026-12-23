@@ -6,7 +6,6 @@
 #include "gx.h"
 #include "hermite.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "libvu0.h"
 #include "light.h"

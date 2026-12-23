@@ -13,21 +13,26 @@
 #define IK_ON 0x4           /* the first part of a limb */
 #define IK_LONG 0x10        /* the limb has one part more */
 #define IK_NO_FLOOR 0x200   /* the end may go below the floor */
+#define IK_HIGH_FLOOR 0x40  /* the floor is searched from far above the end */
+#define IK_OFF 0x80         /* the limb moves as the motion has it */
+#define IK_TO_FLOOR 0x400   /* the end is put on the floor when the limb is long enough */
 #define IK_TOE 0x100        /* a part behind the end is moved along */
 #define IK_TWIST 0x1000     /* the turn of the end is spread over the limb */
 #define IK_AXIS_X 0x2000
 #define IK_AXIS_Y 0x4000
 #define IK_AXIS_Z 0x8000
 
+/* MOTION_INFO::state */
+#define MOTION_NO_IK 0x1000000  /* the model has no limb to lead */
+#define MOTION_BLEND 0x80000000
+
 #define PARTS_CALC 0x10000000   /* the matrix is made already */
 #define PARTS_BLEND 0x80000000
-
-#define PI 3.1415927f
 
 inline void SetCalcFlag(cParts* p, MOTION_INFO* motion)
 {
     p->flag |= PARTS_CALC;
-    if (motion && (motion->state & 0x80000000)) {
+    if (motion && (motion->state & MOTION_BLEND)) {
         p->flag |= PARTS_BLEND;
     }
 }
@@ -35,7 +40,7 @@ inline void SetCalcFlag(cParts* p, MOTION_INFO* motion)
 /* Finds the limbs of a motion and measures them. */
 void IKInit(cModel* model, MOTION_INFO* motion)
 {
-    model->motion.state |= 0x1000000;
+    model->motion.state |= MOTION_NO_IK;
     for (cParts* p = model->parts; p; p = p->next_parts) {
         p->flag &= ~IK_ON;
         p->flag &= ~IK_TOE;
@@ -49,7 +54,7 @@ void IKInit(cModel* model, MOTION_INFO* motion)
             Mtx m;
             Vec d;
 
-            model->motion.state &= ~0x1000000;
+            model->motion.state &= ~MOTION_NO_IK;
             cParts* p = model->getPartsPtr(motion->track_kind[i]);
             cParts* mid = p->next_parts;
             cParts* end = mid->next_parts;
@@ -199,14 +204,14 @@ void InverseKinematics(cEm* em, int)
     Mtx inv;
     int i;
 
-    if (em->motion.state & 0x1000000) {
+    if (em->motion.state & MOTION_NO_IK) {
         return;
     }
     for (cParts* p = em->parts; p; p = p->next_parts) {
         if (!(p->flag & IK_ON)) {
             continue;
         }
-        if (p->flag & 0x80) {
+        if (p->flag & IK_OFF) {
             continue;
         }
         Vec pos;
@@ -223,7 +228,7 @@ void InverseKinematics(cEm* em, int)
                 f32 floor;
                 if (!(em->atari_info.flag & 0x100)) {
                     floor = pos.y - end->pos.y;
-                } else if (p->flag & 0x40) {
+                } else if (p->flag & IK_HIGH_FLOOR) {
                     floor = SatMgr.getFloor(&pos, NULL, 6000.0f, 100000.0f, 0);
                 } else {
                     floor = SatMgr.getFloor(&pos, NULL, 500.0f, 100000.0f, 0);
@@ -235,7 +240,7 @@ void InverseKinematics(cEm* em, int)
                     foot.z = pos.z;
                     f32 dist = GetDistance3(&p->world, &foot);
                     f32 length = p->ik.length + p->next_parts->ik.length;
-                    if (pos.y < floor + end->pos.y || ((p->flag & 0x400) && dist < length)) {
+                    if (pos.y < floor + end->pos.y || ((p->flag & IK_TO_FLOOR) && dist < length)) {
                         pos.y = floor + end->pos.y;
                     }
                 }

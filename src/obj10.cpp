@@ -16,7 +16,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 static int Obj10_Fall(cWepItem* obj);
 static int Obj10_WaterCk(cWepItem* obj);
@@ -284,7 +283,7 @@ static int Obj10_WaterCk(cWepItem* obj)
 
 cObj* SetObj10(u32 model, u32 tpl, tagVec* pos, tagVec* ang, tagVec* speed, float gravity, float radius, int time, u32 flag)
 {
-    cWepItem* obj = (cWepItem*)ObjMgr.createBack(10);
+    cWepItem* obj = (cWepItem*)ObjMgr.createBack(cObjMgr::ID_WEP_ITEM);
 
     if (obj == NULL) {
         return NULL;

@@ -6,11 +6,17 @@
 
 struct tagVec;
 
+/* EM_ITEM_WORK::status */
+enum { EM_ITEM_OK, EM_ITEM_FELL, EM_ITEM_BROKEN, EM_ITEM_HIT };
+
+/* EM_ITEM_WORK::rot_type */
+enum { EM_ITEM_ROT_NONE, EM_ITEM_ROT_SWING, EM_ITEM_ROT_KEEP };
+
 struct EM_ITEM_WORK {
     u32 flag;                        /* 0x00 */
     s32 time;                        /* 0x04 */
     u8 field_0x08[0x4];              /* 0x08 */
-    s32 status;                      /* 0x0C: 1 = fell to the floor, 2 = broken, 3 = was hit */
+    s32 status;                      /* 0x0C: EM_ITEM_... */
     cEm* parent;                     /* 0x10 */
     u32 parent_parts;                /* 0x14 */
     u32 parent_scale;                /* 0x18: 1 = takes the size of the parent too */
@@ -28,7 +34,7 @@ struct EM_ITEM_WORK {
     float max_x;                     /* 0x2D4 */
     float max_y;                     /* 0x2D8 */
     float max_z;                     /* 0x2DC */
-    u8 rot_type;                     /* 0x2E0 */
+    u8 rot_type;                     /* 0x2E0: EM_ITEM_ROT_... */
     u8 eff;                          /* 0x2E1 */
     u8 no;                           /* 0x2E2: number of its flag */
 };

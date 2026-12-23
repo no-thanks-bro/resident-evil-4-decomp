@@ -97,7 +97,7 @@ void Evt_R120S00_Func(Event* evt, u32)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SCF_ON(SCENARIO_FLAG_3B);
         break;
     }
@@ -125,7 +125,7 @@ void Evt_R120S01_Func(Event* evt, u32)
     case EVT_FUNC_END:
         SYS_ON(SYSTEM_FLAG_15);
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SCF_ON(SCENARIO_FLAG_3B);
         break;
     }
@@ -139,7 +139,7 @@ void Evt_R120S99_Func(Event* evt, u32)
     case EVT_FUNC_END:
         FadeOut(2, 0);
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SCF_ON(SCENARIO_FLAG_3B);
         break;
     }

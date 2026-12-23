@@ -13,7 +13,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 static int Obj01_Fall(cObj01* obj);
 
@@ -303,7 +302,7 @@ static int Obj01_Fall(cObj01* obj)
 
 cObj* SetObj01(u32 model, u32 tpl, tagVec* pos, tagVec* ang, tagVec* speed, float gravity, float radius, int time, u32 flag)
 {
-    cObj01* obj = (cObj01*)ObjMgr.create(1);
+    cObj01* obj = (cObj01*)ObjMgr.create(cObjMgr::ID_OBJ01);
 
     if (obj == NULL) {
         return NULL;

@@ -69,7 +69,7 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
     }
     wk->eff = 0xFF;
     em->atari_info.init(0.0f, 750.0f, 0.0f, 300.0f, 300.0f, 300.0f, 750.0f, 1, 0x2000, 10);
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
     if (em->type != 1) {
         YarareInitCube(em, 0.0f, 0.0f, 0.0f, 330.0f, 1250.0f, 330.0f, 0, 1);
@@ -79,7 +79,7 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
     em->max_hp = em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 0x10);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
     wk->flag = 0;
@@ -91,10 +91,10 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
         em->hp = 0;
     }
     if (em->hp <= 0) {
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         em->setRno(1, 1, 0, 0);
     } else {
-        em->setStatus((EM_STATUS)5);
+        em->setStatus(EM_STATUS_5);
         em->setRno(1, 0, 0, 0);
     }
     setAt(em);
@@ -126,13 +126,13 @@ int SetR227Barrel(tagVec* pos, tagVec* ang)
     wk->eff = 0xFF;
     wk->esp_no = 0x48;
     em->atari_info.init(0.0f, 750.0f, 0.0f, 300.0f, 300.0f, 300.0f, 750.0f, 1, 0x2000, 10);
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
     YarareInit(em, -350.0f, 0.0f, 0.0f, 700.0f, 1250.0f, 1, 3);
     em->max_hp = em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 4000.0f, 4000.0f, 4000.0f }, 0x10);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
     wk->flag = 0;
@@ -445,7 +445,7 @@ static void r1_broken(cEmBarrel* em)
         em->hp = 0;
         em->be_flag &= ~2;
         em->atari_info.flag &= ~0x200;
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         wk->timer = 10;
         em->r_no[2]++;
     case 1:

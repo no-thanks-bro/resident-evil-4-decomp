@@ -31,7 +31,7 @@ void cAtariInfo::init(float x, float y, float z, float r, float d, float f, floa
     flag |= 1;
 }
 
-/* A new size, reached in some frames. Less than 0: from 100 on. */
+/* A new size, reached in time frames. time < 0: it grows from 100 to it in -time frames. */
 void cAtariInfo::set(float r, float d, int time)
 {
     if (time < 0) {
@@ -51,7 +51,7 @@ void cAtariInfo::set(float r, float d, int time)
     aim_time = time;
 }
 
-/* Where it is now, and where it was in the last frame */
+/* Where its middle is now, and where it was in the last frame. */
 void cAtariInfo::getSpeedVector(cModel* model, tagVec* old_pos, tagVec* pos)
 {
     Vec v;

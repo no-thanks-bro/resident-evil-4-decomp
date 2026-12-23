@@ -1607,7 +1607,7 @@ void Em35_R1_04(cEm35* em)
             break;
         }
         if ((em->motion.seq_flag & 4) && wk->pl_ang < RAD(90.0f) && em->pl_dist < 25000000.0f) {
-            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (em->motion.seq_flag & 1) {
             if (em->r_no[3] == 0) {
@@ -1726,13 +1726,13 @@ void Em35_R1_06(cEm35* em)
             wk->work1 = 1;
         }
         if ((em->motion.seq_flag & 4) && wk->pl_ang < RAD(90.0f) && em->pl_dist < 25000000.0f) {
-            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if ((em->motion.seq_flag & 0x10) && !wk->atk_hit && wk->pl_ang < RAD(90.0f) && em->pl_dist < 25000000.0f) {
             if (wk->work1) {
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 2, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 2, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
@@ -2074,7 +2074,7 @@ void Em35_R1_05(cEm35* em)
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if ((em->motion.seq_flag & 4) && wk->pl_ang < RAD(90.0f) && em->pl_dist < 64000000.0f) {
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (em->motion.seq_flag & 0x20) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x12, 0, 0, em, NULL);
@@ -2301,7 +2301,7 @@ void Em35_R1_09(cEm35* em)
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
         if (em->motion.seq_flag & 4) {
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (MotionMove(em, NULL)) {
             GameAddPoint(LVADD_11);
@@ -2845,7 +2845,7 @@ void Em35_R1_10(cEm35* em)
             }
         }
         if ((em->motion.seq_flag & 4) && wk->pl_ang < RAD(90.0f) && em->pl_dist < 25000000.0f) {
-            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }
@@ -3129,7 +3129,7 @@ void Em35_R1_1A(cEm35* em)
             Em35AtkHitCk(em, 8, 0x2F);
         }
         if ((em->motion.seq_flag & 4) && em->pl_dist < 9000000.0f) {
-            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }

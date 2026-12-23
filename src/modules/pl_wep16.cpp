@@ -20,7 +20,7 @@ public:
 
 void Wep16_init(cPlayer* pl)
 {
-    cObjKnife* obj = (cObjKnife*)ObjMgr.createBack(0x24);
+    cObjKnife* obj = (cObjKnife*)ObjMgr.createBack(cObjMgr::ID_KNIFE);
 
     obj->init();
     pl->wep->obj = obj;
@@ -86,7 +86,7 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep16_init;
     WeaponMoveFunc = PlKnifeMove;
-    ObjInitFunc[0x24] = ObjKnife_init;
+    ObjInitFunc[cObjMgr::ID_KNIFE] = ObjKnife_init;
 }
 
 extern "C" void _epilog()

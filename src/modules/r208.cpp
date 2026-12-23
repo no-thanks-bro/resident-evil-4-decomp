@@ -1184,7 +1184,7 @@ static void handleTask()
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->handle->motionPause();

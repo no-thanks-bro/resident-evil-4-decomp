@@ -188,7 +188,7 @@ void Evt_R329S00_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(0);
         break;
     }

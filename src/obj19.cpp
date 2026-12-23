@@ -14,7 +14,7 @@ void cItemObj::move()
 
 cItemObj* setItemObj(u32 model, u32 tpl, const tagVec& pos, const tagVec& ang)
 {
-    cObj* obj = ObjMgr.create(0x19);
+    cObj* obj = ObjMgr.create(cObjMgr::ID_ITEM);
 
     if (obj && obj->modelInit(model, tpl)) {
         obj->be_flag |= 0x4000;

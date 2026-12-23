@@ -600,14 +600,14 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep17_init;
     WeaponMoveFunc = Wep17_move;
-    ObjInitFunc[0x27] = ObjMauser_init;
-    ObjInitFunc[0x34] = ObjVp70_init;
+    ObjInitFunc[cObjMgr::ID_MAUSER] = ObjMauser_init;
+    ObjInitFunc[cObjMgr::ID_VP70] = ObjVp70_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x27] = NULL;
-    ObjInitFunc[0x34] = NULL;
+    ObjInitFunc[cObjMgr::ID_MAUSER] = NULL;
+    ObjInitFunc[cObjMgr::ID_VP70] = NULL;
 }
 
 extern "C" void _unresolved()

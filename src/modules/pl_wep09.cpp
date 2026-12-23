@@ -21,7 +21,7 @@ void Wep09_init(cPlayer* pl)
 
 static cObjWep* Wep09_createObj(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x28);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_SNIPER);
 
     obj->init(pl);
     return obj;
@@ -31,12 +31,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep09_init;
     WeaponMoveFunc = PlRifleMove;
-    ObjInitFunc[0x28] = ObjSniper_init;
+    ObjInitFunc[cObjMgr::ID_SNIPER] = ObjSniper_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x28] = NULL;
+    ObjInitFunc[cObjMgr::ID_SNIPER] = NULL;
 }
 
 extern "C" void _unresolved()

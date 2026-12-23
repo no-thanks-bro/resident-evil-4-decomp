@@ -1,6 +1,5 @@
 #include "id_tex.h"
 #include "id_sys.h"
-#include "include_asm.h"
 #include "ps2global.h"
 #include "libdma.h"
 #include "libgraph.h"

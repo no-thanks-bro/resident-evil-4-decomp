@@ -7,7 +7,6 @@
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "item.h"
 #include "libc.h"
 #include "light.h"

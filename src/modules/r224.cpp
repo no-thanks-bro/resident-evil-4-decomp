@@ -1,5 +1,4 @@
 #include "flag_rsf.h"
-#include "include_asm.h"
 #include "act_btn.h"
 #include "atari.h"
 #include "cam_ctrl.h"
@@ -80,7 +79,7 @@ void R224Init()
     pWork->pulley->motionSet(DataAdr(pG->room_data, 35), 10, 0, 1, 0);
     pWork->pulley->motion.seq_speed = 0.0f;
     pWork->pulley->setAddColor(60, 80, 100);
-    pWork->lid_wall = ObjMgr.create(2);
+    pWork->lid_wall = ObjMgr.create(cObjMgr::ID_SCR);
     pWork->lid_wall->pos.x = -4413.0f;
     pWork->lid_wall->pos.y = 0.0f;
     pWork->lid_wall->pos.z = -543.0f;
@@ -617,7 +616,7 @@ static void bgmTask()
             if (em->id != 0x2B) {
                 continue;
             }
-            if (em->checkStatus((EM_STATUS)5) && em->hp > 0 && em->isAlive()) {
+            if (em->checkStatus(EM_STATUS_5) && em->hp > 0 && em->isAlive()) {
                 found = 1;
             }
         }

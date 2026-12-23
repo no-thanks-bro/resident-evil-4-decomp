@@ -115,9 +115,9 @@ cEmSwitch* SetEmSwitch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 0x10);
     em->atari_info.init(0.0f, 0.0f, -700.0f, 350.0f, 700.0f, 700.0f, 2000.0f);
     em->atari_info.flag &= ~0x300;
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     YarareInitCube(em, 0.0f, -300.0f, 0.0f, 250.0f, 600.0f, 200.0f, 0, 1);
     em->hp = 0;
     em->max_hp = 1000;
@@ -373,10 +373,10 @@ static void checkAction(cEmSwitch* em)
         }
     }
     if (wk->status == 2) {
-        ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, (void*)openAct, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, (void*)openAct, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (wk->status == 1 && wk->mode != 1) {
-        ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, (void*)closeAct, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, (void*)closeAct, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 

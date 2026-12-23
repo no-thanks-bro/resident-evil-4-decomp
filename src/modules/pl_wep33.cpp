@@ -28,7 +28,7 @@ public:
 
 void Wep33_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x2B);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_SHOTGUN);
 
     if (obj != NULL) {
         pl->wep->obj = obj;
@@ -218,12 +218,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep33_init;
     WeaponMoveFunc = PlShotgunMove;
-    ObjInitFunc[0x2B] = ObjShotgun_init;
+    ObjInitFunc[cObjMgr::ID_SHOTGUN] = ObjShotgun_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x2B] = NULL;
+    ObjInitFunc[cObjMgr::ID_SHOTGUN] = NULL;
 }
 
 extern "C" void _unresolved()

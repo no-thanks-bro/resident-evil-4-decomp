@@ -89,7 +89,7 @@ void R118Init()
         if (!RSF_CK(pG->room_no, 0)) {
             SceExec(20, (void*)sceneTask, NULL, 0, (SCE_PRIORITY)2, NULL);
         }
-        EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, (ESP_DATALOAD_FLG)0);
+        EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, ESP_DATALOAD_FLG_0);
         pWork->em.setEm(0x78, -1, false, true, true);
         if (!RSF_CK(pG->room_no, 1)) {
             SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)ashleyTask, NULL, 1);

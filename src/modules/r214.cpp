@@ -729,7 +729,7 @@ static void catapultTask()
 
 void cCatapult214::move()
 {
-    if (!em.isActive() || !em.checkStatus((EM_STATUS)5)) {
+    if (!em.isActive() || !em.checkStatus(EM_STATUS_5)) {
         if (is_eff) {
             EffectEspgenDelete(0, rock->wk.esp_no, rock);
             EstSet(rock, 0xFFFFFFFF, NULL, NULL, 1, 7, 0, 0, rock, NULL);

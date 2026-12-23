@@ -19,7 +19,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 static void Gatling_Normal(cObjGatling* obj);
 static void Gatling_Break(cObjGatling* obj);
@@ -37,7 +36,7 @@ static ATK_INFO Gatling_atk = { 100.0f, 8, 600, 0, 10 };
 
 cObjGatling* SetObjGatling(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObjGatling* obj = (cObjGatling*)ObjMgr.create(0x15);
+    cObjGatling* obj = (cObjGatling*)ObjMgr.create(cObjMgr::ID_GATLING);
     OBJ15_WORK* wk = &obj->wk;
 
     if (obj == NULL) {

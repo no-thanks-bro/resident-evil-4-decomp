@@ -1211,7 +1211,7 @@ static void gateEnd()
 /* FAKE: two lines of the function below; only as a macro with a block of its own do they give the registers of the game */
 #define HIT_ATARI_SET(hit)                                          \
     do {                                                            \
-        (hit)->atari_info.setPriority((cAtariInfo::PRIORITY)3);     \
+        (hit)->atari_info.setPriority(cAtariInfo::PRIORITY_3);     \
         (hit)->atari_info.offSca();                                 \
     } while (0)
 
@@ -1706,7 +1706,7 @@ static void evtFunc(Event* evt, u32)
         SmdGetObjPtr(2)->be_flag |= 2;
         SmdGetObjPtr(3)->be_flag |= 2;
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SmdGetObjPtr(2)->be_flag |= 2;
         SmdGetObjPtr(3)->be_flag |= 2;
         break;

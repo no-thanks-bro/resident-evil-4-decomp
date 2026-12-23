@@ -34,7 +34,7 @@ static Vec Obj08_box[8] = {
 
 cObj* SetObj08(cEm* em, u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 type, ATK_INFO* atk)
 {
-    cObj08* obj = (cObj08*)ObjMgr.create(8);
+    cObj08* obj = (cObj08*)ObjMgr.create(cObjMgr::ID_OBJ08);
 
     if (obj == NULL) {
         return NULL;

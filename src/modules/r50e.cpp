@@ -460,7 +460,7 @@ static void evtR60es00(Event* evt, u32 arg)
     case EVT_FUNC_MOVE:
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RSF_ON(pG->room_no, 2);
         break;
     }

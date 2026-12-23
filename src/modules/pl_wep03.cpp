@@ -16,7 +16,7 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep03_init;
     WeaponMoveFunc = Wep03_move;
-    ObjInitFunc[0x27] = ObjMauser_init;
+    ObjInitFunc[cObjMgr::ID_MAUSER] = ObjMauser_init;
 }
 
 extern "C" void _epilog()

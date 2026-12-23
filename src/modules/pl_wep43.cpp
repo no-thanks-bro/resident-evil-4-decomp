@@ -8,7 +8,7 @@
 
 void Wep43_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x21);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_RUGER);
 
     if (obj != NULL) {
         pl->wep->obj = obj;
@@ -22,12 +22,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep43_init;
     WeaponMoveFunc = PlHandgunMove;
-    ObjInitFunc[0x21] = ObjRuger_init;
+    ObjInitFunc[cObjMgr::ID_RUGER] = ObjRuger_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x21] = NULL;
+    ObjInitFunc[cObjMgr::ID_RUGER] = NULL;
 }
 
 extern "C" void _unresolved()

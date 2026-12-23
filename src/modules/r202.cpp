@@ -199,7 +199,7 @@ void R202Init()
             }
         }
     }
-    pWork->tower = ObjMgr.create(2);
+    pWork->tower = ObjMgr.create(cObjMgr::ID_SCR);
     pWork->tower->pos.x = 20221.0f;
     pWork->tower->pos.y = 0.0f;
     pWork->tower->pos.z = -26500.0f;
@@ -595,7 +595,7 @@ static void handleTask()
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->handle->motionPause();
@@ -638,7 +638,7 @@ static void setTower(int broken)
 /* Waits until the rock has hit the tower. */
 static void towerTask(cEmRock* rock)
 {
-    while (rock->checkStatus((EM_STATUS)5) == true) {
+    while (rock->checkStatus(EM_STATUS_5) == true) {
         SceSleep(1);
     }
     setTower(1);
@@ -830,7 +830,7 @@ static void setNextCatapult()
 
 void cCatapult::move()
 {
-    if (!em.isActive() || !em.checkStatus((EM_STATUS)5) || em.getHp() <= 0) {
+    if (!em.isActive() || !em.checkStatus(EM_STATUS_5) || em.getHp() <= 0) {
         if (is_eff) {
             EffectEspgenDelete(0, rock->wk.esp_no, rock);
             EstSet(rock, 0xFFFFFFFF, NULL, NULL, 1, 7, 0, 0, rock, NULL);
@@ -953,7 +953,7 @@ static void setRockTask(cCatapult* catapult)
             }
             SceSleep(1);
         }
-        if (catapult->em.checkStatus((EM_STATUS)5)) {
+        if (catapult->em.checkStatus(EM_STATUS_5)) {
             catapult->setRock();
             catapult->obj->parts->ang.x = 0.0f;
             for (u32 i = 0; i < 10; i++) {

@@ -926,7 +926,7 @@ static void jumpMove(cPlayer* pl)
     case 0:
         pPL->dmg_info.set(0, 0x80);
         pPL->atari_info.offSca();
-        pPL->atari_info.setPriority((cAtariInfo::PRIORITY)2);
+        pPL->atari_info.setPriority(cAtariInfo::PRIORITY_2);
         MotionSetCore(pPL, &pPL->motion, (void*)DataAdr(pG->room_data, 12), NULL, 0, 0x201, 0);
         pl->r_no[2]++;
         pl->r_no[3] = 0;
@@ -935,7 +935,7 @@ static void jumpMove(cPlayer* pl)
         if (MotionMove(pl, NULL) || pl->r_no[3] == 60) {
             pPL->dmg_info.clear();
             pPL->atari_info.onSca();
-            pPL->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+            pPL->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             EndPlDamage();
             pl->dmg_info.set(0, 30);
             RMF_ON(6);

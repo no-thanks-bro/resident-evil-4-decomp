@@ -32,7 +32,7 @@ cObjGon* SetObjGon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 no)
     int sat_type2[] = { 5, 6, 7, 8 };
     int eat_type[] = { 12, 11, 10, 13 };
     int sce_at_no[] = { 0x27, 0x28, 0x29, 0x2A };
-    cObjGon* obj = (cObjGon*)ObjMgr.create(0x40);
+    cObjGon* obj = (cObjGon*)ObjMgr.create(cObjMgr::ID_GON);
     OBJ_GON_WORK* wk = &obj->wk;
 
     if (obj == NULL) {

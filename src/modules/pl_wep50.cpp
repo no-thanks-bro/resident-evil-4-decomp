@@ -39,7 +39,7 @@ void Wep50_init(cPlayer* pl)
 
             u32* data = pG->wep_data;
             u32 eff = data[4];
-            EspDataLoad(eff + (u32)data, 0x53, (ESP_DATALOAD_FLG)1);
+            EspDataLoad(eff + (u32)data, 0x53, ESP_DATALOAD_FLG_1);
         }
     }
 }
@@ -302,7 +302,3 @@ extern "C" void _epilog()
 extern "C" void _unresolved()
 {
 }
-
-
-
-

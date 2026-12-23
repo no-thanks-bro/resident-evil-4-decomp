@@ -337,7 +337,7 @@ static void ropeTask()
     pl->beginAction();
     pPL->atari_info.offSca();
     pPL->atari_info.offOba();
-    pPL->atari_info.setPriority((cAtariInfo::PRIORITY)1);
+    pPL->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     pPL->dmg_info.set(0, 0x80);
     pl->be_flag &= ~0x10;
     pl->setRightHand(1);
@@ -370,7 +370,7 @@ static void ropeTask()
     pPL->dmg_info.clear();
     pPL->atari_info.onSca();
     pPL->atari_info.onOba();
-    pPL->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+    pPL->atari_info.setPriority(cAtariInfo::PRIORITY_0);
     pl->be_flag |= 0x10;
     pWork->rope->setNoSuspend(true);
     SceExit();

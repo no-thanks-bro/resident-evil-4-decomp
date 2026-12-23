@@ -58,6 +58,7 @@ int cEsp0c::SetFreeWork(cEspSeqTbl* tbl, u32*)
         ApplyMatrix(&parent->mat);
         parent = pEffParentWorld;
     }
+    /* the height: 1 = on the ground, 2 = on the water where there is some, else on the ground */
     switch (tbl->prm[2]) {
     case 0:
         break;
@@ -79,6 +80,7 @@ int cEsp0c::SetFreeWork(cEspSeqTbl* tbl, u32*)
     default:
         return 0;
     }
+    /* 1 = not inside of a building */
     switch (tbl->prm[3]) {
     case 0:
         break;

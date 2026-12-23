@@ -330,7 +330,7 @@ static void rockTask()
     cEmHit* em0 = NULL;
     cEmHit* em1 = NULL;
 
-    EspDataLoad(DataAdr(pG->room_data, 34), 0xCC, (ESP_DATALOAD_FLG)0);
+    EspDataLoad(DataAdr(pG->room_data, 34), 0xCC, ESP_DATALOAD_FLG_0);
     if (!EspGetEfmTplAddr(0x20, &tpl)) {
         SceExit();
     }

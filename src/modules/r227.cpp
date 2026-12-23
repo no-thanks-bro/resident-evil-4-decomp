@@ -876,7 +876,7 @@ static void evtFunc00(Event* evt, u32 arg)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
             RMF_ON(2);
         }

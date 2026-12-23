@@ -105,9 +105,9 @@ cEmWep* SetWeapon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
         em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
     }
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.off();
     em->be_flag &= ~0x10;
     wk->flag = 0;
@@ -194,7 +194,7 @@ static void checkDamage(cEmWep* em)
         || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
         return;
     }
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     em->hp = 0;
     switch (em->r_no[1]) {
     default:
@@ -382,7 +382,7 @@ static void r1_vanish(cEmWep* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         if (pG->room_no == 0x30F || pG->room_no == 0x334) {
             wk->timer = 1;
         } else {
@@ -428,7 +428,7 @@ static void r1_lost(cEmWep* em)
         em->be_flag &= ~2;
         em->be_flag &= ~0x20;
         em->hp = 0;
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         EffectEspDelete(0, wk->esp_no, em, NULL);
         EffectEspgenDelete(0, wk->esp_no, em);
         EffectEfmDelete(0, wk->esp_no, em);
@@ -472,7 +472,7 @@ static void r1_fall(cEmWep* em)
     float length;
 
     em->hp = 0;
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     float ground = EatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0) + 50.0f;
     for (i = 0; i < 3; i++) {
         p = &point[i];
@@ -814,7 +814,7 @@ static void r1_shot(cEmWep* em)
         wk->drop_timer = 60;
         wk->owner = NULL;
         em->hp = 0;
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         em->r_no[2]++;
     case 3:
         em->partsWorldCalc();
@@ -979,7 +979,7 @@ static void r1_shotArrow(cEmWep* em)
         break;
     case 2:
         wk->owner = NULL;
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         wk->bomb_timer = 63;
         wk->count = 15;
         wk->timer = 0;
@@ -1431,7 +1431,7 @@ static void r1_grenadeThrow(cEmWep* em)
         return;
     }
     if (wk->bomb_timer < 25 && em->pl_dist < 36000000.0f && wk->avoid == 0) {
-        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)pushAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)pushAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
     }
     wk->speed.y -= 15.0f;
     PSVECAdd(&em->pos, &wk->speed, &em->pos);

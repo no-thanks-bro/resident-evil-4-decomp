@@ -11,7 +11,6 @@
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "item.h"
 #include "libc.h"
 #include "light.h"
@@ -909,7 +908,7 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
             SceSleep(1);
         }
 
-        wk->ope_obj = ObjMgr.createBack(11);
+        wk->ope_obj = ObjMgr.createBack(cObjMgr::ID_WEP);
         if (!wk->ope_obj->modelInit(PlData(119), PlData(120))) {
             ObjMgr.destroy(wk->ope_obj);
             return;

@@ -9,7 +9,36 @@ struct tagVec;
 
 enum CHAPTER_NO { CHAPTER_NO_0 };
 
-enum OpenBoxType { OpenBoxType_0 };
+/* How something opens: a door around y, a lid or its first part around x or z, or it slides or falls.
+   DOORS: two doors, one to each side; WIDE: 160 instead of 110 degrees; LID90: 90 instead of 97 degrees. */
+enum OpenBoxType {
+    OPEN_BOX_DOORS,
+    OPEN_BOX_DOOR_Y_MINUS,
+    OPEN_BOX_DOOR_Y_PLUS,
+    OPEN_BOX_LID_X_PLUS,
+    OPEN_BOX_LID_X_MINUS,
+    OPEN_BOX_LID_Z_PLUS,
+    OPEN_BOX_LID_Z_MINUS,
+    OPEN_BOX_PARTS_X_PLUS,
+    OPEN_BOX_PARTS_X_MINUS,
+    OPEN_BOX_PARTS_Z_PLUS,
+    OPEN_BOX_PARTS_Z_MINUS,
+    OPEN_BOX_LID90_X_PLUS,
+    OPEN_BOX_LID90_X_MINUS,
+    OPEN_BOX_LID90_Z_PLUS,
+    OPEN_BOX_LID90_Z_MINUS,
+    OPEN_BOX_SLIDE_X_PLUS,
+    OPEN_BOX_SLIDE_X_MINUS,
+    OPEN_BOX_SLIDE_Z_PLUS,
+    OPEN_BOX_SLIDE_Z_MINUS,
+    OPEN_BOX_DOOR_Y_MINUS_2,
+    OPEN_BOX_DOOR_Y_PLUS_2,
+    OPEN_BOX_FALL_TILT,
+    OPEN_BOX_FALL,
+    OPEN_BOX_DOORS_WIDE,
+    OPEN_BOX_DOOR_WIDE_Y_MINUS,
+    OPEN_BOX_DOOR_WIDE_Y_PLUS
+};
 
 enum SAVE_FREE_WORK { SAVE_FREE_WORK_0 };
 

@@ -20,7 +20,6 @@
 #include "vu0math.h"
 #include "weapon.h"
 
-
 /* How far the explosion reaches. */
 static f32 bomb_range = 8000.0f;
 

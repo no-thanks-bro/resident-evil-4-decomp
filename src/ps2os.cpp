@@ -10,7 +10,6 @@
 #include "ps2dvd.h"
 #include "ps2init.h"
 #include "sif.h"
-#include "include_asm.h"
 
 enum {
     HEAP_NUM = 13,

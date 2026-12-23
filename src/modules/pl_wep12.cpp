@@ -21,7 +21,7 @@ void Wep12_init(cPlayer* pl)
 
 static cObjWep* Wep12_createObj(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x25);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_TOMPSON);
 
     obj->init(pl);
     return obj;
@@ -31,12 +31,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep12_init;
     WeaponMoveFunc = PlMachineMove;
-    ObjInitFunc[0x25] = ObjTompson_init;
+    ObjInitFunc[cObjMgr::ID_TOMPSON] = ObjTompson_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x25] = NULL;
+    ObjInitFunc[cObjMgr::ID_TOMPSON] = NULL;
 }
 
 extern "C" void _unresolved()

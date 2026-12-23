@@ -3,7 +3,6 @@
 #include "esp_sub.h"
 #include "espgen01.h"
 #include "global.h"
-#include "include_asm.h"
 #include "main_sub.h"
 #include "math.h"
 #include "model.h"

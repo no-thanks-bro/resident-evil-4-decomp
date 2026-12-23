@@ -38,7 +38,6 @@ int HitCheckPoint4(Vec* p, Vec* area)
     return 1;
 }
 
-
 f32 GetXZAngle(const Vec* from, const Vec* to)
 {
     return LIMIT_ANGLE(Vu0Atan2f(to->x - from->x, to->z - from->z));

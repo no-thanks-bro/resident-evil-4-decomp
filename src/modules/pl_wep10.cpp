@@ -8,7 +8,7 @@
 
 void Wep10_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x30);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_HK_SNIPER);
 
     if (obj == NULL) {
         pl->wep->obj = NULL;
@@ -24,12 +24,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep10_init;
     WeaponMoveFunc = PlRifleMove;
-    ObjInitFunc[0x30] = ObjHkSniper_init;
+    ObjInitFunc[cObjMgr::ID_HK_SNIPER] = ObjHkSniper_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x30] = NULL;
+    ObjInitFunc[cObjMgr::ID_HK_SNIPER] = NULL;
 }
 
 extern "C" void _unresolved()

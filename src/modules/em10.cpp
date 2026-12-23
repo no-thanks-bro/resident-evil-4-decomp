@@ -27925,38 +27925,38 @@ static void Em10ActBtnCk(cEm10* em)
     switch (pG->pl_type) {
     default:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 5:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)0x3D, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x3D, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)0x3C, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x3C, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 2:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)0x39, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x39, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)0x38, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x38, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 3:
         if (wk->flag & 0x40000000) {
-            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
             if (wk->parasite || wk->parasite_em || (wk->flag & 0x80)) {
-                ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActSuplex, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x3B, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x3B, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
     case 4:
-        ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em10ActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     }
 }
@@ -28254,9 +28254,9 @@ static void Em10ActBtnCk2(cEm10* em)
         return;
     }
     if (pG->pl_type == 4) {
-        ActBtn.set((ACTION_TYPE)0x3A, (SCE_PRIORITY)11, (void*)Em10ActKnife, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x3A, (SCE_PRIORITY)11, (void*)Em10ActKnife, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     } else {
-        ActBtn.set((ACTION_TYPE)0x2C, (SCE_PRIORITY)11, (void*)Em10ActKnife, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x2C, (SCE_PRIORITY)11, (void*)Em10ActKnife, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 
@@ -28599,7 +28599,7 @@ static void Em10ActBtnCk3(cEm10* em)
             }
         }
     }
-    ActBtn.set((ACTION_TYPE)0, (SCE_PRIORITY)2, (void*)Em10ActShop, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+    ActBtn.set((ACTION_TYPE)0, (SCE_PRIORITY)2, (void*)Em10ActShop, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 /* Opens the shop; the first time the merchant greets the player instead. */

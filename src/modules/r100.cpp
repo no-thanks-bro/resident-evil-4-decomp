@@ -958,7 +958,7 @@ void Evt_R100S40_Func(Event* evt, u32 no)
     case EVT_FUNC_MOVE:
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SCF_ON(SCENARIO_FLAG_3B);
         break;
     }

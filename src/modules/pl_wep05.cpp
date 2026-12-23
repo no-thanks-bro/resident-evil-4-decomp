@@ -8,7 +8,7 @@
 
 void Wep05_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x2E);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_CIVILIAN);
 
     if (IsValidAdr(obj)) {
         pl->wep->obj = obj;
@@ -22,12 +22,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep05_init;
     WeaponMoveFunc = PlHandgunMove;
-    ObjInitFunc[0x2E] = ObjCivilian_init;
+    ObjInitFunc[cObjMgr::ID_CIVILIAN] = ObjCivilian_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x2E] = NULL;
+    ObjInitFunc[cObjMgr::ID_CIVILIAN] = NULL;
 }
 
 extern "C" void _unresolved()

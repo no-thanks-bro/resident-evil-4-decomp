@@ -1260,7 +1260,6 @@ static void Em31_R1_07(cEm31* em)
     }
 }
 
-
 static void Em31_R1_08(cEm31* em)
 {
     EM31_WORK* wk = &em->wk;
@@ -1524,7 +1523,7 @@ static void Em31_R1_09(cEm31* em)
         }
         if (em->motion.seq_flag & 4 && wk->hit == 0 && wk->avoid == 0 && pl_pos.x > -2500.0f && pl_pos.x < 2500.0f && pl_pos.y > -500.0f &&
             pl_pos.y < 500.0f && pl_pos.z > 0.0f && pl_pos.z < 5000.0f) {
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em31ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em31ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }
@@ -3031,7 +3030,7 @@ static void Em31_R1_Dm_01(cEm31* em)
         wk->down_time--;
         height = ABSF(em->pos.y - pPL->pos.y);
         if (em->pl_dist < 7500.0f * 7500.0f && height < 100.0f) {
-            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)0xB, (void*)Em31ActClimb, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)0xB, (void*)Em31ActClimb, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 4:
@@ -3091,7 +3090,7 @@ static void Em31_R1_Dm_01(cEm31* em)
         wk->down_time--;
         height = ABSF(em->pos.y - pPL->pos.y);
         if (em->pl_dist < 7500.0f * 7500.0f && height < 100.0f) {
-            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)0xB, (void*)Em31ActClimb, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)0xB, (void*)Em31ActClimb, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }

@@ -44,7 +44,7 @@ void Wep49_init(cPlayer* pl)
 
 static cObjWep* TompsonAda_create(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x25);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_TOMPSON);
 
     obj->init(pl);
     return obj;
@@ -213,12 +213,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep49_init;
     WeaponMoveFunc = PlMachineMove;
-    ObjInitFunc[0x25] = ObjTompsonAda_init;
+    ObjInitFunc[cObjMgr::ID_TOMPSON] = ObjTompsonAda_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x25] = NULL;
+    ObjInitFunc[cObjMgr::ID_TOMPSON] = NULL;
 }
 
 extern "C" void _unresolved()

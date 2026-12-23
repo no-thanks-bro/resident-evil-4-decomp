@@ -273,7 +273,7 @@ void Evt_R30AS00_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         FadeIn(2, 0);
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RSF_ON(pG->room_no, 1);
         break;
     }

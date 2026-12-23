@@ -335,7 +335,6 @@ void EspTransType(cEsp* esp, u8 no, int type)
         }
     }
 
-
     float dist;
     if (esp->pos_type == ESP_POS_SCREEN) {
         dist = 2500.0f;
@@ -1882,7 +1881,6 @@ void EspTransMesh(cEsp* esp, int num_x, int num_y, _GXColor color, u16 tex)
             int line = y + (i & 1);
             int x = i >> 1;
 
-
             if ((mesh_on[line] >> x) & 1) {
                 scr = mesh_scr[line * num_x + x];
                 st = mesh_st[line * num_x + x];
@@ -2386,4 +2384,3 @@ void EspCommonTransVu1(cEsp* esp)
     AppendQuad(&esp->otw, DMA_CNT(0), 0, VIF_MSCAL(0x601));
     esp->otw.Close();
 }
-

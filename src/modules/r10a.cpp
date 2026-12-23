@@ -84,7 +84,7 @@ void R10aInit()
         ang.x = 0.0f;
         ang.y = 0.39f;
         ang.z = 0.0f;
-        EspDataLoad(DataAdr(pG->room_data, 46), 0xCC, (ESP_DATALOAD_FLG)0);
+        EspDataLoad(DataAdr(pG->room_data, 46), 0xCC, ESP_DATALOAD_FLG_0);
         if (!EspGetEfmTplAddr(0x20, &tpl)) {
             return;
         }

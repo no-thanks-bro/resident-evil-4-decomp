@@ -79,11 +79,11 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 4);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->be_flag &= ~0x1000000;
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.off();
     em->be_flag &= ~0x10;
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     wk->flag = 0;
     wk->normal.x = 0.0f;
     wk->normal.y = 1.0f;
@@ -170,7 +170,7 @@ static void checkDamage(cEmMine* em)
         || em->dmg_info.kind == 0x20) {
         return;
     }
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     em->hp = 0;
     em->setBomb();
 }
@@ -1037,7 +1037,7 @@ static void r1_fall(cEmMine* em)
     float length;
 
     em->hp = 0;
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     float ground = EatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0) + 50.0f;
     for (i = 0; i < 3; i++) {
         p = &point[i];

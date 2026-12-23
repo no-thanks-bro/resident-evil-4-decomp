@@ -1,6 +1,5 @@
 #include "new.h"
 #include "em_rock.h"
-#include "include_asm.h"
 #include "act_btn.h"
 #include "at_check.h"
 #include "atari.h"
@@ -120,11 +119,11 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
         em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 8);
     }
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
     cAtariInfo* atari = &em->atari_info;
-    atari->setPriority((cAtariInfo::PRIORITY)3);
+    atari->setPriority(cAtariInfo::PRIORITY_3);
     atari->flag &= ~0x100;
     em->be_flag &= ~0x10;
     wk->flag = 0;
@@ -184,7 +183,7 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     wk->sat = NULL;
     wk->eat = NULL;
     wk->esp_no = 0x4E;
-    em->setStatus((EM_STATUS)5);
+    em->setStatus(EM_STATUS_5);
     em->em_flag &= ~1;
     em->setRno(1, 0, 0, 0);
     r0_move(em);
@@ -275,7 +274,7 @@ static void r1_lost(cEmRock* em)
     case 0:
         em->hp = 0;
         em->be_flag &= ~2;
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         EffectEspgenDelete(0, wk->esp_no, em);
         em->r_no[2]++;
         wk->timer = 30;
@@ -836,10 +835,10 @@ static void r1_drop2(cEmRock* em)
                 switch (wk->button) {
                 case 0:
                 default:
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     break;
                 case 1:
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     break;
                 }
             }
@@ -1323,7 +1322,7 @@ static void plRun(cPlayer* pl)
             MotionMove(pl, NULL);
         } else {
             cameraStart((cEmRock*)pl->catch_em);
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
             if (MotionMove(pl, NULL)) {
                 pl->r_no[2]++;
             }
@@ -1429,12 +1428,12 @@ static void plRun(cPlayer* pl)
         }
         if (pl->work6 && wk->pushed == 0) {
             if (pl->work7) {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             }
         } else {
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }

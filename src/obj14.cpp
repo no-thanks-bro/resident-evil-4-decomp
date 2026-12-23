@@ -34,7 +34,7 @@ static float Bell_limit[] = { 0.7853982f, 0.43633232f };
 
 cObjBell* SetObjBell(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObjBell* obj = (cObjBell*)ObjMgr.create(0x14);
+    cObjBell* obj = (cObjBell*)ObjMgr.create(cObjMgr::ID_BELL);
 
     if (obj == NULL) {
         return NULL;

@@ -74,10 +74,10 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 3000.0f, 3000.0f, 3000.0f }, 0x10);
     initAtari(em);
     em->atari_info.offSca();
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->setNoSuspend(1);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     switch (em->type) {
     case 1:
     case 5:
@@ -209,7 +209,7 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
         em->hp = 0;
         em->be_flag &= ~2;
         em->atari_info.off();
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         em->setRno(1, 3, 0, 0);
     }
     setEat(em);
@@ -664,7 +664,7 @@ static void r1_broken(cEmBarred* em)
     if (em->r_no[2] == 0) {
         em->hp = 0;
         em->be_flag &= ~2;
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         em->atari_info.off();
         u16* flg = GetEtcFlgPtr(wk->no, pG->room_no);
         if (flg) {

@@ -419,7 +419,7 @@ static void jumpMove(cPlayer* pl)
             if (Key.trg & 0x10000000000) {
                 pWork->push_count++;
             }
-            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (model->motion.seq_frame > 9.7f && model->motion.seq_frame < 10.3f) {
             SndCall(1, 0x10, &pPL->pos, 0, 0, NULL);
@@ -447,7 +447,7 @@ static void jumpMove(cPlayer* pl)
         if (Key.trg & 0x10000000000) {
             pWork->push_count++;
         }
-        ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         MotionMove(pl, NULL);
         pWork->hang_time++;
         if (pWork->hang_time > 90) {
@@ -721,7 +721,7 @@ static void hatchTask(int no)
             if (RMF_CK(on_flag) && pWork->hatch[no].timer >= 120) {
                 pWork->side = getHatchSide();
                 if (pWork->side != 4) {
-                    ActBtn.set((ACTION_TYPE)12, (SCE_PRIORITY)12, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)1, NULL);
+                    ActBtn.set((ACTION_TYPE)12, (SCE_PRIORITY)12, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                     if (((Key.trg & 0x400000) && (Key.on & 0x800000)) || ((Key.on & 0x400000) && (Key.trg & 0x800000))) {
                         SetPlDamage(NULL, jumpMove);
                         RMF_ON(3);
@@ -1061,7 +1061,7 @@ static void craneTask(int no)
             }
             break;
         case 2: {
-            ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             CAMERA* cam = &pWork->camera;
             float turn = 0.0f;
             Vec dir;
@@ -1299,7 +1299,7 @@ void Evt_R332S00_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SndBgmTblSet(0x332, 0);
         SndRoomStrStart(1, 0, true);
         RMF_ON(5);
@@ -1322,7 +1322,7 @@ void Evt_R332S10_Func(Event* evt, u32 arg)
         st3_setCountDownTimer(4733);
         st3_startCountDown();
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(6);
         break;
     }

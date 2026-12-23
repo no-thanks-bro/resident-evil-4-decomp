@@ -429,4 +429,3 @@ void Debug_free_h(void* p, u32 no)
         OSFreeToHeap(Heap[CurrentDbgHeap].handle, p);
     }
 }
-

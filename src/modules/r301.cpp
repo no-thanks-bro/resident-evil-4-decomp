@@ -89,7 +89,7 @@ void R301Init()
         }
     }
     SceSetItemEvent(10, 0x80, 4, 5, (void*)setOpenedBox, (void*)openBoxTask, NULL, false);
-    EspDataLoad(DataAdr(pG->room_data, 33), 0xCE, (ESP_DATALOAD_FLG)0);
+    EspDataLoad(DataAdr(pG->room_data, 33), 0xCE, ESP_DATALOAD_FLG_0);
     initGate();
     SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
     if (!RSF_CK(pG->room_no, 9)) {

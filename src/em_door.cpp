@@ -163,9 +163,9 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
     EtcSetAddAmb(em, (ETC_AMB_KIND)2);
     wk->eff = 0xFF;
     em->atari_info.init(-wk->width, wk->height * 0.5f, 0.0f, wk->width + 50.0f, 150.0f, 150.0f, wk->height * 0.5f + 50.0f);
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
-    em->setStatus((EM_STATUS)5);
+    em->setStatus(EM_STATUS_5);
     wk->sat = NULL;
     wk->eat[2] = NULL;
     wk->eat[1] = NULL;
@@ -176,8 +176,8 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
     em->max_hp = em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 3000.0f, 3000.0f, 3000.0f }, 0x10);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
     wk->lock_ang = 0.0f;
@@ -216,7 +216,7 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
     }
     if (em->hp <= 0) {
         em->setRno(1, 4, 0, 0);
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         if (flg && *flg & 0xC0) {
             if (*flg & 0x40) {
                 setOpenDir(wk, 0);
@@ -227,7 +227,7 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
         }
     } else {
         em->setRno(1, 0, 0, 0);
-        em->setStatus((EM_STATUS)5);
+        em->setStatus(EM_STATUS_5);
     }
     if (em->hp > 0) {
         setSat(em);
@@ -1153,7 +1153,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
             wk->lock->setFallSe(6, 60, 0);
             list->em_flag &= ~0x80000000;
             em->em_flag &= ~0x80000000;
-            em->setStatus((EM_STATUS)1);
+            em->setStatus(EM_STATUS_1);
             wk->lock = NULL;
             yarare->flag &= ~1;
         }
@@ -1173,7 +1173,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
         EstSet(wk->lock, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock, NULL);
         list->em_flag &= ~0x80000000;
         em->em_flag &= ~0x80000000;
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         wk->lock = NULL;
         yarare->flag &= ~1;
         break;
@@ -1218,7 +1218,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
             wk->lock_back->setFallSe(6, 60, 0);
             list->em_flag &= ~0x40000000;
             em->em_flag &= ~0x40000000;
-            em->setStatus((EM_STATUS)1);
+            em->setStatus(EM_STATUS_1);
             u16* flg = GetEtcFlgPtr(wk->etc, pG->room_no);
             if (flg) {
                 *flg |= 4;
@@ -1242,7 +1242,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
         EstSet(wk->lock_back, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock_back, NULL);
         list->em_flag &= ~0x40000000;
         em->em_flag &= ~0x40000000;
-        em->setStatus((EM_STATUS)1);
+        em->setStatus(EM_STATUS_1);
         wk->lock_back = NULL;
         yarare->flag &= ~1;
         break;
@@ -1863,7 +1863,7 @@ static void r1_broken(cEmDoor* em)
     case 0: {
         em->be_flag &= ~2;
         em->hp = 0;
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         offSat(em);
         em->em_flag |= 0x20000000;
         em->em_flag |= 0x10000000;
@@ -2355,7 +2355,7 @@ static int autoClose(cEmDoor* em)
         }
         for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
             cEm* e = EmMgr.fastAt(i);
-            if (!e->isAlive() || !e->checkStatus((EM_STATUS)5)) {
+            if (!e->isAlive() || !e->checkStatus(EM_STATUS_5)) {
                 continue;
             }
             switch (e->id) {
@@ -2444,7 +2444,7 @@ void cEmDoor::setLock(u32 model, u32 tpl, u32 front, u32 strong)
         }
         em_flag |= 0x80000000;
         setTarget(0, -1160.0f, 1050.0f, 150.0f);
-        clearStatus((EM_STATUS)1);
+        clearStatus(EM_STATUS_1);
         v.x = -1160.0f;
         v.y = 1050.0f;
         v.z = 80.0f;
@@ -2471,7 +2471,7 @@ void cEmDoor::setLock(u32 model, u32 tpl, u32 front, u32 strong)
         }
         em_flag |= 0x40000000;
         setTarget(0, -1160.0f, 1050.0f, -150.0f);
-        clearStatus((EM_STATUS)1);
+        clearStatus(EM_STATUS_1);
         v.x = -1160.0f;
         v.y = 1050.0f;
         v.z = -80.0f;
@@ -3045,9 +3045,9 @@ static void setActBtn(cEmDoor* em)
         return;
     }
     if (wk->pair && v.x < -250.0f && wk->pair->ckOpen() == 0) {
-        ActBtn.set((ACTION_TYPE)0x10, (SCE_PRIORITY)5, (void*)pushButtonPair, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x10, (SCE_PRIORITY)5, (void*)pushButtonPair, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     } else {
-        ActBtn.set((ACTION_TYPE)0x10, (SCE_PRIORITY)5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x10, (SCE_PRIORITY)5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 

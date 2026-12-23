@@ -281,7 +281,6 @@ void SceMesSet(u32 mes_no, u32 flag, s8 sel, int x, int y)
     }
 }
 
-
 /* cut_no, se_no: -1 = none */
 void SceMesCamSndSet(int mes_no, int cut_no, int se_no, UP_CUT_ATTR attr)
 {
@@ -457,7 +456,7 @@ void SceSetItemEvent(int at_no, int item_no, u32 flag_no, int cut_no, void* func
         if (item_no >= 0 && SceAtItemFlgCk(item_no) == 0) {
             SceAtSetEnable(item_no, true);
         }
-        SceExec(20, func_after, arg, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, func_after, arg, 0, SCE_PRIORITY_2, NULL);
         return;
     }
     if (item_no >= 0) {
@@ -508,7 +507,7 @@ void SceSetItemEvent(int at_no, int item_no, u32 flag_no, int cut_no, void* func
     event->func = (void (*)(void*))func;
     event->arg = arg;
     event->flag_no = flag_no;
-    SceAtDataSet_exec(at_no, (SCE_LEVEL)20, 0, (void*)itemEventTask, event, 1);
+    SceAtDataSet_exec(at_no, SCE_LEVEL_ANY, 0, (void*)itemEventTask, event, 1);
 }
 
 void getChapterSection(CHAPTER_NO no, int& chapter, int& section)
@@ -629,7 +628,7 @@ void SceChapterEnd()
     u32* data;
 
     pG->chapter = SceSys.chapter_no + 1;
-    if (EvtMgr.IsAliveEvt(EvtMgr.name, NULL, (EventMgr::AliveEvtType)1)) {
+    if (EvtMgr.IsAliveEvt(EvtMgr.name, NULL, EventMgr::ALIVE_EVT_ALL)) {
         Event* event;
         EvtMgr.GetEvt(EvtMgr.name, &event);
         EvtMgr.DelEvt(event, false);
@@ -755,7 +754,7 @@ void SceSetChapterEnd(CHAPTER_NO no, int at_no)
     SceSys.chapter_no = no;
     SceSys.chapter_at_no = at_no;
     SetGameTime();
-    SceExec(7, (void*)SceChapterEnd, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(7, (void*)SceChapterEnd, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(1);
     SceEventEnd(0);
 }
@@ -767,6 +766,8 @@ static inline float dist(const Vec* a, const Vec* b)
     float z = a->z - b->z;
     return SQRTF(x * x + y * y + z * z);
 }
+
+/* Holds the camera at a place of its own, until CamCtrl gives it up. */
 void SceCamMove(tagVec* pos, tagVec* target, float fovy)
 {
     camera.pos = *pos;
@@ -806,7 +807,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
     }
     if (!opened) {
         switch (type) {
-        case 21:
+        case OPEN_BOX_FALL_TILT:
             for (i = 0; i < 2; i++) {
                 SceSleep(1);
             }
@@ -820,7 +821,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                 SceSleep(1);
             }
             break;
-        case 22:
+        case OPEN_BOX_FALL:
             for (i = 0; i < 5; i++) {
                 SceSleep(1);
             }
@@ -831,7 +832,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
         }
         for (i = 0; i < 30; i++) {
             switch (type) {
-            case 0:
+            case OPEN_BOX_DOORS:
                 if (obj) {
                     obj->ang.y += -110.0f * DEG_TO_RAD / 30.0f;
                 }
@@ -839,7 +840,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                     obj2->ang.y += 110.0f * DEG_TO_RAD / 30.0f;
                 }
                 break;
-            case 23:
+            case OPEN_BOX_DOORS_WIDE:
                 if (obj) {
                     obj->ang.y += -160.0f * DEG_TO_RAD / 30.0f;
                 }
@@ -847,89 +848,89 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                     obj2->ang.y += 160.0f * DEG_TO_RAD / 30.0f;
                 }
                 break;
-            case 1:
-            case 19:
+            case OPEN_BOX_DOOR_Y_MINUS:
+            case OPEN_BOX_DOOR_Y_MINUS_2:
                 if (obj) {
                     obj->ang.y += -110.0f * DEG_TO_RAD / 30.0f;
                 }
                 break;
-            case 2:
-            case 20:
+            case OPEN_BOX_DOOR_Y_PLUS:
+            case OPEN_BOX_DOOR_Y_PLUS_2:
                 if (obj) {
                     obj->ang.y += 110.0f * DEG_TO_RAD / 30.0f;
                 }
                 break;
-            case 24:
+            case OPEN_BOX_DOOR_WIDE_Y_MINUS:
                 if (obj) {
                     obj->ang.y += -160.0f * DEG_TO_RAD / 30.0f;
                 }
                 break;
-            case 25:
+            case OPEN_BOX_DOOR_WIDE_Y_PLUS:
                 if (obj) {
                     obj->ang.y += 160.0f * DEG_TO_RAD / 30.0f;
                 }
                 break;
-            case 3:
+            case OPEN_BOX_LID_X_PLUS:
                 if (obj) {
                     obj->ang.x += 1.7f / 30.0f;
                 }
                 break;
-            case 4:
+            case OPEN_BOX_LID_X_MINUS:
                 if (obj) {
                     obj->ang.x += -1.7f / 30.0f;
                 }
                 break;
-            case 5:
+            case OPEN_BOX_LID_Z_PLUS:
                 if (obj) {
                     obj->ang.z += 1.7f / 30.0f;
                 }
                 break;
-            case 6:
+            case OPEN_BOX_LID_Z_MINUS:
                 if (obj) {
                     obj->ang.z += -1.7f / 30.0f;
                 }
                 break;
-            case 7:
+            case OPEN_BOX_PARTS_X_PLUS:
                 if (obj) {
                     obj->parts->ang.x += 1.7f / 30.0f;
                 }
                 break;
-            case 8:
+            case OPEN_BOX_PARTS_X_MINUS:
                 if (obj) {
                     obj->parts->ang.x += -1.7f / 30.0f;
                 }
                 break;
-            case 9:
+            case OPEN_BOX_PARTS_Z_PLUS:
                 if (obj) {
                     obj->parts->ang.z += 1.7f / 30.0f;
                 }
                 break;
-            case 10:
+            case OPEN_BOX_PARTS_Z_MINUS:
                 if (obj) {
                     obj->parts->ang.z += -1.7f / 30.0f;
                 }
                 break;
-            case 11:
+            case OPEN_BOX_LID90_X_PLUS:
                 if (obj) {
                     obj->ang.x += PI_1_2 / 30.0f;
                 }
                 break;
-            case 12:
+            case OPEN_BOX_LID90_X_MINUS:
                 if (obj) {
                     obj->ang.x += -PI_1_2 / 30.0f;
                 }
                 break;
-            case 13:
+            case OPEN_BOX_LID90_Z_PLUS:
                 if (obj) {
                     obj->ang.z += PI_1_2 / 30.0f;
                 }
                 break;
-            case 14:
+            case OPEN_BOX_LID90_Z_MINUS:
                 if (obj) {
                     obj->ang.z += -PI_1_2 / 30.0f;
                 }
                 break;
-            case 15:
+            case OPEN_BOX_SLIDE_X_PLUS:
                 if (obj) {
                     obj->pos.x += 500.0f / 30.0f;
                 }
@@ -937,7 +938,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                     item->pos.x += 500.0f / 30.0f;
                 }
                 break;
-            case 16:
+            case OPEN_BOX_SLIDE_X_MINUS:
                 if (obj) {
                     obj->pos.x += -500.0f / 30.0f;
                 }
@@ -945,7 +946,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                     item->pos.x += -500.0f / 30.0f;
                 }
                 break;
-            case 17:
+            case OPEN_BOX_SLIDE_Z_PLUS:
                 if (obj) {
                     obj->pos.z += 500.0f / 30.0f;
                 }
@@ -953,7 +954,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                     item->pos.z += 500.0f / 30.0f;
                 }
                 break;
-            case 18:
+            case OPEN_BOX_SLIDE_Z_MINUS:
                 if (obj) {
                     obj->pos.z += -500.0f / 30.0f;
                 }
@@ -961,14 +962,14 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                     item->pos.z += -500.0f / 30.0f;
                 }
                 break;
-            case 21:
+            case OPEN_BOX_FALL_TILT:
                 speed -= 10.0f;
                 if (obj) {
                     obj->pos.y += speed;
                     obj->parts->ang.z += -DEG_TO_RAD;
                 }
                 break;
-            case 22:
+            case OPEN_BOX_FALL:
                 speed -= 10.0f;
                 if (obj) {
                     obj->pos.y += speed;
@@ -979,7 +980,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
         }
     } else {
         switch (type) {
-        case 0:
+        case OPEN_BOX_DOORS:
             if (obj) {
                 obj->ang.y += -110.0f * DEG_TO_RAD;
             }
@@ -987,7 +988,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                 obj2->ang.y += 110.0f * DEG_TO_RAD;
             }
             break;
-        case 23:
+        case OPEN_BOX_DOORS_WIDE:
             if (obj) {
                 obj->ang.y += -160.0f * DEG_TO_RAD;
             }
@@ -995,89 +996,89 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                 obj2->ang.y += 160.0f * DEG_TO_RAD;
             }
             break;
-        case 1:
-        case 19:
+        case OPEN_BOX_DOOR_Y_MINUS:
+        case OPEN_BOX_DOOR_Y_MINUS_2:
             if (obj) {
                 obj->ang.y += -110.0f * DEG_TO_RAD;
             }
             break;
-        case 2:
-        case 20:
+        case OPEN_BOX_DOOR_Y_PLUS:
+        case OPEN_BOX_DOOR_Y_PLUS_2:
             if (obj) {
                 obj->ang.y += 110.0f * DEG_TO_RAD;
             }
             break;
-        case 24:
+        case OPEN_BOX_DOOR_WIDE_Y_MINUS:
             if (obj) {
                 obj->ang.y += -160.0f * DEG_TO_RAD;
             }
             break;
-        case 25:
+        case OPEN_BOX_DOOR_WIDE_Y_PLUS:
             if (obj) {
                 obj->ang.y += 160.0f * DEG_TO_RAD;
             }
             break;
-        case 3:
+        case OPEN_BOX_LID_X_PLUS:
             if (obj) {
                 obj->ang.x += 1.7f;
             }
             break;
-        case 4:
+        case OPEN_BOX_LID_X_MINUS:
             if (obj) {
                 obj->ang.x += -1.7f;
             }
             break;
-        case 5:
+        case OPEN_BOX_LID_Z_PLUS:
             if (obj) {
                 obj->ang.z += 1.7f;
             }
             break;
-        case 6:
+        case OPEN_BOX_LID_Z_MINUS:
             if (obj) {
                 obj->ang.z += -1.7f;
             }
             break;
-        case 7:
+        case OPEN_BOX_PARTS_X_PLUS:
             if (obj) {
                 obj->parts->ang.x += 1.7f;
             }
             break;
-        case 8:
+        case OPEN_BOX_PARTS_X_MINUS:
             if (obj) {
                 obj->parts->ang.x += -1.7f;
             }
             break;
-        case 9:
+        case OPEN_BOX_PARTS_Z_PLUS:
             if (obj) {
                 obj->parts->ang.z += 1.7f;
             }
             break;
-        case 10:
+        case OPEN_BOX_PARTS_Z_MINUS:
             if (obj) {
                 obj->parts->ang.z += -1.7f;
             }
             break;
-        case 11:
+        case OPEN_BOX_LID90_X_PLUS:
             if (obj) {
                 obj->ang.x += PI_1_2;
             }
             break;
-        case 12:
+        case OPEN_BOX_LID90_X_MINUS:
             if (obj) {
                 obj->ang.x += -PI_1_2;
             }
             break;
-        case 13:
+        case OPEN_BOX_LID90_Z_PLUS:
             if (obj) {
                 obj->ang.z += PI_1_2;
             }
             break;
-        case 14:
+        case OPEN_BOX_LID90_Z_MINUS:
             if (obj) {
                 obj->ang.z += -PI_1_2;
             }
             break;
-        case 15:
+        case OPEN_BOX_SLIDE_X_PLUS:
             if (obj) {
                 obj->pos.x += 500.0f;
             }
@@ -1085,7 +1086,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                 item->pos.x += 500.0f;
             }
             break;
-        case 16:
+        case OPEN_BOX_SLIDE_X_MINUS:
             if (obj) {
                 obj->pos.x += -500.0f;
             }
@@ -1093,7 +1094,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                 item->pos.x += -500.0f;
             }
             break;
-        case 17:
+        case OPEN_BOX_SLIDE_Z_PLUS:
             if (obj) {
                 obj->pos.z += 500.0f;
             }
@@ -1101,7 +1102,7 @@ void OpenBoxMain(OpenBoxType type, bool opened, short se_no, int obj_no, int obj
                 item->pos.z += 500.0f;
             }
             break;
-        case 18:
+        case OPEN_BOX_SLIDE_Z_MINUS:
             if (obj) {
                 obj->pos.z += -500.0f;
             }
@@ -1250,10 +1251,6 @@ void SceElevator(ElevatorParam* param)
     SceExit();
 }
 
-
-
-
-
 int DebugTrg(u32)
 {
     return 0;
@@ -1280,7 +1277,7 @@ void SceMissionEnd()
     u32* data;
 
     pG->chapter = SceSys.chapter_no + 1;
-    if (EvtMgr.IsAliveEvt(EvtMgr.name, NULL, (EventMgr::AliveEvtType)1)) {
+    if (EvtMgr.IsAliveEvt(EvtMgr.name, NULL, EventMgr::ALIVE_EVT_ALL)) {
         Event* event;
         EvtMgr.GetEvt(EvtMgr.name, &event);
         EvtMgr.DelEvt(event, false);
@@ -1432,7 +1429,7 @@ void SceSetMissionEnd(CHAPTER_NO no, int at_no)
     SceSys.chapter_no = no;
     SceSys.chapter_at_no = at_no;
     SetGameTime();
-    SceExec(7, (void*)SceMissionEnd, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(7, (void*)SceMissionEnd, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(1);
     SceEventEnd(0);
 }

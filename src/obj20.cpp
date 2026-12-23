@@ -7,7 +7,7 @@
 
 cObjObaModel* SetObaModel(cEm* em, u32 parts_no, tagVec* offset, float radius, float height, u8 type)
 {
-    cObjObaModel* obj = (cObjObaModel*)ObjMgr.create(0x20);
+    cObjObaModel* obj = (cObjObaModel*)ObjMgr.create(cObjMgr::ID_OBA_MODEL);
 
     if (obj) {
         OBJ_OBA_MODEL_WORK* wk = &obj->wk;

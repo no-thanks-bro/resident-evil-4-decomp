@@ -653,7 +653,7 @@ static void ashleyLeverTask()
     int wait = 0;
     SubCharCtrl((SCC_MODE)0, 0);
     SubCharCtrl((SCC_MODE)5, 2);
-    pSUB->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     pSUB->atari_info.set(100.0f, 200.0f, 0);
     pSUB->atari_info.on();
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 43), 10, 0, 1, 0);
@@ -701,7 +701,7 @@ static void ashleyLeverTask()
         SceSleep(1);
     }
     SubCharCtrl((SCC_MODE)1, 0);
-    pSUB->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+    pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
     pSUB->atari_info.on();
     pWork->ashley_task = NULL;
     SceExit();
@@ -726,7 +726,7 @@ static void leverEvent()
                     SceKill(pWork->ashley_task);
                     pWork->ashley_task = NULL;
                     SubCharCtrl((SCC_MODE)1, 0);
-                    pSUB->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+                    pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
                 }
                 SceExec(20, (void*)ballTask, NULL, 0, (SCE_PRIORITY)2, NULL);
             }

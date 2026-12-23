@@ -13,7 +13,6 @@
 #include "ps2snd.h"
 #include "rnd.h"
 #include "vu0math.h"
-#include "include_asm.h"
 
 static void checkDamage(cEmItem* em);
 static void r0_init(cEmItem* em);
@@ -27,6 +26,9 @@ static void initYarare(cEmItem* em);
 static void rotate(cEmItem* em);
 
 static void (*item_r0_tbl[4])(cEmItem*) = { r0_init, r0_move };
+/* r_no[1]: what it does */
+enum { R1_STAND, R1_HANG, R1_PARENT, R1_FALL, R1_BROKEN };
+
 static void (*item_r1_tbl[])(cEmItem*) = { r1_stand, r1_hang, r1_parent, r1_fall, r1_broken };
 
 cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
@@ -64,7 +66,7 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         break;
     }
     em->atari_info.init(0.0f, 0.0f, 0.0f, 700.0f, 400.0f, 500.0f, 500.0f, 0, 2, 0);
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.flag &= ~0x300;
     initYarare(em);
     em->max_hp = em->hp = 1000;
@@ -74,12 +76,12 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x20);
     }
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    em->setStatus((EM_STATUS)1);
+    em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
     wk->flag = 0;
-    wk->rot_type = 0;
-    wk->status = 0;
+    wk->rot_type = EM_ITEM_ROT_NONE;
+    wk->status = EM_ITEM_OK;
     wk->rot_x = fRand1_1() * PI;
     wk->rot_y = fRand1_1() * PI;
     wk->rot_z = fRand1_1() * PI;
@@ -106,11 +108,11 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         }
     }
     if (em->hp <= 0) {
-        em->setRno(1, 4, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
     } else if (em->type != 1) {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
     } else {
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_HANG, 0, 0);
     }
     return em;
 }
@@ -131,11 +133,11 @@ static void checkDamage(cEmItem* em)
             case 0:
             default:
                 em->hp = 0;
-                em->setRno(1, 3, 0, 0);
+                em->setRno(1, R1_FALL, 0, 0);
                 break;
             case 1:
                 em->hp = 0;
-                em->setRno(1, 4, 0, 0);
+                em->setRno(1, R1_BROKEN, 0, 0);
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
                 break;
             }
@@ -151,7 +153,7 @@ static void checkDamage(cEmItem* em)
         || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
         return;
     }
-    wk->status = 3;
+    wk->status = EM_ITEM_HIT;
     switch (em->type) {
     case 0:
     default:
@@ -162,11 +164,11 @@ static void checkDamage(cEmItem* em)
             ang.z = 0.0f;
         }
         EstSet(NULL, 0xFFFFFFFF, &em->getPartsPtr(0)->world, &ang, 0u, 0x57, 0, 0, NULL, NULL);
-        em->setRno(1, 3, 0, 0);
+        em->setRno(1, R1_FALL, 0, 0);
         break;
     case 1:
         em->hp = 0;
-        em->setRno(1, 4, 0, 0);
+        em->setRno(1, R1_BROKEN, 0, 0);
         EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
         break;
     }
@@ -188,9 +190,9 @@ void cEmItem::move()
 static void r0_init(cEmItem* em)
 {
     if (em->type != 1) {
-        em->setRno(1, 0, 0, 0);
+        em->setRno(1, R1_STAND, 0, 0);
     } else {
-        em->setRno(1, 1, 0, 0);
+        em->setRno(1, R1_HANG, 0, 0);
     }
 }
 
@@ -269,7 +271,7 @@ static void r1_fall(cEmItem* em)
         PSVECAdd(&em->pos, &wk->speed, &em->pos);
         if (em->pos.y < floor) {
             em->pos.y = floor;
-            wk->status = 1;
+            wk->status = EM_ITEM_FELL;
             em->r_no[2]++;
         }
         RotMatrix(em->mat, em->ang);
@@ -291,7 +293,7 @@ static void r1_broken(cEmItem* em)
 
     switch (em->r_no[2]) {
     case 0:
-        wk->status = 2;
+        wk->status = EM_ITEM_BROKEN;
         em->hp = 0;
         em->be_flag &= ~2;
         flg = GetEtcFlgPtr(wk->no, pG->room_no);
@@ -332,12 +334,12 @@ int cEmItem::ckStatus()
 
 void cEmItem::setParent(cEm* parent, u32 parts, u32 scale)
 {
-    EM_ITEM_WORK* p = &wk;
+    EM_ITEM_WORK* w = &wk;
 
-    p->parent = parent;
-    p->parent_parts = parts;
-    p->parent_scale = scale;
-    setRno(1, 2, 0, 0);
+    w->parent = parent;
+    w->parent_parts = parts;
+    w->parent_scale = scale;
+    setRno(1, R1_PARENT, 0, 0);
     atari_info.flag &= ~0x200;
 }
 
@@ -346,7 +348,7 @@ void cEmItem::setRotType(u8 type)
     wk.rot_type = type;
 }
 
-/* Turns the first part: 1 = it swings, 2 = it keeps its own direction. */
+/* Turns the first part: it swings on its hook, or keeps the direction it was given. */
 static void rotate(cEmItem* em)
 {
     EM_ITEM_WORK* wk = &em->wk;
@@ -354,7 +356,7 @@ static void rotate(cEmItem* em)
     Mtx mat;
 
     switch (wk->rot_type) {
-    case 1:
+    case EM_ITEM_ROT_SWING:
         parts = em->getPartsPtr(0);
         PSMTXRotRad(mat, 'x', SINF(wk->rot_x) * wk->max_x);
         PSMTXConcat(mat, parts->mat, parts->mat);
@@ -372,7 +374,7 @@ static void rotate(cEmItem* em)
         wk->rot_z += wk->speed_z;
         wk->rot_z = LIMIT_ANGLE(wk->rot_z);
         break;
-    case 2:
+    case EM_ITEM_ROT_KEEP:
         parts = em->getPartsPtr(0);
         RotMatrix(parts->mat, em->ang);
         TransMatrix(parts->mat, parts->world);

@@ -13,7 +13,6 @@
 #include "em_window.h"
 #include "espgen43.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light.h"
 #include "motion.h"
 #include "obj_wep.h"

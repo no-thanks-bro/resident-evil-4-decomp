@@ -34,14 +34,14 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep02_init;
     WeaponMoveFunc = PlHandgunMove;
-    ObjInitFunc[0x21] = ObjRuger_init;
-    ObjInitFunc[0x27] = ObjMauser_init;
+    ObjInitFunc[cObjMgr::ID_RUGER] = ObjRuger_init;
+    ObjInitFunc[cObjMgr::ID_MAUSER] = ObjMauser_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x21] = NULL;
-    ObjInitFunc[0x27] = NULL;
+    ObjInitFunc[cObjMgr::ID_RUGER] = NULL;
+    ObjInitFunc[cObjMgr::ID_MAUSER] = NULL;
 }
 
 extern "C" void _unresolved()

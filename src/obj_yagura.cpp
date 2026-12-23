@@ -9,7 +9,7 @@ static void (*Yagura_move_tbl[])(cObjYagura*) = {
 
 cObjYagura* SetYagura(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObjYagura* obj = (cObjYagura*)ObjMgr.create(0x39);
+    cObjYagura* obj = (cObjYagura*)ObjMgr.create(cObjMgr::ID_YAGURA);
     OBJ_YAGURA_WORK* wk = &obj->wk;
 
     if (obj == NULL) {

@@ -4,7 +4,6 @@
 #include "em.h"
 #include "em_rack.h"
 #include "global.h"
-#include "include_asm.h"
 #include "math.h"
 #include "motion.h"
 #include "pl_class.h"

@@ -297,7 +297,7 @@ static void doorAshleyTask()
 {
     if (CheckAshleyActive() == 1) {
         ActBtn.set((ACTION_TYPE)0x16, (SCE_PRIORITY)5, (void*)sceneTask, NULL, 0x80, (ActionButton::DISP_FLAG)1,
-                   (ACTION_FUNC_TYPE)1, NULL);
+                   ACTION_FUNC_TYPE_TASK, NULL);
     }
     SceExit();
 }

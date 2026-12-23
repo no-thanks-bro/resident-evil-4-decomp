@@ -32,7 +32,7 @@ static void (*Missile_move_tbl[])(cObjMissile*) = {
 
 cObjMissile* SetHeliMissile(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
 {
-    cObjMissile* obj = (cObjMissile*)ObjMgr.create(0x38);
+    cObjMissile* obj = (cObjMissile*)ObjMgr.create(cObjMgr::ID_MISSILE);
     OBJ_MISSILE_WORK* wk = &obj->wk;
 
     if (obj == NULL) {

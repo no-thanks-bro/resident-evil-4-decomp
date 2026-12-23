@@ -12,7 +12,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 /* A corner of the triangle that falls. */
 struct OBJ12_POINT {
@@ -121,7 +120,7 @@ void cObj12::move()
 
 cObj12* SetObj12(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObj12* obj = (cObj12*)ObjMgr.createBack(0x12);
+    cObj12* obj = (cObj12*)ObjMgr.createBack(cObjMgr::ID_OBJ12);
     OBJ12_WORK* wk = &obj->wk;
 
     if (obj) {

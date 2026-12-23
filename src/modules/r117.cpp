@@ -610,7 +610,7 @@ static void jumpTask()
             RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
         }
         if (can_jump) {
-            ActBtn.set((ACTION_TYPE)0x3E, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x3E, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             if (Key.trg & 0x10000000000) {
                 if (pPL->pos.z >= -1000.0f) {
                     x = -606.0f;
@@ -708,7 +708,7 @@ void Evt_R117S10_Func(Event* evt, u32 no)
     case EVT_FUNC_END:
         SmdGetObjPtr(0x2E)->be_flag &= ~2;
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         SmdGetObjPtr(0x2E)->be_flag &= ~2;
         break;
     }

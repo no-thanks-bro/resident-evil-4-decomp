@@ -8,7 +8,7 @@
 
 void Wep46_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x23);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_LAUNCHER);
 
     obj->init(pl);
     pl->wep->obj = obj;

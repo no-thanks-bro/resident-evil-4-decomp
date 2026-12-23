@@ -28,7 +28,7 @@ public:
 
 void Wep06_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x31);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_GOVERNMENT);
 
     pl->wep->obj = obj;
     obj->init(pl);
@@ -220,12 +220,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep06_init;
     WeaponMoveFunc = PlHandgunMove;
-    ObjInitFunc[0x31] = ObjGovernment_init;
+    ObjInitFunc[cObjMgr::ID_GOVERNMENT] = ObjGovernment_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x31] = NULL;
+    ObjInitFunc[cObjMgr::ID_GOVERNMENT] = NULL;
 }
 
 extern "C" void _unresolved()

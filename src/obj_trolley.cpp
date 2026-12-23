@@ -44,15 +44,20 @@ static void Trolley_EmLost(cObjTrolley* obj);
 /* The parts of the model that are the cars */
 u8 Trolley_parts_tbl[3] = { 0, 4, 8 };
 
+/* r_no[0] */
+enum { TROLLEY_WAIT, TROLLEY_RUN, TROLLEY_CRASH };
+
+#define TROLLEY_CAR_NUM 3
+
 static void (*Trolley_move_tbl[])(cObjTrolley*) = {
     Trolley_Wait,
     Trolley_Run,
     Trolley_Crash,
 };
 
-Mtx Trolley_MatOld[3]; /* the cars in the frame before */
-Vec Trolley_vec[3];    /* how far they have moved */
-f32 Trolley_dir[3];    /* and turned */
+Mtx Trolley_MatOld[TROLLEY_CAR_NUM]; /* the cars in the frame before */
+Vec Trolley_vec[TROLLEY_CAR_NUM];    /* how far they have moved */
+f32 Trolley_dir[TROLLEY_CAR_NUM];    /* and turned */
 
 cObjTrolley* SetTrolley(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
@@ -93,7 +98,7 @@ cObjTrolley* SetTrolley(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     for (i = 0; i < 9; i++) {
         wk->motion[i] = NULL;
     }
-    obj->setRno(0, 0, 0, 0);
+    obj->setRno(TROLLEY_WAIT, 0, 0, 0);
     Trolley_SatSet(obj);
     return obj;
 }
@@ -120,7 +125,7 @@ static void Trolley_Wait(cObjTrolley* obj)
     if (wk->flag & 1) {
         STA_ON(STATUS_FLAG_1A);
         wk->ride = 1;
-        obj->r_no[0] = 1;
+        obj->r_no[0] = TROLLEY_RUN;
         obj->r_no[1] = 0;
         obj->r_no[2] = 0;
         obj->r_no[3] = 0;
@@ -167,7 +172,7 @@ static void Trolley_Run(cObjTrolley* obj)
             if (wk->ride) {
                 wk->ride = 0;
                 SetPlDamage((cEm*)obj, Trolley_PlCrash);
-                obj->setRno(2, 0, 0, 0);
+                obj->setRno(TROLLEY_CRASH, 0, 0, 0);
                 break;
             }
         }
@@ -179,10 +184,10 @@ static void Trolley_Run(cObjTrolley* obj)
         }
         if (obj->motion.seq_frame > 2865.0f) {
             if (obj->r_no[3]) {
-                ActBtn.set((ACTION_TYPE)0x1A, (SCE_PRIORITY)0xB, (void*)Trolley_JumpAct, obj, 1,
+                ActBtn.set((ACTION_TYPE)0x1A, SCE_PRIORITY_11, (void*)Trolley_JumpAct, obj, 1,
                            (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x1A, (SCE_PRIORITY)0xB, (void*)Trolley_JumpAct, obj, 1,
+                ActBtn.set((ACTION_TYPE)0x1A, SCE_PRIORITY_11, (void*)Trolley_JumpAct, obj, 1,
                            (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -251,7 +256,7 @@ static void Trolley_SatSet(cObjTrolley* obj)
 {
     TROLLEY_WORK* wk = &obj->wk;
 
-    for (u32 i = 0; i < 3; i++) {
+    for (u32 i = 0; i < TROLLEY_CAR_NUM; i++) {
         Vec pos;
         Vec ang;
         Vec dir;
@@ -307,7 +312,7 @@ static void Trolley_JumpAct(cObjTrolley* obj)
 {
     obj->wk.ride = 0;
     SetPlDamage((cEm*)obj, Trolley_PlJump);
-    obj->r_no[0] = 2;
+    obj->r_no[0] = TROLLEY_CRASH;
     obj->r_no[1] = 0;
     obj->r_no[2] = 0;
     obj->r_no[3] = 1;
@@ -364,7 +369,7 @@ static void Trolley_PlJump(cPlayer* pl)
         }
         pl->r_no[2]++;
     case 3:
-        ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2,
+        ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2,
                    ACTION_FUNC_TYPE_CALL, NULL);
         if (Key.trg & 0x80000000 && pl->work1) {
             pl->work1--;
@@ -459,7 +464,7 @@ void cObjTrolley::setMotion(u32* data)
 
 static void Trolley_MatSave(cObjTrolley* obj)
 {
-    for (u32 i = 0; i < 3; i++) {
+    for (u32 i = 0; i < TROLLEY_CAR_NUM; i++) {
         PSMTXCopy(obj->getPartsPtr(Trolley_parts_tbl[i])->mat, Trolley_MatOld[i]);
     }
 }
@@ -467,7 +472,7 @@ static void Trolley_MatSave(cObjTrolley* obj)
 /* The car on which this place was in the frame before, -1 = none. */
 static int Trolley_RideCkOld(cObjTrolley* obj, tagVec* pos)
 {
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < TROLLEY_CAR_NUM; i++) {
         Mtx inv;
         Vec v;
         PSMTXInverse(Trolley_MatOld[i], inv);
@@ -482,7 +487,7 @@ static int Trolley_RideCkOld(cObjTrolley* obj, tagVec* pos)
 /* The same with the cars as they are now. */
 static int Trolley_RideCk(cObjTrolley* obj, tagVec* pos)
 {
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < TROLLEY_CAR_NUM; i++) {
         Mtx inv;
         Vec v;
         PSMTXInverse(obj->getPartsPtr(Trolley_parts_tbl[i])->mat, inv);
@@ -496,7 +501,7 @@ static int Trolley_RideCk(cObjTrolley* obj, tagVec* pos)
 
 static void Trolley_MoveCalc(cObjTrolley* obj)
 {
-    for (u32 i = 0; i < 3; i++) {
+    for (u32 i = 0; i < TROLLEY_CAR_NUM; i++) {
         Vec pos;
         Vec old;
         Vec dir;
@@ -520,7 +525,7 @@ static void Trolley_MoveCalc(cObjTrolley* obj)
         PSMTXMultVecSR(parts->mat, &dir, &dir);
         f32 ang = Vu0Atan2f(dir.x, dir.z);
         PSVECSubtract(&pos, &old, &Trolley_vec[i]);
-        Trolley_dir[i] = Muku2(old_ang, ang, 3.14159265f);
+        Trolley_dir[i] = Muku2(old_ang, ang, PI);
     }
 }
 

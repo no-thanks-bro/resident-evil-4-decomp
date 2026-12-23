@@ -29,7 +29,7 @@ static CLOTH_INFO luis_cloth;
 
 cObj* SetObj18(u32 model, u32 tpl, tagVec* pos, tagVec* ang, OBJ18_TYPE type)
 {
-    cObj18* obj = (cObj18*)ObjMgr.createBack(0x18);
+    cObj18* obj = (cObj18*)ObjMgr.createBack(cObjMgr::ID_OBJ18);
 
     if (obj == NULL) {
         return NULL;

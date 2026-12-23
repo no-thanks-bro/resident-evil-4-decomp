@@ -1776,7 +1776,7 @@ void cSubChar::moveFallWait()
         && !SatMgr.hitCheck(p, pPL->parts->world, NULL, NULL, 0, 0)
         && !SatMgr.hitCheck(pPL->parts->world, p, NULL, NULL, 0, 0)
         && !EmHitCheck(NULL, NULL, &p, &pPL->parts->world, 1)) {
-        ActBtn.set((ACTION_TYPE)0x1C, (SCE_PRIORITY)6, (void*)subAction, NULL, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x1C, (SCE_PRIORITY)6, (void*)subAction, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         work3 = 1;
     }
     if (!SatMgr.hitCheck(parts->world, pPL->parts->world, NULL, NULL, 0, 0) || ABSF(p.y - pos.y) < 900.0f) {

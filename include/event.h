@@ -16,7 +16,7 @@ class cModel;
 struct tagVec;
 
 /* Event::func_no */
-enum EVT_FUNC { EVT_FUNC_BEGIN, EVT_FUNC_MOVE, EVT_FUNC_END };
+enum EVT_FUNC { EVT_FUNC_BEGIN, EVT_FUNC_MOVE, EVT_FUNC_END, EVT_FUNC_CANCEL };
 
 /* The head of an event file. */
 struct EVD_HEAD {

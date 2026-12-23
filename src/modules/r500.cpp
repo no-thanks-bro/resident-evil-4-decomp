@@ -145,8 +145,8 @@ void R500Init()
 
     pWork = (R500_WORK*)mem_calloc(sizeof(R500_WORK), NULL, 0, true, 13, 16);
     STA_ON(STATUS_FLAG_53);
-    SceExec(20, (void*)setEmPtrTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(32, (SCE_LEVEL)20, 0, (void*)atExecute, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)setEmPtrTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(32, SCE_LEVEL_ANY, 0, (void*)atExecute, NULL, 1);
     if (getRoomEtcDoor(11, &door, 1)) {
         door->setLock(DataAdr(pG->room_data, 30), DataAdr(pG->room_data, 31), 0, 0);
     }
@@ -183,49 +183,49 @@ void R500Init()
     } else {
         EvtMgr.SetFunc("evt_r600s03_func", (u32)Evt_R600S03_Func);
         EvtMgr.SetFunc("evt_r600s10_func", (u32)Evt_R600S10_Func);
-        SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceAtDataSet_exec(31, (SCE_LEVEL)20, 0, (void*)atBreakIn, NULL, 1);
-        SceAtDataSet_exec(33, (SCE_LEVEL)20, 0, (void*)atLadder, NULL, 1);
-        SceAtDataSet_exec(44, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(45, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(46, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(47, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(48, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(49, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(68, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(69, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
-        SceAtDataSet_exec(70, (SCE_LEVEL)20, 0, (void*)atBell, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceAtDataSet_exec(31, SCE_LEVEL_ANY, 0, (void*)atBreakIn, NULL, 1);
+        SceAtDataSet_exec(33, SCE_LEVEL_ANY, 0, (void*)atLadder, NULL, 1);
+        SceAtDataSet_exec(44, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(45, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(46, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(47, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(48, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(49, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(68, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(69, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
+        SceAtDataSet_exec(70, SCE_LEVEL_ANY, 0, (void*)atBell, NULL, 1);
         SceAtSetEnable(148, false);
         SceAtSetEnable(28, false);
-        SceAtDataSet_exec(138, (SCE_LEVEL)20, 0, (void*)atMes3, NULL, 1);
+        SceAtDataSet_exec(138, SCE_LEVEL_ANY, 0, (void*)atMes3, NULL, 1);
     } else {
         SceAtSetEnable(138, false);
     }
     initArea();
-    SceAtDataSet_exec(AT_GROUP_B, (SCE_LEVEL)20, 0, (void*)atReadyB, NULL, 1);
-    SceAtDataSet_exec(51, (SCE_LEVEL)20, 0, (void*)atGoB, NULL, 1);
+    SceAtDataSet_exec(AT_GROUP_B, SCE_LEVEL_ANY, 0, (void*)atReadyB, NULL, 1);
+    SceAtDataSet_exec(51, SCE_LEVEL_ANY, 0, (void*)atGoB, NULL, 1);
     SceAtSetEnable(51, false);
-    SceAtDataSet_exec(AT_GROUP_C, (SCE_LEVEL)20, 0, (void*)atReadyC, NULL, 1);
-    SceAtDataSet_exec(50, (SCE_LEVEL)20, 0, (void*)atGoC, NULL, 1);
+    SceAtDataSet_exec(AT_GROUP_C, SCE_LEVEL_ANY, 0, (void*)atReadyC, NULL, 1);
+    SceAtDataSet_exec(50, SCE_LEVEL_ANY, 0, (void*)atGoC, NULL, 1);
     SceAtSetEnable(50, false);
-    SceAtDataSet_exec(AT_GROUP_D, (SCE_LEVEL)20, 0, (void*)atReadyD, NULL, 1);
-    SceAtDataSet_exec(54, (SCE_LEVEL)20, 0, (void*)atGoD, NULL, 1);
+    SceAtDataSet_exec(AT_GROUP_D, SCE_LEVEL_ANY, 0, (void*)atReadyD, NULL, 1);
+    SceAtDataSet_exec(54, SCE_LEVEL_ANY, 0, (void*)atGoD, NULL, 1);
     SceAtSetEnable(54, false);
     setLadder(5);
     setLadder(6);
     setLadder(7);
     EvtMgr.SetEmWindowFcv(DataAdr(pG->room_data, 48), DataAdr(pG->room_data, 49), DataAdr(pG->room_data, 50));
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)atMes0, NULL, 1);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)atMes1, NULL, 1);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)atMes2, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)atMes0, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)atMes1, NULL, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)atMes2, NULL, 1);
     if (!Flg_ck(pG->door_flag, 129)) {
-        SceAtDataSet_exec(25, (SCE_LEVEL)20, 0, (void*)atItemUse, NULL, 1);
-        SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(25, SCE_LEVEL_ANY, 0, (void*)atItemUse, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceExec(20, (void*)throwTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)throwTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em_min = 0;
     pWork->wait = 150;
     WireSetMot((WireIdEnum)1, DataAdr(pG->room_data, 62), DataAdr(pG->room_data, 61), 0, 0, 0, 0, 0, 0);
@@ -339,7 +339,7 @@ static void startTask()
     ((cEm10*)GetEmPtrFromList(21))->setGoto(&start_pos1, 12);
     ((cEm10*)GetEmPtrFromList(22))->setFindPL();
     ((cEm10*)GetEmPtrFromList(23))->setFindPL();
-    SceExec(20, (void*)startSeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)startSeTask, NULL, 0, SCE_PRIORITY_2, NULL);
     RSF_ON(pG->room_no, 0);
     RMF_ON(8);
     SceSleep(1);
@@ -362,7 +362,7 @@ static void startSeTask()
     setRunner();
     moveRunner(DataAdr(pG->room_data, 64));
     SceSleep(80);
-    SceExec(20, (void*)voiceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)voiceTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -454,24 +454,24 @@ static void atBell()
     CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     CamCtrl.roomInit();
     SceEventEnd(0);
-    SceExec(20, (void*)breakInEndTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(AT_GROUP_A, (SCE_LEVEL)20, 0, (void*)atReadyA, NULL, 1);
-    SceAtDataSet_exec(52, (SCE_LEVEL)20, 0, (void*)atGoA, NULL, 1);
-    SceAtDataSet_exec(58, (SCE_LEVEL)20, 0, (void*)atRunnerDelete, NULL, 1);
-    SceAtDataSet_exec(67, (SCE_LEVEL)20, 0, (void*)atRunnerDelete, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)breakInEndTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(AT_GROUP_A, SCE_LEVEL_ANY, 0, (void*)atReadyA, NULL, 1);
+    SceAtDataSet_exec(52, SCE_LEVEL_ANY, 0, (void*)atGoA, NULL, 1);
+    SceAtDataSet_exec(58, SCE_LEVEL_ANY, 0, (void*)atRunnerDelete, NULL, 1);
+    SceAtDataSet_exec(67, SCE_LEVEL_ANY, 0, (void*)atRunnerDelete, NULL, 1);
     SceAtSetEnable(52, false);
     SceAtSetEnable(58, false);
     SceAtSetEnable(67, false);
-    SceAtDataSet_exec(AT_GROUP_E, (SCE_LEVEL)20, 0, (void*)atReadyE, NULL, 1);
-    SceAtDataSet_exec(56, (SCE_LEVEL)20, 0, (void*)atGoE, NULL, 1);
-    SceAtDataSet_exec(57, (SCE_LEVEL)20, 0, (void*)atGoE, NULL, 1);
+    SceAtDataSet_exec(AT_GROUP_E, SCE_LEVEL_ANY, 0, (void*)atReadyE, NULL, 1);
+    SceAtDataSet_exec(56, SCE_LEVEL_ANY, 0, (void*)atGoE, NULL, 1);
+    SceAtDataSet_exec(57, SCE_LEVEL_ANY, 0, (void*)atGoE, NULL, 1);
     SceAtSetEnable(56, false);
     SceAtSetEnable(57, false);
     SceAtSetEnable(AT_GROUP_B, true);
     SceAtSetEnable(AT_GROUP_C, true);
     SceAtSetEnable(AT_GROUP_D, true);
     initAreaBell();
-    SceExec(20, (void*)itemEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)itemEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     RMF_ON(8);
     SceExit();
 }
@@ -620,7 +620,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 3868.0f;
         pWork->em[5].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)5, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)5, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(17, 3, NULL, 0, 9)) {
             break;
         }
@@ -628,7 +628,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 2025.0f;
         pWork->em[3].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)3, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)3, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(18, 4, NULL, 0, 7)) {
             break;
         }
@@ -636,7 +636,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 738.0f;
         pWork->em[4].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)4, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)4, 0, SCE_PRIORITY_2, NULL);
         break;
     case AT_GROUP_B:
         if (!addEm(103, 65, NULL, 0, 9)) {
@@ -646,7 +646,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = -12730.0f;
         pWork->em[65].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)65, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)65, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(106, 66, NULL, 0, 9)) {
             break;
         }
@@ -654,7 +654,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 4177.0f;
         pWork->em[66].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)66, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)66, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(116, 67, NULL, 0, 7)) {
             break;
         }
@@ -662,7 +662,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 4177.0f;
         pWork->em[67].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)67, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)67, 0, SCE_PRIORITY_2, NULL);
         break;
     case AT_GROUP_E:
         if (!addEm(98, 63, NULL, 0, 9)) {
@@ -672,7 +672,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 7963.0f;
         pWork->em[63].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)63, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)63, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(99, 64, NULL, 0, 7)) {
             break;
         }
@@ -680,7 +680,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 7963.0f;
         pWork->em[64].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)64, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)64, 0, SCE_PRIORITY_2, NULL);
         break;
     case AT_GROUP_D:
         if (!addEm(16, 2, NULL, 0, 9)) {
@@ -690,7 +690,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = -5781.0f;
         pWork->em[2].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)2, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)2, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(14, 0, NULL, 0, 9)) {
             break;
         }
@@ -698,7 +698,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 2453.0f;
         pWork->em[0].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(15, 1, NULL, 0, 7)) {
             break;
         }
@@ -706,7 +706,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = 2453.0f;
         pWork->em[1].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
         break;
     case AT_GROUP_A:
         if (!addEm(81, 59, NULL, 0, 9)) {
@@ -716,7 +716,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = -2943.0f;
         pWork->em[59].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)59, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)59, 0, SCE_PRIORITY_2, NULL);
         if (!addEm(82, 60, NULL, 0, 7)) {
             break;
         }
@@ -724,7 +724,7 @@ static void setGroup(int at_no)
         pos.y = 0.0f;
         pos.z = -2943.0f;
         pWork->em[60].setGoto(&pos, 13);
-        SceExec(20, (void*)gotoTask, (void*)60, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gotoTask, (void*)60, 0, SCE_PRIORITY_2, NULL);
         break;
     }
 }
@@ -930,7 +930,7 @@ static void moveRunner(u32 mot)
     }
     pWork->runner->be_flag |= 2;
     pWork->runner->motionSet(mot, 0, 0, 1, 0);
-    SceExec(20, (void*)runnerTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)runnerTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 static void runnerTask()
@@ -1116,7 +1116,7 @@ static void voiceTask()
     }
 }
 
-/* A burning thing flies in a bow to a place in area 21. */
+/* A burning thing flies in an arc to a place in area 21. */
 static void throwFire(Vec* from, Vec* to)
 {
     Vec speed;
@@ -1165,7 +1165,7 @@ static void itemEmTask()
         }
         SceSleep(1);
     }
-    SceExec(20, (void*)itemEmEventTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)itemEmEventTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -1240,7 +1240,7 @@ static void Evt_R600S10_Func(Event* evt, u32 arg)
     case EVT_FUNC_MOVE:
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RSF_ON(pG->room_no, 3);
         break;
     }

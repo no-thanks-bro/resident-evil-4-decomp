@@ -11,7 +11,8 @@ class cModel;
 
 enum {
     SCE_TASK_TOP = 7,                /* the numbers of these tasks in Task[] */
-    SCE_TASK_NUM = 13
+    SCE_TASK_NUM = 13,
+    SCE_TASK_ANY = SCE_TASK_TOP + SCE_TASK_NUM /* for SceExec(): one that is free */
 };
 
 /* A task of a scene: a part of the game that waits with SceSleep */

@@ -17,7 +17,6 @@
 #include "sub.h"
 #include "vu0math.h"
 
-#define PI 3.1415927f
 
 /* A corner of the triangle that falls. */
 struct OBJ1B_POINT {
@@ -47,7 +46,7 @@ static void (*Spear_move_tbl[])(cObjSpear*) = {
 
 cObjSpear* SetSpear(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObjSpear* obj = (cObjSpear*)ObjMgr.create(0x1B);
+    cObjSpear* obj = (cObjSpear*)ObjMgr.create(cObjMgr::ID_SPEAR);
     if (obj) {
         OBJ1B_WORK* wk = &obj->wk;
 

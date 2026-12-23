@@ -21,7 +21,7 @@ static void (*Chain_move_tbl[])(cObjChain*) = {
 
 cObjChain* SetChain(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObjChain* obj = (cObjChain*)ObjMgr.createBack(0x1D);
+    cObjChain* obj = (cObjChain*)ObjMgr.createBack(cObjMgr::ID_CHAIN);
 
     if (obj) {
         OBJ_CHAIN_WORK* wk = &obj->wk;

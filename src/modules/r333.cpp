@@ -177,7 +177,7 @@ void R333EventS00()
     DPF_ON(DISP_FLAG_07);
     SceSleep(15);
     for (u32 i = 0; i < 150; i++) {
-        ActBtn.set((ACTION_TYPE)0x31, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0x10, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x31, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0x10, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     SceExit();

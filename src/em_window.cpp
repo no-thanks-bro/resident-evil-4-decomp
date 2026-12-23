@@ -243,9 +243,9 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     setYarare(0, size.x, size.y, size.z, &ofs, 0x21, kind);
     max_hp = hp = 1000;
     be_flag &= ~0x1000000;
-    setStatus((EM_STATUS)1);
-    setStatus((EM_STATUS)0xB);
-    atari_info.setPriority((cAtariInfo::PRIORITY)3);
+    setStatus(EM_STATUS_1);
+    setStatus(EM_STATUS_B);
+    atari_info.setPriority(cAtariInfo::PRIORITY_3);
     atari_info.off();
     be_flag &= ~0x10;
     setTarget(0, 0.0f, 0.0f, 0.0f);

@@ -604,7 +604,7 @@ void cRoutine::moveThrowItem()
 
 void cRoutine::setItem()
 {
-    cObjLuisItem* item = (cObjLuisItem*)ObjMgr.create(0x1E);
+    cObjLuisItem* item = (cObjLuisItem*)ObjMgr.create(cObjMgr::ID_LUIS_ITEM);
 
     item->init(&em->getPartsPtr(10)->world, em->ang.y);
 }
@@ -1786,14 +1786,14 @@ static int AttackCheck(cEm* em, cEm* target)
 extern "C" void _prolog()
 {
     EmInitFunc = LuisInit;
-    ObjInitFunc[0x1E] = luisItemInit;
+    ObjInitFunc[cObjMgr::ID_LUIS_ITEM] = luisItemInit;
 }
 
 extern "C" void _epilog()
 {
     cObj* obj;
 
-    ObjInitFunc[0x1E] = NULL;
+    ObjInitFunc[cObjMgr::ID_LUIS_ITEM] = NULL;
     obj = ObjMgr.getActiveWork();
     while (obj) {
         cObj* p = obj;

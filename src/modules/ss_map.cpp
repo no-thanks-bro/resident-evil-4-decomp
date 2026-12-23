@@ -7,7 +7,6 @@
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "item.h"
 #include "libc.h"
 #include "light.h"
@@ -2560,7 +2559,6 @@ int mapDataInit_St5H(SUB_SCREEN* wk)
     return p - g_map_data;
 }
 
-
 /* The rooms of the area, and which of them the player is in */
 static void mapDataInit(SUB_SCREEN* wk)
 {
@@ -4095,4 +4093,3 @@ void MapModeSelect::quit(SUB_SCREEN* wk)
     IdSub.unitPtr(0x10, ID_MAP_WINDOW)->stop_flag |= 0xF;
     SndCall(0, 5, NULL, 0, 0, NULL);
 }
-

@@ -17,7 +17,8 @@ enum DOOR_EFF_TYPE { DOOR_EFF_TYPE_0 };
 
 enum SCEAT_ACT_COL { SCEAT_ACT_COL_0 };
 
-enum SCE_LEVEL { SCE_LEVEL_0 };
+/* The task in which the function of a place runs, as for SceExec() */
+enum SCE_LEVEL { SCE_LEVEL_0, SCE_LEVEL_ANY = 20 };
 
 /* What lies behind the common part of a SCE_AT_DATA, by its type. */
 

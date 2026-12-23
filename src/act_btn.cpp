@@ -46,7 +46,6 @@ enum {
 
 cActionButton ActBtn;
 
-
 void cActionButton::init()
 {
     ClearOTagR(ot, OT_NUM);

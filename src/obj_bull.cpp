@@ -976,7 +976,7 @@ inline void Bull_SubPosSet(cSubChar* sub)
 static void Bull_SubDrive(cSubChar* sub)
 {
     STA_ON(STATUS_FLAG_48);
-    sub->setStatus((EM_STATUS)3);
+    sub->setStatus(EM_STATUS_3);
     switch (sub->r_no[2]) {
     case 0:
         sub->atari_info.off();
@@ -1004,7 +1004,7 @@ static void Bull_SubDrive(cSubChar* sub)
 static void Bull_SubStart(cSubChar* sub)
 {
     STA_ON(STATUS_FLAG_48);
-    sub->setStatus((EM_STATUS)3);
+    sub->setStatus(EM_STATUS_3);
     switch (sub->r_no[2]) {
     case 0:
         sub->atari_info.off();
@@ -1030,7 +1030,7 @@ static void Bull_SubLookBack(cSubChar* sub)
     cParts* parts;
 
     STA_ON(STATUS_FLAG_48);
-    sub->setStatus((EM_STATUS)3);
+    sub->setStatus(EM_STATUS_3);
     switch (sub->r_no[2]) {
     case 0:
         sub->atari_info.off();
@@ -1058,7 +1058,7 @@ static void Bull_SubLookBack(cSubChar* sub)
 static void Bull_SubFinger(cSubChar* sub)
 {
     STA_ON(STATUS_FLAG_48);
-    sub->setStatus((EM_STATUS)3);
+    sub->setStatus(EM_STATUS_3);
     switch (sub->r_no[2]) {
     case 0:
         sub->atari_info.off();
@@ -1080,7 +1080,7 @@ static void Bull_SubDamage(cSubChar* sub)
     int damage;
 
     STA_ON(STATUS_FLAG_48);
-    sub->setStatus((EM_STATUS)3);
+    sub->setStatus(EM_STATUS_3);
     sub->dmg_info.time = 2;
     switch (sub->r_no[2]) {
     case 0:

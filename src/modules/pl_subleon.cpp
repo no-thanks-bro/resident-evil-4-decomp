@@ -970,7 +970,7 @@ extern "C" void _epilog()
 {
     cObj* obj;
 
-    ObjInitFunc[0x1E] = NULL;
+    ObjInitFunc[cObjMgr::ID_LUIS_ITEM] = NULL;
     obj = ObjMgr.getActiveWork();
     while (obj) {
         cObj* p = obj;

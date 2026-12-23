@@ -3,7 +3,6 @@
 #include "item.h"
 #include "libc.h"
 #include "roomdata.h"
-#include "include_asm.h"
 
 MERCHANT_INFO merchant_info_A = {
     { 0, 0, 0, 0 }, { -10, -10, -10 }, -10, 10000, 5, 10, { 10, 10, 20, 30, 70, 30, 10, 0, 0, 0 }

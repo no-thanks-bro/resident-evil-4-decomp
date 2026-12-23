@@ -177,4 +177,3 @@ int Et65_init(u32 no, ETS_DATA* data, void** out, u8 type)
 {
     return EtXX_init(no, data, out, type, "et6500.bin", "et6500.tpl", "et65.eff", EFF_ET00 + 0x65);
 }
-

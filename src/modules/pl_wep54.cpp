@@ -46,7 +46,7 @@ void Wep54_init(cPlayer* pl)
 
 static cObjWep* Xd9_create(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x33);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_XD9);
 
     obj->init(pl);
     return obj;
@@ -260,12 +260,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep54_init;
     WeaponMoveFunc = PlHandgunMove;
-    ObjInitFunc[0x33] = ObjXd9_init;
+    ObjInitFunc[cObjMgr::ID_XD9] = ObjXd9_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x33] = NULL;
+    ObjInitFunc[cObjMgr::ID_XD9] = NULL;
     OSReport("Wep54 XD9 epilog Ok\n");
 }
 

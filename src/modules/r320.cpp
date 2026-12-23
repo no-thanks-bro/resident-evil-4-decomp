@@ -2098,7 +2098,7 @@ static void evt_r320s00_func(Event* evt, int)
     case EVT_FUNC_END:
         EstSet(NULL, -1, NULL, NULL, 1, 0xE, 0x2001, 6, NULL, NULL);
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(2);
         break;
     }

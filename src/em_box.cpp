@@ -17,7 +17,6 @@
 #include "sce_at.h"
 #include "sub.h"
 #include "vu0math.h"
-#include "include_asm.h"
 
 static void checkDamage(cEmBox* em);
 static void breakBox(cEmBox* em, u32 type);
@@ -127,26 +126,26 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     switch (em->type) {
     default:
         em->atari_info.init(0.0f, 0.0f, 0.0f, 700.0f, 400.0f, 500.0f, 500.0f, 0, 2, 0);
-        em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+        em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
         em->atari_info.off();
         break;
     case 3:
         em->atari_info.init(0.0f, 750.0f, 0.0f, 350.0f, 350.0f, 350.0f, 750.0f, 1, 0x2000, 10);
-        em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+        em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
         em->atari_info.offSca();
         break;
     case 5:
     case 7:
         em->atari_info.init(0.0f, 750.0f, 0.0f, 300.0f, 300.0f, 300.0f, 750.0f, 1, 0x2000, 10);
-        em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+        em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
         em->atari_info.offSca();
         break;
     }
     initYarare(em);
     em->max_hp = em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x10);
-    em->setStatus((EM_STATUS)1);
-    em->setStatus((EM_STATUS)0xB);
+    em->setStatus(EM_STATUS_1);
+    em->setStatus(EM_STATUS_B);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
     wk->flag = 0;
@@ -161,10 +160,10 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     }
     if (em->hp <= 0) {
         em->setRno(1, 1, 0, 0);
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
     } else {
         em->setRno(1, 0, 0, 0);
-        em->setStatus((EM_STATUS)5);
+        em->setStatus(EM_STATUS_5);
     }
     return em;
 }
@@ -435,7 +434,7 @@ static void r1_broken(cEmBox* em)
         }
         em->hp = 0;
         em->be_flag &= ~2;
-        em->clearStatus((EM_STATUS)5);
+        em->clearStatus(EM_STATUS_5);
         wk->broken_time = 150;
         em->atari_info.off();
         em->r_no[2]++;
@@ -527,7 +526,7 @@ static void checkAction(cEmBox* em)
         return;
     }
     if (pG->room_no == 0x100 || pG->room_no == 0x101 || pG->room_no == 0x103 || pG->room_no == 0x106) {
-        ActBtn.set((ACTION_TYPE)1, (SCE_PRIORITY)5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)1, (SCE_PRIORITY)5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 

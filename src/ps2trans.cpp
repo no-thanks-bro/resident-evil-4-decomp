@@ -1165,7 +1165,6 @@ void InsertPacketThermo(cModel* model)
     model->otw.Close();
 }
 
-
 /* InsertPacketSCR() for the picture that shows the heat. */
 void InsertPacketSCRThermo(cModel* model)
 {

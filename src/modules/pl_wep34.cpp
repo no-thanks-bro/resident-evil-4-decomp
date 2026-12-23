@@ -22,7 +22,7 @@ void Wep34_move(cPlayer* pl)
 
 static cObjWep* Hand_create(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x3D);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_HAND);
 
     obj->init(pl);
     pl->body->initWepHand(WepCommonData(17));
@@ -74,12 +74,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep34_init;
     WeaponMoveFunc = Wep34_move;
-    ObjInitFunc[0x3D] = ObjHand_init;
+    ObjInitFunc[cObjMgr::ID_HAND] = ObjHand_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x3D] = NULL;
+    ObjInitFunc[cObjMgr::ID_HAND] = NULL;
 }
 
 extern "C" void _unresolved()

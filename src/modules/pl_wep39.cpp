@@ -31,7 +31,7 @@ static void ObjKlauMGun39_init(cObj* obj);
 
 void Wep39_init(cPlayer* pl)
 {
-    cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x2D);
+    cObjWep* obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_MACHINEGUN);
 
     if (obj != NULL) {
         pl->wep->obj = obj;
@@ -249,12 +249,12 @@ extern "C" void _prolog()
 {
     WeaponInitFunc = Wep39_init;
     WeaponMoveFunc = PlMachineMove;
-    ObjInitFunc[0x2D] = ObjKlauMGun39_init;
+    ObjInitFunc[cObjMgr::ID_MACHINEGUN] = ObjKlauMGun39_init;
 }
 
 extern "C" void _epilog()
 {
-    ObjInitFunc[0x2D] = NULL;
+    ObjInitFunc[cObjMgr::ID_MACHINEGUN] = NULL;
 }
 
 extern "C" void _unresolved()

@@ -322,7 +322,7 @@ static void ashleyTask()
     pSUB->dmg_info.clear();
     pSUB->setRno(0, 0, 0, 0);
     SubCharCtrl((SCC_MODE)1, 0);
-    pSUB->atari_info.setPriority((cAtariInfo::PRIORITY)0);
+    pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
     SceExit();
 }
 
@@ -425,7 +425,7 @@ static void crankTask()
                     crank->step = 0;
                 } else {
                     ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1,
-                               (ACTION_FUNC_TYPE)0, NULL);
+                               ACTION_FUNC_TYPE_CALL, NULL);
                     if (Key.trg & 0x10000000000) {
                         pPL->cModel::motionSet(DataAdr(pG->room_data, 35), 5, 0, 1, 0);
                         pSUB->cModel::motionSet(DataAdr(pG->room_data, 38), 5, 0, 1, 0);
@@ -567,7 +567,7 @@ static void crawlMove(cSubChar* sub)
             }
             break;
         }
-        pSUB->atari_info.setPriority((cAtariInfo::PRIORITY)3);
+        pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     }
 }
 

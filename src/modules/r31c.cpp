@@ -716,7 +716,7 @@ static void talkScene(int no)
         }
         if (button == 1) {
             ActBtn.set((ACTION_TYPE)0x36, (SCE_PRIORITY)5, (void*)talkSkip, NULL, 6, (ActionButton::DISP_FLAG)1,
-                       (ACTION_FUNC_TYPE)1, NULL);
+                       ACTION_FUNC_TYPE_TASK, NULL);
             SPF_OFF(STOP_FLAG_17);
         }
         SceSleep(1);
@@ -1653,7 +1653,7 @@ static void evt_r31cs00_func(Event* evt, int)
     case EVT_FUNC_MOVE:
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(0);
         break;
     }
@@ -1690,7 +1690,7 @@ static void evt_r31cs01_func(Event* evt, int)
             }
         }
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
             RMF_ON(6);
         }
@@ -1705,7 +1705,7 @@ static void evt_r31cs01_func(Event* evt, int)
         } else {
             evt->ActBtnInit();
             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)pushButton, NULL, 0x46, (ActionButton::DISP_FLAG)disp,
-                       (ACTION_FUNC_TYPE)1, NULL);
+                       ACTION_FUNC_TYPE_TASK, NULL);
             SPF_OFF(STOP_FLAG_17);
         }
     }
@@ -1718,7 +1718,7 @@ static void evt_r31cs02_func(Event* evt, int)
     case EVT_FUNC_MOVE:
     case EVT_FUNC_END:
         break;
-    case 3:
+    case EVT_FUNC_CANCEL:
         RMF_ON(0);
         break;
     }

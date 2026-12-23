@@ -1,7 +1,6 @@
 #include "path.h"
 #include "main_mem.h"
 #include "hermite.h"
-#include "include_asm.h"
 #include "math.h"
 #include "model.h"
 #include "ps2mtx.h"

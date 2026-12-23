@@ -1,7 +1,6 @@
 #include "camera.h"
 #include "cam_ctrl.h"
 #include "global.h"
-#include "include_asm.h"
 #include "main.h"
 #include "main_sub.h"
 #include "math.h"

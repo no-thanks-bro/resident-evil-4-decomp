@@ -31,6 +31,30 @@ struct ROBO_HIT {
     float h;
 };
 
+enum { ROBO_HIT_NUM = 14 };
+
+/* ROBO_WORK::mode */
+enum {
+    ROBO_MODE_INIT,
+    ROBO_MODE_WAIT_GONDOLA,
+    ROBO_MODE_WALK_PASSAGE,
+    ROBO_MODE_WAIT_DOOR,
+    ROBO_MODE_WALK_BRIDGE,
+    ROBO_MODE_WAIT_BREAK,
+    ROBO_MODE_WAIT_DIE,
+    ROBO_MODE_EVENT
+};
+
+/* Parts of its model */
+enum {
+    ROBO_PARTS_HAND_1 = 5,
+    ROBO_PARTS_HAND_0 = 10,
+    ROBO_PARTS_FOOT_0 = 13,
+    ROBO_PARTS_FOOT_1 = 16,
+    ROBO_PARTS_LEVER_BACK = 21,
+    ROBO_PARTS_LEVER_FRONT = 22
+};
+
 static void (*Robo_move_tbl[])(cObjRobo*) = {
     cObjRobo::R0Init,
     cObjRobo::R0WaitGondola,
@@ -47,7 +71,6 @@ static float Robo_start_speed = -100.0f;
 static float Robo_bridge_x = -63000.0f; /* where it steps on the bridge */
 static float Robo_step_range = 6000.0f; /* who is nearer when it puts a foot down is hit */
 static float Robo_hand_height = 500.0f; /* who is further above or below does not stand on the hand */
-
 
 inline void Robo_setPos(cModel* model, float x, float y, float z)
 {
@@ -69,7 +92,7 @@ inline void Robo_setAng(cModel* model, float x, float y, float z)
 
 cObjRobo* SetObjRobo(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cObjRobo* obj = (cObjRobo*)ObjMgr.create(0x37);
+    cObjRobo* obj = (cObjRobo*)ObjMgr.create(cObjMgr::ID_ROBO);
     ROBO_WORK* wk = &obj->wk;
 
     if (obj == NULL) {
@@ -104,7 +127,7 @@ cObjRobo* SetObjRobo(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     PSMTXCopy(obj->local_mat, obj->mat);
     obj->partsMatCalc();
     obj->partsWorldCalc();
-    wk->mode = 0;
+    wk->mode = ROBO_MODE_INIT;
     wk->step = 0;
     return obj;
 }
@@ -120,7 +143,7 @@ void cObjRobo::SetBeginEvent(u32)
     ROBO_WORK* w = &wk;
 
     setNoSuspend(1);
-    w->mode = 7;
+    w->mode = ROBO_MODE_EVENT;
     w->step = 0;
 }
 
@@ -164,16 +187,16 @@ void cObjRobo::R0Init(cObjRobo* obj)
             smd->be_flag &= ~2;
         }
     }
-    SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)TaskSwitchBack, obj, 1);
-    SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)TaskSwitchFront, obj, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)TaskSwitchBack, obj, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)TaskSwitchFront, obj, 1);
     if (RSF_CK(pG->room_no, 9)) {
-        wk->mode = 1;
+        wk->mode = ROBO_MODE_WAIT_GONDOLA;
     } else {
-        wk->mode = 7;
+        wk->mode = ROBO_MODE_EVENT;
     }
     wk->step = 0;
 
-    ROBO_HIT hit_tbl[14] = {
+    ROBO_HIT hit_tbl[ROBO_HIT_NUM] = {
         { 0, 0.0f, 0.0f, 0.0f, 2900.0f, 3500.0f },
         { 1, 0.0f, 0.0f, 0.0f, 1300.0f, 0.0f },
         { 2, 0.0f, 1000.0f, 0.0f, 1200.0f, -2500.0f },
@@ -186,15 +209,15 @@ void cObjRobo::R0Init(cObjRobo* obj)
         { 14, 0.0f, 0.0f, 0.0f, 1800.0f, 0.0f },
         { 15, 0.0f, 0.0f, -500.0f, 1300.0f, 3500.0f },
         { 19, 0.0f, 2000.0f, -1500.0f, 2000.0f, 0.0f },
-        { 21, 0.0f, 100.0f, -300.0f, 1000.0f, 0.0f },
-        { 22, 0.0f, 0.0f, 200.0f, 1000.0f, 0.0f },
+        { ROBO_PARTS_LEVER_BACK, 0.0f, 100.0f, -300.0f, 1000.0f, 0.0f },
+        { ROBO_PARTS_LEVER_FRONT, 0.0f, 0.0f, 200.0f, 1000.0f, 0.0f },
     };
-    for (int i = 0; i < 14; i++) {
+    for (int i = 0; i < ROBO_HIT_NUM; i++) {
         wk->hit[i] = NULL;
         cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL, 1);
         if (hit) {
             hit->setParent((cEm*)obj, hit_tbl[i].parts, 0);
-            if (hit_tbl[i].parts == 21 || hit_tbl[i].parts == 22) {
+            if (hit_tbl[i].parts == ROBO_PARTS_LEVER_BACK || hit_tbl[i].parts == ROBO_PARTS_LEVER_FRONT) {
                 YarareInit(hit, hit_tbl[i].x, hit_tbl[i].y, hit_tbl[i].z, hit_tbl[i].w, hit_tbl[i].h, 0, 1);
             } else {
                 YarareInit(hit, hit_tbl[i].x, hit_tbl[i].y, hit_tbl[i].z, hit_tbl[i].w, hit_tbl[i].h, 0, 0x41);
@@ -218,19 +241,19 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
     case 1:
         Vec pos[2];
         if (obj->motion.seq_flag & 1) {
-            SndCall(6, 2, &obj->getPartsPtr(10)->world, 0, 0, NULL);
+            SndCall(6, 2, &obj->getPartsPtr(ROBO_PARTS_HAND_0)->world, 0, 0, NULL);
         }
         if (obj->motion.seq_flag & 2) {
-            SndCall(6, 1, &obj->getPartsPtr(5)->world, 0, 0, NULL);
+            SndCall(6, 1, &obj->getPartsPtr(ROBO_PARTS_HAND_1)->world, 0, 0, NULL);
         }
         if (obj->motion.seq_flag & 4) {
-            SndCall(6, 4, &obj->getPartsPtr(10)->world, 0, 0, NULL);
+            SndCall(6, 4, &obj->getPartsPtr(ROBO_PARTS_HAND_0)->world, 0, 0, NULL);
         }
         if (obj->motion.seq_flag & 8) {
-            SndCall(6, 3, &obj->getPartsPtr(5)->world, 0, 0, NULL);
+            SndCall(6, 3, &obj->getPartsPtr(ROBO_PARTS_HAND_1)->world, 0, 0, NULL);
         }
         for (int i = 0; i < 2; i++) {
-            cParts* parts = obj->getPartsPtr(i == 0 ? 10 : 5);
+            cParts* parts = obj->getPartsPtr(i == 0 ? ROBO_PARTS_HAND_0 : ROBO_PARTS_HAND_1);
             pos[i].x = 0.0f;
             pos[i].y = 100.0f;
             pos[i].z = 0.0f;
@@ -263,12 +286,12 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
             obj->SatMove(obj, &pos[i], i);
         }
         if (wk->hit[13] && wk->hit[13]->ckStatus() == 1 && !RMF_CK(0)) {
-            SceExec(0x14, (void*)TaskSwitchFront, obj, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)TaskSwitchFront, obj, 0, SCE_PRIORITY_2, NULL);
         }
         if (wk->hit[12] && wk->hit[12]->ckStatus() == 1 && !RMF_CK(1)) {
-            SceExec(0x14, (void*)TaskSwitchBack, obj, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)TaskSwitchBack, obj, 0, SCE_PRIORITY_2, NULL);
         }
-        for (int i = 0; i < 14; i++) {
+        for (int i = 0; i < ROBO_HIT_NUM; i++) {
             cEmHit* hit = wk->hit[i];
             if (hit && hit->ckStatus() == 1) {
                 Vec dm_pos;
@@ -460,13 +483,13 @@ void cObjRobo::WalkSequence(cObjRobo* obj, bool hit)
     Robo_setPos(obj, obj->pos.x, obj->pos.y, -16560.0f);
     Robo_setAng(obj, 0.0f, -PI / 2, 0.0f);
     if (obj->motion.seq_flag & 4) {
-        cParts* parts = obj->getPartsPtr(13);
+        cParts* parts = obj->getPartsPtr(ROBO_PARTS_FOOT_0);
         if (parts) {
             SndCall(6, 7, &parts->world, 0, 0, NULL);
         }
     }
     if (obj->motion.seq_flag & 8) {
-        cParts* parts = obj->getPartsPtr(16);
+        cParts* parts = obj->getPartsPtr(ROBO_PARTS_FOOT_1);
         if (parts) {
             SndCall(6, 7, &parts->world, 0, 0, NULL);
         }
@@ -476,7 +499,7 @@ void cObjRobo::WalkSequence(cObjRobo* obj, bool hit)
             obj->WalkHitCk(obj);
         }
         EstSet(obj, -1, NULL, NULL, 1, 8, 1, 2, NULL, NULL);
-        cParts* parts = obj->getPartsPtr(13);
+        cParts* parts = obj->getPartsPtr(ROBO_PARTS_FOOT_0);
         if (parts) {
             SndCall(6, 8, &parts->world, 0, 0, NULL);
         }
@@ -486,21 +509,21 @@ void cObjRobo::WalkSequence(cObjRobo* obj, bool hit)
             obj->WalkHitCk(obj);
         }
         EstSet(obj, -1, NULL, NULL, 1, 9, 1, 2, NULL, NULL);
-        cParts* parts = obj->getPartsPtr(16);
+        cParts* parts = obj->getPartsPtr(ROBO_PARTS_FOOT_1);
         if (parts) {
             SndCall(6, 8, &parts->world, 0, 0, NULL);
         }
     }
 }
 
-/* The switches on its hands: it moves them, and the levers turn. */
+/* The player turns a lever, by hand or with a shot: the hands go to their other place, and the lever turns with them. */
 void cObjRobo::TaskSwitchFront(cObjRobo* obj)
 {
     f32 on = RAD(-85.0f);
     f32 off = 0.0f;
     int time = 15;
     int i;
-    cParts* parts = obj->getPartsPtr(22);
+    cParts* parts = obj->getPartsPtr(ROBO_PARTS_LEVER_FRONT);
 
     if (RMF_CK(0)) {
         SceExit();
@@ -530,7 +553,7 @@ void cObjRobo::TaskSwitchFront(cObjRobo* obj)
                       (void*)DataAdr(pG->room_data, 0x67), 0xF0, 4, 0);
     }
     RMF_OFF(17);
-    obj->getPartsPtr(21)->ang.x = 0.0f;
+    obj->getPartsPtr(ROBO_PARTS_LEVER_BACK)->ang.x = 0.0f;
     SceSleep(1);
     RMF_OFF(0);
     SceAtSetEnable(4, true);
@@ -543,7 +566,7 @@ void cObjRobo::TaskSwitchBack(cObjRobo* obj)
     f32 off = 0.0f;
     int time = 15;
     int i;
-    cParts* parts = obj->getPartsPtr(21);
+    cParts* parts = obj->getPartsPtr(ROBO_PARTS_LEVER_BACK);
 
     if (RMF_CK(1)) {
         SceExit();
@@ -573,7 +596,7 @@ void cObjRobo::TaskSwitchBack(cObjRobo* obj)
                       (void*)DataAdr(pG->room_data, 0x67), 0xF0, 4, 0);
     }
     RMF_OFF(16);
-    obj->getPartsPtr(22)->ang.y = 0.0f;
+    obj->getPartsPtr(ROBO_PARTS_LEVER_FRONT)->ang.y = 0.0f;
     SceSleep(1);
     RMF_OFF(1);
     SceAtSetEnable(3, true);
@@ -607,7 +630,7 @@ void cObjRobo::SatMove(cObjRobo* obj, tagVec* old_pos, u32 no)
     Vec ang = { 0.0f, 0.0f, 0.0f };
     Vec now;
     Vec move;
-    cParts* parts = obj->getPartsPtr(no == 0 ? 10 : 5);
+    cParts* parts = obj->getPartsPtr(no == 0 ? ROBO_PARTS_HAND_0 : ROBO_PARTS_HAND_1);
 
     pos.x = old_pos->x - 2000.0f;
     pos.y = old_pos->y;

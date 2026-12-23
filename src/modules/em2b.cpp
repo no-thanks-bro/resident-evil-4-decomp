@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"
@@ -803,7 +802,7 @@ static void Em2b_R0_Init(cEm2b* em)
     Em2bClothSet(em);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 1700.0f, 1500.0f, 1500.0f, 3000.0f, 1, 0x2000, 10);
-    em->atari_info.setPriority((cAtariInfo::PRIORITY)1);
+    em->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     YarareInit(em, 0.0f, -200.0f, 0.0f, 500.0f, 400.0f, 5, 1);
     YarareAdd(em, &wk->yarare[0], 0.0f, -100.0f, 0.0f, 900.0f, 1300.0f, 2, 1);
     YarareAdd(em, &wk->yarare[1], -80.0f, -1600.0f, 0.0f, 500.0f, 1600.0f, 20, 1);
@@ -816,7 +815,7 @@ static void Em2b_R0_Init(cEm2b* em)
     YarareAdd(em, &wk->yarare[8], 0.0f, 0.0f, 0.0f, 480.0f, 1200.0f, 14, 3);
     YarareAdd(em, &wk->yarare[9], 0.0f, 0.0f, 0.0f, 300.0f, 800.0f, 63, 0);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    EspDataLoad((u32)EmMotion(em, 4), 0x23, (ESP_DATALOAD_FLG)0);
+    EspDataLoad((u32)EmMotion(em, 4), 0x23, ESP_DATALOAD_FLG_0);
     wk->eff_kind = EspPullCoreKind();
     wk->catch_eff_kind = EspPullCoreKind();
     wk->flag = 0;
@@ -869,7 +868,7 @@ static void Em2b_R0_Init(cEm2b* em)
     SetObaModel(em, 23, &ofs, 700.0f, 1000.0f, 0);
     SetObaModel(em, 24, &ofs, 600.0f, 1000.0f, 0);
     SetObaModel(em, 25, &ofs, 500.0f, 1000.0f, 0);
-    em->setStatus((EM_STATUS)9);
+    em->setStatus(EM_STATUS_9);
     em->setStatus(EM_STATUS_5);
     switch (em->set_no) {
     case 0:
@@ -1870,7 +1869,7 @@ static void Em2b_R1_0A(cEm2b* em)
         break;
     }
     if (Em2bFootHitCk(em)) {
-        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 
@@ -2269,7 +2268,7 @@ static void Em2b_R1_0E(cEm2b* em)
             em->em_flag |= 4;
         }
         if (em->motion.seq_flag & 4) {
-            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2bActEscape2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2bActEscape2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (wk->timer) {
             wk->timer--;
@@ -3301,7 +3300,7 @@ static void Em2b_R1_Dm_00(cEm2b* em)
             break;
         }
         if (em->pl_dist < 5000.0f * 5000.0f) {
-            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)11, (void*)Em2bActClimb, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)11, (void*)Em2bActClimb, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     case 4:
@@ -3440,12 +3439,12 @@ static void Em2b_R1_Dm_02(cEm2b* em)
             if (Key.trg & (1UL << 42)) {
                 wk->work1++;
             }
-            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)13, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)13, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
             if (Key.trg & (1UL << 40)) {
                 wk->work1++;
             }
-            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (MotionMove(em, NULL)) {
             em->atari_info.on();
@@ -3470,9 +3469,9 @@ static void Em2b_R1_Dm_02(cEm2b* em)
     case 5:
         em->em_flag |= 8;
         if (wk->climb_btn) {
-            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)13, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)13, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
-            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+            ActBtn.set((ACTION_TYPE)0x29, (SCE_PRIORITY)11, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         MotionMove(em, NULL);
         if (wk->timer) {
@@ -4072,7 +4071,7 @@ static void Em2b_R1_Die_00(cEm2b* em)
             PSMTXInverse(em->mat, m);
             PSMTXMultVec(m, &pPL->pos, &pos);
             if (pos.x > -3000.0f && pos.x < 3000.0f && pos.y > -2000.0f && pos.y < 2000.0f && pos.z > 0.0f && pos.z < 12000.0f) {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)11, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)11, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         break;
@@ -4153,7 +4152,7 @@ static void Em2b_R1_Die_02(cEm2b* em)
         atari = &em->atari_info;
         atari->flag &= ~0x100;
         atari->flag |= 0x200;
-        atari->setPriority((cAtariInfo::PRIORITY)1);
+        atari->setPriority(cAtariInfo::PRIORITY_1);
         ofs.x = 0.0f;
         ofs.y = 0.0f;
         ofs.z = 0.0f;

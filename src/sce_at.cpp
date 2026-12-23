@@ -473,7 +473,7 @@ static int atCheck(cModel* model, u32 who)
                     continue;
                 }
                 ActBtn.set((ACTION_TYPE)act_type, (SCE_PRIORITY)at->priority, (void*)sce_at_func[type].func, at, 1,
-                           (ActionButton::DISP_FLAG)6, (ACTION_FUNC_TYPE)2, model);
+                           (ActionButton::DISP_FLAG)6, ACTION_FUNC_TYPE_SCE_AT, model);
                 continue;
             }
             case 3:
@@ -493,7 +493,7 @@ static int atCheck(cModel* model, u32 who)
                 break;
             }
             ActBtn.set((ACTION_TYPE)act_type, (SCE_PRIORITY)at->priority, (void*)sce_at_func[type].func, at, disp,
-                       (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)2, model);
+                       (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_SCE_AT, model);
         } else if ((at->type == 1 && at->func == NULL && at->hit_type & 2 && trigger & 4) || at->hit_type & trigger) {
             if (type < 22u) {
                 if (once && sce_at_func[type].once) {
@@ -3022,13 +3022,13 @@ static inline int emGone(SCE_AT_DATA* at, cEm* em)
 {
     if (em) {
         if (at->type == 3) {
-            if (em->checkStatus((EM_STATUS)8) == 1) {
+            if (em->checkStatus(EM_STATUS_8) == 1) {
                 return 1;
             }
             return 0;
         }
         {
-        if (!em->checkStatus((EM_STATUS)5)) {
+        if (!em->checkStatus(EM_STATUS_5)) {
             return 1;
         }
         return 0;
@@ -4240,7 +4240,7 @@ void SceAdaHookShot(SCE_AT_DATA* data)
     pPL->be_flag |= 0x200000;
     pPL->matUpdate();
 
-    obj = (cObjWep*)ObjMgr.createBack(11);
+    obj = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_WEP);
     if (obj == NULL) {
         SceExit();
     }

@@ -94,28 +94,28 @@ void R508Init()
             }
         }
     }
-    SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetActColor(20, (SCEAT_ACT_COL)1);
     SceAtSetEnable(25, false);
-    SceAtDataSet_exec(24, (SCE_LEVEL)20, 0, (void*)atWaitTask, NULL, 1);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)mesTask, NULL, 1);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)mesTask, (void*)1, 1);
-    SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)mesTask, (void*)2, 1);
+    SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)atWaitTask, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)mesTask, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)mesTask, (void*)1, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)mesTask, (void*)2, 1);
     SceAtSetEnable(7, true);
     SceAtSetEnable(8, true);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)rideTask, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)rideTask, (void*)1, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)rideTask, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)1, 1);
     if (RSF_CK(pG->room_no, 8)) {
         moveGondola();
         SceAtSetEnable(15, false);
         SceAtSetEnable(16, false);
         EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
     } else {
-        SceExec(20, (void*)stopTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)askGondolaKey, NULL, 1);
-        SceAtDataSet_exec(16, (SCE_LEVEL)20, 0, (void*)askGondolaKey, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)doorKeyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)stopTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)askGondolaKey, NULL, 1);
+        SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)askGondolaKey, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)doorKeyTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SeAtSetOnOff(0, 0);
         SeAtSetOnOff(1, 0);
         SeAtSetOnOff(2, 0);
@@ -126,17 +126,17 @@ void R508Init()
     if (RSF_CK(pG->room_no, 9)) {
         SceAtSetEnable(1, true);
         if (ItemMgr.num(0x8E) == 1) {
-            SceExec(20, (void*)setEnemy, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)setEnemy, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     } else {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)askDoorKey, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)askDoorKey, NULL, 1);
     }
     if (DebugTrg(1) == 1) {
         RSF_ON(pG->room_no, 7);
     }
     EvtMgr.SetFunc("evt_r608s00_func", (u32)Evt_R608S00_Func);
     EvtMgr.SetFunc("evt_r608s01_func", (u32)Evt_R608S01_Func);
-    SceExec(20, (void*)startEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(10, 0x81, 1, 13, (void*)openBox, (void*)setOpenedBox, (void*)0x35, false);
     SceSetItemEvent(11, 0x8E, 2, 15, (void*)openBox, (void*)setOpenedBox, (void*)0x36, false);
     SceSetItemEvent(12, 0x8D, 3, 14, (void*)openBox, (void*)setOpenedBox, (void*)0x38, false);
@@ -290,7 +290,7 @@ static void getOff(int no)
     }
     if (no) {
         RSF_OFF(pG->room_no, 10);
-        SceExec(20, (void*)musicTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -303,7 +303,7 @@ static void startEvent()
             SndBgmTblSet(0x508, 1);
         }
         if (pG->room_no_old != 0x50A) {
-            SceExec(20, (void*)musicTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             RSF_ON(pG->room_no, 10);
         }
@@ -343,7 +343,7 @@ static void startEvent()
     }
     SndBgmTblSet(0x508, 1);
     if (pG->room_no_old != 0x50A) {
-        SceExec(20, (void*)musicTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         RSF_ON(pG->room_no, 10);
     }
@@ -375,9 +375,9 @@ static void Evt_R608S00_Func(Event* evt, u32 arg)
             if (!RMF_CK(0)) {
                 evt->ActBtnInit();
                 if (!RMF_CK(5)) {
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                 }
             } else {
                 evt->CancelSet();
@@ -387,8 +387,8 @@ static void Evt_R608S00_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_END:
         break;
-    case 3:
-        if (!evt->FlgCkStatus((Event::EvtStatusFlag)17)) {
+    case EVT_FUNC_CANCEL:
+        if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
             RMF_ON(8);
         }
         break;
@@ -428,8 +428,8 @@ static void keyTask()
     SceAtSetEnable(16, false);
     SceAtSetEnable(7, true);
     SceAtSetEnable(8, true);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)rideTask, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)rideTask, (void*)1, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)rideTask, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)1, 1);
     SceSetEventCancel(true, (void*)keyTaskEnd, NULL, -1, true);
     SceEventStart(true);
     SCF_ON(SCENARIO_FLAG_C0);
@@ -515,23 +515,23 @@ static void askDoorKey()
 
 static void openBox(int obj)
 {
-    OpenBoxMain((OpenBoxType)0, false, 28, -1, obj, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, false, 28, -1, obj, -1);
 }
 
 static void setOpenedBox(int obj)
 {
-    OpenBoxMain((OpenBoxType)0, true, 28, -1, obj, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, true, 28, -1, obj, -1);
     SceExit();
 }
 
 static void openLocker(int obj)
 {
-    OpenBoxMain((OpenBoxType)3, false, 91, obj, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 91, obj, -1, -1);
 }
 
 static void setOpenedLocker(int obj)
 {
-    OpenBoxMain((OpenBoxType)3, true, 91, obj, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 91, obj, -1, -1);
     SceExit();
 }
 
@@ -608,7 +608,7 @@ static void musicTask()
     }
 }
 
-/* New enemies on the way back; five of the old ones may stay. */
+/* New enemies on the way back; four of the old ones may stay. */
 static void setEnemy()
 {
     cEmWrap em;
