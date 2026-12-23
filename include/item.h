@@ -212,6 +212,13 @@ float getSpeedRatio(u16, int);
 float getReloadRatio(u16, int);
 float getBulletRatio(u16, int);
 void itemInfo(u16, ITEM_INFO*);
+inline u8 itemType(u16 id)
+{
+    ITEM_INFO info;
+
+    itemInfo(id, &info);
+    return info.type;
+}
 int itemCombineCheck(u16);
 int WeaponNo2WeaponId(u8, u8);
 int WeaponId2WeaponNo(u16);

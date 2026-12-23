@@ -10,6 +10,7 @@ class cModel;
 class cLight;
 struct cItem;
 class Merchant;
+class IDSystem;
 
 enum OpeMdtNo { OpeMdtNo_0 };
 
@@ -63,7 +64,7 @@ struct SUB_SCREEN {
     s32 field_0x240;                 /* 0x240 */
     s32 field_0x244;                 /* 0x244 */
     s32 field_0x248;                 /* 0x248 */
-    void* field_0x24c;               /* 0x24C */
+    u32* field_0x24c;                /* 0x24C */
     s32 field_0x250;                 /* 0x250 */
     void* field_0x254;               /* 0x254 */
     void* field_0x258;               /* 0x258 */
@@ -72,7 +73,7 @@ struct SUB_SCREEN {
     void* field_0x264;               /* 0x264 */
     void* field_0x268;               /* 0x268 */
     void* field_0x26c;               /* 0x26C */
-    void* field_0x270;               /* 0x270 */
+    u32* field_0x270;                /* 0x270 */
     void* field_0x274;               /* 0x274 */
     s32 field_0x278;                 /* 0x278 */
     s32 field_0x27c;                 /* 0x27C */
@@ -161,6 +162,7 @@ void SubScreenReleaseDll();
 void SubScreenExitCore(SUB_SCREEN*);
 
 extern SUB_SCREEN SubScreenWk;
+extern IDSystem IdSub; /* the pictures of the screens */
 void SubScreenExit();
 void numRetain(int);
 int numParent(ID_CLASS);

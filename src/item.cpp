@@ -118,14 +118,6 @@ static bool itemCombine(u16 id0, u16 id1, u16* id);
 static u16 noWeaponId();
 int bulletCharge(cItem* weapon, cItem* bullet, int num_max);
 
-static inline u8 itemType(u16 id)
-{
-    ITEM_INFO info;
-
-    itemInfo(id, &info);
-    return info.type;
-}
-
 static inline u8 itemNum(u16 id)
 {
     ITEM_INFO info;
