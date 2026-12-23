@@ -16,6 +16,10 @@ which lane has which part stands in `process/queue.md`.**
 
 Look at: `tools/selftest.py` failed two build checks once ("nothing to do", "as before") right after a rebase; cause unknown. Two runs at the end, one right after a rebase, were fine (412 checks).
 
+Question for the user (asked 2026-12-23, **not allowed until a yes**): may the asm of `AddST` (the same six instructions) take
+`otw->vif1_ptr` itself as its operand, where the approved text takes a local copy `p`? `Esp16_Trans` goes from 86.6% to 98.9% with it (not yet a
+match); `Esp04_Trans` and loops of `esp_sub` / `eff_sys` may gain, untested.
+
 Question for the user, only when it is worth it: a helper for `InsCLT` and `InsCLTNonTexture` (`lq, dsll32, or, sq, addiu 0x80`,
 452 bytes). **Not allowed until a yes.** `MotionMove` and `getKeyFF` hold two more such sequences (`process/leads.md`): count them first.
 
@@ -113,3 +117,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   files. A push was held back by a commit with local time; a hook now stores the times in UTC after a rebase.
 - 2026-12-23, end of the session: 31.54% (3,235 functions). `verify.sh --clean` PASS, 136 of 136, 37 s on the quiet PC; selftest OK, 412 checks
   in two lanes. 14 FAKE lines, 98 parked files.
+- 2026-12-23, second session, first checkpoint: 38.70% (3,819 functions), 14 lanes, load 40 to 55. `verify.sh` PASS, 136 of 136, 102 s under load.
+  Three landed files read (`em_shield`, `em39`, `pl_wep33`): real C++; members of enemies still often called by offset.

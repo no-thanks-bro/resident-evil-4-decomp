@@ -79,7 +79,7 @@ relatives; the next agent goes on where the last one stopped.
 | part | state | units |
 | --- | --- | --- |
 | D1 | done (`filter0a_bokashi`, `FilterInit`, float `draw_scrn` parked) | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
-| D2 | lane 9, last session (left: `draw_line` parked, should go in now; `Esp04_Trans` `Esp16_Trans` `EspStrip_draw_poly` `draw_strip_poly` with `AddST`; `Esp08_Trans`, `func_00289970`) | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
+| D2 | open, for the tail (left: `Esp04_Trans` `Esp16_Trans` wait for the user's answer on `AddST`, `STATE.md`; `DrawTexture` of `main_sub` 91.5%; `Esp08_Trans`, `func_00289970` not begun) | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
 | D3 | lane 3, 2nd session (left: `eff_sys` 5 parked and two `create_screen_tex…` with `AddST`; `esp_sub`) | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 | D4 | done | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
 | D5 | lane 5, 2nd session (`obj_gondola` done) | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
@@ -110,7 +110,7 @@ relatives; the next agent goes on where the last one stopped.
 | G3 | lane 4, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
 | G4 | lane 14 | `em32` 63 |
 | G5 | lane 13 | `em31` 58 |
-| G6 | open | `em36` 58 |
+| G6 | lane 9 | `em36` 58 |
 | G7 | open | `em35` 57 |
 | G8 | open | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
