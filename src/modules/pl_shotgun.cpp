@@ -351,14 +351,6 @@ static void Shotgun_fire00(cPlayer* pl)
     pl->r_no[3] = 1;
 }
 
-inline char Shotgun_fireEnd()
-{
-    if (pG->field_0x7ee2 == 8) {
-        return 32;
-    }
-    return 40;
-}
-
 static void Shotgun_fire01(cPlayer* pl)
 {
     int start; /* FAKE: set but never read; without it the choice of end has no branches */

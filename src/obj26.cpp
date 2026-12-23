@@ -85,7 +85,7 @@ static void Obj26_MatCalc(cObj26* obj)
     obj->partsWorldCalc();
 }
 
-/* Nothing in the game calls it. */
+/* GUESS: the game removed this function; known is only its two vectors. */
 void Obj26_InitLight(cObj26* obj)
 {
     obj->be_flag |= 0x4000;

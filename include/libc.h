@@ -58,6 +58,8 @@ int fprintf(FILE* file, const char* format, ...);
 }
 #endif
 
+#ifdef __cplusplus
 inline double atof(const char* str) { return strtod(str, NULL); }
+#endif
 
 #endif

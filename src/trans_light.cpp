@@ -53,7 +53,8 @@ void LightSetInit()
     GXInitLightAttn(&lightObjBlack, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
 }
 
-/* All that has no light of its own is white. */
+/* All that has no light of its own is white.
+   GUESS: the game removed this function; known is only the colour. */
 void LightSetWhite(u32 chan)
 {
     GXSetChanAmbColor(chan, white);

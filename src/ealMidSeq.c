@@ -168,6 +168,7 @@ int ealMidSeqSetSongVol(u32 seq_no, u32 vol) {
     return 0;
 }
 
+/* GUESS: the game removed this function; known is only the text of the check of pan. */
 int ealMidSeqSetSongPan(u32 seq_no, u32 pan) {
     CSE_ASSERT(seq_no<MAX_SEQ_WORK, 0x170);
     CSE_ASSERT(pan<128, 0x171);
@@ -175,6 +176,7 @@ int ealMidSeqSetSongPan(u32 seq_no, u32 pan) {
     return 0;
 }
 
+/* GUESS: the game removed this function; known is only the text of the check of track_no. */
 int ealMidSeqSetTrackVol(u32 seq_no, u32 track_no, u32 vol) {
     CSE_ASSERT(seq_no<MAX_SEQ_WORK, 0x17A);
     CSE_ASSERT(track_no<MAX_SEQ_TRACK, 0x17B);

@@ -56,6 +56,7 @@
 #include "espgen42.h"
 #include "est.h"
 #include "global.h"
+#include "light.h"
 #include "math.h"
 #include "model.h"
 #include "new.h"

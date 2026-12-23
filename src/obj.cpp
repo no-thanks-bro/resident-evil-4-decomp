@@ -58,7 +58,7 @@ void cObjMgr::log(char* format, ...)
 {
 }
 
-/* Nothing in the game calls it. */
+/* GUESS: the game removed this function; known is only a vector of zeros. */
 void ObjInitLight(cLightInfo* light)
 {
     light->init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 0.0f, 0.0f, 0.0f }, 0x10);

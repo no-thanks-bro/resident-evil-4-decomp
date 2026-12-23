@@ -143,7 +143,8 @@ void TaskSchedulerMain(TASK* task)
     }
 }
 
-/* Stops the game when the task that runs has used its stack up to the last byte. (not used) */
+/* Stops the game when the task that runs has used its stack up to the last byte.
+   GUESS: the game removed this function; known are only its texts and the variable overflowTask. */
 void TaskStackCheck()
 {
     if (*(u8*)pCTask->stack != 0xB0 + pCTask->no) {

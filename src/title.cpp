@@ -265,7 +265,8 @@ static void backInit(TITLE_WORK* work, int time)
 /* The data file of the title in each language */
 static u32 title_file_tbl[] = { 0x8F3, 0x572, 0x572, 0x69C, 0x641, 0x5CD, 0x6F7, 0x572, 0x572 };
 
-/* A file is missing. */
+/* A file is missing.
+   GUESS: the game removed this function; known is only the text of HALT in this place. */
 static inline void titleReadError()
 {
     HALT(0xF0);

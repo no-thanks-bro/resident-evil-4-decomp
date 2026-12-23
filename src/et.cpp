@@ -26,7 +26,8 @@ int EtXX_init(u32 no, ETS_DATA* data, void** out, u8 type, char* bin, char* tpl,
     return 1;
 }
 
-/* A model without files (not used) */
+/* A model without files.
+   GUESS: the game removed this function; known is only an empty text in front of all others. */
 int EtNone_init(u32 no, ETS_DATA* data, void** out, u8 type)
 {
     return EtXX_init(no, data, out, type, "", "", "", 0);

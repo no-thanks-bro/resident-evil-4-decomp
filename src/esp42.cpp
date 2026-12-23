@@ -1,5 +1,4 @@
 #include "esp42.h"
-#include "light.h"
 #include "new.h"
 
 cEsp* Esp42_Create()

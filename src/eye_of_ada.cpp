@@ -224,7 +224,8 @@ int IDAdaResult::omake_move()
     return 0;
 }
 
-/* The last film of the reports by itself */
+/* The last film of the reports by itself.
+   GUESS: the game removed this function; known is only the name of the film. */
 void AdaMoviePlay()
 {
     ScreenReSize(512, 448);

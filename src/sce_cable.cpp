@@ -256,7 +256,8 @@ void SceAdaHookShot(SCE_AT_DATA* data)
     SceExit();
 }
 
-/* The texts for the use of the planter, before there were any others */
+/* The texts for the use of the planter, before there were any others.
+   GUESS: the game removed this function; known are only the texts. */
 int ScePlanterMes(int step, int yes)
 {
     if (step == 0) {

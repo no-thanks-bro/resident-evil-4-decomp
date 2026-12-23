@@ -395,3 +395,12 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `slti v0, v1, 1; bnel v0` where ours has `blez v1`, and `li v1, 1` at each use: the 1 is a variable set at the top of the function (`int num_min = 1;` beside `num_max`) that got no register (SellItemNum::move).
 - `return true` in the middle where ours jumps to the one at the end: each branch in front of it has its own `return true` (getTopMes). A flag set again in each of several loops (`shown`) in the same register: one variable of the function, not one in each block (dispPrice).
 - The parked `Merchant::buyupPrice` and `dispLvUpItem` (ss_shop) miss the same thing: a loop with a `switch` over `item->powerLevel()` ... `chargeLevel()` whose source has 7-15 more instructions when loop.c counts them. One cause for both is likely.
+- **`deadstrip.py` "WRONG after ..." (the source removes a function that left nothing in the game): 14, now 4.** Gone: eight files of cselib (the inline `atof` of
+  `libc.h` is C++ only), `esp14`, `esp42` (they do not have `light.h`; `esp06` `esp45` `esp_call` `espgen00` `01` `02` `10` do). Left, none of them changes a byte of the build:
+  `sce_at` (`light.h` and `filter00.h` leave three words behind its last function, the game none, but it uses both: is its end or the start of `sce_cable` in the wrong place?);
+  `light` (one inline `create` too many, and `resetTune` leaves `a08200eb`: longer or shorter by one instruction, or not inline); `model` (`isZero` / `setAddColor` behind
+  `setNoSuspend`: the game's words there are `30420800 ac830000 000217c2`, `setAddColor`'s stands behind `move`: another order in the class);
+  `pl_npc` (`offFlag` `ckFlag` `ckState` behind `moveCloth`: the game has `a080011b 0060102d`).
+- Units whose leftovers still lack `27bd0040 27bd0010` (`deadstrip.py -v`) very likely include `light.h`: EtcModel, data_swap, dvd, em, the `em_...` of main, em_set, esp_efm, espgen, espgen45, est,
+  flr_at, geometry, pl_sub, read, sce_cable, sce_sys, se_at, stage, title. Add it when you work there.
+- `rules: ... has no user` / `is not in the game's symbol table` (`tools/check_rules.py`): the message says what to write. `--list` shows every FAKE and GUESS place with its number.

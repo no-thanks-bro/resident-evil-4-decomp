@@ -22,10 +22,20 @@ FAIL (nothing lands):
   - words of the working process (agent, batch, lane, parked, queue, scores in %): the code
     must read as if only the game existed, so that no clean-up is needed at the end;
   - addresses of the original kept as comments in bulk (dumps) and very large data arrays
-    (game data belongs to the disc, not into the repo).
+    (game data belongs to the disc, not into the repo);
+  - an invented function without its mark. The linker took out functions that nobody used, but not their literals; what stands in
+    the source for such a one is made up around them and says so in front: `/* GUESS: the game removed this function; ... */`.
+    Told by this: main's symbol table has the names of all its functions, so an ordinary function in src/ whose name is not in it was
+    removed; and a static or inline function outside of a class that nothing uses leaves no code (in a header or in a file that
+    still has an INCLUDE_ASM it may wait for its user: only listed).
 COUNT (reported, never silently): `FAKE` comments - code written only to match, which nobody
-would have written like that. Every such place carries `/* FAKE: why */`.
+would have written like that. Every such place carries `/* FAKE: why */`. And the `GUESS` ones.
+--list shows every place with its number.
+
+It also runs outside of the container. Without the game's files (a lane has them only inside) the two checks that need
+them are left out, and a line says so.
 """
+import collections
 import csv
 import os
 import re
@@ -93,6 +103,10 @@ PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
 RAW = re.compile(r"\.(word|byte|half|dword|incbin)\b", re.I)
 FAKE = re.compile(r"\bFAKE\b")
+GUESS = re.compile(r"\bGUESS\b")
+KEYWORDS = {"if", "for", "while", "switch", "do", "return", "sizeof"}
+MARK = ("write in front of it `/* What it does. GUESS: the game removed this function; known is only <its text, table or number>. */`")
+WAITS = re.compile(r"^\s*INCLUDE_ASM\b", re.M)
 
 
 def comments(text):
@@ -119,25 +133,35 @@ def closing(code, i, a="(", b=")"):
     return len(code)
 
 
-def functions(code):
-    """Function definitions of blanked code: (name, start of the head, start of the body, its end)."""
+def definitions(code):
+    """Function definitions of blanked code: (name, start of the head, start of the body, its end, is it inside a class?)."""
     # a macro is no part of the head of the function behind it
     code = re.sub(r"^[ \t]*#(?:[^\n]*\\\n)*[^\n]*", lambda m: re.sub(r"[^\n]", " ", m.group(0)), code, flags=re.M)
-    out, i, head = [], 0, 0
-    while i < len(code):
-        c = code[i]
-        if c == ";" or c == "}":
-            head = i + 1
-        elif c == "{":
+    out, head, skip, around = [], 0, 0, []
+    for x in re.finditer(r"[;{}]", code):
+        i = x.start()
+        if i < skip:
+            continue
+        if x.group(0) == "{":
             h = code[head:i]
+            cls = re.search(r"\b(?:class|struct|union|enum|namespace)\s+\w+\s*$", h)
             m = re.search(r"([~\w]+)\s*\([^{}]*\)\s*(?:const\s*)?(?::[^{};]*)?$", h, re.S)
-            if m and not re.search(r"\b(?:class|struct|union|enum|namespace)\s+\w+\s*$", h):
+            if m and not cls:
                 e = closing(code, i, "{", "}")
-                out.append((m.group(1), head, i, e))
-                i = e
-            head = i + 1
-        i += 1
+                out.append((m.group(1), head, i, e, any(around)))
+                skip = head = e + 1
+                continue
+            else:
+                around.append(bool(re.search(r"\b(?:class|struct|union)\b[^;()]*$", h)))
+        elif x.group(0) == "}" and around:
+            around.pop()
+        head = i + 1
     return out
+
+
+def functions(code):
+    """The same without the last part."""
+    return [d[:4] for d in definitions(code)]
 
 
 def macro(code, m):
@@ -283,19 +307,76 @@ def check_asm(rel, text, listed):
             yield at + w
 
 
+def game_names():
+    """The names of main's functions as the compiler writes them, None without the game's files."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import image
+    try:
+        names = [f.name for f in image.load("main").funcs]
+    except OSError:
+        return None
+    with open(os.path.join(ROOT, "config", "symbols.csv"), newline="", encoding="utf-8") as f:
+        names += [r["name"] for r in csv.DictReader(f) if r["image"] == "main"]
+    return names
+
+
+def known(names):
+    """The beginnings of these names that tell a function: `Whole`, `Whole__2cX`."""
+    out = set()
+    for n in names:
+        out.update(n[:m.start()] for m in re.finditer(r"__|$", n))
+        for m in re.finditer(r"__C?(\d+)", n):          # a member: the length of the name of its class and that name
+            out.add("%s__%s" % (n[:m.start()], n[m.start(1):m.end() + int(m.group(1))]))
+    return out
+
+
+def invented(files, names):
+    """Functions that the game does not have. files: {path: text} -> (texts of those without a mark, [those that may wait for a user])"""
+    code = {p: blank(t) for p, t in files.items()}
+    names = None if names is None else known(names)
+    word = collections.Counter()
+    for c in code.values():
+        word.update(re.findall(r"\w+", c))
+    bad, wait = [], []
+    for p, c in sorted(code.items()):
+        own = None
+        for name, a, b, _, inside in definitions(c):
+            head = c[a:b]
+            at = "%s:%d: %s " % (p, files[p].count("\n", 0, a + len(head) - len(head.lstrip())) + 1, name)
+            if GUESS.search(files[p][a:b]) or FAKE.search(files[p][a:b]) or inside or name in KEYWORDS:
+                continue
+            if re.search(r"\b(?:static|inline)\b", head):
+                own = own or collections.Counter(re.findall(r"\w+", c))
+                n = word if p.startswith("include/") or re.search(r"\binline\b", head) else own
+                if n[name] == 1:
+                    if p.startswith("include/") or WAITS.search(files[p]):
+                        wait.append(at + "has no user yet")
+                    else:
+                        bad.append(at + "is static or inline and nothing in the source uses it: use it, or take it out. Only if its text or table is in the "
+                                   "game: " + MARK)
+            elif names is not None and re.match(r"src/[^/]*$", p) and name[0] != "~" and not re.search(r"\boperator\b", head):
+                cls = re.search(r"(?<![\w:>])(\w+)\s*::\s*%s\s*\(" % name, head)
+                full = "%s__%d%s" % ("" if cls.group(1) == name else name, len(cls.group(1)), cls.group(1)) if cls else name
+                if full not in names and not re.search(r"^\s*static\b[^;{}]*\b%s\s*\(" % name, c[:a], re.M):
+                    bad.append(at + "is not in the game's symbol table. Did the game remove it (only its text or table is left)? Then " + MARK +
+                               ". Is its code in the game without a name? Then it is `static`, or needs a line `main,0xADDR,name` in config/symbols.csv")
+    return bad, wait
+
+
 def main():
-    bad, fake = [], []
+    bad, marks, files = [], {"FAKE": [], "GUESS": []}, {}
     rows = vector_list()
     listed = {(r["unit"], r["name"]) for r in rows}
     bad += check_list(rows)
     for top in ("src", "include"):
-        for d, _, files in os.walk(os.path.join(ROOT, top)):
-            for f in sorted(files):
+        for d, _, inside in os.walk(os.path.join(ROOT, top)):
+            for f in sorted(inside):
                 if not f.endswith((".c", ".cpp", ".h", ".hpp", ".inc")):
                     continue
                 p = os.path.join(d, f)
                 rel = os.path.relpath(p, ROOT).replace(os.sep, "/")
-                t = open(p, encoding="utf-8").read()
+                with open(p, encoding="utf-8") as g:
+                    t = files[rel] = g.read()
                 if not RAW_OK.match(rel):
                     for i, line in enumerate(t.split("\n"), 1):
                         if RAW.search(line):
@@ -306,13 +387,21 @@ def main():
                 for i, c in comments(t):
                     if PROCESS.search(c):
                         bad.append("%s:%d: a word of the working process in a comment" % (rel, i))
-                    if FAKE.search(c):
-                        fake.append("%s:%d" % (rel, i))
+                    for k, x in (("FAKE", FAKE), ("GUESS", GUESS)):
+                        if x.search(c):
+                            marks[k].append("%s:%d" % (rel, i))
+    names = game_names()
+    if names is None:
+        print("rules: without the game's files: config/vector_functions.csv and the names of removed functions are not checked")
+    more, wait = invented(files, names)
+    bad += more
     for b in bad[:40]:
         print("RULE", b)
     if "--list" in sys.argv:
-        print("\n".join(fake))
-    print("rules: %d violations, %d FAKE places" % (len(bad), len(fake)))
+        for k, v in marks.items():
+            print("\n".join("%s %d %s" % (k, i, x) for i, x in enumerate(v, 1)))
+        print("\n".join("WAITS " + w for w in wait))
+    print("rules: %d violations, %d FAKE places, %d GUESS places" % (len(bad), len(marks["FAKE"]), len(marks["GUESS"])))
     return 1 if bad else 0
 
 

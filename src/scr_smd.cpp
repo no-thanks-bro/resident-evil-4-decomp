@@ -273,7 +273,8 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
     }
 }
 
-/* For the tools: the name of a way to move */
+/* For the tools: the name of a way to move.
+   GUESS: the game removed this function; known are only the names. */
 const char* SmxGetTypeName(u8 type)
 {
     switch (type) {
@@ -290,7 +291,8 @@ const char* SmxGetTypeName(u8 type)
     }
 }
 
-/* ... and the version of a file that they write */
+/* ... and the version of a file that they write.
+   GUESS: the game removed this function; known is only the number. */
 void SmxSetVersion(cSmxData* smx)
 {
     static const u8 version = 0x10;

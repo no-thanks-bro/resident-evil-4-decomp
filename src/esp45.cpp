@@ -6,6 +6,7 @@
 #include "espgen01.h"
 #include "filter00.h"
 #include "global.h"
+#include "light.h"
 #include "main_sub.h"
 #include "model.h"
 #include "ps2mtx.h"

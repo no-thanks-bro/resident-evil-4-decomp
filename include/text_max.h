@@ -3,7 +3,8 @@
 
 #include "types.h"
 
-/* The room for a text. */
+/* The room for a text.
+   GUESS: the game removed this function; known is only the number, 4 bytes in this place of title. */
 inline const u32& TextMax()
 {
     static const u32 max = 0x100;

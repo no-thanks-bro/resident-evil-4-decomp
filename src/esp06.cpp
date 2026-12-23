@@ -2,6 +2,7 @@
 #include "coord.h"
 #include "eff_sys.h"
 #include "esp_sub.h"
+#include "light.h"
 #include "math.h"
 #include "new.h"
 #include "path.h"

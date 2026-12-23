@@ -249,7 +249,7 @@ int DVDCancelAsync(DVDFileInfo* info, DVDCallback callback)
     return 1;
 }
 
-/* (not used) */
+/* GUESS: the game removed this function; known is only its text. */
 int DVDOpenPath(const char* dir, const char* name)
 {
     char path[48];
@@ -258,7 +258,8 @@ int DVDOpenPath(const char* dir, const char* name)
     return DVDConvertPathToEntrynum(path);
 }
 
-/* A file whose name is written with other letters. (not used) */
+/* A file whose name is written with other letters.
+   GUESS: the game removed this function; known is only the table of the letters. */
 int DVDOpenCoded(const char* name, DVDFileInfo* info)
 {
     const char* table = " n t  = PAaw j]GmvCBhux#z-35 X * +!Y}[J~.Dsd149Q)8^6I/WSR0Fg UeN cqL?Z2l&:{Ki_TyO7kbrHEV(fo; Mp ";

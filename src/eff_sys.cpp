@@ -34,7 +34,8 @@ cCoord g_EffParentWorld;
 cCoord* pEffParentWorld;
 cEspSystem* g_pEspSys;
 
-/* The number of a file of effects by its name, for the tools */
+/* The number of a file of effects by its name, for the tools.
+   GUESS: the game removed this function; known is only the list of the names. */
 u32 EspGetFileNo(const char* name)
 {
     u32 no = 0;

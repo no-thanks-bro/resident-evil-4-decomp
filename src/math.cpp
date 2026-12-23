@@ -482,7 +482,9 @@ f32 SQRTF(f32 x)
     return FpuSqrt(x);
 }
 
-/* Prints the results of SINF and COSF beside those of the library, and the time that each takes. */
+/* Prints the results of SINF and COSF beside those of the library, and the time that each takes.
+   GUESS: the game removed this function; known are only its texts, the size of its stack frame and that
+   its number of instructions is odd. */
 void SinCosTest()
 {
     int i;

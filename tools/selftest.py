@@ -1175,6 +1175,34 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         check("check_rules.py: ordinary code on the list", len(got) == 1 and "ordinary" in got[0], got)
         got = list(R.check_list(R.vector_list()))
         check("check_rules.py: the list", not got, got)
+        # functions that the game does not have
+        names = ["Kept__Fi", "Turn__2cXi", "__2cX", "Turn__C2cYi", "plain"]
+        body = "(int a)\n{\n    return;\n}\n"
+        guess = "/* What it does.\n   GUESS: the game removed this function; known is only its text. */\n"
+        for what, rel, text, want, waits in (
+                ("a function of the game", "src/u.cpp", "void Kept" + body, "", 0),
+                ("a member and a constructor of the game", "src/u.cpp", "void cX::Turn" + body + "cX::cX" + body + "void cY::Turn" + body.replace(")", ") const", 1), "", 0),
+                ("a removed function", "src/u.cpp", "void Gone" + body, "symbol table", 0),
+                ("a removed function in C", "src/u.c", "void Gone" + body, "symbol table", 0),
+                ("a removed member with the name of another class's", "src/u.cpp", "void cZ::Turn" + body, "symbol table", 0),
+                ("a removed member with the name of a function", "src/u.cpp", "void cX::Kept" + body, "symbol table", 0),
+                ("a removed function with its mark", "src/u.cpp", guess + "void Gone" + body, "", 0),
+                ("the mark of the function before", "src/u.cpp", guess + "void Gone" + body + "void Gone2" + body, "Gone2", 0),
+                ("a function of a module", "src/modules/u.cpp", "void Gone" + body, "", 0),
+                ("a static function with a user", "src/u.cpp", "static void own" + body + "void Kept(int a)\n{\n    own(a);\n}\n", "", 0),
+                ("a static function declared first", "src/u.cpp", "static void own(int a);\nvoid Kept(int a)\n{\n    own(a);\n}\nvoid own" + body, "", 0),
+                ("a static function without a user", "src/u.cpp", "static void own" + body, "nothing in the source uses it", 0),
+                ("the same in a module", "src/modules/u.cpp", "static void own" + body, "nothing in the source uses it", 0),
+                ("the same with its mark", "src/modules/u.cpp", guess + "static void own" + body, "", 0),
+                ("the same in a file that is not complete", "src/u.cpp", "static void own" + body + "INCLUDE_ASM(Kept__Fi);\n", "", 1),
+                ("an inline function of a header without a user", "include/u.h", "inline void own" + body, "", 1),
+                ("an inline function of a class", "include/u.h", "class cX {\n    void own" + body + "};\n", "", 0),
+                ("a name only in a comment", "src/u.cpp", "static void own" + body + "/* own */\n", "nothing in the source uses it", 0)):
+            got, wait = R.invented({rel: text}, names)
+            ok = (not got if not want else len(got) == 1 and want in got[0]) and len(wait) == waits
+            check("check_rules.py: " + what, ok, (got, wait))
+        got, wait = R.invented({"src/u.cpp": "void Gone" + body}, None)
+        check("check_rules.py: removed functions without the game's files", not got and not wait, (got, wait))
 
 
 if __name__ == "__main__":

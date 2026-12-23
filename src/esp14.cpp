@@ -1,7 +1,6 @@
 #include "esp14.h"
 #include "global.h"
 #include "include_asm.h"
-#include "light.h"
 #include "math.h"
 #include "new.h"
 #include "ps2mtx.h"

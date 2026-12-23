@@ -5,6 +5,7 @@
 #include "esp_sub.h"
 #include "espgen.h"
 #include "global.h"
+#include "light.h"
 #include "main_sub.h"
 #include "math.h"
 #include "model.h"

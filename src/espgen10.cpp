@@ -3,6 +3,7 @@
 #include "esp_sub.h"
 #include "espgen.h"
 #include "est.h"
+#include "light.h"
 #include "math.h"
 #include "model.h"
 #include "new.h"

@@ -24,7 +24,8 @@ static int emListFile[] = {
 /* The number of texts in the two tables of names */
 static int nameNum[] = { 0x90, 0 };
 
-/* The number of a list by its name */
+/* The number of a list by its name.
+   GUESS: the game removed this function; known are only the names. */
 int getEmListNo(const char* name)
 {
     if (strcmp(name, "1st-1") == 0) {
@@ -204,7 +205,8 @@ static int getEmListFile(int no)
     return emListFile[no];
 }
 
-/* A text for a number, for the tests of the programmers. */
+/* A text for a number, for the tests of the programmers.
+   GUESS: the game removed this function; known are only its two texts and nameNum. */
 const char* StageGetName(const char** tbl, int kind, int no)
 {
     if (tbl == NULL) {

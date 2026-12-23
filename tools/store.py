@@ -25,7 +25,6 @@ Parts of keys:
 import ast
 import contextlib
 import csv
-import fcntl
 import functools
 import hashlib
 import json
@@ -119,6 +118,7 @@ def once(kind, key):
     if not home():
         yield
         return
+    import fcntl                                        # only Linux has it, and only there is a store
     d = os.path.join(home(), 'locks')
     os.makedirs(d, exist_ok=True)
     fd = os.open(os.path.join(d, '%s.%s' % (kind, key[:3])), os.O_CREAT | os.O_RDWR, 0o666)
@@ -192,6 +192,7 @@ def entries():
 
 def tidy(limit=LIMIT, every=EVERY):
     """Keep to the limit. Looks only when the last look was long ago, and one process at a time."""
+    import fcntl
     p = os.path.join(home(), 'looked')
     with contextlib.suppress(OSError):
         if every and time.time() - os.stat(p).st_mtime < every:

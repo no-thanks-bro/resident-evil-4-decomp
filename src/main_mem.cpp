@@ -272,7 +272,8 @@ void* mem_calloc(u32 size, const char* name, int line, bool flag, u32 no, u32 al
     return p;
 }
 
-/* (not used) */
+/* GUESS: the game removed this function; known is only its two texts, the size of its stack frame and that
+   its number of instructions is odd. */
 void* mem_realloc(void* p, u32 size, const char* name, int line, bool flag, u32 no, u32 align)
 {
     void* q = mem_alloc(size, name, line, flag, no, align);

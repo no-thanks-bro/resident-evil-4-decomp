@@ -75,7 +75,7 @@ struct TRANS_FUNC_TBL {
     DVD_TRANS_FUNC func[4];
 };
 
-/* Not in the game any more: the linker removed it. Only its color is left, the rest is a guess. */
+/* GUESS: the game removed this function; known is only its color. */
 void DvdClearColorInit()
 {
     _GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
@@ -1148,7 +1148,7 @@ void cDvd::ReadNblk2Blk(int id)
     }
 }
 
-/* Switched off. Only its two texts are left in the game, the call is a guess. */
+/* Switched off. GUESS: the game has only the return and, unused, the two texts; the call is made up. */
 void cDvd::FileTblExistCheck()
 {
     return;
@@ -1797,7 +1797,7 @@ static void drawErrorRom(int error, int disc)
     }
 }
 
-/* There is only one disc. The codes are of no use here; type and names are a guess. */
+/* There is only one disc. GUESS: the game has only the return and, unused, the two sets of codes; their types and names are made up. */
 int cDvd::GetDiscNo()
 {
     const char* maker = "08";
