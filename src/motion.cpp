@@ -1103,7 +1103,7 @@ int MotionSequenceCtrl(MOTION_INFO* info)
     return info->field_0xbe;
 }
 
-int FcvGetMaxFrame(void* data)
+u16 FcvGetMaxFrame(void* data)
 {
     return *(u16*)data;
 }

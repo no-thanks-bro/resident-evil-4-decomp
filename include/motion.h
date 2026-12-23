@@ -114,7 +114,7 @@ void MotionHokan(cModel*, MOTION_INFO*);
 void MotionGetSpeed(cModel*, MOTION_INFO*, u8, tagVec*, tagVec*);
 void MotionAddSpeed(cModel*, MOTION_INFO*, tagVec*, tagVec*);
 int MotionSequenceCtrl(MOTION_INFO*);
-int FcvGetMaxFrame(void*);
+u16 FcvGetMaxFrame(void*);
 float MotionGetMaxFrame(MOTION_INFO*);
 float MotionGetCurrentFrame(MOTION_INFO*);
 int MotionCheckCrossFrame(MOTION_INFO*, float);
