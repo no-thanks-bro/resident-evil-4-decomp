@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 70.61% in matching C/C++ (7,374 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
+**Where we are: 72.62% in matching C/C++ (7,572 of 10,194 functions, 2026-12-23). The third session runs since then: 12 lanes,
 who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
@@ -9,7 +9,7 @@ who has which part stands in `process/queue.md`.**
 2. Ask the user the open questions below, together, in one message; do not wait for the answer.
 3. Fill the lanes from `process/queue.md`: all rooms are handed out (G16 to G19, G22 to G24, more than one session each). Then the tail: what is marked
    "for the tail" there and the parked functions, by a fresh agent each. How a room goes: `process/notes/G16_rooms.md`.
-4. Lanes: 14 run well (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). Shared headers (`em.h`, `em10.h`, `atari.h`,
+4. Lanes: 12 since the afternoon of 2026-12-23: 16 used up the 5-hour limit after about 3.5 hours and all were cut off. On the PC 14 run well (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). Shared headers (`em.h`, `em10.h`, `atari.h`,
    `player.h`): a change to them lands at once and alone.
 5. If the main session's shell stands in `.lanes/fix` after a landing: tell every new agent the full path of its lane. One agent landed from
    `lane/fix` for that reason.
@@ -20,7 +20,7 @@ who has which part stands in `process/queue.md`.**
 
 | what | what it brings | asked |
 | --- | --- | --- |
-| The second compiler rule switched off in the build too (2 more bytes in the copy, disclosed in the README): `process/notes/S3_widths.md` | 14 functions, 11,388 bytes, match from plain source (17, 18,104 bytes with the em40 copies); all 6,717 matches of that time stay, all 345 objects byte-identical. After a yes: `tools/late_loads.py`, README, the 14 texts of `process/parked/`, `verify.sh --clean` | 2026-12-23 (third session), no answer yet |
+| The second compiler rule switched off in the build too (2 more bytes in the copy, disclosed in the README): `process/notes/S3_widths.md` | 14 functions, 11,388 bytes, match from plain source (17, 18,104 bytes with the em40 copies); all 6,717 matches of that time stay, all 345 objects byte-identical. After a yes: `tools/late_loads.py`, README, the 14 texts of `process/parked/`, `verify.sh --clean` | asked twice on 2026-12-23 (third session), passed over: not allowed, do not ask again unless something changes |
 | Ordinary instructions inside vector helpers of `esp_sub`: one `sw $8` behind the length; loops with `add`, `addi`, `and`, `bnez` | `cEsp::CommonMove`; `EspCalcVertex2D`, `EspCalcVertex3D` | no |
 | `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
 

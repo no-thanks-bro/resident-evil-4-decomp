@@ -95,20 +95,20 @@ relatives; the next agent goes on where the last one stopped.
 | D6 | done | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | done (`SetRack` of `em_rack` parked at 97.9%) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | done (for the tail: `r1_fly` 97.1%, `setBomb` 94.3% of `em_mine`, `openWay` 96.1% of `em_rock`; their helpers get `static` back then) | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
-| D9 | lane 3, 2nd session (`em_wep` whole, `em_door` but for `SetDoor` 90%, `em_atck` 30 of 50) | enemy parts: the 19 untried functions of `em_atck`, `EmGetDmPos` to `EmYarareContactCk` (18 KB); then the parked `LifeDownSet2` 97% and `SetDoor`; 32 bytes at 0x3a87b0 counted to `em_wep` belong to `eye_of_ada` |
+| D9 | lane 3, 3rd session (`em_atck`: 7 left, a draft stands in the lane; `LifeDownSet2` 97%, `SetDoor` of `em_door` 90%) | the rest of `em_atck`; then the tail of the enemy parts: `SetRack` of `em_rack` 97.9%, `r1_fly` 97.1% `setBomb` 94.3% of `em_mine`, `em_switch` |
 | D10 | done (`pl_class` `player` `pl_sub` complete; for the tail: `PlWepHitCheck2` `searchEm` `PlSetLockPitch` of `pl_wep`, the data of `pl_sub`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | done | `pl_npc` |
 | D12 | done (for the tail: `HermiteExport` 97.0%, `IdScope::move` 99.5%; the data of `cam_app`) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | done (for the tail: `At_em_sphere_sphere_ck` of `at_check` 91.9%, `hitCheckSphere` of `atari` not begun; the data of `sce_at`, `process/leads.md`) | hits: `atari` `at_check` `sce_at` |
 | D15 | done (for the tail: `roomInit` 99.9%, `main` 98.9%) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
-| D16 | lane 15, 3rd session (`ps2trans` 13 of 19: parked `InsertPacket` 52% `specular_trans` 46%, start there; not begun `InsertPacketSCR` `InsertPacketThermo` `InsertPacketSSThermo` `MakeWeightPalette`; vector instructions go into small named helpers, `process/leads.md`; then the data of `light`; wait for the user: `InsCLT` `InsCLTNonTexture`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
+| D16 | for the tail (`ps2trans`: `InsertPacket` 52% `specular_trans` 46% `InsertPacketSCR` parked with notes, `InsertPacketThermo` `InsertPacketSSThermo` `MakeWeightPalette`; wait for the user: `InsCLT` `InsCLTNonTexture`) | drawing: `ps2trans` |
 | D17 | done (for the tail: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`; `ssprim` is really the end of `sscrn`: join them, `process/leads.md`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
-| D18 | lane 6, 2nd session (`mc` `mes` complete, `id_sys` 29 of 32) | screens: `card` (65 functions, none begun), then `IdCommonTrans` `IdNegativeTrans` `IdShimmerTrans` of `id_sys` |
+| D18 | done (for the tail: `IdShimmerTrans` of `id_sys`) | screens: `mes` `id_sys` `mc` `card` |
 | D19 | done (for the tail, registers: `combine` 98.6% `load` 97.3% of `item`, `pieceNum` 81.3% `PutInCase` 97.6% of `pzl`) | items: `item` `pzl` |
 | D21 | done (for the tail: `buyupPrice` of `merchant` 61%, `MercSysMoveStart` of `mercenaries` 94.4%, both: what is moved out of a loop) | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
-| D20 | lane 9, 2nd session (`sce_com` `EtcModel` complete; `event` 106 of 137, the long ones are open; parked `construct` 84.9% `SetEvt(u32)` 72.9%) | scenario: `event` |
-| D22 | lane 11 | sound: `ps2snd` (108 functions, 26 KB) |
+| D20 | done (left: the `.rodata` of `event` is still `INCLUDE_DATA`: try `noname.h`, `fade_white.h`, `vector_at.h`; with D22) | scenario: `sce_com` `event` `EtcModel` |
+| D22 | lane 11, 2nd session (98 of 108) | sound: `ps2snd`; then the `.rodata` of `event` (D20), then the 25 copies of `cManager<cModelInfo>` `cManager<cParts>` and others at the end of `game.cpp` that nothing calls yet |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
 
@@ -125,18 +125,18 @@ relatives; the next agent goes on where the last one stopped.
 | G7 | done | `em35` 57 |
 | G8 | done (for the tail: `Em3fSeMove` 67%, one constant in two registers; `Em3fNextAct` 91.4%; `process/notes/G8_em3f.md`) | `em3f` 50 |
 | G9 | done | `em38` 31, `em22` 31, `em3c` 26 |
-| G10 | lane 12, 2nd session (`em3a` `em25` `em2f` complete) | `em4e` 17 (`-O0`), `em21` 15 |
+| G10 | lane 12, 3rd session (all complete but for `em21`: 2 functions) | `em21`; then the tail of `em2c` `em2d` (`process/notes/G2_em2c.md`: `Em2cInit` `Em2dInit` first, the ones made by the classes) |
 | G11 | done (`process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | done | players of the modules: `pl0e` 18, `pl_ada`, `pl_wesker` |
 | G14 | done | screens: `ss_map` 43 |
-| G20 | lane 8 | screens: `ss_shop` 39 |
-| G21 | lane 7 | screens: `ss_pzzl` 33 |
-| G15 | lane 2 | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
-| G16 | lane 4, 2nd session (13 rooms complete; `process/notes/G16_rooms.md`, drafts from `tools/draft_room.py`) | `sce_obj` 13 first (other rooms use it), `st1`, then `r100` `r101` `r103` to `r106` `r108` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
-| G17 | lane 13 | rooms of the castle, first half: `r200` to `r215`, small ones first |
-| G22 | lane 16 | rooms of the castle, second half: `r216` to `r22c`, small ones first |
-| G18 | lane 10 | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
-| G23 | lane 14 | rooms of the island, second half: `r319` to `r333`, small ones first |
-| G19 | lane 1 | rooms `r400` to `r40f`, small ones first |
-| G24 | lane 5 | rooms `r500` to `r532`, small ones first |
+| G20 | done (for the tail: two parked functions of `ss_shop`) | screens: `ss_shop` |
+| G21 | lane 7, 2nd session (`ss_pzzl` 92 of 93) | screens: `ss_pzzl`, then `ss_term` (48 functions) and `ss_model` (55) |
+| G15 | lane 2, 2nd session (`ss_lib` `ss_cap` begun, headers stand unlanded in the lane) | screens: `ss_main` (71 functions) `ss_item` (50) `ss_file` (51); `ss_model`, `ss_term`: lane 7 |
+| G16 | lane 4, 3rd session (`sce_obj` `st1` and 15 rooms complete) | rooms of the village left: `r100` `r101` `r104` to `r106` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
+| G17 | lane 13, 2nd session | rooms of the castle, first half: `r200` to `r215`, small ones first |
+| G22 | lane 16, 2nd session | rooms of the castle, second half: `r216` to `r22c`, small ones first |
+| G18 | lane 10, 2nd session | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
+| G23 | lane 14, 2nd session | rooms of the island, second half: `r319` to `r333`, small ones first |
+| G19 | lane 1, 2nd session | rooms `r400` to `r40f`, small ones first |
+| G24 | lane 5, 2nd session | rooms `r500` to `r532`, small ones first |
