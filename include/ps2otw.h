@@ -3,17 +3,19 @@
 
 #include "types.h"
 #include "ps2gif.h"
+#include "ps2ot.h"
 #include "ps2vif1.h"
 
 struct TEXHeader;
 struct tagVec;
 
+/* The ordering tables */
 enum OT_TYPE {
-    OT_TYPE_0, OT_TYPE_01, OT_TYPE_02, OT_TYPE_03, OT_TYPE_04,
-    OT_TYPE_09 = 0x09, OT_TYPE_0B = 0x0B, OT_TYPE_0C = 0x0C, OT_TYPE_0E = 0x0E
+    OT_TYPE_0, OT_TYPE_01, OT_TYPE_02, OT_TYPE_03, OT_TYPE_04, OT_TYPE_06 = 0x06,
+    OT_TYPE_09 = 0x09, OT_TYPE_0A, OT_TYPE_0B, OT_TYPE_0C, OT_TYPE_0E = 0x0E, OT_TYPE_NUM = 0x12
 };
 
-class OTW : public PS2VIF1, public PS2GIF {
+class OTW : public PS2VIF1, PS2GIF {
 public:
     u128* vif1_start; /* 0x08 */
     u128* vif1_ptr;   /* 0x0C */
@@ -23,11 +25,11 @@ public:
     OTW();
     virtual ~OTW();
 
-    void Init();
+    static void Init();
     static void OtReset();
-    void ClearOt(OT_TYPE);
+    static void ClearOt(OT_TYPE type);
     static void Render();
-    int Capacity(OT_TYPE);
+    static u32 Capacity(OT_TYPE type);
     void Open();
     void Close();
     void Append(void*, void (*)(void*), OT_TYPE, u16);
@@ -39,11 +41,11 @@ public:
     void InsP32(const TEXHeader*, u32);
     void InsIMG(u32, u16, u16, u16, u16, u16, u16, u16);
 
-    // static variable: clt_packet
-    // static variable: tex_packet
-    // static variable: ot_depth_tbl
-    // static variable: ot
-    // static variable: store_num
+    static const u32 clt_packet[8][4];
+    static const u32 tex_packet[8][4];
+    static const u32 ot_depth_tbl[OT_TYPE_NUM];
+    static PS2OT* ot[OT_TYPE_NUM];
+    static u32 store_num;
 };
 
 int sphere_clip(tagVec*, float);

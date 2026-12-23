@@ -19,6 +19,8 @@ public:
     OT_ENTRY* m_ot;
     u32 m_size; /* 0x4 */
 
+    PS2OT() : m_ot(NULL), m_size(0) {}
+
     static OT_ENTRY* create(u32 num);
     void reset();
     void append(void* data, void (*func)(void*), u16 no);
