@@ -1,7 +1,6 @@
 #include "flag_rsf.h"
 #include "atari.h"
 #include "em10.h"
-#include "em10.h"
 #include "em_wrap.h"
 #include "global.h"
 #include "main_mem.h"

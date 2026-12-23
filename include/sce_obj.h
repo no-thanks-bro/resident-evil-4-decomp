@@ -57,12 +57,6 @@ public:
     float bound;                          /* 0x130: how much speed is left when it hits the ground */
     /* size 0x140 */
 
-    static void clear(Vec& v)
-    {
-        v.x = 0.0f;
-        v.y = 0.0f;
-        v.z = 0.0f;
-    }
     cSceObj()
     {
         step = 0;
@@ -73,20 +67,48 @@ public:
         start_time = 0;
         mid_time = 0;
         end_time = 0;
-        clear(speed);
-        clear(ang_speed);
-        clear(org_pos);
-        clear(org_ang);
-        clear(move_pos);
-        clear(move_ang);
-        clear(src_pos);
-        clear(dst_pos);
-        clear(src_ang);
-        clear(dst_ang);
-        clear(start_accel);
-        clear(end_accel);
-        clear(start_ang_accel);
-        clear(end_ang_accel);
+        speed.x = 0.0f;
+        speed.y = 0.0f;
+        speed.z = 0.0f;
+        ang_speed.x = 0.0f;
+        ang_speed.y = 0.0f;
+        ang_speed.z = 0.0f;
+        org_pos.x = 0.0f;
+        org_pos.y = 0.0f;
+        org_pos.z = 0.0f;
+        org_ang.x = 0.0f;
+        org_ang.y = 0.0f;
+        org_ang.z = 0.0f;
+        move_pos.x = 0.0f;
+        move_pos.y = 0.0f;
+        move_pos.z = 0.0f;
+        move_ang.x = 0.0f;
+        move_ang.y = 0.0f;
+        move_ang.z = 0.0f;
+        src_pos.x = 0.0f;
+        src_pos.y = 0.0f;
+        src_pos.z = 0.0f;
+        dst_pos.x = 0.0f;
+        dst_pos.y = 0.0f;
+        dst_pos.z = 0.0f;
+        src_ang.x = 0.0f;
+        src_ang.y = 0.0f;
+        src_ang.z = 0.0f;
+        dst_ang.x = 0.0f;
+        dst_ang.y = 0.0f;
+        dst_ang.z = 0.0f;
+        start_accel.x = 0.0f;
+        start_accel.y = 0.0f;
+        start_accel.z = 0.0f;
+        end_accel.x = 0.0f;
+        end_accel.y = 0.0f;
+        end_accel.z = 0.0f;
+        start_ang_accel.x = 0.0f;
+        start_ang_accel.y = 0.0f;
+        start_ang_accel.z = 0.0f;
+        end_ang_accel.x = 0.0f;
+        end_ang_accel.y = 0.0f;
+        end_ang_accel.z = 0.0f;
         start_rate = 0.0f;
         end_rate = 0.0f;
         org_start_rate = 0.0f;
