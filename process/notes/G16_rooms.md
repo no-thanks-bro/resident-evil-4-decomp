@@ -188,8 +188,16 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - The enemies of a fight: `EmMgr.getArrayNum()` (not `num`) in the loop, or everything after it has other registers (r50a, r203 `bgmTask`).
 - A room with arrays of `Vec` in its functions starts its `.rodata` on 16 bytes too (r532); the zero bytes in front of it are then its own `noname.h`.
   The first bytes of `.rodata` name the headers: 8 zero bytes = `noname.h`, `ff ff ff ff 0 0 0 0` = `fade_white.h`, `bad_alloc` = `new.h`, `HALT` = `flag_rsf.h`.
-- Still open in G24, nothing written yet but what `tools/draft_room.py` gives: r504, r505, r506, r507, r50e, r50f (81% like r20c), `st5`. r50e: its `bgmTask` is the one of
-  r203, its start the one of r512 (`AdaMissionStart`), the drawers those of r326. (r500, r502, r503, r508, r513, r518, r51e: part G26.)
+- **A room of stage 5 is often a copy of an earlier one**: r505 of r103 (cesspit, bgm), r506 of r505, r507 of r106 (doors, animals), r50f of r20c (grating, enemies), the
+  start of r506 and r50e of r512. `similar.py` or the literals (`0x52`, `et06000.fcv`) show it; take the text and change the numbers.
+- A search loop (`for (i..) { em = GetEmPtrFromList(no[i]); if (em && em->ckFindPL()) { break; } }` in an endless one) that the game enters by `b` with `i++` at its top:
+  `cEm10* em;` is declared at the top of the function, not in the loop (r505).
+- `srav; xori 1; andi 1` where the game has only `srav; andi 1`: write `(flag & (1 << i)) == 0`, not `!(flag & (1 << i))` (r507).
+- `li 1; movz zero; copy` for `(x & 0x10) ? 1 : 0` (ours `srl 4; andi 1`): `else if (x & 0x10) { no = 1; } else { no = 0; }` (r507).
+- `li v1, 0x24; xori; movz a1, v1` in the cases of a `switch`: one `int se = -1;` at the top of the function, set to -1 again in the later case (r50f).
+- A float that is one unit beside the number (`-0.72999996f`) = a sum of two in the source: `0.69f - 1.42f` (r506; which two is not known).
+- A function that `EvtMgr.SetFunc` gets is `static` when the module's symbols do not name it (r50e).
+- Dead enemies of the first visit: `SetEmDie(no)` of `global.h`, one line each (r504 to r507).
 
 ### r502, read but not begun
 
