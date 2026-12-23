@@ -93,7 +93,7 @@ relatives; the next agent goes on where the last one stopped.
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | lane 2, 2nd session (`atari` but for `hitCheckSphere`; `at_check` `sce_at` not begun) | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
-| D16 | lane 15, 2nd session (`libgpu` done, `ps2otw` 18 of 20, `ps2_dealtim2` 19 of 24: next `BuildTex`; then `trans` `trans_light` `ps2trans` `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
+| D16 | lane 15, 3rd session (left: `ps2trans` 19 functions; `setModel2` `versionUp` of `light`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` not allowed) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | open | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
 | D19 | open | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
