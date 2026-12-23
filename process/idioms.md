@@ -210,3 +210,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] `lui 0x8000` in front of the `lw` of `pG->room_flag[0]`, ours behind it: `RMF_ON(0)` of `roomdata.h`, not `|=` (`Em2cTexBlendSet`).
 - [flow] `if (p && p->x > 0) A(p) else B` where the game loads `p` a second time at A: three arms written out, B twice,
   `if (p) { if (p->x <= 0) B else A } else B` (`Em21NeckMove`).
+- [flow] `li v1, 2; beqz v1, end` at the top of an outer loop, in front of an inner one whose own test is `slti j, 2`: the count is a variable declared in front of the
+  outer loop (`int num = sizeof(a) / sizeof(a[0]);`), not a constant and not declared inside (moveGate, r402).

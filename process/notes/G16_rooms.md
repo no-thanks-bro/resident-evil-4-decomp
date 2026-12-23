@@ -81,3 +81,14 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `evt->getFrame() == evt->getMaxFrame() - 10` (the frame is loaded first); with the members themselves the order is the other one (r228).
 - A constant kept in an `s` register from the top of a function to a loop, and written out in the calls between: `u32 item = 0x80;` (r21b).
 - The door that the two push open together stands in r210 and r219.
+
+
+## Found with r400 to r40f
+
+- The rooms of the mercenaries (`r400`, `r402`, `r403`, `r404`) are copies of each other: `setLadder`, `setEnemy`, `resetEnemy`, `deleteEnemies`, `slideRope`,
+  the filling of `MercSysInitWork`. Take the text from there.
+- "Is he dead": `CkEmDie(no)`, back to life: `ClearEmDie(no)` (`global.h`); a count of them is `u32 num = 0; if (CkEmDie(a)) { num++; } ...`.
+- `sltiu` behind `SceCountEmAlive` or `ckDmgWeapon`: the result goes into a `u32` first (the functions themselves return `int` and `u8`; do not change them).
+- 8 zero bytes in front of "HALT" are not always `noname.h`: when the next address is a multiple of 16 and the room has a jump table or `Vec` tables in its literals,
+  they are the gap between two files. `try.py --all --data` then says "0x18 apart, in the original 0x20".
+- `addiu v, v, 0x320; lhu 0x1E(v)`: `pPL->atari_info.offSca()`, `offOba()`, `onSca()`, `onOba()`.
