@@ -2,6 +2,7 @@
 #define EM_HIT_H
 
 #include "types.h"
+#include "at_check.h"
 #include "em.h"
 
 struct tagVec;
@@ -14,7 +15,8 @@ struct EM_HIT_WORK {
     cEm* parent;                     /* 0x10 */
     u32 parent_parts;                /* 0x14 */
     u32 parent_scale;                /* 0x18: 1 = takes the size of the parent too */
-    u8 field_0x1c[0x284];            /* 0x1C */
+    u8 field_0x1c[0x4];              /* 0x1C */
+    YARARE_INFO yarare[10];          /* 0x20: more parts that can be hit */
     Vec speed;                       /* 0x2A0 */
     float w;                         /* 0x2B0 */
     float h;                         /* 0x2B4 */
