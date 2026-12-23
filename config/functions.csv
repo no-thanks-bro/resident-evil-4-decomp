@@ -1505,11 +1505,11 @@ main,0x174ef0,36,OpeOwTypeSet__FUc,sscrn,game,
 main,0x174f18,1452,OpeSetOpenTerm__F8OpeMdtNoUiffff,sscrn,game,
 main,0x1754c8,16,OpeSetOpenTermCancel__Fv,sscrn,game,
 main,0x1754d8,284,OpeSetOpenTermEnd__Fv,sscrn,game,
-main,0x175600,84,init__6SsPrimi,ssprim,game,
-main,0x175658,8,quit__6SsPrim,ssprim,game,main:0x122950
-main,0x175660,48,setBuff__6SsPrim,ssprim,game,
-main,0x175690,60,getBuff__6SsPrimi,ssprim,game,
-main,0x1756d8,20,roomInit__t8cManager1Z4cMap,ssprim,game,
+main,0x175600,84,init__6SsPrimi,sscrn,game,
+main,0x175658,8,quit__6SsPrim,sscrn,game,main:0x122950
+main,0x175660,48,setBuff__6SsPrim,sscrn,game,
+main,0x175690,60,getBuff__6SsPrimi,sscrn,game,
+main,0x1756d8,20,roomInit__t8cManager1Z4cMap,sscrn,game,
 main,0x1756f0,48,exit,,lib,
 main,0x175720,8,__pure_virtual,,lib,main:0x100248
 main,0x175728,268,__pack_f,,lib,

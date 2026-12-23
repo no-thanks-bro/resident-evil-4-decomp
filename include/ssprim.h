@@ -3,19 +3,20 @@
 
 #include "types.h"
 
+/* The memory for the primitives of the screens: two halves, one for each frame in turn. */
 class SsPrim {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
-    u8 field_0x08;                   /* 0x08 */
-    u8 field_0x09[0x3];              /* 0x09 */
-    s32 field_0x0c;                  /* 0x0C */
-    /* size 0x10 or more */
+    u8* top;       /* 0x00 */
+    u8* ptr;       /* 0x04: the free part begins here */
+    u8 side;       /* 0x08: 0 or 1 */
+    int buff_size; /* 0x0C: of one half */
 
-    void init(int);
+    void init(int size);
     void quit();
     void setBuff();
-    int getBuff(int);
+    void* getBuff(int size);
 };
+
+extern SsPrim ssPrim;
 
 #endif

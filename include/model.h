@@ -393,6 +393,24 @@ public:
     void updateOldPos();
     void setPos(const tagVec&);
     void setAng(const tagVec&);
+    void setPos(float x, float y, float z)
+    {
+        Vec v;
+
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        setPos(v);
+    }
+    void setAng(float x, float y, float z)
+    {
+        Vec v;
+
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        setAng(v);
+    }
     void setSca(const tagVec&);
     void addModel(cModelInfo*);
     void partsFixMemory(u32);

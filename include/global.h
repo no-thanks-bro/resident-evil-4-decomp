@@ -193,7 +193,7 @@ struct SAVE_ITEM {
 struct SYSTEM_SAVE {
     u32 field_0x00;          /* 0x00: flags */
     u32 field_0x04[1];       /* 0x04: flags */
-    u8 field_0x08;           /* 0x08 */
+    u8 field_0x08;           /* 0x08: the language */
     u8 field_0x09;           /* 0x09 */
     u8 field_0x0a;           /* 0x0A */
     u8 field_0x0b;           /* 0x0B */

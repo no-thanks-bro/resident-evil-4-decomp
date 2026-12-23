@@ -50,7 +50,6 @@ start,unit,name_from,start_from,opt
 0x16b8f8,ps2dvd,guess,names,1
 0x16ca08,ps2snd,path,names,1
 0x172f88,sscrn,path,weak,1
-0x175600,ssprim,guess,names,1?
 0x19d290,act_btn,symbol,range,2?
 0x19dc90,area,guess,init,2
 0x19e3c8,at_check,guess,names,2

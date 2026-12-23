@@ -36,6 +36,9 @@ void FadeInit();
 void FadeControl(u32);
 int HDReadDebugAlloc(const char*, void**, bool);
 
+/* 1 while a fade runs. */
+inline int FadeCheck(u32 no) { return Fade[no].flag & 1; }
+
 /* The picture goes to black. */
 inline void FadeOut(u32 no, u32 time)
 {

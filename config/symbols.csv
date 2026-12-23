@@ -1125,3 +1125,6 @@ main,0x132210,Ladder_ResetCk__FP10cObjLadder
 main,0x1322f8,Ladder_ResetAct__FP10cObjLadder
 main,0x132330,Ladder_PlReset__FP7cPlayer
 main,0x1325d8,Ladder_ResetCamera__FP7cPlayer
+main,0x173738,subscreenMapNo__Fv
+main,0x1737a0,subscreenRoomNo__FUs
+main,0x1738d8,subscreenClose__Fv

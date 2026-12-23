@@ -11,6 +11,8 @@ class cLight;
 struct cItem;
 class Merchant;
 class IDSystem;
+class cObj;
+struct ID_UNIT;
 
 enum OpeMdtNo { OpeMdtNo_0 };
 
@@ -19,13 +21,13 @@ enum SS_ATTR_FLAG { SS_ATTR_FLAG_0 };
 enum SS_OPEN_FLAG { SS_OPEN_FLAG_0 };
 
 struct SSCRN_SAVE_DATA {
-    u8 field_0x00[0x8];              /* 0x00 */
-    /* size 0x8 or more */
+    u8 field_0x00;                   /* 0x00 */
+    u8 field_0x01[0x3];              /* 0x01 */
+    /* size 0x4 */
 };
 
 struct SUB_SCREEN {
-    long field_0x00;                 /* 0x00 ? */
-    u8 field_0x08[0x20];             /* 0x08 */
+    char path[0x28];                 /* 0x00: of the data: SS/eng/... */
     u8 field_0x28;                   /* 0x28 */
     u8 field_0x29[0x3];              /* 0x29 */
     s32 field_0x2c;                  /* 0x2C */
@@ -127,7 +129,7 @@ struct SUB_SCREEN {
     Merchant* field_0x398;           /* 0x398 */
     s32 field_0x39c;                 /* 0x39C */
     s32 field_0x3a0;                 /* 0x3A0 */
-    s32 field_0x3a4;                 /* 0x3A4 */
+    cObj* ope_obj;                   /* 0x3A4: the radio in the hand of the player */
     u8 field_0x3a8[0x8];             /* 0x3A8 */
     Vec field_0x3b0;                 /* 0x3B0 */
     Vec field_0x3c0;                 /* 0x3C0 */
@@ -136,8 +138,7 @@ struct SUB_SCREEN {
     s8 field_0x3d8;                  /* 0x3D8 */
     u8 field_0x3d9[0x3];             /* 0x3D9 */
     u32 field_0x3dc;                 /* 0x3DC */
-    u8 field_0x3e0;                  /* 0x3E0 */
-    u8 field_0x3e1[0x3];             /* 0x3E1 */
+    SSCRN_SAVE_DATA save;            /* 0x3E0 */
     s32 field_0x3e4;                 /* 0x3E4 */
     s32 field_0x3e8;                 /* 0x3E8 */
     /* size 0x3F0 or more */
@@ -165,7 +166,7 @@ extern SUB_SCREEN SubScreenWk;
 extern IDSystem IdSub; /* the pictures of the screens */
 void SubScreenExit();
 void numRetain(int);
-int numParent(ID_CLASS);
+ID_UNIT* numParent(ID_CLASS);
 int OpeGetMdtNo();
 void OpeSetMdtNo(OpeMdtNo);
 int OpeMdtSetInit();
