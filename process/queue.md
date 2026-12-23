@@ -147,14 +147,9 @@ relatives; the next agent goes on where the last one stopped.
 Functions that stalled once. A fresh agent each, whole small groups; read the parked text's head and `process/leads.md`, then write the function new against the
 unit as it is now. New causes have been found since most were parked (`process/idioms.md`: read it once here). Two approaches failed = leave it, with what was learned.
 
-### Part S4 (lane 16): the second compiler rule, allowed by the user on 2026-12-23
-Build it in: `tools/late_loads.py` (2 more bytes, `process/notes/S3_widths.md`), the check of the copy's sha1, `README.md` says openly that two rules are switched
-off and why; `selftest.py` and `verify.sh --clean` pass; land that first, alone. Then the functions that waited (parked texts, or written new), at every level a file is built with: `Em2bBreakCk` `Em2bHouseBreak` `Em2bHouseRush`
-`Em2bPlHouseBreak` `Em2bTreeHitHouse` `Em10AimAngSet` `Em10TurnSet` `Em10DoorCk` `Em39WarpCk` `Em3fSeMove` `Em2cDoorShockCk` `Em32JumpPosCk` `openWay` `cItemMgr::load` `Em21EscapeCall`.
-
 | part | state | functions |
 | --- | --- | --- |
-| H1 | done (left: `Em31DamageCk2`, `Em3fNextAct`, registers only: `tools/lreg.py`; the data of `em10_light`) | enemies |
+| H1 | done (`Em31DamageCk2`, `Em3fNextAct` are in H9) | enemies |
 | H2 | lane 1, 2nd session | effects, all but `esp_sub`. Not begun: `Esp08_Trans` first (3,920 bytes; model: `func_00289970`, matched). Parked with causes: `Esp18_Trans` 98.6%, `SetFreeWork` of `esp1a` 98.4%, `DrawTexture` of `main_sub` 91.5%, `Esp04_Trans` 82.6%. `tools/gcse.py` helps |
 | H8 | lane 6 | `esp_sub` only. Not begun: `EspSeqSet` (5,000 bytes) first, `EspCommonTransVu1` (1,812). Parked with causes: `EspCalcVertexScissor` 98.0%, `EspEstSetSelect` 94.4%, `EspCommonTrans` 94.3%, `EspCalcVertexScr` 91.5%. `tools/gcse.py` helps. `CommonMove` `EspCalcVertex2D` `EspCalcVertex3D`: their three helpers are allowed since 2026-12-23, build in the exact parked texts |
 | H3 | lane 12, 2nd session ( `rnd` `cdataswap` `ps2gx` complete) | system. Not begun: `sub` `main` `tv_mode` `ps2_dealtim2` `ps2sofdec`, `SndCall` of `ps2snd` (99.7%, two instructions). Parked with causes: `PadRead` of `pad`, `draw` of `fade`, `cons` (one quick try only) |
@@ -162,4 +157,5 @@ off and why; `selftest.py` and `verify.sh --clean` pass; land that first, alone.
 | H7 | lane 15 | `ps2trans`, 5 functions, a part of its own: first `InsertPacketSCR` (89.7%; its Thermo sister is the same function); `process/leads.md`, `process/parked/ps2trans/` |
 | H4 | lane 5 | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
 | H5 | lane 7, 2nd session ( `id_sys` complete, filler data marked) | items, player, screens, 11 functions parked. First the six without a fresh attempt: `PutInCase`, `SubScreenExit`, `examine` `move` and `idSet`, `MercSysMoveStart`, `BuyItemNum::move`. Then those tried again without a match: `PlSetLockPitch` (96.4%, only with an unnatural `do while`), `PlWepHitCheck2`, `searchEm`, `combine`, `move` of `cActionButton`. Also `SubScreenExec`: six more forms without gain, its parked text uses old member names and must be brought up to date first |
+| T6 | open | the leftovers of functions the linker removed that `deadstrip.py -v` calls WRONG although the bytes are right: `pl_npc` `em_rack` `event` `light` `model` `sce_at` `esp14` `esp42` and the list in `process/leads.md`: is the source wrong, or the tool? |
 | H6 | two halves: H6a lane 13 = `src/modules/`, but for files another lane holds; H6b lane 2, after G33 = the files of the boot ELF, but for files another lane holds | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) and the three `while` for `if` of `r30d`; then `0.69f - 1.42f` in `r506` (only the sum is known, the two numbers are invented: look at the sister rooms, else say so in the code); then every `goto` without a mark (54 lines on 2026-12-23): it stays plain where a programmer would write it (a common end, a way out of nested loops), it becomes structured code where that matches too, else it gets its `FAKE` |
