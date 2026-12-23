@@ -131,7 +131,7 @@ relatives; the next agent goes on where the last one stopped.
 | G18 | lane 10, 2nd session | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
 | G23 | lane 14, 3rd session (all others complete; there is no `r319`) | the three big rooms of the island: `r31b` 30, `r31c` 31, `r320` 36 KB; first drafts in `scratch/` of the lane |
 | G19 | done | rooms `r400` to `r40f` |
-| G25 | lane 1 | files no part had named: `em10_set` to `em17_set`, `em19_set` to `em20_set` (16 near-copies of `em4f_set` and `em40_set`, 2 KB each), `r410` `r411` `st4` (`include/st4.h` is ready), `st3` `st5` and the rest of `st2` (tables of the rooms, model: `st1`; their rooms land in other lanes meanwhile), players `pl03` `pl_hunk` `sub_leon` `sub_ashley`; and in the main file `espgen40` `filter05` `light04` `at_eff_info` `esp0d` `esp0f` `esp13` (20 functions, almost all tiny) |
+| G25 | done | files no part had named: the `emNN_set` files, `st2` to `st5`, `r410` `r411`, four players, seven small units of the main file |
 | G24 | lane 5, 2nd session | rooms `r500` to `r532`, small ones first, without those of G26 |
 | G26 | lane 2 | the big rooms of stage 5: `r503` and `r508` (same size, probably copies), `r51e`, `r518`, `r500`, `r502`, `r513` |
 
@@ -146,7 +146,7 @@ unit as it is now. New causes have been found since most were parked (`process/i
 | part | state | functions |
 | --- | --- | --- |
 | H1 | lane 12 | what is left in `em10` (about 26 lines of `INCLUDE_ASM`), `em_wrap` (4), `em31` (1), `em3f` (`Em3fNextAct`), `em2b` (what does not wait) |
-| H2 | open | effects: `esp_sub` (11) `esp04` `esp08` (2) `esp16`, then `DrawTexture` of `main_sub`, `esp12` `esp18` `esp19` `esp1a` |
+| H2 | lane 1 | effects: `esp_sub` (11) `esp04` `esp08` (2) `esp16`, then `DrawTexture` of `main_sub`, `esp12` `esp18` `esp19` `esp1a` |
 | H3 | open | system: `ps2trans` (5) `ps2gx` (4) `ps2_dealtim2` `ps2sofdec` `pad` `rnd` `sub` `tv_mode` (2) `main` `fade` `cdataswap` `cons` |
 | H4 | open | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
 | H5 | lane 7 | items, player, screens: first the `GUESS` mark for data nothing reads (`ss_term` two zero vectors, `ss_map` two zero words, `eye_of_ada` `unused_0` to `unused_2`); then `pl_wep` (3) `item` (`combine`) `pzl` (2) `mercenaries` `examine` (2) `sscrn` (2) `act_btn` `ss_shop` (what is left) `id_sys` (`IdShimmerTrans`) |
