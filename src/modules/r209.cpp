@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -210,8 +209,8 @@ static void hallDoorTask();
 static void hallDoorEnd();
 static void gateTask();
 static void gateEnd();
-void bridgeTask();
-void bridgeEnd();
+static void bridgeTask();
+static void bridgeEnd();
 static void hitDeleteTask();
 static void boxTask();
 static void bridge2Task();
@@ -1209,10 +1208,56 @@ static void gateEnd()
     SceExit();
 }
 
-/* The first switch: a part of the bridge comes up. */
-INCLUDE_ASM(bridgeTask__Fv);
+/* FAKE: two lines of the function below; only as a macro with a block of its own do they give the registers of the game */
+#define HIT_ATARI_SET(hit)                                          \
+    do {                                                            \
+        (hit)->atari_info.setPriority((cAtariInfo::PRIORITY)3);     \
+        (hit)->atari_info.offSca();                                 \
+    } while (0)
 
-void bridgeEnd()
+/* The first switch: a part of the bridge comes up. */
+static void bridgeTask()
+{
+    cObj* bridge = SmdGetObjPtr(1);
+    cObj* bridge2 = SmdGetObjPtr(0xB7);
+
+    if (!RSF_CK(pG->room_no, 5)) {
+        SceMesSet(4, 0, 1, 100, mesBottom());
+        if (SceMesGetSelection() == 1) {
+            RSF_ON(pG->room_no, 5);
+            RoomSeCall(0x17, NULL, 0, 0, NULL);
+            SceEventStart(true);
+            CamCtrl.CutCall(6);
+            pWork->hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &bridge->pos, &bridge->ang, 1);
+            if (pWork->hit) {
+                pWork->hit->atari_info.init(0.0f, 0.0f, 0.0f, 2000.0f, 2000.0f, 2000.0f, 2000.0f, 0, 2, 0);
+                HIT_ATARI_SET(pWork->hit);
+            }
+            EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 2, NULL, NULL);
+            RMF_OFF(11);
+            SceSetEventCancel(true, (void*)bridgeEnd, NULL, 11, true);
+            pWork->se_id = RoomSeCall(13, NULL, 0, 0, NULL);
+            bridge->be_flag |= 0x20;
+            bridge2->be_flag |= 0x20;
+            while (bridge->pos.y < 11225.0f) {
+                bridge->pos.y += 50.0f;
+                bridge2->pos.y += 50.0f;
+                SceSleep(1);
+            }
+            bridge->pos.y = 11225.0f;
+            bridge2->pos.y = 8716.0f;
+            RoomSeCall(14, NULL, 0, 0, NULL);
+            while (!CamCtrl.IsMotionEnd()) {
+                SceSleep(1);
+            }
+            SceSetEventCancel(false, NULL, NULL, -1, true);
+            bridgeEnd();
+        }
+    }
+    SceExit();
+}
+
+static void bridgeEnd()
 {
     cObj* bridge = SmdGetObjPtr(1);
     cObj* bridge2 = SmdGetObjPtr(0xB7);

@@ -281,6 +281,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `x = 1` stored through a register that an earlier test loaded, with a jump into the same store further down: both tests are written the same way round (`if (x == 0) { side = 1; } else { .. }`).
 - An address made anew in the middle of straight code and a counter that is 0 but not folded: something with a loop note and no code stands there, `do { } while (0)`
   (setRouteA; FAKE). Around real code it doubles the uses of the variables in it and turns the registers.
+- Two `s` registers swapped and `tools/lreg.py` shows priorities that nearly meet (194.1 against 192.3): put single groups of lines into `do { .. } while (0)`
+  as `--variants`; the variables used in it count twice there. In the game such a group was a macro (bridgeTask, 91.5% -> MATCH; FAKE).
 - A loop whose block with the exit is long and stays in front, `SceSleep; b top` at the end: `goto end` out of it (bridge2End).
 - `mult; lw pWork; addu s0, v0; lw 0x6A4` for a member of an array element: an inline member function (`turn_door[door].satOn()`).
 
