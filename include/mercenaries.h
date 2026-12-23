@@ -13,104 +13,119 @@ enum MERCE_TYPE { MERCE_TYPE_0 };
 
 enum TIMER_STATE { TIMER_STATE_0 };
 
+#define MERC_STAGE_NUM 4
+#define MERC_PLAYER_NUM 5
+
+/* What a room gives for the game: numbers of messages and the like. */
+struct MERC_ROOM_DATA {
+    s32 field_0x00;                  /* 0x00 */
+    void* camera_motion;             /* 0x04: of the way the camera flies at the start */
+    s32 field_0x08;                  /* 0x08 */
+    u32 start_mes;                   /* 0x0C */
+    u32 player_mes[MERC_PLAYER_NUM]; /* 0x10: more of it for a player, only the last is used */
+    u32 get_mes[MERC_STAGE_NUM];     /* 0x24: what the first good result in a stage gives */
+    u32 complete_mes;                /* 0x34: every player has the best rank everywhere */
+    u32 extra_mes;                   /* 0x38: at the start, as long as the stage has not given its extra */
+    u32 all_extra_mes;               /* 0x3C: at the start after that */
+    s32 field_0x40;                  /* 0x40 */
+    /* size 0x44 */
+};
+
 struct MercSysInitWork {
-    Vec field_0x00;                  /* 0x00 */
-    Vec field_0x10;                  /* 0x10 */
-    s32 field_0x20;                  /* 0x20 ? */
-    s32 field_0x24;                  /* 0x24 ? */
-    s32 field_0x28;                  /* 0x28 ? */
-    s32 field_0x2c;                  /* 0x2C ? */
-    s32 field_0x30;                  /* 0x30 ? */
-    s32 field_0x34;                  /* 0x34 ? */
-    s32 field_0x38;                  /* 0x38 ? */
-    s32 field_0x3c;                  /* 0x3C ? */
-    s32 field_0x40;                  /* 0x40 ? */
-    s32 field_0x44;                  /* 0x44 ? */
-    s32 field_0x48;                  /* 0x48 ? */
-    s32 field_0x4c;                  /* 0x4C ? */
-    s32 field_0x50;                  /* 0x50 ? */
-    s32 field_0x54;                  /* 0x54 ? */
-    s32 field_0x58;                  /* 0x58 ? */
-    s32 field_0x5c;                  /* 0x5C ? */
-    s32 field_0x60;                  /* 0x60 ? */
-    /* size 0x70 or more */
+    Vec pos;                         /* 0x00: where the player starts */
+    Vec ang;                         /* 0x10 */
+    s32 field_0x20;                  /* 0x20 */
+    void* camera_motion;             /* 0x24 */
+    s32 field_0x28;                  /* 0x28 */
+    u32 start_mes;                   /* 0x2C */
+    u32 player_mes[MERC_PLAYER_NUM]; /* 0x30 */
+    u32 get_mes[MERC_STAGE_NUM];     /* 0x44 */
+    u32 complete_mes;                /* 0x54 */
+    u32 extra_mes;                   /* 0x58 */
+    u32 all_extra_mes;               /* 0x5C */
+    s32 field_0x60;                  /* 0x60 */
+    /* size 0x70 */
+};
+
+/* The best of a stage */
+struct MERC_BEST {
+    u32 point;                       /* 0x00 */
+    s32 player;                      /* 0x04 */
+    s32 is_new;                      /* 0x08 */
+    /* size 0xC */
 };
 
 struct MercSysSaveWork {
-    s32 field_0x00;                  /* 0x00 */
+    MERC_BEST best[MERC_STAGE_NUM];             /* 0x00 */
+    s32 rank[MERC_PLAYER_NUM][MERC_STAGE_NUM];  /* 0x30 */
+    /* size 0x80 */
+};
+
+/* A part of the game that runs over several frames */
+struct MERC_STEP {
+    u8 active;                       /* 0x00 */
+    u8 r_no;                         /* 0x01 */
+    u8 count;                        /* 0x02 */
+    u8 field_0x03[0x2];              /* 0x03 */
+    /* size 0x5 */
+};
+
+struct MERC_RESULT_STEP {
+    u8 active;                       /* 0x00 */
+    u8 r_no;                         /* 0x01 */
+    u8 count;                        /* 0x02 */
     s32 field_0x04;                  /* 0x04 */
-    u8 field_0x08[3][0xc];           /* 0x08 ?: int first in each */
-    u8 field_0x2c[0x4];              /* 0x2C */
-    s32 field_0x30;                  /* 0x30 */
-    /* size 0x34 or more */
+    s32 field_0x08;                  /* 0x08 */
+    /* size 0xC */
 };
 
 struct MercSysWork {
-    s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 ? */
-    s32 field_0x08;                  /* 0x08 */
-    s32 field_0x0c;                  /* 0x0C */
-    s32 field_0x10;                  /* 0x10 */
-    s32 field_0x14;                  /* 0x14 */
-    s32 field_0x18;                  /* 0x18 */
-    s32 field_0x1c;                  /* 0x1C */
-    s32 field_0x20;                  /* 0x20 ? */
-    s32 field_0x24;                  /* 0x24 */
-    s32 field_0x28;                  /* 0x28 */
-    s32 field_0x2c;                  /* 0x2C */
-    s32 field_0x30;                  /* 0x30 ? */
-    u8 field_0x34[0x4];              /* 0x34 */
-    s32 field_0x38;                  /* 0x38 ? */
-    s32 field_0x3c;                  /* 0x3C ? */
-    s32 field_0x40;                  /* 0x40 ? */
-    s32 field_0x44;                  /* 0x44 ? */
-    s32 field_0x48;                  /* 0x48 ? */
-    s32 field_0x4c;                  /* 0x4C ? */
-    s32 field_0x50;                  /* 0x50 ? */
-    s32 field_0x54;                  /* 0x54 */
-    s32 field_0x58;                  /* 0x58 ? */
-    s32 field_0x5c;                  /* 0x5C ? */
-    s32 field_0x60;                  /* 0x60 */
-    s32 field_0x64;                  /* 0x64 */
-    cObj* field_0x68;                /* 0x68 ? */
-    u8 field_0x6c[0x4];              /* 0x6C */
-    s32 field_0x70;                  /* 0x70 ? */
-    u8 field_0x74[0x4];              /* 0x74 */
-    s32 field_0x78;                  /* 0x78 ? */
-    u8 field_0x7c[0x4];              /* 0x7C */
-    s32 field_0x80;                  /* 0x80 ? */
-    u8 field_0x84[0x10];             /* 0x84 */
-    s32 field_0x94;                  /* 0x94 ? */
-    s32 field_0x98;                  /* 0x98 ? */
-    s32 field_0x9c;                  /* 0x9C ? */
-    s32 field_0xa0;                  /* 0xA0 ? */
-    s32 field_0xa4;                  /* 0xA4 ? */
-    s32 field_0xa8;                  /* 0xA8 ? */
-    s32 field_0xac;                  /* 0xAC ? */
-    s32 field_0xb0;                  /* 0xB0 ? */
-    u8 field_0xb4[0x4];              /* 0xB4 */
-    u8 field_0xb8;                   /* 0xB8 ? */
-    u8 field_0xb9;                   /* 0xB9 ? */
-    u8 field_0xba[0x3];              /* 0xBA */
-    u8 field_0xbd;                   /* 0xBD ? */
-    u8 field_0xbe[0x6];              /* 0xBE */
-    u8 field_0xc4;                   /* 0xC4 ? */
-    u8 field_0xc5;                   /* 0xC5 ? */
-    u8 field_0xc6;                   /* 0xC6 ? */
-    u8 field_0xc7[0x5];              /* 0xC7 */
-    s32 field_0xcc;                  /* 0xCC ? */
-    /* size 0xD0 or more */
+    u32 score;                       /* 0x00: from here to 0x24 the result */
+    s32 time;                        /* 0x04: left, in hundredths of a second */
+    s32 max_combo;                   /* 0x08 */
+    s32 kill_num;                    /* 0x0C */
+    s32 result_player;               /* 0x10 */
+    s32 rank;                        /* 0x14: 0 to 5 */
+    s32 best_point;                  /* 0x18 */
+    s32 best_player;                 /* 0x1C */
+    s32 is_new;                      /* 0x20 */
+    u32 point;                       /* 0x24 */
+    s32 combo;                       /* 0x28: enemies in a row */
+    s32 combo_time;                  /* 0x2C: frames left for the next one */
+    s32 first_time;                  /* 0x30: the same after the first one */
+    s32 field_0x34;                  /* 0x34 */
+    s32 frame_kill;                  /* 0x38: enemies of this frame */
+    s32 kill_cnt;                    /* 0x3C */
+    s32 bonus_cnt;                   /* 0x40: enemies in this bonus time */
+    s32 combo_max;                   /* 0x44 */
+    s32 add_point;                   /* 0x48: of the combo, comes to the points when it ends */
+    s32 disp_add_point;              /* 0x4C: the same while it is on the screen */
+    s32 add_time;                    /* 0x50: frames that were picked up */
+    s32 bonus_time;                  /* 0x54: frames left in which each enemy gives more */
+    s32 snd_id;                      /* 0x58: the sound of the last 30 seconds */
+    s32 player;                      /* 0x5C */
+    s32 stage;                       /* 0x60 */
+    u32 flag[1];                     /* 0x64 */
+    cObj* camera_obj;                /* 0x68: carries the camera at the start */
+    s32 field_0x6c;                  /* 0x6C */
+    u32 str_id;                      /* 0x70: the music */
+    MERC_ROOM_DATA room;             /* 0x74 */
+    MERC_STEP start_step;            /* 0xB8 */
+    MERC_STEP main_step;             /* 0xBD */
+    MERC_RESULT_STEP result_step;    /* 0xC4 */
+    /* size 0xD0 */
 };
 
+/* The pictures on the screen while the game runs */
 class MercID {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    _ID_FILE_HEADER* field_0x04;     /* 0x04 ? */
-    _ID_FILE_HEADER* field_0x08;     /* 0x08 */
-    _ID_FILE_HEADER* field_0x0c;     /* 0x0C */
-    void* field_0x10;                /* 0x10 ? */
-    IDSystem field_0x14;             /* 0x14 */
-    /* size 0x68 or more */
+    u32 tex;                         /* 0x00 */
+    _ID_FILE_HEADER* main_id;        /* 0x04 */
+    _ID_FILE_HEADER* start_id;       /* 0x08 */
+    _ID_FILE_HEADER* time_up_id;     /* 0x0C */
+    u32* data;                       /* 0x10 */
+    IDSystem id_sys;                 /* 0x14 */
+    /* size 0x68 */
 
     void init(u32);
     void set();
@@ -121,21 +136,17 @@ public:
 
 class MercResult {
 public:
-    s32 field_0x00;                  /* 0x00 ? */
-    _ID_FILE_HEADER* field_0x04;     /* 0x04 ? */
-    s32 field_0x08;                  /* 0x08 ? */
-    s32 field_0x0c;                  /* 0x0C ? */
-    s32 field_0x10;                  /* 0x10 ? */
-    s32 field_0x14;                  /* 0x14 ? */
-    _ID_FILE_HEADER* field_0x18;     /* 0x18 */
-    _ID_FILE_HEADER* field_0x1c;     /* 0x1C */
+    u32 tex;                         /* 0x00 */
+    _ID_FILE_HEADER* player_id[MERC_PLAYER_NUM]; /* 0x04 */
+    _ID_FILE_HEADER* get_id;         /* 0x18 */
+    _ID_FILE_HEADER* complete_id;    /* 0x1C */
     u8 field_0x20[0xc];              /* 0x20 */
-    void* field_0x2c;                /* 0x2C ? */
-    s8 field_0x30;                   /* 0x30 ? */
-    u8 field_0x31;                   /* 0x31 */
-    u8 field_0x32;                   /* 0x32 ? */
-    u8 field_0x33;                   /* 0x33 ? */
-    /* size 0x34 or more */
+    u32* data;                       /* 0x2C */
+    s8 r_no;                         /* 0x30 */
+    s8 count;                        /* 0x31 */
+    s8 field_0x32;                   /* 0x32 */
+    s8 field_0x33;                   /* 0x33 */
+    /* size 0x34 */
 
     int init(MercSysWork*);
     int move(MercSysWork*);
@@ -144,15 +155,15 @@ public:
 
 class AdaResult {
 public:
-    s32 field_0x00;                  /* 0x00 ? */
-    _ID_FILE_HEADER* field_0x04;     /* 0x04 */
+    u32 tex;                         /* 0x00 */
+    _ID_FILE_HEADER* id;             /* 0x04 */
     u8 field_0x08[0x24];             /* 0x08 */
-    void* field_0x2c;                /* 0x2C ? */
-    s8 field_0x30;                   /* 0x30 ? */
-    u8 field_0x31;                   /* 0x31 */
-    u8 field_0x32;                   /* 0x32 ? */
-    u8 field_0x33;                   /* 0x33 ? */
-    /* size 0x34 or more */
+    u32* data;                       /* 0x2C */
+    s8 r_no;                         /* 0x30 */
+    s8 count;                        /* 0x31 */
+    s8 field_0x32;                   /* 0x32 */
+    s8 field_0x33;                   /* 0x33 */
+    /* size 0x34 */
 
     void init();
     int move(u32);
@@ -181,6 +192,7 @@ void IdSetNum(IDSystem*, int, ID_CLASS, int, int, int, u32);
 void IdSetTexNo(IDSystem*, int, ID_CLASS, int);
 int IdIsAnimEnd(IDSystem*, int, ID_CLASS);
 
+extern MercSysWork MercSysWk;
 extern MercID mercId;
 
 #endif

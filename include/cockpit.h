@@ -33,7 +33,18 @@ public:
 
     void flagOn(s32 bit) { flag |= bit; }
     void flagOff(s32 bit) { flag &= ~bit; }
-    int checkState(TIMER_STATE);    // inline
+    bool isEnd()
+    {
+        bool ret = false;
+
+        if (checkState((TIMER_STATE)FLAG_USE)) {
+            if (frame == 0) {
+                ret = true;
+            }
+        }
+        return ret;
+    }
+    bool checkState(TIMER_STATE);
     void roomInit();
     void move();
     void disp(bool);
@@ -47,6 +58,8 @@ public:
     void save(COUNT_DOWN_SAVE*);
     void load(COUNT_DOWN_SAVE*);
 };
+
+inline bool CountDown::checkState(TIMER_STATE state) { return (flag & state) != 0; }
 
 class BulletInfo {
 public:
@@ -116,6 +129,12 @@ public:
     void lifeMeterDisp(bool);
     void saveCountDown() { count_down.save(&count_down_save); }
     void loadCountDown() { count_down.load(&count_down_save); }
+    CountDown* getCountDown() { return &count_down; }
+    void startCountDown(int min, int sec, int csec)
+    {
+        count_down.flagOn(CountDown::FLAG_USE);
+        count_down.initTime(min, sec, csec);
+    }
     void stopCountDown()
     {
         count_down.flagOff(CountDown::FLAG_USE);

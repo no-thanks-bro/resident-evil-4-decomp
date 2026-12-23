@@ -1,0 +1,65 @@
+/* 94.42% [code], 231 of 233 instructions. Left: the original has two registers for `cMes.getMes(0)` in the loop
+   (`addiu $s7, cMes+4; daddu $s6, $s7, $zero`, one for each of the last two messages) and loads `pSys` each time;
+   ours has one register for both and moves `pSys` out of the loop. loop.c joins the two addresses in ours.
+   Tried: the message as macro, as inline function (this is better: the 0x150 stays in the loop) and as every mixture
+   of both, inline functions for the flags, for the steps and for the end of the camera object, `do`/`for`/`while (1)`,
+   the flag number in a variable. Next idea: a longer loop body or a `Message*` that lives on behind the loop. */
+int MercSysMoveStart(MercSysWork* work)
+{
+    if (work == NULL) {
+        return 0;
+    }
+    MERC_STEP* step = &work->start_step;
+    cObj* obj = work->camera_obj;
+
+    memset(step, 0, sizeof(MERC_STEP));
+    SceSleep(2);
+    SceEventStart(true);
+    pPL->beginEvent(0);
+    pPL->setNoSuspend(1);
+    Cckpt.startCountDown(start_min, start_sec, start_csec);
+    Cckpt.getCountDown()->frameOut();
+    work->start_step.active = 1;
+    while (step->active) {
+        switch (step->r_no) {
+        case 0:
+            if (obj) {
+                MotionSetCore(obj, &obj->motion, work->room.camera_motion, NULL, 0, 0x200, 0);
+            }
+            step->r_no++;
+            break;
+        case 1:
+            setMes(work->room.start_mes, 0x20);
+            if (!Flg_ck(pSys->field_0x04, extFlagTbl[work->stage])) {
+                setMes(work->room.extra_mes, 0x20);
+            } else {
+                MercSysSaveWork save;
+
+                MercSysGetSaveWork(&save);
+                if (!Flg_ck(pSys->field_0x04, SYS_FLAG_COMPLETE)) {
+                    setMes(work->room.all_extra_mes, 0x20);
+                }
+            }
+            if (pG->field_0x7eea == 4) {
+                setMes(work->room.player_mes[4], 0x20);
+            }
+            step->r_no++;
+            break;
+        case 2:
+            MotionClear(obj, 0);
+            ObjMgr.destroy(obj);
+            CamCtrl.clearAttachCamera();
+            CamCtrl.flag &= ~8;
+            step->active = 0;
+            break;
+        }
+        mercId.id_sys.move();
+        mercId.id_sys.trans();
+        SceSleep(1);
+    }
+    pPL->setNoSuspend(0);
+    pPL->endEvent(0);
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    return 1;
+}
