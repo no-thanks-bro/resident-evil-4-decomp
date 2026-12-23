@@ -21,9 +21,10 @@
 
 | what | what it brings | asked |
 | --- | --- | --- |
-| `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
+| `PutClt`, 21 instructions, exact text in `process/parked/ps2otw/PutClt.cpp` | `InsCLT`, `InsCLTNonTexture` (452 bytes): both match in a try | 2026-12-23 (fourth session) |
+| `lwl/lwr` x4, `sw` x4 (not written out yet) | `getKeyFF` | no |
 
-Show the exact text of each helper when asking. Those of the last row are not written out yet.
+Show the exact text of each helper when asking.
 
 ## What is known (measured during the set-up, December 2026)
 
