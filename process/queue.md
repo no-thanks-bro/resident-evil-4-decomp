@@ -127,7 +127,7 @@ relatives; the next agent goes on where the last one stopped.
 | G15 | done | screens: `ss_main` `ss_item` `ss_file` `ss_cap` `ss_lib` |
 | G16 | done | rooms of the village, all but the four of G27 |
 | G27 | done | the big rooms of the village |
-| G29 | lane 14 | `r209` (30 KB) |
+| G29 | done | the room `r209` |
 | G30 | done | the room `r318` |
 | G32 | done (`keyTask` of `r306`: four approaches failed, 70.4%, left with its cause) | parked room functions |
 | G31 | done | the room `r513` |
@@ -160,3 +160,12 @@ unit as it is now. New causes have been found since most were parked (`process/i
 | P1 | lane 4 | a tool: an automatic search for the source form of a nearly finished C++ function (`decomp-permuter` reads only C). It changes the parked text by itself in small, natural steps (order of statements that do not depend on each other, order and place of declarations, a value in a local or not, `if`/`else` turned round, `a + b` turned round, widths and signs of locals, `for`/`while`, index or pointer), compiles many at the same time with the build's own compiler and flags, keeps the better ones and goes on from there; same score for `tools/cc.py`'s output as the compare tool. At most 10 cores, a time limit per function, results as a readable difference. No unnatural steps (no empty loops, no dead tests) unless asked for by a switch. First a test: spoil two matched functions a little, it must find them again. Then run it over the parked functions above 96% that no other lane holds: `Esp08_Trans` 98.78, `Esp18_Trans` 98.55, `IdScope::move` 99.53, `roomInit` 99.88, `main` 98.90, `PenClothMove3` 99.14, `SndCall` 99.69, `filter0a_bokashi` 97.8, `HermiteExport` 97.0. A function whose lane is running gets only its result sent into `process/leads.md`. If the tool brings nothing after the first five, stop and say so |
 | T6 | lane 3 | the leftovers of functions the linker removed that `deadstrip.py -v` calls WRONG although the bytes are right: `pl_npc` `em_rack` `event` `light` `model` `sce_at` `esp14` `esp42` and the list in `process/leads.md`: is the source wrong, or the tool? |
 | H6 | two halves: H6a lane 13 = `src/modules/`, but for files another lane holds; H6b lane 2, after G33 = the files of the boot ELF, but for files another lane holds | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) and the three `while` for `if` of `r30d`; then `0.69f - 1.42f` in `r506` (only the sum is known, the two numbers are invented: look at the sister rooms, else say so in the code); then every `goto` without a mark (54 lines on 2026-12-23): it stays plain where a programmer would write it (a common end, a way out of nested loops), it becomes structured code where that matches too, else it gets its `FAKE` |
+
+## Names of members
+
+The symbol table names functions and classes, not members: 2,629 members in `include/` are still called by their offset, used in 44,446 places
+(`em10` 4,640, `em39` 1,794, `em32`, `em2c`, `em2d` about 1,100 each). A name is given only where the use shows what the member is; else `field_0x...` stays.
+
+| part | state | what |
+| --- | --- | --- |
+| N1 | lane 14 | (a) a tool that renames a member of one class in the header and at every use, of that class only (the same `field_0x..` stands in many classes): the compiler finds the uses, objects stay the same bytes. (b) a list, per class, of the members by number of uses, with the evidence a namer needs in one call: the reads and writes, the functions they stand in, the names of parameters and globals they meet. (c) with both: the 40 most used members of the shared base classes (`cModel`, `cEm`, `cObj`, `cEsp`, the player), landed in small steps. (d) in `process/notes/N1_names.md`: how it goes, what it costs per member, how to share out the rest, class by class, so that no two lanes rename in one class |
