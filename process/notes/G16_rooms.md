@@ -146,6 +146,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
   `for (;;) { if (x) { ...; SceExec(..); SceExit(); break; } SceSleep(1); }` (r51e; r31c has the same function).
 - `r51e` and `r31c`: the class with the count down (`countStart`, `countEnd`, `setPause`, `setDisp`, `isTimeOut`) is the same text.
 - `if (Rnd() & 1) x++; else x = 1;` that ours makes with `movz`: `if ((Rnd() & 1) == 0) { x = 1; break; } x++; break;` (r51e).
+- `moveLever(obj, from, to)` of r518 is the short form of r223/r224: same `(up && *p < to) || (!up && *p > to)`, the start value of the
+  speed in the declaration, the address before `accel = lever_accel` (a `static float` in `.data`).
+- `setPosAng(cModel*, x, y, z, ang_y)` in `room_sub.h`: `setPos` + `setAng` with one `Vec` (the player set to a place, r518).
+- `lhu 0x33E(barrel)` without `addiu 0x320` first: `barrel->atari_info.flag &= ~0x200`, not `offOba()`.
 - `& 4; movz 0` on byte 0x151 of an effect: `((cEsp06*)esp)->isEnd()`.
 - A clamp with `bltz; ...; slti 7; movz` whose maximum is only worked out behind the `bltz` = a macro (`CLAMP` in r51f), not an inline function.
 - `a * b + c` with only two registers swapped: write `c + a * b` (r51f `setCursor`). `list = &tbl[no]` with `addu no, tbl` the other way round: use `tbl[no].x` (r51c `voiceTask`).
