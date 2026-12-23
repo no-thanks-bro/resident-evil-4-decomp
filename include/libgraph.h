@@ -144,8 +144,10 @@ struct sceGsClear {
 #define SCE_GS_TRXDIR 0x53
 
 /* Formats of a pixel */
+#define SCE_GS_PSMCT16 0x02
 #define SCE_GS_PSMCT16S 0x0A
 #define SCE_GS_PSMT8H 0x1B
+#define SCE_GS_PSMZ24 0x31
 
 extern "C" {
 void sceGsResetPath();

@@ -140,3 +140,10 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `sce_cable`, `sce_sys` complete. `SceSys` (`sce_sys.h`): `ot[16]` = list of the scene tasks by priority, `task[13]` = numbers 7 to 19 of `Task[]`; `SceCTask()` gives the `SCE_TASK*` that runs; `CkEmDie(no)` is in `global.h`, `cMes.DeleteAll()` in `mes.h`. Colours for `FadeSet` = `(_GXColor){ 0, 0, 0, 0xFF }` in the call, no variables.
 - `&obj` in a register of its own (`lui; addiu $s1`) in front of a loop = an inline member function around the loop (`cMes.DeleteAll()`).
 - `the original has a plain number` in the body of a loop that is entered at its test below: corrected in `tools/image.py` (77 fields of main got a target, none changed).
+- `__fixunssfdi` of a float constant (not folded: FILTER, FILTER09::draw_scrn) = the variable gets its value before the end of a block: in front of an `if` (paint_over: plain), or an empty `do {} while (0)` between (filer_setting: FAKE). The same for a constant loaded alone (`addiu 0x31; dsll 24`): the variable is declared before the `if` / `switch`.
+- Packets of a local `OTW otw` whose code has its address in a register (`addiu s0, sp, 0x10; lw 0xC(s0)`): `PutQuad(&otw, lo, hi)` in vu0packet.h instead of `PutQuad(otw.vif1_ptr, lo, hi)` (depth_map).
+- `beql` around one constant instead of `movz`: the branch has a second assignment whose value nobody uses (copy_frame).
+- `AddQuad(tag, SCE_GIF_SET_TAG(num - 1, ...))`: the `- 1` in the argument, not in the variable (gif_end). `daddu a2, zero` in front of the first packet = a variable `u64 tex1 = 0` (ADJUSTSCREEN::Draw). A `_GLOBAL_$D$` with empty contents = an empty destructor `~X() {}` of a global object.
+- filter0a_bokashi (97.8%, two registers swapped) and FilterInit (only an unused stack slot missing) are parked.
+- `srl v1, v1, 4; addiu v1, v1, -1` in one register (dma_end): `u32 num = (a - b) >> 4; num -= 1;`; `/ 16 - 1` takes a second register.
+- Order of the inline functions at the end of a unit: destructor before `__tf` = the class has no destructor of its own in the source (ADJUSTSCREEN), `__tf` before destructor = it declares one.

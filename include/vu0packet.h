@@ -4,6 +4,7 @@
 #define VU0PACKET_H
 
 #include "types.h"
+#include "ps2otw.h"
 
 /* Two doublewords, the lower one first: a GIF tag, or a value and its register number. */
 inline void PutQuad(u128 *&p, u64 lo, u64 hi)
@@ -12,6 +13,15 @@ inline void PutQuad(u128 *&p, u64 lo, u64 hi)
         "sq $8, 0(%0)\n"
         "addiu %0, %0, 16"
         : "=&r"(p) : "r"(lo), "r"(hi), "0"(p) : "$8", "memory");
+}
+
+/* Two doublewords at the end of the packet that is being made. */
+inline void PutQuad(OTW* otw, u64 lo, u64 hi)
+{
+    asm("pcpyld $8, %2, %1\n"
+        "sq $8, 0(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(otw->vif1_ptr) : "r"(lo), "r"(hi), "0"(otw->vif1_ptr) : "$8", "memory");
 }
 
 /* A doubleword and two words: a DMA tag with its two VIF codes. */

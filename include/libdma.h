@@ -38,6 +38,9 @@ int sceDmaSync(sceDmaChan* chan, int mode, int timeout);
 inline u64 DMA_CNT(u32 qwc) { return (u64)(0x10000000 | qwc); }
 inline u64 DMA_REF(u32 qwc, u32 adr) { return (u64)(0x30000000 | qwc) | ((u64)(adr & 0x0FFFFFFF) << 32); }
 
+/* The same for a kind of tag that is given by its number (1 = CNT, 3 = REF) */
+inline u64 DMA_TAG(u32 qwc, u32 id) { return (u64)qwc | ((u64)id << 28); }
+
 /* Codes for the interface to the vector unit: wait until it is ready, pass qwc quadwords on to the graphics synthesizer */
 #define VIF_FLUSHE 0x10000000
 #define VIF_DIRECT(qwc) (0x50000000 | (qwc))

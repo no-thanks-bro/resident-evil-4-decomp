@@ -24,6 +24,7 @@ extern struct _reent* _impure_ptr;
 
 void* memset(void* p, int value, u32 size);
 void* memcpy(void* to, const void* from, u32 size);
+void* memmove(void* to, const void* from, u32 size);
 char* strcpy(char* to, const char* from);
 char* strcat(char* to, const char* from);
 u32 strlen(const char* s);

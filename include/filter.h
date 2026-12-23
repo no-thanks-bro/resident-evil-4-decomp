@@ -29,10 +29,10 @@ public:
         void Setting();
     };
 
-    void* field_0x00;                /* 0x00 */
-    void* field_0x04;                /* 0x04 */
-    long field_0x08;                 /* 0x08 ? */
-    u8 field_0x10;                   /* 0x10 */
+    u64* dma_tag;                    /* 0x00: of the packet that is being made */
+    u64* gif_tag;                    /* 0x04 */
+    u64 gif_regs;                    /* 0x08: the registers that its values go to */
+    u8 gif_eop;                      /* 0x10: the last one for the graphics synthesizer */
     u8 field_0x11[0xf];              /* 0x11 */
     u8 work[0x80] __attribute__((aligned(16))); /* 0x20: of the single filter */
     /* 0xA0: virtual table */
@@ -63,12 +63,11 @@ public:
     static FILENV mEnv;
     static int use_blur;
     static int create_depth_map;
-    // static variable: depth_clut
+    static u32 depth_clut[256];
 };
 
 class ADJUSTSCREEN : public FILTER {
 public:
-    virtual ~ADJUSTSCREEN() {}
     virtual void Trans();
     virtual void Init() {}
     virtual void Draw();
@@ -96,6 +95,17 @@ public:
     _STL::vector<FILTER*, cAllocator<FILTER*> >* list;
 
     FILTER_LIST() : list(NULL) {}
+    ~FILTER_LIST() {}
+    void init(u32 max)
+    {
+        if (list) {
+            delete list;
+            list = NULL;
+        }
+        list = new _STL::vector<FILTER*, cAllocator<FILTER*> >;
+        list->reserve(max);
+    }
+    void add(FILTER* filter) { list->push_back(filter); }
     FILTER* get(u32 no)
     {
         if (no >= list->size()) {

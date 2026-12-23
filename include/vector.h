@@ -10,7 +10,7 @@
 /* The game's allocator: the memory comes from its own heap. */
 template <class T> class cAllocator {
 public:
-    T* allocate(u32 n) { return (T*)mem_alloc(n * sizeof(T), NULL, 0, true, 13, 16); }
+    T* allocate(u32 n) { return (T*)mem_alloc(n * sizeof(T), NULL, 0, true, 0, 16); }
     void deallocate(T* p, u32) { Mem_free(p); }
 };
 
@@ -20,6 +20,29 @@ inline void __stl_throw_range_error(const char* msg)
 {
     puts(msg);
     abort();
+}
+
+template <class T> inline const T& max(const T& a, const T& b) { return a < b ? b : a; }
+
+template <class T> inline void _Construct(T* p, const T& value) { new (p) T(value); }
+
+inline void* __copy_trivial(const void* first, const void* last, void* result)
+{
+    return last == first ? result : (char*)memmove(result, first, (const char*)last - (const char*)first) + ((const char*)last - (const char*)first);
+}
+
+/* Says that a type needs no destructor. */
+struct __true_type {};
+
+template <class T> inline void __destroy_aux(T*, T*, const __true_type&) {}
+template <class T> inline void _Destroy(T* first, T* last) { __destroy_aux(first, last, __true_type()); }
+
+template <class T, class Size> inline T* fill_n(T* first, Size n, const T& value)
+{
+    for (; n > 0; --n, ++first) {
+        *first = value;
+    }
+    return first;
 }
 
 /* The end of the storage together with the allocator, which has no data of its own. */
@@ -52,6 +75,7 @@ public:
     typedef T* iterator;
 
     explicit vector(const Alloc& a = Alloc()) : _Vector_base<T, Alloc>(a) {}
+    ~vector() { _Destroy(_M_start, _M_finish); }
 
     iterator begin() { return _M_start; }
     iterator end() { return _M_finish; }
@@ -64,8 +88,40 @@ public:
     }
 
     void reserve(size_type n);
+    void push_back(const T& x)
+    {
+        if (_M_finish != _M_end_of_storage._M_data) {
+            _Construct(_M_finish, x);
+            ++_M_finish;
+        } else {
+            _M_insert_overflow(_M_finish, x, 1);
+        }
+    }
 
 protected:
+    /* Puts n elements at the end when the storage is full: into a new one of at least twice the size. */
+    void _M_insert_overflow(T* position, const T& x, size_type n)
+    {
+        const size_type old_size = size();
+        const size_type len = old_size + max(old_size, n);
+        T* new_start = _M_end_of_storage.allocate(len);
+        T* new_finish = (T*)__copy_trivial(_M_start, position, new_start);
+        new_finish = fill_n(new_finish, n, x);
+        _M_clear();
+        _M_set(new_start, new_finish, new_start + len);
+    }
+    void _M_clear()
+    {
+        if (_M_start) {
+            _M_end_of_storage.deallocate(_M_start, _M_end_of_storage._M_data - _M_start);
+        }
+    }
+    void _M_set(T* start, T* finish, T* end_of_storage)
+    {
+        _M_start = start;
+        _M_finish = finish;
+        _M_end_of_storage._M_data = end_of_storage;
+    }
     void _M_range_check(size_type n) const
     {
         if (n >= size()) {

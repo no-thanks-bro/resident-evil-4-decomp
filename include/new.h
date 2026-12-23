@@ -15,7 +15,7 @@ public:
     virtual const char* what() const { return "bad_alloc"; }
 };
 
-inline void* operator new(unsigned int, void* p) { return p; }
-inline void* operator new[](unsigned int, void* p) { return p; }
+inline void* operator new(unsigned int, void* p) throw() { return p; }
+inline void* operator new[](unsigned int, void* p) throw() { return p; }
 
 #endif

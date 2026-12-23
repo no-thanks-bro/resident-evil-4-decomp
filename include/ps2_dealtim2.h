@@ -60,7 +60,8 @@ public:
 
     u8 field_0x000[0x110];
     f32 field_0x110;
-    u8 field_0x114[0x9C]; /* 0x114 */
+    u64 xyoffset; /* 0x118: where the screen lies in the drawing area */
+    u8 field_0x120[0x90];
 };
 
 class PS2TEX {
@@ -83,7 +84,7 @@ public:
     int DivBuild(TEXHeader*&, OTW*, u8, u32);
     static void Assign(TEXPalette*);
     static void TEXReset();
-    void VRAMDirect(u32);
+    static void VRAMDirect(u32);
     void BuildTexThermo(TEXHeader*&, OTW*, u64&, bool&, int);
 
     // static variable: tex_flip
