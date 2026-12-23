@@ -146,3 +146,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `lui 0x10; and; sltu $zero` for a flag kept over a call, ours `sra; andi 1`: `bool f = false; if (flag & X) { f = true; }`, not `!= 0` or `? :` (Em2cDamageCk).
 - [flow] a short `bool` check with `bne` over the body and `return 0` as the last block; ours begins with `beql` -> early return first: `if (kind != 1) { return false; } if (flag & bit) { return true; } return false;` (cEm31::ckAtkHit)
 - [flow] two branches with the same last tests are merged in ours -> `return a < b;` as the last test in one of them (Em31CatchCk)
+- A loop over a local table compares with a register (`li $s2, 6; ... slt`), not `slti`, and adds `sll i, 2` to two bases: `int num = sizeof(list) / sizeof(list[0]); for (int i = 0; i < num; i++) f(list[i].id, list[i].num);` in place. In an inline function the count becomes `slti`.
