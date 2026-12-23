@@ -18,6 +18,7 @@ public:
     virtual ~cCamera() {}
     virtual void move() = 0;
 
+    void* operator new(u32, void* p) { return p; }
     void operator delete(void*, u32) {}
 };
 

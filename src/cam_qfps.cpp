@@ -16,12 +16,6 @@
 /* Behind the places for each way of standing: those of the area, and those for the way from one to the other */
 enum { READY_NUM = 15, READY_AREA = 15, READY_BLEND, TRANS_NUM = 5, TRANS_AREA = 5, TRANS_BLEND };
 
-/* The start of an area where the camera changes */
-struct CUT_AREA {
-    u8 field_0x00[8];
-    u8 player; /* 0x08: for whom, one bit each; 0x2 = Ashley */
-};
-
 /* For each way of standing: the player looks up, straight on and down. The left side is not filled in. */
 QFPS_OFFSET g_readyOfs[17][2][3] = {
     { {
@@ -654,7 +648,7 @@ void CameraQuasiFPS::setAreaData(_CAMERA_DATA* data)
     g_readyOfs[READY_AREA] = g_readyOfs[0];
     g_transOfs[TRANS_AREA] = g_transOfs[0];
     floor_ratio = data->field_0x14;
-    if (data->field_0x20 == 0) {
+    if (data->num == 0) {
         return;
     }
     for (i = 0; i < 4; i++) {
@@ -662,18 +656,18 @@ void CameraQuasiFPS::setAreaData(_CAMERA_DATA* data)
             if (i < 2) {
                 QFPS_OFFSET* ofs = &g_readyOfs[READY_AREA][i][j];
                 if (data->field_0x03 & 0x30) {
-                    ofs->pos = ((Vec*)data->field_0x24)[no];
-                    ofs->target = ((Vec*)data->field_0x28)[no];
-                    ofs->roll = ((f32*)data->field_0x2c)[no];
-                    ofs->fovy = ((f32*)data->field_0x30)[no];
+                    ofs->pos = data->pos[no];
+                    ofs->target = data->target[no];
+                    ofs->roll = data->roll[no];
+                    ofs->fovy = data->fovy[no];
                 }
             } else {
                 QFPS_OFFSET* ofs = &g_transOfs[TRANS_AREA][i - 2][j];
                 if (!(data->field_0x03 & 0x20)) {
-                    ofs->pos = ((Vec*)data->field_0x24)[no];
-                    ofs->target = ((Vec*)data->field_0x28)[no];
-                    ofs->roll = ((f32*)data->field_0x2c)[no];
-                    ofs->fovy = ((f32*)data->field_0x30)[no];
+                    ofs->pos = data->pos[no];
+                    ofs->target = data->target[no];
+                    ofs->roll = data->roll[no];
+                    ofs->fovy = data->fovy[no];
                 }
             }
         }
@@ -683,12 +677,12 @@ void CameraQuasiFPS::setAreaData(_CAMERA_DATA* data)
             if (i < 2) {
                 QFPS_OFFSET* ofs = &g_readyOfs[READY_AREA][i][j];
                 if (data->field_0x03 & 0x30) {
-                    ofs->pivot = ((Vec*)data->field_0x24)[no];
+                    ofs->pivot = data->pos[no];
                 }
             } else {
                 QFPS_OFFSET* ofs = &g_transOfs[TRANS_AREA][i - 2][j];
                 if (!(data->field_0x03 & 0x20)) {
-                    ofs->pivot = ((Vec*)data->field_0x24)[no];
+                    ofs->pivot = data->pos[no];
                 }
             }
         }
@@ -760,11 +754,11 @@ void CameraQuasiFPS::bindDefaultCamera()
 /* Takes the places of the area for those of the usual ones that it is meant for. */
 void CameraQuasiFPS::bindAreaCamera(_CUT_INFO* info)
 {
-    if (info == NULL || (info->field_0x0c && info->field_0x0c->field_0x20 == 0)) {
+    if (info == NULL || (info->data && info->data->num == 0)) {
         return;
     }
-    _CAMERA_DATA* data = info->field_0x0c;
-    CUT_AREA* area = (CUT_AREA*)info->field_0x08;
+    _CAMERA_DATA* data = info->data;
+    CUT_AREA* area = info->area;
 
     if (data->field_0x03 & 0x30) {
         correctOffsets(g_readyOfs[READY_AREA]);
@@ -823,7 +817,7 @@ void CameraQuasiFPS::bindAreaCamera(_CUT_INFO* info)
 void CameraQuasiFPS::init()
 {
     field_0x218 = 0.8f;
-    CamSmth.field_0x144 = 0.8f;
+    CamSmth.rate = 0.8f;
     depression = 0.0f;
     turn = 0.0f;
     field_0x214 = 0;
@@ -895,11 +889,11 @@ void CameraQuasiFPS::move()
     case 2:
     case 4:
     case 8:
-        CamSmth.field_0x144 = field_0x218;
+        CamSmth.rate = field_0x218;
         break;
     }
     if (field_0x21e) {
-        CamSmth.field_0x140 |= 1;
+        CamSmth.flag |= 1;
     }
     camera.pos = cam.pos;
     camera.target = cam.target;

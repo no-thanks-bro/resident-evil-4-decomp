@@ -263,13 +263,13 @@ void CameraMove()
     if (!SPF_CK(STOP_FLAG_01)) {
         CamCtrl.Move();
         if (STA_CK(STATUS_FLAG_17) && !DBG_CK(DEBUG_FLAG_03)) {
-            pG->camera = CamCtrl.field_0x80;
-            if (!(CamCtrl.field_0x30 & 0x40) && CamCtrl.field_0x300) {
-                pG->camera = *CamCtrl.field_0x300;
+            pG->camera = CamCtrl.camera;
+            if (!(CamCtrl.state & 0x40) && CamCtrl.extra) {
+                pG->camera = *CamCtrl.extra;
             }
         }
-        CamCtrl.field_0x300 = NULL;
-        CamCtrl.field_0x30 &= ~0x40;
+        CamCtrl.extra = NULL;
+        CamCtrl.state &= ~0x40;
         if (!SPF_CK(STOP_FLAG_0F)) {
             QuakeMove();
         }

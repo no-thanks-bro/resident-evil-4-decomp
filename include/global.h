@@ -8,6 +8,7 @@
 #include "em_set.h"
 
 struct ROUTE_DATA;
+struct CAM_FILE;
 
 enum SYSTEM_FLAG {
     SYSTEM_FLAG_00, SYSTEM_FLAG_01, SYSTEM_FLAG_02, SYSTEM_FLAG_03,
@@ -268,8 +269,8 @@ struct GLOBAL_WORK {
     u32 field_0x7e00;        /* 0x7E00: used by primInit and primFree */
     u32 field_0x7e04;        /* 0x7E04 */
     u32* field_0x7e08;       /* 0x7E08: the file "MDT" of the room */
-    u32* field_0x7e0c;       /* 0x7E0C: camera data */
-    u32* field_0x7e10;       /* 0x7E10: camera data of the room */
+    CAM_FILE* core_camera;   /* 0x7E0C: camera data */
+    CAM_FILE* room_camera;   /* 0x7E10: camera data of the room */
     ROUTE_DATA* route;       /* 0x7E14: the ways the enemies can go */
     EMI_DATA* emi;           /* 0x7E18: the file "EMI" of the room */
     u32* field_0x7e1c;       /* 0x7E1C: the file "OSD" of the room */

@@ -67,6 +67,12 @@ public:
     void calcOffset(QFPS_OFFSET*);
     void hitCheck(float (*)[4], QFPS_OFFSET*, CAMERA_POINT*);
     void setBlendData(QFPS_OFFSET ((*)[2])[3], QFPS_OFFSET ((*)[2])[3]);
+    void keepOffset()
+    {
+        if (offset && move_offset) {
+            setBlendData(offset, move_offset);
+        }
+    }
     void setAreaData(_CAMERA_DATA*);
     void offsetCorrection();
     void bindDefaultCamera();
