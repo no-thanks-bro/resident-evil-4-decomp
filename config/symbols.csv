@@ -577,3 +577,13 @@ main,0x3b6188,box_poly
 main,0x3b6278,floor_poly
 main,0x41b178,ck_flag
 main,0x41b57c,ck_sat
+main,0x1da780,checkDamage__FP7cEmRack
+main,0x1dab08,r0_init__FP7cEmRack
+main,0x1dab20,r0_move__FP7cEmRack
+main,0x1dab58,r1_stand__FP7cEmRack
+main,0x1dac28,r1_down__FP7cEmRack
+main,0x1dadc8,r1_broken__FP7cEmRack
+main,0x1db110,r1_shock__FP7cEmRack
+main,0x1db290,setAt__FP7cEmRack
+main,0x1db4d0,clearAt__FP7cEmRack
+main,0x1db538,initYarare__FP7cEmRack

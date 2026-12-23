@@ -85,7 +85,7 @@ int cPlPush::catchCheck()
             dir = PUSH_DIR_2;
         }
     }
-    if (dir == PUSH_DIR_NONE || target->field_0xec0 & 0x20) {
+    if (dir == PUSH_DIR_NONE || target->range_flag & 0x20) {
         return 0;
     }
     field_0x08 = 0;
