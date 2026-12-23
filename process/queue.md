@@ -20,6 +20,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F11 | done | F4, F6 | modules partly in C++ |
 | T1 | done | F11 | landing time |
 | S1 | done | C1 | why globals are loaded late |
+| T2 | lane 17 | T1 | one store of finished compile results for all lanes: the PC is at full load |
 | W1 | lane 7, 2nd session | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
 | A1 | done | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |

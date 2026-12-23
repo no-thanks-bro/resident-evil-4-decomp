@@ -36,14 +36,14 @@ lap rules
 # The outputs go first: a link that fails must never leave an old, good file to be hashed.
 rm -rf build/out || fail "could not empty build/out"
 if [ ! -e build/split/stamp ]; then      # from nothing: the modules do not have to wait for the assembly of the main program
-    { python3 configure.py --modules && nice -n 15 ninja -k 20 -f build/modules.ninja; } >build/modules.log 2>&1 & modules=$!
+    { python3 configure.py --modules && nice -n 15 ninja -j 8 -k 20 -f build/modules.ninja; } >build/modules.log 2>&1 & modules=$!
     python3 tools/split.py || fail "tools/split.py"
     wait $modules || { grep -v '^\[' build/modules.log | tail -60; fail "the build of the modules"; }
     lap from_nothing
 fi
 python3 configure.py || fail "configure.py"
 lap configure
-ninja -k 20 >build/ninja.log 2>&1 || { grep -v '^\[' build/ninja.log | tail -60; fail "the build"; }
+ninja -j 8 -k 20 >build/ninja.log 2>&1 || { grep -v '^\[' build/ninja.log | tail -60; fail "the build"; }
 tail -1 build/ninja.log
 lap build
 # build/out/ mirrors disc/: every file listed in config/checksums.sha1 is hashed; the ones that cannot be

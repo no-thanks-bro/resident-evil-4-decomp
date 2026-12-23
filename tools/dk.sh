@@ -54,6 +54,8 @@ start() {
         mkdir -p "$ROOT/disc" "$ROOT/tools/compilers"
         args+=(-v "$(host "$MAIN/disc"):/work/disc:ro" -v "$(host "$MAIN/tools/compilers"):/work/tools/compilers:ro")
     fi
+    # All containers of the project share the same cores; four stay free for the rest of the PC.
+    local n; n="$(nproc)"; [ "$n" -gt 8 ] && args+=(--cpuset-cpus "0-$((n - 5))")
     docker run "${args[@]}" "$IMAGE" sleep infinity >/dev/null 2>&1 || true   # a second caller may have won the race
 }
 state="$(docker inspect -f '{{.State.Running}}' "$NAME" 2>/dev/null || true)"

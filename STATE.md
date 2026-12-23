@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 16.22% in matching C/C++ (1,774 functions, 2026-12-23 01:23). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, E3, E8, E7, C6, D13, W1, D15, D2, E6, D12, E1, C3, E5 in lanes 1 to 14, A2 in lane 15, E9 in lane 16. Then
+**Where we are: 17.67% in matching C/C++ (1,863 functions, 2026-12-23 01:29). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, E3, E8, E7, C6, D13, W1, D15, D2, E6, D12, E1, C3, E5 in lanes 1 to 14, A2 in lane 15, E9 in lane 16, T2 in lane 17. Then
 the open parts of phase 1, and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -87,3 +87,6 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
 - 2026-12-23 00:33: 5.078% (1,085 functions), 14 lanes. `verify.sh --clean` PASS, 136 of 136, 52 s. 5 FAKE places
   (`em` 2, `esp17`, `esp49`, `ps2mtx`), 34 parked files, 9 of them late loads. Three landed files read: real C++; many
   members of `cEm10` are still called by their offset (`field_0x…`), to be named when their use is known.
+- 2026-12-23 01:30: 17.208% (1,850 functions), 16 lanes. `verify.sh --clean` PASS, 136 of 136, 97 s under load. 8 FAKE
+  places, 47 parked files. The PC was at full load (about 80 jobs for 20 cores): the containers now share 16 cores, a build
+  uses 8 jobs, and no lane is added before part T2 (shared compile results) is done.
