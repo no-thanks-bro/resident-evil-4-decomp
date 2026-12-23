@@ -22,13 +22,10 @@ who has which part stands in `process/queue.md`.**
 
 | what | what it brings | asked |
 | --- | --- | --- |
-| The asm of `AddST` / `AppendST` takes the register number as a parameter (`"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions) | three functions match with it (tried): `create_screen_tex`, `create_screen_tex_sci` of `eff_sys`, `create_screen_tex` of `id_tex`, 9,720 bytes | 2026-12-23, no answer yet |
-| Only a test, nothing landed: a separate copy of the compiler without the rule that joins one constant of two widths in a loop (`process/leads.md`, "One constant, two widths") | perhaps 5 functions of `em2b`, 3 of `em10`, `Em39WarpCk`, `Em3fSeMove`; unproven | 2026-12-23, no answer yet |
-| Copy helpers: a matrix (`lq` x4, `sq` x4, `addiu 64`), and `lq` x3, `sq` x3 | 4 functions of `ps2trans` (`Trans_before`, `UpdateMtx` match with it); `MotionMove`. No plain C++ form gives the matrix copy (tested). `MotionMove` (40%) also needs `sq $0` x3 | 2026-12-23 (third session), no answer yet |
 | Ordinary instructions inside vector helpers of `esp_sub`: one `sw $8` behind the length; loops with `add`, `addi`, `and`, `bnez` | `cEsp::CommonMove`; `EspCalcVertex2D`, `EspCalcVertex3D` | no |
 | `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
 
-Show the exact text of each helper when asking. The two rows with "no": their exact texts are not written out yet, so they were not asked.
+Show the exact text of each helper when asking. The exact texts of these two are not written out yet, so they were not asked.
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -105,6 +102,8 @@ Show the exact text of each helper when asking. The two rows with "no": their ex
 | Corrected compiler notes for `LIMIT_ANGLE` (`"$f4"`) and `ABSF` (`"memory"`, no `volatile`); the texture coordinate helper (`lw, lw, sw, sw, sd, addiu 16`) | yes, 2026-12-23; no others |
 | A second form of the texture coordinate helper: the same six instructions with `otw->vif1_ptr` itself as the operand (`AppendST`, in since d6e8ed5) | yes, 2026-12-23 |
 | A copy of the compiler with the one alias rule switched off, disclosed in the README | yes, 2026-12-23 |
+| `AddST` / `AppendST` with the register number as a parameter (`"r"(reg)`); the matrix copy `lq` x4, `sq` x4, `addiu 64` (`PutMatrix`, text in `process/parked/ps2trans/`); the pose copy `lq` x3, `sq` x3 and pose clear `sq $0` x3 (texts in `process/parked/motion/MotionMove.cpp`) | yes, 2026-12-23 (part A4) |
+| A test, nothing landed: a separate copy of the compiler without the rule that joins one constant of two widths in a loop | yes, 2026-12-23, test only (part S3); using it in the build needs a new yes |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
 ## Tools

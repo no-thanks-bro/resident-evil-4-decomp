@@ -37,6 +37,19 @@ run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they
 Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
 `ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
 
+### Part A4 (lane 15): the helpers allowed on 2026-12-23, third session
+Exactly these texts, fixed in `ORDINARY` of `tools/check_rules.py` (protected: `ALLOW_PROTECTED=1`, `tools/selftest.py` ends `SELFTEST OK`): (1) `AddST` / `AppendST`
+with the register number as a parameter, `"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions; (2) `PutMatrix` as in `process/parked/ps2trans/UpdateMtx__Fv.cpp`;
+(3) `SavePoseM` and `ClearPose` as in `process/parked/motion/MotionMove.cpp`. Nothing else. Land them with the functions that match already: `create_screen_tex`,
+`create_screen_tex_sci` (`eff_sys`), `create_screen_tex` (`id_tex`), `Trans_before`, `UpdateMtx` (`ps2trans`). Then: `specular_setup`, `specular_trans`, `InsertPacket` and
+its sisters of `ps2trans`, `Esp16_Trans` `Esp04_Trans` with the register parameter, at last `MotionMove` (40%).
+
+### Part S3 (lane 16): a test, nothing of it goes into the build
+"One constant, two widths" in `process/leads.md`: a separate copy of the compiler without the join of a QImode with an SImode constant (`combine_movables`, loop.c).
+Made like `tools/late_loads.py`, in `scratch/` only, never the default. Measure: do the waiting functions match from plain source (`em2b` 5, `em10` 3, `Em39WarpCk`,
+`Em3fSeMove`), and does every function that matches now still match? Try first whether an ordinary source form explains them. Result in `process/notes/S3_widths.md`:
+numbers, the exact bytes changed, for the question to the user. `src/` and `tools/` stay as they are, except functions that match with the present compiler.
+
 ### Parts E1 to E9: the stretches of `em10`
 `em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. All stretches are worked through. The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
 both levels. First take the drafts from the `-O0` code (`tools/draft0.py`). Land after every few functions; other lanes
