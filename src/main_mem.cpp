@@ -1,3 +1,4 @@
+#include "main.h"
 #include "main_mem.h"
 #include "debug.h"
 #include "libc.h"

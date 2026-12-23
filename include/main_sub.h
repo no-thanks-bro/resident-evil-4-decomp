@@ -1,6 +1,7 @@
 #ifndef MAIN_SUB_H
 #define MAIN_SUB_H
 
+#include "main.h"
 #include "types.h"
 
 struct OSModuleHeader;
@@ -15,16 +16,6 @@ int Render_checkBlurPermission();
 void systemVISetBlack(int);
 void SetScissorState();
 void SetNoScissor();
-/* The part of the picture that is shown */
-struct SCREEN {
-    float x; /* 0x00 */
-    float y; /* 0x04 */
-    float w; /* 0x08 */
-    float h; /* 0x0C */
-};
-
-extern SCREEN Screen;
-
 /* How the picture is made; the fields of a GXRenderModeObj */
 struct RENDER_MODE {
     u32 vi_mode;    /* 0x00 */

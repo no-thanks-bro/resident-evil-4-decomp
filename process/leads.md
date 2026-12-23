@@ -223,7 +223,8 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Zeros or `1 << 60` loaded in a register of their own in front of the constant they are part of (`daddu t3, zero; daddu t2, zero; lui a3, 0x1000; ori 6`): the tag is made by an inline function with **all** fields of Sony's macro as `u32` parameters: `DmaTag(6, 0, ID_CNT, 0, 0, 0)`, `GifTag(4, 0, 0, 0, 0, 1)` (`ps2otw.cpp`). A shorter function or the macro gives another order.
 - `__tf...` differs only in the last byte of the table of bases (0xC0 for 0x40): that base is private; `class OTW : public PS2VIF1, PS2GIF`.
 - `ps2otw`: complete with its data. `InsCLT` and `InsCLTNonTexture` copy the 8 quadwords of `clt_packet` with `PutClt` (`vu0packet.h`, one fixed block `lq; dsll32; or; sq; addiu 0x80`); the four locals in front of the call are needed. The two packets are `aligned(64)`: 0x30 zeros between "bad_alloc" and the first one, and the start of the unit's `.rodata` at a multiple of 0x40, show it.
-- `game`: 27 of 28, `main`: 17 of 18 functions; `roomInit__Fv` (99.88%, one branch) and `main` (98.90%, two registers) are parked with what is known. The unit `game` has its `.data` from 0x325230 on; 0x325088-0x32522F (`Em39_fs_tbl` ...) are tables of the foot shadows, `config/sections.csv` still counts them to `game`.
+- `main` is complete with its data (one FAKE in `main()`: the reason is in `process/idioms.md`, "exactly 3 local values"; the globals of the unit are declared in `main.h` in the order of its `.bss`, so `main.cpp` includes `global.h`, `pad.h`, `main.h` first).
+- `game`: 27 of 28 functions; `roomInit__Fv` (99.88%, one branch) is parked with what is known. The unit `game` has its `.data` from 0x325230 on; 0x325088-0x32522F (`Em39_fs_tbl` ...) are tables of the foot shadows, `config/sections.csv` still counts them to `game`.
 - `main()` jumps back to its beginning with a label and `goto`: with an outer loop the registers are far off (74%), with the label 99%. An inner `while (1)` that is left by a jump far up = look for this first.
 - `vsync_cnt` is `volatile`: a store to a global that never goes into a delay slot, with a `nop` behind the `jal`, is such a variable.
 - Two registers swapped in a block with exactly 3 local values: GCC 2.95 orders up to 3 of them by another rule than 4 and more. Then a value is missing or too many there; the form of the statement itself does not matter. `cc.py SRC -o X --no-cache --add "-dl -dg -dumpbase scratch/NAME"` writes the dumps (`.lreg`, `.greg`) that show them.
@@ -421,8 +422,8 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   function instead of a member (`ckState(sub, bit)`, `resetTune`, `IsZero`, `EvtCancelCut`): only members leave code in the file that owns the class.
   An inline member that other files call by `jal` is used in the class by one that stands in front of it (`Event::FlgOnCancel` before `FlgOnStatus`).
   `cModel`: `setAddColor` stands in front of `setNoSuspend`, `isNoSuspend()` behind it, `setRno` has a form with three numbers. The order of the first
-  includes shows too: `event`, `sce_at` have `light.h` in front of the filters. Still to do in units that are not complete (the build does not
-  say it there yet): `examine`, `main` need the same order (`filter0a`, `game` have it now).
+  includes shows too: `event`, `sce_at` have `light.h` in front of the filters. Still to do in a unit that is not complete (the build does not
+  say it there yet): `examine` (`filter0a`, `game`, `main` have it now).
 - Units whose leftovers still lack `27bd0040 27bd0010` (`deadstrip.py -v`) very likely include `light.h`: EtcModel, data_swap, dvd, em, the `em_...` of main, em_set, esp_efm, espgen, espgen45, est,
   flr_at, geometry, pl_sub, read, sce_sys, se_at, stage, title. Add it when you work there.
 - `rules: ... has no user` / `is not in the game's symbol table` (`tools/check_rules.py`): the message says what to write. `--list` shows every FAKE and GUESS place with its number.

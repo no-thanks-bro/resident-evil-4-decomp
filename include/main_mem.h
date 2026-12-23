@@ -25,8 +25,6 @@ struct RESET_KEEP {
     u8 field_0x3f;
 };
 
-extern RESET_KEEP* pRK;
-
 void SystemMemInit();
 void MemSignalHeap(u32);
 bool MemSetCurrentHeap(u32);

@@ -1,4 +1,11 @@
+#include "new.h"
+#include "light.h"
+#include "global.h"
+#include "pad.h"
 #include "main.h"
+#include "main_sub.h"
+#include "filter.h"
+#include "fade_white.h"
 #include "CseApi.h"
 #include "EtcModel.h"
 #include "TexRender.h"
@@ -20,24 +27,17 @@
 #include "em.h"
 #include "espgen.h"
 #include "event.h"
-#include "fade.h"
-#include "filter.h"
 #include "geometry.h"
-#include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "item_model.h"
 #include "libc.h"
 #include "libdma.h"
 #include "libgpu.h"
 #include "libgraph.h"
-#include "light.h"
 #include "main_mem.h"
-#include "main_sub.h"
 #include "mes.h"
 #include "obj.h"
-#include "pad.h"
 #include "ps2_dealtim2.h"
 #include "ps2global.h"
 #include "ps2gx.h"
@@ -59,8 +59,6 @@
 #include "view.h"
 
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/main.cpp"
-
-enum { MAIN_OT_NUM = 5 };
 
 extern int DISP_ID;       /* the picture that is shown, 0 or 1 */
 extern int DISP_SWAP_REQ; /* the other one is ready */
@@ -92,7 +90,10 @@ float ORTHO_R;
 SCREEN Screen;
 RESET_KEEP* pRK;
 char* pUser_name;
+/* GUESS: nothing uses these bytes; known is only that 12 of them stand here. */
+static int unused_work[3];
 static s8 system_vcnt;
+
 
 static int vsyncCallback(int);
 static int vsyncSwapCallback(int);
@@ -105,7 +106,142 @@ static void resetPrepare();
 static void systemReset();
 static void languageInit();
 
-INCLUDE_ASM(main);
+/* GUESS: the game removed this function; known is only a vector of zeros. */
+void ClearPos(Vec* pos)
+{
+    static const Vec zero = { 0.0f, 0.0f, 0.0f };
+    *pos = zero;
+}
+
+const Vec vecZero = { 0.0f, 0.0f, 0.0f };
+
+int main()
+{
+    systemInit();
+
+reset:
+    memset(RK_head_check, 0, sizeof(RK_head_check));
+    systemStart();
+    if (pRK->valid) {
+        pSys->option_flag = pRK->option_flag;
+        pSys->language = pRK->language;
+        pSys->version = pRK->version;
+        pG->not_easy = pRK->not_easy;
+        pSys->extra_flag[0] = pRK->extra_flag;
+        pSys->bright = pRK->bright;
+        for (int i = 0; i < 4; i++) {
+            pSys->merc_point[i] = pRK->merc_point[i];
+        }
+        for (int i = 0; i < 2; i++) {
+            pSys->merc_flag[i] = pRK->merc_flag[i];
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_00)) {
+            SYS_ON(SYSTEM_FLAG_00);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_01)) {
+            SYS_ON(SYSTEM_FLAG_01);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_13)) {
+            SYS_ON(SYSTEM_FLAG_13);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_11)) {
+            SYS_ON(SYSTEM_FLAG_11);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_08)) {
+            SYS_ON(SYSTEM_FLAG_08);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_1D)) {
+            SYS_ON(SYSTEM_FLAG_1D);
+        }
+        if (pRK->wide_off == 0) {
+            SYS_ON(SYSTEM_FLAG_1E);
+        }
+        if (pRK->progressive == 1) {
+            SYS_ON(SYSTEM_FLAG_1F);
+        }
+    }
+    memset(RK_head_check, 0, sizeof(RK_head_check));
+    strcpy(RK_head_check, "_reset_keep_");
+    cMes.setLanguage(pSys->language);
+    if (SYS_CK(SYSTEM_FLAG_1C)) {
+        pG->room_no = 0x120;
+        pG->field_0x7ed1 = 0;
+        pSys->language = 1;
+        pG->field_0xb3b8 = 0;
+        pG->pl_type = 0;
+        DBG_OFF(DEBUG_FLAG_72);
+    }
+    PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_NORMAL, MPGSETTING_SET);
+    PS2VIF1::VIF1Vu1SetEnv(8, 0x148);
+    sceDmaSend((sceDmaChan*)D0_CHCR, &ps2_normal_math_vu0_func);
+    sceDmaSync((sceDmaChan*)D0_CHCR, 0, 0);
+    FlushCache(0);
+    TaskExec(0, (void*)Title_task, NULL);
+    ClearOTagR(MainOt, MAIN_OT_NUM);
+    OTW::OtReset();
+    while (1) {
+        memset(pG->debug_flag, 0, sizeof(pG->debug_flag));
+        Render_before();
+        ClearOTagR(MainOt, MAIN_OT_NUM);
+        PadRead();
+        Render();
+        pG->frame_cnt[0]++;
+        SetPrimBuffPtr();
+        OTW::OtReset();
+        ps2gl.put_draw_env();
+        if (STA_CK(STATUS_FLAG_73)) {
+            STA_OFF(STATUS_FLAG_73);
+            SYS_OFF(SYSTEM_FLAG_15);
+        }
+        SndWatcher();
+        TaskScheduler();
+        if (!STA_CK(STATUS_FLAG_72)) {
+            if (!SYS_CK(SYSTEM_FLAG_0B) || STA_CK(STATUS_FLAG_0D)) {
+                IdSys.move();
+            }
+            if (!SYS_CK(SYSTEM_FLAG_0B) || STA_CK(STATUS_FLAG_0D)) {
+                IdSys.trans();
+            }
+        }
+        if (!SYS_CK(SYSTEM_FLAG_0B)) {
+            Trans();
+        }
+        Dvd.Watcher();
+        FadeControl(0);
+        cMes.Move1();
+        cMes.Trans();
+        CinescoMove();
+        if (!DBG_CK(DEBUG_FLAG_10)) {
+            Draw_cinesco();
+        }
+        FadeControl(1);
+        if (STA_CK(STATUS_FLAG_72)) {
+            IdSys.move();
+            IdSys.trans();
+        }
+        iTaskScheduler();
+        Render_done();
+        DrawOTag(&MainOt[MAIN_OT_NUM - 1]);
+        cMes.Move2();
+        DC.check();
+        Render_swap();
+        PPCSync();
+        ps2gl.dma_request();
+        systemVSyncPost();
+        ADXM_ExecMain();
+        SYS_OFF(SYSTEM_FLAG_03);
+        /* FAKE: the two loops around the test run once and only change the choice of registers */
+        do {
+            do {
+                if (systemResetCheck() == 1) {
+                    goto reset;
+                }
+            } while (0);
+        } while (0);
+    }
+    /* GUESS: never reached, so the game has no code for it; known are only its two texts */
+    OSPanic(SOURCE_FILE, __LINE__, "End of biohazard4");
+}
 
 void systemVSyncPost()
 {

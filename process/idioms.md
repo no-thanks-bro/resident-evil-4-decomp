@@ -372,3 +372,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   probe `if (i == 0) { X } else { X }` on each short block, then look for the real condition (PlWepHitCheck2: `dmg->flag |= 0x20;`, FAKE; 250 forms by hand had failed).
 - [code]/[frame] a local vector with a value that is only known at run time is built at one stack place, copied by `lq; sq` to the place in front of it, and only the copy is used -> it is `const`:
   `const Vec move = { 0.0f, height, 0.0f };` (initShutter of r221; before, a second unused vector and `*&height` had to do it).
+- [regs] `$v0` / `$v1` exchanged in one block though the priorities (floor(log2(refs)) * refs / length, length in half instructions) look right -> with exactly 3 local values the compiler sorts by comparing
+  1 with 2, 2 with 3, 1 with 2 by number, not by place: the order is wrong when 2 beats 1 but 3 does not beat 2. 2 or 4 values, or a third one with more weight, turn it. Each use counts its loop depth, so
+  `do { } while (0)` around the statement of the third value does it, FAKE; at depth 2 it took two of them (`main`, after 50 forms and a random search; the block in front of it in both arms of an `if` on a register matches as well, but each real condition tried left its load).
