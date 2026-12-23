@@ -833,7 +833,104 @@ void pzlPlayer::giveupExtraPiece()
     extra = NULL;
 }
 
-INCLUDE_ASM(selPiece__9pzlPlayerP8pzlBoardUi);
+/* Moves the cursor to the next piece. 0 = no further, 1 to 4 = it leaves the board
+   above, below, on the left, on the right, 5 = it is on another cell. stop: it leaves only when the key was pressed anew. */
+int pzlPlayer::selPiece(pzlBoard* b, u32 stop)
+{
+    int ret = Key.rep & 0xF000000 ? 5 : 0;
+    pzlPiece* p;
+    pzlPiece* now;
+    s8 add;
+
+    add = Key.rep & 0x8000000 ? -1 : 0;
+    if (Key.rep & 0x4000000) {
+        add = 1;
+    }
+    if (add) {
+        s8 old = b->cursor_x;
+        p = b->getPiece(b->cursor_x, b->cursor_y);
+        for (;;) {
+            b->cursor_x += add;
+            if (p == NULL) {
+                if (b->cursor_x < 0 || b->cursor_x > b->w - 1) {
+                    if (b->cursor_x <= -1) {
+                        ret = 3;
+                    }
+                    if (b->cursor_x > b->w - 1) {
+                        ret = 4;
+                    }
+                    b->cursor_x = old;
+                }
+                break;
+            }
+            now = b->getPiece(b->cursor_x, b->cursor_y);
+            if (now) {
+                if (now->item != p->item) {
+                    break;
+                }
+            } else {
+                if (b->cursor_x < 0 || b->cursor_x > b->w - 1) {
+                    if (b->cursor_x <= -1) {
+                        ret = 3;
+                    }
+                    if (b->cursor_x > b->w - 1) {
+                        ret = 4;
+                    }
+                    b->cursor_x = old;
+                }
+                break;
+            }
+        }
+    }
+
+    add = Key.rep & 0x1000000 ? -1 : 0;
+    if (Key.rep & 0x2000000) {
+        add = 1;
+    }
+    if (add) {
+        s8 old = b->cursor_y;
+        p = b->getPiece(b->cursor_x, b->cursor_y);
+        for (;;) {
+            b->cursor_y += add;
+            if (p == NULL) {
+                if (b->cursor_y < 0 || b->cursor_y > b->h - 1) {
+                    ret = 0;
+                    if (!stop || Key.trg & 0x3000000) {
+                        if (b->cursor_y <= -1) {
+                            ret = 1;
+                        }
+                        if (b->cursor_y > b->h - 1) {
+                            ret = 2;
+                        }
+                    }
+                    b->cursor_y = old;
+                }
+                break;
+            }
+            now = b->getPiece(b->cursor_x, b->cursor_y);
+            if (now) {
+                if (now->item != p->item) {
+                    break;
+                }
+            } else {
+                if (b->cursor_y < 0 || b->cursor_y > b->h - 1) {
+                    ret = 0;
+                    if (!stop || Key.trg & 0x3000000) {
+                        if (b->cursor_y <= -1) {
+                            ret = 1;
+                        }
+                        if (b->cursor_y > b->h - 1) {
+                            ret = 2;
+                        }
+                    }
+                    b->cursor_y = old;
+                }
+                break;
+            }
+        }
+    }
+    return ret;
+}
 
 pzlPiece* pzlPlayer::ptrPiece(pzlBoard* b)
 {
@@ -957,7 +1054,275 @@ pzlPiece* pzlPlayer::cmbPiece(pzlBoard* b)
     return NULL;
 }
 
-INCLUDE_ASM(movePiece__9pzlPlayer);
+/* Moves and turns the piece in the hand with the keys. 0 = nothing, 1 = it was moved, 2 = it was turned. */
+int pzlPlayer::movePiece()
+{
+    JOY* joy = &Joy[0];
+    pzlPiece* p = hand;
+    int ret = 0;
+    int side = 0;
+    int dir;
+    int max;
+
+    if (ABSF(p->size_y()) > board->h + 2) {
+        p->rotate(pzlPiece::ROTATE_R);
+    }
+    if (!board->ckInsideWall(p)) {
+        side = board->wall_side;
+    }
+
+    if (Key.rep & 0x8000000) {
+        if ((int)p->ver0_y() != p->ver0_y()) {
+            p->y -= 0.5f;
+        }
+        if ((int)p->ver0_x() != p->ver0_x()) {
+            p->x -= 0.5f;
+        } else {
+            p->x -= 1.0f;
+        }
+        ret = 1;
+    } else if (Key.rep & 0x4000000) {
+        if ((int)p->ver0_y() != p->ver0_y()) {
+            p->y += 0.5f;
+        }
+        if ((int)p->ver0_x() != p->ver0_x()) {
+            p->x += 0.5f;
+        } else {
+            p->x += 1.0f;
+        }
+        ret = 1;
+    } else if (Key.rep & 0x1000000) {
+        if ((int)p->ver0_x() != p->ver0_x()) {
+            p->x -= 0.5f;
+        }
+        if ((int)p->ver0_y() != p->ver0_y()) {
+            p->y -= 0.5f;
+        } else {
+            p->y -= 1.0f;
+        }
+        ret = 1;
+    } else if (Key.rep & 0x2000000) {
+        if ((int)p->ver0_x() != p->ver0_x()) {
+            p->x += 0.5f;
+        }
+        if ((int)p->ver0_y() != p->ver0_y()) {
+            p->y += 0.5f;
+        } else {
+            p->y += 1.0f;
+        }
+        ret = 1;
+    } else if (joy->trg & 0x20) {
+        p->rotate(pzlPiece::ROTATE_R);
+        if (ABSF(p->size_y()) > board->h + 2) {
+            p->rotate(pzlPiece::ROTATE_R);
+        }
+        ret = 2;
+        goto cursor;
+    } else if (joy->trg & 0x40) {
+        p->rotate(pzlPiece::ROTATE_L);
+        if (ABSF(p->size_y()) > board->h + 2) {
+            p->rotate(pzlPiece::ROTATE_L);
+        }
+        ret = 2;
+        goto cursor;
+    } else if (joy->trg & 0xC00000) {
+        p->mirror(pzlPiece::MIRROR_Y);
+        ret = 2;
+        goto cursor;
+    } else if (joy->trg & 0x300000) {
+        p->mirror(pzlPiece::MIRROR_X);
+        ret = 2;
+        goto cursor;
+    }
+
+    if (Key.rep & 0xF000000) {
+        bool out;
+        bool wall;
+        if (board->outPiece(p) == true) {
+            out = true;
+        } else {
+            out = false;
+        }
+        if (!board->ckInsideWall(p)) {
+            wall = true;
+        } else {
+            wall = false;
+        }
+        if (out || wall) {
+            dir = 0;
+            if (wall) {
+                switch (board->wall_side) {
+                case 1:
+                    dir = 1;
+                    break;
+                case 2:
+                    dir = 2;
+                    break;
+                case 3:
+                    dir = 3;
+                    break;
+                case 4:
+                    dir = 4;
+                    break;
+                case 0:
+                    dir = 0;
+                    break;
+                }
+            } else if (out) {
+                switch (board->out_side) {
+                case 1:
+                    dir = 1;
+                    break;
+                case 2:
+                    dir = 2;
+                    break;
+                case 3:
+                    dir = 3;
+                    break;
+                case 4:
+                    dir = 4;
+                    break;
+                case 0:
+                    dir = 0;
+                    break;
+                }
+            }
+            if (dir == 1 || dir == 2) {
+                int cell;
+                pzlBoard* first = item_case;
+                float y = 0.0f;
+                if (board == first) {
+                    board = side_board;
+                    y = p->y - -2.0f;
+                } else if (board == side_board) {
+                    board = item_case;
+                    y = p->y + -2.0f;
+                }
+                p->y = y;
+                if (ABSF(p->size_y()) > board->h + 2) {
+                    p->rotate(pzlPiece::ROTATE_L);
+                    p->snap();
+                }
+                if (dir == 1) {
+                    cell = board->w;
+                    if (p->size_x() > 0) {
+                        cell -= (int)(ABSF(p->size_x()) - 1.0f);
+                    }
+                } else {
+                    cell = -1;
+                    if (p->size_x() < 0) {
+                        cell += (int)(ABSF(p->size_x()) - 1.0f);
+                    }
+                }
+                p->x = cell + p->ofs_x;
+                if (p->size_y() < 0) {
+                    if (p->ver0_y() > board->h) {
+                        p->y = board->h + p->ofs_y;
+                    }
+                    if (p->ver0_y() + (p->size_y() + 1) < -1.0f) {
+                        p->y = ((int)(ABSF(p->size_y()) - 1.0f) - 1) + p->ofs_y;
+                    }
+                } else {
+                    float last = p->ver0_y() + (p->size_y() - 1);
+                    int h = board->h;
+                    if (last > h) {
+                        int size = p->size_y();
+                        max = h + 1;
+                        p->y = (max - size) + p->ofs_y;
+                    }
+                    if (p->ver0_y() < -1.0f) {
+                        p->y = p->ofs_y + -1.0f;
+                    }
+                }
+                if (board->outPiece(p) == true) {
+                    if (ABSF(p->size_x()) == 1.0f && ABSF(p->size_y()) == 1.0f) {
+                        switch (dir) {
+                        case 1:
+                            p->x -= 1.0f;
+                            break;
+                        case 2:
+                            p->x += 1.0f;
+                            break;
+                        }
+                    }
+                    if (ABSF(p->size_y()) == 1.0f && board->outPiece(p) == true) {
+                        int size = board->h;
+                        s8 cells = size;
+                        int sign = p->y < cells / 2 ? 1 : -1;
+                        float add = sign;
+                        do {
+                            p->y += add;
+                        } while (board->outPiece(p) == true);
+                    }
+                    if (ABSF(p->size_x()) == 1.0f && board->outPiece(p) == true) {
+                        int size = board->w;
+                        s8 cells = size;
+                        int sign = p->x < cells / 2 ? 1 : -1;
+                        float add = sign;
+                        do {
+                            p->x += add;
+                        } while (board->outPiece(p) == true);
+                    }
+                }
+            } else {
+                if (ABSF(p->size_y()) == 1.0f) {
+                    if (dir == 3) {
+                        do {
+                            p->y += 1.0f;
+                        } while (!board->outPiece(p));
+                        p->y -= 1.0f;
+                    } else {
+                        do {
+                            p->y -= 1.0f;
+                        } while (!board->outPiece(p));
+                        p->y += 1.0f;
+                    }
+                } else if (side) {
+                    if (dir == 3) {
+                        do {
+                            p->y += 1.0f;
+                        } while (!board->ckInsideWall(p));
+                    } else {
+                        do {
+                            p->y -= 1.0f;
+                        } while (!board->ckInsideWall(p));
+                    }
+                } else {
+                    if (dir == 3) {
+                        do {
+                            p->y += 1.0f;
+                        } while (board->ckInsideWall(p) == true);
+                        p->y -= 1.0f;
+                    } else {
+                        do {
+                            p->y -= 1.0f;
+                        } while (board->ckInsideWall(p) == true);
+                        p->y += 1.0f;
+                    }
+                }
+            }
+        }
+    }
+
+cursor:
+    board->cursor_x = p->x + 0.5f;
+    board->cursor_y = p->y + 0.5f;
+    if (board->cursor_x < 0) {
+        board->cursor_x = 0;
+    }
+    max = board->w - 1;
+    if (board->cursor_x > max) {
+        board->cursor_x = max;
+    }
+    if (board->cursor_y < 0) {
+        board->cursor_y = 0;
+    }
+    max = board->h - 1;
+    if (board->cursor_y > max) {
+        board->cursor_y = max;
+    }
+    return ret;
+}
 
 /* Takes the pieces away whose items are gone. */
 void pzlPlayer::rehash()

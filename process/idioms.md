@@ -167,3 +167,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] A long chain `f(a) == 1 || f(b) == 1 || ...` where `li $v1, 1` is built anew for all but the last ten tests, ours keeps it in one register -> one `if (f(x) == 1) { return 1; }` per test (getRoomEtcDoor).
 - [flow] A block `return 0` in the middle that later tests jump back to, but the last `return 0` stands on its own (`bne; daddu v0, 0, 0` over the last block) -> `if (ok) { ... } else { return 0; } return ret;` (etcModelSet). For two tests: `if (!a) return 0; if (b) { ...; return 1; } return 0;` (getRoomEtc).
 - [flow] `sub-range -> return 3` twice at the end and an early `return 3` that jumps there: two separate `if`s, not one with `||` (GetEtcAmbType).
+- [flow] a loop entered by `b` to its bottom, where the step, the exit test and behind it the exit's own code stand: `for (;;) { step; if (end) { ...; break; } ... }`,
+  the exit first; not `while (true)`, whose constant test counts as the first exit and stops the turning of the loop (pzlPlayer::selPiece).
+- [regs] `addiu v1,s0,1; subu v0,v1,v0` where ours makes `addiu v0,v0,-1; subu v0,s0,v0`, or a value gets a new register instead of its operand's ->
+  the variable is one of the whole function, used again further down (`max` in pzlPlayer::movePiece); the same for two loops' `i`, `j` (pzlBoard::putPiece).
+- [flow] `bnel v0; b end; li v0,0` for `if (!f()) return false;` -> `if (f()) { ...; return true; } else { return false; }` (pzlPlayer::putPiece, relPiece).
+- [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.
