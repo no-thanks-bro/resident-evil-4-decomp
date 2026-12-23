@@ -7,7 +7,9 @@
 #include "libc.h"
 #include "main_mem.h"
 #include "manager.h"
+#include "obj18.h"
 #include "unit.h"
+#include "vec.h"
 
 class Event;
 class cModel;
@@ -22,7 +24,9 @@ struct EVD_HEAD {
     char id2;                        /* 0x04: "t" */
     u8 field_0x05[0x1b];             /* 0x05 */
     char name[2][8];                 /* 0x20: the parts of the name of its function */
-    u8 field_0x30[0x10];             /* 0x30 */
+    u8 field_0x30[4];                /* 0x30 */
+    int field_0x34;                  /* 0x34: negative = the sound is left alone */
+    u8 field_0x38[8];                /* 0x38 */
     u32 packet;                      /* 0x40: offset of the packets */
     u32 packet_size;                 /* 0x44 */
     int bin_num;                     /* 0x48 */
@@ -38,7 +42,7 @@ struct EVD_BIN {
 /* A command of an event. */
 struct EVT_PACKET {
     int kind;                        /* 0x00: EVT_PACKET_... */
-    u32 flag;                        /* 0x04 */
+    u32 flag[1];                     /* 0x04 */
     s16 cut;                         /* 0x08: when it is carried out */
     s16 frame;                       /* 0x0A */
     s16 size;                        /* 0x0C: up to the next one */
@@ -46,10 +50,39 @@ struct EVT_PACKET {
     union {                          /* 0x10 */
         int no[4];
         char name[2][0xc];
+        ID_NAME id_name;
+        struct {
+            char name[0xc];          /* 0x10 */
+            char bin[0x30];          /* 0x1C */
+            char tpl[0x30];          /* 0x4C */
+        } om;
+        struct {
+            char name[0xc];          /* 0x10 */
+            char oya[0xc];           /* 0x1C: the model it belongs to */
+            char bin[0x30];          /* 0x28 */
+            char tpl[0x30];          /* 0x58 */
+        } parts;
+        struct {
+            char name[0xc];          /* 0x10 */
+            char oya[0xc];           /* 0x1C: the model it hangs on */
+            int pos[3];              /* 0x28 */
+            int ang[3];              /* 0x34: in degrees */
+            u32 parts_no;            /* 0x40 */
+        } pos;
+        struct {
+            char name[0xc];          /* 0x10 */
+            int kind;                /* 0x1C */
+            u8 no;                   /* 0x20 */
+        } esp;
+        struct {
+            int mode;                /* 0x10: 0 = the picture comes out of the black */
+            int field_0x14;          /* 0x14 */
+            int time;                /* 0x18 */
+        } fade;
     };
 };
 
-enum { EVT_PACKET_CAM = 6, EVT_PACKET_POS = 8, EVT_PACKET_END = 0x1B, EVT_PACKET_MAX = 0x21 };
+enum { EVT_PACKET_CAM = 6, EVT_PACKET_CAM_DAMMY = 8, EVT_PACKET_END = 0x1B, EVT_PACKET_MAX = 0x21 };
 
 struct DAT_TBL_WK {
     char name[0x30];                 /* 0x00 */
@@ -104,9 +137,9 @@ public:
     EVT_PACKET* old_packet;          /* 0x40 */
     u32 status[1];                   /* 0x44: EvtStatusFlag */
     DatTbl mod;                      /* 0x48: the models */
-    u8 field_0x50[0x40];             /* 0x50 */
+    Mtx cam_mat;                     /* 0x50: what the motion of the camera is relative to */
     cModel* field_0x90;              /* 0x90 */
-    int field_0x94;                  /* 0x94 */
+    cModel* oya;                     /* 0x94: what "oya0000" stands for */
     u8 field_0x98[4];                /* 0x98 */
     void (**func)(Event*, int);      /* 0x9C */
     int total_frame;                 /* 0xA0 */
@@ -130,18 +163,19 @@ public:
     enum EvtFuncType { EvtFuncType_0 };
     /* The bits of status, from the highest one. The names are only their numbers. */
     enum EvtStatusFlag {
-        EVT_STATUS_05 = 5, EVT_STATUS_06, EVT_STATUS_07, EVT_STATUS_08,
-        EVT_STATUS_09, EVT_STATUS_10, EVT_STATUS_11, EVT_STATUS_12, EVT_STATUS_13,
+        EVT_STATUS_03 = 3, EVT_STATUS_04,
+        EVT_STATUS_05, EVT_STATUS_06, EVT_STATUS_07, EVT_STATUS_08,
+        EVT_STATUS_09, EVT_STATUS_10, EVT_STATUS_11, EVT_STATUS_12, EVT_STATUS_13, EVT_STATUS_14,
         EVT_STATUS_17 = 17, EVT_STATUS_18,
-        EVT_STATUS_23 = 23,
-        EVT_STATUS_26 = 26
+        EVT_STATUS_20 = 20, EVT_STATUS_21, EVT_STATUS_22, EVT_STATUS_23, EVT_STATUS_24, EVT_STATUS_25,
+        EVT_STATUS_26, EVT_STATUS_28 = 28
     };
 
     DatFog* fog;                     /* 0x108 */
     DatFocus* focus;                 /* 0x10C */
     int mes_no;                      /* 0x110 */
     int wait;                        /* 0x114 */
-    int str_frame;                   /* 0x118 */
+    int next_str;                    /* 0x118: the stream that is played instead of the next one, 0 = none */
     int next_cut;                    /* 0x11C */
     u8 field_0x120[0x20];            /* 0x120 */
     /* size 0x140 */
@@ -158,40 +192,40 @@ public:
     void ControlTransFlag();
     int IsExePacket();
     int ExePacket();
-    int ExePacket_BeginEvt(Event*);
-    int ExePacket_SetPl(Event*);
-    int ExePacket_SetEm(Event*);
-    int ExePacket_SetOm(Event*);
-    void ExePacket_SetParts(Event*);
-    int ExePacket_SetPartsSub(Event*, char*, char*, char*, char*);
-    int ExePacket_SetList(Event*);
-    int ExePacket_SetEff(Event*);
-    int ExePacket_SetMdt(Event*);
-    int ExePacket_Cam(Event*);
-    int ExePacket_CamPos(Event*);
-    int ExePacket_CamDammy(Event*);
-    int ExePacket_Pos(Event*);
-    int ExePacket_PosPl(Event*);
-    int ExePacket_Mot(Event*);
-    int ExePacket_Shp(Event*);
-    int ExePacket_Esp(Event*);
-    int ExePacket_Lit(Event*);
-    int ExePacket_Fog(Event*);
-    int ExePacket_Focus(Event*);
-    int ExePacket_Str(Event*);
-    int ExePacket_Se(Event*);
-    int ExePacket_Fade(Event*);
-    int ExePacket_Mes(Event*);
-    int ExePacket_Func(Event*);
-    int ExePacket_ParentOn(Event*);
-    int ExePacket_ParentOff(Event*);
-    int ExePacket_EndPl(Event*);
-    int ExePacket_EndEm(Event*);
-    int ExePacket_EndOm(Event*);
-    int ExePacket_EndParts(Event*);
-    int ExePacket_EndList(Event*);
-    int ExePacket_EndEvt(Event*);
-    int ExePacket_EndPac(Event*);
+    static int ExePacket_BeginEvt(Event*);
+    static int ExePacket_SetPl(Event*);
+    static int ExePacket_SetEm(Event*);
+    static int ExePacket_SetOm(Event*);
+    static int ExePacket_SetParts(Event*);
+    static int ExePacket_SetPartsSub(Event*, char*, char*, char*, char*);
+    static int ExePacket_SetList(Event*);
+    static int ExePacket_SetEff(Event*);
+    static int ExePacket_SetMdt(Event*);
+    static int ExePacket_Cam(Event*);
+    static int ExePacket_CamPos(Event*);
+    static int ExePacket_CamDammy(Event*);
+    static int ExePacket_Pos(Event*);
+    static int ExePacket_PosPl(Event*);
+    static int ExePacket_Mot(Event*);
+    static int ExePacket_Shp(Event*);
+    static int ExePacket_Esp(Event*);
+    static int ExePacket_Lit(Event*);
+    static int ExePacket_Fog(Event*);
+    static int ExePacket_Focus(Event*);
+    static int ExePacket_Str(Event*);
+    static int ExePacket_Se(Event*);
+    static int ExePacket_Fade(Event*);
+    static int ExePacket_Mes(Event*);
+    static int ExePacket_Func(Event*);
+    static int ExePacket_ParentOn(Event*);
+    static int ExePacket_ParentOff(Event*);
+    static int ExePacket_EndPl(Event*);
+    static int ExePacket_EndEm(Event*);
+    static int ExePacket_EndOm(Event*);
+    static int ExePacket_EndParts(Event*);
+    static int ExePacket_EndList(Event*);
+    static int ExePacket_EndEvt(Event*);
+    static int ExePacket_EndPac(Event*);
     void ExeBeginEvt(Event*, u32);
     void ExeEndEvt(Event*, u32);
     int ExeFunc(EvtFuncType, u32);
@@ -214,11 +248,13 @@ public:
     void ActBtnInit();
     int SetMod(const char*, u32, u8, u32, u8, int*);
     int GetMod(u32*, const char*, u8*, int*);
+    void setStrId(int ch, int id) { str_id[ch] = id; }
+    void setStrNo(int ch, int no) { str_no[ch] = no; }
     void FlgOnStatus(EvtStatusFlag no);
     /* The event is left out up to a cut. */
     void CancelCut(int cut)
     {
-        FlgOnStatus((EvtStatusFlag)3);
+        FlgOnStatus(EVT_STATUS_03);
         cancel_cut = cut;
         RunEvtCancel(1);
     }
@@ -268,6 +304,7 @@ public:
     int DelAll();
     int Run();
     void setName(const char* evt_name) { strcpy(name, evt_name); }
+    const char* getName() { return name; }
     int IsAliveEvt(const char*, Event**, AliveEvtType);
     int EvtReadMram(const char*, u8, u32*, EvtReadBlockType, u32);
     const char* NameChange(const char*);

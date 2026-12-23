@@ -165,7 +165,7 @@ cObj* SetObj18(u32 model, u32 tpl, tagVec* pos, tagVec* ang, OBJ18_TYPE type)
     wk->parts_no = 0;
     wk->ratio = 1.0f;
     wk->ratio_speed = 0.0f;
-    wk->field_0x90 = 0;
+    wk->field_0x90[0] = 0;
 
     u32 bin;
     u32 bin_tpl;

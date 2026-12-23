@@ -37,6 +37,7 @@ double log10(double x);
 void free(void* p);
 int strcmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 size);
+char* strstr(const char* text, const char* part);
 void exit(int status);
 void abort();
 int puts(const char* s);

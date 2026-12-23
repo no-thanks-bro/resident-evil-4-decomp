@@ -39,6 +39,10 @@ enum OBJ18_TYPE {
     OBJ18_TYPE_18,
 };
 
+struct ID_NAME {
+    u32 no[3];
+};
+
 struct OBJ18_WORK {
     u32 flag;              /* 0x00: 0x8 = goes over to its parent, 0x40 = cloth stands still */
     u8 field_0x04[0xC];    /* 0x04 */
@@ -52,8 +56,9 @@ struct OBJ18_WORK {
     OBJ18_TYPE type;       /* 0x84 */
     u32 cmf;               /* 0x88 */
     cObjChain* chain;      /* 0x8C */
-    s32 field_0x90;        /* 0x90 */
-    u8 field_0x94[0x1C];   /* 0x94 */
+    u32 field_0x90[1];     /* 0x90: flags */
+    ID_NAME name;          /* 0x94: that the event gives it */
+    u8 field_0xa0[0x10];   /* 0xA0 */
 };
 
 /* A model of an event: a person or a thing in a hand. */

@@ -1,5 +1,7 @@
 #define EVENT_CPP
 #include "event.h"
+#include "angle.h"
+#include "cam_ctrl.h"
 #include "ctrl.h"
 #include "data_swap.h"
 #include "datactrl.h"
@@ -11,6 +13,7 @@
 #include "filter01.h"
 #include "game.h"
 #include "global.h"
+#include "foot_shadow.h"
 #include "hermite.h"
 #include "include_asm.h"
 #include "libc.h"
@@ -20,10 +23,20 @@
 #include "motion.h"
 #include "pad.h"
 #include "new.h"
+#include "obj18.h"
+#include "obj1d.h"
+#include "pl_sub.h"
 #include "player.h"
+#include "ps2mtx.h"
+#include "ps2scheduler.h"
 #include "ps2snd.h"
+#include "ps2sofdec.h"
 #include "read.h"
+#include "sce_com.h"
 #include "sce_sys.h"
+#include "shape.h"
+#include "sscrn.h"
+#include "vu0math.h"
 
 /* The text is not in the finished game, what is printed is still worked out. */
 #define EVT_LOG(value) ((void)(value))
@@ -51,6 +64,10 @@ struct Event::DatFocus {
     float param[2];                  /* 0x808 */
 };
 
+struct MTX_COPY {
+    Mtx m;
+} __attribute__((aligned(16)));
+
 EventMgr EvtMgr;
 
 Event::Event(u32 no)
@@ -63,9 +80,84 @@ Event::~Event()
     id = 0;
 }
 
-INCLUDE_ASM(init__5EventPCcUi);
+int Event::init(const char* evt_name, u32 adr)
+{
+    evd = (EVD_HEAD*)adr;
+    packet = (EVT_PACKET*)(evd->packet + (u32)evd);
+    if (!mod.init(0x60)) {
+        return 0;
+    }
+    cModel** list = EspEvModList;
+    for (u32 i = 0; i < 0x80; i++) {
+        cModel** p = &list[i];
+        *p = NULL;
+    }
+    field_0x0c = 0;
+    end_state = 0;
+    end_wait = 0;
+    field_0x0f = 0;
+    old_packet = NULL;
+    oya = NULL;
+    total_frame = 0;
+    frame = 0;
+    cut = 0;
+    field_0x90 = NULL;
+    esp_mod_num = 0;
+    fog = NULL;
+    focus = NULL;
+    wait = 0;
+    next_str = 0;
+    next_cut = 0;
+    for (u32 i = 0; i < 2; i++) {
+        str_no[i] = 0;
+    }
+    mes_time = 0;
+    for (int i = 0; i < 2; i++) {
+        setStrId(i, -1);
+        setStrNo(i, -1);
+    }
+    EvtMgr.GetFunc((u32*)&func, evt_name);
+    strcpy(name, evt_name);
+    if (!CalMaxTotalFrame(&max_cut, &max_total_frame)) {
+        return 0;
+    }
+    return CalMaxFrame(&max_frame, cut) != 0;
+}
 
-INCLUDE_ASM(Run__5Event);
+int Event::Run()
+{
+    MesClear();
+    if (SYS_CK(SYSTEM_FLAG_15) && (cut != 0 || frame != 0) && STA_CK(STATUS_FLAG_05)) {
+        SYS_OFF(SYSTEM_FLAG_15);
+    }
+    while (IsExePacket()) {
+        ChkCutZero();
+        if (!ExePacket()) {
+            return 0;
+        }
+        CalNextPacket();
+    }
+    if (FlgCkStatus(EVT_STATUS_21) && total_frame == max_total_frame - 30) {
+        FadeOut(2, 28);
+        wait = 15;
+        DPF_OFF(DISP_FLAG_14);
+        cMes.DeleteAll();
+    }
+    if (FlgCkStatus(EVT_STATUS_22) && !FlgCkStatus(EVT_STATUS_23)
+        && (total_frame == max_total_frame - 30 || total_frame == max_total_frame)) {
+        SetDiedemoExec();
+        wait = 15;
+        DPF_OFF(DISP_FLAG_14);
+        cMes.DeleteAll();
+    }
+    FogMove(this, fog);
+    FocusMove(this, focus);
+    ExeFunc((EvtFuncType)1, 0);
+    ControlTransFlag();
+    ExecActBtn();
+    CalNextFrame();
+    return 1;
+}
 
 void Event::EspSetModelPtr(cModel* model)
 {
@@ -77,7 +169,48 @@ void Event::EspSetModelPtr(cModel* model)
     esp_mod_num++;
 }
 
-INCLUDE_ASM(RunEvtCancel__5EventUi);
+/* The rest of the event at once, behind a black picture. */
+int Event::RunEvtCancel(u32 keep_movie)
+{
+    if (FlgCkStatus(EVT_STATUS_03) && cancel_cut <= cut) {
+        return 1;
+    }
+    FlgOnStatus(EVT_STATUS_05);
+    STA_ON(STATUS_FLAG_67);
+    cMes.DeleteAll();
+    FadeOut(1, 1);
+    TaskSleep(2);
+    FlgOnStatus(EVT_STATUS_04);
+    while (!FlgCkStatus(EVT_STATUS_08) && (!FlgCkStatus(EVT_STATUS_03) || cancel_cut > cut)) {
+        if (!Run()) {
+            return 0;
+        }
+        int now = cut;
+        if (now < max_cut - 1) {
+            continue;
+        }
+        if (!SPF_CK(STOP_FLAG_03) && (pPL->be_flag & 0x20) && (!STA_CK(STATUS_FLAG_23) || (pPL->be_flag & 0x800))) {
+            pPL->move();
+        }
+        if (field_0x90) {
+            field_0x90->move();
+        }
+    }
+    FlgOffStatus(EVT_STATUS_04);
+    cMes.DeleteAll();
+    mes_time = 0;
+    DPF_OFF(DISP_FLAG_14);
+    EvtMgr.EvtSndStrStop(name, 1, (EventMgr::EvtTsfFlag)1);
+    if (!keep_movie) {
+        Sofdec.PlayCancel();
+    }
+    ExeFunc((EvtFuncType)3, 0);
+    if (FlgCkStatus(EVT_STATUS_03)) {
+        FadeKill((FADE_NO)2);
+        FadeIn(1, 10);
+    }
+    return 1;
+}
 
 void Event::CancelSet()
 {
@@ -92,7 +225,97 @@ void Event::CancelNoSet()
     FlgOnStatus(EVT_STATUS_06);
 }
 
-INCLUDE_ASM(ControlTransFlag__5Event);
+inline void SetModelMove(cModel* model, bool on)
+{
+    if (!on) {
+        model->setMove(false);
+    } else {
+        model->setMove(true);
+    }
+}
+
+inline void SetModelTrans(cModel* model, bool on)
+{
+    if (!on) {
+        model->setTrans(false);
+    } else {
+        model->setTrans(true);
+    }
+}
+
+/* Shows the models that have a motion in this cut and hides the others. */
+void Event::ControlTransFlag()
+{
+    cModel* model;
+    cModel* parent;
+    u8 kind;
+    int num = mod.GetNumDat();
+
+    if (wait) {
+        return;
+    }
+    for (int i = 0; i < num; i++) {
+        if (!mod.GetDatWkNo((u32*)&model, &kind, i)) {
+            continue;
+        }
+        if (pG->field_0x7eed == 1) {
+            if (mod.ChkDatWkNoName(i, "evmd100") == 1) {
+                model->setMove(false);
+                model->setTrans(false);
+                continue;
+            }
+            if (mod.ChkDatWkNoName(i, "evm8200") == 1) {
+                model->setMove(false);
+                model->setTrans(false);
+                continue;
+            }
+            if (mod.ChkDatWkNoName(i, "evm7100") == 1) {
+                model->setMove(false);
+                model->setTrans(false);
+                continue;
+            }
+        }
+        switch (kind) {
+        case 0:
+        case 1:
+        case 2:
+            if (model == NULL) {
+                break;
+            }
+            int state = MotionGetState(model);
+            if (Obj18CmfGet((cObj*)model) & 0x4000000) {
+                break;
+            }
+            if (model->field_0x156 == 2) {
+                return;
+            }
+            if (Flg_ck(status, EVT_STATUS_11) || Flg_ck(status, EVT_STATUS_09)) {
+                if (cut >= max_cut || (cut == max_cut - 1 && frame >= 2)) {
+                    break;
+                }
+            }
+            if (state == -1 || (state & MOTION_STATE_END)) {
+                model->setMove(false);
+                model->setTrans(false);
+            } else {
+                model->setMove(true);
+                model->setTrans(true);
+            }
+            if (model->field_0x156 == 1 && model->id == 0x18) {
+                OBJ18_WORK* wk = &((cObj18*)model)->wk;
+                if (wk->type == OBJ18_TYPE_ADA && wk->chain && !Flg_ck(((cObj18*)model)->wk.field_0x90, 5)) {
+                    SetModelMove(wk->chain, model->isMove());
+                    SetModelTrans(wk->chain, model->isTrans());
+                }
+                if (obj18GetOya(&parent, (cObj*)model) == 1) {
+                    SetModelMove(model, parent->isMove());
+                    SetModelTrans(model, parent->isTrans());
+                }
+            }
+            break;
+        }
+    }
+}
 
 /* Is it time for the next packet? */
 int Event::IsExePacket()
@@ -105,7 +328,27 @@ int Event::IsExePacket()
     return 0;
 }
 
-INCLUDE_ASM(ExePacket__5Event);
+static int (*ExePacketTbl[])(Event*) = {
+    Event::ExePacket_BeginEvt, Event::ExePacket_SetPl, Event::ExePacket_SetEm, Event::ExePacket_SetOm,
+    Event::ExePacket_SetParts, Event::ExePacket_SetList, Event::ExePacket_Cam, Event::ExePacket_CamPos,
+    Event::ExePacket_CamDammy, Event::ExePacket_Pos, Event::ExePacket_PosPl, Event::ExePacket_Mot,
+    Event::ExePacket_Shp, Event::ExePacket_Esp, Event::ExePacket_Lit, Event::ExePacket_Str,
+    Event::ExePacket_Se, Event::ExePacket_Mes, Event::ExePacket_Func, Event::ExePacket_ParentOn,
+    Event::ExePacket_ParentOff, Event::ExePacket_EndPl, Event::ExePacket_EndEm, Event::ExePacket_EndOm,
+    Event::ExePacket_EndParts, Event::ExePacket_EndList, Event::ExePacket_EndEvt, Event::ExePacket_EndPac,
+    Event::ExePacket_SetEff, Event::ExePacket_Fade, Event::ExePacket_Fog, Event::ExePacket_Focus,
+    Event::ExePacket_SetMdt,
+};
+
+int Event::ExePacket()
+{
+    int kind = packet->kind;
+
+    if (kind >= EVT_PACKET_MAX) {
+        return 0;
+    }
+    return ExePacketTbl[kind](this) != 0;
+}
 
 int Event::ExePacket_BeginEvt(Event* event)
 {
@@ -114,12 +357,12 @@ int Event::ExePacket_BeginEvt(Event* event)
 
 int Event::ExePacket_SetPl(Event* event)
 {
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
     pPL->beginEvent(0);
     pPL->setNoSuspend(1);
-    if (SetMod(p->name[0], (u32)pPL, 0, 0, 2, NULL)) {
-        EspSetModelPtr(pPL);
+    if (event->SetMod(p->name[0], (u32)pPL, 0, 0, 2, NULL)) {
+        event->EspSetModelPtr(pPL);
     }
     return 1;
 }
@@ -131,9 +374,64 @@ int Event::ExePacket_SetEm(Event* event)
 
 INCLUDE_ASM(ExePacket_SetOm__5EventP5Event);
 
-INCLUDE_ASM(ExePacket_SetParts__5EventP5Event);
+int Event::ExePacket_SetParts(Event* event)
+{
+    EVT_PACKET* p = event->packet;
 
-INCLUDE_ASM(ExePacket_SetPartsSub__5EventP5EventPcN32);
+    switch (pG->field_0x7eed) {
+    case 0:
+    default:
+        switch (pG->field_0x7eeb) {
+        case 1:
+        case 2:
+            if (strcmp(p->parts.name, "ev000e") == 0 || strcmp(p->parts.name, "ev001e") == 0) {
+                return ExePacket_SetPartsSub(event, p->parts.name, "em/pl00/pl000e.bin", "em/pl00/pl000a.tpl", p->parts.oya);
+            }
+            break;
+        }
+        break;
+    case 1:
+        if (strcmp(p->parts.name, "ev000e") == 0) {
+            return ExePacket_SetPartsSub(event, p->parts.name, "em/pl00/pl000e.bin", "em/pl00/pl000a.tpl", p->parts.oya);
+        }
+        if (strcmp(p->parts.name, "ev0104") == 0 || strcmp(p->parts.name, "ev0105") == 0) {
+            return ExePacket_SetPartsSub(event, p->parts.name, p->parts.bin, "event/model/ev0100/ev0100.tpl", p->parts.oya);
+        }
+        break;
+    }
+    return ExePacket_SetPartsSub(event, p->parts.name, p->parts.bin, p->parts.tpl, p->parts.oya);
+}
+
+/* Puts one more model onto a model of the event. */
+int Event::ExePacket_SetPartsSub(Event* event, char* name, char* bin_name, char* tpl_name, char* oya_name)
+{
+    u32 bin;
+    u32 tpl;
+    cModel* model;
+
+    if (!EvtMgr.GetBin(&bin, bin_name, 0)) {
+        return 1;
+    }
+    if (!EvtMgr.GetBin(&tpl, tpl_name, 0)) {
+        return 1;
+    }
+    if (!event->GetMod((u32*)&model, oya_name, NULL, NULL)) {
+        return 1;
+    }
+    if (strcmp(name, "ev0002") == 0 || strcmp(name, "ev0102") == 0 || strcmp(name, "ev0202") == 0
+        || strcmp(name, "ev3002") == 0 || strcmp(name, "ev0402") == 0) {
+        model->setPartsOffset((cModelData*)bin);
+    }
+    cModelInfo* info = ModInfoMgr.create(bin, tpl);
+    if (info == NULL) {
+        return 1;
+    }
+    model->addModel(info);
+    if (!event->SetMod(name, (u32)info, 3, 0, 2, NULL)) {
+        return 1;
+    }
+    return 1;
+}
 
 int Event::ExePacket_SetList(Event* event)
 {
@@ -143,12 +441,12 @@ int Event::ExePacket_SetList(Event* event)
 int Event::ExePacket_SetEff(Event* event)
 {
     u32 adr;
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
-    if (no != -1 && no < 2) {
+    if (event->no != -1 && event->no < 2) {
         if (EvtMgr.GetBin(&adr, p->name[0], 0)) {
-            if (EspDataLoad(adr, no + 0xC8, ESP_DATALOAD_FLG_0)) {
-                FlgOnStatus(EVT_STATUS_13);
+            if (EspDataLoad(adr, event->no + 0xC8, ESP_DATALOAD_FLG_0)) {
+                event->FlgOnStatus(EVT_STATUS_13);
             }
         }
     }
@@ -158,17 +456,38 @@ int Event::ExePacket_SetEff(Event* event)
 int Event::ExePacket_SetMdt(Event* event)
 {
     u32 adr;
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
     if (EvtMgr.GetBin(&adr, p->name[0], 0)) {
         MesData.adr[1] = adr;
         MesData.field_0x18[1] = 0;
-        FlgOnStatus(EVT_STATUS_18);
+        event->FlgOnStatus(EVT_STATUS_18);
     }
     return 1;
 }
 
-INCLUDE_ASM(ExePacket_Cam__5EventP5Event);
+int Event::ExePacket_Cam(Event* event)
+{
+    u32 adr;
+    EVT_PACKET* p = event->packet;
+    int start = 0;
+
+    if (EvtMgr.GetBin(&adr, p->name[0], 0)) {
+        if (event->FlgCkStatus(EVT_STATUS_04)) {
+            start = event->max_frame - 1;
+        }
+        CamCtrl.MotionSet(adr, start, 0);
+        pPL->be_flag |= 0x200000;
+        event->fog = NULL;
+        event->focus = NULL;
+        event->MotClear();
+        if (!event->FlgCkStatus(EVT_STATUS_04)) {
+            EventCutEffDelete();
+            EventCutEstSet(event->no + 0xC8, event->cut);
+        }
+    }
+    return 1;
+}
 
 int Event::ExePacket_CamPos(Event* event)
 {
@@ -180,23 +499,178 @@ int Event::ExePacket_CamDammy(Event* event)
     return 1;
 }
 
-INCLUDE_ASM(ExePacket_Pos__5EventP5Event);
+int Event::ExePacket_Pos(Event* event)
+{
+    Vec pos;
+    Vec ang;
+    cModel* model;
+    cModel* parent;
+    EVT_PACKET* p = event->packet;
+
+    if (strcmp(p->pos.name, "cam0000") != 0) {
+        if (!event->GetMod((u32*)&model, p->pos.name, NULL, NULL)) {
+            return 1;
+        }
+    }
+    pos.x = p->pos.pos[0];
+    pos.y = p->pos.pos[1];
+    pos.z = p->pos.pos[2];
+    ang.x = p->pos.ang[0] * ANGLE_180 / 180.0f;
+    ang.y = p->pos.ang[1] * ANGLE_180 / 180.0f;
+    ang.z = p->pos.ang[2] * ANGLE_180 / 180.0f;
+    if (strcmp(p->pos.oya, "") != 0) {
+        if (strcmp(p->pos.oya, "oya0000") == 0) {
+            if (event->oya == NULL) {
+                return 1;
+            }
+            parent = event->oya;
+        } else if (!event->GetMod((u32*)&parent, p->pos.oya, NULL, NULL)) {
+            return 1;
+        }
+    }
+    if (Flg_ck(p->flag, 0)) {
+        PSMTXMultVec(parent->field_0x10, &pos, &pos);
+        ang.x += parent->ang.x;
+        ang.y += parent->ang.y;
+        ang.z += parent->ang.z;
+    }
+    if (Flg_ck(p->flag, 1)) {
+        if (model->field_0x156 == 1 && model->id == 0x18) {
+            OyaSetObj18((cObj*)model, (cEm*)parent, p->pos.parts_no);
+            model->light_info.type = 1;
+        }
+    }
+    if (strcmp(p->pos.name, "cam0000") == 0) {
+        RotMatrix(event->cam_mat, ang);
+        TransMatrix(event->cam_mat, pos);
+        CamCtrl.setMotionBaseMatPtr(&event->cam_mat);
+    } else {
+        model->setPos(pos);
+        model->setAng(ang);
+    }
+    return 1;
+}
 
 int Event::ExePacket_PosPl(Event* event)
 {
     return 1;
 }
 
-INCLUDE_ASM(ExePacket_Mot__5EventP5Event);
+int Event::ExePacket_Mot(Event* event)
+{
+    cModel* model;
+    u32 adr;
+    EVT_PACKET* p = event->packet;
+    int start = 0;
 
-INCLUDE_ASM(ExePacket_Shp__5EventP5Event);
+    if (event->FlgCkStatus(EVT_STATUS_04)) {
+        start = event->max_frame - 1;
+    }
+    if (!event->GetMod((u32*)&model, p->name[0], NULL, NULL)) {
+        return 1;
+    }
+    if (!EvtMgr.GetBin(&adr, p->name[1], 0)) {
+        return 1;
+    }
+    if (*(u16*)adr == 0) {
+        return 1;
+    }
+    MotionClear(model, 1);
+    MotionSetCore(model, &model->motion, (void*)adr, NULL, 0, 1, start);
+    if (model->field_0x156 == 0 && model->id == 0) {
+        model->be_flag |= 0x200000;
+    }
+    ClrShape(model);
+    if (model->field_0x156 == 1 && model->id == 0x18) {
+        OBJ18_WORK* wk = &((cObj18*)model)->wk;
+        if (wk->type == OBJ18_TYPE_LEON || wk->type == OBJ18_TYPE_GIRL || wk->type == OBJ18_TYPE_ADA
+            || wk->type == OBJ18_TYPE_LUIS || wk->type == OBJ18_TYPE_07 || wk->type == OBJ18_TYPE_EM34
+            || wk->type == OBJ18_TYPE_EM37 || wk->type == OBJ18_TYPE_EM30 || wk->type == OBJ18_TYPE_EM33
+            || wk->type == OBJ18_TYPE_EM33_2 || wk->type == OBJ18_TYPE_EM33_SHORT
+            || wk->type == OBJ18_TYPE_EM33_2_SHORT || wk->type == OBJ18_TYPE_EM2B) {
+            model->be_flag |= 0x200000;
+        }
+        if (wk->type == OBJ18_TYPE_ADA && wk->chain) {
+            wk->chain->be_flag |= 0x200000;
+        }
+    }
+    return 1;
+}
 
-INCLUDE_ASM(ExePacket_Esp__5EventP5Event);
+int Event::ExePacket_Shp(Event* event)
+{
+    u8 kind;
+    cModel* model;
+    u32 adr;
+    EVT_PACKET* p = event->packet;
+    int start = 0;
+
+    if (event->FlgCkStatus(EVT_STATUS_04)) {
+        start = event->max_frame - 1;
+    }
+    if (event->GetMod((u32*)&model, p->name[0], &kind, NULL)) {
+        cModelInfo* info;
+        if (kind == 2) {
+            info = model->model_info;
+        } else {
+            info = (cModelInfo*)model;
+        }
+        if (EvtMgr.GetBin(&adr, p->name[1], 0)) {
+            ShapeSet(info, start, adr, 2);
+        }
+    }
+    return 1;
+}
+
+int Event::ExePacket_Esp(Event* event)
+{
+    Vec pos;
+    Vec ang;
+    cModel* model;
+    EVT_PACKET* p = event->packet;
+
+    if (strcmp(p->esp.name, "") != 0) {
+        if (!event->GetMod((u32*)&model, p->esp.name, NULL, NULL)) {
+            return 1;
+        }
+    } else {
+        model = NULL;
+    }
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    ang.x = 0.0f;
+    ang.y = 0.0f;
+    ang.z = 0.0f;
+    if (Flg_ck(p->flag, 0)) {
+        if (event->oya == NULL) {
+            return 1;
+        }
+        PSMTXMultVec(event->oya->field_0x10, &pos, &pos);
+        ang.x += event->oya->ang.x;
+        ang.y += event->oya->ang.y;
+        ang.z += event->oya->ang.z;
+    }
+    if (p->esp.kind == 0) {
+        EstSet(model, 0xFFFFFFFF, &pos, &ang, 1, p->esp.no, 1, 0, NULL, NULL);
+    }
+    if (p->esp.kind == 5) {
+        if (event->no == -1 || event->no >= 2) {
+            return 1;
+        }
+        int owner = event->no + 0x37;
+        EstSet(model, 0xFFFFFFFF, &pos, &ang, event->no + 0xC8, p->esp.no, 1, owner, NULL, NULL);
+    }
+    if (p->esp.kind == 6) {
+        EstSet(model, 0xFFFFFFFF, &pos, &ang, 0x58, p->esp.no, 1, 0, NULL, NULL);
+    }
+    return 1;
+}
 
 int Event::ExePacket_Lit(Event* event)
 {
     u32 adr;
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
     if (EvtMgr.GetBin(&adr, p->name[0], 0)) {
         LightMgr.roomLitSet(adr);
@@ -208,10 +682,10 @@ int Event::ExePacket_Lit(Event* event)
 int Event::ExePacket_Fog(Event* event)
 {
     u32 adr;
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
     if (EvtMgr.GetBin(&adr, p->name[0], 0)) {
-        fog = (DatFog*)adr;
+        event->fog = (DatFog*)adr;
     }
     return 1;
 }
@@ -219,34 +693,71 @@ int Event::ExePacket_Fog(Event* event)
 int Event::ExePacket_Focus(Event* event)
 {
     u32 adr;
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
     if (EvtMgr.GetBin(&adr, p->name[0], 0)) {
-        focus = (DatFocus*)adr;
+        event->focus = (DatFocus*)adr;
     }
     return 1;
 }
 
-INCLUDE_ASM(ExePacket_Str__5EventP5Event);
+int Event::ExePacket_Str(Event* event)
+{
+    char evt_name[0x20];
+    EVT_PACKET* p = event->packet;
+
+    strcpy(evt_name, event->name);
+    int ch = p->no[0];
+    int str = p->no[1];
+    if (event->next_str) {
+        str = event->next_str;
+        event->next_str = 0;
+    }
+    if (ch == 0) {
+        EvtMgr.EvtSndStrPlay(evt_name, 0, str, (EventMgr::EvtTsfFlag)0, 0.0f);
+    } else if (!Flg_ck(p->flag, 2)) {
+        EvtMgr.EvtSndStrPlay(evt_name, ch, str, (EventMgr::EvtTsfFlag)1, 0.0f);
+    } else {
+        EvtMgr.EvtSndStrPlay(evt_name, ch, str, (EventMgr::EvtTsfFlag)0, 0.0f);
+    }
+    return 1;
+}
 
 int Event::ExePacket_Se(Event* event)
 {
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
     SndCall(p->no[0], p->no[1], &pPL->pos, 0, 0, NULL);
     return 1;
 }
 
-INCLUDE_ASM(ExePacket_Fade__5EventP5Event);
+int Event::ExePacket_Fade(Event* event)
+{
+    EVT_PACKET* p = event->packet;
 
-INCLUDE_ASM(ExePacket_Mes__5EventP5Event);
+    if (p->fade.mode == 0) {
+        FadeIn(2, p->fade.time);
+    } else {
+        FadeOut(2, p->fade.time);
+    }
+    return 1;
+}
+
+int Event::ExePacket_Mes(Event* event)
+{
+    EVT_PACKET* p = event->packet;
+    Message* mes = cMes.getMes(0);
+
+    event->MesSet(p->no[0], p->no[1], 100, 336 - mes->getLineSpace() - mes->getHeight() - 1);
+    return 1;
+}
 
 int Event::ExePacket_Func(Event* event)
 {
-    EVT_PACKET* p = packet;
+    EVT_PACKET* p = event->packet;
 
-    if (func) {
-        func[p->no[0]](this, p->no[1]);
+    if (event->func) {
+        event->func[p->no[0]](event, p->no[1]);
     }
     return 1;
 }
@@ -296,11 +807,151 @@ int Event::ExePacket_EndPac(Event* event)
     return 1;
 }
 
-INCLUDE_ASM(ExeBeginEvt__5EventP5EventUi);
+void Event::ExeBeginEvt(Event* event, u32)
+{
+    if (event->FlgCkStatus(EVT_STATUS_24)) {
+        SceEventStart(true);
+    } else {
+        SceEventStart(false);
+    }
+    STA_ON(STATUS_FLAG_4C);
+    STA_ON(STATUS_FLAG_4F);
+    STA_OFF(STATUS_FLAG_67);
+    CamCtrl.clearAttachCamera();
+    ExeFunc((EvtFuncType)0, 0);
+    if (pG->field_0x7eea == 0) {
+        EvtMgr.SetBin("em/pl00/pl000a.bin", DataAdr(pG->field_0x58, 4), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000a.tpl", DataAdr(pG->field_0x58, 5), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000d.bin", DataAdr(pG->field_0x58, 9), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000b.tpl", DataAdr(pG->field_0x58, 7), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000e.bin", DataAdr(pG->field_0x58, 10), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000l.bin", DataAdr(pG->field_0x58, 16), 0, 2);
+        EvtMgr.SetBin("etc/core/dummy.bin", DataAdr(pG->field_0x50, 8), 0, 2);
+        EvtMgr.SetBin("etc/core/dummy.tpl", DataAdr(pG->field_0x50, 9), 0, 2);
+    }
+    cMes.DeleteAll();
+    SYS_ON(SYSTEM_FLAG_15);
+    if (event->evd->field_0x34 >= 0) {
+        SndEventInit();
+    }
+}
 
-INCLUDE_ASM(ExeEndEvt__5EventP5EventUi);
+void Event::ExeEndEvt(Event* event, u32 flag)
+{
+    while (STA_CK(STATUS_FLAG_05)) {
+        TaskSleep(1);
+    }
+    if (!event->FlgCkStatus(EVT_STATUS_20)) {
+        Vec pos = pPL->pos;
+        Vec ang = pPL->ang;
+        if (event->field_0x90) {
+            EvtMgr.GetZeroPartsWorldPos(event->field_0x90, &pos, &ang);
+            event->field_0x90 = NULL;
+        }
+        pPL->zeroPartsPosInit(pos, ang);
+    }
+    if (!event->FlgCkStatus(EVT_STATUS_25)) {
+        SubCharCtrl((SCC_MODE)4, 0);
+    }
+    int num = event->mod.GetNumDat();
+    for (int i = 0; i < num; i++) {
+        u8 kind;
+        cModel* model;
+        if (!event->mod.GetDatWkNo((u32*)&model, &kind, i)) {
+            continue;
+        }
+        switch (kind) {
+        case 0:
+        {
+            cPlayer* pl = pPL;
+            if (flag & 0x10000000) {
+                pl->endEvent0(1);
+            } else {
+                pl->endEvent0(0);
+            }
+            break;
+        }
+        case 2:
+            OyaSetObj18((cObj*)model, NULL, 0);
+            DelObj18((cObj*)model);
+        case 3:
+            ObjMgr.destroy((cObj*)model);
+            break;
+        case 5:
+            MotionClear(model, 0);
+            break;
+        case 1:
+        case 4:
+            break;
+        }
+        event->mod.DelDatWkNo(i);
+    }
+    if (event->no != -1 && event->no < 2 && event->FlgCkStatus(EVT_STATUS_13)) {
+        EspDataRelease(event->no + 0xC8, 1, 1);
+    }
+    EventAllEffDelete();
+    if (!LightMgr.roomLitCheck()) {
+        LightMgr.roomLitSet(0);
+        LightMgr.update(0, -1);
+    }
+    if (CamCtrl.IsMotionSet() == true) {
+        CamCtrl.setMotionBaseMatPtr(NULL);
+        CamCtrl.Comeback(0);
+    }
+    DPF_OFF(DISP_FLAG_14);
+    if (!STA_CK(STATUS_FLAG_71)) {
+        cMes.roomInit();
+        cMes.loadStageFont();
+    }
+    cMes.DeleteAll();
+    ExeFunc((EvtFuncType)2, 0);
+    if (!event->FlgCkStatus(EVT_STATUS_20)) {
+        PlMotionReset();
+    }
+    pPL->move();
+    SYS_ON(SYSTEM_FLAG_19);
+    SubScreenWait(15);
+    if (event->evd->field_0x34 >= 0) {
+        SndEventEnd();
+    }
+    STA_OFF(STATUS_FLAG_4C);
+    STA_OFF(STATUS_FLAG_4F);
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+}
 
-INCLUDE_ASM(ExeFunc__5EventQ25Event11EvtFuncTypeUi);
+/* Calls the function of the event, "evt_<name>_func". */
+int Event::ExeFunc(EvtFuncType type, u32 arg)
+{
+    char func_name[0x30];
+    char name1[0x10];
+    char name2[0x10];
+    u32 adr;
+
+    if (FlgCkStatus(EVT_STATUS_14)) {
+        return 1;
+    }
+    if (type == 1 && FlgCkStatus(EVT_STATUS_04)) {
+        return 1;
+    }
+    func_no = type;
+    strcpy(name1, evd->name[0]);
+    strcpy(name2, evd->name[1]);
+    /* FAKE: the loop, without it the addresses of name1 and name2 are kept in registers */
+    do {
+        strcpy(func_name, "evt_");
+    } while (0);
+    strcat(func_name, name1);
+    strcat(func_name, name2);
+    strcat(func_name, "_func");
+    if (!EvtMgr.GetFunc(&adr, func_name)) {
+        return 0;
+    }
+    if (adr) {
+        ((void (*)(Event*, u32))adr)(this, arg);
+    }
+    return 1;
+}
 
 void Event::CalNextPacket()
 {
@@ -334,9 +985,66 @@ void Event::ChkCutZero()
     }
 }
 
-INCLUDE_ASM(CalMaxCut__5EventPi);
+int Event::CalMaxCut(int* cut_num)
+{
+    if (cut_num == NULL) {
+        return 0;
+    }
+    *cut_num = 0;
+    int cuts = 0;
+    EVT_PACKET* p = (EVT_PACKET*)(evd->packet + (u32)evd);
+    while (p->kind != EVT_PACKET_END) {
+        if (p->kind >= EVT_PACKET_MAX) {
+            return 0;
+        }
+        if (p->kind == EVT_PACKET_CAM) {
+            cuts++;
+        }
+        if (p->kind == EVT_PACKET_CAM_DAMMY) {
+            cuts++;
+        }
+        p = (EVT_PACKET*)((u8*)p + p->size);
+    }
+    *cut_num = cuts;
+    return 1;
+}
 
-INCLUDE_ASM(CalMaxFrame__5EventPii);
+int Event::CalMaxFrame(int* frame_num, int cut_no)
+{
+    u32 adr;
+
+    if (frame_num == NULL) {
+        return 0;
+    }
+    *frame_num = 0;
+    int cuts = 0;
+    EVT_PACKET* p = (EVT_PACKET*)(evd->packet + (u32)evd);
+    while (p->kind != EVT_PACKET_END) {
+        if (p->kind >= EVT_PACKET_MAX) {
+            return 0;
+        }
+        if (p->kind == EVT_PACKET_CAM) {
+            if (cut_no == cuts) {
+                if (!EvtMgr.GetBin(&adr, p->name[0], 0)) {
+                    return 0;
+                }
+                *frame_num = *(u16*)adr + 1;
+                return 1;
+            }
+            cuts++;
+        }
+        if (p->kind == EVT_PACKET_CAM_DAMMY) {
+            if (cut_no == cuts) {
+                *frame_num = p->no[0];
+                return 1;
+            }
+            cuts++;
+        }
+        p = (EVT_PACKET*)((u8*)p + p->size);
+    }
+    *frame_num = 0;
+    return 1;
+}
 
 int Event::CalMaxTotalFrame(int* cut_num, int* total)
 {
@@ -394,9 +1102,36 @@ int Event::GetActBtnCount()
     return act_btn.count;
 }
 
-INCLUDE_ASM(ExecActBtn__5Event);
+void Event::ExecActBtn()
+{
+    if (act_btn.on == 1) {
+        ActBtnInit();
+        ActBtn.set(act_btn.type, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        SPF_OFF(STOP_FLAG_17);
+        if (Key.trg & 0x10000000000) {
+            act_btn.count++;
+        }
+    }
+}
 
-INCLUDE_ASM(MesSet__5Eventiiii);
+void Event::MesSet(int mes, int time, int x, int y)
+{
+    if (!isEnglishUK() && !isEnglishUS()) {
+        DPF_OFF(DISP_FLAG_14);
+        if (mes == -1) {
+            cMes.WaitEnd(0);
+        } else {
+            cMes.DeleteAll();
+            if (FlgCkStatus(EVT_STATUS_18)) {
+                SceMesSet(mes, 0xF2, 1, x, y);
+            } else {
+                SceMesSet(mes, 0xF0, 1, x, y);
+            }
+        }
+    }
+    mes_no = mes;
+    mes_time = time;
+}
 
 void Event::MesClear()
 {
@@ -440,7 +1175,32 @@ void Event::FocusMove(Event* event, DatFocus* data)
     }
 }
 
-INCLUDE_ASM(MotClear__5Event);
+void Event::MotClear()
+{
+    u8 kind;
+    cModel* model;
+    int num = mod.GetNumDat();
+
+    for (int i = 0; i < num; i++) {
+        if (!mod.GetDatWkNo((u32*)&model, &kind, i)) {
+            continue;
+        }
+        switch (kind) {
+        case 0:
+        case 1:
+        case 2:
+        case 5:
+            if (Obj18CmfGet((cObj*)model) & 0x4000000) {
+                break;
+            }
+            if (model->field_0x156 == 2) {
+                return;
+            }
+            MotionClear(model, 1);
+            break;
+        }
+    }
+}
 
 void Event::ActBtnInit()
 {
@@ -615,9 +1375,212 @@ const char* EventMgr::NameChange(const char* name)
     return change_name;
 }
 
-INCLUDE_ASM(EvtReadSub__8EventMgrPCcQ28EventMgr15EvtReadLoadTypeUcPUiQ28EventMgr16EvtReadBlockTypeUi);
+int EventMgr::EvtReadSub(const char* name, EvtReadLoadType load, u8 em_no, u32* out, EvtReadBlockType block, u32 size)
+{
+    cDataUnit* unit = NULL;
+    u32 no = 0;
+    bool is_new = false;
 
-INCLUDE_ASM(EvtReadExec__8EventMgrPCcUcUi);
+    if (out) {
+        *out = 0;
+    }
+    if (!GetRead((u32*)&unit, &no, name)) {
+        const char* file = strstr(name, "evd/");
+        if (file == NULL) {
+            return 0;
+        }
+        unit = DC.setData(file);
+        if (unit == NULL) {
+            return 0;
+        }
+        if (!SetRead(name, &no, (u32)unit)) {
+            return 0;
+        }
+        is_new = true;
+    }
+    if (no >= 8) {
+        DelRead(name);
+        return 0;
+    }
+    read_wk[no].em_no = em_no;
+    read_wk[no].swap = 0;
+    if (load == EvtReadLoadType_0) {
+        u32 adr;
+        if (em_no) {
+            if (is_new == true) {
+                u32 max;
+                if (unit->size < size) {
+                    max = size;
+                } else {
+                    max = unit->size;
+                }
+                adr = (u32)EmReadSearch(em_no, NULL, max);
+                if (out) {
+                    *out = adr;
+                }
+                unit->setCommand((DATA_COMMAND)2, NULL, 1);
+            }
+            if (!unit->waitLoadOk()) {
+                unit->setCommand((DATA_COMMAND)3, NULL, 0);
+                DelRead(name);
+                return 0;
+            }
+            EspEmDataSwapPush(em_no);
+            MODULE_DAT* module = SearchEmModule(em_no);
+            if (module == NULL || unit->size > module->data_size) {
+                DelRead(name);
+                return 0;
+            }
+            MemorySwap(module->data, (void*)unit->addr, unit->size);
+            read_wk[no].swap = 1;
+            adr = (u32)module->data;
+        } else {
+            unit->setCommand((DATA_COMMAND)1, NULL, 1);
+            if (!unit->waitUseOk()) {
+                unit->setCommand((DATA_COMMAND)3, NULL, 0);
+                DelRead(name);
+                return 0;
+            }
+            adr = unit->addr;
+        }
+        if (out) {
+            *out = adr;
+        }
+    } else {
+        if (em_no) {
+            u32 max;
+            if (unit->size < size) {
+                max = size;
+            } else {
+                max = unit->size;
+            }
+            u32 adr = (u32)EmReadSearch(em_no, NULL, max);
+            if (out) {
+                *out = adr;
+            }
+        }
+        if (block == EvtReadBlockType_0) {
+            unit->setCommand((DATA_COMMAND)2, NULL, 0);
+        } else {
+            unit->setCommand((DATA_COMMAND)2, NULL, 1);
+        }
+    }
+    return 1;
+}
+
+/* Loads an event, runs it and comes back when it is over. */
+int EventMgr::EvtReadExec(const char* name, u8 em_no, u32 flag)
+{
+    u32 adr;
+    Event* event;
+    int ret = 1;
+
+    if (flag & 0x200) {
+        while (SceCheckEventStart() != 1) {
+            SceSleep(1);
+        }
+    }
+    if (flag & 0x80) {
+        SceEventStart(true);
+    } else {
+        SceEventStart(false);
+    }
+    STA_ON(STATUS_FLAG_4C);
+    STA_ON(STATUS_FLAG_4F);
+    STA_OFF(STATUS_FLAG_73);
+    SYS_ON(SYSTEM_FLAG_15);
+    if (em_no) {
+        SceSleep(2);
+    }
+    if (EvtReadMram(name, em_no, &adr, EvtReadBlockType_0, 0)) {
+        if (!STA_CK(STATUS_FLAG_71)) {
+            int stage = name[11] - '0';
+            if (stage < 0) {
+                stage = 0;
+            }
+            if (stage > 5) {
+                stage = 5;
+            }
+            if (stage == pG->stage) {
+                stage = -1;
+            }
+            cMes.loadEventFont(stage);
+            if (STA_CK(STATUS_FLAG_70)) {
+                STA_ON(STATUS_FLAG_71);
+            }
+        }
+        char movie[0x14] = "movie/";
+        int i = 10;
+        int j = 6;
+        while (name[i] != '.') {
+            movie[j] = name[i];
+            i++;
+            j++;
+        }
+        movie[j] = name[i];
+        movie[j + 1] = 's';
+        movie[j + 2] = 'f';
+        movie[j + 3] = 'd';
+        movie[j + 4] = '\0';
+        if (flag & 0x2) {
+            Sofdec.Initialize(movie, 0x1400);
+        } else {
+            Sofdec.Initialize(movie, 0x400);
+        }
+        MovieStartWait();
+        if (EvtMgr.SetEvt(adr, &event)) {
+            if (flag & 0x2) {
+                event->FlgOnStatus(Event::EVT_STATUS_11);
+                event->FlgOnStatus(Event::EVT_STATUS_22);
+            }
+            if (flag & 0x400) {
+                event->FlgOnStatus(Event::EVT_STATUS_28);
+            }
+            if (flag & 0x40) {
+                event->FlgOnStatus(Event::EVT_STATUS_11);
+            }
+            if (flag & 0x20) {
+                event->FlgOnStatus(Event::EVT_STATUS_20);
+            }
+            if (flag & 0x10) {
+                event->FlgOnStatus(Event::EVT_STATUS_21);
+            }
+            if (flag & 0x80) {
+                event->FlgOnStatus(Event::EVT_STATUS_24);
+            }
+            if (flag & 0x100) {
+                event->FlgOnStatus(Event::EVT_STATUS_25);
+            }
+        }
+        if (flag & 0x4) {
+            SceSleep(1);
+            FadeIn(2, 30);
+        }
+        while (IsAliveEvt(EvtMgr.getName(), NULL, ALIVE_EVT_RUN)) {
+            SceSleep(1);
+        }
+        Sofdec.DispReset();
+        if (flag & 0x2) {
+            STA_ON(STATUS_FLAG_73);
+            return ret;
+        }
+        if (flag & 0x40) {
+            STA_ON(STATUS_FLAG_73);
+            return ret;
+        }
+        if (!(flag & 0x8)) {
+            EvtFree(name);
+        }
+    } else {
+        ret = 0;
+    }
+    STA_ON(STATUS_FLAG_73);
+    STA_OFF(STATUS_FLAG_4C);
+    STA_OFF(STATUS_FLAG_4F);
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    return ret;
+}
 
 int EventMgr::EvtFree(const char* name)
 {
@@ -875,7 +1838,52 @@ int EventMgr::SetEvs(u32 adr)
     return 1;
 }
 
-INCLUDE_ASM(EvtSndStrStop__8EventMgrPCciQ28EventMgr10EvtTsfFlag);
+/* Ends a stream. flag: how to wait for the end, 0 = not at all, 1 = with TaskSleep, 2 = with SceSleep */
+int EventMgr::EvtSndStrStop(const char* name, int ch, EvtTsfFlag flag)
+{
+    Event* event;
+
+    if (GetEvt(name, &event) != 1) {
+        return 0;
+    }
+    int no = event->str_no[ch];
+    u32 id = event->str_id[ch];
+    if (no == -1) {
+        return 0;
+    }
+    if (id != 0xFFFFFFFF) {
+        if (SndStrReq(id, 8, 0, 0) == 1) {
+            do {
+                if (flag == 0) {
+                    break;
+                }
+                if (flag == 1) {
+                    TaskSleep(1);
+                }
+                if (flag == 2) {
+                    SceSleep(1);
+                }
+            } while (SndStrStatusCk(id, 0x10));
+        }
+    } else {
+        if (SndStrReq(ch, no, 8, 0, 0, 0.0f) != 0xFFFFFFFF) {
+            do {
+                if (flag == 0) {
+                    break;
+                }
+                if (flag == 1) {
+                    TaskSleep(1);
+                }
+                if (flag == 2) {
+                    SceSleep(1);
+                }
+            } while (SndStrStatusCk(ch, no, 0x10));
+        }
+    }
+    event->setStrId(ch, -1);
+    event->setStrNo(ch, -1);
+    return 1;
+}
 
 void EventMgr::EvtSndStrPlay(const char* name, int ch, int no, EvtTsfFlag flag, float time)
 {
@@ -893,9 +1901,52 @@ void EventMgr::EvtSndStrPlay(const char* name, int ch, int no, EvtTsfFlag flag, 
     }
 }
 
-INCLUDE_ASM(GetZeroPartsWorldPos__8EventMgrP6cModelP6tagVecT2);
+/* Where a model stands on the ground, and where it looks. */
+int EventMgr::GetZeroPartsWorldPos(cModel* model, tagVec* pos, tagVec* ang)
+{
+    cParts* parts = model->parts;
 
-INCLUDE_ASM(EvtPosSet__8EventMgrffff);
+    if (parts == NULL) {
+        return 0;
+    }
+    pos->x = parts->world.x;
+    pos->y = parts->world.y;
+    pos->z = parts->world.z;
+    pos->y = SatMgr.getFloor(pos, NULL, 600.0f, 100000.0f, 0);
+    if (parts->next_parts == NULL) {
+        return 0;
+    }
+    Vec dir;
+    Mtx mat;
+    dir.x = 0.0f;
+    dir.y = 0.0f;
+    dir.z = 1.0f;
+    *(MTX_COPY*)mat = *(MTX_COPY*)parts->next_parts->field_0x10;
+    mat[0][3] = 0.0f;
+    mat[1][3] = 0.0f;
+    mat[2][3] = 0.0f;
+    PSMTXMultVec(mat, &dir, &dir);
+    float ang_y = LIMIT_ANGLE(Vu0Atan2f(dir.x, dir.z));
+    ang->x = 0.0f;
+    ang->y = ang_y;
+    ang->z = 0.0f;
+    return 1;
+}
+
+int EventMgr::EvtPosSet(float x, float y, float z, float ang_y)
+{
+    Vec pos;
+    Vec ang;
+
+    pos.x = x;
+    pos.y = y;
+    pos.z = z;
+    ang.x = 0.0f;
+    ang.y = ang_y;
+    ang.z = 0.0f;
+    pPL->zeroPartsPosInit(pos, ang);
+    return 1;
+}
 
 void EventMgr::ClearEmWindowFcv()
 {

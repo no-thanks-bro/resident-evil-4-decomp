@@ -85,6 +85,7 @@ main,0x246518,actPush__Fv
 main,0x246538,jumpCheck__FP7cPlayer
 main,0x2467b0,actJump__Fv
 main,0x247908,stepCheck__FP7cPlayer
+main,0x323298,ExePacketTbl
 main,0x3252c8,drawFunc
 main,0x431b68,ArenaLo
 main,0x431b6c,ArenaStart

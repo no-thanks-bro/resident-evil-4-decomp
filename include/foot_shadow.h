@@ -12,6 +12,7 @@ struct FOOT_SHADOW_TBL {
 };
 
 extern FOOT_SHADOW_TBL Em10_fs_tbl;
+extern FOOT_SHADOW_TBL Em2c_fs_tbl;
 extern FOOT_SHADOW_TBL pl_fs_tbl;
 
 void DrawFootShadow(cModel*);
