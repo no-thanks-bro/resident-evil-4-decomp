@@ -1,16 +1,13 @@
 # State
 
-**Where we are: 31.54% in matching C/C++ (3,235 functions, 2026-12-23). Second session running since then with 12 lanes:
+**Where we are: 41.93% in matching C/C++ (4,190 functions, 2026-12-23). Second session running since then with 14 lanes:
 which lane has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
 
 1. Done (fecd707): a hanging assembler is stopped and started again (`run_limited` in `tools/cc.py`).
-2. Then fill the lanes from `process/queue.md`. First what is nearly finished or was freed by the new helper texts: A3 rest, D2, D13, D7,
-   D3, W1; then G1, G2, G3 (each has its note with table and stretches), D10 to D16, C3, D5; then the parts not begun.
-   `tools/draft0.py` now also makes drafts for enemies with a file of their own: 12 states of `em39` took 3 turns, 10 minutes.
-3. Lanes: 18 were too many before the shared store (load 80 to 140 on 20 cores, landings 2 to 10 minutes). The store is in since f8c64db but
-   was not yet seen with many lanes: begin with 10 to 12, look at `store: N results taken` and the load, then go up.
+2. Refill lanes from `process/queue.md`: the big enemies G5 to G9 and the parts D6, D9, D11, D17 to D20, then G10 to G19; parked functions last.
+3. Lanes: 14 run well with the shared store (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). A landing takes 30 s to 2 minutes.
 4. Shared headers (`em.h`, `em10.h`, `atari.h`, `player.h`): a change to them lands at once and alone. One lane was refused five times.
 5. At the next checkpoint: `GlobalSwitch` in `include/global.h` (FAKE, 45 entry functions depend on it): which function stands there?
 
@@ -120,3 +117,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   in two lanes. 14 FAKE lines, 98 parked files.
 - 2026-12-23, second session, first checkpoint: 38.70% (3,819 functions), 14 lanes, load 40 to 55. `verify.sh` PASS, 136 of 136, 102 s under load.
   Three landed files read (`em_shield`, `em39`, `pl_wep33`): real C++; members of enemies still often called by offset.
+- 2026-12-23, second checkpoint: 41.93% (4,190 functions), 14 lanes. `verify.sh` PASS, 136 of 136, 23 s. 19 FAKE lines, 88 parked files.
+  For the tail: `deadstrip.py -v` says "WRONG after SetFreeWork" for `esp14`, `esp42`: a removed function there is not right yet (the bytes are).
