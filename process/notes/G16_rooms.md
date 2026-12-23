@@ -207,6 +207,9 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Loops over a fixed table with `slt i, s2`: `int num = 25; for (int i = 0; i < num; i++)`, one `num` for the loops of the function (r31b).
 - A `u8` of the stack that is loaded where it is used (`lbu t1, 0x108(sp)`) = the parameter is `int` (r31b). `abs.s f0, f0` = `fabsf`.
 - `ff ff ff ff 0 0 0 0` (`fade_white.h`) at the end of a room belongs to the next one: a start of `.rodata` at an address with 8 at the end is suspicious (r31a, r31b).
+- A loop `for (;;) { ... if (x) break; SceSleep(1); }` whose end test the game leaves in the middle, while ours has it at the bottom (`bc1f` back instead of `bc1t` out,
+  one instruction less): a variable declared inside the loop body keeps the compiler from turning the loop (`cParts* parts = ...;`, r227). The other way round, an inline
+  function with a body of its own in the loop hinders it: write its lines out (r227 `lookSwitch`).
 
 ## Found with r104, r105, r117
 
