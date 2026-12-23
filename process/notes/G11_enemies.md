@@ -1,7 +1,7 @@
 # G11: small enemies with a file of their own
 
-State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` (all functions and data). Next by size:
-`em28`, `em3b` (`include/em3b.h` exists), then `em27` `em2a` `em23` `em3d` `em29`. Start from a
+State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` (all functions and data). Next:
+`em2a` `em23` `em3d` `em29`. Start from a
 finished one as a template (`em26` is the shortest full set).
 
 - The file of an enemy's module begins with `_prolog` (`EmInitFunc = EmXXInit;`), `_epilog`, `_unresolved` (both empty) and
@@ -33,3 +33,15 @@ Learned on the finished files:
 - The same constant in both branches (`width = 10000.0f; light = 2;`, emmark): the order of the two statements decides if they are joined.
 - An enemy that was hit and has several ways out: `else if` chain with one `return` at the end, or the equal ends are merged too early (emmark).
 - `cond != 2 ? 150 : 33` gives `movn`, `cond == 2 ? 33 : 150` gives `movz`.
+
+From em28, em3b, em27:
+
+- Several guards that each return false: every one an `if` of its own and the last test `if (!x) return false; ...; return true;`
+  (not `if (x) { ...; return true; } return false;`): decides which `return false` block survives.
+- `if (sound_kind)` left as a dead `lbu` + `li 1`: `switch { case 0: default: r = 10000; case 1: r = 15000; }` without a `break`.
+- A dead `lbu` of the kind of hit in front of a compare: two branches gave the same value, `if (kind < 2) y = pos.y; else y = pos.y;`.
+- `(field_0x4ac & A) || (field_0x4ac & B)` gives the 64-bit `ld; dsll32; and` by itself.
+- `beqz` to a block although a `case 0` is the only one with code, with `mv a0, s0` set again: there is a `case 1: break;` too.
+- `attr = r_no[3] ? 0x41 : 1;` in a local before the call. `x ? 0 : 0x40` as `movn`: `if (x) { attr = 0; } else { attr = 0x40; }`.
+- A loop over the enemies that reads `size` before `array`: `EmMgr.at(i)`; with both after `lui %lo`: `EmMgr.fastAt(i)`.
+- One `float dist;` and one `u32 i;` for all loops of a function: registers `f2` and `s2` in all of them.
