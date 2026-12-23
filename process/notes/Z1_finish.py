@@ -88,3 +88,4 @@ i = t.index("\n## First versions from the assembly")
 open('docs/tools.md', 'w', encoding='utf-8', newline='').write(t[:i])
 sub('README.md', [("copy of the original code. Work in progress.", "copy of the original code.")])
 subprocess.run(['git', 'rm', '-rq', *GONE], check=True)
+subprocess.run(['git', 'reset', '-q'], check=True)            # not staged: land.sh does it, path by path

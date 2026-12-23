@@ -46,4 +46,7 @@ All others stay; `docs/tools.md` lists them. What the script changes in them:
 ## The way of a stranger (what was tried)
 
 A clone of `main`, `README.md` only, own names through `DK_PREFIX=re4-z1`: image, compiler, `extract.py` with the path of the image, `verify.sh`:
-136 of 136. Not tried: building the image without Docker's cache (that downloads everything again), Linux and macOS as the host.
+136 of 136 (6 minutes with 15 lanes at work). Found and corrected on the way: no build steps in the README; `extract.py` wrote the expected hashes anew
+from whatever disc it got; `get_compilers.sh` was not executable; without the compiler the check spoke of broken rules; two clones shared one container.
+Then steps 4 to 8 in the same clone, without a remote: `verify.sh --clean` 136 of 136, selftest OK, the commit went through the copied scripts.
+Not tried: building the image without Docker's cache (that downloads everything again), Linux and macOS as the host, the push in step 8.
