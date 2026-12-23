@@ -21,6 +21,7 @@
 #include "vu0math.h"
 #include "vu0model.h"
 #include "vu0packet.h"
+#include "vu0ps2mtx.h"
 
 /* A point or a normal of a model that changes its shape */
 struct SHAPE_VTX {
@@ -689,7 +690,20 @@ int TexBlend(const cPolyHeader* poly, cModelInfo* info, TEXHeader*& tex)
     return ret;
 }
 
-INCLUDE_ASM(MakeWeightPalette__FPC6WEIGHTP6cModeliPA3_A3_f);
+/* Makes the matrices of the weights: for each one the matrices of its parts, added by their share. */
+void MakeWeightPalette(const WEIGHT* weight, cModel* model, int num, Mtx* mtx)
+{
+    for (int i = 0; i < num; i++) {
+        /* FAKE: a name for the first use only, it gives the order of the addition */
+        f32 (&out)[4][4] = mtx[i];
+        MTXClear(out);
+        for (u32 j = 0; j < weight->num; j++) {
+            cParts* parts = model->getPartsPtr(weight->parts[j]);
+            AddWeightMatrix(pG->camera.view, parts->field_0x10, parts->field_0x120, weight->rate[j] * 0.01f, mtx[i]);
+        }
+        weight++;
+    }
+}
 
 INCLUDE_ASM(InsertPacketThermo__FP6cModel);
 

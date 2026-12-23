@@ -9,14 +9,12 @@ class cModel;
 class cModelInfo;
 struct tagVec;
 
+/* A matrix that is made from up to three parts of the model. */
 struct WEIGHT {
-    u8 field_0x00;                   /* 0x00 ? */
-    u8 field_0x01[2];                /* 0x01 ? */
-    u8 field_0x03;                   /* 0x03 ? */
-    u8 field_0x04;                   /* 0x04 ? */
-    u8 field_0x05;                   /* 0x05 ? */
-    u8 field_0x06[0x2];              /* 0x06 */
-    /* size 0x8 or more */
+    u8 parts[3];                     /* 0x00: the numbers of the parts */
+    u8 num;                          /* 0x03: how many */
+    u8 rate[4];                      /* 0x04: how much of each, in percent */
+    /* size 0x8 */
 };
 
 struct cPolyHeader {
