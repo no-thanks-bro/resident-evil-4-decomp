@@ -38,7 +38,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
   `DPF_` with their enums; `Flg_ck(pG->field_0x1d0, n)` = a place of the type "flag" is touched.
 - A task: `SceExec(20, (void*)task, NULL, 0, (SCE_PRIORITY)2, NULL);`, in it `for (;;) { ...; SceSleep(1); }` or `while (!x) { SceSleep(1); }`, at the end
   `SceExit();`. `SceAtDataSet_exec(no, (SCE_LEVEL)20, 0, (void*)task, NULL, 1)` = when the player touches place `no`.
-- Boxes and shelves: `SceSetItemEvent(at, item, cut, se, (void*)opened, (void*)open, (void*)arg, false)`.
+- Boxes and shelves: `SceSetItemEvent(at, item, cut, se, (void*)openBox, (void*)setOpenedBox, (void*)arg, false)`: the first one
+  opens it before the player's eyes (`OpenBoxMain(.., false, ..)`, or a loop with `SceSleep`), the second one is for a room where it is open already (`true`).
 - A file of the room: `DataAdr(pG->room_data, n)`.
 - `(u8)(Rnd() % 30) * 5 + 90` for a waiting time.
 - Fades: `FadeOut(no, time)`, `FadeIn(no, time)` of `fade.h` (`memset` twice, one 0xFF).
@@ -97,3 +98,13 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `draft_room.py` drops stores of `u8`/`s16` into a list line (`pG->em_list[n].pos_x = ...`): when a function of the draft is shorter than the game's, look at the asm.
 - `SQ_DIST_XZ(&a, &b)` of `em.h` for a comparison of two distances.
 - Turning objects: `((cObjScr*)SmdGetObjPtr(n))->rotate.speed`; tables of floats that one function reads (`lui; lwc1 %lo`) are `static float x = ...;`.
+
+## Found with r500 on
+
+- `SceSetItemEvent` with a drawer: `PSVECScale(&pos, &pos_add, 1.0f / 30.0f)`, 30 times `PSVECAdd` on `obj->pos` and `obj->parts->ang`: `r326.cpp` (`openBoxMain`), r51b.
+- `switch (evt->func_no)`: tests `bltz`, `slti 3`, `==3` = `case BEGIN: case MOVE: case END: break; case 3:` (one group). Tests ==1, <2, ==2, ==3 with nothing in them = the
+  middle case had something that came to nothing: `case EVT_FUNC_MOVE: switch (evt->cut) { } break;` (r51d).
+- `slti v0, cut, 17; bnez end` in a switch with two cases = a third, empty case below them.
+- A wait for something in the enemy's work memory (`beqz v0`; `addiu v1, v0, 0x4D0`; `beqz v1`): `em = ..getPtr(); if (em) { wk = &em->wk; if (wk && wk->x) { break; } }`.
+- `xori 1; movn` behind a call that gives `bool` = a small inline function with `if (f() == true) { return true; } return false;`.
+- A room with a switch table: its `.rodata` begins on 16 bytes, so a `""` in front of `ff ff ff ff` or "HALT" belongs to it (r512, r514, r51c).

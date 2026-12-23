@@ -10,15 +10,15 @@ struct R515_WORK {
 
 static R515_WORK* pWork;
 
-static void setOpenedBox(int no);
 static void openBox(int no);
+static void setOpenedBox(int no);
 static void openDrawer(int no);
 static void setOpenedDrawer(int no);
 
 void R515Init()
 {
     pWork = (R515_WORK*)mem_calloc(sizeof(R515_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(4, 0x83, 1, 4, (void*)setOpenedBox, (void*)openBox, (void*)20, false);
+    SceSetItemEvent(4, 0x83, 1, 4, (void*)openBox, (void*)setOpenedBox, (void*)20, false);
     SceSetItemEvent(3, 0x82, 3, 3, (void*)openDrawer, (void*)setOpenedDrawer, (void*)31, false);
     SceSetItemEvent(2, 0x84, 2, 2, (void*)openDrawer, (void*)setOpenedDrawer, (void*)34, false);
 }
@@ -27,12 +27,12 @@ void R515Main()
 {
 }
 
-static void setOpenedBox(int no)
+static void openBox(int no)
 {
     OpenBoxMain((OpenBoxType)7, false, 24, no, -1, -1);
 }
 
-static void openBox(int no)
+static void setOpenedBox(int no)
 {
     OpenBoxMain((OpenBoxType)7, true, -1, no, -1, -1);
     SceExit();
