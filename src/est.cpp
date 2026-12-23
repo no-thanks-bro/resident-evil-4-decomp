@@ -20,6 +20,8 @@
 #include "rnd.h"
 #include "vu0math.h"
 
+cModel* EspEvModList[0x80];
+
 #define ESP_SIZE 0x1D0
 #define SST_NUM 32
 

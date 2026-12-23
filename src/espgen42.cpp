@@ -10,6 +10,8 @@
 #include "ps2mtx.h"
 #include "vu0math.h"
 
+extern cEspgen* g_pWater45; /* of espgen45 */
+
 int g_bNoWater = 0;
 
 cEspgen* g_pWater;

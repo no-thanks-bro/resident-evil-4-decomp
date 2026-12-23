@@ -4,7 +4,6 @@
 #include "esp_sub.h"
 #include "espgen.h"
 #include "global.h"
-#include "include_asm.h"
 #include "math.h"
 #include "model.h"
 #include "new.h"
@@ -42,10 +41,256 @@ void espgen02_UpdateMatrix(cEspgen* gen)
     }
 }
 
-INCLUDE_ASM(getChangeRate__FP13ESPGEN02_WORKUcf);
+/* The factor of a value that changes until the end: down to 0 at 128, up to 10 times at -128. */
+static float getChangeRate(ESPGEN02_WORK*, u8 change, float time)
+{
+    s8 rate = change;
+    float ret;
 
-void espgen02_MoveSub(cEspgen* gen);
-INCLUDE_ASM(espgen02_MoveSub__FP7cEspgen);
+    if (rate >= 0) {
+        ret = change / 128.0f;
+        ret = 1.0f - time * ret;
+    } else {
+        ret = rate / -128.0f;
+        ret = time * ret * 10.0f + 1.0f;
+    }
+    return ret;
+}
+
+/* The same place on the path, from 0 to 1. */
+static inline float getPathRate(float rate)
+{
+    while (rate > 1.0f) {
+        rate -= 1.0f;
+    }
+    while (rate < 0.0f) {
+        rate += 1.0f;
+    }
+    return rate;
+}
+
+/* A rotation from its three axes. */
+static inline void setAxes(Mtx m, const Vec& x, const Vec& y, const Vec& z)
+{
+    m[0][0] = x.x;
+    m[1][0] = x.y;
+    m[2][0] = x.z;
+    m[0][1] = y.x;
+    m[1][1] = y.y;
+    m[2][1] = y.z;
+    m[0][2] = z.x;
+    m[1][2] = z.y;
+    m[2][2] = z.z;
+    m[3][0] = 0.0f;
+    m[3][1] = 0.0f;
+    m[3][2] = 0.0f;
+}
+
+static inline void addTrans(Mtx m, const Vec& v)
+{
+    m[3][0] += v.x;
+    m[3][1] += v.y;
+    m[3][2] += v.z;
+}
+
+static void espgen02_MoveSub(cEspgen* gen)
+{
+    ESPGEN02_WORK* wk = (ESPGEN02_WORK*)gen->work;
+    int i;
+    int is_size = 0;
+    int wait = 0;
+    float speed = 0.0f;
+    float size = 0.0f;
+    float alpha = 0.0f;
+    int is_speed = 0;
+    int is_alpha = 0;
+
+    if (wk->model && (!wk->model->isAlive() || wk->model->field_0x114 != wk->model_no)) {
+        PushEspgen(gen);
+        return;
+    }
+    espgen02_UpdateMatrix(gen);
+    if (wk->life) {
+        float time = (float)wk->time / (float)wk->life;
+        if (wk->size_change) {
+            is_size = 1;
+            size = getChangeRate(wk, wk->size_change, time);
+        }
+        if (wk->speed_change) {
+            is_speed = 1;
+            speed = getChangeRate(wk, wk->speed_change, time);
+        }
+        if (wk->alpha_change) {
+            is_alpha = 1;
+            alpha = getChangeRate(wk, wk->alpha_change, time);
+        }
+        if (wk->wait_change) {
+            wait = (int)(time * wk->wait_change);
+        }
+    }
+    if (wk->wait_count == 0) {
+        Mtx scale;
+        Mtx rot;
+        Mtx base;
+        PSMTXIdentity(base);
+        cEspSeqTbl* tbl = wk->tbl;
+        if (wk->wait + wait < 0) {
+            wk->wait_count = 0;
+        } else {
+            wk->wait_count = wk->wait + wait;
+        }
+        if (wk->wait_rand) {
+            int count = Rnd() % (wk->wait_rand * 2) - wk->wait_rand + wk->wait_count;
+            if (count < 0) {
+                wk->wait_count = 0;
+            } else if (count > 255) {
+                wk->wait_count = 255;
+            } else {
+                wk->wait_count = count;
+            }
+        }
+        if ((int)(g_pEspSys->esp_num - g_pEspSys->esp_use_num) < wk->num + 1) {
+            return;
+        }
+        float ang = 0.0f;
+        float step = 6.28f / (wk->num + 1);
+        for (i = 0; i < wk->num + 1; i++) {
+            tagPATH_HEADER* path = EspGetPathAddr(wk->path_no, wk->path_file);
+            if (path == NULL) {
+                return;
+            }
+            float length = PathGetLength(path);
+            float rate = (wk->path_pos + fRandSeed0_1(&wk->seed) * wk->path_pos_rand) * 0.01f;
+            rate = getPathRate(rate);
+            float len = length * rate;
+            if (len < 0.0f) {
+                len = 0.0f;
+            }
+            if (len > length - 1.01f) {
+                len = length - 1.01f;
+            }
+            Vec path_pos;
+            if (PathHasWeight(path)) {
+                if (wk->model) {
+                    PathGetPosEm(path, wk->model, len, &wk->path_key, &path_pos);
+                } else {
+                    PathGetPos(path, len, &wk->path_key, &path_pos);
+                }
+            } else {
+                PathGetPos(path, len, &wk->path_key, &path_pos);
+            }
+            PSMTXIdentity(scale);
+            if (wk->flag & 4) {
+                PSMTXScale(scale, wk->path_scale.x, wk->path_scale.y, wk->path_scale.z);
+            }
+            Vec path_ang;
+            path_ang.x = wk->path_ang_x * PI * 2.0f / 256.0f;
+            path_ang.y = wk->path_ang_y * PI * 2.0f / 256.0f;
+            path_ang.z = 0.0f;
+            RotMatrix(rot, path_ang);
+            Mtx mat;
+            Mtx look;
+            Vec next, x, y, z;
+            if (wk->path_flag & 1) {
+                len += 1.0f;
+                if (PathHasWeight(path)) {
+                    if (wk->model) {
+                        PathGetPosEm(path, wk->model, len, &wk->path_key, &next);
+                    } else {
+                        PathGetPos(path, len, &wk->path_key, &next);
+                    }
+                } else {
+                    PathGetPos(path, len, &wk->path_key, &next);
+                }
+                PSVECSubtract(&next, &path_pos, &z);
+                y.x = 0.0f;
+                y.y = 1.0f;
+                y.z = 0.0f;
+                VECNormalize(&z, &z);
+                PSVECCrossProduct(&z, &y, &x);
+                PSVECCrossProduct(&x, &z, &y);
+                setAxes(look, x, y, z);
+                PSMTXMultVec(scale, &path_pos, &path_pos);
+                PSMTXMultVec(rot, &path_pos, &path_pos);
+                PSMTXCopy(wk->mat, mat);
+                mat[3][0] -= tbl->pos.x + wk->mat[3][0];
+                mat[3][1] -= tbl->pos.y + wk->mat[3][1];
+                mat[3][2] -= tbl->pos.z + wk->mat[3][2];
+                PSMTXConcat(look, mat, mat);
+                PSMTXConcat(rot, mat, mat);
+                mat[3][0] += tbl->pos.x + wk->mat[3][0];
+                mat[3][1] += tbl->pos.y + wk->mat[3][1];
+                mat[3][2] += tbl->pos.z + wk->mat[3][2];
+                addTrans(mat, path_pos);
+            } else if (wk->path_flag & 2) {
+                len += 1.0f;
+                if (PathHasWeight(path)) {
+                    if (wk->model) {
+                        PathGetPosEm(path, wk->model, len, &wk->path_key, &next);
+                    } else {
+                        PathGetPos(path, len, &wk->path_key, &next);
+                    }
+                } else {
+                    PathGetPos(path, len, &wk->path_key, &next);
+                }
+                PSVECSubtract(&next, &path_pos, &z);
+                y.x = 0.0f;
+                y.y = -1.0f;
+                y.z = 0.0f;
+                VECNormalize(&z, &z);
+                PSVECCrossProduct(&y, &z, &x);
+                PSVECCrossProduct(&z, &x, &y);
+                setAxes(look, x, y, z);
+                PSMTXMultVec(scale, &path_pos, &path_pos);
+                PSMTXMultVec(rot, &path_pos, &path_pos);
+                PSMTXCopy(wk->mat, mat);
+                mat[3][0] -= tbl->pos.x + wk->mat[3][0];
+                mat[3][1] -= tbl->pos.y + wk->mat[3][1];
+                mat[3][2] -= tbl->pos.z + wk->mat[3][2];
+                PSMTXConcat(look, mat, mat);
+                PSMTXConcat(rot, mat, mat);
+                mat[3][0] += tbl->pos.x + wk->mat[3][0];
+                mat[3][1] += tbl->pos.y + wk->mat[3][1];
+                mat[3][2] += tbl->pos.z + wk->mat[3][2];
+                addTrans(mat, path_pos);
+            } else {
+                PSMTXMultVec(scale, &path_pos, &path_pos);
+                PSMTXMultVec(rot, &path_pos, &path_pos);
+                PSMTXCopy(wk->mat, mat);
+                addTrans(mat, path_pos);
+            }
+            cEsp* esp;
+            int ret;
+            tagVec* pos = wk->flag & 8 ? &wk->pos : NULL;
+            if (wk->gen_flag & 1) {
+                ret = EspSeqSet(tbl, &gen->core, &wk->seed, wk->model, &base, 1, ang, &esp, wk->pControl, pos);
+                ang += step;
+            } else {
+                ret = EspSeqSet(tbl, &gen->core, &wk->seed, wk->model, &base, 0, 0.0f, &esp, wk->pControl, pos);
+            }
+            if (ret) {
+                esp->ApplyMatrix(&mat);
+                if (is_size) {
+                    esp->width *= size;
+                    esp->height *= size;
+                }
+                if (is_speed) {
+                    PSVECScale(&esp->speed, &esp->speed, speed);
+                }
+                if (is_alpha) {
+                    esp->start_color.a = (u8)(esp->start_color.a * alpha);
+                    esp->a *= alpha;
+                }
+            }
+        }
+    } else {
+        wk->wait_count--;
+    }
+    wk->time++;
+    if (wk->life && wk->time >= wk->life) {
+        PushEspgen(gen);
+    }
+}
 
 void Espgen02_Move(cEspgen* gen)
 {

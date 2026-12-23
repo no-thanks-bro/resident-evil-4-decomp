@@ -2,6 +2,7 @@
 #include "eff_sys.h"
 #include "esp_sub.h"
 #include "espgen.h"
+#include "est.h"
 #include "include_asm.h"
 #include "math.h"
 #include "model.h"

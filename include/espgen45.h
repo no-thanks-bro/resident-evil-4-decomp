@@ -25,7 +25,6 @@ struct tagESP4C_WK {
     u8 mask_tex_id;   /* 0x21 */
 };
 
-extern cEspgen* g_pWater45;
 
 void Espgen45_static_init();
 void Espgen45_Move(cEspgen*);
