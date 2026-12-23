@@ -20,8 +20,8 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | F11 | done | F4, F6 | modules partly in C++ |
 | T1 | done | F11 | landing time |
 | S1 | done | C1 | why globals are loaded late |
-| T2 | lane 17 | T1 | one store of finished compile results for all lanes: the PC is at full load |
-| W1 | lane 7, 2nd session | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
+| T2 | done (`process/notes/T2_store.md`) | T1 | one store of finished compile results for all lanes: the PC is at full load |
+| W1 | open, 3rd session (left: `pl_wep` 03 04 08 15 17 27 38 39 40 49 54; `moveFire` of 33 parked; next 08, 04, 54 after `pl_wep44`) | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
 | A1 | done | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
@@ -32,19 +32,18 @@ phase, so parts F2, F3, F4 and F6 may change protected files: they land with `AL
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
 
-### Part A3 (lane 18): two corrected helper texts and the texture coordinate helper
+### Part A3 (open, 2nd session; the texts are in, 20 functions of `ABSF` / `LIMIT_ANGLE` done; left: the users of `AddST`, list in `process/leads.md`): two corrected helper texts and the texture coordinate helper
 Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
 `ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
 
 ### Parts E1 to E9: the stretches of `em10`
-`em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. E1 now: the rest of stretch 1
-(functions 2-10, 12-14, the parked 19). The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
+`em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. All stretches are worked through. The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
 both levels. First take the drafts from the `-O0` code (`tools/draft0.py`). Land after every few functions; other lanes
 write in other stretches of the same file at the same time. A stretch is more than one session.
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | done (`Em10_R1_01` parked) | done | done (13, 15, 1B parked) | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | done (`Em10RouteCk` parked) | done (`Em10JumpCk` `Em10DoorCk` parked) | done (`Em10ActBtnCk` parked) | done (5 parked) |
+| state | done | done | done | done | done | done | done (`Em10DoorCk` parked) | done | done (`Em10AimAngSet` `Em10TurnSet` `Em10JumpPointCk` parked) |
 
 ## Gate before the mass work
 
@@ -62,13 +61,13 @@ parked and the unit goes on.
 | --- | --- | --- |
 | C1 | done | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
 | C2 | done (6 functions open or parked, data of `esp45`) | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
-| C3 | lane 13 | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
+| C3 | open, 2nd session (left: `espgen00` `espgen01` `espgen02`, 7 parked, one leftover of a removed function each in 42, 43, 44; first: why the game reads `gen->id` twice) | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
 | C4 | done | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
 | C5 | done (left: `obj04` `obj_gon`, with C6) | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
 | C6 | done (left: `obj_wep`, data of `obj18`, `cObj05` move; with D4) | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
 | C7 | done (left: `dmg`, with D15) | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
 | C8 | done (9 functions parked) | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
-| C9 | done (`catchCheck` parked, waits for A3) | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
+| C9 | done | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | done (3 parked) | game system, middle: `sce_cable` `sce_sys` `est`, `DrawTexture` in `main_sub` (`stage` `roomdata` done; `act_btn` `scr_smd` `main_sub` but for parked functions) |
 | C11 | done (left: `movie_browser` `foot_shadow` `tv_mode` and parked ones, with D12) | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | done | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
@@ -80,21 +79,21 @@ relatives; the next agent goes on where the last one stopped.
 | part | state | units |
 | --- | --- | --- |
 | D1 | done (`filter0a_bokashi`, `FilterInit`, float `draw_scrn` parked) | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
-| D2 | lane 9 (7 functions left), then D6 | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
-| D3 | lane 3 | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
-| D4 | lane 5, with D5 | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
-| D5 | lane 5 | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
-| D6 | lane 9 | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
-| D7 | lane 10 | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
-| D8 | lane 10, after D7 | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
+| D2 | open, last session (left: `draw_line` parked, should go in now; `Esp04_Trans` `Esp16_Trans` `EspStrip_draw_poly` `draw_strip_poly` with `AddST`; `Esp08_Trans`, `func_00289970`) | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
+| D3 | open, 2nd session (left: `eff_sys` 5 parked and two `create_screen_tex…` with `AddST`; `esp_sub`) | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
+| D4 | done | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
+| D5 | open, 2nd session (`obj_gondola` done) | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
+| D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
+| D7 | open, 2nd session (`em_cloth` `em_dmg` done, `em_box` but for `checkAction`: try the new `ABSF`) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
+| D8 | open | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
-| D10 | lane 1 | player: `pl_wep` `pl_sub` `pl_class` `player` |
-| D11 | lane 6 | `pl_npc` |
-| D12 | lane 11, 2nd session | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
-| D13 | lane 6, 3rd session, then D11 | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
-| D14 | lane 2 | hits: `atari` `at_check` `sce_at` |
-| D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
-| D16 | lane 15 | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
+| D10 | open (the four files stand as skeletons, no function done; begin with the small ones of `pl_wep`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
+| D11 | open (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
+| D12 | open, 3rd session (`cam_ctrl` 59 of 76, 15 drafts parked; first `r0_Pan` `r0_Track` `r0_RailPan`; `cam_app` not begun) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
+| D13 | open, last session (`ClothAtSet` done; `clothTrans` with `AddST`, `PenClothMove3`, `MotionHokan`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
+| D14 | open, 2nd session (`atari` but for `hitCheckSphere`; `at_check` `sce_at` not begun) | hits: `atari` `at_check` `sce_at` |
+| D15 | open, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
+| D16 | open, 2nd session (`libgpu` done, `ps2otw` 18 of 20, `ps2_dealtim2` 19 of 24: next `BuildTex`; then `trans` `trans_light` `ps2trans` `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | open | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
 | D19 | open | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
@@ -106,9 +105,9 @@ relatives; the next agent goes on where the last one stopped.
 
 | part | state | files |
 | --- | --- | --- |
-| G1 | lane 14 | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
-| G2 | lane 12 | `em2d` 76, `em2c` 72 (76% alike) |
-| G3 | lane 4 | `em2b` 70 |
+| G1 | open, 2nd session (90 of 151; `process/notes/G1_em39.md`; first the five drafts 04 0D 0E 0F 16) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
+| G2 | open, 2nd session (`em2c` 46 done, 8 parked, about 61 left; `em2d`: copy the finished helpers first; `process/notes/G2_em2c.md`) | `em2d` 76, `em2c` 72 (76% alike) |
+| G3 | open, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
 | G4 | open | `em32` 63 |
 | G5 | open | `em31` 58 |
 | G6 | open | `em36` 58 |
@@ -116,8 +115,8 @@ relatives; the next agent goes on where the last one stopped.
 | G8 | open | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
-| G11 | lane 16, after G12 | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
-| G12 | lane 16 | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
+| G11 | open (start with `em2e` `em30` `em34`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
+| G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | open | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
 | G14 | open | screens: `ss_map` 43, `ss_shop` 39, `ss_pzzl` 33 |
 | G15 | open | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |

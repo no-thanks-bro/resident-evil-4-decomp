@@ -1,9 +1,24 @@
 # State
 
-**Where we are: 26.86% in matching C/C++ (2,582 functions, 2026-12-23 02:33). Foundation done; `cselib`
-complete. Running: `process/queue.md`, D10, D14, D3, G3, D5, D13, W1, D15, D2, D7, D12, G2, C3, G1, D16, G12, T2, A3 in lanes
-1 to 18. Then
-the open parts of phase 1, and the other module files.**
+**Where we are: 31.54% in matching C/C++ (3,235 functions, 2026-12-23). The session was ended by the user; no lane is
+running, everything is landed, nothing of value stands only in a lane.**
+
+## Next steps (for the new chat)
+
+1. Before the lanes start: `process/parked/tools/cc_retry.patch` (the assembler hangs now and then and fails a landing; the patch
+   starts it again). It was only tried alone and makes all stored results anew: put it in, selftest, `verify.sh --clean`, land.
+2. Then fill the lanes from `process/queue.md`. First what is nearly finished or was freed by the new helper texts: A3 rest, D2, D13, D7,
+   D3, W1; then G1, G2, G3 (each has its note with table and stretches), D10 to D16, C3, D5; then the parts not begun.
+   `tools/draft0.py` now also makes drafts for enemies with a file of their own: 12 states of `em39` took 3 turns, 10 minutes.
+3. Lanes: 18 were too many before the shared store (load 80 to 140 on 20 cores, landings 2 to 10 minutes). The store is in since f8c64db but
+   was not yet seen with many lanes: begin with 10 to 12, look at `store: N results taken` and the load, then go up.
+4. Shared headers (`em.h`, `em10.h`, `atari.h`, `player.h`): a change to them lands at once and alone. One lane was refused five times.
+5. At the next checkpoint: `GlobalSwitch` in `include/global.h` (FAKE, 45 entry functions depend on it): which function stands there?
+
+Look at: `tools/selftest.py` failed two build checks once ("nothing to do", "as before") right after a rebase; cause unknown. Two runs at the end, one right after a rebase, were fine (412 checks).
+
+Question for the user, only when it is worth it: a helper for `InsCLT` and `InsCLTNonTexture` (`lq, dsll32, or, sq, addiu 0x80`,
+452 bytes). **Not allowed until a yes.** `MotionMove` and `getKeyFF` hold two more such sequences (`process/leads.md`): count them first.
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -57,7 +72,7 @@ the open parts of phase 1, and the other module files.**
   `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
   Two sister forms of the packet helper are allowed since 2026-12-23: `sd, sw, sw, addiu` (18 functions) and
   `sw x4, addiu` (2). **Also allowed on 2026-12-23**
-  (evidence in `process/notes/S2_helpers.md`; part A3 builds them in): `LIMIT_ANGLE` with `"$f4"` named as destroyed;
+  (evidence in `process/notes/S2_helpers.md`; built in with cb3a423): `LIMIT_ANGLE` with `"$f4"` named as destroyed;
   `ABSF` with `"memory"` and without `volatile`; the texture coordinate helper `lw, lw, sw, sw, sd, addiu` (90 places in
   21 functions, 38,600 bytes; ten plain C++ forms failed).
   Any further one needs the user's yes: park the function as matching text and put the question in the report.
@@ -95,3 +110,7 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
 - 2026-12-23 01:30: 17.208% (1,850 functions), 16 lanes. `verify.sh --clean` PASS, 136 of 136, 97 s under load. 8 FAKE
   places, 47 parked files. The PC was at full load (about 80 jobs for 20 cores): the containers now share 16 cores, a build
   uses 8 jobs, and no lane is added before part T2 (shared compile results) is done.
+- 2026-12-23 02:37: 26.864% (2,582 functions), 18 lanes. `verify.sh --clean` PASS, 136 of 136, 207 s under load. 14 FAKE lines, 74 parked
+  files. A push was held back by a commit with local time; a hook now stores the times in UTC after a rebase.
+- 2026-12-23, end of the session: 31.54% (3,235 functions). `verify.sh --clean` PASS, 136 of 136, 37 s on the quiet PC; selftest OK, 412 checks
+  in two lanes. 14 FAKE lines, 98 parked files.
