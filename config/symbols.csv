@@ -813,6 +813,7 @@ main,0x1c8840,r1_broken__FP9cEmBarred
 main,0x1c88e0,setEat__FP9cEmBarred
 main,0x1c8e78,isNear__FP9cEmBarred
 main,0x1c9180,isUnder__FP9cEmBarred
+main,0x2206d8,create_screen_tex__FP3OTWP9TEXHeaderPA3_iP6tagVec
 main,0x321d30,barred_r1_tbl
 main,0x425b88,next_fog
 main,0x26b4b0,cornerMove__Fv

@@ -37,6 +37,7 @@ public:
     char* name;         /* 0x6008 */
     u16 field_0x600c;   /* 0x600C */
     u16 obj_num;        /* 0x600E */
+    u8 field_0x6010[0x10];
 
     void Init(char*, u32);
     void Clear();

@@ -45,6 +45,8 @@ inline u64 DMA_TAG(u32 qwc, u32 id) { return (u64)qwc | ((u64)id << 28); }
 
 /* Codes for the interface to the vector unit: wait until it is ready, pass qwc quadwords on to the graphics synthesizer */
 #define VIF_FLUSHE 0x10000000
+#define VIF_FLUSH 0x11000000
+#define VIF_FLUSHA 0x13000000
 #define VIF_DIRECT(qwc) (0x50000000 | (qwc))
 
 #endif

@@ -132,6 +132,12 @@ inline u64* BeginTag(OTW* otw)
     return tag;
 }
 
+inline void BeginTag(OTW* otw, u64*& tag)
+{
+    tag = (u64*)otw->vif1_ptr;
+    otw->vif1_ptr++;
+}
+
 inline void AppendGifTag(OTW* otw, u32 num, u32 eop, u64 regs)
 {
     AppendQuad(otw, SCE_GIF_SET_TAG(num, eop, 0, 0, 0, 1), regs);
