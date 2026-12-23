@@ -58,6 +58,4 @@ void PlWepAutoTrack(cPlayer*, float, u32);
 void PlSetLockPitch(cPlayer*);
 int GetWepSizeGroup(u8);
 
-extern void (*WeaponInitFunc)(cPlayer*);
-
 #endif
