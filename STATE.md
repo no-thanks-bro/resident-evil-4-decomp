@@ -22,6 +22,7 @@
 | what | what it brings | asked |
 | --- | --- | --- |
 | `PutClt`, 21 instructions, exact text in `process/parked/ps2otw/PutClt.cpp` | `InsCLT`, `InsCLTNonTexture` (452 bytes): both match in a try | 2026-12-23 (fourth session) |
+| `AddST` / `AppendST`: the register number as the last operand in the list (`"0"(p), "r"(&s), "r"(&t), "r"(reg)`), the six instructions unchanged | `Esp04_Trans` (1,876 bytes) matches in a try; all 12 units that use the helper keep their matches | 2026-12-23 (fourth session) |
 | `lwl/lwr` x4, `sw` x4 (not written out yet) | `getKeyFF` | no |
 
 Show the exact text of each helper when asking.

@@ -150,7 +150,7 @@ unit as it is now. New causes have been found since most were parked (`process/i
 | part | state | functions |
 | --- | --- | --- |
 | H1 | done (`Em31DamageCk2`, `Em3fNextAct` are in H9) | enemies |
-| H2 | lane 1, 3rd session | effects, all but `esp_sub`: `Esp04_Trans` 82.6% first (new causes in `process/idioms.md`: `*(u32*)&x` for packet numbers), then `DrawTexture` of `main_sub` 91.5%, `SetFreeWork` of `esp1a` 98.4%. `Esp08_Trans` 98.78% and `Esp18_Trans` 98.55%: registers only, in P1 |
+| H2 | open, 4th session, only with a new idea | effects: `Esp04_Trans` 98.29% waits for the user (`STATE.md`); `DrawTexture` of `main_sub` 91.5% (the use counts it needs are worked out in its head), `SetFreeWork` of `esp1a` 98.4% (one placement left: for the tool of P1). `Esp08_Trans`, `Esp18_Trans`: in P1 |
 | H8 | lane 6, 2nd session | `esp_sub` only: first the two not tried again, `EspCalcVertexScissor` 98.0% and `EspCalcVertexScr` 91.5%; then `EspEstSetSelect` 98.6%, `EspCommonTrans` 97.1% (parked with causes) |
 | H3 | lane 12, 3rd session | system (`HitCheckPoint4` `tvModeProgressive` `set_disp_env` are matched). First the four not tried last time: `PadRead` of `pad` 94.8%, `drawFrame` of `ps2sofdec` 55.9%, `draw` of `fade` 48.7%, `ConsGetRoomValue` of `cons` 84.4%; then the data of `ps2_dealtim2` (`INCLUDE_DATA`, `process/leads.md`). Left for the tool of P1: `tvModeWide` 98.7% (first loop only), `main` 98.9%, `SndCall` 99.7% |
 | H9 | open, 2nd session, only after the tool of P1 is done | `r1_fly` 97.42%, `setBomb` 97.20% of `em_mine`, `Em3fNextAct` 97.84% (one wrong register). `Em31DamageCk2` is matched with a `FAKE` (two equal arms): look for the real condition in H6. `InsCLT`, `InsCLTNonTexture` wait for the user (`STATE.md`) |
