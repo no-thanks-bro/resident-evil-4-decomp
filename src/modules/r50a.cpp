@@ -9,6 +9,7 @@
 #include "est.h"
 #include "flr_at.h"
 #include "game.h"
+#include "giant_room.h"
 #include "global.h"
 #include "light.h"
 #include "main_mem.h"
@@ -30,14 +31,6 @@ enum R50A_SAVE_FLAG {
     RSF_WALL0_BROKEN = 2,
     RSF_WALL1_BROKEN = 3,
     RSF_GIANT_CAME = 6,
-};
-
-/* What holds until the player leaves. */
-enum R50A_ROOM_FLAG {
-    RMF_GATE0_HIT = 0,               /* the giant (em2b) sets these four */
-    RMF_GATE1_HIT = 1,
-    RMF_WALL0_HIT = 2,
-    RMF_WALL1_HIT = 3,
 };
 
 /* The things that the giant can break: two gates and two walls */
@@ -146,19 +139,19 @@ static void initParts()
 static void breakTask()
 {
     for (;;) {
-        if (RMF_CK(RMF_GATE0_HIT) && !RSF_CK(pG->room_no, RSF_GATE0_BROKEN)) {
+        if (RMF_CK(RMF_BREAK_WALL_0) && !RSF_CK(pG->room_no, RSF_GATE0_BROKEN)) {
             RSF_ON(pG->room_no, RSF_GATE0_BROKEN);
             breakGate0();
         }
-        if (RMF_CK(RMF_GATE1_HIT) && !RSF_CK(pG->room_no, RSF_GATE1_BROKEN)) {
+        if (RMF_CK(RMF_BREAK_WALL_1) && !RSF_CK(pG->room_no, RSF_GATE1_BROKEN)) {
             RSF_ON(pG->room_no, RSF_GATE1_BROKEN);
             breakGate1();
         }
-        if (RMF_CK(RMF_WALL0_HIT) && !RSF_CK(pG->room_no, RSF_WALL0_BROKEN)) {
+        if (RMF_CK(RMF_BREAK_DOOR_0) && !RSF_CK(pG->room_no, RSF_WALL0_BROKEN)) {
             RSF_ON(pG->room_no, RSF_WALL0_BROKEN);
             breakWall0();
         }
-        if (RMF_CK(RMF_WALL1_HIT) && !RSF_CK(pG->room_no, RSF_WALL1_BROKEN)) {
+        if (RMF_CK(RMF_BREAK_DOOR_1) && !RSF_CK(pG->room_no, RSF_WALL1_BROKEN)) {
             RSF_ON(pG->room_no, RSF_WALL1_BROKEN);
             breakWall1();
         }

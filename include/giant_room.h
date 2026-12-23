@@ -13,7 +13,7 @@ enum R119_BREAK_FLAG {
     RMF_CRACK_HUT_2 = 5
 };
 
-/* Rooms 11e and 50a: the walls and the doors */
+/* Room 11e: the walls and the doors. Room 50a has two gates in place of these walls, two walls in place of these doors. */
 enum R11E_BREAK_FLAG {
     RMF_BREAK_WALL_0 = 0,
     RMF_BREAK_WALL_1 = 1,

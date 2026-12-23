@@ -30,4 +30,4 @@ At the head of the file, behind the `#include` lines and before the `RNNN_WORK` 
 - The bytes cannot change (constants), so a landing is quick; still never an edit that is not a constant or a comment.
 - What is left: `python3 process/notes/R4_flags.py r3` lists the numbers room by room, `R4_flags.py r317 -c` with the lines around each use.
 - The flag that `SceSetEventCancel` sets when the player cancels a scene: `RMF_CANCEL_GATE`; one for all scenes of the room: `RMF_CANCEL`.
-- Done so: `include/r320.h` (`obj_missile`), `include/r50b.h` (r508), `BULL_ROOM_FLAG` in `obj_bull.h` (r30f, r334). In r50a the giant (`em2b`) sets `RMF_` 0 to 3, the same case as r11e: still numbers there.
+- Done so: `include/r320.h` (`obj_missile`), `include/r50b.h` (r508), `BULL_ROOM_FLAG` in `obj_bull.h` (r30f, r334).
