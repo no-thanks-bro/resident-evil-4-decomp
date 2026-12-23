@@ -5,6 +5,8 @@
 #include "include_asm.h"
 #include "math.h"
 #include "model.h"
+#include "obj_rocket.h"
+#include "pl_wep.h"
 #include "player.h"
 #include "ps2mtx.h"
 #include "sub.h"
@@ -34,7 +36,7 @@ struct LIGHT_AREA_FILE {
 
 static LIGHT_AREA_FILE* Light_area_file;
 
-void checkArea(cEm* em, int target);
+static void checkArea(cEm* em, int target);
 
 void LightAreaInit()
 {
@@ -69,7 +71,80 @@ void LightAreaUpdate()
     }
 }
 
-INCLUDE_ASM(checkArea__FP3cEmi);
+/* Which lights a model gets and how strongly: those of the area it stands in, the change comes little by little */
+static void checkArea(cEm* em, int target)
+{
+    static float speed = 0.3f;
+    LIGHT_AREA_FILE* file = Light_area_file;
+    tagVec pos = em->pos;
+    pos.y += 100.0f;
+    LIGHT_AREA* area = file->area;
+
+    if (!em->state.isScale()) {
+        em->state.setScale(1.0f);
+    }
+    float ratio = 0.0f;
+    int hit = 0;
+    for (u32 i = 0; i < file->num; i++, area++) {
+        if (target == TARGET_PLAYER && area->light_pl == LIGHT_AREA_NONE) {
+            continue;
+        }
+        if (target == TARGET_EM && area->light_em == LIGHT_AREA_NONE) {
+            continue;
+        }
+        if (target == TARGET_SUB && area->light_sub == LIGHT_AREA_NONE) {
+            continue;
+        }
+        if (AreaHitCheck(&area->area, &pos) == 1) {
+            hit = 1;
+            ratio = area->ratio / 100.0f;
+            if (target == TARGET_PLAYER) {
+                em->state.setLight(area->light_pl);
+            } else if (target == TARGET_EM) {
+                em->state.setLight(area->light_em);
+            } else if (target == TARGET_SUB) {
+                em->state.setLight(area->light_sub);
+            }
+            break;
+        }
+    }
+    float now = em->state.getScale();
+    if (hit == 1) {
+        now += (ratio - now) * speed;
+        em->state.setScaleOn(true);
+    } else {
+        now += (1.0f - now) * speed;
+        if (ABSF(1.0f - now) < 0.05f) {
+            em->state.setScaleOn(false);
+        }
+    }
+    em->state.setScale(now);
+
+    if (em == pPL) {
+        cPlayer* pl = (cPlayer*)em;
+        if (pl->field_0x958->field_0x34) {
+            pl->field_0x958->field_0x34->state.SetLightIgnore(1);
+            pl->field_0x958->field_0x34->state.setScale(now);
+            pl->field_0x958->field_0x34->state.setLight(em->state.getLight());
+            if (em->state.isScale()) {
+                pl->field_0x958->field_0x34->state.setScaleOn(true);
+            } else {
+                pl->field_0x958->field_0x34->state.setScaleOn(false);
+            }
+            cObjLauncher* wep = (cObjLauncher*)pl->field_0x958->field_0x34;
+            if (wep->id == 0x23 && wep->rocket) {
+                wep->rocket->state.SetLightIgnore(1);
+                wep->rocket->state.setScale(now);
+                wep->rocket->state.setLight(pl->state.getLight());
+                if (em->state.isScale()) {
+                    wep->rocket->state.setScaleOn(true);
+                } else {
+                    wep->rocket->state.setScaleOn(false);
+                }
+            }
+        }
+    }
+}
 
 cLightInfo::cLightInfo()
 {

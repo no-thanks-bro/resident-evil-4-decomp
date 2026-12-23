@@ -115,7 +115,19 @@ struct cModelState {
         }
     }
     void setFlag(u32 bit) { field_0x04 |= bit; }
-    void clearFlag(u32 bit) { field_0x04 &= ~bit; }
+    /* field_0x0c holds for the light field_0x08 */
+    void setScaleOn(bool on)
+    {
+        if (on) {
+            field_0x04 |= 2;
+        } else {
+            field_0x04 &= ~2;
+        }
+    }
+    void setLight(int no) { field_0x08 = no; }
+    void setScale(float scale) { field_0x0c = scale; }
+    int getLight() { return field_0x08; }
+    float getScale() { return field_0x0c; }
     bool isLit() { return (field_0x04 & 1) ? true : false; }
     /* Does field_0x0c hold for the light field_0x08? */
     bool isScale()
