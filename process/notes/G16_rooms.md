@@ -274,3 +274,9 @@ Define the work memory (below), run it again: the members get their names. Copy 
   with the bits written out; with `RMF_CK(3)` the `lui` comes first (r31c).
 - `lui a1, func; li a0, 20` in front of `SceExec` (ours the other way round) = the block stands inside the loop and ends with `SceExit(); return;` (r31c).
 - Code with `lw obj` inside a loop where ours loads it once: a member function without arguments, not an inline one that gets `obj` (r31c `moveCard`).
+- `pWork` and `12 * no` worked out anew for every condition of an `&&` where ours keeps them, and `no == new_no` not used by the compiler: every condition
+  leaves by itself, `if (!a) { return 0; } if (!b) { return 0; }` (r320 `resetEm`).
+- `lw v1; sltiu v1, 8; daddu s1, v1` (ours loads `s1` at once) = the test reads the member, the local copy is made inside the `if` (r320).
+- A list walk (`sceAtGetOtAddr`) that is not turned round = `do { at = next(at); if (at == NULL) { break; } ... } while (1);` (r320).
+- A room flag that is read and not used (`getRoomSavePtr` alone, no `lw`) = an empty `if`, marked FAKE; which flag it was cannot be seen (r320).
+- `em3d.h` is the helicopter of r320 (`ckSelectEnable`, `setTarget`, `setPatrolPos`, `ckMissileFire`, `setFreeFire`).
