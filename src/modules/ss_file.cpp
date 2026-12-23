@@ -5,7 +5,6 @@
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "item.h"
 #include "libc.h"
 #include "light.h"
@@ -379,8 +378,40 @@ static u32 mesAttr(u32 type)
     return attr;
 }
 
-int tplNo(int no, int page);
-INCLUDE_ASM(tplNo__Fii);
+/* The picture behind a page, from 1 on */
+static int tplNo(int no, int page)
+{
+    int ret = 0;
+
+    if (no < 0) {
+        return 1;
+    }
+    if (no >= 0x32) {
+        no -= 0x15;
+    }
+    if (isJapanese()) {
+        int num = tpl_page_JPN[no][0];
+
+        for (int i = 0; i < num; i++) {
+            if (page + 1 >= tpl_page_JPN[no][1 + i]) {
+                ret++;
+            } else {
+                break;
+            }
+        }
+    } else {
+        int num = tpl_page_USA[no][0];
+
+        for (int i = 0; i < num; i++) {
+            if (page + 1 >= tpl_page_USA[no][1 + i]) {
+                ret++;
+            } else {
+                break;
+            }
+        }
+    }
+    return ret;
+}
 
 static void logAddrInit(SUB_SCREEN* wk)
 {
@@ -1097,11 +1128,11 @@ void MessageDisplay::init(SUB_SCREEN* wk)
 
 void MessageDisplay::move(SUB_SCREEN* wk)
 {
+    static char tpl_name[] = "SS/___/f00a.tpl";
     static int tpl_x = 0;
     static int tpl_y = 0x38;
     static u32 tpl_id;
     static u16 tpl_now;
-    static char tpl_name[] = "SS/___/f00a.tpl";
     SS_FILE_WORK* file = wk->file;
     int no = file->page;
     ID_UNIT* unit;
