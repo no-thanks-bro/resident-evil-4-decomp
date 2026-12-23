@@ -5,6 +5,7 @@
 #include "main_mem.h"
 #include "mercenaries.h"
 #include "pl_class.h"
+#include "pzl.h"
 #include "include_asm.h"
 
 /* The weapons and what they shoot. */
@@ -134,6 +135,36 @@ static inline u16 itemNumMax(u16 id)
     return info.num_max;
 }
 
+/* What a stage, a mode or a test begins with. */
+struct ITEM_LIST {
+    u16 id;             /* 0x00 */
+    u16 num;            /* 0x02 */
+};
+
+/* Takes the case away and gives another one, 0 = the small one to 3 = the largest. */
+static inline int changeCase(cItemMgr* mgr, int type)
+{
+    mgr->dump(0x7C);
+    mgr->dump(0x7D);
+    mgr->dump(0x7E);
+    mgr->dump(0x7F);
+    switch (type) {
+    case 0:
+        mgr->get(0x7C, 0);
+        break;
+    case 1:
+        mgr->get(0x7D, 0);
+        break;
+    case 2:
+        mgr->get(0x7E, 0);
+        break;
+    case 3:
+        mgr->get(0x7F, 0);
+        break;
+    }
+    return type;
+}
+
 /* Heals the player or the partner; false when there is nothing to heal. */
 static bool lifeUp(s16 num)
 {
@@ -228,21 +259,861 @@ void cItemMgr::clear()
     use_id = 0xFFFF;
 }
 
-INCLUDE_ASM(set_game__8cItemMgri);
+int cItemMgr::set_game(int no)
+{
+    dump(0x7C);
+    dump(0x7D);
+    dump(0x7E);
+    dump(0x7F);
+    get(0x7C, 0);
+    get(0x23, 1);
+    cItem* p = get_item;
+    p->x = 2;
+    p->y = 1;
+    p->rot = 0;
+    p->board = 1;
+    arm(p);
+    if (pG->field_0x7ec5 < 4) {
+        PutInCase(0x2C, 1, 0);
+        PutInCase(0x05, 1, 0);
+        PutInCase(0x04, 20, 0);
+        PutInCase(0x18, 15, 0);
+    } else {
+        get(0x04, 20);
+        p = get_item;
+        p->x = 7;
+        p->y = 0;
+        p->rot = 0;
+        p->board = 1;
+        get(0x05, 1);
+        p = get_item;
+        p->x = 6;
+        p->y = 3;
+        p->rot = 0;
+        p->board = 1;
+    }
+    if (no) {
+        ITEM_LIST list[] = {
+            { 0x30, 1 }, { 0x20, 100 }, { 0x20, 100 }, { 0x20, 100 }, { 0x20, 100 }, { 0x20, 100 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, 0);
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM(set_ada__8cItemMgrii);
+int cItemMgr::set_ada(int, int no)
+{
+    int type = 0;
+    cItem* p;
 
-INCLUDE_ASM(set_char__8cItemMgri);
+    switch (no) {
+    case 0: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x21, 1 }, { 0x30, 1 }, { 0x2F, 1 }, { 0x45, 1 }, { 0x04, 30 }, { 0x20, 50 },
+            { 0x07, 5 }, { 0x01, 1 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x21);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(2);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x30);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x2F);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        search(0x45)->weapon_no = searchAt(p);
+        search(0x45)->attached = 1;
+        arm(search(0x21));
+        break;
+    }
+    case 1: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x27, 1 }, { 0x47, 1 }, { 0x04, 30 }, { 0x18, 15 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x27);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x47);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(1);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        arm(search(0x27));
+        break;
+    }
+    }
+    return type;
+}
 
-INCLUDE_ASM(set_stage1__8cItemMgri);
+int cItemMgr::set_char(int no)
+{
+    int type = 0;
+    cItem* p;
 
-INCLUDE_ASM(set_stage2__8cItemMgri);
+    switch (no) {
+    case 0: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x27, 1 }, { 0x94, 1 }, { 0x04, 30 }, { 0x18, 10 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x27);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x94);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        arm(search(0x27));
+        break;
+    }
+    case 2: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x21, 1 }, { 0x30, 1 }, { 0x2F, 1 }, { 0x45, 1 }, { 0x04, 30 }, { 0x20, 100 },
+            { 0x07, 5 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x21);
+        p->setPowerLevel(7);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(2);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x30);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x2F);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(2);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        search(0x45)->weapon_no = searchAt(p);
+        search(0x45)->attached = 1;
+        arm(search(0x21));
+        break;
+    }
+    case 3: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x3E, 1 }, { 0x20, 50 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x3E);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        arm(search(0x3E));
+        break;
+    }
+    case 4: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x52, 1 }, { 0x72, 20 }, { 0x72, 10 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+            { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(search(0x52));
+        break;
+    }
+    case 5: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x23, 1 }, { 0x2A, 1 }, { 0x2F, 1 }, { 0x3F, 1 }, { 0x01, 1 }, { 0x01, 1 },
+            { 0x01, 1 }, { 0x01, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x02, 1 },
+            { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x23);
+        p->setPowerLevel(7);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(3);
+        p->setChargeLevel(6);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        search(0x3F)->weapon_no = searchAt(p);
+        search(0x3F)->attached = 1;
+        p = search(0x2A);
+        p->setPowerLevel(2);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x2F);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(2);
+        p->setChargeLevel(6);
+        p->bullet_num = WeaponId2ChargeNum(0x2F, p->chargeLevel());
+        arm(search(0x23));
+        break;
+    }
+    }
+    return type;
+}
 
-INCLUDE_ASM(set_stage3__8cItemMgri);
+int cItemMgr::set_stage1(int no)
+{
+    int type = 0;
+    cItem* p;
 
-INCLUDE_ASM(set_range__8cItemMgri);
+    switch (no) {
+    case 0: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x23, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x30, 1 }, { 0x04, 50 }, { 0x18, 10 },
+            { 0x07, 10 }, { 0x20, 100 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 },
+            { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x15, 1 },
+            { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(ItemMgr.search(0x23));
+        pG->money = 0;
+        break;
+    }
+    case 1: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x25, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x30, 1 }, { 0x44, 1 }, { 0x04, 50 },
+            { 0x18, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
+            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+            { 0x15, 1 }, { 0x15, 1 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x2C);
+        p->setPowerLevel(3);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(0x2C, 2);
+        p = search(0x2E);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x2E, 3);
+        search(0x44)->weapon_no = searchAt(p);
+        search(0x44)->attached = 1;
+        search(0x30);
+        search(0x25);
+        arm(ItemMgr.search(0x25));
+        pG->money = 10000;
+        break;
+    }
+    case 2: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x25, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x44, 1 }, { 0x04, 50 }, { 0x18, 10 },
+            { 0x07, 10 }, { 0x20, 100 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 },
+            { 0x02, 1 }, { 0x02, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 },
+            { 0x15, 1 }, { 0x15, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x2C);
+        p->setPowerLevel(3);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(0x2C, 2);
+        p = search(0x2E);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x2E, 3);
+        search(0x44)->weapon_no = searchAt(p);
+        search(0x44)->attached = 1;
+        search(0x30);
+        p = search(0x25);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(2);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(0x25, 4);
+        arm(ItemMgr.search(0x25));
+        pG->money = 10000;
+        break;
+    }
+    }
+    return type;
+}
 
-INCLUDE_ASM(set_debug__8cItemMgri);
+int cItemMgr::set_stage2(int no)
+{
+    int type = 0;
+    cItem* p;
+
+    switch (no) {
+    case 0: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x25, 1 }, { 0x30, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x04, 50 }, { 0x20, 100 },
+            { 0x18, 10 }, { 0x07, 10 }, { 0x01, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x06, 1 },
+            { 0x14, 1 }, { 0x43, 1 }, { 0x44, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x25);
+        p->setPowerLevel(2);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(2);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(0x25, 2);
+        p = search(0x30);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x30, 3);
+        search(0x43)->weapon_no = searchAt(p);
+        search(0x43)->attached = 1;
+        p = search(0x2C);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x2C, 3);
+        p = search(0x2E);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x2E, 3);
+        search(0x44)->weapon_no = searchAt(p);
+        search(0x44)->attached = 1;
+        arm(ItemMgr.search(0x25));
+        pG->money = 40000;
+        break;
+    }
+    case 1: {
+        type = changeCase(this, 2);
+        ITEM_LIST list[] = {
+            { 0x27, 1 }, { 0x94, 1 }, { 0x2F, 1 }, { 0x30, 1 }, { 0x29, 1 }, { 0x45, 1 },
+            { 0x04, 50 }, { 0x18, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x00, 10 }, { 0x01, 1 },
+            { 0x01, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x05, 1 },
+            { 0x06, 1 }, { 0x06, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 },
+            { 0x15, 1 }, { 0x15, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x30);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(0x30, 4);
+        p = search(0x27);
+        p->setPowerLevel(4);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(2);
+        p->setChargeLevel(4);
+        p = search(0x2F);
+        p->setPowerLevel(4);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(4);
+        p = search(0x94);
+        p->setPowerLevel(4);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(0x94, 4);
+        p = search(0x29);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        arm(ItemMgr.search(0x27));
+        pG->money = 20000;
+        break;
+    }
+    case 2: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x2C, 1 }, { 0x30, 1 }, { 0x01, 1 }, { 0x20, 100 }, { 0x18, 10 }, { 0x18, 10 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x30);
+        p->setChargeLevel(2);
+        p = search(0x2C);
+        p->setPowerLevel(1);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(1);
+        p->setChargeLevel(5);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        arm(ItemMgr.search(0x2C));
+        break;
+    }
+    case 3: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x23, 1 }, { 0x2E, 1 }, { 0x01, 1 }, { 0x04, 50 }, { 0x07, 10 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x2E);
+        p->setPowerLevel(1);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(1);
+        p->setChargeLevel(5);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        arm(ItemMgr.search(0x23));
+        break;
+    }
+    }
+    return type;
+}
+
+int cItemMgr::set_stage3(int no)
+{
+    int type = 0;
+    cItem* p;
+
+    switch (no) {
+    case 0: {
+        type = changeCase(this, 2);
+        ITEM_LIST list[] = {
+            { 0x27, 1 }, { 0x30, 1 }, { 0x2D, 1 }, { 0x29, 1 }, { 0x2F, 1 }, { 0x04, 50 },
+            { 0x20, 100 }, { 0x18, 10 }, { 0x00, 10 }, { 0x07, 10 }, { 0x01, 1 }, { 0x43, 1 },
+            { 0x45, 1 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x27);
+        p->setPowerLevel(4);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(3);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(0x27, p->chargeLevel());
+        p = search(0x30);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(3);
+        p->setChargeLevel(6);
+        p->bullet_num = WeaponId2ChargeNum(0x30, p->chargeLevel());
+        search(0x43)->weapon_no = searchAt(p);
+        search(0x43)->attached = 1;
+        p = search(0x2D);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x2D, p->chargeLevel());
+        p = search(0x29);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x29, p->chargeLevel());
+        p = search(0x2F);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(5);
+        p->bullet_num = WeaponId2ChargeNum(0x2F, p->chargeLevel());
+        search(0x45)->weapon_no = searchAt(p);
+        search(0x45)->attached = 1;
+        arm(ItemMgr.search(0x27));
+        pG->money = 40000;
+        break;
+    }
+    case 1: {
+        type = changeCase(this, 2);
+        ITEM_LIST list[] = {
+            { 0x27, 1 }, { 0x30, 1 }, { 0x2D, 1 }, { 0x29, 1 }, { 0x2F, 1 }, { 0x04, 50 },
+            { 0x20, 100 }, { 0x18, 10 }, { 0x00, 10 }, { 0x07, 10 }, { 0x01, 1 }, { 0x43, 1 },
+            { 0x45, 1 }, { 0xC5, 1 }, { 0x05, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x27);
+        p->setPowerLevel(4);
+        p->setSpeedLevel(2);
+        p->setReloadLevel(3);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(0x27, p->chargeLevel());
+        p = search(0x30);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(3);
+        p->setChargeLevel(6);
+        p->bullet_num = WeaponId2ChargeNum(0x30, p->chargeLevel());
+        search(0x43)->weapon_no = searchAt(p);
+        search(0x43)->attached = 1;
+        p = search(0x2D);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x2D, p->chargeLevel());
+        p = search(0x29);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x29, p->chargeLevel());
+        p = search(0x2F);
+        p->setPowerLevel(5);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(3);
+        p->setChargeLevel(5);
+        p->bullet_num = WeaponId2ChargeNum(0x2F, p->chargeLevel());
+        search(0xC5)->weapon_no = searchAt(p);
+        search(0xC5)->attached = 1;
+        arm(ItemMgr.search(0x27));
+        pG->money = 40000;
+        break;
+    }
+    }
+    return type;
+}
+
+int cItemMgr::set_range(int no)
+{
+    int type = 0;
+    cItem* p;
+
+    switch (no) {
+    case 0: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x2C, 1 }, { 0x30, 1 }, { 0x01, 1 }, { 0x20, 100 }, { 0x18, 10 }, { 0x18, 10 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x2C);
+        p->setReloadLevel(2);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(0x2C, p->chargeLevel());
+        p = search(0x30);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(0x30, p->chargeLevel());
+        arm(ItemMgr.search(0x2C));
+        break;
+    }
+    case 1: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x23, 1 }, { 0x2E, 1 }, { 0x01, 1 }, { 0x04, 50 }, { 0x07, 10 }, { 0x07, 10 },
+            { 0x07, 10 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x23);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x23, p->chargeLevel());
+        p = search(0x2E);
+        p->setReloadLevel(2);
+        p->setChargeLevel(6);
+        p->bullet_num = WeaponId2ChargeNum(0x2E, p->chargeLevel());
+        arm(ItemMgr.search(0x23));
+        break;
+    }
+    }
+    return type;
+}
+
+int cItemMgr::set_debug(int no)
+{
+    int type = 0;
+    cItem* p;
+
+    switch (no) {
+    case 0: {
+        set_game(0);
+        type = changeCase(this, 2);
+        ITEM_LIST list[] = {
+            { 0x18, 15 }, { 0x00, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x46, 5 }, { 0x1A, 10 },
+            { 0x0E, 1 }, { 0x02, 1 }, { 0x01, 1 }, { 0x17, 1 }, { 0xC5, 1 }, { 0x08, 1 },
+            { 0x09, 1 }, { 0x0A, 1 }, { 0x95, 1 }, { 0x97, 1 }, { 0x06, 1 }, { 0x19, 1 },
+            { 0x1C, 1 }, { 0x14, 1 }, { 0x16, 1 }, { 0xA8, 1 }, { 0x15, 1 }, { 0x12, 1 },
+            { 0x13, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(ItemMgr.search(0x23));
+        break;
+    }
+    case 1: {
+        type = changeCase(this, 3);
+        ITEM_LIST list[] = {
+            { 0x25, 1 }, { 0x30, 1 }, { 0x2E, 1 }, { 0x2C, 1 }, { 0x36, 1 }, { 0x35, 1 },
+            { 0x44, 1 }, { 0xAA, 1 }, { 0x42, 1 }, { 0x43, 1 }, { 0x04, 50 }, { 0x46, 5 },
+            { 0x05, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
+            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 },
+            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(ItemMgr.search(0x25));
+        break;
+    }
+    case 2: {
+        type = changeCase(this, 2);
+        ITEM_LIST list[] = {
+            { 0x2D, 1 }, { 0x2F, 1 }, { 0x30, 1 }, { 0x27, 1 }, { 0x29, 1 }, { 0x23, 1 },
+            { 0x05, 1 }, { 0x05, 1 }, { 0x18, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x04, 50 },
+            { 0x00, 10 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
+            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 },
+            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(ItemMgr.search(0x23));
+        break;
+    }
+    case 3: {
+        type = changeCase(this, 1);
+        ITEM_LIST list[] = {
+            { 0x23, 1 }, { 0x03, 1 }, { 0x05, 1 }, { 0x2A, 1 }, { 0x21, 1 }, { 0x25, 1 },
+            { 0x27, 1 }, { 0x29, 1 }, { 0x37, 1 }, { 0x04, 50 }, { 0x00, 10 }, { 0x1A, 10 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(ItemMgr.search(0x23));
+        break;
+    }
+    case 4: {
+        type = changeCase(this, 3);
+        ITEM_LIST list[] = {
+            { 0x30, 1 }, { 0x34, 1 }, { 0x2C, 1 }, { 0x2D, 1 }, { 0x94, 1 }, { 0x2E, 1 },
+            { 0x2F, 1 }, { 0x20, 100 }, { 0x18, 10 }, { 0x07, 10 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(ItemMgr.search(0x30));
+        break;
+    }
+    case 5: {
+        type = changeCase(this, 3);
+        ITEM_LIST list[] = {
+            { 0x36, 1 }, { 0x17, 1 }, { 0x35, 1 }, { 0x6D, 1 }, { 0x41, 1 }, { 0xAA, 1 },
+            { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 },
+            { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 },
+            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
+            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x36);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(0x36, p->chargeLevel());
+        search(0xAA)->weapon_no = searchAt(p);
+        search(0xAA)->attached = 1;
+        arm(ItemMgr.search(0x36));
+        break;
+    }
+    case 6: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 },
+            { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 },
+            { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 },
+            { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 },
+            { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(NULL);
+        break;
+    }
+    case 7: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x05, 1 }, { 0x15, 1 }, { 0xA8, 1 }, { 0x16, 1 }, { 0x14, 1 }, { 0x13, 1 },
+            { 0x12, 1 }, { 0x1C, 1 }, { 0x19, 1 }, { 0x06, 1 }, { 0x05, 1 }, { 0x15, 1 },
+            { 0xA8, 1 }, { 0x16, 1 }, { 0x14, 1 }, { 0x13, 1 }, { 0x12, 1 }, { 0x1C, 1 },
+            { 0x19, 1 }, { 0x06, 1 }, { 0x05, 1 }, { 0x15, 1 }, { 0xA8, 1 }, { 0x16, 1 },
+            { 0x14, 1 }, { 0x13, 1 }, { 0x12, 1 }, { 0x1C, 1 }, { 0x19, 1 }, { 0x06, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(NULL);
+        break;
+    }
+    case 8: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
+            { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 }, { 0x02, 1 },
+            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 },
+            { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(NULL);
+        break;
+    }
+    case 9: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
+            { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
+            { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
+            { 0x08, 1 }, { 0x08, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 },
+            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 },
+            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 },
+            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
+            { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
+            { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
+            { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(NULL);
+        break;
+    }
+    case 10: {
+        type = changeCase(this, 0);
+        ITEM_LIST list[] = {
+            { 0x97, 1 }, { 0x97, 1 }, { 0x97, 1 }, { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 },
+            { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        arm(NULL);
+        break;
+    }
+    case 11: {
+        type = changeCase(this, 3);
+        ITEM_LIST list[] = {
+            { 0x27, 1 }, { 0x30, 1 }, { 0x2F, 1 }, { 0x47, 1 }, { 0x53, 1 }, { 0x10, 1 },
+            { 0x04, 30 }, { 0x20, 50 }, { 0x07, 5 }, { 0x18, 10 }, { 0x18, 10 }, { 0x18, 10 },
+            { 0x08, 1 }, { 0x01, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x05, 1 }, { 0x15, 1 },
+            { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x45, 1 },
+            { 0x11, 10 }, { 0x09, 1 }, { 0x0A, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 },
+        };
+        int num = sizeof(list) / sizeof(list[0]);
+        for (int i = 0; i < num; i++) {
+            PutInCase(list[i].id, list[i].num, type);
+        }
+        p = search(0x27);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(3);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x30);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(3);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        p = search(0x2F);
+        p->setPowerLevel(6);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(2);
+        p->setChargeLevel(2);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        search(0x45)->weapon_no = searchAt(p);
+        search(0x45)->attached = 1;
+        p = search(0x47);
+        p->setPowerLevel(3);
+        p->setSpeedLevel(1);
+        p->setReloadLevel(1);
+        p->setChargeLevel(4);
+        p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
+        arm(search(0x27));
+        break;
+    }
+    }
+    return type;
+}
 
 int cItemMgr::setUp(int no)
 {
