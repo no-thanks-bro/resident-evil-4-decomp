@@ -1,8 +1,8 @@
-/* Best 71% (flow). The parts are all there. What differs starts with one thing: the game reads pG and pG->route again for
+/* Best 71% (flow); 76.5% with "if (field_0x4c3 != -1 && field_0x4c4 != -1) { all the rest }" and the direct way behind it. The parts are all there. What differs starts with one thing: the game reads pG and pG->route again for
    the test in front of the second hitCheck, ours keeps pG->route in $a0 from the look into the table. From it follow the
    registers of the copies "*pos = target->pos", and so which of them are joined: in the game the one of the
    floor check goes to the one of next == -1, the one of field_0x4c3 == -1 to the one of the straight way.
-   Tried: ROUTE_NEXT / ROUTE_POINTS as inline functions, separate returns, one condition.
+   The build without the alias rule changes nothing here. Tried: goto to one common copy, ROUTE_NEXT / ROUTE_POINTS as inline functions, separate returns, one condition.
    Next idea: what makes pG be read again there (a store or call between?); then RouteCkToPos follows. */
 
 /* The place to go to next on the way to another one. Returns 1 when the way is straight. */
