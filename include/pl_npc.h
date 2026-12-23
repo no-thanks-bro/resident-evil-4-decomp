@@ -59,8 +59,8 @@ public:
     u8 field_0x6a8[0x8];             /* 0x6A8 */
     Vec field_0x6b0;                 /* 0x6B0 */
     float field_0x6c0;               /* 0x6C0 */
-    s32 field_0x6c4;                 /* 0x6C4 */
-    s32 field_0x6c8;                 /* 0x6C8 */
+    void (*field_0x6c4)(cSubChar*);  /* 0x6C4: moves him, set by SetSubAux and SetSubBulldozer */
+    void (*field_0x6c8)(cSubChar*);  /* 0x6C8 */
     u8 field_0x6cc;                  /* 0x6CC ? */
     u8 field_0x6cd[0x3];             /* 0x6CD */
     float field_0x6d0;               /* 0x6D0 */

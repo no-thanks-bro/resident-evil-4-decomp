@@ -38,7 +38,7 @@ public:
     u32 field_0x520;                 /* 0x520 */
     u32 field_0x524;                 /* 0x524 */
     u32* field_0x528;                /* 0x528: the motions, 95 of them */
-    s32 field_0x52c;                 /* 0x52C */
+    u32* field_0x52c;                /* 0x52C: motions of the room, set by PlRegistMotion */
     MOTION_INFO field_0x530;         /* 0x530 */
     u8 field_0x620;                  /* 0x620 */
     u8 field_0x621;                  /* 0x621 */
@@ -66,7 +66,7 @@ public:
     u8 field_0x760[0x180];           /* 0x760 */
     s32 field_0x8e0;                 /* 0x8E0 */
     s32 field_0x8e4;                 /* 0x8E4 */
-    PlEffRoom* field_0x8e8;          /* 0x8E8 ? */
+    const PlEffRoom* field_0x8e8;    /* 0x8E8: the effects of the room for feet and water */
     cEm* field_0x8ec;                /* 0x8EC ? */
     s32 field_0x8f0;                 /* 0x8F0 */
     u8 field_0x8f4[0xc];             /* 0x8F4 */
@@ -156,6 +156,9 @@ public:
 };
 
 extern void (*WeaponMoveFunc)(cPlayer*);
+
+/* What moves the player, by r_no[0]; 4: set by SetPlDamage */
+extern void (*Pl_func_tbl[])(cPlayer*);
 
 void PlayerInit();
 void PlayerLifeReset();
