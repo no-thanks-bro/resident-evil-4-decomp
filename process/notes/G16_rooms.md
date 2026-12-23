@@ -108,3 +108,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A wait for something in the enemy's work memory (`beqz v0`; `addiu v1, v0, 0x4D0`; `beqz v1`): `em = ..getPtr(); if (em) { wk = &em->wk; if (wk && wk->x) { break; } }`.
 - `xori 1; movn` behind a call that gives `bool` = a small inline function with `if (f() == true) { return true; } return false;`.
 - A room with a switch table: its `.rodata` begins on 16 bytes, so a `""` in front of `ff ff ff ff` or "HALT" belongs to it (r512, r514, r51c).
+- `mtc1` of a constant **behind** the load of the other operand, and the constant first in `add.s f0, f0, f1` (`speed += 10.0f` gives it second):
+  a local `float accel = 10.0f;` declared at the top of the function, before calls or a `switch` (`fallMove` in r332; r226 has the same function).
+- `RSF_CK` with a number from a table (`tbl[i]`) where the table is read before `pG->room_no`: a helper with the number first,
+  `ckRoomFlag(no, pG->room_no)` (r332).
+- Values of a `const float` table that are loaded in front of a loop: the formula is a macro (`LERP`), not an inline function (r332).
