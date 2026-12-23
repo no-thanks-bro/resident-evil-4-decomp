@@ -569,7 +569,7 @@ static void dummyTask()
 static void hitSound()
 {
     for (;;) {
-        if (Flg_ck(pG->sce_at_flag, 0)) {
+        if (Flg_ck(pG->loop_flag, 0)) {
             SndCall(6, 3, NULL, 0, 0, NULL);
             SceSleep(30);
         }

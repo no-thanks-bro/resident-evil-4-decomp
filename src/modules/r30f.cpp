@@ -335,7 +335,7 @@ void R30fMain()
         if (RMF_CK(7)) {
             pWork->lift_time++;
         }
-        if (RSF_CK(pG->room_no, 0) && Flg_ck(pG->sce_at_flag, 0) && !RMF_CK(19) && pWork->switch_time == 0) {
+        if (RSF_CK(pG->room_no, 0) && Flg_ck(pG->loop_flag, 0) && !RMF_CK(19) && pWork->switch_time == 0) {
             pWork->switch_time = 30;
             pPL->dmg_info.set(0, 30);
             destroyEmInArea(21);
@@ -1252,7 +1252,7 @@ static void liftTask()
         if (pWork->bull->r_no[0] == 6 && (u32)pWork->bull->getMoveFrameToLift() >= 551) {
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, true);
-        } else if (Flg_ck(pG->sce_at_flag, 0)) {
+        } else if (Flg_ck(pG->loop_flag, 0)) {
             RMF_OFF(6);
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, true);

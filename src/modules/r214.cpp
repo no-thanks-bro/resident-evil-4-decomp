@@ -180,7 +180,7 @@ void R214Main()
         SmdGetObjPtr(0x16)->matUpdate();
         SceExec(20, (void*)gateEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
     }
-    if (!Flg_ck(pG->sce_at_flag, 0)) {
+    if (!Flg_ck(pG->loop_flag, 0)) {
         if (!RMF_CK(2)) {
             RMF_ON(2);
             SmdSetTrans(4, 0);

@@ -143,7 +143,7 @@ static void enemyTask()
     int step = 0;
 
     for (;;) {
-        if (SceCountEmAlive(0x10, 0x20) < 7u && !Flg_ck(pG->sce_at_flag, 0)) {
+        if (SceCountEmAlive(0x10, 0x20) < 7u && !Flg_ck(pG->loop_flag, 0)) {
             if (step == 0) {
                 pWork->em[9].setEm(0xF7, -1, false, true, true);
                 if (pWork->em[9].isAlive()) {

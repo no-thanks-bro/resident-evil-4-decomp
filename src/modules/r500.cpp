@@ -263,19 +263,19 @@ void R500Main()
                 }
                 pWork->wait = 150;
             }
-            if (Flg_ck(pG->sce_at_flag, 6)) {
+            if (Flg_ck(pG->loop_flag, 6)) {
                 addArea0();
-            } else if (Flg_ck(pG->sce_at_flag, 7)) {
+            } else if (Flg_ck(pG->loop_flag, 7)) {
                 addArea1();
-            } else if (Flg_ck(pG->sce_at_flag, 8)) {
+            } else if (Flg_ck(pG->loop_flag, 8)) {
                 addArea2();
-            } else if (Flg_ck(pG->sce_at_flag, 9)) {
+            } else if (Flg_ck(pG->loop_flag, 9)) {
                 addArea3();
-            } else if (Flg_ck(pG->sce_at_flag, 10)) {
+            } else if (Flg_ck(pG->loop_flag, 10)) {
                 addArea4();
-            } else if (Flg_ck(pG->sce_at_flag, 11)) {
+            } else if (Flg_ck(pG->loop_flag, 11)) {
                 addArea5();
-            } else if (Flg_ck(pG->sce_at_flag, 12)) {
+            } else if (Flg_ck(pG->loop_flag, 12)) {
                 addArea6();
             }
         }
@@ -1046,31 +1046,31 @@ static Vec voice_pos[AREA_NUM] = {
 
 static int getVoicePos(Vec* pos)
 {
-    if (Flg_ck(pG->sce_at_flag, 6)) {
+    if (Flg_ck(pG->loop_flag, 6)) {
         *pos = voice_pos[0];
         return 1;
     }
-    if (Flg_ck(pG->sce_at_flag, 7)) {
+    if (Flg_ck(pG->loop_flag, 7)) {
         *pos = voice_pos[1];
         return 1;
     }
-    if (Flg_ck(pG->sce_at_flag, 8)) {
+    if (Flg_ck(pG->loop_flag, 8)) {
         *pos = voice_pos[2];
         return 1;
     }
-    if (Flg_ck(pG->sce_at_flag, 9)) {
+    if (Flg_ck(pG->loop_flag, 9)) {
         *pos = voice_pos[3];
         return 1;
     }
-    if (Flg_ck(pG->sce_at_flag, 10)) {
+    if (Flg_ck(pG->loop_flag, 10)) {
         *pos = voice_pos[4];
         return 1;
     }
-    if (Flg_ck(pG->sce_at_flag, 11)) {
+    if (Flg_ck(pG->loop_flag, 11)) {
         *pos = voice_pos[5];
         return 1;
     }
-    if (Flg_ck(pG->sce_at_flag, 12)) {
+    if (Flg_ck(pG->loop_flag, 12)) {
         *pos = voice_pos[6];
         return 1;
     }

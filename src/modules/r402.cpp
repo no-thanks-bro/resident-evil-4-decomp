@@ -573,13 +573,13 @@ static void enemyTask()
                 }
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 16) && num < 9) {
+        if (Flg_ck(pG->loop_flag, 16) && num < 9) {
             if (!RMF_CK(47) && MercSysWk.kill_cnt >= 25) {
                 RMF_ON(47);
                 setEnemy(0x38, 0xB3, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 5)) {
+        if (Flg_ck(pG->loop_flag, 5)) {
             if (num < 9) {
                 if (!RMF_CK(22)) {
                     if (MercSysWk.kill_cnt >= 20 && (pWork->em[0x38].isActive() != 1 || !RMF_CK(47))) {
@@ -604,12 +604,12 @@ static void enemyTask()
                 setEnemyMax(0x3, 0x7B, &pWork->area_num[9], 30, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 18) && num < 7) {
+        if (Flg_ck(pG->loop_flag, 18) && num < 7) {
             setEnemyMax(0x5A, 0xE3, &pWork->area_num[13], 15, 1);
             setEnemyMax(0x5B, 0xE7, &pWork->area_num[13], 15, 1);
             setEnemyMax(0x5C, 0xEB, &pWork->area_num[13], 15, 1);
         }
-        if (Flg_ck(pG->sce_at_flag, 11) && num < 6) {
+        if (Flg_ck(pG->loop_flag, 11) && num < 6) {
             if (!RMF_CK(24)) {
                 RMF_ON(24);
                 setEnemy(0x6C, 0xFA, 1);
@@ -626,7 +626,7 @@ static void enemyTask()
                 setEnemy(0x71, 0xF9, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 12) && num < 6) {
+        if (Flg_ck(pG->loop_flag, 12) && num < 6) {
             if (!RMF_CK(28)) {
                 RMF_ON(28);
                 setEnemy(0x1A, 0x93, 0);
@@ -673,19 +673,19 @@ static void enemyTask()
                 setEnemyMax(0x12, 0x88, &pWork->area_num[5], 10, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 13) && num < 7) {
+        if (Flg_ck(pG->loop_flag, 13) && num < 7) {
             setEnemyMax(0xC, 0x81, &pWork->area_num[6], 20, 1);
             setEnemyMax(0xD, 0x82, &pWork->area_num[6], 20, 1);
             setEnemyMax(0xE, 0x83, &pWork->area_num[6], 20, 1);
         }
-        if (Flg_ck(pG->sce_at_flag, 0) && num < 8) {
+        if (Flg_ck(pG->loop_flag, 0) && num < 8) {
             if (!RMF_CK(8)) {
                 RMF_ON(8);
                 setEnemy(0x4D, 0xD5, 0);
                 setEnemy(0x4E, 0xD6, 0);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 0) && num < 7) {
+        if (Flg_ck(pG->loop_flag, 0) && num < 7) {
             if (!RMF_CK(5)) {
                 RMF_ON(5);
                 setEnemy(0x4B, 0xD2, 1);
@@ -701,7 +701,7 @@ static void enemyTask()
                 setEnemyMax(0x17, 0x8E, &pWork->area_num[1], 30, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 1) && num < 8) {
+        if (Flg_ck(pG->loop_flag, 1) && num < 8) {
             if (!RMF_CK(9)) {
                 RMF_ON(9);
                 setEnemy(0x45, 0xCA, 1);
@@ -714,14 +714,14 @@ static void enemyTask()
                 setEnemyMax(0x64, 0xEE, &pWork->area_num[2], 18, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 6) && num < 8) {
+        if (Flg_ck(pG->loop_flag, 6) && num < 8) {
             if (!RMF_CK(12)) {
                 RMF_ON(12);
                 setEnemy(0x51, 0xDA, 1);
                 setEnemy(0x52, 0xDB, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 2) && num < 6) {
+        if (Flg_ck(pG->loop_flag, 2) && num < 6) {
             if (!RMF_CK(13)) {
                 RMF_ON(13);
                 setEnemy(0x4F, 0xD8, 1);
@@ -733,7 +733,7 @@ static void enemyTask()
                 setEnemyMax(0x14, 0x8B, &pWork->area_num[3], 25, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 8) && num < 8) {
+        if (Flg_ck(pG->loop_flag, 8) && num < 8) {
             if (!RMF_CK(16)) {
                 cEmDoor* door;
                 getRoomEtcDoor(0x1B, &door, 1);
@@ -744,21 +744,21 @@ static void enemyTask()
                 }
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 3) && num < 8) {
+        if (Flg_ck(pG->loop_flag, 3) && num < 8) {
             setEnemyMax(0x58, 0xE1, &pWork->area_num[4], 10, 1);
             setEnemyMax(0x59, 0xE2, &pWork->area_num[4], 10, 1);
         }
-        if (Flg_ck(pG->sce_at_flag, 15) && num < 7) {
+        if (Flg_ck(pG->loop_flag, 15) && num < 7) {
             setEnemyMax(0x60, 0xE8, &pWork->area_num[11], 15, 1);
             setEnemyMax(0x61, 0xE9, &pWork->area_num[11], 15, 1);
             setEnemyMax(0x62, 0xEA, &pWork->area_num[11], 15, 1);
         }
-        if (Flg_ck(pG->sce_at_flag, 17) && num < 8) {
+        if (Flg_ck(pG->loop_flag, 17) && num < 8) {
             setEnemyMax(0x55, 0xDE, &pWork->area_num[12], 20, 1);
             setEnemyMax(0x56, 0xDF, &pWork->area_num[12], 20, 1);
             setEnemyMax(0x57, 0xE0, &pWork->area_num[12], 20, 1);
         }
-        if (Flg_ck(pG->sce_at_flag, 14) && num < 6) {
+        if (Flg_ck(pG->loop_flag, 14) && num < 6) {
             if (!RMF_CK(1)) {
                 setEnemyMax(0x4, 0xB7, &pWork->area_num[7], 20, 1);
                 setEnemyMax(0x5, 0xB8, &pWork->area_num[7], 20, 1);
@@ -771,7 +771,7 @@ static void enemyTask()
                 setEnemyMax(0xB, 0x7F, &pWork->area_num[8], 25, 1);
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 4) && num < 5) {
+        if (Flg_ck(pG->loop_flag, 4) && num < 5) {
             setEnemyMax(0x33, 0xAD, &pWork->area_num[0], 45, 1);
             setEnemyMax(0x34, 0xAE, &pWork->area_num[0], 45, 0);
             setEnemyMax(0x35, 0xAF, &pWork->area_num[0], 45, 1);

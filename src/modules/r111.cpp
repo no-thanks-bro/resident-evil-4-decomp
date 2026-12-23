@@ -78,13 +78,13 @@ void R111EmSet()
 {
     SceSleep(2);
     for (;;) {
-        if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->sce_at_flag, 1)) {
+        if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->loop_flag, 1)) {
             if (SceCountEmAlive(0x10, 0x20) < 5) {
                 RSF_ON(pG->room_no, 3);
                 EmSetFromList2(0xA7, 1);
             }
         }
-        if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->sce_at_flag, 0) && (SceCountEmAlive(0x10, 0x20) < 5)) {
+        if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->loop_flag, 0) && (SceCountEmAlive(0x10, 0x20) < 5)) {
             if (!RSF_CK(pG->room_no, 0)) {
                 RSF_ON(pG->room_no, 0);
                 EmSetFromList2(0xA1, 1);

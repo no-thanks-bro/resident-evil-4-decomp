@@ -250,7 +250,7 @@ static void reserveTask()
 {
     SceSleep(2);
     for (;;) {
-        if (!RSF_CK(pG->room_no, 8) && Flg_ck(pG->sce_at_flag, 0) && (!pWork->em_df.isActive() || !pWork->em_e0.isActive() || !pWork->em_e1.isActive() || !pWork->em_e3.isActive() || !pWork->em_e4.isActive())) {
+        if (!RSF_CK(pG->room_no, 8) && Flg_ck(pG->loop_flag, 0) && (!pWork->em_df.isActive() || !pWork->em_e0.isActive() || !pWork->em_e1.isActive() || !pWork->em_e3.isActive() || !pWork->em_e4.isActive())) {
             pWork->em_e5.setEm(0xE5, -1, false, true, true);
             RSF_ON(pG->room_no, 8);
         }

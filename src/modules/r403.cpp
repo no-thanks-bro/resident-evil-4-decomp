@@ -382,7 +382,7 @@ static void resetEnemy(u32 no)
     }
 
     EM_LIST* list;
-    if (Flg_ck(pG->sce_at_flag, 32)) {
+    if (Flg_ck(pG->loop_flag, 32)) {
         list = &pG->em_list[0x89];
     } else {
         list = &pG->em_list[0x8A];
@@ -402,8 +402,8 @@ static void resetEnemy(u32 no)
 
 void R403Main()
 {
-    if (Flg_ck(pG->sce_at_flag, 0) || Flg_ck(pG->sce_at_flag, 3) || Flg_ck(pG->sce_at_flag, 16) || Flg_ck(pG->sce_at_flag, 17) ||
-        Flg_ck(pG->sce_at_flag, 19) || Flg_ck(pG->sce_at_flag, 21)) {
+    if (Flg_ck(pG->loop_flag, 0) || Flg_ck(pG->loop_flag, 3) || Flg_ck(pG->loop_flag, 16) || Flg_ck(pG->loop_flag, 17) ||
+        Flg_ck(pG->loop_flag, 19) || Flg_ck(pG->loop_flag, 21)) {
         pWork->em_max = 7;
     } else {
         pWork->em_max = 8;
@@ -447,75 +447,75 @@ void R403Main()
                 }
             }
         } else {
-            if (Flg_ck(pG->sce_at_flag, 0)) {
+            if (Flg_ck(pG->loop_flag, 0)) {
                 setEnemies0();
             }
-            if (Flg_ck(pG->sce_at_flag, 1)) {
+            if (Flg_ck(pG->loop_flag, 1)) {
                 setEnemies1();
             }
-            if (Flg_ck(pG->sce_at_flag, 2)) {
+            if (Flg_ck(pG->loop_flag, 2)) {
                 setEnemies2();
             }
-            if (Flg_ck(pG->sce_at_flag, 3)) {
+            if (Flg_ck(pG->loop_flag, 3)) {
                 setEnemies3();
             }
-            if (Flg_ck(pG->sce_at_flag, 4)) {
+            if (Flg_ck(pG->loop_flag, 4)) {
                 setEnemies4();
             }
-            if (Flg_ck(pG->sce_at_flag, 5)) {
+            if (Flg_ck(pG->loop_flag, 5)) {
                 setEnemies5();
             }
-            if (Flg_ck(pG->sce_at_flag, 6)) {
+            if (Flg_ck(pG->loop_flag, 6)) {
                 setEnemies6();
             }
-            if (Flg_ck(pG->sce_at_flag, 7)) {
+            if (Flg_ck(pG->loop_flag, 7)) {
                 setEnemies7();
             }
-            if (Flg_ck(pG->sce_at_flag, 8)) {
+            if (Flg_ck(pG->loop_flag, 8)) {
                 setEnemies8();
             }
-            if (Flg_ck(pG->sce_at_flag, 9)) {
+            if (Flg_ck(pG->loop_flag, 9)) {
                 setEnemies9();
             }
-            if (Flg_ck(pG->sce_at_flag, 10)) {
+            if (Flg_ck(pG->loop_flag, 10)) {
                 setEnemies10();
             }
-            if (Flg_ck(pG->sce_at_flag, 11)) {
+            if (Flg_ck(pG->loop_flag, 11)) {
                 setEnemies11();
             }
-            if (Flg_ck(pG->sce_at_flag, 12)) {
+            if (Flg_ck(pG->loop_flag, 12)) {
                 setEnemies12();
             }
-            if (Flg_ck(pG->sce_at_flag, 13)) {
+            if (Flg_ck(pG->loop_flag, 13)) {
                 setEnemies13();
             }
-            if (Flg_ck(pG->sce_at_flag, 14)) {
+            if (Flg_ck(pG->loop_flag, 14)) {
                 setEnemies14();
             }
-            if (Flg_ck(pG->sce_at_flag, 15)) {
+            if (Flg_ck(pG->loop_flag, 15)) {
                 setEnemies15();
             }
-            if (Flg_ck(pG->sce_at_flag, 16)) {
+            if (Flg_ck(pG->loop_flag, 16)) {
                 setEnemies16();
             }
-            if (Flg_ck(pG->sce_at_flag, 17)) {
+            if (Flg_ck(pG->loop_flag, 17)) {
                 setEnemies17();
             }
-            if (Flg_ck(pG->sce_at_flag, 18)) {
+            if (Flg_ck(pG->loop_flag, 18)) {
                 setEnemies18();
             }
-            if (Flg_ck(pG->sce_at_flag, 19)) {
+            if (Flg_ck(pG->loop_flag, 19)) {
                 setEnemies19();
             }
-            if (Flg_ck(pG->sce_at_flag, 20)) {
+            if (Flg_ck(pG->loop_flag, 20)) {
                 setEnemies20();
             }
-            if (Flg_ck(pG->sce_at_flag, 21)) {
+            if (Flg_ck(pG->loop_flag, 21)) {
                 setEnemies21();
             }
         }
     }
-    if (Flg_ck(pG->sce_at_flag, 22)) {
+    if (Flg_ck(pG->loop_flag, 22)) {
         if (!RMF_CK(3)) {
             RMF_ON(3);
             SmdSetTrans(0x96, 0);

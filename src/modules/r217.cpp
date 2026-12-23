@@ -128,7 +128,7 @@ void R217Init()
 
 void R217Main()
 {
-    if (SCF_CK(SCENARIO_FLAG_21) && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->sce_at_flag, 0)) {
+    if (SCF_CK(SCENARIO_FLAG_21) && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0)) {
         RSF_ON(pG->room_no, 1);
         SceExec(20, (void*)secondTask, NULL, 0, (SCE_PRIORITY)2, NULL);
     }
@@ -225,7 +225,7 @@ void R217Main()
             pWork->em[9].setGoto(&pPL->pos, 1);
         }
     }
-    if (Flg_ck(pG->sce_at_flag, 1)) {
+    if (Flg_ck(pG->loop_flag, 1)) {
         SmdSetTrans(0x52, 0);
         SmdSetTrans(0x53, 0);
         SmdSetTrans(0x54, 0);

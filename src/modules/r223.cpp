@@ -585,7 +585,7 @@ static void enemyTask()
                 }
             }
         }
-        if (!RSF_CK(pG->room_no, 0) && Flg_ck(pG->sce_at_flag, 0) && ckLowerDead() == true) {
+        if (!RSF_CK(pG->room_no, 0) && Flg_ck(pG->loop_flag, 0) && ckLowerDead() == true) {
             RSF_ON(pG->room_no, 0);
             pWork->em[9].setEm(0xDC, 5, true, true, true);
             pWork->em[10].setEm(0xDD, 5, true, true, true);
@@ -598,7 +598,7 @@ static void enemyTask()
             pWork->em[12].setGoto(&pos, 7);
             pWork->em[13].setGoto(&pos, 7);
         }
-        if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->sce_at_flag, 0) && ckButton() == true) {
+        if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0) && ckButton() == true) {
             RSF_ON(pG->room_no, 1);
             if (pG->level >= 4) {
                 SceExec(20, (void*)jumpDownTask, NULL, 0, (SCE_PRIORITY)2, NULL);
@@ -607,7 +607,7 @@ static void enemyTask()
         count++;
         if (count > 100) {
             count = 100;
-            if (pWork->em[3].isActive() == true && Flg_ck(pG->sce_at_flag, 0) && !RSF_CK(pG->room_no, 2)) {
+            if (pWork->em[3].isActive() == true && Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, 2)) {
                 RSF_ON(pG->room_no, 2);
                 pWork->em[3].setGoto(&pPL->pos, 8);
                 pWork->em[17].setEm(0xD0, 5, true, true, true);

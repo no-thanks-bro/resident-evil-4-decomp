@@ -184,7 +184,7 @@ static void bossDeadTask()
 static void bossTask()
 {
     for (;;) {
-        if (!RMF_CK(1) && Flg_ck(pG->sce_at_flag, 2)) {
+        if (!RMF_CK(1) && Flg_ck(pG->loop_flag, 2)) {
             RMF_ON(1);
             EmMgr.destroy(pWork->boss_far);
             EffectEventDelete();
@@ -207,12 +207,12 @@ static void bossTask()
             pPL->ot_kind = 0;
         }
         if (RMF_CK(0)) {
-            if (Flg_ck(pG->sce_at_flag, 1)) {
+            if (Flg_ck(pG->loop_flag, 1)) {
                 RMF_OFF(0);
                 SceSleep(1);
             }
         } else {
-            if (Flg_ck(pG->sce_at_flag, 0)) {
+            if (Flg_ck(pG->loop_flag, 0)) {
                 RMF_ON(0);
                 SceSleep(1);
             }

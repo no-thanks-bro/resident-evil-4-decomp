@@ -309,15 +309,15 @@ void R204Main()
             }
         }
         if (!RMF_CK(1) && !RSF_CK(pG->room_no, 2)) {
-            if (Flg_ck(pG->sce_at_flag, 1)) {
+            if (Flg_ck(pG->loop_flag, 1)) {
                 pWork->near_time++;
                 if (pWork->near_time == 270) {
-                    Flg_on(pG->sce_at_flag, 0);
+                    Flg_on(pG->loop_flag, 0);
                 }
             } else {
                 pWork->near_time = 0;
             }
-            if (SceCkFindPL(NULL) == true || Flg_ck(pG->sce_at_flag, 0) || STA_CK(STATUS_FLAG_08)) {
+            if (SceCkFindPL(NULL) == true || Flg_ck(pG->loop_flag, 0) || STA_CK(STATUS_FLAG_08)) {
                 RMF_ON(1);
                 RSF_ON(pG->room_no, 2);
                 pWork->time = 1;

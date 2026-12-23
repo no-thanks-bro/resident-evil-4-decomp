@@ -105,17 +105,17 @@ void R405Main()
         if (pWork->wait <= 0) {
             u32 num = SceCountEmAlive(0x10, 0x20);
             if (num < 8) {
-                if (Flg_ck(pG->sce_at_flag, 2)) {
+                if (Flg_ck(pG->loop_flag, 2)) {
                     R405_EmSetEvent(&pG->em_list[0x10]);
                     R405_EmSetEvent(&pG->em_list[0x11]);
                     pWork->set_num++;
                     pWork->wait = 240;
-                } else if (Flg_ck(pG->sce_at_flag, 3)) {
+                } else if (Flg_ck(pG->loop_flag, 3)) {
                     R405_EmSetEvent(&pG->em_list[0x13]);
                     R405_EmSetEvent(&pG->em_list[0x14]);
                     pWork->set_num++;
                     pWork->wait = 240;
-                } else if (Flg_ck(pG->sce_at_flag, 1)) {
+                } else if (Flg_ck(pG->loop_flag, 1)) {
                     R405_EmSetEvent(&pG->em_list[0x25]);
                     R405_EmSetEvent(&pG->em_list[0x26]);
                     pWork->set_num++;

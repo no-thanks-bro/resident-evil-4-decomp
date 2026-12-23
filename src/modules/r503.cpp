@@ -539,14 +539,14 @@ static void seAreaTask()
     u32 old = 0;
 
     for (;;) {
-        if (Flg_ck(pG->sce_at_flag, 0) != old) {
-            if (Flg_ck(pG->sce_at_flag, 0)) {
+        if (Flg_ck(pG->loop_flag, 0) != old) {
+            if (Flg_ck(pG->loop_flag, 0)) {
                 SeAtSetOnOff(0, 0);
             } else {
                 SeAtSetOnOff(0, 1);
             }
         }
-        old = Flg_ck(pG->sce_at_flag, 0);
+        old = Flg_ck(pG->loop_flag, 0);
         SceSleep(1);
     }
 }

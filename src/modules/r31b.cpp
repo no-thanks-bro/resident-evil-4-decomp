@@ -445,7 +445,7 @@ void R31bMain()
             if (no != 0xFF) {
                 setPanel(no, 0);
             }
-            if (!RSF_CK(pG->room_no, 23) && Flg_ck(pG->sce_at_flag, 0)) {
+            if (!RSF_CK(pG->room_no, 23) && Flg_ck(pG->loop_flag, 0)) {
                 SceExec(20, (void*)shutterEscape, NULL, 0, (SCE_PRIORITY)2, NULL);
             }
             if (!RSF_CK(pG->room_no, 11) && RSF_CK(pG->room_no, 28) && em->hp <= 0) {

@@ -2659,7 +2659,7 @@ static void countTask()
 static void saveTask()
 {
     for (;;) {
-        if (Flg_ck(pG->sce_at_flag, 0)) {
+        if (Flg_ck(pG->loop_flag, 0)) {
             RSF_ON(pG->room_no, 12);
             GameSave.save(pSaveData, -1);
             SceExit();

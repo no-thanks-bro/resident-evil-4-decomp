@@ -335,7 +335,7 @@ static void waitTask()
         if (time != 0) {
             time--;
         }
-        if (!Flg_ck(pG->sce_at_flag, 6)) {
+        if (!Flg_ck(pG->loop_flag, 6)) {
             u32 alive = SceCountEmAlive(0x10, 0x20);
             if (alive < 5) {
                 if (time == 0) {

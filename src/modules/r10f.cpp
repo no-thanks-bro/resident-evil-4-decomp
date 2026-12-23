@@ -156,7 +156,7 @@ static void farEmTask()
     pWork->far_em[1].setPtr(0x49, -1, false);
     for (;;) {
         if (pWork->far_em[0].isAlive()) {
-            if (Flg_ck(pG->sce_at_flag, 0)) {
+            if (Flg_ck(pG->loop_flag, 0)) {
                 pWork->far_em[0].setMove(true);
                 pWork->far_em[0].setTrans(true);
             } else {
@@ -165,7 +165,7 @@ static void farEmTask()
             }
         }
         if (pWork->far_em[1].isAlive()) {
-            if (Flg_ck(pG->sce_at_flag, 1)) {
+            if (Flg_ck(pG->loop_flag, 1)) {
                 pWork->far_em[1].setMove(true);
                 pWork->far_em[1].setTrans(true);
             } else {

@@ -286,7 +286,7 @@ void R226Main()
     if (!RSF_CK(pG->room_no, 9)) {
         return;
     }
-    if ((Flg_ck(pG->sce_at_flag, 7) || Flg_ck(pG->sce_at_flag, 8)) && SceCountEmAlive(0x10, 0x20) < 11) {
+    if ((Flg_ck(pG->loop_flag, 7) || Flg_ck(pG->loop_flag, 8)) && SceCountEmAlive(0x10, 0x20) < 11) {
         if (!RSF_CK(pG->room_no, 18)) {
             pWork->em[3].setEm(0xB3, -1, false, true, true);
             pWork->em[3].setNoSuspend(false);

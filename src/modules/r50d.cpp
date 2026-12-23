@@ -127,7 +127,7 @@ static void doorLook()
         SceEventEnd(0);
     } else {
         SndCall(6, 3, NULL, 0, 0, NULL);
-        if (Flg_ck(pG->sce_at_flag, 0)) {
+        if (Flg_ck(pG->loop_flag, 0)) {
             SceMesSet(1, 0, 1, 100, mesBottom());
         } else {
             SceMesSet(0, 0, 1, 100, mesBottom());

@@ -91,7 +91,7 @@ void R113Init()
 
 void R113Main()
 {
-    if (Flg_ck(pG->sce_at_flag, 0)) {
+    if (Flg_ck(pG->loop_flag, 0)) {
         if (!RSF_CK(pG->room_no, 3) && SceCountEmAlive(0x10, 0x20) < 6) {
             EmSetFromList2(0xB7, 1);
             RSF_ON(pG->room_no, 3);

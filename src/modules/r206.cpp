@@ -253,7 +253,7 @@ static void barredTask()
         barred0->setClosed();
         barred1->setClosed();
         for (;;) {
-            u32* flag = pG->sce_at_flag;
+            u32* flag = pG->loop_flag;
             int open = 2;
 
             if (Flg_ck(flag, 0)) {
@@ -265,7 +265,7 @@ static void barredTask()
                     barred0->setClose(0);
                 }
             }
-            if (Flg_ck(pG->sce_at_flag, 1)) {
+            if (Flg_ck(pG->loop_flag, 1)) {
                 st = 2; /* FAKE: in the variable of the result above, to have it made again each time */
                 if (barred1->ckStatus() == st) {
                     barred1->setOpen(0);

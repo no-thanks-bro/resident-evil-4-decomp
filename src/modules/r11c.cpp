@@ -427,7 +427,7 @@ static void fightTask()
         }
         if (SceCountEmAlive(0x10, 0x20) < 5) {
             for (i = 0; i < 5; i++) {
-                if (Flg_ck(pG->sce_at_flag, 1)) {
+                if (Flg_ck(pG->loop_flag, 1)) {
                     em = second_em[i];
                     if (!em) {
                         em = EmSetFromList2(second_no[i], 0);
@@ -664,7 +664,7 @@ static void gateOpen(int no)
     gate->pos.y += 45.0f;
     SceSleep(1);
     gate->pos.y = end_y;
-    Flg_on(pG->sce_at_flag, 0);
+    Flg_on(pG->loop_flag, 0);
     SceSleep(10);
     EffectEspDelete(0, pWork->gate_kind, NULL, NULL);
     EffectEspgenDelete(0, pWork->gate_kind, NULL);
@@ -710,7 +710,7 @@ static void gearTask(int dir)
     gear1->parts->ang.y += dir * RAD(0.6f);
     SceSleep(1);
     EstSet(NULL, -1, NULL, NULL, 1, 5, 1, pWork->gear_kind, NULL, NULL);
-    while (!Flg_ck(pG->sce_at_flag, 0)) {
+    while (!Flg_ck(pG->loop_flag, 0)) {
         speed += 0.04f;
         if (speed > 1.0f) {
             speed = 1.0f;
@@ -727,7 +727,7 @@ static void gearTask(int dir)
     EffectEspgenDelete(0, pWork->gear_kind, NULL);
     EffectEfmDelete(0, pWork->gear_kind, NULL);
     SceSleep(10);
-    Flg_off(pG->sce_at_flag, 0);
+    Flg_off(pG->loop_flag, 0);
     pWork->gear_task = NULL;
     SceExit();
 }
@@ -743,7 +743,7 @@ static void weightTask(int dir)
     cObj* weight = SmdGetObjPtr(no);
     weight->setMove(true);
     float speed = 0.0f;
-    while (!Flg_ck(pG->sce_at_flag, 0)) {
+    while (!Flg_ck(pG->loop_flag, 0)) {
         speed += 1.0f;
         if (speed > 15.0f) {
             speed = 15.0f;
@@ -834,7 +834,7 @@ static void leverEnd(int dir)
         EffectEspDelete(0, pWork->gate_kind, NULL, NULL);
         EffectEspgenDelete(0, pWork->gate_kind, NULL);
         EffectEfmDelete(0, pWork->gate_kind, NULL);
-        Flg_off(pG->sce_at_flag, 0);
+        Flg_off(pG->loop_flag, 0);
     }
     pWork->gear_snd = 0;
     pWork->gate_snd = 0;
@@ -881,7 +881,7 @@ static void leverTask()
     pWork->weight_task = NULL;
     pWork->gate_snd = 0;
     pWork->gear_snd = 0;
-    Flg_off(pG->sce_at_flag, 0);
+    Flg_off(pG->loop_flag, 0);
     SceEventStart(false);
     CamCtrl.CutCall(3);
     SceMesSet(0, 0x220, 1, 100, mesBottom());

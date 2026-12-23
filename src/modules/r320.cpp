@@ -675,19 +675,19 @@ void R320Main()
         if (pWork->heli_time < 300 || pWork->em_num == 0) {
             cEm3d* em = (cEm3d*)pWork->heli.getPtr();
 
-            if (Flg_ck(pG->sce_at_flag, 0)) {
+            if (Flg_ck(pG->loop_flag, 0)) {
                 em->setPatrolPos(&heli_pos0);
             }
-            if (Flg_ck(pG->sce_at_flag, 1)) {
+            if (Flg_ck(pG->loop_flag, 1)) {
                 em->setPatrolPos(&heli_pos0);
             }
-            if (Flg_ck(pG->sce_at_flag, 2)) {
+            if (Flg_ck(pG->loop_flag, 2)) {
                 em->setPatrolPos(&heli_pos1);
             }
-            if (Flg_ck(pG->sce_at_flag, 4)) {
+            if (Flg_ck(pG->loop_flag, 4)) {
                 em->setPatrolPos(&heli_pos2);
             }
-            if (Flg_ck(pG->sce_at_flag, 5)) {
+            if (Flg_ck(pG->loop_flag, 5)) {
                 if (!RSF_CK(pG->room_no, 5)) {
                     em->setPatrolPos(&heli_pos3);
                 } else if (!RSF_CK(pG->room_no, 6)) {
@@ -702,35 +702,35 @@ void R320Main()
             }
             moveHeliTarget();
         }
-        if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->sce_at_flag, 0) && RSF_CK(pG->room_no, 8) && pWork->em[0].isActive()) {
+        if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0) && RSF_CK(pG->room_no, 8) && pWork->em[0].isActive()) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
                 SceExec(20, (void*)missileTask1, NULL, 0, (SCE_PRIORITY)2, NULL);
                 pWork->missile_time = 0;
             }
         }
-        if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->sce_at_flag, 1) && RSF_CK(pG->room_no, 10)) {
+        if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->loop_flag, 1) && RSF_CK(pG->room_no, 10)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
                 SceExec(20, (void*)missileTask2, NULL, 0, (SCE_PRIORITY)2, NULL);
                 pWork->missile_time = 0;
             }
         }
-        if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->sce_at_flag, 2) && RSF_CK(pG->room_no, 9)) {
+        if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->loop_flag, 2) && RSF_CK(pG->room_no, 9)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
                 SceExec(20, (void*)missileTask3, NULL, 0, (SCE_PRIORITY)2, NULL);
                 pWork->missile_time = 0;
             }
         }
-        if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->sce_at_flag, 4) && RSF_CK(pG->room_no, 11)) {
+        if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->loop_flag, 4) && RSF_CK(pG->room_no, 11)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
                 SceExec(20, (void*)missileTask4, NULL, 0, (SCE_PRIORITY)2, NULL);
                 pWork->missile_time = 0;
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 5) && !RSF_CK(pG->room_no, 7) && RSF_CK(pG->room_no, 14)) {
+        if (Flg_ck(pG->loop_flag, 5) && !RSF_CK(pG->room_no, 7) && RSF_CK(pG->room_no, 14)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
                 SceExec(20, (void*)missileTask5, NULL, 0, (SCE_PRIORITY)2, NULL);
@@ -791,7 +791,7 @@ void R320Main()
         }
     }
     if (RSF_CK(pG->room_no, 10) && !RSF_CK(pG->room_no, 11)) {
-        if (Flg_ck(pG->sce_at_flag, 3)) {
+        if (Flg_ck(pG->loop_flag, 3)) {
             if (SceCountEmAliveV2(0x10, 0x20) < 8) {
                 if (pWork->reset_num3 == 0) {
                     pWork->reset_num3 = 1;
@@ -830,7 +830,7 @@ void R320Main()
         Vec pos = { 53523.0f, 12868.0f, 7344.0f };
 
         if (pWork->reset_num4 < 6) {
-            if (Flg_ck(pG->sce_at_flag, 4) && pWork->em[45].ckResetEnable()) {
+            if (Flg_ck(pG->loop_flag, 4) && pWork->em[45].ckResetEnable()) {
                 if (resetEm(45, 0x42, 17, 0x4D) || resetEm(17, 0x4D, 17, 0x4D)) {
                     pWork->em[17].setGoto(&pos, 12);
                     pWork->reset_num4++;
@@ -908,28 +908,28 @@ void R320Main()
                 pWork->gatling[4]->setFire();
             }
         }
-        if ((Flg_ck(pG->sce_at_flag, 6) && pWork->em[27].isActive())
-            || (Flg_ck(pG->sce_at_flag, 7) && pWork->em[27].isActive())) {
+        if ((Flg_ck(pG->loop_flag, 6) && pWork->em[27].isActive())
+            || (Flg_ck(pG->loop_flag, 7) && pWork->em[27].isActive())) {
             if (pWork->gatling[4]) {
                 pWork->gatling[4]->stopFire();
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 7) && pWork->em[27].isActive()) {
+        if (Flg_ck(pG->loop_flag, 7) && pWork->em[27].isActive()) {
             if (pWork->gatling[2]) {
                 pWork->gatling[2]->stopFire();
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 8) && pWork->em[27].isActive()) {
+        if (Flg_ck(pG->loop_flag, 8) && pWork->em[27].isActive()) {
             if (pWork->gatling[4]) {
                 pWork->gatling[4]->stopFire();
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 9) && pWork->em[37].isActive()) {
+        if (Flg_ck(pG->loop_flag, 9) && pWork->em[37].isActive()) {
             if (pWork->gatling[3]) {
                 pWork->gatling[3]->stopFire();
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 10)) {
+        if (Flg_ck(pG->loop_flag, 10)) {
             if (pWork->gatling[2]) {
                 pWork->gatling[2]->stopFire();
             }
@@ -2010,7 +2010,7 @@ static void breakTask5()
         pPL->setPos(45469.0f, 9538.0f, -12354.0f);
         CamCtrl.Comeback(0);
     }
-    if (Flg_ck(pG->sce_at_flag, 8)) {
+    if (Flg_ck(pG->loop_flag, 8)) {
         setEm(11, 0x5B);
     }
     SceExit();

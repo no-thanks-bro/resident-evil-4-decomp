@@ -499,13 +499,13 @@ static int getHatchSide()
 {
     int side = 4;
 
-    if (Flg_ck(pG->sce_at_flag, 0)) {
+    if (Flg_ck(pG->loop_flag, 0)) {
         side = 3;
         if (pPL->ang.y > 0.0f) {
             side = 2;
         }
     }
-    if (Flg_ck(pG->sce_at_flag, 1)) {
+    if (Flg_ck(pG->loop_flag, 1)) {
         side = 1;
         if (pPL->ang.y > 0.0f) {
             side = 0;

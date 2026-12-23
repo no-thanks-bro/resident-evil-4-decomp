@@ -14,7 +14,7 @@ static void keyTask()
         while (ItemMgr.check(0x84) != 1) {
             SceSleep(1);
         }
-        if (Flg_ck(pG->sce_at_flag, 0)) {
+        if (Flg_ck(pG->loop_flag, 0)) {
             SndCall(6, 4, NULL, 0, 0, NULL);
             SceMesSet(4, 0, 1, 100, mesBottom());
             Flg_on(pG->door_flag, 18);

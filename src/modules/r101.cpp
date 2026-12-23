@@ -222,13 +222,13 @@ void R101Init()
 void R101Main()
 {
     if (!RSF_CK(pG->room_no, 7)) {
-        if (!RSF_CK(pG->room_no, 12) && Flg_ck(pG->sce_at_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
+        if (!RSF_CK(pG->room_no, 12) && Flg_ck(pG->loop_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
             RSF_ON(pG->room_no, 12);
             EmListSetAlive(0x1B, false);
             setEm(0x1B, -1, true, true, true);
             pWork->em_num++;
         }
-        if (!RSF_CK(pG->room_no, 13) && Flg_ck(pG->sce_at_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
+        if (!RSF_CK(pG->room_no, 13) && Flg_ck(pG->loop_flag, 0) && SceCountEmAlive(0x10, 0x20) < 9) {
             RSF_ON(pG->room_no, 13);
             EmListSetAlive(0x1A, false);
             setEm(0x1A, -1, true, true, true);

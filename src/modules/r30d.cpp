@@ -176,8 +176,8 @@ void R30dMain()
                 if (pWork->switch_time[i] <= 0) {
                     switch (i) {
                     case 0:
-                        if ((!Flg_ck(pG->sce_at_flag, 0) && Flg_ck(pG->sce_at_flag, 3)) ||
-                            (!Flg_ck(pG->sce_at_flag, 1) && Flg_ck(pG->sce_at_flag, 4))) {
+                        if ((!Flg_ck(pG->loop_flag, 0) && Flg_ck(pG->loop_flag, 3)) ||
+                            (!Flg_ck(pG->loop_flag, 1) && Flg_ck(pG->loop_flag, 4))) {
                             sw[i]->setOpen();
                         }
                         break;
@@ -278,7 +278,7 @@ static void ashleyTask()
         }
         SceExit();
     }
-    if (!Flg_ck(pG->sce_at_flag, 11)) {
+    if (!Flg_ck(pG->loop_flag, 11)) {
         SceUpCut(11, -1, -1, (UP_CUT_ATTR)0);
         SceExit();
     }
@@ -353,15 +353,15 @@ static void crankTask()
     if (pSUB == NULL) {
         SceExit();
     }
-    if (!(Flg_ck(pG->sce_at_flag, 7) && Flg_ck(pG->sce_at_flag, 10)) &&
-        !(Flg_ck(pG->sce_at_flag, 8) && Flg_ck(pG->sce_at_flag, 9))) {
+    if (!(Flg_ck(pG->loop_flag, 7) && Flg_ck(pG->loop_flag, 10)) &&
+        !(Flg_ck(pG->loop_flag, 8) && Flg_ck(pG->loop_flag, 9))) {
         SceUpCut(1, -1, -1, (UP_CUT_ATTR)0);
         SceExit();
     }
     CamCtrl.CutCall(7);
     pPL->beginEvent(0);
     SetSubAux(crankMove, NULL);
-    if (Flg_ck(pG->sce_at_flag, 7)) {
+    if (Flg_ck(pG->loop_flag, 7)) {
         cObj* obj = pWork->crank_obj[1];
         if (obj) {
             pPL->setPos(obj->pos.x - 828.79f, 0.0f, obj->pos.z - 55.0f);

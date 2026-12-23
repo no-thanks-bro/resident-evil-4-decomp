@@ -702,7 +702,7 @@ def rename(texts, types, uses, lost, jobs, say, done, dry):
         if old not in types.decls[k]:
             if (k, old) in types.renamed:
                 todo[k, old] = new
-            else:
+            elif not done:
                 bad.append("%s has no member %s" % (cls, old))
             continue
         if not re.fullmatch(r"[A-Za-z_]\w*", new):
@@ -712,7 +712,7 @@ def rename(texts, types, uses, lost, jobs, say, done, dry):
                 bad.append("%s: %s has a member %s already" % (cls, f[1], new))
         if any(re.search(r"^[ \t]*#[ \t]*define[ \t]+%s\b" % new, t, re.M) for t in texts.values()):
             bad.append("%s is a macro" % new)
-        if (k, old) in todo or (k, new) in {(a, n) for (a, _), n in todo.items()}:
+        if (k, old) in todo or (k, new) in {(a, n) for (a, o), n in todo.items() if (a, o) not in types.renamed}:
             bad.append("%s: %s or %s stands twice in the list" % (cls, old, new))
         todo[k, old] = new
         tells[types.decls[k][old].path, types.decls[k][old].pos] = say.get((cls, new), "")

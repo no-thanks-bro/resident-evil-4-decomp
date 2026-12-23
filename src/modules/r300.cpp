@@ -426,7 +426,7 @@ void R300Main()
             PSVECScale(&center, &center, 0.5f);
             PSVECSubtract(&add, &center, &add);
             PSVECAdd(&pos, &add, &pos);
-        } else if (Flg_ck(pG->sce_at_flag, 0)) {
+        } else if (Flg_ck(pG->loop_flag, 0)) {
             pos = pPL->pos;
             pos.y += 0.0f;
         } else {
@@ -439,7 +439,7 @@ void R300Main()
         setLight(SmdGetObjPtr(0x37), pWork->light_pos, SmdGetObjPtr(0x36));
     }
     if (!RSF_CK(pG->room_no, FLAG_ASHLEY)) {
-        if (Flg_ck(pG->sce_at_flag, 1)) {
+        if (Flg_ck(pG->loop_flag, 1)) {
             pWork->se_wait--;
             if (pWork->se_wait < 0) {
                 pWork->se_wait = (u8)(Rnd() % 180) + 90;
@@ -447,7 +447,7 @@ void R300Main()
             }
         }
     }
-    if (Flg_ck(pG->sce_at_flag, 2)) {
+    if (Flg_ck(pG->loop_flag, 2)) {
         if (!RMF_CK(ROOM_HIDE)) {
             RMF_ON(ROOM_HIDE);
             SmdSetTrans(0x13, 0);

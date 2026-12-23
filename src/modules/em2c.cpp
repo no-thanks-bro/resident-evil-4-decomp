@@ -293,7 +293,7 @@ static void Em2cDamageCk(cEm2c* em)
     bool no_die;
 
     if (em->hp > 0 && !(wk->flag & 0x100000) && !(wk->flag & 0x800) && !(wk->flag & 0x40) && !em->dmg_info.isDamage()
-        && (pG->sce_at_flag[0] & 0x80000000)) {
+        && (pG->loop_flag[0] & 0x80000000)) {
         Em2cTexBlendSet(em);
         if (wk->flag & 0x200000) {
             em->r_no[0] = 2;

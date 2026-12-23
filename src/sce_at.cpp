@@ -294,8 +294,8 @@ void SceAtSetExecFlg(u32 no)
 
 void SceAtWorkLoopInit()
 {
-    pG->sce_at_flag[0] = 0;
-    pG->sce_at_flag[1] = 0;
+    pG->loop_flag[0] = 0;
+    pG->loop_flag[1] = 0;
     SceAtClearHitFlg();
     SceAtClearExecFlg();
 }

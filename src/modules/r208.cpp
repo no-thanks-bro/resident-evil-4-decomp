@@ -319,7 +319,7 @@ void R208Main()
         cEmBarred* gate1;
 
         if (getRoomEtcBarred(0xE, &gate0, 1) == 1 && getRoomEtcBarred(0xF, &gate1, 1) == 1) {
-            if (Flg_ck(pG->sce_at_flag, 4)) {
+            if (Flg_ck(pG->loop_flag, 4)) {
                 int closed = 2;
                 if (gate0->ckStatus() == closed) {
                     gate0->setOpen(0);
@@ -327,7 +327,7 @@ void R208Main()
             } else if (gate0->ckStatus() == 1) {
                 gate0->setClose(0);
             }
-            if (Flg_ck(pG->sce_at_flag, 5)) {
+            if (Flg_ck(pG->loop_flag, 5)) {
                 int closed = 2;
                 if (gate1->ckStatus() == closed) {
                     gate1->setOpen(0);
@@ -452,16 +452,16 @@ void R208Main()
         SceAtSetEnable(0x16, false);
     }
     /* The two switches in the floor */
-    if (Flg_ck(pG->sce_at_flag, 0) || RSF_CK(pG->room_no, 5)) {
+    if (Flg_ck(pG->loop_flag, 0) || RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[0] += 15.0f;
     }
-    if (!Flg_ck(pG->sce_at_flag, 0) && !RSF_CK(pG->room_no, 5)) {
+    if (!Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[0] -= 15.0f;
     }
-    if (Flg_ck(pG->sce_at_flag, 1) || RSF_CK(pG->room_no, 5)) {
+    if (Flg_ck(pG->loop_flag, 1) || RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[1] += 15.0f;
     }
-    if (!Flg_ck(pG->sce_at_flag, 1) && !RSF_CK(pG->room_no, 5)) {
+    if (!Flg_ck(pG->loop_flag, 1) && !RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[1] -= 15.0f;
     }
     if (pWork->switch_y[0] < 0.0f) {
@@ -836,7 +836,7 @@ static void startEmTask()
 
 static void enterBack()
 {
-    if ((u32)SceCountEmAlive(0x10, 0x20) < 4 && Flg_ck(pG->sce_at_flag, 3)) {
+    if ((u32)SceCountEmAlive(0x10, 0x20) < 4 && Flg_ck(pG->loop_flag, 3)) {
         setBackEm();
     }
     SceExit();
@@ -844,7 +844,7 @@ static void enterBack()
 
 static void enterSide()
 {
-    if ((u32)SceCountEmAlive(0x10, 0x20) < 6 && Flg_ck(pG->sce_at_flag, 2)) {
+    if ((u32)SceCountEmAlive(0x10, 0x20) < 6 && Flg_ck(pG->loop_flag, 2)) {
         setSideEm();
     }
     SceExit();

@@ -615,21 +615,21 @@ static void startEnd()
 static void laserCtrlTask()
 {
     while (!RSF_CK(pG->room_no, 0)) {
-        if (Flg_ck(pG->sce_at_flag, 3) && !RMF_CK(2)) {
+        if (Flg_ck(pG->loop_flag, 3) && !RMF_CK(2)) {
             RMF_ON(2);
             execLaser(0);
         }
-        if (Flg_ck(pG->sce_at_flag, 4) && !RMF_CK(3)) {
+        if (Flg_ck(pG->loop_flag, 4) && !RMF_CK(3)) {
             RMF_ON(3);
             stopLaser(0);
             execLaser(1);
         }
-        if (Flg_ck(pG->sce_at_flag, 5) && !RMF_CK(4)) {
+        if (Flg_ck(pG->loop_flag, 5) && !RMF_CK(4)) {
             RMF_ON(4);
             stopLaser(1);
             execLaser(2);
         }
-        if (Flg_ck(pG->sce_at_flag, 6) && RMF_CK(21) && !RMF_CK(5)) {
+        if (Flg_ck(pG->loop_flag, 6) && RMF_CK(21) && !RMF_CK(5)) {
             RMF_ON(5);
             execLaser(3);
         }

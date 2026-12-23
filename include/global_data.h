@@ -264,7 +264,7 @@ struct GLOBAL_WORK {
     u8 field_0x1c0[4];       /* 0x1C0: from here to 0x7E74 cleared for each room */
     u32 stop_flag[1];        /* 0x1C4 */
     u32 room_flag[2];        /* 0x1C8 */
-    u32 sce_at_flag[2];      /* 0x1D0: a bit for each area that somebody is in, cleared by SceAtWorkLoopInit */
+    u32 loop_flag[2];        /* 0x1D0: flags of the room for one turn of the main loop, cleared by SceAtWorkLoopInit */
     u8 field_0x1d8[0x7C28];  /* 0x1D8 */
     u32 field_0x7e00;        /* 0x7E00: used by primInit and primFree */
     u32 field_0x7e04;        /* 0x7E04 */

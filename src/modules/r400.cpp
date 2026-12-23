@@ -281,25 +281,25 @@ void R400Main()
             RMF_ON(1);
         }
         if (RMF_CK(1)) {
-            if (Flg_ck(pG->sce_at_flag, 0)) {
+            if (Flg_ck(pG->loop_flag, 0)) {
                 setEnemies0();
             }
-            if (Flg_ck(pG->sce_at_flag, 1)) {
+            if (Flg_ck(pG->loop_flag, 1)) {
                 setEnemies1();
             }
-            if (Flg_ck(pG->sce_at_flag, 2)) {
+            if (Flg_ck(pG->loop_flag, 2)) {
                 setEnemies2();
             }
-            if (Flg_ck(pG->sce_at_flag, 3)) {
+            if (Flg_ck(pG->loop_flag, 3)) {
                 setEnemies3();
             }
-            if (Flg_ck(pG->sce_at_flag, 4)) {
+            if (Flg_ck(pG->loop_flag, 4)) {
                 setEnemies4();
             }
-            if (Flg_ck(pG->sce_at_flag, 5)) {
+            if (Flg_ck(pG->loop_flag, 5)) {
                 setEnemies5();
             }
-            if (Flg_ck(pG->sce_at_flag, 6)) {
+            if (Flg_ck(pG->loop_flag, 6)) {
                 setEnemies6();
             }
             if (RMF_CK(16) && pWork->em_num < 7) {
@@ -317,15 +317,15 @@ void R400Main()
                 resetEnemy(0x77, 1);
                 RMF_OFF(18);
             }
-            if (SceAtItemFlgCk(0x80) == 1 && !RSF_CK(pG->room_no, 0) && Flg_ck(pG->sce_at_flag, 8)) {
+            if (SceAtItemFlgCk(0x80) == 1 && !RSF_CK(pG->room_no, 0) && Flg_ck(pG->loop_flag, 8)) {
                 RSF_ON(pG->room_no, 0);
                 setEnemiesItem0();
             }
-            if (SceAtItemFlgCk(0x81) == 1 && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->sce_at_flag, 9)) {
+            if (SceAtItemFlgCk(0x81) == 1 && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 9)) {
                 RSF_ON(pG->room_no, 1);
                 setEnemiesItem1();
             }
-            if (SceAtItemFlgCk(0x82) == 1 && !RSF_CK(pG->room_no, 2) && Flg_ck(pG->sce_at_flag, 10)) {
+            if (SceAtItemFlgCk(0x82) == 1 && !RSF_CK(pG->room_no, 2) && Flg_ck(pG->loop_flag, 10)) {
                 RSF_ON(pG->room_no, 2);
                 setEnemiesItem2();
             }
@@ -343,7 +343,7 @@ void R400Main()
             }
         }
     }
-    if (Flg_ck(pG->sce_at_flag, 33)) {
+    if (Flg_ck(pG->loop_flag, 33)) {
         if (!RMF_CK(7)) {
             RMF_ON(7);
             SmdSetTrans(0x1E, 0);
@@ -402,13 +402,13 @@ static void resetEnemy(u32 no, int second)
     }
 
     EM_LIST* list;
-    if (Flg_ck(pG->sce_at_flag, 2)) {
+    if (Flg_ck(pG->loop_flag, 2)) {
         if (second == 0) {
             list = &pG->em_list[0x11];
         } else {
             list = &pG->em_list[0x12];
         }
-    } else if (Flg_ck(pG->sce_at_flag, 32)) {
+    } else if (Flg_ck(pG->loop_flag, 32)) {
         if (second == 0) {
             list = &pG->em_list[0x61];
         } else {

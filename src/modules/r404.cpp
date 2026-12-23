@@ -122,7 +122,7 @@ void R404Main()
     int num3 = sizeof(smd3) / sizeof(smd3[0]);
     int i;
 
-    if (Flg_ck(pG->sce_at_flag, 0)) {
+    if (Flg_ck(pG->loop_flag, 0)) {
         if (!RMF_CK(1)) {
             RMF_ON(1);
             for (i = 0; i < num; i++) {
@@ -137,7 +137,7 @@ void R404Main()
             }
         }
     }
-    if (Flg_ck(pG->sce_at_flag, 1)) {
+    if (Flg_ck(pG->loop_flag, 1)) {
         if (!RMF_CK(2)) {
             RMF_ON(2);
             for (i = 0; i < num2; i++) {
@@ -152,7 +152,7 @@ void R404Main()
             }
         }
     }
-    if (Flg_ck(pG->sce_at_flag, 2)) {
+    if (Flg_ck(pG->loop_flag, 2)) {
         if (!RMF_CK(3)) {
             RMF_ON(3);
             for (i = 0; i < num3; i++) {

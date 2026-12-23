@@ -136,7 +136,7 @@ GLOBAL_WORK field_0x50 core_data   # a data file, begins with a table of offsets
 GLOBAL_WORK field_0x54 option_data # a data file, set by OptionDataRead
 GLOBAL_WORK field_0x58 pl_data     # the one of the player
 GLOBAL_WORK field_0x78 motion_speed # for all motions
-GLOBAL_WORK field_0x1d0 sce_at_flag # a bit for each area that somebody is in, cleared by SceAtWorkLoopInit
+GLOBAL_WORK field_0x1d0 loop_flag  # flags of the room for one turn of the main loop, cleared by SceAtWorkLoopInit
 GLOBAL_WORK field_0x7ec5 level     # the difficulty
 GLOBAL_WORK field_0x7ee2 wep_no
 GLOBAL_WORK field_0x7ee3 wep_type  # 1 = the other model of the weapon
@@ -185,3 +185,4 @@ ID_UNIT field_0x94 child           # the first one
 ID_UNIT field_0x98 prev_unit       # the one in front of it with the same parent
 ID_UNIT field_0x9c next_unit       # the one behind it with the same parent
 ID_UNIT field_0xa0 tex_no          # 0xFF = none
+GLOBAL_WORK sce_at_flag loop_flag  # flags of the room for one turn of the main loop, cleared by SceAtWorkLoopInit

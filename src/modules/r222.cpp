@@ -314,13 +314,13 @@ void R222Main()
     SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y = LIMIT_ANGLE(SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y);
     ang = SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y;
     if ((ang > way0_min0 && ang < way0_max0) || (ang > way0_min1 && ang < way0_max1)) {
-        if (Flg_ck(pG->sce_at_flag, 0)) {
+        if (Flg_ck(pG->loop_flag, 0)) {
             STA_OFF(STATUS_FLAG_1C);
         }
         eprintf(216, 56, 4, 0, "%f", ang);
         SceAtSetEnable(8, false);
     } else {
-        if (Flg_ck(pG->sce_at_flag, 0)) {
+        if (Flg_ck(pG->loop_flag, 0)) {
             STA_ON(STATUS_FLAG_1C);
         }
         SceAtSetEnable(8, true);
@@ -329,13 +329,13 @@ void R222Main()
     SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y = LIMIT_ANGLE(SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y);
     ang = SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y;
     if ((ang > way1_min0 && ang < way1_max0) || (ang > way1_min1 && ang < way1_max1)) {
-        if (Flg_ck(pG->sce_at_flag, 1)) {
+        if (Flg_ck(pG->loop_flag, 1)) {
             STA_OFF(STATUS_FLAG_1C);
         }
         eprintf(216, 70, 4, 0, "%f", ang);
         SceAtSetEnable(7, false);
     } else {
-        if (Flg_ck(pG->sce_at_flag, 1)) {
+        if (Flg_ck(pG->loop_flag, 1)) {
             STA_ON(STATUS_FLAG_1C);
         }
         eprintf(216, 70, 2, 0, "%f", ang);
@@ -694,7 +694,7 @@ static void endStart()
     SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag |= 2;
     SmdGetObjPtr(OBJ_CAGE_L)->be_flag |= 2;
     SmdGetObjPtr(OBJ_CAGE_R)->be_flag |= 2;
-    if (Flg_ck(pG->sce_at_flag, 2)) {
+    if (Flg_ck(pG->loop_flag, 2)) {
         SndStrReq(pWork->str_id, 8, 0, 0);
     }
     SceExit();

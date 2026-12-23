@@ -378,7 +378,7 @@ void R209Main()
                 }
             }
         }
-        if (Flg_ck(pG->sce_at_flag, 10)) {
+        if (Flg_ck(pG->loop_flag, 10)) {
             Flg_on(area, 0x40);
         }
     }

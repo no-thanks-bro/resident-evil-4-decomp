@@ -287,7 +287,7 @@ static void thunderTask()
 static void emTask()
 {
     for (;;) {
-        if (Flg_ck(pG->sce_at_flag, 0) && !RSF_CK(pG->room_no, 2) && SceCountEmAlive(0x10, 0x20) < 6) {
+        if (Flg_ck(pG->loop_flag, 0) && !RSF_CK(pG->room_no, 2) && SceCountEmAlive(0x10, 0x20) < 6) {
             EmSetFromList2(0x7D, 1);
             RSF_ON(pG->room_no, 2);
             SceExit();
