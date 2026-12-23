@@ -46,16 +46,12 @@ public:
     YARARE_INFO yarare;              /* 0x3E0: the first part of its body that can be hit */
     cDmgInfo dmg_info;               /* 0x420 */
     Vec target;                      /* 0x440 */
-    s32 field_0x450;                 /* 0x450 ? */
-    s32 field_0x454;                 /* 0x454 ? */
-    u8 field_0x458;                  /* 0x458 ? */
-    u8 field_0x459[0x3];             /* 0x459 */
-    s32 field_0x45c;                 /* 0x45C ? */
+    Vec catch_ofs;                   /* 0x450: how far it still has to go to its place when it holds somebody */
     Vec field_0x460;                 /* 0x460 */
     Vec field_0x470;                 /* 0x470 */
     u32* field_0x480;                /* 0x480: a data file with its motions */
     u32* field_0x484;                /* 0x484 */
-    s32 field_0x488;                 /* 0x488 ? */
+    void (*scenario)(cEm*);          /* 0x488: what an event makes it do */
     u8 field_0x48c[0x4];             /* 0x48C */
     cEm* field_0x490;                /* 0x490 */
     u32 field_0x494;                 /* 0x494 */

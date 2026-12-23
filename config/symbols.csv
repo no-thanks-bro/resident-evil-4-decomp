@@ -1327,3 +1327,5 @@ main,0x21e218,moveAnm__FP7ID_UNIT
 main,0x21c720,ckData__FP9ID_DATA_2UcUi
 main,0x21db28,moveColor__FP7ID_UNIT
 main,0x21dfc0,moveMatrix__FP7ID_UNIT
+main,0x1bee78,yarareShotCk__FP3cEmP6tagVecT1Us
+main,0x1c04d8,yarareBombCk__FP3cEmP6tagVecT1ffUs
