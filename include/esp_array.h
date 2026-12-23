@@ -96,6 +96,11 @@ public:
     void ApplyMatrix(float ((*parent)[4])[4]);
 };
 
+/* The places in the picture of the four corners. */
+struct ST4 {
+    Vec v[4];
+};
+
 /* What the camera sees, in its own space and in the world */
 extern tagGEOM_HEXAHEDRON _esp_l_box;
 extern tagGEOM_HEXAHEDRON _esp_box;

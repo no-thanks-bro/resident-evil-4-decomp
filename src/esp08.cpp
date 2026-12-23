@@ -63,11 +63,6 @@ void cEsp08::move()
 
 INCLUDE_ASM(Esp08_Trans__FP4cEsp);
 
-/* The places in the picture of the four corners. */
-struct ST4 {
-    Vec v[4];
-};
-
 /* Draws what is behind the square again, moved a little. */
 void Esp08_ShimmerTransPoly(cEsp* esp, tagVec* poly, tagVec* st, _GXColor color, float scale, int& num)
 {

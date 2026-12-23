@@ -915,3 +915,11 @@ main,0x41b584,shake_speed_y
 main,0x41b588,shake_ang_x
 main,0x41b58c,shake_ang_y
 main,0x41b590,shake_next
+main,0x1edf38,EspTransType__FP4cEspUcUc
+main,0x1f0c18,EspTransDivided__FP4cEsp
+main,0x1f0b58,EspGetSurfacePos__FP6tagVecN30ffT0
+main,0x1f1118,EspTransScr__FP4cEsp
+main,0x1f1278,EspTransCommon__FP4cEsp
+main,0x322bf0,poly_pos
+main,0x322c30,poly_st
+main,0x1f4888,func_001F4888__FPC13SCISSOR_POINTT0iP13SCISSOR_POINTf
