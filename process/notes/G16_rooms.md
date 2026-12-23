@@ -138,3 +138,6 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - r224: `atari_info.on()`, `off()` (both bits, 0x300). A speed or a limit that stands in an `f2x` register over a loop is a `float` variable at the top.
   A loop that ends with stores (`ang.x = end;`): when only two registers are swapped, put the stores in front of the `break`.
   `pPL->cModel::motionSet(..)` where the game calls the one of `cModel` with five arguments.
+- r225: a room's own lift = the text of `SceElevator` (`sce_com.cpp`) with small changes; two loops with a counter there have a counter each (`for (int i`).
+  `lui; addiu a0, a0, %lo(leonJacket)` made anew for each use = one pointer variable that is set twice.
+- Still open in G22: r21a, r21d, r227, r223, r222, r221, r22c, r226 (nothing written yet but what `tools/draft_room.py` gives), `moveLever` of r224 (parked).
