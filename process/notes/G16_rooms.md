@@ -63,3 +63,12 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A switch over the number of a list (`pG->em_list_no`) with two equal cases has the body twice in the source.
 - A second pair of vectors on the stack place of the first: the first one stands in a block `{ Vec pos = ...; pPL->setPos(pos); }`.
 - A copy `v1 = v0` of `SetObjSmd(...)` in each case of a switch: one variable declared in front of the switch.
+- A loop with its exit in the middle that is not turned round (`beq exit ... SceSleep, b top`; constants loaded before the loop) = `do { if (x) break;
+  SceSleep(1); } while (1);`. `for (;;)` and `while` with the same body are turned round (`b middle` before the loop, the test at the end).
+- Something `static` that is filled from a call and has its address (`lui`) loaded before the call: the types differ (`static cModel* p = SmdGetObjPtr(n)`).
+- A local table filled with values from a call or a file and then copied as a whole (`ld ld ld ld, sd sd sd sd`): plain arrays, `u32 tbl[10][6] = {...}`;
+  with a struct inside the compiler clears it with `memset` first.
+- The virtual functions of an enemy with id 0x10 to 0x20 (`ckFindPL` = table + 0x60): `((cEm10*)em)->ckFindPL()`.
+- Two uses of the same `u32 i` in several loops of one function (it keeps an `s` register where none is needed) = one declaration at the top.
+- `sce_obj.h`: `cSceObj` moves a model from one place to another (`initMove1_pos`, `initMove1_ang`, then `move()` each frame until it is false).
+- `include/st1.h` declares the rooms of the village; the table of the rooms needs `roomdata.h` in front of `read.h` (else `swl/swr`).
