@@ -159,6 +159,13 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `beql` around one constant instead of `movz`: the branch has a second assignment whose value nobody uses (copy_frame).
 - `AddQuad(tag, SCE_GIF_SET_TAG(num - 1, ...))`: the `- 1` in the argument, not in the variable (gif_end). `daddu a2, zero` in front of the first packet = a variable `u64 tex1 = 0` (ADJUSTSCREEN::Draw). A `_GLOBAL_$D$` with empty contents = an empty destructor `~X() {}` of a global object.
 - filter0a: complete. `filter0a_bokashi` needed one variable for the width and later for the number of strips (found by `tools/permute.py`).
+- `tools/permute.py` (automatic search of source forms), 5 to 12 minutes and 5,000 to 27,000 forms each, WITHOUT anything better: `Esp08_Trans`, `Esp18_Trans`, `roomInit`,
+  `PenClothMove3`, `SndCall`, `tvModeWide`, `HermiteExport`, `EspCalcVertexScissor`, `EspCommonTrans`, `SetFreeWork` of esp1a, `MercSysMoveStart`. Their cause is most likely not in the
+  text of the function: a helper, a type or a header. `main`: 99.73% at most, as known, with `(u16)systemResetCheck()`; one `int i` for both loops or two gives the same.
+  `bool ret = systemResetCheck()` gives the right registers too, but tests against 0.
+- `Em3fNextAct` (em3f): from 91.4% to 96.4% by `RAD(70.0f) > wk->pl_ang_abs` in place of `wk->pl_ang_abs < RAD(70.0f)`; 97.1% with the result of `Em3fJumpDownCk` and of `Em3fBehindCk`
+  in one `int` variable, `ret` as a `bool` that takes it over. `setBomb` (em_mine): `r_no[0] = 1; r_no[1] = no;` written in both branches costs fewer wrong instructions (95.7%, but the branches fit better).
+- filter0a_bokashi MATCHES in the form of `process/parked/filter0a/` (one variable for the width and later for the number of strips), to be landed; FilterInit (only an unused stack slot missing) is parked.
 - `srl v1, v1, 4; addiu v1, v1, -1` in one register (dma_end): `u32 num = (a - b) >> 4; num -= 1;`; `/ 16 - 1` takes a second register.
 - Order of the inline functions at the end of a unit: destructor before `__tf` = the class has no destructor of its own in the source (ADJUSTSCREEN), `__tf` before destructor = it declares one.
 - dvd: complete with its data. Classes in `dvd.h`; the lists of parts are `blkPtr` / `blkWork` with a copy `...Bak` each (`blockRead`), their kinds the enum `DVD_BLK_...` in `dvd.cpp`; `SND_MEM SndMem` (where the sound blocks lie) in `ps2snd.h`.

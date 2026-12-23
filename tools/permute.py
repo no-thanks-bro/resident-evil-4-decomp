@@ -89,9 +89,9 @@ class Bench:
         self.func, self.whole = func, whole
         ours, _, rest = T.split_spec(func)
         f = T.original(image).func(rest) if not rest.startswith("0x") else T.original(image).img.func(int(rest, 16))
-        self.target, self.single = f, False
+        self.target, self.single = None, False
         self.known = T.places(src, image, None, None, image, "")
-        self.sym = None                     # its name in the object, known after the first compile
+        self.sym = None                     # its name in the object, and the original's function: known after the first compile
         self.name = ours or (f.name if f and (f.named or rest.startswith("0x")) else rest)
         with open(os.path.join(ROOT, src), encoding="utf-8") as fh:
             self.file = fh.read()
@@ -448,7 +448,7 @@ def main():
     # the same score as in the whole file, and with the text as it was
     full = T.substitute(bench.file, bench.name, bench.prefix + "\n" + body)
     want = whole_score(full, a.src, bench, image)
-    bench.sym = want.name
+    bench.sym, bench.target = want.name, T.original(image).img.func(want.addr)
     asm = bench.assembly(bench.expand([f.text()])[0])
     if asm is None:
         sys.exit("permute.py: it does not compile\n" + "\n".join(bench.why.split("\n")[:12]))
@@ -466,7 +466,7 @@ def main():
         if not r or abs(r[2] - want.score) > 0.005:
             print("other functions of the file count: the whole file is compiled each time")
             bench = Bench(a.src, a.func, image, bench.prefix, True)
-            bench.sym = want.name
+            bench.sym, bench.target = want.name, T.original(image).img.func(want.addr)
             bench.single = True
     if a.show or (not got[0] and not a.test):
         return 0
