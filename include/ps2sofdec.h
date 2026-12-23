@@ -47,6 +47,7 @@ public:
     int field_0x280;
     char name[0x20];    /* 0x284 */
     u16 fno;            /* 0x2A4 */
+    u8 field_0x2a8[0x18]; /* 0x2A8: the size of the class is known only by what stands behind Sofdec */
 
     cSofdec() { }
     ~cSofdec() { }
@@ -58,6 +59,7 @@ public:
     void finishMovie();
     int initWork();
     int Initialize(const char*, u32);
+    int InitializeName(const char*, u32);
     int initSub(u16, u32);
     int initSubSub(u32);
     int Move();

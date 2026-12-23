@@ -3,6 +3,8 @@
 #include "dvd.h"
 #include "global.h"
 #include "libc.h"
+#include "libdma.h"
+#include "libgraph.h"
 #include "main.h"
 #include "main_mem.h"
 #include "main_sub.h"
@@ -13,7 +15,7 @@
 #include "ps2scheduler.h"
 #include "ps2snd.h"
 #include "ps2vif1.h"
-#include "include_asm.h"
+#include "vu0packet.h"
 
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/ps2sofdec.cpp"
 
@@ -35,13 +37,12 @@
 
 #define HEAP_MOVIE 11
 
-static MwsfdHdrInf headerInfo;
+/* Where the picture lies in the texture memory */
+#define FRAME_TBP 0x1C00
+
 static MWPLY framePlayer = NULL;
-cSofdec Sofdec;
-u16 seamlessList[24];
 
 static void errorFunc(void* obj, const char* message);
-void drawFrame(void* p);
 
 /* Sets up the movie library. */
 void SofdecInit()
@@ -57,7 +58,56 @@ void SofdecInit()
     mwPlyInitSfdFx(&prm);
 }
 
-INCLUDE_ASM(drawFrame__FPv);
+/* Draws the picture of the movie: sends it to the texture memory in columns of 16 pixels and draws it from there
+   in stripes 32 wide, in the middle of the screen. */
+static void drawFrame(void* p)
+{
+    MwsfdFrmObj* frame = &((cSofdec*)p)->wk.frame;
+
+    if (frame->bufadr != NULL) {
+        u16 w = frame->width;
+        u16 h = frame->height;
+        u32 image = (u32)frame->bufadr;
+        OTW otw;
+
+        otw.Open();
+        for (int i = 0; i < w / 16; i++) {
+            int x = i * 16;
+            otw.InsIMG(image + x * h * 4, FRAME_TBP, w / 64, 0, x, 0, 16, h);
+        }
+
+        u64* dma_tag;
+        u64* gif_tag;
+        BeginTag(&otw, dma_tag);
+        BeginTag(&otw, gif_tag);
+        StoreQuad(&otw, 0, SCE_GS_TEXFLUSH);
+        int tw = 9;
+        int th = 9;
+        int tbp = FRAME_TBP;
+        StoreQuad(&otw, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_2);
+        StoreQuad(&otw, SCE_GS_SET_TEX0(tbp, w / 64, 0, tw, th, 1, 1, 0, 0, 0, 0, 1), SCE_GS_TEX0_2);
+        StoreQuad(&otw, SCE_GS_SET_CLAMP(2, 2, 0, w - 1, 0, h - 1), SCE_GS_CLAMP_2);
+        StoreQuad(&otw, SCE_GS_SET_TEST(1, 0, 0, 1, 0, 0, 1, 1), SCE_GS_TEST_2);
+        StoreQuad(&otw, SCE_GS_SET_PRIM(6, 0, 1, 0, 0, 0, 1, 1, 0), SCE_GS_PRIM);
+        StoreQuad(&otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000), SCE_GS_RGBAQ);
+        for (int x = (0x100 - w / 2) & ~0x1F; x < ((w / 2 + 0x11F) & ~0x1F); x += 32) {
+            StoreQuad(&otw, SCE_GS_SET_SCISSOR(x, x + 31, 0, 447), SCE_GS_SCISSOR_2);
+            StoreQuad(&otw, SCE_GS_SET_UV(8, 8), SCE_GS_UV);
+            StoreQuad(&otw, SCE_GS_SET_XYZF((0x800 - w / 2) * 16, (0x800 - h * 448 / 672) * 16, 0xFFFFFF, 0), SCE_GS_XYZF2);
+            StoreQuad(&otw, SCE_GS_SET_UV(w * 16 + 8, h * 16 + 8), SCE_GS_UV);
+            StoreQuad(&otw, SCE_GS_SET_XYZF((w / 2 + 0x800) * 16, (h * 448 / 672 + 0x800) * 16, 0xFFFFFF, 0), SCE_GS_XYZF2);
+        }
+        StoreQuad(&otw, SCE_GS_SET_SCISSOR(0, 511, 0, 447), SCE_GS_SCISSOR_2);
+
+        OTW* o = &otw;
+        u32 num = (((u32)o->vif1_ptr - (u32)gif_tag) >> 4) - 1;
+        u32 qwc = num + 1;
+        u32 nop = 0;
+        AddTag(dma_tag, DMA_TAG(qwc, ID_CNT), nop, VIF_DIRECT(qwc));
+        AddQuad(gif_tag, GifTag(num, 1, 0, 0, 0, 1), 0xE);
+        otw.Close();
+    }
+}
 
 /* Is told of the library's errors. */
 static void errorFunc(void*, const char*)
@@ -66,6 +116,7 @@ static void errorFunc(void*, const char*)
 
 void cSofdec::initApp()
 {
+    static MwsfdHdrInf headerInfo;
     void* buf;
 
     memset(&wk, 0, sizeof(wk));
@@ -255,6 +306,15 @@ int cSofdec::Initialize(const char* name, u32 flg)
     return initSub(DVDNameToIDPlusNo(name), flg);
 }
 
+/* A movie that has no number.
+   GUESS: the game removed this function; known are only its text, the size of its stack frame and that its number of
+   instructions is odd. */
+int cSofdec::InitializeName(const char* path, u32 flg)
+{
+    sprintf(name, "%s", path);
+    return initSub(FNO_NAME, flg);
+}
+
 int cSofdec::initSub(u16 no, u32 flg)
 {
     fno = no;
@@ -389,3 +449,6 @@ u16 cSofdec::GetFno()
 {
     return fno;
 }
+
+cSofdec Sofdec;
+u16 seamlessList[24];

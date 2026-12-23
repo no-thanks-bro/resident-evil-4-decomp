@@ -83,6 +83,7 @@ struct sceGsClear {
      ((u64)(aa1) << 7) | ((u64)(fst) << 8) | ((u64)(ctxt) << 9) | ((u64)(fix) << 10))
 #define SCE_GS_SET_UV(u, v) ((u64)(u) | ((u64)(v) << 16))
 #define SCE_GS_SET_XYZ(x, y, z) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32))
+#define SCE_GS_SET_XYZF(x, y, z, f) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32) | ((u64)(f) << 56))
 #define SCE_GS_SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld)                              \
     ((u64)(tbp) | ((u64)(tbw) << 14) | ((u64)(psm) << 20) | ((u64)(tw) << 26) | ((u64)(th) << 30) |                 \
      ((u64)(tcc) << 34) | ((u64)(tfx) << 35) | ((u64)(cbp) << 37) | ((u64)(cpsm) << 51) | ((u64)(csm) << 55) |      \
@@ -125,6 +126,7 @@ struct sceGsClear {
 #define SCE_GS_RGBAQ 0x01
 #define SCE_GS_ST 0x02
 #define SCE_GS_UV 0x03
+#define SCE_GS_XYZF2 0x04
 #define SCE_GS_XYZ2 0x05
 #define SCE_GS_TEX0_1 0x06
 #define SCE_GS_TEX0_2 0x07

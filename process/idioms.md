@@ -358,3 +358,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   middle of `info`); the first passes see two addresses, combine makes them equal, the pass after the register allocation turns the second `lw` into a copy (At_em_sphere_sphere_ck, 130 forms with copies had failed).
 - [flow/code] `-O1`, a member is loaded again right after a test though nothing was stored: a variable of 32 bits was filled through a reference or pointer by an inline function, `get(now, value)`. Until the first cse is over that
   is a store that may hit everything; then it vanishes (movePath, 200 forms had failed). A `u8` variable would stay on the stack. A `do { } while (0)` does the same but aligns the next label behind a jump to 8.
+- [order] In front of a loop `srl v0, w, 1; daddu a3, v0; andi v0, v0, 0xFFFF`, in the loop `andi a0, a3, 0xFFFF`, and no variable gives it -> there is none: the expression
+  (`w / 2`, `w` a `u16`) is written out at each use, also in the loop's condition. The copy right behind the first calculation comes from cse (`cse_set_around_loop`): a value of the
+  loop's test that was calculated in front of the loop already. A variable `half` hides this (`drawFrame` of ps2sofdec: 430 forms with a variable and 43,000 permutations, none matched).
