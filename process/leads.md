@@ -458,3 +458,14 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   `process/member_names.txt`. When a landing stops with a conflict because of them, or the compiler says "no member named `field_0x..`": `git show main:process/after_rename.sh > scratch/ar.sh; bash scratch/ar.sh .lanes/N`
   gives your files the new names and puts your work on main (about a minute); then land again. Files in `scratch/` keep the old names: change them by hand.
 - `sw p, 0x30(sp); sw p, 0xC(otw)` behind each quadword = `StoreQuad` (`vu0packet.h`), not `PutQuad`: so in `draw` (fade, 70%) and `drawFrame` (ps2sofdec, 75.8%), both parked with their open causes. In both the FIRST packet behind the two tags uses its pointer without a copy.
+- Forced places of the module files, tried again with the forms known now (what failed, so that nobody repeats it):
+  `em10` (3 double `break`): both jumps go to the same place and no `case` label stands between them, so it is no second group of cases.
+  `em21` `Em21DamageCk`: one store, inline setter, `switch`, both arms, 30 again in the last arm (91.8%); the 30 must live past the test of `set_no`.
+  `em31` `Em31DamageCk2`: no test, inline function, `switch`, `do { } while (0)`, the pair inside the test of the part: all 57%.
+  `em29`, `pl_wep17`: the same `switch` without values (`break;` alone) loses the read. `r513`: the same, and an inline function that returns the number of the object (95%).
+  `r206` `barredTask`: 14 forms (literals, one or two variables, inline functions): the second 2 is not moved out of the loop only when its variable is used outside the loop too.
+  `r209` `bridgeTask`: `pWork` has priority 192.3, `bridge` 194.1 (`lreg.py`): two instructions more behind `offSca()` or one less in front of it would do. `setRouteA`, `C` match with the `memset` in a macro block,
+  `B`, `D` do not (86%, 85%: `em` counts too often); an empty block behind the `memset` fits all four.
+  `r20d` `throwLantern`: no test, `setMove(true)`, a macro block: one `mov.s`. `r30d` `crankTask`: the game has three real loops there (jump back, constants moved out, aligned top); every `if` form gives 82%.
+  `r10c`: empty `if`, statements, `&&`, a counter: the address of `pG` is not made again. `r31c`: any dead read of `pG` fits, which one is not known. `r320`: without the questions their calls are missing.
+  `ss_pzzl` `pieceBoard`: one search, search without a test (86%), `return NULL` (98.4%), variables. `r301` `emTask0`: `break` in 18 forms, best 95%.

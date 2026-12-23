@@ -1880,16 +1880,7 @@ static void tower1Task()
                     case 60:
                         obj_no = -1;
                         break;
-                    case 61:
-                        obj_no = -1;
-                        break;
-                    case 62:
-                        obj_no = -1;
-                        break;
                     case 63:
-                        obj_no = -1;
-                        break;
-                    case 64:
                         obj_no = -1;
                         break;
                     case 65:

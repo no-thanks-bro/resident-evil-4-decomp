@@ -336,3 +336,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   `if (ck) { ZNEAR = ZNEAR; } else { ZNEAR = 100.0f; }` (UpdateNearClipDist, FAKE).
 - [regs] at `-O2` a constant that is kept over blocks counts its life double (`REG_EQUIV`), so it loses against a short variable; the uses are counted anew right before the registers are given: what cse or combine
   removes does not count, an operand that stands twice in an asm does (DrawTexture, FAKE: only the 0 needs 7 uses for 4).
+- [flow] An endless loop that ours turns round at `if (!p->isActive()) break;` and only `goto` seems to help -> the result goes into a variable first, `bool active = p->isActive(); if (!active) { break; }`,
+  or the exit stands in the last `else`; a loop with a short body wants `do { } while (1)` in place of `for (;;)`. Try every pair when two loops follow each other (ashleyTask of r206; `while (1)` in bridge2End of r209).
