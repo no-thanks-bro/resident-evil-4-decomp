@@ -16,44 +16,18 @@ class cEm;
 class cModel;
 struct tagVec;
 
+/* A camera that a motion moves along with its model */
 struct ATTACH_CAMERA {
-    s32 field_0x00;                  /* 0x00 */
+    Mtx* base;                       /* 0x00: the matrix it is in */
     u8 field_0x04[0xc];              /* 0x04 */
-    float field_0x10;                /* 0x10 ? */
-    float field_0x14[3];             /* 0x14 ? */
-    u8 field_0x20[3][0x10];          /* 0x20 ?: float first in each */
-    float field_0x50;                /* 0x50 */
-    u8 field_0x54[0xc];              /* 0x54 */
-    float field_0x60;                /* 0x60 */
-    u8 field_0x64[0xc];              /* 0x64 */
-    float field_0x70;                /* 0x70 */
-    float field_0x74;                /* 0x74 */
-    u8 field_0x78[0x8];              /* 0x78 */
-    float field_0x80;                /* 0x80 */
-    float field_0x84;                /* 0x84 ? */
-    u8 field_0x88[0x8];              /* 0x88 */
-    float field_0x90;                /* 0x90 */
-    float field_0x94;                /* 0x94 ? */
-    u8 field_0x98[0x8];              /* 0x98 */
-    u16 field_0xa0;                  /* 0xA0 */
-    u8 field_0xa2[0x4];              /* 0xA2 */
-    u16 field_0xa6;                  /* 0xA6 */
-    u8 field_0xa8[0x4];              /* 0xA8 */
-    u16 field_0xac;                  /* 0xAC */
-    u8 field_0xae[0x4];              /* 0xAE */
-    u16 field_0xb2;                  /* 0xB2 */
-    u8 field_0xb4[0x4];              /* 0xB4 */
-    u16 field_0xb8;                  /* 0xB8 */
-    u8 field_0xba[0x4];              /* 0xBA */
-    u8 field_0xbe;                   /* 0xBE */
-    u8 field_0xbf;                   /* 0xBF */
-    u8 field_0xc0;                   /* 0xC0 */
-    u8 field_0xc1;                   /* 0xC1 */
-    u8 field_0xc2;                   /* 0xC2 */
-    u8 field_0xc3;                   /* 0xC3 */
+    Mtx mtx;                         /* 0x10: the model's when the motion began */
+    Vec value[5];                    /* 0x50: the place, the target, the roll, the angle of view and field_0xc4 */
+    u16 key_no[5][3];                /* 0xA0 */
+    u8 track[5];                     /* 0xBE: the tracks of these, 0xFF = none */
+    u8 type;                         /* 0xC3: 1 = moves with the model, 2 = stays where it began */
     u8 field_0xc4;                   /* 0xC4 */
     u8 field_0xc5[0x3];              /* 0xC5 */
-    /* size 0xC8 or more */
+    /* size 0xD0 */
 };
 
 struct CAMERA_POINT {

@@ -2,6 +2,7 @@
 #define MAIN_H
 
 #include "types.h"
+#include "vec.h"
 
 void setVSyncCallback(u32);
 void SetSystemVcnt(int);
@@ -18,5 +19,7 @@ extern "C" {
 void main();
 void systemVSyncPost();
 }
+
+extern const Vec vecZero;
 
 #endif

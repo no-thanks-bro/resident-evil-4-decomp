@@ -190,7 +190,8 @@ public:
     u32 field_0x114;                 /* 0x114 */
     u8 field_0x118[0x8];             /* 0x118 */
     Mtx field_0x120;                 /* 0x120 */
-    u8 field_0x160[0x50];            /* 0x160 */
+    u8 field_0x160[0x10];            /* 0x160 */
+    Mtx old_mtx;                     /* 0x170: the pose before the motion */
     union {
         struct {
             Vec field_0x1b0;         /* 0x1B0 */
@@ -200,7 +201,13 @@ public:
             Vec field_0x210;         /* 0x210 */
             Vec field_0x220;         /* 0x220 */
             Vec field_0x230;         /* 0x230 */
-            u8 field_0x240[0x30];    /* 0x240 */
+            u8 field_0x240[0x8];     /* 0x240 */
+            u16 ang_key[3];          /* 0x248: where in the keys of the motion the part is */
+            u16 pos_key[3];          /* 0x24E */
+            u16 sca_key[3];          /* 0x254 */
+            u16 blend_ang_key[3];    /* 0x25A: the same for a motion that is mixed in */
+            u16 blend_pos_key[3];    /* 0x260 */
+            u16 blend_sca_key[3];    /* 0x266 */
         };
         PARTS_IK ik;                 /* 0x1B0: a limb whose end is led to a place (ik) */
         struct {

@@ -43,7 +43,7 @@ void IKInit(cModel* model, MOTION_INFO* motion)
         p->field_0x114 &= ~IK_NO_FLOOR;
     }
     for (int i = 0; i < motion->track_num; i++) {
-        int kind = ((u16*)motion->track_type)[i - 1] >> 8;
+        int kind = motion->track_type[i - 1] >> 8;
         if (kind & 0x30) {
             Vec axis;
             Mtx m;
@@ -54,7 +54,7 @@ void IKInit(cModel* model, MOTION_INFO* motion)
             cParts* mid = p->next_parts;
             cParts* end = mid->next_parts;
             p->field_0x114 |= IK_ON;
-            switch (((u16*)motion->track_type)[i] & 0xF) {
+            switch (motion->track_type[i] & 0xF) {
             case 4:
                 axis.x = 0.0f;
                 axis.y = 0.0f;

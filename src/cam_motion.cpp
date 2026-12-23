@@ -17,16 +17,6 @@ enum {
     TRACK_FOVY
 };
 
-enum {
-    MOTION_LOOP = 0x4,
-    MOTION_STOP = 0x8
-};
-
-enum {
-    MOTION_STATE_LOOP = 1,
-    MOTION_STATE_END = 4
-};
-
 static int motionNextFrame(MOTION_INFO* info);
 
 CameraMotion::CameraMotion(void* data, u16 no, u32 flag, float frame)
@@ -38,7 +28,7 @@ CameraMotion::CameraMotion(void* data, u16 no, u32 flag, float frame)
     info->data = data;
     info->max_frame = (float)(((MOTION_HEAD*)data)->max_frame & 0x3FFF) + 1.0f;
     info->track_num = ((MOTION_HEAD*)data)->track_num;
-    info->track_type = (u8(*)[2])((u8*)data + 4);
+    info->track_type = (u16*)((u8*)data + 4);
     info->track_kind = (u8*)data + (info->track_num * 2 + 3);
     u32* key = (u32*)(info->track_kind + info->track_num);
     key = (u32*)(((u32)key + 3) & ~3);
@@ -79,7 +69,7 @@ void CameraMotion::move()
     hs->max_frame = info->max_frame;
     hs->field_0x8 = 2;
     for (int i = 0; i < info->track_num; i++) {
-        hs->type = info->track_type[i][0] >> 4;
+        hs->type = (info->track_type[i] & 0xFF) >> 4;
         hs->key = info->key[i];
         switch (info->track_kind[i]) {
         case TRACK_POS:

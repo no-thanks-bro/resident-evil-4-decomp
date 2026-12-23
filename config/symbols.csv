@@ -310,3 +310,17 @@ main,0x456ca8,pTvMode
 main,0x456cac,button_time
 main,0x3d6f90,movie_str
 main,0x296868,drawShadow__FP6cModelP6tagVecff
+main,0x231338,isScaleModel__FP6cModel
+main,0x2326c0,getKeyFF__FUiiiPfT3
+main,0x232710,getKeyFS__FUiiiPfT3
+main,0x232828,getKeyFC__FUiiiPfT3
+main,0x232918,getKeySF__FUiiiPfT3
+main,0x232a30,getKeySS__FUiiiPfT3
+main,0x232b88,getKeySC__FUiiiPfT3
+main,0x232c30,getKeyCF__FUiiiPfT3
+main,0x232d28,getKeyCS__FUiiiPfT3
+main,0x232dd8,getKeyCC__FUiiiPfT3
+main,0x232e60,getKeyF__FUiiiPfT3
+main,0x232f10,getKeyNone__FUiiiPfT3
+main,0x325380,get_key_tbl
+main,0x3253c0,key_is_aligned

@@ -43,7 +43,7 @@ cObjGon* SetObjGon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 no)
         ObjMgr.destroy(obj);
         return NULL;
     }
-    obj->motion.field_0xe4 = mem_alloc(0xD0, NULL, 0, true, 13, 16);
+    obj->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 3000.0f, 3000.0f, 3000.0f }, 0x10);
     obj->atari_info.off();
     if (pos) {

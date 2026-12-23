@@ -163,7 +163,7 @@ void CalculateShape_new(cModelInfo* info, float frame, u32 data, u32 point)
     mot->data = (void*)data;
     mot->max_frame = (float)(*(u16*)data & 0x3FFF) + 1.0f;
     mot->track_num = *(u8*)(data + 2);
-    mot->track_type = (u8(*)[2])((u8*)data + 4);
+    mot->track_type = (u16*)((u8*)data + 4);
     mot->track_kind = (u8*)data + (mot->track_num * 2 + 3);
     u32* key = (u32*)(mot->track_kind + mot->track_num);
     key = (u32*)(((u32)key + 3) & ~3);
@@ -193,8 +193,8 @@ void CalculateShape_new(cModelInfo* info, float frame, u32 data, u32 point)
     float scale = 1 << model->point_shift;
 
     for (i = 0; i < mot->track_num; i++) {
-        if (((u16*)mot->track_type)[(int)i - 1] >> 8 & 4) {
-            set->type = mot->track_type[i][0] >> 4;
+        if (mot->track_type[(int)i - 1] >> 8 & 4) {
+            set->type = (mot->track_type[i] & 0xFF) >> 4;
             set->key = mot->key[i];
             memset(key_no, 0, sizeof(key_no));
             HermiteInterpolation(set, value, key_no, false);
