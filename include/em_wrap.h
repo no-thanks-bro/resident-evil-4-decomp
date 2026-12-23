@@ -20,6 +20,7 @@ public:
     bool field_0x8; /* 0x08 */
 
     cEmWrap();
+    ~cEmWrap() {}
     void initWork();
     void err(const char* msg, int no);
     bool setEm(u32 no, int list_no, bool, bool, bool);

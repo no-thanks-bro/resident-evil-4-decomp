@@ -132,6 +132,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
 
 - A constant that ours keeps in an `s` register over a call because a `case` compares with it again: the call with its question is a small inline function
   (`mesSelect(no)` = `cMes.MesSet(...)`, `return SceMesGetSelection();`, r503).
+- A local array of `cEmWrap` with a loop that does nothing at the end of the function: the empty destructor, it is in `em_wrap.h` now (r508).
+- Two constants of a loop with their registers swapped: the same formula written out in both branches of the `if`, `frame = (i * 450 + 150) % 4500` (r508).
 - `& 4; movz 0` on byte 0x151 of an effect: `((cEsp06*)esp)->isEnd()`.
 
 ## Found with the island
