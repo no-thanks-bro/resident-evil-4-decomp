@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 99.82% in matching C/C++ (10,189 of 10,194 functions, 2026-12-23, fourth session running). 5 functions are left, each has its own lane; no data is taken from the game any more but that of their five files.**
+**Where we are: 99.85% in matching C/C++ (10,190 of 10,194 functions, 2026-12-23, fourth session running). 4 functions are left, each has its own lane; no data is taken from the game any more but that of their four files.**
 
 ## Next steps (for the new chat)
 
