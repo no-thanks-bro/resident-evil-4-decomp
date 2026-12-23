@@ -716,7 +716,8 @@ static void leverEvent()
     }
     if (pSUB && RouteCkPosToPosDis(&pPL->pos, &pSUB->pos) < 4000.0f && !STA_CK(STATUS_FLAG_42)) {
         SceUpCut(1, 9, -1, (UP_CUT_ATTR)0);
-        switch (SceMesGetSelection()) {
+        int sel = SceMesGetSelection();
+        switch (sel) {
         case 1:
             if (pWork->is_move == 1) {
                 SceUpCut(2, 9, -1, (UP_CUT_ATTR)0);

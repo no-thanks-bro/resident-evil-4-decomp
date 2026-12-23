@@ -46,7 +46,7 @@ int GetFree(SAVE_FREE_WORK);
 void SceMesSet(u32, u32, s8, int, int);
 void SceMesCamSndSet(int, int, int, UP_CUT_ATTR);
 void SceUpCut(int, int, int, UP_CUT_ATTR);
-int SceMesGetSelection();
+s8 SceMesGetSelection();
 void SceMesWait();
 void SceSndCallThunder();
 int SceCheckEmAlive(cEm*);

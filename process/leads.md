@@ -420,3 +420,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `event`: complete with its data. In front of its `.rodata`: `noname.h`, `new.h`, `text_value.h` (new: "%d" "true" "false" "True" "TRUE"), `fade_white.h`, `filter.h`, `ss_term.h` (the texts from ">" to "[CANCEL]").
   A gap in the middle of `.rodata` + a leftover with a large frame (`27bd04e0`) = a removed function with a table in a local array: size of the table + saved registers = the frame.
 - `game`: the 25 copies of `cManager` functions come from `template` lines in front of `roomInit` (the order of first use decides the order in the file); only `roomInit` is left there.
+- `SceMesGetSelection()` returns `s8`. A jump table straight from `v0` (`addiu v1,v0,1; sltiu`) without `sll 24; sra 24`: `int sel = SceMesGetSelection(); switch (sel)` (r311, r11c);
+  with them behind a `daddu s0,v0`: probably an `s8` variable (r209, not tried). `if (sel == 3) sel = 0;` as `daddu; xori; movz` instead of `movn` needs the `s8` too (r22c).
+- `.rodata` that seems to begin 8 bytes too early, with `ff ff ff ff 0 0 0 0`: `fade_white.h` is missing, as the first `#include`; the table was right (r22c).

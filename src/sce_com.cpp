@@ -317,9 +317,9 @@ void SceUpCut(int mes_no, int cut_no, int se_no, UP_CUT_ATTR attr)
 }
 
 /* Waits until the player has answered the question */
-int SceMesGetSelection()
+s8 SceMesGetSelection()
 {
-    int sel;
+    s8 sel;
 
     while ((sel = cMes.getMes(0)->result) == 0) {
         SceSleep(1);

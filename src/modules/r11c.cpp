@@ -885,7 +885,8 @@ static void leverTask()
     SceEventStart(false);
     CamCtrl.CutCall(3);
     SceMesSet(0, 0x220, 1, 100, mesBottom());
-    switch (SceMesGetSelection()) {
+    int sel = SceMesGetSelection();
+    switch (sel) {
     case 1:
         Flg_off(pG->door_flag, 0x2F);
         Flg_on(pG->door_flag, 0x30);
