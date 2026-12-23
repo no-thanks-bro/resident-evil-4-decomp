@@ -88,7 +88,6 @@ struct EM2C_WORK {
     cCtrl* ctrl12;                    /* 0x6DC */
     TexRenderMng* tex_render;         /* 0x6E0 */
     TEXBLEND_TBL tex_blend;           /* 0x6E4 */
-    u8 field_0x6ec[0x18];             /* 0x6EC */
     float field_0x704;                /* 0x704 */
     s32 field_0x708;                  /* 0x708 */
     u32 field_0x70c;                  /* 0x70C */

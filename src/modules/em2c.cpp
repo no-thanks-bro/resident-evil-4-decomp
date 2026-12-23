@@ -500,30 +500,30 @@ void Em2cClothSet(cEm2c* em)
     if (em->field_0x11d != 0) {
         return;
     }
-    wk->cloth.field_0x00 = 20;
-    wk->cloth.field_0x04 = Em2c_cloth_parts;
-    wk->cloth.field_0x08 = 0;
-    wk->cloth.field_0x0c = 0;
-    wk->cloth.field_0x10 = 0;
-    wk->cloth.field_0x14 = 0;
-    wk->cloth.field_0x18 = Em2c_cloth_left;
-    wk->cloth.field_0x1c = Em2c_cloth_right;
-    wk->cloth.field_0x28 = Em2c_cloth_rate;
-    wk->cloth.field_0x2c = 0;
-    wk->cloth.field_0x30 = 0;
-    wk->cloth.field_0x20 = 0;
-    wk->cloth.field_0x24 = 0;
-    wk->cloth.field_0x34 = 0;
-    wk->cloth.field_0x38 = 0;
-    wk->cloth.field_0x58 = NULL;
-    wk->cloth.field_0x3c = 40.0f;
-    wk->cloth.field_0x40 = 0.6f;
-    wk->cloth.field_0x44 = 0;
-    wk->cloth.field_0x48 = 0.0f;
-    wk->cloth.field_0x4c = 0.05f;
-    wk->cloth.field_0x50 = 0.0f;
-    wk->cloth.field_0x5c = 0;
-    wk->cloth.field_0x54 = 0;
+    wk->cloth.num = 20;
+    wk->cloth.parts_no = Em2c_cloth_parts;
+    wk->cloth.left = 0;
+    wk->cloth.right = 0;
+    wk->cloth.left2 = 0;
+    wk->cloth.right2 = 0;
+    wk->cloth.parent_no = Em2c_cloth_left;
+    wk->cloth.child_no = Em2c_cloth_right;
+    wk->cloth.limit_ang = Em2c_cloth_rate;
+    wk->cloth.wind_phase = 0;
+    wk->cloth.wind_rate = 0;
+    wk->cloth.gravity_tbl = 0;
+    wk->cloth.resist_tbl = 0;
+    wk->cloth.at = 0;
+    wk->cloth.at_num = 0;
+    wk->cloth.at_em = NULL;
+    wk->cloth.gravity = 40.0f;
+    wk->cloth.resist = 0.6f;
+    wk->cloth.repeat = 0;
+    wk->cloth.wind_ang = 0.0f;
+    wk->cloth.spring = 0.05f;
+    wk->cloth.move_rate = 0.0f;
+    wk->cloth.flag = 0;
+    wk->cloth.parts = 0;
     PenClothSet(em, &wk->cloth, 100.0f);
 }
 
