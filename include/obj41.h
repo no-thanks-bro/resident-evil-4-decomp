@@ -5,36 +5,40 @@
 #include "vec.h"
 #include "obj.h"
 
-class cModel;
 class cEmHit;
 class cEm;
-class cObj;
 class cObj41;
 
+struct OBJ41_WORK {
+    u8 field_0x00[4];      /* 0x00 */
+    cEm* em;               /* 0x04: whose arm it is */
+    s32 parts_no;          /* 0x08: where it is fixed, -1 = none */
+    u32 motion_no;         /* 0x0C */
+    float time;            /* 0x10: since the motion began */
+    float atk_start;       /* 0x14: from here to atk_end it hits */
+    float atk_end;         /* 0x18 */
+    s32 atk_no;            /* 0x1C */
+    Vec pos;               /* 0x20: of its end */
+    void* se_motion[4];    /* 0x30: sounds: the motion they belong to */
+    float se_frame[4];     /* 0x40 */
+    u8 se_no[4];           /* 0x50 */
+    u8 se_done[4];         /* 0x54 */
+    u8 se_flag[4];         /* 0x58: 1 = sounds here, else at its owner */
+    s16 se_num;            /* 0x5C */
+    cEmHit* hit[5];        /* 0x60 */
+    u8 motion_set;         /* 0x74: the motion is new */
+    u8 est_on;             /* 0x75 */
+};
+
+/* An arm of em3f (type 0) or what it throws with it (type 1). */
 class cObj41 : public cObj {
 public:
-    u8 field_0x3f0[0x4];             /* 0x3F0 */
-    cModel* field_0x3f4;             /* 0x3F4 */
-    u8 field_0x3f8[0x4];             /* 0x3F8 */
-    s32 field_0x3fc;                 /* 0x3FC ? */
-    float field_0x400;               /* 0x400 ? */
-    u8 field_0x404[0xc];             /* 0x404 */
-    Vec field_0x410;                 /* 0x410 */
-    s32 field_0x420;                 /* 0x420 ? */
-    u8 field_0x424[0xc];             /* 0x424 */
-    float field_0x430[4];            /* 0x430 ? */
-    u8 field_0x440[4];               /* 0x440 ? */
-    u8 field_0x444[4];               /* 0x444 ? */
-    u8 field_0x448[4];               /* 0x448 ? */
-    s16 field_0x44c;                 /* 0x44C ? */
-    u8 field_0x44e[0x2];             /* 0x44E */
-    cEmHit* field_0x450;             /* 0x450 */
-    /* size 0x460 or more */
+    OBJ41_WORK wk; /* 0x3F0 */
 
     virtual void move();
 };
 
-int SetObj41(cEm*, u32);
+cObj41* SetObj41(cEm*, u32);
 void MotSetObj41(u32, cObj*, u32, u8);
 int Obj41CatchCk(cObj41*);
 void em3fPlSEReset();

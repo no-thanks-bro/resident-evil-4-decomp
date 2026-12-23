@@ -176,7 +176,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `li v0, 56; sll s6, v0, 16` in front of a loop, `sra a2, s6, 16` in it, the constant loaded anew for each loop: `int y = 56;` at the start of the function, handed on as a `short` (tv_mode).
 - `lui s0, %hi(x)` before the call whose result goes to `x`: the types differ in sign (`u32 x = f()` with `int f()`); `lui 0xFFFF; ori 0xFFFF` = `0xFFFFFFFF` stored to a `u32`.
 - A `switch` on `Event::func_no` has all three cases (`EVT_FUNC_BEGIN`, `_MOVE`, `_END`), empty ones included: without them other registers and constants (movie_browser).
-- obj41: its `.bss` begins at 0x3d6f94 (`movie_str` of movie_browser is the 4 bytes before it); `config/sections.csv` has 0x3d6f98, because the asm file can only begin on 8 bytes. Correct it when obj41 is C++.
 - Squares: `rate = a / b; rate *= rate; f(x * (1.0f - rate))` keeps one register where `1.0f - rate * rate` takes a second one (foot_shadow); a small inline for a sequence that comes three times in a function.
 - Same operations, but f0 and f1 changed over in two places far apart (a length in a loop, a sum of squares at the end) = one local variable used in both, declared at the top of the function; it is then allocated for the whole function (obj12, `fallMove`).
 - `ld` where `!(flag & 2) && !(flag & 4)` gives `lw` for us = the struct the flag is in has an alignment of 16; a gap before a matrix (0x32 to 0x40) shows the same: `Mtx mat __attribute__((aligned(16)))` (obj12).
