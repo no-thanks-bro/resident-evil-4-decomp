@@ -64,11 +64,32 @@ def main():
     check("a loop entered at its test, one pass", Code(loop).bases(), {0xC: None, 0x20: 0x14})
     check("a loop entered at its test", Code(loop).bases(2), {0xC: 0x14, 0x20: 0x14})
     check("a loop entered from above", Code([ADDIU, 0, 0] + loop[3:]).bases(2), {0xC: None, 0x20: 0x14})
+    # 0 lui; 4 the loop's head; 0x10 branch back to 4 with a second lui in its slot (0x14)
+    def slot(body, branch=0x1440FFFC, first=LUI):
+        """Target of the lui in the slot, when the uses in the body have the address that the lui in front gives."""
+        c = Code([first] + body + [branch, LUI, LOAD])
+        high = (first & 0xFFFF) << 16
+        return image.Image._slot_target(c, 0x14, lambda x, v: v == high + (c.word(x) & 0xFFFF))
+    call, back = 0x0C000100, 0x1000FFFC
+    check("lui in the slot of a branch back", slot([LOAD, 0, 0]), 0x450010)
+    check("the same, likely", slot([LOAD, 0, 0], 0x5440FFFC), 0x450010)
+    check("the same, always taken", slot([LOAD, 0, 0], back), 0x450010)
+    check("another address in front of the loop", slot([LOAD, 0, 0], first=LUI + 1), None)
+    check("register written before its use", slot([ADDIU, LOAD, 0]), None)
+    check("register lost in a call", slot([call, 0, LOAD]), None)
+    check("used in the slot of a call", slot([call, LOAD, 0]), 0x450010)
+    check("use behind a jump", slot([0x10000004, 0, LOAD]), None)
+    check("use only in the slot of a likely branch", slot([0x50400004, LOAD, 0]), None)
+    check("use behind a likely branch", slot([0x50400004, 0, LOAD]), 0x450010)
+    check("no use", slot([0, 0, 0]), None)
+    check("a branch forwards", slot([LOAD, 0, 0], 0x14400004), None)
     # setupObj: the bnel at 0x2753D0 has the lui of the load at 0x2753E8 in its slot, the store at 0x2753DC is not its user
     if os.path.exists(image.MAIN):
         rel = image.load("main").reloc_at
         check("main:0x2753DC", rel.get(0x2753DC), None)
         check("main:0x2753E8", rel.get(0x2753E8), (0, 0x4568B0, 0))
+        # draw_line: the slot of the bnez at 0x28B2E4 holds the lui of the first load of the loop
+        check("main:0x28B2E8", rel.get(0x28B2E8), (1, 0x325308, 0))
     print("\n".join(bad + ["IMAGE TEST FAILED" if bad else "IMAGE TEST OK"]))
     return 1 if bad else 0
 

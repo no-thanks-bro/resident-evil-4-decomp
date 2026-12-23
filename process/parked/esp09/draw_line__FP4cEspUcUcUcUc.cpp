@@ -2,8 +2,8 @@
    tool does not know the target of one field. The loop ends in `bnez` back to 0x28b210 with `lui $a3, %hi(pG)` in its delay slot
    (+0x2F8); the `lw` that uses it is the first of the body, where tools/image.py takes the `lui` in front of the loop, so the
    second one stays a plain number for it. Nothing to change in the source.
-   Next: teach tools/image.py this case (a %hi in the slot of a branch backwards), then put the function into src/esp09.cpp as
-   `static` in place of its INCLUDE_ASM. */
+   tools/image.py knows this case since then (main:0x28B2E8 -> pG). Next: put the function into src/esp09.cpp as
+   `static` in place of its INCLUDE_ASM and run try.py; not compared again so far. */
 /* Places in the world: the same. */
 static void draw_line(cEsp* esp, u8 r, u8 g, u8 b, u8 a)
 {

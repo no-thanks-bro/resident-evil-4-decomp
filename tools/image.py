@@ -368,6 +368,38 @@ class Image:
                 elif op == 2:
                     pend = 'stop'
 
+    def _slot_target(self, a, sure):
+        """A lui in the delay slot (address a) of a branch backwards that no use has claimed: at the loop's head another
+        lui, in front of the loop, holds the same register. Follows only the taken branch, straight on from the head.
+        sure(address, value) says whether that instruction is known to use this address. Returns the address or None."""
+        t = branch_target(a - 4, self.word(a - 4))
+        if t is None or t >= a - 4:
+            return None
+        w = self.word(a)
+        high, holds, last = (w & 0xFFFF) << 16, {(w >> 16) & 31}, None
+        x = t
+        while x < a - 4:
+            w = self.word(x)
+            op, rs, rt, imm = w >> 26, (w >> 21) & 31, (w >> 16) & 31, w & 0xFFFF
+            if (op == 9 or op in MEM) and rs in holds:
+                v = high + (imm - 0x10000 if imm & 0x8000 else imm)
+                return v if sure(x, v) else None
+            moved = op == 0 and (w & 63) in (0x21, 0x2D) and (rs in holds or rt in holds)
+            holds = holds | {dest(w)} if moved else holds - {dest(w)}
+            if last == 'call':
+                holds -= set(CALLER)
+            if not holds or last == 'stop':
+                return None
+            last = None
+            if op == 3 or (op == 0 and (w & 63) == 9):
+                last = 'call'
+            elif is_uncond(w) or (op == 0 and (w & 63) == 8):
+                last = 'stop'
+            elif is_likely(w):                             # going straight on, its delay slot does not run
+                x += 4
+            x += 4
+        return None
+
     def _pair_module(self, lo, hi):
         raw, st = self.reloc_at, {'pair': 0, 'fallback': 0, 'checked': 0, 'wrong': 0}
         recent = {}
@@ -467,6 +499,11 @@ class Image:
         back = {}
         self._walk_regs(lo, hi, visit, back)
         self._walk_regs(lo, hi, visit, back)
+        for a in range(lo + 4, hi, 4):
+            if self.word(a) >> 26 == 15 and a not in rel:
+                t = self._slot_target(a, lambda x, v: rel.get(x) == (0, v, 0))
+                if t is not None:
+                    rel[a] = (1, t, 0)
         for s in ('.data', '.rodata', '.sdata', '.gcc_except_table'):
             a, e = self.sections[s]
             for x in range(a, e - 3, 4):
