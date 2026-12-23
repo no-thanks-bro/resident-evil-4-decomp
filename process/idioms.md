@@ -352,3 +352,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] In a loop the same address stands in two saved registers (`addiu $s3, cMes+4; daddu $s1, $s3, $zero`), ours has one: the pointer is set twice in
   a row in an inline function, `T* p = NULL; if (no >= 0 && no < 16) { p = &tbl[no]; } return p;`. The test disappears for a constant number, but loop.c does
   not join a register that is set twice. Seen in `cc1plus -dL` as `consec 1` (`MessageControl::getMes`; solved `keyTask` of r306).
+- [regs/order] One loaded pointer lies in two registers (`lw a1; a0 = a1`) though it is one variable, `-O2`: two loads of the same member whose addresses are built differently (`a->info.sub`, and through a pointer into the
+  middle of `info`); the first passes see two addresses, combine makes them equal, the pass after the register allocation turns the second `lw` into a copy (At_em_sphere_sphere_ck, 130 forms with copies had failed).
+- [flow/code] `-O1`, a member is loaded again right after a test though nothing was stored: a variable of 32 bits was filled through a reference or pointer by an inline function, `get(now, value)`. Until the first cse is over that
+  is a store that may hit everything; then it vanishes (movePath, 200 forms had failed). A `u8` variable would stay on the stack. A `do { } while (0)` does the same but aligns the next label behind a jump to 8.

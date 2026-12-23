@@ -2,7 +2,6 @@
 #include "area.h"
 #include "em.h"
 #include "global.h"
-#include "include_asm.h"
 #include "math.h"
 #include "model.h"
 #include "obj_rocket.h"
@@ -232,4 +231,29 @@ int cLightPath::setPath(u8* path, u8 path_flag)
     return 1;
 }
 
-INCLUDE_ASM(movePath__10cLightPath);
+inline void getPathValue(const u8* now, u32& value)
+{
+    value = *now;
+}
+
+/* The next value of the list. Above 200 it is over: flag 0x1 = stay there, else from the top; 0x2 = bright and dark exchanged */
+int cLightPath::movePath()
+{
+    u32 value;
+
+    getPathValue(now, value);
+    if (value > 200) {
+        if (flag & 1) {
+            getPathValue(now, value);
+            goto end;
+        }
+        now = top;
+        getPathValue(now, value);
+    }
+    if (flag & 2) {
+        value = (u8)(200 - value);
+    }
+    now++;
+end:
+    return value;
+}

@@ -478,3 +478,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   `r20d` `throwLantern`: no test, `setMove(true)`, a macro block: one `mov.s`. `r30d` `crankTask`: the game has three real loops there (jump back, constants moved out, aligned top); every `if` form gives 82%.
   `r10c`: empty `if`, statements, `&&`, a counter: the address of `pG` is not made again. `r31c`: any dead read of `pG` fits, which one is not known. `r320`: without the questions their calls are missing.
   `ss_pzzl` `pieceBoard`: one search, search without a test (86%), `return NULL` (98.4%), variables. `r301` `emTask0`: `break` in 18 forms, best 95%.
+- `at_check`, `light_area`: complete with their data. The tables behind `At_poly_point_rel` are `SAT_POLY` triangles and normals of three removed functions (box without lids, box, square; GUESS).

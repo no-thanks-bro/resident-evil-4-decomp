@@ -4,7 +4,6 @@
 #include "em.h"
 #include "eeregs.h"
 #include "em_atck.h"
-#include "include_asm.h"
 #include "math.h"
 #include "motion.h"
 #include "obj.h"
@@ -528,7 +527,63 @@ static int rectSphereOut(cAtariInfo* rect, Vec* pos, float r)
     return hit;
 }
 
-INCLUDE_ASM(At_em_sphere_sphere_ck__FP6cModelT0);
+/* FAKE: the sub model, found from the member two places in front of it. The game's code reads it a second time and
+   keeps it in a second register; with a->atari_info.sub_model in both places the compiler sees that they are the same. */
+inline cModel* subModelAgain(u16* aim_time)
+{
+    return *(cModel**)(aim_time + 2);
+}
+
+/* Two round ones: a is pushed out of b, then b out of a, each with the model that hangs on it */
+int At_em_sphere_sphere_ck(cModel* a, cModel* b)
+{
+    Vec pos_a = a->atari_info.pos;
+    Vec pos_b = b->atari_info.pos;
+    float h = a->atari_info.h + b->atari_info.h;
+
+    if (pos_a.y < pos_b.y - h) {
+        return 0;
+    }
+    if (pos_a.y > pos_b.y + h) {
+        return 0;
+    }
+
+    Vec d;
+    PSVECSubtract(&pos_b, &pos_a, &d);
+    d.y = 0.0f;
+    float dist = RootSumSquare3(&d);
+    float r = a->atari_info.d + b->atari_info.d;
+    if (dist < r) {
+        if (dist < 0.1f) {
+            d.x += 0.1f;
+        }
+        VECNormalize(&d, &d);
+        PSVECScale(&d, &d, r - dist);
+        PSVECSubtract(&a->pos, &d, &a->pos);
+        a->atari_info.getPos(a, a->atari_info.pos);
+        cModel* sub = a->atari_info.sub_model;
+        if (sub) {
+            cModel* model = subModelAgain(&a->atari_info.aim_time);
+            PSVECSubtract(&model->pos, &d, &model->pos);
+            model->atari_info.getPos(sub, sub->atari_info.pos);
+        }
+        if (!(b->atari_info.flag & 0x1C)) {
+            if (a < b) {
+                PSVECScale(&d, &d, 0.3f);
+                PSVECAdd(&b->pos, &d, &b->pos);
+                b->atari_info.getPos(b, b->atari_info.pos);
+                sub = b->atari_info.sub_model;
+                if (sub) {
+                    cModel* model = subModelAgain(&b->atari_info.aim_time);
+                    PSVECAdd(&model->pos, &d, &model->pos);
+                    model->atari_info.getPos(sub, sub->atari_info.pos);
+                }
+            }
+        }
+        return 1;
+    }
+    return 0;
+}
 
 /* The nearest enemy that a line goes through. attr: 0x1 = boxes, 0x2 = capsules, 0x4 = the player too */
 int EmHitCheck(tagVec* hit, tagVec* normal, tagVec* from, tagVec* to, u32 attr)
@@ -746,6 +801,65 @@ int At_poly_point_rel(tagVec* poly, Vec normal, Vec pos)
         }
     }
     return 1;
+}
+
+/* A box without lids. GUESS: the game removed this function; known are only its tables, normals and triangles. */
+const SAT_POLY* At_side_poly(int no, tagVec* normal)
+{
+    static const Vec side_normal[4] = {
+        { 0.0f, 0.0f, 5000.0f }, { 5000.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -5000.0f }, { -5000.0f, 0.0f, 0.0f },
+    };
+    static const SAT_POLY side_poly[8] = {
+        { { 5, 4, 1 }, 0, { 0, 1, 2 } },    { { 4, 0, 1 }, 0, { 3, 4, 5 } },
+        { { 6, 7, 3 }, 1, { 6, 7, 8 } },    { { 3, 2, 6 }, 1, { 9, 10, 11 } },
+        { { 7, 5, 1 }, 2, { 12, 13, 14 } }, { { 1, 3, 7 }, 2, { 15, 16, 17 } },
+        { { 4, 6, 2 }, 3, { 18, 19, 20 } }, { { 2, 0, 4 }, 3, { 21, 22, 23 } },
+    };
+
+    *normal = side_normal[side_poly[no].normal];
+    return &side_poly[no];
+}
+
+/* A whole box. GUESS: the game removed this function; known are only its tables, normals and triangles. */
+const SAT_POLY* At_box_poly(int no, tagVec* normal)
+{
+    static const Vec box_normal[6] = {
+        { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, -1.0f }, { -1.0f, 0.0f, 0.0f },
+        { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f },  { 0.0f, -1.0f, 0.0f },
+    };
+    static const SAT_POLY box_poly[12] = {
+        { { 1, 0, 2 }, 4, { 0, 1, 2 } },
+        { { 3, 1, 2 }, 4, { 3, 4, 5 } },
+        { { 5, 4, 1 }, 0, { 6, 7, 8 } },
+        { { 4, 0, 1 }, 0, { 9, 10, 11 } },
+        { { 6, 7, 3 }, 1, { 12, 13, 14 } },
+        { { 3, 2, 6 }, 1, { 15, 16, 17 } },
+        { { 7, 5, 1 }, 2, { 18, 19, 20 } },
+        { { 1, 3, 7 }, 2, { 21, 22, 23 } },
+        { { 4, 6, 2 }, 3, { 24, 25, 26 } },
+        { { 2, 0, 4 }, 3, { 27, 28, 29 } },
+        { { 4, 5, 6 }, 5, { 30, 31, 32 } },
+        { { 7, 6, 5 }, 5, { 33, 34, 35 } },
+    };
+
+    *normal = box_normal[box_poly[no].normal];
+    return &box_poly[no];
+}
+
+/* A square. GUESS: the game removed this function; known are only its tables, normals and triangles. */
+const SAT_POLY* At_square_poly(int no, tagVec* normal)
+{
+    static const Vec all_normal[6] = {
+        { 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, -1.0f }, { -1.0f, 0.0f, 0.0f },
+        { 1.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f },  { 0.0f, -1.0f, 0.0f },
+    };
+    static const SAT_POLY square_poly[2] = {
+        { { 1, 0, 2 }, 0, { 0, 1, 2 } }, { { 3, 1, 2 }, 0, { 3, 4, 5 } },
+    };
+    static const tagVec up = { 0.0f, 1.0f, 0.0f };
+
+    *normal = no < 2 ? up : all_normal[no];
+    return &square_poly[no];
 }
 
 /* The corners of one triangle for each side of a box */
