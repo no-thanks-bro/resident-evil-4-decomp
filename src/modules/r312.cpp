@@ -1,3 +1,4 @@
+#include "flag_rsf.h"
 #include "main_mem.h"
 #include "sce_com.h"
 #include "sce_sys.h"
