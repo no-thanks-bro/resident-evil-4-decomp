@@ -732,12 +732,12 @@ static void chaseTask2()
     pWork->em2[1].setGoto(&pos, 1);
     SceSleep(150);
     for (;;) {
-        if (pWork->em2[2].isAlive() != true || !((cEm10*)pWork->em2[2].getPtr())->ckBombFire()) {
-            goto end;
+        if (pWork->em2[2].isAlive() == true && ((cEm10*)pWork->em2[2].getPtr())->ckBombFire()) {
+            SceSleep(1);
+        } else {
+            break;
         }
-        SceSleep(1);
     }
-end:
     AreaGetCenterPos(pos, SceAtPtr(0x15)->area);
     pWork->em2[2].setGoto(&pos, 1);
     SceExit();

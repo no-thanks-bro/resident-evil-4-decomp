@@ -824,23 +824,23 @@ static void talkMerchant()
         RMF_ON(5);
     }
     if (!RMF_CK(0)) {
-        goto select; /* FAKE: the `goto`; the call written twice does not become one */
-    }
-    SceMesSet(6, 0x200, 1, 100, mesBottom());
-    switch (SceMesGetSelection()) {
-    case 1:
-        SndCall(0, 4, NULL, 0, 0, NULL);
-        returnWeapon();
-        break;
-    case 2:
-        SndCall(0, 4, NULL, 0, 0, NULL);
-    select:
         pWork->weaponSelect(0);
-        break;
-    case 3:
-    case -1:
-        SndCall(0, 5, NULL, 0, 0, NULL);
-        break;
+    } else {
+        SceMesSet(6, 0x200, 1, 100, mesBottom());
+        switch (SceMesGetSelection()) {
+        case 1:
+            SndCall(0, 4, NULL, 0, 0, NULL);
+            returnWeapon();
+            break;
+        case 2:
+            SndCall(0, 4, NULL, 0, 0, NULL);
+            pWork->weaponSelect(0);
+            break;
+        case 3:
+        case -1:
+            SndCall(0, 5, NULL, 0, 0, NULL);
+            break;
+        }
     }
     SceAtSetEnable(1, true);
     SceExit();

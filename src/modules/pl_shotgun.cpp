@@ -353,18 +353,21 @@ static void Shotgun_fire00(cPlayer* pl)
 
 static void Shotgun_fire01(cPlayer* pl)
 {
-    int start; /* FAKE: set but never read; without it the choice of end has no branches */
     int end;
 
     if (pG->field_0x7eea == 2) {
-        start = 10;
         end = 37;
-    } else if (pG->field_0x7ee2 == 8) {
-        start = 10;
-        end = 32;
     } else {
-        start = 10;
-        end = 40;
+        switch (pG->field_0x7ee2) {
+        case 8:
+            end = 32;
+            break;
+        case 7:
+        case 0x21:
+        default:
+            end = 40;
+            break;
+        }
     }
     if (pl->motion.field_0xd4 >= 10.0f && joyKamae()) {
         PlWepLockCtrl(pl, 0);

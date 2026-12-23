@@ -543,17 +543,16 @@ static void targetInit()
 /* Waits for the shot: the board opens the way, the post turns it away again. */
 static void targetTask()
 {
-    for (;;) {
+    while (1) {
         if (pWork->target[0] && pWork->target[0]->ckStatus() == 1) {
             SceExec(20, (void*)targetHit, NULL, 0, (SCE_PRIORITY)2, NULL);
             SceExit();
         }
         if (pWork->target[1] && pWork->target[1]->ckStatus() == 1) {
-            goto end;
+            break;
         }
         SceSleep(1);
     }
-end:
     targetTurn(false);
     RMF_OFF(8);
     SceExit();

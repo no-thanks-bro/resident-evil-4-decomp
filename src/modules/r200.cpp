@@ -204,17 +204,17 @@ static void ambushTask()
         if (SceAtHitCheck(3) == 0 && pPL->ang.y >= 0.0f && pPL->ang.y <= 3.14f) {
             time++;
             if (time >= 16) {
-                goto come;
+                break;
             }
         } else {
             time = 0;
         }
-        if (SceAtHitCheck(11) == 1) {
-            goto come;
+        if (SceAtHitCheck(11) != 1) {
+            SceSleep(1);
+        } else {
+            break;
         }
-        SceSleep(1);
     }
-come:
     SndCall(6, 3, NULL, 0, 0, NULL);
     setEm(0x6A, 1, true, true, true);
     setEm(0x6B, 1, true, true, true);

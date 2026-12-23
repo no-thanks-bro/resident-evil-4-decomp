@@ -726,17 +726,16 @@ static void rope0()
     pl->be_flag &= ~0x10;
 
     u32 time = 0;
-    for (;;) {
+    do {
         time++;
         if (time == 30) {
             RoomSeCall(8, &pPL->pos, 0, 0, NULL);
         }
         if (MotionGetState(pPL) & 4) {
-            goto ride;
+            break;
         }
         SceSleep(1);
-    }
-ride:
+    } while (1);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 38), 3, 0, 5, 0);
     pWork->rope[0]->cModel::motionSet(DataAdr(pG->room_data, 34), 3, 0, 5, 0);
     RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
@@ -823,17 +822,16 @@ static void rope1()
     pl->be_flag &= ~0x10;
 
     u32 time = 0;
-    for (;;) {
+    do {
         time++;
         if (time == 30) {
             RoomSeCall(8, &pPL->pos, 0, 0, NULL);
         }
         if (MotionGetState(pPL) & 4) {
-            goto ride;
+            break;
         }
         SceSleep(1);
-    }
-ride:
+    } while (1);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 38), 3, 0, 5, 0);
     pWork->rope[1]->cModel::motionSet(DataAdr(pG->room_data, 34), 3, 0, 5, 0);
     RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);

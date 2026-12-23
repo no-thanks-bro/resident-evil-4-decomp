@@ -385,7 +385,7 @@ static void bladeHit(R205_BLADE* blade)
     int time = 0;
     for (;;) {
         if ((MotionGetState(pPL) & 4) || RMF_CK(2)) {
-            goto end;
+            break;
         }
         if (time == 2) {
             EstSet(pPL, 0xFFFFFFFF, &pPL->getPartsPtr(2)->world, NULL, 1, 0x10, 0, 0, pPL, NULL);
@@ -396,7 +396,6 @@ static void bladeHit(R205_BLADE* blade)
         CamCtrl.SetExtraCamera(&cam);
         SceSleep(1);
     }
-end:
     RoomSeCall(1, &pPL->getPartsPtr(2)->world, 0, 0, NULL);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 33), 3, 0, flag, 0);
     EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 1, 0x11, 0, 0, pPL, NULL);

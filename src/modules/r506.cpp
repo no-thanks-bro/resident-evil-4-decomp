@@ -235,8 +235,8 @@ static void closeCoverTask()
     float speed = RAD(4.0f);
     for (;;) {
         cover->parts->ang.z -= speed;
-        if (cover->parts->ang.z < 0.69f - 1.42f) {
-            cover->parts->ang.z = 0.69f - 1.42f;
+        if (cover->parts->ang.z < -0.72999996f) {
+            cover->parts->ang.z = -0.72999996f;
             break;
         }
         SceSleep(1);
@@ -396,7 +396,7 @@ static void initCesspit()
             }
             SceExec(20, (void*)r506_checkCesspit1, NULL, 0, (SCE_PRIORITY)2, NULL);
         } else {
-            SmdGetObjPtr(0x30)->parts->ang.z = 0.69f - 1.42f;
+            SmdGetObjPtr(0x30)->parts->ang.z = -0.72999996f;
             SceAtSetEnable(17, false);
             if (!SceAtItemFlgCk(0x8D)) {
                 SceExec(20, (void*)r506_checkCesspit2, NULL, 0, (SCE_PRIORITY)2, NULL);

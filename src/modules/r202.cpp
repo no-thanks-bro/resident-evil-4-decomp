@@ -312,12 +312,11 @@ static void songTask(int is_again)
         SndRoomStrStart(1, 3, true);
         for (;;) {
             if (RSF_CK(pG->room_no, 1)) {
-                goto end;
+                break;
             }
             SceSleep(1);
         }
     }
-end:
     while (SceCountEmAlive(0x10, 0x20)) {
         SceSleep(1);
     }
@@ -774,8 +773,6 @@ static void catapultTask()
         pWork->catapult[i].em.setPtr(pWork->catapult[i].em_no, 2, false);
     }
 
-    int yard_no = 1; /* FAKE: the number as a variable of its own */
-
     for (;;) {
         int no = 0;
 
@@ -786,7 +783,7 @@ static void catapultTask()
             no = 3;
         }
         if (SceAtHitCheck(10) == true) {
-            no = yard_no;
+            no = 1;
         }
         if (SceAtHitCheck(12) == true) {
             no = 0;

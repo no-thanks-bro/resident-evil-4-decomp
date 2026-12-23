@@ -84,18 +84,18 @@ void cEmPatrol::TaskMove(cEmPatrol* patrol)
     cEmWrap* wrap = &patrol->em;
 
     for (;;) {
-        if (!patrol->on || wrap->ckFindPL() == true || !wrap->isActive()) {
-            goto end;
+        if (patrol->on && wrap->ckFindPL() != true && wrap->isActive()) {
+            if (wrap->ckGoto() != 6) {
+                wrap->setGoto(&patrol->target[patrol->now].pos, 6);
+                patrol->old = patrol->now;
+                patrol->now++;
+                patrol->now = ROUND_LIMIT(patrol->now, 0, patrol->num - 1);
+            }
+            SceSleep(1);
+        } else {
+            break;
         }
-        if (wrap->ckGoto() != 6) {
-            wrap->setGoto(&patrol->target[patrol->now].pos, 6);
-            patrol->old = patrol->now;
-            patrol->now++;
-            patrol->now = ROUND_LIMIT(patrol->now, 0, patrol->num - 1);
-        }
-        SceSleep(1);
     }
-end:
     SceExit();
 }
 
@@ -123,7 +123,7 @@ void cEmRouteRun::TaskMove(cEmRouteRun* run)
 
     for (;;) {
         if (!run->on || !wrap->isActive()) {
-            goto end;
+            break;
         }
         if (wrap->ckGoto() != 1) {
             Vec* pos = &run->target[run->now].pos;
@@ -136,12 +136,11 @@ void cEmRouteRun::TaskMove(cEmRouteRun* run)
             }
             if (!next) {
                 wrap->setGoto(pos, 0xB);
-                goto end;
+                break;
             }
         }
         SceSleep(1);
     }
-end:
     SceExit();
 }
 
@@ -151,7 +150,7 @@ void cEmRouteRun::TaskMove2(cEmRouteRun* run)
 
     for (;;) {
         if (!run->on || !wrap->isActive()) {
-            goto end;
+            break;
         }
         if (wrap->ckGoto() != 0xD) {
             Vec* pos = &run->target[run->now].pos;
@@ -160,12 +159,11 @@ void cEmRouteRun::TaskMove2(cEmRouteRun* run)
             run->now++;
             if (run->now >= run->num) {
                 wrap->setGoto(pos, 0xD);
-                goto end;
+                break;
             }
         }
         SceSleep(1);
     }
-end:
     SceExit();
 }
 
@@ -189,7 +187,7 @@ void cEmGuard::TaskMove(cEmGuard* guard)
     wrap->setGoto(&pPL->pos, 0xB);
     for (;;) {
         if (!guard->on || !wrap->isActive()) {
-            goto end;
+            break;
         }
         if (guard->func && guard->func(wrap)) {
             if (guard->attack) {
@@ -238,7 +236,6 @@ void cEmGuard::TaskMove(cEmGuard* guard)
         }
         SceSleep(1);
     }
-end:
     SceExit();
 }
 
@@ -255,20 +252,20 @@ void cEmRouteExec::TaskMove(cEmRouteExec* route)
 {
     cEmWrap* wrap = &route->em;
 
-    for (;;) {
-        if (!route->on || !wrap->isActive()) {
-            goto end;
-        }
-        if (wrap->ckGoto() != route->target[route->old].mode) {
-            wrap->setGoto(&route->target[route->now].pos, route->target[route->now].mode);
-            route->old = route->now;
-            route->now++;
-            if (route->now >= route->num) {
-                goto end;
+    while (1) {
+        if (route->on && wrap->isActive()) {
+            if (wrap->ckGoto() != route->target[route->old].mode) {
+                wrap->setGoto(&route->target[route->now].pos, route->target[route->now].mode);
+                route->old = route->now;
+                route->now++;
+                if (route->now >= route->num) {
+                    break;
+                }
             }
+            SceSleep(1);
+        } else {
+            break;
         }
-        SceSleep(1);
     }
-end:
     SceExit();
 }

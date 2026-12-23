@@ -118,7 +118,7 @@ the first function with a `register` variable that is returned.
 
 [regs] `-O0` matches, at `-O1` only the saved registers are dealt out in another order -> one variable that is used in two branches is two, each declared
 in its own block (`bool hit = true;` in both); they share one stack place at `-O0`, so nothing shows there (Em10_R1_3D, 3F)
-- [flow] `bne` and two `li` into the same saved register where ours always makes `movn`/`movz`: each branch also set a second value that nothing reads any more, e.g. `start = 10; end = 32;` (Shotgun_fire01). Mark it FAKE.
+- [flow] `bne` and two `li` into the same saved register where ours always makes `movn`/`movz` -> a `switch` with cases written out in front of `default:`, `case 8: end = 32; break; case 7: case 0x21: default: end = 40;` (Shotgun_fire01); `sltiu x, 5; beqz; li 3; li 2` = `u32 r = Rnd() % 10; switch (r) { case 0: .. case 4: a = 2; break; case 5: .. case 9: default: a = 3; }` (Em36ParasiteSet). No second value, no FAKE.
 - [regs] A pointer sits in `$a2` though `$v1` looks free: it is read earlier than its use, before a table index that needs `$v0,$v1,$a0,$a1`. Read it into a variable in front of the comparison (Rifle_reload).
 - [code] `addiu v1,zero,-0x11` before the `lw` of a `u32` flag word where `&= ~0x10` gives `lw` and `lui/ori`: the flag is cleared with `Flg_off(&word, no)` (Rocket_down00).
 - [regs/flow] The constant of a compare in `$v0` where the original has `$v1` (and one `sb $v0` less, not joined): the two statements in front of the `if` stand in the other order; the first allocation still sees them (cEsp03::SetFreeWork).
@@ -291,3 +291,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs/code] `-O2`: a variable (`w`) sits in a saved register and `bottom << 16` on the stack, the game keeps `bottom` in the register and `w` on the stack; `y` is `s16`, stepped at the end of
   the loop and in front of a `continue` -> `y += h;`, not `y = bottom;`: two equal shifts of one variable are moved up in front of the inner loop (Esp04_Trans).
 - [regs] `(float)w` in both arms of an `if`, in a saved float register (`$f20`) though no call lies between it and its `div.s` -> the division stands behind the next call in the source, the compiler moved it up (Esp04_Trans).
+- [flow] An endless loop with its exits (`break`) in the game not turned round, ours is, and only `goto end` seems to match -> try, before any `goto`: `for (;;)`, `while (1)` and `do { } while (1)` with `break`
+  (they differ: `while (1)` in targetTask of r20c, `do` in rope0 of r204), then the test the other way round, `if (go on) { ...; SceSleep(1); } else { break; }` (cEmPatrol::TaskMove, ambushTask of r200).
+- [flow] `a == 9 && f >= 0 || a == 10 && f >= 0` becomes one test of a range in ours, two in the game -> the value is read by an inline getter, `evt->getFrame() >= 0` (Evt_R317S13_Func).

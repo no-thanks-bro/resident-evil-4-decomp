@@ -2279,7 +2279,6 @@ static void Em36_R1_0E(cEm36* em)
 static void Em36PlCatch_02(cPlayer* pl)
 {
     int end;
-    int first = 1; /* FAKE: not used, it only keeps the 1 of the switch in a register */
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -4441,12 +4440,25 @@ static void Em36ParasiteSet(cEm36* em)
         no1 = no0;
     }
     if (pG->rank < 3) {
-        if (Rnd() % 10 < 5) {
+        u32 r = Rnd() % 10;
+        switch (r) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
             no0 = 2;
-            i = 0; /* FAKE: not needed, but without it the branch becomes a conditional move */
-        } else {
+            break;
+        case 5:
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+        default:
             no0 = 3;
-        }    }
+            break;
+        }
+    }
     if (em->field_0x4ac & 0x04000000) {
         if (!(em->field_0x4ac & 0xF8000000)) {
             em->field_0x4ac |= 0x08000000;

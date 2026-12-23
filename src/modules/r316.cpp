@@ -177,7 +177,7 @@ static void ambushTask()
     int right_on = 1;
     u32 left_num = 0;
     u32 right_num = 0;
-    for (;;) {
+    while (1) {
         if (SceAtHitCheck(3) == 1) {
             left_on = 0;
             right_on = 1;
@@ -200,12 +200,11 @@ static void ambushTask()
                 right_num++;
             }
             if (left_num >= 2 && right_num >= 1) {
-                goto end;
+                break;
             }
         }
         SceSleep(1);
     }
-end:
     SceExit();
 }
 

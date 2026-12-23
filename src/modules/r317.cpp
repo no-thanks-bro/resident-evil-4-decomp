@@ -872,23 +872,22 @@ void Evt_R317S13_Func(Event* evt, u32)
         break;
     case EVT_FUNC_MOVE:
         if (pWork->level == 0) {
-            if (evt->cut == 10 && evt->frame >= 0) {
+            if (evt->cut == 10 && evt->getFrame() >= 0) {
                 is_button = true;
             }
         } else if (pWork->level == 1) {
-            if ((evt->cut == 9 && evt->frame >= 15) || (evt->cut == 10 && evt->frame >= 0)) {
+            if ((evt->cut == 9 && evt->getFrame() >= 15) || (evt->cut == 10 && evt->getFrame() >= 0)) {
                 is_button = true;
             }
         } else {
-            /* FAKE: > -1 for >= 0: written alike, the two tests become one of a range */
-            if ((evt->cut == 9 && evt->frame > -1) || (evt->cut == 10 && evt->frame >= 0)) {
+            if ((evt->cut == 9 && evt->getFrame() >= 0) || (evt->cut == 10 && evt->getFrame() >= 0)) {
                 is_button = true;
             }
         }
         if (is_button == true) {
             SPF_OFF(STOP_FLAG_17);
             int disp;
-            if (evt->cut == 10 && evt->frame >= 40) {
+            if (evt->cut == 10 && evt->getFrame() >= 40) {
                 disp = !RMF_CK(16) ? 2 : 13;
             } else {
                 disp = RMF_CK(16) ? 2 : 13;

@@ -430,7 +430,7 @@ static void fallBox0()
     float y = pWork->box0->pos.y;
     float ang_speed = RAD(2);
     float speed = 0.0f;
-    for (;;) {
+    while (1) {
         ang_speed += 0.01f;
         if (pWork->box0->ang.z < PI / 2) {
             pWork->box0->ang.z += ang_speed;
@@ -440,11 +440,10 @@ static void fallBox0()
         pWork->box0->pos.y -= speed;
         speed += 13.0f;
         if (y - pWork->box0->pos.y > 1000.0f) {
-            goto end;
+            break;
         }
         SceSleep(1);
     }
-end:
     EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);
     SndCall(6, 0, &pWork->box0->pos, 0, 0, NULL);
     SceAtSetEnable(0, false);

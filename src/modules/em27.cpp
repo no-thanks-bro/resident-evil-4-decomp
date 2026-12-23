@@ -179,15 +179,20 @@ static void Em27DamageCk(cEm27* em)
                 em->r_no[3] = 0;
             }
         } else {
-            float y;
+            int type;
 
-            /* FAKE: the kind of the hit makes no difference */
-            if (em->dmg_info.kind < 2) {
-                y = em->pos.y;
-            } else {
-                y = em->pos.y;
+            /* FAKE: the kind of the hit is read here, but what it was for is not known: nothing uses the result */
+            switch (em->dmg_info.kind) {
+            case 0x00:
+            case 0x01:
+                type = 1;
+                break;
+            case 0x02:
+            case 0x03:
+                type = 2;
+                break;
             }
-            if (y > wk->water_y) {
+            if (em->pos.y > wk->water_y) {
                 em->r_no[0] = 2;
                 em->r_no[1] = 2;
                 em->r_no[2] = 0;
