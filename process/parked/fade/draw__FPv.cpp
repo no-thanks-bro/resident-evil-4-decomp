@@ -2,6 +2,10 @@
    The game keeps the counter of the loop in s0, its start of the packet in s1 and six constants in s2-s7
    (ours: t1, t2, t7 and s0-s3, t8, t9), so more is alive at the same time there.
    Settled: the bits of the GIF tag come from an inline function (each its own register), (u64)0x10000000 in the DMA tag.
+   The end (from the size on) is right since the pointer p and `num` are there. What is left comes from the first block: in the game all twelve
+   constants of the first six packets lie in registers of their own (none is used twice) before the first packet is written, so nothing below
+   $t8 is free for the counter. The first packet uses its pointer without a copy.
+   Also tried: 11 ways to set the pointers, do/while around the packets, the loop or the packets as inline functions.
    Tried: gif pointer before / in / after the loop, three ways to skip the two tags, inline functions for scissor and points.
    Next idea: constants or the counter as variables from the top of the function. */
 #include "fade.h"
@@ -33,17 +37,6 @@ struct FADE_WORK {
 };
 
 FADE_WORK Fade[4];
-
-/* belongs into vu0packet.h; the rules allow one asm statement for a name */
-/* A doubleword and two words, stored one after the other. */
-inline void AddQuad(u64*& p, u64 lo, u32 z, u32 w)
-{
-    asm("sd %1, 0(%0)\n"
-        "sw %2, 8(%0)\n"
-        "sw %3, 12(%0)\n"
-        "addiu %0, %0, 16"
-        : "=&r"(p) : "r"(lo), "r"(z), "r"(w), "0"(p) : "memory");
-}
 
 static void draw(void* data);
 static int readDebugAlloc(const char* name, void** buff, int mode, bool wait);
@@ -81,8 +74,11 @@ static void draw(void* data)
 
     u64* gif = tag + 2;
     u32 size = ((u32)otw.vif1_ptr - (u32)gif) >> 4;
-    AddQuad(gif, makeGifTag(size - 1, 1, 1), 0xE);
-    AddQuad(tag, (u64)size | (u64)0x10000000, 0x10000000, size | 0x50000000);
+    u64 num = size;
+    u64* p = gif;
+    AddQuad(p, makeGifTag(size - 1, 1, 1), 0xE);
+    p = tag;
+    AddTag(p, num | 0x10000000, 0x10000000, size | 0x50000000);
     otw.Close();
     SetScissorState();
 }

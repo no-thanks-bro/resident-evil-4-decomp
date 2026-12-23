@@ -2,6 +2,7 @@
 #define PS2_DEALTIM2_H
 
 #include "types.h"
+#include "gx.h"
 #include "vec.h"
 
 struct TEXHeader;
@@ -16,8 +17,7 @@ struct TEXHeader {
     u16 field_0x0a;                  /* 0x0A */
     u16 field_0x0c;                  /* 0x0C */
     u8 field_0x0e[0x2];              /* 0x0E */
-    TEXHeader* field_0x10;           /* 0x10 */
-    TEXHeader* field_0x14;           /* 0x14 */
+    TEXHeader* mip[2];               /* 0x10: the same picture, smaller */
     long field_0x18;                 /* 0x18 ? */
     s32 field_0x20;                  /* 0x20 */
     void* field_0x24;                /* 0x24 ? */
@@ -30,17 +30,24 @@ struct TEXPalette {
     u8 field_0x00[4];
     u32 num;                         /* 0x04 */
     TEXHeader* header;               /* 0x08 */
+    u32 field_0x0c;                  /* 0x0C: 0x08000000 = the offsets are addresses now */
 };
 
+/* What the picture on the television is read from (as sceGsDispEnv, with the two read circuits) */
 struct bioGsDispEnv {
-    long field_0x00;                 /* 0x00 ? */
-    long field_0x08;                 /* 0x08 ? */
-    long field_0x10;                 /* 0x10 ? */
-    long field_0x18;                 /* 0x18 ? */
-    long field_0x20;                 /* 0x20 ? */
-    long field_0x28;                 /* 0x28 ? */
-    long field_0x30;                 /* 0x30 ? */
-    /* size 0x38 or more */
+    u64 pmode;
+    u64 smode2;                      /* 0x08 */
+    u64 dispfb2;                     /* 0x10 */
+    u64 display2;                    /* 0x18 */
+    u64 dispfb1;                     /* 0x20 */
+    u64 display1;                    /* 0x28 */
+    u64 bgcolor;                     /* 0x30 */
+};
+
+enum DISP_MODE {
+    DISP_MODE_INTERLACE,
+    DISP_MODE_NO_COPY, /* the frame is shown as it is */
+    DISP_MODE_PROGRESSIVE
 };
 
 class PS2SET {
@@ -59,11 +66,25 @@ public:
     void dma_request();
     void clip_matrix(float, float);
 
-    u8 field_0x000[0x110];
-    f32 field_0x110;
-    u64 xyoffset; /* 0x118: where the screen lies in the drawing area */
-    bioGsDispEnv disp[2]; /* 0x120 */
-    u8 field_0x190[0x20];
+    Mtx clip;           /* 0x000: from the camera to the volume that is cut */
+    Mtx view_clip;      /* 0x040: the same from the world */
+    Mtx field_0x080;    /* 0x080 */
+    Mtx screen;         /* 0x0C0: from the volume to the screen */
+    f32 width;          /* 0x100 */
+    f32 height;         /* 0x104 */
+    f32 field_0x108;    /* 0x108 */
+    f32 field_0x10c;    /* 0x10C */
+    f32 field_0x110;    /* 0x110 */
+    u64 xyoffset;       /* 0x118: where the screen lies in the drawing area */
+    bioGsDispEnv disp[2]; /* 0x120: the two frames */
+    int mode;           /* 0x190: DISP_MODE */
+    int wide;           /* 0x194 */
+    s16 psm;            /* 0x198: of the frame that is shown */
+    s16 disp_w;         /* 0x19A */
+    s16 disp_h;         /* 0x19C */
+    s16 fbw;            /* 0x19E */
+    _GXColor bg;        /* 0x1A0 */
+    u8 field_0x1a4[0xC]; /* 0x1A4 */
 };
 
 class PS2TEX {
@@ -89,17 +110,17 @@ public:
     static void VRAMDirect(u32);
     void BuildTexThermo(TEXHeader*&, OTW*, u64&, bool&, int);
 
-    // static variable: tex_flip
-    // static variable: tex_nose
-    // static variable: tex_current
+    static u8 tex_flip;
+    static u32 tex_nose[2]; /* of each frame: where its textures begin and end */
+    static u32 tex_current;
+    static u32 tex_tail[2];
+    static u32 tex_nose_addr;
+    static u32 m_num;
     // static variable: lod_pow
     // static variable: lod_num
     // static variable: lod_type
     // static variable: lod_bias
-    // static variable: m_num
     // static variable: host
-    // static variable: tex_tail
-    // static variable: tex_nose_addr
 };
 
 int Conv_psm(u8);
@@ -108,6 +129,10 @@ int Calc_tbs(u16, u16, u16);
 int Unite_size(u16);
 int PSM_size(u16);
 void Bg_color_setting(bool);
+
+extern u32 VIF1_DMA_REQ; /* address of the packet that the next vertical blank sends */
+extern int DISP_ID;      /* the frame that is shown */
+extern int DISP_SWAP_REQ;
 
 /* The nearest and the farthest value of the depth buffer */
 extern f32 g_zmin;

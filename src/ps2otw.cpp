@@ -24,12 +24,6 @@ inline u64 DmaTag(u32 qwc, u32 pce, u32 id, u32 irq, u32 addr, u32 spr)
     return (u64)qwc | (u64)pce << 26 | (u64)id << 28 | (u64)irq << 31 | (u64)(addr & PHYSICAL) << 32 | (u64)spr << 63;
 }
 
-/* All fields of a GIF tag */
-inline u64 GifTag(u32 nloop, u32 eop, u32 pre, u32 prim, u32 flg, u32 nreg)
-{
-    return SCE_GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg);
-}
-
 /* Sends 16 x 16 colours; the place in the graphics synthesizer's memory and the address of the colours are filled in. */
 const u32 OTW::clt_packet[8][4] __attribute__((aligned(16))) = {
     { 0x10000006, 0, 0, 0x50000006 },

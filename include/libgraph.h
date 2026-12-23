@@ -149,6 +149,12 @@ struct sceGsClear {
 #define SCE_GS_PSMT8H 0x1B
 #define SCE_GS_PSMZ24 0x31
 
+/* All fields of a GIF tag */
+inline u64 GifTag(u32 nloop, u32 eop, u32 pre, u32 prim, u32 flg, u32 nreg)
+{
+    return SCE_GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg);
+}
+
 extern "C" {
 void sceGsResetPath();
 void sceGsResetGraph(int mode, int interlace, int omode, int ffmode);
