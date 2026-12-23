@@ -46,6 +46,7 @@ Search `process/idioms.md` when something does not match; do not read it through
    the next idea. Go on with the next function.
 7. A match that only works in a form nobody would write is kept but marked `/* FAKE: why */`.
    Look first for the missing helper, class or type; that is what it nearly always is.
+   A `goto` that stands only because structured code does not match is such a form.
 8. Code that stands for a function the linker removed is invented: only its literals or its place in the data are known. It is marked
    `/* GUESS: the game removed this function; known is only ... */`, never passed off as the game's own, and named in the report.
    The same for data that only fills a place (an unused zero vector): `/* GUESS: nothing reads these bytes */`.
