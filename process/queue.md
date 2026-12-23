@@ -131,7 +131,7 @@ relatives; the next agent goes on where the last one stopped.
 | G7 | done | `em35` 57 |
 | G8 | done (for the tail: `Em3fSeMove` 67%, one constant in two registers; `Em3fNextAct` 91.4%; `process/notes/G8_em3f.md`) | `em3f` 50 |
 | G9 | lane 11 | `em38` 31, `em22` 31, `em3c` 26 |
-| G10 | lane 12 | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
+| G10 | lane 12, 2nd session (`em3a` `em25` `em2f` complete) | `em4e` 17 (`-O0`), `em21` 15 |
 | G11 | done (`process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | lane 14 | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
