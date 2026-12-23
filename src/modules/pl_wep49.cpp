@@ -66,7 +66,7 @@ void cObjTompsonAda::init(const cModel* model)
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        item_id = 0x34;
+        item_id = ITEM_CHICAGO_TYPEWRITER;
         SetDataAdr(rest_mot, WepData(41));
         resetMotion();
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);

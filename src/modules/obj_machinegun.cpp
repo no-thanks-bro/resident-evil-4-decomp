@@ -62,25 +62,25 @@ void cObjMachinegun::init(const cModel* model)
     default:
         SetDataAdr(rest_mot, WepData(42));
         SetDataAdr(empty_mot, WepData(47));
-        item_id = 0x30;
+        item_id = ITEM_TMP;
         setAbility(7.0f, 2.1f, 0.2864f * 0.7f, 0.2864f * 0.7f);
         break;
     case 1:
         SetDataAdr(rest_mot, WepData(42));
         SetDataAdr(empty_mot, WepData(47));
-        item_id = 0x30;
+        item_id = ITEM_TMP;
         setAbility(5.73f * 0.7f, 2.86f * 0.7f, 0.2864f * 0.7f, 0.2864f * 0.7f);
         break;
     case 2:
         SetDataAdr(rest_mot, WepData(43));
         SetDataAdr(empty_mot, WepData(47));
-        item_id = 0x32;
+        item_id = ITEM_TMP_STOCK;
         setAbility(5.73f * 0.2f, 2.86f * 0.2f, 0.2864f * 0.5f, 0.2864f * 0.5f);
         break;
     case 3:
         SetDataAdr(rest_mot, WepData(43));
         SetDataAdr(empty_mot, WepData(47));
-        item_id = 0x32;
+        item_id = ITEM_TMP_STOCK;
         setAbility(5.73f * 0.2f, 2.86f * 0.2f, 0.2864f * 0.5f, 0.2864f * 0.5f);
         break;
     }

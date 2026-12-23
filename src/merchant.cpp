@@ -10,22 +10,22 @@ MERCHANT_INFO merchant_info_A = {
 };
 
 LEVEL_PRICE level_price[] = {
-    { 0x23, { 700, 1000, 1500, 1800, 2000, 5700, 0 }, { 500, 1200, 0 }, { 400, 1000, 0 }, { 400, 600, 800, 1000, 1200, 0, 0 } },
-    { 0x25, { 1500, 2000, 2400, 2800, 4500, 8000, 0 }, { 1000, 1500, 0 }, { 600, 1000, 0 }, { 600, 800, 1200, 1600, 2200, 0, 0 } },
-    { 0x03, { 1500, 1700, 2000, 2500, 3500, 0, 0 }, { 0, 0, 0 }, { 600, 1500, 0 }, { 700, 1000, 1200, 1600, 2000, 3500, 0 } },
-    { 0x21, { 1000, 1500, 2000, 2500, 3500, 4000, 0 }, { 1000, 2000, 0 }, { 800, 1800, 0 }, { 800, 1000, 1500, 1800, 2400, 0, 0 } },
-    { 0x27, { 1500, 1800, 2400, 3000, 4000, 8000, 0 }, { 1000, 2000, 0 }, { 800, 1500, 0 }, { 800, 1000, 1500, 2000, 2500, 0, 0 } },
-    { 0x29, { 2500, 3000, 3500, 5000, 7000, 15000, 0 }, { 0, 0, 0 }, { 1500, 2000, 0 }, { 1500, 2000, 2500, 0, 0, 0, 0 } },
-    { 0x2C, { 1500, 2000, 2500, 3000, 4000, 4000, 0 }, { 0, 0, 0 }, { 700, 1500, 0 }, { 800, 1000, 1200, 1500, 2000, 0, 0 } },
-    { 0x2D, { 2500, 2800, 3200, 4000, 6000, 0, 0 }, { 0, 0, 0 }, { 800, 1500, 0 }, { 1000, 1200, 1600, 1800, 2500, 6000, 0 } },
-    { 0x94, { 2000, 2400, 2800, 3200, 5000, 12000, 0 }, { 0, 0, 0 }, { 700, 2000, 0 }, { 1000, 1200, 1500, 2000, 2500, 0, 0 } },
-    { 0x2E, { 1000, 1200, 2000, 2500, 3500, 8000, 0 }, { 0, 0, 0 }, { 800, 1800, 0 }, { 600, 800, 1200, 1800, 2500, 0, 0 } },
-    { 0x2F, { 1500, 1800, 2400, 3000, 4000, 0, 0 }, { 8000, 0, 0 }, { 900, 1800, 0 }, { 1000, 1200, 1500, 2000, 2500, 0, 0 } },
-    { 0x30, { 700, 1400, 1800, 2400, 3500, 10000, 0 }, { 0, 0, 0 }, { 500, 1500, 0 }, { 700, 1500, 2000, 2500, 3500, 0, 0 } },
-    { 0x36, { 2500, 4500, 3000, 0, 0, 0, 0 }, { 0, 0, 0 }, { 1800, 0, 0 }, { 2500, 4000, 0, 0, 0, 0, 0 } },
-    { 0x34, { 2500, 2500, 3000, 3000, 3500, 5000, 0 }, { 0, 0, 0 }, { 1500, 2000, 0 }, { 1500, 1800, 2000, 2500, 3000, 0, 0 } },
-    { 0x2A, { 6200, 7800, 0, 0, 0, 0, 0 }, { 0, 0, 0 }, { 2000, 3000, 0 }, { 3000, 4000, 0, 0, 0, 0, 0 } },
-    { 0x37, { 4000, 5000, 7000, 9000, 12000, 20000, 0 }, { 0, 0, 0 }, { 2500, 5000, 0 }, { 1500, 2000, 2500, 3500, 5000, 0, 0 } },
+    { ITEM_HANDGUN, { 700, 1000, 1500, 1800, 2000, 5700, 0 }, { 500, 1200, 0 }, { 400, 1000, 0 }, { 400, 600, 800, 1000, 1200, 0, 0 } },
+    { ITEM_RED9, { 1500, 2000, 2400, 2800, 4500, 8000, 0 }, { 1000, 1500, 0 }, { 600, 1000, 0 }, { 600, 800, 1200, 1600, 2200, 0, 0 } },
+    { ITEM_MATILDA, { 1500, 1700, 2000, 2500, 3500, 0, 0 }, { 0, 0, 0 }, { 600, 1500, 0 }, { 700, 1000, 1200, 1600, 2000, 3500, 0 } },
+    { ITEM_PUNISHER, { 1000, 1500, 2000, 2500, 3500, 4000, 0 }, { 1000, 2000, 0 }, { 800, 1800, 0 }, { 800, 1000, 1500, 1800, 2400, 0, 0 } },
+    { ITEM_BLACKTAIL, { 1500, 1800, 2400, 3000, 4000, 8000, 0 }, { 1000, 2000, 0 }, { 800, 1500, 0 }, { 800, 1000, 1500, 2000, 2500, 0, 0 } },
+    { ITEM_BROKEN_BUTTERFLY, { 2500, 3000, 3500, 5000, 7000, 15000, 0 }, { 0, 0, 0 }, { 1500, 2000, 0 }, { 1500, 2000, 2500, 0, 0, 0, 0 } },
+    { ITEM_SHOTGUN, { 1500, 2000, 2500, 3000, 4000, 4000, 0 }, { 0, 0, 0 }, { 700, 1500, 0 }, { 800, 1000, 1200, 1500, 2000, 0, 0 } },
+    { ITEM_STRIKER, { 2500, 2800, 3200, 4000, 6000, 0, 0 }, { 0, 0, 0 }, { 800, 1500, 0 }, { 1000, 1200, 1600, 1800, 2500, 6000, 0 } },
+    { ITEM_RIOT_GUN, { 2000, 2400, 2800, 3200, 5000, 12000, 0 }, { 0, 0, 0 }, { 700, 2000, 0 }, { 1000, 1200, 1500, 2000, 2500, 0, 0 } },
+    { ITEM_RIFLE, { 1000, 1200, 2000, 2500, 3500, 8000, 0 }, { 0, 0, 0 }, { 800, 1800, 0 }, { 600, 800, 1200, 1800, 2500, 0, 0 } },
+    { ITEM_RIFLE_SEMI_AUTO, { 1500, 1800, 2400, 3000, 4000, 0, 0 }, { 8000, 0, 0 }, { 900, 1800, 0 }, { 1000, 1200, 1500, 2000, 2500, 0, 0 } },
+    { ITEM_TMP, { 700, 1400, 1800, 2400, 3500, 10000, 0 }, { 0, 0, 0 }, { 500, 1500, 0 }, { 700, 1500, 2000, 2500, 3500, 0, 0 } },
+    { ITEM_MINE_THROWER, { 2500, 4500, 3000, 0, 0, 0, 0 }, { 0, 0, 0 }, { 1800, 0, 0 }, { 2500, 4000, 0, 0, 0, 0, 0 } },
+    { ITEM_CHICAGO_TYPEWRITER, { 2500, 2500, 3000, 3000, 3500, 5000, 0 }, { 0, 0, 0 }, { 1500, 2000, 0 }, { 1500, 1800, 2000, 2500, 3000, 0, 0 } },
+    { ITEM_KILLER7, { 6200, 7800, 0, 0, 0, 0, 0 }, { 0, 0, 0 }, { 2000, 3000, 0 }, { 3000, 4000, 0, 0, 0, 0, 0 } },
+    { ITEM_HANDCANNON, { 4000, 5000, 7000, 9000, 12000, 20000, 0 }, { 0, 0, 0 }, { 2500, 5000, 0 }, { 1500, 2000, 2500, 3500, 5000, 0, 0 } },
 };
 
 LEVEL_INFO level_null[] = {
@@ -33,98 +33,106 @@ LEVEL_INFO level_null[] = {
 };
 
 LEVEL_INFO level_first[] = {
-    { 0x23, { 2, 2, 2, 2 }, 0 }, { 0x2C, { 2, 1, 2, 2 }, 0 }, { 0x2E, { 2, 1, 2, 2 }, 0 }, { 0xFFFF },
+    { ITEM_HANDGUN, { 2, 2, 2, 2 }, 0 }, { ITEM_SHOTGUN, { 2, 1, 2, 2 }, 0 }, { ITEM_RIFLE, { 2, 1, 2, 2 }, 0 },
+    { 0xFFFF },
 };
 
 LEVEL_INFO level_styer[] = {
-    { 0x30, { 2, 1, 2, 2 }, 0 }, { 0xFFFF },
+    { ITEM_TMP, { 2, 1, 2, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r10e_day[] = {
-    { 0x21, { 2, 2, 2, 2 }, 0 }, { 0xFFFF },
+    { ITEM_PUNISHER, { 2, 2, 2, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_1st_night[] = {
-    { 0x23, { 3, 2, 2, 3 }, 0 }, { 0x2C, { 3, 1, 2, 3 }, 0 }, { 0x2E, { 3, 1, 2, 3 }, 0 }, { 0xFFFF },
+    { ITEM_HANDGUN, { 3, 2, 2, 3 }, 0 }, { ITEM_SHOTGUN, { 3, 1, 2, 3 }, 0 }, { ITEM_RIFLE, { 3, 1, 2, 3 }, 0 },
+    { 0xFFFF },
 };
 
 LEVEL_INFO level_r112[] = {
-    { 0x25, { 2, 2, 2, 2 }, 0 }, { 0x21, { 3, 2, 2, 3 }, 0 }, { 0x30, { 3, 1, 2, 3 }, 0 }, { 0xFFFF },
+    { ITEM_RED9, { 2, 2, 2, 2 }, 0 }, { ITEM_PUNISHER, { 3, 2, 2, 3 }, 0 }, { ITEM_TMP, { 3, 1, 2, 3 }, 0 },
+    { 0xFFFF },
 };
 
 LEVEL_INFO level_r200[] = {
-    { 0x23, { 4, 3, 3, 4 }, 0 }, { 0x25, { 3, 2, 2, 3 }, 0 }, { 0x27, { 2, 2, 2, 2 }, 0 },
-    { 0x29, { 2, 1, 1, 2 }, 0 }, { 0x2C, { 4, 1, 3, 4 }, 0 }, { 0x2E, { 4, 1, 3, 4 }, 0 },
-    { 0x2F, { 2, 1, 2, 2 }, 0 }, { 0x30, { 4, 1, 2, 3 }, 0 }, { 0x94, { 2, 1, 1, 1 }, 0 },
-    { 0x36, { 1, 1, 1, 2 }, 0 }, { 0xFFFF },
+    { ITEM_HANDGUN, { 4, 3, 3, 4 }, 0 }, { ITEM_RED9, { 3, 2, 2, 3 }, 0 }, { ITEM_BLACKTAIL, { 2, 2, 2, 2 }, 0 },
+    { ITEM_BROKEN_BUTTERFLY, { 2, 1, 1, 2 }, 0 }, { ITEM_SHOTGUN, { 4, 1, 3, 4 }, 0 },
+    { ITEM_RIFLE, { 4, 1, 3, 4 }, 0 }, { ITEM_RIFLE_SEMI_AUTO, { 2, 1, 2, 2 }, 0 }, { ITEM_TMP, { 4, 1, 2, 3 }, 0 },
+    { ITEM_RIOT_GUN, { 2, 1, 1, 1 }, 0 }, { ITEM_MINE_THROWER, { 1, 1, 1, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r202[] = {
-    { 0x94, { 3, 1, 1, 1 }, 0 }, { 0xFFFF },
+    { ITEM_RIOT_GUN, { 3, 1, 1, 1 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r204[] = {
-    { 0x23, { 5, 3, 3, 5 }, 0 }, { 0x25, { 4, 3, 3, 4 }, 0 }, { 0x21, { 4, 3, 3, 4 }, 0 },
-    { 0x2E, { 5, 1, 3, 5 }, 0 }, { 0x2F, { 3, 1, 2, 3 }, 0 }, { 0x30, { 5, 1, 3, 3 }, 0 },
-    { 0x94, { 3, 1, 2, 2 }, 0 }, { 0xFFFF },
+    { ITEM_HANDGUN, { 5, 3, 3, 5 }, 0 }, { ITEM_RED9, { 4, 3, 3, 4 }, 0 }, { ITEM_PUNISHER, { 4, 3, 3, 4 }, 0 },
+    { ITEM_RIFLE, { 5, 1, 3, 5 }, 0 }, { ITEM_RIFLE_SEMI_AUTO, { 3, 1, 2, 3 }, 0 }, { ITEM_TMP, { 5, 1, 3, 3 }, 0 },
+    { ITEM_RIOT_GUN, { 3, 1, 2, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r20b[] = {
-    { 0x27, { 3, 2, 2, 3 }, 0 }, { 0x29, { 3, 1, 2, 2 }, 0 }, { 0x94, { 4, 1, 2, 3 }, 0 },
-    { 0x36, { 2, 1, 1, 2 }, 0 }, { 0xFFFF },
+    { ITEM_BLACKTAIL, { 3, 2, 2, 3 }, 0 }, { ITEM_BROKEN_BUTTERFLY, { 3, 1, 2, 2 }, 0 },
+    { ITEM_RIOT_GUN, { 4, 1, 2, 3 }, 0 }, { ITEM_MINE_THROWER, { 2, 1, 1, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r211[] = {
-    { 0x2C, { 5, 1, 3, 5 }, 0 }, { 0x2F, { 4, 1, 3, 4 }, 0 }, { 0x30, { 6, 1, 3, 4 }, 0 }, { 0xFFFF },
+    { ITEM_SHOTGUN, { 5, 1, 3, 5 }, 0 }, { ITEM_RIFLE_SEMI_AUTO, { 4, 1, 3, 4 }, 0 },
+    { ITEM_TMP, { 6, 1, 3, 4 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r214[] = {
-    { 0x23, { 6, 3, 3, 6 }, 0 }, { 0x25, { 5, 3, 3, 5 }, 0 }, { 0x21, { 5, 3, 3, 5 }, 0 },
-    { 0x27, { 4, 3, 3, 4 }, 0 }, { 0x29, { 4, 1, 2, 3 }, 0 }, { 0x2E, { 6, 1, 3, 6 }, 0 },
-    { 0x94, { 5, 1, 2, 4 }, 0 }, { 0x36, { 2, 1, 2, 2 }, 0 }, { 0xFFFF },
+    { ITEM_HANDGUN, { 6, 3, 3, 6 }, 0 }, { ITEM_RED9, { 5, 3, 3, 5 }, 0 }, { ITEM_PUNISHER, { 5, 3, 3, 5 }, 0 },
+    { ITEM_BLACKTAIL, { 4, 3, 3, 4 }, 0 }, { ITEM_BROKEN_BUTTERFLY, { 4, 1, 2, 3 }, 0 },
+    { ITEM_RIFLE, { 6, 1, 3, 6 }, 0 }, { ITEM_RIOT_GUN, { 5, 1, 2, 4 }, 0 },
+    { ITEM_MINE_THROWER, { 2, 1, 2, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r229[] = {
-    { 0x2D, { 2, 1, 2, 2 }, 0 }, { 0xFFFF },
+    { ITEM_STRIKER, { 2, 1, 2, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r220[] = {
-    { 0x94, { 5, 1, 2, 5 }, 0 }, { 0x36, { 3, 1, 2, 2 }, 0 }, { 0xFFFF },
+    { ITEM_RIOT_GUN, { 5, 1, 2, 5 }, 0 }, { ITEM_MINE_THROWER, { 3, 1, 2, 2 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r225[] = {
-    { 0x25, { 6, 3, 3, 5 }, 0 }, { 0x21, { 6, 3, 3, 6 }, 0 }, { 0x27, { 5, 3, 3, 5 }, 0 },
-    { 0x29, { 5, 1, 3, 3 }, 0 }, { 0x2C, { 6, 1, 3, 6 }, 0 }, { 0x2D, { 3, 1, 2, 3 }, 0 },
-    { 0x2F, { 5, 1, 3, 5 }, 0 }, { 0x30, { 6, 1, 3, 5 }, 0 }, { 0x23, { 7, 3, 3, 6 }, 0 },
-    { 0x2E, { 7, 1, 3, 6 }, 0 }, { 0xFFFF },
+    { ITEM_RED9, { 6, 3, 3, 5 }, 0 }, { ITEM_PUNISHER, { 6, 3, 3, 6 }, 0 }, { ITEM_BLACKTAIL, { 5, 3, 3, 5 }, 0 },
+    { ITEM_BROKEN_BUTTERFLY, { 5, 1, 3, 3 }, 0 }, { ITEM_SHOTGUN, { 6, 1, 3, 6 }, 0 },
+    { ITEM_STRIKER, { 3, 1, 2, 3 }, 0 }, { ITEM_RIFLE_SEMI_AUTO, { 5, 1, 3, 5 }, 0 },
+    { ITEM_TMP, { 6, 1, 3, 5 }, 0 }, { ITEM_HANDGUN, { 7, 3, 3, 6 }, 0 }, { ITEM_RIFLE, { 7, 1, 3, 6 }, 0 },
+    { 0xFFFF },
 };
 
 LEVEL_INFO level_r227[] = {
-    { 0x25, { 6, 3, 3, 6 }, 0 }, { 0xFFFF },
+    { ITEM_RED9, { 6, 3, 3, 6 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r22a[] = {
-    { 0x27, { 6, 3, 3, 6 }, 0 }, { 0x2D, { 4, 1, 3, 4 }, 0 }, { 0x94, { 6, 1, 3, 6 }, 0 },
-    { 0x30, { 6, 1, 3, 6 }, 0 }, { 0x36, { 3, 1, 2, 3 }, 0 }, { 0x25, { 7, 3, 3, 6 }, 0 },
-    { 0x21, { 7, 3, 3, 6 }, 0 }, { 0x27, { 7, 3, 3, 6 }, 0 }, { 0x2C, { 7, 1, 3, 6 }, 0 },
-    { 0x94, { 7, 1, 3, 6 }, 0 }, { 0x30, { 7, 1, 3, 6 }, 0 }, { 0xFFFF },
+    { ITEM_BLACKTAIL, { 6, 3, 3, 6 }, 0 }, { ITEM_STRIKER, { 4, 1, 3, 4 }, 0 }, { ITEM_RIOT_GUN, { 6, 1, 3, 6 }, 0 },
+    { ITEM_TMP, { 6, 1, 3, 6 }, 0 }, { ITEM_MINE_THROWER, { 3, 1, 2, 3 }, 0 }, { ITEM_RED9, { 7, 3, 3, 6 }, 0 },
+    { ITEM_PUNISHER, { 7, 3, 3, 6 }, 0 }, { ITEM_BLACKTAIL, { 7, 3, 3, 6 }, 0 }, { ITEM_SHOTGUN, { 7, 1, 3, 6 }, 0 },
+    { ITEM_RIOT_GUN, { 7, 1, 3, 6 }, 0 }, { ITEM_TMP, { 7, 1, 3, 6 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r301[] = {
-    { 0x29, { 5, 1, 3, 4 }, 0 }, { 0x2D, { 5, 1, 3, 5 }, 0 }, { 0x2F, { 6, 1, 3, 6 }, 0 },
-    { 0x2F, { 6, 2, 3, 6 }, 0 }, { 0x36, { 4, 1, 2, 3 }, 0 }, { 0xFFFF },
+    { ITEM_BROKEN_BUTTERFLY, { 5, 1, 3, 4 }, 0 }, { ITEM_STRIKER, { 5, 1, 3, 5 }, 0 },
+    { ITEM_RIFLE_SEMI_AUTO, { 6, 1, 3, 6 }, 0 }, { ITEM_RIFLE_SEMI_AUTO, { 6, 2, 3, 6 }, 0 },
+    { ITEM_MINE_THROWER, { 4, 1, 2, 3 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r305[] = {
-    { 0x2D, { 6, 1, 3, 6 }, 0 }, { 0x2A, { 2, 1, 2, 2 }, 0 }, { 0x2D, { 6, 1, 3, 7 }, 0 }, { 0xFFFF },
+    { ITEM_STRIKER, { 6, 1, 3, 6 }, 0 }, { ITEM_KILLER7, { 2, 1, 2, 2 }, 0 }, { ITEM_STRIKER, { 6, 1, 3, 7 }, 0 },
+    { 0xFFFF },
 };
 
 LEVEL_INFO level_r31a[] = {
-    { 0x29, { 6, 1, 3, 4 }, 0 }, { 0x2A, { 3, 1, 3, 3 }, 0 }, { 0xFFFF },
+    { ITEM_BROKEN_BUTTERFLY, { 6, 1, 3, 4 }, 0 }, { ITEM_KILLER7, { 3, 1, 3, 3 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r31d[] = {
-    { 0x29, { 7, 1, 3, 4 }, 0 }, { 0xFFFF },
+    { ITEM_BROKEN_BUTTERFLY, { 7, 1, 3, 4 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_r329[] = {
@@ -132,185 +140,231 @@ LEVEL_INFO level_r329[] = {
 };
 
 LEVEL_INFO level_ext_normal[] = {
-    { 0x03, { 6, 1, 3, 7 }, 0 }, { 0xFFFF },
+    { ITEM_MATILDA, { 6, 1, 3, 7 }, 0 }, { 0xFFFF },
 };
 
 LEVEL_INFO level_ext_sw500[] = {
-    { 0x37, { 7, 1, 3, 7 }, 0 }, { 0xFFFF },
+    { ITEM_HANDCANNON, { 7, 1, 3, 7 }, 0 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r104[] = {
-    { 0x05, 1 }, { 0x23, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x30, 1 }, { 0x44, 1 }, { 0x35, 1 }, { 0x7D, 1 },
-    { 0xA9, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_HANDGUN, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_TMP, 1 },
+    { ITEM_PARTS_RIFLE_SCOPE, 1 }, { ITEM_ROCKET_LAUNCHER, 1 }, { ITEM_ATTACHE_CASE_M, 1 },
+    { ITEM_TREASURE_MAP_VILLAGE, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r102[] = {
-    { 0x43, 1 }, { 0x05, 1 }, { 0xFFFF },
+    { ITEM_PARTS_TMP_STOCK, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r10e_day[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r10d[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r10e_night[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r112[] = {
-    { 0x05, 1 }, { 0x25, 1 }, { 0x42, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_RED9, 1 }, { ITEM_PARTS_RED9_STOCK, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r11c[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r11c_after_event[] = {
-    { 0x21, 1 }, { 0xFFFF },
+    { ITEM_PUNISHER, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r10f[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_1st_mission[] = {
-    { 0x40, 1 }, { 0xFFFF },
+    { ITEM_PUNISHER_FREE, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_2st_first[] = {
-    { 0x05, 1 }, { 0x54, 1 }, { 0x7E, 1 }, { 0x27, 1 }, { 0x29, 1 }, { 0x2F, 1 }, { 0x36, 1 }, { 0x94, 1 },
-    { 0x45, 1 }, { 0xAA, 1 }, { 0x21, 1 }, { 0x23, 1 }, { 0x25, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x30, 1 },
-    { 0x42, 1 }, { 0x43, 1 }, { 0x44, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_TREASURE_MAP_CASTLE, 1 }, { ITEM_ATTACHE_CASE_L, 1 }, { ITEM_BLACKTAIL, 1 },
+    { ITEM_BROKEN_BUTTERFLY, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_MINE_THROWER, 1 }, { ITEM_RIOT_GUN, 1 },
+    { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 }, { ITEM_PARTS_MINE_SCOPE, 1 }, { ITEM_PUNISHER, 1 }, { ITEM_HANDGUN, 1 },
+    { ITEM_RED9, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_TMP, 1 }, { ITEM_PARTS_RED9_STOCK, 1 },
+    { ITEM_PARTS_TMP_STOCK, 1 }, { ITEM_PARTS_RIFLE_SCOPE, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_2st_general[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r20f[] = {
-    { 0x7F, 1 }, { 0x05, 1 }, { 0xFFFF },
+    { ITEM_ATTACHE_CASE_XL, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r229[] = {
-    { 0x2D, 1 }, { 0x05, 1 }, { 0xFFFF },
+    { ITEM_STRIKER, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_3st_general[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r301[] = {
-    { 0x55, 1 }, { 0x05, 1 }, { 0x7E, 1 }, { 0x27, 1 }, { 0x29, 1 }, { 0x2F, 1 }, { 0x36, 1 }, { 0x94, 1 },
-    { 0x45, 1 }, { 0xAA, 1 }, { 0x21, 1 }, { 0x23, 1 }, { 0x25, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x30, 1 },
-    { 0x42, 1 }, { 0x43, 1 }, { 0x44, 1 }, { 0x2D, 1 }, { 0x2A, 1 }, { 0xFFFF },
+    { ITEM_TREASURE_MAP_ISLAND, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_ATTACHE_CASE_L, 1 }, { ITEM_BLACKTAIL, 1 },
+    { ITEM_BROKEN_BUTTERFLY, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_MINE_THROWER, 1 }, { ITEM_RIOT_GUN, 1 },
+    { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 }, { ITEM_PARTS_MINE_SCOPE, 1 }, { ITEM_PUNISHER, 1 }, { ITEM_HANDGUN, 1 },
+    { ITEM_RED9, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_TMP, 1 }, { ITEM_PARTS_RED9_STOCK, 1 },
+    { ITEM_PARTS_TMP_STOCK, 1 }, { ITEM_PARTS_RIFLE_SCOPE, 1 }, { ITEM_STRIKER, 1 }, { ITEM_KILLER7, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r305[] = {
-    { 0x05, 1 }, { 0xFE, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_TACTICAL_VEST, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_5st_general[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r500[] = {
-    { 0x53, 1 }, { 0xFFFF },
+    { ITEM_CHICAGO_TYPEWRITER_ADA, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r501[] = {
-    { 0x10B, 1 }, { 0x05, 1 }, { 0x7D, 1 }, { 0x27, 1 }, { 0x47, 1 }, { 0x30, 1 }, { 0x2F, 1 }, { 0x45, 1 },
-    { 0xFFFF },
+    { ITEM_TREASURE_MAP_MISSION_1, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_ATTACHE_CASE_M, 1 },
+    { ITEM_BLACKTAIL, 1 }, { ITEM_SHOTGUN_ADA, 1 }, { ITEM_TMP, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 },
+    { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r506[] = {
-    { 0x10C, 1 }, { 0x05, 1 }, { 0xFFFF },
+    { ITEM_TREASURE_MAP_MISSION_2, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r50e[] = {
-    { 0x10D, 1 }, { 0x05, 1 }, { 0x7E, 1 }, { 0x10, 1 }, { 0xFFFF },
+    { ITEM_TREASURE_MAP_MISSION_3, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_ATTACHE_CASE_L, 1 }, { ITEM_BOWGUN, 1 },
+    { 0xFFFF },
 };
 
 STOCK_INFO stock_r512[] = {
-    { 0x10E, 1 }, { 0x05, 1 }, { 0xFFFF },
+    { ITEM_TREASURE_MAP_MISSION_4, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_r518[] = {
-    { 0x10F, 1 }, { 0x05, 1 }, { 0x7F, 1 }, { 0xFFFF },
+    { ITEM_TREASURE_MAP_MISSION_5, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_ATTACHE_CASE_XL, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_ext_general[] = {
-    { 0x05, 1 }, { 0xFFFF },
+    { ITEM_FIRST_AID_SPRAY, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_ext_normal[] = {
-    { 0x03, 1 }, { 0x6D, 1 }, { 0xFFFF },
+    { ITEM_MATILDA, 1 }, { ITEM_INFINITE_LAUNCHER, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_ext_sw500[] = {
-    { 0x37, 1 }, { 0xFFFF },
+    { ITEM_HANDCANNON, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_ext_tompson[] = {
-    { 0x34, 1 }, { 0xFFFF },
+    { ITEM_CHICAGO_TYPEWRITER, 1 }, { 0xFFFF },
 };
 
 STOCK_INFO stock_ext_laser[] = {
-    { 0x41, 1 }, { 0xFFFF },
+    { ITEM_PRL_412, 1 }, { 0xFFFF },
 };
 
 PRICE_INFO g_item_price_tbl[] = {
-    { 0x7F, 7300, 1 }, { 0x7E, 4000, 1 }, { 0x7D, 2400, 1 }, { 0xFE, 6000, 1 }, { 0xA9, 300, 1 },
-    { 0x54, 600, 1 }, { 0x55, 900, 1 }, { 0x04, 10, 1 }, { 0x18, 24, 1 }, { 0x00, 100, 1 }, { 0x07, 30, 1 },
-    { 0x20, 4, 1 }, { 0x46, 100, 1 }, { 0x6A, 10, 1 }, { 0x1A, 120, 1 }, { 0x0E, 100, 1 }, { 0x02, 200, 1 },
-    { 0x01, 400, 1 }, { 0x23, 700, 1 }, { 0x25, 1320, 1 }, { 0x40, 0, 1 }, { 0x21, 1900, 1 }, { 0x27, 2250, 1 },
-    { 0x03, 6850, 1 }, { 0x29, 3200, 1 }, { 0x2A, 7070, 1 }, { 0x37, 0, 1 }, { 0x2C, 1856, 1 }, { 0x94, 3032, 1 },
-    { 0x2D, 4012, 1 }, { 0x2E, 1050, 1 }, { 0x2F, 3200, 1 }, { 0x30, 880, 1 }, { 0x36, 480, 1 },
-    { 0x34, 65535, 1 }, { 0x35, 3000, 1 }, { 0x17, 6000, 1 }, { 0x6D, 65535, 1 }, { 0x41, 0, 1 },
-    { 0x22, 65535, 1 }, { 0x42, 400, 1 }, { 0x43, 400, 1 }, { 0x44, 700, 1 }, { 0x45, 1000, 1 }, { 0xAA, 800, 1 },
-    { 0xC5, 2000, 1 }, { 0x08, 60, 1 }, { 0x09, 120, 1 }, { 0x0A, 600, 1 }, { 0x95, 150, 1 }, { 0x97, 460, 1 },
-    { 0x06, 100, 1 }, { 0x19, 200, 1 }, { 0x1C, 600, 1 }, { 0x12, 240, 1 }, { 0x13, 400, 1 }, { 0x14, 400, 1 },
-    { 0x16, 900, 1 }, { 0xA8, 1000, 1 }, { 0x15, 2000, 1 }, { 0x05, 500, 1 }, { 0x57, 200, 1 }, { 0x56, 250, 1 },
-    { 0xA1, 300, 1 }, { 0x77, 1000, 1 }, { 0x58, 1000, 1 }, { 0x89, 100, 1 }, { 0x59, 1000, 1 }, { 0x8A, 100, 1 },
-    { 0x5A, 1000, 1 }, { 0x5B, 1000, 1 }, { 0x5C, 1000, 1 }, { 0x5D, 1000, 1 }, { 0x5F, 300, 1 },
-    { 0x60, 300, 1 }, { 0x61, 300, 1 }, { 0x5E, 300, 1 }, { 0x62, 1000, 1 }, { 0x63, 1000, 1 }, { 0x64, 1000, 1 },
-    { 0x65, 1500, 1 }, { 0x66, 1500, 1 }, { 0x67, 1500, 1 }, { 0x68, 2000, 1 }, { 0xB9, 100, 1 },
-    { 0xBA, 150, 1 }, { 0xBB, 300, 1 }, { 0xB8, 450, 1 }, { 0xBC, 650, 1 }, { 0xBD, 700, 1 }, { 0xBE, 850, 1 },
-    { 0xBF, 1100, 1 }, { 0xC0, 1300, 1 }, { 0xC1, 1500, 1 }, { 0xC2, 3200, 1 }, { 0xC7, 300, 1 },
-    { 0xC8, 300, 1 }, { 0xC9, 300, 1 }, { 0xC6, 300, 1 }, { 0xCA, 1000, 1 }, { 0xCB, 1000, 1 }, { 0xCC, 1000, 1 },
-    { 0xCD, 1500, 1 }, { 0xCE, 1500, 1 }, { 0xCF, 1500, 1 }, { 0xD0, 2000, 1 }, { 0x8F, 850, 1 },
-    { 0x98, 1200, 1 }, { 0x70, 2000, 1 }, { 0x93, 1300, 1 }, { 0x90, 1000, 1 }, { 0x91, 1200, 1 },
-    { 0x96, 1200, 1 }, { 0x9B, 1100, 1 }, { 0x9C, 1300, 1 }, { 0x9A, 900, 1 }, { 0x9D, 2500, 1 },
-    { 0x9E, 2700, 1 }, { 0x9F, 4800, 1 }, { 0xD2, 350, 1 }, { 0xD3, 350, 1 }, { 0xD4, 350, 1 }, { 0xD1, 1500, 1 },
-    { 0xD5, 2000, 1 }, { 0xD6, 2000, 1 }, { 0xD7, 2000, 1 }, { 0xD8, 2500, 1 }, { 0xD9, 2500, 1 },
-    { 0xDA, 2500, 1 }, { 0xDB, 3500, 1 }, { 0xFFFF },
+    { ITEM_ATTACHE_CASE_XL, 7300, 1 }, { ITEM_ATTACHE_CASE_L, 4000, 1 }, { ITEM_ATTACHE_CASE_M, 2400, 1 },
+    { ITEM_TACTICAL_VEST, 6000, 1 }, { ITEM_TREASURE_MAP_VILLAGE, 300, 1 }, { ITEM_TREASURE_MAP_CASTLE, 600, 1 },
+    { ITEM_TREASURE_MAP_ISLAND, 900, 1 }, { ITEM_HANDGUN_AMMO, 10, 1 }, { ITEM_SHOTGUN_SHELLS, 24, 1 },
+    { ITEM_MAGNUM_AMMO, 100, 1 }, { ITEM_RIFLE_AMMO, 30, 1 }, { ITEM_TMP_AMMO, 4, 1 }, { ITEM_MINE_DARTS, 100, 1 },
+    { ITEM_CHICAGO_TYPEWRITER_AMMO, 10, 1 }, { ITEM_HANDCANNON_AMMO, 120, 1 }, { ITEM_FLASH_GRENADE, 100, 1 },
+    { ITEM_INCENDIARY_GRENADE, 200, 1 }, { ITEM_HAND_GRENADE, 400, 1 }, { ITEM_HANDGUN, 700, 1 },
+    { ITEM_RED9, 1320, 1 }, { ITEM_PUNISHER_FREE, 0, 1 }, { ITEM_PUNISHER, 1900, 1 }, { ITEM_BLACKTAIL, 2250, 1 },
+    { ITEM_MATILDA, 6850, 1 }, { ITEM_BROKEN_BUTTERFLY, 3200, 1 }, { ITEM_KILLER7, 7070, 1 },
+    { ITEM_HANDCANNON, 0, 1 }, { ITEM_SHOTGUN, 1856, 1 }, { ITEM_RIOT_GUN, 3032, 1 }, { ITEM_STRIKER, 4012, 1 },
+    { ITEM_RIFLE, 1050, 1 }, { ITEM_RIFLE_SEMI_AUTO, 3200, 1 }, { ITEM_TMP, 880, 1 }, { ITEM_MINE_THROWER, 480, 1 },
+    { ITEM_CHICAGO_TYPEWRITER, 65535, 1 }, { ITEM_ROCKET_LAUNCHER, 3000, 1 },
+    { ITEM_ROCKET_LAUNCHER_SPECIAL, 6000, 1 }, { ITEM_INFINITE_LAUNCHER, 65535, 1 }, { ITEM_PRL_412, 0, 1 },
+    { ITEM_PARTS_PRL_412, 65535, 1 }, { ITEM_PARTS_RED9_STOCK, 400, 1 }, { ITEM_PARTS_TMP_STOCK, 400, 1 },
+    { ITEM_PARTS_RIFLE_SCOPE, 700, 1 }, { ITEM_PARTS_SEMI_AUTO_SCOPE, 1000, 1 }, { ITEM_PARTS_MINE_SCOPE, 800, 1 },
+    { ITEM_PARTS_INFRARED_SCOPE, 2000, 1 }, { ITEM_CHICKEN_EGG, 60, 1 }, { ITEM_BROWN_CHICKEN_EGG, 120, 1 },
+    { ITEM_GOLD_CHICKEN_EGG, 600, 1 }, { ITEM_BLACK_BASS, 150, 1 }, { ITEM_BLACK_BASS_L, 460, 1 },
+    { ITEM_GREEN_HERB, 100, 1 }, { ITEM_RED_HERB, 200, 1 }, { ITEM_YELLOW_HERB, 600, 1 },
+    { ITEM_GREEN_HERB_X2, 240, 1 }, { ITEM_GREEN_HERB_X3, 400, 1 }, { ITEM_MIXED_HERBS_GR, 400, 1 },
+    { ITEM_MIXED_HERBS_GY, 900, 1 }, { ITEM_MIXED_HERBS_RY, 1000, 1 }, { ITEM_MIXED_HERBS_GRY, 2000, 1 },
+    { ITEM_FIRST_AID_SPRAY, 500, 1 }, { ITEM_SPINEL, 200, 1 }, { ITEM_VELVET_BLUE, 250, 1 },
+    { ITEM_EMERALD, 300, 1 }, { ITEM_RUBY, 1000, 1 }, { ITEM_PEARL_PENDANT, 1000, 1 },
+    { ITEM_DIRTY_PEARL_PENDANT, 100, 1 }, { ITEM_BRASS_POCKET_WATCH, 1000, 1 },
+    { ITEM_DIRTY_BRASS_POCKET_WATCH, 100, 1 }, { ITEM_ELEGANT_HEADDRESS, 1000, 1 }, { ITEM_ANTIQUE_PIPE, 1000, 1 },
+    { ITEM_GOLD_BANGLE_PEARLS, 1000, 1 }, { ITEM_AMBER_RING, 1000, 1 }, { ITEM_GREEN_CATSEYE, 300, 1 },
+    { ITEM_RED_CATSEYE, 300, 1 }, { ITEM_YELLOW_CATSEYE, 300, 1 }, { ITEM_BEERSTEIN, 300, 1 },
+    { ITEM_BEERSTEIN_G, 1000, 1 }, { ITEM_BEERSTEIN_R, 1000, 1 }, { ITEM_BEERSTEIN_Y, 1000, 1 },
+    { ITEM_BEERSTEIN_GR, 1500, 1 }, { ITEM_BEERSTEIN_GY, 1500, 1 }, { ITEM_BEERSTEIN_RY, 1500, 1 },
+    { ITEM_BEERSTEIN_GRY, 2000, 1 }, { ITEM_GREEN_EYE, 100, 1 }, { ITEM_RED_EYE, 150, 1 }, { ITEM_BLUE_EYE, 300, 1 },
+    { ITEM_BUTTERFLY_LAMP, 450, 1 }, { ITEM_BUTTERFLY_LAMP_G, 650, 1 }, { ITEM_BUTTERFLY_LAMP_R, 700, 1 },
+    { ITEM_BUTTERFLY_LAMP_B, 850, 1 }, { ITEM_BUTTERFLY_LAMP_GR, 1100, 1 }, { ITEM_BUTTERFLY_LAMP_GB, 1300, 1 },
+    { ITEM_BUTTERFLY_LAMP_RB, 1500, 1 }, { ITEM_BUTTERFLY_LAMP_RGB, 3200, 1 }, { ITEM_GREEN_GEM, 300, 1 },
+    { ITEM_RED_GEM, 300, 1 }, { ITEM_PURPLE_GEM, 300, 1 }, { ITEM_ELEGANT_MASK, 300, 1 },
+    { ITEM_ELEGANT_MASK_G, 1000, 1 }, { ITEM_ELEGANT_MASK_R, 1000, 1 }, { ITEM_ELEGANT_MASK_P, 1000, 1 },
+    { ITEM_ELEGANT_MASK_GR, 1500, 1 }, { ITEM_ELEGANT_MASK_GP, 1500, 1 }, { ITEM_ELEGANT_MASK_RP, 1500, 1 },
+    { ITEM_ELEGANT_MASK_RGP, 2000, 1 }, { ITEM_GOLD_BANGLE, 850, 1 }, { ITEM_ILLUMINADOS_PENDANT, 1200, 1 },
+    { ITEM_STAFF_OF_ROYALTY, 2000, 1 }, { ITEM_ELEGANT_CHESSBOARD, 1300, 1 },
+    { ITEM_ELEGANT_PERFUME_BOTTLE, 1000, 1 }, { ITEM_MIRROR_PEARLS_RUBIES, 1200, 1 },
+    { ITEM_HOURGLASS_GOLD_DECOR, 1200, 1 }, { ITEM_CROWN_JEWEL, 1100, 1 }, { ITEM_ROYAL_INSIGNIA, 1300, 1 },
+    { ITEM_CROWN, 900, 1 }, { ITEM_CROWN_WITH_JEWELS, 2500, 1 }, { ITEM_CROWN_WITH_INSIGNIA, 2700, 1 },
+    { ITEM_SALAZAR_FAMILY_CROWN, 4800, 1 }, { ITEM_GREEN_STONE_OF_JUDGMENT, 350, 1 },
+    { ITEM_RED_STONE_OF_FAITH, 350, 1 }, { ITEM_BLUE_STONE_OF_TREASON, 350, 1 }, { ITEM_GOLDEN_LYNX, 1500, 1 },
+    { ITEM_GOLDEN_LYNX_G, 2000, 1 }, { ITEM_GOLDEN_LYNX_R, 2000, 1 }, { ITEM_GOLDEN_LYNX_B, 2000, 1 },
+    { ITEM_GOLDEN_LYNX_GR, 2500, 1 }, { ITEM_GOLDEN_LYNX_GB, 2500, 1 }, { ITEM_GOLDEN_LYNX_RB, 2500, 1 },
+    { ITEM_GOLDEN_LYNX_GRB, 3500, 1 }, { 0xFFFF },
 };
 
 PRICE_INFO g_ada_price_tbl[] = {
-    { 0x10B, 1000, 1 }, { 0x10C, 1000, 1 }, { 0x10D, 1000, 1 }, { 0x10E, 1000, 1 }, { 0x10F, 1000, 1 },
-    { 0x7F, 7300, 1 }, { 0x7E, 4000, 1 }, { 0x7D, 2400, 1 }, { 0x04, 10, 1 }, { 0x18, 24, 1 }, { 0x00, 100, 1 },
-    { 0x07, 30, 1 }, { 0x20, 4, 1 }, { 0x46, 100, 1 }, { 0x6A, 10, 1 }, { 0x1A, 120, 1 }, { 0x0E, 100, 1 },
-    { 0x02, 200, 1 }, { 0x01, 400, 1 }, { 0x23, 700, 1 }, { 0x25, 1320, 1 }, { 0x40, 0, 1 }, { 0x21, 1900, 1 },
-    { 0x27, 2250, 1 }, { 0x03, 6850, 1 }, { 0x29, 3200, 1 }, { 0x2A, 7070, 1 }, { 0x37, 0, 1 }, { 0x47, 1856, 1 },
-    { 0x30, 880, 1 }, { 0x2F, 3200, 1 }, { 0x45, 1000, 1 }, { 0x53, 65535, 1 }, { 0x10, 6500, 1 },
-    { 0x11, 500, 1 }, { 0x08, 60, 1 }, { 0x09, 120, 1 }, { 0x0A, 600, 1 }, { 0x95, 150, 1 }, { 0x97, 460, 1 },
-    { 0x06, 100, 1 }, { 0x19, 200, 1 }, { 0x1C, 600, 1 }, { 0x12, 240, 1 }, { 0x13, 400, 1 }, { 0x14, 400, 1 },
-    { 0x16, 900, 1 }, { 0xA8, 1000, 1 }, { 0x15, 2000, 1 }, { 0x05, 500, 1 }, { 0x57, 200, 1 }, { 0x56, 250, 1 },
-    { 0xA1, 300, 1 }, { 0x77, 1000, 1 }, { 0x58, 1000, 1 }, { 0x89, 100, 1 }, { 0x59, 1000, 1 }, { 0x8A, 100, 1 },
-    { 0x5A, 1000, 1 }, { 0x5B, 1000, 1 }, { 0x5C, 1000, 1 }, { 0x5D, 1000, 1 }, { 0x5F, 300, 1 },
-    { 0x60, 300, 1 }, { 0x61, 300, 1 }, { 0x5E, 300, 1 }, { 0x62, 1000, 1 }, { 0x63, 1000, 1 }, { 0x64, 1000, 1 },
-    { 0x65, 1500, 1 }, { 0x66, 1500, 1 }, { 0x67, 1500, 1 }, { 0x68, 2000, 1 }, { 0xB9, 100, 1 },
-    { 0xBA, 150, 1 }, { 0xBB, 300, 1 }, { 0xB8, 450, 1 }, { 0xBC, 650, 1 }, { 0xBD, 700, 1 }, { 0xBE, 850, 1 },
-    { 0xBF, 1100, 1 }, { 0xC0, 1300, 1 }, { 0xC1, 1500, 1 }, { 0xC2, 3200, 1 }, { 0xC7, 300, 1 },
-    { 0xC8, 300, 1 }, { 0xC9, 300, 1 }, { 0xC6, 300, 1 }, { 0xCA, 1000, 1 }, { 0xCB, 1000, 1 }, { 0xCC, 1000, 1 },
-    { 0xCD, 1500, 1 }, { 0xCE, 1500, 1 }, { 0xCF, 1500, 1 }, { 0xD0, 2000, 1 }, { 0x8F, 850, 1 },
-    { 0x98, 1200, 1 }, { 0x70, 2000, 1 }, { 0x93, 1300, 1 }, { 0x90, 1000, 1 }, { 0x91, 1200, 1 },
-    { 0x96, 1200, 1 }, { 0x9B, 1100, 1 }, { 0x9C, 1300, 1 }, { 0x9A, 900, 1 }, { 0x9D, 2500, 1 },
-    { 0x9E, 2700, 1 }, { 0x9F, 4800, 1 }, { 0xD2, 350, 1 }, { 0xD3, 350, 1 }, { 0xD4, 350, 1 }, { 0xD1, 1500, 1 },
-    { 0xD5, 2000, 1 }, { 0xD6, 2000, 1 }, { 0xD7, 2000, 1 }, { 0xD8, 2500, 1 }, { 0xD9, 2500, 1 },
-    { 0xDA, 2500, 1 }, { 0xDB, 3500, 1 }, { 0xFFFF },
+    { ITEM_TREASURE_MAP_MISSION_1, 1000, 1 }, { ITEM_TREASURE_MAP_MISSION_2, 1000, 1 },
+    { ITEM_TREASURE_MAP_MISSION_3, 1000, 1 }, { ITEM_TREASURE_MAP_MISSION_4, 1000, 1 },
+    { ITEM_TREASURE_MAP_MISSION_5, 1000, 1 }, { ITEM_ATTACHE_CASE_XL, 7300, 1 }, { ITEM_ATTACHE_CASE_L, 4000, 1 },
+    { ITEM_ATTACHE_CASE_M, 2400, 1 }, { ITEM_HANDGUN_AMMO, 10, 1 }, { ITEM_SHOTGUN_SHELLS, 24, 1 },
+    { ITEM_MAGNUM_AMMO, 100, 1 }, { ITEM_RIFLE_AMMO, 30, 1 }, { ITEM_TMP_AMMO, 4, 1 }, { ITEM_MINE_DARTS, 100, 1 },
+    { ITEM_CHICAGO_TYPEWRITER_AMMO, 10, 1 }, { ITEM_HANDCANNON_AMMO, 120, 1 }, { ITEM_FLASH_GRENADE, 100, 1 },
+    { ITEM_INCENDIARY_GRENADE, 200, 1 }, { ITEM_HAND_GRENADE, 400, 1 }, { ITEM_HANDGUN, 700, 1 },
+    { ITEM_RED9, 1320, 1 }, { ITEM_PUNISHER_FREE, 0, 1 }, { ITEM_PUNISHER, 1900, 1 }, { ITEM_BLACKTAIL, 2250, 1 },
+    { ITEM_MATILDA, 6850, 1 }, { ITEM_BROKEN_BUTTERFLY, 3200, 1 }, { ITEM_KILLER7, 7070, 1 },
+    { ITEM_HANDCANNON, 0, 1 }, { ITEM_SHOTGUN_ADA, 1856, 1 }, { ITEM_TMP, 880, 1 },
+    { ITEM_RIFLE_SEMI_AUTO, 3200, 1 }, { ITEM_PARTS_SEMI_AUTO_SCOPE, 1000, 1 },
+    { ITEM_CHICAGO_TYPEWRITER_ADA, 65535, 1 }, { ITEM_BOWGUN, 6500, 1 }, { ITEM_BOWGUN_BOLTS, 500, 1 },
+    { ITEM_CHICKEN_EGG, 60, 1 }, { ITEM_BROWN_CHICKEN_EGG, 120, 1 }, { ITEM_GOLD_CHICKEN_EGG, 600, 1 },
+    { ITEM_BLACK_BASS, 150, 1 }, { ITEM_BLACK_BASS_L, 460, 1 }, { ITEM_GREEN_HERB, 100, 1 },
+    { ITEM_RED_HERB, 200, 1 }, { ITEM_YELLOW_HERB, 600, 1 }, { ITEM_GREEN_HERB_X2, 240, 1 },
+    { ITEM_GREEN_HERB_X3, 400, 1 }, { ITEM_MIXED_HERBS_GR, 400, 1 }, { ITEM_MIXED_HERBS_GY, 900, 1 },
+    { ITEM_MIXED_HERBS_RY, 1000, 1 }, { ITEM_MIXED_HERBS_GRY, 2000, 1 }, { ITEM_FIRST_AID_SPRAY, 500, 1 },
+    { ITEM_SPINEL, 200, 1 }, { ITEM_VELVET_BLUE, 250, 1 }, { ITEM_EMERALD, 300, 1 }, { ITEM_RUBY, 1000, 1 },
+    { ITEM_PEARL_PENDANT, 1000, 1 }, { ITEM_DIRTY_PEARL_PENDANT, 100, 1 }, { ITEM_BRASS_POCKET_WATCH, 1000, 1 },
+    { ITEM_DIRTY_BRASS_POCKET_WATCH, 100, 1 }, { ITEM_ELEGANT_HEADDRESS, 1000, 1 }, { ITEM_ANTIQUE_PIPE, 1000, 1 },
+    { ITEM_GOLD_BANGLE_PEARLS, 1000, 1 }, { ITEM_AMBER_RING, 1000, 1 }, { ITEM_GREEN_CATSEYE, 300, 1 },
+    { ITEM_RED_CATSEYE, 300, 1 }, { ITEM_YELLOW_CATSEYE, 300, 1 }, { ITEM_BEERSTEIN, 300, 1 },
+    { ITEM_BEERSTEIN_G, 1000, 1 }, { ITEM_BEERSTEIN_R, 1000, 1 }, { ITEM_BEERSTEIN_Y, 1000, 1 },
+    { ITEM_BEERSTEIN_GR, 1500, 1 }, { ITEM_BEERSTEIN_GY, 1500, 1 }, { ITEM_BEERSTEIN_RY, 1500, 1 },
+    { ITEM_BEERSTEIN_GRY, 2000, 1 }, { ITEM_GREEN_EYE, 100, 1 }, { ITEM_RED_EYE, 150, 1 }, { ITEM_BLUE_EYE, 300, 1 },
+    { ITEM_BUTTERFLY_LAMP, 450, 1 }, { ITEM_BUTTERFLY_LAMP_G, 650, 1 }, { ITEM_BUTTERFLY_LAMP_R, 700, 1 },
+    { ITEM_BUTTERFLY_LAMP_B, 850, 1 }, { ITEM_BUTTERFLY_LAMP_GR, 1100, 1 }, { ITEM_BUTTERFLY_LAMP_GB, 1300, 1 },
+    { ITEM_BUTTERFLY_LAMP_RB, 1500, 1 }, { ITEM_BUTTERFLY_LAMP_RGB, 3200, 1 }, { ITEM_GREEN_GEM, 300, 1 },
+    { ITEM_RED_GEM, 300, 1 }, { ITEM_PURPLE_GEM, 300, 1 }, { ITEM_ELEGANT_MASK, 300, 1 },
+    { ITEM_ELEGANT_MASK_G, 1000, 1 }, { ITEM_ELEGANT_MASK_R, 1000, 1 }, { ITEM_ELEGANT_MASK_P, 1000, 1 },
+    { ITEM_ELEGANT_MASK_GR, 1500, 1 }, { ITEM_ELEGANT_MASK_GP, 1500, 1 }, { ITEM_ELEGANT_MASK_RP, 1500, 1 },
+    { ITEM_ELEGANT_MASK_RGP, 2000, 1 }, { ITEM_GOLD_BANGLE, 850, 1 }, { ITEM_ILLUMINADOS_PENDANT, 1200, 1 },
+    { ITEM_STAFF_OF_ROYALTY, 2000, 1 }, { ITEM_ELEGANT_CHESSBOARD, 1300, 1 },
+    { ITEM_ELEGANT_PERFUME_BOTTLE, 1000, 1 }, { ITEM_MIRROR_PEARLS_RUBIES, 1200, 1 },
+    { ITEM_HOURGLASS_GOLD_DECOR, 1200, 1 }, { ITEM_CROWN_JEWEL, 1100, 1 }, { ITEM_ROYAL_INSIGNIA, 1300, 1 },
+    { ITEM_CROWN, 900, 1 }, { ITEM_CROWN_WITH_JEWELS, 2500, 1 }, { ITEM_CROWN_WITH_INSIGNIA, 2700, 1 },
+    { ITEM_SALAZAR_FAMILY_CROWN, 4800, 1 }, { ITEM_GREEN_STONE_OF_JUDGMENT, 350, 1 },
+    { ITEM_RED_STONE_OF_FAITH, 350, 1 }, { ITEM_BLUE_STONE_OF_TREASON, 350, 1 }, { ITEM_GOLDEN_LYNX, 1500, 1 },
+    { ITEM_GOLDEN_LYNX_G, 2000, 1 }, { ITEM_GOLDEN_LYNX_R, 2000, 1 }, { ITEM_GOLDEN_LYNX_B, 2000, 1 },
+    { ITEM_GOLDEN_LYNX_GR, 2500, 1 }, { ITEM_GOLDEN_LYNX_GB, 2500, 1 }, { ITEM_GOLDEN_LYNX_RB, 2500, 1 },
+    { ITEM_GOLDEN_LYNX_GRB, 3500, 1 }, { 0xFFFF },
 };
 
 int g_item_price_tbl_num = sizeof(g_item_price_tbl) / sizeof(g_item_price_tbl[0]);
@@ -624,10 +678,10 @@ static void addNum(STOCK_INFO* p, s16 num)
         break;
     case ITEM_TYPE_GRENADE:
         switch (p->id) {
-        case 0x6D:
+        case ITEM_INFINITE_LAUNCHER:
             p->num = 1;
             break;
-        case 0x35:
+        case ITEM_ROCKET_LAUNCHER:
             p->num = 1;
             break;
         default:
@@ -677,7 +731,7 @@ void stockDataAdd(MERCHANT_DATA* data, STOCK_INFO* info, u32 type)
                 break;
             }
         }
-        if (pG->level >= 6 && info->id == 0xFE) {
+        if (pG->level >= 6 && info->id == ITEM_TACTICAL_VEST) {
             found = true;
         }
         if (!found) {
@@ -849,14 +903,14 @@ void Merchant::stockSub(u16 id, int num)
 /* How much room the bullets of the player need, about. */
 static int bulletBoxNum()
 {
-    int num = ItemMgr.num(0x12);
-    num += ItemMgr.num(0x14);
-    num += ItemMgr.num(0x16);
-    num += ItemMgr.num(0x13);
-    num += ItemMgr.num(0x15);
-    num += ItemMgr.num(0x05);
+    int num = ItemMgr.num(ITEM_GREEN_HERB_X2);
+    num += ItemMgr.num(ITEM_MIXED_HERBS_GR);
+    num += ItemMgr.num(ITEM_MIXED_HERBS_GY);
+    num += ItemMgr.num(ITEM_GREEN_HERB_X3);
+    num += ItemMgr.num(ITEM_MIXED_HERBS_GRY);
+    num += ItemMgr.num(ITEM_FIRST_AID_SPRAY);
     num *= 2;
-    num += ItemMgr.num(0x06);
+    num += ItemMgr.num(ITEM_GREEN_HERB);
     return num;
 }
 
@@ -864,28 +918,29 @@ int Merchant::stockNum(u16 id)
 {
     STOCK_INFO* p = stockPtr(id);
 
-    if (itemType(id) == ITEM_TYPE_WEAPON || itemType(id) == ITEM_TYPE_PARTS || id == 0x38 || id == 0x35 || id == 0x6D) {
+    if (itemType(id) == ITEM_TYPE_WEAPON || itemType(id) == ITEM_TYPE_PARTS
+        || id == ITEM_COMBAT_KNIFE || id == ITEM_ROCKET_LAUNCHER || id == ITEM_INFINITE_LAUNCHER) {
         return ItemMgr.search(id) == NULL;
     }
     switch (id) {
-    case 0xFE:
+    case ITEM_TACTICAL_VEST:
         if (pG->level < 6) {
-            return ItemMgr.num(0xFE) == 0;
+            return ItemMgr.num(ITEM_TACTICAL_VEST) == 0;
         }
         return 0;
-    case 0x7D:
-        if (ItemMgr.num(0x7F) || ItemMgr.num(0x7E) || ItemMgr.num(0x7D)) {
+    case ITEM_ATTACHE_CASE_M:
+        if (ItemMgr.num(ITEM_ATTACHE_CASE_XL) || ItemMgr.num(ITEM_ATTACHE_CASE_L) || ItemMgr.num(ITEM_ATTACHE_CASE_M)) {
             return 0;
         }
         return 1;
-    case 0x7E:
-        if (ItemMgr.num(0x7F) || ItemMgr.num(0x7E)) {
+    case ITEM_ATTACHE_CASE_L:
+        if (ItemMgr.num(ITEM_ATTACHE_CASE_XL) || ItemMgr.num(ITEM_ATTACHE_CASE_L)) {
             return 0;
         }
         return 1;
-    case 0x7F:
-        return ItemMgr.num(0x7F) == 0;
-    case 0x05: {
+    case ITEM_ATTACHE_CASE_XL:
+        return ItemMgr.num(ITEM_ATTACHE_CASE_XL) == 0;
+    case ITEM_FIRST_AID_SPRAY: {
         int num = bulletBoxNum();
         if (num < 4) {
             if (num > 1) {
@@ -926,8 +981,8 @@ LEVEL_INFO* Merchant::levelPtr(u16 id)
 {
     LEVEL_INFO* p = level;
 
-    if (id == 0x21) {
-        if (!stockPtr(0x21) && !stockPtr(0x40)) {
+    if (id == ITEM_PUNISHER) {
+        if (!stockPtr(ITEM_PUNISHER) && !stockPtr(ITEM_PUNISHER_FREE)) {
             return NULL;
         }
     } else {
@@ -960,8 +1015,8 @@ bool Merchant::levelNew()
 {
     for (LEVEL_INFO* p = level; p->id != 0xFFFF; p++) {
         if (p->is_new) {
-            if (p->id == 0x21) {
-                if (stockPtr(0x21) || stockPtr(0x40)) {
+            if (p->id == ITEM_PUNISHER) {
+                if (stockPtr(ITEM_PUNISHER) || stockPtr(ITEM_PUNISHER_FREE)) {
                     return true;
                 }
             } else {
@@ -1048,7 +1103,7 @@ static bool isMapRoom(u16 id)
     int room;
 
     switch (id) {
-    case 0x10B:
+    case ITEM_TREASURE_MAP_MISSION_1:
         room = pG->room_no;
         if (room < 0x504) {
             if (room >= 0x500) {
@@ -1056,7 +1111,7 @@ static bool isMapRoom(u16 id)
             }
         }
         break;
-    case 0x10C:
+    case ITEM_TREASURE_MAP_MISSION_2:
         room = pG->room_no;
         if (room < 0x50C) {
             if (room >= 0x504) {
@@ -1064,7 +1119,7 @@ static bool isMapRoom(u16 id)
             }
         }
         break;
-    case 0x10D:
+    case ITEM_TREASURE_MAP_MISSION_3:
         room = pG->room_no;
         if (room < 0x511) {
             if (room >= 0x50C) {
@@ -1072,7 +1127,7 @@ static bool isMapRoom(u16 id)
             }
         }
         break;
-    case 0x10E:
+    case ITEM_TREASURE_MAP_MISSION_4:
         room = pG->room_no;
         if (room < 0x518) {
             if (room >= 0x512) {
@@ -1080,7 +1135,7 @@ static bool isMapRoom(u16 id)
             }
         }
         break;
-    case 0x10F:
+    case ITEM_TREASURE_MAP_MISSION_5:
         room = pG->room_no;
         if (room < 0x520) {
             if (room >= 0x518) {
@@ -1098,36 +1153,36 @@ static bool isSelling(u16 id)
     bool ret = true;
 
     switch (id) {
-    case 0x40:
+    case ITEM_PUNISHER_FREE:
         if (SCF_CK(SCENARIO_FLAG_0D)) {
             ret = Flg_ck(pG->item_flag, 3) == 0;
         } else {
             ret = false;
         }
         break;
-    case 0xC5:
+    case ITEM_PARTS_INFRARED_SCOPE:
         ret = false;
         break;
-    case 0xA9:
+    case ITEM_TREASURE_MAP_VILLAGE:
         if (pG->stage != 1) {
             return false;
         }
         break;
-    case 0x54:
+    case ITEM_TREASURE_MAP_CASTLE:
         if (pG->stage != 2) {
             return false;
         }
         break;
-    case 0x55:
+    case ITEM_TREASURE_MAP_ISLAND:
         if (pG->stage != 3) {
             return false;
         }
         break;
-    case 0x10B:
-    case 0x10C:
-    case 0x10D:
-    case 0x10E:
-    case 0x10F:
+    case ITEM_TREASURE_MAP_MISSION_1:
+    case ITEM_TREASURE_MAP_MISSION_2:
+    case ITEM_TREASURE_MAP_MISSION_3:
+    case ITEM_TREASURE_MAP_MISSION_4:
+    case ITEM_TREASURE_MAP_MISSION_5:
         if (!isMapRoom(id)) {
             return false;
         }
@@ -1188,18 +1243,18 @@ static bool isExercise(u16 id)
     bool ret = true;
 
     switch (id) {
-    case 0x54:
-    case 0x55:
-    case 0x7C:
-    case 0x7D:
-    case 0x7E:
-    case 0x7F:
-    case 0xA9:
-    case 0x10B:
-    case 0x10C:
-    case 0x10D:
-    case 0x10E:
-    case 0x10F:
+    case ITEM_TREASURE_MAP_CASTLE:
+    case ITEM_TREASURE_MAP_ISLAND:
+    case ITEM_ATTACHE_CASE_S:
+    case ITEM_ATTACHE_CASE_M:
+    case ITEM_ATTACHE_CASE_L:
+    case ITEM_ATTACHE_CASE_XL:
+    case ITEM_TREASURE_MAP_VILLAGE:
+    case ITEM_TREASURE_MAP_MISSION_1:
+    case ITEM_TREASURE_MAP_MISSION_2:
+    case ITEM_TREASURE_MAP_MISSION_3:
+    case ITEM_TREASURE_MAP_MISSION_4:
+    case ITEM_TREASURE_MAP_MISSION_5:
         ret = false;
         break;
     }
@@ -1274,11 +1329,11 @@ int Merchant::buyupPrice(u16 id, int num)
     int unit = num * 10;
     price = price * unit;
     u8 type = itemType(id);
-    if (type == ITEM_TYPE_TREASURE || type == ITEM_TYPE_12) {
+    if (type == ITEM_TYPE_TREASURE || type == ITEM_TYPE_JEWEL) {
         return price * 1.0f;
     }
     if (type != ITEM_TYPE_WEAPON && type != ITEM_TYPE_BULLET && type != ITEM_TYPE_PARTS && type != ITEM_TYPE_GRENADE
-        && type != ITEM_TYPE_RECOVER && id != 0xFE) {
+        && type != ITEM_TYPE_RECOVER && id != ITEM_TACTICAL_VEST) {
         return price * 0.9f;
     }
     return price * 0.5f;
@@ -1288,12 +1343,12 @@ int Merchant::buyupPrice(cItem* item, int num)
 {
     int price = buyupPrice(item->id, num);
 
-    if (item->id == 0x6D || item->id == 0x34) {
+    if (item->id == ITEM_INFINITE_LAUNCHER || item->id == ITEM_CHICAGO_TYPEWRITER) {
         price = 500000;
-    } else if (item->id == 0x53) {
+    } else if (item->id == ITEM_CHICAGO_TYPEWRITER_ADA) {
         price = 150000;
     } else if (itemType(item->id) == ITEM_TYPE_WEAPON && num == 1) {
-        if (item->id != 0x37 && item->id != 0x41) {
+        if (item->id != ITEM_HANDCANNON && item->id != ITEM_PRL_412) {
             price += buyupPrice(WeaponId2BulletId(item->id, item->bulletType()), item->bullet_num);
         }
         if (!SYS_CK(SYSTEM_FLAG_13)) {
@@ -1345,13 +1400,13 @@ int Merchant::sellPrice(u16 id, int num)
     int price = p->price;
     int unit = num * 10;
     price = price * unit;
-    if (id != 0x40 && id != 0x37 && id != 0x41) {
-        if (id == 0x6D || id == 0x34) {
+    if (id != ITEM_PUNISHER_FREE && id != ITEM_HANDCANNON && id != ITEM_PRL_412) {
+        if (id == ITEM_INFINITE_LAUNCHER || id == ITEM_CHICAGO_TYPEWRITER) {
             price = 1000000;
-        } else if (id == 0x53) {
+        } else if (id == ITEM_CHICAGO_TYPEWRITER_ADA) {
             price = 300000;
         } else {
-            if (pG->level < 5 && id == 0x7D) {
+            if (pG->level < 5 && id == ITEM_ATTACHE_CASE_M) {
                 price = 12000;
             }
             if (itemType(id) == ITEM_TYPE_WEAPON && num == 1) {
@@ -1359,16 +1414,16 @@ int Merchant::sellPrice(u16 id, int num)
                     int no;
                     int level[4];
                     switch (id) {
-                    case 0x30:
+                    case ITEM_TMP:
                         no = 1;
                         break;
-                    case 0x2F:
+                    case ITEM_RIFLE_SEMI_AUTO:
                         no = 2;
                         break;
-                    case 0x47:
+                    case ITEM_SHOTGUN_ADA:
                         no = 3;
                         break;
-                    case 0x27:
+                    case ITEM_BLACKTAIL:
                         no = 6;
                         break;
                     default:
@@ -1415,7 +1470,7 @@ bool Merchant::sell(u16 id, int num, int* money)
     if (*money < price) {
         return false;
     }
-    if (id == 0x40) {
+    if (id == ITEM_PUNISHER_FREE) {
         Flg_on(pG->item_flag, 3);
     }
     *money -= price;

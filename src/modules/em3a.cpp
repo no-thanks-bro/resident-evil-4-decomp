@@ -1298,7 +1298,7 @@ static void Em3a_R1_0D(cEm3a* em)
         EmSetDropItem(em);
         pos = em->pos;
         pos.y += 250.0f;
-        PlWepHitCheck2(NULL, &pos, &pos, 0x13, 3, 3000.0f);
+        PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 3, 3000.0f);
         em->be_flag &= ~BE_TRANS;
         em->atari_info.off();
         em->r_no[2]++;

@@ -37,10 +37,6 @@
 #define GATE_HEIGHT 3300.0f
 #define DOOR_WIDTH 220.0f
 
-/* What the player puts into the big door, and what he finds first. */
-#define ITEM_CREST 0x3C
-#define ITEM_CREST_PART 0x76
-
 /* What the game remembers of this room. */
 enum R502_SAVE_FLAG {
     RSF_CREST_SET = 2,
@@ -268,7 +264,7 @@ static void crestTask()
     }
     SceUpCut(0, 0x16, 7, UP_CUT_ATTR_CAMERA_STAYS);
     SCF_ON(SCENARIO_FLAG_BB);
-    if (ItemMgr.num(ITEM_CREST) == 1) {
+    if (ItemMgr.num(ITEM_ROUND_INSIGNIA) == 1) {
         FadeOut(1, 0);
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
@@ -619,7 +615,7 @@ static void dialTask()
         SceMesSet(7, 0, 1, 100, mesBottom());
         RMF_OFF(RMF_DIAL);
         SceEventEnd(0);
-        if (ItemMgr.num(ITEM_CREST) == 1 || ItemMgr.num(ITEM_CREST_PART) == 1) {
+        if (ItemMgr.num(ITEM_ROUND_INSIGNIA) == 1 || ItemMgr.num(ITEM_GREEN_CATSEYE_76) == 1) {
             FadeOut(1, 0);
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
@@ -719,8 +715,8 @@ inline void openBigDoor()
 static void itemTask()
 {
     for (;;) {
-        int crest = ItemMgr.check(ITEM_CREST);
-        int part = ItemMgr.check(ITEM_CREST_PART);
+        int crest = ItemMgr.check(ITEM_ROUND_INSIGNIA);
+        int part = ItemMgr.check(ITEM_GREEN_CATSEYE_76);
 
         if (crest == 1 && RSF_CK(pG->room_no, RSF_CREST)) {
             openBigDoor();
@@ -741,7 +737,7 @@ static void itemTask()
             SceAtSetEnable(0x82, true);
             SceAtSetEnable(0x15, false);
             SceAtSetEnable(0x16, false);
-            setItemModel(0x82);
+            setItemModel(ITEM_STONE_OF_SACRIFICE);
             SceSleep(1);
             SceMesSet(11, 0x20, 1, 100, mesBottom());
             SceMesWait();
@@ -1153,7 +1149,7 @@ static void takeTaskAgain()
 static void crestTaskAgain()
 {
     for (;;) {
-        if (ItemMgr.check(ITEM_CREST) == 1) {
+        if (ItemMgr.check(ITEM_ROUND_INSIGNIA) == 1) {
             openBigDoor();
             break;
         }

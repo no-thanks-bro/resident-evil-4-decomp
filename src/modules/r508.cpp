@@ -148,7 +148,7 @@ void R508Init()
     SceAtSetEnable(22, false);
     if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SceAtSetEnable(1, true);
-        if (ItemMgr.num(0x8E) == 1) {
+        if (ItemMgr.num(ITEM_LIFT_ACTIVATION_KEY) == 1) {
             SceExec(SCE_TASK_ANY, (void*)setEnemy, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     } else {
@@ -444,7 +444,7 @@ static void moveGondola()
 /* Waits for the key of the gondolas; then they start. */
 static void keyTask()
 {
-    while (ItemMgr.check(0x8E) != 1) {
+    while (ItemMgr.check(ITEM_LIFT_ACTIVATION_KEY) != 1) {
         SceSleep(1);
     }
     SceAtSetEnable(15, false);
@@ -504,7 +504,7 @@ static void keyTaskEnd(int end)
 
 static void doorKeyTask()
 {
-    while (ItemMgr.check(0x81) != 1) {
+    while (ItemMgr.check(ITEM_IRON_KEY) != 1) {
         SceSleep(1);
     }
     Flg_on(pG->door_flag, 131);
@@ -518,7 +518,7 @@ static void doorKeyTask()
 static void askGondolaKey()
 {
     SceMesSet(1, 0, 1, 100, mesBottom());
-    if (ItemMgr.num(0x8E) == 1) {
+    if (ItemMgr.num(ITEM_LIFT_ACTIVATION_KEY) == 1) {
         FadeOut(1, 0);
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
@@ -529,7 +529,7 @@ static void askDoorKey()
 {
     RoomSeCall(0, NULL, 0, 0, NULL);
     SceMesSet(2, 0, 1, 100, mesBottom());
-    if (ItemMgr.num(0x81) == 1) {
+    if (ItemMgr.num(ITEM_IRON_KEY) == 1) {
         FadeOut(1, 0);
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }

@@ -553,11 +553,11 @@ static bool isExFile(u16 id)
     bool ret = false;
 
     switch (id) {
-    case 0x106:
-    case 0x107:
-    case 0x108:
-    case 0x109:
-    case 0x10A:
+    case ITEM_FILE_MISSION_DIRECTIVES_1:
+    case ITEM_FILE_MISSION_DIRECTIVES_2:
+    case ITEM_FILE_MISSION_DIRECTIVES_3:
+    case ITEM_FILE_MISSION_DIRECTIVES_4:
+    case ITEM_FILE_MISSION_DIRECTIVES_5:
         ret = true;
         break;
     }

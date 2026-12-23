@@ -762,7 +762,7 @@ static void openGate()
 /* When the player uses the item, the statue gets it back. */
 static void itemTask()
 {
-    while (ItemMgr.check(0xF) != 1) {
+    while (ItemMgr.check(ITEM_SALAZAR_FAMILY_INSIGNIA) != 1) {
         SceSleep(1);
     }
     SceEventStart(false);

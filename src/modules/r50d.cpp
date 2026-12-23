@@ -78,7 +78,7 @@ void R50dMain()
 static void itemTask()
 {
     do {
-        if (ItemMgr.num(0x1B)) {
+        if (ItemMgr.num(ITEM_HOURGLASS)) {
             break;
         }
         SceSleep(1);

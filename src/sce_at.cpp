@@ -479,7 +479,7 @@ static int atCheck(cModel* model, u32 who)
             }
             case 3:
                 if (pG->field_0x04) {
-                    if (itemKind(at->item.id) != 7) {
+                    if (itemKind(at->item.id) != ITEM_TYPE_KEY) {
                         continue;
                     }
                 }
@@ -806,7 +806,7 @@ static int itemModelRead(SCE_AT_DATA* at)
 {
     SCE_AT_DATA_ITEM* item = &at->item;
 
-    if ((item->id == 0x95 || item->id == 0x97) && item->model) {
+    if ((item->id == ITEM_BLACK_BASS || item->id == ITEM_BLACK_BASS_L) && item->model) {
         pShotItem = item->model;
         item->model = NULL;
         at->item.model_flag |= 8;
@@ -908,36 +908,36 @@ static void itemGetTask(SCE_AT_DATA* at)
     Flg_on(pG->stop_flag, 1);
 
     switch (itemKind(item->id)) {
-    case 0:
-    case 4:
-    case 5:
-    case 7:
-    case 12:
+    case ITEM_TYPE_0:
+    case ITEM_TYPE_4:
+    case ITEM_TYPE_TREASURE:
+    case ITEM_TYPE_KEY:
+    case ITEM_TYPE_JEWEL:
         ret = ItemMgr.get(item->id, item->num);
         switch (itemKind(item->id)) {
-        case 7:
+        case ITEM_TYPE_KEY:
             SndCall(0, 0, NULL, 0, 0, NULL);
             break;
-        case 5:
-        case 12:
+        case ITEM_TYPE_TREASURE:
+        case ITEM_TYPE_JEWEL:
             SndCall(0, 0x13, NULL, 0, 0, NULL);
             break;
         }
         cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
         cMes.mes[0].item_no = item->id;
-        if (itemKind(item->id) == 7) {
+        if (itemKind(item->id) == ITEM_TYPE_KEY) {
             cMes.mes[0].key_wait = 30;
         }
         select = 0;
         break;
-    case 8: {
+    case ITEM_TYPE_MONEY: {
         int money = pG->money;
         ret = ItemMgr.get(item->id, item->num);
-        if (item->id == 0x73) {
+        if (item->id == ITEM_BONUS_TIME) {
             cMes.getMes(0)->setNumber(ItemMgr.add_time, 0, 0);
             cMes.MesSet(0xA3, 100, y, 0x11, 0, 0, 4);
             SndCall(0, 0x40, NULL, 0, 0, NULL);
-        } else if (item->id == 0x75) {
+        } else if (item->id == ITEM_BONUS_POINTS) {
             cMes.getMes(0)->setNumber(ItemMgr.bonus_time, 0, 0);
             cMes.MesSet(0xA4, 100, y, 0x11, 0, 0, 4);
             SndCall(0, 0, NULL, 0, 0, NULL);
@@ -952,7 +952,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         break;
     }
     case 3:
-        if (itemKind(ItemMgr.weapon_id) == 3) {
+        if (itemKind(ItemMgr.weapon_id) == ITEM_TYPE_GRENADE) {
             reload = 1;
         }
         /* fall through */
@@ -979,21 +979,21 @@ static void itemGetTask(SCE_AT_DATA* at)
         select = 1;
         break;
     case 6:
-        if (itemKind(ItemMgr.weapon_id) == 6) {
+        if (itemKind(ItemMgr.weapon_id) == ITEM_TYPE_RECOVER) {
             reload = 1;
         }
         switch (item->id) {
-        case 5:
-        case 6:
-        case 8:
-        case 9:
-        case 10:
-        case 0x12:
-        case 0x13:
-        case 0x14:
-        case 0x15:
-        case 0x95:
-        case 0x97:
+        case ITEM_FIRST_AID_SPRAY:
+        case ITEM_GREEN_HERB:
+        case ITEM_CHICKEN_EGG:
+        case ITEM_BROWN_CHICKEN_EGG:
+        case ITEM_GOLD_CHICKEN_EGG:
+        case ITEM_GREEN_HERB_X2:
+        case ITEM_GREEN_HERB_X3:
+        case ITEM_MIXED_HERBS_GR:
+        case ITEM_MIXED_HERBS_GRY:
+        case ITEM_BLACK_BASS:
+        case ITEM_BLACK_BASS_L:
             if (pG->pl_life >= pG->pl_life_max) {
                 cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
             } else {
@@ -1167,36 +1167,36 @@ static void itemFullTask(SCE_AT_DATA* at)
     reload = 0;
 
     switch (itemKind(item->id)) {
-    case 0:
-    case 4:
-    case 5:
-    case 7:
-    case 12:
+    case ITEM_TYPE_0:
+    case ITEM_TYPE_4:
+    case ITEM_TYPE_TREASURE:
+    case ITEM_TYPE_KEY:
+    case ITEM_TYPE_JEWEL:
         ret = ItemMgr.get(item->id, item->num);
         switch (itemKind(item->id)) {
-        case 7:
+        case ITEM_TYPE_KEY:
             SndCall(0, 0, NULL, 0, 0, NULL);
             break;
-        case 5:
-        case 12:
+        case ITEM_TYPE_TREASURE:
+        case ITEM_TYPE_JEWEL:
             SndCall(0, 0x13, NULL, 0, 0, NULL);
             break;
         }
         cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
         cMes.mes[0].item_no = item->id;
-        if (itemKind(item->id) == 7) {
+        if (itemKind(item->id) == ITEM_TYPE_KEY) {
             cMes.mes[0].key_wait = 30;
         }
         select = 0;
         break;
-    case 8: {
+    case ITEM_TYPE_MONEY: {
         int money = pG->money;
         ret = ItemMgr.get(item->id, item->num);
-        if (item->id == 0x73) {
+        if (item->id == ITEM_BONUS_TIME) {
             cMes.getMes(0)->setNumber(ItemMgr.add_time, 0, 0);
             cMes.MesSet(0xA3, 100, y, 0x11, 0, 0, 4);
             SndCall(0, 0x40, NULL, 0, 0, NULL);
-        } else if (item->id == 0x75) {
+        } else if (item->id == ITEM_BONUS_POINTS) {
             cMes.getMes(0)->setNumber(ItemMgr.bonus_time, 0, 0);
             cMes.MesSet(0xA4, 100, y, 0x11, 0, 0, 4);
             SndCall(0, 0, NULL, 0, 0, NULL);
@@ -1211,7 +1211,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         break;
     }
     case 3:
-        if (itemKind(ItemMgr.weapon_id) == 3) {
+        if (itemKind(ItemMgr.weapon_id) == ITEM_TYPE_GRENADE) {
             reload = 1;
         }
         /* fall through */
@@ -1238,21 +1238,21 @@ static void itemFullTask(SCE_AT_DATA* at)
         select = 1;
         break;
     case 6:
-        if (itemKind(ItemMgr.weapon_id) == 6) {
+        if (itemKind(ItemMgr.weapon_id) == ITEM_TYPE_RECOVER) {
             reload = 1;
         }
         switch (item->id) {
-        case 5:
-        case 6:
-        case 8:
-        case 9:
-        case 10:
-        case 0x12:
-        case 0x13:
-        case 0x14:
-        case 0x15:
-        case 0x95:
-        case 0x97:
+        case ITEM_FIRST_AID_SPRAY:
+        case ITEM_GREEN_HERB:
+        case ITEM_CHICKEN_EGG:
+        case ITEM_BROWN_CHICKEN_EGG:
+        case ITEM_GOLD_CHICKEN_EGG:
+        case ITEM_GREEN_HERB_X2:
+        case ITEM_GREEN_HERB_X3:
+        case ITEM_MIXED_HERBS_GR:
+        case ITEM_MIXED_HERBS_GRY:
+        case ITEM_BLACK_BASS:
+        case ITEM_BLACK_BASS_L:
             if (pG->pl_life >= pG->pl_life_max) {
                 cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
             } else {
@@ -2943,26 +2943,26 @@ void SceAtCancelItemAt(cEm* em)
 
 static int itemEffType(u16 id)
 {
-    if (id == 0x8C) {
+    if (id == ITEM_CAMP_KEY) {
         return 8;
     }
     switch (itemKind(id)) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case ITEM_TYPE_WEAPON:
+    case ITEM_TYPE_BULLET:
+    case ITEM_TYPE_GRENADE:
+    case ITEM_TYPE_4:
         return 5;
-    case 6:
+    case ITEM_TYPE_RECOVER:
         return 4;
-    case 0:
-    case 5:
-    case 7:
+    case ITEM_TYPE_0:
+    case ITEM_TYPE_TREASURE:
+    case ITEM_TYPE_KEY:
         return 2;
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
+    case ITEM_TYPE_MONEY:
+    case ITEM_TYPE_PARTS:
+    case ITEM_TYPE_FILE:
+    case ITEM_TYPE_OUTFIT:
+    case ITEM_TYPE_JEWEL:
     default:
         return 3;
     }
@@ -2978,11 +2978,11 @@ static int itemSaveCk(u16 id, s8 eff_type)
         return 1;
     }
     switch (itemKind(id)) {
-    case 5:
+    case ITEM_TYPE_TREASURE:
         return 1;
-    case 7:
+    case ITEM_TYPE_KEY:
         return 1;
-    case 14:
+    case ITEM_TYPE_SAMPLE:
         return 1;
     }
     return 0;
@@ -3242,7 +3242,7 @@ int SceAtSetItemModel(SCE_AT_ITEM* at, cObj* obj)
         return 0;
     }
     at->item.model = obj;
-    if (at->item.id == 0xAF) {
+    if (at->item.id == ITEM_FILE_ALERT_ORDER) {
         obj->ot_kind = 1;
     }
     obj->pos.x = at->item.pos.x;
@@ -3272,8 +3272,8 @@ int SceAtSetShootDownItem(SCE_AT_ITEM* at, u32 bin, u32 tpl)
         return 0;
     }
     switch (at->item.id) {
-    case 0x58:
-    case 0x59:
+    case ITEM_PEARL_PENDANT:
+    case ITEM_BRASS_POCKET_WATCH:
         YarareInitCube(em, 0.0f, -85.0f, 0.0f, 85.0f, 170.0f, 300.0f, 0, 1);
         break;
     }
@@ -3403,20 +3403,20 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
         case 0:
         case 1:
         default:
-            item_id = 0x18;
+            item_id = ITEM_SHOTGUN_SHELLS;
             num = 15;
             break;
         case 2:
-            item_id = 0x20;
+            item_id = ITEM_TMP_AMMO;
             num = 100;
             break;
         case 4:
-            item_id = 0x72;
+            item_id = ITEM_ARROWS;
             num = 20;
             break;
         case 3:
         case 5:
-            item_id = 1;
+            item_id = ITEM_HAND_GRENADE;
             num = 1;
             break;
         }
@@ -3426,23 +3426,23 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
         case 0:
         case 1:
         default:
-            item_id = 0x18;
+            item_id = ITEM_SHOTGUN_SHELLS;
             num = 10;
             break;
         case 2:
-            item_id = 7;
+            item_id = ITEM_RIFLE_AMMO;
             num = 10;
             break;
         case 4:
-            item_id = 0x72;
+            item_id = ITEM_ARROWS;
             num = 10;
             break;
         case 3:
-            item_id = 0x20;
+            item_id = ITEM_TMP_AMMO;
             num = 50;
             break;
         case 5:
-            item_id = 0;
+            item_id = ITEM_MAGNUM_AMMO;
             num = 5;
             break;
         }
@@ -3450,11 +3450,11 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
     case 0x1005:
         switch (pG->pl_type) {
         case 4:
-            item_id = 0xE;
+            item_id = ITEM_FLASH_GRENADE;
             num = 1;
             break;
         case 3:
-            item_id = 0x20;
+            item_id = ITEM_TMP_AMMO;
             num = 25;
             break;
         case 0:
@@ -3462,7 +3462,7 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
         case 2:
         case 5:
         default:
-            item_id = 4;
+            item_id = ITEM_HANDGUN_AMMO;
             num = 20;
             break;
         }
@@ -3624,11 +3624,11 @@ static void itemCreate(SCE_AT_DATA* at)
             int ret;
 
             switch (item->id) {
-            case 0x106:
-            case 0x107:
-            case 0x108:
-            case 0x109:
-            case 0x10A:
+            case ITEM_FILE_MISSION_DIRECTIVES_1:
+            case ITEM_FILE_MISSION_DIRECTIVES_2:
+            case ITEM_FILE_MISSION_DIRECTIVES_3:
+            case ITEM_FILE_MISSION_DIRECTIVES_4:
+            case ITEM_FILE_MISSION_DIRECTIVES_5:
                 ret = 1;
                 bin = pG->core_data[8] + (u32)pG->core_data;
                 tpl = pG->core_data[9] + (u32)pG->core_data;

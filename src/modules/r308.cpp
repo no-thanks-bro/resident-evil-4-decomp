@@ -190,7 +190,7 @@ static void lockTask()
     if (RSF_CK(pG->room_no, RSF_LOCK_OPEN)) {
         SceExit();
     }
-    while (ItemMgr.check(0x84) != 1) {
+    while (ItemMgr.check(ITEM_FREEZER_CARD_KEY) != 1) {
         SceSleep(1);
     }
     SceUpCut(9, 8, 11, UP_CUT_ATTR_CAMERA_STAYS);
@@ -210,7 +210,7 @@ static void waitItem()
     if (RSF_CK(pG->room_no, RSF_EM_CAME)) {
         SceExit();
     }
-    while (ItemMgr.num(0xC5) == 0) {
+    while (ItemMgr.num(ITEM_PARTS_INFRARED_SCOPE) == 0) {
         SceSleep(1);
     }
     SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);

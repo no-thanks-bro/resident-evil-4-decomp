@@ -734,7 +734,7 @@ static void gateMes1()
 /* The door opens when the player has used his key. */
 static void keyTask()
 {
-    while (ItemMgr.check(0x3B) != 1) {
+    while (ItemMgr.check(ITEM_INSIGNIA_KEY) != 1) {
         SceSleep(1);
     }
     SndCall(6, 0x25, NULL, 0, 0, NULL);

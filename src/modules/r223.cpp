@@ -110,7 +110,7 @@ void R223Init()
         pWork->fall_obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), pos, ang, 0x10, true);
         u32 bin;
         u32 tpl;
-        if (ItemGetBinTplAddr(0x8D, &bin, &tpl)) {
+        if (ItemGetBinTplAddr(ITEM_DYNAMITE, &bin, &tpl)) {
             pWork->item_obj = SetObjSmd(bin, tpl, pos, ang, 0x10, true);
         }
     }
@@ -201,7 +201,7 @@ static void rockTask()
     while (!RMF_CK(RMF_ROCK_BREAKS)) {
         if (hit->ckStatus() == 1) {
             u8 weapon = hit->ckDmgWeapon();
-            if (weapon == 13 || weapon == 18) {
+            if (weapon == WEP_LAUNCHER || weapon == WEP_BLAST) {
                 pWork->item_obj->be_flag &= ~BE_TRANS;
                 breakRock();
                 break;
@@ -763,7 +763,7 @@ static void takeItem()
 /* The player has the dynamite: it lies in front of the rock when he used it. */
 static void itemTask()
 {
-    while (ItemMgr.check(0x8D) != 1) {
+    while (ItemMgr.check(ITEM_DYNAMITE) != 1) {
         SceSleep(1);
     }
     pWork->item_obj->setPos(-650.0f, 800.0f, -32100.0f);
@@ -793,7 +793,7 @@ static void breakRock()
         EffectEfmDelete(1, 2, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 0x1F, 0, 0, NULL, NULL);
         SndCall(6, 8, &pos, 0, 0, NULL);
-        PlWepHitCheck2(NULL, &pos, &pos, 18, 2, 6000.0f);
+        PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 2, 6000.0f);
         SmdGetObjPtr(OBJ_ROCK)->be_flag &= ~BE_TRANS;
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x12, false);

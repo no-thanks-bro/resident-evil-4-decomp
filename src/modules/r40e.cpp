@@ -105,7 +105,7 @@ void R40eMain()
 static void itemTask()
 {
     for (;;) {
-        if (!Flg_ck(pG->item_flag, 27) && SceAtItemFlgCk(0x83) == 1 && !SceAtCheckSaveItemId(0xC, pG->room_no)) {
+        if (!Flg_ck(pG->item_flag, 27) && SceAtItemFlgCk(0x83) == 1 && !SceAtCheckSaveItemId(ITEM_PLAGA_SAMPLE, pG->room_no)) {
             Flg_on(pG->item_flag, 27);
         }
         SceSleep(1);
@@ -315,7 +315,7 @@ static void escape()
         SceExit();
     }
     SndCall(6, 2, NULL, 0, 0, NULL);
-    if (ItemMgr.num(0xC) < 5) {
+    if (ItemMgr.num(ITEM_PLAGA_SAMPLE) < 5) {
         SceMesSet(2, 0, 1, 100, mesBottom());
         CamCtrl.Comeback(0);
         SceEventEnd(0);

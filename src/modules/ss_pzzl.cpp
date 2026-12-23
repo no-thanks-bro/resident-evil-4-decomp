@@ -529,45 +529,45 @@ void pieceTblInit(SUB_SCREEN* wk)
 
         /* some items share a model, or its textures */
         switch (piece_info[i].id) {
-        case 0x40:
+        case ITEM_PUNISHER_FREE:
             bin_no = 0x21;
             break;
-        case 0x17:
-        case 0x35:
-        case 0x6D:
+        case ITEM_ROCKET_LAUNCHER_SPECIAL:
+        case ITEM_ROCKET_LAUNCHER:
+        case ITEM_INFINITE_LAUNCHER:
             bin_no = 0x35;
             break;
-        case 0x12:
-        case 0x13:
-        case 0x14:
-        case 0x15:
-        case 0x16:
-        case 0xA8:
+        case ITEM_GREEN_HERB_X2:
+        case ITEM_GREEN_HERB_X3:
+        case ITEM_MIXED_HERBS_GR:
+        case ITEM_MIXED_HERBS_GRY:
+        case ITEM_MIXED_HERBS_GY:
+        case ITEM_MIXED_HERBS_RY:
             bin_no = 0x12;
             break;
-        case 0x01:
-        case 0x02:
-        case 0x0E:
+        case ITEM_HAND_GRENADE:
+        case ITEM_INCENDIARY_GRENADE:
+        case ITEM_FLASH_GRENADE:
             bin_no = 1;
             break;
-        case 0x08:
-        case 0x09:
-        case 0x0A:
+        case ITEM_CHICKEN_EGG:
+        case ITEM_BROWN_CHICKEN_EGG:
+        case ITEM_GOLD_CHICKEN_EGG:
             bin_no = 8;
             break;
-        case 0x06:
-        case 0x19:
-        case 0x1C:
+        case ITEM_GREEN_HERB:
+        case ITEM_RED_HERB:
+        case ITEM_YELLOW_HERB:
             bin_no = 6;
             break;
-        case 0x00:
-        case 0x04:
-        case 0x07:
-        case 0x18:
-        case 0x1A:
-        case 0x20:
-        case 0x6A:
-        case 0xA0:
+        case ITEM_MAGNUM_AMMO:
+        case ITEM_HANDGUN_AMMO:
+        case ITEM_RIFLE_AMMO:
+        case ITEM_SHOTGUN_SHELLS:
+        case ITEM_HANDCANNON_AMMO:
+        case ITEM_TMP_AMMO:
+        case ITEM_CHICAGO_TYPEWRITER_AMMO:
+        case ITEM_RIFLE_AMMO_INFRARED:
             bin_no = 0;
             break;
         default:
@@ -576,14 +576,14 @@ void pieceTblInit(SUB_SCREEN* wk)
         }
         bin = bin_no * 2 + 4;
         switch (piece_info[i].id) {
-        case 0x40:
+        case ITEM_PUNISHER_FREE:
             tpl_no = 0x21;
             break;
-        case 0x95:
-        case 0x97:
+        case ITEM_BLACK_BASS:
+        case ITEM_BLACK_BASS_L:
             tpl_no = 0x95;
             break;
-        case 0x6D:
+        case ITEM_INFINITE_LAUNCHER:
             tpl_no = 0x35;
             break;
         default:
@@ -832,13 +832,13 @@ static inline bool isInfinite(cItem* item)
     bool ret = false;
 
     switch (item->id) {
-    case 0x6D:
+    case ITEM_INFINITE_LAUNCHER:
         ret = true;
         break;
-    case 0x34:
-    case 0x37:
-    case 0x41:
-    case 0x53:
+    case ITEM_CHICAGO_TYPEWRITER:
+    case ITEM_HANDCANNON:
+    case ITEM_PRL_412:
+    case ITEM_CHICAGO_TYPEWRITER_ADA:
         if (WeaponId2ChargeNum(item->id, item->chargeLevel()) == 0x8000) {
             ret = true;
         }
@@ -894,8 +894,8 @@ void pieceModelDisp(SUB_SCREEN* wk)
             pieceCorner(piece, &world, CORNER_RD);
             worldToScreen(&world, &scrn);
             item = piece->item;
-            if (item->id != 0x52 && item->id != 0x10) {
-                if (itemType(item->id) == ITEM_TYPE_WEAPON || item->id == 0x6D) {
+            if (item->id != ITEM_KRAUSERS_BOW && item->id != ITEM_BOWGUN) {
+                if (itemType(item->id) == ITEM_TYPE_WEAPON || item->id == ITEM_INFINITE_LAUNCHER) {
                     int bullet;
 
                     if (isInfinite(item)) {
@@ -1184,9 +1184,9 @@ static bool isEgg(u16 id)
     bool ret = false;
 
     switch (id) {
-    case 8:
-    case 9:
-    case 10:
+    case ITEM_CHICKEN_EGG:
+    case ITEM_BROWN_CHICKEN_EGG:
+    case ITEM_GOLD_CHICKEN_EGG:
         ret = true;
         break;
     }
@@ -1899,16 +1899,16 @@ static bool partsMessageCk(u16 id, u16 id2, u32* no)
 {
     for (int i = 0; i < 2; i++) {
         switch (i == 0 ? id : id2) {
-        case 0x12:
+        case ITEM_GREEN_HERB_X2:
             *no = 0x21;
             return true;
-        case 0x14:
+        case ITEM_MIXED_HERBS_GR:
             *no = 0x22;
             return true;
-        case 0x16:
+        case ITEM_MIXED_HERBS_GY:
             *no = 0x23;
             return true;
-        case 0xA8:
+        case ITEM_MIXED_HERBS_RY:
             *no = 0x24;
             return true;
         }
@@ -2557,7 +2557,7 @@ static int commandType(cItem* item)
         break;
     case ITEM_TYPE_BULLET:
     case ITEM_TYPE_TREASURE:
-    case ITEM_TYPE_12:
+    case ITEM_TYPE_JEWEL:
         type = 3;
         break;
     case ITEM_TYPE_4:
@@ -2568,14 +2568,14 @@ static int commandType(cItem* item)
         break;
     case ITEM_TYPE_RECOVER:
         switch (item->id) {
-        case 0x08:
-        case 0x09:
-        case 0x0A:
+        case ITEM_CHICKEN_EGG:
+        case ITEM_BROWN_CHICKEN_EGG:
+        case ITEM_GOLD_CHICKEN_EGG:
             type = 8;
             break;
-        case 0x19:
-        case 0x1C:
-        case 0xA8:
+        case ITEM_RED_HERB:
+        case ITEM_YELLOW_HERB:
+        case ITEM_MIXED_HERBS_RY:
             type = 3;
             break;
         default:
@@ -2583,7 +2583,7 @@ static int commandType(cItem* item)
             break;
         }
         break;
-    case ITEM_TYPE_14:
+    case ITEM_TYPE_SAMPLE:
         type = 9;
         break;
     default:

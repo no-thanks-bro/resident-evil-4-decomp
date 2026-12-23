@@ -461,7 +461,7 @@ static void sceneTask()
 /* The two halves of the emblem are one: the door opens. */
 static void keyTask()
 {
-    while (ItemMgr.check(0xA6) != 1) {
+    while (ItemMgr.check(ITEM_HEXAGONAL_EMBLEM) != 1) {
         SceSleep(1);
     }
     SceEventStart(false);

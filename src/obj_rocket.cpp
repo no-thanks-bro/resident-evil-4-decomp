@@ -184,7 +184,7 @@ cObjLauncher::~cObjLauncher()
 
 void cObjLauncher::init(const cModel* model)
 {
-    item_id = 0x35;
+    item_id = ITEM_ROCKET_LAUNCHER;
     cModelInfo* info = modelInit(WepCommonData(118), WepCommonData(117));
 
     if (info) {

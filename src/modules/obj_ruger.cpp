@@ -42,11 +42,11 @@ void cObjRuger::init(const cModel* model)
     switch (pG->wep_type) {
     default:
         data = WepData(6);
-        item_id = 0x23;
+        item_id = ITEM_HANDGUN;
         break;
     case 1:
         data = WepData(7);
-        item_id = 0x24;
+        item_id = ITEM_HANDGUN_SILENCER;
         break;
     }
     if (modelInit(data, WepData(5))) {

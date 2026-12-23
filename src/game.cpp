@@ -827,7 +827,7 @@ int cGameSave::load(SAVE_DATA_HEAD* head)
         SndBgmTblInit();
         MerchantDataLoad(head->merchant);
         ItemMgr.load(head->item);
-        ItemMgr.dumpType(7);
+        ItemMgr.dumpType(ITEM_TYPE_KEY);
         if (SYS_CK(SYSTEM_FLAG_13)) {
             pG->room_no = 0x500;
             pG->field_0x7ed1 = 0;

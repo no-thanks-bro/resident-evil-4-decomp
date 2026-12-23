@@ -309,7 +309,7 @@ static void gotoTask()
 
 static void keyTask()
 {
-    while (ItemMgr.check(0x8C) != 1) {
+    while (ItemMgr.check(ITEM_CAMP_KEY) != 1) {
         SceSleep(1);
     }
     Flg_on(pG->door_flag, 11);

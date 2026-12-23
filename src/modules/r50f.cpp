@@ -512,7 +512,7 @@ static void keyholeTask()
 /* The key is used: the gate opens. */
 static void keyTask()
 {
-    while (ItemMgr.check(0x1B) != 1) {
+    while (ItemMgr.check(ITEM_HOURGLASS) != 1) {
         SceSleep(1);
     }
     SceEventStart(false);

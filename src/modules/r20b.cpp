@@ -558,7 +558,7 @@ static void gateTask()
     if (RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
         SceExit();
     }
-    while (ItemMgr.check(0x7A) != true) {
+    while (ItemMgr.check(ITEM_BLUE_MOONSTONE) != true) {
         SceSleep(1);
     }
     SceEventStart(true);

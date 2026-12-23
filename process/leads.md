@@ -10,6 +10,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - em10 family, enemies: `em40` is the same source built with `-O0`; its inline functions stand there as named functions (0x7db50-0x81548: Flg_on, STA_CK, cUnit::isAlive, PSVECAdd, cManager<cLight>::create ...), also those of the shared headers.
 - Compiler, flags, `-O` level by source file: `process/guide.md` "The game's build"; 58 matching samples with their source in `tools/compiler_samples/`.
 - Files of modules: `src/modules/`, INCLUDE_ASM works there as in main; start with `newunit.py modules/UNIT`. Guide, "Files of the modules".
+- Weapon and item numbers have names: `wep_no.h` (`WEP_NO`: `wep_no`, `dmg_info.kind`, what `PlWepHitCheck` is given), `item_id.h` (`ITEM_ID`, from the texts of the game).
 - Headers: `include/<unit>.h` exist for all units of main with all classes and functions (`tools/headers.py`); see the guide, "Headers".
 - `cManager<T>`: `include/manager.h` is written from the `-O0` copy in `em40`; create (3), createBack, arrayAlloc, arrayFree, dieCheck, roomInit, destroyNow, getPrevWork, beginEvent, endEvent give the game's code at both levels. `destroy` matches too (cMap): it is `inline` outside the class, the constructor is an ordinary template function, `log` stands in the class.
 - "bad_alloc" is the first literal of a unit -> `#include "new.h"` (done: et). "vector": an inline function of the STL's `vector` (units with a leftover `27bd0080` too), no header for it yet.

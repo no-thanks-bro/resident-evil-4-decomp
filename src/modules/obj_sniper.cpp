@@ -37,7 +37,7 @@ void cObjSniper::init(const cModel* model)
     static const Vec light_pos = { 0.0f, 0.0f, 0.0f };
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
 
-    item_id = 0x2E;
+    item_id = ITEM_RIFLE;
     if (!modelInit(WepData(10), WepData(9))) {
         ObjMgr.destroy(this);
         return;

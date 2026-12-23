@@ -3558,14 +3558,14 @@ static int checkTreasureMark()
 
     switch (area) {
     case AREA_1:
-        if (ItemMgr.search(0xA9, 0)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_VILLAGE, 0)) {
             return area_mark[area].treasure;
         }
         return 0;
     case AREA_2A:
     case AREA_2B:
     case AREA_2C:
-        if (ItemMgr.search(0x54, 0)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_CASTLE, 0)) {
             return area_mark[area].treasure;
         }
         return 0;
@@ -3575,35 +3575,35 @@ static int checkTreasureMark()
     case AREA_3D:
     case AREA_3E:
     case AREA_3F:
-        if (ItemMgr.search(0x55, 0)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_ISLAND, 0)) {
             return area_mark[area].treasure;
         }
         return 0;
     case AREA_5A:
-        if (ItemMgr.search(0x10B)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_MISSION_1)) {
             return area_mark[area].treasure;
         }
         return 0;
     case AREA_5B:
-        if (ItemMgr.search(0x10C)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_MISSION_2)) {
             return area_mark[area].treasure;
         }
         return 0;
     case AREA_5C:
-        if (ItemMgr.search(0x10D)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_MISSION_3)) {
             return area_mark[area].treasure;
         }
         return 0;
     case AREA_5D:
     case AREA_5E:
     case AREA_5F:
-        if (ItemMgr.search(0x10E)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_MISSION_4)) {
             return area_mark[area].treasure;
         }
         return 0;
     case AREA_5G:
     case AREA_5H:
-        if (ItemMgr.search(0x10F)) {
+        if (ItemMgr.search(ITEM_TREASURE_MAP_MISSION_5)) {
             return area_mark[area].treasure;
         }
         return 0;
@@ -3619,7 +3619,7 @@ static int checkCoinMark()
     s8 area = SubScreenWk.map->area;
 
     if (area == AREA_1) {
-        if (ItemMgr.num(0xB0) || SCF_CK(SCENARIO_FLAG_29)) {
+        if (ItemMgr.num(ITEM_FILE_BLUE_MEDALLIONS) || SCF_CK(SCENARIO_FLAG_29)) {
             return 1;
         }
         return 0;
@@ -3927,16 +3927,21 @@ void MapModeSelect::init(SUB_SCREEN* wk)
         unit->be_flag &= ~ID_BE_TRANS;
     }
     if (wk->room_no != 0x22C
-        && ((wk->map_no == 1 && ItemMgr.num(0xA9, ITEM_CHAR_TYPE_0)) || (wk->map_no == 2 && ItemMgr.num(0x54, ITEM_CHAR_TYPE_0))
-            || (wk->map_no == 3 && ItemMgr.num(0x55, ITEM_CHAR_TYPE_0)) || (wk->map->area == AREA_5A && ItemMgr.num(0x10B))
-            || (wk->map->area == AREA_5B && ItemMgr.num(0x10C)) || (wk->map->area == AREA_5C && ItemMgr.num(0x10D))
-            || (wk->map->area == AREA_5D && ItemMgr.num(0x10E)) || (wk->map->area == AREA_5E && ItemMgr.num(0x10E))
-            || (wk->map->area == AREA_5F && ItemMgr.num(0x10E)) || (wk->map->area == AREA_5G && ItemMgr.num(0x10F))
-            || (wk->map->area == AREA_5H && ItemMgr.num(0x10F)))) {
+        && ((wk->map_no == 1 && ItemMgr.num(ITEM_TREASURE_MAP_VILLAGE, ITEM_CHAR_TYPE_0))
+            || (wk->map_no == 2 && ItemMgr.num(ITEM_TREASURE_MAP_CASTLE, ITEM_CHAR_TYPE_0))
+            || (wk->map_no == 3 && ItemMgr.num(ITEM_TREASURE_MAP_ISLAND, ITEM_CHAR_TYPE_0))
+            || (wk->map->area == AREA_5A && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_1))
+            || (wk->map->area == AREA_5B && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_2))
+            || (wk->map->area == AREA_5C && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_3))
+            || (wk->map->area == AREA_5D && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_4))
+            || (wk->map->area == AREA_5E && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_4))
+            || (wk->map->area == AREA_5F && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_4))
+            || (wk->map->area == AREA_5G && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_5))
+            || (wk->map->area == AREA_5H && ItemMgr.num(ITEM_TREASURE_MAP_MISSION_5)))) {
         unit = IdSub.unitPtr(0x62, ID_MAP_WINDOW);
         unit->be_flag &= ~ID_BE_TRANS;
     }
-    if (ItemMgr.num(0xB0) || SCF_CK(SCENARIO_FLAG_29)) {
+    if (ItemMgr.num(ITEM_FILE_BLUE_MEDALLIONS) || SCF_CK(SCENARIO_FLAG_29)) {
         unit = IdSub.unitPtr(0x63, ID_MAP_WINDOW);
         unit->be_flag &= ~ID_BE_TRANS;
     }
@@ -3998,21 +4003,21 @@ void MapModeSelect::move(SUB_SCREEN* wk)
             }
             break;
         case 3:
-            if (!ItemMgr.num(0xB0) && !SCF_CK(SCENARIO_FLAG_29)) {
+            if (!ItemMgr.num(ITEM_FILE_BLUE_MEDALLIONS) && !SCF_CK(SCENARIO_FLAG_29)) {
                 return;
             }
             break;
         case 2:
             switch (wk->map->area) {
             case AREA_1:
-                if (!ItemMgr.search(0xA9, 0)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_VILLAGE, 0)) {
                     return;
                 }
                 break;
             case AREA_2A:
             case AREA_2B:
             case AREA_2C:
-                if (!ItemMgr.search(0x54, 0)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_CASTLE, 0)) {
                     return;
                 }
                 break;
@@ -4022,35 +4027,35 @@ void MapModeSelect::move(SUB_SCREEN* wk)
             case AREA_3D:
             case AREA_3E:
             case AREA_3F:
-                if (!ItemMgr.search(0x55, 0)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_ISLAND, 0)) {
                     return;
                 }
                 break;
             case AREA_5A:
-                if (!ItemMgr.search(0x10B)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_MISSION_1)) {
                     return;
                 }
                 break;
             case AREA_5B:
-                if (!ItemMgr.search(0x10C)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_MISSION_2)) {
                     return;
                 }
                 break;
             case AREA_5C:
-                if (!ItemMgr.search(0x10D)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_MISSION_3)) {
                     return;
                 }
                 break;
             case AREA_5D:
             case AREA_5E:
             case AREA_5F:
-                if (!ItemMgr.search(0x10E)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_MISSION_4)) {
                     return;
                 }
                 break;
             case AREA_5G:
             case AREA_5H:
-                if (!ItemMgr.search(0x10F)) {
+                if (!ItemMgr.search(ITEM_TREASURE_MAP_MISSION_5)) {
                     return;
                 }
                 break;

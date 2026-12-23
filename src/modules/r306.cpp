@@ -153,7 +153,7 @@ static void bgmTask()
 static void keyTask()
 {
     for (;;) {
-        while (ItemMgr.check(0x84) != 1) {
+        while (ItemMgr.check(ITEM_FREEZER_CARD_KEY) != 1) {
             SceSleep(1);
         }
         if (Flg_ck(pG->loop_flag, 0)) {
@@ -180,10 +180,10 @@ static void keyLook()
 
 static void cardTask()
 {
-    while (ItemMgr.check(0x92) != 1) {
+    while (ItemMgr.check(ITEM_WASTE_DISPOSAL_CARD_KEY) != 1) {
         SceSleep(1);
     }
-    ItemMgr.dump(0x92);
+    ItemMgr.dump(ITEM_WASTE_DISPOSAL_CARD_KEY);
     SndCall(6, 4, NULL, 0, 0, NULL);
     SceMesSet(1, 0, 1, 100, mesBottom());
     Flg_on(pG->door_flag, 23);

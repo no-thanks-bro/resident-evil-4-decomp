@@ -48,12 +48,12 @@ void cObjMauser::init(const cModel* model)
     switch (pG->wep_type) {
     default:
         data = WepData(6);
-        item_id = 0x25;
+        item_id = ITEM_RED9;
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
         break;
     case 2:
         data = WepData(7);
-        item_id = 0x26;
+        item_id = ITEM_RED9_STOCK;
         setAbility(5.73f / 5.0f, 2.86f / 5.0f, 0.1432f, 0.1432f);
         break;
     }

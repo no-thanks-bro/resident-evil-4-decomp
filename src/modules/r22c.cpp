@@ -51,8 +51,7 @@
 #define TARGET_MAX 25
 #define RELOAD_TIME 120
 #define EFF_GROUP 0x3F
-#define ITEM_CAP 0xDC
-#define ITEM_CAP_CASE 0xA2
+#define ITEM_CAP ITEM_CAP_LEON_ROCKET_LAUNCHER
 #define KEY_OK 0xC0000000
 
 #define ID_CLASS_RESULT ((ID_CLASS)0x28)
@@ -979,7 +978,7 @@ static void checkCapSet()
                 num++;
             }
         }
-        if (ItemMgr.num(0xF0)) {
+        if (ItemMgr.num(ITEM_CAP_ADA_WONG)) {
             num++;
         }
         if (num == CAP_ROW + 1) {
@@ -997,7 +996,7 @@ static void checkCapSet()
                 num++;
             }
         }
-        if (ItemMgr.num(0xF1)) {
+        if (ItemMgr.num(ITEM_CAP_BELLA_SISTERS)) {
             num++;
         }
         if (num == CAP_ROW + 1) {
@@ -1015,7 +1014,7 @@ static void checkCapSet()
                 num++;
             }
         }
-        if (ItemMgr.num(0xF2)) {
+        if (ItemMgr.num(ITEM_CAP_DON_PEDRO)) {
             num++;
         }
         if (num == CAP_ROW + 1) {
@@ -1033,7 +1032,7 @@ static void checkCapSet()
                 num++;
             }
         }
-        if (ItemMgr.num(0xF3)) {
+        if (ItemMgr.num(ITEM_CAP_JJ)) {
             num++;
         }
         if (num == CAP_ROW + 1) {
@@ -1072,7 +1071,7 @@ static void returnWeapon()
     pl->weaponRelease();
     pl->weaponLoad(pWork->old_weapon, pWork->old_weapon_type);
     pl->weaponInit();
-    if (itemType(ItemMgr.weapon_id) == 1) {
+    if (itemType(ItemMgr.weapon_id) == ITEM_TYPE_WEAPON) {
         ItemMgr.arm(ItemMgr.equip);
     } else {
         ItemMgr.arm(ItemMgr.search(ItemMgr.weapon_id));
@@ -1090,8 +1089,8 @@ static void returnWeapon()
         cMes.getMes(0)->setNumber(num, 0, 0);
         SceMesSet(5, 0, 1, 100, mesBottom());
         SndCall(0, 0x13, &pWork->merchant->pos, 0, 0, NULL);
-        if (ItemMgr.num(ITEM_CAP_CASE) == 0) {
-            ItemMgr.get(ITEM_CAP_CASE, 0);
+        if (ItemMgr.num(ITEM_BOTTLE_CAPS) == 0) {
+            ItemMgr.get(ITEM_BOTTLE_CAPS, 0);
         }
     }
     pWork->score = 0;
@@ -2143,7 +2142,7 @@ static void highScoreTask()
 void R22C_WORK::itemCheck()
 {
     pWork->item_bit = 0;
-    if (ItemMgr.num(ITEM_CAP_CASE)) {
+    if (ItemMgr.num(ITEM_BOTTLE_CAPS)) {
         pWork->item_bit |= 0x80000000;
         for (int i = 0; i < CAP_MAX; i++) {
             if (ItemMgr.num(ITEM_CAP + i)) {
@@ -2151,7 +2150,7 @@ void R22C_WORK::itemCheck()
             }
         }
     }
-    if (ItemMgr.num(0x49)) {
+    if (ItemMgr.num(ITEM_FILE_TARGET_PRACTICE)) {
         pWork->item_bit |= 0x40000000;
     }
 }
@@ -2159,7 +2158,7 @@ void R22C_WORK::itemCheck()
 void R22C_WORK::itemCopy()
 {
     if (pWork->item_bit & 0x80000000) {
-        ItemMgr.get(ITEM_CAP_CASE, 0);
+        ItemMgr.get(ITEM_BOTTLE_CAPS, 0);
     }
     for (int i = 0; i < CAP_MAX; i++) {
         if (pWork->item_bit & (1 << i)) {
@@ -2167,7 +2166,7 @@ void R22C_WORK::itemCopy()
         }
     }
     if (pWork->item_bit & 0x40000000) {
-        ItemMgr.get(0x49, 0);
+        ItemMgr.get(ITEM_FILE_TARGET_PRACTICE, 0);
     }
 }
 

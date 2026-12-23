@@ -40,11 +40,11 @@ void cObjFn57::init(const cModel* model)
 
     switch (pG->wep_type) {
     case 0:
-        item_id = 0x21;
+        item_id = ITEM_PUNISHER;
         data = WepData(6);
         break;
     case 1:
-        item_id = 0x21;
+        item_id = ITEM_PUNISHER;
         data = WepData(7);
         break;
     }

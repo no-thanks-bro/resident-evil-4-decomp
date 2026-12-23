@@ -124,32 +124,32 @@ void cObjHandGre::init(const cModel* model)
     default:
         data = WepCommonData(106);
         tpl = WepCommonData(107);
-        item_id = 1;
+        item_id = ITEM_HAND_GRENADE;
         break;
     case WEP_GRE_FIRE:
         data = WepCommonData(106);
         tpl = WepCommonData(109);
-        item_id = 2;
+        item_id = ITEM_INCENDIARY_GRENADE;
         break;
     case WEP_GRE_LIGHT:
         data = WepCommonData(106);
         tpl = WepCommonData(111);
-        item_id = 0xE;
+        item_id = ITEM_FLASH_GRENADE;
         break;
     case WEP_EGG:
         data = WepCommonData(125);
         tpl = WepCommonData(126);
-        item_id = 8;
+        item_id = ITEM_CHICKEN_EGG;
         break;
     case WEP_EGG_BROWN:
         data = WepCommonData(125);
         tpl = WepCommonData(127);
-        item_id = 9;
+        item_id = ITEM_BROWN_CHICKEN_EGG;
         break;
     case WEP_EGG_GOLD:
         data = WepCommonData(125);
         tpl = WepCommonData(128);
-        item_id = 10;
+        item_id = ITEM_GOLD_CHICKEN_EGG;
         break;
     }
     modelInit(data, tpl);

@@ -58,7 +58,7 @@ void cObjHkSniper::init(const cModel* model)
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
     u32 data;
 
-    item_id = 0x2F;
+    item_id = ITEM_RIFLE_SEMI_AUTO;
     switch (pG->wep_type) {
     case 0:
         data = WepData(10);

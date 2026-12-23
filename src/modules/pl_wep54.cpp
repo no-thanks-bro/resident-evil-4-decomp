@@ -65,7 +65,7 @@ void cObjXd9::init(const cModel* model)
     u32 data;
 
     data = WepData(6);
-    item_id = 0x27;
+    item_id = ITEM_BLACKTAIL;
     if (modelInit(data, WepData(5))) {
         atari_info.off();
         parts->parent = model->getPartsPtr(10);

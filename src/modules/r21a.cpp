@@ -367,7 +367,7 @@ static void openKeyDoor()
     if (RSF_CK(pG->room_no, RSF_KEY_DOOR_OPEN)) {
         SceExit();
     }
-    while (ItemMgr.check(0x7B) != 1) {
+    while (ItemMgr.check(ITEM_KEY_TO_THE_MINE) != 1) {
         SceSleep(1);
     }
     SceEventStart(true);

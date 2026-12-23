@@ -1,6 +1,7 @@
 /* The fish: swims away, jumps, can be taken when it drifts on the water. */
 #include "flag.h"
 #include "global.h"
+#include "item_id.h"
 #include "vu0math.h"
 #include "em27.h"
 #include "at_check.h"
@@ -765,10 +766,10 @@ static void Em27_R1_Die_00(cEm27* em)
         switch (em->type) {
         case 0:
         default:
-            at = SceAtCreateItemAt(em->pos, 0x95, 0, -1, -1, NULL, -1);
+            at = SceAtCreateItemAt(em->pos, ITEM_BLACK_BASS, 0, -1, -1, NULL, -1);
             break;
         case 1:
-            at = SceAtCreateItemAt(em->pos, 0x97, 0, -1, -1, NULL, -1);
+            at = SceAtCreateItemAt(em->pos, ITEM_BLACK_BASS_L, 0, -1, -1, NULL, -1);
             break;
         }
         SceAtSetItemModel(at, (cObj*)em);

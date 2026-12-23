@@ -1005,7 +1005,7 @@ static void atMes2()
 /* The door that opens with item 0x3B. */
 static void itemTask()
 {
-    while (ItemMgr.check(0x3B) != 1) {
+    while (ItemMgr.check(ITEM_INSIGNIA_KEY) != 1) {
         SceSleep(1);
     }
     SndCall(6, 37, NULL, 0, 0, NULL);

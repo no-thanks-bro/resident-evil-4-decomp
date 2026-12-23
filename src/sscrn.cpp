@@ -201,16 +201,16 @@ void SubScreenRoomInit()
     wk->attr = 0;
     wk->exit_flag = 0;
     wk->wait_time = 0;
-    if (ItemMgr.search(0x7C)) {
+    if (ItemMgr.search(ITEM_ATTACHE_CASE_S)) {
         wk->case_size = 0;
     }
-    if (ItemMgr.search(0x7D)) {
+    if (ItemMgr.search(ITEM_ATTACHE_CASE_M)) {
         wk->case_size = 1;
     }
-    if (ItemMgr.search(0x7E)) {
+    if (ItemMgr.search(ITEM_ATTACHE_CASE_L)) {
         wk->case_size = 2;
     }
-    if (ItemMgr.search(0x7F)) {
+    if (ItemMgr.search(ITEM_ATTACHE_CASE_XL)) {
         wk->case_size = 3;
     }
     wk->new_case_size = wk->case_size;
@@ -445,13 +445,13 @@ void SubScreenExec()
             } else {
                 wk->binocular = 0;
             }
-            if (ItemMgr.num(0xFE)) {
+            if (ItemMgr.num(ITEM_TACTICAL_VEST)) {
                 wk->is_costume = 1;
             } else {
                 wk->is_costume = 0;
             }
             wk->is_reload = 0;
-            if (itemType(ItemMgr.weapon_id) == 3) {
+            if (itemType(ItemMgr.weapon_id) == ITEM_TYPE_GRENADE) {
                 if (pG->pl_type != 1) {
                     wk->is_reload = 1;
                 }
@@ -710,7 +710,7 @@ void SubScreenExit()
                 if (pG->wep_no != wep_no || pG->wep_type != wep_type || pG->bullet_type != wep_level) {
                     change = true;
                 }
-                if (pG->wep_no == WEP_ADA_BOW && ItemMgr.num(0x11) == 0) {
+                if (pG->wep_no == WEP_ADA_BOW && ItemMgr.num(ITEM_BOWGUN_BOLTS) == 0) {
                     change = true;
                 }
                 if (change) {
@@ -739,7 +739,7 @@ void SubScreenExit()
             bool costume = false;
 
             if (pG->pl_type == 0) {
-                if (ItemMgr.num(0xFE)) {
+                if (ItemMgr.num(ITEM_TACTICAL_VEST)) {
                     if (wk->is_costume == 0) {
                         costume = true;
                     }

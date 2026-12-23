@@ -434,7 +434,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
             break;
         }
         wk->examine_bin = wk->examine_buff;
-        if (itemType(id) == ITEM_TYPE_13) {
+        if (itemType(id) == ITEM_TYPE_CAP) {
             sprintf(bin_name, "SS/item/cap%02d.bin", id - 0xDB);
         } else {
             sprintf(bin_name, "SS/item/idm%03x.bin", modelFileNo(id));
@@ -459,7 +459,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         }
         break;
     case 2:
-        if (itemType(id) == ITEM_TYPE_13) {
+        if (itemType(id) == ITEM_TYPE_CAP) {
             sprintf(tpl_name, "SS/item/cap%02d.tpl", id - 0xDB);
         } else {
             sprintf(tpl_name, "SS/item/idm%03x.tpl", modelFileNo(id));
@@ -502,13 +502,13 @@ void SsItemExamine::move(SUB_SCREEN* wk)
             if (item) {
                 examine.level(item->powerLevel(), item->speedLevel(), item->reloadLevel(), item->chargeLevel());
                 switch (ItemMgr.weaponId(item)) {
-                case 0x21:
-                case 0x23:
-                case 0x24:
-                case 0x2C:
-                case 0x36:
-                case 0x37:
-                case 0xAB:
+                case ITEM_PUNISHER:
+                case ITEM_HANDGUN:
+                case ITEM_HANDGUN_SILENCER:
+                case ITEM_SHOTGUN:
+                case ITEM_MINE_THROWER:
+                case ITEM_HANDCANNON:
+                case ITEM_MINE_THROWER_SCOPE:
                     if (isSpecialTuned(item)) {
                         is_special = 1;
                     }
@@ -516,7 +516,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
                 }
             }
         }
-        if (itemType(id) == ITEM_TYPE_13) {
+        if (itemType(id) == ITEM_TYPE_CAP) {
             examine.init(id, model, 2);
             voice = 0xFFFFFFFF;
         } else {
@@ -550,36 +550,36 @@ void SsItemExamine::move(SUB_SCREEN* wk)
             }
             /* the text for the best form of a weapon */
             switch (ItemMgr.weaponId(item)) {
-            case 0x21:
+            case ITEM_PUNISHER:
                 mes = 0x100;
                 break;
-            case 0x23:
+            case ITEM_HANDGUN:
                 mes = 0x101;
                 break;
-            case 0x2C:
+            case ITEM_SHOTGUN:
                 mes = 0x102;
                 break;
-            case 0x36:
+            case ITEM_MINE_THROWER:
                 mes = 0x103;
                 break;
-            case 0x37:
+            case ITEM_HANDCANNON:
                 mes = 0x104;
                 break;
-            case 0x24:
+            case ITEM_HANDGUN_SILENCER:
                 mes = 0x24;
                 break;
-            case 0xAB:
+            case ITEM_MINE_THROWER_SCOPE:
                 mes = 0x105;
                 break;
             }
         }
-        if (itemType(id) == ITEM_TYPE_13) {
+        if (itemType(id) == ITEM_TYPE_CAP) {
             cMes.MesSet(mes, x, y, 0x84, 7, 0, 4);
         } else {
             cMes.MesSet(mes, x, y, 0x20084, 7, 0, 4);
         }
         if (Key.trg & KEY_VOICE) {
-            if (itemType(id) == ITEM_TYPE_13) {
+            if (itemType(id) == ITEM_TYPE_CAP) {
                 int no = id - 0x14;
 
                 if (voice != 0xFFFFFFFF) {
@@ -593,7 +593,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
             LightMgr.offKind(0x7F);
             wk->examine_model->be_flag &= ~BE_TRANS;
             change(0, wk);
-            if (itemType(id) == ITEM_TYPE_13) {
+            if (itemType(id) == ITEM_TYPE_CAP) {
                 SndStrReq(voice, 8, 0, 0);
             }
             SndCall(0, 5, NULL, 0, 0, NULL);

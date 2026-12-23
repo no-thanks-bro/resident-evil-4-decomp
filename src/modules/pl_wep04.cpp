@@ -67,11 +67,11 @@ void cObjXd9::init(const cModel* model)
     switch (pG->wep_type) {
     default:
         data = WepData(6);
-        item_id = 0x27;
+        item_id = ITEM_BLACKTAIL;
         break;
     case 1:
         data = WepData(7);
-        item_id = 0x27;
+        item_id = ITEM_BLACKTAIL;
         break;
     }
     if (modelInit(data, WepData(5))) {

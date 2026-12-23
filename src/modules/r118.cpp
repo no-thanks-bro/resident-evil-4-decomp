@@ -211,7 +211,7 @@ static void bgmTask()
 
 static void itemTask()
 {
-    while (ItemMgr.check(0x3C) != 1) {
+    while (ItemMgr.check(ITEM_ROUND_INSIGNIA) != 1) {
         SceSleep(1);
     }
     SceEventStart(false);

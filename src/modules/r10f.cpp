@@ -533,7 +533,7 @@ static void keyCamTask()
 
 static void keyTask()
 {
-    while (ItemMgr.check(0x3D) != 1) {
+    while (ItemMgr.check(ITEM_FALSE_EYE) != 1) {
         SceSleep(1);
     }
     useKey();
@@ -544,7 +544,7 @@ static void lockTask(u32 room)
 {
     SndCall(6, 7, NULL, 0, 0, NULL);
     if (room == 0) {
-        if (ItemMgr.num(0x3D)) {
+        if (ItemMgr.num(ITEM_FALSE_EYE)) {
             SceMesSet(0, 0, 1, 100, mesBottom());
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
             SceExit();

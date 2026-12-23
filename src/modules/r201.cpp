@@ -532,13 +532,13 @@ static void wallOpenEnd()
 static void pieceTask()
 {
     for (;;) {
-        if (ItemMgr.check(0x1E) == true && putPiece(0) == true) {
+        if (ItemMgr.check(ITEM_LION_ORNAMENT) == true && putPiece(0) == true) {
             break;
         }
-        if (ItemMgr.check(0x1F) == true && putPiece(1) == true) {
+        if (ItemMgr.check(ITEM_GOAT_ORNAMENT) == true && putPiece(1) == true) {
             break;
         }
-        if (ItemMgr.check(0x39) == true && putPiece(2) == true) {
+        if (ItemMgr.check(ITEM_SERPENT_ORNAMENT) == true && putPiece(2) == true) {
             break;
         }
         SceSleep(1);
@@ -607,7 +607,7 @@ static void lookPieces()
 /* Waits until the key of the gate is used. */
 static void keyTask()
 {
-    while (ItemMgr.check(0xC3) != 1) {
+    while (ItemMgr.check(ITEM_PRISON_KEY) != 1) {
         SceSleep(1);
     }
     SceEventStart(false);

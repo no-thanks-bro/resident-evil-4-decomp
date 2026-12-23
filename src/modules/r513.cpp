@@ -1945,7 +1945,7 @@ static void tower1Task()
 static void getKey1Task()
 {
     for (;;) {
-        if (ItemMgr.num(0x33) == 0) {
+        if (ItemMgr.num(ITEM_ACTIVATION_KEY_RED) == 0) {
             SceSleep(1);
         } else {
             break;
@@ -2506,7 +2506,7 @@ static void atKey0()
     CamCtrl.CutCall(16);
     SceSleep(1);
     SceMesSet(0, 0, 1, 100, mesBottom());
-    if (ItemMgr.num(0x31)) {
+    if (ItemMgr.num(ITEM_ACTIVATION_KEY_BLUE)) {
         FadeOut(1, 0);
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
@@ -2518,7 +2518,7 @@ static void atKey0()
 static void key0Task()
 {
     for (;;) {
-        if (!ItemMgr.check(0x31)) {
+        if (!ItemMgr.check(ITEM_ACTIVATION_KEY_BLUE)) {
             SceSleep(1);
         } else {
             break;
@@ -2546,7 +2546,7 @@ static void atKey1()
     CamCtrl.CutCall(18);
     SceSleep(1);
     SceMesSet(2, 0, 1, 100, mesBottom());
-    if (ItemMgr.num(0x33)) {
+    if (ItemMgr.num(ITEM_ACTIVATION_KEY_RED)) {
         FadeOut(1, 0);
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
@@ -2558,7 +2558,7 @@ static void atKey1()
 static void key1Task()
 {
     for (;;) {
-        if (!ItemMgr.check(0x33)) {
+        if (!ItemMgr.check(ITEM_ACTIVATION_KEY_RED)) {
             SceSleep(1);
         } else {
             break;

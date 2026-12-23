@@ -358,7 +358,7 @@ static void rockFall03()
 /* Until the player has the key of the boat. */
 static void waitKey()
 {
-    while (ItemMgr.check(0x88) != 1) {
+    while (ItemMgr.check(ITEM_JET_SKI_KEY) != 1) {
         SceSleep(1);
     }
     rideOn();

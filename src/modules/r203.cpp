@@ -140,7 +140,7 @@ static void lockLook()
 /* Waits until the key is used. */
 static void lockTask()
 {
-    while (!ItemMgr.check(0xA7)) {
+    while (!ItemMgr.check(ITEM_CASTLE_GATE_KEY)) {
         SceSleep(1);
     }
     SceAtDataReset(1);

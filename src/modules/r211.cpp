@@ -73,7 +73,7 @@ void R211Init()
     } else {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)grailLook, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)grailTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        if (ItemMgr.num(0x6E)) {
+        if (ItemMgr.num(ITEM_KINGS_GRAIL)) {
             RMF_ON(RMF_GRAIL_FOUND_0);
         }
     }
@@ -88,7 +88,7 @@ void R211Init()
     } else {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)grailLook, (void*)1, 1);
         SceExec(SCE_TASK_ANY, (void*)grailTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
-        if (ItemMgr.num(0x6F)) {
+        if (ItemMgr.num(ITEM_QUEENS_GRAIL)) {
             RMF_ON(RMF_GRAIL_FOUND_1);
         }
     }

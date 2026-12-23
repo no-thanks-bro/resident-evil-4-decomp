@@ -36,109 +36,183 @@ struct ITEM_COMBINE {
 #define ITEM_COMBINE_NUM (sizeof(itemCombineTbl) / sizeof(itemCombineTbl[0]))
 
 static const WEAPON_TBL weaponTbl[] = {
-    { 0x23, 0, WEP_RUGER, 0, 1, 0x04, { 10, 13, 16, 19, 22, 25, 0 } },
-    { 0x24, 0, WEP_RUGER, 1, 1, 0x04, { 10, 13, 16, 19, 22, 25, 0 } },
-    { 0x25, 0, WEP_MAUSER, 0, 1, 0x04, { 8, 10, 12, 15, 18, 22, 0 } },
-    { 0x26, 0, WEP_MAUSER, 2, 1, 0x04, { 8, 10, 12, 15, 18, 22, 0 } },
-    { 0x03, 0, WEP_VP70, 0, 0, 0x04, { 15, 18, 21, 24, 27, 30, 100 } },
-    { 0x21, 0, WEP_FN57, 0, 1, 0x04, { 10, 13, 16, 20, 24, 28, 0 } },
-    { 0x40, 0, WEP_FN57, 0, 1, 0x04, { 10, 13, 16, 20, 24, 28, 0 } },
-    { 0x27, 0, WEP_XD9, 0, 1, 0x04, { 15, 18, 21, 25, 30, 35, 0 } },
-    { 0x29, 0, WEP_CIVILIAN, 0, 0, 0x00, { 6, 8, 10, 12, 0, 0, 0 } },
-    { 0x2C, 0, WEP_SHOTGUN, 0, 0, 0x18, { 6, 8, 10, 12, 15, 18, 0 } },
-    { 0x2D, 0, WEP_STRIKER, 0, 0, 0x18, { 12, 14, 16, 20, 24, 28, 100 } },
-    { 0x2E, 0, WEP_SNIPER, 0, 1, 0x07, { 5, 7, 9, 12, 15, 18, 0 } },
-    { 0x6B, 0, WEP_SNIPER, 1, 1, 0x07, { 5, 7, 9, 12, 15, 18, 0 } },
-    { 0x99, 0, WEP_SNIPER, 2, 1, 0x07, { 5, 7, 9, 12, 15, 18, 0 } },
-    { 0x2F, 0, WEP_HK_SNIPER, 0, 1, 0x07, { 10, 12, 14, 17, 20, 24, 0 } },
-    { 0x6C, 0, WEP_HK_SNIPER, 1, 1, 0x07, { 10, 12, 14, 17, 20, 24, 0 } },
-    { 0x51, 0, WEP_HK_SNIPER, 2, 1, 0x07, { 10, 12, 14, 17, 20, 24, 0 } },
-    { 0x30, 0, WEP_MACHINEGUN, 0, 2, 0x20, { 30, 50, 100, 150, 200, 250, 0 } },
-    { 0x32, 0, WEP_MACHINEGUN, 2, 2, 0x20, { 30, 50, 100, 150, 200, 250, 0 } },
-    { 0x36, 0, WEP_MINE, 0, 1, 0x46, { 5, 7, 10, 0, 0, 0, 0 } },
-    { 0xAB, 0, WEP_MINE, 1, 1, 0x46, { 5, 7, 10, 0, 0, 0, 0 } },
-    { 0x2A, 0, WEP_GOVERNMENT, 0, 1, 0x00, { 7, 10, 14, 0, 0, 0, 0 } },
-    { 0x34, 0, WEP_TOMPSON, 0, 0, 0x6A, { 20, 25, 30, 35, 40, 50, 32768 } },
-    { 0x35, 0, WEP_LAUNCHER, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x17, 0, WEP_LAUNCHER, 1, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x6D, 0, WEP_LAUNCHER, 2, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x37, 0, WEP_MAGNUM, 0, 0, 0x1A, { 3, 4, 5, 6, 8, 10, 32768 } },
-    { 0x38, 0, WEP_KNIFE, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x01, 0, WEP_HAND_GRE, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x02, 0, WEP_GRE_FIRE, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x0E, 0, WEP_GRE_LIGHT, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x800, 0, WEP_NONE, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x08, 0, WEP_EGG, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x09, 0, WEP_EGG_BROWN, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x0A, 0, WEP_EGG_GOLD, 0, 0, 0xFF, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x94, 0, WEP_RIOT_GUN, 0, 0, 0x18, { 7, 9, 11, 13, 15, 17, 0 } },
-    { 0x52, 0, WEP_KLAUSER_BOW, 0, 0, 0x72, { 0, 0, 0, 0, 0, 0, 0 } },
-    { 0x3E, 0, WEP_MACHINEGUN, 0, 0, 0x20, { 30, 50, 100, 150, 200, 250, 0 } },
-    { 0x41, 0, WEP_LASER, 0, 1, 0x46, { 32768, 32768, 0, 0, 0, 0, 0 } },
-    { 0x28, 0, WEP_LASER, 1, 1, 0x46, { 32768, 32768, 0, 0, 0, 0, 0 } },
-    { 0x10, 0, WEP_ADA_BOW, 0, 0, 0x11, { 1, 1, 1, 0, 0, 0, 0 } },
-    { 0x47, 0, WEP_SHOTGUN, 0, 0, 0x18, { 12, 12, 12, 12, 12, 12, 0 } },
-    { 0x53, 0, WEP_TOMPSON, 0, 0, 0x6A, { 20, 25, 30, 35, 40, 50, 32768 } },
+    { ITEM_HANDGUN, 0, WEP_RUGER, 0, 1, ITEM_HANDGUN_AMMO, { 10, 13, 16, 19, 22, 25, 0 } },
+    { ITEM_HANDGUN_SILENCER, 0, WEP_RUGER, 1, 1, ITEM_HANDGUN_AMMO, { 10, 13, 16, 19, 22, 25, 0 } },
+    { ITEM_RED9, 0, WEP_MAUSER, 0, 1, ITEM_HANDGUN_AMMO, { 8, 10, 12, 15, 18, 22, 0 } },
+    { ITEM_RED9_STOCK, 0, WEP_MAUSER, 2, 1, ITEM_HANDGUN_AMMO, { 8, 10, 12, 15, 18, 22, 0 } },
+    { ITEM_MATILDA, 0, WEP_VP70, 0, 0, ITEM_HANDGUN_AMMO, { 15, 18, 21, 24, 27, 30, 100 } },
+    { ITEM_PUNISHER, 0, WEP_FN57, 0, 1, ITEM_HANDGUN_AMMO, { 10, 13, 16, 20, 24, 28, 0 } },
+    { ITEM_PUNISHER_FREE, 0, WEP_FN57, 0, 1, ITEM_HANDGUN_AMMO, { 10, 13, 16, 20, 24, 28, 0 } },
+    { ITEM_BLACKTAIL, 0, WEP_XD9, 0, 1, ITEM_HANDGUN_AMMO, { 15, 18, 21, 25, 30, 35, 0 } },
+    { ITEM_BROKEN_BUTTERFLY, 0, WEP_CIVILIAN, 0, 0, ITEM_MAGNUM_AMMO, { 6, 8, 10, 12, 0, 0, 0 } },
+    { ITEM_SHOTGUN, 0, WEP_SHOTGUN, 0, 0, ITEM_SHOTGUN_SHELLS, { 6, 8, 10, 12, 15, 18, 0 } },
+    { ITEM_STRIKER, 0, WEP_STRIKER, 0, 0, ITEM_SHOTGUN_SHELLS, { 12, 14, 16, 20, 24, 28, 100 } },
+    { ITEM_RIFLE, 0, WEP_SNIPER, 0, 1, ITEM_RIFLE_AMMO, { 5, 7, 9, 12, 15, 18, 0 } },
+    { ITEM_RIFLE_SCOPE, 0, WEP_SNIPER, 1, 1, ITEM_RIFLE_AMMO, { 5, 7, 9, 12, 15, 18, 0 } },
+    { ITEM_RIFLE_INFRARED, 0, WEP_SNIPER, 2, 1, ITEM_RIFLE_AMMO, { 5, 7, 9, 12, 15, 18, 0 } },
+    { ITEM_RIFLE_SEMI_AUTO, 0, WEP_HK_SNIPER, 0, 1, ITEM_RIFLE_AMMO, { 10, 12, 14, 17, 20, 24, 0 } },
+    { ITEM_RIFLE_SEMI_AUTO_SCOPE, 0, WEP_HK_SNIPER, 1, 1, ITEM_RIFLE_AMMO, { 10, 12, 14, 17, 20, 24, 0 } },
+    { ITEM_RIFLE_SEMI_AUTO_INFRARED, 0, WEP_HK_SNIPER, 2, 1, ITEM_RIFLE_AMMO, { 10, 12, 14, 17, 20, 24, 0 } },
+    { ITEM_TMP, 0, WEP_MACHINEGUN, 0, 2, ITEM_TMP_AMMO, { 30, 50, 100, 150, 200, 250, 0 } },
+    { ITEM_TMP_STOCK, 0, WEP_MACHINEGUN, 2, 2, ITEM_TMP_AMMO, { 30, 50, 100, 150, 200, 250, 0 } },
+    { ITEM_MINE_THROWER, 0, WEP_MINE, 0, 1, ITEM_MINE_DARTS, { 5, 7, 10, 0, 0, 0, 0 } },
+    { ITEM_MINE_THROWER_SCOPE, 0, WEP_MINE, 1, 1, ITEM_MINE_DARTS, { 5, 7, 10, 0, 0, 0, 0 } },
+    { ITEM_KILLER7, 0, WEP_GOVERNMENT, 0, 1, ITEM_MAGNUM_AMMO, { 7, 10, 14, 0, 0, 0, 0 } },
+    { ITEM_CHICAGO_TYPEWRITER, 0, WEP_TOMPSON, 0, 0, ITEM_CHICAGO_TYPEWRITER_AMMO, { 20, 25, 30, 35, 40, 50, 32768 } },
+    { ITEM_ROCKET_LAUNCHER, 0, WEP_LAUNCHER, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_ROCKET_LAUNCHER_SPECIAL, 0, WEP_LAUNCHER, 1, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_INFINITE_LAUNCHER, 0, WEP_LAUNCHER, 2, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_HANDCANNON, 0, WEP_MAGNUM, 0, 0, ITEM_HANDCANNON_AMMO, { 3, 4, 5, 6, 8, 10, 32768 } },
+    { ITEM_COMBAT_KNIFE, 0, WEP_KNIFE, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_HAND_GRENADE, 0, WEP_HAND_GRE, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_INCENDIARY_GRENADE, 0, WEP_GRE_FIRE, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_FLASH_GRENADE, 0, WEP_GRE_LIGHT, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_NO_WEAPON, 0, WEP_NONE, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_CHICKEN_EGG, 0, WEP_EGG, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_BROWN_CHICKEN_EGG, 0, WEP_EGG_BROWN, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_GOLD_CHICKEN_EGG, 0, WEP_EGG_GOLD, 0, 0, ITEM_NO_BULLET, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_RIOT_GUN, 0, WEP_RIOT_GUN, 0, 0, ITEM_SHOTGUN_SHELLS, { 7, 9, 11, 13, 15, 17, 0 } },
+    { ITEM_KRAUSERS_BOW, 0, WEP_KLAUSER_BOW, 0, 0, ITEM_ARROWS, { 0, 0, 0, 0, 0, 0, 0 } },
+    { ITEM_CUSTOM_TMP, 0, WEP_MACHINEGUN, 0, 0, ITEM_TMP_AMMO, { 30, 50, 100, 150, 200, 250, 0 } },
+    { ITEM_PRL_412, 0, WEP_LASER, 0, 1, ITEM_MINE_DARTS, { 32768, 32768, 0, 0, 0, 0, 0 } },
+    { ITEM_PRL_412_WITH_PARTS, 0, WEP_LASER, 1, 1, ITEM_MINE_DARTS, { 32768, 32768, 0, 0, 0, 0, 0 } },
+    { ITEM_BOWGUN, 0, WEP_ADA_BOW, 0, 0, ITEM_BOWGUN_BOLTS, { 1, 1, 1, 0, 0, 0, 0 } },
+    { ITEM_SHOTGUN_ADA, 0, WEP_SHOTGUN, 0, 0, ITEM_SHOTGUN_SHELLS, { 12, 12, 12, 12, 12, 12, 0 } },
+    { ITEM_CHICAGO_TYPEWRITER_ADA, 0, WEP_TOMPSON, 0, 0, ITEM_CHICAGO_TYPEWRITER_AMMO, { 20, 25, 30, 35, 40, 50, 32768 } },
 };
 
 static const WEAPON_LEVEL_MAX weaponLevelMaxTbl[] = {
-    { 0x23, { 6, 3, 3, 6 } }, { 0x24, { 6, 3, 3, 6 } }, { 0x25, { 6, 3, 3, 6 } }, { 0x26, { 6, 3, 3, 6 } },
-    { 0x03, { 6, 1, 3, 6 } }, { 0x21, { 6, 3, 3, 6 } }, { 0x40, { 6, 3, 3, 6 } }, { 0x27, { 6, 3, 3, 6 } },
-    { 0x29, { 6, 1, 3, 4 } }, { 0x2C, { 6, 1, 3, 6 } }, { 0x2D, { 6, 1, 3, 6 } }, { 0x94, { 6, 1, 3, 6 } },
-    { 0x2E, { 6, 1, 3, 6 } }, { 0x6B, { 6, 1, 3, 6 } }, { 0x99, { 6, 1, 3, 6 } }, { 0x2F, { 6, 1, 3, 6 } },
-    { 0x6C, { 6, 1, 3, 6 } }, { 0x51, { 6, 1, 3, 6 } }, { 0x30, { 6, 1, 3, 6 } }, { 0x32, { 6, 1, 3, 6 } },
-    { 0x3E, { 6, 1, 3, 6 } }, { 0x36, { 3, 1, 2, 3 } }, { 0xAB, { 3, 1, 2, 3 } }, { 0x34, { 6, 1, 1, 6 } },
-    { 0x2A, { 3, 1, 3, 3 } }, { 0x37, { 6, 1, 3, 6 } }, { 0x47, { 6, 1, 1, 6 } }, { 0x53, { 6, 1, 1, 6 } },
-    { 0x41, { 1, 1, 1, 1 } }, { 0x28, { 1, 1, 1, 1 } },
+    { ITEM_HANDGUN, { 6, 3, 3, 6 } }, { ITEM_HANDGUN_SILENCER, { 6, 3, 3, 6 } }, { ITEM_RED9, { 6, 3, 3, 6 } },
+    { ITEM_RED9_STOCK, { 6, 3, 3, 6 } }, { ITEM_MATILDA, { 6, 1, 3, 6 } }, { ITEM_PUNISHER, { 6, 3, 3, 6 } },
+    { ITEM_PUNISHER_FREE, { 6, 3, 3, 6 } }, { ITEM_BLACKTAIL, { 6, 3, 3, 6 } },
+    { ITEM_BROKEN_BUTTERFLY, { 6, 1, 3, 4 } }, { ITEM_SHOTGUN, { 6, 1, 3, 6 } }, { ITEM_STRIKER, { 6, 1, 3, 6 } },
+    { ITEM_RIOT_GUN, { 6, 1, 3, 6 } }, { ITEM_RIFLE, { 6, 1, 3, 6 } }, { ITEM_RIFLE_SCOPE, { 6, 1, 3, 6 } },
+    { ITEM_RIFLE_INFRARED, { 6, 1, 3, 6 } }, { ITEM_RIFLE_SEMI_AUTO, { 6, 1, 3, 6 } },
+    { ITEM_RIFLE_SEMI_AUTO_SCOPE, { 6, 1, 3, 6 } }, { ITEM_RIFLE_SEMI_AUTO_INFRARED, { 6, 1, 3, 6 } },
+    { ITEM_TMP, { 6, 1, 3, 6 } }, { ITEM_TMP_STOCK, { 6, 1, 3, 6 } }, { ITEM_CUSTOM_TMP, { 6, 1, 3, 6 } },
+    { ITEM_MINE_THROWER, { 3, 1, 2, 3 } }, { ITEM_MINE_THROWER_SCOPE, { 3, 1, 2, 3 } },
+    { ITEM_CHICAGO_TYPEWRITER, { 6, 1, 1, 6 } }, { ITEM_KILLER7, { 3, 1, 3, 3 } },
+    { ITEM_HANDCANNON, { 6, 1, 3, 6 } }, { ITEM_SHOTGUN_ADA, { 6, 1, 1, 6 } },
+    { ITEM_CHICAGO_TYPEWRITER_ADA, { 6, 1, 1, 6 } }, { ITEM_PRL_412, { 1, 1, 1, 1 } },
+    { ITEM_PRL_412_WITH_PARTS, { 1, 1, 1, 1 } },
 };
 
 static const ITEM_COMBINE itemCombineTbl[] = {
-    { 0x23, 0x3F, 0x24 }, { 0x25, 0x42, 0x26 }, { 0x30, 0x43, 0x32 }, { 0x2E, 0x44, 0x6B },
-    { 0x99, 0x44, 0x6B }, { 0x2E, 0xC5, 0x99 }, { 0x6B, 0xC5, 0x99 }, { 0x2F, 0x45, 0x6C },
-    { 0x51, 0x45, 0x6C }, { 0x2F, 0xC5, 0x51 }, { 0x6C, 0xC5, 0x51 }, { 0x36, 0xAA, 0xAB },
-    { 0x41, 0x22, 0x28 }, { 0x06, 0x06, 0x12 }, { 0x12, 0x06, 0x13 }, { 0x06, 0x19, 0x14 },
-    { 0x06, 0x1C, 0x16 }, { 0x19, 0x1C, 0xA8 }, { 0x14, 0x1C, 0x15 }, { 0x16, 0x19, 0x15 },
-    { 0xA8, 0x06, 0x15 }, { 0x5E, 0x5F, 0x62 }, { 0x5E, 0x60, 0x63 }, { 0x5E, 0x61, 0x64 },
-    { 0x63, 0x5F, 0x65 }, { 0x64, 0x5F, 0x66 }, { 0x62, 0x60, 0x65 }, { 0x64, 0x60, 0x67 },
-    { 0x62, 0x61, 0x66 }, { 0x63, 0x61, 0x67 }, { 0x67, 0x5F, 0x68 }, { 0x66, 0x60, 0x68 },
-    { 0x65, 0x61, 0x68 }, { 0x9A, 0x9B, 0x9D }, { 0x9A, 0x9C, 0x9E }, { 0x9D, 0x9C, 0x9F },
-    { 0x9E, 0x9B, 0x9F }, { 0xB8, 0xB9, 0xBC }, { 0xB8, 0xBA, 0xBD }, { 0xB8, 0xBB, 0xBE },
-    { 0xBD, 0xB9, 0xBF }, { 0xBE, 0xB9, 0xC0 }, { 0xBC, 0xBA, 0xBF }, { 0xBE, 0xBA, 0xC1 },
-    { 0xBC, 0xBB, 0xC0 }, { 0xBD, 0xBB, 0xC1 }, { 0xC1, 0xB9, 0xC2 }, { 0xC0, 0xBA, 0xC2 },
-    { 0xBF, 0xBB, 0xC2 }, { 0xC6, 0xC7, 0xCA }, { 0xC6, 0xC8, 0xCB }, { 0xC6, 0xC9, 0xCC },
-    { 0xCB, 0xC7, 0xCD }, { 0xCC, 0xC7, 0xCE }, { 0xCA, 0xC8, 0xCD }, { 0xCC, 0xC8, 0xCF },
-    { 0xCA, 0xC9, 0xCE }, { 0xCB, 0xC9, 0xCF }, { 0xCF, 0xC7, 0xD0 }, { 0xCE, 0xC8, 0xD0 },
-    { 0xCD, 0xC9, 0xD0 }, { 0xD1, 0xD2, 0xD5 }, { 0xD1, 0xD3, 0xD6 }, { 0xD1, 0xD4, 0xD7 },
-    { 0xD6, 0xD2, 0xD8 }, { 0xD7, 0xD2, 0xD9 }, { 0xD5, 0xD3, 0xD8 }, { 0xD7, 0xD3, 0xDA },
-    { 0xD5, 0xD4, 0xD9 }, { 0xD6, 0xD4, 0xDA }, { 0xDA, 0xD2, 0xDB }, { 0xD9, 0xD3, 0xDB },
-    { 0xD8, 0xD4, 0xDB }, { 0xA4, 0xA5, 0xA6 }, { 0x3A, 0x69, 0x7A },
+    { ITEM_HANDGUN, ITEM_PARTS_HANDGUN_SILENCER, ITEM_HANDGUN_SILENCER },
+    { ITEM_RED9, ITEM_PARTS_RED9_STOCK, ITEM_RED9_STOCK },
+    { ITEM_TMP, ITEM_PARTS_TMP_STOCK, ITEM_TMP_STOCK },
+    { ITEM_RIFLE, ITEM_PARTS_RIFLE_SCOPE, ITEM_RIFLE_SCOPE },
+    { ITEM_RIFLE_INFRARED, ITEM_PARTS_RIFLE_SCOPE, ITEM_RIFLE_SCOPE },
+    { ITEM_RIFLE, ITEM_PARTS_INFRARED_SCOPE, ITEM_RIFLE_INFRARED },
+    { ITEM_RIFLE_SCOPE, ITEM_PARTS_INFRARED_SCOPE, ITEM_RIFLE_INFRARED },
+    { ITEM_RIFLE_SEMI_AUTO, ITEM_PARTS_SEMI_AUTO_SCOPE, ITEM_RIFLE_SEMI_AUTO_SCOPE },
+    { ITEM_RIFLE_SEMI_AUTO_INFRARED, ITEM_PARTS_SEMI_AUTO_SCOPE, ITEM_RIFLE_SEMI_AUTO_SCOPE },
+    { ITEM_RIFLE_SEMI_AUTO, ITEM_PARTS_INFRARED_SCOPE, ITEM_RIFLE_SEMI_AUTO_INFRARED },
+    { ITEM_RIFLE_SEMI_AUTO_SCOPE, ITEM_PARTS_INFRARED_SCOPE, ITEM_RIFLE_SEMI_AUTO_INFRARED },
+    { ITEM_MINE_THROWER, ITEM_PARTS_MINE_SCOPE, ITEM_MINE_THROWER_SCOPE },
+    { ITEM_PRL_412, ITEM_PARTS_PRL_412, ITEM_PRL_412_WITH_PARTS },
+    { ITEM_GREEN_HERB, ITEM_GREEN_HERB, ITEM_GREEN_HERB_X2 },
+    { ITEM_GREEN_HERB_X2, ITEM_GREEN_HERB, ITEM_GREEN_HERB_X3 },
+    { ITEM_GREEN_HERB, ITEM_RED_HERB, ITEM_MIXED_HERBS_GR },
+    { ITEM_GREEN_HERB, ITEM_YELLOW_HERB, ITEM_MIXED_HERBS_GY },
+    { ITEM_RED_HERB, ITEM_YELLOW_HERB, ITEM_MIXED_HERBS_RY },
+    { ITEM_MIXED_HERBS_GR, ITEM_YELLOW_HERB, ITEM_MIXED_HERBS_GRY },
+    { ITEM_MIXED_HERBS_GY, ITEM_RED_HERB, ITEM_MIXED_HERBS_GRY },
+    { ITEM_MIXED_HERBS_RY, ITEM_GREEN_HERB, ITEM_MIXED_HERBS_GRY },
+    { ITEM_BEERSTEIN, ITEM_GREEN_CATSEYE, ITEM_BEERSTEIN_G },
+    { ITEM_BEERSTEIN, ITEM_RED_CATSEYE, ITEM_BEERSTEIN_R },
+    { ITEM_BEERSTEIN, ITEM_YELLOW_CATSEYE, ITEM_BEERSTEIN_Y },
+    { ITEM_BEERSTEIN_R, ITEM_GREEN_CATSEYE, ITEM_BEERSTEIN_GR },
+    { ITEM_BEERSTEIN_Y, ITEM_GREEN_CATSEYE, ITEM_BEERSTEIN_GY },
+    { ITEM_BEERSTEIN_G, ITEM_RED_CATSEYE, ITEM_BEERSTEIN_GR },
+    { ITEM_BEERSTEIN_Y, ITEM_RED_CATSEYE, ITEM_BEERSTEIN_RY },
+    { ITEM_BEERSTEIN_G, ITEM_YELLOW_CATSEYE, ITEM_BEERSTEIN_GY },
+    { ITEM_BEERSTEIN_R, ITEM_YELLOW_CATSEYE, ITEM_BEERSTEIN_RY },
+    { ITEM_BEERSTEIN_RY, ITEM_GREEN_CATSEYE, ITEM_BEERSTEIN_GRY },
+    { ITEM_BEERSTEIN_GY, ITEM_RED_CATSEYE, ITEM_BEERSTEIN_GRY },
+    { ITEM_BEERSTEIN_GR, ITEM_YELLOW_CATSEYE, ITEM_BEERSTEIN_GRY },
+    { ITEM_CROWN, ITEM_CROWN_JEWEL, ITEM_CROWN_WITH_JEWELS },
+    { ITEM_CROWN, ITEM_ROYAL_INSIGNIA, ITEM_CROWN_WITH_INSIGNIA },
+    { ITEM_CROWN_WITH_JEWELS, ITEM_ROYAL_INSIGNIA, ITEM_SALAZAR_FAMILY_CROWN },
+    { ITEM_CROWN_WITH_INSIGNIA, ITEM_CROWN_JEWEL, ITEM_SALAZAR_FAMILY_CROWN },
+    { ITEM_BUTTERFLY_LAMP, ITEM_GREEN_EYE, ITEM_BUTTERFLY_LAMP_G },
+    { ITEM_BUTTERFLY_LAMP, ITEM_RED_EYE, ITEM_BUTTERFLY_LAMP_R },
+    { ITEM_BUTTERFLY_LAMP, ITEM_BLUE_EYE, ITEM_BUTTERFLY_LAMP_B },
+    { ITEM_BUTTERFLY_LAMP_R, ITEM_GREEN_EYE, ITEM_BUTTERFLY_LAMP_GR },
+    { ITEM_BUTTERFLY_LAMP_B, ITEM_GREEN_EYE, ITEM_BUTTERFLY_LAMP_GB },
+    { ITEM_BUTTERFLY_LAMP_G, ITEM_RED_EYE, ITEM_BUTTERFLY_LAMP_GR },
+    { ITEM_BUTTERFLY_LAMP_B, ITEM_RED_EYE, ITEM_BUTTERFLY_LAMP_RB },
+    { ITEM_BUTTERFLY_LAMP_G, ITEM_BLUE_EYE, ITEM_BUTTERFLY_LAMP_GB },
+    { ITEM_BUTTERFLY_LAMP_R, ITEM_BLUE_EYE, ITEM_BUTTERFLY_LAMP_RB },
+    { ITEM_BUTTERFLY_LAMP_RB, ITEM_GREEN_EYE, ITEM_BUTTERFLY_LAMP_RGB },
+    { ITEM_BUTTERFLY_LAMP_GB, ITEM_RED_EYE, ITEM_BUTTERFLY_LAMP_RGB },
+    { ITEM_BUTTERFLY_LAMP_GR, ITEM_BLUE_EYE, ITEM_BUTTERFLY_LAMP_RGB },
+    { ITEM_ELEGANT_MASK, ITEM_GREEN_GEM, ITEM_ELEGANT_MASK_G },
+    { ITEM_ELEGANT_MASK, ITEM_RED_GEM, ITEM_ELEGANT_MASK_R },
+    { ITEM_ELEGANT_MASK, ITEM_PURPLE_GEM, ITEM_ELEGANT_MASK_P },
+    { ITEM_ELEGANT_MASK_R, ITEM_GREEN_GEM, ITEM_ELEGANT_MASK_GR },
+    { ITEM_ELEGANT_MASK_P, ITEM_GREEN_GEM, ITEM_ELEGANT_MASK_GP },
+    { ITEM_ELEGANT_MASK_G, ITEM_RED_GEM, ITEM_ELEGANT_MASK_GR },
+    { ITEM_ELEGANT_MASK_P, ITEM_RED_GEM, ITEM_ELEGANT_MASK_RP },
+    { ITEM_ELEGANT_MASK_G, ITEM_PURPLE_GEM, ITEM_ELEGANT_MASK_GP },
+    { ITEM_ELEGANT_MASK_R, ITEM_PURPLE_GEM, ITEM_ELEGANT_MASK_RP },
+    { ITEM_ELEGANT_MASK_RP, ITEM_GREEN_GEM, ITEM_ELEGANT_MASK_RGP },
+    { ITEM_ELEGANT_MASK_GP, ITEM_RED_GEM, ITEM_ELEGANT_MASK_RGP },
+    { ITEM_ELEGANT_MASK_GR, ITEM_PURPLE_GEM, ITEM_ELEGANT_MASK_RGP },
+    { ITEM_GOLDEN_LYNX, ITEM_GREEN_STONE_OF_JUDGMENT, ITEM_GOLDEN_LYNX_G },
+    { ITEM_GOLDEN_LYNX, ITEM_RED_STONE_OF_FAITH, ITEM_GOLDEN_LYNX_R },
+    { ITEM_GOLDEN_LYNX, ITEM_BLUE_STONE_OF_TREASON, ITEM_GOLDEN_LYNX_B },
+    { ITEM_GOLDEN_LYNX_R, ITEM_GREEN_STONE_OF_JUDGMENT, ITEM_GOLDEN_LYNX_GR },
+    { ITEM_GOLDEN_LYNX_B, ITEM_GREEN_STONE_OF_JUDGMENT, ITEM_GOLDEN_LYNX_GB },
+    { ITEM_GOLDEN_LYNX_G, ITEM_RED_STONE_OF_FAITH, ITEM_GOLDEN_LYNX_GR },
+    { ITEM_GOLDEN_LYNX_B, ITEM_RED_STONE_OF_FAITH, ITEM_GOLDEN_LYNX_RB },
+    { ITEM_GOLDEN_LYNX_G, ITEM_BLUE_STONE_OF_TREASON, ITEM_GOLDEN_LYNX_GB },
+    { ITEM_GOLDEN_LYNX_R, ITEM_BLUE_STONE_OF_TREASON, ITEM_GOLDEN_LYNX_RB },
+    { ITEM_GOLDEN_LYNX_RB, ITEM_GREEN_STONE_OF_JUDGMENT, ITEM_GOLDEN_LYNX_GRB },
+    { ITEM_GOLDEN_LYNX_GB, ITEM_RED_STONE_OF_FAITH, ITEM_GOLDEN_LYNX_GRB },
+    { ITEM_GOLDEN_LYNX_GR, ITEM_BLUE_STONE_OF_TREASON, ITEM_GOLDEN_LYNX_GRB },
+    { ITEM_EMBLEM_RIGHT, ITEM_EMBLEM_LEFT, ITEM_HEXAGONAL_EMBLEM },
+    { ITEM_MOONSTONE_RIGHT, ITEM_MOONSTONE_LEFT, ITEM_BLUE_MOONSTONE },
 };
 
 /* The order in which the lists show the items. */
 u16 g_item_order[] = {
-    0x7F, 0x7E, 0x7D, 0xFE, 0xA9, 0x04, 0x18, 0x00, 0x07, 0x20, 0x46, 0x0E,
-    0x02, 0x01, 0x38, 0x23, 0x25, 0x21, 0x27, 0x03, 0x29, 0x2A, 0x37, 0x2C,
-    0x94, 0x2D, 0x2E, 0x2F, 0x30, 0x34, 0x36, 0x35, 0x3F, 0x42, 0x43, 0x44,
-    0x45, 0xAA, 0x08, 0x09, 0x0A, 0x95, 0x97, 0x06, 0x19, 0x1C, 0x12, 0x13,
-    0x14, 0x16, 0xA8, 0x15, 0x05, 0xA2, 0x57, 0x56, 0xA1, 0x77, 0x58, 0x89,
-    0x59, 0x8A, 0x5A, 0x5B, 0x5C, 0x5D, 0x5F, 0x60, 0x61, 0x5E, 0x62, 0x63,
-    0x64, 0x65, 0x66, 0x67, 0x68, 0xB9, 0xBA, 0xBB, 0xB8, 0xBC, 0xBD, 0xBE,
-    0xBF, 0xC0, 0xC1, 0xC2, 0xC7, 0xC8, 0xC9, 0xC6, 0xCA, 0xCB, 0xCC, 0xCD,
-    0xCE, 0xCF, 0xD0, 0x8F, 0x98, 0x70, 0x93, 0x90, 0x91, 0x96, 0x9B, 0x9C,
-    0x9A, 0x9D, 0x9E, 0x9F, 0xD2, 0xD3, 0xD4, 0xD1, 0xD5, 0xD6, 0xD7, 0xD8,
-    0xD9, 0xDA, 0xDB,
+    ITEM_ATTACHE_CASE_XL, ITEM_ATTACHE_CASE_L, ITEM_ATTACHE_CASE_M, ITEM_TACTICAL_VEST, ITEM_TREASURE_MAP_VILLAGE,
+    ITEM_HANDGUN_AMMO, ITEM_SHOTGUN_SHELLS, ITEM_MAGNUM_AMMO, ITEM_RIFLE_AMMO, ITEM_TMP_AMMO, ITEM_MINE_DARTS,
+    ITEM_FLASH_GRENADE, ITEM_INCENDIARY_GRENADE, ITEM_HAND_GRENADE, ITEM_COMBAT_KNIFE, ITEM_HANDGUN, ITEM_RED9,
+    ITEM_PUNISHER, ITEM_BLACKTAIL, ITEM_MATILDA, ITEM_BROKEN_BUTTERFLY, ITEM_KILLER7, ITEM_HANDCANNON, ITEM_SHOTGUN,
+    ITEM_RIOT_GUN, ITEM_STRIKER, ITEM_RIFLE, ITEM_RIFLE_SEMI_AUTO, ITEM_TMP, ITEM_CHICAGO_TYPEWRITER,
+    ITEM_MINE_THROWER, ITEM_ROCKET_LAUNCHER, ITEM_PARTS_HANDGUN_SILENCER, ITEM_PARTS_RED9_STOCK,
+    ITEM_PARTS_TMP_STOCK, ITEM_PARTS_RIFLE_SCOPE, ITEM_PARTS_SEMI_AUTO_SCOPE, ITEM_PARTS_MINE_SCOPE,
+    ITEM_CHICKEN_EGG, ITEM_BROWN_CHICKEN_EGG, ITEM_GOLD_CHICKEN_EGG, ITEM_BLACK_BASS, ITEM_BLACK_BASS_L,
+    ITEM_GREEN_HERB, ITEM_RED_HERB, ITEM_YELLOW_HERB, ITEM_GREEN_HERB_X2, ITEM_GREEN_HERB_X3, ITEM_MIXED_HERBS_GR,
+    ITEM_MIXED_HERBS_GY, ITEM_MIXED_HERBS_RY, ITEM_MIXED_HERBS_GRY, ITEM_FIRST_AID_SPRAY, ITEM_BOTTLE_CAPS,
+    ITEM_SPINEL, ITEM_VELVET_BLUE, ITEM_EMERALD, ITEM_RUBY, ITEM_PEARL_PENDANT, ITEM_DIRTY_PEARL_PENDANT,
+    ITEM_BRASS_POCKET_WATCH, ITEM_DIRTY_BRASS_POCKET_WATCH, ITEM_ELEGANT_HEADDRESS, ITEM_ANTIQUE_PIPE,
+    ITEM_GOLD_BANGLE_PEARLS, ITEM_AMBER_RING, ITEM_GREEN_CATSEYE, ITEM_RED_CATSEYE, ITEM_YELLOW_CATSEYE,
+    ITEM_BEERSTEIN, ITEM_BEERSTEIN_G, ITEM_BEERSTEIN_R, ITEM_BEERSTEIN_Y, ITEM_BEERSTEIN_GR, ITEM_BEERSTEIN_GY,
+    ITEM_BEERSTEIN_RY, ITEM_BEERSTEIN_GRY, ITEM_GREEN_EYE, ITEM_RED_EYE, ITEM_BLUE_EYE, ITEM_BUTTERFLY_LAMP,
+    ITEM_BUTTERFLY_LAMP_G, ITEM_BUTTERFLY_LAMP_R, ITEM_BUTTERFLY_LAMP_B, ITEM_BUTTERFLY_LAMP_GR,
+    ITEM_BUTTERFLY_LAMP_GB, ITEM_BUTTERFLY_LAMP_RB, ITEM_BUTTERFLY_LAMP_RGB, ITEM_GREEN_GEM, ITEM_RED_GEM,
+    ITEM_PURPLE_GEM, ITEM_ELEGANT_MASK, ITEM_ELEGANT_MASK_G, ITEM_ELEGANT_MASK_R, ITEM_ELEGANT_MASK_P,
+    ITEM_ELEGANT_MASK_GR, ITEM_ELEGANT_MASK_GP, ITEM_ELEGANT_MASK_RP, ITEM_ELEGANT_MASK_RGP, ITEM_GOLD_BANGLE,
+    ITEM_ILLUMINADOS_PENDANT, ITEM_STAFF_OF_ROYALTY, ITEM_ELEGANT_CHESSBOARD, ITEM_ELEGANT_PERFUME_BOTTLE,
+    ITEM_MIRROR_PEARLS_RUBIES, ITEM_HOURGLASS_GOLD_DECOR, ITEM_CROWN_JEWEL, ITEM_ROYAL_INSIGNIA, ITEM_CROWN,
+    ITEM_CROWN_WITH_JEWELS, ITEM_CROWN_WITH_INSIGNIA, ITEM_SALAZAR_FAMILY_CROWN, ITEM_GREEN_STONE_OF_JUDGMENT,
+    ITEM_RED_STONE_OF_FAITH, ITEM_BLUE_STONE_OF_TREASON, ITEM_GOLDEN_LYNX, ITEM_GOLDEN_LYNX_G, ITEM_GOLDEN_LYNX_R,
+    ITEM_GOLDEN_LYNX_B, ITEM_GOLDEN_LYNX_GR, ITEM_GOLDEN_LYNX_GB, ITEM_GOLDEN_LYNX_RB, ITEM_GOLDEN_LYNX_GRB,
 };
 int g_item_order_num = sizeof(g_item_order) / sizeof(g_item_order[0]);
 
 /* The first levels of a weapon in Ada's hand. */
 WEAPON_LEVEL ada_weapon_level[7] = {
-    { 0x00, 1, 1, 1, 1 },
-    { 0x30, 6, 1, 2, 3 },
-    { 0x2F, 6, 1, 2, 2 },
-    { 0x47, 3, 1, 1, 4 },
-    { 0x10, 1, 1, 1, 1 },
-    { 0x53, 7, 1, 1, 7 },
-    { 0x27, 3, 3, 2, 3 },
+    { ITEM_MAGNUM_AMMO, 1, 1, 1, 1 },
+    { ITEM_TMP, 6, 1, 2, 3 },
+    { ITEM_RIFLE_SEMI_AUTO, 6, 1, 2, 2 },
+    { ITEM_SHOTGUN_ADA, 3, 1, 1, 4 },
+    { ITEM_BOWGUN, 1, 1, 1, 1 },
+    { ITEM_CHICAGO_TYPEWRITER_ADA, 7, 1, 1, 7 },
+    { ITEM_BLACKTAIL, 3, 3, 2, 3 },
 };
 
 cItemMgr ItemMgr;
@@ -172,22 +246,22 @@ struct ITEM_LIST {
 /* Takes the case away and gives another one, 0 = the small one to 3 = the largest. */
 static inline int changeCase(cItemMgr* mgr, int type)
 {
-    mgr->dump(0x7C);
-    mgr->dump(0x7D);
-    mgr->dump(0x7E);
-    mgr->dump(0x7F);
+    mgr->dump(ITEM_ATTACHE_CASE_S);
+    mgr->dump(ITEM_ATTACHE_CASE_M);
+    mgr->dump(ITEM_ATTACHE_CASE_L);
+    mgr->dump(ITEM_ATTACHE_CASE_XL);
     switch (type) {
     case 0:
-        mgr->get(0x7C, 0);
+        mgr->get(ITEM_ATTACHE_CASE_S, 0);
         break;
     case 1:
-        mgr->get(0x7D, 0);
+        mgr->get(ITEM_ATTACHE_CASE_M, 0);
         break;
     case 2:
-        mgr->get(0x7E, 0);
+        mgr->get(ITEM_ATTACHE_CASE_L, 0);
         break;
     case 3:
-        mgr->get(0x7F, 0);
+        mgr->get(ITEM_ATTACHE_CASE_XL, 0);
         break;
     }
     return type;
@@ -227,7 +301,7 @@ float getPowerRatio(u16 id, int level)
     if (itemType(id) != ITEM_TYPE_WEAPON) {
         return 0.0f;
     }
-    if (id == 0x36 || id == 0xAB) {
+    if (id == ITEM_MINE_THROWER || id == ITEM_MINE_THROWER_SCOPE) {
         float ratio;
 
         switch (level) {
@@ -289,12 +363,12 @@ void cItemMgr::clear()
 
 int cItemMgr::set_game(int no)
 {
-    dump(0x7C);
-    dump(0x7D);
-    dump(0x7E);
-    dump(0x7F);
-    get(0x7C, 0);
-    get(0x23, 1);
+    dump(ITEM_ATTACHE_CASE_S);
+    dump(ITEM_ATTACHE_CASE_M);
+    dump(ITEM_ATTACHE_CASE_L);
+    dump(ITEM_ATTACHE_CASE_XL);
+    get(ITEM_ATTACHE_CASE_S, 0);
+    get(ITEM_HANDGUN, 1);
     cItem* p = get_item;
     p->x = 2;
     p->y = 1;
@@ -302,18 +376,18 @@ int cItemMgr::set_game(int no)
     p->board = 1;
     arm(p);
     if (pG->level < 4) {
-        PutInCase(0x2C, 1, 0);
-        PutInCase(0x05, 1, 0);
-        PutInCase(0x04, 20, 0);
-        PutInCase(0x18, 15, 0);
+        PutInCase(ITEM_SHOTGUN, 1, 0);
+        PutInCase(ITEM_FIRST_AID_SPRAY, 1, 0);
+        PutInCase(ITEM_HANDGUN_AMMO, 20, 0);
+        PutInCase(ITEM_SHOTGUN_SHELLS, 15, 0);
     } else {
-        get(0x04, 20);
+        get(ITEM_HANDGUN_AMMO, 20);
         p = get_item;
         p->x = 7;
         p->y = 0;
         p->rot = 0;
         p->board = 1;
-        get(0x05, 1);
+        get(ITEM_FIRST_AID_SPRAY, 1);
         p = get_item;
         p->x = 6;
         p->y = 3;
@@ -322,7 +396,8 @@ int cItemMgr::set_game(int no)
     }
     if (no) {
         ITEM_LIST list[] = {
-            { 0x30, 1 }, { 0x20, 100 }, { 0x20, 100 }, { 0x20, 100 }, { 0x20, 100 }, { 0x20, 100 },
+            { ITEM_TMP, 1 }, { ITEM_TMP_AMMO, 100 }, { ITEM_TMP_AMMO, 100 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_TMP_AMMO, 100 }, { ITEM_TMP_AMMO, 100 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
@@ -341,58 +416,60 @@ int cItemMgr::set_ada(int, int no)
     case 0: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x21, 1 }, { 0x30, 1 }, { 0x2F, 1 }, { 0x45, 1 }, { 0x04, 30 }, { 0x20, 50 },
-            { 0x07, 5 }, { 0x01, 1 }, { 0x05, 1 },
+            { ITEM_PUNISHER, 1 }, { ITEM_TMP, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 },
+            { ITEM_HANDGUN_AMMO, 30 }, { ITEM_TMP_AMMO, 50 }, { ITEM_RIFLE_AMMO, 5 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x21);
+        p = search(ITEM_PUNISHER);
         p->setPowerLevel(6);
         p->setSpeedLevel(3);
         p->setReloadLevel(2);
         p->setChargeLevel(4);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x30);
+        p = search(ITEM_TMP);
         p->setPowerLevel(6);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x2F);
+        p = search(ITEM_RIFLE_SEMI_AUTO);
         p->setPowerLevel(6);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(2);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        search(0x45)->weapon_no = searchAt(p);
-        search(0x45)->attached = 1;
-        arm(search(0x21));
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->attached = 1;
+        arm(search(ITEM_PUNISHER));
         break;
     }
     case 1: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x27, 1 }, { 0x47, 1 }, { 0x04, 30 }, { 0x18, 15 }, { 0x05, 1 },
+            { ITEM_BLACKTAIL, 1 }, { ITEM_SHOTGUN_ADA, 1 }, { ITEM_HANDGUN_AMMO, 30 }, { ITEM_SHOTGUN_SHELLS, 15 },
+            { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x27);
+        p = search(ITEM_BLACKTAIL);
         p->setPowerLevel(3);
         p->setSpeedLevel(3);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x47);
+        p = search(ITEM_SHOTGUN_ADA);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(1);
         p->setChargeLevel(4);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        arm(search(0x27));
+        arm(search(ITEM_BLACKTAIL));
         break;
     }
     }
@@ -408,123 +485,128 @@ int cItemMgr::set_char(int no)
     case 0: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x27, 1 }, { 0x94, 1 }, { 0x04, 30 }, { 0x18, 10 }, { 0x05, 1 },
+            { ITEM_BLACKTAIL, 1 }, { ITEM_RIOT_GUN, 1 }, { ITEM_HANDGUN_AMMO, 30 }, { ITEM_SHOTGUN_SHELLS, 10 },
+            { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x27);
+        p = search(ITEM_BLACKTAIL);
         p->setPowerLevel(5);
         p->setSpeedLevel(2);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x94);
+        p = search(ITEM_RIOT_GUN);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(4);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        arm(search(0x27));
+        arm(search(ITEM_BLACKTAIL));
         break;
     }
     case 2: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x21, 1 }, { 0x30, 1 }, { 0x2F, 1 }, { 0x45, 1 }, { 0x04, 30 }, { 0x20, 100 },
-            { 0x07, 5 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x05, 1 },
+            { ITEM_PUNISHER, 1 }, { ITEM_TMP, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 },
+            { ITEM_HANDGUN_AMMO, 30 }, { ITEM_TMP_AMMO, 100 }, { ITEM_RIFLE_AMMO, 5 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x21);
+        p = search(ITEM_PUNISHER);
         p->setPowerLevel(7);
         p->setSpeedLevel(3);
         p->setReloadLevel(2);
         p->setChargeLevel(4);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x30);
+        p = search(ITEM_TMP);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x2F);
+        p = search(ITEM_RIFLE_SEMI_AUTO);
         p->setPowerLevel(6);
         p->setSpeedLevel(2);
         p->setReloadLevel(2);
         p->setChargeLevel(2);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        search(0x45)->weapon_no = searchAt(p);
-        search(0x45)->attached = 1;
-        arm(search(0x21));
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->attached = 1;
+        arm(search(ITEM_PUNISHER));
         break;
     }
     case 3: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x3E, 1 }, { 0x20, 50 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x05, 1 },
+            { ITEM_CUSTOM_TMP, 1 }, { ITEM_TMP_AMMO, 50 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x3E);
+        p = search(ITEM_CUSTOM_TMP);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(3);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        arm(search(0x3E));
+        arm(search(ITEM_CUSTOM_TMP));
         break;
     }
     case 4: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x52, 1 }, { 0x72, 20 }, { 0x72, 10 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
-            { 0x05, 1 },
+            { ITEM_KRAUSERS_BOW, 1 }, { ITEM_ARROWS, 20 }, { ITEM_ARROWS, 10 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        arm(search(0x52));
+        arm(search(ITEM_KRAUSERS_BOW));
         break;
     }
     case 5: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x23, 1 }, { 0x2A, 1 }, { 0x2F, 1 }, { 0x3F, 1 }, { 0x01, 1 }, { 0x01, 1 },
-            { 0x01, 1 }, { 0x01, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x02, 1 },
-            { 0x05, 1 },
+            { ITEM_HANDGUN, 1 }, { ITEM_KILLER7, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 },
+            { ITEM_PARTS_HANDGUN_SILENCER, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x23);
+        p = search(ITEM_HANDGUN);
         p->setPowerLevel(7);
         p->setSpeedLevel(3);
         p->setReloadLevel(3);
         p->setChargeLevel(6);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        search(0x3F)->weapon_no = searchAt(p);
-        search(0x3F)->attached = 1;
-        p = search(0x2A);
+        search(ITEM_PARTS_HANDGUN_SILENCER)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_HANDGUN_SILENCER)->attached = 1;
+        p = search(ITEM_KILLER7);
         p->setPowerLevel(2);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(2);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x2F);
+        p = search(ITEM_RIFLE_SEMI_AUTO);
         p->setPowerLevel(6);
         p->setSpeedLevel(2);
         p->setReloadLevel(2);
         p->setChargeLevel(6);
-        p->bullet_num = WeaponId2ChargeNum(0x2F, p->chargeLevel());
-        arm(search(0x23));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIFLE_SEMI_AUTO, p->chargeLevel());
+        arm(search(ITEM_HANDGUN));
         break;
     }
     }
@@ -540,75 +622,81 @@ int cItemMgr::set_stage1(int no)
     case 0: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x23, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x30, 1 }, { 0x04, 50 }, { 0x18, 10 },
-            { 0x07, 10 }, { 0x20, 100 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 },
-            { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x15, 1 },
-            { 0x05, 1 },
+            { ITEM_HANDGUN, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_TMP, 1 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_TMP_AMMO, 100 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        arm(ItemMgr.search(0x23));
+        arm(ItemMgr.search(ITEM_HANDGUN));
         pG->money = 0;
         break;
     }
     case 1: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x25, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x30, 1 }, { 0x44, 1 }, { 0x04, 50 },
-            { 0x18, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
-            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
-            { 0x15, 1 }, { 0x15, 1 }, { 0x05, 1 },
+            { ITEM_RED9, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_TMP, 1 }, { ITEM_PARTS_RIFLE_SCOPE, 1 },
+            { ITEM_HANDGUN_AMMO, 50 }, { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x2C);
+        p = search(ITEM_SHOTGUN);
         p->setPowerLevel(3);
         p->setChargeLevel(2);
-        p->bullet_num = WeaponId2ChargeNum(0x2C, 2);
-        p = search(0x2E);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_SHOTGUN, 2);
+        p = search(ITEM_RIFLE);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x2E, 3);
-        search(0x44)->weapon_no = searchAt(p);
-        search(0x44)->attached = 1;
-        search(0x30);
-        search(0x25);
-        arm(ItemMgr.search(0x25));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIFLE, 3);
+        search(ITEM_PARTS_RIFLE_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_RIFLE_SCOPE)->attached = 1;
+        search(ITEM_TMP);
+        search(ITEM_RED9);
+        arm(ItemMgr.search(ITEM_RED9));
         pG->money = 10000;
         break;
     }
     case 2: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x25, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x44, 1 }, { 0x04, 50 }, { 0x18, 10 },
-            { 0x07, 10 }, { 0x20, 100 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 },
-            { 0x02, 1 }, { 0x02, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 },
-            { 0x15, 1 }, { 0x15, 1 },
+            { ITEM_RED9, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_PARTS_RIFLE_SCOPE, 1 },
+            { ITEM_HANDGUN_AMMO, 50 }, { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x2C);
+        p = search(ITEM_SHOTGUN);
         p->setPowerLevel(3);
         p->setChargeLevel(2);
-        p->bullet_num = WeaponId2ChargeNum(0x2C, 2);
-        p = search(0x2E);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_SHOTGUN, 2);
+        p = search(ITEM_RIFLE);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x2E, 3);
-        search(0x44)->weapon_no = searchAt(p);
-        search(0x44)->attached = 1;
-        search(0x30);
-        p = search(0x25);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIFLE, 3);
+        search(ITEM_PARTS_RIFLE_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_RIFLE_SCOPE)->attached = 1;
+        search(ITEM_TMP);
+        p = search(ITEM_RED9);
         p->setPowerLevel(3);
         p->setSpeedLevel(2);
         p->setReloadLevel(2);
         p->setChargeLevel(4);
-        p->bullet_num = WeaponId2ChargeNum(0x25, 4);
-        arm(ItemMgr.search(0x25));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RED9, 4);
+        arm(ItemMgr.search(ITEM_RED9));
         pG->money = 10000;
         break;
     }
@@ -625,126 +713,132 @@ int cItemMgr::set_stage2(int no)
     case 0: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x25, 1 }, { 0x30, 1 }, { 0x2C, 1 }, { 0x2E, 1 }, { 0x04, 50 }, { 0x20, 100 },
-            { 0x18, 10 }, { 0x07, 10 }, { 0x01, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x06, 1 },
-            { 0x14, 1 }, { 0x43, 1 }, { 0x44, 1 },
+            { ITEM_RED9, 1 }, { ITEM_TMP, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_TMP_AMMO, 100 }, { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_GREEN_HERB, 1 },
+            { ITEM_MIXED_HERBS_GR, 1 }, { ITEM_PARTS_TMP_STOCK, 1 }, { ITEM_PARTS_RIFLE_SCOPE, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x25);
+        p = search(ITEM_RED9);
         p->setPowerLevel(2);
         p->setSpeedLevel(2);
         p->setReloadLevel(2);
         p->setChargeLevel(2);
-        p->bullet_num = WeaponId2ChargeNum(0x25, 2);
-        p = search(0x30);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RED9, 2);
+        p = search(ITEM_TMP);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x30, 3);
-        search(0x43)->weapon_no = searchAt(p);
-        search(0x43)->attached = 1;
-        p = search(0x2C);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_TMP, 3);
+        search(ITEM_PARTS_TMP_STOCK)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_TMP_STOCK)->attached = 1;
+        p = search(ITEM_SHOTGUN);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x2C, 3);
-        p = search(0x2E);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_SHOTGUN, 3);
+        p = search(ITEM_RIFLE);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x2E, 3);
-        search(0x44)->weapon_no = searchAt(p);
-        search(0x44)->attached = 1;
-        arm(ItemMgr.search(0x25));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIFLE, 3);
+        search(ITEM_PARTS_RIFLE_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_RIFLE_SCOPE)->attached = 1;
+        arm(ItemMgr.search(ITEM_RED9));
         pG->money = 40000;
         break;
     }
     case 1: {
         type = changeCase(this, 2);
         ITEM_LIST list[] = {
-            { 0x27, 1 }, { 0x94, 1 }, { 0x2F, 1 }, { 0x30, 1 }, { 0x29, 1 }, { 0x45, 1 },
-            { 0x04, 50 }, { 0x18, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x00, 10 }, { 0x01, 1 },
-            { 0x01, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x05, 1 },
-            { 0x06, 1 }, { 0x06, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 },
-            { 0x15, 1 }, { 0x15, 1 },
+            { ITEM_BLACKTAIL, 1 }, { ITEM_RIOT_GUN, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_TMP, 1 },
+            { ITEM_BROKEN_BUTTERFLY, 1 }, { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_TMP_AMMO, 100 }, { ITEM_MAGNUM_AMMO, 10 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_GREEN_HERB, 1 }, { ITEM_GREEN_HERB, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x30);
+        p = search(ITEM_TMP);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(4);
-        p->bullet_num = WeaponId2ChargeNum(0x30, 4);
-        p = search(0x27);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_TMP, 4);
+        p = search(ITEM_BLACKTAIL);
         p->setPowerLevel(4);
         p->setSpeedLevel(2);
         p->setReloadLevel(2);
         p->setChargeLevel(4);
-        p = search(0x2F);
+        p = search(ITEM_RIFLE_SEMI_AUTO);
         p->setPowerLevel(4);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(4);
-        p = search(0x94);
+        p = search(ITEM_RIOT_GUN);
         p->setPowerLevel(4);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(4);
-        p->bullet_num = WeaponId2ChargeNum(0x94, 4);
-        p = search(0x29);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIOT_GUN, 4);
+        p = search(ITEM_BROKEN_BUTTERFLY);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
-        arm(ItemMgr.search(0x27));
+        arm(ItemMgr.search(ITEM_BLACKTAIL));
         pG->money = 20000;
         break;
     }
     case 2: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x2C, 1 }, { 0x30, 1 }, { 0x01, 1 }, { 0x20, 100 }, { 0x18, 10 }, { 0x18, 10 },
+            { ITEM_SHOTGUN, 1 }, { ITEM_TMP, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_SHOTGUN_SHELLS, 10 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x30);
+        p = search(ITEM_TMP);
         p->setChargeLevel(2);
-        p = search(0x2C);
+        p = search(ITEM_SHOTGUN);
         p->setPowerLevel(1);
         p->setSpeedLevel(1);
         p->setReloadLevel(1);
         p->setChargeLevel(5);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        arm(ItemMgr.search(0x2C));
+        arm(ItemMgr.search(ITEM_SHOTGUN));
         break;
     }
     case 3: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x23, 1 }, { 0x2E, 1 }, { 0x01, 1 }, { 0x04, 50 }, { 0x07, 10 },
+            { ITEM_HANDGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_RIFLE_AMMO, 10 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x2E);
+        p = search(ITEM_RIFLE);
         p->setPowerLevel(1);
         p->setSpeedLevel(1);
         p->setReloadLevel(1);
         p->setChargeLevel(5);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        arm(ItemMgr.search(0x23));
+        arm(ItemMgr.search(ITEM_HANDGUN));
         break;
     }
     }
@@ -760,98 +854,101 @@ int cItemMgr::set_stage3(int no)
     case 0: {
         type = changeCase(this, 2);
         ITEM_LIST list[] = {
-            { 0x27, 1 }, { 0x30, 1 }, { 0x2D, 1 }, { 0x29, 1 }, { 0x2F, 1 }, { 0x04, 50 },
-            { 0x20, 100 }, { 0x18, 10 }, { 0x00, 10 }, { 0x07, 10 }, { 0x01, 1 }, { 0x43, 1 },
-            { 0x45, 1 }, { 0x05, 1 },
+            { ITEM_BLACKTAIL, 1 }, { ITEM_TMP, 1 }, { ITEM_STRIKER, 1 }, { ITEM_BROKEN_BUTTERFLY, 1 },
+            { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_HANDGUN_AMMO, 50 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_MAGNUM_AMMO, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_PARTS_TMP_STOCK, 1 }, { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 }, { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x27);
+        p = search(ITEM_BLACKTAIL);
         p->setPowerLevel(4);
         p->setSpeedLevel(2);
         p->setReloadLevel(3);
         p->setChargeLevel(4);
-        p->bullet_num = WeaponId2ChargeNum(0x27, p->chargeLevel());
-        p = search(0x30);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_BLACKTAIL, p->chargeLevel());
+        p = search(ITEM_TMP);
         p->setPowerLevel(6);
         p->setSpeedLevel(3);
         p->setReloadLevel(3);
         p->setChargeLevel(6);
-        p->bullet_num = WeaponId2ChargeNum(0x30, p->chargeLevel());
-        search(0x43)->weapon_no = searchAt(p);
-        search(0x43)->attached = 1;
-        p = search(0x2D);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_TMP, p->chargeLevel());
+        search(ITEM_PARTS_TMP_STOCK)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_TMP_STOCK)->attached = 1;
+        p = search(ITEM_STRIKER);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x2D, p->chargeLevel());
-        p = search(0x29);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_STRIKER, p->chargeLevel());
+        p = search(ITEM_BROKEN_BUTTERFLY);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x29, p->chargeLevel());
-        p = search(0x2F);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_BROKEN_BUTTERFLY, p->chargeLevel());
+        p = search(ITEM_RIFLE_SEMI_AUTO);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(5);
-        p->bullet_num = WeaponId2ChargeNum(0x2F, p->chargeLevel());
-        search(0x45)->weapon_no = searchAt(p);
-        search(0x45)->attached = 1;
-        arm(ItemMgr.search(0x27));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIFLE_SEMI_AUTO, p->chargeLevel());
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->attached = 1;
+        arm(ItemMgr.search(ITEM_BLACKTAIL));
         pG->money = 40000;
         break;
     }
     case 1: {
         type = changeCase(this, 2);
         ITEM_LIST list[] = {
-            { 0x27, 1 }, { 0x30, 1 }, { 0x2D, 1 }, { 0x29, 1 }, { 0x2F, 1 }, { 0x04, 50 },
-            { 0x20, 100 }, { 0x18, 10 }, { 0x00, 10 }, { 0x07, 10 }, { 0x01, 1 }, { 0x43, 1 },
-            { 0x45, 1 }, { 0xC5, 1 }, { 0x05, 1 },
+            { ITEM_BLACKTAIL, 1 }, { ITEM_TMP, 1 }, { ITEM_STRIKER, 1 }, { ITEM_BROKEN_BUTTERFLY, 1 },
+            { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_HANDGUN_AMMO, 50 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_MAGNUM_AMMO, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_PARTS_TMP_STOCK, 1 }, { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 }, { ITEM_PARTS_INFRARED_SCOPE, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x27);
+        p = search(ITEM_BLACKTAIL);
         p->setPowerLevel(4);
         p->setSpeedLevel(2);
         p->setReloadLevel(3);
         p->setChargeLevel(4);
-        p->bullet_num = WeaponId2ChargeNum(0x27, p->chargeLevel());
-        p = search(0x30);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_BLACKTAIL, p->chargeLevel());
+        p = search(ITEM_TMP);
         p->setPowerLevel(6);
         p->setSpeedLevel(3);
         p->setReloadLevel(3);
         p->setChargeLevel(6);
-        p->bullet_num = WeaponId2ChargeNum(0x30, p->chargeLevel());
-        search(0x43)->weapon_no = searchAt(p);
-        search(0x43)->attached = 1;
-        p = search(0x2D);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_TMP, p->chargeLevel());
+        search(ITEM_PARTS_TMP_STOCK)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_TMP_STOCK)->attached = 1;
+        p = search(ITEM_STRIKER);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x2D, p->chargeLevel());
-        p = search(0x29);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_STRIKER, p->chargeLevel());
+        p = search(ITEM_BROKEN_BUTTERFLY);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x29, p->chargeLevel());
-        p = search(0x2F);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_BROKEN_BUTTERFLY, p->chargeLevel());
+        p = search(ITEM_RIFLE_SEMI_AUTO);
         p->setPowerLevel(5);
         p->setSpeedLevel(1);
         p->setReloadLevel(3);
         p->setChargeLevel(5);
-        p->bullet_num = WeaponId2ChargeNum(0x2F, p->chargeLevel());
-        search(0xC5)->weapon_no = searchAt(p);
-        search(0xC5)->attached = 1;
-        arm(ItemMgr.search(0x27));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIFLE_SEMI_AUTO, p->chargeLevel());
+        search(ITEM_PARTS_INFRARED_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_INFRARED_SCOPE)->attached = 1;
+        arm(ItemMgr.search(ITEM_BLACKTAIL));
         pG->money = 40000;
         break;
     }
@@ -868,42 +965,43 @@ int cItemMgr::set_range(int no)
     case 0: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x2C, 1 }, { 0x30, 1 }, { 0x01, 1 }, { 0x20, 100 }, { 0x18, 10 }, { 0x18, 10 },
+            { ITEM_SHOTGUN, 1 }, { ITEM_TMP, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_SHOTGUN_SHELLS, 10 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x2C);
+        p = search(ITEM_SHOTGUN);
         p->setReloadLevel(2);
         p->setChargeLevel(4);
-        p->bullet_num = WeaponId2ChargeNum(0x2C, p->chargeLevel());
-        p = search(0x30);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_SHOTGUN, p->chargeLevel());
+        p = search(ITEM_TMP);
         p->setChargeLevel(2);
-        p->bullet_num = WeaponId2ChargeNum(0x30, p->chargeLevel());
-        arm(ItemMgr.search(0x2C));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_TMP, p->chargeLevel());
+        arm(ItemMgr.search(ITEM_SHOTGUN));
         break;
     }
     case 1: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x23, 1 }, { 0x2E, 1 }, { 0x01, 1 }, { 0x04, 50 }, { 0x07, 10 }, { 0x07, 10 },
-            { 0x07, 10 },
+            { ITEM_HANDGUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_RIFLE_AMMO, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_RIFLE_AMMO, 10 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x23);
+        p = search(ITEM_HANDGUN);
         p->setSpeedLevel(3);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x23, p->chargeLevel());
-        p = search(0x2E);
+        p->bullet_num = WeaponId2ChargeNum(ITEM_HANDGUN, p->chargeLevel());
+        p = search(ITEM_RIFLE);
         p->setReloadLevel(2);
         p->setChargeLevel(6);
-        p->bullet_num = WeaponId2ChargeNum(0x2E, p->chargeLevel());
-        arm(ItemMgr.search(0x23));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_RIFLE, p->chargeLevel());
+        arm(ItemMgr.search(ITEM_HANDGUN));
         break;
     }
     }
@@ -920,109 +1018,130 @@ int cItemMgr::set_debug(int no)
         set_game(0);
         type = changeCase(this, 2);
         ITEM_LIST list[] = {
-            { 0x18, 15 }, { 0x00, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x46, 5 }, { 0x1A, 10 },
-            { 0x0E, 1 }, { 0x02, 1 }, { 0x01, 1 }, { 0x17, 1 }, { 0xC5, 1 }, { 0x08, 1 },
-            { 0x09, 1 }, { 0x0A, 1 }, { 0x95, 1 }, { 0x97, 1 }, { 0x06, 1 }, { 0x19, 1 },
-            { 0x1C, 1 }, { 0x14, 1 }, { 0x16, 1 }, { 0xA8, 1 }, { 0x15, 1 }, { 0x12, 1 },
-            { 0x13, 1 },
+            { ITEM_SHOTGUN_SHELLS, 15 }, { ITEM_MAGNUM_AMMO, 10 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_MINE_DARTS, 5 }, { ITEM_HANDCANNON_AMMO, 10 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_ROCKET_LAUNCHER_SPECIAL, 1 },
+            { ITEM_PARTS_INFRARED_SCOPE, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_BLACK_BASS, 1 }, { ITEM_BLACK_BASS_L, 1 }, { ITEM_GREEN_HERB, 1 },
+            { ITEM_RED_HERB, 1 }, { ITEM_YELLOW_HERB, 1 }, { ITEM_MIXED_HERBS_GR, 1 }, { ITEM_MIXED_HERBS_GY, 1 },
+            { ITEM_MIXED_HERBS_RY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_GREEN_HERB_X2, 1 },
+            { ITEM_GREEN_HERB_X3, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        arm(ItemMgr.search(0x23));
+        arm(ItemMgr.search(ITEM_HANDGUN));
         break;
     }
     case 1: {
         type = changeCase(this, 3);
         ITEM_LIST list[] = {
-            { 0x25, 1 }, { 0x30, 1 }, { 0x2E, 1 }, { 0x2C, 1 }, { 0x36, 1 }, { 0x35, 1 },
-            { 0x44, 1 }, { 0xAA, 1 }, { 0x42, 1 }, { 0x43, 1 }, { 0x04, 50 }, { 0x46, 5 },
-            { 0x05, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
-            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 },
-            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+            { ITEM_RED9, 1 }, { ITEM_TMP, 1 }, { ITEM_RIFLE, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_MINE_THROWER, 1 },
+            { ITEM_ROCKET_LAUNCHER, 1 }, { ITEM_PARTS_RIFLE_SCOPE, 1 }, { ITEM_PARTS_MINE_SCOPE, 1 },
+            { ITEM_PARTS_RED9_STOCK, 1 }, { ITEM_PARTS_TMP_STOCK, 1 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_MINE_DARTS, 5 }, { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        arm(ItemMgr.search(0x25));
+        arm(ItemMgr.search(ITEM_RED9));
         break;
     }
     case 2: {
         type = changeCase(this, 2);
         ITEM_LIST list[] = {
-            { 0x2D, 1 }, { 0x2F, 1 }, { 0x30, 1 }, { 0x27, 1 }, { 0x29, 1 }, { 0x23, 1 },
-            { 0x05, 1 }, { 0x05, 1 }, { 0x18, 10 }, { 0x07, 10 }, { 0x20, 100 }, { 0x04, 50 },
-            { 0x00, 10 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
-            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 },
-            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+            { ITEM_STRIKER, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_TMP, 1 }, { ITEM_BLACKTAIL, 1 },
+            { ITEM_BROKEN_BUTTERFLY, 1 }, { ITEM_HANDGUN, 1 }, { ITEM_FIRST_AID_SPRAY, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_RIFLE_AMMO, 10 },
+            { ITEM_TMP_AMMO, 100 }, { ITEM_HANDGUN_AMMO, 50 }, { ITEM_MAGNUM_AMMO, 10 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        arm(ItemMgr.search(0x23));
+        arm(ItemMgr.search(ITEM_HANDGUN));
         break;
     }
     case 3: {
         type = changeCase(this, 1);
         ITEM_LIST list[] = {
-            { 0x23, 1 }, { 0x03, 1 }, { 0x05, 1 }, { 0x2A, 1 }, { 0x21, 1 }, { 0x25, 1 },
-            { 0x27, 1 }, { 0x29, 1 }, { 0x37, 1 }, { 0x04, 50 }, { 0x00, 10 }, { 0x1A, 10 },
+            { ITEM_HANDGUN, 1 }, { ITEM_MATILDA, 1 }, { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_KILLER7, 1 },
+            { ITEM_PUNISHER, 1 }, { ITEM_RED9, 1 }, { ITEM_BLACKTAIL, 1 }, { ITEM_BROKEN_BUTTERFLY, 1 },
+            { ITEM_HANDCANNON, 1 }, { ITEM_HANDGUN_AMMO, 50 }, { ITEM_MAGNUM_AMMO, 10 },
+            { ITEM_HANDCANNON_AMMO, 10 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        arm(ItemMgr.search(0x23));
+        arm(ItemMgr.search(ITEM_HANDGUN));
         break;
     }
     case 4: {
         type = changeCase(this, 3);
         ITEM_LIST list[] = {
-            { 0x30, 1 }, { 0x34, 1 }, { 0x2C, 1 }, { 0x2D, 1 }, { 0x94, 1 }, { 0x2E, 1 },
-            { 0x2F, 1 }, { 0x20, 100 }, { 0x18, 10 }, { 0x07, 10 },
+            { ITEM_TMP, 1 }, { ITEM_CHICAGO_TYPEWRITER, 1 }, { ITEM_SHOTGUN, 1 }, { ITEM_STRIKER, 1 },
+            { ITEM_RIOT_GUN, 1 }, { ITEM_RIFLE, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_RIFLE_AMMO, 10 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        arm(ItemMgr.search(0x30));
+        arm(ItemMgr.search(ITEM_TMP));
         break;
     }
     case 5: {
         type = changeCase(this, 3);
         ITEM_LIST list[] = {
-            { 0x36, 1 }, { 0x17, 1 }, { 0x35, 1 }, { 0x6D, 1 }, { 0x41, 1 }, { 0xAA, 1 },
-            { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 }, { 0x46, 5 },
-            { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 },
-            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
-            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
+            { ITEM_MINE_THROWER, 1 }, { ITEM_ROCKET_LAUNCHER_SPECIAL, 1 }, { ITEM_ROCKET_LAUNCHER, 1 },
+            { ITEM_INFINITE_LAUNCHER, 1 }, { ITEM_PRL_412, 1 }, { ITEM_PARTS_MINE_SCOPE, 1 }, { ITEM_MINE_DARTS, 5 },
+            { ITEM_MINE_DARTS, 5 }, { ITEM_MINE_DARTS, 5 }, { ITEM_MINE_DARTS, 5 }, { ITEM_MINE_DARTS, 5 },
+            { ITEM_MINE_DARTS, 5 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_CHICKEN_EGG, 1 },
+            { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x36);
+        p = search(ITEM_MINE_THROWER);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
-        p->bullet_num = WeaponId2ChargeNum(0x36, p->chargeLevel());
-        search(0xAA)->weapon_no = searchAt(p);
-        search(0xAA)->attached = 1;
-        arm(ItemMgr.search(0x36));
+        p->bullet_num = WeaponId2ChargeNum(ITEM_MINE_THROWER, p->chargeLevel());
+        search(ITEM_PARTS_MINE_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_MINE_SCOPE)->attached = 1;
+        arm(ItemMgr.search(ITEM_MINE_THROWER));
         break;
     }
     case 6: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 },
-            { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 },
-            { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 },
-            { 0x07, 10 }, { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 },
-            { 0x00, 10 }, { 0x04, 50 }, { 0x18, 15 }, { 0x20, 100 }, { 0x07, 10 }, { 0x00, 10 },
+            { ITEM_HANDGUN_AMMO, 50 }, { ITEM_SHOTGUN_SHELLS, 15 }, { ITEM_TMP_AMMO, 100 }, { ITEM_RIFLE_AMMO, 10 },
+            { ITEM_MAGNUM_AMMO, 10 }, { ITEM_HANDGUN_AMMO, 50 }, { ITEM_SHOTGUN_SHELLS, 15 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_RIFLE_AMMO, 10 }, { ITEM_MAGNUM_AMMO, 10 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_SHOTGUN_SHELLS, 15 }, { ITEM_TMP_AMMO, 100 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_MAGNUM_AMMO, 10 },
+            { ITEM_HANDGUN_AMMO, 50 }, { ITEM_SHOTGUN_SHELLS, 15 }, { ITEM_TMP_AMMO, 100 }, { ITEM_RIFLE_AMMO, 10 },
+            { ITEM_MAGNUM_AMMO, 10 }, { ITEM_HANDGUN_AMMO, 50 }, { ITEM_SHOTGUN_SHELLS, 15 }, { ITEM_TMP_AMMO, 100 },
+            { ITEM_RIFLE_AMMO, 10 }, { ITEM_MAGNUM_AMMO, 10 }, { ITEM_HANDGUN_AMMO, 50 },
+            { ITEM_SHOTGUN_SHELLS, 15 }, { ITEM_TMP_AMMO, 100 }, { ITEM_RIFLE_AMMO, 10 }, { ITEM_MAGNUM_AMMO, 10 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
@@ -1034,11 +1153,15 @@ int cItemMgr::set_debug(int no)
     case 7: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x05, 1 }, { 0x15, 1 }, { 0xA8, 1 }, { 0x16, 1 }, { 0x14, 1 }, { 0x13, 1 },
-            { 0x12, 1 }, { 0x1C, 1 }, { 0x19, 1 }, { 0x06, 1 }, { 0x05, 1 }, { 0x15, 1 },
-            { 0xA8, 1 }, { 0x16, 1 }, { 0x14, 1 }, { 0x13, 1 }, { 0x12, 1 }, { 0x1C, 1 },
-            { 0x19, 1 }, { 0x06, 1 }, { 0x05, 1 }, { 0x15, 1 }, { 0xA8, 1 }, { 0x16, 1 },
-            { 0x14, 1 }, { 0x13, 1 }, { 0x12, 1 }, { 0x1C, 1 }, { 0x19, 1 }, { 0x06, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_RY, 1 },
+            { ITEM_MIXED_HERBS_GY, 1 }, { ITEM_MIXED_HERBS_GR, 1 }, { ITEM_GREEN_HERB_X3, 1 },
+            { ITEM_GREEN_HERB_X2, 1 }, { ITEM_YELLOW_HERB, 1 }, { ITEM_RED_HERB, 1 }, { ITEM_GREEN_HERB, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_RY, 1 },
+            { ITEM_MIXED_HERBS_GY, 1 }, { ITEM_MIXED_HERBS_GR, 1 }, { ITEM_GREEN_HERB_X3, 1 },
+            { ITEM_GREEN_HERB_X2, 1 }, { ITEM_YELLOW_HERB, 1 }, { ITEM_RED_HERB, 1 }, { ITEM_GREEN_HERB, 1 },
+            { ITEM_FIRST_AID_SPRAY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_RY, 1 },
+            { ITEM_MIXED_HERBS_GY, 1 }, { ITEM_MIXED_HERBS_GR, 1 }, { ITEM_GREEN_HERB_X3, 1 },
+            { ITEM_GREEN_HERB_X2, 1 }, { ITEM_YELLOW_HERB, 1 }, { ITEM_RED_HERB, 1 }, { ITEM_GREEN_HERB, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
@@ -1050,11 +1173,16 @@ int cItemMgr::set_debug(int no)
     case 8: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 },
-            { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x01, 1 }, { 0x02, 1 }, { 0x02, 1 },
-            { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 }, { 0x02, 1 },
-            { 0x02, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
-            { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 }, { 0x0E, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_HAND_GRENADE, 1 }, { ITEM_HAND_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_INCENDIARY_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 },
+            { ITEM_FLASH_GRENADE, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
@@ -1066,16 +1194,25 @@ int cItemMgr::set_debug(int no)
     case 9: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
-            { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
-            { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 }, { 0x08, 1 },
-            { 0x08, 1 }, { 0x08, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 },
-            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 },
-            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 },
-            { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x09, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
-            { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
-            { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
-            { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 }, { 0x0A, 1 },
+            { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 },
+            { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 },
+            { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 },
+            { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 },
+            { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_BROWN_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_GOLD_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
@@ -1087,8 +1224,9 @@ int cItemMgr::set_debug(int no)
     case 10: {
         type = changeCase(this, 0);
         ITEM_LIST list[] = {
-            { 0x97, 1 }, { 0x97, 1 }, { 0x97, 1 }, { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 },
-            { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 }, { 0x95, 1 },
+            { ITEM_BLACK_BASS_L, 1 }, { ITEM_BLACK_BASS_L, 1 }, { ITEM_BLACK_BASS_L, 1 }, { ITEM_BLACK_BASS, 1 },
+            { ITEM_BLACK_BASS, 1 }, { ITEM_BLACK_BASS, 1 }, { ITEM_BLACK_BASS, 1 }, { ITEM_BLACK_BASS, 1 },
+            { ITEM_BLACK_BASS, 1 }, { ITEM_BLACK_BASS, 1 }, { ITEM_BLACK_BASS, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
@@ -1100,43 +1238,48 @@ int cItemMgr::set_debug(int no)
     case 11: {
         type = changeCase(this, 3);
         ITEM_LIST list[] = {
-            { 0x27, 1 }, { 0x30, 1 }, { 0x2F, 1 }, { 0x47, 1 }, { 0x53, 1 }, { 0x10, 1 },
-            { 0x04, 30 }, { 0x20, 50 }, { 0x07, 5 }, { 0x18, 10 }, { 0x18, 10 }, { 0x18, 10 },
-            { 0x08, 1 }, { 0x01, 1 }, { 0x02, 1 }, { 0x0E, 1 }, { 0x05, 1 }, { 0x15, 1 },
-            { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x45, 1 },
-            { 0x11, 10 }, { 0x09, 1 }, { 0x0A, 1 }, { 0x15, 1 }, { 0x15, 1 }, { 0x15, 1 },
+            { ITEM_BLACKTAIL, 1 }, { ITEM_TMP, 1 }, { ITEM_RIFLE_SEMI_AUTO, 1 }, { ITEM_SHOTGUN_ADA, 1 },
+            { ITEM_CHICAGO_TYPEWRITER_ADA, 1 }, { ITEM_BOWGUN, 1 }, { ITEM_HANDGUN_AMMO, 30 }, { ITEM_TMP_AMMO, 50 },
+            { ITEM_RIFLE_AMMO, 5 }, { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_SHOTGUN_SHELLS, 10 },
+            { ITEM_SHOTGUN_SHELLS, 10 }, { ITEM_CHICKEN_EGG, 1 }, { ITEM_HAND_GRENADE, 1 },
+            { ITEM_INCENDIARY_GRENADE, 1 }, { ITEM_FLASH_GRENADE, 1 }, { ITEM_FIRST_AID_SPRAY, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
+            { ITEM_PARTS_SEMI_AUTO_SCOPE, 1 }, { ITEM_BOWGUN_BOLTS, 10 }, { ITEM_BROWN_CHICKEN_EGG, 1 },
+            { ITEM_GOLD_CHICKEN_EGG, 1 }, { ITEM_MIXED_HERBS_GRY, 1 }, { ITEM_MIXED_HERBS_GRY, 1 },
+            { ITEM_MIXED_HERBS_GRY, 1 },
         };
         int num = sizeof(list) / sizeof(list[0]);
         for (int i = 0; i < num; i++) {
             PutInCase(list[i].id, list[i].num, type);
         }
-        p = search(0x27);
+        p = search(ITEM_BLACKTAIL);
         p->setPowerLevel(3);
         p->setSpeedLevel(3);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x30);
+        p = search(ITEM_TMP);
         p->setPowerLevel(6);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(3);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        p = search(0x2F);
+        p = search(ITEM_RIFLE_SEMI_AUTO);
         p->setPowerLevel(6);
         p->setSpeedLevel(1);
         p->setReloadLevel(2);
         p->setChargeLevel(2);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        search(0x45)->weapon_no = searchAt(p);
-        search(0x45)->attached = 1;
-        p = search(0x47);
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->weapon_no = searchAt(p);
+        search(ITEM_PARTS_SEMI_AUTO_SCOPE)->attached = 1;
+        p = search(ITEM_SHOTGUN_ADA);
         p->setPowerLevel(3);
         p->setSpeedLevel(1);
         p->setReloadLevel(1);
         p->setChargeLevel(4);
         p->bullet_num = WeaponId2ChargeNum(p->id, p->chargeLevel());
-        arm(search(0x27));
+        arm(search(ITEM_BLACKTAIL));
         break;
     }
     }
@@ -1234,8 +1377,8 @@ void cItemMgr::gameInit()
     if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && !SYS_CK(SYSTEM_FLAG_13)) {
         set_game(0);
         pG->money = pG->other_money = 0;
-        get(0xAC, 1);
-        get(0xAD, 1);
+        get(ITEM_FILE_PLAYING_MANUAL_1, 1);
+        get(ITEM_FILE_INFO_ON_ASHLEY, 1);
         if (pG->pl_type == 1) {
             chara = 1;
             arm(NULL);
@@ -1290,33 +1433,39 @@ int cItemMgr::init()
 void itemInfo(u16 id, ITEM_INFO* info)
 {
     switch (id) {
-    case 0x03: case 0x10: case 0x21: case 0x23: case 0x24: case 0x25:
-    case 0x26: case 0x27: case 0x28: case 0x29: case 0x2A: case 0x2C:
-    case 0x2D: case 0x2E: case 0x2F: case 0x30: case 0x32: case 0x34:
-    case 0x36: case 0x37: case 0x3E: case 0x40: case 0x41: case 0x47:
-    case 0x51: case 0x52: case 0x53: case 0x6B: case 0x6C: case 0x94:
-    case 0x99: case 0xAB:
+    case ITEM_MATILDA: case ITEM_BOWGUN: case ITEM_PUNISHER: case ITEM_HANDGUN: case ITEM_HANDGUN_SILENCER:
+    case ITEM_RED9:
+    case ITEM_RED9_STOCK: case ITEM_BLACKTAIL: case ITEM_PRL_412_WITH_PARTS: case ITEM_BROKEN_BUTTERFLY:
+    case ITEM_KILLER7: case ITEM_SHOTGUN:
+    case ITEM_STRIKER: case ITEM_RIFLE: case ITEM_RIFLE_SEMI_AUTO: case ITEM_TMP: case ITEM_TMP_STOCK:
+    case ITEM_CHICAGO_TYPEWRITER:
+    case ITEM_MINE_THROWER: case ITEM_HANDCANNON: case ITEM_CUSTOM_TMP: case ITEM_PUNISHER_FREE: case ITEM_PRL_412:
+    case ITEM_SHOTGUN_ADA:
+    case ITEM_RIFLE_SEMI_AUTO_INFRARED: case ITEM_KRAUSERS_BOW: case ITEM_CHICAGO_TYPEWRITER_ADA:
+    case ITEM_RIFLE_SCOPE: case ITEM_RIFLE_SEMI_AUTO_SCOPE: case ITEM_RIOT_GUN:
+    case ITEM_RIFLE_INFRARED: case ITEM_MINE_THROWER_SCOPE:
         info->type = ITEM_TYPE_WEAPON;
         info->num = 0;
         info->num_max = 0;
         break;
-    case 0x01: case 0x02: case 0x0E: case 0x17: case 0x35: case 0x38:
-    case 0x6D:
+    case ITEM_HAND_GRENADE: case ITEM_INCENDIARY_GRENADE: case ITEM_FLASH_GRENADE: case ITEM_ROCKET_LAUNCHER_SPECIAL:
+    case ITEM_ROCKET_LAUNCHER: case ITEM_COMBAT_KNIFE:
+    case ITEM_INFINITE_LAUNCHER:
         info->type = ITEM_TYPE_GRENADE;
         info->num = 1;
         info->num_max = 1;
         break;
-    case 0x04:
+    case ITEM_HANDGUN_AMMO:
         info->type = ITEM_TYPE_BULLET;
         info->num = 10;
         info->num_max = 50;
         break;
-    case 0x00:
+    case ITEM_MAGNUM_AMMO:
         info->type = ITEM_TYPE_BULLET;
         info->num = 5;
         info->num_max = 10;
         break;
-    case 0x18:
+    case ITEM_SHOTGUN_SHELLS:
         info->type = ITEM_TYPE_BULLET;
         info->num = 10;
         if (pG->level < 4) {
@@ -1325,7 +1474,7 @@ void itemInfo(u16 id, ITEM_INFO* info)
             info->num_max = 15;
         }
         break;
-    case 0x07:
+    case ITEM_RIFLE_AMMO:
         info->type = ITEM_TYPE_BULLET;
         info->num = 5;
         if (pG->level < 4) {
@@ -1334,17 +1483,17 @@ void itemInfo(u16 id, ITEM_INFO* info)
             info->num_max = 10;
         }
         break;
-    case 0x20: case 0x6A:
+    case ITEM_TMP_AMMO: case ITEM_CHICAGO_TYPEWRITER_AMMO:
         info->type = ITEM_TYPE_BULLET;
         info->num = 50;
         info->num_max = 100;
         break;
-    case 0x1A:
+    case ITEM_HANDCANNON_AMMO:
         info->type = ITEM_TYPE_BULLET;
         info->num = 10;
         info->num_max = 10;
         break;
-    case 0x46:
+    case ITEM_MINE_DARTS:
         info->type = ITEM_TYPE_BULLET;
         info->num = 1;
         if (pG->level < 4) {
@@ -1353,115 +1502,142 @@ void itemInfo(u16 id, ITEM_INFO* info)
             info->num_max = 5;
         }
         break;
-    case 0x72:
+    case ITEM_ARROWS:
         info->type = ITEM_TYPE_BULLET;
         info->num = 5;
         info->num_max = 20;
         break;
-    case 0x11:
+    case ITEM_BOWGUN_BOLTS:
         info->type = ITEM_TYPE_BULLET;
         info->num = 5;
         info->num_max = 20;
         break;
-    case 0x22: case 0x3F: case 0x42: case 0x43: case 0x44: case 0x45:
-    case 0xAA: case 0xC5:
+    case ITEM_PARTS_PRL_412: case ITEM_PARTS_HANDGUN_SILENCER: case ITEM_PARTS_RED9_STOCK: case ITEM_PARTS_TMP_STOCK:
+    case ITEM_PARTS_RIFLE_SCOPE: case ITEM_PARTS_SEMI_AUTO_SCOPE:
+    case ITEM_PARTS_MINE_SCOPE: case ITEM_PARTS_INFRARED_SCOPE:
         info->type = ITEM_TYPE_PARTS;
         info->num = 0;
         info->num_max = 0;
         break;
-    case 0x05: case 0x08: case 0x09: case 0x0A:
+    case ITEM_FIRST_AID_SPRAY: case ITEM_CHICKEN_EGG: case ITEM_BROWN_CHICKEN_EGG: case ITEM_GOLD_CHICKEN_EGG:
         info->type = ITEM_TYPE_RECOVER;
         info->num = 1;
         info->num_max = 1;
         break;
-    case 0x06: case 0x12: case 0x13: case 0x14: case 0x15: case 0x16:
-    case 0x19: case 0x1C: case 0x95: case 0x97: case 0xA8:
+    case ITEM_GREEN_HERB: case ITEM_GREEN_HERB_X2: case ITEM_GREEN_HERB_X3: case ITEM_MIXED_HERBS_GR:
+    case ITEM_MIXED_HERBS_GRY: case ITEM_MIXED_HERBS_GY:
+    case ITEM_RED_HERB: case ITEM_YELLOW_HERB: case ITEM_BLACK_BASS: case ITEM_BLACK_BASS_L:
+    case ITEM_MIXED_HERBS_RY:
         info->type = ITEM_TYPE_RECOVER;
         info->num = 1;
         info->num_max = 1;
         break;
-    case 0x56: case 0x57: case 0x5F: case 0x60: case 0x61: case 0x77:
-    case 0xA1: case 0xB9: case 0xBA: case 0xBB: case 0xC7: case 0xC8:
-    case 0xC9: case 0xD2: case 0xD3: case 0xD4:
-        info->type = ITEM_TYPE_12;
+    case ITEM_VELVET_BLUE: case ITEM_SPINEL: case ITEM_GREEN_CATSEYE: case ITEM_RED_CATSEYE:
+    case ITEM_YELLOW_CATSEYE: case ITEM_RUBY:
+    case ITEM_EMERALD: case ITEM_GREEN_EYE: case ITEM_RED_EYE: case ITEM_BLUE_EYE: case ITEM_GREEN_GEM:
+    case ITEM_RED_GEM:
+    case ITEM_PURPLE_GEM: case ITEM_GREEN_STONE_OF_JUDGMENT: case ITEM_RED_STONE_OF_FAITH:
+    case ITEM_BLUE_STONE_OF_TREASON:
+        info->type = ITEM_TYPE_JEWEL;
         info->num = 1;
         info->num_max = 999;
         break;
-    case 0x58: case 0x59: case 0x5A: case 0x5B: case 0x5C: case 0x5D:
-    case 0x5E: case 0x62: case 0x63: case 0x64: case 0x65: case 0x66:
-    case 0x67: case 0x68: case 0x70: case 0x89: case 0x8A: case 0x8F:
-    case 0x90: case 0x91: case 0x93: case 0x96: case 0x98: case 0x9A:
-    case 0x9B: case 0x9C: case 0x9D: case 0x9E: case 0x9F: case 0xB8:
-    case 0xBC: case 0xBD: case 0xBE: case 0xBF: case 0xC0: case 0xC1:
-    case 0xC2: case 0xC6: case 0xCA: case 0xCB: case 0xCC: case 0xCD:
-    case 0xCE: case 0xCF: case 0xD0: case 0xD1: case 0xD5: case 0xD6:
-    case 0xD7: case 0xD8: case 0xD9: case 0xDA: case 0xDB:
+    case ITEM_PEARL_PENDANT: case ITEM_BRASS_POCKET_WATCH: case ITEM_ELEGANT_HEADDRESS: case ITEM_ANTIQUE_PIPE:
+    case ITEM_GOLD_BANGLE_PEARLS: case ITEM_AMBER_RING:
+    case ITEM_BEERSTEIN: case ITEM_BEERSTEIN_G: case ITEM_BEERSTEIN_R: case ITEM_BEERSTEIN_Y: case ITEM_BEERSTEIN_GR:
+    case ITEM_BEERSTEIN_GY:
+    case ITEM_BEERSTEIN_RY: case ITEM_BEERSTEIN_GRY: case ITEM_STAFF_OF_ROYALTY: case ITEM_DIRTY_PEARL_PENDANT:
+    case ITEM_DIRTY_BRASS_POCKET_WATCH: case ITEM_GOLD_BANGLE:
+    case ITEM_ELEGANT_PERFUME_BOTTLE: case ITEM_MIRROR_PEARLS_RUBIES: case ITEM_ELEGANT_CHESSBOARD:
+    case ITEM_HOURGLASS_GOLD_DECOR: case ITEM_ILLUMINADOS_PENDANT: case ITEM_CROWN:
+    case ITEM_CROWN_JEWEL: case ITEM_ROYAL_INSIGNIA: case ITEM_CROWN_WITH_JEWELS: case ITEM_CROWN_WITH_INSIGNIA:
+    case ITEM_SALAZAR_FAMILY_CROWN: case ITEM_BUTTERFLY_LAMP:
+    case ITEM_BUTTERFLY_LAMP_G: case ITEM_BUTTERFLY_LAMP_R: case ITEM_BUTTERFLY_LAMP_B: case ITEM_BUTTERFLY_LAMP_GR:
+    case ITEM_BUTTERFLY_LAMP_GB: case ITEM_BUTTERFLY_LAMP_RB:
+    case ITEM_BUTTERFLY_LAMP_RGB: case ITEM_ELEGANT_MASK: case ITEM_ELEGANT_MASK_G: case ITEM_ELEGANT_MASK_R:
+    case ITEM_ELEGANT_MASK_P: case ITEM_ELEGANT_MASK_GR:
+    case ITEM_ELEGANT_MASK_GP: case ITEM_ELEGANT_MASK_RP: case ITEM_ELEGANT_MASK_RGP: case ITEM_GOLDEN_LYNX:
+    case ITEM_GOLDEN_LYNX_G: case ITEM_GOLDEN_LYNX_R:
+    case ITEM_GOLDEN_LYNX_B: case ITEM_GOLDEN_LYNX_GR: case ITEM_GOLDEN_LYNX_GB: case ITEM_GOLDEN_LYNX_RB:
+    case ITEM_GOLDEN_LYNX_GRB:
         info->type = ITEM_TYPE_TREASURE;
         info->num = 1;
         info->num_max = 999;
         break;
-    case 0xA2:
+    case ITEM_BOTTLE_CAPS:
         info->type = ITEM_TYPE_TREASURE;
         info->num = 1;
         info->num_max = 1;
         break;
-    case 0x78:
-        info->type = ITEM_TYPE_8;
+    case ITEM_TREASURE_BOX_S:
+        info->type = ITEM_TYPE_MONEY;
         info->num = 30;
         info->num_max = 999;
         break;
-    case 0x79:
-        info->type = ITEM_TYPE_8;
+    case ITEM_TREASURE_BOX_L:
+        info->type = ITEM_TYPE_MONEY;
         info->num = 30;
         info->num_max = 999;
         break;
-    case 0x71:
-        info->type = ITEM_TYPE_8;
+    case ITEM_GOLD_BARS:
+        info->type = ITEM_TYPE_MONEY;
         info->num = 5;
         info->num_max = 999;
         break;
-    case 0x73:
-        info->type = ITEM_TYPE_8;
+    case ITEM_BONUS_TIME:
+        info->type = ITEM_TYPE_MONEY;
         info->num = 30;
         info->num_max = 999;
         break;
-    case 0x75:
-        info->type = ITEM_TYPE_8;
+    case ITEM_BONUS_POINTS:
+        info->type = ITEM_TYPE_MONEY;
         info->num = 30;
         info->num_max = 999;
         break;
-    case 0x48: case 0x49: case 0x4A: case 0x4B: case 0x4C: case 0x4D:
-    case 0x4E: case 0x4F: case 0x50: case 0xAC: case 0xAD: case 0xAE:
-    case 0xAF: case 0xB0: case 0xB1: case 0xB2: case 0xB3: case 0xB4:
-    case 0xB5: case 0xB6: case 0xB7: case 0xF4: case 0xF5: case 0xF6:
-    case 0xF7: case 0xF8: case 0xF9: case 0xFA: case 0xFB: case 0xFC:
-    case 0xFD: case 0x106: case 0x107: case 0x108: case 0x109: case 0x10A:
+    case ITEM_FILE_CAPTURE_LUIS_SERA: case ITEM_FILE_TARGET_PRACTICE: case ITEM_FILE_LUIS_MEMO:
+    case ITEM_FILE_CASTELLAN_MEMO: case ITEM_FILE_FEMALE_INTRUDER: case ITEM_FILE_BUTLERS_MEMO:
+    case ITEM_FILE_SAMPLE_RETRIEVED: case ITEM_FILE_RITUAL_PREPARATION: case ITEM_FILE_LUIS_MEMO_2:
+    case ITEM_FILE_PLAYING_MANUAL_1: case ITEM_FILE_INFO_ON_ASHLEY: case ITEM_FILE_PLAYING_MANUAL_2:
+    case ITEM_FILE_ALERT_ORDER: case ITEM_FILE_BLUE_MEDALLIONS: case ITEM_FILE_CHIEFS_NOTE:
+    case ITEM_FILE_CLOSURE_OF_THE_CHURCH: case ITEM_FILE_ANONYMOUS_LETTER: case ITEM_FILE_PLAYING_MANUAL_3:
+    case ITEM_FILE_SERA_AND_THE_3RD_PARTY: case ITEM_FILE_TWO_ROUTES: case ITEM_FILE_VILLAGES_LAST_DEFENSE:
+    case ITEM_FILE_LETTER_FROM_ADA: case ITEM_FILE_LUIS_MEMO_3: case ITEM_FILE_PAPER_AIRPLANE:
+    case ITEM_FILE_OUR_PLAN: case ITEM_FILE_LUIS_MEMO_4: case ITEM_FILE_KRAUSERS_NOTE: case ITEM_FILE_LUIS_MEMO_5:
+    case ITEM_FILE_OUR_MISSION: case ITEM_FILE_FC:
+    case ITEM_FILE_FD: case ITEM_FILE_MISSION_DIRECTIVES_1: case ITEM_FILE_MISSION_DIRECTIVES_2:
+    case ITEM_FILE_MISSION_DIRECTIVES_3: case ITEM_FILE_MISSION_DIRECTIVES_4: case ITEM_FILE_MISSION_DIRECTIVES_5:
         info->type = ITEM_TYPE_FILE;
         info->num = 1;
         info->num_max = 1;
         break;
-    case 0x54: case 0x55: case 0x7C: case 0x7D: case 0x7E: case 0x7F:
-    case 0xA9: case 0xFE: case 0x10B: case 0x10C: case 0x10D: case 0x10E:
-    case 0x10F:
-        info->type = ITEM_TYPE_11;
+    case ITEM_TREASURE_MAP_CASTLE: case ITEM_TREASURE_MAP_ISLAND: case ITEM_ATTACHE_CASE_S: case ITEM_ATTACHE_CASE_M:
+    case ITEM_ATTACHE_CASE_L: case ITEM_ATTACHE_CASE_XL:
+    case ITEM_TREASURE_MAP_VILLAGE: case ITEM_TACTICAL_VEST: case ITEM_TREASURE_MAP_MISSION_1:
+    case ITEM_TREASURE_MAP_MISSION_2: case ITEM_TREASURE_MAP_MISSION_3: case ITEM_TREASURE_MAP_MISSION_4:
+    case ITEM_TREASURE_MAP_MISSION_5:
+        info->type = ITEM_TYPE_OUTFIT;
         info->num = 1;
         info->num_max = 1;
         break;
-    case 0xDC: case 0xDD: case 0xDE: case 0xDF: case 0xE0: case 0xE1:
-    case 0xE2: case 0xE3: case 0xE4: case 0xE5: case 0xE6: case 0xE7:
-    case 0xE8: case 0xE9: case 0xEA: case 0xEB: case 0xEC: case 0xED:
-    case 0xEE: case 0xEF: case 0xF0: case 0xF1: case 0xF2: case 0xF3:
-        info->type = ITEM_TYPE_13;
+    case ITEM_CAP_LEON_ROCKET_LAUNCHER: case ITEM_CAP_LEON_SHOTGUN: case ITEM_CAP_LEON_HANDGUN:
+    case ITEM_CAP_ASHLEY_GRAHAM: case ITEM_CAP_LUIS_SERA: case ITEM_CAP_DON_JOSE:
+    case ITEM_CAP_DON_DIEGO: case ITEM_CAP_DON_ESTEBAN: case ITEM_CAP_DON_MANUEL: case ITEM_CAP_DR_SALVADOR:
+    case ITEM_CAP_MERCHANT: case ITEM_CAP_ZEALOT_SCYTHE:
+    case ITEM_CAP_ZEALOT_SHIELD: case ITEM_CAP_ZEALOT_BOWGUN: case ITEM_CAP_LEADER_ZEALOT:
+    case ITEM_CAP_SOLDIER_DYNAMITE: case ITEM_CAP_SOLDIER_STUN_ROD: case ITEM_CAP_SOLDIER_HAMMER:
+    case ITEM_CAP_ISABEL: case ITEM_CAP_MARIA: case ITEM_CAP_ADA_WONG: case ITEM_CAP_BELLA_SISTERS:
+    case ITEM_CAP_DON_PEDRO: case ITEM_CAP_JJ:
+        info->type = ITEM_TYPE_CAP;
         info->num = 1;
         info->num_max = 1;
         break;
-    case 0x0C:
-        info->type = ITEM_TYPE_14;
+    case ITEM_PLAGA_SAMPLE:
+        info->type = ITEM_TYPE_SAMPLE;
         info->num = 1;
         info->num_max = 1;
         break;
     default:
-        info->type = ITEM_TYPE_7;
+        info->type = ITEM_TYPE_KEY;
         info->num = 1;
         info->num_max = 1;
         break;
@@ -1482,7 +1658,7 @@ void cItemMgr::construct(cItem* p, u16 id)
     p->chara = chara;
     if (itemType(id) == ITEM_TYPE_WEAPON) {
         switch (id) {
-        case 0x40:
+        case ITEM_PUNISHER_FREE:
             p->id = 0x21;
             if (SCF_CK(SCENARIO_FLAG_30)) {
                 p->power_level = 1;
@@ -1493,7 +1669,7 @@ void cItemMgr::construct(cItem* p, u16 id)
             p->reload_level = 0;
             p->charge_level = 0;
             break;
-        case 0x34:
+        case ITEM_CHICAGO_TYPEWRITER:
             p->level = 0x6006;
             break;
         default:
@@ -1502,19 +1678,19 @@ void cItemMgr::construct(cItem* p, u16 id)
         }
         if (SYS_CK(SYSTEM_FLAG_13)) {
             switch (id) {
-            case 0x30:
+            case ITEM_TMP:
                 no = 1;
                 break;
-            case 0x2F:
+            case ITEM_RIFLE_SEMI_AUTO:
                 no = 2;
                 break;
-            case 0x47:
+            case ITEM_SHOTGUN_ADA:
                 no = 3;
                 break;
-            case 0x53:
+            case ITEM_CHICAGO_TYPEWRITER_ADA:
                 no = 5;
                 break;
-            case 0x27:
+            case ITEM_BLACKTAIL:
                 no = 6;
                 break;
             default:
@@ -1594,11 +1770,11 @@ int cItemMgr::makeItemList(u8* list, u32 all, s8& num, s8& treasure_num)
             if (p->isOwner(chara)) {
                 switch (itemType(p->id)) {
                 case ITEM_TYPE_TREASURE:
-                case ITEM_TYPE_12:
+                case ITEM_TYPE_JEWEL:
                     treasure_num++;
                     break;
                 case ITEM_TYPE_0:
-                case ITEM_TYPE_7:
+                case ITEM_TYPE_KEY:
                     list[num] = i;
                     num++;
                     break;
@@ -1624,7 +1800,7 @@ int cItemMgr::makeItemList(u8* list, u32 all, s8& num, s8& treasure_num)
             if (p->isOwner(chara)) {
                 switch (itemType(p->id)) {
                 case ITEM_TYPE_TREASURE:
-                case ITEM_TYPE_12:
+                case ITEM_TYPE_JEWEL:
                     list[num + no] = i;
                     no++;
                     break;
@@ -1711,27 +1887,27 @@ int cItemMgr::get(u16 id, u16 num)
     cItem* p;
 
     switch (id) {
-    case 0x78:
+    case ITEM_TREASURE_BOX_S:
         if (num == 0) {
             return moneyUp(300);
         }
         return moneyUp(num * 10);
-    case 0x79:
+    case ITEM_TREASURE_BOX_L:
         if (num == 0) {
             return moneyUp(3000);
         }
         return moneyUp(num * 100);
-    case 0x71:
+    case ITEM_GOLD_BARS:
         if (num != 0) {
             return moneyUp(num * 1000);
         }
         return moneyUp(5000);
-    case 0x73:
+    case ITEM_BONUS_TIME:
         add_time = num;
         MercSysSetAddTime(num);
         pG->add_time = add_time;
         return 1;
-    case 0x75:
+    case ITEM_BONUS_POINTS:
         if (num == 0) {
             num = 30;
         }
@@ -1742,8 +1918,8 @@ int cItemMgr::get(u16 id, u16 num)
     switch (itemType(id)) {
     case ITEM_TYPE_TREASURE:
     case ITEM_TYPE_FILE:
-    case ITEM_TYPE_12:
-    case ITEM_TYPE_13:
+    case ITEM_TYPE_JEWEL:
+    case ITEM_TYPE_CAP:
         p = item;
         for (int i = 0; i < item_num; i++, p++) {
             if (p->isOwner(chara) && id == p->id) {
@@ -1752,7 +1928,7 @@ int cItemMgr::get(u16 id, u16 num)
                 }
                 switch (itemType(id)) {
                 case ITEM_TYPE_TREASURE:
-                case ITEM_TYPE_12:
+                case ITEM_TYPE_JEWEL:
                     if (p->num + num <= itemNumMax(p->id)) {
                         p->num += num;
                         return 1;
@@ -1760,7 +1936,7 @@ int cItemMgr::get(u16 id, u16 num)
                     p->num = itemNumMax(p->id);
                     return 1;
                 case ITEM_TYPE_FILE:
-                case ITEM_TYPE_13:
+                case ITEM_TYPE_CAP:
                     return 1;
                 }
             }
@@ -1810,8 +1986,8 @@ int cItemMgr::use(cItem* p)
         return 0;
     }
     switch (p->id) {
-    case 0x15:
-    case 0x16:
+    case ITEM_MIXED_HERBS_GRY:
+    case ITEM_MIXED_HERBS_GY:
         max_up = false;
         up = false;
         num = 0;
@@ -1841,10 +2017,10 @@ int cItemMgr::use(cItem* p)
             }
         }
         switch (p->id) {
-        case 0x16:
+        case ITEM_MIXED_HERBS_GY:
             num = 600;
             break;
-        case 0x15:
+        case ITEM_MIXED_HERBS_GRY:
             num = 2400;
             break;
         }
@@ -1859,70 +2035,70 @@ int cItemMgr::use(cItem* p)
             return 0;
         }
         break;
-    case 0x08:
+    case ITEM_CHICKEN_EGG:
         if (lifeUp(400)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x09:
+    case ITEM_BROWN_CHICKEN_EGG:
         if (lifeUp(800)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x0A:
+    case ITEM_GOLD_CHICKEN_EGG:
         if (lifeUp(2400)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x05:
+    case ITEM_FIRST_AID_SPRAY:
         if (lifeUp(2400)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x95:
+    case ITEM_BLACK_BASS:
         if (lifeUp(900)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x97:
+    case ITEM_BLACK_BASS_L:
         if (lifeUp(2400)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x06:
+    case ITEM_GREEN_HERB:
         if (lifeUp(600)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x12:
+    case ITEM_GREEN_HERB_X2:
         if (lifeUp(1300)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x13:
+    case ITEM_GREEN_HERB_X3:
         if (lifeUp(2400)) {
             p->num--;
         } else {
             return 0;
         }
         break;
-    case 0x14:
+    case ITEM_MIXED_HERBS_GR:
         if (lifeUp(2400)) {
             p->num--;
         } else {
@@ -1933,18 +2109,18 @@ int cItemMgr::use(cItem* p)
         if (Flg_ck(available_flag, p->id)) {
             flagclear();
             use_id = p->id;
-            if (p->id != 0x84 && p->id != 0x92) {
+            if (p->id != ITEM_FREEZER_CARD_KEY && p->id != ITEM_WASTE_DISPOSAL_CARD_KEY) {
                 p->num--;
             }
         } else {
             return 0;
         }
         break;
-    case 0x01:
-    case 0x02:
-    case 0x0E:
-    case 0x17:
-    case 0x35:
+    case ITEM_HAND_GRENADE:
+    case ITEM_INCENDIARY_GRENADE:
+    case ITEM_FLASH_GRENADE:
+    case ITEM_ROCKET_LAUNCHER_SPECIAL:
+    case ITEM_ROCKET_LAUNCHER:
         p->num--;
         break;
     }
@@ -1957,7 +2133,7 @@ int cItemMgr::use(cItem* p)
 void cItemMgr::erase(cItem* p)
 {
     p->flag = 0;
-    if (itemType(p->id) == ITEM_TYPE_WEAPON || p->id == 0x6D) {
+    if (itemType(p->id) == ITEM_TYPE_WEAPON || p->id == ITEM_INFINITE_LAUNCHER) {
         int no = ItemMgr.searchAt(p);
         cItem* parts = item;
 
@@ -2280,7 +2456,7 @@ int cItemMgr::check(u16 id)
 /* The weapon of empty hands. */
 static u16 noWeaponId()
 {
-    return 0x800;
+    return ITEM_NO_WEAPON;
 }
 
 int cItemMgr::arm(cItem* p)
@@ -2327,10 +2503,10 @@ int cItemMgr::reloadable(cItem* p, u32 change)
         return 0;
     }
     id = weaponId(p);
-    if (id == 0x52) {
+    if (id == ITEM_KRAUSERS_BOW) {
         return 0;
     }
-    if (id == 0x10) {
+    if (id == ITEM_BOWGUN) {
         return 0;
     }
     if (WeaponId2ChargeNum(id, p->chargeLevel()) == 0x8000) {
@@ -2339,7 +2515,7 @@ int cItemMgr::reloadable(cItem* p, u32 change)
     if (p->bullet_num < WeaponId2ChargeNum(id, p->chargeLevel())) {
         if (search(WeaponId2BulletId(id, p->bullet_type))) {
             ret = 1;
-        } else if (change && (p->id == 0x36 || p->id == 0xAB)) {
+        } else if (change && (p->id == ITEM_MINE_THROWER || p->id == ITEM_MINE_THROWER_SCOPE)) {
             if (search(WeaponId2BulletId(p->id, p->bulletType() == 0))) {
                 ret = 1;
             }
@@ -2367,7 +2543,7 @@ int cItemMgr::reload(cItem* p, u32 change)
             return 1;
         }
         id = WeaponId2BulletId(id, p->bullet_type);
-        if (change && (p->id == 0x36 || p->id == 0xAB) && ItemMgr.bulletNum() == 0 && ItemMgr.num(id) == 0) {
+        if (change && (p->id == ITEM_MINE_THROWER || p->id == ITEM_MINE_THROWER_SCOPE) && ItemMgr.bulletNum() == 0 && ItemMgr.num(id) == 0) {
             p->bullet_type = p->bulletType() == 0;
             id = WeaponId2BulletId(p->id, p->bullet_type);
             if (p == equip) {
@@ -2411,7 +2587,7 @@ int cItemMgr::trigger()
     case ITEM_TYPE_RECOVER:
         if (equip != NULL && equip->flag && weapon_id == equip->id) {
             ret = trigger(equip);
-            if (equip != NULL && equip->id != 0x6D) {
+            if (equip != NULL && equip->id != ITEM_INFINITE_LAUNCHER) {
                 equip = NULL;
             }
         } else {
@@ -2430,7 +2606,7 @@ int cItemMgr::trigger(cItem* p)
     if (p == NULL) {
         return 0;
     }
-    if (p->id == 0x6D) {
+    if (p->id == ITEM_INFINITE_LAUNCHER) {
         return 1;
     }
     if (WeaponId2ChargeNum(p->id, p->chargeLevel()) == 0x8000) {
@@ -2438,11 +2614,11 @@ int cItemMgr::trigger(cItem* p)
     }
     switch (itemType(p->id)) {
     case ITEM_TYPE_WEAPON:
-        if (p->id == 0x52) {
-            return dump(0x72);
+        if (p->id == ITEM_KRAUSERS_BOW) {
+            return dump(ITEM_ARROWS);
         }
-        if (p->id == 0x10) {
-            return dump(0x11);
+        if (p->id == ITEM_BOWGUN) {
+            return dump(ITEM_BOWGUN_BOLTS);
         }
         if (p->bullet_num != 0) {
             p->bullet_num--;
@@ -2451,7 +2627,7 @@ int cItemMgr::trigger(cItem* p)
         return 0;
     case ITEM_TYPE_GRENADE:
     case ITEM_TYPE_RECOVER:
-        if (p->id == 0x17 || p->id == 0x35) {
+        if (p->id == ITEM_ROCKET_LAUNCHER_SPECIAL || p->id == ITEM_ROCKET_LAUNCHER) {
             ItemMgr.arm(NULL);
         }
         return dump(p);
@@ -2542,7 +2718,7 @@ u16 cItemMgr::bulletNum(u16 id)
     cItem* p = item;
     u16 num = 0;
 
-    if (id == 0x6D) {
+    if (id == ITEM_INFINITE_LAUNCHER) {
         return 1;
     }
     for (int i = 0; i < item_num; i++, p++) {
@@ -2563,15 +2739,15 @@ u16 cItemMgr::bulletNum(cItem* p)
     switch (itemType(p->id)) {
     case ITEM_TYPE_WEAPON:
         switch (p->id) {
-        case 0x52:
-            ret = num(0x72);
+        case ITEM_KRAUSERS_BOW:
+            ret = num(ITEM_ARROWS);
             break;
-        case 0x10:
-            ret = num(0x11);
+        case ITEM_BOWGUN:
+            ret = num(ITEM_BOWGUN_BOLTS);
             break;
-        case 0x34:
-        case 0x37:
-        case 0x53:
+        case ITEM_CHICAGO_TYPEWRITER:
+        case ITEM_HANDCANNON:
+        case ITEM_CHICAGO_TYPEWRITER_ADA:
             if (WeaponId2ChargeNum(p->id, p->chargeLevel()) == 0x8000) {
                 ret = 1;
                 break;
@@ -2583,9 +2759,9 @@ u16 cItemMgr::bulletNum(cItem* p)
         break;
     case ITEM_TYPE_RECOVER:
         switch (p->id) {
-        case 8:
-        case 9:
-        case 10:
+        case ITEM_CHICKEN_EGG:
+        case ITEM_BROWN_CHICKEN_EGG:
+        case ITEM_GOLD_CHICKEN_EGG:
             ret = p->num;
             break;
         default:
@@ -2773,7 +2949,7 @@ int cItemMgr::takeOver()
                 break;
             }
             case ITEM_TYPE_TREASURE:
-            case ITEM_TYPE_12: {
+            case ITEM_TYPE_JEWEL: {
                 cItem* own = ItemMgr.search(p->id);
 
                 if (own != NULL) {

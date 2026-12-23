@@ -2,6 +2,7 @@
 #define ITEM_H
 
 #include "global_data.h"
+#include "item_id.h"
 #include "types.h"
 
 enum ITEM_CHAR_TYPE { ITEM_CHAR_TYPE_0 };
@@ -15,14 +16,14 @@ enum ITEM_TYPE {
     ITEM_TYPE_4,
     ITEM_TYPE_TREASURE,
     ITEM_TYPE_RECOVER,
-    ITEM_TYPE_7,
-    ITEM_TYPE_8,
+    ITEM_TYPE_KEY,                   /* and everything else that itemInfo does not know */
+    ITEM_TYPE_MONEY,
     ITEM_TYPE_PARTS,
     ITEM_TYPE_FILE,
-    ITEM_TYPE_11,
-    ITEM_TYPE_12,
-    ITEM_TYPE_13,
-    ITEM_TYPE_14
+    ITEM_TYPE_OUTFIT,                /* maps, attache cases, the vest */
+    ITEM_TYPE_JEWEL,                 /* small treasures, some can be set into a larger one */
+    ITEM_TYPE_CAP,
+    ITEM_TYPE_SAMPLE
 };
 
 struct ITEM_INFO {
@@ -33,7 +34,7 @@ struct ITEM_INFO {
 };
 
 struct cItem {
-    u16 id;                          /* 0x00 */
+    u16 id;                          /* 0x00: ITEM_ID */
     u16 num;                         /* 0x02 */
     u8 flag;                         /* 0x04: bit 0 = in use */
     u8 chara;                        /* 0x05: whose item, 0 = Leon, 1 = Ashley */

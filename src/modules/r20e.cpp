@@ -903,7 +903,7 @@ static void pieceEventEnd()
 static void pieceTask()
 {
     SceAtSetEnable(0xD, true);
-    while (ItemMgr.check(0x1D) != true) {
+    while (ItemMgr.check(ITEM_STONE_TABLET) != true) {
         SceSleep(1);
     }
     SceEventStart(false);

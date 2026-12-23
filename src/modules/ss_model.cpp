@@ -370,7 +370,7 @@ void adaModelInit(u16 no, u16 attached)
             break;
         }
         wp->be_flag &= ~BE_TRANS;
-    case 0:
+    case WEP_NONE:
         g_wp_flag = 0;
         break;
     }
@@ -801,7 +801,7 @@ void klauserModelInit(u16 no, u16 attached)
             break;
         }
         wp->be_flag &= ~BE_TRANS;
-    case 0:
+    case WEP_NONE:
         g_wp_flag = 0;
         break;
     }
@@ -971,7 +971,7 @@ void hunkModelInit(u16 no, u16 attached)
             break;
         }
         wp->be_flag &= ~BE_TRANS;
-    case 0:
+    case WEP_NONE:
         g_wp_flag = 0;
         break;
     }
@@ -1148,7 +1148,7 @@ void weskerModelInit(u16 no, u16 attached)
             break;
         }
         wp->be_flag &= ~BE_TRANS;
-    case 0:
+    case WEP_NONE:
         g_wp_flag = 0;
         break;
     }
@@ -1433,7 +1433,7 @@ void leonModelInit(u16 no, u16 attached)
             break;
         }
         wp->be_flag &= ~BE_TRANS;
-    case 0:
+    case WEP_NONE:
         g_wp_flag = 0;
         break;
     }

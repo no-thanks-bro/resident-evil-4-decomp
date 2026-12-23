@@ -326,7 +326,7 @@ void R31cInit()
         u32 bin;
         u32 tpl;
 
-        if (ItemGetBinTplAddr(0x85, &bin, &tpl) == 1) {
+        if (ItemGetBinTplAddr(ITEM_HOLY_BEAST_PANTHER, &bin, &tpl) == 1) {
             pos.x = -14604.0f;
             pos.y = 1249.0f;
             pos.z = -20437.0f;
@@ -336,7 +336,7 @@ void R31cInit()
                 pWork->card[0]->be_flag &= ~BE_TRANS;
             }
         }
-        if (ItemGetBinTplAddr(0x86, &bin, &tpl) == 1) {
+        if (ItemGetBinTplAddr(ITEM_HOLY_BEAST_SERPENT, &bin, &tpl) == 1) {
             pos.x = -14240.0f;
             pos.y = 1106.0f;
             pos.z = -20437.0f;
@@ -346,7 +346,7 @@ void R31cInit()
                 pWork->card[1]->be_flag &= ~BE_TRANS;
             }
         }
-        if (ItemGetBinTplAddr(0x87, &bin, &tpl) == 1) {
+        if (ItemGetBinTplAddr(ITEM_HOLY_BEAST_EAGLE, &bin, &tpl) == 1) {
             pos.x = -13954.0f;
             pos.y = 1460.0f;
             pos.z = -20437.0f;
@@ -429,13 +429,13 @@ void R31cMain()
 static void cardTask()
 {
     for (;;) {
-        if (!RSF_CK(pG->room_no, RSF_PIECE0_SET) && ItemMgr.check(0x85) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_PIECE0_SET) && ItemMgr.check(ITEM_HOLY_BEAST_PANTHER) == 1) {
             setCard(0);
         }
-        if (!RSF_CK(pG->room_no, RSF_PIECE1_SET) && ItemMgr.check(0x86) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_PIECE1_SET) && ItemMgr.check(ITEM_HOLY_BEAST_SERPENT) == 1) {
             setCard(1);
         }
-        if (!RSF_CK(pG->room_no, RSF_PIECE2_SET) && ItemMgr.check(0x87) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_PIECE2_SET) && ItemMgr.check(ITEM_HOLY_BEAST_EAGLE) == 1) {
             setCard(2);
         }
         if (RSF_CK(pG->room_no, RSF_PIECE0_SET) && RSF_CK(pG->room_no, RSF_PIECE1_SET) &&
@@ -919,7 +919,7 @@ static void bridgeTask()
     while (!SceAtItemFlgCk(0x82)) {
         SceSleep(1);
     }
-    while (SceAtCheckSaveItemId(0x86, 0xFFFF) == 1) {
+    while (SceAtCheckSaveItemId(ITEM_HOLY_BEAST_SERPENT, 0xFFFF) == 1) {
         SceSleep(1);
     }
     STA_ON(STATUS_FLAG_4E);
@@ -1649,7 +1649,7 @@ static void itemTask()
     EvtMgr.EvtPosSet(33418.0f, 5200.0f, -13596.9f, 0.88104f);
     SceEventStart(true);
     if (RMF_CK(RMF_CANCEL)) {
-        ItemMgr.get(0x85, 1);
+        ItemMgr.get(ITEM_HOLY_BEAST_PANTHER, 1);
         Flg_on(pG->item_flag, 30);
         SceAtSetEnable(0x80, false);
         itemTaskEnd();

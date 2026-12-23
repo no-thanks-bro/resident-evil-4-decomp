@@ -608,12 +608,12 @@ void BulletInfo::move()
     bool endless = false;
 
     switch (ItemMgr.weapon_id) {
-    case 0x6D:
+    case ITEM_INFINITE_LAUNCHER:
         endless = true;
         break;
-    case 0x34:
-    case 0x37:
-    case 0x53:
+    case ITEM_CHICAGO_TYPEWRITER:
+    case ITEM_HANDCANNON:
+    case ITEM_CHICAGO_TYPEWRITER_ADA:
         if (WeaponId2ChargeNum(ItemMgr.equip->id, ItemMgr.equip->chargeLevel()) == 0x8000) {
             endless = true;
         }

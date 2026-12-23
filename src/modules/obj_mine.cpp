@@ -48,7 +48,7 @@ void cObjMine::init(const cModel* model)
     static const Vec light_pos = { 0.0f, 0.0f, 0.0f };
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
 
-    item_id = 0x36;
+    item_id = ITEM_MINE_THROWER;
     if (modelInit(WepData(8), WepData(7))) {
         atari_info.init(0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 100.0f, 100.0f, 1, 0, 0);
         atari_info.off();

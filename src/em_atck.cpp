@@ -2328,19 +2328,19 @@ int GetBulletPoint()
     u32 point = 0;
     u32 num;
 
-    num = ItemMgr.bulletNumTotal(4);
+    num = ItemMgr.bulletNumTotal(ITEM_HANDGUN_AMMO);
     if (num) {
         point = num / 2 + 1;
     }
-    num = ItemMgr.bulletNumTotal(0x18);
+    num = ItemMgr.bulletNumTotal(ITEM_SHOTGUN_SHELLS);
     if (num) {
         point += num * 4;
     }
-    num = ItemMgr.bulletNumTotal(0x20);
+    num = ItemMgr.bulletNumTotal(ITEM_TMP_AMMO);
     if (num) {
         point += num / 3 + 1;
     }
-    num = ItemMgr.bulletNumTotal(0x72);
+    num = ItemMgr.bulletNumTotal(ITEM_ARROWS);
     if (num) {
         point += 5;
     }
@@ -2348,17 +2348,23 @@ int GetBulletPoint()
 }
 
 /* What the player has: a weapon that takes these bullets. */
-#define HAVE_SHOTGUN (ItemMgr.num(0x2C) || ItemMgr.num(0x47) || ItemMgr.num(0x2D) || ItemMgr.num(0x94))
-#define HAVE_TMP                                                                                                       \
-    (ItemMgr.num(0x30) || ItemMgr.num(0x32) || ItemMgr.num(0x32) || ItemMgr.num(0x53) || ItemMgr.num(0x3E))
-#define HAVE_RIFLE (ItemMgr.num(0x2E) || ItemMgr.num(0x2F))
-#define HAVE_MINE (ItemMgr.num(0x29) || ItemMgr.num(0x2A))
-#define HAVE_MAGNUM (ItemMgr.num(0x36) || ItemMgr.num(0xAB))
-#define NO_WEAPON                                                                                                      \
-    (!ItemMgr.num(0x37) && !ItemMgr.num(0x2C) && !ItemMgr.num(0x47) && !ItemMgr.num(0x53) && !ItemMgr.num(0x10) &&     \
-     !ItemMgr.num(0x2D) && !ItemMgr.num(0x94) && !ItemMgr.num(0x2E) && !ItemMgr.num(0x2F) && !ItemMgr.num(0x30) &&     \
-     !ItemMgr.num(0x32) && !ItemMgr.num(0x32) && !ItemMgr.num(0x3E) && !ItemMgr.num(0x34) && !ItemMgr.num(0x53) &&     \
-     !ItemMgr.num(0x29) && !ItemMgr.num(0x2A) && !ItemMgr.num(0x36) && !ItemMgr.num(0xAB))
+#define HAVE_SHOTGUN                                                                                                 \
+    (ItemMgr.num(ITEM_SHOTGUN) || ItemMgr.num(ITEM_SHOTGUN_ADA) || ItemMgr.num(ITEM_STRIKER) ||                      \
+     ItemMgr.num(ITEM_RIOT_GUN))
+#define HAVE_TMP                                                                                                     \
+    (ItemMgr.num(ITEM_TMP) || ItemMgr.num(ITEM_TMP_STOCK) || ItemMgr.num(ITEM_TMP_STOCK) ||                          \
+     ItemMgr.num(ITEM_CHICAGO_TYPEWRITER_ADA) || ItemMgr.num(ITEM_CUSTOM_TMP))
+#define HAVE_RIFLE (ItemMgr.num(ITEM_RIFLE) || ItemMgr.num(ITEM_RIFLE_SEMI_AUTO))
+#define HAVE_MAGNUM (ItemMgr.num(ITEM_BROKEN_BUTTERFLY) || ItemMgr.num(ITEM_KILLER7))
+#define HAVE_MINE (ItemMgr.num(ITEM_MINE_THROWER) || ItemMgr.num(ITEM_MINE_THROWER_SCOPE))
+#define NO_WEAPON                                                                                                    \
+    (!ItemMgr.num(ITEM_HANDCANNON) && !ItemMgr.num(ITEM_SHOTGUN) && !ItemMgr.num(ITEM_SHOTGUN_ADA) &&                \
+     !ItemMgr.num(ITEM_CHICAGO_TYPEWRITER_ADA) && !ItemMgr.num(ITEM_BOWGUN) && !ItemMgr.num(ITEM_STRIKER) &&         \
+     !ItemMgr.num(ITEM_RIOT_GUN) && !ItemMgr.num(ITEM_RIFLE) && !ItemMgr.num(ITEM_RIFLE_SEMI_AUTO) &&                \
+     !ItemMgr.num(ITEM_TMP) && !ItemMgr.num(ITEM_TMP_STOCK) && !ItemMgr.num(ITEM_TMP_STOCK) &&                       \
+     !ItemMgr.num(ITEM_CUSTOM_TMP) && !ItemMgr.num(ITEM_CHICAGO_TYPEWRITER) &&                                       \
+     !ItemMgr.num(ITEM_CHICAGO_TYPEWRITER_ADA) && !ItemMgr.num(ITEM_BROKEN_BUTTERFLY) &&                             \
+     !ItemMgr.num(ITEM_KILLER7) && !ItemMgr.num(ITEM_MINE_THROWER) && !ItemMgr.num(ITEM_MINE_THROWER_SCOPE))
 
 #define SET_ITEM(no, n)                                                                                                \
     id = no;                                                                                                           \
@@ -2447,11 +2453,11 @@ int GetDropBulletR11C(u32& id, u32& num)
 {
     u32 item;
     u32 n;
-    u32 bullet = ItemMgr.bulletNumTotal(4);
-    u32 shell = ItemMgr.bulletNumTotal(0x18);
-    u32 tmp = ItemMgr.bulletNumTotal(0x20);
-    ItemMgr.bulletNumTotal(0x46);
-    ItemMgr.bulletNumTotal(0);
+    u32 bullet = ItemMgr.bulletNumTotal(ITEM_HANDGUN_AMMO);
+    u32 shell = ItemMgr.bulletNumTotal(ITEM_SHOTGUN_SHELLS);
+    u32 tmp = ItemMgr.bulletNumTotal(ITEM_TMP_AMMO);
+    ItemMgr.bulletNumTotal(ITEM_MINE_DARTS);
+    ItemMgr.bulletNumTotal(ITEM_MAGNUM_AMMO);
     u32 bullet_max;
     u32 shell_max;
     u32 no_weapon;
@@ -2492,7 +2498,7 @@ int GetDropBulletR11C(u32& id, u32& num)
         DROP_SHELL;
     }
     if (rnd >= 25 && rnd < 33 && HAVE_RIFLE) {
-        DROP_ITEM(7, 9, 2, 3);
+        DROP_ITEM(ITEM_RIFLE_AMMO, 9, 2, 3);
     }
     if ((tmp < 200 || (Rnd() & 0x1F) == 5) && (rnd >= 35 && rnd < 75) && tmp < 200 && HAVE_TMP) {
         DROP_TMP;
@@ -2503,7 +2509,7 @@ int GetDropBulletR11C(u32& id, u32& num)
 /* The same for the rest of the game. */
 int GetDropBullet(u32& id, u32& num)
 {
-    u32 item = 4;
+    u32 item = ITEM_HANDGUN_AMMO;
     u32 n;
     u8 rnd;
 
@@ -2519,12 +2525,12 @@ int GetDropBullet(u32& id, u32& num)
             return 1;
         }
         if (rnd < 90) {
-            DROP_ITEM(0x20, 5, 30, 50);
+            DROP_ITEM(ITEM_TMP_AMMO, 5, 30, 50);
         }
         if (rnd < 95) {
-            DROP_ITEM(7, 8, 2, 3);
+            DROP_ITEM(ITEM_RIFLE_AMMO, 8, 2, 3);
         }
-        item = 1;
+        item = ITEM_HAND_GRENADE;
         SET_ITEM(item, 0);
     }
     if (SYS_CK(SYSTEM_FLAG_01)) {
@@ -2534,10 +2540,10 @@ int GetDropBullet(u32& id, u32& num)
         case 0:
         case 1:
             if (rnd < 55) {
-                SET_ITEM(4, 0);
+                SET_ITEM(ITEM_HANDGUN_AMMO, 0);
             }
             if (rnd < 90) {
-                item = 0x18;
+                item = ITEM_SHOTGUN_SHELLS;
                 if ((Rnd() & 0xF) == 5) {
                     n = 0;
                 } else {
@@ -2549,35 +2555,35 @@ int GetDropBullet(u32& id, u32& num)
                 }
                 SET_ITEM(item, n);
             }
-            item = 1;
+            item = ITEM_HAND_GRENADE;
             SET_ITEM(item, 0);
         case 2:
             if (rnd < 30) {
-                SET_ITEM(4, 0);
+                SET_ITEM(ITEM_HANDGUN_AMMO, 0);
             }
             if (rnd < 65) {
-                DROP_ITEM(0x20, 5, 30, 50);
+                DROP_ITEM(ITEM_TMP_AMMO, 5, 30, 50);
             }
             if (rnd < 85) {
-                item = 2;
+                item = ITEM_INCENDIARY_GRENADE;
                 SET_ITEM(item, 0);
             }
-            DROP_ITEM(7, 8, 2, 3);
+            DROP_ITEM(ITEM_RIFLE_AMMO, 8, 2, 3);
         case 3:
             if (rnd < 75) {
-                DROP_ITEM(0x20, 5, 30, 50);
+                DROP_ITEM(ITEM_TMP_AMMO, 5, 30, 50);
             }
-            item = 1;
+            item = ITEM_HAND_GRENADE;
             SET_ITEM(item, 0);
         case 4:
             if (rnd < 75) {
-                DROP_ITEM(0x72, 6, 5, 10);
+                DROP_ITEM(ITEM_ARROWS, 6, 5, 10);
             }
-            item = 0xE;
+            item = ITEM_FLASH_GRENADE;
             SET_ITEM(item, 0);
         case 5:
             if (rnd < 25) {
-                SET_ITEM(4, 0);
+                SET_ITEM(ITEM_HANDGUN_AMMO, 0);
             }
             if (rnd < 70) {
                 u32 r = Rnd() % 10;
@@ -2589,26 +2595,26 @@ int GetDropBullet(u32& id, u32& num)
                 num = n;
             }
             if (rnd < 80) {
-                DROP_ITEM(7, 8, 2, 3);
+                DROP_ITEM(ITEM_RIFLE_AMMO, 8, 2, 3);
             }
             if (rnd < 90) {
-                item = 1;
+                item = ITEM_HAND_GRENADE;
                 SET_ITEM(item, 0);
             }
             if (rnd < 95) {
-                item = 0xE;
+                item = ITEM_FLASH_GRENADE;
                 SET_ITEM(item, 0);
             }
-            item = 2;
+            item = ITEM_INCENDIARY_GRENADE;
             SET_ITEM(item, 0);
         }
     }
 
-    u32 bullet = ItemMgr.bulletNumTotal(4);
-    u32 shell = ItemMgr.bulletNumTotal(0x18);
-    u32 tmp = ItemMgr.bulletNumTotal(0x20);
-    u32 magnum = ItemMgr.bulletNumTotal(0x46);
-    u32 mine = ItemMgr.bulletNumTotal(0);
+    u32 bullet = ItemMgr.bulletNumTotal(ITEM_HANDGUN_AMMO);
+    u32 shell = ItemMgr.bulletNumTotal(ITEM_SHOTGUN_SHELLS);
+    u32 tmp = ItemMgr.bulletNumTotal(ITEM_TMP_AMMO);
+    u32 mine = ItemMgr.bulletNumTotal(ITEM_MINE_DARTS);
+    u32 magnum = ItemMgr.bulletNumTotal(ITEM_MAGNUM_AMMO);
     u32 bullet_max;
     u32 shell_max;
     u32 no_weapon;
@@ -2653,24 +2659,24 @@ int GetDropBullet(u32& id, u32& num)
             DROP_HANDGUN;
         }
     }
-    if (ItemMgr.num(0x37) && Rnd() % 100 >= 80) {
-        DROP_ITEM(0x1A, 8, 5, 0);
+    if (ItemMgr.num(ITEM_HANDCANNON) && Rnd() % 100 >= 80) {
+        DROP_ITEM(ITEM_HANDCANNON_AMMO, 8, 5, 0);
     }
     rnd = Rnd() % 100;
     if ((shell < shell_max || (Rnd() & 0x1F) == 5) && rnd < 20 && shell < shell_max && HAVE_SHOTGUN) {
         DROP_SHELL;
     }
     if (rnd >= 25 && rnd < 33 && HAVE_RIFLE) {
-        DROP_ITEM(7, 9, 2, 3);
+        DROP_ITEM(ITEM_RIFLE_AMMO, 9, 2, 3);
     }
     if ((tmp < 200 || (Rnd() & 0x1F) == 5) && (rnd >= 35 && rnd < 55) && tmp < 200 && HAVE_TMP) {
         DROP_TMP;
     }
-    if ((mine < 15 || (Rnd() & 0x3F) == 5) && (rnd >= 67 && rnd < 70) && HAVE_MINE) {
-        DROP_ITEM(0, 9, 3, 5);
+    if ((magnum < 15 || (Rnd() & 0x3F) == 5) && (rnd >= 67 && rnd < 70) && HAVE_MAGNUM) {
+        DROP_ITEM(ITEM_MAGNUM_AMMO, 9, 3, 5);
     }
-    if ((magnum < 10 || (Rnd() & 0x3F) == 5) && (rnd >= 70 && rnd < 80) && magnum < 10 && HAVE_MAGNUM) {
-        DROP_ITEM(0x46, 7, 3, 5);
+    if ((mine < 10 || (Rnd() & 0x3F) == 5) && (rnd >= 70 && rnd < 80) && mine < 10 && HAVE_MINE) {
+        DROP_ITEM(ITEM_MINE_DARTS, 7, 3, 5);
     }
     if (rnd >= 90 && rnd < 93) {
         u8 kind = Rnd() % 5;
@@ -2678,19 +2684,19 @@ int GetDropBullet(u32& id, u32& num)
         default:
         case 0:
         case 1:
-            item = 1;
+            item = ITEM_HAND_GRENADE;
             break;
         case 2:
         case 3:
-            item = 2;
+            item = ITEM_INCENDIARY_GRENADE;
             break;
         case 4:
-            item = 0xE;
+            item = ITEM_FLASH_GRENADE;
             break;
         }
         if (SYS_CK(SYSTEM_FLAG_13)) {
-            if (ItemMgr.num(0x10) && Rnd() % 100 < 75) {
-                SET_ITEM(0x11, 1);
+            if (ItemMgr.num(ITEM_BOWGUN) && Rnd() % 100 < 75) {
+                SET_ITEM(ITEM_BOWGUN_BOLTS, 1);
             }
         }
         SET_ITEM(item, 0);
@@ -2703,14 +2709,14 @@ int GetDropBullet(u32& id, u32& num)
     if (tmp < 200 && HAVE_TMP && Rnd() % 10 >= rate) {
         DROP_TMP;
     }
-    if (ItemMgr.num(0x36) && magnum < 10 && Rnd() % 10 >= 8) {
-        DROP_ITEM(0x46, 8, 3, 5);
+    if (ItemMgr.num(ITEM_MINE_THROWER) && mine < 10 && Rnd() % 10 >= 8) {
+        DROP_ITEM(ITEM_MINE_DARTS, 8, 3, 5);
     }
     if (HAVE_RIFLE && Rnd() % 100 >= 92) {
-        DROP_ITEM(7, 9, 2, 3);
+        DROP_ITEM(ITEM_RIFLE_AMMO, 9, 2, 3);
     }
-    if (HAVE_MINE && Rnd() % 100 >= 97) {
-        DROP_ITEM(0, 9, 3, 5);
+    if (HAVE_MAGNUM && Rnd() % 100 >= 97) {
+        DROP_ITEM(ITEM_MAGNUM_AMMO, 9, 3, 5);
     }
     if (Rnd() % 100 >= 61) {
         if (pG->level == 3 && shell < shell_max && HAVE_SHOTGUN) {
@@ -2728,14 +2734,14 @@ int GetDropBullet(u32& id, u32& num)
 /* How much the player has to heal himself with. */
 int GetRecoveryPoint()
 {
-    int point = ItemMgr.num(6);
+    int point = ItemMgr.num(ITEM_GREEN_HERB);
 
-    point += ItemMgr.num(5);
-    point += ItemMgr.num(0x12);
-    point += ItemMgr.num(0x13);
-    point += ItemMgr.num(0x15);
-    point += ItemMgr.num(0x14);
-    point += ItemMgr.num(0x16) * 2;
+    point += ItemMgr.num(ITEM_FIRST_AID_SPRAY);
+    point += ItemMgr.num(ITEM_GREEN_HERB_X2);
+    point += ItemMgr.num(ITEM_GREEN_HERB_X3);
+    point += ItemMgr.num(ITEM_MIXED_HERBS_GRY);
+    point += ItemMgr.num(ITEM_MIXED_HERBS_GR);
+    point += ItemMgr.num(ITEM_MIXED_HERBS_GY) * 2;
     return point;
 }
 
@@ -2959,7 +2965,7 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
         No_drop_cnt++;
         return 0;
     case 0x23: {
-        item = 0x78;
+        item = ITEM_TREASURE_BOX_S;
         n = Rnd() % 3 * 10 + 20;
         if ((Rnd() & 3) == 0) {
             if (Rnd() & 1) {
@@ -2979,13 +2985,13 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
         if (rnd < 61) {
             break;
         } else {
-            item = 0xB9;
+            item = ITEM_GREEN_EYE;
             u8 r = Rnd() % 100;
             if (r <= 49) {
-                item = 0xBA;
+                item = ITEM_RED_EYE;
             }
             if (r <= 12) {
-                item = 0xBB;
+                item = ITEM_BLUE_EYE;
             }
             n = 1;
             SET_ITEM(item, n);
@@ -3022,14 +3028,14 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
         }
         if (Rnd() % 10 >= 8 || No_drop_cnt2 >= 3) {
             if (pG->pl_life <= 500) {
-                item = 5;
+                item = ITEM_FIRST_AID_SPRAY;
                 if (Rnd() % 100 >= 25) {
-                    item = 6;
+                    item = ITEM_GREEN_HERB;
                 }
             } else {
-                item = 6;
-                if (ItemMgr.num(6) && Rnd() % 100 >= 75) {
-                    item = 0x19;
+                item = ITEM_GREEN_HERB;
+                if (ItemMgr.num(ITEM_GREEN_HERB) && Rnd() % 100 >= 75) {
+                    item = ITEM_RED_HERB;
                 }
             }
             No_drop_cnt2 = 0;
@@ -3050,12 +3056,12 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
     }
     if (em_id == 0x2D) {
         if (Rnd() & 3) {
-            item = 0xB9;
+            item = ITEM_GREEN_EYE;
         } else {
             if (Rnd() & 3) {
-                item = 0xBA;
+                item = ITEM_RED_EYE;
             } else {
-                item = 0xBB;
+                item = ITEM_BLUE_EYE;
             }
         }
         n = 1;

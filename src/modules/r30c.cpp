@@ -120,7 +120,7 @@ void R30cInit()
         cObj* obj = SetObjSmd(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), zero, zero, 4, true);
         u32 mot = DataAdr(pG->room_data, 34);
         obj->motionSet(mot, 0, FcvGetMaxFrame((void*)mot), 1, 0);
-        setItemModel(0x82, obj);
+        setItemModel(ITEM_STONE_OF_SACRIFICE, obj);
     }
 }
 
@@ -131,7 +131,7 @@ void R30cMain()
 /* Waits until the player uses the key at the door. */
 static void keyTask()
 {
-    while (ItemMgr.check(0x83) != 1) {
+    while (ItemMgr.check(ITEM_STORAGE_ROOM_CARD_KEY) != 1) {
         SceSleep(1);
     }
     Flg_on(pG->door_flag, 19);
@@ -346,7 +346,7 @@ static void endItemEvent(cObj* obj)
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceAtSetEnable(0x82, true);
-    setItemModel(0x82, obj);
+    setItemModel(ITEM_STONE_OF_SACRIFICE, obj);
     setEm(0x53, 6, true, true, true);
     setEm(0x54, 6, true, true, true);
     setEm(0x62, 6, true, true, true);

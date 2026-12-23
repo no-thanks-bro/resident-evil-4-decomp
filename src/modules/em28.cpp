@@ -1,6 +1,7 @@
 /* The hen: picks at the ground, runs away, lays eggs. */
 #include "flag.h"
 #include "global.h"
+#include "item_id.h"
 #include "vu0math.h"
 #include "em28.h"
 #include "at_check.h"
@@ -350,7 +351,7 @@ static void Em28_R1_00(cEm28* em)
                 if (Rnd() % 3) {
                     egg = SetWeapon(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 8), &pos, &em->ang, 1);
                     if (egg) {
-                        int at = SceAtCreateItemAt(pos, 8, 0, -1, -1, NULL, -1);
+                        int at = SceAtCreateItemAt(pos, ITEM_CHICKEN_EGG, 0, -1, -1, NULL, -1);
 
                         SceAtSetItemModel(at, (cObj*)egg);
                         egg->setAtNo(at);
@@ -358,7 +359,7 @@ static void Em28_R1_00(cEm28* em)
                 } else {
                     egg = SetWeapon(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 9), &pos, &em->ang, 1);
                     if (egg) {
-                        int at = SceAtCreateItemAt(pos, 9, 0, -1, -1, NULL, -1);
+                        int at = SceAtCreateItemAt(pos, ITEM_BROWN_CHICKEN_EGG, 0, -1, -1, NULL, -1);
 
                         SceAtSetItemModel(at, (cObj*)egg);
                         egg->setAtNo(at);
@@ -367,7 +368,7 @@ static void Em28_R1_00(cEm28* em)
             } else {
                 egg = SetWeapon(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 10), &pos, &em->ang, 1);
                 if (egg) {
-                    int at = SceAtCreateItemAt(pos, 10, 0, -1, -1, NULL, -1);
+                    int at = SceAtCreateItemAt(pos, ITEM_GOLD_CHICKEN_EGG, 0, -1, -1, NULL, -1);
 
                     SceAtSetItemModel(at, (cObj*)egg);
                     egg->setAtNo(at);

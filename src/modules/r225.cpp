@@ -341,7 +341,7 @@ static void openWall()
 
 static void waitKey()
 {
-    while (ItemMgr.check(0x82) != 1) {
+    while (ItemMgr.check(ITEM_STONE_OF_SACRIFICE) != 1) {
         SceSleep(1);
     }
     RSF_ON(pG->room_no, RSF_WALL_UP);

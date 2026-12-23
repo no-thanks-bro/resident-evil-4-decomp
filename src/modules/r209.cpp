@@ -876,7 +876,7 @@ static void keyDoorTask()
 
 static void keyTask()
 {
-    while (!ItemMgr.check(0xA3)) {
+    while (!ItemMgr.check(ITEM_GALLERY_KEY)) {
         SceSleep(1);
     }
     RSF_ON(pG->room_no, RSF_KEY_DOOR_OPEN);

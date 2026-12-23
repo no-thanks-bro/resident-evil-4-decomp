@@ -6,6 +6,7 @@
 #include "em_wrap.h"
 #include "est.h"
 #include "global.h"
+#include "item_id.h"
 #include "item_model.h"
 #include "main_mem.h"
 #include "obj.h"
@@ -65,7 +66,7 @@ void R309Init()
 
 void R309Main()
 {
-    if (!SCF_CK(SCENARIO_FLAG_4D) && Flg_ck(pG->item_flag, 25) && !SceAtCheckSaveItemId(0x83, 0xFFFF)) {
+    if (!SCF_CK(SCENARIO_FLAG_4D) && Flg_ck(pG->item_flag, 25) && !SceAtCheckSaveItemId(ITEM_STORAGE_ROOM_CARD_KEY, 0xFFFF)) {
         SCF_ON(SCENARIO_FLAG_4D);
     }
 }
@@ -145,7 +146,7 @@ static void keyTask(u32 no)
         u32 bin;
         u32 tpl;
         cObj* obj;
-        bool ok = ItemGetBinTplAddr(0x83, &bin, &tpl) != 0;
+        bool ok = ItemGetBinTplAddr(ITEM_STORAGE_ROOM_CARD_KEY, &bin, &tpl) != 0;
 
         if (ok == true) {
             obj = SetObj00(bin, tpl, &pos, &ang);

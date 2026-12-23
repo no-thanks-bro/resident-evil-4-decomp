@@ -493,10 +493,10 @@ static void bgmTask()
 /* Waits until the player uses the key. */
 static void keyTask()
 {
-    while (ItemMgr.check(0x8B) != 1) {
+    while (ItemMgr.check(ITEM_OLD_KEY) != 1) {
         SceSleep(1);
     }
-    ItemMgr.dump(0x8B);
+    ItemMgr.dump(ITEM_OLD_KEY);
     SndCall(6, 5, NULL, 0, 0, NULL);
     SceMesSet(1, 0, 1, 100, mesBottom());
     Flg_on(pG->door_flag, 12);

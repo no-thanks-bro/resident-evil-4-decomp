@@ -1066,7 +1066,7 @@ int PlSetCostume()
     case 0:
         switch (pG->sub_costume) {
         default:
-            if (ItemMgr.num(0xFE, ITEM_CHAR_TYPE_0)) {
+            if (ItemMgr.num(ITEM_TACTICAL_VEST, ITEM_CHAR_TYPE_0)) {
                 pG->pl_costume = 2;
             } else if (SCF_CK(SCENARIO_FLAG_0A)) {
                 pG->pl_costume = 1;
@@ -1997,7 +1997,7 @@ void PlRegistBoss(cEm* em, u32 no)
 int PlIsArmor()
 {
     if (!SYS_CK(SYSTEM_FLAG_1A) && pG->pl_type == 0) {
-        return ItemMgr.num(0xFE) != 0;
+        return ItemMgr.num(ITEM_TACTICAL_VEST) != 0;
     }
     return 0;
 }

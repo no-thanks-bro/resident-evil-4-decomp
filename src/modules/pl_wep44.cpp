@@ -51,7 +51,7 @@ void cObjGovernment::init(const cModel* model)
 
     SetDataAdr(rest_mot, WepData(52));
     SetDataAdr(empty_mot, WepData(58));
-    item_id = 0x2A;
+    item_id = ITEM_KILLER7;
     if (modelInit(WepData(6), WepData(5))) {
         atari_info.flag &= ~0x300;
         parts->parent = model->getPartsPtr(10);

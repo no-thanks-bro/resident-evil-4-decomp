@@ -54,7 +54,7 @@ void cObjStriker::init(const cModel* model)
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        item_id = 0x2D;
+        item_id = ITEM_STRIKER;
         SetDataAdr(rest_mot, WepData(49));
         resetMotion();
         shot_frame[0] = 46;

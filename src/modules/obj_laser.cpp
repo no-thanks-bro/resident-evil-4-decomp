@@ -5,6 +5,7 @@
 #include "esp01.h"
 #include "esp_sub.h"
 #include "est.h"
+#include "item_id.h"
 #include "motion.h"
 #include "pl_class.h"
 #include "pl_wep.h"
@@ -27,7 +28,7 @@ void cObjLaser::init(const cModel* model)
     static const Vec light_pos = { 0.0f, 0.0f, 0.0f };
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
 
-    item_id = 0x41;
+    item_id = ITEM_PRL_412;
     if (modelInit(WepData(8), WepData(7))) {
         atari_info.init(0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 100.0f, 100.0f, 1, 0, 0);
         atari_info.off();

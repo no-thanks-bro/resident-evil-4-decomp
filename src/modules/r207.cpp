@@ -124,7 +124,7 @@ void R207Init()
         SceAtSetEnable(0x80, false);
         SceAtSetEnable(0x87, false);
         pWork->obj_left = NULL;
-        if (ItemGetBinTplAddr(0x80, &bin, &tpl) == true) {
+        if (ItemGetBinTplAddr(ITEM_GOLDEN_SWORD, &bin, &tpl) == true) {
             pWork->obj_left = SetObj00(bin, tpl, &item_pos[0], &item_ang[0]);
             SceSleep(1);
         }
@@ -138,7 +138,7 @@ void R207Init()
         SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)takeTask, (void*)3, 1);
         SceAtSetEnable(0xD, false);
         SceAtSetEnable(0xE, false);
-        if (!ItemMgr.num(0x80)) {
+        if (!ItemMgr.num(ITEM_GOLDEN_SWORD)) {
             Flg_off(pG->item_flag, 11);
             SceAtSetEnable(0x80, true);
             cModel* model = SceAtItemModelPtr(0x80);
@@ -148,7 +148,7 @@ void R207Init()
                 setItem(model, 3);
             }
         }
-        if (!ItemMgr.num(0xC4)) {
+        if (!ItemMgr.num(ITEM_PLATINUM_SWORD)) {
             Flg_off(pG->item_flag, 12);
             SceAtSetEnable(0x87, true);
             cModel* model = SceAtItemModelPtr(0x87);
@@ -627,12 +627,12 @@ static void putTask()
     do {
         int is_put = false;
 
-        if (ItemMgr.check(0x80)) {
+        if (ItemMgr.check(ITEM_GOLDEN_SWORD)) {
             is_put = true;
             kind = 0;
             at = SceAtHitCheck(9) ? 2 : 3;
         }
-        if (ItemMgr.check(0xC4)) {
+        if (ItemMgr.check(ITEM_PLATINUM_SWORD)) {
             is_put = true;
             kind = 1;
             at = SceAtHitCheck(10) ? 2 : 3;
@@ -712,14 +712,14 @@ static void doorTask()
     SceAtSetEnable(0xD, false);
     SceAtSetEnable(0xE, false);
     pWork->obj_right = NULL;
-    if (ItemGetBinTplAddr(0xC4, &bin, &tpl) == true) {
+    if (ItemGetBinTplAddr(ITEM_PLATINUM_SWORD, &bin, &tpl) == true) {
         pWork->obj_right = SetObj00(bin, tpl, &pWork->right_pos, &item_ang[1]);
         OyaSetObj00(pWork->obj_right, (cEm*)door, 0);
         pWork->obj_right->setNoSuspend(1);
         SceSleep(1);
     }
     pWork->obj_left = NULL;
-    if (ItemGetBinTplAddr(0x80, &bin, &tpl) == true) {
+    if (ItemGetBinTplAddr(ITEM_GOLDEN_SWORD, &bin, &tpl) == true) {
         pWork->obj_left = SetObj00(bin, tpl, &item_pos[0], &item_ang[0]);
         SceSleep(1);
     }
