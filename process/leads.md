@@ -159,7 +159,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `beql` around one constant instead of `movz`: the branch has a second assignment whose value nobody uses (copy_frame).
 - `AddQuad(tag, SCE_GIF_SET_TAG(num - 1, ...))`: the `- 1` in the argument, not in the variable (gif_end). `daddu a2, zero` in front of the first packet = a variable `u64 tex1 = 0` (ADJUSTSCREEN::Draw). A `_GLOBAL_$D$` with empty contents = an empty destructor `~X() {}` of a global object.
 - filter0a: complete. `filter0a_bokashi` needed one variable for the width and later for the number of strips (found by `tools/permute.py`).
-- `tools/permute.py` (automatic search of source forms), 5 to 12 minutes and 5,000 to 27,000 forms each, WITHOUT anything better: `Esp08_Trans`, `Esp18_Trans`, `roomInit`,
+- `tools/permute.py` (automatic search of source forms), 5 to 12 minutes and 5,000 to 27,000 forms each, WITHOUT anything better: `Esp08_Trans`, `Esp18_Trans` (done since, by hand: `process/idioms.md`, "add up"), `roomInit`,
   `PenClothMove3`, `SndCall`, `tvModeWide`, `HermiteExport`, `EspCalcVertexScissor`, `EspCommonTrans`, `SetFreeWork` of esp1a, `MercSysMoveStart`. Their cause is most likely not in the
   text of the function: a helper, a type or a header. `main`: 99.73% at most, as known, with `(u16)systemResetCheck()`; one `int i` for both loops or two gives the same.
   `bool ret = systemResetCheck()` gives the right registers too, but tests against 0.
