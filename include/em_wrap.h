@@ -51,6 +51,15 @@ public:
     bool checkStatus(EM_STATUS status);
     void setPos(const Vec& pos);
     void setAng(const Vec& ang);
+    void setAng(float x, float y, float z)
+    {
+        Vec v;
+
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        setAng(v);
+    }
     void setSca(const Vec& sca);
     void setFlag(u32 flag);
     bool ckFlag(u32 flag);

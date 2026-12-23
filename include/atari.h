@@ -114,6 +114,8 @@ public:
 
     cSat() { flag = 0; }
     bool isAlive() { return cUnit::isAlive() && flag & 4; }
+    void onFlag(u8 bit) { flag |= bit; }
+    void offFlag(u8 bit) { flag &= ~bit; }
 
     void init(cSatFile*, const tagVec&, const tagVec&);
     void setCoord(const tagVec&, const tagVec&);

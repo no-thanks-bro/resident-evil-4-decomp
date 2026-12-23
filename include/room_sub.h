@@ -2,6 +2,7 @@
 #ifndef ROOM_SUB_H
 #define ROOM_SUB_H
 
+#include "em_wrap.h"
 #include "mes.h"
 #include "model.h"
 
@@ -24,6 +25,20 @@ inline void setPosAng(cModel* model, const Vec& pos, const Vec& ang)
 {
     model->setPos(pos);
     model->setAng(ang);
+}
+
+inline void setPosAng(cEmWrap* em, float x, float y, float z, float ang_y)
+{
+    Vec v;
+
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    em->setPos(v);
+    v.x = 0.0f;
+    v.y = ang_y;
+    v.z = 0.0f;
+    em->setAng(v);
 }
 
 #endif
