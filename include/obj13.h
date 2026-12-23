@@ -8,40 +8,34 @@
 class cEm;
 struct tagVec;
 
+enum LADDER_STATUS {
+    LADDER_STAND,
+    LADDER_DOWN,              /* it lies on the ground */
+    LADDER_FALL,              /* pushed over */
+    LADDER_FALL2,
+    LADDER_RESET              /* it is put up again, or still falls */
+};
+
+struct LADDER_WORK {
+    u32 flag;                 /* 0x00: 0x1 = has its motions, 0x2 = off, 0x4 = the partner climbs, 0x8 = was off before an event */
+    int status;               /* 0x04: LADDER_... */
+    int field_0x08;           /* 0x08 */
+    u32 num;                  /* 0x0C: how many pieces long it is */
+    u8 field_0x10[0x10];      /* 0x10 */
+    Vec pos;                  /* 0x20: where it stands */
+    float ang;                /* 0x30 */
+    int climb_wait;           /* 0x34 */
+    int reset_wait;           /* 0x38 */
+    int timer;                /* 0x3C */
+    cObj* other;              /* 0x40: goes on and off with it */
+    int camera;               /* 0x44: the cut while the player climbs, -1 = a camera of its own */
+    void* motion[20];         /* 0x48 */
+    u8 no;                    /* 0x98 */
+};
+
 class cObjLadder : public cObj {
 public:
-    s32 field_0x3f0;                 /* 0x3F0 */
-    s32 field_0x3f4;                 /* 0x3F4 */
-    u8 field_0x3f8[0x4];             /* 0x3F8 */
-    s32 field_0x3fc;                 /* 0x3FC */
-    u8 field_0x400[0x10];            /* 0x400 */
-    Vec field_0x410;                 /* 0x410 */
-    float field_0x420;               /* 0x420 ? */
-    s32 field_0x424;                 /* 0x424 */
-    s32 field_0x428;                 /* 0x428 */
-    s32 field_0x42c;                 /* 0x42C */
-    void* field_0x430;               /* 0x430 */
-    s32 field_0x434;                 /* 0x434 ? */
-    s32 field_0x438;                 /* 0x438 ? */
-    s32 field_0x43c;                 /* 0x43C ? */
-    s32 field_0x440;                 /* 0x440 ? */
-    s32 field_0x444;                 /* 0x444 ? */
-    s32 field_0x448;                 /* 0x448 ? */
-    s32 field_0x44c;                 /* 0x44C ? */
-    s32 field_0x450;                 /* 0x450 */
-    s32 field_0x454;                 /* 0x454 ? */
-    s32 field_0x458;                 /* 0x458 */
-    s32 field_0x45c;                 /* 0x45C ? */
-    s32 field_0x460;                 /* 0x460 */
-    s32 field_0x464;                 /* 0x464 */
-    s32 field_0x468;                 /* 0x468 ? */
-    s32 field_0x46c;                 /* 0x46C */
-    s32 field_0x470;                 /* 0x470 ? */
-    s32 field_0x474;                 /* 0x474 */
-    s32 field_0x478;                 /* 0x478 ? */
-    s32 field_0x47c;                 /* 0x47C ? */
-    s32 field_0x480;                 /* 0x480 ? */
-    s32 field_0x484;                 /* 0x484 ? */
+    LADDER_WORK wk;                  /* 0x3F0 */
     /* size 0x490 or more */
 
     virtual void move();
