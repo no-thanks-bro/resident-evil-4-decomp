@@ -224,3 +224,9 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `sq; swc1; lq; sq` for a `Vec v = { 0.0f, y, 0.0f }` (made in one place, copied to another) = one of the values is read through memory or an address;
   without the copy although ours has it: `Vec v = { 0.0f, 0.0f, 0.0f }; v.y = LIMIT_ANGLE(y);` (r221).
 - `addiu v0, pG, 0xA0; lw 0x7F70(v0)` = `ckEmDie(list, no)` of `room_sub.h`, with the number of the list as a parameter.
+- `beq x, 1; beqz x; beq x, 2` (no `slti`) = a `switch` over an unsigned variable (`u32 step`); with an `int` there is `slti 2` between (r31c).
+- `lui sN, %hi(pG)` far in front of its only use = an earlier use of `pG` that came to nothing (`if (RMF_CK(0)) { }`, marked FAKE in r31c).
+- `lw flag; lui mask` with `pG` in `v1` and the mask in the same register, then `li 3; li 2` around a `beqz` = `p->x = pG->room_flag[0] & 0x10000000 ? 2 : 3;`
+  with the bits written out; with `RMF_CK(3)` the `lui` comes first (r31c).
+- `lui a1, func; li a0, 20` in front of `SceExec` (ours the other way round) = the block stands inside the loop and ends with `SceExit(); return;` (r31c).
+- Code with `lw obj` inside a loop where ours loads it once: a member function without arguments, not an inline one that gets `obj` (r31c `moveCard`).
