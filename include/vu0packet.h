@@ -119,6 +119,21 @@ inline void AppendQuad(OTW* otw, u64 lo, u64 hi)
     PutQuad(otw, lo, hi);
 }
 
+/* The same for a value whose register number is 0.
+   FAKE: hi stands in the list a second time, nothing reads it there; only so the 0 gets its register before the corners do. */
+inline void PutQuadZero(OTW* otw, u64 lo, u64 hi)
+{
+    asm("pcpyld $8, %2, %1\n"
+        "sq $8, 0(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(otw->vif1_ptr) : "r"(lo), "r"(hi), "0"(otw->vif1_ptr), "r"(hi) : "$8", "memory");
+}
+
+inline void AppendQuadZero(OTW* otw, u64 lo, u64 hi)
+{
+    PutQuadZero(otw, lo, hi);
+}
+
 /* With the pointer in a variable of its own while the quadword is written. */
 inline void AppendQuad(OTW* otw, u64 lo, u32 z, u32 w)
 {

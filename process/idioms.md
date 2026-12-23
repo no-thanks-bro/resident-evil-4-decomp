@@ -332,3 +332,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   a union or an array larger than what is used of it, `union { u16 s; u8 b[4]; }` (HermiteExport).
 - [regs/code] only a local pointer to a global, set before a call and used once behind it, gives the right registers and constants -> an inline function that gets the pointer, makes the call and returns the value:
   `if (OpenPacket(&model->otw, &ps2gl))` in place of `gl = &ps2gl; otw.Open(); if (gl->flag)` (InsertPacketSCR, two FAKE places less).
+- [code] `pG` is loaded again behind an `if` through a copy of its address (`daddu a1, a0`), ours keeps the value: the other arm had a statement that is gone, any store of a global to itself does it,
+  `if (ck) { ZNEAR = ZNEAR; } else { ZNEAR = 100.0f; }` (UpdateNearClipDist, FAKE).
+- [regs] at `-O2` a constant that is kept over blocks counts its life double (`REG_EQUIV`), so it loses against a short variable; the uses are counted anew right before the registers are given: what cse or combine
+  removes does not count, an operand that stands twice in an asm does (DrawTexture, FAKE: only the 0 needs 7 uses for 4).
