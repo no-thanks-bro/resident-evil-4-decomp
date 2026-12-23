@@ -4,7 +4,8 @@
    Tried: all 24 orders of the four values before the state, setRno inline or direct in each place, 560 of the 1680
    interleavings of the four values with the four direct writes of r_no (best: this one).
    With it back, its declaration and `homing` are static again.
-   Next: the other 1120 interleavings, or a helper of the original that sets effect and sound together. */
+   All 1680 interleavings are tried by now (best 97.13%), also an inline helper that sets the four values, before and after setRno (96.57%).
+   Next: a variable for the 1 (as in SetDoor), or r_no written in another order than 0, 1, 2, 3. */
 static void r1_fly(cEmMine* em)
 {
     EM_MINE_WORK* wk = &em->wk;

@@ -1,20 +1,22 @@
-/* setBomb (em_mine), parked at 94.33%.
-   Left: the state at the end. The game's TYPE_BOMB_ARROW path uses the 1 that `sound_kind = 1` left in s0, the other path loads its own 1
-   and is merged with the early return (v0 = 1, v1 = 5 or 6).
-   Tried: switch, early return, two ifs, else-if, reversed, inside an else, direct writes, setRno, an int for the kind, inline
-   function for the sound (all the same or worse).
-   With it back, `setWallEffect` is static again.
-   Next: a form where the second path is reached twice, so that the compiler does not know the 1 there. */
+/* setBomb (em_mine), parked at 97.16% (139 instructions against 141).
+   Right in this form: the last path makes its own 1 (v0) and the arrow keeps the 1 of `sound_kind` (s0), because the state 5 / 6 is set
+   at one place for both. Left: the early return. The game: `beqz hit_wall; li v0,1; b; li v1,5`, so the early path holds both values
+   and joins behind the `li v0,1`; ours only sets v1 in the slot and jumps.
+   What decides: the block of the last path must be reached twice while the compiler looks for equal values, else it takes s0 there.
+   Tried: `case 0:` beside `default:`, or `&& this` in the last test (97.20%, 143 instructions: all right but for that test, which stays);
+   two variables for r_no[0] and r_no[1], a variable for the kind, a constant variable in the last test, else-if, return, switch.
+   Next: the early path with its own setRno(1, 5, 0, 0) and a last test whose second half disappears late.
+   With it back, `setWallEffect` is static again. */
 void cEmMine::setBomb()
 {
     EM_MINE_WORK* p = &wk;
     Vec v;
+    int no;
 
     hp = 0;
     if (field_0x11d != TYPE_BOMB_ARROW && p->hit_wall) {
-        setRno(1, 5, 0, 0);
-        return;
-    }
+        no = 5;
+    } else {
     setWallEffect(this);
     v.x = 0.0f;
     v.y = 0.0f;
@@ -37,15 +39,17 @@ void cEmMine::setBomb()
     pG->sound_pos = v;
     pG->sound_kind = 1;
     setLost();
-    if (field_0x11d == TYPE_BOMB_ARROW) {
-        r_no[0] = 1;
-        r_no[1] = 10;
-        r_no[2] = 0;
-        r_no[3] = 0;
-    } else {
-        r_no[0] = 1;
-        r_no[1] = 6;
-        r_no[2] = 0;
-        r_no[3] = 0;
+        if (field_0x11d == TYPE_BOMB_ARROW) {
+            r_no[0] = 1;
+            r_no[1] = 10;
+            r_no[2] = 0;
+            r_no[3] = 0;
+            return;
+        }
+        no = 6;
     }
+    r_no[0] = 1;
+    r_no[1] = no;
+    r_no[2] = 0;
+    r_no[3] = 0;
 }
