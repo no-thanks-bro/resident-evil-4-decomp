@@ -72,3 +72,5 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Two uses of the same `u32 i` in several loops of one function (it keeps an `s` register where none is needed) = one declaration at the top.
 - `sce_obj.h`: `cSceObj` moves a model from one place to another (`initMove1_pos`, `initMove1_ang`, then `move()` each frame until it is false).
 - `include/st1.h` declares the rooms of the village; the table of the rooms needs `roomdata.h` in front of `read.h` (else `swl/swr`).
+- `x = fRand0_1() * A + B` that goes through a second register (`mul.s f0; add.s f20, f0, f1`; ours has `f20` in both) = the local is `const float x`.
+- `draft_room.py r100 --file` grows without end (5.7 GB after 4 minutes, no output): draft that room function by function.
