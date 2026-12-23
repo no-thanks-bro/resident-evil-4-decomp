@@ -16,96 +16,84 @@ class TexRenderMng;
 /* What em2c has in addition to every enemy. */
 struct EM2C_WORK {
     u32 flag;                         /* 0x00 */
-    s32 field_0x4;                    /* 0x04 */
-    s32 field_0x8;                    /* 0x08 */
-    s32 field_0xc;                    /* 0x0C */
-    s32 field_0x10;                   /* 0x10 */
-    float field_0x14;                 /* 0x14 */
+    s32 timer;                        /* 0x04: counts down */
+    s32 work0;                        /* 0x08: by r_no[1], mostly a second timer */
+    s32 work1;                        /* 0x0C: by r_no[1] */
+    s32 work2;                        /* 0x10: by r_no[1], mostly a random number */
+    float work_f0;                    /* 0x14: by r_no[1]: the angle that is left of a turn */
     u8 field_0x18[0x10];              /* 0x18 */
     float field_0x28;                 /* 0x28 */
     u8 field_0x2c[0x4];               /* 0x2C */
-    YARARE_INFO field_0x30;           /* 0x30 */
-    YARARE_INFO field_0x70;           /* 0x70 */
-    YARARE_INFO field_0xb0;           /* 0xB0 */
-    YARARE_INFO field_0xf0;           /* 0xF0 */
-    YARARE_INFO field_0x130;          /* 0x130 */
-    YARARE_INFO field_0x170;          /* 0x170 */
-    YARARE_INFO field_0x1b0;          /* 0x1B0 */
-    YARARE_INFO field_0x1f0;          /* 0x1F0 */
-    YARARE_INFO field_0x230;          /* 0x230 */
-    YARARE_INFO field_0x270;          /* 0x270 */
-    YARARE_INFO field_0x2b0;          /* 0x2B0 */
-    YARARE_INFO field_0x2f0;          /* 0x2F0 */
-    YARARE_INFO field_0x330;          /* 0x330 */
+    YARARE_INFO yarare[13];           /* 0x30: the other parts of its body that can be hit */
     u8 field_0x370[0x80];             /* 0x370 */
-    float field_0x3f0;                /* 0x3F0 */
-    float field_0x3f4;                /* 0x3F4 */
+    float pl_ang_dir;                 /* 0x3F0: the same as pl_ang, with its sign */
+    float pl_ang;                     /* 0x3F4: angle to pl_route, without sign */
     u8 field_0x3f8[0x8];              /* 0x3F8 */
-    float field_0x400;                /* 0x400 */
-    float field_0x404;                /* 0x404 */
-    float field_0x408;                /* 0x408 */
-    float field_0x40c;                /* 0x40C */
-    float field_0x410;                /* 0x410 */
+    float target_ang_dir;             /* 0x400: the same for target_route */
+    float target_ang;                 /* 0x404 */
+    float target_dist;                /* 0x408: square of the distance */
+    float pl_route_dist;              /* 0x40C: how long the way to the player is */
+    float guard_pl_dist;              /* 0x410: how long the way from guard_pos to the player is */
     u8 field_0x414[0xc];              /* 0x414 */
-    Vec field_0x420;                  /* 0x420 */
+    Vec pl_route;                     /* 0x420: where it must go to come to the player */
     u8 field_0x430[0x10];             /* 0x430 */
-    Vec field_0x440;                  /* 0x440 */
-    cPlayer* field_0x450;             /* 0x450 */
-    float field_0x454;                /* 0x454 */
+    Vec target_route;                 /* 0x440: where it goes, the same as pl_route */
+    cPlayer* target;                  /* 0x450 */
+    float move_ang;                   /* 0x454: by r_no[1]: the direction it turns to */
     u8 field_0x458[0x8];              /* 0x458 */
-    Vec field_0x460;                  /* 0x460 */
-    Vec field_0x470;                  /* 0x470 */
-    Vec field_0x480;                  /* 0x480 */
+    Vec guard_pos;                    /* 0x460: where it began: guard_pl_dist counts from here */
+    Vec set_pos;                      /* 0x470: where it was set */
+    Vec set_ang;                      /* 0x480 */
     u8 field_0x490[0x8];              /* 0x490 */
     CLOTH_INFO cloth;                 /* 0x498 */
-    float field_0x4f8;                /* 0x4F8 */
-    float field_0x4fc;                /* 0x4FC */
+    float wall_pl_ang_dir;            /* 0x4F8: the same as wall_pl_ang, with its sign */
+    float wall_pl_ang;                /* 0x4FC: angle to the player as seen from the wall or ceiling it sits on, without sign */
     CAMERA camera;                    /* 0x500 */
-    Vec field_0x640;                  /* 0x640 */
+    Vec speed;                        /* 0x640: of a jump or a fall */
     u8 field_0x650[0x1c];             /* 0x650 */
     s32 field_0x66c;                  /* 0x66C */
     s32 field_0x670;                  /* 0x670 */
-    s32 field_0x674;                  /* 0x674 */
-    s32 field_0x678;                  /* 0x678 */
-    s32 field_0x67c;                  /* 0x67C */
+    s32 area_dmg_wait;                /* 0x674: until DmgMgr can hurt it again */
+    s32 eff_wait;                     /* 0x678: until the next effect 5, while it is frozen */
+    s32 atk_wait;                     /* 0x67C: until it attacks again */
     s32 field_0x680;                  /* 0x680 */
     u8 field_0x684[0x4];              /* 0x684 */
-    s32 field_0x688;                  /* 0x688 */
-    u32 field_0x68c;                  /* 0x68C */
-    s32 field_0x690;                  /* 0x690 */
-    float field_0x694;                /* 0x694 */
+    s32 no_atk_count;                 /* 0x688: frames without an attack: above 450 it gives up walking on the walls */
+    u32 stop_count;                   /* 0x68C: frames in which something was in its way */
+    s32 dmg_sum;                      /* 0x690: all damage since it staggered last; an attack may start with so much that the next hit is enough */
+    float sca_y;                      /* 0x694: it sinks together when it is dead */
     u8 field_0x698[0x8];              /* 0x698 */
-    Vec field_0x6a0;                  /* 0x6A0 */
-    s32 field_0x6b0;                  /* 0x6B0 */
-    s32 field_0x6b4;                  /* 0x6B4 */
-    s32 field_0x6b8;                  /* 0x6B8 */
-    s32 field_0x6bc;                  /* 0x6BC */
-    Vec field_0x6c0;                  /* 0x6C0 */
-    float field_0x6d0;                /* 0x6D0 */
-    s32 field_0x6d4;                  /* 0x6D4 */
-    cEm* field_0x6d8;                 /* 0x6D8 */
+    Vec normal;                       /* 0x6A0: of the ground, wall or ceiling it is on */
+    s32 aimed_count;                  /* 0x6B0: frames in which the player aims at it */
+    s32 down_time;                    /* 0x6B4: until it gets up again */
+    s32 run_wait;                     /* 0x6B8: until it runs again, r_no[1] = 2 */
+    s32 door_wait;                    /* 0x6BC: until it strikes against a door again */
+    Vec jump_pos;                     /* 0x6C0: the place on the wall that it looks at after the jump there */
+    float neck_ang;                   /* 0x6D0: Em2cNeckMove() */
+    s32 freeze_time;                  /* 0x6D4: so long it stays frozen (flag 0x800); damage makes it shorter */
+    cEm* hide_em;                     /* 0x6D8: Em2cHideOn(): the one of type 1, that attacks while this one is hidden */
     cCtrl* ctrl12;                    /* 0x6DC */
     TexRenderMng* tex_render;         /* 0x6E0 */
     TEXBLEND_TBL tex_blend;           /* 0x6E4 */
-    float field_0x704;                /* 0x704 */
-    s32 field_0x708;                  /* 0x708 */
-    u32 field_0x70c;                  /* 0x70C */
-    MOTION_INFO motion2;               /* 0x710 */
-    s32 field_0x800;                  /* 0x800 */
-    s32 field_0x804;                  /* 0x804 */
-    s32 field_0x808;                  /* 0x808 */
-    s32 field_0x80c;                  /* 0x80C */
-    s32 field_0x810;                  /* 0x810 */
-    s32 field_0x814;                  /* 0x814 */
-    s32 field_0x818;                  /* 0x818 */
-    u32 field_0x81c;                  /* 0x81C */
-    s16 field_0x820;                  /* 0x820 */
+    float aim_rate;                   /* 0x704: Em2cAimMotionSet(): -255 to 255, how much of the second motion is mixed in */
+    s32 aim_hokan;                    /* 0x708 */
+    u32 aim_frame;                    /* 0x70C */
+    MOTION_INFO motion2;              /* 0x710 */
+    s32 walk_mot;                     /* 0x800 */
+    s32 walk_mot_l;                   /* 0x804: mixed in for a curve; when it runs: the fast motion */
+    s32 walk_mot_r;                   /* 0x808 */
+    s32 walk_seq;                     /* 0x80C */
+    s32 walk_seq_l;                   /* 0x810 */
+    s32 walk_seq_r;                   /* 0x814 */
+    s32 walk_flag;                    /* 0x818 */
+    u32 find_se;                      /* 0x81C: the sound of Em2cFindSet() */
+    s16 find_se_wait;                 /* 0x820: until it is called again */
     u8 field_0x822[0x1];              /* 0x822 */
-    u8 field_0x823;                   /* 0x823 */
-    u8 field_0x824;                   /* 0x824 */
+    u8 atk_hit;                       /* 0x823: 1 = this attack has hit */
+    u8 act_end;                       /* 0x824: 1 = the player has pressed the button: he kicks or gets out of the way */
     u8 field_0x825[0x1];              /* 0x825 */
-    u8 field_0x826;                   /* 0x826 */
-    u8 field_0x827;                   /* 0x827 */
+    u8 atk_eff_kind;                  /* 0x826: of the effects of its attacks and quick moves: damage ends them */
+    u8 eff_kind;                      /* 0x827: of the effects it always has */
     u8 field_0x828;                   /* 0x828 */
 };
 

@@ -23,21 +23,12 @@ struct EMI_POINT;
 struct EM2B_WORK {
     u32 flag;                         /* 0x00 */
     s32 timer;                        /* 0x04: counts down */
-    s32 field_0x8;                    /* 0x08 */
-    s32 field_0xc;                    /* 0x0C */
+    s32 work0;                        /* 0x08: by r_no[1], a second timer */
+    s32 work1;                        /* 0x0C: by r_no[1]: the foot it began with, or how often the button was pressed */
     float field_0x10;                 /* 0x10 */
     u8 field_0x14[0xc];               /* 0x14 */
-    Vec field_0x20;                   /* 0x20 */
-    YARARE_INFO field_0x30;           /* 0x30 */
-    YARARE_INFO field_0x70;           /* 0x70 */
-    YARARE_INFO field_0xb0;           /* 0xB0 */
-    YARARE_INFO field_0xf0;           /* 0xF0 */
-    YARARE_INFO field_0x130;          /* 0x130 */
-    YARARE_INFO field_0x170;          /* 0x170 */
-    YARARE_INFO field_0x1b0;          /* 0x1B0 */
-    YARARE_INFO field_0x1f0;          /* 0x1F0 */
-    YARARE_INFO field_0x230;          /* 0x230 */
-    YARARE_INFO field_0x270;          /* 0x270 */
+    Vec work_vec0;                    /* 0x20: r_no[1] = 0xD: where it was one frame before */
+    YARARE_INFO yarare[10];           /* 0x30: the other parts of its body that can be hit; 9 = the parasite */
     float pl_ang_dir;                 /* 0x2B0: the same with its sign */
     float pl_ang;                     /* 0x2B4: angle to the player, without sign */
     u8 field_0x2b8[0x8];              /* 0x2B8 */
@@ -45,18 +36,18 @@ struct EM2B_WORK {
     float goal_ang;                   /* 0x2C4: angle to where it goes, without sign */
     float goal_dist;                  /* 0x2C8: square of the distance */
     float field_0x2cc;                /* 0x2CC */
-    Vec field_0x2d0;                  /* 0x2D0 */
+    Vec pl_route;                     /* 0x2D0: where it must go to come to the player */
     u8 field_0x2e0[0x10];             /* 0x2E0 */
     Vec goal;                         /* 0x2F0: where it goes */
-    cEm* field_0x300;                 /* 0x300 */
+    cEm* goal_em;                     /* 0x300: the player, pSUB, the dog or the tree that it goes to */
     cEm* dog;                         /* 0x304: the dog that helps the player */
     u8 field_0x308[0x8];              /* 0x308 */
-    Vec field_0x310;                  /* 0x310 */
+    Vec move_rest;                    /* 0x310: the way that is left to the place where it tears out the tree */
     cCtrl* ctrl12;                    /* 0x320: waiting times that all enemies share */
-    cModelInfo* field_0x324;          /* 0x324 */
-    TexRenderMng* field_0x328;        /* 0x328 */
-    TEXBLEND_TBL field_0x32c;         /* 0x32C */
-    float aim_ang;                    /* 0x34C */
+    cModelInfo* add_model;            /* 0x324: its second model */
+    TexRenderMng* tex_render;         /* 0x328 */
+    TEXBLEND_TBL tex_blend;           /* 0x32C */
+    float aim_rate;                   /* 0x34C: Em2bWalkMotionSet(): -255 to 255, how much of the second motion is mixed in */
     s32 aim_hokan;                    /* 0x350 */
     u32 aim_frame;                    /* 0x354 */
     u8 field_0x358[0x8];              /* 0x358 */
@@ -70,11 +61,11 @@ struct EM2B_WORK {
     u32 walk_flag;                    /* 0x468 */
     float neck_ang;                   /* 0x46C */
     CLOTH_INFO cloth;                 /* 0x470 */
-    CLOTH_INFO field_0x4d0;           /* 0x4D0 */
-    CLOTH_INFO field_0x530;           /* 0x530 */
+    CLOTH_INFO chain_cloth;           /* 0x4D0: of chain */
+    CLOTH_INFO chain_cloth2;          /* 0x530: of chain2 and chain3, and of the rope that type 3 has as chain */
     cObjChain* chain;                 /* 0x590 */
-    cObjChain* field_0x594;           /* 0x594 */
-    cObjChain* field_0x598;           /* 0x598 */
+    cObjChain* chain2;                /* 0x594 */
+    cObjChain* chain3;                /* 0x598 */
     cObj16* parasite;                 /* 0x59C */
     cObj* parasite_parts[10];         /* 0x5A0 */
     cObjYagura* yagura;               /* 0x5C8 */
@@ -86,26 +77,26 @@ struct EM2B_WORK {
     Vec* rock_point;                  /* 0x5E0: a place where it can take a rock */
     u8 field_0x5e4[0xc];              /* 0x5E4 */
     CAMERA camera;                    /* 0x5F0 */
-    s32 field_0x730;                  /* 0x730 */
-    s32 field_0x734;                  /* 0x734 */
-    s32 field_0x738;                  /* 0x738 */
+    s32 dmg_sum;                      /* 0x730: all damage since it staggered last */
+    s32 tree_wait;                    /* 0x734: until it looks for a tree again; nothing sets it */
+    s32 rock_wait;                    /* 0x738: until it looks for a rock again */
     s32 wait_time;                    /* 0x73C: until it attacks again */
     s32 rush_wait;                    /* 0x740: until it runs at the player again */
     s32 field_0x744;                  /* 0x744 */
-    s32 field_0x748;                  /* 0x748 */
-    s32 field_0x74c;                  /* 0x74C */
-    s32 field_0x750;                  /* 0x750 */
-    s32 field_0x754;                  /* 0x754 */
+    s32 lost_tree_wait;               /* 0x748: until lost_tree falls to pieces */
+    s32 sub_wait;                     /* 0x74C: until it goes for pSUB again */
+    s32 release_dmg;                  /* 0x750: so much damage until it lets go of pSUB */
+    s32 parasite_dmg;                 /* 0x754: damage while the parasite is out: above 400 it falls */
     u32 stop_count;                   /* 0x758: frames in which something held it up */
     s32 dog_time;                     /* 0x75C: how long it looks at the dog */
     s32 dog_wait;                     /* 0x760: until it does that again */
-    s32 field_0x764;                  /* 0x764 */
-    float field_0x768;                /* 0x768 */
+    s32 hold_time;                    /* 0x764: em_flag 0x10: it has a tree or a rock, or had one a moment ago */
+    float sca_y;                      /* 0x768: it sinks together when it is dead */
     u8 eff_kind;                      /* 0x76C: EspPullCoreKind: of the effects on the parasite */
-    u8 field_0x76d;                   /* 0x76D */
+    u8 catch_eff_kind;                /* 0x76D: of the effects while it holds the player */
     u8 atk_hit;                       /* 0x76E: 1 = this attack has hit */
     u8 foot;                          /* 0x76F: 0, 1 = which foot is in front */
-    u8 field_0x770;                   /* 0x770 */
+    u8 climb_btn;                     /* 0x770: which of two buttons the player must press on its back */
     u8 eff_no;                        /* 0x771: file of its effects */
     /* size 0x780 */
 };

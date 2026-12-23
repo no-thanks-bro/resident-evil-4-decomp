@@ -30,6 +30,8 @@ So take as many as are clear in one landing, one landing per class or two. Style
 - `cModel::field_0x15c_b` is four members: [0] how far the foot shadow is faded out, [1] 0 = the texture is lit, [2] and [3] kind and number of a texture that is mixed in, `field_0x160` how strongly.
   They must be split first (then `cModel::field_0x15c_b[2]` is no array any more); not done here.
 - Not clear: `cModel` 0x11F, 0x154, 0x3B4 (1 = no correction for a scale that differs by axis), `cEm` 0x4C2, `cAtariInfo` 0x2A, 0x30, 0x60, `YARARE_INFO` 0x34 (a square of a distance, only `GetWepTargetList`), `cSubChar` 0x754.
+- `EM2B_WORK` 0x744 (while it runs, r_no[1] = 6 is allowed; looks like a wait the wrong way round); `EM2C_WORK` 0x66C, 0x670, 0x828 (only written), 0x680 (only counts down);
+  `EM2D_WORK` 0x683 (effects ended at death, nothing makes them), 0x685 (only written).
 
 ## Sharing out the rest
 
