@@ -102,6 +102,17 @@ inline void PutQuad(u128 *&p, u32 x, u32 y, u32 z, u32 w)
         : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "$8", "$9", "$10", "memory");
 }
 
+/* Four words, the third one a number. */
+inline void PutQuadF(u128 *&p, u32 x, u32 y, f32 z, u32 w)
+{
+    asm("pextlw $8, %2, %1\n"
+        "pextlw $9, %4, %3\n"
+        "pcpyld $10, $9, $8\n"
+        "sq $10, 0(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "$8", "$9", "$10", "memory");
+}
+
 /* The same as PutQuad(OTW*, ...). */
 inline void AppendQuad(OTW* otw, u64 lo, u64 hi)
 {
@@ -158,6 +169,13 @@ inline void AppendMatrix(OTW* otw, const Mtx m)
     otw->vif1_ptr = p;
 }
 
+inline void AppendQuadF(OTW* otw, u32 x, u32 y, f32 z, u32 w)
+{
+    u128* p = otw->vif1_ptr;
+    PutQuadF(p, x, y, z, w);
+    otw->vif1_ptr = p;
+}
+
 /* Leaves the place for a tag whose size is not known yet. */
 inline u64* BeginTag(OTW* otw)
 {
@@ -191,6 +209,13 @@ inline void PutQuad(u128 *&p, u128 q)
     asm("sq %1, 0(%0)\n"
         "addiu %0, %0, 16"
         : "=&r"(p) : "r"(q), "0"(p) : "memory");
+}
+
+inline void AppendQuad(OTW* otw, u128 q)
+{
+    u128* p = otw->vif1_ptr;
+    PutQuad(p, q);
+    otw->vif1_ptr = p;
 }
 
 #endif

@@ -48,5 +48,6 @@ inline u64 DMA_TAG(u32 qwc, u32 id) { return (u64)qwc | ((u64)id << 28); }
 #define VIF_FLUSH 0x11000000
 #define VIF_FLUSHA 0x13000000
 #define VIF_DIRECT(qwc) (0x50000000 | (qwc))
+#define VIF_MSCAL(adr) (0x14000000 | (adr))
 
 #endif

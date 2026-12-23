@@ -2,7 +2,9 @@
 #include "include_asm.h"
 #include "TexRender.h"
 #include "camera.h"
+#include "eeregs.h"
 #include "esp_sub.h"
+#include "foot_shadow.h"
 #include "global.h"
 #include "libvu0.h"
 #include "main.h"
@@ -17,6 +19,7 @@
 #include "ps2vif1.h"
 #include "trans_light.h"
 #include "vu0math.h"
+#include "vu0model.h"
 #include "vu0packet.h"
 
 /* A point or a normal of a model that changes its shape */
@@ -48,6 +51,8 @@ struct SHAPE_INDEX {
     u16 uv;
 };
 
+void shape_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
+void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
 static void shape_quads(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
     const tagVec& mat, u8*& list);
 static void shape_triangles(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
@@ -63,6 +68,38 @@ extern TEXHeader blend_tex; /* the picture that TexBlend() puts in place of anot
 extern f32 pos_scale;       /* the size of one step in the numbers of a shape */
 extern f32 nrm_scale;
 extern f32 uv_scale;
+
+/* The code for the vector unit: num quadwords go to its memory at adr. */
+static inline u32 VifUnpack(u32 num, u32 adr) { return 0x6C000000 | (num << 16 | adr); }
+
+/* The lights go to one of two places, in turns; gives the place. */
+static inline u32 LightPacket(OTW* otw)
+{
+    ps2gl.light_flip ^= 1;
+    u32 adr = ps2gl.light_flip ? 0x32E : 0x33E;
+    AppendQuad(otw, DMA_CNT(16), 0x01000404, VifUnpack(16, adr));
+    for (int i = 0; i < 4; i++) {
+        AppendMatrix(otw, ((const Mtx*)ps2gl.light)[i]);
+    }
+    return adr;
+}
+
+/* The matrices from the parts of a model to the camera, into the scratch pad. */
+static inline void MatrixPalette(cModel* model)
+{
+    Mtx* mtx = (Mtx*)SCRATCH_PAD;
+    if (model->parts_num == 1 && model->be_flag & 0x40000000) {
+        PSMTXConcat(pG->camera.view, model->parts->field_0x10, mtx[0]);
+    } else {
+        LoadViewMatrix(pG->camera.view);
+        for (u32 i = 0; i < model->parts_num; i++) {
+            cParts* parts = model->getPartsPtr(i);
+            if (parts) {
+                ConcatViewMatrix(parts->field_0x10, parts->field_0x120, mtx[i]);
+            }
+        }
+    }
+}
 
 /* The matrices of the camera, and the registers that stay the same for all models. */
 void Trans_before()
@@ -226,10 +263,37 @@ INCLUDE_ASM(InsertPacket__FP6cModel);
 
 INCLUDE_ASM(InsertPacketSCR__FP6cModel);
 
-INCLUDE_ASM(InsertPacketSS__FP6cModel);
+/* A model whose points are worked out here (shape_trans), or that has highlights. */
+void InsertPacketSS(cModel* model)
+{
+    if (!STA_CK(STATUS_FLAG_37) && model->field_0x398 && model->be_flag & 0x10) {
+        DrawFootShadow(model);
+    }
+    model->otw.Open();
+    cModelInfo* info = model->model_info;
+    Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
+    Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
+    f32 scale = calc_src_col(amb, mat, model);
+    ScaleByW(mat, amb);
+    u32 adr = LightPacket(&model->otw);
+    MatrixPalette(model);
+    do {
+        if (!(info->be_flag & 0x8)) {
+            info = info->next_info;
+            continue;
+        }
+        if (info->model_data->field_0x20) {
+            shape_trans(model, info, scale, adr, amb, mat);
+        } else {
+            specular_trans(model, info, scale, adr, amb, mat);
+        }
+        info = info->next_info;
+    } while (info);
+    model->otw.Close();
+}
 
 /* A model whose points move by themselves: the corners are worked out here, not by the vector unit. */
-void shape_trans(cModel* model, cModelInfo* info, u32, const tagVec& amb, const tagVec& mat, f32)
+void shape_trans(cModel* model, cModelInfo* info, f32, u32, const tagVec& amb, const tagVec& mat)
 {
     Mtx mtx[0x100];
     cModelData* data = info->model_data;
@@ -484,7 +548,7 @@ static void shape_strip(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nr
     list = (u8*)idx;
 }
 
-INCLUDE_ASM(specular_trans__FP6cModelP10cModelInfoUiRC6tagVecT3f);
+INCLUDE_ASM(specular_trans__FP6cModelP10cModelInfofUiRC6tagVecT4);
 
 /* The two colours that the vector unit begins with; returns how much of the model is seen. */
 float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
@@ -632,7 +696,59 @@ INCLUDE_ASM(InsertPacketThermo__FP6cModel);
 
 INCLUDE_ASM(InsertPacketSCRThermo__FP6cModel);
 
-INCLUDE_ASM(specular_setup__FPC11cPolyHeaderPC10cModelInfoPC9TEXHeaderPA3_CfRC6tagVecRUiP3OTW);
+/* The packets for the highlights of a polygon list: the matrix that turns normals into places of the texture, and the texture. */
+void specular_setup(const cPolyHeader* poly, const cModelInfo* info, const TEXHeader* tex, const Mtx mtx, const tagVec& mat, u32& adr, OTW* otw)
+{
+    if (!(poly->field_0x00 & 0x13)) {
+        adr = 0;
+        return;
+    }
+    u32 r;
+    u32 g;
+    u32 b;
+    if (info->color2.a == 0) {
+        r = poly->field_0x05 >> 1;
+        g = poly->field_0x06 >> 1;
+        b = poly->field_0x07 >> 1;
+    } else {
+        r = info->color2.r >> 1;
+        g = info->color2.g >> 1;
+        b = info->color2.b >> 1;
+    }
+    u32 a = (u32)(mat.w * 128.0f);
+    u64 mip;
+    bool flip;
+    Mtx m;
+    Mtx scale;
+    Mtx trans;
+    TEXHeader* spec = &((TEXPalette*)DataAdr(pG->field_0x50, 4))->header[poly->field_0x04];
+    PS2TEX::BuildTex(spec, otw, mip, flip);
+    f32 size = poly->field_0x0a * 0.01f;
+    if (size <= 0.0f) {
+        size = 0.5f;
+    }
+    if (poly->field_0x00 & 0x100 || /* never set: the byte has only eight bits */
+         PS2VIF1::current_type == MPGTYPE_SSCRN) {
+        size *= 0.5f;
+    }
+    if (PS2VIF1::current_type == MPGTYPE_SSCRN) {
+        PSMTXScale(scale, size, -size, 0.0f);
+    } else {
+        PSMTXScale(scale, size, size, 0.0f);
+    }
+    PSMTXTrans(trans, 0.5f, 0.5f, 1.0f);
+    PSMTXConcat(scale, mtx, m);
+    PSMTXConcat(trans, m, m);
+    adr = ps2gl.field_0x271 ? 0x3E9 : 0x3E0;
+    AppendQuad(otw, DMA_CNT(9), 0x01000404, adr | 0x6C090000);
+    AppendQuad(otw, r, g, b, a);
+    AppendQuad(otw, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(otw, 0, SCE_GS_TEXFLUSH);
+    AppendQuad(otw, tex->tex0, SCE_GS_TEX0_1);
+    AppendQuad(otw, spec->tex0, SCE_GS_TEX0_2);
+    AppendMatrix(otw, m);
+    ps2gl.field_0x271 ^= 1;
+}
 
 /* The matrix that turns normals of the model into places of the texture for highlights. */
 void calc_specular_mtx(cModel* model, Mtx out)

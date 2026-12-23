@@ -207,6 +207,67 @@ inline void StorePartsMatrix(Mtx m, Vec &world, Vec &scale)
         : : "r"(m), "r"(&world), "r"(&scale) : "memory");
 }
 
+/* v.xyz *= scale.w */
+inline void ScaleByW(Vec &v, const Vec &scale)
+{
+    asm("lqc2 vf20, %1\n"
+        "lqc2 vf21, %0\n"
+        "vmulw.xyz vf21, vf21, vf20w\n"
+        "sqc2 vf21, %0"
+        : : "m"(v), "m"(scale) : "memory");
+}
+
+/* The matrix of the camera stays in vf28-vf31 for ConcatViewMatrix */
+inline void LoadViewMatrix(const Mtx view)
+{
+    asm("lqc2 vf28, 0(%0)\n"
+        "lqc2 vf29, 0x10(%0)\n"
+        "lqc2 vf30, 0x20(%0)\n"
+        "lqc2 vf31, 0x30(%0)"
+        : : "r"(view));
+}
+
+/* out = view * world * base; base has only its diagonal and the position */
+inline void ConcatViewMatrix(const Mtx world, const Mtx base, Mtx out)
+{
+    asm("lqc2 vf20, 0(%0)\n"
+        "lqc2 vf21, 0x10(%0)\n"
+        "lqc2 vf22, 0x20(%0)\n"
+        "lqc2 vf23, 0x30(%0)\n"
+        "lqc2 vf24, 0(%1)\n"
+        "lqc2 vf25, 0x10(%1)\n"
+        "lqc2 vf26, 0x20(%1)\n"
+        "lqc2 vf27, 0x30(%1)\n"
+        "vmulx.xyzw vf24, vf20, vf24x\n"
+        "vmuly.xyzw vf25, vf21, vf25y\n"
+        "vmulz.xyzw vf26, vf22, vf26z\n"
+        "vmulax.xyzw ACC, vf20, vf27x\n"
+        "vmadday.xyzw ACC, vf21, vf27y\n"
+        "vmaddaz.xyzw ACC, vf22, vf27z\n"
+        "vmaddw.xyzw vf27, vf23, vf27w\n"
+        "vmulax.xyzw ACC, vf28, vf24x\n"
+        "vmadday.xyzw ACC, vf29, vf24y\n"
+        "vmaddaz.xyzw ACC, vf30, vf24z\n"
+        "vmaddw.xyzw vf24, vf31, vf24w\n"
+        "vmulax.xyzw ACC, vf28, vf25x\n"
+        "vmadday.xyzw ACC, vf29, vf25y\n"
+        "vmaddaz.xyzw ACC, vf30, vf25z\n"
+        "vmaddw.xyzw vf25, vf31, vf25w\n"
+        "vmulax.xyzw ACC, vf28, vf26x\n"
+        "vmadday.xyzw ACC, vf29, vf26y\n"
+        "vmaddaz.xyzw ACC, vf30, vf26z\n"
+        "vmaddw.xyzw vf26, vf31, vf26w\n"
+        "vmulax.xyzw ACC, vf28, vf27x\n"
+        "vmadday.xyzw ACC, vf29, vf27y\n"
+        "vmaddaz.xyzw ACC, vf30, vf27z\n"
+        "vmaddw.xyzw vf27, vf31, vf27w\n"
+        "sqc2 vf24, 0(%2)\n"
+        "sqc2 vf25, 0x10(%2)\n"
+        "sqc2 vf26, 0x20(%2)\n"
+        "sqc2 vf27, 0x30(%2)"
+        : : "r"(world), "r"(base), "r"(out) : "memory");
+}
+
 /* Keeps angle, place and size of a part. */
 inline void SavePoseM(cParts* p)
 {

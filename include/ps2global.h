@@ -48,10 +48,12 @@ public:
     f32 proj[4][4]; /* 0x1B0 */
     u8 field_0x1f0[0x40];
     f32 view_proj[4][4]; /* 0x230 */
-    u8 field_0x270; /* 0x270 */
-    u8 field_0x271[0xF];
+    u8 field_0x270; /* 0x270: which of the two buffers for the next model */
+    u8 field_0x271; /* 0x271: the same for the next highlight */
+    u8 field_0x272[0xE];
     u32 light_mask; /* 0x280 */
-    u8 field_0x284[0xC];
+    u32 light_flip; /* 0x284: which of the two places for the lights */
+    u8 field_0x288[0x8];
     PS2LIGHT light[8]; /* 0x290 */
     PS2CHAN chan[2];   /* 0x490 */
     u32 field_0x4b8;
