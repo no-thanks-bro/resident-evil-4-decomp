@@ -84,8 +84,8 @@ relatives; the next agent goes on where the last one stopped.
 | D4 | done | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
 | D5 | lane 5, 2nd session (`obj_gondola` done) | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
 | D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
-| D7 | lane 10, 2nd session (`em_cloth` `em_dmg` done, `em_box` but for `checkAction`: try the new `ABSF`) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
-| D8 | open | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
+| D7 | done (`SetRack` of `em_rack` parked at 97.9%) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
+| D8 | lane 10 | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
 | D10 | lane 1 (the four files stand as skeletons, no function done; begin with the small ones of `pl_wep`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | open (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
