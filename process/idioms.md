@@ -196,3 +196,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] A constant that is only stored sits in a saved register over a call -> one variable for the whole function that is set at many places (`item`, `n` in GetDropBullet), not one in each block.
 - [flow] A block that stands twice is joined only from its last store on, the game joins all of it -> the short arm first: `if (a < 2) { x = 10; } else { long }` (GetDropBullet).
 - [code] `a + b % 6 + c % 6` with the constant added to the second rest -> the constant is written first: `20 + Rnd() % 6 + Rnd() % 6` (RandomItemCk).
+- [regs] `li $a0, 30; sb $a0` where ours has `$v0`, although both are free behind it -> the same member gets the same constant a second time further down on the
+  straight way; the compiler drops the second store after the registers are given (Em21DamageCk).
+- [regs] `abs.s $f13, $f0` and a distance in `$f2` where ours has `$f1` -> the values go into variables that are used elsewhere in the function too, set inside the
+  condition: `} else if ((ang = ABSF(Muku(..))) < x) {`; as statements of their own the equal ends of two cases are not joined any more (Em21_R1_08).
