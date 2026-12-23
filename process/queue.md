@@ -22,7 +22,6 @@ Where the tool finds nothing, the cause is usually not in the function but in a 
 | K6 | lane 7 | `At_em_sphere_sphere_ck` of `at_check` (91.9%, a variant 92.6%), `roomInit` of `game` (99.9%), `movePath` of `light_area` (88%) |
 | K1 | lane 12 | `drawFrame` of `ps2sofdec` (75.8%), `draw` of `fade` (70.1%, unnatural store; 48.7% without) |
 | K2 | lane 10 | `r1_fly` (97.42%) and `setBomb` (97.20%) of `em_mine`, `Em3fNextAct` of `em3f` (97.84%, one wrong register) |
-| K3 | lane 6 | `EspCommonTrans` (97.14%) and `EspCalcVertexScissor` (98.02%) of `esp_sub`, `SetFreeWork` of `esp1a` (98.4%; the file should not include `light.h`) |
 | K4 | lane 3 | `keyTask` of `r306` (70.4%), `MercSysMoveStart` of `mercenaries` (94.4%), `PlWepHitCheck2` of `pl_wep` (97.2%) |
 | K7 | lane 4 | `Esp08_Trans` (98.78%, four float registers), `Esp18_Trans` (98.55%, two stack places). Compare with `Esp04_Trans`, `EspCommonTransVu1` and `func_00289970`, all matched: which helper, type or inline do they have that is written out here? |
 | K8 | lane 1 | `main` (99.73%; `light.h` belongs before the filter headers), `SndCall` of `ps2snd` (99.69%), `tvModeWide` of `tv_mode` (98.7%, first loop); then the data of `ps2_dealtim2` (`process/parked/ps2_dealtim2/data.cpp`) |
