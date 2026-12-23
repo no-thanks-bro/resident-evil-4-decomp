@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 87.01% with the present one. */
 /* 87.01%, code. The game keeps two registers with the constant 3 in the loop over the room's points: one for a compare of `type` or
    `kind` (int), one for the store `field_0x16 = 3` (byte). Ours has one: loop.c (combine_movables) joins a constant of a narrow mode with a
    wider one. Same as em10's Em10AimAngSet, Em10TurnSet, Em10JumpPointCk.

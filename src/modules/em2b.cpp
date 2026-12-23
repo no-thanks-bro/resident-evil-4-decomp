@@ -4215,7 +4215,34 @@ void Em2bNeckMove(cEm2b* em)
     parts->field_0x1b0.z = 0.0f;
 }
 
-INCLUDE_ASM(Em2bWalkMotionSet__FP5cEm2bPvN51Ui);
+void Em2bWalkMotionSet(cEm2b* em, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r, u32 flag)
+{
+    EM2B_WORK* wk = &em->wk;
+    void* side_mot;
+    void* side_seq;
+    MOTION_INFO* motion2;
+    float ang = ABSF(wk->aim_ang);
+
+    MotionSetCore(em, &em->motion, mot, seq, wk->aim_hokan, flag, wk->aim_frame);
+    if (wk->aim_ang < 0.0f) {
+        side_mot = mot_l;
+        side_seq = seq_l;
+    } else {
+        side_mot = mot_r;
+        side_seq = seq_r;
+    }
+    motion2 = &wk->motion2;
+    MotionSetCore(em, motion2, side_mot, side_seq, wk->aim_hokan, flag, wk->aim_frame);
+    em->field_0x310 = motion2;
+    motion2->blend_ratio = ang * (1.0f / 256.0f);
+    if (wk->aim_hokan) {
+        wk->aim_hokan--;
+    }
+    wk->aim_frame++;
+    if (wk->aim_frame >= em->motion.field_0xdc) {
+        wk->aim_frame = 0;
+    }
+}
 
 void Em2bClothSet(cEm2b* em)
 {

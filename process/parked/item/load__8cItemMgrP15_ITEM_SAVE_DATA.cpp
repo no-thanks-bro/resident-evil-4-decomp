@@ -1,6 +1,4 @@
-/* 97.3%: in the switch the 1 of `case ITEM_TYPE_WEAPON` is loaded on the spot in the game (`li $v0, 1; beq`), here it shares the
-   register ($fp, taken out of the loop) with `p->num = 1`. Tried: type in a variable (int, u8), order of the cases, a variable
-   for the 1, the forms of the flag for Ashley. Idea: something keeps the loop pass from joining the two constants. */
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 97.27% with the present one. */
 void cItemMgr::load(_ITEM_SAVE_DATA* data)
 {
     ITEM_SAVE* save = data->item;
@@ -22,6 +20,10 @@ void cItemMgr::load(_ITEM_SAVE_DATA* data)
             }
             switch (itemType(p->id)) {
             case ITEM_TYPE_WEAPON:
+                p->level = save[i].num;
+                p->bullet = save[i].bullet;
+                p->num = 1;
+                break;
             case ITEM_TYPE_PARTS:
                 p->level = save[i].num;
                 p->bullet = save[i].bullet;

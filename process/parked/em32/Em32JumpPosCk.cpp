@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 89.61% with the present one. */
 /* Em32JumpPosCk, 89.61%: only the constant 1 (of `p->kind == 1` and `r_no[0] = 1`) sits in $s6 for the whole loop; the game loads
    it at both places, which also makes the frame 0x10 smaller. Tried: declarations inside the loop, break instead of
    return, else, other orders of from.y / to.y, `!hitCheck` around the block, switch for the kind, a pointer to r_no.

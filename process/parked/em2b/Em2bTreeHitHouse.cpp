@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 97.17% with the present one. */
 /* 97.17%, regs: `lw v1,pG; sll v0,i,6`, ours has v0 and v1 the other way round. It has the join of the two constants too:
    The game keeps two registers with the constant 3 in the loop over the room's points: one for a compare of `type` or
    `kind` (int), one for the store `field_0x16 = 3` (byte). Ours has one: loop.c (combine_movables) joins a constant of a narrow mode with a

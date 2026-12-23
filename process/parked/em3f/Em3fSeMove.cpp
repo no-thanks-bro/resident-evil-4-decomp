@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 67.09% with the present one. */
 // 67.09%, 79 instructions, the original 78. "One constant, two widths" (process/leads.md): the 1 of `se_kind[i] == 1` and
 // the 1 stored into se_done[i] are loaded one after the other in the game, ours takes both out of the loop into $s5.
 // Everything else is the same but for the registers that follow from it. Next: nothing before that question is solved.

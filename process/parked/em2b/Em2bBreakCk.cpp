@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 96.75% with the present one. */
 /* 56.10%, code. The game keeps two registers with the constant 3 in the loop over the room's points: one for a compare of `type` or
    `kind` (int), one for the store `field_0x16 = 3` (byte). Ours has one: loop.c (combine_movables) joins a constant of a narrow mode with a
    wider one. Same as em10's Em10AimAngSet, Em10TurnSet, Em10JumpPointCk.
@@ -8,6 +9,7 @@ void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
 {
     EMI_POINT* emi;
     cEmRock* rock;
+    EM_ROCK_WORK* rock_wk;
     cParts* parts;
     int i;
 
@@ -77,8 +79,8 @@ void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
             }
         }
     }
-    for (u32 j = 0; j < EmMgr.getArrayNum(); j++) {
-        rock = (cEmRock*)EmMgr.fastAt(j);
+    for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
+        rock = (cEmRock*)EmMgr.fastAt(i);
         if (!rock->isAlive()) {
             continue;
         }
@@ -94,8 +96,9 @@ void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
         if (rock->field_0x11d != 3) {
             continue;
         }
+        rock_wk = &rock->wk;
         parts = rock->getPartsPtr(0);
-        if (SQ_DIST(&parts->world, pos) < (r + rock->field_0x4e0) * (r + rock->field_0x4e0)) {
+        if (SQ_DIST(&parts->world, pos) < (r + rock_wk->radius) * (r + rock_wk->radius)) {
             rock->setBreakR11E();
         }
     }

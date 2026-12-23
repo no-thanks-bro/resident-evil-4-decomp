@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); em10 95.42% with the present one. */
 /* em40: MATCH. em10: 95.42%, flow. As Em10AimAngSet. */
 
 /* The same for a corner he already stands at. */

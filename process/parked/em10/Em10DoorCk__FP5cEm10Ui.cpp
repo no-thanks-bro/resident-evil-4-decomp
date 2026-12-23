@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); em10 82.92% with the present one. */
 // Em10DoorCk (em10 0x35078, em40 0x581a0): MATCH at -O0, 82.92% at -O1 [calls].
 // One cause at -O1: the constant 1 (`ckOpen() == 1`, `r_no[0] = 1`) is moved out of the loop into $s7, the game loads it each time.
 // All else follows from it (`if (Em10OtherWaitCk(em) == true)`, wrong at -O0, leaves only that difference).

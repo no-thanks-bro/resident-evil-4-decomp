@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); em10 96.50% with the present one. */
 /* em40: MATCH. em10: 96.50%, flow. The game keeps `li 1` of `type != 1` inside the loop and takes the registers of the first
    address the other way round. The same in Em10TurnSet and Em10JumpPointCk, all three with `switch (emi->kind)` in the loop; the loops
    without it (Em10HidePointSet, Em10AreaOutCk, Em10RouteAngSet) match in this form.

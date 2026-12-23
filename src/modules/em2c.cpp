@@ -6281,9 +6281,54 @@ void Em2cActAvoid4(cEm* em)
 
 INCLUDE_ASM(Em2cPlAvoid4__FP7cPlayer);
 
-INCLUDE_ASM(Em2cAimMotionSet__FP5cEm2cPvN51Ui);
+void Em2cAimMotionSet(cEm2c* em, void* mot0, void* mot1, void* mot2, void* mot3, void* mot4, void* mot5, u32 flag)
+{
+    EM2C_WORK* wk = &em->wk;
+    MOTION_INFO* info;
+    void* mot;
+    void* seq;
+    float rate = ABSF(wk->field_0x704);
 
-INCLUDE_ASM(Em2cAimMotionSet2__FP5cEm2cPvN31Ui);
+    MotionSetCore(em, &em->motion, mot0, mot3, wk->field_0x708, flag, wk->field_0x70c);
+    if (wk->field_0x704 > 0.0f) {
+        mot = mot1;
+        seq = mot4;
+    } else {
+        mot = mot2;
+        seq = mot5;
+    }
+    info = &wk->motion2;
+    MotionSetCore(em, info, mot, seq, wk->field_0x708, flag, wk->field_0x70c);
+    em->field_0x310 = info;
+    info->blend_ratio = rate * (1.0f / 256.0f);
+    if (wk->field_0x708) {
+        wk->field_0x708--;
+    }
+    wk->field_0x70c++;
+    if (wk->field_0x70c >= (u16)em->motion.field_0xdc) {
+        wk->field_0x70c = 0;
+    }
+}
+
+void Em2cAimMotionSet2(cEm2c* em, void* mot0, void* mot1, void* mot2, void* mot3, u32 flag)
+{
+    EM2C_WORK* wk = &em->wk;
+    MOTION_INFO* info;
+    float rate = ABSF(wk->field_0x704);
+
+    MotionSetCore(em, &em->motion, mot0, mot2, wk->field_0x708, flag, wk->field_0x70c);
+    info = &wk->motion2;
+    MotionSetCore(em, info, mot1, mot3, wk->field_0x708, flag, wk->field_0x70c);
+    em->field_0x310 = info;
+    info->blend_ratio = rate * (1.0f / 256.0f);
+    if (wk->field_0x708) {
+        wk->field_0x708--;
+    }
+    wk->field_0x70c++;
+    if (wk->field_0x70c >= (u16)em->motion.field_0xdc) {
+        wk->field_0x70c = 0;
+    }
+}
 
 void Em2cTexInit(cEm2c* em)
 {

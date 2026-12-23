@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 83.18% with the present one. */
 /* Best: 98.2%, flow.
    Next: the test of hp above 300: the game has slti / bnel to the other branch and that branch behind the loop body; the rest matches. */
 void Em2cDoorShockCk(cEm2c* em)

@@ -1,3 +1,4 @@
+/* The text below is a MATCH with the compiler copy of process/notes/S3_widths.md (constants of two widths not joined); 98.46% with the present one. */
 /* 98.46% [code], 387 of 389. Left: the game loads the constants 1 and 2 again for the compares of `switch (p->kind)` and keeps 1 and 2 for
    `r_no[..] = 1` and `dmg_info.time = 2` in saved registers of their own; ours uses the saved registers for the compares too.
    Reason (loop.c, combine_movables, seen in the dump of -dL): the constants of the switch (32 bit) come first in the loop, the ones for the
