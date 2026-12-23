@@ -9,19 +9,22 @@ class cCoord;
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP16_WORK {
+    u32 num;          /* 0x00: points of the string */
+    cEsp* pos_buf;    /* 0x04 */
+    cEsp* speed_buf;  /* 0x08 */
+    Vec gravity;      /* 0x10 */
+    Vec shake;        /* 0x20 */
+    float spring;     /* 0x30 */
+    float speed_rate; /* 0x34 */
+    float length;     /* 0x38: between two points */
+    cCoord* end;      /* 0x3C: the part of the model that holds the other end */
+};
+
+/* A string that hangs down from a place, or between two. */
 class cEsp16 : public cEsp {
 public:
-    s32 field_0x150;                 /* 0x150 */
-    cEsp* field_0x154;               /* 0x154 */
-    cEsp* field_0x158;               /* 0x158 */
-    u8 field_0x15c[0x4];             /* 0x15C */
-    Vec field_0x160;                 /* 0x160 ? */
-    Vec field_0x170;                 /* 0x170 ? */
-    float field_0x180;               /* 0x180 */
-    float field_0x184;               /* 0x184 */
-    float field_0x188;               /* 0x188 */
-    cCoord* field_0x18c;             /* 0x18C ? */
-    /* size 0x190 or more */
+    ESP16_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

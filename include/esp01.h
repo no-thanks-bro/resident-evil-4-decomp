@@ -10,14 +10,16 @@ class cEsp;
 struct cEspSeqTbl;
 struct tagVec;
 
+struct ESP01_WORK {
+    u16 num;  /* 0x00: parts of the strip */
+    u16 step; /* 0x02: frames between two of its points */
+    Vec pos;  /* 0x10: where it began */
+};
+
+/* A strip along the way of something that was thrown. */
 class cEsp01 : public cEsp {
 public:
-    u16 field_0x150;                 /* 0x150 ? */
-    u16 field_0x152;                 /* 0x152 ? */
-    u8 field_0x154[0xc];             /* 0x154 */
-    Vec field_0x160;                 /* 0x160 */
-    u8 field_0x170[0x10];            /* 0x170 */
-    /* size 0x180 or more */
+    ESP01_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);
