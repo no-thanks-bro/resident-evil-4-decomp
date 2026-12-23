@@ -13757,7 +13757,694 @@ void Em10_R0_Damage(cEm10* em)
     Em10_R1_Dm_tbl[em->r_no[1]](em);
 }
 
-INCLUDE_ASM(Em10_R1_Dm_00__FP5cEm10);
+void Em10_R1_Dm_00(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    void* mot;
+    void* mot2;
+    s32 flag;
+    float ang;
+    u32 type;
+    u32 no;
+    YARARE_INFO* yarare;
+
+    switch (em->r_no[2]) {
+    case 0:
+        yarare = em->dmg_info.yarare;
+        wk->flag &= ~0x8000000;
+        Em10HandAngReset(em);
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        if (wk->field_0x3f4 != 4) {
+            wk->field_0x3f4 = 3;
+        }
+        ang = Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
+        ang = ABSF(ang);
+        if (ang < PI / 2.0f) {
+            type = 0;
+            if (yarare->field_0x2e == 8) {
+                type = 1;
+            }
+            if (yarare->field_0x2e == 9) {
+                type = 2;
+            }
+            if (yarare->field_0x2e == 0xE) {
+                type = 3;
+            }
+            if (yarare->field_0x2e == 0xF) {
+                type = 4;
+            }
+            if (yarare->field_0x2e == 0x13) {
+                type = 5;
+            }
+            if (yarare->field_0x2e == 0x17) {
+                type = 6;
+            }
+            if (yarare->field_0x2e == 0x14) {
+                type = 8;
+            }
+            if (yarare->field_0x2e == 0x18) {
+                type = 9;
+            }
+        } else {
+            type = 7;
+            if (yarare->field_0x2e == 0x14) {
+                type = 8;
+            }
+            if (yarare->field_0x2e == 0x18) {
+                type = 9;
+            }
+            if (yarare->field_0x2e == 9) {
+                type = 10;
+            }
+            if (yarare->field_0x2e == 0xF) {
+                type = 11;
+            }
+        }
+        if (wk->wep_type == 12) {
+            type = 12;
+        }
+        wk->timer = 0;
+        wk->field_0xe8 = 0;
+        wk->field_0xec = 2;
+        wk->field_0xf4 = 10;
+        wk->field_0x100 = 0;
+        if (em->field_0x11d == 6 || em->field_0x11d == 0x16) {
+            if (type == 8) {
+                type = 5;
+            }
+            if (type == 9) {
+                type = 6;
+            }
+        }
+        flag = 1;
+        mot2 = NULL;
+        wk->field_0x3e6 = wk->field_0x404;
+        switch (type) {
+        default:
+        case 0:
+            switch (Rnd() % 3) {
+            default:
+            case 0:
+                mot = EmMotion(em, 38);
+                mot2 = EmMotion(em, 39);
+                break;
+            case 1:
+                mot = EmMotion(em, 40);
+                mot2 = EmMotion(em, 41);
+                break;
+            case 2:
+                mot = EmMotion(em, 40);
+                mot2 = EmMotion(em, 41);
+                break;
+            }
+            if (em->motion.flag & 0x40) {
+                flag = 1;
+            } else {
+                flag = 0x41;
+            }
+            if (wk->wep_type == 1) {
+                mot = EmMotion(em, 345);
+                mot2 = EmMotion(em, 346);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (wk->wep_type == 6) {
+                mot = EmMotion(em, 324);
+                mot2 = EmMotion(em, 325);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (wk->wep_type == 4) {
+                mot = EmMotion(em, 247);
+                mot2 = EmMotion(em, 248);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (wk->shield) {
+                mot = EmMotion(em, 374);
+                mot2 = EmMotion(em, 375);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            break;
+        case 1:
+            no = Rnd() & 1;
+            if ((wk->parasite_em || wk->parasite) && no == 1) {
+                no = 0;
+            }
+            switch (no) {
+            default:
+            case 0:
+                mot = EmMotion(em, 40);
+                mot2 = EmMotion(em, 41);
+                break;
+            case 1:
+                mot = EmMotion(em, 51);
+                mot2 = EmMotion(em, 52);
+                wk->timer = 10;
+                wk->field_0xe8 = 60;
+                wk->field_0x3e6 = wk->field_0x3fd;
+                break;
+            }
+            em->setWeaponFall();
+            flag = 1;
+            if (wk->wep_type == 1) {
+                mot = EmMotion(em, 345);
+                mot2 = EmMotion(em, 346);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            if (wk->wep_type == 6) {
+                mot = EmMotion(em, 324);
+                mot2 = EmMotion(em, 325);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            if (wk->wep_type == 4) {
+                mot = EmMotion(em, 247);
+                mot2 = EmMotion(em, 248);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            if (wk->shield) {
+                mot = EmMotion(em, 374);
+                mot2 = EmMotion(em, 375);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            break;
+        case 2:
+            no = Rnd() & 1;
+            if ((wk->parasite_em || wk->parasite) && no == 1) {
+                no = 0;
+            }
+            switch (no) {
+            default:
+            case 0:
+                mot = EmMotion(em, 50);
+                break;
+            case 1:
+                mot = EmMotion(em, 51);
+                mot2 = EmMotion(em, 52);
+                wk->timer = 10;
+                wk->field_0xe8 = 60;
+                wk->field_0x3e6 = wk->field_0x3fd;
+                break;
+            }
+            if (wk->wep && !(em->field_0x4ac & 0x1000000)) {
+                mot = EmMotion(em, 85);
+                mot2 = EmMotion(em, 86);
+                wk->field_0x3e6 = wk->field_0x404;
+                em->setWeaponFall();
+            }
+            flag = 1;
+            if (wk->shield) {
+                mot = EmMotion(em, 374);
+                mot2 = EmMotion(em, 375);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            break;
+        case 3:
+            no = Rnd() & 1;
+            if ((wk->parasite_em || wk->parasite) && no == 1) {
+                no = 0;
+            }
+            switch (no) {
+            default:
+            case 0:
+                mot = EmMotion(em, 42);
+                mot2 = EmMotion(em, 43);
+                flag = 1;
+                break;
+            case 1:
+                mot = EmMotion(em, 51);
+                mot2 = EmMotion(em, 52);
+                flag = 0x41;
+                wk->timer = 10;
+                wk->field_0xe8 = 60;
+                wk->field_0x3e6 = wk->field_0x3fd;
+                break;
+            }
+            em->setWeaponFall();
+            if (wk->wep_type == 1) {
+                mot = EmMotion(em, 345);
+                mot2 = EmMotion(em, 346);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            if (wk->wep_type == 6) {
+                mot = EmMotion(em, 324);
+                mot2 = EmMotion(em, 325);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            if (wk->wep_type == 4) {
+                mot = EmMotion(em, 247);
+                mot2 = EmMotion(em, 248);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            if (wk->shield) {
+                mot = EmMotion(em, 374);
+                mot2 = EmMotion(em, 375);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->field_0x3e6 = wk->field_0x404;
+            }
+            break;
+        case 4:
+            no = Rnd() & 1;
+            if ((wk->parasite_em || wk->parasite) && no == 1) {
+                no = 0;
+            }
+            switch (no) {
+            default:
+            case 0:
+                mot = EmMotion(em, 50);
+                break;
+            case 1:
+                mot = EmMotion(em, 51);
+                mot2 = EmMotion(em, 52);
+                wk->timer = 10;
+                wk->field_0xe8 = 60;
+                wk->field_0x3e6 = wk->field_0x3fd;
+                break;
+            }
+            if (wk->wep && (em->field_0x4ac & 0x1000000)) {
+                mot = EmMotion(em, 85);
+                mot2 = EmMotion(em, 86);
+                wk->field_0x3e6 = wk->field_0x404;
+                em->setWeaponFall();
+            }
+            flag = 0x41;
+            if (wk->shield) {
+                mot = EmMotion(em, 374);
+                mot2 = EmMotion(em, 375);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            break;
+        case 5:
+            no = Rnd() % 3;
+            if ((wk->parasite_em || wk->parasite) && no == 1) {
+                no = 0;
+            }
+            switch (no) {
+            default:
+            case 0:
+                mot = EmMotion(em, 53);
+                mot2 = EmMotion(em, 54);
+                break;
+            case 1:
+                mot = EmMotion(em, 55);
+                mot2 = EmMotion(em, 56);
+                wk->field_0x3e6 = wk->field_0x3ff;
+                break;
+            case 2:
+                mot = EmMotion(em, 81);
+                mot2 = EmMotion(em, 82);
+                wk->flag |= 0x20;
+                wk->timer = 999;
+                break;
+            }
+            wk->field_0xf4 = 0;
+            flag = 1;
+            if (wk->shield) {
+                mot = EmMotion(em, 372);
+                mot2 = EmMotion(em, 373);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->timer = 0;
+            }
+            break;
+        case 6:
+            no = Rnd() % 3;
+            if ((wk->parasite_em || wk->parasite) && no == 1) {
+                no = 0;
+            }
+            switch (no) {
+            default:
+            case 0:
+                mot = EmMotion(em, 53);
+                mot2 = EmMotion(em, 54);
+                break;
+            case 1:
+                mot = EmMotion(em, 55);
+                mot2 = EmMotion(em, 56);
+                wk->field_0x3e6 = wk->field_0x3ff;
+                break;
+            case 2:
+                mot = EmMotion(em, 81);
+                mot2 = EmMotion(em, 82);
+                wk->flag |= 0x20;
+                wk->timer = 999;
+                break;
+            }
+            wk->field_0xf4 = 0;
+            flag = 0x41;
+            if (wk->shield) {
+                mot = EmMotion(em, 372);
+                mot2 = EmMotion(em, 373);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->timer = 0;
+            }
+            break;
+        case 7:
+            mot = EmMotion(em, 69);
+            mot2 = EmMotion(em, 70);
+            if (em->motion.flag & 0x40) {
+                flag = 1;
+            } else {
+                flag = 0x41;
+            }
+            if (wk->wep_type == 1) {
+                mot = EmMotion(em, 347);
+                mot2 = EmMotion(em, 348);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (wk->wep_type == 6) {
+                mot = EmMotion(em, 326);
+                mot2 = EmMotion(em, 327);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (wk->wep_type == 4) {
+                mot = EmMotion(em, 249);
+                mot2 = EmMotion(em, 250);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            if (wk->shield) {
+                mot = EmMotion(em, 370);
+                mot2 = EmMotion(em, 371);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            wk->field_0xf4 = 0;
+            wk->timer = 10;
+            break;
+        case 8:
+            switch (Rnd() % 3) {
+            default:
+            case 0:
+            case 1:
+                mot = EmMotion(em, 57);
+                mot2 = EmMotion(em, 58);
+                wk->timer = 10;
+                wk->field_0xf4 = 0;
+                wk->field_0x100 = 1;
+                break;
+            case 2:
+                mot = EmMotion(em, 81);
+                mot2 = EmMotion(em, 82);
+                wk->flag |= 0x20;
+                wk->timer = 999;
+                break;
+            }
+            flag = 1;
+            if (wk->shield) {
+                mot = EmMotion(em, 372);
+                mot2 = EmMotion(em, 373);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->timer = 0;
+                wk->field_0x100 = 2;
+            }
+            wk->field_0xf4 = 0;
+            break;
+        case 9:
+            switch (Rnd() % 3) {
+            default:
+            case 0:
+            case 1:
+                mot = EmMotion(em, 57);
+                mot2 = EmMotion(em, 58);
+                wk->timer = 10;
+                wk->field_0xf4 = 0;
+                wk->field_0x100 = 1;
+                break;
+            case 2:
+                mot = EmMotion(em, 81);
+                mot2 = EmMotion(em, 82);
+                wk->flag |= 0x20;
+                wk->timer = 999;
+                break;
+            }
+            flag = 0x41;
+            if (wk->shield) {
+                mot = EmMotion(em, 372);
+                mot2 = EmMotion(em, 373);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+                wk->timer = 0;
+                wk->field_0x100 = 2;
+            }
+            wk->field_0xf4 = 0;
+            break;
+        case 10:
+            mot = EmMotion(em, 71);
+            mot2 = EmMotion(em, 72);
+            if (wk->wep && !(em->field_0x4ac & 0x1000000)) {
+                mot = EmMotion(em, 85);
+                mot2 = EmMotion(em, 86);
+                em->setWeaponFall();
+            }
+            wk->field_0xf4 = 0;
+            flag = 1;
+            if (wk->shield) {
+                mot = EmMotion(em, 374);
+                mot2 = EmMotion(em, 375);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            break;
+        case 11:
+            mot = EmMotion(em, 71);
+            mot2 = EmMotion(em, 72);
+            if (wk->wep && (em->field_0x4ac & 0x1000000)) {
+                mot = EmMotion(em, 85);
+                mot2 = EmMotion(em, 86);
+                em->setWeaponFall();
+            }
+            wk->field_0xf4 = 0;
+            flag = 0x41;
+            if (wk->shield) {
+                mot = EmMotion(em, 374);
+                mot2 = EmMotion(em, 375);
+                if (em->field_0x4ac & 0x1000000) {
+                    flag = 0x41;
+                } else {
+                    flag = 1;
+                }
+            }
+            break;
+        case 12:
+            mot = EmMotion(em, 81);
+            mot2 = EmMotion(em, 82);
+            wk->flag |= 0x20;
+            wk->timer = 999;
+            wk->field_0xf4 = 0;
+            flag = 1;
+            break;
+        }
+        MotionSetCore(em, &em->motion, mot, mot2, 6, flag, 0);
+        wk->field_0xf0 = 10;
+        Em10DownEffSet(em, 0);
+        SndStop(wk->field_0x324, 0);
+        if (wk->parasite && wk->parasite->ckAtkEnable()) {
+            wk->parasite->setDamage();
+        }
+        if (wk->parasite_em) {
+            if (wk->parasite_em->ckAtkEnable()) {
+                wk->parasite_em->setDamage();
+            }
+        }
+        if (wk->shield) {
+            wk->timer = 0;
+        }
+        em->r_no[2]++;
+    case 1:
+        if (wk->field_0xec) {
+            wk->field_0xec--;
+            if (wk->field_0xec == 0) {
+                Em10DamageVoice(em, wk->field_0x3e6, wk->field_0x3fc);
+            }
+        }
+        if (wk->timer) {
+            wk->timer--;
+        } else {
+            wk->flag &= ~0x8;
+        }
+        if (wk->field_0xe8) {
+            wk->field_0xe8--;
+            em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI / 32.0f);
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        if (em->motion.field_0xcc & 2) {
+            wk->flag |= 0x40000000;
+        }
+        if (em->motion.field_0xcc & 1) {
+            if (ChkWaterEffectEnable(em->pos)) {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x32, 0, 0, em, NULL);
+            } else {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1A, 0, 0, em, NULL);
+            }
+        }
+        if (MotionMove(em, NULL) || (em->motion.field_0xcc & 4)) {
+            if (em->motion.field_0xcc & 0x80) {
+                wk->flag |= 0x10;
+                wk->flag |= 0x1000000;
+                em->setStatus(EM_STATUS_3);
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x1E;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            } else {
+                Em10NextAct(em);
+                break;
+            }
+        }
+        if (!(em->motion.field_0xcc & 0x80) && wk->field_0xf4) {
+            wk->field_0xf4--;
+            if (wk->field_0xf4 == 0 && Em10AimAngSet(em)) {
+                break;
+            }
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+    switch (wk->field_0x100) {
+    default:
+    case 0:
+        break;
+    case 1:
+        switch (pG->field_0x7eea) {
+        default:
+            if (wk->field_0x3fb == 0) {
+                Em10ActBtnCk(em);
+            } else {
+                Em10ActBtnCk2(em);
+            }
+            break;
+        case 4:
+            Em10ActBtnCk2(em);
+            break;
+        case 2:
+            Em10ActBtnCk(em);
+            break;
+        case 5:
+            Em10ActBtnCk(em);
+            break;
+        case 3:
+            Em10ActBtnCk(em);
+            break;
+        }
+        break;
+    case 2:
+        switch (pG->field_0x7eea) {
+        default:
+            Em10ActBtnCk(em);
+            break;
+        case 4:
+            Em10ActBtnCk(em);
+            break;
+        case 2:
+            Em10ActBtnCk(em);
+            break;
+        case 5:
+            Em10ActBtnCk(em);
+            break;
+        case 3:
+            wk->flag |= 0x40000000;
+            Em10ActBtnCk(em);
+            wk->flag &= ~0x40000000;
+            break;
+        }
+        break;
+    }
+}
 
 void Em10_R1_Dm_01(cEm10* em)
 {
