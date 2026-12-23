@@ -73,6 +73,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A call at the end of two branches that the game has once and ours twice (`b` behind the call): the line after it stands in both branches (r101 `gateEnd`).
 - 0x10 or 0x20 bytes of the stack that nothing uses: `Vec` variables that the function declares and no longer needs (r101 `bellTask`).
 - `pPL->cCoord::matUpdate(); CamCtrl.qfps.setPlayerLocation(..); CamCtrl.roomInit();` puts the camera behind a player who was moved (r101).
+- `lui %hi(pG)` made anew in the middle of a block without a label (ours keeps it in an `s` register from further up): a macro with `do { } while (0)`
+  stands there (r100 `ReadEmData`). `sw s1` where ours stores `v0`: `pWork->x = obj = SetObjSmd(..)` (r100).
+- `cEm em;` as a local variable, only to carry a data file (`_$_3OTW`, `_vt$5cUnit` at its end): `em.field_0x480 = SearchEmModule(id)->data` (r100).
+- A float loaded at the top of a function although it is used far below: a `float` variable, not `const` (a `const` is folded; r100 `musicTask`).
+- The enemies' `field_0x7ec5 >= 4` = hard; `((cEm10*)em)->setEvtMotion(adr, 0, 0, 0)` = table + 0xB0.
 
 ## Found with the castle
 
