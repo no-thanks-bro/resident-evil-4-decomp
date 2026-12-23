@@ -331,3 +331,14 @@ main,0x232e60,getKeyF__FUiiiPfT3
 main,0x232f10,getKeyNone__FUiiiPfT3
 main,0x325380,get_key_tbl
 main,0x3253c0,key_is_aligned
+main,0x31e680,up_back
+main,0x31e684,up_height
+main,0x31e688,turn_right
+main,0x31e68c,turn_left
+main,0x31e690,stick_max
+main,0x31e694,slope_ratio
+main,0x31e698,slope_smooth
+main,0x31e69c,down_height
+main,0x31e6a4,near_rate
+main,0x1ac000,correctOffset__FP11QFPS_OFFSET
+main,0x1ac118,correctOffsets__FPA2_11QFPS_OFFSET

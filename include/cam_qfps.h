@@ -26,59 +26,37 @@ public:
     float field_0x120;               /* 0x120 */
     float field_0x124;               /* 0x124 ? */
     u8 field_0x128[0x18];            /* 0x128 */
-    s32 field_0x140;                 /* 0x140 */
-    s32 field_0x144;                 /* 0x144 ? */
-    s32 field_0x148;                 /* 0x148 ? */
-    s32 field_0x14c;                 /* 0x14C ? */
-    s32 field_0x150;                 /* 0x150 ? */
-    s32 field_0x154;                 /* 0x154 ? */
-    s32 field_0x158;                 /* 0x158 ? */
-    s32 field_0x15c;                 /* 0x15C ? */
-    s32 field_0x160;                 /* 0x160 ? */
-    s32 field_0x164;                 /* 0x164 ? */
-    s32 field_0x168;                 /* 0x168 ? */
-    s32 field_0x16c;                 /* 0x16C ? */
-    s32 field_0x170;                 /* 0x170 ? */
-    s32 field_0x174;                 /* 0x174 ? */
-    s32 field_0x178;                 /* 0x178 ? */
-    s32 field_0x17c;                 /* 0x17C */
-    s32 field_0x180;                 /* 0x180 ? */
-    s32 field_0x184;                 /* 0x184 ? */
-    s32 field_0x188;                 /* 0x188 ? */
-    s32 field_0x18c;                 /* 0x18C ? */
-    s32 field_0x190;                 /* 0x190 ? */
-    s32 field_0x194;                 /* 0x194 */
-    s32 field_0x198;                 /* 0x198 */
-    s32 field_0x19c;                 /* 0x19C */
-    s32 field_0x1a0;                 /* 0x1A0 */
+    QFPS_OFFSET (*offset_tbl[15])[2][3]; /* 0x140: by the way the player stands */
+    QFPS_OFFSET (*move_tbl[6])[2][3];    /* 0x17C: by the kind of player */
+    QFPS_OFFSET (*offset)[2][3];     /* 0x194 */
+    QFPS_OFFSET (*move_offset)[2][3]; /* 0x198 */
+    QFPS_OFFSET* now_ofs;            /* 0x19C */
+    QFPS_OFFSET* old_ofs;            /* 0x1A0: the one before, while it changes */
     s32 field_0x1a4;                 /* 0x1A4 ? */
     u8 field_0x1a8[0x8];             /* 0x1A8 */
     Vec field_0x1b0;                 /* 0x1B0 ? */
     Vec field_0x1c0;                 /* 0x1C0 ? */
-    float field_0x1d0;               /* 0x1D0 ? */
-    float field_0x1d4[3];            /* 0x1D4 ? */
-    u8 field_0x1e0[2][0x10];         /* 0x1E0 ?: float first in each */
-    Vec field_0x200;                 /* 0x200 ? */
+    Mtx player_mtx;                  /* 0x1D0 */
     tagVec* field_0x210;             /* 0x210 ? */
     s32 field_0x214;                 /* 0x214 ? */
     float field_0x218;               /* 0x218 */
-    u8 field_0x21c;                  /* 0x21C ? */
-    u8 field_0x21d;                  /* 0x21D ? */
+    u8 player_type;                  /* 0x21C */
+    u8 offset_type;                  /* 0x21D */
     u8 field_0x21e;                  /* 0x21E */
     u8 field_0x21f[0x41];            /* 0x21F */
     float field_0x260;               /* 0x260 ? */
-    float field_0x264;               /* 0x264 ? */
+    s32 field_0x264;                 /* 0x264 */
     s32 field_0x268;                 /* 0x268 */
     u8 field_0x26c[0x4];             /* 0x26C */
-    Vec field_0x270;                 /* 0x270 ? */
+    Vec look_pos;                    /* 0x270 */
     u8 field_0x280;                  /* 0x280 ? */
     u8 field_0x281[0x3];             /* 0x281 */
-    float field_0x284;               /* 0x284 */
-    float field_0x288;               /* 0x288 */
-    float field_0x28c;               /* 0x28C */
-    s16 field_0x290;                 /* 0x290 ? */
-    u16 field_0x292;                 /* 0x292 */
-    s32 field_0x294;                 /* 0x294 */
+    float depression;                /* 0x284: -1.0 to 1.0, how far the camera looks up or down */
+    float turn;                      /* 0x288: radians, how far to the side */
+    float floor_ratio;               /* 0x28C */
+    s16 look_time;                   /* 0x290: how long it looks at look_pos */
+    s16 look_cnt;                    /* 0x292 */
+    u32 flag;                        /* 0x294 */
     /* size 0x2A0 or more */
 
     void LRinfo(void*);

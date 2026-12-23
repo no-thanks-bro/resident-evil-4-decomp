@@ -252,5 +252,6 @@ void searchRail(_CAM_B_SPLINE*, _CAMERA_DATA*, tagVec*, u32);
 int cameraDataVersion(char*);
 
 extern CameraControl CamCtrl;
+extern CameraSmooth CamSmth;
 
 #endif

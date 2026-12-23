@@ -1,13 +1,14 @@
-/* 84.3%, class regs. Only registers from `select` on: the game has it in $s1 and the pointer to the message in $s0, and it keeps
-   `&cMes` in $s3 over the loop, where this form makes it anew in the loop and keeps 450 instead. Tried: 192 forms (accessors of
-   MessageControl, `s8` or `int`, place of `i`). `tvModeWide` is the same code. */
-static void tvModeProgressive(TV_MODE_WORK* wk)
+/* 88.84%, class regs. In the second loop the game keeps `&cMes` in $s3 (a copy of the $s2 used in front of the loop) and loads
+   450 in the loop; this form loads `&cMes` anew in the loop. From that follow most of the other registers ($s0 / $s1 / $s2). In
+   `case 0` the pointer to the message stays in the register of `&cMes`. Tried: 300 forms (accessors of MessageControl, a pointer
+   to cMes, `s8` or `int`, place of `select`, `i` and the four sizes). `select` once per case is better than once per function
+   (84.3%). Next idea: another inline around `getMes(1)->setNumber(...)` and `MesSet`. `tvModeWide` is the same code. */
+void tvModeProgressive(TV_MODE_WORK* wk)
 {
     static u32 time;
     static u32 request;
     static bool draw;
     char name[0x20];
-    s8 select;
     u32 adr;
     TEXHeader* tex;
     int x = 0;
@@ -17,6 +18,8 @@ static void tvModeProgressive(TV_MODE_WORK* wk)
 
     switch (wk->r_no_1) {
     case 0: {
+        s8 select;
+
         MesData.adr[0] = DataAdr(pG->field_0x50, 28);
         MesData.field_0x18[0] = 0;
         cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
@@ -48,6 +51,8 @@ static void tvModeProgressive(TV_MODE_WORK* wk)
     }
     case 1:
         if (pRK->progressive == 1) {
+            s8 select;
+
             draw = false;
             if (pSys->field_0x08 == 0) {
                 sprintf(name, "SS/jpn/f99a.tpl");
