@@ -5,6 +5,11 @@
 #include "ps2mtx.h"
 #include "vu0math.h"
 
+_GXColor g_sysBgColor = { 0, 0, 0, 0 };
+
+/* GUESS: nothing reads these bytes; known is only that zeros stand here. */
+f32 geometry_unused0[2] = { 0.0f, 0.0f };
+
 _GXColor clr_black = { 0, 0, 0, 0 };
 
 /* No function reads it. */

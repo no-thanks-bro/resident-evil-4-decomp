@@ -357,7 +357,7 @@ public:
     cAtariInfo atari_info;           /* 0x320 */
     s32 field_0x390;                 /* 0x390 ? */
     s32 field_0x394;                 /* 0x394 ? */
-    void* foot_shadow;               /* 0x398: FOOT_SHADOW_DATA */
+    void* foot_shadow;               /* 0x398: FOOT_SHADOW_TBL */
     cModelState state;               /* 0x39C */
     u16 ot_no;                       /* 0x3AC: its place there, 0xFFFF = by the distance */
     u16 ot_type;                     /* 0x3AE: OT_TYPE */

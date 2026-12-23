@@ -1,3 +1,8 @@
+#include "new.h"
+#include "light.h"
+#include "filter.h"
+#include "fade_white.h"
+#include "noname.h"
 #include "game.h"
 #include "EtcModel.h"
 #include "TexRender.h"
@@ -24,10 +29,9 @@
 #include "est.h"
 #include "event.h"
 #include "fade.h"
-#include "light.h"
-#include "filter.h"
 #include "filter09.h"
 #include "flr_at.h"
+#include "foot_shadow.h"
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
@@ -67,9 +71,81 @@
 #include "sscrn.h"
 #include "stage.h"
 #include "view.h"
-#include "include_asm.h"
 
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/game.cpp"
+
+/* The shadows under the feet, by the kind of the model */
+FOOT_SHADOW pl_fsd_dat[] = {
+    { 21, 2, 1, 0xFF, 300.0f },
+    { 19, 1, 1, 0xC0, 450.0f },
+    { 18, 1, 0, 0x80, 700.0f },
+    { 25, 2, 1, 0xFF, 300.0f },
+    { 23, 1, 1, 0xC0, 450.0f },
+    { 22, 1, 0, 0x80, 700.0f },
+};
+FOOT_SHADOW_TBL pl_fs_tbl = { sizeof(pl_fsd_dat) / sizeof(FOOT_SHADOW), pl_fsd_dat };
+
+FOOT_SHADOW Em10_fsd_dat[] = {
+    { 21, 1, 1, 0xFF, 300.0f },
+    { 19, 1, 1, 0xC8, 450.0f },
+    { 18, 1, 0, 0x80, 700.0f },
+    { 25, 1, 1, 0xFF, 300.0f },
+    { 23, 1, 1, 0xC8, 450.0f },
+    { 22, 1, 0, 0x80, 700.0f },
+};
+FOOT_SHADOW_TBL Em10_fs_tbl = { sizeof(Em10_fsd_dat) / sizeof(FOOT_SHADOW), Em10_fsd_dat };
+
+FOOT_SHADOW Em2b_fsd_dat[] = {
+    { 21, 5, 1, 0x40, 1200.0f },
+    { 19, 3, 1, 0x80, 1800.0f },
+    { 18, 2, 0, 0x80, 2500.0f },
+    { 25, 5, 1, 0x40, 1200.0f },
+    { 23, 3, 1, 0x80, 1800.0f },
+    { 22, 2, 0, 0x80, 2500.0f },
+};
+FOOT_SHADOW_TBL Em2b_fs_tbl = { sizeof(Em2b_fsd_dat) / sizeof(FOOT_SHADOW), Em2b_fsd_dat };
+
+FOOT_SHADOW Em2c_fsd_dat[] = {
+    { 12, 1, 1, 0xFF, 1000.0f },
+    { 11, 1, 1, 0x80, 800.0f },
+    { 10, 1, 0, 0x80, 800.0f },
+    { 16, 1, 1, 0xFF, 1000.0f },
+    { 15, 1, 1, 0x80, 800.0f },
+    { 14, 1, 0, 0x80, 800.0f },
+};
+FOOT_SHADOW_TBL Em2c_fs_tbl = { sizeof(Em2c_fsd_dat) / sizeof(FOOT_SHADOW), Em2c_fsd_dat };
+
+FOOT_SHADOW Obm72_fsd_dat[] = {
+    { 0, 1, 1, 0xFF, 1000.0f },
+    { 1, 1, 0, 0xFF, 1000.0f },
+    { 0, 1, 1, 0xFF, 1000.0f },
+    { 1, 1, 0, 0xFF, 1000.0f },
+};
+FOOT_SHADOW_TBL Obm72_fs_tbl = { sizeof(Obm72_fsd_dat) / sizeof(FOOT_SHADOW), Obm72_fsd_dat };
+
+FOOT_SHADOW Em32_fsd_dat[] = {
+    { 26, 1, 1, 0x80, 800.0f },
+    { 27, 1, 1, 0xA0, 800.0f },
+    { 28, 1, 1, 0xA0, 800.0f },
+    { 29, 1, 1, 0xA0, 2000.0f },
+    { 30, 1, 1, 0xA0, 2000.0f },
+    { 31, 1, 0, 0xFF, 2500.0f },
+    { 33, 1, 1, 0x40, 1000.0f },
+    { 34, 1, 1, 0xA0, 800.0f },
+    { 35, 1, 0, 0xA0, 1000.0f },
+    { 39, 1, 1, 0x40, 1000.0f },
+    { 40, 1, 1, 0xA0, 800.0f },
+    { 41, 1, 0, 0xA0, 1000.0f },
+    { 45, 1, 1, 0xFF, 1000.0f },
+    { 46, 1, 1, 0xC8, 1000.0f },
+    { 47, 1, 0, 0xFF, 1500.0f },
+    { 51, 1, 1, 0xFF, 1000.0f },
+    { 52, 1, 1, 0xC8, 1000.0f },
+    { 53, 1, 0, 0xFF, 1500.0f },
+};
+FOOT_SHADOW_TBL Em32_fs_tbl = { sizeof(Em32_fsd_dat) / sizeof(FOOT_SHADOW), Em32_fsd_dat };
+
+FOOT_SHADOW_TBL Em39_fs_tbl = { sizeof(pl_fsd_dat) / sizeof(FOOT_SHADOW), pl_fsd_dat };
 
 /* The steps of the game, GLOBAL_WORK::r_no */
 enum {
@@ -120,12 +196,11 @@ static int slow_reset = 1;
 static float slow_speed = 0.6f;
 static int continue_yes = 1;
 
-static u32 ending_tpl;
-static u32 stop_flag_old;
 SAVE_DATA_HEAD* pSaveData;
 cGameSave GameSave;
 GAME_SYSTEM Game;
 u8 pl_type_old;
+u32 game_unused[4]; /* GUESS: nothing reads these bytes; known is only their number */
 static DIEDEMO_WORK diedemo_work;
 
 static const AtEffInfo eat_eff_water = {
@@ -344,34 +419,214 @@ static void stageInit()
     pG->r_no = GAME_ROOM_INIT;
 }
 
-/* FAKE: roomInit makes these copies by its calls, in this order */
-template bool cManager<cModelInfo>::roomInit();
-template bool cManager<cModelInfo>::arrayFree();
-template bool cManager<cModelInfo>::arrayAlloc(u32);
-template bool cManager<cParts>::roomInit();
-template bool cManager<cParts>::arrayFree();
-template bool cManager<cParts>::arrayAlloc(u32);
-template bool cManager<cEm>::roomInit();
-template bool cManager<cObj>::roomInit();
-template bool cManager<cObj>::arrayFree();
-template bool cManager<cObj>::arrayAlloc(u32);
-template bool cManager<cCtrl>::roomInit();
-template bool cManager<cCtrl>::arrayFree();
-template bool cManager<cCtrl>::arrayAlloc(u32);
-template bool cManager<cLight>::arrayFree();
-template bool cManager<cLight>::arrayAlloc(u32);
-template bool cManager<cDmg>::roomInit();
-template bool cManager<cDmg>::arrayFree();
-template bool cManager<cDmg>::arrayAlloc(u32);
-template bool cManager<cSat>::roomInit();
-template bool cManager<cSat>::arrayFree();
-template bool cManager<cSat>::arrayAlloc(u32);
-template bool cManager<Event>::roomInit();
-template bool cManager<Event>::arrayFree();
-template bool cManager<Event>::arrayAlloc(u32);
-template cEm* cManager<cEm>::create(u32, u32);
+void roomInit()
+{
+    STA_ON(STATUS_FLAG_72);
+    DPF_OFF(DISP_FLAG_12);
+    DPF_ON(DISP_FLAG_0F);
+    Cckpt.roomInit();
+    IdTexDataLoad(DataAdr(pG->option_data, 4), (TEX_OWNER)10);
+    IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 15), 0xFF, (ID_CLASS)0x2D, 15, 0, 0);
+    cMes.roomInit();
+    DC.stop = true;
+    SndReadAddrInit();
+    workInit();
+    if (pG->field_0x04) {
+        pG->field_0xb3b8 = 0;
+        DBG_ON(DEBUG_FLAG_65);
+        DBG_ON(DEBUG_FLAG_75);
+        DBG_ON(DEBUG_FLAG_60);
+        DBG_ON(DEBUG_FLAG_4B);
+        DBG_ON(DEBUG_FLAG_76);
+        DBG_OFF(DEBUG_FLAG_72);
+    }
+    STA_ON(STATUS_FLAG_1B);
+    ReadPlayerData(pG->pl_type, pG->pl_costume);
+    ReadAreaData();
+    DC.initDataUnit();
+    ActBtn.init();
+    RoomData.setDefaultPtr(pG->room_no);
+    ConsInitRoom(GetDataExt(pG->room_data, "CNS", 0));
 
-INCLUDE_ASM(roomInit__Fv);
+    cSmd* smd = (cSmd*)GetDataExt(pG->room_data, "SMD", 0);
+    cSmxData* smx = (cSmxData*)GetDataExt(pG->room_data, "SMX", 0);
+    cSmd* smd2 = (cSmd*)GetDataExt(pG->room_data, "SMD", 1);
+    SmdInit(smd, smx, smd2);
+    ModInfoMgr.roomInit();
+    u32 num = ConsGetRoomValue(7) + SmdGetObjNum();
+    ModInfoMgr.arrayAlloc(num + 40);
+    PartsMgr.roomInit();
+    num = ConsGetRoomValue(6) + SmdGetObjNum();
+    PartsMgr.arrayAlloc(num + 100);
+    EmMgr.roomInit();
+    num = ConsGetRoomValue(0);
+    if (pG->room_no == 0x11F || pG->room_no == 0x332 || pG->room_no == 0x31C || pG->room_no == 0x31B
+        || pG->room_no == 0x228 || pG->room_no == 0x221 || pG->room_no == 0x51C) {
+        EmMgr.size = 0x1470;
+    } else {
+        EmMgr.size = 0xED0;
+    }
+    EmMgr.arrayAlloc(num);
+    ObjMgr.roomInit();
+    ObjMgr.arrayAlloc(ConsGetRoomValue(1) + 40);
+    ScrMgr.roomInit();
+    ScrMgr.arrayAlloc(SmdGetObjNum() + 10);
+    EspRoomInit();
+    EspArrayAlloc(ConsGetRoomValue(2));
+    EspgenRoomInit();
+    EspgenArrayAlloc(ConsGetRoomValue(3));
+    CtrlMgr.roomInit();
+    CtrlMgr.arrayAlloc(ConsGetRoomValue(4));
+    u32 lit_core = DataAdr(pG->core_data, 11);
+    u32 lit = GetDataExt(pG->room_data, "LIT", 0);
+    u32 lit2 = GetDataExt(pG->room_data, "LIT", 1);
+    LightMgr.roomInit(lit_core, lit, lit2);
+    LightMgr.arrayAlloc(ConsGetRoomValue(5));
+    DmgMgr.roomInit();
+    DmgMgr.arrayAlloc(20);
+    FadeOut(2, 0);
+    FilterRoomInit();
+    TexRenderMgrRoomInit();
+    ItemModelRoomInit();
+    EtcModelRoomInit();
+    LightAreaInit();
+    if (SYS_CK(SYSTEM_FLAG_0A)) {
+        pG->prim_size = 0x8000;
+    } else {
+        pG->prim_size = ConsGetRoomValue(8);
+        pG->prim_size += 0x8000;
+    }
+    primInit();
+
+    u32 file = GetDataExt(pG->room_data, "SAT", 0);
+    Vec pos;
+    Vec ang;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    ang.x = 0.0f;
+    ang.y = 0.0f;
+    ang.z = 0.0f;
+    SatMgr.roomInit();
+    SatMgr.arrayAlloc(ConsGetRoomValue(10));
+    SatMgr.create(file, 0, &pos, &ang, 0);
+    file = GetDataExt(pG->room_data, "EAT", 0);
+    EatMgr.roomInit();
+    EatMgr.arrayAlloc(ConsGetRoomValue(11));
+    EatMgr.create(file, 0, &pos, &ang, 0);
+    SatMgr.se_ck = 0;
+    EatMgr.se_ck = 1;
+    EatMgr.initEffInfo();
+    EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eat_eff_water);
+    EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eat_eff_blood);
+    EatMgr.registEffInfo((EAT_EFFECT_TYPE)5, &eat_eff_blood);
+    EatMgr.registEffInfo((EAT_EFFECT_TYPE)6, &eat_eff_blood);
+    EatMgr.registEffInfo((EAT_EFFECT_TYPE)7, &eat_eff_blood);
+    SCE_AT_HEADER* aev = (SCE_AT_HEADER*)GetDataExt(pG->room_data, "AEV", 0);
+    SCE_AT_HEADER* ita = (SCE_AT_HEADER*)GetDataExt(pG->room_data, "ITA", 0);
+    SceAtInit(aev, ita);
+    EvtMgr.roomInit();
+    EvtMgr.arrayAlloc(2);
+    EvtMgr.myRoomInit();
+    if (!SYS_CK(SYSTEM_FLAG_0A)) {
+        EmMgr.cManager<cEm>::create(0, 0);
+        pPL->construct2();
+        PlRegistRoomEff(pl_eff_room);
+    }
+    SmdSetup(-1);
+    GetDataExt(pG->room_data, "SHD", 0);
+    file = GetDataExt(pG->room_data, "EFF", 0);
+    if (file) {
+        EspDataLoad(file, 1, ESP_DATALOAD_FLG_0);
+    }
+    file = GetDataExt(pG->room_data, "EAR", 0);
+    if (file) {
+        EffAreaDataLoad(file);
+    }
+    file = GetDataExt(pG->room_data, "SAR", 0);
+    if (file) {
+        LightAreaDataLoad(file);
+    }
+    file = GetDataExt(pG->room_data, "ITM", 0);
+    if (file) {
+        ItemModelDataLoad(file);
+    }
+    file = GetDataExt(pG->room_data, "ETM", 0);
+    if (file) {
+        EtcModelDataLoad(file);
+    }
+    ClothRoomInit();
+    file = GetDataExt(pG->room_data, "ETS", 0);
+    if (file) {
+        EtcModelListSet(file);
+    }
+    LightMgr.update(0, -1);
+    FlrAtInit();
+    SeAtInit();
+    CameraRoomInit();
+    file = GetDataExt(pG->room_data, "CAM", 0);
+    if (file) {
+        CamCtrl.RoomDataRead((u8*)file);
+    } else {
+        pG->room_camera = NULL;
+    }
+    CamCtrl.CoreDataRead((u8*)DataAdr(pG->core_data, 12));
+    CamCtrl.roomInit();
+    View.roomInit();
+    file = GetDataExt(pG->room_data, "EVS", 0);
+    if (file) {
+        EvtMgr.SetEvs(file);
+    }
+    EmSetRoomInit();
+    RoomData.initRoomSet();
+    SndRoomStartInit();
+    ItemMgr.roomInit();
+    SubScreenRoomInit();
+    LightMgr.setItemLight();
+    SstSet(1, 0xFFFF, (ESP_CORE_KIND)1, 0, 0x2F, 1);
+    cMes.roomInit();
+    SndRoomBgmLoad();
+    pG->disp_flag[0] = 0;
+    DPF_ON(DISP_FLAG_0F);
+    if (SYS_CK(SYSTEM_FLAG_0A)) {
+        DPF_ON(DISP_FLAG_01);
+        SPF_ON(STOP_FLAG_03);
+        SPF_ON(STOP_FLAG_09);
+    }
+    SYS_ON(SYSTEM_FLAG_14);
+    MerchantRoomInit();
+    FadeIn(1, 0);
+    ScenarioRoomInit();
+    SndRoomBgmStartCheck(0);
+    SndRoomStrStartCheck();
+    RoomData.setPassed(pG->room_no, pG->part);
+    if (!SYS_CK(SYSTEM_FLAG_12) && !SYS_CK(SYSTEM_FLAG_17) && !SYS_CK(SYSTEM_FLAG_0C)) {
+        DoorSeCall(1);
+        /* FAKE: nothing is done here; an empty loop stood behind the call, most likely a macro of a test that is switched off */
+        do {
+        } while (0);
+    }
+    STA_OFF(STATUS_FLAG_72);
+    DPF_OFF(DISP_FLAG_0F);
+    IdTexRelease((TEX_OWNER)10);
+    IdSys.kill(0xFF, (ID_CLASS)0x2D);
+    SYS_OFF(SYSTEM_FLAG_12);
+    SYS_OFF(SYSTEM_FLAG_17);
+    SYS_OFF(SYSTEM_FLAG_0C);
+    SYS_OFF(SYSTEM_FLAG_09);
+    DBG_OFF(DEBUG_FLAG_40);
+    Filter09SetbUse(0, 1);
+    FadeIn(2, 0);
+    FadeIn(0, 20);
+    SubScreenWait(15);
+    SYS_OFF(SYSTEM_FLAG_0B);
+    DC.stop = false;
+    pG->r_no = GAME_MAIN;
+    pl_type_old = pG->pl_type;
+    pG->save_type = 0;
+    DBG_ON(DEBUG_FLAG_1C);
+}
+
 
 static void gameMain()
 {
@@ -687,6 +942,8 @@ SAVE_DATA_HEAD* cGameSave::alloc()
 
 static void ending()
 {
+    static u32 ending_tpl;
+
     switch (pG->r_no_1) {
     case 0: {
         workInit();
@@ -708,6 +965,8 @@ static void ending()
 
 static void option()
 {
+    static u32 stop_flag_old;
+
     switch (pG->r_no_1) {
     case 0:
         SetGameTime();

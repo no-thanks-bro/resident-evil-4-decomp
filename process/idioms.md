@@ -391,3 +391,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   behind the others it gives 92% (cItemMgr::combine). `permute.py` found it in 2 seconds: let it run before anything FAKE.
 - [code] a member is loaded a second time though nothing was stored -> the first load goes through the address of its neighbour or of an object around both, `inline int stop(u8* p) { return p[1] & 0x80; }` with `&flag` (cDmgInfo::move).
 - [flow] `goto` into an `else` block or to a common end: write the block twice, the compiler joins the two (areaHitCheck, OpeSetOpenTerm, OtSort).
+- [flow] A branch with an empty slot that keeps its first target, though the first instructions there stand already in the slots of the branches in front of it (ours jumps behind them) -> in front of
+  the label at its target stands the note of a loop that vanished (reorg.c, `mostly_true_jump`: such a branch counts as the end of a loop). An empty `do { } while (0)` as the last statement of the `if` gives it, FAKE (roomInit).
+  Found by 17,000 random structures (none) and 200 with statements without effect (four): cut the function down, put 200 to 300 functions in one file, and look for the picture in the output, not for the score.

@@ -14,20 +14,6 @@
 #include "vu0math.h"
 #include "vu0packet.h"
 
-/* Where a model has feet; the shadows between two of them are filled up with more. */
-struct FOOT_SHADOW {
-    u8 parts_no; /* 0x00 */
-    u8 num;      /* 0x01: shadows between this one and the next */
-    u8 flag;     /* 0x02: 0x1 = joined with the next one */
-    u8 alpha;    /* 0x03 */
-    f32 size;    /* 0x04 */
-};
-
-struct FOOT_SHADOW_DATA {
-    u32 num;
-    FOOT_SHADOW* foot;
-};
-
 struct FOOT_POINT {
     Vec pos;   /* 0x00 */
     f32 size;  /* 0x10 */
@@ -148,7 +134,7 @@ void DrawFootShadow(cModel* model)
             }
             range *= dist / r;
         }
-        FOOT_SHADOW_DATA* data = (FOOT_SHADOW_DATA*)model->foot_shadow;
+        FOOT_SHADOW_TBL* data = (FOOT_SHADOW_TBL*)model->foot_shadow;
         if (!EspChkTexId(0x13)) {
             break;
         }
