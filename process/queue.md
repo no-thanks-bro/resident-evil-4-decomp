@@ -18,7 +18,7 @@ Where the tool finds nothing, the cause is usually not in the function but in a 
 
 | part | state | functions |
 | --- | --- | --- |
-| H6d | lane 13 | the marks in `src/modules/` once more, with the causes found on the evening of 2026-12-23 (last twenty entries of `process/idioms.md`: a block that stands twice, a value written out in place of a variable, a local pointer set in front of an `if`, a local that is only stored, an out parameter of a small inline, order of operands). First the newest marks (`em31` `em3f` `r502` `r209` `r20d`), then `em10` (3, never compiled in another form), then the others; for each at most ten forms and one run of `tools/permute.py` (`-j 4`, five minutes) |
+| H6d | done | the marks in `src/modules/` once more, with the causes found on the evening of 2026-12-23 (last twenty entries of `process/idioms.md`: a block that stands twice, a value written out in place of a variable, a local pointer set in front of an `if`, a local that is only stored, an out parameter of a small inline, order of operands). First the newest marks (`em31` `em3f` `r502` `r209` `r20d`), then `em10` (3, never compiled in another form), then the others; for each at most ten forms and one run of `tools/permute.py` (`-j 4`, five minutes) |
 | H6e | lane 6 | the marks of the last functions: `fade` (`draw`: the two packets and their test are `PUT_FRAME` of `esp_sub`; make one shared inline or macro of it that `esp_sub`, `fade` and others use with their own values, so that nothing is made up; `TAG_PTR` by the same way as in the effects), `pl_wep` (`dmg->flag \|= 0x20` in two arms: which condition do the matched functions around it and the other hit tests ask there?), `main` (two loops that run once: a macro of the original?) |
 | H6 | two halves: H6a done = `src/modules/`, but for files another lane holds; H6b lane 2, 2nd session = the files of the boot ELF; not tried yet: `ps2gx` (2), `filter09`, `found = pSceAtSys->corner` in `sce_at`, the marks in `include/global.h` and `include/model.h`, `searchEm`, `combine`, `PutInCase`, `SubScreenExit`, and 17 `goto` lines without a mark in files that lanes held; 17 others were tried twice: leave them | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) and the three `while` for `if` of `r30d`; then `0.69f - 1.42f` in `r506` (only the sum is known, the two numbers are invented: look at the sister rooms, else say so in the code); then every `goto` without a mark (54 lines on 2026-12-23): it stays plain where a programmer would write it (a common end, a way out of nested loops), it becomes structured code where that matches too, else it gets its `FAKE` |
 
@@ -43,7 +43,7 @@ How a part goes, the tool, and what was left out on purpose: `process/notes/N1_n
 | N7 | done | the screens: 41 uses without a name left |
 | N8 | done | the state of the game, the save data, the scenes: 34 uses without a name left |
 | N9 | done | models, player, objects: about 150 uses without a name left |
-| N11 | lane 14 | `cParts` 0x210 / 0x220 / 0x230: the saved position, angle and scale, also in the fixed text of `SavePoseM` (`tools/check_rules.py`, `tools/selftest.py`): decided by the main session, only the words change |
+| N11 | done | `cParts` 0x210 / 0x220 / 0x230: the saved position, angle and scale, also in the fixed text of `SavePoseM` (`tools/check_rules.py`, `tools/selftest.py`): decided by the main session, only the words change |
 | N10 | done | lights, textures, cameras, effects, cloth, sound: 282 uses without a name left (only set and never read, or two meanings) |
 
 ## The finish
@@ -52,7 +52,7 @@ At the end `process/`, `CLAUDE.md`, `STATE.md` and `.claude/` are deleted; then 
 
 | part | state | what |
 | --- | --- | --- |
-| Z1 | lane 16 | (a) every reference to the process outside those four: `src/`, `include/`, `docs/`, `config/`, `tools/`, `README.md`, `.gitignore`, hooks (lanes, parts, parked, agents, notes, `process/`, dates of sessions, "the user"): corrected so that it speaks only about the game and its source. (b) a list of the tools that only serve the process (`land.sh`, `lane.sh`, `push.sh`, `agent_cost.py`, ...) and what the others need from them, so that they can go in one step at the end; what is useful to a later contributor stays and says so. Nothing is deleted yet: lanes still use them. (c) the way of a stranger: a fresh clone in a temporary folder, only `README.md` as guide, the disc image given: does it build and verify? What is missing or wrong is corrected. (d) knowledge in `process/notes/` that explains the source or the compiler and is worth keeping: a short `docs/` text from it. The final steps as a checklist in `process/notes/Z1_finish.md` |
+| Z1 | done | (a) every reference to the process outside those four: `src/`, `include/`, `docs/`, `config/`, `tools/`, `README.md`, `.gitignore`, hooks (lanes, parts, parked, agents, notes, `process/`, dates of sessions, "the user"): corrected so that it speaks only about the game and its source. (b) a list of the tools that only serve the process (`land.sh`, `lane.sh`, `push.sh`, `agent_cost.py`, ...) and what the others need from them, so that they can go in one step at the end; what is useful to a later contributor stays and says so. Nothing is deleted yet: lanes still use them. (c) the way of a stranger: a fresh clone in a temporary folder, only `README.md` as guide, the disc image given: does it build and verify? What is missing or wrong is corrected. (d) knowledge in `process/notes/` that explains the source or the compiler and is worth keeping: a short `docs/` text from it. The final steps as a checklist in `process/notes/Z1_finish.md` |
 | Z2 | done | `process/notes/Z2_review.md`: the list the R parts come from |
 
 ## Names for the numbers (R parts)
@@ -63,9 +63,9 @@ Prefer a script over the whole tree to editing by hand; land after each kind.
 
 | part | state | what |
 | --- | --- | --- |
-| R1 | lane 4 | at once: `python3 process/notes/Z2_constants.py` over all of `src/` except files with open edits in lanes 2, 13, 14 (`git -C .lanes/N status`), land; the left out files later. Then the other casts of a number to an enum (about 1,700), enum by enum; `openBox` / `setOpenedBox` for the five names; `(Vec*)` on a `tagVec*`; `float` for `f32` in the 21 mixed files; `EstSet(x, -1` |
-| R2 | lane 8 | `enum WEP_NO` and `enum ITEM_ID`: weapon and item numbers everywhere (about 400 + 170), from `weaponTbl`, the `pl_wepNN` classes and the message files of the disc |
-| R3 | lane 9 | the bits of `be_flag` (2,157 in 251 files): an enum beside the class, a script by class |
-| R4a | lane 10 | the flags of the rooms `r1*` and `r2*` (`RSF_...`, `RMF_...`): an enum at the head of each room, named after what sets and tests the flag; a line at the top that says what the room is. Flags of one room tested in another file get the same name |
-| R4b | lane 11 | the same for `r3*`, `r4*`, `r5*` |
-| R5 | lane 12 | `docs/`: one table of the modules and numbered files (`emNN`, `rNNN`, `pl_wepNN`, `objNN`, `espNN`: number, what it is, evidence) and one line at the top of each of the about 160 files without a comment; states of `r_no` where the functions of the table have names |
+| R1 | done | at once: `python3 process/notes/Z2_constants.py` over all of `src/` except files with open edits in lanes 2, 13, 14 (`git -C .lanes/N status`), land; the left out files later. Then the other casts of a number to an enum (about 1,700), enum by enum; `openBox` / `setOpenedBox` for the five names; `(Vec*)` on a `tagVec*`; `float` for `f32` in the 21 mixed files; `EstSet(x, -1` |
+| R2 | done | `enum WEP_NO` and `enum ITEM_ID`: weapon and item numbers everywhere (about 400 + 170), from `weaponTbl`, the `pl_wepNN` classes and the message files of the disc |
+| R3 | done | the bits of `be_flag` (2,157 in 251 files): an enum beside the class, a script by class |
+| R4a | done | the flags of the rooms `r1*` and `r2*` (`RSF_...`, `RMF_...`): an enum at the head of each room, named after what sets and tests the flag; a line at the top that says what the room is. Flags of one room tested in another file get the same name |
+| R4b | done | the same for `r3*`, `r4*`, `r5*` |
+| R5 | done | `docs/`: one table of the modules and numbered files (`emNN`, `rNNN`, `pl_wepNN`, `objNN`, `espNN`: number, what it is, evidence) and one line at the top of each of the about 160 files without a comment; states of `r_no` where the functions of the table have names |

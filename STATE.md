@@ -4,8 +4,8 @@
 
 ## Next steps (for the new chat)
 
-1. Let the running R, H6, N11 and Z1 parts of `process/queue.md` land; start no new kinds of polish. After a cut-off look at `tools/lane.sh status` first.
-2. The user wants the end as soon as possible: then the steps of `process/notes/Z1_finish.md`; before the process files are deleted, the user says yes once.
+1. Everything is landed but H6e (lane 6: forced places of the last functions); start no new kinds of polish. 67 `FAKE`, 70 `GUESS`. Decided: `cDmgInfo` is not split in two (about 1,000 uses, no evidence).
+2. Then `tools/verify.sh --clean` and the steps of `process/notes/Z1_finish.md`. The user was asked on 2026-12-23 whether the process files and lanes may be deleted and the result published: no answer yet; wait for the yes.
 3. Lanes: 12 when the 5-hour limit is fresh. Look at the limit (`get_usage`) every hour: 12 lanes use about 0.7% a minute, 9 about 0.4%; do not refill when it would run out.
    Never the same file in two parts; when a part is split, tell the running agent at once (`SendMessage`), and agents take on only files that their part names.
 4. Docker Desktop was found stopped once in this session, cause not known; several agents started it (that starts the user's other containers too: leave them alone).
