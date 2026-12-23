@@ -269,3 +269,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] one block near the top of a branch has two scratch registers exchanged (`$v1` / `$a0`), nothing in it helps -> variables with a constant value (`int y = 56;`) are declared in that branch, not at the top
   of the function: their `li` is made again at the use, but it stood in this block when the registers were given (tvModeProgressive).
 - [flow]/[regs] a waiting loop: `select = f(); while (select == 0) { ...; TaskSleep(1); select = f(); }` keeps the address in `f` apart from the one in front of the loop; `while ((select = f()) == 0)` does not (tvModeProgressive).
+- [code] at `-O2` a float (or any value) is copied behind the block that makes it (`mov.s f0,f21`) and a later block uses the copy, ours has no copy -> the value goes through one register more, the result
+  of an inline function: `f32 now = getKeyTime(wk, p); from_time = now;`; `gcse` replaces a plain `b = a`, not this one (HermiteInterpolation).
+- [code] a constant (`li t0,-1`) or an address is made in front of a loop, ours makes it at its use: `loop.c` weighs uses x life x about 70 against the instructions of the loop. Two uses do it: `if (a || b) { X }` written as
+  `if (a) { X } else if (b) { X }`, joined again later (HermiteInterpolation). `sll v0; addu a0, base, v0` for `sll a0; addu a0, a0, base` in two places -> one pointer variable, set at both.
