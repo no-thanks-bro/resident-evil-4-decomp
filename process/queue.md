@@ -18,11 +18,15 @@ Where the tool finds nothing, the cause is usually not in the function but in a 
 
 | part | state | functions |
 | --- | --- | --- |
-| K5 | lane 5 | `getKeySS` of `motion` (94.1%), `PenClothMove3` of `pen_cloth` (99.1%) (`getKeyFF` with its helper: lane 1) |
-| K6 | lane 7 | `At_em_sphere_sphere_ck` of `at_check` (91.9%, a variant 92.6%), `roomInit` of `game` (99.9%), `movePath` of `light_area` (88%) |
+| K5 | lane 5 | `PenClothMove3` of `pen_cloth` (99.1%) |
+| K10 | lane 8 | `getKeySS` of `motion` (94.1%) |
+| K6 | lane 7 | `roomInit` of `game` (99.9%) |
 | K9 | lane 6 | `draw` of `fade` (82% with an unnatural volatile store, 48.7% without; left: a load the compiler drops only after it has given the registers) |
-| K4 | lane 3 | `keyTask` of `r306` (70.4%), `MercSysMoveStart` of `mercenaries` (94.4%), `PlWepHitCheck2` of `pl_wep` (97.2%) |
-| K8 | lane 1 | `main` (99.73%; `light.h` belongs before the filter headers), `SndCall` of `ps2snd` (99.69%), `tvModeWide` of `tv_mode` (98.7%, first loop); then the data of `ps2_dealtim2` (`process/parked/ps2_dealtim2/data.cpp`) |
+| K4 | lane 3 | `MercSysMoveStart` of `mercenaries` (94.4%) |
+| K11 | lane 9 | `PlWepHitCheck2` of `pl_wep` (97.2%) |
+| K8 | lane 1 | `tvModeWide` of `tv_mode` (98.7%, first loop) |
+| K12 | lane 12 | `main` (99.73%; `light.h` belongs before the filter headers) |
+| K13 | lane 11 | the data of `ps2_dealtim2` (`process/parked/ps2_dealtim2/data.cpp`, `process/leads.md`; all its functions match) |
 | H6c | done | module files, second round: 20 marks stay, what failed is in `process/leads.md`; not tried by compiling: the three of `em10` (a second `break` fits `Em10ThrowAtkCk`) |
 | H6 | two halves: H6a done = `src/modules/`, but for files another lane holds; H6b lane 2, 2nd session = the files of the boot ELF; not tried yet: `ps2gx` (2), `filter09`, `found = pSceAtSys->corner` in `sce_at`, the marks in `include/global.h` and `include/model.h`, `searchEm`, `combine`, `PutInCase`, `SubScreenExit`, and 17 `goto` lines without a mark in files that lanes held; 17 others were tried twice: leave them | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) and the three `while` for `if` of `r30d`; then `0.69f - 1.42f` in `r506` (only the sum is known, the two numbers are invented: look at the sister rooms, else say so in the code); then every `goto` without a mark (54 lines on 2026-12-23): it stays plain where a programmer would write it (a common end, a way out of nested loops), it becomes structured code where that matches too, else it gets its `FAKE` |
 
