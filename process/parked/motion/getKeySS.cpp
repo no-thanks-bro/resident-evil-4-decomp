@@ -1,7 +1,8 @@
 /* getKeySS: 94.12% [regs]: key is copied to t2 in the game, to t1 in ours; nothing else differs.
    Tried: the pointers shared by both halves, arrays instead of pointers, an early return, a copy of key.
    Nor do: a sixth form of the index, a struct for a key, a copy of key, KEY_FLOAT tmp in either half.
-   t1 must be in use where key is live, by something that leaves no instruction. */
+   t1 must be in use where key is live, by something that leaves no instruction.
+   `tools/permute.py` for 5 minutes, 20470 versions: nothing better. */
 static void getKeySS(u32 key, int from, int to, f32* value, f32* tangent)
 {
     if (key_is_aligned) {

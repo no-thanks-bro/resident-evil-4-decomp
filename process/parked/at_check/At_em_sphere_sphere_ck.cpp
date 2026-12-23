@@ -5,7 +5,8 @@
    So the source has two variables for the sub model, one for the arguments, one for the vector function and `this`, which cse, gcse and
    cse2 do not join: the copy must not be a plain one when they run. About 130 forms compiled in all: helpers with every order of
    parameters, by pointer, reference and reference to a pointer; the member read again at each of the five places (32 combinations);
-   for / while / do / switch around it; union, struct, volatile, casts over long; info, position and model as locals. */
+   for / while / do / switch around it; union, struct, volatile, casts over long; info, position and model as locals. `tools/permute.py` (7 minutes) finds only the
+   92.6% form above. */
 int At_em_sphere_sphere_ck(cModel* a, cModel* b)
 {
     Vec pos_a = a->atari_info.pos;

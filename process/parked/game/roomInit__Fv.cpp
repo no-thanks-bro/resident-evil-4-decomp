@@ -4,6 +4,9 @@
    Tried without any change: 30 forms of the condition (nested, else, goto, switch, inline functions, ?:, ||, result variables, loops).
    Also without change (50 more forms): over several lines, do/while(0), goto, a variable for each test, up to eight inline functions in each
    other, so the number of notes between the tests does not matter either.
+   Read again, no new form compiled: the third test keeps its target at `lw a2, pG` and has an empty slot, so its slot was looked for when that load
+   did not yet count as done. redundant_insn (reorg.c) gives up at a label: probably one stood between the second and the third test that is gone
+   in the finished code. Next idea: `tools/permute.py` with --odd on this function only.
    When it matches: take out the 25 `template ... cManager<...>` lines in front of it, this function makes those copies by itself. */
 static void roomInit()
 {

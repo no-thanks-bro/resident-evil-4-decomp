@@ -1,14 +1,16 @@
-/* getKeyFF__FUiiiPfT3 (80 bytes, 20 instructions): MATCH in a try with the helper below. NOT ALLOWED YET: the helper is of ordinary
-   instructions, so it needs the user's yes. Until then nothing of this goes into src/, include/ or tools/check_rules.py.
+/* getKeyFF__FUiiiPfT3 (80 bytes, 20 instructions): MATCH in a try with the helper below. The helper is of ordinary instructions, so it
+   waits for the decision of the main session. Until then nothing of this goes into src/, include/ or tools/check_rules.py.
 
    What it does: it reads four floats that lie on any address (two of each of two keys) and stores them.
    Why the game's programmers wrote it in assembly themselves:
-   1. The compiler reads such a word with `lwl` first and `lwr` second, always. The game has `lwr` first, four times out of four.
+   1. The compiler reads such a word with `lwl` first and `lwr` second. In the main file 136 places are so; the only four with `lwr`
+      first are the four of this function.
    2. The four values are in $t0, $t1, $t2, $t3, and `tangent`, which comes in $t0, is copied to $v1 in front of it: the block has
       fixed registers and names them as destroyed, as the other helpers do ($8, $9, ...).
    3. All four loads stand before all four stores, in the order of the block, and the slot of `jr $ra` is empty.
-   Forms in plain C that were compiled, none matches: a float in a packed structure 8%, a u32 in a packed structure 10%
-   (it reads with lwl, lwr and fills the slot), __builtin_memcpy 13%, byte by byte as in getKeyFS 3%.
+   Forms in plain C++ that were compiled: 126, the best 13%. Packed members and packed structures of f32, u32, s32, u16, structures of
+   bytes, unions with a packed member, types with aligned(1), a packed structure for the whole key; each as a copy of the structure, over
+   locals, as a member and through a cast, in two orders; __builtin_memcpy; byte by byte as in getKeyFS. None reads with `lwr` first.
 
    Only getKeyFF would use it. Its exact text: */
 
