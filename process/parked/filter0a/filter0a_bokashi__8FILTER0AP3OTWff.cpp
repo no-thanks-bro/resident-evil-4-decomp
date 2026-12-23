@@ -1,6 +1,10 @@
 /* FILTER0A::filter0a_bokashi: 97.8%, class regs: all operations fit, only num ($s4 in the game, $s3 here) and &Screen of the
    loop ($s3, $s4 here) are swapped. Tried without a change: num as w / 256, declared at other places, i outside the loop, while,
-   another variable for bottom, another order of the four floats. filter07_blend, almost the same function, has them as here. */
+   another variable for bottom, another order of the four floats. filter07_blend, almost the same function, has them as here.
+   Numbers of the register allocator: num 108.1 (4 uses, length 74), &Screen 104.5 (7 uses, length 134): num needs a length of 77, so an instruction
+   between num and the loop that goes away later. `bottom += dy;` behind num gives the right registers, but the add.s is then at the wrong place
+   (99.37%, no match). About 60 forms tried: copies of bottom, num, otw, x, y; pointers to the floats; the loop, its body or the
+   power of two as inline functions; do-while, while, a block, `if (num)`. */
 /* Adds the small picture to the larger one, moved by dx, dy. */
 void FILTER0A::filter0a_bokashi(OTW* otw, f32 dx, f32 dy)
 {

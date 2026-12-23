@@ -103,7 +103,8 @@ public:
             delete list;
             list = NULL;
         }
-        list = new _STL::vector<FILTER*, cAllocator<FILTER*> >;
+        cAllocator<FILTER*> allocator;
+        list = new _STL::vector<FILTER*, cAllocator<FILTER*> >(allocator);
         list->reserve(max);
     }
     void free()

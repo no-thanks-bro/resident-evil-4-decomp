@@ -10,6 +10,8 @@
 /* The game's allocator: the memory comes from its own heap. */
 template <class T> class cAllocator {
 public:
+    cAllocator() {}
+    ~cAllocator() {}
     T* allocate(u32 n) { return (T*)mem_alloc(n * sizeof(T), NULL, 0, true, 0, 16); }
     void deallocate(T* p, u32) { Mem_free(p); }
 };
