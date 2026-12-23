@@ -85,6 +85,11 @@ public:
     void move();
     void msgWindow(bool);
     void lifeMeterDisp(bool);
+    void stopCountDown()
+    {
+        field_0xa0.field_0x00 &= ~1;
+        field_0xa0.frameOut();
+    }
 };
 
 class LifeMeter {

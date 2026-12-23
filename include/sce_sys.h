@@ -26,10 +26,10 @@ class cSceSys {
 public:
     s32 field_0x00;                  /* 0x00 ? */
     s32 field_0x04;                  /* 0x04 */
-    s32 field_0x08;                  /* 0x08 */
-    s32 field_0x0c;                  /* 0x0C */
-    s32 field_0x10;                  /* 0x10 */
-    s32 field_0x14;                  /* 0x14 */
+    void (*jump_func)(void*);        /* 0x08: called when the player leaves the room */
+    void* jump_arg;                  /* 0x0C */
+    void (*jump_func2)(void*);       /* 0x10: the same, before jump_func */
+    void* jump_arg2;                 /* 0x14 */
     void (*cancel_func)(void*);        /* 0x18 */
     void* cancel_arg;                /* 0x1C */
     u32 ot[16];                      /* 0x20: the tasks by SCE_PRIORITY */

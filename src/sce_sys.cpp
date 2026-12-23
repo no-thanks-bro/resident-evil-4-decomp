@@ -69,10 +69,10 @@ void ScenarioRoomInit()
     SceSys.field_0x6f = 0;
     SceSys.field_0x70 = 0;
     SceSys.field_0x71 = 0;
-    SceSys.field_0x08 = 0;
-    SceSys.field_0x0c = 0;
-    SceSys.field_0x10 = 0;
-    SceSys.field_0x14 = 0;
+    SceSys.jump_func = NULL;
+    SceSys.jump_arg = NULL;
+    SceSys.jump_func2 = NULL;
+    SceSys.jump_arg2 = NULL;
     SceSys.cancel_func = NULL;
     SceSys.cancel_arg = NULL;
     SceSys.field_0x13c = 0;

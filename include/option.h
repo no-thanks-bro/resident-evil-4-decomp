@@ -75,6 +75,8 @@ public:
     void quit();
 };
 
+extern OptionScreen OptScrn;
+
 void setLangExt3(char*);
 void setEasyExt3(char*);
 int OptionOpenCheck();

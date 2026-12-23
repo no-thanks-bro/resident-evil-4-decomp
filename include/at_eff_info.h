@@ -22,7 +22,8 @@ public:
     s32 field_0x38;                  /* 0x38 ? */
     s32 field_0x3c;                  /* 0x3C */
     s32 field_0x40;                  /* 0x40 */
-    /* size 0x44 or more */
+    s32 field_0x44;                  /* 0x44 */
+    /* size 0x48 */
 
     int getWepEff(u8, u32&, u32&) const;
 };

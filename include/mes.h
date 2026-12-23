@@ -122,6 +122,7 @@ public:
     void QueSet(u16, MessageFont*);
     void setNumber(u32, u16, u32);
     void setLineSpace(int space) { field_0x76 = space; }
+    s8 getLineSpace() { return field_0x76; }
     void putSelCursol();
     void putNextCursol(bool);
     void trans();

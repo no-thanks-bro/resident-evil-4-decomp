@@ -21,7 +21,7 @@ public:
     virtual ~OTW();
 
     void Init();
-    void OtReset();
+    static void OtReset();
     void ClearOt(OT_TYPE);
     static void Render();
     int Capacity(OT_TYPE);

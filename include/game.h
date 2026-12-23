@@ -14,18 +14,25 @@ enum LVADD {
     LVADD_8, LVADD_9, LVADD_10, LVADD_11, LVADD_12, LVADD_13, LVADD_14
 };
 
+/* The part of GLOBAL_WORK that a saved game holds: from 0x7EB0 to its end */
+struct SAVE_GLOBAL {
+    u8 field_0x00[0x10];
+    s32 point;           /* 0x10 */
+    u8 field_0x14[0xC];
+    Vec field_0x20[0x34F];
+    /* size 0x3510 */
+};
+
+/* A saved game. Written to the card, the addresses count from its start and base is 0. */
 struct SAVE_DATA_HEAD {
-    SAVE_DATA_HEAD* field_0x00;      /* 0x00 ? */
-    u8 field_0x04[0x4];              /* 0x04 */
-    SAVE_DATA_HEAD* field_0x08;      /* 0x08 ? */
-    _ITEM_SAVE_DATA* field_0x0c;     /* 0x0C */
-    ROOM_SAVE_HEAD* field_0x10;      /* 0x10 */
-    SSCRN_SAVE_DATA* field_0x14;     /* 0x14 */
-    MERCHANT_DATA* field_0x18;       /* 0x18 */
-    u8 field_0x1c[0x4];              /* 0x1C */
-    Vec field_0x20;                  /* 0x20 ? */
-    Vec field_0x30;                  /* 0x30 ? */
-    /* size 0x40 or more */
+    u32 base;                /* 0x00: its own address */
+    u32 size;                /* 0x04 */
+    SAVE_GLOBAL* global;     /* 0x08 */
+    _ITEM_SAVE_DATA* item;   /* 0x0C */
+    ROOM_SAVE_HEAD* room;    /* 0x10 */
+    SSCRN_SAVE_DATA* sscrn;  /* 0x14 */
+    MERCHANT_DATA* merchant; /* 0x18 */
+    u8 field_0x1c[0x24];     /* 0x1C */
 };
 
 class cGameSave {
@@ -35,16 +42,20 @@ public:
     void checkAddr(SAVE_DATA_HEAD*);
     void calcOffset(SAVE_DATA_HEAD*, u32);
     void calcAddr(SAVE_DATA_HEAD*);
-    int alloc();
+    SAVE_DATA_HEAD* alloc();
 };
 
 struct GAME_SYSTEM {
-    u8 field_0x00[0x18];
-    u32 field_0x18; /* 0x18 */
-    /* size 0x1C or more */
+    u32 r_no_old;        /* 0x00: the step of the game before the options were opened */
+    u8 field_0x04[0x14];
+    u32 field_0x18;      /* 0x18 */
+    /* size 0x1C */
 };
 
+extern SAVE_DATA_HEAD* pSaveData;
+extern cGameSave GameSave;
 extern GAME_SYSTEM Game;
+extern u8 pl_type_old; /* the player before the last change */
 
 void DoorFlagInit();
 void GameTask();

@@ -5,27 +5,6 @@
 #include "ps2otw.h"
 #include "include_asm.h"
 
-enum {
-    FADE_ON = 0x1,
-    FADE_HOLD = 0x2,   /* stays at its last colour */
-    FADE_BEHIND = 0x4  /* drawn before the menus */
-};
-
-/* A colour over the whole picture that turns into another one */
-struct FADE_WORK {
-    _GXColor from;
-    _GXColor to;   /* 0x04 */
-    _GXColor now;  /* 0x08 */
-    u8 field_0x0c[0xC];
-    float z;       /* 0x18 */
-    u32 field_0x1c;
-    u16 flag;      /* 0x20 */
-    u16 field_0x22;
-    u32 time;      /* 0x24 */
-    u32 count;     /* 0x28 */
-    int wait;      /* 0x2C: frames before it starts */
-};
-
 FADE_WORK Fade[4];
 
 void draw(void* data);
