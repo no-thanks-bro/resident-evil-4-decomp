@@ -1,7 +1,8 @@
 # G11: small enemies with a file of their own
 
-State: none of the 15 files is begun (`em30` 5520 bytes, `em2e` 5016 and `em34` 5968 are the smallest). What follows comes from
-G12 (`em40_set` to `em4f_set`, `em_wrap`) and from looking at `em4e`, `em2d` and `em36`; it is not tried on a G11 file yet.
+State: finished `em2e` `em30` `em34` `em18` `em26` `em09` (all functions and data). Next by size: `emmark` (6848, class `cEmMark` with named
+methods, `_prolog` at its end), `em24` (7568), `em28`, `em3b` (`include/em3b.h` exists), then `em27` `em2a` `em23` `em3d` `em29`. Start from a
+finished one as a template (`em26` is the shortest full set).
 
 - The file of an enemy's module begins with `_prolog` (`EmInitFunc = EmXXInit;`), `_epilog`, `_unresolved` (both empty) and
   `EmXXInit(cEm* em)`: `em = EmMgr.cknew<cEmXX>(em);`. The template is in `em.h`; `cknew`, `cUnit::operator new` and the constructor
@@ -13,3 +14,20 @@ G12 (`em40_set` to `em4f_set`, `em_wrap`) and from looking at `em4e`, `em2d` and
 - A call of a method of a derived class: `cEm10* p = (cEm10*)em; p->setGoto(..);` gives `addu a0, v1, a0`, the cast inside the call
   `addu a0, a0, v1` (em_wrap has the first).
 - `if (f() == true)` is written out everywhere in these files (`li v1, 1; beq v0, v1`), also for functions that return `bool`.
+
+Learned on the finished files:
+
+- Every function without a name in the symbol table is `static` (prototype and definition), else the module does not link; `EmXXInit(cEm*)`
+  is not. Own names: `EmXXDamageCk`, `EmXX_R0_Init/Move/Damage/Die`, `EmXX_R1_NN`, `EmXX_R1_Dm_NN`, `EmXX_R1_Die_NN`, `EmXXRouteCk`, `EmXXAtkHitCk`.
+- `#include "new.h"` only where `.rodata` begins with "bad_alloc" (all of the 15 but `em09`); otherwise everything there is wrong by 0x10. No destructor in the class.
+- Members begin at 0x4D0: one struct `EMXX_WORK wk`, and `EMXX_WORK* wk = &em->wk;` as first line of nearly every function.
+- `sltu; dsll32; dsra32` on 0x438 = `em->dmg_info.isDamage()`; `atari_info.off()` where `addiu 0x320` is there, `atari_info.flag &= ~0x300` where not.
+- `Init` may set members behind `cknew` (em26: `motion.state`, `field_0x3b4`).
+- The four `r_no` are written out in every branch; the compiler merges equal ends itself. A single `sw` = `*(u32*)r_no = ..` (macro, em09).
+- The order of the cases in the source = the order of the blocks. `default:` often stands with `case 0:` or first. A case that seems useless
+  (`case 0x2D: default:`) is there when the jump table goes further than the others. A `case` with only `break` gives another compare tree: try without.
+- A constant that is loaded again although it was just there = a `case` label lies between.
+- `a ? x : y` for a flag that goes into a call: put it in a local before the call, or the loads of the other arguments change place.
+- `LIMIT_ANGLE(a + b)`: with `ang = a + b; ang = LIMIT_ANGLE(ang);` the sum gets the register of `ang`.
+- One extra `mov.s` after `abs.s`: one variable outside the `switch`, used by all its cases (`height = ABSF(pos.y); if (height > ..)`, em18).
+- `cond != 2 ? 150 : 33` gives `movn`, `cond == 2 ? 33 : 150` gives `movz`.
