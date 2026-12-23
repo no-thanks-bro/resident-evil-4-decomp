@@ -477,7 +477,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   `cornerMove`: any assignment to a local in that branch fits (`dist = 0.0f;` too), so what stood there cannot be told.
   `cDmgInfo::move`: solved in part: the two loads of `time` stay when the first goes through another address, an inline function that gets `&flag`, or an object of its own at 0x18 that holds `flag` and `time`
   (`int stop() { return time & 0x80; }`). As a class of its own it would touch 1,000 uses, so `volatile` stands until something else speaks for it.
-  `SndSeMove` matches in the plain form now (the compiler without the alias rule made the variable needless): compile the plain form of an old mark first.
+  `light_square`: the choice `x != 0.0f ? ... : 0.0f` stands in the argument itself, no variable. `SndSeMove` matches in the plain form now (the compiler without the alias rule made the variable needless): compile the plain form of an old mark first.
   `SceAtCheckSystemItemSet` (all 144 orders of the seven constants), `setModel2` (2,500), `SceElevator` (2,800), `Spear_Fall` (1,700), `Battery_Shot` (8; 6,500), `WidthCk` (2,500), `GXInitLightSpot` (from the plain formulas).
   A `do { X(); } while (0);` around one single call fits in `setClear`, `cCard::initialize` and `ExeFunc`: perhaps one macro of the game.
 - **Names of members**: `tools/members.py CLASS.field_0x10` shows every use of a member of that one class, `--rename` gives it a name everywhere (`process/notes/N1_names.md`). The members that have a name now:

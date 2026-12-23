@@ -191,7 +191,6 @@ static void light_square(cLight* light, _GXLightObj* obj)
     float dist = GetDistance3(&model_pos, &pos);
     float range = light->range + model_radius;
     float a0;
-    float k2;
 
     if (dist < range - light->point.fade || !(model_flag & 1) || light->range == 0.0f) {
         a0 = light->bright;
@@ -200,11 +199,8 @@ static void light_square(cLight* light, _GXLightObj* obj)
     } else {
         a0 = 0.001f;
     }
-    k2 = 0.0f;
-    if (light->range != k2) { /* FAKE: k2 for the plain 0.0f, only then is the zero loaded once more below */
-        k2 = (light->bright - 0.1f) / 0.1f / (light->range * light->range);
-    }
-    GXInitLightAttn(obj, a0, 0.0f, 0.0f, 1.0f, 0.0f, k2);
+    GXInitLightAttn(obj, a0, 0.0f, 0.0f, 1.0f, 0.0f,
+        light->range != 0.0f ? (light->bright - 0.1f) / 0.1f / (light->range * light->range) : 0.0f);
 }
 
 static void light_spot(cLight* light, _GXLightObj* obj)
