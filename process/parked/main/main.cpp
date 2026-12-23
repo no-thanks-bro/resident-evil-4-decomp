@@ -4,7 +4,10 @@
    original's choice. So one more, or one less, local value is missing in that block. Tried without success:
    50 forms of the flag, the test and the loop (break, do-while, for, labels, ret variable, a loop variable, switch, inline). The loop with
    `goto reset` is right: every other loop falls to 73-76%. Next: a second variable that takes a value of this block over (a copy that leaves no
-   instruction, as in readEmFile and ErrCheck), or a block border between SYS_OFF and the comparison. */
+   instruction, as in readEmFile and ErrCheck), or a block border between SYS_OFF and the comparison.
+   Newer: a fourth value in the block does it: `u8 ret = systemResetCheck(); if (ret == 1)` gives 99.73%, all registers right, one `andi v0, 0xFF` too many (also u16, char,
+   a cast). So a conversion or copy of the result that disappears only after the registers are given. Types of the function itself (s8 to long) change nothing.
+   The 1 taken out of the loop (`int one = 1`) is not it: 89.9%. */
 int main()
 {
     systemInit();

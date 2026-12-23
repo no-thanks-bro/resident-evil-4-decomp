@@ -6,6 +6,9 @@
    `movz`, or one `daddu v0,zero,zero` too many (flag set in both branches through a second variable: 99.38%).
    `if (vol == 0 || vol2 == 0) return 0; ok = 1; if (!ok) return 0;` has the right branches when ok lies in memory
    (sh + lb too many); so in the game something keeps the compiler from seeing that ok is 1 at the test.
+   Newer (600 forms): on the way out ok has the register and the value of the volume itself, `ok = vol;` (0), so nothing is loaded there:
+   `static inline s8 F(s8 a, s8 b) { s8 r; if (a == 0) r = a; else if (b == 0) r = b; else r = 1; return r; }` has 644 instructions and the right blocks, 99.53%: only
+   `beqz v0; li v0, 1` for the second volume is `li v0, 1; movz v0, v1, v1`. What is missing is what stops that movz (two instructions in the last arm).
    Next idea: a third condition that is an inline function, or a label between the store and the test.
    When it matches: the helpers it calls are static again (SndGetPan .. SndSetRndSe, SndCalcPos), no include_asm.h, and
    the file must give its own data. */

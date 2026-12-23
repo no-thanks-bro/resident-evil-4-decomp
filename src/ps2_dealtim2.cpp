@@ -3,7 +3,6 @@
 #include "eekernel.h"
 #include "filter.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libdma.h"
 #include "libgraph.h"
 #include "main.h"
@@ -14,17 +13,13 @@
 #include "ps2otw.h"
 #include "vu0math.h"
 #include "vu0packet.h"
+#include "include_asm.h"
 
 extern "C" void iFlushCache(int operation);
 
 #define GS_REG(adr) (*(volatile u64*)(adr))
 #define IO_REG(adr) (*(volatile u32*)(adr))
 
-#define SCE_GS_SET_DISPLAY(dx, dy, magh, magv, dw, dh)                                                          \
-    ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(magv) << 27) | ((u64)(dw) << 32) |            \
-     ((u64)(dh) << 44))
-#define SCE_GS_SET_DISPFB(fbp, fbw, psm, dbx, dby)                                                              \
-    ((u64)(fbp) | ((u64)(fbw) << 9) | ((u64)(psm) << 15) | ((u64)(dbx) << 32) | ((u64)(dby) << 43))
 #define SCE_GS_SET_XYZF(x, y, z, f) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32) | ((u64)(f) << 56))
 #define SCE_GS_SET_UV(u, v) ((u64)(u) | ((u64)(v) << 16))
 
@@ -197,7 +192,57 @@ void PS2SET::watch_dog()
     reflect_disp_env();
 }
 
-INCLUDE_ASM(set_disp_env__6PS2SET);
+/* What the television shows, by the mode */
+void PS2SET::set_disp_env()
+{
+    int magh;
+
+    switch (mode) {
+    case DISP_MODE_INTERLACE:
+        disp_w = 512;
+        disp_h = 448;
+        fbw = (disp_w + 63) / 64;
+        psm = 0;
+        magh = (2560 + fbw * 64 - 1) / (fbw * 64) - 1;
+        GS_VALUE(disp[0].pmode) = 0x8067;
+        GS_VALUE(disp[0].smode2) = 1;
+        GS_VALUE(disp[0].dispfb1) = GS_VALUE(disp[0].dispfb2) = SCE_GS_SET_DISPFB(0, fbw, psm, 0, 0);
+        GS_VALUE(disp[0].display2) = SCE_GS_SET_DISPLAY(636, 50, magh, 0, (magh + 1) * disp_w - 1, disp_h - 1);
+        GS_VALUE(disp[0].display1) = SCE_GS_SET_DISPLAY(636, 51, magh, 0, (magh + 1) * disp_w - 1, disp_h - 2);
+        GS_VALUE(disp[0].bgcolor) = 0;
+        disp[1] = disp[0];
+        break;
+    case DISP_MODE_NO_COPY:
+        psm = 10;
+        disp_w = 427;
+        disp_h = 512;
+        fbw = (disp_w + 63) / 64;
+        magh = (2560 + fbw * 64 - 1) / (fbw * 64) - 1;
+        GS_VALUE(disp[0].pmode) = 0x8067;
+        GS_VALUE(disp[0].smode2) = 1;
+        GS_VALUE(disp[0].dispfb1) = GS_VALUE(disp[0].dispfb2) = SCE_GS_SET_DISPFB(0, fbw, psm, 0, 0);
+        GS_VALUE(disp[0].display2) = SCE_GS_SET_DISPLAY(656, 72, magh, 0, (magh + 1) * disp_w - 1, disp_h - 1);
+        GS_VALUE(disp[0].display1) = SCE_GS_SET_DISPLAY(656, 73, magh, 0, (magh + 1) * disp_w - 1, disp_h - 2);
+        GS_VALUE(disp[0].bgcolor) = 0;
+        disp[1] = disp[0];
+        GS_VALUE(disp[1].dispfb1) = GS_VALUE(disp[1].dispfb2) = SCE_GS_SET_DISPFB(0x38, fbw, psm, 0, 0);
+        break;
+    case DISP_MODE_PROGRESSIVE:
+        psm = 10;
+        disp_w = 640;
+        disp_h = 448;
+        fbw = (disp_w + 63) / 64;
+        magh = 1;
+        GS_VALUE(disp[0].pmode) = 0x8067;
+        GS_VALUE(disp[0].smode2) = 2;
+        GS_VALUE(disp[0].dispfb1) = GS_VALUE(disp[0].dispfb2) = SCE_GS_SET_DISPFB(0, fbw, psm, 0, 0);
+        GS_VALUE(disp[0].display2) = SCE_GS_SET_DISPLAY(316, 52, magh, 0, (magh + 1) * disp_w - 1, disp_h - 1);
+        GS_VALUE(disp[0].display1) = SCE_GS_SET_DISPLAY(316, 53, magh, 0, (magh + 1) * disp_w - 1, disp_h - 2);
+        GS_VALUE(disp[0].bgcolor) = 0;
+        disp[1] = disp[0];
+        break;
+    }
+}
 
 void PS2SET::reflect_disp_env()
 {
@@ -218,13 +263,13 @@ void PS2SET::reflect_disp_env()
 
 void PS2SET::put_disp_env(bioGsDispEnv* env)
 {
-    GS_REG(0x12000000) = env->pmode;
-    GS_REG(0x12000020) = env->smode2;
-    GS_REG(0x12000090) = env->dispfb2;
-    GS_REG(0x120000A0) = env->display2;
-    GS_REG(0x12000070) = env->dispfb1;
-    GS_REG(0x12000080) = env->display1;
-    GS_REG(0x120000E0) = env->bgcolor;
+    GS_REG(0x12000000) = GS_VALUE(env->pmode);
+    GS_REG(0x12000020) = GS_VALUE(env->smode2);
+    GS_REG(0x12000090) = GS_VALUE(env->dispfb2);
+    GS_REG(0x120000A0) = GS_VALUE(env->display2);
+    GS_REG(0x12000070) = GS_VALUE(env->dispfb1);
+    GS_REG(0x12000080) = GS_VALUE(env->display1);
+    GS_REG(0x120000E0) = GS_VALUE(env->bgcolor);
 }
 
 void PS2SET::start_vif1_dma()
@@ -710,3 +755,5 @@ void PS2TEX::BuildTexThermo(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent, in
     m_num++;
     sent = true;
 }
+
+INCLUDE_DATA

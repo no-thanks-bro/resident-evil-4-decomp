@@ -1,5 +1,13 @@
-/* 77.9%, class regs / calls. Same causes as `tvModeProgressive`: do that one first. */
-static void tvModeWide(TV_MODE_WORK* wk)
+/* 98.69%, class code: only the first loop (case 0). Everything else is right since the loops are written as here (case 1: `while (select == 0)`
+   with `select = 1; break;`).
+   Left: in the game the loop holds two copies of `&cMes.mes[0]` ($s3 for sel_no, $s6 for result, both copied from $s1 in front of the loop) and loads
+   the 3 of the last comparison at its use; ours uses $s1 for both and holds the 3 in $s3. Which constants are taken out is decided in loop.c by
+   the number of instructions in the loop against a threshold that falls with each one moved (.loop dump: 57 instructions in the first pass, 49 in the
+   second, both pass narrowly). So one more movable, the second copy of the address, would also keep the 3 inside.
+   Tried, about 700 forms: accessors of MessageControl and Message (int, s8), pointer variables in and in front of the loop, `cMes.mes[0].sel_no` (98.87%, but
+   then sel_no is read through &cMes), both ways to write the loop, forms of the switch, `select` as int, constants in variables.
+   Next idea: what makes the address twice in the loop, so that gcse does not join it. */
+void tvModeWide(TV_MODE_WORK* wk)
 {
     static u32 time;
     static u32 request;
@@ -8,10 +16,6 @@ static void tvModeWide(TV_MODE_WORK* wk)
     s8 select;
     u32 adr;
     TEXHeader* tex;
-    int x = 0;
-    int y = 56;
-    int w = 512;
-    int h = 336;
 
     switch (wk->r_no_1) {
     case 0:
@@ -22,20 +26,10 @@ static void tvModeWide(TV_MODE_WORK* wk)
         cMes.getMes(0)->setLineSpace(mes_space);
         cMes.MesSet(8, 100, 60, 0x1800000 | MES_ATTR, 0, 0, 1);
         time = 0;
-        while ((select = cMes.getMes(0)->field_0xf1) == 0) {
-            s8 cursor = cMes.getMes(0)->field_0xf2 + 1;
-            switch (cursor) {
-            case 1:
-                cMes.MesSet(9, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
-                break;
-            case 2:
-                cMes.MesSet(10, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
-                break;
-            case 3:
-                cMes.MesSet(11, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
-                break;
-            }
-            TaskSleep(1);
+select = cMes.getMes(0)->result; while (select == 0) {
+ s8 cursor = cMes.getMes(0)->sel_no + 1;
+switch (cursor) { case 1: cMes.MesSet(9, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1); break; case 2: cMes.MesSet(10, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1); break; case 3: cMes.MesSet(11, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1); break; }
+TaskSleep(1); select = cMes.getMes(0)->result;
         }
         cMes.DeleteAll();
         TaskSleep(1);
@@ -58,10 +52,14 @@ static void tvModeWide(TV_MODE_WORK* wk)
             SndCall(0, 4, NULL, 0, 0, NULL);
         }
         TaskSleep(1);
-        wk->r_no_1 = select == 3 ? 1 : 2;
+        if (select == 3) { wk->r_no_1 = 1; } else { wk->r_no_1 = 2; }
         time = 0;
         break;
     case 1: {
+    int x = 0;
+    int y = 56;
+    int w = 512;
+    int h = 336;
         draw = false;
         if (pSys->field_0x08 == 0) {
             sprintf(name, "SS/jpn/f99a.tpl");
@@ -85,20 +83,17 @@ static void tvModeWide(TV_MODE_WORK* wk)
         cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
         cMes.MesSet(12, 100, 120, 0x1000000 | MES_ATTR, 0, 0, 1);
         time = 0;
-        for (;;) {
+select = 0;
+while (select == 0) {
             time++;
             if (draw) {
                 DrawTexture(&tex, x, y, 1, w, h);
             }
-            cMes.getMes(1)->setNumber((SELECT_TIME - (int)time) / 30 + 1, 2, 0);
+            cMes.setNumber(1, (SELECT_TIME - (int)time) / 30 + 1, 2, 0);
             cMes.MesSet(7, 100, 80, 0x1000000 | MES_ATTR, 1, 0, 1);
-            if ((Key.trg & 0x80000000) || time > SELECT_TIME) {
-                break;
-            }
-            TaskSleep(1);
-        }
-        cMes.DeleteAll();
-        SndCall(0, 4, NULL, 0, 0, NULL);
+if ((Key.trg & 0x80000000) || time > SELECT_TIME) { select = 1; break; } TaskSleep(1); }
+cMes.DeleteAll();
+SndCall(0, 4, NULL, 0, 0, NULL);
         {
             FadeOut(0, 5);
             for (int i = 4; i >= 0; i--) {

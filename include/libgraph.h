@@ -115,6 +115,10 @@ struct sceGsClear {
     ((u64)(fbp) | ((u64)(fbw) << 16) | ((u64)(psm) << 24) | ((u64)(fbmask) << 32))
 #define SCE_GS_SET_XYOFFSET(ofx, ofy) ((u64)(ofx) | ((u64)(ofy) << 32))
 #define SCE_GS_SET_ZBUF(zbp, psm, zmsk) ((u64)(zbp) | ((u64)(psm) << 24) | ((u64)(zmsk) << 32))
+#define SCE_GS_SET_DISPFB(fbp, fbw, psm, dbx, dby)                                                              \
+    ((u64)(fbp) | ((u64)(fbw) << 9) | ((u64)(psm) << 15) | ((u64)(dbx) << 32) | ((u64)(dby) << 43))
+#define SCE_GS_SET_DISPLAY(dx, dy, magh, magv, dw, dh)                                                          \
+    ((u64)(dx) | ((u64)(dy) << 12) | ((u64)(magh) << 23) | ((u64)(magv) << 27) | ((u64)(dw) << 32) | ((u64)(dh) << 44))
 
 /* The registers of the graphics synthesizer; _1 and _2 are its two contexts */
 #define SCE_GS_PRIM 0x00

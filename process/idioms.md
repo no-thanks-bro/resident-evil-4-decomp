@@ -279,3 +279,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] constants in front of a loop in another order, or one too many / too few moved out of it: `-dL` prints it (`.loop`: "N real insns", "life", "not desirable"). At `-O2` in a loop with a call a
   constant used at once (life 1) is moved while N <= 64 - 3 * (those moved before it in the same pass); there are two passes. So the count of instructions decides: `a -= x; a *= y; a += x;`
   in steps and `v[i].x` instead of a pointer make N larger and vanish later; a constant in a local (`float ofs_x = 1792.0f;`) is moved in the first pass (EspCalcVertexScr).
+- [code] a struct of registers is written with `sd` but copied with `ldl/ldr/sdl/sdr` -> its members are two words (as Sony's bit field structs, alignment 4), written through `*(u64*)&member` (set_disp_env).
+- [code] `beql x, zero; break 7` without a `div`, x a known constant: the division was worked out by the compiler, `n = 2560 / (fbw * 64)` with `fbw` just set. One check = one division, kept in a variable (set_disp_env).
+- [regs] the same small constant is loaded twice into two registers for two stores: one of them is calculated, `fbw = (disp_w + 63) / 64;` (set_disp_env).
+- [flow] `b` back to the top of a loop with the exit in the middle, ours turns the loop round -> `select = 0; while (select == 0) { ...; if (end) { select = 1; break; } TaskSleep(1); }` (tvModeWide).

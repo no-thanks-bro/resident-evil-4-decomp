@@ -40,15 +40,23 @@ struct TEXPalette {
     u32 field_0x0c;                  /* 0x0C: 0x08000000 = the offsets are addresses now */
 };
 
+/* A register of the graphics synthesizer in memory: two words, written as one number */
+struct GsRegister {
+    u32 lo;
+    u32 hi;
+};
+
+#define GS_VALUE(reg) (*(u64*)&(reg))
+
 /* What the picture on the television is read from (as sceGsDispEnv, with the two read circuits) */
 struct bioGsDispEnv {
-    u64 pmode;
-    u64 smode2;                      /* 0x08 */
-    u64 dispfb2;                     /* 0x10 */
-    u64 display2;                    /* 0x18 */
-    u64 dispfb1;                     /* 0x20 */
-    u64 display1;                    /* 0x28 */
-    u64 bgcolor;                     /* 0x30 */
+    GsRegister pmode;
+    GsRegister smode2;               /* 0x08 */
+    GsRegister dispfb2;              /* 0x10 */
+    GsRegister display2;             /* 0x18 */
+    GsRegister dispfb1;              /* 0x20 */
+    GsRegister display1;             /* 0x28 */
+    GsRegister bgcolor;              /* 0x30 */
 };
 
 enum DISP_MODE {
