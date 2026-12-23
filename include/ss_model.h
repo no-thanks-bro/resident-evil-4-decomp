@@ -6,6 +6,9 @@
 class cModel;
 
 void weaponFilename(char*, int);
+void em18ModelInit();
+void tel00ModelInit(cModel*, u32*);
+void hunniganModelInit(cModel*, u32*, u32);
 void playerModelInit();
 void leonModelInit(u16, u16);
 void ashleyModelInit();

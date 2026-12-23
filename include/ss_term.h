@@ -5,6 +5,7 @@
 #include "eprintf.h"
 #include "libc.h"
 #include "ss_lib.h"
+#include "sscrn.h"
 
 /* A menu to choose a call by hand.
    GUESS: the game removed this function; known is only the texts in it and their order. */
@@ -32,8 +33,8 @@ inline void OpeTestMenuDisp(int x, int y, int cursor, const char* stage, int no,
 /* The screen of the radio: reads its data. */
 class SsTermInit : public SWidget {
 public:
-    int step;                        /* 0x10 */
-    int field_0x14;                  /* 0x14 */
+    int field_0x10;                  /* 0x10 */
+    int step;                        /* 0x14 */
 
     SsTermInit() : SWidget(1) {}
     virtual void init(SUB_SCREEN*);
@@ -43,12 +44,59 @@ public:
 /* The screen itself */
 class SsTermMain : public SWidget {
 public:
-    u8 field_0x10[0x80];             /* 0x10 */
+    /* One text of a call */
+    struct OpeMesSeq {
+        int field_0x00;              /* 0x00 */
+        int time;                    /* 0x04: when it comes */
+        int mes_no;                  /* 0x08: -1 = none */
+        int disp_time;               /* 0x0C: -1 = the call ends */
+        /* size 0x10 */
+    };
+    enum { OPE_STR_WAIT = 0x8000000, OPE_SKIP = 0x10000000 };
+    /* The call that runs */
+    struct OPE_WORK {
+        u32 flag;                    /* 0x00 */
+        u32 str_id;                  /* 0x04: the voice, 0xFFFFFFFF = none */
+        int mes_no;                  /* 0x08: the text that is shown */
+        int seq_no;                  /* 0x0C: the next text */
+        int disp_time;               /* 0x10: of the text */
+        int time;                    /* 0x14 */
+        int start_time;              /* 0x18 */
+        int str_no;                  /* 0x1C */
+        OpeMesSeq* seq;              /* 0x20 */
+        u8* mes;                     /* 0x24: the texts */
+        u8 field_0x28[8];            /* 0x28 */
+        s8 speaker;                  /* 0x30: whose name is shown, -1 = nobody */
+        /* size 0x34 */
+
+        void flagOn(u32 bit) { flag |= bit; }
+        void flagOff(u32 bit) { flag &= ~bit; }
+        u32 flagCk(u32 bit) { return flag & bit; }
+    };
+
+    int step;                        /* 0x10 */
+    int is_model;                    /* 0x14: the models move */
+    int is_skip;                     /* 0x18 */
+    OPE_WORK ope;                    /* 0x1C */
+    u8 field_0x50[0x40];             /* 0x50 */
 
     SsTermMain() : SWidget(1) {}
     virtual void init(SUB_SCREEN*);
     virtual void quit(SUB_SCREEN*);
     virtual void move(SUB_SCREEN*);
+
+    void OpeMesTblInit(SUB_SCREEN*);
+    int GetOwNoRnd(int);
+    void OpeMdtSet();
+    void OpeMdtSetNo(OpeMdtNo);
+    void OpeMdtSetSub(int, OpeMesSeq*, u8*);
+    int OpeMesMove();
+    int OpeSeqMove(OpeMesSeq*);
+    void OpeMesSet(int, int);
+    void OpeMesName();
+    void OpeMesClear();
+    void OpeSndStrPlay(int, float);
+    void OpeSndStrStop();
 };
 
 #endif

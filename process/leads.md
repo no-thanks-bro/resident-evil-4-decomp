@@ -405,3 +405,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   flr_at, geometry, pl_sub, read, sce_cable, sce_sys, se_at, stage, title. Add it when you work there.
 - `rules: ... has no user` / `is not in the game's symbol table` (`tools/check_rules.py`): the message says what to write. `--list` shows every FAKE and GUESS place with its number.
 - `powerLevel()` ... `chargeLevel()` of `cItem` return `s8` (`item.h`): solved `buyupPrice`, `dispLvUpItem`, `pieceModelDisp` at once. The widening of the value leaves no instruction behind, but loop.c and the register order count it.
+- ss_term (complete): a constant loaded before the word of flags it is used with (`lui v1; lw v0; and`) = a small member function with the bit as argument (`ope.flagCk(bit)`). `noname.h` gives the 8 zero bytes behind `fade_white.h`.

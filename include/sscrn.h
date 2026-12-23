@@ -78,14 +78,14 @@ struct SUB_SCREEN {
     u32* field_0x250;                /* 0x250 */
     u32* field_0x254;                /* 0x254: the data file of the case */
     void* field_0x258;               /* 0x258 */
-    void* field_0x25c;               /* 0x25C */
-    s32 field_0x260;                 /* 0x260 */
+    u32* field_0x25c;                /* 0x25C: the data file of the radio */
+    u32 op_data;                     /* 0x260: the calls: a header, then the data file */
     u32* field_0x264;                /* 0x264: the data file of the screen */
     u32* field_0x268;                /* 0x268: a second one behind it */
     u32* field_0x26c;                /* 0x26C */
     u32* field_0x270;                /* 0x270 */
     u32* field_0x274;                /* 0x274 */
-    s32 field_0x278;                 /* 0x278 */
+    u32* field_0x278;                /* 0x278: the data file of the call */
     s32 field_0x27c;                 /* 0x27C */
     s32 field_0x280;                 /* 0x280 */
     u32 field_0x284;                 /* 0x284 */
