@@ -169,4 +169,17 @@ The symbol table names functions and classes, not members: 2,629 members in `inc
 
 | part | state | what |
 | --- | --- | --- |
-| N1 | lane 14 | (a) a tool that renames a member of one class in the header and at every use, of that class only (the same `field_0x..` stands in many classes): the compiler finds the uses, objects stay the same bytes. (b) a list, per class, of the members by number of uses, with the evidence a namer needs in one call: the reads and writes, the functions they stand in, the names of parameters and globals they meet. (c) with both: the 40 most used members of the shared base classes (`cModel`, `cEm`, `cObj`, `cEsp`, the player), landed in small steps. (d) in `process/notes/N1_names.md`: how it goes, what it costs per member, how to share out the rest, class by class, so that no two lanes rename in one class |
+| N1 | done | `tools/members.py`, about 185 members of 17 shared classes; uses without a name: 41,600 before, 19,800 after |
+
+How a part goes, the tool, and what was left out on purpose: `process/notes/N1_names.md`. Land once per class or two, with all names that are clear. One lane per row:
+
+| part | state | classes |
+| --- | --- | --- |
+| N2 | lane 14 | `EM10_WORK`, offsets below 0x300 (half of 9,648 uses, 255 members) |
+| N3 | open, after N2 | `EM10_WORK`, the rest |
+| N4 | open | `EM39_WORK` `EM32_WORK` `EM38_WORK` `EM31_WORK` |
+| N5 | open | `EM2C_WORK` `EM2D_WORK` `EM2B_WORK` |
+| N6 | open | `EM35_WORK` `EM36_WORK` `EM3C_WORK` `EM3F_WORK` `EM_SHIELD_WORK`, the other `cEm..` and `EM.._WORK` |
+| N7 | open | `SUB_SCREEN` `ID_UNIT` (rest) `IDSystem` `ID_DATA_1` `ID_DATA_2` `OptionScreen` `Message`, the `ss_...` classes |
+| N8 | open | `GLOBAL_WORK` `SYSTEM_SAVE` `SAVE_ITEM` `RESET_KEEP` `EMI_POINT` `cSceSys` `SCE_AT_...` |
+| N9 | open | `cModel` (first split `field_0x15c_b`: it is four members) `cModelInfo` `cModelData` `cPlayer` `cSubChar` `cPl...` `cObjWep` `cLight...` `AtEffInfo` `TEX...`, cameras, effects |
