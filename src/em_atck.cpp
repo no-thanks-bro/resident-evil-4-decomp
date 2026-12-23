@@ -5,6 +5,7 @@
 #include "em.h"
 #include "em_rack.h"
 #include "est.h"
+#include "esp_sub.h"
 #include "espgen42.h"
 #include "game.h"
 #include "global.h"
@@ -577,13 +578,290 @@ YARARE_INFO* emLineAtCk2(cEm* em, tagVec* from, tagVec* to, float max, tagVec* p
     return ret;
 }
 
-INCLUDE_ASM(emLineCapsuleCrossCk__FP6tagVecN40f);
+/* Where a line goes into a capsule; top and base: the middles of its two ends */
+int emLineCapsuleCrossCk(tagVec* from, tagVec* to, tagVec* top, tagVec* base, tagVec* hit, float r)
+{
+    Mtx mat;
+    Mtx inv;
+    Vec v;
+    Vec a;
+    Vec b;
+    Vec cross;
+    Vec axis;
+    Vec line;
+    Vec back;
+    Vec foot;
 
-INCLUDE_ASM(emLineCubeCrossCk__FP6tagVecT0PA3_fT0T0fff);
+    PSMTXIdentity(mat);
+    PSVECSubtract((Vec*)top, (Vec*)base, &v);
+    float len = SQRTF(v.x * v.x + v.y * v.y + v.z * v.z);
+    if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
+        v.y = 1.0f;
+    }
+    NORMALIZE(v);
+    axis.x = 0.0f;
+    axis.y = 1.0f;
+    axis.z = 0.0f;
+    float ang = acosf(PSVECDotProduct(&v, &axis));
+    if (ang > 0.01f && ang < PI - 0.01f) {
+        PSVECCrossProduct(&axis, &v, &axis);
+        PSMTXRotAxisRad(inv, &axis, ang);
+        PSMTXConcat(inv, mat, mat);
+    }
+    TransMatrix(mat, *(Vec*)base);
+    if (!PSMTXInverse(mat, inv)) {
+        PSMTXIdentity(inv);
+    }
+    PSMTXMultVec(inv, (Vec*)from, &a);
+    PSMTXMultVec(inv, (Vec*)to, &b);
+    float dist = SQ_DIST(from, top);
+    if (dist < r * r) {
+        *hit = *from;
+        return 1;
+    }
+    dist = SQ_DIST(from, base);
+    if (dist < r * r) {
+        *hit = *from;
+        return 1;
+    }
+    dist = a.x * a.x + a.z * a.z;
+    if (a.y > 0.0f && a.y < len && dist < r * r) {
+        *hit = *from;
+        return 1;
+    }
+    dist = SQ_DIST(from, to);
+    if (dist <= 0.1f) {
+        return 0;
+    }
+    if (LineSphereCrossCk((Vec*)from, (Vec*)to, (Vec*)top, r, &cross)) {
+        PSMTXMultVec(inv, &cross, &v);
+        if (v.y < 0.0f || v.y > len) {
+            *hit = cross;
+            return 1;
+        }
+    }
+    if (LineSphereCrossCk((Vec*)from, (Vec*)to, (Vec*)base, r, &cross)) {
+        PSMTXMultVec(inv, &cross, &v);
+        if (v.y < 0.0f || v.y > len) {
+            *hit = cross;
+            return 1;
+        }
+    }
+    float ab = SQ_DIST_XZ(&a, &b);
+    if (ab <= 0.1f) {
+        return 0;
+    }
+    PSVECSubtract(&b, &a, &line);
+    PSVECScale(&a, &back, -1.0f);
+    float t = line.x * back.x + line.z * back.z;
+    t /= ab;
+    PSVECScale(&line, &foot, t);
+    PSVECAdd(&foot, &a, &foot);
+    dist = foot.x * foot.x + foot.z * foot.z;
+    if (dist >= r * r) {
+        return 0;
+    }
+    float h = SQRTF(r * r - dist);
+    PSVECSubtract(&a, &foot, &v);
+    dist = PSVECMag(&v);
+    dist = h / dist;
+    PSVECScale(&v, &v, dist);
+    PSVECAdd(&v, &foot, &v);
+    dist = SQ_DIST(&a, &v);
+    ab = SQ_DIST(&a, &b);
+    if (dist > ab) {
+        return 0;
+    }
+    if (v.y < 0.0f || v.y > len) {
+        return 0;
+    }
+    PSMTXMultVec(mat, &v, &a);
+    PSVECSubtract((Vec*)from, &a, &v);
+    PSVECSubtract((Vec*)from, (Vec*)to, &axis);
+    if (PSVECDotProduct(&v, &axis) < 0.0f) {
+        return 0;
+    }
+    PSVECSubtract((Vec*)to, &a, &v);
+    PSVECSubtract((Vec*)to, (Vec*)from, &axis);
+    if (PSVECDotProduct(&v, &axis) < 0.0f) {
+        return 0;
+    }
+    *hit = a;
+    return 1;
+}
+
+/* Where a line goes into a box; w and d: from its middle to the sides, h: its height */
+int emLineCubeCrossCk(tagVec* from, tagVec* to, Mtx m, tagVec* center, tagVec* out, float w, float h, float d)
+{
+    Mtx mat;
+    Vec pos;
+    Mtx inv;
+    Vec a;
+    Vec b;
+    Vec v;
+    Vec hit;
+    float x;
+    float y;
+    float z;
+
+    PSMTXMultVec(m, (Vec*)center, &pos);
+    PSMTXCopy(m, mat);
+    TransMatrix(mat, pos);
+    EspMTXInverse(&mat, &inv);
+    PSMTXMultVec(inv, (Vec*)from, &a);
+    PSMTXMultVec(inv, (Vec*)to, &b);
+    PSVECSubtract(&b, &a, &v);
+    if (v.x != 0.0f) {
+        float side;
+        if (v.x < 0.0f) {
+            side = w;
+            if (!(a.x >= side && b.x <= side)) {
+                goto next_z;
+            }
+        } else {
+            side = -w;
+            if (!(a.x <= side && b.x >= side)) {
+                goto next_z;
+            }
+        }
+        x = side;
+        float t = a.x - x;
+        y = a.y - v.y * t / v.x;
+        z = a.z - v.z * t / v.x;
+        if (y >= 0.0f && y <= h && z >= -d && z <= d) {
+            goto hit;
+        }
+    }
+next_z:
+    if (v.z != 0.0f) {
+        float side;
+        if (v.z < 0.0f) {
+            side = d;
+            if (!(a.z >= side && b.z <= side)) {
+                goto next_y;
+            }
+        } else {
+            side = -d;
+            if (!(a.z <= side && b.z >= side)) {
+                goto next_y;
+            }
+        }
+        float t = a.z - side;
+        x = a.x - v.x * t / v.z;
+        y = a.y - v.y * t / v.z;
+        z = side;
+        if (x >= -w && x <= w && y >= 0.0f && y <= h) {
+            goto hit;
+        }
+    }
+next_y:
+    if (v.y != 0.0f) {
+        float side;
+        if (v.y < 0.0f) {
+            side = h;
+            if (!(a.y >= side && b.y <= side)) {
+                return 0;
+            }
+        } else {
+            side = 0.0f;
+            if (!(a.y <= side && b.y >= side)) {
+                return 0;
+            }
+        }
+        float t = a.y - side;
+        x = a.x - t * v.x / v.y;
+        z = a.z - t * v.z / v.y;
+        y = side;
+        if (x >= -w && x <= w && z >= -d && z <= d) {
+            goto hit;
+        }
+    }
+    return 0;
+hit:
+    hit.x = x;
+    hit.y = y;
+    hit.z = z;
+    PSMTXMultVec(mat, &hit, (Vec*)out);
+    return 1;
+}
 
 INCLUDE_ASM(yarareBombCk__FP3cEmP6tagVecT1ffUs);
 
-INCLUDE_ASM(GetWepTargetList__FP6tagVecT0P12tagTARGET_WKUiUs);
+/* The enemies in the box before the weapon, not more than max. If there are more, those within 5 m stay, and of them the
+   nearest. */
+int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16 wep)
+{
+    u32 num = 0;
+
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        cEm* em = EmMgr.at(i);
+        if (!(em->be_flag & 1)) {
+            continue;
+        }
+        if (!(em->be_flag & 0x20)) {
+            continue;
+        }
+        if (em->id < 0x10 && em->id != 3 && em->id != 4) {
+            continue;
+        }
+        if (em->hp <= 0) {
+            continue;
+        }
+        if (em->dmg_info.isDamage()) {
+            continue;
+        }
+        if (wep == 0x0E && em->id == 0x5F) {
+            continue;
+        }
+        YARARE_INFO* yarare = yarareShotCk(em, box, from, wep);
+        if (yarare == NULL) {
+            continue;
+        }
+        yarare->field_0x2c &= ~0x4000;
+        if (num < max) {
+            list[num].yarare = yarare;
+            list[num].em = em;
+            num++;
+            continue;
+        }
+        u32 far = 0;
+        float dist = list[0].yarare->field_0x30;
+        for (u32 j = 1; j < max; j++) {
+            if (list[j].yarare->field_0x34 <= 250000.0f) {
+                if (list[far].yarare->field_0x34 > 250000.0f) {
+                    continue;
+                }
+                if (list[j].yarare->field_0x30 < dist) {
+                    continue;
+                }
+                dist = list[j].yarare->field_0x30;
+            } else {
+                if (list[far].yarare->field_0x34 <= 250000.0f && list[j].yarare->field_0x34 < list[far].yarare->field_0x34) {
+                    continue;
+                }
+                dist = list[j].yarare->field_0x30;
+            }
+            far = j;
+        }
+        YARARE_INFO* other = list[far].yarare;
+        tagTARGET_WK* wk = &list[far];
+        if (other->field_0x34 <= 250000.0f) {
+            if (yarare->field_0x34 > 250000.0f) {
+                continue;
+            }
+            if (yarare->field_0x30 > other->field_0x30) {
+                continue;
+            }
+        } else {
+            if (yarare->field_0x34 <= 250000.0f && yarare->field_0x34 > other->field_0x34) {
+                continue;
+            }
+        }
+        wk->yarare = yarare;
+        wk->em = em;
+    }
+    return num;
+}
 
 INCLUDE_ASM(GetWepTargetList2__FP6tagVecT0P12tagTARGET_WKUiT0T0RUiUsUi);
 
