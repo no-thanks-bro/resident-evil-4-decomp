@@ -1,4 +1,5 @@
 image,addr,name
+main,0x1fb838,EspDeleteEvent__Fv
 main,0x431b68,ArenaLo
 main,0x431b6c,ArenaStart
 main,0x431b70,ArenaHi

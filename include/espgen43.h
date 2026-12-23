@@ -12,7 +12,10 @@ class cModel;
 struct tagVec;
 
 struct cEspgen {
-    cEffectCore field_0x00;          /* 0x00 */
+    cEffectCore core;                /* 0x00 */
+    u8 be_flag;                      /* 0x0C */
+    u8 id;                           /* 0x0D: the kind, N of EspgenN_Move */
+    u8 field_0x0e[0x2];              /* 0x0E */
     u8 field_0x10;                   /* 0x10 */
     u8 field_0x11[0xf];              /* 0x11 */
     cEspSeqTbl* field_0x20;          /* 0x20 */

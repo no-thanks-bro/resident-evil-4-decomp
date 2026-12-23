@@ -23,6 +23,11 @@ struct ESPSEQ_CONTROL {
 
 struct cEspSeqHead {
     u16 num;          /* 0x00: of its effects */
+    u8 field_0x02[8];
+    u8 parts_no;      /* 0x0A: the part of the model, when none is given */
+    u8 field_0x0b;
+    float pos[3];     /* 0x0C */
+    float ang[3];     /* 0x18: in degrees */
 };
 
 void EspgenDummyMove(cEspgen*);
