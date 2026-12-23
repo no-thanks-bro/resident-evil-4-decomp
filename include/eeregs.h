@@ -7,10 +7,16 @@
 /* The start of the 16 KB of fast memory on the chip */
 #define SCRATCH_PAD 0x70000000
 
+/* The first timer */
+#define T0_COUNT ((volatile u32*)0x10000000)
+#define T0_MODE ((volatile u32*)0x10000010)
+#define T0_COMP ((volatile u32*)0x10000020)
+
 /* The interface to the vector unit 1 */
 #define VIF1_STAT ((volatile u32*)0x10003C00)
 
-/* The channels of the DMA controller: 1 = to the vector unit 1, 2 = to the graphics synthesizer */
+/* The channels of the DMA controller: 0 = to the vector unit 0, 1 = to the vector unit 1, 2 = to the graphics synthesizer */
+#define D0_CHCR ((volatile u32*)0x10008000)
 #define D1_CHCR ((volatile u32*)0x10009000)
 #define D1_QWC ((volatile u32*)0x10009020)
 #define D1_TADR ((volatile u32*)0x10009030)

@@ -159,6 +159,8 @@ int subscreenOpenSndCk();
 void SubScreenExec();
 void SubScreenReleaseDll();
 void SubScreenExitCore(SUB_SCREEN*);
+
+extern SUB_SCREEN SubScreenWk;
 void SubScreenExit();
 void numRetain(int);
 int numParent(ID_CLASS);

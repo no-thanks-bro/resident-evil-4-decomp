@@ -5,7 +5,6 @@
 #include "ps2mtx.h"
 #include "vu0math.h"
 
-extern _GXColor g_sysBgColor;
 
 _GXColor clr_black = { 0, 0, 0, 0 };
 

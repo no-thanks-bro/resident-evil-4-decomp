@@ -81,6 +81,7 @@ struct MwsfdFrmObj {
 };
 
 extern "C" {
+void mwPlySwitchToIdle();
 void mwPlyInitSfdFx(MwsfdInitPrm* prm);
 int mwPlyCalcWorkCprmSfd(MwsfdCrePrm* prm);
 MWPLY mwPlyCreateSofdec(MwsfdCrePrm* prm);

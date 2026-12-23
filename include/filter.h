@@ -105,6 +105,13 @@ public:
         list = new _STL::vector<FILTER*, cAllocator<FILTER*> >;
         list->reserve(max);
     }
+    void free()
+    {
+        if (list) {
+            delete list;
+            list = NULL;
+        }
+    }
     void add(FILTER* filter) { list->push_back(filter); }
     FILTER* get(u32 no)
     {

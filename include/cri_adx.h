@@ -51,6 +51,7 @@ int ADXPS2_LoadFcacheDvd(ADXPS2_FCACHE* cache);
 void ADXM_SetupThrd(void* param);
 void ADXM_SetCbErr(void (*func)(void* obj, const char* message), void* obj);
 void ADXM_ExecMain();
+void ADXM_ExecVint(int);
 void ADXT_Init();
 int ADXF_LoadPartitionNw(int partition, const char* name, void* dir, void* info);
 int ADXF_GetPtStat(int partition);

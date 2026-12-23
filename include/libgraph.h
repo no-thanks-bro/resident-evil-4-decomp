@@ -153,6 +153,7 @@ extern "C" {
 void sceGsResetPath();
 void sceGsResetGraph(int mode, int interlace, int omode, int ffmode);
 int sceGsSyncV(int mode);
+int* sceGsSyncVCallback(int (*func)(int));
 int sceGsSyncPath(int mode, u32 timeout);
 int sceGsSetDefDrawEnv(sceGsDrawEnv1* env, int psm, int w, int h, int ztest, int zpsm);
 int sceGsSetDefClear(sceGsClear* clear, int ztest, int x, int y, int w, int h, int r, int g, int b, int a, u32 z);

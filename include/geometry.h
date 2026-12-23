@@ -35,4 +35,6 @@ extern _GXColor clr_black;
 
 void bio4_GXSetCopyClear(_GXColor, u32);
 
+extern _GXColor g_sysBgColor;
+
 #endif

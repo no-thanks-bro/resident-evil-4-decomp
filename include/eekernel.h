@@ -54,6 +54,13 @@ int iSignalSema(int id);
 int iPollSema(int id);
 int iReferSemaStatus(int id, SemaParam* param);
 
+/* Functions that are called by an interrupt */
+#define INTC_TIM0 9
+int AddIntcHandler(int cause, int (*handler)(int), int next);
+int RemoveIntcHandler(int cause, int id);
+int EnableIntc(int cause);
+int DisableIntc(int cause);
+
 int DIntr();
 int EIntr();
 int QueryIntrContext();

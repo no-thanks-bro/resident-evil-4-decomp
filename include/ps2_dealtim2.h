@@ -51,6 +51,7 @@ public:
     void set_disp_env();
     void reflect_disp_env();
     void put_disp_env(bioGsDispEnv*);
+    void put_disp_env_no(int no) { put_disp_env(&disp[no]); }
     void start_vif1_dma();
     void otw_copy_buffer(short);
     void otw_draw_env();
@@ -61,7 +62,8 @@ public:
     u8 field_0x000[0x110];
     f32 field_0x110;
     u64 xyoffset; /* 0x118: where the screen lies in the drawing area */
-    u8 field_0x120[0x90];
+    bioGsDispEnv disp[2]; /* 0x120 */
+    u8 field_0x190[0x20];
 };
 
 class PS2TEX {

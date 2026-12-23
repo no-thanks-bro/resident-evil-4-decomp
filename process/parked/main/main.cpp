@@ -1,0 +1,125 @@
+/* main, 98.90%: only $v0 and $v1 are swapped in SYS_OFF(SYSTEM_FLAG_03), near the end.
+   Known: the block from iTaskScheduler() on has exactly 3 local registers here (pG, the flags, the 1 of
+   the comparison); GCC sorts up to 3 of them wrongly, 4 or more (or 2) by priority, which gives the
+   original's choice. So one more, or one less, local value is missing in that block. Tried without success:
+   33 forms of the flag, the test and the loop (break, do-while, for, labels, ret variable, inline). */
+int main()
+{
+    systemInit();
+
+reset:
+    memset(RK_head_check, 0, sizeof(RK_head_check));
+    systemStart();
+    if (pRK->valid) {
+        pSys->field_0x00 = pRK->field_0x18;
+        pSys->field_0x08 = pRK->field_0x14;
+        pSys->field_0x09 = pRK->field_0x15;
+        pG->field_0x7ec9 = pRK->field_0x16;
+        pSys->field_0x04[0] = pRK->field_0x20;
+        pSys->field_0x0a = pRK->field_0x13;
+        for (int i = 0; i < 4; i++) {
+            pSys->merc_point[i] = pRK->merc_point[i];
+        }
+        for (int i = 0; i < 2; i++) {
+            pSys->merc_flag[i] = pRK->merc_flag[i];
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_00)) {
+            SYS_ON(SYSTEM_FLAG_00);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_01)) {
+            SYS_ON(SYSTEM_FLAG_01);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_13)) {
+            SYS_ON(SYSTEM_FLAG_13);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_11)) {
+            SYS_ON(SYSTEM_FLAG_11);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_08)) {
+            SYS_ON(SYSTEM_FLAG_08);
+        }
+        if (Flg_ck(pRK->system_flag, SYSTEM_FLAG_1D)) {
+            SYS_ON(SYSTEM_FLAG_1D);
+        }
+        if (pRK->wide_off == 0) {
+            SYS_ON(SYSTEM_FLAG_1E);
+        }
+        if (pRK->progressive == 1) {
+            SYS_ON(SYSTEM_FLAG_1F);
+        }
+    }
+    memset(RK_head_check, 0, sizeof(RK_head_check));
+    strcpy(RK_head_check, "_reset_keep_");
+    cMes.setLanguage(pSys->field_0x08);
+    if (SYS_CK(SYSTEM_FLAG_1C)) {
+        pG->room_no = 0x120;
+        pG->field_0x7ed1 = 0;
+        pSys->field_0x08 = 1;
+        pG->field_0xb3b8 = 0;
+        pG->field_0x7eea = 0;
+        DBG_OFF(DEBUG_FLAG_72);
+    }
+    PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_NORMAL, MPGSETTING_SET);
+    PS2VIF1::VIF1Vu1SetEnv(8, 0x148);
+    sceDmaSend((sceDmaChan*)D0_CHCR, &ps2_normal_math_vu0_func);
+    sceDmaSync((sceDmaChan*)D0_CHCR, 0, 0);
+    FlushCache(0);
+    TaskExec(0, (void*)Title_task, NULL);
+    ClearOTagR(MainOt, MAIN_OT_NUM);
+    OTW::OtReset();
+    while (1) {
+        memset(pG->debug_flag, 0, sizeof(pG->debug_flag));
+        Render_before();
+        ClearOTagR(MainOt, MAIN_OT_NUM);
+        PadRead();
+        Render();
+        pG->field_0x8240[0]++;
+        SetPrimBuffPtr();
+        OTW::OtReset();
+        ps2gl.put_draw_env();
+        if (STA_CK(STATUS_FLAG_73)) {
+            STA_OFF(STATUS_FLAG_73);
+            SYS_OFF(SYSTEM_FLAG_15);
+        }
+        SndWatcher();
+        TaskScheduler();
+        if (!STA_CK(STATUS_FLAG_72)) {
+            if (!SYS_CK(SYSTEM_FLAG_0B) || STA_CK(STATUS_FLAG_0D)) {
+                IdSys.move();
+            }
+            if (!SYS_CK(SYSTEM_FLAG_0B) || STA_CK(STATUS_FLAG_0D)) {
+                IdSys.trans();
+            }
+        }
+        if (!SYS_CK(SYSTEM_FLAG_0B)) {
+            Trans();
+        }
+        Dvd.Watcher();
+        FadeControl(0);
+        cMes.Move1();
+        cMes.Trans();
+        CinescoMove();
+        if (!DBG_CK(DEBUG_FLAG_10)) {
+            Draw_cinesco();
+        }
+        FadeControl(1);
+        if (STA_CK(STATUS_FLAG_72)) {
+            IdSys.move();
+            IdSys.trans();
+        }
+        iTaskScheduler();
+        Render_done();
+        DrawOTag(&MainOt[MAIN_OT_NUM - 1]);
+        cMes.Move2();
+        DC.check();
+        Render_swap();
+        PPCSync();
+        ps2gl.dma_request();
+        systemVSyncPost();
+        ADXM_ExecMain();
+        SYS_OFF(SYSTEM_FLAG_03);
+        if (systemResetCheck() == 1) {
+            goto reset;
+        }
+    }
+}

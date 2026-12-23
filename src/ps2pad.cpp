@@ -290,7 +290,7 @@ int PADReset(u32 mask)
     return 1;
 }
 
-int PADRecalibrate()
+int PADRecalibrate(u32 mask)
 {
     return 1;
 }

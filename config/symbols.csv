@@ -377,3 +377,17 @@ main,0x157430,Damage_blow__FP7cPlayer
 main,0x157b28,Damage_small__FP7cPlayer
 main,0x244fb8,ClothAtSet__FP3cEmP8CLOTH_ATUi
 main,0x245378,ClothAtCk__FP6tagVecT0P13CLOTH_AT_WORK
+main,0x227f60,vsyncCallback__Fi
+main,0x227fc8,vsyncSwapCallback__Fi
+main,0x228030,timerCallback__Fi
+main,0x228180,systemInit__Fv
+main,0x2282d8,systemStart__Fv
+main,0x2284c8,screenInit__Fv
+main,0x2285a0,globalInit__Fv
+main,0x228a30,resetPrepare__Fv
+main,0x228a68,systemReset__Fv
+main,0x228c18,languageInit__Fv
+main,0x32532c,timer_handler
+main,0x325330,reset_button
+main,0x325331,reset_count
+main,0x431a5c,system_vcnt
