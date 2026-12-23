@@ -109,7 +109,7 @@ relatives; the next agent goes on where the last one stopped.
 | G2 | done (for the tail, `process/notes/G2_em2c.md`: `Em2cInit` `Em2dInit` 47% (a new guess from `em36` in `process/leads.md`: try it first), five more parked in `em2c`, `Em2cPlAvoid2` to `4`, `Em2cPlActCamera`, 13 made by the classes) | `em2d` 76, `em2c` 72 (76% alike) |
 | G3 | done (for the tail, `process/notes/G3_em2b.md`: 7 parked, 5 of them "One constant, two widths" in `process/leads.md`) | `em2b` 70 |
 | G4 | done (for the tail: `Em32JumpPosCk` 89.6%; `process/notes/G4_em32.md`) | `em32` 63 |
-| G5 | lane 13 | `em31` 58 |
+| G5 | done (for the tail: `Em31DamageCk2`, registers; `process/notes/G5_em31.md`) | `em31` 58 |
 | G6 | done | `em36` 58 |
 | G7 | lane 12 | `em35` 57 |
 | G8 | lane 4 | `em3f` 50 |

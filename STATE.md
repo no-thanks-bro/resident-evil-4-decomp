@@ -6,7 +6,8 @@ then launch every part marked `lane N` in `process/queue.md` again in its lane (
 
 ## Next steps (for the new chat)
 
-1. Done (fecd707): a hanging assembler is stopped and started again (`run_limited` in `tools/cc.py`).
+1. The hanging assembler is only half solved. Since fecd707 `tools/cc.py` stops and starts it again after 60, 120 and 300 s, but in lane 13 the
+   source of `light08` still ran out of time (a landing failed; the next one went through). So it can hang several times in a row: find the cause.
 2. Refill lanes from `process/queue.md`: the big enemies G5 to G9 and the parts D6, D9, D11, D17 to D20, then G10 to G19; parked functions last.
 3. Lanes: 14 run well with the shared store (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). A landing takes 30 s to 2 minutes.
 4. Shared headers (`em.h`, `em10.h`, `atari.h`, `player.h`): a change to them lands at once and alone. One lane was refused five times.
