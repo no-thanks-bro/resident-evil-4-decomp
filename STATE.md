@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 52.55% in matching C/C++ (5,288 of 10,194 functions, 2026-12-23). The second session was ended by the user; no lane is
-running, everything is landed, nothing of value stands only in a lane.**
+**Where we are: 52.55% in matching C/C++ (5,288 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
+who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
 
@@ -24,11 +24,11 @@ running, everything is landed, nothing of value stands only in a lane.**
 | --- | --- | --- |
 | The asm of `AddST` / `AppendST` takes the register number as a parameter (`"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions) | three functions match with it (tried): `create_screen_tex`, `create_screen_tex_sci` of `eff_sys`, `create_screen_tex` of `id_tex`, 9,720 bytes | 2026-12-23, no answer yet |
 | Only a test, nothing landed: a separate copy of the compiler without the rule that joins one constant of two widths in a loop (`process/leads.md`, "One constant, two widths") | perhaps 5 functions of `em2b`, 3 of `em10`, `Em39WarpCk`, `Em3fSeMove`; unproven | 2026-12-23, no answer yet |
-| Copy helpers: a matrix (`lq` x4, `sq` x4, `addiu 64`), and `lq` x3, `sq` x3 | 4 functions of `ps2trans` (`Trans_before`, `UpdateMtx` match with it); `MotionMove`. No plain C++ form gives them (tested) | no |
+| Copy helpers: a matrix (`lq` x4, `sq` x4, `addiu 64`), and `lq` x3, `sq` x3 | 4 functions of `ps2trans` (`Trans_before`, `UpdateMtx` match with it); `MotionMove`. No plain C++ form gives the matrix copy (tested). `MotionMove` (40%) also needs `sq $0` x3 | 2026-12-23 (third session), no answer yet |
 | Ordinary instructions inside vector helpers of `esp_sub`: one `sw $8` behind the length; loops with `add`, `addi`, `and`, `bnez` | `cEsp::CommonMove`; `EspCalcVertex2D`, `EspCalcVertex3D` | no |
 | `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
 
-Show the exact text of each helper when asking.
+Show the exact text of each helper when asking. The two rows with "no": their exact texts are not written out yet, so they were not asked.
 
 ## What is known (measured during the set-up, December 2026)
 
