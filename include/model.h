@@ -378,6 +378,23 @@ public:
         r_no[3] = no3;
     }
     bool isTrans() const;
+    void setTrans(bool on)
+    {
+        if (on == true) {
+            be_flag |= 0x2;
+        } else {
+            be_flag &= ~0x2;
+        }
+    }
+    bool isMove() const { return (be_flag & 0x20) != 0; }
+    void setMove(bool on)
+    {
+        if (on == true) {
+            be_flag |= 0x20;
+        } else {
+            be_flag &= ~0x20;
+        }
+    }
     cParts* getPartsPtr(int no) const;
 
     /* The managers in use: a screen with a memory of its own puts others in. */

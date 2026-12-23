@@ -104,6 +104,9 @@ public:
 
     virtual ~cEm2d();
     virtual void move();
+    virtual int ckFindPL();
+    virtual int ckReset();
+    virtual void setReset(tagVec*, tagVec*);
 };
 
 /* Sets r_no[0] and r_no[1] and clears the other two at once. */
