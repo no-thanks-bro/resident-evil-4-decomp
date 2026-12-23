@@ -168,7 +168,6 @@ public:
     AtEffInfo* getEffInfo(EAT_EFFECT_TYPE) const;
 };
 
-extern s32 SEck;
 extern cSatMgr SatMgr;
 extern cEatMgr EatMgr;
 

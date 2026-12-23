@@ -20,40 +20,6 @@ s32 SEck;
 /* The model that the last line has hit */
 static cSat* ck_sat;
 
-/* Four walls: 0 to 3 = the corners on the ground, 4 to 7 = above them */
-static const SAT_POLY wall_poly[8] = {
-    { { 5, 2, 1 }, 0, { 0, 1, 2 }, 0, 0 },
-    { { 2, 5, 6 }, 0, { 3, 4, 5 }, 0, 0 },
-    { { 3, 4, 0 }, 1, { 6, 7, 8 }, 0, 0 },
-    { { 3, 7, 4 }, 1, { 9, 10, 11 }, 0, 0 },
-    { { 0, 4, 1 }, 2, { 12, 13, 14 }, 0, 0 },
-    { { 1, 4, 5 }, 2, { 15, 16, 17 }, 0, 0 },
-    { { 2, 7, 3 }, 3, { 18, 19, 20 }, 0, 0 },
-    { { 2, 6, 7 }, 3, { 21, 22, 23 }, 0, 0 },
-};
-
-/* The same with a top and a bottom */
-static const SAT_POLY box_poly[12] = {
-    { { 4, 6, 5 }, 0, { 0, 1, 2 }, 0, 0 },
-    { { 6, 4, 7 }, 0, { 3, 4, 5 }, 0, 0 },
-    { { 0, 1, 2 }, 1, { 6, 7, 8 }, 0, 0 },
-    { { 0, 2, 3 }, 1, { 9, 10, 11 }, 0, 0 },
-    { { 5, 2, 1 }, 2, { 12, 13, 14 }, 0, 0 },
-    { { 2, 5, 6 }, 2, { 15, 16, 17 }, 0, 0 },
-    { { 3, 4, 0 }, 3, { 18, 19, 20 }, 0, 0 },
-    { { 3, 7, 4 }, 3, { 21, 22, 23 }, 0, 0 },
-    { { 0, 4, 1 }, 4, { 24, 25, 26 }, 0, 0 },
-    { { 1, 4, 5 }, 4, { 27, 28, 29 }, 0, 0 },
-    { { 2, 7, 3 }, 5, { 30, 31, 32 }, 0, 0 },
-    { { 2, 6, 7 }, 5, { 33, 34, 35 }, 0, 0 },
-};
-
-/* Only the ground */
-static const SAT_POLY floor_poly[2] = {
-    { { 0, 2, 1 }, 0, { 0, 1, 2 }, 0, 0 },
-    { { 2, 0, 3 }, 0, { 3, 4, 5 }, 0, 0 },
-};
-
 static int rectLineCk(tagVec* from, tagVec* to, const tagVec* ofs, cModel* model, u32 attr);
 static int satSphereCk(cSat* sat, cSatBlock* block, tagVec* from, tagVec* to, float r, u32 attr, tagVec* normal, u32 flag);
 static int blockSphereCk(cSat* sat, cSatBlock* block, tagVec* from, tagVec* to, float r, u32 attr, tagVec* normal, u32 flag);
@@ -422,7 +388,110 @@ int cSatBlock::lineOverlap(const tagVec& mid, const tagVec& half, const tagVec& 
     return 1;
 }
 
-INCLUDE_ASM(hitCheckSphere__9cSatBlockR6tagVecT1f);
+/* Whether two lines cross, seen from above */
+static inline int lineCrossCk(const tagVec& from, const tagVec& to, const tagVec& p0, const tagVec& p1)
+{
+    f32 div = (to.x - from.x) * (p1.z - p0.z) - (to.z - from.z) * (p1.x - p0.x);
+    f32 z;
+    f32 x;
+    f32 s;
+    f32 t;
+
+    if (div == 0.0f) {
+        return 0;
+    }
+    z = from.z - p0.z;
+    x = from.x - p0.x;
+    s = z * (p1.x - p0.x) - x * (p1.z - p0.z);
+    if (s < 0.0f) {
+        if (div >= 0.0f) {
+            return 0;
+        }
+        if (s < div) {
+            return 0;
+        }
+    } else {
+        if (div < 0.0f) {
+            return 0;
+        }
+        if (div < s) {
+            return 0;
+        }
+    }
+    t = z * (to.x - from.x) - x * (to.z - from.z);
+    if (t < 0.0f) {
+        if (div >= 0.0f) {
+            return 0;
+        }
+        if (t < div) {
+            return 0;
+        }
+    } else {
+        if (div < 0.0f) {
+            return 0;
+        }
+        if (div < t) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
+/* Whether a moving ball touches the block, seen from above */
+int cSatBlock::hitCheckSphere(tagVec& from, tagVec& to, float r)
+{
+    f32 x0 = pos.x;
+    f32 z0 = pos.z;
+    f32 mid_x = (from.x + to.x) * 0.5f;
+    f32 mid_z = (from.z + to.z) * 0.5f;
+    f32 half_x = ABSF(from.x - to.x) * 0.5f + r;
+    f32 half_z = ABSF(from.z - to.z) * 0.5f + r;
+    Vec p0;
+    Vec p1;
+
+    if (x0 + size.x < mid_x - half_x) {
+        return 0;
+    }
+    if (mid_x + half_x < x0 - size.x) {
+        return 0;
+    }
+    if (z0 + size.z < mid_z - half_z) {
+        return 0;
+    }
+    if (mid_z + half_z < z0 - size.z) {
+        return 0;
+    }
+    if (!(from.x < x0 - r || x0 + size.x + r < from.x || from.z < z0 - r || z0 + size.z + r < from.z)) {
+        return 1;
+    }
+    if (!(to.x < x0 - r || x0 + size.x + r < to.x || to.z < z0 - r || z0 + size.z + r < to.z)) {
+        return 1;
+    }
+    f32 x1 = x0 + size.x + r;
+    f32 z1 = z0 + size.z + r;
+    p0.x = x0;
+    p0.y = 0.0f;
+    p0.z = z0;
+    p1.x = x1;
+    p1.y = 0.0f;
+    p1.z = z0;
+    if (lineCrossCk(from, to, p0, p1)) {
+        return 1;
+    }
+    p0.z = z1;
+    p1.z = z1;
+    if (lineCrossCk(from, to, p0, p1)) {
+        return 1;
+    }
+    p0.z = z0;
+    p1.x = x0;
+    if (lineCrossCk(from, to, p0, p1)) {
+        return 1;
+    }
+    p0.x = x1;
+    p1.x = x1;
+    return lineCrossCk(from, to, p0, p1);
+}
 
 cSatMgr::cSatMgr() : cManager<cSat>(sizeof(cSat), 2)
 {
@@ -928,6 +997,17 @@ cSatFile* cSatHeader::getSat(u8 no)
 /* Four walls around four corners */
 static cSatFile* makeWall(const tagVec* pos, float height, u32 attr)
 {
+    /* Four walls: 0 to 3 = the corners on the ground, 4 to 7 = above them */
+    static const SAT_POLY wall_poly[8] = {
+        { { 5, 2, 1 }, 0, { 0, 1, 2 }, 0, 0 },
+        { { 2, 5, 6 }, 0, { 3, 4, 5 }, 0, 0 },
+        { { 3, 4, 0 }, 1, { 6, 7, 8 }, 0, 0 },
+        { { 3, 7, 4 }, 1, { 9, 10, 11 }, 0, 0 },
+        { { 0, 4, 1 }, 2, { 12, 13, 14 }, 0, 0 },
+        { { 1, 4, 5 }, 2, { 15, 16, 17 }, 0, 0 },
+        { { 2, 7, 3 }, 3, { 18, 19, 20 }, 0, 0 },
+        { { 2, 6, 7 }, 3, { 21, 22, 23 }, 0, 0 },
+    };
     u32 size = sizeof(cSatFile) + 36 * sizeof(SAT_VEC) + 8 * sizeof(SAT_POLY) + sizeof(cSatBlock) + 6 * sizeof(u16);
     cSatFile* file = (cSatFile*)mem_alloc(size, NULL, 0, true, 13, 16);
     u32 i;
@@ -1060,6 +1140,21 @@ static cSatFile* makeWall(const tagVec* pos, float height, u32 attr)
 /* A box on four corners */
 static cSatFile* makeBox(const tagVec* pos, float height, u32 attr)
 {
+    /* The four walls, a top and a bottom */
+    static const SAT_POLY box_poly[12] = {
+        { { 4, 6, 5 }, 0, { 0, 1, 2 }, 0, 0 },
+        { { 6, 4, 7 }, 0, { 3, 4, 5 }, 0, 0 },
+        { { 0, 1, 2 }, 1, { 6, 7, 8 }, 0, 0 },
+        { { 0, 2, 3 }, 1, { 9, 10, 11 }, 0, 0 },
+        { { 5, 2, 1 }, 2, { 12, 13, 14 }, 0, 0 },
+        { { 2, 5, 6 }, 2, { 15, 16, 17 }, 0, 0 },
+        { { 3, 4, 0 }, 3, { 18, 19, 20 }, 0, 0 },
+        { { 3, 7, 4 }, 3, { 21, 22, 23 }, 0, 0 },
+        { { 0, 4, 1 }, 4, { 24, 25, 26 }, 0, 0 },
+        { { 1, 4, 5 }, 4, { 27, 28, 29 }, 0, 0 },
+        { { 2, 7, 3 }, 5, { 30, 31, 32 }, 0, 0 },
+        { { 2, 6, 7 }, 5, { 33, 34, 35 }, 0, 0 },
+    };
     u32 size = sizeof(cSatFile) + 50 * sizeof(SAT_VEC) + 12 * sizeof(SAT_POLY) + sizeof(cSatBlock) + 10 * sizeof(u16);
     cSatFile* file = (cSatFile*)mem_alloc(size, NULL, 0, true, 13, 16);
     u32 i;
@@ -1192,6 +1287,11 @@ static cSatFile* makeBox(const tagVec* pos, float height, u32 attr)
 /* A floor between four corners */
 static cSatFile* makeFloor(const tagVec* pos, u32 attr)
 {
+    /* Only the ground */
+    static const SAT_POLY floor_poly[2] = {
+        { { 0, 2, 1 }, 0, { 0, 1, 2 }, 0, 0 },
+        { { 2, 0, 3 }, 0, { 3, 4, 5 }, 0, 0 },
+    };
     u32 size = sizeof(cSatFile) + 11 * sizeof(SAT_VEC) + 2 * sizeof(SAT_POLY) + sizeof(cSatBlock);
     cSatFile* file = (cSatFile*)mem_alloc(size, NULL, 0, true, 13, 16);
     u32 i;

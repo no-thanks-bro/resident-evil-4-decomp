@@ -13,6 +13,9 @@
 #include "sub.h"
 #include "vu0math.h"
 
+/* field_0x1c of the manager whose check is running */
+extern s32 SEck;
+
 static void yarareSet(YARARE_INFO* info, float x, float y, float z, float r, float h, short parts, u16 flag);
 static int priorityCk(cModel* a, cModel* b);
 static void modelHitCheck(cModel* a, cModel* b);
