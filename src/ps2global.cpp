@@ -1,3 +1,4 @@
+#include "new.h"
 #include "ps2global.h"
 
 PS2GLOBAL ps2gl;

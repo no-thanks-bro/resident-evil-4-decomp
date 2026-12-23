@@ -61,8 +61,6 @@ public:
 };
 
 extern PS2GLOBAL ps2gl;
-extern f32 g_zmin; /* the depth of the nearest and of the farthest point in the buffer */
-extern f32 g_zmax;
 
 extern "C" {
 PS2TEXIMAGE* PS2TEXGet(PS2TEXFILE* file, u32 no);

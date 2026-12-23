@@ -162,6 +162,8 @@ start,unit,name_from,start_from,opt
 0x249610,pl_sub,guess,weak,2
 0x24ca58,pl_wep,guess,leftovers,2
 0x24f220,ps2_dealtim2,path,leftovers,2
+0x251680,ps2_debug,guess,leftovers,2
+0x251680,ps2_disp,guess,leftovers,2
 0x251688,ps2_dma,guess,names,2?
 0x251980,ps2global,symbol,weak,2?
 0x251a80,ps2gx,guess,init,2?

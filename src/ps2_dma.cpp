@@ -1,3 +1,4 @@
+#include "new.h"
 #include "ps2_dma.h"
 #include "eectrl.h"
 #include "eekernel.h"

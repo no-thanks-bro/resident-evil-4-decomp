@@ -73,7 +73,7 @@ def units():
             v = text[u] if s == '.text' else rows.get(u, {}).get(s)
             if v:
                 a = int(v, 16)
-                if a > end or (a == end and s == '.text'):
+                if a > end or (a == ends[s] and s == '.text'):   # equal starts: the first unit has no code left
                     sys.exit('config/sections.csv: %s of %s starts after the next unit' % (s, u))
                 d[s] = (a, end)
                 end = a

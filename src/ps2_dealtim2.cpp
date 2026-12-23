@@ -1,7 +1,7 @@
 #include "new.h"
 #include "ps2_dealtim2.h"
 #include "eekernel.h"
-#include "filter.h"
+#include "filter_base.h"
 #include "global.h"
 #include "libdma.h"
 #include "libgraph.h"
@@ -13,7 +13,6 @@
 #include "ps2otw.h"
 #include "vu0math.h"
 #include "vu0packet.h"
-#include "include_asm.h"
 
 extern "C" void iFlushCache(int operation);
 
@@ -22,6 +21,20 @@ extern "C" void iFlushCache(int operation);
 
 #define SCE_GS_SET_XYZF(x, y, z, f) ((u64)(x) | ((u64)(y) << 16) | ((u64)(z) << 32) | ((u64)(f) << 56))
 #define SCE_GS_SET_UV(u, v) ((u64)(u) | ((u64)(v) << 16))
+
+u32 VIF1_DMA_REQ = 0;
+int DISP_ID = 0;
+int DISP_SWAP_REQ = 0;
+u8 PS2TEX::tex_flip = 0;
+f32 g_zmin = 0.0f;
+f32 g_zmax = 524288.0f;
+
+/* Room for a picture file.
+   GUESS: the game removed this function; known is only that it uses the name of this file. */
+void* tim2_alloc(u32 size)
+{
+    return mem_alloc(size, "D:/ps2/Bio4/Prog/ps2_dealtim2.cpp", __LINE__, true, 13, 16);
+}
 
 /* The number for the graphics synthesizer of a format in a picture file */
 int Conv_psm(u8 type)
@@ -755,5 +768,3 @@ void PS2TEX::BuildTexThermo(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent, in
     m_num++;
     sent = true;
 }
-
-INCLUDE_DATA
