@@ -1203,7 +1203,7 @@ main,0x1ae028,getSubLifeLevel__Fv
 main,0x1afd38,isBulletDisp__FUcUc
 main,0x1afdc0,getWeaponIcon__FUc
 main,0x31e6b4,smooth_rate
-main,0x15db08,subFall__Fv
+main,0x15db08,plWait__FP7cPlayer
 main,0x15db10,plFall__FP7cPlayer
 main,0x161880,subAction__Fv
 main,0x1633e0,getOverPos__FP8cSubCharR6tagVecT1

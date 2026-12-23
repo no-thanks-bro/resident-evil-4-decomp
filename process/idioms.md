@@ -158,3 +158,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `b` into the middle of an endless loop, whose increments and `SceSleep(1)` stand at its top, the exit test at the end -> `for (;; speed += a, SceSleep(1)) { ...; if (end) { break; } }`, not `while (1)` (SceElevator).
 - [regs] A symbol's address built anew at each use (`lui a3; addiu a3, a3`), twice for one `if (p) p->flag |= x;` -> a local pointer set once at the top, `CLOTH_INFO* cloth = &leonJacket;`, that found no register (SceElevator). It also shifts the numbers of all scratch registers behind it.
 - [regs] `neg f20, f21` where ours has `neg f20, f20` after `add = speed;` -> a variable of its own in each loop, not one for the function (SceElevator).
+- A constant is loaded far too early (`li a0,2` in the middle of clearing flags) and used much later: the bit went through an inline method, `offFlag(2)` with `flag &= ~bit`; the register of the argument stays for the later compare.
+- An address or argument of a call is computed before a condition that is itself an argument, the game has it after: put the condition into a local first (`u32 low = y + 1000.0f < to.y; f(this, &to, low)`).
+- Two `Vec` in one stack slot, and `LIMIT_ANGLE()` behind it: one is in an inner block, the other is declared after the `switch`, not at the top.

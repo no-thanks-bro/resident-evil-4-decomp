@@ -103,6 +103,8 @@ public:
     virtual void moveCloth() {}
     virtual void setEmFunc(void (*)());
 
+    void onFlag(u32 bit) { field_0x500 |= bit; }
+    void offFlag(u32 bit) { field_0x500 &= ~bit; }
     int ckFlag(u32 bit) { return field_0x500 & bit; }
     int ckState(u32 bit) { return field_0x502 & bit; }
 
@@ -183,8 +185,8 @@ public:
     void voiceStop();
     void ignorePants(int);
 
-    // static variable: atckPos
-    // static variable: atckPos2
+    static const Vec atckPos;        /* where he stands behind the player, from him */
+    static const Vec atckPos2;       /* the same when the player holds a large weapon */
 };
 
 int SubCharGetStatus();
