@@ -129,9 +129,9 @@ relatives; the next agent goes on where the last one stopped.
 | G27 | done | the big rooms of the village |
 | G29 | lane 14 | `r209` (30 KB) |
 | G30 | done | the room `r318` |
-| G32 | lane 3 | parked functions of the castle: `puzzleEvent` (95.4%) and `initPuzzle` (83.5%) of `r20e`, `getKeyAt` of `r206` (86.4%); then `keyTask` of `r306` (about 70%) |
+| G32 | lane 3 | parked functions of the castle: `puzzleEvent` (95.4%) and `initPuzzle` (83.5%) of `r20e`, `getKeyAt` of `r206` (86.4%); then `keyTask` of `r306` (about 70%) and `throwLantern` of `r20d` (99.7%, one instruction) |
 | G31 | lane 4 | `r513` (37 KB); what is known: the notes of G26 |
-| G17 | lane 13, 4th session | rooms of the castle, first half, what is left: `r20d` (15 KB), then `r208` (24 KB) (`r209` is part G29); the parked ones are part G32 |
+| G17 | done | rooms of the castle, first half (`throwLantern` of `r20d` is in G32) |
 | G22 | done | rooms of the castle, second half, all but the three of G28 |
 | G28 | done | rooms `r22c` `r221` `r226` |
 | G18 | done | rooms of the island, first half (`mirror0Task` of `r300` waits for part S4, `keyTask` of `r306` is in G32) |
@@ -161,4 +161,4 @@ off and why; `selftest.py` and `verify.sh --clean` pass; land that first, alone.
 | H7 | lane 15 | `ps2trans`, 5 functions, a part of its own: first `InsertPacketSCR` (89.7%; its Thermo sister is the same function); `process/leads.md`, `process/parked/ps2trans/` |
 | H4 | lane 5 | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
 | H5 | lane 7, 2nd session ( `id_sys` complete, filler data marked) | items, player, screens, 11 functions parked. First the six without a fresh attempt: `PutInCase`, `SubScreenExit`, `examine` `move` and `idSet`, `MercSysMoveStart`, `BuyItemNum::move`. Then those tried again without a match: `PlSetLockPitch` (96.4%, only with an unnatural `do while`), `PlWepHitCheck2`, `searchEm`, `combine`, `move` of `cActionButton`. Also `SubScreenExec`: six more forms without gain, its parked text uses old member names and must be brought up to date first |
-| H6 | open, last | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) and the three `while` for `if` of `r30d`; then `0.69f - 1.42f` in `r506` (only the sum is known, the two numbers are invented: look at the sister rooms, else say so in the code); then every `goto` without a mark (54 lines on 2026-12-23): it stays plain where a programmer would write it (a common end, a way out of nested loops), it becomes structured code where that matches too, else it gets its `FAKE` |
+| H6 | two halves: H6a lane 13 = `src/modules/`, but for files another lane holds; H6b open, last = the files of the boot ELF | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) and the three `while` for `if` of `r30d`; then `0.69f - 1.42f` in `r506` (only the sum is known, the two numbers are invented: look at the sister rooms, else say so in the code); then every `goto` without a mark (54 lines on 2026-12-23): it stays plain where a programmer would write it (a common end, a way out of nested loops), it becomes structured code where that matches too, else it gets its `FAKE` |
