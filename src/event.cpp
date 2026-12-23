@@ -15,8 +15,8 @@
 #include "global.h"
 #include "foot_shadow.h"
 #include "hermite.h"
-#include "include_asm.h"
 #include "libc.h"
+#include "include_asm.h"
 #include "light.h"
 #include "main_mem.h"
 #include "mes.h"
@@ -67,6 +67,8 @@ struct Event::DatFocus {
 struct MTX_COPY {
     Mtx m;
 } __attribute__((aligned(16)));
+
+INCLUDE_DATA
 
 EventMgr EvtMgr;
 
@@ -372,7 +374,111 @@ int Event::ExePacket_SetEm(Event* event)
     return 1;
 }
 
-INCLUDE_ASM(ExePacket_SetOm__5EventP5Event);
+int Event::ExePacket_SetOm(Event* const event)
+{
+    u32 bin;
+    u32 tpl;
+    EVT_PACKET* p = event->packet;
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec ang = { 0.0f, 0.0f, 0.0f };
+
+    if (!EvtMgr.GetBin(&bin, p->om.bin, 0)) {
+        return 1;
+    }
+    if (!EvtMgr.GetBin(&tpl, p->om.tpl, 0)) {
+        return 1;
+    }
+    struct {
+        char name[0x10];
+        int len;
+        int type;
+    } tbl[] = {
+        { "pl00", 4, OBJ18_TYPE_LEON }, { "pl01", 4, OBJ18_TYPE_GIRL }, { "evm90", 5, OBJ18_TYPE_GIRL },
+        { "evm72", 5, OBJ18_TYPE_10 }, { "pl02", 4, OBJ18_TYPE_ADA }, { "pl04", 4, OBJ18_TYPE_LUIS },
+        { "pl0c", 4, OBJ18_TYPE_ADA }, { "pl03", 4, OBJ18_TYPE_ADA }, { "em10", 4, OBJ18_TYPE_06 },
+        { "em11", 4, OBJ18_TYPE_06 }, { "em12", 4, OBJ18_TYPE_06 }, { "em13", 4, OBJ18_TYPE_06 },
+        { "em14", 4, OBJ18_TYPE_06 }, { "em15", 4, OBJ18_TYPE_06 }, { "em16", 4, OBJ18_TYPE_06 },
+        { "em17", 4, OBJ18_TYPE_06 }, { "em18", 4, OBJ18_TYPE_07 }, { "evm54", 5, OBJ18_TYPE_07 },
+        { "em19", 4, OBJ18_TYPE_06 }, { "em1a", 4, OBJ18_TYPE_06 }, { "em1b", 4, OBJ18_TYPE_06 },
+        { "em1c", 4, OBJ18_TYPE_06 }, { "em1d", 4, OBJ18_TYPE_06 }, { "em1e", 4, OBJ18_TYPE_06 },
+        { "em1h", 4, OBJ18_TYPE_06 }, { "evm50", 5, OBJ18_TYPE_06 }, { "em1g", 4, OBJ18_TYPE_06 },
+        { "em1f", 4, OBJ18_TYPE_06 }, { "em2b", 4, OBJ18_TYPE_EM2B }, { "em34", 4, OBJ18_TYPE_EM34 },
+        { "evm35", 5, OBJ18_TYPE_12 }, { "em37", 4, OBJ18_TYPE_EM37 }, { "em30", 4, OBJ18_TYPE_EM30 },
+        { "em3300a", 7, OBJ18_TYPE_EM33_2 }, { "em3300", 6, OBJ18_TYPE_EM33 }, { "evm51", 5, OBJ18_TYPE_EM33_SHORT },
+        { "evm52", 5, OBJ18_TYPE_EM33_2_SHORT }, { "evm53", 5, OBJ18_TYPE_EM33_SHORT }, { "evm82", 5, OBJ18_TYPE_17 },
+        { "em39", 4, OBJ18_TYPE_18 }, { "pl", 2, OBJ18_TYPE_05 }, { "em", 2, OBJ18_TYPE_0C },
+        { "evm", 3, OBJ18_TYPE_00 }, { "ev", 2, OBJ18_TYPE_0D }, { "obm", 3, OBJ18_TYPE_00 },
+        { "et", 2, OBJ18_TYPE_0E }, { "scr", 3, OBJ18_TYPE_0F }, { "wep", 3, OBJ18_TYPE_10 },
+        { "eff", 3, OBJ18_TYPE_11 },
+    };
+    int type = OBJ18_TYPE_00;
+    int num = sizeof(tbl) / sizeof(tbl[0]);
+    for (int i = 0; i < num; i++) {
+        if (strncmp(p->om.name, tbl[i].name, tbl[i].len) == 0) {
+            type = tbl[i].type;
+            break;
+        }
+    }
+    cObj* obj = SetObj18(bin, tpl, &pos, &ang, (OBJ18_TYPE)type);
+    if (obj == NULL) {
+        return 1;
+    }
+    ((cObj18*)obj)->wk.name = p->id_name;
+    obj->atari_info.off();
+    switch (type) {
+    case OBJ18_TYPE_LEON:
+    case OBJ18_TYPE_GIRL:
+    case OBJ18_TYPE_ADA:
+    case OBJ18_TYPE_LUIS:
+    case OBJ18_TYPE_07:
+    case OBJ18_TYPE_EM34:
+    case OBJ18_TYPE_EM37:
+    case OBJ18_TYPE_EM30:
+    case OBJ18_TYPE_EM2B:
+    case OBJ18_TYPE_10:
+    case OBJ18_TYPE_12:
+    case OBJ18_TYPE_EM33:
+    case OBJ18_TYPE_EM33_2:
+    case OBJ18_TYPE_EM33_SHORT:
+    case OBJ18_TYPE_EM33_2_SHORT:
+    case OBJ18_TYPE_18:
+        obj->be_flag |= 0x4000010;
+        obj->be_flag |= 0x1000000;
+        break;
+    }
+    switch (type) {
+    case OBJ18_TYPE_LEON:
+    case OBJ18_TYPE_GIRL:
+    case OBJ18_TYPE_ADA:
+    case OBJ18_TYPE_LUIS:
+    case OBJ18_TYPE_18:
+        obj->be_flag |= 0x10;
+        obj->field_0x398 = &pl_fs_tbl;
+        break;
+    case OBJ18_TYPE_06:
+        obj->be_flag |= 0x10;
+        obj->field_0x398 = &Em10_fs_tbl;
+        break;
+    case OBJ18_TYPE_EM33:
+    case OBJ18_TYPE_EM33_2:
+    case OBJ18_TYPE_EM33_SHORT:
+    case OBJ18_TYPE_EM33_2_SHORT:
+        obj->be_flag |= 0x10;
+        obj->field_0x398 = &Em2c_fs_tbl;
+        break;
+    }
+    obj->be_flag |= 0x2001000;
+    obj->setNoSuspend(1);
+    obj->setTrans(false);
+    Obj18CmfSet(obj, p->flag[0]);
+    if (strcmp(p->om.name, "pl0000") == 0) {
+        event->field_0x90 = obj;
+    }
+    if (event->SetMod(p->om.name, (u32)obj, 2, 0, 2, NULL)) {
+        event->EspSetModelPtr(obj);
+    }
+    return 1;
+}
 
 int Event::ExePacket_SetParts(Event* event)
 {
@@ -1268,7 +1374,24 @@ EventMgr::~EventMgr()
 {
 }
 
-INCLUDE_ASM(construct__8EventMgrP5EventUi);
+/* Puts a new event into its slot; it keeps the number of the slot. */
+int EventMgr::construct(Event* event, u32 id)
+{
+    event = new (event) Event(id);
+    if (event) {
+        int i;
+        for (i = 0; i < num; i++) {
+            if (fastAt(i) == event) {
+                event->no = i;
+                return 1;
+            }
+        }
+        i = -1;
+        event->no = i;
+        return 1;
+    }
+    return 1;
+}
 
 int EventMgr::init()
 {
@@ -1623,7 +1746,32 @@ void EventMgr::DivEvent(bool on)
     }
 }
 
-INCLUDE_ASM(SetEvt__8EventMgrUiPP5Event);
+int EventMgr::SetEvt(u32 adr, Event** out)
+{
+    Event* event;
+
+    if (pG->stop_flag[0] & 0x400) {
+        return 0;
+    }
+    if (out) {
+        *out = NULL;
+    }
+    EVD_HEAD* head = (EVD_HEAD*)adr;
+    if (head->id != EVD_ID || head->id2 != 't') {
+        return 0;
+    }
+    char* evt_name = (char*)head;
+    if (!EvtMgr.SetEvd(evt_name, adr, 0, 2)) {
+        return 0;
+    }
+    if (!EvtMgr.SetEvt(evt_name, &event)) {
+        return 0;
+    }
+    if (out) {
+        *out = event;
+    }
+    return 1;
+}
 
 int EventMgr::SetEvt(const char* evt_name, Event** out)
 {

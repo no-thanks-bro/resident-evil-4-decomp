@@ -378,6 +378,10 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - id_sys: a pointer that several loops of a big function use was *one* variable at the top (`ID_UNIT* p;`): with one in each loop the last loop had `v1` and `a0` changed (IDSystem::set). `lbu; xori 1; andi 1` = `!(flag & 1)`, `continue` or `return` behind it.
 - card: complete with its data. `lhu; li 1; bne` on two bytes one behind the other is `a.used == 1 && a.stop == 0` (gcc joins the two tests).
 - `event`: all written but `ExePacket_SetOm` (one `lw` too many), `construct`, `SetEvt(u32)`: parked. `ExePacket_...` are **static** members in a table (`ExePacketTbl`).
+- card: not started, `src/card.cpp` holds only its `INCLUDE_ASM` lines; it calls the functions of `mc` and `ps2card.h`.
+- `event`: every function is C++; `INCLUDE_DATA` for the literals of the headers in front of its `.rodata`. `ExePacket_...` are **static** members in a table (`ExePacketTbl`).
+- One `lw` of a parameter on the stack too many, behind a store, where the slot of the branch before has it already: the parameter is `T* const p` (ExePacket_SetOm).
+- `beql` out of a search loop with the same store behind the loop, -1 in the register of the counter: store and `return 1` in the loop, then `i = -1;`, the store and `return 1` again (EventMgr::construct).
   Status bits: `FlgCkStatus` as `bool`, with `u32` a constant moves out of the loop (EventMgr::Run).
 - `setMove` / `setTrans` with a value that is not constant and `bnez` to the `ori` part: `if (!on) { m->setMove(false); } else { m->setMove(true); }` (SetModelMove in event). A constant that has to move out of the loop: one of its two uses through `Flg_ck` (Event::ControlTransFlag).
 - `b` to the very next instruction, both with `li v0, 1`: `if (!call()) { return 1; } return 1;` (Event::ExePacket_SetPartsSub).
