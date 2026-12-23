@@ -300,3 +300,25 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A list walk (`sceAtGetOtAddr`) that is not turned round = `do { at = next(at); if (at == NULL) { break; } ... } while (1);` (r320).
 - A room flag that is read and not used (`getRoomSavePtr` alone, no `lw`) = an empty `if`, marked FAKE; which flag it was cannot be seen (r320).
 - `em3d.h` is the helicopter of r320 (`ckSelectEnable`, `setTarget`, `setPatrolPos`, `ckMissileFire`, `setFreeFire`).
+
+
+## Found with the island (r30f, r334, r311, r310, r317)
+
+- **Empty draft or odd headers**: the `.rodata` start of the room in `config/module_sections.csv` is wrong (r310 to r312 and
+  r334 were). The room starts at its header marks (`ffffffff 0`, eight zeros, "HALT"); correct the csv, draft again.
+- Three functions too few at the end: `light.h` is missing. Three too many: it does not belong there.
+- **One variable for several uses** shows by a register: `float dist` used for two distances turned `f0` into `f1` in the
+  first test (r310 `ashleyPush1`); one `cObj* obj` first for a gate, then for a lever (r334); one `u32 i` for all loops (r311).
+- `cond ? 4 : 3` and `!cond ? 3 : 4` differ (`movz` / `movn`), also from `int x = 3; if (cond) x = 4;` (place of the `li`).
+- Global `speed += up ? a : b` computes the address first; `if (up) { speed += a; } else { speed += b; }` does not.
+- `(cut == 9 && frame >= 0) || (cut == 10 && frame >= 0)` becomes a test of a range. The game has two tests (r317, FAKE `> -1`).
+- A member read once and tested twice (`level == 1`, `level == 2`) wants a local; it also moves the `li` of the default.
+- `Vec v = (Vec){ a, b, c };` = built at one place, copied to another; its first place is used again by a later variable that
+  is declared without a start value (`Vec pos; pos = pl->pos;`), which also lets a `goto` pass over it.
+- `x`, `z` cleared from one register, `z` first: `ang.x = ang.z = 0.0f;`.
+- A `Vec` handed over by value from another stack place than the later copy: a named `Vec zero = {...}` at the top.
+- A loop with the count in the delay slot and the sleep last: `while (time < 100) { time++; SceSleep(1); }`.
+- Loop with a message behind it that is only reached when the count runs out: `for` with `goto near` out of it.
+- `r_no == a && getFrame() == b` many times in a row in a Main: plain ifs. A call whose result is not used = an `if` with an
+  empty body (r30f, r334: two each, the number in them is a GUESS).
+- The virtual functions in a draft can be one slot off: the compare says the offset, count in the class.
