@@ -161,3 +161,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - A constant is loaded far too early (`li a0,2` in the middle of clearing flags) and used much later: the bit went through an inline method, `offFlag(2)` with `flag &= ~bit`; the register of the argument stays for the later compare.
 - An address or argument of a call is computed before a condition that is itself an argument, the game has it after: put the condition into a local first (`u32 low = y + 1000.0f < to.y; f(this, &to, low)`).
 - Two `Vec` in one stack slot, and `LIMIT_ANGLE()` behind it: one is in an inner block, the other is declared after the `switch`, not at the top.
+- [regs] `em` and `wk` swapped in a `switch` whose cases all end with the same store -> the store stands once behind the `switch`, `default: return;` (Em22SeMove). Two addresses and a manager swapped around `F(m, 'y', G(..))` -> `ang = G(..); F(m, 'y', ang);` (Em22_R1_ck_0D).
+- [regs] a float result sits in the register of a later or earlier variable -> one variable is used again: `add = ABSF(ang);`, `ang = ABSF(Muku(..));`, one `ang` for the limit and the result of `Muku` (em22).
+- [flow] `andi $t1, 0xFFFF` before one common `MotionSetCore` behind a `switch` -> `mot`, `seq` and `int flag` are set in the cases, one call after it (Em22_R1_Dm_01).
