@@ -111,9 +111,27 @@ int PullCloth(Cloth** cloth)
     return 0;
 }
 
-INCLUDE_ASM(move__5Cloth);
+void Cloth::move()
+{
+    for (int i = 0; i < y_num; i++) {
+        if (field_0x88 == 0 && i == 0) {
+            continue;
+        }
+        if (field_0x88 != 0 && (i >= 0 && i < 4)) {
+            continue;
+        }
+        for (int j = 0; j < x_num; j++) {
+            Vec d;
+            int n = i * x_num + j;
+            PSVECScale(&speed[n], &d, 0.06f);
+            PSVECAdd(&pos[n], &d, &pos[n]);
+        }
+    }
+}
 
-INCLUDE_ASM(calcNormal__5Cloth);
+void Cloth::calcNormal()
+{
+}
 
 void Cloth::disturbance(u32 x, u32 y, float power)
 {

@@ -6,43 +6,44 @@
 
 class cObjChain;
 class cEm;
+class cParts;
 
-/* A ball that keeps a cloth or chain away from the body: between two of its parts. */
+/* What keeps a cloth or chain away from the body: a ball between two parts, or a stick from one to the other. */
 struct CLOTH_AT {
-    u16 field_0x00;                  /* 0x00 */
+    u16 type;                        /* 0x00: 0 = ball, 1 = stick */
     u8 parts0;                       /* 0x02 */
     u8 parts1;                       /* 0x03 */
-    float ratio;                     /* 0x04: how far from the one to the other */
+    float ratio;                     /* 0x04: how far the ball is from the one to the other */
     float radius;                    /* 0x08 */
-    Vec ofs;                         /* 0x10 */
-    Vec field_0x20;                  /* 0x20 */
+    Vec ofs;                         /* 0x10: as the first part sees it */
+    Vec ofs1;                        /* 0x20: as the second part sees it */
 };
 
 struct CLOTH_INFO {
-    s32 field_0x00;                  /* 0x00 */
-    u8* field_0x04;                  /* 0x04 */
-    s32 field_0x08;                  /* 0x08 */
-    s32 field_0x0c;                  /* 0x0C */
-    s32 field_0x10;                  /* 0x10 */
-    s32 field_0x14;                  /* 0x14 */
-    u8* field_0x18;                  /* 0x18 */
-    u8* field_0x1c;                  /* 0x1C */
-    s32 field_0x20;                  /* 0x20 */
-    s32 field_0x24;                  /* 0x24 */
-    float* field_0x28;               /* 0x28 */
-    s32 field_0x2c;                  /* 0x2C */
-    s32 field_0x30;                  /* 0x30 */
-    CLOTH_AT* at;                    /* 0x34 */
-    s32 at_num;                      /* 0x38 */
-    float field_0x3c;                /* 0x3C */
-    float field_0x40;                /* 0x40 */
-    s32 field_0x44;                  /* 0x44 */
-    float field_0x48;                /* 0x48 */
-    float field_0x4c;                /* 0x4C */
-    float field_0x50;                /* 0x50 */
-    s32 field_0x54;                  /* 0x54 */
-    cEm* field_0x58;                 /* 0x58 */
-    s32 field_0x5c;                  /* 0x5C */
+    u32 num;                         /* 0x00: how many parts hang */
+    u8* parts_no;                    /* 0x04: the parts */
+    u8* left;                        /* 0x08: the neighbours of each part, 0xFF = none */
+    u8* right;                       /* 0x0C */
+    u8* left2;                       /* 0x10: the neighbours one further */
+    u8* right2;                      /* 0x14 */
+    u8* parent_no;                   /* 0x18: what each part hangs on */
+    u8* child_no;                    /* 0x1C: what hangs on it */
+    float* gravity_tbl;              /* 0x20: for each part, instead of gravity */
+    float* resist_tbl;               /* 0x24: for each part, instead of resist */
+    float* limit_ang;                /* 0x28: how far each part may turn */
+    float* wind_phase;               /* 0x2C */
+    float* wind_rate;                /* 0x30 */
+    CLOTH_AT* at;                    /* 0x34: what the cloth can not go through */
+    u32 at_num;                      /* 0x38 */
+    float gravity;                   /* 0x3C */
+    float resist;                    /* 0x40: how much of the speed is kept */
+    u32 repeat;                      /* 0x44: how often the lengths are corrected */
+    float wind_ang;                  /* 0x48 */
+    float spring;                    /* 0x4C */
+    float move_rate;                 /* 0x50: how much the cloth goes along with the model */
+    cParts** parts;                  /* 0x54: the parts, if they are not those of the model */
+    cEm* at_em;                      /* 0x58: the model of at, NULL = the same one */
+    u32 flag;                        /* 0x5C */
     /* size 0x60 or more */
 };
 

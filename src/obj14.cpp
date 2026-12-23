@@ -238,30 +238,30 @@ static void Bell_ClothInit(cObjBell* obj)
 {
     OBJ_BELL_WORK* wk = &obj->wk;
 
-    wk->cloth.field_0x00 = 2;
-    wk->cloth.field_0x04 = Bell_parts;
-    wk->cloth.field_0x08 = 0;
-    wk->cloth.field_0x0c = 0;
-    wk->cloth.field_0x10 = 0;
-    wk->cloth.field_0x14 = 0;
-    wk->cloth.field_0x18 = Bell_parent;
-    wk->cloth.field_0x1c = Bell_child;
-    wk->cloth.field_0x28 = Bell_limit;
-    wk->cloth.field_0x2c = 0;
-    wk->cloth.field_0x30 = 0;
-    wk->cloth.field_0x20 = 0;
-    wk->cloth.field_0x24 = 0;
-    wk->cloth.at = NULL;
+    wk->cloth.num = 2;
+    wk->cloth.parts_no = Bell_parts;
+    wk->cloth.left = 0;
+    wk->cloth.right = 0;
+    wk->cloth.left2 = 0;
+    wk->cloth.right2 = 0;
+    wk->cloth.parent_no = Bell_parent;
+    wk->cloth.child_no = Bell_child;
+    wk->cloth.limit_ang = Bell_limit;
+    wk->cloth.wind_phase = 0;
+    wk->cloth.wind_rate = 0;
+    wk->cloth.gravity_tbl = 0;
+    wk->cloth.resist_tbl = 0;
+    wk->cloth.at = 0;
     wk->cloth.at_num = 0;
-    wk->cloth.field_0x58 = 0;
-    wk->cloth.field_0x3c = 15.0f;
-    wk->cloth.field_0x40 = 1.0f;
-    wk->cloth.field_0x44 = 0;
-    wk->cloth.field_0x48 = 0.0f;
-    wk->cloth.field_0x4c = 0.0f;
-    wk->cloth.field_0x50 = 0.0f;
-    wk->cloth.field_0x5c = 0x100;
-    wk->cloth.field_0x54 = 0;
+    wk->cloth.at_em = 0;
+    wk->cloth.gravity = 15.0f;
+    wk->cloth.resist = 1.0f;
+    wk->cloth.repeat = 0;
+    wk->cloth.wind_ang = 0.0f;
+    wk->cloth.spring = 0.0f;
+    wk->cloth.move_rate = 0.0f;
+    wk->cloth.flag = 0x100;
+    wk->cloth.parts = 0;
     PenClothSet((cEm*)obj, &wk->cloth, 100.0f);
 }
 

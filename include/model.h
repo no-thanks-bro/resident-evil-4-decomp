@@ -183,6 +183,21 @@ struct PARTS_IK {
     float length;                    /* 0x244: to the next part */
 };
 
+/* A part of a cloth, a rope or of hair: a point that hangs on another one (pen_cloth) */
+struct PARTS_CLOTH {
+    Vec dir;                         /* 0x1B0: to the next point, at rest, as the part sees it */
+    Vec axis;                        /* 0x1C0: the same with the length 1 */
+    float near_len[4];               /* 0x1D0: half the way to the neighbours */
+    Vec speed;                       /* 0x1E0 */
+    Vec pos;                         /* 0x1F0: the point */
+    Vec old_pos;                     /* 0x200 */
+    Vec fix_pos;                     /* 0x210: where the point is held */
+    float length;                    /* 0x220 */
+    u8 field_0x74[0x14];             /* 0x224 */
+    u8 at_flag;                      /* 0x238: 1 = it has touched something */
+    u8 flag;                         /* 0x239: 1 = it is held at fix_pos */
+};
+
 class cParts : public cCoord {
 public:
     cParts* next_parts;              /* 0x110 */
@@ -214,6 +229,7 @@ public:
             Vec speed;               /* 0x1C0 */
             Vec ang_speed;           /* 0x1D0 */
         } brk;                       /* 0x1B0: a part that breaks off (cObj05) */
+        PARTS_CLOTH cloth;           /* 0x1B0 */
     };
     /* size 0x270 */
 
