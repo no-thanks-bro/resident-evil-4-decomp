@@ -55,6 +55,11 @@ public:
         adr[no] = data;
         field_0x18[no] = single;
     }
+    void setData(int no, u32 data, int type)
+    {
+        adr[no] = data;
+        field_0x18[no] = type;
+    }
 };
 
 /* A character that is to be drawn */
@@ -201,6 +206,12 @@ public:
     Message* getMes(int no) { return &mes[no]; }
     void setCharSpace(int no, s8 space) { getMes(no)->setCharSpace(space); }
     void setLineSpace(int no, s8 space) { getMes(no)->setLineSpace(space); }
+    void setOt(int no, u16 type, u16 ot)
+    {
+        mes[no].ot_type = type;
+        mes[no].ot_no = ot;
+    }
+    void setQueue(int no, MES_CHAR* queue) { getMes(no)->setQueue(queue); }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }
     int getFontHeight(int no) { return getMes(no)->getHeight(); }
     void setLanguage(u8);

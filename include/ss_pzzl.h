@@ -122,9 +122,9 @@ public:
     ID_UNIT* unit;                   /* 0x14 */
     ID_UNIT* unit2;                  /* 0x18 */
     int is_wait;                     /* 0x1C: until the new one is there */
-    void (*start_init)(SUB_SCREEN*); /* 0x20 */
+    int (*start_init)(SUB_SCREEN*);  /* 0x20 */
     int (*start_check)(SUB_SCREEN*); /* 0x24 */
-    void (*end_init)(SUB_SCREEN*);   /* 0x28 */
+    int (*end_init)(SUB_SCREEN*);    /* 0x28 */
     int (*end_check)(SUB_SCREEN*);   /* 0x2C */
 
     CaseChange() : SWidget(1)

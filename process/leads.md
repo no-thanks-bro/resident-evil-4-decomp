@@ -381,3 +381,5 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   Status bits: `FlgCkStatus` as `bool`, with `u32` a constant moves out of the loop (EventMgr::Run).
 - `setMove` / `setTrans` with a value that is not constant and `bnez` to the `ori` part: `if (!on) { m->setMove(false); } else { m->setMove(true); }` (SetModelMove in event). A constant that has to move out of the loop: one of its two uses through `Flg_ck` (Event::ControlTransFlag).
 - `b` to the very next instruction, both with `li v0, 1`: `if (!call()) { return 1; } return 1;` (Event::ExePacket_SetPartsSub).
+- ss_shop (all but five functions): `daddu v1, v0` behind a call with `v1` used afterwards = the result goes to a variable declared further out (`ID_UNIT* unit; ... unit = IdSub.unitPtr(..); unit->x |= 8;`); no copy = a variable of the block with its initial value, or the call used directly.
+- A `for` whose test calls the function's bound at the top of the loop (not turned round) at `-O1`: the bound is a small inline function in the condition (`i < getModelNum(player)`, ss_shop modelInit).

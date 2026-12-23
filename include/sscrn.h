@@ -17,6 +17,7 @@ struct ID_UNIT;
 struct SS_MAP_WORK;
 struct SS_FILE_WORK;
 struct SS_CAP_WORK;
+struct SS_SHOP_WORK;
 
 enum OpeMdtNo { OpeMdtNo_0 };
 
@@ -41,7 +42,7 @@ struct SUB_SCREEN {
     s32 field_0x3c;                  /* 0x3C */
     s32 field_0x40;                  /* 0x40 */
     s32 field_0x44;                  /* 0x44 */
-    s32 field_0x48;                  /* 0x48 */
+    u32 voice_id;                    /* 0x48: of the merchant, 0xFFFFFFFF = none */
     int (*exit_func)(SUB_SCREEN*);   /* 0x4C: goes on after the screen is left until it returns 1 */
     s32 field_0x50;                  /* 0x50 */
     s32 field_0x54;                  /* 0x54 */
@@ -76,7 +77,7 @@ struct SUB_SCREEN {
     u32* field_0x268;                /* 0x268: a second one behind it */
     void* field_0x26c;               /* 0x26C */
     u32* field_0x270;                /* 0x270 */
-    void* field_0x274;               /* 0x274 */
+    u32* field_0x274;                /* 0x274 */
     s32 field_0x278;                 /* 0x278 */
     s32 field_0x27c;                 /* 0x27C */
     s32 field_0x280;                 /* 0x280 */
@@ -124,7 +125,7 @@ struct SUB_SCREEN {
     SS_MAP_WORK* map;                /* 0x388: of the map screen */
     SS_FILE_WORK* file;              /* 0x38C: of the list of files */
     SS_CAP_WORK* cap;                /* 0x390: of the bottle caps */
-    void* field_0x394;               /* 0x394 */
+    SS_SHOP_WORK* shop;              /* 0x394: of the shop */
     Merchant* field_0x398;           /* 0x398 */
     s32 field_0x39c;                 /* 0x39C */
     s32 field_0x3a0;                 /* 0x3A0 */

@@ -62,10 +62,10 @@ struct cItem {
     u8 board;                        /* 0x0D: 1 = lies in the case */
     /* size 0xE */
 
-    void setPowerLevel(int level) { power_level = (u8)(level - 1); }
-    void setSpeedLevel(int level) { speed_level = (u8)(level - 1); }
-    void setReloadLevel(int level) { reload_level = (u8)(level - 1); }
-    void setChargeLevel(int level) { charge_level = (u8)(level - 1); }
+    void setPowerLevel(s8 level) { power_level = (u8)(level - 1); }
+    void setSpeedLevel(s8 level) { speed_level = (u8)(level - 1); }
+    void setReloadLevel(s8 level) { reload_level = (u8)(level - 1); }
+    void setChargeLevel(s8 level) { charge_level = (u8)(level - 1); }
     int powerLevel() { return power_level + 1; }
     int speedLevel() { return speed_level + 1; }
     int reloadLevel() { return reload_level + 1; }
