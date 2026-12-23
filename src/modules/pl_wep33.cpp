@@ -3,7 +3,6 @@
 #include "weapon.h"
 #include "eff_sys.h"
 #include "est.h"
-#include "include_asm.h"
 #include "item.h"
 #include "motion.h"
 #include "obj10.h"
