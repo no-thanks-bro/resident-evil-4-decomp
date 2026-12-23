@@ -3,11 +3,15 @@
 #define ROOM_SUB_H
 
 #include "em_wrap.h"
+#include "global.h"
 #include "mes.h"
 #include "model.h"
 
 /* The height at which a message of one line stands. */
 #define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->getHeight() - 1)
+
+/* Is this enemy of a list dead? */
+inline u32 ckEmDie(int list, u32 no) { return Flg_ck(pG->em_die_flag[list], no); }
 
 /* Puts a model at a place, looking into a direction. */
 inline void setPosAng(cModel* model, const Vec& pos, float ang_y)

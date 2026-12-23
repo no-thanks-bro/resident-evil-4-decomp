@@ -185,6 +185,7 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `li v0, 1; sb` inside a loop that holds 1 in an `s` register anyway: a variable that is set twice (`no = pos_no[i]; if (no == 0) { no = 1; pos_no[i] = no; }`, r223).
 - `mult; lw pWork; addu; addiu +offset` for `pWork->trap[i]`: the element is `this` of an inline method (`pWork->trap[i].init(&tbl[i])`, r21d).
 - `beqz -> li v0, 0` at the very end of a function that gives `bool`: `if (!x) { return false; } ...` first (r223).
+
 - `lui s1, %hi(pG)` at the very top of an end function (`CamCtrl.Comeback(0); SceEventEnd(0); if (RSF_CK...)`), ours has it behind the first call:
   an empty `if (RMF_CK(0)) { }` in front (r327).
 - A group "setEm, used = 1, list number" that reads `tbl[i].no` again for every line: a macro, not an inline function (r327).
@@ -214,3 +215,12 @@ Define the work memory (below), run it again: the members get their names. Copy 
   ours keeps `&em[0]` in `s` registers over the calls and the game makes it anew: `else { if (a != 1 || b != 1) { return false; } ... }` instead of
   `else if (a == 1 && b == 1) { ... } else { return false; }` (r104).
 - `sltu s1, zero, v0` in the delay slot of `bnez v0`: `bool skip = FLAG_CK(..) != 0; if (FLAG_CK(..) == 0)`, the flag asked twice (r104).
+
+## Found with the big rooms of the castle (G28)
+
+- `switch (no)` that tests ==1, ==0, ==2 (, ==3) without `slti`: the number is `u32`, and there is a `case 2: break;` for the numbers 0, 1, 2 (r221).
+- After `SceMesGetSelection()` a copy `v1 = v0` or `slti 2; slti -1`, and a second `mesBottom()` that is worked out anew: a `switch` with
+  `case 1: ...; break; case -1: case 0: case 2: break;`, not an `if` (r221).
+- `sq; swc1; lq; sq` for a `Vec v = { 0.0f, y, 0.0f }` (made in one place, copied to another) = one of the values is read through memory or an address;
+  without the copy although ours has it: `Vec v = { 0.0f, 0.0f, 0.0f }; v.y = LIMIT_ANGLE(y);` (r221).
+- `addiu v0, pG, 0xA0; lw 0x7F70(v0)` = `ckEmDie(list, no)` of `room_sub.h`, with the number of the list as a parameter.
