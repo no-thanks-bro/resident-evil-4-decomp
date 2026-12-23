@@ -2,8 +2,8 @@
 #define PL_PUSH_H
 
 #include "types.h"
+#include "em_rack.h"
 
-class cEmRack;
 class cEm;
 struct tagVec;
 
@@ -17,6 +17,21 @@ public:
     s32 dir;                         /* 0x0C: the side of the target where he stands, 4 = none */
     /* size 0x10 or more */
 
+    cPlPush(cEm* em)
+    {
+        pl = em;
+        field_0x08 = 0;
+        target = NULL;
+    }
+
+    /* Is there nothing left to push? */
+    int isTargetDead()
+    {
+        if (target == NULL || target->hp <= 0) {
+            return 1;
+        }
+        return 0;
+    }
     int catchCheck();
     void pushTargetInit(u8);
     int pushTarget();
