@@ -203,8 +203,8 @@ void cPl0e::setPos(tagVec* pos, float ang)
     this->ang.y = ang;
     this->ang.x = 0.0f;
     this->ang.z = 0.0f;
-    RotMatrix(this->field_0x10, this->ang);
-    TransMatrix(this->field_0x10, this->pos);
+    RotMatrix(this->mat, this->ang);
+    TransMatrix(this->mat, this->pos);
     em->partsMatCalc();
     em->partsWorldCalc();
     EFFECT_DELETE(0, 0x35, this);
@@ -569,8 +569,8 @@ static void Pl0eMatCalc(cPl0e* em)
     Mtx mat;
     Vec v;
 
-    PSMTXRotRad(em->field_0x10, 'y', em->ang.y);
-    PSMTXMultVec(em->field_0x10, &em->wk.center, &v);
+    PSMTXRotRad(em->mat, 'y', em->ang.y);
+    PSMTXMultVec(em->mat, &em->wk.center, &v);
     PSVECAdd(&em->pos, &v, &em->pos);
     TransMatrix(mat, em->pos);
     em->cCoord::matUpdate();
@@ -616,7 +616,7 @@ static void Pl0eShake(cPl0e* em)
     wk->roll_wave += fRand0_1() * (PI / 8.0f) + PI / 32.0f;
     Vu0Sinf(wk->roll_wave);
     PSMTXRotRad(mat, 'z', wk->roll);
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+    PSMTXConcat(em->mat, mat, em->mat);
     if (wk->slip_abs < PI_1_2) {
         ang = wk->speed * 0.005f;
         if (ang > 1.0f) {
@@ -631,7 +631,7 @@ static void Pl0eShake(cPl0e* em)
     wk->pitch_wave += fRand0_1() * (PI / 8.0f) + PI / 32.0f;
     ang += Vu0Sinf(wk->pitch_wave) * (PI / 256.0f);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+    PSMTXConcat(em->mat, mat, em->mat);
     v.x = Vu0Sinf(wk->shake_ang.x) * wk->shake.x;
     v.y = 0.0f;
     v.z = Vu0Sinf(wk->shake_ang.z) * wk->shake.z;
@@ -639,7 +639,7 @@ static void Pl0eShake(cPl0e* em)
     wk->shake_ang.x += PI / 10.0f;
     wk->shake_ang.z += PI / 9.0f;
     RotMatrix(mat, v);
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+    PSMTXConcat(em->mat, mat, em->mat);
 }
 
 /* The camera behind the boat, farther away when it is fast. */
@@ -675,7 +675,7 @@ static void Pl0eCamMove(cPl0e* em)
         wk->cam_rate *= 0.9f;
     }
     PosToPos(&near_pos, &far_pos, &v, wk->cam_rate);
-    PSMTXMultVec(em->field_0x10, &v, &v);
+    PSMTXMultVec(em->mat, &v, &v);
     pos.x = pos.x * 0.5f + v.x * 0.5f;
     pos.z = pos.z * 0.5f + v.z * 0.5f;
     pos.y += cam_y;
@@ -1032,8 +1032,8 @@ static void PlBoatPosSet(cPlayer* pl)
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    PSMTXMultVec(pl->field_0x630->field_0x10, &v, &pl->pos);
-    PSMTXCopy(pl->field_0x630->field_0x10, pl->field_0x10);
+    PSMTXMultVec(pl->field_0x630->mat, &v, &pl->pos);
+    PSMTXCopy(pl->field_0x630->mat, pl->mat);
     pl->ang = pl->field_0x630->ang;
     pl->motion.state |= 0x40000000;
     pl->field_0x530.state |= 0x40000000;
@@ -1256,9 +1256,9 @@ static void SubBoatPosSet(cSubChar* sub, cPl0e* boat)
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    PSMTXMultVec(boat->field_0x10, &v, &sub->pos);
-    PSMTXCopy(boat->field_0x10, sub->field_0x10);
-    TransMatrix(sub->field_0x10, sub->pos);
+    PSMTXMultVec(boat->mat, &v, &sub->pos);
+    PSMTXCopy(boat->mat, sub->mat);
+    TransMatrix(sub->mat, sub->pos);
     sub->ang = boat->ang;
     sub->motion.state |= 0x40000000;
 }
@@ -1580,8 +1580,8 @@ static bool Pl0eHitCk(cPl0e* em)
     to.x = 400.0f;
     to.y = 1000.0f;
     to.z = 3500.0f;
-    PSMTXMultVec(em->field_0x10, &from, &from);
-    PSMTXMultVec(em->field_0x10, &to, &to);
+    PSMTXMultVec(em->mat, &from, &from);
+    PSMTXMultVec(em->mat, &to, &to);
     if (SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & 0x800) {
         return true;
     }
@@ -1591,8 +1591,8 @@ static bool Pl0eHitCk(cPl0e* em)
     to.x = -400.0f;
     to.y = 1000.0f;
     to.z = 3500.0f;
-    PSMTXMultVec(em->field_0x10, &from, &from);
-    PSMTXMultVec(em->field_0x10, &to, &to);
+    PSMTXMultVec(em->mat, &from, &from);
+    PSMTXMultVec(em->mat, &to, &to);
     if (SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & 0x800) {
         return true;
     }
@@ -1602,8 +1602,8 @@ static bool Pl0eHitCk(cPl0e* em)
     to.x = 0.0f;
     to.y = 1000.0f;
     to.z = 3500.0f;
-    PSMTXMultVec(em->field_0x10, &from, &from);
-    PSMTXMultVec(em->field_0x10, &to, &to);
+    PSMTXMultVec(em->mat, &from, &from);
+    PSMTXMultVec(em->mat, &to, &to);
     u32 hit = SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & 0x800;
     return hit != 0;
 }
@@ -1654,7 +1654,7 @@ static void Pl0eFloodMove(cPl0e* em)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = -dist;
-        PSMTXMultVec(em->field_0x10, &v, &v);
+        PSMTXMultVec(em->mat, &v, &v);
         wk->flood->pos = v;
         wk->flood->ang = em->ang;
     }

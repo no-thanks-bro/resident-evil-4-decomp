@@ -542,7 +542,7 @@ static void Em34NeckMove(cEm34* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(target->field_0x10, &pos, &pos);
+    PSMTXMultVec(target->mat, &pos, &pos);
     if (wk->flag & 0x10) {
         ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(60.0f));
         wk->neck_ang = wk->neck_ang * 0.9f + ang * 0.1f;
@@ -568,7 +568,7 @@ static bool Em34AtkHitCk(cEm34* em, u32 type, int parts_no)
     }
     atk = &Em34_atk[type];
     parts = em->getPartsPtr(parts_no);
-    hit = EmAtkHitCk(atk, &parts->world, &parts->field_0xa0, 0);
+    hit = EmAtkHitCk(atk, &parts->world, &parts->old_world, 0);
     if (hit) {
         if (hit & 1) {
             EmPlBloodSet(em, &parts->world, 1, 0xFF, 0xFF);

@@ -61,10 +61,10 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool check)
     if (!(info->flag & 0x20)) {
         if (em->be_flag & 0x100000) {
             cParts* root = em->getPartsPtr(0);
-            PSVECSubtract(&root->world, &root->field_0xa0, &move);
+            PSVECSubtract(&root->world, &root->old_world, &move);
         } else {
             cParts* root = em->getPartsPtr(0);
-            PSVECSubtract(&root->world, &root->field_0xa0, &move);
+            PSVECSubtract(&root->world, &root->old_world, &move);
             PSVECScale(&move, &move, info->move_rate);
         }
         if (em->field_0x494 & 1) {
@@ -131,7 +131,7 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool check)
                     VECNormalize(&move, &move);
                 }
             } else {
-                PSMTXMultVecSR(parts->field_0x10, &parts->cloth.axis, &move);
+                PSMTXMultVecSR(parts->mat, &parts->cloth.axis, &move);
                 VECNormalize(&move, &move);
             }
             PSVECSubtract(&wk->pos, &parts->world, &dir);
@@ -336,7 +336,7 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool check)
         }
         PSVECSubtract(&wk->pos, &wk->old_pos, &wk->speed);
         PSVECScale(&wk->speed, &wk->speed, limit);
-        PSMTXMultVecSR(parts->field_0x10, &wk->axis, &move);
+        PSMTXMultVecSR(parts->mat, &wk->axis, &move);
         PSVECSubtract(&wk->pos, &parts->world, &dir);
         if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
             dir = wk->axis;
@@ -347,8 +347,8 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool check)
         if (rate > 0.01f && rate < PI - 0.01f) {
             PSVECCrossProduct(&move, &dir, &move);
             PSMTXRotAxisRad(mtx, &move, rate);
-            PSMTXConcat(mtx, parts->field_0x10, parts->field_0x10);
+            PSMTXConcat(mtx, parts->mat, parts->mat);
         }
-        TransMatrix(parts->field_0x10, parts->world);
+        TransMatrix(parts->mat, parts->world);
     }
 }

@@ -11,15 +11,15 @@
 class cCoord : public cUnit {
 public:
     int field_0x0c;     /* 0x0C */
-    Mtx field_0x10;     /* 0x10 */
-    Mtx field_0x50;     /* 0x50 */
+    Mtx mat;            /* 0x10: its pose in the world */
+    Mtx local_mat;      /* 0x50: the same, as the parent sees it */
     Vec world;          /* 0x90 */
-    Vec field_0xa0;     /* 0xA0 */
-    Vec field_0xb0;     /* 0xB0 */
+    Vec old_world;      /* 0xA0: world, one frame before */
+    Vec older_world;    /* 0xB0: two frames before */
     Vec pos;            /* 0xC0 */
     Vec ang;            /* 0xD0 */
     Vec sca;            /* 0xE0 */
-    Vec field_0xf0;     /* 0xF0 */
+    Vec world_sca;      /* 0xF0: the scale with that of the parents */
     cCoord* parent;     /* 0x100 */
     int field_0x104;    /* 0x104 */
     int field_0x108;    /* 0x108 */
@@ -27,22 +27,22 @@ public:
 
     cCoord()
     {
-        PSMTXIdentity(field_0x10);
-        PSMTXIdentity(field_0x50);
+        PSMTXIdentity(mat);
+        PSMTXIdentity(local_mat);
         parent = NULL;
         sca.x = 1.0f;
         sca.y = 1.0f;
         sca.z = 1.0f;
-        field_0xf0.x = 1.0f;
-        field_0xf0.y = 1.0f;
-        field_0xf0.z = 1.0f;
+        world_sca.x = 1.0f;
+        world_sca.y = 1.0f;
+        world_sca.z = 1.0f;
     }
     virtual void matUpdate()
     {
-        RotMatrix(field_0x50, ang);
-        TransMatrix(field_0x50, pos);
-        ScaleMatrix(field_0x50, sca);
-        PSMTXCopy(field_0x50, field_0x10);
+        RotMatrix(local_mat, ang);
+        TransMatrix(local_mat, pos);
+        ScaleMatrix(local_mat, sca);
+        PSMTXCopy(local_mat, mat);
     }
 };
 

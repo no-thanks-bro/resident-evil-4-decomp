@@ -1349,15 +1349,15 @@ static void Em2b_R1_05(cEm2b* em)
         if (em->motion.field_0xcc & 1) {
             if (em->motion.flag & 0x40) {
                 parts = em->getPartsPtr(0x14);
-                Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 0);
+                Em2bAtkHitCk(em, &parts->world, &parts->older_world, 0);
                 parts = em->getPartsPtr(0x15);
-                Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 0);
+                Em2bAtkHitCk(em, &parts->world, &parts->older_world, 0);
                 Em2bHouseBreak(em, &parts->world, 3000.0f);
             } else {
                 parts = em->getPartsPtr(0x18);
-                Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 0);
+                Em2bAtkHitCk(em, &parts->world, &parts->older_world, 0);
                 parts = em->getPartsPtr(0x19);
-                Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 0);
+                Em2bAtkHitCk(em, &parts->world, &parts->older_world, 0);
                 Em2bHouseBreak(em, &parts->world, 3000.0f);
             }
         }
@@ -1438,7 +1438,7 @@ static void Em2b_R1_06(cEm2b* em)
             } else {
                 parts = em->getPartsPtr(0xA);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
             Em2bHouseBreak(em, &parts->world, 3000.0f);
         }
         if (em->motion.field_0xcc & 2) {
@@ -1520,13 +1520,13 @@ static void Em2b_R1_07(cEm2b* em)
             } else {
                 parts = em->getPartsPtr(0xA);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 2);
             if (em->motion.flag & 0x40) {
                 parts = em->getPartsPtr(0xF);
             } else {
                 parts = em->getPartsPtr(9);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 2);
             Em2bHouseBreak(em, &parts->world, 3000.0f);
         }
         if (MotionMove(em, NULL)) {
@@ -1593,19 +1593,19 @@ static void Em2b_R1_08(cEm2b* em)
             } else {
                 parts = em->getPartsPtr(0xA);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 2);
             if (em->motion.flag & 0x40) {
                 parts = em->getPartsPtr(0xF);
             } else {
                 parts = em->getPartsPtr(9);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 2);
             if (em->motion.flag & 0x40) {
                 parts = em->getPartsPtr(0xE);
             } else {
                 parts = em->getPartsPtr(8);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 2);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 2);
             Em2bHouseBreak(em, &parts->world, 3000.0f);
         }
         if (MotionMove(em, NULL)) {
@@ -1661,7 +1661,7 @@ static void Em2b_R1_09(cEm2b* em)
             } else {
                 parts = em->getPartsPtr(0x14);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 4);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 4);
             Em2bHouseBreak(em, &parts->world, 3000.0f);
         }
         if (MotionMove(em, NULL)) {
@@ -1714,7 +1714,7 @@ static void Em2b_R1_09(cEm2b* em)
             } else {
                 parts = em->getPartsPtr(0x10);
             }
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
             Em2bHouseBreak(em, &parts->world, 3000.0f);
         }
         if (em->motion.field_0xcc & 2) {
@@ -1817,8 +1817,8 @@ static void Em2b_R1_0A(cEm2b* em)
         pos1.x = 0.0f;
         pos1.y = 500.0f;
         pos1.z = 3000.0f;
-        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        PSMTXMultVec(em->mat, &pos0, &pos0);
+        PSMTXMultVec(em->mat, &pos1, &pos1);
         if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
             em->r_no[2]++;
             break;
@@ -1829,8 +1829,8 @@ static void Em2b_R1_0A(cEm2b* em)
         pos1.x = 1000.0f;
         pos1.y = 500.0f;
         pos1.z = 3000.0f;
-        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        PSMTXMultVec(em->mat, &pos0, &pos0);
+        PSMTXMultVec(em->mat, &pos1, &pos1);
         if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
             em->r_no[2]++;
             break;
@@ -1841,8 +1841,8 @@ static void Em2b_R1_0A(cEm2b* em)
         pos1.x = -1000.0f;
         pos1.y = 500.0f;
         pos1.z = 3000.0f;
-        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        PSMTXMultVec(em->mat, &pos0, &pos0);
+        PSMTXMultVec(em->mat, &pos1, &pos1);
         if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
             em->r_no[2]++;
             break;
@@ -1909,9 +1909,9 @@ static void Em2b_R1_0B(cEm2b* em)
         }
         if (em->motion.field_0xcc & 1) {
             parts = em->getPartsPtr(0x10);
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
             parts = em->getPartsPtr(0xA);
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
         }
         if (em->motion.field_0xcc & 2) {
             if (wk->house_point) {
@@ -1997,9 +1997,9 @@ static void Em2b_R1_0B(cEm2b* em)
         }
         if (em->motion.field_0xcc & 1) {
             parts = em->getPartsPtr(0x10);
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
             parts = em->getPartsPtr(0xA);
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
         }
         if (em->motion.field_0xcc & 2) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
@@ -2133,9 +2133,9 @@ static void Em2b_R1_0C(cEm2b* em)
         }
         if (em->motion.field_0xcc & 1) {
             parts = em->getPartsPtr(0x10);
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
             parts = em->getPartsPtr(0xA);
-            Em2bAtkHitCk(em, &parts->world, &parts->field_0xb0, 1);
+            Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
         }
         if (em->motion.field_0xcc & 2) {
             Em2bBreakCk(em, &em->getPartsPtr(0xA)->world, 1000.0f);
@@ -2625,15 +2625,15 @@ static void Em2bPlCatch(cPlayer* pl)
         pos.x = -356.28f;
         pos.y = 162.87f;
         pos.z = 543.85f;
-        RotMatrix(pl->field_0x10, ang);
-        TransMatrix(pl->field_0x10, pos);
-        ScaleMatrix(pl->field_0x10, pl->sca);
-        PSMTXConcat(parts->field_0x10, pl->field_0x10, pl->field_0x10);
-        pl->pos.x = pl->field_0x10[3][0];
-        pl->pos.y = pl->field_0x10[3][1];
-        pl->pos.z = pl->field_0x10[3][2];
+        RotMatrix(pl->mat, ang);
+        TransMatrix(pl->mat, pos);
+        ScaleMatrix(pl->mat, pl->sca);
+        PSMTXConcat(parts->mat, pl->mat, pl->mat);
+        pl->pos.x = pl->mat[3][0];
+        pl->pos.y = pl->mat[3][1];
+        pl->pos.z = pl->mat[3][2];
         pl->motion.state |= 0x40000000;
-        PSMTXMultVec(parts->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(parts->mat, &pos, &pl->pos);
         PSVECSubtract(&pl->pos, &pl->field_0x490->pos, &pos);
         pl->ang.x = 0.0f;
         pl->ang.y = Vu0Atan2f(pos.x, pos.z);
@@ -2651,9 +2651,9 @@ static void Em2bPlCatch(cPlayer* pl)
         pl->pos = pl->field_0x500;
         pl->ang.y = pl->field_0x4f0;
         pl->motion.state &= ~0x40000000;
-        RotMatrix(pl->field_0x10, pl->ang);
-        TransMatrix(pl->field_0x10, pl->pos);
-        ScaleMatrix(pl->field_0x10, pl->sca);
+        RotMatrix(pl->mat, pl->ang);
+        TransMatrix(pl->mat, pl->pos);
+        ScaleMatrix(pl->mat, pl->sca);
         EndPlDamage();
     }
     pl->field_0x480 = pl->field_0x484;
@@ -2676,7 +2676,7 @@ static void Em2bPlSqueeze(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         pl->field_0x958->setTrans(0, 0);
         Em2b_pl_wep = (cObjWep*)ObjMgr.cManager<cObj>::create(cObjMgr::ID_WEP);
         if (Em2b_pl_wep) {
@@ -2714,7 +2714,7 @@ static void Em2bPlSqueeze(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 187), NULL, 0, 1, 0);
         VibSetClearType(1);
         SndStop(pl->field_0x4d0, 0);
@@ -2746,7 +2746,7 @@ static void Em2bPlSqueeze(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 188), NULL, 0, 1, 0);
         pG->pl_life = 0;
         PlSetDamageSe(10);
@@ -2884,12 +2884,12 @@ static void Em2bSubCatch()
         pos.x = -356.28f;
         pos.y = 162.87f;
         pos.z = 543.85f;
-        RotMatrix(sub->field_0x10, ang);
-        TransMatrix(sub->field_0x10, pos);
-        ScaleMatrix(sub->field_0x10, sub->sca);
-        PSMTXConcat(parts->field_0x10, sub->field_0x10, sub->field_0x10);
+        RotMatrix(sub->mat, ang);
+        TransMatrix(sub->mat, pos);
+        ScaleMatrix(sub->mat, sub->sca);
+        PSMTXConcat(parts->mat, sub->mat, sub->mat);
         sub->motion.state |= 0x40000000;
-        PSMTXMultVec(parts->field_0x10, &pos, &sub->pos);
+        PSMTXMultVec(parts->mat, &pos, &sub->pos);
         PSVECSubtract(&sub->pos, &sub->field_0x490->pos, &pos);
         sub->ang.x = 0.0f;
         sub->ang.y = Vu0Atan2f(pos.x, pos.z);
@@ -2923,7 +2923,7 @@ static void Em2bSubSqueeze()
         sub->ang.y = sub->field_0x490->ang.y + PI;
         sub->ang.z = 0.0f;
         LIMIT_ANGLE(sub->ang.y);
-        PSMTXMultVec(sub->field_0x490->field_0x10, &pos, &sub->pos);
+        PSMTXMultVec(sub->field_0x490->mat, &pos, &sub->pos);
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 210), NULL, 0, 1, 0);
         sub->field_0x67c = 0;
         sub->r_no[2]++;
@@ -2987,7 +2987,7 @@ static void Em2bSubDrop()
         sub->ang.y = sub->field_0x490->ang.y + PI;
         sub->ang.z = 0.0f;
         LIMIT_ANGLE(sub->ang.y);
-        PSMTXMultVec(sub->field_0x490->field_0x10, &pos, &sub->pos);
+        PSMTXMultVec(sub->field_0x490->mat, &pos, &sub->pos);
         sub->dmg_info.time = 30;
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 211), NULL, 0, 1, 0);
         sub->r_no[2]++;
@@ -3346,7 +3346,7 @@ static void Em2b_R1_Dm_01(cEm2b* em)
         pos.x = 2494.25f;
         pos.y = 0.0f;
         pos.z = 1835.71f;
-        PSMTXMultVec(em->field_0x10, &pos, &tree->pos);
+        PSMTXMultVec(em->mat, &pos, &tree->pos);
         tree->ang.y = em->ang.y;
         MotionSetCore(tree, &tree->motion, EmMotion(em, 176), NULL, 0, 1, 0);
         wk->lost_tree = tree;
@@ -3643,14 +3643,14 @@ static void Em2bPlClimb(cPlayer* pl)
             pos.z = 6410.41f;
             pl->ang.y = pl->field_0x490->ang.y + PI;
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
-            PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+            PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 198), NULL, 0, 1, 0);
         } else {
             pos.x = -93.66f;
             pos.y = 0.0f;
             pos.z = -4031.66f;
             pl->ang.y = pl->field_0x490->ang.y;
-            PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+            PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 185), NULL, 0, 1, 0);
         }
         pl->field_0x958->setTrans(0, 0);
@@ -3692,7 +3692,7 @@ static void Em2bPlClimb(cPlayer* pl)
         pos.y = 0.0f;
         pos.z = 807.64f;
         pl->ang.y = pl->field_0x490->ang.y;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 199), NULL, 0, 1, 0);
         pl->field_0x4d0 = 0;
         pl->r_no[2]++;
@@ -3807,7 +3807,7 @@ static void Em2bPlClimb(cPlayer* pl)
         pos.y = 0.0f;
         pos.z = 898.02f;
         pl->ang.y = pl->field_0x490->ang.y;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 196), NULL, 0, 1, 0);
         pl->r_no[2]++;
     case 7:
@@ -3843,7 +3843,7 @@ static void Em2bPlClimb(cPlayer* pl)
         pos.y = 0.0f;
         pos.z = 1075.99f;
         pl->ang.y = pl->field_0x490->ang.y;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 197), NULL, 0, 1, 0);
         pl->r_no[2]++;
     case 9:
@@ -3892,8 +3892,8 @@ static void Em2bClimbCamera(cEm2b* em)
     pos.x = -3000.0f;
     pos.y = 0.0f;
     pos.z = 1000.0f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     pos.y += parts->world.y - pPL->pos.y;
     target.y += parts->world.y - pPL->pos.y;
     wk->camera.pos = pos;
@@ -3952,7 +3952,7 @@ static void Em2b_R1_Dm_05(cEm2b* em)
             pos.x = 2494.25f;
             pos.y = 0.0f;
             pos.z = 1835.71f;
-            PSMTXMultVec(em->field_0x10, &pos, &tree->pos);
+            PSMTXMultVec(em->mat, &pos, &tree->pos);
             tree->ang.y = em->ang.y;
             MotionSetCore(tree, &tree->motion, EmMotion(em, 176), NULL, 0, 1, 0);
             wk->lost_tree = tree;
@@ -3995,7 +3995,7 @@ static void Em2b_R1_Dm_06(cEm2b* em)
             pos.x = 2494.25f;
             pos.y = 0.0f;
             pos.z = 1835.71f;
-            PSMTXMultVec(em->field_0x10, &pos, &tree->pos);
+            PSMTXMultVec(em->mat, &pos, &tree->pos);
             tree->ang.y = em->ang.y;
             MotionSetCore(tree, &tree->motion, EmMotion(em, 176), NULL, 0, 1, 0);
             wk->lost_tree = tree;
@@ -4069,7 +4069,7 @@ static void Em2b_R1_Die_00(cEm2b* em)
             Em2bDownHitCkSub(em);
         }
         if (em->motion.field_0xcc & 4) {
-            PSMTXInverse(em->field_0x10, m);
+            PSMTXInverse(em->mat, m);
             PSMTXMultVec(m, &pPL->pos, &pos);
             if (pos.x > -3000.0f && pos.x < 3000.0f && pos.y > -2000.0f && pos.y < 2000.0f && pos.z > 0.0f && pos.z < 12000.0f) {
                 ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)11, (void*)Em2bActEscape, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
@@ -4101,7 +4101,7 @@ static void Em2b_R1_Die_01(cEm2b* em)
             }
             em->pos.y -= 6.0f;
         }
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         if (wk->field_0x8) {
             wk->field_0x8--;
             break;
@@ -4236,7 +4236,7 @@ static void Em2bRouteCk(cEm2b* em)
             pos.x = dist * -15000.0f;
             pos.y = 500.0f;
             pos.z = 0.0f;
-            PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+            PSMTXMultVec(pPL->mat, &pos, &pos);
             from = pPL->pos;
             from.y += 500.0f;
             if (SatMgr.hitCheck(from, pos, &hit, NULL, 0, 0)) {
@@ -4323,7 +4323,7 @@ static void Em2bNeckMove(cEm2b* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(target->field_0x10, &pos, &pos);
+    PSMTXMultVec(target->mat, &pos, &pos);
     if (wk->flag & 0x10) {
         ang = Muku(&em->pos, &target->world, em->ang.y, RAD(60.0f));
         wk->neck_ang = wk->neck_ang * 0.9f + ang * 0.1f;
@@ -4642,8 +4642,8 @@ static void Em2bEscapeCamera(cEm2b* em)
     target.x = -244.0f;
     target.y = 809.0f;
     target.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&cam->target, &target, &wk->camera.target, 1.0f);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 1.0f);
     if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
@@ -5162,8 +5162,8 @@ static int Em2bTreeHitPl(cEm2b* em)
     pos1.x = 0.0f;
     pos1.y = 15000.0f;
     pos1.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(parts->mat, &pos0, &pos0);
+    PSMTXMultVec(parts->mat, &pos1, &pos1);
     ang = GetXZAngle(&pos0, &pos1);
     ang = Muku(&pos0, &pPL->pos, ang, PI);
     ang_abs = ABSF(ang);
@@ -5212,8 +5212,8 @@ static int Em2bTreeHitHouse(cEm2b* em)
     pos1.x = 0.0f;
     pos1.y = 8000.0f;
     pos1.z = 0.0f;
-    PSMTXMultVec(tree->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(tree->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(tree->mat, &pos0, &pos0);
+    PSMTXMultVec(tree->mat, &pos1, &pos1);
     dist = SQ_DIST(&pos0, &pos1);
     if (dist < 100.0f * 100.0f) {
         return 0;
@@ -5679,7 +5679,7 @@ static void Em2bPlDamageCamera(cEm2b* em)
     pos.x = 0.0f;
     pos.y = 3000.0f;
     pos.z = -3000.0f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 0.1f);
     parts = pPL->getPartsPtr(0);
     PosToPos(&cam->target, &parts->world, &wk->camera.target, 0.3f);
@@ -6144,7 +6144,7 @@ static int Em2bFootHitCk(cEm2b* em)
     if (em->pl_dist < 3000.0f * 3000.0f) {
         return 1;
     }
-    PSMTXInverse(em->field_0x10, m);
+    PSMTXInverse(em->mat, m);
     PSMTXMultVec(m, &pPL->pos, &pos);
     if (pos.x > 2500.0f) {
         return 0;
@@ -6181,7 +6181,7 @@ static int Em2bBehindCk(cEm2b* em)
     if (ABSF(Muku(&em->pos, &pPL->pos, em->ang.y, PI)) > RAD(90.0f)) {
         return 0;
     }
-    PSMTXInverse(pPL->field_0x10, m);
+    PSMTXInverse(pPL->mat, m);
     PSMTXMultVec(m, &em->pos, &pos);
     if (pos.x > 3500.0f) {
         return 0;
@@ -6200,7 +6200,7 @@ static int Em2bDownHitCk(cEm2b* em)
     if (pPL->dmg_info.isDamage()) {
         return 0;
     }
-    PSMTXInverse(em->field_0x10, m);
+    PSMTXInverse(em->mat, m);
     PSMTXMultVec(m, &pPL->pos, &pos);
     if (pos.x > -1500.0f && pos.x < 1500.0f && pos.y > -500.0f && pos.y < 500.0f && pos.z > 0.0f && pos.z < 5000.0f) {
         LifeDownSet(pPL, 9999, 0);
@@ -6225,7 +6225,7 @@ static int Em2bDownHitCkSub(cEm2b* em)
     if (pG->field_0x7eed == 2) {
         return 0;
     }
-    PSMTXInverse(em->field_0x10, m);
+    PSMTXInverse(em->mat, m);
     PSMTXMultVec(m, &pSUB->pos, &pos);
     if (pos.x > -1500.0f && pos.x < 1500.0f && pos.y > -500.0f && pos.y < 500.0f && pos.z > 0.0f && pos.z < 5000.0f) {
         pG->sub_life = 0;
@@ -6597,10 +6597,10 @@ static void Em2bScaleMove(cEm2b* em)
         sca.z = 1.0f;
         ScaleMatrix(m, sca);
         for (parts = em->parts; parts; parts = parts->next_parts) {
-            PSMTXConcat(m, parts->field_0x10, parts->field_0x10);
-            parts->field_0x10[3][0] = parts->world.x;
-            parts->field_0x10[3][1] = parts->world.y;
-            parts->field_0x10[3][2] = parts->world.z;
+            PSMTXConcat(m, parts->mat, parts->mat);
+            parts->mat[3][0] = parts->world.x;
+            parts->mat[3][1] = parts->world.y;
+            parts->mat[3][2] = parts->world.z;
         }
     }
 }

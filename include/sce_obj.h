@@ -226,9 +226,9 @@ public:
                 Vec v;
 
                 if (flag & SCE_OBJ_PARTS_ANG) {
-                    mat = model->parts->field_0x10;
+                    mat = model->parts->mat;
                 } else {
-                    mat = model->field_0x10;
+                    mat = model->mat;
                 }
                 PSVECSubtract(&child[i]->pos, &model->pos, &v);
                 PSMTXMultVec(mat, &v, &child[i]->pos);

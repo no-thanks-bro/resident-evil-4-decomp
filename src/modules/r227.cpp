@@ -438,8 +438,8 @@ static void setLiftY(float y)
 {
     pWork->lift->pos.y = pWork->lift_y + y;
     pWork->lift_parts->pos.y = pWork->lift_parts_y + y;
-    pWork->sat->setMatrix(pWork->lift->field_0x10);
-    pWork->eat->setMatrix(pWork->lift->field_0x10);
+    pWork->sat->setMatrix(pWork->lift->mat);
+    pWork->eat->setMatrix(pWork->lift->mat);
     for (u32 i = 0; i < BOX_MAX; i++) {
         if (pWork->box[i]) {
             pWork->box[i]->pos.y = pWork->box_y[i] + y;

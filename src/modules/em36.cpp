@@ -1652,7 +1652,7 @@ static void Em36_R1_08(cEm36* em)
                 parts = em->getPartsPtr(8);
                 hit = parts->world;
                 hit.y = em->pos.y + 500.0f;
-                Em36AtkHitCk(em, 0, &hit, &parts->field_0xa0);
+                Em36AtkHitCk(em, 0, &hit, &parts->old_world);
             } else {
                 Em36PartsHitCk(em, 0, 13);
                 Em36PartsHitCk(em, 0, 14);
@@ -1661,7 +1661,7 @@ static void Em36_R1_08(cEm36* em)
                 parts = em->getPartsPtr(14);
                 hit = parts->world;
                 hit.y = em->pos.y + 500.0f;
-                Em36AtkHitCk(em, 0, &hit, &parts->field_0xa0);
+                Em36AtkHitCk(em, 0, &hit, &parts->old_world);
             }
         }
         if (!(em->motion.flag & 0x40)) {
@@ -3596,7 +3596,7 @@ static void Em36_R1_Die_00(cEm36* em)
             }
             em->pos.y -= 6.0f;
         }
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         if (wk->field_0x8) {
             wk->field_0x8--;
         } else {
@@ -3727,7 +3727,7 @@ static void Em36_R1_Die_01(cEm36* em)
             }
             em->pos.y -= 6.0f;
         }
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         if (wk->field_0x8) {
             wk->field_0x8--;
         } else {
@@ -3846,7 +3846,7 @@ static bool Em36PartsHitCk(cEm36* em, u32 no, int parts)
 {
     cParts* p = em->getPartsPtr(parts);
 
-    return Em36AtkHitCk(em, no, &p->world, &p->field_0xa0);
+    return Em36AtkHitCk(em, no, &p->world, &p->old_world);
 }
 
 static bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old)
@@ -4179,7 +4179,7 @@ static bool Em36CatchCk(cEm36* em)
     if (!(wk->flag & 0x800)) {
         return false;
     }
-    PSMTXInverse(em->field_0x10, inv);
+    PSMTXInverse(em->mat, inv);
     PSMTXMultVec(inv, &pPL->pos, &pos);
     if (pos.y < -500.0f) {
         return false;
@@ -4271,7 +4271,7 @@ static bool Em36CatchCk2(cEm36* em)
     if (!(wk->flag & 0x800)) {
         return false;
     }
-    PSMTXInverse(em->field_0x10, inv);
+    PSMTXInverse(em->mat, inv);
     PSMTXMultVec(inv, &pPL->pos, &pos);
     if (pos.y < -500.0f) {
         return false;
@@ -4529,7 +4529,7 @@ static void Em36ParasiteMove(cEm36* em)
             Mtx inv;
             Vec pos;
 
-            PSMTXInverse(em->getPartsPtr(0)->field_0x10, inv);
+            PSMTXInverse(em->getPartsPtr(0)->mat, inv);
             PSMTXMultVec(inv, &parasite->obj->getPartsPtr(0)->world, &pos);
             wk->yarare[parasite->yarare].field_0x00 = pos;
             if (STA_CK(STATUS_FLAG_25) && parasite->hp > 0 && em->hp > 0) {
@@ -4564,8 +4564,8 @@ static void Em36FloorMove(cEm36* em)
         pos1.x = 0.0f;
         pos1.y = 1000.0f;
         pos1.z = -ang;
-        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        PSMTXMultVec(em->mat, &pos0, &pos0);
+        PSMTXMultVec(em->mat, &pos1, &pos1);
         y0 = SatMgr.getFloor(&pos0, NULL, 600.0f, 100000.0f, 0);
         y1 = SatMgr.getFloor(&pos1, NULL, 600.0f, 100000.0f, 0);
         if (y0 == -100000.0f) {
@@ -4611,10 +4611,10 @@ static void Em36FloorMove(cEm36* em)
     add.x = 0.0f;
     add.y = 0.0f;
     add.z = wk->field_0x8f4;
-    PSMTXMultVecSR(em->field_0x10, &add, &add);
+    PSMTXMultVecSR(em->mat, &add, &add);
     PSVECAdd(&em->pos, &add, &em->pos);
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
-    TransMatrix(em->field_0x10, em->pos);
+    PSMTXConcat(em->mat, mat, em->mat);
+    TransMatrix(em->mat, em->pos);
 }
 
 static int Em36GetDamage(cEm36* em)
@@ -4689,11 +4689,11 @@ static void Em36HitEffSet(cEm36* em, u32 no)
     u32 i;
 
     parts = em->getPartsPtr(yarare->field_0x2e - 1);
-    PSMTXInverse(parts->field_0x10, inv);
+    PSMTXInverse(parts->mat, inv);
     PSMTXMultVec(inv, &yarare->field_0x10, &pos);
-    PSMTXMultVec(parts->field_0x10, &yarare->field_0x00, &pos0);
-    PSMTXCopy(parts->field_0x10, inv);
-    PSMTXInverse(parts->field_0x10, inv);
+    PSMTXMultVec(parts->mat, &yarare->field_0x00, &pos0);
+    PSMTXCopy(parts->mat, inv);
+    PSMTXInverse(parts->mat, inv);
     PSMTXMultVec(inv, &yarare->field_0x10, &pos1);
     if (yarare->field_0x2c & 2) {
         pos0 = pos1;
@@ -5421,8 +5421,8 @@ static bool Em36WallCk(cEm36* em)
     pos1.x = 0.0f;
     pos1.y = 500.0f;
     pos1.z = 500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, &nrm, 0, 0) & 0x102010) {
         ang = Vu0Atan2f(-nrm.x, -nrm.z);
         if (!(ABSF(Muku2(em->ang.y, ang, PI)) > RAD(30.0f))) {
@@ -5462,8 +5462,8 @@ static bool Em36WallAngCk(cEm36* em)
     pos1.x = 0.0f;
     pos1.y = 500.0f;
     pos1.z = 800.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (!(SatMgr.hitCheck(pos0, pos1, &hit, &nrm, 0, 0) & 0x20)) {
         return false;
     }
@@ -5685,10 +5685,10 @@ static void Em36ScaleMove(cEm36* em)
     sca.z = 1.0f;
     ScaleMatrix(mat, sca);
     for (parts = em->parts; parts; parts = parts->next_parts) {
-        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
-        parts->field_0x10[3][0] = parts->world.x;
-        parts->field_0x10[3][1] = parts->world.y;
-        parts->field_0x10[3][2] = parts->world.z;
+        PSMTXConcat(mat, parts->mat, parts->mat);
+        parts->mat[3][0] = parts->world.x;
+        parts->mat[3][1] = parts->world.y;
+        parts->mat[3][2] = parts->world.z;
     }
 }
 

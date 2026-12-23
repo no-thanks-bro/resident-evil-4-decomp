@@ -41,16 +41,16 @@ static void path_move(cEsp* esp)
     ESP06_WORK* wk = &((cEsp06*)esp)->work;
 
     if (esp->parent != pEffParentWorld && esp->parent_time != 0xFF && esp->time >= esp->parent_time) {
-        PSMTXMultVecSR(esp->parent->field_0x10, &wk->ofs, &wk->ofs);
-        PSMTXMultVecSR(esp->parent->field_0x10, &esp->speed, &esp->speed);
-        PSMTXMultVecSR(esp->parent->field_0x10, &esp->accel, &esp->accel);
+        PSMTXMultVecSR(esp->parent->mat, &wk->ofs, &wk->ofs);
+        PSMTXMultVecSR(esp->parent->mat, &esp->speed, &esp->speed);
+        PSMTXMultVecSR(esp->parent->mat, &esp->accel, &esp->accel);
         if (esp->flag & 1) {
             Mtx m;
             RotMatrix(m, esp->ang);
-            PSMTXConcat(esp->parent->field_0x10, m, m);
+            PSMTXConcat(esp->parent->mat, m, m);
             Matrix2AxisAngle(m, esp->ang);
         }
-        PSMTXConcat(esp->parent->field_0x10, wk->mat, wk->mat);
+        PSMTXConcat(esp->parent->mat, wk->mat, wk->mat);
         wk->flag |= 0x80;
         esp->parent = pEffParentWorld;
     }

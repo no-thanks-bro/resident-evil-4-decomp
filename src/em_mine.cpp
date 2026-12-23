@@ -115,8 +115,8 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
     em->ang.x = -Vu0Atan2f(v.y, SQRTF(v.x * v.x + v.z * v.z));
     em->ang.y = Vu0Atan2f(v.x, v.z);
     em->ang.z = 0.0f;
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     if (em->field_0x11d == cEmMine::TYPE_HOMING) {
         cEm* target = pPL->field_0x958->field_0x34->field_0x430;
@@ -372,8 +372,8 @@ static void r1_flyArrow(cEmMine* em)
             em->ang.x = -Vu0Atan2f(d.y, SQRTF(d.x * d.x + d.z * d.z));
             em->ang.y = Vu0Atan2f(d.x, d.z);
             em->ang.z = 0.0f;
-            RotMatrix(em->field_0x10, em->ang);
-            TransMatrix(em->field_0x10, em->pos);
+            RotMatrix(em->mat, em->ang);
+            TransMatrix(em->mat, em->pos);
             em->partsWorldCalc();
         }
     }
@@ -405,7 +405,7 @@ void setWallEffect(cEmMine* em)
             Vec v;
             PSVECScale(&wk->normal, &v, 500.0f);
             PSVECAdd(&em->pos, &v, &em->pos);
-            TransMatrix(em->field_0x10, em->pos);
+            TransMatrix(em->mat, em->pos);
             wk->est_id = 0;
             wk->est_no = 0x72;
         }
@@ -593,7 +593,7 @@ static void r1_stick(cEmMine* em)
                 v.x = 0.0f;
                 v.y = 0.0f;
                 v.z = -250.0f;
-                PSMTXMultVec(em->field_0x10, &v, &v);
+                PSMTXMultVec(em->mat, &v, &v);
                 SndCall(1, 5, &v, 0, 0, em);
             }
         }
@@ -609,9 +609,9 @@ static void r1_stick(cEmMine* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -639,9 +639,9 @@ static void r1_water(cEmMine* em)
         wk->life_timer--;
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -685,7 +685,7 @@ static void r1_parent(cEmMine* em)
                 v.x = 0.0f;
                 v.y = 0.0f;
                 v.z = -250.0f;
-                PSMTXMultVec(em->field_0x10, &v, &v);
+                PSMTXMultVec(em->mat, &v, &v);
                 SndCall(1, 5, &v, 0, 0, em);
             }
         }
@@ -704,14 +704,14 @@ static void r1_parent(cEmMine* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     if (parent && parent->parts) {
         Mtx mat;
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, em->field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, em->mat, mat);
         MtxNormalize(mat)
-        PSMTXCopy(mat, em->field_0x10);
+        PSMTXCopy(mat, em->mat);
     }
     em->partsMatCalc();
     em->partsWorldCalc();
@@ -739,14 +739,14 @@ static void r1_bombWait(cEmMine* em)
         if (wk->timer) {
             wk->timer--;
         } else {
-            em->pos.x = em->field_0x10[3][0];
-            em->pos.y = em->field_0x10[3][1];
-            em->pos.z = em->field_0x10[3][2];
+            em->pos.x = em->mat[3][0];
+            em->pos.y = em->mat[3][1];
+            em->pos.z = em->mat[3][2];
             em->hp = 0;
             if (wk->hit_wall) {
                 PSVECScale(&wk->normal, &v, 1000.0f);
                 PSVECAdd(&em->pos, &v, &em->pos);
-                TransMatrix(em->field_0x10, em->pos);
+                TransMatrix(em->mat, em->pos);
             }
             wk->hit_wall = 0;
             em->setBomb();
@@ -775,7 +775,7 @@ static void r1_bomb(cEmMine* em)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -250.0f;
-            PSMTXMultVec(em->field_0x10, &v, &v);
+            PSMTXMultVec(em->mat, &v, &v);
             switch (wk->level) {
             case 0:
                 r = 2000.0f;
@@ -804,14 +804,14 @@ static void r1_bombWaitArrow(cEmMine* em)
         wk->timer = 4;
         em->r_no[2]++;
     case 1:
-        em->pos.x = em->field_0x10[3][0];
-        em->pos.y = em->field_0x10[3][1];
-        em->pos.z = em->field_0x10[3][2];
+        em->pos.x = em->mat[3][0];
+        em->pos.y = em->mat[3][1];
+        em->pos.z = em->mat[3][2];
         em->hp = 0;
         if (wk->hit_wall) {
             PSVECScale(&wk->normal, &v, 1000.0f);
             PSVECAdd(&em->pos, &v, &em->pos);
-            TransMatrix(em->field_0x10, em->pos);
+            TransMatrix(em->mat, em->pos);
         }
         wk->hit_wall = 0;
         em->setBomb();
@@ -836,7 +836,7 @@ static void r1_bombArrow(cEmMine* em)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = -250.0f;
-        PSMTXMultVec(em->field_0x10, &v, &v);
+        PSMTXMultVec(em->mat, &v, &v);
         switch (wk->level) {
         case 0:
             r = 2000.0f;
@@ -887,7 +887,7 @@ static void r1_fall(cEmMine* em)
     }
     for (i = 0; i < 3; i++) {
         p = &point[i];
-        PSMTXMultVec(em->field_0x10, &base[i], &p->pos);
+        PSMTXMultVec(em->mat, &base[i], &p->pos);
         p->old_pos = p->pos;
     }
     for (i = 0; i < 3; i++) {
@@ -962,28 +962,28 @@ static void r1_fall(cEmMine* em)
     VECNormalize(&x, &x);
     VECNormalize(&y, &y);
     VECNormalize(&z, &z);
-    em->field_0x10[0][0] = x.x;
-    em->field_0x10[0][1] = x.y;
-    em->field_0x10[0][2] = x.z;
-    em->field_0x10[1][0] = y.x;
-    em->field_0x10[1][1] = y.y;
-    em->field_0x10[1][2] = y.z;
-    em->field_0x10[2][0] = z.x;
-    em->field_0x10[2][1] = z.y;
-    em->field_0x10[2][2] = z.z;
+    em->mat[0][0] = x.x;
+    em->mat[0][1] = x.y;
+    em->mat[0][2] = x.z;
+    em->mat[1][0] = y.x;
+    em->mat[1][1] = y.y;
+    em->mat[1][2] = y.z;
+    em->mat[2][0] = z.x;
+    em->mat[2][1] = z.y;
+    em->mat[2][2] = z.z;
     PSVECScale(&base[0], &d, -1.0f);
-    TransMatrix(em->field_0x10, point[0].pos);
-    PSMTXMultVec(em->field_0x10, &d, &d);
-    TransMatrix(em->field_0x10, d);
+    TransMatrix(em->mat, point[0].pos);
+    PSMTXMultVec(em->mat, &d, &d);
+    TransMatrix(em->mat, d);
     em->pos = d;
     length = point[0].speed.x * point[0].speed.x + point[0].speed.y * point[0].speed.y + point[0].speed.z * point[0].speed.z +
              point[1].speed.x * point[1].speed.x + point[1].speed.y * point[1].speed.y + point[1].speed.z * point[1].speed.z +
              point[2].speed.x * point[2].speed.x + point[2].speed.y * point[2].speed.y + point[2].speed.z * point[2].speed.z;
     if (length < 25.0f) {
-        em->pos.x = em->field_0x10[3][0];
-        em->pos.y = em->field_0x10[3][1];
-        em->pos.z = em->field_0x10[3][2];
-        Matrix2AxisAngle(em->field_0x10, em->ang);
+        em->pos.x = em->mat[3][0];
+        em->pos.y = em->mat[3][1];
+        em->pos.z = em->mat[3][2];
+        Matrix2AxisAngle(em->mat, em->ang);
         em->setLost();
     }
     em->partsWorldCalc();
@@ -1045,10 +1045,10 @@ void cEmMine::setFall()
     hp = 0;
     p->gravity = 15.0f;
     p->in_water = 0;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    Matrix2AxisAngle(field_0x10, ang);
+    pos.x = mat[3][0];
+    pos.y = mat[3][1];
+    pos.z = mat[3][2];
+    Matrix2AxisAngle(mat, ang);
     setRno(1, 7, 0, 0);
 }
 
@@ -1073,7 +1073,7 @@ static int checkHitEm(cEmMine* em)
         u32 parts_no = 0;
         if (yarare->field_0x2c & 0x4000) {
             parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
-            PSMTXInverse(parent->getPartsPtr(parts_no)->field_0x10, mat);
+            PSMTXInverse(parent->getPartsPtr(parts_no)->mat, mat);
             PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
             VECNormalize(&em->pos, &v);
             PSVECScale(&v, &v, -50.0f);
@@ -1111,8 +1111,8 @@ static int checkHitEm(cEmMine* em)
                 to.x = 0.0f;
                 to.y = 0.0f;
                 to.z = 1.0f;
-                PSMTXMultVec(em->field_0x10, &from, &from);
-                PSMTXMultVec(em->field_0x10, &to, &to);
+                PSMTXMultVec(em->mat, &from, &from);
+                PSMTXMultVec(em->mat, &to, &to);
                 PSMTXMultVec(mat, &from, &from);
                 PSMTXMultVec(mat, &to, &to);
                 PSVECSubtract(&to, &from, &v);

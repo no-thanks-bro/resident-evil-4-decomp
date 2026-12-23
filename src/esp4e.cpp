@@ -35,9 +35,9 @@ void cEsp4e::move()
         Vec world, axis;
         Mtx m;
 
-        PSMTXMultVec(parent->field_0x10, &pos, &world);
+        PSMTXMultVec(parent->mat, &pos, &world);
         low_RotMatrix(m, ang);
-        PSMTXConcat(parent->field_0x10, m, m);
+        PSMTXConcat(parent->mat, m, m);
         Matrix2AxisAngle(m, axis);
         cloth->SetPosAng(axis, world);
     }

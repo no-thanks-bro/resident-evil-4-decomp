@@ -456,7 +456,7 @@ void cEm3c::move()
         Mtx mat;
         Vec pos;
 
-        PSMTXInverse(em->getPartsPtr(2)->field_0x10, mat);
+        PSMTXInverse(em->getPartsPtr(2)->mat, mat);
         switch (em->field_0x11d) {
         case 0:
         case 1:
@@ -655,7 +655,7 @@ void Em3c_R1_01(cEm3c* em)
         if (pG->pl_life <= 0) {
             break;
         }
-        EspMTXInverse(&em->field_0x10, &mat);
+        EspMTXInverse(&em->mat, &mat);
         PSMTXMultVec(mat, &pPL->pos, &pos);
         if (pos.x < -1000.0f) {
             break;
@@ -748,7 +748,7 @@ void Em3c_R1_01(cEm3c* em)
                 eff.y = 0.0f;
                 eff.z = 1150.0f;
             }
-            PSMTXMultVec(em->field_0x10, &eff, &eff);
+            PSMTXMultVec(em->mat, &eff, &eff);
             EstSet(NULL, 0xFFFFFFFF, &eff, &em->ang, 0x31, 2, 0, 0, NULL, NULL);
         }
         if (wk->timer) {
@@ -784,7 +784,7 @@ void Em3cPlWait(cPlayer* pl)
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 1800.0f;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         pl->ang.y = GetXZAngle(&pl->pos, &pl->field_0x490->pos);
         pl->atari_info.off();
         if (pG->field_0x7eea == 1) {
@@ -896,7 +896,7 @@ void Em3cSubWait()
         pos.x = 400.0f;
         pos.y = 0.0f;
         pos.z = 2100.0f;
-        PSMTXMultVec(sub->field_0x490->field_0x10, &pos, &sub->pos);
+        PSMTXMultVec(sub->field_0x490->mat, &pos, &sub->pos);
         sub->ang.y = GetXZAngle(&sub->pos, &sub->field_0x490->pos) + RAD(-10.0f);
         sub->ang.y = LIMIT_ANGLE(sub->ang.y);
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 100), NULL, 3, 0x101, 0);
@@ -1329,7 +1329,7 @@ void Em3c_R1_06(cEm3c* em)
                 eff.y = 0.0f;
                 eff.z = 1150.0f;
             }
-            PSMTXMultVec(em->field_0x10, &eff, &eff);
+            PSMTXMultVec(em->mat, &eff, &eff);
             EstSet(NULL, 0xFFFFFFFF, &eff, &em->ang, 0x31, 2, 0, 0, NULL, NULL);
         }
         break;
@@ -1695,7 +1695,7 @@ bool Em3cAtkHitCk2(cEm3c* em, tagVec* pos, u32 no)
     if (no == 2) {
         flag = 1;
     }
-    hit = EmAtkHitCk(atk, pos, &parts->field_0xb0, flag);
+    hit = EmAtkHitCk(atk, pos, &parts->older_world, flag);
     if (hit) {
         wk->hit = 1;
         if (hit & 1) {
@@ -1753,7 +1753,7 @@ bool Em3cAtkHitCk(cEm3c* em, u32 no)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (Em3cAtkHitCk2(em, &pos, no)) {
         return true;
     }
@@ -1761,7 +1761,7 @@ bool Em3cAtkHitCk(cEm3c* em, u32 no)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 500.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (Em3cAtkHitCk2(em, &pos, no)) {
         return true;
     }
@@ -1769,7 +1769,7 @@ bool Em3cAtkHitCk(cEm3c* em, u32 no)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 1000.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (Em3cAtkHitCk2(em, &pos, no)) {
         return true;
     }
@@ -1778,7 +1778,7 @@ bool Em3cAtkHitCk(cEm3c* em, u32 no)
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 1500.0f;
-        PSMTXMultVec(parts->field_0x10, &pos, &pos);
+        PSMTXMultVec(parts->mat, &pos, &pos);
         if (Em3cAtkHitCk2(em, &pos, no)) {
             return true;
         }
@@ -1835,7 +1835,7 @@ void Em3cRouteCk(cEm3c* em)
         pos.z = 0.0f;
         break;
     }
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
     target = pPL->pos;
     target.y += 500.0f;
     if (SatMgr.hitCheck(target, pos, &hit, NULL, 0, 0)) {
@@ -1971,7 +1971,7 @@ void Em3cPartsFallSet(cEm3c* em, s16 wait)
             break;
         }
         for (u32 j = 0; j < 5; j++) {
-            PSMTXMultVec(parts->field_0x10, &em3cPartsOffset[type][j], &fall->point[j]);
+            PSMTXMultVec(parts->mat, &em3cPartsOffset[type][j], &fall->point[j]);
             fall->speed[j].x = fRand1_1() * 50.0f;
             fall->speed[j].y = fRand1_1() * 30.0f;
             fall->speed[j].z = fRand1_1() * 50.0f;
@@ -2004,9 +2004,9 @@ void Em3cHeadFallSet(cEm3c* em)
     speed.x = 0.0f;
     speed.y = 0.0f;
     speed.z = 10.0f;
-    PSMTXMultVecSR(em->field_0x10, &speed, &speed);
+    PSMTXMultVecSR(em->mat, &speed, &speed);
     for (u32 i = 0; i < 5; i++) {
-        PSMTXMultVec(parts->field_0x10, &em3cPartsOffset[type][i], &fall->point[i]);
+        PSMTXMultVec(parts->mat, &em3cPartsOffset[type][i], &fall->point[i]);
         fall->speed[i].x = fRand1_1() * 10.0f + speed.x;
         fall->speed[i].y = fRand1_1() * 10.0f + speed.y;
         fall->speed[i].z = fRand1_1() * 10.0f + speed.z;
@@ -2130,19 +2130,19 @@ void Em3cPartsFallMove(cEm3c* em)
         VECNormalize(&x, &x);
         VECNormalize(&y, &y);
         VECNormalize(&z, &z);
-        parts->field_0x10[0][0] = x.x;
-        parts->field_0x10[0][1] = x.y;
-        parts->field_0x10[0][2] = x.z;
-        parts->field_0x10[1][0] = y.x;
-        parts->field_0x10[1][1] = y.y;
-        parts->field_0x10[1][2] = y.z;
-        parts->field_0x10[2][0] = z.x;
-        parts->field_0x10[2][1] = z.y;
-        parts->field_0x10[2][2] = z.z;
+        parts->mat[0][0] = x.x;
+        parts->mat[0][1] = x.y;
+        parts->mat[0][2] = x.z;
+        parts->mat[1][0] = y.x;
+        parts->mat[1][1] = y.y;
+        parts->mat[1][2] = y.z;
+        parts->mat[2][0] = z.x;
+        parts->mat[2][1] = z.y;
+        parts->mat[2][2] = z.z;
         PSVECAdd(&fall->point[0], &fall->point[1], &d);
         PSVECScale(&d, &d, 0.5f);
-        TransMatrix(parts->field_0x10, d);
-        ScaleMatrix(parts->field_0x10, parts->sca);
+        TransMatrix(parts->mat, d);
+        ScaleMatrix(parts->mat, parts->sca);
         parts->world = d;
     }
     parts = em->parts;
@@ -2153,10 +2153,10 @@ void Em3cPartsFallMove(cEm3c* em)
         if (!(parts->field_0x114 & 0x1000000)) {
             cParts* parent = (cParts*)parts->parent;
             if (parent->field_0x114 & 0x1000000) {
-                PSMTXConcat(parent->field_0x10, parts->field_0x50, parts->field_0x10);
-                parts->world.x = parts->field_0x10[3][0];
-                parts->world.y = parts->field_0x10[3][1];
-                parts->world.z = parts->field_0x10[3][2];
+                PSMTXConcat(parent->mat, parts->local_mat, parts->mat);
+                parts->world.x = parts->mat[3][0];
+                parts->world.y = parts->mat[3][1];
+                parts->world.z = parts->mat[3][2];
             }
         }
         if (parts) {

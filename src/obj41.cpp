@@ -352,27 +352,27 @@ static void Obj41_MatUpdate(cObj41* obj)
 
     if (obj->field_0x11d == 0) {
         if (wk->motion_no == 13 && em_wk->field_0xb7) {
-            PSMTXIdentity(obj->field_0x10);
-            TransMatrix(obj->field_0x10, obj->pos);
+            PSMTXIdentity(obj->mat);
+            TransMatrix(obj->mat, obj->pos);
             obj->motion.state |= 0x40000000;
         } else if (em) {
             cParts* parts = em->getPartsPtr(wk->parts_no);
-            RotMatrix(obj->field_0x10, obj->ang);
-            TransMatrix(obj->field_0x10, obj->pos);
-            ScaleMatrix(obj->field_0x10, obj->sca);
-            PSMTXConcat(parts->field_0x10, obj->field_0x10, obj->field_0x10);
+            RotMatrix(obj->mat, obj->ang);
+            TransMatrix(obj->mat, obj->pos);
+            ScaleMatrix(obj->mat, obj->sca);
+            PSMTXConcat(parts->mat, obj->mat, obj->mat);
             obj->motion.state |= 0x40000000;
         } else {
-            RotMatrix(obj->field_0x50, obj->ang);
-            TransMatrix(obj->field_0x50, obj->pos);
-            ScaleMatrix(obj->field_0x50, obj->sca);
-            PSMTXCopy(obj->field_0x50, obj->field_0x10);
+            RotMatrix(obj->local_mat, obj->ang);
+            TransMatrix(obj->local_mat, obj->pos);
+            ScaleMatrix(obj->local_mat, obj->sca);
+            PSMTXCopy(obj->local_mat, obj->mat);
         }
     } else {
-        PSMTXIdentity(obj->field_0x10);
-        RotMatrix(obj->field_0x10, em->ang);
-        ScaleMatrix(obj->field_0x10, em->sca);
-        TransMatrix(obj->field_0x10, em->pos);
+        PSMTXIdentity(obj->mat);
+        RotMatrix(obj->mat, em->ang);
+        ScaleMatrix(obj->mat, em->sca);
+        TransMatrix(obj->mat, em->pos);
         obj->motion.state |= 0x40000000;
     }
     if (obj->motion.data == NULL) {

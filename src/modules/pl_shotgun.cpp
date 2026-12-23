@@ -71,7 +71,7 @@ static void Shotgun_ready(cPlayer* pl)
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
 
-        PSMTXMultVec(pl->field_0x10, &target, &target);
+        PSMTXMultVec(pl->mat, &target, &target);
         SatMgr.hitCheck(pl->getPartsPtr(0)->world, target, &cross, NULL, 0, 0);
         CamCtrlShoulderSetAim(cross);
     }
@@ -332,8 +332,8 @@ static void Shotgun_fire00(cPlayer* pl)
                 SndCall(2, 11, muzzle, 0, 0, NULL);
             }
         }
-        PSMTXMultVec(parts->field_0x10, &pos, &pos);
-        PSMTXMultVecSR(parts->field_0x10, &target, &target);
+        PSMTXMultVec(parts->mat, &pos, &pos);
+        PSMTXMultVecSR(parts->mat, &target, &target);
         PSVECAdd(&pos, &target, &target);
 
         u32 flag = (i & 3) != 0;

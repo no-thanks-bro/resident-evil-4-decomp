@@ -34,10 +34,10 @@ void cObj12::move()
         w->motion_end = MotionMove(this, NULL);
     }
     if (!(w->flag & 0x106)) {
-        RotMatrix(field_0x50, ang);
-        TransMatrix(field_0x50, pos);
-        ScaleMatrix(field_0x50, sca);
-        PSMTXCopy(field_0x50, field_0x10);
+        RotMatrix(local_mat, ang);
+        TransMatrix(local_mat, pos);
+        ScaleMatrix(local_mat, sca);
+        PSMTXCopy(local_mat, this->mat);
     }
     if (w->oya && !w->oya->isAlive()) {
         ObjMgr.destroy(this);
@@ -49,7 +49,7 @@ void cObj12::move()
         Vec y;
         Vec z;
         cParts* parts = w->oya->getPartsPtr(w->parts_no);
-        PSMTXConcat(parts->field_0x10, field_0x10, mat);
+        PSMTXConcat(parts->mat, this->mat, mat);
         if (!(w->flag & 0x80)) {
             MtxNormalizeXYZ(mat, x, y, z);
         }
@@ -71,11 +71,11 @@ void cObj12::move()
             C_QUATMtx(&q1, mat);
             C_QUATMtx(&q2, w->mat);
             C_QUATSlerp(&q1, &q2, &q, w->ratio);
-            PSMTXQuat(field_0x10, &q);
-            TransMatrix(field_0x10, pos);
-            PSMTXCopy(field_0x10, w->mat);
+            PSMTXQuat(this->mat, &q);
+            TransMatrix(this->mat, pos);
+            PSMTXCopy(this->mat, w->mat);
         } else {
-            PSMTXCopy(mat, field_0x10);
+            PSMTXCopy(mat, this->mat);
         }
     }
     if (w->oya && (w->oya->light_info.flag & 2)) {
@@ -264,7 +264,7 @@ void cObj12::fallMove()
     }
     for (i = 0; i < 3; i++) {
         p = &point[i];
-        PSMTXMultVec(field_0x10, &base[w->type][i], &p->pos);
+        PSMTXMultVec(mat, &base[w->type][i], &p->pos);
         p->old_pos = p->pos;
     }
     for (i = 0; i < 3; i++) {
@@ -363,28 +363,28 @@ void cObj12::fallMove()
         VECNormalize(&z, &z);
         break;
     }
-    field_0x10[0][0] = x.x;
-    field_0x10[0][1] = x.y;
-    field_0x10[0][2] = x.z;
-    field_0x10[1][0] = y.x;
-    field_0x10[1][1] = y.y;
-    field_0x10[1][2] = y.z;
-    field_0x10[2][0] = z.x;
-    field_0x10[2][1] = z.y;
-    field_0x10[2][2] = z.z;
+    mat[0][0] = x.x;
+    mat[0][1] = x.y;
+    mat[0][2] = x.z;
+    mat[1][0] = y.x;
+    mat[1][1] = y.y;
+    mat[1][2] = y.z;
+    mat[2][0] = z.x;
+    mat[2][1] = z.y;
+    mat[2][2] = z.z;
     PSVECScale(&base[w->type][0], &d, -1.0f);
-    TransMatrix(field_0x10, point[0].pos);
-    PSMTXMultVec(field_0x10, &d, &d);
-    TransMatrix(field_0x10, d);
+    TransMatrix(mat, point[0].pos);
+    PSMTXMultVec(mat, &d, &d);
+    TransMatrix(mat, d);
     pos = d;
     length = point[0].speed.x * point[0].speed.x + point[0].speed.y * point[0].speed.y + point[0].speed.z * point[0].speed.z +
              point[1].speed.x * point[1].speed.x + point[1].speed.y * point[1].speed.y + point[1].speed.z * point[1].speed.z +
              point[2].speed.x * point[2].speed.x + point[2].speed.y * point[2].speed.y + point[2].speed.z * point[2].speed.z;
     if (length < 25.0f) {
-        pos.x = field_0x10[3][0];
-        pos.y = field_0x10[3][1];
-        pos.z = field_0x10[3][2];
-        Matrix2AxisAngle(field_0x10, ang);
+        pos.x = mat[3][0];
+        pos.y = mat[3][1];
+        pos.z = mat[3][2];
+        Matrix2AxisAngle(mat, ang);
         w->flag &= ~4;
     }
 }
@@ -433,9 +433,9 @@ void cObj12::throwMove()
     if (rad > 0.01f && rad < PI - 0.01f) {
         PSVECCrossProduct(&up, &dir, &up);
         PSMTXRotAxisRad(mat, &up, PI / 5.0f);
-        PSMTXConcat(mat, field_0x10, field_0x10);
+        PSMTXConcat(mat, this->mat, this->mat);
     }
-    TransMatrix(field_0x10, pos);
+    TransMatrix(this->mat, pos);
 }
 
 void cObj12::setBurn()

@@ -254,10 +254,10 @@ void cObj18::move()
         MotionMove(this, NULL);
         partsWorldCalc();
     } else {
-        RotMatrix(field_0x50, ang);
-        TransMatrix(field_0x50, pos);
-        ScaleMatrix(field_0x50, sca);
-        PSMTXCopy(field_0x50, field_0x10);
+        RotMatrix(local_mat, ang);
+        TransMatrix(local_mat, pos);
+        ScaleMatrix(local_mat, sca);
+        PSMTXCopy(local_mat, mat);
     }
     if (w->oya && !w->oya->isAlive()) {
         w->oya = NULL;
@@ -363,7 +363,7 @@ static void Obj18_ParentMove(cObj18* obj)
         return;
     }
     cParts* parts = wk->oya->getPartsPtr(wk->parts_no);
-    PSMTXConcat(parts->field_0x10, obj->field_0x10, mat);
+    PSMTXConcat(parts->mat, obj->mat, mat);
     x.x = mat[0][0];
     x.y = mat[0][1];
     x.z = mat[0][2];
@@ -403,11 +403,11 @@ static void Obj18_ParentMove(cObj18* obj)
         C_QUATMtx(&q1, mat);
         C_QUATMtx(&q2, wk->mat);
         C_QUATSlerp(&q1, &q2, &q, wk->ratio);
-        PSMTXQuat(obj->field_0x10, &q);
-        TransMatrix(obj->field_0x10, pos);
-        PSMTXCopy(obj->field_0x10, wk->mat);
+        PSMTXQuat(obj->mat, &q);
+        TransMatrix(obj->mat, pos);
+        PSMTXCopy(obj->mat, wk->mat);
     } else {
-        PSMTXCopy(mat, obj->field_0x10);
+        PSMTXCopy(mat, obj->mat);
     }
     if (wk->oya && (wk->oya->light_info.flag & 2)) {
         obj->light_info.flag &= ~0x10;

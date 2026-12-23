@@ -647,23 +647,23 @@ void Em33ClothMove2(cEm* em, CLOTH_INFO* info)
 {
     cParts* parts = em->getPartsPtr(0xA9);
     parts->ang.z = em->getPartsPtr(7)->ang.z;
-    RotMatrix(parts->field_0x50, parts->ang);
-    TransMatrix(parts->field_0x50, parts->pos);
-    ScaleMatrix(parts->field_0x50, parts->sca);
-    PSMTXConcat(parts->parent->field_0x10, parts->field_0x50, parts->field_0x10);
-    parts->world.x = parts->field_0x10[3][0];
-    parts->world.y = parts->field_0x10[3][1];
-    parts->world.z = parts->field_0x10[3][2];
+    RotMatrix(parts->local_mat, parts->ang);
+    TransMatrix(parts->local_mat, parts->pos);
+    ScaleMatrix(parts->local_mat, parts->sca);
+    PSMTXConcat(parts->parent->mat, parts->local_mat, parts->mat);
+    parts->world.x = parts->mat[3][0];
+    parts->world.y = parts->mat[3][1];
+    parts->world.z = parts->mat[3][2];
 
     parts = em->getPartsPtr(0xB8);
     parts->ang.z = em->getPartsPtr(0xB)->ang.z;
-    RotMatrix(parts->field_0x50, parts->ang);
-    TransMatrix(parts->field_0x50, parts->pos);
-    ScaleMatrix(parts->field_0x50, parts->sca);
-    PSMTXConcat(parts->parent->field_0x10, parts->field_0x50, parts->field_0x10);
-    parts->world.x = parts->field_0x10[3][0];
-    parts->world.y = parts->field_0x10[3][1];
-    parts->world.z = parts->field_0x10[3][2];
+    RotMatrix(parts->local_mat, parts->ang);
+    TransMatrix(parts->local_mat, parts->pos);
+    ScaleMatrix(parts->local_mat, parts->sca);
+    PSMTXConcat(parts->parent->mat, parts->local_mat, parts->mat);
+    parts->world.x = parts->mat[3][0];
+    parts->world.y = parts->mat[3][1];
+    parts->world.z = parts->mat[3][2];
 
     PenClothMove3(em, info, false);
 }

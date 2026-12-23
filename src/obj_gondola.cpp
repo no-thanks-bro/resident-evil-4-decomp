@@ -115,14 +115,14 @@ static void Gondola_Move(cObjGondola* obj)
     old.x = 0.0f;
     old.y = -ROPE_LENGTH;
     old.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &old, &old);
+    PSMTXMultVec(parts->mat, &old, &old);
     MotionMove(obj, NULL);
     obj->partsWorldCalc();
     parts = obj->getPartsPtr(1);
     pos.x = 0.0f;
     pos.y = -ROPE_LENGTH;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     PSVECSubtract(&pos, &old, &move);
     Gondola_EmMove(obj, &move);
 }
@@ -139,14 +139,14 @@ static void Gondola_PlUp(cObjGondola* obj)
     old.x = 0.0f;
     old.y = -ROPE_LENGTH;
     old.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &old, &old);
+    PSMTXMultVec(parts->mat, &old, &old);
     MotionMove(obj, NULL);
     obj->partsWorldCalc();
     parts = obj->getPartsPtr(1);
     pos.x = 0.0f;
     pos.y = -ROPE_LENGTH;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     PSVECSubtract(&pos, &old, &move);
     PSVECAdd(&pPL->pos, &move, &pos);
     pPL->setPos(pos);
@@ -170,14 +170,14 @@ static void Gondola_PlDown(cObjGondola* obj)
     old.x = 0.0f;
     old.y = -ROPE_LENGTH;
     old.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &old, &old);
+    PSMTXMultVec(parts->mat, &old, &old);
     MotionMove(obj, NULL);
     obj->partsWorldCalc();
     parts = obj->getPartsPtr(1);
     pos.x = 0.0f;
     pos.y = -ROPE_LENGTH;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     PSVECSubtract(&pos, &old, &move);
     PSVECAdd(&pPL->pos, &move, &pos);
     pPL->setPos(pos);
@@ -241,13 +241,13 @@ static void Gondola_Fall(cObjGondola* obj)
         move.x = -2000.0f;
         move.y = 0.0f;
         move.z = -1115.0f;
-        PSMTXMultVec(parts->field_0x10, &move, &move);
+        PSMTXMultVec(parts->mat, &move, &move);
         Gondola_cam.pos = move;
         parts = obj->getPartsPtr(1);
         move.x = 0.0f;
         move.y = -2757.0f;
         move.z = 0.0f;
-        PSMTXMultVec(parts->field_0x10, &move, &move);
+        PSMTXMultVec(parts->mat, &move, &move);
         Gondola_cam.target = move;
         Gondola_cam.fovy = 50.0f;
         Gondola_cam.up.x = 0.0f;
@@ -266,14 +266,14 @@ static void Gondola_Fall(cObjGondola* obj)
     old.x = 0.0f;
     old.y = -ROPE_LENGTH;
     old.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &old, &old);
+    PSMTXMultVec(parts->mat, &old, &old);
     MotionMove(obj, NULL);
     obj->partsWorldCalc();
     parts = obj->getPartsPtr(1);
     pos.x = 0.0f;
     pos.y = -ROPE_LENGTH;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     PSVECSubtract(&pos, &old, &move);
     if (wk->pl_ride) {
         PSVECAdd(&pPL->pos, &move, &pos);
@@ -313,7 +313,7 @@ static void Gondola_SatSet(cObjGondola* obj)
     dir.x = 0.0f;
     dir.y = 0.0f;
     dir.z = 1.0f;
-    PSMTXMultVecSR(parts->field_0x10, &dir, &dir);
+    PSMTXMultVecSR(parts->mat, &dir, &dir);
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(dir.x, dir.z);
     ang.z = 0.0f;
@@ -415,7 +415,7 @@ void cObjGondola::setRideEm(cEm* em)
                 v.x = -300.0f;
             }
             em->atari_info.off();
-            PSMTXMultVec(parts->field_0x10, &v, &v);
+            PSMTXMultVec(parts->mat, &v, &v);
             em->setPos(v);
             break;
         }
@@ -456,7 +456,7 @@ static void Gondola_EmMove(cObjGondola* obj, Vec* move)
     pos.x = 0.0f;
     pos.y = -ROPE_LENGTH;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     for (u32 i = 0; i < 5; i++) {
         if (wk->ride_em[i]) {
             PSVECAdd(&wk->ride_em[i]->pos, move, &wk->ride_em[i]->pos);
@@ -485,7 +485,7 @@ void cObjGondola::setRidePL()
         v.x = -500.0f;
         v.y = 0.0f;
         v.z = -800.0f;
-        PSMTXMultVec(pPL->field_0x10, &v, &v);
+        PSMTXMultVec(pPL->mat, &v, &v);
         pSUB->ang.y = 2.84f;
         pSUB->setPos(v);
         w->sub_ride = 1;

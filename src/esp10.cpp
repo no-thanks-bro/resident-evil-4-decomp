@@ -46,7 +46,7 @@ int cEsp10::SetFreeWork(cEspSeqTbl* tbl, u32*)
     tagVec* normal;
 
     if (parent != pEffParentWorld) {
-        ApplyMatrix(&parent->field_0x10);
+        ApplyMatrix(&parent->mat);
         parent = pEffParentWorld;
     }
     pos.y = getFloor_attr(&pos, &normal, 600.0f, 100000.0f, 0) + 65.0f + tbl->prm_vec[0].y;

@@ -157,17 +157,17 @@ static void solveLimb(cParts* p, cParts* mid, cParts* end)
         ang1 = acosf(cos1);
         ang2 = acosf(cos2);
     }
-    PSMTXMultVecSR(p->field_0x10, &p->ik.axis, &axis);
+    PSMTXMultVecSR(p->mat, &p->ik.axis, &axis);
     PSVECSubtract(&end->world, &p->world, &dir);
     SetOrientationZX(&dir, &axis, m);
     PSMTXConcat(m, p->ik.to_axes, m);
     PSMTXRotAxisRad(rot1, &p->ik.axis, -ang1);
-    PSMTXConcat(m, rot1, p->field_0x10);
-    TransMatrix(p->field_0x10, p->world);
+    PSMTXConcat(m, rot1, p->mat);
+    TransMatrix(p->mat, p->world);
     PSMTXRotAxisRad(rot2, &p->ik.axis, ang2);
-    PSMTXConcat(m, rot2, mid->field_0x10);
-    PSMTXMultVec(p->field_0x10, &mid->pos, &mid->world);
-    TransMatrix(mid->field_0x10, mid->world);
+    PSMTXConcat(m, rot2, mid->mat);
+    PSMTXMultVec(p->mat, &mid->pos, &mid->world);
+    TransMatrix(mid->mat, mid->world);
 }
 
 /* Puts a part so that the one behind it lies at pos. */
@@ -176,18 +176,18 @@ static void setEndByToe(Mtx parent, cParts* p, Vec* pos)
     Mtx inv;
     cParts* toe = p->next_parts;
 
-    PSMTXConcat(parent, p->field_0x50, p->field_0x10);
-    PSMTXMultVecSR(p->field_0x10, &toe->pos, &p->world);
+    PSMTXConcat(parent, p->local_mat, p->mat);
+    PSMTXMultVecSR(p->mat, &toe->pos, &p->world);
     PSVECSubtract(pos, &p->world, &p->world);
-    TransMatrix(p->field_0x10, p->world);
-    PSMTXInverse(p->parent->field_0x10, inv);
-    PSMTXConcat(inv, p->field_0x10, p->field_0x50);
+    TransMatrix(p->mat, p->world);
+    PSMTXInverse(p->parent->mat, inv);
+    PSMTXConcat(inv, p->mat, p->local_mat);
     p->field_0x114 |= PARTS_CALC;
-    TransMatrix(toe->field_0x50, toe->pos);
-    PSMTXConcat(toe->parent->field_0x10, toe->field_0x50, toe->field_0x10);
-    toe->world.x = toe->field_0x10[3][0];
-    toe->world.y = toe->field_0x10[3][1];
-    toe->world.z = toe->field_0x10[3][2];
+    TransMatrix(toe->local_mat, toe->pos);
+    PSMTXConcat(toe->parent->mat, toe->local_mat, toe->mat);
+    toe->world.x = toe->mat[3][0];
+    toe->world.y = toe->mat[3][1];
+    toe->world.z = toe->mat[3][2];
     toe->field_0x114 |= PARTS_CALC;
 }
 
@@ -212,7 +212,7 @@ void InverseKinematics(cEm* em, int)
         Vec pos;
         cParts* mid = p->next_parts;
         cParts* end = mid->next_parts;
-        PSMTXMultVec(em->field_0x10, &end->pos, &pos);
+        PSMTXMultVec(em->mat, &end->pos, &pos);
         if (em->field_0x156 == 0) {
             if (em->checkStatus(EM_STATUS_3)) {
                 no_floor = 1;
@@ -243,63 +243,63 @@ void InverseKinematics(cEm* em, int)
         }
         if (!(p->field_0x114 & IK_LONG)) {
             if (p->field_0x114 & IK_TOE) {
-                setEndByToe(em->field_0x10, end, &pos);
+                setEndByToe(em->mat, end, &pos);
             } else {
-                PSMTXConcat(em->field_0x10, end->field_0x50, end->field_0x10);
-                TransMatrix(end->field_0x10, pos);
-                end->world.x = end->field_0x10[3][0];
-                end->world.y = end->field_0x10[3][1];
-                end->world.z = end->field_0x10[3][2];
-                PSMTXInverse(end->parent->field_0x10, inv);
-                PSMTXConcat(inv, end->field_0x10, end->field_0x50);
+                PSMTXConcat(em->mat, end->local_mat, end->mat);
+                TransMatrix(end->mat, pos);
+                end->world.x = end->mat[3][0];
+                end->world.y = end->mat[3][1];
+                end->world.z = end->mat[3][2];
+                PSMTXInverse(end->parent->mat, inv);
+                PSMTXConcat(inv, end->mat, end->local_mat);
                 SetCalcFlag(end, motion);
             }
         } else {
             end = p->next_parts->next_parts->next_parts;
-            PSMTXConcat(em->field_0x10, end->field_0x50, end->field_0x10);
-            end->world.x = end->field_0x10[3][0];
-            end->world.y = end->field_0x10[3][1];
-            end->world.z = end->field_0x10[3][2];
-            PSMTXInverse(end->parent->field_0x10, inv);
-            PSMTXConcat(inv, end->field_0x10, end->field_0x50);
+            PSMTXConcat(em->mat, end->local_mat, end->mat);
+            end->world.x = end->mat[3][0];
+            end->world.y = end->mat[3][1];
+            end->world.z = end->mat[3][2];
+            PSMTXInverse(end->parent->mat, inv);
+            PSMTXConcat(inv, end->mat, end->local_mat);
             SetCalcFlag(end, motion);
         }
         if (!(p->field_0x114 & IK_LONG)) {
             solveLimb(p, mid, end);
-            PSMTXInverse(p->parent->field_0x10, inv);
-            PSMTXConcat(inv, p->field_0x10, p->field_0x50);
+            PSMTXInverse(p->parent->mat, inv);
+            PSMTXConcat(inv, p->mat, p->local_mat);
             SetCalcFlag(p, motion);
-            PSMTXInverse(mid->parent->field_0x10, inv);
-            PSMTXConcat(inv, mid->field_0x10, mid->field_0x50);
+            PSMTXInverse(mid->parent->mat, inv);
+            PSMTXConcat(inv, mid->mat, mid->local_mat);
             SetCalcFlag(mid, motion);
             if (p->field_0x114 & IK_TOE) {
                 Vec d;
                 d.x = mid->field_0x120[3][0] - end->field_0x120[3][0];
                 d.y = mid->field_0x120[3][1] - end->field_0x120[3][1];
                 d.z = mid->field_0x120[3][2] - end->field_0x120[3][2];
-                PSMTXMultVec(end->parent->field_0x10, &d, &d);
-                TransMatrix(end->field_0x10, d);
-                end->world.x = end->field_0x10[3][0];
-                end->world.y = end->field_0x10[3][1];
-                end->world.z = end->field_0x10[3][2];
-                PSMTXInverse(end->parent->field_0x10, inv);
-                PSMTXConcat(inv, end->field_0x10, end->field_0x50);
+                PSMTXMultVec(end->parent->mat, &d, &d);
+                TransMatrix(end->mat, d);
+                end->world.x = end->mat[3][0];
+                end->world.y = end->mat[3][1];
+                end->world.z = end->mat[3][2];
+                PSMTXInverse(end->parent->mat, inv);
+                PSMTXConcat(inv, end->mat, end->local_mat);
                 SetCalcFlag(end, motion);
-                end->pos.x = end->field_0x50[3][0];
-                end->pos.y = end->field_0x50[3][1];
-                end->pos.z = end->field_0x50[3][2];
+                end->pos.x = end->local_mat[3][0];
+                end->pos.y = end->local_mat[3][1];
+                end->pos.z = end->local_mat[3][2];
             } else {
-                PSMTXInverse(end->parent->field_0x10, inv);
-                PSMTXConcat(inv, end->field_0x10, end->field_0x50);
+                PSMTXInverse(end->parent->mat, inv);
+                PSMTXConcat(inv, end->mat, end->local_mat);
             }
             if (p->field_0x114 & IK_TOE) {
                 cParts* toe = end->next_parts;
-                RotMatrix(toe->field_0x50, toe->ang);
-                TransMatrix(toe->field_0x50, toe->pos);
-                PSMTXConcat(toe->parent->field_0x10, toe->field_0x50, toe->field_0x10);
-                toe->world.x = toe->field_0x10[3][0];
-                toe->world.y = toe->field_0x10[3][1];
-                toe->world.z = toe->field_0x10[3][2];
+                RotMatrix(toe->local_mat, toe->ang);
+                TransMatrix(toe->local_mat, toe->pos);
+                PSMTXConcat(toe->parent->mat, toe->local_mat, toe->mat);
+                toe->world.x = toe->mat[3][0];
+                toe->world.y = toe->mat[3][1];
+                toe->world.z = toe->mat[3][2];
                 SetCalcFlag(toe, motion);
             }
             if (p->field_0x114 & IK_TWIST) {
@@ -322,8 +322,8 @@ void InverseKinematics(cEm* em, int)
                     Vec front;
                     Mtx rot, rel, arm_inv;
 
-                    PSMTXInverse(arm->field_0x10, arm_inv);
-                    PSMTXConcat(arm_inv, hand->field_0x10, rel);
+                    PSMTXInverse(arm->mat, arm_inv);
+                    PSMTXConcat(arm_inv, hand->mat, rel);
                     x.x = rel[0][0];
                     x.y = rel[0][1];
                     x.z = rel[0][2];
@@ -347,24 +347,24 @@ void InverseKinematics(cEm* em, int)
                             hand->ik.twist = ang;
                         }
                     }
-                    x.x = arm->field_0x10[0][0];
-                    x.y = arm->field_0x10[0][1];
-                    x.z = arm->field_0x10[0][2];
-                    trans.x = arm->field_0x10[3][0];
-                    trans.y = arm->field_0x10[3][1];
-                    trans.z = arm->field_0x10[3][2];
+                    x.x = arm->mat[0][0];
+                    x.y = arm->mat[0][1];
+                    x.z = arm->mat[0][2];
+                    trans.x = arm->mat[3][0];
+                    trans.y = arm->mat[3][1];
+                    trans.z = arm->mat[3][2];
                     PSMTXRotAxisRad(rot, &x, ang * 0.5f);
-                    PSMTXConcat(rot, arm->field_0x10, arm->field_0x10);
-                    TransMatrix(arm->field_0x10, trans);
-                    x.x = p->field_0x10[0][0];
-                    x.y = p->field_0x10[0][1];
-                    x.z = p->field_0x10[0][2];
-                    trans.x = p->field_0x10[3][0];
-                    trans.y = p->field_0x10[3][1];
-                    trans.z = p->field_0x10[3][2];
+                    PSMTXConcat(rot, arm->mat, arm->mat);
+                    TransMatrix(arm->mat, trans);
+                    x.x = p->mat[0][0];
+                    x.y = p->mat[0][1];
+                    x.z = p->mat[0][2];
+                    trans.x = p->mat[3][0];
+                    trans.y = p->mat[3][1];
+                    trans.z = p->mat[3][2];
                     PSMTXRotAxisRad(rot, &x, ang * 0.25f);
-                    PSMTXConcat(rot, p->field_0x10, p->field_0x10);
-                    TransMatrix(p->field_0x10, trans);
+                    PSMTXConcat(rot, p->mat, p->mat);
+                    TransMatrix(p->mat, trans);
                     break;
                 }
                 case 1: {
@@ -375,8 +375,8 @@ void InverseKinematics(cEm* em, int)
                     Vec y;
                     Mtx rel, arm_inv;
 
-                    PSMTXInverse(arm->field_0x10, arm_inv);
-                    PSMTXConcat(arm_inv, hand->field_0x10, rel);
+                    PSMTXInverse(arm->mat, arm_inv);
+                    PSMTXConcat(arm_inv, hand->mat, rel);
                     Vec turn = { -PI / 2.0f, PI / 2.0f, 0.0f };
                     Mtx turn_mtx;
                     RotMatrix(turn_mtx, turn);
@@ -404,35 +404,35 @@ void InverseKinematics(cEm* em, int)
                             hand->ik.twist = ang;
                         }
                     }
-                    y.x = arm->field_0x10[1][0];
-                    y.y = arm->field_0x10[1][1];
-                    y.z = arm->field_0x10[1][2];
-                    trans.x = arm->field_0x10[3][0];
-                    trans.y = arm->field_0x10[3][1];
-                    trans.z = arm->field_0x10[3][2];
+                    y.x = arm->mat[1][0];
+                    y.y = arm->mat[1][1];
+                    y.z = arm->mat[1][2];
+                    trans.x = arm->mat[3][0];
+                    trans.y = arm->mat[3][1];
+                    trans.z = arm->mat[3][2];
                     PSMTXRotAxisRad(rot, &y, ang * 0.5f);
-                    PSMTXConcat(rot, arm->field_0x10, arm->field_0x10);
-                    TransMatrix(arm->field_0x10, trans);
-                    y.x = p->field_0x10[1][0];
-                    y.y = p->field_0x10[1][1];
-                    y.z = p->field_0x10[1][2];
-                    trans.x = p->field_0x10[3][0];
-                    trans.y = p->field_0x10[3][1];
-                    trans.z = p->field_0x10[3][2];
+                    PSMTXConcat(rot, arm->mat, arm->mat);
+                    TransMatrix(arm->mat, trans);
+                    y.x = p->mat[1][0];
+                    y.y = p->mat[1][1];
+                    y.z = p->mat[1][2];
+                    trans.x = p->mat[3][0];
+                    trans.y = p->mat[3][1];
+                    trans.z = p->mat[3][2];
                     PSMTXRotAxisRad(rot, &y, ang * 0.25f);
-                    PSMTXConcat(rot, p->field_0x10, p->field_0x10);
-                    TransMatrix(p->field_0x10, trans);
+                    PSMTXConcat(rot, p->mat, p->mat);
+                    TransMatrix(p->mat, trans);
                     break;
                 }
                 }
                 cParts* now = p;
                 for (i = 0; i < 3; i++) {
-                    PSMTXInverse(now->parent->field_0x10, inv);
-                    PSMTXConcat(inv, now->field_0x10, now->field_0x50);
+                    PSMTXInverse(now->parent->mat, inv);
+                    PSMTXConcat(inv, now->mat, now->local_mat);
                     if (i == 2) {
-                        now->pos.x = now->field_0x50[3][0];
-                        now->pos.y = now->field_0x50[3][1];
-                        now->pos.z = now->field_0x50[3][2];
+                        now->pos.x = now->local_mat[3][0];
+                        now->pos.y = now->local_mat[3][1];
+                        now->pos.z = now->local_mat[3][2];
                     }
                     SetCalcFlag(now, motion);
                     now = now->next_parts;
@@ -444,15 +444,15 @@ void InverseKinematics(cEm* em, int)
                 cParts* wrist = arm->next_parts;
                 cParts* hand = wrist->next_parts;
                 solveLimb(p, arm, hand);
-                PSMTXConcat(arm->field_0x10, wrist->field_0x50, wrist->field_0x10);
+                PSMTXConcat(arm->mat, wrist->local_mat, wrist->mat);
 
                 Vec x, z, trans, side;
                 Vec up = { 0.0f, 1.0f, 0.0f };
                 Vec front;
                 Mtx rot, rel, wrist_inv;
 
-                PSMTXInverse(wrist->field_0x10, wrist_inv);
-                PSMTXConcat(wrist_inv, hand->field_0x10, rel);
+                PSMTXInverse(wrist->mat, wrist_inv);
+                PSMTXConcat(wrist_inv, hand->mat, rel);
                 x.x = rel[0][0];
                 x.y = rel[0][1];
                 x.z = rel[0][2];
@@ -476,42 +476,42 @@ void InverseKinematics(cEm* em, int)
                         hand->ik.twist = ang;
                     }
                 }
-                x.x = wrist->field_0x10[0][0];
-                x.y = wrist->field_0x10[0][1];
-                x.z = wrist->field_0x10[0][2];
-                trans.x = wrist->field_0x10[3][0];
-                trans.y = wrist->field_0x10[3][1];
-                trans.z = wrist->field_0x10[3][2];
+                x.x = wrist->mat[0][0];
+                x.y = wrist->mat[0][1];
+                x.z = wrist->mat[0][2];
+                trans.x = wrist->mat[3][0];
+                trans.y = wrist->mat[3][1];
+                trans.z = wrist->mat[3][2];
                 PSMTXRotAxisRad(rot, &x, ang * 0.5f);
-                PSMTXConcat(rot, wrist->field_0x10, wrist->field_0x10);
-                TransMatrix(wrist->field_0x10, trans);
-                x.x = arm->field_0x10[0][0];
-                x.y = arm->field_0x10[0][1];
-                x.z = arm->field_0x10[0][2];
-                trans.x = arm->field_0x10[3][0];
-                trans.y = arm->field_0x10[3][1];
-                trans.z = arm->field_0x10[3][2];
+                PSMTXConcat(rot, wrist->mat, wrist->mat);
+                TransMatrix(wrist->mat, trans);
+                x.x = arm->mat[0][0];
+                x.y = arm->mat[0][1];
+                x.z = arm->mat[0][2];
+                trans.x = arm->mat[3][0];
+                trans.y = arm->mat[3][1];
+                trans.z = arm->mat[3][2];
                 PSMTXRotAxisRad(rot, &x, ang * 0.25f);
-                PSMTXConcat(rot, arm->field_0x10, arm->field_0x10);
-                TransMatrix(arm->field_0x10, trans);
-                x.x = p->field_0x10[0][0];
-                x.y = p->field_0x10[0][1];
-                x.z = p->field_0x10[0][2];
-                trans.x = p->field_0x10[3][0];
-                trans.y = p->field_0x10[3][1];
-                trans.z = p->field_0x10[3][2];
+                PSMTXConcat(rot, arm->mat, arm->mat);
+                TransMatrix(arm->mat, trans);
+                x.x = p->mat[0][0];
+                x.y = p->mat[0][1];
+                x.z = p->mat[0][2];
+                trans.x = p->mat[3][0];
+                trans.y = p->mat[3][1];
+                trans.z = p->mat[3][2];
                 PSMTXRotAxisRad(rot, &x, ang * 0.125f);
-                PSMTXConcat(rot, p->field_0x10, p->field_0x10);
-                TransMatrix(p->field_0x10, trans);
+                PSMTXConcat(rot, p->mat, p->mat);
+                TransMatrix(p->mat, trans);
 
                 cParts* now = p;
                 for (i = 0; i < 4; i++) {
-                    PSMTXInverse(now->parent->field_0x10, inv);
-                    PSMTXConcat(inv, now->field_0x10, now->field_0x50);
+                    PSMTXInverse(now->parent->mat, inv);
+                    PSMTXConcat(inv, now->mat, now->local_mat);
                     if (i == 3) {
-                        now->pos.x = now->field_0x50[3][0];
-                        now->pos.y = now->field_0x50[3][1];
-                        now->pos.z = now->field_0x50[3][2];
+                        now->pos.x = now->local_mat[3][0];
+                        now->pos.y = now->local_mat[3][1];
+                        now->pos.z = now->local_mat[3][2];
                     }
                     SetCalcFlag(now, motion);
                     now = now->next_parts;

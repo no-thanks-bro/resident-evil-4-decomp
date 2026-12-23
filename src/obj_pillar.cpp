@@ -144,7 +144,7 @@ static void Pillar_Break(cObjPillar* obj)
     if (wk->hit == 0) {
         Mtx inv;
         Vec v;
-        PSMTXInverse(obj->field_0x10, inv);
+        PSMTXInverse(obj->mat, inv);
         PSMTXMultVec(inv, &pPL->pos, &v);
         if (v.x > -2000.0f && v.x < 2000.0f && v.z > -1000.0f) {
             if (wk->button) {
@@ -194,7 +194,7 @@ static void Pillar_Throw(cObjPillar* obj)
         } else {
             wk->speed.y = d.y / len;
         }
-        PSMTXMultVecSR(obj->field_0x10, &wk->speed, &wk->speed);
+        PSMTXMultVecSR(obj->mat, &wk->speed, &wk->speed);
         MotionSetCore(obj, &obj->motion, wk->fly_motion, NULL, 0, 0x8005, 0);
         wk->button = Rnd() & 1;
         wk->hit = 0;
@@ -229,37 +229,37 @@ static void Pillar_Throw(cObjPillar* obj)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 0.0f;
-        PSMTXMultVec(obj->field_0x10, &v, &v);
+        PSMTXMultVec(obj->mat, &v, &v);
         Pillar_HitCk(obj, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 1000.0f;
-        PSMTXMultVec(obj->field_0x10, &v, &v);
+        PSMTXMultVec(obj->mat, &v, &v);
         Pillar_HitCk(obj, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 2000.0f;
-        PSMTXMultVec(obj->field_0x10, &v, &v);
+        PSMTXMultVec(obj->mat, &v, &v);
         Pillar_HitCk(obj, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 3000.0f;
-        PSMTXMultVec(obj->field_0x10, &v, &v);
+        PSMTXMultVec(obj->mat, &v, &v);
         Pillar_HitCk(obj, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = -1000.0f;
-        PSMTXMultVec(obj->field_0x10, &v, &v);
+        PSMTXMultVec(obj->mat, &v, &v);
         Pillar_HitCk(obj, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = -2000.0f;
-        PSMTXMultVec(obj->field_0x10, &v, &v);
+        PSMTXMultVec(obj->mat, &v, &v);
         Pillar_HitCk(obj, &v);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = -3000.0f;
-        PSMTXMultVec(obj->field_0x10, &v, &v);
+        PSMTXMultVec(obj->mat, &v, &v);
         Pillar_HitCk(obj, &v);
         break;
     }
@@ -528,8 +528,8 @@ static void Pillar_Camera()
     target.x = -244.0f;
     target.y = 809.0f;
     target.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&g->camera.target, &target, &Pillar_cam.target, 1.0f);
     PosToPos(&g->camera.pos, &pos, &Pillar_cam.pos, 1.0f);
     if (EatMgr.hitCheck(Pillar_cam.target, Pillar_cam.pos, &hit, NULL, 0x8000, 0)) {

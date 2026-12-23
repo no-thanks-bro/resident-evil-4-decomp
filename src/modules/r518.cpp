@@ -1031,9 +1031,9 @@ static void barrelFall()
         if (barrel->ang.z < RAD(120.0f)) {
             barrel->ang.z += RAD(4.0f);
         }
-        RotMatrix(barrel->field_0x10, barrel->ang);
-        TransMatrix(barrel->field_0x10, barrel->pos);
-        ScaleMatrix(barrel->field_0x10, barrel->sca);
+        RotMatrix(barrel->mat, barrel->ang);
+        TransMatrix(barrel->mat, barrel->pos);
+        ScaleMatrix(barrel->mat, barrel->sca);
         barrel->partsMatCalc();
         barrel->partsWorldCalc();
         if (RMF_CK(0)) {

@@ -441,3 +441,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   There a 64-bit value that is built in the block (`SCE_GS_SET_FRAME(..)` as an argument) took one place in the schedule; as a variable in front of the loop (`u64 frame = ..`, beside `zbuf` and `test`) all came right, also `model` that had `fp`.
   DMA tags: `DmaTag(qwc, pce, id, irq, addr, spr)` in `libdma.h` with all fields; exactly one `| 0` survives, only with `u32` fields and `spr` last. A float in a quadword: `*(u32*)&scale` decides its stack place.
   `poly++` behind `i++` in the code: both in the head of the `for`. `gcse.py` can be used backwards: from the order of three stack places to the possible sizes of the table and register numbers (InsertPacketThermo: only 255 and 265 with `i` declared at the top).
+- **Names of members**: `tools/members.py CLASS.field_0x10` shows every use of a member of that one class, `--rename` gives it a name everywhere. The members that have a name now stand in `process/member_names.txt`.
+  When a rebase or landing stops with a conflict because of renamed members (or the compiler says "no member named `field_0x..`"): `git rebase --abort`, then in the lane, on your own state,
+  `git show main:tools/members.py > tools/members.py; git show main:process/member_names.txt > scratch/names.txt; tools/dk.sh python3 tools/members.py --rename --done -f scratch/names.txt`, `git add -A; git commit --amend --no-edit`, and
+  land again: both sides then have the same lines. Parked files in `scratch/` are not seen: rename there by hand.

@@ -54,9 +54,9 @@ void ItemExamine::move()
             MtxRotAxisPosRad(mtx, axis, origin, PI / time);
             break;
         case 1:
-            axis.x = model->field_0x10[1][0];
-            axis.y = model->field_0x10[1][1];
-            axis.z = model->field_0x10[1][2];
+            axis.x = model->mat[1][0];
+            axis.y = model->mat[1][1];
+            axis.z = model->mat[1][2];
             PSMTXIdentity(mtx);
             MtxRotAxisPosRad(mtx, axis, origin, PI / time);
             break;
@@ -70,7 +70,7 @@ void ItemExamine::move()
             MtxRotAxisPosRad(mtx, axis, origin, PI / time);
         }
     }
-    PSMTXConcat(mtx, model->field_0x10, model->field_0x10);
+    PSMTXConcat(mtx, model->mat, model->mat);
     model->partsMatCalc();
     model->partsWorldCalc();
     if (mode == 2) {

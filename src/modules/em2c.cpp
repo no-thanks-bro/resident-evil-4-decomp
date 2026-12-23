@@ -1488,12 +1488,12 @@ static void Em2c_R1_01(cEm2c* em)
             return;
         }
     }
-    if (em->pl_dist < 1440000.0f && ABSF(em->field_0x10[3][1] - pPL->pos.y) < 500.0f && wk->field_0x3f4 > RAD(60.0f)
+    if (em->pl_dist < 1440000.0f && ABSF(em->mat[3][1] - pPL->pos.y) < 500.0f && wk->field_0x3f4 > RAD(60.0f)
         && wk->field_0x3f4 < RAD(110.0f)) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 1.0f;
-        PSMTXMultVecSR(em->field_0x10, &pos, &pos);
+        PSMTXMultVecSR(em->mat, &pos, &pos);
         em->ang.y = Vu0Atan2f(pos.x, pos.z);
         em->r_no[0] = 1;
         em->r_no[1] = 6;
@@ -1678,12 +1678,12 @@ static void Em2c_R1_02(cEm2c* em)
             return;
         }
     }
-    if (em->pl_dist < 1440000.0f && ABSF(em->field_0x10[3][1] - pPL->pos.y) < 500.0f && wk->field_0x3f4 > RAD(60.0f)
+    if (em->pl_dist < 1440000.0f && ABSF(em->mat[3][1] - pPL->pos.y) < 500.0f && wk->field_0x3f4 > RAD(60.0f)
         && wk->field_0x3f4 < RAD(110.0f)) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 1.0f;
-        PSMTXMultVecSR(em->field_0x10, &pos, &pos);
+        PSMTXMultVecSR(em->mat, &pos, &pos);
         em->ang.y = Vu0Atan2f(pos.x, pos.z);
         em->r_no[0] = 1;
         em->r_no[1] = 6;
@@ -1850,8 +1850,8 @@ static void Em2c_R1_05(cEm2c* em)
         to.x = 2000.0f;
         to.y = 500.0f;
         to.z = 0.0f;
-        PSMTXMultVec(em->field_0x10, &from, &from);
-        PSMTXMultVec(em->field_0x10, &to, &to);
+        PSMTXMultVec(em->mat, &from, &from);
+        PSMTXMultVec(em->mat, &to, &to);
         if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0x383830)) {
             side = 1;
         }
@@ -1861,8 +1861,8 @@ static void Em2c_R1_05(cEm2c* em)
         to.x = -2000.0f;
         to.y = 500.0f;
         to.z = 0.0f;
-        PSMTXMultVec(em->field_0x10, &from, &from);
-        PSMTXMultVec(em->field_0x10, &to, &to);
+        PSMTXMultVec(em->mat, &from, &from);
+        PSMTXMultVec(em->mat, &to, &to);
         if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0x383830)) {
             side = 0;
         }
@@ -2765,8 +2765,8 @@ static void Em2c_R1_10(cEm2c* em)
             Mtx rot;
             PSMTXRotRad(rot, 'x', PI);
             em->pos.y = hit.y;
-            TransMatrix(em->field_0x10, em->pos);
-            PSMTXConcat(em->field_0x10, rot, em->field_0x10);
+            TransMatrix(em->mat, em->pos);
+            PSMTXConcat(em->mat, rot, em->mat);
         }
         em->r_no[2]++;
     case 2:
@@ -2777,7 +2777,7 @@ static void Em2c_R1_10(cEm2c* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 123), NULL, 0, 5, 0);
         em->r_no[2]++;
     case 3:
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &pPL->pos, &pos);
         wk->flag |= 0x120;
         em->setStatus(EM_STATUS_3);
@@ -2833,8 +2833,8 @@ static void Em2c_R1_11(cEm2c* em)
             Mtx rot;
             PSMTXRotRad(rot, 'z', PI);
             em->pos.y = hit.y;
-            TransMatrix(em->field_0x10, em->pos);
-            PSMTXConcat(em->field_0x10, rot, em->field_0x10);
+            TransMatrix(em->mat, em->pos);
+            PSMTXConcat(em->mat, rot, em->mat);
         }
         em->r_no[2]++;
     case 2:
@@ -2845,7 +2845,7 @@ static void Em2c_R1_11(cEm2c* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 100), NULL, 0, 5, 0);
         em->r_no[2]++;
     case 3:
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &pPL->pos, &pos);
         wk->flag |= 0x120;
         em->setStatus(EM_STATUS_3);
@@ -2901,8 +2901,8 @@ static void Em2c_R1_12(cEm2c* em)
             Mtx rot;
             PSMTXRotRad(rot, 'z', PI);
             em->pos.y = hit.y;
-            TransMatrix(em->field_0x10, em->pos);
-            PSMTXConcat(em->field_0x10, rot, em->field_0x10);
+            TransMatrix(em->mat, em->pos);
+            PSMTXConcat(em->mat, rot, em->mat);
         }
         em->r_no[2]++;
     case 2:
@@ -2919,7 +2919,7 @@ static void Em2c_R1_12(cEm2c* em)
             em->field_0x188 = 0.0f;
             em->be_flag &= ~2;
         }
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &pPL->pos, &pos);
         wk->flag |= 0x120;
         em->setStatus(EM_STATUS_3);
@@ -3151,7 +3151,7 @@ static void Em2c_R1_15(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             em->field_0x188 = 1.0f;
             MotionSetCore(em, &em->motion, EmMotion(em, 123), NULL, 5, 1, 0);
@@ -3182,7 +3182,7 @@ static void Em2c_R1_15(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             wk->field_0x6a0.x = 0.0f;
             wk->field_0x6a0.y = 1.0f;
@@ -3333,7 +3333,7 @@ static void Em2c_R1_1B(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             if (wk->field_0x404 > RAD(120.0f)) {
                 em->r_no[0] = 1;
@@ -3579,7 +3579,7 @@ static void Em2c_R1_1C(cEm2c* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 96), NULL, 30, 5, 0);
         em->r_no[2]++;
     case 1:
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &pPL->pos, &pos);
         Em2cWallMove(em, 0.4f);
         MotionMove(em, NULL);
@@ -3626,7 +3626,7 @@ static void Em2c_R1_1D(cEm2c* em)
         wk->field_0x8 = (Rnd() & 3) + 8;
         em->r_no[2]++;
     case 1:
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         pos = pPL->pos;
         pos.y += 1800.0f;
         PSMTXMultVec(mat, &pos, &pos);
@@ -3634,12 +3634,12 @@ static void Em2c_R1_1D(cEm2c* em)
             wk->field_0x4--;
             ang = Muku2(0.0f, wk->field_0x14, RAD(5.625f));
             PSMTXRotRad(rot, 'y', ang);
-            PSMTXConcat(em->field_0x10, rot, em->field_0x10);
+            PSMTXConcat(em->mat, rot, em->mat);
             wk->field_0x14 -= ang;
         } else {
             ang = Muku2(0.0f, wk->field_0x4f8, RAD(5.625f));
             PSMTXRotRad(rot, 'y', ang);
-            PSMTXConcat(em->field_0x10, rot, em->field_0x10);
+            PSMTXConcat(em->mat, rot, em->mat);
             wk->field_0x4f8 -= ang;
         }
         Em2cWallMove(em, 0.4f);
@@ -3668,7 +3668,7 @@ static void Em2c_R1_1D(cEm2c* em)
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 1.0f;
-                PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+                PSMTXMultVecSR(em->mat, &dir, &dir);
                 em->ang.y = Vu0Atan2f(dir.x, dir.z);
                 em->r_no[0] = 1;
                 em->r_no[1] = 9;
@@ -3718,12 +3718,12 @@ static void Em2c_R1_1D(cEm2c* em)
             em->r_no[3] = 0;
             break;
         }
-        if (wk->field_0x6a0.y > 0.9f && em->pl_dist < 1440000.0f && ABSF(em->field_0x10[3][1] - pPL->pos.y) < 500.0f
+        if (wk->field_0x6a0.y > 0.9f && em->pl_dist < 1440000.0f && ABSF(em->mat[3][1] - pPL->pos.y) < 500.0f
             && wk->field_0x3f4 > RAD(60.0f) && wk->field_0x3f4 < RAD(110.0f)) {
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             em->r_no[0] = 1;
             em->r_no[1] = 6;
@@ -3749,7 +3749,7 @@ static void Em2c_R1_1E(cEm2c* em)
         dir.x = 0.0f;
         dir.y = 1.0f;
         dir.z = 0.0f;
-        PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+        PSMTXMultVecSR(em->mat, &dir, &dir);
         if (dir.y > -0.6f) {
             em->r_no[3] = 1;
             MotionSetCore(em, &em->motion, EmMotion(em, 129), EmMotion(em, 130), 10, 1, 0);
@@ -3827,7 +3827,7 @@ static void Em2c_R1_1F(cEm2c* em)
     case 1:
         MotionGetSpeed(em, &em->motion, 0, &speed, &ang_speed);
         RotMatrix(mat, ang_speed);
-        PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+        PSMTXConcat(em->mat, mat, em->mat);
         MotionAddSpeed(em, &em->motion, &speed, &ang_speed);
         Em2cWallMove(em, 0.4f);
         if (MotionMove(em, NULL)) {
@@ -3856,7 +3856,7 @@ static void Em2c_R1_20(cEm2c* em)
             wk->field_0x640.x = 0.0f;
             wk->field_0x640.y = 80.0f;
             wk->field_0x640.z = 80.0f;
-            PSMTXMultVecSR(em->field_0x10, &wk->field_0x640, &wk->field_0x640);
+            PSMTXMultVecSR(em->mat, &wk->field_0x640, &wk->field_0x640);
         } else {
             PSVECScale(&wk->field_0x6a0, &wk->field_0x640, 150.0f);
         }
@@ -3885,7 +3885,7 @@ static void Em2c_R1_20(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 123), NULL, 5, 1, 0);
             MotionMove(em, NULL);
@@ -3912,7 +3912,7 @@ static void Em2c_R1_20(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 123), NULL, 5, 1, 0);
             MotionMove(em, NULL);
@@ -3937,7 +3937,7 @@ static void Em2c_R1_20(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 123), NULL, 5, 1, 0);
             MotionMove(em, NULL);
@@ -4191,7 +4191,7 @@ static void Em2c_R1_23(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             wk->field_0x6a0.x = 0.0f;
             wk->field_0x6a0.y = 1.0f;
@@ -4224,7 +4224,7 @@ static void Em2c_R1_23(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             wk->field_0x6a0.x = 0.0f;
             wk->field_0x6a0.y = 1.0f;
@@ -4622,14 +4622,14 @@ static void Em2c_R1_Dm_02(cEm2c* em)
         pos.x = 0.0f;
         pos.y = -1028.32f;
         pos.z = 0.0f;
-        PSMTXMultVec(em->field_0x10, &pos, &em->pos);
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        PSMTXMultVec(em->mat, &pos, &em->pos);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         wk->field_0x640.x = 0.0f;
         wk->field_0x640.y = 0.0f;
         wk->field_0x640.z = -100.0f;
-        PSMTXMultVecSR(em->field_0x10, &wk->field_0x640, &wk->field_0x640);
+        PSMTXMultVecSR(em->mat, &wk->field_0x640, &wk->field_0x640);
         MotionSetCore(em, &em->motion, EmMotion(em, 103), NULL, 0, 5, 0);
         SndStop(wk->field_0x81c, 0);
         wk->field_0x820 = 2;
@@ -4650,7 +4650,7 @@ static void Em2c_R1_Dm_02(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 105), EmMotion(em, 106), 5, 1, 0);
             MotionMove(em, NULL);
@@ -4677,7 +4677,7 @@ static void Em2c_R1_Dm_02(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 105), EmMotion(em, 106), 5, 1, 0);
             MotionMove(em, NULL);
@@ -4723,9 +4723,9 @@ static void Em2c_R1_Dm_03(cEm2c* em)
         PSVECScale(&wk->field_0x6a0, &wk->field_0x640, 100.0f);
         PSVECScale(&wk->field_0x6a0, &dir, 700.0f);
         PSVECAdd(&em->pos, &dir, &em->pos);
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         PSMTXRotRad(mat, 'x', PI);
-        PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+        PSMTXConcat(em->mat, mat, em->mat);
         MotionSetCore(em, &em->motion, EmMotion(em, 104), NULL, 0, 5, 0);
         SndStop(wk->field_0x81c, 0);
         wk->field_0x820 = 2;
@@ -4746,7 +4746,7 @@ static void Em2c_R1_Dm_03(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 105), EmMotion(em, 106), 5, 1, 0);
             MotionMove(em, NULL);
@@ -4972,7 +4972,7 @@ static void Em2c_R1_Dm_06(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 105), EmMotion(em, 106), 5, 1, 0);
             MotionMove(em, NULL);
@@ -5049,14 +5049,14 @@ static void Em2cPlKick(cPlayer* pl)
                 pos.x = 0.0f;
                 pos.y = 1500.0f;
                 pos.z = 300.0f;
-                PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+                PSMTXMultVec(pPL->mat, &pos, &pos);
                 if (PlWepHitCheck3(&pos, 0x14, 1200.0f, 10)) {
                     SndCall(1, 0xF, &pl->pos, 0, 0, pl);
                 }
                 pos.x = 0.0f;
                 pos.y = 1000.0f;
                 pos.z = 300.0f;
-                PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+                PSMTXMultVec(pPL->mat, &pos, &pos);
                 if (PlWepHitCheck3(&pos, 0x14, 1200.0f, 10)) {
                     SndCall(1, 0xF, &pl->pos, 0, 0, pl);
                 }
@@ -5323,9 +5323,9 @@ static void Em2c_R1_Die_04(cEm2c* em)
         PSVECScale(&wk->field_0x6a0, &wk->field_0x640, 100.0f);
         PSVECScale(&wk->field_0x6a0, &dir, 700.0f);
         PSVECAdd(&em->pos, &dir, &em->pos);
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         PSMTXRotRad(mat, 'x', PI);
-        PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+        PSMTXConcat(em->mat, mat, em->mat);
         MotionSetCore(em, &em->motion, EmMotion(em, 104), NULL, 0, 5, 0);
         wk->flag |= 0x4000;
         EffectEspDelete(0, wk->field_0x827, em, NULL);
@@ -5343,7 +5343,7 @@ static void Em2c_R1_Die_04(cEm2c* em)
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = 1.0f;
-            PSMTXMultVecSR(em->field_0x10, &dir, &dir);
+            PSMTXMultVecSR(em->mat, &dir, &dir);
             em->ang.y = Vu0Atan2f(dir.x, dir.z);
             MotionSetCore(em, &em->motion, EmMotion(em, 105), EmMotion(em, 106), 5, 1, 0);
             MotionMove(em, NULL);
@@ -5446,7 +5446,7 @@ static int Em2cAtkHitCk(cEm2c* em, u32 type, u32 no)
     }
     atk = &Em2c_atk[type];
     parts = em->getPartsPtr(no);
-    hit = EmAtkHitCk(atk, &parts->world, &parts->field_0xa0, 0);
+    hit = EmAtkHitCk(atk, &parts->world, &parts->old_world, 0);
     if (hit) {
     if (hit & 1) {
         switch (type) {
@@ -5570,10 +5570,10 @@ static void Em2cScaleMove(cEm2c* em)
     sca.z = 1.0f;
     ScaleMatrix(mat, sca);
     for (parts = em->parts; parts; parts = parts->next_parts) {
-        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
-        parts->field_0x10[3][0] = parts->world.x;
-        parts->field_0x10[3][1] = parts->world.y;
-        parts->field_0x10[3][2] = parts->world.z;
+        PSMTXConcat(mat, parts->mat, parts->mat);
+        parts->mat[3][0] = parts->world.x;
+        parts->mat[3][1] = parts->world.y;
+        parts->mat[3][2] = parts->world.z;
     }
 }
 
@@ -5627,7 +5627,7 @@ static bool Em2cAimedCk(cEm2c* em)
         return true;
     }
     parts = pPL->getPartsPtr(10);
-    PSMTXInverse(parts->field_0x10, mat);
+    PSMTXInverse(parts->mat, mat);
     parts = em->getPartsPtr(0);
     PSMTXMultVec(mat, &parts->world, &pos);
     if (pos.x > 0.0f) {
@@ -5665,7 +5665,7 @@ static bool Em2cWallMove(cEm2c* em, float rate)
     float dot;
     float rad;
 
-    PSMTXCopy(em->field_0x10, mat);
+    PSMTXCopy(em->mat, mat);
     TransMatrix(mat, em->pos);
     from.x = 0.0f;
     from.y = 700.0f;
@@ -5734,7 +5734,7 @@ static bool Em2cWallMove(cEm2c* em, float rate)
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    PSMTXMultVecSR(em->field_0x10, &up, &up);
+    PSMTXMultVecSR(em->mat, &up, &up);
     VECNormalize(&up, &up);
     dot = PSVECDotProduct(&up, &wk->field_0x6a0);
     if (dot == -1.0f || dot == 1.0f) {
@@ -5747,17 +5747,17 @@ static bool Em2cWallMove(cEm2c* em, float rate)
     rad = acosf(dot);
     if (rad > 0.001f) {
         PSMTXRotAxisRad(mat, &axis, rad * rate);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     from.x = 0.0f;
     from.y = 600.0f;
     from.z = 0.0f;
     to.x = 0.0f;
     to.y = -600.0f;
     to.z = 0.0f;
-    PSMTXMultVec(em->field_0x10, &from, &from);
-    PSMTXMultVec(em->field_0x10, &to, &to);
+    PSMTXMultVec(em->mat, &from, &from);
+    PSMTXMultVec(em->mat, &to, &to);
     if (SatMgr.hitCheck(from, to, &hit, &norm, 0, 0x383830)) {
     em->pos = hit;
     rad = acosf(PSVECDotProduct(&norm, &wk->field_0x6a0));
@@ -5765,9 +5765,9 @@ static bool Em2cWallMove(cEm2c* em, float rate)
     axis.x = 0.0f;
     axis.y = rad * 700.0f;
     axis.z = 0.0f;
-    PSMTXMultVecSR(em->field_0x10, &axis, &axis);
+    PSMTXMultVecSR(em->mat, &axis, &axis);
     PSVECAdd(&em->pos, &axis, &em->pos);
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     return true;
     }
     return false;
@@ -5789,7 +5789,7 @@ static void Em2cFloorMove(cEm2c* em)
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    PSMTXMultVecSR(em->field_0x10, &up, &up);
+    PSMTXMultVecSR(em->mat, &up, &up);
     VECNormalize(&up, &up);
     dot = PSVECDotProduct(&up, &wk->field_0x6a0);
     if (dot == -1.0f || dot == 1.0f) {
@@ -5802,9 +5802,9 @@ static void Em2cFloorMove(cEm2c* em)
     rad = acosf(dot);
     if (rad > 0.001f) {
         PSMTXRotAxisRad(mat, &axis, rad * 0.2f);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
 }
 
 static void Em2cPlHeadBreak()
@@ -5834,8 +5834,8 @@ static void Em2cPlHeadBreak()
     ang = pPL->ang;
     ang.y += PI;
     ang.y = LIMIT_ANGLE(ang.y);
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
-    PSMTXMultVecSR(pPL->field_0x10, &speed, &speed);
+    PSMTXMultVec(parts->mat, &pos, &pos);
+    PSMTXMultVecSR(pPL->mat, &speed, &speed);
     if (pG->field_0x7eea == 2) {
         model = DataAdr(pG->field_0x58, 13);
     } else if (pG->field_0x7eed == 2 && pG->field_0x7eea == 0) {
@@ -5856,7 +5856,7 @@ static float Em2cGetAngle(cEm2c* em, Vec* pos)
     Mtx mat;
     Vec v;
 
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     PSMTXMultVec(mat, pos, &v);
     return Vu0Atan2f(v.x, v.z);
 }
@@ -5872,8 +5872,8 @@ static bool Em2cThrowLineCk(cEm2c* em)
     to.x = 0.0f;
     to.y = -1000.0f;
     to.z = 500.0f;
-    PSMTXMultVec(em->field_0x10, &from, &from);
-    PSMTXMultVec(em->field_0x10, &to, &to);
+    PSMTXMultVec(em->mat, &from, &from);
+    PSMTXMultVec(em->mat, &to, &to);
     if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0x383830)) {
         return false;
     }
@@ -5883,8 +5883,8 @@ static bool Em2cThrowLineCk(cEm2c* em)
     to.x = 0.0f;
     to.y = -500.0f;
     to.z = -1000.0f;
-    PSMTXMultVec(em->field_0x10, &from, &from);
-    PSMTXMultVec(em->field_0x10, &to, &to);
+    PSMTXMultVec(em->mat, &from, &from);
+    PSMTXMultVec(em->mat, &to, &to);
     if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0x383830)) {
         return false;
     }
@@ -6094,10 +6094,10 @@ static void Em2cClothMove(cEm2c* em)
     PenClothMove2(em, &wk->cloth);
     for (u32 i = 75; i < 77; i++) {
         cParts* parts = em->getPartsPtr(i);
-        PSMTXConcat(parts->parent->field_0x10, parts->field_0x50, parts->field_0x10);
-        parts->world.x = parts->field_0x10[3][0];
-        parts->world.y = parts->field_0x10[3][1];
-        parts->world.z = parts->field_0x10[3][2];
+        PSMTXConcat(parts->parent->mat, parts->local_mat, parts->mat);
+        parts->world.x = parts->mat[3][0];
+        parts->world.y = parts->mat[3][1];
+        parts->world.z = parts->mat[3][2];
     }
     em->be_flag &= ~0xC00000;
     em->be_flag &= ~0x200000;
@@ -6258,7 +6258,7 @@ static void Em2cNeckMove(cEm2c* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (wk->flag & 0x80) {
         float ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(60.0f));
         wk->field_0x6d0 = wk->field_0x6d0 * 0.9f + ang * 0.1f;
@@ -6398,8 +6398,8 @@ static void Em2cPlAvoid2(cPlayer* pl)
         to.x = 2000.0f;
         to.y = 500.0f;
         to.z = 1000.0f;
-        PSMTXMultVec(pl->field_0x10, &from, &from);
-        PSMTXMultVec(pl->field_0x10, &to, &to);
+        PSMTXMultVec(pl->mat, &from, &from);
+        PSMTXMultVec(pl->mat, &to, &to);
         if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
             wall |= 1;
         }
@@ -6409,8 +6409,8 @@ static void Em2cPlAvoid2(cPlayer* pl)
         to.x = -2000.0f;
         to.y = 500.0f;
         to.z = 1000.0f;
-        PSMTXMultVec(pl->field_0x10, &from, &from);
-        PSMTXMultVec(pl->field_0x10, &to, &to);
+        PSMTXMultVec(pl->mat, &from, &from);
+        PSMTXMultVec(pl->mat, &to, &to);
         if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
             wall |= 2;
         }
@@ -6499,8 +6499,8 @@ static void Em2cPlActCamera(cEm2c* em)
     pos.x = -244.0f;
     pos.y = 809.0f;
     pos.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
     PosToPos(&cam->target, &pos, &wk->camera.target, 1.0f);
     PosToPos(&cam->pos, &target, &wk->camera.pos, 1.0f);
     if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {

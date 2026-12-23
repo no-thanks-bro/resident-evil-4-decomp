@@ -372,11 +372,11 @@ void cObjWep::getMarkerPos(tagVec& start, tagVec& target)
         }
         cParts* p = getPartsPtr(no);
         Vec v;
-        PSMTXMultVec(p->field_0x10, &marker[pG->field_0x7ee2].pos, (Vec*)&start);
+        PSMTXMultVec(p->mat, &marker[pG->field_0x7ee2].pos, (Vec*)&start);
         v.x = pG->field_0x7ee2 == 0x1C ? 50000.0f : -50000.0f;
         v.y = 0.0f;
         v.z = 0.0f;
-        PSMTXMultVecSR(p->field_0x10, &v, &v);
+        PSMTXMultVecSR(p->mat, &v, &v);
         PSVECAdd(&v, (Vec*)&start, (Vec*)&target);
     }
 }

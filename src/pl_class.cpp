@@ -309,7 +309,7 @@ static int wallCheck(cPlayer* pl)
     Vec left_end;
     int attr;
 
-    PSMTXMultVec(pl->field_0x10, &end, &end);
+    PSMTXMultVec(pl->mat, &end, &end);
     if (!SatMgr.hitCheck(start, end, NULL, &norm, 0, 0)) {
         return 0;
     }
@@ -564,20 +564,20 @@ static int jumpCheck(cPlayer* pl)
         start.x = 300.0f;
         start.y = 400.0f;
         start.z = 0.0f;
-        PSMTXMultVec(pl->field_0x10, &start, &start);
+        PSMTXMultVec(pl->mat, &start, &start);
         end.x = 300.0f;
         end.y = 400.0f;
         end.z = 600.0f;
-        PSMTXMultVec(pl->field_0x10, &end, &end);
+        PSMTXMultVec(pl->mat, &end, &end);
         attr = SatMgr.hitCheck(start, end, &cross, &norm, 0, 0);
         start.x = -300.0f;
         start.y = 400.0f;
         start.z = 0.0f;
-        PSMTXMultVec(pl->field_0x10, &start, &start);
+        PSMTXMultVec(pl->mat, &start, &start);
         end.x = -300.0f;
         end.y = 400.0f;
         end.z = 600.0f;
-        PSMTXMultVec(pl->field_0x10, &end, &end);
+        PSMTXMultVec(pl->mat, &end, &end);
         attr &= SatMgr.hitCheck(start, end, &cross, &norm, 0, 0);
         if (attr & 0x80000) {
             pl->field_0x910.x = -norm.x;
@@ -1508,7 +1508,7 @@ void cPlayer::dontFireCheck()
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 800.0f;
-        PSMTXMultVec(parts->field_0x10, &pos, &pos);
+        PSMTXMultVec(parts->mat, &pos, &pos);
         attr = EatMgr.hitCheck2(parts->world, pos, NULL, NULL, 0, 0);
         if (attr) {
             info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));

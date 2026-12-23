@@ -1418,17 +1418,17 @@ void at_pos_calc(cModel* model, tagVec& move)
         PSVECAdd(&model->pos, (Vec*)&move, &model->pos);
         for (; p; p = p->next_parts) {
             PSVECAdd(&p->world, (Vec*)&move, &p->world);
-            p->field_0x10[3][0] += move.x;
-            p->field_0x10[3][1] += move.y;
-            p->field_0x10[3][2] += move.z;
+            p->mat[3][0] += move.x;
+            p->mat[3][1] += move.y;
+            p->mat[3][2] += move.z;
         }
-        model->field_0x10[3][0] = model->pos.x;
-        model->field_0x10[3][1] = model->pos.y;
-        model->field_0x10[3][2] = model->pos.z;
+        model->mat[3][0] = model->pos.x;
+        model->mat[3][1] = model->pos.y;
+        model->mat[3][2] = model->pos.z;
         model->motion.field_0x70 = model->pos;
     } else {
-        model->field_0x10[3][0] = model->pos.x;
-        model->field_0x10[3][1] = model->pos.y;
-        model->field_0x10[3][2] = model->pos.z;
+        model->mat[3][0] = model->pos.x;
+        model->mat[3][1] = model->pos.y;
+        model->mat[3][2] = model->pos.z;
     }
 }

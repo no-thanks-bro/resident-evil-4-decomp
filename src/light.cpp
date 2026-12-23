@@ -515,13 +515,13 @@ static bool check_capsule(cModel* model, cLight* light)
         return true;
     }
     PSVECScale(&up, &end, -info->size.y);
-    PSMTXMultVecSR(coord->field_0x10, &end, &end);
+    PSMTXMultVecSR(coord->mat, &end, &end);
     PSVECAdd(&center, &end, &end);
     if (GetDistance3(&end, &pos) < info->size.x + range) {
         return true;
     }
     PSVECScale(&up, &end, info->size.y);
-    PSMTXMultVecSR(coord->field_0x10, &end, &end);
+    PSMTXMultVecSR(coord->mat, &end, &end);
     PSVECAdd(&center, &end, &end);
     if (GetDistance3(&end, &pos) < info->size.x + range) {
         return true;
@@ -956,7 +956,7 @@ int cLight::calcPos(tagVec* src, tagVec* dst)
     case 4: {
         cParts* parts = getCoord();
         if (parts != NULL) {
-            PSMTXMultVec(parts->field_0x10, (Vec*)src, (Vec*)dst);
+            PSMTXMultVec(parts->mat, (Vec*)src, (Vec*)dst);
         } else if (!(field_0x30 == 1 && parent_id == 3)) {
             setTrans(0);
         }
@@ -970,7 +970,7 @@ int cLight::calcPos(tagVec* src, tagVec* dst)
             break;
         }
         if (em != NULL && em->isAlive() && no < em->parts_num) {
-            PSMTXMultVec(em->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+            PSMTXMultVec(em->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
         }
         break;
     }
@@ -1000,7 +1000,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
             *(Vec*)dst = *(Vec*)src;
             return 0;
         }
-        PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+        PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
         break;
     }
     case 2: {
@@ -1008,7 +1008,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
         no = parent >> 16;
         model = SmdGetGroupObjPtr((u16)parent);
         if (model->isAlive() && no < model->parts_num) {
-            PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+            PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
             if (dst->x == 0.0f && dst->y == 0.0f && dst->z == 0.0f) {
                 dst->x = 0.001f;
             }
@@ -1023,7 +1023,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
             break;
         }
         if ((model->be_flag & 0x1) && no < model->parts_num) {
-            PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+            PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
         }
         break;
     }
@@ -1031,7 +1031,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
         u32 parent = parent_no;
         no = parent >> 16;
         model = ObjMgr.at((u16)parent);
-        PSMTXMultVecSR(model->getPartsPtr(no)->field_0x10, (Vec*)src, (Vec*)dst);
+        PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
         break;
     }
     }

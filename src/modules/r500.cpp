@@ -452,7 +452,7 @@ static void atBell()
     }
     pWork->bell = 1;
     pPL->cCoord::matUpdate();
-    CamCtrl.qfps.setPlayerLocation(pPL->field_0x10, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
     CamCtrl.roomInit();
     SceEventEnd(0);
     SceExec(20, (void*)breakInEndTask, NULL, 0, (SCE_PRIORITY)2, NULL);

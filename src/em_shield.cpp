@@ -169,7 +169,7 @@ static void checkDamage(cEmShield* em)
             if (wk->break_num < 4) {
                 parts = em->getPartsPtr(yarare->field_0x2e - 1);
                 pos = parts->world;
-                Matrix2AxisAngle(parts->field_0x10, ang);
+                Matrix2AxisAngle(parts->mat, ang);
                 if (yarare->field_0x2e == 5) {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
                 } else {
@@ -185,7 +185,7 @@ static void checkDamage(cEmShield* em)
             } else {
                 parts = em->getPartsPtr(0);
                 pos = parts->world;
-                Matrix2AxisAngle(parts->field_0x10, ang);
+                Matrix2AxisAngle(parts->mat, ang);
                 EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
                 if (wk->parent) {
                     SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
@@ -213,7 +213,7 @@ static void checkDamage(cEmShield* em)
             if (wk->break_num >= 4) {
                 parts = em->getPartsPtr(0);
                 pos = parts->world;
-                Matrix2AxisAngle(parts->field_0x10, ang);
+                Matrix2AxisAngle(parts->mat, ang);
                 EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
                 if (wk->parent) {
                     SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
@@ -226,7 +226,7 @@ static void checkDamage(cEmShield* em)
             } else {
                 cParts* parts = em->getPartsPtr(yarare->field_0x2e - 1);
                 pos = parts->world;
-                Matrix2AxisAngle(parts->field_0x10, ang);
+                Matrix2AxisAngle(parts->mat, ang);
                 if (yarare->field_0x2e == 5) {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
                 } else {
@@ -253,7 +253,7 @@ static void checkDamage(cEmShield* em)
     case 0x2D:
         parts = em->getPartsPtr(0);
         pos = parts->world;
-        Matrix2AxisAngle(parts->field_0x10, ang);
+        Matrix2AxisAngle(parts->mat, ang);
         EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
         em->hp = 0;
         em->r_no[0] = 1;
@@ -273,7 +273,7 @@ static void checkDamage(cEmShield* em)
         if (wk->break_num >= 4 || yarare->field_0x30 < 12250000.0f) {
             parts = em->getPartsPtr(0);
             pos = parts->world;
-            Matrix2AxisAngle(parts->field_0x10, ang);
+            Matrix2AxisAngle(parts->mat, ang);
             EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
             em->hp = 0;
             em->r_no[0] = 1;
@@ -286,7 +286,7 @@ static void checkDamage(cEmShield* em)
         } else if (yarare->field_0x2e != 0) {
             cParts* parts = em->getPartsPtr(yarare->field_0x2e - 1);
             pos = parts->world;
-            Matrix2AxisAngle(parts->field_0x10, ang);
+            Matrix2AxisAngle(parts->mat, ang);
             if (yarare->field_0x2e == 5) {
                 EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
             } else {
@@ -335,7 +335,7 @@ void cEmShield::move()
         p->est_timer--;
         if (p->est_timer == 0) {
             Vec est_pos;
-            PSMTXMultVec(em->getPartsPtr(p->est_parts)->field_0x10, &p->est_pos, &est_pos);
+            PSMTXMultVec(em->getPartsPtr(p->est_parts)->mat, &p->est_pos, &est_pos);
             EstSet(NULL, 0xFFFFFFFF, &est_pos, NULL, p->est_id, p->est_no, 0, 0, NULL, NULL);
             p->est_timer = p->est_time;
         }
@@ -363,9 +363,9 @@ static void r1_stand(cEmShield* em)
     if (em->motion.data) {
         MotionMove(em, NULL);
     } else {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
     }
     em->partsWorldCalc();
@@ -405,9 +405,9 @@ static void r1_ground(cEmShield* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -438,15 +438,15 @@ static void r1_parent(cEmShield* em)
     cEm* parent = wk->parent;
     Mtx mat;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     if (parent && parent->parts) {
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, em->field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, em->mat, mat);
         if (!(em->wk.flag & 1)) {
             MtxNormalize(mat)
         }
-        PSMTXCopy(mat, em->field_0x10);
+        PSMTXCopy(mat, em->mat);
     }
     if (em->motion.data) {
         em->motion.state |= 0x40000000;
@@ -493,7 +493,7 @@ static void r1_fall(cEmShield* em)
     }
     for (i = 0; i < 3; i++) {
         p = &point[i];
-        PSMTXMultVec(em->field_0x10, &base[i], &p->pos);
+        PSMTXMultVec(em->mat, &base[i], &p->pos);
         p->old_pos = p->pos;
     }
     for (i = 0; i < 3; i++) {
@@ -580,28 +580,28 @@ static void r1_fall(cEmShield* em)
     VECNormalize(&x, &x);
     VECNormalize(&y, &y);
     VECNormalize(&z, &z);
-    em->field_0x10[0][0] = x.x;
-    em->field_0x10[0][1] = x.y;
-    em->field_0x10[0][2] = x.z;
-    em->field_0x10[1][0] = y.x;
-    em->field_0x10[1][1] = y.y;
-    em->field_0x10[1][2] = y.z;
-    em->field_0x10[2][0] = z.x;
-    em->field_0x10[2][1] = z.y;
-    em->field_0x10[2][2] = z.z;
+    em->mat[0][0] = x.x;
+    em->mat[0][1] = x.y;
+    em->mat[0][2] = x.z;
+    em->mat[1][0] = y.x;
+    em->mat[1][1] = y.y;
+    em->mat[1][2] = y.z;
+    em->mat[2][0] = z.x;
+    em->mat[2][1] = z.y;
+    em->mat[2][2] = z.z;
     PSVECScale(&base[0], &d, -1.0f);
-    TransMatrix(em->field_0x10, point[0].pos);
-    PSMTXMultVec(em->field_0x10, &d, &d);
-    TransMatrix(em->field_0x10, d);
+    TransMatrix(em->mat, point[0].pos);
+    PSMTXMultVec(em->mat, &d, &d);
+    TransMatrix(em->mat, d);
     em->pos = d;
     length = point[0].speed.x * point[0].speed.x + point[0].speed.y * point[0].speed.y + point[0].speed.z * point[0].speed.z +
              point[1].speed.x * point[1].speed.x + point[1].speed.y * point[1].speed.y + point[1].speed.z * point[1].speed.z +
              point[2].speed.x * point[2].speed.x + point[2].speed.y * point[2].speed.y + point[2].speed.z * point[2].speed.z;
     if (length < 25.0f) {
-        em->pos.x = em->field_0x10[3][0];
-        em->pos.y = em->field_0x10[3][1];
-        em->pos.z = em->field_0x10[3][2];
-        Matrix2AxisAngle(em->field_0x10, em->ang);
+        em->pos.x = em->mat[3][0];
+        em->pos.y = em->mat[3][1];
+        em->pos.z = em->mat[3][2];
+        Matrix2AxisAngle(em->mat, em->ang);
         em->setRno(1, 1, 0, 0);
     }
     em->partsWorldCalc();
@@ -675,10 +675,10 @@ void cEmShield::setFall(tagVec* speed, float gravity)
     p->parent = NULL;
     hp = 0;
     p->gravity = gravity;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    Matrix2AxisAngle(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    Matrix2AxisAngle(this->mat, ang);
     r_no[0] = 1;
     r_no[1] = 4;
     r_no[2] = 0;

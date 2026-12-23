@@ -597,7 +597,7 @@ static void ashleyHandle(cSubChar* sub)
             pWork->handle->motionSet(DataAdr(pG->room_data, 42), 3, 0, 5, DataAdr(pG->room_data, 43));
             pWork->handle->setNoSuspend(0);
             Vec pos = { 427.81f, 0.0f, 563.42f };
-            PSMTXMultVec(pWork->handle->field_0x10, &pos, &pos);
+            PSMTXMultVec(pWork->handle->mat, &pos, &pos);
             pos.y = sub->pos.y;
             sub->ang.y = pWork->handle->ang.y - PI / 2.0f;
             setPosAng(sub, pos, sub->ang);

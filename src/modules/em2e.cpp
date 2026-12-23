@@ -229,9 +229,9 @@ static void Em2e_R1_00(cEm2e* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -250,7 +250,7 @@ static void Em2e_R1_01(cEm2e* em)
         speed.x = 0.0f;
         speed.y = 0.0f;
         speed.z = 10.0f;
-        PSMTXMultVecSR(em->field_0x10, &speed, &speed);
+        PSMTXMultVecSR(em->mat, &speed, &speed);
         PSVECAdd(&em->pos, &speed, &em->pos);
         Em2eWingMove(em);
         if (wk->timer) {
@@ -271,9 +271,9 @@ static void Em2e_R1_01(cEm2e* em)
         break;
     }
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -311,9 +311,9 @@ static void Em2e_R1_02(cEm2e* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -358,7 +358,7 @@ static void Em2e_R1_04(cEm2e* em)
         speed.x = 0.0f;
         speed.y = 0.0f;
         speed.z = 10.0f;
-        PSMTXMultVecSR(em->field_0x10, &speed, &speed);
+        PSMTXMultVecSR(em->mat, &speed, &speed);
         PSVECAdd(&em->pos, &speed, &em->pos);
         Em2eWingMove(em);
         if (wk->timer) {
@@ -398,8 +398,8 @@ static void Em2e_R1_05(cEm2e* em)
         Mtx rot;
 
         PSMTXRotRad(rot, 'y', wk->turn ? RAD(2.8125f) : -RAD(2.8125f));
-        PSMTXConcat(em->field_0x10, rot, em->field_0x10);
-        TransMatrix(em->field_0x10, em->pos);
+        PSMTXConcat(em->mat, rot, em->mat);
+        TransMatrix(em->mat, em->pos);
         Em2eWingMove(em);
         if (wk->timer) {
             wk->timer--;
@@ -486,13 +486,13 @@ static void Em2eWallMove(cEm2e* em)
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
-    PSMTXMultVecSR(em->field_0x10, &up, &up);
+    PSMTXMultVecSR(em->mat, &up, &up);
     VECNormalize(&up, &up);
     PSVECCrossProduct(&up, &wk->normal, &axis);
     ang = acosf(PSVECDotProduct(&up, &wk->normal));
     if (ang > 0.001f) {
         PSMTXRotAxisRad(rot, &axis, ang);
-        PSMTXConcat(rot, em->field_0x10, em->field_0x10);
+        PSMTXConcat(rot, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
 }

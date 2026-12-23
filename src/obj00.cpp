@@ -28,10 +28,10 @@ void cObj00::move()
     if (motion.data) {
         MotionMove(this, NULL);
     } else if (!(w->flag & 0x16)) {
-        RotMatrix(field_0x50, ang);
-        TransMatrix(field_0x50, pos);
-        ScaleMatrix(field_0x50, sca);
-        PSMTXCopy(field_0x50, field_0x10);
+        RotMatrix(local_mat, ang);
+        TransMatrix(local_mat, pos);
+        ScaleMatrix(local_mat, sca);
+        PSMTXCopy(local_mat, mat);
     }
     if (w->oya && !w->oya->isAlive()) {
         ObjMgr.destroy(this);
@@ -145,7 +145,7 @@ static void Obj00_Fall(cObj00* obj)
     }
     for (i = 0; i < 3; i++) {
         p = &point[i];
-        PSMTXMultVec(obj->field_0x10, &base[i], &p->pos);
+        PSMTXMultVec(obj->mat, &base[i], &p->pos);
         p->old_pos = p->pos;
     }
     for (i = 0; i < 3; i++) {
@@ -221,18 +221,18 @@ static void Obj00_Fall(cObj00* obj)
     VECNormalize(&x, &x);
     VECNormalize(&y, &y);
     VECNormalize(&z, &z);
-    obj->field_0x10[0][0] = x.x;
-    obj->field_0x10[0][1] = x.y;
-    obj->field_0x10[0][2] = x.z;
-    obj->field_0x10[1][0] = y.x;
-    obj->field_0x10[1][1] = y.y;
-    obj->field_0x10[1][2] = y.z;
-    obj->field_0x10[2][0] = z.x;
-    obj->field_0x10[2][1] = z.y;
-    obj->field_0x10[2][2] = z.z;
+    obj->mat[0][0] = x.x;
+    obj->mat[0][1] = x.y;
+    obj->mat[0][2] = x.z;
+    obj->mat[1][0] = y.x;
+    obj->mat[1][1] = y.y;
+    obj->mat[1][2] = y.z;
+    obj->mat[2][0] = z.x;
+    obj->mat[2][1] = z.y;
+    obj->mat[2][2] = z.z;
     PSVECAdd(&point[0].pos, &point[1].pos, &d);
     PSVECScale(&d, &d, 0.5f);
-    TransMatrix(obj->field_0x10, d);
+    TransMatrix(obj->mat, d);
     obj->pos = d;
 }
 
@@ -248,9 +248,9 @@ static void Obj00_ParentMove(cObj00* obj)
         return;
     }
     cParts* parts = wk->oya->getPartsPtr(wk->parts_no);
-    PSMTXCopy(parts->field_0x10, mat);
+    PSMTXCopy(parts->mat, mat);
     MtxNormalizeXYZ(mat, x, y, z);
-    PSMTXConcat(mat, obj->field_0x10, mat);
+    PSMTXConcat(mat, obj->mat, mat);
     if (wk->ratio < 1.0f) {
         wk->ratio += wk->ratio_speed;
         if (wk->ratio >= 1.0f) {
@@ -269,11 +269,11 @@ static void Obj00_ParentMove(cObj00* obj)
         C_QUATMtx(&q1, mat);
         C_QUATMtx(&q2, wk->mat);
         C_QUATSlerp(&q1, &q2, &q, wk->ratio);
-        PSMTXQuat(obj->field_0x10, &q);
-        TransMatrix(obj->field_0x10, pos);
-        PSMTXCopy(obj->field_0x10, wk->mat);
+        PSMTXQuat(obj->mat, &q);
+        TransMatrix(obj->mat, pos);
+        PSMTXCopy(obj->mat, wk->mat);
     } else {
-        PSMTXCopy(mat, obj->field_0x10);
+        PSMTXCopy(mat, obj->mat);
     }
     if (wk->oya && (wk->oya->light_info.flag & 2)) {
         obj->light_info.flag &= ~0x10;

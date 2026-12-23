@@ -139,7 +139,7 @@ static void ladderTask(int no)
     pl->setRightHand(1);
     pl->field_0x958->setTrans(true, 0);
     SceEventEnd(0);
-    CamCtrl.qfps.setPlayerLocation(pPL->field_0x10, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
     FadeIn(2, 30);
     SmdSetTrans(0x2F, 1);
     SceExit();

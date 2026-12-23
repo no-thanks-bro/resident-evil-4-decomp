@@ -704,7 +704,7 @@ static void moveAshley(cEm* em)
     ofs.x = -176.17f;
     ofs.y = 0.0f;
     ofs.z = 40.95f;
-    PSMTXMultVec(em->field_0x10, &ofs, &pWork->ashley->pos);
+    PSMTXMultVec(em->mat, &ofs, &pWork->ashley->pos);
     pWork->ashley->ang.y = em->ang.y + PI;
     pWork->ashley->ang.y = LIMIT_ANGLE(pWork->ashley->ang.y);
 }

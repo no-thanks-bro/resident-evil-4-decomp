@@ -35,7 +35,7 @@ void cEsp12::move()
         if (parent == pEffParentWorld) {
             world = pos;
         } else {
-            PSMTXMultVec(parent->field_0x10, &pos, &world);
+            PSMTXMultVec(parent->mat, &pos, &world);
         }
         for (i = wk->num - 1; i != 0; i--) {
             *Esp3f_GetVecPtr(wk->line, i) = *Esp3f_GetVecPtr(wk->line, i - 1);
@@ -148,7 +148,7 @@ int cEsp12::SetFreeWork(cEspSeqTbl* tbl, u32*)
     if (parent == pEffParentWorld) {
         world = pos;
     } else {
-        PSMTXMultVec(parent->field_0x10, &pos, &world);
+        PSMTXMultVec(parent->mat, &pos, &world);
     }
     for (i = wk->num - 1; i >= 0; i--) {
         *Esp3f_GetVecPtr(wk->line, i) = world;

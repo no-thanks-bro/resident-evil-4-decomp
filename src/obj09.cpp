@@ -580,7 +580,7 @@ void cObj09::move()
     }
     if (dist < Obj09_pl_dist) {
         VECNormalize(&p, &n);
-        PSVECSubtract(&pPL->parts->world, &pPL->parts->field_0xb0, &v);
+        PSVECSubtract(&pPL->parts->world, &pPL->parts->older_world, &v);
         PSVECScale(&v, &v, (dist - Obj09_pl_dist) * Obj09_pl_drag * w->mass);
         PSVECScale(&n, &n, (dist - Obj09_pl_dist) * Obj09_pl_spring * w->mass);
         PSVECAdd(&v, &n, &v);
@@ -613,9 +613,9 @@ void cObj09::move()
         PSVECScale(&w->ang_speed, &w->ang_speed, 0.6f);
     }
     w->old_pos = w->pos;
-    PSMTXCopy(w->mat, field_0x10);
-    TransMatrix(field_0x10, w->pos);
-    ScaleMatrix(field_0x10, sca);
+    PSMTXCopy(w->mat, mat);
+    TransMatrix(mat, w->pos);
+    ScaleMatrix(mat, sca);
     partsMatCalc();
     partsWorldCalc();
 }

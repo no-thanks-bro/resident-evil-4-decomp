@@ -99,7 +99,7 @@ void cWepItem::move00()
                 PSVECScale(&d, &d, w->radius);
                 PSVECAdd(&hit, &d, &d);
                 pos = d;
-                TransMatrix(field_0x10, pos);
+                TransMatrix(mat, pos);
             }
             old_pos = pos;
             w->oya = NULL;
@@ -116,9 +116,9 @@ void cWepItem::move00()
             parts->ang.x = LIMIT_ANGLE(parts->ang.x);
             parts->ang.y = LIMIT_ANGLE(parts->ang.y);
             parts->ang.z = LIMIT_ANGLE(parts->ang.z);
-            RotMatrix(parts->field_0x50, parts->ang);
-            TransMatrix(parts->field_0x50, parts->pos);
-            ScaleMatrix(parts->field_0x50, parts->sca);
+            RotMatrix(parts->local_mat, parts->ang);
+            TransMatrix(parts->local_mat, parts->pos);
+            ScaleMatrix(parts->local_mat, parts->sca);
         }
     }
     if (w->oya && !w->oya->isAlive()) {
@@ -126,19 +126,19 @@ void cWepItem::move00()
     }
     if (w->oya) {
         cParts* parts = w->oya->getPartsPtr(w->parts_no);
-        RotMatrix(field_0x10, w->ang);
-        TransMatrix(field_0x10, w->offset);
-        ScaleMatrix(field_0x10, sca);
-        PSMTXMultVec(parts->field_0x10, &w->offset, &pos);
-        PSMTXConcat(parts->field_0x10, field_0x10, field_0x10);
-        TransMatrix(field_0x10, pos);
+        RotMatrix(mat, w->ang);
+        TransMatrix(mat, w->offset);
+        ScaleMatrix(mat, sca);
+        PSMTXMultVec(parts->mat, &w->offset, &pos);
+        PSMTXConcat(parts->mat, mat, mat);
+        TransMatrix(mat, pos);
         field_0x188 = w->oya->field_0x188;
         field_0x18c = w->oya->field_0x18c;
     } else {
-        RotMatrix(field_0x50, ang);
-        TransMatrix(field_0x50, pos);
-        ScaleMatrix(field_0x50, sca);
-        PSMTXCopy(field_0x50, field_0x10);
+        RotMatrix(local_mat, ang);
+        TransMatrix(local_mat, pos);
+        ScaleMatrix(local_mat, sca);
+        PSMTXCopy(local_mat, mat);
         field_0x188 = 1.0f;
         field_0x18c = 1.0f;
     }

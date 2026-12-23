@@ -657,9 +657,9 @@ static void Obj16_Critical(cObj16* obj)
         Vec pos;
         Vec target;
 
-        pos.x = obj->field_0x10[3][0];
-        pos.y = obj->field_0x10[3][1];
-        pos.z = obj->field_0x10[3][2];
+        pos.x = obj->mat[3][0];
+        pos.y = obj->mat[3][1];
+        pos.z = obj->mat[3][2];
         target = pPL->getPartsPtr(3)->world;
         if (pSUB && wk->parent) {
             f32 pl_dist = SQRTF(SquareDistance(&wk->parent->pos, &pPL->pos));
@@ -831,16 +831,16 @@ static void Obj16_MatCalc(cObj16* obj)
 
     if (wk->parent) {
         cParts* parts = wk->parent->getPartsPtr(wk->parts_no);
-        RotMatrix(obj->field_0x10, obj->ang);
-        TransMatrix(obj->field_0x10, obj->pos);
-        ScaleMatrix(obj->field_0x10, obj->sca);
-        PSMTXConcat(parts->field_0x10, obj->field_0x10, obj->field_0x10);
+        RotMatrix(obj->mat, obj->ang);
+        TransMatrix(obj->mat, obj->pos);
+        ScaleMatrix(obj->mat, obj->sca);
+        PSMTXConcat(parts->mat, obj->mat, obj->mat);
         obj->motion.state |= 0x40000000;
     } else {
-        RotMatrix(obj->field_0x50, obj->ang);
-        TransMatrix(obj->field_0x50, obj->pos);
-        ScaleMatrix(obj->field_0x50, obj->sca);
-        PSMTXCopy(obj->field_0x50, obj->field_0x10);
+        RotMatrix(obj->local_mat, obj->ang);
+        TransMatrix(obj->local_mat, obj->pos);
+        ScaleMatrix(obj->local_mat, obj->sca);
+        PSMTXCopy(obj->local_mat, obj->mat);
     }
     if (obj->motion.data == NULL) {
         obj->partsMatCalc();
@@ -1233,7 +1233,7 @@ static void Obj16_NeckMove(cObj16* obj)
                 dir.x = 0.0f;
                 dir.y = 0.0f;
                 dir.z = 1.0f;
-                PSMTXMultVecSR(parts->field_0x10, &dir, &dir);
+                PSMTXMultVecSR(parts->mat, &dir, &dir);
                 if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
                     dir.z = 1.0f;
                 }

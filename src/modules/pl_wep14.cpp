@@ -104,7 +104,7 @@ static void Mine_ready(cPlayer* pl)
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
 
-        PSMTXMultVec(pl->field_0x10, &target, &target);
+        PSMTXMultVec(pl->mat, &target, &target);
         SatMgr.hitCheck(pl->getPartsPtr(0)->world, target, &cross, NULL, 0, 0);
         CamCtrlShoulderSetAim(cross);
     }

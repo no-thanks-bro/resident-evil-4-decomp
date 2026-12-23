@@ -459,7 +459,7 @@ static void Em3a_R1_00(cEm3a* em)
                 add.x = 0.0f;
                 add.y = 0.0f;
                 add.z = 10.0f;
-                PSMTXMultVecSR(em->field_0x10, &add, &add);
+                PSMTXMultVecSR(em->mat, &add, &add);
                 PSVECAdd(&wk->speed, &add, &wk->speed);
             }
         }
@@ -472,9 +472,9 @@ static void Em3a_R1_00(cEm3a* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     if (Em3aFindCk(em)) {
         wk->flag |= 1;
@@ -639,9 +639,9 @@ static void Em3a_R1_01(cEm3a* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
 }
 
@@ -672,7 +672,7 @@ static void Em3a_R1_02(cEm3a* em)
             add.x = 0.0f;
             add.y = 0.0f;
             add.z = 10.0f;
-            PSMTXMultVecSR(em->field_0x10, &add, &add);
+            PSMTXMultVecSR(em->mat, &add, &add);
             PSVECAdd(&wk->speed, &add, &wk->speed);
         }
         EM3A_HEIGHT(em, wk, floor);
@@ -688,9 +688,9 @@ static void Em3a_R1_02(cEm3a* em)
         break;
     }
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
 }
 
@@ -734,7 +734,7 @@ static void Em3a_R1_03(cEm3a* em)
         wk->timer = 20;
         em->r_no[2]++;
     case 1:
-        PSMTXMultVecSR(em->field_0x10, &wk->speed, &move);
+        PSMTXMultVecSR(em->mat, &wk->speed, &move);
         PSVECAdd(&em->pos, &move, &em->pos);
         PSVECScale(&wk->speed, &wk->speed, 0.9f);
         Em3aHoverMove(em);
@@ -747,7 +747,7 @@ static void Em3a_R1_03(cEm3a* em)
             EffectEfmDelete(1, wk->eff_id, em);
             EstSet(em, -1, NULL, NULL, 2, 9, 1, wk->eff_id, em, NULL);
             SndCall(8, 10, &em->getPartsPtr(0)->world, em->id, 0, em);
-            PSMTXMultVecSR(em->field_0x10, &wk->speed, &wk->speed);
+            PSMTXMultVecSR(em->mat, &wk->speed, &wk->speed);
             em->r_no[0] = 1;
             em->r_no[1] = 4;
             em->r_no[2] = 0;
@@ -755,9 +755,9 @@ static void Em3a_R1_03(cEm3a* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
 }
 
@@ -908,9 +908,9 @@ static void Em3a_R1_04(cEm3a* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
 }
 
@@ -1553,8 +1553,8 @@ static bool Em3aGunShoot(cEm3a* em)
     to.y = fRand1_1() * 5000.0f;
     to.z = 50000.0f;
     parts = em->getPartsPtr(11);
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
-    PSMTXMultVec(parts->field_0x10, &to, &to);
+    PSMTXMultVec(parts->mat, &pos, &pos);
+    PSMTXMultVec(parts->mat, &to, &to);
     hp = em->hp;
     em->hp = 0;
     PlWepHitCheck2(NULL, &pos, &to, 0xC, 3, 6000.0f);
@@ -1609,7 +1609,7 @@ static bool Em3aAimCk(cEm3a* em)
     Mtx inv;
     Vec pos;
 
-    PSMTXInverse(em->field_0x10, inv);
+    PSMTXInverse(em->mat, inv);
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* e = EmMgr.fastAt(i);
         if (!e->isAlive()) {

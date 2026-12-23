@@ -26,7 +26,7 @@ void cEsp0a::move()
         Mtx m;
         float dot;
 
-        PSMTXConcat(pG->camera.view, parent->field_0x10, m);
+        PSMTXConcat(pG->camera.view, parent->mat, m);
         PSMTXMultVecSR(m, &speed, &dir);
         PSMTXMultVec(m, &pos, &eye);
         if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
@@ -90,7 +90,7 @@ void Esp0a_Trans(cEsp* esp)
                 p->flag2 |= 0x1000;
                 p->flag2 |= 0x80;
                 if (p->parent != pEffParentWorld) {
-                    PSMTXMultVec(p->parent->field_0x10, &p->pos, &world);
+                    PSMTXMultVec(p->parent->mat, &p->pos, &world);
                 } else {
                     world = p->pos;
                 }

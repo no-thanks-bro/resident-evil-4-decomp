@@ -607,28 +607,28 @@ static bool Em09AtkHitCk(cEm09* em, u32 type)
     }
     atk = &Em09_atk[type];
     parts = em->getPartsPtr(14);
-    if (EmAtkHitCk(atk, &parts->world, &parts->field_0xb0, 0)) {
+    if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         wk->atk_hit = 1;
         return true;
     }
     parts = em->getPartsPtr(15);
-    if (EmAtkHitCk(atk, &parts->world, &parts->field_0xb0, 0)) {
+    if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         wk->atk_hit = 1;
         return true;
     }
     parts = em->getPartsPtr(18);
-    if (EmAtkHitCk(atk, &parts->world, &parts->field_0xb0, 0)) {
+    if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         wk->atk_hit = 1;
         return true;
     }
     parts = em->getPartsPtr(19);
-    if (EmAtkHitCk(atk, &parts->world, &parts->field_0xb0, 0)) {
+    if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         wk->atk_hit = 1;

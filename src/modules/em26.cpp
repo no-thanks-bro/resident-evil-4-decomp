@@ -565,10 +565,10 @@ static bool Em26AtkHitCk(cEm26* em)
     }
     atk = &Em26_atk;
     parts = em->getPartsPtr(4);
-    hit = EmAtkHitCk(atk, &parts->world, &parts->field_0xa0, 0);
+    hit = EmAtkHitCk(atk, &parts->world, &parts->old_world, 0);
     if (hit) {
         if (hit & 1) {
-            EmPlBloodSet2(em, &parts->field_0xa0, 1, 0x1E, 8);
+            EmPlBloodSet2(em, &parts->old_world, 1, 0x1E, 8);
             wk->atk_hit = 1;
         }
         QuakeExec(0, 0, 5, 22.0f, 2);

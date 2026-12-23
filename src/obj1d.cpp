@@ -64,9 +64,9 @@ static void Chain_Normal(cObjChain* obj)
     if (obj->motion.data) {
         MotionMove(obj, NULL);
     } else {
-        RotMatrix(obj->field_0x10, obj->ang);
-        TransMatrix(obj->field_0x10, obj->pos);
-        ScaleMatrix(obj->field_0x10, obj->sca);
+        RotMatrix(obj->mat, obj->ang);
+        TransMatrix(obj->mat, obj->pos);
+        ScaleMatrix(obj->mat, obj->sca);
         obj->partsMatCalc();
     }
     obj->partsWorldCalc();
@@ -104,9 +104,9 @@ static void Chain_Vanish(cObjChain* obj)
         }
         break;
     }
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
-    ScaleMatrix(obj->field_0x10, obj->sca);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
+    ScaleMatrix(obj->mat, obj->sca);
     obj->partsMatCalc();
     obj->partsWorldCalc();
 }
@@ -127,9 +127,9 @@ static void Chain_Parent(cObjChain* obj)
     OBJ_CHAIN_WORK* wk = &obj->wk;
     cEm* em = wk->em;
 
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
-    ScaleMatrix(obj->field_0x10, obj->sca);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
+    ScaleMatrix(obj->mat, obj->sca);
     if (em && em->parts) {
         Mtx mat;
         Mtx mat2;
@@ -137,9 +137,9 @@ static void Chain_Parent(cObjChain* obj)
         Vec y;
         Vec z;
         cParts* parts = em->getPartsPtr(wk->parts_no);
-        PSMTXConcat(parts->field_0x10, obj->field_0x10, mat);
+        PSMTXConcat(parts->mat, obj->mat, mat);
         cParts* parts2 = em->getPartsPtr(wk->parts_no2);
-        PSMTXConcat(parts2->field_0x10, obj->field_0x10, mat2);
+        PSMTXConcat(parts2->mat, obj->mat, mat2);
         if (!(wk->flag & 2)) {
             MtxNormalizeXYZ(mat, x, y, z);
             MtxNormalizeXYZ(mat2, x, y, z);
@@ -150,14 +150,14 @@ static void Chain_Parent(cObjChain* obj)
         C_QUATMtx(&q1, mat);
         C_QUATMtx(&q2, mat2);
         C_QUATSlerp(&q1, &q2, &q, 0.5f);
-        PSMTXQuat(obj->field_0x10, &q);
+        PSMTXQuat(obj->mat, &q);
         Vec pos1;
         Vec pos2;
         Vec pos;
-        PSMTXMultVec(parts->field_0x10, &wk->offset, &pos1);
-        PSMTXMultVec(parts2->field_0x10, &wk->offset2, &pos2);
+        PSMTXMultVec(parts->mat, &wk->offset, &pos1);
+        PSMTXMultVec(parts2->mat, &wk->offset2, &pos2);
         PosToPos(&pos1, &pos2, &pos, 0.5f);
-        TransMatrix(obj->field_0x10, pos);
+        TransMatrix(obj->mat, pos);
     }
     if (obj->motion.data) {
         obj->motion.state |= 0x40000000;

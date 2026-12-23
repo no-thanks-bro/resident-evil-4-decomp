@@ -1298,28 +1298,28 @@ static void Em31_R1_08(cEm31* em)
             pos.x = -3000.0f;
             pos.y = 0.0f;
             pos.z = 0.0f;
-            PSMTXMultVec(parts->field_0x10, &pos, &pos);
+            PSMTXMultVec(parts->mat, &pos, &pos);
             pos.y += 250.0f;
             Em31AtkHitCk(em, &pos, &old, 0);
             parts = em->getPartsPtr(12);
             pos.x = -3000.0f;
             pos.y = 0.0f;
             pos.z = 0.0f;
-            PSMTXMultVec(parts->field_0x10, &pos, &pos);
+            PSMTXMultVec(parts->mat, &pos, &pos);
             pos.y += 250.0f;
             Em31AtkHitCk(em, &pos, &old, 0);
             parts = em->getPartsPtr(18);
             pos.x = -3000.0f;
             pos.y = 0.0f;
             pos.z = 0.0f;
-            PSMTXMultVec(parts->field_0x10, &pos, &pos);
+            PSMTXMultVec(parts->mat, &pos, &pos);
             pos.y += 250.0f;
             Em31AtkHitCk(em, &pos, &old, 0);
             parts = em->getPartsPtr(24);
             pos.x = -3000.0f;
             pos.y = 0.0f;
             pos.z = 0.0f;
-            PSMTXMultVec(parts->field_0x10, &pos, &pos);
+            PSMTXMultVec(parts->mat, &pos, &pos);
             pos.y += 250.0f;
             Em31AtkHitCk(em, &pos, &old, 0);
         }
@@ -1416,7 +1416,7 @@ static void Em31_R1_09(cEm31* em)
     u32 flag;
     cParts* parts;
 
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     PSMTXMultVec(mat, &pPL->pos, &pl_pos);
     switch (em->r_no[2]) {
     case 0:
@@ -1501,7 +1501,7 @@ static void Em31_R1_09(cEm31* em)
             pos.y = 0.0f;
             pos.z = 0.0f;
             old = em->pos;
-            PSMTXMultVec(parts->field_0x10, &pos, &pos);
+            PSMTXMultVec(parts->mat, &pos, &pos);
             EstSet(NULL, -1, &pos, NULL, 0x29, 0x10, 0, 0, NULL, NULL);
             pos.y += 250.0f;
             Em31AtkHitCk(em, &pos, &old, no);
@@ -1517,7 +1517,7 @@ static void Em31_R1_09(cEm31* em)
             pos.y = 0.0f;
             pos.z = 0.0f;
             old = em->pos;
-            PSMTXMultVec(parts->field_0x10, &pos, &pos);
+            PSMTXMultVec(parts->mat, &pos, &pos);
             EstSet(NULL, -1, &pos, NULL, 0x29, 0x10, 0, 0, NULL, NULL);
             pos.y += 250.0f;
             Em31AtkHitCk(em, &pos, &old, no);
@@ -1593,8 +1593,8 @@ static void Em31PlAvoidCamera(cEm31* em)
     target.x = -244.0f;
     target.y = 809.0f;
     target.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&cam->target, &target, &wk->camera.target, 1.0f);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 1.0f);
     if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
@@ -1695,19 +1695,19 @@ static void Em31_R1_0A(cEm31* em)
                 pos.x = -3000.0f;
                 pos.y = 0.0f;
                 pos.z = 0.0f;
-                PSMTXMultVec(parts->field_0x10, &pos, &pos);
+                PSMTXMultVec(parts->mat, &pos, &pos);
                 pos.y += 250.0f;
                 Em31AtkHitCk(em, &pos, &old, 3);
                 pos.x = -2500.0f;
                 pos.y = 0.0f;
                 pos.z = 0.0f;
-                PSMTXMultVec(parts->field_0x10, &pos, &pos);
+                PSMTXMultVec(parts->mat, &pos, &pos);
                 pos.y += 250.0f;
                 Em31AtkHitCk(em, &pos, &old, 3);
                 pos.x = -2000.0f;
                 pos.y = 0.0f;
                 pos.z = 0.0f;
-                PSMTXMultVec(parts->field_0x10, &pos, &pos);
+                PSMTXMultVec(parts->mat, &pos, &pos);
                 pos.y += 250.0f;
                 Em31AtkHitCk(em, &pos, &old, 3);
             } else {
@@ -1715,19 +1715,19 @@ static void Em31_R1_0A(cEm31* em)
                 pos.x = 3000.0f;
                 pos.y = 0.0f;
                 pos.z = 0.0f;
-                PSMTXMultVec(parts->field_0x10, &pos, &pos);
+                PSMTXMultVec(parts->mat, &pos, &pos);
                 pos.y += 250.0f;
                 Em31AtkHitCk(em, &pos, &old, 3);
                 pos.x = 2500.0f;
                 pos.y = 0.0f;
                 pos.z = 0.0f;
-                PSMTXMultVec(parts->field_0x10, &pos, &pos);
+                PSMTXMultVec(parts->mat, &pos, &pos);
                 pos.y += 250.0f;
                 Em31AtkHitCk(em, &pos, &old, 3);
                 pos.x = 2000.0f;
                 pos.y = 0.0f;
                 pos.z = 0.0f;
-                PSMTXMultVec(parts->field_0x10, &pos, &pos);
+                PSMTXMultVec(parts->mat, &pos, &pos);
                 pos.y += 250.0f;
                 Em31AtkHitCk(em, &pos, &old, 3);
             }
@@ -1841,7 +1841,7 @@ static void Em31PlCatch_00(cPlayer* pl)
         pl->pos.x = 0.0f;
         pl->pos.y = 0.0f;
         pl->pos.z = 4500.0f;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pl->pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pl->pos, &pl->pos);
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 116), NULL, 0, 1, 0);
@@ -1996,7 +1996,7 @@ static void Em31PlCatch_01(cPlayer* pl)
         pl->pos.x = 0.0f;
         pl->pos.y = 0.0f;
         pl->pos.z = 4500.0f;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pl->pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pl->pos, &pl->pos);
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 114), NULL, 0, 1, 0);
@@ -2539,7 +2539,7 @@ static void Em31_R1_19(cEm31* em)
     case 0:
         near = 0;
         if (wk->parent) {
-            PSMTXInverse(em->field_0x10, mat);
+            PSMTXInverse(em->mat, mat);
             PSMTXMultVec(mat, &pPL->pos, &pos);
             if (pos.z < 3000.0f) {
                 near = 1;
@@ -2652,7 +2652,7 @@ static void Em31_R1_1D(cEm31* em)
             pos.x = 0.0f;
             pos.y = 0.0f;
             pos.z = 2500.0f;
-            PSMTXMultVec(wk->parent->field_0x10, &pos, &pos);
+            PSMTXMultVec(wk->parent->mat, &pos, &pos);
             wk->pillar = SetPillar(DataAdr(em->field_0x480, 122), DataAdr(em->field_0x480, 123), &pos, &wk->parent->ang);
             if (wk->pillar) {
                 wk->pillar->setThrow(DataAdr(em->field_0x480, 124), DataAdr(em->field_0x480, 125), DataAdr(em->field_0x480, 126), DataAdr(em->field_0x480, 117), 0);
@@ -3192,7 +3192,7 @@ static void Em31PlClimb(cPlayer* pl)
         pl->pos.x = 0.0f;
         pl->pos.y = 0.0f;
         pl->pos.z = -7000.0f;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pl->pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pl->pos, &pl->pos);
         pl->ang.y = pl->field_0x490->ang.y;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 130), NULL, 0, 0x201, 0);
         EstSet(pl, -1, NULL, NULL, 0x29, 0x34, 0, 0, pl, NULL);
@@ -3211,7 +3211,7 @@ static void Em31PlClimb(cPlayer* pl)
         pl->pos.x = 0.0f;
         pl->pos.y = 0.0f;
         pl->pos.z = 0.0f;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pl->pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pl->pos, &pl->pos);
         pl->ang.y = pl->field_0x490->ang.y;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 131), NULL, 0, 0x201, 0);
         Em31_pl_obj = (cObjWep*)ObjMgr.cManager<cObj>::create(cObjMgr::ID_WEP);
@@ -3252,7 +3252,7 @@ static void Em31PlClimb(cPlayer* pl)
         pl->pos.x = 0.0f;
         pl->pos.y = 0.0f;
         pl->pos.z = 4500.0f;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pl->pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pl->pos, &pl->pos);
         pl->ang.y = pl->field_0x490->ang.y;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 132), NULL, 0, 0x201, 0);
         EstSet(pl, -1, NULL, NULL, 0x29, 0x33, 0, 0, pl, NULL);
@@ -3449,7 +3449,7 @@ static void Em31RouteCk(cEm31* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = -500.0f;
-    PSMTXMultVec(em->field_0x10, &pos, &pos);
+    PSMTXMultVec(em->mat, &pos, &pos);
     if (RouteCkPosToPos(&pos, &pPL->pos, &wk->route_pos)) {
         wk->flag |= 1;
     }
@@ -3519,10 +3519,10 @@ void Em31ClothMove(cEm* e, CLOTH_INFO* info)
         PenClothMove3(em, info, false);
         for (u32 i = 35; i < 74; i++) {
             parts = em->getPartsPtr(i);
-            PSMTXConcat(parts->parent->field_0x10, parts->field_0x50, parts->field_0x10);
-            parts->world.x = parts->field_0x10[3][0];
-            parts->world.y = parts->field_0x10[3][1];
-            parts->world.z = parts->field_0x10[3][2];
+            PSMTXConcat(parts->parent->mat, parts->local_mat, parts->mat);
+            parts->world.x = parts->mat[3][0];
+            parts->world.y = parts->mat[3][1];
+            parts->world.z = parts->mat[3][2];
         }
     }
 }
@@ -3582,10 +3582,10 @@ void Em31ClothMove2(cEm* e, CLOTH_INFO* info)
         PenClothMove3(em, info, false);
         for (u32 i = 56; i < 74; i++) {
             parts = em->getPartsPtr(i);
-            PSMTXConcat(parts->parent->field_0x10, parts->field_0x50, parts->field_0x10);
-            parts->world.x = parts->field_0x10[3][0];
-            parts->world.y = parts->field_0x10[3][1];
-            parts->world.z = parts->field_0x10[3][2];
+            PSMTXConcat(parts->parent->mat, parts->local_mat, parts->mat);
+            parts->world.x = parts->mat[3][0];
+            parts->world.y = parts->mat[3][1];
+            parts->world.z = parts->mat[3][2];
         }
     }
 }
@@ -3800,7 +3800,7 @@ static void Em31PlDamageCamera(cEm31* em)
     pos.x = 0.0f;
     pos.y = 3000.0f;
     pos.z = -3000.0f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 0.1f);
     parts = pPL->getPartsPtr(0);
     PosToPos(&cam->target, &parts->world, &wk->camera.target, 0.3f);
@@ -3849,10 +3849,10 @@ static void Em31BodyMatSet(cEm31* em)
             em->ang.x = 0.0f;
             em->ang.y = 0.0f;
             em->ang.z = 0.0f;
-            RotMatrix(em->field_0x10, em->ang);
-            TransMatrix(em->field_0x10, em->pos);
-            ScaleMatrix(em->field_0x10, em->sca);
-            PSMTXConcat(parts->field_0x10, em->field_0x10, em->field_0x10);
+            RotMatrix(em->mat, em->ang);
+            TransMatrix(em->mat, em->pos);
+            ScaleMatrix(em->mat, em->sca);
+            PSMTXConcat(parts->mat, em->mat, em->mat);
             em->partsWorldCalc();
             Em31BodyMatCopy(em);
         }
@@ -4317,7 +4317,7 @@ static void Em31EyeMove(cEm31* em)
         dir.x = 0.0f;
         dir.y = 1.0f;
         dir.z = 0.0f;
-        PSMTXMultVecSR(parts->parent->field_0x10, &dir, &dir);
+        PSMTXMultVecSR(parts->parent->mat, &dir, &dir);
         ang = Vu0Atan2f(dir.x, dir.z);
         parts->field_0x1b0.y = Muku(&parts->world, &target, ang, RAD(45.0f));
         PSVECSubtract(&target, &parts->world, &dir);
@@ -4378,7 +4378,7 @@ static void Em31BodyMatCopy(cEm31* em)
     if (em->field_0x11d == 1 && wk->parent) {
         parts = em->getPartsPtr(1);
         parts2 = wk->parent->getPartsPtr(0x52);
-        PSMTXCopy(parts->field_0x10, parts2->field_0x10);
+        PSMTXCopy(parts->mat, parts2->mat);
         parts2->world = parts->world;
     }
 }
@@ -4522,7 +4522,7 @@ static int Em31PillarCk(cEm31* em)
     Mtx mat;
     Vec pos;
 
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     for (u32 i = 0; i < ObjMgr.getArrayNum(); i++) {
         cObjPillar* obj = (cObjPillar*)ObjMgr.fastAt(i);
         if (!obj->isAlive()) {
@@ -4559,7 +4559,7 @@ static int Em31PillarCk2(cEm31* em)
     Mtx mat;
     Vec pos;
 
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     for (u32 i = 0; i < ObjMgr.getArrayNum(); i++) {
         cObjPillar* obj = (cObjPillar*)ObjMgr.fastAt(i);
         if (!obj->isAlive()) {
@@ -5314,7 +5314,7 @@ static bool Em31AtkCk(cEm31* em)
 
     GetPlPos(&pl_pos, 18.0f, NULL);
     pl_pos.y = pPL->pos.y;
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     PSMTXMultVec(mat, &pl_pos, &pos);
     if (Em31PillarCk(em)) {
         return true;
@@ -5522,8 +5522,8 @@ static void Em31PlDie()
     speed.x = 0.0f;
     speed.y = 50.0f;
     speed.z = -25.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
-    PSMTXMultVecSR(pPL->field_0x10, &speed, &speed);
+    PSMTXMultVec(parts->mat, &pos, &pos);
+    PSMTXMultVecSR(pPL->mat, &speed, &speed);
     if (pG->field_0x7eea == 2) {
         model = DataAdr(pG->field_0x58, 13);
     } else if (pG->field_0x7eed == 2 && pG->field_0x7eea == 0) {

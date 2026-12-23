@@ -42,7 +42,7 @@ void cEsp0b::move()
         Vec dir, up, side, add, world;
 
         if (parent != pEffParentWorld) {
-            PSMTXMultVec(parent->field_0x10, &pos, &world);
+            PSMTXMultVec(parent->mat, &pos, &world);
         } else {
             world = pos;
         }
@@ -61,7 +61,7 @@ void cEsp0b::move()
         PSVECAdd(&wk->shake, &add, &wk->shake);
         if (parent != pEffParentWorld) {
             Mtx inv;
-            EspMTXInverse(&parent->field_0x10, &inv);
+            EspMTXInverse(&parent->mat, &inv);
             PSMTXMultVecSR(inv, &wk->shake, &wk->shake);
         }
         PSVECAdd(&pos, &wk->shake, &pos);
@@ -76,7 +76,7 @@ void Esp0b_Trans(cEsp* esp)
         Vec dir, up, side, add, world;
 
         if (esp->parent != pEffParentWorld) {
-            PSMTXMultVec(esp->parent->field_0x10, &esp->pos, &world);
+            PSMTXMultVec(esp->parent->mat, &esp->pos, &world);
         } else {
             world = esp->pos;
         }
@@ -95,7 +95,7 @@ void Esp0b_Trans(cEsp* esp)
         PSVECAdd(&wk->shake, &add, &wk->shake);
         if (esp->parent != pEffParentWorld) {
             Mtx inv;
-            PSMTXInverse(esp->parent->field_0x10, inv);
+            PSMTXInverse(esp->parent->mat, inv);
             PSMTXMultVecSR(inv, &wk->shake, &wk->shake);
         }
         PSVECAdd(&esp->pos, &wk->shake, &esp->pos);

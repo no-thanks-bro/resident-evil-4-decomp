@@ -2259,7 +2259,7 @@ static void Em32_R1_12(cEm32* em)
         }
         if (wk->field_0x8 && wk->field_0xbad == 0) {
             wk->field_0x8--;
-            PSMTXInverse(em->field_0x10, mat);
+            PSMTXInverse(em->mat, mat);
             PSMTXMultVec(mat, &pPL->pos, &pos);
             if (pos.x > -1000.0f && pos.x < 1000.0f && pos.z > -500.0f && pos.z < 7000.0f) {
                 ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em32ActAvoid4, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
@@ -2406,8 +2406,8 @@ static void Em32PlAvoid_02(cPlayer* pl)
         to.x = 2000.0f;
         to.y = 500.0f;
         to.z = 1000.0f;
-        PSMTXMultVec(pl->field_0x10, &from, &from);
-        PSMTXMultVec(pl->field_0x10, &to, &to);
+        PSMTXMultVec(pl->mat, &from, &from);
+        PSMTXMultVec(pl->mat, &to, &to);
         if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
             right = true;
         }
@@ -2417,8 +2417,8 @@ static void Em32PlAvoid_02(cPlayer* pl)
         to.x = -2000.0f;
         to.y = 500.0f;
         to.z = 1000.0f;
-        PSMTXMultVec(pl->field_0x10, &from, &from);
-        PSMTXMultVec(pl->field_0x10, &to, &to);
+        PSMTXMultVec(pl->mat, &from, &from);
+        PSMTXMultVec(pl->mat, &to, &to);
         if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
             right = false;
         }
@@ -2474,8 +2474,8 @@ static void Em32AvoidCamera(cEm32* em)
     target.x = -244.0f;
     target.y = 809.0f;
     target.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&cam->target, &target, &wk->camera.target, 1.0f);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 1.0f);
     if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
@@ -2995,7 +2995,7 @@ static void Em32_R1_19(cEm32* em)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 2000.0f;
-        PSMTXMultVec(pPL->field_0x10, &v, &em->pos);
+        PSMTXMultVec(pPL->mat, &v, &em->pos);
         em->pos.y = pPL->pos.y + 6000.0f;
         em->ang.y = pPL->ang.y + PI;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -3350,14 +3350,14 @@ static void Em32_R1_1C(cEm32* em)
         v.x = 0.0f;
         v.y = 500.0f;
         v.z = 0.0f;
-        PSMTXMultVec(p->field_0x10, &v, &v);
-        Em32AtkHitCk(em, 6, &v, &p->field_0xa0);
+        PSMTXMultVec(p->mat, &v, &v);
+        Em32AtkHitCk(em, 6, &v, &p->old_world);
         p = em->getPartsPtr(0x5D);
         v.x = 0.0f;
         v.y = 500.0f;
         v.z = 0.0f;
-        PSMTXMultVec(p->field_0x10, &v, &v);
-        Em32AtkHitCk(em, 6, &v, &p->field_0xa0);
+        PSMTXMultVec(p->mat, &v, &v);
+        Em32AtkHitCk(em, 6, &v, &p->old_world);
     }
 }
 
@@ -3810,14 +3810,14 @@ static void Em32_R1_20(cEm32* em)
         v.x = 0.0f;
         v.y = 500.0f;
         v.z = 0.0f;
-        PSMTXMultVec(p->field_0x10, &v, &v);
-        Em32AtkHitCk(em, 4, &v, &p->field_0xa0);
+        PSMTXMultVec(p->mat, &v, &v);
+        Em32AtkHitCk(em, 4, &v, &p->old_world);
         p = em->getPartsPtr(0x5D);
         v.x = 0.0f;
         v.y = 500.0f;
         v.z = 0.0f;
-        PSMTXMultVec(p->field_0x10, &v, &v);
-        Em32AtkHitCk(em, 4, &v, &p->field_0xa0);
+        PSMTXMultVec(p->mat, &v, &v);
+        Em32AtkHitCk(em, 4, &v, &p->old_world);
         Em32BarredBreak(em);
     }
 }
@@ -3980,7 +3980,7 @@ static void Em32_R1_Die_00(cEm32* em)
             }
             em->pos.y -= 6.0f;
         }
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         if (wk->field_0x8) {
             wk->field_0x8--;
         } else {
@@ -4056,7 +4056,7 @@ static void Em32NeckMove(cEm32* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(pl_neck->field_0x10, &pos, &pos);
+    PSMTXMultVec(pl_neck->mat, &pos, &pos);
     if (wk->flag & 0x10) {
         float ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(60.0f));
         wk->field_0xb54 = wk->field_0xb54 * 0.9f + ang * 0.1f;
@@ -4111,10 +4111,10 @@ static void Em32ClothMove(cEm32* em)
         PenClothMove2(em, &wk->cloth);
         src = em->getPartsPtr(0x16);
         dst = em->getPartsPtr(0x51);
-        PSMTXCopy(src->field_0x10, dst->field_0x10);
+        PSMTXCopy(src->mat, dst->mat);
         src = em->getPartsPtr(0x17);
         dst = em->getPartsPtr(0x52);
-        PSMTXCopy(src->field_0x10, dst->field_0x10);
+        PSMTXCopy(src->mat, dst->mat);
     }
 }
 
@@ -4151,7 +4151,7 @@ static void Em32PartsHitCk(cEm32* em, u32 no, int parts)
 {
     cParts* p = em->getPartsPtr(parts);
 
-    Em32AtkHitCk(em, no, &p->world, &p->field_0xa0);
+    Em32AtkHitCk(em, no, &p->world, &p->old_world);
 }
 
 static bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old)
@@ -4360,8 +4360,8 @@ static bool Em32JumpCk(cEm32* em)
     to.x = 0.0f;
     to.y = 500.0f;
     to.z = 1600.0f;
-    PSMTXMultVec(em->field_0x10, &pos, &pos);
-    PSMTXMultVec(em->field_0x10, &to, &to);
+    PSMTXMultVec(em->mat, &pos, &pos);
+    PSMTXMultVec(em->mat, &to, &to);
     if (!(SatMgr.hitCheck2(pos, to, NULL, NULL, 0, 0) & 0x400000)) {
         return false;
     }
@@ -4674,7 +4674,7 @@ static void Em32PlShoot()
     pos.x = 763.44f;
     pos.y = 6000.0f;
     pos.z = 810.41f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
     spd.x = 0.0f;
     spd.y = 80.0f;
     spd.z = 0.0f;
@@ -4817,7 +4817,7 @@ static void Em32PlPosCk(cEm32* em)
     cParts* p = pPL->getPartsPtr(0);
     Vec move;
 
-    PSVECSubtract(&p->world, &p->field_0xb0, &move);
+    PSVECSubtract(&p->world, &p->older_world, &move);
     PSVECScale(&move, &move, 18.0f);
     PSVECAdd(&pPL->pos, &move, &wk->field_0x820);
     wk->field_0x830 = Muku(&em->pos, &wk->field_0x820, em->ang.y, PI);
@@ -4947,8 +4947,8 @@ static bool Em32BackCk(cEm32* em)
         p1.x = 4000.0f;
         p1.y = 500.0f;
         p1.z = 3217.65f;
-        PSMTXMultVec(em->field_0x10, &p0, &p0);
-        PSMTXMultVec(em->field_0x10, &p1, &p1);
+        PSMTXMultVec(em->mat, &p0, &p0);
+        PSMTXMultVec(em->mat, &p1, &p1);
         dist = SQ_DIST_XZ(&pl_pos, &p1);
         if (dist > 1000000.0f) {
             return false;
@@ -4971,8 +4971,8 @@ static bool Em32BackCk(cEm32* em)
         p1.x = -4000.0f;
         p1.y = 500.0f;
         p1.z = 3217.65f;
-        PSMTXMultVec(em->field_0x10, &p0, &p0);
-        PSMTXMultVec(em->field_0x10, &p1, &p1);
+        PSMTXMultVec(em->mat, &p0, &p0);
+        PSMTXMultVec(em->mat, &p1, &p1);
         dist = SQ_DIST_XZ(&pl_pos, &p1);
         if (dist > 1000000.0f) {
             return false;
@@ -5196,8 +5196,8 @@ static void Em32PlDieSet(cEm32* em)
         MotionMove(wk->field_0xb48, NULL);
         wk->field_0xb48->partsWorldCalc();
         for (p = wk->field_0xb48->parts; p; p = p->next_parts) {
-            p->field_0xa0 = p->world;
-            p->field_0xb0 = p->field_0xa0;
+            p->old_world = p->world;
+            p->older_world = p->old_world;
         }
         EstSet(wk->field_0xb48, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x10, 0, 0, wk->field_0xb48, NULL);
     }
@@ -5211,8 +5211,8 @@ static void Em32PlDieSet(cEm32* em)
         MotionMove(wk->field_0xb4c, NULL);
         wk->field_0xb4c->partsWorldCalc();
         for (p = wk->field_0xb4c->parts; p; p = p->next_parts) {
-            p->field_0xa0 = p->world;
-            p->field_0xb0 = p->field_0xa0;
+            p->old_world = p->world;
+            p->older_world = p->old_world;
         }
         EstSet(wk->field_0xb48, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x11, 0, 0, wk->field_0xb48, NULL);
     }
@@ -5261,7 +5261,7 @@ static void Em32RackBreak(cEm32* em)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 2000.0f;
-    PSMTXMultVec(em->field_0x10, &pos, &pos);
+    PSMTXMultVec(em->mat, &pos, &pos);
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEmRack* rack = (cEmRack*)EmMgr.fastAt(i);
         if (!rack->isAlive()) {
@@ -5314,7 +5314,7 @@ static void Em32BarredBreak(cEm32* em)
     Mtx inv;
     Vec pos;
 
-    PSMTXInverse(em->field_0x10, inv);
+    PSMTXInverse(em->mat, inv);
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEmBarred* barred = (cEmBarred*)EmMgr.fastAt(i);
         if (!barred->isAlive()) {
@@ -5416,10 +5416,10 @@ static void Em32ScaleMove(cEm32* em)
         sca.z = 1.0f;
         ScaleMatrix(mat, sca);
         for (cParts* p = em->parts; p; p = p->next_parts) {
-            PSMTXConcat(mat, p->field_0x10, p->field_0x10);
-            p->field_0x10[3][0] = p->world.x;
-            p->field_0x10[3][1] = p->world.y;
-            p->field_0x10[3][2] = p->world.z;
+            PSMTXConcat(mat, p->mat, p->mat);
+            p->mat[3][0] = p->world.x;
+            p->mat[3][1] = p->world.y;
+            p->mat[3][2] = p->world.z;
         }
     }
 }

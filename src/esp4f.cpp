@@ -23,7 +23,7 @@ void cEsp4f::move()
             if (parent == pEffParentWorld) {
                 world = pos;
             } else {
-                PSMTXMultVec(parent->field_0x10, &pos, &world);
+                PSMTXMultVec(parent->mat, &pos, &world);
             }
             if (EffAreaCheckNo(world, wk->area_no)) {
                 PushEsp(this);

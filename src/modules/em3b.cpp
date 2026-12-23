@@ -941,15 +941,15 @@ static void Em3bSetSlope(cEm3b* em)
             return;
         }
         em->pos.y = front_y;
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         front.x = 0.0f;
         front.y = 1000.0f;
         front.z = 500.0f;
         back.x = 0.0f;
         back.y = 1000.0f;
         back.z = -500.0f;
-        PSMTXMultVec(em->field_0x10, &front, &front);
-        PSMTXMultVec(em->field_0x10, &back, &back);
+        PSMTXMultVec(em->mat, &front, &front);
+        PSMTXMultVec(em->mat, &back, &back);
         front_y = SatMgr.getFloor(&front, NULL, 600.0f, 100000.0f, 0);
         back_y = SatMgr.getFloor(&back, NULL, 600.0f, 100000.0f, 0);
         if (front_y == -100000.0f) {
@@ -967,8 +967,8 @@ static void Em3bSetSlope(cEm3b* em)
             ang = -RAD(30.0f);
         }
         PSMTXRotRad(mat, 'x', ang);
-        PSMTXConcat(em->field_0x10, mat, em->field_0x10);
-        TransMatrix(em->field_0x10, em->pos);
+        PSMTXConcat(em->mat, mat, em->mat);
+        TransMatrix(em->mat, em->pos);
     }
 }
 

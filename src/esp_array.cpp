@@ -263,7 +263,7 @@ int EspTrans()
         } else {
             Vec pos;
             if (esp->parent != pEffParentWorld) {
-                PSMTXMultVec(esp->parent->field_0x10, &esp->pos, &pos);
+                PSMTXMultVec(esp->parent->mat, &esp->pos, &pos);
             } else {
                 pos = esp->pos;
             }

@@ -327,9 +327,9 @@ static void r1_down(cEmRack* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -444,9 +444,9 @@ static void r1_shock(cEmRack* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }

@@ -112,17 +112,17 @@ static void Missile_Hang(cObjMissile* obj)
     OBJ_MISSILE_WORK* wk = &obj->wk;
     cEm* parent = wk->parent;
 
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
-    ScaleMatrix(obj->field_0x10, obj->sca);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
+    ScaleMatrix(obj->mat, obj->sca);
     if (parent && parent->parts) {
         Mtx mat;
         cParts* parts = parent->getPartsPtr(wk->parts_no);
-        PSMTXConcat(parts->field_0x10, obj->field_0x10, mat);
+        PSMTXConcat(parts->mat, obj->mat, mat);
         if (wk->scale == 0) {
             MtxNormalize(mat);
         }
-        PSMTXCopy(mat, obj->field_0x10);
+        PSMTXCopy(mat, obj->mat);
     }
     if (obj->motion.data) {
         obj->motion.state |= 0x40000000;
@@ -158,17 +158,17 @@ static void Missile_Ignite(cObjMissile* obj)
         }
         break;
     }
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
-    ScaleMatrix(obj->field_0x10, obj->sca);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
+    ScaleMatrix(obj->mat, obj->sca);
     if (parent && parent->parts) {
         Mtx mat;
         cParts* parts = parent->getPartsPtr(wk->parts_no);
-        PSMTXConcat(parts->field_0x10, obj->field_0x10, mat);
+        PSMTXConcat(parts->mat, obj->mat, mat);
         if (wk->scale == 0) {
             MtxNormalize(mat);
         }
-        PSMTXCopy(mat, obj->field_0x10);
+        PSMTXCopy(mat, obj->mat);
     }
     if (obj->motion.data) {
         obj->motion.state |= 0x40000000;
@@ -184,11 +184,11 @@ static void Missile_Fly(cObjMissile* obj)
     OBJ_MISSILE_WORK* wk = &obj->wk;
 
     if (obj->r_no[2] == 0) {
-        obj->pos.x = obj->field_0x10[3][0];
-        obj->pos.y = obj->field_0x10[3][1];
-        obj->pos.z = obj->field_0x10[3][2];
+        obj->pos.x = obj->mat[3][0];
+        obj->pos.y = obj->mat[3][1];
+        obj->pos.z = obj->mat[3][2];
         obj->old_pos = obj->pos;
-        Matrix2AxisAngle(obj->field_0x10, obj->ang);
+        Matrix2AxisAngle(obj->mat, obj->ang);
         if (wk->hit) {
             wk->hit->hp = 1;
         }
@@ -198,8 +198,8 @@ static void Missile_Fly(cObjMissile* obj)
             obj->ang.x = -Vu0Atan2f(d.y, SQRTF(d.x * d.x + d.z * d.z));
             obj->ang.y = Vu0Atan2f(d.x, d.z);
             obj->ang.z = 0.0f;
-            RotMatrix(obj->field_0x10, obj->ang);
-            TransMatrix(obj->field_0x10, obj->pos);
+            RotMatrix(obj->mat, obj->ang);
+            TransMatrix(obj->mat, obj->pos);
         }
         wk->time = 90;
         wk->wall_time = 3;
@@ -218,7 +218,7 @@ static void Missile_Fly(cObjMissile* obj)
             wk->speed.z = 150.0f;
             break;
         }
-        PSMTXMultVecSR(obj->field_0x10, &wk->speed, &wk->speed);
+        PSMTXMultVecSR(obj->mat, &wk->speed, &wk->speed);
         wk->parent = NULL;
         obj->r_no[2]++;
     }
@@ -252,9 +252,9 @@ static void Missile_Fly(cObjMissile* obj)
             return;
         }
     }
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
-    ScaleMatrix(obj->field_0x10, obj->sca);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
+    ScaleMatrix(obj->mat, obj->sca);
     if (obj->motion.data) {
         obj->motion.state |= 0x40000000;
         MotionMove(obj, NULL);

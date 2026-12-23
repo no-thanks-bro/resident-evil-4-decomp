@@ -73,7 +73,7 @@ static void Machine_ready(cPlayer* pl)
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
 
-        PSMTXMultVec(pl->field_0x10, &target, &target);
+        PSMTXMultVec(pl->mat, &target, &target);
         SatMgr.hitCheck(pl->getPartsPtr(0)->world, target, &cross, NULL, 0, 0);
         CamCtrlShoulderSetAim(cross);
     }
@@ -236,11 +236,11 @@ inline void Machine_shot(cPlayer* pl)
     shot_pos.x = 0.0f;
     shot_pos.y = -24.0f;
     shot_pos.z = 38.33f;
-    PSMTXMultVec(parts->field_0x10, &shot_pos, &shot_pos);
+    PSMTXMultVec(parts->mat, &shot_pos, &shot_pos);
     shot_target.x = -50000.0f;
     shot_target.y = fRand1_1() * 200.0f;
     shot_target.z = fRand1_1() * 200.0f;
-    PSMTXMultVecSR(parts->field_0x10, &shot_target, &shot_target);
+    PSMTXMultVecSR(parts->mat, &shot_target, &shot_target);
     PSVECAdd(&shot_pos, &shot_target, &shot_target);
     PlWepHitCheck2(pl, &shot_pos, &shot_target, pG->field_0x7ee2, 0, 6000.0f);
 }

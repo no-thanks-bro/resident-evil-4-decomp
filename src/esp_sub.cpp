@@ -155,7 +155,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
             Mtx view;
 
             PSMTXRotRad(esp->mat, 'z', esp->ang.z);
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXMultVec(view, &esp->pos, &pos);
             esp->mat[3][0] = pos.x;
             esp->mat[3][1] = pos.y;
@@ -171,14 +171,14 @@ void EspTransType(cEsp* esp, u8 no, int type)
             esp->mat[3][1] += esp->pos.y;
             esp->mat[3][2] += esp->pos.z;
             PSMTXConcat(pG->camera.view, esp->mat, esp->mat);
-            PSMTXConcat(esp->parent->field_0x10, esp->mat, esp->mat);
+            PSMTXConcat(esp->parent->mat, esp->mat, esp->mat);
             esp->field_0x13 = ESP_POS_3D;
         } else {
             Mtx view;
 
             low_RotMatrix(esp->mat, esp->ang);
             TransMatrix(esp->mat, esp->pos);
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
             esp->field_0x13 = ESP_POS_3D;
         }
@@ -230,7 +230,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
         Vec world, dir, view;
 
         if (esp->parent != pEffParentWorld) {
-            PSMTXMultVec(esp->parent->field_0x10, &esp->pos, &world);
+            PSMTXMultVec(esp->parent->mat, &esp->pos, &world);
         } else {
             world = esp->pos;
         }
@@ -355,7 +355,7 @@ void cEsp::move()
 int cEsp::CommonMove()
 {
     if (parent != pEffParentWorld && parent_time != 0xFF && time >= parent_time) {
-        ApplyMatrix(&parent->field_0x10);
+        ApplyMatrix(&parent->mat);
         parent = pEffParentWorld;
     }
     if (!(flag2 & 0x1000) && (move_start == 0 || time >= move_start)) {
@@ -512,7 +512,7 @@ int cEsp::ColorSet(_GXColor& color)
         float len;
 
         if (parent != pEffParentWorld) {
-            PSMTXMultVec(parent->field_0x10, &pos, &world);
+            PSMTXMultVec(parent->mat, &pos, &world);
         } else {
             world = pos;
         }
@@ -826,9 +826,9 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
                     cParts* parts = model->getPartsPtr(esp->parts_no);
                     low_RotMatrix(mat, model->ang);
                     PSMTXMultVecSR(mat, &pos, &d);
-                    mat[3][0] = parts->field_0x10[3][0] + d.x;
-                    mat[3][1] = parts->field_0x10[3][1] + d.y;
-                    mat[3][2] = parts->field_0x10[3][2] + d.z;
+                    mat[3][0] = parts->mat[3][0] + d.x;
+                    mat[3][1] = parts->mat[3][1] + d.y;
+                    mat[3][2] = parts->mat[3][2] + d.z;
                     esp->parent = pEffParentWorld;
                     esp->pos.x = 0.0f;
                     esp->pos.y = 0.0f;
@@ -2212,7 +2212,7 @@ void EspCommonTransVu1(cEsp* esp)
     AppendMatrix(&esp->otw, esp->mat);
     AppendMatrix(&esp->otw, rot);
     AppendMatrix(&esp->otw, pG->camera.view);
-    AppendMatrix(&esp->otw, esp->parent->field_0x10);
+    AppendMatrix(&esp->otw, esp->parent->mat);
     AppendQuad(&esp->otw, *(u32*)&esp->pos.x, *(u32*)&esp->pos.y, *(u32*)&esp->pos.z, to_camera);
     AppendQuad(&esp->otw, color.r, color.g, color.b, color.a);
     AppendQuad(&esp->otw, SCE_GIF_SET_TAG(4, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512, 0);

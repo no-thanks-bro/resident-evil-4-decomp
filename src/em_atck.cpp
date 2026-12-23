@@ -88,16 +88,16 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
         top.z += yarare->field_0x24;
         break;
     }
-    PSMTXMultVec(parts->field_0x10, &top, &top);
-    PSMTXMultVec(parts->field_0x10, &base, &base);
+    PSMTXMultVec(parts->mat, &top, &top);
+    PSMTXMultVec(parts->mat, &base, &base);
     PSVECAdd(&top, &base, &center);
     PSVECScale(&center, &center, 0.5f);
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = yarare->field_0x20;
-    PSMTXMultVecSR(parts->field_0x10, &v, &v);
+    PSMTXMultVecSR(parts->mat, &v, &v);
     float r = PSVECMag(&v);
-    PSMTXCopy(parts->field_0x10, mat);
+    PSMTXCopy(parts->mat, mat);
     TransMatrix(mat, base);
     if (!PSMTXInverse(mat, inv)) {
         PSMTXIdentity(inv);
@@ -272,7 +272,7 @@ void EmPlBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = yarare->field_0x20;
-    PSMTXMultVecSR(parts->field_0x10, &v, &v);
+    PSMTXMultVecSR(parts->mat, &v, &v);
     float r = PSVECMag(&v);
     ang.x = 0.0f;
     ang.y = GetXZAngle(&center, (Vec*)from);
@@ -331,7 +331,7 @@ void EmSubBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     }
     YARARE_INFO* yarare = &pSUB->yarare;
     cParts* parts = pSUB->getPartsPtr(0);
-    PSMTXMultVec(parts->field_0x10, &yarare->field_0x00, &center);
+    PSMTXMultVec(parts->mat, &yarare->field_0x00, &center);
     float y = from->y - center.y;
     float h = yarare->field_0x24 * 0.7f;
     if (y > h) {
@@ -425,14 +425,14 @@ YARARE_INFO* yarareShotCk(cEm* em, tagVec* box, tagVec* from, u16 wep)
         } else {
             parts = em;
         }
-        PSMTXMultVec(parts->field_0x10, &top, &top);
-        PSMTXMultVec(parts->field_0x10, &base, &base);
+        PSMTXMultVec(parts->mat, &top, &top);
+        PSMTXMultVec(parts->mat, &base, &base);
         PSVECAdd(&top, &base, &center);
         PSVECScale(&center, &center, 0.5f);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = yarare->field_0x20;
-        PSMTXMultVecSR(parts->field_0x10, &v, &v);
+        PSMTXMultVecSR(parts->mat, &v, &v);
         if (!AtBoxCapsuleCk3(box, &top, &base, PSVECMag(&v))) {
             continue;
         }
@@ -475,7 +475,7 @@ YARARE_INFO* emLineAtCk(cEm* em, tagVec* from, tagVec* to, float max, u16 wep)
             parts = em;
         }
         if (yarare->field_0x2c & 8) {
-            cross = emLineCubeCrossCk(from, to, parts->field_0x10, &yarare->field_0x00, &hit, yarare->field_0x20,
+            cross = emLineCubeCrossCk(from, to, parts->mat, &yarare->field_0x00, &hit, yarare->field_0x20,
                                       yarare->field_0x24, yarare->field_0x28);
         } else {
             base = yarare->field_0x00;
@@ -489,14 +489,14 @@ YARARE_INFO* emLineAtCk(cEm* em, tagVec* from, tagVec* to, float max, u16 wep)
             } else {
                 top.y += yarare->field_0x24;
             }
-            PSMTXMultVec(parts->field_0x10, &top, &top);
-            PSMTXMultVec(parts->field_0x10, &base, &base);
+            PSMTXMultVec(parts->mat, &top, &top);
+            PSMTXMultVec(parts->mat, &base, &base);
             PSVECAdd(&top, &base, &center);
             PSVECScale(&center, &center, 0.5f);
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = yarare->field_0x20;
-            PSMTXMultVecSR(parts->field_0x10, &v, &v);
+            PSMTXMultVecSR(parts->mat, &v, &v);
             cross = emLineCapsuleCrossCk(from, to, &top, &base, &hit, PSVECMag(&v));
         }
         if (!cross) {
@@ -539,7 +539,7 @@ YARARE_INFO* emLineAtCk2(cEm* em, tagVec* from, tagVec* to, float max, tagVec* p
             parts = em;
         }
         if (yarare->field_0x2c & 8) {
-            cross = emLineCubeCrossCk(from, to, parts->field_0x10, &yarare->field_0x00, &hit, yarare->field_0x20,
+            cross = emLineCubeCrossCk(from, to, parts->mat, &yarare->field_0x00, &hit, yarare->field_0x20,
                                       yarare->field_0x24, yarare->field_0x28);
         } else {
             base = yarare->field_0x00;
@@ -553,14 +553,14 @@ YARARE_INFO* emLineAtCk2(cEm* em, tagVec* from, tagVec* to, float max, tagVec* p
             } else {
                 top.y += yarare->field_0x24;
             }
-            PSMTXMultVec(parts->field_0x10, &top, &top);
-            PSMTXMultVec(parts->field_0x10, &base, &base);
+            PSMTXMultVec(parts->mat, &top, &top);
+            PSMTXMultVec(parts->mat, &base, &base);
             PSVECAdd(&top, &base, &center);
             PSVECScale(&center, &center, 0.5f);
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = yarare->field_0x20;
-            PSMTXMultVecSR(parts->field_0x10, &v, &v);
+            PSMTXMultVecSR(parts->mat, &v, &v);
             cross = emLineCapsuleCrossCk(from, to, &top, &base, &hit, PSVECMag(&v));
         }
         if (!cross) {
@@ -827,8 +827,8 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
         } else {
             parts = em;
         }
-        PSMTXMultVec(parts->field_0x10, &top, &top);
-        PSMTXMultVec(parts->field_0x10, &base, &base);
+        PSMTXMultVec(parts->mat, &top, &top);
+        PSMTXMultVec(parts->mat, &base, &base);
         PSVECAdd(&top, &base, &center);
         PSVECScale(&center, &center, 0.5f);
         if (yarare->field_0x2c & 8) {
@@ -866,14 +866,14 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
             box[7].x = yarare->field_0x20;
             box[7].y = yarare->field_0x24;
             box[7].z = yarare->field_0x28;
-            PSMTXMultVec(parts->field_0x10, &box[0], &box[0]);
-            PSMTXMultVec(parts->field_0x10, &box[1], &box[1]);
-            PSMTXMultVec(parts->field_0x10, &box[2], &box[2]);
-            PSMTXMultVec(parts->field_0x10, &box[3], &box[3]);
-            PSMTXMultVec(parts->field_0x10, &box[4], &box[4]);
-            PSMTXMultVec(parts->field_0x10, &box[5], &box[5]);
-            PSMTXMultVec(parts->field_0x10, &box[6], &box[6]);
-            PSMTXMultVec(parts->field_0x10, &box[7], &box[7]);
+            PSMTXMultVec(parts->mat, &box[0], &box[0]);
+            PSMTXMultVec(parts->mat, &box[1], &box[1]);
+            PSMTXMultVec(parts->mat, &box[2], &box[2]);
+            PSMTXMultVec(parts->mat, &box[3], &box[3]);
+            PSMTXMultVec(parts->mat, &box[4], &box[4]);
+            PSMTXMultVec(parts->mat, &box[5], &box[5]);
+            PSMTXMultVec(parts->mat, &box[6], &box[6]);
+            PSMTXMultVec(parts->mat, &box[7], &box[7]);
             if (!At_box_sphere_ck(box, pos, r)) {
                 continue;
             }
@@ -881,7 +881,7 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = yarare->field_0x20;
-            PSMTXMultVecSR(parts->field_0x10, &v, &v);
+            PSMTXMultVecSR(parts->mat, &v, &v);
             if (!AtSphereCapsuleCk(pos, r, &top, &base, PSVECMag(&v))) {
                 continue;
             }
@@ -1417,8 +1417,8 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
             top.z += yarare->field_0x24;
             break;
         }
-        PSMTXMultVec(parts->field_0x10, &top, &top);
-        PSMTXMultVec(parts->field_0x10, &base, &base);
+        PSMTXMultVec(parts->mat, &top, &top);
+        PSMTXMultVec(parts->mat, &base, &base);
         PSVECAdd(&top, &base, &center);
         PSVECScale(&center, &center, 0.5f);
         if (!(yarare->field_0x2c & 0x80)) {
@@ -1630,12 +1630,12 @@ YARARE_INFO* EmYarareContactCk(cEm* em, tagVec* pos, float r, tagVec* hit)
         } else {
             parts = em;
         }
-        PSMTXMultVec(parts->field_0x10, &base, &base);
-        PSMTXMultVec(parts->field_0x10, &top, &top);
+        PSMTXMultVec(parts->mat, &base, &base);
+        PSMTXMultVec(parts->mat, &top, &top);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = yarare->field_0x20;
-        PSMTXMultVecSR(parts->field_0x10, &v, &v);
+        PSMTXMultVecSR(parts->mat, &v, &v);
         float size = PSVECMag(&v);
         if (SphereHitCk((Vec*)pos, &top, r, size)) {
             if (hit) {
@@ -2266,9 +2266,9 @@ int EmCatchMotionMove(cEm* em, float ang_rate, float pos_rate)
     ang_y += y;
     em->ang.y = ang_y;
     em->ang.y = LIMIT_ANGLE(em->ang.y);
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->field_0x460 = em->pos;
     return ret;
 }
@@ -2278,7 +2278,7 @@ int EmCatchMotionMove(cEm* em, float ang_rate, float pos_rate)
     v.x = px;                                                                                                          \
     v.y = 0.0f;                                                                                                        \
     v.z = pz;                                                                                                          \
-    PSMTXMultVec(rack->field_0x10, &v, &v);                                                                            \
+    PSMTXMultVec(rack->mat, &v, &v);                                                                            \
     PSMTXMultVec(mat, &v, &v);                                                                                         \
     if (v.x < 400.0f && v.x > -400.0f && v.z < 2000.0f && v.z > 0.0f && v.y < 1000.0f && v.y > -1000.0f) {             \
         return 0;                                                                                                      \
@@ -3144,7 +3144,7 @@ void GetPlPos(tagVec* pos, float rate, cEm* pl)
         pl = pPL;
     }
     cParts* parts = pl->getPartsPtr(0);
-    PSVECSubtract(&parts->world, &parts->field_0xb0, &v);
+    PSVECSubtract(&parts->world, &parts->older_world, &v);
     PSVECScale(&v, &v, rate);
     PSVECAdd(&pl->pos, &v, pos);
 }

@@ -64,7 +64,7 @@ void cAtariInfo::getSpeedVector(cModel* model, tagVec* old_pos, tagVec* pos)
         v.z = field_0x00.z;
         RotVector(&v, &model->ang, &v);
         PSVECAdd(&parts->world, &v, (Vec*)pos);
-        PSVECAdd(&parts->field_0xa0, &v, (Vec*)old_pos);
+        PSVECAdd(&parts->old_world, &v, (Vec*)old_pos);
         pos->y = model->pos.y + field_0x10;
         old_pos->y = model->old_pos.y + field_0x10;
     } else {

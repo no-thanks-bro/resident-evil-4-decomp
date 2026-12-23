@@ -67,9 +67,9 @@ static void espgen01_MoveSub(cEspgen* gen)
             return;
         }
         cParts* parts = wk->model->getPartsPtr(wk->parts_no);
-        PSMTXMultVec(parts->field_0x10, &wk->ofs, &wk->pos);
+        PSMTXMultVec(parts->mat, &wk->ofs, &wk->pos);
         Mtx mat;
-        PSMTXCopy(parts->field_0x10, mat);
+        PSMTXCopy(parts->mat, mat);
         mat[3][0] = 0.0f;
         mat[3][1] = 0.0f;
         mat[3][2] = 0.0f;

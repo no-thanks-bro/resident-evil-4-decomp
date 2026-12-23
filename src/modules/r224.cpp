@@ -248,7 +248,7 @@ static void slideDown()
     pos.x = -29.17f;
     pos.y = 0.0f;
     pos.z = -269.88998f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     pos.y = 6000.0f;
     SndCall(6, 8, NULL, 0, 0, NULL);
     pPL->setPos(pos);

@@ -8,9 +8,9 @@ cObjBox::cObjBox()
 
 void cObjBox::move()
 {
-    RotMatrix(field_0x10, ang);
-    TransMatrix(field_0x10, pos);
-    ScaleMatrix(field_0x10, sca);
+    RotMatrix(mat, ang);
+    TransMatrix(mat, pos);
+    ScaleMatrix(mat, sca);
     partsMatCalc();
     partsWorldCalc();
 }

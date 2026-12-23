@@ -47,7 +47,7 @@ void cMotBase::move()
         return;
     }
     MotionGetSpeed(model, &model->motion, 0, &speed, &rot);
-    PSMTXMultVecSR(model->field_0x10, &speed, &speed);
+    PSMTXMultVecSR(model->mat, &speed, &speed);
     PSVECAdd(&pos, &speed, &pos);
     PSVECAdd(&ang, &rot, &ang);
     if (count) {

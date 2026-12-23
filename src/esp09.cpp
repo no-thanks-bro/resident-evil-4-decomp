@@ -39,7 +39,7 @@ static void reset_trace(cEsp* esp)
     if (esp->parent == pEffParentWorld) {
         p = esp->pos;
     } else {
-        PSMTXMultVec(esp->parent->field_0x10, &esp->pos, &p);
+        PSMTXMultVec(esp->parent->mat, &esp->pos, &p);
     }
     if (wk->flag & 1) {
         PSMTXMultVec(cam->view, &p, &p);
@@ -90,7 +90,7 @@ void cEsp09::move()
         if (parts_no >= 0xFE) {
             *p = pos;
         } else {
-            PSMTXMultVec(parent->field_0x10, &pos, p);
+            PSMTXMultVec(parent->mat, &pos, p);
         }
         if (wk->flag & 1) {
             Vec world;

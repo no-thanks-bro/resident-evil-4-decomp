@@ -2724,9 +2724,9 @@ static void mapModelInit(SUB_SCREEN* wk)
                 model->sca.x = 10.0f;
                 model->sca.y = 10.0f;
                 model->sca.z = 10.0f;
-                RotMatrix(model->field_0x10, model->ang);
-                TransMatrix(model->field_0x10, model->pos);
-                ScaleMatrix(model->field_0x10, model->sca);
+                RotMatrix(model->mat, model->ang);
+                TransMatrix(model->mat, model->pos);
+                ScaleMatrix(model->mat, model->sca);
             }
             model->partsMatCalc();
             model->partsWorldCalc();
@@ -2757,11 +2757,11 @@ static void mapModelInit(SUB_SCREEN* wk)
             break;
         }
         mapPositionCheck(room_sat, map_sat, wk->field_0x1a0,
-            MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->field_0x10, wk->field_0x2e0,
+            MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->mat, wk->field_0x2e0,
             g_map_data[wk->map->room_idx].ang, getMapModelNum(&g_map_data[wk->map->room_idx]) - 1, wide);
         if (pSUB && pSUB->id == 3) {
             mapPositionCheck(room_sat, map_sat, wk->field_0x1e0,
-                MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->field_0x10, wk->map->sub_mat,
+                MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->mat, wk->map->sub_mat,
                 g_map_data[wk->map->room_idx].ang, getMapModelNum(&g_map_data[wk->map->room_idx]) - 1, wide);
         }
     }
@@ -2780,7 +2780,7 @@ static void mapModelInit(SUB_SCREEN* wk)
             if (state == ROOM_NOW && num >= 2) {
                 /* A room with several floors: the others have paler colors. */
                 cParts* parts = model->getPartsPtr(0);
-                s8 floor = (int)(parts->field_0x10[3][1] / 100.0f + 0.5f);
+                s8 floor = (int)(parts->mat[3][1] / 100.0f + 0.5f);
 
                 if (floor == wk->field_0x322) {
                     state = 0;
@@ -2970,7 +2970,7 @@ static void doorModelInit(SUB_SCREEN* wk)
 
             model->partsMatCalc();
             PSMTXRotRad(rot, 'y', info[i].ang * PI / 180.0f);
-            PSMTXConcat(MapMgr.at(start)->getPartsPtr(info[i].parts)->field_0x10, rot, model->field_0x10);
+            PSMTXConcat(MapMgr.at(start)->getPartsPtr(info[i].parts)->mat, rot, model->mat);
             model->partsWorldCalc();
         }
         SetMapLight(model);

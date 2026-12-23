@@ -46,9 +46,9 @@ cObj1c* SetFloatIsland(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
             wk->speed.z = 0.0f;
             wk->core = EspPullCoreKind();
             obj->setRno(1, 0, 0, 0);
-            RotMatrix(obj->field_0x10, obj->ang);
-            TransMatrix(obj->field_0x10, obj->pos);
-            ScaleMatrix(obj->field_0x10, obj->sca);
+            RotMatrix(obj->mat, obj->ang);
+            TransMatrix(obj->mat, obj->pos);
+            ScaleMatrix(obj->mat, obj->sca);
             obj->partsMatCalc();
             obj->partsWorldCalc();
             return obj;
@@ -98,9 +98,9 @@ static void Obj1c_Normal(cObj1c* obj)
     if (obj->motion.data) {
         MotionMove(obj, NULL);
     } else {
-        RotMatrix(obj->field_0x10, obj->ang);
-        TransMatrix(obj->field_0x10, obj->pos);
-        ScaleMatrix(obj->field_0x10, obj->sca);
+        RotMatrix(obj->mat, obj->ang);
+        TransMatrix(obj->mat, obj->pos);
+        ScaleMatrix(obj->mat, obj->sca);
         obj->partsMatCalc();
     }
     obj->partsWorldCalc();
@@ -121,9 +121,9 @@ static void Obj1c_Crash(cObj1c* obj)
             obj->setRno(1, 0, 0, 0);
         }
     } else {
-        RotMatrix(obj->field_0x10, obj->ang);
-        TransMatrix(obj->field_0x10, obj->pos);
-        ScaleMatrix(obj->field_0x10, obj->sca);
+        RotMatrix(obj->mat, obj->ang);
+        TransMatrix(obj->mat, obj->pos);
+        ScaleMatrix(obj->mat, obj->sca);
         obj->partsMatCalc();
     }
     obj->partsWorldCalc();
@@ -144,9 +144,9 @@ static void Obj1c_CrashBig(cObj1c* obj)
             obj->setRno(1, 0, 0, 0);
         }
     } else {
-        RotMatrix(obj->field_0x10, obj->ang);
-        TransMatrix(obj->field_0x10, obj->pos);
-        ScaleMatrix(obj->field_0x10, obj->sca);
+        RotMatrix(obj->mat, obj->ang);
+        TransMatrix(obj->mat, obj->pos);
+        ScaleMatrix(obj->mat, obj->sca);
         obj->partsMatCalc();
     }
     obj->partsWorldCalc();

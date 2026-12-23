@@ -130,14 +130,14 @@ void cObjMine::setBullet()
     if (Mine_noScope()) {
         cParts* hand = pPL->getPartsPtr(10);
 
-        PSMTXMultVecSR(hand->field_0x10, &speed_tbl[pG->field_0x7ee4], &speed);
+        PSMTXMultVecSR(hand->mat, &speed_tbl[pG->field_0x7ee4], &speed);
         from = &hand->world;
     } else {
         CamCtrl.getTrajectory(&start, &target);
         GetWepTargetPos(&start, &target, 0, 0, NULL, NULL);
 
         Vec ofs = { -100.0f, -100.0f, -300.0f };
-        PSMTXMultVecSR(pPL->field_0x10, &ofs, &ofs);
+        PSMTXMultVecSR(pPL->mat, &ofs, &ofs);
         PSVECAdd(&start, &ofs, &start);
         from = &start;
         PSVECSubtract(&target, &start, &dir);
@@ -218,7 +218,7 @@ void cObjMine::setCartridge()
     pos.x = -348.0f;
     pos.y = -63.0f;
     pos.z = 38.0f;
-    PSMTXMultVec(body->field_0x10, &pos, &pos);
+    PSMTXMultVec(body->mat, &pos, &pos);
     ang.x = 0.0f;
     ang.y = 0.0f;
     ang.z = RAD(90.0f);
@@ -228,7 +228,7 @@ void cObjMine::setCartridge()
     speed.x += fRand1_1() * 15.0f;
     speed.y += fRand1_1() * 15.0f;
     speed.z += fRand1_1() * 15.0f;
-    PSMTXMultVecSR(body->field_0x10, &speed, &speed);
+    PSMTXMultVecSR(body->mat, &speed, &speed);
     obj = SetObj10(WepCommonData(122), WepCommonData(123), &pos, &ang, &speed, 10.0f, 50.0f, 30, 3);
     if (obj != NULL) {
         Obj10SetEst(obj, 0, 0, 0, 0, 0, 0, 0x13, 0, 0);

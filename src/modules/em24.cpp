@@ -260,14 +260,14 @@ static void Em24_R1_00(cEm24* em)
         if (em->motion.field_0xcc & 1) {
             cParts* parts = em->getPartsPtr(5);
 
-            Em24AtkHitCk(em, &parts->world, &parts->field_0xa0, 0);
+            Em24AtkHitCk(em, &parts->world, &parts->old_world, 0);
         }
         if (!(em->motion.field_0xcc & 0x80)) {
             Vec speed;
             float floor;
 
             em->atari_info.onSca();
-            PSMTXMultVecSR(em->field_0x10, &wk->speed, &speed);
+            PSMTXMultVecSR(em->mat, &wk->speed, &speed);
             PSVECAdd(&em->pos, &speed, &em->pos);
             wk->speed.y -= 20.0f;
             floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
@@ -556,8 +556,8 @@ static void Em24SetSlope(cEm24* em)
         back.x = 0.0f;
         back.y = 1000.0f;
         back.z = -200.0f;
-        PSMTXMultVec(em->field_0x10, &front, &front);
-        PSMTXMultVec(em->field_0x10, &back, &back);
+        PSMTXMultVec(em->mat, &front, &front);
+        PSMTXMultVec(em->mat, &back, &back);
         front_y = SatMgr.getFloor(&front, NULL, 600.0f, 100000.0f, 0);
         if (GetWaterHeight(front, &water) && front_y < water) {
             front_y = water;
@@ -582,7 +582,7 @@ static void Em24SetSlope(cEm24* em)
         ang = -Vu0Atan2f(front_y, SQRTF(SQ_DIST_XZ(&front, &back)));
         wk->slope.x = wk->slope.x * 0.95f + ang * 0.05f;
         RotMatrix(mat, wk->slope);
-        PSMTXConcat(em->field_0x10, mat, em->field_0x10);
-        TransMatrix(em->field_0x10, em->pos);
+        PSMTXConcat(em->mat, mat, em->mat);
+        TransMatrix(em->mat, em->pos);
     }
 }

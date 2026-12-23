@@ -140,7 +140,7 @@ void EspRoomInit()
     EffSetFinalCol(0xFF, 0xFF, 0xFF, 0xFF);
     g_pEspSys->dmy_esp = &g_DmyEsp;
     pEffParentWorld = &g_EffParentWorld;
-    PSMTXIdentity(g_EffParentWorld.field_0x10);
+    PSMTXIdentity(g_EffParentWorld.mat);
     sys->esp_array = NULL;
     sys->field_0x9b44 = CORE_KIND_SYSTEM;
     EspCoreKindInit();

@@ -84,7 +84,7 @@ void cObjSniper::setCartridge()
     pos.x = -240.0f;
     pos.y = -20.0f;
     pos.z = 70.0f;
-    PSMTXMultVec(hand->field_0x10, &pos, &pos);
+    PSMTXMultVec(hand->mat, &pos, &pos);
     ang.x = 0.0f;
     ang.y = 0.0f;
     ang.z = 0.0f;
@@ -94,7 +94,7 @@ void cObjSniper::setCartridge()
     speed.x += fRand1_1() * 15.0f;
     speed.y += fRand1_1() * 15.0f;
     speed.z += fRand1_1() * 15.0f;
-    PSMTXMultVecSR(hand->field_0x10, &speed, &speed);
+    PSMTXMultVecSR(hand->mat, &speed, &speed);
     obj = SetObj10(WepData(11), WepData(12), &pos, &ang, &speed, 10.0f, 50.0f, 40, 3);
     if (obj != NULL) {
         Obj10SetEst(obj, 0, 0, 0, 0, 0, 0, 0x13, 0, 0);

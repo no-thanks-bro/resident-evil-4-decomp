@@ -55,7 +55,7 @@ int cEsp0c::SetFreeWork(cEspSeqTbl* tbl, u32*)
     wk->water_eff_no = tbl->prm_int[0];
     wk->water_est_no = tbl->prm_int[1];
     if (parent != pEffParentWorld) {
-        ApplyMatrix(&parent->field_0x10);
+        ApplyMatrix(&parent->mat);
         parent = pEffParentWorld;
     }
     switch (tbl->prm[2]) {

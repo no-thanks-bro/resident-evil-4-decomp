@@ -316,7 +316,7 @@ static void warpTask(int out)
     pl->setRightHand(1);
     pl->field_0x958->setTrans(true, 0);
     SceEventEnd(0);
-    CamCtrl.qfps.setPlayerLocation(pPL->field_0x10, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
     FadeIn(2, 30);
     SmdSetTrans(0x5C, 1);
     if (!RSF_CK(pG->room_no, 10)) {
@@ -913,9 +913,9 @@ void DoorCloseEnd()
 
 static void hitMatUpdate(cEm* em)
 {
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }

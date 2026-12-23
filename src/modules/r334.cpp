@@ -502,9 +502,9 @@ static void leverMove(cObj* lever, float start, float end)
 
 static void calcMatrix(cModel* model)
 {
-    RotMatrix(model->field_0x10, model->ang);
-    TransMatrix(model->field_0x10, model->pos);
-    ScaleMatrix(model->field_0x10, model->sca);
+    RotMatrix(model->mat, model->ang);
+    TransMatrix(model->mat, model->pos);
+    ScaleMatrix(model->mat, model->sca);
     model->partsMatCalc();
     model->partsWorldCalc();
 }
@@ -653,8 +653,8 @@ static void truckTask()
         Vec ang;
         Vec from = { 0.0f, 0.0f, 0.0f };
         Vec to = { 0.0f, 0.0f, 1.0f };
-        PSMTXMultVec(pWork->truck->parts->next_parts->field_0x10, &to, &to);
-        PSMTXMultVec(pWork->truck->parts->next_parts->field_0x10, &from, &from);
+        PSMTXMultVec(pWork->truck->parts->next_parts->mat, &to, &to);
+        PSMTXMultVec(pWork->truck->parts->next_parts->mat, &from, &from);
         ang.x = ang.z = 0.0f;
         ang.y = GetXZAngle(&from, &to);
         pWork->truck_hit[0]->pos = pos;
@@ -784,7 +784,7 @@ static void bullTask()
         SubCharCtrl((SCC_MODE)5, 0);
         Vec pos = pWork->bull->parts->pos;
         Vec ang;
-        Matrix2AxisAngle(pWork->bull->parts->next_parts->field_0x10, ang);
+        Matrix2AxisAngle(pWork->bull->parts->next_parts->mat, ang);
         Vec ofs = { 0.0f, 0.0f, -4600.4004f };
         Mtx mat;
         PSMTXRotRad(mat, 'y', ang.y);

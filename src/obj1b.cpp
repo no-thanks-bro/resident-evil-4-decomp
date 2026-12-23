@@ -86,9 +86,9 @@ cObjSpear* SetSpear(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
             wk->field_0x7d = 0xFF;
             wk->est_del_id = 50;
             obj->setRno(1, 0, 0, 0);
-            RotMatrix(obj->field_0x10, obj->ang);
-            TransMatrix(obj->field_0x10, obj->pos);
-            ScaleMatrix(obj->field_0x10, obj->sca);
+            RotMatrix(obj->mat, obj->ang);
+            TransMatrix(obj->mat, obj->pos);
+            ScaleMatrix(obj->mat, obj->sca);
             obj->partsMatCalc();
             obj->partsWorldCalc();
             return obj;
@@ -140,9 +140,9 @@ static void Spear_Normal(cObjSpear* obj)
     if (obj->motion.data) {
         MotionMove(obj, NULL);
     } else {
-        RotMatrix(obj->field_0x10, obj->ang);
-        TransMatrix(obj->field_0x10, obj->pos);
-        ScaleMatrix(obj->field_0x10, obj->sca);
+        RotMatrix(obj->mat, obj->ang);
+        TransMatrix(obj->mat, obj->pos);
+        ScaleMatrix(obj->mat, obj->sca);
         obj->partsMatCalc();
     }
     obj->partsWorldCalc();
@@ -181,9 +181,9 @@ static void Spear_Ground(cObjSpear* obj)
         }
         break;
     }
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
-    ScaleMatrix(obj->field_0x10, obj->sca);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
+    ScaleMatrix(obj->mat, obj->sca);
     obj->partsMatCalc();
     obj->partsWorldCalc();
 }
@@ -204,18 +204,18 @@ static void Spear_Parent(cObjSpear* obj)
     OBJ1B_WORK* wk = &obj->wk;
     cEm* em = wk->em;
 
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
-    ScaleMatrix(obj->field_0x10, obj->sca);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
+    ScaleMatrix(obj->mat, obj->sca);
     if (em && em->parts) {
         Mtx mat;
         cParts* parts = em->getPartsPtr(wk->parts_no);
-        PSMTXConcat(parts->field_0x10, obj->field_0x10, mat);
+        PSMTXConcat(parts->mat, obj->mat, mat);
         if (!(obj->wk.flag & 1)) {
             MtxNormalize(mat);
         }
-        PSMTXCopy(mat, obj->field_0x10);
-        ScaleMatrix(obj->field_0x10, obj->sca);
+        PSMTXCopy(mat, obj->mat);
+        ScaleMatrix(obj->mat, obj->sca);
     }
     if (obj->motion.data) {
         obj->motion.state |= 0x40000000;
@@ -240,14 +240,14 @@ static void Spear_Parent(cObjSpear* obj)
                     pos.x = 0.0f;
                     pos.y = 0.0f;
                     pos.z = 0.0f;
-                    PSMTXMultVec(obj->field_0x10, &pos, &pos);
+                    PSMTXMultVec(obj->mat, &pos, &pos);
                     EstSet(NULL, -1, &pos, NULL, 0x27, 0xB, 0, 0, NULL, NULL);
                 } else {
                     Vec pos;
                     pos.x = 0.0f;
                     pos.y = 0.0f;
                     pos.z = 0.0f;
-                    PSMTXMultVec(obj->field_0x10, &pos, &pos);
+                    PSMTXMultVec(obj->mat, &pos, &pos);
                     EstSet(NULL, -1, &pos, NULL, 0x27, 0xB, 0, 0, NULL, NULL);
                 }
             }
@@ -300,7 +300,7 @@ static void Spear_Fall(cObjSpear* obj)
     }
     for (i = 0; i < 3; i++) {
         p = &point[i];
-        PSMTXMultVec(obj->field_0x10, &base[wk->type][i], &p->pos);
+        PSMTXMultVec(obj->mat, &base[wk->type][i], &p->pos);
         p->old_pos = p->pos;
     }
     for (i = 0; i < 3; i++) {
@@ -393,28 +393,28 @@ static void Spear_Fall(cObjSpear* obj)
     VECNormalize(&x, &x);
     VECNormalize(&y, &y);
     VECNormalize(&z, &z);
-    obj->field_0x10[0][0] = x.x;
-    obj->field_0x10[0][1] = x.y;
-    obj->field_0x10[0][2] = x.z;
-    obj->field_0x10[1][0] = y.x;
-    obj->field_0x10[1][1] = y.y;
-    obj->field_0x10[1][2] = y.z;
-    obj->field_0x10[2][0] = z.x;
-    obj->field_0x10[2][1] = z.y;
-    obj->field_0x10[2][2] = z.z;
+    obj->mat[0][0] = x.x;
+    obj->mat[0][1] = x.y;
+    obj->mat[0][2] = x.z;
+    obj->mat[1][0] = y.x;
+    obj->mat[1][1] = y.y;
+    obj->mat[1][2] = y.z;
+    obj->mat[2][0] = z.x;
+    obj->mat[2][1] = z.y;
+    obj->mat[2][2] = z.z;
     PSVECScale(&base[wk->type][0], &d, -1.0f);
-    TransMatrix(obj->field_0x10, point[0].pos);
-    PSMTXMultVec(obj->field_0x10, &d, &d);
-    TransMatrix(obj->field_0x10, d);
+    TransMatrix(obj->mat, point[0].pos);
+    PSMTXMultVec(obj->mat, &d, &d);
+    TransMatrix(obj->mat, d);
     obj->pos = d;
     length = point[0].speed.x * point[0].speed.x + point[0].speed.y * point[0].speed.y + point[0].speed.z * point[0].speed.z +
              point[1].speed.x * point[1].speed.x + point[1].speed.y * point[1].speed.y + point[1].speed.z * point[1].speed.z +
              point[2].speed.x * point[2].speed.x + point[2].speed.y * point[2].speed.y + point[2].speed.z * point[2].speed.z;
     if (length < 25.0f) {
-        obj->pos.x = obj->field_0x10[3][0];
-        obj->pos.y = obj->field_0x10[3][1];
-        obj->pos.z = obj->field_0x10[3][2];
-        Matrix2AxisAngle(obj->field_0x10, obj->ang);
+        obj->pos.x = obj->mat[3][0];
+        obj->pos.y = obj->mat[3][1];
+        obj->pos.z = obj->mat[3][2];
+        Matrix2AxisAngle(obj->mat, obj->ang);
         obj->setRno(1, 1, 0, 0);
     }
     obj->partsWorldCalc();
@@ -462,8 +462,8 @@ static void Spear_Throw(cObjSpear* obj)
     obj->ang.x = -Vu0Atan2f(d.y, SQRTF(d.x * d.x + d.z * d.z));
     obj->ang.y = Vu0Atan2f(d.x, d.z);
     obj->ang.z = 0.0f;
-    RotMatrix(obj->field_0x10, obj->ang);
-    TransMatrix(obj->field_0x10, obj->pos);
+    RotMatrix(obj->mat, obj->ang);
+    TransMatrix(obj->mat, obj->pos);
     obj->partsWorldCalc();
 
     Vec pos;
@@ -504,7 +504,7 @@ static int Spear_HitCk(cObjSpear* obj)
             Vec dir;
             parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
             cParts* parts = em->getPartsPtr(parts_no);
-            EspMTXInverse(&parts->field_0x10, &mat);
+            EspMTXInverse(&parts->mat, &mat);
             PSMTXMultVec(mat, &yarare->field_0x10, &obj->pos);
             VECNormalize(&obj->pos, &dir);
             PSVECScale(&dir, &dir, -50.0f);
@@ -600,10 +600,10 @@ void cObjSpear::setFall(u8 type, tagVec* speed)
     }
     w->type = type;
     w->em = NULL;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    Matrix2AxisAngle(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    Matrix2AxisAngle(this->mat, ang);
     r_no[0] = 1;
     r_no[1] = 4;
     r_no[2] = 0;
@@ -623,17 +623,17 @@ void cObjSpear::setThrow(tagVec* speed)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 1000.0f;
-        PSMTXMultVecSR(field_0x10, &v, &w->throw_speed);
+        PSMTXMultVecSR(mat, &v, &w->throw_speed);
     }
     ang.x = -Vu0Atan2f(v.y, SQRTF(v.x * v.x + v.z * v.z));
     ang.y = Vu0Atan2f(w->throw_speed.x, w->throw_speed.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
+    pos.x = mat[3][0];
+    pos.y = mat[3][1];
+    pos.z = mat[3][2];
     old_pos = pos;
-    RotMatrix(field_0x10, ang);
-    TransMatrix(field_0x10, pos);
+    RotMatrix(mat, ang);
+    TransMatrix(mat, pos);
     w->em = NULL;
     r_no[0] = 1;
     r_no[1] = 5;

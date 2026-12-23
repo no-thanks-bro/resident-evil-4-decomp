@@ -42,13 +42,13 @@ void cObjObaModel::move()
             return;
         }
         if (field_0x11d == 0) {
-            PSMTXMultVec(w->em->getPartsPtr(w->parts_no)->field_0x10, &w->offset, &pos);
+            PSMTXMultVec(w->em->getPartsPtr(w->parts_no)->mat, &w->offset, &pos);
             if (pos.y < w->em->pos.y + 2000.0f) {
                 pos.y = w->em->pos.y;
             }
         }
         if (field_0x11d == 1) {
-            PSMTXMultVec(w->em->field_0x10, &w->offset, &pos);
+            PSMTXMultVec(w->em->mat, &w->offset, &pos);
         }
         if (w->em->atari_info.flag & 0x200) {
             atari_info.flag |= 0x200;
@@ -56,9 +56,9 @@ void cObjObaModel::move()
             atari_info.flag &= ~0x200;
         }
     }
-    RotMatrix(field_0x10, ang);
-    TransMatrix(field_0x10, pos);
-    ScaleMatrix(field_0x10, sca);
+    RotMatrix(mat, ang);
+    TransMatrix(mat, pos);
+    ScaleMatrix(mat, sca);
     matUpdate();
     atari_info.move();
 }

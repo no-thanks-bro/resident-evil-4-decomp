@@ -1282,8 +1282,8 @@ void Em22_R1_0C(cEm22* em)
             pos1.x = 1000.0f;
             pos1.y = 500.0f;
             pos1.z = 0.0f;
-            PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-            PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+            PSMTXMultVec(em->mat, &pos0, &pos0);
+            PSMTXMultVec(em->mat, &pos1, &pos1);
             if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
                 side = 0;
             }
@@ -1294,8 +1294,8 @@ void Em22_R1_0C(cEm22* em)
             pos1.x = -1000.0f;
             pos1.y = 500.0f;
             pos1.z = 0.0f;
-            PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-            PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+            PSMTXMultVec(em->mat, &pos0, &pos0);
+            PSMTXMultVec(em->mat, &pos1, &pos1);
             if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
                 side = 1;
             }
@@ -1349,7 +1349,7 @@ void Em22_R1_ck_0D(cEm22* em)
     if (!(wk->flag & 1)) {
         return;
     }
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     PSMTXMultVec(mat, &pPL->pos, &pos);
     if (pos.x > 500.0f) {
         return;
@@ -1588,7 +1588,7 @@ void Em22PlCatch_00(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y); /* the result is not used */
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 54), NULL, 3, 1, 0);
         pl->r_no[2]++;
     case 3:
@@ -1634,7 +1634,7 @@ void Em22_R1_ck_0F(cEm22* em)
     if (pPL->dmg_info.isDamage()) {
         return;
     }
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     PSMTXMultVec(mat, &pPL->pos, &pos);
     if (pos.x > 500.0f) {
         return;
@@ -2037,7 +2037,7 @@ void Em22_R1_Dm_01(cEm22* em)
             wk->speed.z = 0.0f;
             break;
         }
-        PSMTXMultVecSR(em->field_0x10, &wk->speed, &wk->speed);
+        PSMTXMultVecSR(em->mat, &wk->speed, &wk->speed);
         if (em->hp <= 0) {
             SndStop(wk->voice_id, 0);
             SndCall(8, 0x1E, &em->pos, em->id, 0, em);
@@ -2222,7 +2222,7 @@ void Em22_R1_Die_00(cEm22* em)
             }
             em->pos.y -= 3.0f;
         }
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         if (wk->timer2) {
             wk->timer2--;
         } else {
@@ -2291,9 +2291,9 @@ void Em22LeanMove(cEm22* em, float ang)
     Vec axis;
     float lean;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->motion.state |= 0x40000000;
     lean = 0.0f;
     if (ang > 0.0f) {
@@ -2312,11 +2312,11 @@ void Em22LeanMove(cEm22* em, float ang)
         axis.x = 0.0f;
         axis.y = 0.0f;
         axis.z = 1.0f;
-        PSMTXMultVecSR(em->field_0x10, &axis, &axis);
+        PSMTXMultVecSR(em->mat, &axis, &axis);
         PSMTXRotAxisRad(mat, &axis, wk->lean);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
 }
 
 /* Looks at the player. */
@@ -2368,13 +2368,13 @@ void Em22NeckMove(cEm22* em)
     ang = wk->neck_ang_x * (1.0f / 3.0f);
     parts = em->getPartsPtr(3);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mat, parts->local_mat);
     parts = em->getPartsPtr(4);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mat, parts->local_mat);
     parts = em->getPartsPtr(5);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mat, parts->local_mat);
 }
 
 void Em22YarareSet(cEm22* em)
@@ -2474,8 +2474,8 @@ bool Em22PlCameraCk(cEm22* em)
     target.x = 115.0f;
     target.y = 349.0f;
     target.z = 136.0f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     if (EatMgr.hitCheck(target, pos, NULL, NULL, 0, 0)) {
         return true;
     }
@@ -2510,8 +2510,8 @@ void Em22PlCamera(cEm22* em, int no)
         target.z = -208.0f;
         break;
     }
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 0.2f);
     PosToPos(&cam->target, &target, &wk->camera.target, 0.2f);
     if (SQ_DIST(&wk->camera.pos, &wk->camera.target) > 100.0f) {
@@ -2745,7 +2745,7 @@ bool Em22AimedCk(cEm22* em)
     if (pPL->field_0x958->field_0x34->field_0x430 && pPL->field_0x958->field_0x34->field_0x430 == em) {
         return true;
     }
-    PSMTXInverse(pPL->getPartsPtr(10)->field_0x10, mat);
+    PSMTXInverse(pPL->getPartsPtr(10)->mat, mat);
     PSMTXMultVec(mat, &em->getPartsPtr(0)->world, &pos);
     if (pos.x > 0.0f) {
         return false;
@@ -2784,10 +2784,10 @@ void Em22DieScaleMove(cEm22* em)
     sca.z = 1.0f;
     ScaleMatrix(mat, sca);
     for (parts = em->parts; parts; parts = parts->next_parts) {
-        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
-        parts->field_0x10[3][0] = parts->world.x;
-        parts->field_0x10[3][1] = parts->world.y;
-        parts->field_0x10[3][2] = parts->world.z;
+        PSMTXConcat(mat, parts->mat, parts->mat);
+        parts->mat[3][0] = parts->world.x;
+        parts->mat[3][1] = parts->world.y;
+        parts->mat[3][2] = parts->world.z;
     }
 }
 
@@ -2837,7 +2837,7 @@ bool Em22WallCk(cEm22* em)
         return false;
     }
     parts = em->getPartsPtr(2);
-    PSMTXCopy(em->field_0x10, mat);
+    PSMTXCopy(em->mat, mat);
     TransMatrix(mat, parts->world);
     pos0.x = 0.0f;
     pos0.y = 500.0f;
@@ -2883,7 +2883,7 @@ bool Em22PlRunCk2(cEm22* em)
     if (ABSF(ang) > RAD(45.0f)) {
         return false;
     }
-    PSMTXInverse(pPL->field_0x10, mat);
+    PSMTXInverse(pPL->mat, mat);
     PSMTXMultVec(mat, &em->pos, &pos);
     if (pos.x > 1500.0f) {
         return false;

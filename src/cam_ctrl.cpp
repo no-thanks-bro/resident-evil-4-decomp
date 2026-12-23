@@ -243,7 +243,7 @@ int cameraHitCheck(tagVec* hit, tagVec* normal, tagVec from, tagVec to)
 
             at->field_0x00.y -= 1000.0f;
             at->field_0x18 += 1000.0f;
-            PSMTXMultVec(parts->field_0x10, &at->field_0x00, &bottom);
+            PSMTXMultVec(parts->mat, &at->field_0x00, &bottom);
             f32 r = at->field_0x10 * sub_near;
             if (ret) {
                 end = *hit;
@@ -996,7 +996,7 @@ static int keepOffHead(Mtx m, Vec* pos)
     Vec head_l;
     Vec pos_l;
 
-    PSMTXMultVec(pPL->getPartsPtr(4)->field_0x10, &head_ofs[pG->field_0x7eea], &head);
+    PSMTXMultVec(pPL->getPartsPtr(4)->mat, &head_ofs[pG->field_0x7eea], &head);
     p = *pos;
     if (PSVECDistance(&p, &head) < head_near * head_size[pG->field_0x7eea]) {
         PSMTXInverse(m, inv);
@@ -1450,9 +1450,9 @@ void CameraControl::r0_Free()
     switch (step) {
     case 0:
         PSMTXIdentity(mtx);
-        mtx[3][0] = pPL->field_0x10[3][0];
-        mtx[3][1] = pPL->field_0x10[3][1];
-        mtx[3][2] = pPL->field_0x10[3][2];
+        mtx[3][0] = pPL->mat[3][0];
+        mtx[3][1] = pPL->mat[3][1];
+        mtx[3][2] = pPL->mat[3][2];
         ang.x = 0.0f;
         ang.y = pPL->ang.y;
         ang.z = 0.0f;
@@ -1488,9 +1488,9 @@ void CameraControl::r0_Free()
         ang.x -= joy->substick_y * 0.00125f;
         ang.x = CLAMP(ang.x, -PI / 4.0f, PI * 0.35f);
         ang.y = ang.y < -PI ? PI : (ang.y > PI ? -PI : ang.y);
-        mtx[3][0] = pPL->field_0x10[3][0];
-        mtx[3][1] = pPL->field_0x10[3][1];
-        mtx[3][2] = pPL->field_0x10[3][2];
+        mtx[3][0] = pPL->mat[3][0];
+        mtx[3][1] = pPL->mat[3][1];
+        mtx[3][2] = pPL->mat[3][2];
         {
             Vec x_axis = { 1.0f, 0.0f, 0.0f };
             Vec y_axis = { 0.0f, 1.0f, 0.0f };

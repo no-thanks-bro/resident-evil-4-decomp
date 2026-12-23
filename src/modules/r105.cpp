@@ -352,8 +352,8 @@ static void puzzleTurn()
                 Mtx mat;
 
                 PSMTXConcat(rot, org, mat);
-                copyRot(obj->field_0x50, mat);
-                *(MTX_COPY*)obj->field_0x10 = *(MTX_COPY*)obj->field_0x50;
+                copyRot(obj->local_mat, mat);
+                *(MTX_COPY*)obj->mat = *(MTX_COPY*)obj->local_mat;
                 if (obj->parts) {
                     obj->partsMatCalc();
                     obj->partsWorldCalc();
@@ -365,7 +365,7 @@ static void puzzleTurn()
 
             if (obj) {
                 Mtx& org = puzzle->piece[0].mat;
-                Mtx& mat = obj->field_0x50;
+                Mtx& mat = obj->local_mat;
 
                 roundMtx(obj, mat);
                 copyRot(org, mat);
@@ -396,7 +396,7 @@ static int ckPuzzleEnd()
     Mtx mat;
 
     if (puzzle->piece[0].obj) {
-        copyRot(mat, puzzle->piece[0].obj->field_0x10);
+        copyRot(mat, puzzle->piece[0].obj->mat);
     }
     PSMTXMultVec(mat, &x, &x);
     PSMTXMultVec(mat, &y, &y);
@@ -499,8 +499,8 @@ static void initPuzzle()
             PSMTXConcat(rot, mat, mat);
             PSMTXRotRad(rot, 'x', -1.5707964f);
             PSMTXConcat(rot, mat, mat);
-            copyRot(obj->field_0x50, mat);
-            *(MTX_COPY*)obj->field_0x10 = *(MTX_COPY*)obj->field_0x50;
+            copyRot(obj->local_mat, mat);
+            *(MTX_COPY*)obj->mat = *(MTX_COPY*)obj->local_mat;
             if (obj->parts) {
                 obj->partsMatCalc();
                 obj->partsWorldCalc();

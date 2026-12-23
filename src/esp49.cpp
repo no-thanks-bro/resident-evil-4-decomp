@@ -28,7 +28,7 @@ void cEsp49::move()
         float height;
         wk->a = a;
         if (parent != pEffParentWorld && (parent_time == 0xFF || time >= parent_time)) {
-            PSMTXMultVec(parent->field_0x10, &pos, &world);
+            PSMTXMultVec(parent->mat, &pos, &world);
         } else {
             world = pos;
         }

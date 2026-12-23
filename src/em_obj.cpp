@@ -20,9 +20,9 @@ void cEmObj::EmObjMove()
 {
     EM_OBJ_WORK* p = &wk;
 
-    RotMatrix(field_0x10, ang);
-    TransMatrix(field_0x10, pos);
-    ScaleMatrix(field_0x10, sca);
+    RotMatrix(mat, ang);
+    TransMatrix(mat, pos);
+    ScaleMatrix(mat, sca);
     if (wk.flag & 1) {
         MotionMove(this, NULL);
     } else {

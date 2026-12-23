@@ -48,8 +48,8 @@ void cEsp0e::move()
                 return;
             }
             cParts* parts = model->getPartsPtr(parts_no);
-            PSMTXMultVec(parts->field_0x10, &pos, &wk->pos);
-            PSMTXCopy(parts->field_0x10, rot);
+            PSMTXMultVec(parts->mat, &pos, &wk->pos);
+            PSMTXCopy(parts->mat, rot);
             rot[3][0] = 0.0f;
             rot[3][1] = 0.0f;
             rot[3][2] = 0.0f;

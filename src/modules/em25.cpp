@@ -420,9 +420,9 @@ static void Em25_R1_01(cEm25* em)
         em->field_0x188 = 1.0f;
         em->hp = em->max_hp;
         em->be_flag |= 2;
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        TransMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        TransMatrix(em->mat, em->sca);
         MotionSetCore(em, &em->motion, EmMotion(em, 38), EmMotion(em, 46), 0, 1, 0);
         for (parts = em->parts; parts; parts = parts->next_parts) {
             parts->sca.x = 1.0f;
@@ -890,7 +890,7 @@ static void Em25_R1_09(cEm25* em)
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = 1.0f;
-        PSMTXMultVecSR(p->field_0x10, &dir, &dir);
+        PSMTXMultVecSR(p->mat, &dir, &dir);
         if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
             dir.z = 1.0f;
         }
@@ -1055,9 +1055,9 @@ static void Em25_R1_Dm_01(cEm25* em)
         if (wk->parent) {
             em->ang.y = wk->parent->ang.y;
         }
-        em->pos.x = em->field_0x10[3][0];
+        em->pos.x = em->mat[3][0];
         em->pos.y = wk->parent->pos.y;
-        em->pos.z = em->field_0x10[3][2];
+        em->pos.z = em->mat[3][2];
         if (wk->parent) {
             from = wk->parent->pos;
             to = em->pos;
@@ -1362,10 +1362,10 @@ static void Em25ParentMove(cEm25* em)
         ang = Muku(&parent->pos, &target, parent->ang.y, RAD(90.0f));
         em->ang.y += Muku2(em->ang.y, ang, PI / 32.0f);
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
-    PSMTXConcat(parts->field_0x10, em->field_0x10, em->field_0x10);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
+    PSMTXConcat(parts->mat, em->mat, em->mat);
     em->motion.state |= 0x40000000;
 }
 
@@ -1511,7 +1511,7 @@ static bool Em25AtkHitCk(cEm25* em, u32 atk_no, u32 parts_no)
     }
     atk = &Em25_atk_tbl[atk_no];
     parts = em->getPartsPtr(parts_no);
-    hit = EmAtkHitCk(atk, &parts->world, &parts->field_0xa0, 0);
+    hit = EmAtkHitCk(atk, &parts->world, &parts->old_world, 0);
     if (hit) {
         if (hit & 1) {
             wk->atk_hit = 1;
@@ -1566,7 +1566,7 @@ static bool Em25CatchCk(cEm25* em)
     if (STA_CK(STATUS_FLAG_30)) {
         return false;
     }
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     PSMTXMultVec(mat, &pPL->pos, &pos);
     if (pos.x < -300.0f) {
         return false;
@@ -1644,10 +1644,10 @@ static void Em25ScaleMove(cEm25* em)
     sca.z = 1.0f;
     ScaleMatrix(mat, sca);
     for (parts = em->parts; parts; parts = parts->next_parts) {
-        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
-        parts->field_0x10[3][0] = parts->world.x;
-        parts->field_0x10[3][1] = parts->world.y;
-        parts->field_0x10[3][2] = parts->world.z;
+        PSMTXConcat(mat, parts->mat, parts->mat);
+        parts->mat[3][0] = parts->world.x;
+        parts->mat[3][1] = parts->world.y;
+        parts->mat[3][2] = parts->world.z;
     }
 }
 
@@ -1853,8 +1853,8 @@ static void Em25PlHeadBreak()
     speed.x = 0.0f;
     speed.y = 50.0f;
     speed.z = -25.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
-    PSMTXMultVecSR(pPL->field_0x10, &speed, &speed);
+    PSMTXMultVec(parts->mat, &pos, &pos);
+    PSMTXMultVecSR(pPL->mat, &speed, &speed);
     if (pG->field_0x7eea == 2) {
         model = DataAdr(pG->field_0x58, 13);
     } else if (pG->field_0x7eed == 2 && pG->field_0x7eea == 0) {

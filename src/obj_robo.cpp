@@ -98,10 +98,10 @@ cObjRobo* SetObjRobo(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
         obj->ang.y = 0.0f;
         obj->ang.z = 0.0f;
     }
-    RotMatrix(obj->field_0x50, obj->ang);
-    TransMatrix(obj->field_0x50, obj->pos);
-    ScaleMatrix(obj->field_0x50, obj->sca);
-    PSMTXCopy(obj->field_0x50, obj->field_0x10);
+    RotMatrix(obj->local_mat, obj->ang);
+    TransMatrix(obj->local_mat, obj->pos);
+    ScaleMatrix(obj->local_mat, obj->sca);
+    PSMTXCopy(obj->local_mat, obj->mat);
     obj->partsMatCalc();
     obj->partsWorldCalc();
     wk->mode = 0;
@@ -234,7 +234,7 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
             pos[i].x = 0.0f;
             pos[i].y = 100.0f;
             pos[i].z = 0.0f;
-            PSMTXMultVec(parts->field_0x10, &pos[i], &pos[i]);
+            PSMTXMultVec(parts->mat, &pos[i], &pos[i]);
         }
         MotionMove(obj, NULL);
         obj->partsWorldCalc();
@@ -615,7 +615,7 @@ void cObjRobo::SatMove(cObjRobo* obj, tagVec* old_pos, u32 no)
     now.x = 0.0f;
     now.y = 100.0f;
     now.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &now, &now);
+    PSMTXMultVec(parts->mat, &now, &now);
     PSVECSubtract(&now, (Vec*)old_pos, &move);
     if (!(pl->field_0x524 & 0x100)) {
         if (SatMoveSub(pl, &pos, &move) == 1) {
@@ -653,14 +653,14 @@ int cObjRobo::SatMoveSub(cModel* model, tagVec* pos, tagVec* move)
                 cEm* wep = ((cEm10*)model)->wk.wep;
                 for (cParts* parts = (cParts*)(cCoord*)((cEm10*)model)->wk.wep; parts; parts = parts->next_parts) {
                     Vec trans;
-                    trans.x = parts->field_0x10[3][0];
-                    trans.y = parts->field_0x10[3][1];
-                    trans.z = parts->field_0x10[3][2];
+                    trans.x = parts->mat[3][0];
+                    trans.y = parts->mat[3][1];
+                    trans.z = parts->mat[3][2];
                     PSVECAdd(&trans, (Vec*)move, &trans);
-                    parts->field_0x10[3][0] = trans.x;
-                    parts->field_0x10[3][1] = trans.y;
-                    parts->field_0x10[3][2] = trans.z;
-                    parts->field_0x10[3][3] = 1.0f;
+                    parts->mat[3][0] = trans.x;
+                    parts->mat[3][1] = trans.y;
+                    parts->mat[3][2] = trans.z;
+                    parts->mat[3][3] = 1.0f;
                 }
                 wep->be_flag |= 0x100000;
                 wep->field_0x494 |= 1;

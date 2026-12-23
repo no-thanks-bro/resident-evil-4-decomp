@@ -173,9 +173,9 @@ static void checkDamage(cEmItem* em)
     if (em->field_0x11d == 1) {
         SndCall(6, 0x2E, &em->pos, 0, 0, em);
     }
-    pG->pl_pos.x = em->field_0x10[3][0];
-    pG->pl_pos.y = em->field_0x10[3][1];
-    pG->pl_pos.z = em->field_0x10[3][2];
+    pG->pl_pos.x = em->mat[3][0];
+    pG->pl_pos.y = em->mat[3][1];
+    pG->pl_pos.z = em->mat[3][2];
 }
 
 void cEmItem::move()
@@ -202,9 +202,9 @@ static void r0_move(cEmItem* em)
 static void r1_stand(cEmItem* em)
 {
     if (em->r_no[2] == 0) {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
         em->partsWorldCalc();
         em->r_no[2]++;
@@ -214,9 +214,9 @@ static void r1_stand(cEmItem* em)
 
 static void r1_hang(cEmItem* em)
 {
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
     rotate(em);
@@ -228,15 +228,15 @@ static void r1_parent(cEmItem* em)
     cEm* parent = wk->parent;
     Mtx mat;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     if (parent && parent->parts) {
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, em->field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, em->mat, mat);
         if (wk->parent_scale == 0) {
             MtxNormalize(mat)
         }
-        PSMTXCopy(mat, em->field_0x10);
+        PSMTXCopy(mat, em->mat);
     }
     if (em->motion.data) {
         em->motion.state |= 0x40000000;
@@ -255,10 +255,10 @@ static void r1_fall(cEmItem* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->pos.x = em->field_0x10[3][0];
-        em->pos.y = em->field_0x10[3][1];
-        em->pos.z = em->field_0x10[3][2];
-        Matrix2AxisAngle(em->field_0x10, em->ang);
+        em->pos.x = em->mat[3][0];
+        em->pos.y = em->mat[3][1];
+        em->pos.z = em->mat[3][2];
+        Matrix2AxisAngle(em->mat, em->ang);
         wk->speed.x = 0.0f;
         wk->speed.y = -10.0f;
         wk->speed.z = 0.0f;
@@ -272,9 +272,9 @@ static void r1_fall(cEmItem* em)
             wk->status = 1;
             em->r_no[2]++;
         }
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
         em->partsWorldCalc();
         break;
@@ -357,14 +357,14 @@ static void rotate(cEmItem* em)
     case 1:
         parts = em->getPartsPtr(0);
         PSMTXRotRad(mat, 'x', SINF(wk->rot_x) * wk->max_x);
-        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
-        TransMatrix(parts->field_0x10, parts->world);
+        PSMTXConcat(mat, parts->mat, parts->mat);
+        TransMatrix(parts->mat, parts->world);
         PSMTXRotRad(mat, 'z', SINF(wk->rot_z) * wk->max_z);
-        PSMTXConcat(mat, parts->field_0x10, parts->field_0x10);
-        TransMatrix(parts->field_0x10, parts->world);
+        PSMTXConcat(mat, parts->mat, parts->mat);
+        TransMatrix(parts->mat, parts->world);
         PSMTXRotRad(mat, 'y', SINF(wk->rot_y) * wk->max_y);
-        PSMTXConcat(parts->field_0x10, mat, parts->field_0x10);
-        TransMatrix(parts->field_0x10, parts->world);
+        PSMTXConcat(parts->mat, mat, parts->mat);
+        TransMatrix(parts->mat, parts->world);
         wk->rot_x += wk->speed_x;
         wk->rot_x = LIMIT_ANGLE(wk->rot_x);
         wk->rot_y += wk->speed_y;
@@ -374,8 +374,8 @@ static void rotate(cEmItem* em)
         break;
     case 2:
         parts = em->getPartsPtr(0);
-        RotMatrix(parts->field_0x10, em->ang);
-        TransMatrix(parts->field_0x10, parts->world);
+        RotMatrix(parts->mat, em->ang);
+        TransMatrix(parts->mat, parts->world);
         break;
     }
 }

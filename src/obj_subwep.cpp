@@ -51,9 +51,9 @@ void cSubWep::moveNormal()
         parts->ang.x = LIMIT_ANGLE(parts->ang.x);
         parts->ang.y = LIMIT_ANGLE(parts->ang.y);
         parts->ang.z = LIMIT_ANGLE(parts->ang.z);
-        RotMatrix(parts->field_0x50, parts->ang);
-        TransMatrix(parts->field_0x50, parts->pos);
-        ScaleMatrix(parts->field_0x50, parts->sca);
+        RotMatrix(parts->local_mat, parts->ang);
+        TransMatrix(parts->local_mat, parts->pos);
+        ScaleMatrix(parts->local_mat, parts->sca);
     }
     matUpdate();
 }
@@ -115,7 +115,7 @@ void cSubWep::scrAdjust()
     from.x = 0.0f;
     from.y = 300.0f;
     from.z = 0.0f;
-    PSMTXMultVec(field_0x10, &from, &from);
+    PSMTXMultVec(mat, &from, &from);
     SCR_ADJUST(+ 400.0f, )
     SCR_ADJUST(- 400.0f, )
     SCR_ADJUST(, + 400.0f)
@@ -465,9 +465,9 @@ static void SubWep_SpeedSet(Vec* speed, f32 pitch)
     ang.y = ang.z = 0.0f;
     ang.x = pitch * (-PI / 4.0f);
     RotVector(&v, &ang, &v);
-    PSMTXMultVecSR(pPL->field_0x10, &v, speed);
+    PSMTXMultVecSR(pPL->mat, &v, speed);
     cParts* parts = pPL->getPartsPtr(0);
-    PSVECSubtract(&parts->world, &parts->field_0xb0, &d);
+    PSVECSubtract(&parts->world, &parts->older_world, &d);
     PSVECAdd(speed, &d, speed);
 }
 

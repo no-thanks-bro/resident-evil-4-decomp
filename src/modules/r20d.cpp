@@ -497,7 +497,7 @@ static void handleTask(u32 no)
     {
         Vec pos = { 427.81f, 0.0f, -563.42f };
 
-        PSMTXMultVec(handle->field_0x10, &pos, &pos);
+        PSMTXMultVec(handle->mat, &pos, &pos);
         pos.y = pPL->pos.y;
         pPL->ang.y = handle->ang.y - PI / 2.0f;
         setPosAng(pPL, pos, pPL->ang);
@@ -1132,10 +1132,10 @@ void cLanternUnit::setThrowLantern(tagVec& target_pos)
     Vec speed;
     u32 tpl;
 
-    pos.x = em->parts->field_0x10[3][0];
-    pos.y = em->parts->field_0x10[3][1];
-    pos.z = em->parts->field_0x10[3][2];
-    Matrix2AxisAngle(em->parts->field_0x10, ang);
+    pos.x = em->parts->mat[3][0];
+    pos.y = em->parts->mat[3][1];
+    pos.z = em->parts->mat[3][2];
+    Matrix2AxisAngle(em->parts->mat, ang);
     u32 bin = GetEtcAddr(eff_data, "et1000.bin");
     EspGetEfmTplAddr(0xF, &tpl);
     float time = PSVECDistance(&pos, &target_pos) / 10.0f + 1.0f;

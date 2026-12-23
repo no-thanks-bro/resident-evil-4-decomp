@@ -884,7 +884,7 @@ static void Em21PlHelp(cPlayer* pl)
         pos.y = 0.0f;
         pos.z = -989.88f;
         pl->ang.y = em->ang.y;
-        PSMTXMultVec(em->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(em->mat, &pos, &pl->pos);
         KeyStop(0x540EFCF1000);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 27), NULL, 0, 1, 0);
         pl->r_no[2]++;
@@ -911,12 +911,12 @@ static void Em21PlHelpCamera(cPlayer* pl)
     pos.x = 2500.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(pl->field_0x10, &pos, &pos);
+    PSMTXMultVec(pl->mat, &pos, &pos);
     pos.y += 2000.0f;
     target.x = 0.0f;
     target.y = 1000.0f;
     target.z = 1000.0f;
-    PSMTXMultVec(pl->field_0x10, &target, &target);
+    PSMTXMultVec(pl->mat, &target, &target);
     PosToPos(&cam->target, &target, &Em21_help_cam.target, 1.0f);
     PosToPos(&cam->pos, &pos, &Em21_help_cam.pos, 1.0f);
     Em21_help_cam.up.x = 0.0f;
@@ -981,9 +981,9 @@ static void Em21LeanMove(cEm21* em, float ang)
     Vec axis;
     float lean;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->motion.state |= 0x40000000;
     lean = 0.0f;
     if (ang > 0.0f) {
@@ -1002,11 +1002,11 @@ static void Em21LeanMove(cEm21* em, float ang)
         axis.x = 0.0f;
         axis.y = 0.0f;
         axis.z = 1.0f;
-        PSMTXMultVecSR(em->field_0x10, &axis, &axis);
+        PSMTXMultVecSR(em->mat, &axis, &axis);
         PSMTXRotAxisRad(mat, &axis, wk->lean);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
 }
 
 /* Turns its head to the giant or the player. */
@@ -1068,13 +1068,13 @@ static void Em21NeckMove(cEm21* em)
     ang = wk->neck_ang_x * (1.0f / 3.0f);
     parts = em->getPartsPtr(3);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mat, parts->local_mat);
     parts = em->getPartsPtr(4);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mat, parts->local_mat);
     parts = em->getPartsPtr(5);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mat, parts->local_mat);
 }
 
 /* Does something frighten it: the player close to it, a shot or a noise? */
@@ -1224,7 +1224,7 @@ static bool Em21TrapCk(cEm21* em)
             pos.x = 256.48f;
             pos.y = 0.0f;
             pos.z = -304.75f;
-            PSMTXMultVec(em->field_0x10, &pos, &p->pos);
+            PSMTXMultVec(em->mat, &pos, &p->pos);
             return true;
         }
     }

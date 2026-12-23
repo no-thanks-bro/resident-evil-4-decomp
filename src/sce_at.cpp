@@ -387,7 +387,7 @@ static int atCheck(cModel* model, u32 who)
     front.x = 0.0f;
     front.y = 250.0f;
     front.z = 550.0f;
-    PSMTXMultVec(model->field_0x10, &front, &front);
+    PSMTXMultVec(model->mat, &front, &front);
     if (who & 1) {
         if (Flg_ck(pG->status_flag, 1)) {
             trigger = 3;
@@ -522,9 +522,9 @@ static void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at)
 
         if (at->parts >= 0) {
             cParts* parts = at->parent->getPartsPtr(at->parts);
-            parent = parts->field_0x10;
+            parent = parts->mat;
         } else {
-            parent = at->parent->field_0x10;
+            parent = at->parent->mat;
         }
         if (at->flag & 8) {
             low_RotMatrix(mat, (Vec){ 0.0f, 0.0f, 0.0f });
@@ -1786,7 +1786,7 @@ static int atPlMove(SCE_AT_DATA* at, cModel* model)
     ang.y = at->field_0x70.x;
     ang.z = 0.0f;
     pPL->setAng(ang);
-    CamCtrl.qfps.setPlayerLocation(pPL->field_0x10, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
     return 0;
 }
 
@@ -3308,9 +3308,9 @@ int SceAtItemHitCheck(SCE_AT_ITEM* at, tagVec* item_pos)
 
             if (at->parts >= 0) {
                 cParts* parts = at->parent->getPartsPtr(at->parts);
-                parent = parts->field_0x10;
+                parent = parts->mat;
             } else {
-                parent = at->parent->field_0x10;
+                parent = at->parent->mat;
             }
             if (at->flag & 8) {
                 low_RotMatrix(mat, (Vec){ 0.0f, 0.0f, 0.0f });

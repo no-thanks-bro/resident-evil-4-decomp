@@ -611,9 +611,9 @@ int ComnHitCheck(tagVec* hit, tagVec* normal, cModel* model, tagVec* from, tagVe
             return 0;
         }
         if (model->atari_info.field_0x1c > 0) {
-            mat = model->getPartsPtr(model->atari_info.field_0x1c - 1)->field_0x10;
+            mat = model->getPartsPtr(model->atari_info.field_0x1c - 1)->mat;
         } else {
-            mat = model->field_0x10;
+            mat = model->mat;
         }
         pos.x = model->atari_info.field_0x00.x;
         pos.y = model->atari_info.field_0x00.y - model->atari_info.field_0x18;
@@ -667,8 +667,8 @@ int ObaLineHitChk(cModel* model, cAtariInfo* info, const tagVec& from, const tag
         model = (cModel*)model->getPartsPtr(info->field_0x1c - 1);
     }
     float r = info->field_0x10 * 0.75f;
-    PSMTXMultVec(model->field_0x10, &top, &top_w);
-    PSMTXMultVec(model->field_0x10, &bottom, &bottom_w);
+    PSMTXMultVec(model->mat, &top, &top_w);
+    PSMTXMultVec(model->mat, &bottom, &bottom_w);
     PSVECSubtract(&bottom_w, &top_w, &axis);
     PSVECSubtract((Vec*)&to, (Vec*)&from, &line);
     PSVECSubtract((Vec*)&from, &top_w, &ofs);

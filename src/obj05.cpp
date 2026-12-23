@@ -102,7 +102,7 @@ void cObj05::move()
                 }
             }
             if (parts->brk.state == 1) {
-                EspMTXInverse(&parts->parent->field_0x10, &inv);
+                EspMTXInverse(&parts->parent->mat, &inv);
                 PSMTXMultVecSR(inv, &parts->brk.speed, &speed);
                 PSVECAdd(&parts->pos, &speed, &parts->pos);
                 PSVECScale(&parts->brk.speed, &parts->brk.speed, w->speed_rate);
@@ -112,7 +112,7 @@ void cObj05::move()
                 parts->ang.y = LIMIT_ANGLE(parts->ang.y);
                 parts->ang.z = LIMIT_ANGLE(parts->ang.z);
                 old_world = parts->world;
-                PSMTXMultVec(parts->parent->field_0x10, &parts->pos, &parts->world);
+                PSMTXMultVec(parts->parent->mat, &parts->pos, &parts->world);
                 int hit = 0;
                 if (w->flag & 2) {
                     if (SatMgr.hitCheck(old_world, parts->world, &hit_pos, &normal, 0, 0)) {

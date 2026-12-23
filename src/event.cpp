@@ -637,7 +637,7 @@ int Event::ExePacket_Pos(Event* event)
         }
     }
     if (Flg_ck(p->flag, 0)) {
-        PSMTXMultVec(parent->field_0x10, &pos, &pos);
+        PSMTXMultVec(parent->mat, &pos, &pos);
         ang.x += parent->ang.x;
         ang.y += parent->ang.y;
         ang.z += parent->ang.z;
@@ -754,7 +754,7 @@ int Event::ExePacket_Esp(Event* event)
         if (event->oya == NULL) {
             return 1;
         }
-        PSMTXMultVec(event->oya->field_0x10, &pos, &pos);
+        PSMTXMultVec(event->oya->mat, &pos, &pos);
         ang.x += event->oya->ang.x;
         ang.y += event->oya->ang.y;
         ang.z += event->oya->ang.z;
@@ -2093,7 +2093,7 @@ int EventMgr::GetZeroPartsWorldPos(cModel* model, tagVec* pos, tagVec* ang)
     dir.x = 0.0f;
     dir.y = 0.0f;
     dir.z = 1.0f;
-    *(MTX_COPY*)mat = *(MTX_COPY*)parts->next_parts->field_0x10;
+    *(MTX_COPY*)mat = *(MTX_COPY*)parts->next_parts->mat;
     mat[0][3] = 0.0f;
     mat[1][3] = 0.0f;
     mat[2][3] = 0.0f;

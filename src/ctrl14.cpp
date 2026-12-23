@@ -195,7 +195,7 @@ void cCtrl14::getBaseMtx(Mtx m, u32 no)
     CTRL14_WORK* wk = (CTRL14_WORK*)work;
 
     if (wk->obj[no]) {
-        PSMTXCopy(wk->obj[no]->field_0x10, m);
+        PSMTXCopy(wk->obj[no]->mat, m);
     }
 }
 
@@ -238,7 +238,7 @@ void cCtrl14::addWidth(float width)
         move.x = width;
         move.y = 0.0f;
         move.z = 0.0f;
-        PSMTXMultVecSR(wk->obj[0]->field_0x10, &move, &move);
+        PSMTXMultVecSR(wk->obj[0]->mat, &move, &move);
         PSVECAdd(&wk->obj[0]->pos, &move, &pos);
         switch (wk->type) {
         case 0:
@@ -372,7 +372,7 @@ int cCtrl14::ckHitFire(Vec* pos)
     if (wk->fire_time == 0) {
         return 0;
     }
-    PSMTXInverse(wk->obj[1]->field_0x10, inv);
+    PSMTXInverse(wk->obj[1]->mat, inv);
     PSMTXMultVec(inv, pos, &v);
     if (v.z < 5000.0f) {
         return 0;
@@ -411,8 +411,8 @@ int cCtrl14::ckHitFireBlocked()
     to.x = -2000.0f;
     to.y = 0.0f;
     to.z = 15000.0f;
-    PSMTXMultVec(wk->obj[1]->field_0x10, &from, &from);
-    PSMTXMultVec(wk->obj[1]->field_0x10, &to, &to);
+    PSMTXMultVec(wk->obj[1]->mat, &from, &from);
+    PSMTXMultVec(wk->obj[1]->mat, &to, &to);
     from.y = pPL->pos.y + 1600.0f;
     to.y = pPL->pos.y + 1600.0f;
     if (EatMgr.hitCheck(from, to, NULL, NULL, 0, 0x400000)) {
@@ -424,8 +424,8 @@ int cCtrl14::ckHitFireBlocked()
     to.x = 0.0f;
     to.y = 0.0f;
     to.z = 15000.0f;
-    PSMTXMultVec(wk->obj[1]->field_0x10, &from, &from);
-    PSMTXMultVec(wk->obj[1]->field_0x10, &to, &to);
+    PSMTXMultVec(wk->obj[1]->mat, &from, &from);
+    PSMTXMultVec(wk->obj[1]->mat, &to, &to);
     from.y = pPL->pos.y + 1600.0f;
     to.y = pPL->pos.y + 1600.0f;
     if (EatMgr.hitCheck(from, to, NULL, NULL, 0, 0x400000)) {
@@ -437,8 +437,8 @@ int cCtrl14::ckHitFireBlocked()
     to.x = 2000.0f;
     to.y = 0.0f;
     to.z = 15000.0f;
-    PSMTXMultVec(wk->obj[1]->field_0x10, &from, &from);
-    PSMTXMultVec(wk->obj[1]->field_0x10, &to, &to);
+    PSMTXMultVec(wk->obj[1]->mat, &from, &from);
+    PSMTXMultVec(wk->obj[1]->mat, &to, &to);
     from.y = pPL->pos.y + 1600.0f;
     to.y = pPL->pos.y + 1600.0f;
     return EatMgr.hitCheck(from, to, NULL, NULL, 0, 0x400000) == 0;

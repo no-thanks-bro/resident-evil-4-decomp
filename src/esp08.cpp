@@ -172,7 +172,7 @@ void func_00289970(cEsp08* esp, u8 no)
             esp->mat[3][0] = -esp->mat[3][0];
             esp->mat[1][1] = -esp->mat[1][1];
             esp->mat[3][1] = -esp->mat[3][1];
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXMultVec(view, &esp->pos, &pos);
             esp->mat[3][0] = pos.x;
             esp->mat[3][1] = pos.y;
@@ -188,7 +188,7 @@ void func_00289970(cEsp08* esp, u8 no)
             esp->mat[3][0] += esp->pos.x;
             esp->mat[3][1] += esp->pos.y;
             esp->mat[3][2] += esp->pos.z;
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
             esp->field_0x13 = ESP_POS_3D;
         } else {
@@ -196,7 +196,7 @@ void func_00289970(cEsp08* esp, u8 no)
 
             RotMatrix(esp->mat, esp->ang);
             TransMatrix(esp->mat, esp->pos);
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
             esp->field_0x13 = ESP_POS_3D;
         }

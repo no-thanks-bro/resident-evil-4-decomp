@@ -584,7 +584,7 @@ static void Em28_R1_03(cEm28* em)
             wk->way_ang = LIMIT_ANGLE(wk->way_ang);
         }
         wk->speed.y -= 15.0f;
-        PSMTXMultVecSR(em->field_0x10, &wk->speed, &v);
+        PSMTXMultVecSR(em->mat, &wk->speed, &v);
         PSVECAdd(&em->pos, &v, &em->pos);
         if (wk->speed.y < 0.0f) {
             float floor;
@@ -722,7 +722,7 @@ static void Em28_R1_Die_01(cEm28* em)
         }
         wk->flag |= 0x10;
         wk->speed.y -= 15.0f;
-        PSMTXMultVecSR(em->field_0x10, &wk->speed, &v);
+        PSMTXMultVecSR(em->mat, &wk->speed, &v);
         PSVECAdd(&em->pos, &v, &em->pos);
         if (wk->speed.y < 0.0f) {
             float floor;

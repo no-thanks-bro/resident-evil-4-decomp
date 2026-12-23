@@ -125,7 +125,7 @@ void cObjStriker::setCartridge()
     pos.x = -163.31f;
     pos.y = -6.87f;
     pos.z = 83.13f;
-    PSMTXMultVec(hand->field_0x10, &pos, &pos);
+    PSMTXMultVec(hand->mat, &pos, &pos);
     ang.x = 0.0f;
     ang.y = 0.0f;
     ang.z = 0.0f;
@@ -135,7 +135,7 @@ void cObjStriker::setCartridge()
     speed.x += fRand1_1() * 3.0f;
     speed.y += fRand1_1() * 5.0f;
     speed.z += fRand1_1() * 5.0f;
-    PSMTXMultVecSR(hand->field_0x10, &speed, &speed);
+    PSMTXMultVecSR(hand->mat, &speed, &speed);
     obj = SetObj10(WepData(8), WepData(9), &pos, &ang, &speed, 10.0f, 50.0f, 40, 3);
     if (obj != NULL) {
         Obj10SetEst(obj, 0, 0, 0, 0, 0, 0, 0x13, 0, 0);

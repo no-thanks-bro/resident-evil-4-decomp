@@ -111,13 +111,13 @@ static inline void MatrixPalette(cModel* model)
 {
     Mtx* mtx = (Mtx*)SCRATCH_PAD;
     if (model->parts_num == 1 && model->be_flag & 0x40000000) {
-        PSMTXConcat(pG->camera.view, model->parts->field_0x10, mtx[0]);
+        PSMTXConcat(pG->camera.view, model->parts->mat, mtx[0]);
     } else {
         LoadViewMatrix(pG->camera.view);
         for (u32 i = 0; i < model->parts_num; i++) {
             cParts* parts = model->getPartsPtr(i);
             if (parts) {
-                ConcatViewMatrix(parts->field_0x10, parts->field_0x120, mtx[i]);
+                ConcatViewMatrix(parts->mat, parts->field_0x120, mtx[i]);
             }
         }
     }
@@ -236,7 +236,7 @@ void AppendModelOt(cModel* model)
     case 7:
         model->be_flag &= ~0x08000000;
         parts = model->getPartsPtr(info->parts - 1);
-        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
         OtSort(&pos, size, 1.0f, OT_TYPE_0A, model->field_0x3ac);
         if (model->field_0x3ac == 0xFFFF) {
@@ -257,34 +257,34 @@ void AppendModelOt(cModel* model)
         break;
     case 1:
         parts = model->getPartsPtr(info->parts - 1);
-        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
         model->field_0x3ae = 10;
         break;
     case 2:
         parts = model->getPartsPtr(info->parts - 1);
-        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
         model->field_0x3ae = 4;
         model->field_0x3ac = 4;
         break;
     case 3:
         parts = model->getPartsPtr(info->parts - 1);
-        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
         model->field_0x3ae = 4;
         model->field_0x3ac = 2;
         break;
     case 4:
         parts = model->getPartsPtr(info->parts - 1);
-        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
         model->field_0x3ae = 4;
         model->field_0x3ac = 1;
         break;
     case 5:
         parts = model->getPartsPtr(info->parts - 1);
-        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
         model->field_0x3ae = 9;
         model->field_0x3ac = 1;
@@ -295,7 +295,7 @@ void AppendModelOt(cModel* model)
         break;
     case 8:
         parts = model->getPartsPtr(info->parts - 1);
-        PSMTXMultVecSR(parts->field_0x10, &info->ofs, &pos);
+        PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
         model->field_0x3ae = 11;
         break;
@@ -487,7 +487,7 @@ void InsertPacketSCR(cModel* model)
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
     cParts* parts = model->getPartsPtr(0);
-    ClipModel(parts->field_0x10, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
+    ClipModel(parts->mat, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
     u128* clip;
     Reserve(&model->otw, clip, 8);
     cModelData* data = info->model_data;
@@ -958,7 +958,7 @@ void MakeWeightPalette(const WEIGHT* weight, cModel* model, int num, Mtx* mtx)
         MTXClear(out);
         for (u32 j = 0; j < weight->num; j++) {
             cParts* parts = model->getPartsPtr(weight->parts[j]);
-            AddWeightMatrix(pG->camera.view, parts->field_0x10, parts->field_0x120, weight->rate[j] * 0.01f, mtx[i]);
+            AddWeightMatrix(pG->camera.view, parts->mat, parts->field_0x120, weight->rate[j] * 0.01f, mtx[i]);
         }
         weight++;
     }
@@ -1006,7 +1006,7 @@ void InsertPacketSCRThermo(cModel* model)
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
     cParts* parts = model->getPartsPtr(0);
-    ClipModel(parts->field_0x10, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
+    ClipModel(parts->mat, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
     u128* clip;
     Reserve(&model->otw, clip, 8);
     cModelData* data = info->model_data;
@@ -1100,10 +1100,10 @@ void calc_specular_mtx(cModel* model, Mtx out)
 {
     Mtx m;
     if (model->sca.x == 1.0f && model->sca.y == 1.0f && model->sca.z == 1.0f) {
-        PSMTXCopy(model->field_0x10, m);
+        PSMTXCopy(model->mat, m);
     } else {
         PSMTXScale(m, 1.0f / model->sca.x, 1.0f / model->sca.y, 1.0f / model->sca.z);
-        PSMTXConcat(m, model->field_0x10, m);
+        PSMTXConcat(m, model->mat, m);
     }
     PSMTXConcat(pG->camera.view, m, m);
     EspMTXInverse((float (*)[4][4])m, (float (*)[4][4])m);

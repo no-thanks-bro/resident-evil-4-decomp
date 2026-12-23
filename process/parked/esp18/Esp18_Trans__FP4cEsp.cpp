@@ -51,7 +51,7 @@ void Esp18_Trans(cEsp* esp)
             esp->mat[3][0] = -esp->mat[3][0];
             esp->mat[1][1] = -esp->mat[1][1];
             esp->mat[3][1] = -esp->mat[3][1];
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, m);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, m);
             PSMTXMultVec(m, &esp->pos, &view);
             esp->mat[3][0] = view.x;
             esp->mat[3][1] = view.y;
@@ -62,7 +62,7 @@ void Esp18_Trans(cEsp* esp)
 
             low_RotMatrix(esp->mat, esp->ang);
             TransMatrix(esp->mat, esp->pos);
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, m);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, m);
             PSMTXConcat(m, esp->mat, esp->mat);
             esp->field_0x13 = 1;
         }

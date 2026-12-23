@@ -578,8 +578,8 @@ static bool Em4eGatlingShoot(cEm4e* em)
     pos1.y = fRand1_1() * 1000.0f;
     pos1.z = 50000.0f;
     parts = em->getPartsPtr(5);
-    PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(parts->mat, &pos0, &pos0);
+    PSMTXMultVec(parts->mat, &pos1, &pos1);
     PlWepHitCheck2(NULL, &pos0, &pos1, 0xC, 3, 6000.0f);
     hit = EmAtkLineHitCk(&pos0, &pos1, &hit_pos, &norm, &attr);
     if (wk->field_0x670) {
@@ -682,8 +682,8 @@ static bool Em4eCannonShoot(cEm4e* em)
     pos1.y = -fRand1_1() * 3000.0f - 2000.0f;
     pos1.z = 50000.0f;
     parts = em->getPartsPtr(5);
-    PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(parts->mat, &pos0, &pos0);
+    PSMTXMultVec(parts->mat, &pos1, &pos1);
     ang = parts->ang;
     wk->shell = SetObj08(em, DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos0, &ang, 0xC0000000, &Em4e_atk_cannon);
     if (wk->shell == NULL) {

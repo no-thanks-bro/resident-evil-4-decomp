@@ -209,9 +209,9 @@ static void r1_stand(cEmBar* em)
     EM_BAR_WORK* wk = &em->wk;
 
     if (em->r_no[2] == 0) {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
         em->partsWorldCalc();
         wk->time = 30;
@@ -299,7 +299,7 @@ int checkBomb(cEmBar* em)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
         breakBar(em, 2);
         return 1;
@@ -307,7 +307,7 @@ int checkBomb(cEmBar* em)
     pos.x = -400.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
         breakBar(em, 2);
         return 1;
@@ -315,7 +315,7 @@ int checkBomb(cEmBar* em)
     pos.x = 400.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (!PlBombHitCk(&pos, 500.0f) && !PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
         em->dmg_info.time = 0;
         return 0;

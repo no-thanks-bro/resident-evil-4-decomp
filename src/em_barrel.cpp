@@ -419,9 +419,9 @@ static void r1_stand(cEmBarrel* em)
     EM_BARREL_WORK* wk = &em->wk;
 
     if (em->r_no[2] == 0) {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
         em->partsWorldCalc();
         wk->timer = 30;
@@ -466,10 +466,10 @@ static void r1_roll(cEmBarrel* em)
     switch (em->r_no[2]) {
     case 0:
         if (!getFirstPoint(em)) {
-            em->pos.x = em->field_0x10[3][0];
-            em->pos.y = em->field_0x10[3][1];
-            em->pos.z = em->field_0x10[3][2];
-            Matrix2AxisAngle(em->field_0x10, em->ang);
+            em->pos.x = em->mat[3][0];
+            em->pos.y = em->mat[3][1];
+            em->pos.z = em->mat[3][2];
+            Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
             return;
         }
@@ -523,8 +523,8 @@ static void r1_roll(cEmBarrel* em)
     cParts* parts = em->getPartsPtr(0);
     parts->ang.x += roll;
     parts->ang.x = LIMIT_ANGLE(parts->ang.x);
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
     em->partsMatCalc();
     em->partsWorldCalc();
     if (hitPlayer(em)) {
@@ -739,7 +739,7 @@ static int hitPlayer(cEmBarrel* em)
         if (pPL->dmg_info.isDamage()) {
             return 0;
         }
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &pPL->pos, &v);
         if (v.x > 1250.0f || v.x < -1250.0f || v.y > 700.0f || v.y < -2500.0f || v.z > 700.0f || v.z < -700.0f) {
             return 0;
@@ -758,7 +758,7 @@ static void hitGanado(cEmBarrel* em)
     Mtx mat;
     Vec v;
 
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* other = EmMgr.fastAt(i);
         if (other->isAlive() && IsGanado(other->id) && other->hp > 0 && other != em) {

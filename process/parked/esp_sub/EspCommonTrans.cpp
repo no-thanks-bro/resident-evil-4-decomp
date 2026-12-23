@@ -83,7 +83,7 @@ void EspCommonTrans(cEsp* esp)
             esp->mat[3][1] = -esp->mat[3][1];
             PSMTXRotRad(m, 'z', esp->ang.z);
             PSMTXConcat(m, esp->mat, esp->mat);
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXMultVec(view, &esp->pos, &pos);
             esp->mat[3][0] += pos.x;
             esp->mat[3][1] += pos.y;
@@ -102,7 +102,7 @@ void EspCommonTrans(cEsp* esp)
             esp->mat[3][0] += esp->pos.x;
             esp->mat[3][1] += esp->pos.y;
             esp->mat[3][2] += esp->pos.z;
-            PSMTXConcat(esp->parent->field_0x10, esp->mat, esp->mat);
+            PSMTXConcat(esp->parent->mat, esp->mat, esp->mat);
             PSMTXConcat(pG->camera.view, esp->mat, esp->mat);
             esp->field_0x13 = ESP_POS_3D;
         }

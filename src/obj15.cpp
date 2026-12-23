@@ -291,10 +291,10 @@ static void Gatling_MatUpdate(cObjGatling* obj)
     if (wk->target == NULL) {
         wk->target = pPL;
     }
-    RotMatrix(obj->field_0x50, obj->ang);
-    TransMatrix(obj->field_0x50, obj->pos);
-    ScaleMatrix(obj->field_0x50, obj->sca);
-    PSMTXCopy(obj->field_0x50, obj->field_0x10);
+    RotMatrix(obj->local_mat, obj->ang);
+    TransMatrix(obj->local_mat, obj->pos);
+    ScaleMatrix(obj->local_mat, obj->sca);
+    PSMTXCopy(obj->local_mat, obj->mat);
     if (obj->motion.data == NULL) {
         obj->partsMatCalc();
     }
@@ -320,8 +320,8 @@ static int Gatling_Fire(cObjGatling* obj)
     end.y = fRand1_1() * 5000.0f;
     end.z = 50000.0f;
     cParts* parts = obj->getPartsPtr(2);
-    PSMTXMultVec(parts->field_0x10, &start, &start);
-    PSMTXMultVec(parts->field_0x10, &end, &end);
+    PSMTXMultVec(parts->mat, &start, &start);
+    PSMTXMultVec(parts->mat, &end, &end);
     PlWepHitCheck2(NULL, &start, &end, 0xC, 3, 6000.0f);
     YARARE_INFO* yarare = EmAtkLineHitCk(&start, &end, &hit, &normal, &attr);
     if (yarare == NULL) {

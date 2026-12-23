@@ -32,8 +32,8 @@ int cEsp1a::SetFreeWork(cEspSeqTbl* tbl, u32* seed)
     pos.x = tbl->pos.x;
     pos.y = tbl->pos.y;
     pos.z = tbl->pos.z;
-    PSMTXMultVec(parts->field_0x10, &line, &line);
-    PSMTXInverse(parent->field_0x10, inv);
+    PSMTXMultVec(parts->mat, &line, &line);
+    PSMTXInverse(parent->mat, inv);
     PSMTXMultVec(inv, &line, &line);
     get_angle(line, line_ang.x, line_ang.y);
     line_ang.z = 0.0f;
@@ -50,7 +50,7 @@ int cEsp1a::SetFreeWork(cEspSeqTbl* tbl, u32* seed)
     range += tbl->pos_rand.y / len;
     PSVECScale(&line, &add, min + fRandSeed0_1(seed) * range);
     PSVECAdd(&pos, &add, &pos);
-    PSMTXMultVec(parent->field_0x10, &pos, &pos);
+    PSMTXMultVec(parent->mat, &pos, &pos);
     model->getPartsPtr(parts_no);
     low_RotMatrix(rot, model->ang);
     PSMTXMultVecSR(rot, &speed, &speed);

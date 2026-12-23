@@ -588,12 +588,12 @@ static void Em2aHelpCamera(cPlayer* pl)
     pos.x = 2500.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(pl->field_0x10, &pos, &pos);
+    PSMTXMultVec(pl->mat, &pos, &pos);
     pos.y += 2000.0f;
     target.x = 0.0f;
     target.y = 1000.0f;
     target.z = 1000.0f;
-    PSMTXMultVec(pl->field_0x10, &target, &target);
+    PSMTXMultVec(pl->mat, &target, &target);
     PosToPos(&cam->target, &target, &Em2a_help_cam.target, 1.0f);
     PosToPos(&cam->pos, &pos, &Em2a_help_cam.pos, 1.0f);
     Em2a_help_cam.up.x = 0.0f;
@@ -761,7 +761,7 @@ static bool Em2aTouchPlCk(cEm2a* em)
     Mtx inv;
     Vec v;
 
-    PSMTXInverse(em->field_0x10, inv);
+    PSMTXInverse(em->mat, inv);
     PSMTXMultVec(inv, &pPL->pos, &v);
     if (v.z < 0.0f) {
         return false;
@@ -793,7 +793,7 @@ static bool Em2aTouchEmCk(cEm2a* em)
     Mtx inv;
     Vec v;
 
-    PSMTXInverse(em->field_0x10, inv);
+    PSMTXInverse(em->mat, inv);
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* e = EmMgr.fastAt(i);
 

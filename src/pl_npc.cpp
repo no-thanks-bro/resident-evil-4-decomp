@@ -826,7 +826,7 @@ void cSubChar::moveBehind()
     if (r_no[2] < 20 && field_0x550 & 0x10) {
         field_0x540 = *ofs;
         field_0x540.z -= pPL->field_0x958->getAngle() * (1.0f / PI) * 300.0f;
-        PSMTXMultVec(pPL->field_0x10, &field_0x540, &field_0x540);
+        PSMTXMultVec(pPL->mat, &field_0x540, &field_0x540);
         pos.x = pos.x * 0.7f + field_0x540.x * 0.3f;
         pos.z = pos.z * 0.7f + field_0x540.z * 0.3f;
         ang.y += Muku2(ang.y, pPL->ang.y, RAD(18.0f));
@@ -1004,7 +1004,7 @@ int cSubChar::getScrActionPoint(tagVec& p, tagVec& dir, u32 attr)
     Vec normal;
     Vec hit;
 
-    PSMTXMultVec(field_0x10, &to, &to);
+    PSMTXMultVec(mat, &to, &to);
     int ret = SatMgr.hitCheck(from, to, NULL, &normal, 0, 0);
     if (!(ret & 0x1000000) || !(ret & attr)) {
         return 0;
@@ -1130,7 +1130,7 @@ void cSubChar::moveFall()
         atari_info.setPriority(cAtariInfo::PRIORITY_3);
         ang.y = pPL->ang.y - 1.5f * PI;
         ang.y = LIMIT_ANGLE(ang.y);
-        PSMTXMultVec(pPL->field_0x10, &(Vec){ -501.4f, 3200.0f, 106.0f }, &pos);
+        PSMTXMultVec(pPL->mat, &(Vec){ -501.4f, 3200.0f, 106.0f }, &pos);
         setPos(pos);
         SetPlDamage(this, plFall);
         pPL->dmg_info.set(0, 0x80);
@@ -1327,31 +1327,31 @@ void cSubChar::jumpAdjust()
     from.x = 300.0f;
     from.y = 300.0f;
     from.z = 0.0f;
-    PSMTXMultVec(field_0x10, &from, &from);
+    PSMTXMultVec(mat, &from, &from);
     to.x = 300.0f;
     to.y = 300.0f;
     to.z = 800.0f;
-    PSMTXMultVec(field_0x10, &to, &to);
+    PSMTXMultVec(mat, &to, &to);
     if (!(SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & 0x80000)) {
         from.x = -35.0f;
         from.y = 0.0f;
         from.z = 0.0f;
-        PSMTXMultVecSR(field_0x10, &from, &from);
+        PSMTXMultVecSR(mat, &from, &from);
         PSVECAdd(&pos, &from, &pos);
     }
     from.x = -300.0f;
     from.y = 300.0f;
     from.z = 0.0f;
-    PSMTXMultVec(field_0x10, &from, &from);
+    PSMTXMultVec(mat, &from, &from);
     to.x = -300.0f;
     to.y = 300.0f;
     to.z = 800.0f;
-    PSMTXMultVec(field_0x10, &to, &to);
+    PSMTXMultVec(mat, &to, &to);
     if (!(SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & 0x80000)) {
         from.x = 35.0f;
         from.y = 0.0f;
         from.z = 0.0f;
-        PSMTXMultVecSR(field_0x10, &from, &from);
+        PSMTXMultVecSR(mat, &from, &from);
         PSVECAdd(&pos, &from, &pos);
     }
 }
@@ -1552,7 +1552,7 @@ void cSubChar::moveHide()
         r_no[2] = 11;
     case 11:
         if (field_0x678 != 0.0f && field_0x684) {
-            PSMTXMultVecSR(field_0x4d0->field_0x10, &side, &ofs);
+            PSMTXMultVecSR(field_0x4d0->mat, &side, &ofs);
             PSVECScale(&ofs, &ofs, field_0x678);
             PSVECSubtract(&pos, &ofs, &pos);
             field_0x684--;
@@ -1591,7 +1591,7 @@ void cSubChar::moveHide()
             ofs.x = 0.0f;
             ofs.y = 0.0f;
             ofs.z = 200.0f / (motion.field_0xdc - 3);
-            PSMTXMultVecSR(field_0x10, &ofs, &ofs);
+            PSMTXMultVecSR(mat, &ofs, &ofs);
             PSVECAdd(&pos, &ofs, &pos);
             field_0x680--;
         }
@@ -1757,7 +1757,7 @@ void cSubChar::moveFallWait()
     p.x = 0.0f;
     p.y = 0.0f;
     p.z = 1300.0f;
-    PSMTXMultVec(field_0x10, &p, &p);
+    PSMTXMultVec(mat, &p, &p);
     p.y = SatMgr.getFloor(&p, NULL, 600.0f, 100000.0f, 0) + 300.0f;
     if (GetDistance(&p, &pPL->pos) > 5000.0f * 5000.0f) {
         if (++field_0x68c == 300) {
@@ -1850,7 +1850,7 @@ int cSubChar::checkSatAttr(float dist)
     to.x = 0.0f;
     to.y = 300.0f;
     to.z = dist;
-    PSMTXMultVec(field_0x10, &to, &to);
+    PSMTXMultVec(mat, &to, &to);
     return SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0);
 }
 
@@ -1869,17 +1869,17 @@ float cSubChar::getAdjustX(u32 attr)
     from.x = 0.0f;
     from.y = height;
     from.z = 0.0f;
-    PSMTXMultVec(field_0x4d0->field_0x10, &from, &from);
+    PSMTXMultVec(field_0x4d0->mat, &from, &from);
     from0 = from;
     to.x = 0.0f;
     to.y = height;
     to.z = 1000.0f;
-    PSMTXMultVec(field_0x4d0->field_0x10, &to, &to);
+    PSMTXMultVec(field_0x4d0->mat, &to, &to);
     to0 = to;
     step.x = width / 10.0f;
     step.y = 0.0f;
     step.z = 0.0f;
-    PSMTXMultVecSR(field_0x4d0->field_0x10, &step, &step);
+    PSMTXMultVecSR(field_0x4d0->mat, &step, &step);
     for (i = 1; i <= 10; i++) {
         if (!(SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & attr)) {
             return width - width * i / 10.0f;
@@ -2274,12 +2274,12 @@ int cSubChar::plDownCheck()
 int cSubChar::fanceCheck()
 {
     Vec from = { 0.0f, 400.0f, -300.0f };
-    PSMTXMultVec(field_0x4d0->field_0x10, &from, &from);
+    PSMTXMultVec(field_0x4d0->mat, &from, &from);
     Vec to = { 0.0f, 400.0f, 600.0f };
     Vec hit;
     Vec normal;
 
-    PSMTXMultVec(field_0x4d0->field_0x10, &to, &to);
+    PSMTXMultVec(field_0x4d0->mat, &to, &to);
     if (!(SatMgr.hitCheck(from, to, &hit, &normal, 0, 0) & 0x20)) {
         return 0;
     }
@@ -2289,8 +2289,8 @@ int cSubChar::fanceCheck()
     to.x = -400.0f;
     to.y = 300.0f;
     to.z = 1000.0f;
-    PSMTXMultVec(field_0x4d0->field_0x10, &from, &from);
-    PSMTXMultVec(field_0x4d0->field_0x10, &to, &to);
+    PSMTXMultVec(field_0x4d0->mat, &from, &from);
+    PSMTXMultVec(field_0x4d0->mat, &to, &to);
     if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
         return 0;
     }
@@ -2318,7 +2318,7 @@ u32 cSubChar::windowCheck()
         u16 no;
         cEmWindow* window;
 
-        PSMTXMultVec(field_0x4d0->field_0x10, &to, &to);
+        PSMTXMultVec(field_0x4d0->mat, &to, &to);
         if (!ChkWindow(this, &from, &to, FIELD_ID_WINDOW, &no, &normal, &p, &window)) {
             return 0;
         }
@@ -2417,7 +2417,7 @@ int cSubChar::actionCheck()
     from.x = 0.0f;
     from.y = 300.0f;
     from.z = -300.0f;
-    PSMTXMultVec(field_0x10, &from, &from);
+    PSMTXMultVec(mat, &from, &from);
     to = pPL->pos;
     to.y += 300.0f;
     if (!SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
@@ -2919,7 +2919,7 @@ void cSubChar::analyze()
 
                     field_0x520 = back;
                 }
-                PSMTXMultVec(pPL->field_0x10, &field_0x520, &field_0x520);
+                PSMTXMultVec(pPL->mat, &field_0x520, &field_0x520);
             } else {
                 field_0x520 = pPL->pos;
             }
@@ -3097,7 +3097,7 @@ static int getOverPos(cSubChar* sub, tagVec& pos, tagVec& ang)
     to.x = 0.0f;
     to.y = 300.0f;
     to.z = 1000.0f;
-    PSMTXMultVec(sub->field_0x10, &to, &to);
+    PSMTXMultVec(sub->mat, &to, &to);
     SatMgr.hitCheck(from, to, &hit, &normal, 0, 0);
     dir.x = -normal.x;
     dir.y = 0.0f;
@@ -3619,7 +3619,7 @@ void cSubChar::moveBust()
     }
 
     cParts* waist = getPartsPtr(0);
-    if (GetDistance3(&waist->world, &waist->field_0xb0) > 5.0f) {
+    if (GetDistance3(&waist->world, &waist->older_world) > 5.0f) {
         size = max;
     } else {
         float down = max / time;
@@ -3639,10 +3639,10 @@ void cSubChar::moveBust()
     PSVECAdd(&bust_pos[2], &ofs, &p->pos);
     angle = speed + angle;
     p->matUpdate();
-    PSMTXConcat(p->parent->field_0x10, p->field_0x10, p->field_0x10);
-    p->world.x = p->field_0x10[3][0];
-    p->world.y = p->field_0x10[3][1];
-    p->world.z = p->field_0x10[3][2];
+    PSMTXConcat(p->parent->mat, p->mat, p->mat);
+    p->world.x = p->mat[3][0];
+    p->world.y = p->mat[3][1];
+    p->world.z = p->mat[3][2];
 }
 
 /* Lets him blink and look around. */

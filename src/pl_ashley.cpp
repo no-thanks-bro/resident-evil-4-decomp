@@ -218,7 +218,7 @@ void cPlAshley::moveBust()
     }
 
     cParts* waist = getPartsPtr(0);
-    if (GetDistance3(&waist->world, &waist->field_0xb0) > 5.0f) {
+    if (GetDistance3(&waist->world, &waist->older_world) > 5.0f) {
         size = max;
     } else {
         float down = max / time;
@@ -238,8 +238,8 @@ void cPlAshley::moveBust()
     PSVECAdd(&bust_pos[2], &ofs, &p->pos);
     angle = speed + angle;
     p->matUpdate();
-    PSMTXConcat(p->parent->field_0x10, p->field_0x10, p->field_0x10);
-    p->world.x = p->field_0x10[3][0];
-    p->world.y = p->field_0x10[3][1];
-    p->world.z = p->field_0x10[3][2];
+    PSMTXConcat(p->parent->mat, p->mat, p->mat);
+    p->world.x = p->mat[3][0];
+    p->world.y = p->mat[3][1];
+    p->world.z = p->mat[3][2];
 }

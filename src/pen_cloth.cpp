@@ -82,7 +82,7 @@ void PenClothSet(cEm* em, CLOTH_INFO* info, float length)
                 wk->axis.x = 0.0f;
                 wk->axis.y = -1.0f;
                 wk->axis.z = 0.0f;
-                PSMTXMultVec(parts->field_0x10, &wk->dir, &parts->cloth.pos);
+                PSMTXMultVec(parts->mat, &wk->dir, &parts->cloth.pos);
             } else {
                 Vec d;
                 to = em->getPartsPtr(no);
@@ -90,7 +90,7 @@ void PenClothSet(cEm* em, CLOTH_INFO* info, float length)
                 parts->cloth.dir = to->cloth.dir;
                 parts->cloth.axis = to->cloth.axis;
                 parts->cloth.pos = parts->world;
-                PSMTXMultVecSR(em->field_0x10, &wk->dir, &d);
+                PSMTXMultVecSR(em->mat, &wk->dir, &d);
                 PSVECAdd(&parts->cloth.pos, &d, &parts->cloth.pos);
             }
         } else {
@@ -211,7 +211,7 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
     if (!(info->flag & 0x20)) {
         cParts* root = em->getPartsPtr(0);
         center = root->world;
-        PSVECSubtract(&root->world, &root->field_0xa0, &move);
+        PSVECSubtract(&root->world, &root->old_world, &move);
         length = SQRTF(move.x * move.x + move.z * move.z);
         if (length > 100.0f) {
             length = 100.0f;
@@ -306,7 +306,7 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
                     VECNormalize(&move, &move);
                 }
             } else {
-                PSMTXMultVecSR(parts->field_0x10, &parts->cloth.axis, &move);
+                PSMTXMultVecSR(parts->mat, &parts->cloth.axis, &move);
                 VECNormalize(&move, &move);
             }
             PSVECSubtract(&wk->pos, &parts->world, &dir);
@@ -475,7 +475,7 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
         }
         PSVECSubtract(&wk->pos, &wk->old_pos, &wk->speed);
         PSVECScale(&wk->speed, &wk->speed, limit);
-        PSMTXMultVecSR(parts->field_0x10, &wk->axis, &move);
+        PSMTXMultVecSR(parts->mat, &wk->axis, &move);
         PSVECSubtract(&wk->pos, &parts->world, &dir);
         if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
             dir = wk->axis;
@@ -486,9 +486,9 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
         if (rate > 0.01f && rate < PI - 0.01f) {
             PSVECCrossProduct(&move, &dir, &move);
             PSMTXRotAxisRad(mtx, &move, rate);
-            PSMTXConcat(mtx, parts->field_0x10, parts->field_0x10);
+            PSMTXConcat(mtx, parts->mat, parts->mat);
         }
-        TransMatrix(parts->field_0x10, parts->world);
+        TransMatrix(parts->mat, parts->world);
     }
 }
 
@@ -539,10 +539,10 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
     if (!(info->flag & 0x20)) {
         if (em->be_flag & 0x100000) {
             cParts* root = em->getPartsPtr(0);
-            PSVECSubtract(&root->world, &root->field_0xa0, &move);
+            PSVECSubtract(&root->world, &root->old_world, &move);
         } else {
             cParts* root = em->getPartsPtr(0);
-            PSVECSubtract(&root->world, &root->field_0xa0, &move);
+            PSVECSubtract(&root->world, &root->old_world, &move);
             PSVECScale(&move, &move, info->move_rate);
         }
         if (em->field_0x494 & 1) {
@@ -609,7 +609,7 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
                     VECNormalize(&move, &move);
                 }
             } else {
-                PSMTXMultVecSR(parts->field_0x10, &parts->cloth.axis, &move);
+                PSMTXMultVecSR(parts->mat, &parts->cloth.axis, &move);
                 VECNormalize(&move, &move);
             }
             PSVECSubtract(&wk->pos, &parts->world, &dir);
@@ -778,7 +778,7 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
         }
         PSVECSubtract(&wk->pos, &wk->old_pos, &wk->speed);
         PSVECScale(&wk->speed, &wk->speed, limit);
-        PSMTXMultVecSR(parts->field_0x10, &wk->axis, &move);
+        PSMTXMultVecSR(parts->mat, &wk->axis, &move);
         PSVECSubtract(&wk->pos, &parts->world, &dir);
         if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
             dir = wk->axis;
@@ -789,9 +789,9 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
         if (rate > 0.01f && rate < PI - 0.01f) {
             PSVECCrossProduct(&move, &dir, &move);
             PSMTXRotAxisRad(mtx, &move, rate);
-            PSMTXConcat(mtx, parts->field_0x10, parts->field_0x10);
+            PSMTXConcat(mtx, parts->mat, parts->mat);
         }
-        TransMatrix(parts->field_0x10, parts->world);
+        TransMatrix(parts->mat, parts->world);
     }
 }
 
@@ -818,8 +818,8 @@ CLOTH_AT_WORK* ClothAtSet(cEm* em, CLOTH_AT* at, u32 num)
         f32 rate = at->ratio;
         cParts* parts = em->getPartsPtr(at->parts0);
         cParts* parts2 = em->getPartsPtr(no);
-        PSMTXMultVec(parts->field_0x10, &at->ofs, &pos);
-        PSMTXMultVec(parts2->field_0x10, &at->ofs1, &end);
+        PSMTXMultVec(parts->mat, &at->ofs, &pos);
+        PSMTXMultVec(parts2->mat, &at->ofs1, &end);
         if (pos.x == end.x && pos.y == end.y && pos.z == end.z) {
         }
         switch (at->type) {
@@ -920,20 +920,20 @@ void PenClothReset(cEm* em, CLOTH_INFO* info)
         cParts* parts = getClothPartsAt(em, info, no);
         PARTS_CLOTH* wk = &parts->cloth;
         cCoord* parent = parts->parent;
-        RotMatrix(parts->field_0x50, parts->ang);
-        TransMatrix(parts->field_0x50, parts->pos);
-        ScaleMatrix(parts->field_0x50, parts->sca);
-        PSMTXConcat(parent->field_0x10, parts->field_0x50, parts->field_0x10);
-        PSMTXMultVec(parent->field_0x10, &parts->pos, &parts->world);
-        PSMTXMultVec(parts->field_0x10, &wk->dir, &parts->cloth.pos);
+        RotMatrix(parts->local_mat, parts->ang);
+        TransMatrix(parts->local_mat, parts->pos);
+        ScaleMatrix(parts->local_mat, parts->sca);
+        PSMTXConcat(parent->mat, parts->local_mat, parts->mat);
+        PSMTXMultVec(parent->mat, &parts->pos, &parts->world);
+        PSMTXMultVec(parts->mat, &wk->dir, &parts->cloth.pos);
         parts->cloth.old_pos = parts->cloth.pos;
         wk->speed.x = 0.0f;
         wk->speed.y = 0.0f;
         wk->speed.z = 0.0f;
     }
     cParts* root = em->getPartsPtr(0);
-    root->field_0xa0 = root->world;
-    root->field_0xb0 = root->world;
+    root->old_world = root->world;
+    root->older_world = root->world;
 }
 
 void PenWindSet(float ang, float power, float add)

@@ -25,10 +25,10 @@ void cEmMine::setBomb()
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = -250.0f;
-    PSMTXMultVec(field_0x10, &v, &v);
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
+    PSMTXMultVec(mat, &v, &v);
+    pos.x = mat[3][0];
+    pos.y = mat[3][1];
+    pos.z = mat[3][2];
     EstSet(NULL, 0xFFFFFFFF, &pos, NULL, p->est_id, p->est_no, 0, 0, NULL, NULL);
     if (field_0x11d == TYPE_BOMB_ARROW && p->est_id == 0 && p->est_no == 0x15) {
         EstSet(NULL, 0xFFFFFFFF, &pos, NULL, (u32)0, 0x28, 0, 0, NULL, NULL);

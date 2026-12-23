@@ -19,7 +19,7 @@ void cObj03::move()
     for (int i = parts_num - 1; i >= 0; i--) {
         cParts* parts = getPartsPtr(i);
         u16 no = 0;
-        PathGetMatEm(path, path_model, t, &no, parts->field_0x10);
+        PathGetMatEm(path, path_model, t, &no, parts->mat);
         t += 40.0f;
         if (t > length) {
             t -= length;

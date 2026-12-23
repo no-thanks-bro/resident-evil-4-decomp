@@ -479,10 +479,10 @@ static int Battery_Aim(cObjBattery* obj, int init)
 
 static void Battery_MatCalc(cObjBattery* obj)
 {
-    RotMatrix(obj->field_0x50, obj->ang);
-    TransMatrix(obj->field_0x50, obj->pos);
-    ScaleMatrix(obj->field_0x50, obj->sca);
-    PSMTXCopy(obj->field_0x50, obj->field_0x10);
+    RotMatrix(obj->local_mat, obj->ang);
+    TransMatrix(obj->local_mat, obj->pos);
+    ScaleMatrix(obj->local_mat, obj->sca);
+    PSMTXCopy(obj->local_mat, obj->mat);
     if (obj->motion.data == NULL) {
         obj->partsMatCalc();
     }
@@ -538,8 +538,8 @@ static int Battery_Shot(cObjBattery* obj)
         to.y = fRand1_1() * shot_spread;
         to.z = shot_length;
         cParts* parts = obj->getPartsPtr(1);
-        PSMTXMultVec(parts->field_0x10, &from, &from);
-        PSMTXMultVec(parts->field_0x10, &to, &to);
+        PSMTXMultVec(parts->mat, &from, &from);
+        PSMTXMultVec(parts->mat, &to, &to);
         PlWepHitCheck2(NULL, &from, &to, 0xF, 3, 6000.0f);
         Vec dir;
         PSVECSubtract(&to, &from, &dir);
@@ -640,5 +640,5 @@ void cObjBattery::setBreak()
 
 Mtx* cObjBattery::getBarrelMtx()
 {
-    return &getPartsPtr(1)->field_0x10;
+    return &getPartsPtr(1)->mat;
 }

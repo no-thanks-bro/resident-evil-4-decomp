@@ -32,7 +32,7 @@ void cEsp01::move()
     ESP01_WORK* wk = &work;
 
     if (parent != pEffParentWorld && parent_time != 0xFF && time >= parent_time) {
-        ApplyMatrix(&parent->field_0x10);
+        ApplyMatrix(&parent->mat);
         wk->pos = pos;
         parent = pEffParentWorld;
     }
@@ -80,7 +80,7 @@ static void Esp01_CalcMatrix(cEsp* esp)
 
     RotMatrix(esp->mat, esp->ang);
     TransMatrix(esp->mat, wk->pos);
-    PSMTXConcat(pG->camera.view, esp->parent->field_0x10, m);
+    PSMTXConcat(pG->camera.view, esp->parent->mat, m);
     PSMTXConcat(m, esp->mat, esp->mat);
     EspGetAnmAddr(esp->tex_id, &anm);
 }

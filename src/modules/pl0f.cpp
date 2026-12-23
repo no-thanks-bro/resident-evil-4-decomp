@@ -219,7 +219,7 @@ void cPl0f::move()
             v.x = 0.0f;
             v.y = 1000.0f;
             v.z = 0.0f;
-            PSMTXMultVec(wk->anchor->field_0x10, &v, &v);
+            PSMTXMultVec(wk->anchor->mat, &v, &v);
             PenClothFixSet((cEm*)wk->chain, &wk->cloth, 28, &v);
         } else {
             PenClothFixClear((cEm*)wk->chain, &wk->cloth, 28);
@@ -294,8 +294,8 @@ void cPl0f::setPos(tagVec* pos, float ang)
     this->ang.y = ang;
     this->ang.x = 0.0f;
     this->ang.z = 0.0f;
-    RotMatrix(this->field_0x10, this->ang);
-    TransMatrix(this->field_0x10, this->pos);
+    RotMatrix(this->mat, this->ang);
+    TransMatrix(this->mat, this->pos);
     em->partsMatCalc();
     em->partsWorldCalc();
     EffectDelete(0x35, this);
@@ -610,7 +610,7 @@ static void Pl0f_R1_04(cPl0f* em)
                     v.x = 0.0f;
                     v.y = 0.0f;
                     v.z = -1.0f;
-                    PSMTXMultVecSR(em->field_0x10, &v, &v);
+                    PSMTXMultVecSR(em->mat, &v, &v);
                 }
                 NORMALIZE(v);
                 PSVECScale(&v, &v, speed);
@@ -925,12 +925,12 @@ static void Pl0fPointMove(cPl0f* em)
     PSVECSubtract(&wk->point[0].pos, &wk->point[1].pos, &v);
     em->ang.x = 0.0f;
     em->ang.y = Vu0Atan2f(v.x, v.z);
-    RotMatrix(em->field_0x10, em->ang);
+    RotMatrix(em->mat, em->ang);
     p = &wk->point[0];
     PSVECScale(&p->offset, &v, -1.0f);
-    TransMatrix(em->field_0x10, p->pos);
-    PSMTXMultVec(em->field_0x10, &v, &v);
-    TransMatrix(em->field_0x10, v);
+    TransMatrix(em->mat, p->pos);
+    PSMTXMultVec(em->mat, &v, &v);
+    TransMatrix(em->mat, v);
     em->pos = v;
     Pl0fSpeedCalc(em);
     Pl0fEffect(em);
@@ -1048,7 +1048,7 @@ static void Pl0fShake(cPl0f* em)
     wk->roll_wave += fRand0_1() * (PI / 8.0f) + PI / 32.0f;
     Vu0Sinf(wk->roll_wave);
     PSMTXRotRad(mat, 'z', wk->roll);
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+    PSMTXConcat(em->mat, mat, em->mat);
     if (wk->slip_abs < PI_1_2) {
         ang = wk->speed * 0.005f;
         if (ang > 1.0f) {
@@ -1063,7 +1063,7 @@ static void Pl0fShake(cPl0f* em)
     wk->pitch_wave += fRand0_1() * (PI / 8.0f) + PI / 32.0f;
     ang += Vu0Sinf(wk->pitch_wave) * (PI / 256.0f);
     PSMTXRotRad(mat, 'x', ang);
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+    PSMTXConcat(em->mat, mat, em->mat);
     v.x = Vu0Sinf(wk->shake_ang.x) * wk->shake.x;
     v.y = 0.0f;
     v.z = Vu0Sinf(wk->shake_ang.z) * wk->shake.z;
@@ -1071,7 +1071,7 @@ static void Pl0fShake(cPl0f* em)
     wk->shake_ang.x += PI / 10.0f;
     wk->shake_ang.z += PI / 9.0f;
     RotMatrix(mat, v);
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
+    PSMTXConcat(em->mat, mat, em->mat);
 }
 
 static void Pl0fAddSpeed(cPl0f* em, u32 no, Vec* speed)
@@ -1205,7 +1205,7 @@ static void Pl0fTow(cPl0f* em)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = -2000.0f;
-        PSMTXMultVec(boss->field_0x10, &v, &v);
+        PSMTXMultVec(boss->mat, &v, &v);
         v.y = p->pos.y;
         p->pull = 1;
         p->pull_pos = v;
@@ -1218,7 +1218,7 @@ static void Pl0fTow(cPl0f* em)
             v2.x = 0.0f;
             v2.y = 0.0f;
             v2.z = -2000.0f;
-            PSMTXMultVec(boss->field_0x10, &v2, &v2);
+            PSMTXMultVec(boss->mat, &v2, &v2);
             dist = SQRTF((p->pos.x - v2.x) * (p->pos.x - v2.x) + (p->pos.z - v2.z) * (p->pos.z - v2.z));
             if (dist < p->len && dist > 25000.0f) {
                 p->len = dist;
@@ -1304,7 +1304,7 @@ static void Pl0fCamMove(cPl0f* em, int aim)
             boss_pos = boss->pos;
             boss_pos.y = em->pos.y + 1300.0f;
             pos = aim_pos;
-            PSMTXMultVec(em->field_0x10, &pos, &pos);
+            PSMTXMultVec(em->mat, &pos, &pos);
             PSVECSubtract(&boss_pos, &pos, &v);
             ang.x = -Vu0Atan2f(v.y, SQRTF(v.x * v.x + v.z * v.z));
             ang.y = Vu0Atan2f(v.x, v.z);
@@ -1698,7 +1698,7 @@ static void Pl0fHitBack(cPl0f* em, Vec* pos, int back)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -1.0f;
-            PSMTXMultVecSR(em->field_0x10, &v, &v);
+            PSMTXMultVecSR(em->mat, &v, &v);
         }
         NORMALIZE(v);
         PSVECScale(&v, &v, 300.0f);
@@ -1797,7 +1797,7 @@ static void PlBoat_00(cPlayer* pl)
         v.x = 1500.0f;
         v.y = 500.0f;
         v.z = 100.0f;
-        PSMTXMultVec(boat->field_0x10, &v, &v);
+        PSMTXMultVec(boat->mat, &v, &v);
         pl->pos.x = v.x;
         pl->pos.z = v.z;
         pl->field_0x4f0 = v.y - pl->pos.y;
@@ -2347,7 +2347,7 @@ static void PlBoat_05(cPlayer* pl)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            PSMTXMultVec(pl->field_0x630->field_0x10, &v, &pl->pos);
+            PSMTXMultVec(pl->field_0x630->mat, &v, &pl->pos);
             if (pl->field_0x4d4 == 0) {
                 pl->pos.y += 150.0f;
             }
@@ -2515,7 +2515,7 @@ static void PlBoat_06(cPlayer* pl)
                 pl->field_0x4d0 = 159;
             }
         }
-        PSMTXMultVecSR(pl->field_0x10, &pl->field_0x500, &v);
+        PSMTXMultVecSR(pl->mat, &pl->field_0x500, &v);
         PSVECAdd(&pl->pos, &v, &pl->pos);
         MotionMove(pl, NULL);
         break;
@@ -2636,10 +2636,10 @@ static void PlBoat_09(cPlayer* pl)
             pl->ang.x = PI_1_2;
             pl->ang.y = 0.0f;
             pl->ang.z = 0.0f;
-            RotMatrix(pl->field_0x10, pl->ang);
-            TransMatrix(pl->field_0x10, pl->pos);
-            ScaleMatrix(pl->field_0x10, pl->sca);
-            PSMTXConcat(boss->getPartsPtr(8)->field_0x10, pl->field_0x10, pl->field_0x10);
+            RotMatrix(pl->mat, pl->ang);
+            TransMatrix(pl->mat, pl->pos);
+            ScaleMatrix(pl->mat, pl->sca);
+            PSMTXConcat(boss->getPartsPtr(8)->mat, pl->mat, pl->mat);
             pl->motion.state |= 0x40000000;
         }
         MotionMove(pl, NULL);
@@ -2698,7 +2698,7 @@ static void PlBoat_0E(cPlayer* pl)
         v.x = 1500.0f;
         v.y = 500.0f;
         v.z = 100.0f;
-        PSMTXMultVec(boat->field_0x10, &v, &v);
+        PSMTXMultVec(boat->mat, &v, &v);
         pl->pos.x = v.x;
         pl->pos.z = v.z;
         pl->field_0x4f0 = v.y - pl->pos.y;
@@ -2817,7 +2817,7 @@ static void PlBoat_10(cPlayer* pl)
         v.x = 1500.0f;
         v.y = 500.0f;
         v.z = 100.0f;
-        PSMTXMultVec(boat->field_0x10, &v, &v);
+        PSMTXMultVec(boat->mat, &v, &v);
         pl->pos.x = v.x;
         pl->pos.z = v.z;
         pl->field_0x4f0 = v.y - pl->pos.y;
@@ -2936,7 +2936,7 @@ static void PlBoat_12(cPlayer* pl)
         v.x = 1500.0f;
         v.y = 500.0f;
         v.z = 100.0f;
-        PSMTXMultVec(boat->field_0x10, &v, &v);
+        PSMTXMultVec(boat->mat, &v, &v);
         pl->pos.x = v.x;
         pl->pos.z = v.z;
         pl->field_0x4f0 = v.y - pl->pos.y;
@@ -3279,8 +3279,8 @@ static void PlBoatPosSet(cPlayer* pl)
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    PSMTXMultVec(pl->field_0x630->field_0x10, &v, &pl->pos);
-    PSMTXCopy(pl->field_0x630->field_0x10, pl->field_0x10);
+    PSMTXMultVec(pl->field_0x630->mat, &v, &pl->pos);
+    PSMTXCopy(pl->field_0x630->mat, pl->mat);
     pl->ang = pl->field_0x630->ang;
     pl->motion.state |= 0x40000000;
     pl->field_0x530.state |= 0x40000000;
@@ -3314,7 +3314,7 @@ bool testSearchEm2f(cEm* p)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -2000.0f;
-            PSMTXMultVec(wk->boss->field_0x10, &v, &v);
+            PSMTXMultVec(wk->boss->mat, &v, &v);
             dist = SQRTF((point->pos.x - v.x) * (point->pos.x - v.x) + (point->pos.z - v.z) * (point->pos.z - v.z));
             if (dist > 25000.0f) {
                 point->len = dist;
@@ -3363,7 +3363,7 @@ static void PlBoatSpearThrow(cPlayer* pl)
         pos.y = -30.0f;
         pos.z = -500.0f;
         cParts* hand = pl->getPartsPtr(10);
-        PSMTXMultVec(hand->field_0x10, &pos, &pos);
+        PSMTXMultVec(hand->mat, &pos, &pos);
         PSVECSubtract(&target, &pos, &dir);
         NORMALIZE(dir);
         PSVECScale(&dir, &dir, 2000.0f);
@@ -3460,11 +3460,11 @@ static void PlSwimStartSet(cPlayer* pl)
     v.x = dist;
     v.y = pl->pos.y;
     v.z = 0.0f;
-    PSMTXMultVec(boat->field_0x10, &v, &pl->pos);
+    PSMTXMultVec(boat->mat, &v, &pl->pos);
     pl->old_pos = pl->pos;
     pl->ang.y = GetXZAngle(&pl->pos, &boat->pos);
-    RotMatrix(pl->field_0x10, pl->ang);
-    TransMatrix(pl->field_0x10, pl->pos);
+    RotMatrix(pl->mat, pl->ang);
+    TransMatrix(pl->mat, pl->pos);
     pl->cCoord::matUpdate();
     EffectDelete(0x35, boat);
 }
@@ -3591,7 +3591,7 @@ static void SubBoatRide()
         v.x = 984.32f;
         v.y = 500.0f;
         v.z = 731.88f;
-        PSMTXMultVec(boat->field_0x10, &v, &v);
+        PSMTXMultVec(boat->mat, &v, &v);
         sub->pos.x = v.x;
         sub->pos.z = v.z;
         sub->field_0x678 = v.y - sub->pos.y;
@@ -3828,11 +3828,11 @@ static void SubBoatPosSet(cSubChar* sub, cPl0f* boat)
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 1217.69f;
-    PSMTXMultVec(boat->field_0x10, &v, &sub->pos);
-    PSMTXCopy(boat->field_0x10, sub->field_0x10);
+    PSMTXMultVec(boat->mat, &v, &sub->pos);
+    PSMTXCopy(boat->mat, sub->mat);
     PSMTXRotRad(mat, 'y', PI);
-    PSMTXConcat(sub->field_0x10, mat, sub->field_0x10);
-    TransMatrix(sub->field_0x10, sub->pos);
+    PSMTXConcat(sub->mat, mat, sub->mat);
+    TransMatrix(sub->mat, sub->pos);
     sub->ang = boat->ang;
     sub->ang.y += PI;
     sub->ang.y = LIMIT_ANGLE(sub->ang.y);

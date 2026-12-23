@@ -1,0 +1,12 @@
+# Members that got a name: CLASS OLD NEW # what it is. tools/members.py --rename -f FILE does it, with --done where a part is done already.
+# A lane whose rebase stops because of these: see process/leads.md, "Names of members".
+cCoord field_0x10 mat          # its pose in the world
+cCoord field_0x50 local_mat    # the same, as the parent sees it
+cCoord field_0xa0 old_world    # world, one frame before
+cCoord field_0xb0 older_world  # two frames before
+cCoord field_0xf0 world_sca    # the scale with that of the parents
+cCoord field_0x10 mat          # its pose in the world
+cCoord field_0x50 local_mat    # the same, as the parent sees it
+cCoord field_0xa0 old_world    # world, one frame before
+cCoord field_0xb0 older_world  # two frames before
+cCoord field_0xf0 world_sca    # the scale with that of the parents

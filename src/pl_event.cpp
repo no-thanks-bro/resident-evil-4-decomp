@@ -172,7 +172,7 @@ static void Knife_ready(cPlayer* pl)
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
 
-        PSMTXMultVec(pl->field_0x10, &target, &target);
+        PSMTXMultVec(pl->mat, &target, &target);
         SatMgr.hitCheck(pl->getPartsPtr(0)->world, target, &cross, NULL, 0, 0);
         CamCtrlShoulderSetAim(cross);
     }
@@ -356,7 +356,7 @@ static void Knife_hit(cPlayer* pl, int frame, u32 flag)
     from.x = start;
     from.y = 0.0f;
     from.z = 0.0f;
-    PSMTXMultVec(p->field_0x10, &from, &from);
+    PSMTXMultVec(p->mat, &from, &from);
     if (pG->field_0x7eea == 2) {
         p = pl->getPartsPtr(10);
     } else {
@@ -365,7 +365,7 @@ static void Knife_hit(cPlayer* pl, int frame, u32 flag)
     to.x = -length;
     to.y = 0.0f;
     to.z = 0.0f;
-    PSMTXMultVec(p->field_0x10, &to, &to);
+    PSMTXMultVec(p->mat, &to, &to);
     from0 = from;
     to0 = to;
     if (!(flag & 8)) {

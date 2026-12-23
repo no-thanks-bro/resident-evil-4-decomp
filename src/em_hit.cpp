@@ -122,9 +122,9 @@ static void r0_move(cEmHit* em)
 static void r1_stand(cEmHit* em)
 {
     if (em->r_no[2] == 0) {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
         em->partsWorldCalc();
         em->r_no[2]++;
@@ -139,15 +139,15 @@ static void r1_parent(cEmHit* em)
     cEm* parent = wk->parent;
     Mtx mat;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     if (parent && parent->parts) {
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, em->field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, em->mat, mat);
         if (wk->parent_scale == 0) {
             MtxNormalize(mat)
         }
-        PSMTXCopy(mat, em->field_0x10);
+        PSMTXCopy(mat, em->mat);
     }
     if (em->motion.data) {
         em->motion.state |= 0x40000000;
@@ -205,7 +205,7 @@ static void r1_beetle(cEmHit* em)
         wk->speed.x = 0.0f;
         wk->speed.y = 10.0f;
         wk->speed.z = 10.0f;
-        PSMTXMultVecSR(em->field_0x10, &wk->speed, &wk->speed);
+        PSMTXMultVecSR(em->mat, &wk->speed, &wk->speed);
         wk->time = 300;
         em->r_no[2]++;
     case 5:

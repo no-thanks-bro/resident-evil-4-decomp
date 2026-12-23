@@ -810,7 +810,7 @@ void Em38PlCatch_00(cPlayer* pl)
         pos.x = -106.0f;
         pos.y = -5817.0f;
         pos.z = 13351.18f;
-        PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 70), NULL, 0, 1, 0);
@@ -1030,7 +1030,7 @@ void Em38_R1_09(cEm38* em)
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 4000.0f;
-        PSMTXMultVec(em->field_0x10, &pos, &pos);
+        PSMTXMultVec(em->mat, &pos, &pos);
         if (em->motion.flag & 0x40) {
             ang = em->ang.y - RAD(40.0f);
         } else {
@@ -1463,7 +1463,7 @@ void Em38PlCatch_01(cPlayer* pl)
             pos.x = -7405.05f;
             pos.y = -2000.0f;
             pos.z = 11349.85f;
-            PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+            PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
             pl->ang.y = pl->field_0x490->ang.y + PI;
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 71), NULL, 0, 0x41, 0);
@@ -1471,7 +1471,7 @@ void Em38PlCatch_01(cPlayer* pl)
             pos.x = 7405.05f;
             pos.y = -2000.0f;
             pos.z = 11349.85f;
-            PSMTXMultVec(pl->field_0x490->field_0x10, &pos, &pl->pos);
+            PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
             pl->ang.y = pl->field_0x490->ang.y + PI;
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 71), NULL, 0, 1, 0);
@@ -1765,7 +1765,7 @@ void Em38NeckMove(cEm38* em)
     d.x = 0.0f;
     d.y = 0.0f;
     d.z = 1.0f;
-    PSMTXMultVecSR(parts->field_0x10, &d, &d);
+    PSMTXMultVecSR(parts->mat, &d, &d);
     ang = Vu0Atan2f(d.x, d.z);
     parts = em->getPartsPtr(0x3A);
     pos = parts->world;
@@ -1854,10 +1854,10 @@ void Em38HeadPosSet(cEm38* em)
     em->ang.x = 0.0f;
     em->ang.y = 0.0f;
     em->ang.z = 0.0f;
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
-    PSMTXConcat(parts->field_0x10, em->field_0x10, em->field_0x10);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
+    PSMTXConcat(parts->mat, em->mat, em->mat);
     em->motion.state |= 0x40000000;
 }
 
@@ -2261,7 +2261,7 @@ bool Em38AtkHitCk(cEm38* em, u32 no, int parts)
 {
     cParts* p = em->getPartsPtr(parts);
 
-    return Em38AtkHitCk2(em, no, &p->world, &p->field_0xa0);
+    return Em38AtkHitCk2(em, no, &p->world, &p->old_world);
 }
 
 bool Em38AtkHitCk2(cEm38* em, u32 no, tagVec* pos, tagVec* old)
@@ -2391,7 +2391,7 @@ void Em38PlAvoid_00(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         Muku(&pl->field_0x490->pos, &pl->pos, pl->ang.y, PI);
-        mtx = &pl->field_0x10;
+        mtx = &pl->mat;
         left = Rnd() & 1;
         wall = 0;
         pos.x = 0.0f;
@@ -2474,8 +2474,8 @@ void Em38PlAvoidCamera(cEm38* em)
     target.x = -244.0f;
     target.y = 809.0f;
     target.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&cam->target, &target, &wk->camera.target, 1.0f);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 1.0f);
     if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
@@ -2749,15 +2749,15 @@ void Em38CoverMove(cEm38* em)
         parts = em->getPartsPtr(cover->parts);
         parts->ang.y = ang;
         parts->sca.y = sca;
-        RotMatrix(parts->field_0x50, parts->ang);
-        TransMatrix(parts->field_0x50, parts->pos);
-        ScaleMatrix(parts->field_0x50, parts->sca);
+        RotMatrix(parts->local_mat, parts->ang);
+        TransMatrix(parts->local_mat, parts->pos);
+        ScaleMatrix(parts->local_mat, parts->sca);
         parts = em->getPartsPtr(cover->parts2);
         parts->ang.y = ang2;
         parts->sca.y = sca;
-        RotMatrix(parts->field_0x50, parts->ang);
-        TransMatrix(parts->field_0x50, parts->pos);
-        ScaleMatrix(parts->field_0x50, parts->sca);
+        RotMatrix(parts->local_mat, parts->ang);
+        TransMatrix(parts->local_mat, parts->pos);
+        ScaleMatrix(parts->local_mat, parts->sca);
     }
 }
 

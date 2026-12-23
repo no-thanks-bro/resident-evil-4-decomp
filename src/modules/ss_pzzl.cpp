@@ -669,7 +669,7 @@ void pieceModelOrientation(SUB_SCREEN* wk, itemPiece* piece)
     model->pos.x = pzlBoard::getGridSize() * (piece->x + 0.5f);
     model->pos.y = -pzlBoard::getGridSize() * (piece->y + 0.5f);
     model->matUpdate();
-    PSMTXConcat(board->mtx, model->field_0x10, model->field_0x10);
+    PSMTXConcat(board->mtx, model->mat, model->mat);
     model->partsWorldCalc();
 }
 
@@ -704,16 +704,16 @@ static void modelVtx(cModel* model, Vec* vtx, u8 is_front)
             size.y = -ABSF(size.y);
             break;
         }
-        PSMTXMultVecSR(model->field_0x10, &size, &ofs);
-        pos.x = model->field_0x10[3][0];
-        pos.y = model->field_0x10[3][1];
-        pos.z = model->field_0x10[3][2];
+        PSMTXMultVecSR(model->mat, &size, &ofs);
+        pos.x = model->mat[3][0];
+        pos.y = model->mat[3][1];
+        pos.z = model->mat[3][2];
         PSVECAdd(&pos, &ofs, &vtx[i]);
     }
     if (!is_front && model->pos.z != 0.0f) {
-        pos.x = model->field_0x10[2][0];
-        pos.y = model->field_0x10[2][1];
-        pos.z = model->field_0x10[2][2];
+        pos.x = model->mat[2][0];
+        pos.y = model->mat[2][1];
+        pos.z = model->mat[2][2];
         Vec z = { 0.0f, 0.0f, 1.0f };
         if (PSVECDotProduct(&pos, &z) > 0.0f) {
             PSVECScale(&pos, &pos, model->pos.z);
@@ -1023,17 +1023,17 @@ void caseModelMove(u32 is_out)
         corner.x = board->w * -0.5f * pzlBoard::m_grid_size;
         corner.y = -0.0f;
         corner.z = 0.0f;
-        PSMTXMultVec(model->field_0x10, &corner, &corner);
-        mtx = model->field_0x10;
-        x.x = model->field_0x10[0][0];
-        x.y = model->field_0x10[0][1];
-        x.z = model->field_0x10[0][2];
-        y.x = model->field_0x10[1][0];
-        y.y = model->field_0x10[1][1];
-        y.z = model->field_0x10[1][2];
-        z.x = model->field_0x10[2][0];
-        z.y = model->field_0x10[2][1];
-        z.z = model->field_0x10[2][2];
+        PSMTXMultVec(model->mat, &corner, &corner);
+        mtx = model->mat;
+        x.x = model->mat[0][0];
+        x.y = model->mat[0][1];
+        x.z = model->mat[0][2];
+        y.x = model->mat[1][0];
+        y.y = model->mat[1][1];
+        y.z = model->mat[1][2];
+        z.x = model->mat[2][0];
+        z.y = model->mat[2][1];
+        z.z = model->mat[2][2];
         SetMatrix(mtx, x, y, z, corner);
         board->mtx = mtx;
     }

@@ -1618,8 +1618,8 @@ static void shootBattery0()
                     to.y = fRand1_1() * 1000.0f;
                     to.z = 50000.0f;
                     cParts* gun = em->getPartsPtr(5);
-                    PSMTXMultVec(gun->field_0x10, &from, &from);
-                    PSMTXMultVec(gun->field_0x10, &to, &to);
+                    PSMTXMultVec(gun->mat, &from, &from);
+                    PSMTXMultVec(gun->mat, &to, &to);
                     PSVECSubtract(&to, &from, &speed);
                     PSVECScale(&speed, &speed, 3000.0f / PSVECMag(&speed));
                     esp->pos = from;

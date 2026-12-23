@@ -178,13 +178,13 @@ static void Ladder_Fall(cObjLadder* obj)
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(obj->field_0x10, &pos, &pos);
+    PSMTXMultVec(obj->mat, &pos, &pos);
     pos.y = obj->pos.y;
     DmgMgr.set((DMG_TYPE)3, 2, &pos, 1500.0f, 1000.0f);
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 2000.0f;
-    PSMTXMultVec(obj->field_0x10, &pos, &pos);
+    PSMTXMultVec(obj->mat, &pos, &pos);
     pos.y = obj->pos.y;
     DmgMgr.set((DMG_TYPE)3, 2, &pos, 1500.0f, 1000.0f);
     Ladder_AtariCk(obj);
@@ -902,8 +902,8 @@ static void Ladder_ClimbCamera(cPlayer* pl)
     target.x = 0.0f;
     target.y = 300.0f;
     target.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
-    PSMTXMultVec(parts->field_0x10, &target, &target);
+    PSMTXMultVec(parts->mat, &pos, &pos);
+    PSMTXMultVec(parts->mat, &target, &target);
     PosToPos(&g->camera.target, &target, &Ladder_climb_cam.target, 1.0f);
     PosToPos(&g->camera.pos, &pos, &Ladder_climb_cam.pos, 1.0f);
     Ladder_climb_cam.up.x = 0.0f;
@@ -1049,8 +1049,8 @@ static void Ladder_PushCamera(cPlayer* pl)
     target.x = 0.0f;
     target.y = 1000.0f;
     target.z = 500.0f;
-    PSMTXMultVec(pl->field_0x10, &pos, &pos);
-    PSMTXMultVec(pl->field_0x10, &target, &target);
+    PSMTXMultVec(pl->mat, &pos, &pos);
+    PSMTXMultVec(pl->mat, &target, &target);
     PosToPos(&g->camera.target, &target, &Ladder_push_cam.target, 1.0f);
     PosToPos(&g->camera.pos, &pos, &Ladder_push_cam.pos, 1.0f);
     Ladder_push_cam.up.x = 0.0f;
@@ -1156,8 +1156,8 @@ static void Ladder_ResetCamera(cPlayer* pl)
     target.x = 0.0f;
     target.y = 1800.0f;
     target.z = 0.0f;
-    PSMTXMultVec(pl->field_0x10, &pos, &pos);
-    PSMTXMultVec(pl->field_0x10, &target, &target);
+    PSMTXMultVec(pl->mat, &pos, &pos);
+    PSMTXMultVec(pl->mat, &target, &target);
     PosToPos(&g->camera.target, &target, &Ladder_reset_cam.target, 1.0f);
     PosToPos(&g->camera.pos, &pos, &Ladder_reset_cam.pos, 1.0f);
     Ladder_reset_cam.up.x = 0.0f;

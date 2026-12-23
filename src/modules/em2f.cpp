@@ -1295,12 +1295,12 @@ static void Em2fNeckMove(cEm2f* em)
     PSMTXIdentity(mtx);
     ScaleMatrix(mtx, scale);
     parts = em->getPartsPtr(1);
-    PSMTXConcat(parts->field_0x50, mtx, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mtx, parts->local_mat);
     scale.x = 1.0f / wk->neck_scale;
     PSMTXIdentity(mtx);
     ScaleMatrix(mtx, scale);
     parts = em->getPartsPtr(6);
-    PSMTXConcat(parts->field_0x50, mtx, parts->field_0x50);
+    PSMTXConcat(parts->local_mat, mtx, parts->local_mat);
 }
 
 /* The water around it. */

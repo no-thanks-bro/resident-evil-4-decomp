@@ -358,7 +358,7 @@ int cPlWep::lockInit()
 
     pl->field_0x62c = SearchLockEm(&pl->getPartsPtr(3)->world, NULL);
     if (pl->field_0x62c) {
-        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind)->field_0x10, &pl->field_0x62c->target, &pos);
+        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind)->mat, &pl->field_0x62c->target, &pos);
         float ang = GetXZAngleLocal(&pl->pos, &pos, pl->ang.y);
         if (ang <= PI && ang >= -PI) {
             field_0x40 = 10;
@@ -377,7 +377,7 @@ float rangeDist(const Vec* pos, const cEm* em, float range)
     Vec target;
     float dist;
 
-    PSMTXMultVec(em->getPartsPtr(em->target_kind)->field_0x10, &em->target, &target);
+    PSMTXMultVec(em->getPartsPtr(em->target_kind)->mat, &em->target, &target);
     dist = GetDistance(pos, &target);
     if (range == 0.0f) {
         range = 100000000.0f;
@@ -444,7 +444,7 @@ static bool isLockTarget(cEm* em, Vec* pos)
             return false;
         }
     }
-    PSMTXMultVec(em->getPartsPtr(em->target_kind)->field_0x10, &em->target, &target);
+    PSMTXMultVec(em->getPartsPtr(em->target_kind)->mat, &em->target, &target);
     return EatMgr.hitCheck(*pos, target, NULL, NULL, 0x800, 0) == 0;
 }
 
@@ -770,7 +770,7 @@ void PlWepAutoTrack(cPlayer* pl, float rate, u32 waist)
 
     if (pl->field_0x62c) {
         Vec* pos = &pl->getPartsPtr(10)->world;
-        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind & 7)->field_0x10, &pl->field_0x62c->target,
+        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind & 7)->mat, &pl->field_0x62c->target,
                      &target);
         float dist = GetDistance3(pos, &target);
         if (dist > 400.0f) {

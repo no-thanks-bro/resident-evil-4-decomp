@@ -57,7 +57,7 @@ void Esp45_Trans(cEsp* esp)
             PushEsp(esp);
             return;
         }
-        PSMTXMultVec(esp->model->getPartsPtr(esp->parts_no)->field_0x10, &esp->pos, &wk->pos);
+        PSMTXMultVec(esp->model->getPartsPtr(esp->parts_no)->mat, &esp->pos, &wk->pos);
     }
     PSMTXMultVec(pG->camera.view, &wk->pos, &view);
     PSMTX44MultVec(pG->camera.proj, &view, &scr);

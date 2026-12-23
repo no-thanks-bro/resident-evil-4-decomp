@@ -259,7 +259,7 @@ static void Trolley_SatSet(cObjTrolley* obj)
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = 1.0f;
-        PSMTXMultVecSR(parts->field_0x10, &dir, &dir);
+        PSMTXMultVecSR(parts->mat, &dir, &dir);
         ang.x = 0.0f;
         ang.y = Vu0Atan2f(dir.x, dir.z);
         ang.z = 0.0f;
@@ -460,7 +460,7 @@ void cObjTrolley::setMotion(u32* data)
 static void Trolley_MatSave(cObjTrolley* obj)
 {
     for (u32 i = 0; i < 3; i++) {
-        PSMTXCopy(obj->getPartsPtr(Trolley_parts_tbl[i])->field_0x10, Trolley_MatOld[i]);
+        PSMTXCopy(obj->getPartsPtr(Trolley_parts_tbl[i])->mat, Trolley_MatOld[i]);
     }
 }
 
@@ -485,7 +485,7 @@ static int Trolley_RideCk(cObjTrolley* obj, tagVec* pos)
     for (int i = 0; i < 3; i++) {
         Mtx inv;
         Vec v;
-        PSMTXInverse(obj->getPartsPtr(Trolley_parts_tbl[i])->field_0x10, inv);
+        PSMTXInverse(obj->getPartsPtr(Trolley_parts_tbl[i])->mat, inv);
         PSMTXMultVec(inv, pos, &v);
         if (v.x > -900.0f && v.x < 900.0f && v.y > 0.0f && v.y < 1000.0f && v.z > -1950.0f && v.z < 1950.0f) {
             return i;
@@ -513,11 +513,11 @@ static void Trolley_MoveCalc(cObjTrolley* obj)
         pos.x = 0.0f;
         pos.y = 500.0f;
         pos.z = 0.0f;
-        PSMTXMultVec(parts->field_0x10, &pos, &pos);
+        PSMTXMultVec(parts->mat, &pos, &pos);
         dir.x = 0.0f;
         dir.y = 0.0f;
         dir.z = 1.0f;
-        PSMTXMultVecSR(parts->field_0x10, &dir, &dir);
+        PSMTXMultVecSR(parts->mat, &dir, &dir);
         f32 ang = Vu0Atan2f(dir.x, dir.z);
         PSVECSubtract(&pos, &old, &Trolley_vec[i]);
         Trolley_dir[i] = Muku2(old_ang, ang, 3.14159265f);
@@ -537,7 +537,7 @@ static void Trolley_Carry(cObjTrolley* obj, cEm* em)
         cParts* parts = obj->getPartsPtr(Trolley_parts_tbl[no]);
         PSMTXInverse(Trolley_MatOld[no], inv);
         PSMTXMultVec(inv, &em->pos, &pos);
-        PSMTXMultVec(parts->field_0x10, &pos, &pos);
+        PSMTXMultVec(parts->mat, &pos, &pos);
         PSVECSubtract(&pos, &em->pos, &move);
         PSVECAdd(&em->field_0x460, &move, &em->field_0x460);
         em->ang.y += Trolley_dir[no];
@@ -605,7 +605,7 @@ int cObjTrolley::ckTrolleyRideAdjust(tagVec* pos, tagVec* moved)
         cParts* parts = getPartsPtr(Trolley_parts_tbl[no]);
         PSMTXInverse(Trolley_MatOld[no], inv);
         PSMTXMultVec(inv, pos, &v);
-        PSMTXMultVec(parts->field_0x10, &v, moved);
+        PSMTXMultVec(parts->mat, &v, moved);
         return 1;
     }
 }
@@ -635,23 +635,23 @@ static void Trolley_WepHitCk(cObjTrolley* obj)
     cParts* parts = obj->getPartsPtr(0);
     Vec v;
 
-    if (SquareDistance(&parts->world, &parts->field_0xb0) < 2500.0f) {
+    if (SquareDistance(&parts->world, &parts->older_world) < 2500.0f) {
         return;
     }
     v.x = 0.0f;
     v.y = 500.0f;
     v.z = 2700.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 400.0f);
     v.x = 800.0f;
     v.y = 500.0f;
     v.z = 2700.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 400.0f);
     v.x = -800.0f;
     v.y = 500.0f;
     v.z = 2700.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 400.0f);
 }
 

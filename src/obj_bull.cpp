@@ -610,7 +610,7 @@ static void Bull_SatSet(cObjBull* obj, int front)
     dir.x = 0.0f;
     dir.y = 0.0f;
     dir.z = 1.0f;
-    PSMTXMultVecSR(parts->field_0x10, &dir, &dir);
+    PSMTXMultVecSR(parts->mat, &dir, &dir);
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(dir.x, dir.z);
     ang.z = 0.0f;
@@ -665,7 +665,7 @@ void cObjBull::setMotion(u32* data)
 
 static void Bull_MatSave(cObjBull* obj)
 {
-    PSMTXCopy(obj->getPartsPtr(Bull_parts)->field_0x10, Bull_MatOld);
+    PSMTXCopy(obj->getPartsPtr(Bull_parts)->mat, Bull_MatOld);
 }
 
 /* Was this place on it in the frame before? */
@@ -688,7 +688,7 @@ static int Bull_RideCk(cObjBull* obj, tagVec* pos)
     Mtx inv;
     Vec v;
 
-    PSMTXInverse(obj->getPartsPtr(Bull_parts)->field_0x10, inv);
+    PSMTXInverse(obj->getPartsPtr(Bull_parts)->mat, inv);
     PSMTXMultVec(inv, pos, &v);
     if (v.x > -2300.0f && v.x < 2300.0f && v.y > 0.0f && v.y < 1000.0f && v.z > -4400.0f && v.z < 4400.0f) {
         return 1;
@@ -715,11 +715,11 @@ static void Bull_MoveCalc(cObjBull* obj)
     pos.x = 0.0f;
     pos.y = 500.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     dir.x = 0.0f;
     dir.y = 0.0f;
     dir.z = 1.0f;
-    PSMTXMultVecSR(parts->field_0x10, &dir, &dir);
+    PSMTXMultVecSR(parts->mat, &dir, &dir);
     f32 ang = Vu0Atan2f(dir.x, dir.z);
     PSVECSubtract(&pos, &old, &Bull_vec);
     Bull_dir = Muku2(old_ang, ang, 3.14159265f);
@@ -739,7 +739,7 @@ static void Bull_Carry(cObjBull* obj, cEm* em)
             cParts* parts = obj->getPartsPtr(Bull_parts);
             PSMTXInverse(Bull_MatOld, inv);
             PSMTXMultVec(inv, &em->pos, &pos);
-            PSMTXMultVec(parts->field_0x10, &pos, &pos);
+            PSMTXMultVec(parts->mat, &pos, &pos);
             PSVECSubtract(&pos, &em->pos, &move);
             PSVECAdd(&em->field_0x460, &move, &em->field_0x460);
             em->ang.y += Bull_dir;
@@ -812,7 +812,7 @@ int cObjBull::ckBullRideAdjust(tagVec* pos, tagVec* moved)
     cParts* parts = getPartsPtr(Bull_parts);
     PSMTXInverse(Bull_MatOld, inv);
     PSMTXMultVec(inv, pos, &v);
-    PSMTXMultVec(parts->field_0x10, &v, moved);
+    PSMTXMultVec(parts->mat, &v, moved);
     return 1;
 }
 
@@ -822,33 +822,33 @@ static void Bull_WepHitCk(cObjBull* obj)
     cParts* parts = obj->getPartsPtr(4);
     Vec v;
 
-    if (SquareDistance(&parts->world, &parts->field_0xb0) < 2500.0f) {
+    if (SquareDistance(&parts->world, &parts->older_world) < 2500.0f) {
         return;
     }
     v.x = 0.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
     v.x = 1000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
     v.x = 2000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
     v.x = -1000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
     v.x = -2000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
-    PSMTXMultVec(parts->field_0x10, &v, &v);
+    PSMTXMultVec(parts->mat, &v, &v);
     PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
 }
 
@@ -964,11 +964,11 @@ inline void Bull_SubPosSet(cSubChar* sub)
         v.x = 0.0f;
         v.y = 452.29f;
         v.z = 3173.64f;
-        PSMTXMultVec(parts->field_0x10, &v, &sub->pos);
+        PSMTXMultVec(parts->mat, &v, &sub->pos);
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 1.0f;
-        PSMTXMultVecSR(parts->field_0x10, &v, &v);
+        PSMTXMultVecSR(parts->mat, &v, &v);
         sub->ang.y = Vu0Atan2f(v.x, v.z);
     }
 }
@@ -1195,7 +1195,7 @@ static int Bull_SubEmCk()
     if (pSUB == NULL) {
         return 0;
     }
-    PSMTXInverse(pSUB->field_0x10, inv);
+    PSMTXInverse(pSUB->mat, inv);
     f32 z = -1000.0f;
     PSMTXMultVec(inv, &pPL->pos, &v);
     if (v.x < -2000.0f) {

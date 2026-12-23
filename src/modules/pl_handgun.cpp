@@ -74,7 +74,7 @@ static void Handgun_ready(cPlayer* pl)
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
 
-        PSMTXMultVec(pl->field_0x10, &target, &target);
+        PSMTXMultVec(pl->mat, &target, &target);
         SatMgr.hitCheck(pl->getPartsPtr(0)->world, target, &cross, NULL, 0, 0);
         CamCtrlShoulderSetAim(cross);
     }
@@ -247,11 +247,11 @@ static void Handgun_fire00(cPlayer* pl)
     pos.x = 234.5f;
     pos.y = -24.0f;
     pos.z = 38.33f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     target.x = -50000.0f;
     target.y = fRand1_1() * 200.0f;
     target.z = fRand1_1() * 200.0f;
-    PSMTXMultVecSR(parts->field_0x10, &target, &target);
+    PSMTXMultVecSR(parts->mat, &target, &target);
     PSVECAdd(&pos, &target, &target);
     PlWepHitCheck2(pl, &pos, &target, pG->field_0x7ee2, 0, 6000.0f);
     pl->field_0x4e0 = pl->field_0x4e4 = 1;

@@ -1266,8 +1266,8 @@ static void setPassageCam(cPlayer* pl, float rate)
     Vec target;
 
     run_cam.fovy = passage_cam_fovy;
-    PSMTXMultVec(pl->field_0x10, &passage_cam_pos, &pos);
-    PSMTXMultVec(pl->field_0x10, &passage_cam_target, &target);
+    PSMTXMultVec(pl->mat, &passage_cam_pos, &pos);
+    PSMTXMultVec(pl->mat, &passage_cam_target, &target);
     PosToPos(&now->target, &target, &run_cam.target, rate);
     PosToPos(&now->pos, &pos, &run_cam.pos, rate);
     run_cam.up.x = 0.0f;
@@ -1294,8 +1294,8 @@ static void setBridgeCam(cPlayer* pl, float rate)
         pWork->cam_target.y += bridge_cam_target_speed.y;
         pWork->cam_target.z += bridge_cam_target_speed.z;
     }
-    PSMTXMultVec(pl->field_0x10, &pWork->cam_pos, &pos);
-    PSMTXMultVec(pl->field_0x10, &pWork->cam_target, &target);
+    PSMTXMultVec(pl->mat, &pWork->cam_pos, &pos);
+    PSMTXMultVec(pl->mat, &pWork->cam_target, &target);
     PosToPos(&now->target, &target, &run_cam.target, rate);
     PosToPos(&now->pos, &pos, &run_cam.pos, rate);
     run_cam.up.x = 0.0f;

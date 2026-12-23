@@ -383,9 +383,9 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
                 Mtx mat;
                 RotMatrix(mat, model->ang);
                 PSMTXMultVecSR(mat, &obj->pos, &d);
-                mat[3][0] = parts->field_0x10[3][0] + d.x;
-                mat[3][1] = parts->field_0x10[3][1] + d.y;
-                mat[3][2] = parts->field_0x10[3][2] + d.z;
+                mat[3][0] = parts->mat[3][0] + d.x;
+                mat[3][1] = parts->mat[3][1] + d.y;
+                mat[3][2] = parts->mat[3][2] + d.z;
                 w->parent = pEffParentWorld;
                 Efm04RotMatrix(obj, &mat);
             } else {
@@ -447,7 +447,7 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     if (w->flag & 0x10) {
         if (model) {
             Vec ang;
-            Matrix2AxisAngle(model->parts->field_0x10, ang);
+            Matrix2AxisAngle(model->parts->mat, ang);
             PSVECAdd(&obj->ang, &ang, &obj->ang);
         }
     }
@@ -547,12 +547,12 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
                 Mtx mat;
                 RotMatrix(mat, model->ang);
                 PSMTXMultVecSR(mat, &obj->pos, &d);
-                mat[3][0] = parts->field_0x10[3][0];
-                mat[3][1] = parts->field_0x10[3][1];
-                mat[3][2] = parts->field_0x10[3][2];
+                mat[3][0] = parts->mat[3][0];
+                mat[3][1] = parts->mat[3][1];
+                mat[3][2] = parts->mat[3][2];
                 Efm05RotMatrix(obj, &mat);
             } else {
-                Efm05RotMatrix(obj, &model->getPartsPtr(tbl->parts_no)->field_0x10);
+                Efm05RotMatrix(obj, &model->getPartsPtr(tbl->parts_no)->mat);
             }
         } else {
             ObjMgr.destroy(obj);

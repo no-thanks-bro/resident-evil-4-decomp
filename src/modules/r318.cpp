@@ -910,8 +910,8 @@ static void stopLaser(int no)
 
                 end[0] = GetPartsAddr(obj->parts, 2);
                 end[1] = GetPartsAddr(obj->parts, 4);
-                Matrix2AxisAngle(end[0]->field_0x10, from_ang);
-                Matrix2AxisAngle(end[1]->field_0x10, to_ang);
+                Matrix2AxisAngle(end[0]->mat, from_ang);
+                Matrix2AxisAngle(end[1]->mat, to_ang);
                 if (end[0]->world.x != 0.0f) {
                     EstSet(NULL, -1, &end[0]->world, &from_ang, 1, 6, 0x801, 0, NULL, NULL);
                     EstSet(NULL, -1, &end[1]->world, &to_ang, 1, 7, 0x801, 0, NULL, NULL);

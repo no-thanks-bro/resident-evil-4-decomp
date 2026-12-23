@@ -218,11 +218,11 @@ void cObjLaser::setBullet()
         ang.x = 800.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        PSMTXMultVec(muzzle->field_0x10, &ang, &ang);
+        PSMTXMultVec(muzzle->mat, &ang, &ang);
         from.x = -3000.0f;
         from.y = 0.0f;
         from.z = 0.0f;
-        PSMTXMultVec(parts->field_0x10, &from, &from);
+        PSMTXMultVec(parts->mat, &from, &from);
         hit_pos = from;
         dir = hit_pos;
         if (!EatMgr.hitCheck(ang, dir, &to, NULL, 0, 0)) {
@@ -231,7 +231,7 @@ void cObjLaser::setBullet()
         from.x = -1500.0f;
         from.y = 0.0f;
         from.z = 0.0f;
-        PSMTXMultVec(parts->field_0x10, &from, &from);
+        PSMTXMultVec(parts->mat, &from, &from);
         hit_pos = from;
         dir = hit_pos;
         if (!EatMgr.hitCheck(ang, dir, &to, NULL, 0, 0)) {
@@ -240,7 +240,7 @@ void cObjLaser::setBullet()
         from.x = -300.0f;
         from.y = 0.0f;
         from.z = 0.0f;
-        PSMTXMultVec(parts->field_0x10, &from, &from);
+        PSMTXMultVec(parts->mat, &from, &from);
         hit_pos = from;
         dir = hit_pos;
         if (!EatMgr.hitCheck(ang, dir, &to, NULL, 0, 0)) {
@@ -270,29 +270,29 @@ void cObjLaser::setBullet()
             from.x = offset[i].x + 800.0f;
             from.y = offset[i].y + 0.0f;
             from.z = offset[i].z + 0.0f;
-            PSMTXMultVec(muzzle->field_0x10, &from, &from);
+            PSMTXMultVec(muzzle->mat, &from, &from);
             to.x = offset[i].x + -50000.0f;
             to.y = offset[i].y + 0.0f;
             to.z = offset[i].z + 0.0f;
-            PSMTXMultVecSR(muzzle->field_0x10, &to, &to);
+            PSMTXMultVecSR(muzzle->mat, &to, &to);
             PSVECAdd(&from, &to, &to);
             hits += PlWepHitCheck2(pl, &from, &to, 0x2E, 0, 6000.0f);
         }
         from.x = 0.0f;
         from.y = 0.0f;
         from.z = 0.0f;
-        PSMTXMultVec(muzzle->field_0x10, &from, &from);
+        PSMTXMultVec(muzzle->mat, &from, &from);
         to.x = -50000.0f;
         to.y = 0.0f;
         to.z = 0.0f;
-        PSMTXMultVecSR(muzzle->field_0x10, &to, &to);
+        PSMTXMultVecSR(muzzle->mat, &to, &to);
         PSVECAdd(&from, &to, &to);
         Laser_beam(from, to, 255, 255, 255, 255, 192000.0f, 0);
 
         dir.x = -1000.0f;
         dir.y = 0.0f;
         dir.z = 0.0f;
-        PSMTXMultVecSR(muzzle->field_0x10, &dir, &dir);
+        PSMTXMultVecSR(muzzle->mat, &dir, &dir);
         ang.x = 0.0f;
         ang.y = LIMIT_ANGLE(Vu0Atan2f(dir.x, dir.z));
         ang.z = 0.0f;

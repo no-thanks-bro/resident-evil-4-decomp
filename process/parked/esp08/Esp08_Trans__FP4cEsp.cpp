@@ -49,7 +49,7 @@ void Esp08_Trans(cEsp* esp)
                 PSMTXRotRad(view, 'x', RAD(-EspGetCameraPan2()));
                 PSMTXConcat(view, esp->mat, esp->mat);
             }
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXMultVec(view, &esp->pos, &pos);
             esp->mat[3][0] = pos.x;
             esp->mat[3][1] = pos.y;
@@ -60,7 +60,7 @@ void Esp08_Trans(cEsp* esp)
 
             RotMatrix(esp->mat, esp->ang);
             TransMatrix(esp->mat, esp->pos);
-            PSMTXConcat(pG->camera.view, esp->parent->field_0x10, view);
+            PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
             esp->field_0x13 = ESP_POS_3D;
         }

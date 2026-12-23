@@ -476,7 +476,7 @@ static void r1_open(cEmBarred* em)
             v.x = 100.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            PSMTXMultVecSR(em->field_0x10, &v, &v);
+            PSMTXMultVecSR(em->mat, &v, &v);
             PSVECAdd(&em->pos, &v, &em->pos);
             if (SQ_DIST(&em->pos, &wk->base) > 1690000.0f) {
                 wk->status = 1;
@@ -487,7 +487,7 @@ static void r1_open(cEmBarred* em)
             v.x = 100.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            PSMTXMultVecSR(em->field_0x10, &v, &v);
+            PSMTXMultVecSR(em->mat, &v, &v);
             PSVECAdd(&em->pos, &v, &em->pos);
             if (SQ_DIST(&em->pos, &wk->base) > 2890000.0f) {
                 wk->status = 1;
@@ -498,7 +498,7 @@ static void r1_open(cEmBarred* em)
             v.x = 100.0f;
             v.y = 0.0f;
             v.z = 0.0f;
-            PSMTXMultVecSR(em->field_0x10, &v, &v);
+            PSMTXMultVecSR(em->mat, &v, &v);
             PSVECAdd(&em->pos, &v, &em->pos);
             if (SQ_DIST(&em->pos, &wk->base) > 2890000.0f) {
                 wk->status = 1;

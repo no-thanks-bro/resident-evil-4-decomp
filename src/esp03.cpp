@@ -38,7 +38,7 @@ void cEsp03::move()
     ESP03_WORK* wk = &work;
 
     if (parent != pEffParentWorld && parent_time != 0xFF && time >= parent_time) {
-        ApplyMatrix(&parent->field_0x10);
+        ApplyMatrix(&parent->mat);
         parent = pEffParentWorld;
     }
     if (wk->check & 1) {
@@ -83,7 +83,7 @@ void Esp03_Trans(cEsp* esp)
     TransMatrix(esp->mat, esp->pos);
     {
         Mtx m;
-        PSMTXConcat(pG->camera.view, esp->parent->field_0x10, m);
+        PSMTXConcat(pG->camera.view, esp->parent->mat, m);
         PSMTXConcat(m, esp->mat, esp->mat);
     }
     CameraCurrentProjection();

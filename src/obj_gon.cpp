@@ -61,10 +61,10 @@ cObjGon* SetObjGon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 no)
         obj->ang.y = 0.0f;
         obj->ang.z = 0.0f;
     }
-    RotMatrix(obj->field_0x50, obj->ang);
-    TransMatrix(obj->field_0x50, obj->pos);
-    ScaleMatrix(obj->field_0x50, obj->sca);
-    PSMTXCopy(obj->field_0x50, obj->field_0x10);
+    RotMatrix(obj->local_mat, obj->ang);
+    TransMatrix(obj->local_mat, obj->pos);
+    ScaleMatrix(obj->local_mat, obj->sca);
+    PSMTXCopy(obj->local_mat, obj->mat);
     obj->partsMatCalc();
     obj->partsWorldCalc();
 
@@ -123,7 +123,7 @@ void cObjGon::R0Move(cObjGon* obj)
         pos.x = 0.0f;
         pos.y = 100.0f;
         pos.z = 0.0f;
-        PSMTXMultVec(parts->field_0x10, &pos, &pos);
+        PSMTXMultVec(parts->mat, &pos, &pos);
         MotionMove(obj, NULL);
         obj->partsWorldCalc();
         obj->SatMove(obj, &pos);
@@ -147,12 +147,12 @@ void cObjGon::SatMove(cObjGon* obj, tagVec* old_pos)
     now.x = 0.0f;
     now.y = 100.0f;
     now.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &now, &now);
+    PSMTXMultVec(parts->mat, &now, &now);
     PSVECSubtract(&now, (Vec*)old_pos, &move);
     if (!(pl->field_0x524 & 0x100)) {
         if (SatMoveSub(obj, pl, &pos, &move) == 1) {
             pG->field_0x7e80 = move;
-            CamCtrl.qfps.setPlayerLocation(pl->field_0x10, pl->field_0x150);
+            CamCtrl.qfps.setPlayerLocation(pl->mat, pl->field_0x150);
             STA_ON(STATUS_FLAG_1A);
         }
     }
@@ -208,14 +208,14 @@ int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
                     cEm* wep = ((cEm10*)model)->wep;
                     for (cParts* parts = (cParts*)(cCoord*)((cEm10*)model)->wep; parts; parts = parts->next_parts) {
                         Vec trans;
-                        trans.x = parts->field_0x10[3][0];
-                        trans.y = parts->field_0x10[3][1];
-                        trans.z = parts->field_0x10[3][2];
+                        trans.x = parts->mat[3][0];
+                        trans.y = parts->mat[3][1];
+                        trans.z = parts->mat[3][2];
                         PSVECAdd(&trans, (Vec*)move, &trans);
-                        parts->field_0x10[3][0] = trans.x;
-                        parts->field_0x10[3][1] = trans.y;
-                        parts->field_0x10[3][2] = trans.z;
-                        parts->field_0x10[3][3] = 1.0f;
+                        parts->mat[3][0] = trans.x;
+                        parts->mat[3][1] = trans.y;
+                        parts->mat[3][2] = trans.z;
+                        parts->mat[3][3] = 1.0f;
                     }
                     wep->be_flag |= 0x100000;
                     wep->field_0x494 |= 1;

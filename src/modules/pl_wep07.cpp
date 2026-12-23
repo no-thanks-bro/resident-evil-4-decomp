@@ -151,7 +151,7 @@ void cObjShotgun::setCartridge()
     pos.x = -201.0f;
     pos.y = -6.9f;
     pos.z = 1.8f;
-    PSMTXMultVec(hand->field_0x10, &pos, &pos);
+    PSMTXMultVec(hand->mat, &pos, &pos);
     ang.x = 0.0f;
     ang.y = 0.0f;
     ang.z = 0.0f;
@@ -161,7 +161,7 @@ void cObjShotgun::setCartridge()
     speed.x += fRand1_1() * 15.0f;
     speed.y += fRand1_1() * 15.0f;
     speed.z += fRand1_1() * 15.0f;
-    PSMTXMultVecSR(hand->field_0x10, &speed, &speed);
+    PSMTXMultVecSR(hand->mat, &speed, &speed);
     obj = SetObj10(WepData(8), WepData(9), &pos, &ang, &speed, 10.0f, 50.0f, 40, 3);
     if (obj != NULL) {
         Obj10SetEst(obj, 0, 0, 0, 0, 0, 0, 0x13, 0, 0);

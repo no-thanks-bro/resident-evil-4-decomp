@@ -196,10 +196,10 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     if (ang) {
         this->ang = *(Vec*)ang;
     }
-    RotMatrix(field_0x50, this->ang);
-    TransMatrix(field_0x50, this->pos);
-    ScaleMatrix(field_0x50, sca);
-    PSMTXCopy(field_0x50, field_0x10);
+    RotMatrix(local_mat, this->ang);
+    TransMatrix(local_mat, this->pos);
+    ScaleMatrix(local_mat, sca);
+    PSMTXCopy(local_mat, mat);
     field_0x11d = type;
     if (WindowData[field_0x11d].through == 0) {
         SetEnableFence(false, ENABLE_FENCE_ALL);
@@ -478,7 +478,7 @@ int cEmWindow::ExeWindowEvent(cEmWindow* em)
         fcv = fcv_fall;
         break;
     }
-    PSMTXMultVec(em->field_0x10, &pPL->pos, &pPL->pos);
+    PSMTXMultVec(em->mat, &pPL->pos, &pPL->pos);
     pPL->ang.x += em->ang.x;
     pPL->ang.y += em->ang.y;
     pPL->ang.z += em->ang.z;
@@ -677,7 +677,7 @@ int cEmWindow::SetShake()
     v.x = px;                                                                                              \
     v.y = 0.0f;                                                                                            \
     v.z = pz;                                                                                              \
-    PSMTXMultVec(rack->field_0x10, &v, &v);                                                                \
+    PSMTXMultVec(rack->mat, &v, &v);                                                                \
     PSMTXMultVec(mat, &v, &v);                                                                             \
     if (v.x < 800.0f && v.x > -800.0f && v.z < 600.0f && v.z > -600.0f && v.y < 0.0f && v.y > -2000.0f) { \
         return 0;                                                                                          \
@@ -689,7 +689,7 @@ int cEmWindow::ckObj()
     Mtx mat;
     Vec v;
 
-    PSMTXInverse(field_0x10, mat);
+    PSMTXInverse(this->mat, mat);
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEmRack* rack = (cEmRack*)EmMgr.fastAt(i);
         if (!rack->isAlive() || rack->id != 0x55 || rack->hp <= 0) {
@@ -799,7 +799,7 @@ void cEmWindow::SetBreakEsp(int dir, int type, EspBreakType esp_type)
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = 0.0f;
-    PSMTXMultVec(field_0x10, &v, &v);
+    PSMTXMultVec(mat, &v, &v);
     rot.x += ang.x;
     rot.y += ang.y;
     rot.z += ang.z;

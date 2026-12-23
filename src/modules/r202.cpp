@@ -488,7 +488,7 @@ static void handleTask()
     {
         Vec pos = { 516.5f, 0.0f, -500.0f };
 
-        PSMTXMultVec(pWork->handle->field_0x10, &pos, &pos);
+        PSMTXMultVec(pWork->handle->mat, &pos, &pos);
         pos.y = pPL->pos.y;
         pPL->ang.y = pWork->handle->ang.y - PI / 2.0f;
         setPosAng(pPL, pos, pPL->ang);
@@ -1020,9 +1020,9 @@ void cCatapult::throwRock()
     Vec end;
     Vec dir;
 
-    start.x = rock->parts->field_0x10[3][0];
-    start.y = rock->parts->field_0x10[3][1];
-    start.z = rock->parts->field_0x10[3][2];
+    start.x = rock->parts->mat[3][0];
+    start.y = rock->parts->mat[3][1];
+    start.z = rock->parts->mat[3][2];
     if (is_target == true) {
         end = target;
     } else {
@@ -1045,8 +1045,8 @@ static void getPosNearPlayer(Vec* pos)
     Vec front = { 0.0f, 0.0f, 1000.0f };
     Vec back = { 0.0f, 0.0f, -1000.0f };
 
-    PSMTXMultVec(pPL->field_0x10, &front, &front);
-    PSMTXMultVec(pPL->field_0x10, &back, &back);
+    PSMTXMultVec(pPL->mat, &front, &front);
+    PSMTXMultVec(pPL->mat, &back, &back);
     SatMgr.hitCheck(pPL->pos, front, &front, NULL, 0, 0);
     PSVECSubtract(&front, &back, &front);
     PSVECScale(&front, &front, fRand0_1());

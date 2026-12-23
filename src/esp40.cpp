@@ -34,10 +34,10 @@ void cEsp40::move()
                 wk->speed += wk->accel;
                 wk->speed *= speed_rate;
             }
-            PSMTXMultVec(parent->field_0x10, &pos, &world);
+            PSMTXMultVec(parent->mat, &pos, &world);
             if (GetWaterHeight(world, &height)) {
                 world.y = height + wk->height + wk->y;
-                EspMTXInverse(&parent->field_0x10, &inv);
+                EspMTXInverse(&parent->mat, &inv);
                 PSMTXMultVec(inv, &world, &pos);
             }
         }
@@ -47,7 +47,7 @@ void cEsp40::move()
 int cEsp40::SetFreeWork(cEspSeqTbl* tbl, u32*)
 {
     if (parent != pEffParentWorld && parent_time == 0) {
-        ApplyMatrix(&parent->field_0x10);
+        ApplyMatrix(&parent->mat);
         parent = pEffParentWorld;
     }
     if (parent != pEffParentWorld && (parent_time == 0xFF || time >= parent_time)) {

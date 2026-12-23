@@ -293,9 +293,9 @@ static void lidOpened(int obj)
 
 static void updateHit(cModel* hit)
 {
-    RotMatrix(hit->field_0x10, hit->ang);
-    TransMatrix(hit->field_0x10, hit->pos);
-    ScaleMatrix(hit->field_0x10, hit->sca);
+    RotMatrix(hit->mat, hit->ang);
+    TransMatrix(hit->mat, hit->pos);
+    ScaleMatrix(hit->mat, hit->sca);
     hit->partsMatCalc();
     hit->partsWorldCalc();
 }

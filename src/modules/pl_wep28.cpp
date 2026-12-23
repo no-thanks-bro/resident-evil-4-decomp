@@ -195,7 +195,7 @@ void cObjBow::setAllow()
     Vec normal;
     Vec* from;
 
-    PSMTXMultVecSR(hand->field_0x10, &allow_speed, &speed);
+    PSMTXMultVecSR(hand->mat, &allow_speed, &speed);
     from = &hand->world;
     if (EatMgr.hitCheck(pPL->getPartsPtr(0)->world, *from, &hit, &normal, 0, 0)) {
         PSVECScale(&normal, &normal, 2000.0f);

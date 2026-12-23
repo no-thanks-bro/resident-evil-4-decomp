@@ -280,7 +280,7 @@ static void getWeightMatrix(Mtx m, cModel* model, PATH_POINT* p)
             weight = 1.0f - sum;
         }
         sum += weight;
-        AddWeightedMatrices(world, parts->field_0x10, inverse, parts->field_0x120, weight);
+        AddWeightedMatrices(world, parts->mat, inverse, parts->field_0x120, weight);
     }
     PSMTXConcat(world, inverse, m);
 }

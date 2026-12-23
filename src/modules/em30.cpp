@@ -390,7 +390,7 @@ static void Em30NeckMove(cEm30* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(target->field_0x10, &pos, &pos);
+    PSMTXMultVec(target->mat, &pos, &pos);
     if (wk->flag & 0x10) {
         ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(60.0f));
         wk->neck_ang = wk->neck_ang * 0.9f + ang * 0.1f;

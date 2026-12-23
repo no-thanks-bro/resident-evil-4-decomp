@@ -393,8 +393,8 @@ void cEm3f::move()
         Em3fRouteCk(em);
     }
     Em3f_R0_tbl[em->r_no[0]](em);
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
     Em3fNeckMove(em);
     Em3fWaistMove(em);
     em->partsWorldCalc();
@@ -3260,8 +3260,8 @@ int Em3fWallCk(cEm3f* em)
     pos2.x = 0.0f;
     pos2.y = 500.0f;
     pos2.z = 850.0f;
-    PSMTXMultVec(em->field_0x10, &pos, &pos);
-    PSMTXMultVec(em->field_0x10, &pos2, &pos2);
+    PSMTXMultVec(em->mat, &pos, &pos);
+    PSMTXMultVec(em->mat, &pos2, &pos2);
     if (SatMgr.hitCheck(pos, pos2, NULL, &hit, 0, 0) & 0x100000) {
         return 1;
     }
@@ -3523,10 +3523,10 @@ int Em3fRushHitCk(cEm3f* em)
     pos.x = 0.0f;
     pos.y = 1000.0f;
     pos.z = 500.0f;
-    PSMTXMultVec(em->field_0x10, &pos, &pos);
+    PSMTXMultVec(em->mat, &pos, &pos);
     atk = Em3f_rush_atk;
     if (EmAtkHitCk(&atk, &pos, &pos, 0) & 1) {
-        pPL->ang.y = GetXZAngle(&em->getPartsPtr(0xA)->field_0xb0, &pPL->pos);
+        pPL->ang.y = GetXZAngle(&em->getPartsPtr(0xA)->older_world, &pPL->pos);
         SetPlDamage(em, Em3fPlDamage_05);
         EstSet(em, -1, NULL, NULL, wk->est_id, 0x2C, 0, 0, em, NULL);
         SndCall(8, 0x32, &em->pos, em->id, 0, em);
@@ -3568,8 +3568,8 @@ int Em3fGunShoot(cEm3f* em)
     pos2.x = rnd_x * 1000.0f;
     pos2.y = -50000.0f;
     pos2.z = rnd_z * 1000.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
-    PSMTXMultVec(parts->field_0x10, &pos2, &pos2);
+    PSMTXMultVec(parts->mat, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos2, &pos2);
     yarare = NULL;
     hit2 = 0;
     if (wk->gun_hit_pl == 0) {
@@ -3581,7 +3581,7 @@ int Em3fGunShoot(cEm3f* em)
             tmp.x = 0.0f;
             tmp.y = 1200.0f;
             tmp.z = 400.0f;
-            PSMTXMultVec(em->field_0x10, &tmp, &tmp);
+            PSMTXMultVec(em->mat, &tmp, &tmp);
             atk = Em3f_gun_atk[1];
             hit2 = EmAtkHitCk2(&atk, &tmp, &tmp);
         }
@@ -3633,7 +3633,7 @@ int Em3fJumpHitCk(cEm3f* em)
     pos.x = 0.0f;
     pos.y = 1000.0f;
     pos.z = 600.0f;
-    PSMTXMultVec(em->field_0x10, &pos, &pos);
+    PSMTXMultVec(em->mat, &pos, &pos);
     if (wk->pl_ang_abs >= RAD(90.0f) || Em3fHeightCk(em, 0) == 0) {
         if (wk->time >= 23.0f && wk->time < 29.0f && em->r_no[2] == 0xA) {
             ATK_INFO atk;

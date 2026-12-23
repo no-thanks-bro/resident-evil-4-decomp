@@ -302,7 +302,7 @@ static void Em3d_R1_00(cEm3d* em)
         if (em->pos.y < 25000.0f) {
             v.y = 15.0f;
         }
-        PSMTXMultVecSR(em->field_0x10, &v, &v);
+        PSMTXMultVecSR(em->mat, &v, &v);
         PSVECAdd(&wk->speed, &v, &wk->speed);
         em->ang.y += RAD(0.703125f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -320,9 +320,9 @@ static void Em3d_R1_00(cEm3d* em)
         break;
     }
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     if (wk->target_on) {
         wk->target_on = 0;
@@ -381,7 +381,7 @@ static void Em3d_R1_01(cEm3d* em)
         if (em->pos.y < move_pos.y - 500.0f) {
             v.y = 15.0f;
         }
-        PSMTXMultVecSR(em->field_0x10, &v, &v);
+        PSMTXMultVecSR(em->mat, &v, &v);
         PSVECAdd(&wk->speed, &v, &wk->speed);
         ang = Muku(&em->pos, &move_pos, em->ang.y, PI) * 0.05f;
         if (ang > RAD(2.0f)) {
@@ -404,9 +404,9 @@ static void Em3d_R1_01(cEm3d* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
 }
 
@@ -517,9 +517,9 @@ static void Em3d_R1_02(cEm3d* em)
         em->r_no[3] = 1;
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     ang = Muku(&em->pos, &target, em->ang.y, PI);
     ang = ABSF(ang);
@@ -570,9 +570,9 @@ static void Em3d_R1_03(cEm3d* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
 }
 
@@ -706,8 +706,8 @@ static void Em3dGunMove(cEm3d* em)
         pos1.x = fRand1_1() * 5000.0f;
         pos1.y = fRand1_1() * 5000.0f;
         pos1.z = 100000.0f;
-        PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
-        PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+        PSMTXMultVec(parts->mat, &pos0, &pos0);
+        PSMTXMultVec(parts->mat, &pos1, &pos1);
         PlWepHitCheck2(NULL, &pos0, &pos1, 10, 3, 6000.0f);
         if (EatMgr.hitCheck(pos0, pos1, &hit, &norm, 0, 0)) {
             ang.x = -Vu0Atan2f(norm.y, SQRTF(norm.x * norm.x + norm.z * norm.z));
@@ -725,8 +725,8 @@ static void Em3dGunMove(cEm3d* em)
         pos1.x = fRand1_1() * 2000.0f;
         pos1.y = fRand1_1() * 2000.0f;
         pos1.z = 300000.0f;
-        PSMTXMultVec(parts->field_0x10, &pos0, &pos0);
-        PSMTXMultVec(parts->field_0x10, &pos1, &pos1);
+        PSMTXMultVec(parts->mat, &pos0, &pos0);
+        PSMTXMultVec(parts->mat, &pos1, &pos1);
         PlWepHitCheck2(NULL, &pos0, &pos1, 10, 3, 6000.0f);
         if (EatMgr.hitCheck(pos0, pos1, &hit, &norm, 0, 0)) {
             ang.x = -Vu0Atan2f(norm.y, SQRTF(norm.x * norm.x + norm.z * norm.z));

@@ -799,7 +799,7 @@ void CameraQuasiFPS::init()
     field_0x280 = 2;
     flag &= ~7;
     if (pPL) {
-        setPlayerLocation(pPL->field_0x10, pPL->field_0x150);
+        setPlayerLocation(pPL->mat, pPL->field_0x150);
     }
     checkCameraType();
     setBlendCount(0);

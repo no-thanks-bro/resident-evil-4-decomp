@@ -29,9 +29,9 @@ void espgen00_UpdateMatrix(cEspgen* gen)
             PSVECAdd(&wk->ang, &model->ang, &ang);
             RotMatrix(wk->mat, ang);
             PSMTXMultVecSR(wk->mat, &wk->pos, &pos);
-            wk->mat[3][0] = parts->field_0x10[3][0] + pos.x;
-            wk->mat[3][1] = parts->field_0x10[3][1] + pos.y;
-            wk->mat[3][2] = parts->field_0x10[3][2] + pos.z;
+            wk->mat[3][0] = parts->mat[3][0] + pos.x;
+            wk->mat[3][1] = parts->mat[3][1] + pos.y;
+            wk->mat[3][2] = parts->mat[3][2] + pos.z;
             if (!(wk->flag & 2)) {
                 wk->flag |= 1;
             }

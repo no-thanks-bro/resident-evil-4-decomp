@@ -122,7 +122,7 @@ void CameraAttachedToMotion::move()
             Vec d;
             Mtx inv;
 
-            PSMTXInverse(model->field_0x10, inv);
+            PSMTXInverse(model->mat, inv);
             PSMTXMultVec(inv, &pos, &p0);
             PSMTXMultVec(inv, &target, &p1);
             if (p1.z > 0.0f && p0.z < 0.0f) {
@@ -136,7 +136,7 @@ void CameraAttachedToMotion::move()
                         from.x = -(attach_side_rate * 400.0f);
                     }
                 }
-                PSMTXMultVec(model->field_0x10, &from, &from);
+                PSMTXMultVec(model->mat, &from, &from);
             } else {
                 from = target;
             }
@@ -228,7 +228,7 @@ CameraScope::CameraScope(tagVec* p, tagVec* t)
 {
     Mtx inv;
 
-    PSMTXInverse(pPL->field_0x10, inv);
+    PSMTXInverse(pPL->mat, inv);
     if (p && t) {
         eye = *p;
         PSVECSubtract(t, p, &dir);
@@ -239,7 +239,7 @@ CameraScope::CameraScope(tagVec* p, tagVec* t)
         hand[1] = pPL->getPartsPtr(0x21);
         PSVECAdd(&hand[0]->world, &hand[1]->world, &eye);
         PSVECScale(&eye, &eye, 0.5f);
-        getAxis(dir, pPL->field_0x10, 2);
+        getAxis(dir, pPL->mat, 2);
     }
     PSMTXMultVec(inv, &eye, &eye);
     if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
@@ -391,8 +391,8 @@ void CameraScope::move()
     PSMTXMultVecSR(m, &v, &v);
     PSVECAdd(&eye, &v, &look);
     pPL->cCoord::matUpdate();
-    PSMTXMultVec(pPL->field_0x10, &eye, &pos);
-    PSMTXMultVec(pPL->field_0x10, &look, &target);
+    PSMTXMultVec(pPL->mat, &eye, &pos);
+    PSMTXMultVec(pPL->mat, &look, &target);
     CameraSetOrientationZeroRoll(this);
     id.move(&zoom);
     if (old_zoom != zoom) {
@@ -467,10 +467,10 @@ CameraBinocular::CameraBinocular(tagVec* p, tagVec* t, u32 tex, u32 file)
         hand[1] = pPL->getPartsPtr(0x21);
         PSVECAdd(&hand[0]->world, &hand[1]->world, &center);
         PSVECScale(&center, &center, 0.5f);
-        getAxis(dir, pPL->field_0x10, 2);
+        getAxis(dir, pPL->mat, 2);
         pos = center;
         PSVECAdd(&center, &dir, &target);
-        getAxis(up, pPL->field_0x10, 1);
+        getAxis(up, pPL->mat, 1);
         up.y = -up.y;
     }
     fovy = 45.0f;
@@ -478,7 +478,7 @@ CameraBinocular::CameraBinocular(tagVec* p, tagVec* t, u32 tex, u32 file)
     if (by_player) {
         Mtx inv;
 
-        PSMTXInverse(pPL->field_0x10, inv);
+        PSMTXInverse(pPL->mat, inv);
         PSMTXMultVec(inv, &pos, &eye);
         PSMTXMultVec(inv, &target, &look);
         PSMTXMultVecSR(inv, &up, &eye_up);
@@ -580,9 +580,9 @@ void CameraBinocular::move()
         eye = pos;
         look = target;
         eye_up = up;
-        PSMTXMultVec(pPL->field_0x10, &eye, &pos);
-        PSMTXMultVec(pPL->field_0x10, &look, &target);
-        PSMTXMultVecSR(pPL->field_0x10, &eye_up, &up);
+        PSMTXMultVec(pPL->mat, &eye, &pos);
+        PSMTXMultVec(pPL->mat, &look, &target);
+        PSMTXMultVecSR(pPL->mat, &eye_up, &up);
     }
     CameraSetOrientationUp(this);
     id.move(this);
@@ -760,7 +760,7 @@ void CameraPushObject::move()
     Vec center;
     CAMERA_POINT point;
 
-    m = pPL->field_0x10;
+    m = pPL->mat;
     PSMTXInverse(m, inv);
     x.x = m[0][0];
     x.y = m[0][1];
@@ -801,9 +801,9 @@ void CameraPushObject::move()
             front.y = ((cEmDoor*)em)->wk.mat[2][1];
             front.z = ((cEmDoor*)em)->wk.mat[2][2];
         } else {
-            front.x = em->field_0x10[2][0];
-            front.y = em->field_0x10[2][1];
-            front.z = em->field_0x10[2][2];
+            front.x = em->mat[2][0];
+            front.y = em->mat[2][1];
+            front.z = em->mat[2][2];
         }
         f32 ang = VecAngle(front, z);
         if (ang > PI / 4.0f && ang < PI * 3.0f / 4.0f) {

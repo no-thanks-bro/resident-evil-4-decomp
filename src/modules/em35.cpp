@@ -1059,12 +1059,12 @@ void Em35_R1_0E(cEm35* em)
             em->pos.x = 36500.0f;
             em->pos.y = -8000.0f;
             em->pos.z = -57970.0f;
-            RotMatrix(em->field_0x10, em->ang);
-            TransMatrix(em->field_0x10, em->pos);
+            RotMatrix(em->mat, em->ang);
+            TransMatrix(em->mat, em->pos);
             ofs.x = 0.0f;
             ofs.y = 0.0f;
             ofs.z = -243.39f;
-            PSMTXMultVec(em->field_0x10, &ofs, &em->pos);
+            PSMTXMultVec(em->mat, &ofs, &em->pos);
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 70), EmMotion(em, 71), 0, 1, 0);
         em->hp = 0;
@@ -1106,12 +1106,12 @@ void Em35_R1_1F(cEm35* em)
             em->pos.x = 36500.0f;
             em->pos.y = -8000.0f;
             em->pos.z = -57970.0f;
-            RotMatrix(em->field_0x10, em->ang);
-            TransMatrix(em->field_0x10, em->pos);
+            RotMatrix(em->mat, em->ang);
+            TransMatrix(em->mat, em->pos);
             ofs.x = 267.97f;
             ofs.y = 0.0f;
             ofs.z = -96.05f;
-            PSMTXMultVec(em->field_0x10, &ofs, &em->pos);
+            PSMTXMultVec(em->mat, &ofs, &em->pos);
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 136), NULL, 0, 1, 0);
         em->r_no[2]++;
@@ -1817,7 +1817,7 @@ void Em35PlCatch_00(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &ofs, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 147), NULL, 5, 1, 0);
         pl->atari_info.set(400.0f * 1.2f, 400.0f, 10);
         pl->dmg_info.set(0, 0);
@@ -1851,7 +1851,7 @@ void Em35PlCatch_00(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &ofs, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 148), NULL, 0, 1, 0);
         SndStop(pl->field_0x4d0, 0);
         SndCall(1, 0x3D, &pPL->pos, pPL->id, 0, pPL);
@@ -2358,7 +2358,7 @@ void Em35PlCatch_01(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &ofs, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 144), NULL, 0, 1, 0);
         pl->field_0x4d0 = 100;
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x10, 0, 0, pl, NULL);
@@ -2439,8 +2439,8 @@ void Em35PlAvoidCamera(cEm35* em)
     target.x = -244.0f;
     target.y = 809.0f;
     target.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&cam->target, &target, &wk->camera.target, 1.0f);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 1.0f);
     if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &hit, NULL, 0x8000, 0)) {
@@ -2495,7 +2495,7 @@ void Em35PlDamageCamera(cEm35* em)
     pos.x = 0.0f;
     pos.y = 3000.0f;
     pos.z = -3000.0f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
     PosToPos(&cam->pos, &pos, &wk->camera.pos, 0.1f);
     parts = pPL->getPartsPtr(0);
     PosToPos(&cam->target, &parts->world, &wk->camera.target, 0.3f);
@@ -2666,7 +2666,7 @@ void Em35PlCatch_02(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &ofs, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 140), NULL, 5, 1, 0);
         pl->atari_info.set(400.0f * 1.2f, 400.0f, 10);
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2C, 0xE, 0, 0, pl, NULL);
@@ -2687,7 +2687,7 @@ void Em35PlCatch_02(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &ofs, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 143), NULL, 0, 1, 0);
         SndCall(1, 0x3D, &pPL->pos, pPL->id, 0, pPL);
         pl->r_no[2]++;
@@ -2710,7 +2710,7 @@ void Em35PlCatch_02(cPlayer* pl)
         pl->ang.y = pl->field_0x490->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y);
-        PSMTXMultVec(pl->field_0x490->field_0x10, &ofs, &pl->pos);
+        PSMTXMultVec(pl->field_0x490->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 142), NULL, 0, 1, 0);
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2C, 0xF, 0, 0, pl, NULL);
         pl->r_no[2]++;
@@ -3057,7 +3057,7 @@ void Em35_R1_18(cEm35* em)
         }
         wk->field_0x20.y = 0.0f;
         wk->field_0x20.z = 0.0f;
-        PSMTXMultVecSR(em->field_0x10, &wk->field_0x20, &wk->field_0x20);
+        PSMTXMultVecSR(em->mat, &wk->field_0x20, &wk->field_0x20);
         em->r_no[2]++;
     case 1:
         PSVECScale(&wk->field_0x20, &move, 0.1f);
@@ -3338,7 +3338,7 @@ void Em35_R1_1E(cEm35* em)
         pos.x = -87.72f;
         pos.y = 0.0f;
         pos.z = 678.9f;
-        PSMTXMultVec(em->field_0x10, &pos, &pos);
+        PSMTXMultVec(em->mat, &pos, &pos);
         ang = Muku(&pos, &pPL->pos, em->ang.y, PI);
         if (ang > 0.0f) {
             ang *= 1.3f;
@@ -3558,7 +3558,7 @@ void Em35_R1_Dm_00(cEm35* em)
     case 0:
         parts0 = em->getPartsPtr(0x1E);
         parts1 = em->getPartsPtr(0x22);
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &parts0->world, &pos0);
         PSMTXMultVec(mat, &parts1->world, &pos1);
         if (pos0.z < pos1.z) {
@@ -3653,7 +3653,7 @@ void Em35_R1_Dm_02(cEm35* em)
     case 0:
         parts0 = em->getPartsPtr(0x1E);
         parts1 = em->getPartsPtr(0x22);
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &parts0->world, &pos0);
         PSMTXMultVec(mat, &parts1->world, &pos1);
         if (pos0.z < pos1.z) {
@@ -3705,7 +3705,7 @@ void Em35_R1_Dm_03(cEm35* em)
     case 0:
         parts0 = em->getPartsPtr(0x1E);
         parts1 = em->getPartsPtr(0x22);
-        PSMTXInverse(em->field_0x10, mat);
+        PSMTXInverse(em->mat, mat);
         PSMTXMultVec(mat, &parts0->world, &pos0);
         PSMTXMultVec(mat, &parts1->world, &pos1);
         if (pos0.z < pos1.z) {
@@ -3787,8 +3787,8 @@ void Em35_R1_Dm_04(cEm35* em)
         pos1.x = 0.0f;
         pos1.y = 500.0f;
         pos1.z = -2000.0f;
-        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        PSMTXMultVec(em->mat, &pos0, &pos0);
+        PSMTXMultVec(em->mat, &pos1, &pos1);
         if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800) || ang > RAD(90.0f)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 119), EmMotion(em, 120), 3, 1, 0);
         } else {
@@ -4081,7 +4081,7 @@ void Em35NeckMove(cEm35* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
     if (wk->flag & 0x10) {
         ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(60.0f));
         wk->field_0x950 = wk->field_0x950 * 0.95f + ang * 0.05f;
@@ -4132,7 +4132,7 @@ bool Em35AtkHitCk(cEm35* em, u32 no, int parts)
     }
     atk = &Em35_atk[no];
     p = em->getPartsPtr(parts);
-    hit = EmAtkHitCk(atk, &p->world, &p->field_0xa0, 0);
+    hit = EmAtkHitCk(atk, &p->world, &p->old_world, 0);
     if (hit) {
         if (hit & 1) {
             wk->field_0xb44 = 1;
@@ -4178,7 +4178,7 @@ bool Em35AtkHitCk(cEm35* em, u32 no, int parts)
                     EmPlBloodSet2(em, &p->world, 1, 0x2C, 0x15);
                 }
                 if (pPL->pos.y > em->pos.y + 2000.0f && !Em35PlWindowCk(em)) {
-                    pPL->ang.y = GetXZAngle(&p->world, &p->field_0xa0);
+                    pPL->ang.y = GetXZAngle(&p->world, &p->old_world);
                     PlSetDamage(8, 0, 0);
                 }
                 SndCall(8, 0x11, &em->pos, em->id, 0, em);
@@ -4417,7 +4417,7 @@ bool Em35PlBackCk(cEm35* em)
     if (ang > RAD(90.0f)) {
         return false;
     }
-    PSMTXInverse(pPL->field_0x10, mat);
+    PSMTXInverse(pPL->mat, mat);
     PSMTXMultVec(mat, &em->pos, &pos);
     if (pos.x > 1000.0f) {
         return false;
@@ -4475,10 +4475,10 @@ void Em35ClothMove(cEm35* em)
     PenClothMove2(em, &wk->cloth);
     for (u32 i = 0x35; i < 0x42; i++) {
         parts = em->getPartsPtr(i);
-        PSMTXConcat(parts->parent->field_0x10, parts->field_0x50, parts->field_0x10);
-        parts->world.x = parts->field_0x10[3][0];
-        parts->world.y = parts->field_0x10[3][1];
-        parts->world.z = parts->field_0x10[3][2];
+        PSMTXConcat(parts->parent->mat, parts->local_mat, parts->mat);
+        parts->world.x = parts->mat[3][0];
+        parts->world.y = parts->mat[3][1];
+        parts->world.z = parts->mat[3][2];
     }
 }
 
@@ -4798,7 +4798,7 @@ bool Em35AimedCk(cEm35* em)
     if (ang > RAD(45.0f)) {
         return false;
     }
-    PSMTXInverse(pPL->getPartsPtr(10)->field_0x10, mat);
+    PSMTXInverse(pPL->getPartsPtr(10)->mat, mat);
     PSMTXMultVec(mat, &em->getPartsPtr(0)->world, &pos);
     if (pos.x > 0.0f) {
         return false;
@@ -4934,8 +4934,8 @@ bool Em35WayFrontCk(cEm35* em, u8 no)
     pos1.x = 300.0f;
     pos1.y = 1000.0f;
     pos1.z = 5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -4945,8 +4945,8 @@ bool Em35WayFrontCk(cEm35* em, u8 no)
     pos1.x = -300.0f;
     pos1.y = 1000.0f;
     pos1.z = 5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -4984,8 +4984,8 @@ bool Em35WayBackCk(cEm35* em, u8 no)
     pos1.x = 300.0f;
     pos1.y = 1000.0f;
     pos1.z = -5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -4995,8 +4995,8 @@ bool Em35WayBackCk(cEm35* em, u8 no)
     pos1.x = -300.0f;
     pos1.y = 1000.0f;
     pos1.z = -5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -5101,8 +5101,8 @@ bool Em35WayJumpUpCk(cEm35* em, u8 no)
     pos1.x = 300.0f;
     pos1.y = 5000.0f;
     pos1.z = 5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -5112,8 +5112,8 @@ bool Em35WayJumpUpCk(cEm35* em, u8 no)
     pos1.x = -300.0f;
     pos1.y = 5000.0f;
     pos1.z = 5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -5158,8 +5158,8 @@ bool Em35WayJumpDownCk(cEm35* em, u8 no)
     pos1.x = 300.0f;
     pos1.y = -3000.0f;
     pos1.z = 5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -5169,8 +5169,8 @@ bool Em35WayJumpDownCk(cEm35* em, u8 no)
     pos1.x = -300.0f;
     pos1.y = -3000.0f;
     pos1.z = 5500.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0x100800)) {
         return false;
     }
@@ -5349,7 +5349,7 @@ void Em35HeartMove(cEm35* em)
     parts->sca.x = sca;
     parts->sca.y = sca;
     parts->sca.z = sca;
-    ScaleMatrix(parts->field_0x10, parts->sca);
+    ScaleMatrix(parts->mat, parts->sca);
     if (em->hp > 0) {
         wk->field_0xa14 += RAD(9.0f);
         wk->field_0xa14 = LIMIT_ANGLE(wk->field_0xa14);
@@ -5421,8 +5421,8 @@ bool Em35DropAtkCk(cEm35* em)
     pos1.x = 0.0f;
     pos1.y = 500.0f;
     pos1.z = 10000.0f;
-    PSMTXMultVec(em->field_0x10, &pos0, &pos0);
-    PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+    PSMTXMultVec(em->mat, &pos0, &pos0);
+    PSMTXMultVec(em->mat, &pos1, &pos1);
     if (SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
         return false;
     }

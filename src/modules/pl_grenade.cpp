@@ -88,7 +88,7 @@ static void Grenade_ready(cPlayer* pl)
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
 
-        PSMTXMultVec(pl->field_0x10, &target, &target);
+        PSMTXMultVec(pl->mat, &target, &target);
         SatMgr.hitCheck(pl->getPartsPtr(0)->world, target, &cross, NULL, 0, 0);
         CamCtrlShoulderSetAim(cross);
     }
@@ -211,7 +211,7 @@ void dispTrack(cPlayer* pl, float ratio)
 
     cParts* parts = pl->getPartsPtr(2);
     Vec pos = { 200.0f, 500.0f, 300.0f };
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
+    PSMTXMultVec(parts->mat, &pos, &pos);
 
     Vec speed = { 0.0f, 100.0f * 0.3f, 945.0f * 0.3f };
     Vec rot;
@@ -225,7 +225,7 @@ void dispTrack(cPlayer* pl, float ratio)
     rot.y = rot.z = 0.0f;
     rot.x = ratio * -(PI / 4.0f);
     RotVector(&speed, &rot, &speed);
-    PSMTXMultVecSR(pl->field_0x10, &speed, &speed);
+    PSMTXMultVecSR(pl->mat, &speed, &speed);
     for (u32 i = 0; i < 50; i++) {
         EstSet(NULL, 0xffffffff, &pos, NULL, 0u, 78, 0, 0, NULL, NULL);
         PSVECAdd(&pos, &speed, &pos);

@@ -36,7 +36,7 @@ void cEsp16::move()
     if (parent == pEffParentWorld) {
         start = pos;
     } else {
-        PSMTXMultVec(parent->field_0x10, &pos, &start);
+        PSMTXMultVec(parent->mat, &pos, &start);
     }
     for (i = 1; i < wk->num; i++) {
         PSVECAdd(Esp3f_GetVecPtr(wk->pos_buf, i), Esp3f_GetVecPtr(wk->speed_buf, i), Esp3f_GetVecPtr(wk->pos_buf, i));
@@ -64,7 +64,7 @@ void cEsp16::move()
     if (wk->end) {
         Vec end = { 0.0f, 0.01f, 0.0f };
 
-        PSMTXMultVec(wk->end->field_0x10, &end, &end);
+        PSMTXMultVec(wk->end->mat, &end, &end);
         *Esp3f_GetVecPtr(wk->pos_buf, wk->num - 1) = end;
         for (i = wk->num - 2; i > 1; i--) {
             PSVECAdd(Esp3f_GetVecPtr(wk->pos_buf, i), Esp3f_GetVecPtr(wk->speed_buf, i), Esp3f_GetVecPtr(wk->pos_buf, i));
@@ -226,7 +226,7 @@ int cEsp16::SetFreeWork(cEspSeqTbl* tbl, u32*)
     if (parent == pEffParentWorld) {
         start = pos;
     } else {
-        PSMTXMultVec(parent->field_0x10, &pos, &start);
+        PSMTXMultVec(parent->mat, &pos, &start);
     }
     for (int i = wk->num - 1; i >= 0; i--) {
         *Esp3f_GetVecPtr(wk->pos_buf, i) = start;

@@ -398,9 +398,9 @@ void SubScreenExec()
             STA_OFF(STATUS_FLAG_17);
             SPF_ON(STOP_FLAG_17);
             SPF_OFF(STOP_FLAG_04);
-            wk->field_0x1a0 = pPL->field_0x10;
+            wk->field_0x1a0 = pPL->mat;
             if (pSUB) {
-                wk->field_0x1e0 = pSUB->field_0x10;
+                wk->field_0x1e0 = pSUB->mat;
             }
             wk->camera = pG->camera;
             wk->field_0x220 = subscreenMapNo();

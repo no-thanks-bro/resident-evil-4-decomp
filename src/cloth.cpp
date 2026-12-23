@@ -251,7 +251,7 @@ void clothTrans(void* p)
     Cloth* cloth = (Cloth*)p;
     cModel model;
 
-    PSMTXIdentity(model.field_0x10);
+    PSMTXIdentity(model.mat);
     model.light_info.init2(1, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 0x10);
     model.pos = cloth->center;
     LightMgr.setCloth(&model, 8);

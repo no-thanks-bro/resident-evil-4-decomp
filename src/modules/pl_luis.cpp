@@ -1369,7 +1369,7 @@ void cRoutine::shot()
         muzzle.x = 0.0f;
         muzzle.y = 1600.0f;
         muzzle.z = 500.0f;
-        PSMTXMultVecSR(em->field_0x10, &muzzle, &muzzle);
+        PSMTXMultVecSR(em->mat, &muzzle, &muzzle);
         PSVECAdd(&muzzle, &em->pos, &muzzle);
         to = target->getPartsPtr(target->target_kind)->world;
         hp = em->hp;

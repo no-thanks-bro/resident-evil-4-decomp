@@ -414,9 +414,9 @@ static void r0_move(cEmBox* em)
 static void r1_stand(cEmBox* em)
 {
     if (em->r_no[2] == 0) {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
         em->partsWorldCalc();
         em->r_no[2]++;
@@ -513,7 +513,7 @@ static void checkAction(cEmBox* em)
     if (ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) > PI / 4) {
         return;
     }
-    PSMTXInverse(em->field_0x10, mat);
+    PSMTXInverse(em->mat, mat);
     PSMTXMultVec(mat, &pPL->pos, &v);
     if (v.x > wk->w + 1000.0f || v.x < -(wk->w + 1000.0f) || v.y > wk->h + 0.0f || v.y < -(wk->h + 2000.0f)
         || v.z > wk->d + 1000.0f || v.z < -(wk->d + 1000.0f)) {

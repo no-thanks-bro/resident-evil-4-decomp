@@ -25,18 +25,18 @@ void PartsWorldPosCalc(cModel* model)
 
     PSVECSubtract(&model->pos, &model->motion.field_0x70, &d);
     f32 mag = PSVECMag(&d);
-    model->field_0x10[3][0] += d.x;
-    model->field_0x10[3][1] += d.y;
-    model->field_0x10[3][2] += d.z;
+    model->mat[3][0] += d.x;
+    model->mat[3][1] += d.y;
+    model->mat[3][2] += d.z;
     cParts* p = model->parts;
     if (mag == 0.0f) {
         return;
     }
     for (; p; p = p->next_parts) {
         PSVECAdd(&p->world, &d, &p->world);
-        p->field_0x10[3][0] += d.x;
-        p->field_0x10[3][1] += d.y;
-        p->field_0x10[3][2] += d.z;
+        p->mat[3][0] += d.x;
+        p->mat[3][1] += d.y;
+        p->mat[3][2] += d.z;
     }
     model->motion.field_0x70 = model->pos;
 }
@@ -249,7 +249,7 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     if (hokan) {
         info->hokan_count = info->field_0xde = hokan;
         for (p = model->parts; p; p = p->next_parts) {
-            PSMTXCopy(p->field_0x50, p->old_mtx);
+            PSMTXCopy(p->local_mat, p->old_mtx);
         }
     } else {
         info->hokan_count = info->field_0xde = 0;
@@ -339,9 +339,9 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
                 cam->field_0xc4 = 0;
             }
             if (cam->type == 1) {
-                cam->base = &model->field_0x10;
+                cam->base = &model->mat;
             } else if (cam->type == 2) {
-                cam->mtx = model->field_0x10;
+                cam->mtx = model->mat;
                 cam->base = &cam->mtx;
             }
         }
@@ -514,16 +514,16 @@ int MotionMove(cModel* model, CAMERA* camera)
             if ((model->sca.x != 0.0f || model->sca.y != 0.0f || model->sca.z != 0.0f) && (model->sca.x != 1.0f || model->sca.y != 1.0f || model->sca.z != 1.0f)) {
                 PSMTXScale(inverse, 1.0f / model->sca.x, 1.0f / model->sca.y, 1.0f / model->sca.z);
                 scaled = true;
-                unscaled = model->field_0x10;
+                unscaled = model->mat;
             }
             if (scaled) {
-                PSMTXConcat(model->field_0x10, inverse, inverse);
-                model->field_0x10 = inverse;
+                PSMTXConcat(model->mat, inverse, inverse);
+                model->mat = inverse;
             }
             model->partsWorldCalc();
             InverseKinematics((cEm*)model, 1);
             if (scaled) {
-                model->field_0x10 = unscaled;
+                model->mat = unscaled;
             }
             if (scaled || (model->motion.state & 0x800000)) {
                 model->partsWorldCalc();
@@ -555,44 +555,44 @@ int MotionMove(cModel* model, CAMERA* camera)
                     Mtx inv;
                     part->field_0x114 &= ~0x10000000;
                     PSMTXIdentity(from_rot);
-                    from_rot[0][0] = from->field_0x10[0][0];
-                    from_rot[0][1] = from->field_0x10[0][1];
-                    from_rot[0][2] = from->field_0x10[0][2];
-                    from_rot[1][0] = from->field_0x10[1][0];
-                    from_rot[1][1] = from->field_0x10[1][1];
-                    from_rot[1][2] = from->field_0x10[1][2];
-                    from_rot[2][0] = from->field_0x10[2][0];
-                    from_rot[2][1] = from->field_0x10[2][1];
-                    from_rot[2][2] = from->field_0x10[2][2];
+                    from_rot[0][0] = from->mat[0][0];
+                    from_rot[0][1] = from->mat[0][1];
+                    from_rot[0][2] = from->mat[0][2];
+                    from_rot[1][0] = from->mat[1][0];
+                    from_rot[1][1] = from->mat[1][1];
+                    from_rot[1][2] = from->mat[1][2];
+                    from_rot[2][0] = from->mat[2][0];
+                    from_rot[2][1] = from->mat[2][1];
+                    from_rot[2][2] = from->mat[2][2];
                     C_QUATMtx(&from_quat, from_rot);
                     PSMTXIdentity(to_rot);
-                    to_rot[0][0] = to->field_0x10[0][0];
-                    to_rot[0][1] = to->field_0x10[0][1];
-                    to_rot[0][2] = to->field_0x10[0][2];
-                    to_rot[1][0] = to->field_0x10[1][0];
-                    to_rot[1][1] = to->field_0x10[1][1];
-                    to_rot[1][2] = to->field_0x10[1][2];
-                    to_rot[2][0] = to->field_0x10[2][0];
-                    to_rot[2][1] = to->field_0x10[2][1];
-                    to_rot[2][2] = to->field_0x10[2][2];
+                    to_rot[0][0] = to->mat[0][0];
+                    to_rot[0][1] = to->mat[0][1];
+                    to_rot[0][2] = to->mat[0][2];
+                    to_rot[1][0] = to->mat[1][0];
+                    to_rot[1][1] = to->mat[1][1];
+                    to_rot[1][2] = to->mat[1][2];
+                    to_rot[2][0] = to->mat[2][0];
+                    to_rot[2][1] = to->mat[2][1];
+                    to_rot[2][2] = to->mat[2][2];
                     C_QUATMtx(&to_quat, to_rot);
                     C_QUATSlerp(&to_quat, &from_quat, &quat, rate);
                     PSMTXQuat(rot, &quat);
-                    part->field_0x10[0][0] = rot[0][0];
-                    part->field_0x10[0][1] = rot[0][1];
-                    part->field_0x10[0][2] = rot[0][2];
-                    part->field_0x10[1][0] = rot[1][0];
-                    part->field_0x10[1][1] = rot[1][1];
-                    part->field_0x10[1][2] = rot[1][2];
-                    part->field_0x10[2][0] = rot[2][0];
-                    part->field_0x10[2][1] = rot[2][1];
-                    part->field_0x10[2][2] = rot[2][2];
-                    part->field_0xf0.x = to->field_0xf0.x * (1.0f - rate) + from->field_0xf0.x * rate;
-                    part->field_0xf0.y = to->field_0xf0.y * (1.0f - rate) + from->field_0xf0.y * rate;
-                    part->field_0xf0.z = to->field_0xf0.z * (1.0f - rate) + from->field_0xf0.z * rate;
-                    ScaleMatrix(part->field_0x10, part->field_0xf0);
-                    EspMTXInverse(&part->parent->field_0x10, &inv);
-                    PSMTXConcat(inv, part->field_0x10, part->field_0x50);
+                    part->mat[0][0] = rot[0][0];
+                    part->mat[0][1] = rot[0][1];
+                    part->mat[0][2] = rot[0][2];
+                    part->mat[1][0] = rot[1][0];
+                    part->mat[1][1] = rot[1][1];
+                    part->mat[1][2] = rot[1][2];
+                    part->mat[2][0] = rot[2][0];
+                    part->mat[2][1] = rot[2][1];
+                    part->mat[2][2] = rot[2][2];
+                    part->world_sca.x = to->world_sca.x * (1.0f - rate) + from->world_sca.x * rate;
+                    part->world_sca.y = to->world_sca.y * (1.0f - rate) + from->world_sca.y * rate;
+                    part->world_sca.z = to->world_sca.z * (1.0f - rate) + from->world_sca.z * rate;
+                    ScaleMatrix(part->mat, part->world_sca);
+                    EspMTXInverse(&part->parent->mat, &inv);
+                    PSMTXConcat(inv, part->mat, part->local_mat);
                 }
             }
         }
@@ -657,9 +657,9 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
         }
     }
     if (!(info->state & 0x40000000)) {
-        RotMatrix(model->field_0x10, model->ang);
-        TransMatrix(model->field_0x10, model->pos);
-        ScaleMatrix(model->field_0x10, model->sca);
+        RotMatrix(model->mat, model->ang);
+        TransMatrix(model->mat, model->pos);
+        ScaleMatrix(model->mat, model->sca);
     }
 
     bool blend = false;
@@ -828,9 +828,9 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
                 continue;
             }
         }
-        pos.x = p->old_mtx[3][0] * rest + p->field_0x50[3][0] * rate;
-        pos.y = p->old_mtx[3][1] * rest + p->field_0x50[3][1] * rate;
-        pos.z = p->old_mtx[3][2] * rest + p->field_0x50[3][2] * rate;
+        pos.x = p->old_mtx[3][0] * rest + p->local_mat[3][0] * rate;
+        pos.y = p->old_mtx[3][1] * rest + p->local_mat[3][1] * rate;
+        pos.z = p->old_mtx[3][2] * rest + p->local_mat[3][2] * rate;
 
         x.x = p->old_mtx[0][0];
         x.y = p->old_mtx[0][1];
@@ -863,15 +863,15 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
         old_rot[2][1] = z.y;
         old_rot[2][2] = z.z;
 
-        x.x = p->field_0x50[0][0];
-        x.y = p->field_0x50[0][1];
-        x.z = p->field_0x50[0][2];
-        y.x = p->field_0x50[1][0];
-        y.y = p->field_0x50[1][1];
-        y.z = p->field_0x50[1][2];
-        z.x = p->field_0x50[2][0];
-        z.y = p->field_0x50[2][1];
-        z.z = p->field_0x50[2][2];
+        x.x = p->local_mat[0][0];
+        x.y = p->local_mat[0][1];
+        x.z = p->local_mat[0][2];
+        y.x = p->local_mat[1][0];
+        y.y = p->local_mat[1][1];
+        y.z = p->local_mat[1][2];
+        z.x = p->local_mat[2][0];
+        z.y = p->local_mat[2][1];
+        z.z = p->local_mat[2][2];
         f32 now_x = PSVECMag(&x);
         f32 now_y = PSVECMag(&y);
         f32 now_z = PSVECMag(&z);
@@ -897,15 +897,15 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
         C_QUATMtx(&old_quat, old_rot);
         C_QUATMtx(&now_quat, now_rot);
         C_QUATSlerp(&old_quat, &now_quat, &quat, rate);
-        PSMTXQuat(p->field_0x50, &quat);
+        PSMTXQuat(p->local_mat, &quat);
 
         /* a part that takes the size of its parent back */
         if (is_scale) {
             if (!(isSameSize(p->sca.x) && isSameSize(p->sca.y) && isSameSize(p->sca.z))) {
                 cCoord* parent = p->parent;
-                if (isInverseSize(parent->field_0xf0.x * p->sca.x) &&
-                    isInverseSize(parent->field_0xf0.y * p->sca.y) &&
-                    isInverseSize(parent->field_0xf0.z * p->sca.z)) {
+                if (isInverseSize(parent->world_sca.x * p->sca.x) &&
+                    isInverseSize(parent->world_sca.y * p->sca.y) &&
+                    isInverseSize(parent->world_sca.z * p->sca.z)) {
                     p->field_0x114 |= 0x20000;
                 }
             }
@@ -930,21 +930,21 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
             sca_z = old_z * rest + now_z * rate;
         }
         p->field_0x114 &= ~0x20000;
-        p->field_0x50[0][0] *= sca_x;
-        p->field_0x50[0][1] *= sca_x;
-        p->field_0x50[0][2] *= sca_x;
-        p->field_0x50[1][0] *= sca_y;
-        p->field_0x50[1][1] *= sca_y;
-        p->field_0x50[1][2] *= sca_y;
-        p->field_0x50[2][0] *= sca_z;
-        p->field_0x50[2][1] *= sca_z;
-        p->field_0x50[2][2] *= sca_z;
-        p->field_0xf0 = p->sca;
+        p->local_mat[0][0] *= sca_x;
+        p->local_mat[0][1] *= sca_x;
+        p->local_mat[0][2] *= sca_x;
+        p->local_mat[1][0] *= sca_y;
+        p->local_mat[1][1] *= sca_y;
+        p->local_mat[1][2] *= sca_y;
+        p->local_mat[2][0] *= sca_z;
+        p->local_mat[2][1] *= sca_z;
+        p->local_mat[2][2] *= sca_z;
+        p->world_sca = p->sca;
         p->sca.x = sca_x;
         p->sca.y = sca_y;
         p->sca.z = sca_z;
-        TransMatrix(p->field_0x50, pos);
-        PSMTXCopy(p->field_0x50, p->old_mtx);
+        TransMatrix(p->local_mat, pos);
+        PSMTXCopy(p->local_mat, p->old_mtx);
         p = p->next_parts;
     }
 }
@@ -1034,7 +1034,7 @@ void MotionAddSpeed(cModel* model, MOTION_INFO* info, tagVec* speed, tagVec* ang
 {
     Vec v;
 
-    PSMTXMultVecSR(model->field_0x10, speed, &v);
+    PSMTXMultVecSR(model->mat, speed, &v);
     PSVECAdd(&model->pos, &v, &model->pos);
     PSVECAdd(&model->ang, (Vec*)ang_speed, &model->ang);
 }

@@ -117,7 +117,7 @@ int cPlPush::pushTarget()
         break;
     }
     target->ang.y = LIMIT_ANGLE(target->ang.y);
-    RotMatrix(target->field_0x10, target->ang);
+    RotMatrix(target->mat, target->ang);
     MotionMove(target, NULL);
     switch (dir) {
     case PUSH_DIR_0:
@@ -408,7 +408,7 @@ int cPlPush::plAdjust()
     float ang;
 
     getWHY(w, h, ang);
-    PSMTXInverse(target->field_0x10, inv);
+    PSMTXInverse(target->mat, inv);
     PSMTXMultVec(inv, &pPL->pos, &pos);
     w -= 400.0f;
     if (w < 0.0f) {
@@ -440,6 +440,6 @@ int cPlPush::plAdjust()
     case PUSH_DIR_NONE:
         return 0;
     }
-    PSMTXMultVec(target->field_0x10, &pos, &pPL->pos);
+    PSMTXMultVec(target->mat, &pos, &pPL->pos);
     return 1;
 }

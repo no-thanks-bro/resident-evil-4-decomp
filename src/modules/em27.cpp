@@ -255,7 +255,7 @@ void cEm27::move()
             v.x = fRand1_1() * 10000.0f;
             v.y = 0.0f;
             v.z = fRand1_1() * 10000.0f;
-            PSMTXMultVec(field_0x10, &v, &w->target);
+            PSMTXMultVec(mat, &v, &w->target);
         }
     }
     Em27_R0_tbl[r_no[0]](this);
@@ -961,7 +961,7 @@ static int Em27MotionMove(cEm27* em)
     ret = MotionMove(em, NULL);
     parts = em->getPartsPtr(0);
     parts->pos.y *= rate.y;
-    parts->field_0x50[3][1] *= rate.y;
+    parts->local_mat[3][1] *= rate.y;
     return ret;
 }
 
@@ -984,7 +984,7 @@ static void Em27WaterCk(cEm27* em)
     pos = em->pos;
     pos.y = y;
     parts = em->getPartsPtr(0);
-    if (parts->world.y > y && parts->field_0xa0.y < y) {
+    if (parts->world.y > y && parts->old_world.y < y) {
         AddWaterPower(em->pos, -0.5f);
         EstSet(NULL, -1, &pos, &em->ang, 0x1F, 0, 0, 0, NULL, NULL);
         EstSet(em, -1, NULL, NULL, 0x1F, 4, 0, 0, em, NULL);
@@ -993,7 +993,7 @@ static void Em27WaterCk(cEm27* em)
             SndCall(8, se, &em->pos, em->id, 0, em);
         }
     }
-    if (parts->world.y < y && parts->field_0xa0.y > y) {
+    if (parts->world.y < y && parts->old_world.y > y) {
         AddWaterPower(em->pos, 0.5f);
         EstSet(NULL, -1, &pos, &em->ang, 0x1F, 1, 0, 0, NULL, NULL);
         se = (Rnd() & 1) + 7;

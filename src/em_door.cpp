@@ -79,9 +79,9 @@ static inline int isNormal(EM_DOOR_WORK* wk)
 
 static inline void calcMatrix(cEmDoor* em)
 {
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -1146,7 +1146,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 20.0f;
-            PSMTXMultVecSR(wk->lock->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->lock->mat, &v, &v);
             wk->lock->setFall(&v, 4);
             wk->lock->setFallSe(6, 60, 0);
             list->field_0x04 &= ~0x80000000;
@@ -1163,7 +1163,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 20.0f;
-        PSMTXMultVecSR(wk->lock->field_0x10, &v, &v);
+        PSMTXMultVecSR(wk->lock->mat, &v, &v);
         wk->lock->setFall(&v, 4);
         wk->lock->setFallSe(6, 60, 0);
         SndCall(6, 0x52, &em->pos, 0, 0, em);
@@ -1211,7 +1211,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = 20.0f;
-            PSMTXMultVecSR(wk->lock_back->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->lock_back->mat, &v, &v);
             wk->lock_back->setFall(&v, 4);
             wk->lock_back->setFallSe(6, 60, 0);
             list->field_0x04 &= ~0x40000000;
@@ -1232,7 +1232,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
         v.x = 0.0f;
         v.y = 0.0f;
         v.z = 20.0f;
-        PSMTXMultVecSR(wk->lock_back->field_0x10, &v, &v);
+        PSMTXMultVecSR(wk->lock_back->mat, &v, &v);
         wk->lock_back->setFall(&v, 4);
         wk->lock_back->setFallSe(6, 60, 0);
         SndCall(6, 0x52, &em->pos, 0, 0, em);
@@ -1335,7 +1335,7 @@ static void breakBoard(cEmDoor* em)
                     v.x = 0.0f;
                     v.y = 0.0f;
                     v.z = 1.0f;
-                    PSMTXMultVecSR(em->field_0x10, &v, &v);
+                    PSMTXMultVecSR(em->mat, &v, &v);
                     Vec* pos = &p->world;
                     ang.x = 0.0f;
                     ang.y = Vu0Atan2f(v.x, v.z);
@@ -2308,7 +2308,7 @@ static void setLockPos(cEmDoor* em)
         v.x = -1160.0f;
         v.y = 1050.0f;
         v.z = 80.0f;
-        PSMTXMultVec(em->field_0x10, &v, &v);
+        PSMTXMultVec(em->mat, &v, &v);
         wk->lock->pos = v;
         wk->lock->ang = em->ang;
     }
@@ -2319,7 +2319,7 @@ static void setLockPos(cEmDoor* em)
         v.x = -1160.0f;
         v.y = 1050.0f;
         v.z = -80.0f;
-        PSMTXMultVec(em->field_0x10, &v, &v);
+        PSMTXMultVec(em->mat, &v, &v);
         wk->lock_back->pos = v;
         wk->lock_back->ang = ang;
     }
@@ -2328,7 +2328,7 @@ static void setLockPos(cEmDoor* em)
         v.x = -650.0f;
         v.y = 1550.0f;
         v.z = 30.0f;
-        PSMTXMultVec(em->field_0x10, &v, &v);
+        PSMTXMultVec(em->mat, &v, &v);
         wk->chain->pos = v;
         wk->chain->ang = ang;
     }
@@ -3168,7 +3168,7 @@ static void plKick(cPlayer* pl)
             v.x = 0.0f;
             v.y = 0.0f;
             v.z = -500.0f;
-            PSMTXMultVec(pl->field_0x10, &v, &v);
+            PSMTXMultVec(pl->mat, &v, &v);
             em->setOpen(&v, 1, 0, 0);
             if (pl->r_no[3]) {
                 if (wk->pair && !(wk->pair->field_0x4ac & 0x10000000)) {
@@ -3202,7 +3202,7 @@ static void plOpen(cPlayer* pl)
             v.x = -638.54f;
             v.y = 0.0f;
             v.z = 440.4f;
-            PSMTXMultVec(pl->field_0x490->field_0x10, &v, &v);
+            PSMTXMultVec(pl->field_0x490->mat, &v, &v);
             PSVECSubtract(&v, &pPL->pos, &pl->field_0x500);
             pl->field_0x500.y = 0.0f;
             pl->field_0x4f0 = pl->field_0x490->ang.y + PI;
@@ -3219,7 +3219,7 @@ static void plOpen(cPlayer* pl)
             v.x = -638.54f;
             v.y = 0.0f;
             v.z = -440.4f;
-            PSMTXMultVec(pl->field_0x490->field_0x10, &v, &v);
+            PSMTXMultVec(pl->field_0x490->mat, &v, &v);
             PSVECSubtract(&v, &pPL->pos, &pl->field_0x500);
             pl->field_0x500.y = 0.0f;
             pl->field_0x4f0 = pl->field_0x490->ang.y;
@@ -3279,7 +3279,7 @@ static void plOpen(cPlayer* pl)
     v.x = px;                                                                                      \
     v.y = 0.0f;                                                                                    \
     v.z = pz;                                                                                      \
-    PSMTXMultVec(rack->field_0x10, &v, &v);                                                        \
+    PSMTXMultVec(rack->mat, &v, &v);                                                        \
     PSMTXMultVec(p->inv_mat, &v, &v);                                                              \
     if (v.x < w && v.x > -w && v.z < 600.0f && v.z > -600.0f && v.y < 1000.0f && v.y > -1000.0f) { \
         return 0;                                                                                  \

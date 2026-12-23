@@ -28,7 +28,7 @@ void cObj04::move()
     }
     if (w->parent != pEffParentWorld) {
         if (w->parent_time != 0xFF && w->time >= w->parent_time) {
-            Efm04RotMatrix(this, &w->parent->field_0x10);
+            Efm04RotMatrix(this, &w->parent->mat);
             w->parent = pEffParentWorld;
         }
         if (w->parent != pEffParentWorld && w->model) {
@@ -138,11 +138,11 @@ void cObj04::move()
             w->stop = 1;
         }
     }
-    RotMatrix(field_0x10, ang);
-    TransMatrix(field_0x10, pos);
-    ScaleMatrix(field_0x10, sca);
+    RotMatrix(mat, ang);
+    TransMatrix(mat, pos);
+    ScaleMatrix(mat, sca);
     if (w->parent != pEffParentWorld) {
-        PSMTXConcat(w->parent->field_0x10, field_0x10, field_0x10);
+        PSMTXConcat(w->parent->mat, mat, mat);
     }
     partsWorldCalc();
 }

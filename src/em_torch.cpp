@@ -316,9 +316,9 @@ static void r1_stand(cEmTorch* em)
     EM_TORCH_WORK* wk = &em->wk;
 
     if (em->r_no[2] == 0) {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
         em->partsWorldCalc();
         wk->time = 30;
@@ -334,15 +334,15 @@ static void r1_parent(cEmTorch* em)
     cEm* parent = wk->parent;
     Mtx mat;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     if (parent && parent->parts) {
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, em->field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, em->mat, mat);
         if (!(em->wk.flag & 1)) {
             MtxNormalize(mat)
         }
-        PSMTXCopy(mat, em->field_0x10);
+        PSMTXCopy(mat, em->mat);
     }
     if (em->motion.data) {
         em->motion.state |= 0x40000000;
@@ -406,9 +406,9 @@ static void r1_fall(cEmTorch* em)
             em->r_no[2]++;
             break;
         }
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         if (em->motion.data) {
             em->motion.state |= 0x40000000;
             MotionMove(em, NULL);

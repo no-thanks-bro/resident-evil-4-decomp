@@ -166,8 +166,8 @@ static void r1_fly(cEmMine* em)
             em->ang.x = -Vu0Atan2f(d.y, SQRTF(d.x * d.x + d.z * d.z));
             em->ang.y = Vu0Atan2f(d.x, d.z);
             em->ang.z = 0.0f;
-            RotMatrix(em->field_0x10, em->ang);
-            TransMatrix(em->field_0x10, em->pos);
+            RotMatrix(em->mat, em->ang);
+            TransMatrix(em->mat, em->pos);
             em->partsWorldCalc();
         }
     }

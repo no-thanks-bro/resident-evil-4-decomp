@@ -577,7 +577,7 @@ static void houseTask()
     }
     SndRoomStrStart(1, 3, true);
     pPL->cCoord::matUpdate();
-    CamCtrl.qfps.setPlayerLocation(pPL->field_0x10, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
     CamCtrl.roomInit();
     SceEventEnd(0);
     SceExit();
@@ -849,7 +849,7 @@ static void binocularTask()
     SPF_OFF(STOP_FLAG_03);
     SPF_OFF(STOP_FLAG_17);
     pPL->cCoord::matUpdate();
-    CamCtrl.qfps.setPlayerLocation(pPL->field_0x10, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
     CamCtrl.roomInit();
     SceExit();
 }

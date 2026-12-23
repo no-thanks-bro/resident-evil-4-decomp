@@ -155,9 +155,9 @@ void cObj08::move()
         ang.y = LIMIT_ANGLE(ang.y);
         ang.z = LIMIT_ANGLE(ang.z);
     }
-    RotMatrix(field_0x10, ang);
-    TransMatrix(field_0x10, pos);
-    ScaleMatrix(field_0x10, sca);
+    RotMatrix(mat, ang);
+    TransMatrix(mat, pos);
+    ScaleMatrix(mat, sca);
     partsMatCalc();
     partsWorldCalc();
 }

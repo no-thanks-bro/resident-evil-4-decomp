@@ -160,9 +160,9 @@ cEmWep* SetWeapon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     wk->avoid_seq = NULL;
     wk->esp_no = 50;
     em->setRno(1, 0, 0, 0);
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
     r0_move(em);
@@ -308,7 +308,7 @@ void cEmWep::move()
         if (wk->eff_always[0] != 0xFF && wk->eff_always[1] != 0xFF && wk->eff_timer) {
             wk->eff_timer--;
             if (wk->eff_timer == 0) {
-                PSMTXMultVec(em->getPartsPtr(wk->eff_parts)->field_0x10, &wk->eff_pos, &v);
+                PSMTXMultVec(em->getPartsPtr(wk->eff_parts)->mat, &wk->eff_pos, &v);
                 EstSet(NULL, 0xFFFFFFFF, &v, NULL, wk->eff_always[0], wk->eff_always[1], 0, 0, NULL, NULL);
                 wk->eff_timer = wk->eff_time;
             }
@@ -356,9 +356,9 @@ static void r1_wait(cEmWep* em)
             MotionMove(em, NULL);
         } else {
             if (em->field_0x11d != 1 || wk->timer) {
-                RotMatrix(em->field_0x10, em->ang);
-                TransMatrix(em->field_0x10, em->pos);
-                ScaleMatrix(em->field_0x10, em->sca);
+                RotMatrix(em->mat, em->ang);
+                TransMatrix(em->mat, em->pos);
+                ScaleMatrix(em->mat, em->sca);
             }
             em->partsMatCalc();
         }
@@ -412,9 +412,9 @@ static void r1_vanish(cEmWep* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -482,7 +482,7 @@ static void r1_fall(cEmWep* em)
     }
     for (i = 0; i < 3; i++) {
         p = &point[i];
-        PSMTXMultVec(em->field_0x10, &base[wk->fall_type][i], &p->pos);
+        PSMTXMultVec(em->mat, &base[wk->fall_type][i], &p->pos);
         p->old_pos = p->pos;
     }
     for (i = 0; i < 3; i++) {
@@ -579,28 +579,28 @@ static void r1_fall(cEmWep* em)
     VECNormalize(&x, &x);
     VECNormalize(&y, &y);
     VECNormalize(&z, &z);
-    em->field_0x10[0][0] = x.x;
-    em->field_0x10[0][1] = x.y;
-    em->field_0x10[0][2] = x.z;
-    em->field_0x10[1][0] = y.x;
-    em->field_0x10[1][1] = y.y;
-    em->field_0x10[1][2] = y.z;
-    em->field_0x10[2][0] = z.x;
-    em->field_0x10[2][1] = z.y;
-    em->field_0x10[2][2] = z.z;
+    em->mat[0][0] = x.x;
+    em->mat[0][1] = x.y;
+    em->mat[0][2] = x.z;
+    em->mat[1][0] = y.x;
+    em->mat[1][1] = y.y;
+    em->mat[1][2] = y.z;
+    em->mat[2][0] = z.x;
+    em->mat[2][1] = z.y;
+    em->mat[2][2] = z.z;
     PSVECScale(&base[wk->fall_type][0], &d, -1.0f);
-    TransMatrix(em->field_0x10, point[0].pos);
-    PSMTXMultVec(em->field_0x10, &d, &d);
-    TransMatrix(em->field_0x10, d);
+    TransMatrix(em->mat, point[0].pos);
+    PSMTXMultVec(em->mat, &d, &d);
+    TransMatrix(em->mat, d);
     em->pos = d;
     length = point[0].speed.x * point[0].speed.x + point[0].speed.y * point[0].speed.y + point[0].speed.z * point[0].speed.z +
              point[1].speed.x * point[1].speed.x + point[1].speed.y * point[1].speed.y + point[1].speed.z * point[1].speed.z +
              point[2].speed.x * point[2].speed.x + point[2].speed.y * point[2].speed.y + point[2].speed.z * point[2].speed.z;
     if (length < 25.0f) {
-        em->pos.x = em->field_0x10[3][0];
-        em->pos.y = em->field_0x10[3][1];
-        em->pos.z = em->field_0x10[3][2];
-        Matrix2AxisAngle(em->field_0x10, em->ang);
+        em->pos.x = em->mat[3][0];
+        em->pos.y = em->mat[3][1];
+        em->pos.z = em->mat[3][2];
+        Matrix2AxisAngle(em->mat, em->ang);
         em->r_no[0] = 1;
         em->r_no[1] = 1;
         em->r_no[2] = 0;
@@ -693,9 +693,9 @@ static void r1_throw(cEmWep* em)
     if (ang > 0.01f && ang < PI - 0.01f) {
         PSVECCrossProduct(&axis, &dir, &axis);
         PSMTXRotAxisRad(mat, &axis, RAD(36.0f));
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
@@ -761,8 +761,8 @@ static void r1_throwScythe(cEmWep* em)
     float dir_y = Vu0Atan2f(d.x, d.z);
     PSMTXRotRad(mat, 'y', dir_y);
     PSMTXRotRad(mat, 'y', -RAD(36.0f));
-    PSMTXConcat(em->field_0x10, mat, em->field_0x10);
-    TransMatrix(em->field_0x10, em->pos);
+    PSMTXConcat(em->mat, mat, em->mat);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
@@ -843,7 +843,7 @@ static void r1_shot(cEmWep* em)
         em->hp = 0;
         SndStop(wk->se_id, 0);
         em->pos = cross;
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         em->partsWorldCalc();
         EffectEspDelete(0, wk->esp_no, em, NULL);
         EffectEspgenDelete(0, wk->esp_no, em);
@@ -871,7 +871,7 @@ static void r1_shot(cEmWep* em)
                 return;
             }
             u32 parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
-            PSMTXInverse(pPL->getPartsPtr(parts_no)->field_0x10, mat);
+            PSMTXInverse(pPL->getPartsPtr(parts_no)->mat, mat);
             PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
             float len = SQRTF(em->pos.x * em->pos.x + em->pos.z * em->pos.z);
             em->ang.x = -Vu0Atan2f(-em->pos.y, len);
@@ -910,7 +910,7 @@ static void r1_shot(cEmWep* em)
                 return;
             }
             u32 parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
-            PSMTXInverse(pSUB->getPartsPtr(parts_no)->field_0x10, mat);
+            PSMTXInverse(pSUB->getPartsPtr(parts_no)->mat, mat);
             PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
             float len = SQRTF(em->pos.x * em->pos.x + em->pos.z * em->pos.z);
             em->ang.x = -Vu0Atan2f(-em->pos.y, len);
@@ -930,7 +930,7 @@ static void r1_shot(cEmWep* em)
             return;
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
@@ -1013,7 +1013,7 @@ static void r1_shotArrow(cEmWep* em)
         }
         SndStop(wk->se_id, 0);
         em->pos = hit_pos;
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         em->partsWorldCalc();
         em->r_no[2] = 2;
         EffectEspDelete(0, wk->esp_no, em, NULL);
@@ -1061,7 +1061,7 @@ static void r1_shotArrow(cEmWep* em)
             return;
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
@@ -1136,7 +1136,7 @@ static void r1_rocket(cEmWep* em)
             return;
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
 }
 
@@ -1294,9 +1294,9 @@ static void r1_bombThrow(cEmWep* em)
         float rad = RAD(36.0f);
         PSVECCrossProduct(&axis, &dir, &axis);
         PSMTXRotAxisRad(mat, &axis, rate * rad);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
@@ -1386,9 +1386,9 @@ static void r1_flashThrow(cEmWep* em)
         float rad = RAD(36.0f);
         PSVECCrossProduct(&axis, &dir, &axis);
         PSMTXRotAxisRad(mat, &axis, rate * rad);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
 }
 
@@ -1476,9 +1476,9 @@ static void r1_grenadeThrow(cEmWep* em)
         float rad = RAD(36.0f);
         PSVECCrossProduct(&axis, &dir, &axis);
         PSMTXRotAxisRad(mat, &axis, rate * rad);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
 }
 
@@ -1636,8 +1636,8 @@ static void setAvoidCamera(cEmWep* em)
     target.x = -244.0f;
     target.y = 809.0f;
     target.z = 52.6f;
-    PSMTXMultVec(pPL->field_0x10, &pos, &pos);
-    PSMTXMultVec(pPL->field_0x10, &target, &target);
+    PSMTXMultVec(pPL->mat, &pos, &pos);
+    PSMTXMultVec(pPL->mat, &target, &target);
     PosToPos(&camera->target, &target, &wk->camera.target, 1.0f);
     PosToPos(&camera->pos, &pos, &wk->camera.pos, 1.0f);
     if (EatMgr.hitCheck(wk->camera.target, wk->camera.pos, &cross, NULL, 0x8000, 0)) {
@@ -1714,10 +1714,10 @@ void cEmWep::setFall(u8 type, tagVec* speed, float gravity)
     wk->owner = NULL;
     hp = 0;
     wk->gravity = gravity;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    Matrix2AxisAngle(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    Matrix2AxisAngle(this->mat, ang);
     r_no[0] = 1;
     r_no[1] = 4;
     r_no[2] = 0;
@@ -1737,9 +1737,9 @@ void cEmWep::setThrow(tagVec* speed, ATK_INFO* atk, float gravity)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -1749,13 +1749,13 @@ void cEmWep::setThrow(tagVec* speed, ATK_INFO* atk, float gravity)
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (wk->parent) {
         wk->owner = wk->parent;
@@ -1786,9 +1786,9 @@ void cEmWep::setThrowScythe(tagVec* speed, ATK_INFO* atk)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -1798,9 +1798,9 @@ void cEmWep::setThrowScythe(tagVec* speed, ATK_INFO* atk)
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
+    pos.x = mat[3][0];
+    pos.y = mat[3][1];
+    pos.z = mat[3][2];
     old_pos = pos;
     if (wk->parent) {
         wk->owner = wk->parent;
@@ -1832,9 +1832,9 @@ void cEmWep::setShot(tagVec* speed, ATK_INFO* atk)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -1844,13 +1844,13 @@ void cEmWep::setShot(tagVec* speed, ATK_INFO* atk)
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
     wk->gravity = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (wk->parent) {
         wk->owner = wk->parent;
@@ -1881,9 +1881,9 @@ void cEmWep::setShotArrow(tagVec* speed, ATK_INFO* atk)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -1893,13 +1893,13 @@ void cEmWep::setShotArrow(tagVec* speed, ATK_INFO* atk)
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
     wk->gravity = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     wk->owner = wk->parent;
     wk->parent = NULL;
@@ -1929,9 +1929,9 @@ void cEmWep::setRocket(cEm* owner, tagVec* speed, ATK_INFO* atk)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -1941,13 +1941,13 @@ void cEmWep::setRocket(cEm* owner, tagVec* speed, ATK_INFO* atk)
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
     wk->gravity = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     wk->owner = owner;
     hp = 1;
@@ -1976,9 +1976,9 @@ void cEmWep::setBombThrow(tagVec* speed, u32 time)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -1988,13 +1988,13 @@ void cEmWep::setBombThrow(tagVec* speed, u32 time)
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (wk->parent) {
         wk->owner = wk->parent;
@@ -2023,9 +2023,9 @@ void cEmWep::setFlashThrow(tagVec* speed, u32 time)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -2035,13 +2035,13 @@ void cEmWep::setFlashThrow(tagVec* speed, u32 time)
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (wk->parent) {
         wk->owner = wk->parent;
@@ -2069,9 +2069,9 @@ void cEmWep::setGrenadeThrow(tagVec* speed, u32 time, u32 avoid_motion, u32 avoi
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (wk->parent) {
-            PSMTXMultVecSR(wk->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(wk->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     wk->speed.x = v.x;
@@ -2081,13 +2081,13 @@ void cEmWep::setGrenadeThrow(tagVec* speed, u32 time, u32 avoid_motion, u32 avoi
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (wk->parent) {
         wk->owner = wk->parent;
@@ -2294,8 +2294,8 @@ static void plHeadBreak()
     speed.x = 0.0f;
     speed.y = 50.0f;
     speed.z = -25.0f;
-    PSMTXMultVec(parts->field_0x10, &pos, &pos);
-    PSMTXMultVecSR(pPL->field_0x10, &speed, &speed);
+    PSMTXMultVec(parts->mat, &pos, &pos);
+    PSMTXMultVecSR(pPL->mat, &speed, &speed);
     if (pG->field_0x7eea == 2) {
         model = DataAdr(pG->field_0x58, 13);
     } else if (pG->field_0x7eed == 2 && pG->field_0x7eea == 0) {
@@ -2487,8 +2487,8 @@ void cEmWep::moveCloth()
     }
     PenClothMove2(this, &wk->cloth);
     for (cParts* parts = getPartsPtr(1); parts; parts = parts->next_parts) {
-        PSMTXInverse(parts->parent->field_0x10, mat);
-        PSMTXConcat(mat, parts->field_0x10, parts->field_0x50);
+        PSMTXInverse(parts->parent->mat, mat);
+        PSMTXConcat(mat, parts->mat, parts->local_mat);
     }
 }
 
@@ -2501,15 +2501,15 @@ void cEmWep::setParentMatCalc(u32 mode)
     if (parent == NULL) {
         return;
     }
-    RotMatrix(field_0x10, ang);
-    TransMatrix(field_0x10, pos);
-    ScaleMatrix(field_0x10, sca);
+    RotMatrix(this->mat, ang);
+    TransMatrix(this->mat, pos);
+    ScaleMatrix(this->mat, sca);
     if (parent->parts) {
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, this->mat, mat);
         if (!(wk->flag & EM_WEP_FLAG_KEEP_SCALE)) {
             MtxNormalize(mat)
         }
-        PSMTXCopy(mat, field_0x10);
+        PSMTXCopy(mat, this->mat);
     }
     if (mode == 0) {
         if (motion.data) {

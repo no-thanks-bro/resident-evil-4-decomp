@@ -157,9 +157,9 @@ static void r1_stand(cEmTree* em)
     if (em->motion.data) {
         MotionMove(em, NULL);
     } else {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
     }
     em->partsWorldCalc();
@@ -192,9 +192,9 @@ static void r1_ground(cEmTree* em)
         }
         break;
     }
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     em->partsMatCalc();
     em->partsWorldCalc();
 }
@@ -227,15 +227,15 @@ static void r1_parent(cEmTree* em)
     cEm* parent = wk->parent;
     Mtx mat;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     if (parent && parent->parts) {
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, em->field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, em->mat, mat);
         if (!(em->wk.flag & 1)) {
             MtxNormalize(mat)
         }
-        PSMTXCopy(mat, em->field_0x10);
+        PSMTXCopy(mat, em->mat);
     }
     if (em->motion.data) {
         em->motion.state |= 0x40000000;
@@ -281,7 +281,7 @@ static void r1_fall(cEmTree* em)
     }
     for (i = 0; i < 3; i++) {
         p = &point[i];
-        PSMTXMultVec(em->field_0x10, &base[i], &p->pos);
+        PSMTXMultVec(em->mat, &base[i], &p->pos);
         p->old_pos = p->pos;
     }
     for (i = 0; i < 3; i++) {
@@ -374,28 +374,28 @@ static void r1_fall(cEmTree* em)
     VECNormalize(&x, &x);
     VECNormalize(&y, &y);
     VECNormalize(&z, &z);
-    em->field_0x10[0][0] = x.x;
-    em->field_0x10[0][1] = x.y;
-    em->field_0x10[0][2] = x.z;
-    em->field_0x10[1][0] = y.x;
-    em->field_0x10[1][1] = y.y;
-    em->field_0x10[1][2] = y.z;
-    em->field_0x10[2][0] = z.x;
-    em->field_0x10[2][1] = z.y;
-    em->field_0x10[2][2] = z.z;
+    em->mat[0][0] = x.x;
+    em->mat[0][1] = x.y;
+    em->mat[0][2] = x.z;
+    em->mat[1][0] = y.x;
+    em->mat[1][1] = y.y;
+    em->mat[1][2] = y.z;
+    em->mat[2][0] = z.x;
+    em->mat[2][1] = z.y;
+    em->mat[2][2] = z.z;
     PSVECScale(&base[0], &d, -1.0f);
-    TransMatrix(em->field_0x10, point[0].pos);
-    PSMTXMultVec(em->field_0x10, &d, &d);
-    TransMatrix(em->field_0x10, d);
+    TransMatrix(em->mat, point[0].pos);
+    PSMTXMultVec(em->mat, &d, &d);
+    TransMatrix(em->mat, d);
     em->pos = d;
     length = point[0].speed.x * point[0].speed.x + point[0].speed.y * point[0].speed.y + point[0].speed.z * point[0].speed.z +
              point[1].speed.x * point[1].speed.x + point[1].speed.y * point[1].speed.y + point[1].speed.z * point[1].speed.z +
              point[2].speed.x * point[2].speed.x + point[2].speed.y * point[2].speed.y + point[2].speed.z * point[2].speed.z;
     if (length < 25.0f) {
-        em->pos.x = em->field_0x10[3][0];
-        em->pos.y = em->field_0x10[3][1];
-        em->pos.z = em->field_0x10[3][2];
-        Matrix2AxisAngle(em->field_0x10, em->ang);
+        em->pos.x = em->mat[3][0];
+        em->pos.y = em->mat[3][1];
+        em->pos.z = em->mat[3][2];
+        Matrix2AxisAngle(em->mat, em->ang);
         em->setRno(1, 1, 0, 0);
     }
     em->partsWorldCalc();
@@ -467,9 +467,9 @@ static void r1_throw(cEmTree* em)
     if (ang > 0.01f && ang < PI - 0.01f) {
         PSVECCrossProduct(&axis, &front, &axis);
         PSMTXRotAxisRad(mat, &axis, PI / 5);
-        PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+        PSMTXConcat(mat, em->mat, em->mat);
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
 }
 
@@ -526,7 +526,7 @@ static void r1_shoot(cEmTree* em)
         }
         SndStop(wk->fly_snd, 0);
         em->pos = hit;
-        TransMatrix(em->field_0x10, em->pos);
+        TransMatrix(em->mat, em->pos);
         em->partsWorldCalc();
         em->r_no[2] = 2;
         return;
@@ -551,7 +551,7 @@ static void r1_shoot(cEmTree* em)
                 return;
             } else {
                 int no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
-                PSMTXInverse(pPL->getPartsPtr(no)->field_0x10, mat);
+                PSMTXInverse(pPL->getPartsPtr(no)->mat, mat);
                 PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
                 float len = SQRTF(em->pos.x * em->pos.x + em->pos.z * em->pos.z);
                 em->ang.x = -Vu0Atan2f(-em->pos.y, len);
@@ -568,7 +568,7 @@ static void r1_shoot(cEmTree* em)
             }
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
 }
 
@@ -606,16 +606,16 @@ void cEmTree::setFall()
     p->parent = NULL;
     p->field_0x20 = 0;
     hp = 0;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    Matrix2AxisAngle(field_0x10, ang);
+    pos.x = mat[3][0];
+    pos.y = mat[3][1];
+    pos.z = mat[3][2];
+    Matrix2AxisAngle(mat, ang);
     cParts* parts = getPartsPtr(0);
     parts->ang.x = 0.0f;
     parts->ang.y = 0.0f;
     parts->ang.z = 0.0f;
-    RotMatrix(parts->field_0x50, parts->ang);
-    TransMatrix(parts->field_0x50, parts->pos);
+    RotMatrix(parts->local_mat, parts->ang);
+    TransMatrix(parts->local_mat, parts->pos);
     setRno(1, 4, 0, 0);
 }
 

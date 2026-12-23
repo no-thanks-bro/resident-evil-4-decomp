@@ -537,7 +537,7 @@ static void ballDamageTask()
     for (u32 i = 0; i < 80; i++) {
         cParts* parts = pWork->ball->getPartsPtr(10);
         Vec pos = { 0.0f, -1100.0f, 0.0f };
-        PSMTXMultVec(parts->field_0x10, &pos, &pos);
+        PSMTXMultVec(parts->mat, &pos, &pos);
         PlWepHitCheck2(NULL, &pos, &pos, 18, 3, 1500.0f);
         SceSleep(1);
     }
@@ -646,7 +646,7 @@ static void ashleyLeverTask()
 {
     if (pWork->lever) {
         Vec pos = { 12.87f, -1500.0f, 619.92004f };
-        PSMTXMultVec(pWork->lever->field_0x10, &pos, &pos);
+        PSMTXMultVec(pWork->lever->mat, &pos, &pos);
         pSUB->ang.y = pWork->lever->ang.y + PI;
         setPosAng(pSUB, pos, pSUB->ang);
     }

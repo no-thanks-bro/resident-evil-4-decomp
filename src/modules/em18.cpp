@@ -329,7 +329,7 @@ static void Em18TalkCk(cEm18* em)
     if (ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) > RAD(45.0f)) {
         return;
     }
-    PSMTXInverse(pPL->field_0x10, mat);
+    PSMTXInverse(pPL->mat, mat);
     PSMTXMultVec(mat, &em->pos, &pos);
     switch (em->field_0x11d) {
     default:
@@ -470,7 +470,7 @@ static void Em18NeckMove(cEm18* em)
     pos.x = 0.0f;
     pos.y = 250.0f;
     pos.z = 0.0f;
-    PSMTXMultVec(target->field_0x10, &pos, &pos);
+    PSMTXMultVec(target->mat, &pos, &pos);
     if (wk->flag & 0x10) {
         ang = Muku(&em->pos, &pPL->pos, em->ang.y, RAD(60.0f));
         wk->neck_ang = wk->neck_ang * 0.9f + ang * 0.1f;

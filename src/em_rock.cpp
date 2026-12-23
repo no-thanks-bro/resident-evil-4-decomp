@@ -244,9 +244,9 @@ static void r1_stand(cEmRock* em)
     if (em->motion.data) {
         MotionMove(em, NULL);
     } else {
-        RotMatrix(em->field_0x10, em->ang);
-        TransMatrix(em->field_0x10, em->pos);
-        ScaleMatrix(em->field_0x10, em->sca);
+        RotMatrix(em->mat, em->ang);
+        TransMatrix(em->mat, em->pos);
+        ScaleMatrix(em->mat, em->sca);
         em->partsMatCalc();
     }
     em->partsWorldCalc();
@@ -296,15 +296,15 @@ static void r1_parent(cEmRock* em)
     cEm* parent = wk->parent;
     Mtx mat;
 
-    RotMatrix(em->field_0x10, em->ang);
-    TransMatrix(em->field_0x10, em->pos);
-    ScaleMatrix(em->field_0x10, em->sca);
+    RotMatrix(em->mat, em->ang);
+    TransMatrix(em->mat, em->pos);
+    ScaleMatrix(em->mat, em->sca);
     if (parent && parent->parts) {
-        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->field_0x10, em->field_0x10, mat);
+        PSMTXConcat(parent->getPartsPtr(wk->parent_parts)->mat, em->mat, mat);
         if (!(em->wk.flag & 1)) {
             MtxNormalize(mat)
         }
-        PSMTXCopy(mat, em->field_0x10);
+        PSMTXCopy(mat, em->mat);
     }
     if (em->motion.data) {
         em->motion.state |= 0x40000000;
@@ -329,10 +329,10 @@ static void r1_fall(cEmRock* em)
         if (wk->life) {
             wk->life--;
         } else {
-            em->pos.x = em->field_0x10[3][0];
-            em->pos.y = em->field_0x10[3][1];
-            em->pos.z = em->field_0x10[3][2];
-            Matrix2AxisAngle(em->field_0x10, em->ang);
+            em->pos.x = em->mat[3][0];
+            em->pos.y = em->mat[3][1];
+            em->pos.z = em->mat[3][2];
+            Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         }
@@ -346,10 +346,10 @@ static void r1_fall(cEmRock* em)
     EatMgr.adjust(&adjust, &em->old_pos, &em->pos, wk->radius, 0x2001, 0);
     if (adjust.x != 0.0f || adjust.y != 0.0f || adjust.z != 0.0f) {
         em->be_flag &= ~2;
-        em->pos.x = em->field_0x10[3][0];
-        em->pos.y = em->field_0x10[3][1];
-        em->pos.z = em->field_0x10[3][2];
-        Matrix2AxisAngle(em->field_0x10, em->ang);
+        em->pos.x = em->mat[3][0];
+        em->pos.y = em->mat[3][1];
+        em->pos.z = em->mat[3][2];
+        Matrix2AxisAngle(em->mat, em->ang);
         em->setRno(1, 1, 0, 0);
         EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         return;
@@ -385,10 +385,10 @@ static void r1_fall(cEmRock* em)
         if (ang > 0.01f && ang < PI - 0.01f) {
             PSVECCrossProduct(&axis, &front, &axis);
             PSMTXRotAxisRad(mat, &axis, roll);
-            PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+            PSMTXConcat(mat, em->mat, em->mat);
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     openWay(em);
 }
@@ -417,10 +417,10 @@ static void r1_throw(cEmRock* em)
         if (wk->life) {
             wk->life--;
         } else {
-            em->pos.x = em->field_0x10[3][0];
-            em->pos.y = em->field_0x10[3][1];
-            em->pos.z = em->field_0x10[3][2];
-            Matrix2AxisAngle(em->field_0x10, em->ang);
+            em->pos.x = em->mat[3][0];
+            em->pos.y = em->mat[3][1];
+            em->pos.z = em->mat[3][2];
+            Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         }
@@ -438,10 +438,10 @@ static void r1_throw(cEmRock* em)
         PSVECScale(&d, &wk->speed, len * 0.99f);
         if (adjust.y < 0.5f) {
             em->be_flag &= ~2;
-            em->pos.x = em->field_0x10[3][0];
-            em->pos.y = em->field_0x10[3][1];
-            em->pos.z = em->field_0x10[3][2];
-            Matrix2AxisAngle(em->field_0x10, em->ang);
+            em->pos.x = em->mat[3][0];
+            em->pos.y = em->mat[3][1];
+            em->pos.z = em->mat[3][2];
+            Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
             return;
@@ -489,10 +489,10 @@ static void r1_throw(cEmRock* em)
         if (ang > 0.01f && ang < PI - 0.01f) {
             PSVECCrossProduct(&axis, &front, &axis);
             PSMTXRotAxisRad(mat, &axis, roll);
-            PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+            PSMTXConcat(mat, em->mat, em->mat);
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     openWay(em);
 }
@@ -523,10 +523,10 @@ static void r1_throw2(cEmRock* em)
         if (wk->life) {
             wk->life--;
         } else {
-            em->pos.x = em->field_0x10[3][0];
-            em->pos.y = em->field_0x10[3][1];
-            em->pos.z = em->field_0x10[3][2];
-            Matrix2AxisAngle(em->field_0x10, em->ang);
+            em->pos.x = em->mat[3][0];
+            em->pos.y = em->mat[3][1];
+            em->pos.z = em->mat[3][2];
+            Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
         }
         break;
@@ -587,10 +587,10 @@ static void r1_throw2(cEmRock* em)
         if (ang > 0.01f && ang < PI - 0.01f) {
             PSVECCrossProduct(&axis, &front, &axis);
             PSMTXRotAxisRad(mat, &axis, roll);
-            PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+            PSMTXConcat(mat, em->mat, em->mat);
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     openWay(em);
 }
@@ -605,10 +605,10 @@ static void r1_roll(cEmRock* em)
     case 0:
         KeyStop(0x540EFCF1000);
         if (!getFirstPoint(em)) {
-            em->pos.x = em->field_0x10[3][0];
-            em->pos.y = em->field_0x10[3][1];
-            em->pos.z = em->field_0x10[3][2];
-            Matrix2AxisAngle(em->field_0x10, em->ang);
+            em->pos.x = em->mat[3][0];
+            em->pos.y = em->mat[3][1];
+            em->pos.z = em->mat[3][2];
+            Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 0, 0, 0);
             return;
         }
@@ -709,10 +709,10 @@ static void r1_roll(cEmRock* em)
         if (ang > 0.01f && ang < PI - 0.01f) {
             PSVECCrossProduct(&axis, &front, &axis);
             PSMTXRotAxisRad(mat, &axis, roll);
-            PSMTXConcat(mat, em->field_0x10, em->field_0x10);
+            PSMTXConcat(mat, em->mat, em->mat);
         }
     }
-    TransMatrix(em->field_0x10, em->pos);
+    TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     openWay(em);
 }
@@ -955,13 +955,13 @@ void cEmRock::setFall(ATK_INFO* atk)
     p->speed.x = 0.0f;
     p->speed.y = 0.0f;
     p->speed.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (p->parent) {
         p->old_parent = p->parent;
@@ -991,9 +991,9 @@ void cEmRock::setThrow(tagVec* speed, ATK_INFO* atk)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (p->parent) {
-            PSMTXMultVecSR(p->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(p->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     p->speed.x = v.x;
@@ -1002,13 +1002,13 @@ void cEmRock::setThrow(tagVec* speed, ATK_INFO* atk)
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (p->parent) {
         p->old_parent = p->parent;
@@ -1038,9 +1038,9 @@ void cEmRock::setThrow2(tagVec* speed, ATK_INFO* atk)
         v.y = fRand1_1() * 10.0f + 75.0f;
         v.z = fRand1_1() * 10.0f + 350.0f;
         if (p->parent) {
-            PSMTXMultVecSR(p->parent->field_0x10, &v, &v);
+            PSMTXMultVecSR(p->parent->mat, &v, &v);
         } else {
-            PSMTXMultVecSR(field_0x10, &v, &v);
+            PSMTXMultVecSR(this->mat, &v, &v);
         }
     }
     p->speed.x = v.x;
@@ -1049,13 +1049,13 @@ void cEmRock::setThrow2(tagVec* speed, ATK_INFO* atk)
     ang.x = 0.0f;
     ang.y = Vu0Atan2f(v.x, v.z);
     ang.z = 0.0f;
-    pos.x = field_0x10[3][0];
-    pos.y = field_0x10[3][1];
-    pos.z = field_0x10[3][2];
-    RotMatrix(field_0x10, ang);
+    pos.x = this->mat[3][0];
+    pos.y = this->mat[3][1];
+    pos.z = this->mat[3][2];
+    RotMatrix(this->mat, ang);
     PSMTXRotRad(mat, 'z', PI / 2);
-    PSMTXConcat(field_0x10, mat, field_0x10);
-    TransMatrix(field_0x10, pos);
+    PSMTXConcat(this->mat, mat, this->mat);
+    TransMatrix(this->mat, pos);
     old_pos = pos;
     if (p->parent) {
         p->old_parent = p->parent;
@@ -1553,8 +1553,8 @@ static void cameraRun(cPlayer* pl, float rate)
     Vec d;
 
     Rock_cam.fovy = 27.0f;
-    PSMTXMultVec(pl->field_0x10, &Rock_run_pos, &pos);
-    PSMTXMultVec(pl->field_0x10, &Rock_run_target, &target);
+    PSMTXMultVec(pl->mat, &Rock_run_pos, &pos);
+    PSMTXMultVec(pl->mat, &Rock_run_target, &target);
     PosToPos(&g->camera.target, &target, &Rock_cam.target, rate);
     PosToPos(&g->camera.pos, &pos, &Rock_cam.pos, rate);
     rnd.x = fRand1_1() * 10.0f;
@@ -1597,8 +1597,8 @@ static void cameraJump(cPlayer* pl, int side)
     } else {
         Rock_jump_pos.y = 490.0f;
     }
-    PSMTXMultVec(pl->field_0x10, &Rock_jump_pos, &pos);
-    PSMTXMultVec(pl->field_0x10, &Rock_jump_target, &target);
+    PSMTXMultVec(pl->mat, &Rock_jump_pos, &pos);
+    PSMTXMultVec(pl->mat, &Rock_jump_target, &target);
     PosToPos(&cam->target, &target, &Rock_cam.target, 1.0f);
     PosToPos(&cam->pos, &pos, &Rock_cam.pos, 1.0f);
     rnd.x = fRand1_1() * 10.0f;
@@ -1629,7 +1629,7 @@ static void cameraDie(cEmRock* em)
         v.y = 5000.0f;
         v.z = 0.0f;
     }
-    PSMTXMultVec(em->field_0x10, &v, &v);
+    PSMTXMultVec(em->mat, &v, &v);
     cParts* parts = pPL->getPartsPtr(0);
     PosToPos(&cam->target, &parts->world, &Rock_cam.target, 0.1f);
     PosToPos(&cam->pos, &v, &Rock_cam.pos, 0.1f);

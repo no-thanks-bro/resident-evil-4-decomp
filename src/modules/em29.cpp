@@ -951,8 +951,8 @@ static void Em29_R1_Die_01(cEm29* em)
         MotionMove(em, NULL);
         PartsWorldPosCalc(em);
         for (cParts* parts = em->parts; parts; parts = parts->next_parts) {
-            parts->field_0xa0 = parts->world;
-            parts->field_0xb0 = parts->field_0xa0;
+            parts->old_world = parts->world;
+            parts->older_world = parts->old_world;
         }
         em->hp = 1000;
         em->atari_info.flag |= 0x100;
@@ -1240,7 +1240,7 @@ static bool Em29AtkCk(cEm29* em, u32 no)
     EM29_WORK* wk = &em->wk;
     ATK_INFO* atk = &Em29_atk[no];
     cParts* parts = GetPartsAddr(em->parts, 2);
-    int hit = EmAtkHitCk(atk, &parts->world, &parts->field_0xb0, 0);
+    int hit = EmAtkHitCk(atk, &parts->world, &parts->older_world, 0);
 
     if (hit) {
         if (hit & 1) {

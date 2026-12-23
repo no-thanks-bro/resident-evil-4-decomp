@@ -102,7 +102,7 @@ static void Bell_Normal(cObjBell* obj)
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 250.0f;
-        PSMTXMultVec(obj->field_0x10, &pos, &pos);
+        PSMTXMultVec(obj->mat, &pos, &pos);
         pos.y = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
         STA_ON(STATUS_FLAG_22);
         pG->sound_pos = pos;
@@ -127,10 +127,10 @@ static void Bell_Break(cObjBell* obj)
 
 static void Bell_MatCalc(cObjBell* obj)
 {
-    RotMatrix(obj->field_0x50, obj->ang);
-    TransMatrix(obj->field_0x50, obj->pos);
-    ScaleMatrix(obj->field_0x50, obj->sca);
-    PSMTXCopy(obj->field_0x50, obj->field_0x10);
+    RotMatrix(obj->local_mat, obj->ang);
+    TransMatrix(obj->local_mat, obj->pos);
+    ScaleMatrix(obj->local_mat, obj->sca);
+    PSMTXCopy(obj->local_mat, obj->mat);
     if (obj->motion.data == NULL) {
         obj->partsMatCalc();
     }

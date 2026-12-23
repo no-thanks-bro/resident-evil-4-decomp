@@ -331,7 +331,7 @@ void cPlayer::move()
     updateOldPos();
     visibleCtrl();
     if (moved) {
-        CamCtrl.qfps.setPlayerLocation(field_0x10, field_0x150);
+        CamCtrl.qfps.setPlayerLocation(mat, field_0x150);
     }
     if (GetWaterHeight(pos, &water) && water > pos.y) {
         PlWaterProc(this);
@@ -592,7 +592,7 @@ static void moveQuickTurn(cPlayer* pl)
         front.x = 0.0f;
         front.y = 0.0f;
         front.z = 1000.0f;
-        PSMTXMultVec(pl->field_0x10, &front, &aim);
+        PSMTXMultVec(pl->mat, &front, &aim);
         CamCtrlShoulderSetSearchFrame(30);
         pl->neck->field_0x14 = 0;
         pl->r_no[2] = 1;
@@ -1314,7 +1314,7 @@ static int landCheck(cPlayer* pl)
     Vec norm;
 
     from.x = pl->pos.x;
-    from.y = pl->getPartsPtr(4)->field_0xa0.y;
+    from.y = pl->getPartsPtr(4)->old_world.y;
     from.z = pl->pos.z;
     if (SatMgr.hitCheck(from, pl->pos, &pl->field_0x510, &norm, 0, 0x80000)) {
         pl->pos.y = pl->field_0x510.y;
