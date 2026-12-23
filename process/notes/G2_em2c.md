@@ -21,17 +21,7 @@ function in one file, copy it to the other and change what differs.
 
 ## State
 
-`em2d`: 126 functions done. Open: `Em2dInit` (parked, 47.4%) and the six at the end that belong to the class itself (`beginEvent`, `endEvent`, the
-destructors, `__tf...`, `__dl__5cUnit`).
-
-`em2c`: 108 functions done. Open:
-- not begun: `Em2cPlAvoid2` (1732 bytes), `Em2cPlAvoid3`, `Em2cPlAvoid4` (560 each, probably twins of each other), `Em2cPlActCamera` (660);
-- parked in `process/parked/em2c/`: `Em2cInit` (same problem as `Em2dInit`), `Em2c_R1_Die_00`, `Em2cDoorShockCk`, `Em2cAimMotionSet`, `Em2cAimMotionSet2`,
-  `Em2cTexBlendSet`;
-- the seven at the end that belong to the class itself.
-
-`Em2cInit` / `Em2dInit`: `EmMgr.cknew<...>`, placement `new` with 7 forms of the pointer and 5 forms of the constructor all give the same 47.4%. Solve it once
-for all enemies with a file of their own.
+`em2d`: complete, with its data. `em2c`: all but `Em2cDoorShockCk` (parked, waits for a decision); its data come with it.
 
 What helped, beyond `process/idioms.md`:
 - Two attacks in one state: `float ang` / `max` are declared in the block of each attack, not once at the top (`R1_08`).

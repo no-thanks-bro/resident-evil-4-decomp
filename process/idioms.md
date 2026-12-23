@@ -205,3 +205,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs]/[code] only registers exchanged, or constants moved out of a loop that the game keeps inside, and a small accessor (bit field, `+ 1`) is used in that stretch -> its return type is
   narrower (`s8`, `s16`) than `int`: the shifts disappear in combine but count for lengths and loops (`cItem::chargeLevel`). `u8` changes nothing.
 - [regs] a variable set to a constant twice (`int i = 0; ... for (i = 0; ...)`) has a priority that is too low: every such set doubles its length in `.lreg` -> `for (; i < n; i++)` (LvUpItemSelect::move)
+- [code] A `switch` with only `case 0:` (`bnez state, end`), and the first call in it sets `a0` anew although it still holds it, ours drops
+  the move: there is a second, empty case, `case 0: ...; case 1: break;` (`Em2c_R1_Die_00`). Its label is gone in the finished code.
+- [order] `lui 0x8000` in front of the `lw` of `pG->room_flag[0]`, ours behind it: `RMF_ON(0)` of `roomdata.h`, not `|=` (`Em2cTexBlendSet`).
+- [flow] `if (p && p->x > 0) A(p) else B` where the game loads `p` a second time at A: three arms written out, B twice,
+  `if (p) { if (p->x <= 0) B else A } else B` (`Em21NeckMove`).

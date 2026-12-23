@@ -1,4 +1,5 @@
 #include "include_asm.h"
+#include "new.h"
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"
@@ -48,122 +49,122 @@
 
 /* The functions of this file in their order; Em2d_R1_1B = the state r_no[1] 0x1B. */
 void Em2dInit(cEm* em);
-void Em2dDamageCk(cEm2d* em);
-void Em2dSetInit(cEm2d* em);
-void Em2d_R0_Init(cEm2d* em);
-void Em2d_R0_Move(cEm2d* em);
-void Em2d_R1_ck_none(cEm2d* em);
-void Em2d_R1_00(cEm2d* em);
-void Em2d_R1_01(cEm2d* em);
-void Em2d_R1_02(cEm2d* em);
-void Em2d_R1_03(cEm2d* em);
-void Em2d_R1_04(cEm2d* em);
-void Em2d_R1_05(cEm2d* em);
-void Em2d_R1_06(cEm2d* em);
-void Em2d_R1_07(cEm2d* em);
-void Em2d_R1_08(cEm2d* em);
-void Em2dPlDie_00(cPlayer* pl);
-void Em2d_R1_09(cEm2d* em);
-void Em2d_R1_ck_0A(cEm2d* em);
-void Em2d_R1_0A(cEm2d* em);
-void Em2d_R1_0B(cEm2d* em);
-void Em2dPlCatch_00(cPlayer* pl);
-void Em2d_R1_0C(cEm2d* em);
-void Em2dPlCatch_01(cPlayer* pl);
-void Em2d_R1_0D(cEm2d* em);
-void Em2dKickBtnSet(cEm2d* em, u32 no);
-void Em2dActKick(cEm* em);
-void Em2dPlKick(cPlayer* pl);
-void Em2d_R1_0E(cEm2d* em);
-void Em2d_R1_0F(cEm2d* em);
-void Em2d_R1_10(cEm2d* em);
-void Em2d_R1_11(cEm2d* em);
-void Em2d_R1_12(cEm2d* em);
-void Em2d_R1_13(cEm2d* em);
-void Em2d_R1_14(cEm2d* em);
-void Em2d_R1_15(cEm2d* em);
-void Em2d_R1_29(cEm2d* em);
-void Em2d_R1_16(cEm2d* em);
-void Em2d_R1_17(cEm2d* em);
-void Em2d_R1_18(cEm2d* em);
-void Em2d_R1_19(cEm2d* em);
-void Em2d_R1_1A(cEm2d* em);
-void Em2d_R1_1B(cEm2d* em);
-void Em2d_R1_1C(cEm2d* em);
-void Em2d_R1_1D(cEm2d* em);
-void Em2d_R1_1E(cEm2d* em);
-void Em2d_R1_1F(cEm2d* em);
-void Em2d_R1_20(cEm2d* em);
-void Em2d_R1_21(cEm2d* em);
-void Em2d_R1_22(cEm2d* em);
-void Em2d_R1_23(cEm2d* em);
-void Em2d_R1_ck_24(cEm2d* em);
-void Em2d_R1_24(cEm2d* em);
-void Em2d_R1_25(cEm2d* em);
-void Em2d_R1_26(cEm2d* em);
-void Em2dPlCatch_02(cPlayer* pl);
-void Em2d_R1_27(cEm2d* em);
-void Em2d_R1_28(cEm2d* em);
-void Em2d_R0_Damage(cEm2d* em);
-void Em2d_R1_Dm_00(cEm2d* em);
-void Em2d_R1_Dm_01(cEm2d* em);
-void Em2d_R1_Dm_02(cEm2d* em);
-void Em2d_R1_Dm_03(cEm2d* em);
-void Em2d_R1_Dm_04(cEm2d* em);
-void Em2d_R1_Dm_05(cEm2d* em);
-void Em2d_R1_Dm_06(cEm2d* em);
-void Em2d_R0_Die(cEm2d* em);
-void Em2d_R1_Die_00(cEm2d* em);
-void Em2d_R1_Die_01(cEm2d* em);
-void Em2d_R1_Die_02(cEm2d* em);
-void Em2d_R1_Die_03(cEm2d* em);
-void Em2d_R1_Die_04(cEm2d* em);
-void Em2d_R1_Die_05(cEm2d* em);
-void Em2dRouteCk(cEm2d* em);
-int Em2dGetDmVal(cEm2d* em);
-int Em2dAtkHitCk(cEm2d* em, u32 type, u32 flag);
-void Em2dScaleMove(cEm2d* em);
-bool Em2dAimedCk(cEm2d* em);
-void Em2dCeilingMove(cEm2d* em);
-bool Em2dWallMove(cEm2d* em, float rate);
-void Em2dFloorMove(cEm2d* em);
-void Em2dWaitMove(cEm2d* em);
-bool Em2dCatchCk(cEm2d* em);
-bool Em2dFlyCatchCk(cEm2d* em);
-bool Em2dLandHitCk(cEm2d* em);
-bool Em2dCatchCamera(cEm2d* em, u32 type, float rate);
-void Em2dDieCamera(cEm2d* em);
-bool Em2dFlyNearCk(cEm2d* em);
-void Em2dDmgSet(cEm2d* em, float rad);
-bool Em2dDmgHitCk(cEm2d* em);
-void Em2dPlHeadBreak();
-void Em2dPlVoiceStop(cPlayer* pl);
-void Em2dAcidSet(cEm2d* em, u32 type);
-float Em2dGetAngle(cEm2d* em, Vec* pos);
-bool Em2dJumpLineCk(cEm2d* em);
-bool Em2dThrowLineCk(cEm2d* em);
-bool Em2dPlDieCk(cEm2d* em);
-void Em2dDoorCk(cEm2d* em);
-void Em2dFootMove(cEm2d* em);
-void Em2dFootEffSet(cEm2d* em);
-void Em2dHandEffSet(cEm2d* em);
-void Em2dBodyEffSet(cEm2d* em);
-bool Em2dFallCk(cEm2d* em);
-bool Em2dSideCk(cEm2d* em);
-bool Em2dBackJumpCk(cEm2d* em);
-bool Em2dRndCk(cEm2d* em);
-bool Em2dFlyCk(cEm2d* em);
-void Em2dEffMove(cEm2d* em);
-bool Em2dScreenCk(cEm2d* em);
-bool Em2dWallCkL(cEm2d* em);
-bool Em2dWallCkR(cEm2d* em);
-void Em2dFlyMove(cEm2d* em);
-bool Em2dAttackCk(cEm2d* em);
-bool Em2dAttackNumCk(cEm2d* em);
+static void Em2dDamageCk(cEm2d* em);
+static void Em2dSetInit(cEm2d* em);
+static void Em2d_R0_Init(cEm2d* em);
+static void Em2d_R0_Move(cEm2d* em);
+static void Em2d_R1_ck_none(cEm2d* em);
+static void Em2d_R1_00(cEm2d* em);
+static void Em2d_R1_01(cEm2d* em);
+static void Em2d_R1_02(cEm2d* em);
+static void Em2d_R1_03(cEm2d* em);
+static void Em2d_R1_04(cEm2d* em);
+static void Em2d_R1_05(cEm2d* em);
+static void Em2d_R1_06(cEm2d* em);
+static void Em2d_R1_07(cEm2d* em);
+static void Em2d_R1_08(cEm2d* em);
+static void Em2dPlDie_00(cPlayer* pl);
+static void Em2d_R1_09(cEm2d* em);
+static void Em2d_R1_ck_0A(cEm2d* em);
+static void Em2d_R1_0A(cEm2d* em);
+static void Em2d_R1_0B(cEm2d* em);
+static void Em2dPlCatch_00(cPlayer* pl);
+static void Em2d_R1_0C(cEm2d* em);
+static void Em2dPlCatch_01(cPlayer* pl);
+static void Em2d_R1_0D(cEm2d* em);
+static void Em2dKickBtnSet(cEm2d* em, u32 no);
+static void Em2dActKick(cEm* em);
+static void Em2dPlKick(cPlayer* pl);
+static void Em2d_R1_0E(cEm2d* em);
+static void Em2d_R1_0F(cEm2d* em);
+static void Em2d_R1_10(cEm2d* em);
+static void Em2d_R1_11(cEm2d* em);
+static void Em2d_R1_12(cEm2d* em);
+static void Em2d_R1_13(cEm2d* em);
+static void Em2d_R1_14(cEm2d* em);
+static void Em2d_R1_15(cEm2d* em);
+static void Em2d_R1_29(cEm2d* em);
+static void Em2d_R1_16(cEm2d* em);
+static void Em2d_R1_17(cEm2d* em);
+static void Em2d_R1_18(cEm2d* em);
+static void Em2d_R1_19(cEm2d* em);
+static void Em2d_R1_1A(cEm2d* em);
+static void Em2d_R1_1B(cEm2d* em);
+static void Em2d_R1_1C(cEm2d* em);
+static void Em2d_R1_1D(cEm2d* em);
+static void Em2d_R1_1E(cEm2d* em);
+static void Em2d_R1_1F(cEm2d* em);
+static void Em2d_R1_20(cEm2d* em);
+static void Em2d_R1_21(cEm2d* em);
+static void Em2d_R1_22(cEm2d* em);
+static void Em2d_R1_23(cEm2d* em);
+static void Em2d_R1_ck_24(cEm2d* em);
+static void Em2d_R1_24(cEm2d* em);
+static void Em2d_R1_25(cEm2d* em);
+static void Em2d_R1_26(cEm2d* em);
+static void Em2dPlCatch_02(cPlayer* pl);
+static void Em2d_R1_27(cEm2d* em);
+static void Em2d_R1_28(cEm2d* em);
+static void Em2d_R0_Damage(cEm2d* em);
+static void Em2d_R1_Dm_00(cEm2d* em);
+static void Em2d_R1_Dm_01(cEm2d* em);
+static void Em2d_R1_Dm_02(cEm2d* em);
+static void Em2d_R1_Dm_03(cEm2d* em);
+static void Em2d_R1_Dm_04(cEm2d* em);
+static void Em2d_R1_Dm_05(cEm2d* em);
+static void Em2d_R1_Dm_06(cEm2d* em);
+static void Em2d_R0_Die(cEm2d* em);
+static void Em2d_R1_Die_00(cEm2d* em);
+static void Em2d_R1_Die_01(cEm2d* em);
+static void Em2d_R1_Die_02(cEm2d* em);
+static void Em2d_R1_Die_03(cEm2d* em);
+static void Em2d_R1_Die_04(cEm2d* em);
+static void Em2d_R1_Die_05(cEm2d* em);
+static void Em2dRouteCk(cEm2d* em);
+static int Em2dGetDmVal(cEm2d* em);
+static int Em2dAtkHitCk(cEm2d* em, u32 type, u32 flag);
+static void Em2dScaleMove(cEm2d* em);
+static bool Em2dAimedCk(cEm2d* em);
+static void Em2dCeilingMove(cEm2d* em);
+static bool Em2dWallMove(cEm2d* em, float rate);
+static void Em2dFloorMove(cEm2d* em);
+static void Em2dWaitMove(cEm2d* em);
+static bool Em2dCatchCk(cEm2d* em);
+static bool Em2dFlyCatchCk(cEm2d* em);
+static bool Em2dLandHitCk(cEm2d* em);
+static bool Em2dCatchCamera(cEm2d* em, u32 type, float rate);
+static void Em2dDieCamera(cEm2d* em);
+static bool Em2dFlyNearCk(cEm2d* em);
+static void Em2dDmgSet(cEm2d* em, float rad);
+static bool Em2dDmgHitCk(cEm2d* em);
+static void Em2dPlHeadBreak();
+static void Em2dPlVoiceStop(cPlayer* pl);
+static void Em2dAcidSet(cEm2d* em, u32 type);
+static float Em2dGetAngle(cEm2d* em, Vec* pos);
+static bool Em2dJumpLineCk(cEm2d* em);
+static bool Em2dThrowLineCk(cEm2d* em);
+static bool Em2dPlDieCk(cEm2d* em);
+static void Em2dDoorCk(cEm2d* em);
+static void Em2dFootMove(cEm2d* em);
+static void Em2dFootEffSet(cEm2d* em);
+static void Em2dHandEffSet(cEm2d* em);
+static void Em2dBodyEffSet(cEm2d* em);
+static bool Em2dFallCk(cEm2d* em);
+static bool Em2dSideCk(cEm2d* em);
+static bool Em2dBackJumpCk(cEm2d* em);
+static bool Em2dRndCk(cEm2d* em);
+static bool Em2dFlyCk(cEm2d* em);
+static void Em2dEffMove(cEm2d* em);
+static bool Em2dScreenCk(cEm2d* em);
+static bool Em2dWallCkL(cEm2d* em);
+static bool Em2dWallCkR(cEm2d* em);
+static void Em2dFlyMove(cEm2d* em);
+static bool Em2dAttackCk(cEm2d* em);
+static bool Em2dAttackNumCk(cEm2d* em);
 float Em2dGetCeiling(cEm* em);
-bool Em2dAreaCk(cEm2d* em);
-void Em2dWingSeMove(cEm2d* em);
-bool Em2dFieldCk(cEm2d* em);
+static bool Em2dAreaCk(cEm2d* em);
+static void Em2dWingSeMove(cEm2d* em);
+static bool Em2dFieldCk(cEm2d* em);
 
 typedef void (*Em2dFunc)(cEm2d* em);
 
@@ -263,9 +264,15 @@ extern "C" void _unresolved()
 {
 }
 
-INCLUDE_ASM(Em2dInit__FP3cEm);
+void Em2dInit(cEm* em)
+{
+    cEm2d* em2d = (cEm2d*)em;
 
-void Em2dDamageCk(cEm2d* em)
+    em = new (em) cEm2d;
+    em2d->motion.state |= 0x00800000;
+}
+
+static void Em2dDamageCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -845,7 +852,7 @@ void cEm2d::move()
     Em2dWingSeMove(em);
 }
 
-void Em2dSetInit(cEm2d* em)
+static void Em2dSetInit(cEm2d* em)
 {
     EM2D_WORK* wk;
     Vec from;
@@ -971,7 +978,7 @@ void Em2dSetInit(cEm2d* em)
     }
 }
 
-void Em2d_R0_Init(cEm2d* em)
+static void Em2d_R0_Init(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     u32 model;
@@ -1054,17 +1061,17 @@ void Em2d_R0_Init(cEm2d* em)
     Em2d_R0_Move(em);
 }
 
-void Em2d_R0_Move(cEm2d* em)
+static void Em2d_R0_Move(cEm2d* em)
 {
     Em2d_R1_tbl[em->r_no[1] * 2](em);
     Em2d_R1_tbl[em->r_no[1] * 2 + 1](em);
 }
 
-void Em2d_R1_ck_none(cEm2d* em)
+static void Em2d_R1_ck_none(cEm2d* em)
 {
 }
 
-void Em2d_R1_00(cEm2d* em)
+static void Em2d_R1_00(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -1112,7 +1119,7 @@ void Em2d_R1_00(cEm2d* em)
     }
 }
 
-void Em2d_R1_01(cEm2d* em)
+static void Em2d_R1_01(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -1193,7 +1200,7 @@ void Em2d_R1_01(cEm2d* em)
     Em2dFallCk(em);
 }
 
-void Em2d_R1_02(cEm2d* em)
+static void Em2d_R1_02(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec from;
@@ -1386,7 +1393,7 @@ void Em2d_R1_02(cEm2d* em)
     }
 }
 
-void Em2d_R1_03(cEm2d* em)
+static void Em2d_R1_03(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -1439,7 +1446,7 @@ void Em2d_R1_03(cEm2d* em)
     Em2dFallCk(em);
 }
 
-void Em2d_R1_04(cEm2d* em)
+static void Em2d_R1_04(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -1545,7 +1552,7 @@ void Em2d_R1_04(cEm2d* em)
     }
 }
 
-void Em2d_R1_05(cEm2d* em)
+static void Em2d_R1_05(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -1591,7 +1598,7 @@ void Em2d_R1_05(cEm2d* em)
     }
 }
 
-void Em2d_R1_06(cEm2d* em)
+static void Em2d_R1_06(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -1675,7 +1682,7 @@ void Em2d_R1_06(cEm2d* em)
     }
 }
 
-void Em2d_R1_07(cEm2d* em)
+static void Em2d_R1_07(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -1740,7 +1747,7 @@ void Em2d_R1_07(cEm2d* em)
     }
 }
 
-void Em2d_R1_08(cEm2d* em)
+static void Em2d_R1_08(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -1811,7 +1818,7 @@ void Em2d_R1_08(cEm2d* em)
     }
 }
 
-void Em2dPlDie_00(cPlayer* pl)
+static void Em2dPlDie_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -1826,7 +1833,7 @@ void Em2dPlDie_00(cPlayer* pl)
     }
 }
 
-void Em2d_R1_09(cEm2d* em)
+static void Em2d_R1_09(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -1847,7 +1854,7 @@ void Em2d_R1_09(cEm2d* em)
     }
 }
 
-void Em2d_R1_ck_0A(cEm2d* em)
+static void Em2d_R1_ck_0A(cEm2d* em)
 {
     if (em->hp <= 0) {
         return;
@@ -1867,7 +1874,7 @@ void Em2d_R1_ck_0A(cEm2d* em)
     }
 }
 
-void Em2d_R1_0A(cEm2d* em)
+static void Em2d_R1_0A(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -1923,7 +1930,7 @@ void Em2d_R1_0A(cEm2d* em)
     }
 }
 
-void Em2d_R1_0B(cEm2d* em)
+static void Em2d_R1_0B(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec speed;
@@ -2075,7 +2082,7 @@ void Em2d_R1_0B(cEm2d* em)
     em->field_0x460 = em->pos;
 }
 
-void Em2dPlCatch_00(cPlayer* pl)
+static void Em2dPlCatch_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -2219,7 +2226,7 @@ void Em2dPlCatch_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2d_R1_0C(cEm2d* em)
+static void Em2d_R1_0C(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -2328,7 +2335,7 @@ void Em2d_R1_0C(cEm2d* em)
     em->field_0x460 = em->pos;
 }
 
-void Em2dPlCatch_01(cPlayer* pl)
+static void Em2dPlCatch_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -2352,7 +2359,7 @@ void Em2dPlCatch_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2d_R1_0D(cEm2d* em)
+static void Em2d_R1_0D(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -2439,7 +2446,7 @@ void Em2d_R1_0D(cEm2d* em)
     }
 }
 
-void Em2dKickBtnSet(cEm2d* em, u32 no)
+static void Em2dKickBtnSet(cEm2d* em, u32 no)
 {
     if (ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) > RAD(90.0f)) {
         return;
@@ -2450,7 +2457,7 @@ void Em2dKickBtnSet(cEm2d* em, u32 no)
     ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em2dActKick, em, 1, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
 }
 
-void Em2dActKick(cEm* em)
+static void Em2dActKick(cEm* em)
 {
     SetPlDamage(em, Em2dPlKick);
     pPL->dmg_info.set(0, 30);
@@ -2464,7 +2471,7 @@ void Em2dActKick(cEm* em)
     GameAddPoint(LVADD_9);
 }
 
-void Em2dPlKick(cPlayer* pl)
+static void Em2dPlKick(cPlayer* pl)
 {
     pl->field_0x480 = pl->field_0x490->field_0x480;
     pl->dmg_info.set(0, 30);
@@ -2504,7 +2511,7 @@ void Em2dPlKick(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2d_R1_0E(cEm2d* em)
+static void Em2d_R1_0E(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -2530,7 +2537,7 @@ void Em2d_R1_0E(cEm2d* em)
     }
 }
 
-void Em2d_R1_0F(cEm2d* em)
+static void Em2d_R1_0F(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -2567,7 +2574,7 @@ void Em2d_R1_0F(cEm2d* em)
     }
 }
 
-void Em2d_R1_10(cEm2d* em)
+static void Em2d_R1_10(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -2638,7 +2645,7 @@ void Em2d_R1_10(cEm2d* em)
     }
 }
 
-void Em2d_R1_11(cEm2d* em)
+static void Em2d_R1_11(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -2708,7 +2715,7 @@ void Em2d_R1_11(cEm2d* em)
     }
 }
 
-void Em2d_R1_12(cEm2d* em)
+static void Em2d_R1_12(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec speed;
@@ -2780,7 +2787,7 @@ void Em2d_R1_12(cEm2d* em)
     }
 }
 
-void Em2d_R1_13(cEm2d* em)
+static void Em2d_R1_13(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec dir;
@@ -2832,7 +2839,7 @@ void Em2d_R1_13(cEm2d* em)
     }
 }
 
-void Em2d_R1_14(cEm2d* em)
+static void Em2d_R1_14(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -2872,7 +2879,7 @@ void Em2d_R1_14(cEm2d* em)
     }
 }
 
-void Em2d_R1_15(cEm2d* em)
+static void Em2d_R1_15(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx rot;
@@ -3030,7 +3037,7 @@ void Em2d_R1_15(cEm2d* em)
     wk->field_0x62c++;
 }
 
-void Em2d_R1_29(cEm2d* em)
+static void Em2d_R1_29(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -3047,7 +3054,7 @@ void Em2d_R1_29(cEm2d* em)
     }
 }
 
-void Em2d_R1_16(cEm2d* em)
+static void Em2d_R1_16(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -3120,7 +3127,7 @@ void Em2d_R1_16(cEm2d* em)
     }
 }
 
-void Em2d_R1_17(cEm2d* em)
+static void Em2d_R1_17(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -3185,7 +3192,7 @@ void Em2d_R1_17(cEm2d* em)
     }
 }
 
-void Em2d_R1_18(cEm2d* em)
+static void Em2d_R1_18(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -3214,7 +3221,7 @@ void Em2d_R1_18(cEm2d* em)
     }
 }
 
-void Em2d_R1_19(cEm2d* em)
+static void Em2d_R1_19(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec dir;
@@ -3384,7 +3391,7 @@ void Em2d_R1_19(cEm2d* em)
     }
 }
 
-void Em2d_R1_1A(cEm2d* em)
+static void Em2d_R1_1A(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -3408,7 +3415,7 @@ void Em2d_R1_1A(cEm2d* em)
     }
 }
 
-void Em2d_R1_1B(cEm2d* em)
+static void Em2d_R1_1B(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -3462,7 +3469,7 @@ void Em2d_R1_1B(cEm2d* em)
     }
 }
 
-void Em2d_R1_1C(cEm2d* em)
+static void Em2d_R1_1C(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -3587,7 +3594,7 @@ void Em2d_R1_1C(cEm2d* em)
     }
 }
 
-void Em2d_R1_1D(cEm2d* em)
+static void Em2d_R1_1D(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -3634,7 +3641,7 @@ void Em2d_R1_1D(cEm2d* em)
     Em2dDoorCk(em);
 }
 
-void Em2d_R1_1E(cEm2d* em)
+static void Em2d_R1_1E(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -3672,7 +3679,7 @@ void Em2d_R1_1E(cEm2d* em)
     }
 }
 
-void Em2d_R1_1F(cEm2d* em)
+static void Em2d_R1_1F(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -3721,7 +3728,7 @@ void Em2d_R1_1F(cEm2d* em)
     }
 }
 
-void Em2d_R1_20(cEm2d* em)
+static void Em2d_R1_20(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec speed;
@@ -3760,7 +3767,7 @@ void Em2d_R1_20(cEm2d* em)
     }
 }
 
-void Em2d_R1_21(cEm2d* em)
+static void Em2d_R1_21(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec speed;
@@ -3794,7 +3801,7 @@ void Em2d_R1_21(cEm2d* em)
     }
 }
 
-void Em2d_R1_22(cEm2d* em)
+static void Em2d_R1_22(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -3830,7 +3837,7 @@ void Em2d_R1_22(cEm2d* em)
     }
 }
 
-void Em2d_R1_23(cEm2d* em)
+static void Em2d_R1_23(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -3878,7 +3885,7 @@ void Em2d_R1_23(cEm2d* em)
     }
 }
 
-void Em2d_R1_ck_24(cEm2d* em)
+static void Em2d_R1_ck_24(cEm2d* em)
 {
     if (em->hp <= 0) {
         return;
@@ -3893,7 +3900,7 @@ void Em2d_R1_ck_24(cEm2d* em)
     }
 }
 
-void Em2d_R1_24(cEm2d* em)
+static void Em2d_R1_24(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -3925,7 +3932,7 @@ void Em2d_R1_24(cEm2d* em)
     }
 }
 
-void Em2d_R1_25(cEm2d* em)
+static void Em2d_R1_25(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -3971,7 +3978,7 @@ void Em2d_R1_25(cEm2d* em)
     }
 }
 
-void Em2d_R1_26(cEm2d* em)
+static void Em2d_R1_26(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec speed;
@@ -4119,7 +4126,7 @@ void Em2d_R1_26(cEm2d* em)
     em->field_0x460 = em->pos;
 }
 
-void Em2dPlCatch_02(cPlayer* pl)
+static void Em2dPlCatch_02(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -4263,7 +4270,7 @@ void Em2dPlCatch_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em2d_R1_27(cEm2d* em)
+static void Em2d_R1_27(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float dis;
@@ -4299,7 +4306,7 @@ void Em2d_R1_27(cEm2d* em)
     }
 }
 
-void Em2d_R1_28(cEm2d* em)
+static void Em2d_R1_28(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec dir;
@@ -4386,7 +4393,7 @@ void Em2d_R1_28(cEm2d* em)
     }
 }
 
-void Em2d_R0_Damage(cEm2d* em)
+static void Em2d_R0_Damage(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -4394,7 +4401,7 @@ void Em2d_R0_Damage(cEm2d* em)
     Em2d_R1_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em2d_R1_Dm_00(cEm2d* em)
+static void Em2d_R1_Dm_00(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     u32 no;
@@ -4467,7 +4474,7 @@ void Em2d_R1_Dm_00(cEm2d* em)
     }
 }
 
-void Em2d_R1_Dm_01(cEm2d* em)
+static void Em2d_R1_Dm_01(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -4510,7 +4517,7 @@ void Em2d_R1_Dm_01(cEm2d* em)
     }
 }
 
-void Em2d_R1_Dm_02(cEm2d* em)
+static void Em2d_R1_Dm_02(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -4537,7 +4544,7 @@ void Em2d_R1_Dm_02(cEm2d* em)
     }
 }
 
-void Em2d_R1_Dm_03(cEm2d* em)
+static void Em2d_R1_Dm_03(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec dir;
@@ -4648,7 +4655,7 @@ void Em2d_R1_Dm_03(cEm2d* em)
     }
 }
 
-void Em2d_R1_Dm_04(cEm2d* em)
+static void Em2d_R1_Dm_04(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec v;
@@ -4719,7 +4726,7 @@ void Em2d_R1_Dm_04(cEm2d* em)
     }
 }
 
-void Em2d_R1_Dm_05(cEm2d* em)
+static void Em2d_R1_Dm_05(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     u32 flag;
@@ -4756,7 +4763,7 @@ void Em2d_R1_Dm_05(cEm2d* em)
     }
 }
 
-void Em2d_R1_Dm_06(cEm2d* em)
+static void Em2d_R1_Dm_06(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec dir;
@@ -4859,7 +4866,7 @@ void Em2d_R1_Dm_06(cEm2d* em)
     }
 }
 
-void Em2d_R0_Die(cEm2d* em)
+static void Em2d_R0_Die(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -4868,7 +4875,7 @@ void Em2d_R0_Die(cEm2d* em)
     Em2d_R1_Die_tbl[em->r_no[1]](em);
 }
 
-void Em2d_R1_Die_00(cEm2d* em)
+static void Em2d_R1_Die_00(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -4922,7 +4929,7 @@ void Em2d_R1_Die_00(cEm2d* em)
     }
 }
 
-void Em2d_R1_Die_01(cEm2d* em)
+static void Em2d_R1_Die_01(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -4950,7 +4957,7 @@ void Em2d_R1_Die_01(cEm2d* em)
     }
 }
 
-void Em2d_R1_Die_02(cEm2d* em)
+static void Em2d_R1_Die_02(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -4982,7 +4989,7 @@ void Em2d_R1_Die_02(cEm2d* em)
     }
 }
 
-void Em2d_R1_Die_03(cEm2d* em)
+static void Em2d_R1_Die_03(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor;
@@ -5040,7 +5047,7 @@ void Em2d_R1_Die_03(cEm2d* em)
     }
 }
 
-void Em2d_R1_Die_04(cEm2d* em)
+static void Em2d_R1_Die_04(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec dir;
@@ -5123,7 +5130,7 @@ void Em2d_R1_Die_04(cEm2d* em)
     }
 }
 
-void Em2d_R1_Die_05(cEm2d* em)
+static void Em2d_R1_Die_05(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec dir;
@@ -5178,7 +5185,7 @@ void Em2d_R1_Die_05(cEm2d* em)
     }
 }
 
-void Em2dRouteCk(cEm2d* em)
+static void Em2dRouteCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec pos;
@@ -5253,7 +5260,7 @@ void Em2dRouteCk(cEm2d* em)
     }
 }
 
-int Em2dGetDmVal(cEm2d* em)
+static int Em2dGetDmVal(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -5282,7 +5289,7 @@ int Em2dGetDmVal(cEm2d* em)
     return damage;
 }
 
-int Em2dAtkHitCk(cEm2d* em, u32 type, u32 no)
+static int Em2dAtkHitCk(cEm2d* em, u32 type, u32 no)
 {
     EM2D_WORK* wk = &em->wk;
     ATK_INFO* atk;
@@ -5343,7 +5350,7 @@ int Em2dAtkHitCk(cEm2d* em, u32 type, u32 no)
     return 0;
 }
 
-void Em2dScaleMove(cEm2d* em)
+static void Em2dScaleMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     cParts* parts;
@@ -5369,7 +5376,7 @@ void Em2dScaleMove(cEm2d* em)
     }
 }
 
-bool Em2dAimedCk(cEm2d* em)
+static bool Em2dAimedCk(cEm2d* em)
 {
     Mtx mat;
     Vec pos;
@@ -5419,7 +5426,7 @@ bool Em2dAimedCk(cEm2d* em)
     return true;
 }
 
-void Em2dCeilingMove(cEm2d* em)
+static void Em2dCeilingMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec norm;
@@ -5454,7 +5461,7 @@ void Em2dCeilingMove(cEm2d* em)
     TransMatrix(em->field_0x10, em->pos);
 }
 
-bool Em2dWallMove(cEm2d* em, float rate)
+static bool Em2dWallMove(cEm2d* em, float rate)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -5571,7 +5578,7 @@ bool Em2dWallMove(cEm2d* em, float rate)
     return false;
 }
 
-void Em2dFloorMove(cEm2d* em)
+static void Em2dFloorMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec up;
@@ -5605,7 +5612,7 @@ void Em2dFloorMove(cEm2d* em)
     TransMatrix(em->field_0x10, em->pos);
 }
 
-void Em2dWaitMove(cEm2d* em)
+static void Em2dWaitMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -5753,7 +5760,7 @@ void Em2dWaitMove(cEm2d* em)
     }
 }
 
-bool Em2dCatchCk(cEm2d* em)
+static bool Em2dCatchCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -5797,7 +5804,7 @@ bool Em2dCatchCk(cEm2d* em)
     return true;
 }
 
-bool Em2dFlyCatchCk(cEm2d* em)
+static bool Em2dFlyCatchCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Mtx mat;
@@ -5838,7 +5845,7 @@ bool Em2dFlyCatchCk(cEm2d* em)
     return true;
 }
 
-bool Em2dLandHitCk(cEm2d* em)
+static bool Em2dLandHitCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -5871,7 +5878,7 @@ bool Em2dLandHitCk(cEm2d* em)
 }
 
 /* Films how it holds the player; false = there is a wall between, another side is needed. */
-bool Em2dCatchCamera(cEm2d* em, u32 type, float rate)
+static bool Em2dCatchCamera(cEm2d* em, u32 type, float rate)
 {
     EM2D_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -5972,7 +5979,7 @@ bool Em2dCatchCamera(cEm2d* em, u32 type, float rate)
     return !wall;
 }
 
-void Em2dDieCamera(cEm2d* em)
+static void Em2dDieCamera(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     CAMERA* cam = &pG->camera;
@@ -5995,7 +6002,7 @@ void Em2dDieCamera(cEm2d* em)
     CamCtrl.SetExtraCamera(&wk->camera);
 }
 
-bool Em2dFlyNearCk(cEm2d* em)
+static bool Em2dFlyNearCk(cEm2d* em)
 {
     u32 num = 0;
 
@@ -6032,12 +6039,12 @@ bool Em2dFlyNearCk(cEm2d* em)
     return false;
 }
 
-void Em2dDmgSet(cEm2d* em, float rad)
+static void Em2dDmgSet(cEm2d* em, float rad)
 {
     DmgMgr.set((DMG_TYPE)3, 2, &em->pos, 1500.0f, rad);
 }
 
-bool Em2dDmgHitCk(cEm2d* em)
+static bool Em2dDmgHitCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec center;
@@ -6070,7 +6077,7 @@ bool Em2dDmgHitCk(cEm2d* em)
     return true;
 }
 
-void Em2dPlHeadBreak()
+static void Em2dPlHeadBreak()
 {
     Vec pos;
     Vec speed;
@@ -6114,7 +6121,7 @@ void Em2dPlHeadBreak()
     EstSet(obj, 0xFFFFFFFF, NULL, NULL, 0x25, 0x2E, 0, 0, obj, NULL);
 }
 
-void Em2dPlVoiceStop(cPlayer* pl)
+static void Em2dPlVoiceStop(cPlayer* pl)
 {
     if (isEffJpn()) {
         return;
@@ -6122,7 +6129,7 @@ void Em2dPlVoiceStop(cPlayer* pl)
     pPL->setHead((u32)EmMotion(pl, 109), (u32)EmMotion(pl, 110));
 }
 
-void Em2dAcidSet(cEm2d* em, u32 type)
+static void Em2dAcidSet(cEm2d* em, u32 type)
 {
     EM2D_WORK* wk = &em->wk;
     cObj* obj;
@@ -6150,7 +6157,7 @@ void Em2dAcidSet(cEm2d* em, u32 type)
     SetObj08Se(obj, 8, 0x18);
 }
 
-float Em2dGetAngle(cEm2d* em, Vec* pos)
+static float Em2dGetAngle(cEm2d* em, Vec* pos)
 {
     Mtx mat;
     Vec v;
@@ -6160,7 +6167,7 @@ float Em2dGetAngle(cEm2d* em, Vec* pos)
     return Vu0Atan2f(v.x, v.z);
 }
 
-bool Em2dJumpLineCk(cEm2d* em)
+static bool Em2dJumpLineCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec from;
@@ -6219,7 +6226,7 @@ bool Em2dJumpLineCk(cEm2d* em)
     return false;
 }
 
-bool Em2dThrowLineCk(cEm2d* em)
+static bool Em2dThrowLineCk(cEm2d* em)
 {
     Vec from;
     Vec to;
@@ -6249,7 +6256,7 @@ bool Em2dThrowLineCk(cEm2d* em)
     return true;
 }
 
-bool Em2dPlDieCk(cEm2d* em)
+static bool Em2dPlDieCk(cEm2d* em)
 {
     if (pPL->r_no[0] != 0) {
         return false;
@@ -6257,7 +6264,7 @@ bool Em2dPlDieCk(cEm2d* em)
     return pPL->r_no[1] == 3;
 }
 
-void Em2dDoorCk(cEm2d* em)
+static void Em2dDoorCk(cEm2d* em)
 {
     EM2D_WORK* wk0 = &em->wk;
     Vec pos;
@@ -6324,7 +6331,7 @@ void Em2dDoorCk(cEm2d* em)
     }
 }
 
-void Em2dFootMove(cEm2d* em)
+static void Em2dFootMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     cParts* parts;
@@ -6392,7 +6399,7 @@ void Em2dFootMove(cEm2d* em)
     }
 }
 
-void Em2dFootEffSet(cEm2d* em)
+static void Em2dFootEffSet(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     cParts* parts = em->getPartsPtr(0);
@@ -6420,7 +6427,7 @@ void Em2dFootEffSet(cEm2d* em)
     SndCall(8, 4, &em->pos, em->id, 0, em);
 }
 
-void Em2dHandEffSet(cEm2d* em)
+static void Em2dHandEffSet(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     cParts* parts = em->getPartsPtr(0);
@@ -6438,7 +6445,7 @@ void Em2dHandEffSet(cEm2d* em)
     SndCall(8, 5, &parts->world, em->id, 0, em);
 }
 
-void Em2dBodyEffSet(cEm2d* em)
+static void Em2dBodyEffSet(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     cParts* parts = em->getPartsPtr(0);
@@ -6456,7 +6463,7 @@ void Em2dBodyEffSet(cEm2d* em)
     SndCall(8, 7, &parts->world, em->id, 0, em);
 }
 
-bool Em2dFallCk(cEm2d* em)
+static bool Em2dFallCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float floor = SatMgr.getFloor(&em->pos, NULL, 600.0f, 100000.0f, 0);
@@ -6474,7 +6481,7 @@ bool Em2dFallCk(cEm2d* em)
     return true;
 }
 
-bool Em2dSideCk(cEm2d* em)
+static bool Em2dSideCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec from;
@@ -6503,7 +6510,7 @@ bool Em2dSideCk(cEm2d* em)
     return true;
 }
 
-bool Em2dBackJumpCk(cEm2d* em)
+static bool Em2dBackJumpCk(cEm2d* em)
 {
     Vec from;
     Vec to;
@@ -6531,7 +6538,7 @@ bool Em2dBackJumpCk(cEm2d* em)
     return true;
 }
 
-bool Em2dRndCk(cEm2d* em)
+static bool Em2dRndCk(cEm2d* em)
 {
     if (Rnd() & 3) {
         return false;
@@ -6546,7 +6553,7 @@ bool Em2dRndCk(cEm2d* em)
     return true;
 }
 
-bool Em2dFlyCk(cEm2d* em)
+static bool Em2dFlyCk(cEm2d* em)
 {
     if (Rnd() & 3) {
         return false;
@@ -6584,7 +6591,7 @@ int cEm2d::ckFindPL()
     return false;
 }
 
-void Em2dEffMove(cEm2d* em)
+static void Em2dEffMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     u8 type;
@@ -6630,7 +6637,7 @@ void Em2dEffMove(cEm2d* em)
     }
 }
 
-bool Em2dScreenCk(cEm2d* em)
+static bool Em2dScreenCk(cEm2d* em)
 {
     Vec scr;
 
@@ -6647,7 +6654,7 @@ bool Em2dScreenCk(cEm2d* em)
     return false;
 }
 
-bool Em2dWallCkL(cEm2d* em)
+static bool Em2dWallCkL(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec norm;
@@ -6680,7 +6687,7 @@ bool Em2dWallCkL(cEm2d* em)
     return true;
 }
 
-bool Em2dWallCkR(cEm2d* em)
+static bool Em2dWallCkR(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     Vec norm;
@@ -6716,7 +6723,7 @@ bool Em2dWallCkR(cEm2d* em)
     return true;
 }
 
-void Em2dFlyMove(cEm2d* em)
+static void Em2dFlyMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
     float dis;
@@ -6812,7 +6819,7 @@ void Em2dFlyMove(cEm2d* em)
     }
 }
 
-bool Em2dAttackCk(cEm2d* em)
+static bool Em2dAttackCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -6858,7 +6865,7 @@ bool Em2dAttackCk(cEm2d* em)
     return false;
 }
 
-bool Em2dAttackNumCk(cEm2d* em)
+static bool Em2dAttackNumCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -6971,7 +6978,7 @@ float Em2dGetCeiling(cEm* em)
     return to.y;
 }
 
-bool Em2dAreaCk(cEm2d* em)
+static bool Em2dAreaCk(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -6997,7 +7004,7 @@ bool Em2dAreaCk(cEm2d* em)
     return false;
 }
 
-void Em2dWingSeMove(cEm2d* em)
+static void Em2dWingSeMove(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
@@ -7047,7 +7054,7 @@ void Em2dWingSeMove(cEm2d* em)
     }
 }
 
-bool Em2dFieldCk(cEm2d* em)
+static bool Em2dFieldCk(cEm2d* em)
 {
     if (pG->emi == NULL) {
         return false;
@@ -7065,18 +7072,3 @@ bool Em2dFieldCk(cEm2d* em)
     }
     return false;
 }
-
-/* inline functions */
-INCLUDE_ASM(beginEvent__5cUnitUi);
-
-INCLUDE_ASM(endEvent__5cUnitUi);
-
-INCLUDE_ASM(_$_5cEm2d);
-
-INCLUDE_ASM(__tf5cEm2d);
-
-INCLUDE_ASM(__tf5cUnit);
-
-INCLUDE_ASM(_$_5cUnit);
-
-INCLUDE_ASM(__dl__5cUnitPvUi);

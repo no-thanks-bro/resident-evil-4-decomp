@@ -44,7 +44,7 @@ static void Em21PlHelp(cPlayer* pl);
 static void Em21PlHelpCamera(cPlayer* pl);
 static void Em21RouteCk(cEm21* em);
 static void Em21LeanMove(cEm21* em, float ang);
-void Em21NeckMove(cEm21* em);
+static void Em21NeckMove(cEm21* em);
 static bool Em21EscapeCk(cEm21* em);
 static void Em21YarareSet(cEm21* em);
 void Em21EscapeCall(cEm21* em);
@@ -1010,7 +1010,73 @@ static void Em21LeanMove(cEm21* em, float ang)
     TransMatrix(em->field_0x10, em->pos);
 }
 
-INCLUDE_ASM(Em21NeckMove__FP5cEm21);
+/* Turns its head to the giant or the player. */
+static void Em21NeckMove(cEm21* em)
+{
+    EM21_WORK* wk = &em->wk;
+    cParts* target_parts;
+    cParts* parts;
+    Mtx mat;
+    Vec d;
+    float ang;
+
+    if (wk->giant) {
+        if (wk->giant->hp <= 0) {
+            target_parts = pPL->getPartsPtr(4);
+        } else {
+            target_parts = wk->giant->getPartsPtr(0);
+        }
+    } else {
+        target_parts = pPL->getPartsPtr(4);
+    }
+    parts = em->getPartsPtr(4);
+    if (wk->flag & 2) {
+        ang = Muku(&em->pos, &parts->world, em->ang.y, RAD(60.0f));
+        wk->neck_ang_y += Muku2(wk->neck_ang_y, ang, RAD(5.625f));
+        PSVECSubtract(&target_parts->world, &parts->world, &d);
+        ang = -Vu0Atan2f(d.y, SQRTF(d.x * d.x + d.z * d.z));
+        if (ang > RAD(45.0f)) {
+            ang = RAD(45.0f);
+        }
+        if (ang < -RAD(45.0f)) {
+            ang = -RAD(45.0f);
+        }
+        wk->neck_ang_x += Muku2(wk->neck_ang_x, ang, RAD(5.625f));
+    } else {
+        wk->neck_ang_x *= 0.9f;
+        wk->neck_ang_y *= 0.9f;
+    }
+    ang = wk->neck_ang_y * (1.0f / 3.0f);
+    parts = em->getPartsPtr(3);
+    parts->field_0x114 |= 0x40000000;
+    parts->field_0x1b0.x = 0.0f;
+    parts->field_0x1b0.y = ang;
+    parts->field_0x1b0.z = 0.0f;
+    parts = em->getPartsPtr(4);
+    parts->field_0x114 |= 0x40000000;
+    parts->field_0x1b0.x = 0.0f;
+    parts->field_0x1b0.y = ang;
+    parts->field_0x1b0.z = 0.0f;
+    parts = em->getPartsPtr(5);
+    parts->field_0x114 |= 0x40000000;
+    parts->field_0x1b0.x = 0.0f;
+    parts->field_0x1b0.y = ang;
+    parts->field_0x1b0.z = 0.0f;
+    ang = ABSF(wk->neck_ang_x);
+    if (ang < 0.01f) {
+        return;
+    }
+    ang = wk->neck_ang_x * (1.0f / 3.0f);
+    parts = em->getPartsPtr(3);
+    PSMTXRotRad(mat, 'x', ang);
+    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    parts = em->getPartsPtr(4);
+    PSMTXRotRad(mat, 'x', ang);
+    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+    parts = em->getPartsPtr(5);
+    PSMTXRotRad(mat, 'x', ang);
+    PSMTXConcat(parts->field_0x50, mat, parts->field_0x50);
+}
 
 /* Does something frighten it: the player close to it, a shot or a noise? */
 static bool Em21EscapeCk(cEm21* em)
@@ -1060,6 +1126,7 @@ static void Em21YarareSet(cEm21* em)
     YarareAdd(em, &wk->yarare[4], 0.0f, -400.0f, 0.0f, 150.0f, 200.0f, 24, 1);
 }
 
+/* The other dogs near it run away too. */
 INCLUDE_ASM(Em21EscapeCall__FP5cEm21);
 
 /* A place some steps in front of it, not behind a wall. */

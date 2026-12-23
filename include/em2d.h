@@ -102,7 +102,6 @@ class cEm2d : public cEm {
 public:
     EM2D_WORK wk;                     /* 0x4D0 */
 
-    virtual ~cEm2d();
     virtual void move();
     virtual int ckFindPL();
     virtual int ckReset();

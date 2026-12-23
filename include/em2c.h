@@ -113,7 +113,6 @@ class cEm2c : public cEm {
 public:
     EM2C_WORK wk;                     /* 0x4D0 */
 
-    virtual ~cEm2c();
     virtual void move();
 };
 
