@@ -66,8 +66,10 @@ inline void AddWords(u64*& p, u32 x, u32 y, u32 z, u32 w)
         : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "memory");
 }
 
-/* Texture coordinates and their register number: two words, copied from where the numbers lie, and a doubleword. */
-inline void AddST(u128*& p, f32 s, f32 t)
+/* Texture coordinates and their register number: two words, copied from where the numbers lie, and a doubleword.
+   T is f32, or a reference for numbers that have their place already. */
+template <class T>
+inline void AddST(u128*& p, T s, T t)
 {
     asm("lw $8, 0(%3)\n"
         "lw $9, 0(%4)\n"
@@ -101,6 +103,13 @@ inline void AppendQuad(OTW* otw, u64 lo, u32 z, u32 w)
 {
     u128* p = otw->vif1_ptr;
     PutQuad(p, lo, z, w);
+    otw->vif1_ptr = p;
+}
+
+inline void AppendST(OTW* otw, f32 s, f32 t)
+{
+    u128* p = otw->vif1_ptr;
+    AddST<const f32&>(p, s, t);
     otw->vif1_ptr = p;
 }
 

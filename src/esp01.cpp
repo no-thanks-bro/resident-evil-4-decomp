@@ -11,6 +11,7 @@
 #include "ps2mtx.h"
 #include "ps2otw.h"
 #include "vu0math.h"
+#include "vu0packet.h"
 
 #define TRACE_MAX 48
 #define POINT_MAX 16
@@ -191,7 +192,182 @@ static void Esp01_Draw(cEsp* esp)
     }
 }
 
-INCLUDE_ASM(EspStrip_draw_poly__FP4cEspiP6tagVecUcUiPA3_A3_fG8_GXColorUs);
+inline void AppendGifTag(OTW* otw, u32 num, u32 eop, u64 regs)
+{
+    AppendQuad(otw, SCE_GIF_SET_TAG(num, eop, 0, 0, 0, 1), regs);
+}
+
+/* Draws what is left of a square that lies partly beside the screen. */
+inline int TransScissor(cEsp* esp, tagVec* poly, tagVec* uv, Mtx* view, _GXColor& color, u16 tex)
+{
+    int num = EspCalcVertexScissor(poly, uv, view, 4);
+
+    if (num >= 3) {
+        EspTransFan(esp, num, color, tex);
+        return 1;
+    }
+    return 0;
+}
+
+/* One of the num pieces of a strip; the picture lies along the strip, with turn across it. */
+int EspStrip_draw_poly(cEsp* esp, int no, tagVec* poly, u8 num, u32 turn, Mtx* view, _GXColor color, u16 tex)
+{
+    Vec uv[4];
+    int scr[4][4];
+    float s, t, w, h;
+
+    if (turn) {
+        if (esp->flag & 4) {
+            w = 1.0f / num;
+            h = 1.0f;
+            s = 1.0f - w * no;
+            t = 0.0f;
+        } else {
+            w = 1.0f / num;
+            h = 1.0f;
+            s = w * no;
+            t = 0.0f;
+        }
+    } else {
+        if (esp->flag & 4) {
+            w = 1.0f;
+            h = 1.0f / num;
+            s = 0.0f;
+            t = 1.0f - h * no;
+        } else {
+            w = 1.0f;
+            h = 1.0f / num;
+            s = 0.0f;
+            t = h * no;
+        }
+    }
+    if (turn) {
+        if (esp->flag & 2) {
+            if (esp->flag & 4) {
+                uv[0].x = s + w;
+                uv[0].y = t;
+                uv[1].x = s + w;
+                uv[1].y = t + h;
+                uv[2].x = s;
+                uv[2].y = t + h;
+                uv[3].x = s;
+                uv[3].y = t;
+            } else {
+                uv[0].x = s + w;
+                uv[0].y = t + h;
+                uv[1].x = s + w;
+                uv[1].y = t;
+                uv[2].x = s;
+                uv[2].y = t;
+                uv[3].x = s;
+                uv[3].y = t + h;
+            }
+        } else {
+            if (esp->flag & 4) {
+                uv[0].x = s;
+                uv[0].y = t + h;
+                uv[1].x = s;
+                uv[1].y = t;
+                uv[2].x = (s16)(s + w);
+                uv[2].y = t;
+                uv[3].x = s + w;
+                uv[3].y = t + h;
+            } else {
+                uv[0].x = s;
+                uv[0].y = t;
+                uv[1].x = s;
+                uv[1].y = t + h;
+                uv[2].x = s + w;
+                uv[2].y = t + h;
+                uv[3].x = s + w;
+                uv[3].y = t;
+            }
+        }
+    } else {
+        if (esp->flag & 2) {
+            if (esp->flag & 4) {
+                uv[0].x = s + w;
+                uv[0].y = t + h;
+                uv[1].x = s;
+                uv[1].y = t + h;
+                uv[2].x = s;
+                uv[2].y = t;
+                uv[3].x = s + w;
+                uv[3].y = t;
+            } else {
+                uv[0].x = s + w;
+                uv[0].y = t;
+                uv[1].x = s;
+                uv[1].y = t;
+                uv[2].x = s;
+                uv[2].y = t + h;
+                uv[3].x = s + w;
+                uv[3].y = t + h;
+            }
+        } else {
+            if (esp->flag & 4) {
+                uv[0].x = s;
+                uv[0].y = t + h;
+                uv[1].x = s + w;
+                uv[1].y = t + h;
+                uv[2].x = s + w;
+                uv[2].y = t;
+                uv[3].x = s;
+                uv[3].y = t;
+            } else {
+                uv[0].x = s;
+                uv[0].y = t;
+                uv[1].x = s + w;
+                uv[1].y = t;
+                uv[2].x = s + w;
+                uv[2].y = t + h;
+                uv[3].x = s;
+                uv[3].y = t + h;
+            }
+        }
+    }
+
+    if (!EspCalcVertex2D(scr, poly, view, 4)) {
+        if (esp->id == 1 && (esp->flag2 & 0x40) && view) {
+            uv[0].z = uv[1].z = uv[2].z = uv[3].z = 0.0f;
+            uv[0].w = uv[1].w = uv[2].w = uv[3].w = 1.0f;
+            return TransScissor(esp, poly, uv, view, color, tex);
+        }
+        return 0;
+    }
+
+    u32 nop = 0;
+    AppendQuad(&esp->otw, DMA_CNT(14), nop, VIF_DIRECT(14));
+    AppendGifTag(&esp->otw, 13, 1, 0xE);
+    AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    u64 prim = SCE_GS_PRIM;
+    u64 rgbaq = SCE_GS_RGBAQ;
+    u64 xyz3 = SCE_GS_XYZ3;
+    AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), prim);
+    AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, 0x3F800000), rgbaq);
+    AppendQuad(&esp->otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_1);
+    if (tex & 1) {
+        AppendST(&esp->otw, uv[0].y, uv[0].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), xyz3);
+        AppendST(&esp->otw, uv[1].y, uv[1].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), xyz3);
+        AppendST(&esp->otw, uv[3].y, uv[3].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+        AppendST(&esp->otw, uv[2].y, uv[2].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+    } else {
+        AppendST(&esp->otw, uv[0].x, uv[0].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), xyz3);
+        AppendST(&esp->otw, uv[1].x, uv[1].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), xyz3);
+        AppendST(&esp->otw, uv[3].x, uv[3].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+        AppendST(&esp->otw, uv[2].x, uv[2].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+    }
+    return 1;
+}
 
 int cEsp01::SetFreeWork(cEspSeqTbl* tbl, u32*)
 {

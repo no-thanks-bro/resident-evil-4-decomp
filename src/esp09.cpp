@@ -20,9 +20,9 @@
 
 static void reset_trace(cEsp*);
 static void draw_screen_line(cEsp*, u8, u8, u8, u8);
-void draw_line(cEsp*, u8, u8, u8, u8);
+static void draw_line(cEsp*, u8, u8, u8, u8);
 static void draw_strip(cEsp*, u8, u8, u8, u8);
-int draw_strip_poly(cEsp*, int, tagVec*, u8, u8, u8, u8*, Mtx*);
+static int draw_strip_poly(cEsp*, int, tagVec*, u8, u8, u8, u8*, Mtx*);
 
 inline void AppendGifTag(OTW* otw, u32 num, u32 eop, u64 regs)
 {
@@ -187,7 +187,44 @@ static void draw_screen_line(cEsp* esp, u8 r, u8 g, u8 b, u8 a)
 }
 
 /* Places in the world: the same. */
-INCLUDE_ASM(draw_line__FP4cEspUcUcUcUc);
+static void draw_line(cEsp* esp, u8 r, u8 g, u8 b, u8 a)
+{
+    ESP09_WORK* wk = &((cEsp09*)esp)->work;
+    Vec v;
+    int scr[1][4];
+    s8 last = wk->num - 1;
+    int num = wk->num * 2;
+    u8 step = (u8)(esp->a / last) >> 1;
+    int no = wk->no;
+    int i;
+    u64 adr = 0;
+
+    CameraCurrentProjection();
+    esp->otw.Open();
+    u32 nop = 0;
+    AppendQuad(&esp->otw, DMA_CNT(0), nop, VIF_FLUSH);
+    AppendQuad(&esp->otw, DMA_TAG(num + 5, 1) | adr, nop, VIF_DIRECT(num + 5));
+    AppendGifTag(&esp->otw, num + 4, 1, 0xE);
+    AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    AppendQuad(&esp->otw, SCE_GS_SET_PRIM(2, 1, 0, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
+    AppendQuad(&esp->otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_1);
+    for (i = 0; i < wk->num; i++) {
+        v = wk->trace[no];
+        v.w = 1.0f;
+        if (!EspCalcVertex2D(scr, &v, &pG->camera.view, 1)) {
+            return;
+        }
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(r, g, b, a, 0x3F800000), SCE_GS_RGBAQ);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ2);
+        a -= step;
+        no--;
+        if (no < 0) {
+            no = last;
+        }
+    }
+    esp->otw.Close();
+}
 
 /* A strip with a picture on it. */
 static void draw_strip(cEsp* esp, u8 r, u8 g, u8 b, u8 a)
@@ -265,7 +302,44 @@ static void draw_strip(cEsp* esp, u8 r, u8 g, u8 b, u8 a)
     }
 }
 
-INCLUDE_ASM(draw_strip_poly__FP4cEspiP6tagVecUcUcUcPUcPA3_A3_f);
+/* One piece of the strip; the second half has the next alpha value. */
+static int draw_strip_poly(cEsp* esp, int no, tagVec* poly, u8 r, u8 g, u8 b, u8* a, Mtx* view)
+{
+    ESP09_WORK* wk = &((cEsp09*)esp)->work;
+    int scr[4][4];
+    u8 step = (u8)(esp->a / (wk->num - 1)) >> 1;
+
+    if (!EspCalcVertex2D(scr, poly, view, 4)) {
+        return 0;
+    }
+
+    float size = 1.0f / wk->num;
+    float t0 = size * no + 0.0f;
+    u32 nop = 0;
+
+    AppendQuad(&esp->otw, DMA_CNT(17), nop, VIF_DIRECT(17));
+    AppendQuad(&esp->otw, SCE_GIF_SET_TAG(16, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    u64 prim = SCE_GS_PRIM;
+    u64 rgbaq = SCE_GS_RGBAQ;
+    AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), prim);
+    AppendQuad(&esp->otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_1);
+    AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(r, g, b, *a, 0x3F800000), rgbaq);
+    AppendST(&esp->otw, 0.0f, t0);
+    AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ3);
+    AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(r, g, b, *a, 0x3F800000), rgbaq);
+    AppendST(&esp->otw, 1.0f, t0);
+    AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), SCE_GS_XYZ3);
+    *a -= step;
+    AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(r, g, b, *a, 0x3F800000), rgbaq);
+    AppendST(&esp->otw, 0.0f, t0 + size);
+    AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+    AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(r, g, b, *a, 0x3F800000), rgbaq);
+    AppendST(&esp->otw, 1.0f, t0 + size);
+    AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+    return 1;
+}
 
 /* Finds out if something of the room stands between the camera and the place. */
 void Esp09_HideCheck(cEsp* esp, tagVec* world, tagVec* scr)
