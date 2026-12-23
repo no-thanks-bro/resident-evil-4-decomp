@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "vec.h"
+#include "gx.h"
 #include "esp_array.h"
 
 struct TEXHeader;
@@ -10,23 +11,29 @@ class Cloth;
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP4E_WORK {
+    Cloth* cloth;      /* 0x00 */
+    TEXHeader* tex;    /* 0x04 */
+    _GXTlutObj tlut;   /* 0x08 */
+    float ang_y;       /* 0x14: of the wave, down */
+    float ang_x;       /* 0x18: and across */
+    s8 speed_y;        /* 0x1C */
+    s8 speed_x;        /* 0x1D */
+    s8 wave_y;         /* 0x1E: height of the wave */
+    s8 wave_x;         /* 0x1F */
+    float num_y;       /* 0x20: angle from the first to the last point */
+    float num_x;       /* 0x24 */
+    float push;        /* 0x28 */
+    float gust_ang;    /* 0x2C */
+    float gust_speed;  /* 0x30 */
+    float gust;        /* 0x34 */
+    float wave_rand;   /* 0x38 */
+};
+
+/* A flag or a curtain that moves in the wind. */
 class cEsp4e : public cEsp {
 public:
-    Cloth* field_0x150;              /* 0x150 */
-    TEXHeader* field_0x154;          /* 0x154 */
-    u8 field_0x158[0xc];             /* 0x158 */
-    float field_0x164;               /* 0x164 ? */
-    float field_0x168;               /* 0x168 ? */
-    s8 field_0x16c;                  /* 0x16C */
-    s8 field_0x16d;                  /* 0x16D */
-    s8 field_0x16e;                  /* 0x16E */
-    s8 field_0x16f;                  /* 0x16F */
-    float field_0x170;               /* 0x170 */
-    float field_0x174;               /* 0x174 */
-    float field_0x178;               /* 0x178 */
-    float field_0x17c;               /* 0x17C ? */
-    Vec field_0x180;                 /* 0x180 ? */
-    /* size 0x190 or more */
+    ESP4E_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

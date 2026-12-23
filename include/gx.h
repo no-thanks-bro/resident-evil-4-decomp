@@ -52,6 +52,7 @@ struct _GXTexObj {
 };
 
 struct _GXTlutObj {
+    u32 dummy[3];
 };
 
 #endif

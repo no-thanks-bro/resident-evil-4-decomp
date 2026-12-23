@@ -123,3 +123,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `addiu v1,zero,-0x11` before the `lw` of a `u32` flag word where `&= ~0x10` gives `lw` and `lui/ori`: the flag is cleared with `Flg_off(&word, no)` (Rocket_down00).
 - [regs/flow] The constant of a compare in `$v0` where the original has `$v1` (and one `sb $v0` less, not joined): the two statements in front of the `if` stand in the other order; the first allocation still sees them (cEsp03::SetFreeWork).
 - [order] `sh` of a flag word in the middle and `swc1` in the slot of `jr $ra`: early `return 0;` first, then the float member, then the flags, `return 1;` (cEsp03::SetFreeWork).
+- [code] `lwc1` of a work member again behind the store of its neighbour, where ours keeps the value: the pointer is declared `WORK* wk = NULL;` and set to `&work` below; then the compiler no longer knows that it is not the stack (cEsp4e::move).
+- [code] A float constant of a loop is moved in front of it (`$f20` and up, saved): it stands in a variable at the top of the body, `float ofs_x = 1792.0f;` (esp09).
+- [code] `ori $v0,$zero,0x8000; or` in a GIF tag where ours has `ori ..., 0x8000`: the tag is made in an inline function with `eop` as a parameter (esp09).

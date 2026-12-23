@@ -1,13 +1,17 @@
 #include "esp42.h"
-#include "include_asm.h"
+#include "light.h"
+#include "new.h"
 
-INCLUDE_ASM(Esp42_Create__Fv);
+cEsp* Esp42_Create()
+{
+    return new cEsp42;
+}
 
-INCLUDE_ASM(move__6cEsp42);
+void cEsp42::move()
+{
+}
 
-INCLUDE_ASM(SetFreeWork__6cEsp42P10cEspSeqTblPUi);
-
-/* inline functions */
-INCLUDE_ASM(_$_6cEsp42);
-
-INCLUDE_ASM(__tf6cEsp42);
+int cEsp42::SetFreeWork(cEspSeqTbl*, u32*)
+{
+    return 0;
+}

@@ -186,6 +186,11 @@ main,0x283ef0,Esp01_Draw__FP4cEsp
 main,0x457740,Esp01_trace
 main,0x457a40,Esp01_time
 main,0x2861c0,hit_check__FP6cEsp03
+main,0x28a760,reset_trace__FP4cEsp
+main,0x28ac18,draw_screen_line__FP4cEspUcUcUcUc
+main,0x28aff0,draw_line__FP4cEspUcUcUcUc
+main,0x28b328,draw_strip__FP4cEspUcUcUcUc
+main,0x28b778,draw_strip_poly__FP4cEspiP6tagVecUcUcUcPUcPA3_A3_f
 main,0x286370,init__FP6cEsp04
 main,0x2863a0,scroll__FP6cEsp04
 main,0x291540,draw_laser__FP6tagVecT0PA3_fUifP4cEsp
