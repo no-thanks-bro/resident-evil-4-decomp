@@ -1,9 +1,11 @@
-/* 67.68% [flow], 297 instructions, the game 296. First full draft, no variants tried. */
+/* 96.96% [flow]. All is equal but the second "corner = NULL" near the end: the game loads pSceAtSys again there (so its label has a second jump to it, or a label stands inside the second test), ours keeps the register and joins the two stores. With the two tests in an inline function that returns 1 or 0 the load is right (97.99%), but the result stays as a test. Tried: else if, goto, do while, local corner, ? :. Also: lui pPL one place too early (r * r). */
 /* The camera looks around the corner where the player stands */
-static void cornerMove()
+void cornerMove()
 {
     SCE_AT_DATA_CORNER* found = NULL;
     float min = 100000000.0f;
+    float dist;
+    float ang;
     SCE_AT_DATA* at = sceAtSetOtStart();
 
     while ((at = sceAtGetOtAddr(at)) != NULL) {
@@ -15,8 +17,6 @@ static void cornerMove()
         }
         SCE_AT_DATA_CORNER* corner = &at->corner;
         float r;
-        float dist;
-        float ang;
         if (pSceAtSys->corner == corner) {
             r = pSceAtSys->corner->r + pSceAtSys->corner->r_add;
         } else {
@@ -30,8 +30,8 @@ static void cornerMove()
         if (!(dist < min)) {
             continue;
         }
-        ang = pPL->pos.y - corner->pos.y;
-        if (ang * ang > 250000.0f) {
+        float y = pPL->pos.y - corner->pos.y;
+        if (y * y > 250000.0f) {
             continue;
         }
         switch (corner->type) {
@@ -70,13 +70,20 @@ static void cornerMove()
         return;
     }
     switch (PlCornerCheck()) {
+    case 2:
+        pSceAtSys->corner = &pl_corner;
+        pl_corner.pos = pPL->pos;
+        pl_corner.ang = pPL->ang.y;
+        CamCtrl.qfps.LRinfo(&pl_corner);
+        break;
     case 0:
     case 1:
         if (pSceAtSys->corner) {
-            if (PSVECSquareDistance(&pPL->pos, &pSceAtSys->corner->pos) > 250000.0f) {
+            dist = PSVECSquareDistance(&pPL->pos, &pSceAtSys->corner->pos);
+            if (dist > 250000.0f) {
                 pSceAtSys->corner = NULL;
             } else {
-                float ang = pSceAtSys->corner->ang - pPL->ang.y;
+                ang = pSceAtSys->corner->ang - pPL->ang.y;
                 ang = LIMIT_ANGLE(ang);
                 if (ang < -70.0f * DEG_TO_RAD || ang > 70.0f * DEG_TO_RAD) {
                     pSceAtSys->corner = NULL;
@@ -84,12 +91,6 @@ static void cornerMove()
             }
         }
         CamCtrl.qfps.LRinfo(pSceAtSys->corner);
-        break;
-    case 2:
-        pSceAtSys->corner = &pl_corner;
-        pl_corner.pos = pPL->pos;
-        pl_corner.ang = pPL->ang.y;
-        CamCtrl.qfps.LRinfo(&pl_corner);
         break;
     }
 }

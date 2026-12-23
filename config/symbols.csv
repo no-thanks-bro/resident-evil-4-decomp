@@ -834,6 +834,8 @@ main,0x321d30,barred_r1_tbl
 main,0x425b88,next_fog
 main,0x26b4b0,cornerMove__Fv
 main,0x26e870,itemEffSet__FP11SCE_AT_DATAP6cModel
+main,0x26f0f0,itemEffSetEnd__FP11SCE_AT_DATAP6cModel
+main,0x26b950,itemMove__Fv
 main,0x456250,pl_corner
 main,0x3257b0,leonHairParts
 main,0x3257b8,leonHairParent

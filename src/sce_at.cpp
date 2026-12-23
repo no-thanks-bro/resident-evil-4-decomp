@@ -6,7 +6,9 @@
 #include "cam_ctrl.h"
 #include "card.h"
 #include "em.h"
+#include "em_atck.h"
 #include "em_item.h"
+#include "em_set.h"
 #include "est.h"
 #include "eff_sys.h"
 #include "geometry.h"
@@ -36,6 +38,7 @@
 #include "ps2mtx.h"
 #include "ps2scheduler.h"
 #include "ps2snd.h"
+#include "read.h"
 #include "roomdata.h"
 #include "route.h"
 #include "sce_cable.h"
@@ -101,9 +104,9 @@ static int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* pos, tagVec* pos
 static void doorLockTask(SCE_AT_DATA* at);
 static int atDoor(SCE_AT_DATA* at, cModel* model);
 static void modelFreeInit();
-void modelFreeSet(void* bin, void* tpl);
-void keyExecTask(SCE_AT_DATA* at);
-void ladderCamTask(SCE_AT_DATA* at);
+static void modelFreeSet(void* bin, void* tpl);
+static void keyExecTask(SCE_AT_DATA* at);
+static void ladderCamTask(SCE_AT_DATA* at);
 static void ladderPos(SCE_AT_DATA_LADDER* ladder, tagVec& pos, float& ang);
 static int ladderFreeCk(SCE_AT_DATA_LADDER* ladder, cEm* em);
 static int ashleyHideCk();
@@ -112,13 +115,18 @@ static void scrAtDelete(SCE_AT_DATA* at);
 static int newId(u8* id);
 static int itemFlgCk(SCE_AT_DATA_ITEM* item);
 static int itemFindFlgCk(SCE_AT_DATA_ITEM* item);
+void itemFlgOn(SCE_AT_DATA_ITEM* item);
+static void itemFindFlgOn(SCE_AT_DATA_ITEM* item);
+static int itemEffType(u16 id);
+static void itemParentSet(SCE_AT_DATA* item);
 static int itemSaveCk(u16 id, s8 eff_type);
 static int saveItemFree();
 static void itemModelParent(SCE_AT_DATA* at);
 void itemCreate(SCE_AT_DATA* at);
 static void itemDelete(SCE_AT_DATA* at);
 static void itemEffDelete(SCE_AT_DATA_ITEM* item);
-void itemEffSet(SCE_AT_DATA* at, cModel* model);
+static void itemEffSet(SCE_AT_DATA* at, cModel* model);
+static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model);
 
 static inline void saveItemSet(int no, const tagVec& pos, u16 id, u32 num, s8 eff_type)
 {
@@ -132,6 +140,8 @@ static inline void saveItemSet(int no, const tagVec& pos, u16 id, u32 num, s8 ef
     pG->save_item[no].field_0x0c = (s16)(pos.y / 10.0f);
     pG->save_item[no].field_0x0e = (s16)(pos.z / 10.0f);
 }
+
+static inline bool isEasy() { return pG->field_0x7ec9 == 0; }
 
 static inline u8 itemKind(u16 id)
 {
@@ -490,7 +500,7 @@ static void modelFreeInit()
 }
 
 /* The memory of a model is freed two frames later */
-void modelFreeSet(void* bin, void* tpl)
+static void modelFreeSet(void* bin, void* tpl)
 {
     for (u32 i = 0; i < 8; i++) {
         SCE_AT_MODEL_FREE* p = &model_free[i];
@@ -798,7 +808,7 @@ int atKeyExec(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-void keyExecTask(SCE_AT_DATA* at)
+static void keyExecTask(SCE_AT_DATA* at)
 {
     cMes.MesSet(12, 100, mesBottom(), 1, 0, 0, 4);
     while (mesIsOn()) {
@@ -809,7 +819,7 @@ void keyExecTask(SCE_AT_DATA* at)
 }
 
 /* The camera while the player climbs */
-void ladderCamTask(SCE_AT_DATA* at)
+static void ladderCamTask(SCE_AT_DATA* at)
 {
     CamCtrl.CutCall(at->ladder.cut_no[0] - 1);
     while (!CamCtrl.IsMotionEnd()) {
@@ -924,7 +934,81 @@ static int ashleyHideCk()
     return 0;
 }
 
-INCLUDE_ASM(ashleyHideMove__Fv);
+/* Ashley comes out of the place where she hides, when the player whistles */
+void ashleyHideMove()
+{
+    SCE_AT_DATA* at = sceAtSetOtStart();
+
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        if (!(at->flag & 1)) {
+            continue;
+        }
+        if (at->type != 18) {
+            continue;
+        }
+        if (at->hide.step != 0) {
+            goto found;
+        }
+    }
+    return;
+found:
+    switch (at->hide.step) {
+    case 0:
+        break;
+    case 1:
+        if (SubCharGetStatus() & 0x8000000) {
+            if (at->hide.func) {
+                SceKill((void* (*)(void*))at->hide.func);
+                SceExec(20, at->hide.func, NULL, 0, (SCE_PRIORITY)2, NULL);
+            }
+            at->hide.step++;
+            pSceAtSys->field_0x98 = 1;
+        }
+        break;
+    case 2:
+        if (PlSetWhistle()) {
+            at->hide.step++;
+            KeyStop(0x540EFCF1000ULL);
+            hide_time = 25;
+        }
+        break;
+    case 3:
+        if (hide_time == 0) {
+            SCE_TASK* task = NULL;
+            if (at->hide.func) {
+                SceKill((void* (*)(void*))at->hide.func);
+                task = SceExec(20, at->hide.func, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            }
+            Flg_off(pG->stop_flag, 0);
+            SubCharCtrlHide(pPL->pos, 0);
+            if (at->hide.cut_no) {
+                SceUpCutStart();
+                Flg_off(pG->disp_flag, 2);
+                pSUB->setNoSuspend(1);
+                Flg_off(pG->stop_flag, 19);
+                if (task) {
+                    task->task->attr |= 2;
+                }
+                CamCtrl.CutCall(at->hide.cut_no - 1);
+                at->hide.step++;
+            } else {
+                at->hide.step = 0;
+                pSceAtSys->field_0x98 = 0;
+            }
+        }
+        hide_time--;
+        break;
+    case 4:
+        if (CamCtrl.IsMotionEnd() == 1) {
+            pSUB->setNoSuspend(0);
+            SceUpCutEnd();
+            CamCtrl.Comeback(0);
+            at->hide.step = 0;
+            pSceAtSys->field_0x98 = 0;
+        }
+        break;
+    }
+}
 
 int atPlMove(SCE_AT_DATA* at, cModel* model)
 {
@@ -950,7 +1034,98 @@ void SceAtStopSemiautoCheck()
     pSceAtSys->flag |= 0x80000000;
 }
 
-INCLUDE_ASM(SceAtRoomSet__Fv);
+void SceAtRoomSet()
+{
+    SCE_AT_DATA* at = sceAtSetOtStart();
+
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        switch (at->type) {
+        case 11:
+            if (at->flag & 1) {
+                scrAtCreate(at);
+            }
+            break;
+        case 1:
+            if (!(at->hit_type & 1) && !(at->hit_type & 8)) {
+                at->hit_type = (at->hit_type & 0x80) | 8;
+                at->act_type = 0x10;
+                at->priority = 2;
+                at->act_color = 1;
+            }
+            break;
+        case 5:
+            if (!(at->hit_type & 8)) {
+                at->hit_type = (at->hit_type & 0x80) | 8;
+                at->act_type = 1;
+                at->priority = 2;
+            }
+            break;
+        case 14:
+            if (!(at->hit_type & 8)) {
+                at->hit_type = (at->hit_type & 0x80) | 8;
+                at->act_type = 0x13;
+                at->priority = 5;
+            }
+            break;
+        case 8:
+            if (!(at->hit_type & 8)) {
+                at->hit_type = (at->hit_type & 0x80) | 8;
+                at->act_type = 0x2F;
+                at->priority = 5;
+            }
+            break;
+        case 16:
+            if (!(at->hit_type & 8)) {
+                at->hit_type = (at->hit_type & 0x80) | 8;
+                if (at->ladder.step > 0) {
+                                    at->act_type = 8;
+                                } else {
+                                    at->act_type = 9;
+                                }
+                at->priority = 5;
+            }
+            break;
+        case 18:
+            if (!(at->hit_type & 8)) {
+                at->hit_type = (at->hit_type & 0x80) | 8;
+                at->act_type = 0x20;
+                at->priority = 5;
+            }
+            break;
+        case 17:
+            at->hit_type = 1;
+            break;
+        case 21:
+            if (!(at->hit_type & 8)) {
+                at->hit_type = (at->hit_type & 0x80) | 8;
+                at->act_type = 0x43;
+            }
+            break;
+        }
+    }
+
+    at = sceAtSetOtStart();
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        if (!(at->flag & 1)) {
+            continue;
+        }
+        if (at->type == 3) {
+            if (at->item.id == 0x1000) {
+                EmReadSearch(0x24, NULL, 0);
+            }
+            itemCreate(at);
+        }
+        if (isEasy() == true) {
+                    if (at->field_0x52 & 2) {
+                        SceAtSetEnable(at->id, false);
+                    }
+                } else {
+                    if (at->field_0x52 & 1) {
+                        SceAtSetEnable(at->id, false);
+                    }
+                }
+    }
+}
 
 static void scrAtCreate(SCE_AT_DATA* at)
 {
@@ -1411,11 +1586,158 @@ int SceAtCheckLadder(cEm* em, tagVec& pos, float& ang, s8& step)
     return 0;
 }
 
-INCLUDE_ASM(SceAtSearchLadder__FP3cEmR6tagVecRfRSc);
+/* The nearest ladder within 2 m */
+int SceAtSearchLadder(cEm* em, tagVec& pos, float& ang, s8& step)
+{
+    SCE_AT_DATA* at;
+    SCE_AT_DATA_LADDER* ladder;
+    float min;
+
+    if (pSceAtSys == NULL) {
+        return 0;
+    }
+    if (em == NULL) {
+        return 0;
+    }
+    ladder = NULL;
+    min = 4000000.0f;
+    at = sceAtSetOtStart();
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        if (!(at->flag & 1)) {
+            continue;
+        }
+        if (at->type != 16) {
+            continue;
+        }
+        if (ladderFreeCk(&at->ladder, em) == 1) {
+            float dist = PSVECSquareDistance(&em->pos, &at->ladder.pos);
+            if (dist < min) {
+                min = dist;
+                ladder = &at->ladder;
+            }
+        }
+    }
+    if (ladder) {
+        ladderPos(ladder, pos, ang);
+        step = ladder->step;
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM(cornerMove__Fv);
 
-INCLUDE_ASM(func_0026B950);
+/* The items that hang, fall, or are gone after a time */
+void itemMove()
+{
+    SCE_AT_DATA* at = sceAtSetOtStart();
+
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        if (!(at->flag & 1)) {
+            continue;
+        }
+        if (at->type != 3) {
+            continue;
+        }
+        SCE_AT_DATA_ITEM_EX* item = (SCE_AT_DATA_ITEM_EX*)&at->item;
+        itemFindFlgCk(item);
+        if (item->flag & 0x10 && item->model) {
+            cEmItem* em = (cEmItem*)item->model;
+            if (em->ckStatus() == 3 && item->se_no_fall) {
+                Vec pos = item->model->pos;
+                pos.y -= 300.0f;
+                SndCall(6, item->se_no_fall, &pos, 0, 0, NULL);
+                item->se_no_fall = 0;
+            }
+            if (em->ckStatus() == 1) {
+                item->flag &= ~0x10;
+                item->pos = item->model->pos;
+                item->pos.y += 100.0f;
+                itemFindFlgOn(item);
+                if (item->se_no) {
+                    Vec pos = item->model->pos;
+                    pos.y += 300.0f;
+                    SndCall(6, item->se_no, &pos, 0, 0, NULL);
+                }
+                if (!(item->flag & 2)) {
+                    SceAtItemAutoArea(at->area, em->pos, item->field_0x34);
+                }
+                cModel* model = item->model;
+                if (model) {
+                    Vec ang;
+                    ang.x = 0.0f;
+                    ang.y = 0.0f;
+                    ang.z = 0.0f;
+                    model->setAng(ang);
+                }
+                itemEffDelete(item);
+                item->field_0x2c = 2;
+                itemEffSet(at, item->model);
+                itemParentSet(at);
+            }
+        }
+        if (item->flag & 0x40) {
+            if (item->model) {
+                cItemObj* obj = (cItemObj*)at->item.model;
+                float floor = EatMgr.getFloor(&obj->pos, NULL, 0.0f, 100000.0f, 0);
+                obj->pos.y -= obj->speed;
+                obj->speed += 10.0f;
+                if (obj->pos.y < floor) {
+                    obj->pos.y = floor;
+                    item->flag &= ~0x40;
+                    itemFindFlgOn(item);
+                    if (item->se_no) {
+                        Vec pos = item->model->pos;
+                        pos.y += 300.0f;
+                        SndCall(6, item->se_no, &pos, 0, 0, NULL);
+                    }
+                    if (!(item->flag & 2)) {
+                        SceAtItemAutoArea(at->area, obj->pos, item->field_0x34);
+                    }
+                    if (item->model) {
+                        item->model->ang.x = 0.0f;
+                        item->model->ang.y = 0.0f;
+                        item->model->ang.z = 0.0f;
+                    }
+                    itemEffDelete(item);
+                    item->field_0x2c = 2;
+                    itemEffSet(at, item->model);
+                    itemParentSet(at);
+                }
+            }
+        }
+        if (item->flag & 0x20) {
+            if (item->field_0x31) {
+                if (pG->field_0x8240[0] % 30 == 0) {
+                    item->field_0x31--;
+                    if (item->field_0x31 == 6) {
+                        itemEffDelete(item);
+                        itemEffSetEnd(at, NULL);
+                    }
+                }
+            } else {
+                at->item.flag &= ~0x20;
+                SceAtSetEnable(at->id, false);
+                if (at->item.model) {
+                    switch (at->item.model->field_0x156) {
+                    case 0:
+                        EmMgr.destroy((cEm*)at->item.model);
+                        at->item.model = NULL;
+                        break;
+                    case 1:
+                        ObjMgr.destroy((cObj*)at->item.model);
+                        at->item.model = NULL;
+                        break;
+                    }
+                }
+                if (at->flag & 4) {
+                    Mem_free(at);
+                    DelPrim(&pSceAtSys->ot[15], &at->tag);
+                }
+            }
+        }
+    }
+}
 
 void SceAtItemEmItemDelete()
 {
@@ -1520,7 +1842,7 @@ void SceAtItemFindFlgOn(u16 flag_no, u16 room_flag_no)
     }
 }
 
-void itemFindFlgOn(SCE_AT_DATA_ITEM* item)
+static void itemFindFlgOn(SCE_AT_DATA_ITEM* item)
 {
     SceAtItemFindFlgOn(item->flag_no, item->room_flag_no);
 }
@@ -1559,7 +1881,42 @@ int SceAtDestroy(u32 id)
     return 1;
 }
 
-INCLUDE_ASM(SceAtCreateExecAt__FP6cModelP6tagVecfUcUcUcUcffUc9SCE_LEVELPvT11_Uc);
+int SceAtCreateExecAt(cModel* model, tagVec* point, float height, u8 field_0x37, u8 hit_type, u8 who, u8 priority,
+                      float ang, float width, u8 act_type, SCE_LEVEL level, void* func, void* arg, u8 task_priority)
+{
+    SCE_AT_DATA* at = (SCE_AT_DATA*)mem_calloc(sizeof(SCE_AT_DATA), NULL, 0, true, 13, 16);
+
+    if (at && newId(&at->id)) {
+        at->field_0x37 = field_0x37;
+        at->hit_type = hit_type;
+        at->who = who;
+        at->act_type = act_type;
+        at->priority = priority;
+        at->level = level;
+        at->func = (void (*)(void*))func;
+        at->arg = arg;
+        at->task_priority = task_priority;
+        at->parent = model;
+        at->flag = 7;
+        at->type = 2;
+        at->parts = -1;
+        at->field_0x48 = (int)(ang * 0.5f * RAD_TO_DEG);
+        at->field_0x49 = (int)(width * 0.5f * RAD_TO_DEG);
+        AreaDataInit(&at->area, &model->pos, 1500.0f, height, AREA_TYPE_SQUARE);
+        at->area.square.y = (point[0].y + point[1].y + point[2].y + point[3].y) * 0.25f;
+        at->area.square.corner[0][0] = point[0].x;
+        at->area.square.corner[0][1] = point[0].z;
+        at->area.square.corner[1][0] = point[1].x;
+        at->area.square.corner[1][1] = point[1].z;
+        at->area.square.corner[2][0] = point[2].x;
+        at->area.square.corner[2][1] = point[2].z;
+        at->area.square.corner[3][0] = point[3].x;
+        at->area.square.corner[3][1] = point[3].z;
+        AddPrim(&pSceAtSys->ot[at->priority], &at->tag);
+        return at->id;
+    }
+    return -1;
+}
 
 int SceAtCreateFieldAt(cModel* model, tagVec* point, float height, u8 field_0x37, u8 hit_type, u8 who, u8 priority,
                        float ang, float width, u8 act_type, FIELD_ID id, SCE_AT_DATA_FIELD_INFO** info)
@@ -1602,7 +1959,75 @@ int SceAtCreateFieldAt(cModel* model, tagVec* point, float height, u8 field_0x37
     return -1;
 }
 
-INCLUDE_ASM(SceAtCreateItemAt__FRC6tagVecUsUiSciP6cModels);
+int SceAtCreateItemAt(const tagVec& pos, u16 id, u32 num, s8 eff_type, int save_no, cModel* parent, short parts)
+{
+    SCE_AT_DATA* at = (SCE_AT_DATA*)mem_calloc(sizeof(SCE_AT_DATA), NULL, 0, true, 13, 16);
+    u32 bin;
+    u32 tpl;
+
+    if (at == NULL) {
+        return -1;
+    }
+    if (!newId(&at->id)) {
+        return -1;
+    }
+    if (save_no < 0) {
+        if (itemSaveCk(id, eff_type) == 1) {
+            save_no = saveItemFree();
+            if (save_no >= 0) {
+                saveItemSet(save_no, pos, id, num, eff_type);
+                at->item.flag |= 8;
+            }
+        } else if (save_no == -1) {
+            at->item.field_0x31 = 0x3D;
+            at->item.flag |= 0x20;
+        }
+    } else {
+        at->item.flag |= 8;
+    }
+    at->flag = 7;
+    at->parent = parent;
+    at->parts = parts;
+    at->type = 3;
+    at->field_0x37 |= 1;
+    at->who = 1;
+    at->hit_type = 8;
+    at->priority = 8;
+    at->act_type = 0x28;
+    SceAtItemAutoArea(at->area, pos, 0.0f);
+    at->item.id = id;
+    at->item.flag_no = 0;
+    at->item.num = num;
+    at->item.room_flag_no = 0;
+    if (eff_type >= -1 && (eff_type <= 0 || eff_type == 6)) {
+        at->item.field_0x2c = itemEffType(id);
+    } else {
+        at->item.field_0x2c = eff_type;
+    }
+    at->item.save_no = save_no;
+    at->item.model = NULL;
+    if (at->item.field_0x2c == 8) {
+        at->item.pos.x = pos.x;
+        at->item.pos.y = pos.y + 1000.0f;
+        at->item.pos.z = pos.z;
+    } else {
+        at->item.pos.x = pos.x;
+        at->item.pos.y = pos.y + 100.0f;
+        at->item.pos.z = pos.z;
+    }
+    if (ItemGetBinTplAddr(id, &bin, &tpl)) {
+        SceAtSetItemModel((SCE_AT_ITEM*)at, setItemObj(bin, tpl, vecZero, vecZero));
+    }
+    if (at->item.field_0x2c != 7 && at->item.field_0x2c != 8) {
+        if (at->item.model) {
+            at->item.model->be_flag &= ~2;
+        }
+    }
+    itemParentSet(at);
+    itemEffSet(at, NULL);
+    AddPrim(&pSceAtSys->ot[at->priority], &at->tag);
+    return at->id;
+}
 
 void SceAtReserveItemAt(cEm* em, const tagVec& pos, u16 id, u32 num, s8 eff_type, int save_no)
 {
@@ -1648,7 +2073,7 @@ void SceAtCancelItemAt(cEm* em)
     }
 }
 
-int itemEffType(u16 id)
+static int itemEffType(u16 id)
 {
     if (id == 0x8C) {
         return 8;
@@ -1812,7 +2237,7 @@ int SceAtCheckSaveItemId(u32 id, u16 room_no)
 }
 
 /* An item that lies in an area of type 20 belongs to its model */
-void itemParentSet(SCE_AT_DATA* item)
+static void itemParentSet(SCE_AT_DATA* item)
 {
     SCE_AT_DATA* at;
 
@@ -2018,6 +2443,410 @@ static void itemEffDelete(SCE_AT_DATA_ITEM* item)
     }
 }
 
-INCLUDE_ASM(itemEffSet__FP11SCE_AT_DATAP6cModel);
+/* The effect of an item, and one below it */
+static inline void itemEffSetLow(SCE_AT_DATA_ITEM* item, tagVec* pos)
+{
+    Vec low = *pos;
 
-INCLUDE_ASM(func_0026F0F0);
+    low.y -= 800.0f;
+    EstSet(NULL, 0xFFFFFFFF, &low, NULL, 0, 0x33, 0xC00, item->field_0x2d, NULL, NULL);
+    EstSet(NULL, 0xFFFFFFFF, pos, NULL, 0, 0x21, 0xC00, item->field_0x2d, NULL, NULL);
+}
+/* The light of an item. It depends on the kind of item, and on the part of the model that holds it. */
+static void itemEffSet(SCE_AT_DATA* at, cModel* model)
+{
+    SCE_AT_DATA_ITEM* item = &at->item;
+    Vec pos;
+
+    if (pG->field_0x04) {
+        return;
+    }
+    item->field_0x2d = 0;
+    if (item->field_0x2c == 0) {
+        return;
+    }
+    item->field_0x2d = EspPullCoreKind();
+    if (item->field_0x2d == 0) {
+        return;
+    }
+    if (at->parent == NULL) {
+        if (model == NULL) {
+            pos.x = item->pos.x + item->field_0x10.x;
+            pos.y = item->pos.y + item->field_0x10.y;
+            pos.z = item->pos.z + item->field_0x10.z;
+            switch (item->field_0x2c) {
+            case 1:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 3:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2C, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 5:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2F, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 4:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x31, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 2:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x33, 0xC00, item->field_0x2d, NULL, NULL);
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 7:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x46, 0xC00, item->field_0x2d, NULL, NULL);
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 8:
+                itemEffSetLow(item, &pos);
+                break;
+            case 9:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x4D, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            }
+        } else {
+            if (item->field_0x2c == 1) {
+                pos.x = item->field_0x10.x;
+                pos.y = item->field_0x10.y;
+                pos.z = item->field_0x10.z;
+            } else {
+                pos.x = model->pos.x + item->field_0x10.x;
+                pos.y = model->pos.y + item->field_0x10.y;
+                pos.z = model->pos.z + item->field_0x10.z;
+            }
+            switch (item->field_0x2c) {
+            case 1:
+                EstSet(model, 0xFFFFFFFF, &pos, NULL, 0, 0x2D, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 3:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2C, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 5:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2F, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 4:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x31, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 2:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x33, 0xC00, item->field_0x2d, NULL, NULL);
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 7:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x46, 0xC00, item->field_0x2d, NULL, NULL);
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 8:
+                itemEffSetLow(item, &pos);
+                break;
+            case 9:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x4D, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            }
+        }
+    } else {
+        switch (at->parts) {
+        case -1:
+        case 0:
+            break;
+        case 2:
+            if (pG->room_no != 0x30F && pG->room_no != 0x334) {
+                return;
+            }
+            break;
+        case 4:
+        case 8:
+            if (pG->room_no != 0x21B) {
+                return;
+            }
+            break;
+        default:
+            return;
+        }
+        u8 no = 0;
+        u32 group = 0;
+        model = at->parent;
+        pos.x = item->pos.x + item->field_0x10.x;
+        pos.y = item->pos.y + item->field_0x10.y;
+        pos.z = item->pos.z + item->field_0x10.z;
+        switch (item->field_0x2c) {
+        case 3:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x48;
+                break;
+            case 2:
+                group = 1;
+                no = 0x1C;
+                break;
+            case 4:
+                group = 1;
+                no = 6;
+                break;
+            case 8:
+                group = 1;
+                no = 0xC;
+                break;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        case 5:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x49;
+                break;
+            case 2:
+                group = 1;
+                no = 0x1D;
+                break;
+            case 4:
+                group = 1;
+                no = 8;
+                break;
+            case 8:
+                group = 1;
+                no = 0xE;
+                break;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        case 4:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x4A;
+                break;
+            case 2:
+                group = 1;
+                no = 0x1E;
+                break;
+            case 4:
+                group = 1;
+                no = 0xA;
+                break;
+            case 8:
+                group = 1;
+                no = 0x10;
+                break;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        case 2:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x4B;
+                break;
+            case 2:
+                group = 1;
+                no = 0x1F;
+                break;
+            case 4:
+            case 8:
+                return;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+        case 1:
+        case 7:
+        case 8:
+        case 9:
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, 0, 0x2D, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        }
+    }
+}
+
+/* The light of an item that will soon be gone */
+static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
+{
+    SCE_AT_DATA_ITEM* item = &at->item;
+    Vec pos;
+
+    if (pG->field_0x04) {
+        return;
+    }
+    item->field_0x2d = 0;
+    if (item->field_0x2c == 0) {
+        return;
+    }
+    item->field_0x2d = EspPullCoreKind();
+    if (item->field_0x2d == 0) {
+        return;
+    }
+    if (at->parent == NULL) {
+        if (model == NULL) {
+            pos.x = item->pos.x + item->field_0x10.x;
+            pos.y = item->pos.y + item->field_0x10.y;
+            pos.z = item->pos.z + item->field_0x10.z;
+            switch (item->field_0x2c) {
+            case 1:
+            case 9:
+                break;
+            case 3:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2E, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 5:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x30, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 4:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x32, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 2:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 7:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x47, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 8:
+                pos.y -= 800.0f;
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            }
+        } else {
+            pos.x = model->pos.x + item->field_0x10.x;
+            pos.y = model->pos.x + item->field_0x10.y;
+            pos.z = model->pos.x + item->field_0x10.z;
+            switch (item->field_0x2c) {
+            case 1:
+            case 9:
+                break;
+            case 3:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2E, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 5:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x30, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 4:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x32, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 2:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 7:
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x47, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            case 8:
+                pos.y -= 800.0f;
+                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->field_0x2d, NULL, NULL);
+                break;
+            }
+        }
+    } else {
+        switch (at->parts) {
+        case -1:
+        case 0:
+            break;
+        case 2:
+            if (pG->room_no != 0x30F && pG->room_no != 0x334) {
+                return;
+            }
+            break;
+        case 4:
+        case 8:
+            if (pG->room_no != 0x21B) {
+                return;
+            }
+            break;
+        default:
+            return;
+        }
+        u8 no = 0;
+        u32 group = 0;
+        pos.x = item->pos.x + item->field_0x10.x;
+        pos.y = item->pos.y + item->field_0x10.y;
+        pos.z = item->pos.z + item->field_0x10.z;
+        model = at->parent;
+        switch (item->field_0x2c) {
+        case 1:
+        case 7:
+        case 8:
+        case 9:
+            break;
+        case 3:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x53;
+                break;
+            case 2:
+                group = 1;
+                no = 0x20;
+                break;
+            case 4:
+                group = 1;
+                no = 7;
+                break;
+            case 8:
+                group = 1;
+                no = 0xD;
+                break;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        case 5:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x54;
+                break;
+            case 2:
+                group = 1;
+                no = 0x21;
+                break;
+            case 4:
+                group = 1;
+                no = 9;
+                break;
+            case 8:
+                group = 1;
+                no = 0xF;
+                break;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        case 4:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x55;
+                break;
+            case 2:
+                group = 1;
+                no = 0x22;
+                break;
+            case 4:
+                group = 1;
+                no = 0xB;
+                break;
+            case 8:
+                group = 1;
+                no = 0x11;
+                break;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        case 2:
+            switch (at->parts) {
+            case -1:
+            case 0:
+                group = 0;
+                no = 0x56;
+                break;
+            case 2:
+                group = 1;
+                no = 0x23;
+                break;
+            default:
+                return;
+            }
+            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->field_0x2d, NULL, NULL);
+            break;
+        }
+    }
+}

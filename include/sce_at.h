@@ -59,6 +59,14 @@ struct SCE_AT_DATA_ITEM {
     float ang_y;                     /* 0x3C */
 };
 
+/* The same with what only the items of a room's file have */
+struct SCE_AT_DATA_ITEM_EX : public SCE_AT_DATA_ITEM {
+    float field_0x40;                /* 0x40: over 0 = ang_x and ang_y are set */
+    u8 se_no;                        /* 0x44: the sound when it lands */
+    u8 se_no_fall;                   /* 0x45: the sound when it begins to fall */
+    u8 field_0x46[0xa];              /* 0x46 */
+};
+
 /* 5: a message */
 struct SCE_AT_DATA_MES {
     s16 field_0x00;                  /* 0x00: 0 = a message of the game, else of the room */

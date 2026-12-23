@@ -8,6 +8,9 @@ struct tagVec;
 
 class cItemObj : public cObj {
 public:
+    u8 field_0x3f0[0x4];             /* 0x3F0 */
+    float speed;                     /* 0x3F4: how fast it falls */
+
     cItemObj();
     virtual void move();
 };
