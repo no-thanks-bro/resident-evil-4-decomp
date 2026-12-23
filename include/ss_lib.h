@@ -3,7 +3,6 @@
 
 #include "types.h"
 #include "main_mem.h"
-#include "new.h"
 #include "vec.h"
 
 struct SUB_SCREEN;
@@ -34,6 +33,12 @@ public:
         if (no < num) {
             child[no] = widget;
         }
+    }
+    /* One frame of the state; returns the one for the next frame. */
+    Widget<T>* exec(T* wk)
+    {
+        move(wk);
+        return next;
     }
     void change(int no, T* wk)
     {

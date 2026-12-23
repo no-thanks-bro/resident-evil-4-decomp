@@ -2651,7 +2651,7 @@ void SsMapInit::move(SUB_SCREEN* wk)
 {
     switch (step) {
     case 0:
-        if (wk->field_0x4c(wk) != 1) {
+        if (wk->exit_func(wk) != 1) {
             break;
         }
         if (wk->field_0x2d6 == 2) {
@@ -3086,7 +3086,7 @@ void SsMapMain::quit(SUB_SCREEN* wk)
     Mem_free(wk->map);
     wk->field_0x34 |= 4;
     mapFadeStart(wk);
-    wk->field_0x4c = mapFadeCheck;
+    wk->exit_func = mapFadeCheck;
 }
 
 /* The map goes out. */

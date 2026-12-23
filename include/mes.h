@@ -49,10 +49,11 @@ public:
     u16* getAddr(int, int);
     int getMesNum(int);
     int getSpaceWidth();
-    void setAddr(u32 data, int no)
+    /* single: a file with one language */
+    void setAddr(u32 data, int no, int single = 0)
     {
         adr[no] = data;
-        field_0x18[no] = 0;
+        field_0x18[no] = single;
     }
 };
 

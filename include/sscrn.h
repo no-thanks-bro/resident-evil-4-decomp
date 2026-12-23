@@ -15,6 +15,8 @@ class IDSystem;
 class cObj;
 struct ID_UNIT;
 struct SS_MAP_WORK;
+struct SS_FILE_WORK;
+struct SS_CAP_WORK;
 
 enum OpeMdtNo { OpeMdtNo_0 };
 
@@ -40,7 +42,7 @@ struct SUB_SCREEN {
     s32 field_0x40;                  /* 0x40 */
     s32 field_0x44;                  /* 0x44 */
     s32 field_0x48;                  /* 0x48 */
-    int (*field_0x4c)(SUB_SCREEN*);  /* 0x4C */
+    int (*exit_func)(SUB_SCREEN*);   /* 0x4C: goes on after the screen is left until it returns 1 */
     s32 field_0x50;                  /* 0x50 */
     s32 field_0x54;                  /* 0x54 */
     u8 field_0x58[0x8];              /* 0x58 */
@@ -120,8 +122,8 @@ struct SUB_SCREEN {
     cItem* field_0x380;              /* 0x380 */
     void* field_0x384;               /* 0x384 */
     SS_MAP_WORK* map;                /* 0x388: of the map screen */
-    void* field_0x38c;               /* 0x38C */
-    void* field_0x390;               /* 0x390 */
+    SS_FILE_WORK* file;              /* 0x38C: of the list of files */
+    SS_CAP_WORK* cap;                /* 0x390: of the bottle caps */
     void* field_0x394;               /* 0x394 */
     Merchant* field_0x398;           /* 0x398 */
     s32 field_0x39c;                 /* 0x39C */
