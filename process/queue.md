@@ -133,7 +133,7 @@ relatives; the next agent goes on where the last one stopped.
 | G20 | lane 8 | screens: `ss_shop` 39 |
 | G21 | lane 7 | screens: `ss_pzzl` 33 |
 | G15 | lane 2 | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
-| G16 | lane 4 | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
+| G16 | lane 4, 2nd session (13 rooms complete; `process/notes/G16_rooms.md`, drafts from `tools/draft_room.py`) | `sce_obj` 13 first (other rooms use it), `st1`, then `r100` `r101` `r103` to `r106` `r108` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
 | G17 | lane 13 | rooms of the castle, first half: `r200` to `r215`, small ones first |
 | G22 | lane 16 | rooms of the castle, second half: `r216` to `r22c`, small ones first |
 | G18 | open | rooms of the island `r300` to `r334`, small ones first (`r30f` and `r334` are 95% alike) |
