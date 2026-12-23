@@ -121,7 +121,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `RSF_CK` with a number from a table (`tbl[i]`) where the table is read before `pG->room_no`: a helper with the number first,
   `ckRoomFlag(no, pG->room_no)` (r332).
 - Values of a `const float` table that are loaded in front of a loop: the formula is a macro (`LERP`), not an inline function (r332).
-
+- A constant that stays in the loop (`jal f; li v1, 1; bne v0, v1`) and ours goes to an `s` register in front of it: the original loop had more text, equal ends that the
+  compiler joined: `SceSleep(1); continue;` in one branch and `SceSleep(1);` again behind it (r510 `doorMesTask`).
 
 ## Found with the island
 
