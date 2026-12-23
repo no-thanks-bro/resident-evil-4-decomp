@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "area.h"
+#include "gx.h"
 #include "global.h"
 #include "vec.h"
 
@@ -10,9 +11,7 @@ struct tagPATH_HEADER;
 class cSmd;
 struct cEspSeqHead;
 struct TEXPalette;
-class PS2TEX;
 struct TEXHeader;
-struct _GXColor;
 struct cAnm;
 class cCoord;
 class cEsp;
@@ -61,31 +60,41 @@ struct SST_AREA_DATA {
     SST_AREA area[1];    /* 0x10 */
 };
 
+/* The textures of one number */
+struct ESP_TEX {
+    TEXHeader** obj;  /* 0x00: one for each picture, in cEspSystem::tex_obj */
+    u16 num;          /* 0x04 */
+    u8 field_0x06[0x4A];
+    TEXPalette* tpl;  /* 0x50 */
+    cAnm* anm;        /* 0x54 */
+    u32 file;         /* 0x58: ESP_FILE_NONE = not in use */
+    u8 field_0x5c[4];
+};
+
+/* A model that is used as an effect */
+struct ESP_EFM {
+    void* adr;        /* 0x00: the model */
+    void* tpl;        /* 0x04 */
+    u32* motion;      /* 0x08: begins with the number of motions and a table of offsets */
+    u32* field_0x0c;  /* 0x0C */
+    u32 file;         /* 0x10 */
+};
+
+#define ESP_FILE_NUM 215
+#define ESP_FILE_NONE 0xD6
+#define ESP_TEX_OBJ_NUM 500
+
 class cEspSystem {
 public:
-    s32 field_0x00;                  /* 0x00 */
-    cSmd* field_0x04;                /* 0x04 ? */
-    void* field_0x08;                /* 0x08 ? */
-    s32 field_0x0c;                  /* 0x0C ? */
-    s32 field_0x10;                  /* 0x10 */
-    u8 field_0x14[0x3c];             /* 0x14 */
-    PS2TEX* field_0x50;              /* 0x50 ? */
-    TEXPalette* field_0x54;          /* 0x54 ? */
-    s32 field_0x58;                  /* 0x58 */
-    u8 field_0x5c[0x5c];             /* 0x5C */
-    u8 field_0xb8[254][0x60];        /* 0xB8 ?: int first in each */
-    u8 field_0x5ff8[0x18];           /* 0x5FF8 */
-    s32 field_0x6010;                /* 0x6010 */
-    u8 field_0x6014[0x10];           /* 0x6014 */
-    u8 field_0x6024[254][0x14];      /* 0x6024 ?: int first in each */
-    u8 field_0x73fc[0x4];            /* 0x73FC */
-    ESP_FILE field_0x7400[215];      /* 0x7400 */
+    ESP_TEX tex[256];                /* 0x0000 */
+    ESP_EFM efm[256];                /* 0x6000 */
+    ESP_FILE est_data[215];          /* 0x7400: effects by their number */
     ESP_FILE est_file[215];          /* 0x7E14: tables of effects */
-    ESP_FILE field_0x8828[215];      /* 0x8828 */
-    u8 field_0x923c[216];            /* 0x923C */
+    ESP_FILE path_file[215];         /* 0x8828 */
+    u8 file_cnt[216];                /* 0x923C: how often each file was loaded */
     SST_AREA_DATA* sst_area;         /* 0x9314 */
-    u8 field_0x9318[0x7d0];          /* 0x9318 */
-    u8 field_0x9ae8[68];             /* 0x9AE8 */
+    TEXHeader* tex_obj[ESP_TEX_OBJ_NUM]; /* 0x9318 */
+    u8 tex_obj_flag[68];             /* 0x9AE8: one bit for each, 1 = in use */
     u32 esp_use_num;                 /* 0x9B2C: how many are in use */
     u8* esp_array;                   /* 0x9B30 */
     u8 field_0x9b34[0x4];            /* 0x9B34 */
@@ -93,26 +102,23 @@ public:
     u8 field_0x9b3c[0x4];            /* 0x9B3C */
     cEsp* dmy_esp;                   /* 0x9B40: given out when none is free */
     u8 field_0x9b44;                 /* 0x9B44 ? */
-    u8 field_0x9b45;                 /* 0x9B45 */
+    u8 tool_state;                   /* 0x9B45 */
     u8 field_0x9b46;                 /* 0x9B46 */
     u8 field_0x9b47[0x1];            /* 0x9B47 */
-    s32 field_0x9b48;                /* 0x9B48 */
+    u32 area_state;                  /* 0x9B48: one bit for each area, 1 = its effects are shown */
     ESP_LIGHT_ENV light_env;         /* 0x9B4C */
     u8 field_0x9b70[0x4];            /* 0x9B70 */
-    s32 field_0x9b74;                /* 0x9B74 */
-    u8 field_0x9b78;                 /* 0x9B78 ? */
-    u8 field_0x9b79;                 /* 0x9B79 */
-    u8 field_0x9b7a;                 /* 0x9B7A */
-    u8 field_0x9b7b;                 /* 0x9B7B */
+    s32 no_final_col;                /* 0x9B74: final_col is white */
+    _GXColor final_col;              /* 0x9B78 */
     float camera_pan;                /* 0x9B7C: of camera_dir, in degrees */
     float camera_pan2;               /* 0x9B80: up and down */
     u32 sst_disp_flag;               /* 0x9B84 */
     u32 sst_add_area_flag;           /* 0x9B88 */
-    u8 field_0x9b8c[36];             /* 0x9B8C */
+    u8 core_kind_flag[32];           /* 0x9B8C: one bit for each kind, 1 = in use */
+    u8 field_0x9bac[4];              /* 0x9BAC */
     Vec camera_dir;                  /* 0x9BB0: where it looks */
-    s32 field_0x9bc0[8];             /* 0x9BC0 */
-    s32 field_0x9be0;                /* 0x9BE0 */
-    /* size 0x9BF0 or more */
+    void (*tool_on_func[8])();       /* 0x9BC0 */
+    void (*tool_off_func[8])();      /* 0x9BE0 */
 
     int GetTexObjFlag(u32);
     void SetTexObjFlag(u32, int);
@@ -126,14 +132,14 @@ extern cModel* EspEvModList[0x80]; /* the models of an event */
 
 void EspInit();
 void EspRoomInit();
-int EspPullTexObj(u32);
+TEXHeader** EspPullTexObj(u32);
 int EspDataLoad(u32, u32, ESP_DATALOAD_FLG);
 int EffAreaDataLoad(u32);
 int EspDataRelease(u32, int, int);
-int EspGetTexWk(u8, int);
+ESP_TEX* EspGetTexWk(u8, int);
 u16 EspTexSet(u8, u32, cEsp*);
 int EspTexSetShimmer(u8, u32, cEsp*, int (*)[4], tagVec*, int);
-int EspGetTexObj(u8, u32);
+TEXHeader** EspGetTexObj(u8, u32);
 int EspGetTplAddr(u8, u32*);
 int EspGetAnmAddr(u8, cAnm**);
 int EspChkTexId(u8);

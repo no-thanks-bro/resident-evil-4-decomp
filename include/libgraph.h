@@ -122,6 +122,7 @@ struct sceGsClear {
 #define SCE_GS_ST 0x02
 #define SCE_GS_UV 0x03
 #define SCE_GS_XYZ2 0x05
+#define SCE_GS_TEX0_1 0x06
 #define SCE_GS_TEX0_2 0x07
 #define SCE_GS_CLAMP_2 0x09
 #define SCE_GS_XYZ3 0x0D
@@ -137,6 +138,7 @@ struct sceGsClear {
 #define SCE_GS_TEST_2 0x48
 #define SCE_GS_FRAME_1 0x4C
 #define SCE_GS_FRAME_2 0x4D
+#define SCE_GS_ZBUF_1 0x4E
 #define SCE_GS_ZBUF_2 0x4F
 #define SCE_GS_BITBLTBUF 0x50
 #define SCE_GS_TRXPOS 0x51

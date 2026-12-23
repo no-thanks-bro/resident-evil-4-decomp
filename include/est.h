@@ -11,6 +11,8 @@ struct tagVec;
 
 enum ESP_CORE_KIND { ESP_CORE_KIND_0 };
 
+extern cModel* EspEvModList[128];
+
 void EstSet(cModel*, u32, tagVec*, tagVec*, u32, u8, u16, u8, void*, ESPSEQ_CONTROL*);
 void EstSet(cModel*, u32, tagVec*, tagVec*, cEspSeqHead*, u16, u8, void*, u32, ESPSEQ_CONTROL*);
 void AreaSstSet(u8);

@@ -1,0 +1,634 @@
+#include "eff_sys.h"
+#include "coord.h"
+#include "esp.h"
+#include "esp_array.h"
+#include "esp_call.h"
+#include "esp_efm.h"
+#include "esp_sub.h"
+#include "espgen.h"
+#include "est.h"
+#include "geometry.h"
+#include "global.h"
+#include "include_asm.h"
+#include "libc.h"
+#include "libdma.h"
+#include "libgraph.h"
+#include "light.h"
+#include "main_mem.h"
+#include "model.h"
+#include "new.h"
+#include "ps2_dealtim2.h"
+#include "ps2otw.h"
+#include "ps2vif1.h"
+#include "view.h"
+#include "vu0math.h"
+#include "vu0packet.h"
+
+#define ESP_SYSTEM_SIZE 0x9C00
+#define CORE_KIND_SYSTEM 0x5F /* the kinds below are given out by no one */
+
+enum { EST_COMMON = 0, EST_ROOM = 1, EST_CORE = 0xD5 };
+
+cEsp g_DmyEsp;
+cCoord g_EffParentWorld;
+cCoord* pEffParentWorld;
+cEspSystem* g_pEspSys;
+
+static u32 move_loop = 0;
+
+/* The part of a file that its table of offsets gives */
+#define EspFileAdr(file, no) ((void*)((u8*)(file) + ((u32*)(file))[no]))
+
+/* A file that begins with the number of its parts and their offsets */
+struct ESP_PART_FILE {
+    u32 num;
+    u32 offset[1];
+};
+
+#define EspPartAdr(file, no) ((void*)((u8*)(file) + ((ESP_PART_FILE*)(file))->offset[no]))
+
+static int EspTexDataSet(TEXPalette* tpl, cAnm* anm, u8 id, u32 file);
+static int EspEstDataSet(void* adr, SST_TABLE* table, u32 file);
+static int EspSstDataSet(void* adr, SST_TABLE* table, u32 file);
+static int EspPathDataSet(void* adr, SST_TABLE* table, u32 file);
+int EspEfmDataSet(void* adr, void* tpl, u32* motion, u32* data, u8 id, u32 file);
+int EspTexDataRelease(u32 file);
+int EspEstDataRelease(u32 file);
+int EspSstDataRelease(u32 file);
+int EspPathDataRelease(u32 file);
+int EspEfmDataRelease(u32 file);
+void EspCoreKindInit();
+static int EspCoreKindCk(u8 no);
+static void EspCoreKindOn(u8 no);
+void EspCoreKindOff(u8 no);
+static int EffAreaStateCk(u32 no);
+static void EffAreaStateSet(u32 no, int on);
+
+void EspInit()
+{
+    g_pEspSys = NULL;
+    EspFuncTblInit();
+    EffSetId();
+}
+
+INCLUDE_ASM(EspRoomInit__Fv);
+
+/* Gives num places one behind the other in the table of the textures. */
+TEXHeader** EspPullTexObj(u32 num)
+{
+    cEspSystem* sys = g_pEspSys;
+    u32 cnt = 0;
+    u32 top = 0;
+    while (cnt != num) {
+        if (!sys->GetTexObjFlag(top + cnt)) {
+            cnt++;
+        } else {
+            top++;
+            cnt = 0;
+        }
+        if (top + cnt >= ESP_TEX_OBJ_NUM) {
+            return NULL;
+        }
+    }
+    TEXHeader** obj = &sys->tex_obj[top];
+    for (u32 i = 0; i < num; i++) {
+        sys->SetTexObjFlag(top + i, 1);
+    }
+    return obj;
+}
+
+/* Takes over what an effect file holds: textures, effects, the effects of the areas, ways, models. */
+int EspDataLoad(u32 adr, u32 no, ESP_DATALOAD_FLG flg)
+{
+    cEspSystem* sys = g_pEspSys;
+    u32* data = (u32*)adr;
+    if (data == NULL) {
+        return 0;
+    }
+    if (sys->file_cnt[no] < 200) {
+        sys->file_cnt[no]++;
+    }
+    if (sys->file_cnt[no] != 1) {
+        int ret = 0;
+        if (flg != ESP_DATALOAD_FLG_1) {
+            ret = 1;
+        }
+        return ret;
+    }
+    if (data[0] != 11) {
+        return 0;
+    }
+    u32 i;
+    if (data[1]) {
+        SST_TABLE* table = (SST_TABLE*)EspFileAdr(data, 1);
+        u32* tpl = (u32*)EspFileAdr(data, 6);
+        u32* anm = (u32*)EspFileAdr(data, 7);
+        for (i = 0; i < table->num; i++) {
+            EspTexDataSet((TEXPalette*)EspFileAdr(tpl, i + 1), (cAnm*)EspFileAdr(anm, i + 1), table->line[i].no, no);
+        }
+    }
+    if (data[2]) {
+        EspEstDataSet(EspFileAdr(data, 8), (SST_TABLE*)EspFileAdr(data, 2), no);
+    }
+    if (data[3]) {
+        EspSstDataSet(EspFileAdr(data, 9), (SST_TABLE*)EspFileAdr(data, 3), no);
+    }
+    if (data[4]) {
+        EspPathDataSet(EspFileAdr(data, 10), (SST_TABLE*)EspFileAdr(data, 4), no);
+    }
+    if (data[5]) {
+        SST_TABLE* table = (SST_TABLE*)EspFileAdr(data, 5);
+        u32* efm = (u32*)EspFileAdr(data, 11);
+        for (i = 0; i < table->num; i++) {
+            u32* p = (u32*)EspFileAdr(efm, i + 1);
+            u32* motion = p[3] ? (u32*)EspFileAdr(p, 3) : NULL;
+            u32* sub = p[4] ? (u32*)EspFileAdr(p, 4) : NULL;
+            EspEfmDataSet(EspFileAdr(p, 1), EspFileAdr(p, 2), motion, sub, table->line[i].no, no);
+        }
+    }
+    return 1;
+}
+
+int EffAreaDataLoad(u32 adr)
+{
+    cEspSystem* sys = g_pEspSys;
+    if (sys->sst_area) {
+        return 0;
+    }
+    sys->sst_area = (SST_AREA_DATA*)adr;
+    return 1;
+}
+
+INCLUDE_ASM(EspDataRelease__FUiii);
+
+ESP_TEX* EspGetTexWk(u8 id, int)
+{
+    ESP_TEX* tex = &g_pEspSys->tex[id];
+    return tex->file == ESP_FILE_NONE ? NULL : tex;
+}
+
+/* Calls the packet with the settings, then switches the depth off for writing. */
+static inline void EspTexPacket(OTW* otw)
+{
+    u32 nop = 0;
+    AppendQuad(otw, DMA_CALL(PS2VIF1::gs_setting), 0);
+    AppendQuad(otw, DMA_CNT(3), nop, VIF_DIRECT(3));
+    AppendQuad(otw, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 1), SCE_GS_ZBUF_1);
+}
+
+u16 EspTexSet(u8 id, u32 no, cEsp* esp)
+{
+    TEXHeader** tex = EspGetTexObj(id, no);
+    PS2TEX::BuildTex(*tex, &esp->otw, 0);
+    esp->otw.Open();
+    EspTexPacket(&esp->otw);
+    AppendQuad(&esp->otw, (*tex)->tex0, SCE_GS_TEX0_1);
+    esp->otw.Close();
+    return (*tex)->field_0x06;
+}
+
+/* The picture behind the effect becomes its texture, moved by the texture of the effect. */
+int EspTexSetShimmer(u8 id, u32 no, cEsp* esp, int (*vtx)[4], tagVec* st, int num)
+{
+    u64 tex0;
+    if (num > 0) {
+        int sci_vtx[10][4];
+        Vec sci_st[10];
+        EspGetScissorPos(sci_vtx, sci_st, num, 1);
+        TEXHeader** tex = EspGetTexObj(id, no);
+        PS2TEX::BuildTex(*tex, &esp->otw, 0);
+        esp->otw.Open();
+        tex0 = create_screen_tex_sci(esp, *tex, sci_vtx, sci_st, num);
+    } else if (vtx && st) {
+        TEXHeader** tex = EspGetTexObj(id, no);
+        PS2TEX::BuildTex(*tex, &esp->otw, 0);
+        esp->otw.Open();
+        tex0 = create_screen_tex(esp, *tex, vtx, st);
+    } else {
+        esp->otw.Open();
+        tex0 = create_screen_tex(esp, NULL, NULL, NULL);
+    }
+    EspTexPacket(&esp->otw);
+    AppendQuad(&esp->otw, tex0, SCE_GS_TEX0_1);
+    esp->otw.Close();
+    return 0;
+}
+
+TEXHeader** EspGetTexObj(u8 id, u32 no)
+{
+    ESP_TEX* tex = &g_pEspSys->tex[id];
+    if (tex->file == ESP_FILE_NONE) {
+        return NULL;
+    }
+    return &tex->obj[no];
+}
+
+int EspGetTplAddr(u8 id, u32* adr)
+{
+    ESP_TEX* tex = &g_pEspSys->tex[id];
+    if (tex->file == ESP_FILE_NONE) {
+        return 0;
+    }
+    *adr = (u32)tex->tpl;
+    return 1;
+}
+
+int EspGetAnmAddr(u8 id, cAnm** anm)
+{
+    ESP_TEX* tex = &g_pEspSys->tex[id];
+    if (tex->file == ESP_FILE_NONE) {
+        return 0;
+    }
+    *anm = tex->anm;
+    return 1;
+}
+
+int EspChkTexId(u8 id) { return g_pEspSys->tex[id].file != ESP_FILE_NONE; }
+
+static int EspTexDataSet(TEXPalette* tpl, cAnm* anm, u8 id, u32 file)
+{
+    ESP_TEX* tex = &g_pEspSys->tex[id];
+    if (tex->file != ESP_FILE_NONE) {
+        return 0;
+    }
+    PS2TEX::Assign(tpl);
+    tex->num = tpl->num;
+    tex->obj = EspPullTexObj(tex->num);
+    if (tex->obj == NULL) {
+        return 0;
+    }
+    tex->tpl = tpl;
+    tex->anm = anm;
+    tex->file = file;
+    TEXHeader* header = tpl->header;
+    for (u32 i = 0; i < tex->num; i++) {
+        tex->obj[i] = header++;
+    }
+    return 1;
+}
+
+static int EspEstDataSet(void* adr, SST_TABLE* table, u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    if (file >= ESP_FILE_NUM) {
+        return 0;
+    }
+    ESP_FILE* p = &sys->est_data[file];
+    if (p->tex_no != ESP_FILE_NONE) {
+        return 0;
+    }
+    p->adr = adr;
+    p->sub = table;
+    p->tex_no = file;
+    return 1;
+}
+
+/* The place of this number in the table; -1 = not there */
+static inline u32 EspTableSearch(SST_TABLE* table, u32 no)
+{
+    u32 ret = 0xFFFFFFFF;
+    for (u32 i = 0; i < table->num; i++) {
+        if (table->line[i].no == (u16)no) {
+            ret = i;
+            break;
+        }
+    }
+    return ret;
+}
+
+INCLUDE_ASM(EspGetEstAddr__FUiUci);
+
+tagPATH_HEADER* EspGetPathAddr(u32 file, u8 id)
+{
+    cEspSystem* sys = g_pEspSys;
+    if (file >= ESP_FILE_NUM) {
+        return NULL;
+    }
+    ESP_FILE* p = &sys->path_file[file];
+    if (p->tex_no == ESP_FILE_NONE) {
+        return NULL;
+    }
+    u32 no = EspTableSearch((SST_TABLE*)p->sub, id);
+    if (no == 0xFFFFFFFF) {
+        return NULL;
+    }
+    return (tagPATH_HEADER*)EspPartAdr(p->adr, no);
+}
+
+static int EspSstDataSet(void* adr, SST_TABLE* table, u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    if (file >= ESP_FILE_NUM) {
+        return 0;
+    }
+    ESP_FILE* p = &sys->est_file[file];
+    if (p->tex_no != ESP_FILE_NONE) {
+        return 0;
+    }
+    p->adr = adr;
+    p->sub = table;
+    p->tex_no = file;
+    return 1;
+}
+
+static int EspPathDataSet(void* adr, SST_TABLE* table, u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    if (file >= ESP_FILE_NUM) {
+        return 0;
+    }
+    ESP_FILE* p = &sys->path_file[file];
+    if (p->tex_no != ESP_FILE_NONE) {
+        return 0;
+    }
+    p->adr = adr;
+    p->sub = table;
+    p->tex_no = file;
+    return 1;
+}
+
+INCLUDE_ASM(EspEfmDataSet__FPvT0PUiT2UcUi);
+
+int EspTexDataRelease(u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    ESP_TEX* tex = sys->tex;
+    for (u32 i = 0; i < 256; i++, tex++) {
+        if (tex->file == file) {
+            tex->file = ESP_FILE_NONE;
+            u32 top = tex->obj - sys->tex_obj;
+            for (u32 no = top; no < top + tex->num; no++) {
+                sys->SetTexObjFlag(no, 0);
+            }
+        }
+    }
+    return 1;
+}
+
+int EspEstDataRelease(u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    for (u32 i = 0; i < ESP_FILE_NUM; i++) {
+        ESP_FILE* p = &sys->est_data[i];
+        if (p->tex_no == file) {
+            p->tex_no = ESP_FILE_NONE;
+        }
+    }
+    return 1;
+}
+
+int EspSstDataRelease(u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    for (u32 i = 0; i < ESP_FILE_NUM; i++) {
+        ESP_FILE* p = &sys->est_file[i];
+        if (p->tex_no == file) {
+            p->tex_no = ESP_FILE_NONE;
+        }
+    }
+    return 1;
+}
+
+int EspPathDataRelease(u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    for (u32 i = 0; i < ESP_FILE_NUM; i++) {
+        ESP_FILE* p = &sys->path_file[i];
+        if (p->tex_no == file) {
+            p->tex_no = ESP_FILE_NONE;
+        }
+    }
+    return 1;
+}
+
+int EspEfmDataRelease(u32 file)
+{
+    cEspSystem* sys = g_pEspSys;
+    for (u32 i = 0; i < 256; i++) {
+        ESP_EFM* efm = &sys->efm[i];
+        if (efm->file == file) {
+            efm->file = ESP_FILE_NONE;
+        }
+    }
+    return 1;
+}
+
+int EspGetEfmAddr(u8 id, u32* adr, u32* tpl)
+{
+    ESP_EFM* efm = &g_pEspSys->efm[id];
+    if (efm->file == ESP_FILE_NONE) {
+        return 0;
+    }
+    *adr = (u32)efm->adr;
+    *tpl = (u32)efm->tpl;
+    return 1;
+}
+
+int EspGetEfmTplAddr(u8 id, u32* tpl)
+{
+    ESP_EFM* efm = &g_pEspSys->efm[id];
+    if (efm->file == ESP_FILE_NONE) {
+        return 0;
+    }
+    *tpl = (u32)efm->tpl;
+    return 1;
+}
+
+int EspGetEfmMotAddr(u8 id, u32 no, u32* adr)
+{
+    ESP_EFM* efm = &g_pEspSys->efm[id];
+    if (efm->file == ESP_FILE_NONE) {
+        return 0;
+    }
+    u32* motion = efm->motion;
+    if (motion == NULL) {
+        return 0;
+    }
+    if (no >= motion[0]) {
+        return 0;
+    }
+    *adr = (u32)EspPartAdr(motion, no);
+    return 1;
+}
+
+void EspCoreKindInit()
+{
+    cEspSystem* sys = g_pEspSys;
+    for (u32 i = 0; i < 32; i++) {
+        sys->core_kind_flag[i] = 0;
+    }
+}
+
+static int EspCoreKindCk(u8 no)
+{
+    cEspSystem* sys = g_pEspSys;
+    u8 bit = 1 << (no & 7);
+    if (sys->core_kind_flag[no >> 3] & bit) {
+        return 1;
+    }
+    return 0;
+}
+
+static void EspCoreKindOn(u8 no)
+{
+    cEspSystem* sys = g_pEspSys;
+    EspCoreKindCk(no);
+    u8 bit = 1 << (no & 7);
+    sys->core_kind_flag[no >> 3] |= bit;
+}
+
+INCLUDE_ASM(EspCoreKindOff__FUc);
+
+/* A kind of effects that no one else uses, to remove them together; 0 = none left */
+int EspPullCoreKind()
+{
+    u8 ret = 0;
+    for (u32 i = 0; i < 0xFF; i++) {
+        if (!EspCoreKindCk(i)) {
+            EspCoreKindOn(i);
+            ret = i;
+            break;
+        }
+    }
+    return ret != 0xFF ? ret : 0;
+}
+
+int EspPushCoreKind(u8 no)
+{
+    EspCoreKindOff(no);
+    return 1;
+}
+
+int cEspSystem::GetTexObjFlag(u32 no)
+{
+    if (no >= ESP_TEX_OBJ_NUM) {
+        return 0;
+    }
+    return (tex_obj_flag[no >> 3] >> (no & 7)) & 1;
+}
+
+void cEspSystem::SetTexObjFlag(u32 no, int on)
+{
+    u8 bit = 1 << (no & 7);
+    if (on == 1) {
+        tex_obj_flag[no >> 3] |= bit;
+    } else {
+        tex_obj_flag[no >> 3] &= ~bit;
+    }
+}
+
+int EspGenGetMoveLoop() { return move_loop; }
+
+void EspGenSetMoveLoop(u32 num) { move_loop = num; }
+
+/* Moves the effects of a room so often before it is shown. */
+void EspGenLoopMove()
+{
+    if (move_loop > 0x400) {
+        move_loop = 0x400;
+    }
+    for (u32 i = 0; i < move_loop; i++) {
+        EspgenMove();
+        EspMove();
+        LightMgr.move();
+    }
+    move_loop = 0;
+}
+
+int EffIsSetFinalCol() { return g_pEspSys->no_final_col; }
+
+void EffGetFinalCol(_GXColor& col)
+{
+    cEspSystem* sys = g_pEspSys;
+    col.r = sys->final_col.r;
+    col.g = sys->final_col.g;
+    col.b = sys->final_col.b;
+    col.a = sys->final_col.a;
+}
+
+void EffSetFinalCol(u8 r, u8 g, u8 b, u8 a)
+{
+    cEspSystem* sys = g_pEspSys;
+    sys->final_col.r = r;
+    sys->final_col.g = g;
+    sys->final_col.b = b;
+    sys->final_col.a = a;
+    u64 col = *(u32*)&sys->final_col;
+    if (col == 0xFFFFFFFF) {
+        sys->no_final_col = 1;
+    } else {
+        sys->no_final_col = 0;
+    }
+}
+
+static int EffAreaStateCk(u32 no)
+{
+    if (g_pEspSys->area_state & (1 << no)) {
+        return 1;
+    }
+    return 0;
+}
+
+static void EffAreaStateSet(u32 no, int on)
+{
+    cEspSystem* sys = g_pEspSys;
+    u32 bit = 1 << no;
+    if (on == 1) {
+        sys->area_state |= bit;
+    } else {
+        sys->area_state &= ~bit;
+    }
+}
+
+int EffGetAreaState(u32 no) { return EffAreaStateCk(no); }
+
+/* Shows the effects of an area of the room, or removes them. */
+void EffSetAreaState(u32 no, int on)
+{
+    if (EffAreaStateCk(no) != on) {
+        if (on) {
+            SstSet(EST_ROOM, no, (ESP_CORE_KIND)(no + 12), 0, 47, 0);
+        } else {
+            EffectEspDelete(0, no + 12, NULL, NULL);
+            EffectEspgenDelete(0, no + 12, NULL);
+            EffectEfmDelete(0, no + 12, NULL);
+        }
+        EffAreaStateSet(no, on);
+    }
+}
+
+int EffGetToolState() { return g_pEspSys->tool_state; }
+
+void EffClearToolState() { g_pEspSys->tool_state = 0; }
+
+void EffSetToolStateCallBack(u8 no, void (*on)(), void (*off)())
+{
+    cEspSystem* sys = g_pEspSys;
+    sys->tool_on_func[no] = on;
+    sys->tool_off_func[no] = off;
+}
+
+void EffCallToolStateCallBack()
+{
+    cEspSystem* sys = g_pEspSys;
+    if (EffGetToolState() & 3) {
+        if (sys->tool_on_func[0]) {
+            sys->tool_on_func[0]();
+        }
+    } else {
+        if (sys->tool_off_func[0]) {
+            sys->tool_off_func[0]();
+        }
+    }
+}
+
+/* Makes a model of the room one that effects can use. */
+void RoomEfmRegist(cModel* model, u8 id)
+{
+    EspEfmDataSet(model->model_info->model_data, model->model_info->tex_palette, NULL, NULL, id, EST_ROOM);
+}
+
+INCLUDE_ASM(create_screen_tex__FP4cEspP9TEXHeaderPA3_iP6tagVec);
+
+INCLUDE_ASM(create_screen_tex_sci__FP4cEspP9TEXHeaderPA3_iP6tagVeci);
