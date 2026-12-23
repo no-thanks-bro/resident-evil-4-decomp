@@ -20,7 +20,7 @@ Define the work memory (below), run it again: the members get their names. Copy 
 | bytes | header |
 | --- | --- |
 | `""` (8 zero bytes) | `noname.h` (which header of the game it was is not known) |
-| "bad_alloc" | `new.h`, `light.h` |
+| "bad_alloc" | `new.h` |
 | "vector" | `vector.h` |
 | `ff ff ff ff 0 0 0 0` | `fade_white.h`, not `fade.h` (units that fade have it or not) |
 | "HALT %s(%d)\n", "D:/ps2/Bio4/Prog/flag_rsf.h" | `flag_rsf.h`, once per room; nearly every room has it |
@@ -29,7 +29,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - **The borders between two rooms in `.rodata` are often wrong** in `config/module_sections.csv`: a room without a name in its first literal was
   given the end of the one before. Every room begins with the marks of the table: a second "HALT ... flag_rsf.h" at the end of a room is the
   start of the next (r10d and r10e were parts of r10c). Correct the column `.rodata`.
-- `light.h` also brings the three `cManager<cLight>::create` at the end of the code: include it exactly when they are there.
+- The three `cManager<cLight>::create` at the end of the code come from `light.h`: include it (in its normal place) exactly when they are there.
+  It has nothing to do with "bad_alloc": some rooms have only one of the two.
 
 ## Forms that come again and again
 
@@ -41,3 +42,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A file of the room: `DataAdr(pG->room_data, n)`.
 - `(u8)(Rnd() % 30) * 5 + 90` for a waiting time.
 - Fades: `FadeOut(no, time)`, `FadeIn(no, time)` of `fade.h` (`memset` twice, one 0xFF).
+- `room_sub.h` has what several rooms share: `mesBottom()`, `setPosAng(model, pos, ang)`. `cMes.DeleteAll()`; `evt->CancelCut(n)`.
+- A `switch (evt->func_no)` that tests ==1, <2, ==2, ==3 has all four cases: write `case EVT_FUNC_BEGIN: break;` too, also when it is empty.
+- A door or lid that turns: `for (;;) { p->ang.y += v; if (p->ang.y > end) { p->ang.y = end; break; } SceSleep(1); }`, the end value set
+  inside the `if`. With the assignment behind the loop the compiler moves the numbers out of the loop.
+- Saved -1 as `lui 0xFFFF, ori 0xFFFF` = the member is `u32` and the text says 0xFFFFFFFF; `addiu -1` = it is `int`.
+- Two or three small tables next to each other whose labels are 2 bytes apart are one array.
+- `Vec` that is cleared with `sq` first = written with `= { x, y, z }`; single `swc1` without it = members set one by one.
+- r113 (r103 at night) and r118 use functions of r103 and r108: `r103.h`, `r108.h`.

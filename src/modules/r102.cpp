@@ -14,6 +14,7 @@
 #include "model.h"
 #include "ps2snd.h"
 #include "read.h"
+#include "room_sub.h"
 #include "roomdata.h"
 #include "sce_at.h"
 #include "sce_com.h"
@@ -26,18 +27,6 @@ struct R102_WORK {
 };
 
 static R102_WORK* pWork;
-
-/* Puts a model at a place, looking into a direction. */
-inline void setPosAng(cModel* model, const Vec& pos, float ang_y)
-{
-    Vec ang;
-
-    model->setPos(pos);
-    ang.x = 0.0f;
-    ang.y = ang_y;
-    ang.z = 0.0f;
-    model->setAng(ang);
-}
 
 static void evt00Task();
 void r102_checkBgm();
