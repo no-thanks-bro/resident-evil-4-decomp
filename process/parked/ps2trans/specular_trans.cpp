@@ -1,7 +1,8 @@
 /* specular_trans__FP6cModelP10cModelInfofUiRC6tagVecT4: 46.5%, ours 492 of 490 instructions; the blocks are all right, registers and stack differ.
    See InsertPacket__FP6cModel.cpp for the helpers and what is settled. Here AppendQuad (pointer in a variable) is nearer than PutQuad on
    the member, except in SetSpecularEnv. The game uses the stack place 0x50 for all quadwords of SetDrawEnv and 0x40 for the others: two
-   different forms of writing a quadword, or a function with a larger frame. `scale` gets a register first and loses it later (0xA4). */
+   different forms of writing a quadword, or a function with a larger frame. `scale` gets a register first and loses it later (0xA4).
+   Newer: InsertPacketSCR__FP6cModel.cpp has better helpers (AddQuad, DmaTag, ModelBuffer) and the count for the loop; put them in here first. */
 struct GsZbuf { u64 ZBP : 9; u64 pad09 : 15; u64 PSM : 8; u64 ZMSK : 1; u64 pad33 : 31; };
 union ZBUF_REG { u64 value; GsZbuf bits; };
 /* The registers for a list of polygons; the colour and the texture go in behind what is drawn already. */

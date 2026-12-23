@@ -6,7 +6,8 @@
    (best here), zbuf as a union with bit fields (every plain form, 30 tried, becomes movz; the game has a bne); a number is PutQuadF.
    Open: the place of `u64 adr = 0` (the game adds the zero to every DMA tag). DmaTag(qwc, id, adr) as a function: 54%.
    Next: count the insns of the loop with -dL (leads: "Why an address or constant is not taken out of a loop"), longer inline forms of the quadwords.
-   Its sisters: specular_trans (beside this file), InsertPacketSCR, InsertPacketThermo, InsertPacketSCRThermo (not begun). */
+   Its sisters: specular_trans (beside this file), InsertPacketSCR, InsertPacketThermo, InsertPacketSCRThermo (not begun).
+   Newer: InsertPacketSCR__FP6cModel.cpp has better helpers (AddQuad, DmaTag, ModelBuffer) and the count for the loop; put them in here first. */
 struct GsZbuf { u64 ZBP : 9; u64 pad09 : 15; u64 PSM : 8; u64 ZMSK : 1; u64 pad33 : 31; };
 union ZBUF_REG { u64 value; GsZbuf bits; };
 /* The registers for a list of polygons; the colour and the texture go in behind what is drawn already. */
