@@ -144,6 +144,7 @@ struct sceGsClear {
 #define SCE_GS_TRXPOS 0x51
 #define SCE_GS_TRXREG 0x52
 #define SCE_GS_TRXDIR 0x53
+#define SCE_GS_NOP 0x7F
 
 /* Formats of a pixel */
 #define SCE_GS_PSMCT16 0x02

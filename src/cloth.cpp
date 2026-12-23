@@ -1,12 +1,35 @@
 #include "cloth.h"
-#include "math.h"
-#include "vu0math.h"
+#include "camera.h"
+#include "esp_sub.h"
 #include "global.h"
+#include "libdma.h"
+#include "libgraph.h"
+#include "light.h"
 #include "main_mem.h"
+#include "math.h"
+#include "model.h"
 #include "ps2_dealtim2.h"
+#include "ps2mtx.h"
+#include "vu0math.h"
+#include "vu0packet.h"
 #include "include_asm.h"
 
+#define VIF_FLUSH 0x11000000
+#define VIF_FLUSHA 0x13000000
+
 void clothTrans(void*);
+
+/* How many quadwords stand behind a tag. */
+static inline u32 PacketSize(OTW* otw, u64* tag)
+{
+    return ((u32)otw->vif1_ptr - (u32)tag) / 16 - 1;
+}
+
+/* Writes a DMA tag for the num quadwords behind it. */
+static inline void EndDmaTag(u64* tag, u32 num, u64 adr, u32 nop)
+{
+    AddTag(tag, DMA_TAG(num, 1) | adr, nop, VIF_DIRECT(num));
+}
 
 /* The cloths of a room */
 Cloth ClothWk[8];
@@ -155,4 +178,102 @@ void ClothDraw()
     }
 }
 
-INCLUDE_ASM(clothTrans__FPv);
+/* Draws the cloth as one strip of triangles for each row of points. */
+void clothTrans(void* p)
+{
+    Cloth* cloth = (Cloth*)p;
+    cModel model;
+
+    PSMTXIdentity(model.field_0x10);
+    model.light_info.init2(1, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 0x10);
+    model.pos = cloth->center;
+    LightMgr.setCloth(&model, 8);
+    CameraSetProjection(1);
+
+    Mtx scale;
+    Mtx mtx;
+    Vec pos;
+    Vec st;
+    int scr[1][4];
+    PSMTXScale(scale, cloth->scale, cloth->scale, cloth->scale);
+    PSMTXConcat(cloth->mtx, scale, mtx);
+    PSMTXConcat(pG->camera.view, mtx, scale);
+
+    u64 alpha;
+    u32 zmsk;
+    if (cloth->field_0x8c == 0) {
+        alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0x80);
+        zmsk = 0;
+    } else {
+        alpha = SCE_GS_SET_ALPHA(0, 2, 2, 1, 0x80);
+        zmsk = 1;
+    }
+
+    TEXHeader** tex = cloth->tex;
+    PS2TEX::BuildTex(*tex, &cloth->otw, 0);
+
+    int num = 0;
+    int skip = 0;
+    cloth->otw.Open();
+    AppendQuad(&cloth->otw, DMA_TAG(11, 1), VIF_FLUSH, VIF_DIRECT(7));
+    PutQuad(&cloth->otw, SCE_GIF_SET_TAG(6, 1, 0, 0, 0, 1), 0xE);
+    PutQuad(&cloth->otw, 0, SCE_GS_NOP);
+    PutQuad(&cloth->otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, zmsk), SCE_GS_ZBUF_1);
+    PutQuad(&cloth->otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_1);
+    PutQuad(&cloth->otw, alpha, SCE_GS_ALPHA_1);
+    PutQuad(&cloth->otw, SCE_GS_SET_TEST(1, 6, 4, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    PutQuad(&cloth->otw, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
+    AppendQuad(&cloth->otw, 0, 0, VIF_FLUSHA, VIF_DIRECT(3));
+    PutQuad(&cloth->otw, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
+    PutQuad(&cloth->otw, 0, SCE_GS_TEXFLUSH);
+    PutQuad(&cloth->otw, (*tex)->tex0, SCE_GS_TEX0_1);
+
+    u64* dma_tag = BeginTag(&cloth->otw);
+    u64* gif_tag = BeginTag(&cloth->otw);
+
+    for (int i = 0; i < cloth->y_num - 1; i++) {
+        OTW* otw = &cloth->otw;
+
+        for (int j = 0; j < cloth->x_num * 2; j++) {
+            int row = i + (j & 1);
+            pos = cloth->pos[row * cloth->x_num + (j >> 1)];
+            pos.w = 1.0f;
+            st.x = (f32)(j >> 1) / (cloth->x_num - 1);
+            st.y = row * 0.99f / (cloth->y_num - 1);
+            st.z = 0.0f;
+            st.w = 1.0f;
+            if (!EspCalcVertex3D(scr, &pos, &st, &scale, 1)) {
+                skip = 2;
+                continue;
+            }
+            PutQuad(&cloth->otw, SCE_GS_SET_RGBAQ(cloth->field_0x80, cloth->field_0x81, cloth->field_0x82, cloth->field_0x83, *(u32*)&st.w),
+                    SCE_GS_RGBAQ);
+            if ((*tex)->field_0x06 & 1) {
+                AddST(otw->vif1_ptr, st.y, st.x);
+            } else {
+                AddST(otw->vif1_ptr, st.x, st.y);
+            }
+            if (skip > 0) {
+                skip--;
+                PutQuad(&cloth->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ3);
+            } else {
+                PutQuad(&cloth->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ2);
+            }
+            num++;
+        }
+        skip = 2;
+    }
+
+    if (num < 3) {
+        return;
+    }
+    u64 adr = 0;
+    u32 nop = 0;
+    EndGifTag(&cloth->otw, gif_tag, 1, 0xE);
+    u32 size = PacketSize(&cloth->otw, dma_tag);
+    if (size == 0) {
+        return;
+    }
+    EndDmaTag(dma_tag, size, adr, nop);
+    cloth->otw.Close();
+}

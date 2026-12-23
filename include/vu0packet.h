@@ -113,6 +113,13 @@ inline void AppendST(OTW* otw, f32 s, f32 t)
     otw->vif1_ptr = p;
 }
 
+inline void AppendQuad(OTW* otw, u32 x, u32 y, u32 z, u32 w)
+{
+    u128* p = otw->vif1_ptr;
+    PutQuad(p, x, y, z, w);
+    otw->vif1_ptr = p;
+}
+
 /* Leaves the place for a tag whose size is not known yet. */
 inline u64* BeginTag(OTW* otw)
 {
