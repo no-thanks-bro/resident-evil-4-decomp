@@ -61,13 +61,12 @@ struct EM36_WORK {
     Vec field_0x900;                  /* 0x900 */
     s32 field_0x910;                  /* 0x910 */
     float field_0x914;                /* 0x914 */
-    s32 field_0x918;                  /* 0x918 */
-    u8 field_0x91c[0x34];             /* 0x91C */
+    float needle[14];                 /* 0x918: how far each needle is out, 0 to 1 */
     s32 field_0x950;                  /* 0x950 */
     s32 field_0x954;                  /* 0x954 */
     s32 field_0x958;                  /* 0x958 */
     s32 field_0x95c;                  /* 0x95C */
-    s32 field_0x960;                  /* 0x960 */
+    u32 field_0x960;                  /* 0x960 */
     u32 voice_id;                     /* 0x964 */
     s16 voice_wait;                   /* 0x968: frames until it breathes again */
     s16 field_0x96a;                  /* 0x96A */
@@ -93,5 +92,8 @@ public:
     virtual int ckFindPL();
     virtual void setFindPL();
 };
+
+/* Sets r_no[0] and r_no[1] and clears the other two at once. */
+#define Em36SetState(em, no0, no1) (*(u32*)(em)->r_no = (no0) | (no1) << 8)
 
 #endif
