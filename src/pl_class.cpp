@@ -1,4 +1,6 @@
+#include "new.h"
 #include "pl_class.h"
+#include "angle.h"
 #include "act_btn.h"
 #include "atari.h"
 #include "cam_ctrl.h"
@@ -7,7 +9,9 @@
 #include "dmg.h"
 #include "em.h"
 #include "em_atck.h"
+#include "em_cloth.h"
 #include "em_window.h"
+#include "espgen43.h"
 #include "global.h"
 #include "include_asm.h"
 #include "light.h"
@@ -21,13 +25,189 @@
 #include "player.h"
 #include "ps2mtx.h"
 #include "ps2snd.h"
+#include "rnd.h"
 #include "sce_sys.h"
 #include "sub.h"
 #include "vu0math.h"
 
 extern Vec PlFancePos;
 extern s32 PlFanceFlag;
-extern s32 PlReloadDirect;
+/* The angle he turns in a frame. */
+const float cPlayer::SPEED_WALK_TURN = 2.4f * DEG_TO_RAD;
+const float cPlayer::SPEED_RUN_TURN = 2.4f * DEG_TO_RAD;
+
+/* For each weapon and level: the frames a reload takes, */
+const float PlReloadSpeedTbl[49][3] = {
+    { 1.0f, 1.0f, 1.0f }, /* 0 */
+    { 51.0f, 44.0f, 25.0f }, /* 1 */
+    { 52.0f, 44.0f, 26.0f }, /* 2 */
+    { 71.0f, 66.0f, 50.0f }, /* 3 */
+    { 51.0f, 44.0f, 25.0f }, /* 4 */
+    { 110.0f, 90.0f, 70.0f }, /* 5 */
+    { 55.0f, 46.0f, 28.0f }, /* 6 */
+    { 91.0f, 73.0f, 50.0f }, /* 7 */
+    { 90.0f, 72.0f, 50.0f }, /* 8 */
+    { 120.0f, 97.0f, 70.0f }, /* 9 */
+    { 70.0f, 57.0f, 40.0f }, /* 10 */
+    { 71.0f, 58.0f, 35.0f }, /* 11 */
+    { 85.0f, 69.0f, 49.0f }, /* 12 */
+    { 1.0f, 1.0f, 1.0f }, /* 13 */
+    { 103.0f, 77.0f, 77.0f }, /* 14 */
+    { 110.0f, 86.0f, 55.0f }, /* 15 */
+    { 1.0f, 1.0f, 1.0f }, /* 16 */
+    { 52.0f, 44.0f, 26.0f }, /* 17 */
+    { 1.0f, 1.0f, 1.0f }, /* 18 */
+    { 1.0f, 1.0f, 1.0f }, /* 19 */
+    { 1.0f, 1.0f, 1.0f }, /* 20 */
+    { 1.0f, 1.0f, 1.0f }, /* 21 */
+    { 1.0f, 1.0f, 1.0f }, /* 22 */
+    { 1.0f, 1.0f, 1.0f }, /* 23 */
+    { 1.0f, 1.0f, 1.0f }, /* 24 */
+    { 1.0f, 1.0f, 1.0f }, /* 25 */
+    { 1.0f, 1.0f, 1.0f }, /* 26 */
+    { 1.0f, 1.0f, 1.0f }, /* 27 */
+    { 1.0f, 1.0f, 1.0f }, /* 28 */
+    { 1.0f, 1.0f, 1.0f }, /* 29 */
+    { 1.0f, 1.0f, 1.0f }, /* 30 */
+    { 1.0f, 1.0f, 1.0f }, /* 31 */
+    { 1.0f, 1.0f, 1.0f }, /* 32 */
+    { 91.0f, 73.0f, 50.0f }, /* 33 */
+    { 1.0f, 1.0f, 1.0f }, /* 34 */
+    { 1.0f, 1.0f, 1.0f }, /* 35 */
+    { 1.0f, 1.0f, 1.0f }, /* 36 */
+    { 1.0f, 1.0f, 1.0f }, /* 37 */
+    { 51.0f, 44.0f, 25.0f }, /* 38 */
+    { 71.0f, 58.0f, 35.0f }, /* 39 */
+    { 71.0f, 58.0f, 35.0f }, /* 40 */
+    { 1.0f, 1.0f, 1.0f }, /* 41 */
+    { 1.0f, 1.0f, 1.0f }, /* 42 */
+    { 52.0f, 44.0f, 26.0f }, /* 43 */
+    { 110.0f, 86.0f, 55.0f }, /* 44 */
+    { 1.0f, 1.0f, 1.0f }, /* 45 */
+    { 1.0f, 1.0f, 1.0f }, /* 46 */
+    { 1.0f, 1.0f, 1.0f }, /* 47 */
+    { 60.0f, 60.0f, 60.0f }, /* 48 */
+};
+
+/* the frame when a reload can be left, */
+const float PlReloadEndTbl[49][3] = {
+    { 1.0f, 1.0f, 1.0f }, /* 0 */
+    { 36.0f, 32.0f, 18.0f }, /* 1 */
+    { 36.0f, 32.0f, 18.0f }, /* 2 */
+    { 60.0f, 55.0f, 44.0f }, /* 3 */
+    { 38.0f, 32.0f, 19.0f }, /* 4 */
+    { 97.0f, 79.0f, 58.0f }, /* 5 */
+    { 46.0f, 40.0f, 25.0f }, /* 6 */
+    { 73.0f, 64.0f, 44.0f }, /* 7 */
+    { 70.0f, 60.0f, 47.0f }, /* 8 */
+    { 108.0f, 90.0f, 62.0f }, /* 9 */
+    { 57.0f, 46.0f, 32.0f }, /* 10 */
+    { 60.0f, 50.0f, 30.0f }, /* 11 */
+    { 70.0f, 63.0f, 46.0f }, /* 12 */
+    { 1.0f, 1.0f, 1.0f }, /* 13 */
+    { 100.0f, 75.0f, 75.0f }, /* 14 */
+    { 96.0f, 80.0f, 52.0f }, /* 15 */
+    { 1.0f, 1.0f, 1.0f }, /* 16 */
+    { 38.0f, 32.0f, 22.0f }, /* 17 */
+    { 1.0f, 1.0f, 1.0f }, /* 18 */
+    { 1.0f, 1.0f, 1.0f }, /* 19 */
+    { 1.0f, 1.0f, 1.0f }, /* 20 */
+    { 1.0f, 1.0f, 1.0f }, /* 21 */
+    { 1.0f, 1.0f, 1.0f }, /* 22 */
+    { 1.0f, 1.0f, 1.0f }, /* 23 */
+    { 1.0f, 1.0f, 1.0f }, /* 24 */
+    { 1.0f, 1.0f, 1.0f }, /* 25 */
+    { 1.0f, 1.0f, 1.0f }, /* 26 */
+    { 1.0f, 1.0f, 1.0f }, /* 27 */
+    { 1.0f, 1.0f, 1.0f }, /* 28 */
+    { 1.0f, 1.0f, 1.0f }, /* 29 */
+    { 1.0f, 1.0f, 1.0f }, /* 30 */
+    { 1.0f, 1.0f, 1.0f }, /* 31 */
+    { 1.0f, 1.0f, 1.0f }, /* 32 */
+    { 73.0f, 64.0f, 44.0f }, /* 33 */
+    { 1.0f, 1.0f, 1.0f }, /* 34 */
+    { 1.0f, 1.0f, 1.0f }, /* 35 */
+    { 1.0f, 1.0f, 1.0f }, /* 36 */
+    { 1.0f, 1.0f, 1.0f }, /* 37 */
+    { 36.0f, 32.0f, 18.0f }, /* 38 */
+    { 70.0f, 58.0f, 35.0f }, /* 39 */
+    { 120.0f, 98.0f, 70.0f }, /* 40 */
+    { 1.0f, 1.0f, 1.0f }, /* 41 */
+    { 1.0f, 1.0f, 1.0f }, /* 42 */
+    { 36.0f, 32.0f, 18.0f }, /* 43 */
+    { 36.0f, 32.0f, 18.0f }, /* 44 */
+    { 1.0f, 1.0f, 1.0f }, /* 45 */
+    { 1.0f, 1.0f, 1.0f }, /* 46 */
+    { 1.0f, 1.0f, 1.0f }, /* 47 */
+    { 51.0f, 51.0f, 51.0f }, /* 48 */
+};
+
+/* and the frame when the weapon can shoot again. */
+const float PlShotFrameTbl[49][5] = {
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 0 */
+    { 14.0f, 12.0f, 10.0f, 10.0f, 10.0f }, /* 1 */
+    { 14.0f, 12.0f, 10.0f, 10.0f, 10.0f }, /* 2 */
+    { 16.0f, 14.0f, 12.0f, 12.0f, 12.0f }, /* 3 */
+    { 14.0f, 12.0f, 8.0f, 6.0f, 6.0f }, /* 4 */
+    { 21.0f, 21.0f, 21.0f, 21.0f, 21.0f }, /* 5 */
+    { 21.0f, 21.0f, 21.0f, 21.0f, 21.0f }, /* 6 */
+    { 46.0f, 46.0f, 46.0f, 46.0f, 46.0f }, /* 7 */
+    { 33.0f, 33.0f, 33.0f, 33.0f, 33.0f }, /* 8 */
+    { 82.0f, 82.0f, 82.0f, 82.0f, 82.0f }, /* 9 */
+    { 55.0f, 24.0f, 24.0f, 24.0f, 24.0f }, /* 10 */
+    { 3.0f, 3.0f, 3.0f, 3.0f, 3.0f }, /* 11 */
+    { 3.0f, 3.0f, 3.0f, 3.0f, 3.0f }, /* 12 */
+    { 72.0f, 72.0f, 72.0f, 72.0f, 72.0f }, /* 13 */
+    { 40.0f, 40.0f, 40.0f, 40.0f, 40.0f }, /* 14 */
+    { 35.0f, 35.0f, 35.0f, 35.0f, 35.0f }, /* 15 */
+    { 31.0f, 31.0f, 31.0f, 31.0f, 31.0f }, /* 16 */
+    { 14.0f, 12.0f, 10.0f, 10.0f, 10.0f }, /* 17 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 18 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 19 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 20 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 21 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 22 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 23 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 24 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 25 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 26 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 27 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 28 */
+    { 20.0f, 20.0f, 20.0f, 20.0f, 20.0f }, /* 29 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 30 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 31 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 32 */
+    { 46.0f, 46.0f, 46.0f, 46.0f, 46.0f }, /* 33 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 34 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 35 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 36 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 37 */
+    { 14.0f, 12.0f, 10.0f, 10.0f, 10.0f }, /* 38 */
+    { 3.0f, 3.0f, 3.0f, 3.0f, 3.0f }, /* 39 */
+    { 20.0f, 20.0f, 20.0f, 20.0f, 20.0f }, /* 40 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 41 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 42 */
+    { 16.0f, 16.0f, 16.0f, 16.0f, 16.0f }, /* 43 */
+    { 16.0f, 16.0f, 16.0f, 16.0f, 16.0f }, /* 44 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 45 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 46 */
+    { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 47 */
+    { 73.0f, 73.0f, 73.0f, 73.0f, 73.0f }, /* 48 */
+};
+
+/* The parts of the clothes that swing */
+CLOTH_INFO leonHair;
+CLOTH_INFO leonJacket;
+CLOTH_INFO leonHolster;
+CLOTH_INFO girlHair;
+CLOTH_INFO girlSkirt;
+CLOTH_INFO girlSweater;
+CLOTH_INFO adaDress;
+CLOTH_INFO adaHair;
+CLOTH_INFO adaRibbon;
+
+/* 1 = he reloads without aiming */
+s32 PlReloadDirect = 0;
 
 static u32 stepCheck(cPlayer* pl);
 
@@ -78,7 +258,38 @@ void cPlBody::waistMove()
     parts->field_0x1b0.z = 0.0f;
 }
 
-INCLUDE_ASM(makeSpaeData__7cPlBody);
+/* Two data of the same kind for the shape of the face: in 256 frames from the first shape into the second. */
+void cPlBody::makeSpaeData()
+{
+    for (u32 i = 0; i < 2; i++) {
+        PL_SHAPE_DATA* data = &shape[i];
+
+        data->id = 0x101;
+        data->track_num = 2;
+        data->track[0].key = 0x18;
+        data->track[0].no = 0;
+        data->track[0].key_num = 2;
+        data->track[1].key = 0x38;
+        data->track[1].no = 1;
+        data->track[1].key_num = 2;
+        data->key[0][0].frame = 0;
+        data->key[0][0].ratio = 1.0f;
+        data->key[0][0].field_0x08 = 0;
+        data->key[0][0].field_0x0c = 0;
+        data->key[0][1].frame = 0x100;
+        data->key[0][1].ratio = 0.0f;
+        data->key[0][1].field_0x08 = 0;
+        data->key[0][1].field_0x0c = 0;
+        data->key[1][0].frame = 0;
+        data->key[1][0].ratio = 0.0f;
+        data->key[1][0].field_0x08 = 0;
+        data->key[1][0].field_0x0c = 0;
+        data->key[1][1].frame = 0x100;
+        data->key[1][1].ratio = 1.0f;
+        data->key[1][1].field_0x08 = 0;
+        data->key[1][1].field_0x0c = 0;
+    }
+}
 
 void cPlBody::initWepHand(u32 model)
 {
@@ -708,7 +919,123 @@ void cPlayer::setFootwork()
     field_0x310 = NULL;
 }
 
-INCLUDE_ASM(seqSeCtrl__7cPlayer);
+/* The sounds of his motion: steps, and the armor when Ashley wears it. */
+void cPlayer::seqSeCtrl()
+{
+    u32 no;
+    u32 type;
+    u32 parts_no;
+    u16 bank;
+
+    STA_OFF(STATUS_FLAG_20);
+    if (motion.se_no == 0) {
+        return;
+    }
+    no = motion.se_no - 1;
+    switch (no) {
+    case 0:
+    case 2:
+    case 13:
+        STA_ON(STATUS_FLAG_20);
+        parts_no = 21;
+        bank = 5;
+        break;
+    case 1:
+    case 3:
+    case 14:
+    case 20:
+        STA_ON(STATUS_FLAG_20);
+        parts_no = 25;
+        bank = 5;
+        break;
+    case 4:
+    case 5:
+        parts_no = 0;
+        bank = 5;
+        break;
+    default:
+        parts_no = 0;
+        bank = 1;
+        break;
+    }
+    type = motion.field_0xcc & 7;
+    if (type == 0) {
+        switch (no) {
+        case 0:
+        case 1:
+            SndCall(1, 0x2A, &parts->world, id, 0, NULL);
+            break;
+        case 2:
+        case 3:
+        case 13:
+        case 14:
+        case 20:
+            SndCall(1, 0x2F, &parts->world, id, 0, NULL);
+            break;
+        }
+    }
+    switch (type) {
+    case 0:
+    case 4:
+    case 5:
+    case 6:
+    case 7:
+        break;
+    case 1:
+        bank = 1;
+        break;
+    case 2:
+        bank = 6;
+        break;
+    case 3:
+        bank = 2;
+        break;
+    }
+    SndCall(bank, no, &getPartsPtr(parts_no)->world, id, 0, NULL);
+    motion.se_no = 0;
+    if ((motion.field_0xd4 >= 1.0f && motion.field_0xd4 <= 4.0f)
+        || (motion.field_0xd4 >= 8.0f && motion.field_0xd4 <= 16.0f)) {
+        AddSandPower(pPL->pos, -0.5f);
+    }
+    if (pG->field_0x7eea == 1 && pG->field_0x7eed == 2) {
+        u32 armor = 0;
+
+        switch (no) {
+        case 0:
+        case 1:
+        case 7:
+        case 8:
+        case 21:
+            armor = 0x43;
+            break;
+        case 2:
+        case 3:
+        case 9:
+        case 10:
+            armor = 0x45;
+            break;
+        case 13:
+        case 14:
+        case 22:
+        case 23:
+            armor = 0x50;
+            break;
+        case 66:
+        case 67:
+        case 69:
+        case 70:
+        case 96:
+        case 97:
+        case 98:
+        case 99:
+            armor = 0x53;
+            break;
+        }
+        if (armor) {
+            SndCall(1, armor, &getPartsPtr(0)->world, id, 0, NULL);
+        }
+    }
+}
 
 /* Does he aim? */
 int cPlayer::isKamae()
@@ -1058,7 +1385,89 @@ void cPlayer::setSlow(float speed)
     }
 }
 
-INCLUDE_ASM(moveEyeNormal__7cPlayer);
+/* He blinks and looks around. */
+void cPlayer::moveEyeNormal()
+{
+    static cMot3Ratio eye;
+    static int blink;
+    static int wait = 0;
+    cParts* parts = getPartsPtr(28);
+
+    switch (blink++) {
+    default:
+        parts->ang.x = 0.0f;
+        break;
+    case 0:
+        eye.set(((Rnd() % 200) * 0.01f - 1.0f) * PI * 0.1f);
+        parts->ang.x = 5.0f * DEG_TO_RAD;
+        break;
+    case 1:
+        parts->ang.x = 10.0f * DEG_TO_RAD;
+        break;
+    case 2:
+        parts->ang.x = 20.0f * DEG_TO_RAD;
+        break;
+    case 3:
+        parts->ang.x = 18.0f * DEG_TO_RAD;
+        break;
+    case 4:
+        parts->ang.x = 14.0f * DEG_TO_RAD;
+        break;
+    case 5:
+        parts->ang.x = 10.0f * DEG_TO_RAD;
+        break;
+    case 6:
+        parts->ang.x = 5.0f * DEG_TO_RAD;
+        break;
+    case 30:
+        eye.set(0.0f);
+        break;
+    case 88:
+        blink = (Rnd() & 3) ? 0 : 90;
+        break;
+    case 90:
+        parts->ang.x = 5.0f * DEG_TO_RAD;
+        break;
+    case 91:
+        parts->ang.x = 10.0f * DEG_TO_RAD;
+        break;
+    case 92:
+        parts->ang.x = 20.0f * DEG_TO_RAD;
+        break;
+    case 93:
+        parts->ang.x = 17.0f * DEG_TO_RAD;
+        break;
+    case 94:
+        parts->ang.x = 19.0f * DEG_TO_RAD;
+        break;
+    case 95:
+        parts->ang.x = 20.0f * DEG_TO_RAD;
+        break;
+    case 96:
+        parts->ang.x = 15.0f * DEG_TO_RAD;
+        break;
+    case 97:
+        parts->ang.x = 10.0f * DEG_TO_RAD;
+        break;
+    case 98:
+        parts->ang.x = 5.0f * DEG_TO_RAD;
+        blink = 10;
+        break;
+    }
+    parts->matUpdate();
+    if (--wait < 0) {
+        eye.set(eye.target + ((Rnd() % 200) * 0.01f - 1.0f) * (PI * 0.01f));
+        wait = Rnd() % 3 + 2;
+    }
+    eye.limit(-18.0f * DEG_TO_RAD, 18.0f * DEG_TO_RAD);
+    parts = getPartsPtr(32);
+    parts->ang.y = eye.get();
+    parts->matUpdate();
+    parts = getPartsPtr(33);
+    parts->ang.y = eye.get();
+    parts->matUpdate();
+    eye.move();
+}
 
 void cPlayer::setLaserSight(bool a, bool b, bool c)
 {
@@ -1169,6 +1578,10 @@ void cPlayer::adaDressMotReset()
     }
 }
 
+const float cPlNeck::Speed = 6.0f * DEG_TO_RAD;
+const float cPlNeck::Range = 45.0f * DEG_TO_RAD;
+const int cPlNeck::lockTime = 20;
+
 cPlNeck::cPlNeck(cModel* model)
 {
     field_0x00 = model;
@@ -1201,7 +1614,95 @@ void cPlNeck::init(u32 up, u32 side, u16 frame)
     }
 }
 
-INCLUDE_ASM(move__7cPlNeck);
+/* The head follows the target, or comes back. */
+void cPlNeck::move()
+{
+    cParts* parts;
+    cEm* em;
+
+    if (field_0x0e == 0) {
+        return;
+    }
+    if (field_0x0e == 2) {
+        field_0x0e = 1;
+        return;
+    }
+    if (!IsValidAdr(field_0x14) || !IsValidAdr(field_0x18)) {
+        return;
+    }
+    if (pPL->r_no[0] >= 2) {
+        return;
+    }
+    parts = pPL->getPartsPtr(0);
+    em = getTarget();
+    if (em) {
+        if (em != field_0x04) {
+            field_0x04 = em;
+            field_0x08 = em->checkStatus(EM_STATUS_9) ? 0x7FFFFFFF : lockTime;
+        }
+    } else if (field_0x04 && field_0x04->hp <= 0) {
+        field_0x04 = NULL;
+        field_0x08 = 0;
+    }
+    if (pPL->r_no[0] != 0 || pPL->r_no[1] >= 4) {
+        field_0x08 = 0;
+    }
+    if (field_0x08) {
+        float dir = GetXZAngleLocal(&parts->world, &field_0x04->pos, pPL->ang.y);
+
+        if (field_0x10 < dir) {
+            if (dir - field_0x10 > Speed) {
+                field_0x10 += Speed;
+            } else {
+                field_0x10 = dir;
+            }
+        } else if (field_0x10 > dir) {
+            if (dir - field_0x10 < -Speed) {
+                field_0x10 -= Speed;
+            } else {
+                field_0x10 = dir;
+            }
+        }
+        if (field_0x10 > Range) {
+            field_0x10 = Range;
+        }
+        if (field_0x10 < -Range) {
+            field_0x10 = -Range;
+        }
+        if (field_0x10 < 0.0f && field_0x0c) {
+            field_0x0c &= ~1;
+            if (!SYS_CK((SYSTEM_FLAG)19)) {
+                motSet(field_0x14, pPL->motion.field_0xd4);
+            }
+        } else if (field_0x10 > 0.0f && field_0x0c == 0) {
+            field_0x0c |= 1;
+            if (!SYS_CK((SYSTEM_FLAG)19)) {
+                motSet(field_0x18, pPL->motion.field_0xd4);
+            }
+        }
+        field_0x08--;
+    } else {
+        if (field_0x10 != 0.0f) {
+            if (field_0x10 > Speed) {
+                field_0x10 -= Speed;
+            } else if (field_0x10 < -Speed) {
+                field_0x10 += Speed;
+            } else {
+                field_0x10 = 0.0f;
+            }
+        }
+    }
+    if (SYS_CK((SYSTEM_FLAG)19)) {
+        cParts* parts = pPL->getPartsPtr(4);
+
+        parts->field_0x114 |= 0x40000000;
+        parts->field_0x1b0.x = 0.0f;
+        parts->field_0x1b0.y = field_0x10;
+        parts->field_0x1b0.z = 0.0f;
+    } else if (pPL->field_0x310) {
+        pPL->field_0x310->blend_ratio = !(field_0x0c & 1) ? -(field_0x10 / Range) : field_0x10 / Range;
+    }
+}
 
 void cPlNeck::motSet(u32 mot, u16 frame)
 {
@@ -1256,6 +1757,10 @@ void cPlNeck::setMode(int mode)
 {
     field_0x0e = mode;
 }
+
+const float cPlWaist::ROT_LIMIT = PI / 8.0f;
+const float cPlWaist::ROT_SPEED = PI / 25.0f;
+const float cPlWaist::ROT_SPEED2 = PI / 25.0f * 1.5f;
 
 cPlWaist::cPlWaist()
 {

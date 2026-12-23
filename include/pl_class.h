@@ -9,6 +9,28 @@ class cModelInfo;
 class cEm;
 class cModel;
 
+/* A key of a shape: how much of it there is in this frame */
+struct PL_SHAPE_KEY {
+    u32 frame;                       /* 0x00 */
+    float ratio;                     /* 0x04 */
+    u32 field_0x08;                  /* 0x08 */
+    u32 field_0x0c;                  /* 0x0C */
+};
+
+struct PL_SHAPE_TRACK {
+    u32 key;                         /* 0x00: where its keys are, from the start of the data */
+    u16 no;                          /* 0x04: the shape */
+    u16 key_num;                     /* 0x06 */
+};
+
+/* How one shape becomes another */
+struct PL_SHAPE_DATA {
+    u32 id;                          /* 0x00 */
+    u32 track_num;                   /* 0x04 */
+    PL_SHAPE_TRACK track[2];         /* 0x08 */
+    PL_SHAPE_KEY key[2][2];          /* 0x18: for each track */
+};
+
 class cPlBody {
 public:
     u32 right_hand_model;            /* 0x00: 0 = none */
@@ -27,54 +49,7 @@ public:
     u32 left_hand_no_old;            /* 0x34 */
     cModel* field_0x38;              /* 0x38 */
     float field_0x3c;                /* 0x3C */
-    s32 field_0x40;                  /* 0x40 ? */
-    s32 field_0x44;                  /* 0x44 ? */
-    s32 field_0x48;                  /* 0x48 ? */
-    u16 field_0x4c;                  /* 0x4C ? */
-    u16 field_0x4e;                  /* 0x4E ? */
-    s32 field_0x50;                  /* 0x50 ? */
-    u16 field_0x54;                  /* 0x54 ? */
-    u16 field_0x56;                  /* 0x56 ? */
-    s32 field_0x58;                  /* 0x58 ? */
-    float field_0x5c;                /* 0x5C ? */
-    s32 field_0x60;                  /* 0x60 ? */
-    s32 field_0x64;                  /* 0x64 ? */
-    s32 field_0x68;                  /* 0x68 ? */
-    s32 field_0x6c;                  /* 0x6C ? */
-    s32 field_0x70;                  /* 0x70 ? */
-    s32 field_0x74;                  /* 0x74 ? */
-    s32 field_0x78;                  /* 0x78 ? */
-    s32 field_0x7c;                  /* 0x7C ? */
-    s32 field_0x80;                  /* 0x80 ? */
-    s32 field_0x84;                  /* 0x84 ? */
-    s32 field_0x88;                  /* 0x88 ? */
-    float field_0x8c;                /* 0x8C ? */
-    s32 field_0x90;                  /* 0x90 ? */
-    s32 field_0x94;                  /* 0x94 ? */
-    s32 field_0x98;                  /* 0x98 ? */
-    s32 field_0x9c;                  /* 0x9C ? */
-    s32 field_0xa0;                  /* 0xA0 ? */
-    u16 field_0xa4;                  /* 0xA4 ? */
-    u16 field_0xa6;                  /* 0xA6 ? */
-    s32 field_0xa8;                  /* 0xA8 ? */
-    u16 field_0xac;                  /* 0xAC ? */
-    u16 field_0xae;                  /* 0xAE ? */
-    s32 field_0xb0;                  /* 0xB0 ? */
-    float field_0xb4;                /* 0xB4 ? */
-    s32 field_0xb8;                  /* 0xB8 ? */
-    s32 field_0xbc;                  /* 0xBC ? */
-    s32 field_0xc0;                  /* 0xC0 ? */
-    s32 field_0xc4;                  /* 0xC4 ? */
-    s32 field_0xc8;                  /* 0xC8 ? */
-    s32 field_0xcc;                  /* 0xCC ? */
-    s32 field_0xd0;                  /* 0xD0 ? */
-    s32 field_0xd4;                  /* 0xD4 ? */
-    s32 field_0xd8;                  /* 0xD8 ? */
-    s32 field_0xdc;                  /* 0xDC ? */
-    s32 field_0xe0;                  /* 0xE0 ? */
-    float field_0xe4;                /* 0xE4 ? */
-    s32 field_0xe8;                  /* 0xE8 ? */
-    s32 field_0xec;                  /* 0xEC ? */
+    PL_SHAPE_DATA shape[2];          /* 0x40 */
     /* size 0xF0 */
 
     cPlBody(cModel*);
@@ -107,9 +82,9 @@ public:
     cEm* getTarget();
     void setMode(int);
 
-    // static variable: Speed
-    // static variable: Range
-    // static variable: lockTime
+    static const float Speed;
+    static const float Range;
+    static const int lockTime;
 };
 
 class cPlWaist {
@@ -123,9 +98,9 @@ public:
 
     float set(float, float);
 
-    // static variable: ROT_LIMIT
-    // static variable: ROT_SPEED
-    // static variable: ROT_SPEED2
+    static const float ROT_LIMIT;
+    static const float ROT_SPEED;
+    static const float ROT_SPEED2;
 };
 
 class cMot3 {
@@ -156,6 +131,10 @@ public:
     float target; /* 0x04 */
     float keep;   /* 0x08: how much of `now` stays in a frame, 0 = none */
 
+    cMot3Ratio()
+    {
+        now = target = keep = 0.0f;
+    }
     void init(float ratio)
     {
         target = ratio;
@@ -198,6 +177,9 @@ extern CLOTH_INFO leonHolster;
 extern CLOTH_INFO girlHair;
 extern CLOTH_INFO girlSkirt;
 extern CLOTH_INFO girlSweater;
+extern CLOTH_INFO adaDress;
+extern CLOTH_INFO adaHair;
+extern CLOTH_INFO adaRibbon;
 
 /* The frames when a weapon can shoot again and when a reload can be left, for each weapon and level. */
 extern const float PlShotFrameTbl[][5];
