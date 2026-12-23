@@ -283,3 +283,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `beql x, zero; break 7` without a `div`, x a known constant: the division was worked out by the compiler, `n = 2560 / (fbw * 64)` with `fbw` just set. One check = one division, kept in a variable (set_disp_env).
 - [regs] the same small constant is loaded twice into two registers for two stores: one of them is calculated, `fbw = (disp_w + 63) / 64;` (set_disp_env).
 - [flow] `b` back to the top of a loop with the exit in the middle, ours turns the loop round -> `select = 0; while (select == 0) { ...; if (end) { select = 1; break; } TaskSleep(1); }` (tvModeWide).
+- [code] `v0 = this + n; s1 = v0; cmp v0` in front of a loop where ours computes the address into `s1` at once, and the first round of the loop reads `n(this)` directly -> the address must not be made before: the loop
+  has no pointer that starts at `&tbl[n]`; `if (tbl[n] != END) { p = (T*)tbl[n]; for (;;) { ...; if (p->next == END) { break; } p = p->next; } }` (cActionButton::move).

@@ -1,12 +1,13 @@
 #include "act_btn.h"
 #include "cockpit.h"
 #include "global.h"
-#include "include_asm.h"
 #include "id_sys.h"
 #include "mes.h"
 #include "pad.h"
 #include "pl_sub.h"
 #include "player.h"
+#include "sce_at.h"
+#include "sce_sys.h"
 #include "libgpu.h"
 
 /* The button of an action, ActionButton::DISP_FLAG */
@@ -55,7 +56,62 @@ void cActionButton::init()
     stop = SPF_CK(STOP_FLAG_17) ? 1 : 0;
 }
 
-INCLUDE_ASM(move__13cActionButton);
+/* Offers the first action of the list that is possible, and calls its function when the button is pressed. */
+void cActionButton::move()
+{
+    Cckpt.action_button.btn = 0;
+    active = 0;
+    if (SPF_CK(STOP_FLAG_17) || STA_CK(STATUS_FLAG_0B) || stop) {
+        init();
+        return;
+    }
+    if (ot[OT_NUM - 1] != OT_END) {
+        ACT_WORK* wk = (ACT_WORK*)ot[OT_NUM - 1];
+        for (;;) {
+            /* a place of the table itself is not an action */
+            if ((u32*)wk > &ot[OT_NUM - 1]) {
+                if (wk->flag & ACT_FLAG_OFF) {
+                    break;
+                }
+                if (checkPLStatus(wk)) {
+                    active = 1;
+                    if (!DPF_CK(DISP_FLAG_13) && !(wk->flag & ACT_FLAG_NO_DISP)) {
+                        disp(wk);
+                    }
+                    if (checkButton(wk) == true && wk->func) {
+                        u8 level = 1;
+                        if (wk->flag & ACT_FLAG_TASK_LEVEL) {
+                            level = 2;
+                        }
+                        switch (wk->func_type) {
+                        case ACTION_FUNC_TYPE_CALL:
+                            ((void (*)(void*, void*))wk->func)(wk->arg, wk->model);
+                            break;
+                        case ACTION_FUNC_TYPE_TASK:
+                            SceExec(20, wk->func, wk->arg, level, (SCE_PRIORITY)wk->prio, wk->model);
+                            break;
+                        case ACTION_FUNC_TYPE_SCE_AT: {
+                            SCE_AT_DATA* at = (SCE_AT_DATA*)wk->arg;
+                            SceAtSetExecFlg(at->id);
+                            ((void (*)(void*, void*))wk->func)(wk->arg, wk->model);
+                            if (at->hit_type & 0x80) {
+                                SceAtSetEnable(at->id, false);
+                            }
+                            break;
+                        }
+                        }
+                    }
+                    break;
+                }
+            }
+            if (wk->tag == OT_END) {
+                break;
+            }
+            wk = (ACT_WORK*)wk->tag;
+        }
+    }
+    init();
+}
 
 void cActionButton::disp(ACT_WORK* wk)
 {
