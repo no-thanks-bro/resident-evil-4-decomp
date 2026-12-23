@@ -16,6 +16,7 @@
 #include "model.h"
 #include "obj.h"
 #include "pen_cloth.h"
+#include "player.h"
 #include "ps2_dealtim2.h"
 #include "ps2gx.h"
 #include "ps2vif1.h"
@@ -343,7 +344,95 @@ void Light00_Move(cLight* light)
     light->color = light->base_color;
 }
 
-INCLUDE_ASM(setModel2__9cLightMgrP6cModel);
+/* Does the light belong to this model? */
+inline bool LightIsFor(cLight* light, const cModel* model)
+{
+    if (model->field_0x156 == 5) {
+        if (light->field_0x0f == 0xFF) {
+            return true;
+        }
+        return false;
+    }
+    if (light->field_0x0f == 0xFF) {
+        return false;
+    }
+    if (light->field_0x0f & model->light_info.flag) {
+        return true;
+    }
+    if (!(model->light_info.flag & 0x41) && light->isParent(model)) {
+        return true;
+    }
+    return false;
+}
+
+/* Is it a light for the program that the vector unit runs now? */
+inline bool LightIsDrawn(cLight* light)
+{
+    if (PS2VIF1::current_type != MPGTYPE_NORMAL && (light->field_0x0d == 3 || light->field_0x0d == 6)) {
+        return false;
+    }
+    if ((PS2VIF1::current_type == MPGTYPE_PARA2 || PS2VIF1::current_type == MPGTYPE_PARA1 || PS2VIF1::current_type == MPGTYPE_PARA2S
+            || PS2VIF1::current_type == MPGTYPE_PARA1S || PS2VIF1::current_type == MPGTYPE_SPECULAR_PARA1S
+            || PS2VIF1::current_type == MPGTYPE_SPECULAR_PARA2S)
+        && light->field_0x0d == 2) {
+        return false;
+    }
+    return true;
+}
+
+/* The lights that reach a model, four at most. */
+void cLightMgr::setModel2(cModel* model)
+{
+    int cnt = 0;
+    float power[4];
+
+    memset(model->light_info.light, 0, sizeof(model->light_info.light));
+    for (u32 i = 0; i < num; i++) {
+        cLight* light = fastAt(i);
+
+        if ((light->be_flag & 0x3) != 0x3) {
+            continue;
+        }
+        if (!LightIsFor(light, model)) {
+            continue;
+        }
+        if (!LightIsDrawn(light)) {
+            continue;
+        }
+        if (light->field_0x0e == 4) {
+            continue;
+        }
+        if (!checkKind(light->field_0x31)) {
+            continue;
+        }
+        if (model->id == 2 && (*(u8*)&((cPlayer*)model)->field_0x4e8 & 0x1) && (light->field_0x32 & 0x4)) {
+            continue;
+        }
+        if (i < 32 && !((1 << i) & model->light_info.mask) && !STA_CK(STATUS_FLAG_27) && !STA_CK(STATUS_FLAG_25)) {
+            continue;
+        }
+        if (light->color.r == 0 && light->color.g == 0 && light->color.b == 0) {
+            continue;
+        }
+        if (!check_hit(model, light)) {
+            continue;
+        }
+        cModel* parent = light->field_0xa0;
+        if (STA_CK(STATUS_FLAG_23) && parent != NULL && !(parent->be_flag & 0x800)) {
+            continue;
+        }
+        if (cnt < 4) {
+            model->light_info.light[cnt] = (s32)light;
+            power[cnt] = light->field_0x33;
+            cnt++;
+        } else {
+            break;
+        }
+        /* FAKE: an empty loop; without it the compiler shares the jumps to the end of the loop in another way */
+        do {
+        } while (0);
+    }
+}
 
 /* The lights that reach a cloth: up to 4 */
 void cLightMgr::setCloth(cModel* model, u32)
@@ -1024,7 +1113,154 @@ cLightEnv* cLit::getCut(u16 no)
     return (cLightEnv*)((u32)this + ofs[no]);
 }
 
-INCLUDE_ASM(versionUp__4cLit);
+/* Brings a file of an older version up to the newest one. */
+int cLit::versionUp()
+{
+    u32 i;
+    u32 j;
+    cLightEnv* env;
+    cLightWork* wk;
+
+    if (field_0x02 < 0x21) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->lod_pow = 0;
+                env->lod_num = 5;
+                env->lod_type = 0;
+                env->lod_dist = 0.0f;
+            }
+        }
+    }
+    if (field_0x02 < 0x23) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                for (j = 0; j < env->light_num; j++) {
+                    wk = env->getLightWork(j);
+                    if (wk->field_0x1d != 0) {
+                        wk->field_0x1d = 0;
+                    }
+                }
+            }
+        }
+    }
+    if (field_0x02 < 0x24) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->ambient_em = env->ambient_scr;
+                env->ambient = env->ambient_em;
+            }
+        }
+    }
+    if (field_0x02 < 0x25) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                for (j = 0; j < env->light_num; j++) {
+                    wk = env->getLightWork(j);
+                    if (wk->field_0x02 == 1) {
+                        wk->color = *(_GXColor*)&wk->field_0x50;
+                    }
+                }
+            }
+        }
+    }
+    if (field_0x02 < 0x26) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->field_0x40[1] = 2;
+                env->field_0x40[0] = 2;
+            }
+        }
+    }
+    if (field_0x02 < 0x27) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->flag = 0;
+                env->tune[0].r = 0;
+                env->tune[0].g = 0;
+                env->tune[0].b = 0;
+                env->tune[0].a = 0;
+                env->tune[1].r = 0;
+                env->tune[1].g = 0;
+                env->tune[1].b = 0;
+                env->tune[1].a = 0;
+                env->tune[2].r = 0;
+                env->tune[2].g = 0;
+                env->tune[2].b = 0;
+                env->tune[2].a = 0;
+            }
+        }
+    }
+    if (field_0x02 < 0x28) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->contrast[0] = 0;
+                env->contrast[1] = 0;
+                env->contrast[2] = 0;
+            }
+        }
+    }
+    if (field_0x02 < 0x29) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->field_0x48 = 0;
+            }
+        }
+    }
+    if (field_0x02 < 0x2A) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                for (j = 0; j < env->light_num; j++) {
+                    wk = env->getLightWork(j);
+                    if (wk->field_0x03 & 0x1) {
+                        wk->field_0x03 |= 0x40;
+                    }
+                }
+            }
+        }
+    }
+    if (field_0x02 < 0x2B) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                for (j = 0; j < env->light_num; j++) {
+                    wk = env->getLightWork(j);
+                    wk->field_0x1f = 3;
+                }
+            }
+        }
+    }
+    if (field_0x02 < 0x2C) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->wind.ang = 0;
+                env->wind.power = 0;
+                env->wind.rate = 0;
+            }
+        }
+    }
+    if (field_0x02 < 0x30) {
+        for (i = 0; i < cut_num; i++) {
+            if (IsValidAdr(env = getCut(i))) {
+                env->field_0x49 = 0;
+            }
+        }
+    }
+    int max = getMaxLight();
+    if (field_0x03 != max) {
+        field_0x03 = max;
+    }
+    field_0x02 = 0x31;
+    for (i = 0; i < cut_num; i++) {
+        if (IsValidAdr(env = getCut(i))) {
+            if (env->field_0x40[0] >= 6) {
+                env->field_0x40[0] = 3;
+            }
+            if (env->field_0x40[1] >= 6) {
+                env->field_0x40[1] = 3;
+            }
+        }
+    }
+    return 1;
+}
 
 int cLit::getMaxLight()
 {
@@ -1077,3 +1313,5 @@ void cPenWind::set()
 
     PenWindSet(x, y, z);
 }
+
+INCLUDE_DATA
