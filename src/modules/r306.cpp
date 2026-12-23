@@ -28,7 +28,7 @@ static void setLockerOpen(int no);
 static void openShelf(int no);
 static void setShelfOpen(int no);
 static void bgmTask();
-void keyTask();
+static void keyTask();
 static void keyLook();
 static void cardTask();
 static void cardLook();
@@ -142,7 +142,24 @@ static void bgmTask()
     }
 }
 
-INCLUDE_ASM(keyTask__Fv);
+/* The key is used: a message, and the door is open; at another place it does not fit. */
+static void keyTask()
+{
+    for (;;) {
+        while (ItemMgr.check(0x84) != 1) {
+            SceSleep(1);
+        }
+        if (Flg_ck(pG->loop_flag, 0)) {
+            SndCall(6, 4, NULL, 0, 0, NULL);
+            SceMesSet(4, 0, 1, 100, mesBottom());
+            Flg_on(pG->door_flag, 18);
+            SceAtDataReset(4);
+            SceAtSetEnable(6, false);
+        } else {
+            SceMesSet(2, 0, 1, 100, mesBottom());
+        }
+    }
+}
 
 static void keyLook()
 {

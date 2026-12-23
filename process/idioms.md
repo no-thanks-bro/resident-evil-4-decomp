@@ -349,3 +349,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   top, tested later; set again beside `y = 1`): it gets no register, its stores vanish, the 1 is made at the test. It is there though the code shows only the test (SndCall, 700 forms had missed it).
 - [order] The same cause (blocks that stand twice and are joined at the very end) also ends a block for the first scheduling: `li v0, 1` of the last `return 1;` lies behind loads it should be in front of, or a load gets
   `$v0` where ours has `$v1`: the tail with its `return 1;` stood in two branches (cEsp1a::SetFreeWork, FAKE: the test between them left no trace). Probe: `if (POINTER_IN_A_REGISTER) { TAIL } TAIL`.
+- [code] In a loop the same address stands in two saved registers (`addiu $s3, cMes+4; daddu $s1, $s3, $zero`), ours has one: the pointer is set twice in
+  a row in an inline function, `T* p = NULL; if (no >= 0 && no < 16) { p = &tbl[no]; } return p;`. The test disappears for a constant number, but loop.c does
+  not join a register that is set twice. Seen in `cc1plus -dL` as `consec 1` (`MessageControl::getMes`; solved `keyTask` of r306).

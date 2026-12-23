@@ -203,7 +203,15 @@ public:
     virtual ~MessageControl() {}
 
     void setLayout(int, LAYOUT_TYPE);
-    Message* getMes(int no) { return &mes[no]; }
+    Message* getMes(int no)
+    {
+        Message* p = NULL;
+
+        if (no >= 0 && no < 16) {
+            p = &mes[no];
+        }
+        return p;
+    }
     void setCharSpace(int no, s8 space) { mes[no].setCharSpace(space); }
     void setLineSpace(int no, s8 space) { mes[no].setLineSpace(space); }
     void setOt(int no, u16 type, u16 ot)
@@ -211,7 +219,7 @@ public:
         mes[no].ot_type = type;
         mes[no].ot_no = ot;
     }
-    void setQueue(int no, MES_CHAR* queue) { getMes(no)->setQueue(queue); }
+    void setQueue(int no, MES_CHAR* queue) { mes[no].setQueue(queue); }
     void setNumber(int no, u32 num, u16 digit, u32 which) { mes[no].setNumber(num, digit, which); }
     int getSelect(int no) { return mes[no].result; }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }

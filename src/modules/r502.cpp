@@ -714,17 +714,6 @@ inline void openBigDoor()
     SceEventEnd(0);
 }
 
-/* The same height as mesBottom().
-   FAKE: the pointer is set twice; only then the messages of itemTask do not share the address in one register */
-inline int mesHeight()
-{
-    MessageControl* control = &cMes;
-    Message* mes = NULL;
-
-    mes = control->mes;
-    return 336 - mes->getLineSpace() - mes->getHeight() - 1;
-}
-
 /* Waits until the player lays one of the two things behind the dial's door, or the crest into the big door. */
 static void itemTask()
 {
@@ -753,7 +742,7 @@ static void itemTask()
             SceAtSetEnable(0x16, false);
             setItemModel(0x82);
             SceSleep(1);
-            SceMesSet(11, 0x20, 1, 100, mesHeight());
+            SceMesSet(11, 0x20, 1, 100, mesBottom());
             SceMesWait();
             moveDoor(1);
             CamCtrl.Comeback(0);
@@ -782,7 +771,7 @@ static void itemTask()
                 item->setNoSuspend(true);
             }
             SceSleep(1);
-            SceMesSet(10, 0x20, 1, 100, mesHeight());
+            SceMesSet(10, 0x20, 1, 100, mesBottom());
             SPF_ON(STOP_FLAG_02);
             SceMesWait();
             moveDoor(1);
