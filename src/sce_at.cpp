@@ -138,7 +138,7 @@ static inline u8 itemKind(u16 id)
     ITEM_INFO info;
 
     itemInfo(id, &info);
-    return info.field_0x02;
+    return info.type;
 }
 void SceAtInit(SCE_AT_HEADER* at_file, SCE_AT_HEADER* item_file)
 {

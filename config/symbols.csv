@@ -936,3 +936,14 @@ main,0x3c1108,alpha_tbl
 main,0x455c60,pos_scale
 main,0x455c64,nrm_scale
 main,0x455c68,uv_scale
+main,0x119e48,lifeUp__Fs
+main,0x11e078,itemOrderNo__FUc
+main,0x11e130,itemOrderCompare__FPCvT0
+main,0x11e540,itemNumCompare__FPCvT0
+main,0x11e610,moneyUp__Fi
+main,0x11f1d0,itemCombine__FUsUsPUs
+main,0x11f9a0,noWeaponId__Fv
+main,0x11fe58,bulletCharge__FP5cItemT0i
+main,0x3a99c0,weaponTbl
+main,0x3a9d78,weaponLevelMaxTbl
+main,0x3a9e30,itemCombineTbl

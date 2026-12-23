@@ -202,6 +202,7 @@ extern CLOTH_INFO girlSweater;
 /* The frames when a weapon can shoot again and when a reload can be left, for each weapon and level. */
 extern const float PlShotFrameTbl[][5];
 extern const float PlReloadEndTbl[][3];
+extern const float PlReloadSpeedTbl[][3];
 
 int dmMotCk();
 

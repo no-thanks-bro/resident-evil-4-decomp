@@ -37,6 +37,7 @@ int strncmp(const char* a, const char* b, u32 size);
 void exit(int status);
 void abort();
 int puts(const char* s);
+void qsort(void* list, u32 num, u32 size, int (*compare)(const void*, const void*));
 
 double pow(double x, double y);
 float fabsf(float x);
