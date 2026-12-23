@@ -14,6 +14,7 @@ class Merchant;
 class IDSystem;
 class cObj;
 struct ID_UNIT;
+struct SS_MAP_WORK;
 
 enum OpeMdtNo { OpeMdtNo_0 };
 
@@ -69,8 +70,8 @@ struct SUB_SCREEN {
     void* field_0x258;               /* 0x258 */
     void* field_0x25c;               /* 0x25C */
     s32 field_0x260;                 /* 0x260 */
-    void* field_0x264;               /* 0x264 */
-    void* field_0x268;               /* 0x268 */
+    u32* field_0x264;                /* 0x264: the data file of the screen */
+    u32* field_0x268;                /* 0x268: a second one behind it */
     void* field_0x26c;               /* 0x26C */
     u32* field_0x270;                /* 0x270 */
     void* field_0x274;               /* 0x274 */
@@ -118,7 +119,7 @@ struct SUB_SCREEN {
     u8 field_0x37e[0x2];             /* 0x37E */
     cItem* field_0x380;              /* 0x380 */
     void* field_0x384;               /* 0x384 */
-    void* field_0x388;               /* 0x388 */
+    SS_MAP_WORK* map;                /* 0x388: of the map screen */
     void* field_0x38c;               /* 0x38C */
     void* field_0x390;               /* 0x390 */
     void* field_0x394;               /* 0x394 */
@@ -160,6 +161,7 @@ void SubScreenExitCore(SUB_SCREEN*);
 
 extern SUB_SCREEN SubScreenWk;
 extern IDSystem IdSub; /* the pictures of the screens */
+extern IDSystem IdNum; /* and those that are many of a kind: numbers, marks */
 void SubScreenExit();
 void numRetain(int);
 ID_UNIT* numParent(ID_CLASS);
