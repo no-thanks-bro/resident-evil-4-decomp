@@ -1,7 +1,8 @@
 # State
 
-**Where we are: 41.93% in matching C/C++ (4,190 functions, 2026-12-23). Second session running since then with 14 lanes:
-which lane has which part stands in `process/queue.md`.**
+**Where we are: 43.04% in matching C/C++ (4,315 functions, 2026-12-23). The user asked to wrap up: nothing new is launched, the 14
+running lanes finish and land. If this text still stands, the session was cut off before the last handoff: `tools/lane.sh status` first,
+then launch every part marked `lane N` in `process/queue.md` again in its lane (playbook §1, step 3).**
 
 ## Next steps (for the new chat)
 
