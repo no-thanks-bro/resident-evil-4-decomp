@@ -76,12 +76,12 @@ static void setNumber(int num, int digits, bool zero_off, u8 no, ID_CLASS id, bo
             unit = IdSys.unitPtr(no - i, id);
         }
         if (!on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             on = true;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
 }
@@ -107,8 +107,8 @@ int IDAdaMissionEnd::move()
     }
     setNumber(rate, 4, true, 0x01, (ID_CLASS)ID_ADA_RESULT, false);
     unit = IdSys.unitPtr(0x00, (ID_CLASS)ID_ADA_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = percent_ptn;
+    unit->anm_flag |= 2;
+    unit->ptn_no = percent_ptn;
     if (pG->shot_cnt_all) {
         rate = (int)(pG->hit_cnt_all * 100.0f / pG->shot_cnt_all + 0.5f);
     } else {
@@ -116,8 +116,8 @@ int IDAdaMissionEnd::move()
     }
     setNumber(rate, 4, true, 0x11, (ID_CLASS)ID_ADA_RESULT, false);
     unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_ADA_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = percent_ptn;
+    unit->anm_flag |= 2;
+    unit->ptn_no = percent_ptn;
     setNumber(pG->kill_cnt, 4, true, 0x21, (ID_CLASS)ID_ADA_RESULT, false);
     setNumber(pG->kill_cnt_all, 4, true, 0x31, (ID_CLASS)ID_ADA_RESULT, false);
     int cnt = pG->continue_cnt;
@@ -168,8 +168,8 @@ int IDAdaResult::move()
     }
     setNumber(rate, 4, true, 0x01, (ID_CLASS)ID_ADA_RESULT, false);
     ID_UNIT* unit = IdSys.unitPtr(0x00, (ID_CLASS)ID_ADA_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = 10;
     setNumber(pG->kill_cnt_all, 4, true, 0x21, (ID_CLASS)ID_ADA_RESULT, false);
     int cnt = pG->continue_cnt_all;
     if (cnt >= COUNT_MAX) {
@@ -206,7 +206,7 @@ void IDAdaResult::omake_init(u32* _data, bool sw)
     IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 6), 0xFF, (ID_CLASS)ID_ADA_RESULT, 13, 6, 0);
     if (sw == true) {
-        IdSys.unitPtr(0x20, (ID_CLASS)ID_ADA_RESULT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0x20, (ID_CLASS)ID_ADA_RESULT)->be_flag &= ~8;
     }
     timer = 0;
 }
@@ -352,13 +352,13 @@ static void moveCursor(AdasReport* report, bool restart)
     for (int i = 0; i < REPORT_NUM + 1; i++) {
         unit = IdSys.unitPtr(i + 1, (ID_CLASS)ID_ADA_REPORT);
         if (Flg_ck(pSys->field_0x04, 3) || i <= save->field_0x0d[0]) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         }
         if (i == report->report_no) {
             ID_UNIT* cursor = IdSys.unitPtr(0, (ID_CLASS)ID_ADA_REPORT);
-            cursor->field_0xc0 = unit->field_0xc0;
+            cursor->pos = unit->pos;
             if (restart) {
                 IdSys.setTime(cursor, 0);
             }
@@ -403,7 +403,7 @@ static int moveSelect(AdasReport* report)
             SndCall(0, 0x1B, NULL, 0, 0, NULL);
             report->first = 0;
         }
-        IdSys.unitPtr(0x07, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0x07, (ID_CLASS)ID_ADA_REPORT)->be_flag &= ~8;
         report->r_no[1]++;
     case 2: {
         int old = report->report_no;
@@ -427,7 +427,7 @@ static int moveSelect(AdasReport* report)
             SndCall(0, 4, NULL, 0, 0, NULL);
             report->wait = 0;
             ID_UNIT* unit = IdSys.unitPtr(0x07, (ID_CLASS)ID_ADA_REPORT);
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
             IdSys.setTime(unit, 0);
         } else if (Key.rep & 0x1000000) {
             if (report->report_no == REPORT_NUM) {
@@ -510,7 +510,7 @@ static int moveMovie(AdasReport* report)
         }
         report->r_no[1]++;
     case 4:
-        IdSys.unitPtr(0x00, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0x00, (ID_CLASS)ID_ADA_REPORT)->be_flag &= ~8;
         MovieBrowserExec(GetMovieBrowserListNo(6, report->report_no));
         report->r_no[1]++;
     case 5:
@@ -537,15 +537,15 @@ static int moveMovie(AdasReport* report)
         report->init();
         IdSys.set(report->select_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
         unit = IdSys.unitPtr(0xF8, (ID_CLASS)ID_ADA_REPORT);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
         unit = IdSys.unitPtr(0xF9, (ID_CLASS)ID_ADA_REPORT);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
         unit = IdSys.unitPtr(0xFA, (ID_CLASS)ID_ADA_REPORT);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
         unit = IdSys.unitPtr(0xFB, (ID_CLASS)ID_ADA_REPORT);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
         unit = IdSys.unitPtr(0xFC, (ID_CLASS)ID_ADA_REPORT);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
         report->first = 0;
         report->wait = 0;
         report->r_no[1] = 0;
@@ -557,7 +557,7 @@ static int moveMovie(AdasReport* report)
 /* How many pages a report has. */
 static int pageNum(int no)
 {
-    switch (pSys->field_0x08) {
+    switch (pSys->language) {
     case 0:
         return page_num_tbl[no][0];
     case 1:
@@ -595,29 +595,29 @@ static void dispPage(AdasReport* report, int no)
         n /= 10;
     }
     if (num < 10) {
-        IdSys.unitPtr(0x10, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
-        IdSys.unitPtr(0x13, (ID_CLASS)ID_ADA_REPORT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0x10, (ID_CLASS)ID_ADA_REPORT)->be_flag &= ~8;
+        IdSys.unitPtr(0x13, (ID_CLASS)ID_ADA_REPORT)->be_flag &= ~8;
         unit = IdSys.unitPtr(0x11, (ID_CLASS)ID_ADA_REPORT);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = now_digit[0];
+        unit->anm_flag |= 2;
+        unit->ptn_no = now_digit[0];
         unit = IdSys.unitPtr(0x12, (ID_CLASS)ID_ADA_REPORT);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = num_digit[0];
+        unit->anm_flag |= 2;
+        unit->ptn_no = num_digit[0];
     }
     unit = IdSys.unitPtr(0x01, (ID_CLASS)ID_ADA_REPORT);
     if (no == 0) {
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
     } else {
-        unit->field_0x00 |= 8;
+        unit->be_flag |= 8;
     }
     ID_UNIT* next = IdSys.unitPtr(0x02, (ID_CLASS)ID_ADA_REPORT);
     ID_UNIT* end = IdSys.unitPtr(0x03, (ID_CLASS)ID_ADA_REPORT);
     if (no == num - 1) {
-        next->field_0x00 &= ~8;
-        end->field_0x00 |= 8;
+        next->be_flag &= ~8;
+        end->be_flag |= 8;
     } else {
-        next->field_0x00 |= 8;
-        end->field_0x00 &= ~8;
+        next->be_flag |= 8;
+        end->be_flag &= ~8;
     }
 }
 
@@ -634,8 +634,8 @@ static int moveText(AdasReport* report)
         report->init();
         IdSys.set(report->text_id, 0xFF, (ID_CLASS)ID_ADA_REPORT, 13, 6, 0);
         mes_unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_ADA_REPORT);
-        mes_x = (int)((mes_unit->field_0xc0.x + 320.0f) * 0.8f);
-        mes_y = (int)((240.0f - mes_unit->field_0xc0.y) * 0.8f);
+        mes_x = (int)((mes_unit->pos.x + 320.0f) * 0.8f);
+        mes_y = (int)((240.0f - mes_unit->pos.y) * 0.8f);
         if (isJapanese()) {
             cMes.setupFont(28, 28, (u8*)report->font, 3);
         }
@@ -705,18 +705,18 @@ void AdaMissionStart::init(CHAPTER_NO chapter)
         ID_UNIT* name = IdSys.unitPtr(name_no[i], (ID_CLASS)ID_ADA_REPORT);
         ID_UNIT* picture = IdSys.unitPtr(picture_no[i], (ID_CLASS)ID_ADA_REPORT);
         if (i == no) {
-            name->field_0x00 |= 8;
-            picture->field_0x00 |= 8;
+            name->be_flag |= 8;
+            picture->be_flag |= 8;
         } else {
-            name->field_0x00 &= ~8;
-            picture->field_0x00 &= ~8;
+            name->be_flag &= ~8;
+            picture->be_flag &= ~8;
         }
     }
     unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_ADA_REPORT);
-    unit->field_0x00 &= ~8;
+    unit->be_flag &= ~8;
     unit = IdSys.unitPtr(0xFD, (ID_CLASS)ID_ADA_REPORT);
-    unit->field_0x00 &= ~8;
-    unit->field_0xb2 |= 0xF;
+    unit->be_flag &= ~8;
+    unit->stop_flag |= 0xF;
     timer = 0;
     r_no = 0;
     str_id = SndStrReq(0, 80, 0x80000003, 0, 0, 0.0f);
@@ -735,20 +735,20 @@ int AdaMissionStart::move()
                 break;
             }
             unit = IdSys.unitPtr(0xFD, (ID_CLASS)ID_ADA_REPORT);
-            unit->field_0x00 |= 8;
-            unit->field_0xb2 &= ~0xF;
+            unit->be_flag |= 8;
+            unit->stop_flag &= ~0xF;
             for (u32 i = 1; i < sizeof(name_no); i++) {
                 IdSys.setTime(IdSys.unitPtr(name_no[i], (ID_CLASS)ID_ADA_REPORT), 162);
             }
             unit = IdSys.unitPtr(0x10, (ID_CLASS)ID_ADA_REPORT);
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
         r_no = 1;
         break;
     case 1:
         if (Key.trg & KEY_SKIP) {
             unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_ADA_REPORT);
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
             IdSys.setTime(unit, 0);
             timer = 0;
             r_no = 2;

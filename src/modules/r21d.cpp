@@ -81,7 +81,7 @@ struct TRAP {
     {
         if (SceAtHitCheck(at_hit) == 1 && !STA_CK(STATUS_FLAG_0B)) {
             SndCall(6, 10, NULL, 0, 0, NULL);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
             pPL->dmg_info.set(0, 0x80);
             pPL->setNoSuspend(1);
             pPL->beginEvent(0);

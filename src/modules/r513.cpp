@@ -1623,7 +1623,7 @@ static void shootBattery0()
                     PSVECScale(&speed, &speed, 3000.0f / PSVECMag(&speed));
                     esp->pos = from;
                     esp->speed = speed;
-                    esp->core.field_0x00 |= 1;
+                    esp->core.flag |= 1;
                 }
             }
         } else {
@@ -1696,7 +1696,7 @@ static void breakBattery0Task()
     setPosAng(pl, -15450.0f, -5350.0f, -12980.0f, 2.3f);
     pl->atari_info.offSca();
     pl->setNoSuspend(true);
-    pl->motionSet(pl->field_0x528[0], pl->field_0x528[1], pl->field_0x528[95], pl->field_0x528[96], 0, 0, 0);
+    pl->motionSet(pl->mot_tbl[0], pl->mot_tbl[1], pl->mot_tbl[95], pl->mot_tbl[96], 0, 0, 0);
     CamCtrl.Comeback(0);
     CamCtrl.CutCall(33);
     for (int i = 0; i < 20; i++) {
@@ -1715,7 +1715,7 @@ static void breakBattery0Task()
     SeAtSetOnOff(3, 1);
     float speed = -40.0f;
     for (int i = 0; i < 20; i++) {
-        if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+        if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
             EstSet(NULL, -1, &pl->pos, NULL, 3, 19, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
@@ -2065,7 +2065,7 @@ static void tower0Begin()
     pPL->beginEvent(0);
     pPL->setNoSuspend(true);
     pPL->be_flag |= 0x200000;
-    if (pG->field_0x7eea == 2 && pG->field_0x7eeb == 3) {
+    if (pG->pl_type == 2 && pG->pl_costume == 3) {
         pPL->adaDressMotReset();
     }
     SndRoomStrStart(1, 0, true);
@@ -2659,7 +2659,7 @@ static void countTask()
 static void saveTask()
 {
     for (;;) {
-        if (Flg_ck(pG->field_0x1d0, 0)) {
+        if (Flg_ck(pG->sce_at_flag, 0)) {
             RSF_ON(pG->room_no, 12);
             GameSave.save(pSaveData, -1);
             SceExit();

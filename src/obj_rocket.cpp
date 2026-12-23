@@ -33,7 +33,7 @@ void cObjRocket::init()
     cModelInfo* info = modelInit(WepCommonData(112), WepCommonData(113));
 
     if (info) {
-        if (pG->field_0x7ee3 == 1) {
+        if (pG->wep_type == 1) {
             info->color.r = 0xFF;
             info->color.g = 0x78;
             info->color.b = 0x80;
@@ -51,7 +51,7 @@ void cObjRocket::move()
 
     switch (r_no[0]) {
     case 0:
-        if (pl->field_0x958->field_0x34 && pl->field_0x958->field_0x34->isTrans()) {
+        if (pl->wep->obj && pl->wep->obj->isTrans()) {
             be_flag |= 2;
         } else {
             be_flag &= ~2;
@@ -138,7 +138,7 @@ void cObjRocket::move()
                 r_no[0] = 2;
             }
         }
-        if (motion.field_0xd4 >= motion.field_0xdc - 1) {
+        if (motion.seq_frame >= motion.seq_max_frame - 1) {
             r_no[0] = 2;
         }
         if (--time < 0) {
@@ -189,7 +189,7 @@ void cObjLauncher::init(const cModel* model)
     cModelInfo* info = modelInit(WepCommonData(118), WepCommonData(117));
 
     if (info) {
-        if (pG->field_0x7ee3 == 1) {
+        if (pG->wep_type == 1) {
             info->color.r = 0xA0;
             info->color.g = 0xD0;
             info->color.b = 0xE0;
@@ -198,8 +198,8 @@ void cObjLauncher::init(const cModel* model)
         atari_info.off();
         light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
         grip(false);
-        field_0x410 = (cModel*)model;
-        if (pG->field_0x7ee3 != 2) {
+        parent_model = (cModel*)model;
+        if (pG->wep_type != 2) {
             field_0x3f0 = WepData(30);
             field_0x3f4 = WepData(30);
         } else {
@@ -211,7 +211,7 @@ void cObjLauncher::init(const cModel* model)
             loadRocket();
         }
         if (bulletNum() == 0) {
-            pPL->field_0x524 |= 0x400;
+            pPL->pl_flag |= 0x400;
         }
     }
 }
@@ -228,15 +228,15 @@ void cObjLauncher::loadRocket()
 
 void cObjLauncher::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         if (rocket) {
             if (!ckBoss()) {
                 launch();
-                if (pG->field_0x7ee3 == 2) {
+                if (pG->wep_type == 2) {
                     loadRocket();
                 }
             }
-            field_0x417 = 1;
+            step = 1;
         }
     } else if (MotionGetState(this)) {
         setMode(0);
@@ -248,7 +248,7 @@ bool cObjLauncher::ckBoss()
 {
     cEm* em = pPL->field_0x8ec;
 
-    if (pG->field_0x7ee3 != 1) {
+    if (pG->wep_type != 1) {
         return false;
     }
     if (em && em->hp > 0) {
@@ -291,10 +291,10 @@ void cObjLauncher::launch()
 
 void cObjLauncher::moveDrop()
 {
-    switch (field_0x417) {
+    switch (step) {
     case 0:
         drop(true);
-        field_0x417 = 1;
+        step = 1;
         break;
     case 1:
         break;
@@ -315,8 +315,8 @@ void cObjLauncher::drop(bool sound)
         obj->parts->ang.x = 0.0f;
         obj->parts->ang.y = 0.0f;
         obj->parts->ang.z = 0.0f;
-        obj->field_0x416 = 6;
-        obj->field_0x417 = 1;
+        obj->mode = 6;
+        obj->step = 1;
 
         Vec from = obj->pos;
         Vec to;
@@ -344,7 +344,7 @@ void cObjLauncher::drop(bool sound)
 /* In the hand, or on the back. */
 void cObjLauncher::grip(bool hand)
 {
-    if (pG->field_0x7ee3 == 2) {
+    if (pG->wep_type == 2) {
         parts->parent = pPL->getPartsPtr(10);
         motionSet(WepData(29), 0, 0, 1, 0);
     } else if (hand == true) {
@@ -372,7 +372,7 @@ int cObjLauncher::keyKamae()
 void cObjLauncher::interrupt()
 {
     cObjWep::interrupt();
-    if (pG->field_0x7ee3 == 2) {
+    if (pG->wep_type == 2) {
         grip(true);
     } else if (flag & 1) {
         drop(true);
@@ -383,37 +383,37 @@ void cObjLauncher::interrupt()
 
 void cObjLauncher::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(8);
-    pl->field_0x528[0x02] = WepData(9);
-    pl->field_0x528[0x06] = WepData(11);
-    pl->field_0x528[0x08] = WepData(10);
-    pl->field_0x528[0x0B] = WepData(12);
-    pl->field_0x528[0x0D] = WepData(13);
-    pl->field_0x528[0x0F] = WepData(14);
-    pl->field_0x528[0x01] = WepData(33);
-    pl->field_0x528[0x03] = WepData(34);
-    pl->field_0x528[0x07] = WepData(36);
-    pl->field_0x528[0x09] = WepData(35);
-    pl->field_0x528[0x0C] = WepData(37);
-    pl->field_0x528[0x0E] = WepData(38);
-    pl->field_0x528[0x10] = WepData(39);
-    pl->field_0x528[0x3D] = WepCommonData(93);
-    if (pG->field_0x7ee3 != 2) {
-        pl->field_0x528[0x39] = WepData(42);
-        pl->field_0x528[0x3A] = WepData(43);
-        pl->field_0x528[0x41] = WepData(44);
-        pl->field_0x528[0x42] = WepData(45);
-        pl->field_0x528[0x3F] = WepData(40);
-        pl->field_0x528[0x40] = WepData(41);
+    pl->mot_tbl[0x00] = WepData(8);
+    pl->mot_tbl[0x02] = WepData(9);
+    pl->mot_tbl[0x06] = WepData(11);
+    pl->mot_tbl[0x08] = WepData(10);
+    pl->mot_tbl[0x0B] = WepData(12);
+    pl->mot_tbl[0x0D] = WepData(13);
+    pl->mot_tbl[0x0F] = WepData(14);
+    pl->mot_tbl[0x01] = WepData(33);
+    pl->mot_tbl[0x03] = WepData(34);
+    pl->mot_tbl[0x07] = WepData(36);
+    pl->mot_tbl[0x09] = WepData(35);
+    pl->mot_tbl[0x0C] = WepData(37);
+    pl->mot_tbl[0x0E] = WepData(38);
+    pl->mot_tbl[0x10] = WepData(39);
+    pl->mot_tbl[0x3D] = WepCommonData(93);
+    if (pG->wep_type != 2) {
+        pl->mot_tbl[0x39] = WepData(42);
+        pl->mot_tbl[0x3A] = WepData(43);
+        pl->mot_tbl[0x41] = WepData(44);
+        pl->mot_tbl[0x42] = WepData(45);
+        pl->mot_tbl[0x3F] = WepData(40);
+        pl->mot_tbl[0x40] = WepData(41);
     } else if (parts->parent == pPL->getPartsPtr(2)) {
         gripBack();
     } else {
         grip(true);
     }
-    pl->field_0x528[0x55] = WepData(26);
-    pl->field_0x528[0x59] = WepData(46);
-    pl->field_0x528[0x5B] = WepData(27);
-    pl->field_0x528[0x57] = WepData(28);
+    pl->mot_tbl[0x55] = WepData(26);
+    pl->mot_tbl[0x59] = WepData(46);
+    pl->mot_tbl[0x5B] = WepData(27);
+    pl->mot_tbl[0x57] = WepData(28);
     setHand();
 }
 
@@ -421,7 +421,7 @@ void cObjLauncher::setHand()
 {
     cPlayer* pl = pPL;
 
-    if (!(pl->field_0x524 & 0x400)) {
+    if (!(pl->pl_flag & 0x400)) {
         pl->body->initWepHand(WepData(7));
         pl->setRightHand(1);
         pl->setLeftHand(4);

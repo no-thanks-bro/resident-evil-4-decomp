@@ -103,7 +103,7 @@ static Vec Em2f_shore_pos = { -46800.0f, -734.0f, 22157.0f };
 static CAMERA Em2f_camera = { { { 0.0f } } };
 
 /* Is the motion at this frame? */
-#define MOT_FRAME(em, frame) ((em)->motion.field_0xd4 > (frame) - 0.3f && (em)->motion.field_0xd4 < (frame) + 0.3f)
+#define MOT_FRAME(em, frame) ((em)->motion.seq_frame > (frame) - 0.3f && (em)->motion.seq_frame < (frame) + 0.3f)
 
 extern "C" void _prolog()
 {
@@ -203,7 +203,7 @@ void cEm2f::move()
     atari_info.move();
     SatMgr.check(this, 0);
     Em2fBoatHitCk(this);
-    if (motion.field_0xcc & 0x10) {
+    if (motion.seq_flag & 0x10) {
         if (wk->swim_se_timer) {
             wk->swim_se_timer--;
         } else {
@@ -335,13 +335,13 @@ static void Em2f_R0_Move(cEm2f* em)
 {
     em->em_flag &= ~0x1FC;
     Em2f_R1_tbl[em->r_no[1]](em);
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         em->em_flag |= 4;
     }
-    if (em->motion.field_0xcc & 0x80) {
+    if (em->motion.seq_flag & 0x80) {
         em->em_flag |= 8;
     }
-    if (em->motion.field_0xcc & 8) {
+    if (em->motion.seq_flag & 8) {
         em->em_flag |= 0x10;
     }
 }
@@ -429,7 +429,7 @@ static void Em2f_R1_03(cEm2f* em)
         em->ang.y += Muku(&em->pos, &wk->rest_pos, em->ang.y, PI / 200.0f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionMove(em, NULL);
-        if (em->motion.field_0xcc & 0x40) {
+        if (em->motion.seq_flag & 0x40) {
             wk->flag |= 0x20;
         } else {
             wk->flag &= ~0x20;
@@ -557,7 +557,7 @@ static void Em2f_R1_04(cEm2f* em)
         }
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 2) {
+        if (em->motion.seq_flag & 2) {
             em->ang.y += Muku(&em->pos, &wk->rest_pos, em->ang.y, PI / 200.0f);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -723,7 +723,7 @@ static void Em2f_R1_07(cEm2f* em)
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         } else {
-            if (em->motion.field_0xcc & 1) {
+            if (em->motion.seq_flag & 1) {
                 if (STA_CK(STATUS_FLAG_29)) {
                     pPL->setRno(0, 15, 9, 0);
                     SndCall(8, 30, &em->pos, em->id, 0, em);
@@ -820,7 +820,7 @@ static void Em2f_R1_08(cEm2f* em)
             wk->timer2--;
             em->em_flag |= 0x100;
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             SndCall(8, 25, &em->pos, em->id, 0, em);
         }
         if (MotionMove(em, NULL)) {
@@ -834,7 +834,7 @@ static void Em2f_R1_08(cEm2f* em)
                 em->r_no[3] = 0;
             }
         } else {
-            if (em->motion.field_0xcc & 1) {
+            if (em->motion.seq_flag & 1) {
                 if (STA_CK(STATUS_FLAG_29)) {
                     pPL->setRno(0, 15, 9, 0);
                     pPL->setTrans(false);
@@ -965,7 +965,7 @@ static void Em2f_R1_09(cEm2f* em)
             em->em_flag |= 0x100;
         }
         wk->flag |= 0x480;
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             SndCall(8, 27, &em->pos, em->id, 0, em);
         }
         if (MotionMove(em, NULL)) {
@@ -1078,10 +1078,10 @@ static void Em2f_R1_0A(cEm2f* em)
             }
             Em2fCameraMove(em);
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             pPL->setTrans(false);
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             DiedemoExec(2, 0);
             pG->pl_life = 0;
         }
@@ -1254,7 +1254,7 @@ static void Em2fMotionSet(cEm2f* em, void* mot, void* mot_l, void* mot_r, void* 
         wk->blend_hokan--;
     }
     wk->blend_frame++;
-    if (wk->blend_frame >= em->motion.field_0xdc) {
+    if (wk->blend_frame >= em->motion.seq_max_frame) {
         wk->blend_frame = 0;
     }
 }
@@ -1683,7 +1683,7 @@ static void Em2fTentacleMove(cEm2f* em)
     u16 frame = (*(u16*)EmMotion(em, 49) & 0x3FFF) / 6;
     u32 i;
 
-    if ((em->motion.field_0xcc & 0x20) && (wk->flag & 0x80)) {
+    if ((em->motion.seq_flag & 0x20) && (wk->flag & 0x80)) {
         for (i = 0; i < 6; i++) {
             Vec pos;
             Vec ang;

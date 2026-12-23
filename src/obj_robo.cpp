@@ -80,7 +80,7 @@ cObjRobo* SetObjRobo(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
         ObjMgr.destroy(obj);
         return NULL;
     }
-    obj->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
+    obj->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 5000.0f, 10000.0f, 5000.0f }, 0x10);
     obj->atari_info.off();
     if (pos) {
@@ -150,7 +150,7 @@ void cObjRobo::R0Init(cObjRobo* obj)
     for (int i = 0; i < 2; i++) {
         Vec smd_pos = { 0.0f, 0.0f, 0.0f };
         Vec smd_ang = { 0.0f, 0.0f, 0.0f };
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 smd_model = data[8];
         u32 smd_tpl = data[9];
         cModel* smd = wk->smd[i] =
@@ -191,7 +191,7 @@ void cObjRobo::R0Init(cObjRobo* obj)
     };
     for (int i = 0; i < 14; i++) {
         wk->hit[i] = NULL;
-        cEmHit* hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), NULL, NULL, 1);
+        cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL, 1);
         if (hit) {
             hit->setParent((cEm*)obj, hit_tbl[i].parts, 0);
             if (hit_tbl[i].parts == 21 || hit_tbl[i].parts == 22) {
@@ -217,16 +217,16 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
         wk->step++;
     case 1:
         Vec pos[2];
-        if (obj->motion.field_0xcc & 1) {
+        if (obj->motion.seq_flag & 1) {
             SndCall(6, 2, &obj->getPartsPtr(10)->world, 0, 0, NULL);
         }
-        if (obj->motion.field_0xcc & 2) {
+        if (obj->motion.seq_flag & 2) {
             SndCall(6, 1, &obj->getPartsPtr(5)->world, 0, 0, NULL);
         }
-        if (obj->motion.field_0xcc & 4) {
+        if (obj->motion.seq_flag & 4) {
             SndCall(6, 4, &obj->getPartsPtr(10)->world, 0, 0, NULL);
         }
-        if (obj->motion.field_0xcc & 8) {
+        if (obj->motion.seq_flag & 8) {
             SndCall(6, 3, &obj->getPartsPtr(5)->world, 0, 0, NULL);
         }
         for (int i = 0; i < 2; i++) {
@@ -238,7 +238,7 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
         }
         MotionMove(obj, NULL);
         obj->partsWorldCalc();
-        if (pl->field_0x524 & 0x80) {
+        if (pl->pl_flag & 0x80) {
             pl->setPos(pl->field_0x510);
         }
         for (u32 j = 0; j < EmMgr.getArrayNum(); j++) {
@@ -327,7 +327,7 @@ void cObjRobo::R0WaitDoor(cObjRobo* obj)
         }
         break;
     case 2:
-        if (obj->motion.field_0xcc & 1) {
+        if (obj->motion.seq_flag & 1) {
             EstSet(obj, -1, NULL, NULL, 1, 0xC, 1, 4, NULL, NULL);
             wk->door_timer = 0;
         }
@@ -459,19 +459,19 @@ void cObjRobo::WalkSequence(cObjRobo* obj, bool hit)
 {
     Robo_setPos(obj, obj->pos.x, obj->pos.y, -16560.0f);
     Robo_setAng(obj, 0.0f, -PI / 2, 0.0f);
-    if (obj->motion.field_0xcc & 4) {
+    if (obj->motion.seq_flag & 4) {
         cParts* parts = obj->getPartsPtr(13);
         if (parts) {
             SndCall(6, 7, &parts->world, 0, 0, NULL);
         }
     }
-    if (obj->motion.field_0xcc & 8) {
+    if (obj->motion.seq_flag & 8) {
         cParts* parts = obj->getPartsPtr(16);
         if (parts) {
             SndCall(6, 7, &parts->world, 0, 0, NULL);
         }
     }
-    if (obj->motion.field_0xcc & 1) {
+    if (obj->motion.seq_flag & 1) {
         if (hit == true) {
             obj->WalkHitCk(obj);
         }
@@ -481,7 +481,7 @@ void cObjRobo::WalkSequence(cObjRobo* obj, bool hit)
             SndCall(6, 8, &parts->world, 0, 0, NULL);
         }
     }
-    if (obj->motion.field_0xcc & 2) {
+    if (obj->motion.seq_flag & 2) {
         if (hit == true) {
             obj->WalkHitCk(obj);
         }
@@ -617,7 +617,7 @@ void cObjRobo::SatMove(cObjRobo* obj, tagVec* old_pos, u32 no)
     now.z = 0.0f;
     PSMTXMultVec(parts->mat, &now, &now);
     PSVECSubtract(&now, (Vec*)old_pos, &move);
-    if (!(pl->field_0x524 & 0x100)) {
+    if (!(pl->pl_flag & 0x100)) {
         if (SatMoveSub(pl, &pos, &move) == 1) {
             pG->field_0x7e80 = move;
             STA_ON(STATUS_FLAG_1A);

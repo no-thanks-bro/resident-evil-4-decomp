@@ -286,7 +286,7 @@ void R226Main()
     if (!RSF_CK(pG->room_no, 9)) {
         return;
     }
-    if ((Flg_ck(pG->field_0x1d0, 7) || Flg_ck(pG->field_0x1d0, 8)) && SceCountEmAlive(0x10, 0x20) < 11) {
+    if ((Flg_ck(pG->sce_at_flag, 7) || Flg_ck(pG->sce_at_flag, 8)) && SceCountEmAlive(0x10, 0x20) < 11) {
         if (!RSF_CK(pG->room_no, 18)) {
             pWork->em[3].setEm(0xB3, -1, false, true, true);
             pWork->em[3].setNoSuspend(false);
@@ -320,7 +320,7 @@ static void lookRobo()
 {
     cObjRobo* robo = pWork->robo;
 
-    if (pPL->field_0x524 & 0x100) {
+    if (pPL->pl_flag & 0x100) {
         SceExit();
     }
     if (RSF_CK(pG->room_no, 10)) {
@@ -749,7 +749,7 @@ static void passageEnd()
     pPL->setPos(-57500.0f, 1000.0f, -16400.0f);
     MotionSetCore(pPL, &pPL->motion, (void*)DataAdr(pG->room_data, 56), NULL, 3, 1, 0);
     while (MotionGetState(pPL) == 0) {
-        if (pPL->motion.field_0xd4 > 11.7f && pPL->motion.field_0xd4 < 12.3f) {
+        if (pPL->motion.seq_frame > 11.7f && pPL->motion.seq_frame < 12.3f) {
             EstSet(NULL, -1, &pPL->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
         }
         SceSleep(1);
@@ -905,7 +905,7 @@ bool ButtonCount(int* power, int* level_old, int* level, int* wait, int level_po
     if (*level_old != *level) {
         *level_old = *level;
         u16* pl_seq = (u16*)seq[*level];
-        float rate = pl->motion.field_0xd4 / pl->motion.field_0xdc;
+        float rate = pl->motion.seq_frame / pl->motion.seq_max_frame;
         u32 frame_max = *pl_seq;
         u32 frame = (u32)(frame_max * rate) + 1;
         if (frame >= frame_max) {
@@ -969,7 +969,7 @@ static void passageMove(cPlayer* pl)
 
     switch (pl->r_no[2]) {
     case 0:
-        pl->field_0x4d0 = 0x55;
+        pl->work0 = 0x55;
         Cckpt.lifeMeterDisp(false);
         pPL->pos.x = -8540.0f;
         pPL->pos.y = 1000.0f;
@@ -982,7 +982,7 @@ static void passageMove(cPlayer* pl)
         pl->r_no[2] = 1;
     case 1:
         MotionSetCore(pl, &pl->motion, (void*)mot, (void*)seq[pWork->run_level], 10, 5, 0);
-        pl->field_0x4f0 = 1.0f;
+        pl->work_f = 1.0f;
         pl->r_no[2] = 2;
     case 2:
         setPassageCam(pl, 1.0f);
@@ -1063,7 +1063,7 @@ static void bridgeMove(cPlayer* pl)
 
     switch (pl->r_no[2]) {
     case 0:
-        pl->field_0x4d0 = 0x55;
+        pl->work0 = 0x55;
         Cckpt.lifeMeterDisp(false);
         pPL->atari_info.offSca();
         pPL->pos.x = -70500.0f;
@@ -1078,7 +1078,7 @@ static void bridgeMove(cPlayer* pl)
         pl->r_no[2] = 1;
     case 1:
         MotionSetCore(pl, &pl->motion, (void*)mot, (void*)seq[pWork->run_level], 10, 5, 0);
-        pl->field_0x4f0 = 1.0f;
+        pl->work_f = 1.0f;
         pl->r_no[2] = 2;
     case 2:
         setBridgeCam(pl, 1.0f);
@@ -1117,19 +1117,19 @@ static void bridgeMove(cPlayer* pl)
         pl->r_no[2] = 4;
     case 4:
         pl->dmg_info.time = 120;
-        if (model->motion.field_0xd4 >= pull_frame) {
+        if (model->motion.seq_frame >= pull_frame) {
             if (Key.trg & KEY_PUSH) {
                 pWork->hang_count++;
             }
             ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
         }
-        if (model->motion.field_0xd4 > 9.7f && model->motion.field_0xd4 < 10.3f) {
+        if (model->motion.seq_frame > 9.7f && model->motion.seq_frame < 10.3f) {
             SndCall(1, 0x10, &pPL->pos, 0, 0, NULL);
         }
-        if (model->motion.field_0xd4 > 23.7f && model->motion.field_0xd4 < 24.3f) {
+        if (model->motion.seq_frame > 23.7f && model->motion.seq_frame < 24.3f) {
             SndCall(1, 0x34, &pPL->pos, 0, 0, NULL);
         }
-        if (model->motion.field_0xd4 > 29.7f && model->motion.field_0xd4 < 30.3f) {
+        if (model->motion.seq_frame > 29.7f && model->motion.seq_frame < 30.3f) {
             SndCall(1, 0x4F, &pPL->pos, 0, 0, NULL);
         }
         if (MotionMove(pl, NULL)) {
@@ -1192,7 +1192,7 @@ static void bridgeMove(cPlayer* pl)
 /* The player dies: 0 = under the statue or a pillar, 1 = he falls with the bridge. */
 static void startDie(cEm* em, u8 type)
 {
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
     QuakeExec(0, 0, 5, 22.0f, 2);
     DiedemoExec(90, 1);
     if (type == 0) {
@@ -1215,10 +1215,10 @@ static void pressMove(cPlayer* pl)
         SndCall(1, 0x4B, &pPL->pos, 0, 0, NULL);
         pl->r_no[2]++;
     case 1:
-        if (model->motion.field_0xd4 > 22.7f && model->motion.field_0xd4 < 23.3f) {
+        if (model->motion.seq_frame > 22.7f && model->motion.seq_frame < 23.3f) {
             PlSetDamageSe(13);
         }
-        if (model->motion.field_0xd4 > 21.7f && model->motion.field_0xd4 < 22.3f) {
+        if (model->motion.seq_frame > 21.7f && model->motion.seq_frame < 22.3f) {
             SndCall(5, 5, &pPL->pos, 0, 0, NULL);
         }
         MotionMove(pl, NULL);
@@ -1244,7 +1244,7 @@ static void fallMove(cPlayer* pl)
     case 1:
         pWork->fall_speed += accel;
         pl->setPos(pl->pos.x, pl->pos.y - pWork->fall_speed, pl->pos.z);
-        if (model->motion.field_0xd4 > 22.7f && model->motion.field_0xd4 < 23.3f) {
+        if (model->motion.seq_frame > 22.7f && model->motion.seq_frame < 23.3f) {
             PlSetDamageSe(13);
         }
         MotionMove(pl, NULL);

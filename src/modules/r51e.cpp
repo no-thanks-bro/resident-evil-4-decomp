@@ -484,7 +484,7 @@ static void bossTask()
     };
     for (int i = 0; i < HIT_NUM; i++) {
         pWork->hit[i] = NULL;
-        cEmHit* hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), NULL, NULL, 1);
+        cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL, 1);
         if (hit) {
             hit->setParent((cEm*)pWork->boss, hit_tbl[i].parts, 0);
             YarareInit(hit, hit_tbl[i].x, hit_tbl[i].y, hit_tbl[i].z, hit_tbl[i].r, hit_tbl[i].h, 0, 1);
@@ -569,7 +569,7 @@ static void bossTask()
                 boss_step++;
                 break;
             case 1:
-                if (pWork->boss->motion.field_0xbe & 4) {
+                if (pWork->boss->motion.end_state & 4) {
                     pWork->boss->motionSet(DataAdr(pG->room_data, 87), 3, 0, 4, 0);
                     boss_step++;
                 }
@@ -587,7 +587,7 @@ static void bossTask()
                 boss_step++;
                 break;
             case 3:
-                if (pWork->boss->motion.field_0xbe & 4) {
+                if (pWork->boss->motion.end_state & 4) {
                     pWork->boss->motionSet(DataAdr(pG->room_data, 87), 3, 0, 4, 0);
                     boss_step++;
                 }
@@ -597,7 +597,7 @@ static void bossTask()
                 boss_step++;
                 break;
             case 5:
-                if (pWork->boss->motion.field_0xbe & 4) {
+                if (pWork->boss->motion.end_state & 4) {
                     boss_state = 0;
                     boss_step = 0;
                 }
@@ -612,7 +612,7 @@ static void bossTask()
                 boss_step++;
                 break;
             case 1:
-                if (pWork->boss->motion.field_0xbe & 4) {
+                if (pWork->boss->motion.end_state & 4) {
                     boss_state = 0;
                     boss_step = 0;
                 }
@@ -627,7 +627,7 @@ static void bossTask()
                 boss_step++;
                 break;
             case 1:
-                if (pWork->boss->motion.field_0xbe & 4) {
+                if (pWork->boss->motion.end_state & 4) {
                     boss_state = 0;
                     boss_step = 0;
                 }
@@ -641,7 +641,7 @@ static void bossTask()
                 boss_step++;
                 break;
             case 1:
-                if (pWork->boss->motion.field_0xbe & 4) {
+                if (pWork->boss->motion.end_state & 4) {
                     boss_state = 0;
                     boss_step = 0;
                 }
@@ -670,7 +670,7 @@ static void bossTask()
                 man_step++;
                 break;
             case 1:
-                if (pWork->man->motion.field_0xd4 >= 50.0f) {
+                if (pWork->man->motion.seq_frame >= 50.0f) {
                     if (boss_state == 0) {
                         boss_state = side == false ? 2 : 3;
                         boss_step = 0;
@@ -682,7 +682,7 @@ static void bossTask()
                 if (MotionCheckCrossFrame(&pWork->man->motion, 65.0f) || MotionCheckCrossFrame(&pWork->man->motion, 72.0f)) {
                     SndCall(6, 1, &pWork->man->parts->world, 0, 0, NULL);
                 }
-                if (MotionCheckCrossFrame(&pWork->man->motion, 130.0f) || (pWork->man->motion.field_0xbe & 4)) {
+                if (MotionCheckCrossFrame(&pWork->man->motion, 130.0f) || (pWork->man->motion.end_state & 4)) {
                     man_state = 0;
                     man_step = 0;
                 }
@@ -697,7 +697,7 @@ static void bossTask()
                 man_step++;
                 break;
             case 1:
-                if (MotionCheckCrossFrame(&pWork->man->motion, 70.0f) || (pWork->man->motion.field_0xbe & 4)) {
+                if (MotionCheckCrossFrame(&pWork->man->motion, 70.0f) || (pWork->man->motion.end_state & 4)) {
                     man_state = 0;
                     man_step = 0;
                 }

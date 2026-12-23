@@ -10,7 +10,7 @@
 #include "shape.h"
 
 /* A part of the file with her models. */
-#define SubData(no) DataAdr(field_0x4d0->motion_data, no)
+#define SubData(no) DataAdr(self->motion_data, no)
 
 /* Ashley as the partner */
 class cSubAshley : public cSubChar {

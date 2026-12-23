@@ -393,7 +393,7 @@ static void Em34_R1_02(cEm34* em)
             em->r_no[1] = 0;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-        } else if (em->motion.field_0xcc & 1) {
+        } else if (em->motion.seq_flag & 1) {
             Em34AtkHitCk(em, 0, 10);
         }
         break;
@@ -550,10 +550,10 @@ static void Em34NeckMove(cEm34* em)
         wk->neck_ang *= 0.9f;
     }
     parts = em->getPartsPtr(3);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = wk->neck_ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = wk->neck_ang;
+    parts->add_ang.z = 0.0f;
 }
 
 static bool Em34AtkHitCk(cEm34* em, u32 type, int parts_no)
@@ -579,7 +579,7 @@ static bool Em34AtkHitCk(cEm34* em, u32 type, int parts_no)
             wk->atk_hit = 1;
         }
         QuakeExec(0, 0, 5, 22.0f, 2);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         return true;
     }
     return false;

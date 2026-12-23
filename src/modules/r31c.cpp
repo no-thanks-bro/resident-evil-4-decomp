@@ -1813,17 +1813,17 @@ void cR31CPost::atari_set()
 
     switch (type) {
     case TYPE_LOW:
-        hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &zero, NULL, 1);
+        hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &zero, NULL, 1);
         YarareInit(hit, 0.0f, 1200.0f, 0.0f, 600.0f, 1300.0f, 1, 0x41);
         YarareAdd(hit, &yarare, 0.0f, 0.0f, 0.0f, 900.0f, 500.0f, 1, 0x41);
         break;
     case TYPE_HIGH:
-        hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &zero, NULL, 1);
+        hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &zero, NULL, 1);
         YarareInit(hit, 0.0f, 1200.0f, 0.0f, 600.0f, 2600.0f, 1, 0x41);
         YarareAdd(hit, &yarare, 0.0f, 0.0f, 0.0f, 900.0f, 500.0f, 1, 0x41);
         break;
     case TYPE_WALL:
-        hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &zero, NULL, 1);
+        hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &zero, NULL, 1);
         YarareInitCube(hit, 0.0f, 0.0f, 0.0f, 2500.0f, 2150.0f, 700.0f, 1, 0x41);
         break;
     }

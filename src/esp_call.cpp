@@ -164,7 +164,7 @@ void EspFootCall(ESP_FOOT_TYPE type, u8 ground, tagVec* pos)
             p.x = pl->pos.x;
             p.y = floor;
             p.z = pl->pos.z;
-            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->field_0x8e8->field_0x20, pl->field_0x8e8->field_0x24, 0, 0, NULL, NULL);
+            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->field_0x20, pl->room_eff->field_0x24, 0, 0, NULL, NULL);
             break;
         }
         break;
@@ -184,7 +184,7 @@ void EspFootCall(ESP_FOOT_TYPE type, u8 ground, tagVec* pos)
             p.x = pl->pos.x;
             p.y = floor;
             p.z = pl->pos.z;
-            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->field_0x8e8->field_0x28, pl->field_0x8e8->field_0x2c, 0, 0, NULL, NULL);
+            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->field_0x28, pl->room_eff->field_0x2c, 0, 0, NULL, NULL);
             break;
         }
         break;
@@ -341,7 +341,7 @@ void EspSetGatling(Vec pos, Vec dir)
         VECNormalize(&esp->speed, &esp->speed);
         PSVECScale(&esp->speed, &esp->speed, 3000.0f);
         if (STA_CK(STATUS_FLAG_46)) {
-            esp->core.field_0x00 |= 1;
+            esp->core.flag |= 1;
         }
         esp->flag2 |= 0x40;
     }

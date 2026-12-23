@@ -68,8 +68,8 @@ int cPlPush::catchCheck()
     ang.z = 0.0f;
     RotVector(&d, &ang, &d);
 
-    float w = target->atari_info.field_0x10;
-    float h = target->atari_info.field_0x14;
+    float w = target->atari_info.r;
+    float h = target->atari_info.d;
     dir = PUSH_DIR_NONE;
     if (d.z < h && d.z > -h) {
         if (d.x > w) {
@@ -164,8 +164,8 @@ void cPlPush::stopTarget()
 /* Half the width and depth of the target as he sees it, and its direction */
 void cPlPush::getWHY(float& w, float& h, float& y)
 {
-    float d = target->atari_info.field_0x14;
-    float r = target->atari_info.field_0x10;
+    float d = target->atari_info.d;
+    float r = target->atari_info.r;
     u8 side;
 
     if (flag & PUSH_PULL) {

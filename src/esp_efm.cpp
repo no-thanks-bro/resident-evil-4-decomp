@@ -59,8 +59,8 @@ void EfmDelete(u16 flag, u8 kind, void* owner)
 }
 
 #define EFM_DELETE(obj, core)                                                                \
-    if ((g_Core_flg == 0 || ((core)->field_0x00 & ~0x700) == g_Core_flg) &&                 \
-        (g_Core_kind == 0 || (core)->field_0x02 == g_Core_kind) &&                          \
+    if ((g_Core_flg == 0 || ((core)->flag & ~0x700) == g_Core_flg) &&                 \
+        (g_Core_kind == 0 || (core)->kind == g_Core_kind) &&                          \
         (g_Core_pEm == NULL || (core)->owner == g_Core_pEm)) {                              \
         ObjMgr.destroy(obj);                                                                \
     }
@@ -92,19 +92,19 @@ static void EfmDeleteEventSub(cObj* obj)
 {
     if (obj->id == cObjMgr::ID_OBJ04) {
         cEffectCore* core = &((cObj04*)obj)->wk.core;
-        if (!(core->field_0x00 & 1) && !(core->field_0x00 & 0x800)) {
+        if (!(core->flag & 1) && !(core->flag & 0x800)) {
             ObjMgr.destroy(obj);
         }
     }
     if (obj->id == cObjMgr::ID_OBJ05) {
         cEffectCore* core = &((cObj05*)obj)->wk.core;
-        if (!(core->field_0x00 & 1) && !(core->field_0x00 & 0x800)) {
+        if (!(core->flag & 1) && !(core->flag & 0x800)) {
             ObjMgr.destroy(obj);
         }
     }
     if (obj->id == cObjMgr::ID_OBJ09) {
         cEffectCore* core = &((cObj09*)obj)->wk.core;
-        if (!(core->field_0x00 & 1) && !(core->field_0x00 & 0x800)) {
+        if (!(core->flag & 1) && !(core->flag & 0x800)) {
             ObjMgr.destroy(obj);
         }
     }
@@ -122,7 +122,7 @@ void EfmArrayClear()
 int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx* mtx, u32 no, float rate, tagVec* ofs)
 {
     cObj* obj = NULL;
-    if (!(core->field_0x00 & 0x1000) && tbl->model_no) {
+    if (!(core->flag & 0x1000) && tbl->model_no) {
         model = SmdGetObjPtr(tbl->model_no - 1);
         if (model == NULL) {
             return 0;
@@ -173,7 +173,7 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
             }
             if (kind == EFM_ROOM) {
                 obj->model_type = 2;
-            } else if (core->field_0x00 & 0x400) {
+            } else if (core->flag & 0x400) {
                 obj->model_type = 7;
             }
             obj->atari_info.off();
@@ -199,7 +199,7 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
             }
             obj->id = GetEfmMoveId(kind);
             obj = Efm04Set(obj, tbl, core, seed, model, mtx, no, rate, ofs);
-            if (obj && core->field_0x00 & 1) {
+            if (obj && core->flag & 1) {
                 obj->setNoSuspend(1);
             }
         }
@@ -222,7 +222,7 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
             obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, type);
             obj->id = GetEfmMoveId(EFM_BREAK);
             obj = Efm05Set(obj, tbl, core, seed, model, mtx, no, rate);
-            if (obj && core->field_0x00 & 1) {
+            if (obj && core->flag & 1) {
                 obj->setNoSuspend(1);
             }
         }
@@ -238,7 +238,7 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
             obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x10);
             obj->id = GetEfmMoveId(EFM_BOX);
             obj = Efm09Set(obj, tbl, core, seed, model, mtx, no, rate);
-            if (obj && core->field_0x00 & 1) {
+            if (obj && core->flag & 1) {
                 obj->setNoSuspend(1);
             }
         }
@@ -652,7 +652,7 @@ int SetEffModel(u32 adr, u32 tpl, tagVec* pos, tagVec* ang)
         obj->setNoSuspend(1);
 
         OBJ04_WORK* w = &((cObj04*)obj)->wk;
-        w->core.field_0x00 = 1;
+        w->core.flag = 1;
         obj->be_flag |= 0x4000;
         w->parts_no = 0;
         w->flag = 0;

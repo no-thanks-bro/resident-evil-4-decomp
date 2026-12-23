@@ -42,7 +42,7 @@ cObj* SetObj08(cEm* em, u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 type, 
     obj->id = 8;
     OBJ08_WORK* wk = &obj->wk;
     if (model == 0) {
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 dmy_model = data[8];
         u32 dmy_tpl = data[9];
         if (!obj->modelInit(dmy_model + (u32)data, dmy_tpl + (u32)data)) {
@@ -264,7 +264,7 @@ static int Obj08_AtkEm(cObj08* obj)
     for (u32 i = 0; i < num; i++) {
         cEm* em = target[i].em;
         YARARE_INFO* yarare = target[i].yarare;
-        em->dmg_info.set(0, 10, wk->weapon, obj->pos, yarare->field_0x30, yarare);
+        em->dmg_info.set(0, 10, wk->weapon, obj->pos, yarare->dist2, yarare);
         if (wk->est_hit && wk->est_hit_no) {
             Obj08_HitEst(obj, pPL, &obj->old_pos, yarare);
         }
@@ -306,7 +306,7 @@ static int Obj08_AtkPl(cObj08* obj)
                 }
                 SndCall(wk->se_type, wk->se_no, &obj->pos, em_id, 0, NULL);
             }
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         }
         wk->flag &= ~0x20;
         return 1;
@@ -333,17 +333,17 @@ static void Obj08_HitEst(cObj08* obj, cEm* em, tagVec* from, YARARE_INFO* yarare
         EstSet(em, -1, NULL, NULL, wk->est_hit, wk->est_hit_no, 0, 0, em, NULL);
         return;
     }
-    if (yarare->field_0x2e) {
-        center = em->getPartsPtr(yarare->field_0x2e - 1)->world;
+    if (yarare->parts_no) {
+        center = em->getPartsPtr(yarare->parts_no - 1)->world;
     } else {
         center = em->pos;
     }
     float height = from->y - center.y;
-    if (height > yarare->field_0x24 * 0.7f) {
-        height = yarare->field_0x24 * 0.7f;
+    if (height > yarare->h * 0.7f) {
+        height = yarare->h * 0.7f;
     }
-    if (height < -(yarare->field_0x24 * 0.7f)) {
-        height = -(yarare->field_0x24 * 0.7f);
+    if (height < -(yarare->h * 0.7f)) {
+        height = -(yarare->h * 0.7f);
     }
     ang.x = 0.0f;
     ang.y = GetXZAngle(&center, (Vec*)from);
@@ -352,7 +352,7 @@ static void Obj08_HitEst(cObj08* obj, cEm* em, tagVec* from, YARARE_INFO* yarare
     TransMatrix(mat, center);
     pos.x = 0.0f;
     pos.y = height;
-    pos.z = yarare->field_0x20 * 0.5f;
+    pos.z = yarare->r * 0.5f;
     PSMTXMultVec(mat, &pos, &pos);
     EstSet(NULL, -1, &pos, &ang, wk->est_hit, wk->est_hit_no, 0, 0, NULL, NULL);
 }

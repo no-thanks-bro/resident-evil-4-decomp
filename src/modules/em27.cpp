@@ -622,7 +622,7 @@ static void Em27_R1_Dm_00(cEm27* em)
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
-        if ((em->motion.field_0xcc & 4) && em->hp <= 0) {
+        if ((em->motion.seq_flag & 4) && em->hp <= 0) {
             em->r_no[0] = 3;
             em->r_no[1] = 0;
             em->r_no[2] = 0;
@@ -926,7 +926,7 @@ static void Em27HitMove(cEm27* em)
     PSVECSubtract(&em->pos, &pPL->pos, &v);
     v.y = 0.0f;
     dist = v.x * v.x + v.z * v.z;
-    r = pPL->atari_info.field_0x14 + 100.0f;
+    r = pPL->atari_info.d + 100.0f;
     if (dist > r * r) {
         return;
     }

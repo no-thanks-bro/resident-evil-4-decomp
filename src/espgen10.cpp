@@ -18,7 +18,7 @@ int EspgenDataSet(cEspSeqHead* head, u32 no, cEffectCore* core, u32* rnd, cModel
     cEsp* esp;
     int ret = 1;
 
-    if (core->field_0x00 & 0x1000) {
+    if (core->flag & 0x1000) {
         u32 no = tbl->model_no;
         cModel** list = EspEvModList;
         if (no >= 0x80) {
@@ -50,9 +50,9 @@ int EspgenDataSet(cEspSeqHead* head, u32 no, cEffectCore* core, u32* rnd, cModel
 
 void SetEspCore(cEffectCore* core, u16 flag, u32 no, u8 kind, void* owner, u32 field_0x03)
 {
-    core->field_0x00 = flag;
-    core->field_0x02 = kind;
-    core->field_0x04 = no;
+    core->flag = flag;
+    core->kind = kind;
+    core->no = no;
     core->owner = owner;
     core->field_0x03 = field_0x03;
 }

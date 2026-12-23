@@ -591,7 +591,7 @@ static void Em29_R1_04(cEm29* em)
             em->r_no[1] = 2;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-        } else if ((em->motion.field_0xcc & 1) && wk->hit == 0 && Em29AtkCk(em, 0)) {
+        } else if ((em->motion.seq_flag & 1) && wk->hit == 0 && Em29AtkCk(em, 0)) {
             Ctrl12Set(wk->ctrl12, CTRL12_ID_2, 60);
             em->r_no[2]++;
         }
@@ -667,7 +667,7 @@ static void Em29_R1_05(cEm29* em)
             LifeDownSet2(pPL, 20, 0, 0);
             if (!(Rnd() & 1)) {
                 EmPlBloodSet(em, &GetPartsAddr(em->parts, 2)->world, 1, 0xFF, 0xFF);
-                VibSetData(DataAdr(pG->field_0x50, 7), 10, 1);
+                VibSetData(DataAdr(pG->core_data, 7), 10, 1);
             }
             if (pG->pl_life <= 0) {
                 PlSetDamage(0, 0, 0);
@@ -1137,7 +1137,7 @@ static void Em29HitMove(cEm29* em)
     PSVECSubtract(&em->pos, &pPL->pos, &v);
     v.y = 0.0f;
     dist = v.x * v.x + v.z * v.z;
-    float len = pPL->atari_info.field_0x14 + 100.0f;
+    float len = pPL->atari_info.d + 100.0f;
     if (dist > len * len) {
         return;
     }
@@ -1253,7 +1253,7 @@ static bool Em29AtkCk(cEm29* em, u32 no)
             EmSubBloodSet(em, &parts->world, 1, 0xFF, 0xFF);
             wk->hit = 1;
         }
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         return true;
     }
     return false;

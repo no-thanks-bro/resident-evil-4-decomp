@@ -23,16 +23,16 @@ void Wep28_init(cPlayer* pl)
     cObjWep* bow = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_ADA_BOW);
 
     if (bow) {
-        pl->field_0x958->field_0x34 = bow;
+        pl->wep->obj = bow;
         bow->init(pl);
         bow->setMotion(pl);
 
         cObjWep* allow = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_ADA_ALLOW);
         if (allow) {
-            pl->field_0x958->field_0x38 = allow;
+            pl->wep->obj2 = allow;
             allow->init(pl);
             allow->setDisp(1, false);
-            ((cObjBow*)pl->field_0x958->field_0x34)->allow = allow;
+            ((cObjBow*)pl->wep->obj)->allow = allow;
             EspDataLoad(WepData(4), 0x53, ESP_DATALOAD_FLG_1);
         }
     }
@@ -40,12 +40,12 @@ void Wep28_init(cPlayer* pl)
 
 void cObjBow::moveReady()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         MotionSetCore(this, &motion, (void*)WepData(46), NULL, 0, 0, 0);
         if (allow) {
             allow->motionSet(WepCommonData(140), 0, 0, 1, 0);
         }
-        field_0x417 = 1;
+        step = 1;
     }
     if (MotionCheckCrossFrame(&motion, 10.0f)) {
         SndCall(2, 0, &parts->world, 0, 0, NULL);
@@ -58,14 +58,14 @@ void cObjBow::moveReady()
         }
     }
     if (MotionGetState(this)) {
-        field_0x416 = 0;
-        field_0x417 = 0;
+        mode = 0;
+        step = 0;
     }
 }
 
 void cObjBow::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
 
         if (ItemMgr.bulletNum()) {
@@ -84,24 +84,24 @@ void cObjBow::moveFire()
             }
         }
         SndCall(2, 1, &parts->world, 0, 0, NULL);
-        field_0x417 = 1;
+        step = 1;
     }
     if (MotionGetState(this)) {
-        field_0x416 = 0;
-        field_0x417 = 0;
+        mode = 0;
+        step = 0;
     }
 }
 
 void cObjBow::moveDown()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         setDispAllow(false);
         resetMotion();
-        field_0x417 = 1;
+        step = 1;
     }
     if (MotionGetState(this)) {
-        field_0x416 = 0;
-        field_0x417 = 0;
+        mode = 0;
+        step = 0;
     }
 }
 
@@ -112,7 +112,7 @@ void cObjBow::init(const cModel* model)
         atari_info.off();
         parts->parent = model->getPartsPtr(16);
         light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
-        field_0x410 = (cModel*)model;
+        parent_model = (cModel*)model;
         SetDataAdr(field_0x3f0, WepData(45));
         SetDataAdr(field_0x3f4, WepData(45));
         resetMotion();
@@ -140,26 +140,26 @@ void cObjBow::setDispAllow(bool disp)
 
 void cObjBow::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(10);
-    pl->field_0x528[0x02] = WepData(11);
-    pl->field_0x528[0x03] = WepData(17);
-    pl->field_0x528[0x06] = WepData(13);
-    pl->field_0x528[0x07] = WepData(19);
-    pl->field_0x528[0x08] = WepData(12);
-    pl->field_0x528[0x09] = WepData(18);
-    pl->field_0x528[0x0B] = WepData(14);
-    pl->field_0x528[0x0C] = WepData(20);
-    pl->field_0x528[0x0D] = WepData(15);
-    pl->field_0x528[0x0E] = WepData(21);
-    pl->field_0x528[0x0F] = WepData(16);
-    pl->field_0x528[0x10] = WepData(22);
-    pl->field_0x528[0x39] = WepData(25);
-    pl->field_0x528[0x3A] = WepData(26);
-    pl->field_0x528[0x3D] = DataAdr(pG->field_0x58, 93);
-    pl->field_0x528[0x41] = WepData(27);
-    pl->field_0x528[0x42] = WepData(28);
-    pl->field_0x528[0x3F] = WepData(23);
-    pl->field_0x528[0x40] = WepData(24);
+    pl->mot_tbl[0x00] = WepData(10);
+    pl->mot_tbl[0x02] = WepData(11);
+    pl->mot_tbl[0x03] = WepData(17);
+    pl->mot_tbl[0x06] = WepData(13);
+    pl->mot_tbl[0x07] = WepData(19);
+    pl->mot_tbl[0x08] = WepData(12);
+    pl->mot_tbl[0x09] = WepData(18);
+    pl->mot_tbl[0x0B] = WepData(14);
+    pl->mot_tbl[0x0C] = WepData(20);
+    pl->mot_tbl[0x0D] = WepData(15);
+    pl->mot_tbl[0x0E] = WepData(21);
+    pl->mot_tbl[0x0F] = WepData(16);
+    pl->mot_tbl[0x10] = WepData(22);
+    pl->mot_tbl[0x39] = WepData(25);
+    pl->mot_tbl[0x3A] = WepData(26);
+    pl->mot_tbl[0x3D] = DataAdr(pG->pl_data, 93);
+    pl->mot_tbl[0x41] = WepData(27);
+    pl->mot_tbl[0x42] = WepData(28);
+    pl->mot_tbl[0x3F] = WepData(23);
+    pl->mot_tbl[0x40] = WepData(24);
     setHand();
     if (ItemMgr.bulletNum()) {
         cModelInfo* arrow = ((cPlKlauser*)pPL)->field_0x9ac;
@@ -224,8 +224,8 @@ void cObjBow::interrupt()
         allow->setDisp(1, false);
     }
     resetMotion();
-    field_0x416 = 0;
-    field_0x417 = 0;
+    mode = 0;
+    step = 0;
 }
 
 void ObjKlauBow_init(cObj* obj)

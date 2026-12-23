@@ -94,7 +94,7 @@ void R301Init()
     SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
     if (!RSF_CK(pG->room_no, 9)) {
         EstSet(SmdGetObjPtr(1), -1, NULL, NULL, 1, 1, 1, 2, NULL, NULL);
-        pWork->hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(1)->pos,
+        pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(1)->pos,
                               &SmdGetObjPtr(1)->ang, 0);
         YarareInitCube(pWork->hit, 0.0f, -250.0f, 0.0f, 450.0f, 450.0f, 450.0f, 0, 1);
     }
@@ -615,7 +615,7 @@ static void breakWallTask()
         pos = dram->pos;
     }
     Vec ang = { 0.0f, 0.0f, 0.0f };
-    cEmHit* hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+    cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
     YarareInit(hit, 0.0f, 0.0f, 0.0f, 100.0f, 100.0f, 0, 0x41);
     SceSleep(1);
     for (;;) {

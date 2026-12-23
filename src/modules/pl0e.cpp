@@ -33,7 +33,7 @@ typedef void (*Pl0eFunc)(cPl0e*);
 typedef void (*PlBoatFunc)(cPlayer*);
 
 /* The boat he sits on. */
-#define PL_BOAT(pl) ((cPl0e*)(pl)->field_0x630)
+#define PL_BOAT(pl) ((cPl0e*)(pl)->boat)
 
 /* The next state of the boat. */
 #define RNO_SET(em, no0, no1) \
@@ -43,7 +43,7 @@ typedef void (*PlBoatFunc)(cPlayer*);
     (em)->r_no[3] = 0
 
 /* Is the motion at this frame? */
-#define FRAME_CK(mot, no) ((mot).field_0xd4 > (no) - 0.3f && (mot).field_0xd4 < (no) + 0.3f)
+#define FRAME_CK(mot, no) ((mot).seq_frame > (no) - 0.3f && (mot).seq_frame < (no) + 0.3f)
 
 /* The speed comes nearer to another one. */
 #define SPEED_TO(speed, to)     \
@@ -256,7 +256,7 @@ static void Pl0e_R0_Init(cPl0e* em)
     wk->ofs_speed = 0.0f;
     wk->field_0xe8 = em->pos.y;
     wk->field_0xec = em->pos.y;
-    wk->flood = SetObj00(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), NULL, NULL);
+    wk->flood = SetObj00(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL);
     wk->core = EspPullCoreKind();
     RNO_SET(em, 1, 0);
     Pl0e_R0_Move(em);
@@ -373,7 +373,7 @@ static void Pl0e_R1_03(cPl0e* em)
             if (wk->flag & 8) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 20), NULL, 10, 1, 0);
                 pPL->setRno(0, 15, 2, 0);
-                pPL->field_0x4d0 = 2;
+                pPL->work0 = 2;
                 if (pSUB) {
                     SetSubDamage(em, SubBoat_02);
                     pSUB->r_no[3] = 2;
@@ -381,7 +381,7 @@ static void Pl0e_R1_03(cPl0e* em)
             } else {
                 MotionSetCore(em, &em->motion, EmMotion(em, 14), NULL, 10, 1, 0);
                 pPL->setRno(0, 15, 2, 0);
-                pPL->field_0x4d0 = 1;
+                pPL->work0 = 1;
                 if (pSUB) {
                     SetSubDamage(em, SubBoat_02);
                     pSUB->r_no[3] = 1;
@@ -390,14 +390,14 @@ static void Pl0e_R1_03(cPl0e* em)
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 11), NULL, 10, 1, 0);
             pPL->setRno(0, 15, 2, 0);
-            pPL->field_0x4d0 = 0;
+            pPL->work0 = 0;
             if (pSUB) {
                 SetSubDamage(em, SubBoat_02);
             }
         }
         wk->flag |= 8;
         SndCall(8, 8, &em->pos, em->id, 0, em);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         wk->se_time = 5;
         wk->fall = 0;
         em->r_no[2]++;
@@ -436,7 +436,7 @@ static void Pl0e_R1_03(cPl0e* em)
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 4, 0, 0, em, NULL);
         }
         SndCall(8, 9, &em->pos, em->id, 0, em);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         wk->engine_se = SndCall(8, 10, &em->pos, em->id, 0, em);
         em->r_no[2]++;
     case 3:
@@ -483,7 +483,7 @@ static void Pl0e_R1_04(cPl0e* em)
         }
         SndStop(wk->engine_se, 0);
         SndStrReq(1, 0x38, 0x80000003, 0, 0, 0.0f);
-        VibSetData(DataAdr(pG->field_0x50, 7), 13, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 13, 1);
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
@@ -521,7 +521,7 @@ static void Pl0e_R1_05(cPl0e* em)
     case 1:
         MotionMove(em, NULL);
         if (FRAME_CK(em->motion, 18.0f)) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 13, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 13, 1);
         }
         break;
     }
@@ -556,7 +556,7 @@ static void Pl0e_R1_06(cPl0e* em)
     case 1:
         MotionMove(em, NULL);
         if (FRAME_CK(em->motion, 33.0f)) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 13, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 13, 1);
         }
         break;
     }
@@ -657,7 +657,7 @@ static void Pl0eCamMove(cPl0e* em)
     Vec target;
     Vec v;
 
-    if (pPL->field_0x524 & 4) {
+    if (pPL->pl_flag & 4) {
         return;
     }
     PSMTXRotRad(mat, 'y', em->ang.y);
@@ -717,7 +717,7 @@ static void Pl0eActRide(cPl0e* em)
     cPlayer* pl = pPL;
 
     RNO_SET(em, 1, 1);
-    pl->field_0x630 = em;
+    pl->boat = em;
     BoatMoveFunc = PlBoatMove;
     pPL->setRno(0, 15, 0, 0);
     if (pSUB) {
@@ -731,7 +731,7 @@ void cPl0e::setRide()
 
     if (this->wk.rail_obj) {
         RNO_SET(this, 1, 1);
-        pl->field_0x630 = this;
+        pl->boat = this;
         BoatMoveFunc = PlBoatMove;
         pPL->setRno(0, 15, 0, 0);
         if (pSUB) {
@@ -770,18 +770,18 @@ static void PlBoatMove(cPlayer* pl)
         PlBoat_00, PlBoat_01, PlBoat_02, PlBoat_03, PlBoat_04, PlBoat_05, PlBoat_06,
     };
 
-    if (pl->field_0x630) {
+    if (pl->boat) {
         SubScreenWait(15);
         STA_ON(STATUS_FLAG_2A);
         PlSetNeck(2);
         pl->atari_info.flag &= ~0x300;
         pl->dmg_info.time = 30;
-        pl->motion_data = pl->field_0x630->motion_data;
+        pl->motion_data = pl->boat->motion_data;
         pl->motion.state &= ~0x40000000;
-        pl->field_0x530.state &= ~0x40000000;
+        pl->motion2.state &= ~0x40000000;
         move_tbl[pl->r_no[2]](pl);
         pl->motion.state &= ~0x40000000;
-        pl->field_0x530.state &= ~0x40000000;
+        pl->motion2.state &= ~0x40000000;
         pl->motion_data = pl->org_motion_data;
     }
 }
@@ -798,7 +798,7 @@ static void PlBoat_00(cPlayer* pl)
         pl->ang.y = 0.0f;
         pl->ang.z = 0.0f;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 29), NULL, 0, 0x201, 0);
-        pl->field_0x624 = 0.0f;
+        pl->mot_blend = 0.0f;
         pl->atari_info.off();
         pl->waist->field_0x04 = 0.0f;
         pl->be_flag |= 0x200000;
@@ -806,7 +806,7 @@ static void PlBoat_00(cPlayer* pl)
         pl->setRightHand(1);
         pl->body->initWepHand(PlData(21));
         pl->setLeftHand(1);
-        pl->field_0x958->setTrans(false, 0);
+        pl->wep->setTrans(false, 0);
         if (IsValidAdr(pl->body->knife)) {
             pl->body->knife->be_flag &= ~8;
         }
@@ -827,24 +827,24 @@ static void PlBoat_01(cPlayer* pl)
 
     switch (pl->r_no[3]) {
     case 0:
-        pl->field_0x621 = 0;
-        pl->field_0x620 = 0;
-        pl->field_0x624 = 0.0f;
+        pl->mot_hokan = 0;
+        pl->mot_frame = 0;
+        pl->mot_blend = 0.0f;
         pl->body->initWepHand((u32)EmMotion(pl, 7));
         pl->setRightHand(1);
         pl->body->initWepHand(PlData(21));
         pl->setLeftHand(1);
-        pl->field_0x958->setTrans(false, 0);
+        pl->wep->setTrans(false, 0);
         pl->r_no[3]++;
     case 1:
         PlBoatMotionSet(pl, EmMotion(pl, 22), EmMotion(pl, 24), EmMotion(pl, 23), NULL, NULL, NULL);
-        pl->field_0x624 = wk->lean;
-        pl->field_0x620 = wk->mot_frame_old;
+        pl->mot_blend = wk->lean;
+        pl->mot_frame = wk->mot_frame_old;
         PlBoatPosSet(pl);
         MotionMove(pl, NULL);
         break;
     }
-    if (pl->field_0x630) {
+    if (pl->boat) {
         Pl0eCamMove(PL_BOAT(pl));
     }
 }
@@ -854,7 +854,7 @@ static void PlBoat_02(cPlayer* pl)
 {
     switch (pl->r_no[3]) {
     case 0:
-        switch (pl->field_0x4d0) {
+        switch (pl->work0) {
         case 0:
         default:
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 25), NULL, 10, 1, 0);
@@ -872,7 +872,7 @@ static void PlBoat_02(cPlayer* pl)
         MotionMove(pl, NULL);
         break;
     }
-    if (pl->field_0x630) {
+    if (pl->boat) {
         Pl0eCamMove(PL_BOAT(pl));
     }
 }
@@ -885,21 +885,21 @@ static void PlBoat_03(cPlayer* pl)
 
     switch (pl->r_no[3]) {
     case 0:
-        pl->field_0x621 = 0;
-        pl->field_0x620 = 0;
-        pl->field_0x624 = 0.0f;
+        pl->mot_hokan = 0;
+        pl->mot_frame = 0;
+        pl->mot_blend = 0.0f;
         pl->r_no[3]++;
     case 1:
         PlBoatMotionSet(pl, EmMotion(pl, 26), EmMotion(pl, 31), EmMotion(pl, 30), NULL, NULL, NULL);
-        pl->field_0x624 = wk->lean;
-        pl->field_0x620 = wk->mot_frame_old;
+        pl->mot_blend = wk->lean;
+        pl->mot_frame = wk->mot_frame_old;
         PlBoatPosSet(pl);
         if (MotionMove(pl, NULL)) {
             pPL->setRno(0, 15, 1, 0);
         }
         break;
     }
-    if (pl->field_0x630) {
+    if (pl->boat) {
         Pl0eCamMove(PL_BOAT(pl));
     }
 }
@@ -938,7 +938,7 @@ static void PlBoat_05(cPlayer* pl)
         pl->ang.y = 0.0f;
         pl->ang.z = 0.0f;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 33), NULL, 0, 0x201, 0);
-        pl->field_0x624 = 0.0f;
+        pl->mot_blend = 0.0f;
         pl->atari_info.off();
         pG->pl_life = 0;
         pl->r_no[3]++;
@@ -960,7 +960,7 @@ static void PlBoat_06(cPlayer* pl)
         pl->ang.y = 0.0f;
         pl->ang.z = 0.0f;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 34), NULL, 0, 0x201, 0);
-        pl->field_0x624 = 0.0f;
+        pl->mot_blend = 0.0f;
         pl->atari_info.off();
         pG->pl_life = 0;
         pl->r_no[3]++;
@@ -972,39 +972,39 @@ static void PlBoat_06(cPlayer* pl)
 
 static void PlBoatMotionSet(cPlayer* pl, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r)
 {
-    float ratio = ABSF(pl->field_0x624);
+    float ratio = ABSF(pl->mot_blend);
 
-    MotionSetCore(pl, &pl->motion, mot, seq, pl->field_0x621, 4, pl->field_0x620);
+    MotionSetCore(pl, &pl->motion, mot, seq, pl->mot_hokan, 4, pl->mot_frame);
     void* mot2;
     void* seq2;
-    if (pl->field_0x624 < 0.0f) {
+    if (pl->mot_blend < 0.0f) {
         mot2 = mot_l;
         seq2 = seq_l;
     } else {
         mot2 = mot_r;
         seq2 = seq_r;
     }
-    MOTION_INFO* info = &pl->field_0x530;
-    MotionSetCore(pl, info, mot2, seq2, pl->field_0x621, 4, pl->field_0x620);
+    MOTION_INFO* info = &pl->motion2;
+    MotionSetCore(pl, info, mot2, seq2, pl->mot_hokan, 4, pl->mot_frame);
     pl->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
-    if (pl->field_0x621) {
-        pl->field_0x621--;
+    if (pl->mot_hokan) {
+        pl->mot_hokan--;
     }
-    pl->field_0x620++;
-    if (pl->field_0x620 >= pl->motion.field_0xdc) {
-        pl->field_0x620 = 0;
+    pl->mot_frame++;
+    if (pl->mot_frame >= pl->motion.seq_max_frame) {
+        pl->mot_frame = 0;
     }
 }
 
 static void SubBoatMotionSet(cSubChar* sub, void* mot, void* mot_l, void* mot_r, void* seq, void* seq_l, void* seq_r)
 {
-    float ratio = ABSF(sub->field_0x50c);
+    float ratio = ABSF(sub->mot_blend);
 
-    MotionSetCore(sub, &sub->motion, mot, seq, sub->field_0x509, 4, sub->field_0x508);
+    MotionSetCore(sub, &sub->motion, mot, seq, sub->mot_hokan, 4, sub->mot_frame);
     void* mot2;
     void* seq2;
-    if (sub->field_0x50c < 0.0f) {
+    if (sub->mot_blend < 0.0f) {
         mot2 = mot_l;
         seq2 = seq_l;
     } else {
@@ -1012,15 +1012,15 @@ static void SubBoatMotionSet(cSubChar* sub, void* mot, void* mot_l, void* mot_r,
         seq2 = seq_r;
     }
     MOTION_INFO* info = &sub->field_0x580;
-    MotionSetCore(sub, info, mot2, seq2, sub->field_0x509, 4, sub->field_0x508);
+    MotionSetCore(sub, info, mot2, seq2, sub->mot_hokan, 4, sub->mot_frame);
     sub->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
-    if (sub->field_0x509) {
-        sub->field_0x509--;
+    if (sub->mot_hokan) {
+        sub->mot_hokan--;
     }
-    sub->field_0x508++;
-    if (sub->field_0x508 >= sub->motion.field_0xdc) {
-        sub->field_0x508 = 0;
+    sub->mot_frame++;
+    if (sub->mot_frame >= sub->motion.seq_max_frame) {
+        sub->mot_frame = 0;
     }
 }
 
@@ -1032,11 +1032,11 @@ static void PlBoatPosSet(cPlayer* pl)
     v.x = 0.0f;
     v.y = 0.0f;
     v.z = 0.0f;
-    PSMTXMultVec(pl->field_0x630->mat, &v, &pl->pos);
-    PSMTXCopy(pl->field_0x630->mat, pl->mat);
-    pl->ang = pl->field_0x630->ang;
+    PSMTXMultVec(pl->boat->mat, &v, &pl->pos);
+    PSMTXCopy(pl->boat->mat, pl->mat);
+    pl->ang = pl->boat->ang;
     pl->motion.state |= 0x40000000;
-    pl->field_0x530.state |= 0x40000000;
+    pl->motion2.state |= 0x40000000;
 }
 
 /* The partner gets on. */
@@ -1090,13 +1090,13 @@ static void SubBoat_01()
     switch (sub->r_no[2]) {
     case 0:
         sub->atari_info.flag &= ~0x300;
-        sub->field_0x509 = 0;
-        sub->field_0x508 = 0;
-        sub->field_0x50c = 0.0f;
+        sub->mot_hokan = 0;
+        sub->mot_frame = 0;
+        sub->mot_blend = 0.0f;
         sub->r_no[2]++;
     case 1:
-        sub->field_0x50c = wk->lean;
-        sub->field_0x508 = wk->mot_frame_old;
+        sub->mot_blend = wk->lean;
+        sub->mot_frame = wk->mot_frame_old;
         SubBoatPosSet(sub, boat);
         SubBoatMotionSet(sub, EmMotion(sub, 37), EmMotion(sub, 39), EmMotion(sub, 38), NULL, NULL, NULL);
         MotionMove(sub, NULL);
@@ -1153,13 +1153,13 @@ static void SubBoat_03()
     switch (sub->r_no[2]) {
     case 0:
         sub->atari_info.flag &= ~0x300;
-        sub->field_0x509 = 0;
-        sub->field_0x508 = 0;
-        sub->field_0x50c = 0.0f;
+        sub->mot_hokan = 0;
+        sub->mot_frame = 0;
+        sub->mot_blend = 0.0f;
         sub->r_no[2]++;
     case 1:
-        sub->field_0x50c = wk->lean;
-        sub->field_0x508 = wk->mot_frame_old;
+        sub->mot_blend = wk->lean;
+        sub->mot_frame = wk->mot_frame_old;
         SubBoatPosSet(sub, boat);
         SubBoatMotionSet(sub, EmMotion(sub, 41), EmMotion(sub, 46), EmMotion(sub, 45), NULL, NULL, NULL);
         if (MotionMove(sub, NULL)) {
@@ -1269,7 +1269,7 @@ void cPl0e::setRail(u32 rail)
     cPl0e* em = this;
     PL0E_WORK* wk = &em->wk;
 
-    wk->rail_obj = SetObj00(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), NULL, NULL);
+    wk->rail_obj = SetObj00(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL);
     if (wk->rail_obj) {
         wk->rail = (tagPATH_HEADER*)rail;
         wk->rail_key = 0;
@@ -1426,7 +1426,7 @@ void cPl0e::set2ndRail()
     cPlayer* pl = pPL;
     PL0E_WORK* wk = &em->wk;
 
-    pl->field_0x630 = em;
+    pl->boat = em;
     wk->flag |= 2;
     SndStop(wk->engine_se, 0);
     wk->engine_se = SndCall(8, 10, &em->pos, em->id, 0, em);
@@ -1543,7 +1543,7 @@ static void Pl0eMotionSet(cPl0e* em, void* mot, void* mot_l, void* mot_r, void* 
         wk->mot_blend--;
     }
     wk->mot_frame++;
-    if (wk->mot_frame >= em->motion.field_0xdc) {
+    if (wk->mot_frame >= em->motion.seq_max_frame) {
         wk->mot_frame = 0;
     }
 }

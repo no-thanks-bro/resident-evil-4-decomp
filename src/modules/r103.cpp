@@ -217,7 +217,7 @@ static void fallTask(_DATA_WORK* work)
     stick->be_flag |= 0x20;
     cover->be_flag |= 0x20;
     stick->ang.x = RAD(-30.0f);
-    cEmHit* em = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &stick->pos, &stick->ang, 0);
+    cEmHit* em = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &stick->pos, &stick->ang, 0);
     YarareInitCube(em, 0.0f, 0.0f, 50.0f, 100.0f, 1200.0f, 100.0f, 0, 1);
     do {
         if (em->ckStatus() == 1) {

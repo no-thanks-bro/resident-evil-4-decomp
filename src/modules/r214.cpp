@@ -180,7 +180,7 @@ void R214Main()
         SmdGetObjPtr(0x16)->matUpdate();
         SceExec(20, (void*)gateEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
     }
-    if (!Flg_ck(pG->field_0x1d0, 0)) {
+    if (!Flg_ck(pG->sce_at_flag, 0)) {
         if (!RMF_CK(2)) {
             RMF_ON(2);
             SmdSetTrans(4, 0);
@@ -573,7 +573,7 @@ static void hallEvent()
     pWork->hall_em2[0].setNoSuspend(true);
     pWork->hall_em2[1].setNoSuspend(true);
     pPL->setNoSuspend(1);
-    pPL->motionSet(pPL->field_0x528[0], pPL->field_0x528[1], pPL->field_0x528[95], pPL->field_0x528[96], 0, 0, 4);
+    pPL->motionSet(pPL->mot_tbl[0], pPL->mot_tbl[1], pPL->mot_tbl[95], pPL->mot_tbl[96], 0, 0, 4);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }

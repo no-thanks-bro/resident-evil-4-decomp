@@ -406,7 +406,7 @@ void cObj12::throwMove()
         w->flag &= ~0x100;
         setFall(NULL, 0);
     } else if (EmAtkHitCk(&Obj12_atk, &pos, &old_pos, 1)) {
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 vib = data[7];
         VibSetData(vib + (u32)data, 7, 1);
         w->flag &= ~0x100;

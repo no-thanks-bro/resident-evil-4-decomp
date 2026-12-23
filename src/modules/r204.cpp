@@ -167,7 +167,7 @@ void R204Init()
                         pWork->core_kind[7] = EspPullCoreKind();
                         EstSet(pWork->torch[7], 0xFFFFFFFF, NULL, NULL, 0, 0x2D, 0x801, pWork->core_kind[7], NULL, NULL);
                     } else {
-                        pWork->torch[i] = SetObj00(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &ofs, &ang);
+                        pWork->torch[i] = SetObj00(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &ofs, &ang);
                         pWork->torch[i]->setNoSuspend(1);
                         OyaSetObj00(pWork->torch[i], pWork->em[i].getPtr(), 2);
                         pWork->core_kind[i] = EspPullCoreKind();
@@ -309,15 +309,15 @@ void R204Main()
             }
         }
         if (!RMF_CK(1) && !RSF_CK(pG->room_no, 2)) {
-            if (Flg_ck(pG->field_0x1d0, 1)) {
+            if (Flg_ck(pG->sce_at_flag, 1)) {
                 pWork->near_time++;
                 if (pWork->near_time == 270) {
-                    Flg_on(pG->field_0x1d0, 0);
+                    Flg_on(pG->sce_at_flag, 0);
                 }
             } else {
                 pWork->near_time = 0;
             }
-            if (SceCkFindPL(NULL) == true || Flg_ck(pG->field_0x1d0, 0) || STA_CK(STATUS_FLAG_08)) {
+            if (SceCkFindPL(NULL) == true || Flg_ck(pG->sce_at_flag, 0) || STA_CK(STATUS_FLAG_08)) {
                 RMF_ON(1);
                 RSF_ON(pG->room_no, 2);
                 pWork->time = 1;
@@ -504,7 +504,7 @@ static void enemyTask()
                     SPF_ON(STOP_FLAG_03);
                     DPF_ON(DISP_FLAG_01);
                     PlEndCamera();
-                    pl->field_0x958->field_0x34->setDisp(1, true);
+                    pl->wep->obj->setDisp(1, true);
                     CamCtrl.CutCall(15);
                     for (u32 i = 0; i < R204_EM_NUM; i++) {
                         pWork->em[i].setNoSuspend(true);

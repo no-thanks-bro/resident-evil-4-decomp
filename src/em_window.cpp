@@ -436,7 +436,7 @@ int cEmWindow::ExeWindowEvent(cEmWindow* em)
     fcv_in = GetEtcAddr(p->no, "pl00538.fcv");
     fcv_fall = GetEtcAddr(p->no, "pl00536.fcv");
     fcv = fcv_out;
-    if (pG->stage >= 4 && pG->field_0x7eea == 2) {
+    if (pG->stage >= 4 && pG->pl_type == 2) {
         EvtMgr.GetEmWindowFcv(&fcv_out, &fcv_in, &fcv_fall);
     }
     SceEventStart(false);
@@ -486,7 +486,7 @@ int cEmWindow::ExeWindowEvent(cEmWindow* em)
         MotionSetCore(pPL, &pPL->motion, (void*)fcv, NULL, 0, 0x201, 0);
     }
     count = 0;
-    while (!(pPL->motion.field_0xbe & 4)) {
+    while (!(pPL->motion.end_state & 4)) {
         switch (p->dir) {
         case 0:
             if (!(em->ChkStatus() & 1) && count == 15) {

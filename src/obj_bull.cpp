@@ -985,13 +985,13 @@ static void Bull_SubDrive(cSubChar* sub)
         } else {
             MotionSetCore(sub, &sub->motion, (void*)RoomData(23), NULL, 3, 5, 0);
         }
-        sub->field_0x67c = Rnd() % 100;
+        sub->work0 = Rnd() % 100;
         sub->r_no[2]++;
     case 1:
         Bull_SubPosSet(sub);
         MotionMove(sub, NULL);
-        if (sub->field_0x67c) {
-            sub->field_0x67c--;
+        if (sub->work0) {
+            sub->work0--;
         } else if (Bull_SubEmCk()) {
             if (pG->sub_life > 0) {
                 SetSubBulldozer(Bull_SubLookBack, Bull_SubDamage);
@@ -1008,7 +1008,7 @@ static void Bull_SubStart(cSubChar* sub)
     switch (sub->r_no[2]) {
     case 0:
         sub->atari_info.off();
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             MotionClear(sub, 1);
         }
         MotionSetCore(sub, &sub->motion, (void*)RoomData(24), NULL, 3, 1, 0);
@@ -1037,11 +1037,11 @@ static void Bull_SubLookBack(cSubChar* sub)
         MotionSetCore(sub, &sub->motion, (void*)RoomData(39), NULL, 3, 1, 0);
         parts = sub->getPartsPtr(3);
         if (sub->r_no[3]) {
-            SndStop(sub->field_0x750, 0);
-            sub->field_0x750 = SndCall(6, 3, &parts->world, 0, 0, sub);
+            SndStop(sub->snd_id, 0);
+            sub->snd_id = SndCall(6, 3, &parts->world, 0, 0, sub);
         } else {
-            SndStop(sub->field_0x750, 0);
-            sub->field_0x750 = SndCall(6, 0x19, &parts->world, 0, 0, sub);
+            SndStop(sub->snd_id, 0);
+            sub->snd_id = SndCall(6, 0x19, &parts->world, 0, 0, sub);
         }
         sub->r_no[2]++;
     case 1:
@@ -1111,13 +1111,13 @@ static void Bull_SubDamage(cSubChar* sub)
         LifeDownSet(sub, damage, 0);
         if (pG->sub_life <= 0) {
             MotionSetCore(sub, &sub->motion, (void*)RoomData(26), NULL, 3, 1, 0);
-            SndStop(sub->field_0x750, 0);
-            sub->field_0x750 = SndCall(8, 0xD, &sub->parts->world, sub->id, 0, NULL);
+            SndStop(sub->snd_id, 0);
+            sub->snd_id = SndCall(8, 0xD, &sub->parts->world, sub->id, 0, NULL);
         } else {
             MotionSetCore(sub, &sub->motion, (void*)RoomData(25), NULL, 3, 1, 0);
             sub->dmg_info.time = 1;
-            SndStop(sub->field_0x750, 0);
-            sub->field_0x750 = SndCall(8, 9, &sub->parts->world, sub->id, 0, NULL);
+            SndStop(sub->snd_id, 0);
+            sub->snd_id = SndCall(8, 9, &sub->parts->world, sub->id, 0, NULL);
         }
         sub->r_no[2]++;
     case 1:

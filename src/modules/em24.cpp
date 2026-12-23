@@ -257,12 +257,12 @@ static void Em24_R1_00(cEm24* em)
         em->r_no[2]++;
     case 3:
         em->dmg_info.time = 2;
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             cParts* parts = em->getPartsPtr(5);
 
             Em24AtkHitCk(em, &parts->world, &parts->old_world, 0);
         }
-        if (!(em->motion.field_0xcc & 0x80)) {
+        if (!(em->motion.seq_flag & 0x80)) {
             Vec speed;
             float floor;
 
@@ -529,7 +529,7 @@ static bool Em24AtkHitCk(cEm24* em, Vec* pos, Vec* old_pos, u32 type)
         if (hit & 1) {
             EmPlBloodSet2(em, pos, 1, 0x1C, 6);
             QuakeExec(0, 0, 5, 22.0f, 2);
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             return true;
         }
     }

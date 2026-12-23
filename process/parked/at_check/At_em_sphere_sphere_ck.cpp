@@ -9,7 +9,7 @@ int At_em_sphere_sphere_ck(cModel* a, cModel* b)
 {
     Vec pos_a = a->atari_info.pos;
     Vec pos_b = b->atari_info.pos;
-    float h = a->atari_info.field_0x18 + b->atari_info.field_0x18;
+    float h = a->atari_info.h + b->atari_info.h;
 
     if (pos_a.y < pos_b.y - h) {
         return 0;
@@ -22,7 +22,7 @@ int At_em_sphere_sphere_ck(cModel* a, cModel* b)
     PSVECSubtract(&pos_b, &pos_a, &d);
     d.y = 0.0f;
     float dist = RootSumSquare3(&d);
-    float r = a->atari_info.field_0x14 + b->atari_info.field_0x14;
+    float r = a->atari_info.d + b->atari_info.d;
     if (dist < r) {
         if (dist < 0.1f) {
             d.x += 0.1f;
@@ -31,7 +31,7 @@ int At_em_sphere_sphere_ck(cModel* a, cModel* b)
         PSVECScale(&d, &d, r - dist);
         PSVECSubtract(&a->pos, &d, &a->pos);
         a->atari_info.getPos(a, a->atari_info.pos);
-        cModel* sub = a->atari_info.field_0x2c;
+        cModel* sub = a->atari_info.sub_model;
         if (sub) {
             PSVECSubtract(&sub->pos, &d, &sub->pos);
             sub->atari_info.getPos(sub, sub->atari_info.pos);
@@ -41,7 +41,7 @@ int At_em_sphere_sphere_ck(cModel* a, cModel* b)
                 PSVECScale(&d, &d, 0.3f);
                 PSVECAdd(&b->pos, &d, &b->pos);
                 b->atari_info.getPos(b, b->atari_info.pos);
-                sub = b->atari_info.field_0x2c;
+                sub = b->atari_info.sub_model;
                 if (sub) {
                     PSVECAdd(&sub->pos, &d, &sub->pos);
                     sub->atari_info.getPos(sub, sub->atari_info.pos);

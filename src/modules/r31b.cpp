@@ -445,7 +445,7 @@ void R31bMain()
             if (no != 0xFF) {
                 setPanel(no, 0);
             }
-            if (!RSF_CK(pG->room_no, 23) && Flg_ck(pG->field_0x1d0, 0)) {
+            if (!RSF_CK(pG->room_no, 23) && Flg_ck(pG->sce_at_flag, 0)) {
                 SceExec(20, (void*)shutterEscape, NULL, 0, (SCE_PRIORITY)2, NULL);
             }
             if (!RSF_CK(pG->room_no, 11) && RSF_CK(pG->room_no, 28) && em->hp <= 0) {
@@ -480,7 +480,7 @@ static void bossTask()
         Cckpt.life_meter.boss = em;
     }
     EstSet(NULL, -1, NULL, NULL, 1, 3, 0x2001, 3, NULL, NULL);
-    if (pG->field_0x7eeb != 4) {
+    if (pG->pl_costume != 4) {
         EstSet(pPL, -1, NULL, NULL, 3, 0x2A, 1, 0xF, NULL, NULL);
     }
     EstSet(pPL, -1, NULL, NULL, 3, 0x2B, 1, 0xF, NULL, NULL);
@@ -1209,7 +1209,7 @@ static void ropeEnd()
     SndStrReq(pWork->str, 8, 0, 0);
     deleteBlock(2);
     SndRoomStrStop(3);
-    pPL->motionSet(pPL->field_0x528[0], pPL->field_0x528[1], pPL->field_0x528[95], pPL->field_0x528[96], 0, 0, 0);
+    pPL->motionSet(pPL->mot_tbl[0], pPL->mot_tbl[1], pPL->mot_tbl[95], pPL->mot_tbl[96], 0, 0, 0);
     MotionMove(pPL, NULL);
     pPL->setNoSuspend(0);
     pPL->setPos(37120.0f, 4265.0f, -1500.0f);
@@ -1769,7 +1769,7 @@ static void createTarget(int block, int obj_no, int target)
 
     if (obj) {
         pWork->target[target] =
-            SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &obj->pos, &obj->ang, 1);
+            SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &obj->pos, &obj->ang, 1);
         if (pWork->target[target]) {
             YarareInitCube(pWork->target[target], 0.0f, -400.0f, -150.0f, 300.0f, 800.0f, 150.0f, 0, 1);
         }

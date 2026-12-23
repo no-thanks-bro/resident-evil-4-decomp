@@ -199,7 +199,7 @@ void R11bEmSet()
         for (int i = 0; i < 8; i++) {
             if (!RSF_CK(pG->room_no, flag_no[i])) {
                 if (pWork->em_shore[em_no[i]].isAlive()) {
-                    if (Flg_ck(pG->field_0x1d0, 1)) {
+                    if (Flg_ck(pG->sce_at_flag, 1)) {
                         pWork->em_shore[em_no[i]].setMove(true);
                         pWork->em_shore[em_no[i]].setTrans(true);
                     } else {
@@ -212,7 +212,7 @@ void R11bEmSet()
                 }
             }
         }
-        if (RSF_CK(pG->room_no, 6) && !RSF_CK(pG->room_no, 5) && Flg_ck(pG->field_0x1d0, 2) && SceCountEmAlive(0x22, 0x22) < 2) {
+        if (RSF_CK(pG->room_no, 6) && !RSF_CK(pG->room_no, 5) && Flg_ck(pG->sce_at_flag, 2) && SceCountEmAlive(0x22, 0x22) < 2) {
             if (!RSF_CK(pG->room_no, 3)) {
                 RSF_ON(pG->room_no, 3);
                 pWork->em_next[0] = EmSetFromList2(0x3E, 1);

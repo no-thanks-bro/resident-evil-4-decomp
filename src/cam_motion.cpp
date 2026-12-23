@@ -42,7 +42,7 @@ CameraMotion::CameraMotion(void* data, u16 no, u32 flag, float frame)
     for (i = 0; i < info->track_num; i++) {
         info->key_no[i][0] = info->key_no[i][1] = info->key_no[i][2] = 0;
     }
-    info->field_0xde = no;
+    info->hokan_num = no;
     info->flag = flag;
     info->frame = frame;
     info->state = 0;

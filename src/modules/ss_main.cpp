@@ -128,12 +128,12 @@ void dispScrollBar(u32 top, u32 disp_num, u32 num, ID_UNIT* bar, ID_UNIT* upper,
         float rate;
 
         rate = (float)disp_num / (float)num;
-        bar->field_0x124 = rate * (upper->field_0xc0.y - lower->field_0xc0.y);
+        bar->height = rate * (upper->pos.y - lower->pos.y);
         rate = (float)top / (float)num;
-        bar->field_0xc0.y = upper->field_0xd0.y - rate * (upper->field_0xc0.y - lower->field_0xc0.y);
-        bar->field_0x00 |= 8;
+        bar->pos.y = upper->field_0xd0.y - rate * (upper->pos.y - lower->pos.y);
+        bar->be_flag |= 8;
     } else {
-        bar->field_0x00 &= ~8;
+        bar->be_flag &= ~8;
     }
 }
 
@@ -233,7 +233,7 @@ void SubScreenTask()
         cap_main->setChild(1, exit_init);
 
         wk->field_0x280 = (u32*)(wk->field_0x230 + 0x182000);
-        if (pG->field_0x7eea != 1) {
+        if (pG->pl_type != 1) {
             char name[64];
 
             weaponFilename(name, WeaponId2WeaponNo(ItemMgr.weapon_id));
@@ -312,13 +312,13 @@ void SubScreenTask()
             }
             for (i = 0; i < MONEY_DIGITS; i++) {
                 unit = IdSub.unitPtr(i + 1, (ID_CLASS)2);
-                unit->field_0x00 |= 8;
-                unit->field_0xb3 |= 2;
-                unit->field_0xa2 = digit[i];
+                unit->be_flag |= 8;
+                unit->anm_flag |= 2;
+                unit->ptn_no = digit[i];
             }
             for (i = MONEY_DIGITS - 1; i > 0 && digit[i] == 0; i--) {
                 unit = IdSub.unitPtr(i + 1, (ID_CLASS)2);
-                unit->field_0x00 &= ~8;
+                unit->be_flag &= ~8;
             }
         }
         Cckpt.move();
@@ -385,7 +385,7 @@ static inline u32 modelFileNo(u16 id)
 {
     u32 no = id;
 
-    if (pG->field_0x7eea == 0 && pG->field_0x7eeb == 4) {
+    if (pG->pl_type == 0 && pG->pl_costume == 4) {
         if (no == 0x34) {
             no = 0x53;
         }
@@ -534,8 +534,8 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         unit = IdSub.unitPtr(0xFE, (ID_CLASS)0x27);
         mes = id;
         cMes.setLayout(7, (MessageControl::LAYOUT_TYPE)2);
-        x = (int)((unit->field_0xc0.x + 320.0f) * 0.8f);
-        y = (int)((240.0f - unit->field_0xc0.y) * 0.8f);
+        x = (int)((unit->pos.x + 320.0f) * 0.8f);
+        y = (int)((240.0f - unit->pos.y) * 0.8f);
         if (is_special) {
             cItem* item = NULL;
 
@@ -692,11 +692,11 @@ static void mainMenuDisp(SUB_SCREEN* wk, bool is_on)
 
     for (int i = 0; i < SS_MAIN_MENU_NUM; i++) {
         unit = IdSub.unitPtr(i, (ID_CLASS)0);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
     }
     if (is_on) {
         unit = IdSub.unitPtr(wk->field_0x2d5, (ID_CLASS)0);
-        unit->field_0x00 |= 8;
+        unit->be_flag |= 8;
         IdSub.setTime(unit, 0);
     }
 }
@@ -708,9 +708,9 @@ void idMainMenuFade(SUB_SCREEN* wk, bool is_in)
     if (wk->field_0x2c != 0x10) {
         unit = IdSub.unitPtr(7, (ID_CLASS)0);
         if (is_in) {
-            unit->field_0xb2 &= 0xF0;
+            unit->stop_flag &= 0xF0;
         } else {
-            unit->field_0xb2 |= 0xF;
+            unit->stop_flag |= 0xF;
         }
     }
 }
@@ -801,7 +801,7 @@ void numDisp(ID_CLASS id_class, int num, tagVec* pos, u32 flag)
     ID_UNIT* unit;
 
     unit = numParent(id_class);
-    unit->field_0x00 &= ~8;
+    unit->be_flag &= ~8;
     if (pos) {
         s8 digit[3];
         bool is_none = num == NUM_NONE;
@@ -811,22 +811,22 @@ void numDisp(ID_CLASS id_class, int num, tagVec* pos, u32 flag)
 
         for (i = 1; i < 4; i++) {
             unit = IdNum.unitPtr(i, id_class);
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
             if (flag & 2) {
-                unit->field_0x130 = color2->field_0x130;
-                unit->field_0x131 = color2->field_0x131;
-                unit->field_0x132 = color2->field_0x132;
-                unit->field_0x133 = color2->field_0x133;
+                unit->r0 = color2->r0;
+                unit->g0 = color2->g0;
+                unit->b0 = color2->b0;
+                unit->a0 = color2->a0;
             } else {
-                unit->field_0x130 = color->field_0x130;
-                unit->field_0x131 = color->field_0x131;
-                unit->field_0x132 = color->field_0x132;
-                unit->field_0x133 = color->field_0x133;
+                unit->r0 = color->r0;
+                unit->g0 = color->g0;
+                unit->b0 = color->b0;
+                unit->a0 = color->a0;
             }
         }
         for (i = 0x11; i < 0x14; i++) {
             unit = IdNum.unitPtr(i, id_class);
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
         if (is_none) {
             digit[0] = 13;
@@ -847,15 +847,15 @@ void numDisp(ID_CLASS id_class, int num, tagVec* pos, u32 flag)
                 is_begun = true;
             }
             unit = IdNum.unitPtr(i + 1, id_class);
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
             unit = IdNum.unitPtr(i + 0x11, id_class);
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         }
         unit = numParent(id_class);
-        unit->field_0x00 |= 8;
-        unit->field_0xc0 = *pos;
+        unit->be_flag |= 8;
+        unit->pos = *pos;
     }
 }
 
@@ -864,10 +864,10 @@ void weaponChangeRequest(u16 no, u16 attached)
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         return;
     }
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case 0:
     case 2:
     case 3:
@@ -969,7 +969,7 @@ static void weaponChangeTask()
             wk->wep_step++;
         }
         case 5:
-            switch (pG->field_0x7eea) {
+            switch (pG->pl_type) {
             case 0:
                 leonModelInit(wep_no, wep_attached);
                 break;
@@ -1049,21 +1049,21 @@ static void weaponMotionMove()
         case 31:
         case 32:
         case 46:
-            if (pG->field_0x7eea == 0) {
+            if (pG->pl_type == 0) {
                 MotionMove(g_pWp, NULL);
             } else {
                 g_pWp->matUpdate();
             }
             break;
         case 28:
-            if (pG->field_0x7eea == 4) {
+            if (pG->pl_type == 4) {
                 MotionMove(g_pWp, NULL);
             } else {
                 g_pWp->matUpdate();
             }
             break;
         case 48:
-            if (pG->field_0x7eea == 2) {
+            if (pG->pl_type == 2) {
                 MotionMove(g_pWp, NULL);
             } else {
                 g_pWp->matUpdate();

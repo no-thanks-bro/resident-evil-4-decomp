@@ -552,7 +552,7 @@ static void handleTask()
                 handle_seq = DataAdr(pG->room_data, 52);
                 break;
             }
-            float rate = pPL->motion.field_0xd4 / pPL->motion.field_0xdc;
+            float rate = pPL->motion.seq_frame / pPL->motion.seq_max_frame;
             u32 max = *seq;
             u32 frame = (u32)(max * rate) + 1;
             if (frame >= max) {

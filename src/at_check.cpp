@@ -13,7 +13,7 @@
 #include "sub.h"
 #include "vu0math.h"
 
-/* field_0x1c of the manager whose check is running */
+/* parts_no of the manager whose check is running */
 extern s32 SEck;
 
 static void yarareSet(YARARE_INFO* info, float x, float y, float z, float r, float h, short parts, u16 flag);
@@ -25,13 +25,13 @@ inline float At_surface_point_rel(const tagVec* surface, const tagVec* normal, c
 
 static void yarareSet(YARARE_INFO* info, float x, float y, float z, float r, float h, short parts, u16 flag)
 {
-    info->field_0x00.x = x;
-    info->field_0x00.y = y;
-    info->field_0x00.z = z;
-    info->field_0x20 = r;
-    info->field_0x24 = h;
-    info->field_0x2e = parts;
-    info->field_0x2c = flag;
+    info->pos.x = x;
+    info->pos.y = y;
+    info->pos.z = z;
+    info->r = r;
+    info->h = h;
+    info->parts_no = parts;
+    info->flag = flag;
     info->next = NULL;
 }
 
@@ -43,8 +43,8 @@ void YarareInit(cEm* em, float x, float y, float z, float r, float h, short part
 void YarareInitCube(cEm* em, float x, float y, float z, float w, float h, float d, short parts, u16 flag)
 {
     yarareSet(&em->yarare, x, y, z, w, h, parts, flag);
-    em->yarare.field_0x28 = d;
-    em->yarare.field_0x2c |= 8;
+    em->yarare.d = d;
+    em->yarare.flag |= 8;
 }
 
 void YarareAdd(cEm* em, YARARE_INFO* info, float x, float y, float z, float r, float h, short parts, u16 flag)
@@ -68,8 +68,8 @@ void YarareAddCube(cEm* em, YARARE_INFO* info, float x, float y, float z, float 
     YARARE_INFO* p = &em->yarare;
 
     yarareSet(info, x, y, z, w, h, parts, flag);
-    info->field_0x28 = d;
-    info->field_0x2c |= 8;
+    info->d = d;
+    info->flag |= 8;
     while (p->next) {
         p = p->next;
     }
@@ -84,7 +84,7 @@ void EmAtCheck(cModel* model)
     cEm* em;
     cObj* obj;
 
-    if (!(model->atari_info.flag & 0x200) || model->atari_info.field_0x14 == 0.0f) {
+    if (!(model->atari_info.flag & 0x200) || model->atari_info.d == 0.0f) {
         model->atari_info.field_0x2a |= 1;
         return;
     }
@@ -94,7 +94,7 @@ void EmAtCheck(cModel* model)
         if (!(em->atari_info.flag & 0x200)) {
             continue;
         }
-        if (em->atari_info.field_0x14 == 0.0f) {
+        if (em->atari_info.d == 0.0f) {
             continue;
         }
         em->atari_info.getPos(em, em->atari_info.pos);
@@ -109,7 +109,7 @@ void EmAtCheck(cModel* model)
         if (model == pSUB && em == pPL) {
             continue;
         }
-        if (em->atari_info.field_0x14 == 0.0f) {
+        if (em->atari_info.d == 0.0f) {
             continue;
         }
         modelHitCheck(model, em);
@@ -118,7 +118,7 @@ void EmAtCheck(cModel* model)
         if (!(em->atari_info.flag & 0x200)) {
             continue;
         }
-        if (em->atari_info.field_0x14 == 0.0f) {
+        if (em->atari_info.d == 0.0f) {
             continue;
         }
         em->atari_info.old_pos = em->atari_info.pos;
@@ -128,7 +128,7 @@ void EmAtCheck(cModel* model)
         if (!(obj->atari_info.flag & 0x200)) {
             continue;
         }
-        if (obj->atari_info.field_0x14 == 0.0f) {
+        if (obj->atari_info.d == 0.0f) {
             continue;
         }
         obj->atari_info.getPos(obj, obj->atari_info.pos);
@@ -140,7 +140,7 @@ void EmAtCheck(cModel* model)
         if (obj == model) {
             continue;
         }
-        if (obj->atari_info.field_0x14 == 0.0f) {
+        if (obj->atari_info.d == 0.0f) {
             continue;
         }
         modelHitCheck(model, obj);
@@ -149,7 +149,7 @@ void EmAtCheck(cModel* model)
         if (!(obj->atari_info.flag & 0x200)) {
             continue;
         }
-        if (obj->atari_info.field_0x14 == 0.0f) {
+        if (obj->atari_info.d == 0.0f) {
             continue;
         }
         obj->atari_info.old_pos = obj->atari_info.pos;
@@ -225,21 +225,21 @@ int At_em_rect_rect_ck(cModel* a, cModel* b)
         old = a->pos;
 
         if (!(Get_ang_dir(a->ang.y) & 1)) {
-            wa = a->atari_info.field_0x10;
-            da = a->atari_info.field_0x14;
+            wa = a->atari_info.r;
+            da = a->atari_info.d;
         } else {
-            wa = a->atari_info.field_0x14;
-            da = a->atari_info.field_0x10;
+            wa = a->atari_info.d;
+            da = a->atari_info.r;
         }
-        RotVector(&a->atari_info.field_0x00, &a->ang, &ofs_a);
+        RotVector(&a->atari_info.ofs, &a->ang, &ofs_a);
         if (!(Get_ang_dir(b->ang.y) & 1)) {
-            wb = b->atari_info.field_0x10;
-            db = b->atari_info.field_0x14;
+            wb = b->atari_info.r;
+            db = b->atari_info.d;
         } else {
-            wb = b->atari_info.field_0x14;
-            db = b->atari_info.field_0x10;
+            wb = b->atari_info.d;
+            db = b->atari_info.r;
         }
-        RotVector(&b->atari_info.field_0x00, &b->ang, &ofs_b);
+        RotVector(&b->atari_info.ofs, &b->ang, &ofs_b);
 
         u8 pa = a->atari_info.flag & 0x1C;
         u8 pb = b->atari_info.flag & 0x1C;
@@ -294,66 +294,66 @@ static int rectCrossCk(cModel* a, cModel* b)
     float nw;
     float nd;
 
-    w = info_a->field_0x10;
-    d = info_a->field_0x14;
+    w = info_a->r;
+    d = info_a->d;
     nw = -w;
     nd = -d;
     v.x = w;
     v.y = 0.0f;
     v.z = d;
-    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &a->atari_info.ofs, &v);
     RotVector(&v, &a->ang, &v);
     PSVECAdd(&v, &a->pos, &rect_a[0]);
     v.x = w;
     v.y = 0.0f;
     v.z = nd;
-    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &a->atari_info.ofs, &v);
     RotVector(&v, &a->ang, &v);
     PSVECAdd(&v, &a->pos, &rect_a[1]);
     v.x = nw;
     v.y = 0.0f;
     v.z = nd;
-    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &a->atari_info.ofs, &v);
     RotVector(&v, &a->ang, &v);
     PSVECAdd(&v, &a->pos, &rect_a[2]);
     v.x = nw;
     v.y = 0.0f;
     v.z = d;
-    PSVECAdd(&v, &a->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &a->atari_info.ofs, &v);
     RotVector(&v, &a->ang, &v);
     PSVECAdd(&v, &a->pos, &rect_a[3]);
 
-    w = info_b->field_0x10;
-    d = info_b->field_0x14;
+    w = info_b->r;
+    d = info_b->d;
     nw = -w;
     nd = -d;
     v.x = w;
     v.y = 0.0f;
     v.z = d;
-    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &b->atari_info.ofs, &v);
     RotVector(&v, &b->ang, &v);
     PSVECAdd(&v, &b->pos, &rect_b[0]);
     v.x = w;
     v.y = 0.0f;
     v.z = nd;
-    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &b->atari_info.ofs, &v);
     RotVector(&v, &b->ang, &v);
     PSVECAdd(&v, &b->pos, &rect_b[1]);
     v.x = nw;
     v.y = 0.0f;
     v.z = nd;
-    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &b->atari_info.ofs, &v);
     RotVector(&v, &b->ang, &v);
     PSVECAdd(&v, &b->pos, &rect_b[2]);
     v.x = nw;
     v.y = 0.0f;
     v.z = d;
-    PSVECAdd(&v, &b->atari_info.field_0x00, &v);
+    PSVECAdd(&v, &b->atari_info.ofs, &v);
     RotVector(&v, &b->ang, &v);
     PSVECAdd(&v, &b->pos, &rect_b[3]);
 
     int hit;
-    if (ABSF(rect_a[0].y - rect_b[0].y) > info_a->field_0x18 + info_b->field_0x18) {
+    if (ABSF(rect_a[0].y - rect_b[0].y) > info_a->h + info_b->h) {
         hit = 0;
     } else {
         hit = At_rect_rect_ck(rect_a, rect_b) != 0;
@@ -365,8 +365,8 @@ int At_em_sphere_rect_ck(cModel* a, cModel* b)
 {
     Vec pos_a = a->atari_info.pos;
     Vec pos_b = b->atari_info.pos;
-    float ha = a->atari_info.field_0x18;
-    float hb = b->atari_info.field_0x18;
+    float ha = a->atari_info.h;
+    float hb = b->atari_info.h;
 
     if (pos_a.y + ha < pos_b.y - hb) {
         return 0;
@@ -380,22 +380,22 @@ int At_em_sphere_rect_ck(cModel* a, cModel* b)
     Vec ofs;
     cAtariInfo* rect = &b->atari_info;
 
-    if (rect->field_0x1c) {
-        PSMTXRotRad(mat, 'y', b->getPartsPtr(rect->field_0x1c - 1)->ang.y);
-        PSMTXMultVecSR(mat, &rect->field_0x00, &ofs);
+    if (rect->parts_no) {
+        PSMTXRotRad(mat, 'y', b->getPartsPtr(rect->parts_no - 1)->ang.y);
+        PSMTXMultVecSR(mat, &rect->ofs, &ofs);
         PSVECAdd(&ofs, &pos_b, &ofs);
         TransMatrix(mat, ofs);
     } else {
         PSMTXRotRad(mat, 'y', b->ang.y);
         TransMatrix(mat, b->pos);
-        PSMTXMultVec(mat, &rect->field_0x00, &ofs);
+        PSMTXMultVec(mat, &rect->ofs, &ofs);
         mat[3][0] = ofs.x;
         mat[3][1] = ofs.y;
         mat[3][2] = ofs.z;
     }
     PSMTXInverse(mat, inv);
 
-    float r = a->atari_info.field_0x10;
+    float r = a->atari_info.r;
     Vec step;
     Vec pos;
     int num;
@@ -442,8 +442,8 @@ int At_em_sphere_rect_ck(cModel* a, cModel* b)
 static int rectSphereOut(cAtariInfo* rect, Vec* pos, float r)
 {
     int hit = 0;
-    float w = rect->field_0x10;
-    float d = rect->field_0x14;
+    float w = rect->r;
+    float d = rect->d;
     float limit;
     Vec corner;
     Vec v;
@@ -610,25 +610,25 @@ int ComnHitCheck(tagVec* hit, tagVec* normal, cModel* model, tagVec* from, tagVe
         if (!(attr & 1)) {
             return 0;
         }
-        if (model->atari_info.field_0x1c > 0) {
-            mat = model->getPartsPtr(model->atari_info.field_0x1c - 1)->mat;
+        if (model->atari_info.parts_no > 0) {
+            mat = model->getPartsPtr(model->atari_info.parts_no - 1)->mat;
         } else {
             mat = model->mat;
         }
-        pos.x = model->atari_info.field_0x00.x;
-        pos.y = model->atari_info.field_0x00.y - model->atari_info.field_0x18;
-        pos.z = model->atari_info.field_0x00.z;
-        if (emLineCubeCrossCk(from, to, mat, &pos, hit, model->atari_info.field_0x10,
-                              model->atari_info.field_0x18 + model->atari_info.field_0x18, model->atari_info.field_0x14)) {
+        pos.x = model->atari_info.ofs.x;
+        pos.y = model->atari_info.ofs.y - model->atari_info.h;
+        pos.z = model->atari_info.ofs.z;
+        if (emLineCubeCrossCk(from, to, mat, &pos, hit, model->atari_info.r,
+                              model->atari_info.h + model->atari_info.h, model->atari_info.d)) {
             return 1;
         }
     } else if (attr & 2) {
         Vec top;
 
         top.x = model->pos.x;
-        top.y = model->pos.y + model->atari_info.field_0x18;
+        top.y = model->pos.y + model->atari_info.h;
         top.z = model->pos.z;
-        if (emLineCapsuleCrossCk(from, to, &top, &model->pos, hit, model->atari_info.field_0x14)) {
+        if (emLineCapsuleCrossCk(from, to, &top, &model->pos, hit, model->atari_info.d)) {
             return 1;
         }
     }
@@ -641,9 +641,9 @@ int ComnHitCheck(tagVec* hit, tagVec* normal, cModel* model, tagVec* from, tagVe
 /* The two ends of the capsule of a model */
 static inline void capsulePos(const cAtariInfo* info, Vec* bottom, Vec* top)
 {
-    *bottom = info->field_0x00;
-    *top = info->field_0x00;
-    top->y += info->field_0x18;
+    *bottom = info->ofs;
+    *top = info->ofs;
+    top->y += info->h;
 }
 
 /* A line against the capsule of a model: the nearest points of the two lines */
@@ -663,10 +663,10 @@ int ObaLineHitChk(cModel* model, cAtariInfo* info, const tagVec& from, const tag
     Vec v;
 
     capsulePos(info, &bottom, &top);
-    if (info->field_0x1c) {
-        model = (cModel*)model->getPartsPtr(info->field_0x1c - 1);
+    if (info->parts_no) {
+        model = (cModel*)model->getPartsPtr(info->parts_no - 1);
     }
-    float r = info->field_0x10 * 0.75f;
+    float r = info->r * 0.75f;
     PSMTXMultVec(model->mat, &top, &top_w);
     PSMTXMultVec(model->mat, &bottom, &bottom_w);
     PSVECSubtract(&bottom_w, &top_w, &axis);

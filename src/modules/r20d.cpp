@@ -161,7 +161,7 @@ static const CRAWL_DATA crawl_data[10] = {
 /* The noise of the armor with each step */
 inline void callArmorSe()
 {
-    if (pG->field_0x7eed == 2) {
+    if (pG->sub_costume == 2) {
         SndCall(1, 0x43, &pPL->pos, pPL->id, 0, NULL);
     }
 }
@@ -169,7 +169,7 @@ inline void callArmorSe()
 void R20dInit()
 {
     pWork = (R20D_WORK*)mem_calloc(sizeof(R20D_WORK), NULL, 0, true, 13, 16);
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         pWork->lantern.initLantern(DataAdr(pG->room_data, 14), DataAdr(pG->room_data, 61), DataAdr(pG->room_data, 31),
                                    DataAdr(pG->room_data, 62), DataAdr(pG->room_data, 63), DataAdr(pG->room_data, 64));
         initFence();
@@ -570,7 +570,7 @@ static void handleTask(u32 no)
                 handle_seq = DataAdr(pG->room_data, 51);
                 break;
             }
-            float frame_rate = pPL->motion.field_0xd4 / pPL->motion.field_0xdc;
+            float frame_rate = pPL->motion.seq_frame / pPL->motion.seq_max_frame;
             u32 max = *seq;
             u32 frame = (u32)(max * frame_rate) + 1;
             if (frame >= max) {
@@ -837,7 +837,7 @@ static void initStatue()
     if (!RSF_CK(pG->room_no, 3)) {
         SceAtSetEnable(0x85, false);
     }
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         if (!RSF_CK(pG->room_no, 2)) {
             SceAtDataSet_exec(0xD, (SCE_LEVEL)0x14, 0, (void*)turnStatue, NULL, 1);
             SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
@@ -903,7 +903,7 @@ static void crawlTask(int no)
         }
         SceSleep(1);
     }
-    if (pG->field_0x7eeb == 2) {
+    if (pG->pl_costume == 2) {
         pPL->cModel::motionSet(DataAdr(pG->room_data, 65), 10, 0, 0x201, 0);
     } else {
         pPL->cModel::motionSet(DataAdr(pG->room_data, 34), 10, 0, 0x201, 0);

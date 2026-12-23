@@ -460,7 +460,7 @@ static void Em21_R1_03(cEm21* em)
         em->r_no[2]++;
     case 3:
         wk->timer = Rnd() % 30 + 30;
-        if (em->motion.field_0xcc & 2) {
+        if (em->motion.seq_flag & 2) {
             ang = wk->slow ? RAD(4.5f) * 0.75f : RAD(4.5f);
             em->ang.y += Muku(&em->pos, &wk->target_pos, em->ang.y, ang);
             em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -646,7 +646,7 @@ static void Em21_R1_07(cEm21* em)
         MotionMove(em, NULL);
         em->r_no[2]++;
     case 3:
-        if (em->motion.field_0xd4 > 3.0f - 0.3f && em->motion.field_0xd4 < 3.0f + 0.3f) {
+        if (em->motion.seq_frame > 3.0f - 0.3f && em->motion.seq_frame < 3.0f + 0.3f) {
             SndCall(8, 7, &em->pos, em->id, 0, em);
         }
         Em21LeanMove(em, 0.0f);
@@ -1047,20 +1047,20 @@ static void Em21NeckMove(cEm21* em)
     }
     ang = wk->neck_ang_y * (1.0f / 3.0f);
     parts = em->getPartsPtr(3);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = ang;
+    parts->add_ang.z = 0.0f;
     parts = em->getPartsPtr(4);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = ang;
+    parts->add_ang.z = 0.0f;
     parts = em->getPartsPtr(5);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = ang;
+    parts->add_ang.z = 0.0f;
     ang = ABSF(wk->neck_ang_x);
     if (ang < 0.01f) {
         return;

@@ -123,7 +123,7 @@ static cObjLadder* initLadder(u32 no)
     cObjLadder* ladder;
     u32 das;
 
-    if (getRoomEtcLadder(no, &ladder, 1) && pG->field_0x7eea == 2 && EtcGetDasAddr(6, &das)) {
+    if (getRoomEtcLadder(no, &ladder, 1) && pG->pl_type == 2 && EtcGetDasAddr(6, &das)) {
         u32 motion[20];
 
         motion[0] = DataAdr(pG->room_data, 41);

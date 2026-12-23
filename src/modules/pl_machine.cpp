@@ -32,8 +32,8 @@ static void Machine_down(cPlayer* pl);
 static void Machine_reload(cPlayer* pl);
 
 /* The gangster costume reloads the Chicago typewriter in its own way, Ada never reloads it. */
-#define IS_LEON_TOMPSON (pG->field_0x7eea == 0 && pG->field_0x7eed == 2 && pG->field_0x7ee2 == 12)
-#define IS_ADA_TOMPSON (pG->field_0x7eea == 2 && pG->field_0x7ee2 == 12)
+#define IS_LEON_TOMPSON (pG->pl_type == 0 && pG->sub_costume == 2 && pG->wep_no == 12)
+#define IS_ADA_TOMPSON (pG->pl_type == 2 && pG->wep_no == 12)
 
 static u8 Machine_step = 0;
 
@@ -44,7 +44,7 @@ static void (*Machine_tbl[])(cPlayer*) = {
 void PlMachineMove(cPlayer* pl)
 {
     Machine_tbl[pl->r_no[2]](pl);
-    pl->field_0x958->lockMove();
+    pl->wep->lockMove();
 }
 
 static void Machine_none(cPlayer* pl)
@@ -60,15 +60,15 @@ static void Machine_ready(cPlayer* pl)
 
     tbl[pl->r_no[3]](pl);
     if (!joyKamae()) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 0, 0, 0);
         }
-    } else if (!IS_ADA_TOMPSON && pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
-        pl->field_0x958->field_0x26 |= 1;
+    } else if (!IS_ADA_TOMPSON && pl->keyReload() && pl->wep->obj->reloadable()) {
+        pl->wep->field_0x26 |= 1;
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
@@ -81,24 +81,24 @@ static void Machine_ready(cPlayer* pl)
 
 static void Machine_ready00(cPlayer* pl)
 {
-    pl->field_0x4d4 = 0;
-    pl->field_0x958->field_0x2c = 0.0f;
-    pl->field_0x4f0 = 0.0f;
-    pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
+    pl->work1 = 0;
+    pl->wep->aim_y = 0.0f;
+    pl->work_f = 0.0f;
+    pl->wep->turn = CamCtrl.getCameraDirection();
 
     float pitch = CamCtrl.getCameraPitch();
     if (pitch > 0.0f) {
         pitch += pitch;
     }
-    pl->field_0x958->field_0x28 = pitch;
+    pl->wep->aim_x = pitch;
     pitch *= 2.0f / PI;
     m3r.init(pitch);
     m3r.setKeep(0.0f);
     pl->neck->init(0, 0, 0);
-    if (pG->field_0x7ee2 == 11) {
+    if (pG->wep_no == 11) {
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
     }
-    pl->field_0x958->lockInit();
+    pl->wep->lockInit();
     mot3.set(pl, WepData(26), WepData(26), WepData(26), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     Machine_step = 0;
@@ -107,21 +107,21 @@ static void Machine_ready00(cPlayer* pl)
 
 static void Machine_ready01(cPlayer* pl)
 {
-    if (pl->motion.field_0xd4 <= 3.0f) {
-        float turn = pl->field_0x958->field_0x30 / (4.0f - pl->motion.field_0xd4);
+    if (pl->motion.seq_frame <= 3.0f) {
+        float turn = pl->wep->turn / (4.0f - pl->motion.seq_frame);
         pl->ang.y += turn;
-        pl->field_0x958->field_0x30 -= turn;
+        pl->wep->turn -= turn;
     }
     if (MotionCheckCrossFrame(&pl->motion, 2.0f)) {
         u16 se = 0x28;
-        if (pl->field_0x4d8 == 1) {
+        if (pl->work2 == 1) {
             se = 0x29;
         }
         SndCall(1, se, &pl->getPartsPtr(0)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 >= 5.0f) {
+    if (pl->motion.seq_frame >= 5.0f) {
         pl->setRno(0, 6, 1, 4);
-        pl->field_0x4d0 = 0;
+        pl->work0 = 0;
     }
     MotionMove(pl, NULL);
     mot3.move(m3r.move());
@@ -133,7 +133,7 @@ static void Machine_ready02(cPlayer* pl)
     if (MotionMove(pl, NULL)) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
         pl->setRno(0, 6, 1, 0);
-        pl->field_0x4d0 = 0;
+        pl->work0 = 0;
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -150,7 +150,7 @@ static void Machine_set(cPlayer* pl)
     PlWepLockCtrl(pl, 0);
     pl->setLaserSight(true, false, false);
     if (!joyKamae()) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 6, 3, 0);
@@ -158,39 +158,39 @@ static void Machine_set(cPlayer* pl)
         return;
     }
     if (joyFireTrg()) {
-        if (pl->field_0x958->field_0x34->bulletNum() != 0) {
+        if (pl->wep->obj->bulletNum() != 0) {
             pl->setRno(0, 6, 2, 0);
-            pl->field_0x4e8 = 0;
-            pl->field_0x4ec = 0;
+            pl->work6 = 0;
+            pl->work7 = 0;
             PlWepLockRandInit();
             return;
         }
-        if (pl->field_0x958->field_0x34->reloadable()) {
+        if (pl->wep->obj->reloadable()) {
             if (!IS_ADA_TOMPSON) {
-                pl->field_0x958->field_0x26 |= 1;
+                pl->wep->field_0x26 |= 1;
                 pl->setRno(0, 6, 4, 0);
                 return;
             }
         } else {
             SndCall(2, 0x17, &pl->getPartsPtr(4)->world, 0, 0, NULL);
         }
-    } else if (joyFireOn() && pl->field_0x958->field_0x34->bulletNum() != 0) {
+    } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
         pl->setRno(0, 6, 2, 0);
-        pl->field_0x4e8 = 0;
-        pl->field_0x4ec = 0;
+        pl->work6 = 0;
+        pl->work7 = 0;
         PlWepLockRandInit();
         return;
     }
-    if (!IS_ADA_TOMPSON && pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
-        pl->field_0x958->field_0x26 |= 1;
+    if (!IS_ADA_TOMPSON && pl->keyReload() && pl->wep->obj->reloadable()) {
+        pl->wep->field_0x26 |= 1;
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     }
 }
 
 static void Machine_set00(cPlayer* pl)
 {
-    u32 flag = pl->field_0x4d0 ? 0 : 3;
+    u32 flag = pl->work0 ? 0 : 3;
 
     mot3.set(pl, WepData(27), WepData(31), WepData(33), 0, flag, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
@@ -242,13 +242,13 @@ inline void Machine_shot(cPlayer* pl)
     shot_target.z = fRand1_1() * 200.0f;
     PSMTXMultVecSR(parts->mat, &shot_target, &shot_target);
     PSVECAdd(&shot_pos, &shot_target, &shot_target);
-    PlWepHitCheck2(pl, &shot_pos, &shot_target, pG->field_0x7ee2, 0, 6000.0f);
+    PlWepHitCheck2(pl, &shot_pos, &shot_target, pG->wep_no, 0, 6000.0f);
 }
 
 static void Machine_fire00(cPlayer* pl)
 {
-    pl->field_0x958->field_0x34->trigger();
-    if (pl->field_0x4ec == 0) {
+    pl->wep->obj->trigger();
+    if (pl->work7 == 0) {
         Machine_shot(pl);
         mot3.set(pl, WepData(28), WepData(32), WepData(34), 0, 0, cMot3::MODE_0, 4, 0);
         mot3.move(m3r.now);
@@ -259,36 +259,36 @@ static void Machine_fire00(cPlayer* pl)
         MotionMove(pl, NULL);
         Machine_shot(pl);
     }
-    pl->field_0x4ec = 1;
-    pl->field_0x958->field_0x34->setMode(3);
-    pl->field_0x4e0 = pl->field_0x4e4 = 1;
+    pl->work7 = 1;
+    pl->wep->obj->setMode(3);
+    pl->work4 = pl->work5 = 1;
 
     float ratio = m3r.now;
-    PlWepLockRand(pl, 2, ratio, pl->field_0x4f0);
+    PlWepLockRand(pl, 2, ratio, pl->work_f);
     m3r.set(ratio);
-    pl->field_0x958->field_0x34->drawLaserSight(true, false, false);
+    pl->wep->obj->drawLaserSight(true, false, false);
     pl->r_no[3] = 1;
 }
 
 static void Machine_fire01(cPlayer* pl)
 {
     pl->motionMove();
-    pl->field_0x958->field_0x34->drawLaserSight(true, true, false);
-    if (pl->motion.field_0xd4 >= 3.0f) {
+    pl->wep->obj->drawLaserSight(true, true, false);
+    if (pl->motion.seq_frame >= 3.0f) {
         if (joyKamae()) {
             if (joyFireOn()) {
-                if (pl->field_0x958->field_0x34->bulletNum() == 0) {
+                if (pl->wep->obj->bulletNum() == 0) {
                     SndCall(2, 0x17, &pl->getPartsPtr(4)->world, 0, 0, NULL);
                     pl->setRno(0, 6, 1, 0);
                 } else {
                     pl->r_no[3] = 0;
                 }
-                pl->field_0x4d0 = 1;
+                pl->work0 = 1;
             } else {
-                pl->field_0x4d0 = 0;
+                pl->work0 = 0;
                 pl->setRno(0, 6, 1, 0);
             }
-        } else if (pl->field_0x524 & 0x40) {
+        } else if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 6, 3, 0);
@@ -304,8 +304,8 @@ static void Machine_down(cPlayer* pl)
         pl->setRno(0, 0, 2, 0);
     } else {
         pl->setRno(0, 0, 0, 1);
-        pl->field_0x621 = 15;
-        pl->field_0x620 = 0;
+        pl->mot_hokan = 15;
+        pl->mot_frame = 0;
     }
     pl->motionMove();
 }
@@ -313,9 +313,9 @@ static void Machine_down(cPlayer* pl)
 inline void Machine_stopVoice(cPlayer* pl)
 {
     if (IS_LEON_TOMPSON) {
-        if (pl->field_0x958->field_0x34->field_0x434 != 0xFFFFFFFF) {
-            SndStrStopBlock(pl->field_0x958->field_0x34->field_0x434);
-            pl->field_0x958->field_0x34->field_0x434 = 0xFFFFFFFF;
+        if (pl->wep->obj->field_0x434 != 0xFFFFFFFF) {
+            SndStrStopBlock(pl->wep->obj->field_0x434);
+            pl->wep->obj->field_0x434 = 0xFFFFFFFF;
         }
     }
 }
@@ -326,7 +326,7 @@ static void Machine_reload(cPlayer* pl)
 
     switch (pl->r_no[3]) {
     case 0:
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             data = WepData(30);
             break;
@@ -338,26 +338,26 @@ static void Machine_reload(cPlayer* pl)
             break;
         }
         if (IS_LEON_TOMPSON) {
-            pl->field_0x958->field_0x34->field_0x41a++;
-            if (pl->field_0x958->field_0x34->field_0x41a >= 4) {
-                pl->field_0x958->field_0x34->field_0x41a = 0;
+            pl->wep->obj->field_0x41a++;
+            if (pl->wep->obj->field_0x41a >= 4) {
+                pl->wep->obj->field_0x41a = 0;
                 data = WepData(36);
-                pl->field_0x958->field_0x34->field_0x434 = SndStrPlayBlock(1, 0x10A, 0.0f);
+                pl->wep->obj->field_0x434 = SndStrPlayBlock(1, 0x10A, 0.0f);
             } else {
                 data = WepData(35);
-                pl->field_0x958->field_0x34->field_0x434 = SndStrPlayBlock(1, 0x10B, 0.0f);
+                pl->wep->obj->field_0x434 = SndStrPlayBlock(1, 0x10B, 0.0f);
             }
         }
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         MotionMove(pl, NULL);
-        pl->field_0x958->field_0x24 = 1;
+        pl->wep->field_0x24 = 1;
         pl->r_no[3] = 1;
-        pl->field_0x958->field_0x34->setMode(5);
+        pl->wep->obj->setMode(5);
         break;
     case 1:
         if (!IS_LEON_TOMPSON) {
-            if (MotionCheckCrossFrame(&pl->motion, PlReloadEndTbl[pG->field_0x7ee2][pG->field_0x7eec]) && !joyKamae()) {
-                if (pl->field_0x524 & 0x40) {
+            if (MotionCheckCrossFrame(&pl->motion, PlReloadEndTbl[pG->wep_no][pG->reload_level]) && !joyKamae()) {
+                if (pl->pl_flag & 0x40) {
                     Machine_stopVoice(pl);
                     pl->setRno(0, 0x11, 0, 0);
                 } else {
@@ -368,7 +368,7 @@ static void Machine_reload(cPlayer* pl)
         }
         if (MotionMove(pl, NULL)) {
             pl->setRno(0, 6, 1, 0);
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
         }
         break;
     case 3:

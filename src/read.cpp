@@ -1100,12 +1100,12 @@ void CoreDataRead()
     DVD_READINFO info;
     int req;
 
-    pG->field_0x50 = (u32*)CORE_DATA_ADDR;
+    pG->core_data = (u32*)CORE_DATA_ADDR;
     req = DvdRead(0x16F, 0, 0, 0, 0, 0x8001, SOURCE_FILE, 473);
     Dvd.ReadCheck(req, &info);
     req = DvdRead(0x170, CORE_DATA_ADDR, 0, 0, 0, 1, SOURCE_FILE, 475);
     Dvd.ReadCheck(req, &info);
-    PS2TEX::Assign((TEXPalette*)(pG->field_0x50[4] + (u32)pG->field_0x50));
+    PS2TEX::Assign((TEXPalette*)(pG->core_data[4] + (u32)pG->core_data));
 }
 
 void OptionDataRead()
@@ -1114,8 +1114,8 @@ void OptionDataRead()
     int file[12] = { 0x8E9, 0x568, 0x568, 0x692, 0x637, 0x5C3, 0x6ED, 0x568, 0x568 }; /* for each language */
     int req;
 
-    pG->field_0x54 = (u32*)OPTION_DATA_ADDR;
-    req = DvdRead(file[pSys->field_0x08], OPTION_DATA_ADDR, 0, 0, 0, 1, SOURCE_FILE, 527);
+    pG->option_data = (u32*)OPTION_DATA_ADDR;
+    req = DvdRead(file[pSys->language], OPTION_DATA_ADDR, 0, 0, 0, 1, SOURCE_FILE, 527);
     Dvd.ReadCheck(req, &info);
 }
 
@@ -1174,7 +1174,7 @@ static bool readEmFile(MODULE_DAT* p, u32 no, u32 addr, u32 size)
     int ret;
     u32 data;
 
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case 0:
     case 1:
     default:
@@ -1302,7 +1302,7 @@ static void linkEm(MODULE_DAT* p, u32 no)
 {
     EMD_READ_SET* set;
 
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case 0:
     case 1:
     default:
@@ -1344,9 +1344,9 @@ void EmReadInit()
 static u8 getEmNo(u8 no)
 {
     if (no == 3 || no == 5 || no == 12) {
-        if (pG->field_0x7eed == 0) {
+        if (pG->sub_costume == 0) {
             no = 3;
-        } else if (pG->field_0x7eed == 2) {
+        } else if (pG->sub_costume == 2) {
             no = 12;
         } else {
             no = 5;
@@ -1403,7 +1403,7 @@ void ReadPlayerData(u8 id, u8 costume)
     }
     pG->field_0x7ef0 &= ~1;
     ReleasePlData();
-    pG->field_0x58 = (u32*)PL_DATA_ADDR;
+    pG->pl_data = (u32*)PL_DATA_ADDR;
     u32 addr = PL_DATA_ADDR;
     switch (id) {
     case 0:
@@ -1539,12 +1539,12 @@ void ReadWepData(u32 no, u32 level)
     int req;
     u32 data;
 
-    if (pG->field_0x7eea == 4) {
+    if (pG->pl_type == 4) {
         data = Game.field_0x18;
     } else {
         data = WEP_DATA_ADDR;
     }
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case 0:
     case 1:
     default:
@@ -1579,7 +1579,7 @@ void ReadWepData(u32 no, u32 level)
         } else if (no == 13 && level == 2) {
             no = 0x1E;
         } else if (no == 12) {
-            if (pG->field_0x7eed == 2) {
+            if (pG->sub_costume == 2) {
                 no = 0x2D;
             }
         }
@@ -1649,7 +1649,7 @@ void ReadWepData(u32 no, u32 level)
     }
     OldWepId = no;
     ReleaseWepData();
-    pG->field_0x7e90 = pG->field_0x7ee2;
+    pG->field_0x7e90 = pG->wep_no;
     if (isSndFile(set->dat)) {
         req = DvdRead(set->dat - 1, 0, 0, 0, 0, 0x8001, SOURCE_FILE, 0x902);
         while (Dvd.ReadCheck(req, &info) != 1) {
@@ -1661,7 +1661,7 @@ void ReadWepData(u32 no, u32 level)
         TaskSleep(1);
     }
     u32 size = info.size[0] + info.size[1];
-    pG->field_0x4c = (u32*)info.addr[0];
+    pG->wep_data = (u32*)info.addr[0];
     u32 module = data + size;
     module = (int)(module + 0x7F) & ~0x7F;
     req = DvdRead(set->dat + 1, module, 0, 0, 0, 1, SOURCE_FILE, 0x967);
@@ -1683,7 +1683,7 @@ void ReadWepData(u32 no, u32 level)
     WepReadModule.data_size = size;
     WepReadModule.module = (OSModuleHeader*)module;
     WepReadModule.data = (u32*)data;
-    pG->field_0x4c = (u32*)data;
+    pG->wep_data = (u32*)data;
 }
 
 /* Finds a file by its three letters in a file that holds others; no counts those with the same letters. */

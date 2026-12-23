@@ -122,7 +122,7 @@ int EspMove()
                 continue;
             }
         }
-        if (!stop || esp->core.field_0x00 & 0x8000) {
+        if (!stop || esp->core.flag & 0x8000) {
             esp->move();
         }
     }
@@ -179,7 +179,7 @@ int EspTrans()
         if (trans == NULL) {
             continue;
         }
-        if (esp->core.field_0x00 & 0x400 && STA_CK(STATUS_FLAG_25)) {
+        if (esp->core.flag & 0x400 && STA_CK(STATUS_FLAG_25)) {
             continue;
         }
         if (STA_CK(STATUS_FLAG_10)) {
@@ -192,7 +192,7 @@ int EspTrans()
             }
         }
         if (STA_CK(STATUS_FLAG_3E)) {
-            if (!(esp->core.field_0x00 & 0x8000)) {
+            if (!(esp->core.flag & 0x8000)) {
                 continue;
             }
             esp->ot_type = OT_TYPE_0E;
@@ -200,15 +200,15 @@ int EspTrans()
         } else if (esp->flag & 0x10000) {
             STA_ON(STATUS_FLAG_24);
             OT_TYPE type = OT_TYPE_0;
-            if (esp->core.field_0x00 & 0x8) {
+            if (esp->core.flag & 0x8) {
                 type = OT_TYPE_0;
-            } else if (esp->core.field_0x00 & 0x10) {
+            } else if (esp->core.flag & 0x10) {
                 type = OT_TYPE_01;
-            } else if (esp->core.field_0x00 & 0x20) {
+            } else if (esp->core.flag & 0x20) {
                 type = OT_TYPE_02;
-            } else if (esp->core.field_0x00 & 0x40) {
+            } else if (esp->core.flag & 0x40) {
                 type = OT_TYPE_03;
-            } else if (esp->core.field_0x00 & 0x80) {
+            } else if (esp->core.flag & 0x80) {
                 type = OT_TYPE_04;
             }
             if (IS_SCREEN_PARTS(esp->parts_no)) {
@@ -270,13 +270,13 @@ int EspTrans()
             if (esp->flag2 & 0x200) {
                 esp->ot_type = OT_TYPE_0B;
                 depth = 0x3FF;
-            } else if (esp->field_0xd8 == 0.0f) {
+            } else if (esp->radius == 0.0f) {
                 esp->ot_type = OT_TYPE_0B;
                 EspOtSort(&pos, 0.0f, 200.0f, OT_TYPE_0B, depth);
             } else {
                 float near = (esp->flag2 & 0x2 || esp->flag & 0x1) ? 0.0f : 200.0f;
                 esp->ot_type = OT_TYPE_0B;
-                EspOtSort(&pos, esp->field_0xd8, near, OT_TYPE_0B, depth);
+                EspOtSort(&pos, esp->radius, near, OT_TYPE_0B, depth);
             }
         }
         if (depth != 0xFFFF) {

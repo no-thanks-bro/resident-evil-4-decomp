@@ -55,7 +55,7 @@ int cEmMgr::construct(cEm* em, u32 id)
 {
     switch (id) {
     case 0:
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
             em = new (em) cPlLeon;
             break;

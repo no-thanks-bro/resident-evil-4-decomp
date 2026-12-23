@@ -80,7 +80,7 @@ void R11fInit()
             SubCharCtrl((SCC_MODE)1, 0);
         }
         SceAtSetEnable(8, false);
-        if (pG->field_0x7eeb != 4) {
+        if (pG->pl_costume != 4) {
             EstSet(pPL, -1, NULL, NULL, 3, 0x2A, 1, 3, NULL, NULL);
         }
         EstSet(pPL, -1, NULL, NULL, 3, 0x2B, 1, 3, NULL, NULL);
@@ -428,7 +428,7 @@ static void endTask()
     EffectEspgenDelete(0x801, 2, NULL);
     EffectEfmDelete(0x801, 2, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 0, NULL, NULL);
-    if (pG->field_0x7eeb != 4) {
+    if (pG->pl_costume != 4) {
         EstSet(pPL, -1, NULL, NULL, 3, 0x2A, 1, 3, NULL, NULL);
     }
     EstSet(pPL, -1, NULL, NULL, 3, 0x2B, 1, 3, NULL, NULL);

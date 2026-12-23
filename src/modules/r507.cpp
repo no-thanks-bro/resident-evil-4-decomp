@@ -326,7 +326,7 @@ static void placeTask()
             SceAtSetEnable(25, false);
             break;
         }
-        if (Flg_ck(pG->field_0x1d0, 1)) {
+        if (Flg_ck(pG->sce_at_flag, 1)) {
             if (!RMF_CK(2)) {
                 if (RMF_CK(3)) {
                     SceAtSetEnable(20, true);
@@ -343,7 +343,7 @@ static void placeTask()
                 }
             }
         }
-        if (Flg_ck(pG->field_0x1d0, 1)) {
+        if (Flg_ck(pG->sce_at_flag, 1)) {
             RMF_ON(2);
         } else {
             RMF_OFF(2);
@@ -397,7 +397,7 @@ static void enemyTask()
 {
     SceSleep(1);
     while (!RSF_CK(pG->room_no, 0)) {
-        if (!Flg_ck(pG->field_0x1d0, 0) && pWork->again_num < 6) {
+        if (!Flg_ck(pG->sce_at_flag, 0) && pWork->again_num < 6) {
             checkEm();
             checkEmAgain();
         }

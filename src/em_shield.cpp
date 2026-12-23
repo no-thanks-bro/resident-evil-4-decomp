@@ -163,14 +163,14 @@ static void checkDamage(cEmShield* em)
     case 0x27:
     case 0x2B:
     default:
-        if (yarare->field_0x2e != 0 && --wk->life <= 0) {
+        if (yarare->parts_no != 0 && --wk->life <= 0) {
             wk->break_num++;
             wk->life = (u8)(Rnd() % 3) + 2;
             if (wk->break_num < 4) {
-                parts = em->getPartsPtr(yarare->field_0x2e - 1);
+                parts = em->getPartsPtr(yarare->parts_no - 1);
                 pos = parts->world;
                 Matrix2AxisAngle(parts->mat, ang);
-                if (yarare->field_0x2e == 5) {
+                if (yarare->parts_no == 5) {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
                 } else {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
@@ -181,7 +181,7 @@ static void checkDamage(cEmShield* em)
                 parts->sca.x = 0.0f;
                 parts->sca.y = 0.0f;
                 parts->sca.z = 0.0f;
-                yarare->field_0x2c &= ~1;
+                yarare->flag &= ~1;
             } else {
                 parts = em->getPartsPtr(0);
                 pos = parts->world;
@@ -207,7 +207,7 @@ static void checkDamage(cEmShield* em)
     case 0xF:
     case 0x28:
     case 0x2C:
-        if (yarare->field_0x2e != 0) {
+        if (yarare->parts_no != 0) {
             wk->break_num++;
             wk->life = (u8)(Rnd() % 3) + 2;
             if (wk->break_num >= 4) {
@@ -224,10 +224,10 @@ static void checkDamage(cEmShield* em)
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
             } else {
-                cParts* parts = em->getPartsPtr(yarare->field_0x2e - 1);
+                cParts* parts = em->getPartsPtr(yarare->parts_no - 1);
                 pos = parts->world;
                 Matrix2AxisAngle(parts->mat, ang);
-                if (yarare->field_0x2e == 5) {
+                if (yarare->parts_no == 5) {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
                 } else {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
@@ -238,7 +238,7 @@ static void checkDamage(cEmShield* em)
                 parts->sca.x = 0.0f;
                 parts->sca.y = 0.0f;
                 parts->sca.z = 0.0f;
-                yarare->field_0x2c &= ~1;
+                yarare->flag &= ~1;
             }
         } else {
             EmDmBloodSet2(em, 0x10, 0x60, 0, 0, 0);
@@ -267,10 +267,10 @@ static void checkDamage(cEmShield* em)
     case 7:
     case 8:
     case 0x21:
-        if (yarare->field_0x30 > 64000000.0f) {
+        if (yarare->dist2 > 64000000.0f) {
             break;
         }
-        if (wk->break_num >= 4 || yarare->field_0x30 < 12250000.0f) {
+        if (wk->break_num >= 4 || yarare->dist2 < 12250000.0f) {
             parts = em->getPartsPtr(0);
             pos = parts->world;
             Matrix2AxisAngle(parts->mat, ang);
@@ -283,11 +283,11 @@ static void checkDamage(cEmShield* em)
             if (wk->parent) {
                 SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
             }
-        } else if (yarare->field_0x2e != 0) {
-            cParts* parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        } else if (yarare->parts_no != 0) {
+            cParts* parts = em->getPartsPtr(yarare->parts_no - 1);
             pos = parts->world;
             Matrix2AxisAngle(parts->mat, ang);
-            if (yarare->field_0x2e == 5) {
+            if (yarare->parts_no == 5) {
                 EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
             } else {
                 EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
@@ -298,7 +298,7 @@ static void checkDamage(cEmShield* em)
                 parts->sca.x = 0.0f;
                 parts->sca.y = 0.0f;
                 parts->sca.z = 0.0f;
-                yarare->field_0x2c &= ~1;
+                yarare->flag &= ~1;
                 wk->life = (u8)(Rnd() % 3) + 2;
                 if (wk->parent) {
                     SndCall(8, 0xAD, &em->getPartsPtr(0)->world, wk->parent->id, 0, em);

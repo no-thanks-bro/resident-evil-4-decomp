@@ -257,17 +257,17 @@ void idR330::move()
     for (int i = 2; i >= 0; i--) {
         unit = IdSys.unitPtr(3 - i, (ID_CLASS)0x2C);
         if (!on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             on = true;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
     unit = IdSys.unitPtr(4, (ID_CLASS)0x2C);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = 10;
 
     n = num2;
     for (int i = 0; i < 3; i++) {
@@ -278,17 +278,17 @@ void idR330::move()
     for (int i = 2; i >= 0; i--) {
         unit = IdSys.unitPtr(7 - i, (ID_CLASS)0x2C);
         if (!on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             on = true;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
     unit = IdSys.unitPtr(8, (ID_CLASS)0x2C);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = 10;
 }
 
 void idR330::quit()

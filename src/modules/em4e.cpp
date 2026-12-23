@@ -101,7 +101,7 @@ static void Em4eDamageCk(cEm4e* em)
     em->dmg_info.flag = 0;
     yarare = em->dmg_info.yarare;
     near = 0;
-    if (yarare->field_0x30 < 36000000.0f) {
+    if (yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     em->dmg_info.time = 1;
@@ -604,7 +604,7 @@ static bool Em4eGatlingShoot(cEm4e* em)
         SndCall(6, 10, &hit_pos, 0, 0, NULL);
     }
     if (hit) {
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         SndCall(6, 21, &wk->target->pos, 0, 0, NULL);
         QuakeExec(0, 0, 5, 22.0f, 2);
         EmPlBloodSet2(em, &em->pos, 1, 0x35, 2);
@@ -626,7 +626,7 @@ static void Em4eTracerSet(Vec pos, Vec vec)
         VECNormalize(&esp->speed, &esp->speed);
         PSVECScale(&esp->speed, &esp->speed, 3000.0f);
         if (STA_CK(STATUS_FLAG_46)) {
-            esp->core.field_0x00 |= 1;
+            esp->core.flag |= 1;
         }
         esp->flag2 |= 0x40;
     }
@@ -685,7 +685,7 @@ static bool Em4eCannonShoot(cEm4e* em)
     PSMTXMultVec(parts->mat, &pos0, &pos0);
     PSMTXMultVec(parts->mat, &pos1, &pos1);
     ang = parts->ang;
-    wk->shell = SetObj08(em, DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos0, &ang, 0xC0000000, &Em4e_atk_cannon);
+    wk->shell = SetObj08(em, DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos0, &ang, 0xC0000000, &Em4e_atk_cannon);
     if (wk->shell == NULL) {
         return false;
     }

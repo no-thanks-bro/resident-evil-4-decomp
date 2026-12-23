@@ -78,7 +78,7 @@ void R224Init()
     Vec ang = { 0.0f, 0.0f, 0.0f };
     pWork->pulley = SetObjSmd(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), pos, ang, 0x10, true);
     pWork->pulley->motionSet(DataAdr(pG->room_data, 35), 10, 0, 1, 0);
-    pWork->pulley->motion.field_0xd8 = 0.0f;
+    pWork->pulley->motion.seq_speed = 0.0f;
     pWork->pulley->setAddColor(60, 80, 100);
     pWork->lid_wall = ObjMgr.create(2);
     pWork->lid_wall->pos.x = -4413.0f;
@@ -241,7 +241,7 @@ static void slideDown()
     pPL->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     pPL->dmg_info.set(0, 0x80);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     cParts* parts = pWork->pulley->getPartsPtr(0);
     Vec pos;
@@ -256,14 +256,14 @@ static void slideDown()
     pPL->setNoSuspend(1);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 36), 0, 0, 0x201, 0);
     pWork->pulley->motionSet(DataAdr(pG->room_data, 35), 0, 0, 1, 0);
-    pWork->pulley->motion.field_0xd8 = 1.0f;
+    pWork->pulley->motion.seq_speed = 1.0f;
     u32 frame = (u32)MotionGetMaxFrame(&pPL->motion);
     SceSleep(90);
     SndCall(6, 9, NULL, 0, 0, NULL);
     SceSleep(frame - 90);
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     pl->endAction(0);
     pPL->dmg_info.clear();
     pPL->atari_info.onSca();
@@ -512,7 +512,7 @@ static void useLever()
         }
         cPlayer* pl = pPL;
         pl->endEvent(0);
-        pl->field_0x621 = 12;
+        pl->mot_hokan = 12;
     }
     SceExit();
 }

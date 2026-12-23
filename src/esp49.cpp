@@ -39,8 +39,8 @@ void cEsp49::move()
                     Vec est_ang, est_pos;
                     est_ang.x = est_ang.y = est_ang.z = 0.0f;
                     est_pos = pos;
-                    EstSet(NULL, 0xFFFFFFFF, &est_pos, &est_ang, wk->eff_no, wk->est_no, core.field_0x00,
-                           core.field_0x02, core.owner, NULL);
+                    EstSet(NULL, 0xFFFFFFFF, &est_pos, &est_ang, wk->eff_no, wk->est_no, core.flag,
+                           core.kind, core.owner, NULL);
                 }
                 PushEsp(this);
             } else if (depth < wk->depth_max) {

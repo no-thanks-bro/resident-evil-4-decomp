@@ -52,7 +52,7 @@ void R50aInit()
 {
     pWork = (R50A_WORK*)mem_calloc(sizeof(R50A_WORK), NULL, 0, true, 13, 16);
     initParts();
-    WireSetMot((WireIdEnum)3, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 37), DataAdr(pG->field_0x58, 146));
+    WireSetMot((WireIdEnum)3, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 37), DataAdr(pG->pl_data, 146));
     EmReadSearch(0x2B, NULL, 0);
     SceExec(20, (void*)breakTask, NULL, 0, (SCE_PRIORITY)2, NULL);
     Vec gate_pos0 = { 13389.0f, -56.0f, 38152.0f };

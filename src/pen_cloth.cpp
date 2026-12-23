@@ -69,7 +69,7 @@ void PenClothSet(cEm* em, CLOTH_INFO* info, float length)
         }
         parts = em->getPartsPtr(no);
         wk = &parts->cloth;
-        parts->field_0x114 |= 0x6000000;
+        parts->flag |= 0x6000000;
         no = info->child_no[i];
         u32 child_no = no;
         if (child_no == 0xFF) {

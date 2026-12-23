@@ -204,7 +204,7 @@ public:
     bool partnerHeal()
     {
         if (target == 0) {
-            return pG->field_0x7eea == 1;
+            return pG->pl_type == 1;
         }
         return true;
     }

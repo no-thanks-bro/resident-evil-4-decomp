@@ -101,8 +101,8 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
             break;
         }
         if (!(dmg->flag & 1)) {
-            dmg->set(0, 10, no, *start, yarare->field_0x30, yarare);
-            if (yarare->field_0x2c & 0x20) {
+            dmg->set(0, 10, no, *start, yarare->dist2, yarare);
+            if (yarare->flag & 0x20) {
                 dmg->flag |= 0x20;
             }
         }
@@ -116,7 +116,7 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
         if (list[i].em->id == 0x38) {
             break;
         }
-        if (no == 1 && list[i].em->id == 3 && pG->field_0x7eed == 2) {
+        if (no == 1 && list[i].em->id == 3 && pG->sub_costume == 2) {
             break;
         }
     }
@@ -130,9 +130,9 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
             pG->sound_kind = 0;
         }
     }
-    if (pl && !(kind & 1) && pl->field_0x958->field_0x34) {
+    if (pl && !(kind & 1) && pl->wep->obj) {
         checkWaterHit(start, end, no);
-        pG->sound_pos = pl->field_0x958->field_0x34->field_0x420;
+        pG->sound_pos = pl->wep->obj->field_0x420;
         switch (no) {
         case 13:
         case 18:

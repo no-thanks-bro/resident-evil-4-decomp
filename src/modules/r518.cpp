@@ -202,14 +202,14 @@ void R518Init()
         setOpenedDoor();
     }
     hideObj();
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         Vec pos = { 0.0f, 0.0f, 0.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
 
         pWork->rope = SetObjSmd(DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36), pos, ang, 0x10, true);
         pWork->rope->light_info.flag = 4;
         pWork->rope->motionSet(DataAdr(pG->room_data, 37), 10, 0, 1, 0);
-        pWork->rope->motion.field_0xd8 = 0.0f;
+        pWork->rope->motion.seq_speed = 0.0f;
         pWork->rope->be_flag |= 0x1000;
     }
     SmdSetTrans(0x22, 0);
@@ -253,7 +253,7 @@ static void setLadder(int no)
     cObjLadder* ladder;
     u32 etc;
 
-    if (getRoomEtcLadder(no, &ladder, 1) && pG->field_0x7eea == 2 && EtcGetDasAddr(6, &etc)) {
+    if (getRoomEtcLadder(no, &ladder, 1) && pG->pl_type == 2 && EtcGetDasAddr(6, &etc)) {
         mot[0] = DataAdr(pG->room_data, 38);
         mot[1] = DataAdr(pG->room_data, 39);
         mot[2] = DataAdr(pG->room_data, 40);
@@ -341,14 +341,14 @@ static void ropeTask()
     pPL->dmg_info.set(0, 0x80);
     pl->be_flag &= ~0x10;
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     pPL->setPos(58241.0f, 16680.2f, -11855.78f);
     pPL->setAng(0.0f, -0.18653207f, 0.0f);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 34), 0, 0, 0x201, 0);
     pWork->rope->setNoSuspend(false);
     pWork->rope->motionSet(DataAdr(pG->room_data, 37), 10, 0, 1, 0);
-    pWork->rope->motion.field_0xd8 = 1.0f;
+    pWork->rope->motion.seq_speed = 1.0f;
     SndCall(6, 24, NULL, 0, 0, NULL);
     u32 frame = (u32)MotionGetMaxFrame(&pPL->motion);
     for (u32 i = 0; i < frame; i++) {
@@ -365,7 +365,7 @@ static void ropeTask()
     }
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     pl->endAction(5);
     pPL->dmg_info.clear();
     pPL->atari_info.onSca();
@@ -806,7 +806,7 @@ static void atBarrel()
     pWork->show_em[0].setNoSuspend(true);
     cEm* em = pWork->show_em[0].getPtr();
     if (em) {
-        em->motion.field_0xde = 0;
+        em->motion.hokan_num = 0;
         em->motion.hokan_count = 0;
     }
     SceEventStart(false);

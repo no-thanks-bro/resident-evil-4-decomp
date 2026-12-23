@@ -244,7 +244,7 @@ static void checkDamageR227(cEmBarrel* em)
     }
     em->dmg_info.flag = 0;
     near = 0;
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
@@ -746,7 +746,7 @@ static int hitPlayer(cEmBarrel* em)
         }
         LifeDownSet(pPL, 600, 0);
         PlSetDamage(8, 0, 0);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         QuakeExec(0, 0, 5, 22.0f, 2);
         return 1;
     }

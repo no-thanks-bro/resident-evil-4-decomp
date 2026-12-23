@@ -17,11 +17,11 @@ reset:
     systemStart();
     if (pRK->valid) {
         pSys->field_0x00 = pRK->field_0x18;
-        pSys->field_0x08 = pRK->field_0x14;
+        pSys->language = pRK->field_0x14;
         pSys->field_0x09 = pRK->field_0x15;
         pG->field_0x7ec9 = pRK->field_0x16;
         pSys->field_0x04[0] = pRK->field_0x20;
-        pSys->field_0x0a = pRK->field_0x13;
+        pSys->bright = pRK->field_0x13;
         for (int i = 0; i < 4; i++) {
             pSys->merc_point[i] = pRK->merc_point[i];
         }
@@ -55,13 +55,13 @@ reset:
     }
     memset(RK_head_check, 0, sizeof(RK_head_check));
     strcpy(RK_head_check, "_reset_keep_");
-    cMes.setLanguage(pSys->field_0x08);
+    cMes.setLanguage(pSys->language);
     if (SYS_CK(SYSTEM_FLAG_1C)) {
         pG->room_no = 0x120;
         pG->field_0x7ed1 = 0;
-        pSys->field_0x08 = 1;
+        pSys->language = 1;
         pG->field_0xb3b8 = 0;
-        pG->field_0x7eea = 0;
+        pG->pl_type = 0;
         DBG_OFF(DEBUG_FLAG_72);
     }
     PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_NORMAL, MPGSETTING_SET);

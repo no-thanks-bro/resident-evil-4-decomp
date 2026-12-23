@@ -11,8 +11,8 @@ static void roomInit()
     DPF_OFF(DISP_FLAG_12);
     DPF_ON(DISP_FLAG_0F);
     Cckpt.roomInit();
-    IdTexDataLoad(DataAdr(pG->field_0x54, 4), (TEX_OWNER)10);
-    IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x54, 15), 0xFF, (ID_CLASS)0x2D, 15, 0, 0);
+    IdTexDataLoad(DataAdr(pG->option_data, 4), (TEX_OWNER)10);
+    IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 15), 0xFF, (ID_CLASS)0x2D, 15, 0, 0);
     cMes.roomInit();
     DC.stop = true;
     SndReadAddrInit();
@@ -27,7 +27,7 @@ static void roomInit()
         DBG_OFF(DEBUG_FLAG_72);
     }
     STA_ON(STATUS_FLAG_1B);
-    ReadPlayerData(pG->field_0x7eea, pG->field_0x7eeb);
+    ReadPlayerData(pG->pl_type, pG->pl_costume);
     ReadAreaData();
     DC.initDataUnit();
     ActBtn.init();
@@ -63,7 +63,7 @@ static void roomInit()
     EspgenArrayAlloc(ConsGetRoomValue(3));
     CtrlMgr.roomInit();
     CtrlMgr.arrayAlloc(ConsGetRoomValue(4));
-    u32 lit_core = DataAdr(pG->field_0x50, 11);
+    u32 lit_core = DataAdr(pG->core_data, 11);
     u32 lit = GetDataExt(pG->room_data, "LIT", 0);
     u32 lit2 = GetDataExt(pG->room_data, "LIT", 1);
     LightMgr.roomInit(lit_core, lit, lit2);
@@ -156,7 +156,7 @@ static void roomInit()
     } else {
         pG->room_camera = NULL;
     }
-    CamCtrl.CoreDataRead((u8*)DataAdr(pG->field_0x50, 12));
+    CamCtrl.CoreDataRead((u8*)DataAdr(pG->core_data, 12));
     CamCtrl.roomInit();
     View.roomInit();
     file = GetDataExt(pG->room_data, "EVS", 0);
@@ -205,7 +205,7 @@ static void roomInit()
     SYS_OFF(SYSTEM_FLAG_0B);
     DC.stop = false;
     pG->r_no = GAME_MAIN;
-    pl_type_old = pG->field_0x7eea;
+    pl_type_old = pG->pl_type;
     pG->field_0xb3b0 = 0;
     DBG_ON(DEBUG_FLAG_1C);
 }

@@ -303,18 +303,18 @@ void SsItemMain::init(SUB_SCREEN* wk)
 
         commandUnit(i, unit, &num);
         for (int j = 0; j < num * 2 + 4; j++) {
-            unit[j]->field_0xb2 |= 0xF;
+            unit[j]->stop_flag |= 0xF;
         }
     }
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 16), 0xFF, ID_NAME, 13, 1, 0);
-    IdSub.unitPtr(0, ID_NAME)->field_0x00 &= ~8;
-    IdSub.unitPtr(2, ID_NAME)->field_0x00 &= ~8;
-    IdSub.unitPtr(0x60, ID_COMMAND)->field_0xb2 |= 0xF;
-    IdSub.unitPtr(0x61, ID_COMMAND)->field_0x00 &= ~8;
-    IdSub.unitPtr(0x62, ID_COMMAND)->field_0x00 &= ~8;
-    IdSub.unitPtr(0x70, ID_COMMAND)->field_0xb2 |= 0xF;
-    IdSub.unitPtr(0x71, ID_COMMAND)->field_0x00 &= ~8;
-    IdSub.unitPtr(0x72, ID_COMMAND)->field_0x00 &= ~8;
+    IdSub.unitPtr(0, ID_NAME)->be_flag &= ~8;
+    IdSub.unitPtr(2, ID_NAME)->be_flag &= ~8;
+    IdSub.unitPtr(0x60, ID_COMMAND)->stop_flag |= 0xF;
+    IdSub.unitPtr(0x61, ID_COMMAND)->be_flag &= ~8;
+    IdSub.unitPtr(0x62, ID_COMMAND)->be_flag &= ~8;
+    IdSub.unitPtr(0x70, ID_COMMAND)->stop_flag |= 0xF;
+    IdSub.unitPtr(0x71, ID_COMMAND)->be_flag &= ~8;
+    IdSub.unitPtr(0x72, ID_COMMAND)->be_flag &= ~8;
     sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 18));
     if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x80) {
         wk->field_0x2d9 = 0;
@@ -435,39 +435,39 @@ static void itemFrameOut(SUB_SCREEN* wk)
     ID_UNIT* unit;
 
     unit = IdSub.unitPtr(0, ID_COMMAND);
-    unit->field_0xb2 |= 1;
+    unit->stop_flag |= 1;
     unit = IdSub.unitPtr(5, ID_COMMAND);
-    unit->field_0xb2 |= 4;
+    unit->stop_flag |= 4;
     unit = IdNum.unitPtr(0x40, ID_ITEM);
     unit->field_0x198 = g_p_path_org[0];
     unit->field_0x1a0 = g_p_hrmt_org[0];
     unit->field_0x19c = g_p_spln_org[0];
     FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
     if (g_path_change) {
-        unit->field_0xb2 &= ~1;
-        unit->field_0xc0 = g_pos_ini[0];
+        unit->stop_flag &= ~1;
+        unit->pos = g_pos_ini[0];
         IdSub.setTime(unit, 0);
         IdSub.movePos(unit);
         IdSub.setTime(unit, 15);
         IdSub.movePos(unit);
     }
-    unit->field_0xb2 |= 1;
+    unit->stop_flag |= 1;
     unit = IdNum.unitPtr(0x50, ID_ITEM);
     unit->field_0x198 = g_p_path_org[1];
     unit->field_0x1a0 = g_p_hrmt_org[1];
     unit->field_0x19c = g_p_spln_org[1];
     FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
     if (g_path_change) {
-        unit->field_0xb2 &= ~1;
-        unit->field_0xc0 = g_pos_ini[1];
+        unit->stop_flag &= ~1;
+        unit->pos = g_pos_ini[1];
         IdSub.setTime(unit, 0);
         IdSub.movePos(unit);
         IdSub.setTime(unit, 15);
         IdSub.movePos(unit);
     }
-    unit->field_0xb2 |= 1;
+    unit->stop_flag |= 1;
     unit = IdSub.unitPtr(1, ID_NAME);
-    unit->field_0xb2 |= 1;
+    unit->stop_flag |= 1;
     if (wk->field_0x2d5 == 2) {
         Cckpt.life_meter.frameOut();
         wk->field_0x2d9 = 1;
@@ -477,7 +477,7 @@ static void itemFrameOut(SUB_SCREEN* wk)
 /* 1 = they are outside */
 static int itemFrameOutMove(SUB_SCREEN* wk)
 {
-    return IdNum.unitPtr(0x40, ID_ITEM)->field_0xb9 & 1;
+    return IdNum.unitPtr(0x40, ID_ITEM)->end_flag & 1;
 }
 
 /* An item of a row; behind the ends of the row it is a free one. */
@@ -595,12 +595,12 @@ static void pictureDisp(SUB_SCREEN* wk, int row)
         cItem* item = itemPtr(i + work->src[row], row);
 
         if ((work->second[row] != -1 && work->first[row] == i + work->src[row]) || item->isFree()) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
             numDisp((ID_CLASS)id_class, 0, NULL, 0);
         } else {
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = pictureNo(item->id);
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = pictureNo(item->id);
             if (itemNumMax(item->id) != 1) {
                 Vec pos;
 
@@ -633,7 +633,7 @@ static void pathInit(SUB_SCREEN* wk)
         g_p_path_org[i] = unit->field_0x198;
         g_p_hrmt_org[i] = unit->field_0x1a0;
         g_p_spln_org[i] = unit->field_0x19c;
-        g_pos_ini[i] = unit->field_0xc0;
+        g_pos_ini[i] = unit->pos;
         IdSub.setTime(unit, 15);
         IdSub.movePos(unit);
         g_pos_end[i] = unit->field_0xd0;
@@ -662,7 +662,7 @@ static void rowMove(SUB_SCREEN* wk, int row)
     case ROW_LEFT:
     case ROW_RIGHT:
         g_path_change = 1;
-        unit->field_0xc0 = g_pos_end[row];
+        unit->pos = g_pos_end[row];
         switch (g_action[row]) {
         case ROW_LEFT:
             unit->field_0x198 = IdNum.unitPtr(6, ID_ITEM)->field_0x198;
@@ -677,12 +677,12 @@ static void rowMove(SUB_SCREEN* wk, int row)
         }
         FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
         IdSub.setTime(unit, 0);
-        unit->field_0xb9 &= ~1;
+        unit->end_flag &= ~1;
         pictureDisp(wk, row);
         g_action[row] = ROW_MOVE;
         break;
     case ROW_MOVE:
-        if (unit->field_0xb9 & 1) {
+        if (unit->end_flag & 1) {
             g_action[row] = ROW_STOP;
         }
         break;
@@ -770,9 +770,9 @@ end:
         ID_UNIT* unit = IdSub.unitPtr(i + 1, ID_COMMAND);
 
         if (i == work->row) {
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         } else {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
     }
     for (i = 0; i < ROW_NUM; i++) {
@@ -808,7 +808,7 @@ void ItemSelect::move(SUB_SCREEN* wk)
         result = 2;
         SndCall(0, 0xA, NULL, 0, 0, NULL);
         for (i = 0; i < ROW_NUM; i++) {
-            IdSub.unitPtr(i + 1, ID_COMMAND)->field_0x00 |= 8;
+            IdSub.unitPtr(i + 1, ID_COMMAND)->be_flag |= 8;
         }
         return;
     }
@@ -823,7 +823,7 @@ void ItemSelect::move(SUB_SCREEN* wk)
         result = 2;
         SndCall(0, 0xA, NULL, 0, 0, NULL);
         for (i = 0; i < ROW_NUM; i++) {
-            IdSub.unitPtr(i + 1, ID_COMMAND)->field_0x00 |= 8;
+            IdSub.unitPtr(i + 1, ID_COMMAND)->be_flag |= 8;
         }
     }
 }
@@ -831,7 +831,7 @@ void ItemSelect::move(SUB_SCREEN* wk)
 static inline void commandFadeOut(ItemCommand* list)
 {
     for (int i = 0; i < list->num * 2 + 4; i++) {
-        list->unit[i]->field_0xb2 |= 0xF;
+        list->unit[i]->stop_flag |= 0xF;
     }
 }
 
@@ -839,8 +839,8 @@ void ItemCommand::init(SUB_SCREEN* wk)
 {
     commandUnit(wk->item->row ? 1 : 0, unit, &num);
     for (int i = 0; i < num * 2 + 4; i++) {
-        unit[i]->field_0xb2 &= 0xF0;
-        unit[i]->field_0x00 |= 8;
+        unit[i]->stop_flag &= 0xF0;
+        unit[i]->be_flag |= 8;
     }
     step = 0;
     old_cursor = 1;
@@ -941,9 +941,9 @@ void ItemCommand::move(SUB_SCREEN* wk)
         if (old_cursor != wk->field_0x2dc) {
             for (int i = 0; i < num; i++) {
                 if (i == wk->field_0x2dc) {
-                    unit[i * 2 + 4]->field_0x00 |= 8;
+                    unit[i * 2 + 4]->be_flag |= 8;
                 } else {
-                    unit[i * 2 + 4]->field_0x00 &= ~8;
+                    unit[i * 2 + 4]->be_flag &= ~8;
                 }
             }
             old_cursor = wk->field_0x2dc;
@@ -964,17 +964,17 @@ void ItemCommand::move(SUB_SCREEN* wk)
         }
         for (int i = 0; i < CONFIRM_NUM; i++) {
             confirm[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            confirm[i]->field_0x00 |= 8;
-            confirm[i]->field_0xb2 &= 0xF0;
+            confirm[i]->be_flag |= 8;
+            confirm[i]->stop_flag &= 0xF0;
         }
         line = unit[wk->field_0x2dc * 2 + 4];
-        PSVECAdd(&line->field_0xc0, &line->field_0x90->field_0xc0, &confirm[0]->field_0xc0);
+        PSVECAdd(&line->pos, &line->parent->pos, &confirm[0]->pos);
         step = 2;
     }
     case 2:
         if (Key.trg & KEY_CANCEL) {
             for (int i = 0; i < CONFIRM_NUM; i++) {
-                confirm[i]->field_0xb2 |= 0xF;
+                confirm[i]->stop_flag |= 0xF;
             }
             step = 0;
             SndCall(0, 5, NULL, 0, 0, NULL);
@@ -993,7 +993,7 @@ void ItemCommand::move(SUB_SCREEN* wk)
             }
             commandFadeOut(this);
             for (int i = 0; i < CONFIRM_NUM; i++) {
-                confirm[i]->field_0xb2 |= 0xF;
+                confirm[i]->stop_flag |= 0xF;
             }
             change(0, wk);
             return;
@@ -1009,12 +1009,12 @@ void ItemCommand::move(SUB_SCREEN* wk)
             if (old_answer != answer) {
                 SndCall(0, 0xA, NULL, 0, 0, NULL);
             }
-            confirm[5]->field_0x00 &= ~8;
-            confirm[7]->field_0x00 &= ~8;
+            confirm[5]->be_flag &= ~8;
+            confirm[7]->be_flag &= ~8;
             if (answer == 0) {
-                confirm[5]->field_0x00 |= 8;
+                confirm[5]->be_flag |= 8;
             } else {
-                confirm[7]->field_0x00 |= 8;
+                confirm[7]->be_flag |= 8;
             }
         }
         break;
@@ -1040,13 +1040,13 @@ void ItemCombine::init(SUB_SCREEN* wk)
         no = 0x70;
         break;
     }
-    IdSub.unitPtr(no, ID_COMMAND)->field_0xb2 &= 0xF0;
-    IdSub.unitPtr(no + 1, ID_COMMAND)->field_0x00 |= 8;
-    IdSub.unitPtr(no + 2, ID_COMMAND)->field_0x00 |= 8;
+    IdSub.unitPtr(no, ID_COMMAND)->stop_flag &= 0xF0;
+    IdSub.unitPtr(no + 1, ID_COMMAND)->be_flag |= 8;
+    IdSub.unitPtr(no + 2, ID_COMMAND)->be_flag |= 8;
     item = itemPtr(work->first[row], row);
     unit = IdSub.unitPtr(no + 1, ID_COMMAND);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = pictureNo(item->id);
+    unit->anm_flag |= 2;
+    unit->ptn_no = pictureNo(item->id);
     work->second[row] = work->first[row];
     pictureDisp(wk, row);
 }
@@ -1065,9 +1065,9 @@ void ItemCombine::quit(SUB_SCREEN* wk)
         no = 0x70;
         break;
     }
-    IdSub.unitPtr(no, ID_COMMAND)->field_0xb2 |= 0xF;
-    IdSub.unitPtr(no + 1, ID_COMMAND)->field_0x00 &= ~8;
-    IdSub.unitPtr(no + 2, ID_COMMAND)->field_0x00 &= ~8;
+    IdSub.unitPtr(no, ID_COMMAND)->stop_flag |= 0xF;
+    IdSub.unitPtr(no + 1, ID_COMMAND)->be_flag &= ~8;
+    IdSub.unitPtr(no + 2, ID_COMMAND)->be_flag &= ~8;
     work->second[row] = -1;
 }
 

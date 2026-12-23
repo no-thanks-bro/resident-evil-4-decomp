@@ -83,7 +83,7 @@ static void doorPush(int no)
     SceEventStart(false);
     SndStrReq(1, 0xE4, 0x80000003, 0, 0, 0.0f);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     SubCharCtrl((SCC_MODE)5, 0);
     if (pSUB) {
@@ -106,7 +106,7 @@ static void doorPush(int no)
 
     int time = 0;
     for (int i = 0; i < 115; i++) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (pSUB) {
                 if (time == 1) {
                     SndCall(8, 0x43, &pSUB->pos, pSUB->id, 0, NULL);
@@ -137,7 +137,7 @@ static void doorPush(int no)
     SceEventEnd(0);
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     if (no == 0) {
         SceAtDataReset(2);
         SceAtExecute(2);
@@ -174,7 +174,7 @@ static void doorArrive(int no)
     door->be_flag |= 0x20;
     SceEventStart(false);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     SceSleep(1);
     SndStrReq(1, 0xE5, 0x80000003, 0, 0, 0.0f);
@@ -202,7 +202,7 @@ static void doorArrive(int no)
 
     int time = 20;
     for (int i = 0; i < 140; i++) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (pSUB) {
                 if (time == 108) {
                     SndCall(8, 0x4B, &pSUB->pos, pSUB->id, 0, NULL);
@@ -226,7 +226,7 @@ static void doorArrive(int no)
     SceEventEnd(0);
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     if (no == 0) {
         pPL->setPos(-78700.0f, 0.0f, -351315.0f);
         pPL->setAng(0.0f, 3.02f, 0.0f);

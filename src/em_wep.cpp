@@ -657,7 +657,7 @@ static void r1_throw(cEmWep* em)
         if (hit) {
             cCtrl* ctrl;
             if (hit & 1) {
-                VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+                VibSetData(DataAdr(pG->core_data, 7), 7, 1);
                 QuakeExec(0, 0, 5, 22.0f, 2);
             }
             if (wk->se_hit[0] != 0xFF && wk->se_hit[1] != 0xFF) {
@@ -741,7 +741,7 @@ static void r1_throwScythe(cEmWep* em)
         if (hit) {
             cCtrl* ctrl;
             if (hit & 1) {
-                VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+                VibSetData(DataAdr(pG->core_data, 7), 7, 1);
                 QuakeExec(0, 0, 5, 22.0f, 2);
             }
             if (wk->se_hit[0] != 0xFF && wk->se_hit[1] != 0xFF) {
@@ -854,7 +854,7 @@ static void r1_shot(cEmWep* em)
     if (wk->atk) {
         yarare = EmAtkLineHitCk(&em->old_pos, &em->pos, &hit_pos, &hit_dir, NULL);
         if (yarare) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             if (wk->se_hit[0] != 0xFF && wk->se_hit[1] != 0xFF) {
                 SndCall(wk->se_hit[0], wk->se_hit[1], &em->pos, wk->se_hit[2], 0, em);
             }
@@ -866,13 +866,13 @@ static void r1_shot(cEmWep* em)
                 EmPlBloodSet2(em, &em->pos, 1, 0xFF, 0xFF);
             }
             EmAtkSetDamagePL(yarare, wk->atk, &em->old_pos, &em->pos);
-            if (!(yarare->field_0x2c & 0x4000)) {
+            if (!(yarare->flag & 0x4000)) {
                 em->setFall(0, NULL, 20.0f);
                 return;
             }
-            u32 parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
+            u32 parts_no = yarare->parts_no ? yarare->parts_no - 1 : 0;
             PSMTXInverse(pPL->getPartsPtr(parts_no)->mat, mat);
-            PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
+            PSMTXMultVec(mat, &yarare->hit_pos, &em->pos);
             float len = SQRTF(em->pos.x * em->pos.x + em->pos.z * em->pos.z);
             em->ang.x = -Vu0Atan2f(-em->pos.y, len);
             em->ang.y = Vu0Atan2f(-em->pos.x, -em->pos.z);
@@ -905,13 +905,13 @@ static void r1_shot(cEmWep* em)
                 EmSubBloodSet(em, &em->pos, 1, 0xFF, 0xFF);
             }
             EmAtkSetDamageSub(yarare, wk->atk, &em->old_pos, &em->pos);
-            if (!(yarare->field_0x2c & 0x4000)) {
+            if (!(yarare->flag & 0x4000)) {
                 em->setFall(0, NULL, 20.0f);
                 return;
             }
-            u32 parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
+            u32 parts_no = yarare->parts_no ? yarare->parts_no - 1 : 0;
             PSMTXInverse(pSUB->getPartsPtr(parts_no)->mat, mat);
-            PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
+            PSMTXMultVec(mat, &yarare->hit_pos, &em->pos);
             float len = SQRTF(em->pos.x * em->pos.x + em->pos.z * em->pos.z);
             em->ang.x = -Vu0Atan2f(-em->pos.y, len);
             em->ang.y = Vu0Atan2f(-em->pos.x, -em->pos.z);
@@ -1024,7 +1024,7 @@ static void r1_shotArrow(cEmWep* em)
     if (wk->atk) {
         yarare = EmAtkLineHitCk(&em->old_pos, &em->pos, &hit_pos, &hit_dir, NULL);
         if (yarare) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             if (wk->se_hit[0] != 0xFF && wk->se_hit[1] != 0xFF) {
                 SndCall(wk->se_hit[0], wk->se_hit[1], &em->pos, wk->se_hit[2], 0, em);
             }
@@ -1516,24 +1516,24 @@ static void plAvoidGrenade(cPlayer* pl)
         }
         SndCall(1, 0x48, &pl->pos, 0, 0, pl);
         SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
-        pl->field_0x4d0 = 50;
-        pl->field_0x4d4 = 15;
+        pl->work0 = 50;
+        pl->work1 = 15;
         pl->r_no[2]++;
     case 1:
         setAvoidCamera((cEmWep*)pl->catch_em);
-        if (pl->field_0x4d4) {
+        if (pl->work1) {
             if (wk->owner) {
                 pl->ang.y += Muku(&pl->pos, &wk->owner->pos, pl->ang.y, PI / 16);
                 pl->ang.y = LIMIT_ANGLE(pl->ang.y);
             }
         }
         MotionMove(pl, NULL);
-        if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+        if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
             EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else {
             EndPlDamage();
         }
@@ -1555,28 +1555,28 @@ static void plDamageFront(cPlayer* pl)
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         GameAddPoint(LVADD_11);
-        pl->field_0x4d0 = 35;
-        pl->field_0x4d4 = 0;
+        pl->work0 = 35;
+        pl->work1 = 0;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else if (Key.on & 0x1F) {
-            pl->field_0x4d4 = 1;
+            pl->work1 = 1;
         }
-        if (pl->motion.field_0xd4 > 10.7f && pl->motion.field_0xd4 < 11.3f) {
+        if (pl->motion.seq_frame > 10.7f && pl->motion.seq_frame < 11.3f) {
             SndCall(1, 0x4F, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 21.7f && pl->motion.field_0xd4 < 22.3f) {
+        if (pl->motion.seq_frame > 21.7f && pl->motion.seq_frame < 22.3f) {
             SndCall(5, 0x14, &pl->pos, 0, 0, pl);
         }
-        if ((pl->motion.field_0xd4 > 36.7f && pl->motion.field_0xd4 < 37.3f) || (pl->motion.field_0xd4 > 49.7f && pl->motion.field_0xd4 < 50.3f)) {
+        if ((pl->motion.seq_frame > 36.7f && pl->motion.seq_frame < 37.3f) || (pl->motion.seq_frame > 49.7f && pl->motion.seq_frame < 50.3f)) {
             SndCall(5, 2, &pl->pos, 0, 0, pl);
         }
-        if ((pl->motion.field_0xd4 > 37.7f && pl->motion.field_0xd4 < 38.3f) || (pl->motion.field_0xd4 > 50.7f && pl->motion.field_0xd4 < 51.3f)) {
+        if ((pl->motion.seq_frame > 37.7f && pl->motion.seq_frame < 38.3f) || (pl->motion.seq_frame > 50.7f && pl->motion.seq_frame < 51.3f)) {
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
-        if (MotionMove(pl, NULL) || pl->field_0x4d4) {
+        if (MotionMove(pl, NULL) || pl->work1) {
             EndPlDamage();
         }
         break;
@@ -1597,22 +1597,22 @@ static void plDamageSide(cPlayer* pl)
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         GameAddPoint(LVADD_11);
-        pl->field_0x4d0 = 35;
-        pl->field_0x4d4 = 0;
+        pl->work0 = 35;
+        pl->work1 = 0;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else if (Key.on & 0x1F) {
-            pl->field_0x4d4 = 1;
+            pl->work1 = 1;
         }
-        if (pl->motion.field_0xd4 > 21.7f && pl->motion.field_0xd4 < 22.3f) {
+        if (pl->motion.seq_frame > 21.7f && pl->motion.seq_frame < 22.3f) {
             SndCall(5, 2, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 34.7f && pl->motion.field_0xd4 < 35.3f) {
+        if (pl->motion.seq_frame > 34.7f && pl->motion.seq_frame < 35.3f) {
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
-        if (MotionMove(pl, NULL) || pl->field_0x4d4) {
+        if (MotionMove(pl, NULL) || pl->work1) {
             EndPlDamage();
         }
         break;
@@ -2296,14 +2296,14 @@ static void plHeadBreak()
     speed.z = -25.0f;
     PSMTXMultVec(parts->mat, &pos, &pos);
     PSMTXMultVecSR(pPL->mat, &speed, &speed);
-    if (pG->field_0x7eea == 2) {
-        model = DataAdr(pG->field_0x58, 13);
-    } else if (pG->field_0x7eed == 2 && pG->field_0x7eea == 0) {
-        model = DataAdr(pG->field_0x58, 137);
+    if (pG->pl_type == 2) {
+        model = DataAdr(pG->pl_data, 13);
+    } else if (pG->sub_costume == 2 && pG->pl_type == 0) {
+        model = DataAdr(pG->pl_data, 137);
     } else {
-        model = DataAdr(pG->field_0x58, 7);
+        model = DataAdr(pG->pl_data, 7);
     }
-    obj = SetObj01(DataAdr(pG->field_0x58, 12), model, &pos, &pPL->ang, &speed, 10.0f, 150.0f, 1000, 0x11);
+    obj = SetObj01(DataAdr(pG->pl_data, 12), model, &pos, &pPL->ang, &speed, 10.0f, 150.0f, 1000, 0x11);
     if (obj) {
         obj->light_info.flag = 1;
         Obj01SetEst(obj, 0xFFFFFFFF, 0xFFFFFFFF, 4, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
@@ -2369,14 +2369,14 @@ int emWepShotHitVaseCk(tagVec* from, tagVec* to)
         }
         YARARE_INFO* yarare = emLineAtCk(em, from, to, dist, 0);
         if (yarare) {
-            yarare->field_0x2c |= 0x4000;
+            yarare->flag |= 0x4000;
             cross = hit_pos;
             hit_em = em;
             hit_yarare = yarare;
         }
     }
     if (hit_em) {
-        hit_em->dmg_info.set(0, 10, 0x18, *from, hit_yarare->field_0x30, hit_yarare);
+        hit_em->dmg_info.set(0, 10, 0x18, *from, hit_yarare->dist2, hit_yarare);
     }
     return hit_em != NULL;
 }
@@ -2430,14 +2430,14 @@ int emWepShotHitWindowCk(tagVec* from, tagVec* to)
         }
         YARARE_INFO* yarare = emLineAtCk(em, from, to, dist, 0);
         if (yarare) {
-            yarare->field_0x2c |= 0x4000;
+            yarare->flag |= 0x4000;
             cross = hit_pos;
             hit_em = em;
             hit_yarare = yarare;
         }
     }
     if (hit_em) {
-        hit_em->dmg_info.set(0, 10, 0x18, *from, hit_yarare->field_0x30, hit_yarare);
+        hit_em->dmg_info.set(0, 10, 0x18, *from, hit_yarare->dist2, hit_yarare);
     }
     return hit_em != NULL;
 }

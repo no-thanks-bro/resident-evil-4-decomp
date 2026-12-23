@@ -199,12 +199,12 @@ static void checkDamage(cEmRack* em)
     case 7:
     case 8:
     case 0x21:
-        if (yarare->field_0x30 < 36000000.0f) {
+        if (yarare->dist2 < 36000000.0f) {
             if (wk->glass <= 0.0f) {
                 em->setRno(1, 2, 0, 3);
                 break;
             }
-            if (yarare->field_0x2e != 0) {
+            if (yarare->parts_no != 0) {
                 if (wk->eff != 0xFF) {
                     EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 6, 0, 0, em, NULL);
                 }
@@ -213,7 +213,7 @@ static void checkDamage(cEmRack* em)
                 parts->sca.x = 0.0f;
                 parts->sca.y = 0.0f;
                 parts->sca.z = 0.0f;
-                yarare->field_0x2c &= ~1;
+                yarare->flag &= ~1;
                 break;
             }
             wk->glass = 0.0f;

@@ -43,7 +43,7 @@ cObjGon* SetObjGon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 no)
         ObjMgr.destroy(obj);
         return NULL;
     }
-    obj->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
+    obj->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 3000.0f, 3000.0f, 3000.0f }, 0x10);
     obj->atari_info.off();
     if (pos) {
@@ -80,7 +80,7 @@ cObjGon* SetObjGon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 no)
 
     Vec smd_pos = { 0.0f, 0.0f, 0.0f };
     Vec smd_ang = { 0.0f, 0.0f, 0.0f };
-    u32* data = pG->field_0x50;
+    u32* data = pG->core_data;
     u32 smd_model = data[8];
     u32 smd_tpl = data[9];
     cObj* smd = SetObjSmd(smd_model + (u32)data, smd_tpl + (u32)data, smd_pos, smd_ang, 0x10, true);
@@ -149,7 +149,7 @@ void cObjGon::SatMove(cObjGon* obj, tagVec* old_pos)
     now.z = 0.0f;
     PSMTXMultVec(parts->mat, &now, &now);
     PSVECSubtract(&now, (Vec*)old_pos, &move);
-    if (!(pl->field_0x524 & 0x100)) {
+    if (!(pl->pl_flag & 0x100)) {
         if (SatMoveSub(obj, pl, &pos, &move) == 1) {
             pG->field_0x7e80 = move;
             CamCtrl.qfps.setPlayerLocation(pl->mat, pl->floor_normal);

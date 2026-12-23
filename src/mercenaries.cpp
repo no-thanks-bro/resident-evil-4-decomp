@@ -148,19 +148,19 @@ int MercSysInitRoom(MercSysInitWork* init)
     }
 
     work->player = 0;
-    if (pG->field_0x7eea == 0) {
+    if (pG->pl_type == 0) {
         work->player = 0;
     }
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         work->player = 1;
     }
-    if (pG->field_0x7eea == 4) {
+    if (pG->pl_type == 4) {
         work->player = 2;
     }
-    if (pG->field_0x7eea == 3) {
+    if (pG->pl_type == 3) {
         work->player = 3;
     }
-    if (pG->field_0x7eea == 5) {
+    if (pG->pl_type == 5) {
         work->player = 4;
     }
 
@@ -182,13 +182,13 @@ int MercSysInitRoom(MercSysInitWork* init)
     work->room.get_mes[3] = init->get_mes[3];
     work->room.complete_mes = init->complete_mes;
 
-    cObj* obj = SetObjSmd(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), init->pos, init->ang, 0x10, false);
+    cObj* obj = SetObjSmd(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), init->pos, init->ang, 0x10, false);
     work->camera_obj = obj;
     if (obj) {
         obj->setNoSuspend(1);
         obj->be_flag |= 0x20;
-        if (obj->motion.field_0xe4 == NULL) {
-            obj->motion.field_0xe4 = (ATTACH_CAMERA*)mem_calloc(0xD0, NULL, 0, true, 13, 16);
+        if (obj->motion.attach_camera == NULL) {
+            obj->motion.attach_camera = (ATTACH_CAMERA*)mem_calloc(0xD0, NULL, 0, true, 13, 16);
         }
     }
     pPL->setPos(init->pos);
@@ -715,9 +715,9 @@ void IdSetTrans(IDSystem* id_sys, int no, ID_CLASS id, bool on)
 
     if (unit) {
         if (on == true) {
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         } else {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
     }
 }
@@ -728,9 +728,9 @@ void IdSetAnmStart(IDSystem* id_sys, int no, ID_CLASS id, bool on)
 
     if (unit) {
         if (on == true) {
-            unit->field_0xb2 &= 0xF0;
+            unit->stop_flag &= 0xF0;
         } else {
-            unit->field_0xb2 |= 0xF;
+            unit->stop_flag |= 0xF;
         }
         id_sys->setTime(unit, 0);
     }
@@ -741,10 +741,10 @@ void IdSetColInit(IDSystem* id_sys, int no, ID_CLASS id)
     ID_UNIT* unit = id_sys->unitPtr(no, id);
 
     if (unit) {
-        unit->field_0x138 = 255.0f;
-        unit->field_0x13c = 255.0f;
-        unit->field_0x140 = 255.0f;
-        unit->field_0x144 = 255.0f;
+        unit->r = 255.0f;
+        unit->g = 255.0f;
+        unit->b = 255.0f;
+        unit->a = 255.0f;
         unit->field_0x1a8 = NULL;
     }
 }
@@ -769,14 +769,14 @@ void IdSetColStart(IDSystem* id_sys, int no, int src_no, ID_CLASS id)
     ID_UNIT* src = id_sys->unitPtr(src_no, id);
 
     if (unit && src) {
-        unit->field_0x130 = src->field_0x130;
-        unit->field_0x131 = src->field_0x131;
-        unit->field_0x132 = src->field_0x132;
-        unit->field_0x133 = src->field_0x133;
-        unit->field_0x134 = src->field_0x134;
-        unit->field_0x135 = src->field_0x135;
-        unit->field_0x136 = src->field_0x136;
-        unit->field_0x137 = src->field_0x137;
+        unit->r0 = src->r0;
+        unit->g0 = src->g0;
+        unit->b0 = src->b0;
+        unit->a0 = src->a0;
+        unit->r1 = src->r1;
+        unit->g1 = src->g1;
+        unit->b1 = src->b1;
+        unit->a1 = src->a1;
         unit->field_0x1a8 = src->field_0x1a8;
         unit->field_0xaa = 0;
     }
@@ -802,12 +802,12 @@ void IdSetNum(IDSystem* id_sys, int no, ID_CLASS id, int num, int max, int digit
             return;
         }
         if (!on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             on = 1;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
 }
@@ -817,8 +817,8 @@ void IdSetTexNo(IDSystem* id_sys, int no, ID_CLASS id, int tex_no)
     ID_UNIT* unit = id_sys->unitPtr(no, id);
 
     if (unit) {
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = tex_no;
+        unit->anm_flag |= 2;
+        unit->ptn_no = tex_no;
     }
 }
 
@@ -829,7 +829,7 @@ int IdIsAnimEnd(IDSystem* id_sys, int no, ID_CLASS id)
     if (unit == NULL) {
         return 1;
     }
-    return (unit->field_0xb9 & 3) != 0;
+    return (unit->end_flag & 3) != 0;
 }
 
 void MercID::init(u32 num)
@@ -1096,7 +1096,7 @@ int AdaResult::move(u32 mes)
         if (count < 30) {
             break;
         }
-        bool two_lines = pSys->field_0x08 == 4;
+        bool two_lines = pSys->language == 4;
         if (two_lines) {
             SceMesSet(mes, 0xF0, 1, 100, mesBottom() - cMes.getMes(0)->getLineSpace());
         } else {

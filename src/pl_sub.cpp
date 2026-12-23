@@ -493,11 +493,11 @@ void PlClothMoveLeon(cEm* em, CLOTH_INFO* jacket, CLOTH_INFO* holster, CLOTH_INF
 /* event: 1 = with the shapes for a scene */
 void PlClothSetGirl(cEm* em, CLOTH_INFO* skirt, CLOTH_INFO* hair, CLOTH_INFO* ribbon, u32 event)
 {
-    if (pG->field_0x7eed == 2) {
+    if (pG->sub_costume == 2) {
         setArmorHair(em, hair, event);
     } else {
         setGirlHair(em, hair, event);
-        if (pG->field_0x7eed == 1) {
+        if (pG->sub_costume == 1) {
             setGirlRibbon(em, ribbon);
         } else {
             setGirlSkirt(em, skirt, event);
@@ -507,14 +507,14 @@ void PlClothSetGirl(cEm* em, CLOTH_INFO* skirt, CLOTH_INFO* hair, CLOTH_INFO* ri
 
 void PlClothMoveGirl(cEm* em, CLOTH_INFO* skirt, CLOTH_INFO* hair, CLOTH_INFO* ribbon)
 {
-    if (pG->field_0x7eed == 2) {
+    if (pG->sub_costume == 2) {
         moveArmorHair(em, hair);
         em->be_flag &= ~0xC00000;
         em->be_flag &= ~0x200000;
         return;
     }
     moveGirlHair(em, hair);
-    if (pG->field_0x7eed == 1) {
+    if (pG->sub_costume == 1) {
         moveGirlRibbon(em, ribbon);
         bendGirlRibbon(em);
     } else {
@@ -550,7 +550,7 @@ void PlClothMoveAda4(cEm* em, CLOTH_INFO*, CLOTH_INFO* dress, CLOTH_INFO*)
 
 static void setLeonHair(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb == 4) {
+    if (pG->pl_costume == 4) {
         return;
     }
     info->num = 5;
@@ -582,14 +582,14 @@ static void setLeonHair(cEm* em, CLOTH_INFO* info)
 
 static void moveLeonHair(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb != 4) {
+    if (pG->pl_costume != 4) {
         PenClothMove(em, info);
     }
 }
 
 static void setLeonJacket(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb != 0) {
+    if (pG->pl_costume != 0) {
         return;
     }
     info->num = 7;
@@ -621,14 +621,14 @@ static void setLeonJacket(cEm* em, CLOTH_INFO* info)
 
 static void moveLeonJacket(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb == 0) {
+    if (pG->pl_costume == 0) {
         PenClothMove3(em, info, true);
     }
 }
 
 static void setLeonHolster(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb != 1) {
+    if (pG->pl_costume != 1) {
         return;
     }
     info->num = 2;
@@ -660,7 +660,7 @@ static void setLeonHolster(cEm* em, CLOTH_INFO* info)
 
 static void moveLeonHolster(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb == 1) {
+    if (pG->pl_costume == 1) {
         PenClothMove3(em, info, false);
     }
 }
@@ -991,7 +991,7 @@ static void moveAdaDress(cEm* em, CLOTH_INFO* info)
 
 static void setLeonMuffler(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb != 4) {
+    if (pG->pl_costume != 4) {
         return;
     }
     info->num = 6;
@@ -1023,7 +1023,7 @@ static void setLeonMuffler(cEm* em, CLOTH_INFO* info)
 
 static void moveLeonMuffler(cEm* em, CLOTH_INFO* info)
 {
-    if (pG->field_0x7eeb == 4) {
+    if (pG->pl_costume == 4) {
         PenClothMove3(em, info, true);
     }
 }
@@ -1031,7 +1031,7 @@ static void moveLeonMuffler(cEm* em, CLOTH_INFO* info)
 /* Changes the player to another one: the two swap their life and their money. */
 void PlSelect(u8 no)
 {
-    if (pG->field_0x7eea != no) {
+    if (pG->pl_type != no) {
         s16 life = pG->pl_life_max;
         pG->pl_life_max = pG->sub_life_max;
         pG->sub_life_max = life;
@@ -1044,7 +1044,7 @@ void PlSelect(u8 no)
         pG->money = pG->other_money;
         pG->other_money = money;
     }
-    pG->field_0x7eea = no;
+    pG->pl_type = no;
     PlSetCostume();
     pG->field_0x7ef0 |= 1;
 }
@@ -1053,53 +1053,53 @@ void PlSelect(u8 no)
 int PlSetCostume()
 {
     if (SYS_CK(SYSTEM_FLAG_00)) {
-        return pG->field_0x7eeb;
+        return pG->pl_costume;
     }
     if (SYS_CK(SYSTEM_FLAG_01)) {
-        return pG->field_0x7eeb;
+        return pG->pl_costume;
     }
     if (SYS_CK(SYSTEM_FLAG_13)) {
-        return pG->field_0x7eeb;
+        return pG->pl_costume;
     }
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case 0:
-        switch (pG->field_0x7eed) {
+        switch (pG->sub_costume) {
         default:
             if (ItemMgr.num(0xFE, ITEM_CHAR_TYPE_0)) {
-                pG->field_0x7eeb = 2;
+                pG->pl_costume = 2;
             } else if (SCF_CK(SCENARIO_FLAG_0A)) {
-                pG->field_0x7eeb = 1;
+                pG->pl_costume = 1;
             } else {
-                pG->field_0x7eeb = 0;
+                pG->pl_costume = 0;
             }
             break;
         case 2:
-            pG->field_0x7eeb = 4;
+            pG->pl_costume = 4;
             break;
         case 1:
-            pG->field_0x7eeb = 3;
+            pG->pl_costume = 3;
             break;
         }
         break;
     case 2:
-        switch (pG->field_0x7eed) {
+        switch (pG->sub_costume) {
         default:
-            pG->field_0x7eeb = 0;
+            pG->pl_costume = 0;
             break;
         case 1:
-            pG->field_0x7eeb = 1;
+            pG->pl_costume = 1;
             break;
         case 2:
-            pG->field_0x7eeb = 3;
+            pG->pl_costume = 3;
             break;
         }
         break;
     default:
-        pG->field_0x7eeb = pG->field_0x7eed;
+        pG->pl_costume = pG->sub_costume;
         break;
     }
     pG->field_0x7ef0 |= 1;
-    return pG->field_0x7eeb;
+    return pG->pl_costume;
 }
 
 /* Loads the data of the player again, for another player or costume. */
@@ -1110,7 +1110,7 @@ void PlChangeData()
     EspDataRelease(3, 1, 1);
     pPL->cModel::push();
     pG->field_0x7ef0 |= 1;
-    ReadPlayerData(pG->field_0x7eea, pG->field_0x7eeb);
+    ReadPlayerData(pG->pl_type, pG->pl_costume);
     cPlayer* pl = pPL;
     pl->setModel();
     pl->setMotion();
@@ -1118,8 +1118,8 @@ void PlChangeData()
     pPL->weaponInit();
     pl->be_flag |= 0x20;
     pl->setRno(0, 0, 0, 1);
-    pl->field_0x621 = 0;
-    pl->field_0x620 = 0;
+    pl->mot_hokan = 0;
+    pl->mot_frame = 0;
     pl->initCloth();
 }
 
@@ -1247,7 +1247,7 @@ u32 PlGetStatus()
         status = 0x80000000;
         break;
     }
-    if (pl->field_0x524 & 2) {
+    if (pl->pl_flag & 2) {
         status |= 0x20000;
     }
     return status;
@@ -1260,7 +1260,7 @@ void PlSetCrouch()
 
 void PlSetHand(u32 mode, u32 no)
 {
-    pPL->field_0x958->setTrans(mode != 1, no);
+    pPL->wep->setTrans(mode != 1, no);
 }
 
 void PlDeleteEff()
@@ -1300,10 +1300,10 @@ void EndPlDamage()
     pPL->setRno(0, 0, 0, 0);
     pl->atari_info.on();
     pl->atari_info.setPriority(cAtariInfo::PRIORITY_0);
-    if (pG->field_0x7eea != 1) {
-        pl->field_0x958->setTrans(true, 0);
-        if (pl->field_0x958->field_0x34) {
-            pl->field_0x958->field_0x34->setHand();
+    if (pG->pl_type != 1) {
+        pl->wep->setTrans(true, 0);
+        if (pl->wep->obj) {
+            pl->wep->obj->setHand();
         }
     }
     pl->atari_info.set(400.0f, 200.0f, 10);
@@ -1315,7 +1315,7 @@ void SetSubAux(void (*func)(cSubChar*), void (*end)(cSubChar*))
     cSubChar* sub = (cSubChar*)pSUB;
 
     if (sub && sub->id != 2) {
-        sub->field_0x6c4 = func;
+        sub->aux_func = func;
         sub->field_0x6c8 = end;
         sub->dmg_info.flag = 0;
         sub->setRno(0, 0xF, 0, 0);
@@ -1327,7 +1327,7 @@ void SetSubBulldozer(void (*func)(cSubChar*), void (*end)(cSubChar*))
     cSubChar* sub = (cSubChar*)pSUB;
 
     if (sub && sub->id != 2) {
-        sub->field_0x6c4 = func;
+        sub->aux_func = func;
         sub->field_0x6c8 = end;
         sub->setRno(3, 0, 0, 0);
     }
@@ -1418,7 +1418,7 @@ void SubCharInit(u8 kind, const Vec& pos, float ang)
             em = EmMgr.createBack(2);
             break;
         case 1:
-            switch (pG->field_0x7eed) {
+            switch (pG->sub_costume) {
             default:
                 em = EmMgr.createBack(3);
                 break;
@@ -1509,12 +1509,12 @@ void SubCharCtrl(SCC_MODE mode, u32 option)
             break;
         }
         if (option & 2) {
-            sub->field_0x500 |= 0x80;
+            sub->flag |= 0x80;
         } else {
-            sub->field_0x500 &= ~0x80;
+            sub->flag &= ~0x80;
         }
         if (sub->r_no[0] != 0 || sub->r_no[1] != 0xF) {
-            sub->field_0x6c4 = NULL;
+            sub->aux_func = NULL;
         }
         sub->field_0x6c8 = NULL;
     }
@@ -1528,16 +1528,16 @@ int SubCharCheckCtrl()
     if (sub->id == 2) {
         return 0;
     }
-    if (sub->field_0x500 & 0x80) {
+    if (sub->flag & 0x80) {
         return 1;
     }
-    if (!(sub->field_0x500 & 0x40)) {
+    if (!(sub->flag & 0x40)) {
         return 0;
     }
-    if (sub->field_0x500 & 1) {
+    if (sub->flag & 1) {
         return 0;
     }
-    if (sub->field_0x500 & 8) {
+    if (sub->flag & 8) {
         return 0;
     }
     if (sub->r_no[0] != 0) {
@@ -1578,15 +1578,15 @@ void SubCharCtrlHide(const Vec& pos, int kind)
     if (sub->id != 2) {
         switch (kind) {
         case 0:
-            sub->field_0x680 = 1;
+            sub->work1 = 1;
             return;
         case 1:
             break;
         default:
             return;
         }
-        sub->field_0x690 = pos;
-        sub->field_0x67c = kind;
+        sub->hide_pos = pos;
+        sub->work0 = kind;
         sub->setRno(0, 0x10, 0, 0);
     }
 }
@@ -1597,18 +1597,18 @@ void SubCharMoveTo(float x, float y, float z, float ang, u32 option)
     cSubChar* sub = (cSubChar*)pSUB;
 
     if (sub->id != 2) {
-        if (!(sub->field_0x500 & 8) || x != sub->field_0x6d0.x || y != sub->field_0x6d0.y || z != sub->field_0x6d0.z ||
-            ang != sub->field_0x6e0) {
-            sub->field_0x6d0.x = x;
-            sub->field_0x6d0.y = y;
-            sub->field_0x6d0.z = z;
-            sub->field_0x6e0 = ang;
+        if (!(sub->flag & 8) || x != sub->go_pos.x || y != sub->go_pos.y || z != sub->go_pos.z ||
+            ang != sub->go_ang) {
+            sub->go_pos.x = x;
+            sub->go_pos.y = y;
+            sub->go_pos.z = z;
+            sub->go_ang = ang;
             sub->control((cSubChar::MODE)4);
             sub->analyze();
             sub->move();
-            sub->field_0x502 &= ~0x40;
+            sub->state_flag &= ~0x40;
             if (option & 1) {
-                sub->field_0x500 |= 0x10;
+                sub->flag |= 0x10;
             }
         }
     }
@@ -1633,10 +1633,10 @@ void PlSetLadder(Vec& pos, float ang, int num)
     pl->setRno(0, 0x10, 0, 0);
     if (num > 0) {
         pl->r_no[2] = 0;
-        pl->field_0x4d0 = num - 2;
+        pl->work0 = num - 2;
     } else {
         pl->r_no[2] = 10;
-        pl->field_0x4d0 = -num - 2;
+        pl->work0 = -num - 2;
     }
 }
 
@@ -1650,8 +1650,8 @@ void PlEndCamera()
     cPlayer* pl = pPL;
 
     if (pl->endCamera() && PlGetStatus() & 0x10) {
-        if (pl->field_0x958->field_0x34) {
-            pl->field_0x958->field_0x34->interrupt();
+        if (pl->wep->obj) {
+            pl->wep->obj->interrupt();
         }
         pl->setRno(0, 0, 0, 0);
     }
@@ -1664,40 +1664,40 @@ void PlRegistMotion(u32 mot0, u32 mot1, u32 mot2, u32 mot3, u32 mot4, u32 mot5, 
     cPlayer* pl = pPL;
 
     if (mot0) {
-        pl->field_0x52c[0] = mot0;
+        pl->room_mot_tbl[0] = mot0;
     }
     if (mot1) {
-        pl->field_0x52c[1] = mot1;
+        pl->room_mot_tbl[1] = mot1;
     }
     if (mot2) {
-        pl->field_0x52c[2] = mot2;
+        pl->room_mot_tbl[2] = mot2;
     }
     if (mot3) {
-        pl->field_0x52c[3] = mot3;
+        pl->room_mot_tbl[3] = mot3;
     }
     if (mot4) {
-        pl->field_0x52c[4] = mot4;
+        pl->room_mot_tbl[4] = mot4;
     }
     if (mot5) {
-        pl->field_0x52c[5] = mot5;
+        pl->room_mot_tbl[5] = mot5;
     }
     if (mot6) {
-        pl->field_0x52c[6] = mot6;
+        pl->room_mot_tbl[6] = mot6;
     }
     if (mot7) {
-        pl->field_0x52c[7] = mot7;
+        pl->room_mot_tbl[7] = mot7;
     }
     if (mot8) {
-        pl->field_0x52c[8] = mot8;
+        pl->room_mot_tbl[8] = mot8;
     }
     if (mot9) {
-        pl->field_0x52c[9] = mot9;
+        pl->room_mot_tbl[9] = mot9;
     }
     if (mot10) {
-        pl->field_0x52c[10] = mot10;
+        pl->room_mot_tbl[10] = mot10;
     }
     if (mot11) {
-        pl->field_0x52c[11] = mot11;
+        pl->room_mot_tbl[11] = mot11;
     }
 }
 
@@ -1717,7 +1717,7 @@ void SubCharRegistMotion(u32 mot0, u32 mot1)
 
 void PlRegistRoomEff(const PlEffRoom& eff)
 {
-    pPL->field_0x8e8 = &eff;
+    pPL->room_eff = &eff;
 }
 
 /* The weapons that show their bullets show how many there are now. */
@@ -1725,8 +1725,8 @@ void PlReloadBullet()
 {
     cPlayer* pl = pPL;
 
-    if (pG->field_0x7eea != 1) {
-        switch (pG->field_0x7ee2) {
+    if (pG->pl_type != 1) {
+        switch (pG->wep_no) {
         case 13:
         case 19:
         case 22:
@@ -1735,8 +1735,8 @@ void PlReloadBullet()
         case 28:
         case 31:
         case 32:
-            if (pl->field_0x958->field_0x34) {
-                pl->field_0x958->field_0x34->setMotion(pl);
+            if (pl->wep->obj) {
+                pl->wep->obj->setMotion(pl);
             }
             break;
         }
@@ -1789,7 +1789,7 @@ int joyKamae()
     cPlayer* pl = pPL;
 
     if (!(pSys->field_0x00 & 0x4000000)) {
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
         case 2:
         case 4:
@@ -1798,7 +1798,7 @@ int joyKamae()
             }
         case 3:
         case 5:
-            if (pPL->field_0x958->field_0x34->keyKamae()) {
+            if (pPL->wep->obj->keyKamae()) {
                 return 1;
             }
             break;
@@ -1806,16 +1806,16 @@ int joyKamae()
             break;
         }
     } else {
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
         case 2:
         case 3:
         case 4:
         case 5:
-            if (pl->field_0x524 & 0x1000) {
+            if (pl->pl_flag & 0x1000) {
                 return 0;
             }
-            if (pl->field_0x958->field_0x34->keyKamae()) {
+            if (pl->wep->obj->keyKamae()) {
                 return 1;
             }
             break;
@@ -1830,11 +1830,11 @@ int joyLKamae()
     cPlayer* pl = pPL;
 
     if (!(pSys->field_0x00 & 0x4000000)) {
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
         case 2:
         case 4:
-            if (pG->field_0x7eea == 2 && !SYS_CK(SYSTEM_FLAG_13)) {
+            if (pG->pl_type == 2 && !SYS_CK(SYSTEM_FLAG_13)) {
                 break;
             }
             if (Key.on & 0x800) {
@@ -1843,14 +1843,14 @@ int joyLKamae()
             break;
         }
     } else {
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
         case 2:
         case 4:
-            if (pG->field_0x7eea == 2 && !SYS_CK(SYSTEM_FLAG_13)) {
+            if (pG->pl_type == 2 && !SYS_CK(SYSTEM_FLAG_13)) {
                 break;
             }
-            if (pl->field_0x524 & 0x1000) {
+            if (pl->pl_flag & 0x1000) {
                 if (Key.on & 0x10) {
                     return 1;
                 }
@@ -1873,16 +1873,16 @@ void PlWaterProc(cPlayer* pl)
 {
     if (!STA_CK(STATUS_FLAG_2A)) {
         if (++water_cnt % 13 == 0) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->field_0x8e8->field_0x00, pl->field_0x8e8->field_0x04, 0, 0, pl, NULL);
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->field_0x00, pl->room_eff->field_0x04, 0, 0, pl, NULL);
         }
         float dist = GetDistance(&pl->field_0x650, &pl->pos);
         if (water_wait) {
             water_wait--;
         } else if (dist > water_run) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->field_0x8e8->field_0x10, pl->field_0x8e8->field_0x14, 0, 0, pl, NULL);
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->field_0x10, pl->room_eff->field_0x14, 0, 0, pl, NULL);
             water_wait = 10;
         } else if (dist > water_walk) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->field_0x8e8->field_0x08, pl->field_0x8e8->field_0x0c, 0, 0, pl, NULL);
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->field_0x08, pl->room_eff->field_0x0c, 0, 0, pl, NULL);
             water_wait = 16;
         }
         if (dist > water_walk) {
@@ -1895,7 +1895,7 @@ void PlWaterProc(cPlayer* pl)
 /* Ends what the player does. */
 void PlMotionReset()
 {
-    pPL->motion.field_0xd8 = 1.0f;
+    pPL->motion.seq_speed = 1.0f;
     cPlayer* pl = pPL;
     if (pl->r_no[0] != 0) {
         return;
@@ -1903,28 +1903,28 @@ void PlMotionReset()
     if (pl->r_no[1] == 0xF || pl->r_no[1] == 0x11 || pl->r_no[1] == 6) {
         return;
     }
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case 0:
     case 2:
     case 4:
-        if (pG->field_0x7eea != 2 || SYS_CK(SYSTEM_FLAG_13)) {
-            if (pG->field_0x7eea == 2) {
+        if (pG->pl_type != 2 || SYS_CK(SYSTEM_FLAG_13)) {
+            if (pG->pl_type == 2) {
                 pl->setRightHand(1);
             }
             if (IsValidAdr(pl->body->knife)) {
                 pl->body->knife->be_flag &= ~0x8;
             }
-            if (pl->field_0x958->field_0x38) {
-                pl->field_0x958->field_0x38->interrupt();
+            if (pl->wep->obj2) {
+                pl->wep->obj2->interrupt();
             }
-            if (pl->field_0x958->field_0x34) {
-                pl->field_0x958->field_0x34->interrupt();
+            if (pl->wep->obj) {
+                pl->wep->obj->interrupt();
             }
         }
         break;
     }
-    pl->field_0x620 = 0;
-    pl->field_0x621 = 0;
+    pl->mot_frame = 0;
+    pl->mot_hokan = 0;
     pl->setRno(0, 0, 0, 1);
 }
 
@@ -1995,7 +1995,7 @@ void PlRegistBoss(cEm* em, u32 no)
 
 int PlIsArmor()
 {
-    if (!SYS_CK(SYSTEM_FLAG_1A) && pG->field_0x7eea == 0) {
+    if (!SYS_CK(SYSTEM_FLAG_1A) && pG->pl_type == 0) {
         return ItemMgr.num(0xFE) != 0;
     }
     return 0;
@@ -2038,7 +2038,7 @@ int PlGetWeaponNo()
         return 0x10;
     }
     if (!joyLKamae()) {
-        return pG->field_0x7ee2;
+        return pG->wep_no;
     }
     return 0x10;
 }

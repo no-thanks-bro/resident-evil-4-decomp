@@ -497,15 +497,15 @@ static int Spear_HitCk(cObjSpear* obj)
     if (GetWepTargetList2(&obj->old_pos, &obj->pos, &target, 1, &hit, &normal, attr, 0x15, 0)) {
         cEm* em = target.em;
         YARARE_INFO* yarare = target.yarare;
-        em->dmg_info.set(0, 10, 0x15, em->old_pos, yarare->field_0x30, yarare);
+        em->dmg_info.set(0, 10, 0x15, em->old_pos, yarare->dist2, yarare);
         int parts_no = 0;
-        if (yarare->field_0x2c & 0x4000) {
+        if (yarare->flag & 0x4000) {
             Mtx mat;
             Vec dir;
-            parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
+            parts_no = yarare->parts_no ? yarare->parts_no - 1 : 0;
             cParts* parts = em->getPartsPtr(parts_no);
             EspMTXInverse(&parts->mat, &mat);
-            PSMTXMultVec(mat, &yarare->field_0x10, &obj->pos);
+            PSMTXMultVec(mat, &yarare->hit_pos, &obj->pos);
             VECNormalize(&obj->pos, &dir);
             PSVECScale(&dir, &dir, -50.0f);
             PSVECAdd(&obj->pos, &dir, &obj->pos);

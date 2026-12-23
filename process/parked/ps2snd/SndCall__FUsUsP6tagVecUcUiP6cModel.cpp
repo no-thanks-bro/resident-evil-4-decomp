@@ -141,7 +141,7 @@ int SndCall(u16 blk, u16 no, tagVec* pos, u8 em, u32 flag, cModel* model)
     if (sit->dist >= 0 && pSnd->stb && pSnd->stb->dist[sit->dist]) {
         SND_DIST* d = (SND_DIST*)((u32)pSnd->stb + pSnd->stb->dist[sit->dist]);
         if (dist_on == 1) {
-            int surround = pSys->field_0x0c != CSE_SOUND_SURROUND;
+            int surround = pSys->sound_mode != CSE_SOUND_SURROUND;
             vol2_curve = d->vol2_curve;
             vol_curve = d->vol_curve;
             vol = SndGetDistVol(vol, vol_curve, dist);
@@ -190,7 +190,7 @@ int SndCall(u16 blk, u16 no, tagVec* pos, u8 em, u32 flag, cModel* model)
     } else {
         param.attr = 2;
     }
-    if (pSys->field_0x0c == CSE_SOUND_SURROUND && sit->kind) {
+    if (pSys->sound_mode == CSE_SOUND_SURROUND && sit->kind) {
         if (pan2 < 0x40) {
             param.attr |= 0x80;
         }

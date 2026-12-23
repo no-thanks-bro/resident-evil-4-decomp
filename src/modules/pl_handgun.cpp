@@ -48,7 +48,7 @@ static void (*Handgun_tbl[])(cPlayer*) = {
 void PlHandgunMove(cPlayer* pl)
 {
     Handgun_tbl[pl->r_no[2]](pl);
-    pl->field_0x958->lockMove();
+    pl->wep->lockMove();
 }
 
 /* Takes the weapon up. */
@@ -60,16 +60,16 @@ static void Handgun_ready(cPlayer* pl)
 
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 0, 0, 0);
         }
-        pl->field_0x958->field_0x34->atari_info.offOba();
-    } else if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
-        pl->field_0x958->field_0x26 |= 1;
+        pl->wep->obj->atari_info.offOba();
+    } else if (pl->keyReload() && pl->wep->obj->reloadable()) {
+        pl->wep->field_0x26 |= 1;
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
@@ -82,17 +82,17 @@ static void Handgun_ready(cPlayer* pl)
 
 static void Handgun_ready00(cPlayer* pl)
 {
-    pl->field_0x4d4 = 0;
-    pl->field_0x958->field_0x2c = 0.0f;
-    pl->field_0x958->lockInit();
+    pl->work1 = 0;
+    pl->wep->aim_y = 0.0f;
+    pl->wep->lockInit();
     PlSetLockPitch(pl);
-    pl->field_0x4f0 = 0.0f;
+    pl->work_f = 0.0f;
     pl->neck->init(0, 0, 0);
-    pl->field_0x958->field_0x34->setMode(1);
-    if (pG->field_0x7ee2 == 2) {
-        pl->field_0x958->field_0x34->atari_info.onOba();
+    pl->wep->obj->setMode(1);
+    if (pG->wep_no == 2) {
+        pl->wep->obj->atari_info.onOba();
     }
-    pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
+    pl->wep->turn = CamCtrl.getCameraDirection();
     mot3.set(pl, WepData(34), WepData(34), WepData(34), WepData(35), 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     pl->r_no[3] = 1;
@@ -100,20 +100,20 @@ static void Handgun_ready00(cPlayer* pl)
 
 static void Handgun_ready01(cPlayer* pl)
 {
-    if (pl->motion.field_0xd4 > 1.7f && pl->motion.field_0xd4 < 2.3f) {
-        if (pl->field_0x4d8 == 1) {
+    if (pl->motion.seq_frame > 1.7f && pl->motion.seq_frame < 2.3f) {
+        if (pl->work2 == 1) {
             SndCall(1, 0x29, &pl->getPartsPtr(0)->world, 0, 0, NULL);
         } else {
             SndCall(1, 0x28, &pl->getPartsPtr(0)->world, 0, 0, NULL);
         }
     }
-    if (pl->motion.field_0xd4 < 4.0f) {
-        float turn = pl->field_0x958->field_0x30 / (4.0f - pl->motion.field_0xd4);
+    if (pl->motion.seq_frame < 4.0f) {
+        float turn = pl->wep->turn / (4.0f - pl->motion.seq_frame);
         pl->ang.y += turn;
-        pl->field_0x958->field_0x30 -= turn;
+        pl->wep->turn -= turn;
     }
     pl->motionMove();
-    if (pl->motion.field_0xd4 >= 4.0f) {
+    if (pl->motion.seq_frame >= 4.0f) {
         pl->setRno(0, 6, 1, 4);
     }
     mot3.move(m3r.move());
@@ -123,7 +123,7 @@ static void Handgun_ready01(cPlayer* pl)
 static void Handgun_ready02(cPlayer* pl)
 {
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 >= 4.0f) {
+    if (pl->motion.seq_frame >= 4.0f) {
         pl->setRno(0, 6, 1, 4);
     }
     mot3.move(m3r.move());
@@ -166,33 +166,33 @@ static void Handgun_set(cPlayer* pl)
     PlWepLockCtrl(pl, 0);
     pl->setLaserSight(true, false, false);
     if (!joyKamae()) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             Handgun_down(pl);
         }
-        pl->field_0x958->field_0x34->atari_info.offOba();
+        pl->wep->obj->atari_info.offOba();
         return;
     }
     if (joyFireTrg()) {
-        if (pl->field_0x958->field_0x34->bulletNum() != 0) {
+        if (pl->wep->obj->bulletNum() != 0) {
             pl->setRno(0, 6, 2, 0);
             return;
         }
-        if (pl->field_0x958->field_0x34->reloadable()) {
-            pl->field_0x958->field_0x26 |= 1;
+        if (pl->wep->obj->reloadable()) {
+            pl->wep->field_0x26 |= 1;
             pl->setRno(0, 6, 4, 0);
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
             return;
         }
         SndCall(2, 0x17, &pl->getPartsPtr(4)->world, 0, 0, NULL);
-    } else if (joyFireOn() && pl->field_0x958->field_0x34->bulletNum() != 0) {
+    } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
         pl->setRno(0, 6, 2, 0);
         return;
     }
-    if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
+    if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     }
 }
 
@@ -231,13 +231,13 @@ static void Handgun_fire(cPlayer* pl)
 
 static void Handgun_fire00(cPlayer* pl)
 {
-    pl->field_0x958->field_0x34->trigger();
+    pl->wep->obj->trigger();
     mot3.set(pl, WepData(41), WepData(42), WepData(43), 0, 0, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     MotionMove(pl, NULL);
     mot3.move(m3r.move());
-    pl->waist->set(pl->field_0x4f0, 0.4f);
-    pl->field_0x958->field_0x34->atari_info.offOba();
+    pl->waist->set(pl->work_f, 0.4f);
+    pl->wep->obj->atari_info.offOba();
     pl->body->waistMove();
     pl->partsWorldCalc();
 
@@ -253,12 +253,12 @@ static void Handgun_fire00(cPlayer* pl)
     target.z = fRand1_1() * 200.0f;
     PSMTXMultVecSR(parts->mat, &target, &target);
     PSVECAdd(&pos, &target, &target);
-    PlWepHitCheck2(pl, &pos, &target, pG->field_0x7ee2, 0, 6000.0f);
-    pl->field_0x4e0 = pl->field_0x4e4 = 1;
-    pl->field_0x958->field_0x34->setMode(3);
+    PlWepHitCheck2(pl, &pos, &target, pG->wep_no, 0, 6000.0f);
+    pl->work4 = pl->work5 = 1;
+    pl->wep->obj->setMode(3);
 
     float ratio = m3r.now;
-    PlWepLockRand(pl, 2, ratio, pl->field_0x4f0);
+    PlWepLockRand(pl, 2, ratio, pl->work_f);
     m3r.set(ratio);
     pl->r_no[3] = 1;
 }
@@ -266,9 +266,9 @@ static void Handgun_fire00(cPlayer* pl)
 static void Handgun_fire01(cPlayer* pl)
 {
     pl->motionMove();
-    if (MotionCheckCrossFrame(&pl->motion, (u8)PlShotFrameTbl[pG->field_0x7ee2][pG->field_0x7ee6] - 2)) {
-        if (pG->field_0x7ee2 == 2) {
-            pl->field_0x958->field_0x34->atari_info.onOba();
+    if (MotionCheckCrossFrame(&pl->motion, (u8)PlShotFrameTbl[pG->wep_no][pG->field_0x7ee6] - 2)) {
+        if (pG->wep_no == 2) {
+            pl->wep->obj->atari_info.onOba();
         }
         pl->setRno(0, 6, 1, 4);
     }
@@ -292,12 +292,12 @@ static void Handgun_down(cPlayer* pl)
         pl->setRno(0, 0, 2, 0);
     } else {
         pl->setRno(0, 0, 0, 1);
-        pl->field_0x621 = 15;
-        pl->field_0x620 = 0;
+        pl->mot_hokan = 15;
+        pl->mot_frame = 0;
     }
     pl->motionMove();
-    pl->field_0x958->field_0x34->setMode(4);
-    pl->field_0x958->field_0x34->atari_info.offOba();
+    pl->wep->obj->setMode(4);
+    pl->wep->obj->atari_info.offOba();
     pl->ang.y -= pl->waist->set(0.0f, 0.4f);
 }
 
@@ -307,7 +307,7 @@ static void Handgun_reload(cPlayer* pl)
 
     switch (pl->r_no[3]) {
     case 0:
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             data = WepData(45);
             break;
@@ -321,38 +321,38 @@ static void Handgun_reload(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 1, 0);
         pl->motionMove();
         pl->r_no[3] = 1;
-        pl->field_0x958->field_0x34->setMode(5);
+        pl->wep->obj->setMode(5);
         break;
     case 1:
         if (m3r.now < -0.1f || m3r.now > 0.1f) {
-            if (PlReloadEndTbl[pG->field_0x7ee2][pG->field_0x7eec] <= pl->motion.frame) {
+            if (PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.frame) {
                 if (joyKamae()) {
                     pl->r_no[3] = 2;
-                } else if (pl->field_0x524 & 0x40) {
+                } else if (pl->pl_flag & 0x40) {
                     pl->setRno(0, 0x11, 0, 0);
                 } else {
                     Handgun_down(pl);
                     pl->r_no[3] = 1;
                 }
             }
-        } else if (!joyKamae() && PlReloadEndTbl[pG->field_0x7ee2][pG->field_0x7eec] <= pl->motion.frame) {
-            if (pl->field_0x524 & 0x40) {
+        } else if (!joyKamae() && PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.frame) {
+            if (pl->pl_flag & 0x40) {
                 pl->setRno(0, 0x11, 0, 0);
             } else {
                 Handgun_down(pl);
                 pl->r_no[3] = 1;
             }
-        } else if (pl->motion.field_0xd4 >= pl->motion.field_0xdc - 1) {
+        } else if (pl->motion.seq_frame >= pl->motion.seq_max_frame - 1) {
             pl->setRno(0, 6, 1, 0);
         }
         pl->motionMove();
         break;
     case 2:
         mot3.set(pl, WepData(38), WepData(39), WepData(40), 0, 9, cMot3::MODE_0, 4, 0);
-        pl->field_0x4d0 = 0;
+        pl->work0 = 0;
         pl->r_no[3] = 3;
     case 3:
-        if (++pl->field_0x4d0 > 8) {
+        if (++pl->work0 > 8) {
             pl->setRno(0, 6, 1, 0);
         }
         mot3.move(m3r.now);

@@ -27,7 +27,7 @@ void cEmObj::EmObjMove()
         MotionMove(this, NULL);
     } else {
         partsMatCalc();
-        motion.field_0xbe = 0;
+        motion.end_state = 0;
     }
     partsWorldCalc();
     if (p->flag & 2) {

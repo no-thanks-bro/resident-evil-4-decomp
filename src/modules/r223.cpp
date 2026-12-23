@@ -97,7 +97,7 @@ void R223Init()
     pWork->em[2].setEm(0xD9, 5, true, true, true);
     pWork->em[3].setEm(0xDB, 5, true, true, true);
     pWork->em[5].setEm(0xDA, 5, true, true, true);
-    if (pG->field_0x7ec5 >= 4) {
+    if (pG->level >= 4) {
         pWork->em[7].setEm(0xD2, 5, true, true, true);
         pWork->em[8].setEm(0xD3, 5, true, true, true);
         pWork->em[4].setEm(0xD7, 5, true, true, true);
@@ -175,7 +175,7 @@ static void rockTask()
     if (RSF_CK(pG->room_no, 10)) {
         SceExit();
     }
-    cEmHit* hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &hit_ang, 1);
+    cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &hit_ang, 1);
     YarareInitCube(hit, 0.0f, 0.0f, 0.0f, 400.0f, 400.0f, 400.0f, 0, 0xC1);
     while (!RMF_CK(0)) {
         if (hit->ckStatus() == 1) {
@@ -585,7 +585,7 @@ static void enemyTask()
                 }
             }
         }
-        if (!RSF_CK(pG->room_no, 0) && Flg_ck(pG->field_0x1d0, 0) && ckLowerDead() == true) {
+        if (!RSF_CK(pG->room_no, 0) && Flg_ck(pG->sce_at_flag, 0) && ckLowerDead() == true) {
             RSF_ON(pG->room_no, 0);
             pWork->em[9].setEm(0xDC, 5, true, true, true);
             pWork->em[10].setEm(0xDD, 5, true, true, true);
@@ -598,16 +598,16 @@ static void enemyTask()
             pWork->em[12].setGoto(&pos, 7);
             pWork->em[13].setGoto(&pos, 7);
         }
-        if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->field_0x1d0, 0) && ckButton() == true) {
+        if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->sce_at_flag, 0) && ckButton() == true) {
             RSF_ON(pG->room_no, 1);
-            if (pG->field_0x7ec5 >= 4) {
+            if (pG->level >= 4) {
                 SceExec(20, (void*)jumpDownTask, NULL, 0, (SCE_PRIORITY)2, NULL);
             }
         }
         count++;
         if (count > 100) {
             count = 100;
-            if (pWork->em[3].isActive() == true && Flg_ck(pG->field_0x1d0, 0) && !RSF_CK(pG->room_no, 2)) {
+            if (pWork->em[3].isActive() == true && Flg_ck(pG->sce_at_flag, 0) && !RSF_CK(pG->room_no, 2)) {
                 RSF_ON(pG->room_no, 2);
                 pWork->em[3].setGoto(&pPL->pos, 8);
                 pWork->em[17].setEm(0xD0, 5, true, true, true);

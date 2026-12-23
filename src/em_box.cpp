@@ -565,7 +565,7 @@ static void pushButton(cEmBox* em)
     case 6:
     case 7:
     default:
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             setMes(0xAD);
         } else {
             setMes(3);
@@ -574,13 +574,13 @@ static void pushButton(cEmBox* em)
     case 3:
     case 5:
         if (isBoxNear(em) == 1) {
-            if (pG->field_0x7eea == 2) {
+            if (pG->pl_type == 2) {
                 setMes(0xAF);
             } else {
                 setMes(5);
             }
         } else {
-            if (pG->field_0x7eea == 2) {
+            if (pG->pl_type == 2) {
                 setMes(0xAE);
             } else {
                 setMes(4);

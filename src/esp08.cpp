@@ -75,11 +75,11 @@ void Esp08_ShimmerTransPoly(cEsp* esp, tagVec* poly, tagVec* st, _GXColor color,
     int cut = 0;
     int i;
 
-    if (esp->field_0x13 == ESP_POS_SCREEN) {
+    if (esp->pos_type == ESP_POS_SCREEN) {
         u32 flag = esp->flag2 & 0x100;
         EspCalcVertexScr(scr, poly, &esp->mat, 4, flag == 0);
     } else if ((esp->flag & 0x4000) && esp->mask_tex_id != 0xF7) {
-        if (esp->field_0x13 == ESP_POS_3D) {
+        if (esp->pos_type == ESP_POS_3D) {
             ST4 old = *(ST4*)st;
             if (!EspCalcVertex3D(scr, poly, st, &esp->mat, 4)) {
                 *(ST4*)st = old;
@@ -160,7 +160,7 @@ void func_00289970(cEsp08* esp, u8 no)
     if (IS_SCREEN_PARTS(esp->parts_no)) {
         PSMTXRotRad(esp->mat, 'z', esp->ang.z);
         TransMatrix(esp->mat, esp->pos);
-        esp->field_0x13 = ESP_POS_SCREEN;
+        esp->pos_type = ESP_POS_SCREEN;
     } else {
         CameraCurrentProjection();
         if (!(esp->flag & 1) && !(esp->flag & 0x80000)) {
@@ -177,7 +177,7 @@ void func_00289970(cEsp08* esp, u8 no)
             esp->mat[3][0] = pos.x;
             esp->mat[3][1] = pos.y;
             esp->mat[3][2] = pos.z;
-            esp->field_0x13 = ESP_POS_2D;
+            esp->pos_type = ESP_POS_2D;
         } else if (esp->flag & 0x80000) {
             Mtx pan;
             Mtx view;
@@ -190,7 +190,7 @@ void func_00289970(cEsp08* esp, u8 no)
             esp->mat[3][2] += esp->pos.z;
             PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
-            esp->field_0x13 = ESP_POS_3D;
+            esp->pos_type = ESP_POS_3D;
         } else {
             Mtx view;
 
@@ -198,7 +198,7 @@ void func_00289970(cEsp08* esp, u8 no)
             TransMatrix(esp->mat, esp->pos);
             PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
-            esp->field_0x13 = ESP_POS_3D;
+            esp->pos_type = ESP_POS_3D;
         }
     }
 

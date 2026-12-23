@@ -141,7 +141,7 @@ static void keyTask(u32 no)
         if (ok == true) {
             obj = SetObj00(bin, tpl, &pos, &ang);
         } else {
-            obj = SetObj00(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang);
+            obj = SetObj00(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang);
         }
         if (obj) {
             OyaSetObj00(obj, em.getPtr(), 0x11);

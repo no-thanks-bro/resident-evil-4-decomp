@@ -117,7 +117,7 @@ static inline void MatrixPalette(cModel* model)
         for (u32 i = 0; i < model->parts_num; i++) {
             cParts* parts = model->getPartsPtr(i);
             if (parts) {
-                ConcatViewMatrix(parts->mat, parts->field_0x120, mtx[i]);
+                ConcatViewMatrix(parts->mat, parts->offset_mat, mtx[i]);
             }
         }
     }
@@ -487,7 +487,7 @@ void InsertPacketSCR(cModel* model)
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
     cParts* parts = model->getPartsPtr(0);
-    ClipModel(parts->mat, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
+    ClipModel(parts->mat, parts->offset_mat, ps2gl.view_proj, ps2gl.view_clip);
     u128* clip;
     Reserve(&model->otw, clip, 8);
     cModelData* data = info->model_data;
@@ -958,7 +958,7 @@ void MakeWeightPalette(const WEIGHT* weight, cModel* model, int num, Mtx* mtx)
         MTXClear(out);
         for (u32 j = 0; j < weight->num; j++) {
             cParts* parts = model->getPartsPtr(weight->parts[j]);
-            AddWeightMatrix(pG->camera.view, parts->mat, parts->field_0x120, weight->rate[j] * 0.01f, mtx[i]);
+            AddWeightMatrix(pG->camera.view, parts->mat, parts->offset_mat, weight->rate[j] * 0.01f, mtx[i]);
         }
         weight++;
     }
@@ -1006,7 +1006,7 @@ void InsertPacketSCRThermo(cModel* model)
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
     cParts* parts = model->getPartsPtr(0);
-    ClipModel(parts->mat, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
+    ClipModel(parts->mat, parts->offset_mat, ps2gl.view_proj, ps2gl.view_clip);
     u128* clip;
     Reserve(&model->otw, clip, 8);
     cModelData* data = info->model_data;
@@ -1066,7 +1066,7 @@ void specular_setup(const cPolyHeader* poly, const cModelInfo* info, const TEXHe
     Mtx m;
     Mtx scale;
     Mtx trans;
-    TEXHeader* spec = &((TEXPalette*)DataAdr(pG->field_0x50, 4))->header[poly->field_0x04];
+    TEXHeader* spec = &((TEXPalette*)DataAdr(pG->core_data, 4))->header[poly->field_0x04];
     PS2TEX::BuildTex(spec, otw, mip, flip);
     f32 size = poly->field_0x0a * 0.01f;
     if (size <= 0.0f) {

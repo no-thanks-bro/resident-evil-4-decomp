@@ -261,7 +261,7 @@ void Event::ControlTransFlag()
         if (!mod.GetDatWkNo((u32*)&model, &kind, i)) {
             continue;
         }
-        if (pG->field_0x7eed == 1) {
+        if (pG->sub_costume == 1) {
             if (mod.ChkDatWkNoName(i, "evmd100") == 1) {
                 model->setMove(false);
                 model->setTrans(false);
@@ -485,10 +485,10 @@ int Event::ExePacket_SetParts(Event* event)
 {
     EVT_PACKET* p = event->packet;
 
-    switch (pG->field_0x7eed) {
+    switch (pG->sub_costume) {
     case 0:
     default:
-        switch (pG->field_0x7eeb) {
+        switch (pG->pl_costume) {
         case 1:
         case 2:
             if (strcmp(p->parts.name, "ev000e") == 0 || strcmp(p->parts.name, "ev001e") == 0) {
@@ -926,15 +926,15 @@ void Event::ExeBeginEvt(Event* event, u32)
     STA_OFF(STATUS_FLAG_67);
     CamCtrl.clearAttachCamera();
     ExeFunc((EvtFuncType)0, 0);
-    if (pG->field_0x7eea == 0) {
-        EvtMgr.SetBin("em/pl00/pl000a.bin", DataAdr(pG->field_0x58, 4), 0, 2);
-        EvtMgr.SetBin("em/pl00/pl000a.tpl", DataAdr(pG->field_0x58, 5), 0, 2);
-        EvtMgr.SetBin("em/pl00/pl000d.bin", DataAdr(pG->field_0x58, 9), 0, 2);
-        EvtMgr.SetBin("em/pl00/pl000b.tpl", DataAdr(pG->field_0x58, 7), 0, 2);
-        EvtMgr.SetBin("em/pl00/pl000e.bin", DataAdr(pG->field_0x58, 10), 0, 2);
-        EvtMgr.SetBin("em/pl00/pl000l.bin", DataAdr(pG->field_0x58, 16), 0, 2);
-        EvtMgr.SetBin("etc/core/dummy.bin", DataAdr(pG->field_0x50, 8), 0, 2);
-        EvtMgr.SetBin("etc/core/dummy.tpl", DataAdr(pG->field_0x50, 9), 0, 2);
+    if (pG->pl_type == 0) {
+        EvtMgr.SetBin("em/pl00/pl000a.bin", DataAdr(pG->pl_data, 4), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000a.tpl", DataAdr(pG->pl_data, 5), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000d.bin", DataAdr(pG->pl_data, 9), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000b.tpl", DataAdr(pG->pl_data, 7), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000e.bin", DataAdr(pG->pl_data, 10), 0, 2);
+        EvtMgr.SetBin("em/pl00/pl000l.bin", DataAdr(pG->pl_data, 16), 0, 2);
+        EvtMgr.SetBin("etc/core/dummy.bin", DataAdr(pG->core_data, 8), 0, 2);
+        EvtMgr.SetBin("etc/core/dummy.tpl", DataAdr(pG->core_data, 9), 0, 2);
     }
     cMes.DeleteAll();
     SYS_ON(SYSTEM_FLAG_15);

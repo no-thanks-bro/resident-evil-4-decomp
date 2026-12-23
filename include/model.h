@@ -259,14 +259,14 @@ struct PARTS_FALL {
 class cParts : public cCoord {
 public:
     cParts* next_parts;              /* 0x110 */
-    u32 field_0x114;                 /* 0x114 */
+    u32 flag;                        /* 0x114: PARTS_..., IK_... */
     u8 field_0x118[0x8];             /* 0x118 */
-    Mtx field_0x120;                 /* 0x120 */
+    Mtx offset_mat;                  /* 0x120: from the model at rest to the part */
     u8 field_0x160[0x10];            /* 0x160 */
     Mtx old_mtx;                     /* 0x170: the pose before the motion */
     union {
         struct {
-            Vec field_0x1b0;         /* 0x1B0 */
+            Vec add_ang;             /* 0x1B0: turned on top of the motion: a look, a bend */
             u8 field_0x1c0[0x20];    /* 0x1C0 */
             Vec field_0x1e0;         /* 0x1E0 */
             u8 field_0x1f0[0x20];    /* 0x1F0 */

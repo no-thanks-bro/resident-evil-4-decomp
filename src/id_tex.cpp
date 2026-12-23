@@ -85,23 +85,23 @@ int IdTexSet(u8 id, u32 no, ID_UNIT* unit)
 
     g_pIdTexSys->GetTexObj(id, no, &tex);
     if ((*tex)->field_0x24) {
-        PS2TEX::BuildTex(*tex, &unit->field_0x180, 1);
+        PS2TEX::BuildTex(*tex, &unit->otw, 1);
     } else {
-        PS2TEX::DivBuild(*tex, &unit->field_0x180, 1, 0xFFFF);
+        PS2TEX::DivBuild(*tex, &unit->otw, 1, 0xFFFF);
     }
     u32 nop = 0;
     u64 zero = 0;
-    AppendQuad(&unit->field_0x180, DMA_CNT(9), VIF_FLUSH, VIF_DIRECT(5));
-    AppendQuad(&unit->field_0x180, SCE_GIF_SET_TAG(4, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&unit->otw, DMA_CNT(9), VIF_FLUSH, VIF_DIRECT(5));
+    AppendQuad(&unit->otw, SCE_GIF_SET_TAG(4, 1, 0, 0, 0, 1), 0xE);
     u16 fbw = 8;
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_FRAME(0x70, fbw, 0, 0xFF000000), SCE_GS_FRAME_1);
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 1), SCE_GS_ZBUF_1);
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_1);
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
-    AppendQuad(&unit->field_0x180, nop, nop, VIF_FLUSHA, VIF_DIRECT(3));
-    AppendQuad(&unit->field_0x180, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
-    AppendQuad(&unit->field_0x180, zero, SCE_GS_TEXFLUSH);
-    AppendQuad(&unit->field_0x180, (*tex)->tex0, SCE_GS_TEX0_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_FRAME(0x70, fbw, 0, 0xFF000000), SCE_GS_FRAME_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 1), SCE_GS_ZBUF_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
+    AppendQuad(&unit->otw, nop, nop, VIF_FLUSHA, VIF_DIRECT(3));
+    AppendQuad(&unit->otw, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&unit->otw, zero, SCE_GS_TEXFLUSH);
+    AppendQuad(&unit->otw, (*tex)->tex0, SCE_GS_TEX0_1);
     return (*tex)->field_0x06;
 }
 
@@ -229,23 +229,23 @@ int IdTexSetShimmer(u8 id, u32 no, ID_UNIT* unit, int (*vtx)[4], tagVec* st)
 
     if (vtx && st) {
         g_pIdTexSys->GetTexObj(id, no, &tex);
-        PS2TEX::BuildTex(*tex, &unit->field_0x180, 1);
-        tex0 = create_screen_tex(&unit->field_0x180, *tex, vtx, st);
+        PS2TEX::BuildTex(*tex, &unit->otw, 1);
+        tex0 = create_screen_tex(&unit->otw, *tex, vtx, st);
     } else {
-        tex0 = create_screen_tex(&unit->field_0x180, NULL, NULL, NULL);
+        tex0 = create_screen_tex(&unit->otw, NULL, NULL, NULL);
     }
     u32 nop = 0;
     u64 zero = 0;
-    AppendQuad(&unit->field_0x180, DMA_CNT(9), VIF_FLUSH, VIF_DIRECT(5));
-    AppendQuad(&unit->field_0x180, SCE_GIF_SET_TAG(4, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&unit->otw, DMA_CNT(9), VIF_FLUSH, VIF_DIRECT(5));
+    AppendQuad(&unit->otw, SCE_GIF_SET_TAG(4, 1, 0, 0, 0, 1), 0xE);
     u16 fbw = 8;
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_FRAME(0x70, fbw, 0, 0xFF000000), SCE_GS_FRAME_1);
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 1), SCE_GS_ZBUF_1);
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_1);
-    AppendQuad(&unit->field_0x180, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
-    AppendQuad(&unit->field_0x180, nop, nop, VIF_FLUSHA, VIF_DIRECT(3));
-    AppendQuad(&unit->field_0x180, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
-    AppendQuad(&unit->field_0x180, zero, SCE_GS_TEXFLUSH);
-    AppendQuad(&unit->field_0x180, tex0, SCE_GS_TEX0_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_FRAME(0x70, fbw, 0, 0xFF000000), SCE_GS_FRAME_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 1), SCE_GS_ZBUF_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_1);
+    AppendQuad(&unit->otw, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
+    AppendQuad(&unit->otw, nop, nop, VIF_FLUSHA, VIF_DIRECT(3));
+    AppendQuad(&unit->otw, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&unit->otw, zero, SCE_GS_TEXFLUSH);
+    AppendQuad(&unit->otw, tex0, SCE_GS_TEX0_1);
     return 0;
 }

@@ -69,7 +69,7 @@ void EspCommonTrans(cEsp* esp)
         esp->mat[3][0] += esp->pos.x;
         esp->mat[3][1] += esp->pos.y;
         esp->mat[3][2] += esp->pos.z;
-        esp->field_0x13 = ESP_POS_SCREEN;
+        esp->pos_type = ESP_POS_SCREEN;
     } else {
         CameraCurrentProjection();
         if (!(esp->flag & 1) && !(esp->flag & 0x80000)) {
@@ -88,7 +88,7 @@ void EspCommonTrans(cEsp* esp)
             esp->mat[3][0] += pos.x;
             esp->mat[3][1] += pos.y;
             esp->mat[3][2] += pos.z;
-            esp->field_0x13 = ESP_POS_2D;
+            esp->pos_type = ESP_POS_2D;
         } else {
             FlipPicture(esp, esp->flag);
             low_RotMatrix(m, esp->ang);
@@ -104,7 +104,7 @@ void EspCommonTrans(cEsp* esp)
             esp->mat[3][2] += esp->pos.z;
             PSMTXConcat(esp->parent->mat, esp->mat, esp->mat);
             PSMTXConcat(pG->camera.view, esp->mat, esp->mat);
-            esp->field_0x13 = ESP_POS_3D;
+            esp->pos_type = ESP_POS_3D;
         }
     }
     if (esp->flag2 & 0x10) {

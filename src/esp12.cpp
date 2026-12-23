@@ -31,7 +31,7 @@ void cEsp12::move()
         Vec world;
         u32 i;
 
-        field_0xd8 = 1.0e8f;
+        radius = 1.0e8f;
         if (parent == pEffParentWorld) {
             world = pos;
         } else {
@@ -143,7 +143,7 @@ int cEsp12::SetFreeWork(cEspSeqTbl* tbl, u32*)
     if (!Esp3f_Alloc(sizeof(Vec), wk->num, &wk->line, &core)) {
         return 0;
     }
-    field_0xd8 = 1.0e8f;
+    radius = 1.0e8f;
     flag2 |= 2;
     if (parent == pEffParentWorld) {
         world = pos;

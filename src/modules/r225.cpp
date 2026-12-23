@@ -247,7 +247,7 @@ static void turnWheel()
                 seq = DataAdr(pG->room_data, 50);
                 break;
             }
-            float rate = pPL->motion.field_0xd4 / pPL->motion.field_0xdc;
+            float rate = pPL->motion.seq_frame / pPL->motion.seq_max_frame;
             u32 frame_max = *pl_seq;
             u32 frame = (u32)(frame_max * rate) + 1;
             if (frame >= frame_max) {

@@ -87,7 +87,7 @@ void SubScreenAramRead(u8 wait)
 
     wk->field_0x234 = 0;
     data_read_cancel = 0;
-    id = DvdRead(ss_cmmn_dat[pSys->field_0x08], SS_DATA_ADR, 0, 0, 0, sync, SOURCE_FILE, 0xE8);
+    id = DvdRead(ss_cmmn_dat[pSys->language], SS_DATA_ADR, 0, 0, 0, sync, SOURCE_FILE, 0xE8);
     wk->field_0x240 = wk->field_0x234;
     while (Dvd.ReadCheck(id, &mram_size, &aram_size, NULL) != 1) {
         TaskSleep(1);
@@ -100,14 +100,14 @@ void SubScreenAramRead(u8 wait)
     }
     wk->field_0x234 += (mram_size + 0x1F) & ~0x1F;
 
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case 0:
     case 1:
-        id = DvdRead(ss_pzzl_dat[pSys->field_0x08], wk->field_0x234 + SS_DATA_ADR, 0, 0, 0, sync,
+        id = DvdRead(ss_pzzl_dat[pSys->language], wk->field_0x234 + SS_DATA_ADR, 0, 0, 0, sync,
             SOURCE_FILE, 0x116);
         break;
     default:
-        id = DvdRead(omk_pzzl_dat[pSys->field_0x08], wk->field_0x234 + SS_DATA_ADR, 0, 0, 0, sync,
+        id = DvdRead(omk_pzzl_dat[pSys->language], wk->field_0x234 + SS_DATA_ADR, 0, 0, 0, sync,
             SOURCE_FILE, 0x119);
         break;
     }
@@ -180,7 +180,7 @@ void SubScreenGameInit()
     SUB_SCREEN* wk = &SubScreenWk;
 
     strcpy(wk->path, "SS/___/");
-    sscrnSetLanguage(wk, pSys->field_0x08);
+    sscrnSetLanguage(wk, pSys->language);
     wk->field_0x248 = 0;
     SubScreenAramRead(0);
     SubScreenDllRead();
@@ -213,7 +213,7 @@ void SubScreenRoomInit()
         wk->field_0x32e = 3;
     }
     wk->field_0x32f = wk->field_0x32e;
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         wk->field_0x32f = 0;
         wk->field_0x32e = 0;
     }
@@ -423,9 +423,9 @@ void SubScreenExec()
                 IdSys.kill(0xFF, (ID_CLASS)0x2C);
             }
             wep_no = WeaponId2WeaponNo(ItemMgr.weapon_id);
-            pG->field_0x7ee2 = wep_no;
+            pG->wep_no = wep_no;
             wep_type = WeaponId2WeaponType(ItemMgr.weapon_id);
-            pG->field_0x7ee3 = wep_type;
+            pG->wep_type = wep_type;
             if (STA_CK(STATUS_FLAG_19)) {
                 CamCtrl.saveScopeParam();
                 CamCtrl.endScope();
@@ -451,7 +451,7 @@ void SubScreenExec()
             }
             wk->field_0x227 = 0;
             if (itemType(ItemMgr.weapon_id) == 3) {
-                if (pG->field_0x7eea != 1) {
+                if (pG->pl_type != 1) {
                     wk->field_0x227 = 1;
                 }
             }
@@ -677,14 +677,14 @@ void SubScreenExit()
             int id;
 
             SubScreenExitCore(wk);
-            switch (pG->field_0x7eea) {
+            switch (pG->pl_type) {
             case 0:
             case 1:
-                id = DvdRead(ss_pzzl_dat[pSys->field_0x08], wk->field_0x244 + SS_DATA_ADR, 0, 0, 0, 1,
+                id = DvdRead(ss_pzzl_dat[pSys->language], wk->field_0x244 + SS_DATA_ADR, 0, 0, 0, 1,
                     SOURCE_FILE, 0x585);
                 break;
             default:
-                id = DvdRead(omk_pzzl_dat[pSys->field_0x08], wk->field_0x244 + SS_DATA_ADR, 0, 0, 0, 1,
+                id = DvdRead(omk_pzzl_dat[pSys->language], wk->field_0x244 + SS_DATA_ADR, 0, 0, 0, 1,
                     SOURCE_FILE, 0x589);
                 break;
             }
@@ -703,13 +703,13 @@ void SubScreenExit()
             PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)13, (MPGSETTING)2);
             STA_OFF(STATUS_FLAG_09);
             int ashley = 1; /* FAKE: a variable, the number is loaded before pG */
-            if (pG->field_0x7eea != ashley) {
+            if (pG->pl_type != ashley) {
                 bool change = false;
 
-                if (pG->field_0x7ee2 != wep_no || pG->field_0x7ee3 != wep_type || pG->field_0x7ee4 != wep_level) {
+                if (pG->wep_no != wep_no || pG->wep_type != wep_type || pG->field_0x7ee4 != wep_level) {
                     change = true;
                 }
-                if (pG->field_0x7ee2 == 0x30 && ItemMgr.num(0x11) == 0) {
+                if (pG->wep_no == 0x30 && ItemMgr.num(0x11) == 0) {
                     change = true;
                 }
                 if (change) {
@@ -737,7 +737,7 @@ void SubScreenExit()
 
             bool costume = false;
 
-            if (pG->field_0x7eea == 0) {
+            if (pG->pl_type == 0) {
                 if (ItemMgr.num(0xFE)) {
                     if (wk->field_0x228 == 0) {
                         costume = true;
@@ -771,8 +771,8 @@ void SubScreenExit()
                 STA_ON(STATUS_FLAG_23);
             }
             for (u32 i = 0; i < 10; i++) {
-                if (pPL->field_0x958->field_0x34) {
-                    pPL->field_0x958->field_0x34->move();
+                if (pPL->wep->obj) {
+                    pPL->wep->obj->move();
                 }
             }
             IdSys.dispSw((ID_CLASS)0x21, true);

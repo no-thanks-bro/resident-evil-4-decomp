@@ -96,7 +96,7 @@ CameraAttachedToMotion::~CameraAttachedToMotion()
 
 void CameraAttachedToMotion::move()
 {
-    ATTACH_CAMERA* cam = model->motion.field_0xe4;
+    ATTACH_CAMERA* cam = model->motion.attach_camera;
 
     if (cam) {
         if (cam->track[0] != 0xFF) {
@@ -249,15 +249,15 @@ CameraScope::CameraScope(tagVec* p, tagVec* t)
     }
     PSVECScale(&dir, &dir, 300000.0f);
     PSMTXMultVecSR(inv, &dir, &dir);
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     case 0x9:
     case 0xA:
     case 0x28:
-        if (pG->field_0x7ee3 == 0) {
+        if (pG->wep_type == 0) {
             type = 0;
-        } else if (pG->field_0x7ee3 == 1) {
+        } else if (pG->wep_type == 1) {
             type = 1;
-        } else if (pG->field_0x7ee3 == 2) {
+        } else if (pG->wep_type == 2) {
             type = 2;
         }
         break;
@@ -406,16 +406,16 @@ void IdScope::init(void* p)
 {
     s8 type = *(s8*)p;
 
-    IdTexDataLoad(DataAdr(pG->field_0x4c, 4), (TEX_OWNER)11);
+    IdTexDataLoad(DataAdr(pG->wep_data, 4), (TEX_OWNER)11);
     switch (type) {
     case 0:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x4c, 5), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 5), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
         break;
     case 1:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x4c, 6), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 6), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
         break;
     case 2:
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x4c, 7), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->wep_data, 7), 0xFF, (ID_CLASS)ID_SCOPE, 13, 6, 0);
         break;
     }
     on = 1;
@@ -603,21 +603,21 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
     IdTexRelease((TEX_OWNER)4);
     IdTexDataLoad(tex, (TEX_OWNER)4);
     IdSys.set((_ID_FILE_HEADER*)file, 0xFF, (ID_CLASS)ID_BINOCULAR, 13, 5, 0);
-    field_0x10 = IdSys.unitPtr(1, (ID_CLASS)ID_BINOCULAR)->field_0xc0;
-    field_0x30 = IdSys.unitPtr(2, (ID_CLASS)ID_BINOCULAR)->field_0xc0;
-    field_0x20 = IdSys.unitPtr(3, (ID_CLASS)ID_BINOCULAR)->field_0xc0;
+    field_0x10 = IdSys.unitPtr(1, (ID_CLASS)ID_BINOCULAR)->pos;
+    field_0x30 = IdSys.unitPtr(2, (ID_CLASS)ID_BINOCULAR)->pos;
+    field_0x20 = IdSys.unitPtr(3, (ID_CLASS)ID_BINOCULAR)->pos;
     if (STA_CK(STATUS_FLAG_13)) {
-        IdSys.unitPtr(0x30, (ID_CLASS)ID_BINOCULAR)->field_0x00 &= ~8;
-        IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->field_0x00 &= ~8;
+        IdSys.unitPtr(0x30, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
+        IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
         setLanguageAnm(IdSys.unitPtr(0xD, (ID_CLASS)ID_BINOCULAR));
     }
     fovy = ((CameraBinocular*)p)->fovy;
     ID_UNIT* unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
-    field_0x50 = unit->field_0xc0;
-    field_0x60 = unit->field_0x124;
-    field_0x64 = unit->field_0x120;
+    field_0x50 = unit->pos;
+    field_0x60 = unit->height;
+    field_0x64 = unit->width;
 }
 
 /* A letter of the compass that is on the picture now */
@@ -626,10 +626,10 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
         f32 place = at;                                                                         \
         if (left <= place && place <= right) {                                                  \
             unit = IdSys.unitPtr(num + 1, (ID_CLASS)ID_BINOCULAR);                              \
-            unit->field_0x00 |= 8;                                                              \
-            unit->field_0xb3 |= 2;                                                              \
-            unit->field_0xa2 = letter;                                                          \
-            unit->field_0xc0.x = (place - left) * (field_0x20.x - field_0x10.x) + field_0x10.x; \
+            unit->be_flag |= 8;                                                              \
+            unit->anm_flag |= 2;                                                              \
+            unit->ptn_no = letter;                                                          \
+            unit->pos.x = (place - left) * (field_0x20.x - field_0x10.x) + field_0x10.x; \
             num++;                                                                              \
         }                                                                                       \
     }
@@ -668,17 +668,17 @@ void IdBinocular::move(void* p)
     while (num < 3) {
         num++;
         unit = IdSys.unitPtr(num, (ID_CLASS)ID_BINOCULAR);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
         unit = IdSys.unitPtr(0x36, (ID_CLASS)ID_BINOCULAR);
-        s16 x = (unit->field_0xc0.x + 320.0f) * 0.8f;
-        s16 y = (240.0f - unit->field_0xc0.y) * 0.8f;
+        s16 x = (unit->pos.x + 320.0f) * 0.8f;
+        s16 y = (240.0f - unit->pos.y) * 0.8f;
         cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)1);
         Message* mes = cMes.getMes(1);
         y -= mes->getHeight() / 2;
         cMes.MesSet(1, x, y, 0x200A1, 1, 0, 4);
-        f32 rate = IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->field_0x144 / 255.0f;
+        f32 rate = IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->a / 255.0f;
         cMes.mes[1].color = fadeColor(mes->color, rate);
     }
     f32 power[2] = { 1.0f, 16.0f };
@@ -692,31 +692,31 @@ void IdBinocular::move(void* p)
     }
     for (i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 0x20, (ID_CLASS)ID_BINOCULAR);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = digit[i];
+        unit->anm_flag |= 2;
+        unit->ptn_no = digit[i];
     }
     gauge_rate = 1.0f - ((f32)now - power[0]) / (power[1] - power[0]);
     unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
     unit->field_0x178 = gauge_rate;
     unit->field_0x17c = 1.0f;
-    unit->field_0xc0 = field_0x50;
-    unit->field_0xc0.y -= field_0x60 * gauge_rate * gauge_move;
-    unit->field_0x124 = (1.0f - gauge_rate) * field_0x60 * gauge_size;
-    f32 top = (field_0x60 * 0.5f * 0.5f + unit->field_0xc0.y) * 2.0f;
+    unit->pos = field_0x50;
+    unit->pos.y -= field_0x60 * gauge_rate * gauge_move;
+    unit->height = (1.0f - gauge_rate) * field_0x60 * gauge_size;
+    f32 top = (field_0x60 * 0.5f * 0.5f + unit->pos.y) * 2.0f;
     for (i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 5, (ID_CLASS)ID_BINOCULAR);
         if (top < unit->field_0xd0.y) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         }
     }
-    IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->field_0x00 &= ~8;
-    IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->field_0x00 &= ~8;
+    IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
+    IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
     if (cam->fovy > fovy) {
-        IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->field_0x00 |= 8;
+        IdSys.unitPtr(0x1D, (ID_CLASS)ID_BINOCULAR)->be_flag |= 8;
     } else if (cam->fovy < fovy) {
-        IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->field_0x00 |= 8;
+        IdSys.unitPtr(0x1C, (ID_CLASS)ID_BINOCULAR)->be_flag |= 8;
     }
     fovy = cam->fovy;
 }
@@ -725,9 +725,9 @@ void IdBinocular::quit(void*)
 {
     ID_UNIT* unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
 
-    unit->field_0xc0 = field_0x50;
-    unit->field_0x124 = field_0x60;
-    unit->field_0x120 = field_0x64;
+    unit->pos = field_0x50;
+    unit->height = field_0x60;
+    unit->width = field_0x64;
     IdSys.kill(0xFF, (ID_CLASS)ID_BINOCULAR);
     SPF_OFF((STOP_FLAG)0x17);
     Cckpt.roomInit();
@@ -894,7 +894,7 @@ CameraBattery::CameraBattery(Mtx m, int point, bool disp)
     on = disp;
     move();
     if (on) {
-        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x50, 41), 0xFF, (ID_CLASS)ID_BATTERY, 13, 5, 0);
+        IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->core_data, 41), 0xFF, (ID_CLASS)ID_BATTERY, 13, 5, 0);
     }
 }
 

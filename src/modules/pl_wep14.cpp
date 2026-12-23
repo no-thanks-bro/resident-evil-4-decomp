@@ -55,7 +55,7 @@ inline float getPitch(Vec* from, Vec* to)
 
 inline bool Mine_noScope()
 {
-    return (pG->field_0x7ee3 & 1) == 0;
+    return (pG->wep_type & 1) == 0;
 }
 
 void Wep14_init(cPlayer* pl)
@@ -63,7 +63,7 @@ void Wep14_init(cPlayer* pl)
     cObjWep* obj = Mine_create(pl);
 
     if (IsValidAdr(obj)) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->setMotion(pl);
         EspDataLoad(WepData(6), 0x4B, ESP_DATALOAD_FLG_1);
         obj->setHand();
@@ -73,7 +73,7 @@ void Wep14_init(cPlayer* pl)
 void Wep14_move(cPlayer* pl)
 {
     Mine_tbl[pl->r_no[2]](pl);
-    pl->field_0x958->lockMove();
+    pl->wep->lockMove();
 }
 
 /* Takes the weapon up. */
@@ -86,20 +86,20 @@ static void Mine_ready(cPlayer* pl)
     STA_ON(STATUS_FLAG_52);
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 0, 0, 0);
-            pl->field_0x958->field_0x34->setMode(4);
+            pl->wep->obj->setMode(4);
         }
         wep14changeRightHand(pl, WepData(9));
     }
-    if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
+    if (pl->keyReload() && pl->wep->obj->reloadable()) {
         wep14changeRightHand(pl, WepData(9));
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
-    } else if (pl->field_0x62c != NULL) {
-        CamCtrlShoulderSetAim(pl->field_0x62c->pos);
+        pl->work0 = 1;
+    } else if (pl->lock_em != NULL) {
+        CamCtrlShoulderSetAim(pl->lock_em->pos);
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
@@ -112,22 +112,22 @@ static void Mine_ready(cPlayer* pl)
 
 static void Mine_ready00(cPlayer* pl)
 {
-    pl->field_0x4d4 = 0;
-    pl->field_0x958->field_0x2c = 0.0f;
+    pl->work1 = 0;
+    pl->wep->aim_y = 0.0f;
 
     float pitch = CamCtrl.getCameraPitch();
     if (pitch > 0.0f) {
         pitch += pitch;
     }
-    pl->field_0x958->field_0x28 = pitch;
+    pl->wep->aim_x = pitch;
     pitch *= 2.0f / PI;
     m3r.init(pitch);
     m3r.setKeep(0.0f);
-    pl->field_0x4f0 = 0.0f;
-    pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
+    pl->work_f = 0.0f;
+    pl->wep->turn = CamCtrl.getCameraDirection();
     wep14changeRightHand(pl, WepData(10));
     pl->neck->init(0, 0, 0);
-    pl->field_0x958->lockInit();
+    pl->wep->lockInit();
 
     /* without the scope the motion before is not left at once */
     u16 flag = 4;
@@ -140,16 +140,16 @@ static void Mine_ready00(cPlayer* pl)
     m3r.init(0.0f);
     m3r.setKeep(0.0f);
     Mine_work = 0;
-    pl->field_0x958->field_0x34->setMode(1);
+    pl->wep->obj->setMode(1);
     pl->r_no[3] = 1;
 }
 
 static void Mine_ready01(cPlayer* pl)
 {
-    if (pl->motion.field_0xd4 < 4.0f) {
-        float turn = pl->field_0x958->field_0x30 / (4.0f - pl->motion.field_0xd4);
+    if (pl->motion.seq_frame < 4.0f) {
+        float turn = pl->wep->turn / (4.0f - pl->motion.seq_frame);
         pl->ang.y += turn;
-        pl->field_0x958->field_0x30 -= turn;
+        pl->wep->turn -= turn;
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -209,7 +209,7 @@ static void Mine_set(cPlayer* pl)
         pl->setLaserSight(false, false, false);
     }
     if (!joyKamae()) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 6, 3, 0);
@@ -217,33 +217,33 @@ static void Mine_set(cPlayer* pl)
         return;
     }
     if (joyFireTrg()) {
-        if (pl->field_0x958->field_0x34->bulletNum()) {
+        if (pl->wep->obj->bulletNum()) {
             pl->setRno(0, 6, 2, 0);
             return;
         }
-        if (pl->field_0x958->field_0x34->reloadable()) {
-            pl->field_0x958->field_0x26 |= 1;
+        if (pl->wep->obj->reloadable()) {
+            pl->wep->field_0x26 |= 1;
             pl->setRno(0, 6, 4, 0);
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
             return;
         }
         SndCall(2, 3, &pl->getPartsPtr(4)->world, 0, 0, NULL);
-    } else if (joyFireOn() && pl->field_0x958->field_0x34->bulletNum()) {
+    } else if (joyFireOn() && pl->wep->obj->bulletNum()) {
         pl->setRno(0, 6, 2, 0);
         return;
     }
-    if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
+    if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     }
 }
 
 static void Mine_set00(cPlayer* pl)
 {
-    if (pG->field_0x7ee3 & 1) {
+    if (pG->wep_type & 1) {
         CamCtrl.startScope(NULL, NULL);
         CameraMove();
-        pl->field_0x524 |= 0x10;
+        pl->pl_flag |= 0x10;
     }
     mot3.set(pl, WepData(19), WepData(23), WepData(25), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
@@ -294,16 +294,16 @@ static void Mine_fire(cPlayer* pl)
 
 static void Mine_fire00(cPlayer* pl)
 {
-    pl->field_0x958->field_0x34->trigger();
+    pl->wep->obj->trigger();
     mot3.set(pl, WepData(20), WepData(24), WepData(26), 0, 0, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     pl->motionMove();
-    pl->field_0x958->field_0x34->setMode(3);
+    pl->wep->obj->setMode(3);
 
     float ratio = m3r.now;
-    PlWepLockRand(pl, 2, ratio, pl->field_0x4f0);
+    PlWepLockRand(pl, 2, ratio, pl->work_f);
     m3r.set(ratio);
-    Flg_off(&pl->field_0x524, 0x1a);
+    Flg_off(&pl->pl_flag, 0x1a);
     pl->r_no[3] = 1;
 }
 
@@ -312,15 +312,15 @@ static void Mine_fire01(cPlayer* pl)
 {
     if (MotionCheckCrossFrame(&pl->motion, 23.0f)) {
         SndCall(2, 4, &pl->getPartsPtr(4)->world, 0, 0, NULL);
-        pl->field_0x524 |= 0x20;
+        pl->pl_flag |= 0x20;
         pl->setLeftHand(5);
     }
     if (MotionCheckCrossFrame(&pl->motion, 30.0f)) {
-        Flg_off(&pl->field_0x524, 0x1a);
+        Flg_off(&pl->pl_flag, 0x1a);
         pl->setLeftHand(4);
     }
     pl->motionMove();
-    if (pl->motion.field_0xd4 >= pl->motion.field_0xdc - 1 || (pl->motion.field_0xd4 >= 31.0f && !joyKamae())) {
+    if (pl->motion.seq_frame >= pl->motion.seq_max_frame - 1 || (pl->motion.seq_frame >= 31.0f && !joyKamae())) {
         pl->setRno(0, 6, 1, 0);
     }
 }
@@ -328,22 +328,22 @@ static void Mine_fire01(cPlayer* pl)
 /* Takes the weapon down. */
 static void Mine_down(cPlayer* pl)
 {
-    if (pG->field_0x7ee3 & 1) {
+    if (pG->wep_type & 1) {
         CamCtrl.endScope();
         CameraMove();
-        Flg_off(&pl->field_0x524, 0x1b);
+        Flg_off(&pl->pl_flag, 0x1b);
     }
     if (dmMotCk()) {
         pl->cModel::motionSet(WepData(21), 7, 0, 1, 0);
         pl->setRno(0, 0, 2, 0);
     } else {
         pl->setRno(0, 0, 0, 1);
-        pl->field_0x621 = 15;
-        pl->field_0x620 = 0;
+        pl->mot_hokan = 15;
+        pl->mot_frame = 0;
     }
     pl->motionMove();
-    pl->field_0x958->field_0x34->setMode(4);
-    pl->field_0x958->field_0x34->atari_info.offOba();
+    pl->wep->obj->setMode(4);
+    pl->wep->obj->atari_info.offOba();
     wep14changeRightHand(pl, WepData(9));
     pl->ang.y -= pl->waist->set(0.0f, 0.4f);
 }
@@ -354,10 +354,10 @@ static void Mine_reload(cPlayer* pl)
     case 0: {
         u32 data;
 
-        if (pG->field_0x7ee3 & 1) {
+        if (pG->wep_type & 1) {
             pl->endCamera();
         }
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             data = WepData(22);
             break;
@@ -368,17 +368,17 @@ static void Mine_reload(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         wep14changeRightHand(pl, WepData(10));
         pl->r_no[3] = 1;
-        pl->field_0x958->field_0x34->setMode(5);
+        pl->wep->obj->setMode(5);
     }
     case 1:
         if (pl->motionMove()) {
-            if (pG->field_0x7ee3 & 1) {
+            if (pG->wep_type & 1) {
                 CamCtrl.startScope(NULL, NULL);
                 CameraMove();
-                pl->field_0x524 |= 0x10;
+                pl->pl_flag |= 0x10;
             }
             pl->setRno(0, 6, 1, 0);
-        } else if (PlReloadEndTbl[pG->field_0x7ee2][pG->field_0x7eec] <= pl->motion.field_0xd4 && !joyKamae()) {
+        } else if (PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.seq_frame && !joyKamae()) {
             pl->setRno(0, 6, 3, 0);
         }
         break;

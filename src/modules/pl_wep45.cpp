@@ -26,7 +26,7 @@ void Wep45_init(cPlayer* pl)
     cObjWep* obj = HandGre_create(pl);
 
     if (IsValidAdr(obj)) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->setMotion(pl);
         EspDataLoad(WepData(4), 0x50, ESP_DATALOAD_FLG_1);
     }
@@ -40,7 +40,7 @@ static cObjWep* HandGre_create(cPlayer* pl)
     Vec pos;
     Vec ang;
 
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     case 0x13:
     default:
         obj_type = 1;
@@ -61,12 +61,12 @@ static cObjWep* HandGre_create(cPlayer* pl)
         obj_type = 10;
         break;
     }
-    pl->field_0x958->field_0x34 = NULL;
-    pl->field_0x958->field_0x38 = NULL;
+    pl->wep->obj = NULL;
+    pl->wep->obj2 = NULL;
 
     obj = (cObjWep*)ObjMgr.createBack(0x3C);
     obj->init(pl);
-    pl->field_0x958->field_0x34 = obj;
+    pl->wep->obj = obj;
     pos.x = -120.0f;
     pos.y = -80.0f;
     pos.z = -130.0f;
@@ -74,7 +74,7 @@ static cObjWep* HandGre_create(cPlayer* pl)
     ang.y = RAD(70.0f);
     ang.z = RAD(20.0f);
     obj->parentSet(pl, 17, &pos, &ang);
-    if (pG->field_0x7ee2 == 0x19 || pG->field_0x7ee2 == 0x1F || pG->field_0x7ee2 == 0x20) {
+    if (pG->wep_no == 0x19 || pG->wep_no == 0x1F || pG->wep_no == 0x20) {
         obj->parts->sca.x = 0.5f;
         obj->parts->sca.y = 0.5f;
         obj->parts->sca.z = 0.5f;
@@ -92,16 +92,16 @@ static cObjWep* HandGre_create(cPlayer* pl)
     ang.y = 0.0f;
     ang.z = 0.0f;
     obj->parentSet(pl, 10, &pos, &ang);
-    if (pG->field_0x7ee2 == 0x19 || pG->field_0x7ee2 == 0x1F || pG->field_0x7ee2 == 0x20) {
+    if (pG->wep_no == 0x19 || pG->wep_no == 0x1F || pG->wep_no == 0x20) {
         obj->parts->sca.x = 0.5f;
         obj->parts->sca.y = 0.5f;
         obj->parts->sca.z = 0.5f;
     }
-    pl->field_0x958->field_0x38 = obj;
+    pl->wep->obj2 = obj;
     if (ItemMgr.bulletNum() == 0) {
         obj->setDisp(0, false);
     }
-    return pl->field_0x958->field_0x34;
+    return pl->wep->obj;
 }
 
 void ObjHandGre_init(cObj* obj)
@@ -114,7 +114,7 @@ void cObjHandGre::init(const cModel* model)
     u32 data;
     u32 tpl;
 
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     case 0x13:
     default:
         data = WepCommonData(106);
@@ -152,26 +152,26 @@ void cObjHandGre::init(const cModel* model)
 
 void cObjHandGre::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(8);
-    pl->field_0x528[0x01] = 0;
-    pl->field_0x528[0x02] = WepData(9);
-    pl->field_0x528[0x03] = WepData(26);
-    pl->field_0x528[0x04] = WepData(9);
-    pl->field_0x528[0x05] = WepData(9);
-    pl->field_0x528[0x06] = WepData(11);
-    pl->field_0x528[0x07] = WepData(28);
-    pl->field_0x528[0x08] = WepData(10);
-    pl->field_0x528[0x09] = WepData(27);
-    pl->field_0x528[0x0A] = WepData(10);
-    pl->field_0x528[0x0B] = WepData(12);
-    pl->field_0x528[0x0C] = WepData(29);
-    pl->field_0x528[0x0D] = WepData(13);
-    pl->field_0x528[0x0E] = WepData(30);
-    pl->field_0x528[0x0F] = WepData(14);
-    pl->field_0x528[0x10] = WepData(31);
-    pl->field_0x528[0x12] = WepData(11);
-    pl->field_0x528[0x13] = WepData(11);
-    pl->field_0x528[0x3D] = DataAdr(pG->field_0x58, 93);
+    pl->mot_tbl[0x00] = WepData(8);
+    pl->mot_tbl[0x01] = 0;
+    pl->mot_tbl[0x02] = WepData(9);
+    pl->mot_tbl[0x03] = WepData(26);
+    pl->mot_tbl[0x04] = WepData(9);
+    pl->mot_tbl[0x05] = WepData(9);
+    pl->mot_tbl[0x06] = WepData(11);
+    pl->mot_tbl[0x07] = WepData(28);
+    pl->mot_tbl[0x08] = WepData(10);
+    pl->mot_tbl[0x09] = WepData(27);
+    pl->mot_tbl[0x0A] = WepData(10);
+    pl->mot_tbl[0x0B] = WepData(12);
+    pl->mot_tbl[0x0C] = WepData(29);
+    pl->mot_tbl[0x0D] = WepData(13);
+    pl->mot_tbl[0x0E] = WepData(30);
+    pl->mot_tbl[0x0F] = WepData(14);
+    pl->mot_tbl[0x10] = WepData(31);
+    pl->mot_tbl[0x12] = WepData(11);
+    pl->mot_tbl[0x13] = WepData(11);
+    pl->mot_tbl[0x3D] = DataAdr(pG->pl_data, 93);
     setHand();
 }
 
@@ -188,9 +188,9 @@ void cObjHandGre::setHand()
         setDisp(0, false);
     }
     if (num) {
-        pl->field_0x958->field_0x38->setDisp(0, true);
+        pl->wep->obj2->setDisp(0, true);
     } else {
-        pl->field_0x958->field_0x38->setDisp(0, false);
+        pl->wep->obj2->setDisp(0, false);
     }
     if (bulletNum()) {
         hand = WepData(7);

@@ -304,7 +304,7 @@ static void Em32DamageCk(cEm32* em)
         return;
     }
     int near_hit = 0;
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near_hit = 1;
     }
     em->dmg_info.time = 1;
@@ -556,11 +556,11 @@ static void Em32_R0_Init(cEm32* em)
     wk->field_0xb5c = GetCtrlCtrl12();
     em->foot_shadow = &Em32_fs_tbl;
     Em32ClothInit(em);
-    em->getPartsPtr(0x21)->field_0x114 |= 0x1000;
-    em->getPartsPtr(0x27)->field_0x114 |= 0x1000;
-    em->getPartsPtr(0x2D)->field_0x114 |= 0x1000;
-    em->getPartsPtr(0x33)->field_0x114 |= 0x1000;
-    em->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
+    em->getPartsPtr(0x21)->flag |= 0x1000;
+    em->getPartsPtr(0x27)->flag |= 0x1000;
+    em->getPartsPtr(0x2D)->flag |= 0x1000;
+    em->getPartsPtr(0x33)->flag |= 0x1000;
+    em->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 800.0f, 700.0f, 700.0f, 1500.0f, 1, 0x2000, 10);
     em->atari_info.setPriority((cAtariInfo::PRIORITY)1);
@@ -633,7 +633,7 @@ static void Em32_R0_Init(cEm32* em)
     MotionMove(em, NULL);
     Em32_R0_Move(em);
     if (wk->field_0xb3c) {
-        wk->field_0xb3c->field_0xd8 = 1.0f;
+        wk->field_0xb3c->seq_speed = 1.0f;
         MotionSetCore(em, wk->field_0xb3c, EmMotion(em, 173), NULL, 0, 4, 0);
     }
 }
@@ -656,9 +656,9 @@ static void Em32_R1_00(cEm32* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 67), EmMotion(em, 68), 3, 1, 0);
-        wk->yarare[25].field_0x2c |= 1;
-        wk->yarare[26].field_0x2c |= 1;
-        wk->yarare[27].field_0x2c |= 1;
+        wk->yarare[25].flag |= 1;
+        wk->yarare[26].flag |= 1;
+        wk->yarare[27].flag |= 1;
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 5, 0, wk->field_0xbab, em, NULL);
         EffectEspDelete(0, wk->field_0xbaa, em, NULL);
         EffectEspgenDelete(0, wk->field_0xbaa, em);
@@ -711,7 +711,7 @@ static void Em32_R1_01(cEm32* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             wk->field_0xbaf = 2;
         }
         if (wk->field_0xbaf != 2) {
@@ -1153,7 +1153,7 @@ static void Em32_R1_08(cEm32* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 4, 0x54);
             Em32PartsHitCk(em, 4, 0x55);
             Em32PartsHitCk(em, 4, 0x56);
@@ -1462,7 +1462,7 @@ static void Em32_R1_0B(cEm32* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 6, 0x54);
             Em32PartsHitCk(em, 6, 0x55);
             Em32PartsHitCk(em, 6, 0x56);
@@ -1499,7 +1499,7 @@ static void Em32_R1_0B(cEm32* em)
         em->ang.y += wk->field_0x9b8 * (1.0f / 255.0f) * RAD(5.625f);
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         Em32TurnMotionSet(em, wk->field_0xac0, wk->field_0xac4, wk->field_0xac8, wk->field_0xacc, NULL, NULL, wk->field_0xad8);
-        if (MotionMove(em, NULL) || (em->motion.field_0xcc & 4)) {
+        if (MotionMove(em, NULL) || (em->motion.seq_flag & 4)) {
             if (wk->field_0xbad == 0) {
                 GameAddPoint(LVADD_11);
             }
@@ -1571,7 +1571,7 @@ static void Em32_R1_0B(cEm32* em)
             }
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x26, 0, wk->field_0xbab, em, NULL);
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 6, 0x54);
             Em32PartsHitCk(em, 6, 0x55);
             Em32PartsHitCk(em, 6, 0x56);
@@ -1801,7 +1801,7 @@ static void Em32_R1_0E(cEm32* em)
         wk->field_0xc = 0;
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 8) {
+        if (em->motion.seq_flag & 8) {
             ang = Muku(&em->pos, &wk->field_0x800, wk->field_0x30, RAD(5.625f));
             wk->field_0x30 += ang;
             wk->field_0x30 = LIMIT_ANGLE(wk->field_0x30);
@@ -1840,7 +1840,7 @@ static void Em32_R1_0E(cEm32* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 0, 0x12);
             Em32PartsHitCk(em, 0, 0x13);
             Em32PartsHitCk(em, 0, 0x14);
@@ -1907,7 +1907,7 @@ static void Em32_R1_0F(cEm32* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 0, 0x12);
             Em32PartsHitCk(em, 0, 0x13);
             Em32PartsHitCk(em, 0, 0x14);
@@ -1940,7 +1940,7 @@ static void Em32_R1_ck_10(cEm32* em)
     if (!(wk->flag & 0x80000)) {
         return;
     }
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         ang = GetXZAngle(&pPL->pos, &em->pos);
         Muku2(pPL->ang.y, ang, PI);
         pos = em->pos;
@@ -2044,10 +2044,10 @@ static void Em32_R1_11(cEm32* em)
             wk->field_0x8 = 4;
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 7, 0, 0, em, NULL);
         }
-        if (em->motion.field_0xd4 > 10.0f - 0.3f && em->motion.field_0xd4 < 10.0f + 0.3f) {
+        if (em->motion.seq_frame > 10.0f - 0.3f && em->motion.seq_frame < 10.0f + 0.3f) {
             wk->field_0x10 = SndCall(8, 0xE, &em->pos, em->id, 0, em);
         }
-        if (em->motion.field_0xd4 > 30.0f - 0.3f && em->motion.field_0xd4 < 30.0f + 0.3f) {
+        if (em->motion.seq_frame > 30.0f - 0.3f && em->motion.seq_frame < 30.0f + 0.3f) {
             SndCall(8, 0x12, &pPL->pos, em->id, 0, pPL);
         }
         LifeDownSet2(pPL, 20, 0, 1);
@@ -2103,7 +2103,7 @@ static void Em32_R1_11(cEm32* em)
                 break;
             }
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             SndStop(wk->field_0x10, 0);
             SndStop(wk->field_0x14, 0);
         }
@@ -2142,11 +2142,11 @@ static void Em32PlCatch_00(cPlayer* pl)
     case 2:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 138), NULL, 0, 1, 0);
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x29, 0, 0, pl, NULL);
-        pl->field_0x4d0 = 15;
+        pl->work0 = 15;
         pl->r_no[2]++;
     case 3:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             EmCatchMotionMove(pl, 1.0f, 1.0f);
         } else if (MotionMove(pl, NULL)) {
             pl->atari_info.on();
@@ -2159,8 +2159,8 @@ static void Em32PlCatch_00(cPlayer* pl)
         pl->r_no[2]++;
     case 5:
         EmCatchMotionMove(pl, 1.0f, 1.0f);
-        if (pl->motion.field_0xd4 > 40.0f - 0.3f && pl->motion.field_0xd4 < 40.0f + 0.3f) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+        if (pl->motion.seq_frame > 40.0f - 0.3f && pl->motion.seq_frame < 40.0f + 0.3f) {
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
         break;
     }
@@ -2243,7 +2243,7 @@ static void Em32_R1_12(cEm32* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 2, 0x12);
             Em32PartsHitCk(em, 2, 0x13);
             Em32PartsHitCk(em, 2, 0x14);
@@ -2351,30 +2351,30 @@ static void Em32PlAvoid_01(cPlayer* pl)
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         GameAddPoint(LVADD_11);
-        pl->field_0x4d0 = 45;
-        pl->field_0x4d4 = 0;
+        pl->work0 = 45;
+        pl->work1 = 0;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else if (Key.on & 0x1F) {
-            pl->field_0x4d4 = 1;
+            pl->work1 = 1;
         }
-        if (pl->motion.field_0xd4 > 11.0f - 0.3f && pl->motion.field_0xd4 < 11.0f + 0.3f) {
+        if (pl->motion.seq_frame > 11.0f - 0.3f && pl->motion.seq_frame < 11.0f + 0.3f) {
             SndCall(1, 0x4F, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 22.0f - 0.3f && pl->motion.field_0xd4 < 22.0f + 0.3f) {
+        if (pl->motion.seq_frame > 22.0f - 0.3f && pl->motion.seq_frame < 22.0f + 0.3f) {
             SndCall(5, 0x14, &pl->pos, 0, 0, pl);
         }
-        if ((pl->motion.field_0xd4 > 37.0f - 0.3f && pl->motion.field_0xd4 < 37.0f + 0.3f)
-            || (pl->motion.field_0xd4 > 50.0f - 0.3f && pl->motion.field_0xd4 < 50.0f + 0.3f)) {
+        if ((pl->motion.seq_frame > 37.0f - 0.3f && pl->motion.seq_frame < 37.0f + 0.3f)
+            || (pl->motion.seq_frame > 50.0f - 0.3f && pl->motion.seq_frame < 50.0f + 0.3f)) {
             SndCall(5, 2, &pl->pos, 0, 0, pl);
         }
-        if ((pl->motion.field_0xd4 > 38.0f - 0.3f && pl->motion.field_0xd4 < 38.0f + 0.3f)
-            || (pl->motion.field_0xd4 > 51.0f - 0.3f && pl->motion.field_0xd4 < 51.0f + 0.3f)) {
+        if ((pl->motion.seq_frame > 38.0f - 0.3f && pl->motion.seq_frame < 38.0f + 0.3f)
+            || (pl->motion.seq_frame > 51.0f - 0.3f && pl->motion.seq_frame < 51.0f + 0.3f)) {
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
-        if (MotionMove(pl, NULL) || pl->field_0x4d4) {
+        if (MotionMove(pl, NULL) || pl->work1) {
             EndPlDamage();
         }
         break;
@@ -2430,24 +2430,24 @@ static void Em32PlAvoid_02(cPlayer* pl)
         GameAddPoint(LVADD_11);
         SndCall(1, 0x48, &pl->pos, 0, 0, pl);
         SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
-        pl->field_0x4d0 = 50;
-        pl->field_0x4d4 = 15;
+        pl->work0 = 50;
+        pl->work1 = 15;
         pl->r_no[2]++;
     case 1:
         Em32AvoidCamera((cEm32*)pl->catch_em);
-        if (pl->motion.field_0xd4 > 12.0f - 0.3f && pl->motion.field_0xd4 < 12.0f + 0.3f) {
+        if (pl->motion.seq_frame > 12.0f - 0.3f && pl->motion.seq_frame < 12.0f + 0.3f) {
             EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
-        if (pl->field_0x4d4) {
+        if (pl->work1) {
             pl->ang.y += Muku(&pl->pos, &pl->catch_em->pos, pl->ang.y, RAD(22.5f));
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
         if (MotionMove(pl, NULL)) {
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else {
             EndPlDamage();
         }
@@ -2521,7 +2521,7 @@ static void Em32_R1_13(cEm32* em)
         PSVECAdd(&wk->field_0x20, &v, &wk->field_0x20);
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (wk->flag & 0x1000) {
                 em->ang.y += Muku2(em->ang.y, wk->field_0x9b0, RAD(22.5f));
                 em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -2635,7 +2635,7 @@ static void Em32_R1_15(cEm32* em)
         wk->field_0x20.y = 0.0f;
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (wk->flag & 0x1000) {
                 em->ang.y += Muku2(em->ang.y, wk->field_0x9b0, RAD(22.5f));
                 em->ang.y = LIMIT_ANGLE(em->ang.y);
@@ -2756,7 +2756,7 @@ static void Em32_R1_16(cEm32* em)
             em->r_no[3] = 1;
             break;
         }
-        if ((em->motion.field_0xcc & 4) && wk->field_0xbad == 0 && em->r_no[3] == 0) {
+        if ((em->motion.seq_flag & 4) && wk->field_0xbad == 0 && em->r_no[3] == 0) {
             wk->field_0x819 = wk->point->field_0x17;
             if (Em32DiveOutCk(em)) {
                 em->r_no[3] = 1;
@@ -2774,7 +2774,7 @@ static void Em32_R1_16(cEm32* em)
                 break;
             }
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 5, 0x54);
             Em32PartsHitCk(em, 5, 0x55);
             Em32PartsHitCk(em, 5, 0x56);
@@ -2819,12 +2819,12 @@ static void Em32_R1_17(cEm32* em)
         wk->field_0x20.y = 0.0f;
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             PSVECScale(&wk->field_0x20, &v, 0.1f);
             PSVECAdd(&em->pos, &v, &em->pos);
             PSVECSubtract(&wk->field_0x20, &v, &wk->field_0x20);
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (wk->point->field_0x16 == 0) {
                 wk->point->field_0x16 = 1;
                 wk->field_0x818 = wk->point->field_0x17;
@@ -2883,12 +2883,12 @@ static void Em32_R1_18(cEm32* em)
         if (em->alpha > 1.0f) {
             em->alpha = 1.0f;
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             PSVECScale(&wk->field_0x20, &v, 0.15f);
             PSVECAdd(&em->pos, &v, &em->pos);
             PSVECSubtract(&wk->field_0x20, &v, &wk->field_0x20);
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (wk->point && wk->point->field_0x16 == 0) {
                 wk->point->field_0x16 = 1;
                 wk->field_0x818 = wk->point->field_0x17;
@@ -3044,7 +3044,7 @@ static void Em32_R1_ck_1A(cEm32* em)
     if (SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
         return;
     }
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         Em32PartsHitCk(em, 3, 0x12);
         Em32PartsHitCk(em, 3, 0x13);
         Em32PartsHitCk(em, 3, 0x14);
@@ -3100,12 +3100,12 @@ static void Em32_R1_1A(cEm32* em)
         if (em->alpha > 1.0f) {
             em->alpha = 1.0f;
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             PSVECScale(&wk->field_0x20, &v, 0.1f);
             PSVECAdd(&em->pos, &v, &em->pos);
             PSVECSubtract(&wk->field_0x20, &v, &wk->field_0x20);
         }
-        if (em->motion.field_0xcc & 2) {
+        if (em->motion.seq_flag & 2) {
             if (wk->point->field_0x16 == 0) {
                 wk->point->field_0x16 = 1;
                 wk->field_0x818 = wk->point->field_0x17;
@@ -3184,17 +3184,17 @@ static void Em32_R1_1B(cEm32* em)
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2A, 7, 0, 0, em, NULL);
             }
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             pG->pl_life = 0;
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
-        if (em->motion.field_0xd4 > 14.0f - 0.3f && em->motion.field_0xd4 < 14.0f + 0.3f) {
+        if (em->motion.seq_frame > 14.0f - 0.3f && em->motion.seq_frame < 14.0f + 0.3f) {
             wk->field_0x10 = SndCall(8, 0xE, &em->pos, em->id, 0, em);
         }
-        if (em->motion.field_0xd4 > 18.0f - 0.3f && em->motion.field_0xd4 < 18.0f + 0.3f) {
+        if (em->motion.seq_frame > 18.0f - 0.3f && em->motion.seq_frame < 18.0f + 0.3f) {
             SndCall(8, 0x12, &pPL->pos, em->id, 0, pPL);
         }
-        if (em->motion.field_0xd4 > 189.0f - 0.3f && em->motion.field_0xd4 < 189.0f + 0.3f) {
+        if (em->motion.seq_frame > 189.0f - 0.3f && em->motion.seq_frame < 189.0f + 0.3f) {
             em->be_flag &= ~2;
         }
         break;
@@ -3225,7 +3225,7 @@ static void Em32_R1_1B(cEm32* em)
             em->r_no[3] = 0;
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             SndStop(wk->field_0x10, 0);
             SndStop(wk->field_0x14, 0);
         }
@@ -3246,18 +3246,18 @@ static void Em32PlCatch_01(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         EmCatchMotionMove(pl, 1.0f, 1.0f);
-        if (pl->motion.field_0xd4 > 260.0f - 0.3f && pl->motion.field_0xd4 < 260.0f + 0.3f) {
+        if (pl->motion.seq_frame > 260.0f - 0.3f && pl->motion.seq_frame < 260.0f + 0.3f) {
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         break;
     case 2:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 136), NULL, 0, 0x201, 0);
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x28, 0, 0, pl, NULL);
-        pl->field_0x4d0 = 15;
+        pl->work0 = 15;
         pl->r_no[2]++;
     case 3:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             EmCatchMotionMove(pl, 1.0f, 1.0f);
         } else {
             pl->atari_info.on();
@@ -3335,7 +3335,7 @@ static void Em32_R1_1C(cEm32* em)
         }
         break;
     }
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         Em32PartsHitCk(em, 6, 0x54);
         Em32PartsHitCk(em, 6, 0x55);
         Em32PartsHitCk(em, 6, 0x56);
@@ -3381,7 +3381,7 @@ static void Em32_R1_ck_1D(cEm32* em)
     if (!(wk->flag & 0x80000)) {
         return;
     }
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         ang = GetXZAngle(&pPL->pos, &em->pos);
         Muku2(pPL->ang.y, ang, PI);
         from = em->pos;
@@ -3471,7 +3471,7 @@ static void Em32_R1_1E(cEm32* em)
         em->r_no[2]++;
     case 1:
         EmCatchMotionMove(em, 1.0f, 1.0f);
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             pG->pl_life = 0;
         }
         if (pG->pl_life > 1) {
@@ -3482,7 +3482,7 @@ static void Em32_R1_1E(cEm32* em)
                 break;
             }
         }
-        if (em->motion.field_0xcc & 2) {
+        if (em->motion.seq_flag & 2) {
             wk->field_0x10 = SndCall(8, 0xE, &em->pos, em->id, 0, em);
         }
         if (Em32PlHideCk(em)) {
@@ -3543,7 +3543,7 @@ static void Em32_R1_1E(cEm32* em)
                 break;
             }
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             SndStop(wk->field_0x10, 0);
             SndStop(wk->field_0x14, 0);
         }
@@ -3572,7 +3572,7 @@ static void Em32PlCatch_02(cPlayer* pl)
         break;
     case 1:
         EmCatchMotionMove(pl, 1.0f, 1.0f);
-        if (pl->motion.field_0xd4 > 110.0f - 0.3f && pl->motion.field_0xd4 < 110.0f + 0.3f) {
+        if (pl->motion.seq_frame > 110.0f - 0.3f && pl->motion.seq_frame < 110.0f + 0.3f) {
             if (pSys->field_0x09) {
                 Em32PlDieEffSet((cEm32*)pl->catch_em);
                 pl->be_flag &= ~2;
@@ -3589,28 +3589,28 @@ static void Em32PlCatch_02(cPlayer* pl)
     case 2:
         pl->be_flag |= 2;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 160), NULL, 0, 1, 0);
-        pl->field_0x958->setTrans(false, 0);
+        pl->wep->setTrans(false, 0);
         wk->field_0xb50 = (cObjWep*)ObjMgr.create(11);
         if (wk->field_0xb50) {
             wk->field_0xb50->modelInit(DataAdr(pl->motion_data, 172), DataAdr(pl->motion_data, 171));
             wk->field_0xb50->atari_info.flag &= ~0x300;
             wk->field_0xb50->parts->parent = pPL->getPartsPtr(10);
             wk->field_0xb50->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
-            wk->field_0xb50->field_0x410 = pPL;
+            wk->field_0xb50->parent_model = pPL;
             wk->field_0xb50->getPartsPtr(1)->ang.y = PI;
         }
-        pl->field_0x4d0 = 15;
+        pl->work0 = 15;
         pl->r_no[2]++;
     case 3:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             EmCatchMotionMove(pl, 1.0f, 1.0f);
         } else if (MotionMove(pl, NULL)) {
             if (wk->field_0xb50) {
                 ObjMgr.destroy(wk->field_0xb50);
                 wk->field_0xb50 = NULL;
             }
-            pl->field_0x958->setTrans(true, 0);
+            pl->wep->setTrans(true, 0);
             pl->atari_info.on();
             EndPlDamage();
             pl->dmg_info.set(0, 30);
@@ -3719,7 +3719,7 @@ static void Em32_R1_1F(cEm32* em)
             } else {
                 em->r_no[2]++;
             }
-        } else if (em->motion.field_0xcc & 1) {
+        } else if (em->motion.seq_flag & 1) {
             Em32PartsHitCk(em, 4, 0x54);
             Em32PartsHitCk(em, 4, 0x55);
             Em32PartsHitCk(em, 4, 0x56);
@@ -3795,7 +3795,7 @@ static void Em32_R1_20(cEm32* em)
         }
         break;
     }
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         Em32PartsHitCk(em, 4, 0x54);
         Em32PartsHitCk(em, 4, 0x55);
         Em32PartsHitCk(em, 4, 0x56);
@@ -3897,7 +3897,7 @@ static void Em32_R1_Dm_00(cEm32* em)
                 em->r_no[3] = 0;
             }
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             if (em->hp <= 1 && em->pos.x <= 25338.0f && Em32PointCk_00(em)) {
                 break;
             }
@@ -4064,10 +4064,10 @@ static void Em32NeckMove(cEm32* em)
         wk->field_0xb54 *= 0.9f;
     }
     neck = em->getPartsPtr(3);
-    neck->field_0x114 |= 0x40000000;
-    neck->field_0x1b0.x = 0.0f;
-    neck->field_0x1b0.y = wk->field_0xb54;
-    neck->field_0x1b0.z = 0.0f;
+    neck->flag |= 0x40000000;
+    neck->add_ang.x = 0.0f;
+    neck->add_ang.y = wk->field_0xb54;
+    neck->add_ang.z = 0.0f;
 }
 
 static void Em32ClothInit(cEm32* em)
@@ -4142,7 +4142,7 @@ static void Em32TurnMotionSet(cEm32* em, void* mot0, void* mot1, void* mot2, voi
         wk->field_0x9bc--;
     }
     wk->field_0x9c0++;
-    if (wk->field_0x9c0 >= em->motion.field_0xdc) {
+    if (wk->field_0x9c0 >= em->motion.seq_max_frame) {
         wk->field_0x9c0 = 0;
     }
 }
@@ -4211,7 +4211,7 @@ static bool Em32AtkHitCk(cEm32* em, u32 no, Vec* pos, Vec* old)
                 wk->field_0xbad = 1;
             }
             QuakeExec(0, 0, 5, 22.0f, 2);
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             return true;
         }
     }
@@ -4678,14 +4678,14 @@ static void Em32PlShoot()
     spd.x = 0.0f;
     spd.y = 80.0f;
     spd.z = 0.0f;
-    if (pG->field_0x7eea == 2) {
-        tpl = DataAdr(pG->field_0x58, 13);
-    } else if (pG->field_0x7eea == 0 && pG->field_0x7eed == 2) {
-        tpl = DataAdr(pG->field_0x58, 137);
+    if (pG->pl_type == 2) {
+        tpl = DataAdr(pG->pl_data, 13);
+    } else if (pG->pl_type == 0 && pG->sub_costume == 2) {
+        tpl = DataAdr(pG->pl_data, 137);
     } else {
-        tpl = DataAdr(pG->field_0x58, 7);
+        tpl = DataAdr(pG->pl_data, 7);
     }
-    obj = SetObj01(DataAdr(pG->field_0x58, 12), tpl, &pos, &ang, &spd, 15.0f, 150.0f, 1000, 0x11);
+    obj = SetObj01(DataAdr(pG->pl_data, 12), tpl, &pos, &ang, &spd, 15.0f, 150.0f, 1000, 0x11);
     if (obj) {
         obj->light_info.flag = 1;
         Obj01SetEst(obj, 0xFFFFFFFF, 0xFFFFFFFF, 4, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
@@ -4907,7 +4907,7 @@ static int Em32GetDamage(cEm32* em)
     u32 level = 0;
     int damage;
 
-    if (em->dmg_info.yarare->field_0x30 < 16000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 16000000.0f) {
         level = 1;
     }
     damage = 20;
@@ -4995,7 +4995,7 @@ static void Em32BloodSet(cEm32* em)
 {
     int near_hit = 0;
 
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near_hit = 1;
     }
     switch (em->dmg_info.kind) {
@@ -5051,119 +5051,119 @@ static void Em32ModelSet(cEm32* em)
     cModelInfo* info;
     cObj* obj;
 
-    switch (pG->field_0x7eeb) {
+    switch (pG->pl_costume) {
     case 0:
     default:
-        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 149), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 149), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         if (wk->field_0xb48) {
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 150), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 150), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 151), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 151), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 152), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 152), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
             wk->field_0xb48->be_flag &= ~2;
             wk->field_0xb48->light_info.flag = 1;
         }
-        obj = SetObj00(DataAdr(em->motion_data, 155), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        obj = SetObj00(DataAdr(em->motion_data, 155), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         break;
     case 2:
-        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 174), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 174), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         if (wk->field_0xb48) {
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 150), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 150), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 151), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 151), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 152), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 152), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
             wk->field_0xb48->be_flag &= ~2;
             wk->field_0xb48->light_info.flag = 1;
         }
-        obj = SetObj00(DataAdr(em->motion_data, 175), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        obj = SetObj00(DataAdr(em->motion_data, 175), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         break;
     case 3:
-        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 176), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 176), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         if (wk->field_0xb48) {
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 150), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 150), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 151), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 151), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 152), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 152), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
             wk->field_0xb48->be_flag &= ~2;
             wk->field_0xb48->light_info.flag = 1;
         }
-        obj = SetObj00(DataAdr(em->motion_data, 177), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        obj = SetObj00(DataAdr(em->motion_data, 177), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         break;
     case 4:
-        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 178), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        wk->field_0xb48 = (cObj00*)SetObj00(DataAdr(em->motion_data, 178), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         if (wk->field_0xb48) {
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 179), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 179), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 180), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 180), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 181), DataAdr(pG->field_0x58, 7));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 181), DataAdr(pG->pl_data, 7));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 153), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
-            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->field_0x58, 17));
+            info = ModInfoMgr.create(DataAdr(em->motion_data, 154), DataAdr(pG->pl_data, 17));
             if (info) {
                 wk->field_0xb48->addModel(info);
             }
             wk->field_0xb48->be_flag &= ~2;
             wk->field_0xb48->light_info.flag = 1;
         }
-        obj = SetObj00(DataAdr(em->motion_data, 182), DataAdr(pG->field_0x58, 5), &pPL->pos, &pPL->ang);
+        obj = SetObj00(DataAdr(em->motion_data, 182), DataAdr(pG->pl_data, 5), &pPL->pos, &pPL->ang);
         break;
     }
     wk->field_0xb4c = (cObj00*)obj;
@@ -5172,7 +5172,7 @@ static void Em32ModelSet(cEm32* em)
         wk->field_0xb4c->light_info.flag = 1;
     }
     if (wk->field_0xb48) {
-        wk->field_0xb48->motion.field_0xe4 = &wk->attach_camera;
+        wk->field_0xb48->motion.attach_camera = &wk->attach_camera;
     }
 }
 
@@ -5216,7 +5216,7 @@ static void Em32PlDieSet(cEm32* em)
         }
         EstSet(wk->field_0xb48, 0xFFFFFFFF, NULL, NULL, 0x2A, 0x11, 0, 0, wk->field_0xb48, NULL);
     }
-    VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 11, 1);
 }
 
 static void Em32PlDieEffSet(cEm32* em)
@@ -5236,7 +5236,7 @@ static void Em32PlDieEffSet(cEm32* em)
         MotSetObj00(wk->field_0xb4c, DataAdr(em->motion_data, 162), 1, 0);
         EstSet(wk->field_0xb4c, 0xFFFFFFFF, NULL, NULL, 0x2A, 0xF, 0, wk->field_0xbab, em, NULL);
     }
-    VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 11, 1);
 }
 
 static void Em32PlDamage_00(cPlayer* pl)
@@ -5287,16 +5287,16 @@ static void Em32YarareSet(cEm32* em, u32 on)
     u32 i;
 
     if (on) {
-        wk->yarare[27].field_0x2c |= 1;
-        em->yarare.field_0x2c &= ~0x40;
+        wk->yarare[27].flag |= 1;
+        em->yarare.flag &= ~0x40;
         for (i = 0; i < 30; i++) {
-            wk->yarare[i].field_0x2c &= ~0x40;
+            wk->yarare[i].flag &= ~0x40;
         }
     } else {
-        wk->yarare[27].field_0x2c |= 1;
-        em->yarare.field_0x2c |= 0x40;
+        wk->yarare[27].flag |= 1;
+        em->yarare.flag |= 0x40;
         for (i = 0; i < 30; i++) {
-            wk->yarare[i].field_0x2c |= 0x40;
+            wk->yarare[i].flag |= 0x40;
         }
     }
 }

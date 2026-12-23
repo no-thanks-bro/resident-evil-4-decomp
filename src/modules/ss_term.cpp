@@ -229,12 +229,12 @@ int SsTermMain::OpeMesMove()
         is_model = 1;
         unit = IdSub.unitPtr(0x13, ID_TERM);
         IdSub.setTime(unit, 0);
-        unit->field_0x00 |= 8;
-        unit->field_0xb2 &= 0xF0;
+        unit->be_flag |= 8;
+        unit->stop_flag &= 0xF0;
         unit = IdSub.unitPtr(0x14, ID_TERM);
         IdSub.setTime(unit, 0);
-        unit->field_0x00 |= 8;
-        unit->field_0xb2 &= 0xF0;
+        unit->be_flag |= 8;
+        unit->stop_flag &= 0xF0;
     }
     if (!ope.flagCk(OPE_SKIP)) {
         OpeMesClear();
@@ -260,33 +260,33 @@ int SsTermMain::OpeMesMove()
         case 13:
             if (picture_time[0] == ope.time) {
                 unit = IdSub.unitPtr(0x12, ID_TERM);
-                unit->field_0x00 |= 8;
-                unit->field_0xb2 &= 0xF0;
+                unit->be_flag |= 8;
+                unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
             break;
         case 14:
             if (picture_time[1] == ope.time) {
-                IdSub.unitPtr(0x16, ID_TERM)->field_0x00 &= ~8;
+                IdSub.unitPtr(0x16, ID_TERM)->be_flag &= ~8;
                 unit = IdSub.unitPtr(0x15, ID_TERM);
-                unit->field_0x00 |= 8;
-                unit->field_0xb2 &= 0xF0;
+                unit->be_flag |= 8;
+                unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
             break;
         case 15:
             if (picture_time[2] == ope.time) {
                 unit = IdSub.unitPtr(0x17, ID_TERM);
-                unit->field_0x00 |= 8;
-                unit->field_0xb2 &= 0xF0;
+                unit->be_flag |= 8;
+                unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
             break;
         case 17:
             if (picture_time[3] == ope.time) {
                 unit = IdSub.unitPtr(0x12, ID_TERM);
-                unit->field_0x00 |= 8;
-                unit->field_0xb2 &= 0xF0;
+                unit->be_flag |= 8;
+                unit->stop_flag &= 0xF0;
                 IdSub.setTime(unit, 0);
             }
             break;
@@ -326,8 +326,8 @@ void SsTermMain::OpeMesSet(int mes_no, int disp_time)
         int y = 0;
 
         if (unit) {
-            x = (int)((unit->field_0xc0.x + 320.0f) * 0.8f);
-            y = (int)((240.0f - unit->field_0xc0.y) * 0.8f);
+            x = (int)((unit->pos.x + 320.0f) * 0.8f);
+            y = (int)((240.0f - unit->pos.y) * 0.8f);
         }
         cMes.DeleteAll();
         cMes.MesSet(mes_no, x, y, 0x3000054, 0, 0, 2);
@@ -345,8 +345,8 @@ void SsTermMain::OpeMesName()
     int y = 0;
 
     if (unit) {
-        x = (int)((unit->field_0xc0.x + 320.0f) * 0.8f);
-        y = (int)((240.0f - unit->field_0xc0.y) * 0.8f);
+        x = (int)((unit->pos.x + 320.0f) * 0.8f);
+        y = (int)((240.0f - unit->pos.y) * 0.8f);
     }
 
     int name[4] = { 0x3B, 0x3C, 0x3D, 0x3E };
@@ -538,28 +538,28 @@ void SsTermMain::init(SUB_SCREEN* wk)
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x25c, 8), 0xFF, ID_TERM_BACK, 5, 5, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x25c, 9), 0xFF, ID_TERM, 8, 2, 0);
     unit = IdSub.unitPtr(0x12, ID_TERM);
-    unit->field_0x00 &= ~8;
-    unit->field_0xb2 |= 0xF;
+    unit->be_flag &= ~8;
+    unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x15, ID_TERM);
-    unit->field_0x00 &= ~8;
-    unit->field_0xb2 |= 0xF;
+    unit->be_flag &= ~8;
+    unit->stop_flag |= 0xF;
     if (SubScreenWk.field_0x39c != 14) {
         unit = IdSub.unitPtr(0x16, ID_TERM);
-        unit->field_0x00 &= ~8;
-        unit->field_0xb2 |= 0xF;
+        unit->be_flag &= ~8;
+        unit->stop_flag |= 0xF;
     }
     unit = IdSub.unitPtr(0x17, ID_TERM);
-    unit->field_0x00 &= ~8;
-    unit->field_0xb2 |= 0xF;
+    unit->be_flag &= ~8;
+    unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x13, ID_TERM);
-    unit->field_0x00 &= ~8;
-    unit->field_0xb2 |= 0xF;
+    unit->be_flag &= ~8;
+    unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x14, ID_TERM);
-    unit->field_0x00 &= ~8;
-    unit->field_0xb2 |= 0xF;
+    unit->be_flag &= ~8;
+    unit->stop_flag |= 0xF;
     SndCall(0, 0x14, NULL, 0, 0, NULL);
     step = 0;
-    if (pSys->field_0x08 == 0) {
+    if (pSys->language == 0) {
         cMes.setupFont(28, 28, (u8*)DataAdr(wk->field_0x25c, 4), 2);
     }
     cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)4);
@@ -619,12 +619,12 @@ void SsTermMain::move(SUB_SCREEN* wk)
             is_skip = 1;
             unit = IdSub.unitPtr(0x13, ID_TERM);
             IdSub.setTime(unit, 0);
-            unit->field_0x00 |= 8;
-            unit->field_0xb2 &= 0xF0;
+            unit->be_flag |= 8;
+            unit->stop_flag &= 0xF0;
             unit = IdSub.unitPtr(0x14, ID_TERM);
             IdSub.setTime(unit, 0);
-            unit->field_0x00 |= 8;
-            unit->field_0xb2 &= 0xF0;
+            unit->be_flag |= 8;
+            unit->stop_flag &= 0xF0;
         }
         MotionMove(MapMgr.at(MODEL_TEL), NULL);
         ShapeMove(MapMgr.at(MODEL_TEL)->model_info);

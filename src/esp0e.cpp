@@ -174,6 +174,6 @@ int cEsp0e::SetFreeWork(cEspSeqTbl* tbl, u32*)
     if (parts_no != 0xFE && parent_time == 0) {
         parent_time = 0xFF;
     }
-    core.field_0x00 |= 0x400;
+    core.flag |= 0x400;
     return 1;
 }

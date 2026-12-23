@@ -272,7 +272,7 @@ static int fileNum(u32 kind)
         num = 12;
         break;
     case 1:
-        if (pG->field_0x7ec5 <= 3) {
+        if (pG->level <= 3) {
             num = 9;
         } else {
             num = 10;
@@ -606,10 +606,10 @@ void SsFileMain::init(SUB_SCREEN* wk)
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x26c, 7), 0xFF, ID_FILE, 3, 2, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x26c, 9), 0xFF, ID_PAPER, 13, 4, 0);
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x26c, 8), 0xFF, ID_PAGE, 13, 2, 0);
-    IdSub.unitPtr(0, ID_PAPER)->field_0x00 &= ~8;
-    IdSub.unitPtr(0, ID_PAGE)->field_0x00 &= ~8;
-    IdSub.unitPtr(0, ID_PAGE)->field_0xb2 |= 0xF;
-    IdSub.unitPtr(4, ID_PAGE)->field_0x00 &= ~8;
+    IdSub.unitPtr(0, ID_PAPER)->be_flag &= ~8;
+    IdSub.unitPtr(0, ID_PAGE)->be_flag &= ~8;
+    IdSub.unitPtr(0, ID_PAGE)->stop_flag |= 0xF;
+    IdSub.unitPtr(4, ID_PAGE)->be_flag &= ~8;
     sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 18));
     if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x40) {
         wk->field_0x2d9 = 0;
@@ -641,7 +641,7 @@ void SsFileMain::init(SUB_SCREEN* wk)
             wk->file->is_found = 1;
             break;
         }
-        if (pSys->field_0x08 == 0) {
+        if (pSys->language == 0) {
             cMes.setupFont(0x1C, 0x1C, (u8*)DataAdr(wk->field_0x26c, 4), 2);
         }
         FILE_SET(wk->file, no);
@@ -763,14 +763,14 @@ void SsFileMain::quit(SUB_SCREEN* wk)
 
 static void fileFadeOut(SUB_SCREEN* wk)
 {
-    IdSub.unitPtr(0, ID_FILE)->field_0xb2 |= 1;
+    IdSub.unitPtr(0, ID_FILE)->stop_flag |= 1;
     if (wk->field_0x2d5 == 2) {
         Cckpt.life_meter.frameOut();
         wk->field_0x2d9 = 1;
     }
 }
 
-static int fileExit(SUB_SCREEN* wk) { return IdSub.unitPtr(0, ID_FILE)->field_0xb9 & 1; }
+static int fileExit(SUB_SCREEN* wk) { return IdSub.unitPtr(0, ID_FILE)->end_flag & 1; }
 
 /* Is the key pressed that leads back from a file that was just found? */
 static int isFoundKey(SUB_SCREEN* wk)
@@ -784,10 +784,10 @@ static int isFoundKey(SUB_SCREEN* wk)
 /* The colour of a unit becomes one of the texts. */
 #define MES_COLOR_SET(no, unit)                                \
     {                                                          \
-        mes_col_tbl[no] = (u8)(unit)->field_0x138 << 24;       \
-        mes_col_tbl[no] |= (u8)(unit)->field_0x13c << 16;      \
-        mes_col_tbl[no] |= (u8)(unit)->field_0x140 << 8;       \
-        mes_col_tbl[no] |= (u8)(unit)->field_0x144;            \
+        mes_col_tbl[no] = (u8)(unit)->r << 24;       \
+        mes_col_tbl[no] |= (u8)(unit)->g << 16;      \
+        mes_col_tbl[no] |= (u8)(unit)->b << 8;       \
+        mes_col_tbl[no] |= (u8)(unit)->a;            \
     }
 
 /* The list; disp_num lines of it are seen. */
@@ -806,13 +806,13 @@ static void fileListDisp(SUB_SCREEN* wk, int disp_num)
 
     dispScrollBar(top, disp_num, num, IdSub.unitPtr(0xFC, ID_FILE), IdSub.unitPtr(0xFE, ID_FILE), IdSub.unitPtr(0xFD, ID_FILE));
     if (file->step == 2) {
-        IdSub.unitPtr(1, ID_FILE)->field_0x00 &= ~8;
+        IdSub.unitPtr(1, ID_FILE)->be_flag &= ~8;
     } else {
-        IdSub.unitPtr(1, ID_FILE)->field_0x00 |= 8;
+        IdSub.unitPtr(1, ID_FILE)->be_flag |= 8;
     }
     if (file->step == 0) {
         ID_UNIT* unit = IdSub.unitPtr(0x10, ID_FILE);
-        IdSub.unitPtr(1, ID_FILE)->field_0xc0 = unit->field_0xc0;
+        IdSub.unitPtr(1, ID_FILE)->pos = unit->pos;
     }
     /* the colours of the texts are those of two units */
     ID_UNIT* color_unit = IdSub.unitPtr(0xF9, ID_FILE);
@@ -821,8 +821,8 @@ static void fileListDisp(SUB_SCREEN* wk, int disp_num)
     MES_COLOR_SET(9, color_unit);
 
     ID_UNIT* title = IdSub.unitPtr(0x20, ID_FILE);
-    int title_x = (int)((title->field_0xc0.x + 320.0f) * 0.8f);
-    int title_y = (int)((240.0f - title->field_0xc0.y) * 0.8f);
+    int title_x = (int)((title->pos.x + 320.0f) * 0.8f);
+    int title_y = (int)((240.0f - title->pos.y) * 0.8f);
     cMes.setFontSize(4, font_w, font_h);
     cMes.setCharSpace(4, font_space);
     cMes.setLineSpace(4, 0);
@@ -852,7 +852,7 @@ static void fileListDisp(SUB_SCREEN* wk, int disp_num)
         if (file->step == 1) {
             ID_UNIT* unit = IdSub.unitPtr(n + 0x11, ID_FILE);
             if (i == file->line) {
-                IdSub.unitPtr(1, ID_FILE)->field_0xc0 = unit->field_0xc0;
+                IdSub.unitPtr(1, ID_FILE)->pos = unit->pos;
             }
         }
         if (i == 0 && fileNum(file->kind) != fileLineNum(file->kind)) {
@@ -872,8 +872,8 @@ static void fileListDisp(SUB_SCREEN* wk, int disp_num)
             color = 8;
         }
         ID_UNIT* pos = IdSub.unitPtr(n + 0x21, ID_FILE);
-        int x = (int)((pos->field_0xc0.x + 320.0f) * 0.8f);
-        int y = (int)((240.0f - pos->field_0xc0.y) * 0.8f);
+        int x = (int)((pos->pos.x + 320.0f) * 0.8f);
+        int y = (int)((240.0f - pos->pos.y) * 0.8f);
         no = n + 8;
         cMes.setFontSize(no, line_font_w, line_font_h);
         cMes.setCharSpace(no, line_font_space);
@@ -1073,9 +1073,9 @@ void MessageDisplay::init(SUB_SCREEN* wk)
     ID_UNIT* pos = IdSub.unitPtr(0xFE, ID_PAGE);
     ID_UNIT* unit;
 
-    x = (int)((pos->field_0xc0.x + 320.0f) * 0.8f);
-    y = (int)((240.0f - pos->field_0xc0.y) * 0.8f);
-    if (pSys->field_0x08 == 0) {
+    x = (int)((pos->pos.x + 320.0f) * 0.8f);
+    y = (int)((240.0f - pos->pos.y) * 0.8f);
+    if (pSys->language == 0) {
         cMes.setupFont(0x1C, 0x1C, (u8*)DataAdr(wk->field_0x26c, 4), 2);
     }
     switch (wk->file->layout) {
@@ -1095,14 +1095,14 @@ void MessageDisplay::init(SUB_SCREEN* wk)
     if (!wk->file->is_ex) {
         cMes.MesSet(wk->file->mes_no + wk->file->page, x, y, wk->file->attr, 0, wk->file->color, 2);
     }
-    IdSub.unitPtr(0, ID_PAPER)->field_0x00 |= 8;
-    IdSub.unitPtr(0, ID_PAGE)->field_0x00 |= 8;
-    IdSub.unitPtr(0, ID_PAGE)->field_0xb2 &= 0xF0;
+    IdSub.unitPtr(0, ID_PAPER)->be_flag |= 8;
+    IdSub.unitPtr(0, ID_PAGE)->be_flag |= 8;
+    IdSub.unitPtr(0, ID_PAGE)->stop_flag &= 0xF0;
     unit = IdSub.unitPtr(0xFC, ID_PAGE);
     if (wk->file->layout == 1) {
-        unit->field_0xc0 = IdSub.unitPtr(0xFD, ID_PAGE)->field_0xc0;
+        unit->pos = IdSub.unitPtr(0xFD, ID_PAGE)->pos;
     } else {
-        unit->field_0xc0 = IdSub.unitPtr(0xFB, ID_PAGE)->field_0xc0;
+        unit->pos = IdSub.unitPtr(0xFB, ID_PAGE)->pos;
     }
     step = 0;
     tpl_step = 0;
@@ -1113,8 +1113,8 @@ void MessageDisplay::init(SUB_SCREEN* wk)
 #define PAGE_DIGIT(unit_no, digit)                     \
     {                                                  \
         unit = IdSub.unitPtr(unit_no, ID_PAGE);        \
-        unit->field_0xb3 |= 2;                         \
-        unit->field_0xa2 = digit;                      \
+        unit->anm_flag |= 2;                         \
+        unit->ptn_no = digit;                      \
     }
 
 /* No more pictures: the file goes away. */
@@ -1184,7 +1184,7 @@ void MessageDisplay::move(SUB_SCREEN* wk)
         }
         break;
     case 1:
-        IdSub.unitPtr(0, ID_PAGE)->field_0xb2 |= 0xF;
+        IdSub.unitPtr(0, ID_PAGE)->stop_flag |= 0xF;
         SndCall(0, 0x23, NULL, 0, 0, NULL);
         step = 2;
         break;
@@ -1240,13 +1240,13 @@ void MessageDisplay::move(SUB_SCREEN* wk)
     }
 
     if (file->is_log || file->is_ex) {
-        IdSub.unitPtr(0xFC, ID_PAGE)->field_0x00 &= ~8;
+        IdSub.unitPtr(0xFC, ID_PAGE)->be_flag &= ~8;
     } else {
         int page_digit[2];
         int num_digit[2];
         int num;
 
-        IdSub.unitPtr(0xFC, ID_PAGE)->field_0x00 |= 8;
+        IdSub.unitPtr(0xFC, ID_PAGE)->be_flag |= 8;
         num = file->page + 1;
         for (int i = 0; i < 2; i++) {
             page_digit[i] = num % 10;
@@ -1258,13 +1258,13 @@ void MessageDisplay::move(SUB_SCREEN* wk)
             num /= 10;
         }
         if (file->page_num < 10) {
-            IdSub.unitPtr(0x10, ID_PAGE)->field_0x00 &= ~8;
-            IdSub.unitPtr(0x13, ID_PAGE)->field_0x00 &= ~8;
+            IdSub.unitPtr(0x10, ID_PAGE)->be_flag &= ~8;
+            IdSub.unitPtr(0x13, ID_PAGE)->be_flag &= ~8;
             PAGE_DIGIT(0x11, page_digit[0])
             PAGE_DIGIT(0x12, num_digit[0])
         } else {
-            IdSub.unitPtr(0x10, ID_PAGE)->field_0x00 |= 8;
-            IdSub.unitPtr(0x13, ID_PAGE)->field_0x00 |= 8;
+            IdSub.unitPtr(0x10, ID_PAGE)->be_flag |= 8;
+            IdSub.unitPtr(0x13, ID_PAGE)->be_flag |= 8;
             PAGE_DIGIT(0x10, page_digit[1])
             PAGE_DIGIT(0x11, page_digit[0])
             PAGE_DIGIT(0x12, num_digit[1])
@@ -1274,26 +1274,26 @@ void MessageDisplay::move(SUB_SCREEN* wk)
 
     ID_UNIT* prev = IdSub.unitPtr(1, ID_PAGE);
     if (file->page == 0) {
-        prev->field_0x00 &= ~8;
+        prev->be_flag &= ~8;
     } else {
-        prev->field_0x00 |= 8;
+        prev->be_flag |= 8;
     }
     ID_UNIT* next_page = IdSub.unitPtr(2, ID_PAGE);
     ID_UNIT* end = IdSub.unitPtr(3, ID_PAGE);
     if (isLastPage(wk)) {
-        next_page->field_0x00 &= ~8;
-        end->field_0x00 |= 8;
+        next_page->be_flag &= ~8;
+        end->be_flag |= 8;
     } else {
-        next_page->field_0x00 |= 8;
-        end->field_0x00 &= ~8;
+        next_page->be_flag |= 8;
+        end->be_flag &= ~8;
     }
     if (file->is_log == 1) {
-        prev->field_0x00 &= ~8;
+        prev->be_flag &= ~8;
     }
 }
 
 void MessageDisplay::quit(SUB_SCREEN* wk)
 {
     cMes.DeleteAll();
-    IdSub.unitPtr(0, ID_PAPER)->field_0x00 &= ~8;
+    IdSub.unitPtr(0, ID_PAPER)->be_flag &= ~8;
 }

@@ -69,14 +69,14 @@ void R107Init()
 void R107Main()
 {
     setPlWaterOtType();
-    if (Flg_ck(pG->field_0x1d0, 0)) {
+    if (Flg_ck(pG->sce_at_flag, 0)) {
         SmdSetTrans(0x32, 0);
         SmdSetTrans(0x64, 0);
         SmdSetTrans(0x3C, 1);
         SmdSetTrans(0x46, 1);
         SmdSetTrans(0x50, 1);
         SmdSetTrans(0x5A, 1);
-    } else if (Flg_ck(pG->field_0x1d0, 1)) {
+    } else if (Flg_ck(pG->sce_at_flag, 1)) {
         SmdSetTrans(0x32, 0);
         SmdSetTrans(0x3C, 0);
         SmdSetTrans(0x46, 0);

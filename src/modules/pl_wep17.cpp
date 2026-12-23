@@ -59,23 +59,23 @@ void Wep17_init(cPlayer* pl)
     cObjWep* obj = Vp70_create(pl);
 
     if (IsValidAdr(obj)) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->setMotion(pl);
-        if (pG->field_0x7ee2 == 3) {
-            pl->field_0x528[0x00] = WepData(10);
-            pl->field_0x528[0x01] = 0;
-            pl->field_0x528[0x02] = WepData(13);
-            pl->field_0x528[0x03] = WepData(29);
-            pl->field_0x528[0x06] = WepData(15);
-            pl->field_0x528[0x07] = WepData(31);
-            pl->field_0x528[0x08] = WepData(14);
-            pl->field_0x528[0x09] = WepData(30);
-            pl->field_0x528[0x0B] = WepData(16);
-            pl->field_0x528[0x0C] = WepData(32);
-            pl->field_0x528[0x0D] = WepData(11);
-            pl->field_0x528[0x0E] = WepData(27);
-            pl->field_0x528[0x0F] = WepData(12);
-            pl->field_0x528[0x10] = WepData(28);
+        if (pG->wep_no == 3) {
+            pl->mot_tbl[0x00] = WepData(10);
+            pl->mot_tbl[0x01] = 0;
+            pl->mot_tbl[0x02] = WepData(13);
+            pl->mot_tbl[0x03] = WepData(29);
+            pl->mot_tbl[0x06] = WepData(15);
+            pl->mot_tbl[0x07] = WepData(31);
+            pl->mot_tbl[0x08] = WepData(14);
+            pl->mot_tbl[0x09] = WepData(30);
+            pl->mot_tbl[0x0B] = WepData(16);
+            pl->mot_tbl[0x0C] = WepData(32);
+            pl->mot_tbl[0x0D] = WepData(11);
+            pl->mot_tbl[0x0E] = WepData(27);
+            pl->mot_tbl[0x0F] = WepData(12);
+            pl->mot_tbl[0x10] = WepData(28);
         }
         EspDataLoad(WepData(4), 0x4E, ESP_DATALOAD_FLG_1);
     }
@@ -84,7 +84,7 @@ void Wep17_init(cPlayer* pl)
 void Wep17_move(cPlayer* pl)
 {
     Vp70_tbl[pl->r_no[2]](pl);
-    pl->field_0x958->lockMove();
+    pl->wep->lockMove();
 }
 
 /* Takes the weapon up. */
@@ -94,39 +94,39 @@ static void Vp70_ready(cPlayer* pl)
         Vp70_ready00, Vp70_ready01, Vp70_ready02, Vp70_ready03,
     };
 
-    pl->field_0x4d0 = 0;
+    pl->work0 = 0;
     if (pl->r_no[3] == 100) {
         pl->r_no[3] = 0;
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     }
     if (Key.on & 1) {
-        if (pl->field_0x958->field_0x24 != 0) {
-            pl->field_0x958->field_0x24 = 0;
+        if (pl->wep->field_0x24 != 0) {
+            pl->wep->field_0x24 = 0;
         }
     } else if (Key.on & 2) {
-        if (pl->field_0x958->field_0x24 != 2) {
-            pl->field_0x958->field_0x24 = 2;
+        if (pl->wep->field_0x24 != 2) {
+            pl->wep->field_0x24 = 2;
         }
     } else {
-        if (pl->field_0x958->field_0x24 != 1) {
-            pl->field_0x958->field_0x24 = 1;
+        if (pl->wep->field_0x24 != 1) {
+            pl->wep->field_0x24 = 1;
         }
     }
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 0, 0, 0);
-            pl->field_0x958->field_0x34->atari_info.offOba();
+            pl->wep->obj->atari_info.offOba();
         }
     }
-    if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
-        pl->field_0x958->field_0x26 |= 1;
+    if (pl->keyReload() && pl->wep->obj->reloadable()) {
+        pl->wep->field_0x26 |= 1;
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
-    } else if (pl->field_0x62c != NULL) {
-        CamCtrlShoulderSetAim(pl->field_0x62c->pos);
+        pl->work0 = 1;
+    } else if (pl->lock_em != NULL) {
+        CamCtrlShoulderSetAim(pl->lock_em->pos);
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
@@ -159,24 +159,24 @@ static bool Vp70_findEnemy(cPlayer* pl)
 
 static void Vp70_ready00(cPlayer* pl)
 {
-    pl->field_0x4d4 = 0;
-    pl->field_0x958->field_0x2c = 0.0f;
+    pl->work1 = 0;
+    pl->wep->aim_y = 0.0f;
 
     float pitch = CamCtrl.getCameraPitch();
     if (pitch > 0.0f) {
         pitch += pitch;
     }
-    pl->field_0x958->field_0x28 = pitch;
+    pl->wep->aim_x = pitch;
     pitch *= 2.0f / PI;
     m3r.init(pitch);
     m3r.setKeep(0.0f);
-    pl->field_0x4f0 = 0.0f;
+    pl->work_f = 0.0f;
     pl->neck->init(0, 0, 0);
     SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
-    pl->field_0x958->field_0x34->setMode(1);
-    pl->field_0x958->field_0x34->atari_info.onOba();
+    pl->wep->obj->setMode(1);
+    pl->wep->obj->atari_info.onOba();
 
-    if (pG->stage >= 2 && pl->field_0x4d0 == 0 && STA_CK(STATUS_FLAG_64)) {
+    if (pG->stage >= 2 && pl->work0 == 0 && STA_CK(STATUS_FLAG_64)) {
         Vec normal;
         Vec from;
         Vec to;
@@ -208,8 +208,8 @@ static void Vp70_ready00(cPlayer* pl)
                 RotVector(&to, &pl->ang, &to);
                 PSVECAdd(&to, &from, &to);
                 if (!SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
-                    pl->field_0x4d0 = 0;
-                    pl->field_0x4d4 = 1;
+                    pl->work0 = 0;
+                    pl->work1 = 1;
                     pl->r_no[2] = 6;
                     pl->r_no[3] = 0;
                     from.x = -normal.x;
@@ -236,8 +236,8 @@ static void Vp70_ready00(cPlayer* pl)
                 RotVector(&to, &pl->ang, &to);
                 PSVECAdd(&to, &from, &to);
                 if (!SatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
-                    pl->field_0x4d0 = 1;
-                    pl->field_0x4d4 = 1;
+                    pl->work0 = 1;
+                    pl->work1 = 1;
                     pl->r_no[2] = 6;
                     pl->r_no[3] = 0;
                     from.x = -normal.x;
@@ -249,14 +249,14 @@ static void Vp70_ready00(cPlayer* pl)
             }
         }
         if (Vp70_findEnemy(pl)) {
-            pl->field_0x4d0 = (Key.on & 4) == 0;
-            pl->field_0x4d4 = 0;
+            pl->work0 = (Key.on & 4) == 0;
+            pl->work1 = 0;
             pl->r_no[2] = 6;
             pl->r_no[3] = 0;
             return;
         }
     }
-    pl->field_0x958->lockInit();
+    pl->wep->lockInit();
     mot3.set(pl, WepData(17), WepData(17), WepData(17), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     pl->r_no[3] = 1;
@@ -264,10 +264,10 @@ static void Vp70_ready00(cPlayer* pl)
 
 static void Vp70_ready01(cPlayer* pl)
 {
-    if (pl->motion.field_0xd4 > 1.7f && pl->motion.field_0xd4 < 2.3f) {
+    if (pl->motion.seq_frame > 1.7f && pl->motion.seq_frame < 2.3f) {
         u32 se;
 
-        if (pl->field_0x4d8 == 1) {
+        if (pl->work2 == 1) {
             se = 0x29;
         } else {
             se = 0x28;
@@ -275,7 +275,7 @@ static void Vp70_ready01(cPlayer* pl)
         SndCall(1, se, &pl->getPartsPtr(0)->world, 0, 0, NULL);
     }
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 >= 4.0f) {
+    if (pl->motion.seq_frame >= 4.0f) {
         pl->setRno(0, 6, 1, 4);
     }
     mot3.move(m3r.move());
@@ -285,7 +285,7 @@ static void Vp70_ready01(cPlayer* pl)
 static void Vp70_ready02(cPlayer* pl)
 {
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 >= 4.0f) {
+    if (pl->motion.seq_frame >= 4.0f) {
         pl->setRno(0, 6, 1, 4);
     }
     mot3.move(m3r.move());
@@ -330,32 +330,32 @@ static void Vp70_set(cPlayer* pl)
     }
     pl->setLaserSight(true, false, false);
     if (!joyKamae()) {
-        if (!(pl->field_0x524 & 0x40)) {
+        if (!(pl->pl_flag & 0x40)) {
             Vp70_down(pl);
             return;
         }
         pl->setRno(0, 0x11, 0, 0);
     }
     if (joyFireTrg()) {
-        if (pl->field_0x958->field_0x34->bulletNum() != 0) {
+        if (pl->wep->obj->bulletNum() != 0) {
             pl->setRno(0, 6, 2, 0);
             return;
         }
-        if (pl->field_0x958->field_0x34->reloadable()) {
-            pl->field_0x958->field_0x26 |= 1;
+        if (pl->wep->obj->reloadable()) {
+            pl->wep->field_0x26 |= 1;
             pl->setRno(0, 6, 4, 0);
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
             return;
         }
         SndCall(2, 0x17, &pl->getPartsPtr(4)->world, 0, 0, NULL);
-    } else if (joyFireOn() && pl->field_0x958->field_0x34->bulletNum() != 0) {
+    } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
         pl->setRno(0, 6, 2, 0);
         return;
     }
-    if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
-        pl->field_0x958->field_0x26 |= 1;
+    if (pl->keyReload() && pl->wep->obj->reloadable()) {
+        pl->wep->field_0x26 |= 1;
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     }
 }
 
@@ -364,7 +364,7 @@ static void Vp70_set00(cPlayer* pl)
     mot3.set(pl, WepData(18), WepData(23), WepData(25), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     pl->motionMove();
-    pl->field_0x4e0 = 0;
+    pl->work4 = 0;
     pl->r_no[3] = 1;
 }
 
@@ -379,10 +379,10 @@ static void Vp70_set02(cPlayer* pl)
         pl->r_no[3] = 0;
     }
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+    if (pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 > 22.7f && pl->motion.field_0xd4 < 23.3f) {
+    if (pl->motion.seq_frame > 22.7f && pl->motion.seq_frame < 23.3f) {
         SndCall(5, 1, &pl->getPartsPtr(24)->world, 0, 0, NULL);
     }
 }
@@ -393,10 +393,10 @@ static void Vp70_set03(cPlayer* pl)
         pl->r_no[3] = 0;
     }
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+    if (pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 > 22.7f && pl->motion.field_0xd4 < 23.3f) {
+    if (pl->motion.seq_frame > 22.7f && pl->motion.seq_frame < 23.3f) {
         SndCall(5, 1, &pl->getPartsPtr(24)->world, 0, 0, NULL);
     }
 }
@@ -427,12 +427,12 @@ static void Vp70_fire00(cPlayer* pl)
     u32 mid;
     u32 low;
 
-    pl->field_0x958->field_0x34->trigger();
-    if (pG->field_0x7ee2 == 0x11) {
+    pl->wep->obj->trigger();
+    if (pG->wep_no == 0x11) {
         up = WepData(61);
         mid = WepData(62);
         low = WepData(63);
-    } else if (pG->field_0x7ee3 == 2) {
+    } else if (pG->wep_type == 2) {
         up = WepData(20);
         mid = WepData(24);
         low = WepData(26);
@@ -445,8 +445,8 @@ static void Vp70_fire00(cPlayer* pl)
     mot3.move(m3r.now);
     MotionMove(pl, NULL);
     mot3.move(m3r.move());
-    pl->waist->set(pl->field_0x4f0, 0.4f);
-    pl->field_0x958->field_0x34->atari_info.offOba();
+    pl->waist->set(pl->work_f, 0.4f);
+    pl->wep->obj->atari_info.offOba();
     pl->body->waistMove();
     pl->partsWorldCalc();
 
@@ -462,12 +462,12 @@ static void Vp70_fire00(cPlayer* pl)
     target.z = fRand1_1() * 200.0f;
     PSMTXMultVecSR(parts->mat, &target, &target);
     PSVECAdd(&pos, &target, &target);
-    PlWepHitCheck2(pl, &pos, &target, pG->field_0x7ee2, 0, 6000.0f);
-    pl->field_0x4e0++;
-    pl->field_0x958->field_0x34->setMode(3);
+    PlWepHitCheck2(pl, &pos, &target, pG->wep_no, 0, 6000.0f);
+    pl->work4++;
+    pl->wep->obj->setMode(3);
 
     float ratio = m3r.now;
-    PlWepLockRand(pl, 2, ratio, pl->field_0x4f0);
+    PlWepLockRand(pl, 2, ratio, pl->work_f);
     m3r.set(ratio);
     pl->r_no[3] = 1;
 }
@@ -476,13 +476,13 @@ static void Vp70_fire00(cPlayer* pl)
 static void Vp70_fire01(cPlayer* pl)
 {
     pl->motionMove();
-    if (joyKamae() && joyFireOn() && pG->field_0x7ee2 == 0x11 && MotionCheckCrossFrame(&pl->motion, 1.0f)
-        && pl->field_0x4e0 < 3 && pl->field_0x958->field_0x34->bulletNum() != 0) {
+    if (joyKamae() && joyFireOn() && pG->wep_no == 0x11 && MotionCheckCrossFrame(&pl->motion, 1.0f)
+        && pl->work4 < 3 && pl->wep->obj->bulletNum() != 0) {
         pl->r_no[3] = 0;
     }
     if (MotionCheckCrossFrame(&pl->motion, 5.0f)) {
-        pl->field_0x4e0 = 0;
-        pl->field_0x958->field_0x34->atari_info.onOba();
+        pl->work4 = 0;
+        pl->wep->obj->atari_info.onOba();
         pl->setRno(0, 6, 1, 4);
     }
 }
@@ -505,12 +505,12 @@ static void Vp70_down(cPlayer* pl)
         pl->setRno(0, 0, 2, 0);
     } else {
         pl->setRno(0, 0, 0, 1);
-        pl->field_0x621 = 15;
-        pl->field_0x620 = 0;
+        pl->mot_hokan = 15;
+        pl->mot_frame = 0;
     }
     pl->motionMove();
-    pl->field_0x958->field_0x34->setMode(4);
-    pl->field_0x958->field_0x34->atari_info.offOba();
+    pl->wep->obj->setMode(4);
+    pl->wep->obj->atari_info.offOba();
     pl->ang.y -= pl->waist->set(0.0f, 0.4f);
 }
 
@@ -522,7 +522,7 @@ static void Vp70_reload(cPlayer* pl)
     case 0:
         /* FAKE: the game reads the height of the aim here and does nothing with it. A choice that the next lines
            make again does that; what it chose is not known. */
-        switch (pl->field_0x958->field_0x24) {
+        switch (pl->wep->field_0x24) {
         case 0:
             data = WepData(36);
             break;
@@ -533,8 +533,8 @@ static void Vp70_reload(cPlayer* pl)
             data = WepData(36);
             break;
         }
-        if (pG->field_0x7ee2 == 0x11) {
-            switch (pG->field_0x7eec) {
+        if (pG->wep_no == 0x11) {
+            switch (pG->reload_level) {
             default:
                 data = WepData(64);
                 break;
@@ -545,20 +545,20 @@ static void Vp70_reload(cPlayer* pl)
                 data = WepData(42);
                 break;
             }
-        } else if (pG->field_0x7ee3 == 2) {
+        } else if (pG->wep_type == 2) {
             data = WepData(22);
         } else {
             data = WepData(36);
         }
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         MotionMove(pl, NULL);
-        pl->field_0x958->field_0x24 = 1;
+        pl->wep->field_0x24 = 1;
         pl->r_no[3] = 1;
-        pl->field_0x958->field_0x34->setMode(5);
+        pl->wep->obj->setMode(5);
         break;
     case 1:
-        if (!joyKamae() && PlReloadEndTbl[pG->field_0x7ee2][pG->field_0x7eec] <= pl->motion.frame) {
-            if (pl->field_0x524 & 0x40) {
+        if (!joyKamae() && PlReloadEndTbl[pG->wep_no][pG->reload_level] <= pl->motion.frame) {
+            if (pl->pl_flag & 0x40) {
                 pl->setRno(0, 0x11, 0, 0);
             } else {
                 Vp70_down(pl);
@@ -567,7 +567,7 @@ static void Vp70_reload(cPlayer* pl)
         } else if (MotionMove(pl, NULL)) {
             if (joyKamae()) {
                 pl->setRno(0, 6, 1, 0);
-            } else if (pl->field_0x524 & 0x40) {
+            } else if (pl->pl_flag & 0x40) {
                 pl->setRno(0, 0x11, 0, 0);
             } else {
                 Vp70_down(pl);
@@ -581,7 +581,7 @@ static cObjWep* Vp70_create(cPlayer* pl)
 {
     u32 no;
 
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     case 3:
     default:
         no = 0x27;

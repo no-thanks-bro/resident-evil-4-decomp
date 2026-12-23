@@ -169,8 +169,8 @@ void EspRoomInit()
     for (i = 0; i < ESP_FILE_NUM; i++, path++) {
         path->tex_no = ESP_FILE_NONE;
     }
-    EspDataLoad(DataAdr(pG->field_0x50, 5), EST_COMMON, ESP_DATALOAD_FLG_0);
-    EspDataLoad(DataAdr(pG->field_0x50, 20), EST_CORE, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(pG->core_data, 5), EST_COMMON, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(pG->core_data, 20), EST_CORE, ESP_DATALOAD_FLG_0);
     move_loop = 200;
     cModel** list = EspEvModList;
     for (i = 0; i < 128; i++, list++) {
@@ -838,15 +838,15 @@ u64 create_screen_tex(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st)
 
     if (esp->flag & 0x10000) {
         int no = -1;
-        if (esp->core.field_0x00 & 8) {
+        if (esp->core.flag & 8) {
             no = 0;
-        } else if (esp->core.field_0x00 & 0x10) {
+        } else if (esp->core.flag & 0x10) {
             no = 1;
-        } else if (esp->core.field_0x00 & 0x20) {
+        } else if (esp->core.flag & 0x20) {
             no = 2;
-        } else if (esp->core.field_0x00 & 0x40) {
+        } else if (esp->core.flag & 0x40) {
             no = 3;
-        } else if (esp->core.field_0x00 & 0x80) {
+        } else if (esp->core.flag & 0x80) {
             no = 4;
         }
         if (no >= 0) {
@@ -898,7 +898,7 @@ u64 create_screen_tex(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st)
         AppendQuad(&esp->otw, tex->tex0, SCE_GS_TEX0_1);
         AppendQuad(&esp->otw, SCE_GS_SET_SCISSOR(0, env_w - 1, 0, env_h - 1), SCE_GS_SCISSOR_1);
         AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 0, 0, 0, 0, 0), SCE_GS_PRIM);
-        if (esp->field_0x13 == 1) {
+        if (esp->pos_type == 1) {
             AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, *(u32*)&st[0].w), SCE_GS_RGBAQ);
             if (tex->field_0x06 & 1) {
                 AppendSTReg(&esp->otw, st[0].y, st[0].x);
@@ -997,15 +997,15 @@ u64 create_screen_tex_sci(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st, 
 
     if (esp->flag & 0x10000) {
         int no = -1;
-        if (esp->core.field_0x00 & 8) {
+        if (esp->core.flag & 8) {
             no = 0;
-        } else if (esp->core.field_0x00 & 0x10) {
+        } else if (esp->core.flag & 0x10) {
             no = 1;
-        } else if (esp->core.field_0x00 & 0x20) {
+        } else if (esp->core.flag & 0x20) {
             no = 2;
-        } else if (esp->core.field_0x00 & 0x40) {
+        } else if (esp->core.flag & 0x40) {
             no = 3;
-        } else if (esp->core.field_0x00 & 0x80) {
+        } else if (esp->core.flag & 0x80) {
             no = 4;
         }
         if (no >= 0) {
@@ -1057,7 +1057,7 @@ u64 create_screen_tex_sci(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st, 
         AppendQuad(&esp->otw, tex->tex0, SCE_GS_TEX0_1);
         AppendQuad(&esp->otw, SCE_GS_SET_SCISSOR(0, env_w - 1, 0, env_h - 1), SCE_GS_SCISSOR_1);
         AppendQuad(&esp->otw, SCE_GS_SET_PRIM(5, 0, 1, 0, 0, 0, 0, 0, 0), SCE_GS_PRIM);
-        if (esp->field_0x13 == 1) {
+        if (esp->pos_type == 1) {
             for (int i = 0; i < num; i++) {
                 AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, *(u32*)&st[i].w), SCE_GS_RGBAQ);
                 if (tex->field_0x06 & 1) {

@@ -15,7 +15,7 @@
 #include "ss_model.h"
 #include "sscrn.h"
 
-/* The one who is played, field_0x7eea of the global work */
+/* The one who is played, pl_type of the global work */
 enum {
     PL_LEON,
     PL_ASHLEY,
@@ -28,7 +28,7 @@ enum {
 /* The data file with the player's weapon as the screens show it */
 void weaponFilename(char* path, int no)
 {
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case PL_LEON:
         switch (no) {
         case 0:
@@ -66,7 +66,7 @@ void weaponFilename(char* path, int no)
             sprintf(path, "SS/cmn/ss_wep51.dat");
             break;
         case 0xC:
-            if (pG->field_0x7eeb == 4) {
+            if (pG->pl_costume == 4) {
                 sprintf(path, "SS/cmn/ss_wep55.dat");
             } else {
                 sprintf(path, "SS/cmn/ss_wep12.dat");
@@ -183,11 +183,11 @@ void tel00ModelInit(cModel* model, u32* data)
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    model->modelInit(DataAdr(pG->field_0x58, 4), DataAdr(pG->field_0x58, 5));
-    model->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 10), DataAdr(pG->field_0x58, 5)));
+    model->modelInit(DataAdr(pG->pl_data, 4), DataAdr(pG->pl_data, 5));
+    model->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 10), DataAdr(pG->pl_data, 5)));
     model->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x25c, 10), DataAdr(wk->field_0x25c, 11)));
     model->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x25c, 12), DataAdr(data, 16)));
-    model->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 9), DataAdr(pG->field_0x58, 7)));
+    model->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 9), DataAdr(pG->pl_data, 7)));
     model->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
 }
 
@@ -223,7 +223,7 @@ void playerModelInit()
     g_bl_flag = 0;
     g_pBl = MapMgr.at(3);
     g_pBl->be_flag &= ~2;
-    switch (pG->field_0x7eea) {
+    switch (pG->pl_type) {
     case PL_LEON:
         leonModelInit(no, attached);
         break;
@@ -254,20 +254,20 @@ void ashleyModelInit()
     SUB_SCREEN* wk = &SubScreenWk;
     cModel* pl = g_pPl;
 
-    pl->modelInit(DataAdr(pG->field_0x58, 4), DataAdr(pG->field_0x58, 5));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 8), DataAdr(pG->field_0x58, 11)));
-    if (pG->field_0x7eeb == 2) {
-        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), DataAdr(pG->field_0x58, 5)));
-        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 21), DataAdr(pG->field_0x58, 5)));
+    pl->modelInit(DataAdr(pG->pl_data, 4), DataAdr(pG->pl_data, 5));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 8), DataAdr(pG->pl_data, 11)));
+    if (pG->pl_costume == 2) {
+        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), DataAdr(pG->pl_data, 5)));
+        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 21), DataAdr(pG->pl_data, 5)));
     } else {
-        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 17), DataAdr(pG->field_0x58, 5)));
-        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 5)));
+        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 17), DataAdr(pG->pl_data, 5)));
+        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 5)));
     }
     pl->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     pl->pos = ashley_pos;
     pl->ang = ashley_ang;
     pl->sca.x = pl->sca.y = pl->sca.z = ashley_sca;
-    if (pG->field_0x7eeb == 2) {
+    if (pG->pl_costume == 2) {
         if (Rnd() & 7) {
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->field_0x24c, 23), NULL, 0, 4, 0);
         } else {
@@ -298,10 +298,10 @@ void adaModelInit(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->modelInit(DataAdr(pG->field_0x58, 4), DataAdr(pG->field_0x58, 5));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 6), DataAdr(pG->field_0x58, 7)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 8), DataAdr(pG->field_0x58, 7)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 9), DataAdr(pG->field_0x58, 10)));
+    pl->modelInit(DataAdr(pG->pl_data, 4), DataAdr(pG->pl_data, 5));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 6), DataAdr(pG->pl_data, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 8), DataAdr(pG->pl_data, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 9), DataAdr(pG->pl_data, 10)));
     pl->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     pl->pos = ada_pos;
     pl->ang = ada_ang;
@@ -373,14 +373,14 @@ void adaModelInit(u16 no, u16 attached)
         g_wp_flag = 0;
         break;
     }
-    if (pG->field_0x7eeb == 0) {
+    if (pG->pl_costume == 0) {
         cParts* parts = pl->getPartsPtr(0x4E);
 
         if (parts) {
             parts->ang.x = -70.0f * PI / 180.0f;
         }
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         cParts* parts = pl->getPartsPtr(0x4E);
 
         if (parts) {
@@ -399,21 +399,21 @@ static void adaKnife(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 5), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), tex));
-    wp->modelInit(DataAdr(pG->field_0x58, 106), DataAdr(pG->field_0x58, 107));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), tex));
+    wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
     wp->be_flag &= ~2;
@@ -431,23 +431,23 @@ static void adaWep01(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
     }
     pl->addModel(info);
-    if (pG->field_0x7eeb == 3) {
-        info = sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 21), tex);
+    if (pG->pl_costume == 3) {
+        info = sscrnModInfoMgr.create(DataAdr(pG->pl_data, 21), tex);
     } else {
-        info = sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), tex);
+        info = sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), tex);
     }
     pl->addModel(info);
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
@@ -469,20 +469,20 @@ static void adaWep0B(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 19), tex));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 19), tex));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->parts->pos.x = 35.0f;
@@ -502,20 +502,20 @@ static void adaWep0A(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 9), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), tex));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), tex));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else {
@@ -536,20 +536,20 @@ static void adaGrenade(u16 no, u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 5), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), tex));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), tex));
 
     u32 mdl;
     u32 wp_tex;
@@ -557,28 +557,28 @@ static void adaGrenade(u16 no, u16 attached)
     switch (no) {
     case 0x13:
     default:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 107);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 107);
         break;
     case 0x16:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 109);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 109);
         break;
     case 0x17:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 111);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 111);
         break;
     case 0x19:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 126);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 126);
         break;
     case 0x1F:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 127);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 127);
         break;
     case 0x20:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 128);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 128);
         break;
     }
     wp->modelInit(mdl, wp_tex);
@@ -631,20 +631,20 @@ static void adaWep07(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), tex));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), tex));
     wp->modelInit(DataAdr(wk->field_0x280, 4), DataAdr(wk->field_0x280, 5));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -661,20 +661,20 @@ static void adaWep0C(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 23), tex));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 23), tex));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -691,20 +691,20 @@ static void adaWep30(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), tex));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), tex));
     wp->modelInit(DataAdr(wk->field_0x280, 4), DataAdr(wk->field_0x280, 5));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -722,20 +722,20 @@ static void adaWep04(u16 attached)
     u32 tex;
     cModelInfo* info;
 
-    if (pG->field_0x7eeb == 3) {
-        tex = DataAdr(pG->field_0x58, 16);
+    if (pG->pl_costume == 3) {
+        tex = DataAdr(pG->pl_data, 16);
     } else {
-        tex = DataAdr(pG->field_0x58, 5);
+        tex = DataAdr(pG->pl_data, 5);
     }
-    if (pG->field_0x7eeb == 3) {
+    if (pG->pl_costume == 3) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), tex);
     } else {
         info = sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), tex);
     }
     pl->addModel(info);
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 21), tex));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 21), tex));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -756,11 +756,11 @@ void klauserModelInit(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->modelInit(DataAdr(pG->field_0x58, 4), DataAdr(pG->field_0x58, 5));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 6), DataAdr(pG->field_0x58, 7)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 8), DataAdr(pG->field_0x58, 9)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 14), DataAdr(pG->field_0x58, 15)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 17)));
+    pl->modelInit(DataAdr(pG->pl_data, 4), DataAdr(pG->pl_data, 5));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 6), DataAdr(pG->pl_data, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 8), DataAdr(pG->pl_data, 9)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 14), DataAdr(pG->pl_data, 15)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
     pl->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     pl->pos = klauser_pos;
     pl->ang = klauser_ang;
@@ -812,9 +812,9 @@ static void klauserKnife(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 13), DataAdr(pG->field_0x58, 9)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), DataAdr(pG->field_0x58, 17)));
-    wp->modelInit(DataAdr(pG->field_0x58, 106), DataAdr(pG->field_0x58, 107));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 13), DataAdr(pG->pl_data, 9)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), DataAdr(pG->pl_data, 17)));
+    wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
     wp->be_flag &= ~2;
@@ -829,7 +829,7 @@ static void klauserWep1C(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 4), DataAdr(wk->field_0x280, 5));
     wp->parts->parent = pl->getPartsPtr(16);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -844,7 +844,7 @@ static void klauserGrenade(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->pl_data, 17)));
 
     u32 mdl;
     u32 wp_tex;
@@ -852,28 +852,28 @@ static void klauserGrenade(u16 no, u16 attached)
     switch (no) {
     case 0x13:
     default:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 107);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 107);
         break;
     case 0x16:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 109);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 109);
         break;
     case 0x17:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 111);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 111);
         break;
     case 0x19:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 126);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 126);
         break;
     case 0x1F:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 127);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 127);
         break;
     case 0x20:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 128);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 128);
         break;
     }
     wp->modelInit(mdl, wp_tex);
@@ -929,9 +929,9 @@ void hunkModelInit(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->modelInit(DataAdr(pG->field_0x58, 4), DataAdr(pG->field_0x58, 5));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 6), DataAdr(pG->field_0x58, 7)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 17)));
+    pl->modelInit(DataAdr(pG->pl_data, 4), DataAdr(pG->pl_data, 5));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 6), DataAdr(pG->pl_data, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
     pl->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     pl->pos = hunk_pos;
     pl->ang = hunk_ang;
@@ -982,8 +982,8 @@ static void hunkKnife(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), DataAdr(pG->field_0x58, 17)));
-    wp->modelInit(DataAdr(pG->field_0x58, 106), DataAdr(pG->field_0x58, 107));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), DataAdr(pG->pl_data, 17)));
+    wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
     wp->be_flag &= ~2;
@@ -998,7 +998,7 @@ static void hunkWep0B(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1012,7 +1012,7 @@ static void hunkGrenade(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->pl_data, 17)));
 
     u32 mdl;
     u32 wp_tex;
@@ -1020,28 +1020,28 @@ static void hunkGrenade(u16 no, u16 attached)
     switch (no) {
     case 0x13:
     default:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 107);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 107);
         break;
     case 0x16:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 109);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 109);
         break;
     case 0x17:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 111);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 111);
         break;
     case 0x19:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 126);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 126);
         break;
     case 0x1F:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 127);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 127);
         break;
     case 0x20:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 128);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 128);
         break;
     }
     wp->modelInit(mdl, wp_tex);
@@ -1099,10 +1099,10 @@ void weskerModelInit(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->modelInit(DataAdr(pG->field_0x58, 4), DataAdr(pG->field_0x58, 5));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 10), DataAdr(pG->field_0x58, 5)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 8), DataAdr(pG->field_0x58, 7)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 6), DataAdr(pG->field_0x58, 7)));
+    pl->modelInit(DataAdr(pG->pl_data, 4), DataAdr(pG->pl_data, 5));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 10), DataAdr(pG->pl_data, 5)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 8), DataAdr(pG->pl_data, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 6), DataAdr(pG->pl_data, 7)));
     pl->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     pl->pos = wesker_pos;
     pl->ang = wesker_ang;
@@ -1159,9 +1159,9 @@ static void weskerKnife(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 17)));
-    wp->modelInit(DataAdr(pG->field_0x58, 106), DataAdr(pG->field_0x58, 107));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
+    wp->modelInit(DataAdr(pG->pl_data, 106), DataAdr(pG->pl_data, 107));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
     wp->be_flag &= ~2;
@@ -1176,8 +1176,8 @@ static void weskerWep02(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else {
@@ -1195,8 +1195,8 @@ static void weskerWep06(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1210,8 +1210,8 @@ static void weskerGrenade(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
 
     u32 mdl;
     u32 wp_tex;
@@ -1219,28 +1219,28 @@ static void weskerGrenade(u16 no, u16 attached)
     switch (no) {
     case 0x13:
     default:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 107);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 107);
         break;
     case 0x16:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 109);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 109);
         break;
     case 0x17:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 111);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 111);
         break;
     case 0x19:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 126);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 126);
         break;
     case 0x1F:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 127);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 127);
         break;
     case 0x20:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 128);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 128);
         break;
     }
     wp->modelInit(mdl, wp_tex);
@@ -1289,8 +1289,8 @@ static void weskerWep0A(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1329,14 +1329,14 @@ void leonModelInit(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->modelInit(DataAdr(pG->field_0x58, 4), DataAdr(pG->field_0x58, 5));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 10), DataAdr(pG->field_0x58, 5)));
-    if (pG->field_0x7eeb >= 1 && pG->field_0x7eeb <= 3) {
-        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 16), DataAdr(pG->field_0x58, 5)));
+    pl->modelInit(DataAdr(pG->pl_data, 4), DataAdr(pG->pl_data, 5));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 10), DataAdr(pG->pl_data, 5)));
+    if (pG->pl_costume >= 1 && pG->pl_costume <= 3) {
+        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 16), DataAdr(pG->pl_data, 5)));
     }
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 8), DataAdr(pG->field_0x58, 7)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 6), DataAdr(pG->field_0x58, 7)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 9), DataAdr(pG->field_0x58, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 8), DataAdr(pG->pl_data, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 6), DataAdr(pG->pl_data, 7)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 9), DataAdr(pG->pl_data, 7)));
     pl->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     pl->pos = leon_pos;
     pl->ang = leon_ang;
@@ -1444,8 +1444,8 @@ static void leonKnife(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 18), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 18), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 0.0f;
@@ -1461,8 +1461,8 @@ static void leonWep01(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else if (attached == 1) {
@@ -1480,8 +1480,8 @@ static void leonWep02(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else if (attached == 1) {
@@ -1499,8 +1499,8 @@ static void leonWep03(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else if (attached == 2) {
@@ -1522,8 +1522,8 @@ static void leonWep04(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else if (attached == 1) {
@@ -1541,8 +1541,8 @@ static void leonWep05(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1556,8 +1556,8 @@ static void leonWep06(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else if (attached == 1) {
@@ -1575,8 +1575,8 @@ static void leonWep07(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 4), DataAdr(wk->field_0x280, 5));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1590,8 +1590,8 @@ static void leonWep08(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 25), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 25), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 4), DataAdr(wk->field_0x280, 5));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1605,8 +1605,8 @@ static void leonWep09(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else if (attached == 1) {
@@ -1626,8 +1626,8 @@ static void leonWep0A(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 8), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else if (attached == 1) {
@@ -1647,8 +1647,8 @@ static void leonWep0B(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 9), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 21), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 9), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 21), DataAdr(pG->pl_data, 17)));
     switch (attached) {
     case 0:
     default:
@@ -1685,13 +1685,13 @@ static void leonWep0C(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
-    if (pG->field_0x7eeb == 4) {
+    if (pG->pl_costume == 4) {
         if (Rnd() & 7) {
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->field_0x280, 7), NULL, 0, 4, 0);
         } else {
@@ -1714,9 +1714,9 @@ static void leonWep0D(u16 attached)
     cModel* bl = g_pBl;
     cModelInfo* info;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
-    info = wp->modelInit(DataAdr(pG->field_0x58, 118), DataAdr(pG->field_0x58, 117));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
+    info = wp->modelInit(DataAdr(pG->pl_data, 118), DataAdr(pG->pl_data, 117));
     if (attached == 1) {
         info->color.r = 0xA0;
         info->color.g = 0xD0;
@@ -1724,7 +1724,7 @@ static void leonWep0D(u16 attached)
         info->color.a = 0xFF;
     }
     wp->parts->parent = pl->getPartsPtr(10);
-    info = bl->modelInit(DataAdr(pG->field_0x58, 112), DataAdr(pG->field_0x58, 113));
+    info = bl->modelInit(DataAdr(pG->pl_data, 112), DataAdr(pG->pl_data, 113));
     if (attached == 1) {
         info->color.r = 0xFF;
         info->color.g = 0x78;
@@ -1755,8 +1755,8 @@ static void leonWep0E(u16 attached)
     cModel* wp = g_pWp;
     cParts* parts;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     if (attached == 0) {
         wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     } else {
@@ -1785,8 +1785,8 @@ static void leonWep0F(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 7), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1800,8 +1800,8 @@ static void leonWep10(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1815,8 +1815,8 @@ static void leonWep11(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1830,8 +1830,8 @@ static void leonWep21(u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 22), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 22), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 4), DataAdr(wk->field_0x280, 5));
     wp->parts->parent = pl->getPartsPtr(10);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
@@ -1845,17 +1845,17 @@ static void leonGrenade(u16 no, u16 attached)
     cModel* pl = g_pPl;
     cModel* wp = g_pWp;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 4), DataAdr(pG->pl_data, 17)));
     switch (no) {
     case 0x13:
     case 0x16:
     case 0x17:
-        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 20), DataAdr(pG->field_0x58, 17)));
+        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
         break;
     case 0x19:
     case 0x1F:
     case 0x20:
-        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 21), DataAdr(pG->field_0x58, 17)));
+        pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 21), DataAdr(pG->pl_data, 17)));
         break;
     }
 
@@ -1865,28 +1865,28 @@ static void leonGrenade(u16 no, u16 attached)
     switch (no) {
     case 0x13:
     default:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 107);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 107);
         break;
     case 0x16:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 109);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 109);
         break;
     case 0x17:
-        mdl = DataAdr(pG->field_0x58, 106);
-        wp_tex = DataAdr(pG->field_0x58, 111);
+        mdl = DataAdr(pG->pl_data, 106);
+        wp_tex = DataAdr(pG->pl_data, 111);
         break;
     case 0x19:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 126);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 126);
         break;
     case 0x1F:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 127);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 127);
         break;
     case 0x20:
-        mdl = DataAdr(pG->field_0x58, 125);
-        wp_tex = DataAdr(pG->field_0x58, 128);
+        mdl = DataAdr(pG->pl_data, 125);
+        wp_tex = DataAdr(pG->pl_data, 128);
         break;
     }
     wp->modelInit(mdl, wp_tex);
@@ -1937,8 +1937,8 @@ static void leonWep2E(u16 attached)
     cModel* wp = g_pWp;
     cParts* parts;
 
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->field_0x58, 17)));
-    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->field_0x58, 24), DataAdr(pG->field_0x58, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->field_0x280, 6), DataAdr(pG->pl_data, 17)));
+    pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 24), DataAdr(pG->pl_data, 17)));
     wp->modelInit(DataAdr(wk->field_0x280, 5), DataAdr(wk->field_0x280, 4));
     wp->getPartsPtr(1)->parent = pl->getPartsPtr(10);
     parts = wp->getPartsPtr(1);
@@ -1954,8 +1954,8 @@ static void leonWep2E(u16 attached)
 
     bool is_on = false;
 
-    if (pG->field_0x7ee2 == 0x2E) {
-        is_on = ckState((cObjLaser*)pPL->field_0x958->field_0x34, 4);
+    if (pG->wep_no == 0x2E) {
+        is_on = ckState((cObjLaser*)pPL->wep->obj, 4);
     }
     if (is_on) {
         MotionSetCore(wp, &wp->motion, (void*)DataAdr(wk->field_0x280, 8), NULL, 0, 4, 0);

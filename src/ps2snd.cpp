@@ -333,7 +333,7 @@ void SndInit()
     pSnd = &Snd;
     memset(pSnd, 0, sizeof(SND_WORK));
     SndAdxInit();
-    pSys->field_0x0c = CSE_SOUND_STEREO;
+    pSys->sound_mode = CSE_SOUND_STEREO;
     SndMem.bgm = (SND_BGM_FILE*)adr;
     id = DvdRead(0x16B, SND_FILE_ADR, 0, 0, 0, 1, SOURCE_FILE, 509);
     Dvd.ReadCheck(id, &size, NULL, NULL);
@@ -1785,7 +1785,7 @@ int SndSetMasterVol(u32 flag, u8 vol)
 
 void SndSetOutputMode(u32 mode, u8)
 {
-    pSys->field_0x0c = mode;
+    pSys->sound_mode = mode;
     switch (mode) {
     case 0:
         CseSetSoundMode(CSE_SOUND_MONO);
@@ -1797,7 +1797,7 @@ void SndSetOutputMode(u32 mode, u8)
         CseSetSoundMode(CSE_SOUND_SURROUND);
         break;
     }
-    if (pSys->field_0x0c == CSE_SOUND_MONO) {
+    if (pSys->sound_mode == CSE_SOUND_MONO) {
         ADXT_SetOutputMono(1);
     } else {
         ADXT_SetOutputMono(0);
@@ -1948,7 +1948,7 @@ static void SndSeMove()
                 param.flag |= SE_FLAG_PAN;
             }
         }
-        if (pSys->field_0x0c == CSE_SOUND_SURROUND && sit->kind) {
+        if (pSys->sound_mode == CSE_SOUND_SURROUND && sit->kind) {
             u8 attr; /* FAKE: a direct store of the numbers keeps the 2 in a register for the whole loop */
             if (sit->attr == -1) {
                 attr = 0xF;
@@ -1993,7 +1993,7 @@ static void SndSeMove()
                     param.flag |= SE_FLAG_PAN;
                 }
             }
-            if (pSys->field_0x0c == CSE_SOUND_SURROUND && sit->kind) {
+            if (pSys->sound_mode == CSE_SOUND_SURROUND && sit->kind) {
                 param.vol = calc.vol2;
             } else {
                 param.vol = calc.vol;

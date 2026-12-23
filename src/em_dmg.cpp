@@ -353,16 +353,16 @@ int GetWepDmVal(cEm* em, u32 kind, u32 level)
             break;
         }
     }
-    if (pG->field_0x7eea == 4 && kind == 0x14) {
+    if (pG->pl_type == 4 && kind == 0x14) {
         damage *= 10;
     }
-    if (pG->field_0x7eea == 5 && kind == 0x14) {
+    if (pG->pl_type == 5 && kind == 0x14) {
         damage *= 10;
     }
-    if (pG->field_0x7eea == 3 && kind == 0x14) {
+    if (pG->pl_type == 3 && kind == 0x14) {
         damage *= 5;
     }
-    if (pG->field_0x7eea == 2 && kind == 0x14) {
+    if (pG->pl_type == 2 && kind == 0x14) {
         damage *= 2;
     }
     damage = damage * rate + 0.5f;

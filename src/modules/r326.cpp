@@ -105,7 +105,7 @@ static void objTask()
     pWork->obj->motionSet(DataAdr(pG->room_data, 35), 10, 0, 4, 0);
     Vec hit_pos = { 300.0f, 0.0f, 0.0f };
     Vec hit_ang = { 0.0f, 0.0f, 1.5707964f };
-    pWork->hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &hit_pos, &hit_ang, 0);
+    pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos, &hit_ang, 0);
     pWork->hit->setParent((cEm*)pWork->obj, 0, 0);
     YarareInit(pWork->hit, 0.0f, 0.0f, 0.0f, 260.0f, 600.0f, 0, 1);
     EstSet(NULL, -1, NULL, NULL, 1, 0, 0x10, 0, NULL, NULL);

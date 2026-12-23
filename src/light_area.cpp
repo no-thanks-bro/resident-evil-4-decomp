@@ -122,16 +122,16 @@ static void checkArea(cEm* em, int target)
 
     if (em == pPL) {
         cPlayer* pl = (cPlayer*)em;
-        if (pl->field_0x958->field_0x34) {
-            pl->field_0x958->field_0x34->state.SetLightIgnore(1);
-            pl->field_0x958->field_0x34->state.setScale(now);
-            pl->field_0x958->field_0x34->state.setLight(em->state.getLight());
+        if (pl->wep->obj) {
+            pl->wep->obj->state.SetLightIgnore(1);
+            pl->wep->obj->state.setScale(now);
+            pl->wep->obj->state.setLight(em->state.getLight());
             if (em->state.isScale()) {
-                pl->field_0x958->field_0x34->state.setScaleOn(true);
+                pl->wep->obj->state.setScaleOn(true);
             } else {
-                pl->field_0x958->field_0x34->state.setScaleOn(false);
+                pl->wep->obj->state.setScaleOn(false);
             }
-            cObjLauncher* wep = (cObjLauncher*)pl->field_0x958->field_0x34;
+            cObjLauncher* wep = (cObjLauncher*)pl->wep->obj;
             if (wep->id == 0x23 && wep->rocket) {
                 wep->rocket->state.SetLightIgnore(1);
                 wep->rocket->state.setScale(now);

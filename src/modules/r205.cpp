@@ -155,7 +155,7 @@ void R205Init()
 
     Vec pos = { 0.0f, -425.0f, 0.0f };
     for (i = 0; i < BLADE_MAX; i++) {
-        pWork->hit[i] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, NULL, 1);
+        pWork->hit[i] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL, 1);
         pWork->hit[i]->setParent((cEm*)pWork->blade[i].obj, 0, 0);
         YarareInitCube(pWork->hit[i], 0.0f, -400.0f, 0.0f, 1700.0f, 1300.0f, 100.0f, 0, 1);
     }
@@ -174,15 +174,15 @@ void R205Main()
         }
     }
     if (SceAtHitCheck(12) == 1) {
-        Flg_on(pG->field_0x1d0, 2);
+        Flg_on(pG->sce_at_flag, 2);
     } else if (SceAtHitCheck(13) == 1) {
-        Flg_on(pG->field_0x1d0, 1);
+        Flg_on(pG->sce_at_flag, 1);
     } else if (SceAtHitCheck(14) == 1) {
-        Flg_on(pG->field_0x1d0, 1);
+        Flg_on(pG->sce_at_flag, 1);
     } else if (SceAtHitCheck(15) == 1) {
-        Flg_on(pG->field_0x1d0, 0);
+        Flg_on(pG->sce_at_flag, 0);
     } else if (SceAtHitCheck(16) == 1) {
-        Flg_on(pG->field_0x1d0, 0);
+        Flg_on(pG->sce_at_flag, 0);
     }
     enemy1();
     enemy3();
@@ -220,7 +220,7 @@ static void enemy1()
 
 static void enemy2()
 {
-    if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->field_0x1d0, 0) && pWork->em[0].dead == true && pWork->em[7].dead == true) {
+    if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->sce_at_flag, 0) && pWork->em[0].dead == true && pWork->em[7].dead == true) {
         RSF_ON(pG->room_no, 3);
         pWork->em[2].em.setEm(0x6A, -1, true, true, true);
     }
@@ -228,7 +228,7 @@ static void enemy2()
 
 static void enemy3()
 {
-    if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->field_0x1d0, 1) && RSF_CK(pG->room_no, 2) && RSF_CK(pG->room_no, 7)
+    if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->sce_at_flag, 1) && RSF_CK(pG->room_no, 2) && RSF_CK(pG->room_no, 7)
         && countEnemy(13, 14) < 2) {
         RSF_ON(pG->room_no, 4);
         pWork->em[3].em.setEm(0x6B, -1, true, true, true);
@@ -237,7 +237,7 @@ static void enemy3()
 
 static void enemy4()
 {
-    if (!RSF_CK(pG->room_no, 6) && Flg_ck(pG->field_0x1d0, 2) && RSF_CK(pG->room_no, 0) && countEnemy(12, -1) < 2) {
+    if (!RSF_CK(pG->room_no, 6) && Flg_ck(pG->sce_at_flag, 2) && RSF_CK(pG->room_no, 0) && countEnemy(12, -1) < 2) {
         RSF_ON(pG->room_no, 6);
         pWork->em[4].em.setEm(0x6E, -1, true, true, true);
     }
@@ -467,7 +467,7 @@ static void strTask()
     for (;;) {
         int is_find = SceCkFindPL(NULL);
 
-        if (Flg_ck(pG->field_0x1d0, 6)) {
+        if (Flg_ck(pG->sce_at_flag, 6)) {
             is_find = 0;
         }
         if (is_find == 1) {

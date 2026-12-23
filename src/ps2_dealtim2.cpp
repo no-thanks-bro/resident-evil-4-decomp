@@ -318,7 +318,7 @@ void PS2SET::otw_copy_buffer(short fbp)
     PutQuad(otw.vif1_ptr, SCE_GS_SET_TEX0(3584, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0), 6);
     PutQuad(otw.vif1_ptr, SCE_GS_SET_CLAMP(2, 2, 0, 511, 0, 447), 8);
     PutQuad(otw.vif1_ptr, 0x116, SCE_GS_PRIM);
-    u64 c = pSys->field_0x0a * 2;
+    u64 c = pSys->bright * 2;
     PutQuad(otw.vif1_ptr, SCE_GS_SET_RGBAQ(c, c, c, 0x80, 0), SCE_GS_RGBAQ);
 
     int y;

@@ -219,7 +219,7 @@ void PadRead()
     Key.on = 0;
     key_bit = 1;
     for (i = 0; i < KEY_NUM; i++) {
-        if (Joy[0].on & Key_type_tbl[pSys->field_0x0b][i]) {
+        if (Joy[0].on & Key_type_tbl[pSys->key_type][i]) {
             Key.on |= key_bit;
         }
         key_bit <<= 1;

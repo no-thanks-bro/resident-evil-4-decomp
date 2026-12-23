@@ -111,7 +111,7 @@ static void Em23DamageCk(cEm23* em)
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
         near = 0;
-        if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+        if (em->dmg_info.yarare->dist2 < 36000000.0f) {
             near = 1;
         }
         switch (em->dmg_info.kind) {
@@ -226,7 +226,7 @@ void cEm23::move()
     } else {
         wk->flag &= ~2;
     }
-    if ((em->motion.field_0xcc & 0x80) && em->pos.y - pPL->pos.y < 3000.0f) {
+    if ((em->motion.seq_flag & 0x80) && em->pos.y - pPL->pos.y < 3000.0f) {
         SndCall(8, 0xB, &em->pos, em->id, 0, em);
     }
 }
@@ -369,7 +369,7 @@ static void Em23_R1_00(cEm23* em)
         wk->timer = 7;
         em->r_no[2]++;
     case 3:
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em23WingSet(em, 0);
             Ctrl11SetSe(wk->ctrl11, em, 10, 10, 11);
         }
@@ -504,7 +504,7 @@ static void Em23_R1_02(cEm23* em)
     case 1:
         em->ang.y += Muku2(em->ang.y, wk->goal, RAD(11.25f));
         em->ang.y = LIMIT_ANGLE(em->ang.y);
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em23WingSet(em, 0);
             Ctrl11SetSe(wk->ctrl11, em, 10, 10, 11);
         }
@@ -540,7 +540,7 @@ static void Em23_R1_03(cEm23* em)
     case 1:
         em->ang.y += Muku2(em->ang.y, wk->goal, RAD(11.25f));
         em->ang.y = LIMIT_ANGLE(em->ang.y);
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em23WingSet(em, 0);
             Ctrl11SetSe(wk->ctrl11, em, 10, 10, 11);
         }

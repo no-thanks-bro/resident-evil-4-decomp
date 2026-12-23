@@ -14,7 +14,7 @@
 #include "rnd.h"
 
 /* Leon in his gangster's suit */
-#define IS_GANGSTER (pG->field_0x7eea == 0 && pG->field_0x7eed == 2)
+#define IS_GANGSTER (pG->pl_type == 0 && pG->sub_costume == 2)
 
 class cObjTompson : public cObjWep {
 public:
@@ -43,7 +43,7 @@ void cObjTompson::init(const cModel* model)
         atari_info.off();
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
-        field_0x410 = (cModel*)model;
+        parent_model = (cModel*)model;
         field_0x414 = 0x34;
         SetDataAdr(field_0x3f0, WepData(41));
         resetMotion();
@@ -54,7 +54,7 @@ void cObjTompson::init(const cModel* model)
 
 void cObjTompson::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
 
         if (ItemMgr.bulletNum()) {
@@ -68,8 +68,8 @@ void cObjTompson::moveFire()
         SndCall(2, 0x15, &pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
         setCartridge();
-        VibSetData(DataAdr(pG->field_0x50, 7), 10, 1);
-        field_0x417 = 1;
+        VibSetData(DataAdr(pG->core_data, 7), 10, 1);
+        step = 1;
     }
 }
 
@@ -81,11 +81,11 @@ void cObjTompson::moveReload()
     if (IS_GANGSTER) {
         return;
     }
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
         u16 se;
 
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             mot = WepData(40);
             break;
@@ -97,7 +97,7 @@ void cObjTompson::moveReload()
             break;
         }
         motionSet(mot, 0, 0, 1, 0);
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             se = 2;
             break;
@@ -108,9 +108,9 @@ void cObjTompson::moveReload()
             se = 0x21;
             break;
         }
-        field_0x41c = SndCall(2, se, &parts->world, 0, 0, NULL);
-        field_0x417 = 1;
-    } else if (MotionCheckCrossFrame(&motion, reload_frame[pG->field_0x7eec])) {
+        snd_id = SndCall(2, se, &parts->world, 0, 0, NULL);
+        step = 1;
+    } else if (MotionCheckCrossFrame(&motion, reload_frame[pG->reload_level])) {
         ItemMgr.reload();
     }
 }
@@ -146,44 +146,44 @@ void cObjTompson::setCartridge()
 
 void cObjTompson::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(13);
-    pl->field_0x528[0x01] = 0;
-    pl->field_0x528[0x02] = WepData(18);
-    pl->field_0x528[0x03] = WepData(19);
-    pl->field_0x528[0x06] = WepData(22);
-    pl->field_0x528[0x07] = WepData(23);
-    pl->field_0x528[0x08] = WepData(20);
-    pl->field_0x528[0x09] = WepData(21);
-    pl->field_0x528[0x0B] = WepData(24);
-    pl->field_0x528[0x0C] = WepData(25);
-    pl->field_0x528[0x0D] = WepData(14);
-    pl->field_0x528[0x0E] = WepData(15);
-    pl->field_0x528[0x0F] = WepData(16);
-    pl->field_0x528[0x10] = WepData(17);
-    pl->field_0x528[0x5D] = 0;
-    pl->field_0x528[0x5E] = 0;
-    pl->field_0x528[0x5B] = WepData(37);
-    pl->field_0x528[0x57] = WepData(38);
-    pl->field_0x528[0x52] = WepData(41);
+    pl->mot_tbl[0x00] = WepData(13);
+    pl->mot_tbl[0x01] = 0;
+    pl->mot_tbl[0x02] = WepData(18);
+    pl->mot_tbl[0x03] = WepData(19);
+    pl->mot_tbl[0x06] = WepData(22);
+    pl->mot_tbl[0x07] = WepData(23);
+    pl->mot_tbl[0x08] = WepData(20);
+    pl->mot_tbl[0x09] = WepData(21);
+    pl->mot_tbl[0x0B] = WepData(24);
+    pl->mot_tbl[0x0C] = WepData(25);
+    pl->mot_tbl[0x0D] = WepData(14);
+    pl->mot_tbl[0x0E] = WepData(15);
+    pl->mot_tbl[0x0F] = WepData(16);
+    pl->mot_tbl[0x10] = WepData(17);
+    pl->mot_tbl[0x5D] = 0;
+    pl->mot_tbl[0x5E] = 0;
+    pl->mot_tbl[0x5B] = WepData(37);
+    pl->mot_tbl[0x57] = WepData(38);
+    pl->mot_tbl[0x52] = WepData(41);
     if (IS_GANGSTER) {
-        pl->field_0x528[0x39] = 0;
-        pl->field_0x528[0x3A] = 0;
-        pl->field_0x528[0x3D] = 0;
-        pl->field_0x528[0x41] = 0;
-        pl->field_0x528[0x42] = 0;
-        pl->field_0x528[0x3F] = 0;
-        pl->field_0x528[0x40] = 0;
+        pl->mot_tbl[0x39] = 0;
+        pl->mot_tbl[0x3A] = 0;
+        pl->mot_tbl[0x3D] = 0;
+        pl->mot_tbl[0x41] = 0;
+        pl->mot_tbl[0x42] = 0;
+        pl->mot_tbl[0x3F] = 0;
+        pl->mot_tbl[0x40] = 0;
     } else {
-        pl->field_0x528[0x39] = WepData(54);
-        pl->field_0x528[0x3A] = WepData(55);
-        pl->field_0x528[0x3D] = DataAdr(pG->field_0x58, 93);
-        pl->field_0x528[0x41] = WepData(56);
-        pl->field_0x528[0x42] = WepData(57);
-        pl->field_0x528[0x3F] = WepData(52);
-        pl->field_0x528[0x40] = WepData(53);
+        pl->mot_tbl[0x39] = WepData(54);
+        pl->mot_tbl[0x3A] = WepData(55);
+        pl->mot_tbl[0x3D] = DataAdr(pG->pl_data, 93);
+        pl->mot_tbl[0x41] = WepData(56);
+        pl->mot_tbl[0x42] = WepData(57);
+        pl->mot_tbl[0x3F] = WepData(52);
+        pl->mot_tbl[0x40] = WepData(53);
     }
-    if (pG->field_0x7eea == 2) {
-        if (pG->field_0x7eeb == 3) {
+    if (pG->pl_type == 2) {
+        if (pG->pl_costume == 3) {
             pl->body->initWepHand(WepData(59));
         } else {
             pl->body->initWepHand(WepData(12));
@@ -210,7 +210,7 @@ void cObjTompson::interrupt()
         cParts* parts = pPL->getPartsPtr(69);
 
         if (parts != NULL) {
-            if (IS_GANGSTER && pG->field_0x7ee2 == 12) {
+            if (IS_GANGSTER && pG->wep_no == 12) {
                 if (field_0x434 != 0xffffffff) {
                     if (pPL->r_no[2] == 4) {
                         SndStrStopBlock(field_0x434);

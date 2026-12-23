@@ -323,7 +323,7 @@ static void checkDamage(cEmDoor* em)
             breakChain(em, 2);
             return;
         }
-        if (yarare->field_0x2e) {
+        if (yarare->parts_no) {
             if (em->pl_dist < 9000000.0f) {
                 if (Rnd() % 5 == 0) {
                     wk->board_hp = 0.0f;
@@ -375,7 +375,7 @@ static void checkDamage(cEmDoor* em)
             breakChain(em, 2);
             return;
         }
-        if (yarare->field_0x2e) {
+        if (yarare->parts_no) {
             wk->board_hp = 0.0f;
         }
         breakBoard(em);
@@ -405,7 +405,7 @@ static void checkDamage(cEmDoor* em)
             breakLockBack(em, 0);
             return;
         }
-        if (yarare->field_0x2e && yarare->field_0x30 < 64000000.0f) {
+        if (yarare->parts_no && yarare->dist2 < 64000000.0f) {
             wk->board_hp = 0.0f;
         }
         if (yarare == &wk->yarare[13]) {
@@ -751,7 +751,7 @@ static void checkDamageBoard(cEmDoor* em)
             breakChain(em, 2);
             return;
         }
-        if (yarare->field_0x2e) {
+        if (yarare->parts_no) {
             wk->board_hp = 0.0f;
             breakBoard(em);
         } else if (wk->eff != 0xFF) {
@@ -797,7 +797,7 @@ static void checkDamageBoard(cEmDoor* em)
             breakChain(em, 2);
             return;
         }
-        if (yarare->field_0x2e) {
+        if (yarare->parts_no) {
             wk->board_hp = 0.0f;
             breakBoard(em);
         } else if (wk->eff != 0xFF) {
@@ -847,7 +847,7 @@ static void checkDamageBoard(cEmDoor* em)
             breakChain(em, 2);
             return;
         }
-        if (yarare->field_0x2e) {
+        if (yarare->parts_no) {
             wk->board_hp = 0.0f;
             breakBoard(em);
         } else if (wk->eff != 0xFF) {
@@ -896,7 +896,7 @@ static void checkDamageBoard(cEmDoor* em)
         breakChain(em, 0);
         breakChain(em, 1);
         breakChain(em, 2);
-        if (yarare->field_0x2e) {
+        if (yarare->parts_no) {
             wk->board_hp = 0.0f;
             breakBoard(em);
         } else if (wk->eff != 0xFF) {
@@ -1153,7 +1153,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
             em->em_flag &= ~0x80000000;
             em->setStatus((EM_STATUS)1);
             wk->lock = NULL;
-            yarare->field_0x2c &= ~1;
+            yarare->flag &= ~1;
         }
         wk->lock_ang = PI / 4;
         break;
@@ -1173,7 +1173,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
         em->em_flag &= ~0x80000000;
         em->setStatus((EM_STATUS)1);
         wk->lock = NULL;
-        yarare->field_0x2c &= ~1;
+        yarare->flag &= ~1;
         break;
     }
     if (wk->lock_hp <= 0) {
@@ -1222,7 +1222,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
                 *flg |= 4;
             }
             wk->lock_back = NULL;
-            yarare->field_0x2c &= ~1;
+            yarare->flag &= ~1;
         }
         wk->lock_back_ang = PI / 4;
         break;
@@ -1242,7 +1242,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
         em->em_flag &= ~0x40000000;
         em->setStatus((EM_STATUS)1);
         wk->lock_back = NULL;
-        yarare->field_0x2c &= ~1;
+        yarare->flag &= ~1;
         break;
     }
     if (wk->lock_back_hp <= 0) {
@@ -1269,7 +1269,7 @@ static void breakChain(cEmDoor* em, u32 no)
     switch (no) {
     case 0:
         yarare = &wk->yarare[13];
-        yarare->field_0x2c &= ~1;
+        yarare->flag &= ~1;
         wk->chain_hp[no] = 0;
         parts = wk->chain->getPartsPtr(1);
         EstSet(NULL, 0xFFFFFFFF, &parts->world, &wk->chain->ang, 0xCF, 1, 0, 0, NULL, NULL);
@@ -1283,7 +1283,7 @@ static void breakChain(cEmDoor* em, u32 no)
         break;
     case 1:
         yarare = &wk->yarare[14];
-        yarare->field_0x2c &= ~1;
+        yarare->flag &= ~1;
         wk->chain_hp[no] = 0;
         parts = wk->chain->getPartsPtr(2);
         EstSet(NULL, 0xFFFFFFFF, &parts->world, &wk->chain->ang, 0xCF, 2, 0, 0, NULL, NULL);
@@ -1297,7 +1297,7 @@ static void breakChain(cEmDoor* em, u32 no)
         break;
     case 2:
         yarare = &wk->yarare[15];
-        yarare->field_0x2c &= ~1;
+        yarare->flag &= ~1;
         wk->chain_hp[no] = 0;
         parts = wk->chain->getPartsPtr(3);
         EstSet(NULL, 0xFFFFFFFF, &parts->world, &wk->chain->ang, 0xCF, 3, 0, 0, NULL, NULL);
@@ -1319,19 +1319,19 @@ static void breakBoard(cEmDoor* em)
     EM_LIST* list = &pG->em_list[em->list_no];
     YARARE_INFO* yarare = em->dmg_info.yarare;
 
-    if (yarare->field_0x2e) {
-        cParts* parts = em->getPartsPtr(yarare->field_0x2e - 1);
+    if (yarare->parts_no) {
+        cParts* parts = em->getPartsPtr(yarare->parts_no - 1);
         if (wk->board_hp <= 0.0f) {
             wk->board_hp = (int)((Rnd() & 1) + 1);
             parts->sca.x = 0.0f;
             parts->sca.y = 0.0f;
             parts->sca.z = 0.0f;
-            yarare->field_0x2c &= ~1;
+            yarare->flag &= ~1;
             if (em->type == 4) {
                 if (wk->eff != 0xFF) {
                     Vec v;
                     Vec ang;
-                    cParts* p = em->getPartsPtr(yarare->field_0x2e - 1);
+                    cParts* p = em->getPartsPtr(yarare->parts_no - 1);
                     v.x = 0.0f;
                     v.y = 0.0f;
                     v.z = 1.0f;
@@ -1626,7 +1626,7 @@ static void r1_openMotion(cEmDoor* em)
         dropArrows(em);
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xd4 > 14.7f && em->motion.field_0xd4 < 15.3f) {
+        if (em->motion.seq_frame > 14.7f && em->motion.seq_frame < 15.3f) {
             if (wk->se_cancel == 0) {
                 switch (em->type) {
                 case 0:
@@ -2581,7 +2581,7 @@ void cEmDoor::setYarare()
     }
     if (type != 4) {
         u32 bit = 0x8000;
-        yarare.field_0x24 = 500.0f;
+        yarare.h = 500.0f;
         if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[3], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 2, flag);
         } else {
@@ -2661,7 +2661,7 @@ void cEmDoor::setYarare()
         parts->sca.y = 1.0f;
         parts->sca.z = 1.0f;
         if (flg && *flg & 8) {
-            p->yarare[3].field_0x2c &= ~1;
+            p->yarare[3].flag &= ~1;
             parts->sca.x = 0.0f;
             parts->sca.y = 0.0f;
             parts->sca.z = 0.0f;
@@ -3136,7 +3136,7 @@ static void plKick(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, (void*)PlData(29), NULL, 5, 1, hokan);
         pl->r_no[2]++;
     case 1:
-        if (pl->motion.field_0xd4 > 13.7f && pl->motion.field_0xd4 < 14.3f) {
+        if (pl->motion.seq_frame > 13.7f && pl->motion.seq_frame < 14.3f) {
             em->setShock(1, &pl->pos, 0);
             if (pl->r_no[3]) {
                 if (wk->pair && !(wk->pair->em_flag & 0x10000000)) {
@@ -3147,7 +3147,7 @@ static void plKick(cPlayer* pl)
             pG->sound_pos = pl->pos;
             pG->sound_kind = 0;
         }
-        if (pl->motion.field_0xd4 > 16.7f && pl->motion.field_0xd4 < 17.3f) {
+        if (pl->motion.seq_frame > 16.7f && pl->motion.seq_frame < 17.3f) {
             em->setShock(2, &pl->pos, 0);
             if (pl->r_no[3]) {
                 if (wk->pair && !(wk->pair->em_flag & 0x10000000)) {
@@ -3163,7 +3163,7 @@ static void plKick(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, (void*)PlData(28), NULL, 5, 1, hokan);
         pl->r_no[2]++;
     case 3:
-        if (pl->motion.field_0xd4 > 13.7f && pl->motion.field_0xd4 < 14.3f) {
+        if (pl->motion.seq_frame > 13.7f && pl->motion.seq_frame < 14.3f) {
             Vec v;
             v.x = 0.0f;
             v.y = 0.0f;
@@ -3203,10 +3203,10 @@ static void plOpen(cPlayer* pl)
             v.y = 0.0f;
             v.z = 440.4f;
             PSMTXMultVec(pl->catch_em->mat, &v, &v);
-            PSVECSubtract(&v, &pPL->pos, &pl->field_0x500);
-            pl->field_0x500.y = 0.0f;
-            pl->field_0x4f0 = pl->catch_em->ang.y + PI;
-            pl->field_0x4f0 = LIMIT_ANGLE(pl->field_0x4f0);
+            PSVECSubtract(&v, &pPL->pos, &pl->work_vec);
+            pl->work_vec.y = 0.0f;
+            pl->work_f = pl->catch_em->ang.y + PI;
+            pl->work_f = LIMIT_ANGLE(pl->work_f);
             MotionSetCore(pl, &pl->motion, (void*)PlData(30), NULL, 5, 1, 0);
             em->setOpen2(0);
             if (pl->r_no[3]) {
@@ -3220,9 +3220,9 @@ static void plOpen(cPlayer* pl)
             v.y = 0.0f;
             v.z = -440.4f;
             PSMTXMultVec(pl->catch_em->mat, &v, &v);
-            PSVECSubtract(&v, &pPL->pos, &pl->field_0x500);
-            pl->field_0x500.y = 0.0f;
-            pl->field_0x4f0 = pl->catch_em->ang.y;
+            PSVECSubtract(&v, &pPL->pos, &pl->work_vec);
+            pl->work_vec.y = 0.0f;
+            pl->work_f = pl->catch_em->ang.y;
             MotionSetCore(pl, &pl->motion, (void*)PlData(30), NULL, 5, 1, 0);
             em->setOpen2(1);
             if (pl->r_no[3]) {
@@ -3234,15 +3234,15 @@ static void plOpen(cPlayer* pl)
         }
         pl->dmg_info.set(0, 38);
         pl->atari_info.offOba();
-        pl->field_0x4d0 = 45;
+        pl->work0 = 45;
         pl->r_no[2]++;
     case 1:
-        pl->ang.y += Muku2(pl->ang.y, pl->field_0x4f0, PI / 16);
+        pl->ang.y += Muku2(pl->ang.y, pl->work_f, PI / 16);
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         if (pl->r_no[3] == 0) {
-            PSVECScale(&pl->field_0x500, &v, 0.1f);
+            PSVECScale(&pl->work_vec, &v, 0.1f);
             PSVECAdd(&pl->pos, &v, &pl->pos);
-            PSVECSubtract(&pl->field_0x500, &v, &pl->field_0x500);
+            PSVECSubtract(&pl->work_vec, &v, &pl->work_vec);
         }
         if (MotionMove(pl, NULL)) {
             pl->atari_info.onOba();
@@ -3250,8 +3250,8 @@ static void plOpen(cPlayer* pl)
             pl->dmg_info.set(0, 10);
             break;
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             if (Key.trg & 0x400) {
                 u8 both = pl->r_no[3];
                 SetPlDamage(pl->catch_em, plKick);
@@ -3442,10 +3442,10 @@ static void subKick()
     switch (sub->r_no[2]) {
     case 0:
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 46), NULL, 5, 1, 0);
-        sub->field_0x67c = 14;
+        sub->work0 = 14;
         sub->r_no[2]++;
     case 1:
-        if (sub->field_0x67c && --sub->field_0x67c == 0) {
+        if (sub->work0 && --sub->work0 == 0) {
             em->setShock(1, &sub->pos, 0);
             STA_ON(STATUS_FLAG_22);
             pG->sound_pos = sub->pos;
@@ -3458,10 +3458,10 @@ static void subKick()
         break;
     case 2:
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 45), NULL, 5, 1, 0);
-        sub->field_0x67c = 14;
+        sub->work0 = 14;
         sub->r_no[2]++;
     case 3:
-        if (sub->field_0x67c && --sub->field_0x67c == 0) {
+        if (sub->work0 && --sub->work0 == 0) {
             em->setOpen(&sub->pos, 1, 0, 0);
             STA_ON(STATUS_FLAG_22);
             pG->sound_pos = sub->pos;

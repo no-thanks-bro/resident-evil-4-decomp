@@ -72,7 +72,7 @@ cObjBell* SetObjBell(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     hit_ang.x = 0.0f;
     hit_ang.y = 0.0f;
     hit_ang.z = 0.0f;
-    u32* data = pG->field_0x50;
+    u32* data = pG->core_data;
     u32 hit_model = data[8];
     u32 hit_tpl = data[9];
     wk->hit = SetEmHit(hit_model + (u32)data, hit_tpl + (u32)data, &hit_pos, &hit_ang, 1);

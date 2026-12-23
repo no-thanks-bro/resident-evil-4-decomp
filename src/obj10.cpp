@@ -196,7 +196,7 @@ static int Obj10_Fall(cWepItem* obj)
     if (!(wk->flag & 4)) {
         return 0;
     }
-    if (GetWaterHeight(obj->pos, &water) && obj->pos.y <= water && !(pG->field_0x7ee2 == 0xB || pG->field_0x7ee2 == 0xC)) {
+    if (GetWaterHeight(obj->pos, &water) && obj->pos.y <= water && !(pG->wep_no == 0xB || pG->wep_no == 0xC)) {
         obj->pos.y = water;
         if (!(wk->state & 8)) {
             wk->state |= 8;
@@ -218,7 +218,7 @@ static int Obj10_Fall(cWepItem* obj)
     normal.x = 0.0f;
     normal.y = 0.0f;
     normal.z = 0.0f;
-    if ((obj->type != 1 && obj->type != 0x63) || !(pG->field_0x7ee2 == 0xB || pG->field_0x7ee2 == 0xC)) {
+    if ((obj->type != 1 && obj->type != 0x63) || !(pG->wep_no == 0xB || pG->wep_no == 0xC)) {
         EatMgr.adjust(&normal, &obj->old_pos, &obj->pos, wk->radius * 0.5f, 0x2001, 0);
     }
     if (normal.x == 0.0f && normal.y == 0.0f && normal.z == 0.0f) {

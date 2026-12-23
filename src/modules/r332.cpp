@@ -208,8 +208,8 @@ void R332Init()
             }
             crane->be_flag |= 0x1000;
             MotionSetCore(crane, &crane->motion, (void*)crane_mot[i], NULL, 0, 5, 0);
-            crane->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(sizeof(ATTACH_CAMERA), NULL, 0, true, 13, 16);
-            pWork->crane_hit[i] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), NULL, NULL, 1);
+            crane->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(sizeof(ATTACH_CAMERA), NULL, 0, true, 13, 16);
+            pWork->crane_hit[i] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL, 1);
             if (pWork->crane_hit[i]) {
                 pWork->crane_hit[i]->setParent((cEm*)crane, 4, 0);
             }
@@ -328,7 +328,7 @@ static void fallMove(cPlayer* pl)
         pWork->fall_speed = 100.0f;
         pl->r_no[2]++;
     case 1:
-        if (model->motion.field_0xd4 > 22.7f && model->motion.field_0xd4 < 23.3f) {
+        if (model->motion.seq_frame > 22.7f && model->motion.seq_frame < 23.3f) {
             pl->r_no[2]++;
             pl->r_no[3] = 0;
         }
@@ -415,19 +415,19 @@ static void jumpMove(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         pl->dmg_info.time = 120;
-        if (model->motion.field_0xd4 >= push_start) {
+        if (model->motion.seq_frame >= push_start) {
             if (Key.trg & 0x10000000000) {
                 pWork->push_count++;
             }
             ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
         }
-        if (model->motion.field_0xd4 > 9.7f && model->motion.field_0xd4 < 10.3f) {
+        if (model->motion.seq_frame > 9.7f && model->motion.seq_frame < 10.3f) {
             SndCall(1, 0x10, &pPL->pos, 0, 0, NULL);
         }
-        if (model->motion.field_0xd4 > 23.7f && model->motion.field_0xd4 < 24.3f) {
+        if (model->motion.seq_frame > 23.7f && model->motion.seq_frame < 24.3f) {
             SndCall(1, 0x34, &pPL->pos, 0, 0, NULL);
         }
-        if (model->motion.field_0xd4 > 29.7f && model->motion.field_0xd4 < 30.3f) {
+        if (model->motion.seq_frame > 29.7f && model->motion.seq_frame < 30.3f) {
             SndCall(1, 0x4F, &pPL->pos, 0, 0, NULL);
         }
         if (MotionMove(pl, NULL)) {
@@ -499,13 +499,13 @@ static int getHatchSide()
 {
     int side = 4;
 
-    if (Flg_ck(pG->field_0x1d0, 0)) {
+    if (Flg_ck(pG->sce_at_flag, 0)) {
         side = 3;
         if (pPL->ang.y > 0.0f) {
             side = 2;
         }
     }
-    if (Flg_ck(pG->field_0x1d0, 1)) {
+    if (Flg_ck(pG->sce_at_flag, 1)) {
         side = 1;
         if (pPL->ang.y > 0.0f) {
             side = 0;
@@ -768,7 +768,7 @@ static void downTask()
     EffectEventDelete();
     cEm31* em = (cEm31*)pWork->body.getPtr();
     if (em) {
-        CamCtrl.deleteAttachCamera(em->motion.field_0xe4, em);
+        CamCtrl.deleteAttachCamera(em->motion.attach_camera, em);
         em->setNoSuspend(1);
         em->setDownBody();
     }
@@ -839,15 +839,15 @@ static void dieTask(int type)
     pPL->atari_info.off();
     pPL->beginEvent(0);
     pPL->setNoSuspend(1);
-    CamCtrl.deleteAttachCamera(pPL->motion.field_0xe4, pPL);
+    CamCtrl.deleteAttachCamera(pPL->motion.attach_camera, pPL);
     cEm31* em = (cEm31*)pWork->body.getPtr();
     if (em) {
-        CamCtrl.deleteAttachCamera(em->motion.field_0xe4, em);
+        CamCtrl.deleteAttachCamera(em->motion.attach_camera, em);
         em->setNoSuspend(1);
     }
     em = (cEm31*)pWork->saddler.getPtr();
     if (em) {
-        CamCtrl.deleteAttachCamera(em->motion.field_0xe4, em);
+        CamCtrl.deleteAttachCamera(em->motion.attach_camera, em);
         em->setNoSuspend(1);
     }
     CamCtrl.clearAttachCamera();
@@ -901,10 +901,10 @@ static void dieEnd(int type)
     pPL->ang.z = 0.0f;
     pPL->atari_info.on();
     if (type == 0) {
-        pPL->field_0x958->field_0x34->setDisp(0, false);
-        pPL->field_0x958->field_0x34->setDisp(1, false);
-        pPL->field_0x958->field_0x34->setDisp(2, false);
-        cObjLauncher* launcher = (cObjLauncher*)pPL->field_0x958->field_0x34;
+        pPL->wep->obj->setDisp(0, false);
+        pPL->wep->obj->setDisp(1, false);
+        pPL->wep->obj->setDisp(2, false);
+        cObjLauncher* launcher = (cObjLauncher*)pPL->wep->obj;
         if (launcher) {
             launcher->grip(false);
             launcher->drop(false);
@@ -912,7 +912,7 @@ static void dieEnd(int type)
             launcher->pos.y = pPL->pos.y + 200.0f;
             launcher->pos.z = pPL->pos.z;
         }
-        pPL->field_0x958->field_0x34->setNoSuspend(0);
+        pPL->wep->obj->setNoSuspend(0);
     }
     EffectEspDelete(0x2001, 7, NULL, NULL);
     EffectEspgenDelete(0x2001, 7, NULL);
@@ -1113,12 +1113,12 @@ static void craneTask(int no)
     if (distance < reach + hit_distance && em->hp > 0) {
         hit = 1;
         em->setCranePos(no);
-        CamCtrl.deleteAttachCamera(pPL->motion.field_0xe4, pPL);
+        CamCtrl.deleteAttachCamera(pPL->motion.attach_camera, pPL);
         MotionSetCore(crane, &crane->motion, mot, NULL, 3, 0x201, 0);
         while (!MotionGetState(pPL)) {
             SceSleep(1);
         }
-        pPL->motionSet(pPL->field_0x528[0], pPL->field_0x528[1], pPL->field_0x528[95], pPL->field_0x528[96], 12, 0, 0);
+        pPL->motionSet(pPL->mot_tbl[0], pPL->mot_tbl[1], pPL->mot_tbl[95], pPL->mot_tbl[96], 12, 0, 0);
     } else {
         MotionSetCore(crane, &crane->motion, mot, NULL, 3, 0x301, 0);
         while (!MotionGetState(pPL)) {
@@ -1147,7 +1147,7 @@ static void craneTask(int no)
         SceSleep(1);
     }
     if (ended == 0) {
-        CamCtrl.deleteAttachCamera(crane->motion.field_0xe4, crane);
+        CamCtrl.deleteAttachCamera(crane->motion.attach_camera, crane);
         craneEnd(no, at);
     }
     if (!RSF_CK(pG->room_no, broken_flag)) {
@@ -1164,7 +1164,7 @@ static void craneEnd(int no, u32 at)
 
     pl->dmg_info.clear();
     pl->endEvent(0);
-    pl->field_0x621 = 12;
+    pl->mot_hokan = 12;
     pPL->atari_info.on();
 }
 

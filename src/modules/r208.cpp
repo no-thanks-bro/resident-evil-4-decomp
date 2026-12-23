@@ -319,7 +319,7 @@ void R208Main()
         cEmBarred* gate1;
 
         if (getRoomEtcBarred(0xE, &gate0, 1) == 1 && getRoomEtcBarred(0xF, &gate1, 1) == 1) {
-            if (Flg_ck(pG->field_0x1d0, 4)) {
+            if (Flg_ck(pG->sce_at_flag, 4)) {
                 int closed = 2;
                 if (gate0->ckStatus() == closed) {
                     gate0->setOpen(0);
@@ -327,7 +327,7 @@ void R208Main()
             } else if (gate0->ckStatus() == 1) {
                 gate0->setClose(0);
             }
-            if (Flg_ck(pG->field_0x1d0, 5)) {
+            if (Flg_ck(pG->sce_at_flag, 5)) {
                 int closed = 2;
                 if (gate1->ckStatus() == closed) {
                     gate1->setOpen(0);
@@ -344,7 +344,7 @@ void R208Main()
     if (RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 6)) {
         if (pWork->send_wait == 0) {
             if ((!RSF_CK(pG->room_no, 5) && getSendCount() < 2) ||
-                (pG->field_0x7ec5 >= 4 && RSF_CK(pG->room_no, 5) && getSendCount() < 9)) {
+                (pG->level >= 4 && RSF_CK(pG->room_no, 5) && getSendCount() < 9)) {
                 if (RSF_CK(pG->room_no, 5)) {
                     pWork->send_wait = 300;
                 } else {
@@ -452,16 +452,16 @@ void R208Main()
         SceAtSetEnable(0x16, false);
     }
     /* The two switches in the floor */
-    if (Flg_ck(pG->field_0x1d0, 0) || RSF_CK(pG->room_no, 5)) {
+    if (Flg_ck(pG->sce_at_flag, 0) || RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[0] += 15.0f;
     }
-    if (!Flg_ck(pG->field_0x1d0, 0) && !RSF_CK(pG->room_no, 5)) {
+    if (!Flg_ck(pG->sce_at_flag, 0) && !RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[0] -= 15.0f;
     }
-    if (Flg_ck(pG->field_0x1d0, 1) || RSF_CK(pG->room_no, 5)) {
+    if (Flg_ck(pG->sce_at_flag, 1) || RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[1] += 15.0f;
     }
-    if (!Flg_ck(pG->field_0x1d0, 1) && !RSF_CK(pG->room_no, 5)) {
+    if (!Flg_ck(pG->sce_at_flag, 1) && !RSF_CK(pG->room_no, 5)) {
         pWork->switch_y[1] -= 15.0f;
     }
     if (pWork->switch_y[0] < 0.0f) {
@@ -836,7 +836,7 @@ static void startEmTask()
 
 static void enterBack()
 {
-    if ((u32)SceCountEmAlive(0x10, 0x20) < 4 && Flg_ck(pG->field_0x1d0, 3)) {
+    if ((u32)SceCountEmAlive(0x10, 0x20) < 4 && Flg_ck(pG->sce_at_flag, 3)) {
         setBackEm();
     }
     SceExit();
@@ -844,7 +844,7 @@ static void enterBack()
 
 static void enterSide()
 {
-    if ((u32)SceCountEmAlive(0x10, 0x20) < 6 && Flg_ck(pG->field_0x1d0, 2)) {
+    if ((u32)SceCountEmAlive(0x10, 0x20) < 6 && Flg_ck(pG->sce_at_flag, 2)) {
         setSideEm();
     }
     SceExit();
@@ -1158,7 +1158,7 @@ static void handleTask()
                 handle_seq = DataAdr(pG->room_data, 50);
                 break;
             }
-            float rate = pPL->motion.field_0xd4 / pPL->motion.field_0xdc;
+            float rate = pPL->motion.seq_frame / pPL->motion.seq_max_frame;
             u32 max = *seq;
             u32 frame = (u32)(max * rate) + 1;
             if (frame >= max) {
@@ -1254,7 +1254,7 @@ static void guardTask()
             break;
         }
         if (i < pWork->guard_num && getGuardAlive() < 2) {
-            if (pG->field_0x7ec5 >= 4 && (i == 3 || i == 5 || i == 7 || i == 9 || i == 11 || i == 13)) {
+            if (pG->level >= 4 && (i == 3 || i == 5 || i == 7 || i == 9 || i == 11 || i == 13)) {
                 i++;
             } else if (pG->rank < 7 && (i == 3 || i == 7)) {
                 i++;
@@ -1478,7 +1478,7 @@ static void throwEvent()
         int frame = 0;
 
         for (u32 i = 0; i < max - 70; i++) {
-            if (pG->field_0x7eed == 2) {
+            if (pG->sub_costume == 2) {
                 if (frame == 21) {
                     SndCall(8, 0x4B, &pSUB->pos, pSUB->id, 0, NULL);
                 }

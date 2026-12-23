@@ -314,7 +314,7 @@ static void deleteDoor1()
 /* Makes what holds a rock an enemy that can be shot. */
 inline void setStay(cEmHit** em, cObj* stay)
 {
-    *em = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &stay->pos, &stay->ang, 0);
+    *em = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &stay->pos, &stay->ang, 0);
     stay->be_flag |= 0x20;
     YarareInitCube(*em, 0.0f, 0.0f, 0.0f, 2000.0f, 800.0f, 2000.0f, 0, 1);
 }

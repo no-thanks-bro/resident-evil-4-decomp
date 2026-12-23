@@ -189,7 +189,7 @@ void R104Init()
 void R104Main()
 {
     if (RSF_CK(pG->room_no, 22)) {
-        if (Flg_ck(pG->field_0x1d0, 0)) {
+        if (Flg_ck(pG->sce_at_flag, 0)) {
             pWork->em.setTrans(true);
             pWork->em.setMove(true);
         } else {

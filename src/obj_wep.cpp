@@ -42,14 +42,14 @@ cObjWep::cObjWep()
     be_flag |= 0x2000000;
     field_0x3f4 = 0;
     field_0x3f0 = 0;
-    field_0x410 = NULL;
-    field_0x41c = 0;
+    parent_model = NULL;
+    snd_id = 0;
     field_0x418 = 0x1C;
 }
 
 void cObjWep::move()
 {
-    switch (field_0x416) {
+    switch (mode) {
     case 1:
         moveReady();
         break;
@@ -71,14 +71,14 @@ void cObjWep::move()
     }
     moveAll();
     if (!ckFlag(4) || !ckFlag(8) || !ckFlag(0x10) ||
-        (field_0x410 && (!field_0x410->isTrans() || DPF_CK(DISP_FLAG_01)))) {
+        (parent_model && (!parent_model->isTrans() || DPF_CK(DISP_FLAG_01)))) {
         be_flag &= ~2;
     } else {
         be_flag |= 2;
     }
-    if (field_0x410) {
-        alpha = field_0x410->alpha;
-        alpha2 = field_0x410->alpha2;
+    if (parent_model) {
+        alpha = parent_model->alpha;
+        alpha2 = parent_model->alpha2;
     }
     ot_kind = 4;
     if (pG->room_no == 0x513 || pG->room_no == 0x321 || pG->room_no == 0x519) {
@@ -130,7 +130,7 @@ void cObjWep::setDisp(int no, bool on)
 
 void cObjWep::parentSet(const cModel* model, u32 parts_no, tagVec* pos, tagVec* ang)
 {
-    field_0x410 = (cModel*)model;
+    parent_model = (cModel*)model;
     parts->parent = model->getPartsPtr(parts_no);
     parts->pos = *pos;
     parts->ang = *ang;
@@ -149,7 +149,7 @@ void cObjWep::parentRelease()
     parts->ang.x = 0.0f;
     parts->ang.y = 0.0f;
     parts->ang.z = 0.0f;
-    field_0x410 = NULL;
+    parent_model = NULL;
 }
 
 void cObjWep::endReload(int cancel)
@@ -175,11 +175,11 @@ void cObjWep::resetMotion()
         motionSet(data, 0, 0, 1, 0);
         motionMove();
     }
-    if (field_0x41c) {
-        SndStop(field_0x41c, 0);
+    if (snd_id) {
+        SndStop(snd_id, 0);
     }
     setMode(0);
-    motion.field_0xd8 = 1.0f;
+    motion.seq_speed = 1.0f;
 }
 
 void cObjWep::trigger()
@@ -212,8 +212,8 @@ void cObjWep::drawLaserSight(bool line, bool keep, bool thick)
         hit = 0;
         partsWorldCalc();
         getMarkerPos(start, target);
-        kind = GetWepTargetPos(&start, &target, 0, pG->field_0x7ee2, &field_0x430, &attr);
-        if (field_0x430 && field_0x430->checkStatus(EM_STATUS_A)) {
+        kind = GetWepTargetPos(&start, &target, 0, pG->wep_no, &target_em, &attr);
+        if (target_em && target_em->checkStatus(EM_STATUS_A)) {
             hit = 1;
         }
         len = SquareDistance(&target, &start);
@@ -291,7 +291,7 @@ static void LaserMarkSet(tagVec* start, tagVec* pos)
 /* Weapons with a scope: the camera gives the line. */
 inline bool IsScope()
 {
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     default:
         return false;
     case 9:
@@ -299,7 +299,7 @@ inline bool IsScope()
     case 13:
         return true;
     case 14:
-        return pG->field_0x7ee3 == 1;
+        return pG->wep_type == 1;
     }
 }
 
@@ -365,15 +365,15 @@ void cObjWep::getMarkerPos(tagVec& start, tagVec& target)
         CamCtrl.getTrajectory(&start, &target);
     } else {
         int no;
-        if (pG->field_0x7ee2 == 0xE || pG->field_0x7ee2 == 0x2E) {
+        if (pG->wep_no == 0xE || pG->wep_no == 0x2E) {
             no = 1;
         } else {
             no = 0;
         }
         cParts* p = getPartsPtr(no);
         Vec v;
-        PSMTXMultVec(p->mat, &marker[pG->field_0x7ee2].pos, (Vec*)&start);
-        v.x = pG->field_0x7ee2 == 0x1C ? 50000.0f : -50000.0f;
+        PSMTXMultVec(p->mat, &marker[pG->wep_no].pos, (Vec*)&start);
+        v.x = pG->wep_no == 0x1C ? 50000.0f : -50000.0f;
         v.y = 0.0f;
         v.z = 0.0f;
         PSMTXMultVecSR(p->mat, &v, &v);
@@ -386,7 +386,7 @@ void cObjWep::interrupt()
     setDisp(1, true);
     setDisp(2, true);
     be_flag |= 2;
-    if (field_0x416 == 5) {
+    if (mode == 5) {
         endReload(0);
     }
     atari_info.offOba();

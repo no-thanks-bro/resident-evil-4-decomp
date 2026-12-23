@@ -704,7 +704,7 @@ static void cesspitDownTask()
 
     stay->be_flag |= 0x20;
     lid->be_flag |= 0x20;
-    cEmHit* hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &stay->pos, &stay->ang, 0);
+    cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &stay->pos, &stay->ang, 0);
     YarareInitCube(hit, 0.0f, 0.0f, 50.0f, 100.0f, 2000.0f, 100.0f, 0, 1);
     do {
         if (hit->ckStatus() == 1) {

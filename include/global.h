@@ -12,14 +12,14 @@ inline void GlobalSwitch(int no) { switch (no) { case 0: break; } }
 
 #include "flag.h"
 
-inline bool isJapanese() { return pSys->field_0x08 == 0; }
-inline bool isEnglishUS() { return pSys->field_0x08 == 1; }
-inline bool isEnglishUK() { return pSys->field_0x08 == 2; }
-inline bool isGerman() { return pSys->field_0x08 == 3; }
-inline bool isFrench() { return pSys->field_0x08 == 4; }
-inline bool isSpanish() { return pSys->field_0x08 == 5; }
-inline bool isItalian() { return pSys->field_0x08 == 6; }
-inline bool isEnglish2() { return pSys->field_0x08 == 7; }
+inline bool isJapanese() { return pSys->language == 0; }
+inline bool isEnglishUS() { return pSys->language == 1; }
+inline bool isEnglishUK() { return pSys->language == 2; }
+inline bool isGerman() { return pSys->language == 3; }
+inline bool isFrench() { return pSys->language == 4; }
+inline bool isSpanish() { return pSys->language == 5; }
+inline bool isItalian() { return pSys->language == 6; }
+inline bool isEnglish2() { return pSys->language == 7; }
 inline bool isEurope()
 {
     if (isEnglishUK() || isGerman() || isFrench() || isSpanish() || isItalian()) {

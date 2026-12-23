@@ -147,7 +147,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
     if (IS_SCREEN_PARTS(esp->parts_no)) {
         PSMTXRotRad(esp->mat, 'z', esp->ang.z);
         TransMatrix(esp->mat, esp->pos);
-        esp->field_0x13 = ESP_POS_SCREEN;
+        esp->pos_type = ESP_POS_SCREEN;
     } else {
         CameraCurrentProjection();
         if (!(esp->flag & 1) && !(esp->flag & 0x80000)) {
@@ -160,7 +160,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
             esp->mat[3][0] = pos.x;
             esp->mat[3][1] = pos.y;
             esp->mat[3][2] = pos.z;
-            esp->field_0x13 = ESP_POS_2D;
+            esp->pos_type = ESP_POS_2D;
         } else if (esp->flag & 0x80000) {
             Mtx pan;
 
@@ -172,7 +172,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
             esp->mat[3][2] += esp->pos.z;
             PSMTXConcat(pG->camera.view, esp->mat, esp->mat);
             PSMTXConcat(esp->parent->mat, esp->mat, esp->mat);
-            esp->field_0x13 = ESP_POS_3D;
+            esp->pos_type = ESP_POS_3D;
         } else {
             Mtx view;
 
@@ -180,7 +180,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
             TransMatrix(esp->mat, esp->pos);
             PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
-            esp->field_0x13 = ESP_POS_3D;
+            esp->pos_type = ESP_POS_3D;
         }
     }
 
@@ -224,7 +224,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
 
 
     float dist;
-    if (esp->field_0x13 == ESP_POS_SCREEN) {
+    if (esp->pos_type == ESP_POS_SCREEN) {
         dist = 2500.0f;
     } else {
         Vec world, dir, view;
@@ -261,7 +261,7 @@ void EspTransType(cEsp* esp, u8 no, int type)
     poly[3].y = y - h;
     poly[0].z = poly[1].z = poly[2].z = poly[3].z = z;
     poly[0].w = poly[1].w = poly[2].w = poly[3].w = 1.0f;
-    if (esp->field_0x13 == ESP_POS_2D) {
+    if (esp->pos_type == ESP_POS_2D) {
         st[0].x = 1.0f - s0;
         st[0].y = 1.0f - t0;
         st[1].x = 1.0f - s1;
@@ -283,11 +283,11 @@ void EspTransType(cEsp* esp, u8 no, int type)
     st[0].z = st[1].z = st[2].z = st[3].z = 0.0f;
     st[0].w = st[1].w = st[2].w = st[3].w = 1.0f;
 
-    if (esp->field_0x13 == ESP_POS_SCREEN) {
+    if (esp->pos_type == ESP_POS_SCREEN) {
         u32 fix = esp->flag2 & 0x100;
         EspCalcVertexScr(scr, poly, &esp->mat, 4, fix == 0);
     } else if (esp->flag & 0x4000) {
-        if (esp->field_0x13 == ESP_POS_3D) {
+        if (esp->pos_type == ESP_POS_3D) {
             ST4 keep = *(ST4*)st;
 
             if (!EspCalcVertex3D(scr, poly, st, &esp->mat, 4)) {
@@ -382,7 +382,7 @@ int cEsp::CommonMove()
         return 0;
     }
     time++;
-    SetLength2(&field_0xd8, width, height, scale);
+    SetLength2(&radius, width, height, scale);
     return 1;
 }
 
@@ -570,7 +570,7 @@ int cEsp::ColorSet(_GXColor& color)
                 color.b = 0x20;
             }
         }
-        if (core.field_0x00 & 0x200) {
+        if (core.flag & 0x200) {
             u8 max;
 
             switch (pG->room_no) {
@@ -589,7 +589,7 @@ int cEsp::ColorSet(_GXColor& color)
                 break;
             }
             LimitColor(color, max);
-        } else if (core.field_0x00 & 0x100) {
+        } else if (core.flag & 0x100) {
             u8 max;
 
             switch (pG->room_no) {
@@ -664,7 +664,7 @@ int EspEstSetSelect(u32 file, u8 id, u32 no, cEsp** esp, int mark)
     PSMTXIdentity(m);
     memset(&core, 0, sizeof(core));
     if (mark == 1) {
-        core.field_0x00 |= 1;
+        core.flag |= 1;
     }
     ret = 1;
     if (EspSeqSet(tbl, &core, &seed, NULL, &m, 0, 0.0f, esp, NULL, NULL) != 1) {
@@ -715,7 +715,7 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
         esp->tex_id = tbl->tex_id;
         esp->field_0x0f = tbl->field_0x03;
         esp->parts_no = tbl->parts_no;
-        if (!(core->field_0x00 & 0x1000) && tbl->model_no) {
+        if (!(core->flag & 0x1000) && tbl->model_no) {
             model = SmdGetObjPtr(tbl->model_no - 1);
             if (model == NULL) {
                 PushEsp(esp);
@@ -986,7 +986,7 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
             esp->field_0x146 = (s16)((tbl->prm_vec[2].y = LIMIT(tbl->prm_vec[2].y, -360.0f, 360.0f)) * 10.0f);
             break;
         }
-        if ((EspTransTbl[esp->id] == EspCommonTrans || (esp->id == 0xB && !(esp->core.field_0x00 & 0x8000))) &&
+        if ((EspTransTbl[esp->id] == EspCommonTrans || (esp->id == 0xB && !(esp->core.flag & 0x8000))) &&
             esp->type == 0 && !IS_SCREEN_PARTS(esp->parts_no) && !(esp->flag & 0x10000) && esp->id != 0x1B) {
             esp->flag2 |= 0x80;
         }
@@ -1100,7 +1100,7 @@ void EspTransDivided(cEsp* esp)
             st[3].y = next_t;
             st[0].z = st[1].z = st[2].z = st[3].z = 0.0f;
             st[0].w = st[1].w = st[2].w = st[3].w = 1.0f;
-            if (esp->field_0x13 != ESP_POS_2D) {
+            if (esp->pos_type != ESP_POS_2D) {
                 ST4 cut = *(ST4*)st;
 
                 if (EspCalcVertex3D(scr, poly, st, &esp->mat, 4)) {
@@ -1197,7 +1197,7 @@ int EspTransPoly(cEsp* esp, tagVec* poly, tagVec* st, _GXColor color, u16 tex)
 {
     int scr[4][4];
 
-    if (esp->field_0x13 == ESP_POS_SCREEN) {
+    if (esp->pos_type == ESP_POS_SCREEN) {
         bool wide = true;
 
         if (esp->flag2 & 0x100) {
@@ -1207,7 +1207,7 @@ int EspTransPoly(cEsp* esp, tagVec* poly, tagVec* st, _GXColor color, u16 tex)
             EspTrans2D(esp, scr, st, color, tex);
             return 1;
         }
-    } else if (esp->field_0x13 != ESP_POS_2D) {
+    } else if (esp->pos_type != ESP_POS_2D) {
         ST4 cut = *(ST4*)st;
 
         if (EspCalcVertex3D(scr, poly, st, &esp->mat, 4) == 1) {
@@ -1523,7 +1523,7 @@ int EspCalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec center, float ((*m)[4])[
                 pos.y += step_x.y;
             }
             int off = 0;
-            if (esp->field_0x13 == ESP_POS_SCREEN) {
+            if (esp->pos_type == ESP_POS_SCREEN) {
                 EspCalcVertexScr(scr, &pos, m, 1, fix);
             } else if (!EspCalcVertex2D(scr, &pos, m, 1)) {
                 off = 1;
@@ -1556,7 +1556,7 @@ int EspCalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec center, float ((*m)[4])[
     if (num < 3) {
         return 0;
     }
-    if (esp->field_0x13 == ESP_POS_3D && num < MESH_NUM * MESH_NUM && !(esp->flag & 0x10000)) {
+    if (esp->pos_type == ESP_POS_3D && num < MESH_NUM * MESH_NUM && !(esp->flag & 0x10000)) {
         EspTransMeshEdge(esp, poly[0], step_x, step_y, m, color);
     }
     return 1;
@@ -1591,7 +1591,7 @@ int Esp08_CalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec center, float ((*m)[4
                 pos.y += step_x.y;
             }
             int off = 0;
-            if (esp->field_0x13 == ESP_POS_SCREEN) {
+            if (esp->pos_type == ESP_POS_SCREEN) {
                 EspCalcVertexScr(scr, &pos, m, 1, fix);
             } else if (!EspCalcVertex2D(scr, &pos, m, 1)) {
                 off = 1;
@@ -1624,7 +1624,7 @@ int Esp08_CalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec center, float ((*m)[4
     if (num < 3) {
         return 0;
     }
-    if (esp->field_0x13 == ESP_POS_3D && num < MESH_NUM * MESH_NUM && !(esp->flag & 0x10000)) {
+    if (esp->pos_type == ESP_POS_3D && num < MESH_NUM * MESH_NUM && !(esp->flag & 0x10000)) {
         EspTransMeshEdge(esp, poly[0], step_x, step_y, m, color);
     }
     return 1;
@@ -1665,7 +1665,7 @@ int Esp18_CalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec* st, float ((*m)[4])[
                 uv.x += st_x.x;
                 uv.y += st_x.y;
             }
-            if (esp->field_0x13 == ESP_POS_SCREEN) {
+            if (esp->pos_type == ESP_POS_SCREEN) {
                 EspCalcVertexScr(scr, &pos, m, 1, fix);
             } else if (!EspCalcVertex2D(scr, &pos, m, 1)) {
                 continue;
@@ -1755,7 +1755,7 @@ void EspTransMesh(cEsp* esp, int num_x, int num_y, _GXColor color, u16 tex)
     AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
     AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
     EspSetTarget(esp, mesh_scr, num_y * num_x);
-    if (esp->field_0x13 == ESP_POS_3D) {
+    if (esp->pos_type == ESP_POS_3D) {
         AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
     } else {
         AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
@@ -1777,7 +1777,7 @@ void EspTransMesh(cEsp* esp, int num_x, int num_y, _GXColor color, u16 tex)
                 skip = 2;
                 continue;
             }
-            if (esp->field_0x13 == ESP_POS_3D) {
+            if (esp->pos_type == ESP_POS_3D) {
                 AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st.w), SCE_GS_RGBAQ);
             }
             if (tex & 1) {
@@ -2098,15 +2098,15 @@ void EspSetTarget(cEsp* esp, int (*scr)[4], int num)
     if (esp->flag & 0x10000) {
         int no = -1;
 
-        if (esp->core.field_0x00 & 0x08) {
+        if (esp->core.flag & 0x08) {
             no = 0;
-        } else if (esp->core.field_0x00 & 0x10) {
+        } else if (esp->core.flag & 0x10) {
             no = 1;
-        } else if (esp->core.field_0x00 & 0x20) {
+        } else if (esp->core.flag & 0x20) {
             no = 2;
-        } else if (esp->core.field_0x00 & 0x40) {
+        } else if (esp->core.flag & 0x40) {
             no = 3;
-        } else if (esp->core.field_0x00 & 0x80) {
+        } else if (esp->core.flag & 0x80) {
             no = 4;
         }
         if (no >= 0) {

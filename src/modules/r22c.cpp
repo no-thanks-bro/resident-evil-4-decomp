@@ -873,7 +873,7 @@ int R22C_WORK::weaponSelect(s16 no)
             SndCall(0, 5, NULL, 0, 0, NULL);
         }
     }
-    weapon = pG->field_0x7ee2;
+    weapon = pG->wep_no;
     switch (sel) {
     case 1:
         SPF_ON(STOP_FLAG_03);
@@ -935,8 +935,8 @@ int R22C_WORK::weaponSelect(s16 no)
 /* The player's own things stay with the merchant. */
 void R22C_WORK::itemSave()
 {
-    old_weapon = pG->field_0x7ee2;
-    old_weapon_type = pG->field_0x7ee3;
+    old_weapon = pG->wep_no;
+    old_weapon_type = pG->wep_type;
     RMF_ON(0);
     SceAtSetEnable(9, false);
     door[0]->setNormal();
@@ -1790,12 +1790,12 @@ void ResultScreen::highscore(u32 score)
     for (i = 6; i >= 0; i--) {
         ID_UNIT* unit = IdSys.unitPtr(i + 1, ID_CLASS_RESULT);
         if (!is_on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             is_on = true;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
 }
@@ -1835,8 +1835,8 @@ int ResultScreen::move(u32 skip)
     bool is_on;
 
     if (skip) {
-        unit0->field_0xb2 |= 0xF;
-        unit3->field_0xb2 |= 0xF;
+        unit0->stop_flag |= 0xF;
+        unit3->stop_flag |= 0xF;
         state = 1;
     }
     switch (state) {
@@ -1853,23 +1853,23 @@ int ResultScreen::move(u32 skip)
         num = TARGET_MAX;
     }
     unit = IdSys.unitPtr(1, ID_CLASS_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = num % 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = num % 10;
     num /= 10;
     unit = IdSys.unitPtr(2, ID_CLASS_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = num % 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = num % 10;
     num = pWork->target_num;
     if (num > TARGET_MAX) {
         num = TARGET_MAX;
     }
     unit = IdSys.unitPtr(0x11, ID_CLASS_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = num % 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = num % 10;
     num /= 10;
     unit = IdSys.unitPtr(0x12, ID_CLASS_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = num % 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = num % 10;
     num = pWork->score;
     for (int j = 0; j < 6; j++) {
         digit[j] = num % 10;
@@ -1879,34 +1879,34 @@ int ResultScreen::move(u32 skip)
     for (i = 5; i >= 0; i--) {
         unit = IdSys.unitPtr(i + 0x21, ID_CLASS_RESULT);
         if (!is_on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             is_on = true;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
     num = pWork->cap->getAllCapNum();
     unit = IdSys.unitPtr(0x31, ID_CLASS_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = num % 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = num % 10;
     num /= 10;
     unit = IdSys.unitPtr(0x32, ID_CLASS_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = num % 10;
+    unit->anm_flag |= 2;
+    unit->ptn_no = num % 10;
     switch (pWork->cap_result) {
     default:
-        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->field_0x00 &= ~8;
-        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag &= ~8;
+        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag &= ~8;
         break;
     case 1:
-        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->field_0x00 |= 8;
-        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag |= 8;
+        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag &= ~8;
         break;
     case 2:
-        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->field_0x00 &= ~8;
-        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->field_0x00 |= 8;
+        IdSys.unitPtr(0xFD, ID_CLASS_RESULT)->be_flag &= ~8;
+        IdSys.unitPtr(0xFE, ID_CLASS_RESULT)->be_flag |= 8;
         break;
     }
     return is_end;
@@ -1975,17 +1975,17 @@ static void setNumber(int num, const Vec& pos)
         scr.x = (scr.x - 256.0f) * 1.25f;
         scr.y = (scr.y - 224.0f) * -0.8035714f;
         scr.z = 0.0f;
-        unit->field_0xc0 = scr;
+        unit->pos = scr;
         if (num < 0) {
-            pWork->number.unitPtr(0xFE, id)->field_0x00 &= ~8;
+            pWork->number.unitPtr(0xFE, id)->be_flag &= ~8;
             ID_UNIT* minus = pWork->number.unitPtr(0xFD, id);
-            unit->field_0x130 = minus->field_0x130;
-            unit->field_0x131 = minus->field_0x131;
-            unit->field_0x132 = minus->field_0x132;
-            unit->field_0x133 = minus->field_0x133;
+            unit->r0 = minus->r0;
+            unit->g0 = minus->g0;
+            unit->b0 = minus->b0;
+            unit->a0 = minus->a0;
             num = -num;
         } else {
-            pWork->number.unitPtr(0xFE, id)->field_0x00 |= 8;
+            pWork->number.unitPtr(0xFE, id)->be_flag |= 8;
         }
         rest = num;
         for (int j = 0; j < 4; j++) {
@@ -2004,10 +2004,10 @@ static void setNumber(int num, const Vec& pos)
             ID_UNIT* column = pWork->number.unitPtr(i + 1, id);
 
             if (i - zero >= 0) {
-                column->field_0xb3 = 2;
-                column->field_0xa2 = digit[i - zero];
+                column->anm_flag = 2;
+                column->ptn_no = digit[i - zero];
             } else {
-                column->field_0x00 &= ~8;
+                column->be_flag &= ~8;
             }
         }
     }

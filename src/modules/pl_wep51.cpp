@@ -13,7 +13,7 @@ void Wep51_init(cPlayer* pl)
     cObjWep* obj = Wep51_createObj(pl);
 
     if (IsValidAdr(obj)) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->setMotion(pl);
         EspDataLoad(WepData(6), 0x57, ESP_DATALOAD_FLG_1);
         obj->setHand();

@@ -26,8 +26,8 @@
 
 cPlWep::cPlWep()
 {
-    field_0x34 = NULL;
-    field_0x38 = NULL;
+    obj = NULL;
+    obj2 = NULL;
     field_0x20 = 0;
 }
 
@@ -43,22 +43,22 @@ void cPlayer::weaponRelease()
             ObjMgr.destroy(now);
         }
     }
-    if (field_0x958->field_0x34) {
-        ObjMgr.destroyNow(field_0x958->field_0x34);
-        field_0x958->field_0x34 = NULL;
+    if (wep->obj) {
+        ObjMgr.destroyNow(wep->obj);
+        wep->obj = NULL;
     }
-    if (field_0x958->field_0x38) {
-        ObjMgr.destroyNow(field_0x958->field_0x38);
-        field_0x958->field_0x38 = NULL;
+    if (wep->obj2) {
+        ObjMgr.destroyNow(wep->obj2);
+        wep->obj2 = NULL;
     }
     if (STA_CK(STATUS_FLAG_06)) {
         endCamera();
     }
-    Flg_off(&field_0x524, 27);
+    Flg_off(&pl_flag, 27);
     if ((u32)body->knife >= 0x100000 && (u32)body->knife <= 0x7FFFFFF) {
         body->knife->be_flag &= ~0x8;
     }
-    if ((field_0x524 & 1) == 0) {
+    if ((pl_flag & 1) == 0) {
         switch (pG->field_0x7e90) {
         case 0:
             break;
@@ -131,7 +131,7 @@ void cPlayer::weaponRelease()
             break;
         }
     }
-    Flg_off(&field_0x524, 31);
+    Flg_off(&pl_flag, 31);
     EffectEspDelete(0, 10, this, NULL);
     EffectEspgenDelete(0, 10, this);
     EffectEfmDelete(0, 10, this);
@@ -139,15 +139,15 @@ void cPlayer::weaponRelease()
 
 void cPlayer::weaponLoad(u32 no, u32 level)
 {
-    pG->field_0x7ee2 = no;
-    pG->field_0x7ee3 = level;
+    pG->wep_no = no;
+    pG->wep_type = level;
     ReadWepData(no, level);
 }
 
 void cPlayer::weaponInit()
 {
     for (u32 i = 0; i < 95; i++) {
-        field_0x528[i] = 0;
+        mot_tbl[i] = 0;
     }
     if (WeaponInitFunc) {
         WeaponInitFunc(this);
@@ -155,14 +155,14 @@ void cPlayer::weaponInit()
     if (!STA_CK(STATUS_FLAG_2A)) {
         if (r_no[0] != 0 || r_no[1] != 17) {
             setRno(0, 0, 0, 1);
-            field_0x621 = 0;
-            field_0x620 = 0;
-            Flg_off(&field_0x524, 25);
+            mot_hokan = 0;
+            mot_frame = 0;
+            Flg_off(&pl_flag, 25);
         } else if (r_no[2] == 20) {
             setRno(0, 0, 0, 1);
-            field_0x621 = 0;
-            field_0x620 = 0;
-            Flg_off(&field_0x524, 25);
+            mot_hokan = 0;
+            mot_frame = 0;
+            Flg_off(&pl_flag, 25);
         }
     }
 }
@@ -236,7 +236,7 @@ int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
             break;
         }
         if (!(dmg->flag & 1)) {
-            dmg->set(0, 10, no, pos, yarare->field_0x30, yarare);
+            dmg->set(0, 10, no, pos, yarare->dist2, yarare);
             if (kind == 1 || kind == 2) {
                 dmg->flag |= 2;
             }
@@ -244,7 +244,7 @@ int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
                 dmg->flag |= 0x10;
             }
         }
-        if (no == 1 && list[i].em->id == 3 && pG->field_0x7eed == 2) {
+        if (no == 1 && list[i].em->id == 3 && pG->sub_costume == 2) {
             break;
         }
     }
@@ -282,7 +282,7 @@ int PlWepHitCheck3(Vec* pos, u16 no, float range, u32 max)
         }
         YARARE_INFO* yarare = list[i].yarare;
         if (!(dmg->flag & 1)) {
-            dmg->set(0, 10, no, *pos, yarare->field_0x30, yarare);
+            dmg->set(0, 10, no, *pos, yarare->dist2, yarare);
         }
     }
     return num;
@@ -299,7 +299,7 @@ float cPlWep::getAngle()
     if (pPL->r_no[2] == 3) {
         return 0.0f;
     }
-    return field_0x28;
+    return aim_x;
 }
 
 float cPlWep::getPitch()
@@ -318,18 +318,18 @@ float cPlWep::getPitch()
 
 void cPlWep::move()
 {
-    if (field_0x34) {
-        field_0x34->matUpdate();
+    if (obj) {
+        obj->matUpdate();
     }
 }
 
 /* Shows or hides the weapon; no: bit 0 = the first of two, too */
 void cPlWep::setTrans(bool on, u32 no)
 {
-    if (field_0x34) {
-        switch (pG->field_0x7ee2) {
+    if (obj) {
+        switch (pG->wep_no) {
         default:
-            field_0x34->setDisp(2, on);
+            obj->setDisp(2, on);
             break;
         case 13:
             no = 1;
@@ -340,12 +340,12 @@ void cPlWep::setTrans(bool on, u32 no)
         case 31:
         case 32:
             if (no & 1) {
-                field_0x34->setDisp(2, on);
+                obj->setDisp(2, on);
             }
             break;
         }
-        if (field_0x38) {
-            field_0x38->setDisp(2, on);
+        if (obj2) {
+            obj2->setDisp(2, on);
         }
     }
 }
@@ -356,19 +356,19 @@ int cPlWep::lockInit()
     cPlayer* pl = pPL;
     Vec pos;
 
-    pl->field_0x62c = SearchLockEm(&pl->getPartsPtr(3)->world, NULL);
-    if (pl->field_0x62c) {
-        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind)->mat, &pl->field_0x62c->target, &pos);
+    pl->lock_em = SearchLockEm(&pl->getPartsPtr(3)->world, NULL);
+    if (pl->lock_em) {
+        PSMTXMultVec(pl->lock_em->getPartsPtr(pl->lock_em->target_kind)->mat, &pl->lock_em->target, &pos);
         float ang = GetXZAngleLocal(&pl->pos, &pos, pl->ang.y);
         if (ang <= PI && ang >= -PI) {
-            field_0x40 = 10;
+            lock_time = 10;
         } else {
-            field_0x40 = 0;
+            lock_time = 0;
         }
     } else {
-        field_0x40 = 0;
+        lock_time = 0;
     }
-    return (int)pl->field_0x62c;
+    return (int)pl->lock_em;
 }
 
 /* The square of the distance to an enemy, with more added the less he is a target. */
@@ -406,9 +406,9 @@ void cPlWep::lockMove()
     cPlayer* pl = pPL;
 
     if (Joy[0].on & 0xF0000) {
-        field_0x40 = 0;
+        lock_time = 0;
     }
-    if (pl->field_0x62c && field_0x40 && pSys->field_0x00 & 0x20000000) {
+    if (pl->lock_em && lock_time && pSys->field_0x00 & 0x20000000) {
         PlWepAutoTrack(pl, 1.0f, 0);
     }
 }
@@ -452,11 +452,11 @@ int cPlWep::lockNext()
 {
     cPlayer* pl = pPL;
 
-    pl->field_0x62c = SearchLockEm(&pl->getPartsPtr(3)->world, pl->field_0x62c);
-    if (pl->field_0x62c) {
-        field_0x40 = 10;
+    pl->lock_em = SearchLockEm(&pl->getPartsPtr(3)->world, pl->lock_em);
+    if (pl->lock_em) {
+        lock_time = 10;
     }
-    return (int)pl->field_0x62c;
+    return (int)pl->lock_em;
 }
 
 static cEm* searchEm(Vec* pos, float range, cEm* old);
@@ -612,7 +612,7 @@ void PlWepLockCtrl(cPlayer* pl, u8)
         break;
     case 14:
     case 19:
-        if (pG->field_0x7ee3 == 0) {
+        if (pG->wep_type == 0) {
             turn = 1.0f;
             limit = 12.0f * DEG_TO_RAD;
             pitch = turn;
@@ -651,7 +651,7 @@ void PlWepLockCtrl(cPlayer* pl, u8)
         stick_time = 0.0f;
     }
     mode = 0;
-    if ((joyKamae() || joyLKamae()) && (pl->field_0x62c == NULL || lockCtr == 0)) {
+    if ((joyKamae() || joyLKamae()) && (pl->lock_em == NULL || lockCtr == 0)) {
         add = 0.0f;
         if (pSys->field_0x00 & 0x80000000) {
             if (Joy[0].on & 8) {
@@ -689,17 +689,17 @@ void PlWepLockCtrl(cPlayer* pl, u8)
         if (add != 0.0f) {
             mode = 1;
         }
-        pl->field_0x4f0 += add;
-        if (pl->field_0x4f0 > limit) {
-            pl->field_0x4f0 = limit;
+        pl->work_f += add;
+        if (pl->work_f > limit) {
+            pl->work_f = limit;
             if (Joy[0].on & 1) {
                 pl->ang.y += turn * PI * stick_time / 80.0f / 7.0f;
             } else {
                 pl->ang.y -= turn * Joy[0].stick_x * stick_time * PI / 10.0f / 200.0f / 20.0f;
             }
         }
-        if (pl->field_0x4f0 < -limit * 0.8f) {
-            pl->field_0x4f0 = -limit * 0.8f;
+        if (pl->work_f < -limit * 0.8f) {
+            pl->work_f = -limit * 0.8f;
             if (Joy[0].on & 2) {
                 pl->ang.y -= turn * PI * stick_time / 80.0f / 7.0f;
             } else {
@@ -708,13 +708,13 @@ void PlWepLockCtrl(cPlayer* pl, u8)
         }
     }
     ratio = m3r.now;
-    PlWepLockRand(pl, mode, ratio, pl->field_0x4f0);
+    PlWepLockRand(pl, mode, ratio, pl->work_f);
     m3r.set(ratio);
     if (DBG_CK(DEBUG_FLAG_4D) && lockCtr) {
         PlWepAutoTrack(pl, 0.03f, 1);
     }
     mot3.move(m3r.move());
-    pl->waist->set(pl->field_0x4f0, 0.4f);
+    pl->waist->set(pl->work_f, 0.4f);
 }
 
 static float shake_x;
@@ -734,30 +734,30 @@ void PlWepLockRandInit()
 /* The hand that aims is not still. mode: bit 0 = the player has moved it, bit 1 = around the place where it was */
 void PlWepLockRand(cPlayer* pl, u8 mode, float& x, float& y)
 {
-    cPlWep* wep = pl->field_0x958;
+    cPlWep* wep = pl->wep;
 
     x *= PI_1_2;
-    wep->field_0x34->getAbility(shake_x, shake_y, speed_x, speed_y);
+    wep->obj->getAbility(shake_x, shake_y, speed_x, speed_y);
     if (mode & 1) {
-        wep->field_0x28 = x;
-        wep->field_0x2c = y;
+        wep->aim_x = x;
+        wep->aim_y = y;
     } else if (mode & 2) {
-        x = wep->field_0x28 + fRand1_1() * shake_x * shake_rate;
-        y = wep->field_0x2c + fRand1_1() * shake_y * shake_rate;
+        x = wep->aim_x + fRand1_1() * shake_x * shake_rate;
+        y = wep->aim_y + fRand1_1() * shake_y * shake_rate;
     } else {
         rand_x = fRand1_1();
         rand_y = fRand1_1();
         x += speed_x * rand_x;
         y += speed_y * rand_y;
-        if (x > wep->field_0x28 + shake_x) {
-            x = wep->field_0x28 + shake_x;
-        } else if (x < wep->field_0x28 - shake_x) {
-            x = wep->field_0x28 - shake_x;
+        if (x > wep->aim_x + shake_x) {
+            x = wep->aim_x + shake_x;
+        } else if (x < wep->aim_x - shake_x) {
+            x = wep->aim_x - shake_x;
         }
-        if (y > wep->field_0x2c + shake_x) {
-            y = wep->field_0x2c + shake_x;
-        } else if (y < wep->field_0x2c - shake_x) {
-            y = wep->field_0x2c - shake_x;
+        if (y > wep->aim_y + shake_x) {
+            y = wep->aim_y + shake_x;
+        } else if (y < wep->aim_y - shake_x) {
+            y = wep->aim_y - shake_x;
         }
     }
     x *= 2.0f / PI;
@@ -768,13 +768,13 @@ void PlWepAutoTrack(cPlayer* pl, float rate, u32 waist)
 {
     Vec target;
 
-    if (pl->field_0x62c) {
+    if (pl->lock_em) {
         Vec* pos = &pl->getPartsPtr(10)->world;
-        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind & 7)->mat, &pl->field_0x62c->target,
+        PSMTXMultVec(pl->lock_em->getPartsPtr(pl->lock_em->target_kind & 7)->mat, &pl->lock_em->target,
                      &target);
         float dist = GetDistance3(pos, &target);
         if (dist > 400.0f) {
-            float ang = Muku(pos, &target, pl->ang.y + pl->field_0x4f0, rate * PI);
+            float ang = Muku(pos, &target, pl->ang.y + pl->work_f, rate * PI);
             if (ang > 30.0f * DEG_TO_RAD) {
                 ang = 30.0f * DEG_TO_RAD;
             }
@@ -782,9 +782,9 @@ void PlWepAutoTrack(cPlayer* pl, float rate, u32 waist)
                 ang = -30.0f * DEG_TO_RAD;
             }
             if (waist) {
-                if (pl->field_0x4f0 + ang <= 12.0f * DEG_TO_RAD && pl->field_0x4f0 + ang >= -12.0f * DEG_TO_RAD) {
-                    pl->field_0x4f0 += ang;
-                } else if (pl->field_0x4f0 + ang > 12.0f * DEG_TO_RAD) {
+                if (pl->work_f + ang <= 12.0f * DEG_TO_RAD && pl->work_f + ang >= -12.0f * DEG_TO_RAD) {
+                    pl->work_f += ang;
+                } else if (pl->work_f + ang > 12.0f * DEG_TO_RAD) {
                     pl->ang.y += 3.0f * DEG_TO_RAD;
                 } else {
                     pl->ang.y -= 3.0f * DEG_TO_RAD;
@@ -849,22 +849,22 @@ void PlSetLockPitch(cPlayer* pl)
     float pitch;
 
     if (pSys->field_0x00 & 0x20000000) {
-        if (pl->field_0x62c) {
+        if (pl->lock_em) {
             Vec dir;
 
-            PSVECSubtract(&pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind)->world, &pl->parts->world, &dir);
+            PSVECSubtract(&pl->lock_em->getPartsPtr(pl->lock_em->target_kind)->world, &pl->parts->world, &dir);
             pitch = VecElevation(dir);
         } else {
             pitch = 0.0f;
         }
-        pl->field_0x958->field_0x28 = pitch;
+        pl->wep->aim_x = pitch;
         pitch *= 2.0f / PI;
     } else {
         pitch = CamCtrl.getCameraPitch();
         if (pitch > 0.0f) {
             pitch *= 2.0f;
         }
-        pl->field_0x958->field_0x28 = pitch;
+        pl->wep->aim_x = pitch;
         pitch *= 2.0f / PI;
     }
     m3r.setKeep(0.0f);

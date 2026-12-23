@@ -9,7 +9,8 @@
   members.py --rename -f LIST     the same from a file, one `CLASS OLD NEW   # what it is` to a line: the text goes
                                   into the comment of the declaration, behind the offset
        --dry   only say what would change
-       --done  no complaint about a line whose OLD is gone and whose NEW is there: for a list that others have applied
+       --done  for a list that others have applied: where the declaration has the new name already, only the uses that still have
+               the old one are changed
   members.py --index              read everything again (done by itself for what has changed)
 
 CLASS is the class that declares the member; a class of one .cpp is written like that too, and FILE:CLASS when several
@@ -42,6 +43,7 @@ import cc            # noqa: E402
 import cppscan       # noqa: E402
 import late_loads    # noqa: E402
 
+TOOL = hashlib.sha256(open(os.path.abspath(__file__), "rb").read()).hexdigest()
 FIELD = r"field_0x[0-9a-f]+\w*"
 TREE = os.path.join(ROOT, "build", "members")
 INDEX = os.path.join(ROOT, "build", "members.pkl")
@@ -84,14 +86,17 @@ def load():
 class Types:
     """The classes of all files: their members and bases."""
 
-    def __init__(self, texts):
+    def __init__(self, texts, renamed=()):
         self.decls = {}          # (path, class) -> {member: Decl}
         self.bases = {}          # (path, class) -> [names]
         self.at = {}             # path -> [(first, last, class)] of the class bodies, the inner ones later
         self.by = collections.defaultdict(list)       # class -> [paths]
+        self.renamed = set()     # {((path, class), old name)}: declared under a new name already
         for p, t in texts.items():
             if not p.startswith(PARKED) or "{" in t:
                 self.scan(p, t)
+        for cls, old, new in renamed:
+            self.renamed |= {(k, old) for k in self.keys(cls) if old not in self.decls[k] and new in self.decls[k]}
 
     def scan(self, path, text):
         t = blank(text, True)
@@ -165,7 +170,7 @@ class Types:
                 continue
             seen.add(n)
             for k in self.keys(n, path) or self.keys(n):
-                if member in self.decls[k]:
+                if member in self.decls[k] or (k, member) in self.renamed:
                     return k
                 todo += self.bases[k]
         return None
@@ -309,8 +314,14 @@ def resolve(texts, types, pattern, known=None, say=True):
     uses, lost, known = [], [], known or {}
     for p, t in texts.items():
         b = blank(t)
+        own = {}                   # a parameter or local variable of that name: {name: the pieces of the file with one}
+        for m in re.finditer(r"\b(?!return\b|else\b|case\b|delete\b|new\b)[A-Za-z_]\w*[*&]* (%s)\b" % pattern, b):
+            if not any(x[0] < m.start(1) < x[1] for x in types.at.get(p, ())):
+                own.setdefault(m.group(1), set()).add(b.count("\n}", 0, m.start(1)))
         for m in rx.finditer(b):
             a = m.start()
+            if m.group() in own and b.count("\n}", 0, a) in own[m.group()] and not b[max(0, a - 40):a].rstrip().endswith((".", "->", "::")):
+                continue
             inner = [x for x in types.at.get(p, ()) if x[0] < a < x[1]]
             if inner:
                 k = (p, inner[-1][2])
@@ -431,7 +442,7 @@ def chunks(t):
 
 def carry(old, texts, types):
     """{(path, pos): owner} for the uses in functions and classes that are as they were."""
-    otexts, ouses, _ = old
+    otexts, ouses = old[:2]
     by = collections.defaultdict(list)
     for p, a, n, k in ouses:
         by[p].append((a, n, k))
@@ -451,17 +462,17 @@ def carry(old, texts, types):
     return out
 
 
-def index(fresh=False):
+def index(fresh=False, renamed=()):
     """(texts, types, uses, lost) for all names field_0x.."""
     texts = load()
-    types, known = Types(texts), {}
+    types, known = Types(texts, renamed), {}
     for f in () if fresh else (INDEX, SHARED):
         try:
             with open(f, "rb") as h:
                 old = pickle.load(h)
         except (OSError, ValueError, EOFError, pickle.PickleError):
             continue
-        if old[0] == texts and "--more" not in sys.argv:
+        if old[0] == texts and old[3:] == (TOOL,) and not (types.renamed and old[2]):
             return texts, types, [Use(*u) for u in old[1]], old[2]
         known = carry(old, texts, types)
         break
@@ -474,7 +485,7 @@ def store(texts, uses, lost):
     for f in (INDEX, SHARED):
         try:
             with open("%s.%d" % (f, os.getpid()), "wb") as h:
-                pickle.dump((texts, [tuple(u) for u in uses], lost), h)
+                pickle.dump((texts, [tuple(u) for u in uses], lost, TOOL), h)
             os.replace("%s.%d" % (f, os.getpid()), f)
         except OSError:
             pass
@@ -489,7 +500,7 @@ CMP = r"(==|!=|<=|>=|<|>|(?:<<|>>|[-+*/|&^%])?=)"
 class View:
     """The text around the uses, and the functions they stand in."""
 
-    def __init__(self, texts):
+    def __init__(self, texts, renamed=()):
         self.texts, self.masked, self.spans, self.lines, self.params = texts, {}, {}, {}, None
 
     @staticmethod
@@ -689,7 +700,9 @@ def rename(texts, types, uses, lost, jobs, say, done, dry):
     for cls, old, new in jobs:
         k = find(types, cls)
         if old not in types.decls[k]:
-            if not (done and new in types.decls[k]):
+            if (k, old) in types.renamed:
+                todo[k, old] = new
+            else:
                 bad.append("%s has no member %s" % (cls, old))
             continue
         if not re.fullmatch(r"[A-Za-z_]\w*", new):
@@ -705,10 +718,7 @@ def rename(texts, types, uses, lost, jobs, say, done, dry):
         tells[types.decls[k][old].path, types.decls[k][old].pos] = say.get((cls, new), "")
     if bad:
         sys.exit("members.py: nothing changed\n  " + "\n  ".join(bad))
-    if not todo:
-        print("nothing to do")
-        return
-    named = {old for _, old in todo if not re.fullmatch(FIELD, old)}
+    named = {old for (k, old) in todo if not re.fullmatch(FIELD, old) and old in types.decls[k]}
     if named:
         more, gone, _ = resolve(texts, types, "|".join(sorted(named)))
         uses, lost = sorted(set(uses) | set(more)), lost + gone
@@ -723,12 +733,15 @@ def rename(texts, types, uses, lost, jobs, say, done, dry):
                 word = "this->" + new
         edits[u.path][u.pos] = (u.name, word)
     for (k, old), new in todo.items():
-        d = types.decls[k][old]
+        d = types.decls[k].get(old)
+        if not d:
+            continue
         edits[d.path][d.pos] = (old, new)
     comments(view, types, uses, todo, edits, notes)
     for (k, old), new in todo.items():
         n = [u for u in hits if (u.owner, u.name) == (k, old)]
-        print("%s %s -> %s: %d uses in %d files" % (k[1], old, new, len(n), len({u.path for u in n})))
+        if n or old in types.decls[k]:
+            print("%s %s -> %s: %d uses in %d files" % (k[1], old, new, len(n), len({u.path for u in n})))
     olds, gone = {old for _, old in todo}, collections.Counter()
     for p, a, name, w in lost:
         if name in olds and not (w and not any("%s:%s" % k in w or k[1] in w for k, o in todo if o == name)):
@@ -811,7 +824,6 @@ def main():
     ap.add_argument("what", nargs="*")
     ap.add_argument("--top", action="store_true")
     ap.add_argument("--index", action="store_true")
-    ap.add_argument("--more", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--lost", action="store_true", help="the uses whose class is not known")
     ap.add_argument("--rename", action="store_true")
     ap.add_argument("-f", dest="list")
@@ -835,7 +847,7 @@ def main():
                 if r:
                     jobs.append(tuple(r))
                     say[r[0], r[2]] = note
-    texts, types, uses, lost = index(a.index)
+    texts, types, uses, lost = index(a.index, jobs if a.done else ())
     if jobs:
         return rename(texts, types, uses, lost, jobs, say, a.done, a.dry)
     view = View(texts)

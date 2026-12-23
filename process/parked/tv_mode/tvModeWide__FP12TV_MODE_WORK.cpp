@@ -19,7 +19,7 @@ void tvModeWide(TV_MODE_WORK* wk)
 
     switch (wk->r_no_1) {
     case 0:
-        MesData.adr[0] = DataAdr(pG->field_0x50, 28);
+        MesData.adr[0] = DataAdr(pG->core_data, 28);
         MesData.field_0x18[0] = 0;
         cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
         cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)3);
@@ -61,7 +61,7 @@ TaskSleep(1); select = cMes.getMes(0)->result;
     int w = 512;
     int h = 336;
         draw = false;
-        if (pSys->field_0x08 == 0) {
+        if (pSys->language == 0) {
             sprintf(name, "SS/jpn/f99a.tpl");
         } else {
             sprintf(name, "SS/eng/f99a.tpl");

@@ -174,8 +174,8 @@ void R334Init()
         motion[11] = DataAdr(pG->room_data, 27);
         pWork->bull->setMotion(motion);
         pWork->bull->setNoSuspend(0);
-        if (pWork->bull->motion.field_0xe4 == NULL) {
-            pWork->bull->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
+        if (pWork->bull->motion.attach_camera == NULL) {
+            pWork->bull->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
         }
     }
     EstSet(pWork->bull, -1, NULL, NULL, 1, 17, 0x801, 0, NULL, NULL);
@@ -187,7 +187,7 @@ void R334Init()
         pWork->truck = SetObjSmd(DataAdr(pG->room_data, 21), DataAdr(pG->room_data, 22), zero, zero, 0x10, true);
         if (pWork->truck) {
             pWork->truck->light_info.flag = 4;
-            pWork->truck->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
+            pWork->truck->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
         }
     }
     pWork->sat[0] = SatMgr.create(DataAdr(pG->room_data, 42), 0, &vecZero, &vecZero, 1);
@@ -325,7 +325,7 @@ void R334Main()
         if (RMF_CK(7)) {
             pWork->lift_time++;
         }
-        if (RSF_CK(pG->room_no, 0) && Flg_ck(pG->field_0x1d0, 0) && pWork->switch_time == 0) {
+        if (RSF_CK(pG->room_no, 0) && Flg_ck(pG->sce_at_flag, 0) && pWork->switch_time == 0) {
             GameSave.save(pSaveData, -1);
             pWork->switch_time = 90;
             destroyEmInArea(21);
@@ -529,7 +529,7 @@ static void truckDamage(int no)
 {
     u32 near = 0;
 
-    if (pWork->truck_hit[no]->dmg_info.yarare->field_0x30 < 6.4e7f) {
+    if (pWork->truck_hit[no]->dmg_info.yarare->dist2 < 6.4e7f) {
         near = 1;
     }
     pWork->truck_hp -= GetWepDmVal(pWork->truck_hit[no], pWork->truck_hit[no]->dmg_info.kind, near);
@@ -586,7 +586,7 @@ static void truckTask()
         SceEventEnd(0);
     }
     pWork->truck->setNoSuspend(0);
-    pWork->truck->motion.field_0xd8 = 1.0f;
+    pWork->truck->motion.seq_speed = 1.0f;
     if (pWork->truck_no == 0) {
         pWork->truck->motionSet(DataAdr(pG->room_data, 32), 0, 0, 0x200, 0);
     }
@@ -614,10 +614,10 @@ static void truckTask()
     static float w1 = 1600.0f;
     static float h1 = 4000.0f;
     static float d1 = 5500.0f;
-    pWork->truck_hit[0] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pWork->truck->pos,
+    pWork->truck_hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pWork->truck->pos,
                                    &pWork->truck->ang, 1);
     YarareInitCube(pWork->truck_hit[0], x0, y0, z0, w0, h0, d0, 0, 1);
-    pWork->truck_hit[1] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pWork->truck->pos,
+    pWork->truck_hit[1] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pWork->truck->pos,
                                    &pWork->truck->ang, 1);
     YarareInitCube(pWork->truck_hit[1], x1, y1, z1, w1, h1, d1, 0, 1);
     pWork->truck_hp = 500;
@@ -779,7 +779,7 @@ static void bullTask()
         SndStrReq(1, 0xE6, 0x80000003, 0, 0, 0.0f);
         pWork->bull->setNoSuspend(1);
         pl->setRightHand(1);
-        pl->field_0x958->setTrans(false, 0);
+        pl->wep->setTrans(false, 0);
         PlSetHand(1, 0);
         SubCharCtrl((SCC_MODE)5, 0);
         Vec pos = pWork->bull->parts->pos;
@@ -800,7 +800,7 @@ static void bullTask()
         }
         MotionSetCore(pPL, &pPL->motion, (void*)DataAdr(pG->room_data, 12), NULL, 0, 0x201, 0);
         if (pSUB) {
-            if (pG->field_0x7eeb == 2) {
+            if (pG->pl_costume == 2) {
                 MotionSetCore(pSUB, &pSUB->motion, (void*)DataAdr(pG->room_data, 68), NULL, 0, 0x201, 0);
             } else {
                 MotionSetCore(pSUB, &pSUB->motion, (void*)DataAdr(pG->room_data, 13), NULL, 0, 0x201, 0);
@@ -815,7 +815,7 @@ static void bullTask()
         SceEventEnd(0);
         PlSetHand(0, 0);
         pl->setRightHand(1);
-        pl->field_0x958->setTrans(true, 0);
+        pl->wep->setTrans(true, 0);
     } else {
         SceEventStart(false);
         SceSleep(1);
@@ -1276,7 +1276,7 @@ static void liftTask()
         if (pWork->bull->r_no[0] == 6 && (u32)pWork->bull->getMoveFrameToLift() >= 551) {
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, true);
-        } else if (Flg_ck(pG->field_0x1d0, 0)) {
+        } else if (Flg_ck(pG->sce_at_flag, 0)) {
             RMF_OFF(6);
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, true);

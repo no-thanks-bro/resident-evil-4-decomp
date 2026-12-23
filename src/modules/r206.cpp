@@ -253,7 +253,7 @@ static void barredTask()
         barred0->setClosed();
         barred1->setClosed();
         for (;;) {
-            u32* flag = pG->field_0x1d0;
+            u32* flag = pG->sce_at_flag;
             int open = 2;
 
             if (Flg_ck(flag, 0)) {
@@ -265,7 +265,7 @@ static void barredTask()
                     barred0->setClose(0);
                 }
             }
-            if (Flg_ck(pG->field_0x1d0, 1)) {
+            if (Flg_ck(pG->sce_at_flag, 1)) {
                 st = 2; /* FAKE: in the variable of the result above, to have it made again each time */
                 if (barred1->ckStatus() == st) {
                     barred1->setOpen(0);
@@ -339,7 +339,7 @@ static void ashleyLook(cSubChar* pl)
 {
     if (pl->r_no[2] == 0) {
         pSUB->atari_info.off();
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             pl->motionSet(DataAdr(pG->room_data, 52), 25, 0, 1, 0);
         } else {
             pl->motionSet(DataAdr(pG->room_data, 39), 25, 0, 1, 0);
@@ -436,29 +436,29 @@ static void ashleyTask()
 
     SCF_ON(SCENARIO_FLAG_18);
     if (!RSF_CK(pG->room_no, 1)) {
-        hit0 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &hit_pos0, &hit_ang, 0);
+        hit0 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos0, &hit_ang, 0);
         shackle0->be_flag |= 0x20;
         YarareInitCube(hit0, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
         shackle0->be_flag &= ~2;
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        hit1 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &hit_pos1, &hit_ang, 0);
+        hit1 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos1, &hit_ang, 0);
         shackle1->be_flag |= 0x20;
         YarareInitCube(hit1, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
         shackle1->be_flag &= ~2;
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        hit2 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &hit_pos2, &hit_ang, 0);
+        hit2 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos2, &hit_ang, 0);
         shackle2->be_flag |= 0x20;
         YarareInitCube(hit2, 0.0f, shackle_y, shackle_z, shackle_w, shackle_h, shackle_d, 0, 1);
     } else {
         shackle2->be_flag &= ~2;
     }
-    body0 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pSUB->pos, &hit_ang, 1);
+    body0 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pSUB->pos, &hit_ang, 1);
     YarareInitCube(body0, 0.0f, body0_y, body0_z, body0_w, body0_h, body0_d, 0, 1);
-    body1 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pSUB->pos, &hit_ang, 1);
+    body1 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pSUB->pos, &hit_ang, 1);
     YarareInitCube(body1, 0.0f, body1_y, body1_z, body1_w, body1_h, body1_d, 0, 1);
     SceSleep(1);
     if (!RSF_CK(pG->room_no, 5)) {
@@ -570,7 +570,7 @@ static void ashleyTask()
             }
             pWork->free_time++;
         }
-        if (pG->field_0x7eed != 2 && (isAshleyHit() == 1 || body0->ckStatus() == 1 || body1->ckStatus() == 1)) {
+        if (pG->sub_costume != 2 && (isAshleyHit() == 1 || body0->ckStatus() == 1 || body1->ckStatus() == 1)) {
             pG->sub_life = -1;
             if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 2)) {
                 pSUB->cModel::motionSet(DataAdr(pG->room_data, 46), 0, 0, 1, 0);

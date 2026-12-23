@@ -112,7 +112,7 @@ static void Em26DamageCk(cEm26* em)
         em->dmg_info.flag = 0;
         yarare = em->dmg_info.yarare;
         near = 0;
-        if (yarare->field_0x30 < 36000000.0f) {
+        if (yarare->dist2 < 36000000.0f) {
             near = 1;
         }
         if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A
@@ -182,7 +182,7 @@ static void Em26DamageCk(cEm26* em)
             em->r_no[1] = 0;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-        } else if (yarare->field_0x2e == 5 || yarare->field_0x2e == 0x18 || Rnd() % 5 == 0) {
+        } else if (yarare->parts_no == 5 || yarare->parts_no == 0x18 || Rnd() % 5 == 0) {
             em->r_no[0] = 2;
             em->r_no[1] = 0;
             em->r_no[2] = 0;
@@ -362,7 +362,7 @@ static void Em26_R1_01(cEm26* em)
         em->r_no[2]++;
     }
     case 1:
-        if (em->motion.field_0xd4 >= 8.0f && em->motion.field_0xd4 <= 15.0f) {
+        if (em->motion.seq_frame >= 8.0f && em->motion.seq_frame <= 15.0f) {
             Em26AtkHitCk(em);
         }
         if (MotionMove(em, NULL)) {
@@ -402,10 +402,10 @@ static void Em26_R1_Dm_00(cEm26* em)
         SndStop(wk->voice, 0);
         wk->voice = SndCall(8, 8, &em->pos, em->id, 0, em);
         type = 0;
-        if (yarare->field_0x2e == 5) {
+        if (yarare->parts_no == 5) {
             type = 1;
         }
-        if (yarare->field_0x2e == 0x18) {
+        if (yarare->parts_no == 0x18) {
             type = 2;
         }
         if (wk->flag & 0x10) {
@@ -573,7 +573,7 @@ static bool Em26AtkHitCk(cEm26* em)
         }
         QuakeExec(0, 0, 5, 22.0f, 2);
         SndCall(1, 0xF, &pPL->getPartsPtr(0)->world, 0, 0, pPL);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         return true;
     }
     return false;

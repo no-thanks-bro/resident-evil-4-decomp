@@ -207,7 +207,7 @@ void Em38DamageCk(cEm38* em)
     damage = Em38GetDamage(em);
     LifeDownSet2(em, damage, 0, 1);
     Em38BloodSet(em);
-    if (em->type == 0 && yarare->field_0x2e == 0x3B) {
+    if (em->type == 0 && yarare->parts_no == 0x3B) {
         wk->face_damage += damage;
     }
     if (em->type == 4) {
@@ -216,7 +216,7 @@ void Em38DamageCk(cEm38* em)
             if (cover->em == NULL) {
                 continue;
             }
-            if (yarare->field_0x2e != cover->parts + 1 && yarare->field_0x2e != cover->parts + 2) {
+            if (yarare->parts_no != cover->parts + 1 && yarare->parts_no != cover->parts + 2) {
                 continue;
             }
             cover->life -= damage;
@@ -252,7 +252,7 @@ void Em38DamageCk(cEm38* em)
         return;
     }
     if (em->type == 0) {
-        if (yarare->field_0x2e == 0x3B) {
+        if (yarare->parts_no == 0x3B) {
             if (!(wk->flag & 8) && wk->voice_wait == 0 && wk->head) {
                 Ctrl11SetSeEm38(wk->ctrl11, wk->head, 0x2D);
                 wk->voice_wait = 180;
@@ -684,7 +684,7 @@ void Em38_R1_02(cEm38* em)
             em->r_no[3] = 0;
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em38AtkHitCk(em, 4, 0x17);
             Em38AtkHitCk(em, 4, 0x18);
             Em38AtkHitCk(em, 4, 0x19);
@@ -703,11 +703,11 @@ void Em38_R1_ck_03(cEm38* em)
     if (wk->head->hp <= 0) {
         return;
     }
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         wk->hit = 0;
         Em38AtkHitCk(em, 3, 0x19);
         if (wk->hit) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 13, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 13, 1);
             Em38SetState(em, 1, 4);
             pPL->dmg_info.time = 30;
             em->dmg_info.time = 30;
@@ -1082,7 +1082,7 @@ void Em38_R1_09(cEm38* em)
             em->r_no[3] = 0;
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em38AtkHitCk(em, 0, 7);
             Em38AtkHitCk(em, 0, 8);
             Em38AtkHitCk(em, 0, 9);
@@ -1125,7 +1125,7 @@ void Em38_R1_ck_0A(cEm38* em)
 {
     EM38_WORK* wk = &em->wk;
 
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         wk->hit = 0;
         Em38AtkHitCk(em, 1, 7);
         Em38AtkHitCk(em, 1, 8);
@@ -1233,7 +1233,7 @@ void Em38_R1_ck_0B(cEm38* em)
 {
     EM38_WORK* wk = &em->wk;
 
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         wk->hit = 0;
         Em38AtkHitCk(em, 1, 7);
         Em38AtkHitCk(em, 1, 8);
@@ -1392,7 +1392,7 @@ void Em38_R1_0C(cEm38* em)
             em->r_no[3] = 0;
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em38AtkHitCk(em, 2, 7);
             Em38AtkHitCk(em, 2, 8);
             Em38AtkHitCk(em, 2, 9);
@@ -1432,11 +1432,11 @@ void Em38_R1_0D(cEm38* em)
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 7, 0, 0, em, NULL);
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xd4 > 14.7f && em->motion.field_0xd4 < 15.3f && wk->head) {
+        if (em->motion.seq_frame > 14.7f && em->motion.seq_frame < 15.3f && wk->head) {
             Ctrl11SetSeEm38(wk->ctrl11, wk->head, 0x29);
             wk->voice_wait = 180;
         }
-        if (em->motion.field_0xd4 > 9.7f && em->motion.field_0xd4 < 10.3f) {
+        if (em->motion.seq_frame > 9.7f && em->motion.seq_frame < 10.3f) {
             SndCall(8, 0x26, &em->getPartsPtr(4)->world, em->id, 0, pPL);
         }
         if (MotionMove(em, NULL)) {
@@ -1483,11 +1483,11 @@ void Em38PlCatch_01(cPlayer* pl)
             if (pG->pl_life > 0) {
                 pl->r_no[2]++;
             }
-        } else if (pl->motion.field_0xd4 > 87.7f && pl->motion.field_0xd4 < 88.3f) {
+        } else if (pl->motion.seq_frame > 87.7f && pl->motion.seq_frame < 88.3f) {
             LifeDownSet(pPL, 550, 0);
             PlSetDamageSe(0);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
         break;
     case 2:
@@ -1503,10 +1503,10 @@ void Em38PlCatch_01(cPlayer* pl)
             pl->dmg_info.set(0, 30);
             break;
         }
-        if (pl->motion.field_0xd4 > 21.7f && pl->motion.field_0xd4 < 22.3f) {
+        if (pl->motion.seq_frame > 21.7f && pl->motion.seq_frame < 22.3f) {
             SndCall(5, 2, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 19.7f && pl->motion.field_0xd4 < 20.3f) {
+        if (pl->motion.seq_frame > 19.7f && pl->motion.seq_frame < 20.3f) {
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
         break;
@@ -1689,7 +1689,7 @@ void Em38_R1_Die_00(cEm38* em)
         if (MotionMove(em, NULL)) {
             break;
         }
-        if (em->motion.field_0xd4 > 199.7f && em->motion.field_0xd4 < 200.3f) {
+        if (em->motion.seq_frame > 199.7f && em->motion.seq_frame < 200.3f) {
             wk->shell_step = 8;
         }
         break;
@@ -1780,10 +1780,10 @@ void Em38NeckMove(cEm38* em)
         ang_x = RAD(-45.0f);
     }
     wk->neck_ang_x = wk->neck_ang_x * 0.5f + ang_x * 0.5f;
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = wk->neck_ang_x;
-    parts->field_0x1b0.y = wk->neck_ang_y;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = wk->neck_ang_x;
+    parts->add_ang.y = wk->neck_ang_y;
+    parts->add_ang.z = 0.0f;
 }
 
 /* Looks for the other parts of Salazar, each one is an enemy of its own. */
@@ -1923,7 +1923,7 @@ void Em38ShellMove(cEm38* em)
     }
     switch (wk->shell_step) {
     case 0:
-        wk->shell_motion.field_0xd8 = 1.0f;
+        wk->shell_motion.seq_speed = 1.0f;
         MotionSetCore(em, &wk->shell_motion, EmMotion(em, 65), NULL, 0, 4, 0);
         wk->shell_step++;
     case 1:
@@ -1936,7 +1936,7 @@ void Em38ShellMove(cEm38* em)
         }
         break;
     case 2:
-        wk->shell_motion.field_0xd8 = 1.0f;
+        wk->shell_motion.seq_speed = 1.0f;
         MotionSetCore(em, &wk->shell_motion, EmMotion(em, 66), NULL, 0, 0, 0);
         wk->shell_step++;
         SndCall(8, 0x12, &em->pos, em->id, 0, em);
@@ -1949,7 +1949,7 @@ void Em38ShellMove(cEm38* em)
         }
         break;
     case 4:
-        wk->shell_motion.field_0xd8 = 1.0f;
+        wk->shell_motion.seq_speed = 1.0f;
         MotionSetCore(em, &wk->shell_motion, EmMotion(em, 64), NULL, 0, 4, 0);
         wk->shell_step++;
     case 5:
@@ -1966,7 +1966,7 @@ void Em38ShellMove(cEm38* em)
         wk->shell_step++;
         break;
     case 6:
-        wk->shell_motion.field_0xd8 = 1.0f;
+        wk->shell_motion.seq_speed = 1.0f;
         MotionSetCore(em, &wk->shell_motion, EmMotion(em, 67), NULL, 0, 0, 0);
         SndCall(8, 0x13, &em->pos, em->id, 0, em);
         wk->shell_step++;
@@ -1980,7 +1980,7 @@ void Em38ShellMove(cEm38* em)
         }
         break;
     case 8:
-        wk->shell_motion.field_0xd8 = 1.0f;
+        wk->shell_motion.seq_speed = 1.0f;
         MotionSetCore(em, &wk->shell_motion, EmMotion(em, 68), NULL, 0, 0, 0);
         wk->shell_step++;
     case 9:
@@ -1989,7 +1989,7 @@ void Em38ShellMove(cEm38* em)
         MotionSequenceCtrl(motion);
         break;
     case 10:
-        wk->shell_motion.field_0xd8 = 1.0f;
+        wk->shell_motion.seq_speed = 1.0f;
         MotionSetCore(em, &wk->shell_motion, EmMotion(em, 66), NULL, 0, 0, 0);
         wk->shell_step++;
         SndCall(8, 0x12, &em->pos, em->id, 0, em);
@@ -2029,7 +2029,7 @@ void Em38AimMotionSet(cEm38* em, void* mot0, void* mot1, void* mot2, void* mot3,
         wk->aim_hokan--;
     }
     wk->aim_frame++;
-    if (wk->aim_frame >= em->motion.field_0xdc) {
+    if (wk->aim_frame >= em->motion.seq_max_frame) {
         wk->aim_frame = 0;
     }
 }
@@ -2041,12 +2041,12 @@ void Em38BloodSet(cEm38* em)
     u32 near = 0;
     cParts* parts;
 
-    if (yarare->field_0x30 < 36000000.0f) {
+    if (yarare->dist2 < 36000000.0f) {
         near = 1;
     }
-    parts = em->getPartsPtr(yarare->field_0x2e - 1);
+    parts = em->getPartsPtr(yarare->parts_no - 1);
     if (em->type == 0) {
-        if (yarare->field_0x2e == 0x3B) {
+        if (yarare->parts_no == 0x3B) {
             SndCall(8, 5, &parts->world, em->id, 0, em);
             switch (em->dmg_info.kind) {
             case 0:
@@ -2100,7 +2100,7 @@ void Em38BloodSet(cEm38* em)
         }
         return;
     }
-    if (em->type == 4 && yarare->field_0x2e == 3) {
+    if (em->type == 4 && yarare->parts_no == 3) {
         SndCall(8, 0x1A, &parts->world, em->id, 0, em);
         EmDmBloodSet2(em, 0x2E, 3, 0, 0, 0);
         return;
@@ -2244,7 +2244,7 @@ int Em38GetDamage(cEm38* em)
     u32 near = 0;
     int damage;
 
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     damage = 20;
@@ -2299,7 +2299,7 @@ bool Em38AtkHitCk2(cEm38* em, u32 no, tagVec* pos, tagVec* old)
             }
         }
         QuakeExec(0, 0, 5, 22.0f, 2);
-        VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         return true;
     }
     return false;
@@ -2329,19 +2329,19 @@ void Em38PlDamage_00(cPlayer* pl)
             pl->dmg_info.set(0, 30);
             break;
         }
-        if (pl->motion.field_0xd4 > 4.7f && pl->motion.field_0xd4 < 5.3f) {
+        if (pl->motion.seq_frame > 4.7f && pl->motion.seq_frame < 5.3f) {
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         if (pG->pl_life > 0) {
-            if ((pl->motion.field_0xd4 > 87.7f && pl->motion.field_0xd4 < 88.3f) ||
-                (pl->motion.field_0xd4 > 116.7f && pl->motion.field_0xd4 < 117.3f)) {
+            if ((pl->motion.seq_frame > 87.7f && pl->motion.seq_frame < 88.3f) ||
+                (pl->motion.seq_frame > 116.7f && pl->motion.seq_frame < 117.3f)) {
                 SndCall(5, 0, &pl->pos, 0, 0, pl);
             }
-            if ((pl->motion.field_0xd4 > 106.7f && pl->motion.field_0xd4 < 107.3f) ||
-                (pl->motion.field_0xd4 > 130.7f && pl->motion.field_0xd4 < 131.3f)) {
+            if ((pl->motion.seq_frame > 106.7f && pl->motion.seq_frame < 107.3f) ||
+                (pl->motion.seq_frame > 130.7f && pl->motion.seq_frame < 131.3f)) {
                 SndCall(5, 1, &pl->pos, 0, 0, pl);
             }
-            if (pl->motion.field_0xd4 > 59.7f && pl->motion.field_0xd4 < 60.3f) {
+            if (pl->motion.seq_frame > 59.7f && pl->motion.seq_frame < 60.3f) {
                 SndCall(1, 4, &pl->pos, 0, 0, pl);
                 SndCall(1, 0x29, &pl->getPartsPtr(0)->world, 0, 0, pPL);
             }
@@ -2430,26 +2430,26 @@ void Em38PlAvoid_00(cPlayer* pl)
         GameAddPoint(LVADD_11);
         SndCall(1, 0x48, &pl->pos, 0, 0, pl);
         SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
-        pl->field_0x4d0 = 50;
-        pl->field_0x4d4 = 15;
+        pl->work0 = 50;
+        pl->work1 = 15;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d8) {
+        if (pl->work2) {
             Em38PlAvoidCamera((cEm38*)pl->catch_em);
-            if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+            if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
                 EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
                 SndCall(5, 5, &pl->pos, 0, 0, pl);
             }
         }
-        if (pl->field_0x4d4) {
+        if (pl->work1) {
             pl->ang.y += Muku(&pl->pos, &pl->catch_em->pos, pl->ang.y, RAD(22.5f));
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
         if (MotionMove(pl, NULL)) {
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else {
             EndPlDamage();
         }
@@ -2514,34 +2514,34 @@ void Em38PlAvoid_01(cPlayer* pl)
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
-        pl->field_0x4d0 = 50;
-        pl->field_0x4d4 = 15;
-        pl->field_0x4d8 = 0;
+        pl->work0 = 50;
+        pl->work1 = 15;
+        pl->work2 = 0;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d4) {
+        if (pl->work1) {
             pl->ang.y += Muku(&pl->pos, &pl->catch_em->pos, pl->ang.y, RAD(22.5f));
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
-        if (pl->motion.field_0xd4 > 10.7f && pl->motion.field_0xd4 < 11.3f) {
+        if (pl->motion.seq_frame > 10.7f && pl->motion.seq_frame < 11.3f) {
             SndCall(1, 0x4F, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 21.7f && pl->motion.field_0xd4 < 22.3f) {
+        if (pl->motion.seq_frame > 21.7f && pl->motion.seq_frame < 22.3f) {
             SndCall(5, 0x14, &pl->pos, 0, 0, pl);
         }
-        if ((pl->motion.field_0xd4 > 36.7f && pl->motion.field_0xd4 < 37.3f) ||
-            (pl->motion.field_0xd4 > 49.7f && pl->motion.field_0xd4 < 50.3f)) {
+        if ((pl->motion.seq_frame > 36.7f && pl->motion.seq_frame < 37.3f) ||
+            (pl->motion.seq_frame > 49.7f && pl->motion.seq_frame < 50.3f)) {
             SndCall(5, 2, &pl->pos, 0, 0, pl);
         }
-        if ((pl->motion.field_0xd4 > 37.7f && pl->motion.field_0xd4 < 38.3f) ||
-            (pl->motion.field_0xd4 > 50.7f && pl->motion.field_0xd4 < 51.3f)) {
+        if ((pl->motion.seq_frame > 37.7f && pl->motion.seq_frame < 38.3f) ||
+            (pl->motion.seq_frame > 50.7f && pl->motion.seq_frame < 51.3f)) {
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else {
             EndPlDamage();
         }

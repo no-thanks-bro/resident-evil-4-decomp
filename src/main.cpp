@@ -263,7 +263,7 @@ static void screenInit()
     Screen.y = 0.0f;
     Screen.w = mode->fb_width;
     Screen.h = mode->efb_height;
-    pSys->field_0x0a = 0x40;
+    pSys->bright = 0x40;
 }
 
 static void globalInit()
@@ -274,13 +274,13 @@ static void globalInit()
     pG->field_0xb3b9 = -1;
     pG->room_no = 0x120;
     pG->next_room_no = pG->room_no;
-    pG->field_0x7eea = 0;
-    pG->field_0x7ec5 = 5;
-    pSys->field_0x0a = 0x40;
-    pG->field_0x7eed = 0;
-    pG->field_0x7eeb = 0;
+    pG->pl_type = 0;
+    pG->level = 5;
+    pSys->bright = 0x40;
+    pG->sub_costume = 0;
+    pG->pl_costume = 0;
     pUser_name = (char*)mem_calloc(0x40, NULL, 0, true, 13, 16);
-    pG->field_0x7ec9 = pSys->field_0x08;
+    pG->field_0x7ec9 = pSys->language;
     pSys->field_0x00 |= 0x8000000;
 }
 
@@ -365,19 +365,19 @@ void systemResetCommon()
         return;
     }
     pRK->field_0x18 = pSys->field_0x00;
-    pRK->field_0x14 = pSys->field_0x08;
+    pRK->field_0x14 = pSys->language;
     pRK->field_0x15 = pSys->field_0x09;
     pRK->field_0x16 = pG->field_0x7ec9;
     pRK->field_0x20 = pSys->field_0x04[0];
     pRK->system_flag[0] = pG->system_flag[0];
-    pRK->field_0x13 = pSys->field_0x0a;
+    pRK->field_0x13 = pSys->bright;
     for (int i = 0; i < 4; i++) {
         pRK->merc_point[i] = pSys->merc_point[i];
     }
     for (int i = 0; i < 2; i++) {
         pRK->merc_flag[i] = pSys->merc_flag[i];
     }
-    pRK->field_0x3d = pSys->field_0x0c;
+    pRK->field_0x3d = pSys->sound_mode;
     pRK->valid = 1;
 }
 
@@ -432,7 +432,7 @@ static void systemReset()
 
 static void languageInit()
 {
-    pSys->field_0x08 = 1;
-    pSys->field_0x09 = pSys->field_0x08;
-    pG->field_0x7ec9 = pSys->field_0x08;
+    pSys->language = 1;
+    pSys->field_0x09 = pSys->language;
+    pG->field_0x7ec9 = pSys->language;
 }

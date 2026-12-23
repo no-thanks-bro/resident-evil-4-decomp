@@ -50,7 +50,7 @@ static void changeEnemies();
 void R406Init()
 {
     pWork = (R406_WORK*)mem_calloc(sizeof(R406_WORK), NULL, 0, true, 13, 16);
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         PlRegistMotion(DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 43),
                        DataAdr(pG->room_data, 44), DataAdr(pG->room_data, 45), DataAdr(pG->room_data, 46), 0, 0,
                        DataAdr(pG->room_data, 39), DataAdr(pG->room_data, 40), DataAdr(pG->room_data, 41), DataAdr(pG->room_data, 42));
@@ -99,7 +99,7 @@ void R406Init()
     SceAtDataSet_exec(0xE, (SCE_LEVEL)0x14, 0, (void*)changeEnemies, NULL, 1);
     if (!RSF_CK(pG->room_no, 9)) {
         EstSet(SmdGetObjPtr(1), -1, NULL, NULL, 1, 1, 1, 2, NULL, NULL);
-        pWork->hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(1)->pos, &SmdGetObjPtr(1)->ang, 0);
+        pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(1)->pos, &SmdGetObjPtr(1)->ang, 0);
         YarareInitCube(pWork->hit, 0.0f, -250.0f, 0.0f, 450.0f, 450.0f, 450.0f, 0, 1);
     }
 }
@@ -149,7 +149,7 @@ static void blastTask()
         pos = dram->pos;
     }
     Vec ang = { 0.0f, 0.0f, 0.0f };
-    cEmHit* hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+    cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
     YarareInit(hit, 0.0f, 0.0f, 0.0f, 100.0f, 100.0f, 0, 0x41);
     SceSleep(1);
     for (;;) {

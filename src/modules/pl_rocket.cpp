@@ -49,13 +49,13 @@ static void (*Rocket_tbl[])(cPlayer*) = {
 
 inline cObjLauncher* getLauncher(cPlayer* pl)
 {
-    return (cObjLauncher*)pl->field_0x958->field_0x34;
+    return (cObjLauncher*)pl->wep->obj;
 }
 
 void PlRocketMove(cPlayer* pl)
 {
     Rocket_tbl[pl->r_no[2]](pl);
-    pl->field_0x958->lockMove();
+    pl->wep->lockMove();
 }
 
 /* Takes the weapon up. */
@@ -68,15 +68,15 @@ static void Rocket_ready(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     if (!joyKamae() && pl->r_no[3] != 3) {
         getLauncher(pl)->grip(false);
-        pl->field_0x958->field_0x34->resetMotion();
-        if (pl->field_0x524 & 0x40) {
+        pl->wep->obj->resetMotion();
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 0, 0, 0);
         }
     }
-    if (pl->field_0x62c != NULL) {
-        CamCtrlShoulderSetAim(pl->field_0x62c->pos);
+    if (pl->lock_em != NULL) {
+        CamCtrlShoulderSetAim(pl->lock_em->pos);
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
@@ -89,44 +89,44 @@ static void Rocket_ready(cPlayer* pl)
 
 static void Rocket_ready00(cPlayer* pl)
 {
-    pl->field_0x4d4 = 0;
-    pl->field_0x958->field_0x2c = 0.0f;
+    pl->work1 = 0;
+    pl->wep->aim_y = 0.0f;
 
     float pitch = CamCtrl.getCameraPitch();
     if (pitch > 0.0f) {
         pitch += pitch;
     }
-    pl->field_0x958->field_0x28 = pitch;
+    pl->wep->aim_x = pitch;
     pitch *= 2.0f / PI;
     m3r.init(pitch);
     m3r.setKeep(0.0f);
-    pl->field_0x4f0 = 0.0f;
-    pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
+    pl->work_f = 0.0f;
+    pl->wep->turn = CamCtrl.getCameraDirection();
     pl->neck->init(0, 0, 0);
-    pl->field_0x958->lockInit();
+    pl->wep->lockInit();
     mot3.set(pl, WepData(24), WepData(24), WepData(24), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     m3r.init(0.0f);
     m3r.setKeep(0.0f);
     Rocket_work = 0;
-    if (pl->field_0x524 & 0x400) {
-        pl->field_0x958->field_0x34->setDisp(0, true);
-        Flg_off(&pl->field_0x524, 0x15);
-        pl->field_0x958->field_0x34->setMotion(pl);
+    if (pl->pl_flag & 0x400) {
+        pl->wep->obj->setDisp(0, true);
+        Flg_off(&pl->pl_flag, 0x15);
+        pl->wep->obj->setMotion(pl);
     }
-    if (pG->field_0x7ee3 != 2) {
+    if (pG->wep_type != 2) {
         getLauncher(pl)->gripBack();
-        pl->field_0x958->field_0x34->motionSet(WepData(32), 0, 0, 1, 0);
+        pl->wep->obj->motionSet(WepData(32), 0, 0, 1, 0);
     }
     pl->r_no[3] = 1;
 }
 
 static void Rocket_ready01(cPlayer* pl)
 {
-    if (pl->motion.field_0xd4 < 4.0f) {
-        float turn = pl->field_0x958->field_0x30 / (4.0f - pl->motion.field_0xd4);
+    if (pl->motion.seq_frame < 4.0f) {
+        float turn = pl->wep->turn / (4.0f - pl->motion.seq_frame);
         pl->ang.y += turn;
-        pl->field_0x958->field_0x30 -= turn;
+        pl->wep->turn -= turn;
     }
     mot3.move(m3r.move());
     pl->waist->set(0.0f, 0.4f);
@@ -141,7 +141,7 @@ static void Rocket_ready01(cPlayer* pl)
 
 static void Rocket_ready02(cPlayer* pl)
 {
-    pl->cModel::motionSet(pl->field_0x528[87], 5, 0, 0, pl->field_0x528[88]);
+    pl->cModel::motionSet(pl->mot_tbl[87], 5, 0, 0, pl->mot_tbl[88]);
     pl->motionMove();
     pl->r_no[3] = 3;
 }
@@ -166,8 +166,8 @@ static void Rocket_ready03(cPlayer* pl)
             info->be_flag &= ~8;
         }
         getLauncher(pl)->grip(false);
-        pl->field_0x958->field_0x34->resetMotion();
-        if (pl->field_0x524 & 0x40) {
+        pl->wep->obj->resetMotion();
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 0, 0, 0);
@@ -186,21 +186,21 @@ static void Rocket_set(cPlayer* pl)
     tbl[pl->r_no[3]](pl);
     pl->setLaserSight(false, false, false);
     if (!joyKamae()) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
-            pl->field_0x958->field_0x34->setDisp(1, true);
+            pl->wep->obj->setDisp(1, true);
             getLauncher(pl)->grip(false);
         } else {
             pl->setRno(0, 6, 3, 0);
         }
-    } else if (joyFireOn() && pl->field_0x958->field_0x34->bulletNum() != 0) {
+    } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
         Vec aim;
         Vec pos;
         Vec target;
 
-        CamCtrl.getTrajectory(&pl->field_0x500, &aim);
-        PSVECSubtract(&aim, &pl->field_0x500, &pl->field_0x500);
-        m3r.init(VecElevation(pl->field_0x500));
+        CamCtrl.getTrajectory(&pl->work_vec, &aim);
+        PSVECSubtract(&aim, &pl->work_vec, &pl->work_vec);
+        m3r.init(VecElevation(pl->work_vec));
         m3r.setKeep(0.0f);
         CameraMove();
         CamCtrl.getTrajectory(&pos, &target);
@@ -209,7 +209,7 @@ static void Rocket_set(cPlayer* pl)
         wep->start = pos;
         wep->target = target;
         pl->endCamera();
-        pl->field_0x958->field_0x34->setDisp(1, true);
+        pl->wep->obj->setDisp(1, true);
         pl->setRno(0, 6, 2, 0);
     }
 }
@@ -219,11 +219,11 @@ static void Rocket_set00(cPlayer* pl)
     mot3.set(pl, WepData(15), WepData(18), WepData(20), 0, 3, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     pl->motionMove();
-    pl->field_0x958->field_0x34->setDisp(1, false);
+    pl->wep->obj->setDisp(1, false);
     SndCall(2, 9, &pl->parts->world, 0, 0, NULL);
-    if (!(pl->field_0x524 & 0x10)) {
+    if (!(pl->pl_flag & 0x10)) {
         CamCtrl.startScope(NULL, NULL);
-        pl->field_0x524 |= 0x10;
+        pl->pl_flag |= 0x10;
     }
     pl->r_no[3] = 1;
 }
@@ -239,10 +239,10 @@ static void Rocket_set02(cPlayer* pl)
         pl->r_no[3] = 0;
     }
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+    if (pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 > 22.7f && pl->motion.field_0xd4 < 23.3f) {
+    if (pl->motion.seq_frame > 22.7f && pl->motion.seq_frame < 23.3f) {
         SndCall(5, 1, &pl->getPartsPtr(24)->world, 0, 0, NULL);
     }
 }
@@ -253,10 +253,10 @@ static void Rocket_set03(cPlayer* pl)
         pl->r_no[3] = 0;
     }
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+    if (pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 > 22.7f && pl->motion.field_0xd4 < 23.3f) {
+    if (pl->motion.seq_frame > 22.7f && pl->motion.seq_frame < 23.3f) {
         SndCall(5, 1, &pl->getPartsPtr(24)->world, 0, 0, NULL);
     }
 }
@@ -279,16 +279,16 @@ static void Rocket_fire(cPlayer* pl)
 
 static void Rocket_fire00(cPlayer* pl)
 {
-    pl->field_0x958->field_0x34->trigger();
+    pl->wep->obj->trigger();
     mot3.set(pl, WepData(17), WepData(19), WepData(21), 0, 0, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     MotionMove(pl, NULL);
-    pl->field_0x958->field_0x34->setDisp(1, true);
-    pl->field_0x958->field_0x34->setMode(3);
-    VibSetData(DataAdr(pG->field_0x50, 7), 0, 1);
+    pl->wep->obj->setDisp(1, true);
+    pl->wep->obj->setMode(3);
+    VibSetData(DataAdr(pG->core_data, 7), 0, 1);
 
     float ratio = m3r.now;
-    PlWepLockRand(pl, 2, ratio, pl->field_0x4f0);
+    PlWepLockRand(pl, 2, ratio, pl->work_f);
     m3r.set(ratio);
     pl->r_no[3] = 1;
 }
@@ -297,19 +297,19 @@ static void Rocket_fire00(cPlayer* pl)
 static void Rocket_fire01(cPlayer* pl)
 {
     pl->motionMove();
-    if (pG->field_0x7ee3 != 2) {
+    if (pG->wep_type != 2) {
         if (MotionCheckCrossFrame(&pl->motion, 39.0f)) {
             pl->setRno(0, 6, 6, 0);
         }
     } else {
-        if (!joyKamae() && pl->motion.field_0xd4 >= 45.0f) {
+        if (!joyKamae() && pl->motion.seq_frame >= 45.0f) {
             pl->setRno(0, 6, 3, 0);
         }
         if (MotionGetState(pl)) {
             if (joyKamae()) {
                 CamCtrl.startScope(NULL, NULL);
                 CameraMove();
-                pl->field_0x524 |= 0x10;
+                pl->pl_flag |= 0x10;
                 pl->setRno(0, 6, 1, 0);
             } else {
                 pl->setRno(0, 6, 3, 0);
@@ -335,11 +335,11 @@ static void Rocket_down00(cPlayer* pl)
 {
     CamCtrl.endScope();
     CameraMove();
-    Flg_off(&pl->field_0x524, 0x1b);
-    pl->field_0x958->field_0x34->setDisp(1, true);
+    Flg_off(&pl->pl_flag, 0x1b);
+    pl->wep->obj->setDisp(1, true);
     if (joyLKamae()) {
-        u32 data = pl->field_0x528[85];
-        u32 data2 = pl->field_0x528[86];
+        u32 data = pl->mot_tbl[85];
+        u32 data2 = pl->mot_tbl[86];
 
         mot3.set(pl, data, data, data, data2, 3, cMot3::MODE_0, 4, 0);
         mot3.move(m3r.now);
@@ -355,10 +355,10 @@ static void Rocket_down01(cPlayer* pl)
 {
     int end = pl->motionMove();
 
-    if (!dmMotCk() && pl->motion.field_0xd4 >= 15.0f) {
+    if (!dmMotCk() && pl->motion.seq_frame >= 15.0f) {
         pl->setRno(0, 0, 0, 1);
-        pl->field_0x621 = 15;
-        pl->field_0x620 = 0;
+        pl->mot_hokan = 15;
+        pl->mot_frame = 0;
     } else if (end) {
         SndCall(5, 2, &pl->getPartsPtr(20)->world, 0, 0, NULL);
         pl->setRno(0, 0, 0, 0);
@@ -382,7 +382,7 @@ static void Rocket_down01(cPlayer* pl)
 
 static void Rocket_down02(cPlayer* pl)
 {
-    MotionSetCore(pl, &pl->motion, (void*)pl->field_0x528[0], NULL, 3, 5, 0);
+    MotionSetCore(pl, &pl->motion, (void*)pl->mot_tbl[0], NULL, 3, 5, 0);
     pl->r_no[3] = 1;
 }
 
@@ -390,7 +390,7 @@ static void Rocket_down02(cPlayer* pl)
 static void Rocket_down03(cPlayer* pl)
 {
     if (MotionCheckCrossFrame(&pl->motion, 9.0f)) {
-        if (pG->field_0x7ee3 == 2) {
+        if (pG->wep_type == 2) {
             getLauncher(pl)->gripBack();
         } else {
             getLauncher(pl)->grip(false);
@@ -427,9 +427,9 @@ static void Rocket_drop(cPlayer* pl)
         pl->r_no[3] = 1;
     case 1:
         if (MotionCheckCrossFrame(&pl->motion, 18.0f)) {
-            pl->field_0x524 |= 0x400;
-            pl->field_0x958->field_0x34->setMode(6);
-            pl->field_0x958->field_0x34->setMotion(pl);
+            pl->pl_flag |= 0x400;
+            pl->wep->obj->setMode(6);
+            pl->wep->obj->setMotion(pl);
             pl->setRno(0, 0, 2, 0);
         }
         pl->motionMove();
@@ -440,35 +440,35 @@ static void Rocket_drop(cPlayer* pl)
 /* Turns to the next enemy. */
 static void Rocket_next(cPlayer* pl)
 {
-    cEm* em = pl->field_0x62c;
+    cEm* em = pl->lock_em;
 
     switch (pl->r_no[3]) {
     case 0:
-        pl->field_0x4d0 = 0;
-        pl->field_0x4d4 = 0;
+        pl->work0 = 0;
+        pl->work1 = 0;
         pl->r_no[3] = 1;
     case 1:
         if (GetDistance3(&pl->pos, &em->pos) > 200.0f) {
             pl->ang.y += Muku(&pl->pos, &em->pos, pl->ang.y, PI / 10.0f);
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
-        pl->field_0x4f0 = 0.0f;
-        pl->waist->set(pl->field_0x4f0, 0.4f);
+        pl->work_f = 0.0f;
+        pl->waist->set(pl->work_f, 0.4f);
         pl->body->waistMove();
         pl->motionMove();
-        if (pl->field_0x4d0++ >= 10) {
+        if (pl->work0++ >= 10) {
             pl->setRno(0, 6, 1, 0);
         }
         break;
     }
     if (Key.trg & 0x20) {
-        if (pl->field_0x958->lockNext()) {
+        if (pl->wep->lockNext()) {
             pl->setRno(0, 6, 5, 0);
         } else {
             pl->setRno(0, 6, 1, 0);
         }
     } else if (!joyKamae()) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 6, 1, 0);

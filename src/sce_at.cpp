@@ -294,8 +294,8 @@ void SceAtSetExecFlg(u32 no)
 
 void SceAtWorkLoopInit()
 {
-    pG->field_0x1d0[0] = 0;
-    pG->field_0x1d0[1] = 0;
+    pG->sce_at_flag[0] = 0;
+    pG->sce_at_flag[1] = 0;
     SceAtClearHitFlg();
     SceAtClearExecFlg();
 }
@@ -649,7 +649,7 @@ static void doorLockTask(SCE_AT_DATA* at)
     switch (at->door.field_0x12) {
     case 1:
         SndCall(6, (s8)at->door.se_no, &pPL->pos, 0, 0, NULL);
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             SceMesSet(0xB2, 0x11, 1, 100, mesBottom());
         } else {
             SceMesSet(10, 0x11, 1, 100, mesBottom());
@@ -660,7 +660,7 @@ static void doorLockTask(SCE_AT_DATA* at)
         break;
     case 2:
         SndCall(6, (s8)at->door.se_no, &pPL->pos, 0, 0, NULL);
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             SceMesSet(0xB3, 0x11, 1, 100, mesBottom());
         } else {
             SceMesSet(11, 0x11, 1, 100, mesBottom());
@@ -1506,7 +1506,7 @@ static int atDamage(SCE_AT_DATA* at, cModel* model)
         }
     }
     if (at->who & 8) {
-        if (pSUB && pSUB->id != 2 && !pSUB->dmg_info.isDamage() && pG->sub_life > 0 && pG->field_0x7eed != 2) {
+        if (pSUB && pSUB->id != 2 && !pSUB->dmg_info.isDamage() && pG->sub_life > 0 && pG->sub_costume != 2) {
             u8 no_hit = 0xFF;
             u32 kind = at->damage.flag & 1;
             if (at->damage.time) {
@@ -3398,7 +3398,7 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
         num = 0;
         return 0;
     case 0x1003:
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
         case 1:
         default:
@@ -3421,7 +3421,7 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
         }
         return 1;
     case 0x1004:
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
         case 1:
         default:
@@ -3447,7 +3447,7 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
         }
         return 1;
     case 0x1005:
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 4:
             item_id = 0xE;
             num = 1;
@@ -3503,7 +3503,7 @@ static void itemCreate(SCE_AT_DATA* at)
     }
 
     item = (SCE_AT_DATA_ITEM_EX*)&at->item;
-    if (pG->field_0x7eea == 0) {
+    if (pG->pl_type == 0) {
         player = 1;
     } else {
         player = 2;
@@ -3629,14 +3629,14 @@ static void itemCreate(SCE_AT_DATA* at)
             case 0x109:
             case 0x10A:
                 ret = 1;
-                bin = pG->field_0x50[8] + (u32)pG->field_0x50;
-                tpl = pG->field_0x50[9] + (u32)pG->field_0x50;
+                bin = pG->core_data[8] + (u32)pG->core_data;
+                tpl = pG->core_data[9] + (u32)pG->core_data;
                 break;
             default:
                 ret = ItemGetBinTplAddr(item->id, &bin, &tpl) != 0;
                 if (!ret) {
-                    bin = pG->field_0x50[8] + (u32)pG->field_0x50;
-                    tpl = pG->field_0x50[9] + (u32)pG->field_0x50;
+                    bin = pG->core_data[8] + (u32)pG->core_data;
+                    tpl = pG->core_data[9] + (u32)pG->core_data;
                 }
                 break;
             }
@@ -4230,7 +4230,7 @@ void SceAdaHookShot(SCE_AT_DATA* data)
     ang.x = 0.0f;
     ang.y = wire->ang_y;
     ang.z = 0.0f;
-    if (pG->field_0x7eea != 2 || pl->r_no[0] == 4) {
+    if (pG->pl_type != 2 || pl->r_no[0] == 4) {
         SceExit();
         return;
     }

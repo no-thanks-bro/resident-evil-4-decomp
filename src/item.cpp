@@ -11,8 +11,8 @@
 struct WEAPON_TBL {
     u16 id;             /* 0x00 */
     u8 bullet_type;     /* 0x02 */
-    u8 no;              /* 0x03: GLOBAL_WORK::field_0x7ee2 */
-    u8 type;            /* 0x04: GLOBAL_WORK::field_0x7ee3 */
+    u8 no;              /* 0x03: GLOBAL_WORK::wep_no */
+    u8 type;            /* 0x04: GLOBAL_WORK::wep_type */
     u8 field_0x05;      /* 0x05 */
     u16 bullet_id;      /* 0x06 */
     u16 charge_num[7];  /* 0x08: by level, 0x8000 = without end */
@@ -301,7 +301,7 @@ int cItemMgr::set_game(int no)
     p->rot = 0;
     p->board = 1;
     arm(p);
-    if (pG->field_0x7ec5 < 4) {
+    if (pG->level < 4) {
         PutInCase(0x2C, 1, 0);
         PutInCase(0x05, 1, 0);
         PutInCase(0x04, 20, 0);
@@ -1236,26 +1236,26 @@ void cItemMgr::gameInit()
         pG->money = pG->other_money = 0;
         get(0xAC, 1);
         get(0xAD, 1);
-        if (pG->field_0x7eea == 1) {
+        if (pG->pl_type == 1) {
             chara = 1;
             arm(NULL);
         }
     } else if (SYS_CK(SYSTEM_FLAG_00)) {
         set_ada(2, 0);
     } else if (SYS_CK(SYSTEM_FLAG_01)) {
-        set_char(pG->field_0x7eea);
+        set_char(pG->pl_type);
     } else if (SYS_CK(SYSTEM_FLAG_13)) {
         set_ada(2, 1);
     }
-    pG->field_0x7ee2 = WeaponId2WeaponNo(ItemMgr.weapon_id);
-    pG->field_0x7ee3 = WeaponId2WeaponType(ItemMgr.weapon_id);
+    pG->wep_no = WeaponId2WeaponNo(ItemMgr.weapon_id);
+    pG->wep_type = WeaponId2WeaponType(ItemMgr.weapon_id);
 }
 
 void cItemMgr::roomInit()
 {
     flagclear();
     use_id = 0xFFFF;
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         chara = 1;
     } else {
         chara = 0;
@@ -1319,7 +1319,7 @@ void itemInfo(u16 id, ITEM_INFO* info)
     case 0x18:
         info->type = ITEM_TYPE_BULLET;
         info->num = 10;
-        if (pG->field_0x7ec5 < 4) {
+        if (pG->level < 4) {
             info->num_max = 25;
         } else {
             info->num_max = 15;
@@ -1328,7 +1328,7 @@ void itemInfo(u16 id, ITEM_INFO* info)
     case 0x07:
         info->type = ITEM_TYPE_BULLET;
         info->num = 5;
-        if (pG->field_0x7ec5 < 4) {
+        if (pG->level < 4) {
             info->num_max = 20;
         } else {
             info->num_max = 10;
@@ -1347,7 +1347,7 @@ void itemInfo(u16 id, ITEM_INFO* info)
     case 0x46:
         info->type = ITEM_TYPE_BULLET;
         info->num = 1;
-        if (pG->field_0x7ec5 < 4) {
+        if (pG->level < 4) {
             info->num_max = 10;
         } else {
             info->num_max = 5;
@@ -1823,7 +1823,7 @@ int cItemMgr::use(cItem* p)
                 pG->pl_life_max += (int)(level * 60 + 0.5f);
                 max_up = true;
             }
-        } else if (pG->field_0x7eea == 1) {
+        } else if (pG->pl_type == 1) {
             level = lifeLevel(5, pG->pl_life_max, 600);
             if (level < 5) {
                 level++;
@@ -2313,7 +2313,7 @@ int cItemMgr::arm(cItem* p)
         if (itemType(p->id) == ITEM_TYPE_WEAPON) {
             pG->field_0x7ee5 = p->powerLevel() - 1;
             pG->field_0x7ee6 = p->speedLevel() - 1;
-            pG->field_0x7eec = p->reloadLevel() - 1;
+            pG->reload_level = p->reloadLevel() - 1;
             pG->field_0x7ee7 = p->chargeLevel() - 1;
         }
     } else {

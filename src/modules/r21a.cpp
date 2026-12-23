@@ -140,7 +140,7 @@ void R21aInit()
         cObj* obj = SmdGetObjPtr(OBJ_CEILING);
         if (obj) {
             for (int i = 0; i < LAMP_NUM; i++) {
-                cEmHit* lamp = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), NULL, NULL, 1);
+                cEmHit* lamp = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), NULL, NULL, 1);
                 if (lamp) {
                     lamp->setParent((cEm*)obj, 0, 0);
                     YarareInit(lamp, lamp_tbl[i].x, lamp_tbl[i].y, lamp_tbl[i].z, lamp_tbl[i].r, lamp_tbl[i].h, 0, 1);
@@ -243,7 +243,7 @@ static void enemyTask()
                 }
             }
             RSF_ON(pG->room_no, 2);
-            if (!RSF_CK(pG->room_no, 16) && Flg_ck(pG->field_0x1d0, 1)) {
+            if (!RSF_CK(pG->room_no, 16) && Flg_ck(pG->sce_at_flag, 1)) {
                 if (SceCountEmAlive(0x10, 0x20) < 9) {
                     if (!RSF_CK(pG->room_no, 7)) {
                         RSF_ON(pG->room_no, 7);
@@ -288,7 +288,7 @@ static void enemyTask()
                 }
             }
         }
-        if (!RSF_CK(pG->room_no, 17) && !Flg_ck(pG->field_0x1d0, 2)) {
+        if (!RSF_CK(pG->room_no, 17) && !Flg_ck(pG->sce_at_flag, 2)) {
             if (SceCountEmAlive(0x10, 0x20) < 8) {
                 RSF_ON(pG->room_no, 17);
                 pWork->em[3].setEm(0x56, -1, false, true, true);
@@ -302,7 +302,7 @@ static void enemyTask()
                 pWork->em[19].setPtr(0x6B, -1, false);
             }
         }
-        if (isEasy() == true && Flg_ck(pG->field_0x1d0, 0) && !RSF_CK(pG->room_no, 6)) {
+        if (isEasy() == true && Flg_ck(pG->sce_at_flag, 0) && !RSF_CK(pG->room_no, 6)) {
             RSF_ON(pG->room_no, 6);
             pWork->em[13].setEm(0x64, -1, false, true, true);
             pWork->em[14].setEm(0x65, -1, false, true, true);

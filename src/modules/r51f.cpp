@@ -131,40 +131,40 @@ static void setCategory(MovieBrowser* movie, int cursor)
     u8 cursor_id[CATEGORY_NUM] = { 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x06 };
 
     if (!Flg_ck(pSys->field_0x04, 3)) {
-        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->field_0x00 &= ~8;
+        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag &= ~8;
     } else {
-        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->field_0x00 |= 8;
+        IdSys.unitPtr(name_id[CATEGORY_ADA], ID_MOVIE_BROWSER)->be_flag |= 8;
     }
     ID_UNIT* off = IdSys.unitPtr(0x12, ID_MOVIE_BROWSER);
     ID_UNIT* on = IdSys.unitPtr(0x13, ID_MOVIE_BROWSER);
     for (int i = 0; i < CATEGORY_NUM; i++) {
         ID_UNIT* unit = IdSys.unitPtr(name_id[i], ID_MOVIE_BROWSER);
         if (movie->category == i) {
-            unit->field_0x130 = on->field_0x130;
-            unit->field_0x131 = on->field_0x131;
-            unit->field_0x132 = on->field_0x132;
-            unit->field_0x133 = on->field_0x133;
+            unit->r0 = on->r0;
+            unit->g0 = on->g0;
+            unit->b0 = on->b0;
+            unit->a0 = on->a0;
         } else {
-            unit->field_0x130 = off->field_0x130;
-            unit->field_0x131 = off->field_0x131;
-            unit->field_0x132 = off->field_0x132;
-            unit->field_0x133 = off->field_0x133;
+            unit->r0 = off->r0;
+            unit->g0 = off->g0;
+            unit->b0 = off->b0;
+            unit->a0 = off->a0;
         }
     }
     for (int i = 0; i < CATEGORY_NUM; i++) {
         ID_UNIT* unit = IdSys.unitPtr(cursor_id[i], ID_MOVIE_BROWSER);
         if (cursor && movie->category == i) {
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         } else {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
     }
     for (int i = 0; i < CATEGORY_NUM - 1; i++) {
         ID_UNIT* unit = IdSys.unitPtr(title_id[i], ID_MOVIE_BROWSER);
         if (movie->category == i) {
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         } else {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
     }
 }
@@ -176,10 +176,10 @@ static void setCursor(MovieBrowser* movie, int on)
     if (on) {
         int no = movie->cursor_x + (movie->cursor_y - movie->top) * COLUMN_NUM;
         ID_UNIT* unit = IdSys.unitPtr(picture_id[no], ID_MOVIE_BROWSER);
-        cursor->field_0xc0 = unit->field_0xc0;
-        cursor->field_0x00 |= 8;
+        cursor->pos = unit->pos;
+        cursor->be_flag |= 8;
     } else {
-        cursor->field_0x00 &= ~8;
+        cursor->be_flag &= ~8;
     }
 }
 
@@ -188,7 +188,7 @@ static void restartPictures()
     for (int i = 0; i < PICTURE_NUM; i++) {
         ID_UNIT* unit = IdSys.unitPtr(picture_id[i], ID_MOVIE_BROWSER);
         IdSys.setTime(unit, 0);
-        unit->field_0xb2 &= ~0xF;
+        unit->stop_flag &= ~0xF;
     }
 }
 
@@ -205,20 +205,20 @@ static void setPictures(MovieBrowser* movie, int cursor, int restart, int redraw
         if (restart) {
             if (i == no && cursor && movie->list_no < list_end[movie->category]) {
                 IdSys.setTime(unit, 0);
-                unit->field_0xb2 &= ~0xF;
+                unit->stop_flag &= ~0xF;
             } else {
-                unit->field_0xb2 |= 0xF;
+                unit->stop_flag |= 0xF;
             }
         }
-        unit->field_0xb3 |= 2;
+        unit->anm_flag |= 2;
         if (redraw) {
             int scene = first + i;
             if (scene < scene_num[movie->category]) {
-                unit->field_0xa2 = scene;
-                unit->field_0xa0 = picture->field_0xa0;
+                unit->ptn_no = scene;
+                unit->tex_no = picture->tex_no;
             } else {
-                unit->field_0xa2 = 0;
-                unit->field_0xa0 = empty->field_0xa0;
+                unit->ptn_no = 0;
+                unit->tex_no = empty->tex_no;
             }
         }
     }
@@ -228,12 +228,12 @@ static void setPictures(MovieBrowser* movie, int cursor, int restart, int redraw
         ID_UNIT* lower = IdSys.unitPtr(0x04, ID_MOVIE_BROWSER);
         if (row_num[movie->category] > ROW_NUM) {
             float rate = (float)ROW_NUM / row_num[movie->category];
-            bar->field_0x124 = rate * (upper->field_0xc0.y - lower->field_0xc0.y);
+            bar->height = rate * (upper->pos.y - lower->pos.y);
             rate = (float)movie->top / row_num[movie->category];
-            bar->field_0xc0.y = upper->field_0xd0.y - rate * (upper->field_0xc0.y - lower->field_0xc0.y);
-            bar->field_0x00 |= 8;
+            bar->pos.y = upper->field_0xd0.y - rate * (upper->pos.y - lower->pos.y);
+            bar->be_flag |= 8;
         } else {
-            bar->field_0x00 &= ~8;
+            bar->be_flag &= ~8;
         }
     }
 }
@@ -245,12 +245,12 @@ static void openFrame(int open)
     ID_UNIT* lower = IdSys.unitPtr(0x01, ID_MOVIE_BROWSER);
 
     if (open) {
-        upper->field_0xb2 &= ~0xF;
-        lower->field_0xb2 &= ~0xF;
+        upper->stop_flag &= ~0xF;
+        lower->stop_flag &= ~0xF;
         SndCall(0, 0x1B, NULL, 0, 0, NULL);
     } else {
-        upper->field_0xb2 |= 0xF;
-        lower->field_0xb2 |= 0xF;
+        upper->stop_flag |= 0xF;
+        lower->stop_flag |= 0xF;
     }
 }
 
@@ -259,7 +259,7 @@ static bool isFrameEnd()
     ID_UNIT* upper = IdSys.unitPtr(0x00, ID_MOVIE_BROWSER);
     ID_UNIT* lower = IdSys.unitPtr(0x01, ID_MOVIE_BROWSER);
 
-    if ((upper->field_0xb9 & 1) && (lower->field_0xb9 & 1)) {
+    if ((upper->end_flag & 1) && (lower->end_flag & 1)) {
         return true;
     }
     return false;
@@ -304,12 +304,12 @@ void MovieBrowser::init()
     ID_UNIT* unit;
     for (int i = 0; i < PICTURE_NUM; i++) {
         unit = IdSys.unitPtr(picture_id[i], ID_MOVIE_BROWSER);
-        unit->field_0xb2 |= 0xF;
+        unit->stop_flag |= 0xF;
     }
     setPictures(this, 0, 0, 1);
     for (int i = 0; i < CATEGORY_NUM; i++) {
         unit = IdSys.unitPtr(texture_id[i], ID_MOVIE_BROWSER);
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
     }
     openFrame(1);
 }

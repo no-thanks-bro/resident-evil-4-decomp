@@ -55,12 +55,12 @@ void R404Init()
         Vec ang = { 0.0f, 0.0f, 0.0f };
         pWork->rope = SetObjSmd(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), pos, ang, 0x10, true);
     }
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         pWork->rope->motionSet(DataAdr(pG->room_data, 35), 0, 0, 1, 0);
     } else {
         pWork->rope->motionSet(DataAdr(pG->room_data, 36), 0, 0, 1, 0);
     }
-    pWork->rope->motion.field_0xd8 = 0.0f;
+    pWork->rope->motion.seq_speed = 0.0f;
     pWork->rope->be_flag |= 0x1000;
     pWork->rope->setNoSuspend(0);
     SceAtDataSet_exec(0, (SCE_LEVEL)0x14, 0, (void*)slideRope, NULL, 1);
@@ -122,7 +122,7 @@ void R404Main()
     int num3 = sizeof(smd3) / sizeof(smd3[0]);
     int i;
 
-    if (Flg_ck(pG->field_0x1d0, 0)) {
+    if (Flg_ck(pG->sce_at_flag, 0)) {
         if (!RMF_CK(1)) {
             RMF_ON(1);
             for (i = 0; i < num; i++) {
@@ -137,7 +137,7 @@ void R404Main()
             }
         }
     }
-    if (Flg_ck(pG->field_0x1d0, 1)) {
+    if (Flg_ck(pG->sce_at_flag, 1)) {
         if (!RMF_CK(2)) {
             RMF_ON(2);
             for (i = 0; i < num2; i++) {
@@ -152,7 +152,7 @@ void R404Main()
             }
         }
     }
-    if (Flg_ck(pG->field_0x1d0, 2)) {
+    if (Flg_ck(pG->sce_at_flag, 2)) {
         if (!RMF_CK(3)) {
             RMF_ON(3);
             for (i = 0; i < num3; i++) {
@@ -611,9 +611,9 @@ static void slideRope()
     pPL->dmg_info.set(0, 0x80);
     pl->be_flag &= ~0x10;
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         pPL->setPos(8271.77f, 7622.3f, -56912.93f);
         pPL->setAng(0.0f, -1.5707964f, 0.0f);
         pPL->cModel::motionSet(DataAdr(pG->room_data, 32), 0, 0, 0x201, 0);
@@ -624,7 +624,7 @@ static void slideRope()
         pPL->cModel::motionSet(DataAdr(pG->room_data, 31), 0, 0, 0x201, 0);
         pWork->rope->motionSet(DataAdr(pG->room_data, 36), 0, 0, 1, 0);
     }
-    pWork->rope->motion.field_0xd8 = 1.0f;
+    pWork->rope->motion.seq_speed = 1.0f;
     SndCall(6, 0, NULL, 0, 0, NULL);
     u32 frame_num = (u32)MotionGetMaxFrame(&pPL->motion);
     for (u32 i = 0; i < frame_num; i++) {
@@ -635,7 +635,7 @@ static void slideRope()
     }
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     pl->endAction(5);
     pPL->dmg_info.clear();
     pPL->atari_info.onSca();

@@ -103,7 +103,7 @@ void R510Main()
 static void enemyTask()
 {
     for (;;) {
-        if (Flg_ck(pG->field_0x1d0, 0)) {
+        if (Flg_ck(pG->sce_at_flag, 0)) {
             if (!RSF_CK(pG->room_no, 1)) {
                 RSF_ON(pG->room_no, 1);
                 EmSetSub((EM_WRAP_NO)3, (EM_LIST_NO)225, 0, pWork->em);
@@ -123,7 +123,7 @@ static void enemyTask()
                 SceSleep(1);
             }
         }
-        if (Flg_ck(pG->field_0x1d0, 1) && !RSF_CK(pG->room_no, 3)) {
+        if (Flg_ck(pG->sce_at_flag, 1) && !RSF_CK(pG->room_no, 3)) {
             RSF_ON(pG->room_no, 3);
             EmSetSub((EM_WRAP_NO)9, (EM_LIST_NO)237, 0, pWork->em);
             SceSleep(1);
@@ -138,14 +138,14 @@ static void doorMesTask()
 {
     for (;;) {
         if (!RMF_CK(0)) {
-            if (SceCheckEventStart() == true && Flg_ck(pG->field_0x1d0, 3)) {
+            if (SceCheckEventStart() == true && Flg_ck(pG->sce_at_flag, 3)) {
                 RMF_ON(0);
                 SceMesSet(0, 0, 1, 100, mesBottom());
             }
             SceSleep(1);
             continue;
         }
-        if (!Flg_ck(pG->field_0x1d0, 2)) {
+        if (!Flg_ck(pG->sce_at_flag, 2)) {
             RMF_OFF(0);
         }
         SceSleep(1);
@@ -186,7 +186,7 @@ static void leonTask()
 {
     int wait;
 
-    if (pG->field_0x7eea != 2) {
+    if (pG->pl_type != 2) {
         SceExit();
     }
     SceSleep(10);

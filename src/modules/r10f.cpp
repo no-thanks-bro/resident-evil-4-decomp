@@ -156,7 +156,7 @@ static void farEmTask()
     pWork->far_em[1].setPtr(0x49, -1, false);
     for (;;) {
         if (pWork->far_em[0].isAlive()) {
-            if (Flg_ck(pG->field_0x1d0, 0)) {
+            if (Flg_ck(pG->sce_at_flag, 0)) {
                 pWork->far_em[0].setMove(true);
                 pWork->far_em[0].setTrans(true);
             } else {
@@ -165,7 +165,7 @@ static void farEmTask()
             }
         }
         if (pWork->far_em[1].isAlive()) {
-            if (Flg_ck(pG->field_0x1d0, 1)) {
+            if (Flg_ck(pG->sce_at_flag, 1)) {
                 pWork->far_em[1].setMove(true);
                 pWork->far_em[1].setTrans(true);
             } else {
@@ -243,7 +243,7 @@ static void rideTask(int side)
     MotSetObj00(door, mot[side][GONDOLA_MOT_DOOR], 1, 0);
     int time = 0;
     while (!(MotionGetState(pPL) & 4)) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             armourSe(time);
             time++;
         }
@@ -369,7 +369,7 @@ static void getOff(int side)
     SeAtSetOnOff(4, 0);
     int time = 0;
     while (!(MotionGetState(pPL) & 4)) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             armourSe(time);
             time++;
         }
@@ -419,7 +419,7 @@ static void gondolaEmTask(int ride_no)
         no -= 3;
     }
     for (u32 i = 0; i < 6; i++) {
-        while (pWork->gondola[no]->motion.field_0xd4 <= 2000.0f) {
+        while (pWork->gondola[no]->motion.seq_frame <= 2000.0f) {
             SceSleep(1);
         }
         for (u32 j = 0; j < 3; j++) {
@@ -458,7 +458,7 @@ static void useKey()
     cObj* key = setKey();
     cPlayer* pl = pPL;
     pl->setNoSuspend(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     pl->setRightHand(DataAdr(pG->room_data, 34));
     pl->cModel::motionSet(DataAdr(pG->room_data, 33), 5, 0, 1, 0);
     u32 kind = EspPullCoreKind();
@@ -491,7 +491,7 @@ static void useKey()
     EffectEspDelete(0, kind, NULL, NULL);
     EffectEspgenDelete(0, kind, NULL);
     EffectEfmDelete(0, kind, NULL);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     pl->setRightHand(1);
     pl->setNoSuspend(0);
     key->be_flag &= ~2;

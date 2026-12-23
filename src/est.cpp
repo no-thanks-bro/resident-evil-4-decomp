@@ -233,10 +233,10 @@ void EspDelete(u16 flag, u8 kind, void* owner, cModel* model)
         if ((esp->be_flag & 1) == 0) {
             continue;
         }
-        if (flag && (esp->core.field_0x00 & ~0x700) != flag) {
+        if (flag && (esp->core.flag & ~0x700) != flag) {
             continue;
         }
-        if (kind && esp->core.field_0x02 != kind) {
+        if (kind && esp->core.kind != kind) {
             continue;
         }
         if (owner && esp->core.owner != owner) {
@@ -258,7 +258,7 @@ static void EspDeleteEvent()
         if ((esp->be_flag & 1) == 0) {
             continue;
         }
-        if (!(esp->core.field_0x00 & 1) && !(esp->core.field_0x00 & 0x800)) {
+        if (!(esp->core.flag & 1) && !(esp->core.flag & 0x800)) {
             PushEsp(esp);
         }
     }
@@ -275,7 +275,7 @@ void EspSetWaterBomb(tagVec& pos)
 
 void EspSetWaterHitmark(tagVec& pos)
 {
-    if (pG->field_0x7ee2 == 0x2E || (pG->stage == 3 && pG->room == 0x11) || (pG->stage == 2 && pG->room == 0x24)) {
+    if (pG->wep_no == 0x2E || (pG->stage == 3 && pG->room == 0x11) || (pG->stage == 2 && pG->room == 0x24)) {
         return;
     }
     if (IS_LAKE_ROOM(pG->room_no)) {

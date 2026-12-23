@@ -32,7 +32,7 @@ void cObjLaser::init(const cModel* model)
         atari_info.off();
         parts->parent = model->getPartsPtr(9);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
-        field_0x410 = (cModel*)model;
+        parent_model = (cModel*)model;
         SetDataAdr(field_0x3f0, WepData(36));
         resetMotion();
         wait = 0;
@@ -75,16 +75,16 @@ void cObjLaser::moveAll()
 
 void cObjLaser::moveReady()
 {
-    switch (field_0x417) {
+    switch (step) {
     case 0:
         MotionSetCore(this, &motion, (void*)WepData(48), NULL, 0, 0, 0);
         Laser_gripToBody(this);
         field_0x419 &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
         charge = 0;
-        field_0x417 = 1;
+        step = 1;
     case 1:
         if (MotionGetState(this)) {
-            field_0x417++;
+            step++;
         }
         break;
     }
@@ -92,11 +92,11 @@ void cObjLaser::moveReady()
 
 void cObjLaser::moveSet()
 {
-    switch (field_0x417) {
+    switch (step) {
     case 0:
         Laser_gripToHand(this);
         MotionSetCore(this, &motion, (void*)WepData(36), NULL, 0, 0, 0);
-        field_0x417++;
+        step++;
         break;
     case 1:
         if (ckState(this, FLAG_CHARGE)) {
@@ -107,7 +107,7 @@ void cObjLaser::moveSet()
             sound = SndCall(2, 4, &pos, 0, 0, NULL);
             MotionSetCore(this, &motion, (void*)WepData(37), NULL, 0, 0, 0);
             EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 3, 0, 10, pPL, NULL);
-            field_0x417++;
+            step++;
             field_0x41a = 0;
         }
         break;
@@ -116,20 +116,20 @@ void cObjLaser::moveSet()
             EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 1, 0, 10, pPL, NULL);
         }
         if (field_0x41a % 12 == 0) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 10, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 10, 1);
         }
         field_0x41a++;
         if (ckState(this, FLAG_FULL)) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 0, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 0, 1);
             SndCall(2, 6, &pos, 0, 0, NULL);
             EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 4, 0, 10, pPL, NULL);
-            field_0x417++;
+            step++;
         }
         break;
     case 3:
         if (++field_0x41a > 8) {
             field_0x41a = 0;
-            VibSetData(DataAdr(pG->field_0x50, 7), 10, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 10, 1);
         }
         break;
     }
@@ -137,7 +137,7 @@ void cObjLaser::moveSet()
 
 void cObjLaser::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         EffectEspDelete(0, 10, pPL, NULL);
         EffectEspgenDelete(0, 10, pPL);
         EffectEfmDelete(0, 10, pPL);
@@ -149,20 +149,20 @@ void cObjLaser::moveFire()
         setBullet();
         if (!ckState(this, FLAG_FULL)) {
             MotionSetCore(this, &motion, (void*)WepData(38), NULL, 5, 0, 0);
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         } else {
             MotionSetCore(this, &motion, (void*)WepData(34), NULL, 5, 0, 0);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
         STA_ON(STATUS_FLAG_08);
         field_0x419 &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE | FLAG_READY);
         charge = 0;
         wait = 0;
-        field_0x417++;
+        step++;
     }
     if (MotionGetState(this)) {
-        field_0x416 = 0;
-        field_0x417 = 0;
+        mode = 0;
+        step = 0;
     }
 }
 
@@ -192,8 +192,8 @@ static void Laser_beam(Vec from, Vec to, u8 r, u8 g, u8 b, u8 a, float len, u32 
             esp->b *= 1.0f / 255.0f;
             esp->a *= 1.0f / 255.0f;
             esp->flag2 |= 0x40;
-            esp->core.field_0x00 = 0;
-            esp->core.field_0x02 = 0;
+            esp->core.flag = 0;
+            esp->core.kind = 0;
             esp->core.owner = NULL;
         }
     }
@@ -317,7 +317,7 @@ void cObjLaser::setBullet()
 
 void cObjLaser::moveDown()
 {
-    switch (field_0x417) {
+    switch (step) {
     case 0:
         EffectEspDelete(0, 10, pPL, NULL);
         EffectEspgenDelete(0, 10, pPL);
@@ -330,12 +330,12 @@ void cObjLaser::moveDown()
         Laser_gripToBody(this);
         field_0x419 &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
         charge = 0;
-        field_0x417 = 1;
+        step = 1;
         break;
     case 1:
         if (MotionGetState(this)) {
-            field_0x416 = 0;
-            field_0x417 = 0;
+            mode = 0;
+            step = 0;
         }
         break;
     }
@@ -346,8 +346,8 @@ void cObjLaser::interrupt()
     cObjWep::interrupt();
     Laser_gripToBody(this);
     resetMotion();
-    field_0x416 = 0;
-    field_0x417 = 0;
+    mode = 0;
+    step = 0;
     EffectEspDelete(0, 10, pPL, NULL);
     EffectEspgenDelete(0, 10, pPL);
     EffectEfmDelete(0, 10, pPL);
@@ -364,31 +364,31 @@ void cObjLaser::interrupt()
 
 void cObjLaser::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(11);
-    pl->field_0x528[0x01] = WepData(25);
-    pl->field_0x528[0x02] = WepData(14);
-    pl->field_0x528[0x03] = WepData(26);
-    pl->field_0x528[0x06] = WepData(16);
-    pl->field_0x528[0x07] = WepData(27);
-    pl->field_0x528[0x08] = WepData(15);
-    pl->field_0x528[0x09] = WepData(28);
-    pl->field_0x528[0x0B] = WepData(17);
-    pl->field_0x528[0x0C] = WepData(29);
-    pl->field_0x528[0x0D] = WepData(12);
-    pl->field_0x528[0x0E] = WepData(30);
-    pl->field_0x528[0x0F] = WepData(13);
-    pl->field_0x528[0x10] = WepData(31);
-    pl->field_0x528[0x39] = 0;
-    pl->field_0x528[0x3A] = 0;
-    pl->field_0x528[0x3D] = 0;
-    pl->field_0x528[0x41] = 0;
-    pl->field_0x528[0x42] = 0;
-    pl->field_0x528[0x3F] = 0;
-    pl->field_0x528[0x40] = 0;
-    pl->field_0x528[0x5B] = WepData(23);
-    pl->field_0x528[0x5C] = WepData(32);
-    pl->field_0x528[0x57] = WepData(24);
-    pl->field_0x528[0x58] = WepData(33);
+    pl->mot_tbl[0x00] = WepData(11);
+    pl->mot_tbl[0x01] = WepData(25);
+    pl->mot_tbl[0x02] = WepData(14);
+    pl->mot_tbl[0x03] = WepData(26);
+    pl->mot_tbl[0x06] = WepData(16);
+    pl->mot_tbl[0x07] = WepData(27);
+    pl->mot_tbl[0x08] = WepData(15);
+    pl->mot_tbl[0x09] = WepData(28);
+    pl->mot_tbl[0x0B] = WepData(17);
+    pl->mot_tbl[0x0C] = WepData(29);
+    pl->mot_tbl[0x0D] = WepData(12);
+    pl->mot_tbl[0x0E] = WepData(30);
+    pl->mot_tbl[0x0F] = WepData(13);
+    pl->mot_tbl[0x10] = WepData(31);
+    pl->mot_tbl[0x39] = 0;
+    pl->mot_tbl[0x3A] = 0;
+    pl->mot_tbl[0x3D] = 0;
+    pl->mot_tbl[0x41] = 0;
+    pl->mot_tbl[0x42] = 0;
+    pl->mot_tbl[0x3F] = 0;
+    pl->mot_tbl[0x40] = 0;
+    pl->mot_tbl[0x5B] = WepData(23);
+    pl->mot_tbl[0x5C] = WepData(32);
+    pl->mot_tbl[0x57] = WepData(24);
+    pl->mot_tbl[0x58] = WepData(33);
 }
 
 void cObjLaser::setHand()

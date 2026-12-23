@@ -136,8 +136,8 @@ void cActionButton::disp(ACT_WORK* wk)
     case 15:
     case 16: {
         unit = IdSys.unitPtr(1, (ID_CLASS)0x20);
-        x = (s16)unit->field_0xc0.x;
-        y = (s16)unit->field_0xc0.y;
+        x = (s16)unit->pos.x;
+        y = (s16)unit->pos.y;
         s8 h = cMes.getFontHeight(1);
         x = (x + 320.0f) * 0.8f;
         y = (240.0f - y) * 0.8f;
@@ -147,8 +147,8 @@ void cActionButton::disp(ACT_WORK* wk)
     }
     default: {
         unit = IdSys.unitPtr(0xF0, (ID_CLASS)0x20);
-        x = (s16)unit->field_0xc0.x;
-        y = (s16)unit->field_0xc0.y;
+        x = (s16)unit->pos.x;
+        y = (s16)unit->pos.y;
         s8 h = cMes.getFontHeight(1);
         x = (x + 320.0f) * 0.8f;
         y = (240.0f - y) * 0.8f;

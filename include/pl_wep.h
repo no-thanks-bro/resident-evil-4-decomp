@@ -19,13 +19,13 @@ public:
     u8 field_0x25[0x1];              /* 0x25 */
     u8 field_0x26;                   /* 0x26 */
     u8 field_0x27[0x1];              /* 0x27 */
-    float field_0x28;                /* 0x28 */
-    float field_0x2c;                /* 0x2C */
-    float field_0x30;                /* 0x30 */
-    cObjWep* field_0x34;             /* 0x34 */
-    cObjWep* field_0x38;             /* 0x38 */
+    float aim_x;                     /* 0x28: up and down, before it trembles */
+    float aim_y;                     /* 0x2C */
+    float turn;                      /* 0x30: how far he still has to turn to where the camera looks */
+    cObjWep* obj;                    /* 0x34 */
+    cObjWep* obj2;                   /* 0x38: the one in the other hand, or its arrow */
     u8 field_0x3c[0x4];              /* 0x3C */
-    u8 field_0x40;                   /* 0x40 */
+    u8 lock_time;                    /* 0x40: frames until the next enemy can be aimed at */
     u8 field_0x41[0x3];              /* 0x41 */
     /* size 0x44 */
 

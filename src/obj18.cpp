@@ -45,28 +45,28 @@ cObj* SetObj18(u32 model, u32 tpl, tagVec* pos, tagVec* ang, OBJ18_TYPE type)
     /* The lights that reach it. */
     u8 light = 4;
     if (type == OBJ18_TYPE_LEON) {
-        if (pG->field_0x7eea == 0) {
+        if (pG->pl_type == 0) {
             light = 0x01;
         } else {
             light = 0x40;
         }
     }
     if (type == OBJ18_TYPE_GIRL) {
-        if (pG->field_0x7eea == 1) {
+        if (pG->pl_type == 1) {
             light = 0x01;
         } else {
             light = 0x40;
         }
     }
     if (type == OBJ18_TYPE_ADA) {
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             light = 0x01;
         } else {
             light = 0x40;
         }
     }
     if (type == OBJ18_TYPE_17) {
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             light = 0x01;
         } else {
             light = 0x40;
@@ -171,7 +171,7 @@ cObj* SetObj18(u32 model, u32 tpl, tagVec* pos, tagVec* ang, OBJ18_TYPE type)
     u32 bin_tpl;
     switch (wk->type) {
     case OBJ18_TYPE_LEON:
-        if (pG->field_0x7eea == 0) {
+        if (pG->pl_type == 0) {
             PlClothSetLeon((cEm*)obj, &leon_cloth1, &leon_cloth2, &leon_cloth3);
         }
         break;
@@ -179,7 +179,7 @@ cObj* SetObj18(u32 model, u32 tpl, tagVec* pos, tagVec* ang, OBJ18_TYPE type)
         PlClothSetGirl((cEm*)obj, &girl_cloth1, &girl_cloth2, &girl_cloth3, 1);
         break;
     case OBJ18_TYPE_ADA:
-        if (pG->field_0x7eed == 0) {
+        if (pG->sub_costume == 0) {
             if (EvtMgr.GetBin(&bin, "em/pl02/pl020f.bin", 0) && EvtMgr.GetBin(&bin_tpl, "em/pl02/pl020a.tpl", 0)) {
                 if (wk->chain) {
                     wk->chain->setNoSuspend(1);
@@ -267,7 +267,7 @@ void cObj18::move()
         partsMatCalc();
         partsWorldCalc();
     }
-    if (pG->field_0x7eed == 1 && w->type == OBJ18_TYPE_GIRL) {
+    if (pG->sub_costume == 1 && w->type == OBJ18_TYPE_GIRL) {
         w->flag &= ~0x40;
     }
     if (w->flag & 0x40) {
@@ -275,7 +275,7 @@ void cObj18::move()
     }
     switch (w->type) {
     case OBJ18_TYPE_LEON:
-        if (pG->field_0x7eea == 0) {
+        if (pG->pl_type == 0) {
             PlClothMoveLeon((cEm*)this, &leon_cloth1, &leon_cloth2, &leon_cloth3);
         }
         break;

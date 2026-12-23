@@ -223,12 +223,12 @@ static void gratingUp()
     if (door0) {
         pWork->door_y[0] = door0->pos.y;
         door0->setPos(door0->pos.x, door0->pos.y + GRATING_HEIGHT, door0->pos.z);
-        door0->motion.field_0x70 = door0->pos;
+        door0->motion.calc_pos = door0->pos;
     }
     if (door1) {
         pWork->door_y[1] = door1->pos.y;
         door1->setPos(door1->pos.x, door1->pos.y + GRATING_HEIGHT, door1->pos.z);
-        door1->motion.field_0x70 = door1->pos;
+        door1->motion.calc_pos = door1->pos;
     }
     if (pWork->sat[0]) {
         pWork->sat[0]->flag &= ~0x4;
@@ -255,11 +255,11 @@ static void gratingDown(int is_lock)
     }
     if (door0) {
         door0->setPos(door0->pos.x, pWork->door_y[0], door0->pos.z);
-        door0->motion.field_0x70 = door0->pos;
+        door0->motion.calc_pos = door0->pos;
     }
     if (door1) {
         door1->setPos(door1->pos.x, pWork->door_y[1], door1->pos.z);
-        door1->motion.field_0x70 = door1->pos;
+        door1->motion.calc_pos = door1->pos;
     }
     if (is_lock == true) {
         if (door0) {
@@ -335,11 +335,11 @@ static void ambush()
         }
         if (door0) {
             door0->setPos(door0->pos.x, pWork->door_y[0] + GRATING_HEIGHT - i * GRATING_HEIGHT / 20.0f, door0->pos.z);
-            door0->motion.field_0x70 = door0->pos;
+            door0->motion.calc_pos = door0->pos;
         }
         if (door1) {
             door1->setPos(door1->pos.x, pWork->door_y[1] + GRATING_HEIGHT - i * GRATING_HEIGHT / 20.0f, door1->pos.z);
-            door1->motion.field_0x70 = door1->pos;
+            door1->motion.calc_pos = door1->pos;
         }
         SceSleep(1);
     }

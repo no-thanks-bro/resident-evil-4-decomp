@@ -1515,7 +1515,7 @@ int cDvd::ErrCheck(int id, u32 mode)
                     Sofdec.PlayPause(true);
                 }
                 if (pG->field_0x10 == 1) {
-                    MesData.adr[4] = DataAdr(pG->field_0x50, 27);
+                    MesData.adr[4] = DataAdr(pG->core_data, 27);
                     MesData.field_0x18[4] = 0;
                     cMes.setLayout(15, (MessageControl::LAYOUT_TYPE)5);
                 }
@@ -1576,7 +1576,7 @@ int cDvd::ErrCheck(int id, u32 mode)
 static void drawError(int error, int disc)
 {
     bool off = DPF_CK(DISP_FLAG_14) != 0;
-    DISC_MES_POS* pos = disc_mes_pos[pSys->field_0x08];
+    DISC_MES_POS* pos = disc_mes_pos[pSys->language];
     u16 mes[12] = { 0, 0, 1, 3, 3, 6, 8, 7, 2, 4, 9, 9 };
     u16 no = error;
 
@@ -1616,7 +1616,7 @@ static void drawErrorRom(int error, int disc)
 {
     switch (error) {
     case 1:
-        switch (pSys->field_0x08) {
+        switch (pSys->language) {
         case 0:
             drawRomFont(70, 120, "エラーが発生しました。");
             drawRomFont(70, 160, "本体のパワーボタンを押して電源を");
@@ -1661,7 +1661,7 @@ static void drawErrorRom(int error, int disc)
         }
         break;
     case 2:
-        switch (pSys->field_0x08) {
+        switch (pSys->language) {
         case 0:
             drawRomFont(50, 140, "ディスクカバーが開いています。");
             drawRomFont(50, 180, "ゲームを続ける場合は、ディスクカバーを");
@@ -1698,7 +1698,7 @@ static void drawErrorRom(int error, int disc)
         break;
     case 3:
     case 4:
-        switch (pSys->field_0x08) {
+        switch (pSys->language) {
         case 0:
             if (disc == 0) {
                 drawRomFont(120, 160, "ｂｉｏｈａｚａｒｄ４のディスク１を");
@@ -1751,7 +1751,7 @@ static void drawErrorRom(int error, int disc)
         }
         break;
     case 5:
-        switch (pSys->field_0x08) {
+        switch (pSys->language) {
         case 0:
             drawRomFont(60, 140, "ディスクを読めませんでした。");
             drawRomFont(60, 180, "くわしくは、本体の取扱説明書をお読み");

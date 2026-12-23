@@ -91,7 +91,7 @@ void R113Init()
 
 void R113Main()
 {
-    if (Flg_ck(pG->field_0x1d0, 0)) {
+    if (Flg_ck(pG->sce_at_flag, 0)) {
         if (!RSF_CK(pG->room_no, 3) && SceCountEmAlive(0x10, 0x20) < 6) {
             EmSetFromList2(0xB7, 1);
             RSF_ON(pG->room_no, 3);
@@ -240,7 +240,7 @@ static void sceneTask()
     pSUB->be_flag |= 0x200000;
     frame = 0;
     while (MotionGetState(pPL) != 4) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (frame == 21) {
                 SndCall(8, 0x4B, &pSUB->pos, pSUB->id, 0, NULL);
             }
@@ -270,7 +270,7 @@ static void sceneTask()
     pPL->endEvent(0);
     pPL->setNoSuspend(1);
     for (i = 0; i < 30; i++) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (frame == 326) {
                 SndCall(8, 0x43, &pPL->pos, pSUB->id, 0, NULL);
             }

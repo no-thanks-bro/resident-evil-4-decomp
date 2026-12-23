@@ -11,7 +11,7 @@ cObjObaModel* SetObaModel(cEm* em, u32 parts_no, tagVec* offset, float radius, f
 
     if (obj) {
         OBJ_OBA_MODEL_WORK* wk = &obj->wk;
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 model = data[8];
         u32 tpl = data[9];
         if (obj->modelInit(model + (u32)data, tpl + (u32)data)) {

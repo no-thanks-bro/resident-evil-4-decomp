@@ -123,7 +123,7 @@ static void Em18BloodSet(cEm18* em)
     switch (em->dmg_info.kind) {
     case 0x07:
     case 0x08:
-        if (yarare->field_0x30 < 36000000.0f) {
+        if (yarare->dist2 < 36000000.0f) {
             EmDmBloodSet2(em, 0x15, 1, 0, 0, 0);
         } else {
             EmDmBloodSet2(em, 0x15, 0, 0, 0, 0);
@@ -275,11 +275,11 @@ static void Em18_R1_01(cEm18* em)
         em->r_no[2]++;
     case 1:
         em->dmg_info.time = 2;
-        if (em->motion.field_0xd4 > 35.7f && em->motion.field_0xd4 < 36.3f) {
+        if (em->motion.seq_frame > 35.7f && em->motion.seq_frame < 36.3f) {
             Em18SetCoat(em, 1);
             SndCall(8, 10, &em->pos, em->id, 0, NULL);
         }
-        if (em->motion.field_0xd4 > 40.7f && em->motion.field_0xd4 < 41.3f) {
+        if (em->motion.seq_frame > 40.7f && em->motion.seq_frame < 41.3f) {
             Em18SetGoods(em, 1);
         }
         em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, RAD(11.25f));
@@ -300,10 +300,10 @@ static void Em18_R1_01(cEm18* em)
         SPF_OFF(STOP_FLAG_00);
         em->r_no[2]++;
     case 4:
-        if (em->motion.field_0xd4 > 33.7f && em->motion.field_0xd4 < 34.3f) {
+        if (em->motion.seq_frame > 33.7f && em->motion.seq_frame < 34.3f) {
             Em18SetCoat(em, 0);
         }
-        if (em->motion.field_0xd4 > 26.7f && em->motion.field_0xd4 < 27.3f) {
+        if (em->motion.seq_frame > 26.7f && em->motion.seq_frame < 27.3f) {
             Em18SetGoods(em, 0);
         }
         if (MotionMove(em, NULL)) {
@@ -444,10 +444,10 @@ static void Em18_R1_Die_00(cEm18* em)
             Em18SetGoods(em, 1);
             em->r_no[2]++;
         } else {
-            if (em->motion.field_0xd4 > 34.7f && em->motion.field_0xd4 < 35.3f) {
+            if (em->motion.seq_frame > 34.7f && em->motion.seq_frame < 35.3f) {
                 SndCall(8, 5, &em->pos, em->id, 0, NULL);
             }
-            if (em->motion.field_0xd4 > 65.7f && em->motion.field_0xd4 < 66.3f) {
+            if (em->motion.seq_frame > 65.7f && em->motion.seq_frame < 66.3f) {
                 SndCall(8, 6, &em->pos, em->id, 0, NULL);
             }
         }
@@ -478,10 +478,10 @@ static void Em18NeckMove(cEm18* em)
         wk->neck_ang *= 0.9f;
     }
     parts = em->getPartsPtr(3);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = wk->neck_ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = wk->neck_ang;
+    parts->add_ang.z = 0.0f;
 }
 
 static void Em18SetCoat(cEm18* em, u32 open)

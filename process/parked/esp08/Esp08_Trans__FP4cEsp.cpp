@@ -33,7 +33,7 @@ void Esp08_Trans(cEsp* esp)
     if (IS_SCREEN_PARTS(esp->parts_no)) {
         PSMTXRotRad(esp->mat, 'z', esp->ang.z);
         TransMatrix(esp->mat, esp->pos);
-        esp->field_0x13 = ESP_POS_SCREEN;
+        esp->pos_type = ESP_POS_SCREEN;
     } else {
         CameraCurrentProjection();
         if (!(esp->flag & 1)) {
@@ -54,7 +54,7 @@ void Esp08_Trans(cEsp* esp)
             esp->mat[3][0] = pos.x;
             esp->mat[3][1] = pos.y;
             esp->mat[3][2] = pos.z;
-            esp->field_0x13 = ESP_POS_2D;
+            esp->pos_type = ESP_POS_2D;
         } else {
             Mtx view;
 
@@ -62,7 +62,7 @@ void Esp08_Trans(cEsp* esp)
             TransMatrix(esp->mat, esp->pos);
             PSMTXConcat(pG->camera.view, esp->parent->mat, view);
             PSMTXConcat(view, esp->mat, esp->mat);
-            esp->field_0x13 = ESP_POS_3D;
+            esp->pos_type = ESP_POS_3D;
         }
     }
 
@@ -133,7 +133,7 @@ void Esp08_Trans(cEsp* esp)
 
     tex = EspTexSet(esp->tex_id, esp->anm_no, esp);
     esp->otw.Open();
-    if ((pG->disp_flag[0] & 0x200) || (esp->flag & 0x10000) || esp->field_0x13 == ESP_POS_SCREEN) {
+    if ((pG->disp_flag[0] & 0x200) || (esp->flag & 0x10000) || esp->pos_type == ESP_POS_SCREEN) {
         if (wk->scroll_x != 0.0f) {
             if (wk->scroll_y != 0.0f) {
                 ya = y;

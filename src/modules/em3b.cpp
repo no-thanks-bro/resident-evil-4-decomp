@@ -45,7 +45,7 @@ static void Em3bSetSlope(cEm3b* em);
 typedef void (*Em3bFunc)(cEm3b* em);
 
 /* Does the motion show this frame now? */
-#define FRAME_CK(em, no) ((em)->motion.field_0xd4 > (no) - 0.3f && (em)->motion.field_0xd4 < (no) + 0.3f)
+#define FRAME_CK(em, no) ((em)->motion.seq_frame > (no) - 0.3f && (em)->motion.seq_frame < (no) + 0.3f)
 
 /* By r_no[0]. */
 static Em3bFunc Em3b_R0_tbl[] = { Em3b_R0_Init, Em3b_R0_Move, NULL, NULL, (Em3bFunc)Em_R0_Scenario };
@@ -611,10 +611,10 @@ static void Em3b_R1_02(cEm3b* em)
             wk->timer--;
             Em3bStepHitCk(em);
             if (wk->timer == 0) {
-                em->atari_info.field_0x00.x = -150.0f;
-                em->atari_info.field_0x00.y = 0.0f;
-                em->atari_info.field_0x00.z = -200.0f;
-                em->atari_info.field_0x10 = 1500.0f;
+                em->atari_info.ofs.x = -150.0f;
+                em->atari_info.ofs.y = 0.0f;
+                em->atari_info.ofs.z = -200.0f;
+                em->atari_info.r = 1500.0f;
             }
         }
         if (em->r_no[3]) {
@@ -794,7 +794,7 @@ static void Em3bStepHitCk(cEm3b* em)
             parts = em->getPartsPtr(parts_no[i]);
             dist = SQ_DIST_XZ(&parts->world, &pSUB->pos);
             if (dist < 6250000.0f) {
-                if (pG->field_0x7eed == 2) {
+                if (pG->sub_costume == 2) {
                     if (pSUB && pSUB->parts && !pSUB->dmg_info.isDamage()) {
                         PlWepHitCheck2(NULL, &pSUB->parts->world, &pSUB->parts->world, 0x13, 0, 1.0f);
                     }
@@ -864,7 +864,7 @@ static void Em3bRunHitCk(cEm3b* em)
         parts = em->getPartsPtr(1);
         dist = SQ_DIST(&parts->world, &pSUB->pos);
         if (dist < 2250000.0f) {
-            if (pG->field_0x7eed == 2) {
+            if (pG->sub_costume == 2) {
                 if (pSUB && pSUB->parts) {
                     PlWepHitCheck2(NULL, &pSUB->parts->world, &pSUB->parts->world, 0x13, 0, 1.0f);
                 }

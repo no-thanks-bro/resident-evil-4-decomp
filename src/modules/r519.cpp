@@ -48,7 +48,7 @@ static void setEffect()
     obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), pos, ang, 0x10, true);
     obj->light_info.flag |= 2;
     obj->motionSet(DataAdr(pG->room_data, 33), 10, 0, 1, 0);
-    obj->motion.field_0xd8 = 0.0f;
+    obj->motion.seq_speed = 0.0f;
     obj->be_flag |= 0x1000;
     obj->setNoSuspend(1);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, 0, NULL, NULL);

@@ -193,11 +193,11 @@ struct SAVE_ITEM {
 struct SYSTEM_SAVE {
     u32 field_0x00;          /* 0x00: flags */
     u32 field_0x04[1];       /* 0x04: flags */
-    u8 field_0x08;           /* 0x08: the language */
+    u8 language;             /* 0x08: the language */
     u8 field_0x09;           /* 0x09 */
-    u8 field_0x0a;           /* 0x0A */
-    u8 field_0x0b;           /* 0x0B */
-    u8 field_0x0c;           /* 0x0C: how the sound is put out */
+    u8 bright;               /* 0x0A */
+    u8 key_type;             /* 0x0B */
+    u8 sound_mode;           /* 0x0C: CSE_SOUND_... */
     u8 field_0x0d[3];        /* 0x0D */
     u32 merc_point[4];       /* 0x10: of each stage; bits 28 to 31 are something else */
     u32 merc_flag[2];        /* 0x20: 3 bits for each player and stage */
@@ -228,7 +228,7 @@ struct GLOBAL_WORK {
     s8 field_0x04;           /* 0x04 */
     u8 field_0x05;           /* 0x05 */
     u8 field_0x06[2];        /* 0x06 */
-    u32 field_0x08;          /* 0x08: the state of the memory card functions */
+    u32 card_flag;           /* 0x08: the state of the memory card functions */
     u32 field_0x0c;          /* 0x0C */
     u32 field_0x10;          /* 0x10 */
     u32 field_0x14;          /* 0x14 */
@@ -250,21 +250,21 @@ struct GLOBAL_WORK {
     float next_ang;          /* 0x40 */
     u32 field_0x44;          /* 0x44 */
     u32* room_data;          /* 0x48: a file that holds the files of the room */
-    u32* field_0x4c;         /* 0x4C: the data file of the weapon */
-    u32* field_0x50;         /* 0x50: a data file, begins with a table of offsets */
-    u32* field_0x54;         /* 0x54: a data file, set by OptionDataRead */
-    u32* field_0x58;         /* 0x58: a data file, begins with a table of offsets */
+    u32* wep_data;           /* 0x4C: the data file of the weapon */
+    u32* core_data;          /* 0x50: a data file, begins with a table of offsets */
+    u32* option_data;        /* 0x54: a data file, set by OptionDataRead */
+    u32* pl_data;            /* 0x58: the one of the player */
     u32 system_flag[1];      /* 0x5C */
     u32 disp_flag[1];        /* 0x60 */
     u32 start_time;          /* 0x64: in seconds, when game_time was counted last */
     u32 debug_flag[4];       /* 0x68 */
-    float field_0x78;        /* 0x78 */
+    float motion_speed;      /* 0x78: for all motions */
     u8 field_0x7c[4];        /* 0x7C */
     CAMERA camera;           /* 0x80 */
     u8 field_0x1c0[4];       /* 0x1C0: from here to 0x7E74 cleared for each room */
     u32 stop_flag[1];        /* 0x1C4 */
     u32 room_flag[2];        /* 0x1C8 */
-    u32 field_0x1d0[2];      /* 0x1D0: cleared by SceAtWorkLoopInit */
+    u32 sce_at_flag[2];      /* 0x1D0: a bit for each area that somebody is in, cleared by SceAtWorkLoopInit */
     u8 field_0x1d8[0x7C28];  /* 0x1D8 */
     u32 field_0x7e00;        /* 0x7E00: used by primInit and primFree */
     u32 field_0x7e04;        /* 0x7E04 */
@@ -301,10 +301,10 @@ struct GLOBAL_WORK {
     u8 field_0x7ebf;         /* 0x7EBF: the chapter */
     s32 point;               /* 0x7EC0: GameAddPoint: how well the player does */
     u8 rank;                 /* 0x7EC4: from point, 0 to 10 */
-    u8 field_0x7ec5;         /* 0x7EC5: the difficulty */
+    u8 level;                /* 0x7EC5: the difficulty */
     u16 field_0x7ec6;        /* 0x7EC6 */
     u8 field_0x7ec8;         /* 0x7EC8 */
-    u8 field_0x7ec9;         /* 0x7EC9: copy of SYSTEM_SAVE::field_0x08 */
+    u8 field_0x7ec9;         /* 0x7EC9: copy of SYSTEM_SAVE::language */
     u8 field_0x7eca[2];      /* 0x7ECA */
     s32 money;               /* 0x7ECC */
     u8 field_0x7ed0;         /* 0x7ED0 */
@@ -323,17 +323,17 @@ struct GLOBAL_WORK {
     s16 sub_life;            /* 0x7EDA */
     s16 sub_life_max;        /* 0x7EDC */
     u8 field_0x7ede[4];      /* 0x7EDE */
-    u8 field_0x7ee2;         /* 0x7EE2: the weapon */
-    u8 field_0x7ee3;         /* 0x7EE3: 1 = the other model of the weapon */
+    u8 wep_no;               /* 0x7EE2: the weapon */
+    u8 wep_type;             /* 0x7EE3: 1 = the other model of the weapon */
     u8 field_0x7ee4;         /* 0x7EE4 */
     u8 field_0x7ee5;         /* 0x7EE5: set by cItemMgr::arm, as the next two */
     u8 field_0x7ee6;         /* 0x7EE6 */
     u8 field_0x7ee7;         /* 0x7EE7 */
     u8 field_0x7ee8[2];      /* 0x7EE8 */
-    u8 field_0x7eea;         /* 0x7EEA: who the player is, 0 = Leon, 1 = Ashley */
-    u8 field_0x7eeb;         /* 0x7EEB: the costume */
-    u8 field_0x7eec;         /* 0x7EEC: how fast the weapon reloads, 0 to 2 */
-    u8 field_0x7eed;         /* 0x7EED */
+    u8 pl_type;              /* 0x7EEA: who the player is, 0 = Leon, 1 = Ashley */
+    u8 pl_costume;           /* 0x7EEB: the costume */
+    u8 reload_level;         /* 0x7EEC: how fast the weapon reloads, 0 to 2 */
+    u8 sub_costume;          /* 0x7EED: of the partner */
     u8 field_0x7eee[2];      /* 0x7EEE */
     u16 field_0x7ef0;        /* 0x7EF0 */
     u8 field_0x7ef2[0xE];    /* 0x7EF2 */

@@ -87,27 +87,27 @@ cObj41* SetObj41(cEm* em, u32 type)
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        wk->hit[0] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+        wk->hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
         if (wk->hit[0]) {
             wk->hit[0]->setParent((cEm*)obj, 2, 1);
             YarareInit(wk->hit[0], 0.0f, 0.0f, 0.0f, 100.0f, 400.0f, 0, 2);
         }
-        wk->hit[1] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+        wk->hit[1] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
         if (wk->hit[1]) {
             wk->hit[1]->setParent((cEm*)obj, 4, 1);
             YarareInit(wk->hit[1], 0.0f, 0.0f, 0.0f, 75.0f, 300.0f, 0, 2);
         }
-        wk->hit[2] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+        wk->hit[2] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
         if (wk->hit[2]) {
             wk->hit[2]->setParent((cEm*)obj, 6, 1);
             YarareInit(wk->hit[2], 0.0f, 0.0f, 0.0f, 75.0f, 300.0f, 0, 2);
         }
-        wk->hit[3] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+        wk->hit[3] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
         if (wk->hit[3]) {
             wk->hit[3]->setParent((cEm*)obj, 8, 1);
             YarareInit(wk->hit[3], 0.0f, 0.0f, 0.0f, 50.0f, 150.0f, 0, 2);
         }
-        wk->hit[4] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+        wk->hit[4] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
         if (wk->hit[4]) {
             wk->hit[4]->setParent((cEm*)obj, 11, 1);
             YarareInit(wk->hit[4], 0.0f, 0.0f, 0.0f, 50.0f, 150.0f, 0, 2);
@@ -493,7 +493,7 @@ static int Obj41_AtkCk(cObj41* obj, u32 parts_no)
     Vec* pos = &parts->world;
     if (EmAtkHitCk(&atk, pos, pos, 0) & 1) {
         hit = 1;
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 vib = data[7];
         VibSetData(vib + (u32)data, 7, 1);
         QuakeExec(0, 0, 5, 20.0f, 2);
@@ -582,13 +582,13 @@ static void Obj41_HitCtrl(cObj41* obj)
     if (off) {
         for (int i = 0; i < 5; i++) {
             if (wk->hit[i]) {
-                wk->hit[i]->yarare.field_0x2c |= 1;
+                wk->hit[i]->yarare.flag |= 1;
             }
         }
     } else {
         for (int i = 0; i < 5; i++) {
             if (wk->hit[i]) {
-                wk->hit[i]->yarare.field_0x2c &= ~1;
+                wk->hit[i]->yarare.flag &= ~1;
             }
         }
     }

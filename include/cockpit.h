@@ -12,7 +12,7 @@ struct COUNT_DOWN_SAVE {
     s32 flag;                        /* 0x00 */
     u32 frame;                       /* 0x04 */
     s32 is_disp;                     /* 0x08: the clock was on the screen */
-    u8 field_0x0c;                   /* 0x0C: ID_UNIT::field_0xb2 */
+    u8 field_0x0c;                   /* 0x0C: ID_UNIT::stop_flag */
     s16 time;                        /* 0x0E: of the movement in or out */
     u32 warn_frame;                  /* 0x10 */
     /* size 0x14 */
@@ -76,7 +76,7 @@ public:
     u8 btn;                          /* 0x00: 0 = none */
     u8 btn_old;                      /* 0x01 */
     u8 field_0x02[0x1];              /* 0x02 */
-    u8 key_type;                     /* 0x03: SYSTEM_SAVE::field_0x0b of the picture */
+    u8 key_type;                     /* 0x03: SYSTEM_SAVE::key_type of the picture */
     /* size 0x4 */
 
     enum DISP_FLAG { DISP_FLAG_0 };
@@ -149,25 +149,25 @@ extern Cockpit Cckpt;
 /* The picture of the text in the language of the game */
 static inline void setLanguageAnm(ID_UNIT* unit)
 {
-    unit->field_0xb3 |= 2;
-    switch (pSys->field_0x08) {
+    unit->anm_flag |= 2;
+    switch (pSys->language) {
     case 0:
     case 1:
     case 2:
     case 7:
-        unit->field_0xa2 = 0;
+        unit->ptn_no = 0;
         break;
     case 4:
-        unit->field_0xa2 = 1;
+        unit->ptn_no = 1;
         break;
     case 3:
-        unit->field_0xa2 = 2;
+        unit->ptn_no = 2;
         break;
     case 6:
-        unit->field_0xa2 = 3;
+        unit->ptn_no = 3;
         break;
     case 5:
-        unit->field_0xa2 = 4;
+        unit->ptn_no = 4;
         break;
     }
 }

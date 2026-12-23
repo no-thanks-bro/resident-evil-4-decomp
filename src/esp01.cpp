@@ -54,7 +54,7 @@ void cEsp01::move()
             PushEsp(this);
             return;
         }
-        field_0xd8 = 1.0e8f;
+        radius = 1.0e8f;
         flag2 |= 2;
     }
 }

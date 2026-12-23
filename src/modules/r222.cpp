@@ -140,9 +140,9 @@ void R222Init()
         SmdGetObjPtr(OBJ_STAND)->pos.y = 0.0f;
     } else {
         SceAtSetEnable(5, true);
-        pWork->hit[0] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->pos, &SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->ang, 1);
+        pWork->hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->pos, &SmdGetObjPtr(OBJ_CAGE_CHAIN_L)->ang, 1);
         YarareInitCube(pWork->hit[0], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
-        pWork->hit[1] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->pos, &SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->ang, 1);
+        pWork->hit[1] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->pos, &SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->ang, 1);
         YarareInitCube(pWork->hit[1], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
         pWork->hp[0] = CHAIN_HP;
         pWork->hp[1] = CHAIN_HP;
@@ -164,9 +164,9 @@ void R222Init()
         SmdGetObjPtr(OBJ_CHAIN0_L)->be_flag &= ~2;
         SmdGetObjPtr(OBJ_CHAIN0_R)->be_flag &= ~2;
     } else {
-        pWork->hit[2] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(OBJ_CHAIN0_L)->pos, &SmdGetObjPtr(OBJ_CHAIN0_L)->ang, 1);
+        pWork->hit[2] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CHAIN0_L)->pos, &SmdGetObjPtr(OBJ_CHAIN0_L)->ang, 1);
         YarareInitCube(pWork->hit[2], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
-        pWork->hit[3] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(OBJ_CHAIN0_R)->pos, &SmdGetObjPtr(OBJ_CHAIN0_R)->ang, 1);
+        pWork->hit[3] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CHAIN0_R)->pos, &SmdGetObjPtr(OBJ_CHAIN0_R)->ang, 1);
         YarareInitCube(pWork->hit[3], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
         pWork->hp[2] = CHAIN_HP;
         pWork->hp[3] = CHAIN_HP;
@@ -191,9 +191,9 @@ void R222Init()
         SmdGetObjPtr(OBJ_CHAIN1_L)->be_flag &= ~2;
         SmdGetObjPtr(OBJ_CHAIN1_R)->be_flag &= ~2;
     } else {
-        pWork->hit[4] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(OBJ_CHAIN1_L)->pos, &SmdGetObjPtr(OBJ_CHAIN1_L)->ang, 1);
+        pWork->hit[4] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CHAIN1_L)->pos, &SmdGetObjPtr(OBJ_CHAIN1_L)->ang, 1);
         YarareInitCube(pWork->hit[4], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
-        pWork->hit[5] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(OBJ_CHAIN1_R)->pos, &SmdGetObjPtr(OBJ_CHAIN1_R)->ang, 1);
+        pWork->hit[5] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(OBJ_CHAIN1_R)->pos, &SmdGetObjPtr(OBJ_CHAIN1_R)->ang, 1);
         YarareInitCube(pWork->hit[5], 0.0f, -3500.0f, 0.0f, 550.0f, 1300.0f, 550.0f, 0, 1);
         pWork->hp[4] = CHAIN_HP;
         pWork->hp[5] = CHAIN_HP;
@@ -314,13 +314,13 @@ void R222Main()
     SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y = LIMIT_ANGLE(SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y);
     ang = SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y;
     if ((ang > way0_min0 && ang < way0_max0) || (ang > way0_min1 && ang < way0_max1)) {
-        if (Flg_ck(pG->field_0x1d0, 0)) {
+        if (Flg_ck(pG->sce_at_flag, 0)) {
             STA_OFF(STATUS_FLAG_1C);
         }
         eprintf(216, 56, 4, 0, "%f", ang);
         SceAtSetEnable(8, false);
     } else {
-        if (Flg_ck(pG->field_0x1d0, 0)) {
+        if (Flg_ck(pG->sce_at_flag, 0)) {
             STA_ON(STATUS_FLAG_1C);
         }
         SceAtSetEnable(8, true);
@@ -329,13 +329,13 @@ void R222Main()
     SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y = LIMIT_ANGLE(SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y);
     ang = SmdGetObjPtr(OBJ_BRIDGE)->parts->ang.y;
     if ((ang > way1_min0 && ang < way1_max0) || (ang > way1_min1 && ang < way1_max1)) {
-        if (Flg_ck(pG->field_0x1d0, 1)) {
+        if (Flg_ck(pG->sce_at_flag, 1)) {
             STA_OFF(STATUS_FLAG_1C);
         }
         eprintf(216, 70, 4, 0, "%f", ang);
         SceAtSetEnable(7, false);
     } else {
-        if (Flg_ck(pG->field_0x1d0, 1)) {
+        if (Flg_ck(pG->sce_at_flag, 1)) {
             STA_ON(STATUS_FLAG_1C);
         }
         eprintf(216, 70, 2, 0, "%f", ang);
@@ -694,7 +694,7 @@ static void endStart()
     SmdGetObjPtr(OBJ_CAGE_CHAIN_R)->be_flag |= 2;
     SmdGetObjPtr(OBJ_CAGE_L)->be_flag |= 2;
     SmdGetObjPtr(OBJ_CAGE_R)->be_flag |= 2;
-    if (Flg_ck(pG->field_0x1d0, 2)) {
+    if (Flg_ck(pG->sce_at_flag, 2)) {
         SndStrReq(pWork->str_id, 8, 0, 0);
     }
     SceExit();
@@ -823,7 +823,7 @@ static void comeEnemy()
 {
     bool come;
 
-    if (pG->field_0x7ec5 >= 4) {
+    if (pG->level >= 4) {
         come = getComeNum() < 8;
     } else {
         come = getComeNum() < 2;

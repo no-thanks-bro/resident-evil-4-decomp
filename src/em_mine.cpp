@@ -119,7 +119,7 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
     TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
     if (em->type == cEmMine::TYPE_HOMING) {
-        cEm* target = pPL->field_0x958->field_0x34->field_0x430;
+        cEm* target = pPL->wep->obj->target_em;
         if (target) {
             wk->target = target;
             switch (wk->target->id) {
@@ -1068,13 +1068,13 @@ static int checkHitEm(cEmMine* em)
         YARARE_INFO* yarare = target.yarare;
         cDmgInfo* dmg_info = &parent->dmg_info;
         if (em->type != cEmMine::TYPE_BOMB_ARROW) {
-            dmg_info->set(0, 2, kind, em->old_pos, yarare->field_0x30, yarare);
+            dmg_info->set(0, 2, kind, em->old_pos, yarare->dist2, yarare);
         }
         u32 parts_no = 0;
-        if (yarare->field_0x2c & 0x4000) {
-            parts_no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
+        if (yarare->flag & 0x4000) {
+            parts_no = yarare->parts_no ? yarare->parts_no - 1 : 0;
             PSMTXInverse(parent->getPartsPtr(parts_no)->mat, mat);
-            PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
+            PSMTXMultVec(mat, &yarare->hit_pos, &em->pos);
             VECNormalize(&em->pos, &v);
             PSVECScale(&v, &v, -50.0f);
             PSVECAdd(&em->pos, &v, &em->pos);

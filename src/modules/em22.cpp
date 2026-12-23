@@ -207,7 +207,7 @@ void Em22DamageCk(cEm22* em)
         em->dmg_info.time = 17;
     }
     near = false;
-    if (em->dmg_info.yarare->field_0x30 < 3.6e7f) {
+    if (em->dmg_info.yarare->dist2 < 3.6e7f) {
         near = true;
     }
     LifeDownSet2(em, Em22GetDamage(em), 0, 0);
@@ -620,7 +620,7 @@ void Em22_R1_02(cEm22* em)
         Em22LeanMove(em, 0.0f);
         if (MotionMove(em, NULL)) {
             em->r_no[2]++;
-        } else if (em->motion.field_0xcc & 1) {
+        } else if (em->motion.seq_flag & 1) {
             Em22TentacleSet(em);
         }
         break;
@@ -1340,7 +1340,7 @@ void Em22_R1_ck_0D(cEm22* em)
     Mtx mat2;
     float ang;
 
-    if (!(em->motion.field_0xcc & 1)) {
+    if (!(em->motion.seq_flag & 1)) {
         return;
     }
     if (pPL->dmg_info.isDamage()) {
@@ -1417,7 +1417,7 @@ void Em22_R1_ck_0D(cEm22* em)
     em->r_no[3] = 0;
     pPL->dmg_info.time = 30;
     em->dmg_info.time = 30;
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
 }
 
 /* Jumps at the player. */
@@ -1519,14 +1519,14 @@ void Em22_R1_0E(cEm22* em)
             wk->timer--;
             Em22PlCamera(em, wk->camera_no);
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             SndStop(wk->se_id, 0);
             SndStop(wk->se_id2, 0);
             SndCall(8, 0x11, &em->pos, em->id, 0, em);
             SndStop(wk->se_id3, 0);
             SndCall(8, 0x22, &pPL->pos, em->id, 0, em);
         }
-        if ((em->motion.field_0xcc & 2) && ChkWaterEffectEnable(em->pos)) {
+        if ((em->motion.seq_flag & 2) && ChkWaterEffectEnable(em->pos)) {
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 0x1A, 4, 0, 0, NULL, NULL);
         }
         if (MotionMove(em, NULL)) {
@@ -1570,11 +1570,11 @@ void Em22PlCatch_00(cPlayer* pl)
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 53), NULL, 0, 1, 0);
         pl->atari_info.set(400.0f * 1.2f, 400.0f, 10);
-        pl->field_0x958->setTrans(false, 0);
-        VibSetData(DataAdr(pG->field_0x50, 7), 15, 1);
+        pl->wep->setTrans(false, 0);
+        VibSetData(DataAdr(pG->core_data, 7), 15, 1);
         pl->r_no[2]++;
     case 1:
-        if (pl->motion.field_0xd4 > 6.7f && pl->motion.field_0xd4 < 7.3f) {
+        if (pl->motion.seq_frame > 6.7f && pl->motion.seq_frame < 7.3f) {
             SndCall(5, 0xC, &pl->pos, 0, 0, pl);
         }
         EmCatchMotionMove(pl, 1.0f, 1.0f);
@@ -1597,14 +1597,14 @@ void Em22PlCatch_00(cPlayer* pl)
         break;
     case 4:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 55), NULL, 3, 1, 0);
-        pl->field_0x4d0 = 45;
+        pl->work0 = 45;
         VibSetClearType(1);
         pl->r_no[2]++;
     case 5:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
-            if (pl->field_0x4d0 == 0) {
-                pl->field_0x958->setTrans(true, 0);
+        if (pl->work0) {
+            pl->work0--;
+            if (pl->work0 == 0) {
+                pl->wep->setTrans(true, 0);
             }
         }
         if (MotionMove(pl, NULL)) {
@@ -1628,7 +1628,7 @@ void Em22_R1_ck_0F(cEm22* em)
     Mtx mat;
     Vec pos;
 
-    if (!(em->motion.field_0xcc & 1)) {
+    if (!(em->motion.seq_flag & 1)) {
         return;
     }
     if (pPL->dmg_info.isDamage()) {
@@ -1660,7 +1660,7 @@ void Em22_R1_ck_0F(cEm22* em)
     em->r_no[3] = 0;
     pPL->dmg_info.time = 30;
     em->dmg_info.time = 30;
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
 }
 
 /* Strikes from afar with the tentacles. */
@@ -1698,11 +1698,11 @@ void Em22_R1_0F(cEm22* em)
             em->r_no[3] = 0;
             break;
         }
-        if (em->motion.field_0xcc & 0x80) {
+        if (em->motion.seq_flag & 0x80) {
             Em22TentacleSet2(em);
             Em22TentacleSet(em);
         }
-        if (em->motion.field_0xcc & 0x40) {
+        if (em->motion.seq_flag & 0x40) {
             Em22TentacleMotSet2(em);
         }
         break;
@@ -1753,14 +1753,14 @@ void Em22PlCatch_01(cPlayer* pl)
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 77), NULL, 3, 1, 0);
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x1A, 0xC, 0, 0, pl, NULL);
-        VibSetData(DataAdr(pG->field_0x50, 7), 14, 1);
-        pl->field_0x4d0 = 45;
+        VibSetData(DataAdr(pG->core_data, 7), 14, 1);
+        pl->work0 = 45;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             LifeDownSet2(pPL, 10, 0, 0);
-            if (pl->field_0x4d0 == 0 && pG->pl_life <= 0) {
+            if (pl->work0 == 0 && pG->pl_life <= 0) {
                 PlSetDamageSe(13);
                 PlSetDamage(6, 0, 0);
                 break;
@@ -1837,7 +1837,7 @@ void Em22_R1_12(cEm22* em)
             em->r_no[3] = 0;
             return;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em22TentacleSet(em);
         }
         break;
@@ -2064,7 +2064,7 @@ void Em22_R1_Dm_01(cEm22* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 2) {
+        if (em->motion.seq_flag & 2) {
             if (ChkWaterEffectEnable(em->pos)) {
                 EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 0x1A, 4, 0, 0, NULL, NULL);
             }
@@ -2347,20 +2347,20 @@ void Em22NeckMove(cEm22* em)
     }
     ang = wk->neck_ang_y * (1.0f / 3.0f);
     parts = em->getPartsPtr(3);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = ang;
+    parts->add_ang.z = 0.0f;
     parts = em->getPartsPtr(4);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = ang;
+    parts->add_ang.z = 0.0f;
     parts = em->getPartsPtr(5);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = ang;
+    parts->add_ang.z = 0.0f;
     ang = ABSF(wk->neck_ang_x);
     if (ang < 0.01f) {
         return;
@@ -2393,7 +2393,7 @@ void Em22BloodSet(cEm22* em)
 {
     bool near = false;
 
-    if (em->dmg_info.yarare->field_0x30 < 3.6e7f) {
+    if (em->dmg_info.yarare->dist2 < 3.6e7f) {
         near = true;
     }
     switch (em->dmg_info.kind) {
@@ -2446,7 +2446,7 @@ int Em22GetDamage(cEm22* em)
     u32 near = 0;
     int damage;
 
-    if (em->dmg_info.yarare->field_0x30 < 3.6e7f) {
+    if (em->dmg_info.yarare->dist2 < 3.6e7f) {
         near = 1;
     }
     damage = 100;
@@ -2732,7 +2732,7 @@ bool Em22AimedCk(cEm22* em)
     if (em->pl_dist > 6.4e7f) {
         return false;
     }
-    if (pG->field_0x7ee2 == 0x10) {
+    if (pG->wep_no == 0x10) {
         return false;
     }
     if (ItemMgr.bulletNumCurrent() == 0) {
@@ -2742,7 +2742,7 @@ bool Em22AimedCk(cEm22* em)
     if (ABSF(ang) > RAD(60.0f)) {
         return false;
     }
-    if (pPL->field_0x958->field_0x34->field_0x430 && pPL->field_0x958->field_0x34->field_0x430 == em) {
+    if (pPL->wep->obj->target_em && pPL->wep->obj->target_em == em) {
         return true;
     }
     PSMTXInverse(pPL->getPartsPtr(10)->mat, mat);
@@ -2898,13 +2898,13 @@ void Em22WaterEffSet(cEm22* em)
 {
     cParts* parts;
 
-    if (!(em->motion.field_0xcc & 0x3C)) {
+    if (!(em->motion.seq_flag & 0x3C)) {
         return;
     }
     if (!ChkWaterEffectEnable(em->pos)) {
         return;
     }
-    if (em->motion.field_0xcc & 4) {
+    if (em->motion.seq_flag & 4) {
         parts = em->getPartsPtr(12);
         if (em->be_flag & 0x800) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);
@@ -2912,7 +2912,7 @@ void Em22WaterEffSet(cEm22* em)
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 0, 0, NULL, NULL);
         }
     }
-    if (em->motion.field_0xcc & 8) {
+    if (em->motion.seq_flag & 8) {
         parts = em->getPartsPtr(16);
         if (em->be_flag & 0x800) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);
@@ -2920,7 +2920,7 @@ void Em22WaterEffSet(cEm22* em)
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 0, 0, NULL, NULL);
         }
     }
-    if (em->motion.field_0xcc & 0x10) {
+    if (em->motion.seq_flag & 0x10) {
         parts = em->getPartsPtr(21);
         if (em->be_flag & 0x800) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);
@@ -2928,7 +2928,7 @@ void Em22WaterEffSet(cEm22* em)
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 0, 0, NULL, NULL);
         }
     }
-    if (em->motion.field_0xcc & 0x20) {
+    if (em->motion.seq_flag & 0x20) {
         parts = em->getPartsPtr(25);
         if (em->be_flag & 0x800) {
             EstSet(NULL, 0xFFFFFFFF, &parts->world, NULL, 0x1A, 3, 1, 0, em, NULL);

@@ -864,11 +864,11 @@ static void plLook(cPlayer* pl)
     pl->dmg_info.time = 2;
     switch (pl->r_no[2]) {
     case 0:
-        pl->field_0x4d0 = 25;
+        pl->work0 = 25;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             MotionSetCore(pl, &pl->motion, (void*)wk->pl_look_motion, NULL, 3, 1, 0);
             cameraLook((cEmRock*)pl->catch_em);
         } else {
@@ -897,10 +897,10 @@ static void plAvoid(cPlayer* pl)
         pPL->dmg_info.time = 30;
         pl->r_no[2]++;
     case 1:
-        if (pl->motion.field_0xd4 > 20.7f && pl->motion.field_0xd4 < 21.3f) {
+        if (pl->motion.seq_frame > 20.7f && pl->motion.seq_frame < 21.3f) {
             SndCall(5, 2, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 33.7f && pl->motion.field_0xd4 < 34.3f) {
+        if (pl->motion.seq_frame > 33.7f && pl->motion.seq_frame < 34.3f) {
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
@@ -925,7 +925,7 @@ static int hitPlayer(cEmRock* em)
     if (SQ_DIST_XZ(&em->pos, &pPL->pos) > wk->radius * wk->radius) {
         return 0;
     }
-    VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 11, 1);
     QuakeExec(0, 0, 5, 22.0f, 2);
     pG->pl_life = 0;
     PlSetDamage(8, 0, 0);
@@ -1287,9 +1287,9 @@ static void plRun(cPlayer* pl)
     void* run_seq = (void*)wk->pl_run_seq[0];
     switch (pl->r_no[2]) {
     case 0:
-        pl->field_0x4d0 = 85;
+        pl->work0 = 85;
         Cckpt.lifeMeterDisp(false);
-        pl->field_0x958->setTrans(false, 0);
+        pl->wep->setTrans(false, 0);
         switch (pG->room) {
         case 4:
         default:
@@ -1314,8 +1314,8 @@ static void plRun(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         pl->dmg_info.time = 30;
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             cameraLook((cEmRock*)pl->catch_em);
             MotionSetCore(pl, &pl->motion, (void*)wk->pl_find_motion, (void*)wk->pl_find_seq, 0, 1, 0);
             pl->ang.y += Muku(&pl->pos, &pl->catch_em->pos, pl->ang.y, PI);
@@ -1331,22 +1331,22 @@ static void plRun(cPlayer* pl)
         break;
     case 2:
         MotionSetCore(pl, &pl->motion, run_motion, run_seq, 10, 5, 0);
-        pl->field_0x4d0 = 0;
-        pl->field_0x4d4 = 0;
-        pl->field_0x4d8 = 0;
-        pl->field_0x4dc = getLastPoint();
-        pl->field_0x4e0 = 0;
-        pl->field_0x4e4 = 0;
-        pl->field_0x4e8 = 0;
-        pl->field_0x4ec = Rnd() & 1;
-        pl->field_0x4f0 = 0.1f;
+        pl->work0 = 0;
+        pl->work1 = 0;
+        pl->work2 = 0;
+        pl->work3 = getLastPoint();
+        pl->work4 = 0;
+        pl->work5 = 0;
+        pl->work6 = 0;
+        pl->work7 = Rnd() & 1;
+        pl->work_f = 0.1f;
         wk->pushed = 0;
         pl->r_no[2]++;
     case 3: {
-        cameraRun(pl, pl->field_0x4f0);
-        pl->field_0x4f0 += 0.05f;
-        if (pl->field_0x4f0 > 1.0f) {
-            pl->field_0x4f0 = 1.0f;
+        cameraRun(pl, pl->work_f);
+        pl->work_f += 0.05f;
+        if (pl->work_f > 1.0f) {
+            pl->work_f = 1.0f;
         }
         int max = 8;
         if (pG->rank <= 1) {
@@ -1361,21 +1361,21 @@ static void plRun(cPlayer* pl)
         if (pG->rank >= 10) {
             max = 5;
         }
-        pl->field_0x4e0++;
-        if (pl->field_0x4e0 > max) {
-            pl->field_0x4e0 = max;
-            pl->field_0x4d0 -= 5;
-            if (pl->field_0x4d0 < 0) {
-                pl->field_0x4d0 = 0;
+        pl->work4++;
+        if (pl->work4 > max) {
+            pl->work4 = max;
+            pl->work0 -= 5;
+            if (pl->work0 < 0) {
+                pl->work0 = 0;
             }
         }
-        int speed = pl->field_0x4d0 / 20;
+        int speed = pl->work0 / 20;
         if (speed > 7) {
             speed = 7;
         }
-        if (speed != pl->field_0x4d4) {
+        if (speed != pl->work1) {
             u16* seq;
-            pl->field_0x4d4 = speed;
+            pl->work1 = speed;
             switch (speed) {
             case 0:
             default:
@@ -1403,7 +1403,7 @@ static void plRun(cPlayer* pl)
                 seq = (u16*)wk->pl_run_seq[7];
                 break;
             }
-            float rate = pl->motion.field_0xd4 / pl->motion.field_0xdc;
+            float rate = pl->motion.seq_frame / pl->motion.seq_max_frame;
             u32 num = *seq;
             u32 frame = (u32)(num * rate) + 1;
             if (frame >= num) {
@@ -1412,23 +1412,23 @@ static void plRun(cPlayer* pl)
             MotionSetCore(pl, &pl->motion, run_motion, seq, pl->motion.hokan_count, 5, frame);
         }
         if (Key.trg & 0x10000000000) {
-            pl->field_0x4d0 += pl->field_0x4e0;
-            pl->field_0x4e0 = 0;
-            if (pl->field_0x4d0 >= 160) {
-                pl->field_0x4d0 = 159;
+            pl->work0 += pl->work4;
+            pl->work4 = 0;
+            if (pl->work0 >= 160) {
+                pl->work0 = 159;
             }
         }
-        if (pl->field_0x4dc != -1) {
-            RouteCkToPos(pl, &pG->emi->point[pl->field_0x4dc].pos, &v, 0, NULL);
+        if (pl->work3 != -1) {
+            RouteCkToPos(pl, &pG->emi->point[pl->work3].pos, &v, 0, NULL);
             pl->ang.y += Muku(&pl->pos, &v, pl->ang.y, PI / 128);
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
         MotionMove(pl, NULL);
-        if (pl->field_0x4e8 == 0 && checkGoal(pl)) {
-            pl->field_0x4e8 = 1;
+        if (pl->work6 == 0 && checkGoal(pl)) {
+            pl->work6 = 1;
         }
-        if (pl->field_0x4e8 && wk->pushed == 0) {
-            if (pl->field_0x4ec) {
+        if (pl->work6 && wk->pushed == 0) {
+            if (pl->work7) {
                 ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
             } else {
                 ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
@@ -1439,27 +1439,27 @@ static void plRun(cPlayer* pl)
         break;
     }
     case 4:
-        MotionSetCore(pl, &pl->motion, (void*)wk->pl_jump_motion, NULL, 3, pl->field_0x4e4 ? 0x41 : 1, 0);
-        pl->field_0x4d0 = 20;
+        MotionSetCore(pl, &pl->motion, (void*)wk->pl_jump_motion, NULL, 3, pl->work5 ? 0x41 : 1, 0);
+        pl->work0 = 20;
         SndCall(1, 0x48, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
         pl->r_no[2]++;
     case 5:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             cameraRun(pl, 1.0f);
         } else {
-            cameraJump(pl, pl->field_0x4e4);
+            cameraJump(pl, pl->work5);
         }
         pl->dmg_info.time = 120;
-        if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+        if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
             EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
             SPF_OFF((STOP_FLAG)0);
             Cckpt.lifeMeterDisp(true);
-            pl->field_0x958->setTrans(true, 0);
+            pl->wep->setTrans(true, 0);
             GameSave.save(pSaveData, -1);
             EndPlDamage();
         }
@@ -1533,7 +1533,7 @@ static int checkGoal(cPlayer* pl)
     if (SQ_DIST_XZ(&pl->pos, &point->pos) > 9000000.0f) {
         return 0;
     }
-    pl->field_0x4e4 = point->kind;
+    pl->work5 = point->kind;
     return 1;
 }
 
@@ -1774,7 +1774,7 @@ static int checkAttack(cEmRock* em, ATK_INFO* atk, float radius, u32 damage)
         ATK_INFO info = *atk;
         info.field_0x00 = wk->radius;
         if (EmAtkHitCk(&info, &em->pos, &em->old_pos, 1)) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             if (wk->hit_se_bank != 0xFF && wk->hit_se_no != 0xFF) {
                 SndCall(wk->hit_se_bank, wk->hit_se_no, &em->pos, wk->hit_se_id, 0, em);
             }
@@ -1885,7 +1885,7 @@ static int dropOnSub(cEmRock* em)
     if (pSUB->dmg_info.isDamage()) {
         return 0;
     }
-    if (wk->sub_die_motion && pG->field_0x7eed != 2) {
+    if (wk->sub_die_motion && pG->sub_costume != 2) {
         cParts* parts = em->getPartsPtr(0);
         float r = wk->radius + 1000.0f;
         if (SQ_DIST(&parts->world, &pSUB->pos) > r * r) {

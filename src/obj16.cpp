@@ -604,7 +604,7 @@ static void Obj16_Atk(cObj16* obj)
                 wk->timer2--;
                 atk = 1;
             }
-            if (obj->motion.field_0xd4 > 44.7f && obj->motion.field_0xd4 < 45.3f) {
+            if (obj->motion.seq_frame > 44.7f && obj->motion.seq_frame < 45.3f) {
                 if (obj->type == 2) {
                     EM_SE(0xF);
                 }
@@ -706,7 +706,7 @@ static void Obj16_Critical(cObj16* obj)
                     atk = 1;
                 }
             }
-            if (obj->motion.field_0xd4 > 9.7f && obj->motion.field_0xd4 < 10.3f) {
+            if (obj->motion.seq_frame > 9.7f && obj->motion.seq_frame < 10.3f) {
                 if (obj->type == 3) {
                     EM_SE(0xAB);
                 }
@@ -714,7 +714,7 @@ static void Obj16_Critical(cObj16* obj)
                     EM_SE(0x2B);
                 }
             }
-            if (obj->motion.field_0xd4 > 41.7f && obj->motion.field_0xd4 < 42.3f) {
+            if (obj->motion.seq_frame > 41.7f && obj->motion.seq_frame < 42.3f) {
                 if (obj->type == 3) {
                     EM_SE(0xF);
                 }
@@ -1003,7 +1003,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
             if (obj->type == 11 && wk->em) {
                 EM_SE(0x12);
             }
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             QuakeExec(0, 0, 5, 22.0f, 2);
             if (wk->pl_motion && pG->pl_life > 0 && wk->parent) {
                 if (obj->type == 2) {
@@ -1041,7 +1041,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
             if (obj->type == 11 && wk->em) {
                 EM_SE(0x12);
             }
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             QuakeExec(0, 0, 5, 22.0f, 2);
             if (obj->type == 2) {
                 OBJ16_EST(0x10, 0x73, 0, 0);
@@ -1062,7 +1062,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
             if (obj->type == 11 && wk->em) {
                 EM_SE(0x12);
             }
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             QuakeExec(0, 0, 5, 22.0f, 2);
             if (obj->type == 2) {
                 OBJ16_EST(0x10, 0x73, 0, 0);
@@ -1070,7 +1070,7 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
             break;
         case 3:
             Obj16_PlKill(obj);
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             QuakeExec(0, 0, 5, 22.0f, 2);
             break;
         }
@@ -1181,10 +1181,10 @@ static void Obj16_PlKill(cObj16* obj)
 
 /* Turns a part in addition to its motion. */
 #define PARTS_TURN(parts, x_, y_, z_)     \
-    (parts)->field_0x114 |= 0x40000000;   \
-    (parts)->field_0x1b0.x = x_;          \
-    (parts)->field_0x1b0.y = y_;          \
-    (parts)->field_0x1b0.z = z_
+    (parts)->flag |= 0x40000000;   \
+    (parts)->add_ang.x = x_;          \
+    (parts)->add_ang.y = y_;          \
+    (parts)->add_ang.z = z_
 
 /* It looks at the player, or at the partner when she is much nearer. */
 static void Obj16_NeckMove(cObj16* obj)

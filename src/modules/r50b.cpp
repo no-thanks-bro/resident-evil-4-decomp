@@ -99,7 +99,7 @@ static void setCarrier()
         if (pWork->em[0].isAlive() == true) {
             RSF_ON(pG->room_no, 0);
             Vec pos = { 0.0f, -40.0f, 230.0f };
-            cObj* obj = SetObj00(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, NULL);
+            cObj* obj = SetObj00(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL);
             OyaSetObj00(obj, pWork->em[0].getPtr(), 2);
             obj->setNoSuspend(1);
             pWork->item = ModInfoMgr.create(DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37));

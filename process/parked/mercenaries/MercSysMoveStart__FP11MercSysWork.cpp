@@ -50,7 +50,7 @@ int MercSysMoveStart(MercSysWork* work)
                     setMes(work->room.all_extra_mes, 0x20);
                 }
             }
-            if (pG->field_0x7eea == 4) {
+            if (pG->pl_type == 4) {
                 setMes(work->room.player_mes[4], 0x20);
             }
             step->r_no++;

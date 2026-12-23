@@ -235,7 +235,7 @@ static const s8 place_end[PUZZLE_SIZE][PUZZLE_SIZE] = { { 0, 3, 6 }, { 1, 4, 7 }
 /* The noise of the armor with each step */
 inline void callArmorSe()
 {
-    if (pG->field_0x7eed == 2) {
+    if (pG->sub_costume == 2) {
         SndCall(1, 0x43, &pPL->pos, pPL->id, 0, NULL);
     }
 }
@@ -244,7 +244,7 @@ void R20eInit()
 {
     pWork = (R20E_WORK*)mem_calloc(sizeof(R20E_WORK), NULL, 0, true, 13, 16);
     initPuzzle();
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         if (!SceAtItemFlgCk(0x80)) {
             SceAtDataSet_exec(6, (SCE_LEVEL)0x14, 0, (void*)itemEvent, NULL, 1);
             SceAtSetEnable(0x80, true);
@@ -282,7 +282,7 @@ void R20eInit()
     if (getRoomEtcRack(8, &pWork->rack, 1)) {
         pWork->rack->setRange(0.0f, 1180.0f, 0.0f, 5000.0f);
     }
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 1, 2, 1, 0, NULL, NULL);
     }
     pWork->eff_id = EspPullCoreKind();
@@ -562,7 +562,7 @@ static void crawlTask(int no)
         }
         SceSleep(1);
     }
-    if (pG->field_0x7eeb == 2) {
+    if (pG->pl_costume == 2) {
         pPL->cModel::motionSet(DataAdr(pG->room_data, 39), 10, 0, 0x201, 0);
     } else {
         pPL->cModel::motionSet(DataAdr(pG->room_data, 38), 10, 0, 0x201, 0);
@@ -766,7 +766,7 @@ static void setEmFind()
     em6.setPtr(0xB2, 3, false);
     em1.setFlag(1);
     SceAtSetEnable(0x13, false);
-    if (pG->field_0x7ec5 >= 5) {
+    if (pG->level >= 5) {
         em0.setFlag(1);
         em2.setFlag(1);
         em3.setFlag(1);

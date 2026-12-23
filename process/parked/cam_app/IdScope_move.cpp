@@ -7,7 +7,7 @@ void IdScope::move(void* p)
 {
     f32* rate = (f32*)p;
 
-    if (pG->field_0x7ee2 == 0xE) {
+    if (pG->wep_no == 0xE) {
         f32 s = SINF((f32)(pG->field_0x8240[0] % sway_x_time) * PI_X_2 / (f32)sway_x_time) * sway_x_rate;
         f32 x = s + *rate;
         f32 c = COSF((f32)(pG->field_0x8240[0] % sway_y_time) * PI_X_2 / (f32)sway_y_time) * sway_y_rate;
@@ -17,18 +17,18 @@ void IdScope::move(void* p)
 
         unit0->field_0x1ac = NULL;
         unit1->field_0x1ac = NULL;
-        unit0->field_0x150.x = unit0->field_0x150.y = 0.0f;
-        unit0->field_0x150.z = sway_x_from + (sway_x_to - sway_x_from) * x;
-        unit1->field_0x150.x = unit1->field_0x150.y = 0.0f;
-        unit1->field_0x150.z = sway_y_from + (sway_y_to - sway_y_from) * y;
+        unit0->ang.x = unit0->ang.y = 0.0f;
+        unit0->ang.z = sway_x_from + (sway_x_to - sway_x_from) * x;
+        unit1->ang.x = unit1->ang.y = 0.0f;
+        unit1->ang.z = sway_y_from + (sway_y_to - sway_y_from) * y;
     }
     if (on) {
         cMes.setFontSize(2, scope_font_w, scope_font_h);
         cMes.setCharSpace(2, scope_space_x);
         cMes.setLineSpace(2, scope_space_y);
         ID_UNIT* unit = IdSys.unitPtr(0xFE, (ID_CLASS)ID_SCOPE);
-        s16 x = unit->field_0xc0.x;
-        s16 y = unit->field_0xc0.y;
+        s16 x = unit->pos.x;
+        s16 y = unit->pos.y;
         x = (x + 320.0f) * 0.8f;
         y = (240.0f - y) * 0.8f;
         y -= cMes.getMes(2)->getHeight() / 2;

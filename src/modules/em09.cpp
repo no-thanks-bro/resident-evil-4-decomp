@@ -445,7 +445,7 @@ static void Em09_R1_07(cEm09* em)
         wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em09AtkHitCk(em, 2);
         }
         if (MotionMove(em, NULL)) {
@@ -469,13 +469,13 @@ static void Em09_R1_08(cEm09* em)
         wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, RAD(11.25f));
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em09AtkHitCk(em, 0);
         }
-        if (MotionMove(em, NULL) || (em->motion.field_0xcc & 2)) {
+        if (MotionMove(em, NULL) || (em->motion.seq_flag & 2)) {
             em->r_no[2]++;
         }
         break;
@@ -487,13 +487,13 @@ static void Em09_R1_08(cEm09* em)
         wk->atk_hit = 0;
         em->r_no[2]++;
     case 3:
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, RAD(11.25f));
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em09AtkHitCk(em, 0);
         }
-        if (MotionMove(em, NULL) || (em->motion.field_0xcc & 2)) {
+        if (MotionMove(em, NULL) || (em->motion.seq_flag & 2)) {
             em->r_no[2]++;
         }
         break;
@@ -505,10 +505,10 @@ static void Em09_R1_08(cEm09* em)
         wk->atk_hit = 0;
         em->r_no[2]++;
     case 5:
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, RAD(11.25f));
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em09AtkHitCk(em, 1);
         }
         if (MotionMove(em, NULL)) {
@@ -535,7 +535,7 @@ static void Em09_R1_09(cEm09* em)
         wk->atk_hit = 0;
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em09AtkHitCk(em, 3);
         }
         if (MotionMove(em, NULL)) {
@@ -609,28 +609,28 @@ static bool Em09AtkHitCk(cEm09* em, u32 type)
     parts = em->getPartsPtr(14);
     if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         wk->atk_hit = 1;
         return true;
     }
     parts = em->getPartsPtr(15);
     if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         wk->atk_hit = 1;
         return true;
     }
     parts = em->getPartsPtr(18);
     if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         wk->atk_hit = 1;
         return true;
     }
     parts = em->getPartsPtr(19);
     if (EmAtkHitCk(atk, &parts->world, &parts->older_world, 0)) {
         EmPlBloodSet2(em, &parts->world, 1, 0xFF, 0xFF);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         wk->atk_hit = 1;
         return true;
     }

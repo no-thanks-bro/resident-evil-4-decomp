@@ -85,7 +85,7 @@ void R20cInit()
     pWork = (R20C_WORK*)mem_calloc(sizeof(R20C_WORK), NULL, 0, true, 13, 16);
     cObj* obj = SmdGetObjPtr(8);
     if (obj) {
-        pWork->bell = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &obj->pos, NULL, 1);
+        pWork->bell = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &obj->pos, NULL, 1);
         if (pWork->bell) {
             YarareInitCube(pWork->bell, 0.0f, -100.0f, 0.0f, 100.0f, 200.0f, 100.0f, 0, 1);
         }
@@ -170,12 +170,12 @@ static void gratingUp()
     if (door0) {
         pWork->door_y[0] = door0->pos.y;
         door0->setPos(door0->pos.x, door0->pos.y + GRATING_HEIGHT, door0->pos.z);
-        door0->motion.field_0x70 = door0->pos;
+        door0->motion.calc_pos = door0->pos;
     }
     if (door1) {
         pWork->door_y[1] = door1->pos.y;
         door1->setPos(door1->pos.x, door1->pos.y + GRATING_HEIGHT, door1->pos.z);
-        door1->motion.field_0x70 = door1->pos;
+        door1->motion.calc_pos = door1->pos;
     }
     if (pWork->sat[0]) {
         pWork->sat[0]->flag &= ~0x4;
@@ -202,11 +202,11 @@ static void gratingDown(int is_lock)
     }
     if (door0) {
         door0->setPos(door0->pos.x, pWork->door_y[0], door0->pos.z);
-        door0->motion.field_0x70 = door0->pos;
+        door0->motion.calc_pos = door0->pos;
     }
     if (door1) {
         door1->setPos(door1->pos.x, pWork->door_y[1], door1->pos.z);
-        door1->motion.field_0x70 = door1->pos;
+        door1->motion.calc_pos = door1->pos;
     }
     if (is_lock == true) {
         if (door0) {
@@ -273,11 +273,11 @@ static void ambush()
         }
         if (door0) {
             door0->setPos(door0->pos.x, pWork->door_y[0] + GRATING_HEIGHT - i * GRATING_HEIGHT / 20.0f, door0->pos.z);
-            door0->motion.field_0x70 = door0->pos;
+            door0->motion.calc_pos = door0->pos;
         }
         if (door1) {
             door1->setPos(door1->pos.x, pWork->door_y[1] + GRATING_HEIGHT - i * GRATING_HEIGHT / 20.0f, door1->pos.z);
-            door1->motion.field_0x70 = door1->pos;
+            door1->motion.calc_pos = door1->pos;
         }
         SceSleep(1);
     }
@@ -524,11 +524,11 @@ static void targetInit()
     SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)bellRing, NULL, 1);
     cObj* obj = SmdGetObjPtr(7);
     if (obj) {
-        pWork->target[0] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &obj->pos, NULL, 1);
+        pWork->target[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &obj->pos, NULL, 1);
         if (pWork->target[0]) {
             YarareInitCube(pWork->target[0], 0.0f, 0.0f, -300.0f, 150.0f, 450.0f, 200.0f, 0, 1);
         }
-        pWork->target[1] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &obj->pos, NULL, 1);
+        pWork->target[1] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &obj->pos, NULL, 1);
         if (pWork->target[1]) {
             YarareInitCube(pWork->target[1], 0.0f, -850.0f, 0.0f, 50.0f, 1700.0f, 1100.0f, 0, 1);
         }

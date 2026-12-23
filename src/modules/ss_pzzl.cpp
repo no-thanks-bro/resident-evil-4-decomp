@@ -140,7 +140,7 @@ static bool sideBoardEnd(SUB_SCREEN* wk)
 {
     if (wk->field_0x330->side_board->getPieceNum() == 0) {
         Cckpt.life_meter.frameIn();
-        IdSub.unitPtr(0, (ID_CLASS)2)->field_0xb2 &= 0xF0;
+        IdSub.unitPtr(0, (ID_CLASS)2)->stop_flag &= 0xF0;
         tempSpaceDisp(false);
         idMainMenuFade(wk, true);
         return true;
@@ -160,13 +160,13 @@ void pzzlEquipDisp(SUB_SCREEN* wk, bool disp)
 
     mark[0] = IdSub.unitPtr(0x30, (ID_CLASS)ID_MARK);
     mark2[0] = IdSub.unitPtr(0x31, (ID_CLASS)ID_MARK);
-    mark2[0]->field_0x00 &= ~8;
+    mark2[0]->be_flag &= ~8;
     mark[1] = IdSub.unitPtr(0x40, (ID_CLASS)ID_MARK);
     mark2[1] = IdSub.unitPtr(0x41, (ID_CLASS)ID_MARK);
-    mark2[1]->field_0x00 &= ~8;
+    mark2[1]->be_flag &= ~8;
     mark[2] = IdSub.unitPtr(0x50, (ID_CLASS)ID_MARK);
     mark2[2] = IdSub.unitPtr(0x51, (ID_CLASS)ID_MARK);
-    mark2[2]->field_0x00 &= ~8;
+    mark2[2]->be_flag &= ~8;
 
     switch (itemType(ItemMgr.weapon_id)) {
     case ITEM_TYPE_WEAPON:
@@ -187,17 +187,17 @@ void pzzlEquipDisp(SUB_SCREEN* wk, bool disp)
 
     if (disp && piece) {
         if (piece == player->hand) {
-            mark[0]->field_0x00 &= ~8;
+            mark[0]->be_flag &= ~8;
         } else {
             pieceCorner(piece, world, CORNER_LU);
             worldToScreen(world, scrn);
-            mark[0]->field_0x00 |= 8;
-            mark[0]->field_0xc0 = scrn[0];
-            modelFieldDisp(piece->model, rgba(mark[0]->field_0x130, mark[0]->field_0x131, mark[0]->field_0x132, 0x20),
+            mark[0]->be_flag |= 8;
+            mark[0]->pos = scrn[0];
+            modelFieldDisp(piece->model, rgba(mark[0]->r0, mark[0]->g0, mark[0]->b0, 0x20),
                 FIELD_EQUIP);
         }
-        mark[1]->field_0x00 &= ~8;
-        mark[2]->field_0x00 &= ~8;
+        mark[1]->be_flag &= ~8;
+        mark[2]->be_flag &= ~8;
         for (int i = 0; i < 2; i++) {
             cItem* parts = ItemMgr.weaponParts(ItemMgr.equip, i);
 
@@ -208,20 +208,20 @@ void pzzlEquipDisp(SUB_SCREEN* wk, bool disp)
             if (parts_piece != player->hand) {
                 pieceCorner(parts_piece, world, CORNER_LU);
                 worldToScreen(world, scrn);
-                mark[i + 1]->field_0x00 |= 8;
-                mark[i + 1]->field_0xc0 = scrn[0];
+                mark[i + 1]->be_flag |= 8;
+                mark[i + 1]->pos = scrn[0];
                 modelFieldDisp(parts_piece->model,
-                    rgba(mark[i + 1]->field_0x130, mark[i + 1]->field_0x131, mark[i + 1]->field_0x132, 0x20),
+                    rgba(mark[i + 1]->r0, mark[i + 1]->g0, mark[i + 1]->b0, 0x20),
                     FIELD_EQUIP);
             }
         }
     } else {
-        mark[0]->field_0x00 &= ~8;
-        mark2[0]->field_0x00 &= ~8;
-        mark[1]->field_0x00 &= ~8;
-        mark2[1]->field_0x00 &= ~8;
-        mark[2]->field_0x00 &= ~8;
-        mark2[2]->field_0x00 &= ~8;
+        mark[0]->be_flag &= ~8;
+        mark2[0]->be_flag &= ~8;
+        mark[1]->be_flag &= ~8;
+        mark2[1]->be_flag &= ~8;
+        mark[2]->be_flag &= ~8;
+        mark2[2]->be_flag &= ~8;
     }
 }
 
@@ -237,9 +237,9 @@ void pzzlCursorDisp(SUB_SCREEN* wk, bool disp)
     pzlPiece* piece;
     u32 color;
 
-    cursor->field_0x00 &= ~8;
-    cursor2->field_0x00 &= ~8;
-    combine->field_0x00 &= ~8;
+    cursor->be_flag &= ~8;
+    cursor2->be_flag &= ~8;
+    combine->be_flag &= ~8;
     if (disp == false) {
         wk->field_0x2d8 = 0;
         return;
@@ -254,8 +254,8 @@ void pzzlCursorDisp(SUB_SCREEN* wk, bool disp)
         pzzlEquipDisp(wk, true);
         cursorVtxInit(wk, vtx);
         cursorCellDisp(wk, wk->field_0x330->board, x, y, vtx, true);
-        color = rgba((int)cursor->field_0x138, (int)cursor->field_0x13c, (int)cursor->field_0x140,
-            (int)cursor->field_0x144);
+        color = rgba((int)cursor->r, (int)cursor->g, (int)cursor->b,
+            (int)cursor->a);
         piece = wk->field_0x330->ptrPiece(wk->field_0x330->board);
         if (piece) {
             modelFieldDisp(piece->model, color, FIELD_SELECT);
@@ -271,22 +271,22 @@ void pzzlCursorDisp(SUB_SCREEN* wk, bool disp)
         pzzlEquipDisp(wk, true);
         cursorVtxInit(wk, vtx);
         cursorCellDisp(wk, wk->field_0x330->board, x, y, vtx, true);
-        color = rgba((int)cursor2->field_0x138, (int)cursor2->field_0x13c, (int)cursor2->field_0x140,
-            (int)cursor2->field_0x144);
+        color = rgba((int)cursor2->r, (int)cursor2->g, (int)cursor2->b,
+            (int)cursor2->a);
         piece = wk->field_0x330->ptrPiece(wk->field_0x330->board);
         if (piece) {
             modelFieldDisp(piece->model, color, FIELD_SELECT);
         }
-        color = rgba((int)combine->field_0x138, (int)combine->field_0x13c, (int)combine->field_0x140,
-            (int)combine->field_0x144);
+        color = rgba((int)combine->r, (int)combine->g, (int)combine->b,
+            (int)combine->a);
         if (g_p_Item_piece) {
             modelFieldDisp(g_p_Item_piece->model, color, FIELD_COMBINE);
         }
         break;
     default:
-        cursor->field_0x00 &= ~8;
-        cursor2->field_0x00 &= ~8;
-        combine->field_0x00 &= ~8;
+        cursor->be_flag &= ~8;
+        cursor2->be_flag &= ~8;
+        combine->be_flag &= ~8;
         pzzlEquipDisp(wk, true);
         cursorVtxInit(wk, vtx);
         cursorCellDisp(wk, wk->field_0x330->board, x, y, vtx, false);
@@ -1040,7 +1040,7 @@ void caseModelMove(u32 is_out)
 
     pos_unit = IdSub.unitPtr(0, (ID_CLASS)ID_SIDE);
     board = wk->field_0x330->side_board;
-    if (is_out == 0 && (pos_unit->field_0xb9 & 1)) {
+    if (is_out == 0 && (pos_unit->end_flag & 1)) {
         if (side_time++ >= 6) {
             return;
         }
@@ -1074,7 +1074,7 @@ void caseModelMove(u32 is_out)
         mtx[3][2] = pos.z;
         board->mtx = mtx;
         worldToScreen(&side_pos, &name_pos);
-        pos_unit->field_0xc0.y = name_pos.y;
+        pos_unit->pos.y = name_pos.y;
     }
 }
 
@@ -1106,7 +1106,7 @@ void SsPzzlInit::move(SUB_SCREEN* wk)
         IdSys.dispSw((ID_CLASS)0x21, true);
         IdSys.dispSw((ID_CLASS)0x32, true);
         IdSub.dispSw((ID_CLASS)2, true);
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 0:
         case 1:
             sscrnDataFilename(wk, "ss_pzzl.dat");
@@ -1170,11 +1170,11 @@ void tempSpaceDisp(bool disp)
 
     switch (disp) {
     case true:
-        unit->field_0x00 |= 8;
-        unit->field_0xb2 &= 0xF0;
+        unit->be_flag |= 8;
+        unit->stop_flag &= 0xF0;
         break;
     case false:
-        unit->field_0xb2 |= 0xF;
+        unit->stop_flag |= 0xF;
         break;
     }
 }
@@ -1297,22 +1297,22 @@ void SsPzzlMain::init(SUB_SCREEN* wk)
         for (i = 0; i < COMMAND_TYPE_NUM; i++) {
             commandUnit(i, unit, &num, side);
             for (int j = 0; j < num * 2 + 6; j++) {
-                unit[j]->field_0xb2 |= 0xF;
-                unit[j]->field_0x00 &= ~8;
+                unit[j]->stop_flag |= 0xF;
+                unit[j]->be_flag &= ~8;
             }
         }
         id_class = side == 0 ? ID_COMMAND_L : ID_COMMAND_R;
         no = 0x70;
         for (i = 0; i < CONFIRM_NUM; i++) {
             unit[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            unit[i]->field_0x00 &= ~8;
-            unit[i]->field_0xb2 |= 0xF;
+            unit[i]->be_flag &= ~8;
+            unit[i]->stop_flag |= 0xF;
         }
         no = 0x80;
         for (i = 0; i < CONFIRM_NUM; i++) {
             unit[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            unit[i]->field_0x00 &= ~8;
-            unit[i]->field_0xb2 |= 0xF;
+            unit[i]->be_flag &= ~8;
+            unit[i]->stop_flag |= 0xF;
         }
     }
     IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 16), 0xFF, (ID_CLASS)ID_NAME, 13, 1, 0);
@@ -1397,13 +1397,13 @@ void SsPzzlMain::move(SUB_SCREEN* wk)
             cMes.Delete(0);
         }
     }
-    switch (pSys->field_0x0b) {
+    switch (pSys->key_type) {
     case 0:
     default:
-        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->field_0x00 &= ~8;
+        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->be_flag &= ~8;
         break;
     case 1:
-        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->field_0x00 |= 8;
+        IdSub.unitPtr(2, (ID_CLASS)ID_NAME)->be_flag |= 8;
         break;
     }
 
@@ -1528,11 +1528,11 @@ static void caseFrameOut(SUB_SCREEN* wk)
     ID_UNIT* unit;
 
     unit = IdSub.unitPtr(0xFE, (ID_CLASS)ID_CASE);
-    unit->field_0xb2 |= 0xF;
+    unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0xFD, (ID_CLASS)ID_CASE);
-    unit->field_0xb2 |= 0xF;
+    unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(1, (ID_CLASS)ID_NAME);
-    unit->field_0xb2 |= 1;
+    unit->stop_flag |= 1;
     if (wk->field_0x2d5 == 2) {
         Cckpt.life_meter.frameOut();
         wk->field_0x2d9 = 1;
@@ -1551,7 +1551,7 @@ static int caseFrameOutMove(SUB_SCREEN* wk)
     pzzlCursorDisp(wk, true);
     unit = IdSub.unitPtr(0xFE, (ID_CLASS)ID_CASE);
     unit2 = IdSub.unitPtr(0xFD, (ID_CLASS)ID_CASE);
-    if ((unit->field_0xb9 & 1) && (unit2->field_0xb9 & 4)) {
+    if ((unit->end_flag & 1) && (unit2->end_flag & 4)) {
         return 1;
     }
     return 0;
@@ -1562,9 +1562,9 @@ static void caseFrameIn(SUB_SCREEN* wk)
     ID_UNIT* unit;
 
     unit = IdSub.unitPtr(0xFE, (ID_CLASS)ID_CASE);
-    unit->field_0xb2 &= 0xF0;
+    unit->stop_flag &= 0xF0;
     unit = IdSub.unitPtr(0xFD, (ID_CLASS)ID_CASE);
-    unit->field_0xb2 &= 0xF0;
+    unit->stop_flag &= 0xF0;
 }
 
 void PiecePopUp::move(SUB_SCREEN* wk)
@@ -1584,7 +1584,7 @@ void PiecePopDown::move(SUB_SCREEN* wk)
 void PzzlThinking::init(SUB_SCREEN* wk)
 {
     Cckpt.life_meter.frameOut();
-    IdSub.unitPtr(0, (ID_CLASS)2)->field_0xb2 |= 0xF;
+    IdSub.unitPtr(0, (ID_CLASS)2)->stop_flag |= 0xF;
     tempSpaceDisp(true);
     idMainMenuFade(wk, false);
 }
@@ -1749,7 +1749,7 @@ void PieceSelect::move(SUB_SCREEN* wk)
                     SndCall(0, 0x2A, NULL, 0, 0, NULL);
                 } else {
                     Cckpt.life_meter.frameIn();
-                    IdSub.unitPtr(0, (ID_CLASS)2)->field_0xb2 &= 0xF0;
+                    IdSub.unitPtr(0, (ID_CLASS)2)->stop_flag &= 0xF0;
                 }
             } else if (child[3] == NULL) {
                 result = 2;
@@ -2028,7 +2028,7 @@ void PieceCombine::quit(SUB_SCREEN* wk)
 static inline void commandFadeOut(PieceCommand* list)
 {
     for (int i = 0; i < list->num * 2 + 6; i++) {
-        list->unit[i]->field_0xb2 |= 0xF;
+        list->unit[i]->stop_flag |= 0xF;
     }
 }
 
@@ -2056,8 +2056,8 @@ void PieceCommand::init(SUB_SCREEN* wk)
     }
     commandUnit(type, unit, &num, is_left);
     for (int i = 0; i < num * 2 + 6; i++) {
-        unit[i]->field_0xb2 &= 0xF0;
-        unit[i]->field_0x00 |= 8;
+        unit[i]->stop_flag &= 0xF0;
+        unit[i]->be_flag |= 8;
     }
     if (is_left) {
         corner_type = is_up ? CORNER_LD : CORNER_LU;
@@ -2065,9 +2065,9 @@ void PieceCommand::init(SUB_SCREEN* wk)
         corner_type = is_up ? CORNER_RD : CORNER_RU;
     }
     pieceCorner(g_p_Item_piece, &corner, corner_type);
-    worldToScreen(&corner, &unit[0]->field_0xc0);
+    worldToScreen(&corner, &unit[0]->pos);
     if (is_up) {
-        unit[0]->field_0xc0.y += unit[2]->field_0x124;
+        unit[0]->pos.y += unit[2]->height;
     }
     step = 0;
     old_cursor = 1;
@@ -2088,9 +2088,9 @@ void PieceCommand::move(SUB_SCREEN* wk)
         corner_type = is_up ? CORNER_RD : CORNER_RU;
     }
     pieceCorner(g_p_Item_piece, &corner, corner_type);
-    worldToScreen(&corner, &unit[0]->field_0xc0);
+    worldToScreen(&corner, &unit[0]->pos);
     if (is_up) {
-        unit[0]->field_0xc0.y += unit[2]->field_0x124;
+        unit[0]->pos.y += unit[2]->height;
     }
     switch (step) {
     case 0: {
@@ -2248,7 +2248,7 @@ void PieceCommand::move(SUB_SCREEN* wk)
             }
             switch (command) {
             case COMMAND_EQUIP:
-                if (pG->field_0x7eea != 1) {
+                if (pG->pl_type != 1) {
                     if (wk->field_0x30 & 2) {
                         commandFadeOut(this);
                         step = 3;
@@ -2333,9 +2333,9 @@ void PieceCommand::move(SUB_SCREEN* wk)
         if (old_cursor != wk->field_0x2dc) {
             for (int i = 0; i < num; i++) {
                 if (i == wk->field_0x2dc) {
-                    unit[i * 2 + 6]->field_0x00 |= 8;
+                    unit[i * 2 + 6]->be_flag |= 8;
                 } else {
-                    unit[i * 2 + 6]->field_0x00 &= ~8;
+                    unit[i * 2 + 6]->be_flag &= ~8;
                 }
             }
             old_cursor = wk->field_0x2dc;
@@ -2365,17 +2365,17 @@ void PieceCommand::move(SUB_SCREEN* wk)
         }
         for (int i = 0; i < CONFIRM_NUM; i++) {
             confirm[i] = IdSub.unitPtr(no + i, (ID_CLASS)id_class);
-            confirm[i]->field_0x00 |= 8;
-            confirm[i]->field_0xb2 &= 0xF0;
+            confirm[i]->be_flag |= 8;
+            confirm[i]->stop_flag &= 0xF0;
         }
         line = unit[wk->field_0x2dc * 2 + 6];
-        PSVECAdd(&line->field_0xc0, &line->field_0x90->field_0xc0, &confirm[0]->field_0xc0);
+        PSVECAdd(&line->pos, &line->parent->pos, &confirm[0]->pos);
         step = 2;
     }
     case 2:
         if (Key.trg & 0x40000000) {
             for (int i = 0; i < CONFIRM_NUM; i++) {
-                confirm[i]->field_0xb2 |= 0xF;
+                confirm[i]->stop_flag |= 0xF;
             }
             step = 0;
             SndCall(0, 5, NULL, 0, 0, NULL);
@@ -2433,7 +2433,7 @@ void PieceCommand::move(SUB_SCREEN* wk)
             }
             commandFadeOut(this);
             for (int i = 0; i < CONFIRM_NUM; i++) {
-                confirm[i]->field_0xb2 |= 0xF;
+                confirm[i]->stop_flag |= 0xF;
             }
             if (ret) {
                 wk->field_0x330->rehash();
@@ -2456,12 +2456,12 @@ void PieceCommand::move(SUB_SCREEN* wk)
             if (old_answer != answer) {
                 SndCall(0, 0xA, NULL, 0, 0, NULL);
             }
-            confirm[5]->field_0x00 &= ~8;
-            confirm[7]->field_0x00 &= ~8;
+            confirm[5]->be_flag &= ~8;
+            confirm[7]->be_flag &= ~8;
             if (answer == 0) {
-                confirm[5]->field_0x00 |= 8;
+                confirm[5]->be_flag |= 8;
             } else {
-                confirm[7]->field_0x00 |= 8;
+                confirm[7]->be_flag |= 8;
             }
         }
         break;
@@ -2500,12 +2500,12 @@ void CaseChange::move(SUB_SCREEN* wk)
         }
         break;
     case 2:
-        unit->field_0xb2 |= 0xF;
-        unit2->field_0xb2 |= 0xF;
+        unit->stop_flag |= 0xF;
+        unit2->stop_flag |= 0xF;
         step++;
         break;
     case 3:
-        if ((unit->field_0xb9 & 1) && (unit2->field_0xb9 & 4)) {
+        if ((unit->end_flag & 1) && (unit2->end_flag & 4)) {
             wk->field_0x330->quit();
             delete wk->field_0x330;
             wk->field_0x32e = wk->field_0x32f;
@@ -2518,15 +2518,15 @@ void CaseChange::move(SUB_SCREEN* wk)
         }
         break;
     case 4:
-        unit->field_0xb2 &= 0xF0;
-        unit2->field_0xb2 &= 0xF0;
+        unit->stop_flag &= 0xF0;
+        unit2->stop_flag &= 0xF0;
         step++;
         if (is_wait == 0) {
             step++;
         }
         break;
     case 5:
-        if ((unit->field_0xb9 & 1) && (unit2->field_0xb9 & 4)) {
+        if ((unit->end_flag & 1) && (unit2->end_flag & 4)) {
             step++;
         }
         break;

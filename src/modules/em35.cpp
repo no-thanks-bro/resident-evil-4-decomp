@@ -375,7 +375,7 @@ void Em35DamageCk(cEm35* em)
         em->dmg_info.time = 17;
     }
     near = 0;
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     damage = Em35GetDamage(em);
@@ -604,7 +604,7 @@ void Em35DamageCk2(cEm35* em)
         em->dmg_info.time = 17;
     }
     near = 0;
-    if (em->dmg_info.yarare->field_0x30 < 16000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 16000000.0f) {
         near = 1;
     }
     damage = Em35GetDamage(em);
@@ -1074,7 +1074,7 @@ void Em35_R1_0E(cEm35* em)
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x18, 1, 0, em, NULL);
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (wk->field_0x4) {
                 wk->field_0x4--;
             } else {
@@ -1388,7 +1388,7 @@ void Em35_R1_02(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             if (wk->field_0x7b4 < RAD(30.0f) && em->pl_dist > 4000000.0f && em->pl_dist < 12250000.0f && wk->field_0xa30 == 0) {
                 if (pG->pl_life <= 900 && (Rnd() & 1)) {
                     em->r_no[0] = 1;
@@ -1461,10 +1461,10 @@ void Em35_R1_02(cEm35* em)
                 break;
             }
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x1C, 0, 0, em, NULL);
         }
-        if (em->motion.field_0xcc & 2) {
+        if (em->motion.seq_flag & 2) {
             if (em->r_no[3]) {
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x1D, 0, 0, em, NULL);
             } else {
@@ -1504,7 +1504,7 @@ void Em35_R1_03(cEm35* em)
         }
         em->r_no[2]++;
     case 1:
-        if (em->motion.field_0xcc & 8) {
+        if (em->motion.seq_flag & 8) {
             wk->flag |= 0x10;
         }
         if (MotionMove(em, NULL)) {
@@ -1606,10 +1606,10 @@ void Em35_R1_04(cEm35* em)
             }
             break;
         }
-        if ((em->motion.field_0xcc & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
+        if ((em->motion.seq_flag & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
             ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (em->r_no[3] == 0) {
                 Em35AtkHitCk(em, 0, 0x11);
                 Em35AtkHitCk(em, 0, 0x12);
@@ -1639,7 +1639,7 @@ void Em35_R1_ck_06(cEm35* em)
 {
     EM35_WORK* wk = &em->wk;
 
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         Em35AtkHitCk(em, 3, 0x11);
         Em35AtkHitCk(em, 3, 0x12);
         Em35AtkHitCk(em, 3, 0x13);
@@ -1656,7 +1656,7 @@ void Em35_R1_ck_06(cEm35* em)
             return;
         }
     }
-    if (em->motion.field_0xcc & 2) {
+    if (em->motion.seq_flag & 2) {
         Em35AtkHitCk(em, 3, 0x17);
         Em35AtkHitCk(em, 3, 0x18);
         Em35AtkHitCk(em, 3, 0x19);
@@ -1725,10 +1725,10 @@ void Em35_R1_06(cEm35* em)
         if (wk->field_0xb45) {
             wk->field_0x10 = 1;
         }
-        if ((em->motion.field_0xcc & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
+        if ((em->motion.seq_flag & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
             ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
         }
-        if ((em->motion.field_0xcc & 0x10) && !wk->field_0xb44 && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
+        if ((em->motion.seq_flag & 0x10) && !wk->field_0xb44 && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
             if (wk->field_0x10) {
                 ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 2, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
             } else {
@@ -1759,14 +1759,14 @@ void Em35_R1_07(cEm35* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if (em->motion.field_0xcc & 2) {
+        if (em->motion.seq_flag & 2) {
             PlGachaMove();
             LifeDownSet2(pPL, 10, 0, 1);
-            if ((em->motion.field_0xcc & 4) && PlGachaGet() > 50) {
+            if ((em->motion.seq_flag & 4) && PlGachaGet() > 50) {
                 em->r_no[2] = 2;
                 break;
             }
-            if (em->motion.field_0xcc & 1) {
+            if (em->motion.seq_flag & 1) {
                 pG->pl_life = 0;
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x20, 0, 0, em, NULL);
                 EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x23, 0, 0, pPL, NULL);
@@ -1827,18 +1827,18 @@ void Em35PlCatch_00(cPlayer* pl)
         MotionMove(pl, NULL);
         pl->r_no[2] = pl->catch_em->r_no[2];
         if (*(u16*)pPL->catch_em->r_no != 0x701) {
-            SndStop(pl->field_0x4d0, 0);
+            SndStop(pl->work0, 0);
             EndPlDamage();
             pl->dmg_info.set(0, 30);
             break;
         }
-        if (pl->motion.field_0xd4 > 72.7f && pl->motion.field_0xd4 < 73.3f) {
-            pl->field_0x4d0 = SndCall(8, 0x4B, &pl->pos, pl->catch_em->id, 0, pl);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+        if (pl->motion.seq_frame > 72.7f && pl->motion.seq_frame < 73.3f) {
+            pl->work0 = SndCall(8, 0x4B, &pl->pos, pl->catch_em->id, 0, pl);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
-        if (pl->motion.field_0xd4 > 157.7f && pl->motion.field_0xd4 < 158.3f) {
-            pl->field_0x4d0 = SndCall(8, 0x4D, &pl->pos, pl->catch_em->id, 0, pl);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+        if (pl->motion.seq_frame > 157.7f && pl->motion.seq_frame < 158.3f) {
+            pl->work0 = SndCall(8, 0x4D, &pl->pos, pl->catch_em->id, 0, pl);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
         break;
     case 2: {
@@ -1853,7 +1853,7 @@ void Em35PlCatch_00(cPlayer* pl)
         LIMIT_ANGLE(pl->ang.y);
         PSMTXMultVec(pl->catch_em->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 148), NULL, 0, 1, 0);
-        SndStop(pl->field_0x4d0, 0);
+        SndStop(pl->work0, 0);
         SndCall(1, 0x3D, &pPL->pos, pPL->id, 0, pPL);
         pl->r_no[2]++;
     }
@@ -1967,7 +1967,7 @@ void Em35_R1_0B(cEm35* em)
             em->r_no[2]++;
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em35AtkHitCk(em, 5, 0x2C);
             Em35AtkHitCk(em, 5, 0x2D);
             Em35AtkHitCk(em, 5, 0x2E);
@@ -2039,11 +2039,11 @@ void Em35PlDamage_00(cPlayer* pl)
             pPL->setRno(1, 0, 10, 0);
             break;
         }
-        if (pl->motion.field_0xd4 > 39.7f && pl->motion.field_0xd4 < 40.3f) {
+        if (pl->motion.seq_frame > 39.7f && pl->motion.seq_frame < 40.3f) {
             SndCall(5, 5, &pPL->pos, pPL->id, 0, pPL);
             SndCall(1, 0x12, &pPL->pos, pPL->id, 0, pPL);
             SndCall(1, 7, &pPL->pos, pPL->id, 0, pPL);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
         break;
     }
@@ -2073,10 +2073,10 @@ void Em35_R1_05(cEm35* em)
             em->ang.y += Muku(&em->pos, &wk->field_0x7f0, em->ang.y, RAD(2.8125f));
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
-        if ((em->motion.field_0xcc & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 64000000.0f) {
+        if ((em->motion.seq_flag & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 64000000.0f) {
             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
         }
-        if (em->motion.field_0xcc & 0x20) {
+        if (em->motion.seq_flag & 0x20) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x12, 0, 0, em, NULL);
         }
         if (MotionMove(em, NULL)) {
@@ -2109,7 +2109,7 @@ void Em35_R1_05(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em35AtkHitCk(em, 2, 0x11);
             Em35AtkHitCk(em, 2, 0x12);
             Em35AtkHitCk(em, 2, 0x13);
@@ -2192,7 +2192,7 @@ void Em35_R1_08(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em35AtkHitCk(em, 4, 0x11);
             Em35AtkHitCk(em, 4, 0x12);
             Em35AtkHitCk(em, 4, 0x13);
@@ -2240,13 +2240,13 @@ void Em35_R1_ck_09(cEm35* em)
     if (em->hp <= 0) {
         return;
     }
-    if (em->motion.field_0xcc & 1) {
+    if (em->motion.seq_flag & 1) {
         Em35AtkHitCk(em, 7, 0x2C);
         Em35AtkHitCk(em, 7, 0x2D);
         Em35AtkHitCk(em, 7, 0x2E);
         Em35AtkHitCk(em, 7, 0x2F);
         if (wk->field_0xb44) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
             em->dmg_info.set(0, 2);
             em->r_no[0] = 1;
             em->r_no[1] = 0xA;
@@ -2300,7 +2300,7 @@ void Em35_R1_09(cEm35* em)
             em->ang.y += Muku2(em->ang.y, ang, RAD(5.625f));
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
         }
         if (MotionMove(em, NULL)) {
@@ -2360,14 +2360,14 @@ void Em35PlCatch_01(cPlayer* pl)
         LIMIT_ANGLE(pl->ang.y);
         PSMTXMultVec(pl->catch_em->mat, &ofs, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 144), NULL, 0, 1, 0);
-        pl->field_0x4d0 = 100;
+        pl->work0 = 100;
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2C, 0x10, 0, 0, pl, NULL);
         pl->r_no[2]++;
     }
     case 1:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
-            if (pl->field_0x4d0 == 0) {
+        if (pl->work0) {
+            pl->work0--;
+            if (pl->work0 == 0) {
                 pG->pl_life = 0;
             }
         }
@@ -2398,22 +2398,22 @@ void Em35PlAvoid_01(cPlayer* pl)
         GameAddPoint(LVADD_11);
         SndCall(1, 0x48, &pl->pos, 0, 0, pl);
         SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
-        pl->field_0x4d0 = 50;
-        pl->field_0x4d4 = 15;
+        pl->work0 = 50;
+        pl->work1 = 15;
         pl->r_no[2]++;
     case 1:
         Em35PlAvoidCamera((cEm35*)pl->catch_em);
-        if (pl->field_0x4d4) {
+        if (pl->work1) {
             pl->ang.y += Muku(&pl->pos, &pl->catch_em->pos, pl->ang.y, RAD(11.25f));
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
         MotionMove(pl, NULL);
-        if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+        if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
             EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else {
             EndPlDamage();
         }
@@ -2513,8 +2513,8 @@ void Em35_R1_ck_0C(cEm35* em)
     if (em->hp <= 0) {
         return;
     }
-    if ((em->motion.field_0xcc & 2) && Em35CatchCk(em)) {
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    if ((em->motion.seq_flag & 2) && Em35CatchCk(em)) {
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         if (em->motion.flag & 0x40) {
             *(u32*)em->r_no = 0x01000D01;
         } else {
@@ -2583,12 +2583,12 @@ void Em35_R1_0D(cEm35* em)
         em->r_no[2]++;
     case 1:
         PlGachaMove();
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             LifeDownSet2(pPL, 250, 0, 1);
             SndCall(5, 5, &pPL->pos, pPL->id, 0, pPL);
             SndCall(1, 0x12, &pPL->pos, pPL->id, 0, pPL);
             SndCall(1, 7, &pPL->pos, pPL->id, 0, pPL);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
         if (MotionMove(em, NULL)) {
             if (PlGachaGet() < 50 || pG->pl_life <= 1) {
@@ -2598,7 +2598,7 @@ void Em35_R1_0D(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xd4 > 99.7f && em->motion.field_0xd4 < 100.3f) {
+        if (em->motion.seq_frame > 99.7f && em->motion.seq_frame < 100.3f) {
             if (PlGachaGet() < 50 || pG->pl_life <= 1) {
                 em->r_no[2] = 4;
             } else {
@@ -2722,15 +2722,15 @@ void Em35PlCatch_02(cPlayer* pl)
             }
             break;
         }
-        if (pl->motion.field_0xd4 > 38.7f && pl->motion.field_0xd4 < 39.3f) {
+        if (pl->motion.seq_frame > 38.7f && pl->motion.seq_frame < 39.3f) {
             SndCall(8, 0x13, &pPL->pos, pl->catch_em->id, 0, pPL);
             SndCall(8, 0x58, &pl->pos, pl->catch_em->id, 0, pl);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
-        if (pl->motion.field_0xd4 > 77.7f && pl->motion.field_0xd4 < 78.3f) {
+        if (pl->motion.seq_frame > 77.7f && pl->motion.seq_frame < 78.3f) {
             SndCall(8, 0x14, &pPL->pos, pl->catch_em->id, 0, pPL);
             SndCall(8, 0x59, &pl->pos, pl->catch_em->id, 0, pl);
-            VibSetData(DataAdr(pG->field_0x50, 7), 11, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 11, 1);
             if (pG->pl_life <= 0) {
                 PlSetDamageSe(13);
             }
@@ -2748,10 +2748,10 @@ void Em35PlCatch_02(cPlayer* pl)
             pl->dmg_info.set(0, 30);
             break;
         }
-        if (pl->motion.field_0xd4 > 21.7f && pl->motion.field_0xd4 < 22.3f) {
+        if (pl->motion.seq_frame > 21.7f && pl->motion.seq_frame < 22.3f) {
             SndCall(5, 2, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 19.7f && pl->motion.field_0xd4 < 20.3f) {
+        if (pl->motion.seq_frame > 19.7f && pl->motion.seq_frame < 20.3f) {
             SndCall(5, 3, &pl->pos, 0, 0, pl);
         }
         break;
@@ -2831,7 +2831,7 @@ void Em35_R1_10(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (em->r_no[3] == 0) {
                 Em35AtkHitCk(em, 9, 0xE);
                 Em35AtkHitCk(em, 9, 0xF);
@@ -2844,7 +2844,7 @@ void Em35_R1_10(cEm35* em)
                 Em35AtkHitCk(em, 8, 0x1F);
             }
         }
-        if ((em->motion.field_0xcc & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
+        if ((em->motion.seq_flag & 4) && wk->field_0x7b4 < RAD(90.0f) && em->pl_dist < 25000000.0f) {
             ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
         }
         break;
@@ -3117,7 +3117,7 @@ void Em35_R1_1A(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em35AtkHitCk(em, 8, 8);
             Em35AtkHitCk(em, 8, 9);
             Em35AtkHitCk(em, 8, 10);
@@ -3128,7 +3128,7 @@ void Em35_R1_1A(cEm35* em)
             Em35AtkHitCk(em, 8, 0x2E);
             Em35AtkHitCk(em, 8, 0x2F);
         }
-        if ((em->motion.field_0xcc & 4) && em->pl_dist < 9000000.0f) {
+        if ((em->motion.seq_flag & 4) && em->pl_dist < 9000000.0f) {
             ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em35ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
         }
         break;
@@ -3175,7 +3175,7 @@ void Em35_R1_1B(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (em->r_no[3] == 0) {
                 Em35AtkHitCk(em, 8, 8);
                 Em35AtkHitCk(em, 8, 9);
@@ -3233,7 +3233,7 @@ void Em35_R1_1C(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (em->r_no[3] == 0) {
                 Em35AtkHitCk(em, 8, 8);
                 Em35AtkHitCk(em, 8, 9);
@@ -3294,7 +3294,7 @@ void Em35_R1_1D(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             if (em->r_no[3] == 0) {
                 Em35AtkHitCk(em, 10, 8);
                 Em35AtkHitCk(em, 10, 9);
@@ -3371,7 +3371,7 @@ void Em35_R1_1E(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             Em35AtkHitCk(em, 12, 8);
             Em35AtkHitCk(em, 12, 9);
             Em35AtkHitCk(em, 12, 10);
@@ -3516,7 +3516,7 @@ void Em35_R1_22(cEm35* em)
         wk->field_0xa38 = 0;
         em->r_no[2]++;
     case 1:
-        if (!(em->motion.field_0xcc & 4)) {
+        if (!(em->motion.seq_flag & 4)) {
             wk->flag |= 0x20;
         }
         em->ang.y += Muku2(em->ang.y, wk->field_0x14, RAD(11.25f));
@@ -3630,7 +3630,7 @@ void Em35_R1_Dm_01(cEm35* em)
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             SndStop(wk->field_0xa40, 0);
             wk->field_0xa40 = SndCall(8, 0x3A, &em->pos, em->id, 0, em);
             wk->field_0xa40 = SndCall(8, 0x37, &em->pos, em->id, 0, em);
@@ -3804,7 +3804,7 @@ void Em35_R1_Dm_04(cEm35* em)
             em->r_no[2]++;
             break;
         }
-        if (em->motion.field_0xcc & 1) {
+        if (em->motion.seq_flag & 1) {
             floor = SatMgr.getFloor(&em->pos, NULL, em->old_pos.y - em->pos.y + 2000.0f, 100000.0f, 0);
             if (em->pos.y < floor) {
                 em->pos.y = floor;
@@ -3889,7 +3889,7 @@ void Em35_R1_Dm_05(cEm35* em)
             }
             break;
         }
-        if (em->motion.field_0xcc & 4) {
+        if (em->motion.seq_flag & 4) {
             no = 0;
             min = 999999730000.0f;
             for (u32 i = 0; i < 3; i++) {
@@ -4090,32 +4090,32 @@ void Em35NeckMove(cEm35* em)
     }
     if (em->type == 1) {
         parts = em->getPartsPtr(3);
-        parts->field_0x114 |= 0x40000000;
-        parts->field_0x1b0.x = 0.0f;
-        parts->field_0x1b0.y = wk->field_0x950;
-        parts->field_0x1b0.z = 0.0f;
+        parts->flag |= 0x40000000;
+        parts->add_ang.x = 0.0f;
+        parts->add_ang.y = wk->field_0x950;
+        parts->add_ang.z = 0.0f;
     } else {
         ang = wk->field_0x950 * 0.25f;
         parts = em->getPartsPtr(2);
-        parts->field_0x114 |= 0x40000000;
-        parts->field_0x1b0.x = 0.0f;
-        parts->field_0x1b0.y = ang;
-        parts->field_0x1b0.z = 0.0f;
+        parts->flag |= 0x40000000;
+        parts->add_ang.x = 0.0f;
+        parts->add_ang.y = ang;
+        parts->add_ang.z = 0.0f;
         parts = em->getPartsPtr(3);
-        parts->field_0x114 |= 0x40000000;
-        parts->field_0x1b0.x = 0.0f;
-        parts->field_0x1b0.y = ang;
-        parts->field_0x1b0.z = 0.0f;
+        parts->flag |= 0x40000000;
+        parts->add_ang.x = 0.0f;
+        parts->add_ang.y = ang;
+        parts->add_ang.z = 0.0f;
         parts = em->getPartsPtr(4);
-        parts->field_0x114 |= 0x40000000;
-        parts->field_0x1b0.x = 0.0f;
-        parts->field_0x1b0.y = ang;
-        parts->field_0x1b0.z = 0.0f;
+        parts->flag |= 0x40000000;
+        parts->add_ang.x = 0.0f;
+        parts->add_ang.y = ang;
+        parts->add_ang.z = 0.0f;
         parts = em->getPartsPtr(5);
-        parts->field_0x114 |= 0x40000000;
-        parts->field_0x1b0.x = 0.0f;
-        parts->field_0x1b0.y = ang;
-        parts->field_0x1b0.z = 0.0f;
+        parts->flag |= 0x40000000;
+        parts->add_ang.x = 0.0f;
+        parts->add_ang.y = ang;
+        parts->add_ang.z = 0.0f;
     }
 }
 
@@ -4233,7 +4233,7 @@ bool Em35AtkHitCk(cEm35* em, u32 no, int parts)
             wk->field_0xb44 = 1;
         }
         QuakeExec(0, 0, 5, 22.0f, 2);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         return true;
     }
     return false;
@@ -4271,16 +4271,16 @@ bool Em35HeadHitCk(cEm35* em)
 {
     YARARE_INFO* yarare = em->dmg_info.yarare;
 
-    if (yarare->field_0x2e == 3) {
+    if (yarare->parts_no == 3) {
         return true;
     }
-    if (yarare->field_0x2e == 4) {
+    if (yarare->parts_no == 4) {
         return true;
     }
-    if (yarare->field_0x2e == 5) {
+    if (yarare->parts_no == 5) {
         return true;
     }
-    return yarare->field_0x2e == 6;
+    return yarare->parts_no == 6;
 }
 
 /* Whether one of his hands has the player. */
@@ -4296,7 +4296,7 @@ bool Em35CatchCk(cEm35* em)
     if (pG->pl_life <= 0) {
         return false;
     }
-    if (!(em->motion.field_0xcc & 2)) {
+    if (!(em->motion.seq_flag & 2)) {
         return false;
     }
     if (STA_CK(STATUS_FLAG_30)) {
@@ -4345,7 +4345,7 @@ bool Em35CatchCk(cEm35* em)
     }
     pPL->dmg_info.set(0, 2);
     em->dmg_info.set(0, 2);
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
     return true;
 }
 
@@ -4787,7 +4787,7 @@ bool Em35AimedCk(cEm35* em)
     if (em->pl_dist > 144000000.0f) {
         return false;
     }
-    if (pG->field_0x7ee2 == 0x10) {
+    if (pG->wep_no == 0x10) {
         return false;
     }
     if (ItemMgr.bulletNumCurrent() == 0) {
@@ -5295,7 +5295,7 @@ int Em35GetDamage(cEm35* em)
     u32 near = 0;
     int damage;
 
-    if (em->dmg_info.yarare->field_0x30 < 16000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 16000000.0f) {
         near = 1;
     }
     damage = 20;
@@ -5334,7 +5334,7 @@ void Em35AimMotionSet(cEm35* em, void* mot0, void* mot1, void* mot2, void* mot3,
         wk->field_0xa48--;
     }
     wk->field_0xa4c++;
-    if (wk->field_0xa4c >= em->motion.field_0xdc) {
+    if (wk->field_0xa4c >= em->motion.seq_max_frame) {
         wk->field_0xa4c = 0;
     }
 }

@@ -67,99 +67,99 @@ int cSatMgr::checkRect(cModel* model)
 
     from.x = 0.0f;
     from.y = 0.0f;
-    from.z = info->field_0x14 * 0.9f;
-    to.x = info->field_0x10;
+    from.z = info->d * 0.9f;
+    to.x = info->r;
     to.y = 0.0f;
-    to.z = info->field_0x14 * 0.9f;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = info->d * 0.9f;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
     from.x = 0.0f;
     from.y = 0.0f;
     from.z = 0.0f;
-    to.x = info->field_0x10;
+    to.x = info->r;
     to.y = 0.0f;
     to.z = 0.0f;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
     from.x = 0.0f;
     from.y = 0.0f;
-    from.z = -info->field_0x14 * 0.9f;
-    to.x = info->field_0x10;
+    from.z = -info->d * 0.9f;
+    to.x = info->r;
     to.y = 0.0f;
-    to.z = -info->field_0x14 * 0.9f;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = -info->d * 0.9f;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
     from.x = 0.0f;
     from.y = 0.0f;
-    from.z = info->field_0x14 * 0.9f;
-    to.x = -info->field_0x10;
+    from.z = info->d * 0.9f;
+    to.x = -info->r;
     to.y = 0.0f;
-    to.z = info->field_0x14 * 0.9f;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = info->d * 0.9f;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
     from.x = 0.0f;
     from.y = 0.0f;
     from.z = 0.0f;
-    to.x = -info->field_0x10;
+    to.x = -info->r;
     to.y = 0.0f;
     to.z = 0.0f;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
     from.x = 0.0f;
     from.y = 0.0f;
-    from.z = -info->field_0x14 * 0.9f;
-    to.x = -info->field_0x10;
+    from.z = -info->d * 0.9f;
+    to.x = -info->r;
     to.y = 0.0f;
-    to.z = -info->field_0x14 * 0.9f;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = -info->d * 0.9f;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
-    from.x = info->field_0x10 * 0.9f;
+    from.x = info->r * 0.9f;
     from.y = 0.0f;
     from.z = 0.0f;
-    to.x = info->field_0x10 * 0.9f;
+    to.x = info->r * 0.9f;
     to.y = 0.0f;
-    to.z = info->field_0x14;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = info->d;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
     from.x = 0.0f;
     from.y = 0.0f;
     from.z = 0.0f;
     to.x = 0.0f;
     to.y = 0.0f;
-    to.z = info->field_0x14;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = info->d;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
-    from.x = -info->field_0x10 * 0.9f;
+    from.x = -info->r * 0.9f;
     from.y = 0.0f;
     from.z = 0.0f;
-    to.x = -info->field_0x10 * 0.9f;
+    to.x = -info->r * 0.9f;
     to.y = 0.0f;
-    to.z = info->field_0x14;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = info->d;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
-    from.x = info->field_0x10 * 0.9f;
+    from.x = info->r * 0.9f;
     from.y = 0.0f;
     from.z = 0.0f;
-    to.x = info->field_0x10 * 0.9f;
+    to.x = info->r * 0.9f;
     to.y = 0.0f;
-    to.z = -info->field_0x14;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = -info->d;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
     from.x = 0.0f;
     from.y = 0.0f;
     from.z = 0.0f;
     to.x = 0.0f;
     to.y = 0.0f;
-    to.z = -info->field_0x14;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = -info->d;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
 
-    from.x = -info->field_0x10 * 0.9f;
+    from.x = -info->r * 0.9f;
     from.y = 0.0f;
     from.z = 0.0f;
-    to.x = -info->field_0x10 * 0.9f;
+    to.x = -info->r * 0.9f;
     to.y = 0.0f;
-    to.z = -info->field_0x14;
-    hit |= rectLineCk(&from, &to, &info->field_0x00, model, 0);
+    to.z = -info->d;
+    hit |= rectLineCk(&from, &to, &info->ofs, model, 0);
     return hit;
 }
 
@@ -226,7 +226,7 @@ float cSatMgr::scrAtCheckSphere(cModel* model, cAtariInfo* info, u32 flag)
     model->wall_normal.x = 0.0f;
     model->wall_normal.y = 0.0f;
     model->wall_normal.z = 0.0f;
-    wallAdjust(&model->wall_normal, &old_pos, &next, info->field_0x10, info->flag, flag);
+    wallAdjust(&model->wall_normal, &old_pos, &next, info->r, info->flag, flag);
     PSVECSubtract(&next, &pos, &pos);
     len = PSVECMag(&pos);
     at_pos_calc(model, pos);
@@ -234,7 +234,7 @@ float cSatMgr::scrAtCheckSphere(cModel* model, cAtariInfo* info, u32 flag)
     if (ABSF(floor - model->pos.y) < 1000.0f) {
         model->pos.y = floor;
     }
-    cModel* sub = info->field_0x2c;
+    cModel* sub = info->sub_model;
     if (sub) {
         at_pos_calc(sub, pos);
         floor = getFloor(&sub->pos, &sub->floor_normal, 600.0f, 100000.0f, flag);
@@ -262,16 +262,16 @@ float cSatMgr::scrAtCheckSphereAir(cModel* model, cAtariInfo* info, u32 flag)
     model->wall_normal.x = 0.0f;
     model->wall_normal.y = 0.0f;
     model->wall_normal.z = 0.0f;
-    wallAdjust(&model->wall_normal, &old_pos, &next, info->field_0x10, model->atari_info.flag, flag);
+    wallAdjust(&model->wall_normal, &old_pos, &next, info->r, model->atari_info.flag, flag);
     PSVECSubtract(&next, &pos, &pos);
     len = PSVECMag(&pos);
     at_pos_calc(model, pos);
     float y = model->pos.y;
     PSVECAdd(&model->pos, &pos, &model->pos);
     model->pos.y = y;
-    if (info->field_0x2c) {
+    if (info->sub_model) {
         PSVECSubtract(&model->pos, &move, &move);
-        PSVECAdd(&info->field_0x2c->pos, &move, &info->field_0x2c->pos);
+        PSVECAdd(&info->sub_model->pos, &move, &info->sub_model->pos);
     }
     return len;
 }
@@ -1425,7 +1425,7 @@ void at_pos_calc(cModel* model, tagVec& move)
         model->mat[3][0] = model->pos.x;
         model->mat[3][1] = model->pos.y;
         model->mat[3][2] = model->pos.z;
-        model->motion.field_0x70 = model->pos;
+        model->motion.calc_pos = model->pos;
     } else {
         model->mat[3][0] = model->pos.x;
         model->mat[3][1] = model->pos.y;

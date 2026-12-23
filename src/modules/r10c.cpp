@@ -217,7 +217,7 @@ void R10cInit()
     pWork->box_eat0 = EatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 1);
     pWork->box_eat1 = EatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 1);
     pWork->box_eat2 = EatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 1);
-    if (pSys->field_0x08) {
+    if (pSys->language) {
         SceAtSetEnable(12, false);
         SceAtSetEnable(13, false);
     }
@@ -253,7 +253,7 @@ static void warpTask(int out)
     FadeIn(2, 10);
     SceEventStart(false);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     if (out == 0) {
         SndStrReq(1, 0x25, 0x80000003, 0, 0, 0.0f);
@@ -314,7 +314,7 @@ static void warpTask(int out)
     }
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     SceEventEnd(0);
     CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     FadeIn(2, 30);
@@ -948,11 +948,11 @@ static void boxTask()
     float speed1 = 0.05f;
     float speed2 = 0.06f;
     if (!RSF_CK(pG->room_no, 14)) {
-        pWork->hit0 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
+        pWork->hit0 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit0, 0.0f, 0.0f, 0.0f, 750.0f, 1500.0f, 750.0f, 0, 1);
-        pWork->hit1 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
+        pWork->hit1 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit1, 0.0f, 1500.0f, 0.0f, 100.0f, 1800.0f, 100.0f, 0, 1);
-        pWork->hit2 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
+        pWork->hit2 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x61)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit2, 0.0f, 450.0f, 0.0f, 500.0f, 1500.0f, 500.0f, 0, 1);
     } else {
         SmdSetTrans(0x6A, 0);
@@ -963,11 +963,11 @@ static void boxTask()
         box->pos.z = 32568.0f;
     }
     if (!RSF_CK(pG->room_no, 15)) {
-        pWork->hit3 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x62)->ang, 0);
+        pWork->hit3 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x62)->ang, 0);
         YarareInitCube(pWork->hit3, 0.0f, 0.0f, 0.0f, 750.0f, 1500.0f, 750.0f, 0, 1);
-        pWork->hit4 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x61)->ang, 0);
+        pWork->hit4 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit4, 0.0f, 1500.0f, 0.0f, 100.0f, 1800.0f, 100.0f, 0, 1);
-        pWork->hit5 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x61)->ang, 0);
+        pWork->hit5 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x62)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit5, 0.0f, 450.0f, 0.0f, 500.0f, 1500.0f, 500.0f, 0, 1);
     } else {
         SmdSetTrans(0x6B, 0);
@@ -978,11 +978,11 @@ static void boxTask()
         box->pos.z = 42216.0f;
     }
     if (!RSF_CK(pG->room_no, 16)) {
-        pWork->hit6 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x63)->ang, 0);
+        pWork->hit6 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x63)->ang, 0);
         YarareInitCube(pWork->hit6, 0.0f, 0.0f, 0.0f, 750.0f, 1500.0f, 750.0f, 0, 1);
-        pWork->hit7 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x61)->ang, 0);
+        pWork->hit7 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit7, 0.0f, 1500.0f, 0.0f, 100.0f, 1800.0f, 100.0f, 0, 1);
-        pWork->hit8 = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x61)->ang, 0);
+        pWork->hit8 = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x63)->pos, &SmdGetObjPtr(0x61)->ang, 0);
         YarareInitCube(pWork->hit8, 0.0f, 450.0f, 0.0f, 500.0f, 1500.0f, 500.0f, 0, 1);
     } else {
         SmdSetTrans(0x6C, 0);

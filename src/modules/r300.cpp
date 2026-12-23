@@ -221,7 +221,7 @@ void R300Init()
     if (!RSF_CK(pG->room_no, FLAG_LIGHT_BROKEN)) {
         EstSet(SmdGetObjPtr(0x37), 0xFFFFFFFF, NULL, NULL, 1, 6, 1, 2, NULL, NULL);
         pWork->light_hit =
-            SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(0x37)->pos, &SmdGetObjPtr(0x37)->ang, 0);
+            SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x37)->pos, &SmdGetObjPtr(0x37)->ang, 0);
         YarareInitCube(pWork->light_hit, 0.0f, -250.0f, 0.0f, 450.0f, 450.0f, 450.0f, 0, 1);
     } else {
         LightMgr.offKind(1);
@@ -426,7 +426,7 @@ void R300Main()
             PSVECScale(&center, &center, 0.5f);
             PSVECSubtract(&add, &center, &add);
             PSVECAdd(&pos, &add, &pos);
-        } else if (Flg_ck(pG->field_0x1d0, 0)) {
+        } else if (Flg_ck(pG->sce_at_flag, 0)) {
             pos = pPL->pos;
             pos.y += 0.0f;
         } else {
@@ -439,7 +439,7 @@ void R300Main()
         setLight(SmdGetObjPtr(0x37), pWork->light_pos, SmdGetObjPtr(0x36));
     }
     if (!RSF_CK(pG->room_no, FLAG_ASHLEY)) {
-        if (Flg_ck(pG->field_0x1d0, 1)) {
+        if (Flg_ck(pG->sce_at_flag, 1)) {
             pWork->se_wait--;
             if (pWork->se_wait < 0) {
                 pWork->se_wait = (u8)(Rnd() % 180) + 90;
@@ -447,7 +447,7 @@ void R300Main()
             }
         }
     }
-    if (Flg_ck(pG->field_0x1d0, 2)) {
+    if (Flg_ck(pG->sce_at_flag, 2)) {
         if (!RMF_CK(ROOM_HIDE)) {
             RMF_ON(ROOM_HIDE);
             SmdSetTrans(0x13, 0);
@@ -1218,7 +1218,7 @@ static void emSetTask2()
 /* Reads the model of Ashley, in the clothes she wears. */
 static void readAshley()
 {
-    if (pG->field_0x7eed == 2) {
+    if (pG->sub_costume == 2) {
         pWork->ashley_data[0] = DC.setData("etc/ashley/pl1700.bin");
         pWork->ashley_data[1] = DC.setData("etc/ashley/pl1700.tpl");
         pWork->ashley_data[2] = DC.setData("etc/ashley/pl1701.bin");
@@ -1226,7 +1226,7 @@ static void readAshley()
         pWork->ashley_data[4] = DC.setData("etc/ashley/pl17rh00.bin");
         pWork->ashley_data[5] = DC.setData("etc/ashley/pl17lh00.bin");
         pWork->ashley_data[6] = DC.setData("etc/ashley/pl17rh00.tpl");
-    } else if (pG->field_0x7eed != 1) {
+    } else if (pG->sub_costume != 1) {
         pWork->ashley_data[0] = DC.setData("etc/ashley/pl0100.bin");
         pWork->ashley_data[1] = DC.setData("etc/ashley/pl0100.tpl");
         pWork->ashley_data[2] = DC.setData("etc/ashley/pl0101.bin");

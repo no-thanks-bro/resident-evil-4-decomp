@@ -34,10 +34,10 @@ struct cEspSeqHead {
 
 /* Who made an effect: to find it again when it has to be removed. */
 struct cEffectCore {
-    u16 field_0x00; /* 0x00 */
-    u8 field_0x02;  /* 0x02 */
+    u16 flag;       /* 0x00 */
+    u8 kind;        /* 0x02 */
     u8 field_0x03;  /* 0x03 */
-    u32 field_0x04; /* 0x04 */
+    u32 no;         /* 0x04 */
     void* owner;    /* 0x08 */
 };
 

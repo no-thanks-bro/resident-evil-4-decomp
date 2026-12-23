@@ -208,9 +208,9 @@ void FILTER07::filter07_trans_clut(OTW* otw)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_TRXDIR(0), SCE_GS_TRXDIR);
     PutQuad(otw->vif1_ptr, SCE_GIF_SET_TAG(64, 0, 0, 0, 2, 0), 0);
     if (!STA_CK(STATUS_FLAG_55)) {
-        PutQuad(otw->vif1_ptr, DMA_REF(64, DataAdr(pG->field_0x50, 19)), VIF_FLUSHE, VIF_DIRECT(64));
+        PutQuad(otw->vif1_ptr, DMA_REF(64, DataAdr(pG->core_data, 19)), VIF_FLUSHE, VIF_DIRECT(64));
     } else {
-        PutQuad(otw->vif1_ptr, DMA_REF(64, DataAdr(pG->field_0x50, 19) + 0x400), VIF_FLUSHE, VIF_DIRECT(64));
+        PutQuad(otw->vif1_ptr, DMA_REF(64, DataAdr(pG->core_data, 19) + 0x400), VIF_FLUSHE, VIF_DIRECT(64));
     }
 }
 

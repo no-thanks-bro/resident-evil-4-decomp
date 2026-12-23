@@ -444,7 +444,7 @@ static void SubWep_SpeedSet(Vec* speed, f32 pitch)
     Vec ang;
     Vec d;
 
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     default:
         v = grenade_speed;
         break;

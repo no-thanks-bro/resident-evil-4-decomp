@@ -163,7 +163,7 @@ static void bellTask()
 {
     Vec pos = { 36794.0f, 24251.0f, -23146.0f };
     Vec ang = { 0.0f, -1.1920075f, 0.0f };
-    cEmHit* em = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+    cEmHit* em = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
 
     YarareInitCube(em, 0.0f, 0.0f, 500.0f, 1000.0f, 3000.0f, 1000.0f, 0, 1);
     for (;;) {

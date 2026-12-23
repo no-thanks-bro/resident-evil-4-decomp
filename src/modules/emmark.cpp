@@ -373,7 +373,7 @@ void cEmMark::damageCheck()
         if (type >= 10) {
             setEffWall();
             dmg_info.clear();
-            R22cHitMark(type, 0, dmg_info.yarare->field_0x10, true, time);
+            R22cHitMark(type, 0, dmg_info.yarare->hit_pos, true, time);
             return;
         }
         hp--;
@@ -386,14 +386,14 @@ void cEmMark::damageCheck()
         }
         if (hp <= 0) {
             setEff(true, part);
-            R22cHitMark(type, part != 0, dmg_info.yarare->field_0x10, true, time);
+            R22cHitMark(type, part != 0, dmg_info.yarare->hit_pos, true, time);
             r_no[0] = 1;
             r_no[1] = 0;
             r_no[2] = 0;
             r_no[3] = 0;
         } else {
             setEff(false, part);
-            R22cHitMark(type, part ? 3 : 2, dmg_info.yarare->field_0x10, false, time);
+            R22cHitMark(type, part ? 3 : 2, dmg_info.yarare->hit_pos, false, time);
             ang.x -= PI / 7.0f;
             dmg_info.clear();
         }
@@ -422,7 +422,7 @@ int cEmMark::setEff(bool down, int part)
     if (type == 2 || type == 4) {
         u8 eff = dmg_info.kind == 7;
 
-        EstSet(this, -1, &dmg_info.yarare->field_0x10, NULL, 0x33, eff, 0, 0, this, NULL);
+        EstSet(this, -1, &dmg_info.yarare->hit_pos, NULL, 0x33, eff, 0, 0, this, NULL);
         SndCall(6, 1, &snd_pos, 0, 0, NULL);
     } else if (part == 2) {
         modelInit(DataAdr(em->motion_data, 19), DataAdr(em->motion_data, 20));
@@ -434,14 +434,14 @@ int cEmMark::setEff(bool down, int part)
     } else if (dmg_info.kind == 0x13) {
         headBomb();
         if (type != 3) {
-            PSVECAdd(&pos, &(Vec){ 0.0f, 1500.0f, 0.0f }, &dmg_info.yarare->field_0x10);
+            PSVECAdd(&pos, &(Vec){ 0.0f, 1500.0f, 0.0f }, &dmg_info.yarare->hit_pos);
         } else {
-            PSVECAdd(&pos, &(Vec){ 0.0f, -500.0f, 0.0f }, &dmg_info.yarare->field_0x10);
+            PSVECAdd(&pos, &(Vec){ 0.0f, -500.0f, 0.0f }, &dmg_info.yarare->hit_pos);
         }
     } else {
         u8 eff = dmg_info.kind == 7;
 
-        EstSet(this, -1, &dmg_info.yarare->field_0x10, NULL, 0x33, eff, 0, 0, this, NULL);
+        EstSet(this, -1, &dmg_info.yarare->hit_pos, NULL, 0x33, eff, 0, 0, this, NULL);
         SndCall(6, 1, &snd_pos, 0, 0, NULL);
     }
     return 1;
@@ -487,7 +487,7 @@ int cEmMark::setEffWall()
 
 int cEmMark::setEffWallNormal()
 {
-    EspSetEatEffect(dmg_info.yarare->field_0x10, EmMark_wall_dir, EAT_EFFECT_TYPE_0, pG->field_0x7ee2);
+    EspSetEatEffect(dmg_info.yarare->hit_pos, EmMark_wall_dir, EAT_EFFECT_TYPE_0, pG->wep_no);
     return 1;
 }
 

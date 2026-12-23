@@ -58,7 +58,7 @@ static void Blade_ready(cPlayer* pl)
 /* How many frames the motion before is blended in. */
 inline char Blade_blend(cPlayer* pl)
 {
-    if (!(pl->field_0x524 & 0x40)) {
+    if (!(pl->pl_flag & 0x40)) {
         return 5;
     }
     return 4;
@@ -66,21 +66,21 @@ inline char Blade_blend(cPlayer* pl)
 
 static void Blade_ready00(cPlayer* pl)
 {
-    pl->field_0x4d4 = 0;
-    pl->field_0x958->field_0x23 = 0;
-    pl->field_0x958->field_0x2c = 0.0f;
+    pl->work1 = 0;
+    pl->wep->field_0x23 = 0;
+    pl->wep->aim_y = 0.0f;
 
     float pitch = CamCtrl.getCameraPitch();
     if (pitch > 0.0f) {
         pitch += pitch;
     }
-    pl->field_0x958->field_0x28 = pitch;
+    pl->wep->aim_x = pitch;
     pitch *= 2.0f / PI;
     m3r.init(pitch);
     m3r.setKeep(0.0f);
-    pl->field_0x4f0 = 0.0f;
+    pl->work_f = 0.0f;
     pl->neck->init(0, 0, 0);
-    pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
+    pl->wep->turn = CamCtrl.getCameraDirection();
     mot3.set(pl, WepCommonData(143), WepCommonData(143), WepCommonData(143), 0, 3, cMot3::MODE_0, Blade_blend(pl), 0);
     mot3.move(m3r.now);
     pl->r_no[3] = 1;
@@ -88,7 +88,7 @@ static void Blade_ready00(cPlayer* pl)
 
 static void Blade_ready01(cPlayer* pl)
 {
-    if (pl->motion.field_0xd4 >= 5.0f) {
+    if (pl->motion.seq_frame >= 5.0f) {
         PlWepLockCtrl(pl, 0);
     }
     if (pl->motionMove()) {
@@ -172,7 +172,7 @@ static void Blade_down(cPlayer* pl)
         pl->setRno(0, 0, 2, 0);
     } else {
         pl->setRno(0, 0, 0, 1);
-        pl->field_0x621 = 15;
-        pl->field_0x620 = 0;
+        pl->mot_hokan = 15;
+        pl->mot_frame = 0;
     }
 }

@@ -11,7 +11,7 @@ void Wep37_init(cPlayer* pl)
     cObjWep* obj = Hand_create(pl);
 
     if (obj != NULL) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->setMotion(pl);
     }
 }
@@ -38,25 +38,25 @@ void ObjHand_init(cObj* obj)
 
 void cObjHand::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(4);
-    pl->field_0x528[0x02] = WepData(5);
-    pl->field_0x528[0x03] = WepData(11);
-    pl->field_0x528[0x04] = WepData(5);
-    pl->field_0x528[0x05] = WepData(5);
-    pl->field_0x528[0x06] = WepData(7);
-    pl->field_0x528[0x07] = WepData(13);
-    pl->field_0x528[0x08] = WepData(6);
-    pl->field_0x528[0x09] = WepData(12);
-    pl->field_0x528[0x0A] = WepData(6);
-    pl->field_0x528[0x0B] = WepData(8);
-    pl->field_0x528[0x0C] = WepData(14);
-    pl->field_0x528[0x0D] = WepData(9);
-    pl->field_0x528[0x0E] = WepData(15);
-    pl->field_0x528[0x0F] = WepData(10);
-    pl->field_0x528[0x10] = WepData(16);
-    pl->field_0x528[0x12] = WepData(7);
-    pl->field_0x528[0x13] = WepData(7);
-    pl->field_0x528[0x3D] = DataAdr(pG->field_0x58, 93);
+    pl->mot_tbl[0x00] = WepData(4);
+    pl->mot_tbl[0x02] = WepData(5);
+    pl->mot_tbl[0x03] = WepData(11);
+    pl->mot_tbl[0x04] = WepData(5);
+    pl->mot_tbl[0x05] = WepData(5);
+    pl->mot_tbl[0x06] = WepData(7);
+    pl->mot_tbl[0x07] = WepData(13);
+    pl->mot_tbl[0x08] = WepData(6);
+    pl->mot_tbl[0x09] = WepData(12);
+    pl->mot_tbl[0x0A] = WepData(6);
+    pl->mot_tbl[0x0B] = WepData(8);
+    pl->mot_tbl[0x0C] = WepData(14);
+    pl->mot_tbl[0x0D] = WepData(9);
+    pl->mot_tbl[0x0E] = WepData(15);
+    pl->mot_tbl[0x0F] = WepData(10);
+    pl->mot_tbl[0x10] = WepData(16);
+    pl->mot_tbl[0x12] = WepData(7);
+    pl->mot_tbl[0x13] = WepData(7);
+    pl->mot_tbl[0x3D] = DataAdr(pG->pl_data, 93);
     setHand();
 }
 

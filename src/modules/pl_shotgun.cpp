@@ -39,9 +39,9 @@ static void (*Shotgun_tbl[])(cPlayer*) = {
 void PlShotgunMove(cPlayer* pl)
 {
     Shotgun_tbl[pl->r_no[2]](pl);
-    pl->field_0x958->lockMove();
-    if (pl->field_0x958->field_0x23) {
-        pl->field_0x958->field_0x23--;
+    pl->wep->lockMove();
+    if (pl->wep->field_0x23) {
+        pl->wep->field_0x23--;
     }
 }
 
@@ -54,19 +54,19 @@ static void Shotgun_ready(cPlayer* pl)
 
     tbl[pl->r_no[3]](pl);
     if (!joyKamae()) {
-        pl->motion.field_0xd8 = 1.0f;
-        if (pl->field_0x524 & 0x40) {
+        pl->motion.seq_speed = 1.0f;
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             pl->setRno(0, 0, 0, 0);
         }
-    } else if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
-        pl->motion.field_0xd8 = 1.0f;
-        pl->field_0x958->field_0x26 |= 1;
+    } else if (pl->keyReload() && pl->wep->obj->reloadable()) {
+        pl->motion.seq_speed = 1.0f;
+        pl->wep->field_0x26 |= 1;
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
-    } else if (pl->field_0x62c != NULL) {
-        CamCtrlShoulderSetAim(pl->field_0x62c->pos);
+        pl->work0 = 1;
+    } else if (pl->lock_em != NULL) {
+        CamCtrlShoulderSetAim(pl->lock_em->pos);
     } else {
         Vec target = { 0.0f, 1000.0f, 10000.0f };
         Vec cross;
@@ -80,7 +80,7 @@ static void Shotgun_ready(cPlayer* pl)
 /* How many frames the motion before is blended in. */
 inline char Shotgun_blend(cPlayer* pl)
 {
-    if (!(pl->field_0x524 & 0x40)) {
+    if (!(pl->pl_flag & 0x40)) {
         return 5;
     }
     return 4;
@@ -88,25 +88,25 @@ inline char Shotgun_blend(cPlayer* pl)
 
 static void Shotgun_ready00(cPlayer* pl)
 {
-    pl->field_0x4d4 = 0;
-    pl->field_0x958->field_0x23 = 0;
-    pl->field_0x958->field_0x2c = 0.0f;
+    pl->work1 = 0;
+    pl->wep->field_0x23 = 0;
+    pl->wep->aim_y = 0.0f;
 
     float pitch = CamCtrl.getCameraPitch();
     if (pitch > 0.0f) {
         pitch += pitch;
     }
-    pl->field_0x958->field_0x28 = pitch;
+    pl->wep->aim_x = pitch;
     pitch *= 2.0f / PI;
     m3r.init(pitch);
     m3r.setKeep(0.0f);
-    pl->field_0x4f0 = 0.0f;
+    pl->work_f = 0.0f;
     pl->neck->init(0, 0, 0);
-    pl->field_0x958->field_0x30 = CamCtrl.getCameraDirection();
-    pl->field_0x958->lockInit();
+    pl->wep->turn = CamCtrl.getCameraDirection();
+    pl->wep->lockInit();
     mot3.set(pl, WepData(24), WepData(24), WepData(24), 0, 3, cMot3::MODE_0, Shotgun_blend(pl), 0);
-    if (pG->field_0x7ee2 == 8) {
-        pl->motion.field_0xd8 = 1.4f;
+    if (pG->wep_no == 8) {
+        pl->motion.seq_speed = 1.4f;
     }
     mot3.move(m3r.now);
     pl->r_no[3] = 1;
@@ -114,26 +114,26 @@ static void Shotgun_ready00(cPlayer* pl)
 
 static void Shotgun_ready01(cPlayer* pl)
 {
-    if (pl->motion.field_0xd4 >= 5.0f) {
+    if (pl->motion.seq_frame >= 5.0f) {
         PlWepLockCtrl(pl, 0);
     }
-    if (pl->motion.field_0xd4 > 1.7f && pl->motion.field_0xd4 < 2.3f) {
+    if (pl->motion.seq_frame > 1.7f && pl->motion.seq_frame < 2.3f) {
         u16 se = 0x28;
-        if (pl->field_0x4d8 == 1) {
+        if (pl->work2 == 1) {
             se = 0x29;
         }
         SndCall(1, se, &pl->getPartsPtr(0)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 < 4.0f) {
-        float turn = pl->field_0x958->field_0x30 / (4.0f - pl->motion.field_0xd4);
+    if (pl->motion.seq_frame < 4.0f) {
+        float turn = pl->wep->turn / (4.0f - pl->motion.seq_frame);
         pl->ang.y += turn;
-        pl->field_0x958->field_0x30 -= turn;
+        pl->wep->turn -= turn;
     }
     pl->motionMove();
 
-    float end = pG->field_0x7ee2 == 8 ? 8.0f : 10.0f;
-    if (pl->motion.field_0xd4 >= end) {
-        pl->motion.field_0xd8 = 1.0f;
+    float end = pG->wep_no == 8 ? 8.0f : 10.0f;
+    if (pl->motion.seq_frame >= end) {
+        pl->motion.seq_speed = 1.0f;
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
         pl->setRno(0, 6, 1, 0);
     }
@@ -162,7 +162,7 @@ static void Shotgun_set(cPlayer* pl)
     PlWepLockCtrl(pl, 0);
     pl->setLaserSight(true, false, false);
     if (!joyKamae()) {
-        if (pl->field_0x524 & 0x40) {
+        if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
         } else {
             Shotgun_down(pl);
@@ -170,25 +170,25 @@ static void Shotgun_set(cPlayer* pl)
         return;
     }
     if (joyFireTrg()) {
-        if (pl->field_0x958->field_0x34->bulletNum() != 0) {
+        if (pl->wep->obj->bulletNum() != 0) {
             pl->setRno(0, 6, 2, 0);
             return;
         }
-        if (pl->field_0x958->field_0x34->reloadable()) {
-            pl->field_0x958->field_0x26 |= 1;
+        if (pl->wep->obj->reloadable()) {
+            pl->wep->field_0x26 |= 1;
             pl->setRno(0, 6, 4, 0);
-            pl->field_0x4d0 = 0;
+            pl->work0 = 0;
             return;
         }
         SndCall(2, 3, &pl->getPartsPtr(4)->world, 0, 0, NULL);
-    } else if (joyFireOn() && pl->field_0x958->field_0x34->bulletNum() != 0) {
+    } else if (joyFireOn() && pl->wep->obj->bulletNum() != 0) {
         pl->setRno(0, 6, 2, 0);
         return;
     }
-    if (pl->keyReload() && pl->field_0x958->field_0x34->reloadable()) {
-        pl->field_0x958->field_0x26 |= 1;
+    if (pl->keyReload() && pl->wep->obj->reloadable()) {
+        pl->wep->field_0x26 |= 1;
         pl->setRno(0, 6, 4, 0);
-        pl->field_0x4d0 = 1;
+        pl->work0 = 1;
     }
 }
 
@@ -211,10 +211,10 @@ static void Shotgun_set02(cPlayer* pl)
         pl->r_no[3] = 0;
     }
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+    if (pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 > 22.7f && pl->motion.field_0xd4 < 23.3f) {
+    if (pl->motion.seq_frame > 22.7f && pl->motion.seq_frame < 23.3f) {
         SndCall(5, 1, &pl->getPartsPtr(24)->world, 0, 0, NULL);
     }
 }
@@ -225,10 +225,10 @@ static void Shotgun_set03(cPlayer* pl)
         pl->r_no[3] = 0;
     }
     MotionMove(pl, NULL);
-    if (pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+    if (pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
         SndCall(5, 0, &pl->getPartsPtr(20)->world, 0, 0, NULL);
     }
-    if (pl->motion.field_0xd4 > 22.7f && pl->motion.field_0xd4 < 23.3f) {
+    if (pl->motion.seq_frame > 22.7f && pl->motion.seq_frame < 23.3f) {
         SndCall(5, 1, &pl->getPartsPtr(24)->world, 0, 0, NULL);
     }
 }
@@ -255,7 +255,7 @@ static void Shotgun_fire(cPlayer* pl)
 /* The first bullet flies straight, the others leave the barrel in rings of six around it. */
 static void Shotgun_fire00(cPlayer* pl)
 {
-    pl->field_0x958->field_0x34->trigger();
+    pl->wep->obj->trigger();
     mot3.set(pl, WepData(30), WepData(33), WepData(35), 0, 0, cMot3::MODE_0, 4, 0);
     mot3.move(m3r.now);
     MotionMove(pl, NULL);
@@ -264,7 +264,7 @@ static void Shotgun_fire00(cPlayer* pl)
 
     float ang = fRand1_1();
     u32 num = 13;
-    if (pG->field_0x7ee2 == 8) {
+    if (pG->wep_no == 8) {
         num = 19;
     }
     for (u32 i = 0; i < num; i++) {
@@ -326,7 +326,7 @@ static void Shotgun_fire00(cPlayer* pl)
             target.y += fRand1_1() * 100.0f;
             target.z += fRand1_1() * 100.0f;
 
-            Vec* muzzle = &pl->field_0x958->field_0x34->field_0x420;
+            Vec* muzzle = &pl->wep->obj->field_0x420;
             float height;
             if (GetWaterHeight(*muzzle, &height) && muzzle->y <= height) {
                 SndCall(2, 11, muzzle, 0, 0, NULL);
@@ -340,13 +340,13 @@ static void Shotgun_fire00(cPlayer* pl)
         if (i != 0) {
             flag |= 4;
         }
-        PlWepHitCheck2(pl, &pos, &target, pG->field_0x7ee2, flag, 6000.0f);
+        PlWepHitCheck2(pl, &pos, &target, pG->wep_no, flag, 6000.0f);
     }
-    pl->field_0x4e0 = pl->field_0x4e4 = 1;
-    pl->field_0x958->field_0x34->setMode(3);
+    pl->work4 = pl->work5 = 1;
+    pl->wep->obj->setMode(3);
 
     float ratio = m3r.now;
-    PlWepLockRand(pl, 2, ratio, pl->field_0x4f0);
+    PlWepLockRand(pl, 2, ratio, pl->work_f);
     m3r.set(ratio);
     pl->r_no[3] = 1;
 }
@@ -355,10 +355,10 @@ static void Shotgun_fire01(cPlayer* pl)
 {
     int end;
 
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         end = 37;
     } else {
-        switch (pG->field_0x7ee2) {
+        switch (pG->wep_no) {
         case 8:
             end = 32;
             break;
@@ -369,17 +369,17 @@ static void Shotgun_fire01(cPlayer* pl)
             break;
         }
     }
-    if (pl->motion.field_0xd4 >= 10.0f && joyKamae()) {
+    if (pl->motion.seq_frame >= 10.0f && joyKamae()) {
         PlWepLockCtrl(pl, 0);
     }
     pl->motionMove();
-    if (pl->motion.field_0xd4 >= end) {
-        if (joyKamae() && joyFireOn() && pl->field_0x958->field_0x34->bulletNum() == 0) {
+    if (pl->motion.seq_frame >= end) {
+        if (joyKamae() && joyFireOn() && pl->wep->obj->bulletNum() == 0) {
             SndCall(2, 3, &pl->getPartsPtr(4)->world, 0, 0, NULL);
         }
         pl->setRno(0, 6, 1, 4);
     }
-    if (pl->motion.field_0xd4 >= 10.0f) {
+    if (pl->motion.seq_frame >= 10.0f) {
         pl->body->waistMove();
         pl->partsWorldCalc();
     }
@@ -393,8 +393,8 @@ static void Shotgun_down(cPlayer* pl)
         pl->setRno(0, 0, 2, 0);
     } else {
         pl->setRno(0, 0, 0, 1);
-        pl->field_0x621 = 15;
-        pl->field_0x620 = 0;
+        pl->mot_hokan = 15;
+        pl->mot_frame = 0;
     }
     pl->motionMove();
 }
@@ -405,7 +405,7 @@ static void Shotgun_reload(cPlayer* pl)
 
     switch (pl->r_no[3]) {
     case 0:
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             data = WepData(42);
             break;
@@ -418,46 +418,46 @@ static void Shotgun_reload(cPlayer* pl)
         }
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         pl->motionMove();
-        pl->field_0x958->field_0x21 = 0;
-        pl->field_0x958->field_0x24 = 1;
+        pl->wep->field_0x21 = 0;
+        pl->wep->field_0x24 = 1;
         pl->r_no[3] = 1;
-        pl->field_0x958->field_0x34->setMode(5);
+        pl->wep->obj->setMode(5);
         break;
     case 1:
         pl->motionMove();
         if (m3r.now < -0.1f || m3r.now > 0.1f) {
-            if (pl->motion.field_0xd4 >= PlReloadEndTbl[pG->field_0x7ee2][pG->field_0x7eec]) {
+            if (pl->motion.seq_frame >= PlReloadEndTbl[pG->wep_no][pG->reload_level]) {
                 if (joyKamae()) {
                     pl->r_no[3] = 2;
-                } else if (pl->field_0x524 & 0x40) {
+                } else if (pl->pl_flag & 0x40) {
                     pl->setRno(0, 0x11, 0, 0);
                 } else {
-                    pl->field_0x620 = 0;
-                    pl->field_0x621 = 9;
+                    pl->mot_frame = 0;
+                    pl->mot_hokan = 9;
                     pl->setRno(0, 0, 0, 2);
                 }
             }
         } else {
-            if (!joyKamae() && pl->motion.field_0xd4 >= PlReloadEndTbl[pG->field_0x7ee2][pG->field_0x7eec]) {
-                if (pl->field_0x524 & 0x40) {
+            if (!joyKamae() && pl->motion.seq_frame >= PlReloadEndTbl[pG->wep_no][pG->reload_level]) {
+                if (pl->pl_flag & 0x40) {
                     pl->setRno(0, 0x11, 0, 0);
                 } else {
-                    pl->field_0x620 = 0;
-                    pl->field_0x621 = 9;
+                    pl->mot_frame = 0;
+                    pl->mot_hokan = 9;
                     pl->setRno(0, 0, 0, 2);
                 }
             }
-            if (pl->motion.field_0xd4 >= pl->motion.field_0xdc - 1) {
+            if (pl->motion.seq_frame >= pl->motion.seq_max_frame - 1) {
                 pl->setRno(0, 6, 1, 0);
             }
         }
         break;
     case 2:
         mot3.set(pl, WepData(26), WepData(32), WepData(34), 0, 9, cMot3::MODE_0, 4, 0);
-        pl->field_0x4d0 = 0;
+        pl->work0 = 0;
         pl->r_no[3] = 3;
     case 3:
-        if (++pl->field_0x4d0 > 8) {
+        if (++pl->work0 > 8) {
             pl->setRno(0, 6, 1, 0);
         }
         mot3.move(m3r.now);

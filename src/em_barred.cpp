@@ -191,7 +191,7 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
     wk->eff = 0xFF;
     if (flg && *flg & 2) {
         cParts* parts = em->getPartsPtr(1);
-        em->yarare.field_0x2c &= ~1;
+        em->yarare.flag &= ~1;
         parts->sca.x = 0.0f;
         parts->sca.y = 0.0f;
         parts->sca.z = 0.0f;
@@ -226,7 +226,7 @@ static void checkDamage(cEmBarred* em)
     em->dmg_info.flag = 0;
     YARARE_INFO* yarare = em->dmg_info.yarare;
     int near = 0;
-    if (yarare->field_0x30 < 36000000.0f) {
+    if (yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
@@ -253,7 +253,7 @@ static void checkDamage(cEmBarred* em)
         ang.z = 0.0f;
         cParts* parts = em->getPartsPtr(1);
         EstSet(NULL, 0xFFFFFFFF, &em->pos, &ang, wk->eff, 3, 0, 0, NULL, NULL);
-        yarare->field_0x2c &= ~1;
+        yarare->flag &= ~1;
         parts->sca.x = 0.0f;
         parts->sca.y = 0.0f;
         parts->sca.z = 0.0f;

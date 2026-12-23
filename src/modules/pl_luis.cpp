@@ -393,7 +393,7 @@ void cRoutine::moveDie()
         MotionSetCore(em, &em->motion, EmMotion(em, 37), EmMotion(em, 38), 5, 1, 0);
         SndCall(1, 13, &em->getPartsPtr(4)->world, em->id, 0, NULL);
         em->dmg_info.time |= 0x80;
-        em->atari_info.field_0x1c = 4;
+        em->atari_info.parts_no = 4;
         em->r_no[1] = 1;
         break;
     case 1:
@@ -592,7 +592,7 @@ void cRoutine::moveThrowItem()
         if (MotionCheckCrossFrame(&em->motion, 18.0f)) {
             setItem();
         }
-        if (em->motion.field_0xd4 <= 30.0f) {
+        if (em->motion.seq_frame <= 30.0f) {
             em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI / 10.0f);
         }
         if (em->motionMove()) {
@@ -1327,7 +1327,7 @@ void cAnalysis::move()
 /* Does the player aim at him? */
 int cAnalysis::aimCheck()
 {
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     case 16:
         flag.off(2);
         if (PlGetStatus() & 0x10) {
@@ -1339,7 +1339,7 @@ int cAnalysis::aimCheck()
         break;
     default:
         if (PlGetStatus() & 0x10) {
-            if (pPL->field_0x958->field_0x34->field_0x430 == em) {
+            if (pPL->wep->obj->target_em == em) {
                 flag.on(2);
                 return 1;
             }
@@ -1490,7 +1490,7 @@ void cSubLuis::equipWeapon()
     wep->atari_info.flag &= ~0x300;
     wep->parts->parent = getPartsPtr(10);
     wep->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
-    wep->field_0x410 = this;
+    wep->parent_model = this;
 }
 
 void cSubLuis::endActionLuis()
@@ -1607,8 +1607,8 @@ void cSubLuis::neckMove()
     }
 
     cParts* neck = field_0x4d0->getPartsPtr(3);
-    neck->field_0x114 |= 0x40000000;
-    neck->field_0x1b0.y = neck_ang;
+    neck->flag |= 0x40000000;
+    neck->add_ang.y = neck_ang;
 }
 
 cVoice::cVoice()
@@ -1675,7 +1675,7 @@ void luisItemInit(cObj* obj)
 
 void cObjLuisItem::init(tagVec* p, float y)
 {
-    modelInit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9));
+    modelInit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9));
     setPos(*p);
     ang.x = 0.0f;
     ang.y = y;

@@ -435,7 +435,7 @@ static void r1_throw(cEmTree* em)
         SndStop(wk->fly_snd, 0);
     } else {
         if (wk->atk && EmAtkHitCk(wk->atk, &em->pos, &em->old_pos, 1)) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             if (wk->hit_se_bank != 0xFF && wk->hit_se_no != 0xFF) {
                 SndCall(wk->hit_se_bank, wk->hit_se_no, &em->pos, wk->hit_se_id, 0, em);
             }
@@ -534,7 +534,7 @@ static void r1_shoot(cEmTree* em)
     if (wk->atk) {
         YARARE_INFO* yarare = EmAtkLineHitCk(&em->old_pos, &em->pos, &cross, &normal, NULL);
         if (yarare) {
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             if (wk->hit_se_bank != 0xFF && wk->hit_se_no != 0xFF) {
                 SndCall(wk->hit_se_bank, wk->hit_se_no, &em->pos, wk->hit_se_id, 0, em);
             }
@@ -546,13 +546,13 @@ static void r1_shoot(cEmTree* em)
                 EmPlBloodSet2(em, &em->pos, 1, 0xFF, 0xFF);
             }
             EmAtkSetDamagePL(yarare, wk->atk, &em->old_pos, &em->pos);
-            if (!(yarare->field_0x2c & 0x4000)) {
+            if (!(yarare->flag & 0x4000)) {
                 em->setFall();
                 return;
             } else {
-                int no = yarare->field_0x2e ? yarare->field_0x2e - 1 : 0;
+                int no = yarare->parts_no ? yarare->parts_no - 1 : 0;
                 PSMTXInverse(pPL->getPartsPtr(no)->mat, mat);
-                PSMTXMultVec(mat, &yarare->field_0x10, &em->pos);
+                PSMTXMultVec(mat, &yarare->hit_pos, &em->pos);
                 float len = SQRTF(em->pos.x * em->pos.x + em->pos.z * em->pos.z);
                 em->ang.x = -Vu0Atan2f(-em->pos.y, len);
                 em->ang.y = Vu0Atan2f(-em->pos.x, -em->pos.z);

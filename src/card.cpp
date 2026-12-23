@@ -33,7 +33,7 @@
 #define KEY_CANCEL 0x40000000
 #define KEY_OK 0x80000000
 
-/* GLOBAL_WORK::field_0x08 */
+/* GLOBAL_WORK::card_flag */
 enum {
     CARD_SYS_LOADED = 0x1,
     CARD_LOADED = 0x4,
@@ -368,7 +368,7 @@ void cCard::inSlotCheck()
     switch (step2) {
     case 0:
         setMsgWindow(1, true);
-        if (pG->field_0x08 & CARD_SYS_ONLY) {
+        if (pG->card_flag & CARD_SYS_ONLY) {
             cardMesSet(0x2F, 0, 0);
         } else {
             cardMesSet(0x26, 0, 0);
@@ -436,13 +436,13 @@ void cCard::inSlotCheck()
         }
     case 7:
         if (slot_no != 2) {
-            if (pG->field_0x08 & CARD_SYS_ONLY) {
+            if (pG->card_flag & CARD_SYS_ONLY) {
                 step2++;
             } else {
                 setStep(CARD_DATA_SELECT);
             }
         } else {
-            if (pG->field_0x08 & CARD_SYS_ONLY) {
+            if (pG->card_flag & CARD_SYS_ONLY) {
                 setStep(CARD_SYS_MAIN);
             } else {
                 setStep(CARD_DATA_SELECT);
@@ -793,7 +793,7 @@ void cCard::loadMain()
         memcpy(pSaveData->merchant, &save->merchant, MerchantDataSize());
         GameSave.load(pSaveData);
         GameSave.save(pSaveData, pG->field_0xb3b0);
-        pG->field_0x08 |= CARD_LOADED;
+        pG->card_flag |= CARD_LOADED;
         SYS_OFF(SYSTEM_FLAG_16);
         setMsgWindow(1, false);
         step++;
@@ -816,12 +816,12 @@ void cCard::makeSaveData()
     if (pG->field_0x7eba >= 999) {
         pG->field_0x7eba = 999;
     }
-    if (!(pG->field_0x08 & (CARD_CHAPTER | CARD_CLEAR))) {
+    if (!(pG->card_flag & (CARD_CHAPTER | CARD_CLEAR))) {
         SetGameTime();
     }
-    if (pG->field_0x08 & CARD_CHAPTER) {
+    if (pG->card_flag & CARD_CHAPTER) {
         save->type = SAVE_CHAPTER;
-    } else if (pG->field_0x08 & CARD_CLEAR) {
+    } else if (pG->card_flag & CARD_CLEAR) {
         save->type = SAVE_CLEAR;
     } else {
         save->type = SAVE_NORMAL;
@@ -949,7 +949,7 @@ void cCard::saveMain()
             }
             step2 = 2;
         } else {
-            if (pG->field_0x08 & CARD_SYS_ONLY) {
+            if (pG->card_flag & CARD_SYS_ONLY) {
                 if (CARDIsFormat()) {
                     formatting = 0;
                     cardMesSet(0x27, 0, 0);
@@ -1036,7 +1036,7 @@ void cCard::saveMain()
         if (formatting && CARDIsFormat()) {
             format = 0;
             formatting = 0;
-            if (pG->field_0x08 & CARD_SYS_ONLY) {
+            if (pG->card_flag & CARD_SYS_ONLY) {
                 cardMesSet(0x27, 0, 0);
             } else {
                 cardMesSet(0xB, 0, 0);
@@ -1072,7 +1072,7 @@ void cCard::saveMain()
             if (step == CARD_MAIN) {
                 setStep(next);
             } else {
-                if (pG->field_0x08 & CARD_SYS_ONLY) {
+                if (pG->card_flag & CARD_SYS_ONLY) {
                     step2 = 11;
                 } else {
                     step2++;
@@ -1133,7 +1133,7 @@ void cCard::exit()
             workDestroy();
             end = 1;
         } else {
-            if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+            if (!(pG->card_flag & CARD_SYS_ONLY)) {
                 FadeOut(0, 10);
             }
             step2++;
@@ -1147,18 +1147,18 @@ void cCard::exit()
             CARDIconFree();
         }
         active = 0;
-        if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+        if (!(pG->card_flag & CARD_SYS_ONLY)) {
             pCardID->quit();
         }
         workDestroy();
         pG->stop_flag[0] = stop_flag;
         TaskSignal(0);
-        if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+        if (!(pG->card_flag & CARD_SYS_ONLY)) {
             pG->disp_flag[0] = disp_flag;
             SndStrReq(snd_id, 4, 200, 0);
             ScreenReSize(screen_w, 448);
-            if (mode != ACCESS_LOAD || !(pG->field_0x08 & CARD_LOADED)) {
-                if (!(pG->field_0x08 & CARD_NO_FADE_IN)) {
+            if (mode != ACCESS_LOAD || !(pG->card_flag & CARD_LOADED)) {
+                if (!(pG->card_flag & CARD_NO_FADE_IN)) {
                     FadeSet(0, (_GXColor){ 0, 0, 0, 0xFF }, (_GXColor){ 0, 0, 0, 0 }, 10, 0, 0x80000002);
                 }
                 for (u32 i = 0; i < 4; i++) {
@@ -1172,8 +1172,8 @@ void cCard::exit()
                 SndRoomBgmMuteAll(false, -1);
             }
         }
-        pG->field_0x08 &= 0x80000007;
-        MesData.setAddr(DataAdr(pG->field_0x50, 10), 0);
+        pG->card_flag &= 0x80000007;
+        MesData.setAddr(DataAdr(pG->core_data, 10), 0);
         end = 1;
         break;
     }
@@ -1252,7 +1252,7 @@ void cCard::errorDisp()
                 setMsgWindow(0, true);
                 mes_no = 0x15;
                 format = 0;
-            } else if (pG->field_0x08 & CARD_SYS_ONLY) {
+            } else if (pG->card_flag & CARD_SYS_ONLY) {
                 setMsgWindow(0, true);
                 mes_no = 0x29;
             } else {
@@ -1290,7 +1290,7 @@ void cCard::errorDisp()
             cMes.setNumber(0, mcGetFolderCluster(0) + ICON_CLUSTER() + SAVE_CLUSTER, 0, 1);
             if (mode == ACCESS_FIRST_CHECK) {
                 mes_no = 0x23;
-            } else if (pG->field_0x08 & CARD_SYS_ONLY) {
+            } else if (pG->card_flag & CARD_SYS_ONLY) {
                 mes_no = 0x2A;
             } else {
                 setMsgWindow(0, true);
@@ -1344,7 +1344,7 @@ void cCard::errorDisp()
             mes_no = 0x11;
             break;
         case ACCESS_SAVE:
-            if (pG->field_0x08 & CARD_SYS_ONLY) {
+            if (pG->card_flag & CARD_SYS_ONLY) {
                 setStep(CARD_SLOT_SELECT);
                 cMes.DeleteAll();
                 return;
@@ -1362,7 +1362,7 @@ void cCard::errorDisp()
             return;
         }
         cardMesSet(mes_no, 0, MES_FLAG_SELECT);
-        if (pG->field_0x08 & CARD_SYS_ONLY) {
+        if (pG->card_flag & CARD_SYS_ONLY) {
             cMes.setCursor(0, 0);
         } else {
             cMes.setCursor(0, 1);
@@ -1440,7 +1440,7 @@ int cCard::initialize(access_mode m)
     } else if (isVersionUS()) {
         save_file_name[12] = language_mark[1];
     } else if (isVersionEurope()) {
-        save_file_name[12] = language_mark[pSys->field_0x08];
+        save_file_name[12] = language_mark[pSys->language];
     } else {
         save_file_name[12] = language_mark[7];
     }
@@ -1454,16 +1454,16 @@ int cCard::initialize(access_mode m)
         }
     } else {
         if (m == ACCESS_LOAD) {
-            pG->field_0x08 &= 0xFFFFFFFB;
+            pG->card_flag &= 0xFFFFFFFB;
         }
         int heap = MemGetCurrentHeap();
         TaskSuspend(0);
-        if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+        if (!(pG->card_flag & CARD_SYS_ONLY)) {
             /* FAKE: the loop that is none; pG is read again behind it */
             do {
                 MemGetHeapStartAddr(heap);
             } while (0);
-            if (!(pG->field_0x08 & CARD_NO_FADE_OUT)) {
+            if (!(pG->card_flag & CARD_NO_FADE_OUT)) {
                 FadeOut(0, 10);
             }
             while (FadeCheck(0)) {
@@ -1481,7 +1481,7 @@ int cCard::initialize(access_mode m)
         if (!initSub()) {
             return 0;
         }
-        if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+        if (!(pG->card_flag & CARD_SYS_ONLY)) {
             pCardID->init(mode, data, this);
             screen_w = (int)Screen.w;
             ScreenReSize(640, 448);
@@ -1518,7 +1518,7 @@ int cCard::initSub()
         return 0;
     }
     mes_data = (u32*)SndMem.field_0x98;
-    if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+    if (!(pG->card_flag & CARD_SYS_ONLY)) {
         u32 adr;
         int id = DvdReadN(save_file_name, 0, 0, 0, 0, 4, SOURCE_FILE, 3215);
 
@@ -1538,7 +1538,7 @@ int cCard::workAlloc()
         OSReport("System Savedata workarea alloc error!!\n");
         return 0;
     }
-    if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+    if (!(pG->card_flag & CARD_SYS_ONLY)) {
         save_data = (SAVE_DATA*)mem_calloc(save_size, NULL, 0, true, 13, 16);
         if (save_data == NULL) {
             OSReport("Savedata workarea alloc error!!\n");
@@ -1561,7 +1561,7 @@ int cCard::getUseMemSize()
     u32 size = 0;
 
     sys_size = sizeof(SYSTEM_SAVE_DATA);
-    if (!(pG->field_0x08 & CARD_SYS_ONLY)) {
+    if (!(pG->card_flag & CARD_SYS_ONLY)) {
         save_size = sizeof(SAVE_DATA);
         if (Dvd.FileExistCheck(save_file_name, &size) < 0) {
             return 0;
@@ -1685,7 +1685,7 @@ void cCard::firstCheck10()
         }
         break;
     case 2:
-        pG->field_0x08 |= CARD_SYS_LOADED;
+        pG->card_flag |= CARD_SYS_LOADED;
         step2++;
         break;
     case 3:
@@ -1729,10 +1729,10 @@ void cCard::firstCheck30()
         errorSet(CARD_RESULT_NOCARD, CARD_ERROR);
         return;
     }
-    if (pG->field_0x08 & CARD_SYS_LOADED) {
-        sys_save->save.field_0x08 = pSys->field_0x08;
+    if (pG->card_flag & CARD_SYS_LOADED) {
+        sys_save->save.language = pSys->language;
         *pSys = sys_save->save;
-        SndSetOutputMode(pSys->field_0x0c, 1);
+        SndSetOutputMode(pSys->sound_mode, 1);
     }
     if (info->flag & SLOT_NO_SPACE) {
         if (info->flag & SLOT_NO_SPACE_SYSTEM) {
@@ -1795,7 +1795,7 @@ void CardMainTask(cCard::access_mode mode)
     }
     pCard = new cCard;
     pCardID = new CardID;
-    cMes.setLanguage(pSys->field_0x08);
+    cMes.setLanguage(pSys->language);
     cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
     cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)3);
     cMes.setLayout(2, (MessageControl::LAYOUT_TYPE)3);
@@ -1821,7 +1821,7 @@ int CardLoad()
     systemVISetBlack(0);
     TaskExec(1, (void*)CardMainTask, (void*)cCard::ACCESS_LOAD);
     TaskSleep(1);
-    if (pG->field_0x08 & CARD_LOADED) {
+    if (pG->card_flag & CARD_LOADED) {
         SndAllFadeOut(2);
         ret = 1;
     }
@@ -1831,19 +1831,19 @@ int CardLoad()
 void CardSave(u32 no, u32 attr)
 {
     if (attr & 2) {
-        pG->field_0x08 |= CARD_NO_FADE_OUT;
+        pG->card_flag |= CARD_NO_FADE_OUT;
     }
     if (attr & 4) {
-        pG->field_0x08 |= CARD_NO_FADE_IN;
+        pG->card_flag |= CARD_NO_FADE_IN;
     }
     if (attr & 8) {
-        pG->field_0x08 |= CARD_CHAPTER;
+        pG->card_flag |= CARD_CHAPTER;
     }
     if (attr & 0x10) {
-        pG->field_0x08 |= CARD_CLEAR;
+        pG->card_flag |= CARD_CLEAR;
     }
     if (attr & 0x20) {
-        pG->field_0x08 |= CARD_SYS_ONLY | CARD_NO_FADE_OUT | CARD_NO_FADE_IN;
+        pG->card_flag |= CARD_SYS_ONLY | CARD_NO_FADE_OUT | CARD_NO_FADE_IN;
     }
     pG->field_0x7ec8 = no;
     TaskExec(1, (void*)CardMainTask, (void*)cCard::ACCESS_SAVE);
@@ -1852,7 +1852,7 @@ void CardSave(u32 no, u32 attr)
 
 void CardSysSave()
 {
-    pG->field_0x08 |= CARD_SYS_ONLY | CARD_NO_FADE_OUT | CARD_NO_FADE_IN;
+    pG->card_flag |= CARD_SYS_ONLY | CARD_NO_FADE_OUT | CARD_NO_FADE_IN;
     TaskExec(1, (void*)CardMainTask, (void*)cCard::ACCESS_SAVE);
     TaskSleep(1);
 }
@@ -1867,7 +1867,7 @@ void CardFirstCheck()
 
 void CardReset()
 {
-    pG->field_0x08 &= 0x80000007;
+    pG->card_flag &= 0x80000007;
 }
 
 int cCard::existCheck(int no, CARD_SLOT_INFO& info)
@@ -2689,7 +2689,7 @@ void cCard::createSysfile()
 
 void cCard::screenTrans()
 {
-    if (mode != ACCESS_FIRST_CHECK && !(pG->field_0x08 & CARD_SYS_ONLY)) {
+    if (mode != ACCESS_FIRST_CHECK && !(pG->card_flag & CARD_SYS_ONLY)) {
         pCardID->move(this);
         pCardID->ids.move();
         pCardID->ids.trans();
@@ -2698,7 +2698,7 @@ void cCard::screenTrans()
 
 void cCard::cardMesSet(u32 no, u32 sel, u32 attr)
 {
-    CARD_MES* mes = &card_mes_tbl[pSys->field_0x08][no];
+    CARD_MES* mes = &card_mes_tbl[pSys->language][no];
 
     if (mes->x != -1) {
         attr |= 0x20000;
@@ -2714,7 +2714,7 @@ void cCard::setMsgWindow(u32 no, bool on)
     if (mode == ACCESS_FIRST_CHECK) {
         return;
     }
-    if (pG->field_0x08 & CARD_SYS_ONLY) {
+    if (pG->card_flag & CARD_SYS_ONLY) {
         Cckpt.msgWindow(on);
     } else {
         setWindow(no, on);
@@ -2810,12 +2810,12 @@ int CRCVerify(u8* data, u32 size, u32 saved)
 
 static inline void unitOn(IDSystem* ids, u8 no, ID_CLASS cls)
 {
-    ids->unitPtr(no, cls)->field_0x00 |= 8;
+    ids->unitPtr(no, cls)->be_flag |= 8;
 }
 
 static inline void unitOff(IDSystem* ids, u8 no, ID_CLASS cls)
 {
-    ids->unitPtr(no, cls)->field_0x00 &= ~8;
+    ids->unitPtr(no, cls)->be_flag &= ~8;
 }
 
 /* Fills in a line of the list. */
@@ -2836,15 +2836,15 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
         num[i] = n % 10;
         n /= 10;
         unit = ids->unitPtr(2 - i, cls);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = num[i];
+        unit->anm_flag |= 2;
+        unit->ptn_no = num[i];
     }
     unit = ids->unitPtr(0x16, cls);
     if (info == NULL) {
-        unit->field_0x00 &= ~8;
+        unit->be_flag &= ~8;
         return;
     }
-    unit->field_0x00 |= 8;
+    unit->be_flag |= 8;
 
     int no_chapter = 0;
     int chapter_no = info->chapter;
@@ -2856,38 +2856,38 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
     unitOff(ids, 0x19, cls);
     if (broken) {
         unit = ids->unitPtr(0x20, cls);
-        unit->field_0x00 |= 8;
+        unit->be_flag |= 8;
     } else {
         switch (info->type) {
         case SAVE_NORMAL:
             if (chapter_no == 18) {
                 unit = ids->unitPtr(0x19, cls);
-                unit->field_0x00 |= 8;
+                unit->be_flag |= 8;
                 no_chapter = 1;
             } else {
                 unit = ids->unitPtr(7, cls);
-                unit->field_0x00 |= 8;
+                unit->be_flag |= 8;
             }
             break;
         case SAVE_CHAPTER:
             unit = ids->unitPtr(6, cls);
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
             chapter_no--;
             break;
         case SAVE_CLEAR:
             unit = ids->unitPtr(0x21, cls);
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
             no_chapter = 1;
             break;
         }
     }
     getChapterSection((CHAPTER_NO)chapter_no, chapter, section);
     unit = ids->unitPtr(5, cls);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = section;
+    unit->anm_flag |= 2;
+    unit->ptn_no = section;
     unit = ids->unitPtr(3, cls);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = chapter;
+    unit->anm_flag |= 2;
+    unit->ptn_no = chapter;
     if (broken || no_chapter) {
         unitOff(ids, 3, cls);
         unitOff(ids, 4, cls);
@@ -2903,8 +2903,8 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
         num[i] = n % 10;
         n /= 10;
         unit = ids->unitPtr(10 - i, cls);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = num[i];
+        unit->anm_flag |= 2;
+        unit->ptn_no = num[i];
     }
     if (broken) {
         unitOff(ids, 8, cls);
@@ -2922,30 +2922,30 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
         num[i] = n % 10;
         n /= 10;
         unit = ids->unitPtr(12 - i, cls);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = num[i];
+        unit->anm_flag |= 2;
+        unit->ptn_no = num[i];
     }
     unit = ids->unitPtr(13, cls);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = 11;
+    unit->anm_flag |= 2;
+    unit->ptn_no = 11;
     n = min;
     for (int i = 0; i < 2; i++) {
         num[i] = n % 10;
         n /= 10;
         unit = ids->unitPtr(15 - i, cls);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = num[i];
+        unit->anm_flag |= 2;
+        unit->ptn_no = num[i];
     }
     unit = ids->unitPtr(16, cls);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = 11;
+    unit->anm_flag |= 2;
+    unit->ptn_no = 11;
     n = sec;
     for (int i = 0; i < 2; i++) {
         num[i] = n % 10;
         n /= 10;
         unit = ids->unitPtr(18 - i, cls);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = num[i];
+        unit->anm_flag |= 2;
+        unit->ptn_no = num[i];
     }
     if (broken) {
         unitOff(ids, 11, cls);
@@ -2979,8 +2979,8 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
         num[i] = n % 10;
         n /= 10;
         unit = ids->unitPtr(20 - i, cls);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = num[i];
+        unit->anm_flag |= 2;
+        unit->ptn_no = num[i];
     }
     if (broken) {
         unitOff(ids, 19, cls);
@@ -3005,24 +3005,24 @@ static void dispSaveInfo(int no, SAVE_INFO* info, ID_CLASS cls, int broken)
         switch (info->level) {
         case 3:
             unitOn(ids, 0x22, cls);
-            ids->unitPtr(0x24, cls)->field_0x130 = 0xFF;
-            ids->unitPtr(0x24, cls)->field_0x131 = 0xFF;
-            ids->unitPtr(0x24, cls)->field_0x132 = 0xFF;
-            ids->unitPtr(0x24, cls)->field_0x133 = 0xFF;
+            ids->unitPtr(0x24, cls)->r0 = 0xFF;
+            ids->unitPtr(0x24, cls)->g0 = 0xFF;
+            ids->unitPtr(0x24, cls)->b0 = 0xFF;
+            ids->unitPtr(0x24, cls)->a0 = 0xFF;
             break;
         case 5:
             unitOn(ids, 0x17, cls);
-            ids->unitPtr(0x24, cls)->field_0x130 = 0xFF;
-            ids->unitPtr(0x24, cls)->field_0x131 = 0xFF;
-            ids->unitPtr(0x24, cls)->field_0x132 = 0xFF;
-            ids->unitPtr(0x24, cls)->field_0x133 = 0xFF;
+            ids->unitPtr(0x24, cls)->r0 = 0xFF;
+            ids->unitPtr(0x24, cls)->g0 = 0xFF;
+            ids->unitPtr(0x24, cls)->b0 = 0xFF;
+            ids->unitPtr(0x24, cls)->a0 = 0xFF;
             break;
         case 6:
             unitOn(ids, 0x23, cls);
-            ids->unitPtr(0x24, cls)->field_0x130 = (u8)color->field_0x138;
-            ids->unitPtr(0x24, cls)->field_0x131 = (u8)color->field_0x13c;
-            ids->unitPtr(0x24, cls)->field_0x132 = (u8)color->field_0x140;
-            ids->unitPtr(0x24, cls)->field_0x133 = (u8)color->field_0x144;
+            ids->unitPtr(0x24, cls)->r0 = (u8)color->r;
+            ids->unitPtr(0x24, cls)->g0 = (u8)color->g;
+            ids->unitPtr(0x24, cls)->b0 = (u8)color->b;
+            ids->unitPtr(0x24, cls)->a0 = (u8)color->a;
             break;
         }
     } else if (isEnglishUS()) {
@@ -3097,15 +3097,15 @@ void CardID::updateSaveInfo(cCard* card)
         }
         if (isAda(info) && broken != true) {
             unit = pCardID->ids.unitPtr(0x15, ada_cls);
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
             unit = pCardID->ids.unitPtr(0x15, cls);
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
             dispSaveInfo(no, info, ada_cls, broken);
         } else {
             unit = pCardID->ids.unitPtr(0x15, ada_cls);
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
             unit = pCardID->ids.unitPtr(0x15, cls);
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
             dispSaveInfo(no, info, cls, broken);
         }
     }
@@ -3144,44 +3144,44 @@ void CardID::init(int m, u32* data, cCard* card)
     }
     if (mode == cCard::ACCESS_SAVE) {
         IdSys.set(save_id, 0xFF, (ID_CLASS)ID_CARD_BACK, 8, 2, 0);
-        IdSys.unitPtr(1, (ID_CLASS)ID_CARD_BACK)->field_0xb2 |= 0xF;
+        IdSys.unitPtr(1, (ID_CLASS)ID_CARD_BACK)->stop_flag |= 0xF;
     } else if (mode == cCard::ACCESS_LOAD) {
         IdSys.set(load_id, 0xFF, (ID_CLASS)ID_CARD_BACK, 8, 2, 0);
     }
     IdSys.set(window_id, 0xFF, (ID_CLASS)ID_CARD_WINDOW, 8, 1, 0);
-    IdSys.unitPtr(0, (ID_CLASS)ID_CARD_WINDOW)->field_0x00 &= ~8;
-    IdSys.unitPtr(0, (ID_CLASS)ID_CARD_WINDOW)->field_0xb2 |= 0xF;
-    IdSys.unitPtr(1, (ID_CLASS)ID_CARD_WINDOW)->field_0x00 &= ~8;
-    IdSys.unitPtr(1, (ID_CLASS)ID_CARD_WINDOW)->field_0xb2 |= 0xF;
+    IdSys.unitPtr(0, (ID_CLASS)ID_CARD_WINDOW)->be_flag &= ~8;
+    IdSys.unitPtr(0, (ID_CLASS)ID_CARD_WINDOW)->stop_flag |= 0xF;
+    IdSys.unitPtr(1, (ID_CLASS)ID_CARD_WINDOW)->be_flag &= ~8;
+    IdSys.unitPtr(1, (ID_CLASS)ID_CARD_WINDOW)->stop_flag |= 0xF;
     for (int i = 0; i < LIST_LINE_NUM; i++) {
         ID_UNIT* unit = pCardID->ids.unitPtr(0x15, (ID_CLASS)(ID_CARD_LINE + i));
         ID_UNIT* list = pCardID->ids.unitPtr(i + 0x10, (ID_CLASS)ID_CARD_LIST);
         list->field_0x04 = 1;
-        unit->field_0xc0.x = unit->field_0xc0.y = unit->field_0xc0.z = 0.0f;
+        unit->pos.x = unit->pos.y = unit->pos.z = 0.0f;
         pCardID->ids.unitParent(list, unit);
     }
     for (int i = 0; i < LIST_LINE_NUM; i++) {
         ID_UNIT* unit = pCardID->ids.unitPtr(0x15, (ID_CLASS)(ID_CARD_ADA_LINE + i));
         ID_UNIT* list = pCardID->ids.unitPtr(i + 0x10, (ID_CLASS)ID_CARD_LIST);
         list->field_0x04 = 1;
-        unit->field_0xc0.x = unit->field_0xc0.y = unit->field_0xc0.z = 0.0f;
+        unit->pos.x = unit->pos.y = unit->pos.z = 0.0f;
         pCardID->ids.unitParent(list, unit);
     }
     ID_UNIT* unit = pCardID->ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST);
     g_p_path_org = unit->field_0x198;
     g_p_hrmt_org = unit->field_0x1a0;
     g_p_spln_org = unit->field_0x19c;
-    g_pos0_org = unit->field_0xc0;
+    g_pos0_org = unit->pos;
     ID_UNIT* list = pCardID->ids.unitPtr(10, (ID_CLASS)ID_CARD_LIST);
     unit->field_0x198 = NULL;
     unit->field_0x1a0 = NULL;
     unit->field_0x19c = NULL;
-    unit->field_0xc0 = list->field_0xc0;
-    unit->field_0xb2 |= 0xF;
-    IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->field_0xb2 |= 0xF;
+    unit->pos = list->pos;
+    unit->stop_flag |= 0xF;
+    IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->stop_flag |= 0xF;
     ID_UNIT* mark = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
-    mark->field_0xb3 |= 2;
-    mark->field_0xa2 = 0;
+    mark->anm_flag |= 2;
+    mark->ptn_no = 0;
     state = 0;
     step = 0;
     field_0x7e = 0;
@@ -3194,7 +3194,7 @@ static inline void copyPath(ID_UNIT* unit, ID_UNIT* from)
     unit->field_0x198 = from->field_0x198;
     unit->field_0x1a0 = from->field_0x1a0;
     unit->field_0x19c = from->field_0x19c;
-    unit->field_0xc0 = from->field_0xc0;
+    unit->pos = from->pos;
     FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
 }
 
@@ -3205,13 +3205,13 @@ void CardID::move(cCard* card)
         ID_UNIT* unit = ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST);
         ID_UNIT* from = ids.unitPtr(10, (ID_CLASS)ID_CARD_LIST);
 
-        if (!(unit->field_0xb2 & 0xF)) {
+        if (!(unit->stop_flag & 0xF)) {
             listSe(0x2A);
             copyPath(unit, from);
             ids.setTime(unit, (s8)unit->field_0x1a0->point[unit->field_0x1a0->num - 1].time);
-            unit->field_0xb2 |= 0xF;
+            unit->stop_flag |= 0xF;
             setAction(0);
-            IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->field_0xb2 |= 0xF;
+            IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->stop_flag |= 0xF;
             state = 0;
         }
     }
@@ -3225,8 +3225,8 @@ void CardID::wait(cCard* card)
         ID_UNIT* from = pCardID->ids.unitPtr(10, (ID_CLASS)ID_CARD_LIST);
         copyPath(unit, from);
         IdSys.setTime(unit, 0);
-        unit->field_0xb2 &= 0xF0;
-        IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->field_0xb2 &= 0xF0;
+        unit->stop_flag &= 0xF0;
+        IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->stop_flag &= 0xF0;
         updateSaveInfo(card);
         state = 1;
         listSe(0x2D);
@@ -3236,7 +3236,7 @@ void CardID::wait(cCard* card)
 void CardID::start(cCard* card)
 {
     state = 2;
-    if (ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST)->field_0xb9 & 1) {
+    if (ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST)->end_flag & 1) {
         state = 2;
     }
 }
@@ -3247,7 +3247,7 @@ void CardID::normal(cCard* card)
 
     if (action & 4) {
         unit = IdSys.unitPtr(1, (ID_CLASS)ID_CARD_BACK);
-        unit->field_0xb2 &= 0xF0;
+        unit->stop_flag &= 0xF0;
         IdSys.setTime(unit, 0);
         state = 5;
         listSe(0x2D);
@@ -3261,7 +3261,7 @@ void CardID::normal(cCard* card)
         up_down(card);
     } else {
         unit = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
-        unit->field_0xb3 |= 2;
+        unit->anm_flag |= 2;
     }
 }
 
@@ -3291,12 +3291,12 @@ void CardID::up_down(cCard* card)
                 IdSys.setTime(IdSys.unitPtr(no[1], (ID_CLASS)ID_CARD_BACK), 0);
             }
             mark = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
-            mark->field_0xb3 |= 2;
+            mark->anm_flag |= 2;
             mark->field_0xa4 = 0;
         } else {
             from = ids.unitPtr(9, (ID_CLASS)ID_CARD_LIST);
             mark = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
-            mark->field_0xb3 &= ~2;
+            mark->anm_flag &= ~2;
             mark->field_0xa4 = 0;
         }
         copyPath(unit, from);
@@ -3304,12 +3304,12 @@ void CardID::up_down(cCard* card)
         step++;
         break;
     case 1:
-        if (ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST)->field_0xb9 & 1) {
+        if (ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST)->end_flag & 1) {
             ID_UNIT* unit = ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST);
             unit->field_0x198 = g_p_path_org;
             unit->field_0x1a0 = g_p_hrmt_org;
             unit->field_0x19c = g_p_spln_org;
-            unit->field_0xc0 = g_pos0_org;
+            unit->pos = g_pos0_org;
             FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
             IdSys.setTime(unit, 0);
             setAction(0);
@@ -3325,7 +3325,7 @@ void CardID::up_down(cCard* card)
         if (state == 3) {
             mark = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
             if (mark->field_0xa4 >= 5) {
-                mark->field_0xb3 |= 2;
+                mark->anm_flag |= 2;
                 mark->field_0xa4 = 0;
             }
         }
@@ -3340,8 +3340,8 @@ void CardID::save(cCard* card)
     s8 num = curve->num;
 
     if (card->getStep() == CARD_ERROR) {
-        unit->field_0xb2 |= 0xF;
-    } else if (unit->field_0xb9 & 1) {
+        unit->stop_flag |= 0xF;
+    } else if (unit->end_flag & 1) {
         setAction(0);
     } else {
         for (int i = 0; i < num; i++) {
@@ -3390,11 +3390,11 @@ static void setWindow(u32 no, int on)
     }
     switch (on) {
     case 1:
-        unit->field_0x00 |= 8;
-        unit->field_0xb2 &= 0xF0;
+        unit->be_flag |= 8;
+        unit->stop_flag &= 0xF0;
         break;
     case 0:
-        unit->field_0xb2 |= 0xF;
+        unit->stop_flag |= 0xF;
         break;
     }
 }

@@ -97,7 +97,7 @@ pieceData* searchItemPieceData(u16 id, ITEM_PIECE_INFO* info)
 
 ITEM_PIECE_MODEL* searchItemModelData(u16 id, ITEM_PIECE_INFO* info)
 {
-    if (pG->field_0x7eea == 0 && pG->field_0x7eeb == 4) {
+    if (pG->pl_type == 0 && pG->pl_costume == 4) {
         if (id == 0x34) {
             id = 0x53;
         }
@@ -680,7 +680,7 @@ bool pzlPlayer::init(u32 size)
 {
     int chara;
 
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         chara = 1;
     } else {
         chara = 0;

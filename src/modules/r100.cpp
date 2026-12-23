@@ -321,7 +321,7 @@ void R100Main()
                 MotionSetCore(pWork->police1, &pWork->police1->motion, (void*)DataAdr(pG->room_data, 42), NULL, 10, 5, 0);
             }
         } else if (STA_CK(STATUS_FLAG_40) && (Key.trg & 0x80) && pWork->police0 && pWork->police1) {
-            if (Flg_ck(pG->field_0x1d0, 1)) {
+            if (Flg_ck(pG->sce_at_flag, 1)) {
                 MotionSetCore(pWork->police0, &pWork->police0->motion, (void*)DataAdr(pG->room_data, 51), NULL, 10, 5, 0);
                 pWork->talk_snd = SndCall(6, 6, &pWork->police0->pos, 0, 0, NULL);
                 cMes.MesSet(0x34, 100, mesBottom() - 8, 0x52, 0, 0, 4);
@@ -337,7 +337,7 @@ void R100Main()
 
 static void setEnemies()
 {
-    if (pG->field_0x7ec5 >= 4) {
+    if (pG->level >= 4) {
         pWork->em[0] = EmSetFromList2(3, 1);
     }
     pWork->em[1] = EmSetFromList2(4, 1);
@@ -436,7 +436,7 @@ static void doorTask()
             close = 1;
         }
         if (close == 1) {
-            if (Flg_ck(pG->field_0x1d0, 0)) {
+            if (Flg_ck(pG->sce_at_flag, 0)) {
                 SndCall(6, 0x28, &door->pos, 0, 0, NULL);
             }
             break;
@@ -445,7 +445,7 @@ static void doorTask()
             cEm* em0 = pWork->em[0];
             cEm* em1 = pWork->em[1];
             cEm* em2 = pWork->em[2];
-            if (pG->field_0x7ec5 >= 4 && em0 != errEm) {
+            if (pG->level >= 4 && em0 != errEm) {
                 if (((cEm10*)em0)->ckFindPL() == 1) {
                     close = 1;
                 }
@@ -498,9 +498,9 @@ static void windowTask()
     window0->SetEnableFence(true, (cEmWindow::EnableFenceFlag)0);
     window1->SetEnableFence(true, (cEmWindow::EnableFenceFlag)0);
     while (!RSF_CK(pG->room_no, 4)) {
-        if (!Flg_ck(pG->field_0x1d0, 0)) {
+        if (!Flg_ck(pG->sce_at_flag, 0)) {
             RSF_ON(pG->room_no, 4);
-            if (pG->field_0x7ec5 >= 4 && pWork->em[0] != errEm) {
+            if (pG->level >= 4 && pWork->em[0] != errEm) {
                 pWork->em[0]->em_flag |= 0x80;
             }
             if (pWork->em[1] != errEm) {
@@ -541,7 +541,7 @@ static void musicTask()
     int time = (u8)(Rnd() % 45) + 60;
 
     while (!RSF_CK(pG->room_no, 3)) {
-        if (Flg_ck(pG->field_0x1d0, 0)) {
+        if (Flg_ck(pG->sce_at_flag, 0)) {
             time--;
             if (time <= 0) {
                 time = (u8)(Rnd() % 30) * 5 + 180;
@@ -567,7 +567,7 @@ static void musicTask()
             cEm* em5 = pWork->em[5];
             cEm* em6 = pWork->em[6];
             int find = 0;
-            if (pG->field_0x7ec5 >= 4 && em0 != errEm && ((cEm10*)em0)->ckFindPL() == 1 && em0->pl_dist < near_dist) {
+            if (pG->level >= 4 && em0 != errEm && ((cEm10*)em0)->ckFindPL() == 1 && em0->pl_dist < near_dist) {
                 find = 1;
             }
             if (em1 != errEm && ((cEm10*)em1)->ckFindPL() == 1 && em1->pl_dist < near_dist) {
@@ -675,7 +675,7 @@ static void manDeadTask(cEm* em)
     EvtMgr.EvtReadExec("event/evd/r100s20.evd", 0, 0);
     STA_OFF(STATUS_FLAG_73);
     SYS_ON(SYSTEM_FLAG_15);
-    if (pG->field_0x7ec5 >= 4 && pWork->em[0] != errEm) {
+    if (pG->level >= 4 && pWork->em[0] != errEm) {
         pWork->em[0]->setNoSuspend(0);
     }
     pWork->em[1]->setNoSuspend(0);

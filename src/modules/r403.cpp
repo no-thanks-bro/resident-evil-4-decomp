@@ -66,12 +66,12 @@ void R403Init()
         Vec ang = { 0.0f, 0.0f, 0.0f };
         pWork->rope = SetObjSmd(DataAdr(pG->room_data, 42), DataAdr(pG->room_data, 43), pos, ang, 0x10, true);
     }
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         pWork->rope->motionSet(DataAdr(pG->room_data, 45), 0, 0, 1, 0);
     } else {
         pWork->rope->motionSet(DataAdr(pG->room_data, 44), 0, 0, 1, 0);
     }
-    pWork->rope->motion.field_0xd8 = 0.0f;
+    pWork->rope->motion.seq_speed = 0.0f;
     pWork->rope->be_flag |= 0x1000;
     pWork->rope->setNoSuspend(0);
     SceAtDataSet_exec(0xB, (SCE_LEVEL)0x14, 0, (void*)slideRope, NULL, 1);
@@ -382,7 +382,7 @@ static void resetEnemy(u32 no)
     }
 
     EM_LIST* list;
-    if (Flg_ck(pG->field_0x1d0, 32)) {
+    if (Flg_ck(pG->sce_at_flag, 32)) {
         list = &pG->em_list[0x89];
     } else {
         list = &pG->em_list[0x8A];
@@ -402,8 +402,8 @@ static void resetEnemy(u32 no)
 
 void R403Main()
 {
-    if (Flg_ck(pG->field_0x1d0, 0) || Flg_ck(pG->field_0x1d0, 3) || Flg_ck(pG->field_0x1d0, 16) || Flg_ck(pG->field_0x1d0, 17) ||
-        Flg_ck(pG->field_0x1d0, 19) || Flg_ck(pG->field_0x1d0, 21)) {
+    if (Flg_ck(pG->sce_at_flag, 0) || Flg_ck(pG->sce_at_flag, 3) || Flg_ck(pG->sce_at_flag, 16) || Flg_ck(pG->sce_at_flag, 17) ||
+        Flg_ck(pG->sce_at_flag, 19) || Flg_ck(pG->sce_at_flag, 21)) {
         pWork->em_max = 7;
     } else {
         pWork->em_max = 8;
@@ -447,75 +447,75 @@ void R403Main()
                 }
             }
         } else {
-            if (Flg_ck(pG->field_0x1d0, 0)) {
+            if (Flg_ck(pG->sce_at_flag, 0)) {
                 setEnemies0();
             }
-            if (Flg_ck(pG->field_0x1d0, 1)) {
+            if (Flg_ck(pG->sce_at_flag, 1)) {
                 setEnemies1();
             }
-            if (Flg_ck(pG->field_0x1d0, 2)) {
+            if (Flg_ck(pG->sce_at_flag, 2)) {
                 setEnemies2();
             }
-            if (Flg_ck(pG->field_0x1d0, 3)) {
+            if (Flg_ck(pG->sce_at_flag, 3)) {
                 setEnemies3();
             }
-            if (Flg_ck(pG->field_0x1d0, 4)) {
+            if (Flg_ck(pG->sce_at_flag, 4)) {
                 setEnemies4();
             }
-            if (Flg_ck(pG->field_0x1d0, 5)) {
+            if (Flg_ck(pG->sce_at_flag, 5)) {
                 setEnemies5();
             }
-            if (Flg_ck(pG->field_0x1d0, 6)) {
+            if (Flg_ck(pG->sce_at_flag, 6)) {
                 setEnemies6();
             }
-            if (Flg_ck(pG->field_0x1d0, 7)) {
+            if (Flg_ck(pG->sce_at_flag, 7)) {
                 setEnemies7();
             }
-            if (Flg_ck(pG->field_0x1d0, 8)) {
+            if (Flg_ck(pG->sce_at_flag, 8)) {
                 setEnemies8();
             }
-            if (Flg_ck(pG->field_0x1d0, 9)) {
+            if (Flg_ck(pG->sce_at_flag, 9)) {
                 setEnemies9();
             }
-            if (Flg_ck(pG->field_0x1d0, 10)) {
+            if (Flg_ck(pG->sce_at_flag, 10)) {
                 setEnemies10();
             }
-            if (Flg_ck(pG->field_0x1d0, 11)) {
+            if (Flg_ck(pG->sce_at_flag, 11)) {
                 setEnemies11();
             }
-            if (Flg_ck(pG->field_0x1d0, 12)) {
+            if (Flg_ck(pG->sce_at_flag, 12)) {
                 setEnemies12();
             }
-            if (Flg_ck(pG->field_0x1d0, 13)) {
+            if (Flg_ck(pG->sce_at_flag, 13)) {
                 setEnemies13();
             }
-            if (Flg_ck(pG->field_0x1d0, 14)) {
+            if (Flg_ck(pG->sce_at_flag, 14)) {
                 setEnemies14();
             }
-            if (Flg_ck(pG->field_0x1d0, 15)) {
+            if (Flg_ck(pG->sce_at_flag, 15)) {
                 setEnemies15();
             }
-            if (Flg_ck(pG->field_0x1d0, 16)) {
+            if (Flg_ck(pG->sce_at_flag, 16)) {
                 setEnemies16();
             }
-            if (Flg_ck(pG->field_0x1d0, 17)) {
+            if (Flg_ck(pG->sce_at_flag, 17)) {
                 setEnemies17();
             }
-            if (Flg_ck(pG->field_0x1d0, 18)) {
+            if (Flg_ck(pG->sce_at_flag, 18)) {
                 setEnemies18();
             }
-            if (Flg_ck(pG->field_0x1d0, 19)) {
+            if (Flg_ck(pG->sce_at_flag, 19)) {
                 setEnemies19();
             }
-            if (Flg_ck(pG->field_0x1d0, 20)) {
+            if (Flg_ck(pG->sce_at_flag, 20)) {
                 setEnemies20();
             }
-            if (Flg_ck(pG->field_0x1d0, 21)) {
+            if (Flg_ck(pG->sce_at_flag, 21)) {
                 setEnemies21();
             }
         }
     }
-    if (Flg_ck(pG->field_0x1d0, 22)) {
+    if (Flg_ck(pG->sce_at_flag, 22)) {
         if (!RMF_CK(3)) {
             RMF_ON(3);
             SmdSetTrans(0x96, 0);
@@ -564,9 +564,9 @@ static void slideRope()
     pPL->dmg_info.set(0, 0x80);
     pl->be_flag &= ~0x10;
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         pPL->setPos(58241.0f, 16600.2f, -11855.78f);
         pPL->setAng(0.0f, -0.18653207f, 0.0f);
         pPL->cModel::motionSet(DataAdr(pG->room_data, 41), 0, 0, 0x201, 0);
@@ -577,7 +577,7 @@ static void slideRope()
         pPL->cModel::motionSet(DataAdr(pG->room_data, 40), 0, 0, 0x201, 0);
         pWork->rope->motionSet(DataAdr(pG->room_data, 44), 0, 0, 1, 0);
     }
-    pWork->rope->motion.field_0xd8 = 1.0f;
+    pWork->rope->motion.seq_speed = 1.0f;
     SndCall(6, 0x18, NULL, 0, 0, NULL);
     u32 frame_num = (u32)MotionGetMaxFrame(&pPL->motion);
     for (u32 i = 0; i < frame_num; i++) {
@@ -591,7 +591,7 @@ static void slideRope()
     }
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     pl->endAction(5);
     pPL->dmg_info.clear();
     pPL->atari_info.onSca();
@@ -607,7 +607,7 @@ static void setLadder(u32 no)
     cObjLadder* ladder;
     u32 das;
 
-    if (getRoomEtcLadder(no, &ladder, 1) && pG->field_0x7eea == 2 && EtcGetDasAddr(6, &das)) {
+    if (getRoomEtcLadder(no, &ladder, 1) && pG->pl_type == 2 && EtcGetDasAddr(6, &das)) {
         u32 motion[20];
 
         motion[0] = DataAdr(pG->room_data, 47);

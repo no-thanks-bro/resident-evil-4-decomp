@@ -159,7 +159,7 @@ void CameraQuasiFPS::calcDepressionRatio()
     cPlayer* pl = pPL;
 
     if (pl->isKamae()) {
-        depression = pl->field_0x958->getPitch();
+        depression = pl->wep->getPitch();
         turn = 0.0f;
         return;
     }
@@ -294,7 +294,7 @@ void CameraQuasiFPS::checkCameraType()
     if (SubCharGetStatus() & 0x20000000) {
         player_type = 1;
     } else {
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 1:
             player_type = 2;
             break;
@@ -321,7 +321,7 @@ void CameraQuasiFPS::checkCameraType()
         switch (PlGetWeaponNo()) {
         case 8:
         case 11:
-            switch (pG->field_0x7ee3) {
+            switch (pG->wep_type) {
             case 0:
             case 1:
                 offset_type = 1;
@@ -362,7 +362,7 @@ void CameraQuasiFPS::checkCameraType()
             offset_type = 5;
             break;
         case 11:
-            switch (pG->field_0x7ee3) {
+            switch (pG->wep_type) {
             case 0:
             case 1:
                 offset_type = 6;

@@ -203,15 +203,15 @@ static void capDisp(SUB_SCREEN* wk)
     for (int i = 0; i < CAP_NUM; i++) {
         unit = IdSub.unitPtr(i + 1, id_class);
         if (ItemMgr.search(cap_tbl[i])) {
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = cap_tbl[i] + 0x25;
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = cap_tbl[i] + 0x25;
         } else {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
     }
     unit = IdSub.unitPtr(0xFE, id_class);
-    unit->field_0xc0 = IdSub.unitPtr(cap->no + 1, id_class)->field_0xc0;
+    unit->pos = IdSub.unitPtr(cap->no + 1, id_class)->pos;
 }
 
 void CapSelect::init(SUB_SCREEN* wk) {}

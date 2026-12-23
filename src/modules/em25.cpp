@@ -654,7 +654,7 @@ static void Em25_R1_05(cEm25* em)
 
 static void Em25_R1_ck_06(cEm25* em)
 {
-    if ((em->motion.field_0xcc & 1) && Em25CatchCk(em)) {
+    if ((em->motion.seq_flag & 1) && Em25CatchCk(em)) {
         em->r_no[0] = 1;
         em->r_no[1] = 7;
         em->r_no[2] = 0;
@@ -730,8 +730,8 @@ static void Em25_R1_07(cEm25* em)
             em->r_no[3] = 0;
             break;
         }
-        if (em->motion.field_0xd4 > 20.0f - 0.3f && em->motion.field_0xd4 < 20.0f + 0.3f) {
-            if (pG->field_0x7eea == 2) {
+        if (em->motion.seq_frame > 20.0f - 0.3f && em->motion.seq_frame < 20.0f + 0.3f) {
+            if (pG->pl_type == 2) {
                 wk->se = SndCall(1, 0x39, &em->pos, em->id, 0, em);
             } else {
                 wk->se = SndCall(8, 0x13, &em->pos, em->id, 0, em);
@@ -749,7 +749,7 @@ static void Em25_R1_07(cEm25* em)
                     em->r_no[2]++;
                 } else {
                     SndStop(wk->se, 0);
-                    if (pG->field_0x7eea == 2) {
+                    if (pG->pl_type == 2) {
                         SndCall(1, 0x35, &em->pos, em->id, 0, em);
                     } else {
                         SndCall(8, 0x14, &em->pos, em->id, 0, em);
@@ -791,18 +791,18 @@ static void Em25PlCatch_00(cPlayer* pl)
     pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 52), NULL, 0, 1, 0);
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 47), NULL, 0, 1, 0);
         }
         PlSetFace(1);
         pl->atari_info.set(400.0f * 1.2f, 400.0f, 10);
-        pl->field_0x4d0 = 10;
+        pl->work0 = 10;
         pl->r_no[2]++;
     case 1:
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
             end = EmCatchMotionMove(pl, 0.3f, 0.2f);
         } else {
             end = MotionMove(pl, NULL);
@@ -813,7 +813,7 @@ static void Em25PlCatch_00(cPlayer* pl)
         }
         break;
     case 2:
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 53), NULL, 0, 1, 0);
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 48), NULL, 0, 1, 0);
@@ -969,7 +969,7 @@ static void Em25_R1_0A(cEm25* em)
             em->r_no[1] = 9;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-        } else if (em->motion.field_0xcc & 1) {
+        } else if (em->motion.seq_flag & 1) {
             Em25AtkHitCk(em, 1, 2);
         }
         break;
@@ -993,7 +993,7 @@ static void Em25_R1_0B(cEm25* em)
             em->r_no[1] = 9;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-        } else if (em->motion.field_0xd4 > 18.0f - 0.3f && em->motion.field_0xd4 < 18.0f + 0.3f) {
+        } else if (em->motion.seq_frame > 18.0f - 0.3f && em->motion.seq_frame < 18.0f + 0.3f) {
             Em25PoisonSet(em);
         }
         break;
@@ -1450,7 +1450,7 @@ void cEm25::setPoison()
 
 int cEm25::ckAtkEnd()
 {
-    return motion.field_0xbe;
+    return motion.end_state;
 }
 
 void cEm25::setDie()
@@ -1523,7 +1523,7 @@ static bool Em25AtkHitCk(cEm25* em, u32 atk_no, u32 parts_no)
                 SndCall(8, 0x21, &em->pos, em->id, 0, em);
             }
             QuakeExec(0, 0, 5, 22.0f, 2);
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         }
         if ((hit & 2) && pSUB) {
             wk->atk_hit = 1;
@@ -1557,7 +1557,7 @@ static bool Em25CatchCk(cEm25* em)
     if (em->hp <= 0) {
         return false;
     }
-    if (!(em->motion.field_0xcc & 1)) {
+    if (!(em->motion.seq_flag & 1)) {
         return false;
     }
     if (!(wk->flag & 1)) {
@@ -1627,7 +1627,7 @@ static bool Em25CatchCk(cEm25* em)
     }
     pPL->dmg_info.set(0, 2);
     em->dmg_info.set(0, 2);
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
     return true;
 }
 
@@ -1687,7 +1687,7 @@ static int Em25GetDamage(cEm25* em)
     u32 near = 0;
     int damage;
 
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     damage = 100;
@@ -1766,7 +1766,7 @@ static void Em25BloodSet(cEm25* em)
 {
     u32 near = 0;
 
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     switch (em->dmg_info.kind) {
@@ -1855,14 +1855,14 @@ static void Em25PlHeadBreak()
     speed.z = -25.0f;
     PSMTXMultVec(parts->mat, &pos, &pos);
     PSMTXMultVecSR(pPL->mat, &speed, &speed);
-    if (pG->field_0x7eea == 2) {
-        model = DataAdr(pG->field_0x58, 13);
-    } else if (pG->field_0x7eed == 2 && pG->field_0x7eea == 0) {
-        model = DataAdr(pG->field_0x58, 137);
+    if (pG->pl_type == 2) {
+        model = DataAdr(pG->pl_data, 13);
+    } else if (pG->sub_costume == 2 && pG->pl_type == 0) {
+        model = DataAdr(pG->pl_data, 137);
     } else {
-        model = DataAdr(pG->field_0x58, 7);
+        model = DataAdr(pG->pl_data, 7);
     }
-    obj = SetObj01(DataAdr(pG->field_0x58, 12), model, &pos, &pPL->ang, &speed, 10.0f, 150.0f, 1000, 0x11);
+    obj = SetObj01(DataAdr(pG->pl_data, 12), model, &pos, &pPL->ang, &speed, 10.0f, 150.0f, 1000, 0x11);
     if (obj) {
         obj->light_info.flag = 1;
         Obj01SetEst(obj, 0xFFFFFFFF, 0xFFFFFFFF, 4, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);

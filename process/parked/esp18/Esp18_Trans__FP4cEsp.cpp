@@ -39,7 +39,7 @@ void Esp18_Trans(cEsp* esp)
     if (esp->parts_no >= 0xF8 && esp->parts_no < 0xFE) {
         PSMTXRotRad(esp->mat, 'z', esp->ang.z);
         TransMatrix(esp->mat, esp->pos);
-        esp->field_0x13 = 2;
+        esp->pos_type = 2;
     } else {
         CameraCurrentProjection();
         if (!(esp->flag & 1)) {
@@ -56,7 +56,7 @@ void Esp18_Trans(cEsp* esp)
             esp->mat[3][0] = view.x;
             esp->mat[3][1] = view.y;
             esp->mat[3][2] = view.z;
-            esp->field_0x13 = 0;
+            esp->pos_type = 0;
         } else {
             Mtx m;
 
@@ -64,7 +64,7 @@ void Esp18_Trans(cEsp* esp)
             TransMatrix(esp->mat, esp->pos);
             PSMTXConcat(pG->camera.view, esp->parent->mat, m);
             PSMTXConcat(m, esp->mat, esp->mat);
-            esp->field_0x13 = 1;
+            esp->pos_type = 1;
         }
     }
 
@@ -125,7 +125,7 @@ void Esp18_Trans(cEsp* esp)
         pt[3].y = y - h;
         pt[0].z = pt[1].z = pt[2].z = pt[3].z = z;
         pt[0].w = pt[1].w = pt[2].w = pt[3].w = 1.0f;
-        if (esp->field_0x13 == 2) {
+        if (esp->pos_type == 2) {
             u32 scr = esp->flag2 & 0x100;
             EspCalcVertexScr(vtx, pt, &esp->mat, 4, scr == 0);
         } else {

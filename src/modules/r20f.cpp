@@ -255,15 +255,15 @@ static void enemyTask()
     setPatrol();
     for (;;) {
         if (RSF_CK(pG->room_no, 1)) {
-            if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->field_0x1d0, 1)) {
+            if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->sce_at_flag, 1)) {
                 RSF_ON(pG->room_no, 2);
                 setEm1();
             }
-            if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->field_0x1d0, 0)) {
+            if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->sce_at_flag, 0)) {
                 RSF_ON(pG->room_no, 3);
                 setEm2();
             }
-            if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->field_0x1d0, 0)) {
+            if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->sce_at_flag, 0)) {
                 int dead = 0;
                 if (!pWork->em[2].isActive()) {
                     dead++;

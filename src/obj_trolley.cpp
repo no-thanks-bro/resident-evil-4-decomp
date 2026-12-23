@@ -171,13 +171,13 @@ static void Trolley_Run(cObjTrolley* obj)
                 break;
             }
         }
-        if (obj->motion.field_0xd4 > 2250.0f) {
+        if (obj->motion.seq_frame > 2250.0f) {
             STA_ON(STATUS_FLAG_44);
         }
-        if (obj->motion.field_0xd4 > 2300.0f) {
+        if (obj->motion.seq_frame > 2300.0f) {
             EstSet(obj, -1, NULL, NULL, 1, 0x13, 0, 0, obj, NULL);
         }
-        if (obj->motion.field_0xd4 > 2865.0f) {
+        if (obj->motion.seq_frame > 2865.0f) {
             if (obj->r_no[3]) {
                 ActBtn.set((ACTION_TYPE)0x1A, (SCE_PRIORITY)0xB, (void*)Trolley_JumpAct, obj, 1,
                            (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
@@ -337,13 +337,13 @@ static void Trolley_PlJump(cPlayer* pl)
             pl->r_no[2]++;
             break;
         }
-        if (pl->motion.field_0xd4 > 15.7f && pl->motion.field_0xd4 < 16.3f) {
+        if (pl->motion.seq_frame > 15.7f && pl->motion.seq_frame < 16.3f) {
             SndCall(1, 0x10, &parts->world, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 23.7f && pl->motion.field_0xd4 < 24.3f) {
+        if (pl->motion.seq_frame > 23.7f && pl->motion.seq_frame < 24.3f) {
             SndCall(1, 0x34, &parts->world, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 29.7f && pl->motion.field_0xd4 < 30.3f) {
+        if (pl->motion.seq_frame > 29.7f && pl->motion.seq_frame < 30.3f) {
             SndCall(1, 0x4F, &parts->world, 0, 0, pl);
         }
         break;
@@ -354,25 +354,25 @@ static void Trolley_PlJump(cPlayer* pl)
         pl->ang.y = 0.0f;
         MotionSetCore(pl, &pl->motion, wk->motion[6], NULL, 0, 0x201, 0);
         PlGachaInit();
-        pl->field_0x4d0 = 90;
-        pl->field_0x4d4 = 10;
+        pl->work0 = 90;
+        pl->work1 = 10;
         if (pG->rank < 3) {
-            pl->field_0x4d4 = 5;
+            pl->work1 = 5;
         }
         if (pG->rank >= 8) {
-            pl->field_0x4d4 = 15;
+            pl->work1 = 15;
         }
         pl->r_no[2]++;
     case 3:
         ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2,
                    ACTION_FUNC_TYPE_CALL, NULL);
-        if (Key.trg & 0x80000000 && pl->field_0x4d4) {
-            pl->field_0x4d4--;
+        if (Key.trg & 0x80000000 && pl->work1) {
+            pl->work1--;
         }
         MotionMove(pl, NULL);
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
-        } else if (pl->field_0x4d4) {
+        if (pl->work0) {
+            pl->work0--;
+        } else if (pl->work1) {
             pl->r_no[2] = 6;
         } else {
             pl->r_no[2] = 4;
@@ -394,10 +394,10 @@ static void Trolley_PlJump(cPlayer* pl)
             pl->atari_info.on();
             EndPlDamage();
         } else {
-            if (pl->motion.field_0xd4 == 140.0f) {
+            if (pl->motion.seq_frame == 140.0f) {
                 FootSeCall(1, &pl->pos, 0, 0);
             }
-            if (pl->motion.field_0xd4 == 173.0f) {
+            if (pl->motion.seq_frame == 173.0f) {
                 FootSeCall(0, &pl->pos, 0, 0);
             }
         }

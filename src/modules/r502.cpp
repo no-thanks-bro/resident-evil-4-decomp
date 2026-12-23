@@ -234,7 +234,7 @@ static void targetTask()
 {
     Vec pos = { 36794.0f, 24251.0f, -23146.0f };
     Vec ang = { 0.0f, -1.1920075f, 0.0f };
-    cEmHit* hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, &ang, 1);
+    cEmHit* hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, &ang, 1);
 
     YarareInitCube(hit, 0.0f, 0.0f, 500.0f, 1000.0f, 3000.0f, 1000.0f, 0, 1);
     for (;;) {
@@ -289,7 +289,7 @@ static void gateEnd(int down)
         Vec ang = SmdGetObjPtr(200)->ang;
         ang.y += 1.5707964f;
         ang.y = LIMIT_ANGLE(ang.y);
-        pWork->gate_hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(200)->pos, &ang, 1);
+        pWork->gate_hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(200)->pos, &ang, 1);
         if (pWork->gate_hit) {
             pWork->gate_hit->atari_info.init(0.0f, 0.0f, 0.0f, 300.0f, 1500.0f, 1500.0f, 1500.0f, 0, 2, 0);
             pWork->gate_hit->atari_info.setPriority((cAtariInfo::PRIORITY)3);
@@ -818,7 +818,7 @@ static void foundTask()
         }
         if (pWork->em[20].ckFindPL()) {
             if (found == 0) {
-                if (!Flg_ck(pG->field_0x1d0, 0)) {
+                if (!Flg_ck(pG->sce_at_flag, 0)) {
                     found = 1;
                     RSF_ON(pG->room_no, FLAG_FOUND);
                 } else {

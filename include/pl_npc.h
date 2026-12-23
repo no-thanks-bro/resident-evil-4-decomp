@@ -15,25 +15,25 @@ struct tagVec;
 
 class cSubChar : public cEm {
 public:
-    cSubChar* field_0x4d0;           /* 0x4D0 */
+    cSubChar* self;                  /* 0x4D0 */
     s32 field_0x4d4;                 /* 0x4D4 */
     u8 field_0x4d8[0x8];             /* 0x4D8 */
     Vec neck_ang;                    /* 0x4E0 */
     Vec field_0x4f0;                 /* 0x4F0 */
-    u16 field_0x500;                 /* 0x500 */
-    u16 field_0x502;                 /* 0x502 */
+    u16 flag;                        /* 0x500 */
+    u16 state_flag;                  /* 0x502 */
     u8 field_0x504;                  /* 0x504 */
     u8 field_0x505;                  /* 0x505 */
     u16 field_0x506;                 /* 0x506 */
-    u8 field_0x508;                  /* 0x508 */
-    u8 field_0x509;                  /* 0x509 */
+    u8 mot_frame;                    /* 0x508: where the next motion begins */
+    u8 mot_hokan;                    /* 0x509: how many frames the last pose goes over into it */
     u8 field_0x50a;                  /* 0x50A */
     u8 field_0x50b[0x1];             /* 0x50B */
-    float field_0x50c;               /* 0x50C */
-    float field_0x510;               /* 0x510 */
-    float field_0x514;               /* 0x514 */
+    float mot_blend;                 /* 0x50C: how far a motion is mixed in, on the boat */
+    float next_ang;                  /* 0x510: to next_pos, from where he looks */
+    float next_dist;                 /* 0x514 */
     u8 field_0x518[0x8];             /* 0x518 */
-    Vec field_0x520;                 /* 0x520 */
+    Vec next_pos;                    /* 0x520: the place he goes to next */
     float field_0x530;               /* 0x530 ? */
     u8 field_0x534[0xc];             /* 0x534 */
     Vec field_0x540;                 /* 0x540 */
@@ -46,31 +46,31 @@ public:
     cModelInfo* field_0x670;         /* 0x670 ? */
     cModelInfo* field_0x674;         /* 0x674 ? */
     float field_0x678;               /* 0x678 */
-    s32 field_0x67c;                 /* 0x67C */
-    s32 field_0x680;                 /* 0x680 */
-    s32 field_0x684;                 /* 0x684 */
-    s32 field_0x688;                 /* 0x688 */
+    s32 work0;                       /* 0x67C: 0x67C to 0x688: for the action he is at */
+    s32 work1;                       /* 0x680 */
+    s32 work2;                       /* 0x684 */
+    s32 work3;                       /* 0x688 */
     s32 field_0x68c;                 /* 0x68C ? */
-    Vec field_0x690;                 /* 0x690 */
+    Vec hide_pos;                    /* 0x690 */
     u8 field_0x6a0;                  /* 0x6A0 */
     u8 field_0x6a1[0x3];             /* 0x6A1 */
     EMI_POINT* field_0x6a4;          /* 0x6A4: the point of the other way that he goes to */
     u8 field_0x6a8[0x8];             /* 0x6A8 */
     Vec field_0x6b0;                 /* 0x6B0 */
     float field_0x6c0;               /* 0x6C0 */
-    void (*field_0x6c4)(cSubChar*);  /* 0x6C4: moves him, set by SetSubAux and SetSubBulldozer */
+    void (*aux_func)(cSubChar*);  /* 0x6C4: moves him, set by SetSubAux and SetSubBulldozer */
     void (*field_0x6c8)(cSubChar*);  /* 0x6C8 */
     u8 field_0x6cc;                  /* 0x6CC ? */
     u8 field_0x6cd[0x3];             /* 0x6CD */
-    Vec field_0x6d0;                 /* 0x6D0: where he is sent to */
-    float field_0x6e0;               /* 0x6E0 */
+    Vec go_pos;                      /* 0x6D0: where he is sent to */
+    float go_ang;                    /* 0x6E0 */
     u8 field_0x6e4;                  /* 0x6E4 */
     u8 field_0x6e5;                  /* 0x6E5 ? */
     u8 field_0x6e6[0x2];             /* 0x6E6 */
     s32 field_0x6e8;                 /* 0x6E8 */
     s32 field_0x6ec;                 /* 0x6EC */
     cMotBase field_0x6f0;            /* 0x6F0 */
-    s32 field_0x750;                 /* 0x750 */
+    s32 snd_id;                      /* 0x750 */
     float field_0x754;               /* 0x754 */
     u8 field_0x758[0x8];             /* 0x758 */
     YARARE_INFO field_0x760;         /* 0x760 */
@@ -103,9 +103,9 @@ public:
     virtual void moveCloth() {}
     virtual void setEmFunc(void (*)());
 
-    void onFlag(u16 bit) { field_0x500 |= bit; }
-    void offFlag(u16 bit) { field_0x500 &= ~bit; }
-    bool ckFlag(u32 bit) { return (field_0x500 & bit) != 0; }
+    void onFlag(u16 bit) { flag |= bit; }
+    void offFlag(u16 bit) { flag &= ~bit; }
+    bool ckFlag(u32 bit) { return (flag & bit) != 0; }
 
     int mot_ck();
     void init();
@@ -188,7 +188,7 @@ public:
     static const Vec atckPos2;       /* the same when the player holds a large weapon */
 };
 
-inline int ckState(cSubChar* sub, u32 bit) { return sub->field_0x502 & bit; }
+inline int ckState(cSubChar* sub, u32 bit) { return sub->state_flag & bit; }
 
 int SubCharGetStatus();
 int SubCharHideCheck();

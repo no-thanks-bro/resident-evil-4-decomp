@@ -398,10 +398,10 @@ static void Em30NeckMove(cEm30* em)
         wk->neck_ang *= 0.9f;
     }
     parts = em->getPartsPtr(3);
-    parts->field_0x114 |= 0x40000000;
-    parts->field_0x1b0.x = 0.0f;
-    parts->field_0x1b0.y = wk->neck_ang;
-    parts->field_0x1b0.z = 0.0f;
+    parts->flag |= 0x40000000;
+    parts->add_ang.x = 0.0f;
+    parts->add_ang.y = wk->neck_ang;
+    parts->add_ang.z = 0.0f;
 }
 
 /* One of the three parasites on its back, with the four parts that hang on it. */

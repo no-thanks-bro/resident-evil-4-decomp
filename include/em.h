@@ -140,7 +140,7 @@ extern void (*PlInitFunc)(cEm*);
 #define EmMotion(em, no) ((void*)DataAdr((em)->motion_data, no))
 
 /* How far a motion is, 0 to 255: the next one goes on from there. */
-#define MotionRate(mot) ((u8)((mot)->field_0xd4 * 255.0f / (mot)->field_0xdc))
+#define MotionRate(mot) ((u8)((mot)->seq_frame * 255.0f / (mot)->seq_max_frame))
 
 /* Square of the distance of two points, with and without the height. */
 #define SQ_DIST(a, b)                                                                                                  \

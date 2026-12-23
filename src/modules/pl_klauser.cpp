@@ -26,14 +26,14 @@ cPlKlauser::cPlKlauser()
     EspDataLoad(WepCommonData(26), 3, ESP_DATALOAD_FLG_0);
     setModel();
     weaponRelease();
-    weaponLoad(pG->field_0x7ee2, pG->field_0x7ee3);
+    weaponLoad(pG->wep_no, pG->wep_type);
     weaponInit();
     init1();
     setMotion();
     startUp();
     field_0x9b0 = 0;
     field_0x9c0.data = NULL;
-    field_0x9c0.field_0xd8 = 1.0f;
+    field_0x9c0.seq_speed = 1.0f;
     field_0xab0 = 0;
     field_0xab4 = 1;
     STA_OFF(STATUS_FLAG_68);
@@ -42,20 +42,20 @@ cPlKlauser::cPlKlauser()
 
 void cPlKlauser::setMotion()
 {
-    field_0x528[95] = WepCommonData(50);
-    field_0x528[96] = WepCommonData(51);
-    field_0x528[97] = WepCommonData(52);
-    field_0x528[98] = WepCommonData(53);
-    field_0x528[99] = WepCommonData(54);
-    field_0x528[100] = WepCommonData(55);
-    field_0x528[101] = WepCommonData(56);
-    field_0x528[102] = WepCommonData(57);
-    field_0x528[107] = WepCommonData(58);
-    field_0x528[108] = WepCommonData(59);
-    field_0x528[103] = WepCommonData(60);
-    field_0x528[104] = WepCommonData(61);
-    field_0x528[105] = WepCommonData(62);
-    field_0x528[106] = WepCommonData(63);
+    mot_tbl[95] = WepCommonData(50);
+    mot_tbl[96] = WepCommonData(51);
+    mot_tbl[97] = WepCommonData(52);
+    mot_tbl[98] = WepCommonData(53);
+    mot_tbl[99] = WepCommonData(54);
+    mot_tbl[100] = WepCommonData(55);
+    mot_tbl[101] = WepCommonData(56);
+    mot_tbl[102] = WepCommonData(57);
+    mot_tbl[107] = WepCommonData(58);
+    mot_tbl[108] = WepCommonData(59);
+    mot_tbl[103] = WepCommonData(60);
+    mot_tbl[104] = WepCommonData(61);
+    mot_tbl[105] = WepCommonData(62);
+    mot_tbl[106] = WepCommonData(63);
 }
 
 /* The arm glows again as soon as it can be used. */
@@ -136,7 +136,7 @@ void cPlKlauser::parasiteMove()
         field_0x9c0.hokan_count = 0;
         field_0xab0 = 11;
     case 11:
-        if (field_0x9c0.field_0xbe != 0) {
+        if (field_0x9c0.end_state != 0) {
             MotionSetCore(this, &field_0x9c0, (void*)WepCommonData(152), NULL, 0, 4, 0);
             field_0x9c0.hokan_count = 0;
             field_0xab0 = 12;
@@ -149,7 +149,7 @@ void cPlKlauser::parasiteMove()
         field_0x9c0.hokan_count = 0;
         field_0xab0 = 21;
     case 21:
-        if (field_0x9c0.field_0xbe != 0) {
+        if (field_0x9c0.end_state != 0) {
             field_0xab0 = 0;
         }
         break;
@@ -316,11 +316,11 @@ void cPlKlauser::setHead(u32 model, u32 tex)
 /* Shows or hides the weapon in his hand; some hang on the second model. */
 static void Klauser_dispWeapon(cPlayer* pl, bool disp)
 {
-    switch (pG->field_0x7ee2) {
+    switch (pG->wep_no) {
     case 13:
         break;
     default:
-        pl->field_0x958->field_0x34->setDisp(1, disp);
+        pl->wep->obj->setDisp(1, disp);
         break;
     case 19:
     case 22:
@@ -328,7 +328,7 @@ static void Klauser_dispWeapon(cPlayer* pl, bool disp)
     case 25:
     case 31:
     case 32:
-        pl->field_0x958->field_0x38->setDisp(1, disp);
+        pl->wep->obj2->setDisp(1, disp);
         break;
     }
 }
@@ -352,7 +352,7 @@ static void Klauser_transform(cPlayer* pl)
         EstSet(pl, 0xffffffff, NULL, NULL, 3, 10, 0, 0x3f, pl, NULL);
         SndCall(1, 81, &pl->pos, 0, 0, NULL);
         SndCall(1, 82, &pl->pos, 0, 0, NULL);
-        pl->field_0x958->field_0x34->interrupt();
+        pl->wep->obj->interrupt();
         Klauser_dispWeapon(pl, false);
         if (IsValidAdr(pl->body->knife)) {
             pl->body->knife->be_flag &= ~8;
@@ -390,7 +390,7 @@ static void Klauser_transform(cPlayer* pl)
         SndCall(1, 83, &pl->pos, 0, 0, NULL);
         pl->r_no[2] = 21;
     case 21:
-        if (pl->motion.field_0xd4 <= 15.0f) {
+        if (pl->motion.seq_frame <= 15.0f) {
             PlWepHitCheck2(NULL, &pl->pos, &pl->pos, 45, 0, 3000.0f);
         }
         if (MotionCheckCrossFrame(&pl->motion, 30.0f)) {

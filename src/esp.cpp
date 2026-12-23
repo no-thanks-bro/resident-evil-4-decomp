@@ -24,7 +24,7 @@ void EspFuncTblSet(u8 id, cEsp* (*create)(), void (*trans)(cEsp*))
     EspTransTbl[id] = trans;
 }
 
-static inline bool isStopped(const cEffectCore& core) { return (core.field_0x00 & 1) == 0; }
+static inline bool isStopped(const cEffectCore& core) { return (core.flag & 1) == 0; }
 static inline bool isOff(const cModel* model, u32 flag) { return (model->be_flag & flag) == 0; }
 
 /* Is it in use, and not stopped by an event? */

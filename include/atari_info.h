@@ -9,17 +9,17 @@ struct tagVec;
 
 class cAtariInfo {
 public:
-    Vec field_0x00;                  /* 0x00 */
-    float field_0x10;                /* 0x10 */
-    float field_0x14;                /* 0x14 */
-    float field_0x18;                /* 0x18 */
-    s16 field_0x1c;                  /* 0x1C */
+    Vec ofs;                         /* 0x00: from the part */
+    float r;                         /* 0x10: a box: half the width */
+    float d;                         /* 0x14: a box: half the depth */
+    float h;                         /* 0x18 */
+    s16 parts_no;                    /* 0x1C: number + 1 of its part, 0 = the model */
     u16 flag;                        /* 0x1E */
-    float field_0x20;                /* 0x20 */
-    float field_0x24;                /* 0x24 */
-    u16 field_0x28;                  /* 0x28 */
+    float aim_r;                     /* 0x20: the size that set() asks for */
+    float aim_d;                     /* 0x24 */
+    u16 aim_time;                    /* 0x28: frames until it is reached */
     u16 field_0x2a;                  /* 0x2A */
-    cModel* field_0x2c;              /* 0x2C */
+    cModel* sub_model;               /* 0x2C: it is pushed along */
     float field_0x30;                /* 0x30 */
     u8 field_0x34[0xc];              /* 0x34 */
     Vec pos;                         /* 0x40: where it is in the world */
@@ -34,7 +34,7 @@ public:
     void init0(float, float, float, float, float, float, float, short, u16, u16);
     void init(float, float, float, float, float, float, float, short, u16, u16);
     /* For things that stand still */
-    void init(float x, float y, float z, float r, float h, float f, float g) { init(x, y, z, r, h, f, g, 0, 2, 0); }
+    void init(float x, float y, float z, float r, float d, float f, float h) { init(x, y, z, r, d, f, h, 0, 2, 0); }
     void set(float, float, int);
     void getSpeedVector(cModel*, tagVec*, tagVec*);
     void move();

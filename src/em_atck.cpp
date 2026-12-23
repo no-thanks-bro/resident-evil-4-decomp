@@ -57,35 +57,35 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
     if ((u32)yarare < 0x100000 || (u32)yarare > 0x7FFFFFF) {
         return 0;
     }
-    if (yarare->field_0x2c & 0x4000) {
-        *pos = yarare->field_0x10;
+    if (yarare->flag & 0x4000) {
+        *pos = yarare->hit_pos;
         ang->x = 0.0f;
         ang->y = GetXZAngle((Vec*)pos, &em->dmg_info.pos);
         ang->z = 0.0f;
         return 1;
     }
-    if (yarare->field_0x2c & 6) {
-        axis = (yarare->field_0x2c & 2) ? 0 : 2;
+    if (yarare->flag & 6) {
+        axis = (yarare->flag & 2) ? 0 : 2;
     } else {
         axis = 1;
     }
-    if (yarare->field_0x2e) {
-        parts = em->getPartsPtr(yarare->field_0x2e - 1);
+    if (yarare->parts_no) {
+        parts = em->getPartsPtr(yarare->parts_no - 1);
     } else {
         parts = em;
     }
-    base = yarare->field_0x00;
-    top = yarare->field_0x00;
+    base = yarare->pos;
+    top = yarare->pos;
     switch (axis) {
     case 0:
-        top.x += yarare->field_0x24;
+        top.x += yarare->h;
         break;
     default:
     case 1:
-        top.y += yarare->field_0x24;
+        top.y += yarare->h;
         break;
     case 2:
-        top.z += yarare->field_0x24;
+        top.z += yarare->h;
         break;
     }
     PSMTXMultVec(parts->mat, &top, &top);
@@ -94,7 +94,7 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
     PSVECScale(&center, &center, 0.5f);
     v.x = 0.0f;
     v.y = 0.0f;
-    v.z = yarare->field_0x20;
+    v.z = yarare->r;
     PSMTXMultVecSR(parts->mat, &v, &v);
     float r = PSVECMag(&v);
     PSMTXCopy(parts->mat, mat);
@@ -117,8 +117,8 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
         if (local.x < 0.0f) {
             d.x = 0.0f;
         }
-        if (local.x > yarare->field_0x24) {
-            d.x = yarare->field_0x24;
+        if (local.x > yarare->h) {
+            d.x = yarare->h;
         }
         PSMTXMultVec(mat, &d, (Vec*)pos);
         break;
@@ -136,8 +136,8 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
         if (local.y < 0.0f) {
             d.y = 0.0f;
         }
-        if (local.y > yarare->field_0x24) {
-            d.y = yarare->field_0x24;
+        if (local.y > yarare->h) {
+            d.y = yarare->h;
         }
         PSMTXMultVec(mat, &d, (Vec*)pos);
         break;
@@ -154,8 +154,8 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
         if (local.z < 0.0f) {
             d.z = 0.0f;
         }
-        if (local.z > yarare->field_0x24) {
-            d.z = yarare->field_0x24;
+        if (local.z > yarare->h) {
+            d.z = yarare->h;
         }
         PSMTXMultVec(mat, &d, (Vec*)pos);
         break;
@@ -263,15 +263,15 @@ void EmPlBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
 
     center = parts->world;
     float y = from->y - center.y;
-    if (y > yarare->field_0x24 * 0.5f) {
-        y = yarare->field_0x24 * 0.5f;
+    if (y > yarare->h * 0.5f) {
+        y = yarare->h * 0.5f;
     }
-    if (y < -(yarare->field_0x24 * 0.7f)) {
-        y = -(yarare->field_0x24 * 0.7f);
+    if (y < -(yarare->h * 0.7f)) {
+        y = -(yarare->h * 0.7f);
     }
     v.x = 0.0f;
     v.y = 0.0f;
-    v.z = yarare->field_0x20;
+    v.z = yarare->r;
     PSMTXMultVecSR(parts->mat, &v, &v);
     float r = PSVECMag(&v);
     ang.x = 0.0f;
@@ -326,14 +326,14 @@ void EmSubBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     if (pSUB == NULL) {
         return;
     }
-    if (pG->field_0x7eed == 2) {
+    if (pG->sub_costume == 2) {
         return;
     }
     YARARE_INFO* yarare = &pSUB->yarare;
     cParts* parts = pSUB->getPartsPtr(0);
-    PSMTXMultVec(parts->mat, &yarare->field_0x00, &center);
+    PSMTXMultVec(parts->mat, &yarare->pos, &center);
     float y = from->y - center.y;
-    float h = yarare->field_0x24 * 0.7f;
+    float h = yarare->h * 0.7f;
     if (y > h) {
         y = h;
     }
@@ -347,7 +347,7 @@ void EmSubBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     TransMatrix(mat, center);
     pos.x = 0.0f;
     pos.y = y;
-    pos.z = yarare->field_0x20 * 0.5f;
+    pos.z = yarare->r * 0.5f;
     PSMTXMultVec(mat, &pos, &pos);
     if (file == 0xFF || no == 0xFF) {
         if (kind != 1) {
@@ -406,22 +406,22 @@ YARARE_INFO* yarareShotCk(cEm* em, tagVec* box, tagVec* from, u16 wep)
     float min = 1e16f;
     ret = NULL;
     for (; yarare; yarare = yarare->next) {
-        if (!(yarare->field_0x2c & 1) || (yarare->field_0x2c & 0x10 && HandgunCk(wep))) {
+        if (!(yarare->flag & 1) || (yarare->flag & 0x10 && HandgunCk(wep))) {
             continue;
         }
-        base = yarare->field_0x00;
-        top = yarare->field_0x00;
-        if (yarare->field_0x2c & 6) {
-            if (yarare->field_0x2c & 2) {
-                top.x += yarare->field_0x24;
+        base = yarare->pos;
+        top = yarare->pos;
+        if (yarare->flag & 6) {
+            if (yarare->flag & 2) {
+                top.x += yarare->h;
             } else {
-                top.z += yarare->field_0x24;
+                top.z += yarare->h;
             }
         } else {
-            top.y += yarare->field_0x24;
+            top.y += yarare->h;
         }
-        if (yarare->field_0x2e) {
-            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        if (yarare->parts_no) {
+            parts = em->getPartsPtr(yarare->parts_no - 1);
         } else {
             parts = em;
         }
@@ -431,7 +431,7 @@ YARARE_INFO* yarareShotCk(cEm* em, tagVec* box, tagVec* from, u16 wep)
         PSVECScale(&center, &center, 0.5f);
         v.x = 0.0f;
         v.y = 0.0f;
-        v.z = yarare->field_0x20;
+        v.z = yarare->r;
         PSMTXMultVecSR(parts->mat, &v, &v);
         if (!AtBoxCapsuleCk3(box, &top, &base, PSVECMag(&v))) {
             continue;
@@ -445,7 +445,7 @@ YARARE_INFO* yarareShotCk(cEm* em, tagVec* box, tagVec* from, u16 wep)
             continue;
         }
         PSVECSubtract(&center, (Vec*)from, &v);
-        yarare->field_0x30 = v.x * v.x + v.y * v.y + v.z * v.z;
+        yarare->dist2 = v.x * v.x + v.y * v.y + v.z * v.z;
         yarare->field_0x34 = dist;
         min = dist;
         ret = yarare;
@@ -466,28 +466,28 @@ YARARE_INFO* emLineAtCk(cEm* em, tagVec* from, tagVec* to, float max, u16 wep)
     YARARE_INFO* ret = NULL;
 
     for (YARARE_INFO* yarare = &em->yarare; yarare; yarare = yarare->next) {
-        if (!(yarare->field_0x2c & 1) || (yarare->field_0x2c & 0x10 && HandgunCk(wep))) {
+        if (!(yarare->flag & 1) || (yarare->flag & 0x10 && HandgunCk(wep))) {
             continue;
         }
-        if (yarare->field_0x2e) {
-            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        if (yarare->parts_no) {
+            parts = em->getPartsPtr(yarare->parts_no - 1);
         } else {
             parts = em;
         }
-        if (yarare->field_0x2c & 8) {
-            cross = emLineCubeCrossCk(from, to, parts->mat, &yarare->field_0x00, &hit, yarare->field_0x20,
-                                      yarare->field_0x24, yarare->field_0x28);
+        if (yarare->flag & 8) {
+            cross = emLineCubeCrossCk(from, to, parts->mat, &yarare->pos, &hit, yarare->r,
+                                      yarare->h, yarare->d);
         } else {
-            base = yarare->field_0x00;
-            top = yarare->field_0x00;
-            if (yarare->field_0x2c & 6) {
-                if (yarare->field_0x2c & 2) {
-                    top.x += yarare->field_0x24;
+            base = yarare->pos;
+            top = yarare->pos;
+            if (yarare->flag & 6) {
+                if (yarare->flag & 2) {
+                    top.x += yarare->h;
                 } else {
-                    top.z += yarare->field_0x24;
+                    top.z += yarare->h;
                 }
             } else {
-                top.y += yarare->field_0x24;
+                top.y += yarare->h;
             }
             PSMTXMultVec(parts->mat, &top, &top);
             PSMTXMultVec(parts->mat, &base, &base);
@@ -495,7 +495,7 @@ YARARE_INFO* emLineAtCk(cEm* em, tagVec* from, tagVec* to, float max, u16 wep)
             PSVECScale(&center, &center, 0.5f);
             v.x = 0.0f;
             v.y = 0.0f;
-            v.z = yarare->field_0x20;
+            v.z = yarare->r;
             PSMTXMultVecSR(parts->mat, &v, &v);
             cross = emLineCapsuleCrossCk(from, to, &top, &base, &hit, PSVECMag(&v));
         }
@@ -508,9 +508,9 @@ YARARE_INFO* emLineAtCk(cEm* em, tagVec* from, tagVec* to, float max, u16 wep)
             continue;
         }
         PSVECSubtract(&hit, (Vec*)from, &v);
-        yarare->field_0x30 = v.x * v.x + v.y * v.y + v.z * v.z;
+        yarare->dist2 = v.x * v.x + v.y * v.y + v.z * v.z;
         yarare->field_0x34 = dist;
-        yarare->field_0x10 = hit;
+        yarare->hit_pos = hit;
         max = dist;
         ret = yarare;
     }
@@ -530,28 +530,28 @@ YARARE_INFO* emLineAtCk2(cEm* em, tagVec* from, tagVec* to, float max, tagVec* p
     YARARE_INFO* ret = NULL;
 
     for (YARARE_INFO* yarare = &em->yarare; yarare; yarare = yarare->next) {
-        if (!(yarare->field_0x2c & 1) || (yarare->field_0x2c & 0x10 && HandgunCk(wep))) {
+        if (!(yarare->flag & 1) || (yarare->flag & 0x10 && HandgunCk(wep))) {
             continue;
         }
-        if (yarare->field_0x2e) {
-            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        if (yarare->parts_no) {
+            parts = em->getPartsPtr(yarare->parts_no - 1);
         } else {
             parts = em;
         }
-        if (yarare->field_0x2c & 8) {
-            cross = emLineCubeCrossCk(from, to, parts->mat, &yarare->field_0x00, &hit, yarare->field_0x20,
-                                      yarare->field_0x24, yarare->field_0x28);
+        if (yarare->flag & 8) {
+            cross = emLineCubeCrossCk(from, to, parts->mat, &yarare->pos, &hit, yarare->r,
+                                      yarare->h, yarare->d);
         } else {
-            base = yarare->field_0x00;
-            top = yarare->field_0x00;
-            if (yarare->field_0x2c & 6) {
-                if (yarare->field_0x2c & 2) {
-                    top.x += yarare->field_0x24;
+            base = yarare->pos;
+            top = yarare->pos;
+            if (yarare->flag & 6) {
+                if (yarare->flag & 2) {
+                    top.x += yarare->h;
                 } else {
-                    top.z += yarare->field_0x24;
+                    top.z += yarare->h;
                 }
             } else {
-                top.y += yarare->field_0x24;
+                top.y += yarare->h;
             }
             PSMTXMultVec(parts->mat, &top, &top);
             PSMTXMultVec(parts->mat, &base, &base);
@@ -559,7 +559,7 @@ YARARE_INFO* emLineAtCk2(cEm* em, tagVec* from, tagVec* to, float max, tagVec* p
             PSVECScale(&center, &center, 0.5f);
             v.x = 0.0f;
             v.y = 0.0f;
-            v.z = yarare->field_0x20;
+            v.z = yarare->r;
             PSMTXMultVecSR(parts->mat, &v, &v);
             cross = emLineCapsuleCrossCk(from, to, &top, &base, &hit, PSVECMag(&v));
         }
@@ -808,22 +808,22 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
     float max = -PI;
     ret = NULL;
     for (; yarare; yarare = yarare->next) {
-        if (!(yarare->field_0x2c & 1) || (yarare->field_0x2c & 0x10 && HandgunCk(wep))) {
+        if (!(yarare->flag & 1) || (yarare->flag & 0x10 && HandgunCk(wep))) {
             continue;
         }
-        base = yarare->field_0x00;
-        top = yarare->field_0x00;
-        if (yarare->field_0x2c & 6) {
-            if (yarare->field_0x2c & 2) {
-                top.x += yarare->field_0x24;
+        base = yarare->pos;
+        top = yarare->pos;
+        if (yarare->flag & 6) {
+            if (yarare->flag & 2) {
+                top.x += yarare->h;
             } else {
-                top.z += yarare->field_0x24;
+                top.z += yarare->h;
             }
         } else {
-            top.y += yarare->field_0x24;
+            top.y += yarare->h;
         }
-        if (yarare->field_0x2e) {
-            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        if (yarare->parts_no) {
+            parts = em->getPartsPtr(yarare->parts_no - 1);
         } else {
             parts = em;
         }
@@ -831,7 +831,7 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
         PSMTXMultVec(parts->mat, &base, &base);
         PSVECAdd(&top, &base, &center);
         PSVECScale(&center, &center, 0.5f);
-        if (yarare->field_0x2c & 8) {
+        if (yarare->flag & 8) {
             Vec box[8] = {
                 { -500.0f, -450.0f, 0.0f },
                 { 500.0f, -450.0f, 0.0f },
@@ -842,30 +842,30 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
                 { -3000.0f, 800.0f, 15000.0f },
                 { 3000.0f, 800.0f, 15000.0f },
             };
-            box[0].x = -yarare->field_0x20;
+            box[0].x = -yarare->r;
             box[0].y = 0.0f;
-            box[0].z = -yarare->field_0x28;
-            box[1].x = yarare->field_0x20;
+            box[0].z = -yarare->d;
+            box[1].x = yarare->r;
             box[1].y = 0.0f;
-            box[1].z = -yarare->field_0x28;
-            box[2].x = -yarare->field_0x20;
+            box[1].z = -yarare->d;
+            box[2].x = -yarare->r;
             box[2].y = 0.0f;
-            box[2].z = yarare->field_0x28;
-            box[3].x = yarare->field_0x20;
+            box[2].z = yarare->d;
+            box[3].x = yarare->r;
             box[3].y = 0.0f;
-            box[3].z = yarare->field_0x28;
-            box[4].x = -yarare->field_0x20;
-            box[4].y = yarare->field_0x24;
-            box[4].z = -yarare->field_0x28;
-            box[5].x = yarare->field_0x20;
-            box[5].y = yarare->field_0x24;
-            box[5].z = -yarare->field_0x28;
-            box[6].x = -yarare->field_0x20;
-            box[6].y = yarare->field_0x24;
-            box[6].z = yarare->field_0x28;
-            box[7].x = yarare->field_0x20;
-            box[7].y = yarare->field_0x24;
-            box[7].z = yarare->field_0x28;
+            box[3].z = yarare->d;
+            box[4].x = -yarare->r;
+            box[4].y = yarare->h;
+            box[4].z = -yarare->d;
+            box[5].x = yarare->r;
+            box[5].y = yarare->h;
+            box[5].z = -yarare->d;
+            box[6].x = -yarare->r;
+            box[6].y = yarare->h;
+            box[6].z = yarare->d;
+            box[7].x = yarare->r;
+            box[7].y = yarare->h;
+            box[7].z = yarare->d;
             PSMTXMultVec(parts->mat, &box[0], &box[0]);
             PSMTXMultVec(parts->mat, &box[1], &box[1]);
             PSMTXMultVec(parts->mat, &box[2], &box[2]);
@@ -880,17 +880,17 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
         } else {
             v.x = 0.0f;
             v.y = 0.0f;
-            v.z = yarare->field_0x20;
+            v.z = yarare->r;
             PSMTXMultVecSR(parts->mat, &v, &v);
             if (!AtSphereCapsuleCk(pos, r, &top, &base, PSVECMag(&v))) {
                 continue;
             }
         }
         PSVECSubtract(&center, (Vec*)pos, &v);
-        if (r != h && ABSF(v.y) > h + yarare->field_0x20) {
+        if (r != h && ABSF(v.y) > h + yarare->r) {
             continue;
         }
-        yarare->field_0x30 = v.x * v.x + v.y * v.y + v.z * v.z;
+        yarare->dist2 = v.x * v.x + v.y * v.y + v.z * v.z;
         if (dist > 0.0f) {
             NORMALIZE(v);
             float dot = PSVECDotProduct(&dir, &v);
@@ -898,16 +898,16 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
                 if (dot < 0.6f) {
                     continue;
                 }
-                if (yarare->field_0x30 >= min) {
+                if (yarare->dist2 >= min) {
                     continue;
                 }
             }
-            min = yarare->field_0x30;
+            min = yarare->dist2;
             max = dot;
             ret = yarare;
         } else {
             float d = SQ_DIST(pos, &center);
-            yarare->field_0x30 = d;
+            yarare->dist2 = d;
             if (d >= min) {
                 continue;
             }
@@ -948,7 +948,7 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
         if (yarare == NULL) {
             continue;
         }
-        yarare->field_0x2c &= ~0x4000;
+        yarare->flag &= ~0x4000;
         if (num < max) {
             list[num].yarare = yarare;
             list[num].em = em;
@@ -956,21 +956,21 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
             continue;
         }
         u32 far = 0;
-        float dist = list[0].yarare->field_0x30;
+        float dist = list[0].yarare->dist2;
         for (u32 j = 1; j < max; j++) {
             if (list[j].yarare->field_0x34 <= 250000.0f) {
                 if (list[far].yarare->field_0x34 > 250000.0f) {
                     continue;
                 }
-                if (list[j].yarare->field_0x30 < dist) {
+                if (list[j].yarare->dist2 < dist) {
                     continue;
                 }
-                dist = list[j].yarare->field_0x30;
+                dist = list[j].yarare->dist2;
             } else {
                 if (list[far].yarare->field_0x34 <= 250000.0f && list[j].yarare->field_0x34 < list[far].yarare->field_0x34) {
                     continue;
                 }
-                dist = list[j].yarare->field_0x30;
+                dist = list[j].yarare->dist2;
             }
             far = j;
         }
@@ -980,7 +980,7 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
             if (yarare->field_0x34 > 250000.0f) {
                 continue;
             }
-            if (yarare->field_0x30 > other->field_0x30) {
+            if (yarare->dist2 > other->dist2) {
                 continue;
             }
         } else {
@@ -1069,19 +1069,19 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         if (yarare == NULL) {
             continue;
         }
-        yarare->field_0x2c |= 0x4000;
-        if (first && yarare->field_0x30 > first->field_0x30) {
+        yarare->flag |= 0x4000;
+        if (first && yarare->dist2 > first->dist2) {
             continue;
         }
         first = yarare;
         first_em = em;
     }
     if (first) {
-        if (!(first->field_0x2c & 0x20)) {
+        if (!(first->flag & 0x20)) {
             normal->x = 0.0f;
             normal->y = 0.0f;
             normal->z = 0.0f;
-            dist = first->field_0x30;
+            dist = first->dist2;
         } else if (max < 20) {
             max++;
         }
@@ -1199,8 +1199,8 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         if (yarare == NULL) {
             continue;
         }
-        yarare->field_0x2c |= 0x4000;
-        if (yarare->field_0x2c & 0x20 && max < 20) {
+        yarare->flag |= 0x4000;
+        if (yarare->flag & 0x20 && max < 20) {
             max++;
         }
         if (num < (int)max) {
@@ -1210,20 +1210,20 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
             continue;
         }
         int far = 0;
-        float dist2 = yarare->field_0x30;
+        float dist2 = yarare->dist2;
         for (j = 1; j < (int)max; j++) {
-            if (list[j].yarare->field_0x30 >= list[far].yarare->field_0x30) {
+            if (list[j].yarare->dist2 >= list[far].yarare->dist2) {
                 far = j;
             }
         }
-        if (dist2 < list[far].yarare->field_0x30) {
+        if (dist2 < list[far].yarare->dist2) {
             list[far].yarare = yarare;
             list[far].em = em;
         }
     }
     for (i = 0; i < num - 1; i++) {
         for (j = i + 1; j < num; j++) {
-            if (list[i].yarare->field_0x30 > list[j].yarare->field_0x30) {
+            if (list[i].yarare->dist2 > list[j].yarare->dist2) {
                 yarare = list[i].yarare;
                 list[i].yarare = list[j].yarare;
                 em = list[i].em;
@@ -1390,38 +1390,38 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
         if (yarare == NULL) {
             continue;
         }
-        yarare->field_0x2c &= ~0x4000;
+        yarare->flag &= ~0x4000;
         u32 axis;
         cCoord* parts;
-        if (yarare->field_0x2c & 6) {
-            axis = (yarare->field_0x2c & 2) ? 0 : 2;
+        if (yarare->flag & 6) {
+            axis = (yarare->flag & 2) ? 0 : 2;
         } else {
             axis = 1;
         }
-        if (yarare->field_0x2e) {
-            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        if (yarare->parts_no) {
+            parts = em->getPartsPtr(yarare->parts_no - 1);
         } else {
             parts = em;
         }
-        base = yarare->field_0x00;
-        top = yarare->field_0x00;
+        base = yarare->pos;
+        top = yarare->pos;
         switch (axis) {
         case 0:
-            top.x += yarare->field_0x24;
+            top.x += yarare->h;
             break;
         default:
         case 1:
-            top.y += yarare->field_0x24;
+            top.y += yarare->h;
             break;
         case 2:
-            top.z += yarare->field_0x24;
+            top.z += yarare->h;
             break;
         }
         PSMTXMultVec(parts->mat, &top, &top);
         PSMTXMultVec(parts->mat, &base, &base);
         PSVECAdd(&top, &base, &center);
         PSVECScale(&center, &center, 0.5f);
-        if (!(yarare->field_0x2c & 0x80)) {
+        if (!(yarare->flag & 0x80)) {
             u32 attr = wep != 0x10 ? 0x400000 : 0;
             if (SQ_DIST(pos, &center) > (size * 0.3f) * (size * 0.3f) || em->id == 3 || em->id == 4 || em->id == 0x39) {
                 if (EatMgr.hitCheck(*pos, center, NULL, NULL, 0, attr)) {
@@ -1436,20 +1436,20 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
             continue;
         }
         int far = 0;
-        float dist2 = yarare->field_0x30;
+        float dist2 = yarare->dist2;
         for (j = 1; j < (int)max; j++) {
-            if (list[j].yarare->field_0x30 >= list[far].yarare->field_0x30) {
+            if (list[j].yarare->dist2 >= list[far].yarare->dist2) {
                 far = j;
             }
         }
-        if (dist2 < list[far].yarare->field_0x30) {
+        if (dist2 < list[far].yarare->dist2) {
             list[far].yarare = yarare;
             list[far].em = em;
         }
     }
     for (i = 0; i < num - 1; i++) {
         for (j = i + 1; j < num; j++) {
-            if (list[i].yarare->field_0x30 > list[j].yarare->field_0x30) {
+            if (list[i].yarare->dist2 > list[j].yarare->dist2) {
                 YARARE_INFO* yarare = list[i].yarare;
                 list[i].yarare = list[j].yarare;
                 em = list[i].em;
@@ -1482,9 +1482,9 @@ int PlBombHitCk(tagVec* pos, float r)
         return 0;
     }
     float max;
-    if (pG->field_0x7ee2 == 0x0D && pG->field_0x7ee3 == 2) {
+    if (pG->wep_no == 0x0D && pG->wep_type == 2) {
         max = 1500.0f;
-    } else if (pG->field_0x7ee2 == 0x30) {
+    } else if (pG->wep_no == 0x30) {
         max = 1500.0f;
     } else {
         max = 3000.0f;
@@ -1498,7 +1498,7 @@ int PlBombHitCk(tagVec* pos, float r)
     }
     LifeDownSet2(pPL, 1200, 0, pG->pl_life > 500);
     PlSetDamage(8, 0, 0);
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
     return 1;
 }
 
@@ -1590,7 +1590,7 @@ int GetWepTargetPos(tagVec* from, tagVec* to, u32 pl_only, u32 unused, cEm** tar
         if (target) {
             *target = em;
         }
-        ret = yarare->field_0x2c & 0x40 ? 3 : 2;
+        ret = yarare->flag & 0x40 ? 3 : 2;
     }
     return ret;
 }
@@ -1608,25 +1608,25 @@ YARARE_INFO* EmYarareContactCk(cEm* em, tagVec* pos, float r, tagVec* hit)
         return NULL;
     }
     for (YARARE_INFO* yarare = &em->yarare; yarare; yarare = yarare->next) {
-        if (!(yarare->field_0x2c & 1)) {
+        if (!(yarare->flag & 1)) {
             continue;
         }
-        if (yarare->field_0x2c & 8) {
+        if (yarare->flag & 8) {
             continue;
         }
-        base = yarare->field_0x00;
-        top = yarare->field_0x00;
-        if (yarare->field_0x2c & 6) {
-            if (yarare->field_0x2c & 2) {
-                top.x += yarare->field_0x24;
+        base = yarare->pos;
+        top = yarare->pos;
+        if (yarare->flag & 6) {
+            if (yarare->flag & 2) {
+                top.x += yarare->h;
             } else {
-                top.z += yarare->field_0x24;
+                top.z += yarare->h;
             }
         } else {
-            top.y += yarare->field_0x24;
+            top.y += yarare->h;
         }
-        if (yarare->field_0x2e) {
-            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        if (yarare->parts_no) {
+            parts = em->getPartsPtr(yarare->parts_no - 1);
         } else {
             parts = em;
         }
@@ -1634,7 +1634,7 @@ YARARE_INFO* EmYarareContactCk(cEm* em, tagVec* pos, float r, tagVec* hit)
         PSMTXMultVec(parts->mat, &top, &top);
         v.x = 0.0f;
         v.y = 0.0f;
-        v.z = yarare->field_0x20;
+        v.z = yarare->r;
         PSMTXMultVecSR(parts->mat, &v, &v);
         float size = PSVECMag(&v);
         if (SphereHitCk((Vec*)pos, &top, r, size)) {
@@ -1709,7 +1709,7 @@ int LifeDownSet2(cEm* em, int damage, int rnd, u32 flag)
         }
         dmg = damage * rate;
         damage = (int)dmg;
-        if (pG->field_0x7eea == 1 && pG->field_0x7eed == 2) {
+        if (pG->pl_type == 1 && pG->sub_costume == 2) {
             damage = 0;
         }
         if (damage > 100) {
@@ -1737,7 +1737,7 @@ int LifeDownSet2(cEm* em, int damage, int rnd, u32 flag)
                 pG->pl_life = 0;
             }
         }
-        if (pG->field_0x7eea == 1 && pG->field_0x7eed == 2) {
+        if (pG->pl_type == 1 && pG->sub_costume == 2) {
             pG->pl_life = pG->pl_life_max;
         }
         life = pG->pl_life;
@@ -1748,7 +1748,7 @@ int LifeDownSet2(cEm* em, int damage, int rnd, u32 flag)
         rate = pG->rank * 0.1f + 0.5f;
         dmg = damage * rate;
         damage = (int)dmg;
-        if (em->id == 3 && pG->field_0x7eed == 2) {
+        if (em->id == 3 && pG->sub_costume == 2) {
             damage = 0;
         }
         if (damage > 100) {
@@ -1770,7 +1770,7 @@ int LifeDownSet2(cEm* em, int damage, int rnd, u32 flag)
                 pG->sub_life = 0;
             }
         }
-        if (em->id == 3 && pG->field_0x7eed == 2) {
+        if (em->id == 3 && pG->sub_costume == 2) {
             pG->sub_life = pG->sub_life_max;
         }
         life = pG->sub_life;
@@ -1914,7 +1914,7 @@ int EmAtkHitCk(ATK_INFO* atk, tagVec* pos, tagVec* from, u32 pl_only)
     }
     YARARE_INFO* yarare = EmAtkHitSubCk2(atk, pos, from);
     if (yarare) {
-        pSUB->dmg_info.set(0, 10, 0x18, *from, yarare->field_0x30, yarare);
+        pSUB->dmg_info.set(0, 10, 0x18, *from, yarare->dist2, yarare);
         ret |= 2;
     }
     return ret;
@@ -1940,7 +1940,7 @@ int EmAtkHitCk2(ATK_INFO* atk, tagVec* pos, tagVec* from)
     if (yarare == NULL) {
         return 0;
     }
-    yarare->field_0x2c &= ~0x4000;
+    yarare->flag &= ~0x4000;
     pPL->dmg_info.yarare = yarare;
     if (SQ_DIST_XZ(pos, from) < 10000.0f) {
         PSVECSubtract(&pPL->pos, pos, &v);
@@ -2012,7 +2012,7 @@ YARARE_INFO* EmAtkLineHitCk(tagVec* from, tagVec* to, tagVec* hit, tagVec* norma
     if (yarare == NULL) {
         return NULL;
     }
-    yarare->field_0x2c |= 0x4000;
+    yarare->flag |= 0x4000;
     return yarare;
 }
 
@@ -2066,7 +2066,7 @@ YARARE_INFO* EmAtkLineHitCkSub(tagVec* from, tagVec* to, tagVec* hit, tagVec* no
     if (yarare == NULL) {
         return NULL;
     }
-    yarare->field_0x2c |= 0x4000;
+    yarare->flag |= 0x4000;
     return yarare;
 }
 
@@ -2107,7 +2107,7 @@ void EmAtkSetDamagePL(YARARE_INFO* yarare, ATK_INFO* atk, tagVec* pos, tagVec* f
 void EmAtkSetDamageSub(YARARE_INFO* yarare, ATK_INFO* atk, tagVec* pos, tagVec* from)
 {
     if (pSUB) {
-        pSUB->dmg_info.set(0, 10, 0x18, *pos, yarare->field_0x30, yarare);
+        pSUB->dmg_info.set(0, 10, 0x18, *pos, yarare->dist2, yarare);
     }
 }
 
@@ -2130,7 +2130,7 @@ YARARE_INFO* EmAtkHitSubCk2(ATK_INFO* atk, tagVec* pos, tagVec* from)
     if (yarare == NULL) {
         return NULL;
     }
-    yarare->field_0x2c &= ~0x4000;
+    yarare->flag &= ~0x4000;
     return yarare;
 }
 
@@ -2457,7 +2457,7 @@ int GetDropBulletR11C(u32& id, u32& num)
     u32 no_weapon;
     u32 level;
 
-    if (pG->field_0x7ec5 != 3) {
+    if (pG->level != 3) {
         bullet_max = 70;
         shell_max = 25;
     } else {
@@ -2470,7 +2470,7 @@ int GetDropBulletR11C(u32& id, u32& num)
         bullet_max = 999;
     }
     level = 0;
-    if (pG->field_0x7ec5 != 3) {
+    if (pG->level != 3) {
         if (pG->stage == 2) {
             level = 1;
         }
@@ -2479,7 +2479,7 @@ int GetDropBulletR11C(u32& id, u32& num)
         }
     }
     u8 rnd = Rnd() % 100;
-    if (pG->field_0x7ec5 == 3 && shell < shell_max && HAVE_SHOTGUN) {
+    if (pG->level == 3 && shell < shell_max && HAVE_SHOTGUN) {
         if ((Rnd() & 0xF) >= 12) {
             DROP_SHELL;
         }
@@ -2529,7 +2529,7 @@ int GetDropBullet(u32& id, u32& num)
     }
     if (SYS_CK(SYSTEM_FLAG_01)) {
         rnd = Rnd() % 100;
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         default:
         case 0:
         case 1:
@@ -2615,7 +2615,7 @@ int GetDropBullet(u32& id, u32& num)
     u32 level;
     u32 rate;
 
-    if (pG->field_0x7ec5 != 3) {
+    if (pG->level != 3) {
         bullet_max = 70;
         shell_max = 25;
     } else {
@@ -2632,7 +2632,7 @@ int GetDropBullet(u32& id, u32& num)
         no_weapon = 1;
     }
     level = 0;
-    if (pG->field_0x7ec5 != 3) {
+    if (pG->level != 3) {
         if (pG->stage == 2) {
             level = 1;
         }
@@ -2644,7 +2644,7 @@ int GetDropBullet(u32& id, u32& num)
         }
     }
     if (Rnd() % 100 >= 61) {
-        if (pG->field_0x7ec5 == 3 && shell < shell_max && HAVE_SHOTGUN) {
+        if (pG->level == 3 && shell < shell_max && HAVE_SHOTGUN) {
             if ((Rnd() & 0xF) >= 12) {
                 DROP_SHELL;
             }
@@ -2695,11 +2695,11 @@ int GetDropBullet(u32& id, u32& num)
         }
         SET_ITEM(item, 0);
     }
-    rate = pG->field_0x7ec5 == 3 ? 5 : 9;
+    rate = pG->level == 3 ? 5 : 9;
     if (shell < shell_max && HAVE_SHOTGUN && Rnd() % 10 >= rate) {
         DROP_SHELL;
     }
-    rate = pG->field_0x7ec5 == 3 ? 5 : 9;
+    rate = pG->level == 3 ? 5 : 9;
     if (tmp < 200 && HAVE_TMP && Rnd() % 10 >= rate) {
         DROP_TMP;
     }
@@ -2713,7 +2713,7 @@ int GetDropBullet(u32& id, u32& num)
         DROP_ITEM(0, 9, 3, 5);
     }
     if (Rnd() % 100 >= 61) {
-        if (pG->field_0x7ec5 == 3 && shell < shell_max && HAVE_SHOTGUN) {
+        if (pG->level == 3 && shell < shell_max && HAVE_SHOTGUN) {
             if ((Rnd() & 0xF) >= 12) {
                 DROP_SHELL;
             }
@@ -2902,7 +2902,7 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
     case 0x4C:
     case 0x4D:
     case 0x4F:
-        if (pG->field_0x7ec5 == 3 || pG->stage < 2 || SYS_CK(SYSTEM_FLAG_13)) {
+        if (pG->level == 3 || pG->stage < 2 || SYS_CK(SYSTEM_FLAG_13)) {
             limit = 17;
         } else {
             limit = 20;
@@ -2917,7 +2917,7 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
                 break;
             }
         } else {
-            if (pG->field_0x7ec5 == 3) {
+            if (pG->level == 3) {
                 limit = 47;
             } else if (bullet >= 176) {
                 limit = 35;
@@ -2996,7 +2996,7 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
         return 0;
     }
 
-    if (pG->field_0x7eea != 1 && bullet < 30 && Rnd() % 10 >= 5) {
+    if (pG->pl_type != 1 && bullet < 30 && Rnd() % 10 >= 5) {
         if (GetDropBullet(id, num)) {
             return 1;
         }
@@ -3036,7 +3036,7 @@ int RandomItemCk(u8 em_id, u32& id, u32& num, u32 flag)
             SET_ITEM(item, 0);
         }
     }
-    if (pG->field_0x7eea == 1) {
+    if (pG->pl_type == 1) {
         return 0;
     }
     if (GetDropBullet(id, num)) {

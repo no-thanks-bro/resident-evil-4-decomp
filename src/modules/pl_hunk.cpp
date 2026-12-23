@@ -12,7 +12,7 @@ cPlHunk::cPlHunk()
     init0();
     setModel();
     weaponRelease();
-    weaponLoad(pG->field_0x7ee2, pG->field_0x7ee3);
+    weaponLoad(pG->wep_no, pG->wep_type);
     weaponInit();
     init1();
     setMotion();
@@ -23,20 +23,20 @@ cPlHunk::cPlHunk()
 
 void cPlHunk::setMotion()
 {
-    field_0x528[95] = PlData(50);
-    field_0x528[96] = PlData(51);
-    field_0x528[97] = PlData(52);
-    field_0x528[98] = PlData(53);
-    field_0x528[99] = PlData(54);
-    field_0x528[100] = PlData(55);
-    field_0x528[101] = PlData(56);
-    field_0x528[102] = PlData(57);
-    field_0x528[107] = PlData(58);
-    field_0x528[108] = PlData(59);
-    field_0x528[103] = PlData(60);
-    field_0x528[104] = PlData(61);
-    field_0x528[105] = PlData(62);
-    field_0x528[106] = PlData(63);
+    mot_tbl[95] = PlData(50);
+    mot_tbl[96] = PlData(51);
+    mot_tbl[97] = PlData(52);
+    mot_tbl[98] = PlData(53);
+    mot_tbl[99] = PlData(54);
+    mot_tbl[100] = PlData(55);
+    mot_tbl[101] = PlData(56);
+    mot_tbl[102] = PlData(57);
+    mot_tbl[107] = PlData(58);
+    mot_tbl[108] = PlData(59);
+    mot_tbl[103] = PlData(60);
+    mot_tbl[104] = PlData(61);
+    mot_tbl[105] = PlData(62);
+    mot_tbl[106] = PlData(63);
 }
 
 void cPlHunk::move()

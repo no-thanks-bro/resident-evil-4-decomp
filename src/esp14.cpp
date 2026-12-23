@@ -67,7 +67,7 @@ void cEsp14::move()
             height = SQRTF(x * x + z * z);
         }
     }
-    field_0xd8 = 1.0e8f;
+    radius = 1.0e8f;
     flag2 |= 2;
 }
 

@@ -80,7 +80,7 @@ void R405Init()
         SceExec(20, (void*)startEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    if (pG->field_0x7eea == 2) {
+    if (pG->pl_type == 2) {
         PlRegistMotion(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35),
                        DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38), 0, 0, 0, 0, 0, 0);
     } else {
@@ -105,17 +105,17 @@ void R405Main()
         if (pWork->wait <= 0) {
             u32 num = SceCountEmAlive(0x10, 0x20);
             if (num < 8) {
-                if (Flg_ck(pG->field_0x1d0, 2)) {
+                if (Flg_ck(pG->sce_at_flag, 2)) {
                     R405_EmSetEvent(&pG->em_list[0x10]);
                     R405_EmSetEvent(&pG->em_list[0x11]);
                     pWork->set_num++;
                     pWork->wait = 240;
-                } else if (Flg_ck(pG->field_0x1d0, 3)) {
+                } else if (Flg_ck(pG->sce_at_flag, 3)) {
                     R405_EmSetEvent(&pG->em_list[0x13]);
                     R405_EmSetEvent(&pG->em_list[0x14]);
                     pWork->set_num++;
                     pWork->wait = 240;
-                } else if (Flg_ck(pG->field_0x1d0, 1)) {
+                } else if (Flg_ck(pG->sce_at_flag, 1)) {
                     R405_EmSetEvent(&pG->em_list[0x25]);
                     R405_EmSetEvent(&pG->em_list[0x26]);
                     pWork->set_num++;

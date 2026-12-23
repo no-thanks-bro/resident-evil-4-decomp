@@ -90,7 +90,7 @@ void R21bInit()
         motion[8] = DataAdr(pG->room_data, 41);
         pWork->trolley->setMotion(motion);
     }
-    pWork->hit[0] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, NULL, 1);
+    pWork->hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL, 1);
     pWork->hit[0]->setParent((cEm*)SmdGetObjPtr(0xC8), 0, 0);
     YarareInit(pWork->hit[0], 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 0, 1);
     if (RSF_CK(pG->room_no, 0)) {
@@ -137,7 +137,7 @@ static void setEmTask(int no)
         for (set = set_tbl[no]; set->no != -1; set++) {
             R21B_EM* em = &pWork->em[set->no];
             if (!em->on) {
-                if (pWork->trolley->motion.field_0xd4 >= set->frame) {
+                if (pWork->trolley->motion.seq_frame >= set->frame) {
                     em->em.setFlag(1);
                     em->on = 1;
                 } else {
@@ -165,7 +165,7 @@ static void stopTask()
     while (!pWork->trolley->ckStop()) {
         SceSleep(1);
     }
-    pWork->hit[1] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, NULL, 1);
+    pWork->hit[1] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL, 1);
     pWork->hit[1]->setParent((cEm*)SmdGetObjPtr(0xC9), 0, 0);
     YarareInit(pWork->hit[1], 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 0, 1);
     u32 max = isEasy() ? 6 : 12;
@@ -309,7 +309,7 @@ static void doorTask()
 
 static void bgmTask()
 {
-    while (pWork->trolley->motion.field_0xd4 <= 80.0f) {
+    while (pWork->trolley->motion.seq_frame <= 80.0f) {
         SceSleep(1);
     }
     SndRoomStrStart(1, 0, true);
@@ -327,7 +327,7 @@ static void stopEvent()
 
     lever->ang.x = PI / 2;
     lever->be_flag |= 0x20;
-    while (pWork->trolley->motion.field_0xd4 <= 1878.0f) {
+    while (pWork->trolley->motion.seq_frame <= 1878.0f) {
         SceSleep(1);
     }
     SceEventStart(true);

@@ -363,7 +363,7 @@ static void checkSubMission1()
         u32 id = 0;
 
         IdSys.kill(0xFF, (ID_CLASS)0x33);
-        IdSys.set((_ID_FILE_HEADER*)(DataAdr(pG->field_0x50, 0x27)), 0xFF, (ID_CLASS)0x33, 13, 5, 0);
+        IdSys.set((_ID_FILE_HEADER*)(DataAdr(pG->core_data, 0x27)), 0xFF, (ID_CLASS)0x33, 13, 5, 0);
 
         ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)0x33);
         Vec scr;
@@ -371,14 +371,14 @@ static void checkSubMission1()
 
         pos.y -= dispHeight;
         if (GetScreenPos(pos, &scr)) {
-            unit->field_0x00 |= 8;
+            unit->be_flag |= 8;
         } else {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         }
         scr.x = (scr.x - 256.0f) * 1.25f;
         scr.y = (scr.y - 224.0f) * -0.8035714f;
         scr.z = 0.0f;
-        unit->field_0xc0 = scr;
+        unit->pos = scr;
         for (int i = 0; i < 2; i++) {
             switch (i) {
             case 0:
@@ -396,9 +396,9 @@ static void checkSubMission1()
             }
             for (int j = 0; j < 2; j++) {
                 unit = IdSys.unitPtr(id + j, (ID_CLASS)0x33);
-                unit->field_0x00 |= 8;
-                unit->field_0xb3 |= 2;
-                unit->field_0xa2 = digit[j];
+                unit->be_flag |= 8;
+                unit->anm_flag |= 2;
+                unit->ptn_no = digit[j];
             }
         }
     }

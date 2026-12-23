@@ -34,7 +34,7 @@ public:
 
 inline bool Mine_noScope()
 {
-    return (pG->field_0x7ee3 & 1) == 0;
+    return (pG->wep_type & 1) == 0;
 }
 
 void ObjMine_init(cObj* obj)
@@ -53,7 +53,7 @@ void cObjMine::init(const cModel* model)
         atari_info.off();
         parts->parent = model->getPartsPtr(9);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
-        field_0x410 = (cModel*)model;
+        parent_model = (cModel*)model;
         SetDataAdr(field_0x3f0, WepData(33));
         resetMotion();
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
@@ -77,44 +77,44 @@ static void Mine_gripToHand(cObjMine* obj)
 
 void cObjMine::moveReady()
 {
-    switch (field_0x417) {
+    switch (step) {
     case 0:
         MotionSetCore(this, &motion, (void*)WepData(34), NULL, 0, 0, 0);
         getPartsPtr(1)->parent = parts;
-        field_0x417 = 1;
+        step = 1;
     case 1:
         if (MotionGetState(this)) {
-            field_0x417 = 2;
+            step = 2;
         }
         break;
     case 2:
         Mine_gripToHand(this);
         MotionSetCore(this, &motion, (void*)WepData(32), NULL, 0, 0, 0);
-        field_0x417 = 3;
+        step = 3;
         break;
     }
 }
 
 void cObjMine::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         Mine_gripToHand(this);
         setBullet();
         MotionSetCore(this, &motion, (void*)WepData(30), NULL, 0, 0, 0);
         SndCall(2, 0, &pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
-        if (pG->field_0x7ee3 == 0) {
+        if (pG->wep_type == 0) {
             EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x4B, 0, 0, 10, NULL, NULL);
         }
-        VibSetData(DataAdr(pG->field_0x50, 7), 0, 1);
-        field_0x417 = 1;
+        VibSetData(DataAdr(pG->core_data, 7), 0, 1);
+        step = 1;
     }
-    if (MotionCheckCrossFrame(&motion, 24.0f) && pG->field_0x7ee3 == 0) {
+    if (MotionCheckCrossFrame(&motion, 24.0f) && pG->wep_type == 0) {
         setCartridge();
     }
     if (MotionGetState(this)) {
-        field_0x416 = 0;
-        field_0x417 = 0;
+        mode = 0;
+        step = 0;
     }
 }
 
@@ -160,16 +160,16 @@ void cObjMine::setBullet()
 
 void cObjMine::moveDown()
 {
-    switch (field_0x417) {
+    switch (step) {
     case 0:
         MotionSetCore(this, &motion, (void*)WepData(35), NULL, 0, 0, 0);
         getPartsPtr(1)->parent = parts;
-        field_0x417 = 1;
+        step = 1;
         break;
     case 1:
         if (MotionGetState(this)) {
-            field_0x416 = 0;
-            field_0x417 = 0;
+            mode = 0;
+            step = 0;
         }
         break;
     }
@@ -179,11 +179,11 @@ void cObjMine::moveReload()
 {
     static const float reload_frame[2] = { 74.0f, 58.0f };
 
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
 
         Mine_gripToHand(this);
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             mot = WepData(31);
             break;
@@ -193,16 +193,16 @@ void cObjMine::moveReload()
         }
         motionSet(mot, 0, 0, 1, 0);
         EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x4B, 1, 0, 10, NULL, NULL);
-        field_0x41c = SndCall(2, pG->field_0x7eec != 1 ? 2 : 0x20, &parts->world, 0, 0, NULL);
-        field_0x417 = 1;
+        snd_id = SndCall(2, pG->reload_level != 1 ? 2 : 0x20, &parts->world, 0, 0, NULL);
+        step = 1;
     } else {
-        if (MotionCheckCrossFrame(&motion, reload_frame[pG->field_0x7eec])) {
+        if (MotionCheckCrossFrame(&motion, reload_frame[pG->reload_level])) {
             ItemMgr.reload();
         }
         if (MotionGetState(this)) {
             parts->parent = pPL->getPartsPtr(9);
-            field_0x416 = 0;
-            field_0x417 = 0;
+            mode = 0;
+            step = 0;
         }
     }
 }
@@ -241,39 +241,39 @@ void cObjMine::interrupt()
     cObjWep::interrupt();
     getPartsPtr(1)->parent = parts;
     resetMotion();
-    field_0x416 = 0;
-    field_0x417 = 0;
+    mode = 0;
+    step = 0;
     wep14changeRightHand(pPL, WepData(9));
     pPL->setLeftHand(4);
 }
 
 void cObjMine::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(11);
-    pl->field_0x528[0x01] = WepData(38);
-    pl->field_0x528[0x02] = WepData(14);
-    pl->field_0x528[0x03] = WepData(39);
-    pl->field_0x528[0x06] = WepData(16);
-    pl->field_0x528[0x07] = WepData(40);
-    pl->field_0x528[0x08] = WepData(15);
-    pl->field_0x528[0x09] = WepData(41);
-    pl->field_0x528[0x0B] = WepData(17);
-    pl->field_0x528[0x0C] = WepData(42);
-    pl->field_0x528[0x0D] = WepData(12);
-    pl->field_0x528[0x0E] = WepData(43);
-    pl->field_0x528[0x0F] = WepData(13);
-    pl->field_0x528[0x10] = WepData(44);
-    pl->field_0x528[0x39] = WepData(49);
-    pl->field_0x528[0x3A] = WepData(50);
-    pl->field_0x528[0x3D] = DataAdr(pG->field_0x58, 93);
-    pl->field_0x528[0x41] = WepData(51);
-    pl->field_0x528[0x42] = WepData(52);
-    pl->field_0x528[0x3F] = WepData(47);
-    pl->field_0x528[0x40] = WepData(48);
-    pl->field_0x528[0x5B] = WepData(28);
-    pl->field_0x528[0x5C] = WepData(45);
-    pl->field_0x528[0x57] = WepData(29);
-    pl->field_0x528[0x58] = WepData(46);
+    pl->mot_tbl[0x00] = WepData(11);
+    pl->mot_tbl[0x01] = WepData(38);
+    pl->mot_tbl[0x02] = WepData(14);
+    pl->mot_tbl[0x03] = WepData(39);
+    pl->mot_tbl[0x06] = WepData(16);
+    pl->mot_tbl[0x07] = WepData(40);
+    pl->mot_tbl[0x08] = WepData(15);
+    pl->mot_tbl[0x09] = WepData(41);
+    pl->mot_tbl[0x0B] = WepData(17);
+    pl->mot_tbl[0x0C] = WepData(42);
+    pl->mot_tbl[0x0D] = WepData(12);
+    pl->mot_tbl[0x0E] = WepData(43);
+    pl->mot_tbl[0x0F] = WepData(13);
+    pl->mot_tbl[0x10] = WepData(44);
+    pl->mot_tbl[0x39] = WepData(49);
+    pl->mot_tbl[0x3A] = WepData(50);
+    pl->mot_tbl[0x3D] = DataAdr(pG->pl_data, 93);
+    pl->mot_tbl[0x41] = WepData(51);
+    pl->mot_tbl[0x42] = WepData(52);
+    pl->mot_tbl[0x3F] = WepData(47);
+    pl->mot_tbl[0x40] = WepData(48);
+    pl->mot_tbl[0x5B] = WepData(28);
+    pl->mot_tbl[0x5C] = WepData(45);
+    pl->mot_tbl[0x57] = WepData(29);
+    pl->mot_tbl[0x58] = WepData(46);
 }
 
 void cObjMine::setHand()

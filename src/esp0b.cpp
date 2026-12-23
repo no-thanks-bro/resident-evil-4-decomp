@@ -18,7 +18,7 @@ void cEsp0b::move()
 {
     ESP0B_WORK* wk = &work;
 
-    if (!(core.field_0x00 & 0x8000)) {
+    if (!(core.flag & 0x8000)) {
         if ((wk->flag & 1) || (flag2 & 2)) {
             pos = wk->base;
         } else {
@@ -30,7 +30,7 @@ void cEsp0b::move()
             PushEsp(this);
             return;
         }
-        if (core.field_0x00 & 0x8000) {
+        if (core.flag & 0x8000) {
             return;
         }
         if (!(wk->flag & 1) && !(flag2 & 2) && parent == pEffParentWorld && (flag2 & 0x1000)) {
@@ -70,7 +70,7 @@ void cEsp0b::move()
 
 void Esp0b_Trans(cEsp* esp)
 {
-    if (esp->core.field_0x00 & 0x8000) {
+    if (esp->core.flag & 0x8000) {
         CAMERA* cam = &pG->camera;
         ESP0B_WORK* wk = &((cEsp0b*)esp)->work;
         Vec dir, up, side, add, world;

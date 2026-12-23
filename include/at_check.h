@@ -12,14 +12,14 @@ struct tagVec;
 
 /* A part of a body that can be hit: a capsule or a box at one of the parts of the model. */
 struct YARARE_INFO {
-    Vec field_0x00;                  /* 0x00 */
-    Vec field_0x10;                  /* 0x10 */
-    float field_0x20;                /* 0x20 */
-    float field_0x24;                /* 0x24 */
-    float field_0x28;                /* 0x28 ? */
-    u16 field_0x2c;                  /* 0x2C */
-    s16 field_0x2e;                  /* 0x2E ? */
-    float field_0x30;                /* 0x30 */
+    Vec pos;                         /* 0x00: as the part sees it */
+    Vec hit_pos;                     /* 0x10: where it was hit */
+    float r;                         /* 0x20: a box: half the width */
+    float h;                         /* 0x24 */
+    float d;                         /* 0x28: a box: half the depth */
+    u16 flag;                        /* 0x2C: 1 = can be hit, 8 = a box */
+    s16 parts_no;                    /* 0x2E: number + 1 of its part, 0 = the model */
+    float dist2;                     /* 0x30: square of the distance from which it was hit */
     float field_0x34;                /* 0x34 ? */
     YARARE_INFO* next;               /* 0x38 */
     /* size 0x40 */

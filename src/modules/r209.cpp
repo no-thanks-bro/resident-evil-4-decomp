@@ -378,7 +378,7 @@ void R209Main()
                 }
             }
         }
-        if (Flg_ck(pG->field_0x1d0, 10)) {
+        if (Flg_ck(pG->sce_at_flag, 10)) {
             Flg_on(area, 0x40);
         }
     }
@@ -455,7 +455,7 @@ static bool ckAim(cEmWrap* em)
     if (em->isActive()) {
         cEm* ptr = em->getPtr();
 
-        if (pPL->field_0x958->field_0x34->field_0x430 == ptr) {
+        if (pPL->wep->obj->target_em == ptr) {
             return true;
         }
     }
@@ -1228,7 +1228,7 @@ static void bridgeTask()
             RoomSeCall(0x17, NULL, 0, 0, NULL);
             SceEventStart(true);
             CamCtrl.CutCall(6);
-            pWork->hit = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &bridge->pos, &bridge->ang, 1);
+            pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &bridge->pos, &bridge->ang, 1);
             if (pWork->hit) {
                 pWork->hit->atari_info.init(0.0f, 0.0f, 0.0f, 2000.0f, 2000.0f, 2000.0f, 2000.0f, 0, 2, 0);
                 HIT_ATARI_SET(pWork->hit);

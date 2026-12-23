@@ -63,7 +63,7 @@ static bool Em2aCatchSubCk(cEm2a* em);
 typedef void (*Em2aFunc)(cEm2a* em);
 
 /* Does the motion show this frame now? */
-#define FRAME_CK(em, no) ((em)->motion.field_0xd4 > (no) - 0.3f && (em)->motion.field_0xd4 < (no) + 0.3f)
+#define FRAME_CK(em, no) ((em)->motion.seq_frame > (no) - 0.3f && (em)->motion.seq_frame < (no) + 0.3f)
 
 /* The number of the last frame of a motion. */
 #define LAST_FRAME(mot) ((*(u16*)(mot) & 0x3FFF) - 1)
@@ -340,7 +340,7 @@ static void Em2a_R1_01(cEm2a* em)
         EmCatchPLSet(em, 0.0f, 0, 34.69f, 0.0f, 250.42f, Em2aPlCatch);
         wk->timer = 120;
         wk->catch_timer = 10;
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         list->set_no = 2;
         em->r_no[2]++;
     case 1:
@@ -358,7 +358,7 @@ static void Em2a_R1_01(cEm2a* em)
             Em2aCatchCamera(em);
             wk->timer--;
         }
-        if ((em->motion.field_0xcc & 4) && pPL->dmg_info.isDamage()) {
+        if ((em->motion.seq_flag & 4) && pPL->dmg_info.isDamage()) {
             void* mot = EmMotion(em, 11);
 
             MotionSetCore(em, &em->motion, mot, NULL, 0, 1, LAST_FRAME(mot));
@@ -378,7 +378,7 @@ static void Em2aPlCatch(cPlayer* pl)
     pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
-        if (pG->field_0x7eea == 2) {
+        if (pG->pl_type == 2) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 30), EmMotion(pl, 17), 5, 1, 0);
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 16), EmMotion(pl, 17), 5, 1, 0);
@@ -469,13 +469,13 @@ static void Em2aSubCatch()
             sub->r_no[2]++;
         } else if (FRAME_CK(sub, 16.0f)) {
             sub->voiceStop();
-            sub->field_0x750 = SndCall(8, 9, &sub->pos, sub->id, 0, sub);
+            sub->snd_id = SndCall(8, 9, &sub->pos, sub->id, 0, sub);
         }
         break;
     case 2:
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 27), NULL, 5, 5, 0);
-        sub->field_0x67c = 0;
-        sub->field_0x680 = 300;
+        sub->work0 = 0;
+        sub->work1 = 300;
         sub->r_no[2]++;
     case 3:
         EmCatchMotionMove(sub, 0.3f, 0.2f);
@@ -490,18 +490,18 @@ static void Em2aSubCatch()
                 ActBtn.set((ACTION_TYPE)0x15, (SCE_PRIORITY)5, (void*)Em2aActHelp, sub, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
             }
         }
-        if (sub->field_0x67c) {
-            sub->field_0x67c--;
+        if (sub->work0) {
+            sub->work0--;
         } else {
-            sub->field_0x67c = Rnd() % 15 + 30;
+            sub->work0 = Rnd() % 15 + 30;
             sub->voiceStop();
-            sub->field_0x750 = SndCall(8, 0xE, &sub->pos, sub->id, 0, sub);
+            sub->snd_id = SndCall(8, 0xE, &sub->pos, sub->id, 0, sub);
         }
-        if (sub->field_0x680) {
-            sub->field_0x680--;
+        if (sub->work1) {
+            sub->work1--;
         } else {
-            sub->field_0x67c = 150;
-            sub->field_0x680 = 900;
+            sub->work0 = 150;
+            sub->work1 = 900;
             sub->voiceSet(8, 0x17);
             cMes.MesSet(0xAC, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->getHeight() - 9, 0x2000051, 0, 0, 4);
         }
@@ -540,7 +540,7 @@ static void Em2aActHelp(cEm* sub)
 /* The player opens the trap in which the partner is. */
 static void Em2aPlHelp(cPlayer* pl)
 {
-    EM2A_PL_WORK* wk = (EM2A_PL_WORK*)&pl->field_0x4d0;
+    EM2A_PL_WORK* wk = (EM2A_PL_WORK*)&pl->work0;
     cEm* em = pl->catch_em;
 
     pl->motion_data = em->motion_data;

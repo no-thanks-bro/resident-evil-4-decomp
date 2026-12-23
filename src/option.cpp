@@ -42,16 +42,16 @@ enum {
     SAVE_FLAG_05 = 5
 };
 
-#define OptData(no) DataAdr(pG->field_0x54, no)
+#define OptData(no) DataAdr(pG->option_data, no)
 
 #define CLAMP(x, min, max) ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 #define setColor(unit, r, g, b, a)  \
     {                               \
-        (unit)->field_0x130 = r;    \
-        (unit)->field_0x131 = g;    \
-        (unit)->field_0x132 = b;    \
-        (unit)->field_0x133 = a;    \
+        (unit)->r0 = r;    \
+        (unit)->g0 = g;    \
+        (unit)->b0 = b;    \
+        (unit)->a0 = a;    \
     }
 
 OptionScreen OptScrn;
@@ -74,29 +74,29 @@ static inline int optionSe(u16 no)
 
 static inline void unitOn(u8 no)
 {
-    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->field_0x00 |= 8;
+    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->be_flag |= 8;
 }
 
 static inline void unitOff(u8 no)
 {
-    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->field_0x00 &= ~8;
+    IdSys.unitPtr(no, (ID_CLASS)ID_OPTION)->be_flag &= ~8;
 }
 
 /* The line that is chosen has the colour of the cursor, which changes all the time */
 static inline void setCursorColor(ID_UNIT* unit, ID_UNIT* cursor)
 {
-    unit->field_0x130 = (u8)cursor->field_0x138;
-    unit->field_0x131 = (u8)cursor->field_0x13c;
-    unit->field_0x132 = (u8)cursor->field_0x140;
-    unit->field_0x133 = (u8)cursor->field_0x144;
+    unit->r0 = (u8)cursor->r;
+    unit->g0 = (u8)cursor->g;
+    unit->b0 = (u8)cursor->b;
+    unit->a0 = (u8)cursor->a;
 }
 
 static inline void copyColor(ID_UNIT* unit, ID_UNIT* from)
 {
-    unit->field_0x130 = from->field_0x130;
-    unit->field_0x131 = from->field_0x131;
-    unit->field_0x132 = from->field_0x132;
-    unit->field_0x133 = from->field_0x133;
+    unit->r0 = from->r0;
+    unit->g0 = from->g0;
+    unit->b0 = from->b0;
+    unit->a0 = from->a0;
 }
 
 void setLangExt3(char* ext)
@@ -290,7 +290,7 @@ static int topMove(OptionScreen* opt)
             optionSe(0x36);
         }
         if (opt->menu == 2) {
-            IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK)->field_0xb2 |= 0xF;
+            IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK)->stop_flag |= 0xF;
         }
         if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_REVERSE)) {
             opt->reverse = 1;
@@ -307,7 +307,7 @@ static int topMove(OptionScreen* opt)
         } else {
             opt->field_0x0e = 0;
         }
-        switch (pSys->field_0x0c) {
+        switch (pSys->sound_mode) {
         case 0:
             opt->sound = 1;
             break;
@@ -319,7 +319,7 @@ static int topMove(OptionScreen* opt)
             opt->sound = 0;
             break;
         }
-        switch (pSys->field_0x0b) {
+        switch (pSys->key_type) {
         case 0:
         default:
             opt->key_type = 0;
@@ -692,7 +692,7 @@ static int controllerMove(OptionScreen* opt)
         if (Key.trg & KEY_DOWN) {
             opt->line++;
         }
-        if (pG->field_0x7eea != 0 && pG->field_0x7eea != 4 && !SYS_CK(SYSTEM_FLAG_13) && !STA_CK(STATUS_FLAG_50)
+        if (pG->pl_type != 0 && pG->pl_type != 4 && !SYS_CK(SYSTEM_FLAG_13) && !STA_CK(STATUS_FLAG_50)
             && opt->line == 2) {
             if (Key.trg & KEY_UP) {
                 opt->line = 1;
@@ -741,7 +741,7 @@ disp:
         } else {
             setColor(unit, 0xFF, 0xFF, 0xFF, 0xFF);
         }
-        if (pG->field_0x7eea != 0 && pG->field_0x7eea != 4 && !SYS_CK(SYSTEM_FLAG_13) && !STA_CK(STATUS_FLAG_50)
+        if (pG->pl_type != 0 && pG->pl_type != 4 && !SYS_CK(SYSTEM_FLAG_13) && !STA_CK(STATUS_FLAG_50)
             && i == 2) {
             setColor(unit, 0x40, 0x40, 0x40, 0xFF);
         }
@@ -816,7 +816,7 @@ disp:
         unitOn(0x14);
         unitOff(0x15);
     }
-    switch (pSys->field_0x0b) {
+    switch (pSys->key_type) {
     case 0:
     default:
         unitOn(0x24);
@@ -856,7 +856,7 @@ static int screenMove(OptionScreen* opt)
     if (Key.trg & KEY_CANCEL) {
         if (old == 2) {
             backToTop(opt);
-            IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK)->field_0xb2 &= 0xF0;
+            IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK)->stop_flag &= 0xF0;
             return 0;
         }
         opt->line = 2;
@@ -882,22 +882,22 @@ static int screenMove(OptionScreen* opt)
             break;
         case 2:
             backToTop(opt);
-            IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK)->field_0xb2 &= 0xF0;
+            IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK)->stop_flag &= 0xF0;
             return 0;
         }
     } else {
         switch (opt->line) {
         case 0: {
-            u8 bright = pSys->field_0x0a;
+            u8 bright = pSys->bright;
 
             if (Key.rep2 & KEY_LEFT) {
-                pSys->field_0x0a--;
+                pSys->bright--;
             }
             if (Key.rep2 & KEY_RIGHT) {
-                pSys->field_0x0a++;
+                pSys->bright++;
             }
-            pSys->field_0x0a = CLAMP(pSys->field_0x0a, bright_base + bright_min, bright_base + bright_max);
-            if (bright != pSys->field_0x0a) {
+            pSys->bright = CLAMP(pSys->bright, bright_base + bright_min, bright_base + bright_max);
+            if (bright != pSys->bright) {
                 optionSe(0x3B);
             }
             break;
@@ -939,7 +939,7 @@ static int screenMove(OptionScreen* opt)
     }
 
 disp:
-    int bright = pSys->field_0x0a - bright_base;
+    int bright = pSys->bright - bright_base;
 
     cursor = IdSys.unitPtr(8, (ID_CLASS)ID_OPTION);
     if (old != opt->line) {
@@ -971,8 +971,8 @@ disp:
 
         num /= 10;
         unit = IdSys.unitPtr(3 - i, (ID_CLASS)ID_OPTION);
-        unit->field_0xb3 |= 2;
-        unit->field_0xa2 = digit;
+        unit->anm_flag |= 2;
+        unit->ptn_no = digit;
         if (opt->line == 0) {
             setCursorColor(unit, cursor);
         } else {
@@ -982,14 +982,14 @@ disp:
 
     /* The knob between the two ends */
     {
-        Vec from = IdSys.unitPtr(9, (ID_CLASS)ID_OPTION)->field_0xc0;
-        Vec to = IdSys.unitPtr(0x10, (ID_CLASS)ID_OPTION)->field_0xc0;
+        Vec from = IdSys.unitPtr(9, (ID_CLASS)ID_OPTION)->pos;
+        Vec to = IdSys.unitPtr(0x10, (ID_CLASS)ID_OPTION)->pos;
         Vec dir;
-        f32 rate = (f32)(pSys->field_0x0a - (bright_base + bright_min)) / (f32)(bright_max - bright_min);
+        f32 rate = (f32)(pSys->bright - (bright_base + bright_min)) / (f32)(bright_max - bright_min);
 
         PSVECSubtract(&to, &from, &dir);
         PSVECScale(&dir, &dir, rate);
-        PSVECAdd(&from, &dir, &IdSys.unitPtr(1, (ID_CLASS)ID_OPTION)->field_0xc0);
+        PSVECAdd(&from, &dir, &IdSys.unitPtr(1, (ID_CLASS)ID_OPTION)->pos);
     }
     for (int i = 0; i < 3; i++) {
         u8 id[3] = { 0xF0, 0xF1, 6 };
@@ -1097,7 +1097,7 @@ static int soundMove(OptionScreen* opt)
     unitOff(0xA);
     unitOff(0xB);
     unitOff(0xC);
-    switch (pSys->field_0x0c) {
+    switch (pSys->sound_mode) {
     case 0:
         unit = IdSys.unitPtr(0xB, (ID_CLASS)ID_OPTION);
         break;
@@ -1109,7 +1109,7 @@ static int soundMove(OptionScreen* opt)
         unit = IdSys.unitPtr(0xA, (ID_CLASS)ID_OPTION);
         break;
     }
-    unit->field_0x00 |= 8;
+    unit->be_flag |= 8;
 
     u8 mes[4] = { 0x9D, 0x9D, 0x9D, 0x95 };
 
@@ -1126,15 +1126,15 @@ static void keyTypeInit()
     unit[1] = IdSys.unitPtr(0x23, (ID_CLASS)ID_OPTION);
     unit[2] = IdSys.unitPtr(0x24, (ID_CLASS)ID_OPTION);
     for (int i = 0; i < 3; i++) {
-        switch (pSys->field_0x0b) {
+        switch (pSys->key_type) {
         case 0:
         default:
             IdSys.setTime(unit[i], 0);
-            unit[i]->field_0xb2 |= 0xF;
+            unit[i]->stop_flag |= 0xF;
             break;
         case 1:
             IdSys.setTime(unit[i], 12);
-            unit[i]->field_0xb2 &= 0xF0;
+            unit[i]->stop_flag &= 0xF0;
             break;
         }
     }
@@ -1148,13 +1148,13 @@ static void keyTypeChange()
     unit[1] = IdSys.unitPtr(0x23, (ID_CLASS)ID_OPTION);
     unit[2] = IdSys.unitPtr(0x24, (ID_CLASS)ID_OPTION);
     for (int i = 0; i < 3; i++) {
-        switch (pSys->field_0x0b) {
+        switch (pSys->key_type) {
         case 0:
         default:
-            unit[i]->field_0xb2 |= 0xF;
+            unit[i]->stop_flag |= 0xF;
             break;
         case 1:
-            unit[i]->field_0xb2 &= 0xF0;
+            unit[i]->stop_flag &= 0xF0;
             break;
         }
     }
@@ -1200,10 +1200,10 @@ static int keyTypeMove(OptionScreen* opt)
                 switch (opt->key_type) {
                 case 0:
                 default:
-                    pSys->field_0x0b = 0;
+                    pSys->key_type = 0;
                     break;
                 case 1:
-                    pSys->field_0x0b = 1;
+                    pSys->key_type = 1;
                     break;
                 }
                 keyTypeChange();
@@ -1236,7 +1236,7 @@ disp:
         } else {
             setColor(unit, 0xFF, 0xFF, 0xFF, 0xFF);
         }
-        if (pG->field_0x7eea != 0 && pG->field_0x7eea != 4 && i == 2) {
+        if (pG->pl_type != 0 && pG->pl_type != 4 && i == 2) {
             setColor(unit, 0x40, 0x40, 0x40, 0xFF);
         }
     }
@@ -1256,7 +1256,7 @@ disp:
         setColor(on, 0xFF, 0xFF, 0xFF, 0xFF);
     }
     copyColor(off, gray);
-    switch (pSys->field_0x0b) {
+    switch (pSys->key_type) {
     case 0:
     default:
         unitOff(0x14);
@@ -1291,12 +1291,12 @@ static void dispNumber(int num, int keta, int zero, u8 id, ID_CLASS cls, int lef
         }
 
         if (!on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             on = 1;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
 }
@@ -1340,11 +1340,11 @@ int GameResult::move()
     dispNumber(minute, 2, 0, 0x33, (ID_CLASS)ID_RESULT, 0);
     dispNumber(sec, 2, 0, 0x31, (ID_CLASS)ID_RESULT, 0);
     unit = IdSys.unitPtr(0x30, (ID_CLASS)ID_RESULT);
-    unit->field_0x00 |= 8;
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = 11;
+    unit->be_flag |= 8;
+    unit->anm_flag |= 2;
+    unit->ptn_no = 11;
     unit = IdSys.unitPtr(0, (ID_CLASS)ID_RESULT);
-    unit->field_0x00 &= ~8;
+    unit->be_flag &= ~8;
     time++;
     if (time > result_time) {
         time = result_time;
@@ -1375,8 +1375,8 @@ void GameResult::omake_init(u32* file, bool off)
     IdTexDataLoad(DataAdr(data, 4), (TEX_OWNER)7);
     IdSys.set((_ID_FILE_HEADER*)DataAdr(data, 6), 0xFF, (ID_CLASS)ID_RESULT, 13, 6, 0);
     if (off == true) {
-        IdSys.unitPtr(0x20, (ID_CLASS)ID_RESULT)->field_0x00 &= ~8;
-        IdSys.unitPtr(0x21, (ID_CLASS)ID_RESULT)->field_0x00 &= ~8;
+        IdSys.unitPtr(0x20, (ID_CLASS)ID_RESULT)->be_flag &= ~8;
+        IdSys.unitPtr(0x21, (ID_CLASS)ID_RESULT)->be_flag &= ~8;
     }
     time = 0;
 }
@@ -1446,12 +1446,12 @@ static inline void dispKill(int cnt, int id0, int id1, int id2, int id3)
         ID_UNIT* unit = IdSys.unitPtr(id, (ID_CLASS)cls);
 
         if (!on && digit[i] == 0 && i != 0) {
-            unit->field_0x00 &= ~8;
+            unit->be_flag &= ~8;
         } else {
             on = 1;
-            unit->field_0x00 |= 8;
-            unit->field_0xb3 |= 2;
-            unit->field_0xa2 = digit[i];
+            unit->be_flag |= 8;
+            unit->anm_flag |= 2;
+            unit->ptn_no = digit[i];
         }
     }
 }
@@ -1466,27 +1466,27 @@ int ChapterEnd::move()
 
     getChapterSection((CHAPTER_NO)chapter, chap, section);
     unit = IdSys.unitPtr(0, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = chap;
+    unit->anm_flag |= 2;
+    unit->ptn_no = chap;
     unit = IdSys.unitPtr(1, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = minus_ptn;
+    unit->anm_flag |= 2;
+    unit->ptn_no = minus_ptn;
     unit = IdSys.unitPtr(2, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = section;
+    unit->anm_flag |= 2;
+    unit->ptn_no = section;
     unit = IdSys.unitPtr(0x1A, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = section - 1;
+    unit->anm_flag |= 2;
+    unit->ptn_no = section - 1;
     getChapterSection((CHAPTER_NO)(chapter + 1), next_chap, next_section);
     unit = IdSys.unitPtr(3, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = next_chap;
+    unit->anm_flag |= 2;
+    unit->ptn_no = next_chap;
     unit = IdSys.unitPtr(4, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = minus_ptn;
+    unit->anm_flag |= 2;
+    unit->ptn_no = minus_ptn;
     unit = IdSys.unitPtr(5, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = next_section;
+    unit->anm_flag |= 2;
+    unit->ptn_no = next_section;
     if (pG->shot_cnt != 0) {
         ratio = (int)((f32)pG->hit_cnt * 100.0f / (f32)pG->shot_cnt + 0.5f);
     } else {
@@ -1494,8 +1494,8 @@ int ChapterEnd::move()
     }
     dispNumber(ratio, 3, 1, 8, (ID_CLASS)ID_RESULT, 1);
     unit = IdSys.unitPtr(9, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = percent_ptn;
+    unit->anm_flag |= 2;
+    unit->ptn_no = percent_ptn;
     if (pG->shot_cnt_all != 0) {
         ratio = (int)((f32)pG->hit_cnt_all * 100.0f / (f32)pG->shot_cnt_all + 0.5f);
     } else {
@@ -1503,8 +1503,8 @@ int ChapterEnd::move()
     }
     dispNumber(ratio, 3, 1, 0xC, (ID_CLASS)ID_RESULT, 1);
     unit = IdSys.unitPtr(0xD, (ID_CLASS)ID_RESULT);
-    unit->field_0xb3 |= 2;
-    unit->field_0xa2 = percent_ptn;
+    unit->anm_flag |= 2;
+    unit->ptn_no = percent_ptn;
     dispKill(pG->kill_cnt, 0x10, 0xF, 0xE, 0x1B);
     dispKill(pG->kill_cnt_all, 0x13, 0x12, 0x11, 0x1C);
     cnt = pG->continue_cnt;

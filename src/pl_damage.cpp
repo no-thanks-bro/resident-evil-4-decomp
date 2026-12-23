@@ -14,7 +14,7 @@
 #include "sub.h"
 #include "vu0math.h"
 
-/* cPlayer::field_0x4f0 when the damage comes from no direction */
+/* cPlayer::work_f when the damage comes from no direction */
 #define NO_DIRECTION 123.0f
 
 static void Damage_normal(cPlayer* pl);
@@ -24,15 +24,15 @@ static void Damage_small(cPlayer* pl);
 /* Turns the player to where the damage comes from; his body follows in the next frames. */
 static inline void turnToDamage(cPlayer* pl)
 {
-    if (pl->field_0x4f0 != NO_DIRECTION) {
-        float turn = Muku2(pl->ang.y, pl->field_0x4f0, PI);
+    if (pl->work_f != NO_DIRECTION) {
+        float turn = Muku2(pl->ang.y, pl->work_f, PI);
 
         pl->ang.y = turn + pl->ang.y;
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         pl->getPartsPtr(0)->ang.y -= turn;
-        pl->field_0x4d4 = 1;
+        pl->work1 = 1;
     } else {
-        pl->field_0x4d4 = 0;
+        pl->work1 = 0;
     }
 }
 
@@ -78,28 +78,28 @@ static void Damage_normal(cPlayer* pl)
             pl->r_no[3] = 0;
         case 0:
             mot = PlData(72);
-            pl->field_0x4d0 = 30;
+            pl->work0 = 30;
             break;
         case 1:
             mot = PlData(73);
-            pl->field_0x4d0 = 35;
+            pl->work0 = 35;
             break;
         case 2:
         case 4:
             mot = PlData(74);
             seq = PlData(100);
-            pl->field_0x4d0 = 35;
+            pl->work0 = 35;
             break;
         case 3:
         case 5:
             mot = PlData(75);
             seq = PlData(101);
-            pl->field_0x4d0 = 35;
+            pl->work0 = 35;
             break;
         case 6:
             mot = PlData(76);
             seq = PlData(77);
-            pl->field_0x4d0 = 999;
+            pl->work0 = 999;
             break;
         }
         MotionSetCore(pl, &pl->motion, (void*)mot, (void*)seq, 5, 1, 0);
@@ -109,7 +109,7 @@ static void Damage_normal(cPlayer* pl)
         }
         pl->setFace(cPlayer::FACE_TYPE_1);
         pl->dmg_info.time |= 0x80;
-        if (pG->field_0x7eea == 1 && pG->field_0x7eed == 2) {
+        if (pG->pl_type == 1 && pG->sub_costume == 2) {
             EmDmBloodSet2(pl, 3, 14, 0, 0, 0);
             if (EmGetDmPos(pl, &pos, &dir)) {
                 SndCall(1, 0x4D, &pos, pl->id, 0, NULL);
@@ -117,33 +117,33 @@ static void Damage_normal(cPlayer* pl)
         }
         pl->r_no[2] = 1;
     case 1:
-        if (pl->motion.field_0xd4 > 19.7f && pl->motion.field_0xd4 < 20.3f) {
+        if (pl->motion.seq_frame > 19.7f && pl->motion.seq_frame < 20.3f) {
             pl->setFace(cPlayer::FACE_TYPE_0);
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         }
-        if (pl->motionMove() || (pl->field_0x4d0 == 0 && Key.on & 0x10F)) {
+        if (pl->motionMove() || (pl->work0 == 0 && Key.on & 0x10F)) {
             if (pl->r_no[3] == 6) {
                 pl->setRno(2, 2, 0, 0);
             } else {
                 endDamage(pl);
             }
         }
-        if (pl->field_0x4d4) {
+        if (pl->work1) {
             pl->getPartsPtr(0)->ang.y += Muku2(pl->getPartsPtr(0)->ang.y, 0.0f, PI / 10);
         }
         break;
     case 10:
         standUpInit(pl);
     case 11:
-        if (pl->motion.field_0xd4 > 34.7f && pl->motion.field_0xd4 < 35.3f) {
+        if (pl->motion.seq_frame > 34.7f && pl->motion.seq_frame < 35.3f) {
             SndCall(5, 3, &pl->pos, 0, 0, NULL);
         }
-        if (pl->motion.field_0xd4 > 52.7f && pl->motion.field_0xd4 < 53.3f) {
+        if (pl->motion.seq_frame > 52.7f && pl->motion.seq_frame < 53.3f) {
             SndCall(5, 2, &pl->pos, 0, 0, NULL);
         }
-        if (pl->motion.field_0xd4 > 59.7f && pl->motion.field_0xd4 < 60.3f) {
+        if (pl->motion.seq_frame > 59.7f && pl->motion.seq_frame < 60.3f) {
             SndCall(1, 0x29, &pl->getPartsPtr(2)->world, 0, 0, NULL);
         }
         if (GetWaterHeight(pl->pos, &water) && water > pl->pos.y
@@ -172,8 +172,8 @@ static void Damage_blow(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         pl->beginDamage();
-        pl->field_0x4d0 = pG->pl_life <= 0;
-        if (pl->field_0x4d0) {
+        pl->work0 = pG->pl_life <= 0;
+        if (pl->work0) {
             mot = PlData(78);
             seq = PlData(102);
         } else {
@@ -181,35 +181,35 @@ static void Damage_blow(cPlayer* pl)
             seq = PlData(103);
         }
         MotionSetCore(pl, &pl->motion, (void*)mot, (void*)seq, 5, 1, 0);
-        if (pl->field_0x4d0) {
+        if (pl->work0) {
             EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0xE : 0xD, 0, 0, pl, NULL);
         } else {
             EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 6 : 5, 0, 0, pl, NULL);
         }
         turnToDamage(pl);
-        if (pl->field_0x4d0 == 0) {
+        if (pl->work0 == 0) {
             PlSetDamageSe(0);
         } else {
             SndCall(1, 0x4A, &pl->getPartsPtr(2)->world, 0, 0, NULL);
         }
         pl->setFace(cPlayer::FACE_TYPE_1);
         pl->dmg_info.time |= 0x80;
-        pl->field_0x4d8 = 0;
+        pl->work2 = 0;
         pl->r_no[2] = 1;
     case 1:
         if (MotionCheckCrossFrame(&pl->motion, 20.0f)) {
             pl->setFace(cPlayer::FACE_TYPE_0);
         }
-        if (pl->field_0x4d0 == 0 && pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+        if (pl->work0 == 0 && pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
             SndCall(5, 5, &pl->pos, 0, 0, NULL);
         }
-        if (pl->motion.field_0xd4 >= 5.0f && pl->field_0x4d8 == 0 && GetWaterHeight(pl->parts->world, &water)
+        if (pl->motion.seq_frame >= 5.0f && pl->work2 == 0 && GetWaterHeight(pl->parts->world, &water)
             && pl->parts->world.y < water + 400.0f) {
-            pl->field_0x4d8 = 1;
+            pl->work2 = 1;
             EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
         }
         if (pl->motionMove()) {
-            if (pl->field_0x4d0) {
+            if (pl->work0) {
                 pl->setRno(2, 2, 0, 0);
             } else {
                 pl->r_no[2] = 10;
@@ -219,13 +219,13 @@ static void Damage_blow(cPlayer* pl)
     case 10:
         standUpInit(pl);
     case 11:
-        if (pl->motion.field_0xd4 > 34.7f && pl->motion.field_0xd4 < 35.3f) {
+        if (pl->motion.seq_frame > 34.7f && pl->motion.seq_frame < 35.3f) {
             SndCall(5, 3, &pl->pos, 0, 0, NULL);
         }
-        if (pl->motion.field_0xd4 > 52.7f && pl->motion.field_0xd4 < 53.3f) {
+        if (pl->motion.seq_frame > 52.7f && pl->motion.seq_frame < 53.3f) {
             SndCall(5, 2, &pl->pos, 0, 0, NULL);
         }
-        if (pl->motion.field_0xd4 > 59.7f && pl->motion.field_0xd4 < 60.3f) {
+        if (pl->motion.seq_frame > 59.7f && pl->motion.seq_frame < 60.3f) {
             SndCall(1, 0x29, &pl->getPartsPtr(2)->world, 0, 0, NULL);
         }
         if (GetWaterHeight(pl->pos, &water) && water > pl->pos.y
@@ -255,7 +255,7 @@ static void Damage_small(cPlayer* pl)
         pl->dmg_info.time |= 0x80;
         pl->r_no[2] = 1;
     case 1:
-        if (pl->motion.field_0xd4 > 19.7f && pl->motion.field_0xd4 < 20.3f) {
+        if (pl->motion.seq_frame > 19.7f && pl->motion.seq_frame < 20.3f) {
             pl->setFace(cPlayer::FACE_TYPE_0);
         }
         if (pl->motionMove()) {
@@ -277,26 +277,26 @@ void Pl_R0_Die(cPlayer* pl)
             SndCall(1, 0xD, &pl->getPartsPtr(4)->world, 0, 0, NULL);
             pl->setFace(cPlayer::FACE_TYPE_1);
         }
-        pl->atari_info.field_0x1c = 4;
+        pl->atari_info.parts_no = 4;
         pl->r_no[1] = 1;
-        pl->field_0x4d0 = 0;
+        pl->work0 = 0;
     case 1:
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         default:
-            if (pl->motion.field_0xd4 > 39.7f && pl->motion.field_0xd4 < 40.3f) {
-                VibSetData(DataAdr(pG->field_0x50, 7), 3, 1);
+            if (pl->motion.seq_frame > 39.7f && pl->motion.seq_frame < 40.3f) {
+                VibSetData(DataAdr(pG->core_data, 7), 3, 1);
             }
-            if (pl->motion.field_0xd4 > 69.7f && pl->motion.field_0xd4 < 70.3f) {
-                VibSetData(DataAdr(pG->field_0x50, 7), 3, 1);
+            if (pl->motion.seq_frame > 69.7f && pl->motion.seq_frame < 70.3f) {
+                VibSetData(DataAdr(pG->core_data, 7), 3, 1);
             }
             break;
         case 1:
         case 2:
-            if (pl->motion.field_0xd4 > 32.7f && pl->motion.field_0xd4 < 33.3f) {
-                VibSetData(DataAdr(pG->field_0x50, 7), 3, 1);
+            if (pl->motion.seq_frame > 32.7f && pl->motion.seq_frame < 33.3f) {
+                VibSetData(DataAdr(pG->core_data, 7), 3, 1);
             }
-            if (pl->motion.field_0xd4 > 58.7f && pl->motion.field_0xd4 < 59.3f) {
-                VibSetData(DataAdr(pG->field_0x50, 7), 3, 1);
+            if (pl->motion.seq_frame > 58.7f && pl->motion.seq_frame < 59.3f) {
+                VibSetData(DataAdr(pG->core_data, 7), 3, 1);
             }
             break;
         }

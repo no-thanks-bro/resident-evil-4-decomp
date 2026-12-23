@@ -376,27 +376,27 @@ void ItemExamine::idSet()
                 int shown = 0;
                 for (int j = 2; j >= 0; j--) {
                     unit = id_sys->unitPtr(num_no + j, (ID_CLASS)0x27);
-                    unit->field_0xb3 |= 2;
-                    unit->field_0xa2 = digit[j];
+                    unit->anm_flag |= 2;
+                    unit->ptn_no = digit[j];
                     if (i == 3) {
                         if (!shown && digit[j] == 0) {
-                            unit->field_0x00 &= ~8;
+                            unit->be_flag &= ~8;
                         } else {
                             shown = 1;
-                            unit->field_0x00 |= 8;
+                            unit->be_flag |= 8;
                         }
                     } else if (i == 0 && j == 2 && digit[2] == 0) {
-                        unit->field_0x00 &= ~8;
+                        unit->be_flag &= ~8;
                     } else {
-                        unit->field_0x00 |= 8;
+                        unit->be_flag |= 8;
                     }
                 }
                 for (int j = 0; j < 6; j++) {
                     ID_UNIT* unit = id_sys->unitPtr(lamp_no + j, (ID_CLASS)0x27);
                     if (j < WeaponId2MaxLevel(id, i)) {
-                        unit->field_0x00 |= 8;
+                        unit->be_flag |= 8;
                     } else {
-                        unit->field_0x00 &= ~8;
+                        unit->be_flag &= ~8;
                     }
                     ID_UNIT* over = IdSub.unitPtr(1, (ID_CLASS)0x27);
                     ID_UNIT* on = IdSub.unitPtr(2, (ID_CLASS)0x27);
@@ -405,16 +405,16 @@ void ItemExamine::idSet()
                     if (j < level) {
                         color = WeaponId2MaxLevel(id, i) < level ? over : on;
                     }
-                    unit->field_0x130 = color->field_0x130;
-                    unit->field_0x131 = color->field_0x131;
-                    unit->field_0x132 = color->field_0x132;
-                    unit->field_0x133 = color->field_0x133;
+                    unit->r0 = color->r0;
+                    unit->g0 = color->g0;
+                    unit->b0 = color->b0;
+                    unit->a0 = color->a0;
                 }
             }
         } else {
             unit = id_sys->unitPtr(0, (ID_CLASS)0x27);
-            unit->field_0x00 &= ~8;
-            unit->field_0xb2 |= 0xF;
+            unit->be_flag &= ~8;
+            unit->stop_flag |= 0xF;
         }
         break;
     }
@@ -426,7 +426,7 @@ void ItemExamine::idSet()
     switch (mode) {
     case 0:
     case 1:
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(pG->field_0x50, 30), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(pG->core_data, 30), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
         break;
     case 2:
         id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->field_0x270, 7), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
@@ -518,24 +518,24 @@ void ItemExamine::init(u16 item_id, cModel* item_model, int item_mode)
         itemCamera.fovy = 30.0f;
         CameraSetOrientationRoll(&itemCamera);
     } else {
-        u32 lit = DataAdr(pG->field_0x50, 22);
+        u32 lit = DataAdr(pG->core_data, 22);
         if (data) {
             switch (data->light_type) {
             case 1:
-                lit = DataAdr(pG->field_0x50, 23);
+                lit = DataAdr(pG->core_data, 23);
                 break;
             case 2:
-                lit = DataAdr(pG->field_0x50, 24);
+                lit = DataAdr(pG->core_data, 24);
                 break;
             case 3:
-                lit = DataAdr(pG->field_0x50, 25);
+                lit = DataAdr(pG->core_data, 25);
                 break;
             case 4:
-                lit = DataAdr(pG->field_0x50, 26);
+                lit = DataAdr(pG->core_data, 26);
                 break;
             case 0:
             default:
-                lit = DataAdr(pG->field_0x50, 22);
+                lit = DataAdr(pG->core_data, 22);
                 break;
             }
         }

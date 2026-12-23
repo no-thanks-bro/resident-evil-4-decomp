@@ -9,46 +9,46 @@ cAtariInfo::cAtariInfo()
     memset(this, 0, sizeof(cAtariInfo));
 }
 
-void cAtariInfo::init0(float x, float y, float z, float r, float h, float f, float g, short parts, u16 time, u16 flg)
+void cAtariInfo::init0(float x, float y, float z, float r, float d, float f, float h, short parts, u16 time, u16 flg)
 {
-    field_0x00.x = x;
-    field_0x00.y = y;
-    field_0x00.z = z;
-    field_0x10 = field_0x20 = r;
-    field_0x14 = field_0x24 = h;
+    ofs.x = x;
+    ofs.y = y;
+    ofs.z = z;
+    this->r = aim_r = r;
+    this->d = aim_d = d;
     field_0x30 = f;
-    field_0x18 = g;
-    field_0x1c = parts;
-    field_0x28 = time;
+    this->h = h;
+    parts_no = parts;
+    aim_time = time;
     flag = flg | 0x300;
     field_0x60 = 0;
     field_0x2a = 1;
 }
 
-void cAtariInfo::init(float x, float y, float z, float r, float h, float f, float g, short parts, u16 flg, u16 time)
+void cAtariInfo::init(float x, float y, float z, float r, float d, float f, float h, short parts, u16 flg, u16 time)
 {
-    init0(x, y, z, r, h, f, g, parts, time, flg);
+    init0(x, y, z, r, d, f, h, parts, time, flg);
     flag |= 1;
 }
 
 /* A new size, reached in some frames. Less than 0: from 100 on. */
-void cAtariInfo::set(float r, float h, int time)
+void cAtariInfo::set(float r, float d, int time)
 {
     if (time < 0) {
         time = -time;
-        field_0x14 = 100.0f;
-        field_0x10 = 100.0f;
-        field_0x20 = r;
-        field_0x24 = h;
+        this->d = 100.0f;
+        this->r = 100.0f;
+        aim_r = r;
+        aim_d = d;
     } else {
         if (time == 0) {
-            field_0x10 = r;
-            field_0x14 = h;
+            this->r = r;
+            this->d = d;
         }
-        field_0x20 = r;
-        field_0x24 = h;
+        aim_r = r;
+        aim_d = d;
     }
-    field_0x28 = time;
+    aim_time = time;
 }
 
 /* Where it is now, and where it was in the last frame */
@@ -56,21 +56,21 @@ void cAtariInfo::getSpeedVector(cModel* model, tagVec* old_pos, tagVec* pos)
 {
     Vec v;
 
-    if (field_0x1c) {
-        cParts* parts = model->getPartsPtr(field_0x1c - 1);
+    if (parts_no) {
+        cParts* parts = model->getPartsPtr(parts_no - 1);
 
-        v.x = field_0x00.x;
-        v.y = field_0x00.y;
-        v.z = field_0x00.z;
+        v.x = ofs.x;
+        v.y = ofs.y;
+        v.z = ofs.z;
         RotVector(&v, &model->ang, &v);
         PSVECAdd(&parts->world, &v, (Vec*)pos);
         PSVECAdd(&parts->old_world, &v, (Vec*)old_pos);
-        pos->y = model->pos.y + field_0x10;
-        old_pos->y = model->old_pos.y + field_0x10;
+        pos->y = model->pos.y + r;
+        old_pos->y = model->old_pos.y + r;
     } else {
-        v.x = field_0x00.x;
-        v.y = field_0x00.y + field_0x10;
-        v.z = field_0x00.z;
+        v.x = ofs.x;
+        v.y = ofs.y + r;
+        v.z = ofs.z;
         RotVector(&v, &model->ang, &v);
         PSVECAdd(&model->pos, &v, (Vec*)pos);
         PSVECAdd(&model->old_pos, &v, (Vec*)old_pos);
@@ -79,10 +79,10 @@ void cAtariInfo::getSpeedVector(cModel* model, tagVec* old_pos, tagVec* pos)
 
 void cAtariInfo::move()
 {
-    if (field_0x28) {
-        field_0x10 += (field_0x20 - field_0x10) / field_0x28;
-        field_0x14 += (field_0x24 - field_0x14) / field_0x28;
-        field_0x28--;
+    if (aim_time) {
+        r += (aim_r - r) / aim_time;
+        d += (aim_d - d) / aim_time;
+        aim_time--;
     }
 }
 
@@ -90,9 +90,9 @@ void cAtariInfo::getPos(const cModel* model, tagVec& pos)
 {
     Vec v;
 
-    RotVector(&field_0x00, &model->ang, &v);
-    if (field_0x1c) {
-        PSVECAdd(&model->getPartsPtr(field_0x1c - 1)->world, &v, (Vec*)&pos);
+    RotVector(&ofs, &model->ang, &v);
+    if (parts_no) {
+        PSVECAdd(&model->getPartsPtr(parts_no - 1)->world, &v, (Vec*)&pos);
     } else {
         PSVECAdd(&model->pos, &v, (Vec*)&pos);
     }

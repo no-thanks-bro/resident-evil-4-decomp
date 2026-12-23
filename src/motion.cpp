@@ -23,7 +23,7 @@ void PartsWorldPosCalc(cModel* model)
 {
     Vec d;
 
-    PSVECSubtract(&model->pos, &model->motion.field_0x70, &d);
+    PSVECSubtract(&model->pos, &model->motion.calc_pos, &d);
     f32 mag = PSVECMag(&d);
     model->mat[3][0] += d.x;
     model->mat[3][1] += d.y;
@@ -38,7 +38,7 @@ void PartsWorldPosCalc(cModel* model)
         p->mat[3][1] += d.y;
         p->mat[3][2] += d.z;
     }
-    model->motion.field_0x70 = model->pos;
+    model->motion.calc_pos = model->pos;
 }
 
 void MotionBlendOff(cModel* model)
@@ -65,10 +65,10 @@ void MotionClear(cModel* model, u32 flag)
         Mtx inv;
         Mtx m;
         if (model != p->parent) {
-            PSMTXInverse(p->field_0x120, inv);
-            PSMTXConcat(((cParts*)p->parent)->field_0x120, inv, m);
+            PSMTXInverse(p->offset_mat, inv);
+            PSMTXConcat(((cParts*)p->parent)->offset_mat, inv, m);
         } else {
-            PSMTXInverse(p->field_0x120, m);
+            PSMTXInverse(p->offset_mat, m);
         }
         p->pos.x = m[3][0];
         p->pos.y = m[3][1];
@@ -81,18 +81,18 @@ void MotionClear(cModel* model, u32 flag)
             p->sca.y = 1.0f;
             p->sca.z = 1.0f;
         }
-        p->field_0x114 &= ~0x4;
-        p->field_0x114 &= ~0x100;
-        p->field_0x114 &= ~0x10;
-        p->field_0x114 &= ~0x200;
+        p->flag &= ~0x4;
+        p->flag &= ~0x100;
+        p->flag &= ~0x10;
+        p->flag &= ~0x200;
     }
-    if (info->field_0xe4) {
+    if (info->attach_camera) {
         for (int i = 0; i < 5; i++) {
-            info->field_0xe4->track[i] = 0xFF;
+            info->attach_camera->track[i] = 0xFF;
         }
-        info->field_0xe4->type = 0;
+        info->attach_camera->type = 0;
         for (int i = 0; i < 5; i++) {
-            memset(&info->field_0xe4->value[i], 0, sizeof(Vec));
+            memset(&info->attach_camera->value[i], 0, sizeof(Vec));
         }
     }
     model->motion.data = NULL;
@@ -121,7 +121,7 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     info->loop_ang = vecZero;
     info->data = data;
     info->flag = flag;
-    info->field_0xbe = 0;
+    info->end_state = 0;
     info->state &= 0x7FFFFFFF;
     info->state |= 0x4000000;
     if (data == NULL) {
@@ -130,24 +130,24 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
 
     if (seq == NULL) {
         info->seq = NULL;
-        info->field_0xdc = *(u16*)data & 0x3FFF;
+        info->seq_max_frame = *(u16*)data & 0x3FFF;
         if (!(flag & MOTION_LOOP)) {
-            info->field_0xdc++;
+            info->seq_max_frame++;
         }
-        if (frame >= info->field_0xdc) {
-            frame = info->field_0xdc - 1;
+        if (frame >= info->seq_max_frame) {
+            frame = info->seq_max_frame - 1;
         }
-        info->field_0xd4 = frame;
-        info->next_seq.field_0x0 = info->next_seq.se_no = 0;
-        info->now_seq.field_0x0 = info->now_seq.se_no = 0;
-        info->old_seq.field_0x0 = info->old_seq.se_no = 0;
+        info->seq_frame = frame;
+        info->next_seq.flag = info->next_seq.se_no = 0;
+        info->now_seq.flag = info->now_seq.se_no = 0;
+        info->old_seq.flag = info->old_seq.se_no = 0;
     } else {
         info->seq = (MOTION_SEQ*)((u8*)seq + 4);
-        info->field_0xdc = *(u16*)seq;
-        if (frame >= info->field_0xdc) {
-            frame = info->field_0xdc - 1;
+        info->seq_max_frame = *(u16*)seq;
+        if (frame >= info->seq_max_frame) {
+            frame = info->seq_max_frame - 1;
         }
-        info->field_0xd4 = frame;
+        info->seq_frame = frame;
         if (((u8*)seq)[2] & 1) {
             info->flag = flag | MOTION_SEQ_BACK;
         } else {
@@ -155,10 +155,10 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
         }
     }
     if (info->seq == NULL) {
-        info->now_seq.frame = info->next_seq.frame = info->field_0xd4 * 64.0f;
+        info->now_seq.frame = info->next_seq.frame = info->seq_frame * 64.0f;
     } else {
-        info->next_seq = info->now_seq = info->old_seq = info->seq[(u16)info->field_0xd4];
-        info->old_seq.field_0x0 = info->old_seq.se_no = 0;
+        info->next_seq = info->now_seq = info->old_seq = info->seq[(u16)info->seq_frame];
+        info->old_seq.flag = info->old_seq.se_no = 0;
     }
 
     info->max_frame = *(u16*)info->data;
@@ -179,13 +179,13 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     info->key = key;
     info->ang_track = 0xFFFF;
     info->pos_track = 0xFFFF;
-    if (info->field_0xe4) {
+    if (info->attach_camera) {
         for (i = 0; i < 5; i++) {
-            info->field_0xe4->track[i] = 0xFF;
+            info->attach_camera->track[i] = 0xFF;
         }
-        info->field_0xe4->type = 0;
+        info->attach_camera->type = 0;
         for (i = 0; i < 5; i++) {
-            memset(&info->field_0xe4->value[i], 0, sizeof(Vec));
+            memset(&info->attach_camera->value[i], 0, sizeof(Vec));
         }
     }
 
@@ -196,27 +196,27 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
             info->pos_track = i;
         } else if (kind == 0x40) {
             info->ang_track = i;
-        } else if (info->field_0xe4) {
+        } else if (info->attach_camera) {
             if ((root == 6 || root == 7) && !(info->flag & MOTION_NO_CAMERA)) {
                 if (root == 6) {
-                    info->field_0xe4->type = 1;
+                    info->attach_camera->type = 1;
                 } else if (root == 7) {
-                    info->field_0xe4->type = 2;
+                    info->attach_camera->type = 2;
                 }
                 int no = info->track_kind[i];
                 if (kind == 4) {
                     if (no == 0) {
-                        info->field_0xe4->track[0] = i;
+                        info->attach_camera->track[0] = i;
                     } else if (no == 1) {
-                        info->field_0xe4->track[1] = i;
+                        info->attach_camera->track[1] = i;
                     } else if (no == 4) {
-                        info->field_0xe4->track[4] = i;
+                        info->attach_camera->track[4] = i;
                     }
                 } else if (kind == 2) {
                     if (no == 2) {
-                        info->field_0xe4->track[2] = i;
+                        info->attach_camera->track[2] = i;
                     } else if (no == 3) {
-                        info->field_0xe4->track[3] = i;
+                        info->attach_camera->track[3] = i;
                     }
                 }
             }
@@ -225,7 +225,7 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
 
     cParts* p;
     for (p = model->parts; p; p = p->next_parts) {
-        if (!(p->field_0x114 & 0x4000000)) {
+        if (!(p->flag & 0x4000000)) {
             memset(p->ang_key, 0, sizeof(p->ang_key));
             memset(p->pos_key, 0, sizeof(p->pos_key));
             memset(p->sca_key, 0, sizeof(p->sca_key));
@@ -238,30 +238,30 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     info->key_no[1][0] = info->key_no[1][1] = info->key_no[1][2] = 0;
     info->key_no[2][0] = info->key_no[2][1] = info->key_no[2][2] = 0;
     info->key_no[3][0] = info->key_no[3][1] = info->key_no[3][2] = 0;
-    if (info->field_0xe4) {
-        memset(info->field_0xe4->key_no[0], 0, sizeof(info->field_0xe4->key_no[0]));
-        memset(info->field_0xe4->key_no[1], 0, sizeof(info->field_0xe4->key_no[1]));
-        memset(info->field_0xe4->key_no[2], 0, sizeof(info->field_0xe4->key_no[2]));
-        memset(info->field_0xe4->key_no[3], 0, sizeof(info->field_0xe4->key_no[3]));
-        memset(info->field_0xe4->key_no[4], 0, sizeof(info->field_0xe4->key_no[4]));
+    if (info->attach_camera) {
+        memset(info->attach_camera->key_no[0], 0, sizeof(info->attach_camera->key_no[0]));
+        memset(info->attach_camera->key_no[1], 0, sizeof(info->attach_camera->key_no[1]));
+        memset(info->attach_camera->key_no[2], 0, sizeof(info->attach_camera->key_no[2]));
+        memset(info->attach_camera->key_no[3], 0, sizeof(info->attach_camera->key_no[3]));
+        memset(info->attach_camera->key_no[4], 0, sizeof(info->attach_camera->key_no[4]));
     }
 
     if (hokan) {
-        info->hokan_count = info->field_0xde = hokan;
+        info->hokan_count = info->hokan_num = hokan;
         for (p = model->parts; p; p = p->next_parts) {
             PSMTXCopy(p->local_mat, p->old_mtx);
         }
     } else {
-        info->hokan_count = info->field_0xde = 0;
+        info->hokan_count = info->hokan_num = 0;
     }
-    info->field_0xbe = 0;
+    info->end_state = 0;
 
     /* where the motion was one frame before */
     int prev;
     if (info->flag & MOTION_BACK) {
         prev = frame + 1;
-        if (prev >= info->field_0xdc) {
-            prev = info->field_0xdc - 1;
+        if (prev >= info->seq_max_frame) {
+            prev = info->seq_max_frame - 1;
         }
     } else {
         prev = frame - 1;
@@ -326,7 +326,7 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
         VecRadLimit(&info->loop_ang.x);
     }
 
-    ATTACH_CAMERA* cam = info->field_0xe4;
+    ATTACH_CAMERA* cam = info->attach_camera;
     if (cam) {
         if (cam->type) {
             if (cam->track[4] != 0xFF) {
@@ -345,11 +345,11 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
                 cam->base = &cam->mtx;
             }
         }
-        if (info->field_0xe4) {
-            if (info->field_0xe4->type) {
-                CamCtrl.registAttachCamera(info->field_0xe4, model);
+        if (info->attach_camera) {
+            if (info->attach_camera->type) {
+                CamCtrl.registAttachCamera(info->attach_camera, model);
             } else {
-                CamCtrl.deleteAttachCamera(info->field_0xe4, model);
+                CamCtrl.deleteAttachCamera(info->attach_camera, model);
             }
         }
     }
@@ -385,7 +385,7 @@ int MotionMove(cModel* model, CAMERA* camera)
     Vec blend_ang;
 
     if (model->blend_motion) {
-        model->blend_motion->field_0xd8 = model->motion.field_0xd8;
+        model->blend_motion->seq_speed = model->motion.seq_speed;
     }
     MOTION_INFO* info = &model->motion;
     if (model->motion.flag & 1) {
@@ -470,7 +470,7 @@ int MotionMove(cModel* model, CAMERA* camera)
             if (!(model->blend_motion->state & 0x80000000)) {
                 if (ratio != 0.0f) {
                     for (p = model->parts; p; p = p->next_parts) {
-                        if (!(p->field_0x114 & 0x3000000)) {
+                        if (!(p->flag & 0x3000000)) {
                             SavePoseM(p);
                         }
                     }
@@ -483,20 +483,20 @@ int MotionMove(cModel* model, CAMERA* camera)
             } else {
                 if (ratio != 0.0f) {
                     for (p = model->parts; p; p = p->next_parts) {
-                        if (!(p->field_0x114 & 0x3000000)) {
+                        if (!(p->flag & 0x3000000)) {
                             SavePoseM(p);
                         }
                     }
                     model->motion.flag |= 0x2000;
                     for (p = model->parts; p; p = p->next_parts) {
-                        if (!(p->field_0x114 & 0x3000000)) {
+                        if (!(p->flag & 0x3000000)) {
                             ClearPose(p);
                         }
                     }
                     MotionMoveCore(model, model->blend_motion, NULL);
                     MotionSequenceCtrl(model->blend_motion);
                     for (p = model->parts; p; p = p->next_parts) {
-                        if (!(p->field_0x114 & 0x3000000)) {
+                        if (!(p->flag & 0x3000000)) {
                             AddPose(p);
                         }
                     }
@@ -543,8 +543,8 @@ int MotionMove(cModel* model, CAMERA* camera)
                 cParts* from = model->getPartsPtr(*data++);
                 cParts* to = model->getPartsPtr(*data++);
                 f32 rate = *data++ / 100.0f;
-                if (part->field_0x114 & 0x10000) {
-                    part->field_0x114 &= ~0x10000;
+                if (part->flag & 0x10000) {
+                    part->flag &= ~0x10000;
                 } else {
                     Mtx from_rot;
                     Mtx to_rot;
@@ -553,7 +553,7 @@ int MotionMove(cModel* model, CAMERA* camera)
                     Quaternion quat;
                     Mtx rot;
                     Mtx inv;
-                    part->field_0x114 &= ~0x10000000;
+                    part->flag &= ~0x10000000;
                     PSMTXIdentity(from_rot);
                     from_rot[0][0] = from->mat[0][0];
                     from_rot[0][1] = from->mat[0][1];
@@ -599,7 +599,7 @@ int MotionMove(cModel* model, CAMERA* camera)
     }
 end:
     model->ang.y = LIMIT_ANGLE(model->ang.y);
-    return model->motion.field_0xbe;
+    return model->motion.end_state;
 }
 
 /* Moves the parts by a motion that is not the model's own. */
@@ -610,7 +610,7 @@ int MotionMoveSub(cModel* model, MOTION_INFO* info)
     if (info->hokan_count) {
         MotionHokan(model, info);
     }
-    return info->field_0xbe;
+    return info->end_state;
 }
 
 /* Puts the parts to where they are at the frame of now. */
@@ -633,7 +633,7 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
     if (!(info->flag & 0x8000)) {
         info->frame = (info->next_seq.frame >> 6) + (info->next_seq.frame & 0x3F) * (1.0f / 64.0f);
     } else {
-        info->frame = info->field_0xd4;
+        info->frame = info->seq_frame;
     }
     info->old_frame = info->now_frame;
     info->now_frame = info->frame;
@@ -668,8 +668,8 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
     }
     info->state &= ~0x4000000;
     ATTACH_CAMERA* cam = NULL;
-    if (info->field_0xe4 && info->field_0xe4->type) {
-        cam = info->field_0xe4;
+    if (info->attach_camera && info->attach_camera->type) {
+        cam = info->attach_camera;
     }
     if ((info->flag & MOTION_MIRROR) && mirror == NULL) {
         info->flag &= ~MOTION_MIRROR;
@@ -716,16 +716,16 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
             if (p == NULL) {
                 continue;
             }
-            if (p->field_0x114 & 0x20000000) {
+            if (p->flag & 0x20000000) {
                 continue;
             }
-            p->field_0x114 |= 0x10010000;
+            p->flag |= 0x10010000;
             if (info->state & 0x80000000) {
-                p->field_0x114 |= 0x80000000;
+                p->flag |= 0x80000000;
             }
             set->type = (info->track_type[i] & 0xFF) >> 4;
             set->key = info->key[i];
-            if (p->field_0x114 & 0x4000000) {
+            if (p->flag & 0x4000000) {
                 set->field_0x8 |= 8;
             } else {
                 set->field_0x8 &= ~8;
@@ -811,19 +811,19 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
     bool is_scale = isScaleModel(model);
 
     info->hokan_count--;
-    f32 rate = info->field_0xde - info->hokan_count;
-    rate /= info->field_0xde;
+    f32 rate = info->hokan_num - info->hokan_count;
+    rate /= info->hokan_num;
     f32 rest = 1.0f - rate;
     cParts* p = model->parts;
     while (p) {
         if (!(model->motion.flag & 0x2000)) {
-            if (!(p->field_0x114 & 0x10000000)) {
+            if (!(p->flag & 0x10000000)) {
                 p = p->next_parts;
                 continue;
             }
-            p->field_0x114 &= ~0x10000000;
+            p->flag &= ~0x10000000;
         } else {
-            if (!(p->field_0x114 & 0x80000000)) {
+            if (!(p->flag & 0x80000000)) {
                 p = p->next_parts;
                 continue;
             }
@@ -906,17 +906,17 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
                 if (isInverseSize(parent->world_sca.x * p->sca.x) &&
                     isInverseSize(parent->world_sca.y * p->sca.y) &&
                     isInverseSize(parent->world_sca.z * p->sca.z)) {
-                    p->field_0x114 |= 0x20000;
+                    p->flag |= 0x20000;
                 }
             }
         } else {
-            p->field_0x114 &= ~0x20000;
+            p->flag &= ~0x20000;
         }
 
         f32 sca_x;
         f32 sca_y;
         f32 sca_z;
-        if (p->field_0x114 & 0x20000) {
+        if (p->flag & 0x20000) {
             sca_x = 1.0f / p->parent->sca.x;
             sca_y = 1.0f / p->parent->sca.y;
             sca_z = 1.0f / p->parent->sca.z;
@@ -929,7 +929,7 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
             sca_y = old_y * rest + now_y * rate;
             sca_z = old_z * rest + now_z * rate;
         }
-        p->field_0x114 &= ~0x20000;
+        p->flag &= ~0x20000;
         p->local_mat[0][0] *= sca_x;
         p->local_mat[0][1] *= sca_x;
         p->local_mat[0][2] *= sca_x;
@@ -994,10 +994,10 @@ void MotionGetSpeed(cModel* model, MOTION_INFO* info, u8 flag, tagVec* speed, ta
     }
     PSVECSubtract(&ang, &info->old_ang, (Vec*)ang_speed);
     PSVECSubtract(&pos, &info->old_pos, (Vec*)speed);
-    if (info->field_0xbe & MOTION_STATE_LOOP) {
+    if (info->end_state & MOTION_STATE_LOOP) {
         PSVECAdd((Vec*)speed, &info->loop_pos, (Vec*)speed);
         PSVECAdd((Vec*)ang_speed, &info->loop_ang, (Vec*)ang_speed);
-    } else if (info->field_0xbe & MOTION_STATE_LOOP_BACK) {
+    } else if (info->end_state & MOTION_STATE_LOOP_BACK) {
         PSVECSubtract((Vec*)speed, &info->loop_pos, (Vec*)speed);
         PSVECSubtract((Vec*)ang_speed, &info->loop_ang, (Vec*)ang_speed);
     }
@@ -1017,8 +1017,8 @@ void MotionGetSpeed(cModel* model, MOTION_INFO* info, u8 flag, tagVec* speed, ta
         }
     }
     if ((info->flag & 0x400) && info->hokan_count - 1 > 0) {
-        int num = info->field_0xde + 1;
-        f32 rate = (f32)(num - info->hokan_count) / info->field_0xde;
+        int num = info->hokan_num + 1;
+        f32 rate = (f32)(num - info->hokan_count) / info->hokan_num;
         f32 rest = 1.0f - rate;
         speed->x = info->speed.x * rest + speed->x * rate;
         speed->z = info->speed.z * rest + speed->z * rate;
@@ -1044,47 +1044,47 @@ int MotionSequenceCtrl(MOTION_INFO* info)
 {
     info->old_seq = info->now_seq;
     if (!(info->flag & MOTION_STOP)) {
-        info->field_0xbe = 0;
+        info->end_state = 0;
         if (info->flag & MOTION_BACK) {
             if (info->flag & MOTION_LOOP) {
-                if (info->field_0xd4 <= 0.0f) {
-                    info->field_0xd4 += info->field_0xdc;
-                    info->field_0xbe = MOTION_STATE_LOOP_BACK;
+                if (info->seq_frame <= 0.0f) {
+                    info->seq_frame += info->seq_max_frame;
+                    info->end_state = MOTION_STATE_LOOP_BACK;
                 } else {
-                    info->field_0xd4 -= info->field_0xd8 * pG->field_0x78;
+                    info->seq_frame -= info->seq_speed * pG->motion_speed;
                 }
             } else {
-                if (info->field_0xd4 <= 0.0f) {
-                    info->field_0xd4 = 0.0f;
-                    info->field_0xbe = MOTION_STATE_END_BACK;
+                if (info->seq_frame <= 0.0f) {
+                    info->seq_frame = 0.0f;
+                    info->end_state = MOTION_STATE_END_BACK;
                 } else {
-                    info->field_0xd4 -= info->field_0xd8 * pG->field_0x78;
+                    info->seq_frame -= info->seq_speed * pG->motion_speed;
                 }
             }
         } else {
-            info->field_0xd4 += info->field_0xd8 * pG->field_0x78;
+            info->seq_frame += info->seq_speed * pG->motion_speed;
             if (info->flag & MOTION_LOOP) {
-                if (info->field_0xd4 >= info->field_0xdc) {
-                    info->field_0xd4 -= info->field_0xdc;
-                    info->field_0xbe = MOTION_STATE_LOOP;
+                if (info->seq_frame >= info->seq_max_frame) {
+                    info->seq_frame -= info->seq_max_frame;
+                    info->end_state = MOTION_STATE_LOOP;
                 }
             } else {
-                if (info->field_0xd4 >= info->field_0xdc) {
-                    info->field_0xd4 = info->field_0xdc - 1;
-                    info->field_0xbe = MOTION_STATE_END;
+                if (info->seq_frame >= info->seq_max_frame) {
+                    info->seq_frame = info->seq_max_frame - 1;
+                    info->end_state = MOTION_STATE_END;
                 }
             }
         }
         info->now_seq = info->next_seq;
         if (info->seq == NULL) {
-            info->next_seq.frame = info->field_0xd4 * 64.0f;
+            info->next_seq.frame = info->seq_frame * 64.0f;
         } else {
-            u16 no = info->field_0xd4;
+            u16 no = info->seq_frame;
             info->next_seq = info->seq[no];
-            if (no != info->field_0xd4) {
-                f32 rate = info->field_0xd4 - no;
-                u16 next = info->field_0xd4 + 1.0f;
-                if (next >= info->field_0xdc) {
+            if (no != info->seq_frame) {
+                f32 rate = info->seq_frame - no;
+                u16 next = info->seq_frame + 1.0f;
+                if (next >= info->seq_max_frame) {
                     f32 max_frame = info->max_frame * 64.0f;
                     if (max_frame == info->seq[no].frame) {
                         info->next_seq.frame = rate * 64.0f;
@@ -1099,9 +1099,9 @@ int MotionSequenceCtrl(MOTION_INFO* info)
     } else {
         info->now_seq = info->next_seq;
         info->next_seq.se_no = 0;
-        info->field_0xbe &= ~0xF;
+        info->end_state &= ~0xF;
     }
-    return info->field_0xbe;
+    return info->end_state;
 }
 
 u16 FcvGetMaxFrame(void* data)
@@ -1159,7 +1159,7 @@ int MotionGetState(cModel* model)
     if (info->data == NULL) {
         return -1;
     }
-    return info->field_0xbe;
+    return info->end_state;
 }
 
 typedef void (*GET_KEY_FUNC)(u32 key, int from, int to, f32* value, f32* tangent);

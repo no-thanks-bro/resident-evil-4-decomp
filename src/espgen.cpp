@@ -59,7 +59,7 @@ static ESPGEN_FUNC EspgenDestructTbl[0x40] = { NULL };
 
 cEspgen g_DmyEspgen;
 
-static inline bool isStopped(const cEffectCore& core) { return (core.field_0x00 & 1) == 0; }
+static inline bool isStopped(const cEffectCore& core) { return (core.flag & 1) == 0; }
 
 /* Is it in use, and not stopped by an event? */
 static inline int ESPGEN_IsActive(cEspgen* gen)
@@ -203,7 +203,7 @@ int EspgenMove()
             continue;
         }
         if (GetEspgenIdMax() > gen->id) {
-            if (stop && !(gen->core.field_0x00 & 0x8000)) {
+            if (stop && !(gen->core.flag & 0x8000)) {
                 continue;
             }
             if (gen->id < 0x40) {
@@ -248,10 +248,10 @@ void EspgenDelete(u16 flag, u8 kind, void* owner)
 
     for (u32 i = 0; i < espgen_num; i++, gen++) {
         if (gen->be_flag & 1 && !(gen->be_flag & 2)) {
-            if (flag && (gen->core.field_0x00 & ~0x700) != flag) {
+            if (flag && (gen->core.flag & ~0x700) != flag) {
                 continue;
             }
-            if (kind && gen->core.field_0x02 != kind) {
+            if (kind && gen->core.kind != kind) {
                 continue;
             }
             if (owner && gen->core.owner != owner) {
@@ -269,7 +269,7 @@ void EspgenDeleteEvent()
 
     for (u32 i = 0; i < espgen_num; i++, gen++) {
         if (gen->be_flag & 1 && !(gen->be_flag & 2)) {
-            if (isStopped(gen->core) && !(gen->core.field_0x00 & 0x800)) {
+            if (isStopped(gen->core) && !(gen->core.flag & 0x800)) {
                 PushEspgen(gen);
             }
         }
@@ -335,7 +335,7 @@ int EspgenSeqSet(cEspSeqHead* head, u32 no, cEffectCore* core, cModel* model, u3
         EspGenSetMoveLoop(tbl->gen_life);
         return 1;
     }
-    if (!PullEspEspgen(&gen, core->field_0x00, core->field_0x02, core->field_0x04, core->owner, core->field_0x03, 0)) {
+    if (!PullEspEspgen(&gen, core->flag, core->kind, core->no, core->owner, core->field_0x03, 0)) {
         return 0;
     }
     gen->id = tbl->gen_id;

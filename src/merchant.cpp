@@ -677,7 +677,7 @@ void stockDataAdd(MERCHANT_DATA* data, STOCK_INFO* info, u32 type)
                 break;
             }
         }
-        if (pG->field_0x7ec5 >= 6 && info->id == 0xFE) {
+        if (pG->level >= 6 && info->id == 0xFE) {
             found = true;
         }
         if (!found) {
@@ -869,7 +869,7 @@ int Merchant::stockNum(u16 id)
     }
     switch (id) {
     case 0xFE:
-        if (pG->field_0x7ec5 < 6) {
+        if (pG->level < 6) {
             return ItemMgr.num(0xFE) == 0;
         }
         return 0;
@@ -1351,7 +1351,7 @@ int Merchant::sellPrice(u16 id, int num)
         } else if (id == 0x53) {
             price = 300000;
         } else {
-            if (pG->field_0x7ec5 < 5 && id == 0x7D) {
+            if (pG->level < 5 && id == 0x7D) {
                 price = 12000;
             }
             if (itemType(id) == ITEM_TYPE_WEAPON && num == 1) {

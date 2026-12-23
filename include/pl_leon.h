@@ -23,13 +23,13 @@ public:
     virtual void setWound();
     virtual void initCloth()
     {
-        if (pG->field_0x7eeb != 2) {
+        if (pG->pl_costume != 2) {
             PlClothSetLeon(this, &leonHair, &leonJacket, &leonHolster);
         }
     }
     virtual void moveCloth()
     {
-        if (pG->field_0x7eeb != 2) {
+        if (pG->pl_costume != 2) {
             PlClothMoveLeon(this, &leonHair, &leonJacket, &leonHolster);
         }
     }

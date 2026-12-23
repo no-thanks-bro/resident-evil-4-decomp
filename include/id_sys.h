@@ -13,7 +13,7 @@ struct B_SPLINE_3_PTR;
 enum ID_CLASS { ID_CLASS_0 };
 
 struct ID_UNIT {
-    u8 field_0x00;                   /* 0x00: 0xFF = free, 1 = in use, 4 = moves, 8 = is drawn */
+    u8 be_flag;                      /* 0x00: 0xFF = free, 1 = in use, 4 = moves, 8 = is drawn */
     u8 field_0x01;                   /* 0x01 */
     u8 field_0x02;                   /* 0x02 ? */
     u8 field_0x03;                   /* 0x03 */
@@ -24,13 +24,13 @@ struct ID_UNIT {
     u8 field_0x08[0x8];              /* 0x08 */
     Mtx field_0x10;                  /* 0x10: with the one of its parent */
     Mtx field_0x50;                  /* 0x50 */
-    ID_UNIT* field_0x90;             /* 0x90: parent */
-    ID_UNIT* field_0x94;             /* 0x94: first child */
-    ID_UNIT* field_0x98;             /* 0x98: the one in front of it with the same parent */
-    ID_UNIT* field_0x9c;             /* 0x9C: the one behind it with the same parent */
-    u8 field_0xa0;                   /* 0xA0 */
+    ID_UNIT* parent;                 /* 0x90: parent */
+    ID_UNIT* child;                  /* 0x94: the first one */
+    ID_UNIT* prev_unit;              /* 0x98: the one in front of it with the same parent */
+    ID_UNIT* next_unit;              /* 0x9C: the one behind it with the same parent */
+    u8 tex_no;                       /* 0xA0: 0xFF = none */
     u8 field_0xa1;                   /* 0xA1 */
-    u8 field_0xa2;                   /* 0xA2 */
+    u8 ptn_no;                       /* 0xA2: which picture of its texture */
     u8 field_0xa3;                   /* 0xA3 */
     u8 field_0xa4;                   /* 0xA4 */
     u8 field_0xa5;                   /* 0xA5 ? */
@@ -42,41 +42,41 @@ struct ID_UNIT {
     u8 field_0xaf;                   /* 0xAF */
     u8 field_0xb0;                   /* 0xB0 ? */
     u8 field_0xb1;                   /* 0xB1 ? */
-    u8 field_0xb2;                   /* 0xB2 */
-    u8 field_0xb3;                   /* 0xB3 */
+    u8 stop_flag;                    /* 0xB2: 1 = its way, 2 = its scale, ... stand still */
+    u8 anm_flag;                     /* 0xB3: 2 = moveAnm() leaves ptn_no alone */
     u8 field_0xb4;                   /* 0xB4 ? */
     u8 field_0xb5;                   /* 0xB5 ? */
     u8 field_0xb6;                   /* 0xB6 ? */
     u8 field_0xb7;                   /* 0xB7 ? */
     u8 field_0xb8;                   /* 0xB8 */
-    u8 field_0xb9;                   /* 0xB9 */
+    u8 end_flag;                     /* 0xB9: a bit for each of them that has come to its end */
     u8 field_0xba[0x6];              /* 0xBA */
-    Vec field_0xc0;                  /* 0xC0 */
+    Vec pos;                         /* 0xC0 */
     Vec field_0xd0;                  /* 0xD0: where it is on its way, with 0xC0 */
     Vec vtx[4];                      /* 0xE0: the corners */
-    float field_0x120;               /* 0x120 */
-    float field_0x124;               /* 0x124 */
+    float width;                     /* 0x120 */
+    float height;                    /* 0x124 */
     u8 field_0x128[0x8];             /* 0x128 */
-    u8 field_0x130;                  /* 0x130 */
-    u8 field_0x131;                  /* 0x131 */
-    u8 field_0x132;                  /* 0x132 */
-    u8 field_0x133;                  /* 0x133 */
-    u8 field_0x134;                  /* 0x134 */
-    u8 field_0x135;                  /* 0x135 */
-    u8 field_0x136;                  /* 0x136 */
-    u8 field_0x137;                  /* 0x137 */
-    float field_0x138;               /* 0x138 */
-    float field_0x13c;               /* 0x13C */
-    float field_0x140;               /* 0x140 */
-    float field_0x144;               /* 0x144 */
+    u8 r0;                           /* 0x130: the color it begins with */
+    u8 g0;                           /* 0x131 */
+    u8 b0;                           /* 0x132 */
+    u8 a0;                           /* 0x133 */
+    u8 r1;                           /* 0x134: the one it ends with */
+    u8 g1;                           /* 0x135 */
+    u8 b1;                           /* 0x136 */
+    u8 a1;                           /* 0x137 */
+    float r;                         /* 0x138: the present one */
+    float g;                         /* 0x13C */
+    float b;                         /* 0x140 */
+    float a;                         /* 0x144 */
     u8 field_0x148[0x8];             /* 0x148 */
-    Vec field_0x150;                 /* 0x150 */
+    Vec ang;                         /* 0x150 */
     Vec field_0x160;                 /* 0x160 */
     float field_0x170;               /* 0x170 */
     float field_0x174;               /* 0x174 */
     float field_0x178;               /* 0x178 */
     float field_0x17c;               /* 0x17C */
-    OTW field_0x180;                 /* 0x180 */
+    OTW otw;                         /* 0x180 */
     FUNC_PATH_PTR* field_0x198;      /* 0x198 */
     B_SPLINE_3_PTR* field_0x19c;     /* 0x19C */
     HERMITE_1_PTR* field_0x1a0;      /* 0x1A0 */

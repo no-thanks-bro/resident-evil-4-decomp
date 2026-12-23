@@ -90,7 +90,7 @@ void R217Init()
     RSF_ON(pG->room_no, 3);
     for (u32 i = 0; i < TARGET_MAX; i++) {
         if (!RSF_CK(pG->room_no, i + 2)) {
-            pWork->hit[i] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &SmdGetObjPtr(i + TARGET_OBJ)->pos,
+            pWork->hit[i] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(i + TARGET_OBJ)->pos,
                                      &SmdGetObjPtr(i + TARGET_OBJ)->ang, 0);
             YarareInitCube(pWork->hit[i], 0.0f, target_y, target_z, target_w, target_h, target_d, 0, 1);
         } else {
@@ -128,7 +128,7 @@ void R217Init()
 
 void R217Main()
 {
-    if (SCF_CK(SCENARIO_FLAG_21) && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->field_0x1d0, 0)) {
+    if (SCF_CK(SCENARIO_FLAG_21) && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->sce_at_flag, 0)) {
         RSF_ON(pG->room_no, 1);
         SceExec(20, (void*)secondTask, NULL, 0, (SCE_PRIORITY)2, NULL);
     }
@@ -225,7 +225,7 @@ void R217Main()
             pWork->em[9].setGoto(&pPL->pos, 1);
         }
     }
-    if (Flg_ck(pG->field_0x1d0, 1)) {
+    if (Flg_ck(pG->sce_at_flag, 1)) {
         SmdSetTrans(0x52, 0);
         SmdSetTrans(0x53, 0);
         SmdSetTrans(0x54, 0);

@@ -24,7 +24,7 @@ public:
     u8 field_0x10;        /* 0x10 */
     u8 field_0x11;        /* 0x11 */
     u8 field_0x12;        /* 0x12 */
-    u8 field_0x13;        /* 0x13 */
+    u8 pos_type;          /* 0x13: ESP_POS_... */
     u16 fade_end;         /* 0x14: nearer to the camera than this it is not seen */
     u16 fade_start;       /* 0x16 */
     u32 flag;             /* 0x18: from the table */
@@ -65,7 +65,7 @@ public:
     u8 anm_no;            /* 0xD4 */
     u8 anm_speed;         /* 0xD5: 0x20 = one picture in a frame */
     u16 anm_count;        /* 0xD6 */
-    float field_0xd8;     /* 0xD8 */
+    float radius;         /* 0xD8 */
     float field_0xdc;     /* 0xDC */
     Mtx mat;              /* 0xE0 */
     u8 type;              /* 0x120: 0 = turned to the camera */

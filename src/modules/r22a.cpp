@@ -84,7 +84,7 @@ static void ladderTask(int no)
     FadeIn(2, 10);
     SceEventStart(false);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     if (no == 0) {
         SndStrReq(1, 0x25, 0x80000003, 0, 0, 0.0f);
@@ -137,7 +137,7 @@ static void ladderTask(int no)
     }
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     SceEventEnd(0);
     CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     FadeIn(2, 30);

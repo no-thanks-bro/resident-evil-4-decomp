@@ -61,14 +61,14 @@ cModel::cModel()
     model_info = NULL;
     field_0x194 = 0;
     memset(&motion, 0, sizeof(MOTION_INFO));
-    motion.field_0xd8 = 1.0f;
+    motion.seq_speed = 1.0f;
     ot_no = 0xFFFF;
     blend_motion = NULL;
     parts_tbl = 0;
     field_0x390 = 0;
     field_0x394 = 0;
     field_0x3b4 = 0;
-    motion.field_0xe4 = NULL;
+    motion.attach_camera = NULL;
 }
 
 static void setPlayerParts(cModel* model)
@@ -76,7 +76,7 @@ static void setPlayerParts(cModel* model)
     for (u32 i = 0x22; i < 0x40; i++) {
         cParts* p = model->getPartsPtr(i);
         if (p) {
-            p->field_0x114 |= 0x2;
+            p->flag |= 0x2;
         }
     }
 }
@@ -155,11 +155,11 @@ void cModel::setPartsOffset(cModelData* data)
     }
     PSMTXTrans(mat, 0.0f, 0.0f, 0.0f);
     for (p = parts; p; p = p->next_parts) {
-        PSMTXIdentity(p->field_0x120);
-        PSVECScale(&p->pos, (Vec*)p->field_0x120[3], -1.0f);
-        p->field_0x120[3][3] = 1.0f;
+        PSMTXIdentity(p->offset_mat);
+        PSVECScale(&p->pos, (Vec*)p->offset_mat[3], -1.0f);
+        p->offset_mat[3][3] = 1.0f;
         if (p->parent != this) {
-            PSMTXConcat(((cParts*)p->parent)->field_0x120, p->field_0x120, p->field_0x120);
+            PSMTXConcat(((cParts*)p->parent)->offset_mat, p->offset_mat, p->offset_mat);
         }
     }
     PSMTXTrans(mat, pos.x, pos.y, pos.z);
@@ -202,10 +202,10 @@ void cModel::partsMatCalc()
 void cModel::matBlend(float ratio, u32 marked)
 {
     for (cParts* p = parts; p; p = p->next_parts) {
-        if (p->field_0x114 & 0x3000000) {
+        if (p->flag & 0x3000000) {
             continue;
         }
-        if (marked && !(p->field_0x114 & 0x80000000)) {
+        if (marked && !(p->flag & 0x80000000)) {
             continue;
         }
         if (ratio == 1.0f) {
@@ -378,7 +378,7 @@ void cModel::partsWorldCalc()
     world_sca = sca;
     for (cParts* p = parts; p; p = p->next_parts) {
         cCoord* coord = p->parent;
-        if (p->field_0x114 & 0x2) {
+        if (p->flag & 0x2) {
             continue;
         }
         LoadPartsMatrix(coord->mat, p->local_mat, coord->world_sca, p->sca, p->world);
@@ -392,16 +392,16 @@ void cModel::partsWorldCalc()
         } else {
             ConcatPartsMatrix(p->mat);
         }
-        if (p->field_0x114 & 0x40000000) {
-            p->field_0x114 &= ~0x40000000;
-            RotPartsX(p->mat, p->field_0x1b0.x);
-            RotPartsZ(p->mat, p->field_0x1b0.z);
-            PSMTXRotRad(*(Mtx*)SCRATCH_PAD, 'y', p->field_0x1b0.y);
+        if (p->flag & 0x40000000) {
+            p->flag &= ~0x40000000;
+            RotPartsX(p->mat, p->add_ang.x);
+            RotPartsZ(p->mat, p->add_ang.z);
+            PSMTXRotRad(*(Mtx*)SCRATCH_PAD, 'y', p->add_ang.y);
             RotPartsMatrix(*(Mtx*)SCRATCH_PAD);
         }
         StorePartsMatrix(p->mat, p->world, p->world_sca);
     }
-    motion.field_0x70 = pos;
+    motion.calc_pos = pos;
 }
 
 void cModel::setParent(cCoord* coord, tagVec& pos, tagVec& ang)

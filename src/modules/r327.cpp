@@ -225,7 +225,7 @@ static void addEmTask()
 
     SceSleep(1);
     while (tbl[i].no != -1) {
-        if ((u32)SceCountEmAlive(0x10, 0x20) < 8 && Flg_ck(pG->field_0x1d0, 0)) {
+        if ((u32)SceCountEmAlive(0x10, 0x20) < 8 && Flg_ck(pG->sce_at_flag, 0)) {
             pWork->em[tbl[i].no].setEm(tbl[i].list_no, -1, false, true, true);
             i++;
         }

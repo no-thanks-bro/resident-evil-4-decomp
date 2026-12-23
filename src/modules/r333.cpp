@@ -475,7 +475,7 @@ static void ending()
             SceSleep(1);
         }
     }
-    if (palger == 1 && pG->field_0x7ec5 == 6 && !Flg_ck(pSys->field_0x04, 2)) {
+    if (palger == 1 && pG->level == 6 && !Flg_ck(pSys->field_0x04, 2)) {
         Flg_on(pSys->field_0x04, 2);
         result->omake_init(data, true);
         FadeIn(2, fade_time);
@@ -492,7 +492,7 @@ static void ending()
             SceSleep(1);
         }
     }
-    if (palger != 2 && pG->field_0x7ec5 == 6 && !Flg_ck(pSys->field_0x04, 13)) {
+    if (palger != 2 && pG->level == 6 && !Flg_ck(pSys->field_0x04, 13)) {
         omakeGet* omake = new omakeGet;
         omake->init();
         while (omake->move(0xB7)) {
@@ -521,7 +521,7 @@ static void ending()
         Flg_on(&pSys->field_0x28, 7);
     }
     Flg_on(pSys->field_0x04, 0);
-    if (pG->field_0x7ec5 >= 5) {
+    if (pG->level >= 5) {
         if (!isEnglishUS() && !Flg_ck(pSys->field_0x04, 1)) {
             Flg_on(&pSys->field_0x28, 0);
         }
@@ -569,7 +569,7 @@ static void dummyTask()
 static void hitSound()
 {
     for (;;) {
-        if (Flg_ck(pG->field_0x1d0, 0)) {
+        if (Flg_ck(pG->sce_at_flag, 0)) {
             SndCall(6, 3, NULL, 0, 0, NULL);
             SceSleep(30);
         }

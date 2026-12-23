@@ -464,7 +464,7 @@ static void chainTask()
 
     for (i = 0; i < 4; i++) {
         PSVECSubtract(&hit_pos[i], &ceiling->pos, &pos);
-        pWork->hit[i] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &pos, NULL, 0);
+        pWork->hit[i] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL, 0);
         pWork->hit[i]->setParent((cEm*)ceiling, 0, 0);
         YarareInit(pWork->hit[i], 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 0, 1);
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, eff[i].est_no, 0x800, eff[i].id, NULL, NULL);
@@ -530,7 +530,7 @@ static void ashleyCall(cSubChar* sub)
 
     switch (sub->r_no[2]) {
     case 0:
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             sub->dmg_info.set(0, 0x80);
         }
         sub->cModel::motionSet(DataAdr(pG->room_data, 37), 10, 0, 1, 0);
@@ -552,7 +552,7 @@ static void ashleyCall(cSubChar* sub)
         break;
     case 3:
         if (sub->motionMove()) {
-            if (pG->field_0x7eed == 2) {
+            if (pG->sub_costume == 2) {
                 pSUB->dmg_info.clear();
             }
             sub->r_no[0] = 0;
@@ -656,18 +656,18 @@ static void drillStopTask()
             RSF_ON(pG->room_no, 2);
             break;
         }
-        if (pG->field_0x7eed == 2 && RMF_CK(8)) {
+        if (pG->sub_costume == 2 && RMF_CK(8)) {
             RSF_ON(pG->room_no, 2);
             break;
         }
-        if (pG->field_0x7eed == 2 && pSUB) {
+        if (pG->sub_costume == 2 && pSUB) {
             pSUB->dmg_info.set(0, 10);
         }
         SceSleep(1);
     }
     pWork->drill_door.setOpen();
     while (pWork->drill_door.getStatus() != cR212Door::STATUS_OPENED) {
-        if (pG->field_0x7eed == 2 && pSUB) {
+        if (pG->sub_costume == 2 && pSUB) {
             pSUB->dmg_info.set(0, 10);
         }
         SceSleep(1);
@@ -708,7 +708,7 @@ static void drillTask()
                 pPL->dmg_info.time = 0;
                 PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, 0x12, 3, 3000.0f);
                 break;
-            } else if (pG->field_0x7eed != 2 && sub_dis < 1700.0f * 1700.0f) {
+            } else if (pG->sub_costume != 2 && sub_dis < 1700.0f * 1700.0f) {
                 pG->sub_life = 1;
                 pSUB->dmg_info.time = 0;
                 PlWepHitCheck2(NULL, &pSUB->pos, &pSUB->pos, 0x12, 3, 3000.0f);

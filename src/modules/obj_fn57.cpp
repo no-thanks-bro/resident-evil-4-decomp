@@ -37,7 +37,7 @@ void cObjFn57::init(const cModel* model)
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
     u32 data = 0;
 
-    switch (pG->field_0x7ee3) {
+    switch (pG->wep_type) {
     case 0:
         field_0x414 = 0x21;
         data = WepData(6);
@@ -52,7 +52,7 @@ void cObjFn57::init(const cModel* model)
         atari_info.off();
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
-        field_0x410 = (cModel*)model;
+        parent_model = (cModel*)model;
         SetDataAdr(field_0x3f0, WepData(52));
         SetDataAdr(field_0x3f4, WepData(57));
         resetMotion();
@@ -65,7 +65,7 @@ void cObjFn57::init(const cModel* model)
 
 void cObjFn57::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
 
         if (ItemMgr.bulletNum()) {
@@ -77,14 +77,14 @@ void cObjFn57::moveFire()
         SndCall(2, 0, &pos, 0, 0, NULL);
         SndCall(2, 2, &pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x38, pG->field_0x7ee3 != 0, 0, 10, NULL, NULL);
+        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x38, pG->wep_type != 0, 0, 10, NULL, NULL);
         setCartridge();
-        VibSetData(DataAdr(pG->field_0x50, 7), 0, 1);
-        field_0x417 = 1;
+        VibSetData(DataAdr(pG->core_data, 7), 0, 1);
+        step = 1;
     }
     if (MotionGetState(this)) {
-        field_0x416 = 0;
-        field_0x417 = 0;
+        mode = 0;
+        step = 0;
     }
 }
 
@@ -92,12 +92,12 @@ void cObjFn57::moveReload()
 {
     static const float reload_frame[3] = { 31.0f, 26.0f, 17.0f };
 
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
         u16 se;
 
         if (ItemMgr.bulletNum()) {
-            switch (pG->field_0x7eec) {
+            switch (pG->reload_level) {
             default:
                 mot = WepData(54);
                 break;
@@ -109,7 +109,7 @@ void cObjFn57::moveReload()
                 break;
             }
         } else {
-            switch (pG->field_0x7eec) {
+            switch (pG->reload_level) {
             default:
                 mot = WepData(51);
                 break;
@@ -122,7 +122,7 @@ void cObjFn57::moveReload()
             }
         }
         motionSet(mot, 0, 0, 1, 0);
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             se = 0x16;
             break;
@@ -133,10 +133,10 @@ void cObjFn57::moveReload()
             se = 0x21;
             break;
         }
-        field_0x41c = SndCall(2, se, &parts->world, 0, 0, NULL);
-        field_0x417 = 1;
+        snd_id = SndCall(2, se, &parts->world, 0, 0, NULL);
+        step = 1;
     }
-    if (MotionCheckCrossFrame(&motion, reload_frame[pG->field_0x7eec])) {
+    if (MotionCheckCrossFrame(&motion, reload_frame[pG->reload_level])) {
         ItemMgr.reload();
     }
 }
@@ -172,32 +172,32 @@ void cObjFn57::setCartridge()
 
 void cObjFn57::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(11);
-    pl->field_0x528[0x01] = WepData(12);
-    pl->field_0x528[0x02] = WepData(17);
-    pl->field_0x528[0x03] = WepData(18);
-    pl->field_0x528[0x06] = WepData(21);
-    pl->field_0x528[0x07] = WepData(22);
-    pl->field_0x528[0x08] = WepData(19);
-    pl->field_0x528[0x09] = WepData(20);
-    pl->field_0x528[0x0A] = WepData(19);
-    pl->field_0x528[0x0B] = WepData(23);
-    pl->field_0x528[0x0C] = WepData(24);
-    pl->field_0x528[0x0D] = WepData(13);
-    pl->field_0x528[0x0E] = WepData(14);
-    pl->field_0x528[0x0F] = WepData(15);
-    pl->field_0x528[0x10] = WepData(16);
-    pl->field_0x528[0x5B] = WepData(48);
-    pl->field_0x528[0x57] = WepData(49);
-    pl->field_0x528[0x39] = WepData(25);
-    pl->field_0x528[0x3A] = WepData(26);
-    pl->field_0x528[0x3D] = DataAdr(pG->field_0x58, 93);
-    pl->field_0x528[0x41] = WepData(27);
-    pl->field_0x528[0x42] = WepData(28);
-    pl->field_0x528[0x3F] = WepData(29);
-    pl->field_0x528[0x40] = WepData(30);
-    pl->field_0x528[0x5D] = WepData(31);
-    pl->field_0x528[0x5E] = WepData(32);
+    pl->mot_tbl[0x00] = WepData(11);
+    pl->mot_tbl[0x01] = WepData(12);
+    pl->mot_tbl[0x02] = WepData(17);
+    pl->mot_tbl[0x03] = WepData(18);
+    pl->mot_tbl[0x06] = WepData(21);
+    pl->mot_tbl[0x07] = WepData(22);
+    pl->mot_tbl[0x08] = WepData(19);
+    pl->mot_tbl[0x09] = WepData(20);
+    pl->mot_tbl[0x0A] = WepData(19);
+    pl->mot_tbl[0x0B] = WepData(23);
+    pl->mot_tbl[0x0C] = WepData(24);
+    pl->mot_tbl[0x0D] = WepData(13);
+    pl->mot_tbl[0x0E] = WepData(14);
+    pl->mot_tbl[0x0F] = WepData(15);
+    pl->mot_tbl[0x10] = WepData(16);
+    pl->mot_tbl[0x5B] = WepData(48);
+    pl->mot_tbl[0x57] = WepData(49);
+    pl->mot_tbl[0x39] = WepData(25);
+    pl->mot_tbl[0x3A] = WepData(26);
+    pl->mot_tbl[0x3D] = DataAdr(pG->pl_data, 93);
+    pl->mot_tbl[0x41] = WepData(27);
+    pl->mot_tbl[0x42] = WepData(28);
+    pl->mot_tbl[0x3F] = WepData(29);
+    pl->mot_tbl[0x40] = WepData(30);
+    pl->mot_tbl[0x5D] = WepData(31);
+    pl->mot_tbl[0x5E] = WepData(32);
     pl->body->initWepHand(WepData(10));
     pl->setRightHand(1);
     pl->setLeftHand(4);

@@ -139,7 +139,7 @@ inline void execLaser(int no)
 /* A beam has hit him. */
 #define HIT_LASER()                                                                                                                     \
     RMF_ON(13);                                                                                                                         \
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);                                                                                       \
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);                                                                                       \
     QuakeExec(0, 0, 5, 22.0f, 2);                                                                                                       \
     SetPlDamage(NULL, dieMove)
 
@@ -200,7 +200,7 @@ static void talkTask()
     pPL->atari_info.off();
     pPL->beginEvent(0);
     pPL->setNoSuspend(1);
-    pl->field_0x958->setTrans(false, 1);
+    pl->wep->setTrans(false, 1);
     MotionSetCore(pPL, &pPL->motion, ROOM_FILE(135), NULL, 0, 0x201, 0);
     MotionMove(pPL, NULL);
     while (!MotionGetState(pPL)) {
@@ -231,7 +231,7 @@ static void talkEnd()
     pPL->setNoSuspend(0);
     pPL->endEvent(0);
     pPL->atari_info.on();
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     SndStrReq(pWork->str, 8, 0, 0);
     SceEventEnd(0);
     SceExit();
@@ -615,21 +615,21 @@ static void startEnd()
 static void laserCtrlTask()
 {
     while (!RSF_CK(pG->room_no, 0)) {
-        if (Flg_ck(pG->field_0x1d0, 3) && !RMF_CK(2)) {
+        if (Flg_ck(pG->sce_at_flag, 3) && !RMF_CK(2)) {
             RMF_ON(2);
             execLaser(0);
         }
-        if (Flg_ck(pG->field_0x1d0, 4) && !RMF_CK(3)) {
+        if (Flg_ck(pG->sce_at_flag, 4) && !RMF_CK(3)) {
             RMF_ON(3);
             stopLaser(0);
             execLaser(1);
         }
-        if (Flg_ck(pG->field_0x1d0, 5) && !RMF_CK(4)) {
+        if (Flg_ck(pG->sce_at_flag, 5) && !RMF_CK(4)) {
             RMF_ON(4);
             stopLaser(1);
             execLaser(2);
         }
-        if (Flg_ck(pG->field_0x1d0, 6) && RMF_CK(21) && !RMF_CK(5)) {
+        if (Flg_ck(pG->sce_at_flag, 6) && RMF_CK(21) && !RMF_CK(5)) {
             RMF_ON(5);
             execLaser(3);
         }
@@ -1117,10 +1117,10 @@ static void dieMove(cPlayer* pl)
         PlSetDamageSe(10);
         pl->r_no[2]++;
     case 1:
-        if (model->motion.field_0xd4 > 19.7f && model->motion.field_0xd4 < 20.3f) {
+        if (model->motion.seq_frame > 19.7f && model->motion.seq_frame < 20.3f) {
             SndCall(5, 5, NULL, 0, 0, NULL);
         }
-        if (model->motion.field_0xd4 > 22.7f && model->motion.field_0xd4 < 23.3f) {
+        if (model->motion.seq_frame > 22.7f && model->motion.seq_frame < 23.3f) {
             PlSetDamageSe(13);
         }
         MotionMove(pl, NULL);

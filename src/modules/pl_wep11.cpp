@@ -11,7 +11,7 @@ void Wep11_init(cPlayer* pl)
     cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x2D);
 
     if (obj != NULL) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->init(pl);
         obj->setMotion(pl);
         EspDataLoad(WepData(4), 0x48, ESP_DATALOAD_FLG_1);

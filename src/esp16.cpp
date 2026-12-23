@@ -32,7 +32,7 @@ void cEsp16::move()
         PushEsp(this);
         return;
     }
-    field_0xd8 = 1.0e8f;
+    radius = 1.0e8f;
     if (parent == pEffParentWorld) {
         start = pos;
     } else {
@@ -218,7 +218,7 @@ int cEsp16::SetFreeWork(cEspSeqTbl* tbl, u32*)
     if (!Esp3f_Alloc(sizeof(Vec), wk->num, &wk->pos_buf, &core) || !Esp3f_Alloc(sizeof(Vec), wk->num, &wk->speed_buf, &core)) {
         return 0;
     }
-    field_0xd8 = 1.0e8f;
+    radius = 1.0e8f;
     flag2 |= 2;
 
     Vec start, zero;

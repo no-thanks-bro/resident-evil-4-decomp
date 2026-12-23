@@ -95,7 +95,7 @@ void Esp0a_Trans(cEsp* esp)
                     world = p->pos;
                 }
                 p->ot_type = OT_TYPE_0B;
-                EspOtSort(&world, p->field_0xd8, 0.0f, p->ot_type, no);
+                EspOtSort(&world, p->radius, 0.0f, p->ot_type, no);
                 if (no != 0xFFFF) {
                     void (*func)(cEsp*);
                     if (!DPF_CK(DISP_FLAG_16)) {

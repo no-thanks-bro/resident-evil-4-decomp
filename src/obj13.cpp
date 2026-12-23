@@ -161,7 +161,7 @@ static void Ladder_Fall(cObjLadder* obj)
             wk->status = LADDER_FALL2;
         }
         if (obj->motion.data) {
-            if (obj->motion.field_0xcc & 1) {
+            if (obj->motion.seq_flag & 1) {
                 SndCall(6, 0x3F, &obj->pos, 0, 0, NULL);
             }
             if (MotionMove(obj, NULL)) {
@@ -218,7 +218,7 @@ static void Ladder_Reset(cObjLadder* obj)
         obj->r_no[2]++;
     case 1:
         if (obj->motion.data) {
-            if (obj->motion.field_0xcc & 1) {
+            if (obj->motion.seq_flag & 1) {
                 SndCall(6, 0x41, &obj->pos, 0, 0, NULL);
                 obj->breakWindow();
             }
@@ -526,7 +526,7 @@ static void Ladder_ClimbAct(cObjLadder* obj)
 /* A step of the player; Ashley's armour sounds too. */
 #define LADDER_SE(no)                                       \
     SndCall(6, no, &pl->pos, 0, 0, NULL);                   \
-    if (pG->field_0x7eea == 1 && pG->field_0x7eed == 2) {   \
+    if (pG->pl_type == 1 && pG->sub_costume == 2) {   \
         SndCall(8, 0x53, &pl->pos, pl->id, 0, NULL);        \
     }
 
@@ -553,22 +553,22 @@ static void Ladder_PlClimb(cPlayer* pl)
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, wk->motion[0], NULL, 5, 1, 0);
         pl->atari_info.off();
-        pl->field_0x4d0 = obj->getLadderNum();
+        pl->work0 = obj->getLadderNum();
         pl->be_flag &= ~0x10;
         if (wk->camera != -1) {
             CamCtrl.CutCall(wk->camera);
         }
         pl->r_no[2]++;
     case 1:
-        if (pl->motion.field_0xd4 > 9.7f && pl->motion.field_0xd4 < 10.3f) {
+        if (pl->motion.seq_frame > 9.7f && pl->motion.seq_frame < 10.3f) {
             LADDER_SE(0x43);
         }
-        if (pl->motion.field_0xd4 > 17.7f && pl->motion.field_0xd4 < 18.3f) {
+        if (pl->motion.seq_frame > 17.7f && pl->motion.seq_frame < 18.3f) {
             LADDER_SE(0x42);
         }
         if (MotionMove(pl, NULL)) {
-            pl->field_0x4d0 -= 4;
-            if (pl->field_0x4d0 > 0) {
+            pl->work0 -= 4;
+            if (pl->work0 > 0) {
                 pl->r_no[2]++;
             } else {
                 pl->r_no[2] = 4;
@@ -579,15 +579,15 @@ static void Ladder_PlClimb(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, wk->motion[1], NULL, 5, 5, 0);
         pl->r_no[2]++;
     case 3:
-        if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+        if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
             LADDER_SE(0x43);
         }
-        if (pl->motion.field_0xd4 > 21.7f && pl->motion.field_0xd4 < 22.3f) {
+        if (pl->motion.seq_frame > 21.7f && pl->motion.seq_frame < 22.3f) {
             LADDER_SE(0x42);
         }
         if (MotionMove(pl, NULL)) {
-            pl->field_0x4d0 -= 2;
-            if (pl->field_0x4d0 <= 0) {
+            pl->work0 -= 2;
+            if (pl->work0 <= 0) {
                 pl->r_no[2] = 4;
             }
         }
@@ -601,38 +601,38 @@ static void Ladder_PlClimb(cPlayer* pl)
         if (wk->camera != -1) {
             CamCtrl.Comeback(0);
         }
-        pl->field_0x4d0 = 0;
+        pl->work0 = 0;
         pl->r_no[2]++;
     case 5:
         if (obj->getType() == 1) {
-            if (pl->motion.field_0xd4 > -0.3f && pl->motion.field_0xd4 < 0.3f) {
+            if (pl->motion.seq_frame > -0.3f && pl->motion.seq_frame < 0.3f) {
                 LADDER_SE(0x42);
             }
-            if (pl->motion.field_0xd4 > 10.7f && pl->motion.field_0xd4 < 11.3f) {
+            if (pl->motion.seq_frame > 10.7f && pl->motion.seq_frame < 11.3f) {
                 LADDER_SE(0x43);
             }
-            if (pl->motion.field_0xd4 > 32.7f && pl->motion.field_0xd4 < 33.3f) {
+            if (pl->motion.seq_frame > 32.7f && pl->motion.seq_frame < 33.3f) {
                 LADDER_SE(0x42);
             }
-            if (pl->motion.field_0xd4 > 35.7f && pl->motion.field_0xd4 < 36.3f) {
+            if (pl->motion.seq_frame > 35.7f && pl->motion.seq_frame < 36.3f) {
                 LADDER_SE(0x43);
             }
         } else {
-            if (pl->motion.field_0xd4 > -0.3f && pl->motion.field_0xd4 < 0.3f) {
+            if (pl->motion.seq_frame > -0.3f && pl->motion.seq_frame < 0.3f) {
                 LADDER_SE(0x42);
             }
-            if (pl->motion.field_0xd4 > 10.7f && pl->motion.field_0xd4 < 11.3f) {
+            if (pl->motion.seq_frame > 10.7f && pl->motion.seq_frame < 11.3f) {
                 LADDER_SE(0x43);
             }
-            if (pl->motion.field_0xd4 > 24.7f && pl->motion.field_0xd4 < 25.3f) {
+            if (pl->motion.seq_frame > 24.7f && pl->motion.seq_frame < 25.3f) {
                 LADDER_SE(0x42);
             }
-            if (pl->motion.field_0xd4 > 34.7f && pl->motion.field_0xd4 < 35.3f) {
+            if (pl->motion.seq_frame > 34.7f && pl->motion.seq_frame < 35.3f) {
                 LADDER_SE(0x43);
             }
         }
-        pl->field_0x4d0++;
-        if (obj->getType() != 1 && pl->field_0x4d0 >= 24) {
+        pl->work0++;
+        if (obj->getType() != 1 && pl->work0 >= 24) {
             floor = SatMgr.getFloor(&pl->pos, NULL, 600.0f, 100000.0f, 0);
             if (pl->pos.y < floor) {
                 pl->pos.y = pl->pos.y * 0.9f + floor * 0.1f;
@@ -668,7 +668,7 @@ int SubLadderClimbCk(cEm* em)
     if (sub->field_0x754 < 1000.0f) {
         return 0;
     }
-    if (ABSF(sub->pos.y - sub->field_0x520.y) < 1000.0f) {
+    if (ABSF(sub->pos.y - sub->next_pos.y) < 1000.0f) {
         return 0;
     }
     for (i = 0; i < ObjMgr.getArrayNum(); i++) {
@@ -754,31 +754,31 @@ static void Ladder_SubClimb()
         sub->field_0x6f0.set(sub, pos, ang, 10);
         MotionSetCore(sub, &sub->motion, wk->motion[16], NULL, 5, 1, 0);
         sub->atari_info.flag = (sub->atari_info.flag & ~0x100) | 8;
-        sub->field_0x500 |= 0x20;
-        sub->field_0x67c = obj->getLadderNum();
-        sub->field_0x680 = 8;
+        sub->flag |= 0x20;
+        sub->work0 = obj->getLadderNum();
+        sub->work1 = 8;
         sub->r_no[2]++;
     case 1:
-        if (sub->field_0x680) {
-            sub->field_0x680--;
+        if (sub->work1) {
+            sub->work1--;
         } else {
             STA_ON(STATUS_FLAG_3C);
         }
-        if (sub->motion.field_0xd4 > 8.7f && sub->motion.field_0xd4 < 9.3f) {
+        if (sub->motion.seq_frame > 8.7f && sub->motion.seq_frame < 9.3f) {
             SndCall(6, 0x46, &sub->pos, 0, 0, NULL);
-            if (pG->field_0x7eed == 2 && sub->id == 3) {
+            if (pG->sub_costume == 2 && sub->id == 3) {
                 SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
             }
         }
-        if (sub->motion.field_0xd4 > 17.7f && sub->motion.field_0xd4 < 18.3f) {
+        if (sub->motion.seq_frame > 17.7f && sub->motion.seq_frame < 18.3f) {
             SndCall(6, 0x45, &sub->pos, 0, 0, NULL);
-            if (pG->field_0x7eed == 2 && sub->id == 3) {
+            if (pG->sub_costume == 2 && sub->id == 3) {
                 SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
             }
         }
         if (MotionMove(sub, NULL)) {
-            sub->field_0x67c -= 4;
-            if (sub->field_0x67c > 0) {
+            sub->work0 -= 4;
+            if (sub->work0 > 0) {
                 sub->r_no[2]++;
             } else {
                 sub->r_no[2] = 4;
@@ -790,21 +790,21 @@ static void Ladder_SubClimb()
         sub->r_no[2]++;
     case 3:
         STA_ON(STATUS_FLAG_3C);
-        if (sub->motion.field_0xd4 > 11.7f && sub->motion.field_0xd4 < 12.3f) {
+        if (sub->motion.seq_frame > 11.7f && sub->motion.seq_frame < 12.3f) {
             SndCall(6, 0x46, &sub->pos, 0, 0, NULL);
-            if (pG->field_0x7eed == 2 && sub->id == 3) {
+            if (pG->sub_costume == 2 && sub->id == 3) {
                 SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
             }
         }
-        if (sub->motion.field_0xd4 > 20.7f && sub->motion.field_0xd4 < 21.3f) {
+        if (sub->motion.seq_frame > 20.7f && sub->motion.seq_frame < 21.3f) {
             SndCall(6, 0x45, &sub->pos, 0, 0, NULL);
-            if (pG->field_0x7eed == 2 && sub->id == 3) {
+            if (pG->sub_costume == 2 && sub->id == 3) {
                 SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
             }
         }
         if (MotionMove(sub, NULL)) {
-            sub->field_0x67c -= 2;
-            if (sub->field_0x67c <= 0) {
+            sub->work0 -= 2;
+            if (sub->work0 <= 0) {
                 sub->r_no[2] = 4;
             }
         }
@@ -812,61 +812,61 @@ static void Ladder_SubClimb()
     case 4:
         if (obj->getType() == 1) {
             MotionSetCore(sub, &sub->motion, wk->motion[19], NULL, 5, 1, 0);
-            sub->field_0x680 = 40;
+            sub->work1 = 40;
         } else {
             MotionSetCore(sub, &sub->motion, wk->motion[18], NULL, 5, 1, 0);
-            sub->field_0x680 = 35;
+            sub->work1 = 35;
         }
-        sub->field_0x67c = 0;
+        sub->work0 = 0;
         sub->r_no[2]++;
     case 5:
-        if (sub->field_0x680) {
-            sub->field_0x680--;
+        if (sub->work1) {
+            sub->work1--;
             STA_ON(STATUS_FLAG_3C);
         }
         if (obj->getType() == 1) {
-            if (sub->motion.field_0xd4 > 11.7f && sub->motion.field_0xd4 < 12.3f) {
+            if (sub->motion.seq_frame > 11.7f && sub->motion.seq_frame < 12.3f) {
                 SndCall(6, 0x43, &sub->pos, 0, 0, NULL);
-                if (pG->field_0x7eed == 2 && sub->id == 3) {
+                if (pG->sub_costume == 2 && sub->id == 3) {
                     SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
                 }
             }
-            if (sub->motion.field_0xd4 > 22.7f && sub->motion.field_0xd4 < 23.3f) {
+            if (sub->motion.seq_frame > 22.7f && sub->motion.seq_frame < 23.3f) {
                 SndCall(6, 0x45, &sub->pos, 0, 0, NULL);
-                if (pG->field_0x7eed == 2 && sub->id == 3) {
+                if (pG->sub_costume == 2 && sub->id == 3) {
                     SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
                 }
             }
-            if (sub->motion.field_0xd4 > 42.7f && sub->motion.field_0xd4 < 43.3f) {
+            if (sub->motion.seq_frame > 42.7f && sub->motion.seq_frame < 43.3f) {
                 SndCall(6, 0x46, &sub->pos, 0, 0, NULL);
-                sub->field_0x500 &= ~0x20;
-                if (pG->field_0x7eed == 2 && sub->id == 3) {
+                sub->flag &= ~0x20;
+                if (pG->sub_costume == 2 && sub->id == 3) {
                     SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
                 }
             }
         } else {
-            if (sub->motion.field_0xd4 > 11.7f && sub->motion.field_0xd4 < 12.3f) {
+            if (sub->motion.seq_frame > 11.7f && sub->motion.seq_frame < 12.3f) {
                 SndCall(6, 0x43, &sub->pos, 0, 0, NULL);
-                if (pG->field_0x7eed == 2 && sub->id == 3) {
+                if (pG->sub_costume == 2 && sub->id == 3) {
                     SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
                 }
             }
-            if (sub->motion.field_0xd4 > 22.7f && sub->motion.field_0xd4 < 23.3f) {
+            if (sub->motion.seq_frame > 22.7f && sub->motion.seq_frame < 23.3f) {
                 SndCall(6, 0x45, &sub->pos, 0, 0, NULL);
-                if (pG->field_0x7eed == 2 && sub->id == 3) {
+                if (pG->sub_costume == 2 && sub->id == 3) {
                     SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
                 }
             }
-            if (sub->motion.field_0xd4 > 35.7f && sub->motion.field_0xd4 < 36.3f) {
+            if (sub->motion.seq_frame > 35.7f && sub->motion.seq_frame < 36.3f) {
                 SndCall(6, 0x46, &sub->pos, 0, 0, NULL);
-                sub->field_0x500 &= ~0x20;
-                if (pG->field_0x7eed == 2 && sub->id == 3) {
+                sub->flag &= ~0x20;
+                if (pG->sub_costume == 2 && sub->id == 3) {
                     SndCall(8, 0x53, &sub->pos, sub->id, 0, NULL);
                 }
             }
         }
-        sub->field_0x67c++;
-        if (obj->getType() != 1 && sub->field_0x67c >= 24) {
+        sub->work0++;
+        if (obj->getType() != 1 && sub->work0 >= 24) {
             floor = SatMgr.getFloor(&sub->pos, NULL, 600.0f, 100000.0f, 0);
             if (sub->pos.y < floor) {
                 sub->pos.y = sub->pos.y * 0.9f + floor * 0.1f;
@@ -878,7 +878,7 @@ static void Ladder_SubClimb()
                 sub->pos.y = floor;
             }
             EndSubDamage();
-            sub->field_0x500 &= ~0x20;
+            sub->flag &= ~0x20;
             sub->atari_info.flag |= 0x100;
             sub->atari_info.flag &= ~8;
         }
@@ -1016,11 +1016,11 @@ static void Ladder_PlPush(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         if (obj->getType() == 1) {
-            if (pl->motion.field_0xd4 > 16.7f && pl->motion.field_0xd4 < 17.3f) {
+            if (pl->motion.seq_frame > 16.7f && pl->motion.seq_frame < 17.3f) {
                 SndCall(6, 0x40, &pl->pos, 0, 0, NULL);
             }
         } else {
-            if (pl->motion.field_0xd4 > 12.7f && pl->motion.field_0xd4 < 13.3f) {
+            if (pl->motion.seq_frame > 12.7f && pl->motion.seq_frame < 13.3f) {
                 SndCall(6, 0x44, &pl->pos, 0, 0, NULL);
             }
         }

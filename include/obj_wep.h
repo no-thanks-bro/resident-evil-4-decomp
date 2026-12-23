@@ -25,17 +25,17 @@ public:
     u8 field_0x40a;                  /* 0x40A ? */
     u8 field_0x40b;                  /* 0x40B ? */
     u8 field_0x40c[0x4];             /* 0x40C */
-    cModel* field_0x410;             /* 0x410 */
+    cModel* parent_model;            /* 0x410: who holds it */
     u16 field_0x414;                 /* 0x414 ? */
-    u8 field_0x416;                  /* 0x416 */
-    u8 field_0x417;                  /* 0x417 */
+    u8 mode;                         /* 0x416: what it does: ready, fire, reload, ... */
+    u8 step;                         /* 0x417: how far it is with that */
     u8 field_0x418;                  /* 0x418 */
     u8 field_0x419;                  /* 0x419 */
     s8 field_0x41a;                  /* 0x41A ? */
     u8 field_0x41b[0x1];             /* 0x41B */
-    s32 field_0x41c;                 /* 0x41C */
+    s32 snd_id;                      /* 0x41C */
     Vec field_0x420;                 /* 0x420 */
-    cEm* field_0x430;                /* 0x430 */
+    cEm* target_em;                  /* 0x430: whom it points at */
     u32 field_0x434;                 /* 0x434 */
     /* size 0x440 or more */
 
@@ -54,8 +54,8 @@ public:
     virtual void setHand() {}
     void setMode(u8 mode)
     {
-        field_0x416 = mode;
-        field_0x417 = 0;
+        this->mode = mode;
+        step = 0;
     }
     void setAbility(float a, float b, float c, float d)
     {

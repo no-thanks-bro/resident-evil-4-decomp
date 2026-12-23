@@ -318,7 +318,7 @@ void MessageControl::init()
     }
     loadCommonFont();
     loadSystemFont();
-    setLanguage(pSys->field_0x08);
+    setLanguage(pSys->language);
     field_0x1018 = 0;
     state = 0;
     for (i = 0; i < 16; i++) {
@@ -332,13 +332,13 @@ void MessageControl::init()
 
 void MessageControl::gameInit()
 {
-    MesData.setAddr(DataAdr(pG->field_0x50, 10), 0);
-    MesData.setAddr(DataAdr(pG->field_0x50, 10), 1);
-    MesData.setAddr(DataAdr(pG->field_0x50, 10), 2);
-    MesData.setAddr(DataAdr(pG->field_0x50, 21), 3);
+    MesData.setAddr(DataAdr(pG->core_data, 10), 0);
+    MesData.setAddr(DataAdr(pG->core_data, 10), 1);
+    MesData.setAddr(DataAdr(pG->core_data, 10), 2);
+    MesData.setAddr(DataAdr(pG->core_data, 21), 3);
     pG->field_0x10 = 1;
     loadCommonFont();
-    setLanguage(pSys->field_0x08);
+    setLanguage(pSys->language);
     field_0x1018 = 0;
     state = 0;
 }
@@ -346,7 +346,7 @@ void MessageControl::gameInit()
 void MessageControl::roomInit()
 {
     DeleteAll();
-    MesData.setAddr(DataAdr(pG->field_0x50, 10), 0);
+    MesData.setAddr(DataAdr(pG->core_data, 10), 0);
     MesData.setAddr((u32)pG->field_0x7e08, 1);
     setLayout(0, LAYOUT_TYPE_0);
     if (checkState(STATE_FLAG_1)) {
@@ -356,7 +356,7 @@ void MessageControl::roomInit()
 
 void MessageControl::loadCommonFont()
 {
-    if (pSys->field_0x08 == 0) {
+    if (pSys->language == 0) {
         loadFont(28, 28, 0x171, 0);
     } else {
         loadFont(32, 32, 0x16E, 0);
@@ -365,7 +365,7 @@ void MessageControl::loadCommonFont()
 
 void MessageControl::loadSystemFont()
 {
-    if (pSys->field_0x08 == 0) {
+    if (pSys->language == 0) {
         loadFont(20, 20, 0x472, 1);
     } else {
         setupFont(32, 32, font_data[0], 1);
@@ -407,7 +407,7 @@ void MessageControl::stageInit()
 
 void MessageControl::loadStageFont()
 {
-    if (pSys->field_0x08 == 0) {
+    if (pSys->language == 0) {
         s8 stage;
 
         if (pG->stage == 0) {
@@ -427,7 +427,7 @@ void MessageControl::loadEventFont(int no)
     if (no != -1) {
         stage = no;
     }
-    if (pSys->field_0x08 == 0 && stage != 0) {
+    if (pSys->language == 0 && stage != 0) {
         loadFont(28, 28, stage + 0x17A, 2);
         setState(STATE_FLAG_1);
     }
@@ -755,7 +755,7 @@ void Message::WidthCk()
     }
 
     /* FAKE: isJapanese() == true gives the same code with another register */
-    int japanese = pSys->field_0x08;
+    int japanese = pSys->language;
     japanese = !japanese;
     if (japanese == 1 && (attr & ATTR_LOWER) && !(pG->system_flag[0] & 0x4000) && SceSys.field_0x04 == 0
         && num == 1) {

@@ -168,7 +168,7 @@ void R20bInit()
 
 void R20bMain()
 {
-    if (Flg_ck(pG->field_0x1d0, 12) || pPL->pos.y <= 100.0f) {
+    if (Flg_ck(pG->sce_at_flag, 12) || pPL->pos.y <= 100.0f) {
         if (!RMF_CK(0)) {
             RMF_ON(0);
             setTransUpper(false);
@@ -320,7 +320,7 @@ static void enemyTask()
         pWork->em[4].setFlag(1);
     }
     for (;;) {
-        if (Flg_ck(pG->field_0x1d0, 0) && !RSF_CK(pG->room_no, 2)) {
+        if (Flg_ck(pG->sce_at_flag, 0) && !RSF_CK(pG->room_no, 2)) {
             RSF_ON(pG->room_no, 2);
             pWork->em[0].setEm(0x11, -1, false, true, true);
             pWork->em[0].setFlag(1);
@@ -328,7 +328,7 @@ static void enemyTask()
             pWork->em[2].setEm(4, -1, false, true, true);
             pWork->em[3].setEm(5, -1, false, true, true);
         }
-        if ((Flg_ck(pG->field_0x1d0, 1) || Flg_ck(pG->field_0x1d0, 2)) && !RSF_CK(pG->room_no, 3)) {
+        if ((Flg_ck(pG->sce_at_flag, 1) || Flg_ck(pG->sce_at_flag, 2)) && !RSF_CK(pG->room_no, 3)) {
             RSF_ON(pG->room_no, 3);
             pWork->em[2].setEm(4, -1, false, true, true);
             pWork->em[3].setEm(5, -1, false, true, true);
@@ -345,7 +345,7 @@ static void enemyTask()
                 is_damage = true;
             }
         }
-        if ((Flg_ck(pG->field_0x1d0, 9) || is_damage == true) && !RSF_CK(pG->room_no, 9)) {
+        if ((Flg_ck(pG->sce_at_flag, 9) || is_damage == true) && !RSF_CK(pG->room_no, 9)) {
             RSF_ON(pG->room_no, 9);
             if (pWork->em[2].isActive() || pWork->em[3].isActive()) {
                 cEmDoor* door;
@@ -356,12 +356,12 @@ static void enemyTask()
                 }
             }
         }
-        if ((Flg_ck(pG->field_0x1d0, 3) || Flg_ck(pG->field_0x1d0, 4)) && !RSF_CK(pG->room_no, 4)) {
+        if ((Flg_ck(pG->sce_at_flag, 3) || Flg_ck(pG->sce_at_flag, 4)) && !RSF_CK(pG->room_no, 4)) {
             RSF_ON(pG->room_no, 4);
             pWork->em[4].setEm(6, -1, false, true, true);
             pWork->em[4].setFlag(1);
         }
-        if (Flg_ck(pG->field_0x1d0, 11) && !RSF_CK(pG->room_no, 11)) {
+        if (Flg_ck(pG->sce_at_flag, 11) && !RSF_CK(pG->room_no, 11)) {
             RSF_ON(pG->room_no, 11);
             if (pWork->em[4].isActive()) {
                 cEmDoor* door;
@@ -372,12 +372,12 @@ static void enemyTask()
                 }
             }
         }
-        if (countEnemy() < 5 && Flg_ck(pG->field_0x1d0, 6) && !RSF_CK(pG->room_no, 6)) {
+        if (countEnemy() < 5 && Flg_ck(pG->sce_at_flag, 6) && !RSF_CK(pG->room_no, 6)) {
             RSF_ON(pG->room_no, 6);
             pWork->em[8].setEm(0x17, -1, false, true, true);
             pWork->em[8].setFlag(1);
         }
-        if (countEnemy() < 4 && Flg_ck(pG->field_0x1d0, 5) && !RSF_CK(pG->room_no, 5)) {
+        if (countEnemy() < 4 && Flg_ck(pG->sce_at_flag, 5) && !RSF_CK(pG->room_no, 5)) {
             RSF_ON(pG->room_no, 5);
 
             u8 no = Rnd() % 6;
@@ -403,14 +403,14 @@ static void enemyTask()
             pWork->em[6].setFlag(1);
             pWork->em[7].setFlag(1);
         }
-        if (SceAtItemFlgCk(0x81) == true && Flg_ck(pG->field_0x1d0, 7) && !RSF_CK(pG->room_no, 7) && countEnemy() < 5) {
+        if (SceAtItemFlgCk(0x81) == true && Flg_ck(pG->sce_at_flag, 7) && !RSF_CK(pG->room_no, 7) && countEnemy() < 5) {
             RSF_ON(pG->room_no, 7);
             pWork->em[9].setEm(0x1A, -1, false, true, true);
             pWork->em[9].setFlag(1);
             pWork->em[10].setEm(0x1B, -1, false, true, true);
             pWork->em[10].setFlag(1);
         }
-        if (SceAtItemFlgCk(0x81) == true && Flg_ck(pG->field_0x1d0, 7) && !RSF_CK(pG->room_no, 20) && countEnemy() < 5) {
+        if (SceAtItemFlgCk(0x81) == true && Flg_ck(pG->sce_at_flag, 7) && !RSF_CK(pG->room_no, 20) && countEnemy() < 5) {
             RSF_ON(pG->room_no, 20);
 
             u8 no = Rnd() % 3;
@@ -457,7 +457,7 @@ static void enemyTask()
                 is_open = true;
             }
         }
-        if (countEnemy() < 4 && is_open == true && Flg_ck(pG->field_0x1d0, 8) && !RSF_CK(pG->room_no, 8)) {
+        if (countEnemy() < 4 && is_open == true && Flg_ck(pG->sce_at_flag, 8) && !RSF_CK(pG->room_no, 8)) {
             RSF_ON(pG->room_no, 8);
             switch (Rnd() & 1) {
             case 0:

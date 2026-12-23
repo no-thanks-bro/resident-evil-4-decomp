@@ -26,9 +26,9 @@
 
 inline void SetCalcFlag(cParts* p, MOTION_INFO* motion)
 {
-    p->field_0x114 |= PARTS_CALC;
+    p->flag |= PARTS_CALC;
     if (motion && (motion->state & 0x80000000)) {
-        p->field_0x114 |= PARTS_BLEND;
+        p->flag |= PARTS_BLEND;
     }
 }
 
@@ -37,10 +37,10 @@ void IKInit(cModel* model, MOTION_INFO* motion)
 {
     model->motion.state |= 0x1000000;
     for (cParts* p = model->parts; p; p = p->next_parts) {
-        p->field_0x114 &= ~IK_ON;
-        p->field_0x114 &= ~IK_TOE;
-        p->field_0x114 &= ~IK_LONG;
-        p->field_0x114 &= ~IK_NO_FLOOR;
+        p->flag &= ~IK_ON;
+        p->flag &= ~IK_TOE;
+        p->flag &= ~IK_LONG;
+        p->flag &= ~IK_NO_FLOOR;
     }
     for (int i = 0; i < motion->track_num; i++) {
         int kind = motion->track_type[i - 1] >> 8;
@@ -53,7 +53,7 @@ void IKInit(cModel* model, MOTION_INFO* motion)
             cParts* p = model->getPartsPtr(motion->track_kind[i]);
             cParts* mid = p->next_parts;
             cParts* end = mid->next_parts;
-            p->field_0x114 |= IK_ON;
+            p->flag |= IK_ON;
             switch (motion->track_type[i] & 0xF) {
             case 4:
                 axis.x = 0.0f;
@@ -87,37 +87,37 @@ void IKInit(cModel* model, MOTION_INFO* motion)
                 break;
             }
             if (kind & 0x20) {
-                p->field_0x114 |= IK_TOE;
+                p->flag |= IK_TOE;
                 p->next_parts->next_parts->next_parts->ik.twist = 0.0f;
             }
             if (kind & 0x80) {
-                p->field_0x114 |= IK_LONG | IK_NO_FLOOR;
-                if (p->field_0x114 & IK_TOE) {
+                p->flag |= IK_LONG | IK_NO_FLOOR;
+                if (p->flag & IK_TOE) {
                     end = mid->next_parts->next_parts;
                 }
             }
-            d.x = mid->field_0x120[3][0] - p->field_0x120[3][0];
-            d.y = mid->field_0x120[3][1] - p->field_0x120[3][1];
-            d.z = mid->field_0x120[3][2] - p->field_0x120[3][2];
+            d.x = mid->offset_mat[3][0] - p->offset_mat[3][0];
+            d.y = mid->offset_mat[3][1] - p->offset_mat[3][1];
+            d.z = mid->offset_mat[3][2] - p->offset_mat[3][2];
             p->ik.length = PSVECMag(&d);
             if (d.y == 0.0f && d.z == 0.0f) {
-                p->field_0x114 |= IK_AXIS_X;
+                p->flag |= IK_AXIS_X;
             } else if (d.x == 0.0f && d.z == 0.0f) {
-                p->field_0x114 |= IK_AXIS_Y;
+                p->flag |= IK_AXIS_Y;
             } else if (d.x == 0.0f && d.y == 0.0f) {
-                p->field_0x114 |= IK_AXIS_Z;
+                p->flag |= IK_AXIS_Z;
             } else {
-                p->field_0x114 &= ~IK_AXIS_X;
-                p->field_0x114 &= ~IK_AXIS_Y;
-                p->field_0x114 &= ~IK_AXIS_Z;
+                p->flag &= ~IK_AXIS_X;
+                p->flag &= ~IK_AXIS_Y;
+                p->flag &= ~IK_AXIS_Z;
             }
-            d.x = end->field_0x120[3][0] - mid->field_0x120[3][0];
-            d.y = end->field_0x120[3][1] - mid->field_0x120[3][1];
-            d.z = end->field_0x120[3][2] - mid->field_0x120[3][2];
+            d.x = end->offset_mat[3][0] - mid->offset_mat[3][0];
+            d.y = end->offset_mat[3][1] - mid->offset_mat[3][1];
+            d.z = end->offset_mat[3][2] - mid->offset_mat[3][2];
             mid->ik.length = PSVECMag(&d);
-            p->ik.dir.x = p->field_0x120[3][0] - end->field_0x120[3][0];
-            p->ik.dir.y = p->field_0x120[3][1] - end->field_0x120[3][1];
-            p->ik.dir.z = p->field_0x120[3][2] - end->field_0x120[3][2];
+            p->ik.dir.x = p->offset_mat[3][0] - end->offset_mat[3][0];
+            p->ik.dir.y = p->offset_mat[3][1] - end->offset_mat[3][1];
+            p->ik.dir.z = p->offset_mat[3][2] - end->offset_mat[3][2];
             SetOrientationZY(&p->ik.dir, &axis, m);
             PSMTXTranspose(m, p->ik.to_axes);
             axis.x = 1.0f;
@@ -182,13 +182,13 @@ static void setEndByToe(Mtx parent, cParts* p, Vec* pos)
     TransMatrix(p->mat, p->world);
     PSMTXInverse(p->parent->mat, inv);
     PSMTXConcat(inv, p->mat, p->local_mat);
-    p->field_0x114 |= PARTS_CALC;
+    p->flag |= PARTS_CALC;
     TransMatrix(toe->local_mat, toe->pos);
     PSMTXConcat(toe->parent->mat, toe->local_mat, toe->mat);
     toe->world.x = toe->mat[3][0];
     toe->world.y = toe->mat[3][1];
     toe->world.z = toe->mat[3][2];
-    toe->field_0x114 |= PARTS_CALC;
+    toe->flag |= PARTS_CALC;
 }
 
 /* Moves the limbs so that their ends are where the motion wants them, hands and feet not below the floor. */
@@ -203,10 +203,10 @@ void InverseKinematics(cEm* em, int)
         return;
     }
     for (cParts* p = em->parts; p; p = p->next_parts) {
-        if (!(p->field_0x114 & IK_ON)) {
+        if (!(p->flag & IK_ON)) {
             continue;
         }
-        if (p->field_0x114 & 0x80) {
+        if (p->flag & 0x80) {
             continue;
         }
         Vec pos;
@@ -219,11 +219,11 @@ void InverseKinematics(cEm* em, int)
             }
         }
         if (no_floor == 0) {
-            if (!(p->field_0x114 & IK_NO_FLOOR)) {
+            if (!(p->flag & IK_NO_FLOOR)) {
                 f32 floor;
                 if (!(em->atari_info.flag & 0x100)) {
                     floor = pos.y - end->pos.y;
-                } else if (p->field_0x114 & 0x40) {
+                } else if (p->flag & 0x40) {
                     floor = SatMgr.getFloor(&pos, NULL, 6000.0f, 100000.0f, 0);
                 } else {
                     floor = SatMgr.getFloor(&pos, NULL, 500.0f, 100000.0f, 0);
@@ -235,14 +235,14 @@ void InverseKinematics(cEm* em, int)
                     foot.z = pos.z;
                     f32 dist = GetDistance3(&p->world, &foot);
                     f32 length = p->ik.length + p->next_parts->ik.length;
-                    if (pos.y < floor + end->pos.y || ((p->field_0x114 & 0x400) && dist < length)) {
+                    if (pos.y < floor + end->pos.y || ((p->flag & 0x400) && dist < length)) {
                         pos.y = floor + end->pos.y;
                     }
                 }
             }
         }
-        if (!(p->field_0x114 & IK_LONG)) {
-            if (p->field_0x114 & IK_TOE) {
+        if (!(p->flag & IK_LONG)) {
+            if (p->flag & IK_TOE) {
                 setEndByToe(em->mat, end, &pos);
             } else {
                 PSMTXConcat(em->mat, end->local_mat, end->mat);
@@ -264,7 +264,7 @@ void InverseKinematics(cEm* em, int)
             PSMTXConcat(inv, end->mat, end->local_mat);
             SetCalcFlag(end, motion);
         }
-        if (!(p->field_0x114 & IK_LONG)) {
+        if (!(p->flag & IK_LONG)) {
             solveLimb(p, mid, end);
             PSMTXInverse(p->parent->mat, inv);
             PSMTXConcat(inv, p->mat, p->local_mat);
@@ -272,11 +272,11 @@ void InverseKinematics(cEm* em, int)
             PSMTXInverse(mid->parent->mat, inv);
             PSMTXConcat(inv, mid->mat, mid->local_mat);
             SetCalcFlag(mid, motion);
-            if (p->field_0x114 & IK_TOE) {
+            if (p->flag & IK_TOE) {
                 Vec d;
-                d.x = mid->field_0x120[3][0] - end->field_0x120[3][0];
-                d.y = mid->field_0x120[3][1] - end->field_0x120[3][1];
-                d.z = mid->field_0x120[3][2] - end->field_0x120[3][2];
+                d.x = mid->offset_mat[3][0] - end->offset_mat[3][0];
+                d.y = mid->offset_mat[3][1] - end->offset_mat[3][1];
+                d.z = mid->offset_mat[3][2] - end->offset_mat[3][2];
                 PSMTXMultVec(end->parent->mat, &d, &d);
                 TransMatrix(end->mat, d);
                 end->world.x = end->mat[3][0];
@@ -292,7 +292,7 @@ void InverseKinematics(cEm* em, int)
                 PSMTXInverse(end->parent->mat, inv);
                 PSMTXConcat(inv, end->mat, end->local_mat);
             }
-            if (p->field_0x114 & IK_TOE) {
+            if (p->flag & IK_TOE) {
                 cParts* toe = end->next_parts;
                 RotMatrix(toe->local_mat, toe->ang);
                 TransMatrix(toe->local_mat, toe->pos);
@@ -302,13 +302,13 @@ void InverseKinematics(cEm* em, int)
                 toe->world.z = toe->mat[3][2];
                 SetCalcFlag(toe, motion);
             }
-            if (p->field_0x114 & IK_TWIST) {
+            if (p->flag & IK_TWIST) {
                 int axis;
-                if (p->field_0x114 & IK_AXIS_X) {
+                if (p->flag & IK_AXIS_X) {
                     axis = 0;
-                } else if (p->field_0x114 & IK_AXIS_Y) {
+                } else if (p->flag & IK_AXIS_Y) {
                     axis = 1;
-                } else if (p->field_0x114 & IK_AXIS_Z) {
+                } else if (p->flag & IK_AXIS_Z) {
                     axis = 2;
                 } else {
                     axis = 1;
@@ -439,7 +439,7 @@ void InverseKinematics(cEm* em, int)
                 }
             }
         } else {
-            if (p->field_0x114 & IK_TOE) {
+            if (p->flag & IK_TOE) {
                 cParts* arm = p->next_parts;
                 cParts* wrist = arm->next_parts;
                 cParts* hand = wrist->next_parts;

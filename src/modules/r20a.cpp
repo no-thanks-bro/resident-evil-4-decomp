@@ -100,7 +100,7 @@ static void doorEvent()
 
     int time = 0;
     while (MotionGetState(pPL) != 4) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (time == 21) {
                 SndCall(8, 0x4B, &pSUB->pos, pSUB->id, 0, NULL);
             }
@@ -127,7 +127,7 @@ static void doorEvent()
         SceSleep(1);
     }
     for (int i = 0; i < 30; i++) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (time == 326) {
                 SndCall(8, 0x43, &pPL->pos, pSUB->id, 0, NULL);
             }

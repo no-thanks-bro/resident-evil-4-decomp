@@ -7,7 +7,7 @@
 /* The special parents: the effect stands in front of the camera. */
 #define IS_SCREEN_PARTS(no) ((no) >= 0xF8 && (no) <= 0xFD)
 
-/* How the corners of an effect are brought to the screen: cEsp::field_0x13 */
+/* How the corners of an effect are brought to the screen: cEsp::pos_type */
 enum { ESP_POS_2D, ESP_POS_3D, ESP_POS_SCREEN };
 
 struct ESPSEQ_CONTROL;

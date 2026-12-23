@@ -155,16 +155,16 @@ static void jumpMove(cSubChar* sub)
 {
     if (sub->r_no[2] == 0) {
         pSUB->atari_info.off();
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             sub->cModel::motionSet(DataAdr(pG->room_data, 40), 0, 0x2D, 1, 0);
         } else {
             sub->cModel::motionSet(DataAdr(pG->room_data, 39), 0, 0x2D, 1, 0);
         }
         sub->r_no[2] = 1;
-        sub->motion.field_0xd8 = 0.2f;
+        sub->motion.seq_speed = 0.2f;
     }
     if (sub->motionMove()) {
-        sub->motion.field_0xd8 = 1.0f;
+        sub->motion.seq_speed = 1.0f;
         sub->setRno(0, 0, 0, 0);
         pSUB->atari_info.on();
         SubCharCtrl(SCC_MODE_1, 0);
@@ -201,7 +201,7 @@ static void liftDown()
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
         }
-        pSUB->motion.field_0xd8 = 1.0f;
+        pSUB->motion.seq_speed = 1.0f;
     }
     pPL->setPos(-154.0f, 0.0f, -17194.0f);
     pPL->setAng(0.0f, 3.1415927f, 0.0f);
@@ -295,7 +295,7 @@ static void doorPush(int no)
     SndStrReq(1, 0xE4, 0x80000003, 0, 0, 0.0f);
     SceEventStart(false);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     SubCharCtrl((SCC_MODE)5, 0);
     setPosAng(pPL, pos, vecZero);
@@ -315,7 +315,7 @@ static void doorPush(int no)
 
     int time = 0;
     for (int i = 0; i < 115; i++) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (pSUB) {
                 if (time == 1) {
                     SndCall(8, 0x43, &pSUB->pos, pSUB->id, 0, NULL);
@@ -346,7 +346,7 @@ static void doorPush(int no)
     SceEventEnd(0);
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     if (no == 0) {
         SceAtDataReset(3);
         SceAtExecute(3);
@@ -380,7 +380,7 @@ static void doorArrive(int no)
     SceEventStart(false);
     SndStrReq(1, 0xE5, 0x80000003, 0, 0, 0.0f);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(false, 0);
+    pl->wep->setTrans(false, 0);
     PlSetHand(1, 0);
     SceSleep(1);
     SubCharCtrl((SCC_MODE)5, 0);
@@ -404,7 +404,7 @@ static void doorArrive(int no)
 
     int time = 20;
     for (int i = 0; i < 140; i++) {
-        if (pG->field_0x7eed == 2) {
+        if (pG->sub_costume == 2) {
             if (pSUB) {
                 if (time == 108) {
                     SndCall(8, 0x4B, &pSUB->pos, pSUB->id, 0, NULL);
@@ -428,7 +428,7 @@ static void doorArrive(int no)
     SceEventEnd(0);
     PlSetHand(0, 0);
     pl->setRightHand(1);
-    pl->field_0x958->setTrans(true, 0);
+    pl->wep->setTrans(true, 0);
     if (no == 0) {
         pPL->setPos(-19403.0f, -2000.0f, -8345.0f);
         pPL->setAng(0.0f, 1.7f, 0.0f);
@@ -452,7 +452,7 @@ static void plJumpMove(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         pPL->setNoSuspend(1);
-        MotionSetCore(pPL, &pPL->motion, (void*)pl->field_0x528[11], NULL, 0, 0x201, 0);
+        MotionSetCore(pPL, &pPL->motion, (void*)pl->mot_tbl[11], NULL, 0, 0x201, 0);
         pl->r_no[2]++;
         pl->r_no[3] = 0;
     case 1:

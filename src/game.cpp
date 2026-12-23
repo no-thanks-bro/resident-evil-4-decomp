@@ -145,7 +145,7 @@ inline bool isMoveFrame()
     return true;
 }
 
-inline bool isNotEasy() { return pSys->field_0x08 != 1; }
+inline bool isNotEasy() { return pSys->language != 1; }
 
 inline void setRank(int unit) { pG->rank = pG->point / unit; }
 
@@ -213,28 +213,28 @@ static void gameInit()
     ClothInit();
     _GXColor color = (_GXColor){ 0, 0, 0, 0 };
     GXSetCopyClear(color, 0xFFFFFF);
-    if (pG->field_0x7ec5 == 6) {
+    if (pG->level == 6) {
         SYS_ON(SYSTEM_FLAG_1A);
     } else {
         SYS_OFF(SYSTEM_FLAG_1A);
     }
-    if (SYS_CK(SYSTEM_FLAG_01) || pG->field_0x7eea == 4) {
+    if (SYS_CK(SYSTEM_FLAG_01) || pG->pl_type == 4) {
         Game.field_0x18 = (u32)mem_alloc(0x70000, NULL, 0, true, 13, 16);
     }
     if (pG->field_0x7ec9 == 0) {
-        if (pG->field_0x7ec5 == 0) {
-            pG->field_0x7ec5 = 3;
+        if (pG->level == 0) {
+            pG->level = 3;
         }
     } else {
-        if (pG->field_0x7ec5 == 0) {
-            pG->field_0x7ec5 = 5;
+        if (pG->level == 0) {
+            pG->level = 5;
         }
     }
     cMes.gameInit();
     SubScreenGameInit();
     Cckpt.gameInit();
     LightMgr.init(light_move);
-    LightMgr.initPath(DataAdr(pG->field_0x50, 15));
+    LightMgr.initPath(DataAdr(pG->core_data, 15));
     ScenarioInit();
     if (SYS_CK(SYSTEM_FLAG_12)) {
         ItemMgr.gameInit();
@@ -244,7 +244,7 @@ static void gameInit()
     MerchantGameInit();
     PlayerInit();
     pG->sub_life = 600;
-    pG->field_0x78 = 1.0f;
+    pG->motion_speed = 1.0f;
     InitGameTime();
     pG->field_0xb38c[0] = 4000;
     pG->field_0xb38c[1] = 4000;
@@ -256,7 +256,7 @@ static void gameInit()
     }
     nextRoomBgmCheck(pG->room_no);
     if (SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01) || SYS_CK(SYSTEM_FLAG_13)) {
-        pG->field_0x7ec5 = 5;
+        pG->level = 5;
     }
     pointInit();
     systemVISetBlack(0);
@@ -273,17 +273,17 @@ static void pointInit()
 
 static void stageInit()
 {
-    if (pG->field_0x7ec5 >= 4) {
+    if (pG->level >= 4) {
         pG->field_0x7ec9 = 1;
     } else {
         pG->field_0x7ec9 = 0;
     }
-    if (pSys->field_0x08 == 0) {
+    if (pSys->language == 0) {
         if (SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01) || SYS_CK(SYSTEM_FLAG_13)) {
             pG->field_0x7ec9 = 0;
         }
     }
-    if (pG->field_0x7ec5 == 6) {
+    if (pG->level == 6) {
         pG->field_0x14 |= 0x80000000;
     }
     if (SYS_CK(SYSTEM_FLAG_0C) || SYS_CK(SYSTEM_FLAG_17)) {
@@ -310,13 +310,13 @@ static void stageInit()
             switch (sel) {
             case 1:
             default:
-                pG->field_0x7eed = 1;
+                pG->sub_costume = 1;
                 break;
             case 2:
-                pG->field_0x7eed = 2;
+                pG->sub_costume = 2;
                 break;
             case 3:
-                pG->field_0x7eed = 0;
+                pG->sub_costume = 0;
                 break;
             }
             pG->field_0x14 |= 0x40000000;
@@ -325,10 +325,10 @@ static void stageInit()
             switch (sel) {
             case 1:
             default:
-                pG->field_0x7eed = 1;
+                pG->sub_costume = 1;
                 break;
             case 2:
-                pG->field_0x7eed = 0;
+                pG->sub_costume = 0;
                 break;
             }
             pG->field_0x14 |= 0x40000000;
@@ -453,7 +453,7 @@ void GameLoad()
     SYS_ON(SYSTEM_FLAG_17);
     SYS_OFF(SYSTEM_FLAG_0C);
     SYS_OFF(SYSTEM_FLAG_19);
-    if (pG->field_0x7ec5 == 6) {
+    if (pG->level == 6) {
         SYS_ON(SYSTEM_FLAG_1A);
     } else {
         SYS_OFF(SYSTEM_FLAG_1A);
@@ -510,7 +510,7 @@ static void clearInit()
     u16 field_0x7ebc = pG->field_0x7ebc;
     s32 money = pG->money;
     u8 field_0x7ec9 = pG->field_0x7ec9;
-    u8 level = pG->field_0x7ec5;
+    u8 level = pG->level;
     s32 no = pG->field_0xb3b0;
     SAVE_POINT point = *(SAVE_POINT*)pG->field_0xb38c;
     Vec pos; /* not used */
@@ -536,7 +536,7 @@ static void clearInit()
     pG->field_0x7ebc = field_0x7ebc;
     pG->money = money;
     pG->field_0x7ec9 = field_0x7ec9;
-    pG->field_0x7ec5 = level;
+    pG->level = level;
     pG->field_0xb3b0 = no;
     pG->pl_life = pG->pl_life_max;
     pG->sub_life = pG->sub_life_max;
@@ -557,7 +557,7 @@ int cGameSave::load(SAVE_DATA_HEAD* head)
     } else {
         SYS_OFF(SYSTEM_FLAG_13);
     }
-    if (pG->field_0x7ec5 == 6) {
+    if (pG->level == 6) {
         SYS_ON(SYSTEM_FLAG_1A);
     } else {
         SYS_OFF(SYSTEM_FLAG_1A);
@@ -713,7 +713,7 @@ static void option()
         SetGameTime();
         DC.active = false;
         stop_flag_old = pG->stop_flag[0];
-        pl_type_old = pG->field_0x7eea;
+        pl_type_old = pG->pl_type;
         pG->stop_flag[0] = 0xFFFFFFFF;
         SPF_OFF(STOP_FLAG_00);
         SPF_OFF(STOP_FLAG_19);
@@ -798,7 +798,7 @@ static void diedemo(void* arg)
             }
             break;
         case 1: {
-            IdTexDataLoad(DataAdr(pG->field_0x54, 4), (TEX_OWNER)10);
+            IdTexDataLoad(DataAdr(pG->option_data, 4), (TEX_OWNER)10);
             IdSys.kill(0xFF, (ID_CLASS)0x21);
             int type = wk->type;
             if (type == 0) {
@@ -811,17 +811,17 @@ static void diedemo(void* arg)
             }
             switch (type) {
             case 1:
-                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x54, 5), 0xFF, (ID_CLASS)0x2D, 13, 6, 0);
+                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 5), 0xFF, (ID_CLASS)0x2D, 13, 6, 0);
                 break;
             case 2:
-                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x54, 7), 0xFF, (ID_CLASS)0x2D, 13, 6, 0);
+                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 7), 0xFF, (ID_CLASS)0x2D, 13, 6, 0);
                 break;
             }
             if (STA_CK(STATUS_FLAG_67)) {
-                IdSys.unitPtr(0, (ID_CLASS)0x2D)->field_0x00 |= 8;
+                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag |= 8;
                 FadeIn(2, 1);
             } else {
-                IdSys.unitPtr(0, (ID_CLASS)0x2D)->field_0x00 &= ~8;
+                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag &= ~8;
             }
             SndAllFadeOutDead();
             SndStrReq(0, 0, 0x80000003, 0, 0, 0.0f);
@@ -830,11 +830,11 @@ static void diedemo(void* arg)
         case 2:
             if (frame >= wk->wait + 270 || Key.trg & 0x80000000) {
                 SndSeStopDoor();
-                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->field_0x54, 6), 0xFF, (ID_CLASS)0x2E, 13, 5, 0);
+                IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 6), 0xFF, (ID_CLASS)0x2E, 13, 5, 0);
                 IdSys.beMove(IdSys.unitPtr(0x30, (ID_CLASS)0x2E), false);
                 IdSys.beMove(IdSys.unitPtr(0x40, (ID_CLASS)0x2E), false);
-                IdSys.unitPtr(0, (ID_CLASS)0x2E)->field_0x00 |= 8;
-                IdSys.unitPtr(1, (ID_CLASS)0x2E)->field_0x00 &= ~8;
+                IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= 8;
+                IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~8;
                 pG->stop_flag[0] = 0xFFFFFFFF;
                 SPF_OFF(STOP_FLAG_19);
                 continue_yes = 1;
@@ -871,11 +871,11 @@ static void diedemo(void* arg)
                     SndCall(0, 6, NULL, 0, 0, NULL);
                 }
                 if (continue_yes) {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->field_0x00 |= 8;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->field_0x00 &= ~8;
+                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= 8;
+                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~8;
                 } else {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->field_0x00 &= ~8;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->field_0x00 |= 8;
+                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag &= ~8;
+                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag |= 8;
                 }
             }
             break;
@@ -917,7 +917,7 @@ static void diedemo(void* arg)
             break;
         case 8:
             if (continue_yes) {
-                pl_type_old = pG->field_0x7eea;
+                pl_type_old = pG->pl_type;
                 GameContinue(false);
                 GameAddPoint(LVADD_1);
             } else {
@@ -1003,7 +1003,7 @@ static void roomJump()
     pG->field_0x1a = 0;
     pG->field_0x1b = 0;
     if (SYS_CK(SYSTEM_FLAG_17)) {
-        if (pl_type_old != 0xFF && pG->field_0x7eea != pl_type_old) {
+        if (pl_type_old != 0xFF && pG->pl_type != pl_type_old) {
             SubScreenAramRead(0);
         }
     }
@@ -1045,7 +1045,7 @@ void GamePointInit(u32 type)
     switch (type) {
     case 0:
     default:
-        switch (pG->field_0x7ec5) {
+        switch (pG->level) {
         case 1:
         case 5:
         default:
@@ -1154,7 +1154,7 @@ void GameAddPoint(LVADD type)
             } else {
                 rate = down[rank];
             }
-            if (pG->field_0x7ec5 == 3) {
+            if (pG->level == 3) {
                 if (add > 0) {
                     rate *= 2.5f;
                 } else {
@@ -1191,7 +1191,7 @@ void GameAddPoint(LVADD type)
     if (pG->field_0x04) {
         pG->point = 10999;
     }
-    if (pG->field_0x7ec5 != 3) {
+    if (pG->level != 3) {
         if (pG->point < 1000) {
             pG->point = 1000;
         }
@@ -1215,7 +1215,7 @@ void GameAddPoint(LVADD type)
         }
         setRank(1000);
     } else {
-        switch (pG->field_0x7ec5) {
+        switch (pG->level) {
         case 1:
         case 5:
         default:
@@ -1233,7 +1233,7 @@ void GameAddPoint(LVADD type)
 
 void GamePointBossReset()
 {
-    if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && !SYS_CK(SYSTEM_FLAG_18) && pG->field_0x7ec5 != 3) {
+    if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && !SYS_CK(SYSTEM_FLAG_18) && pG->level != 3) {
         if (pG->point < 5500) {
             pG->point = 5500;
         }

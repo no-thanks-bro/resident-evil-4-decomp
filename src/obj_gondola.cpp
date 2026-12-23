@@ -187,7 +187,7 @@ static void Gondola_PlDown(cObjGondola* obj)
         pSUB->setPos(pos);
     }
     Gondola_SatSet(obj);
-    if (obj->motion.field_0xd4 >= 4105.0f && obj->motion.field_0xd4 <= 4105.0f) {
+    if (obj->motion.seq_frame >= 4105.0f && obj->motion.seq_frame <= 4105.0f) {
         pos.x = 21722.0f;
         pos.y = 10274.0f;
         pos.z = -35327.0f;
@@ -434,13 +434,13 @@ void cObjGondola::setGetOffEm(cEm* em)
 void cObjGondola::setDamage()
 {
     QuakeExec(0, 0, 5, 22.0f, 2);
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
 }
 
 void cObjGondola::setBreak()
 {
     QuakeExec(0, 0, 10, 30.0f, 2);
-    VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+    VibSetData(DataAdr(pG->core_data, 7), 7, 1);
     r_no[0] = 4;
     r_no[1] = 0;
     r_no[2] = 0;
@@ -521,6 +521,6 @@ void cObjGondola::setVib()
     if (w->sub_motion && w->vib_data) {
         Gondola_SubMotionSet(this, w, w->vib_data);
         QuakeExec(0, 0, 10, 30.0f, 2);
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
     }
 }

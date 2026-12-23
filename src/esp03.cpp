@@ -208,7 +208,7 @@ int cEsp03::SetFreeWork(cEspSeqTbl* tbl, u32*)
     if (wk->check >= 2) {
         return 0;
     }
-    field_0xd8 = 1.0e8f;
+    radius = 1.0e8f;
     flag2 |= 2;
     return 1;
 }

@@ -31,7 +31,7 @@ void Wep33_init(cPlayer* pl)
     cObjWep* obj = (cObjWep*)ObjMgr.createBack(0x2B);
 
     if (obj != NULL) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->init(pl);
         obj->setMotion(pl);
         EspDataLoad(WepData(4), 0x3E, ESP_DATALOAD_FLG_1);
@@ -52,7 +52,7 @@ void cObjShotgun::init(const cModel* model)
         atari_info.off();
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
-        field_0x410 = (cModel*)model;
+        parent_model = (cModel*)model;
         field_0x414 = 0x2C;
         SetDataAdr(field_0x3f0, WepData(49));
         resetMotion();
@@ -65,7 +65,7 @@ void cObjShotgun::init(const cModel* model)
 
 void cObjShotgun::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
         u32 eff;
 
@@ -76,11 +76,11 @@ void cObjShotgun::moveFire()
         }
         MotionSetCore(this, &motion, (void*)mot, NULL, 0, 0, 0);
         SndCall(2, 0, &pos, 0, 0, NULL);
-        VibSetData(DataAdr(pG->field_0x50, 7), 0, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 0, 1);
         STA_ON(STATUS_FLAG_08);
         /* FAKE: the game reads the number of the weapon here and does nothing with it. A choice whose result is not
            used does that; what it chose is not known. */
-        switch (pG->field_0x7ee2) {
+        switch (pG->wep_no) {
         case 7:
             eff = 0x3E;
             break;
@@ -89,15 +89,15 @@ void cObjShotgun::moveFire()
             break;
         }
         EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x3E, 0, 0, 10, NULL, NULL);
-        field_0x417 = 1;
+        step = 1;
     } else {
         if (MotionCheckCrossFrame(&motion, 20.0f)) {
             setCartridge();
             SndCall(2, 2, &getPartsPtr(0)->world, 0, 0, NULL);
         }
         if (MotionGetState(this)) {
-            field_0x416 = 0;
-            field_0x417 = 0;
+            mode = 0;
+            step = 0;
         }
     }
 }
@@ -106,9 +106,9 @@ void cObjShotgun::moveReload()
 {
     static const float reload_frame[3] = { 30.0f, 26.0f, 17.0f };
     static const float pump_frame[3] = { 66.0f, 60.0f, 40.0f };
-    u8 level = pG->field_0x7eec;
+    u8 level = pG->reload_level;
 
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
 
         switch (level) {
@@ -123,18 +123,18 @@ void cObjShotgun::moveReload()
             break;
         }
         motionSet(mot, 0, 0, 0, 0);
-        field_0x41c = SndCall(2, 7, &parts->world, 0, 0, NULL);
-        field_0x417 = 1;
+        snd_id = SndCall(2, 7, &parts->world, 0, 0, NULL);
+        step = 1;
     } else {
         if (MotionCheckCrossFrame(&motion, reload_frame[level])) {
             ItemMgr.reload();
         }
         if (MotionCheckCrossFrame(&motion, pump_frame[level])) {
-            field_0x41c = SndCall(2, 2, &getPartsPtr(0)->world, 0, 0, NULL);
+            snd_id = SndCall(2, 2, &getPartsPtr(0)->world, 0, 0, NULL);
         }
         if (MotionGetState(this)) {
-            field_0x416 = 0;
-            field_0x417 = 0;
+            mode = 0;
+            step = 0;
         }
     }
 }
@@ -170,38 +170,38 @@ void cObjShotgun::setCartridge()
 
 void cObjShotgun::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(10);
-    pl->field_0x528[0x01] = WepData(11);
-    pl->field_0x528[0x02] = WepData(16);
-    pl->field_0x528[0x03] = WepData(17);
-    pl->field_0x528[0x04] = WepData(16);
-    pl->field_0x528[0x05] = WepData(16);
-    pl->field_0x528[0x06] = WepData(20);
-    pl->field_0x528[0x07] = WepData(21);
-    pl->field_0x528[0x08] = WepData(18);
-    pl->field_0x528[0x09] = WepData(19);
-    pl->field_0x528[0x0A] = WepData(18);
-    pl->field_0x528[0x0B] = WepData(22);
-    pl->field_0x528[0x0C] = WepData(23);
-    pl->field_0x528[0x0D] = WepData(12);
-    pl->field_0x528[0x0E] = WepData(13);
-    pl->field_0x528[0x0F] = WepData(14);
-    pl->field_0x528[0x10] = WepData(15);
-    pl->field_0x528[0x12] = WepData(20);
-    pl->field_0x528[0x13] = WepData(20);
-    pl->field_0x528[0x39] = WepData(38);
-    pl->field_0x528[0x3A] = WepData(39);
-    pl->field_0x528[0x3B] = 0;
-    pl->field_0x528[0x3C] = 0;
-    pl->field_0x528[0x3D] = DataAdr(pG->field_0x58, 93);
-    pl->field_0x528[0x41] = WepData(40);
-    pl->field_0x528[0x42] = WepData(41);
-    pl->field_0x528[0x3F] = WepData(36);
-    pl->field_0x528[0x40] = WepData(37);
-    pl->field_0x528[0x5D] = WepData(28);
-    pl->field_0x528[0x5E] = WepData(29);
-    pl->field_0x528[0x5B] = WepData(64);
-    pl->field_0x528[0x57] = WepData(65);
+    pl->mot_tbl[0x00] = WepData(10);
+    pl->mot_tbl[0x01] = WepData(11);
+    pl->mot_tbl[0x02] = WepData(16);
+    pl->mot_tbl[0x03] = WepData(17);
+    pl->mot_tbl[0x04] = WepData(16);
+    pl->mot_tbl[0x05] = WepData(16);
+    pl->mot_tbl[0x06] = WepData(20);
+    pl->mot_tbl[0x07] = WepData(21);
+    pl->mot_tbl[0x08] = WepData(18);
+    pl->mot_tbl[0x09] = WepData(19);
+    pl->mot_tbl[0x0A] = WepData(18);
+    pl->mot_tbl[0x0B] = WepData(22);
+    pl->mot_tbl[0x0C] = WepData(23);
+    pl->mot_tbl[0x0D] = WepData(12);
+    pl->mot_tbl[0x0E] = WepData(13);
+    pl->mot_tbl[0x0F] = WepData(14);
+    pl->mot_tbl[0x10] = WepData(15);
+    pl->mot_tbl[0x12] = WepData(20);
+    pl->mot_tbl[0x13] = WepData(20);
+    pl->mot_tbl[0x39] = WepData(38);
+    pl->mot_tbl[0x3A] = WepData(39);
+    pl->mot_tbl[0x3B] = 0;
+    pl->mot_tbl[0x3C] = 0;
+    pl->mot_tbl[0x3D] = DataAdr(pG->pl_data, 93);
+    pl->mot_tbl[0x41] = WepData(40);
+    pl->mot_tbl[0x42] = WepData(41);
+    pl->mot_tbl[0x3F] = WepData(36);
+    pl->mot_tbl[0x40] = WepData(37);
+    pl->mot_tbl[0x5D] = WepData(28);
+    pl->mot_tbl[0x5E] = WepData(29);
+    pl->mot_tbl[0x5B] = WepData(64);
+    pl->mot_tbl[0x57] = WepData(65);
     setHand();
 }
 

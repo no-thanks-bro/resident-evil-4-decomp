@@ -233,25 +233,25 @@ int cameraHitCheck(tagVec* hit, tagVec* normal, tagVec from, tagVec to)
 
         info = pSUB->atari_info;
         at = &info;
-        if (at->field_0x1c) {
-            parts = pSUB->getPartsPtr(at->field_0x1c - 1);
+        if (at->parts_no) {
+            parts = pSUB->getPartsPtr(at->parts_no - 1);
         } else {
             parts = pSUB;
         }
         if (parts) {
             Vec bottom;
 
-            at->field_0x00.y -= 1000.0f;
-            at->field_0x18 += 1000.0f;
-            PSMTXMultVec(parts->mat, &at->field_0x00, &bottom);
-            f32 r = at->field_0x10 * sub_near;
+            at->ofs.y -= 1000.0f;
+            at->h += 1000.0f;
+            PSMTXMultVec(parts->mat, &at->ofs, &bottom);
+            f32 r = at->r * sub_near;
             if (ret) {
                 end = *hit;
             } else {
                 end = to;
             }
             int near = 0;
-            if (bottom.y <= end.y && end.y <= bottom.y + at->field_0x18) {
+            if (bottom.y <= end.y && end.y <= bottom.y + at->h) {
                 f32 dist = distanceXZ(bottom, end);
                 if (dist <= r) {
                     near = 1;
@@ -259,9 +259,9 @@ int cameraHitCheck(tagVec* hit, tagVec* normal, tagVec from, tagVec to)
             }
             if (near == 1) {
                 if (STA_CK(STATUS_FLAG_52)) {
-                    at->field_0x10 *= sub_size_down;
+                    at->r *= sub_size_down;
                 } else {
-                    at->field_0x10 *= sub_size;
+                    at->r *= sub_size;
                 }
                 if (ObaLineHitChk(pSUB, &info, from, end, sub_hit, sub_normal)) {
                     if (!STA_CK(STATUS_FLAG_52)) {
@@ -630,7 +630,7 @@ none:
     if (SubCharGetStatus() & 0x20000000) {
         player = 2;
     } else {
-        switch (pG->field_0x7eea) {
+        switch (pG->pl_type) {
         case 1:
             if (isJapanese()) {
                 if (isEasy()) {
@@ -813,7 +813,7 @@ void CameraControl::Check()
     if ((state & CAM_STATE_COMEBACK) || STA_CK(STATUS_FLAG_13) || extra || (state & CAM_STATE_CUT)) {
         return;
     }
-    if (pPL->motion.field_0xe4 && pPL->motion.field_0xe4->type) {
+    if (pPL->motion.attach_camera && pPL->motion.attach_camera->type) {
         return;
     }
     Vec d;
@@ -996,13 +996,13 @@ static int keepOffHead(Mtx m, Vec* pos)
     Vec head_l;
     Vec pos_l;
 
-    PSMTXMultVec(pPL->getPartsPtr(4)->mat, &head_ofs[pG->field_0x7eea], &head);
+    PSMTXMultVec(pPL->getPartsPtr(4)->mat, &head_ofs[pG->pl_type], &head);
     p = *pos;
-    if (PSVECDistance(&p, &head) < head_near * head_size[pG->field_0x7eea]) {
+    if (PSVECDistance(&p, &head) < head_near * head_size[pG->pl_type]) {
         PSMTXInverse(m, inv);
         PSMTXMultVec(inv, &head, &head_l);
         PSMTXMultVec(inv, pos, &pos_l);
-        pos_l.x = head_l.x - head_side * head_size[pG->field_0x7eea];
+        pos_l.x = head_l.x - head_side * head_size[pG->pl_type];
         PSMTXMultVec(m, &pos_l, pos);
         return 1;
     }

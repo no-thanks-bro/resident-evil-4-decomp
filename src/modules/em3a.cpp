@@ -161,7 +161,7 @@ static void Em3aDamageCk(cEm3a* em)
                 case 0x13:
                 case 0x29:
                 case 0x2D:
-                    if (yarare->field_0x30 > 1000000.0f) {
+                    if (yarare->dist2 > 1000000.0f) {
                         return;
                     }
                 }
@@ -172,7 +172,7 @@ static void Em3aDamageCk(cEm3a* em)
                 em->r_no[3] = 0;
                 return;
             }
-            if (yarare->field_0x2e == 11) {
+            if (yarare->parts_no == 11) {
                 em->hp = 0;
                 em->r_no[0] = 1;
                 em->r_no[1] = 11;
@@ -1357,7 +1357,7 @@ static int Em3aGetDamage(cEm3a* em)
     u32 near = 0;
     int damage;
 
-    if (em->dmg_info.yarare->field_0x30 < 36000000.0f) {
+    if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near = 1;
     }
     damage = 100;
@@ -1573,7 +1573,7 @@ static bool Em3aGunShoot(cEm3a* em)
         SndCall(6, 10, &hit, 0, 0, NULL);
         ret = false;
     } else {
-        VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+        VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         SndCall(6, 21, &pPL->pos, 0, 0, pPL);
         QuakeExec(0, 0, 5, 22.0f, 2);
         EmPlBloodSet2(em, &em->pos, 1, 2, 7);

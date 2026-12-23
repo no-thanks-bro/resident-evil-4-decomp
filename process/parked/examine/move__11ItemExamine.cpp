@@ -121,8 +121,8 @@ void ItemExamine::move()
         if (data) {
             size /= data->scale;
         }
-        Vec top = id_sys->unitPtr(0xF2, (ID_CLASS)0x26)->field_0xc0;
-        Vec bottom = id_sys->unitPtr(0xF3, (ID_CLASS)0x26)->field_0xc0;
+        Vec top = id_sys->unitPtr(0xF2, (ID_CLASS)0x26)->pos;
+        Vec bottom = id_sys->unitPtr(0xF3, (ID_CLASS)0x26)->pos;
         Vec center;
         PSVECAdd(&top, &bottom, &center);
         PSVECScale(&center, &center, 0.5f);

@@ -155,7 +155,7 @@ static void gatherTask()
     }
     pWork->em[6].setGoto(&pos[1], 1);
     SceSleep(150);
-    if (!Flg_ck(pG->field_0x1d0, 0)) {
+    if (!Flg_ck(pG->sce_at_flag, 0)) {
         pWork->em[2].setGoto(&pPL->pos, 0xD);
     }
     SceExit();

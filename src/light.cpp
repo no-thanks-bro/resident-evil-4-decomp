@@ -423,7 +423,7 @@ void cLightMgr::setModel2(cModel* model)
         if (!checkKind(light->field_0x31)) {
             continue;
         }
-        if (model->id == 2 && (*(u8*)&((cPlayer*)model)->field_0x4e8 & 0x1) && (light->field_0x32 & 0x4)) {
+        if (model->id == 2 && (*(u8*)&((cPlayer*)model)->work6 & 0x1) && (light->field_0x32 & 0x4)) {
             continue;
         }
         if (i < 32 && !((1 << i) & model->light_info.mask) && !STA_CK(STATUS_FLAG_27) && !STA_CK(STATUS_FLAG_25)) {

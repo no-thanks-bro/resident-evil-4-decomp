@@ -13,7 +13,7 @@ void Wep12_init(cPlayer* pl)
     cObjWep* obj = Wep12_createObj(pl);
 
     if (IsValidAdr(obj)) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->setMotion(pl);
         EspDataLoad(WepData(4), 0x49, ESP_DATALOAD_FLG_1);
     }

@@ -84,7 +84,7 @@ cObjGatling* SetObjGatling(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
     hit_ang.y = 0.0f;
     hit_ang.z = 0.0f;
     {
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 hit_model = data[8];
         u32 hit_tpl = data[9];
         wk->hit[0] = SetEmHit(hit_model + (u32)data, hit_tpl + (u32)data, &hit_pos, &hit_ang, 1);
@@ -94,7 +94,7 @@ cObjGatling* SetObjGatling(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
         YarareInitCube(wk->hit[0], 430.0f, 0.0f, 520.0f, 300.0f, 1600.0f, 50.0f, 1, 1);
     }
     {
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 hit_model = data[8];
         u32 hit_tpl = data[9];
         wk->hit[1] = SetEmHit(hit_model + (u32)data, hit_tpl + (u32)data, &hit_pos, &hit_ang, 1);
@@ -104,7 +104,7 @@ cObjGatling* SetObjGatling(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
         YarareInitCube(wk->hit[1], -430.0f, 0.0f, 520.0f, 300.0f, 1600.0f, 50.0f, 1, 1);
     }
     {
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 hit_model = data[8];
         u32 hit_tpl = data[9];
         wk->hit[2] = SetEmHit(hit_model + (u32)data, hit_tpl + (u32)data, &hit_pos, &hit_ang, 1);
@@ -348,7 +348,7 @@ static int Gatling_Fire(cObjGatling* obj)
         }
     }
     if (yarare) {
-        u32* data = pG->field_0x50;
+        u32* data = pG->core_data;
         u32 vib = data[7];
         VibSetData(vib + (u32)data, 7, 1);
         SndCall(6, 0x15, &pPL->pos, 0, 0, NULL);

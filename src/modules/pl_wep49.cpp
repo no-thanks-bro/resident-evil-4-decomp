@@ -36,7 +36,7 @@ void Wep49_init(cPlayer* pl)
     cObjWep* obj = TompsonAda_create(pl);
 
     if (IsValidAdr(obj)) {
-        pl->field_0x958->field_0x34 = obj;
+        pl->wep->obj = obj;
         obj->setMotion(pl);
         EspDataLoad(WepData(4), 0x49, ESP_DATALOAD_FLG_1);
     }
@@ -64,7 +64,7 @@ void cObjTompsonAda::init(const cModel* model)
         atari_info.off();
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
-        field_0x410 = (cModel*)model;
+        parent_model = (cModel*)model;
         field_0x414 = 0x34;
         SetDataAdr(field_0x3f0, WepData(41));
         resetMotion();
@@ -74,7 +74,7 @@ void cObjTompsonAda::init(const cModel* model)
 
 void cObjTompsonAda::moveFire()
 {
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
 
         if (ItemMgr.bulletNum()) {
@@ -88,8 +88,8 @@ void cObjTompsonAda::moveFire()
         SndCall(2, 0x15, &pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
         setCartridge();
-        VibSetData(DataAdr(pG->field_0x50, 7), 10, 1);
-        field_0x417 = 1;
+        VibSetData(DataAdr(pG->core_data, 7), 10, 1);
+        step = 1;
     }
 }
 
@@ -97,11 +97,11 @@ void cObjTompsonAda::moveReload()
 {
     static const float reload_frame[3] = { 40.0f, 34.0f, 28.0f };
 
-    if (field_0x417 == 0) {
+    if (step == 0) {
         u32 mot;
         u16 se;
 
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             mot = WepData(40);
             break;
@@ -113,7 +113,7 @@ void cObjTompsonAda::moveReload()
             break;
         }
         motionSet(mot, 0, 0, 1, 0);
-        switch (pG->field_0x7eec) {
+        switch (pG->reload_level) {
         default:
             se = 2;
             break;
@@ -124,9 +124,9 @@ void cObjTompsonAda::moveReload()
             se = 0x21;
             break;
         }
-        field_0x41c = SndCall(2, se, &parts->world, 0, 0, NULL);
-        field_0x417 = 1;
-    } else if (MotionCheckCrossFrame(&motion, reload_frame[pG->field_0x7eec])) {
+        snd_id = SndCall(2, se, &parts->world, 0, 0, NULL);
+        step = 1;
+    } else if (MotionCheckCrossFrame(&motion, reload_frame[pG->reload_level])) {
         ItemMgr.reload();
     }
 }
@@ -162,35 +162,35 @@ void cObjTompsonAda::setCartridge()
 
 void cObjTompsonAda::setMotion(cPlayer* pl)
 {
-    pl->field_0x528[0x00] = WepData(13);
-    pl->field_0x528[0x01] = 0;
-    pl->field_0x528[0x02] = WepData(18);
-    pl->field_0x528[0x03] = WepData(19);
-    pl->field_0x528[0x06] = WepData(22);
-    pl->field_0x528[0x07] = WepData(23);
-    pl->field_0x528[0x08] = WepData(20);
-    pl->field_0x528[0x09] = WepData(21);
-    pl->field_0x528[0x0B] = WepData(24);
-    pl->field_0x528[0x0C] = WepData(25);
-    pl->field_0x528[0x0D] = WepData(14);
-    pl->field_0x528[0x0E] = WepData(15);
-    pl->field_0x528[0x0F] = WepData(16);
-    pl->field_0x528[0x10] = WepData(17);
-    pl->field_0x528[0x5D] = 0;
-    pl->field_0x528[0x5E] = 0;
-    pl->field_0x528[0x5B] = WepData(37);
-    pl->field_0x528[0x57] = WepData(38);
-    pl->field_0x528[0x52] = WepData(41);
-    pl->field_0x528[0x39] = 0;
-    pl->field_0x528[0x3A] = 0;
-    pl->field_0x528[0x3D] = 0;
-    pl->field_0x528[0x41] = 0;
-    pl->field_0x528[0x42] = 0;
-    pl->field_0x528[0x3F] = 0;
-    pl->field_0x528[0x40] = 0;
-    if (pG->field_0x7eeb == 3) {
+    pl->mot_tbl[0x00] = WepData(13);
+    pl->mot_tbl[0x01] = 0;
+    pl->mot_tbl[0x02] = WepData(18);
+    pl->mot_tbl[0x03] = WepData(19);
+    pl->mot_tbl[0x06] = WepData(22);
+    pl->mot_tbl[0x07] = WepData(23);
+    pl->mot_tbl[0x08] = WepData(20);
+    pl->mot_tbl[0x09] = WepData(21);
+    pl->mot_tbl[0x0B] = WepData(24);
+    pl->mot_tbl[0x0C] = WepData(25);
+    pl->mot_tbl[0x0D] = WepData(14);
+    pl->mot_tbl[0x0E] = WepData(15);
+    pl->mot_tbl[0x0F] = WepData(16);
+    pl->mot_tbl[0x10] = WepData(17);
+    pl->mot_tbl[0x5D] = 0;
+    pl->mot_tbl[0x5E] = 0;
+    pl->mot_tbl[0x5B] = WepData(37);
+    pl->mot_tbl[0x57] = WepData(38);
+    pl->mot_tbl[0x52] = WepData(41);
+    pl->mot_tbl[0x39] = 0;
+    pl->mot_tbl[0x3A] = 0;
+    pl->mot_tbl[0x3D] = 0;
+    pl->mot_tbl[0x41] = 0;
+    pl->mot_tbl[0x42] = 0;
+    pl->mot_tbl[0x3F] = 0;
+    pl->mot_tbl[0x40] = 0;
+    if (pG->pl_costume == 3) {
         pl->body->initWepHand(WepData(59));
-    } else if (pG->field_0x7eeb == 1) {
+    } else if (pG->pl_costume == 1) {
         pl->body->initWepHand(WepData(58));
     } else {
         pl->body->initWepHand(WepData(12));

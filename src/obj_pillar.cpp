@@ -453,11 +453,11 @@ static void Pillar_HitCk(cObjPillar* obj, tagVec* pos)
             QuakeExec(0, 0, 5, 22.0f, 2);
             SndCall(8, 0x25, &pPL->pos, 0x31, 0, pPL);
             wk->hit = 1;
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         }
         if (hit & 2) {
             QuakeExec(0, 0, 5, 22.0f, 2);
-            VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
+            VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         }
     }
 }
@@ -489,22 +489,22 @@ static void Pillar_PlAvoid(cPlayer* pl)
         SndCall(1, 0x48, &pl->pos, 0, 0, pl);
         SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
         memset(&Pillar_cam, 0, sizeof(Pillar_cam));
-        pl->field_0x4d0 = 50;
-        pl->field_0x4d4 = 15;
+        pl->work0 = 50;
+        pl->work1 = 15;
         pl->r_no[2]++;
     case 1:
         Pillar_Camera();
-        if (pl->field_0x4d4) {
+        if (pl->work1) {
             pl->ang.y += Muku(&pl->pos, &wk->em_pos, pl->ang.y, 0.196349541f);
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         }
         MotionMove(pl, NULL);
-        if (pl->motion.field_0xd4 > 11.7f && pl->motion.field_0xd4 < 12.3f) {
+        if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
             EstSet(NULL, -1, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
-        if (pl->field_0x4d0) {
-            pl->field_0x4d0--;
+        if (pl->work0) {
+            pl->work0--;
         } else {
             EndPlDamage();
         }
@@ -574,13 +574,13 @@ static void Pillar_PlStop(cPlayer* pl)
             EndPlDamage();
             break;
         }
-        if (pl->motion.field_0xd4 > 17.7f && pl->motion.field_0xd4 < 18.3f) {
+        if (pl->motion.seq_frame > 17.7f && pl->motion.seq_frame < 18.3f) {
             SndCall(1, 0x48, &pl->pos, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 18.7f && pl->motion.field_0xd4 < 19.3f) {
+        if (pl->motion.seq_frame > 18.7f && pl->motion.seq_frame < 19.3f) {
             SndCall(1, 0x11, &pl->getPartsPtr(4)->world, 0, 0, pl);
         }
-        if (pl->motion.field_0xd4 > 33.7f && pl->motion.field_0xd4 < 34.3f) {
+        if (pl->motion.seq_frame > 33.7f && pl->motion.seq_frame < 34.3f) {
             SndCall(5, 0x14, &pl->pos, 0, 0, pl);
         }
         break;

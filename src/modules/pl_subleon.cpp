@@ -281,7 +281,7 @@ void cRoutineLeon::moveDie()
         MotionSetCore(em, &em->motion, EmMotion(em, 39), EmMotion(em, 40), 5, 1, 0);
         SndCall(1, 5, &em->getPartsPtr(4)->world, em->id, 0, NULL);
         em->dmg_info.time |= 0x80;
-        em->atari_info.field_0x1c = 4;
+        em->atari_info.parts_no = 4;
         em->r_no[1] = 1;
         break;
     case 1:
@@ -434,7 +434,7 @@ void cRoutineLeon::moveWepFire()
             mot.move(elevation);
         }
         em->motionMove();
-        if (em->motion.field_0xd4 >= 3.0f) {
+        if (em->motion.seq_frame >= 3.0f) {
             mot.set(em, DataAdr(em->motion_data, 50), DataAdr(em->motion_data, 51), DataAdr(em->motion_data, 52), 0, 3,
                     cMot3::MODE_0, 4, 0);
             shot();
@@ -829,7 +829,7 @@ void cSubSubLeon::equipWeapon()
     wep->atari_info.flag &= ~0x300;
     wep->parts->parent = getPartsPtr(10);
     wep->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
-    wep->field_0x410 = this;
+    wep->parent_model = this;
 }
 
 void cSubSubLeon::endActionLeon()
@@ -946,8 +946,8 @@ void cSubSubLeon::neckMove()
     }
 
     cParts* neck = field_0x4d0->getPartsPtr(3);
-    neck->field_0x114 |= 0x40000000;
-    neck->field_0x1b0.y = neck_ang;
+    neck->flag |= 0x40000000;
+    neck->add_ang.y = neck_ang;
 }
 
 /* Can he hit the target? */

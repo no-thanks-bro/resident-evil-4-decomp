@@ -177,7 +177,7 @@ void CalculateShape_new(cModelInfo* info, float frame, u32 data, u32 point)
     mot->state = 0;
     mot->flag = 0;
     mot->frame = frame;
-    mot->field_0xde = 0;
+    mot->hokan_num = 0;
     if (point == 0) {
         return;
     }

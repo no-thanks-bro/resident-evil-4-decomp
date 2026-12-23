@@ -9,10 +9,10 @@ class cObj;
 class cPlayer;
 
 /* An address in the data file of the weapon in the player's hand. */
-#define WepData(no) DataAdr(pG->field_0x4c, no)
+#define WepData(no) DataAdr(pG->wep_data, no)
 
 /* An address in the data file that all weapons use. */
-#define WepCommonData(no) DataAdr(pG->field_0x58, no)
+#define WepCommonData(no) DataAdr(pG->pl_data, no)
 
 void PlAdaBowMove(cPlayer*);
 void PlBladeMove(cPlayer*);

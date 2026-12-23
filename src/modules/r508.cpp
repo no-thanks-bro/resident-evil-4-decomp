@@ -82,7 +82,7 @@ void R508Init()
     ang.x = 0.0f;
     ang.y = 0.0f;
     ang.z = 0.0f;
-    WireSetMot((WireIdEnum)2, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 54), DataAdr(pG->field_0x58, 146));
+    WireSetMot((WireIdEnum)2, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 54), DataAdr(pG->pl_data, 146));
     MOTION_INFO* sub_mot = (MOTION_INFO*)mem_calloc(sizeof(MOTION_INFO) * GONDOLA_NUM, NULL, 0, true, 13, 16);
     for (u32 i = 0; i < GONDOLA_NUM; i++) {
         pWork->gondola[i] = SetGondola(DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36), &pos, &ang);

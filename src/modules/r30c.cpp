@@ -225,13 +225,13 @@ static void ashleyTask()
             pSUB = NULL;
             pWork->ashley->setPos(pos);
             pWork->ashley->ang = ang;
-            if (pG->field_0x7eed == 2) {
+            if (pG->sub_costume == 2) {
                 pWork->ashley->dmg_info.time = 2;
             }
             if (MotionGetState(pWork->ashley) & 4) {
                 pWork->ashley->cModel::motionSet(DataAdr(pG->room_data, 35), 10, 0, 0, 0);
             }
-            switch ((u32)pWork->ashley->motion.field_0xd4) {
+            switch ((u32)pWork->ashley->motion.seq_frame) {
             case 0x46:
                 pWork->voice_id = RoomSeCall(2, &pWork->ashley->getPartsPtr(4)->world, 0, 0, NULL);
                 break;
@@ -267,7 +267,7 @@ static void ashleyTask()
             pSUB = NULL;
             pWork->ashley->setPos(pos);
             pWork->ashley->setAng(ang);
-            if (pG->field_0x7eed == 2) {
+            if (pG->sub_costume == 2) {
                 pWork->ashley->dmg_info.time = 2;
             }
             switch (step) {
@@ -278,7 +278,7 @@ static void ashleyTask()
                 if (time) {
                     time--;
                 } else {
-                    if (pG->field_0x7eed == 2) {
+                    if (pG->sub_costume == 2) {
                         pWork->ashley->cModel::motionSet(DataAdr(pG->room_data, 40), 3, 0, 0, 0);
                     } else {
                         pWork->ashley->cModel::motionSet(DataAdr(pG->room_data, 38), 3, 0, 0, 0);
@@ -309,7 +309,7 @@ static void itemEvent()
     CamCtrl.clearAttachCamera();
     cObj* obj = SetObjSmd(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), zero, zero, 4, true);
     obj->setNoSuspend(1);
-    obj->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
+    obj->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     obj->motionSet(DataAdr(pG->room_data, 34), 0, 0, 0x201, 0);
     SndStrReq(pWork->str_id, 2, 0, 0);
     RMF_OFF(0);
@@ -327,7 +327,7 @@ static void endItemEvent(cObj* obj)
         u32 mot = DataAdr(pG->room_data, 34);
         obj->motionSet(mot, 0, FcvGetMaxFrame((void*)mot), 1, 0);
     }
-    CamCtrl.deleteAttachCamera(obj->motion.field_0xe4, obj);
+    CamCtrl.deleteAttachCamera(obj->motion.attach_camera, obj);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceAtSetEnable(0x82, true);

@@ -102,17 +102,17 @@ cObjBattery* SetObjBattery(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 typ
         hit_ang.x = 0.0f;
         hit_ang.y = 0.0f;
         hit_ang.z = 0.0f;
-        wk->hit[0] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &hit_pos, &hit_ang, 1);
+        wk->hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos, &hit_ang, 1);
         if (wk->hit[0]) {
             wk->hit[0]->setParent((cEm*)obj, 0, 0);
             YarareInitCube(wk->hit[0], 500.0f, hit_y, 750.0f, 600.0f, 2100.0f, 100.0f, 1, 1);
         }
-        wk->hit[1] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &hit_pos, &hit_ang, 1);
+        wk->hit[1] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos, &hit_ang, 1);
         if (wk->hit[1]) {
             wk->hit[1]->setParent((cEm*)obj, 0, 0);
             YarareInitCube(wk->hit[1], -500.0f, hit_y, 750.0f, 600.0f, 2100.0f, 100.0f, 1, 1);
         }
-        wk->hit[2] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &hit_pos, &hit_ang, 1);
+        wk->hit[2] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &hit_pos, &hit_ang, 1);
         if (wk->hit[2]) {
             wk->hit[2]->setParent((cEm*)obj, 0, 0);
             YarareInitCube(wk->hit[2], 0.0f, hit_y, -300.0f, 1500.0f, 2100.0f, 1000.0f, 1, 1);
@@ -135,9 +135,9 @@ void cObjBattery::yarareOnOff(bool on)
     for (int i = 0; i < 3; i++) {
         if (wk.hit[i]) {
             if (on == true) {
-                wk.hit[i]->yarare.field_0x2c |= 1;
+                wk.hit[i]->yarare.flag |= 1;
             } else {
-                wk.hit[i]->yarare.field_0x2c &= ~1;
+                wk.hit[i]->yarare.flag &= ~1;
             }
         }
     }
@@ -500,7 +500,7 @@ static void Battery_BulletSet(Vec pos, Vec dir)
         VECNormalize(&esp->speed, &esp->speed);
         PSVECScale(&esp->speed, &esp->speed, 3000.0f);
         if (STA_CK(STATUS_FLAG_46)) {
-            esp->core.field_0x00 |= 1;
+            esp->core.flag |= 1;
         }
     }
 }

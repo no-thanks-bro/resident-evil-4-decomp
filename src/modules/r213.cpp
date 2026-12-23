@@ -226,7 +226,7 @@ static void nestInit()
     SceExec(20, (void*)nestTask, NULL, 0, (SCE_PRIORITY)2, NULL);
     cObj* nest = SmdGetObjPtr(0x12);
     if (nest) {
-        pWork->hit[0] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &nest->pos, NULL, 3);
+        pWork->hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &nest->pos, NULL, 3);
         cEmHit* hit = pWork->hit[0];
         if (hit) {
             pHitWork = &hit->wk;
@@ -549,7 +549,7 @@ static void chainSet(int kind, int no, int obj_no, int hit_no, int flag)
         cObj* obj = SmdGetObjPtr(obj_no);
 
         if (obj) {
-            pWork->hit[hit_no] = SetEmHit(DataAdr(pG->field_0x50, 8), DataAdr(pG->field_0x50, 9), &obj->pos, NULL, 1);
+            pWork->hit[hit_no] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &obj->pos, NULL, 1);
             cEmHit* hit = pWork->hit[hit_no];
             if (hit) {
                 YarareInit(hit, -300.0f, 0.0f, 0.0f, 500.0f, 0.0f, 0, 1);
