@@ -1,12 +1,13 @@
-/* 98.69%, class code: only the first loop (case 0). Everything else is right since the loops are written as here (case 1: `while (select == 0)`
-   with `select = 1; break;`).
-   Left: in the game the loop holds two copies of `&cMes.mes[0]` ($s3 for sel_no, $s6 for result, both copied from $s1 in front of the loop) and loads
-   the 3 of the last comparison at its use; ours uses $s1 for both and holds the 3 in $s3. Which constants are taken out is decided in loop.c by
-   the number of instructions in the loop against a threshold that falls with each one moved (.loop dump: 57 instructions in the first pass, 49 in the
-   second, both pass narrowly). So one more movable, the second copy of the address, would also keep the 3 inside.
-   Tried, about 700 forms: accessors of MessageControl and Message (int, s8), pointer variables in and in front of the loop, `cMes.mes[0].sel_no` (98.87%, but
-   then sel_no is read through &cMes), both ways to write the loop, forms of the switch, `select` as int, constants in variables.
-   Next idea: what makes the address twice in the loop, so that gcse does not join it. */
+/* 99.62%, class code: one instruction. In front of the first loop (case 0) the game has the address of cMes.mes[0] in two registers, $s3 for sel_no and
+   $s6 (copied from $s3) for result; here both reads use $s3.
+   Solved: the 3 of the last comparison is made at its use. The loop holds a block twice (idioms.md, "Same blocks, joined at the very end"): with the call of choice 2
+   in both branches of a test that leaves no trace the loop pass counts 68 and 61 instructions, and moves 2 and 1 out of the loop but not 3. Which test
+   it was is not known, `select == 0` is a stand-in (FAKE). Choice 1 or 3 twice, or the end of the loop twice, is not joined again (97 to 98%).
+   Left: the loop pass finds the second address equal to the first ("done move-insn matches 206" in the .loop dump) and joins them. It does not do so for a register
+   that is used outside of the loop too (my reading of the compiler, not proven by a form that matches).
+   Tried on top of the doubled call: a pointer variable set before and in the loop, all accessors, select read again behind the loop (its load stays),
+   seven forms of the loop, a second copy of the end of the loop in each branch.
+   Next idea: something behind the loop, or in the second copy, that uses the address and leaves no code. */
 void tvModeWide(TV_MODE_WORK* wk)
 {
     static u32 time;
@@ -26,10 +27,26 @@ void tvModeWide(TV_MODE_WORK* wk)
         cMes.getMes(0)->setLineSpace(mes_space);
         cMes.MesSet(8, 100, 60, 0x1800000 | MES_ATTR, 0, 0, 1);
         time = 0;
-select = cMes.getMes(0)->result; while (select == 0) {
- s8 cursor = cMes.getMes(0)->sel_no + 1;
-switch (cursor) { case 1: cMes.MesSet(9, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1); break; case 2: cMes.MesSet(10, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1); break; case 3: cMes.MesSet(11, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1); break; }
-TaskSleep(1); select = cMes.getMes(0)->result;
+        select = cMes.getMes(0)->result;
+        while (select == 0) {
+            s8 cursor = cMes.getMes(0)->sel_no + 1;
+            switch (cursor) {
+            case 1:
+                cMes.MesSet(9, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
+                break;
+            case 2:
+                if (select == 0) { /* FAKE: the same call in both branches */
+                    cMes.MesSet(10, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
+                } else {
+                    cMes.MesSet(10, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
+                }
+                break;
+            case 3:
+                cMes.MesSet(11, 100, 150, 0x1000000 | MES_ATTR, 1, 0, 1);
+                break;
+            }
+            TaskSleep(1);
+            select = cMes.getMes(0)->result;
         }
         cMes.DeleteAll();
         TaskSleep(1);

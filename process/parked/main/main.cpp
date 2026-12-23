@@ -7,7 +7,11 @@
    instruction, as in readEmFile and ErrCheck), or a block border between SYS_OFF and the comparison.
    Newer: a fourth value in the block does it: `u8 ret = systemResetCheck(); if (ret == 1)` gives 99.73%, all registers right, one `andi v0, 0xFF` too many (also u16, char,
    a cast). So a conversion or copy of the result that disappears only after the registers are given. Types of the function itself (s8 to long) change nothing.
-   The 1 taken out of the loop (`int one = 1`) is not it: 89.9%. */
+   The 1 taken out of the loop (`int one = 1`) is not it: 89.9%.
+   Ruled out later: a variable that is always 1 and gets no register (the cause of SndCall): the end of the loop is then right, but $v1 joins the registers for reloads and
+   other places change (89.86%). `if (systemResetCheck())` without the 1 has all registers right (99.45%, one instruction short): so with one local value less it fits too.
+   A result tested twice, both branches the same, bool as type of the function or of a variable: 98.90% or less.
+   `light.h` moved directly in front of `filter.h` in src/main.cpp: the whole build stays identical (tried with main still INCLUDE_ASM, not landed). */
 int main()
 {
     systemInit();
