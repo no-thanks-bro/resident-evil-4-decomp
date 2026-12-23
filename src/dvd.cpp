@@ -603,7 +603,36 @@ void cDvdQueue::Initialize()
     system_flag = SYS_CK(SYSTEM_FLAG_0E) != 0;
 }
 
-INCLUDE_ASM(LinkQueue__9cDvdQueue);
+/* Puts the request into the list, behind all that are as urgent. Returns its number. */
+int cDvdQueue::LinkQueue()
+{
+    if (Dvd.wait == NULL) {
+        Dvd.wait = this;
+        next = NULL;
+    } else {
+        cDvdQueue* p = Dvd.wait;
+        for (;;) {
+            if (p == Dvd.wait && prio < p->prio) {
+                next = p;
+                Dvd.wait = this;
+                break;
+            }
+            if (p->next == NULL) {
+                p->next = this;
+                next = NULL;
+                break;
+            }
+            if (prio < p->next->prio) {
+                next = p->next;
+                p->next = this;
+                break;
+            }
+            p = p->next;
+        }
+    }
+    setResult(0);
+    return id;
+}
 
 void cDvdQueue::PushQueue()
 {
@@ -1314,7 +1343,60 @@ int cDvd::ReadCheck(int id, DVD_READINFO* info)
     return readCheckMain(id, info);
 }
 
-INCLUDE_ASM(readCheckMain__4cDvdiP12DVD_READINFO);
+/* Returns 1 when the file is there, 0 when not yet, or an error (< 0). */
+int cDvd::readCheckMain(int id, DVD_READINFO* info)
+{
+    int ret = 0;
+
+    if (id >= 0) {
+        cDvdQueue* q = getQueuePtr(id);
+        if (q) {
+            switch (q->getResult()) {
+            case 2:
+                if (!(q->flag & DVD_LEAVE)) {
+                    ret = 0;
+                    break;
+                }
+                if (info) {
+                    memcpy(info->addr, q->block_addr, sizeof(info->addr));
+                    memcpy(info->size, q->block_size, sizeof(info->size));
+                    info->mram_size = q->mram_size;
+                    info->aram_size = q->aram_size;
+                }
+                q->PushQueue();
+                ret = 1;
+                break;
+            case 3:
+                if (q->flag & DVD_LEAVE) {
+                    q->ErrMemFree();
+                    q->PushQueue();
+                    ret = -4;
+                } else {
+                    ret = 0;
+                }
+                break;
+            case 4:
+                if (!(q->flag & DVD_LEAVE)) {
+                    ret = 0;
+                    break;
+                }
+                ret = q->error;
+                q->ErrMemFree();
+                q->PushQueue();
+                break;
+            case 0:
+            case 1:
+                ret = 0;
+                break;
+            }
+        } else {
+            ret = -5;
+        }
+    } else {
+        ret = id;
+    }
+    return ret;
+}
 
 cDvdQueue* cDvd::getQueuePtr(u8 id)
 {
