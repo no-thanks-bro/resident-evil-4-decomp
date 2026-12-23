@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "em_wrap.h"
 #include "camera.h"
 #include "em10.h"
@@ -102,7 +101,16 @@ cEm* cEmWrap::getPtr()
     return NULL;
 }
 
-INCLUDE_ASM(isAlive__7cEmWrap);
+bool cEmWrap::isAlive()
+{
+    if (is_set != true) {
+        return false;
+    }
+    if (em == NULL) {
+        return false;
+    }
+    return em->isAlive();
+}
 
 bool cEmWrap::isActive()
 {
@@ -187,7 +195,14 @@ bool cEmWrap::isBeFlag(u32 flag)
     return 0;
 }
 
-INCLUDE_ASM(isDamage__7cEmWrap);
+int cEmWrap::isDamage()
+{
+    if (isAlive() == true) {
+        return em->dmg_info.isDamage() != false;
+    }
+    err("EM_SET_NO(%d) cEmWrap::isDamage error", no);
+    return 0;
+}
 
 void cEmWrap::setNoSuspend(bool on)
 {
@@ -743,6 +758,120 @@ void EmSetSub(EM_WRAP_NO no, EM_LIST_NO list, u32 mode, cEmWrap* wrap)
     }
 }
 
-INCLUDE_ASM(EmFarDelete__Fi10EM_WRAP_NOUiP7cEmWrap);
+/* Takes the enemies that are farthest from the player away until num are left; mode 1: only those that nobody sees. */
+u32 EmFarDelete(int num, EM_WRAP_NO max, u32 mode, cEmWrap* wrap)
+{
+    int count = SceCountEmAliveGanado();
 
-INCLUDE_ASM(EmFarDeleteNoWrap__FiUi);
+    if (num >= count) {
+        return 0;
+    }
+    int rest = count - num;
+    int i;
+    for (i = 0; i < rest; i++) {
+        u32 far = 0xFFFFFFFF;
+        float far_dis = 0.0f;
+        for (int j = 0; j < max; j++) {
+            if (wrap[j].isActive() != true) {
+                continue;
+            }
+            if (wrap[j].getType() == 0x16 || wrap[j].getType() == 2 || wrap[j].getType() == 5 || wrap[j].getType() == 6 ||
+                wrap[j].getType() == 0xA || wrap[j].getType() == 0xD || wrap[j].getType() == 0x1A) {
+                continue;
+            }
+            if (wrap[j].getPtr()->id == 0x4B || wrap[j].getPtr()->id == 0x4E) {
+                continue;
+            }
+            cEm* em = wrap[j].getPtr();
+            if (em != NULL && (em->field_0x4ac & 0x10000000)) {
+                continue;
+            }
+            float dis = SQ_DIST(&wrap[j].getPtr()->pos, &pPL->pos);
+            if (dis > 3000.0f && dis > far_dis) {
+                if (mode == 1) {
+                    static float radius = 1000.0f;
+                    tagGEOM_HEXAHEDRON* view = CameraViewFrustumPtr(&pG->camera);
+                    tagGEOM_SPHERE ball;
+                    ball.pos = wrap[j].getPtr()->pos;
+                    ball.pos.y += radius;
+                    ball.radius = radius;
+                    if (collision_sphere_hexahedron(&ball, view) == true) {
+                        continue;
+                    }
+                }
+                far_dis = dis;
+                far = j;
+            }
+        }
+        if (far == 0xFFFFFFFF) {
+            return i;
+        }
+        wrap[far].destroy();
+    }
+    return i;
+}
+
+/* FAKE: the address of far has to be taken somewhere in EmFarDeleteNoWrap for its register; EmFarDelete does without. */
+inline void keepFar(float& far_dis, u32& far, float dis, u32 no)
+{
+    far_dis = dis;
+    far = no;
+}
+
+/* The same for a room without a table of cEmWrap. */
+u32 EmFarDeleteNoWrap(int num, u32 mode)
+{
+    int count = SceCountEmAliveGanado();
+
+    if (num >= count) {
+        return 0;
+    }
+    int rest = count - num;
+    int i;
+    for (i = 0; i < rest; i++) {
+        cEm* far_em = NULL;
+        u32 far = 0xFFFFFFFF;
+        float far_dis = 0.0f;
+        for (u32 j = 0; j < EmMgr.getArrayNum(); j++) {
+            cEm* em = EmMgr.fastAt(j);
+            if (em == NULL || IsGanado(em->id) != true || SceCheckEmAlive(em) != true) {
+                continue;
+            }
+            if (em->field_0x11d == 0x16 || em->field_0x11d == 2 || em->field_0x11d == 5 || em->field_0x11d == 6 ||
+                em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+                continue;
+            }
+            if (em->field_0x4ac & 0x10000000) {
+                continue;
+            }
+            float dis = SQ_DIST(&em->pos, &pPL->pos);
+            if (dis > 3000.0f && dis > far_dis) {
+                if (mode == 1) {
+                    static float radius = 1000.0f;
+                    tagGEOM_HEXAHEDRON* view = CameraViewFrustumPtr(&pG->camera);
+                    tagGEOM_SPHERE ball;
+                    ball.pos = em->pos;
+                    ball.pos.y += radius;
+                    ball.radius = radius;
+                    if (collision_sphere_hexahedron(&ball, view) == true) {
+                        continue;
+                    }
+                }
+                keepFar(far_dis, far, dis, j);
+                far_em = em;
+            }
+        }
+        if (far == 0xFFFFFFFF) {
+            return i;
+        }
+        if (far_em == NULL) {
+            return i;
+        }
+        EM_LIST* list = GetListPtrFromEm(far_em);
+        if (list != NULL) {
+            list->flag &= ~1;
+        }
+        EmMgr.destroy(far_em);
+    }
+    return i;
+}

@@ -213,3 +213,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `li v1, 2; beqz v1, end` at the top of an outer loop, in front of an inner one whose own test is `slti j, 2`: the count is a variable declared in front of the
   outer loop (`int num = sizeof(a) / sizeof(a[0]);`), not a constant and not declared inside (moveGate, r402).
 - [regs] the variable of a `switch` has too low a priority -> each case has its own copy of the same call; the copies are joined after the registers are given (`adaModelInit`, ss_model). `case a: case b:` with one call counts once.
+- [regs] the loop's counter and another variable have swapped `$s` registers, and the function returns the counter -> `return i;` in the loop in place of `break;`: the same
+  code, but one use more is counted (EmFarDelete). `tools/lreg.py SRC "u32 Func("` prints uses, lengths and priorities of all variables: it shows what is missing.
+- [regs] a variable that is set to a constant counts its length twice (lreg.py) and gets a later register than in the game -> its address was taken by an inline, `keep(far_dis, far, dis, j)` with
+  `u32& far` (EmFarDeleteNoWrap): then the constant is not noted and the length is single.
+- [code] `return p->isX();` of a `bool` inline gives `dsll32; dsra32`, the game has the plain test -> `return p->isX() != false;` (cEmWrap::isDamage). Two separate `return 0;` -> each test with its own early return (isAlive).

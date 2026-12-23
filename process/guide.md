@@ -51,6 +51,7 @@ current. "(open)" = not proven for this game yet: whoever proves it removes the 
 | `image.py em10 --info` | a module: sections, functions, imports |
 | `try.py SRC -f FUNC` | compile and compare: score, class, first differing rows, attempt log |
 | `variants.py` | many forms of one function in one go |
+| `lreg.py SRC "u32 Func("` | which variable got which saved register and why: uses, length, priority |
 | `deadstrip.py OBJ --unit U -v -o OUT` | leftovers of removed functions: source against game |
 | `verify.sh` | the whole check, as landing does it: 5 to 10 s, so use it freely. It and `ninja` build in `build/tree/`, a copy of your files (`tools/tree.py`) |
 | `store.py` | the results that all lanes share (`verify.sh` says how many it took); works by itself, `--check` reads every entry |
