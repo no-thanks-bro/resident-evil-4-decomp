@@ -344,7 +344,7 @@ static void light_ambient(cLight* light, _GXColor* ambient)
     ambient->b = MAX(color.b, ambient->b);
 }
 
-/* The colour of a light_no, which a model may change for one light_no. */
+/* The colour of a light, which a model may change for one light. */
 static void set_color(_GXLightObj* obj, cLight* light, cModel* model)
 {
     Vec v;

@@ -91,10 +91,10 @@ struct MODEL_MATERIAL {
 };
 
 struct cModelState {
-    u32 at_flag;                     /* 0x00: 1 = in a light_no area */
+    u32 at_flag;                     /* 0x00: 1 = in a light area */
     u32 flag;                        /* 0x04: 0x1 = SetLightIgnore(), 0x2 = setScaleOn() */
     s32 light_no;                    /* 0x08 */
-    float scale;                     /* 0x0C: setScale(): how bright that light_no is */
+    float scale;                     /* 0x0C: setScale(): how bright light_no is for it */
     /* size 0x10 */
 
     cModelState() : at_flag(0), flag(0), light_no(0), scale(0.0f) {}
@@ -107,7 +107,7 @@ struct cModelState {
         }
     }
     void setFlag(u32 bit) { flag |= bit; }
-    /* The scale is for the light_no that setLight() names. */
+    /* The scale is for the light that setLight() names. */
     void setScaleOn(bool on)
     {
         if (on) {
@@ -121,7 +121,7 @@ struct cModelState {
     int getLight() { return light_no; }
     float getScale() { return scale; }
     bool isLit() { return (flag & 1) ? true : false; }
-    /* Is there a scale for the light_no that setLight() names? */
+    /* Is there a scale for the light that setLight() names? */
     bool isScale()
     {
         if (flag & 2) {
