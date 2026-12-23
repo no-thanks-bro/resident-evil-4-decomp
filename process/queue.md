@@ -106,11 +106,11 @@ relatives; the next agent goes on where the last one stopped.
 | part | state | files |
 | --- | --- | --- |
 | G1 | done (left for the tail: `Em39WarpCk` parked at 98.5%, three `cManager<cLight>::create` copies at the end of the file) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
-| G2 | done (for the tail, `process/notes/G2_em2c.md`: `Em2cInit` `Em2dInit` 47%, five more parked in `em2c`, `Em2cPlAvoid2` to `4`, `Em2cPlActCamera`, 13 made by the classes) | `em2d` 76, `em2c` 72 (76% alike) |
+| G2 | done (for the tail, `process/notes/G2_em2c.md`: `Em2cInit` `Em2dInit` 47% (a new guess from `em36` in `process/leads.md`: try it first), five more parked in `em2c`, `Em2cPlAvoid2` to `4`, `Em2cPlActCamera`, 13 made by the classes) | `em2d` 76, `em2c` 72 (76% alike) |
 | G3 | done (for the tail, `process/notes/G3_em2b.md`: 7 parked, 5 of them "One constant, two widths" in `process/leads.md`) | `em2b` 70 |
 | G4 | done (for the tail: `Em32JumpPosCk` 89.6%; `process/notes/G4_em32.md`) | `em32` 63 |
 | G5 | lane 13 | `em31` 58 |
-| G6 | lane 9 | `em36` 58 |
+| G6 | done | `em36` 58 |
 | G7 | lane 12 | `em35` 57 |
 | G8 | lane 4 | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
