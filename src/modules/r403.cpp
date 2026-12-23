@@ -1,3 +1,4 @@
+/* Room 403: a place of The Mercenaries, with a rope */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -24,6 +25,21 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R403_SAVE_FLAG {
+    RSF_BOX0_OPEN = 4,
+    RSF_BOX1_OPEN = 5,
+    RSF_BOX2_OPEN = 6,
+};
+
+/* What holds until the player leaves. */
+enum R403_ROOM_FLAG {
+    RMF_EM_COUNTED = 0,
+    RMF_STRONG1_SET = 1,             /* 20 are dead */
+    RMF_STRONG2_SET = 2,             /* 45 are dead */
+    RMF_OBJ_HIDDEN = 3,              /* what stands between the camera and the player */
+};
 
 struct R403_WORK {
     cObj* rope;                      /* 0x00 */
@@ -112,9 +128,9 @@ void R403Init()
         em.setCharacter(0);
     }
     MercSysInitRoom(&init);
-    SceSetItemEvent(0x2A, 0x80, 4, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x15, false);
-    SceSetItemEvent(0x2B, 0x82, 5, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x14, false);
-    SceSetItemEvent(0x2C, 0x83, 6, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
+    SceSetItemEvent(0x2A, 0x80, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x15, false);
+    SceSetItemEvent(0x2B, 0x82, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x14, false);
+    SceSetItemEvent(0x2C, 0x83, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
 }
 
 static void openBox(int no)
@@ -409,9 +425,9 @@ void R403Main()
         pWork->em_max = 8;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
-        if (pWork->delete_time == 1 && !RMF_CK(0)) {
+        if (pWork->delete_time == 1 && !RMF_CK(RMF_EM_COUNTED)) {
             pWork->em_total = pWork->em_num;
-            RMF_ON(0);
+            RMF_ON(RMF_EM_COUNTED);
         }
         pWork->delete_time++;
         if (pWork->delete_time > 300) {
@@ -423,11 +439,11 @@ void R403Main()
         bool strong = false;
         int strong_no = 0;
         if (pWork->em_total != 0) {
-            if (!RMF_CK(1) && pWork->em_total - pWork->em_num >= 20) {
+            if (!RMF_CK(RMF_STRONG1_SET) && pWork->em_total - pWork->em_num >= 20) {
                 strong = true;
                 strong_no = 1;
             }
-            if (!RMF_CK(2) && pWork->em_total - pWork->em_num >= 45) {
+            if (!RMF_CK(RMF_STRONG2_SET) && pWork->em_total - pWork->em_num >= 45) {
                 strong = true;
                 strong_no = 2;
             }
@@ -435,13 +451,13 @@ void R403Main()
         if (strong) {
             if (pWork->em_num <= pWork->em_max - 1) {
                 if (strong_no == 1) {
-                    if (!RMF_CK(1)) {
-                        RMF_ON(1);
+                    if (!RMF_CK(RMF_STRONG1_SET)) {
+                        RMF_ON(RMF_STRONG1_SET);
                         resetEnemy(0x89);
                     }
                 } else {
-                    if (!RMF_CK(2)) {
-                        RMF_ON(2);
+                    if (!RMF_CK(RMF_STRONG2_SET)) {
+                        RMF_ON(RMF_STRONG2_SET);
                         resetEnemy(0x8A);
                     }
                 }
@@ -516,8 +532,8 @@ void R403Main()
         }
     }
     if (Flg_ck(pG->loop_flag, 22)) {
-        if (!RMF_CK(3)) {
-            RMF_ON(3);
+        if (!RMF_CK(RMF_OBJ_HIDDEN)) {
+            RMF_ON(RMF_OBJ_HIDDEN);
             SmdSetTrans(0x96, 0);
             SmdSetTrans(0x97, 0);
             SmdSetTrans(0x98, 0);
@@ -533,8 +549,8 @@ void R403Main()
             SmdSetTrans(0xA2, 0);
         }
     } else {
-        if (RMF_CK(3)) {
-            RMF_OFF(3);
+        if (RMF_CK(RMF_OBJ_HIDDEN)) {
+            RMF_OFF(RMF_OBJ_HIDDEN);
             SmdSetTrans(0x96, 1);
             SmdSetTrans(0x97, 1);
             SmdSetTrans(0x98, 1);

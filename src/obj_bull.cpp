@@ -315,7 +315,7 @@ static void Bull_LiftWait(cObjBull* obj)
     case 1:
         MotionSetCore(obj, &obj->motion, wk->motion[3], NULL, 0, 0x8001, (*(u16*)wk->motion[3] & 0x3FFF) - 1);
         MotionMove(obj, NULL);
-        if (RMF_CK(4)) {
+        if (RMF_CK(RMF_LIFT_GOES)) {
             obj->setRno(6, 0, 0, 0);
         }
         break;
@@ -354,7 +354,7 @@ static void Bull_Lift(cObjBull* obj)
         obj->r_no[2]++;
     case 3:
         MotionMove(obj, NULL);
-        if (RMF_CK(9)) {
+        if (RMF_CK(RMF_LIFT_LEAVE)) {
             obj->setRno(7, 0, 0, 0);
         }
         break;

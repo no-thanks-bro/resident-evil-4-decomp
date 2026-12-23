@@ -1,3 +1,4 @@
+/* Room 31a: the lift that comes from r318 */
 #include "new.h"
 #include "flag_rsf.h"
 #include "espgen42.h"

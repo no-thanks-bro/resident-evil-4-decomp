@@ -1,3 +1,4 @@
+/* Room 503: three lights on the wall that the player turns with three dials */
 #include "new.h"
 #include "noname.h"
 #include "fade_white.h"
@@ -25,13 +26,14 @@
 #include "scr_smd.h"
 #include "se_at.h"
 
-/* The numbers of the flags: three lights with four places each, three dials with four places each. */
-enum {
-    FLAG_DOOR_OPEN = 1,
-    FLAG_LIGHT_ON = 2,
-    FLAG_LIGHT_POS = 3,
-    FLAG_DIAL_POS = 15,
-    FLAG_POS_END = 27
+/* What the game remembers of this room: three lights with four places each, three dials with four places each. */
+enum R503_SAVE_FLAG {
+    RSF_DOOR_OPEN = 1,
+    RSF_LIGHT_ON = 2,
+    RSF_LIGHT_POS = 3,
+    RSF_DIAL_POS = 15,
+    RSF_POS_END = 27,
+    RSF_EVENT_S00_DONE = 27          /* the first number behind the places */
 };
 
 struct R503_STEP {
@@ -98,62 +100,62 @@ static void puzzleInit()
 {
     int i;
 
-    if (RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         pWork->light_pos[0] = 0;
         pWork->light_pos[1] = 0;
         pWork->light_pos[2] = 0;
         closeDoor();
         EstSet(NULL, -1, NULL, NULL, 1, 0x25, 1, 2, NULL, NULL);
         for (i = 0; i < 4; i++) {
-            if (RSF_CK(pG->room_no, i + FLAG_DIAL_POS)) {
+            if (RSF_CK(pG->room_no, i + RSF_DIAL_POS)) {
                 pWork->dial_pos[0] = i;
             }
-            if (RSF_CK(pG->room_no, i + FLAG_DIAL_POS + 4)) {
+            if (RSF_CK(pG->room_no, i + RSF_DIAL_POS + 4)) {
                 pWork->dial_pos[1] = i;
             }
-            if (RSF_CK(pG->room_no, i + FLAG_DIAL_POS + 8)) {
+            if (RSF_CK(pG->room_no, i + RSF_DIAL_POS + 8)) {
                 pWork->dial_pos[2] = i;
             }
         }
     } else {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 8, (void*)puzzleTask, NULL, 1);
-        if (!RSF_CK(pG->room_no, FLAG_LIGHT_ON)) {
+        if (!RSF_CK(pG->room_no, RSF_LIGHT_ON)) {
             pWork->light_pos[0] = 1;
             pWork->light_pos[1] = 3;
             pWork->light_pos[2] = 0;
-            for (i = FLAG_LIGHT_POS; i < FLAG_DIAL_POS; i++) {
+            for (i = RSF_LIGHT_POS; i < RSF_DIAL_POS; i++) {
                 RSF_OFF(pG->room_no, i);
             }
-            RSF_ON(pG->room_no, pWork->light_pos[0] + FLAG_LIGHT_POS);
-            RSF_ON(pG->room_no, pWork->light_pos[1] + FLAG_LIGHT_POS + 4);
-            RSF_ON(pG->room_no, pWork->light_pos[2] + FLAG_LIGHT_POS + 8);
+            RSF_ON(pG->room_no, pWork->light_pos[0] + RSF_LIGHT_POS);
+            RSF_ON(pG->room_no, pWork->light_pos[1] + RSF_LIGHT_POS + 4);
+            RSF_ON(pG->room_no, pWork->light_pos[2] + RSF_LIGHT_POS + 8);
             pWork->dial_pos[0] = 0;
             pWork->dial_pos[1] = 0;
             pWork->dial_pos[2] = 0;
-            for (i = FLAG_DIAL_POS; i < FLAG_POS_END; i++) {
+            for (i = RSF_DIAL_POS; i < RSF_POS_END; i++) {
                 RSF_OFF(pG->room_no, i);
             }
-            RSF_ON(pG->room_no, pWork->dial_pos[0] + FLAG_DIAL_POS);
-            RSF_ON(pG->room_no, pWork->dial_pos[1] + FLAG_DIAL_POS + 4);
-            RSF_ON(pG->room_no, pWork->dial_pos[2] + FLAG_DIAL_POS + 8);
+            RSF_ON(pG->room_no, pWork->dial_pos[0] + RSF_DIAL_POS);
+            RSF_ON(pG->room_no, pWork->dial_pos[1] + RSF_DIAL_POS + 4);
+            RSF_ON(pG->room_no, pWork->dial_pos[2] + RSF_DIAL_POS + 8);
         } else {
             for (i = 0; i < 4; i++) {
-                if (RSF_CK(pG->room_no, i + FLAG_LIGHT_POS)) {
+                if (RSF_CK(pG->room_no, i + RSF_LIGHT_POS)) {
                     pWork->light_pos[0] = i;
                 }
-                if (RSF_CK(pG->room_no, i + FLAG_LIGHT_POS + 4)) {
+                if (RSF_CK(pG->room_no, i + RSF_LIGHT_POS + 4)) {
                     pWork->light_pos[1] = i;
                 }
-                if (RSF_CK(pG->room_no, i + FLAG_LIGHT_POS + 8)) {
+                if (RSF_CK(pG->room_no, i + RSF_LIGHT_POS + 8)) {
                     pWork->light_pos[2] = i;
                 }
-                if (RSF_CK(pG->room_no, i + FLAG_DIAL_POS)) {
+                if (RSF_CK(pG->room_no, i + RSF_DIAL_POS)) {
                     pWork->dial_pos[0] = i;
                 }
-                if (RSF_CK(pG->room_no, i + FLAG_DIAL_POS + 4)) {
+                if (RSF_CK(pG->room_no, i + RSF_DIAL_POS + 4)) {
                     pWork->dial_pos[1] = i;
                 }
-                if (RSF_CK(pG->room_no, i + FLAG_DIAL_POS + 8)) {
+                if (RSF_CK(pG->room_no, i + RSF_DIAL_POS + 8)) {
                     pWork->dial_pos[2] = i;
                 }
             }
@@ -258,7 +260,7 @@ static void openDoor()
 
 void R503Main()
 {
-    if (RSF_CK(pG->room_no, FLAG_LIGHT_ON)) {
+    if (RSF_CK(pG->room_no, RSF_LIGHT_ON)) {
         turnToLight(0);
         turnToLight(1);
         turnToLight(2);
@@ -306,7 +308,7 @@ static void puzzleTask()
 static void puzzleStart()
 {
     SceEventStart(true);
-    if (!RSF_CK(pG->room_no, FLAG_LIGHT_ON)) {
+    if (!RSF_CK(pG->room_no, RSF_LIGHT_ON)) {
         EstSet(NULL, -1, NULL, NULL, 1, 0x29, 1, 4, NULL, NULL);
         CamCtrl.CutCall(4);
         SceSleep(30);
@@ -316,7 +318,7 @@ static void puzzleStart()
         EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 2, NULL, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
         RoomSeCall(15, NULL, 0, 0, NULL);
-        RSF_ON(pG->room_no, FLAG_LIGHT_ON);
+        RSF_ON(pG->room_no, RSF_LIGHT_ON);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
         }
@@ -381,10 +383,10 @@ static void puzzleMain()
             pWork->light_pos[pWork->select] = ROUND_LIMIT(pWork->light_pos[pWork->select], 0, 3);
             pWork->dial_pos[pWork->select] = ROUND_LIMIT(pWork->dial_pos[pWork->select], 0, 3);
             turnLight(pWork->select, -1.0f);
-            RSF_OFF(pG->room_no, pWork->select * 4 + light_old + FLAG_LIGHT_POS);
-            RSF_OFF(pG->room_no, pWork->select * 4 + dial_old + FLAG_DIAL_POS);
-            RSF_ON(pG->room_no, pWork->select * 4 + pWork->light_pos[pWork->select] + FLAG_LIGHT_POS);
-            RSF_ON(pG->room_no, pWork->select * 4 + pWork->dial_pos[pWork->select] + FLAG_DIAL_POS);
+            RSF_OFF(pG->room_no, pWork->select * 4 + light_old + RSF_LIGHT_POS);
+            RSF_OFF(pG->room_no, pWork->select * 4 + dial_old + RSF_DIAL_POS);
+            RSF_ON(pG->room_no, pWork->select * 4 + pWork->light_pos[pWork->select] + RSF_LIGHT_POS);
+            RSF_ON(pG->room_no, pWork->select * 4 + pWork->dial_pos[pWork->select] + RSF_DIAL_POS);
         }
         break;
     }
@@ -430,9 +432,9 @@ static void puzzleMain()
         break;
     }
     case 3: {
-        RSF_ON(pG->room_no, FLAG_DOOR_OPEN);
+        RSF_ON(pG->room_no, RSF_DOOR_OPEN);
         SceAtDataReset(8);
-        RSF_OFF(pG->room_no, FLAG_LIGHT_ON);
+        RSF_OFF(pG->room_no, RSF_LIGHT_ON);
         SceSleep(15);
         float speed[10] = { 1.0f, 3.0f, 6.0f, 10.0f, 15.0f, 20.0f, 25.0f, 6.0f, 3.0f, 1.0f };
         int i;
@@ -482,14 +484,14 @@ static void puzzleEnd(int solved)
     if (solved) {
         SndStop(pWork->se, 0);
         openDoor();
-        RSF_OFF(pG->room_no, FLAG_LIGHT_ON);
+        RSF_OFF(pG->room_no, RSF_LIGHT_ON);
         EffectEspDelete(1, 2, NULL, NULL);
         EffectEspgenDelete(1, 2, NULL);
         EffectEfmDelete(1, 2, NULL);
         setLight(0);
         EstSet(NULL, -1, NULL, NULL, 1, 0x25, 0x801, 2, NULL, NULL);
         EvtMgr.EvtReadExec("event/evd/r503s00.evd", 0, 0x10);
-        RSF_ON(pG->room_no, 27);
+        RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
         SceSetEventCancel(false, NULL, NULL, -1, true);
         SceSetMissionEnd((CHAPTER_NO)20, 21);
         SceEventEnd(0);

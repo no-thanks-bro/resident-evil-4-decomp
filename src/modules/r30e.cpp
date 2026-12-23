@@ -1,3 +1,4 @@
+/* Room 30e: the enemies are others on the way back than the first time */
 #include "flag_rsf.h"
 #include "em_set.h"
 #include "em_wrap.h"

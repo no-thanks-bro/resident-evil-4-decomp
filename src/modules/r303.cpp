@@ -1,3 +1,4 @@
+/* Room 303: an enemy throws something over; a voice */
 #include "new.h"
 #include "flag_rsf.h"
 #include "em_wrap.h"
@@ -13,6 +14,15 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R303_SAVE_FLAG {
+    RSF_THROWN_OVER = 0,
+    RSF_CUPBOARD_OPEN = 2,
+    RSF_VOICE_HEARD = 3,
+    RSF_LOCKER_OPEN = 4,
+    RSF_BOX_OPEN = 5,
+};
 
 struct R303_WORK {
     u32 dummy;
@@ -38,16 +48,16 @@ void R303Init()
 {
     pWork = (R303_WORK*)mem_calloc(sizeof(R303_WORK), NULL, 0, true, 13, 16);
     Espgen42SetNoWater(1);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_THROWN_OVER)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)fallTask, NULL, 1);
     } else {
         SmdGetObjPtr(11)->setPos(end_pos);
         SmdGetObjPtr(11)->setAng(end_ang);
     }
-    SceSetItemEvent(5, 0x80, 2, 1, (void*)openLidTask, (void*)setLidOpen, NULL, false);
-    SceSetItemEvent(7, 0x81, 4, 3, (void*)openLocker, (void*)setLockerOpen, (void*)0x19, false);
-    SceSetItemEvent(8, 0x83, 5, 2, (void*)openBox, (void*)setBoxOpen, (void*)0x1B, false);
-    if (!RSF_CK(pG->room_no, 3)) {
+    SceSetItemEvent(5, 0x80, RSF_CUPBOARD_OPEN, 1, (void*)openLidTask, (void*)setLidOpen, NULL, false);
+    SceSetItemEvent(7, 0x81, RSF_LOCKER_OPEN, 3, (void*)openLocker, (void*)setLockerOpen, (void*)0x19, false);
+    SceSetItemEvent(8, 0x83, RSF_BOX_OPEN, 2, (void*)openBox, (void*)setBoxOpen, (void*)0x1B, false);
+    if (!RSF_CK(pG->room_no, RSF_VOICE_HEARD)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)voiceTask, NULL, 1);
     }
     SCF_ON(SCENARIO_FLAG_4A);
@@ -113,14 +123,14 @@ void R303Main()
 
 static void voiceTask()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_VOICE_HEARD);
     SndStrReq(0, 0x34, 0x80000003, 0, 0, 0.0f);
     SceExit();
 }
 
 static void fallTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_THROWN_OVER);
     SmdGetObjPtr(11)->type = 0;
     cEm* em = setEm(0x24, -1, true, true, true);
     em->em_flag |= 1;

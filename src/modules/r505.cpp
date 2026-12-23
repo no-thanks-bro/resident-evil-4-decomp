@@ -1,3 +1,4 @@
+/* Room 505: the pit whose cover the player closes before the item falls into it */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -20,6 +21,24 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R505_SAVE_FLAG {
+    RSF_COVER_CLOSED = 0,            /* by the player, once it had fallen */
+    RSF_COVER_OPEN = 1,              /* the stick is shot */
+    RSF_ITEM_DIRTY = 2,              /* it has fallen into the pit */
+    RSF_SHELF0_OPEN = 3,
+    RSF_SHELF1_OPEN = 4,
+    RSF_SHELF2_OPEN = 5,
+    RSF_PL_FOUND = 6,
+    RSF_BACK_EM_SET = 7,
+};
+
+/* What holds until the player leaves. */
+enum R505_ROOM_FLAG {
+    RMF_ITEM_DOWN = 0,               /* the item is shot down */
+    RMF_ITEM_GOT = 1,
+};
 
 struct R505_WORK {
 };
@@ -52,10 +71,10 @@ void R505Init()
     pWork = (R505_WORK*)mem_calloc(sizeof(R505_WORK), NULL, 0, true, 13, 16);
     initPlaces();
     if (!SCF_CK(SCENARIO_FLAG_C1)) {
-        if (!RSF_CK(pG->room_no, 6)) {
+        if (!RSF_CK(pG->room_no, RSF_PL_FOUND)) {
             SceExec(SCE_TASK_ANY, (void*)findTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-    } else if (!RSF_CK(pG->room_no, 7)) {
+    } else if (!RSF_CK(pG->room_no, RSF_BACK_EM_SET)) {
         setEnemy();
     }
     SceExec(SCE_TASK_ANY, (void*)initCesspit, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -63,9 +82,9 @@ void R505Init()
     if (getRoomEtcRack(6, &rack, 1)) {
         rack->setRange(0.0f, 3000.0f, 0.0f, 3000.0f);
     }
-    SceSetItemEvent(7, 0x92, 3, 10, (void*)openShelf, (void*)setOpenedShelf, (void*)7, false);
-    SceSetItemEvent(8, 0x81, 4, 11, (void*)openShelf, (void*)setOpenedShelf, (void*)8, false);
-    SceSetItemEvent(9, 0x83, 5, 9, (void*)openShelf, (void*)setOpenedShelf, (void*)9, false);
+    SceSetItemEvent(7, 0x92, RSF_SHELF0_OPEN, 10, (void*)openShelf, (void*)setOpenedShelf, (void*)7, false);
+    SceSetItemEvent(8, 0x81, RSF_SHELF1_OPEN, 11, (void*)openShelf, (void*)setOpenedShelf, (void*)8, false);
+    SceSetItemEvent(9, 0x83, RSF_SHELF2_OPEN, 9, (void*)openShelf, (void*)setOpenedShelf, (void*)9, false);
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     setLadderMotion(0);
     setLadderMotion(1);
@@ -73,7 +92,7 @@ void R505Init()
 
 void R505Main()
 {
-    if (RSF_CK(pG->room_no, 2) && SceAtCheckEnable(3) == 1) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtCheckEnable(3) == 1) {
         SceAtSetEnable(15, true);
         SceAtSetEnable(3, false);
     }
@@ -152,7 +171,7 @@ static void openShelf(int at)
 /* The item has fallen into the pit: the dirty one lies there from now on. */
 static void setDirtyItem(SCE_AT_DATA* item)
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_ITEM_DIRTY);
     item->item.id = 0x89;
     SCE_AT_DATA* dirty = SceAtPtr(0x9E);
     if (dirty->item.model && item->item.model) {
@@ -168,7 +187,7 @@ static void setDirtyItem(SCE_AT_DATA* item)
 
 static void closeCoverTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_COVER_CLOSED);
     cObj* cover = SmdGetObjPtr(0x53);
     SndCall(6, 9, &cover->pos, 0, 0, NULL);
     float speed = RAD(4.0f);
@@ -180,7 +199,7 @@ static void closeCoverTask()
         }
         SceSleep(1);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         SceAtSetEnable(3, true);
     }
     SceExit();
@@ -207,7 +226,7 @@ static void fallTask()
     SndCall(6, 7, &stick->pos, 0, 0, NULL);
     stick->be_flag &= ~BE_TRANS;
     SceAtSetEnable(6, true);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_COVER_OPEN);
     float speed = 0.0f;
     do {
         cover->parts->ang.x += speed;
@@ -220,7 +239,7 @@ static void fallTask()
     cover->parts->ang.x = 1.12f;
     SndCall(6, 8, &cover->pos, 0, 0, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 0x11, 0, 0, NULL, NULL);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_COVER_OPEN);
     cover->parts->ang.x -= RAD(4.0f);
     SceSleep(1);
     cover->parts->ang.x -= RAD(1.5f);
@@ -237,15 +256,15 @@ void r505_checkCesspit0()
 {
     SCE_AT_DATA* item = SceAtPtr(0x8A);
 
-    while (!RSF_CK(pG->room_no, 1)) {
-        if (!RSF_CK(pG->room_no, 2) && SceAtItemFindFlgCk(0x8A) == 1) {
+    while (!RSF_CK(pG->room_no, RSF_COVER_OPEN)) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtItemFindFlgCk(0x8A) == 1) {
             setDirtyItem(item);
         }
         SceSleep(1);
     }
     ((SCE_AT_ITEM*)item)->se_no = 5;
     SceAtSetEnable(6, true);
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         SceAtSetEnable(0x8A, false);
     }
     SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)closeCoverTask, NULL, 1);
@@ -258,21 +277,21 @@ void r505_checkCesspit1()
 {
     SCE_AT_DATA* item = SceAtPtr(0x8A);
 
-    while (!RSF_CK(pG->room_no, 0)) {
-        if (!RSF_CK(pG->room_no, 2)) {
-            if (!RMF_CK(0)) {
+    while (!RSF_CK(pG->room_no, RSF_COVER_CLOSED)) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
+            if (!RMF_CK(RMF_ITEM_DOWN)) {
                 cEmItem* em = (cEmItem*)SceAtPtr(0x8A)->item.model;
                 if (em && em->ckStatus() == 3) {
                     SceAtSetEnable(10, false);
                 }
                 if (SceAtItemFindFlgCk(0x8A) == 1) {
                     SceAtSetEnable(10, false);
-                    RMF_ON(0);
+                    RMF_ON(RMF_ITEM_DOWN);
                 }
-            } else if (!RMF_CK(1)) {
+            } else if (!RMF_CK(RMF_ITEM_GOT)) {
                 if (SceAtItemFlgCk(0x8A) == 1) {
                     SceAtSetEnable(10, true);
-                    RMF_ON(1);
+                    RMF_ON(RMF_ITEM_GOT);
                 }
             }
         }
@@ -284,7 +303,7 @@ void r505_checkCesspit1()
     if (SceAtItemFlgCk(0x8A) == 1) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         item->item.flag |= 0x10;
         item->item.model->pos.y += 10.0f;
         SceAtSetEnable(0x8A, true);
@@ -298,7 +317,7 @@ void r505_checkCesspit2()
     SCE_AT_DATA* item = SceAtPtr(0x8A);
 
     for (;;) {
-        if (!RSF_CK(pG->room_no, 2) && SceAtItemFindFlgCk(0x8A) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtItemFindFlgCk(0x8A) == 1) {
             setDirtyItem(item);
             break;
         }
@@ -313,18 +332,18 @@ static void initCesspit()
 
     SceAtSetEnable(0x9E, true);
     SmdGetObjPtr(0x53)->be_flag |= BE_MOVE;
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_COVER_OPEN)) {
         SceExec(SCE_TASK_ANY, (void*)fallTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)r505_checkCesspit0, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(6, false);
         SceAtSetEnable(0x8A, true);
     } else {
         SmdGetObjPtr(0x52)->be_flag &= ~BE_TRANS;
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_COVER_CLOSED)) {
             SmdGetObjPtr(0x53)->parts->ang.x = 1.12f;
             SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)closeCoverTask, NULL, 1);
             SceAtSetEnable(3, false);
-            if (RSF_CK(pG->room_no, 2)) {
+            if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
                 SceAtSetEnable(0x8A, true);
                 SceAtSetEnable(0x8A, false);
                 SceAtSetEnable(6, true);
@@ -344,7 +363,7 @@ static void initCesspit()
         }
     }
     SceSleep(1);
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         setDirtyItem(item);
     } else {
         SceAtSetEnable(15, false);
@@ -372,7 +391,7 @@ static void findTask()
         }
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_PL_FOUND);
     for (i = 0; i < 6; i++) {
         em = (cEm10*)GetEmPtrFromList(em_no[i]);
         if (em) {
@@ -385,7 +404,7 @@ static void findTask()
 /* On the way back these are gone, and another one waits. */
 static void setEnemy()
 {
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_BACK_EM_SET);
     SetEmDie(0x62);
     SetEmDie(0x5F);
     SetEmDie(0x60);

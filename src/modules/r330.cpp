@@ -1,3 +1,4 @@
+/* Room 330: an event at a screen */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -23,6 +24,11 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "se_at.h"
+
+/* What the game remembers of this room. */
+enum R330_SAVE_FLAG {
+    RSF_EVENT_DONE = 0,
+};
 
 struct R330_WORK {
     TexRenderMng* tex_render[2];     /* 0x00 */
@@ -57,7 +63,7 @@ void R330Init()
         barred->setDouble(barred2);
     }
     EvtMgr.SetFunc("evt_r330s00_func", (u32)Evt_R330S00_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)R330EventS00Main, NULL, 1);
         cEmBarred* em;
         cEmBarred* em2;
@@ -83,7 +89,7 @@ void R330EventS00Main()
     cEmBarred* barred;
     cEmBarred* barred2;
 
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceExit();
     }
     if (!CheckDoorJumpWithAshley()) {
@@ -91,7 +97,7 @@ void R330EventS00Main()
         SceExit();
     }
     Flg_on(pG->door_flag, 0x7C);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_DONE);
     SCF_ON(SCENARIO_FLAG_5E);
     SceAtSetEnable(3, false);
     if (getRoomEtcBarred(10, &barred, 1)) {

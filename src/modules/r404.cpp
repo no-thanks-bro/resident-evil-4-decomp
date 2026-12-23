@@ -1,3 +1,4 @@
+/* Room 404: a place of The Mercenaries, with a rope */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "atari_info.h"
@@ -23,6 +24,27 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R404_SAVE_FLAG {
+    RSF_STRONG_SET = 6,
+    RSF_ONCE0_SET = 7,               /* the enemies who come only once, by setOnce0 to setOnce5 */
+    RSF_ONCE1_SET = 8,
+    RSF_ONCE2_SET = 9,
+    RSF_ONCE3_SET = 10,
+    RSF_ONCE4_SET = 11,
+    RSF_ONCE5_SET = 12,
+    RSF_BOX0_OPEN = 13,
+    RSF_BOX1_OPEN = 14,
+    RSF_BOX2_OPEN = 15,
+};
+
+/* What holds until the player leaves. */
+enum R404_ROOM_FLAG {
+    RMF_OBJ_HIDDEN_0 = 1,
+    RMF_OBJ_HIDDEN_1 = 2,
+    RMF_OBJ_HIDDEN_2 = 3,
+};
 
 struct R404_WORK {
     u32 em_num;                      /* 0x00: enemies in the room now */
@@ -97,9 +119,9 @@ void R404Init()
     init.get_mes[3] = 10;
     init.complete_mes = 11;
     MercSysInitRoom(&init);
-    SceSetItemEvent(0x19, 0xA5, 0xD, -1, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
-    SceSetItemEvent(0x1A, 0xA6, 0xE, -1, (void*)openBox, (void*)setBoxOpen, (void*)2, false);
-    SceSetItemEvent(0x1B, 0x93, 0xF, -1, (void*)openBox, (void*)setBoxOpen, (void*)3, false);
+    SceSetItemEvent(0x19, 0xA5, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
+    SceSetItemEvent(0x1A, 0xA6, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)2, false);
+    SceSetItemEvent(0x1B, 0x93, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)3, false);
 }
 
 /* What stands between the camera and the player is not drawn. */
@@ -123,45 +145,45 @@ void R404Main()
     int i;
 
     if (Flg_ck(pG->loop_flag, 0)) {
-        if (!RMF_CK(1)) {
-            RMF_ON(1);
+        if (!RMF_CK(RMF_OBJ_HIDDEN_0)) {
+            RMF_ON(RMF_OBJ_HIDDEN_0);
             for (i = 0; i < num; i++) {
                 SmdSetTrans(smd[i], 0);
             }
         }
     } else {
-        if (RMF_CK(1)) {
-            RMF_OFF(1);
+        if (RMF_CK(RMF_OBJ_HIDDEN_0)) {
+            RMF_OFF(RMF_OBJ_HIDDEN_0);
             for (i = 0; i < num; i++) {
                 SmdSetTrans(smd[i], 1);
             }
         }
     }
     if (Flg_ck(pG->loop_flag, 1)) {
-        if (!RMF_CK(2)) {
-            RMF_ON(2);
+        if (!RMF_CK(RMF_OBJ_HIDDEN_1)) {
+            RMF_ON(RMF_OBJ_HIDDEN_1);
             for (i = 0; i < num2; i++) {
                 SmdSetTrans(smd2[i], 0);
             }
         }
     } else {
-        if (RMF_CK(2)) {
-            RMF_OFF(2);
+        if (RMF_CK(RMF_OBJ_HIDDEN_1)) {
+            RMF_OFF(RMF_OBJ_HIDDEN_1);
             for (i = 0; i < num2; i++) {
                 SmdSetTrans(smd2[i], 1);
             }
         }
     }
     if (Flg_ck(pG->loop_flag, 2)) {
-        if (!RMF_CK(3)) {
-            RMF_ON(3);
+        if (!RMF_CK(RMF_OBJ_HIDDEN_2)) {
+            RMF_ON(RMF_OBJ_HIDDEN_2);
             for (i = 0; i < num3; i++) {
                 SmdSetTrans(smd3[i], 0);
             }
         }
     } else {
-        if (RMF_CK(3)) {
-            RMF_OFF(3);
+        if (RMF_CK(RMF_OBJ_HIDDEN_2)) {
+            RMF_OFF(RMF_OBJ_HIDDEN_2);
             for (i = 0; i < num3; i++) {
                 SmdSetTrans(smd3[i], 1);
             }
@@ -386,8 +408,8 @@ static void setAreaEnemies6()
 
 static void setOnce0()
 {
-    if (!RSF_CK(pG->room_no, 7)) {
-        RSF_ON(pG->room_no, 7);
+    if (!RSF_CK(pG->room_no, RSF_ONCE0_SET)) {
+        RSF_ON(pG->room_no, RSF_ONCE0_SET);
         setEnemy(0xB4, 1);
         setEnemy(0xB5, 1);
         setEnemy(0xB6, 1);
@@ -397,8 +419,8 @@ static void setOnce0()
 
 static void setOnce1()
 {
-    if (!RSF_CK(pG->room_no, 8)) {
-        RSF_ON(pG->room_no, 8);
+    if (!RSF_CK(pG->room_no, RSF_ONCE1_SET)) {
+        RSF_ON(pG->room_no, RSF_ONCE1_SET);
         setEnemy(0xBC, 1);
         setEnemy(0xBD, 1);
         setEnemy(0xBE, 1);
@@ -407,8 +429,8 @@ static void setOnce1()
 
 static void setOnce2()
 {
-    if (!RSF_CK(pG->room_no, 9)) {
-        RSF_ON(pG->room_no, 9);
+    if (!RSF_CK(pG->room_no, RSF_ONCE2_SET)) {
+        RSF_ON(pG->room_no, RSF_ONCE2_SET);
 
         cEmWrap em;
         cEmWrap em2;
@@ -423,8 +445,8 @@ static void setOnce2()
 
 static void setOnce3()
 {
-    if (!RSF_CK(pG->room_no, 10)) {
-        RSF_ON(pG->room_no, 10);
+    if (!RSF_CK(pG->room_no, RSF_ONCE3_SET)) {
+        RSF_ON(pG->room_no, RSF_ONCE3_SET);
         setEnemy(0xFC, 1);
         setEnemy(0xFD, 1);
         setEnemy(0xFE, 1);
@@ -433,8 +455,8 @@ static void setOnce3()
 
 static void setOnce4()
 {
-    if (!RSF_CK(pG->room_no, 11)) {
-        RSF_ON(pG->room_no, 11);
+    if (!RSF_CK(pG->room_no, RSF_ONCE4_SET)) {
+        RSF_ON(pG->room_no, RSF_ONCE4_SET);
         setEnemy(0xC4, 1);
         setEnemy(0xC5, 1);
     }
@@ -442,8 +464,8 @@ static void setOnce4()
 
 static void setOnce5()
 {
-    if (!RSF_CK(pG->room_no, 12)) {
-        RSF_ON(pG->room_no, 12);
+    if (!RSF_CK(pG->room_no, RSF_ONCE5_SET)) {
+        RSF_ON(pG->room_no, RSF_ONCE5_SET);
         setEnemy(0xC0, 1);
         setEnemy(0xC1, 1);
         setEnemy(0xC2, 1);
@@ -453,8 +475,8 @@ static void setOnce5()
 /* The strong enemy comes on the side where the player is not. */
 static void setStrongEnemy()
 {
-    if (!RSF_CK(pG->room_no, 6)) {
-        RSF_ON(pG->room_no, 6);
+    if (!RSF_CK(pG->room_no, RSF_STRONG_SET)) {
+        RSF_ON(pG->room_no, RSF_STRONG_SET);
         if (pPL->pos.x > 10000.0f) {
             setEnemy(0xF5, 1);
         } else {
@@ -576,7 +598,7 @@ static void enemyTask()
     pWork->area_num[6] = 0;
     for (;;) {
         pWork->em_num = SceCountEmAlive(pWork->em_id, -1);
-        if (!RSF_CK(pG->room_no, 6) && pWork->em_total - pWork->em_num >= 30) {
+        if (!RSF_CK(pG->room_no, RSF_STRONG_SET) && pWork->em_total - pWork->em_num >= 30) {
             if (pWork->em_num < 8) {
                 setStrongEnemy();
             }

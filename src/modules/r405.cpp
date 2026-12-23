@@ -1,3 +1,4 @@
+/* Room 405: the first room of the game with Ada: the gate that goes up */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "atari.h"
@@ -22,6 +23,15 @@
 #include "scr_smd.h"
 #include "se_at.h"
 #include "st4.h"
+
+/* What the game remembers of this room. */
+enum R405_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_GATE_OPEN = 1,
+    RSF_EM_SET = 2,
+    RSF_SAVED = 3,
+    RSF_FIRST_EM_GONE = 4,
+};
 
 struct R405_WORK {
     u8 field_0x00[0x8];              /* 0x00 */
@@ -51,7 +61,7 @@ static void leaveRoom()
 
 static void saveGame()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_SAVED);
     GameSave.save(pSaveData, -1);
     SceExit();
 }
@@ -63,20 +73,20 @@ void R405Init()
     GamePointInit(1);
     EvtMgr.SetFunc("evt_r405s00_func", (u32)Evt_R405S00_Func);
     EvtMgr.SetFunc("evt_r405s99_func", (u32)Evt_R405S00_Func);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)openGate, NULL, 1);
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)openGate, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)setEnemies, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_SAVED)) {
         SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)saveGame, NULL, 1);
     }
-    if (SYS_CK(SYSTEM_FLAG_0C) && RSF_CK(pG->room_no, 3)) {
+    if (SYS_CK(SYSTEM_FLAG_0C) && RSF_CK(pG->room_no, RSF_SAVED)) {
         SndRoomStrStart(1, 0, true);
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
@@ -93,7 +103,7 @@ void R405Init()
     }
     if (pG->room_no_old == 0x406) {
         SceExec(SCE_TASK_ANY, (void*)deleteEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
-    } else if (!RSF_CK(pG->room_no, 4)) {
+    } else if (!RSF_CK(pG->room_no, RSF_FIRST_EM_GONE)) {
         SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)deleteEnemies, NULL, 1);
     }
 }
@@ -101,7 +111,7 @@ void R405Init()
 /* Behind the gate two more enemies come again and again, near the player's place. */
 void R405Main()
 {
-    if (RSF_CK(pG->room_no, 1) && pWork->set_num < 6) {
+    if (RSF_CK(pG->room_no, RSF_GATE_OPEN) && pWork->set_num < 6) {
         if (pWork->wait <= 0) {
             u32 num = SceCountEmAlive(0x10, 0x20);
             if (num < 8) {
@@ -131,10 +141,10 @@ void R405Main()
 /* The first film of the game with Ada. */
 static void startEvent()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SeAtSetOnOff(0, 0);
     SeAtSetOnOff(1, 0);
     SeAtSetOnOff(2, 0);
@@ -168,10 +178,10 @@ void Evt_R405S00_Func(Event* evt, u32 arg)
 /* The gate goes up and three enemies run to the player. */
 static void openGate()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_GATE_OPEN);
     SndRoomStrStop(3);
     SndBgmTblSet(0x405, 1);
     SndRoomStrStart(1, 0, true);
@@ -220,10 +230,10 @@ cEm* R405_EmSetEvent(EM_LIST* list)
 
 static void setEnemies()
 {
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     u32 num = SceCountEmAlive(0x10, 0x20);
     cEmWrap em1;
     cEmWrap em2;
@@ -264,10 +274,10 @@ static void bgmTask()
 static void deleteEnemies()
 {
     if (pG->room_no_old != 0x406) {
-        if (RSF_CK(pG->room_no, 4)) {
+        if (RSF_CK(pG->room_no, RSF_FIRST_EM_GONE)) {
             SceExit();
         }
-        RSF_ON(pG->room_no, 4);
+        RSF_ON(pG->room_no, RSF_FIRST_EM_GONE);
     }
     for (int i = 0; i < 5; i++) {
         EmMgr.destroy(GetEmPtrFromList(i));

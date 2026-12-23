@@ -1,3 +1,4 @@
+/* Room 304: an event, and two enemies who come afterwards */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -18,6 +19,14 @@
 #include "sce_sys.h"
 #include "se_at.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R304_SAVE_FLAG {
+    RSF_EVENT_DONE = 0,
+    RSF_AMBUSH_SET = 1,
+    RSF_LOCKER_OPEN = 2,
+    RSF_BOX_OPEN = 3,
+};
 
 struct R304_WORK {
     TexRenderMng* tex[2];            /* 0x00 */
@@ -40,14 +49,14 @@ void R304Init()
 {
     pWork = (R304_WORK*)mem_calloc(sizeof(R304_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r304s00_func", (u32)Evt_R304S00_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)R304EventS00, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);
     } else {
         SeAtSetOnOff(0, 0);
         EstSet(NULL, -1, NULL, NULL, 1, 1, 0, 0, NULL, NULL);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_AMBUSH_SET)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
     }
     if (pG->room_no_old == 0x305) {
@@ -55,8 +64,8 @@ void R304Init()
             setPosAng(&pWork->em, -13750.0f, 0.0f, 4860.0f, 1.59f);
         }
     }
-    SceSetItemEvent(4, 0x81, 2, 2, (void*)setLockerOpen, (void*)openLocker, (void*)0x17, false);
-    SceSetItemEvent(5, 0x82, 3, 1, (void*)setBoxOpen, (void*)openBox, (void*)0x20, false);
+    SceSetItemEvent(4, 0x81, RSF_LOCKER_OPEN, 2, (void*)setLockerOpen, (void*)openLocker, (void*)0x17, false);
+    SceSetItemEvent(5, 0x82, RSF_BOX_OPEN, 1, (void*)setBoxOpen, (void*)openBox, (void*)0x20, false);
     TexRenderInit(&pWork->tex[0], 0, (RTX_REPTYPE)1);
     TexRenderInit(&pWork->tex[1], 0, (RTX_REPTYPE)1);
 }
@@ -71,7 +80,7 @@ static void ambushTask()
     cEmWrap em;
 
     SceAtSetEnable(3, false);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_AMBUSH_SET);
     if (em.setEm(0x4D, -1, true, true, true)) {
         em.setGoto(&pPL->pos, 0xD);
     }
@@ -83,10 +92,10 @@ static void ambushTask()
 
 void R304EventS00()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_DONE);
     SCF_ON(SCENARIO_FLAG_4B);
     SceAtSetEnable(2, false);
     SeAtSetOnOff(0, 0);

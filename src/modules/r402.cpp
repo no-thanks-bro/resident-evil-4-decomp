@@ -1,3 +1,4 @@
+/* Room 402: a place of The Mercenaries, with a gate and two doors */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "atari.h"
@@ -21,6 +22,50 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R402_SAVE_FLAG {
+    RSF_BOX0_OPEN = 2,
+    RSF_BOX1_OPEN = 3,
+    RSF_BOX2_OPEN = 4,
+};
+
+/* What holds until the player leaves. */
+enum R402_ROOM_FLAG {
+    RMF_AMBUSH_DONE = 0,
+    RMF_GATE_OPEN = 1,
+    RMF_AREA0_SET_1 = 5,             /* the enemies of an area of the room, group after group */
+    RMF_AREA0_SET_2 = 6,
+    RMF_AREA0_SET_0 = 8,
+    RMF_AREA1_SET_0 = 9,
+    RMF_AREA1_SET_1 = 10,
+    RMF_AREA6_SET = 12,
+    RMF_AREA2_SET = 13,
+    RMF_AREA8_SET = 16,
+    RMF_AMBUSH_SET = 19,
+    RMF_LEVER_EM_SET = 21,
+    RMF_DOOR_L_OPEN = 22,
+    RMF_DOOR_R_OPEN = 23,
+    RMF_AREA11_SET_0 = 24,
+    RMF_AREA11_SET_1 = 25,
+    RMF_AREA11_SET_2 = 26,
+    RMF_AREA11_SET_3 = 27,
+    RMF_AREA12_SET_0 = 28,
+    RMF_AREA12_SET_1 = 29,
+    RMF_AREA12_SET_2 = 30,
+    RMF_AREA12_SET_3 = 31,
+    RMF_AREA12_SET_4 = 32,
+    RMF_AREA12_SET_5 = 33,
+    RMF_AREA12_SET_6 = 34,
+    RMF_AREA12_SET_7 = 35,
+    RMF_AREA12_SET_8 = 36,
+    RMF_AREA12_SET_9 = 37,
+    RMF_AREA12_SET_10 = 38,
+    RMF_AREA12_SET_11 = 39,
+    RMF_AREA12_SET_12 = 40,
+    RMF_FIRST_DEAD = 46,             /* the first two are dead */
+    RMF_AREA16_SET = 47,
+};
 
 #define EM_NUM 0x72
 
@@ -72,9 +117,9 @@ void R402Init()
 {
     pWork = (R402_WORK*)mem_calloc(sizeof(R402_WORK), NULL, 0, true, 13, 16);
     STA_ON(STATUS_FLAG_53);
-    SceSetItemEvent(0x14, 0x80, 2, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x80, false);
-    SceSetItemEvent(0x15, 0x81, 3, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x81, false);
-    SceSetItemEvent(0x16, 0x82, 4, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x82, false);
+    SceSetItemEvent(0x14, 0x80, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x80, false);
+    SceSetItemEvent(0x15, 0x81, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x81, false);
+    SceSetItemEvent(0x16, 0x82, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x82, false);
 
     cEmDoor* door;
     cEmDoor* door2;
@@ -220,10 +265,10 @@ static int compareDis(const void* a, const void* b)
 /* Those who are far away make room for five others, who come through the gate. */
 static void setAmbush()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_AMBUSH_DONE)) {
         SceExit();
     }
-    RMF_ON(0);
+    RMF_ON(RMF_AMBUSH_DONE);
     SceAtSetEnable(0xF, false);
 
     int em_no[] = { 0x27, 0x28, 0x4D, 0x4E, 0x31, 0x32 };
@@ -245,7 +290,7 @@ static void setAmbush()
             pWork->em[em_no[tbl[j].no]].destroy();
         }
     }
-    RMF_ON(19);
+    RMF_ON(RMF_AMBUSH_SET);
     setEnemy(0x5D, 0xE4, 1);
     setEnemy(0x5E, 0xE5, 1);
     setEnemy(0x5F, 0xE6, 1);
@@ -300,13 +345,13 @@ static void ambushEnd()
 /* The player opens the gate himself. */
 static void useLever()
 {
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_GATE_OPEN)) {
         SceExit();
     }
-    RMF_ON(1);
+    RMF_ON(RMF_GATE_OPEN);
     SceAtSetEnable(0x10, false);
-    if (!RMF_CK(21) && countEnemies() < 5) {
-        RMF_ON(21);
+    if (!RMF_CK(RMF_LEVER_EM_SET) && countEnemies() < 5) {
+        RMF_ON(RMF_LEVER_EM_SET);
         setEnemy(0x65, 0xF0, 1);
         setEnemy(0x66, 0xF1, 1);
         setEnemy(0x67, 0xF2, 1);
@@ -388,7 +433,7 @@ static void gateTask(int open)
 /* The left door slides open and an enemy comes out of it. */
 static void openDoorL()
 {
-    RMF_ON(22);
+    RMF_ON(RMF_DOOR_L_OPEN);
     setEnemy(0x2F, 0xA9, 1);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)openDoorLEnd, NULL, -1, true);
@@ -436,7 +481,7 @@ static void openDoorLEnd()
 /* The right door slides open and an enemy comes out of it. */
 static void openDoorR()
 {
-    RMF_ON(23);
+    RMF_ON(RMF_DOOR_R_OPEN);
     setEnemy(0x30, 0xAA, 1);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)openDoorREnd, NULL, -1, true);
@@ -558,9 +603,9 @@ static void enemyTask()
         int num = countEnemies();
 
         if (num < 8) {
-            if (!RMF_CK(46)) {
+            if (!RMF_CK(RMF_FIRST_DEAD)) {
                 if (!pWork->em[0x27].isActive() && !pWork->em[0x28].isActive()) {
-                    RMF_ON(46);
+                    RMF_ON(RMF_FIRST_DEAD);
                 }
             } else {
                 Vec pos = { 11320.0f, 12295.0f, -46200.0f };
@@ -574,22 +619,22 @@ static void enemyTask()
             }
         }
         if (Flg_ck(pG->loop_flag, 16) && num < 9) {
-            if (!RMF_CK(47) && MercSysWk.kill_cnt >= 25) {
-                RMF_ON(47);
+            if (!RMF_CK(RMF_AREA16_SET) && MercSysWk.kill_cnt >= 25) {
+                RMF_ON(RMF_AREA16_SET);
                 setEnemy(0x38, 0xB3, 1);
             }
         }
         if (Flg_ck(pG->loop_flag, 5)) {
             if (num < 9) {
-                if (!RMF_CK(22)) {
-                    if (MercSysWk.kill_cnt >= 20 && (pWork->em[0x38].isActive() != 1 || !RMF_CK(47))) {
-                        RMF_ON(22);
+                if (!RMF_CK(RMF_DOOR_L_OPEN)) {
+                    if (MercSysWk.kill_cnt >= 20 && (pWork->em[0x38].isActive() != 1 || !RMF_CK(RMF_AREA16_SET))) {
+                        RMF_ON(RMF_DOOR_L_OPEN);
                         SceExec(SCE_TASK_ANY, (void*)openDoorL, NULL, 0, SCE_PRIORITY_2, NULL);
                     }
-                } else if (!RMF_CK(23)) {
+                } else if (!RMF_CK(RMF_DOOR_R_OPEN)) {
                     if (pWork->door_wait >= 150) {
                         if (MercSysWk.kill_cnt >= 90) {
-                            RMF_ON(23);
+                            RMF_ON(RMF_DOOR_R_OPEN);
                             SceExec(SCE_TASK_ANY, (void*)openDoorR, NULL, 0, SCE_PRIORITY_2, NULL);
                         }
                     } else {
@@ -610,61 +655,61 @@ static void enemyTask()
             setEnemyMax(0x5C, 0xEB, &pWork->area_num[13], 15, 1);
         }
         if (Flg_ck(pG->loop_flag, 11) && num < 6) {
-            if (!RMF_CK(24)) {
-                RMF_ON(24);
+            if (!RMF_CK(RMF_AREA11_SET_0)) {
+                RMF_ON(RMF_AREA11_SET_0);
                 setEnemy(0x6C, 0xFA, 1);
                 setEnemy(0x6D, 0xF8, 1);
-            } else if (!RMF_CK(25)) {
-                RMF_ON(25);
+            } else if (!RMF_CK(RMF_AREA11_SET_1)) {
+                RMF_ON(RMF_AREA11_SET_1);
                 setEnemy(0x6E, 0xFB, 1);
                 setEnemy(0x6F, 0xFC, 1);
-            } else if (!RMF_CK(26)) {
-                RMF_ON(26);
+            } else if (!RMF_CK(RMF_AREA11_SET_2)) {
+                RMF_ON(RMF_AREA11_SET_2);
                 setEnemy(0x70, 0xFD, 1);
-            } else if (!RMF_CK(27)) {
-                RMF_ON(27);
+            } else if (!RMF_CK(RMF_AREA11_SET_3)) {
+                RMF_ON(RMF_AREA11_SET_3);
                 setEnemy(0x71, 0xF9, 1);
             }
         }
         if (Flg_ck(pG->loop_flag, 12) && num < 6) {
-            if (!RMF_CK(28)) {
-                RMF_ON(28);
+            if (!RMF_CK(RMF_AREA12_SET_0)) {
+                RMF_ON(RMF_AREA12_SET_0);
                 setEnemy(0x1A, 0x93, 0);
-            } else if (!RMF_CK(29)) {
-                RMF_ON(29);
+            } else if (!RMF_CK(RMF_AREA12_SET_1)) {
+                RMF_ON(RMF_AREA12_SET_1);
                 setEnemy(0x1B, 0x94, 1);
-            } else if (!RMF_CK(30)) {
-                RMF_ON(30);
+            } else if (!RMF_CK(RMF_AREA12_SET_2)) {
+                RMF_ON(RMF_AREA12_SET_2);
                 setEnemy(0x1C, 0x97, 1);
-            } else if (!RMF_CK(31)) {
-                RMF_ON(31);
+            } else if (!RMF_CK(RMF_AREA12_SET_3)) {
+                RMF_ON(RMF_AREA12_SET_3);
                 setEnemy(0x1D, 0x9B, 1);
-            } else if (!RMF_CK(32)) {
-                RMF_ON(32);
+            } else if (!RMF_CK(RMF_AREA12_SET_4)) {
+                RMF_ON(RMF_AREA12_SET_4);
                 setEnemy(0x1E, 0x9C, 1);
-            } else if (!RMF_CK(33)) {
-                RMF_ON(33);
+            } else if (!RMF_CK(RMF_AREA12_SET_5)) {
+                RMF_ON(RMF_AREA12_SET_5);
                 setEnemy(0x1F, 0x95, 1);
-            } else if (!RMF_CK(34)) {
-                RMF_ON(34);
+            } else if (!RMF_CK(RMF_AREA12_SET_6)) {
+                RMF_ON(RMF_AREA12_SET_6);
                 setEnemy(0x20, 0x96, 1);
-            } else if (!RMF_CK(35)) {
-                RMF_ON(35);
+            } else if (!RMF_CK(RMF_AREA12_SET_7)) {
+                RMF_ON(RMF_AREA12_SET_7);
                 setEnemy(0x21, 0x98, 1);
-            } else if (!RMF_CK(36)) {
-                RMF_ON(36);
+            } else if (!RMF_CK(RMF_AREA12_SET_8)) {
+                RMF_ON(RMF_AREA12_SET_8);
                 setEnemy(0x22, 0x99, 1);
-            } else if (!RMF_CK(37)) {
-                RMF_ON(37);
+            } else if (!RMF_CK(RMF_AREA12_SET_9)) {
+                RMF_ON(RMF_AREA12_SET_9);
                 setEnemy(0x23, 0x9D, 1);
-            } else if (!RMF_CK(38)) {
-                RMF_ON(38);
+            } else if (!RMF_CK(RMF_AREA12_SET_10)) {
+                RMF_ON(RMF_AREA12_SET_10);
                 setEnemy(0x24, 0x9E, 1);
-            } else if (!RMF_CK(39)) {
-                RMF_ON(39);
+            } else if (!RMF_CK(RMF_AREA12_SET_11)) {
+                RMF_ON(RMF_AREA12_SET_11);
                 setEnemy(0x25, 0x9A, 1);
-            } else if (!RMF_CK(40)) {
-                RMF_ON(40);
+            } else if (!RMF_CK(RMF_AREA12_SET_12)) {
+                RMF_ON(RMF_AREA12_SET_12);
                 setEnemy(0x26, 0x9F, 1);
             } else {
                 setEnemyMax(0xF, 0x85, &pWork->area_num[5], 10, 1);
@@ -679,20 +724,20 @@ static void enemyTask()
             setEnemyMax(0xE, 0x83, &pWork->area_num[6], 20, 1);
         }
         if (Flg_ck(pG->loop_flag, 0) && num < 8) {
-            if (!RMF_CK(8)) {
-                RMF_ON(8);
+            if (!RMF_CK(RMF_AREA0_SET_0)) {
+                RMF_ON(RMF_AREA0_SET_0);
                 setEnemy(0x4D, 0xD5, 0);
                 setEnemy(0x4E, 0xD6, 0);
             }
         }
         if (Flg_ck(pG->loop_flag, 0) && num < 7) {
-            if (!RMF_CK(5)) {
-                RMF_ON(5);
+            if (!RMF_CK(RMF_AREA0_SET_1)) {
+                RMF_ON(RMF_AREA0_SET_1);
                 setEnemy(0x4B, 0xD2, 1);
                 setEnemy(0x48, 0xCE, 1);
                 setEnemy(0x49, 0xCF, 1);
-            } else if (!RMF_CK(6)) {
-                RMF_ON(6);
+            } else if (!RMF_CK(RMF_AREA0_SET_2)) {
+                RMF_ON(RMF_AREA0_SET_2);
                 setEnemy(0x4C, 0xD3, 1);
                 setEnemy(0x4A, 0xDA, 1);
             } else {
@@ -702,11 +747,11 @@ static void enemyTask()
             }
         }
         if (Flg_ck(pG->loop_flag, 1) && num < 8) {
-            if (!RMF_CK(9)) {
-                RMF_ON(9);
+            if (!RMF_CK(RMF_AREA1_SET_0)) {
+                RMF_ON(RMF_AREA1_SET_0);
                 setEnemy(0x45, 0xCA, 1);
-            } else if (!RMF_CK(10)) {
-                RMF_ON(10);
+            } else if (!RMF_CK(RMF_AREA1_SET_1)) {
+                RMF_ON(RMF_AREA1_SET_1);
                 setEnemy(0x46, 0xCB, 1);
                 setEnemy(0x47, 0xCC, 1);
             } else {
@@ -715,15 +760,15 @@ static void enemyTask()
             }
         }
         if (Flg_ck(pG->loop_flag, 6) && num < 8) {
-            if (!RMF_CK(12)) {
-                RMF_ON(12);
+            if (!RMF_CK(RMF_AREA6_SET)) {
+                RMF_ON(RMF_AREA6_SET);
                 setEnemy(0x51, 0xDA, 1);
                 setEnemy(0x52, 0xDB, 1);
             }
         }
         if (Flg_ck(pG->loop_flag, 2) && num < 6) {
-            if (!RMF_CK(13)) {
-                RMF_ON(13);
+            if (!RMF_CK(RMF_AREA2_SET)) {
+                RMF_ON(RMF_AREA2_SET);
                 setEnemy(0x4F, 0xD8, 1);
                 setEnemy(0x50, 0xD9, 1);
             } else {
@@ -734,11 +779,11 @@ static void enemyTask()
             }
         }
         if (Flg_ck(pG->loop_flag, 8) && num < 8) {
-            if (!RMF_CK(16)) {
+            if (!RMF_CK(RMF_AREA8_SET)) {
                 cEmDoor* door;
                 getRoomEtcDoor(0x1B, &door, 1);
                 if (door->em_flag & 0x10000000) {
-                    RMF_ON(16);
+                    RMF_ON(RMF_AREA8_SET);
                     setEnemy(0x53, 0xDC, 1);
                     setEnemy(0x54, 0xDD, 1);
                 }
@@ -759,7 +804,7 @@ static void enemyTask()
             setEnemyMax(0x57, 0xE0, &pWork->area_num[12], 20, 1);
         }
         if (Flg_ck(pG->loop_flag, 14) && num < 6) {
-            if (!RMF_CK(1)) {
+            if (!RMF_CK(RMF_GATE_OPEN)) {
                 setEnemyMax(0x4, 0xB7, &pWork->area_num[7], 20, 1);
                 setEnemyMax(0x5, 0xB8, &pWork->area_num[7], 20, 1);
                 setEnemyMax(0x6, 0xB9, &pWork->area_num[7], 20, 1);

@@ -1,3 +1,4 @@
+/* Room 30b: the crane with the magnet */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -30,6 +31,27 @@
 #include "st3.h"
 #include "sub.h"
 #include "vu0vec.h"
+
+/* What the game remembers of this room. */
+enum R30B_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_BOX_OPEN = 1,
+    RSF_CRANE_DONE = 2,              /* the crane cannot be steered any more */
+    RSF_GATE_DONE = 3,               /* somebody has closed the gate in front of the player */
+    RSF_GATE_SHUT = 5,
+    RSF_LEVER_PULLED = 6,
+    RSF_NEAR_CRANE = 7,              /* the player has come to area 16 */
+};
+
+/* What holds until the player leaves. */
+enum R30B_ROOM_FLAG {
+    RMF_SEARCH_STARTED = 0,          /* the first one is caught, the others look for the player */
+    RMF_ATTACK_STARTED = 1,
+    RMF_CAUGHT0 = 2,                 /* the enemies that the crane has caught */
+    RMF_CAUGHT1 = 3,
+    RMF_CAUGHT2 = 4,
+    RMF_CAUGHT3 = 5,
+};
 
 #define EM_NUM 11
 #define CATCH_NUM 4      /* the first four can be caught by the crane */
@@ -111,7 +133,7 @@ void R30bInit()
     pWork = (R30B_WORK*)mem_calloc(sizeof(R30B_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r30bs00_func", (u32)Evt_R30BS00_Func);
     if (STA_CK(STATUS_FLAG_65)) {
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
             SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
         }
         SceAtSetEnable(2, false);
@@ -120,7 +142,7 @@ void R30bInit()
         SceAtSetEnable(2, true);
         SceAtSetEnable(3, false);
     }
-    if (!STA_CK(STATUS_FLAG_65) && !RSF_CK(pG->room_no, 2)) {
+    if (!STA_CK(STATUS_FLAG_65) && !RSF_CK(pG->room_no, RSF_CRANE_DONE)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)craneTask, NULL, 1);
         SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)enterCrane, NULL, 1);
         SceAtSetEnable(6, false);
@@ -171,17 +193,17 @@ void R30bInit()
         EmReadSearch(GetEmIdFromList(0x35) & 0xFF, NULL, 0);
         SceExec(SCE_TASK_ANY, (void*)setEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_GATE_DONE)) {
             SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)gateEvent, NULL, 1);
         }
     }
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)lever, NULL, 1);
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
         setGate(1);
     } else {
         setGate(0);
     }
-    SceSetItemEvent(5, 0x80, 1, 4, (void*)openBox, (void*)openBoxEnd, (void*)0x80, false);
+    SceSetItemEvent(5, 0x80, RSF_BOX_OPEN, 4, (void*)openBox, (void*)openBoxEnd, (void*)0x80, false);
 }
 
 void R30bMain()
@@ -223,13 +245,13 @@ static void walkToGate()
 /* Somebody closes the gate in front of the player. */
 static void gateEvent()
 {
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_GATE_DONE);
     SceAtSetEnable(9, false);
     SceEventStart(true);
     pWork->se = 0;
@@ -260,7 +282,7 @@ static void endGateEvent()
 /* The lever that opens the gate again. The first time enemies wait behind it. */
 static void lever()
 {
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
         SceUpCut(6, -1, -1, (UP_CUT_ATTR)4);
         SceExit();
     }
@@ -272,7 +294,7 @@ static void lever()
         SceExit();
         return;
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         pWork->em[4].setEm(0x37, -1, false, true, true);
         pWork->em[5].setEm(0x38, -1, false, true, true);
         pWork->em[6].setEm(0x5F, -1, false, true, true);
@@ -285,12 +307,12 @@ static void lever()
     pWork->se = 0;
     SceSetEventCancel(true, (void*)endLever, NULL, -1, true);
     SndCall(6, 4, NULL, 0, 0, NULL);
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         moveGate(0, 1);
     } else {
         moveGate(0, 0);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         for (int i = 0; i < 30; i++) {
             SceSleep(1);
         }
@@ -306,8 +328,8 @@ static void endLever()
         pWork->se = 0;
     }
     setGate(0);
-    if (!RSF_CK(pG->room_no, 6)) {
-        RSF_ON(pG->room_no, 6);
+    if (!RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
+        RSF_ON(pG->room_no, RSF_LEVER_PULLED);
         pWork->em[4].setFlag(1);
         pWork->em[5].setFlag(1);
         pWork->em[6].setFlag(1);
@@ -315,7 +337,7 @@ static void endLever()
         pWork->em[5].setNoSuspend(false);
         pWork->em[6].setNoSuspend(false);
     }
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_LEVER_PULLED);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();
@@ -374,13 +396,13 @@ static void setGate(int is_close)
             obj->setPos(obj->pos.x, 0.0f, obj->pos.z);
             SceAtSetEnable(13, true);
             SceAtSetEnable(15, true);
-            RSF_ON(pG->room_no, 5);
+            RSF_ON(pG->room_no, RSF_GATE_SHUT);
             Flg_off(pG->door_flag, 97);
         } else {
             obj->setPos(obj->pos.x, 2500.0f, obj->pos.z);
             SceAtSetEnable(13, false);
             SceAtSetEnable(15, false);
-            RSF_OFF(pG->room_no, 5);
+            RSF_OFF(pG->room_no, RSF_GATE_SHUT);
             Flg_on(pG->door_flag, 97);
         }
     }
@@ -398,7 +420,7 @@ static void setEmTask()
     pWork->em[2].destroy();
     pWork->em[3].destroy();
     SceSleep(1);
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER_PULLED)) {
         pWork->em[4].setEm(0x37, -1, false, true, true);
         pWork->em[5].setEm(0x38, -1, false, true, true);
         pWork->em[6].setEm(0x5F, -1, false, true, true);
@@ -406,7 +428,7 @@ static void setEmTask()
     pWork->em[7].setEm(0x5D, -1, false, true, true);
     pWork->em[8].setEm(0x60, -1, false, true, true);
     pWork->em[10].setEm(0x63, -1, false, true, true);
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_DONE)) {
         pWork->em[9].setEm(0x61, -1, false, true, true);
     }
     SceExit();
@@ -453,15 +475,15 @@ int CalcMovePosDistAdd2(Vec* pos, const Vec* to, float max, Vec* speed, float ac
 
 static void enterCrane()
 {
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_NEAR_CRANE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_NEAR_CRANE);
     SceAtSetEnable(16, false);
-    if (RMF_CK(0) && !RMF_CK(1) && !RSF_CK(pG->room_no, 2)) {
-        RMF_ON(1);
+    if (RMF_CK(RMF_SEARCH_STARTED) && !RMF_CK(RMF_ATTACK_STARTED) && !RSF_CK(pG->room_no, RSF_CRANE_DONE)) {
+        RMF_ON(RMF_ATTACK_STARTED);
         SceExec(SCE_TASK_ANY, (void*)attackTaskNear, NULL, 0, SCE_PRIORITY_2, NULL);
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_CRANE_DONE);
         SceAtSetEnable(4, false);
         SceAtSetEnable(6, true);
     }
@@ -503,9 +525,9 @@ static void craneTask()
     }
     if (SceCkFindPL(NULL) == 1) {
         SceMesSet(3, 0, 1, 100, mesBottom());
-        RMF_ON(1);
+        RMF_ON(RMF_ATTACK_STARTED);
         SceExec(SCE_TASK_ANY, (void*)attackTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_CRANE_DONE);
         SceAtSetEnable(4, false);
         SceAtSetEnable(6, true);
         SceExit();
@@ -611,8 +633,8 @@ static void craneTask()
                         }
                     }
                 }
-                if (!RMF_CK(0)) {
-                    RMF_ON(0);
+                if (!RMF_CK(RMF_SEARCH_STARTED)) {
+                    RMF_ON(RMF_SEARCH_STARTED);
                     SceExec(SCE_TASK_ANY, (void*)searchTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
                 crane->step++;
@@ -641,8 +663,8 @@ static void craneTask()
         case 6: {
             Vec pos = { -16500.0f, 3000.0f, -1300.0f };
             if (CalcMovePosDist(&crane->pos, &pos, crane_speed) == 1) {
-                if (!RMF_CK(1) && pWork->time > 700) {
-                    RMF_ON(1);
+                if (!RMF_CK(RMF_ATTACK_STARTED) && pWork->time > 700) {
+                    RMF_ON(RMF_ATTACK_STARTED);
                     SceExec(SCE_TASK_ANY, (void*)attackTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
                 stopCraneSe();
@@ -696,8 +718,8 @@ static void craneTask()
                 crane->pos.x = -14000.0f;
                 crane->pos.z = -5000.0f;
                 pWork->rest--;
-                if (RMF_CK(1) || (isCaught(0) && isCaught(1) && isCaught(2) && isCaught(3))) {
-                    RSF_ON(pG->room_no, 2);
+                if (RMF_CK(RMF_ATTACK_STARTED) || (isCaught(0) && isCaught(1) && isCaught(2) && isCaught(3))) {
+                    RSF_ON(pG->room_no, RSF_CRANE_DONE);
                     crane->is_run = 0;
                     SceAtSetEnable(4, false);
                     SceAtSetEnable(6, true);
@@ -790,7 +812,7 @@ static void craneTask()
                 }
             }
         }
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_SEARCH_STARTED)) {
             pWork->time++;
         }
         SceSleep(1);
@@ -806,10 +828,10 @@ static void craneTask()
 
 static void startEvent()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SceAtSetEnable(3, false);
     SceDestroyEm(0x10, 0x20);
     SndRoomStrStop(3);
@@ -964,31 +986,31 @@ static void attackTaskNear()
 static void setCaught(int no)
 {
     if (no == 0) {
-        RMF_ON(2);
+        RMF_ON(RMF_CAUGHT0);
     }
     if (no == 1) {
-        RMF_ON(3);
+        RMF_ON(RMF_CAUGHT1);
     }
     if (no == 2) {
-        RMF_ON(4);
+        RMF_ON(RMF_CAUGHT2);
     }
     if (no == 3) {
-        RMF_ON(5);
+        RMF_ON(RMF_CAUGHT3);
     }
 }
 
 static bool isCaught(int no)
 {
-    if (no == 0 && RMF_CK(2)) {
+    if (no == 0 && RMF_CK(RMF_CAUGHT0)) {
         return true;
     }
-    if (no == 1 && RMF_CK(3)) {
+    if (no == 1 && RMF_CK(RMF_CAUGHT1)) {
         return true;
     }
-    if (no == 2 && RMF_CK(4)) {
+    if (no == 2 && RMF_CK(RMF_CAUGHT2)) {
         return true;
     }
-    if (no == 3 && RMF_CK(5)) {
+    if (no == 3 && RMF_CK(RMF_CAUGHT3)) {
         return true;
     }
     return false;

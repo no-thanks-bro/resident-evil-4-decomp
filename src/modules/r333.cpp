@@ -1,3 +1,4 @@
+/* Room 333: the way out by boat, and the end of the game */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -40,6 +41,20 @@
 #include "se_at.h"
 #include "sscrn.h"
 #include "st3.h"
+
+/* What the game remembers of this room. */
+enum R333_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_EVENT_S10_DONE = 1,
+    RSF_SAVED = 2,
+    RSF_DOOR_SEEN = 3,
+};
+
+/* What holds until the player leaves. */
+enum R333_ROOM_FLAG {
+    RMF_ON_BOAT = 0,
+    RMF_ENDING = 1,
+};
 
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/r333.cpp"
 
@@ -90,20 +105,20 @@ void R333Init()
     SceExec(SCE_TASK_ANY, (void*)waitKey, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)dummyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)hitSound, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)R333EventS00, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)R333EventS10, NULL, 1);
     }
     pWork->str_id = 0xFFFFFFFF;
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_SEEN)) {
         pWork->str_id = SndStrReq(1, 0x3A, 0x80000001, 0, 0, 0.0f);
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)doorCut, NULL, 1);
     } else {
         EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_SAVED)) {
         SceAtDataSet_exec(17, SCE_LEVEL_ANY, 0, (void*)saveContinue, NULL, 1);
     }
 
@@ -142,13 +157,13 @@ void R333Init()
 
 void R333Main()
 {
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_ENDING)) {
         return;
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
         st3_checkCountDown();
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
         if (CheckDoorJumpWithAshley() == 1) {
             SceAtSetEnable(15, true);
         } else {
@@ -162,10 +177,10 @@ void R333EventS00()
     if (pG->pl_life <= 0) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceAtSetEnable(1, false);
     cPl0e* boat = (cPl0e*)pWork->boat.getPtr();
     boat->stopEngine();
@@ -188,10 +203,10 @@ void R333EventS10()
     if (pG->pl_life <= 0) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EVENT_S10_DONE);
     SceAtSetEnable(2, false);
     SndRoomStrStop(0);
     SndRoomBgmStop(0, 0);
@@ -275,7 +290,7 @@ static void doorCutEnd()
 static void doorCut()
 {
     Flg_on(pG->door_flag, 0x73);
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_DOOR_SEEN);
     SceEventStart(true);
     if (pWork->str_id != 0xFFFFFFFF) {
         SndStrReq(pWork->str_id, 2, 0, 0);
@@ -369,7 +384,7 @@ static void rideOn()
     }
     PlEndCamera();
     SceMesSet(0, 0, 1, 100, mesBottom());
-    RMF_ON(0);
+    RMF_ON(RMF_ON_BOAT);
     EffectEspDelete(1, 5, NULL, NULL);
     EffectEspgenDelete(1, 5, NULL);
     EffectEfmDelete(1, 5, NULL);
@@ -393,7 +408,7 @@ static void ending()
     static u32 swap_margin = 0x20000;
     int i;
 
-    RMF_ON(1);
+    RMF_ON(RMF_ENDING);
     cDataSwap swap;
     SceEventStart(false);
     disp_flag = pG->disp_flag[0];
@@ -555,7 +570,7 @@ static void ending()
 
 static void saveContinue()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_SAVED);
     GameSave.save(pSaveData, -1);
     SceExit();
 }

@@ -10,6 +10,11 @@
 #include "sce_at.h"
 #include "sce_sys.h"
 
+/* What the game remembers of this room. */
+enum R51A_SAVE_FLAG {
+    RSF_EVENT_DONE = 0,
+};
+
 struct R51A_WORK {
     TexRenderMng* tex_render[2];     /* 0x00 */
     u8 field_0x08[0x104];            /* 0x08 */
@@ -26,7 +31,7 @@ void R51aInit()
     pWork = (R51A_WORK*)mem_calloc(sizeof(R51A_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r325s00_func", (u32)Evt_R325S00_Func);
     EvtMgr.SetFunc("evt_r325s99_func", (u32)Evt_R325S00_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)R325EventS00, NULL, 1);
         SceAtSetEnable(4, false);
     } else {
@@ -43,10 +48,10 @@ void R51aMain()
 
 void R325EventS00()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_DONE);
     SceAtSetEnable(3, false);
     SndBlkStop(1);
     SndBlkStop(2);

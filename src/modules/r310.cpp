@@ -1,3 +1,4 @@
+/* Room 310: the two heavy boxes that Leon and Ashley push together */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -29,6 +30,20 @@
 #include "scr_smd.h"
 #include "sub.h"
 #include "vu0vec.h"
+
+/* What the game remembers of this room. */
+enum R310_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_BOX0_FALLEN = 1,
+    RSF_BOX1_PUSHED = 2,
+};
+
+/* What holds until the player leaves. */
+enum R310_ROOM_FLAG {
+    RMF_PL_PUSHES = 0,
+    RMF_ASHLEY_PUSHES = 1,
+    RMF_CANCEL_GATE = 2,
+};
 
 /* Two heavy boxes that Leon and Ashley push together. */
 struct R310_WORK {
@@ -74,7 +89,7 @@ void R310Init()
     STA_ON(STATUS_FLAG_65);
     EmReadSearch(GetEmIdFromList(0x69) & 0xFF, NULL, 0);
     EvtMgr.SetFunc("evt_r310s00_func", (u32)eventFunc);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 2, SCE_PRIORITY_2, NULL);
     }
     getRoomEtcSwitch(1, &sw, 1);
@@ -203,7 +218,7 @@ static void hideLid1(int is_out)
 
 static void leaveRoom()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_BOX1_PUSHED);
 }
 
 static void stopPushSe(Vec* pos)
@@ -287,14 +302,14 @@ near:
     pSUB->setAng(pSUB->ang);
     pos = pSUB->pos;
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 35), 0, 0, 5, 0);
-    RMF_ON(1);
+    RMF_ON(RMF_ASHLEY_PUSHES);
     while (!(SubCharGetStatus() & 0x80) && !(SubCharGetStatus() & 0x2000000)) {
         pSUB->pos.z = pos.z;
         pSUB->setPos(pSUB->pos);
         SceSleep(1);
     }
 end:
-    RMF_OFF(1);
+    RMF_OFF(RMF_ASHLEY_PUSHES);
     pWork->ashley_task = NULL;
     if (pWork->is_wait == 1) {
         SubCharCtrl((SCC_MODE)0, 0);
@@ -340,19 +355,19 @@ static void playerPush1()
     }
     pWork->ashley_task = SceExec(SCE_TASK_ANY, (void*)ashleyPush1, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 32), 0, 0, 5, 0);
-    RMF_ON(0);
+    RMF_ON(RMF_PL_PUSHES);
     for (;;) {
         if (!(PlGetStatus() & 0x20000)) {
             break;
         }
-        if (RSF_CK(pG->room_no, 2)) {
+        if (RSF_CK(pG->room_no, RSF_BOX1_PUSHED)) {
             break;
         }
         if (pWork->ashley_task == NULL) {
             break;
         }
         if (!(Key.on & 0x10000000000)) {
-            RMF_OFF(0);
+            RMF_OFF(RMF_PL_PUSHES);
             pPL->cModel::motionSet(DataAdr(pG->room_data, 33), 0, 0, 1, 0);
             while (MotionGetState(pPL) != 4) {
                 if (!(PlGetStatus() & 0x20000)) {
@@ -370,7 +385,7 @@ static void playerPush1()
     }
 end:
     if (pWork->ashley_task) {
-        RMF_OFF(1);
+        RMF_OFF(RMF_ASHLEY_PUSHES);
         SceKill(pWork->ashley_task);
         pWork->ashley_task = NULL;
         if (pWork->is_wait == 1) {
@@ -394,7 +409,7 @@ static void pushBox1()
         if (pWork->pl_task == NULL) {
             break;
         }
-        if (RMF_CK(0) && RMF_CK(1)) {
+        if (RMF_CK(RMF_PL_PUSHES) && RMF_CK(RMF_ASHLEY_PUSHES)) {
             pWork->box1->pos.x += 10.0f;
             if (pWork->push_se == 0) {
                 pWork->push_se = SndCall(6, 85, &pWork->box1->pos, 0, 0, NULL);
@@ -404,7 +419,7 @@ static void pushBox1()
             }
             if (pWork->box1->pos.x > -12500.0f) {
                 stopPushSe(&pWork->box1->pos);
-                RSF_ON(pG->room_no, 2);
+                RSF_ON(pG->room_no, RSF_BOX1_PUSHED);
                 SceExit();
             }
         } else {
@@ -521,14 +536,14 @@ near:
     pSUB->setAng(pSUB->ang);
     pos = pSUB->pos;
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 35), 0, 0, 5, 0);
-    RMF_ON(1);
+    RMF_ON(RMF_ASHLEY_PUSHES);
     while (!(SubCharGetStatus() & 0x80) && !(SubCharGetStatus() & 0x2000000)) {
         pSUB->pos.z = pos.z;
         pSUB->setPos(pSUB->pos);
         SceSleep(1);
     }
 end:
-    RMF_OFF(1);
+    RMF_OFF(RMF_ASHLEY_PUSHES);
     pWork->ashley_task = NULL;
     if (pWork->is_wait == 1) {
         SubCharCtrl((SCC_MODE)0, 0);
@@ -573,19 +588,19 @@ static void playerPush0()
     }
     pWork->ashley_task = SceExec(SCE_TASK_ANY, (void*)ashleyPush0, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 32), 0, 0, 5, 0);
-    RMF_ON(0);
+    RMF_ON(RMF_PL_PUSHES);
     for (;;) {
         if (!(PlGetStatus() & 0x20000)) {
             break;
         }
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_BOX0_FALLEN)) {
             break;
         }
         if (pWork->ashley_task == NULL) {
             break;
         }
         if (!(Key.on & 0x10000000000)) {
-            RMF_OFF(0);
+            RMF_OFF(RMF_PL_PUSHES);
             pPL->cModel::motionSet(DataAdr(pG->room_data, 33), 0, 0, 1, 0);
             while (MotionGetState(pPL) != 4) {
                 if (!(PlGetStatus() & 0x20000)) {
@@ -603,7 +618,7 @@ static void playerPush0()
     }
 end:
     if (pWork->ashley_task) {
-        RMF_OFF(1);
+        RMF_OFF(RMF_ASHLEY_PUSHES);
         SceKill(pWork->ashley_task);
         pWork->ashley_task = NULL;
         if (pWork->is_wait == 1) {
@@ -627,14 +642,14 @@ static void pushBox0()
         if (pWork->pl_task == NULL) {
             break;
         }
-        if (RMF_CK(0) && RMF_CK(1)) {
+        if (RMF_CK(RMF_PL_PUSHES) && RMF_CK(RMF_ASHLEY_PUSHES)) {
             pWork->box0->pos.x -= 10.0f;
             if (pWork->push_se == 0) {
                 pWork->push_se = SndCall(6, 85, &pWork->box0->pos, 0, 0, NULL);
             }
             if (pWork->box0->pos.x < -23300.0f) {
                 stopPushSe(&pWork->box0->pos);
-                RSF_ON(pG->room_no, 1);
+                RSF_ON(pG->room_no, RSF_BOX0_FALLEN);
                 SceExec(SCE_TASK_ANY, (void*)fallBox0, NULL, 0, SCE_PRIORITY_2, NULL);
                 SceSleep(30);
                 setEm(0x69, -1, true, true, true);
@@ -657,7 +672,7 @@ static void initBox()
     pWork->box0 = SmdGetObjPtr(3);
     if (pWork->box0) {
         pWork->box0->be_flag |= BE_MOVE;
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX0_FALLEN)) {
             SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)pushBox0, NULL, 1);
             SceAtSetParent(1, pWork->box0, 0);
             SceAtSetParent(0u, pWork->box0, 0);
@@ -675,7 +690,7 @@ static void initBox()
     pWork->box1 = SmdGetObjPtr(4);
     if (pWork->box1) {
         pWork->box1->be_flag |= BE_MOVE;
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_BOX1_PUSHED)) {
             SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)pushBox1, NULL, 1);
             SceAtSetParent(6, pWork->box1, 0);
             SceAtSetParent(5, pWork->box1, 0);
@@ -713,7 +728,7 @@ static void endGateEvent()
     cEmWrap em;
     em.setEm(0x5A, -1, true, true, true);
     em.setNoSuspend(false);
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_CANCEL_GATE)) {
         CamCtrl.clearAttachCamera();
         em.destroy();
         ClearEmDie(0x5A);
@@ -744,7 +759,7 @@ static void gateEvent()
         SceSleep(1);
     }
     SceSleep(30);
-    SceSetEventCancel(true, (void*)endGateEvent, NULL, 2, true);
+    SceSetEventCancel(true, (void*)endGateEvent, NULL, RMF_CANCEL_GATE, true);
     EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
     SceEventStart(true);
     STA_ON(STATUS_FLAG_46);
@@ -763,10 +778,10 @@ static void gateEvent()
 
 static void startEvent()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SYS_ON(SYSTEM_FLAG_15);
     EvtMgr.EvtReadExec("event/evd/r310s00.evd", 0, 0);
     EvtMgr.EvtPosSet(-7212.79f, -0.00195f, -26901.2f, -0.55549f);

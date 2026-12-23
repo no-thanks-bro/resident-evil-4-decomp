@@ -1,3 +1,4 @@
+/* Room 40f: with Ada: the gate that an enemy shuts, and its switch */
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
 #include "eff_sys.h"
@@ -10,6 +11,14 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R40F_SAVE_FLAG {
+    RSF_GATE_SEEN = 3,               /* an enemy has shut the gate in front of the player */
+    RSF_GATE_SHUT = 5,
+    RSF_SWITCH_USED = 6,
+    RSF_EM_SET = 7,
+};
 
 struct R40F_WORK {
     cEmWrap em[15];                  /* 0x00 */
@@ -28,18 +37,18 @@ static void setGate(int closed);
 void R40fInit()
 {
     pWork = (R40F_WORK*)mem_calloc(sizeof(R40F_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_GATE_SEEN)) {
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)gateClose, NULL, 1);
     }
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
         setGate(1);
     } else {
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
         setGate(0);
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)setEnemies, NULL, 1);
     }
     SmdSetTrans(0x15, 0);
@@ -52,10 +61,10 @@ void R40fMain()
 /* Two enemies who come when the player reaches place 14. */
 static void setEnemies()
 {
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     SceAtSetEnable(0xE, false);
     pWork->em[13].setEm(0xAE, -1, true, true, true);
     pWork->em[14].setEm(0xAF, -1, true, true, true);
@@ -87,13 +96,13 @@ static void walkToSwitch()
 
 static void gateClose()
 {
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
         return;
     }
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_GATE_SEEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_GATE_SEEN);
     SceAtSetEnable(9, false);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)gateCloseEnd, NULL, -1, true);
@@ -129,7 +138,7 @@ static void useSwitch()
 {
     int i;
 
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
         SceUpCut(6, -1, -1, (UP_CUT_ATTR)4);
         SceExit();
     }
@@ -152,7 +161,7 @@ static void useSwitch()
     pWork->em[6].destroy();
     pWork->em[7].destroy();
     pWork->em[2].destroy();
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_USED)) {
         int num = SceCountEmAlive(0x10, 0x20);
         if (num < 5) {
             pWork->em[8].setEm(0xA8, -1, true, true, true);
@@ -200,7 +209,7 @@ static void useSwitch()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_USED)) {
         for (i = 0; i < 30; i++) {
             SceSleep(1);
         }
@@ -211,8 +220,8 @@ static void useSwitch()
 
 static void gateOpenEnd()
 {
-    if (!RSF_CK(pG->room_no, 6)) {
-        RSF_ON(pG->room_no, 6);
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_USED)) {
+        RSF_ON(pG->room_no, RSF_SWITCH_USED);
         pWork->em[8].setFlag(1);
         pWork->em[9].setFlag(1);
         pWork->em[10].setFlag(1);
@@ -239,12 +248,12 @@ static void setGate(int closed)
     if (closed == 1) {
         SceAtSetEnable(0xD, true);
         SceAtSetEnable(1, false);
-        RSF_ON(pG->room_no, 5);
+        RSF_ON(pG->room_no, RSF_GATE_SHUT);
         Flg_off(pG->door_flag, 125);
     } else {
         SceAtSetEnable(0xD, false);
         SceAtSetEnable(1, true);
-        RSF_OFF(pG->room_no, 5);
+        RSF_OFF(pG->room_no, RSF_GATE_SHUT);
         Flg_on(pG->door_flag, 125);
     }
 }

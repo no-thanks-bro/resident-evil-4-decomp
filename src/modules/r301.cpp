@@ -1,3 +1,4 @@
+/* Room 301: enemies come in groups; a wall that only an explosion breaks, a gate with a lever */
 #include "new.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -29,6 +30,25 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sub.h"
+
+/* What the game remembers of this room. */
+enum R301_SAVE_FLAG {
+    RSF_WALL_BROKEN = 0,
+    RSF_WAITING_SET = 1,             /* the three men and the two others who wait */
+    RSF_REINFORCED = 3,              /* the first one has called the others */
+    RSF_BOX_OPEN = 4,
+    RSF_GATE_OPEN = 5,
+    RSF_SECOND_DEAD = 6,             /* one of the two who came next is dead: more may come */
+    RSF_FALLEN_DEAD = 7,             /* the one who fell down is dead */
+    RSF_PAIR_SENT = 8,               /* two of them have gone to their places */
+    RSF_OBJ1_BROKEN = 9,             /* object 1 has been shot, its effect is gone */
+};
+
+/* What holds until the player leaves. */
+enum R301_ROOM_FLAG {
+    RMF_MORE_COME = 0,               /* the first two are dead, or the player is far enough */
+    RMF_CANCEL_GATE = 1,
+};
 
 /* No more than so many enemies at the same time */
 #define EM_ALIVE_MAX 9
@@ -70,16 +90,16 @@ void R301Init()
     pWork = (R301_WORK*)mem_calloc(sizeof(R301_WORK), NULL, 0, true, 13, 16);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
     SceExec(SCE_TASK_ANY, (void*)emTask0, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_WAITING_SET)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emTask5, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_REINFORCED)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)emTask1, NULL, 1);
     }
     PlRegistMotion(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0, 0, 0, 0, 0,
                    DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36),
                    DataAdr(pG->room_data, 37));
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_WALL_BROKEN)) {
         SceExec(SCE_TASK_ANY, (void*)breakWallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(2, false);
@@ -88,11 +108,11 @@ void R301Init()
             wall->be_flag &= ~BE_TRANS;
         }
     }
-    SceSetItemEvent(10, 0x80, 4, 5, (void*)setOpenedBox, (void*)openBoxTask, NULL, false);
+    SceSetItemEvent(10, 0x80, RSF_BOX_OPEN, 5, (void*)setOpenedBox, (void*)openBoxTask, NULL, false);
     EspDataLoad(DataAdr(pG->room_data, 33), 0xCE, ESP_DATALOAD_FLG_0);
     initGate();
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_OBJ1_BROKEN)) {
         EstSet(SmdGetObjPtr(1), -1, NULL, NULL, 1, 1, 1, 2, NULL, NULL);
         pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(1)->pos,
                               &SmdGetObjPtr(1)->ang, 0);
@@ -102,10 +122,10 @@ void R301Init()
 
 void R301Main()
 {
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_OBJ1_BROKEN)) {
         if (pWork->hit->ckStatus() == 1) {
             pWork->hit->hp = 0;
-            RSF_ON(pG->room_no, 9);
+            RSF_ON(pG->room_no, RSF_OBJ1_BROKEN);
             EffectEspDelete(1, 2, NULL, NULL);
             EffectEspgenDelete(1, 2, NULL);
             EffectEfmDelete(1, 2, NULL);
@@ -133,7 +153,7 @@ static void bgmTask()
 
 static void endOpenGate()
 {
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_CANCEL_GATE)) {
         EffectEspDelete(0, pWork->gate_eff, NULL, NULL);
         EffectEspgenDelete(0, pWork->gate_eff, NULL);
         EffectEfmDelete(0, pWork->gate_eff, NULL);
@@ -163,12 +183,12 @@ static void openGateTask()
         SceExit();
         break;
     }
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_GATE_OPEN);
     Flg_on(pG->door_flag, 91);
     SceAtSetEnable(15, false);
     pWork->gate_eff = 0;
     pWork->gate_snd = 0;
-    SceSetEventCancel(true, (void*)endOpenGate, NULL, 1, true);
+    SceSetEventCancel(true, (void*)endOpenGate, NULL, RMF_CANCEL_GATE, true);
     SceEventStart(false);
     CamCtrl.CutCall(6);
     pWork->gate_eff = EspPullCoreKind();
@@ -196,7 +216,7 @@ static void initGate()
         Vec pos = { 0.0f, 3270.0f, 0.0f };
         pWork->gate.initMove1_pos(obj, 90, pos, 20.0f, 0.0f);
         pWork->gate.setVibration(5, 5, 1.0f, 0.4f, 2.0f);
-        if (!RSF_CK(pG->room_no, 5)) {
+        if (!RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
             SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)openGateTask, NULL, 1);
         } else {
             pWork->gate.setEndPos();
@@ -217,7 +237,7 @@ static void reinforceTask()
 
 static void emTask1()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_REINFORCED);
     cEmWrap em;
     Vec pos;
     Vec em_pos;
@@ -284,7 +304,7 @@ static void emTask0_2()
     em2.setGoto(&pos, 11);
     AreaGetCenterPos(pos, SceAtPtr(8)->area);
     em3.setGoto(&pos, 11);
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_PAIR_SENT);
     int arrived2 = 0;
     int arrived3 = 0;
     for (;;) {
@@ -369,7 +389,7 @@ static void ckFallTask()
     }
     for (;;) {
         if (!em.isActive()) {
-            RSF_ON(pG->room_no, 7);
+            RSF_ON(pG->room_no, RSF_FALLEN_DEAD);
         }
         SceSleep(1);
     }
@@ -406,7 +426,7 @@ static void emTask2()
     while ((em.isActive() || em2.isActive()) && SceAtHitCheck(13) != 1) {
         SceSleep(1);
     }
-    RMF_ON(0);
+    RMF_ON(RMF_MORE_COME);
     for (;;) {
         if (set == 0 && !em.isActive() && (u32)SceCountEmAlive(0x10, 0x20) < EM_ALIVE_MAX) {
             next.setEm(no[0], -1, false, true, true);
@@ -422,7 +442,7 @@ static void emTask2()
             set2 = 1;
             SceSleep(1);
         }
-        if (set3 == 0 && RSF_CK(pG->room_no, 6) && (u32)SceCountEmAlive(0x10, 0x20) < EM_ALIVE_MAX) {
+        if (set3 == 0 && RSF_CK(pG->room_no, RSF_SECOND_DEAD) && (u32)SceCountEmAlive(0x10, 0x20) < EM_ALIVE_MAX) {
             next3.setEm(no[2], -1, false, true, true);
             next3.setFlag(1);
             next3.setGoto(&pPL->pos, 11);
@@ -446,7 +466,7 @@ static void emTask2()
 
 static void emTask3()
 {
-    while (!RMF_CK(0)) {
+    while (!RMF_CK(RMF_MORE_COME)) {
         SceSleep(1);
     }
     cEmWrap em;
@@ -470,7 +490,7 @@ static void emTask3()
             set = 1;
             SceSleep(1);
         }
-        if (set2 == 0 && !em2.isActive() && RSF_CK(pG->room_no, 7) &&
+        if (set2 == 0 && !em2.isActive() && RSF_CK(pG->room_no, RSF_FALLEN_DEAD) &&
             (u32)SceCountEmAlive(0x10, 0x20) < EM_ALIVE_MAX) {
             next2.setEm(no[1], -1, false, true, true);
             next2.setGoto(&pPL->pos, 11);
@@ -486,7 +506,7 @@ static void emTask3()
             }
         }
         if (set2 == 1 && (!next2.isActive() || !next3.isActive())) {
-            RSF_ON(pG->room_no, 6);
+            RSF_ON(pG->room_no, RSF_SECOND_DEAD);
         }
         SceSleep(1);
     }
@@ -494,11 +514,11 @@ static void emTask3()
 
 static void emTask4()
 {
-    while (!RMF_CK(0)) {
+    while (!RMF_CK(RMF_MORE_COME)) {
         SceSleep(1);
     }
     cEmWrap em;
-    while (!RSF_CK(pG->room_no, 8)) {
+    while (!RSF_CK(pG->room_no, RSF_PAIR_SENT)) {
         SceSleep(1);
     }
     em.setPtr(0xF, -1, false);
@@ -566,7 +586,7 @@ static void emTask4()
 /* Three men and two others wait; four of those who are there already come too. */
 static void emTask5()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_WAITING_SET);
     EmFarDeleteNoWrap(4, 1);
     cEmWrap em;
     cEmWrap em2;
@@ -625,7 +645,7 @@ static void breakWallTask()
             case WEP_LAUNCHER:
             case WEP_BLAST:
             case WEP_HAND_GRE: {
-                RSF_ON(pG->room_no, 0);
+                RSF_ON(pG->room_no, RSF_WALL_BROKEN);
                 SceAtSetEnable(2, false);
                 EmMgr.destroy(hit);
                 cObj* wall = SmdGetObjPtr(0x2D);

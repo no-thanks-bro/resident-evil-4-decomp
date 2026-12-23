@@ -1,3 +1,4 @@
+/* Room 504: the villagers, on the way back the soldiers; three ladders */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -22,6 +23,20 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R504_SAVE_FLAG {
+    RSF_VILLAGER_SET = 0,
+    RSF_PL_FOUND = 1,                /* one has seen the player and called the others */
+    RSF_BOSS_DEAD = 2,
+    RSF_EVENT_DONE = 3,              /* the soldiers have come */
+    RSF_VILLAGERS_SET = 4,
+    RSF_SOLDIERS_SET = 5,
+    RSF_LADDER0_DOWN = 6,
+    RSF_LADDER1_DOWN = 7,
+    RSF_LADDER2_DOWN = 8,
+    RSF_EM_SET = 9,
+};
 
 struct R504_WORK {
     cEmWrap boss;                    /* 0x00: his body can be looked at */
@@ -52,21 +67,21 @@ void R504Init()
     initPlaces();
     if (!SCF_CK(SCENARIO_FLAG_C1)) {
         EmReadSearch(0x15, NULL, 0);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_VILLAGER_SET)) {
             SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)villagerTask, NULL, 1);
         }
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_PL_FOUND)) {
             SceExec(SCE_TASK_ANY, (void*)findTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         setVillagers();
     } else {
         EmReadSearch(0x44, NULL, 0);
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
             SceAtDataSet_exec(33, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
         } else {
             SceExec(SCE_TASK_ANY, (void*)soldierTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        if (!RSF_CK(pG->room_no, 9)) {
+        if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
             SceAtDataSet_exec(29, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
         }
         setSoldiers();
@@ -80,13 +95,13 @@ void R504Init()
     pWork->ladder[1] = initLadder(6);
     pWork->ladder[2] = initLadder(7);
     EvtMgr.SetEmWindowFcv(DataAdr(pG->room_data, 48), DataAdr(pG->room_data, 49), DataAdr(pG->room_data, 50));
-    if (pWork->ladder[0] && RSF_CK(pG->room_no, 6)) {
+    if (pWork->ladder[0] && RSF_CK(pG->room_no, RSF_LADDER0_DOWN)) {
         pWork->ladder[0]->setDowned();
     }
-    if (pWork->ladder[1] && RSF_CK(pG->room_no, 7)) {
+    if (pWork->ladder[1] && RSF_CK(pG->room_no, RSF_LADDER1_DOWN)) {
         pWork->ladder[1]->setDowned();
     }
-    if (pWork->ladder[2] && RSF_CK(pG->room_no, 8)) {
+    if (pWork->ladder[2] && RSF_CK(pG->room_no, RSF_LADDER2_DOWN)) {
         pWork->ladder[2]->setDowned();
     }
 }
@@ -96,23 +111,23 @@ void R504Main()
 {
     if (pWork->ladder[0]) {
         if (pWork->ladder[0]->getStatus()) {
-            RSF_ON(pG->room_no, 6);
+            RSF_ON(pG->room_no, RSF_LADDER0_DOWN);
         } else {
-            RSF_OFF(pG->room_no, 6);
+            RSF_OFF(pG->room_no, RSF_LADDER0_DOWN);
         }
     }
     if (pWork->ladder[1]) {
         if (pWork->ladder[1]->getStatus()) {
-            RSF_ON(pG->room_no, 7);
+            RSF_ON(pG->room_no, RSF_LADDER1_DOWN);
         } else {
-            RSF_OFF(pG->room_no, 7);
+            RSF_OFF(pG->room_no, RSF_LADDER1_DOWN);
         }
     }
     if (pWork->ladder[2]) {
         if (pWork->ladder[2]->getStatus()) {
-            RSF_ON(pG->room_no, 8);
+            RSF_ON(pG->room_no, RSF_LADDER2_DOWN);
         } else {
-            RSF_OFF(pG->room_no, 8);
+            RSF_OFF(pG->room_no, RSF_LADDER2_DOWN);
         }
     }
 }
@@ -180,7 +195,7 @@ static void initPlaces()
 
 static void setVillagers()
 {
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_VILLAGERS_SET);
     setEm(0x14, -1, true, true, true);
     setEm(0x15, -1, true, true, true);
     setEm(0x16, -1, true, true, true);
@@ -196,7 +211,7 @@ static void setVillagers()
 /* On the way back soldiers are here instead of the villagers. */
 static void setSoldiers()
 {
-    if (RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_VILLAGERS_SET) && !RSF_CK(pG->room_no, RSF_SOLDIERS_SET)) {
         SetEmDie(0x14);
         SetEmDie(0x15);
         SetEmDie(0x16);
@@ -209,10 +224,10 @@ static void setSoldiers()
         SetEmDie(0x4A);
         SetEmDie(0x4F);
     }
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_SOLDIERS_SET);
     setEm(0x36, -1, true, true, true);
     setEm(0x81, -1, true, true, true);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_DEAD)) {
         pWork->boss.setEm(0x19, -1, true, true, true);
         cEm* em = pWork->boss.getPtr();
         if (em && em != errEm) {
@@ -220,10 +235,10 @@ static void setSoldiers()
             SceExecLinkEmDead(em, 20, (void*)bossDeadTask, em, 0);
         }
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         EmSetSub((EM_WRAP_NO)0, (EM_LIST_NO)0x28, 0, pWork->em);
         EmSetSub((EM_WRAP_NO)1, (EM_LIST_NO)0x29, 0, pWork->em);
-    } else if (RSF_CK(pG->room_no, 9) && pG->room_no_old == 0x506) {
+    } else if (RSF_CK(pG->room_no, RSF_EM_SET) && pG->room_no_old == 0x506) {
         EmSetSub((EM_WRAP_NO)10, (EM_LIST_NO)0x2A, 0, pWork->em);
         EmSetSub((EM_WRAP_NO)11, (EM_LIST_NO)0x2B, 0, pWork->em);
         EmSetSub((EM_WRAP_NO)12, (EM_LIST_NO)0x4D, 0, pWork->em);
@@ -256,7 +271,7 @@ static void setSoldiers()
         EmSetSub((EM_WRAP_NO)7, (EM_LIST_NO)0x24, 0, pWork->em);
         EmSetSub((EM_WRAP_NO)8, (EM_LIST_NO)0x44, 0, pWork->em);
         EmSetSub((EM_WRAP_NO)9, (EM_LIST_NO)0x4C, 0, pWork->em);
-        if (RSF_CK(pG->room_no, 9)) {
+        if (RSF_CK(pG->room_no, RSF_EM_SET)) {
             switch (SceCountEmAlive(0x44, -1)) {
             case 0:
             case 1:
@@ -278,9 +293,9 @@ static void setSoldiers()
 
 static void villagerTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_VILLAGER_SET);
     cEm10* em = (cEm10*)setEm(0x18, -1, false, true, true);
-    if (RSF_CK(pG->room_no, 1) && em) {
+    if (RSF_CK(pG->room_no, RSF_PL_FOUND) && em) {
         em->setFindPL();
     }
     SceExit();
@@ -299,7 +314,7 @@ static void findTask()
         }
         SceSleep(1);
     } while (1);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_PL_FOUND);
     em = (cEm10*)GetEmPtrFromList(0x15);
     if (em) {
         em->setFindPL();
@@ -349,7 +364,7 @@ static void bgmTask()
 /* The soldiers come; one of them runs up to the player. */
 static void eventTask()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_EVENT_DONE);
     pWork->em[0].destroy();
     pWork->em[1].destroy();
     EmSetSub((EM_WRAP_NO)2, (EM_LIST_NO)0x1A, 0, pWork->em);
@@ -423,12 +438,12 @@ static void soldierTask()
     pWork->em[7].setFindPL();
     pWork->em[8].setFindPL();
     pWork->em[9].setFindPL();
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET)) {
         pWork->em[10].setFindPL();
         pWork->em[11].setFindPL();
         pWork->em[12].setFindPL();
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_DEAD)) {
         if (pG->room_no_old == 0x506) {
             setPosAng(&pWork->boss, -12484.0f, 676.0f, 14025.0f, -0.16f);
         } else {
@@ -448,7 +463,7 @@ static void bossDeadTask(cEm* em)
     while (em->checkStatus(EM_STATUS_5)) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_BOSS_DEAD);
     Vec area[4];
     area[0].x = 750.0f;
     area[0].y = 0.0f;
@@ -483,7 +498,7 @@ static void bossMesTask()
 
 static void enemyTask()
 {
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     EmFarDelete(6, (EM_WRAP_NO)13, 1, pWork->em);
     switch (SceCountEmAlive(0x44, -1)) {
     case 0:

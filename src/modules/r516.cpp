@@ -1,3 +1,4 @@
+/* Room 516: the player lands here; a box, and enemies */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -18,6 +19,12 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R516_SAVE_FLAG {
+    RSF_START_DONE = 2,
+    RSF_BOX_OPEN = 3,
+};
 
 struct R516_WORK {
     cEmWrap em[4];                   /* 0x00 */
@@ -46,15 +53,15 @@ void R516Init()
         broken->SetBreakModel();
     }
     EmReadSearch(0x1E, NULL, 0);
-    if (!RSF_CK(pG->room_no, 2)) {
-        RSF_ON(pG->room_no, 2);
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
+        RSF_ON(pG->room_no, RSF_START_DONE);
         SceExec(SCE_TASK_ANY, (void*)playerTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)enemyTask0, NULL, 1);
     SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)enemyTask1, NULL, 1);
     SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)enemyTask2, NULL, 1);
     SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)enemyTask3, NULL, 1);
-    SceSetItemEvent(7, 0x84, 3, 2, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(7, 0x84, RSF_BOX_OPEN, 2, (void*)openBox, (void*)setOpenedBox, NULL, false);
     SceExec(SCE_TASK_ANY, (void*)lightTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (getRoomEtcWindow(16, &window, 1)) {

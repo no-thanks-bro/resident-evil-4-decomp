@@ -1,3 +1,4 @@
+/* Room 311: the wrecking ball that breaks the wall */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -35,6 +36,18 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "sub.h"
+
+/* What the game remembers of this room. */
+enum R311_SAVE_FLAG {
+    RSF_GUARDS_CAME = 0,             /* the first ones have come through the shutter */
+    RSF_WALL_BROKEN = 1,
+};
+
+/* What holds until the player leaves. */
+enum R311_ROOM_FLAG {
+    RMF_GUARDS_READY = 0,            /* they stand at their places */
+    RMF_SHUTTER_UP = 1,
+};
 
 #define GUARD_NUM 6
 #define HELP_NUM 4
@@ -297,7 +310,7 @@ static void skipGuards()
         em[i].setPtr(guard_no[i], -1, false);
         em[i].setPos(pos);
     }
-    RMF_ON(0);
+    RMF_ON(RMF_GUARDS_READY);
     pWork->guard_task = NULL;
 }
 
@@ -331,7 +344,7 @@ static void moveGuards()
     SceSleep(15);
     em[6].setGoto(&pos, 11); /* there are only six: this one lies behind the table */
     SceSleep(25);
-    RMF_ON(0);
+    RMF_ON(RMF_GUARDS_READY);
     pWork->guard_task = NULL;
 }
 
@@ -349,8 +362,8 @@ static void enemyTask()
     cEmWrap help[HELP_NUM];
     u32 i;
 
-    RMF_OFF(0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    RMF_OFF(RMF_GUARDS_READY);
+    if (!RSF_CK(pG->room_no, RSF_GUARDS_CAME)) {
         while (!SceAtHitCheck(4)) {
             SceSleep(1);
         }
@@ -383,8 +396,8 @@ static void enemyTask()
     } else {
         moveGuards();
     }
-    RSF_ON(pG->room_no, 0);
-    while (!RMF_CK(0)) {
+    RSF_ON(pG->room_no, RSF_GUARDS_CAME);
+    while (!RMF_CK(RMF_GUARDS_READY)) {
         SceSleep(1);
     }
     SceSleep(30);
@@ -458,7 +471,7 @@ static void enemyTask()
                 }
             }
         }
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_WALL_BROKEN)) {
             is_more = pWork->help_num <= max;
         } else {
             is_more = pWork->help_num < 5;
@@ -491,9 +504,9 @@ static void shutterCheckTask()
         if (is_up == 0) {
             if ((SubCharGetCondition() & 8) && SceAtHitCheck(9) == 1) {
                 is_up = 1;
-                RMF_ON(1);
+                RMF_ON(RMF_SHUTTER_UP);
                 moveShutter(1);
-                RMF_OFF(1);
+                RMF_OFF(RMF_SHUTTER_UP);
             }
         } else {
             if (!(SubCharGetCondition() & 8) || !SceAtHitCheck(9)) {
@@ -514,7 +527,7 @@ static void ballHitTask()
     } else {
         SndCall(6, 2, &pWork->ball->pos, 0, 0, NULL);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_WALL_BROKEN)) {
         SceAtSetEnable(2, false);
         SceAtSetEnable(0, true);
         if (pWork->core_kind) {
@@ -602,7 +615,7 @@ static void ballTask()
                 task->task->attr |= 2;
             }
             CamCtrl.CutCall(5);
-            RSF_ON(pG->room_no, 1);
+            RSF_ON(pG->room_no, RSF_WALL_BROKEN);
             for (u32 i = 0; i < 29; i++) {
                 if (Key.trg & 0x20000000) {
                     is_skip = 1;
@@ -610,7 +623,7 @@ static void ballTask()
                 }
                 SceSleep(1);
             }
-            RSF_ON(pG->room_no, 1);
+            RSF_ON(pG->room_no, RSF_WALL_BROKEN);
             Flg_on(pG->door_flag, 98);
             pWork->help_num = 0;
             while (!CamCtrl.IsMotionEnd()) {
@@ -694,7 +707,7 @@ static void ashleyLeverTask()
             }
             break;
         }
-        if (RSF_CK(pG->room_no, 1) || (SubCharGetStatus() & 0x80) || (SubCharGetStatus() & 0x20000000) ||
+        if (RSF_CK(pG->room_no, RSF_WALL_BROKEN) || (SubCharGetStatus() & 0x80) || (SubCharGetStatus() & 0x20000000) ||
             (SubCharGetStatus() & 0x2000000)) {
             break;
         }
@@ -710,7 +723,7 @@ static void ashleyLeverTask()
 /* The player stands in front of the lever: he pulls it himself or sends Ashley. */
 static void leverEvent()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_WALL_BROKEN)) {
         SceMesSet(3, 0, 1, 100, mesBottom());
         SceExit();
     }
@@ -783,7 +796,7 @@ static void initBall()
     pWork->is_move = 0;
     pWork->ashley_task = NULL;
     pWork->core_kind = 0;
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_WALL_BROKEN)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)leverEvent, NULL, 1);
         SceAtSetEnable(0, false);
         pWork->hit_num = 0;

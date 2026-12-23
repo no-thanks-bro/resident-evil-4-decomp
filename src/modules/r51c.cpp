@@ -1,3 +1,4 @@
+/* Room 51c: three fights one after the other against the same man */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -20,6 +21,12 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What holds until the player leaves. */
+enum R51C_ROOM_FLAG {
+    RMF_FIGHT_END = 0,
+    RMF_CANCEL_FIGHT = 1,
+};
 
 struct R51C_WORK {
     cEmWrap em[10];                  /* 0x00 */
@@ -157,7 +164,7 @@ static void battleTask()
                     while (pWork->em[2].getPtr()->r_no[1] == 0x2F && pWork->em[2].getPtr()->r_no[3] == 0) {
                         SceSleep(1);
                     }
-                    RMF_ON(0);
+                    RMF_ON(RMF_FIGHT_END);
                     SPF_OFF(STOP_FLAG_09);
                     SceAtExecute(0x1D);
                     SPF_OFF(STOP_FLAG_00);
@@ -188,7 +195,7 @@ static void battleTask()
                     CamCtrl.clearAttachCamera();
                     ((cEm39*)pWork->em[2].getPtr())->setDie();
                     dead = true;
-                    SceSetEventCancel(true, (void*)battleEnd, NULL, 1, true);
+                    SceSetEventCancel(true, (void*)battleEnd, NULL, RMF_CANCEL_FIGHT, true);
                 }
                 if (!pWork->em[2].isActive()) {
                     SceSetEventCancel(false, NULL, NULL, -1, true);
@@ -214,7 +221,7 @@ static void battleEnd()
     cEmWrap em;
 
     SceEventEnd(0);
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_CANCEL_FIGHT)) {
         ((cEm39*)pWork->em[2].getPtr())->setDieCancel();
     }
     STA_OFF(STATUS_FLAG_46);
@@ -256,7 +263,7 @@ static void voiceTask()
     EM_LIST* em_list = pG->em_list;
 
     for (;;) {
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_FIGHT_END)) {
             SceExit();
         }
         int no = ExtraEmList[(u8)(Rnd() % 7)].list_no;
@@ -274,7 +281,7 @@ static void battleSeTask()
 
     pos.y = 10348.0f;
     SceSleep(1);
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_FIGHT_END)) {
         SceExit();
     }
     for (;;) {
@@ -300,7 +307,7 @@ static void battleSeTask()
         RoomSeCall(no + 0x28, &pos, 0, 0, NULL);
         u32 wait = (u32)(fRand0_1() * 60.0f) + 30;
         for (u32 i = 0; i < wait; i++) {
-            if (RMF_CK(0)) {
+            if (RMF_CK(RMF_FIGHT_END)) {
                 SceExit();
             }
             SceSleep(1);
@@ -314,7 +321,7 @@ static void farSeTask()
 
     pos.y = 10348.0f;
     SceSleep(1);
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_FIGHT_END)) {
         SceExit();
     }
     for (;;) {
@@ -324,7 +331,7 @@ static void farSeTask()
         u32 wait = (u32)(fRand0_1() * 60.0f) + 30;
         wait *= 3;
         for (u32 i = 0; i < wait; i++) {
-            if (RMF_CK(0)) {
+            if (RMF_CK(RMF_FIGHT_END)) {
                 SceExit();
             }
             SceSleep(1);

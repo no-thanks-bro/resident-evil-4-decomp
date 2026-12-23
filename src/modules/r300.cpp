@@ -1,3 +1,4 @@
+/* Room 300: the arrival on the island: a searchlight, and two mirrors that lead a laser beam to the door */
 #include "new.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -42,31 +43,31 @@
 #include "sub.h"
 #include "vu0math.h"
 
-/* The numbers of the flags that stay in the saved game */
-enum {
-    FLAG_START = 0,
-    FLAG_ITEM_CLEAR = 1,
-    FLAG_FOUND = 2,
-    FLAG_ASHLEY = 3,
-    FLAG_ROCK = 4,
-    FLAG_DOOR_OPEN = 5,
-    FLAG_LIGHT_BROKEN = 6,
-    FLAG_LASER = 7,
-    FLAG_JUMP = 8,
-    FLAG_EM_SET = 9,
-    FLAG_EM_COUNT = 10,              /* three bits: how many have come one after the other */
-    FLAG_BGM = 13
+/* What the game remembers of this room. */
+enum R300_SAVE_FLAG {
+    RSF_START = 0,
+    RSF_ITEM_CLEAR = 1,
+    RSF_FOUND = 2,
+    RSF_ASHLEY = 3,
+    RSF_ROCK = 4,
+    RSF_DOOR_OPEN = 5,
+    RSF_LIGHT_BROKEN = 6,
+    RSF_LASER = 7,
+    RSF_JUMP = 8,
+    RSF_EM_SET = 9,
+    RSF_EM_COUNT = 10,              /* three bits: how many have come one after the other */
+    RSF_BGM = 13
 };
 
-/* The numbers of the flags that hold until the player leaves */
-enum {
-    ROOM_DOOR_OPEN = 0,
-    ROOM_LASER1 = 1,                 /* the beam reaches the second mirror */
-    ROOM_LASER0 = 2,                 /* the beam reaches the first mirror */
-    ROOM_BGM = 3,
-    ROOM_HIDE = 4,
-    ROOM_LASER_EFFECT = 5,
-    ROOM_STREAM = 6
+/* What holds until the player leaves. */
+enum R300_ROOM_FLAG {
+    RMF_DOOR_OPEN = 0,
+    RMF_LASER1 = 1,                 /* the beam reaches the second mirror */
+    RMF_LASER0 = 2,                 /* the beam reaches the first mirror */
+    RMF_BGM = 3,
+    RMF_HIDE = 4,
+    RMF_LASER_EFFECT = 5,
+    RMF_STREAM = 6
 };
 
 #define NEXT_EM_NUM 8
@@ -149,19 +150,19 @@ static void bgmTask();
 static void setEmCount(int count)
 {
     if (count & 1) {
-        RSF_ON(pG->room_no, FLAG_EM_COUNT);
+        RSF_ON(pG->room_no, RSF_EM_COUNT);
     } else {
-        RSF_OFF(pG->room_no, FLAG_EM_COUNT);
+        RSF_OFF(pG->room_no, RSF_EM_COUNT);
     }
     if (count & 2) {
-        RSF_ON(pG->room_no, FLAG_EM_COUNT + 1);
+        RSF_ON(pG->room_no, RSF_EM_COUNT + 1);
     } else {
-        RSF_OFF(pG->room_no, FLAG_EM_COUNT + 1);
+        RSF_OFF(pG->room_no, RSF_EM_COUNT + 1);
     }
     if (count & 4) {
-        RSF_ON(pG->room_no, FLAG_EM_COUNT + 2);
+        RSF_ON(pG->room_no, RSF_EM_COUNT + 2);
     } else {
-        RSF_OFF(pG->room_no, FLAG_EM_COUNT + 2);
+        RSF_OFF(pG->room_no, RSF_EM_COUNT + 2);
     }
 }
 
@@ -169,13 +170,13 @@ static u32 getEmCount()
 {
     u32 count = 0;
 
-    if (RSF_CK(pG->room_no, FLAG_EM_COUNT)) {
+    if (RSF_CK(pG->room_no, RSF_EM_COUNT)) {
         count += 1;
     }
-    if (RSF_CK(pG->room_no, FLAG_EM_COUNT + 1)) {
+    if (RSF_CK(pG->room_no, RSF_EM_COUNT + 1)) {
         count += 2;
     }
-    if (RSF_CK(pG->room_no, FLAG_EM_COUNT + 2)) {
+    if (RSF_CK(pG->room_no, RSF_EM_COUNT + 2)) {
         count += 4;
     }
     return count;
@@ -217,7 +218,7 @@ void R300Init()
         pWork->ship->setNoSuspend(0);
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    if (!RSF_CK(pG->room_no, FLAG_LIGHT_BROKEN)) {
+    if (!RSF_CK(pG->room_no, RSF_LIGHT_BROKEN)) {
         EstSet(SmdGetObjPtr(0x37), 0xFFFFFFFF, NULL, NULL, 1, 6, 1, 2, NULL, NULL);
         pWork->light_hit =
             SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x37)->pos, &SmdGetObjPtr(0x37)->ang, 0);
@@ -225,7 +226,7 @@ void R300Init()
     } else {
         LightMgr.offKind(1);
     }
-    if (!RSF_CK(pG->room_no, FLAG_ROCK)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCK)) {
         Vec pos;
         Vec ang;
 
@@ -286,32 +287,32 @@ void R300Init()
         list.character = 1;
         EmSetEvent(&list);
     }
-    if (!RSF_CK(pG->room_no, FLAG_START)) {
-        RSF_ON(pG->room_no, FLAG_START);
+    if (!RSF_CK(pG->room_no, RSF_START)) {
+        RSF_ON(pG->room_no, RSF_START);
         SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else if (SYS_CK(SYSTEM_FLAG_0C)) {
-        if (!RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
+        if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
             SndRoomStrStart(1, 0, true);
         }
     }
-    if (!RSF_CK(pG->room_no, FLAG_ITEM_CLEAR)) {
-        RSF_ON(pG->room_no, FLAG_ITEM_CLEAR);
+    if (!RSF_CK(pG->room_no, RSF_ITEM_CLEAR)) {
+        RSF_ON(pG->room_no, RSF_ITEM_CLEAR);
         memset(pG->save_item, 0, sizeof(pG->save_item));
     }
-    if (!RSF_CK(pG->room_no, FLAG_ASHLEY)) {
+    if (!RSF_CK(pG->room_no, RSF_ASHLEY)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)ashleyTask, NULL, 1);
         pWork->se_wait = (u8)(Rnd() % 60);
     }
-    if (!RSF_CK(pG->room_no, FLAG_FOUND)) {
+    if (!RSF_CK(pG->room_no, RSF_FOUND)) {
         SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)emSetTask, NULL, 1);
     }
-    if (RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x42)->pos.y += 3000.0f;
         SceAtSetEnable(8, false);
         SmdGetObjPtr(0x3C)->ang.y = pWork->mirror_ang[0] = mirror0_ang[1];
         SmdGetObjPtr(0x3D)->ang.y = pWork->mirror_ang[1] = mirror1_ang[2];
-        RMF_ON(ROOM_LASER1);
+        RMF_ON(RMF_LASER1);
         pWork->count = 1;
         SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(6, false);
@@ -321,7 +322,7 @@ void R300Init()
         pWork->mirror_ang[1] = 0.85f;
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)mirror0Task, NULL, 1);
         SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)mirror1Task, NULL, 1);
-        if (RSF_CK(pG->room_no, FLAG_LASER)) {
+        if (RSF_CK(pG->room_no, RSF_LASER)) {
             SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)mirror0MesTask, NULL, 1);
             SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)mirror1MesTask, NULL, 1);
             SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)laserMesTask, NULL, 1);
@@ -329,16 +330,16 @@ void R300Init()
             SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)laserTask, NULL, 1);
         }
     }
-    if (RSF_CK(pG->room_no, FLAG_LASER)) {
+    if (RSF_CK(pG->room_no, RSF_LASER)) {
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
     }
     pWork->light_pos = light_start;
     setLight(SmdGetObjPtr(0x37), light_start, SmdGetObjPtr(0x36));
-    if (!RSF_CK(pG->room_no, FLAG_JUMP)) {
+    if (!RSF_CK(pG->room_no, RSF_JUMP)) {
         SceAtDataSet_exec(13, SCE_LEVEL_ANY, 0, (void*)jumpTask, NULL, 1);
         SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)jumpTask, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, FLAG_EM_SET)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)emSetTask2, NULL, 1);
     } else {
         cEmWrap em[2];
@@ -388,14 +389,14 @@ void R300Main()
 {
     if (SceCountEmAlive(0x10, 0x20) == 3 && pWork->rock && pG->pl_life > 0 && !pPL->dmg_info.isDamage()) {
         if (SQ_DIST_XZ(&pPL->pos, &pWork->rock->pos) < 6250000.0f) {
-            RSF_ON(pG->room_no, FLAG_ROCK);
+            RSF_ON(pG->room_no, RSF_ROCK);
             pWork->rock->em_flag |= 1;
         }
     }
-    if (!RSF_CK(pG->room_no, FLAG_LIGHT_BROKEN)) {
+    if (!RSF_CK(pG->room_no, RSF_LIGHT_BROKEN)) {
         if (pWork->light_hit->ckStatus() == 1) {
             pWork->light_hit->hp = 0;
-            RSF_ON(pG->room_no, FLAG_LIGHT_BROKEN);
+            RSF_ON(pG->room_no, RSF_LIGHT_BROKEN);
             EffectEspDelete(1, 2, NULL, NULL);
             EffectEspgenDelete(1, 2, NULL);
             EffectEfmDelete(1, 2, NULL);
@@ -404,7 +405,7 @@ void R300Main()
             SndCall(6, 8, &SmdGetObjPtr(0x37)->pos, 0, 0, NULL);
         }
         Vec pos;
-        if (!RSF_CK(pG->room_no, FLAG_FOUND)) {
+        if (!RSF_CK(pG->room_no, RSF_FOUND)) {
             pWork->light_ang[0] += light_speed0;
             pWork->light_ang[0] = LIMIT_ANGLE(pWork->light_ang[0]);
             float rate = SINF(pWork->light_ang[0]) * 0.5f + 0.5f;
@@ -437,7 +438,7 @@ void R300Main()
         PSVECAdd(&pWork->light_pos, &move, &pWork->light_pos);
         setLight(SmdGetObjPtr(0x37), pWork->light_pos, SmdGetObjPtr(0x36));
     }
-    if (!RSF_CK(pG->room_no, FLAG_ASHLEY)) {
+    if (!RSF_CK(pG->room_no, RSF_ASHLEY)) {
         if (Flg_ck(pG->loop_flag, 1)) {
             pWork->se_wait--;
             if (pWork->se_wait < 0) {
@@ -447,16 +448,16 @@ void R300Main()
         }
     }
     if (Flg_ck(pG->loop_flag, 2)) {
-        if (!RMF_CK(ROOM_HIDE)) {
-            RMF_ON(ROOM_HIDE);
+        if (!RMF_CK(RMF_HIDE)) {
+            RMF_ON(RMF_HIDE);
             SmdSetTrans(0x13, 0);
             SmdSetTrans(0x15, 0);
             SmdSetTrans(0x16, 0);
             SmdSetTrans(0x1A, 0);
         }
     } else {
-        if (RMF_CK(ROOM_HIDE)) {
-            RMF_OFF(ROOM_HIDE);
+        if (RMF_CK(RMF_HIDE)) {
+            RMF_OFF(RMF_HIDE);
             SmdSetTrans(0x13, 1);
             SmdSetTrans(0x15, 1);
             SmdSetTrans(0x16, 1);
@@ -480,8 +481,8 @@ void R300Main()
     mirror->be_flag |= BE_MOVE;
     ang = Muku2(mirror->ang.y, pWork->mirror_ang[1], 0.25f) + mirror->ang.y;
     mirror->ang.y = (ang - mirror->ang.y) * mirror_speed + mirror->ang.y;
-    RMF_OFF(ROOM_LASER0);
-    if (RSF_CK(pG->room_no, FLAG_LASER)) {
+    RMF_OFF(RMF_LASER0);
+    if (RSF_CK(pG->room_no, RSF_LASER)) {
         drawLaser(laser_pos[0], laser_pos[1], 0xFF, 0, 0, 0x80, 192000.0f, 0);
         float diff = fabsf(SmdGetObjPtr(0x3D)->ang.y - mirror1_ang[2]);
         Vec normal;
@@ -500,12 +501,12 @@ void R300Main()
         }
         PSVECAdd(&dir, &laser_pos[1], &pWork->laser_pos[0]);
         drawLaser(laser_pos[1], pWork->laser_pos[0], 0xFF, 0, 0, 0x80, 128000.0f, 1);
-        RMF_ON(ROOM_LASER0);
+        RMF_ON(RMF_LASER0);
         if (diff < MIRROR_LIMIT) {
-            if (!RMF_CK(ROOM_LASER1)) {
+            if (!RMF_CK(RMF_LASER1)) {
                 SndCall(6, 0x12, &SmdGetObjPtr(0x3C)->pos, 0, 0, NULL);
             }
-            RMF_ON(ROOM_LASER1);
+            RMF_ON(RMF_LASER1);
             diff = fabsf(SmdGetObjPtr(0x3C)->ang.y - mirror0_ang[1]);
             normal.y = 0.0f;
             normal.x = SINF(SmdGetObjPtr(0x3C)->ang.y);
@@ -528,29 +529,29 @@ void R300Main()
                     pWork->mirror_ang[1] = mirror1_ang[2];
                     pWork->count++;
                     if (pWork->count >= 25) {
-                        if (!RMF_CK(ROOM_DOOR_OPEN)) {
-                            RMF_ON(ROOM_DOOR_OPEN);
+                        if (!RMF_CK(RMF_DOOR_OPEN)) {
+                            RMF_ON(RMF_DOOR_OPEN);
                         }
                     }
                 } else {
                     pWork->count = 0;
                 }
             } else {
-                RMF_OFF(ROOM_DOOR_OPEN);
+                RMF_OFF(RMF_DOOR_OPEN);
             }
         } else {
-            RMF_OFF(ROOM_LASER1);
-            RMF_OFF(ROOM_DOOR_OPEN);
+            RMF_OFF(RMF_LASER1);
+            RMF_OFF(RMF_DOOR_OPEN);
         }
     }
-    if (RMF_CK(ROOM_LASER1)) {
-        if (!RMF_CK(ROOM_LASER_EFFECT)) {
-            RMF_ON(ROOM_LASER_EFFECT);
+    if (RMF_CK(RMF_LASER1)) {
+        if (!RMF_CK(RMF_LASER_EFFECT)) {
+            RMF_ON(RMF_LASER_EFFECT);
             EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 10, 1, 3, NULL, NULL);
         }
     } else {
-        if (RMF_CK(ROOM_LASER_EFFECT)) {
-            RMF_OFF(ROOM_LASER_EFFECT);
+        if (RMF_CK(RMF_LASER_EFFECT)) {
+            RMF_OFF(RMF_LASER_EFFECT);
             EffectEspDelete(1, 3, NULL, NULL);
             EffectEspgenDelete(1, 3, NULL);
             EffectEfmDelete(1, 3, NULL);
@@ -633,9 +634,9 @@ static void foundTask()
     SndRoomStrStop(3);
     SndBgmTblSet(0x300, 1);
     SndRoomStrStart(1, 0, true);
-    RMF_ON(ROOM_BGM);
+    RMF_ON(RMF_BGM);
     SceSleep(15);
-    RSF_ON(pG->room_no, FLAG_FOUND);
+    RSF_ON(pG->room_no, RSF_FOUND);
     SmdGetObjPtr(0)->type = 0;
     pPL->setPos(-19430.0f, -18000.0f, -7920.0f);
     pPL->setAng(0.0f, -3.04f, 0.0f);
@@ -689,7 +690,7 @@ static void emSetTask()
     setEm(2, -1, true, true, true);
     setEm(7, -1, true, true, true);
     setEm(11, -1, true, true, true);
-    if (!RSF_CK(pG->room_no, FLAG_LIGHT_BROKEN)) {
+    if (!RSF_CK(pG->room_no, RSF_LIGHT_BROKEN)) {
         SceExec(SCE_TASK_ANY, (void*)foundTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
@@ -710,7 +711,7 @@ static void moveAshley(cEm* em)
 
 static void endAshley()
 {
-    if (!RMF_CK(ROOM_STREAM)) {
+    if (!RMF_CK(RMF_STREAM)) {
         SndStrReq(pWork->stream, 8, 0, 0);
     }
     pWork->ashley_em.destroy();
@@ -719,7 +720,7 @@ static void endAshley()
     SndStop(pWork->door_se[1], 0);
     SmdGetObjPtr(0x42)->pos.y = pWork->door_y;
     SceAtSetEnable(8, true);
-    RSF_ON(pG->room_no, FLAG_ASHLEY);
+    RSF_ON(pG->room_no, RSF_ASHLEY);
     pPL->setNoSuspend(0);
     SPF_OFF(STOP_FLAG_03);
     CamCtrl.Comeback(0);
@@ -770,7 +771,7 @@ static void ashleyTask()
             SceSleep(1);
         }
     }
-    RMF_ON(ROOM_STREAM);
+    RMF_ON(RMF_STREAM);
     SceSetEventCancel(false, NULL, NULL, -1, true);
     endAshley();
 }
@@ -825,7 +826,7 @@ static void mirror0Task()
         CamCtrl.CutCall(13);
         SceSleep(1);
         pWork->count = 0;
-        RMF_OFF(ROOM_DOOR_OPEN);
+        RMF_OFF(RMF_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
             ActBtn.set((ACTION_TYPE)0x42, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
@@ -844,7 +845,7 @@ static void mirror0Task()
             if (pWork->count == 1) {
                 SndCall(6, 0x12, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);
             }
-            if (RMF_CK(ROOM_DOOR_OPEN)) {
+            if (RMF_CK(RMF_DOOR_OPEN)) {
                 SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             }
@@ -865,7 +866,7 @@ static void mirror0Task()
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = len;
-            if (RMF_CK(ROOM_LASER1)) {
+            if (RMF_CK(RMF_LASER1)) {
                 float ang = Vu0Atan2f(pWork->laser_pos[1].x - pWork->laser_pos[0].x, pWork->laser_pos[1].z - pWork->laser_pos[0].z);
                 ang += Muku2(ang, SmdGetObjPtr(0x3C)->ang.y, PI) * 0.3f;
                 PSMTXRotRad(mtx, 'y', ang);
@@ -882,7 +883,7 @@ static void mirror0Task()
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = len;
-            if (RMF_CK(ROOM_LASER1)) {
+            if (RMF_CK(RMF_LASER1)) {
                 float ang = Vu0Atan2f(pWork->laser_pos[1].x - pWork->laser_pos[0].x, pWork->laser_pos[1].z - pWork->laser_pos[0].z);
                 ang += Muku2(ang, SmdGetObjPtr(0x3C)->ang.y, PI) * 0.3f;
                 PSMTXRotRad(mtx, 'y', ang);
@@ -916,7 +917,7 @@ static void mirror1Task()
         CamCtrl.CutCall(12);
         SceSleep(1);
         pWork->count = 0;
-        RMF_OFF(ROOM_DOOR_OPEN);
+        RMF_OFF(RMF_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
             ActBtn.set((ACTION_TYPE)0x42, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
@@ -935,7 +936,7 @@ static void mirror1Task()
             if (pWork->count == 1) {
                 SndCall(6, 0x12, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);
             }
-            if (RMF_CK(ROOM_DOOR_OPEN)) {
+            if (RMF_CK(RMF_DOOR_OPEN)) {
                 SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             }
@@ -956,7 +957,7 @@ static void mirror1Task()
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = len;
-            if (RMF_CK(ROOM_LASER0)) {
+            if (RMF_CK(RMF_LASER0)) {
                 float ang = Vu0Atan2f(pWork->laser_pos[0].x - laser_pos[1].x, pWork->laser_pos[0].z - laser_pos[1].z);
                 ang += Muku2(ang, SmdGetObjPtr(0x3D)->ang.y, PI) * 0.3f;
                 PSMTXRotRad(mtx, 'y', ang);
@@ -973,7 +974,7 @@ static void mirror1Task()
             dir.x = 0.0f;
             dir.y = 0.0f;
             dir.z = len;
-            if (RMF_CK(ROOM_LASER0)) {
+            if (RMF_CK(RMF_LASER0)) {
                 float ang = Vu0Atan2f(pWork->laser_pos[0].x - laser_pos[1].x, pWork->laser_pos[0].z - laser_pos[1].z);
                 ang += Muku2(ang, SmdGetObjPtr(0x3D)->ang.y, PI) * 0.3f;
                 PSMTXRotRad(mtx, 'y', ang);
@@ -990,7 +991,7 @@ static void mirror1Task()
             CamCtrl.SetExtraCamera(&pWork->camera);
             SceSleep(1);
         }
-        if (RMF_CK(ROOM_LASER1)) {
+        if (RMF_CK(RMF_LASER1)) {
             pWork->mirror_ang[1] = mirror1_ang[2];
         }
     }
@@ -1007,7 +1008,7 @@ static void endDoor()
     EffectEfmDelete(1, 4, NULL);
     SmdGetObjPtr(0x42)->be_flag |= BE_MOVE;
     SmdGetObjPtr(0x42)->pos.y = -8825.0f;
-    RSF_ON(pG->room_no, FLAG_DOOR_OPEN);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     SCF_ON(SCENARIO_FLAG_49);
     SceAtSetEnable(8, false);
     SceAtSetEnable(6, false);
@@ -1017,7 +1018,7 @@ static void endDoor()
     SceAtSetEnable(12, false);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    RMF_OFF(ROOM_BGM);
+    RMF_OFF(RMF_BGM);
     if (SceCountEmAlive(0x10, 0x20) == 0) {
         setEm(0x45, -1, true, true, true);
         setEm(0x39, -1, true, true, true);
@@ -1031,7 +1032,7 @@ static void endDoor()
 /* The beam opens the door. */
 static void doorTask()
 {
-    if (RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SceExit();
     }
     SceEventStart(true);
@@ -1098,7 +1099,7 @@ static void laserTask()
 {
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
     SceEventStart(true);
-    RSF_ON(pG->room_no, FLAG_LASER);
+    RSF_ON(pG->room_no, RSF_LASER);
     SndCall(6, 0x11, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);
     SceSetEventCancel(true, (void*)endLaser, NULL, -1, true);
     CamCtrl.CutCall(15);
@@ -1157,13 +1158,13 @@ static void endJump()
 /* An enemy jumps down in front of the player. */
 static void jumpTask()
 {
-    if (RSF_CK(pG->room_no, FLAG_JUMP)) {
+    if (RSF_CK(pG->room_no, RSF_JUMP)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, FLAG_JUMP);
+    RSF_ON(pG->room_no, RSF_JUMP);
     SceAtSetEnable(13, false);
     SceAtSetEnable(14, false);
-    if (!RSF_CK(pG->room_no, FLAG_BGM)) {
+    if (!RSF_CK(pG->room_no, RSF_BGM)) {
         SndRoomStrStop(3);
         SndBgmTblSet(0x300, 1);
         SndRoomStrStart(1, 0, true);
@@ -1210,7 +1211,7 @@ static void emSetTask2()
 {
     setEm(3, -1, true, true, true);
     setEm(4, -1, true, true, true);
-    RSF_ON(pG->room_no, FLAG_EM_SET);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     SceExit();
 }
 
@@ -1277,9 +1278,9 @@ static void bgmTask()
 {
     int play = 0;
 
-    RSF_ON(pG->room_no, FLAG_BGM);
+    RSF_ON(pG->room_no, RSF_BGM);
     for (;;) {
-        if (SceCkFindPL(NULL) == 1 || RMF_CK(ROOM_BGM)) {
+        if (SceCkFindPL(NULL) == 1 || RMF_CK(RMF_BGM)) {
             if (play == 0) {
                 SndRoomStrStart(1, 0, true);
                 play = 1;

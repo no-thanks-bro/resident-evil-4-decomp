@@ -1,3 +1,4 @@
+/* Room 51e: two minutes to get out before the island blows up */
 #include "noname.h"
 #include "new.h"
 #include "fade_white.h"
@@ -41,6 +42,16 @@
 #include "scr_smd.h"
 #include "se_at.h"
 #include "st5.h"
+
+/* What the game remembers of this room. */
+enum R51E_SAVE_FLAG {
+    RSF_CANCEL_END = 10,
+};
+
+/* What holds until the player leaves. */
+enum R51E_ROOM_FLAG {
+    RMF_CANCEL_TIME_OUT = 1,
+};
 
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/r51e.cpp"
 
@@ -156,15 +167,15 @@ static void endTask()
     pWork->count_down.countEnd();
     SndRoomBgmStop(0, 3);
     EvtMgr.EvtReadExec("event/evd/r51es10.evd", 0, 0);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_CANCEL_END)) {
         STA_OFF(STATUS_FLAG_73);
         Sofdec.Initialize("movie/r332s41.sfd", 0x2000);
         SceSleep(1);
         if (Sofdec.isCancel()) {
-            RSF_ON(pG->room_no, 10);
+            RSF_ON(pG->room_no, RSF_CANCEL_END);
         }
     }
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_CANCEL_END)) {
         EvtMgr.EvtReadExec("event/evd/r51es20.evd", 0, 0);
     }
     STA_ON(STATUS_FLAG_73);
@@ -280,8 +291,8 @@ static void timeOutTask()
     EffectEfmDelete(1, 3, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 22, 1, 2, NULL, NULL);
     pWork->str_id = SndStrReq(1, 0x118, 0x80000003, 0, 0, 0.0f);
-    RMF_OFF(1);
-    SceSetEventCancel(true, (void*)timeOutEnd, NULL, 1, true);
+    RMF_OFF(RMF_CANCEL_TIME_OUT);
+    SceSetEventCancel(true, (void*)timeOutEnd, NULL, RMF_CANCEL_TIME_OUT, true);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
@@ -292,7 +303,7 @@ static void timeOutTask()
 
 static void timeOutEnd()
 {
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_CANCEL_TIME_OUT)) {
         EffectEspDelete(1, 2, NULL, NULL);
         EffectEspgenDelete(1, 2, NULL);
         EffectEfmDelete(1, 2, NULL);
@@ -718,7 +729,7 @@ static void Evt_R61ES10_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RSF_ON(pG->room_no, 10);
+        RSF_ON(pG->room_no, RSF_CANCEL_END);
         break;
     }
 }

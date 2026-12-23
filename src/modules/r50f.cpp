@@ -1,3 +1,4 @@
+/* Room 50f: the passage of r20c on the way back: a grating falls down, a gate opens with a key */
 #include "flag_rsf.h"
 #include "noname.h"
 #include "EtcModel.h"
@@ -28,6 +29,20 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R50F_SAVE_FLAG {
+    RSF_LID_OPEN = 0,                /* the lid over the keyhole */
+    RSF_AMBUSH_DONE = 3,
+    RSF_GATE_OPEN = 4,
+    RSF_ONE_BY_ONE = 6,              /* the game is easy: the enemies come one at a time */
+};
+
+/* What holds until the player leaves. */
+enum R50F_ROOM_FLAG {
+    RMF_GRATING_DOWN = 0,
+    RMF_TARGET_FRONT = 7,
+};
 
 enum { R50F_EM_MAX = 11, R50F_ACTIVE_MAX = 2, R50F_SAT_MAX = 1, R50F_DOOR_MAX = 1 };
 
@@ -137,7 +152,7 @@ void R50fInit()
         pWork->sat[0] = SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 1);
         pWork->eat[0] = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 1);
         gratingUp();
-        if (RSF_CK(pG->room_no, 3)) {
+        if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
             gratingDown(false);
             SceExec(SCE_TASK_ANY, (void*)enemyBack, NULL, 0, SCE_PRIORITY_2, NULL);
             SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -146,9 +161,9 @@ void R50fInit()
         }
         obj->matUpdate();
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
         SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)keyholeTask, NULL, 1);
-        if (RSF_CK(pG->room_no, 0)) {
+        if (RSF_CK(pG->room_no, RSF_LID_OPEN)) {
             SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             SceAtSetEnable(11, false);
@@ -157,12 +172,12 @@ void R50fInit()
     } else {
         SceAtSetEnable(13, false);
     }
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_LID_OPEN)) {
         turnLid(true);
     }
     pWork->door[0].init(0x15);
-    if (RSF_CK(pG->room_no, 3)) {
-        if (!RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
+        if (!RSF_CK(pG->room_no, RSF_GATE_OPEN)) {
             pWork->door[0].setClosed();
             SmdSetTrans(0x17, 0);
         } else {
@@ -243,10 +258,10 @@ static void gratingDown(int is_lock)
     cEmDoor* door0;
     cEmDoor* door1;
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_GRATING_DOWN)) {
         return;
     }
-    RMF_ON(0);
+    RMF_ON(RMF_GRATING_DOWN);
     cObj* grating = SmdGetObjPtr(6);
     getRoomEtcDoor(13, &door0, 1);
     getRoomEtcDoor(14, &door1, 1);
@@ -287,13 +302,13 @@ static void ambush()
 
     getRoomEtcDoor(13, &door0, 1);
     getRoomEtcDoor(14, &door1, 1);
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_AMBUSH_DONE);
     SceAtSetEnable(3, false);
     if (pG->rank < 4 || isEasy() == true) {
-        RSF_ON(pG->room_no, 6);
+        RSF_ON(pG->room_no, RSF_ONE_BY_ONE);
     }
     SceDestroyEm(0x10, 0x20);
     EmListSetAlive(0xD1, false);
@@ -371,7 +386,7 @@ static void ambush()
     CamCtrl.CutCall(9);
     pWork->active_num = 0;
     int num = R50F_ACTIVE_MAX;
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_ONE_BY_ONE)) {
         num = 1;
     }
     for (i = 0; i < num; i++) {
@@ -408,13 +423,13 @@ static void ambushEnd()
     pWork->em[2].setGoto(&pos210, 1);
     pWork->active_num = 0;
     int num = R50F_ACTIVE_MAX;
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_ONE_BY_ONE)) {
         num = 1;
     }
     for (int i = 0; i < num; i++) {
         sendEnemy(i);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_ONE_BY_ONE)) {
         SceExec(SCE_TASK_ANY, (void*)sendTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceEventEnd(0);
@@ -475,7 +490,7 @@ static void keyholeTask()
     SceEventStart(false);
     CamCtrl.CutCall(17);
     SceSleep(1);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_LID_OPEN)) {
         SCF_ON(SCENARIO_FLAG_C7);
         SceMesSet(4, 0, 1, 100, mesBottom());
         turnLid(false);
@@ -483,12 +498,12 @@ static void keyholeTask()
         SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceMesSet(5, 0, 1, 100, mesBottom());
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_LID_OPEN)) {
         if (ItemMgr.num(0x1B)) {
             SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
         }
     } else {
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_LID_OPEN);
     }
     SceEventEnd(0);
     SceExit();
@@ -506,7 +521,7 @@ static void keyTask()
     SmdSetTrans(0x17, 1);
     SndCall(6, 6, NULL, 0, 0, NULL);
     SceSleep(3);
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_GATE_OPEN);
     Flg_on(pG->door_flag, 132);
     SceAtSetEnable(12, false);
     SceAtSetEnable(2, true);
@@ -717,12 +732,12 @@ static void targetSet(int is_front)
         if (is_front == 1) {
             board->setAng(board->ang.x, board->ang.y, 0.0f);
             post->setAng(post->ang.x, post->ang.y, 0.0f);
-            RMF_ON(7);
+            RMF_ON(RMF_TARGET_FRONT);
             SceAtSetEnable(9, false);
         } else {
             board->setAng(board->ang.x, board->ang.y, PI);
             post->setAng(post->ang.x, post->ang.y, PI);
-            RMF_OFF(7);
+            RMF_OFF(RMF_TARGET_FRONT);
         }
     }
 }

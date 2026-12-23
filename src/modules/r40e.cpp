@@ -1,3 +1,4 @@
+/* Room 40e: with Ada: the lift, the fight with the boss and the way out */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -30,6 +31,19 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 
+/* What the game remembers of this room. */
+enum R40E_SAVE_FLAG {
+    RSF_ESCAPED = 0,
+    RSF_BOSS_SEEN = 1,
+    RSF_BOSS_DEAD = 2,
+    RSF_START_DONE = 3,
+};
+
+/* What holds until the player leaves. */
+enum R40E_ROOM_FLAG {
+    RMF_CAMERA_END = 0,              /* the camera has shown the lift */
+};
+
 struct R40E_WORK {
     cSceObj lift;                    /* 0x00 */
     TexRenderMng* rnd;               /* 0x140 */
@@ -57,9 +71,9 @@ void R40eInit()
 {
     pWork = (R40E_WORK*)mem_calloc(sizeof(R40E_WORK), NULL, 0, true, 13, 16);
     initLift();
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_DEAD)) {
         EmReadSearch((u8)GetEmIdFromList(0xDD), NULL, 0);
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_BOSS_SEEN)) {
             SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bossEvent, NULL, 1);
         } else {
             SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -74,11 +88,11 @@ void R40eInit()
     }
     EvtMgr.SetFunc("evt_r40es00_func", (u32)Evt_R40ES00_Func);
     EvtMgr.SetFunc("evt_r40es99_func", (u32)Evt_R40ES00_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_ESCAPED)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)escape, NULL, 1);
     }
     TexRenderInit(&pWork->rnd, 0, (RTX_REPTYPE)1);
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
@@ -108,7 +122,7 @@ static void startEventEnd()
 
 static void startEvent()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     pWork->str_id = SndStrReq(0, 0x33, 0x80000003, 0, 0, 0.0f);
     SceSetEventCancel(true, (void*)startEventEnd, NULL, -1, true);
     SceEventStart(false);
@@ -122,7 +136,7 @@ static void startEvent()
 /* What is seen while the lift goes: 0 = down, 1 = up, 2 = up after the fight. */
 static void liftCamera(u32 no)
 {
-    RMF_OFF(0);
+    RMF_OFF(RMF_CAMERA_END);
     switch (no) {
     case 0:
         CamCtrl.CutCall(4);
@@ -147,7 +161,7 @@ static void liftCamera(u32 no)
         }
         break;
     }
-    RMF_ON(0);
+    RMF_ON(RMF_CAMERA_END);
     SceExit();
 }
 
@@ -160,7 +174,7 @@ static void moveLift(u32 no)
     } else {
         SceEventStart(true);
     }
-    RMF_OFF(0);
+    RMF_OFF(RMF_CAMERA_END);
     switch (no) {
     case 0:
         pWork->lift.setReverse(false);
@@ -190,7 +204,7 @@ static void moveLift(u32 no)
     switch (no) {
     case 0:
     case 1:
-        while (pWork->lift.move() || !RMF_CK(0)) {
+        while (pWork->lift.move() || !RMF_CK(RMF_CAMERA_END)) {
             SceSleep(1);
         }
         break;
@@ -198,7 +212,7 @@ static void moveLift(u32 no)
         pWork->lift.move();
         SceSleep(1);
         pWork->lift.count = 90;
-        while (pWork->lift.move() || !RMF_CK(0)) {
+        while (pWork->lift.move() || !RMF_CK(RMF_CAMERA_END)) {
             SceSleep(1);
         }
         break;
@@ -246,7 +260,7 @@ static void bossEventEnd()
 
 static void bossEvent()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_BOSS_SEEN);
     while (SceCheckEventStart() != 1) {
         SceSleep(1);
     }
@@ -280,7 +294,7 @@ static void bossTask()
     SndRoomStrStop(3);
     SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(60);
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_BOSS_DEAD);
     moveLift(2);
     SceAtSetEnable(5, false);
     SceExit();
@@ -289,7 +303,7 @@ static void bossTask()
 /* The way out: only with all five of the samples. */
 static void escape()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_ESCAPED)) {
         SceExit();
     }
     SceEventStart(false);
@@ -307,7 +321,7 @@ static void escape()
         SceEventEnd(0);
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_ESCAPED);
     SceDestroyEm(GetEmIdFromList(0xDD), -1);
     SceSleep(1);
     SndRoomBgmStop(0, 0);

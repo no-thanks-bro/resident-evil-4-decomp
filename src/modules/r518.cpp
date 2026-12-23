@@ -1,3 +1,4 @@
+/* Room 518: the first room of a mission: levers that move two walls, a rope */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -37,6 +38,33 @@
 #include "se_at.h"
 #include "sscrn.h"
 #include "st5.h"
+
+/* What the game remembers of this room. */
+enum R518_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_EM_SET_0 = 1,                /* by the functions atEnemy0 to atEnemy4 */
+    RSF_EM_SET_1 = 2,
+    RSF_EM_SET_2 = 3,
+    RSF_BARREL_FALLEN = 4,
+    RSF_EM_SET = 5,                  /* setEnemy */
+    RSF_WALLS_SHUT = 6,
+    RSF_EM_SET_3 = 7,
+    RSF_EM_SET_4 = 8,
+    RSF_LEVER0_DOWN = 11,
+    RSF_LEVER1_DOWN = 12,
+    RSF_LEVER2_DOWN = 13,
+    RSF_SAVED = 14,
+    RSF_DOOR_OPEN = 15,
+};
+
+/* What holds until the player leaves. */
+enum R518_ROOM_FLAG {
+    RMF_CANCEL_BARREL = 0,
+    RMF_WALL0_SHUT = 1,
+    RMF_WALL1_SHUT = 2,
+    RMF_WALL1_CLOSED = 35,           /* closeWall1 and openWall1; nothing reads the two */
+    RMF_WALL1_OPEN = 36,
+};
 
 #define EM_NUM 10
 #define CRANE_EM_NUM 15
@@ -115,41 +143,41 @@ static void mesTask();
 void R518Init()
 {
     pWork = (R518_WORK*)mem_calloc(sizeof(R518_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         pWork->mission_start = new AdaMissionStart;
         pWork->mission_start->read();
     }
     DBG_ON(DEBUG_FLAG_2A);
     setPlace();
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SndBgmTblSet(0x518, 1);
         SndRoomBgmStart(0, 0);
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_BARREL_FALLEN)) {
         EmSetSub((EM_WRAP_NO)0, (EM_LIST_NO)40, 0, pWork->em);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_0)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)atEnemy0, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_1)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)atEnemy1, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_2)) {
         SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)atEnemy2, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_BARREL_FALLEN)) {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)atBarrel, NULL, 1);
         SeAtSetOnOff(3, 0);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_WALLS_SHUT)) {
         SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)atWall, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_3)) {
         SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)atEnemy3, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET_4)) {
         SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)atEnemy4, NULL, 1);
     }
     cEmWindow* window;
@@ -174,19 +202,19 @@ void R518Init()
     SmdGetObjPtr(OBJ_LEVER0)->be_flag |= BE_MOVE;
     SmdGetObjPtr(OBJ_LEVER1)->be_flag |= BE_MOVE;
     SmdGetObjPtr(OBJ_LEVER2)->be_flag |= BE_MOVE;
-    if (!RSF_CK(pG->room_no, 11)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER0_DOWN)) {
         SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)atLever0, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 3, NULL, NULL);
-    } else if (!RSF_CK(pG->room_no, 6)) {
+    } else if (!RSF_CK(pG->room_no, RSF_WALLS_SHUT)) {
         SmdGetObjPtr(OBJ_LEVER0)->parts->ang.z = LEVER_DOWN;
         EstSet(NULL, -1, NULL, NULL, 1, 8, 1, 3, NULL, NULL);
         openWall0(true);
     }
-    if (!RSF_CK(pG->room_no, 12)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER1_DOWN)) {
         SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)atLever1, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 4, NULL, NULL);
-    if (!RSF_CK(pG->room_no, 13)) {
+    if (!RSF_CK(pG->room_no, RSF_LEVER2_DOWN)) {
         SceAtDataSet_exec(29, SCE_LEVEL_ANY, 0, (void*)atLever2, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 5, NULL, NULL);
@@ -196,7 +224,7 @@ void R518Init()
     EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 5, NULL, NULL);
     openWall1(true);
     SceAtDataSet_exec(30, SCE_LEVEL_ANY, 0, (void*)ropeTask, NULL, 1);
-    if (!RSF_CK(pG->room_no, 15)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         EstSet(NULL, -1, NULL, NULL, 1, 19, 1, 6, NULL, NULL);
     } else {
         setOpenedDoor();
@@ -220,12 +248,12 @@ void R518Init()
             barrel->atari_info.flag &= ~0x200;
         }
     }
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER0_DOWN)) {
         showObj();
         SceAtSetEnable(49, false);
     }
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)mesTask, NULL, 1);
-    if (pG->room_no_old != 0x519 && RSF_CK(pG->room_no, 14) && SYS_CK(SYSTEM_FLAG_0C)) {
+    if (pG->room_no_old != 0x519 && RSF_CK(pG->room_no, RSF_SAVED) && SYS_CK(SYSTEM_FLAG_0C)) {
         setPosAng(pPL, 82984.0f, 10468.0f, 5357.0f, -2.28f);
         showObj();
         EstSet(NULL, -1, NULL, NULL, 1, 22, 1, 2, NULL, NULL);
@@ -292,7 +320,7 @@ static void setPlace()
     SceAtSetEnable(13, false);
     SceAtSetEnable(14, false);
     SceAtSetEnable(19, false);
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_WALLS_SHUT)) {
         SceAtSetEnable(10, false);
         SceAtSetEnable(39, false);
     }
@@ -423,7 +451,7 @@ static void lever2Task()
 
 static void atLever0()
 {
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_LEVER0_DOWN);
     SceEventStart(true);
     CamCtrl.CutCall(18);
     moveLever(SmdGetObjPtr(OBJ_LEVER0), LEVER_UP, LEVER_DOWN);
@@ -442,7 +470,7 @@ static void atLever0()
 /* The second wall needs both levers. */
 static void atLever1()
 {
-    RSF_ON(pG->room_no, 12);
+    RSF_ON(pG->room_no, RSF_LEVER1_DOWN);
     SceEventStart(true);
     CamCtrl.CutCall(19);
     moveLever(SmdGetObjPtr(OBJ_LEVER1), LEVER_UP, LEVER_DOWN);
@@ -452,7 +480,7 @@ static void atLever1()
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 4, NULL, NULL);
     SndCall(6, 20, NULL, 0, 0, NULL);
     SceSleep(15);
-    if (RSF_CK(pG->room_no, 13)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER2_DOWN)) {
         openWall1(false);
     }
     CamCtrl.Comeback(0);
@@ -462,7 +490,7 @@ static void atLever1()
 
 static void atLever2()
 {
-    RSF_ON(pG->room_no, 13);
+    RSF_ON(pG->room_no, RSF_LEVER2_DOWN);
     SceEventStart(true);
     CamCtrl.CutCall(20);
     moveLever(SmdGetObjPtr(OBJ_LEVER2), LEVER_UP, LEVER_DOWN);
@@ -472,7 +500,7 @@ static void atLever2()
     EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 5, NULL, NULL);
     SndCall(6, 20, NULL, 0, 0, NULL);
     SceSleep(15);
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_LEVER1_DOWN)) {
         openWall1(false);
     }
     CamCtrl.Comeback(0);
@@ -528,14 +556,14 @@ static void closeWall0()
     SceAtSetEnable(31, true);
     pPL->setNoSuspend(false);
     CamCtrl.Comeback(0);
-    RMF_ON(1);
+    RMF_ON(RMF_WALL0_SHUT);
 }
 
 static void openWall1(int now)
 {
     cObj* wall;
 
-    RMF_ON(36);
+    RMF_ON(RMF_WALL1_OPEN);
     Flg_on(pG->door_flag, 152);
     wall = SmdGetObjPtr(OBJ_WALL1);
     wall->be_flag |= BE_MOVE;
@@ -562,7 +590,7 @@ static void closeWall1()
 {
     cObj* wall;
 
-    RMF_ON(35);
+    RMF_ON(RMF_WALL1_CLOSED);
     Flg_off(pG->door_flag, 152);
     CamCtrl.CutCall(31);
     EstSet(NULL, -1, NULL, NULL, 1, 26, 1, 7, NULL, NULL);
@@ -592,7 +620,7 @@ static void closeWall1()
     SceAtSetEnable(32, true);
     SceAtSetEnable(49, true);
     CamCtrl.Comeback(0);
-    RMF_ON(2);
+    RMF_ON(RMF_WALL1_SHUT);
 }
 
 /* The way out of the room. */
@@ -602,7 +630,7 @@ static void openDoor()
     float end;
 
     Flg_on(pG->door_flag, 149);
-    RSF_ON(pG->room_no, 15);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     EffectEspDelete(1, 6, NULL, NULL);
     EffectEspgenDelete(1, 6, NULL);
     EffectEfmDelete(1, 6, NULL);
@@ -628,7 +656,7 @@ static void openDoor()
     CamCtrl.Comeback(0);
     showObj();
     SceEventEnd(0);
-    RSF_ON(pG->room_no, 14);
+    RSF_ON(pG->room_no, RSF_SAVED);
     GameSave.save(pSaveData, -1);
 }
 
@@ -646,7 +674,7 @@ static void startTask()
     SeAtSetOnOff(0, 0);
     SeAtSetOnOff(1, 0);
     SceSleep(1);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SceEventStart(false);
     pWork->mission_start->init((CHAPTER_NO)24);
     while (pWork->mission_start->move()) {
@@ -693,7 +721,7 @@ static void enemy0End()
 
 static void atEnemy0()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EM_SET_0);
     EmSetSub((EM_WRAP_NO)1, (EM_LIST_NO)41, 0, pWork->em);
     cEm10* em = (cEm10*)pWork->em[1].getPtr();
     if (em) {
@@ -718,7 +746,7 @@ static void atEnemy0()
 /* The more enemies are left, the fewer new ones come. */
 static void atEnemy1()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_EM_SET_1);
     EmFarDelete(3, (EM_WRAP_NO)EM_NUM, 1, pWork->em);
     switch (SceCountEmAlive(0x10, 0x20)) {
     case 0:
@@ -748,7 +776,7 @@ static void atEnemy1()
 
 static void atEnemy2()
 {
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_EM_SET_2);
     EmFarDelete(5, (EM_WRAP_NO)EM_NUM, 1, pWork->em);
     switch (SceCountEmAlive(0x10, 0x20)) {
     case 0:
@@ -800,7 +828,7 @@ static void barrelEnd()
 /* An enemy lets a barrel fall into the way. */
 static void atBarrel()
 {
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_BARREL_FALLEN);
     SceDestroyEm(0x10, 0x20);
     pWork->show_em[0].setEm(131, -1, true, true, true);
     pWork->show_em[0].setNoSuspend(true);
@@ -811,7 +839,7 @@ static void atBarrel()
     }
     SceEventStart(false);
     EstSet(NULL, -1, NULL, NULL, 1, 21, 1, 2, NULL, NULL);
-    SceSetEventCancel(true, (void*)barrelEnd, NULL, 0, true);
+    SceSetEventCancel(true, (void*)barrelEnd, NULL, RMF_CANCEL_BARREL, true);
     SceExec(SCE_TASK_ANY, (void*)barrelFall, NULL, 0, SCE_PRIORITY_2, NULL);
     CamCtrl.CutCall(40);
     while (!CamCtrl.IsMotionEnd()) {
@@ -823,7 +851,7 @@ static void atBarrel()
 
 static void setEnemy()
 {
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     setEm(64, -1, true, true, true);
     SceSleep(1);
     setEm(65, -1, true, true, true);
@@ -838,7 +866,7 @@ static void wallEnd()
 {
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    if (!RMF_CK(1)) {
+    if (!RMF_CK(RMF_WALL0_SHUT)) {
         SmdGetObjPtr(OBJ_WALL0)->pos.y = 8124.0f;
         SceAtSetEnable(31, true);
         if (pWork->wall0_se) {
@@ -847,9 +875,9 @@ static void wallEnd()
         if (pWork->wall0_end_se) {
             SndStop(pWork->wall0_end_se, 0);
         }
-        RMF_ON(1);
+        RMF_ON(RMF_WALL0_SHUT);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_WALLS_SHUT)) {
         EffectEspDelete(1, 2, NULL, NULL);
         EffectEspgenDelete(1, 2, NULL);
         EffectEfmDelete(1, 2, NULL);
@@ -859,9 +887,9 @@ static void wallEnd()
         setEm(51, -1, true, true, true);
         setEm(54, -1, true, true, true);
         setEm(58, -1, true, true, true);
-        RSF_ON(pG->room_no, 6);
+        RSF_ON(pG->room_no, RSF_WALLS_SHUT);
     }
-    if (!RMF_CK(2)) {
+    if (!RMF_CK(RMF_WALL1_SHUT)) {
         SmdGetObjPtr(OBJ_WALL1)->pos.y = 8184.0f;
         SceAtSetEnable(32, true);
         SceAtSetEnable(49, true);
@@ -881,7 +909,7 @@ static void wallEnd()
         if (pWork->wall1_end_se) {
             SndStop(pWork->wall1_end_se, 0);
         }
-        RMF_ON(2);
+        RMF_ON(RMF_WALL1_SHUT);
     }
     EffectEspDelete(1, 7, NULL, NULL);
     EffectEspgenDelete(1, 7, NULL);
@@ -907,7 +935,7 @@ static void atWall()
     setEm(51, -1, true, true, true);
     setEm(54, -1, true, true, true);
     setEm(58, -1, true, true, true);
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_WALLS_SHUT);
     closeWall1();
     SceSetEventCancel(false, NULL, NULL, -1, true);
     SceEventEnd(0);
@@ -929,7 +957,7 @@ static void atEnemy3()
     while (!SceCheckEventStart()) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_EM_SET_3);
     pWork->show_em[3].setEm(133, -1, true, true, true);
     pWork->show_em[3].setNoSuspend(true);
     pWork->show_em[3].setFindPL();
@@ -955,7 +983,7 @@ static void enemy4End()
 
 static void atEnemy4()
 {
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_EM_SET_4);
     pWork->show_em[2].setEm(132, -1, true, true, true);
     pWork->show_em[2].setNoSuspend(true);
     pWork->show_em[2].setFindPL();
@@ -1036,12 +1064,12 @@ static void barrelFall()
         ScaleMatrix(barrel->mat, barrel->sca);
         barrel->partsMatCalc();
         barrel->partsWorldCalc();
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_CANCEL_BARREL)) {
             break;
         }
         SceSleep(1);
     }
-    if (!RMF_CK(0)) {
+    if (!RMF_CK(RMF_CANCEL_BARREL)) {
         SndCall(6, 0, &barrel->pos, 0, 0, NULL);
     }
     barrel->be_flag &= ~BE_TRANS;

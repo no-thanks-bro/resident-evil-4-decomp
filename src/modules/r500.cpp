@@ -1,3 +1,4 @@
+/* Room 500: the village with Ada: the fight until the bell rings */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -37,6 +38,23 @@
 #include "sscrn.h"
 #include "st5.h"
 #include "sub.h"
+
+/* What the game remembers of this room. */
+enum R500_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_BELL_RUNG = 1,
+    RSF_BROKEN_IN = 2,               /* nothing sets it: the door with the cupboard in front of it */
+    RSF_CANCEL_START = 3,
+    RSF_GROUP_A_GONE = 5,
+    RSF_GROUP_E_GONE = 6,
+};
+
+/* What holds until the player leaves. */
+enum R500_ROOM_FLAG {
+    RMF_RESET_ON = 8,                /* those who lost the player go and come again */
+    RMF_TIME_RUNS = 9,
+    RMF_OBJ_HIDDEN = 10,             /* object 30, from two of the cameras */
+};
 
 #define EM_NUM 68
 #define AREA_NUM 7
@@ -155,7 +173,7 @@ void R500Init()
     }
     if (getRoomEtcRack(15, &rack, 1)) {
         rack->setRange(2000.0f, 2000.0f, 0.0f, 2600.0f);
-        if (!RSF_CK(pG->room_no, 2)) {
+        if (!RSF_CK(pG->room_no, RSF_BROKEN_IN)) {
             rack->em_flag |= 0x80000000;
         }
     }
@@ -165,7 +183,7 @@ void R500Init()
         rack->pos.z = 8925.0f;
         rack->setRange(2000.0f, 800.0f, 0.0f, 4400.0f);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_BELL_RUNG)) {
         if (getRoomEtcLadder(5, &pWork->ladder[0], 1)) {
             pWork->ladder[0]->setOff();
         }
@@ -176,7 +194,7 @@ void R500Init()
             pWork->ladder[2]->setOff();
         }
     }
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SndBgmTblSet(0x500, 1);
         SndRoomBgmStart(0, 0);
         startFireSe();
@@ -185,7 +203,7 @@ void R500Init()
         EvtMgr.SetFunc("evt_r600s10_func", (u32)Evt_R600S10_Func);
         SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_BELL_RUNG)) {
         SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtDataSet_exec(31, SCE_LEVEL_ANY, 0, (void*)atBreakIn, NULL, 1);
         SceAtDataSet_exec(33, SCE_LEVEL_ANY, 0, (void*)atLadder, NULL, 1);
@@ -236,20 +254,20 @@ void R500Main()
     int cam_no = CamCtrl.CurrentCameraNo();
 
     if (cam_no == 24 || cam_no == 26) {
-        if (!RMF_CK(10)) {
-            RMF_ON(10);
+        if (!RMF_CK(RMF_OBJ_HIDDEN)) {
+            RMF_ON(RMF_OBJ_HIDDEN);
             SmdSetTrans(30, 0);
         }
-    } else if (RMF_CK(10)) {
-        RMF_OFF(10);
+    } else if (RMF_CK(RMF_OBJ_HIDDEN)) {
+        RMF_OFF(RMF_OBJ_HIDDEN);
         SmdSetTrans(30, 1);
     }
-    if (RMF_CK(9)) {
+    if (RMF_CK(RMF_TIME_RUNS)) {
         if (pWork->time < 10800) {
             pWork->time++;
         }
     }
-    if (RMF_CK(8)) {
+    if (RMF_CK(RMF_RESET_ON)) {
         pWork->reset_count++;
         if (pWork->reset_count > 300) {
             pWork->reset_count = 1;
@@ -329,7 +347,7 @@ static void startTask()
     SceEventEnd(0);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r500s10.evd", 0, 0);
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_CANCEL_START)) {
         EvtMgr.EvtReadExec("event/evd/r500s03.evd", 0, 0);
     }
     SceEventEnd(0);
@@ -340,8 +358,8 @@ static void startTask()
     ((cEm10*)GetEmPtrFromList(22))->setFindPL();
     ((cEm10*)GetEmPtrFromList(23))->setFindPL();
     SceExec(SCE_TASK_ANY, (void*)startSeTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    RSF_ON(pG->room_no, 0);
-    RMF_ON(8);
+    RSF_ON(pG->room_no, RSF_START_DONE);
+    RMF_ON(RMF_RESET_ON);
     SceSleep(1);
     FadeOut(1, 0);
     SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)1);
@@ -353,7 +371,7 @@ static void startTask()
     }
     startFireSe();
     SndRoomStrStart(1, 0, true);
-    RMF_ON(9);
+    RMF_ON(RMF_TIME_RUNS);
     SceExit();
 }
 
@@ -378,7 +396,7 @@ static void doorTask()
     if (!getRoomEtcDoor(3, &door1, 1)) {
         SceExit();
     }
-    while (!RSF_CK(pG->room_no, 1) && !RSF_CK(pG->room_no, 2)) {
+    while (!RSF_CK(pG->room_no, RSF_BELL_RUNG) && !RSF_CK(pG->room_no, RSF_BROKEN_IN)) {
         door0->setOpenLock(0);
         door1->setOpenLock(0);
         SceSleep(1);
@@ -398,10 +416,10 @@ static void atBell()
     cEmRack* rack;
     cEmWindow* window;
 
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_BELL_RUNG)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_BELL_RUNG);
     SceAtSetEnable(44, false);
     SceAtSetEnable(45, false);
     SceAtSetEnable(46, false);
@@ -413,7 +431,7 @@ static void atBell()
     SceAtSetEnable(70, false);
     SceAtSetEnable(138, false);
     pWork->em_min = 1;
-    RMF_OFF(8);
+    RMF_OFF(RMF_RESET_ON);
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
     if (getRoomEtcRack(15, &rack, 1)) {
@@ -472,7 +490,7 @@ static void atBell()
     SceAtSetEnable(AT_GROUP_D, true);
     initAreaBell();
     SceExec(SCE_TASK_ANY, (void*)itemEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    RMF_ON(8);
+    RMF_ON(RMF_RESET_ON);
     SceExit();
 }
 
@@ -519,7 +537,7 @@ static void atReadyA()
     SceAtSetEnable(67, true);
     SceAtSetEnable(56, false);
     SceAtSetEnable(57, false);
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_GROUP_E_GONE)) {
         SceAtSetEnable(AT_GROUP_E, true);
     }
     SceExit();
@@ -540,7 +558,7 @@ static void atReadyE()
     SceAtSetEnable(67, false);
     SceAtSetEnable(56, true);
     SceAtSetEnable(57, true);
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_GROUP_A_GONE)) {
         SceAtSetEnable(AT_GROUP_A, true);
     }
     SceExit();
@@ -554,7 +572,7 @@ static void atGoA()
     SceAtSetEnable(52, false);
     SceAtSetEnable(58, false);
     SceAtSetEnable(67, false);
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_GROUP_A_GONE);
     SceExit();
 }
 
@@ -573,7 +591,7 @@ static void atGoE()
     setGroup(AT_GROUP_E);
     SceAtSetEnable(56, false);
     SceAtSetEnable(57, false);
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_GROUP_E_GONE);
     SceExit();
 }
 
@@ -776,7 +794,7 @@ static int addEm(int list_no, int no, u32* num, u32 num_max, u32 alive_max)
     em->list_no = list_no;
     pWork->em[no].setPtr(em, true);
     if (num) {
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_BELL_RUNG)) {
             pWork->come_num++;
         }
         (*num)++;
@@ -1087,7 +1105,7 @@ static void voiceTask()
     wait = (u8)(Rnd() % 100);
     SceSleep(wait + 10);
     for (;;) {
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_BELL_RUNG)) {
             rnd = (u8)(Rnd() % 3);
             wait = (u8)(Rnd() % 10) + 5;
             if (rnd == 1 && getVoicePos(&pos) == 1) {
@@ -1102,7 +1120,7 @@ static void voiceTask()
             }
             SceSleep((u8)(Rnd() % 10) + 5);
         }
-        if (RSF_CK(pG->room_no, 1)) {
+        if (RSF_CK(pG->room_no, RSF_BELL_RUNG)) {
             rnd = (u8)(Rnd() % 3);
             u32 time = (u8)(Rnd() % 10) + 5;
             if (rnd == 1 && !called && getVoicePos(&pos) == 1) {
@@ -1241,7 +1259,7 @@ static void Evt_R600S10_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RSF_ON(pG->room_no, 3);
+        RSF_ON(pG->room_no, RSF_CANCEL_START);
         break;
     }
 }

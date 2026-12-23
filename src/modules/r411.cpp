@@ -1,3 +1,4 @@
+/* Room 411: with Ada: the door that opens when the first of the enemies is dead */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
@@ -15,6 +16,14 @@
 #include "sce_sys.h"
 #include "st4.h"
 
+/* What the game remembers of this room. */
+enum R411_SAVE_FLAG {
+    RSF_EM_SEEN = 0,
+    RSF_TWO_EM_SET = 1,
+    RSF_LAST_EM_SET = 2,
+    RSF_DOOR_OPEN = 3,               /* nothing sets it; waitEnemies switches it off where the door opens */
+};
+
 struct R411_WORK {
     u8 field_0x00[0x4]; /* 0x00: not used */
 };
@@ -31,16 +40,16 @@ static void setLastEnemies();
 void R411Init()
 {
     pWork = (R411_WORK*)mem_calloc(sizeof(R411_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SEEN)) {
         lockDoor();
         SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)enemyEvent, NULL, 1);
-    } else if (!RSF_CK(pG->room_no, 3)) {
+    } else if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         lockDoor();
         SceExec(SCE_TASK_ANY, (void*)waitEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(0xF, false);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_TWO_EM_SET)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)setTwoEnemies, NULL, 1);
     }
     EmReadSearch(GetEmIdFromList(0xE1) & 0xFF, NULL, 0);
@@ -71,7 +80,7 @@ static void waitEnemies()
 
     cEmWrap next;
     next.setEm(0xCD, -1, true, true, true);
-    RSF_OFF(pG->room_no, 3);
+    RSF_OFF(pG->room_no, RSF_DOOR_OPEN);
     Flg_on(pG->door_flag, 126);
     SceAtSetEnable(0xF, false);
 
@@ -121,7 +130,7 @@ static void endEnemyEvent()
 static void enemyEvent()
 {
     SceUpCut(0, -1, 0, (UP_CUT_ATTR)0);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EM_SEEN);
 
     cEmWrap em0;
     cEmWrap em1;
@@ -164,7 +173,7 @@ static void enemyEvent()
 
 static void setTwoEnemies()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_TWO_EM_SET);
     u32 num = SceCountEmAlive(GetEmIdFromList(0xE1), -1);
     if (num < 8) {
         cEmWrap em0;
@@ -180,7 +189,7 @@ static void setTwoEnemies()
 /* Two more come when fewer than ten are left. */
 static void setLastEnemies()
 {
-    while (!RSF_CK(pG->room_no, 0)) {
+    while (!RSF_CK(pG->room_no, RSF_EM_SEEN)) {
         SceSleep(1);
     }
     SceSleep(15);
@@ -189,7 +198,7 @@ static void setLastEnemies()
     while ((num = SceCountEmAlive(id, -1)) >= 10) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_LAST_EM_SET);
     setEm(0xD9, -1, false, true, true);
     setEm(0xDA, -1, false, true, true);
     SceExit();

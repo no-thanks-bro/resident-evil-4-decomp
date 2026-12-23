@@ -1,3 +1,4 @@
+/* Room 40c: a box with a lock */
 #include "new.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -11,6 +12,11 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 
+/* What the game remembers of this room. */
+enum R40C_SAVE_FLAG {
+    RSF_BOX_OPEN = 1,
+};
+
 struct R40C_WORK {
 };
 
@@ -22,7 +28,7 @@ static void openBox(int no);
 void R40cInit()
 {
     pWork = (R40C_WORK*)mem_calloc(sizeof(R40C_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(1, 0x80, 1, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
+    SceSetItemEvent(1, 0x80, RSF_BOX_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
 }
 
 void R40cMain()

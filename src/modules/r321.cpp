@@ -1,3 +1,4 @@
+/* Room 321: an event, and what it leaves behind */
 #include "new.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -17,6 +18,11 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 
+/* What the game remembers of this room. */
+enum R321_SAVE_FLAG {
+    RSF_EVENT_DONE = 0,
+};
+
 struct R321_WORK {
     u32 dummy;
 };
@@ -31,7 +37,7 @@ void R321Init()
 {
     DBG_ON(DEBUG_FLAG_2A);
     pWork = (R321_WORK*)mem_calloc(sizeof(R321_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventS00, NULL, 1);
         EvtMgr.EvtReadMram("event/evd/r321s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
     } else {
@@ -47,7 +53,7 @@ void R321Main()
 
 static void eventS00()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_DONE);
     SCF_ON(SCENARIO_FLAG_40);
     EvtMgr.EvtReadExec("event/evd/r321s00.evd", 0, 0);
     EvtMgr.EvtPosSet(70385.5f, 13687.6f, -53508.5f, -2.25515f);

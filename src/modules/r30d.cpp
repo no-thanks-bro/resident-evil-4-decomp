@@ -1,3 +1,4 @@
+/* Room 30d: the two cranks that Leon and Ashley turn together, and the heavy door */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "act_btn.h"
@@ -21,6 +22,22 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R30D_SAVE_FLAG {
+    RSF_BOX0_OPEN = 0,
+    RSF_BOX1_OPEN = 1,
+    RSF_DOOR_LIFTED = 3,             /* a little: enough for Ashley */
+    RSF_DOOR_OPEN = 4,
+    RSF_BOX2_OPEN = 5,
+};
+
+/* What holds until the player leaves. */
+enum R30D_ROOM_FLAG {
+    RMF_ASHLEY_THROUGH = 1,          /* she has crept under the door */
+    RMF_DOOR_LOOKED = 2,             /* the first time the player only looks at it */
+    RMF_LAMPS_ON = 3,                /* all lamps are on: both must turn now */
+};
 
 #define CRANK_NUM 2
 #define CRANK_LAMP_NUM 4
@@ -109,7 +126,7 @@ void R30dInit()
     for (int i = 0; i < 2; i++) {
         pWork->switch_time[i] = 0;
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_LIFTED)) {
         SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)liftDoor, NULL, 1);
     } else {
         cEmBarred* door2;
@@ -118,7 +135,7 @@ void R30dInit()
             door2->setPos(door2->pos.x, 800.0f, door2->pos.z);
         }
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)ashleyTask, NULL, 1);
     } else {
         cEmBarred* door2;
@@ -146,9 +163,9 @@ void R30dInit()
             MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 41), NULL, 0, 1, 0);
         }
     }
-    SceSetItemEvent(4, 0x80, 0, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, false);
-    SceSetItemEvent(5, 0x81, 1, 4, (void*)openBox, (void*)setBoxOpen, (void*)0x81, false);
-    SceSetItemEvent(27, 0x87, 5, 9, (void*)openBox, (void*)setBoxOpen, (void*)0x87, false);
+    SceSetItemEvent(4, 0x80, RSF_BOX0_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, false);
+    SceSetItemEvent(5, 0x81, RSF_BOX1_OPEN, 4, (void*)openBox, (void*)setBoxOpen, (void*)0x81, false);
+    SceSetItemEvent(27, 0x87, RSF_BOX2_OPEN, 9, (void*)openBox, (void*)setBoxOpen, (void*)0x87, false);
     if (pG->room_no_old == 0x30F) {
         pWork->em[0].setEm(0x5E, -1, false, true, true);
         pWork->em[0].setAng(0.0f, pWork->em[0].getAngY() + PI, 0.0f);
@@ -220,10 +237,10 @@ static void openBox(int no)
 /* The heavy door goes up a little: enough for Ashley. */
 static void liftDoor()
 {
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_LIFTED)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_DOOR_LIFTED);
     SceAtSetEnable(20, false);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)endLiftDoor, NULL, -1, true);
@@ -265,13 +282,13 @@ static void endLiftDoor()
 /* Ashley creeps under the door and opens it from the other side. */
 static void ashleyTask()
 {
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_LIFTED)) {
         SceUpCut(9, -1, -1, (UP_CUT_ATTR)0);
         SceExit();
     }
-    if (!RMF_CK(2)) {
+    if (!RMF_CK(RMF_DOOR_LOOKED)) {
         SceUpCut(10, -1, -1, (UP_CUT_ATTR)0);
-        RMF_ON(2);
+        RMF_ON(RMF_DOOR_LOOKED);
         SCE_AT_DATA* at = SceAtPtr(24);
         if (at) {
             at->act_type = 0x33;
@@ -283,7 +300,7 @@ static void ashleyTask()
         SceExit();
     }
     SceAtSetEnable(24, false);
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     Flg_on(pG->door_flag, 99);
     pSUB->dmg_info.set(0, 0x80);
     SubCharMoveTo(2670.0f, 0.0f, 15200.0f, 0.0f, 0);
@@ -291,7 +308,7 @@ static void ashleyTask()
         SceSleep(1);
     }
     SetSubAux(crawlMove, NULL);
-    while (!RMF_CK(1)) {
+    while (!RMF_CK(RMF_ASHLEY_THROUGH)) {
         SceSleep(1);
     }
     SubCharMoveTo(3944.0f, 0.0f, 17837.0f, 193.0f, 0);
@@ -458,7 +475,7 @@ static void crankTask()
                     EffectEspgenDelete(1, 2, NULL);
                     EffectEfmDelete(1, 2, NULL);
                     setLampEffects();
-                    if (!RMF_CK(3)) {
+                    if (!RMF_CK(RMF_LAMPS_ON)) {
                         SndCall(6, 9, NULL, 0, 0, NULL);
                     }
                     Flg_on(pG->door_flag, 21);
@@ -500,7 +517,7 @@ static void lampTask()
 
     crank->lamp = CRANK_LAMP_NUM;
     crank->count = 0;
-    RMF_OFF(3);
+    RMF_OFF(RMF_LAMPS_ON);
     for (;;) {
         crank->count--;
         if (crank->count <= 0) {
@@ -515,7 +532,7 @@ static void lampTask()
             if (crank->lamp) {
                 SndCall(6, 7, NULL, 0, 0, NULL);
             } else {
-                RMF_ON(3);
+                RMF_ON(RMF_LAMPS_ON);
                 SndCall(6, 8, NULL, 0, 0, NULL);
             }
         }
@@ -561,7 +578,7 @@ static void crawlMove(cSubChar* sub)
             break;
         case 3:
             if (sub->motionMove()) {
-                RMF_ON(1);
+                RMF_ON(RMF_ASHLEY_THROUGH);
                 sub->atari_info.on();
                 sub->r_no[2]++;
             }

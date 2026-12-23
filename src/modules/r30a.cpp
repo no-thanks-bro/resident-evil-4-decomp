@@ -1,3 +1,4 @@
+/* Room 30a: the lift */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -18,6 +19,17 @@
 #include "sce_obj.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R30A_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_AMBUSH_DONE = 1,
+};
+
+/* What holds until the player leaves. */
+enum R30A_ROOM_FLAG {
+    RMF_CAMERA_END = 0,              /* the camera has shown the lift */
+};
 
 struct R30A_WORK {
     cSceObj lift;                    /* 0x00 */
@@ -40,11 +52,11 @@ void R30aInit()
     if (SCF_CK(SCENARIO_FLAG_34)) {
         SndBgmTblSetDisable(3, false);
         SCF_OFF(SCENARIO_FLAG_34);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
             SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     } else {
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
             SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ambushEvent, NULL, 1);
             EvtMgr.EvtReadMram("event/evd/r30as10.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         }
@@ -58,7 +70,7 @@ void R30aMain()
 
 static void liftCamera(u32 no)
 {
-    RMF_OFF(0);
+    RMF_OFF(RMF_CAMERA_END);
     if (no == 0) {
         CamCtrl.CutCall(4);
         while (!CamCtrl.IsMotionEnd()) {
@@ -74,7 +86,7 @@ static void liftCamera(u32 no)
             SceSleep(1);
         }
     }
-    RMF_ON(0);
+    RMF_ON(RMF_CAMERA_END);
     SceExit();
 }
 
@@ -88,7 +100,7 @@ static void moveLift(u32 no)
     if (jacket) {
         jacket->flag |= 0x100;
     }
-    RMF_OFF(0);
+    RMF_OFF(RMF_CAMERA_END);
     if (no == 0) {
         pWork->lift.setReverse(false);
         SceAtSetEnable(5, true);
@@ -132,7 +144,7 @@ static void moveLift(u32 no)
         if (pSUB) {
             pSUB->atari_info.offSca();
         }
-        if (!pWork->lift.move() && RMF_CK(0)) {
+        if (!pWork->lift.move() && RMF_CK(RMF_CAMERA_END)) {
             break;
         }
         SceSleep(1);
@@ -175,10 +187,10 @@ static void initLift()
 
 static void ambushEvent()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_AMBUSH_DONE);
     SYS_ON(SYSTEM_FLAG_15);
     EvtMgr.EvtReadExec("event/evd/r30as10.evd", 0, 0x100);
     EvtMgr.EvtPosSet(30242.9f, 7740.48f, 26319.0f, 2.74153f);
@@ -188,10 +200,10 @@ static void ambushEvent()
 /* After it the game goes on in room 0x316. */
 static void startEvent()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SYS_ON(SYSTEM_FLAG_15);
     EvtMgr.EvtReadExec("event/evd/r30as00.evd", 0, 0);
     SYS_ON(SYSTEM_FLAG_15);

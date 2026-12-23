@@ -1,3 +1,4 @@
+/* Room 517: an event in which the player has to press a button */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -13,6 +14,14 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "se_at.h"
+
+/* What holds until the player leaves. */
+enum R517_ROOM_FLAG {
+    RMF_BUTTON_PRESSED = 0,
+    RMF_OTHER_BUTTON = 5,            /* by chance: which button it is */
+    RMF_CANCEL_EVENT = 8,
+    RMF_SE_ON = 9,                   /* an area of the room sets it: the sound of the place is heard */
+};
 
 struct R517_WORK {
 };
@@ -41,17 +50,17 @@ void R517Main()
 
 static void seTask()
 {
-    int old = RMF_CK(9);
+    int old = RMF_CK(RMF_SE_ON);
 
     for (;;) {
-        if (old != RMF_CK(9)) {
-            if (RMF_CK(9)) {
+        if (old != RMF_CK(RMF_SE_ON)) {
+            if (RMF_CK(RMF_SE_ON)) {
                 SeAtSetOnOff(1, 1);
             } else {
                 SeAtSetOnOff(1, 0);
             }
         }
-        old = RMF_CK(9);
+        old = RMF_CK(RMF_SE_ON);
         SceSleep(1);
     }
 }
@@ -69,18 +78,18 @@ static void eventTask()
     SeAtSetOnOff(1, 0);
     SPF_OFF(STOP_FLAG_00);
     if (Rnd() & 0x80) {
-        RMF_ON(5);
+        RMF_ON(RMF_OTHER_BUTTON);
     } else {
-        RMF_OFF(5);
+        RMF_OFF(RMF_OTHER_BUTTON);
     }
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
     EvtMgr.EvtReadExec("event/evd/r517s01.evd", 0, 0x20);
-    if (RMF_CK(8)) {
+    if (RMF_CK(RMF_CANCEL_EVENT)) {
         EvtMgr.EvtReadExec("event/evd/r517s01c.evd", 0, 0x20);
     }
     SYS_ON(SYSTEM_FLAG_15);
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_BUTTON_PRESSED)) {
         EvtMgr.EvtReadExec("event/evd/r317s05.evd", 0, 0x30);
     } else {
         SYS_OFF(SYSTEM_FLAG_19);
@@ -99,7 +108,7 @@ static void Evt_R617S01_Func(Event* evt, u32 arg)
 {
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        if (RMF_CK(8)) {
+        if (RMF_CK(RMF_CANCEL_EVENT)) {
             EvtCancelCut(evt, 16);
             evt->CancelNoSet();
         }
@@ -114,9 +123,9 @@ static void Evt_R617S01_Func(Event* evt, u32 arg)
         case 19:
             if (evt->frame > 80) {
                 SPF_OFF(STOP_FLAG_17);
-                if (!RMF_CK(0)) {
+                if (!RMF_CK(RMF_BUTTON_PRESSED)) {
                     evt->ActBtnInit();
-                    if (!RMF_CK(5)) {
+                    if (!RMF_CK(RMF_OTHER_BUTTON)) {
                         ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
                         ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
@@ -132,7 +141,7 @@ static void Evt_R617S01_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
-            RMF_ON(8);
+            RMF_ON(RMF_CANCEL_EVENT);
         }
         break;
     }
@@ -140,5 +149,5 @@ static void Evt_R617S01_Func(Event* evt, u32 arg)
 
 static void escapeOk()
 {
-    RMF_ON(0);
+    RMF_ON(RMF_BUTTON_PRESSED);
 }

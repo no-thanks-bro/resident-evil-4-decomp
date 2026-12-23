@@ -1,3 +1,4 @@
+/* Room 309: the enemy who breaks out and carries the key on his back */
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
 #include "eff_sys.h"
@@ -16,6 +17,14 @@
 #include "sce_obj.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R309_SAVE_FLAG {
+    RSF_BOX0_OPEN = 0,
+    RSF_EM_BROKE_OUT = 1,
+    RSF_BOX1_OPEN = 3,
+    RSF_BGM_CHANGED = 4,             /* other music plays in the rooms around */
+};
 
 struct R309_WORK {
     int key_kind;                    /* 0x00: the effects on the key that the enemy wears */
@@ -37,7 +46,7 @@ static void bgmTask();
 void R309Init()
 {
     pWork = (R309_WORK*)mem_calloc(sizeof(R309_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_BROKE_OUT)) {
         EmReadSearch(0x36, NULL, 0);
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
     } else {
@@ -47,9 +56,9 @@ void R309Init()
         }
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(2, 0x81, 0, 4, (void*)openBox, (void*)setBoxOpen, NULL, false);
-    SceSetItemEvent(4, 0x85, 3, 5, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
-    if (!RSF_CK(pG->room_no, 4)) {
+    SceSetItemEvent(2, 0x81, RSF_BOX0_OPEN, 4, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(4, 0x85, RSF_BOX1_OPEN, 5, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
+    if (!RSF_CK(pG->room_no, RSF_BGM_CHANGED)) {
         SceExec(SCE_TASK_ANY, (void*)bgmTblTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
@@ -67,7 +76,7 @@ static void bgmTblTask()
     while (!SCF_CK(SCENARIO_FLAG_4D)) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_BGM_CHANGED);
     SndBgmTblSet(0x30E, 1);
     SndBgmTblSet(0x30B, 1);
     SndBgmTblSet(0x30C, 1);
@@ -95,7 +104,7 @@ static void endStart()
 /* The enemy breaks out. */
 static void startTask()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EM_BROKE_OUT);
     pWork->start_kind = EspPullCoreKind();
     SceSetEventCancel(true, (void*)endStart, NULL, -1, true);
     SceEventStart(false);

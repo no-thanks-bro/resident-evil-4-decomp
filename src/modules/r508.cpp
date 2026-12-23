@@ -1,3 +1,4 @@
+/* Room 508: the gondolas, which start with a key */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -23,6 +24,7 @@
 #include "obj_gondola.h"
 #include "player.h"
 #include "ps2snd.h"
+#include "r50b.h"
 #include "rnd.h"
 #include "room_sub.h"
 #include "roomdata.h"
@@ -32,6 +34,27 @@
 #include "scr_smd.h"
 #include "se_at.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R508_SAVE_FLAG {
+    RSF_GONDOLA_USED = 0,
+    RSF_BOX0_OPEN = 1,
+    RSF_BOX1_OPEN = 2,
+    RSF_BOX2_OPEN = 3,
+    RSF_LOCKER_OPEN = 4,
+    RSF_SAVED = 5,
+    RSF_START_DONE = 7,
+    RSF_GONDOLA_ON = 8,
+    RSF_DOOR_OPEN = 9,
+    RSF_BGM_STOP = 10,               /* no music of a fight: the player has left the place */
+};
+
+/* What holds until the player leaves. */
+enum R508_ROOM_FLAG {
+    RMF_BUTTON_PRESSED = 0,
+    RMF_OTHER_BUTTON = 5,            /* by chance: which button it is */
+    RMF_CANCEL_START = 8,
+};
 
 #define GONDOLA_NUM 10
 
@@ -105,7 +128,7 @@ void R508Init()
     SceAtSetEnable(8, true);
     SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)rideTask, NULL, 1);
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)1, 1);
-    if (RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_GONDOLA_ON)) {
         moveGondola();
         SceAtSetEnable(15, false);
         SceAtSetEnable(16, false);
@@ -123,7 +146,7 @@ void R508Init()
         SeAtSetOnOff(4, 0);
     }
     SceAtSetEnable(22, false);
-    if (RSF_CK(pG->room_no, 9)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         SceAtSetEnable(1, true);
         if (ItemMgr.num(0x8E) == 1) {
             SceExec(SCE_TASK_ANY, (void*)setEnemy, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -132,19 +155,19 @@ void R508Init()
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)askDoorKey, NULL, 1);
     }
     if (DebugTrg(1) == 1) {
-        RSF_ON(pG->room_no, 7);
+        RSF_ON(pG->room_no, RSF_START_DONE);
     }
     EvtMgr.SetFunc("evt_r608s00_func", (u32)Evt_R608S00_Func);
     EvtMgr.SetFunc("evt_r608s01_func", (u32)Evt_R608S01_Func);
     SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(10, 0x81, 1, 13, (void*)openBox, (void*)setOpenedBox, (void*)0x35, false);
-    SceSetItemEvent(11, 0x8E, 2, 15, (void*)openBox, (void*)setOpenedBox, (void*)0x36, false);
-    SceSetItemEvent(12, 0x8D, 3, 14, (void*)openBox, (void*)setOpenedBox, (void*)0x38, false);
+    SceSetItemEvent(10, 0x81, RSF_BOX0_OPEN, 13, (void*)openBox, (void*)setOpenedBox, (void*)0x35, false);
+    SceSetItemEvent(11, 0x8E, RSF_BOX1_OPEN, 15, (void*)openBox, (void*)setOpenedBox, (void*)0x36, false);
+    SceSetItemEvent(12, 0x8D, RSF_BOX2_OPEN, 14, (void*)openBox, (void*)setOpenedBox, (void*)0x38, false);
     cEmWindow* window;
     if (getRoomEtcWindow(12, &window, 1)) {
         window->SetBreakModel();
     }
-    SceSetItemEvent(14, 0x87, 4, 16, (void*)openLocker, (void*)setOpenedLocker, (void*)0x5E, false);
+    SceSetItemEvent(14, 0x87, RSF_LOCKER_OPEN, 16, (void*)openLocker, (void*)setOpenedLocker, (void*)0x5E, false);
 }
 
 void R508Main()
@@ -162,12 +185,12 @@ static void rideTask(int no)
     Vec pos;
     Vec ang;
 
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_GONDOLA_ON)) {
         SceMesSet(5, 0, 1, 100, mesBottom());
         SceExit();
     }
     if (no) {
-        RSF_ON(pG->room_no, 10);
+        RSF_ON(pG->room_no, RSF_BGM_STOP);
     }
     SPF_ON(STOP_FLAG_00);
     SceSleep(1);
@@ -283,21 +306,21 @@ static void getOff(int no)
     }
     SceEventEnd(0);
     pWork->gondola[pWork->ride_no]->setGetOffPL();
-    RSF_ON(pG->room_no, 0);
-    if (!RSF_CK(pG->room_no, 5)) {
-        RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_GONDOLA_USED);
+    if (!RSF_CK(pG->room_no, RSF_SAVED)) {
+        RSF_ON(pG->room_no, RSF_SAVED);
         GameSave.save(pSaveData, -1);
     }
     if (no) {
-        RSF_OFF(pG->room_no, 10);
+        RSF_OFF(pG->room_no, RSF_BGM_STOP);
         SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
 static void startEvent()
 {
-    if (RSF_CK(pG->room_no, 7)) {
-        if (RSF_CK(0x50B, 1)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
+        if (RSF_CK(0x50B, RSF_R50B_ITEM_GOT)) {
             SndBgmTblSet(0x508, 2);
         } else {
             SndBgmTblSet(0x508, 1);
@@ -305,29 +328,29 @@ static void startEvent()
         if (pG->room_no_old != 0x50A) {
             SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
-            RSF_ON(pG->room_no, 10);
+            RSF_ON(pG->room_no, RSF_BGM_STOP);
         }
         SceExit();
     }
     SceSleep(1);
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     Vec pos = { 4100.0f, -16741.0f, -109100.0f };
     setPosAng(pPL, pos, 2.07f);
     if (Rnd() & 0x80) {
-        RMF_ON(5);
+        RMF_ON(RMF_OTHER_BUTTON);
     } else {
-        RMF_OFF(5);
+        RMF_OFF(RMF_OTHER_BUTTON);
     }
     if (!SYS_CK(SYSTEM_FLAG_19)) {
         SceEventStart(false);
         SYS_ON(SYSTEM_FLAG_15);
         EvtMgr.DivEvent(true);
         EvtMgr.EvtReadExec("event/evd/r508s00.evd", 0, 0x20);
-        if (RMF_CK(8)) {
+        if (RMF_CK(RMF_CANCEL_START)) {
             EvtMgr.EvtReadExec("event/evd/r508s00c.evd", 0, 0x20);
         }
         SYS_ON(SYSTEM_FLAG_15);
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_BUTTON_PRESSED)) {
             EvtMgr.EvtReadExec("event/evd/r508s01.evd", 0, 0x20);
         } else {
             SYS_OFF(SYSTEM_FLAG_19);
@@ -345,21 +368,21 @@ static void startEvent()
     if (pG->room_no_old != 0x50A) {
         SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
-        RSF_ON(pG->room_no, 10);
+        RSF_ON(pG->room_no, RSF_BGM_STOP);
     }
     SceExit();
 }
 
 static void actBtnFunc()
 {
-    RMF_ON(0);
+    RMF_ON(RMF_BUTTON_PRESSED);
 }
 
 static void Evt_R608S00_Func(Event* evt, u32 arg)
 {
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        if (RMF_CK(8)) {
+        if (RMF_CK(RMF_CANCEL_START)) {
             EvtCancelCut(evt, 2);
             evt->CancelNoSet();
         }
@@ -372,9 +395,9 @@ static void Evt_R608S00_Func(Event* evt, u32 arg)
             evt->CancelNoSet();
         case 4:
             SPF_OFF(STOP_FLAG_17);
-            if (!RMF_CK(0)) {
+            if (!RMF_CK(RMF_BUTTON_PRESSED)) {
                 evt->ActBtnInit();
-                if (!RMF_CK(5)) {
+                if (!RMF_CK(RMF_OTHER_BUTTON)) {
                     ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
                     ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
@@ -389,7 +412,7 @@ static void Evt_R608S00_Func(Event* evt, u32 arg)
         break;
     case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
-            RMF_ON(8);
+            RMF_ON(RMF_CANCEL_START);
         }
         break;
     }
@@ -403,7 +426,7 @@ static void moveGondola()
 {
     int i;
 
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_GONDOLA_ON);
     for (int i = 0; i < GONDOLA_NUM; i++) {
         pWork->gondola[i]->be_flag |= BE_MOVE;
     }
@@ -485,7 +508,7 @@ static void doorKeyTask()
         SceSleep(1);
     }
     Flg_on(pG->door_flag, 131);
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_DOOR_OPEN);
     SceAtDataReset(1);
     RoomSeCall(1, NULL, 0, 0, NULL);
     SceMesSet(3, 0, 1, 100, mesBottom());
@@ -589,18 +612,18 @@ static void musicTask()
 {
     for (;;) {
         while (!SceCkFindPL(NULL)) {
-            if (RSF_CK(pG->room_no, 10)) {
+            if (RSF_CK(pG->room_no, RSF_BGM_STOP)) {
                 SceExit();
             }
             SceSleep(1);
         }
         SndRoomStrStart(1, 3, true);
-        while (SceCountEmAliveGanado() && !RSF_CK(pG->room_no, 10)) {
+        while (SceCountEmAliveGanado() && !RSF_CK(pG->room_no, RSF_BGM_STOP)) {
             SceSleep(1);
         }
         SndRoomStrStop(3);
         for (int i = 0; i < 90; i++) {
-            if (RSF_CK(pG->room_no, 10)) {
+            if (RSF_CK(pG->room_no, RSF_BGM_STOP)) {
                 SceExit();
             }
             SceSleep(1);

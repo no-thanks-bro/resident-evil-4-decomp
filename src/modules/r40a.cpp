@@ -1,3 +1,4 @@
+/* Room 40a: Ada lands here when she comes from r406; six enemies on the way back */
 #include "EtcModel.h"
 #include "cam_ctrl.h"
 #include "em.h"
@@ -15,6 +16,13 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R40A_SAVE_FLAG {
+    RSF_LID_OPEN = 1,
+    RSF_SHELF0_OPEN = 2,
+    RSF_SHELF1_OPEN = 3,
+};
 
 struct R40A_WORK {
 };
@@ -69,9 +77,9 @@ void R40aInit()
     if (pG->room_no_old == 0x406) {
         SceExec(SCE_TASK_ANY, (void*)playerLand, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceSetItemEvent(8, 0x80, 1, 9, (void*)openLid, (void*)setLidOpen, (void*)0x17, false);
-    SceSetItemEvent(9, 0x87, 2, 8, (void*)openShelf, (void*)setShelfOpen, (void*)0x19, false);
-    SceSetItemEvent(0xA, 0x83, 3, 7, (void*)openShelf, (void*)setShelfOpen, (void*)0x1B, false);
+    SceSetItemEvent(8, 0x80, RSF_LID_OPEN, 9, (void*)openLid, (void*)setLidOpen, (void*)0x17, false);
+    SceSetItemEvent(9, 0x87, RSF_SHELF0_OPEN, 8, (void*)openShelf, (void*)setShelfOpen, (void*)0x19, false);
+    SceSetItemEvent(0xA, 0x83, RSF_SHELF1_OPEN, 7, (void*)openShelf, (void*)setShelfOpen, (void*)0x1B, false);
 
     cEmDoor* door;
     cEmDoor* door2;

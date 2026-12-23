@@ -1,3 +1,4 @@
+/* Room 507: the barn; the scene begins when nobody fights and the barn is empty */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -27,6 +28,22 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R507_SAVE_FLAG {
+    RSF_EVENT_DONE = 0,
+    RSF_DOOR0_OPEN = 1,
+    RSF_DOOR1_OPEN = 2,
+    RSF_SAVED = 3,
+    RSF_EVENT_EM_SET = 4,
+    RSF_PL_FOUND = 5,
+};
+
+/* What holds until the player leaves. */
+enum R507_ROOM_FLAG {
+    RMF_WAS_IN_AREA1 = 2,
+    RMF_BARN_EMPTY = 3,
+};
 
 struct R507_WORK {
     int bgm;                         /* 0x00: the music plays */
@@ -68,7 +85,7 @@ void R507Init()
     pWork = (R507_WORK*)mem_calloc(sizeof(R507_WORK), NULL, 0, true, 13, 16);
     initPlaces();
     EmReadSearch(0x12, NULL, 0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceExec(SCE_TASK_ANY, (void*)placeTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
         SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
@@ -81,7 +98,7 @@ void R507Init()
         SceAtSetEnable(26, false);
         SceAtSetEnable(17, false);
         SceDestroyEm(0x10, 0x20);
-        if (!RSF_CK(pG->room_no, 4)) {
+        if (!RSF_CK(pG->room_no, RSF_EVENT_EM_SET)) {
             EmSetSub((EM_WRAP_NO)0, (EM_LIST_NO)0x96, 0, pWork->event_em);
             EmSetSub((EM_WRAP_NO)1, (EM_LIST_NO)0x97, 0, pWork->event_em);
             SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)eventEmTask, NULL, 1);
@@ -94,7 +111,7 @@ void R507Init()
             EmSetSub((EM_WRAP_NO)7, (EM_LIST_NO)0x89, 0, pWork->event_em);
             EmSetSub((EM_WRAP_NO)8, (EM_LIST_NO)0x8B, 0, pWork->event_em);
         }
-        if (!RSF_CK(pG->room_no, 5)) {
+        if (!RSF_CK(pG->room_no, RSF_PL_FOUND)) {
             SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)findTask, NULL, 1);
         } else {
             pWork->event_em[2].setFindPL();
@@ -107,8 +124,8 @@ void R507Init()
     SceAtSetEnable(20, false);
     SceAtSetEnable(24, false);
     SceAtSetEnable(25, false);
-    SceSetItemEvent(6, 0x85, 1, 6, (void*)doorOpen, (void*)doorOpened, (void*)0, false);
-    SceSetItemEvent(7, 0x86, 2, 7, (void*)doorOpen, (void*)doorOpened, (void*)1, false);
+    SceSetItemEvent(6, 0x85, RSF_DOOR0_OPEN, 6, (void*)doorOpen, (void*)doorOpened, (void*)0, false);
+    SceSetItemEvent(7, 0x86, RSF_DOOR1_OPEN, 7, (void*)doorOpen, (void*)doorOpened, (void*)1, false);
     setAnimal();
     if (getRoomEtcRack(0, &rack, 1)) {
         rack->pos.x += 1800.0f;
@@ -126,7 +143,7 @@ void R507Init()
 
 void R507Main()
 {
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         pWork->time++;
         if (pWork->time > 60) {
             pWork->time = 1;
@@ -143,7 +160,7 @@ static void initPlaces()
     SceAtSetEnable(2, false);
     SceAtSetEnable(14, false);
     SceAtSetEnable(21, false);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceAtSetEnable(27, false);
         SceAtSetEnable(28, false);
     }
@@ -262,9 +279,9 @@ static void checkBarnEm()
         }
     }
     if (num == 0) {
-        RMF_ON(3);
+        RMF_ON(RMF_BARN_EMPTY);
     } else {
-        RMF_OFF(3);
+        RMF_OFF(RMF_BARN_EMPTY);
     }
 }
 
@@ -320,21 +337,21 @@ static void doorOpen(int no)
 static void placeTask()
 {
     for (;;) {
-        if (RSF_CK(pG->room_no, 0)) {
+        if (RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
             SceAtSetEnable(20, false);
             SceAtSetEnable(24, false);
             SceAtSetEnable(25, false);
             break;
         }
         if (Flg_ck(pG->loop_flag, 1)) {
-            if (!RMF_CK(2)) {
-                if (RMF_CK(3)) {
+            if (!RMF_CK(RMF_WAS_IN_AREA1)) {
+                if (RMF_CK(RMF_BARN_EMPTY)) {
                     SceAtSetEnable(20, true);
                 } else {
                     SceAtSetEnable(20, false);
                 }
-            } else if (RMF_CK(2)) {
-                if (RMF_CK(3)) {
+            } else if (RMF_CK(RMF_WAS_IN_AREA1)) {
+                if (RMF_CK(RMF_BARN_EMPTY)) {
                     SceAtSetEnable(24, true);
                     SceAtSetEnable(25, true);
                 } else {
@@ -344,9 +361,9 @@ static void placeTask()
             }
         }
         if (Flg_ck(pG->loop_flag, 1)) {
-            RMF_ON(2);
+            RMF_ON(RMF_WAS_IN_AREA1);
         } else {
-            RMF_OFF(2);
+            RMF_OFF(RMF_WAS_IN_AREA1);
         }
         SceSleep(1);
     }
@@ -357,10 +374,10 @@ static void eventTask()
 {
     cEmDoor* door;
 
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_DONE);
     SndRoomStrStop(3);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r507s00.evd", 0, 0);
@@ -383,7 +400,7 @@ static void eventTask()
     EmSetSub((EM_WRAP_NO)1, (EM_LIST_NO)0x97, 0, pWork->event_em);
     SceAtSetEnable(17, false);
     setPosAng(pPL, 119682.0f, -7720.0f, -26880.0f, 2.0f);
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_SAVED);
     GameSave.save(pSaveData, -1);
     SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)eventEmTask, NULL, 1);
     SceAtSetEnable(27, true);
@@ -396,7 +413,7 @@ static void eventTask()
 static void enemyTask()
 {
     SceSleep(1);
-    while (!RSF_CK(pG->room_no, 0)) {
+    while (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         if (!Flg_ck(pG->loop_flag, 0) && pWork->again_num < 6) {
             checkEm();
             checkEmAgain();
@@ -433,7 +450,7 @@ static void bgmTask(int on)
 /* The more enemies are left, the fewer new ones come. */
 static void eventEmTask()
 {
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_EVENT_EM_SET);
     EmFarDelete(2, (EM_WRAP_NO)9, 1, pWork->event_em);
     switch (SceCountEmAlive(0x10, 0x20)) {
     case 0:
@@ -465,7 +482,7 @@ static void eventEmTask()
 
 static void findTask()
 {
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_PL_FOUND);
     pWork->event_em[2].setFindPL();
     pWork->event_em[3].setFindPL();
     pWork->event_em[6].setFindPL();

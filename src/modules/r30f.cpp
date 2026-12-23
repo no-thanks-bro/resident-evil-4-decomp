@@ -1,3 +1,4 @@
+/* Room 30f: the ride on the bulldozer that Ashley drives */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -37,6 +38,31 @@
 #include "scr_smd.h"
 #include "sub.h"
 #include "vu0vec.h"
+
+/* What the game remembers of this room. */
+enum R30F_SAVE_FLAG {
+    RSF_LIFT_ON = 0,
+    RSF_LIFT_REACHED = 1,
+};
+
+/* What holds until the player leaves; two more are in obj_bull.h. */
+enum R30F_ROOM_FLAG {
+    RMF_GATE1_BROKEN = 0,
+    RMF_GATE2_BROKEN = 1,
+    RMF_GATE3_BROKEN = 2,
+    RMF_GATE4_BROKEN = 3,
+    RMF_ON_BULL = 6,                 /* the player stands on the bulldozer */
+    RMF_LIFT_EM_SET = 7,             /* the enemies on the lift are there */
+    RMF_TRUCK_CRASHED = 8,
+    RMF_DOOR_OPEN = 10,
+    RMF_DOOR_STARTED = 11,
+    RMF_LIFT_ARRIVED = 12,
+    RMF_TRUCK1_CAME = 13,
+    RMF_TRUCK2_CAME = 14,
+    RMF_NEXT_ROOM = 19,
+    RMF_FIRST_TRUCK = 20,            /* until the first truck is shot: the enemies run to where it comes from */
+    RMF_FIRST_TRUCK_CAME = 21,
+};
 
 enum EMW_NO { EMW_NO_0 };
 
@@ -146,12 +172,12 @@ void R30fInit()
     SceAtSetEnable(17, false);
     SceAtSetEnable(18, false);
     SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)switchEnemyTask, NULL, 1);
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_LIFT_REACHED)) {
         start = 2;
         changeArea(2);
         pWork->truck_no = 2;
         SceExec(SCE_TASK_ANY, (void*)bullTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        if (RSF_CK(pG->room_no, 0)) {
+        if (RSF_CK(pG->room_no, RSF_LIFT_ON)) {
             EstSet(NULL, -1, NULL, NULL, 1, 0, 0x801, 3, NULL, NULL);
         } else {
             EstSet(NULL, -1, NULL, NULL, 1, 1, 0x801, 3, NULL, NULL);
@@ -226,7 +252,7 @@ void R30fMain()
                         pl = pPL;
                     }
                     Vec pos = pl->pos;
-                    if (RMF_CK(20)) {
+                    if (RMF_CK(RMF_FIRST_TRUCK)) {
                         pos.x = -20327.0f;
                         pos.y = -40500.0f;
                         pos.z = 32426.0f;
@@ -332,10 +358,11 @@ void R30fMain()
             SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
             pWork->lift_time++;
         }
-        if (RMF_CK(7)) {
+        if (RMF_CK(RMF_LIFT_EM_SET)) {
             pWork->lift_time++;
         }
-        if (RSF_CK(pG->room_no, 0) && Flg_ck(pG->loop_flag, 0) && !RMF_CK(19) && pWork->switch_time == 0) {
+        if (RSF_CK(pG->room_no, RSF_LIFT_ON) && Flg_ck(pG->loop_flag, 0) && !RMF_CK(RMF_NEXT_ROOM) &&
+            pWork->switch_time == 0) {
             pWork->switch_time = 30;
             pPL->dmg_info.set(0, 30);
             destroyEmInArea(21);
@@ -364,11 +391,11 @@ void R30fMain()
             if (pWork->switch_time == 0) {
                 pWork->bull->setNoSuspend(1);
                 pWork->bull->be_flag &= ~BE_MOVE;
-                if (!RMF_CK(19)) {
-                    RMF_ON(19);
+                if (!RMF_CK(RMF_NEXT_ROOM)) {
+                    RMF_ON(RMF_NEXT_ROOM);
                     SceExec(SCE_TASK_ANY, (void*)nextRoomTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
-                RMF_ON(4);
+                RMF_ON(RMF_LIFT_GOES);
                 changeArea(4);
             }
             if (pWork->switch_time == 0 || pWork->switch_time == 30 || pWork->switch_time == 60 ||
@@ -378,14 +405,14 @@ void R30fMain()
         }
     }
     if (pWork->bull->ckLiftWait()) {
-        if (!RMF_CK(12)) {
-            RMF_ON(12);
+        if (!RMF_CK(RMF_LIFT_ARRIVED)) {
+            RMF_ON(RMF_LIFT_ARRIVED);
             SndCall(6, 14, NULL, 0, 0, NULL);
             SndCall(6, 15, NULL, 0, 0, NULL);
         }
         cPlayer* pl = pPL;
-        if (RMF_CK(6) && !RMF_CK(11) && pl->checkEvent() == 1 && pPL->pos.y > -8800.0f) {
-            RMF_ON(11);
+        if (RMF_CK(RMF_ON_BULL) && !RMF_CK(RMF_DOOR_STARTED) && pl->checkEvent() == 1 && pPL->pos.y > -8800.0f) {
+            RMF_ON(RMF_DOOR_STARTED);
             SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, false);
@@ -393,8 +420,8 @@ void R30fMain()
             SceAtSetEnable(17, false);
             SceAtSetEnable(18, false);
         }
-        if (RMF_CK(10)) {
-            RMF_ON(9);
+        if (RMF_CK(RMF_DOOR_OPEN)) {
+            RMF_ON(RMF_LIFT_LEAVE);
         }
     }
     if (LIFT_FRAME(7, 1)) {
@@ -470,12 +497,12 @@ void R30fMain()
     /* GUESS: the same */
     if (LIFT_FRAME(4, 480)) {
     }
-    if (pWork->bull->r_no[0] == 4 && (u32)pWork->bull->getMoveFrameToLift() > 768 && !RMF_CK(13)) {
-        RMF_ON(13);
+    if (pWork->bull->r_no[0] == 4 && (u32)pWork->bull->getMoveFrameToLift() > 768 && !RMF_CK(RMF_TRUCK1_CAME)) {
+        RMF_ON(RMF_TRUCK1_CAME);
         SceExec(SCE_TASK_ANY, (void*)truckTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (pWork->bull->r_no[0] == 4 && (u32)pWork->bull->getMoveFrameToLift() >= 1459 && !RMF_CK(14)) {
-        RMF_ON(14);
+    if (pWork->bull->r_no[0] == 4 && (u32)pWork->bull->getMoveFrameToLift() >= 1459 && !RMF_CK(RMF_TRUCK2_CAME)) {
+        RMF_ON(RMF_TRUCK2_CAME);
         SceExec(SCE_TASK_ANY, (void*)truckTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
@@ -664,16 +691,16 @@ static void truckTask()
             pWork->truck_hp = 900;
         }
     }
-    if (!RMF_CK(21)) {
-        RMF_ON(21);
-        RMF_ON(20);
+    if (!RMF_CK(RMF_FIRST_TRUCK_CAME)) {
+        RMF_ON(RMF_FIRST_TRUCK_CAME);
+        RMF_ON(RMF_FIRST_TRUCK);
     }
     u32 frame = 0;
     int crash_time = 0;
     int is_end = 0;
     for (;;) {
         if (pWork->truck_hp <= 0) {
-            RMF_OFF(20);
+            RMF_OFF(RMF_FIRST_TRUCK);
         }
         Vec pos;
         if (pWork->truck_no != 2 && frame < max_frame) {
@@ -756,7 +783,7 @@ static void truckTask()
                 if (pWork->truck_no == 2) {
                     CamCtrl.CutCall(10);
                 }
-                RMF_ON(8);
+                RMF_ON(RMF_TRUCK_CRASHED);
                 crash_time = 0;
                 if (pWork->truck_no == 0) {
                     pWork->truck->motionSet(DataAdr(pG->room_data, 34), 0, 0, 1, 0);
@@ -778,7 +805,7 @@ static void truckTask()
         }
         frame++;
         crash_time++;
-        if (RMF_CK(8) && crash_time == 30) {
+        if (RMF_CK(RMF_TRUCK_CRASHED) && crash_time == 30) {
             PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, WEP_BLAST, 2, 6000.0f);
             pG->pl_life = 0;
             PlSetDamage(7, 0, 0);
@@ -797,7 +824,7 @@ static void liftAdjust()
     Vec zero = { 0.0f, 0.0f, 0.0f };
 
     adjust_add_set(zero);
-    if (RMF_CK(9)) {
+    if (RMF_CK(RMF_LIFT_LEAVE)) {
         return;
     }
     SmdGetObjPtr(0x1E)->be_flag |= BE_MOVE;
@@ -814,7 +841,7 @@ static void bullTask()
     cPlayer* pl = pPL;
 
     SCF_ON(SCENARIO_FLAG_18);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_LIFT_REACHED)) {
         SceEventStart(false);
         SndStrReq(1, 0xE6, 0x80000003, 0, 0, 0.0f);
         pWork->bull->setNoSuspend(1);
@@ -862,8 +889,8 @@ static void bullTask()
         CamCtrl.Comeback(0x40);
         SceEventEnd(0);
     }
-    RMF_ON(6);
-    if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 0)) {
+    RMF_ON(RMF_ON_BULL);
+    if (RSF_CK(pG->room_no, RSF_LIFT_REACHED) && RSF_CK(pG->room_no, RSF_LIFT_ON)) {
         pWork->bull->setRide(1);
     } else {
         pWork->bull->setRide(0);
@@ -916,20 +943,20 @@ static void bullTask()
         if (LIFT_FRAME(11, 320)) {
             SceAtExecute(0);
         }
-        if (pWork->bull->ckBreak1st() && !RMF_CK(0)) {
-            RMF_ON(0);
+        if (pWork->bull->ckBreak1st() && !RMF_CK(RMF_GATE1_BROKEN)) {
+            RMF_ON(RMF_GATE1_BROKEN);
             SceExec(SCE_TASK_ANY, (void*)breakGate1, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        if (pWork->bull->ckBreak2nd() && !RMF_CK(1)) {
-            RMF_ON(1);
+        if (pWork->bull->ckBreak2nd() && !RMF_CK(RMF_GATE2_BROKEN)) {
+            RMF_ON(RMF_GATE2_BROKEN);
             SceExec(SCE_TASK_ANY, (void*)breakGate2, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        if (pWork->bull->ckBreak3rd() && !RMF_CK(2)) {
-            RMF_ON(2);
+        if (pWork->bull->ckBreak3rd() && !RMF_CK(RMF_GATE3_BROKEN)) {
+            RMF_ON(RMF_GATE3_BROKEN);
             SceExec(SCE_TASK_ANY, (void*)breakGate3, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        if (pWork->bull->ckBreak4th() && !RMF_CK(3)) {
-            RMF_ON(3);
+        if (pWork->bull->ckBreak4th() && !RMF_CK(RMF_GATE4_BROKEN)) {
+            RMF_ON(RMF_GATE4_BROKEN);
             SceExec(SCE_TASK_ANY, (void*)breakGate4, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (pWork->bull->ckLift()) {
@@ -976,7 +1003,7 @@ static void jumpMove(cPlayer* pl)
             pPL->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             EndPlDamage();
             pl->dmg_info.set(0, 30);
-            RMF_ON(6);
+            RMF_ON(RMF_ON_BULL);
         }
         break;
     }
@@ -1200,9 +1227,9 @@ static void liftTask()
     cObj* gate = SmdGetObjPtr(0xD);
 
     gate->be_flag |= BE_MOVE;
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_LIFT_REACHED)) {
         SceDestroyEm(0x10, 0x20);
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_LIFT_ON)) {
             pPL->ang.y -= 1.57f;
         } else {
             gate->pos.y = -36243.0f;
@@ -1210,10 +1237,10 @@ static void liftTask()
         }
         CamCtrl.Comeback(0);
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_LIFT_REACHED);
     GameSave.save(pSaveData, -1);
     SmdGetObjPtr(0x12)->be_flag |= BE_MOVE;
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_LIFT_ON)) {
         SmdGetObjPtr(0x12)->parts->ang.z = 1.38f;
     }
     SndCall(6, 28, &gate->pos, 0, 0, NULL);
@@ -1224,17 +1251,17 @@ static void liftTask()
     SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)jumpToBull, NULL, 1);
     int time = 0;
     int is_shut = 0;
-    while (!RMF_CK(11)) {
+    while (!RMF_CK(RMF_DOOR_STARTED)) {
         time++;
         if (time == 60) {
-            if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 0)) {
+            if (RSF_CK(pG->room_no, RSF_LIFT_REACHED) && RSF_CK(pG->room_no, RSF_LIFT_ON)) {
                 deleteEffects(1, 4);
                 pWork->truck->be_flag &= ~BE_TRANS;
             } else {
                 lookSwitchEvent();
             }
         }
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_LIFT_ON)) {
             if (gate->pos.y > -36243.0f) {
                 gate->pos.y -= 150.0f;
             } else {
@@ -1253,7 +1280,7 @@ static void liftTask()
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, true);
         } else if (Flg_ck(pG->loop_flag, 0)) {
-            RMF_OFF(6);
+            RMF_OFF(RMF_ON_BULL);
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, true);
         } else {
@@ -1396,7 +1423,7 @@ static void leverEvent()
         SndCall(6, 34, &SmdGetObjPtr(0x12)->pos, 0, 0, NULL);
         SceSleep(15);
         SceMesSet(1, 0, 1, 100, mesBottom());
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_LIFT_ON);
         SceAtSetEnable(10, false);
     }
     CamCtrl.Comeback(0);
@@ -1474,7 +1501,7 @@ static void moveLift(const Vec* add)
 
 static void switchEnemyTask()
 {
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_LIFT_ON)) {
         if (pG->rank >= 7) {
             setem((EMW_NO)26, 1);
         }
@@ -1490,7 +1517,7 @@ static void switchEnemyTask()
         SceSleep(1);
         setem((EMW_NO)50, 1);
         pWork->em[50].setGoto(&pPL->pos, 6);
-        RMF_ON(7);
+        RMF_ON(RMF_LIFT_EM_SET);
     }
     SceExit();
 }
@@ -1507,7 +1534,7 @@ static void doorTask()
         SmdGetObjPtr(0x18)->pos.z -= 100.0f;
         SceSleep(1);
     }
-    RMF_ON(10);
+    RMF_ON(RMF_DOOR_OPEN);
     deleteEffects(1, 5);
     SceExit();
 }

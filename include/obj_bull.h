@@ -7,6 +7,12 @@
 class cSat;
 struct tagVec;
 
+/* What its two rooms (r30f, r334) tell it; the other flags are in the rooms. */
+enum BULL_ROOM_FLAG {
+    RMF_LIFT_GOES = 4,               /* it goes up with the lift */
+    RMF_LIFT_LEAVE = 9,              /* it goes on from the lift */
+};
+
 struct BULL_WORK {
     u32 flag;                 /* 0x00: 0x1 = at the goal, 0x2 to 0x10 = the gates 1 to 4 are broken, 0x20 = on the lift,
                                  0x40 = the truck may go, 0x80 = the last motion, 0x100 = the lift waits */

@@ -1,3 +1,4 @@
+/* Room 406: with Ada: a wall that only an explosion breaks */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "at_check.h"
@@ -19,6 +20,25 @@
 #include "sce_obj.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R406_SAVE_FLAG {
+    RSF_ITEM_EM_SET = 0,
+    RSF_EM_SET = 1,                  /* setEnemy */
+    RSF_ENEMIES_SET = 2,             /* setEnemies */
+    RSF_WALL_BROKEN = 3,
+    RSF_BOX_OPEN = 4,
+    RSF_AREA_EM_SET = 5,             /* the one of area 8 */
+    RSF_FIND2_DONE = 6,              /* nothing sets this one and the next */
+    RSF_FIND_DONE = 7,
+    RSF_OBJ1_BROKEN = 9,             /* object 1 has been shot, its effect is gone */
+};
+
+/* What holds until the player leaves. */
+enum R406_ROOM_FLAG {
+    RMF_MORE_COME = 0,               /* nothing in the code sets it: an area of the room does */
+    RMF_EM_CHANGED = 1,
+};
 
 struct R406_WORK {
     u8 field_0x00[0x10];             /* 0x00 */
@@ -59,25 +79,25 @@ void R406Init()
                        DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36));
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_ITEM_EM_SET)) {
         SceExec(SCE_TASK_ANY, (void*)setEnemiesItem, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)setEnemy, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ENEMIES_SET)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)setEnemies, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_FIND2_DONE)) {
         SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)findPlayer2, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_FIND_DONE)) {
         SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)findPlayer, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_AREA_EM_SET)) {
         SceExec(SCE_TASK_ANY, (void*)setEnemyAt, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_WALL_BROKEN)) {
         SceExec(SCE_TASK_ANY, (void*)blastTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(5, false);
@@ -93,11 +113,11 @@ void R406Init()
     Vec move = { 0.0f, 3270.0f, 0.0f };
     pWork->lid.initMove1_pos(obj, 90, move, 20.0f, 0.0f);
     pWork->lid.setEndPos();
-    SceSetItemEvent(6, 0x82, 4, 5, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(6, 0x82, RSF_BOX_OPEN, 5, (void*)openBox, (void*)setBoxOpen, NULL, false);
     pWork->set_num = 0;
     SceExec(SCE_TASK_ANY, (void*)setEnemiesTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)changeEnemies, NULL, 1);
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_OBJ1_BROKEN)) {
         EstSet(SmdGetObjPtr(1), -1, NULL, NULL, 1, 1, 1, 2, NULL, NULL);
         pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(1)->pos, &SmdGetObjPtr(1)->ang, 0);
         YarareInitCube(pWork->hit, 0.0f, -250.0f, 0.0f, 450.0f, 450.0f, 450.0f, 0, 1);
@@ -106,10 +126,10 @@ void R406Init()
 
 void R406Main()
 {
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_OBJ1_BROKEN)) {
         if (pWork->hit->ckStatus() == 1) {
             pWork->hit->hp = 0;
-            RSF_ON(pG->room_no, 9);
+            RSF_ON(pG->room_no, RSF_OBJ1_BROKEN);
             EffectEspDelete(1, 2, NULL, NULL);
             EffectEspgenDelete(1, 2, NULL);
             EffectEfmDelete(1, 2, NULL);
@@ -159,7 +179,7 @@ static void blastTask()
             case WEP_LAUNCHER:
             case WEP_BLAST:
             case WEP_HAND_GRE: {
-                RSF_ON(pG->room_no, 3);
+                RSF_ON(pG->room_no, RSF_WALL_BROKEN);
                 SceAtSetEnable(5, false);
                 EmMgr.destroy(hit);
                 cObj* wall = SmdGetObjPtr(0x2D);
@@ -206,7 +226,7 @@ static void setEnemiesItem()
     while (SceAtItemFlgCk(0x82) != 1) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_ITEM_EM_SET);
     u32 num = 0;
     if (CkEmDie(0x28)) {
         num++;
@@ -226,7 +246,7 @@ static void setEnemiesItem()
 
 static void setEnemy()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     u32 num = 0;
     if (CkEmDie(0x28)) {
         num++;
@@ -263,7 +283,7 @@ static void setEnemy()
 
 static void setEnemies()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_ENEMIES_SET);
     u32 num = 0;
     if (CkEmDie(0x2F)) {
         num++;
@@ -312,7 +332,7 @@ static void setEnemyAt()
             }
             if (num >= 2) {
                 em.setEm(0x36, -1, true, true, true);
-                RSF_ON(pG->room_no, 5);
+                RSF_ON(pG->room_no, RSF_AREA_EM_SET);
                 break;
             }
         }
@@ -332,7 +352,7 @@ static void setEnemyAt()
 static void setEnemiesTask()
 {
     for (;;) {
-        if (RMF_CK(0) && pWork->set_num < 2) {
+        if (RMF_CK(RMF_MORE_COME) && pWork->set_num < 2) {
             u32 num = SceCountEmAlive(0x10, 0x20);
             u32 no = pWork->set_num;
             if (num < 9) {
@@ -349,10 +369,10 @@ static void changeEnemies()
 {
     u8 no[] = { 0x28, 0x29, 0x2A, 0x3A, 0x3B };
 
-    if (RMF_CK(1)) {
+    if (RMF_CK(RMF_EM_CHANGED)) {
         SceExit();
     }
-    RMF_ON(1);
+    RMF_ON(RMF_EM_CHANGED);
     for (int i = 0; i < 5; i++) {
         cEm* em = GetEmPtrFromList(no[i]);
         if (em && em->isAlive()) {

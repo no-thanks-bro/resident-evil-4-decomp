@@ -1,3 +1,4 @@
+/* Room 308: the machine with the switch; the enemy who comes when the player takes the item */
 #include "new.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -23,6 +24,14 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R308_SAVE_FLAG {
+    RSF_SWITCH_ON = 0,
+    RSF_BOX_OPEN = 1,
+    RSF_EM_CAME = 2,
+    RSF_LOCK_OPEN = 3,
+};
 
 struct R308_WORK {
     cEmWrap em;                      /* 0x00 */
@@ -53,9 +62,9 @@ void R308Init()
     cEmBarred* barred;
 
     pWork = (R308_WORK*)mem_calloc(sizeof(R308_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(3, 0x80, 1, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
+    SceSetItemEvent(3, 0x80, RSF_BOX_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
     pWork->se_id = 0xFFFFFFFF;
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_ON)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)switchTask, NULL, 1);
         SceAtSetEnable(3, false);
         SceAtSetEnable(2, true);
@@ -66,14 +75,14 @@ void R308Init()
         EstSet(NULL, -1, NULL, NULL, 1, 1, 0x2001, 3, NULL, NULL);
     }
     EmReadSearch(GetEmIdFromList(0x58), NULL, 0);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_CAME)) {
         SceExec(SCE_TASK_ANY, (void*)waitItem, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         openDoor();
         pWork->em.setEm(0x58, -1, false, true, true);
         pWork->em.setFlag(1);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_LOCK_OPEN)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)lookLock, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)lockTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0x83, false);
@@ -82,7 +91,7 @@ void R308Init()
         barred->setNoClose();
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_SWITCH_ON)) {
         pWork->se_id = SndCall(6, 2, NULL, 0, 0, NULL);
     }
 }
@@ -161,7 +170,7 @@ static void openBox(int no)
 
 static void lookLock()
 {
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_LOCK_OPEN)) {
         SceExit();
     }
     SceUpCut(8, 8, -1, (UP_CUT_ATTR)4);
@@ -178,7 +187,7 @@ static void lookLock()
 /* Waits until the player uses the key. */
 static void lockTask()
 {
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_LOCK_OPEN)) {
         SceExit();
     }
     while (ItemMgr.check(0x84) != 1) {
@@ -186,7 +195,7 @@ static void lockTask()
     }
     SceUpCut(9, 8, 11, (UP_CUT_ATTR)4);
     ItemMgr.dump(0x84);
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_LOCK_OPEN);
     SceAtSetEnable(4, false);
     SceAtSetEnable(5, false);
     SceAtSetEnable(0x83, true);
@@ -198,7 +207,7 @@ static void lockTask()
 /* As soon as the player has the item the enemy comes. */
 static void waitItem()
 {
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_EM_CAME)) {
         SceExit();
     }
     while (ItemMgr.num(0xC5) == 0) {
@@ -210,10 +219,10 @@ static void waitItem()
 
 static void emTask()
 {
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_EM_CAME)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_EM_CAME);
     SndRoomStrStart(1, 0, true);
     SceEventStart(false);
     STA_ON(STATUS_FLAG_46);
@@ -334,10 +343,10 @@ static void switchTask()
         SceEventEnd(0);
         SceExit();
     } else {
-        if (RSF_CK(pG->room_no, 0)) {
+        if (RSF_CK(pG->room_no, RSF_SWITCH_ON)) {
             SceExit();
         }
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_SWITCH_ON);
         SceAtSetEnable(1, false);
         SceSetEventCancel(true, (void*)endSwitch, NULL, -1, true);
 

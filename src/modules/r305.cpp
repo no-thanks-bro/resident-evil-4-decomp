@@ -1,3 +1,4 @@
+/* Room 305: the shutter through which the enemies shoot */
 #include "flag_rsf.h"
 #include "atari.h"
 #include "em10.h"
@@ -12,6 +13,15 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R305_SAVE_FLAG {
+    RSF_ROOM_LEFT = 0,
+    RSF_SHUTTER_OPEN = 1,
+    RSF_BOX0_OPEN = 2,
+    RSF_BOX1_OPEN = 3,
+    RSF_BOX2_OPEN = 4,
+};
 
 /* The shutter that the enemies behind it open to shoot */
 class cR305Shutter {
@@ -64,12 +74,12 @@ void R305Init()
 {
     pWork = (R305_WORK*)mem_calloc(sizeof(R305_WORK), NULL, 0, true, 13, 16);
     pWork->shutter.init();
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_SHUTTER_OPEN)) {
         pWork->shutter.setOpened();
     } else {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)shutterTask, NULL, 1);
     }
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_ROOM_LEFT)) {
         setEm(0x47, 6, false, true, false);
         setEm(0x48, 6, false, true, false);
     } else {
@@ -87,9 +97,9 @@ void R305Init()
         SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
-    SceSetItemEvent(6, 0x81, 2, 1, (void*)openBox, (void*)setBoxOpen, (void*)0x14, false);
-    SceSetItemEvent(7, 0x85, 3, 2, (void*)openBox, (void*)setBoxOpen, (void*)0x16, false);
-    SceSetItemEvent(8, 0x86, 4, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
+    SceSetItemEvent(6, 0x81, RSF_BOX0_OPEN, 1, (void*)openBox, (void*)setBoxOpen, (void*)0x14, false);
+    SceSetItemEvent(7, 0x85, RSF_BOX1_OPEN, 2, (void*)openBox, (void*)setBoxOpen, (void*)0x16, false);
+    SceSetItemEvent(8, 0x86, RSF_BOX2_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
 }
 
 void R305Main()
@@ -121,13 +131,13 @@ static void emTask()
     while (pWork->em[2].isActive() || pWork->em[3].isActive() || pWork->em[4].isActive()) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_SHUTTER_OPEN);
     SceExit();
 }
 
 static void leaveRoom()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_ROOM_LEFT);
 }
 
 static void openBox(u32 no)
@@ -247,7 +257,7 @@ static void shutterTask()
             }
         }
         SceSleep(1);
-    } while (!RSF_CK(pG->room_no, 1));
+    } while (!RSF_CK(pG->room_no, RSF_SHUTTER_OPEN));
     pWork->shutter.setOpen();
     SatMgr.destroy(pWork->sat);
     SceExit();

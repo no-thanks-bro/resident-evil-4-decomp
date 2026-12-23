@@ -14,6 +14,12 @@
 #include "sce_sys.h"
 #include "st3.h"
 
+/* What the game remembers of this room. */
+enum R331_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_EVENT_S10_DONE = 1,
+};
+
 struct R331_WORK {
     int timer;                       /* 0x00: when the event began */
 };
@@ -30,7 +36,7 @@ void R331Init()
     pWork = (R331_WORK*)mem_calloc(sizeof(R331_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r331s00_func", (u32)Evt_R331S00_Func);
     EvtMgr.SetFunc("evt_r331s10_func", (u32)Evt_R331S10_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)eventS00, NULL, 1);
     }
     if (SCF_CK(SCENARIO_FLAG_36)) {
@@ -50,10 +56,10 @@ void R331Main()
 
 static void eventS00()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceAtSetEnable(3, false);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r331s00.evd", 0, 0);
@@ -70,10 +76,10 @@ static void eventS00()
 
 static void eventS10()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EVENT_S10_DONE);
     SYS_ON(SYSTEM_FLAG_15);
     SceSleep(1);
     SceEventStart(false);

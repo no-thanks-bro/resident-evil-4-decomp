@@ -1,3 +1,4 @@
+/* Room 327: the gate with two slots for a card */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
@@ -28,6 +29,31 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R327_SAVE_FLAG {
+    RSF_SLOT0_USED = 0,
+    RSF_SLOT1_USED = 1,
+    RSF_LEADER_CAME = 2,
+    RSF_BOX0_OPEN = 3,
+    RSF_BOX1_OPEN = 4,
+    RSF_BOX2_OPEN = 5,
+    RSF_BOX3_OPEN = 6,
+    RSF_BOX4_OPEN = 7,
+    RSF_BOX5_OPEN = 9,
+    RSF_CARD_USED = 11,
+    RSF_SLOTS_LOCKED = 12,
+    RSF_LOCK_SEEN = 13,              /* the scene in which an enemy locks them */
+    RSF_BOX6_OPEN = 14,
+    RSF_SAVED = 15,
+    RSF_DOOR_EM_SET = 16,            /* the two who wait behind the door */
+};
+
+/* What holds until the player leaves. */
+enum R327_ROOM_FLAG {
+    RMF_CANCEL = 0,                  /* the player has cancelled the scene, whichever it is */
+    RMF_AMBUSH_SIDE2 = 1,            /* those from the other side come too */
+};
 
 #define EM_NUM 33
 #define GATE_OBJ 0x52
@@ -135,7 +161,7 @@ void R327Init()
         }
         SceExec(SCE_TASK_ANY, (void*)addEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (RSF_CK(pG->room_no, 0) && RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_SLOT0_USED) && RSF_CK(pG->room_no, RSF_SLOT1_USED)) {
         SceAtSetEnable(5, false);
         SceAtSetEnable(6, false);
         SmdGetObjPtr(GATE_OBJ)->pos.y = GATE_HEIGHT;
@@ -143,33 +169,33 @@ void R327Init()
         EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 5, NULL, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
     } else {
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_SLOT0_USED)) {
             SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)checkSlot, (void*)0, 1);
         } else {
             EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 5, NULL, NULL);
         }
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_SLOT1_USED)) {
             SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)checkSlot, (void*)1, 1);
         } else {
             EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
         }
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)checkGate, NULL, 1);
     }
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_SLOTS_LOCKED)) {
         EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 2, NULL, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 3, NULL, NULL);
     } else {
         EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 3, NULL, NULL);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_LEADER_CAME)) {
         SceExec(SCE_TASK_ANY, (void*)leaderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExec(SCE_TASK_ANY, (void*)routeTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 11)) {
+    if (!RSF_CK(pG->room_no, RSF_CARD_USED)) {
         SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)checkCardPlace, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)cardTask, NULL, 0, SCE_PRIORITY_2, NULL);
-        if (RSF_CK(pG->room_no, 13)) {
+        if (RSF_CK(pG->room_no, RSF_LOCK_SEEN)) {
             EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 4, NULL, NULL);
         } else {
             EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 4, NULL, NULL);
@@ -177,13 +203,13 @@ void R327Init()
     } else {
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 0, NULL, NULL);
     }
-    SceSetItemEvent(0x10, 0x83, 3, 0x15, (void*)openBox, (void*)setBoxOpen, (void*)0x68, false);
-    SceSetItemEvent(0x11, 0x82, 4, 0x18, (void*)openBox, (void*)setBoxOpen, (void*)0x4A, false);
-    SceSetItemEvent(0x13, -1, 6, 0x17, (void*)openBox, (void*)setBoxOpen, (void*)0x48, false);
-    SceSetItemEvent(0x12, 0x8C, 5, 0x13, (void*)openBox, (void*)setBoxOpen, (void*)0x4C, false);
-    SceSetItemEvent(0x14, -1, 7, 0x12, (void*)openBox, (void*)setBoxOpen, (void*)0x4E, false);
-    SceSetItemEvent(0x16, 0x87, 9, 0x14, (void*)openBox, (void*)setBoxOpen, (void*)0x79, false);
-    SceSetItemEvent(0x1A, 0x89, 14, 0x16, (void*)openBox, (void*)setBoxOpen, (void*)0x6A, false);
+    SceSetItemEvent(0x10, 0x83, RSF_BOX0_OPEN, 0x15, (void*)openBox, (void*)setBoxOpen, (void*)0x68, false);
+    SceSetItemEvent(0x11, 0x82, RSF_BOX1_OPEN, 0x18, (void*)openBox, (void*)setBoxOpen, (void*)0x4A, false);
+    SceSetItemEvent(0x13, -1, RSF_BOX3_OPEN, 0x17, (void*)openBox, (void*)setBoxOpen, (void*)0x48, false);
+    SceSetItemEvent(0x12, 0x8C, RSF_BOX2_OPEN, 0x13, (void*)openBox, (void*)setBoxOpen, (void*)0x4C, false);
+    SceSetItemEvent(0x14, -1, RSF_BOX4_OPEN, 0x12, (void*)openBox, (void*)setBoxOpen, (void*)0x4E, false);
+    SceSetItemEvent(0x16, 0x87, RSF_BOX5_OPEN, 0x14, (void*)openBox, (void*)setBoxOpen, (void*)0x79, false);
+    SceSetItemEvent(0x1A, 0x89, RSF_BOX6_OPEN, 0x16, (void*)openBox, (void*)setBoxOpen, (void*)0x6A, false);
     SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)autoSave, NULL, 1);
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -369,7 +395,7 @@ static void leaderTask()
         }
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_LEADER_CAME);
     SceEventStart(true);
     if (SceAtHitCheck(11)) {
         no = 32;
@@ -385,8 +411,8 @@ static void leaderTask()
     r327EmFarDelete(8, (EM_WRAP_NO)EM_NUM);
     pWork->em[no].setNoSuspend(true);
     pWork->em[no].setFindPL();
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)leaderEnd, (void*)no, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)leaderEnd, (void*)no, RMF_CANCEL, true);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
@@ -405,9 +431,9 @@ static void leaderEnd(int no)
 /* The two slots for the card, beside the gate. */
 static void checkSlot(int no)
 {
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_SLOTS_LOCKED)) {
         SceUpCut(4, -1, -1, (UP_CUT_ATTR)0);
-    } else if (!RSF_CK(pG->room_no, 13)) {
+    } else if (!RSF_CK(pG->room_no, RSF_LOCK_SEEN)) {
         SceExec(SCE_TASK_ANY, (void*)cardScene, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceEventStart(true);
@@ -427,17 +453,17 @@ static void useCard(int no)
     int est;
 
     if (no == 0) {
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_SLOT0_USED);
         SceAtSetEnable(4, false);
         est = 0;
     } else {
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_SLOT1_USED);
         SceAtSetEnable(3, false);
         est = 1;
     }
     SceEventStart(true);
     CamCtrl.CutCall(4);
-    RMF_OFF(0);
+    RMF_OFF(RMF_CANCEL);
     SceSleep(10);
     RoomSeCall(0x1F, NULL, 0, 0, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, est, 1, 0, NULL, NULL);
@@ -451,11 +477,11 @@ static void useCard(int no)
 static void useCardEnd()
 {
     /* GUESS: what stood here is gone from the game; known is only that pG was used before Comeback() */
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    if (RSF_CK(pG->room_no, 0) && RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_SLOT0_USED) && RSF_CK(pG->room_no, RSF_SLOT1_USED)) {
         SceExec(SCE_TASK_ANY, (void*)openGate, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
@@ -489,12 +515,12 @@ static void ambushTask()
     if (pWork->em_count) {
         pWork->em_count--;
     }
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)ambushEnd, (void*)side, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)ambushEnd, (void*)side, RMF_CANCEL, true);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    RMF_ON(1);
+    RMF_ON(RMF_AMBUSH_SIDE2);
     side = 1;
     for (int i = pWork->em_count; i < 4; i++) {
         tbl = &gate_tbl[side][i];
@@ -539,7 +565,7 @@ static void ambushEnd(bool side)
 
 static void checkGate()
 {
-    if (RSF_CK(pG->room_no, 13)) {
+    if (RSF_CK(pG->room_no, RSF_LOCK_SEEN)) {
         SceUpCut(0, -1, 2, (UP_CUT_ATTR)0);
     } else {
         SceExec(SCE_TASK_ANY, (void*)cardScene, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -555,8 +581,8 @@ static void openGate()
     SceEventStart(true);
     CamCtrl.CutCall(3);
     se = RoomSeCall(1, &gate->pos, 0, 0, NULL);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)openGateEnd, (void*)se, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)openGateEnd, (void*)se, RMF_CANCEL, true);
     gate->be_flag |= BE_MOVE;
     while (gate->pos.y < GATE_HEIGHT) {
         gate->pos.y += 40.0f;
@@ -572,7 +598,7 @@ static void openGate()
 
 static void openGateEnd(int se)
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         SmdGetObjPtr(GATE_OBJ)->pos.y = GATE_HEIGHT;
         SndStop(se, 0);
     }
@@ -629,7 +655,7 @@ static void routeTask()
 
 static void checkCardPlace()
 {
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_SLOTS_LOCKED)) {
         SceUpCut(6, 9, -1, (UP_CUT_ATTR)4);
     } else {
         SceUpCut(5, 9, -1, (UP_CUT_ATTR)4);
@@ -648,7 +674,7 @@ static void cardTask()
     while (!ItemMgr.check(CARD_ITEM)) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_CARD_USED);
     EffectEspDelete(1, 4, NULL, NULL);
     EffectEspgenDelete(1, 4, NULL);
     EffectEfmDelete(1, 4, NULL);
@@ -662,10 +688,10 @@ static void cardTask()
 /* The lamps of the two slots change. */
 static void lampTask()
 {
-    RSF_OFF(pG->room_no, 12);
+    RSF_OFF(pG->room_no, RSF_SLOTS_LOCKED);
     SceEventStart(true);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)lampEnd, NULL, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)lampEnd, NULL, RMF_CANCEL, true);
     CamCtrl.CutCall(13);
     SceSleep(10);
     RoomSeCall(0x1E, NULL, 0, 0, NULL);
@@ -692,7 +718,7 @@ static void lampTask()
 
 static void lampEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         EffectEspDelete(1, 2, NULL, NULL);
         EffectEspgenDelete(1, 2, NULL);
         EffectEfmDelete(1, 2, NULL);
@@ -723,11 +749,11 @@ static void cardScene()
         pWork->card = SetObjSmd(bin, tpl, pos0, ang, 0x10, true);
         pWork->card->setNoSuspend(1);
     }
-    RSF_ON(pG->room_no, 12);
-    RSF_ON(pG->room_no, 13);
+    RSF_ON(pG->room_no, RSF_SLOTS_LOCKED);
+    RSF_ON(pG->room_no, RSF_LOCK_SEEN);
     SceEventStart(true);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)cardSceneEnd, NULL, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)cardSceneEnd, NULL, RMF_CANCEL, true);
     pWork->event_em.setEm(0x9E, -1, false, false, false);
     pWork->event_em.setNoSuspend(true);
     CamCtrl.CutCall(17);
@@ -786,7 +812,7 @@ static void cardScene()
 
 static void cardSceneEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         EffectEspDelete(1, 2, NULL, NULL);
         EffectEspgenDelete(1, 2, NULL);
         EffectEfmDelete(1, 2, NULL);
@@ -812,7 +838,7 @@ static void cardSceneEnd()
 /* Two enemies wait behind the door. */
 static void doorTask()
 {
-    if (!RSF_CK(pG->room_no, 16)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_EM_SET)) {
         cEmDoor* door[1];
 
         getRoomEtcDoor(1, door, 1);
@@ -820,7 +846,7 @@ static void doorTask()
             while (!(door[0]->em_flag & 0x10000000)) {
                 SceSleep(1);
             }
-            RSF_ON(pG->room_no, 16);
+            RSF_ON(pG->room_no, RSF_DOOR_EM_SET);
             if ((u32)SceCountEmAlive(0x1D, -1) < 8) {
                 setEm(0x83, 7, false, true, true);
                 setEm(0x84, 7, false, true, true);
@@ -832,8 +858,8 @@ static void doorTask()
 
 static void autoSave()
 {
-    if (!RSF_CK(pG->room_no, 15)) {
-        RSF_ON(pG->room_no, 15);
+    if (!RSF_CK(pG->room_no, RSF_SAVED)) {
+        RSF_ON(pG->room_no, RSF_SAVED);
         GameSave.save(pSaveData, -1);
     }
     SceExit();

@@ -1,3 +1,4 @@
+/* Room 307: the panel with the lamps that locks the door, and the enemy on the table */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
@@ -22,6 +23,13 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R307_SAVE_FLAG {
+    RSF_EM_CAME = 0,                 /* the player has the item, the enemy has broken through the door */
+    RSF_EM_SEEN = 1,                 /* the camera has shown the enemy on the table */
+    RSF_PANEL_SOLVED = 2,
+};
 
 #define PANEL_LAMP_NUM 9
 
@@ -94,10 +102,10 @@ void R307Init()
     if (getRoomEtcWindow(11, &window, 1)) {
         window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SEEN)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emEvent, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_CAME)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
     } else {
         SceAtSetEnable(2, false);
@@ -288,7 +296,7 @@ static void panelTask()
         SceSleep(1);
     } while (!end);
     if (open == true) {
-        RSF_ON(pG->room_no, 2);
+        RSF_ON(pG->room_no, RSF_PANEL_SOLVED);
         Flg_on(pG->door_flag, 96);
         SceAtSetEnable(5, false);
         SceAtSetEnable(9, false);
@@ -322,7 +330,7 @@ static void initPanel()
 {
     pWork->door_kind = EspPullCoreKind();
     getRoomEtcBarred(0x32, &pWork->door, 1);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_PANEL_SOLVED)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)panelTask, NULL, 1);
         if (pWork->door) {
             pWork->door->setLockMode(1);
@@ -390,7 +398,7 @@ static void endEmEvent()
 /* The camera shows the enemy on the table. */
 static void emEvent()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EM_SEEN);
     SceSetEventCancel(true, (void*)endEmEvent, NULL, -1, true);
     pWork->str_id = SndStrReq(0, 3, 0x80000003, 0, 0, 0.0f);
     SceEventStart(true);
@@ -420,7 +428,7 @@ static void setAppear()
 /* The enemy breaks through the door. */
 static void appearTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EM_CAME);
     SCF_ON(SCENARIO_FLAG_33);
     SceAtSetEnable(7, false);
     SceAtSetEnable(8, false);

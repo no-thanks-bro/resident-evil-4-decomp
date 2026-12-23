@@ -1,3 +1,4 @@
+/* Room 50a: the giant, who breaks two gates and two walls */
 #include "new.h"
 #include "flag_rsf.h"
 #include "atari.h"
@@ -21,6 +22,23 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R50A_SAVE_FLAG {
+    RSF_GATE0_BROKEN = 0,
+    RSF_GATE1_BROKEN = 1,
+    RSF_WALL0_BROKEN = 2,
+    RSF_WALL1_BROKEN = 3,
+    RSF_GIANT_CAME = 6,
+};
+
+/* What holds until the player leaves. */
+enum R50A_ROOM_FLAG {
+    RMF_GATE0_HIT = 0,               /* the giant (em2b) sets these four */
+    RMF_GATE1_HIT = 1,
+    RMF_WALL0_HIT = 2,
+    RMF_WALL1_HIT = 3,
+};
 
 /* The things that the giant can break: two gates and two walls */
 struct R50A_WORK {
@@ -71,26 +89,26 @@ void R50aInit()
     pWork->eat[1] = EatMgr.create(DataAdr(pG->room_data, 35), 0, &gate_pos1, &gate_ang1, 0);
     pWork->eat[2] = EatMgr.create(DataAdr(pG->room_data, 36), 0, &wall_pos0, &wall_ang0, 0);
     pWork->eat[3] = EatMgr.create(DataAdr(pG->room_data, 36), 0, &wall_pos1, &wall_ang1, 0);
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_GATE0_BROKEN)) {
         setBrokenGate0();
     } else {
         SceAtSetEnable(0x83, false);
         SceAtSetEnable(0x87, false);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_GATE1_BROKEN)) {
         setBrokenGate1();
     } else {
         SceAtSetEnable(0x88, false);
         SceAtSetEnable(0x8A, false);
         SceAtSetEnable(0xAC, false);
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_WALL0_BROKEN)) {
         setBrokenWall0();
     }
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_WALL1_BROKEN)) {
         setBrokenWall1();
     }
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_GIANT_CAME)) {
         pWork->str = SndStrReq(1, 0x4C, 0x80000001, 0, 0, 0.0f);
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
     }
@@ -102,7 +120,7 @@ void R50aInit()
 
 void R50aMain()
 {
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_GIANT_CAME)) {
         if (SceCountEmAlive(0x2B, -1) == 0) {
             CamCtrl.AreaOnOff(1, 0, 0);
             SceAtSetEnable(4, true);
@@ -128,20 +146,20 @@ static void initParts()
 static void breakTask()
 {
     for (;;) {
-        if (RMF_CK(0) && !RSF_CK(pG->room_no, 0)) {
-            RSF_ON(pG->room_no, 0);
+        if (RMF_CK(RMF_GATE0_HIT) && !RSF_CK(pG->room_no, RSF_GATE0_BROKEN)) {
+            RSF_ON(pG->room_no, RSF_GATE0_BROKEN);
             breakGate0();
         }
-        if (RMF_CK(1) && !RSF_CK(pG->room_no, 1)) {
-            RSF_ON(pG->room_no, 1);
+        if (RMF_CK(RMF_GATE1_HIT) && !RSF_CK(pG->room_no, RSF_GATE1_BROKEN)) {
+            RSF_ON(pG->room_no, RSF_GATE1_BROKEN);
             breakGate1();
         }
-        if (RMF_CK(2) && !RSF_CK(pG->room_no, 2)) {
-            RSF_ON(pG->room_no, 2);
+        if (RMF_CK(RMF_WALL0_HIT) && !RSF_CK(pG->room_no, RSF_WALL0_BROKEN)) {
+            RSF_ON(pG->room_no, RSF_WALL0_BROKEN);
             breakWall0();
         }
-        if (RMF_CK(3) && !RSF_CK(pG->room_no, 3)) {
-            RSF_ON(pG->room_no, 3);
+        if (RMF_CK(RMF_WALL1_HIT) && !RSF_CK(pG->room_no, RSF_WALL1_BROKEN)) {
+            RSF_ON(pG->room_no, RSF_WALL1_BROKEN);
             breakWall1();
         }
         SceSleep(1);
@@ -258,7 +276,7 @@ static void eventEnd()
 
 static void eventTask()
 {
-    RSF_ON(pG->room_no, 6);
+    RSF_ON(pG->room_no, RSF_GIANT_CAME);
     pWork->em.setEm(19, -1, true, true, true);
     EM_LIST* list = &pG->em_list[18];
     list->pos_x = -165;

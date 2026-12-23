@@ -33,6 +33,37 @@
 #include "scr_smd.h"
 #include "st3.h"
 
+/* What the game remembers of this room. */
+enum R318_SAVE_FLAG {
+    RSF_CLEARED = 0,                 /* all beams are behind him */
+    RSF_TALK_DONE = 1,
+};
+
+/* What holds until the player leaves. */
+enum R318_ROOM_FLAG {
+    RMF_START_DONE = 0,
+    RMF_DOORS_LOCKED = 1,
+    RMF_LASER0_STARTED = 2,
+    RMF_LASER1_STARTED = 3,
+    RMF_LASER2_STARTED = 4,
+    RMF_LASER3_STARTED = 5,
+    RMF_SWITCH_DONE = 7,
+    RMF_LASER_END = 12,
+    RMF_LASER_MET = 13,              /* he was hit, or he has jumped */
+    RMF_LASER_DRAWN = 14,
+    RMF_ESCAPE_TIME = 15,            /* the time for the buttons runs */
+    RMF_LASER0_GONE = 19,
+    RMF_LASER1_GONE = 20,
+    RMF_LASER2_GONE = 21,
+    RMF_LASER3_GONE = 22,
+    RMF_LASER4_GONE = 23,
+    RMF_LAST_LASER_STARTED = 25,
+    RMF_LASER_SHOWN = 26,            /* the first beams are there */
+    RMF_AT_DOOR0 = 64,               /* the areas of the room set these three */
+    RMF_AT_DOOR1 = 65,
+    RMF_AT_DOOR2 = 66,
+};
+
 #define R318_DOOR_MAX 4
 #define R318_LASER_MAX 15
 
@@ -138,7 +169,7 @@ inline void execLaser(int no)
 
 /* A beam has hit him. */
 #define HIT_LASER()                                                                                                                     \
-    RMF_ON(13);                                                                                                                         \
+    RMF_ON(RMF_LASER_MET);                                                                                                              \
     VibSetData(DataAdr(pG->core_data, 7), 7, 1);                                                                                       \
     QuakeExec(0, 0, 5, 22.0f, 2);                                                                                                       \
     SetPlDamage(NULL, dieMove)
@@ -149,7 +180,7 @@ void R318Init()
     SceAtSetEnable(10, false);
     SceAtSetEnable(11, false);
     SceAtSetEnable(15, false);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_CLEARED)) {
         SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)switchTask, NULL, 1);
     }
@@ -161,7 +192,7 @@ void R318Init()
     if (pG->room_no_old == 0x31A) {
         SceExec(SCE_TASK_ANY, (void*)SceElevator, &elevator_arrive, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_TALK_DONE)) {
         SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)talkTask, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 8, 0x2001, 5, NULL, NULL);
@@ -240,7 +271,7 @@ static void talkEnd()
 /* Called when a laser is drawn: its beam goes from one end of the model to the other. */
 void R318LaserCallBackFunc(cObjScr* obj)
 {
-    if (RMF_CK(14) && obj->isTrans() == true) {
+    if (RMF_CK(RMF_LASER_DRAWN) && obj->isTrans() == true) {
         cParts* end[2];
 
         end[0] = GetPartsAddr(obj->parts, 2);
@@ -279,13 +310,13 @@ static void setBeam(Vec from, Vec to, u8 r, u8 g, u8 b, u8 a, float len)
 static void doorTask(int no)
 {
     if (no == 0) {
-        moveDoor(0, 64, 12, 13);
+        moveDoor(0, RMF_AT_DOOR0, 12, 13);
     }
     if (no == 1) {
-        moveDoor(1, 65, 14, 15);
+        moveDoor(1, RMF_AT_DOOR1, 14, 15);
     }
     if (no == 2) {
-        moveDoor(2, 66, 17, 16);
+        moveDoor(2, RMF_AT_DOOR2, 17, 16);
     }
     SceExit();
 }
@@ -362,7 +393,7 @@ static void moveDoor(int no, int flag, int obj_no1, int obj_no0)
     if (door->obj[0] && door->obj[1]) {
         for (;;) {
             SceSleep(1);
-            if (RMF_CK(1)) {
+            if (RMF_CK(RMF_DOORS_LOCKED)) {
                 continue;
             }
             if (RMF_CK(flag)) {
@@ -408,10 +439,10 @@ static void moveDoor(int no, int flag, int obj_no1, int obj_no0)
 /* All beams are behind him: the way on opens. */
 static void clearTask()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_CLEARED)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_CLEARED);
     SceEventStart(false);
     CamCtrl.CutCall(4);
     for (int i = 0; i < 30; i++) {
@@ -427,7 +458,7 @@ static void clearTask()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    RMF_OFF(1);
+    RMF_OFF(RMF_DOORS_LOCKED);
     SceAtSetEnable(15, false);
     SceAtSetEnable(9, false);
     SceAtSetEnable(10, false);
@@ -442,11 +473,11 @@ static void switchTask()
     cObjScr* obj;
 
     SndCall(6, 6, &pPL->pos, 0, 0, NULL);
-    if (RMF_CK(7)) {
-        if (RMF_CK(25)) {
+    if (RMF_CK(RMF_SWITCH_DONE)) {
+        if (RMF_CK(RMF_LAST_LASER_STARTED)) {
             SceExit();
         }
-        RMF_ON(25);
+        RMF_ON(RMF_LAST_LASER_STARTED);
 
         void* mot[R318_LASER_MAX] = {
             ROOM_FILE(66), ROOM_FILE(67), ROOM_FILE(68), ROOM_FILE(69), ROOM_FILE(70), ROOM_FILE(71), ROOM_FILE(72), ROOM_FILE(73),
@@ -462,8 +493,8 @@ static void switchTask()
         }
         SceExit();
     }
-    if (!RMF_CK(7)) {
-        RMF_ON(7);
+    if (!RMF_CK(RMF_SWITCH_DONE)) {
+        RMF_ON(RMF_SWITCH_DONE);
         SceUpCut(2, 4, -1, (UP_CUT_ATTR)4);
         CamCtrl.Comeback(0);
 
@@ -523,14 +554,14 @@ static void switchEnd()
 /* He comes in: the door closes behind him and the first beams appear. */
 static void startTask()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_START_DONE)) {
         SceExit();
     }
-    RMF_ON(0);
-    RMF_ON(1);
+    RMF_ON(RMF_START_DONE);
+    RMF_ON(RMF_DOORS_LOCKED);
     Flg_off(pG->door_flag, 120);
     SceAtSetEnable(8, false);
-    RMF_OFF(26);
+    RMF_OFF(RMF_LASER_SHOWN);
     SceEventStart(false);
     SceSetEventCancel(true, (void*)startEnd, NULL, -1, true);
     pPL->beginEvent(0);
@@ -572,7 +603,7 @@ static void startTask()
             obj->setTrans(true);
         }
     }
-    RMF_ON(26);
+    RMF_ON(RMF_LASER_SHOWN);
     setLaserEffect(num, 0, 2);
     SndCall(6, 3, NULL, 0, 0, NULL);
 
@@ -593,11 +624,11 @@ static void startEnd()
     SceExec(SCE_TASK_ANY, (void*)laserCtrlTask, NULL, 0, SCE_PRIORITY_2, NULL);
     closeDoor(0);
     deleteEffect(0x2001, 2);
-    if (!RMF_CK(26)) {
+    if (!RMF_CK(RMF_LASER_SHOWN)) {
         /* not used */
         void* mot[3] = { ROOM_FILE(132), ROOM_FILE(133), ROOM_FILE(134) };
 
-        RMF_ON(26);
+        RMF_ON(RMF_LASER_SHOWN);
         setLaserEffect(3, 0, 2);
         SndCall(6, 3, NULL, 0, 0, NULL);
     }
@@ -614,23 +645,23 @@ static void startEnd()
 /* Starts the beams of a stretch when he gets there. */
 static void laserCtrlTask()
 {
-    while (!RSF_CK(pG->room_no, 0)) {
-        if (Flg_ck(pG->loop_flag, 3) && !RMF_CK(2)) {
-            RMF_ON(2);
+    while (!RSF_CK(pG->room_no, RSF_CLEARED)) {
+        if (Flg_ck(pG->loop_flag, 3) && !RMF_CK(RMF_LASER0_STARTED)) {
+            RMF_ON(RMF_LASER0_STARTED);
             execLaser(0);
         }
-        if (Flg_ck(pG->loop_flag, 4) && !RMF_CK(3)) {
-            RMF_ON(3);
+        if (Flg_ck(pG->loop_flag, 4) && !RMF_CK(RMF_LASER1_STARTED)) {
+            RMF_ON(RMF_LASER1_STARTED);
             stopLaser(0);
             execLaser(1);
         }
-        if (Flg_ck(pG->loop_flag, 5) && !RMF_CK(4)) {
-            RMF_ON(4);
+        if (Flg_ck(pG->loop_flag, 5) && !RMF_CK(RMF_LASER2_STARTED)) {
+            RMF_ON(RMF_LASER2_STARTED);
             stopLaser(1);
             execLaser(2);
         }
-        if (Flg_ck(pG->loop_flag, 6) && RMF_CK(21) && !RMF_CK(5)) {
-            RMF_ON(5);
+        if (Flg_ck(pG->loop_flag, 6) && RMF_CK(RMF_LASER2_GONE) && !RMF_CK(RMF_LASER3_STARTED)) {
+            RMF_ON(RMF_LASER3_STARTED);
             execLaser(3);
         }
         SceSleep(1);
@@ -645,7 +676,7 @@ static void setLaserEffect(int num, int est, int core)
 
         if (obj) {
             if (est == 0) {
-                RMF_ON(14);
+                RMF_ON(RMF_LASER_DRAWN);
             }
             if (est == 2) {
                 pWork->laser_se = SndCall(6, 12, &obj->pos, 0, 0, NULL);
@@ -695,9 +726,9 @@ static void laserTask(int no)
     int type;
     int mot_flag;
 
-    RMF_OFF(12);
-    RMF_OFF(13);
-    RMF_OFF(15);
+    RMF_OFF(RMF_LASER_END);
+    RMF_OFF(RMF_LASER_MET);
+    RMF_OFF(RMF_ESCAPE_TIME);
     pWork->next_wait = 0;
     pWork->field_0xf0 = 0;
     pWork->escape_time = 0;
@@ -777,8 +808,8 @@ static void laserTask(int no)
         }
     }
     SceSleep(1);
-    while (!RMF_CK(12)) {
-        if (!RMF_CK(13)) {
+    while (!RMF_CK(RMF_LASER_END)) {
+        if (!RMF_CK(RMF_LASER_MET)) {
             /* Beams that he walks past */
             if (type == 2) {
                 for (int i = 0; i < l_num; i++) {
@@ -803,7 +834,7 @@ static void laserTask(int no)
 
                     if (parts) {
                         if (fabsf(parts->world.x - pPL->pos.x) <= escape_range[no]) {
-                            if (!RMF_CK(15)) {
+                            if (!RMF_CK(RMF_ESCAPE_TIME)) {
                                 pWork->escape_time = 60;
                                 if (pG->rank < 4) {
                                     pWork->escape_time = 90;
@@ -817,15 +848,15 @@ static void laserTask(int no)
                                 if (pG->rank >= 10) {
                                     pWork->escape_time = 60;
                                 }
-                                RMF_ON(15);
+                                RMF_ON(RMF_ESCAPE_TIME);
                             }
                             ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                             if (IS_ESCAPE_KEY()) {
-                                RMF_ON(13);
+                                RMF_ON(RMF_LASER_MET);
                                 SetPlDamage(NULL, escapeMove3);
                             }
                         }
-                        if (RMF_CK(15)) {
+                        if (RMF_CK(RMF_ESCAPE_TIME)) {
                             pWork->escape_time--;
                             if (pWork->escape_time <= 0 || fabsf(parts->world.x - pPL->pos.x) >= escape_range[no]) {
                                 if (pWork->laser_se) {
@@ -863,7 +894,7 @@ static void laserTask(int no)
                         if (fabsf(parts->world.x - pPL->pos.x) <= range) {
                             ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                             if (IS_ESCAPE_KEY()) {
-                                RMF_ON(13);
+                                RMF_ON(RMF_LASER_MET);
                                 switch (no) {
                                 case 2:
                                     SetPlDamage(NULL, escapeMove2);
@@ -883,7 +914,7 @@ static void laserTask(int no)
                         }
                     }
                     if (no != 4 && MotionGetState(obj)) {
-                        RMF_ON(12);
+                        RMF_ON(RMF_LASER_END);
                         stopLaser(no);
                     }
                 }
@@ -921,24 +952,24 @@ static void stopLaser(int no)
     }
     switch (no) {
     case 0:
-        RMF_ON(19);
+        RMF_ON(RMF_LASER0_GONE);
         break;
     case 1:
-        RMF_ON(20);
+        RMF_ON(RMF_LASER1_GONE);
         break;
     case 2:
-        RMF_ON(21);
+        RMF_ON(RMF_LASER2_GONE);
         break;
     case 3:
-        RMF_ON(22);
+        RMF_ON(RMF_LASER3_GONE);
         break;
     case 4:
-        RMF_ON(23);
+        RMF_ON(RMF_LASER4_GONE);
         break;
     }
     deleteEffect(1, 2);
-    RMF_OFF(14);
-    RMF_ON(12);
+    RMF_OFF(RMF_LASER_DRAWN);
+    RMF_ON(RMF_LASER_END);
     if (no == 4) {
         SceExec(SCE_TASK_ANY, (void*)clearTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
@@ -946,7 +977,7 @@ static void stopLaser(int no)
 
 inline void endEscape(int no)
 {
-    RMF_ON(12);
+    RMF_ON(RMF_LASER_END);
     stopLaser(no);
     pPL->atari_info.on();
     SPF_OFF(STOP_FLAG_00);

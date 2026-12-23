@@ -1,3 +1,4 @@
+/* Room 400: a place of The Mercenaries */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -21,6 +22,29 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R400_SAVE_FLAG {
+    RSF_ITEM0_EM_SET = 0,            /* the enemies who come once the item is taken */
+    RSF_ITEM1_EM_SET = 1,
+    RSF_ITEM2_EM_SET = 2,
+    RSF_BOX0_OPEN = 3,
+    RSF_BOX1_OPEN = 4,
+    RSF_BOX2_OPEN = 5,
+};
+
+/* What holds until the player leaves. */
+enum R400_ROOM_FLAG {
+    RMF_EM_COUNTED = 0,
+    RMF_EM_MAY_COME = 1,             /* 15 seconds are over */
+    RMF_KILLED_10 = 3,
+    RMF_KILLED_25 = 4,
+    RMF_KILLED_35 = 5,
+    RMF_OBJ_HIDDEN = 7,              /* object 0x1E stands between the camera and the player */
+    RMF_STRONG0_DUE = 16,            /* two strong enemies come as soon as there is room for them */
+    RMF_STRONG1_DUE = 17,
+    RMF_STRONG2_DUE = 18,
+};
 
 struct R400_WORK {
     u32 em_num;                      /* 0x00: enemies in the room now */
@@ -83,9 +107,9 @@ void R400Init()
     init.get_mes[3] = 10;
     init.complete_mes = 11;
     MercSysInitRoom(&init);
-    SceSetItemEvent(0xB, 0x98, 3, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x46, false);
-    SceSetItemEvent(0xD, 0x9A, 4, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x47, false);
-    SceSetItemEvent(0xE, 0x9B, 5, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x48, false);
+    SceSetItemEvent(0xB, 0x98, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x46, false);
+    SceSetItemEvent(0xD, 0x9A, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x47, false);
+    SceSetItemEvent(0xE, 0x9B, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x48, false);
 
     cEmDoor* door;
     cEmDoor* door2;
@@ -264,9 +288,9 @@ void R400Main()
 {
     if (!STA_CK(STATUS_FLAG_13)) {
         pWork->em_num = SceCountEmAlive(0x10, 0x20);
-        if (pWork->delete_time == 1 && !RMF_CK(0)) {
+        if (pWork->delete_time == 1 && !RMF_CK(RMF_EM_COUNTED)) {
             pWork->em_total = pWork->em_num;
-            RMF_ON(0);
+            RMF_ON(RMF_EM_COUNTED);
         }
         pWork->delete_time++;
         if (pWork->delete_time > 300) {
@@ -278,9 +302,9 @@ void R400Main()
         }
         pWork->time++;
         if (pWork->time > 450) {
-            RMF_ON(1);
+            RMF_ON(RMF_EM_MAY_COME);
         }
-        if (RMF_CK(1)) {
+        if (RMF_CK(RMF_EM_MAY_COME)) {
             if (Flg_ck(pG->loop_flag, 0)) {
                 setEnemies0();
             }
@@ -302,55 +326,55 @@ void R400Main()
             if (Flg_ck(pG->loop_flag, 6)) {
                 setEnemies6();
             }
-            if (RMF_CK(16) && pWork->em_num < 7) {
+            if (RMF_CK(RMF_STRONG0_DUE) && pWork->em_num < 7) {
                 resetEnemy(0x11, 0);
                 resetEnemy(0x12, 1);
-                RMF_OFF(16);
+                RMF_OFF(RMF_STRONG0_DUE);
             }
-            if (RMF_CK(17) && pWork->em_num < 7) {
+            if (RMF_CK(RMF_STRONG1_DUE) && pWork->em_num < 7) {
                 resetEnemy(0x61, 0);
                 resetEnemy(0x62, 1);
-                RMF_OFF(17);
+                RMF_OFF(RMF_STRONG1_DUE);
             }
-            if (RMF_CK(18) && pWork->em_num < 7) {
+            if (RMF_CK(RMF_STRONG2_DUE) && pWork->em_num < 7) {
                 resetEnemy(0x76, 0);
                 resetEnemy(0x77, 1);
-                RMF_OFF(18);
+                RMF_OFF(RMF_STRONG2_DUE);
             }
-            if (SceAtItemFlgCk(0x80) == 1 && !RSF_CK(pG->room_no, 0) && Flg_ck(pG->loop_flag, 8)) {
-                RSF_ON(pG->room_no, 0);
+            if (SceAtItemFlgCk(0x80) == 1 && !RSF_CK(pG->room_no, RSF_ITEM0_EM_SET) && Flg_ck(pG->loop_flag, 8)) {
+                RSF_ON(pG->room_no, RSF_ITEM0_EM_SET);
                 setEnemiesItem0();
             }
-            if (SceAtItemFlgCk(0x81) == 1 && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 9)) {
-                RSF_ON(pG->room_no, 1);
+            if (SceAtItemFlgCk(0x81) == 1 && !RSF_CK(pG->room_no, RSF_ITEM1_EM_SET) && Flg_ck(pG->loop_flag, 9)) {
+                RSF_ON(pG->room_no, RSF_ITEM1_EM_SET);
                 setEnemiesItem1();
             }
-            if (SceAtItemFlgCk(0x82) == 1 && !RSF_CK(pG->room_no, 2) && Flg_ck(pG->loop_flag, 10)) {
-                RSF_ON(pG->room_no, 2);
+            if (SceAtItemFlgCk(0x82) == 1 && !RSF_CK(pG->room_no, RSF_ITEM2_EM_SET) && Flg_ck(pG->loop_flag, 10)) {
+                RSF_ON(pG->room_no, RSF_ITEM2_EM_SET);
                 setEnemiesItem2();
             }
-            if (pWork->em_total != 0 && pWork->em_total - pWork->em_num >= 10 && !RMF_CK(3)) {
-                RMF_ON(3);
-                RMF_ON(16);
+            if (pWork->em_total != 0 && pWork->em_total - pWork->em_num >= 10 && !RMF_CK(RMF_KILLED_10)) {
+                RMF_ON(RMF_KILLED_10);
+                RMF_ON(RMF_STRONG0_DUE);
             }
-            if (pWork->em_total != 0 && pWork->em_total - pWork->em_num >= 25 && !RMF_CK(4)) {
-                RMF_ON(4);
-                RMF_ON(17);
+            if (pWork->em_total != 0 && pWork->em_total - pWork->em_num >= 25 && !RMF_CK(RMF_KILLED_25)) {
+                RMF_ON(RMF_KILLED_25);
+                RMF_ON(RMF_STRONG1_DUE);
             }
-            if (pWork->em_total != 0 && pWork->em_total - pWork->em_num >= 35 && !RMF_CK(5)) {
-                RMF_ON(5);
-                RMF_ON(18);
+            if (pWork->em_total != 0 && pWork->em_total - pWork->em_num >= 35 && !RMF_CK(RMF_KILLED_35)) {
+                RMF_ON(RMF_KILLED_35);
+                RMF_ON(RMF_STRONG2_DUE);
             }
         }
     }
     if (Flg_ck(pG->loop_flag, 33)) {
-        if (!RMF_CK(7)) {
-            RMF_ON(7);
+        if (!RMF_CK(RMF_OBJ_HIDDEN)) {
+            RMF_ON(RMF_OBJ_HIDDEN);
             SmdSetTrans(0x1E, 0);
         }
     } else {
-        if (RMF_CK(7)) {
-            RMF_OFF(7);
+        if (RMF_CK(RMF_OBJ_HIDDEN)) {
+            RMF_OFF(RMF_OBJ_HIDDEN);
             SmdSetTrans(0x1E, 1);
         }
     }
@@ -437,13 +461,13 @@ static void resetEnemy(u32 no, int second)
 /* An enemy comes and runs to the player; 1 = he did. */
 static int setEnemy(u32 no, int limit)
 {
-    if (RMF_CK(16)) {
+    if (RMF_CK(RMF_STRONG0_DUE)) {
         return 0;
     }
-    if (RMF_CK(17)) {
+    if (RMF_CK(RMF_STRONG1_DUE)) {
         return 0;
     }
-    if (RMF_CK(18)) {
+    if (RMF_CK(RMF_STRONG2_DUE)) {
         return 0;
     }
     if (limit == 1 && pWork->em_num >= 8) {

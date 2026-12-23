@@ -11,6 +11,7 @@
 #include "pl_wep.h"
 #include "ps2mtx.h"
 #include "ps2snd.h"
+#include "r320.h"
 #include "roomdata.h"
 #include "sub.h"
 #include "vu0math.h"
@@ -324,7 +325,7 @@ static void Missile_Bomb(cObjMissile* obj, tagVec* pos)
         wk->hit = NULL;
     }
     if (pG->room_no == 0x320) {
-        RMF_ON(0);
+        RMF_ON(RMF_MISSILE_HIT);
     }
     obj->setRno(4, 0, 0, 0);
 }

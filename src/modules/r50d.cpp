@@ -1,3 +1,4 @@
+/* Room 50d: five boxes, and a door that is looked at first */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
@@ -13,6 +14,16 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R50D_SAVE_FLAG {
+    RSF_BOX0_OPEN = 2,
+    RSF_BOX1_OPEN = 3,
+    RSF_BOX2_OPEN = 4,
+    RSF_BOX3_OPEN = 5,
+    RSF_BOX4_OPEN = 6,
+    RSF_DOOR_SEEN = 7,
+};
 
 struct R50D_WORK {
     cEmDoor* door;                   /* 0x00 */
@@ -41,14 +52,14 @@ void R50dInit()
         pWork->door->setCloseLock();
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
     }
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_SEEN)) {
         SceAtSetEnable(5, false);
     }
-    SceSetItemEvent(7, 0x88, 2, 9, (void*)openBox, (void*)setOpenedBox, (void*)33, false);
-    SceSetItemEvent(8, 0x90, 3, 10, (void*)openBox, (void*)setOpenedBox, (void*)35, false);
-    SceSetItemEvent(12, 0x8A, 4, 11, (void*)openBox, (void*)setOpenedBox, (void*)38, false);
-    SceSetItemEvent(11, 0x80, 5, 12, (void*)openBox, (void*)setOpenedBox, (void*)39, false);
-    SceSetItemEvent(14, 0x91, 6, 13, (void*)openBox, (void*)setOpenedBox, (void*)42, false);
+    SceSetItemEvent(7, 0x88, RSF_BOX0_OPEN, 9, (void*)openBox, (void*)setOpenedBox, (void*)33, false);
+    SceSetItemEvent(8, 0x90, RSF_BOX1_OPEN, 10, (void*)openBox, (void*)setOpenedBox, (void*)35, false);
+    SceSetItemEvent(12, 0x8A, RSF_BOX2_OPEN, 11, (void*)openBox, (void*)setOpenedBox, (void*)38, false);
+    SceSetItemEvent(11, 0x80, RSF_BOX3_OPEN, 12, (void*)openBox, (void*)setOpenedBox, (void*)39, false);
+    SceSetItemEvent(14, 0x91, RSF_BOX4_OPEN, 13, (void*)openBox, (void*)setOpenedBox, (void*)42, false);
     SceAtSetActColor(13, (SCEAT_ACT_COL)1);
     if (pG->room_no_old == 0x50E) {
         setEnemies();
@@ -114,7 +125,7 @@ static void setOpenedBox(int no)
 
 static void doorLook()
 {
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_SEEN)) {
         SceEventStart(false);
         CamCtrl.CutCall(7);
         SndCall(6, 3, NULL, 0, 0, NULL);
@@ -122,7 +133,7 @@ static void doorLook()
             SceSleep(1);
         }
         SceMesSet(0, 0, 1, 100, mesBottom());
-        RSF_ON(pG->room_no, 7);
+        RSF_ON(pG->room_no, RSF_DOOR_SEEN);
         SceAtSetEnable(5, true);
         SceEventEnd(0);
     } else {

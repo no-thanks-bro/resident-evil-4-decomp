@@ -1,3 +1,4 @@
+/* Room 513: the two towers with the guns, the gondolas, and the alarm */
 #include "noname.h"
 #include "fade_white.h"
 #include "new.h"
@@ -47,6 +48,37 @@
 #include "st5.h"
 #include "sub.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R513_SAVE_FLAG {
+    RSF_BOX_OPEN = 2,
+    RSF_TOWER0_SEEN = 3,
+    RSF_TOWER1_SEEN = 4,
+    RSF_TOWER1_FALLEN = 5,
+    RSF_TOWER1_GATE_FREE = 6,        /* the enemy at the gun in front of it is dead */
+    RSF_BATTERY0_BROKEN = 7,
+    RSF_BATTERY0_USED = 8,
+    RSF_KEY0_USED = 9,
+    RSF_KEY1_USED = 10,
+    RSF_GONDOLA_ON = 11,
+    RSF_SAVED = 12,
+    RSF_BATTERY1_USED = 13,
+    RSF_FALL_END = 14,
+    RSF_CALL_NUM = 15,               /* six bits: how many enemies came */
+};
+
+/* What holds until the player leaves. */
+enum R513_ROOM_FLAG {
+    RMF_CLOCK_STARTED = 1,           /* the first one of the second tower is dead: the alarm */
+    RMF_CLOCK_STOPPED = 2,
+    RMF_TIME_UP = 3,
+    RMF_TOWER1_TASK_ON = 4,
+    RMF_TOWER1_CLEARED = 5,
+    RMF_BATTERY0_END = 6,
+    RMF_CANCEL_FALL = 7,
+    RMF_TOWER0_CLEARED = 8,
+    RMF_AT_BATTERY1 = 9,
+};
 
 #define GON_NUM 4
 #define BATTERY_NUM 2
@@ -275,7 +307,7 @@ void R513Init()
     WireSetMot((WireIdEnum)6, DataAdr(pG->room_data, 71), DataAdr(pG->room_data, 67),
                DataAdr(pG->room_data, 72), DataAdr(pG->room_data, 68), DataAdr(pG->room_data, 73), DataAdr(pG->room_data, 69),
                DataAdr(pG->room_data, 74), DataAdr(pG->room_data, 70));
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_GONDOLA_ON)) {
         initGon(true);
         startGon();
     } else {
@@ -287,7 +319,7 @@ void R513Init()
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)rideGon, (void*)0, 1);
     SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)rideGon, (void*)1, 1);
     SceAtDataSet_exec(17, SCE_LEVEL_ANY, 0, (void*)rideGon, (void*)2, 1);
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_TOWER1_FALLEN)) {
         SceExec(SCE_TASK_ANY, (void*)startEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)atEnemy0, NULL, 1);
         SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)atEnemy1, NULL, 1);
@@ -299,10 +331,10 @@ void R513Init()
     } else {
         pWork->em[EM_AFTER_FALL].setEm(32, -1, true, true, true);
     }
-    SceSetItemEvent(8, 0xAD, 2, 0x1B, (void*)openBox, (void*)setOpenedBox, (void*)0xAD, false);
+    SceSetItemEvent(8, 0xAD, RSF_BOX_OPEN, 0x1B, (void*)openBox, (void*)setOpenedBox, (void*)0xAD, false);
     initSat();
     initEat();
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_GONDOLA_ON)) {
         openTower0Sat();
     }
     initBattery();
@@ -312,7 +344,7 @@ void R513Init()
     obj = SmdGetObjPtr(0xAF);
     obj->be_flag |= BE_TRANS;
     SceAtDataSet_exec(21, SCE_LEVEL_ANY, 0, (void*)battery0Task, NULL, 1);
-    if (!RSF_CK(pG->room_no, 9)) {
+    if (!RSF_CK(pG->room_no, RSF_KEY0_USED)) {
         SceAtSetEnable(21, false);
         SceExec(SCE_TASK_ANY, (void*)key0Task, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtDataSet_exec(23, SCE_LEVEL_ANY, 0, (void*)atKey0, NULL, 1);
@@ -321,14 +353,14 @@ void R513Init()
         setKey0();
     }
     SceAtDataSet_exec(22, SCE_LEVEL_ANY, 0, (void*)battery1Task, NULL, 1);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_KEY1_USED)) {
         SceAtSetEnable(22, false);
         SceExec(SCE_TASK_ANY, (void*)key1Task, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)atKey1, NULL, 1);
     } else {
         SceAtSetEnable(24, false);
     }
-    if (RSF_CK(pG->room_no, 7)) {
+    if (RSF_CK(pG->room_no, RSF_BATTERY0_BROKEN)) {
         SceAtSetEnable(21, false);
         SceAtSetEnable(23, false);
         SmdGetObjPtr(0xA1)->be_flag &= ~BE_TRANS;
@@ -344,15 +376,15 @@ void R513Init()
         SceAtSetEnable(32, false);
         SeAtSetOnOff(3, 0);
     }
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_TOWER0_SEEN)) {
         SceAtDataSet_exec(18, SCE_LEVEL_ANY, 0, (void*)atTower0, NULL, 1);
-    } else if (!RSF_CK(pG->room_no, 11)) {
+    } else if (!RSF_CK(pG->room_no, RSF_GONDOLA_ON)) {
         startTower0Em();
         SceExec(SCE_TASK_ANY, (void*)tower0Task, NULL, 0, SCE_PRIORITY_2, NULL);
         pWork->area = -1;
         pWork->area0_task = SceExec(SCE_TASK_ANY, (void*)area0Task, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RSF_CK(pG->room_no, 4)) {
+    if (!RSF_CK(pG->room_no, RSF_TOWER1_SEEN)) {
         SceAtSetEnable(27, false);
         SceAtSetEnable(28, false);
         SceAtSetEnable(35, false);
@@ -360,7 +392,7 @@ void R513Init()
         SceAtSetEnable(37, false);
         SceAtDataSet_exec(19, SCE_LEVEL_ANY, 0, (void*)atTower1, NULL, 1);
     }
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_TOWER1_FALLEN)) {
         cEmBox* box;
 
         hideTower();
@@ -376,10 +408,10 @@ void R513Init()
         SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)atFall, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
     }
-    if (!RSF_CK(pG->room_no, 12)) {
+    if (!RSF_CK(pG->room_no, RSF_SAVED)) {
         SceExec(SCE_TASK_ANY, (void*)saveTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (RSF_CK(pG->room_no, 3) && !RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_TOWER0_SEEN) && !RSF_CK(pG->room_no, RSF_TOWER1_FALLEN)) {
         SndRoomStrStart(1, 0, true);
     }
 }
@@ -390,7 +422,7 @@ void R513Main()
     pWork->count++;
     if (pWork->count > 150) {
         pWork->count = 0;
-        if (!RSF_CK(pG->room_no, 14)) {
+        if (!RSF_CK(pG->room_no, RSF_FALL_END)) {
             destroyStrayEm();
         }
     }
@@ -628,7 +660,7 @@ static void checkGonAt()
     for (int i = 0; i < 3; i++) {
         SceAtSetEnable(at[i], false);
     }
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_GONDOLA_ON)) {
         for (int i = 0; i < GON_NUM; i++) {
             if (pWork->gon[i]) {
                 pWork->gon[i]->getPartsPtr(1);
@@ -723,7 +755,7 @@ static void rideGon(int no)
     } else {
         pPL->setPos(end_pos[off][no]);
     }
-    if (RSF_CK(pG->room_no, 6) && off == 1 && no == 1) {
+    if (RSF_CK(pG->room_no, RSF_TOWER1_GATE_FREE) && off == 1 && no == 1) {
         Vec v = end_ang[1][1];
         v.y = -2.8f;
         pPL->setAng(v);
@@ -782,7 +814,7 @@ static void atEnemy0()
 
 static void atEnemy1()
 {
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_TOWER1_GATE_FREE)) {
         EmFarDelete(em_max - 2, (EM_WRAP_NO)EM_NUM, 0, pWork->em);
         callEm(40, 133, 16);
         SceSleep(1);
@@ -804,7 +836,7 @@ static void atEnemy1()
 
 static void atEnemy2()
 {
-    if (RSF_CK(pG->room_no, 6)) {
+    if (RSF_CK(pG->room_no, RSF_TOWER1_GATE_FREE)) {
         EmFarDelete(em_max - 4, (EM_WRAP_NO)EM_NUM, 0, pWork->em);
         callEm(25, 118, 16);
         SceSleep(1);
@@ -842,7 +874,7 @@ static void atEnemy4()
 
 static void atEnemy5()
 {
-    if (!RSF_CK(pG->room_no, 6)) {
+    if (!RSF_CK(pG->room_no, RSF_TOWER1_GATE_FREE)) {
         SceExit();
     }
     EmFarDelete(em_max - 4, (EM_WRAP_NO)EM_NUM, 0, pWork->em);
@@ -1010,7 +1042,7 @@ static void endBattery(int no)
         SmdGetObjPtr(0x9F)->be_flag |= BE_TRANS;
         SmdGetObjPtr(0xA5)->be_flag |= BE_TRANS;
         SmdGetObjPtr(0xA7)->be_flag |= BE_TRANS;
-        if (!RSF_CK(pG->room_no, 7)) {
+        if (!RSF_CK(pG->room_no, RSF_BATTERY0_BROKEN)) {
             SceAtSetEnable(21, true);
         } else {
             SceAtSetEnable(21, false);
@@ -1051,7 +1083,7 @@ static void snipe0Task(int area)
 
                 if (em) {
                     em->SniperModeEnd();
-                    if (RSF_CK(pG->room_no, 8) ||
+                    if (RSF_CK(pG->room_no, RSF_BATTERY0_USED) ||
                         (snipe0_pos[area][i].x == 0.0f && snipe0_pos[area][i].y == 0.0f && snipe0_pos[area][i].z == 0.0f)) {
                         em->SetSnipePos(NULL, 0);
                     } else {
@@ -1377,7 +1409,8 @@ static void aimBattery1()
 /* The game remembers in six flags how many enemies came. */
 static void saveCallNum(int num)
 {
-    int flag[6] = { 15, 16, 17, 18, 19, 20 };
+    int flag[6] = { RSF_CALL_NUM,     RSF_CALL_NUM + 1, RSF_CALL_NUM + 2,
+                    RSF_CALL_NUM + 3, RSF_CALL_NUM + 4, RSF_CALL_NUM + 5 };
 
     for (int i = 0; i < 6; i++) {
         if (num & 1) {
@@ -1391,7 +1424,8 @@ static void saveCallNum(int num)
 
 static void loadCallNum(int* num)
 {
-    int flag[6] = { 15, 16, 17, 18, 19, 20 };
+    int flag[6] = { RSF_CALL_NUM,     RSF_CALL_NUM + 1, RSF_CALL_NUM + 2,
+                    RSF_CALL_NUM + 3, RSF_CALL_NUM + 4, RSF_CALL_NUM + 5 };
 
     *num = 0;
     for (int i = 0; i < 6; i++) {
@@ -1437,10 +1471,10 @@ static void callBattery0Em()
 static void battery0Task()
 {
     pWork->pl_pos = pPL->pos;
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_BATTERY0_USED)) {
         setBattery0Em();
     }
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_BATTERY0_USED);
     startBattery(0);
     aimBattery0();
     if (pWork->area0_task) {
@@ -1449,7 +1483,7 @@ static void battery0Task()
     }
     openEat();
     for (;;) {
-        if (RMF_CK(8)) {
+        if (RMF_CK(RMF_TOWER0_CLEARED)) {
             SceExit();
         }
         SubScreenWait(5);
@@ -1520,19 +1554,19 @@ static void battery1Task()
 {
     pWork->pl_pos = pPL->pos;
     STA_ON(STATUS_FLAG_4E);
-    if (!RSF_CK(pG->room_no, 13)) {
+    if (!RSF_CK(pG->room_no, RSF_BATTERY1_USED)) {
         setBattery1Em();
     }
-    RSF_ON(pG->room_no, 13);
-    RMF_ON(9);
+    RSF_ON(pG->room_no, RSF_BATTERY1_USED);
+    RMF_ON(RMF_AT_BATTERY1);
     startBattery(1);
     if (pWork->area1_task) {
         SceKill(pWork->area1_task);
         pWork->area1_task = NULL;
     }
     aimBattery1();
-    if (!RMF_CK(4)) {
-        RMF_ON(4);
+    if (!RMF_CK(RMF_TOWER1_TASK_ON)) {
+        RMF_ON(RMF_TOWER1_TASK_ON);
         pWork->tower1_task = SceExec(SCE_TASK_ANY, (void*)tower1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     openEat();
@@ -1540,14 +1574,14 @@ static void battery1Task()
         SubScreenWait(5);
         r513_em_near_delete(3000.0f, (EM_WRAP_NO)EM_NUM);
         callBattery1Em();
-        if (Key.trg & 0x40000000 || RMF_CK(5)) {
+        if (Key.trg & 0x40000000 || RMF_CK(RMF_TOWER1_CLEARED)) {
             break;
         }
         SceSleep(1);
     }
     closeTower1Eat();
     destroyBattery1Em();
-    if (RMF_CK(5)) {
+    if (RMF_CK(RMF_TOWER1_CLEARED)) {
         for (int i = 0; i < 45; i++) {
             SubScreenWait(5);
             SceSleep(1);
@@ -1559,11 +1593,11 @@ static void battery1Task()
     pWork->area1_task = SceExec(SCE_TASK_ANY, (void*)area1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->setPos(pWork->pl_pos);
     endBattery(1);
-    if (RMF_CK(5)) {
+    if (RMF_CK(RMF_TOWER1_CLEARED)) {
         SceAtSetEnable(22, false);
         SceAtSetEnable(24, false);
     }
-    RMF_OFF(9);
+    RMF_OFF(RMF_AT_BATTERY1);
     SceExit();
 }
 
@@ -1644,7 +1678,7 @@ static void shootBattery0()
 static void breakBattery0End()
 {
     CamCtrl.Comeback(0);
-    if (!RSF_CK(pG->room_no, 7)) {
+    if (!RSF_CK(pG->room_no, RSF_BATTERY0_BROKEN)) {
         cEm4e* em = (cEm4e*)pWork->em[pWork->last_no].getPtr();
 
         if (em) {
@@ -1656,7 +1690,7 @@ static void breakBattery0End()
             em->r_no[2]++;
         }
     }
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_BATTERY0_BROKEN);
     endBattery(0);
     if (pWork->area0_task) {
         SceKill(pWork->area0_task);
@@ -1679,7 +1713,7 @@ static void breakBattery0End()
     SceAtSetEnable(31, true);
     SceAtSetEnable(32, true);
     SceEventEnd(0);
-    RMF_ON(6);
+    RMF_ON(RMF_BATTERY0_END);
     SceExit();
 }
 
@@ -1690,7 +1724,7 @@ static void breakBattery0Task()
     SceSetEventCancel(true, (void*)breakBattery0End, NULL, -1, true);
     STA_ON(STATUS_FLAG_46);
     shootBattery0();
-    RSF_ON(pG->room_no, 7);
+    RSF_ON(pG->room_no, RSF_BATTERY0_BROKEN);
     endBattery(0);
     cPlayer* pl = pPL;
     setPosAng(pl, -15450.0f, -5350.0f, -12980.0f, 2.3f);
@@ -1799,9 +1833,9 @@ static void tower0Task()
         SceSleep(1);
     }
     if (is_last) {
-        RMF_ON(8);
+        RMF_ON(RMF_TOWER0_CLEARED);
         SceExec(SCE_TASK_ANY, (void*)breakBattery0Task, NULL, 0, SCE_PRIORITY_2, NULL);
-        while (!RMF_CK(6)) {
+        while (!RMF_CK(RMF_BATTERY0_END)) {
             SceSleep(1);
         }
     }
@@ -1837,12 +1871,12 @@ static void tower1Task()
     int num = 5;
 
     for (;;) {
-        if (!RMF_CK(1)) {
+        if (!RMF_CK(RMF_CLOCK_STARTED)) {
             for (int i = 0; i < num; i++) {
                 cEm* em = pWork->em[no[i]].getPtr();
 
                 if (em && em->hp <= 0) {
-                    RMF_ON(1);
+                    RMF_ON(RMF_CLOCK_STARTED);
                     KeyStop(0x20000000);
                     SceSleep(30);
                     SceExec(SCE_TASK_ANY, (void*)alarmStartTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -1857,7 +1891,7 @@ static void tower1Task()
             SceAtSetEnable(36, false);
             SceAtSetEnable(37, false);
             SCF_ON(SCENARIO_FLAG_C5);
-            RSF_ON(pG->room_no, 6);
+            RSF_ON(pG->room_no, RSF_TOWER1_GATE_FREE);
         }
         bool all = true;
         for (int i = 0; i < num; i++) {
@@ -1902,7 +1936,7 @@ static void tower1Task()
         }
         SceSleep(1);
     }
-    RMF_ON(5);
+    RMF_ON(RMF_TOWER1_CLEARED);
     for (;;) {
         SceSleep(1);
     }
@@ -1970,10 +2004,10 @@ static void startGon()
 
 static void gonTask()
 {
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_GONDOLA_ON)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_GONDOLA_ON);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)gonEnd, NULL, -1, true);
     startGonSe();
@@ -2093,10 +2127,10 @@ static void atTower0()
     int num = 3;
     int i;
 
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_TOWER0_SEEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_TOWER0_SEEN);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)tower0End, NULL, -1, true);
     tower0Begin();
@@ -2264,10 +2298,10 @@ static void atTower1()
                    DataAdr(pG->room_data, 61), DataAdr(pG->room_data, 66) };
     int num = 5;
 
-    if (RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_TOWER1_SEEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_TOWER1_SEEN);
     while (!SceCheckEventStart()) {
         SceSleep(1);
     }
@@ -2371,8 +2405,8 @@ static void fallBegin()
 {
     SCF_ON(SCENARIO_FLAG_C6);
     SceAtSetEnable(20, false);
-    if (!RMF_CK(2)) {
-        RMF_ON(2);
+    if (!RMF_CK(RMF_CLOCK_STOPPED)) {
+        RMF_ON(RMF_CLOCK_STOPPED);
     }
     if (pWork->tower1_task) {
         SceKill(pWork->tower1_task);
@@ -2403,8 +2437,8 @@ static void fallBegin()
 
 static void fallEnd()
 {
-    if (RMF_CK(3)) {
-        if (RMF_CK(7)) {
+    if (RMF_CK(RMF_TIME_UP)) {
+        if (RMF_CK(RMF_CANCEL_FALL)) {
             cEsp* esp;
 
             FadeKillAll();
@@ -2428,7 +2462,7 @@ static void fallEnd()
     pG->em_list[32].flag &= ~2;
     pWork->em[EM_AFTER_FALL].setEm(32, -1, true, true, true);
     FadeKill((FADE_NO)1);
-    RSF_ON(pG->room_no, 14);
+    RSF_ON(pG->room_no, RSF_FALL_END);
     CamCtrl.Comeback(0);
     Vec pos;
     pos.x = 42558.0f;
@@ -2441,12 +2475,12 @@ static void fallEnd()
 
 static void atFall()
 {
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_TOWER1_FALLEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_TOWER1_FALLEN);
     SceEventStart(true);
-    SceSetEventCancel(true, (void*)fallEnd, NULL, 7, true);
+    SceSetEventCancel(true, (void*)fallEnd, NULL, RMF_CANCEL_FALL, true);
     fallBegin();
     CamCtrl.CutCall(23);
     while (!CamCtrl.IsMotionEnd()) {
@@ -2490,7 +2524,7 @@ static void key0Task()
             break;
         }
     }
-    RSF_ON(pG->room_no, 9);
+    RSF_ON(pG->room_no, RSF_KEY0_USED);
     SceEventStart(false);
     CamCtrl.CutCall(17);
     setKey0();
@@ -2530,7 +2564,7 @@ static void key1Task()
             break;
         }
     }
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_KEY1_USED);
     SceEventStart(false);
     CamCtrl.CutCall(19);
     Vec pos = { 13490.061f, 2095.15f, -158.77f };
@@ -2602,7 +2636,7 @@ static void alarmEnd()
     if (pWork->str_id) {
         SndStrReq(pWork->str_id, 8, 0, 0);
     }
-    if (RMF_CK(9)) {
+    if (RMF_CK(RMF_AT_BATTERY1)) {
         CamCtrl.startBattery(*pWork->battery[1]->getBarrelMtx(), 1, true);
     } else {
         CamCtrl.Comeback(0);
@@ -2620,7 +2654,7 @@ static void countTask()
     do {
         switch (step) {
         case 0:
-            if (RMF_CK(1)) {
+            if (RMF_CK(RMF_CLOCK_STARTED)) {
                 Cckpt.getCountDown()->frameIn();
                 Cckpt.startCountDown(3, 0, 0);
                 Cckpt.getCountDown()->warnTime(0, 45, 0);
@@ -2628,13 +2662,13 @@ static void countTask()
             }
             break;
         case 1:
-            if (RMF_CK(2)) {
+            if (RMF_CK(RMF_CLOCK_STOPPED)) {
                 Cckpt.stopCountDown();
                 Cckpt.getCountDown()->frameOut();
                 run = false;
             } else if (Cckpt.getCountDown()->isEnd() == true) {
                 SndEventStrStop(0);
-                RMF_ON(3);
+                RMF_ON(RMF_TIME_UP);
                 Cckpt.stopCountDown();
                 Cckpt.getCountDown()->frameOut();
                 run = false;
@@ -2651,7 +2685,7 @@ static void saveTask()
 {
     for (;;) {
         if (Flg_ck(pG->loop_flag, 0)) {
-            RSF_ON(pG->room_no, 12);
+            RSF_ON(pG->room_no, RSF_SAVED);
             GameSave.save(pSaveData, -1);
             SceExit();
             break;

@@ -1,3 +1,4 @@
+/* Room 40b: with Ada: an item, and three enemies who come afterwards */
 #include "EtcModel.h"
 #include "cam_ctrl.h"
 #include "em_barred.h"
@@ -11,6 +12,11 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R40B_SAVE_FLAG {
+    RSF_EM_SET = 0,
+};
 
 struct R40B_WORK {
 };
@@ -35,7 +41,7 @@ void R40bInit()
     if (obj) {
         obj->be_flag &= ~BE_TRANS;
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceExec(SCE_TASK_ANY, (void*)setEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!Flg_ck(pG->item_flag, 28)) {
@@ -84,7 +90,7 @@ static void setEnemies()
     while (SceAtHitCheck(2) != 1) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     setEm(0x7A, -1, true, true, true);
     setEm(0x7B, -1, true, true, true);
     setEm(0x7C, -1, true, true, true);

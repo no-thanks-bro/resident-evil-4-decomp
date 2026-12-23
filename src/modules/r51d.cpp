@@ -1,3 +1,4 @@
+/* Room 51d: an event, and the way on to r51e */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -20,6 +21,16 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "se_at.h"
+
+/* What the game remembers of this room. */
+enum R51D_SAVE_FLAG {
+    RSF_START_DONE = 0,
+};
+
+/* What holds until the player leaves. */
+enum R51D_ROOM_FLAG {
+    RMF_CANCEL_EVENT = 0,
+};
 
 struct R51D_WORK {
     cEmWrap em;                      /* 0x00 */
@@ -68,7 +79,7 @@ static void startTask()
     SeAtSetOnOff(1, 0);
     SceSleep(1);
     EmSetSub((EM_WRAP_NO)0, (EM_LIST_NO)0, 0, &pWork->em);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     pWork->em.getPos(pWork->em_pos);
     pWork->em.getAng(pWork->em_ang);
     pWork->pl_pos = pPL->pos;
@@ -189,7 +200,7 @@ void Evt_R329S00_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RMF_ON(0);
+        RMF_ON(RMF_CANCEL_EVENT);
         break;
     }
 }

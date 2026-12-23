@@ -1,3 +1,4 @@
+/* Room 31c: the ruins with the fight against Krauser and the bombs in the tower */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -42,6 +43,49 @@
 #include "sscrn.h"
 #include "ps2scheduler.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R31C_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_FIGHT_STARTED = 1,           /* the second fight, on the tower */
+    RSF_ITEM_SEEN = 2,               /* the scene with the first piece */
+    RSF_PIECE0_SET = 3,              /* the three pieces of the picture in the last door */
+    RSF_PIECE1_SET = 4,
+    RSF_PIECE2_SET = 5,
+    RSF_POST0_BROKEN = 7,            /* the pillars and walls that can be shot */
+    RSF_POST1_BROKEN = 8,
+    RSF_POST2_BROKEN = 9,
+    RSF_POST3_BROKEN = 10,
+    RSF_POST4_BROKEN = 11,
+    RSF_POST5_BROKEN = 12,
+    RSF_POST6_BROKEN = 13,
+    RSF_POST7_BROKEN = 14,
+    RSF_DOOR1_OPEN = 15,
+    RSF_DOOR2_OPEN = 16,
+    RSF_WAY_BACK_SHUT = 17,
+    RSF_SWITCH0_ON = 18,
+    RSF_SWITCH1_ON = 19,
+    RSF_CHAPTER_ENDED = 20,
+    RSF_AMBUSH_DONE = 21,
+    RSF_RACK_UP = 23,                /* the statue has come up out of the floor */
+    RSF_WAY_OUT_OPEN = 24,
+    RSF_TALK1_DONE = 25,             /* nothing sets this one and the next, only those below */
+    RSF_TALK2_DONE = 26,
+    RSF_PL_LEAVES = 27,
+};
+
+/* What holds until the player leaves. */
+enum R31C_ROOM_FLAG {
+    RMF_CANCEL = 0,                  /* the player has cancelled the scene, whichever it is */
+    RMF_DOOR_TRIED = 1,
+    RMF_DOOR1_OPEN = 2,
+    RMF_BUTTON_PRESSED = 3,
+    RMF_TALK_ANSWERED = 4,
+    RMF_TOWER_SHUT = 5,              /* the player is in the tower, its gate is closed behind him */
+    RMF_CANCEL_FIGHT = 6,
+    RMF_TALK1_DONE = 25,
+    RMF_TALK2_DONE = 26,
+};
 
 #define POST_NUM 8
 #define DOOR_NUM 9
@@ -233,7 +277,7 @@ void R31cInit()
     if (getRoomEtcRack(0x10, &pWork->rack, 1)) {
         pWork->rack->setRange(0.0f, 0.0f, 9000.0f, 5000.0f);
     }
-    if (!RSF_CK(pG->room_no, 23)) {
+    if (!RSF_CK(pG->room_no, RSF_RACK_UP)) {
         SmdGetObjPtr(0x6A)->pos.y = 2000.0f;
         pWork->rack->pos.y = 2000.0f;
     } else {
@@ -266,13 +310,13 @@ void R31cInit()
     EvtMgr.SetFunc("evt_r31cs00_func", (u32)evt_r31cs00_func);
     EvtMgr.SetFunc("evt_r31cs01_func", (u32)evt_r31cs01_func);
     EvtMgr.SetFunc("evt_r31cs02_func", (u32)evt_r31cs02_func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)bossHideTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    } else if (!RSF_CK(pG->room_no, 2)) {
+    } else if (!RSF_CK(pG->room_no, RSF_ITEM_SEEN)) {
         SceAtDataSet_exec(0x14, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
         SndRoomStrStart(1, 0, true);
-    } else if (!RSF_CK(pG->room_no, 1)) {
+    } else if (!RSF_CK(pG->room_no, RSF_FIGHT_STARTED)) {
         SceAtDataSet_exec(0x81, SCE_LEVEL_ANY, 0, (void*)secondFightTask, NULL, 1);
         SndRoomStrStart(1, 0, true);
     }
@@ -288,7 +332,7 @@ void R31cInit()
             pos.z = -20437.0f;
             pWork->card[0] = SetObjSmd(bin, tpl, pos, ang, 0x10, true);
             PSVECSubtract(&pWork->card[0]->pos, &SmdGetObjPtr(0x78)->pos, &pWork->card_pos[0]);
-            if (!RSF_CK(pG->room_no, 3)) {
+            if (!RSF_CK(pG->room_no, RSF_PIECE0_SET)) {
                 pWork->card[0]->be_flag &= ~BE_TRANS;
             }
         }
@@ -298,7 +342,7 @@ void R31cInit()
             pos.z = -20437.0f;
             pWork->card[1] = SetObjSmd(bin, tpl, pos, ang, 0x10, true);
             PSVECSubtract(&pWork->card[1]->pos, &SmdGetObjPtr(0x78)->pos, &pWork->card_pos[1]);
-            if (!RSF_CK(pG->room_no, 4)) {
+            if (!RSF_CK(pG->room_no, RSF_PIECE1_SET)) {
                 pWork->card[1]->be_flag &= ~BE_TRANS;
             }
         }
@@ -308,7 +352,7 @@ void R31cInit()
             pos.z = -20437.0f;
             pWork->card[2] = SetObjSmd(bin, tpl, pos, ang, 0x10, true);
             PSVECSubtract(&pWork->card[2]->pos, &SmdGetObjPtr(0x78)->pos, &pWork->card_pos[2]);
-            if (!RSF_CK(pG->room_no, 5)) {
+            if (!RSF_CK(pG->room_no, RSF_PIECE2_SET)) {
                 pWork->card[2]->be_flag &= ~BE_TRANS;
             }
         }
@@ -330,18 +374,18 @@ void R31cInit()
         pWork->post[i].init(i);
     }
     SmdSetTrans(0xB5, 0);
-    if (!RSF_CK(pG->room_no, 17)) {
+    if (!RSF_CK(pG->room_no, RSF_WAY_BACK_SHUT)) {
         pWork->boss.setEm(0x19, 7, false, true, false);
         cEm39* em = (cEm39*)pWork->boss.getPtr();
-        if (RSF_CK(pG->room_no, 15)) {
+        if (RSF_CK(pG->room_no, RSF_DOOR1_OPEN)) {
             em->set1stDoorClear();
         }
-        if (RSF_CK(pG->room_no, 16)) {
+        if (RSF_CK(pG->room_no, RSF_DOOR2_OPEN)) {
             em->set2ndDoorClear();
         }
     } else {
         pWork->gate[8].setClosed();
-        if (RSF_CK(pG->room_no, 24)) {
+        if (RSF_CK(pG->room_no, RSF_WAY_OUT_OPEN)) {
             pWork->gate[7].setOpened();
             SmdSetTrans(0xB5, 1);
             SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 9);
@@ -352,13 +396,13 @@ void R31cInit()
     getRoomEtcDoor(8, &pWork->door, 1);
     if (pWork->door) {
         EstSet(pWork->door, -1, NULL, NULL, 1, 0x18, 1, 3, NULL, NULL);
-        if (!RSF_CK(pG->room_no, 15)) {
+        if (!RSF_CK(pG->room_no, RSF_DOOR1_OPEN)) {
             pWork->door->setCloseLock();
             SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)checkDoor, NULL, 1);
         }
     }
     SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    if (!RSF_CK(pG->room_no, 20)) {
+    if (!RSF_CK(pG->room_no, RSF_CHAPTER_ENDED)) {
         SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)chapterEndTask, NULL, 1);
     }
     SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)talkTask, (void*)1, 1);
@@ -385,16 +429,17 @@ void R31cMain()
 static void cardTask()
 {
     for (;;) {
-        if (!RSF_CK(pG->room_no, 3) && ItemMgr.check(0x85) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_PIECE0_SET) && ItemMgr.check(0x85) == 1) {
             setCard(0);
         }
-        if (!RSF_CK(pG->room_no, 4) && ItemMgr.check(0x86) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_PIECE1_SET) && ItemMgr.check(0x86) == 1) {
             setCard(1);
         }
-        if (!RSF_CK(pG->room_no, 5) && ItemMgr.check(0x87) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_PIECE2_SET) && ItemMgr.check(0x87) == 1) {
             setCard(2);
         }
-        if (RSF_CK(pG->room_no, 3) && RSF_CK(pG->room_no, 4) && RSF_CK(pG->room_no, 5)) {
+        if (RSF_CK(pG->room_no, RSF_PIECE0_SET) && RSF_CK(pG->room_no, RSF_PIECE1_SET) &&
+            RSF_CK(pG->room_no, RSF_PIECE2_SET)) {
             SceExec(SCE_TASK_ANY, (void*)openLastDoor, NULL, 0, SCE_PRIORITY_2, NULL);
             SceExit();
         }
@@ -407,13 +452,13 @@ static void setCard(u32 no)
     SceEventStart(true);
     switch (no) {
     case 0:
-        RSF_ON(pG->room_no, 3);
+        RSF_ON(pG->room_no, RSF_PIECE0_SET);
         break;
     case 1:
-        RSF_ON(pG->room_no, 4);
+        RSF_ON(pG->room_no, RSF_PIECE1_SET);
         break;
     case 2:
-        RSF_ON(pG->room_no, 5);
+        RSF_ON(pG->room_no, RSF_PIECE2_SET);
         break;
     }
     CamCtrl.CutCall(0x17);
@@ -432,13 +477,13 @@ static void lookSlot()
 {
     u8 num = 0;
 
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_PIECE0_SET)) {
         num++;
     }
-    if (RSF_CK(pG->room_no, 4)) {
+    if (RSF_CK(pG->room_no, RSF_PIECE1_SET)) {
         num++;
     }
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_PIECE2_SET)) {
         num++;
     }
     if (num) {
@@ -464,8 +509,8 @@ static void openLastDoor()
     EstSet(NULL, -1, NULL, NULL, 1, 0x19, 1, 2, NULL, NULL);
     pWork->gate[0].setOpen();
     CamCtrl.CutCall(0x18);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)openLastDoorEnd, NULL, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)openLastDoorEnd, NULL, RMF_CANCEL, true);
     while (pWork->gate[0].getStatus() != cR31CDoor::STATUS_OPENED) {
         SceSleep(1);
     }
@@ -478,7 +523,7 @@ static void openLastDoor()
 
 static void openLastDoorEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->gate[0].setOpened();
         deleteEffect(1, 2);
     }
@@ -546,7 +591,7 @@ static void ambushTask()
 {
     u32 count = 0;
 
-    if (RSF_CK(pG->room_no, 21)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         SceExit();
     }
     for (;;) {
@@ -568,14 +613,14 @@ static void ambushTask()
 
 static void ambushScene(int no)
 {
-    if (RSF_CK(pG->room_no, 21)) {
+    if (RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 21);
+    RSF_ON(pG->room_no, RSF_AMBUSH_DONE);
     SceEventStart(true);
     STA_ON(STATUS_FLAG_46);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)ambushSceneEnd, (void*)no, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)ambushSceneEnd, (void*)no, RMF_CANCEL, true);
     if (no == 0) {
         pWork->em[11].setNoSuspend(true);
         pWork->em[11].setFlag(1);
@@ -616,7 +661,7 @@ static void ambushSceneEnd(int no)
         em0 = 0;
         em1 = 1;
     }
-    if (RMF_CK(0)) { /* FAKE: what the original did here came to nothing, only the address of pG is left of it */
+    if (RMF_CK(RMF_CANCEL)) { /* FAKE: what the original did here came to nothing, only the address of pG is left */
     }
     pWork->em[em0].setFlag(1);
     pWork->em[em0].setNoSuspend(false);
@@ -636,10 +681,10 @@ static void talkTask(int no)
 
     if (no == 0) {
         check = &cEm39::ckTalk1st;
-        flag = 25;
+        flag = RSF_TALK1_DONE;
     } else {
         check = &cEm39::ckTalk2nd;
-        flag = 26;
+        flag = RSF_TALK2_DONE;
     }
     if (RSF_CK(pG->room_no, flag)) {
         SceExit();
@@ -672,12 +717,12 @@ static void talkScene(int no)
     pPL->setNoSuspend(1);
     pWork->boss.setNoSuspend(true);
     if (no == 0) {
-        RMF_ON(25);
+        RMF_ON(RMF_TALK1_DONE);
         em->setPos(29231.0f, 8609.0f, -10844.0f);
         setPosAng(pPL, 35137.0f, 5200.0f, -12965.0f, -1.25f);
         em->setTalk1st();
     } else {
-        RMF_ON(26);
+        RMF_ON(RMF_TALK2_DONE);
         setPosAng(em, -719.0f, 2054.0f, -5022.0f, -1.94f);
         setPosAng(pPL, -5290.0f, -3200.0f, -7903.0f, 1.18f);
         em->setTalk2nd();
@@ -694,12 +739,12 @@ static void talkScene(int no)
                 count = 0;
                 button = 1;
                 cMes.DeleteAll();
-                RMF_OFF(4);
+                RMF_OFF(RMF_TALK_ANSWERED);
                 step++;
             }
             break;
         case 1:
-            if (RMF_CK(4)) {
+            if (RMF_CK(RMF_TALK_ANSWERED)) {
                 button = 0;
             }
             if (SndEndCheck(pWork->se) == 1 && CamCtrl.IsMotionEnd() == true) {
@@ -708,7 +753,7 @@ static void talkScene(int no)
             }
             break;
         case 2:
-            if (count++ >= 30 || RMF_CK(4)) {
+            if (count++ >= 30 || RMF_CK(RMF_TALK_ANSWERED)) {
                 button = 0;
                 loop = 0;
             }
@@ -721,7 +766,7 @@ static void talkScene(int no)
         }
         SceSleep(1);
     }
-    if (!RMF_CK(4)) {
+    if (!RMF_CK(RMF_TALK_ANSWERED)) {
         talkSceneEnd(no);
         SceExit();
     }
@@ -732,7 +777,7 @@ static void talkSceneEnd(int no)
 {
     cEm39* em = (cEm39*)pWork->boss.getPtr();
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         SndStop(pWork->se, 0);
         cMes.DeleteAll();
     }
@@ -742,7 +787,7 @@ static void talkSceneEnd(int no)
     SceEventEnd(0);
     if (no == 0) {
         em->setTalk1stCancel();
-        if (isJapanese() == true && RMF_CK(4)) {
+        if (isJapanese() == true && RMF_CK(RMF_TALK_ANSWERED)) {
             cMes.MesSet(0xB, 100, mesBottom(), 0x01000052, 0, 0, 4);
             SceSleep(30);
             cMes.DeleteAll();
@@ -774,7 +819,7 @@ static void talkSkip()
         { { 0x1C, 9, 0xE }, { 0x19, 10, 0xF } },
     };
 
-    RMF_ON(4);
+    RMF_ON(RMF_TALK_ANSWERED);
     while (!SndEndCheck(pWork->se)) {
         SceSleep(1);
     }
@@ -826,8 +871,8 @@ static void bossDieTask(cEm39* em)
     em->setNoSuspend(1);
     CamCtrl.clearAttachCamera();
     em->setDie();
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)bossDieEnd, em, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)bossDieEnd, em, RMF_CANCEL, true);
     while (!(MotionGetState(pWork->boss2.getPtr()) & 4)) {
         SceSleep(1);
     }
@@ -839,7 +884,7 @@ static void bossDieEnd(cEm39* em)
 {
     Vec area[4];
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         em->setDieCancel();
     }
     setPosAng(pPL, 5907.0f, 12000.0f, -14740.0f, 1.88f);
@@ -880,9 +925,9 @@ static void bridgeTask()
     STA_ON(STATUS_FLAG_4E);
     SceEventStart(true);
     CamCtrl.CutCall(0x15);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)bridgeEnd, NULL, 0, true);
-    if (RMF_CK(5)) {
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)bridgeEnd, NULL, RMF_CANCEL, true);
+    if (RMF_CK(RMF_TOWER_SHUT)) {
         pWork->gate[3].setOpen();
         while (pWork->gate[3].getStatus() != cR31CDoor::STATUS_OPENED) {
             SceSleep(1);
@@ -912,7 +957,7 @@ static void bridgeEnd()
 {
     Vec zero = { 0.0f, 0.0f, 0.0f };
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->gate[2].setClosed();
         pWork->gate[3].setOpened();
         pWork->gate[7].setOpened();
@@ -920,7 +965,7 @@ static void bridgeEnd()
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    RSF_ON(pG->room_no, 24);
+    RSF_ON(pG->room_no, RSF_WAY_OUT_OPEN);
     STA_OFF(STATUS_FLAG_4E);
     SmdSetTrans(0xB5, 1);
     SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 9);
@@ -933,8 +978,8 @@ static void checkDoor()
 {
     SceEventStart(true);
     CamCtrl.CutCall(0x11);
-    if (!RMF_CK(1)) {
-        RMF_ON(1);
+    if (!RMF_CK(RMF_DOOR_TRIED)) {
+        RMF_ON(RMF_DOOR_TRIED);
         SceSleep(10);
         deleteEffect(1, 3);
         EstSet(pWork->door, -1, NULL, NULL, 1, 0x17, 1, 3, NULL, NULL);
@@ -1013,7 +1058,7 @@ static void doorClockEnd()
     }
     SceEventEnd(0);
     SceAtDataSet_exec(0x17, SCE_LEVEL_ANY, 0, (void*)autoSave, (void*)0, 1);
-    RMF_ON(2);
+    RMF_ON(RMF_DOOR1_OPEN);
     SceExit();
 }
 
@@ -1031,7 +1076,7 @@ static void bossHideTask()
                 openFirstDoor();
                 break;
             }
-            if (RMF_CK(1)) {
+            if (RMF_CK(RMF_DOOR_TRIED)) {
                 break;
             }
             SceSleep(1);
@@ -1049,7 +1094,7 @@ static void openFirstDoor()
         em->set1stDoorClear();
     }
     SceAtDataSet_exec(0x17, SCE_LEVEL_ANY, 0, (void*)autoSave, (void*)0, 1);
-    RMF_ON(2);
+    RMF_ON(RMF_DOOR1_OPEN);
 }
 
 /* The statue that the player has to push comes up out of the floor. */
@@ -1070,8 +1115,8 @@ static void rackTask()
     SceEventStart(true);
     if (pWork->rack) {
         CamCtrl.CutCall(0x21);
-        RMF_OFF(0);
-        SceSetEventCancel(true, (void*)rackTaskEnd, NULL, 0, true);
+        RMF_OFF(RMF_CANCEL);
+        SceSetEventCancel(true, (void*)rackTaskEnd, NULL, RMF_CANCEL, true);
         EstSet(NULL, -1, NULL, NULL, 1, 0x1C, 1, 2, NULL, NULL);
         pWork->se = RoomSeCall(0x1F, &lid->pos, 0, 0, lid);
         while (lid->pos.x > 34780.0f) {
@@ -1095,7 +1140,7 @@ static void rackTask()
 
 static void rackTaskEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         SndStop(pWork->se, 0);
         deleteEffect(1, 2);
     }
@@ -1109,7 +1154,7 @@ static void rackTaskEnd()
     if (SceAtHitCheck(0x1E)) {
         setPosAng(pPL, 36176.0f, 5200.0f, -4098.0f, 3.1f);
     }
-    RSF_ON(pG->room_no, 23);
+    RSF_ON(pG->room_no, RSF_RACK_UP);
     SceExec(SCE_TASK_ANY, (void*)rackPlaceTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
@@ -1124,8 +1169,8 @@ static void rackPlaceTask()
         pWork->rack->range_flag |= 0x20;
         RoomSeCall(0x13, &pWork->rack->pos, 0, 0, NULL);
         SceEventStart(true);
-        RMF_OFF(0);
-        SceSetEventCancel(true, (void*)rackPlaceEnd, NULL, 0, true);
+        RMF_OFF(RMF_CANCEL);
+        SceSetEventCancel(true, (void*)rackPlaceEnd, NULL, RMF_CANCEL, true);
         CamCtrl.CutCall(0x12);
         EstSet(NULL, -1, NULL, NULL, 1, 0x10, 1, 2, NULL, NULL);
         pWork->gate[4].setOpen();
@@ -1152,7 +1197,7 @@ static void rackPlaceTask()
 
 static void rackPlaceEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->gate[4].setOpened();
         pWork->gate[5].setOpened();
         deleteEffect(1, 2);
@@ -1169,19 +1214,19 @@ static void switchTask()
     pWork->sw[0]->setNoSuspend(1);
     pWork->sw[1]->setClosed();
     pWork->sw[1]->setNoSuspend(1);
-    if (RSF_CK(pG->room_no, 16)) {
+    if (RSF_CK(pG->room_no, RSF_DOOR2_OPEN)) {
         pWork->gate[4].setOpened();
         pWork->gate[5].setOpened();
     }
     for (;;) {
-        if (!RSF_CK(pG->room_no, 18)) {
+        if (!RSF_CK(pG->room_no, RSF_SWITCH0_ON)) {
             if (pWork->gate[4].getStatus() == cR31CDoor::STATUS_OPENED) {
                 pWork->sw[0]->setActButton(true);
             } else {
                 pWork->sw[0]->setActButton(false);
             }
             if (pWork->sw[0]->ckSwitch() == 1) {
-                RSF_ON(pG->room_no, 18);
+                RSF_ON(pG->room_no, RSF_SWITCH0_ON);
                 pWork->sw[0]->setActButton(false);
                 SceExec(SCE_TASK_ANY, (void*)switchScene, (void*)0, 0, SCE_PRIORITY_2, NULL);
             }
@@ -1190,14 +1235,14 @@ static void switchTask()
             pWork->sw[0]->setActButton(false);
             pWork->gate[4].setOpened();
         }
-        if (!RSF_CK(pG->room_no, 19)) {
+        if (!RSF_CK(pG->room_no, RSF_SWITCH1_ON)) {
             if (pWork->gate[5].getStatus() == cR31CDoor::STATUS_OPENED) {
                 pWork->sw[1]->setActButton(true);
             } else {
                 pWork->sw[1]->setActButton(false);
             }
             if (pWork->sw[1]->ckSwitch() == 1) {
-                RSF_ON(pG->room_no, 19);
+                RSF_ON(pG->room_no, RSF_SWITCH1_ON);
                 pWork->sw[1]->setActButton(false);
                 SceExec(SCE_TASK_ANY, (void*)switchScene, (void*)1, 0, SCE_PRIORITY_2, NULL);
             }
@@ -1209,7 +1254,7 @@ static void switchTask()
                 pWork->gate[6].setOpened();
             }
         }
-        if (RSF_CK(pG->room_no, 18) && RSF_CK(pG->room_no, 19)) {
+        if (RSF_CK(pG->room_no, RSF_SWITCH0_ON) && RSF_CK(pG->room_no, RSF_SWITCH1_ON)) {
             break;
         }
         SceSleep(1);
@@ -1227,8 +1272,8 @@ static void switchTask()
 static void switchScene(int no)
 {
     SceEventStart(true);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)switchSceneEnd, (void*)no, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)switchSceneEnd, (void*)no, RMF_CANCEL, true);
     if (no == 0) {
         CamCtrl.CutCall(0x13);
         EstSet(NULL, -1, NULL, NULL, 1, 0x11, 1, 0, NULL, NULL);
@@ -1253,7 +1298,7 @@ static void switchScene(int no)
 
 static void switchSceneEnd(int no)
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         if (no == 0) {
             pWork->gate[1].setOpened();
         } else {
@@ -1279,7 +1324,7 @@ static void leaveTask()
     while (PlGetStatus() != 1) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 27);
+    RSF_ON(pG->room_no, RSF_PL_LEAVES);
     if (isGameJapanese() == true) {
         pWork->count_down.setDisp(false);
     }
@@ -1305,14 +1350,14 @@ static void clockTask()
 /* The way back is shut. */
 static void closeGateTask()
 {
-    if (RSF_CK(pG->room_no, 17)) {
+    if (RSF_CK(pG->room_no, RSF_WAY_BACK_SHUT)) {
         SceExit();
     }
     Flg_off(pG->door_flag, 0x7A);
     Flg_off(pG->door_flag, 0x7B);
     SceEventStart(false);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)closeGateEnd, NULL, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)closeGateEnd, NULL, RMF_CANCEL, true);
     CamCtrl.CutCall(0x20);
     EstSet(NULL, -1, NULL, NULL, 1, 0x16, 1, 2, NULL, NULL);
     pWork->gate[8].setClose();
@@ -1328,7 +1373,7 @@ static void closeGateTask()
 
 static void closeGateEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->gate[8].setClosed();
         deleteEffect(1, 2);
     }
@@ -1360,8 +1405,8 @@ static void bombTask()
     SceAtSetEnable(0x87, false);
     SceAtSetEnable(0x8F, false);
     pWork->se = SndStrReq(1, 0xEE, 0x80000003, 0, 0, 0.0f);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)bombEnd, NULL, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)bombEnd, NULL, RMF_CANCEL, true);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
@@ -1373,11 +1418,11 @@ static void bombEnd()
 {
     int is_die = 0;
 
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         deleteEffect(1, 2);
         SndStop(pWork->se, 0);
     }
-    if (isGameJapanese() == true && RSF_CK(pG->room_no, 27)) {
+    if (isGameJapanese() == true && RSF_CK(pG->room_no, RSF_PL_LEAVES)) {
         CamCtrl.Comeback(0);
     } else {
         is_die = 1;
@@ -1396,8 +1441,8 @@ static void towerTask()
     STA_ON(STATUS_FLAG_4E);
     SceEventStart(true);
     CamCtrl.CutCall(0x15);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)towerEnd, NULL, 0, true);
+    RMF_OFF(RMF_CANCEL);
+    SceSetEventCancel(true, (void*)towerEnd, NULL, RMF_CANCEL, true);
     pWork->gate[2].setOpen();
     while (pWork->gate[2].getStatus() != cR31CDoor::STATUS_OPENED) {
         SceSleep(1);
@@ -1416,11 +1461,11 @@ static void towerTask()
 
 static void towerEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         pWork->gate[2].setOpened();
         pWork->gate[3].setClosed();
     }
-    RMF_ON(5);
+    RMF_ON(RMF_TOWER_SHUT);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_4E);
@@ -1439,8 +1484,8 @@ static void bombScene(cEm39* em)
         }
         SceEventStart(true);
         EstSet(NULL, -1, NULL, NULL, 1, 0xF, 1, 5, NULL, NULL);
-        RMF_OFF(0);
-        SceSetEventCancel(true, (void*)bombSceneEnd, NULL, 0, true);
+        RMF_OFF(RMF_CANCEL);
+        SceSetEventCancel(true, (void*)bombSceneEnd, NULL, RMF_CANCEL, true);
         CamCtrl.CutCall(0x1F);
         while (!CamCtrl.IsMotionEnd()) {
             if (count % 11 == 0) {
@@ -1486,8 +1531,8 @@ static void setTowerSmd(int no, int on)
 
 static void chapterEndTask()
 {
-    if (!RSF_CK(pG->room_no, 20)) {
-        RSF_ON(pG->room_no, 20);
+    if (!RSF_CK(pG->room_no, RSF_CHAPTER_ENDED)) {
+        RSF_ON(pG->room_no, RSF_CHAPTER_ENDED);
         SceEventStart(false);
         pPL->setNoSuspend(1);
         FadeOut(1, 30);
@@ -1502,7 +1547,7 @@ static void chapterEndTask()
 
 static void autoSave(int no)
 {
-    static int flag[3] = { 15, 16, 17 };
+    static int flag[3] = { RSF_DOOR1_OPEN, RSF_DOOR2_OPEN, RSF_WAY_BACK_SHUT };
 
     if (!RSF_CK(pG->room_no, flag[no])) {
         RSF_ON(pG->room_no, flag[no]);
@@ -1515,7 +1560,7 @@ static void autoSave(int no)
 
 static void startTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     EvtMgr.EvtReadExec("event/evd/r31cs00.evd", 0, 0);
     EvtMgr.EvtPosSet(627.345f, 0.00048f, 8472.52f, 0.71107f);
     SceAtDataSet_exec(0x14, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
@@ -1534,10 +1579,10 @@ static void secondFightTask()
 {
     cModel* item = SceAtItemModelPtr(0x81);
 
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_FIGHT_STARTED)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_FIGHT_STARTED);
     SndRoomStrStop(1);
     SceEventStart(true);
     if (item) {
@@ -1560,9 +1605,9 @@ static void secondFightTask()
         SceSleep(1);
     }
     SceEventEnd(0);
-    RMF_OFF(0);
+    RMF_OFF(RMF_CANCEL);
     EvtMgr.EvtReadExec("event/evd/r31cs01.evd", 0, 0);
-    if (RMF_CK(6)) {
+    if (RMF_CK(RMF_CANCEL_FIGHT)) {
         EvtMgr.EvtReadExec("event/evd/r31cs01c.evd", 0, 0);
     }
     EvtMgr.EvtPosSet(-4440.88f, 12000.0f, -9225.78f, 0.90377f);
@@ -1575,7 +1620,7 @@ static void secondFightStart()
 {
     EM_LIST* list = &pG->em_list[0x13];
 
-    list->set_no = pG->room_flag[0] & 0x10000000 ? 2 : 3; /* RMF_CK(3) */
+    list->set_no = pG->room_flag[0] & 0x10000000 ? 2 : 3; /* RMF_CK(RMF_BUTTON_PRESSED) */
     pWork->boss2.setEm(0x13, -1, true, true, true);
     pWork->boss.destroy();
     CamCtrl.Comeback(0);
@@ -1594,16 +1639,16 @@ static void secondFightStart()
 /* The first piece. */
 static void itemTask()
 {
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_SEEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 2);
-    RMF_OFF(0);
+    RSF_ON(pG->room_no, RSF_ITEM_SEEN);
+    RMF_OFF(RMF_CANCEL);
     SndRoomStrStop(1);
     EvtMgr.EvtReadExec("event/evd/r31cs02.evd", 0, 0);
     EvtMgr.EvtPosSet(33418.0f, 5200.0f, -13596.9f, 0.88104f);
     SceEventStart(true);
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         ItemMgr.get(0x85, 1);
         Flg_on(pG->item_flag, 30);
         SceAtSetEnable(0x80, false);
@@ -1619,8 +1664,8 @@ static void itemTask()
         EstSet(NULL, -1, NULL, NULL, 1, 0x1A, 1, 2, NULL, NULL);
         CamCtrl.CutCall(0x13);
         pWork->gate[1].setClose();
-        RMF_OFF(0);
-        SceSetEventCancel(true, (void*)itemTaskEnd, NULL, 0, true);
+        RMF_OFF(RMF_CANCEL);
+        SceSetEventCancel(true, (void*)itemTaskEnd, NULL, RMF_CANCEL, true);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
         }
@@ -1632,7 +1677,7 @@ static void itemTask()
 
 static void itemTaskEnd()
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL)) {
         deleteEffect(1, 2);
         pWork->gate[1].setClosed();
     }
@@ -1654,14 +1699,14 @@ static void evt_r31cs00_func(Event* evt, int)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RMF_ON(0);
+        RMF_ON(RMF_CANCEL);
         break;
     }
 }
 
 static void pushButton()
 {
-    RMF_ON(3);
+    RMF_ON(RMF_BUTTON_PRESSED);
     SceExit();
 }
 
@@ -1673,9 +1718,9 @@ static void evt_r31cs01_func(Event* evt, int)
 
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
-        RMF_OFF(3);
+        RMF_OFF(RMF_BUTTON_PRESSED);
         disp = Rnd() & 1 ? 3 : 4;
-        if (RMF_CK(6)) {
+        if (RMF_CK(RMF_CANCEL_FIGHT)) {
             EvtCancelCut(evt, 11);
         }
         break;
@@ -1692,14 +1737,14 @@ static void evt_r31cs01_func(Event* evt, int)
         break;
     case EVT_FUNC_CANCEL:
         if (!evt->FlgCkStatus(Event::EVT_STATUS_17)) {
-            RMF_ON(6);
+            RMF_ON(RMF_CANCEL_FIGHT);
         }
         break;
     case EVT_FUNC_END:
         break;
     }
     if (is_button == 1) {
-        if (RMF_CK(3)) {
+        if (RMF_CK(RMF_BUTTON_PRESSED)) {
             is_button = 0;
             evt->CancelSet();
         } else {
@@ -1719,7 +1764,7 @@ static void evt_r31cs02_func(Event* evt, int)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RMF_ON(0);
+        RMF_ON(RMF_CANCEL);
         break;
     }
 }
@@ -1744,7 +1789,10 @@ static Vec post_pos[POST_NUM] = {
 static Vec post_ang[POST_NUM] = {
     { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.5707964f, 0.0f }, { 0.0f, -1.5707964f, 0.0f }, { 0.0f, 3.1415927f, 0.0f },
 };
-static int post_flag[POST_NUM] = { 7, 8, 9, 10, 11, 12, 13, 14 };
+static int post_flag[POST_NUM] = {
+    RSF_POST0_BROKEN, RSF_POST1_BROKEN, RSF_POST2_BROKEN, RSF_POST3_BROKEN,
+    RSF_POST4_BROKEN, RSF_POST5_BROKEN, RSF_POST6_BROKEN, RSF_POST7_BROKEN
+};
 
 void cR31CPost::init(u32 no)
 {
@@ -1761,7 +1809,7 @@ void cR31CPost::init(u32 no)
         obj = SetObjSmd(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), post_pos[no], post_ang[no], 0x10, true);
         if (obj) {
             obj->be_flag |= BE_NO_CLIP;
-            if (RSF_CK(pG->room_no, 0)) {
+            if (RSF_CK(pG->room_no, RSF_START_DONE)) {
                 atari_set();
             }
             eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &post_pos[no], &post_ang[no], 2);
@@ -1775,7 +1823,7 @@ void cR31CPost::init(u32 no)
         obj = SetObjSmd(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), post_pos[no], post_ang[no], 0x10, true);
         if (obj) {
             obj->be_flag |= BE_NO_CLIP;
-            if (RSF_CK(pG->room_no, 0)) {
+            if (RSF_CK(pG->room_no, RSF_START_DONE)) {
                 atari_set();
             }
             eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &post_pos[no], &post_ang[no], 1);
@@ -1788,7 +1836,7 @@ void cR31CPost::init(u32 no)
         obj = SetObjSmd(DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37), post_pos[no], post_ang[no], 0x10, true);
         if (obj) {
             obj->be_flag |= BE_NO_CLIP;
-            if (RSF_CK(pG->room_no, 0)) {
+            if (RSF_CK(pG->room_no, RSF_START_DONE)) {
                 atari_set();
             }
             eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &zero, &zero, 3);

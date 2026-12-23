@@ -1,3 +1,4 @@
+/* Room 50c: the end of a mission */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -14,6 +15,11 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R50C_SAVE_FLAG {
+    RSF_CANCEL_END = 10,
+};
 
 struct R50C_WORK {
     u32 se;                          /* 0x00 */
@@ -60,10 +66,10 @@ static void missionEnd()
     SndBlkStop(0);
     SndBlkStop(1);
     EvtMgr.EvtReadExec("event/evd/r50cs00.evd", 0, 0);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_CANCEL_END)) {
         EvtMgr.EvtReadExec("event/evd/r206s00.evd", 0, 0);
     }
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_CANCEL_END)) {
         EvtMgr.EvtReadExec("event/evd/r50cs01.evd", 0, 0x10);
     }
     SceSetMissionEnd((CHAPTER_NO)22, 20);
@@ -98,7 +104,7 @@ static void Evt_R60cS00_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RSF_ON(pG->room_no, 10);
+        RSF_ON(pG->room_no, RSF_CANCEL_END);
         break;
     }
 }
@@ -111,7 +117,7 @@ static void Evt_R206S00_Func(Event* evt, u32 arg)
     case EVT_FUNC_END:
         break;
     case EVT_FUNC_CANCEL:
-        RSF_ON(pG->room_no, 10);
+        RSF_ON(pG->room_no, RSF_CANCEL_END);
         break;
     }
 }

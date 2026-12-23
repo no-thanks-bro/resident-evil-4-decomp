@@ -1,3 +1,4 @@
+/* Room 51b: two doors, and what the player breaks behind them */
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
 #include "eff_sys.h"
@@ -20,6 +21,14 @@
 #include "scr_smd.h"
 #include "vu0math.h"
 
+/* What the game remembers of this room. */
+enum R51B_SAVE_FLAG {
+    RSF_DOOR0_OPEN = 0,
+    RSF_DOOR1_OPEN = 1,
+    RSF_OBJ_BROKEN = 3,
+    RSF_EM_SET = 5,
+};
+
 struct R51B_WORK {
     cEmWrap em[3];                   /* 0x00 */
     cObj* obj;                       /* 0x24 */
@@ -40,9 +49,9 @@ static void guardTask();
 void R51bInit()
 {
     pWork = (R51B_WORK*)mem_calloc(sizeof(R51B_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(3, 0x80, 0, 3, (void*)openDoor, (void*)setOpenedDoor, NULL, false);
-    SceSetItemEvent(4, 0x81, 1, 4, (void*)openDoor, (void*)setOpenedDoor, (void*)1, false);
-    if (!RSF_CK(pG->room_no, 5)) {
+    SceSetItemEvent(3, 0x80, RSF_DOOR0_OPEN, 3, (void*)openDoor, (void*)setOpenedDoor, NULL, false);
+    SceSetItemEvent(4, 0x81, RSF_DOOR1_OPEN, 4, (void*)openDoor, (void*)setOpenedDoor, (void*)1, false);
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         EmReadSearch(GetEmIdFromList(180), NULL, 0);
         SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
         SceExec(SCE_TASK_ANY, (void*)guardTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -52,7 +61,7 @@ void R51bInit()
     Vec obj_pos = { -3242.0f, 3863.0f, -1793.0f };
     Vec obj_ang = { 0.0f, 0.0f, 0.0f };
     pWork->obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), obj_pos, obj_ang, 0x10, true);
-    if (!RSF_CK(pG->room_no, 3)) {
+    if (!RSF_CK(pG->room_no, RSF_OBJ_BROKEN)) {
         Vec pos = { 0.0f, 0.0f, 0.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
         cObj* obj = SmdGetObjPtr(50);
@@ -76,10 +85,10 @@ void R51bMain()
 
 static void enemyTask()
 {
-    if (RSF_CK(pG->room_no, 5)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     pWork->em[0].setEm(180, -1, true, true, true);
     pWork->em[1].setEm(181, -1, true, true, true);
     pWork->em[2].setEm(182, -1, true, true, true);
@@ -212,7 +221,7 @@ static void breakTask()
     }
     SceSleep(10);
     SceMesSet(3, 0, 1, 100, mesBottom());
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_OBJ_BROKEN);
     SceEventEnd(0);
     SceAtSetEnable(6, true);
     SceExit();
@@ -235,7 +244,7 @@ static void doorLook()
 static void guardTask()
 {
     SceSleep(1);
-    while (!RSF_CK(pG->room_no, 5)) {
+    while (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         cEm* em = GetEmPtrFromList(183);
         if (em) {
             cEmWrap wrap;

@@ -1,3 +1,4 @@
+/* Room 306: enemies, and a door that opens with a key */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "em_door.h"
@@ -14,6 +15,13 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R306_SAVE_FLAG {
+    RSF_LOCKER_OPEN = 0,
+    RSF_SHELF0_OPEN = 1,
+    RSF_SHELF1_OPEN = 2,
+};
 
 struct R306_WORK {
     cEmDoor* door[2];                /* 0x00: the two halves of a door */
@@ -81,9 +89,9 @@ void R306Init()
     } else {
         SndRoomStrStart(1, 0, true);
     }
-    SceSetItemEvent(11, 0x80, 0, 9, (void*)openLocker, (void*)setLockerOpen, (void*)0x17, false);
-    SceSetItemEvent(12, 0x84, 1, 8, (void*)openShelf, (void*)setShelfOpen, (void*)0x19, false);
-    SceSetItemEvent(13, 0x83, 2, 7, (void*)openShelf, (void*)setShelfOpen, (void*)0x1B, false);
+    SceSetItemEvent(11, 0x80, RSF_LOCKER_OPEN, 9, (void*)openLocker, (void*)setLockerOpen, (void*)0x17, false);
+    SceSetItemEvent(12, 0x84, RSF_SHELF0_OPEN, 8, (void*)openShelf, (void*)setShelfOpen, (void*)0x19, false);
+    SceSetItemEvent(13, 0x83, RSF_SHELF1_OPEN, 7, (void*)openShelf, (void*)setShelfOpen, (void*)0x1B, false);
 }
 
 static void openLocker(int no)

@@ -1,3 +1,4 @@
+/* Room 506: the first room of a mission with Ada: another pit with a cover */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"
@@ -26,6 +27,32 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R506_SAVE_FLAG {
+    RSF_COVER_CLOSED = 0,            /* by the player, once it had fallen */
+    RSF_COVER_OPEN = 1,              /* the stick is shot */
+    RSF_ITEM_DIRTY = 2,              /* it has fallen into the pit */
+    RSF_BOX0_OPEN = 3,
+    RSF_BOX1_OPEN = 4,
+    RSF_BOX2_OPEN = 5,
+    RSF_BOX3_OPEN = 6,
+    RSF_BOX4_OPEN = 7,
+    RSF_START_DONE = 10,
+    RSF_EM_SET = 11,
+    RSF_EVENT_S10_DONE = 13,
+    RSF_EVENT_S11_DONE = 14,
+    RSF_BOX_EM_SET = 15,
+    RSF_FIRST_EM_GONE = 16,
+};
+
+/* What holds until the player leaves. */
+enum R506_ROOM_FLAG {
+    RMF_FIGHT = 3,
+    RMF_BGM_ON = 4,
+    RMF_ITEM_DOWN = 5,               /* the item is shot down */
+    RMF_ITEM_GOT = 6,
+};
 
 struct R506_WORK {
     cEmWrap em[6];                   /* 0x00 */
@@ -59,22 +86,22 @@ static void setDeadEm();
 void R506Init()
 {
     pWork = (R506_WORK*)mem_calloc(sizeof(R506_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 10)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         pWork->start = new AdaMissionStart;
         pWork->start->read();
     }
     STA_ON(STATUS_FLAG_53);
     initPlaces();
-    if (RSF_CK(pG->room_no, 10)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SndBgmTblSet(0x506, 1);
         SndRoomBgmStart(0, 0);
     }
     if (!SCF_CK(SCENARIO_FLAG_C1)) {
         EmReadSearch(0x28, NULL, 0);
-        if (!RSF_CK(pG->room_no, 10)) {
+        if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
             SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        if (!RSF_CK(pG->room_no, 11)) {
+        if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
             SceAtDataSet_exec(29, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
         }
         if (!CkEmDie(0x72)) {
@@ -86,33 +113,33 @@ void R506Init()
         EmSetSub((EM_WRAP_NO)1, (EM_LIST_NO)0x66, 0, pWork->em);
         EmSetSub((EM_WRAP_NO)2, (EM_LIST_NO)0x68, 0, pWork->em);
         EmSetSub((EM_WRAP_NO)3, (EM_LIST_NO)0x69, 0, pWork->em);
-        if (!RSF_CK(pG->room_no, 11)) {
+        if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
             EmSetSub((EM_WRAP_NO)4, (EM_LIST_NO)0x59, 0, pWork->em);
             EmSetSub((EM_WRAP_NO)5, (EM_LIST_NO)0x5E, 0, pWork->em);
         }
     } else {
-        if (!RSF_CK(pG->room_no, 16)) {
+        if (!RSF_CK(pG->room_no, RSF_FIRST_EM_GONE)) {
             setDeadEm();
         }
-        if (!RSF_CK(pG->room_no, 13)) {
+        if (!RSF_CK(pG->room_no, RSF_EVENT_S10_DONE)) {
             SceAtDataSet_exec(33, SCE_LEVEL_ANY, 0, (void*)eventTask0, NULL, 1);
         }
-        if (!RSF_CK(pG->room_no, 14)) {
+        if (!RSF_CK(pG->room_no, RSF_EVENT_S11_DONE)) {
             SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)eventTask1, NULL, 1);
         }
     }
-    SceSetItemEvent(10, 0x92, 3, 8, (void*)openBox, (void*)setOpenedBox, (void*)0x92, false);
-    SceSetItemEvent(11, 0x93, 4, 6, (void*)openBox, (void*)setOpenedBox, (void*)0x93, false);
-    SceSetItemEvent(13, 0x94, 5, 9, (void*)openBox, (void*)setOpenedBox, (void*)0x94, false);
-    SceSetItemEvent(14, 0x88, 6, 11, (void*)openBox, (void*)setOpenedBox, (void*)0x88, false);
-    SceSetItemEvent(15, 0x8B, 7, 10, (void*)openBox, (void*)setOpenedBox, (void*)0x8B, false);
+    SceSetItemEvent(10, 0x92, RSF_BOX0_OPEN, 8, (void*)openBox, (void*)setOpenedBox, (void*)0x92, false);
+    SceSetItemEvent(11, 0x93, RSF_BOX1_OPEN, 6, (void*)openBox, (void*)setOpenedBox, (void*)0x93, false);
+    SceSetItemEvent(13, 0x94, RSF_BOX2_OPEN, 9, (void*)openBox, (void*)setOpenedBox, (void*)0x94, false);
+    SceSetItemEvent(14, 0x88, RSF_BOX3_OPEN, 11, (void*)openBox, (void*)setOpenedBox, (void*)0x88, false);
+    SceSetItemEvent(15, 0x8B, RSF_BOX4_OPEN, 10, (void*)openBox, (void*)setOpenedBox, (void*)0x8B, false);
     SceExec(SCE_TASK_ANY, (void*)initCesspit, NULL, 0, SCE_PRIORITY_2, NULL);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
 }
 
 void R506Main()
 {
-    if (RSF_CK(pG->room_no, 2) && SceAtCheckEnable(9) == 1) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtCheckEnable(9) == 1) {
         SceAtSetEnable(30, true);
         SceAtSetEnable(9, false);
     }
@@ -190,7 +217,7 @@ static void setOpenedBox(int item)
 /* Behind one of them an enemy waits. */
 static void openBox(int item)
 {
-    if (item == 0x88 && !RSF_CK(pG->room_no, 15)) {
+    if (item == 0x88 && !RSF_CK(pG->room_no, RSF_BOX_EM_SET)) {
         SceExec(SCE_TASK_ANY, (void*)boxEnemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (item == 0x92) {
@@ -213,7 +240,7 @@ static void openBox(int item)
 /* The item has fallen into the pit: the dirty one lies there from now on. */
 static void setDirtyItem(SCE_AT_DATA* item)
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_ITEM_DIRTY);
     item->item.id = 0x8A;
     SCE_AT_DATA* dirty = SceAtPtr(0x9B);
     if (dirty->item.model && item->item.model) {
@@ -229,7 +256,7 @@ static void setDirtyItem(SCE_AT_DATA* item)
 
 static void closeCoverTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_COVER_CLOSED);
     cObj* cover = SmdGetObjPtr(0x30);
     SndCall(6, 0x5F, &cover->pos, 0, 0, NULL);
     float speed = RAD(4.0f);
@@ -241,7 +268,7 @@ static void closeCoverTask()
         }
         SceSleep(1);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         SceAtSetEnable(9, true);
     }
     SceExit();
@@ -267,7 +294,7 @@ static void fallTask()
     SndCall(6, 0x5D, &stick->pos, 0, 0, NULL);
     stick->be_flag &= ~BE_TRANS;
     SceAtSetEnable(17, true);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_COVER_OPEN);
     float speed = 0.0f;
     do {
         cover->parts->ang.z += speed;
@@ -280,7 +307,7 @@ static void fallTask()
     cover->parts->ang.z = 0.69f;
     SndCall(6, 0x5E, &cover->pos, 0, 0, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 0x11, 0, 0, NULL, NULL);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_COVER_OPEN);
     cover->parts->ang.z -= RAD(4.0f);
     SceSleep(1);
     cover->parts->ang.z -= RAD(1.5f);
@@ -297,15 +324,15 @@ void r506_checkCesspit0()
 {
     SCE_AT_DATA* item = SceAtPtr(0x8D);
 
-    while (!RSF_CK(pG->room_no, 1)) {
-        if (!RSF_CK(pG->room_no, 2) && SceAtItemFindFlgCk(0x8D) == 1) {
+    while (!RSF_CK(pG->room_no, RSF_COVER_OPEN)) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtItemFindFlgCk(0x8D) == 1) {
             setDirtyItem(item);
         }
         SceSleep(1);
     }
     ((SCE_AT_ITEM*)item)->se_no = 0x5B;
     SceAtSetEnable(17, true);
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         SceAtSetEnable(0x8D, false);
     }
     SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)closeCoverTask, NULL, 1);
@@ -318,21 +345,21 @@ void r506_checkCesspit1()
 {
     SCE_AT_DATA* item = SceAtPtr(0x8D);
 
-    while (!RSF_CK(pG->room_no, 0)) {
-        if (!RSF_CK(pG->room_no, 2)) {
-            if (!RMF_CK(5)) {
+    while (!RSF_CK(pG->room_no, RSF_COVER_CLOSED)) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
+            if (!RMF_CK(RMF_ITEM_DOWN)) {
                 cEmItem* em = (cEmItem*)SceAtPtr(0x8D)->item.model;
                 if (em && em->ckStatus() == 3) {
                     SceAtSetEnable(12, false);
                 }
                 if (SceAtItemFindFlgCk(0x8D) == 1) {
                     SceAtSetEnable(12, false);
-                    RMF_ON(5);
+                    RMF_ON(RMF_ITEM_DOWN);
                 }
-            } else if (!RMF_CK(6)) {
+            } else if (!RMF_CK(RMF_ITEM_GOT)) {
                 if (SceAtItemFlgCk(0x8D) == 1) {
                     SceAtSetEnable(12, true);
-                    RMF_ON(6);
+                    RMF_ON(RMF_ITEM_GOT);
                 }
             }
         }
@@ -344,7 +371,7 @@ void r506_checkCesspit1()
     if (SceAtItemFlgCk(0x8D) == 1) {
         SceExit();
     }
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         item->item.flag |= 0x10;
         item->item.model->pos.y += 10.0f;
         SceAtSetEnable(0x8D, true);
@@ -358,7 +385,7 @@ void r506_checkCesspit2()
     SCE_AT_DATA* item = SceAtPtr(0x8D);
 
     for (;;) {
-        if (!RSF_CK(pG->room_no, 2) && SceAtItemFindFlgCk(0x8D) == 1) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_DIRTY) && SceAtItemFindFlgCk(0x8D) == 1) {
             setDirtyItem(item);
             break;
         }
@@ -373,18 +400,18 @@ static void initCesspit()
 
     SceAtSetEnable(0x9B, true);
     SmdGetObjPtr(0x30)->be_flag |= BE_MOVE;
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_COVER_OPEN)) {
         SceExec(SCE_TASK_ANY, (void*)fallTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceExec(SCE_TASK_ANY, (void*)r506_checkCesspit0, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(17, false);
         SceAtSetEnable(0x8D, true);
     } else {
         SmdGetObjPtr(0x31)->be_flag &= ~BE_TRANS;
-        if (!RSF_CK(pG->room_no, 0)) {
+        if (!RSF_CK(pG->room_no, RSF_COVER_CLOSED)) {
             SmdGetObjPtr(0x30)->parts->ang.z = 0.69f;
             SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)closeCoverTask, NULL, 1);
             SceAtSetEnable(9, false);
-            if (RSF_CK(pG->room_no, 2)) {
+            if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
                 SceAtSetEnable(0x8D, true);
                 SceAtSetEnable(0x8D, false);
                 SceAtSetEnable(17, true);
@@ -404,7 +431,7 @@ static void initCesspit()
         }
     }
     SceSleep(1);
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_ITEM_DIRTY)) {
         setDirtyItem(item);
     } else {
         SceAtSetEnable(30, false);
@@ -415,7 +442,7 @@ static void initCesspit()
 /* The more enemies are left, the fewer new ones come. */
 static void enemyTask()
 {
-    RSF_ON(pG->room_no, 11);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     EmFarDelete(5, (EM_WRAP_NO)6, 1, pWork->em);
     switch (SceCountEmAlive(0x10, 0x20)) {
     case 0:
@@ -441,7 +468,7 @@ static void enemyTask()
 
 static void boxEnemyTask()
 {
-    RSF_ON(pG->room_no, 15);
+    RSF_ON(pG->room_no, RSF_BOX_EM_SET);
     cEm* em = setEm(0x85, -1, true, true, true);
     if (em == NULL) {
         SceExit();
@@ -459,7 +486,7 @@ static void boxEnemyTask()
 static void startTask()
 {
     SceSleep(1);
-    RSF_ON(pG->room_no, 10);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SceEventStart(false);
     pWork->start->init((CHAPTER_NO)21);
     while (pWork->start->move()) {
@@ -486,7 +513,7 @@ static void startTask()
 
 static void eventTask0()
 {
-    RSF_ON(pG->room_no, 13);
+    RSF_ON(pG->room_no, RSF_EVENT_S10_DONE);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r506s10.evd", 0, 0);
     SceEventEnd(0);
@@ -495,7 +522,7 @@ static void eventTask0()
 
 static void eventTask1()
 {
-    RSF_ON(pG->room_no, 14);
+    RSF_ON(pG->room_no, RSF_EVENT_S11_DONE);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r506s11.evd", 0, 0);
     SceEventEnd(0);
@@ -508,22 +535,22 @@ static void eventTask1()
 /* The music of the fight, as long as an enemy sees the player */
 static void bgmTask()
 {
-    RMF_OFF(4);
+    RMF_OFF(RMF_BGM_ON);
     for (;;) {
         if (SceCkFindPL(NULL) == true) {
-            RMF_ON(3);
+            RMF_ON(RMF_FIGHT);
         } else {
-            RMF_OFF(3);
+            RMF_OFF(RMF_FIGHT);
         }
-        if (RMF_CK(3)) {
-            if (!RMF_CK(4)) {
-                RMF_ON(4);
+        if (RMF_CK(RMF_FIGHT)) {
+            if (!RMF_CK(RMF_BGM_ON)) {
+                RMF_ON(RMF_BGM_ON);
                 SndStrReq(0, 0x45, 0x80000003, 0, 0, 0.0f);
                 SceSleep(30);
             }
         } else {
-            if (RMF_CK(4)) {
-                RMF_OFF(4);
+            if (RMF_CK(RMF_BGM_ON)) {
+                RMF_OFF(RMF_BGM_ON);
                 SndStrReq(0, 0x45, 4, 600, 0, 0.0f);
                 SceSleep(30);
             }
@@ -535,7 +562,7 @@ static void bgmTask()
 /* On the way back the enemies of the first time are gone. */
 static void setDeadEm()
 {
-    RSF_ON(pG->room_no, 16);
+    RSF_ON(pG->room_no, RSF_FIRST_EM_GONE);
     SetEmDie(0x59);
     SetEmDie(0x5E);
     SetEmDie(0x72);

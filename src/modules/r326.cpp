@@ -1,3 +1,4 @@
+/* Room 326: a body that begins to move when the player has been here */
 #include "flag_rsf.h"
 #include "at_check.h"
 #include "em.h"
@@ -16,6 +17,14 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R326_SAVE_FLAG {
+    RSF_BOX0_OPEN = 0,
+    RSF_BOX1_OPEN = 1,
+    RSF_BOX2_OPEN = 2,               /* from then on the body moves */
+    RSF_BODY_SHOT = 3,
+};
 
 struct R326_WORK {
     u8 field_0x00[0x4];              /* 0x00 */
@@ -37,9 +46,9 @@ void R326Init()
 {
     pWork = (R326_WORK*)mem_calloc(sizeof(R326_WORK), NULL, 0, true, 13, 16);
     SceExec(SCE_TASK_ANY, (void*)objTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(3, 0x80, 0, 3, (void*)setOpenedBox, (void*)openBox, NULL, false);
-    SceSetItemEvent(4, 0x81, 1, 4, (void*)setOpenedBox, (void*)openBox, (void*)1, false);
-    SceSetItemEvent(5, -1, 2, 5, (void*)setOpenedBox, (void*)openBox, (void*)2, false);
+    SceSetItemEvent(3, 0x80, RSF_BOX0_OPEN, 3, (void*)setOpenedBox, (void*)openBox, NULL, false);
+    SceSetItemEvent(4, 0x81, RSF_BOX1_OPEN, 4, (void*)setOpenedBox, (void*)openBox, (void*)1, false);
+    SceSetItemEvent(5, -1, RSF_BOX2_OPEN, 5, (void*)setOpenedBox, (void*)openBox, (void*)2, false);
     PlRegistMotion(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     SceExec(SCE_TASK_ANY, (void*)subCharTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
@@ -68,7 +77,7 @@ static void objLight()
 {
     if (STA_CK(STATUS_FLAG_25)) {
         pWork->obj->light_info.flag = 0x80;
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_BODY_SHOT)) {
             pWork->obj->model_type = 0;
         }
     } else {
@@ -84,15 +93,15 @@ static void objTask()
     Vec ang = { 0.0f, 0.0f, 0.0f };
 
     pWork->obj = SetObjSmd(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), pos, ang, 0x10, true);
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_BODY_SHOT)) {
         for (;;) {
             objLight();
             SceSleep(1);
         }
     }
     SceAtSetEnable(6, false);
-    if (!RSF_CK(pG->room_no, 2)) {
-        while (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_BOX2_OPEN)) {
+        while (!RSF_CK(pG->room_no, RSF_BOX2_OPEN)) {
             objLight();
             SceSleep(1);
         }
@@ -111,7 +120,7 @@ static void objTask()
     EstSet(NULL, -1, NULL, NULL, 1, 0, 0x10, 0, NULL, NULL);
     for (;;) {
         if (pWork->hit->ckStatus() == 1) {
-            RSF_ON(pG->room_no, 3);
+            RSF_ON(pG->room_no, RSF_BODY_SHOT);
             RoomSeCall(1, &pWork->obj->pos, 0, 0, pWork->obj);
             pWork->obj->motionSet(DataAdr(pG->room_data, 36), 10, 0, 1, 0);
             EffectEspgenDelete(0x10, 0, NULL);

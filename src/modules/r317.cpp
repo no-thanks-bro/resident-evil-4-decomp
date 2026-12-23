@@ -1,3 +1,4 @@
+/* Room 317: the talk with Krauser, and a lift */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -27,6 +28,32 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 #include "sub.h"
+
+/* What the game remembers of this room. */
+enum R317_SAVE_FLAG {
+    RSF_KRAUSER_SEEN = 0,
+    RSF_SAVED = 1,
+    RSF_KRAUSER_SAVED = 2,           /* the last part of the talk is reached */
+    RSF_LIFT_UP = 3,
+};
+
+/* What holds until the player leaves. */
+enum R317_ROOM_FLAG {
+    RMF_MISSED_S00 = 0,              /* the button of this scene is not pressed yet */
+    RMF_MISSED_S07 = 1,
+    RMF_MISSED_S09 = 2,
+    RMF_MISSED_S11 = 3,
+    RMF_MISSED_S01 = 4,
+    RMF_MISSED_S03 = 5,
+    RMF_MISSED_S13 = 6,
+    RMF_OTHER_BUTTON_S00 = 10,       /* by chance: which button it is */
+    RMF_OTHER_BUTTON_S07 = 11,
+    RMF_OTHER_BUTTON_S09 = 12,
+    RMF_OTHER_BUTTON_S11 = 13,
+    RMF_OTHER_BUTTON_S01 = 14,
+    RMF_OTHER_BUTTON_S03 = 15,
+    RMF_OTHER_BUTTON_S13 = 16,
+};
 
 struct R317_WORK {
     int push_num;                    /* 0x00: how often the button was hit in the last scene */
@@ -133,15 +160,15 @@ void R317Init()
     EvtMgr.SetFunc("evt_r317s13_func", (u32)Evt_R317S13_Func);
     EvtMgr.SetFunc("evt_r317s14_func", (u32)Evt_R317S14_Func);
     EvtMgr.SetFunc("evt_r317s99_func", (u32)Evt_R317S05_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
-        if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_KRAUSER_SEEN)) {
+        if (!RSF_CK(pG->room_no, RSF_KRAUSER_SAVED)) {
             SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)R317EventS00, NULL, 1);
         } else {
             SceExec(SCE_TASK_ANY, (void*)R317EventS00, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     EstSet(NULL, -1, NULL, NULL, 1, 0, 0x2001, 3, NULL, NULL);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_SAVED)) {
         SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)saveGame, NULL, 1);
     }
     SCF_ON(SCENARIO_FLAG_4F);
@@ -153,10 +180,10 @@ void R317Main()
 
 static void saveGame()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_SAVED)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_SAVED);
     SceAtSetEnable(9, false);
     GameSave.save(pSaveData, -1);
     SceExit();
@@ -165,43 +192,43 @@ static void saveGame()
 /* The talk with Krauser. A button that is missed ends in one of the scenes in which Leon dies. */
 void R317EventS00()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_KRAUSER_SEEN)) {
         SceExit();
     }
     SceAtSetEnable(8, false);
     SceEventStart(false);
     EvtMgr.DivEvent(true);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_KRAUSER_SAVED)) {
         EvtMgr.EvtReadExec("event/evd/r317s00.evd", 0, 0);
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_MISSED_S00)) {
             EvtMgr.EvtReadExec("event/evd/r317s08.evd", 0, 2);
             for (;;) {
                 SceSleep(1);
             }
         }
         EvtMgr.EvtReadExec("event/evd/r317s07.evd", 0, 0);
-        if (RMF_CK(1)) {
+        if (RMF_CK(RMF_MISSED_S07)) {
             EvtMgr.EvtReadExec("event/evd/r317s10.evd", 0, 2);
             for (;;) {
                 SceSleep(1);
             }
         }
         EvtMgr.EvtReadExec("event/evd/r317s09.evd", 0, 0);
-        if (RMF_CK(2)) {
+        if (RMF_CK(RMF_MISSED_S09)) {
             EvtMgr.EvtReadExec("event/evd/r317s12.evd", 0, 2);
             for (;;) {
                 SceSleep(1);
             }
         }
         EvtMgr.EvtReadExec("event/evd/r317s11.evd", 0, 0);
-        if (RMF_CK(3)) {
+        if (RMF_CK(RMF_MISSED_S11)) {
             EvtMgr.EvtReadExec("event/evd/r317s02.evd", 0, 2);
             for (;;) {
                 SceSleep(1);
             }
         }
         EvtMgr.EvtReadExec("event/evd/r317s01.evd", 0, 0);
-        if (RMF_CK(4)) {
+        if (RMF_CK(RMF_MISSED_S01)) {
             EvtMgr.EvtReadExec("event/evd/r317s04.evd", 0, 2);
             for (;;) {
                 SceSleep(1);
@@ -209,16 +236,16 @@ void R317EventS00()
         }
     }
     EvtMgr.EvtReadExec("event/evd/r317s03.evd", 0, 0);
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_KRAUSER_SAVED);
     GameSave.save(pSaveData, -1);
-    if (RMF_CK(5)) {
+    if (RMF_CK(RMF_MISSED_S03)) {
         EvtMgr.EvtReadExec("event/evd/r317s14.evd", 0, 2);
         for (;;) {
             SceSleep(1);
         }
     }
     EvtMgr.EvtReadExec("event/evd/r317s13.evd", 0, 0);
-    if (RMF_CK(6)) {
+    if (RMF_CK(RMF_MISSED_S13)) {
         EvtMgr.EvtReadExec("event/evd/r317s06.evd", 0, 2);
         for (;;) {
             SceSleep(1);
@@ -230,7 +257,7 @@ void R317EventS00()
     SceEventEnd(0);
     pPL->setPos(6970.0f, 3006.0f, -26415.0f);
     pPL->setAng(0.0f, 1.5f, 0.0f);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_KRAUSER_SEEN);
     SCF_ON(SCENARIO_FLAG_3A);
     pPL->setWound();
     OpeSetOpenTerm((OpeMdtNo)20, 0, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -244,7 +271,7 @@ void R317Elevator2Init()
     Vec down = { 0.0f, 0.0f, 0.0f };
     Vec up = { 0.0f, 10825.0f, 0.0f };
 
-    if (RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_LIFT_UP)) {
         obj->setPos(up);
     } else {
         obj->setPos(down);
@@ -279,11 +306,11 @@ void SceElevator2Main(ElevatorParam2* param)
     if (param->type == 3) {
         dist = CalcStopDist(lift_speed_max, down_accel);
         start = dist + up_start;
-        RSF_ON(pG->room_no, 3);
+        RSF_ON(pG->room_no, RSF_LIFT_UP);
     } else {
         dist = CalcStopDist(lift_speed_max, up_accel);
         start = dist + down_start;
-        RSF_OFF(pG->room_no, 3);
+        RSF_OFF(pG->room_no, RSF_LIFT_UP);
     }
     *se = 0;
     belt0->model_info->blend_flag |= 1;
@@ -483,37 +510,37 @@ void SceElevator2End(ElevatorParam2* param)
 
 static void pushButton0()
 {
-    RMF_OFF(0);
+    RMF_OFF(RMF_MISSED_S00);
     SceExit();
 }
 
 static void pushButton1()
 {
-    RMF_OFF(1);
+    RMF_OFF(RMF_MISSED_S07);
     SceExit();
 }
 
 static void pushButton2()
 {
-    RMF_OFF(2);
+    RMF_OFF(RMF_MISSED_S09);
     SceExit();
 }
 
 static void pushButton3()
 {
-    RMF_OFF(3);
+    RMF_OFF(RMF_MISSED_S11);
     SceExit();
 }
 
 static void pushButton4()
 {
-    RMF_OFF(4);
+    RMF_OFF(RMF_MISSED_S01);
     SceExit();
 }
 
 static void pushButton5()
 {
-    RMF_OFF(5);
+    RMF_OFF(RMF_MISSED_S03);
     SceExit();
 }
 
@@ -533,11 +560,11 @@ void Evt_R317S00_Func(Event* evt, u32)
     case EVT_FUNC_BEGIN:
         deleteRoomEffect();
         evt->CancelNoSet();
-        RMF_ON(0);
+        RMF_ON(RMF_MISSED_S00);
         if (Rnd() & 0x80) {
-            RMF_ON(10);
+            RMF_ON(RMF_OTHER_BUTTON_S00);
         } else {
-            RMF_OFF(10);
+            RMF_OFF(RMF_OTHER_BUTTON_S00);
         }
         break;
     case EVT_FUNC_MOVE:
@@ -556,8 +583,8 @@ void Evt_R317S00_Func(Event* evt, u32)
         }
         if (is_button == true) {
             SPF_OFF(STOP_FLAG_17);
-            if (RMF_CK(0)) {
-                int disp = !RMF_CK(10) ? 4 : 3;
+            if (RMF_CK(RMF_MISSED_S00)) {
+                int disp = !RMF_CK(RMF_OTHER_BUTTON_S00) ? 4 : 3;
                 evt->ActBtnInit();
                 ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton0, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
@@ -580,11 +607,11 @@ void Evt_R317S01_Func(Event* evt, u32)
     case EVT_FUNC_BEGIN:
         deleteRoomEffect();
         evt->CancelNoSet();
-        RMF_ON(4);
+        RMF_ON(RMF_MISSED_S01);
         if (Rnd() & 0x80) {
-            RMF_ON(14);
+            RMF_ON(RMF_OTHER_BUTTON_S01);
         } else {
-            RMF_OFF(14);
+            RMF_OFF(RMF_OTHER_BUTTON_S01);
         }
         break;
     case EVT_FUNC_MOVE:
@@ -603,8 +630,8 @@ void Evt_R317S01_Func(Event* evt, u32)
         }
         if (is_button == true) {
             SPF_OFF(STOP_FLAG_17);
-            if (RMF_CK(4)) {
-                int disp = !RMF_CK(14) ? 4 : 3;
+            if (RMF_CK(RMF_MISSED_S01)) {
+                int disp = !RMF_CK(RMF_OTHER_BUTTON_S01) ? 4 : 3;
                 evt->ActBtnInit();
                 ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton4, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
@@ -632,14 +659,14 @@ void Evt_R317S03_Func(Event* evt, u32)
     case EVT_FUNC_BEGIN:
         deleteRoomEffect();
         evt->CancelNoSet();
-        if (RSF_CK(pG->room_no, 2)) {
+        if (RSF_CK(pG->room_no, RSF_KRAUSER_SAVED)) {
             evt->next_str = 0x75;
         }
-        RMF_ON(5);
+        RMF_ON(RMF_MISSED_S03);
         if (Rnd() & 0x80) {
-            RMF_ON(15);
+            RMF_ON(RMF_OTHER_BUTTON_S03);
         } else {
-            RMF_OFF(15);
+            RMF_OFF(RMF_OTHER_BUTTON_S03);
         }
         break;
     case EVT_FUNC_MOVE:
@@ -658,8 +685,8 @@ void Evt_R317S03_Func(Event* evt, u32)
         }
         if (is_button == true) {
             SPF_OFF(STOP_FLAG_17);
-            if (RMF_CK(5)) {
-                int disp = !RMF_CK(15) ? 4 : 3;
+            if (RMF_CK(RMF_MISSED_S03)) {
+                int disp = !RMF_CK(RMF_OTHER_BUTTON_S03) ? 4 : 3;
                 evt->ActBtnInit();
                 ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton5, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
@@ -706,11 +733,11 @@ void Evt_R317S07_Func(Event* evt, u32)
     case EVT_FUNC_BEGIN:
         deleteRoomEffect();
         evt->CancelNoSet();
-        RMF_ON(1);
+        RMF_ON(RMF_MISSED_S07);
         if (Rnd() & 0x80) {
-            RMF_ON(11);
+            RMF_ON(RMF_OTHER_BUTTON_S07);
         } else {
-            RMF_OFF(11);
+            RMF_OFF(RMF_OTHER_BUTTON_S07);
         }
         break;
     case EVT_FUNC_MOVE:
@@ -729,8 +756,8 @@ void Evt_R317S07_Func(Event* evt, u32)
         }
         if (is_button == true) {
             SPF_OFF(STOP_FLAG_17);
-            if (RMF_CK(1)) {
-                int disp = !RMF_CK(11) ? 4 : 3;
+            if (RMF_CK(RMF_MISSED_S07)) {
+                int disp = !RMF_CK(RMF_OTHER_BUTTON_S07) ? 4 : 3;
                 evt->ActBtnInit();
                 ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton1, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
@@ -758,11 +785,11 @@ void Evt_R317S09_Func(Event* evt, u32)
     case EVT_FUNC_BEGIN:
         deleteRoomEffect();
         evt->CancelNoSet();
-        RMF_ON(2);
+        RMF_ON(RMF_MISSED_S09);
         if (Rnd() & 0x80) {
-            RMF_ON(12);
+            RMF_ON(RMF_OTHER_BUTTON_S09);
         } else {
-            RMF_OFF(12);
+            RMF_OFF(RMF_OTHER_BUTTON_S09);
         }
         break;
     case EVT_FUNC_MOVE:
@@ -781,8 +808,8 @@ void Evt_R317S09_Func(Event* evt, u32)
         }
         if (is_button == true) {
             SPF_OFF(STOP_FLAG_17);
-            if (RMF_CK(2)) {
-                int disp = !RMF_CK(12) ? 4 : 3;
+            if (RMF_CK(RMF_MISSED_S09)) {
+                int disp = !RMF_CK(RMF_OTHER_BUTTON_S09) ? 4 : 3;
                 evt->ActBtnInit();
                 ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton2, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
@@ -810,11 +837,11 @@ void Evt_R317S11_Func(Event* evt, u32)
     case EVT_FUNC_BEGIN:
         deleteRoomEffect();
         evt->CancelNoSet();
-        RMF_ON(3);
+        RMF_ON(RMF_MISSED_S11);
         if (Rnd() & 0x80) {
-            RMF_ON(13);
+            RMF_ON(RMF_OTHER_BUTTON_S11);
         } else {
-            RMF_OFF(13);
+            RMF_OFF(RMF_OTHER_BUTTON_S11);
         }
         break;
     case EVT_FUNC_MOVE:
@@ -833,8 +860,8 @@ void Evt_R317S11_Func(Event* evt, u32)
         }
         if (is_button == true) {
             SPF_OFF(STOP_FLAG_17);
-            if (RMF_CK(3)) {
-                int disp = !RMF_CK(13) ? 4 : 3;
+            if (RMF_CK(RMF_MISSED_S11)) {
+                int disp = !RMF_CK(RMF_OTHER_BUTTON_S11) ? 4 : 3;
                 evt->ActBtnInit();
                 ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton3, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
@@ -862,12 +889,12 @@ void Evt_R317S13_Func(Event* evt, u32)
     case EVT_FUNC_BEGIN:
         deleteRoomEffect();
         evt->CancelNoSet();
-        RMF_ON(6);
+        RMF_ON(RMF_MISSED_S13);
         pWork->push_num = 0;
         if (Rnd() & 0x80) {
-            RMF_ON(16);
+            RMF_ON(RMF_OTHER_BUTTON_S13);
         } else {
-            RMF_OFF(16);
+            RMF_OFF(RMF_OTHER_BUTTON_S13);
         }
         break;
     case EVT_FUNC_MOVE:
@@ -888,9 +915,9 @@ void Evt_R317S13_Func(Event* evt, u32)
             SPF_OFF(STOP_FLAG_17);
             int disp;
             if (evt->cut == 10 && evt->getFrame() >= 40) {
-                disp = !RMF_CK(16) ? 2 : 13;
+                disp = !RMF_CK(RMF_OTHER_BUTTON_S13) ? 2 : 13;
             } else {
-                disp = RMF_CK(16) ? 2 : 13;
+                disp = RMF_CK(RMF_OTHER_BUTTON_S13) ? 2 : 13;
             }
             evt->ActBtnInit();
             ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)disp, ACTION_FUNC_TYPE_CALL,
@@ -913,7 +940,7 @@ void Evt_R317S13_Func(Event* evt, u32)
                 }
             }
             if (pWork->push_num >= num) {
-                RMF_OFF(6);
+                RMF_OFF(RMF_MISSED_S13);
             }
         }
         break;

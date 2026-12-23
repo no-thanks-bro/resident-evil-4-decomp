@@ -1,3 +1,4 @@
+/* Room 30c: the prison of Ashley */
 #include "noname.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -24,6 +25,20 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R30C_SAVE_FLAG {
+    RSF_ASHLEY_MET = 0,
+    RSF_ASHLEY_SHOWN = 1,            /* the camera has shown her through the window */
+    RSF_SHELF_OPEN = 2,
+    RSF_ITEM_FALLEN = 3,
+    RSF_ASHLEY_WAITS = 4,            /* she has heard Leon and hammers no more */
+};
+
+/* What holds until the player leaves. */
+enum R30C_ROOM_FLAG {
+    RMF_CANCEL_ITEM = 0,
+};
 
 struct R30C_WORK {
     cEmDoor* door;                   /* 0x00 */
@@ -64,7 +79,7 @@ void R30cInit()
     }
     EvtMgr.SetFunc("evt_r30cs00_func", (u32)Evt_R30CS00_Func);
     EmReadSearch(GetEmIdFromList(0x53), NULL, 0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_ASHLEY_MET)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)meetEvent, NULL, 1);
         SubCharInit(1, pPL->pos, pPL->ang.y);
         SubCharCtrl((SCC_MODE)5, 0);
@@ -81,7 +96,7 @@ void R30cInit()
             pSUB->atari_info.offOba();
             pSUB->cModel::motionSet(DataAdr(pG->room_data, 35), 0, 0, 0, 0);
             pWork->ashley_task = SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
-            if (!RSF_CK(pG->room_no, 1)) {
+            if (!RSF_CK(pG->room_no, RSF_ASHLEY_SHOWN)) {
                 SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)showAshley, NULL, 1);
             }
         }
@@ -91,14 +106,14 @@ void R30cInit()
         pWork->em[0].setEm(0x40, 6, false, true, false);
         pWork->em[1].setEm(0x50, 6, false, true, false);
     } else {
-        if (!RSF_CK(pG->room_no, 3)) {
+        if (!RSF_CK(pG->room_no, RSF_ITEM_FALLEN)) {
             SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
             pWork->str_id = SndStrReq(1, 0xEF, 0x80000001, 0, 0, 0.0f);
         }
         SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceSetItemEvent(7, 0x80, 2, 3, (void*)openShelf, (void*)setShelfOpen, (void*)15, false);
-    if (!RSF_CK(pG->room_no, 3)) {
+    SceSetItemEvent(7, 0x80, RSF_SHELF_OPEN, 3, (void*)openShelf, (void*)setShelfOpen, (void*)15, false);
+    if (!RSF_CK(pG->room_no, RSF_ITEM_FALLEN)) {
         SceAtSetEnable(0x82, false);
     } else {
         Vec zero = { 0.0f, 0.0f, 0.0f };
@@ -140,10 +155,10 @@ static void lookLock()
 /* Leon finds Ashley: from then on she goes with him. */
 static void meetEvent()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_ASHLEY_MET)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_ASHLEY_MET);
     SceAtSetEnable(2, false);
     SndRoomStrStop(1);
     EvtMgr.EvtReadExec("event/evd/r30cs00.evd", 0, 0x200);
@@ -179,7 +194,7 @@ void Evt_R30CS00_Func(Event* evt, u32 arg)
 /* The camera shows Ashley through the window. */
 static void showAshley()
 {
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_ASHLEY_SHOWN);
     SceEventStart(true);
     pWork->ashley->setNoSuspend(1);
     pWork->em[0].setNoSuspend(true);
@@ -251,7 +266,7 @@ static void ashleyTask()
                 break;
             }
             if (SceAtHitCheck(9)) {
-                RSF_ON(pG->room_no, 4);
+                RSF_ON(pG->room_no, RSF_ASHLEY_WAITS);
                 pWork->ashley->cModel::motionSet(DataAdr(pG->room_data, 36), 3, 0, 0, 0);
                 while (!(MotionGetState(pWork->ashley) & 4)) {
                     SceSleep(1);
@@ -304,7 +319,7 @@ static void itemEvent()
 {
     Vec zero = { 0.0f, 0.0f, 0.0f };
 
-    RSF_ON(pG->room_no, 3);
+    RSF_ON(pG->room_no, RSF_ITEM_FALLEN);
     SceEventStart(true);
     CamCtrl.clearAttachCamera();
     cObj* obj = SetObjSmd(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), zero, zero, 4, true);
@@ -312,8 +327,8 @@ static void itemEvent()
     obj->motion.attach_camera = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     obj->motionSet(DataAdr(pG->room_data, 34), 0, 0, 0x201, 0);
     SndStrReq(pWork->str_id, 2, 0, 0);
-    RMF_OFF(0);
-    SceSetEventCancel(true, (void*)endItemEvent, obj, 0, true);
+    RMF_OFF(RMF_CANCEL_ITEM);
+    SceSetEventCancel(true, (void*)endItemEvent, obj, RMF_CANCEL_ITEM, true);
     while (!(MotionGetState(obj) & 4)) {
         SceSleep(1);
     }
@@ -323,7 +338,7 @@ static void itemEvent()
 
 static void endItemEvent(cObj* obj)
 {
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_CANCEL_ITEM)) {
         u32 mot = DataAdr(pG->room_data, 34);
         obj->motionSet(mot, 0, FcvGetMaxFrame((void*)mot), 1, 0);
     }

@@ -1,3 +1,4 @@
+/* Room 332: the fight with Saddler: cranes that hit him, hatches in the floor */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"
@@ -46,6 +47,36 @@
 #include "st3.h"
 #include "sub.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R332_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_END_DONE = 1,
+    RSF_ROCKET_SEEN = 2,             /* the rocket launcher was thrown to the player */
+    RSF_DEAD_BY_ROCKET = 3,
+    RSF_DEAD = 4,
+    RSF_DOWN_SEEN = 5,               /* how he goes down for the first time */
+    RSF_CRANE0_BROKEN = 6,
+    RSF_CRANE1_BROKEN = 7,
+};
+
+/* What holds until the player leaves. */
+enum R332_ROOM_FLAG {
+    RMF_CRANE0_HIT = 1,
+    RMF_CRANE1_HIT = 2,
+    RMF_JUMPS = 3,                   /* the player jumps over a hatch */
+    RMF_ROCKET_HIT = 4,
+    RMF_FIGHT_STARTED = 5,
+    RMF_CANCEL_END = 6,
+    RMF_HATCHES_SHUT = 7,            /* for good, after the fight */
+    RMF_WAS_ON_HATCH0 = 8,
+    RMF_WAS_ON_HATCH1 = 9,
+    RMF_HATCHES_WAIT = 11,           /* during a scene */
+    RMF_PL_FALLS = 12,
+    RMF_MOVIE_SEEN = 15,             /* the film of the rocket */
+    RMF_ON_HATCH0 = 64,              /* the areas of the room set these two */
+    RMF_ON_HATCH1 = 65,
+};
 
 #define CRANE_NUM 2
 #define BEAM_NUM 5
@@ -176,7 +207,7 @@ void R332Init()
         SndRoomStrStart(1, 0, true);
         EstSet(NULL, -1, NULL, NULL, 1, 15, 1, 0, NULL, NULL);
     }
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCKET_SEEN)) {
         SceAtSetEnable(0x84, false);
     }
     initHatch(0, 1);
@@ -196,7 +227,7 @@ void R332Init()
     u32 crane_mot[CRANE_NUM] = { DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34) };
     u32 beam_mot[BEAM_NUM] = { DataAdr(pG->room_data, 58), DataAdr(pG->room_data, 59), DataAdr(pG->room_data, 60),
                                DataAdr(pG->room_data, 61), DataAdr(pG->room_data, 62) };
-    int flag_no[CRANE_NUM] = { 6, 7 };
+    int flag_no[CRANE_NUM] = { RSF_CRANE0_BROKEN, RSF_CRANE1_BROKEN };
     int switch_no[CRANE_NUM] = { 33, 32 };
     for (int i = 0; i < CRANE_NUM; i++) {
         pWork->crane[i] = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), crane_pos[i], crane_ang[i], 16, false);
@@ -255,35 +286,36 @@ void R332Init()
 
 void R332Main()
 {
-    if (RSF_CK(pG->room_no, 0) && !RMF_CK(12) && !RSF_CK(pG->room_no, 1) && !RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 3)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE) && !RMF_CK(RMF_PL_FALLS) && !RSF_CK(pG->room_no, RSF_END_DONE) &&
+        !RSF_CK(pG->room_no, RSF_DEAD) && !RSF_CK(pG->room_no, RSF_DEAD_BY_ROCKET)) {
         cEm31* saddler = (cEm31*)pWork->saddler.getPtr();
         if (saddler) {
-            if (!RSF_CK(pG->room_no, 3) && RMF_CK(4)) {
-                RSF_ON(pG->room_no, 3);
+            if (!RSF_CK(pG->room_no, RSF_DEAD_BY_ROCKET) && RMF_CK(RMF_ROCKET_HIT)) {
+                RSF_ON(pG->room_no, RSF_DEAD_BY_ROCKET);
                 SceExec(SCE_TASK_ANY, (void*)dieTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
-            if (!RSF_CK(pG->room_no, 4) && saddler->hp <= 0) {
-                RSF_ON(pG->room_no, 4);
+            if (!RSF_CK(pG->room_no, RSF_DEAD) && saddler->hp <= 0) {
+                RSF_ON(pG->room_no, RSF_DEAD);
                 SceExec(SCE_TASK_ANY, (void*)dieTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
-            if (!RSF_CK(pG->room_no, 2) && (saddler->ckRocketEnable() || DebugTrg(1))) {
-                RSF_ON(pG->room_no, 2);
+            if (!RSF_CK(pG->room_no, RSF_ROCKET_SEEN) && (saddler->ckRocketEnable() || DebugTrg(1))) {
+                RSF_ON(pG->room_no, RSF_ROCKET_SEEN);
                 SceExec(SCE_TASK_ANY, (void*)eventS20, NULL, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
         }
         cEm31* body = (cEm31*)pWork->body.getPtr();
         if (body) {
-            if (!RSF_CK(pG->room_no, 5) && body->ckDownEnable() == true) {
-                RSF_ON(pG->room_no, 5);
+            if (!RSF_CK(pG->room_no, RSF_DOWN_SEEN) && body->ckDownEnable() == true) {
+                RSF_ON(pG->room_no, RSF_DOWN_SEEN);
                 SceExec(SCE_TASK_ANY, (void*)downTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
         }
-        if (!SCF_CK(SCENARIO_FLAG_36) && Flg_ck(pG->item_flag, 36) && !RMF_CK(7)) {
-            RMF_ON(7);
+        if (!SCF_CK(SCENARIO_FLAG_36) && Flg_ck(pG->item_flag, 36) && !RMF_CK(RMF_HATCHES_SHUT)) {
+            RMF_ON(RMF_HATCHES_SHUT);
             if (pWork->hatch_task[0]) {
                 SceKill(pWork->hatch_task[0]);
             }
@@ -320,7 +352,7 @@ static void fallMove(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(pG->room_data, 47), NULL, 3, 0x201, 0);
-        RMF_ON(12);
+        RMF_ON(RMF_PL_FALLS);
         KeyStop(0x540EFCF1000);
         pl->atari_info.off();
         pl->be_flag &= ~BE_FOOT_SHADOW;
@@ -401,7 +433,7 @@ static void jumpMove(cPlayer* pl)
         Cckpt.lifeMeterDisp(false);
         KeyStop(0x540EFCF1000);
         pl->atari_info.off();
-        RMF_ON(3);
+        RMF_ON(RMF_JUMPS);
         pPL->pos.x = start_pos[side].x;
         pPL->pos.y = start_pos[side].y;
         pPL->pos.z = start_pos[side].z;
@@ -476,7 +508,7 @@ static void jumpMove(cPlayer* pl)
         pl->dmg_info.time = 120;
         if (MotionMove(pl, NULL)) {
             pPL->be_flag |= BE_FOOT_SHADOW;
-            RMF_OFF(3);
+            RMF_OFF(RMF_JUMPS);
             pl->atari_info.on();
             SPF_OFF(STOP_FLAG_00);
             SceEventStart(false);
@@ -692,15 +724,15 @@ static void hatchTask(int no)
     int i;
 
     if (no == 0) {
-        on_flag = 64;
-        old_flag = 8;
+        on_flag = RMF_ON_HATCH0;
+        old_flag = RMF_WAS_ON_HATCH0;
     } else {
-        on_flag = 65;
-        old_flag = 9;
+        on_flag = RMF_ON_HATCH1;
+        old_flag = RMF_WAS_ON_HATCH1;
     }
     if (pWork->hatch[no].close == 0) {
         for (pWork->hatch[no].timer = 0; pWork->hatch[no].timer < 180; pWork->hatch[no].timer++) {
-            while (RMF_CK(11)) {
+            while (RMF_CK(RMF_HATCHES_WAIT)) {
                 SceSleep(1);
             }
             if (pWork->hatch[no].timer == 90) {
@@ -724,7 +756,7 @@ static void hatchTask(int no)
                     ActBtn.set((ACTION_TYPE)12, SCE_PRIORITY_12, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                     if (((Key.trg & 0x400000) && (Key.on & 0x800000)) || ((Key.on & 0x400000) && (Key.trg & 0x800000))) {
                         SetPlDamage(NULL, jumpMove);
-                        RMF_ON(3);
+                        RMF_ON(RMF_JUMPS);
                         break;
                     }
                     if (pWork->hatch[no].timer >= 150 && !RMF_CK(old_flag)) {
@@ -739,7 +771,7 @@ static void hatchTask(int no)
             }
             SceSleep(1);
         }
-        if (!RMF_CK(3) && RMF_CK(on_flag)) {
+        if (!RMF_CK(RMF_JUMPS) && RMF_CK(on_flag)) {
             SetPlDamage(NULL, fallMove);
         }
     } else {
@@ -748,7 +780,7 @@ static void hatchTask(int no)
         }
     }
     moveHatch(no, pWork->hatch[no].close);
-    while (RMF_CK(3)) {
+    while (RMF_CK(RMF_JUMPS)) {
         SceSleep(1);
     }
     if (pWork->hatch[no].close == 0) {
@@ -764,7 +796,7 @@ static void hatchTask(int no)
 static void downTask()
 {
     SceEventStart(true);
-    RMF_ON(11);
+    RMF_ON(RMF_HATCHES_WAIT);
     EffectEventDelete();
     cEm31* em = (cEm31*)pWork->body.getPtr();
     if (em) {
@@ -799,7 +831,7 @@ static void downEnd()
     if (em) {
         em->setNoSuspend(0);
     }
-    RMF_OFF(11);
+    RMF_OFF(RMF_HATCHES_WAIT);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();
@@ -815,7 +847,7 @@ static void dieTask(int type)
     SndRoomStrStop(3);
     SndRoomBgmStop(0, 3);
     SndEventStrStop(0);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_ROCKET_SEEN)) {
         EvtMgr.EvtFree("event/evd/r332s20.evd");
     }
     EvtMgr.EvtReadMram("event/evd/r332s10.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
@@ -859,18 +891,18 @@ static void dieTask(int type)
             em->setDieNormal();
         }
     }
-    RMF_ON(6);
+    RMF_ON(RMF_CANCEL_END);
     pPL->setNoSuspend(1);
     pPL->be_flag &= ~BE_TRANS;
     SYS_OFF(SYSTEM_FLAG_15);
     if (type == 0) {
-        RMF_ON(15);
+        RMF_ON(RMF_MOVIE_SEEN);
         Sofdec.Initialize("movie/r332s41.sfd", 0);
     } else {
         Sofdec.Initialize("movie/r332s40.sfd", 0);
     }
     SceSleep(1);
-    RMF_OFF(6);
+    RMF_OFF(RMF_CANCEL_END);
     dieEnd(type);
 }
 
@@ -987,8 +1019,8 @@ static void craneTask(int no)
     if (no == 0) {
         at = 1;
         mot = (void*)DataAdr(pG->room_data, 35);
-        hit_flag = 1;
-        broken_flag = 6;
+        hit_flag = RMF_CRANE0_HIT;
+        broken_flag = RSF_CRANE0_BROKEN;
         pos.x = -51330.0f;
         pos.y = 19311.3f;
         pos.z = 51790.0f;
@@ -1001,8 +1033,8 @@ static void craneTask(int no)
     } else {
         at = 2;
         mot = (void*)DataAdr(pG->room_data, 36);
-        hit_flag = 2;
-        broken_flag = 7;
+        hit_flag = RMF_CRANE1_HIT;
+        broken_flag = RSF_CRANE1_BROKEN;
         pos.x = -36800.0f;
         pos.y = 17811.0f;
         pos.z = 88220.0f;
@@ -1170,10 +1202,10 @@ static void craneEnd(int no, u32 at)
 
 static void eventS00()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SYS_ON(SYSTEM_FLAG_15);
     SceSleep(1);
     EvtMgr.EvtReadExec("event/evd/r332s00.evd", 0, 0);
@@ -1228,10 +1260,10 @@ static void eventS00End()
 
 static void eventS10()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_END_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_END_DONE);
     EffectEspDelete(0x2001, 6, NULL, NULL);
     EffectEspgenDelete(0x2001, 6, NULL);
     EffectEfmDelete(0x2001, 6, NULL);
@@ -1245,8 +1277,8 @@ static void eventS10()
     pWork->hatch_task[1] = NULL;
     initHatch(0, 1);
     initHatch(1, 1);
-    if (!RMF_CK(6)) {
-        if (!RMF_CK(15)) {
+    if (!RMF_CK(RMF_CANCEL_END)) {
+        if (!RMF_CK(RMF_MOVIE_SEEN)) {
             EvtMgr.EvtReadExec("event/evd/r332s10.evd", 0, 0);
         } else {
             EvtMgr.EvtReadExec("event/evd/r332s30.evd", 0, 0);
@@ -1279,10 +1311,10 @@ static void eventS10()
 /* The rocket launcher is thrown to the player. */
 static void eventS20()
 {
-    RSF_ON(pG->room_no, 2);
-    RMF_ON(11);
+    RSF_ON(pG->room_no, RSF_ROCKET_SEEN);
+    RMF_ON(RMF_HATCHES_WAIT);
     EvtMgr.EvtReadExec("event/evd/r332s20.evd", GetEmIdFromList(0xA9) & 0xFF, 0x2A0);
-    RMF_OFF(11);
+    RMF_OFF(RMF_HATCHES_WAIT);
     SceAtSetEnable(0x84, true);
     SceExit();
 }
@@ -1302,7 +1334,7 @@ void Evt_R332S00_Func(Event* evt, u32 arg)
     case EVT_FUNC_CANCEL:
         SndBgmTblSet(0x332, 0);
         SndRoomStrStart(1, 0, true);
-        RMF_ON(5);
+        RMF_ON(RMF_FIGHT_STARTED);
         break;
     }
 }
@@ -1323,7 +1355,7 @@ void Evt_R332S10_Func(Event* evt, u32 arg)
         st3_startCountDown();
         break;
     case EVT_FUNC_CANCEL:
-        RMF_ON(6);
+        RMF_ON(RMF_CANCEL_END);
         break;
     }
 }

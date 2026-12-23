@@ -1,3 +1,4 @@
+/* Room 316: a house in the rain, and the way out of the room */
 #include "new.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -23,6 +24,14 @@
 #include "scr_smd.h"
 #include "sscrn.h"
 
+/* What the game remembers of this room. */
+enum R316_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_EXIT_SEEN = 1,
+    RSF_ROOM_LEFT = 2,
+    RSF_BOX_OPEN = 3,
+};
+
 struct R316_WORK {
 };
 
@@ -45,14 +54,14 @@ void R316Init()
     pWork = (R316_WORK*)mem_calloc(sizeof(R316_WORK), NULL, 0, true, 13, 16);
     STA_OFF(STATUS_FLAG_65);
     EvtMgr.SetFunc("evt_r316s00_func", (u32)Evt_R316S00_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         EvtMgr.EvtReadMram("event/evd/r316s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)1, 0);
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 2, SCE_PRIORITY_2, NULL);
-    } else if (!RSF_CK(pG->room_no, 2)) {
+    } else if (!RSF_CK(pG->room_no, RSF_ROOM_LEFT)) {
         SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
     }
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_EXIT_SEEN)) {
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)exitTask, NULL, 1);
         cEmDoor* door;
         if (getRoomEtcDoor(0xD, &door, 1)) {
@@ -82,7 +91,7 @@ void R316Init()
     }
     SmdSetTrans(0x3D, 1);
     SmdSetTrans(0x3E, 0);
-    SceSetItemEvent(7, 0x84, 3, 2, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(7, 0x84, RSF_BOX_OPEN, 2, (void*)openBox, (void*)setBoxOpen, NULL, false);
     EstSet(NULL, -1, NULL, NULL, 1, 2, 0xA01, 0, NULL, NULL);
 }
 
@@ -159,7 +168,7 @@ static void insideTask()
 
 static void leaveRoom()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_ROOM_LEFT);
     SceDestroyEm(0x10, 0x20);
     EmListSetAlive(3, true);
     EmListSetAlive(8, true);
@@ -210,10 +219,10 @@ static void ambushTask()
 
 static void startEvent()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SYS_ON(SYSTEM_FLAG_15);
     SceSleep(1);
     EvtMgr.EvtReadExec("event/evd/r316s00.evd", 0, 0);
@@ -227,10 +236,10 @@ static void startEvent()
 
 static void exitTask()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_EXIT_SEEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_EXIT_SEEN);
     SceEventStart(false);
     pPL->setNoSuspend(1);
     FadeOut(2, 60);

@@ -1,3 +1,4 @@
+/* Room 501: a lid, and enemies */
 #include "new.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -19,6 +20,12 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 
+/* What the game remembers of this room. */
+enum R501_SAVE_FLAG {
+    RSF_LID_OPEN = 0,
+    RSF_EM_SET_0 = 2,
+};
+
 struct R501_WORK {
     u8 field_0x00[0x8];              /* 0x00 */
 };
@@ -38,7 +45,7 @@ void R501Init()
     EmReadSearch(0x16, NULL, 0);
     SceAtSetActColor(0, (SCEAT_ACT_COL)1);
     Espgen42SetNoWater(1);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_LID_OPEN)) {
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)openLidTask, NULL, 2);
     } else {
         SmdGetObjPtr(37)->parts->ang.z = -2.46091f;
@@ -59,7 +66,7 @@ static void enemyTask0()
     cEmWrap em;
     cEmDoor* door;
 
-    if (RSF_CK(pG->room_no, 2)) {
+    if (RSF_CK(pG->room_no, RSF_EM_SET_0)) {
         SceExit();
     }
     em.setEm(4, -1, false, true, true);
@@ -68,7 +75,7 @@ static void enemyTask0()
     if (getRoomEtcDoor(0, &door, 1) && door->hp) {
         PlSeCall(25, &door->pos, 0, 0, NULL);
     }
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_EM_SET_0);
     SceExit();
 }
 
@@ -131,7 +138,7 @@ static void battleTask()
 
 static void openLidTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_LID_OPEN);
     SceEventStart(false);
     CamCtrl.CutCall(4);
     SndCall(6, 3, NULL, 0, 0, NULL);

@@ -1,3 +1,4 @@
+/* Room 50b: the enemy who carries the item */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
@@ -13,6 +14,7 @@
 #include "model.h"
 #include "obj00.h"
 #include "ps2snd.h"
+#include "r50b.h"
 #include "read.h"
 #include "room_sub.h"
 #include "roomdata.h"
@@ -20,6 +22,18 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "se_at.h"
+
+/* What the game remembers of this room. */
+enum R50B_SAVE_FLAG {
+    RSF_CARRIER_SET = 0,
+    RSF_START_DONE = 2,
+};
+
+/* What holds until the player leaves. */
+enum R50B_ROOM_FLAG {
+    RMF_START_ON = 2,                /* during the scene */
+    RMF_BGM_CHANGED = 3,
+};
 
 struct R50B_WORK {
     cEmWrap em[3];                   /* 0x00 */
@@ -44,10 +58,10 @@ void R50bInit()
     pWork = (R50B_WORK*)mem_calloc(sizeof(R50B_WORK), NULL, 0, true, 13, 16);
     setPlaces();
     EmReadSearch(0x16, NULL, 0);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceAtDataSet_exec(25, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
     }
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_R50B_ITEM_GOT)) {
         SndBgmTblSet(0x50B, 1);
     }
     SeAtSetOnOff(0, 0);
@@ -70,7 +84,7 @@ void R50bInit()
 
 void R50bMain()
 {
-    if (RSF_CK(pG->room_no, 1)) {
+    if (RSF_CK(pG->room_no, RSF_R50B_ITEM_GOT)) {
         if (!SCF_CK(SCENARIO_FLAG_C2) && Flg_ck(pG->item_flag, 149)) {
             SCF_ON(SCENARIO_FLAG_C2);
         }
@@ -91,13 +105,13 @@ static void setPlaces()
 /* The enemy who carries the item */
 static void setCarrier()
 {
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_R50B_ITEM_GOT)) {
         if (GetEmPtrFromList(160) == NULL) {
             SceSleep(1);
         }
         pWork->em[0].setEm(160, -1, false, true, true);
         if (pWork->em[0].isAlive() == true) {
-            RSF_ON(pG->room_no, 0);
+            RSF_ON(pG->room_no, RSF_CARRIER_SET);
             Vec pos = { 0.0f, -40.0f, 230.0f };
             cObj* obj = SetObj00(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL);
             OyaSetObj00(obj, pWork->em[0].getPtr(), 2);
@@ -118,7 +132,7 @@ static void itemTask()
     while (SceAtItemFlgCk(0x80) == 0) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_R50B_ITEM_GOT);
     pWork->item->be_flag &= ~INFO_BE_TRANS;
     EffectEspDelete(0, pWork->est_id, NULL, NULL);
     EffectEspgenDelete(0, pWork->est_id, NULL);
@@ -140,15 +154,15 @@ static void startEnd()
     SceSleep(1);
     SceAtDataSet_exec(26, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
     SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
-    RMF_OFF(2);
+    RMF_OFF(RMF_START_ON);
     SceExit();
 }
 
 static void startTask()
 {
-    RSF_ON(pG->room_no, 2);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     setCarrier();
-    RMF_ON(2);
+    RMF_ON(RMF_START_ON);
     SceSleep(1);
     SndRoomBgmVolSet(0, 1, 200);
     SceEventStart(false);
@@ -173,7 +187,7 @@ static void startTask()
 
 static void enemyTask()
 {
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_R50B_ITEM_GOT)) {
         setEm(161, -1, true, true, true);
         SceSleep(1);
         setEm(163, -1, true, true, true);
@@ -191,7 +205,7 @@ static void enemyTask()
 
 static void doorLook()
 {
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_R50B_ITEM_GOT)) {
         SceMesSet(0, 0, 1, 100, mesBottom());
     } else {
         SceAtExecute(0);
@@ -202,7 +216,7 @@ static void doorLook()
 /* Is there a fight? */
 inline bool isBattle()
 {
-    if (RMF_CK(2)) {
+    if (RMF_CK(RMF_START_ON)) {
         return true;
     }
     if (SceCkFindPL(NULL) == true) {
@@ -214,16 +228,16 @@ inline bool isBattle()
 /* The music of a fight, as long as an enemy sees the player */
 static void bgmTask()
 {
-    while (!RSF_CK(pG->room_no, 2)) {
+    while (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         SceSleep(1);
     }
     int on = 0;
     for (;;) {
         if (isBattle() == true) {
             if (on == 0) {
-                if (RSF_CK(pG->room_no, 1)) {
-                    if (!RMF_CK(3)) {
-                        RMF_ON(3);
+                if (RSF_CK(pG->room_no, RSF_R50B_ITEM_GOT)) {
+                    if (!RMF_CK(RMF_BGM_CHANGED)) {
+                        RMF_ON(RMF_BGM_CHANGED);
                         SndBgmTblSet(0x50B, 1);
                     }
                 }

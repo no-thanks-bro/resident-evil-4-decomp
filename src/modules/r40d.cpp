@@ -1,3 +1,4 @@
+/* Room 40d: with Ada: the item whose taking shuts the doors, and the switch that opens them */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "cam_ctrl.h"
@@ -15,6 +16,17 @@
 #include "sce_at.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+
+/* What the game remembers of this room. */
+enum R40D_SAVE_FLAG {
+    RSF_DOORS_SHUT = 0,              /* the item is taken */
+    RSF_DOORS_OPEN = 1,              /* again, by the switch */
+    RSF_OPEN_EM_SET = 2,             /* setEnemiesOpen */
+    RSF_CLOSE_EM_SET = 3,            /* setEnemiesClose */
+    RSF_AMBUSH_DONE = 4,
+    RSF_ROOM_LEFT = 5,
+    RSF_LID_OPEN = 6,
+};
 
 struct R40D_WORK {
     cEmBarred* door[2];              /* 0x00 */
@@ -49,17 +61,17 @@ void R40dInit()
     pWork->lamp_kind[0] = EspPullCoreKind();
     pWork->lamp_kind[1] = EspPullCoreKind();
     pWork->spark_kind = EspPullCoreKind();
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_DOORS_SHUT)) {
         setLamp(0, 1);
         setLamp(1, 1);
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
         SceAtSetEnable(3, false);
         SceAtSetEnable(4, false);
     } else {
-        if (!RSF_CK(pG->room_no, 5)) {
+        if (!RSF_CK(pG->room_no, RSF_ROOM_LEFT)) {
             SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
         }
-        if (!RSF_CK(pG->room_no, 1)) {
+        if (!RSF_CK(pG->room_no, RSF_DOORS_OPEN)) {
             setLamp(0, 0);
             setLamp(1, 0);
             SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
@@ -75,7 +87,7 @@ void R40dInit()
             setLamp(1, 1);
             SceAtSetEnable(3, false);
             SceAtSetEnable(4, false);
-            if (!RSF_CK(pG->room_no, 4)) {
+            if (!RSF_CK(pG->room_no, RSF_AMBUSH_DONE)) {
                 SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
@@ -88,7 +100,7 @@ void R40dInit()
         }
         SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)lookItem, NULL, 1);
     }
-    SceSetItemEvent(8, 0x83, 6, -1, (void*)openLid, (void*)setLidOpen, (void*)1, false);
+    SceSetItemEvent(8, 0x83, RSF_LID_OPEN, -1, (void*)openLid, (void*)setLidOpen, (void*)1, false);
 }
 
 void R40dMain()
@@ -118,7 +130,7 @@ static void openLid(int no)
 /* When the player goes out, others wait here for him. */
 static void leaveRoom()
 {
-    RSF_ON(pG->room_no, 5);
+    RSF_ON(pG->room_no, RSF_ROOM_LEFT);
     SceDestroyEm(0x10, 0x20);
     EmListSetAlive(0x89, true);
     EmListSetAlive(0x8A, true);
@@ -151,8 +163,8 @@ static void lookItem()
 
 static void setEnemiesOpen()
 {
-    if (!RSF_CK(pG->room_no, 2)) {
-        RSF_ON(pG->room_no, 2);
+    if (!RSF_CK(pG->room_no, RSF_OPEN_EM_SET)) {
+        RSF_ON(pG->room_no, RSF_OPEN_EM_SET);
         int num = SceCountEmAliveGanado();
         if (num <= 10) {
             setEm(0x95, -1, true, true, true);
@@ -171,8 +183,8 @@ static void setEnemiesOpen()
 
 static void setEnemiesClose()
 {
-    if (!RSF_CK(pG->room_no, 3)) {
-        RSF_ON(pG->room_no, 3);
+    if (!RSF_CK(pG->room_no, RSF_CLOSE_EM_SET)) {
+        RSF_ON(pG->room_no, RSF_CLOSE_EM_SET);
         int num = SceCountEmAliveGanado();
         if (num <= 10) {
             setEm(0x9A, -1, true, true, true);
@@ -206,7 +218,7 @@ static void ambushTask()
     while (SceAtHitCheck(5) != 1) {
         SceSleep(1);
     }
-    RSF_ON(pG->room_no, 4);
+    RSF_ON(pG->room_no, RSF_AMBUSH_DONE);
     if (num <= 10) {
         em1.setCharacter(0);
     }
@@ -247,7 +259,7 @@ static void openDoorsEnd()
 /* The switch: opens the two doors again. */
 static void useSwitch()
 {
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_DOORS_SHUT)) {
         SceMesSet(2, 0, 1, 100, mesBottom());
         SceExit();
     }
@@ -263,7 +275,7 @@ static void useSwitch()
     }
     SndCall(6, 7, NULL, 0, 0, NULL);
     SceAtSetEnable(2, false);
-    RSF_ON(pG->room_no, 1);
+    RSF_ON(pG->room_no, RSF_DOORS_OPEN);
     SceAtSetEnable(3, false);
     SceAtSetEnable(4, false);
     if (pWork->door[0]) {
@@ -357,7 +369,7 @@ static void closeDoorsEnd()
 
 static void closeDoors()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_DOORS_SHUT);
     SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
     SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
     SceAtSetEnable(3, true);

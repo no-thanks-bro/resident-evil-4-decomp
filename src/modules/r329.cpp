@@ -21,6 +21,11 @@
 #include "scr_smd.h"
 #include "se_at.h"
 
+/* What the game remembers of this room. */
+enum R329_SAVE_FLAG {
+    RSF_EVENT_DONE = 0,
+};
+
 struct R329_WORK {
 };
 
@@ -45,7 +50,7 @@ void R329Init()
     pWork = (R329_WORK*)mem_calloc(sizeof(R329_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r329s00_func", (u32)Evt_R329S00_Func);
     EvtMgr.SetFunc("evt_r329s99_func", (u32)Evt_R329S00_Func);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         STA_ON(STATUS_FLAG_65);
         SceExec(SCE_TASK_ANY, (void*)eventS00, NULL, 0, SCE_PRIORITY_2, NULL);
         EmReadSearch(GetEmIdFromList(0x95), NULL, 0);
@@ -78,10 +83,10 @@ void R329Main()
 
 static void eventS00()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_DONE);
     Flg_off(pG->door_flag, 0x67);
     Flg_off(pG->door_flag, 0x6F);
     SceEventStart(false);

@@ -1,3 +1,4 @@
+/* Room 514: a door that opens when the player looks at it, and enemies */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -18,6 +19,11 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 
+/* What the game remembers of this room. */
+enum R514_SAVE_FLAG {
+    RSF_DOOR_OPEN = 0,
+};
+
 struct R514_WORK {
     cEmWrap em[23];                  /* 0x00 */
     cEmDoor* door;                   /* 0x114 */
@@ -36,7 +42,7 @@ void R514Init()
     pWork = (R514_WORK*)mem_calloc(sizeof(R514_WORK), NULL, 0, true, 13, 16);
     PlRegistMotion(0, 0, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34));
     EmReadSearch(0x1D, NULL, 0);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_DOOR_OPEN)) {
         getRoomEtcDoor(8, &pWork->door, 1);
         if (pWork->door) {
             pWork->door->setCloseLock();
@@ -174,7 +180,7 @@ static void doorLook()
         SndCall(6, 1, NULL, 0, 0, NULL);
         SceMesSet(0xB3, 1, 1, 100, mesBottom());
         SceAtSetEnable(10, false);
-        RSF_ON(pG->room_no, 0);
+        RSF_ON(pG->room_no, RSF_DOOR_OPEN);
         pWork->door->setNormal();
         Flg_on(pG->door_flag, 151);
     } else {

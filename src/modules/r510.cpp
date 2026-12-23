@@ -1,3 +1,4 @@
+/* Room 510: Leon fights in the distance */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "atari.h"
@@ -21,6 +22,21 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
+
+/* What the game remembers of this room. */
+enum R510_SAVE_FLAG {
+    RSF_EVENT_S00_DONE = 0,
+    RSF_EM_SET_0 = 1,
+    RSF_EM_SET_1 = 2,
+    RSF_EM_SET_2 = 3,
+};
+
+/* What holds until the player leaves. */
+enum R510_ROOM_FLAG {
+    RMF_DOOR_MES_DONE = 0,
+    RMF_EVENT_END = 1,
+    RMF_LEON_ON_TOP = 2,             /* he shoots from the second place */
+};
 
 struct R510_WORK {
     cEmWrap em[11];                  /* 0x00 */
@@ -79,7 +95,7 @@ void R510Init()
     if (pWork->eat[2]) {
         pWork->eat[2]->flag |= 4;
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         EmReadSearch(2, NULL, 0);
         SceExec(SCE_TASK_ANY, (void*)leonTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)eventS00, NULL, 1);
@@ -104,8 +120,8 @@ static void enemyTask()
 {
     for (;;) {
         if (Flg_ck(pG->loop_flag, 0)) {
-            if (!RSF_CK(pG->room_no, 1)) {
-                RSF_ON(pG->room_no, 1);
+            if (!RSF_CK(pG->room_no, RSF_EM_SET_0)) {
+                RSF_ON(pG->room_no, RSF_EM_SET_0);
                 EmSetSub((EM_WRAP_NO)3, (EM_LIST_NO)225, 0, pWork->em);
                 SceSleep(1);
                 EmSetSub((EM_WRAP_NO)6, (EM_LIST_NO)233, 0, pWork->em);
@@ -115,16 +131,16 @@ static void enemyTask()
                 EmSetSub((EM_WRAP_NO)8, (EM_LIST_NO)245, 0, pWork->em);
                 SceSleep(1);
             }
-            if (!RSF_CK(pG->room_no, 2) && pPL->ang.y > 0.0f && pPL->ang.y < 3.14) {
-                RSF_ON(pG->room_no, 2);
+            if (!RSF_CK(pG->room_no, RSF_EM_SET_1) && pPL->ang.y > 0.0f && pPL->ang.y < 3.14) {
+                RSF_ON(pG->room_no, RSF_EM_SET_1);
                 EmSetSub((EM_WRAP_NO)4, (EM_LIST_NO)229, 0, pWork->em);
                 SceSleep(1);
                 EmSetSub((EM_WRAP_NO)5, (EM_LIST_NO)230, 0, pWork->em);
                 SceSleep(1);
             }
         }
-        if (Flg_ck(pG->loop_flag, 1) && !RSF_CK(pG->room_no, 3)) {
-            RSF_ON(pG->room_no, 3);
+        if (Flg_ck(pG->loop_flag, 1) && !RSF_CK(pG->room_no, RSF_EM_SET_2)) {
+            RSF_ON(pG->room_no, RSF_EM_SET_2);
             EmSetSub((EM_WRAP_NO)9, (EM_LIST_NO)237, 0, pWork->em);
             SceSleep(1);
             EmSetSub((EM_WRAP_NO)10, (EM_LIST_NO)246, 0, pWork->em);
@@ -137,16 +153,16 @@ static void enemyTask()
 static void doorMesTask()
 {
     for (;;) {
-        if (!RMF_CK(0)) {
+        if (!RMF_CK(RMF_DOOR_MES_DONE)) {
             if (SceCheckEventStart() == true && Flg_ck(pG->loop_flag, 3)) {
-                RMF_ON(0);
+                RMF_ON(RMF_DOOR_MES_DONE);
                 SceMesSet(0, 0, 1, 100, mesBottom());
             }
             SceSleep(1);
             continue;
         }
         if (!Flg_ck(pG->loop_flag, 2)) {
-            RMF_OFF(0);
+            RMF_OFF(RMF_DOOR_MES_DONE);
         }
         SceSleep(1);
     }
@@ -197,7 +213,7 @@ static void leonTask()
             SceExec(SCE_TASK_ANY, (void*)shotTask, NULL, 0, SCE_PRIORITY_2, NULL);
             wait = (u8)(Rnd() % 30) + 50;
         }
-        if (RMF_CK(1)) {
+        if (RMF_CK(RMF_EVENT_END)) {
             break;
         }
         SceSleep(1);
@@ -224,7 +240,7 @@ static void leonTask()
     while (!pWork->leon->flag.check(4)) {
         SceSleep(1);
     }
-    RMF_ON(2);
+    RMF_ON(RMF_LEON_ON_TOP);
     wait = 0;
     for (;;) {
         wait--;
@@ -261,14 +277,14 @@ static void leonShotTask()
 
 static void eventS00()
 {
-    if (RSF_CK(pG->room_no, 0)) {
+    if (RSF_CK(pG->room_no, RSF_EVENT_S00_DONE)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EVENT_S00_DONE);
     SceAtSetEnable(3, false);
     EvtMgr.EvtReadExec("event/evd/r510s00.evd", 0, 0);
     EvtMgr.EvtPosSet(57134.0f, 3500.0f, 24884.0f, 2.46f);
-    RMF_ON(1);
+    RMF_ON(RMF_EVENT_END);
     SndRoomStrStart(1, 0, true);
     SceExit();
 }

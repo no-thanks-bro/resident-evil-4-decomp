@@ -1,3 +1,4 @@
+/* Room 315: the player lands here after the fall */
 #include "flag_rsf.h"
 #include "fade_white.h"
 #include "noname.h"
@@ -17,6 +18,14 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 
+/* What the game remembers of this room. */
+enum R315_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_LOCKER_OPEN = 1,
+    RSF_DOOR0_OPEN = 2,
+    RSF_DOOR1_OPEN = 3,
+};
+
 struct R315_WORK {
 };
 
@@ -33,13 +42,13 @@ static void setDoorOpen(int no);
 void R315Init()
 {
     pWork = (R315_WORK*)mem_calloc(sizeof(R315_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
-        RSF_ON(pG->room_no, 0);
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
+        RSF_ON(pG->room_no, RSF_START_DONE);
         SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceSetItemEvent(4, 0x83, 1, 4, (void*)openLocker, (void*)setLockerOpen, (void*)0x14, false);
-    SceSetItemEvent(3, 0x82, 3, 3, (void*)openDoor, (void*)setDoorOpen, (void*)0x1F, false);
-    SceSetItemEvent(2, 0x84, 2, 2, (void*)openDoor, (void*)setDoorOpen, (void*)0x22, false);
+    SceSetItemEvent(4, 0x83, RSF_LOCKER_OPEN, 4, (void*)openLocker, (void*)setLockerOpen, (void*)0x14, false);
+    SceSetItemEvent(3, 0x82, RSF_DOOR1_OPEN, 3, (void*)openDoor, (void*)setDoorOpen, (void*)0x1F, false);
+    SceSetItemEvent(2, 0x84, RSF_DOOR0_OPEN, 2, (void*)openDoor, (void*)setDoorOpen, (void*)0x22, false);
 }
 
 void R315Main()

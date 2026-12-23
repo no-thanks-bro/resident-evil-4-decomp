@@ -1,3 +1,4 @@
+/* Room 31b: the three blocks that fall down, with the boss who follows the player */
 #include "fade_white.h"
 #include "new.h"
 #include "flag_rsf.h"
@@ -38,6 +39,48 @@
 #include "scr_smd.h"
 #include "sub.h"
 #include "vu0math.h"
+
+/* What the game remembers of this room. */
+enum R31B_SAVE_FLAG {
+    RSF_LEVERS0_DONE = 0,            /* both levers of a block are pulled: its door can be opened */
+    RSF_DOOR0_OPEN = 1,
+    RSF_BLOCK0_FALLEN = 2,
+    RSF_LEVERS1_DONE = 3,
+    RSF_DOOR1_OPEN = 4,
+    RSF_BLOCK1_FALLEN = 5,
+    RSF_LEVERS2_DONE = 6,
+    RSF_DOOR2_OPEN = 7,
+    RSF_BLOCK2_FALLEN = 8,
+    RSF_BOSS_DEAD = 11,
+    RSF_BOSS_CAME = 12,
+    RSF_GONDOLA_OVER = 13,           /* it stands at the other end */
+    RSF_LEVER0_PULLED = 14,
+    RSF_LEVER1_PULLED = 15,
+    RSF_SHUTTER0_OPEN = 16,
+    RSF_SHUTTER1_OPEN = 17,
+    RSF_LEVER2_PULLED = 18,
+    RSF_LEVER3_PULLED = 19,
+    RSF_SHUTTER2_OPEN = 20,
+    RSF_SHUTTER3_OPEN = 21,
+    RSF_SHUTTER4_OPEN = 22,
+    RSF_ESCAPED = 23,                /* the player has slipped out under the shutter */
+    RSF_LEVER4_PULLED = 24,
+    RSF_LEVER5_PULLED = 25,
+    RSF_SHUTTER5_OPEN = 26,
+    RSF_VOICE_HEARD = 27,
+    RSF_GATE_SHUT = 28,
+    RSF_SHUTTER_SEEN = 29,           /* how a shutter goes up is not shown again */
+    RSF_BOSS_SEEN = 31,
+};
+
+/* What holds until the player leaves. */
+enum R31B_ROOM_FLAG {
+    RMF_TIME_UP = 0,
+    RMF_CLOCK_RUNS = 1,
+    RMF_CANCEL_DOOR = 2,
+    RMF_DOOR_OPENS = 3,
+    RMF_VOICE_HEARD = 27,            /* nothing sets it, only the saved one */
+};
 
 #define FLOOR_NUM 25
 #define PANEL_NUM 6
@@ -208,7 +251,7 @@ void R31bInit()
     pWork->eat[15] = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 2);
     pWork->eat[16] = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 1);
     EmReadSearch(GetEmIdFromList(0x14), NULL, 0);
-    if (!RSF_CK(pG->room_no, 12)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
         int num = SMD_NUM;
 
         for (int i = 0; i < num; i++) {
@@ -247,7 +290,7 @@ void R31bInit()
     createDoor(1);
     createDoor(2);
     createDoor(3);
-    if (!RSF_CK(pG->room_no, 2)) {
+    if (!RSF_CK(pG->room_no, RSF_BLOCK0_FALLEN)) {
         createShutter(0);
         SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)0, 1);
         SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)1, 1);
@@ -261,7 +304,7 @@ void R31bInit()
         setLight(3);
         deleteBlock(0);
     }
-    if (!RSF_CK(pG->room_no, 5)) {
+    if (!RSF_CK(pG->room_no, RSF_BLOCK1_FALLEN)) {
         int kind = 0x13;
         int target = 3;
 
@@ -291,7 +334,7 @@ void R31bInit()
         setLight(5);
         deleteBlock(1);
     }
-    if (!RSF_CK(pG->room_no, 8)) {
+    if (!RSF_CK(pG->room_no, RSF_BLOCK2_FALLEN)) {
         createShutter(2);
         SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)4, 1);
         SceAtDataSet_exec(0x1D, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)5, 1);
@@ -324,7 +367,7 @@ void R31bInit()
         deleteBlock(2);
         lightOn();
     }
-    if (!RSF_CK(pG->room_no, 11)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_DEAD)) {
         cEmDoor* door;
 
         createShutter(3);
@@ -356,7 +399,7 @@ void R31bInit()
     if (obj) {
         int no;
 
-        if (RSF_CK(pG->room_no, 13)) {
+        if (RSF_CK(pG->room_no, RSF_GONDOLA_OVER)) {
             SceAtSetEnable(0xF, false);
             SceAtSetEnable(0x10, true);
             satOn(pWork->sat[3]);
@@ -374,12 +417,12 @@ void R31bInit()
             pWork->eat[16]->setCoord(obj->pos, obj->ang);
         }
     }
-    if (!RSF_CK(pG->room_no, 12)) {
+    if (!RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
         SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bossTask, NULL, 1);
     } else {
         SceExec(SCE_TASK_ANY, (void*)setBossTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    if (!RMF_CK(27)) {
+    if (!RMF_CK(RMF_VOICE_HEARD)) {
         SceAtDataSet_exec(0x25, SCE_LEVEL_ANY, 0, (void*)messageTask, NULL, 1);
     }
     pWork->lever_num = 0;
@@ -415,21 +458,21 @@ void R31bInit()
 
 void R31bMain()
 {
-    if (RSF_CK(pG->room_no, 11)) {
+    if (RSF_CK(pG->room_no, RSF_BOSS_DEAD)) {
         return;
     }
-    if (RSF_CK(pG->room_no, 12)) {
-        if (!RSF_CK(pG->room_no, 2)) {
-            checkTarget(0, 0x10, 0);
-            checkTarget(1, 0x11, 1);
+    if (RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
+        if (!RSF_CK(pG->room_no, RSF_BLOCK0_FALLEN)) {
+            checkTarget(0, RSF_SHUTTER0_OPEN, 0);
+            checkTarget(1, RSF_SHUTTER1_OPEN, 1);
         }
-        if (!RSF_CK(pG->room_no, 5)) {
-            checkTarget(2, 0x14, 2);
-            checkTarget(3, 0x15, 3);
-            checkTarget(4, 0x16, 4);
+        if (!RSF_CK(pG->room_no, RSF_BLOCK1_FALLEN)) {
+            checkTarget(2, RSF_SHUTTER2_OPEN, 2);
+            checkTarget(3, RSF_SHUTTER3_OPEN, 3);
+            checkTarget(4, RSF_SHUTTER4_OPEN, 4);
         }
-        if (!RSF_CK(pG->room_no, 8)) {
-            checkTarget(5, 0x1A, 5);
+        if (!RSF_CK(pG->room_no, RSF_BLOCK2_FALLEN)) {
+            checkTarget(5, RSF_SHUTTER5_OPEN, 5);
         }
         cEm32* em = (cEm32*)pWork->boss.getPtr();
         if (em) {
@@ -445,10 +488,10 @@ void R31bMain()
             if (no != 0xFF) {
                 setPanel(no, 0);
             }
-            if (!RSF_CK(pG->room_no, 23) && Flg_ck(pG->loop_flag, 0)) {
+            if (!RSF_CK(pG->room_no, RSF_ESCAPED) && Flg_ck(pG->loop_flag, 0)) {
                 SceExec(SCE_TASK_ANY, (void*)shutterEscape, NULL, 0, SCE_PRIORITY_2, NULL);
             }
-            if (!RSF_CK(pG->room_no, 11) && RSF_CK(pG->room_no, 28) && em->hp <= 0) {
+            if (!RSF_CK(pG->room_no, RSF_BOSS_DEAD) && RSF_CK(pG->room_no, RSF_GATE_SHUT) && em->hp <= 0) {
                 SceExec(SCE_TASK_ANY, (void*)bossDie, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
@@ -458,10 +501,10 @@ void R31bMain()
 /* The boss comes. */
 static void bossTask()
 {
-    if (RSF_CK(pG->room_no, 12)) {
+    if (RSF_CK(pG->room_no, RSF_BOSS_CAME)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 12);
+    RSF_ON(pG->room_no, RSF_BOSS_CAME);
     SceAtSetEnable(4, false);
     SceEventStart(false);
     EvtMgr.EvtPosSet(-21730.0f, 0.0f, 3800.0f, 2.81f);
@@ -496,10 +539,10 @@ static void bossTask()
 /* A voice, and a look at the place. */
 static void messageTask()
 {
-    if (RSF_CK(pG->room_no, 27)) {
+    if (RSF_CK(pG->room_no, RSF_VOICE_HEARD)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 27);
+    RSF_ON(pG->room_no, RSF_VOICE_HEARD);
     SceAtSetEnable(0x25, false);
     SceEventStart(true);
     SceSetEventCancel(true, (void*)messageCancel, NULL, -1, true);
@@ -534,22 +577,22 @@ static void messageEnd()
 static void leverTask(int no)
 {
     if (no == 0) {
-        pullLever(0, 14, 2, 0x11, 2);
+        pullLever(0, RSF_LEVER0_PULLED, 2, 0x11, 2);
     }
     if (no == 1) {
-        pullLever(1, 15, 2, 0x12, 0x11);
+        pullLever(1, RSF_LEVER1_PULLED, 2, 0x12, 0x11);
     }
     if (no == 2) {
-        pullLever(2, 18, 2, 0x15, 0x19);
+        pullLever(2, RSF_LEVER2_PULLED, 2, 0x15, 0x19);
     }
     if (no == 3) {
-        pullLever(3, 19, 2, 0x16, 0x18);
+        pullLever(3, RSF_LEVER3_PULLED, 2, 0x16, 0x18);
     }
     if (no == 4) {
-        pullLever(4, 24, 2, 0x1C, 0x1B);
+        pullLever(4, RSF_LEVER4_PULLED, 2, 0x1C, 0x1B);
     }
     if (no == 5) {
-        pullLever(5, 25, 2, 0x1D, 0x1D);
+        pullLever(5, RSF_LEVER5_PULLED, 2, 0x1D, 0x1D);
     }
 }
 
@@ -598,22 +641,22 @@ static void pullLever(int no, int flag, int need, int at, int cut)
 static void leverEnd(int no)
 {
     if (no == 0) {
-        pullLeverEnd(0, 0, 0, 0x65, 2, 3, 2, 0xD, 4);
+        pullLeverEnd(0, 0, RSF_LEVERS0_DONE, 0x65, 2, 3, 2, 0xD, 4);
     }
     if (no == 1) {
-        pullLeverEnd(1, 0, 0, 0x65, 2, 3, 2, 0xC, 4);
+        pullLeverEnd(1, 0, RSF_LEVERS0_DONE, 0x65, 2, 3, 2, 0xC, 4);
     }
     if (no == 2) {
-        pullLeverEnd(2, 1, 3, 0x66, 2, 3, 4, 0x10, 5);
+        pullLeverEnd(2, 1, RSF_LEVERS1_DONE, 0x66, 2, 3, 4, 0x10, 5);
     }
     if (no == 3) {
-        pullLeverEnd(3, 1, 3, 0x66, 2, 3, 4, 0x11, 5);
+        pullLeverEnd(3, 1, RSF_LEVERS1_DONE, 0x66, 2, 3, 4, 0x11, 5);
     }
     if (no == 4) {
-        pullLeverEnd(4, 2, 6, 0x67, 2, 3, 6, 0x1A, 6);
+        pullLeverEnd(4, 2, RSF_LEVERS2_DONE, 0x67, 2, 3, 6, 0x1A, 6);
     }
     if (no == 5) {
-        pullLeverEnd(5, 2, 6, 0x67, 2, 3, 6, 0x15, 6);
+        pullLeverEnd(5, 2, RSF_LEVERS2_DONE, 0x67, 2, 3, 6, 0x15, 6);
     }
 }
 
@@ -666,22 +709,22 @@ static void pullLeverEnd(int no, int block, int flag, int door, int need, int ne
 static void shutterTask(int no)
 {
     if (no == 0) {
-        openShutter(0, 0x10, 0xBA, 5, 0xB8, 0, 0xE, 0x12, 0x13);
+        openShutter(0, RSF_SHUTTER0_OPEN, 0xBA, 5, 0xB8, 0, 0xE, 0x12, 0x13);
     }
     if (no == 1) {
-        openShutter(1, 0x11, 0xBB, 6, 0xB9, 1, 0xF, 0x13, 0x14);
+        openShutter(1, RSF_SHUTTER1_OPEN, 0xBB, 6, 0xB9, 1, 0xF, 0x13, 0x14);
     }
     if (no == 2) {
-        openShutter(2, 0x14, 0xC0, 7, 0xC3, 2, 0x12, 0x17, 0x17);
+        openShutter(2, RSF_SHUTTER2_OPEN, 0xC0, 7, 0xC3, 2, 0x12, 0x17, 0x17);
     }
     if (no == 3) {
-        openShutter(3, 0x15, 0xC1, 8, 0xC5, 3, 0x13, 0x15, 0x18);
+        openShutter(3, RSF_SHUTTER3_OPEN, 0xC1, 8, 0xC5, 3, 0x13, 0x15, 0x18);
     }
     if (no == 4) {
-        openShutter(4, 0x16, 0xC6, 9, 0xC8, 4, 0x14, 0x16, 0x19);
+        openShutter(4, RSF_SHUTTER4_OPEN, 0xC6, 9, 0xC8, 4, 0x14, 0x16, 0x19);
     }
     if (no == 5) {
-        openShutter(5, 0x1A, 0x97, 10, 0x98, 5, 0x16, 0x1C, 0x1E);
+        openShutter(5, RSF_SHUTTER5_OPEN, 0x97, 10, 0x98, 5, 0x16, 0x1C, 0x1E);
     }
 }
 
@@ -689,7 +732,7 @@ static void openShutter(int no, int flag, int obj_no, int sat, int target_no, in
 {
     cObj* obj;
 
-    RSF_ON(pG->room_no, 29);
+    RSF_ON(pG->room_no, RSF_SHUTTER_SEEN);
     if (RSF_CK(pG->room_no, flag)) {
         SceExit();
     }
@@ -710,11 +753,11 @@ static void openShutter(int no, int flag, int obj_no, int sat, int target_no, in
     if (pWork->target[target]) {
         pWork->target[target]->hp = 0;
     }
-    if (!RSF_CK(pG->room_no, 29)) {
+    if (!RSF_CK(pG->room_no, RSF_SHUTTER_SEEN)) {
         SceEventStart(true);
         SceSetEventCancel(true, (void*)shutterEnd, (void*)no, -1, true);
     }
-    if (!RSF_CK(pG->room_no, 29) && cut != -1) {
+    if (!RSF_CK(pG->room_no, RSF_SHUTTER_SEEN) && cut != -1) {
         CamCtrl.CutCall(cut);
     }
     obj = SmdGetObjPtr(obj_no);
@@ -728,12 +771,12 @@ static void openShutter(int no, int flag, int obj_no, int sat, int target_no, in
         SndCall(6, 5, &obj->pos, 0, 0, NULL);
         pWork->se = 0;
     }
-    if (!RSF_CK(pG->room_no, 29)) {
+    if (!RSF_CK(pG->room_no, RSF_SHUTTER_SEEN)) {
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
         }
     }
-    if (!RSF_CK(pG->room_no, 29)) {
+    if (!RSF_CK(pG->room_no, RSF_SHUTTER_SEEN)) {
         SceSetEventCancel(false, NULL, NULL, -1, true);
     }
     shutterEnd(no);
@@ -774,7 +817,7 @@ static void openShutterEnd(int no, int at, int obj_no, int sat)
         }
     }
     SceAtSetEnable(at, false);
-    if (!RSF_CK(pG->room_no, 29)) {
+    if (!RSF_CK(pG->room_no, RSF_SHUTTER_SEEN)) {
         CamCtrl.Comeback(0);
         SceEventEnd(0);
     }
@@ -797,18 +840,18 @@ static void clockTask(int no)
 /* 30 seconds until the block falls. */
 static void startClock(int no, int flag, int time)
 {
-    RMF_ON(1);
+    RMF_ON(RMF_CLOCK_RUNS);
     Cckpt.getCountDown()->frameIn();
     Cckpt.startCountDown(0, 30, 0);
     Cckpt.getCountDown()->warnTime(0, 10, 0);
     for (int i = 0;; i++) {
-        if (!RMF_CK(1)) {
+        if (!RMF_CK(RMF_CLOCK_RUNS)) {
             Cckpt.stopCountDown();
             Cckpt.getCountDown()->frameOut();
             break;
         }
-        if (Cckpt.getCountDown()->isEnd() == true && !RMF_CK(3)) {
-            RMF_ON(0);
+        if (Cckpt.getCountDown()->isEnd() == true && !RMF_CK(RMF_DOOR_OPENS)) {
+            RMF_ON(RMF_TIME_UP);
             SceExec(SCE_TASK_ANY, (void*)fallTask, (void*)no, 0, SCE_PRIORITY_2, NULL);
             break;
         }
@@ -823,13 +866,13 @@ static void startClock(int no, int flag, int time)
 static void doorTask(int no)
 {
     if (no == 0) {
-        openDoor(0, 0, 1, 3, 3, 0x24, 3, 0x13, 0xD5, 4);
+        openDoor(0, RSF_LEVERS0_DONE, RSF_DOOR0_OPEN, 3, 3, 0x24, 3, 0x13, 0xD5, 4);
     }
     if (no == 1) {
-        openDoor(1, 3, 4, 6, 8, 0x25, 5, 0x31, 0xD6, 5);
+        openDoor(1, RSF_LEVERS1_DONE, RSF_DOOR1_OPEN, 6, 8, 0x25, 5, 0x31, 0xD6, 5);
     }
     if (no == 2) {
-        openDoor(2, 6, 7, 8, 0xA, 0xA, 7, 0x4F, 0xD7, 5);
+        openDoor(2, RSF_LEVERS2_DONE, RSF_DOOR2_OPEN, 8, 0xA, 0xA, 7, 0x4F, 0xD7, 5);
     }
 }
 
@@ -838,7 +881,7 @@ static void openDoor(int no, int flag, int open_flag, int at, int cut, int cut2,
                      int eff)
 {
     if (RSF_CK(pG->room_no, flag)) {
-        if (RMF_CK(0)) {
+        if (RMF_CK(RMF_TIME_UP)) {
             SceExit();
         }
         if (RSF_CK(pG->room_no, open_flag)) {
@@ -847,13 +890,13 @@ static void openDoor(int no, int flag, int open_flag, int at, int cut, int cut2,
         RSF_ON(pG->room_no, open_flag);
         SceAtSetEnable(at, false);
         if (no != 2) {
-            RMF_OFF(1);
+            RMF_OFF(RMF_CLOCK_RUNS);
         }
         SceEventStart(false);
-        RMF_ON(3);
+        RMF_ON(RMF_DOOR_OPENS);
         pWork->se = 0;
-        RMF_OFF(2);
-        SceSetEventCancel(true, (void*)doorEnd, (void*)no, 2, true);
+        RMF_OFF(RMF_CANCEL_DOOR);
+        SceSetEventCancel(true, (void*)doorEnd, (void*)no, RMF_CANCEL_DOOR, true);
         if (cut != -1) {
             CamCtrl.CutCall(cut);
         }
@@ -951,7 +994,7 @@ static void openDoorEnd(int no, int next, int light, int door0, int door1, int s
         setSatCoord(obj0, sat);
     }
     setLight(light);
-    RMF_OFF(3);
+    RMF_OFF(RMF_DOOR_OPENS);
     deleteEffect(1, no + 0x56);
     if (no == 1) {
         deleteEffect(1, 0x5C);
@@ -961,7 +1004,7 @@ static void openDoorEnd(int no, int next, int light, int door0, int door1, int s
         if (em) {
             em->setNext(next);
         }
-        if (RMF_CK(2)) {
+        if (RMF_CK(RMF_CANCEL_DOOR)) {
             fallEnd(no);
             return;
         }
@@ -976,13 +1019,13 @@ static void openDoorEnd(int no, int next, int light, int door0, int door1, int s
 static void fallTask(int no)
 {
     if (no == 0) {
-        fallBlock(0, 2, 0xB);
+        fallBlock(0, RSF_BLOCK0_FALLEN, 0xB);
     }
     if (no == 1) {
-        fallBlock(1, 5, 0xC);
+        fallBlock(1, RSF_BLOCK1_FALLEN, 0xC);
     }
     if (no == 2) {
-        fallBlock(2, 8, 0xD);
+        fallBlock(2, RSF_BLOCK2_FALLEN, 0xD);
     }
 }
 
@@ -994,7 +1037,7 @@ static void fallBlock(int no, int flag, int cut)
     }
     RSF_ON(pG->room_no, flag);
     SceEventStart(false);
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_TIME_UP)) {
         SndCall(6, 0x10, NULL, 0, 0, NULL);
         pPL->beginEvent(0);
         pPL->setNoSuspend(1);
@@ -1073,7 +1116,7 @@ static void fallBlockEnd(int no, int obj_no, int sat, int flag)
             pWork->eat[sat]->setCoord(pWork->fall_pos[sat], obj->ang);
         }
     }
-    if (RMF_CK(0)) {
+    if (RMF_CK(RMF_TIME_UP)) {
         pPL->atari_info.on();
         DiedemoExec(0, 0);
         SceExit();
@@ -1129,12 +1172,12 @@ static void ropeTask()
 {
     int no = 2;
 
-    if (RSF_CK(pG->room_no, 8)) {
+    if (RSF_CK(pG->room_no, RSF_BLOCK2_FALLEN)) {
         SceExit();
     }
-    RSF_ON(pG->room_no, 8);
+    RSF_ON(pG->room_no, RSF_BLOCK2_FALLEN);
     SceAtSetEnable(0x22, false);
-    RMF_OFF(1);
+    RMF_OFF(RMF_CLOCK_RUNS);
     STA_ON(STATUS_FLAG_46);
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
@@ -1245,7 +1288,7 @@ static void ropeEnd()
 /* The player slips out under the shutter. */
 static void shutterEscape()
 {
-    int flag = 23;
+    int flag = RSF_ESCAPED;
     int kind = 0x13;
 
     if (RSF_CK(pG->room_no, flag)) {
@@ -1309,7 +1352,7 @@ static void shutterEscapeEnd()
 /* The boss on the other side of the shutter. */
 static void bossLook()
 {
-    int flag = 31;
+    int flag = RSF_BOSS_SEEN;
 
     if (RSF_CK(pG->room_no, flag)) {
         SceExit();
@@ -1350,7 +1393,7 @@ static void bossLookEnd()
 /* The boss is back, and the gate closes behind the player. */
 static void gateTask()
 {
-    int flag = 28;
+    int flag = RSF_GATE_SHUT;
 
     if (RSF_CK(pG->room_no, flag)) {
         SceExit();
@@ -1439,7 +1482,7 @@ static void gateEnd()
 /* The boss is dead, the gate opens. */
 static void bossDie()
 {
-    int flag = 11;
+    int flag = RSF_BOSS_DEAD;
 
     if (RSF_CK(pG->room_no, flag)) {
         SceExit();
@@ -1514,11 +1557,11 @@ static void gondolaTask(int no)
 
     if (obj) {
         if (no == 0) {
-            RSF_ON(pG->room_no, 13);
+            RSF_ON(pG->room_no, RSF_GONDOLA_OVER);
             SceAtSetEnable(0xF, false);
             SceAtSetEnable(0x10, true);
         } else {
-            RSF_OFF(pG->room_no, 13);
+            RSF_OFF(pG->room_no, RSF_GONDOLA_OVER);
             SceAtSetEnable(0xF, true);
             SceAtSetEnable(0x10, false);
         }

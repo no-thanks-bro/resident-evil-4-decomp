@@ -1,3 +1,4 @@
+/* Room 512: the first room of a mission: the lift of r30a in the film */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
@@ -17,6 +18,12 @@
 #include "sce_sys.h"
 #include "se_at.h"
 #include "sscrn.h"
+
+/* What the game remembers of this room. */
+enum R512_SAVE_FLAG {
+    RSF_START_DONE = 0,
+    RSF_CANCEL_START = 1,
+};
 
 struct R512_WORK {
     cEmWrap em[21];                  /* 0x00 */
@@ -38,11 +45,11 @@ void Evt_R30AS00_Func(Event* evt, u32 arg);
 void R512Init()
 {
     pWork = (R512_WORK*)mem_calloc(sizeof(R512_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         pWork->start = new AdaMissionStart;
         pWork->start->read();
     }
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_START_DONE)) {
         EvtMgr.SetFunc("evt_r30as00_func", (u32)Evt_R30AS00_Func);
         SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
@@ -215,7 +222,7 @@ static void startTask()
     SeAtSetOnOff(0, 0);
     SeAtSetOnOff(1, 0);
     SceSleep(1);
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_START_DONE);
     SceEventStart(false);
     pWork->start->init((CHAPTER_NO)23);
     while (pWork->start->move()) {
@@ -230,7 +237,7 @@ static void startTask()
     SceEventEnd(0);
     SceEventStart(false);
     EvtMgr.EvtReadExec("event/evd/r30as00.evd", 0, 0);
-    if (!RSF_CK(pG->room_no, 1)) {
+    if (!RSF_CK(pG->room_no, RSF_CANCEL_START)) {
         EvtMgr.EvtReadExec("event/evd/r511s00.evd", 0, 0);
     }
     SceEventEnd(0);
@@ -274,7 +281,7 @@ void Evt_R30AS00_Func(Event* evt, u32 arg)
         FadeIn(2, 0);
         break;
     case EVT_FUNC_CANCEL:
-        RSF_ON(pG->room_no, 1);
+        RSF_ON(pG->room_no, RSF_CANCEL_START);
         break;
     }
 }

@@ -14,6 +14,11 @@
 #include "sce_sys.h"
 #include "scr_smd.h"
 
+/* What the game remembers of this room. */
+enum R519_SAVE_FLAG {
+    RSF_EM_SET = 0,
+};
+
 struct R519_WORK {
 };
 
@@ -26,7 +31,7 @@ void R519Init()
 {
     DBG_ON(DEBUG_FLAG_2A);
     pWork = (R519_WORK*)mem_calloc(sizeof(R519_WORK), NULL, 0, true, 13, 16);
-    if (!RSF_CK(pG->room_no, 0)) {
+    if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
     }
     EmReadSearch(0x1F, NULL, 0);
@@ -57,7 +62,7 @@ static void setEffect()
 
 static void enemyTask()
 {
-    RSF_ON(pG->room_no, 0);
+    RSF_ON(pG->room_no, RSF_EM_SET);
     setEm(0x79, -1, true, true, true);
     SceSleep(1);
     setEm(0x7A, -1, true, true, true);
