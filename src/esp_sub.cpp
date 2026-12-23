@@ -115,6 +115,19 @@ inline void LimitColor(_GXColor& color, u8 max)
     }
 }
 
+/* Mirrors the picture. */
+inline void FlipPicture(cEsp* esp)
+{
+    if (esp->flag & 2) {
+        esp->mat[0][0] = -esp->mat[0][0];
+        esp->mat[3][0] = -esp->mat[3][0];
+    }
+    if (esp->flag & 4) {
+        esp->mat[1][1] = -esp->mat[1][1];
+        esp->mat[3][1] = -esp->mat[3][1];
+    }
+}
+
 INCLUDE_ASM(EspCommonTrans__FP4cEsp);
 
 /* Draws an effect that bends the picture behind it, stronger the nearer it is. */
@@ -2079,5 +2092,98 @@ void EspGetScissorPos(int (*scr)[4], tagVec* st, int num, int half)
     }
 }
 
-INCLUDE_ASM(EspCommonTransVu1__FP4cEsp);
+/* The code for the vector unit: num quadwords go to its memory at adr. */
+#define VIF_UNPACK(num, adr) (0x6C000000 | (num) << 16 | (adr))
+
+/* 1.0f in a packet */
+#define F_ONE 0x3F800000
+
+/* EspCommonTrans for a kind that has many: the vector unit works out the corners. */
+void EspCommonTransVu1(cEsp* esp)
+{
+    _GXColor color;
+    cAnm* anm;
+    Mtx rot;
+    float w, h, x, y;
+
+    if (!esp->ColorSet(color)) {
+        return;
+    }
+    if (!EspGetAnmAddr(esp->tex_id, &anm)) {
+        return;
+    }
+    u16 tex = EspTexSet(esp->tex_id, esp->anm_no, esp);
+
+    w = esp->width * esp->scale;
+    h = esp->height * esp->scale;
+    if (anm->ofs_x == 0) {
+        x = -0.5f;
+    } else {
+        x = (float)-anm->ofs_x / (float)anm->width;
+    }
+    if (anm->ofs_y == 0) {
+        y = -0.5f;
+    } else {
+        y = -1.0f + (float)anm->ofs_y / (float)anm->height;
+    }
+    PSMTXIdentity(esp->mat);
+    esp->mat[0][0] = w;
+    esp->mat[1][1] = h;
+    esp->mat[3][0] = x * w;
+    esp->mat[3][1] = y * h;
+    FlipPicture(esp);
+
+    int to_camera = !(esp->flag & 1) && !(esp->flag & 0x80000);
+    if (to_camera) {
+        esp->mat[0][0] = -esp->mat[0][0];
+        esp->mat[3][0] = -esp->mat[3][0];
+        esp->mat[1][1] = -esp->mat[1][1];
+        esp->mat[3][1] = -esp->mat[3][1];
+        PSMTXRotRad(rot, 'z', esp->ang.z);
+    } else {
+        low_RotMatrix(rot, esp->ang);
+        if (esp->flag & 0x80000) {
+            Mtx pan;
+
+            PSMTXRotRad(pan, 'y', RAD(EspGetCameraPan()));
+            PSMTXConcat(pan, rot, rot);
+        }
+    }
+
+    esp->otw.Open();
+    u32 nop = 0;
+    AppendQuad(&esp->otw, DMA_CNT(6), nop, VIF_DIRECT(6));
+    AppendQuad(&esp->otw, SCE_GIF_SET_TAG(5, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    PUT_FRAME(esp);
+    AppendQuad(&esp->otw, SCE_GS_SET_SCISSOR(0, 511, 0, 447), SCE_GS_SCISSOR_1);
+    PUT_ZBUF(esp);
+
+    AppendQuad(&esp->otw, DMA_CNT(27), 0x01000404, VIF_UNPACK(27, 0x8000));
+    /* The corners; 0x8000: nothing is drawn yet */
+    AppendQuad(&esp->otw, 0, F_ONE, F_ONE, 0x8000);
+    AppendQuad(&esp->otw, F_ONE, F_ONE, F_ONE, 0x8000);
+    AppendQuad(&esp->otw, 0, 0, F_ONE, 0x7FFF);
+    AppendQuad(&esp->otw, F_ONE, 0, F_ONE, 0x7FFF);
+    /* Their places in the picture */
+    AppendQuad(&esp->otw, 0, 0, F_ONE, 0);
+    if (tex & 1) {
+        AppendQuad(&esp->otw, 0, F_ONE, F_ONE, 0);
+        AppendQuad(&esp->otw, F_ONE, 0, F_ONE, 0);
+    } else {
+        AppendQuad(&esp->otw, F_ONE, 0, F_ONE, 0);
+        AppendQuad(&esp->otw, 0, F_ONE, F_ONE, 0);
+    }
+    AppendQuad(&esp->otw, F_ONE, F_ONE, F_ONE, 0);
+    AppendMatrix(&esp->otw, esp->mat);
+    AppendMatrix(&esp->otw, rot);
+    AppendMatrix(&esp->otw, pG->camera.view);
+    AppendMatrix(&esp->otw, esp->parent->field_0x10);
+    AppendQuad(&esp->otw, *(u32*)&esp->pos.x, *(u32*)&esp->pos.y, *(u32*)&esp->pos.z, to_camera);
+    AppendQuad(&esp->otw, color.r, color.g, color.b, color.a);
+    AppendQuad(&esp->otw, SCE_GIF_SET_TAG(4, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512, 0);
+    AppendQuad(&esp->otw, DMA_CNT(0), 0, VIF_MSCAL(0x601));
+    esp->otw.Close();
+}
 
