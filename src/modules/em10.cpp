@@ -769,7 +769,343 @@ void cEm10::setNoSuspend(int flag)
     }
 }
 
-INCLUDE_ASM(Em10DamageCk__FP5cEm10); HAS_SWITCH(Em10DamageCk__FP5cEm10)
+/* Looks for damage that has reached it, and begins the state for it. */
+void Em10DamageCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    if (Em10LadderDownCk(em)) {
+        return;
+    }
+    if ((em->be_flag & 2) && !em->dmg_info.isDamage() && em->hp > 0) {
+        int kind = DmgMgr.hitCheck(&em->pos, NULL);
+        switch (kind) {
+        default:
+            break;
+        case 1:
+        case 4:
+        case 5:
+        case 7:
+            if (wk->field_0x390 == 0) {
+                if (wk->gatling) {
+                    wk->field_0x390 = 120;
+                    EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1E, 0, 0, em, NULL);
+                    LifeDownSet(em, 1200, 0);
+                    if (em->hp > 0) {
+                        if (wk->field_0x3f8 == 0) {
+                            em->r_no[2] = 4;
+                        }
+                        return;
+                    }
+                    em->r_no[2] = 6;
+                    return;
+                }
+                if (em->r_no[0] == 1 && em->r_no[1] == 0x5E && (wk->flag & 8)) {
+                    wk->field_0x390 = 120;
+                    EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1E, 0, 0, em, NULL);
+                    return;
+                }
+                wk->field_0x390 = 120;
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1E, 0, 0, em, NULL);
+                if (wk->flag & 0x4000) {
+                    LifeDownSet(em, 1200, 0);
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 0xC;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if (wk->flag & 0x20000) {
+                    LifeDownSet(em, 1200, 0);
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 5;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if (wk->flag & 0x10000) {
+                    LifeDownSet(em, 1200, 0);
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 6;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if (wk->flag & 0x10000000) {
+                    LifeDownSet(em, 1200, 0);
+                    if (em->hp <= 0) {
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 4;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    }
+                    return;
+                }
+                if (wk->flag & 0x100000) {
+                    LifeDownSet(em, 1200, 0);
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 4;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+                    LifeDownSet(em, 200, 0);
+                    if (em->hp <= 0) {
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 0xB;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 1;
+                    } else {
+                        em->dmg_info.pos = pPL->pos;
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 0xE;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    }
+                    return;
+                }
+                if (em->field_0x11d == 2) {
+                    LifeDownSet(em, 200, 0);
+                    if (em->hp <= 0) {
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 0xB;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 1;
+                    } else {
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 0x11;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    }
+                    return;
+                }
+                if (wk->flag & 0x10) {
+                    LifeDownSet(em, 1200, 0);
+                    if (em->hp <= 0) {
+                        em->r_no[0] = 3;
+                        em->r_no[1] = 1;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    } else {
+                        wk->field_0x3be = 0;
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 0xA;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    }
+                    return;
+                }
+                em->r_no[0] = 2;
+                em->r_no[1] = 0xB;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                return;
+            }
+            break;
+        }
+    }
+    if (!em->dmg_info.flag) {
+        return;
+    }
+    if ((wk->flag & 0x200000) && wk->ladder) {
+        wk->ladder->setDown2();
+        wk->ladder = NULL;
+    }
+    if (wk->field_0x2d8) {
+        em->dmg_info.flag = 0;
+        if (em->hp > 0) {
+            switch (em->dmg_info.kind) {
+            default:
+                Em10HeadBreak(em, 0, 0);
+                break;
+            case 0xE:
+            case 0x17:
+            case 0x19:
+            case 0x1F:
+            case 0x20:
+                break;
+            }
+            em->hp = 0;
+            GameAddPoint(LVADD_9);
+        }
+        return;
+    }
+    if (wk->field_0x2e0) {
+        em->dmg_info.flag = 0;
+        if (em->hp > 0) {
+            YARARE_INFO* yarare = em->dmg_info.yarare;
+            if (yarare->field_0x2e == 5) {
+                Em10HeadBreak(em, 0, 0);
+            } else {
+                Em10BloodSet(em, 0);
+            }
+            em->hp = 0;
+            GameAddPoint(LVADD_9);
+        }
+        return;
+    }
+    if (em->r_no[0] == 1 && em->r_no[1] == 0x5E && (wk->flag & 8)) {
+        Em10BloodSet(em, 0);
+        if (!STA_CK(STATUS_FLAG_22)) {
+            STA_ON(STATUS_FLAG_22);
+            pG->sound_pos = em->pos;
+            pG->sound_kind = 0;
+        }
+        em->dmg_info.flag = 0;
+        return;
+    }
+    int damage = Em10GetDamage(em);
+    LifeDownSet2(em, damage, 0, 0);
+    wk->field_0x3ca -= damage;
+    if (wk->field_0x3ca < 0) {
+        wk->field_0x3ca = 0;
+    }
+    if (em->r_no[0] == 1 && em->r_no[1] == 0x5F) {
+        em->dmg_info.flag = 0;
+        Em10BloodSet(em, 0);
+        if (em->hp > 0) {
+            if (wk->field_0x3f8 == 0) {
+                em->r_no[2] = 4;
+            }
+            return;
+        }
+        em->r_no[2] = 6;
+        return;
+    }
+    if (em->field_0x11d == 6) {
+        if (em->dmg_info.kind == 0x14) {
+            return;
+        }
+        if (em->dmg_info.kind == 0x16) {
+            return;
+        }
+        if (em->dmg_info.kind == 0x17) {
+            return;
+        }
+        if (em->dmg_info.kind == 0x2A) {
+            return;
+        }
+        if (em->dmg_info.kind == 0xE) {
+            return;
+        }
+        if (em->dmg_info.kind == 0x19) {
+            return;
+        }
+        if (em->dmg_info.kind == 0x1F) {
+            return;
+        }
+        if (em->dmg_info.kind == 0x20) {
+            return;
+        }
+        em->hp = 0;
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        Em10MercPointSet(em);
+        em->r_no[0] = 3;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->hp <= 0) {
+        Em10ParasiteLost(em, 0, 0);
+    }
+    if (em->dmg_info.kind < 0x31) {
+        u32 no = em->dmg_info.kind;
+        if ((em->dmg_info.kind == 9 || em->dmg_info.kind == 0xA) && wk->wep_type == 4) {
+            no = 5;
+        }
+        Em10_DmgSet_tbl[no](em);
+    } else {
+        LogErr(0, 0, "em10DmCk() -> Wep no over max!!!");
+    }
+    if (em->dmg_info.kind == 0x10) {
+        em->dmg_info.time = 0x11;
+    }
+    if (em->field_0x11d != 0xA || em->field_0x11d != 0xD) {
+        if (Em10BattleCk(em)) {
+            wk->flag &= ~0x20000000;
+            em->setFindPL();
+        }
+    } else {
+        wk->flag &= ~0x20000000;
+        em->setFindPL();
+    }
+    if (wk->field_0x3b6 < 300) {
+        wk->field_0x3b6 = 300;
+    }
+    switch (wk->field_0x340) {
+    default:
+        break;
+    case 6:
+    case 7:
+    case 8:
+    case 10:
+    case 11:
+    case 12:
+    case 13:
+    case 15:
+        if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+            if (Em10BattleCk(em)) {
+                wk->flag &= ~0x20000000;
+                em->setFindPL();
+            }
+        } else {
+            em->setFindPL();
+            wk->field_0x340 = 0;
+        }
+    }
+    switch (em->field_0x4ca) {
+    default:
+        break;
+    case 0:
+    case 2:
+    case 6:
+    case 7:
+        wk->field_0x3ed = 1;
+        break;
+    }
+    switch (em->dmg_info.kind) {
+    default:
+        if (wk->wep_type == 9) {
+            YARARE_INFO* yarare = em->dmg_info.yarare;
+            int parts_no;
+            if (em->field_0x4ac & 0x1000000) {
+                parts_no = 0xF;
+            } else {
+                parts_no = 9;
+            }
+            if (yarare->field_0x2e == parts_no) {
+                wk->field_0x370 = 3;
+                GameAddPoint(LVADD_9);
+            }
+        }
+        break;
+    case 0:
+    case 0x10:
+    case 0x14:
+    case 0x15:
+    case 0x17:
+    case 0x18:
+    case 0x19:
+    case 0x1A:
+    case 0x1F:
+    case 0x20:
+    case 0x22:
+    case 0x23:
+    case 0x24:
+    case 0x25:
+    case 0x2A:
+        break;
+    }
+    if (!STA_CK(STATUS_FLAG_22)) {
+        STA_ON(STATUS_FLAG_22);
+        pG->sound_pos = em->pos;
+        pG->sound_kind = 0;
+    }
+    em->dmg_info.flag = 0;
+}
 
 void Em10DmgSet_00(cEm10* em)
 {

@@ -238,7 +238,7 @@ struct EM10_WORK {
     s16 field_0x3c4;                  /* 0x3C4 ? */
     s16 field_0x3c6;                  /* 0x3C6 ? */
     s16 field_0x3c8;                  /* 0x3C8 ? */
-    u16 field_0x3ca;                  /* 0x3CA ? */
+    s16 field_0x3ca;                  /* 0x3CA ? */
     u8 field_0x3cc;                   /* 0x3CC */
     u8 field_0x3cd;                   /* 0x3CD */
     u8 field_0x3ce;                   /* 0x3CE */
