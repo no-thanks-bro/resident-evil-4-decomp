@@ -12,8 +12,20 @@ function in one file, copy it to the other and change what differs.
   `wk->field_0x6a0`. Same meaning in both: `flag` 0x00, 0x04 and 0x08 timers, `YARARE_INFO` from 0x30, 0x3F0 to 0x460 route.
 - The state is set byte by byte here (`em->r_no[0] = 1; ...`), not with one word as in `em10`.
 - `field_0x11d` 1 of `em2c` is a second, hidden object with its own damage check (`Em2cDamageCk2`), states 0x24 and 0x25.
-- An `-O1` draft with the names of the headers: `tools/draft0.py` works for `em2c` when IMAGE, SRC and the class are changed (m2c reads `-O1` well:
-  of 45 helpers 29 matched at the first compile, 41 at the second).
+- First draft of a function: `tools/dk.sh python3 process/notes/G2_draft.py em2d em2d:0x1c08` (m2c on the `-O1` code with the names of the headers).
+  Of 45 helpers written from it 29 matched at the first compile, 41 at the second. About 1 s each when several are asked for at once.
+- What m2c does not show: vector unit blocks (`lqc2` ...) = the functions of `vu0math.h`; `abs.s` with two different registers = `ABSF`, not `fabsf`;
+  `if (door) { if (n < 4) continue; }` stays two tests, `&&` becomes one; an unused `Vec` still takes its place in the frame (`Em2cSideCk`, `Em2cCk_00`);
+  `x = em->pos; y = x;` when the second copy is read from the stack; a new variable for each `getPartsPtr` whose result is used directly.
+- Two loops begin at an odd place in the game: `Em2cShutterCk` looks at its second shutter only (`i = 1`).
+
+## State
+
+`em2c`: 46 functions done (helpers, `_R0_Move`, `_R0_Damage`, `_R0_Die`, `Die_01` to `Die_03`), 8 parked in `process/parked/em2c/` with the reason. Not begun:
+the 38 states, `_Dm_00` to `_Dm_08`, `Die_04`, `DamageCk`, `DamageCk2`, `SetInit`, `R0_Init`, `move`, `RouteCk`, `AtkHitCk`, 
+`PlAvoid2` to `PlAvoid4`, `PlActCamera`, `ActKick`, `PlKick`. `em2d`: class, tables, declarations and order of the functions; no function of its own yet.
+Next: the equal helpers of `em2d`, copied from `em2c` (`ScaleMove`, `FloorMove`, `PlHeadBreak`, `GetAngle`, `ThrowLineCk`, `FallCk`, `FieldCk`, `PlDie_00`, `R0_...`),
+then states 0x10 to 0x20 of `em2c` with their twins of `em2d` (0x10 to 0x19).
 
 ## `em2c`: stretches
 

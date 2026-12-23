@@ -269,3 +269,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `ld` for `a == 0 && b == 0` where the game has two `lw`: the two members are pointers, not `u32` (em_box, `break_model`).
 - A message at the bottom of the picture (`lb 0x19`, `lb 0x76` of `cMes.mes[0]`): `setMes` in em_box.cpp, with `cMes.getMes(0)` in a variable.
 - em_wrap: 66 of 70 functions; `isAlive`, `isDamage`, `EmFarDelete`, `EmFarDeleteNoWrap` parked (the last two only registers). `cModel::setTrans`, `setMove`, `isMove` are inline methods in `model.h`: guessed from em_wrap, where the pointer is loaded once in front of the test.
+- `em2c`, `em2d` (two files, copied from each other by the programmers): names, tables, stretches, what is done and how to draft from `-O1` code in `process/notes/G2_em2c.md`; `process/notes/G2_draft.py` works for the own file of any enemy that has a header.
