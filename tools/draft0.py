@@ -4,6 +4,8 @@
     tools/dk.sh python3 tools/draft0.py 18 19 20            functions of em10.cpp by their number (process/notes/E1_em10.md)
     tools/dk.sh python3 tools/draft0.py Em10_R1_00          or by their name in the source
     tools/dk.sh python3 tools/draft0.py em40:0x7f418        any other function, by address
+    tools/dk.sh python3 tools/draft0.py em39:Em39_R1_00     an enemy with a file of its own (src/modules/em39.cpp, include/em39.h with
+                                                            cEm39 and EM39_WORK), from the optimised code: em39:NAME or em39:0x1c48
 
 m2c reads the code of em40 with the classes of include/ and the declarations in src/modules/em10.cpp as its context. Every
 statement and variable of the source is there: write the function from it, then check both levels with tools/try.py.
@@ -23,6 +25,7 @@ import image as im  # noqa: E402
 ROOT = im.ROOT
 SRC = os.path.join(ROOT, 'src', 'modules', 'em10.cpp')
 IMAGE, LAST = 'em40', 382
+CLS, WORK = 'cEm10', 'EM10_WORK'
 PRIM = {'u8': 1, 's8': 1, 'char': 1, 'u16': 2, 's16': 2, 'short': 2, 'u32': 4, 's32': 4, 'int': 4, 'float': 4, 'f32': 4, 'bool': 4,
         'u64': 8, 's64': 8, 'long': 8, 'unsigned': 4}
 C = {'int': 's32', 'float': 'f32', 'bool': 's32', 'char': 's8', 'short': 's16', 'long': 's64', 'unsigned': 'u32', 'tagVec': 'Vec'}
@@ -89,6 +92,7 @@ class Types:
                 continue
             if off > pos:
                 lines.append('u8 pad_%x[0x%x];' % (pos, off - pos))
+                pos = off
             nxt = next((o for o, *_ in mem[i + 1:] if o > off), size)
             dims = [int(x, 0) if re.fullmatch(r'0x[0-9a-fA-F]+|\d+', x) else 0 for x in re.findall(r'\[([^\]]*)\]', arr)]
             cnt = 1
@@ -134,10 +138,18 @@ class Types:
 
 
 # ------------------------------------------------------------------ functions
+def in_order(t):
+    """The names of the functions of a file in their order, INCLUDE_ASM lines too."""
+    p = r'^INCLUDE_ASM\(([\w$]+?)(?:__(?:F|\d)\w*)?\);|^(?:extern "C" )?(?:\w[\w ]*[\w*]? \**)?(?:\w+::)?(~?\w+)\([^()\n]*\)\n\{'
+    return [m[1] or m[2] for m in re.finditer(p, t, re.M)]
+
+
 def declared():
-    """[(declaration, name)] of em10.cpp, by the number of the function."""
+    """[(declaration, name)] of the source, by the number of the function."""
     t = open(SRC, encoding='utf-8').read()
     decl = {m[2]: m[0] for m in re.finditer(r'^(?:static )?(\w[\w ]*[\w*]) (\w+)\([^()\n]*\);$', t, re.M)}
+    if IMAGE != 'em40':
+        return [(decl.get(n), n) for n in in_order(t)]
     names = [l.split(' ', 5)[5].strip() for l in open(os.path.join(ROOT, 'process/notes/E1_em10.md'), encoding='utf-8')
              if re.match(r'\d+ [0-9a-f]+ \d+ [0-9a-f]+ \d+ ', l)]
     return [(decl.get(n), n) for n in names]
@@ -199,7 +211,7 @@ def context(img, f, ty, names, ret):
                 if b in ty.h:
                     ty.fwd.add(b)
         protos.append('%s %s(%s);' % (r, n, a))
-    ty.fwd |= {'cEm10', 'EM10_WORK', 'cPlayer', 'GLOBAL_WORK', 'cParts'}
+    ty.fwd |= {CLS, WORK, 'cPlayer', 'GLOBAL_WORK', 'cParts'}
     ty.fwd.discard('tagVec'), ty.fwd.discard('Vec')
     unknown = {x for x in ty.fwd if x not in ty.h}
     ty.fwd -= unknown
@@ -305,7 +317,7 @@ def tidy(t, names):
     m = re.search(r'^(\s+)(sp\w+|temp_\w+) = &em->wk;\n', t, re.M)
     if m:
         t = t.replace(m[0], '', 1)
-        t = re.sub(r'^\s+\S.* \**%s;\n' % m[2], '    EM10_WORK* wk = &em->wk;\n', t, count=1, flags=re.M)
+        t = re.sub(r'^\s+\S.* \**%s;\n' % m[2], '    %s* wk = &em->wk;\n' % WORK, t, count=1, flags=re.M)
         t = re.sub(r'\b%s\b' % m[2], 'wk', t)
     # virtual calls
     for m in list(re.finditer(r'^\s+(\w+) = (.*)->vt;\n', t, re.M)):
@@ -328,6 +340,7 @@ def tidy(t, names):
     t = re.sub(r'&= 0x(F[0-9A-F]{3});', lambda x: '&= ~0x%X;' % (~int(x[1], 16) & 0xFFFF), t)
     t = re.sub(r'\(\((\S+) \^ (\w+)\) & \2\)', r'(!(\1 & \2))', t)
     t = re.sub(r'(\w+->field_0x480)->unk([0-9A-F]+) \+ \1', lambda x: 'DataAdr(%s, %d)' % (x[1], int(x[2], 16) // 4), t)
+    t = re.sub(r'\b(\w+)->unk([0-9A-F]+) \+ \1\b', lambda x: 'EmMotion(em, %d)' % (int(x[2], 16) // 4), t)
     t = t.replace('->unk7EB9', '->stage').replace('->unk7EB8', '->room')
     v = r'(\w+)->unk([0-9A-F]+) = \(s64\) (\w+)->unk([0-9A-F]+);'
     t = re.sub(r'^(\s+)' + v + r'\n\s+' + v, vector, t, flags=re.M)
@@ -348,14 +361,15 @@ def draft(spec, decl):
     fs = [f for f in img.funcs if f.addr >= 0x100][:LAST]
     names = {f.name: d for f, (d, n) in zip(fs, decl) if d}
     if ':' in spec:
-        f = im.find(spec)
+        n = spec.split(':')[1]
+        f = next((f for f, (_, x) in zip(fs, decl) if x == n), None) or im.find(spec)
     else:
         i = int(spec) if spec.isdigit() else next((i for i, (_, n) in enumerate(decl) if n == spec), None)
         if i is None:
             sys.exit('draft0.py: no function ' + spec)
         f = fs[i]
     ty = Types()
-    for v, c in (('em', 'cEm10'), ('wk', 'EM10_WORK'), ('pPL', 'cPlayer'), ('pSUB', 'cPlayer'), ('pG', 'GLOBAL_WORK')):
+    for v, c in (('em', CLS), ('wk', WORK), ('pPL', 'cPlayer'), ('pSUB', 'cPlayer'), ('pG', 'GLOBAL_WORK')):
         MEMBER.update({(v, off): n for off, _, n, _ in ty.members(c)})
     ctx = context(img, f, ty, names, returns())
     old, abi.context = abi.context, lambda *a: ctx
@@ -372,6 +386,11 @@ def main(a):
     if not a or a[0] in ('-h', '--help'):
         print(__doc__)
         return
+    global SRC, IMAGE, LAST, CLS, WORK
+    own = next((m[1] for m in (re.match(r'(em\w\w):', x) for x in a) if m), 'em40')
+    if own != 'em40' and os.path.exists(os.path.join(ROOT, 'src', 'modules', own + '.cpp')):
+        SRC = os.path.join(ROOT, 'src', 'modules', own + '.cpp')
+        IMAGE, LAST, CLS, WORK = own, None, 'cE' + own[1:], own.upper() + '_WORK'
     d = declared()
     for x in a:
         if not x.startswith('--'):
