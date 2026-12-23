@@ -1,8 +1,7 @@
 # Queue
 
 Written by the main session. State: `open`, `lane N` (running), `done`. Delete done parts at each checkpoint. An agent finds its part with
-`grep -n "| K1 | lane 12 | `drawFrame` of `ps2sofdec` (99.29%, a union form 99.64%; left: the place of one `daddu`/`andi` pair) |
-| K9 | lane 6 | `draw` of `fade` (82% with an unnatural volatile store, 48.7% without; left: a load the compiler drops only after it has given the registers) |
+`grep -n "^| H6 |" process/queue.md` (with the name of its part).
 
 The foundation, all units of the boot ELF and all module files are worked through (what was learned per part: `process/notes/`). What is left:
 the functions of "The tail", the forced places (H6) and the names of members.
@@ -21,7 +20,6 @@ Where the tool finds nothing, the cause is usually not in the function but in a 
 | --- | --- | --- |
 | K5 | lane 5 | `getKeySS` of `motion` (94.1%), `PenClothMove3` of `pen_cloth` (99.1%) (`getKeyFF` with its helper: lane 1) |
 | K6 | lane 7 | `At_em_sphere_sphere_ck` of `at_check` (91.9%, a variant 92.6%), `roomInit` of `game` (99.9%), `movePath` of `light_area` (88%) |
-| K1 | lane 12 | `drawFrame` of `ps2sofdec` (99.29%, a union form 99.64%; left: the place of one `daddu`/`andi` pair) |
 | K9 | lane 6 | `draw` of `fade` (82% with an unnatural volatile store, 48.7% without; left: a load the compiler drops only after it has given the registers) |
 | K4 | lane 3 | `keyTask` of `r306` (70.4%), `MercSysMoveStart` of `mercenaries` (94.4%), `PlWepHitCheck2` of `pl_wep` (97.2%) |
 | K8 | lane 1 | `main` (99.73%; `light.h` belongs before the filter headers), `SndCall` of `ps2snd` (99.69%), `tvModeWide` of `tv_mode` (98.7%, first loop); then the data of `ps2_dealtim2` (`process/parked/ps2_dealtim2/data.cpp`) |
