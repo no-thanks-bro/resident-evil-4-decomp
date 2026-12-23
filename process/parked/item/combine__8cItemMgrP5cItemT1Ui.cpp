@@ -2,7 +2,9 @@
    `p1->charge_level + 1` instead of the getter 98.6%: the registers are right, but `srl $s3; addiu $s3, $s3` stands for
    `srl $v0; addiu $s3, $v0`. So the level needs a higher priority without a third use. Tried without effect: scope and
    type of level, next, type and num, order of the ids, getters and setters for the bullets, order of the comparisons.
-   Needed for the flow: `goto end`, ret = 1 behind the inner if, `num != 0 ||` in front of get. */
+   Needed for the flow: `goto end`, ret = 1 behind the inner if, `num != 0 ||` in front of get.
+   Numbers of .lreg: level 4 uses / 48 long (0.17), id1 10 / 115 (0.26), id0 10 / 119 (0.25); with the raw member 8 / 52. One `u8` variable for level and next
+   gives all registers right (97.9%), but two `andi 7` too many in front of `bullet_type = next`. 60 forms of the getter compiled: no difference. */
 int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
 {
     int ret = 0;

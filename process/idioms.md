@@ -232,3 +232,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - **[regs] `only stack offsets differ` at `-O2`, two places exchanged that hold an address or a sum kept over a loop**: the order comes from the hash table of `gcse`.
   `tools/gcse.py` shows it and says how to calculate it. What turned it: all locals of the loops declared at the top of the function (7 register numbers more: EspTransDivided),
   or 8 instructions more in front of the pass, `WriteQuad` for two of the quadwords in place of `AppendQuad` (Esp16_Trans). A variable nobody uses counts too. First calculate which size or number is needed, then try only that.
+- [regs] A byte that is only tested sits in `$v1`, the game has `$v0`, and an accessor `(flag ^ 1) & 1` is near: write it `!(flag & 1)`. The instructions are the same, but the byte is loaded
+  as a word at once, and the address it came from no longer wants the same register (`pzlPiece::isFree`, pieceNum). `.greg` shows it: `preferences: 2`.

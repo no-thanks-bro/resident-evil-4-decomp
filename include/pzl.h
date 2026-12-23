@@ -46,7 +46,7 @@ public:
     cItem* item;                     /* 0x24 */
     cModel* model;                   /* 0x28 */
 
-    bool isFree() { return (flag ^ 1) & 1; }
+    bool isFree() { return !(flag & 1); }
     bool isInHand() { return (state >> 1) & 1; }
 
     void orientation(s8);

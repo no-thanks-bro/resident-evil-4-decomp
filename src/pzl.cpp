@@ -784,7 +784,17 @@ void pzlPlayer::quit()
     }
 }
 
-INCLUDE_ASM(pieceNum__9pzlPlayer);
+int pzlPlayer::pieceNum()
+{
+    int num = 0;
+
+    for (int i = 0; i < piece_num; i++) {
+        if (!piece[i].isFree()) {
+            num++;
+        }
+    }
+    return num;
+}
 
 pzlPiece* pzlPlayer::piecePtr(int no)
 {
