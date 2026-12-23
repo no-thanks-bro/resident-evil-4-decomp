@@ -27,3 +27,5 @@ At the head of the file, behind the `#include` lines and before the `RNNN_WORK` 
   A single test from a second file: a header `include/rNNN.h` with the enum only.
 - First line of the file, before the `#include` lines: `/* Room 102: what it is, from what the code does there. */`. One or two lines, no guess.
 - The bytes cannot change (constants), so a landing is quick; still never an edit that is not a constant or a comment.
+- What is left: `python3 process/notes/R4_flags.py r3` lists the numbers room by room, `R4_flags.py r317 -c` with the lines around each use.
+- The flag that `SceSetEventCancel` sets when the player cancels a scene: `RMF_CANCEL_GATE`; one for all scenes of the room: `RMF_CANCEL`.
