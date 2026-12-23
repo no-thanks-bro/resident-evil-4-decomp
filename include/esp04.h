@@ -8,15 +8,19 @@
 class cEsp;
 struct cEspSeqTbl;
 
+struct ESP04_WORK {
+    Vec pos;      /* 0x00: without the shaking */
+    u8 repeat;    /* 0x10: bit 0: side by side, bit 1: one below the other, until the screen is full */
+    s8 shake_x;   /* 0x11 */
+    s8 shake_y;   /* 0x12 */
+    s8 alpha_add; /* 0x13 */
+    u8 wait;      /* 0x14: until the alpha value changes */
+};
+
+/* A picture that covers the screen. */
 class cEsp04 : public cEsp {
 public:
-    Vec field_0x150;                 /* 0x150 */
-    u8 field_0x160;                  /* 0x160 ? */
-    s8 field_0x161;                  /* 0x161 */
-    s8 field_0x162;                  /* 0x162 */
-    s8 field_0x163;                  /* 0x163 */
-    u8 field_0x164;                  /* 0x164 */
-    /* size 0x170 or more */
+    ESP04_WORK work; /* 0x150 */
 
     virtual void move();
     virtual int SetFreeWork(cEspSeqTbl*, u32*);

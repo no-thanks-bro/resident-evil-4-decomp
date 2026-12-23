@@ -4,6 +4,8 @@
 #define VU0PACKET_H
 
 #include "types.h"
+#include "libdma.h"
+#include "libgraph.h"
 #include "ps2otw.h"
 
 /* Two doublewords, the lower one first: a GIF tag, or a value and its register number. */
@@ -73,6 +75,37 @@ inline void PutQuad(u128 *&p, u32 x, u32 y, u32 z, u32 w)
         "sq $10, 0(%0)\n"
         "addiu %0, %0, 16"
         : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "$8", "$9", "$10", "memory");
+}
+
+/* The same, with the pointer in a variable of its own while it is written. */
+inline void AppendQuad(OTW* otw, u64 lo, u64 hi)
+{
+    u128* p = otw->vif1_ptr;
+    PutQuad(p, lo, hi);
+    otw->vif1_ptr = p;
+}
+
+inline void AppendQuad(OTW* otw, u64 lo, u32 z, u32 w)
+{
+    u128* p = otw->vif1_ptr;
+    PutQuad(p, lo, z, w);
+    otw->vif1_ptr = p;
+}
+
+/* Leaves the place for a tag whose size is not known yet. */
+inline u64* BeginTag(OTW* otw)
+{
+    u64* tag = (u64*)otw->vif1_ptr;
+    otw->vif1_ptr++;
+    return tag;
+}
+
+/* Writes a GIF tag for everything behind it. */
+inline void EndGifTag(OTW* otw, u64* tag, u32 eop, u64 regs)
+{
+    u32 num = ((u32)otw->vif1_ptr - (u32)tag) >> 4;
+    num -= 1;
+    AddQuad(tag, SCE_GIF_SET_TAG(num, eop, 0, 0, 0, 1), regs);
 }
 
 /* A whole quadword. */

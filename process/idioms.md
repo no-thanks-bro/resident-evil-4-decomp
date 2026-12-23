@@ -121,3 +121,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `bne` and two `li` into the same saved register where ours always makes `movn`/`movz`: each branch also set a second value that nothing reads any more, e.g. `start = 10; end = 32;` (Shotgun_fire01). Mark it FAKE.
 - [regs] A pointer sits in `$a2` though `$v1` looks free: it is read earlier than its use, before a table index that needs `$v0,$v1,$a0,$a1`. Read it into a variable in front of the comparison (Rifle_reload).
 - [code] `addiu v1,zero,-0x11` before the `lw` of a `u32` flag word where `&= ~0x10` gives `lw` and `lui/ori`: the flag is cleared with `Flg_off(&word, no)` (Rocket_down00).
+- [regs/flow] The constant of a compare in `$v0` where the original has `$v1` (and one `sb $v0` less, not joined): the two statements in front of the `if` stand in the other order; the first allocation still sees them (cEsp03::SetFreeWork).
+- [order] `sh` of a flag word in the middle and `swc1` in the slot of `jr $ra`: early `return 0;` first, then the float member, then the flags, `return 1;` (cEsp03::SetFreeWork).

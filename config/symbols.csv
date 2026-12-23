@@ -181,6 +181,9 @@ main,0x2386c8,Obj08_AtkPl__FP6cObj08
 main,0x238830,Obj08_HitEst__FP6cObj08P3cEmP6tagVecP11YARARE_INFO
 main,0x2850a8,calc_matrix__FP4cEsp
 main,0x285170,draw__FP4cEsp
+main,0x2861c0,hit_check__FP6cEsp03
+main,0x286370,init__FP6cEsp04
+main,0x2863a0,scroll__FP6cEsp04
 main,0x291540,draw_laser__FP6tagVecT0PA3_fUifP4cEsp
 main,0x233ea8,Obj00_Fall__FP6cObj00
 main,0x234550,Obj00_ParentMove__FP6cObj00

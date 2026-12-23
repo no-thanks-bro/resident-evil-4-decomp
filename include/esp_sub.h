@@ -75,7 +75,7 @@ struct cEspSeqTbl {
 void EspCommonTrans(cEsp*);
 int EspEstSetSelect(u32, u8, u32, cEsp**, int);
 int EspSeqSet(cEspSeqTbl*, cEffectCore*, u32*, cModel*, float ((*)[4])[4], u32, float, cEsp**, ESPSEQ_CONTROL*, tagVec*);
-int GetBlendMode(u8);
+u64 GetBlendMode(u8);
 int EspTransPoly(cEsp*, tagVec*, tagVec*, _GXColor, u16);
 int EspCalcViewPos(tagVec*, tagVec*, float ((*)[4])[4], int);
 int EspCalcVertex3D(int (*)[4], tagVec*, tagVec*, float ((*)[4])[4], int);
