@@ -137,7 +137,7 @@ public:
     s8 result;                       /* 0xF1: the choice, from 1 on */
     s8 sel_no;                       /* 0xF2 */
     s8 blink;                        /* 0xF3 */
-    s8 field_0xf4;                   /* 0xF4 */
+    s8 field_0xf4;                   /* 0xF4: who speaks, -1 = nobody */
     s8 number_no;                    /* 0xF5 */
     u8 field_0xf6[0x2];              /* 0xF6 */
     /* 0xF8: virtual table */
@@ -155,9 +155,9 @@ public:
     void setSize(s8 w, s8 h) { width = w; height = h; }
     void offUse() { state &= ~1; }
     void setQueue(MES_CHAR* q) { queue = q; }
-    void setCharSpace(int space) { char_space = space; }
+    void setCharSpace(s8 space) { char_space = space; }
     s8 getHeight() { return height; }
-    void setLineSpace(int space) { line_space = space; }
+    void setLineSpace(s8 space) { line_space = space; }
     s8 getLineSpace() { return line_space; }
     void putSelCursol();
     void putNextCursol(bool);
@@ -204,8 +204,8 @@ public:
 
     void setLayout(int, LAYOUT_TYPE);
     Message* getMes(int no) { return &mes[no]; }
-    void setCharSpace(int no, s8 space) { getMes(no)->setCharSpace(space); }
-    void setLineSpace(int no, s8 space) { getMes(no)->setLineSpace(space); }
+    void setCharSpace(int no, int space) { mes[no].setCharSpace(space); }
+    void setLineSpace(int no, int space) { mes[no].setLineSpace(space); }
     void setOt(int no, u16 type, u16 ot)
     {
         mes[no].ot_type = type;
@@ -216,6 +216,7 @@ public:
     int getSelect(int no) { return mes[no].result; }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }
     int getFontHeight(int no) { return getMes(no)->getHeight(); }
+    void setSpeaker(int no, s8 speaker) { getMes(no)->field_0xf4 = speaker; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
     int loadFont(short, short, int, u8);
@@ -246,6 +247,7 @@ public:
     void WaitEnd(int);
 };
 
+extern u32 mes_col_tbl[12]; /* the colours of the texts */
 extern MessageControl cMes;
 extern MessageFont MesFont[4];
 extern MessageData MesData;

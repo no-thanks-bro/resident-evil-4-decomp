@@ -31,6 +31,13 @@ struct SSCRN_SAVE_DATA {
     /* size 0x4 */
 };
 
+/* The player on the screens shall have another weapon in the hand. */
+struct SS_WEAPON_REQ {
+    int on;                          /* 0x00 */
+    u16 no;                          /* 0x04 */
+    u16 attached;                    /* 0x06 */
+};
+
 struct SUB_SCREEN {
     char path[0x28];                 /* 0x00: of the data: SS/eng/... */
     u8 field_0x28;                   /* 0x28 */
@@ -38,7 +45,7 @@ struct SUB_SCREEN {
     s32 field_0x2c;                  /* 0x2C */
     s32 field_0x30;                  /* 0x30 */
     s32 field_0x34;                  /* 0x34 */
-    s32 field_0x38;                  /* 0x38 */
+    u32 field_0x38;                  /* 0x38: 0x1 = the models of the screens have their memory */
     s32 field_0x3c;                  /* 0x3C */
     s32 field_0x40;                  /* 0x40 */
     s32 field_0x44;                  /* 0x44 */
@@ -75,7 +82,7 @@ struct SUB_SCREEN {
     s32 field_0x260;                 /* 0x260 */
     u32* field_0x264;                /* 0x264: the data file of the screen */
     u32* field_0x268;                /* 0x268: a second one behind it */
-    void* field_0x26c;               /* 0x26C */
+    u32* field_0x26c;                /* 0x26C */
     u32* field_0x270;                /* 0x270 */
     u32* field_0x274;                /* 0x274 */
     s32 field_0x278;                 /* 0x278 */
@@ -89,14 +96,10 @@ struct SUB_SCREEN {
     s32 field_0x2b4;                 /* 0x2B4 ? */
     cItem* field_0x2b8;              /* 0x2B8 */
     cModel* field_0x2bc;             /* 0x2BC */
-    u8 field_0x2c0;                  /* 0x2C0 ? */
-    s8 field_0x2c1;                  /* 0x2C1 ? */
-    u16 field_0x2c2;                 /* 0x2C2 ? */
-    s32 field_0x2c4;                 /* 0x2C4 */
-    u16 field_0x2c8;                 /* 0x2C8 */
-    u16 field_0x2ca;                 /* 0x2CA */
-    s32 field_0x2cc;                 /* 0x2CC ? */
-    u8 field_0x2d0[0x4];             /* 0x2D0 */
+    s8 wep_step;                     /* 0x2C0: how far the change of the weapon in the hand is */
+    s8 wep_req_no;                   /* 0x2C1: the free one of wep_req */
+    s16 wep_time;                    /* 0x2C2 */
+    SS_WEAPON_REQ wep_req[2];        /* 0x2C4 */
     s8 field_0x2d4;                  /* 0x2D4 ? */
     s8 field_0x2d5;                  /* 0x2D5 ? */
     s8 field_0x2d6;                  /* 0x2D6 */

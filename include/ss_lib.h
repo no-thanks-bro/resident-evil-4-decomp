@@ -57,7 +57,7 @@ public:
     SWidget(int n) : Widget<SUB_SCREEN>(n) {}
 };
 
-void ss_Draw_tpl(u32, int, int, int, int, int, int, u16, u16);
+void ss_Draw_tpl(u32, int, int, int, int, int, u16, u16);
 void ss_Draw_line3d(const tagVec&, const tagVec&, u32, int, u32, u32, u16, u16);
 void ss_Draw_tile3d(const tagVec&, const tagVec&, const tagVec&, const tagVec&, u32, int, u32, u16, u16);
 void clearZbuffer(int*);

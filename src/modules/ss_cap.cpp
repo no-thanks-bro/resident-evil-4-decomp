@@ -6,12 +6,12 @@
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "item.h"
 #include "map_obj.h"
 #include "mes.h"
 #include "pad.h"
 #include "ps2snd.h"
+#include "ss_cap.h"
 #include "ss_item.h"
 #include "ss_lib.h"
 #include "ss_main.h"
@@ -31,31 +31,6 @@ struct SS_CAP_WORK {
     s8 x;                            /* 0x00 */
     s8 y;                            /* 0x01 */
     s8 no;                           /* 0x02 */
-};
-
-/* The first state: waits for the data. */
-class SsCapInit : public SWidget {
-public:
-    int step;                        /* 0x10 */
-
-    SsCapInit() : SWidget(1) {}
-    virtual void init(SUB_SCREEN*);
-    virtual void move(SUB_SCREEN*);
-};
-
-/* The screen of the bottle caps itself */
-class SsCapMain : public SWidget {
-public:
-    int step;                        /* 0x10 */
-    SWidget* select;                 /* 0x14 */
-    SWidget* examine;                /* 0x18 */
-    Widget<SUB_SCREEN>* now;         /* 0x1C */
-    Widget<SUB_SCREEN>* after;       /* 0x20: the state of the next frame */
-
-    SsCapMain() : SWidget(2) {}
-    virtual void init(SUB_SCREEN*);
-    virtual void quit(SUB_SCREEN*);
-    virtual void move(SUB_SCREEN*);
 };
 
 /* One of the caps is chosen. */
@@ -290,5 +265,3 @@ void CapSelect::move(SUB_SCREEN* wk)
 }
 
 void CapSelect::quit(SUB_SCREEN* wk) {}
-
-INCLUDE_DATA

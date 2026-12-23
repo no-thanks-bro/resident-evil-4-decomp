@@ -10,6 +10,23 @@
 struct CAMERA;
 struct SUB_SCREEN;
 
+/* The screen goes away. */
+class SsExitInit : public SWidget {
+public:
+    int step;                        /* 0x10 */
+
+    SsExitInit() : SWidget(1) {}
+    virtual void init(SUB_SCREEN*);
+    virtual void move(SUB_SCREEN*);
+};
+
+/* Nothing is left; the task of the screens ends. */
+class SsExitMain : public SWidget {
+public:
+    SsExitMain() : SWidget(0) {}
+    virtual void move(SUB_SCREEN*);
+};
+
 /* Shows an item from all sides. */
 class SsItemExamine : public SWidget {
 public:
@@ -25,6 +42,7 @@ public:
 extern cModInfoMgr sscrnModInfoMgr;
 extern cPartsMgr sscrnPartsMgr;
 
+void SubScreenTask();
 void sscrnCameraInit(SUB_SCREEN*, CAMERA*);
 bool sscrnKey2Game(SUB_SCREEN*);
 void dispScrollBar(u32, u32, u32, ID_UNIT*, ID_UNIT*, ID_UNIT*);

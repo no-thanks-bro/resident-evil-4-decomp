@@ -1383,3 +1383,7 @@ main,0x3cdcd8,saved_file
 main,0x3cdd28,saved_flag
 main,0x3cdd2c,saved_num
 main,0x3cdd30,crc_tbl
+sscrn,0xbb68,appendModelOt__FP6cModel
+sscrn,0xbe98,mainMenuDisp__FP10SUB_SCREENb
+sscrn,0xc838,weaponChangeTask__Fv
+sscrn,0xccd0,weaponMotionMove__Fv

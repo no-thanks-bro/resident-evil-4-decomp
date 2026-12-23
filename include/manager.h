@@ -58,6 +58,7 @@ public:
     T* create(u32 id, u32 no);
     T* createBack(u32 id);
     void destroyNow(T* unit);
+    void destroyAll();
     T* getPrevWork(T* unit);
     void beginEvent(u32 no);
     void endEvent(u32 no);
@@ -266,6 +267,17 @@ template <class T> inline void cManager<T>::forEach(void (*func)(T*))
         T* unit = p;
         p = getNext(p);
         func(unit);
+    }
+}
+
+template <class T> void cManager<T>::destroyAll()
+{
+    for (u32 i = 0; i < num; i++) {
+        T* unit = fastAt(i);
+
+        if (unit->isAlive()) {
+            destroy(unit);
+        }
     }
 }
 
