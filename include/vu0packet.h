@@ -94,12 +94,12 @@ inline void AddST(u128*& p, T s, T t, u64 reg = SCE_GS_ST)
 /* Four words. */
 inline void PutQuad(u128 *&p, u32 x, u32 y, u32 z, u32 w)
 {
-    asm("pextlw $8, %2, %1\n"
-        "pextlw $9, %4, %3\n"
+    asm("pextlw $8, %3, %2\n"
+        "pextlw $9, %5, %4\n"
         "pcpyld $10, $9, $8\n"
         "sq $10, 0(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(p) : "$8", "$9", "$10", "memory");
+        : "=&r"(p) : "0"(p), "r"(x), "r"(y), "r"(z), "r"(w) : "$8", "$9", "$10", "memory");
 }
 
 /* Four words, the third one a number. */

@@ -318,6 +318,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] a value that dies in an asm takes a register that the packet pointer should have, or the other way round -> the order of the asm's input operands: the compiler hands register wishes on through the
   operands that die there, last operand first, and the scheduler sorts those notes by the operands (nothing done before it matters). A value behind `"0"(p)` in the list gets no wish from it: `: "=&r"(p) : "0"(p), "r"(lo), ..`
   (StoreQuad, InsertPacketThermo). With 128-bit instructions the order is ours to choose; the helpers of ordinary instructions have a fixed text.
+  Also over several packets: numbers skip `$f5` and one takes `$f12`, though no call is near: the wish came from a call at the top (`rep_y`), by a division, through three packet pointers (Esp08_Trans; now
+  the order of the four-word `PutQuad`). To find it: from `N preferences: 44` in `.greg` go back over the `REG_DEAD` notes of `.lreg`, from a value that dies to the result of its instruction.
 - [code] `mov.s x, lim; sub.s x, x, y` where ours has one `sub.s x, lim, y`, `lim` being a negated variable -> the negation is written as a product, `-1.0f * max - y` (ItemExamine::move; cam_app has one too).
 
 - [regs] A constant that only matches through a variable of its own (`u8 dir = 1; ... wk->dir = dir;`) -> an inline function with that value as a parameter,
