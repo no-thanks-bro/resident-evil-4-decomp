@@ -16,6 +16,7 @@
 #include "ps2global.h"
 #include "ps2mtx.h"
 #include "ps2otw.h"
+#include "rnd.h"
 #include "TexRender.h"
 #include "TexSys.h"
 #include "vu0esp.h"
@@ -61,6 +62,8 @@ void EspTransCommon(cEsp* esp);
 
 void EspSetTarget(cEsp* esp, int (*scr)[4], int num);
 void EspTransFanShimmer(cEsp* esp, int num, _GXColor color, tagVec* view, tagVec* st);
+void EspMoveShimmer(cEsp* esp, tagVec* st, tagVec center, int* turn, float scale, int kind);
+void EspTransMeshEdge(cEsp* esp, tagVec pos, tagVec step_x, tagVec step_y, float ((*m)[4])[4], _GXColor color);
 int EspCutPolygon(int num);
 void func_001F4888(const SCISSOR_POINT* a, const SCISSOR_POINT* b, int axis, SCISSOR_POINT* cut, float sign);
 int EspCutLine(int a_out, int b_out, int axis, float sign);
@@ -520,6 +523,7 @@ INCLUDE_ASM(EspCalcVertex3D__FPA3_iP6tagVecT1PA3_A3_fi);
 
 INCLUDE_ASM(EspCalcVertex2D__FPA3_iP6tagVecPA3_A3_fi);
 
+/* The same for effects that lie on the screen itself; wide: for a picture of 4:3 */
 INCLUDE_ASM(EspCalcVertexScr__FPA3_iP6tagVecPA3_A3_fib);
 
 void EspTrans3D(cEsp* esp, int (*scr)[4], tagVec* st, _GXColor color, u16 tex)
@@ -597,11 +601,258 @@ void EspTrans2D(cEsp* esp, int (*scr)[4], tagVec* st, _GXColor color, u16 tex)
     }
 }
 
-INCLUDE_ASM(func_001F2588);
+/* Moves the place in the picture of the screen that a point of the grid shows. */
+void EspMoveShimmer(cEsp* esp, tagVec* st, tagVec center, int* turn, float scale, int kind)
+{
+    float size;
 
-INCLUDE_ASM(EspCalcVertexSimmer__FP4cEspP6tagVecG6tagVecPA3_A3_ffG8_GXColori);
+    switch (kind) {
+    case 1:
+        st->x += fRand1_1() * (scale * 0.1f);
+        st->y += fRand1_1() * (scale * 0.1f);
+        break;
+    case 2:
+        st->x -= scale * 0.5f;
+        st->y -= scale * 0.5f;
+        if (*turn & 1) {
+            st->x -= fRand0_1() * (scale * 0.1f);
+        } else {
+            st->x += fRand0_1() * (scale * 0.1f);
+        }
+        *turn ^= 1;
+        break;
+    case 3:
+        size = scale * 0.5f;
+        if (esp->field_0x144) {
+            float ang = (float)esp->time * esp->field_0x144 * 0.1f * (PI / 180.0f);
 
-INCLUDE_ASM(Esp08_CalcVertexSimmer__FP4cEspP6tagVecG6tagVecPA3_A3_ffG8_GXColorRi);
+            if (*turn & 1) {
+                st->y -= Vu0Sinf(ang) * size;
+            } else {
+                st->y += Vu0Sinf(ang) * size;
+            }
+        }
+        if (esp->field_0x146) {
+            float ang = (float)esp->time * esp->field_0x146 * 0.1f * (PI / 180.0f);
+
+            if (*turn & 0x10) {
+                st->x -= Vu0Sinf(ang) * size;
+            } else {
+                st->x += Vu0Sinf(ang) * size;
+            }
+        }
+        *turn ^= 1;
+        break;
+    case 4:
+        size = scale * 0.5f;
+        if (esp->field_0x144) {
+            float ang = (float)esp->time * esp->field_0x144 * 0.1f * (PI / 180.0f);
+
+            if (*turn & 1) {
+                st->y -= Vu0Sinf(ang) * size;
+            } else {
+                st->y += Vu0Sinf(ang) * size;
+            }
+        }
+        if (esp->field_0x146) {
+            float ang = (float)esp->time * esp->field_0x146 * 0.1f * (PI / 180.0f);
+
+            if (*turn & 1) {
+                st->x -= Vu0Sinf(ang) * size;
+            } else {
+                st->x += Vu0Sinf(ang) * size;
+            }
+        }
+        *turn ^= 1;
+        break;
+    case 5:
+        size = scale * 0.1f * esp->time;
+        if (*turn) {
+            size *= 0.5f;
+        }
+        if (st->x < center.x) {
+            st->x += size;
+            if (st->x > center.x) {
+                st->x = center.x;
+            }
+        } else {
+            st->x -= size;
+            if (st->x < center.x) {
+                st->x = center.x;
+            }
+        }
+        if (st->y < center.y) {
+            st->y += size;
+            if (st->y > center.y) {
+                st->y = center.y;
+            }
+        } else {
+            st->y -= size;
+            if (st->y < center.y) {
+                st->y = center.y;
+            }
+        }
+        break;
+    case 6:
+        size = scale * 0.1f * esp->time;
+        if (*turn) {
+            size *= 0.5f;
+        }
+        if (st->x < center.x) {
+            st->x -= size;
+        } else {
+            st->x += size;
+        }
+        if (st->y < center.y) {
+            st->y -= size;
+        } else {
+            st->y += size;
+        }
+        break;
+    case 7:
+        size = scale * 0.1f * esp->time;
+        st->x += esp->field_0x144 * 0.5f * size;
+        st->y += esp->field_0x146 * 0.5f * size;
+        break;
+    }
+}
+
+/* Fills the grid with the picture of the screen that lies behind the effect, moved by kind (EspMoveShimmer). */
+int EspCalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec center, float ((*m)[4])[4], float scale, _GXColor color, int kind)
+{
+    Vec step_x, step_y;
+    Vec pos, uv;
+    int scr[1][4];
+    int num = 0;
+    int x, y;
+
+    PSVECSubtract(&poly[1], &poly[0], &step_x);
+    PSVECScale(&step_x, &step_x, 1.0f / 3.0f);
+    PSVECSubtract(&poly[3], &poly[0], &step_y);
+    PSVECScale(&step_y, &step_y, 1.0f / 3.0f);
+    int turn = 0;
+    pos.z = poly[0].z;
+    pos.w = 1.0f;
+    uv.z = 0.0f;
+    uv.w = 1.0f;
+    u32 flag = esp->flag2 & 0x100;
+    int fix = flag == 0;
+    for (y = 0; y < MESH_NUM; y++) {
+        mesh_on[y] = 0;
+        pos.x = poly[0].x + step_y.x * y;
+        pos.y = poly[0].y + step_y.y * y;
+        for (x = 0; x < MESH_NUM; x++) {
+            if (x != 0) {
+                pos.x += step_x.x;
+                pos.y += step_x.y;
+            }
+            int off = 0;
+            if (esp->field_0x13 == ESP_POS_SCREEN) {
+                EspCalcVertexScr(scr, &pos, m, 1, fix);
+            } else if (!EspCalcVertex2D(scr, &pos, m, 1)) {
+                off = 1;
+            }
+            uv.x = (((u16)scr[0][0] >> 4) - 1792.0f) / Screen.w;
+            uv.y = (((u16)scr[0][1] >> 4) - 1824.0f) / Screen.h - 0.0625f;
+            uv.y = (uv.y - 0.5f) * 0.875f + 0.5f;
+            if (kind == 5 || kind == 6) {
+                if (y != 0 && y != MESH_NUM - 1 && x != 0 && x != MESH_NUM - 1) {
+                    turn = 1;
+                } else {
+                    turn = 0;
+                }
+            }
+            EspMoveShimmer(esp, &uv, center, &turn, scale, kind);
+            mesh_scr[y * MESH_NUM + x] = scr[0];
+            mesh_st[y * MESH_NUM + x] = uv;
+            if (!off) {
+                num++;
+                mesh_on[y] |= 1 << x;
+            }
+        }
+        if (kind == 3 && esp->field_0x146) {
+            turn ^= 0x10;
+        }
+        if (kind == 4) {
+            turn ^= 1;
+        }
+    }
+    if (num < 3) {
+        return 0;
+    }
+    if (esp->field_0x13 == ESP_POS_3D && num < MESH_NUM * MESH_NUM && !(esp->flag & 0x10000)) {
+        EspTransMeshEdge(esp, poly[0], step_x, step_y, m, color);
+    }
+    return 1;
+}
+
+/* The same for Esp08, which keeps the direction itself. */
+int Esp08_CalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec center, float ((*m)[4])[4], float scale, _GXColor color, int& turn)
+{
+    Vec step_x, step_y;
+    Vec pos, uv;
+    int scr[1][4];
+    u8 kind = esp->type;
+    int num = 0;
+
+    PSVECSubtract(&poly[1], &poly[0], &step_x);
+    PSVECScale(&step_x, &step_x, 1.0f / 3.0f);
+    PSVECSubtract(&poly[3], &poly[0], &step_y);
+    PSVECScale(&step_y, &step_y, 1.0f / 3.0f);
+    pos.z = poly[0].z;
+    pos.w = 1.0f;
+    uv.z = 0.0f;
+    uv.w = 1.0f;
+    u32 flag = esp->flag2 & 0x100;
+    int fix = flag == 0;
+    for (int y = 0; y < MESH_NUM; y++) {
+        mesh_on[y] = 0;
+        pos.x = poly[0].x + step_y.x * y;
+        pos.y = poly[0].y + step_y.y * y;
+        for (int x = 0; x < MESH_NUM; x++) {
+            if (x != 0) {
+                pos.x += step_x.x;
+                pos.y += step_x.y;
+            }
+            int off = 0;
+            if (esp->field_0x13 == ESP_POS_SCREEN) {
+                EspCalcVertexScr(scr, &pos, m, 1, fix);
+            } else if (!EspCalcVertex2D(scr, &pos, m, 1)) {
+                off = 1;
+            }
+            uv.x = (((u16)scr[0][0] >> 4) - 1792.0f) / Screen.w;
+            uv.y = (((u16)scr[0][1] >> 4) - 1824.0f) / Screen.h - 0.0625f;
+            uv.y = (uv.y - 0.5f) * 0.875f + 0.5f;
+            if (kind == 5 || kind == 6) {
+                if (y != 0 && y != MESH_NUM - 1 && x != 0 && x != MESH_NUM - 1) {
+                    turn = 1;
+                } else {
+                    turn = 0;
+                }
+            }
+            EspMoveShimmer(esp, &uv, center, &turn, scale, kind);
+            mesh_scr[y * MESH_NUM + x] = scr[0];
+            mesh_st[y * MESH_NUM + x] = uv;
+            if (!off) {
+                num++;
+                mesh_on[y] |= 1 << x;
+            }
+        }
+        if (kind == 3 && esp->field_0x146) {
+            turn ^= 0x10;
+        }
+        if (kind == 4) {
+            turn ^= 1;
+        }
+    }
+    if (num < 3) {
+        return 0;
+    }
+    if (esp->field_0x13 == ESP_POS_3D && num < MESH_NUM * MESH_NUM && !(esp->flag & 0x10000)) {
+        EspTransMeshEdge(esp, poly[0], step_x, step_y, m, color);
+    }
+    return 1;
+}
 
 /* Fills the grid between four corners and their places in the picture; 0 when too little of it is on the screen. */
 int Esp18_CalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec* st, float ((*m)[4])[4])
@@ -652,7 +903,69 @@ int Esp18_CalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec* st, float ((*m)[4])[
     return num >= 3;
 }
 
-INCLUDE_ASM(func_001F36E0);
+/* A triangle of the grid and its places in the picture */
+inline void GetMeshTriangle(tagVec* tri, tagVec* st, int* no_x, int* no_y, tagVec* pos, tagVec* step_x, tagVec* step_y)
+{
+    for (int i = 0; i < 3; i++) {
+        tagVec* out = &tri[i];
+
+        AddSteps(pos, step_x, step_y, no_x[i], no_y[i], out);
+        st[i] = mesh_st[no_y[i] * MESH_NUM + no_x[i]];
+    }
+}
+
+/* Draws the triangles of the grid that lie only partly on the screen. */
+void EspTransMeshEdge(cEsp* esp, tagVec pos, tagVec step_x, tagVec step_y, float ((*m)[4])[4], _GXColor color)
+{
+    int no_x[3];
+    int no_y[3];
+    Vec tri[3];
+    Vec st[3];
+    Vec view[3];
+
+    esp->otw.Open();
+    tri[0].z = tri[1].z = tri[2].z = pos.z;
+    tri[0].w = tri[1].w = tri[2].w = 1.0f;
+    for (int y = 0; y < MESH_NUM - 1; y++) {
+        int off = 0;
+
+        for (int i = 0; i < MESH_NUM * 2; i++) {
+            int line = y + (i & 1);
+            int x = i >> 1;
+
+            no_x[0] = no_x[1];
+            no_x[1] = no_x[2];
+            no_y[0] = no_y[1];
+            no_y[1] = no_y[2];
+            no_x[2] = x;
+            no_y[2] = line;
+            if (i == 2) {
+                if (!(mesh_on[line] & 1)) {
+                    off = 1;
+                }
+                if (!(mesh_on[line + 1] & 1)) {
+                    off = 2;
+                }
+            }
+            if (x > 0) {
+                if (!((mesh_on[line] >> x) & 1) || off > 0) {
+                    GetMeshTriangle(tri, st, no_x, no_y, &pos, &step_x, &step_y);
+                    int num = EspCalcVertexScissor(tri, st, m, 3);
+                    if (num >= 3) {
+                        EspCalcViewPos(tri, view, m, 3);
+                        EspTransFanShimmer(esp, num, color, view, st);
+                    }
+                    if (!((mesh_on[line] >> x) & 1)) {
+                        off = 2;
+                    } else {
+                        off--;
+                    }
+                }
+            }
+        }
+    }
+    esp->otw.Close();
+}
 
 /* Draws the grid that the ...Simmer functions have filled. */
 void EspTransMesh(cEsp* esp, int num_x, int num_y, _GXColor color, u16 tex)
