@@ -32,6 +32,7 @@
 #include "sub.h"
 #include "math.h"
 #include "item.h"
+#include "light.h"
 #include "motion.h"
 #include "obj.h"
 #include "pad.h"
@@ -9931,11 +9932,3 @@ int cEm39::ckBombCutEnable()
     }
     return false;
 }
-
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(create__t8cManager1Z6cLight);
-
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
-
