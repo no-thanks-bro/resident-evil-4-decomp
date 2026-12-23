@@ -24,11 +24,6 @@ static void draw_line(cEsp*, u8, u8, u8, u8);
 static void draw_strip(cEsp*, u8, u8, u8, u8);
 static int draw_strip_poly(cEsp*, int, tagVec*, u8, u8, u8, u8*, Mtx*);
 
-inline void AppendGifTag(OTW* otw, u32 num, u32 eop, u64 regs)
-{
-    AppendQuad(otw, SCE_GIF_SET_TAG(num, eop, 0, 0, 0, 1), regs);
-}
-
 cEsp* Esp09_Create()
 {
     return new cEsp09;

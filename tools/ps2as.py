@@ -63,6 +63,7 @@ def rename(text, stem):
 def encode(op, args):
     """The branch as a word, for a loop of MIN instructions."""
     a = [x.strip() for x in args.split(",")][:-1]
+    a = [{"$sp": "$29", "$fp": "$30"}.get(x, x) for x in a]
     reg = [int(x[1:]) for x in a if re.match(r"\$\d+$", x)]
     if len(reg) != len(a):
         raise ValueError("ps2as: registers of %s %s" % (op, args))

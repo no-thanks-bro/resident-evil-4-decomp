@@ -192,11 +192,6 @@ static void Esp01_Draw(cEsp* esp)
     }
 }
 
-inline void AppendGifTag(OTW* otw, u32 num, u32 eop, u64 regs)
-{
-    AppendQuad(otw, SCE_GIF_SET_TAG(num, eop, 0, 0, 0, 1), regs);
-}
-
 /* Draws what is left of a square that lies partly beside the screen. */
 inline int TransScissor(cEsp* esp, tagVec* poly, tagVec* uv, Mtx* view, _GXColor& color, u16 tex)
 {
