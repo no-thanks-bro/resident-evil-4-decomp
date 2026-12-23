@@ -57,6 +57,8 @@ Cannot be told apart by these samples (no effect on any of them): `-f(no-)strict
 
 ## A rule that is too much
 
+(A second one, about one constant of two widths, is switched off in the same copy: `S3_widths.md`.)
+
 **State since 2026-12-23: the build uses the changed copy** (allowed by the user, disclosed in `README.md`). `tools/late_loads.py` makes
 `build/compilers/late_loads/cc1plus.exe` from the untouched original, checks both by sha1, and is called by `configure.py` and `cc.py`;
 profile `ee-gcc2.95.3-136-late-loads`, the default. The unchanged compiler stays as `ee-gcc2.95.3-136` for comparisons (`--profile`).

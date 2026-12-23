@@ -416,14 +416,14 @@ def tree_files(top):
 
 
 def compiler_copy():
-    """tools/late_loads.py: only the right compiler is changed, by three bytes, and a damaged copy is made anew."""
+    """tools/late_loads.py: only the right compiler is changed, by five bytes in two places, and a damaged copy is made anew."""
     import late_loads as L
     good = L.read(os.path.join(ROOT, L.FROM))
     if not good:
         return print("SKIP late_loads.py: %s is not there" % L.FROM)
     new = L.changed(good)
     diff = [i for i, (x, y) in enumerate(zip(good, new)) if x != y]
-    check("late_loads.py: three bytes", len(new) == len(good) and diff == list(range(diff[0], diff[0] + 3)), diff[:9])
+    check("late_loads.py: five bytes in two places", len(new) == len(good) and diff == [0x78A20, 0x78A21, 0x78A22, 0x13B276, 0x13B277], diff[:9])
     try:
         L.changed(good[:-1] + bytes([good[-1] ^ 1]))
         check("late_loads.py: another compiler", False, "accepted")

@@ -1,7 +1,7 @@
 # One constant, two widths: a test with a changed copy of the compiler
 
-Allowed as a test only (user, 2026-12-23). Nothing of it is in the build, `config/` or `tools/`, and none of the functions
-below is counted. Using it in the build needs a new yes.
+**State since 2026-12-23: in the build's copy** (allowed by the user, disclosed in `README.md`, made by `tools/late_loads.py`, which checks the
+sha1 below). What follows is the test that led to it, as it was written; "the present compiler" there is the copy with the first change only.
 
 ## The question
 
