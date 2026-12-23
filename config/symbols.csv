@@ -36,6 +36,14 @@ main,0x2563f8,__static_initialization_and_destruction_0$ps2scheduler
 main,0x257690,__static_initialization_and_destruction_0$ps2sofdec
 main,0x2638c8,__static_initialization_and_destruction_0$read
 main,0x264710,__static_initialization_and_destruction_0$roomdata
+main,0x2742b8,moveBefore__Fv
+main,0x2742d8,moveAfter__Fv
+main,0x2743f0,getTaskTop__Fv
+main,0x274400,getTaskNext__FP8SCE_TASK
+main,0x274448,delTask__FP4TASK
+main,0x274a30,checkCondition__FP8SCE_COND
+main,0x274d90,cancelEvent__Fv
+main,0x274fe8,checkEventCancel__Fv
 main,0x2750f8,__static_initialization_and_destruction_0$sce_sys
 main,0x278740,__static_initialization_and_destruction_0$TexRender
 main,0x2833f0,__static_initialization_and_destruction_0$cloth

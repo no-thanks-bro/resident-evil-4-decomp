@@ -7,15 +7,6 @@
 
 cEm* errEm = NULL; /* what the functions return when there is no enemy */
 
-/* Is the enemy of this line of the list dead? */
-inline u32 CkEmDie(u32 no)
-{
-    if (pG->em_list_no >= 0) {
-        return Flg_ck(pG->em_die_flag[pG->em_list_no], no);
-    }
-    return 0;
-}
-
 inline void SetEmDie(u32 no)
 {
     if (pG->em_list_no >= 0) {

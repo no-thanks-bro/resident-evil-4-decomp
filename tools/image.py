@@ -315,11 +315,15 @@ class Image:
         self._pair_module(0x80, min(last + 4, strings))
         return strings
 
-    def _walk_regs(self, lo, hi, visit):
+    def _walk_regs(self, lo, hi, visit, back=None):
         """Linear pass that keeps the state of the registers and carries it over forward branches.
-        visit(a, w, regs) returns the new value of the written register or None."""
-        regs, saved, pend, skipped = {}, {}, None, None
+        visit(a, w, regs) returns the new value of the written register or None.
+        back is filled with {target: state} of the backward branches. Given to a second pass it serves the
+        places that nothing in front leads to: the body of a loop that is entered at its test below."""
+        known = dict(back or {})
+        regs, saved, pend, stop, skipped, dead = {}, {}, None, False, None, False
         for a in range(lo, hi, 4):
+            w = self.word(a)
             if a in saved:
                 s = saved.pop(a)
                 if not regs:
@@ -327,7 +331,9 @@ class Image:
                 else:
                     for k, v in s.items():
                         regs.setdefault(k, v)
-            w = self.word(a)
+            elif dead and a in known:
+                regs = dict(known[a])
+            dead = dead and w == 0 and a not in known          # padding in front of the loop
             v = visit(a, w, regs)
             r = dest(w)
             if r:
@@ -335,6 +341,7 @@ class Image:
                     regs.pop(r, None)
                 else:
                     regs[r] = v
+            dead = dead or stop or pend == 'stop'
             if pend == 'call':
                 for k in CALLER:
                     regs.pop(k, None)
@@ -344,6 +351,8 @@ class Image:
                 saved.setdefault(pend, dict(regs))
                 if stop:
                     regs = {}
+            elif isinstance(pend, int) and back is not None:
+                back.setdefault(pend, dict(regs))
             if skipped is not None:                        # not taken: the delay slot has not run
                 regs, skipped = {} if stop else skipped, None
             op, pend, stop = w >> 26, None, False
@@ -455,7 +464,9 @@ class Image:
             elif op == 0 and (w & 63) in (0x21, 0x2D):
                 return regs.get(rs) or regs.get(rt)
             return None
-        self._walk_regs(lo, hi, visit)
+        back = {}
+        self._walk_regs(lo, hi, visit, back)
+        self._walk_regs(lo, hi, visit, back)
         for s in ('.data', '.rodata', '.sdata', '.gcc_except_table'):
             a, e = self.sections[s]
             for x in range(a, e - 3, 4):

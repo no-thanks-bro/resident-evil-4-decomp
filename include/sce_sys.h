@@ -9,10 +9,17 @@ struct TASK;
 class cEm;
 class cModel;
 
+enum {
+    SCE_TASK_TOP = 7,                /* the numbers of these tasks in Task[] */
+    SCE_TASK_NUM = 13
+};
+
+/* A task of a scene: a part of the game that waits with SceSleep */
 struct SCE_TASK {
-    u8 field_0x00[0x8];              /* 0x00 */
-    TASK* field_0x08;                /* 0x08 */
-    /* size 0xC or more */
+    u32 tag;                         /* 0x00: the next one, as in an ordering table */
+    u8 done;                         /* 0x04: it has run in this frame, or is not to run */
+    u8 cancel;                       /* 0x05: the player may cancel it */
+    TASK* task;                      /* 0x08 */
 };
 
 class cSceSys {
@@ -23,9 +30,9 @@ public:
     s32 field_0x0c;                  /* 0x0C */
     s32 field_0x10;                  /* 0x10 */
     s32 field_0x14;                  /* 0x14 */
-    s32 field_0x18;                  /* 0x18 */
-    s32 field_0x1c;                  /* 0x1C */
-    u8 field_0x20[0x40];             /* 0x20 */
+    void (*cancel_func)(void*);        /* 0x18 */
+    void* cancel_arg;                /* 0x1C */
+    u32 ot[16];                      /* 0x20: the tasks by SCE_PRIORITY */
     s32 field_0x60;                  /* 0x60 */
     s32 field_0x64;                  /* 0x64 ? */
     s32 field_0x68;                  /* 0x68 */
@@ -45,16 +52,11 @@ public:
     u8 field_0x7a[0x2];              /* 0x7A */
     s32 field_0x7c;                  /* 0x7C */
     cDmgInfo field_0x80;             /* 0x80 */
-    u8 field_0xa0[0x4];              /* 0xA0 */
-    u8 field_0xa4;                   /* 0xA4 ? */
-    u8 field_0xa5[0xb];              /* 0xA5 */
-    u8 field_0xb0;                   /* 0xB0 ? */
-    u8 field_0xb1[0xb];              /* 0xB1 */
-    u8 field_0xbc[10][0xc];          /* 0xBC ?: u8 first in each */
-    u8 field_0x134[0x8];             /* 0x134 */
+    SCE_TASK task[SCE_TASK_NUM];     /* 0xA0 */
     s32 field_0x13c;                 /* 0x13C */
     /* size 0x140 */
 
+    SCE_TASK& getTask(u32 no) { return task[no - SCE_TASK_TOP]; }
     void scheduler();
     int checkCTaskRange();
 };
@@ -72,7 +74,7 @@ void SceKill(u32);
 void SceKill(SCE_TASK*);
 void SceKill(TASK*);
 void SceKill(void*(*)(void*));
-int SceCTask();
+SCE_TASK* SceCTask();
 void SceExecInitCondition();
 void SceExecCheckCondition();
 void SceExecLinkCondition(u8, u32, u32, void*, void*, u8);

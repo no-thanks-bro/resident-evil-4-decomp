@@ -25,7 +25,7 @@ class Code:
     def word(self, a):
         return self.words[a // 4]
 
-    def bases(self):
+    def bases(self, passes=1):
         """{address of a load: address of the lui its base register comes from, or None}"""
         out = {}
 
@@ -35,7 +35,9 @@ class Code:
             if w >> 26 == 35:
                 out[a] = regs.get((w >> 21) & 31)
             return None
-        image.Image._walk_regs(self, 0, 4 * len(self.words), visit)
+        back = {}
+        for _ in range(passes):
+            image.Image._walk_regs(self, 0, 4 * len(self.words), visit, back)
         return out
 
 
@@ -57,6 +59,11 @@ def main():
         check("%s is likely" % name, image.is_likely(w | 4), False)
         check("%s, lui in the slot" % name, Code([w | 4, LUI, LOAD, 0, 0, LOAD]).bases(), {8: 4, 0x14: 4})
     check("beql of a register with itself", Code([0x50000004, LUI, LOAD, 0, 0, LOAD]).bases(), {8: None, 0x14: 4})
+    # 0 b to the test at 0x14; 8 padding; 0xC load, the body; 0x14 lui; 0x18 bnez back to 0xC: only the test leads to the body
+    loop = [0x10000004, 0, 0, LOAD, 0, LUI, 0x1440FFFC, 0, LOAD]
+    check("a loop entered at its test, one pass", Code(loop).bases(), {0xC: None, 0x20: 0x14})
+    check("a loop entered at its test", Code(loop).bases(2), {0xC: 0x14, 0x20: 0x14})
+    check("a loop entered from above", Code([ADDIU, 0, 0] + loop[3:]).bases(2), {0xC: None, 0x20: 0x14})
     # setupObj: the bnel at 0x2753D0 has the lui of the load at 0x2753E8 in its slot, the store at 0x2753DC is not its user
     if os.path.exists(image.MAIN):
         rel = image.load("main").reloc_at

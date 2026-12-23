@@ -198,6 +198,12 @@ public:
     void setFontSize(int, short, short);
     void MesSet(u32, int, int, u32, int, u8, int);
     void Delete(int);
+    void DeleteAll()
+    {
+        for (int i = 0; i < 16; i++) {
+            Delete(i);
+        }
+    }
     void WaitEnd(int);
 };
 

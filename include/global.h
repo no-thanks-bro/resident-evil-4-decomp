@@ -403,4 +403,13 @@ inline void DBG_ON(DEBUG_FLAG no) { Flg_on(pG->debug_flag, no); }
 inline void DBG_OFF(DEBUG_FLAG no) { Flg_off(pG->debug_flag, no); }
 inline u32 DBG_CK(DEBUG_FLAG no) { return Flg_ck(pG->debug_flag, no); }
 
+/* Is the enemy of this line of the list dead? */
+inline u32 CkEmDie(u32 no)
+{
+    if (pG->em_list_no >= 0) {
+        return Flg_ck(pG->em_die_flag[pG->em_list_no], no);
+    }
+    return 0;
+}
+
 #endif
