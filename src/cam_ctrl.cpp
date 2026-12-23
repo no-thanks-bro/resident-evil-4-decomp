@@ -26,10 +26,10 @@ extern const f32 smooth_tbl[9];
 
 CameraControl CamCtrl;
 
-int isInQuad(Vec* pos, CUT_AREA* area);
+static int isInQuad(Vec* pos, CUT_AREA* area);
 static int isInPolygon(Vec* pos, CUT_AREA* area);
 void calcSpline(_CAM_B_SPLINE* spline, CAMERA* cam, int);
-int keepOffHead(Mtx m, Vec* pos);
+static int keepOffHead(Mtx m, Vec* pos);
 
 #define LimitAngle(ang)      \
     while ((ang) >= PI) {    \
@@ -104,7 +104,49 @@ CAM_LERP* CameraControl::LerpDataSearch(s8 old_area, s8 old_sub, s8 area, s8 sub
     return NULL;
 }
 
-INCLUDE_ASM(calcAddr__13CameraControlPUc);
+/* The offsets of the file become addresses; older kinds of files get the values that they do not have. */
+CAM_FILE* CameraControl::calcAddr(u8* data)
+{
+    CAM_FILE* f = (CAM_FILE*)data;
+    int i;
+
+    if (cameraDataVersion((char*)f) >= 2) {
+        bool is_b402 = strncmp((char*)f, "B402", 4) == 0;
+        _CUT_INFO* info = (_CUT_INFO*)(f + 1);
+        for (i = 0; i < f->area_num; i++, info++) {
+            if ((u32)info->area > (u32)f) {
+                return (CAM_FILE*)data;
+            }
+            info->area = (CUT_AREA*)((u32)f + (u32)info->area);
+            if (info->data) {
+                info->data = (_CAMERA_DATA*)((u32)f + (u32)info->data);
+            }
+        }
+        CUT_AREA* area = (CUT_AREA*)info;
+        for (i = 0; i < f->area_num; i++, area++) {
+            area->point = (CAM_VEC*)((u32)f + (u32)area->point);
+            if (is_b402) {
+                area->attr = CUT_ATTR_NORMAL | CUT_ATTR_BATTLE;
+            }
+            if (area->attr & CUT_ATTR_START) {
+                area->attr |= CUT_ATTR_FIRST;
+            }
+            if (cameraDataVersion((char*)f) < 4) {
+                area->player = 1;
+                area->field_0x09 = 0xFF;
+            }
+        }
+        _CAMERA_DATA* cam = (_CAMERA_DATA*)area;
+        for (i = 0; i < f->data_num; i++, cam++) {
+            cam->pos = (Vec*)((u32)f + (u32)cam->pos);
+            cam->target = (Vec*)((u32)f + (u32)cam->target);
+            cam->roll = (f32*)((u32)f + (u32)cam->roll);
+            cam->fovy = (f32*)((u32)f + (u32)cam->fovy);
+            cam->time = (u16*)((u32)f + (u32)cam->time);
+        }
+    }
+    return (CAM_FILE*)data;
+}
 
 void CameraControl::RoomDataRead(u8* data)
 {
@@ -326,7 +368,42 @@ int isInArea(Vec* pos, CUT_AREA* area, f32 ang)
     return isInPolygon(pos, area);
 }
 
-INCLUDE_ASM(isInQuad__FP6tagVecP8CUT_AREA);
+/* A point of the file as a vector */
+#define TO_VEC(p) ((Vec){ (p).x, (p).y, (p).z, 1.0f })
+
+/* On the inner side of all four edges */
+static int isInQuad(Vec* pos, CUT_AREA* area)
+{
+    Vec e1;
+    Vec e2;
+    Vec d;
+    Vec c1;
+    Vec c2;
+    f32 y = pos->y + 100.0f;
+
+    if (y < area->bottom) {
+        return 0;
+    }
+    if (y >= area->bottom + area->height) {
+        return 0;
+    }
+    for (int i = 0; i < 2; i++) {
+        int no = (i * 2 + 1) % area->point_num;
+        Vec p0 = TO_VEC(area->point[no]);
+        Vec p1 = TO_VEC(area->point[(no - 1 + area->point_num) % area->point_num]);
+        Vec p2 = TO_VEC(area->point[(no + 1) % area->point_num]);
+
+        PSVECSubtract(pos, &p0, &d);
+        PSVECSubtract(&p1, &p0, &e1);
+        PSVECSubtract(&p2, &p0, &e2);
+        PSVECCrossProduct(&e1, &d, &c1);
+        PSVECCrossProduct(&e2, &d, &c2);
+        if (c1.y > 0.0f || c2.y < 0.0f) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 /* Counts the edges on one side of the place; an odd number means inside. */
 static int isInPolygon(Vec* pos, CUT_AREA* area)
@@ -398,9 +475,204 @@ static int isInPolygon(Vec* pos, CUT_AREA* area)
     return cnt & 1;
 }
 
-INCLUDE_ASM(areaHitCheck__13CameraControl);
+static inline bool isJapanese() { return pSys->field_0x08 == 0; }
+static inline bool isEasy() { return pG->field_0x7ec9 == 0; }
 
-INCLUDE_ASM(roomInit__13CameraControl);
+/* Looks for the area the player is in and takes its camera. */
+void CameraControl::areaHitCheck()
+{
+    s8 old_area = area_no;
+    u8 player = 1;
+    CAM_FILE* f;
+    _CUT_INFO* info;
+    CUT_AREA* area;
+    _CAMERA_DATA* data;
+    s8 i;
+
+    if (file) {
+        if (flag & CAM_FLAG_NO_AREA) {
+            if (flag & CAM_FLAG_RESET) {
+                mode = CAM_MODE_QFPS;
+                qfps.init();
+                flag &= ~CAM_FLAG_RESET;
+            }
+            return;
+        }
+        f = file;
+        if (cameraDataVersion((char*)f) < 2) {
+            goto none;
+        }
+    } else {
+none:
+        sub_no = area_no = camera_no = -1;
+        mode = CAM_MODE_QFPS;
+        if (old_area != -1 || (flag & CAM_FLAG_RESET)) {
+            qfps.init();
+            flag &= ~CAM_FLAG_RESET;
+        }
+        cut = NULL;
+        return;
+    }
+    if (SubCharGetStatus() & 0x20000000) {
+        player = 2;
+    } else {
+        switch (pG->field_0x7eea) {
+        case 1:
+            if (isJapanese()) {
+                if (isEasy()) {
+                    player = 1;
+                } else {
+                    player = 4;
+                }
+                break;
+            }
+        case 0:
+            player = 1;
+            break;
+        case 2:
+            if (pG->stage == 5) {
+                player = 1;
+            } else {
+                player = 8;
+            }
+            break;
+        case 3:
+            player = 0x20;
+            break;
+        case 5:
+            player = 0x10;
+            break;
+        case 4:
+            player = 0x40;
+            break;
+        }
+    }
+    info = (_CUT_INFO*)(f + 1);
+    for (i = 0; i < f->area_num; i++, info++) {
+        data = info->data;
+        area = info->area;
+        if (isAreaOn(area, CUT_ATTR_FIRST, player) && isInArea(&pPL->pos, area, pPL->ang.y)) {
+            if ((flag & CAM_FLAG_RESET) || data->camera_no != camera_no) {
+                switchCamera(info);
+            }
+            return;
+        }
+    }
+    u8 old_battle = battle;
+    if (battle_wait > 0) {
+        battle_wait--;
+    }
+    if (battle_wait == 0 && EmMgr.isBattle()) {
+        battle = CUT_ATTR_BATTLE;
+    } else {
+        battle = CUT_ATTR_NORMAL;
+    }
+    if (flag & CAM_FLAG_BATTLE) {
+        battle = CUT_ATTR_BATTLE;
+    }
+    if (old_battle != battle) {
+        flag |= CAM_FLAG_RESET;
+    }
+    if (area_no != -1 && !(flag & CAM_FLAG_RESET)) {
+        area = cut->area;
+        if (isAreaOn(area, battle, player) && isInArea(&pPL->pos, area, pPL->ang.y)) {
+            return;
+        }
+    }
+    info = (_CUT_INFO*)(f + 1);
+    for (i = 0; i < f->area_num; i++, info++) {
+        area = info->area;
+        data = info->data;
+        if (isAreaOn(area, battle, player) && isInArea(&pPL->pos, area, pPL->ang.y)) {
+            if ((flag & CAM_FLAG_RESET) || data->camera_no != camera_no) {
+                switchCamera(info);
+            }
+            return;
+        }
+    }
+    area_no = -1;
+    sub_no = -1;
+    camera_no = -1;
+    cut = NULL;
+    if (flag & CAM_FLAG_RESET) {
+        flag &= ~CAM_FLAG_RESET;
+        qfps.bindDefaultCamera();
+        qfps.init();
+        mode = CAM_MODE_QFPS;
+        step = 0;
+        LightMgr.update(0, -1);
+    } else if (old_area != area_no) {
+        CameraQuasiFPS* cam = &qfps;
+
+        mode = CAM_MODE_QFPS;
+        if (old_mode == CAM_MODE_QFPS) {
+            cam->keepOffset();
+            cam->setBlendCount(10);
+        }
+        cam->bindDefaultCamera();
+        LightMgr.update(0, -1);
+    }
+}
+
+void CameraControl::roomInit()
+{
+    STA_ON(STATUS_FLAG_17);
+    if (!file) { field_0x28 = 0; } else {
+        CAM_FILE* f = file;
+        flag = CAM_FLAG_RESET;
+        s8 version = cameraDataVersion(f->id);
+        switch (version) {
+        case 2:
+        case 3:
+        case 4:
+            field_0x28 |= 1;
+            break;
+        case -1:
+        case 0:
+        case 1:
+            field_0x28 |= 1;
+            flag |= CAM_FLAG_NO_AREA;
+            break;
+        default:
+            field_0x28 = 0;
+            break;
+        }
+    }
+    cut = NULL;
+    mode = CAM_MODE_QFPS;
+    field_0x28 &= ~4;
+    state &= ~CAM_STATE_CUT;
+    state &= ~CAM_STATE_COMEBACK;
+    qfps.offsetCorrection();
+    qfps.bindDefaultCamera();
+    qfps.setFloorRatio(1.0f / 3.0f);
+    qfps.init();
+    area_no = -1;
+    sub_no = -1;
+    camera_no = -1;
+    field_0x8c0 = 60.0f;
+    field_0x8c4 = 600.0f;
+    field_0x8c8 = 400.0f;
+    turn_max = PI / 4.0f;
+    pitch_max = PI / 8.0f;
+    field_0x8d4 = 15;
+    stick_rate = 0.001f;
+    smooth_rate = 0.75f;
+    clearAttachCamera();
+    flag |= CAM_FLAG_START;
+    if (SYS_CK(SYSTEM_FLAG_0A)) {
+        mode = CAM_MODE_WAIT;
+        flag |= CAM_FLAG_AREA_OFF;
+    }
+    extra = NULL;
+    now_camera = NULL;
+    interpolation.cnt = 0;
+    Check();
+    Move();
+    CameraMove();
+    QuakeInit();
+    memset(work, 9, sizeof(work));
+}
 
 void CameraControl::Check()
 {
@@ -445,7 +717,95 @@ void CameraControl::Check()
     }
 }
 
-INCLUDE_ASM(Move__13CameraControl);
+extern f32 water_rate;    /* so far above the water the camera stays */
+
+void CameraControl::Move()
+{
+    if (STA_CK(STATUS_FLAG_0D) || !(field_0x28 & 1)) {
+        return;
+    }
+    state &= ~CAM_STATE_1;
+    if (cut) {
+        CalcAim(cut->data);
+    }
+    switch (mode) {
+    case CAM_MODE_WAIT:
+        r0_Wait();
+        break;
+    case CAM_MODE_FIX:
+        r0_Fix();
+        break;
+    case CAM_MODE_PAN:
+        r0_Pan();
+        break;
+    case CAM_MODE_TRACK:
+        r0_Track();
+        break;
+    case CAM_MODE_RAIL_PAN:
+        r0_RailPan();
+        break;
+    case CAM_MODE_MOTION:
+        CamSmth.rate = 0.0f;
+        now_camera->move();
+        point = now_camera->point;
+        if (((CameraMotion*)now_camera)->is_end == 1) {
+            delete now_camera;
+            mode = CAM_MODE_WAIT;
+        }
+        break;
+    case CAM_MODE_RAIL_BEHIND:
+        r0_RailBehind();
+        break;
+    case CAM_MODE_FREE:
+        r0_Free();
+        break;
+    case CAM_MODE_DEBUG:
+        r0_Debug();
+        break;
+    case CAM_MODE_UP_CUT:
+        r0_UpCut();
+        break;
+    case CAM_MODE_QFPS:
+        qfps.move();
+        point = qfps.camera.point;
+        break;
+    case CAM_MODE_BINOCULAR:
+    case CAM_MODE_LOOK_DOWN:
+    case CAM_MODE_SCOPE:
+    case CAM_MODE_ATTACH:
+    case CAM_MODE_BATTERY:
+        CamSmth.rate = 0.0f;
+    case CAM_MODE_LOOK_AT:
+    case CAM_MODE_PUSH:
+        now_camera->move();
+        point = now_camera->point;
+        break;
+    default:
+        r0_Debug();
+        break;
+    }
+    if (!STA_CK(STATUS_FLAG_13)) {
+        f32 height;
+
+        if (GetWaterHeight(point.pos, &height)) {
+            f32 t = Vu0Sinf(point.fovy * PI / 360.0f) / Vu0Cosf(point.fovy * PI / 360.0f);
+            f32 low = t * ZNEAR * (4.0f / 3.0f) * water_rate + height;
+            if (point.pos.y < low) {
+                point.pos.y = low;
+            }
+        }
+    }
+    interpolation.move(point);
+    if (interpolation.cnt) {
+        CamSmth.offFlag(1);
+    }
+    CamSmth.move(interpolation.point);
+    camera.point = CamSmth.getPoint();
+    CameraSetOrientationRoll(&camera);
+    if (state & CAM_STATE_CUT) {
+        pG->camera = CamCtrl.camera;
+    }
+}
 
 /* The point that the camera of a cut follows: a place by the player. */
 void CameraControl::CalcAim(_CAMERA_DATA* data)
@@ -508,7 +868,32 @@ void CameraInterpolation::move(CAMERA_POINT& to)
     }
 }
 
-INCLUDE_ASM(keepOffHead__FPA3_fP6tagVec);
+extern Vec head_ofs[6];   /* for each player: the head, from the bone */
+extern f32 head_size[6];
+extern f32 head_near;
+extern f32 head_side;
+
+/* Is the camera too near to the head of the player? Then it goes to the side. */
+static int keepOffHead(Mtx m, Vec* pos)
+{
+    Vec p;
+    Vec head;
+    Mtx inv;
+    Vec head_l;
+    Vec pos_l;
+
+    PSMTXMultVec(pPL->getPartsPtr(4)->field_0x10, &head_ofs[pG->field_0x7eea], &head);
+    p = *pos;
+    if (PSVECDistance(&p, &head) < head_near * head_size[pG->field_0x7eea]) {
+        PSMTXInverse(m, inv);
+        PSMTXMultVec(inv, &head, &head_l);
+        PSMTXMultVec(inv, pos, &pos_l);
+        pos_l.x = head_l.x - head_side * head_size[pG->field_0x7eea];
+        PSMTXMultVec(m, &pos_l, pos);
+        return 1;
+    }
+    return 0;
+}
 
 void CameraSmooth::init(CAMERA_POINT& to)
 {
@@ -681,7 +1066,63 @@ f32 CameraControl::getCameraDirection()
     return ang;
 }
 
-INCLUDE_ASM(Parametrize__FP12_CAMERA_DATAP13_CAM_B_SPLINE);
+/* A curve through the points of the data: solves for the points that a B-spline needs. */
+void Parametrize(_CAMERA_DATA* data, _CAM_B_SPLINE* spline)
+{
+    int i;
+
+    spline->num = data->num;
+    if (spline->num < 2) {
+        return;
+    }
+    f32* mtx = (f32*)mem_alloc(sizeof(f32) * spline->num * spline->num, NULL, 0, true, 13, 16);
+    f32* inv = (f32*)mem_alloc(sizeof(f32) * spline->num * spline->num, NULL, 0, true, 13, 16);
+    f32* pos_x = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    f32* pos_y = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    f32* pos_z = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    f32* target_x = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    f32* target_y = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    f32* target_z = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    f32* roll = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    f32* fovy = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+
+    spline->order = 2;
+    if (spline->num - 1 < 2) {
+        spline->order = spline->num - 1;
+    }
+    for (i = 0; i < spline->num; i++) {
+        pos_x[i] = data->pos[i].x;
+        pos_y[i] = data->pos[i].y;
+        pos_z[i] = data->pos[i].z;
+        target_x[i] = data->target[i].x;
+        target_y[i] = data->target[i].y;
+        target_z[i] = data->target[i].z;
+        roll[i] = data->roll[i];
+        fovy[i] = data->fovy[i];
+    }
+    for (i = 0; i < spline->num; i++) {
+        de_Boor_Cox(spline->num, NULL, i, spline->order, &mtx[i * spline->num]);
+    }
+    MtxNNInverse(spline->num, mtx, inv);
+    MtxNNMultVecSR(spline->num, spline->num, inv, pos_x, spline->pos_x);
+    MtxNNMultVecSR(spline->num, spline->num, inv, pos_y, spline->pos_y);
+    MtxNNMultVecSR(spline->num, spline->num, inv, pos_z, spline->pos_z);
+    MtxNNMultVecSR(spline->num, spline->num, inv, target_x, spline->target_x);
+    MtxNNMultVecSR(spline->num, spline->num, inv, target_y, spline->target_y);
+    MtxNNMultVecSR(spline->num, spline->num, inv, target_z, spline->target_z);
+    MtxNNMultVecSR(spline->num, spline->num, inv, roll, spline->roll);
+    MtxNNMultVecSR(spline->num, spline->num, inv, fovy, spline->fovy);
+    Mem_free(mtx);
+    Mem_free(inv);
+    Mem_free(pos_x);
+    Mem_free(pos_y);
+    Mem_free(pos_z);
+    Mem_free(target_x);
+    Mem_free(target_y);
+    Mem_free(target_z);
+    Mem_free(roll);
+    Mem_free(fovy);
+}
 
 /* The camera at the place t of the rail */
 void calcSpline(_CAM_B_SPLINE* spline, CAMERA* cam, int)
@@ -700,7 +1141,95 @@ void calcSpline(_CAM_B_SPLINE* spline, CAMERA* cam, int)
     }
 }
 
-INCLUDE_ASM(searchRail__FP13_CAM_B_SPLINEP12_CAMERA_DATAP6tagVecUi);
+/* The place on the rail that is nearest to aim: between two points, or one of the points itself */
+void searchRail(_CAM_B_SPLINE* spline, _CAMERA_DATA* data, tagVec* aim, u32)
+{
+    f32 min = 1.0e10f;
+    int found = 0;
+    int i;
+
+    for (i = 0; i < data->num - 1; i++) {
+        Vec dir;
+        Vec v;
+        Vec* t = data->target;
+        Vec p1;
+        p1.x = t[i + 1].x;
+        p1.y = t[i + 1].y;
+        p1.z = t[i + 1].z;
+        p1.w = 1.0f;
+        Vec p0;
+        p0.x = t[i].x;
+        p0.y = t[i].y;
+        p0.z = t[i].z;
+        p0.w = 1.0f;
+
+        PSVECSubtract(&p1, &p0, &dir);
+        dir.y = 0.0f;
+        PSVECSubtract(aim, &p0, &v);
+        v.y = 0.0f;
+        f32 t0 = PSVECDotProduct(&dir, &v) / PSVECMag(&dir);
+        PSVECSubtract(aim, &p1, &v);
+        v.y = 0.0f;
+        f32 t1 = PSVECDotProduct(&dir, &v) / PSVECMag(&dir);
+        if (t0 * t1 < 0.0f) {
+            dir.y = t[i + 1].y - t[i].y;
+            PSVECScale(&dir, &v, t0 / PSVECMag(&dir));
+            PSVECAdd(&v, &p0, &v);
+            f32 dist = PSVECDistance(aim, &v);
+            if (dist < min) {
+                min = dist;
+                spline->t = i + t0 / PSVECMag(&dir);
+                spline->no = i;
+                found = 1;
+            }
+        }
+    }
+    if (found) {
+        int no = 0;
+        f32 point_min = 1.0e10f;
+
+        for (i = 0; i < data->num; i++) {
+            Vec d;
+            Vec* t = data->target;
+            Vec p;
+            p.x = t[i].x;
+            p.y = t[i].y;
+            p.z = t[i].z;
+            p.w = 1.0f;
+
+            PSVECSubtract(aim, &p, &d);
+            f32 dist = PSVECMag(&d);
+            if (dist < point_min) {
+                point_min = dist;
+                no = i;
+            }
+        }
+        if (point_min < min) {
+            spline->t = no;
+            spline->no = no;
+        }
+    } else {
+        f32 point_min = 1.0e10f;
+
+        for (i = 0; i < data->num; i++) {
+            Vec d;
+            Vec* t = data->target;
+            Vec p;
+            p.x = t[i].x;
+            p.y = t[i].y;
+            p.z = t[i].z;
+            p.w = 1.0f;
+
+            PSVECSubtract(aim, &p, &d);
+            f32 dist = PSVECMag(&d);
+            if (dist < point_min) {
+                point_min = dist;
+                spline->t = i;
+                spline->no = i;
+            }
+        }
+    }
+}
 
 void CameraControl::startPushObject()
 {
@@ -884,9 +1413,46 @@ void CameraControl::deleteAttachCamera(ATTACH_CAMERA* cam, cModel* model)
     }
 }
 
-INCLUDE_ASM(getAttachModel__13CameraControlP6cModel);
+/* The model itself when it has a camera; NULL asks for any. */
+cModel* CameraControl::getAttachModel(cModel* model)
+{
+    int i;
 
-INCLUDE_ASM(getAttachCamera__13CameraControlP6cModel);
+    if (model == NULL) {
+    for (i = 0; i < ATTACH_MAX; i++) {
+        if (attach_model[i]) {
+            return attach_model[i];
+        }
+    }
+    } else {
+    for (i = 0; i < ATTACH_MAX; i++) {
+        if (model == attach_model[i]) {
+            return model;
+        }
+    }
+    }
+    return NULL;
+}
+
+ATTACH_CAMERA* CameraControl::getAttachCamera(cModel* model)
+{
+    int i;
+
+    if (model == NULL) {
+    for (i = 0; i < ATTACH_MAX; i++) {
+        if (attach_model[i]) {
+            return attach_camera[i];
+        }
+    }
+    } else {
+    for (i = 0; i < ATTACH_MAX; i++) {
+        if (model == attach_model[i]) {
+            return attach_camera[i];
+        }
+    }
+    }
+    return NULL;
+}
 
 /* Takes the camera that the motion of a model moves, as long as there is one. */
 void CameraControl::checkAttachCamera()

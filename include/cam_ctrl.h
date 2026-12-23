@@ -309,6 +309,8 @@ public:
 
     void init(CAMERA_POINT&);
     void move(CAMERA_POINT&);
+    void offFlag(int bit) { flag &= ~bit; }
+    CAMERA_POINT& getPoint() { return point; }
     void start(float r) { rate = r; flag |= 1; }
 };
 
