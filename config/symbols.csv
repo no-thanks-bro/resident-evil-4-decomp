@@ -299,3 +299,13 @@ main,0x134358,Gatling_Aim__FP11cObjGatling
 main,0x134590,Gatling_MatUpdate__FP11cObjGatling
 main,0x134628,Gatling_Fire__FP11cObjGatling
 main,0x134990,Gatling_DmgCk__FP11cObjGatling
+main,0x27fdf0,tvModeTask__Fv
+main,0x27fea0,tvModeStart__FP12TV_MODE_WORK
+main,0x27ff58,tvModeWide__FP12TV_MODE_WORK
+main,0x2807b0,tvModeProgressive__FP12TV_MODE_WORK
+main,0x280f58,tvModeEnd__FP12TV_MODE_WORK
+main,0x32aba0,tv_mode_tbl
+main,0x32abb0,mes_space
+main,0x456ca8,pTvMode
+main,0x456cac,button_time
+main,0x3d6f90,movie_str

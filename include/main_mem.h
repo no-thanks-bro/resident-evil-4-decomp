@@ -6,7 +6,18 @@
 /* What stays in memory over a reset. */
 struct RESET_KEEP {
     char mark[0x10]; /* 0x00: "_reset_keep_" when the rest is valid */
-    u32 field_0x10[12];
+    u8 field_0x10;
+    u8 progressive;         /* 0x11: the picture has all lines in each frame */
+    u8 tv_mode_ck;          /* 0x12: the player was asked for the mode of the television */
+    u8 field_0x13[0x5];
+    u32 field_0x18;
+    u32 field_0x1c;
+    u32 field_0x20;
+    u8 field_0x24[0x18];
+    u8 field_0x3c;
+    u8 field_0x3d;
+    u8 wide_off;            /* 0x3E: no wide picture */
+    u8 field_0x3f;
 };
 
 extern RESET_KEEP* pRK;

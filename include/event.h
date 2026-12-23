@@ -10,8 +10,18 @@ class Event;
 class cModel;
 struct tagVec;
 
+/* Event::func_no */
+enum EVT_FUNC { EVT_FUNC_BEGIN, EVT_FUNC_MOVE, EVT_FUNC_END };
+
 class Event : public cUnit {
 public:
+    u8 field_0x0c[0x9c];             /* 0x0C */
+    int frame;                       /* 0xA8: of the cut */
+    int max_frame;                   /* 0xAC: of the cut */
+    int cut;                         /* 0xB0 */
+    u8 field_0xb4[0x4c];             /* 0xB4 */
+    int func_no;                     /* 0x100: what the function of the event is called for, EVT_FUNC_... */
+
     struct DatFocus;
     struct DatFog;
     enum EvtFuncType { EvtFuncType_0 };

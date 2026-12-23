@@ -95,7 +95,22 @@ void KeyStop(u64 mask)
     KeyClear(mask);
 }
 
-INCLUDE_ASM(KeyClear__FUl);
+void KeyClear(u64 mask)
+{
+    if (mask) {
+        key_mask = mask;
+    }
+    Key.on &= key_mask;
+    Key.trg &= key_mask;
+    Key.rel &= key_mask;
+    Key.rep &= key_mask;
+    Key.rep2 &= key_mask;
+    Key.trigger_l = 0;
+    Key.trigger_r = 0;
+    STA_OFF(STATUS_FLAG_11);
+    STA_OFF(STATUS_FLAG_01);
+    STA_OFF(STATUS_FLAG_02);
+}
 
 /* The motor only knows on and off: it runs in as many frames as the strength asks for. */
 void VibControl()

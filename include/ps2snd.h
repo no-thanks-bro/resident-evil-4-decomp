@@ -38,7 +38,7 @@ int SndStop(u32, int);
 void SndSeStopDoor();
 void SndBlkStop(u16);
 int SndEndCheck(u32);
-int SndStrReq(int, int, u32, int, int, float);
+u32 SndStrReq(int, int, u32, int, int, float);
 int SndAdxStrReq(u32, u32, u32, int, int, int);
 int SndAdxSetVol(int);
 int SndStrReq(u32, int, int, int);

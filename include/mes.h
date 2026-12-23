@@ -38,17 +38,10 @@ public:
 class MessageData {
 public:
     s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
-    s32 field_0x08;                  /* 0x08 ? */
-    s32 field_0x0c;                  /* 0x0C ? */
-    s32 field_0x10;                  /* 0x10 ? */
-    s32 field_0x14;                  /* 0x14 ? */
-    s32 field_0x18;                  /* 0x18 */
-    s32 field_0x1c;                  /* 0x1C ? */
-    s32 field_0x20;                  /* 0x20 ? */
-    s32 field_0x24;                  /* 0x24 ? */
-    s32 field_0x28;                  /* 0x28 ? */
-    /* size 0x2C or more */
+    u32 adr[5];                      /* 0x04: the text data */
+    s32 field_0x18[5];               /* 0x18 */
+    s32 field_0x2c;                  /* 0x2C */
+    /* size 0x30 */
 
     int getAddr(int, int);
     int getMesNum(int);
@@ -86,8 +79,7 @@ public:
     u8 field_0x72;                   /* 0x72 */
     u8 field_0x73[0x1];              /* 0x73 */
     u16 field_0x74;                  /* 0x74 */
-    s8 field_0x76;                   /* 0x76 */
-    u8 field_0x77[0x1];              /* 0x77 */
+    s16 field_0x76;                  /* 0x76 */
     u16 field_0x78;                  /* 0x78 */
     u8 field_0x7a[0x2];              /* 0x7A */
     s32 field_0x7c;                  /* 0x7C */
@@ -129,6 +121,7 @@ public:
     void WidthCk();
     void QueSet(u16, MessageFont*);
     void setNumber(u32, u16, u32);
+    void setLineSpace(int space) { field_0x76 = space; }
     void putSelCursol();
     void putNextCursol(bool);
     void trans();
@@ -176,6 +169,7 @@ public:
     virtual ~MessageControl();    // inline
 
     void setLayout(int, LAYOUT_TYPE);
+    Message* getMes(int no) { return &mes[no]; }
     int getFontHeight(int no) { return mes[no].field_0x19; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
@@ -208,5 +202,6 @@ public:
 };
 
 extern MessageControl cMes;
+extern MessageData MesData;
 
 #endif

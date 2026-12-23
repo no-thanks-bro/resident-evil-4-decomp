@@ -19,6 +19,7 @@
 #define PAD_ERR_NONE 0
 #define PAD_ERR_NO_CONTROLLER -1
 #define PAD_ERR_NOT_READY -2
+#define PAD_ERR_TRANSFER -3
 
 /* The state of a controller, as the GameCube's library has it */
 struct PADStatus {
