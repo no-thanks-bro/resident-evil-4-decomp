@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 52.55% in matching C/C++ (5,288 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
+**Where we are: 62.02% in matching C/C++ (6,297 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
 who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
@@ -8,9 +8,8 @@ who has which part stands in `process/queue.md`.**
 1. The hanging assembler is cured (`process/notes/T3_hang.md`). Containers of lanes 5, 11, 12, 13 are still the old ones, without the shared
    cache: when such a lane is idle, `.lanes/N/tools/dk.sh --reset` (without `--wipe`).
 2. Ask the user the open questions below, together, in one message; do not wait for the answer.
-3. Fill the lanes from `process/queue.md`: D9, D11, D17, D18, D19, D20, D14, C3; the enemies G9, G10, G11 (rest); then G13 to G19 (rooms, screens,
-   players: 290 files at the start, many near-copies: write once, adapt). Parked functions (100 files) come last, by a fresh agent each.
-   How a big enemy file goes: `process/notes/G1_em39.md`; two sessions of one agent finish 60 KB.
+3. Fill the lanes from `process/queue.md`: next open are G17, G18, G19 (rooms; wait for `process/notes/G16_rooms.md` of lane 4), then the tail: what is
+   marked "for the tail" there and the parked functions, by a fresh agent each. How a big enemy file goes: `process/notes/G1_em39.md`.
 4. Lanes: 14 run well (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). Shared headers (`em.h`, `em10.h`, `atari.h`,
    `player.h`): a change to them lands at once and alone.
 5. If the main session's shell stands in `.lanes/fix` after a landing: tell every new agent the full path of its lane. One agent landed from
@@ -131,3 +130,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
 - 2026-12-23, end of the second session: 52.55% (5,288 functions). `verify.sh --clean` PASS, 136 of 136, 38 s on the quiet PC; selftest OK, 425
   checks. 23 FAKE lines, 100 parked files. Finished in it: all weapon files, `em31` `em32` `em35` `em36` `em39` `em3f` `em2b` `em2c` `em2d` (but for a
   few functions), the player, objects, camera, light, loading.
+- 2026-12-23, third session, first checkpoint: 62.02% (6,297 functions), 16 lanes, load 20 to 40. `verify.sh` PASS, 136 of 136, 29 s under load. 29 FAKE
+  lines (3 new ones in `sce_at`: `on++` in `itemCreate` is the weakest, try it again in the tail). Read: `pl_npc`, `sce_at`, `mercenaries`: real C++.
