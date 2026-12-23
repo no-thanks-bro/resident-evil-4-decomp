@@ -265,7 +265,483 @@ extern "C" void _unresolved()
 
 INCLUDE_ASM(Em2dInit__FP3cEm);
 
-INCLUDE_ASM(Em2dDamageCk__FP5cEm2d);
+void Em2dDamageCk(cEm2d* em)
+{
+    EM2D_WORK* wk = &em->wk;
+    CAMERA* cam = &pG->camera;
+    YARARE_INFO* yarare;
+    cParts* parts;
+    Vec pos;
+    Vec nrm;
+    float dist;
+    int near;
+    int damage;
+
+    if (Em2dDmgHitCk(em)) {
+        return;
+    }
+    if (em->hp > 0) {
+        switch (DmgMgr.hitCheck(&em->pos, NULL)) {
+        case 1:
+        case 4:
+        case 5:
+        case 7:
+            if (wk->field_0x618 == 0) {
+                wk->field_0x618 = 120;
+                LifeDownSet2(em, 500, 0, 0);
+                if (em->hp <= 0) {
+                    EmSetDie(em);
+                    EmReserveDropItem(em);
+                    if (wk->flag & 0x20) {
+                        em->r_no[0] = 3;
+                        em->r_no[1] = 3;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    } else if (wk->flag & 0x80) {
+                        em->r_no[0] = 3;
+                        em->r_no[1] = 5;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    } else if (wk->flag & 0x800) {
+                        em->r_no[0] = 3;
+                        em->r_no[1] = 4;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    } else if ((wk->flag & 0x10) || (wk->flag & 0x1000)) {
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 3;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    } else if (wk->flag & 0x400) {
+                        em->r_no[0] = 3;
+                        em->r_no[1] = 2;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    } else {
+                        em->r_no[0] = 3;
+                        em->r_no[1] = 1;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    }
+                    return;
+                }
+                if ((wk->flag & 0x20) && wk->field_0x640.y < 0.5f) {
+                    if (wk->field_0x634 >= 200) {
+                        wk->field_0x634 = 0;
+                        em->r_no[0] = 2;
+                        em->r_no[1] = 4;
+                        em->r_no[2] = 0;
+                        em->r_no[3] = 0;
+                    }
+                    return;
+                }
+                if (wk->flag & 0x80) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 6;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if (wk->flag & 0x800) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 5;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if ((wk->flag & 0x10) || (wk->flag & 0x1000)) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 3;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if (wk->flag & 0x400) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 2;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                    return;
+                }
+                if (!(wk->flag & 8)) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 0;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                }
+                return;
+            }
+            break;
+        }
+    }
+    if (em->dmg_info.flag == 0) {
+        return;
+    }
+    em->dmg_info.flag = 0;
+    if (em->dmg_info.kind == 25 || em->dmg_info.kind == 31 || em->dmg_info.kind == 32) {
+        return;
+    }
+    STA_ON(STATUS_FLAG_22);
+    pG->sound_pos = em->pos;
+    pG->sound_kind = 0;
+    em->dmg_info.time = 1;
+    if (em->dmg_info.kind == 16) {
+        em->dmg_info.time = 17;
+    }
+    wk->flag |= 0x200;
+    wk->field_0x654 = 0;
+    yarare = em->dmg_info.yarare;
+    near = 0;
+    if (yarare->field_0x30 < 36000000.0f) {
+        near = 1;
+    }
+    damage = Em2dGetDmVal(em);
+    LifeDownSet2(em, damage, 0, 0);
+    wk->field_0x634 += damage;
+    parts = em->getPartsPtr(0);
+    dist = SQ_DIST(&cam->pos, &parts->world);
+    switch (em->dmg_info.kind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 14:
+    case 17:
+    case 20:
+    case 21:
+    case 38:
+    case 43:
+        if (ChkWaterEffectEnable(em->pos)) {
+            EmDmBloodSet2(em, 0x25, 0x18, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x25, 0x28, 0, 0, 0);
+        }
+        if (EmGetDmPos(em, &pos, &nrm)) {
+            cEsp* esp;
+            cEspSeqHead* head = EspGetEstAddr(0x25, 0x24, 1);
+            if (head) {
+                for (u32 i = 0; i < head->num; i++) {
+                    if (EspEstSetSelect(0x25, 0x24, i, &esp, 0)) {
+                        Mtx inv;
+                        esp->pos = pos;
+                        esp->parent = em->getPartsPtr(yarare->field_0x2e - 1);
+                        PSMTXInverse(esp->parent->field_0x10, inv);
+                        PSMTXMultVec(inv, &esp->pos, &esp->pos);
+                        esp->parts_no = yarare->field_0x2e - 1;
+                    }
+                }
+            }
+        }
+        break;
+    case 16:
+        if (ChkWaterEffectEnable(em->pos)) {
+            EmDmBloodSet2(em, 0x25, 0x23, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x25, 0x2B, 0, 0, 0);
+        }
+        break;
+    case 11:
+    case 12:
+    case 27:
+    case 29:
+    case 39:
+        if (ChkWaterEffectEnable(em->pos)) {
+            EmDmBloodSet2(em, 0x25, 0x1E, 0, 0, 0);
+        } else {
+            EmDmBloodSet2(em, 0x25, 0x22, 0, 0, 0);
+        }
+        if (EmGetDmPos(em, &pos, &nrm)) {
+            cEsp* esp;
+            cEspSeqHead* head = EspGetEstAddr(0x25, 0x25, 1);
+            if (head) {
+                for (u32 i = 0; i < head->num; i++) {
+                    if (EspEstSetSelect(0x25, 0x25, i, &esp, 0)) {
+                        Mtx inv;
+                        esp->pos = pos;
+                        esp->parent = em->getPartsPtr(yarare->field_0x2e - 1);
+                        PSMTXInverse(esp->parent->field_0x10, inv);
+                        PSMTXMultVec(inv, &esp->pos, &esp->pos);
+                        esp->parts_no = yarare->field_0x2e - 1;
+                    }
+                }
+            }
+        }
+        break;
+    case 7:
+    case 8:
+    case 33:
+        if (ChkWaterEffectEnable(em->pos)) {
+            if (near) {
+                if (dist < 16000000.0f) {
+                    EmDmBloodSet2(em, 0x25, 0x19, 0, 0, 0);
+                } else {
+                    EmDmBloodSet2(em, 0x25, 0x19, 0, 0, 0);
+                }
+            } else {
+                EmDmBloodSet2(em, 0x25, 0x18, 0, 0, 0);
+            }
+        } else {
+            if (near) {
+                EmDmBloodSet2(em, 0x25, 0x29, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x25, 0x28, 0, 0, 0);
+            }
+        }
+        break;
+    case 23:
+    case 42:
+        break;
+    case 45:
+    default:
+        if (ChkWaterEffectEnable(em->pos)) {
+            if (dist < 16000000.0f) {
+                EmDmBloodSet2(em, 0x25, 0x19, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x25, 0x19, 0, 0, 0);
+            }
+        } else {
+            if (dist < 16000000.0f) {
+                EmDmBloodSet2(em, 0x25, 0x29, 0, 0, 0);
+            } else {
+                EmDmBloodSet2(em, 0x25, 0x29, 0, 0, 0);
+            }
+        }
+        break;
+    }
+    if (em->dmg_info.kind == 23 || em->dmg_info.kind == 42) {
+        wk->field_0x614 = Rnd() % 450 + 450;
+    }
+    SndCall(8, 6, &em->pos, em->id, 0, em);
+    if (em->hp <= 0) {
+        EmSetDie(em);
+        EmReserveDropItem(em);
+        if (wk->flag & 0x20) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 3;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else if (wk->flag & 0x80) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 5;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else if (wk->flag & 0x800) {
+            em->r_no[0] = 3;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else if ((wk->flag & 0x10) || (wk->flag & 0x1000)) {
+            em->r_no[0] = 2;
+            em->r_no[1] = 3;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else {
+            switch (em->dmg_info.kind) {
+            case 0:
+            default:
+                if (wk->flag & 0x400) {
+                    em->r_no[0] = 3;
+                    em->r_no[1] = 2;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                } else {
+                    em->r_no[0] = 3;
+                    em->r_no[1] = 1;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                }
+                break;
+            case 7:
+            case 8:
+            case 33:
+                if (wk->flag & 0x400) {
+                    em->r_no[0] = 3;
+                    em->r_no[1] = 2;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                } else if (near) {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 1;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                } else {
+                    em->r_no[0] = 3;
+                    em->r_no[1] = 1;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                }
+                break;
+            case 5:
+            case 6:
+            case 9:
+            case 10:
+            case 13:
+            case 15:
+            case 18:
+            case 19:
+            case 20:
+            case 21:
+            case 24:
+            case 40:
+            case 41:
+            case 44:
+            case 45:
+                if (wk->flag & 0x400) {
+                    em->r_no[0] = 3;
+                    em->r_no[1] = 2;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                } else {
+                    em->r_no[0] = 2;
+                    em->r_no[1] = 1;
+                    em->r_no[2] = 0;
+                    em->r_no[3] = 0;
+                }
+                break;
+            }
+        }
+        return;
+    }
+    if ((wk->flag & 0x20) && wk->field_0x640.y < 0.5f) {
+        if (wk->field_0x634 >= 200) {
+            wk->field_0x634 = 0;
+            em->r_no[0] = 2;
+            em->r_no[1] = 4;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        }
+        return;
+    }
+    if (wk->flag & 0x80) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x800) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 5;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if ((wk->flag & 0x10) || (wk->flag & 0x1000)) {
+        em->r_no[0] = 2;
+        em->r_no[1] = 3;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->flag & 0x400) {
+        switch (em->dmg_info.kind) {
+        default:
+            if (!(Rnd() & 3)) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 2;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+            break;
+        case 7:
+        case 8:
+        case 33:
+            if (near) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 2;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+            break;
+        case 13:
+        case 14:
+        case 15:
+        case 18:
+        case 19:
+        case 45:
+            em->r_no[0] = 2;
+            em->r_no[1] = 2;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        return;
+    }
+    if (wk->flag & 8) {
+        return;
+    }
+    switch (em->dmg_info.kind) {
+    case 0:
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 11:
+    case 12:
+    case 16:
+    case 17:
+    case 27:
+    case 29:
+    case 38:
+    case 39:
+    case 43:
+        if (wk->field_0x634 >= 200) {
+            wk->field_0x634 = 0;
+            if (Rnd() & 3) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            } else {
+                em->r_no[0] = 2;
+                em->r_no[1] = 1;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+        }
+        break;
+    case 7:
+    case 8:
+    case 33:
+        if (near || wk->field_0x634 >= 200) {
+            wk->field_0x634 = 0;
+            if (Rnd() & 3) {
+                em->r_no[0] = 2;
+                em->r_no[1] = 1;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            } else {
+                em->r_no[0] = 2;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+        }
+        break;
+    case 14:
+        em->r_no[0] = 2;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 23:
+    case 42:
+        em->r_no[0] = 2;
+        em->r_no[1] = 1;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 45:
+    default:
+        wk->field_0x634 = 0;
+        em->r_no[0] = 2;
+        em->r_no[1] = 1;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    }
+}
 
 void cEm2d::move()
 {
