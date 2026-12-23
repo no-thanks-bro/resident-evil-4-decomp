@@ -93,7 +93,7 @@ None. Small assembly helpers are decided by the main session since 2026-12-23 (b
 | A copy of the compiler with the one alias rule switched off, disclosed in the README | yes, 2026-12-23 |
 | `AddST` / `AppendST` with the register number as a parameter (`"r"(reg)`); the matrix copy `lq` x4, `sq` x4, `addiu 64` (`PutMatrix`, text in `process/parked/ps2trans/`); the pose copy `lq` x3, `sq` x3 and pose clear `sq $0` x3 (texts in `process/parked/motion/MotionMove.cpp`) | yes, 2026-12-23 (part A4) |
 | The second compiler rule (one constant of two widths in a loop) switched off in the build's copy, disclosed in the README (`process/notes/S3_widths.md`) | yes, 2026-12-23, fourth session (part S4) |
-| `PutClt` (`process/parked/ps2otw/PutClt.cpp`); `AddST` / `AppendST` with the register number as the last operand; further small helpers at the main session's judgement | yes, 2026-12-23, fourth session |
+| `PutClt` (`process/parked/ps2otw/PutClt.cpp`); `AddST` / `AppendST` with the register number as the last operand; further small helpers at the main session's judgement: so far `ReadKeys` (`getKeyFF`; `lwr` in front of `lwl`, no C++ form of 126 gives it) | yes, 2026-12-23, fourth session |
 | `SetLength2` and `ScreenPoints` in two forms, exact texts in `process/parked/esp_sub/` | yes, 2026-12-23, fourth session (part H8) |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
