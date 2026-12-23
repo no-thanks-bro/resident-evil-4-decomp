@@ -122,8 +122,8 @@ void cObjSpear::move()
         light_info.flag |= 0x02;
     }
     if (w->em) {
-        field_0x188 = w->em->field_0x188;
-        field_0x18c = w->em->field_0x18c;
+        alpha = w->em->alpha;
+        alpha2 = w->em->alpha2;
         if (w->em->be_flag & 2) {
             be_flag |= 2;
         } else {
@@ -162,9 +162,9 @@ static void Spear_Ground(cObjSpear* obj)
         if (wk->time) {
             wk->time--;
         } else {
-            obj->field_0x188 -= 0.1f;
-            if (obj->field_0x188 <= 0.0f) {
-                obj->field_0x188 = 0.0f;
+            obj->alpha -= 0.1f;
+            if (obj->alpha <= 0.0f) {
+                obj->alpha = 0.0f;
                 obj->r_no[0] = 1;
                 obj->r_no[1] = 2;
                 obj->r_no[2] = 0;

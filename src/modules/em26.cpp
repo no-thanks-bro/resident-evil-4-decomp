@@ -229,23 +229,23 @@ static void Em26_R0_Init(cEm26* em)
 {
     EM26_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 6)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 6)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     }
     em->setStatus(EM_STATUS_B);
-    em->field_0x314 = (s32)Em26_parts_tbl;
+    em->parts_tbl = (s32)Em26_parts_tbl;
     if (Rnd() & 1) {
         wk->flag |= 0x10;
     } else {
@@ -261,7 +261,7 @@ static void Em26_R0_Init(cEm26* em)
     YarareInit(em, 0.0f, -150.0f, -150.0f, 500.0f, 1200.0f, 2, 5);
     YarareAdd(em, &wk->field_0x10, 0.0f, -50.0f, -100.0f, 300.0f, 350.0f, 5, 5);
     YarareAdd(em, &wk->field_0x50, 0.0f, 0.0f, -200.0f, 100.0f, 200.0f, 24, 5);
-    EspDataLoad(DataAdr(em->field_0x480, 7), 0x1E, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 7), 0x1E, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->voice = 0;
     wk->voice_timer = Rnd() % 60 + 30;

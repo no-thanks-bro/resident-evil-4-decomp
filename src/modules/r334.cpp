@@ -337,7 +337,7 @@ void R334Main()
             pWork->em[29].setFlag(1);
             pWork->em[29].setFindPL();
             if (pWork->em[29].isActive()) {
-                pWork->em[29].getPtr()->field_0x4ac |= 0x40;
+                pWork->em[29].getPtr()->em_flag |= 0x40;
             }
         }
         if (pWork->lift_time == 1690) {
@@ -345,7 +345,7 @@ void R334Main()
             pWork->em[36].setFlag(1);
             pWork->em[36].setFindPL();
             if (pWork->em[36].isActive()) {
-                pWork->em[36].getPtr()->field_0x4ac |= 0x40;
+                pWork->em[36].getPtr()->em_flag |= 0x40;
             }
         }
         if (pWork->switch_time) {

@@ -589,7 +589,7 @@ static void emTask5()
     int num = 0;
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* p = EmMgr.fastAt(i);
-        if (p->id == 0x20 && em.getPtr() != p && em2.getPtr() != p && em3.getPtr() != p && p->field_0x11d != 6) {
+        if (p->id == 0x20 && em.getPtr() != p && em2.getPtr() != p && em3.getPtr() != p && p->type != 6) {
             cEmWrap other;
 
             other.setPtr(p, true);

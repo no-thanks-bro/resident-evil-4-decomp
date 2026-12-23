@@ -32,32 +32,32 @@ void Em20Set(cEm* em)
 {
     EM10_WORK* wk = &((cEm10*)em)->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
     case 14:
     case 18:
-        if (em->field_0x11d == 18) {
-            wk->field_0x104 = DataAdr(em->field_0x480, 584);
-            wk->field_0x108 = DataAdr(em->field_0x480, 583);
+        if (em->type == 18) {
+            wk->field_0x104 = DataAdr(em->motion_data, 584);
+            wk->field_0x108 = DataAdr(em->motion_data, 583);
         } else {
-            wk->field_0x104 = DataAdr(em->field_0x480, 560);
-            wk->field_0x108 = DataAdr(em->field_0x480, 559);
-            em->field_0x11d = 14;
+            wk->field_0x104 = DataAdr(em->motion_data, 560);
+            wk->field_0x108 = DataAdr(em->motion_data, 559);
+            em->type = 14;
         }
-        wk->field_0x10c = DataAdr(em->field_0x480, 561);
-        wk->field_0x110 = DataAdr(em->field_0x480, 563);
-        wk->field_0x114 = DataAdr(em->field_0x480, 563);
-        wk->field_0x118 = DataAdr(em->field_0x480, 562);
-        wk->field_0x11c = DataAdr(em->field_0x480, 564);
-        wk->field_0x120 = DataAdr(em->field_0x480, 565);
-        wk->field_0x124 = DataAdr(em->field_0x480, 566);
-        wk->field_0x128 = DataAdr(em->field_0x480, 567);
-        wk->field_0x12c = DataAdr(em->field_0x480, 567);
-        wk->field_0x130 = DataAdr(em->field_0x480, 568);
-        wk->field_0x134 = DataAdr(em->field_0x480, 569);
-        wk->field_0x138 = DataAdr(em->field_0x480, 570);
-        wk->field_0x13c = DataAdr(em->field_0x480, 571);
-        wk->field_0x140 = DataAdr(em->field_0x480, 572);
+        wk->field_0x10c = DataAdr(em->motion_data, 561);
+        wk->field_0x110 = DataAdr(em->motion_data, 563);
+        wk->field_0x114 = DataAdr(em->motion_data, 563);
+        wk->field_0x118 = DataAdr(em->motion_data, 562);
+        wk->field_0x11c = DataAdr(em->motion_data, 564);
+        wk->field_0x120 = DataAdr(em->motion_data, 565);
+        wk->field_0x124 = DataAdr(em->motion_data, 566);
+        wk->field_0x128 = DataAdr(em->motion_data, 567);
+        wk->field_0x12c = DataAdr(em->motion_data, 567);
+        wk->field_0x130 = DataAdr(em->motion_data, 568);
+        wk->field_0x134 = DataAdr(em->motion_data, 569);
+        wk->field_0x138 = DataAdr(em->motion_data, 570);
+        wk->field_0x13c = DataAdr(em->motion_data, 571);
+        wk->field_0x140 = DataAdr(em->motion_data, 572);
         wk->field_0x144 = 0;
         wk->field_0x148 = 0;
         wk->field_0x14c = 0;
@@ -87,27 +87,27 @@ void Em20Set(cEm* em)
         break;
     case 15:
     case 19:
-        if (em->field_0x11d == 15) {
-            wk->field_0x104 = DataAdr(em->field_0x480, 560);
-            wk->field_0x108 = DataAdr(em->field_0x480, 559);
+        if (em->type == 15) {
+            wk->field_0x104 = DataAdr(em->motion_data, 560);
+            wk->field_0x108 = DataAdr(em->motion_data, 559);
         } else {
-            wk->field_0x104 = DataAdr(em->field_0x480, 584);
-            wk->field_0x108 = DataAdr(em->field_0x480, 583);
+            wk->field_0x104 = DataAdr(em->motion_data, 584);
+            wk->field_0x108 = DataAdr(em->motion_data, 583);
         }
-        wk->field_0x10c = DataAdr(em->field_0x480, 585);
-        wk->field_0x110 = DataAdr(em->field_0x480, 563);
-        wk->field_0x114 = DataAdr(em->field_0x480, 563);
-        wk->field_0x118 = DataAdr(em->field_0x480, 586);
-        wk->field_0x11c = DataAdr(em->field_0x480, 564);
-        wk->field_0x120 = DataAdr(em->field_0x480, 565);
-        wk->field_0x124 = DataAdr(em->field_0x480, 566);
-        wk->field_0x128 = DataAdr(em->field_0x480, 567);
-        wk->field_0x12c = DataAdr(em->field_0x480, 567);
-        wk->field_0x130 = DataAdr(em->field_0x480, 568);
-        wk->field_0x134 = DataAdr(em->field_0x480, 569);
-        wk->field_0x138 = DataAdr(em->field_0x480, 570);
-        wk->field_0x13c = DataAdr(em->field_0x480, 571);
-        wk->field_0x140 = DataAdr(em->field_0x480, 572);
+        wk->field_0x10c = DataAdr(em->motion_data, 585);
+        wk->field_0x110 = DataAdr(em->motion_data, 563);
+        wk->field_0x114 = DataAdr(em->motion_data, 563);
+        wk->field_0x118 = DataAdr(em->motion_data, 586);
+        wk->field_0x11c = DataAdr(em->motion_data, 564);
+        wk->field_0x120 = DataAdr(em->motion_data, 565);
+        wk->field_0x124 = DataAdr(em->motion_data, 566);
+        wk->field_0x128 = DataAdr(em->motion_data, 567);
+        wk->field_0x12c = DataAdr(em->motion_data, 567);
+        wk->field_0x130 = DataAdr(em->motion_data, 568);
+        wk->field_0x134 = DataAdr(em->motion_data, 569);
+        wk->field_0x138 = DataAdr(em->motion_data, 570);
+        wk->field_0x13c = DataAdr(em->motion_data, 571);
+        wk->field_0x140 = DataAdr(em->motion_data, 572);
         wk->field_0x144 = 0;
         wk->field_0x148 = 0;
         wk->field_0x14c = 0;
@@ -137,27 +137,27 @@ void Em20Set(cEm* em)
         break;
     case 16:
     case 20:
-        if (em->field_0x11d == 16) {
-            wk->field_0x104 = DataAdr(em->field_0x480, 560);
-            wk->field_0x108 = DataAdr(em->field_0x480, 559);
+        if (em->type == 16) {
+            wk->field_0x104 = DataAdr(em->motion_data, 560);
+            wk->field_0x108 = DataAdr(em->motion_data, 559);
         } else {
-            wk->field_0x104 = DataAdr(em->field_0x480, 584);
-            wk->field_0x108 = DataAdr(em->field_0x480, 583);
+            wk->field_0x104 = DataAdr(em->motion_data, 584);
+            wk->field_0x108 = DataAdr(em->motion_data, 583);
         }
-        wk->field_0x10c = DataAdr(em->field_0x480, 587);
-        wk->field_0x110 = DataAdr(em->field_0x480, 563);
-        wk->field_0x114 = DataAdr(em->field_0x480, 563);
-        wk->field_0x118 = DataAdr(em->field_0x480, 588);
-        wk->field_0x11c = DataAdr(em->field_0x480, 564);
-        wk->field_0x120 = DataAdr(em->field_0x480, 565);
-        wk->field_0x124 = DataAdr(em->field_0x480, 566);
-        wk->field_0x128 = DataAdr(em->field_0x480, 567);
-        wk->field_0x12c = DataAdr(em->field_0x480, 567);
-        wk->field_0x130 = DataAdr(em->field_0x480, 568);
-        wk->field_0x134 = DataAdr(em->field_0x480, 569);
-        wk->field_0x138 = DataAdr(em->field_0x480, 570);
-        wk->field_0x13c = DataAdr(em->field_0x480, 571);
-        wk->field_0x140 = DataAdr(em->field_0x480, 572);
+        wk->field_0x10c = DataAdr(em->motion_data, 587);
+        wk->field_0x110 = DataAdr(em->motion_data, 563);
+        wk->field_0x114 = DataAdr(em->motion_data, 563);
+        wk->field_0x118 = DataAdr(em->motion_data, 588);
+        wk->field_0x11c = DataAdr(em->motion_data, 564);
+        wk->field_0x120 = DataAdr(em->motion_data, 565);
+        wk->field_0x124 = DataAdr(em->motion_data, 566);
+        wk->field_0x128 = DataAdr(em->motion_data, 567);
+        wk->field_0x12c = DataAdr(em->motion_data, 567);
+        wk->field_0x130 = DataAdr(em->motion_data, 568);
+        wk->field_0x134 = DataAdr(em->motion_data, 569);
+        wk->field_0x138 = DataAdr(em->motion_data, 570);
+        wk->field_0x13c = DataAdr(em->motion_data, 571);
+        wk->field_0x140 = DataAdr(em->motion_data, 572);
         wk->field_0x144 = 0;
         wk->field_0x148 = 0;
         wk->field_0x14c = 0;
@@ -187,27 +187,27 @@ void Em20Set(cEm* em)
         break;
     case 17:
     case 21:
-        if (em->field_0x11d == 17) {
-            wk->field_0x104 = DataAdr(em->field_0x480, 560);
-            wk->field_0x108 = DataAdr(em->field_0x480, 559);
+        if (em->type == 17) {
+            wk->field_0x104 = DataAdr(em->motion_data, 560);
+            wk->field_0x108 = DataAdr(em->motion_data, 559);
         } else {
-            wk->field_0x104 = DataAdr(em->field_0x480, 584);
-            wk->field_0x108 = DataAdr(em->field_0x480, 583);
+            wk->field_0x104 = DataAdr(em->motion_data, 584);
+            wk->field_0x108 = DataAdr(em->motion_data, 583);
         }
-        wk->field_0x10c = DataAdr(em->field_0x480, 589);
-        wk->field_0x110 = DataAdr(em->field_0x480, 563);
-        wk->field_0x114 = DataAdr(em->field_0x480, 563);
-        wk->field_0x118 = DataAdr(em->field_0x480, 590);
-        wk->field_0x11c = DataAdr(em->field_0x480, 564);
-        wk->field_0x120 = DataAdr(em->field_0x480, 565);
-        wk->field_0x124 = DataAdr(em->field_0x480, 566);
-        wk->field_0x128 = DataAdr(em->field_0x480, 567);
-        wk->field_0x12c = DataAdr(em->field_0x480, 567);
-        wk->field_0x130 = DataAdr(em->field_0x480, 568);
-        wk->field_0x134 = DataAdr(em->field_0x480, 569);
-        wk->field_0x138 = DataAdr(em->field_0x480, 570);
-        wk->field_0x13c = DataAdr(em->field_0x480, 571);
-        wk->field_0x140 = DataAdr(em->field_0x480, 572);
+        wk->field_0x10c = DataAdr(em->motion_data, 589);
+        wk->field_0x110 = DataAdr(em->motion_data, 563);
+        wk->field_0x114 = DataAdr(em->motion_data, 563);
+        wk->field_0x118 = DataAdr(em->motion_data, 590);
+        wk->field_0x11c = DataAdr(em->motion_data, 564);
+        wk->field_0x120 = DataAdr(em->motion_data, 565);
+        wk->field_0x124 = DataAdr(em->motion_data, 566);
+        wk->field_0x128 = DataAdr(em->motion_data, 567);
+        wk->field_0x12c = DataAdr(em->motion_data, 567);
+        wk->field_0x130 = DataAdr(em->motion_data, 568);
+        wk->field_0x134 = DataAdr(em->motion_data, 569);
+        wk->field_0x138 = DataAdr(em->motion_data, 570);
+        wk->field_0x13c = DataAdr(em->motion_data, 571);
+        wk->field_0x140 = DataAdr(em->motion_data, 572);
         wk->field_0x144 = 0;
         wk->field_0x148 = 0;
         wk->field_0x14c = 0;
@@ -236,8 +236,8 @@ void Em20Set(cEm* em)
         Em10SetSeTbl(em, 2);
         break;
     case 22:
-        wk->field_0x104 = DataAdr(em->field_0x480, 481);
-        wk->field_0x108 = DataAdr(em->field_0x480, 480);
+        wk->field_0x104 = DataAdr(em->motion_data, 481);
+        wk->field_0x108 = DataAdr(em->motion_data, 480);
         wk->field_0x10c = 0;
         wk->field_0x110 = 0;
         wk->field_0x114 = 0;
@@ -277,13 +277,13 @@ void Em20Set(cEm* em)
         wk->field_0x19c = 0;
         wk->field_0x1a0 = 0;
         wk->field_0x1a4 = 0;
-        em->field_0x4ac |= 0x10000000;
+        em->em_flag |= 0x10000000;
         Em10SetSeTbl(em, 1);
         break;
     }
     wk->field_0x3fb = 2;
     Em20WeaponSet(em);
-    EspDataLoad(DataAdr(em->field_0x480, 632), 0xD1, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 632), 0xD1, ESP_DATALOAD_FLG_0);
 }
 
 /* The models of the weapons that it can have. */
@@ -313,20 +313,20 @@ void Em20WeaponSet(cEm* em)
     wk->field_0x1f4 = 0;
     wk->field_0x1f8 = 0;
     wk->field_0x1fc = 0;
-    wk->field_0x200 = DataAdr(em->field_0x480, 620);
-    wk->field_0x204 = DataAdr(em->field_0x480, 621);
-    wk->field_0x208 = DataAdr(em->field_0x480, 630);
-    wk->field_0x20c = DataAdr(em->field_0x480, 631);
-    wk->field_0x210 = DataAdr(em->field_0x480, 260);
-    wk->field_0x214 = DataAdr(em->field_0x480, 261);
-    wk->field_0x218 = DataAdr(em->field_0x480, 618);
-    wk->field_0x21c = DataAdr(em->field_0x480, 619);
-    wk->field_0x220 = DataAdr(em->field_0x480, 624);
-    wk->field_0x224 = DataAdr(em->field_0x480, 625);
-    wk->field_0x228 = DataAdr(em->field_0x480, 626);
-    wk->field_0x22c = DataAdr(em->field_0x480, 627);
-    wk->field_0x230 = DataAdr(em->field_0x480, 628);
-    wk->field_0x234 = DataAdr(em->field_0x480, 629);
+    wk->field_0x200 = DataAdr(em->motion_data, 620);
+    wk->field_0x204 = DataAdr(em->motion_data, 621);
+    wk->field_0x208 = DataAdr(em->motion_data, 630);
+    wk->field_0x20c = DataAdr(em->motion_data, 631);
+    wk->field_0x210 = DataAdr(em->motion_data, 260);
+    wk->field_0x214 = DataAdr(em->motion_data, 261);
+    wk->field_0x218 = DataAdr(em->motion_data, 618);
+    wk->field_0x21c = DataAdr(em->motion_data, 619);
+    wk->field_0x220 = DataAdr(em->motion_data, 624);
+    wk->field_0x224 = DataAdr(em->motion_data, 625);
+    wk->field_0x228 = DataAdr(em->motion_data, 626);
+    wk->field_0x22c = DataAdr(em->motion_data, 627);
+    wk->field_0x230 = DataAdr(em->motion_data, 628);
+    wk->field_0x234 = DataAdr(em->motion_data, 629);
     wk->field_0x238 = 0;
     wk->field_0x23c = 0;
 }

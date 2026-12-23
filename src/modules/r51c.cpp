@@ -130,7 +130,7 @@ static void battleTask()
                     CamCtrl.Comeback(0);
                 } else {
                     if (frame == 120) {
-                        pWork->em[0].getPtr()->field_0x4ac |= 1;
+                        pWork->em[0].getPtr()->em_flag |= 1;
                         SPF_OFF(STOP_FLAG_00);
                         frame++;
                     }
@@ -165,7 +165,7 @@ static void battleTask()
                     CamCtrl.Comeback(0);
                 } else {
                     if (frame == 150) {
-                        pWork->em[1].getPtr()->field_0x4ac |= 1;
+                        pWork->em[1].getPtr()->em_flag |= 1;
                         SceExec(20, (void*)voiceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
                         SceExec(20, (void*)battleSeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
                         SceExec(20, (void*)farSeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
@@ -196,7 +196,7 @@ static void battleTask()
                     SceExit();
                 } else {
                     if (frame == 150) {
-                        pWork->em[2].getPtr()->field_0x4ac |= 1;
+                        pWork->em[2].getPtr()->em_flag |= 1;
                     }
                     if (frame <= 150) {
                         frame++;

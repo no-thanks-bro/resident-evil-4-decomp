@@ -475,7 +475,7 @@ static bool ckButton()
 static void setFindGanade(cEmWrap* em)
 {
     if (em->isAlive() == true && em->isNormalGanade() == true) {
-        em->getPtr()->field_0x4ac |= 1;
+        em->getPtr()->em_flag |= 1;
     }
 }
 
@@ -782,10 +782,10 @@ static void breakRock()
         pWork->em[21].setFindPL();
         pWork->em[22].setFindPL();
         if (pWork->em[21].isActive()) {
-            pWork->em[21].getPtr()->field_0x4ca = 0;
+            pWork->em[21].getPtr()->character = 0;
         }
         if (pWork->em[22].isActive()) {
-            pWork->em[22].getPtr()->field_0x4ca = 0;
+            pWork->em[22].getPtr()->character = 0;
         }
         SceExit();
     }

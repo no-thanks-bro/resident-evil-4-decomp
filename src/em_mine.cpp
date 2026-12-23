@@ -69,9 +69,9 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
         return NULL;
     }
     wk->level = pG->field_0x7ee5;
-    em->field_0x11d = type;
+    em->type = type;
     if (type == cEmMine::TYPE_NORMAL && wk->level >= 3) {
-        em->field_0x11d = cEmMine::TYPE_HOMING;
+        em->type = cEmMine::TYPE_HOMING;
     }
     YarareInit(em, 0.0f, 0.0f, -100.0f, 300.0f, 10.0f, 1, 1);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 150.0f, 150.0f, 150.0f, 300.0f, 1, 0x2000, 10);
@@ -101,7 +101,7 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
     Vec v;
     if (speed) {
         v = *(Vec*)speed;
-        if (em->field_0x11d == cEmMine::TYPE_HOMING) {
+        if (em->type == cEmMine::TYPE_HOMING) {
             PSVECScale(&v, &v, 0.5f);
         }
     } else {
@@ -118,13 +118,13 @@ cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
     RotMatrix(em->mat, em->ang);
     TransMatrix(em->mat, em->pos);
     em->partsWorldCalc();
-    if (em->field_0x11d == cEmMine::TYPE_HOMING) {
+    if (em->type == cEmMine::TYPE_HOMING) {
         cEm* target = pPL->field_0x958->field_0x34->field_0x430;
         if (target) {
             wk->target = target;
             switch (wk->target->id) {
             default:
-                if (IsGanado(wk->target->id) != 1 || wk->target->field_0x11d != 6) {
+                if (IsGanado(wk->target->id) != 1 || wk->target->type != 6) {
                     break;
                 }
             case 0x18:
@@ -210,7 +210,7 @@ static void r1_flyArrow(cEmMine* em)
         if (wk->life_timer) {
             wk->life_timer--;
         } else {
-            if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setLost();
             } else {
                 em->setLost();
@@ -221,7 +221,7 @@ static void r1_flyArrow(cEmMine* em)
     }
     PSVECAdd(&em->pos, &wk->speed, &em->pos);
     if (checkHitEm(em)) {
-        if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type == cEmMine::TYPE_BOMB_ARROW) {
             em->setBomb();
         }
         EffectEspDelete(0, wk->esp_no, em, NULL);
@@ -234,7 +234,7 @@ static void r1_flyArrow(cEmMine* em)
     if (attr) {
         float water;
         if (attr & 0x40) {
-            if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setBomb();
             } else {
                 em->setFall();
@@ -250,7 +250,7 @@ static void r1_flyArrow(cEmMine* em)
             }
             wk->est_id = info->field_0x34;
             wk->est_no = info->field_0x38;
-            if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 wk->wall_effect |= 1;
                 wk->est_id = info->field_0x3c;
                 wk->est_no = info->field_0x40;
@@ -263,7 +263,7 @@ static void r1_flyArrow(cEmMine* em)
                 EffectEspDelete(0, wk->esp_no, em, NULL);
                 EffectEspgenDelete(0, wk->esp_no, em);
                 EffectEfmDelete(0, wk->esp_no, em);
-                if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+                if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                     em->setBomb();
                 } else {
                     em->setLost();
@@ -272,7 +272,7 @@ static void r1_flyArrow(cEmMine* em)
                 wk->se_type = 1;
                 wk->se_no = 0x14;
                 SndCall(1, 0x50, &em->pos, 0, 0, em);
-                if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+                if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                     em->setBomb();
                 } else {
                     em->r_no[0] = 1;
@@ -288,7 +288,7 @@ static void r1_flyArrow(cEmMine* em)
                 EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
                 wk->est_id = info->field_0x34;
                 wk->est_no = info->field_0x38;
-                if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+                if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                     wk->wall_effect |= 1;
                     wk->est_id = info->field_0x3c;
                     wk->est_no = info->field_0x40;
@@ -309,7 +309,7 @@ static void r1_flyArrow(cEmMine* em)
             EffectEspDelete(0, wk->esp_no, em, NULL);
             EffectEspgenDelete(0, wk->esp_no, em);
             EffectEfmDelete(0, wk->esp_no, em);
-            if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setBomb();
             } else {
                 em->setLost();
@@ -319,7 +319,7 @@ static void r1_flyArrow(cEmMine* em)
             wk->est_no = 0x36;
             wk->se_type = 1;
             wk->se_no = 0x14;
-            if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setBomb();
             } else {
                 em->r_no[0] = 1;
@@ -341,7 +341,7 @@ static void r1_flyArrow(cEmMine* em)
                 EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
                 wk->est_id = info->field_0x34;
                 wk->est_no = info->field_0x38;
-                if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+                if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                     wk->wall_effect |= 1;
                     wk->est_id = info->field_0x3c;
                     wk->est_no = info->field_0x40;
@@ -362,7 +362,7 @@ static void r1_flyArrow(cEmMine* em)
             EffectEspDelete(0, wk->esp_no, em, NULL);
             EffectEspgenDelete(0, wk->esp_no, em);
             EffectEfmDelete(0, wk->esp_no, em);
-            if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setBomb();
             } else {
                 em->setLost();
@@ -387,7 +387,7 @@ void setWallEffect(cEmMine* em)
     if (wk->wall_effect & 1) {
         return;
     }
-    if (em->field_0x11d != cEmMine::TYPE_BOMB_ARROW) {
+    if (em->type != cEmMine::TYPE_BOMB_ARROW) {
         return;
     }
     if (wk->hit_wall) {
@@ -465,7 +465,7 @@ static void searchTarget(cEmMine* em, u32 all)
         case 0x3E:
             continue;
         }
-        if (IsGanado(target->id) == 1 && target->field_0x11d == 6) {
+        if (IsGanado(target->id) == 1 && target->type == 6) {
             continue;
         }
         if (all == 0 && SquareDistance(&em->pos, &target->pos) > 225000000.0f) {
@@ -568,7 +568,7 @@ static void r1_stick(cEmMine* em)
 
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
             em->hp = 0;
         } else {
             em->hp = 1;
@@ -579,7 +579,7 @@ static void r1_stick(cEmMine* em)
         em->r_no[2]++;
         break;
     case 1:
-        if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
         } else if (wk->timer) {
             wk->timer--;
             if (wk->timer == 0) {
@@ -600,7 +600,7 @@ static void r1_stick(cEmMine* em)
         if (wk->life_timer) {
             wk->life_timer--;
         } else {
-            if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setFall();
             } else {
                 em->setBomb();
@@ -622,7 +622,7 @@ static void r1_water(cEmMine* em)
 
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
             em->hp = 0;
         } else {
             em->hp = 1;
@@ -661,7 +661,7 @@ static void r1_parent(cEmMine* em)
     }
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
             em->hp = 0;
         } else {
             em->hp = 1;
@@ -672,7 +672,7 @@ static void r1_parent(cEmMine* em)
         em->r_no[2]++;
         break;
     case 1:
-        if (wk->timer && em->field_0x11d != cEmMine::TYPE_ARROW && em->field_0x11d != cEmMine::TYPE_BOMB_ARROW) {
+        if (wk->timer && em->type != cEmMine::TYPE_ARROW && em->type != cEmMine::TYPE_BOMB_ARROW) {
             wk->timer--;
             if (wk->timer == 0) {
                 wk->timer = wk->flash_time;
@@ -695,7 +695,7 @@ static void r1_parent(cEmMine* em)
         if (wk->life_timer) {
             wk->life_timer--;
         } else {
-            if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
                 em->setFall();
             } else {
                 em->setBomb();
@@ -716,7 +716,7 @@ static void r1_parent(cEmMine* em)
     em->partsMatCalc();
     em->partsWorldCalc();
     if (parent && parent->hp <= 0) {
-        if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
             if (wk->life_timer > 30) {
                 wk->life_timer = 30;
             }
@@ -848,7 +848,7 @@ static void r1_bombArrow(cEmMine* em)
             r = 6000.0f;
             break;
         }
-        if (em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type == cEmMine::TYPE_BOMB_ARROW) {
             r = 4000.0f;
         }
         PlWepHitCheck2(NULL, &v, &v, 0x13, 0, r);
@@ -1061,13 +1061,13 @@ static int checkHitEm(cEmMine* em)
     Mtx mat;
     Vec v;
     u32 num;
-    u8 kind = (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) ? 0x1C : 0xE;
+    u8 kind = (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) ? 0x1C : 0xE;
 
     if (GetWepTargetList2(&em->old_pos, &em->pos, &target, 1, &a, &b, num, kind, 0)) {
         cEm* parent = target.em;
         YARARE_INFO* yarare = target.yarare;
         cDmgInfo* dmg_info = &parent->dmg_info;
-        if (em->field_0x11d != cEmMine::TYPE_BOMB_ARROW) {
+        if (em->type != cEmMine::TYPE_BOMB_ARROW) {
             dmg_info->set(0, 2, kind, em->old_pos, yarare->field_0x30, yarare);
         }
         u32 parts_no = 0;
@@ -1134,7 +1134,7 @@ static int checkHitEm(cEmMine* em)
         em->sca.z = 2.0f;
         switch (parent->id) {
         default:
-            if (em->field_0x11d == cEmMine::TYPE_ARROW || em->field_0x11d == cEmMine::TYPE_BOMB_ARROW) {
+            if (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) {
                 SndCall(1, 0x54, &em->pos, 0, 0, em);
             }
             break;

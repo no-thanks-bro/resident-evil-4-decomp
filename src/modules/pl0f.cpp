@@ -226,14 +226,14 @@ void cPl0f::move()
         }
         if (!STA_CK(STATUS_FLAG_2C) && !(wk->flag & 8) && wk->boss) {
             wk->chain->be_flag |= 2;
-            if (wk->boss && (wk->boss->field_0x4ac & 0x100)) {
+            if (wk->boss && (wk->boss->em_flag & 0x100)) {
                 wk->chain->be_flag &= ~2;
             }
         } else {
             wk->chain->be_flag &= ~2;
         }
     }
-    if (wk->boss && (wk->boss->field_0x4ac & 0x40)) {
+    if (wk->boss && (wk->boss->em_flag & 0x40)) {
         wk->shake.x = PI / 16.0f;
         wk->shake.y = 0.0f;
         wk->shake.z = PI / 16.0f;
@@ -309,16 +309,16 @@ static void Pl0f_R0_Init(cPl0f* em)
     u32 i;
     u32 j;
 
-    em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6));
+    em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6));
     em->be_flag &= ~0x10;
-    em->field_0x157 = 0;
+    em->ot_kind = 0;
     em->light_info.init2(0, 1, (Vec*)&light_pos, (Vec*)&light_area, 4);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->setStatus(EM_STATUS_3);
     em->atari_info.flag &= ~0x300;
     em->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     em->setStatus(EM_STATUS_1);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 15, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 15, ESP_DATALOAD_FLG_0);
     wk->point[0].offset.x = 0.0f;
     wk->point[0].offset.y = 0.0f;
     wk->point[0].offset.z = 2500.0f;
@@ -359,7 +359,7 @@ static void Pl0f_R0_Init(cPl0f* em)
     wk->shake_ang.y = 0.0f;
     wk->shake_ang.z = 0.0f;
     wk->engine_se = 0;
-    if (em->field_0x4ac & 0x80000000) {
+    if (em->em_flag & 0x80000000) {
         LightMgr.createBack(cLightMgr::LIT_TYPE_0, 3, 0, 0)->setParent(em);
     }
     wk->core = EspPullCoreKind();
@@ -368,10 +368,10 @@ static void Pl0f_R0_Init(cPl0f* em)
     }
     Pl0fAnchorSet(em);
     Pl0fChainSet(em);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        switch (em->field_0x4bd) {
+        switch (em->set_no) {
         case 0:
         default:
             RNO_SET(em, 1, 0);
@@ -388,14 +388,14 @@ static void Pl0f_R0_Init(cPl0f* em)
         RNO_SET(em, 1, 10);
         break;
     case 3:
-        em->field_0x11d = 2;
+        em->type = 2;
         RNO_SET(em, 1, 0);
         break;
     case 4:
         RNO_SET(em, 1, 12);
         break;
     case 5:
-        em->field_0x11d = 4;
+        em->type = 4;
         RNO_SET(em, 1, 0);
         break;
     }
@@ -455,7 +455,7 @@ static void Pl0f_R1_01(cPl0f* em)
     ((cPlayer*)em)->checkCtrl();
     em->partsMatCalc();
     em->partsWorldCalc();
-    if (wk->boss && (wk->boss->field_0x4ac & 0x10) && SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
+    if (wk->boss && (wk->boss->em_flag & 0x10) && SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
         pPL->setRno(0, 15, 7, 0);
         RNO_SET(em, 1, 7);
     } else if (Pl0fHitCk(em)) {
@@ -511,7 +511,7 @@ static void Pl0f_R1_06(cPl0f* em)
         wk->time = 30;
         em->r_no[2]++;
     case 1:
-        if (wk->boss && (wk->boss->field_0x4ac & 0x10) &&
+        if (wk->boss && (wk->boss->em_flag & 0x10) &&
             SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
             pPL->setRno(0, 15, 7, 0);
             RNO_SET(em, 1, 7);
@@ -522,7 +522,7 @@ static void Pl0f_R1_06(cPl0f* em)
             break;
         }
         if (wk->boss && Pl0fHitCk(em)) {
-            if (wk->speed > 200.0f || (wk->boss->field_0x4ac & 4)) {
+            if (wk->speed > 200.0f || (wk->boss->em_flag & 4)) {
                 pPL->setRno(0, 15, 5, 0);
                 cPlayer* pl = pPL;
                 if (pl->field_0x634) {
@@ -561,7 +561,7 @@ static void Pl0f_R1_03(cPl0f* em)
     Pl0fPointMove(em);
     em->partsMatCalc();
     em->partsWorldCalc();
-    if (wk->boss && (wk->boss->field_0x4ac & 0x10) && SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
+    if (wk->boss && (wk->boss->em_flag & 0x10) && SQ_DIST_XZ(&wk->boss->pos, &em->pos) < 30000.0f * 30000.0f) {
         pPL->setRno(0, 15, 7, 0);
         RNO_SET(em, 1, 7);
     } else if (Pl0fHitCk(em)) {
@@ -1128,7 +1128,7 @@ static void Pl0fEngine(cPl0f* em)
     v.y = 0.0f;
     v.z = 0.0f;
     if (wk->tiller & 1) {
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             v.x = 0.0f;
             v.y = 0.0f;
@@ -1209,7 +1209,7 @@ static void Pl0fTow(cPl0f* em)
         v.y = p->pos.y;
         p->pull = 1;
         p->pull_pos = v;
-        if (boss->field_0x4ac & 8) {
+        if (boss->em_flag & 8) {
             p->len = 500000.0f;
         } else {
             Vec v2;
@@ -1504,7 +1504,7 @@ static void Pl0fRideCk(cPl0f* em)
     if (em->pl_dist > 3000.0f * 3000.0f) {
         return;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         ActBtn.set((ACTION_TYPE)0x23, (SCE_PRIORITY)5, (void*)Pl0fActRide, em, 0, (ActionButton::DISP_FLAG)1,
@@ -1648,7 +1648,7 @@ static int Pl0fHitCk(cPl0f* em)
                 p = &wk->point[j];
                 if (EmYarareContactCk(boss, &p->pos, 800.0f, &hit)) {
                     back = BoatAimCk();
-                    if (boss->field_0x4ac & 4) {
+                    if (boss->em_flag & 4) {
                         back = 1;
                     }
                     Pl0fHitBack(em, &hit, back);
@@ -1716,19 +1716,19 @@ static void Pl0fSatMove(cPl0f* em)
     PL0F_WORK* wk = &em->wk;
     PL0F_POINT* p;
 
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         return;
     }
-    if (em->field_0x11d == 2) {
+    if (em->type == 2) {
         return;
     }
-    if (em->field_0x11d == 3) {
+    if (em->type == 3) {
         return;
     }
-    if (em->field_0x11d == 4) {
+    if (em->type == 4) {
         return;
     }
-    if (em->field_0x11d == 5) {
+    if (em->type == 5) {
         return;
     }
     for (u32 i = 0; i < 2; i++) {
@@ -1775,14 +1775,14 @@ static void PlBoatMove(cPlayer* pl)
         PlSetNeck(2);
         pl->atari_info.flag &= ~0x300;
         pl->dmg_info.time = 30;
-        pl->field_0x480 = pl->field_0x630->field_0x480;
+        pl->motion_data = pl->field_0x630->motion_data;
         pl->motion.state &= ~0x40000000;
         pl->field_0x530.state &= ~0x40000000;
         move_tbl[pl->r_no[2]](pl);
         pl->motion.state &= ~0x40000000;
         pl->field_0x530.state &= ~0x40000000;
         PlBoatArrow(pl);
-        pl->field_0x480 = pl->field_0x484;
+        pl->motion_data = pl->org_motion_data;
     }
 }
 
@@ -1943,7 +1943,7 @@ static void PlBoat_02(cPlayer* pl)
     if (pl->field_0x630) {
         Pl0fCamMove(PL_BOAT(pl), 0);
     }
-    if (boss && (boss->field_0x4ac & 0x20)) {
+    if (boss && (boss->em_flag & 0x20)) {
         pPL->setRno(0, 15, 10, 0);
     } else if (boss == NULL) {
         Pl0fLandCk(boat);
@@ -2037,7 +2037,7 @@ static void PlBoat_03(cPlayer* pl)
             pPL->setRno(0, 15, 2, 0);
             break;
         }
-        if (boss && (boss->field_0x4ac & 0x20)) {
+        if (boss && (boss->em_flag & 0x20)) {
             if (pl->field_0x634) {
                 pl->field_0x634->setLost();
                 pl->field_0x634 = NULL;
@@ -2058,7 +2058,7 @@ static void PlBoat_03(cPlayer* pl)
         PlBoatPosSet(pl);
         MotionMove(pl, NULL);
         PlBoatSight(pl);
-        if ((boss && (boss->field_0x4ac & 0x20)) || !(Key.on & 0x10)) {
+        if ((boss && (boss->em_flag & 0x20)) || !(Key.on & 0x10)) {
             pl->r_no[3]++;
         } else if (Key.trg & 0x80) {
             pPL->setRno(0, 15, 4, 0);
@@ -2171,7 +2171,7 @@ static void PlBoat_0A(cPlayer* pl)
         PlBoatPosSet(pl);
         MotionMove(pl, NULL);
         PlBoatSight(pl);
-        if (boss && !(boss->field_0x4ac & 0x20)) {
+        if (boss && !(boss->em_flag & 0x20)) {
             pl->r_no[3]++;
         } else if (Key.trg & 0x80) {
             pPL->setRno(0, 15, 11, 0);
@@ -2606,7 +2606,7 @@ static void PlBoat_09(cPlayer* pl)
 
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 40), NULL, 0, 5, 0);
         far = 0;
-        if (boss && (boss->field_0x4ac & 0x80)) {
+        if (boss && (boss->em_flag & 0x80)) {
             far = Rnd() & 1;
         }
         if (far) {
@@ -3233,7 +3233,7 @@ static void PlBoatMotionSet(cPlayer* pl, void* mot, void* mot_l, void* mot_r, vo
     }
     MOTION_INFO* info = &pl->field_0x530;
     MotionSetCore(pl, info, mot2, seq2, pl->field_0x621, 4, pl->field_0x620);
-    pl->field_0x310 = info;
+    pl->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
     if (pl->field_0x621) {
         pl->field_0x621--;
@@ -3260,7 +3260,7 @@ static void SubBoatMotionSet(cSubChar* sub, void* mot, void* mot_l, void* mot_r,
     }
     MOTION_INFO* info = &sub->field_0x580;
     MotionSetCore(sub, info, mot2, seq2, sub->field_0x509, 4, sub->field_0x508);
-    sub->field_0x310 = info;
+    sub->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
     if (sub->field_0x509) {
         sub->field_0x509--;
@@ -3297,7 +3297,7 @@ bool testSearchEm2f(cEm* p)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* boss = EmMgr.fastAt(i);
 
-        if (boss->isAlive() && boss->id == 0x2F && boss->hp > 0 && boss->field_0x4bd == 1) {
+        if (boss->isAlive() && boss->id == 0x2F && boss->hp > 0 && boss->set_no == 1) {
             EM2F_WORK* boss_wk = &((cEm2f*)em)->wk;
 
             wk->boss = boss;
@@ -3547,12 +3547,12 @@ static void PlBoatArrow(cPlayer* pl)
         cEm* boss = wk->boss;
         float ang;
 
-        if (boss == NULL || !(boss->field_0x4ac & 0x20)) {
+        if (boss == NULL || !(boss->em_flag & 0x20)) {
             EffectDelete(0x36, pl);
             wk->arrow = 0;
             return;
         }
-        if (!(boss->field_0x4ac & 4) || (ang = Muku(&pl->pos, &boss->pos, pl->ang.y, PI), ABSF(ang) < PI / 8.0f)) {
+        if (!(boss->em_flag & 4) || (ang = Muku(&pl->pos, &boss->pos, pl->ang.y, PI), ABSF(ang) < PI / 8.0f)) {
             EffectDelete(0x36, pl);
             wk->arrow = 0;
             return;
@@ -3577,10 +3577,10 @@ static void PlBoatArrow(cPlayer* pl)
 static void SubBoatRide()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0f* boat = (cPl0f*)sub->field_0x490;
+    cPl0f* boat = (cPl0f*)sub->catch_em;
     PL0F_WORK* wk = &boat->wk;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -3651,16 +3651,16 @@ static void SubBoatRide()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The partner goes ashore. */
 static void SubBoatLand()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0f* boat = (cPl0f*)sub->field_0x490;
+    cPl0f* boat = (cPl0f*)sub->catch_em;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -3684,17 +3684,17 @@ static void SubBoatLand()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The partner sits in the boat that comes to the shore. */
 static void SubBoat_08()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0f* boat = (cPl0f*)sub->field_0x490;
+    cPl0f* boat = (cPl0f*)sub->catch_em;
     PL0F_WORK* wk = &boat->wk;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -3728,17 +3728,17 @@ static void SubBoat_08()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The same in another room. */
 static void SubBoat_0A()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0f* boat = (cPl0f*)sub->field_0x490;
+    cPl0f* boat = (cPl0f*)sub->catch_em;
     PL0F_WORK* wk = &boat->wk;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -3772,17 +3772,17 @@ static void SubBoat_0A()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The same on the other side. */
 static void SubBoat_0C()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0f* boat = (cPl0f*)sub->field_0x490;
+    cPl0f* boat = (cPl0f*)sub->catch_em;
     PL0F_WORK* wk = &boat->wk;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -3816,7 +3816,7 @@ static void SubBoat_0C()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The partner sits behind him, looking back. */

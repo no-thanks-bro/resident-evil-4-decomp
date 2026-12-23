@@ -121,9 +121,9 @@ static void voiceTask()
 static void fallTask()
 {
     RSF_ON(pG->room_no, 0);
-    SmdGetObjPtr(11)->field_0x11d = 0;
+    SmdGetObjPtr(11)->type = 0;
     cEm* em = setEm(0x24, -1, true, true, true);
-    em->field_0x4ac |= 1;
+    em->em_flag |= 1;
     EstSet(em, -1, NULL, NULL, 1, 0x10, 0, 0, em, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 2, 0, 0, NULL, NULL);
     float speed = 0.01f;

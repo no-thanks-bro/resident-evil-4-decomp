@@ -839,7 +839,7 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
                     esp->pos.z += tbl->pos_rand.z * fRandSeed1_1(seed);
                 } else {
                     esp->model = model;
-                    esp->model_no = model->field_0x114;
+                    esp->model_no = model->serial_no;
                     esp->parent = model->getPartsPtr(esp->parts_no);
                     if (ofs) {
                         PSVECAdd(&esp->pos, (Vec*)ofs, &esp->pos);

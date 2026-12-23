@@ -157,39 +157,39 @@ static void Em30_R0_Init(cEm30* em)
     EM30_WORK* wk = &em->wk;
     cModelInfo* info;
 
-    if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
-    wk->field_0x408 = ModInfoMgr.create(DataAdr(em->field_0x480, 6), DataAdr(em->field_0x480, 7));
+    wk->field_0x408 = ModInfoMgr.create(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 7));
     if (wk->field_0x408) {
         em->addModel(wk->field_0x408);
     }
-    wk->field_0x40c = ModInfoMgr.create(DataAdr(em->field_0x480, 8), DataAdr(em->field_0x480, 7));
+    wk->field_0x40c = ModInfoMgr.create(DataAdr(em->motion_data, 8), DataAdr(em->motion_data, 7));
     if (wk->field_0x40c) {
         em->addModel(wk->field_0x40c);
     }
-    info = ModInfoMgr.create(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 5));
+    info = ModInfoMgr.create(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 5));
     if (info) {
         em->addModel(info);
     }
-    if (em->field_0x11d == 0) {
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 10), DataAdr(em->field_0x480, 5));
+    if (em->type == 0) {
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 10), DataAdr(em->motion_data, 5));
     } else {
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 11), DataAdr(em->field_0x480, 5));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 11), DataAdr(em->motion_data, 5));
     }
     if (info) {
         em->addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(em->field_0x480, 12), DataAdr(em->field_0x480, 5));
+    info = ModInfoMgr.create(DataAdr(em->motion_data, 12), DataAdr(em->motion_data, 5));
     if (info) {
         em->addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(em->field_0x480, 13), DataAdr(em->field_0x480, 5));
+    info = ModInfoMgr.create(DataAdr(em->motion_data, 13), DataAdr(em->motion_data, 5));
     if (info) {
         em->addModel(info);
     }
-    em->field_0x398 = &Em10_fs_tbl;
+    em->foot_shadow = &Em10_fs_tbl;
     Em30ClothSet1(em, &wk->cloth0);
     Em30ClothSet2(em, &wk->cloth1);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
@@ -200,10 +200,10 @@ static void Em30_R0_Init(cEm30* em)
     YarareAdd(em, &wk->field_0x50, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 20, 1);
     YarareAdd(em, &wk->field_0x90, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 24, 1);
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
-    EspDataLoad(DataAdr(em->field_0x480, 14), 0x28, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 14), 0x28, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->neck_ang = 0.0f;
-    if (em->field_0x4ac & 0x80000000) {
+    if (em->em_flag & 0x80000000) {
         if (wk->field_0x408) {
             wk->field_0x408->be_flag &= ~8;
         }
@@ -333,9 +333,9 @@ static void Em30_R1_Die_00(cEm30* em)
         if (wk->timer) {
             wk->timer--;
         } else {
-            em->field_0x188 -= 0.02f;
-            if (em->field_0x188 < 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.02f;
+            if (em->alpha < 0.0f) {
+                em->alpha = 0.0f;
                 em->be_flag &= ~2;
             }
         }
@@ -367,11 +367,11 @@ static void Em30RouteCk(cEm30* em)
     wk->target_dist = em->pl_dist;
     wk->target = pPL;
     wk->flag &= ~4;
-    if ((wk->flag & 2) && (!(wk->flag & 1) || em->pl_dist > em->field_0x49c)) {
+    if ((wk->flag & 2) && (!(wk->flag & 1) || em->pl_dist > em->sub_dist)) {
         wk->target_route = wk->sub_route;
         wk->target_ang = wk->sub_ang;
         wk->target_ang_abs = wk->sub_ang_abs;
-        wk->target_dist = em->field_0x49c;
+        wk->target_dist = em->sub_dist;
         wk->target = pSUB;
         wk->flag |= 4;
     }

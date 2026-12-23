@@ -34,7 +34,7 @@ struct OBJ04_WORK {
     u16 life;             /* 0x70: 0 = no end */
     u16 time;             /* 0x72 */
     cModel* model;        /* 0x74 */
-    u32 model_no;         /* 0x78: field_0x114 of the model */
+    u32 model_no;         /* 0x78: serial_no of the model */
     cCoord* parent;       /* 0x7C: a part of the model, or pEffParentWorld */
     u8 parent_time;       /* 0x80: when it leaves the parent; 0xFF = never */
     u8 parts_no;          /* 0x81 */

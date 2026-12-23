@@ -28,43 +28,43 @@ cModel::cModel()
     r_no[2] = 0;
     r_no[3] = 0;
     id = 0;
-    field_0x11d = 0;
+    type = 0;
     parts_num = 0;
-    field_0x120.x = 0.0f;
-    field_0x120.y = 0.0f;
-    field_0x120.z = 0.0f;
+    move_speed.x = 0.0f;
+    move_speed.y = 0.0f;
+    move_speed.z = 0.0f;
     old_pos.x = 0.0f;
     old_pos.y = 0.0f;
     old_pos.z = 0.0f;
-    field_0x140.x = 0.0f;
-    field_0x140.y = 0.0f;
-    field_0x140.z = 0.0f;
-    field_0x150 = NULL;
-    field_0x155 = 0;
-    field_0x156 = 0;
-    field_0x157 = 0;
+    wall_normal.x = 0.0f;
+    wall_normal.y = 0.0f;
+    wall_normal.z = 0.0f;
+    floor_normal = NULL;
+    color_scale = 0;
+    model_type = 0;
+    ot_kind = 0;
     field_0x158 = 0;
     field_0x15c_b[0] = 0;
     field_0x15c_b[1] = 0;
     field_0x15c_b[2] = 0;
     field_0x15c_b[3] = 0;
-    field_0x164 = 0;
-    field_0x170.x = 0.0f;
-    field_0x170.y = 0.0f;
-    field_0x170.z = 0.0f;
+    fix_parts = 0;
+    fix_pos.x = 0.0f;
+    fix_pos.y = 0.0f;
+    fix_pos.z = 0.0f;
     field_0x180_b[0] = 0;
     field_0x180_b[1] = 0;
     field_0x180_b[2] = 0;
     field_0x180_b[3] = 0;
     field_0x184 = 0;
-    field_0x188 = 0.0f;
+    alpha = 0.0f;
     model_info = NULL;
     field_0x194 = 0;
     memset(&motion, 0, sizeof(MOTION_INFO));
     motion.field_0xd8 = 1.0f;
-    field_0x3ac = 0xFFFF;
-    field_0x310 = NULL;
-    field_0x314 = 0;
+    ot_no = 0xFFFF;
+    blend_motion = NULL;
+    parts_tbl = 0;
     field_0x390 = 0;
     field_0x394 = 0;
     field_0x3b4 = 0;
@@ -101,11 +101,11 @@ cModelInfo* cModel::modelInit(u32 bin, u32 tpl)
         releaseModelInfo();
         return NULL;
     }
-    field_0x18c = field_0x188 = 1.0f;
+    alpha2 = alpha = 1.0f;
     be_flag |= 0x6;
-    field_0x155 = 0;
+    color_scale = 0;
     field_0x15c_b[1] = 0;
-    if (field_0x156 == 0) {
+    if (model_type == 0) {
         be_flag |= 0x10;
     }
     field_0x194 = 0;
@@ -480,25 +480,25 @@ void cModel::addModel(cModelInfo* info)
 void cModel::partsFixMemory(u32 no)
 {
     if (parts == NULL) {
-        field_0x164 = 0;
+        fix_parts = 0;
         return;
     }
-    field_0x170 = getPartsPtr(no)->world;
-    field_0x164 = no + 1;
+    fix_pos = getPartsPtr(no)->world;
+    fix_parts = no + 1;
 }
 
 void cModel::partsFixAdjust()
 {
     Vec d;
 
-    if (field_0x164) {
-        cParts* p = getPartsPtr(field_0x164 - 1);
-        d.x = p->world.x - field_0x170.x;
-        d.z = p->world.z - field_0x170.z;
+    if (fix_parts) {
+        cParts* p = getPartsPtr(fix_parts - 1);
+        d.x = p->world.x - fix_pos.x;
+        d.z = p->world.z - fix_pos.z;
         pos.x -= d.x;
         pos.z -= d.z;
         PartsWorldPosCalc(this);
-        field_0x164 = 0;
+        fix_parts = 0;
     }
 }
 
@@ -687,13 +687,13 @@ void cModel::setJointInfo(cModelData* data)
             field_0x318 = NULL;
         }
         if (data->field_0x2c) {
-            field_0x314 = data->field_0x2c + 4;
+            parts_tbl = data->field_0x2c + 4;
         } else {
-            field_0x314 = 0;
+            parts_tbl = 0;
         }
     } else {
         field_0x318 = NULL;
-        field_0x314 = 0;
+        parts_tbl = 0;
     }
 }
 

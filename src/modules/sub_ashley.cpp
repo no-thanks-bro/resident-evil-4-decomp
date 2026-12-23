@@ -10,7 +10,7 @@
 #include "shape.h"
 
 /* A part of the file with her models. */
-#define SubData(no) DataAdr(field_0x4d0->field_0x480, no)
+#define SubData(no) DataAdr(field_0x4d0->motion_data, no)
 
 /* Ashley as the partner */
 class cSubAshley : public cSubChar {
@@ -36,7 +36,7 @@ cSubAshley::cSubAshley()
 {
     hp = pG->sub_life;
     state.setFlag(1);
-    field_0x398 = &pl_fs_tbl;
+    foot_shadow = &pl_fs_tbl;
     EspDataLoad(SubData(20), 4, ESP_DATALOAD_FLG_0);
     pSUB = (cPlayer*)this;
 }
@@ -45,7 +45,7 @@ void cSubAshley::modelSet()
 {
     cModelInfo* info;
 
-    field_0x157 = 7;
+    ot_kind = 7;
     modelInit(SubData(4), SubData(5));
     info = ModInfoMgr.create(SubData(9), SubData(8));
     if (pG->room_no != 0x20A && pG->room_no != 0x20B) {

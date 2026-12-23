@@ -316,10 +316,10 @@ static void Trolley_JumpAct(cObjTrolley* obj)
 /* The player jumps off, hangs on the edge, and climbs up or falls. */
 static void Trolley_PlJump(cPlayer* pl)
 {
-    TROLLEY_WORK* wk = &((cObjTrolley*)pl->field_0x490)->wk;
+    TROLLEY_WORK* wk = &((cObjTrolley*)pl->catch_em)->wk;
     cParts* parts = pl->getPartsPtr(4);
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     SubScreenWait(15);
     pl->dmg_info.set(0, 15);
     switch (pl->r_no[2]) {
@@ -416,15 +416,15 @@ static void Trolley_PlJump(cPlayer* pl)
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* The player falls down with it. */
 static void Trolley_PlCrash(cPlayer* pl)
 {
-    TROLLEY_WORK* wk = &((cObjTrolley*)pl->field_0x490)->wk;
+    TROLLEY_WORK* wk = &((cObjTrolley*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     pl->dmg_info.set(0, 15);
     switch (pl->r_no[2]) {
     case 0:
@@ -442,7 +442,7 @@ static void Trolley_PlCrash(cPlayer* pl)
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 void cObjTrolley::setMotion(u32* data)
@@ -539,7 +539,7 @@ static void Trolley_Carry(cObjTrolley* obj, cEm* em)
         PSMTXMultVec(inv, &em->pos, &pos);
         PSMTXMultVec(parts->mat, &pos, &pos);
         PSVECSubtract(&pos, &em->pos, &move);
-        PSVECAdd(&em->field_0x460, &move, &em->field_0x460);
+        PSVECAdd(&em->catch_pos, &move, &em->catch_pos);
         em->ang.y += Trolley_dir[no];
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         em->setPos(pos);

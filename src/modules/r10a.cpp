@@ -117,8 +117,8 @@ void R10aInit()
 
             list.id = 0x12;
             list.type = 1;
-            list.field_0x03 = 0x1C;
-            list.field_0x04 = 0;
+            list.set_no = 0x1C;
+            list.em_flag = 0;
             list.pos_x = -4451;
             list.pos_y = 1597;
             list.pos_z = 6384;
@@ -126,13 +126,13 @@ void R10aInit()
             list.ang_y = 1001;
             list.ang_z = 0;
             list.hp = 0;
-            list.field_0x1a = 1;
-            list.field_0x0b = 1;
+            list.guard_r = 1;
+            list.character = 1;
             EmSetEvent(&list);
             list.id = 0x12;
             list.type = 0;
-            list.field_0x03 = 0x1C;
-            list.field_0x04 = 0;
+            list.set_no = 0x1C;
+            list.em_flag = 0;
             list.pos_x = -4330;
             list.pos_y = 1597;
             list.pos_z = 6371;
@@ -140,13 +140,13 @@ void R10aInit()
             list.ang_y = -1547;
             list.ang_z = 0;
             list.hp = 0;
-            list.field_0x1a = 1;
-            list.field_0x0b = 1;
+            list.guard_r = 1;
+            list.character = 1;
             EmSetEvent(&list);
             list.id = 0x12;
             list.type = 3;
-            list.field_0x03 = 0x1C;
-            list.field_0x04 = 0;
+            list.set_no = 0x1C;
+            list.em_flag = 0;
             list.pos_x = -4558;
             list.pos_y = 1597;
             list.pos_z = 6409;
@@ -154,8 +154,8 @@ void R10aInit()
             list.ang_y = 1456;
             list.ang_z = 0;
             list.hp = 0;
-            list.field_0x1a = 1;
-            list.field_0x0b = 1;
+            list.guard_r = 1;
+            list.character = 1;
             EmSetEvent(&list);
         }
     }
@@ -172,7 +172,7 @@ void R10aMain()
 {
     setPlWaterOtType();
     if (!RSF_CK(pG->room_no, 2)) {
-        if (pWork->rock && (pWork->rock->field_0x4ac & 1)) {
+        if (pWork->rock && (pWork->rock->em_flag & 1)) {
             RSF_ON(pG->room_no, 2);
         }
     }

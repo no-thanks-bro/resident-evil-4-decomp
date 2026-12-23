@@ -1114,7 +1114,7 @@ static void itemGetTask(SCE_AT_DATA* at)
     SceAtSetEnable(at->id, false);
     itemModelFree(at, 0);
     if (at->item.model) {
-        switch (at->item.model->field_0x156) {
+        switch (at->item.model->model_type) {
         case 0:
             EmMgr.destroy((cEm*)at->item.model);
             at->item.model = NULL;
@@ -1789,7 +1789,7 @@ static int atPlMove(SCE_AT_DATA* at, cModel* model)
     ang.y = at->field_0x70.x;
     ang.z = 0.0f;
     pPL->setAng(ang);
-    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     return 0;
 }
 
@@ -2586,7 +2586,7 @@ static void itemMove()
                 at->item.flag &= ~0x20;
                 SceAtSetEnable(at->id, false);
                 if (at->item.model) {
-                    switch (at->item.model->field_0x156) {
+                    switch (at->item.model->model_type) {
                     case 0:
                         EmMgr.destroy((cEm*)at->item.model);
                         at->item.model = NULL;
@@ -2623,7 +2623,7 @@ void SceAtItemEmItemDelete()
             at->item.flag &= ~0x20;
             SceAtSetEnable(at->id, false);
             if (at->item.model) {
-                switch (at->item.model->field_0x156) {
+                switch (at->item.model->model_type) {
                 case 0:
                     EmMgr.destroy((cEm*)at->item.model);
                     at->item.model = NULL;
@@ -3242,7 +3242,7 @@ int SceAtSetItemModel(SCE_AT_ITEM* at, cObj* obj)
     }
     at->item.model = obj;
     if (at->item.id == 0xAF) {
-        obj->field_0x157 = 1;
+        obj->ot_kind = 1;
     }
     obj->pos.x = at->item.pos.x;
     obj->pos.y = at->item.pos.y;
@@ -3362,8 +3362,8 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
         one = 1;
         list.id = 0x24;
         list.type = 0;
-        list.field_0x03 = 0;
-        list.field_0x04 = one;
+        list.set_no = 0;
+        list.em_flag = one;
         list.pos_x = (s16)(pos.x / 10.0f);
         list.pos_y = (s16)(pos.y / 10.0f);
         list.pos_z = (s16)(pos.z / 10.0f);
@@ -3377,9 +3377,9 @@ int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, c
             list.ang_z = 0;
         }
         one = 1;
-        list.field_0x1a = one;
+        list.guard_r = one;
         list.hp = 1000;
-        list.field_0x0b = 0;
+        list.character = 0;
         EmSetEvent(&list);
         break;
     }

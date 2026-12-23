@@ -83,7 +83,7 @@ static void Pl03_R0_Init(cPl03* em)
 {
     PL03_WORK* wk = &em->wk;
 
-    if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
         return;
     }
     em->hp = 1000;
@@ -172,11 +172,11 @@ static void Pl03RouteCk(cPl03* em)
     wk->target_dist = em->pl_dist;
     wk->target = pPL;
     wk->flag &= ~4;
-    if ((wk->flag & 2) && (!(wk->flag & 1) || em->pl_dist > em->field_0x49c)) {
+    if ((wk->flag & 2) && (!(wk->flag & 1) || em->pl_dist > em->sub_dist)) {
         wk->target_route = wk->sub_route;
         wk->target_ang = wk->sub_ang;
         wk->target_ang_abs = wk->sub_ang_abs;
-        wk->target_dist = em->field_0x49c;
+        wk->target_dist = em->sub_dist;
         wk->target = pSUB;
         wk->flag |= 4;
     }

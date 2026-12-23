@@ -120,12 +120,12 @@ static void Em4eDamageCk(cEm4e* em)
     LifeDownSet(em, damage, 0);
     u32 blood_est[2] = { 0x35, 0x36 };
 
-    EmDmBloodSet2(em, blood_est[em->field_0x11d], 5, 0, 0, 0);
+    EmDmBloodSet2(em, blood_est[em->type], 5, 0, 0, 0);
     if (em->dmg_info.kind == 0xF) {
         RoomSeCall(29, &em->pos, 0, 0, NULL);
     }
     if (em->hp <= 0) {
-        if (!(em->field_0x4ac & 0x10)) {
+        if (!(em->em_flag & 0x10)) {
             EffectEspgenDelete(0, 0, em);
             em->r_no[0] = 3;
             em->r_no[1] = 0;
@@ -133,7 +133,7 @@ static void Em4eDamageCk(cEm4e* em)
             em->r_no[3] = 0;
             EmSetDie(em);
         } else {
-            em->field_0x4ac &= ~1;
+            em->em_flag &= ~1;
             em->r_no[0] = 1;
             em->r_no[1] = 0;
             em->r_no[2] = 0;
@@ -144,7 +144,7 @@ static void Em4eDamageCk(cEm4e* em)
         u32 est[2] = { 0x35, 0x36 };
 
         if (em->hp < wk->max_hp / 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, est[em->field_0x11d], 6, 0, 0, em, NULL);
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, est[em->type], 6, 0, 0, em, NULL);
             wk->max_hp = 0;
         }
     }
@@ -153,21 +153,21 @@ static void Em4eDamageCk(cEm4e* em)
 void cEm4e::move()
 {
     if (r_no[0] == 0) {
-        field_0x4ac = 0;
+        em_flag = 0;
         Em4e_R0_tbl[r_no[0]](this);
         return;
     }
-    if (field_0x11d == 1) {
+    if (type == 1) {
         CannonBomb();
     }
-    if (field_0x4ac & 1) {
+    if (em_flag & 1) {
         Em4eDamageCk(this);
     }
-    if (hp <= 0 && !(field_0x4ac & 0x10)) {
+    if (hp <= 0 && !(em_flag & 0x10)) {
         Em4e_R1_Die_tbl[r_no[1]](this);
         return;
     }
-    if ((field_0x4ac & 0x20) && field_0x11d == 0) {
+    if ((em_flag & 0x20) && type == 0) {
         Em4eSniperMove(this);
         return;
     }
@@ -178,19 +178,19 @@ void cEm4e::move()
 static void Em4e_R0_Init(cEm4e* em)
 {
     EM4E_WORK* wk = &em->wk;
-    u32 mdl[2] = { DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 6) };
-    u32 tex[2] = { DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 7) };
+    u32 mdl[2] = { DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 6) };
+    u32 tex[2] = { DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 7) };
 
-    if (em->modelInit(mdl[em->field_0x11d], tex[em->field_0x11d]) == NULL) {
+    if (em->modelInit(mdl[em->type], tex[em->type]) == NULL) {
         LogErr(0, 0, "em4e() ModelInit failed.");
         em->r_no[0] = 0xFF;
         return;
     }
-    if (em->field_0x4bd == 1) {
+    if (em->set_no == 1) {
         Vec zero = { 0.0f, 0.0f, 0.0f };
 
         em->getPartsPtr(1)->sca = em->getPartsPtr(2)->sca = zero;
-        if (em->field_0x11d == 0) {
+        if (em->type == 0) {
             em->getPartsPtr(8)->sca = zero;
         }
     }
@@ -198,7 +198,7 @@ static void Em4e_R0_Init(cEm4e* em)
     em->atari_info.init(0.0f, 1000.0f, 0.0f, 600.0f, 600.0f, 600.0f, 1000.0f, 0, 0x2000, 10);
     em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
     em->atari_info.offSca();
-    if (em->field_0x11d == 0) {
+    if (em->type == 0) {
         YarareInitCube(em, 0.0f, 0.0f, 0.0f, 1200.0f, 1700.0f, 1300.0f, 5, 1);
         YarareAddCube(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 1200.0f, 2400.0f, 900.0f, 5, 1);
         YarareAddCube(em, &wk->yarare[1], 0.0f, -400.0f, 600.0f, 600.0f, 2600.0f, 600.0f, 6, 1);
@@ -206,8 +206,8 @@ static void Em4e_R0_Init(cEm4e* em)
         YarareInitCube(em, 0.0f, 0.0f, 0.0f, 1100.0f, 1000.0f, 1600.0f, 5, 1);
         YarareAddCube(em, &wk->yarare[0], 0.0f, 0.0f, -200.0f, 800.0f, 2600.0f, 1300.0f, 5, 1);
     }
-    EspDataLoad(DataAdr(em->field_0x480, 10), 0x35, ESP_DATALOAD_FLG_0);
-    EspDataLoad(DataAdr(em->field_0x480, 11), 0x36, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 10), 0x35, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 11), 0x36, ESP_DATALOAD_FLG_0);
     wk->se = 0;
     wk->base_pos = em->pos;
     em->setStatus(EM_STATUS_5);
@@ -218,7 +218,7 @@ static void Em4e_R0_Init(cEm4e* em)
     {
         void* mot[4] = { EmMotion(em, 13), EmMotion(em, 18), EmMotion(em, 12), EmMotion(em, 17) };
 
-        MotionSetCore(em, &em->motion, mot[em->field_0x4bd * 2 + em->field_0x11d], NULL, 0, 5, 0);
+        MotionSetCore(em, &em->motion, mot[em->set_no * 2 + em->type], NULL, 0, 5, 0);
     }
     MotionMove(em, NULL);
     Em4e_R0_Move(em);
@@ -256,14 +256,14 @@ static void Em4e_R1_02(cEm4e* em)
         if (wk->is_voice == 0) {
             u32 se[2] = { 8, 6 };
 
-            if (!(em->field_0x4ac & 1)) {
+            if (!(em->em_flag & 1)) {
                 wk->is_voice_stop = 1;
             }
-            wk->voice = SndCall(6, se[em->field_0x4bd], &em->pos, 0, 0, NULL);
+            wk->voice = SndCall(6, se[em->set_no], &em->pos, 0, 0, NULL);
             wk->is_voice = 1;
         }
     case 1:
-        if (wk->is_voice_stop == 1 && (em->field_0x4ac & 1)) {
+        if (wk->is_voice_stop == 1 && (em->em_flag & 1)) {
             SndStop(wk->voice, 0);
             wk->is_voice_stop = 0;
         }
@@ -290,11 +290,11 @@ static void Em4e_R1_00(cEm4e* em)
     default:
         em->r_no[2] = 0;
     case 0:
-        if (!(em->field_0x4ac & 1)) {
+        if (!(em->em_flag & 1)) {
             break;
         }
         wk->is_voice = 1;
-        MotionSetCore(em, &em->motion, mot[em->field_0x11d], NULL, 0, 5, 0);
+        MotionSetCore(em, &em->motion, mot[em->type], NULL, 0, 5, 0);
         em->r_no[2]++;
         if (wk->is_delay) {
             em->r_no[3] = 0;
@@ -314,7 +314,7 @@ static void Em4e_R1_00(cEm4e* em)
         }
         break;
     case 2:
-        MotionSetCore(em, &em->motion, mot2[em->field_0x11d], NULL, 0, 1, 0);
+        MotionSetCore(em, &em->motion, mot2[em->type], NULL, 0, 1, 0);
         em->r_no[2]++;
     case 3:
         if (MotionMove(em, NULL)) {
@@ -339,14 +339,14 @@ static void Em4e_R1_01(cEm4e* em)
     wk->target = em->getMyTarget();
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == 1 && wk->shell) {
+        if (em->type == 1 && wk->shell) {
             MotionSetCore(em, &em->motion, EmMotion(em, 17), NULL, 0, 5, 0);
             MotionMove(em, NULL);
             return;
         }
         em->r_no[2]++;
         em->r_no[3] = 32;
-        if (em->field_0x11d == 0) {
+        if (em->type == 0) {
             MotionSetCore(em, &em->motion, EmMotion(em, 15), NULL, 0, 5, 0);
             if (wk->is_se == 0) {
                 wk->is_se = 1;
@@ -367,7 +367,7 @@ static void Em4e_R1_01(cEm4e* em)
     case 1:
         Em4eAimMove(em);
         if (em->r_no[3] == 0) {
-            if (em->field_0x11d == 0) {
+            if (em->type == 0) {
                 em->r_no[2]++;
                 em->r_no[3] = wk->shot_time - 32 - (*(u16*)EmMotion(em, 16) & 0x3FFF);
                 wk->shot_count = 0;
@@ -391,7 +391,7 @@ static void Em4e_R1_01(cEm4e* em)
             wk->shot_count++;
         }
         if (em->r_no[3] == 0) {
-            if (em->field_0x11d == 0) {
+            if (em->type == 0) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 16), NULL, 0, 1, 0);
                 em->r_no[2]++;
             }
@@ -406,7 +406,7 @@ static void Em4e_R1_01(cEm4e* em)
             em->r_no[1] = 0;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-            if (em->field_0x11d == 0) {
+            if (em->type == 0) {
                 SndStop(wk->se, 0);
                 wk->is_se = 0;
             }
@@ -442,11 +442,11 @@ static void Em4eAimMove(cEm4e* em)
         dist = SQRTF(d.x * d.x + d.z * d.z);
         ang = -Vu0Atan2f(d.y, dist);
         parts->ang.x = parts->ang.x * 0.9f + ang * 0.1f;
-        if (parts->ang.x > max[em->field_0x11d] * PI / 180.0f) {
-            parts->ang.x = max[em->field_0x11d] * PI / 180.0f;
+        if (parts->ang.x > max[em->type] * PI / 180.0f) {
+            parts->ang.x = max[em->type] * PI / 180.0f;
         }
-        if (parts->ang.x < min[em->field_0x11d] * PI / 180.0f) {
-            parts->ang.x = min[em->field_0x11d] * PI / 180.0f;
+        if (parts->ang.x < min[em->type] * PI / 180.0f) {
+            parts->ang.x = min[em->type] * PI / 180.0f;
         }
         wk->turn_time--;
         return;
@@ -470,11 +470,11 @@ static void Em4eAimMove(cEm4e* em)
     dist = SQRTF(d.x * d.x + d.z * d.z);
     ang = -Vu0Atan2f(d.y, dist);
     parts->ang.x = parts->ang.x * 0.9f + ang * 0.1f;
-    if (parts->ang.x > max[em->field_0x11d] * PI / 180.0f) {
-        parts->ang.x = max[em->field_0x11d] * PI / 180.0f;
+    if (parts->ang.x > max[em->type] * PI / 180.0f) {
+        parts->ang.x = max[em->type] * PI / 180.0f;
     }
-    if (parts->ang.x < min[em->field_0x11d] * PI / 180.0f) {
-        parts->ang.x = min[em->field_0x11d] * PI / 180.0f;
+    if (parts->ang.x < min[em->type] * PI / 180.0f) {
+        parts->ang.x = min[em->type] * PI / 180.0f;
     }
 }
 
@@ -514,7 +514,7 @@ static void Em4e_R1_Die_00(cEm4e* em)
 
     switch (em->r_no[2]) {
     case 0:
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, est[em->field_0x11d], 4, 0, 0, NULL, NULL);
+        EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, est[em->type], 4, 0, 0, NULL, NULL);
         SndStop(wk->se, 0);
         SndCall(6, 19, &em->pos, 0, 0, NULL);
         em->be_flag &= ~2;
@@ -567,7 +567,7 @@ static bool Em4eGatlingShoot(cEm4e* em)
     Vec norm;
     u32 attr;
 
-    if (em->field_0x11d == 0) {
+    if (em->type == 0) {
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x35, 0, 1, 0, NULL, NULL);
     }
     SndCall(6, wk->shot_se, &em->pos, 0, 0, NULL);
@@ -714,7 +714,7 @@ static bool Em4eSniperMove(cEm4e* em)
 
     wk->target = em->getMyTarget();
     Em4eAimMove(em);
-    if (em->field_0x11d == 0) {
+    if (em->type == 0) {
         if (wk->shot_count == 2) {
             Em4eGatlingShoot(em);
             wk->shot_count = 0;
@@ -734,12 +734,12 @@ void cEm4e::SniperModeStart(tagVec* pos)
     if (hp == 0) {
         return;
     }
-    if (!(field_0x4ac & 0x20)) {
-        field_0x4ac |= 0x20;
-        if (field_0x11d == 0) {
+    if (!(em_flag & 0x20)) {
+        em_flag |= 0x20;
+        if (type == 0) {
             MotionSetCore(em, &em->motion, EmMotion(em, 15), NULL, 0, 5, 0);
         }
-        if (field_0x11d == 1) {
+        if (type == 1) {
             MotionSetCore(em, &em->motion, EmMotion(em, 17), NULL, 0, 1, 0);
         }
         if (wk->is_se == 0) {
@@ -757,7 +757,7 @@ void cEm4e::SniperModeEnd()
     if (hp == 0) {
         return;
     }
-    field_0x4ac &= ~0x20;
+    em_flag &= ~0x20;
     SndStop(wk->se, 0);
     r_no[0] = 1;
     r_no[1] = 0;
@@ -782,7 +782,7 @@ void cEm4e::setTurnRound(tagVec* pos)
     len = SQRTF(d.x * d.x + d.z * d.z);
     ang = -Vu0Atan2f(d.y, len);
     parts->ang.x = ang;
-    if (field_0x11d == 0) {
+    if (type == 0) {
         if (parts->ang.x > 16.0f * PI / 180.0f) {
             parts->ang.x = 16.0f * PI / 180.0f;
         }
@@ -851,7 +851,7 @@ void cEm4e::setGatlingSound(int type)
 {
     EM4E_WORK* wk = &this->wk;
 
-    if (field_0x11d == 0) {
+    if (this->type == 0) {
         if (type) {
             wk->shot_se = 13;
         } else {

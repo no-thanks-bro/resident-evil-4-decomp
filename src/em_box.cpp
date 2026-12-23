@@ -52,8 +52,8 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         EmMgr.destroy(em);
         return NULL;
     }
-    em->field_0x11d = type;
-    switch (em->field_0x11d) {
+    em->type = type;
+    switch (em->type) {
     default:
         EtcSetAddAmb(em, (ETC_AMB_KIND)3);
         break;
@@ -70,7 +70,7 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         break;
     }
     wk->eff = 0xFF;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->setTarget(0, 0.0f, 150.0f, 0.0f);
@@ -123,8 +123,8 @@ cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     }
     wk->sat = NULL;
     wk->eat = NULL;
-    em->field_0x11d = type;
-    switch (em->field_0x11d) {
+    em->type = type;
+    switch (em->type) {
     default:
         em->atari_info.init(0.0f, 0.0f, 0.0f, 700.0f, 400.0f, 500.0f, 500.0f, 0, 2, 0);
         em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
@@ -296,7 +296,7 @@ static void checkDamage(cEmBox* em)
             break;
         }
     }
-    if (wk->eff != 0xFF && em->field_0x11d != 4) {
+    if (wk->eff != 0xFF && em->type != 4) {
         EmDmBloodSet2(em, wk->eff, 3, 0, 0, 0);
     }
 }
@@ -309,7 +309,7 @@ static void breakBox(cEmBox* em, u32 type)
     em->hp = 0;
     em->be_flag &= ~2;
     if (wk->eff != 0xFF) {
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             switch (type) {
             case 0:
@@ -364,7 +364,7 @@ static void breakBox(cEmBox* em, u32 type)
     if (wk->break_model && wk->break_tpl) {
         SetEffModel((u32)wk->break_model, (u32)wk->break_tpl, &em->pos, &em->ang);
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
         SndCall(1, 0x1A, &em->pos, 0, 0, em);
         break;
@@ -472,7 +472,7 @@ void cEmBox::setEff(u8 no)
         return;
     }
     if (p->break_model == NULL && p->break_tpl == NULL && p->eff != 0xFF) {
-        switch (field_0x11d) {
+        switch (type) {
         case 4:
             break;
         default:
@@ -557,7 +557,7 @@ static inline void setMes(u32 no)
 
 static void pushButton(cEmBox* em)
 {
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     case 2:

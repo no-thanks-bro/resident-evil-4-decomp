@@ -49,7 +49,7 @@ void cMapMgr::move()
 cMap::cMap()
 {
     be_flag |= 0x1003;
-    field_0x156 = 1;
+    model_type = 1;
     be_flag |= 0x20;
 }
 

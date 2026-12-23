@@ -188,7 +188,7 @@ int cObjMgr::construct(cObj* obj, ID id)
         ObjInitFunc[id](obj);
         break;
     }
-    obj->field_0x114 = serial_no;
+    obj->serial_no = serial_no;
     serial_no++;
     obj->id = id;
     return 1;
@@ -233,5 +233,5 @@ void cObjMgr::destroy(cObj* obj)
 cObj::cObj()
 {
     be_flag |= 0x21;
-    field_0x156 = 1;
+    model_type = 1;
 }

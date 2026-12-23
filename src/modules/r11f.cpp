@@ -134,19 +134,19 @@ static void setFire()
     obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 33), 3, 0, 1, 0);
     obj->be_flag |= 0x1000;
-    obj->field_0x156 = 6;
+    obj->model_type = 6;
     obj = SetObjSmd(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 36), 3, 0, 1, 0);
     obj->be_flag |= 0x1000;
-    obj->field_0x156 = 6;
+    obj->model_type = 6;
     obj = SetObjSmd(DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 39), 3, 0, 1, 0);
     obj->be_flag |= 0x1000;
-    obj->field_0x156 = 6;
+    obj->model_type = 6;
     obj = SetObjSmd(DataAdr(pG->room_data, 40), DataAdr(pG->room_data, 41), zero, zero, 0x10, true);
     obj->motionSet(DataAdr(pG->room_data, 42), 3, 0, 1, 0);
     obj->be_flag |= 0x1000;
-    obj->field_0x156 = 6;
+    obj->model_type = 6;
 }
 
 void R11fMain()

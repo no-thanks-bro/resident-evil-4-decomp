@@ -117,7 +117,7 @@ void R106Main()
 static void rockTask()
 {
     for (;;) {
-        if (pWork->rock && (pWork->rock->field_0x4ac & 1)) {
+        if (pWork->rock && (pWork->rock->em_flag & 1)) {
             RSF_ON(pG->room_no, 2);
         }
         SceSleep(1);
@@ -169,8 +169,8 @@ static void setRock()
 
         list.id = 0x12;
         list.type = 3;
-        list.field_0x03 = 0x1C;
-        list.field_0x04 = 0;
+        list.set_no = 0x1C;
+        list.em_flag = 0;
         list.pos_x = 1933;
         list.pos_y = 403;
         list.pos_z = -483;
@@ -178,13 +178,13 @@ static void setRock()
         list.ang_y = 455;
         list.ang_z = 0;
         list.hp = 0;
-        list.field_0x1a = 1;
-        list.field_0x0b = 1;
+        list.guard_r = 1;
+        list.character = 1;
         EmSetEvent(&list);
         list.id = 0x12;
         list.type = 1;
-        list.field_0x03 = 0x1C;
-        list.field_0x04 = 0;
+        list.set_no = 0x1C;
+        list.em_flag = 0;
         list.pos_x = 2074;
         list.pos_y = 403;
         list.pos_z = -472;
@@ -192,13 +192,13 @@ static void setRock()
         list.ang_y = -2002;
         list.ang_z = 0;
         list.hp = 0;
-        list.field_0x1a = 1;
-        list.field_0x0b = 1;
+        list.guard_r = 1;
+        list.character = 1;
         EmSetEvent(&list);
         list.id = 0x12;
         list.type = 0;
-        list.field_0x03 = 0x1C;
-        list.field_0x04 = 0;
+        list.set_no = 0x1C;
+        list.em_flag = 0;
         list.pos_x = 1772;
         list.pos_y = 410;
         list.pos_z = -450;
@@ -206,8 +206,8 @@ static void setRock()
         list.ang_y = 2457;
         list.ang_z = 0;
         list.hp = 0;
-        list.field_0x1a = 1;
-        list.field_0x0b = 1;
+        list.guard_r = 1;
+        list.character = 1;
         EmSetEvent(&list);
     }
     SceExec(20, (void*)rockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
@@ -446,11 +446,11 @@ static void setAnimal()
     list.pos_z = -2608;
     list.ang_y = -7918;
     list.type = 0;
-    list.field_0x03 = 1;
-    list.field_0x04 = 0;
-    list.field_0x0b = 0;
+    list.set_no = 1;
+    list.em_flag = 0;
+    list.character = 0;
     list.hp = 10;
-    list.field_0x1a = 11;
+    list.guard_r = 11;
     EmSetEvent(&list);
     list.id = 0x29;
     list.pos_x = 7723;
@@ -458,11 +458,11 @@ static void setAnimal()
     list.pos_z = -2608;
     list.ang_y = -7918;
     list.type = 0;
-    list.field_0x03 = 1;
-    list.field_0x04 = 0;
-    list.field_0x0b = 0;
+    list.set_no = 1;
+    list.em_flag = 0;
+    list.character = 0;
     list.hp = 10;
-    list.field_0x1a = 10;
+    list.guard_r = 10;
     EmSetEvent(&list);
     list.id = 0x29;
     list.pos_x = 7902;
@@ -470,11 +470,11 @@ static void setAnimal()
     list.pos_z = -2611;
     list.ang_y = -7918;
     list.type = 0;
-    list.field_0x03 = 1;
-    list.field_0x04 = 0;
-    list.field_0x0b = 0;
+    list.set_no = 1;
+    list.em_flag = 0;
+    list.character = 0;
     list.hp = 10;
-    list.field_0x1a = 11;
+    list.guard_r = 11;
     EmSetEvent(&list);
     list.id = 0x2E;
     list.pos_x = 11412;
@@ -482,11 +482,11 @@ static void setAnimal()
     list.pos_z = -3360;
     list.ang_y = -3549;
     list.type = 1;
-    list.field_0x03 = 0;
-    list.field_0x04 = 0;
-    list.field_0x0b = 0;
+    list.set_no = 0;
+    list.em_flag = 0;
+    list.character = 0;
     list.hp = 1000;
-    list.field_0x1a = 0;
+    list.guard_r = 0;
     EmSetEvent(&list);
     list.id = 0x2E;
     list.pos_x = 11111;
@@ -494,11 +494,11 @@ static void setAnimal()
     list.pos_z = -3526;
     list.ang_y = 15291;
     list.type = 0;
-    list.field_0x03 = 1;
-    list.field_0x04 = 0;
-    list.field_0x0b = 0;
+    list.set_no = 1;
+    list.em_flag = 0;
+    list.character = 0;
     list.hp = 1000;
-    list.field_0x1a = 0;
+    list.guard_r = 0;
     EmSetEvent(&list);
     list.id = 0x2E;
     list.pos_x = 10919;
@@ -506,10 +506,10 @@ static void setAnimal()
     list.pos_z = -3286;
     list.ang_y = -9648;
     list.type = 1;
-    list.field_0x03 = 1;
-    list.field_0x04 = 0;
-    list.field_0x0b = 0;
+    list.set_no = 1;
+    list.em_flag = 0;
+    list.character = 0;
     list.hp = 1000;
-    list.field_0x1a = 0;
+    list.guard_r = 0;
     EmSetEvent(&list);
 }

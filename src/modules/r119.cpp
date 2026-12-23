@@ -300,12 +300,12 @@ static void bossTask()
             if (time >= 900) {
                 /* not while something flies or lies there that can explode */
                 for (cObj* p = ObjMgr.getActiveWork(); p; p = ObjMgr.getNext(p)) {
-                    if (p->id == 0x1A || p->id == 0x29 || p->id == 0x2A || (p->id == 0x22 && p->field_0x11d == 1)) {
+                    if (p->id == 0x1A || p->id == 0x29 || p->id == 0x2A || (p->id == 0x22 && p->type == 1)) {
                         time = 600;
                     }
                 }
             }
-            if (time > 900 && pl->checkEvent() == 1 && !(pWork->boss->field_0x4ac & 0x10) && !((cEm2b*)pWork->boss)->ckSit()) {
+            if (time > 900 && pl->checkEvent() == 1 && !(pWork->boss->em_flag & 0x10) && !((cEm2b*)pWork->boss)->ckSit()) {
                 RMF_ON(6);
                 SceExec(20, (void*)helperTask, NULL, 0, (SCE_PRIORITY)2, NULL);
             }

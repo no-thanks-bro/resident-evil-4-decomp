@@ -93,8 +93,8 @@ void cObj12::move()
     partsWorldCalc();
     chainMove();
     if (w->oya) {
-        field_0x188 = w->oya->field_0x188;
-        field_0x18c = w->oya->field_0x18c;
+        alpha = w->oya->alpha;
+        alpha2 = w->oya->alpha2;
         if (w->oya->be_flag & 2) {
             be_flag |= 2;
         } else {
@@ -109,9 +109,9 @@ void cObj12::move()
         if (w->time) {
             w->time--;
         } else {
-            field_0x188 -= 0.1f;
-            if (field_0x188 < 0.0f) {
-                field_0x188 = 0.0f;
+            alpha -= 0.1f;
+            if (alpha < 0.0f) {
+                alpha = 0.0f;
                 be_flag &= ~2;
                 ObjMgr.destroy(this);
             }

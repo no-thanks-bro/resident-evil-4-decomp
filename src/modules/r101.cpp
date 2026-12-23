@@ -122,7 +122,7 @@ void R101Init()
     if (getRoomEtcRack(0xF, &rack, 1)) {
         rack->setRange(2000.0f, 2000.0f, 0.0f, 2600.0f);
         if (!RSF_CK(pG->room_no, 7)) {
-            rack->field_0x4ac |= 0x80000000;
+            rack->em_flag |= 0x80000000;
         }
     }
     if (getRoomEtcRack(0x11, &rack, 1)) {
@@ -396,7 +396,7 @@ static void bellTask()
     if (!RSF_CK(pG->room_no, 8)) {
         SceAtSetEnable(8, false);
         if (getRoomEtcRack(0xF, &rack, 1)) {
-            rack->field_0x4ac &= ~0x80000000;
+            rack->em_flag &= ~0x80000000;
         }
     }
     SceSleep(60);
@@ -533,7 +533,7 @@ static void houseTask()
         rack->pos.x = 7201.0f;
         rack->pos.z = -7280.0f;
         setPosAng(rack, rack->pos, rack->ang);
-        rack->field_0x4ac &= ~0x80000000;
+        rack->em_flag &= ~0x80000000;
     }
     SceDestroyEm(0x10, 0x20);
     SceSleep(2);
@@ -577,7 +577,7 @@ static void houseTask()
     }
     SndRoomStrStart(1, 3, true);
     pPL->cCoord::matUpdate();
-    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     CamCtrl.roomInit();
     SceEventEnd(0);
     SceExit();
@@ -810,7 +810,7 @@ static void rackTask()
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* em = EmMgr.fastAt(i);
         if (em->id == 0x28 && em->isAlive() == true) {
-            em->field_0x4ac &= ~0x80000000;
+            em->em_flag &= ~0x80000000;
         }
     }
     SceExit();
@@ -849,7 +849,7 @@ static void binocularTask()
     SPF_OFF(STOP_FLAG_03);
     SPF_OFF(STOP_FLAG_17);
     pPL->cCoord::matUpdate();
-    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     CamCtrl.roomInit();
     SceExit();
 }

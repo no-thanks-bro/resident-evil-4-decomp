@@ -49,8 +49,8 @@ cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     }
     EtcSetAddAmb(em, (ETC_AMB_KIND)8);
     wk->eff = 0xFF;
-    em->field_0x11d = type;
-    switch (em->field_0x11d) {
+    em->type = type;
+    switch (em->type) {
     case 0:
     default:
         wk->w = 700.0f;
@@ -104,7 +104,7 @@ cEmRack* SetRack(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     initYarare(em);
     wk->flag = 0;
     wk->glass = 0.0f;
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         wk->glass = 1.0f;
     }
     wk->no = no;
@@ -126,8 +126,8 @@ static void checkDamage(cEmRack* em)
     EM_RACK_WORK* wk = &em->wk;
     Vec pos;
 
-    if (em->hp > 0 && (s32)em->field_0x4ac >= 0) {
-        switch (em->field_0x11d) {
+    if (em->hp > 0 && (s32)em->em_flag >= 0) {
+        switch (em->type) {
         case 0:
         case 1:
             switch (DmgMgr.hitCheck(&em->pos, &pos)) {
@@ -151,7 +151,7 @@ static void checkDamage(cEmRack* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if ((s32)em->field_0x4ac < 0) {
+    if ((s32)em->em_flag < 0) {
         return;
     }
     if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
@@ -163,7 +163,7 @@ static void checkDamage(cEmRack* em)
     if (em->dmg_info.kind == 0x10) {
         em->dmg_info.time = 0x11;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 2:
     case 3:
     case 5:
@@ -272,7 +272,7 @@ static void r1_stand(cEmRack* em)
     EM_RACK_WORK* wk = &em->wk;
 
     if (MotionCheckCrossFrame(&em->motion, 2.0f) && wk->eff != 0xFF) {
-        if (em->field_0x11d == 1) {
+        if (em->type == 1) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 7, 0, 0, em, NULL);
         } else {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 5, 0, 0, em, NULL);
@@ -346,7 +346,7 @@ static void r1_broken(cEmRack* em)
         if (flg) {
             *flg |= 1;
         }
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             if (wk->eff != 0xFF) {
                 switch (em->r_no[3]) {
@@ -427,7 +427,7 @@ static void r1_shock(cEmRack* em)
         em->r_no[2]++;
     case 1:
         cParts* parts;
-        if (em->field_0x11d == 0) {
+        if (em->type == 0) {
             parts = em->getPartsPtr(1);
         } else {
             parts = em->getPartsPtr(0);
@@ -479,14 +479,14 @@ static void setAt(cEmRack* em)
     v[3].x = -w;
     v[3].y = 0.0f;
     v[3].z = d;
-    float h = em->field_0x11d == 1 ? 1000.0f : wk->h;
+    float h = em->type == 1 ? 1000.0f : wk->h;
     if (wk->eat[0] == NULL) {
         wk->eat[0] = EatMgr.create(&em->pos, &em->ang, v, h, 0x400000, 0);
     } else {
         wk->eat[0]->flag |= 4;
         wk->eat[0]->setCoord(em->pos, em->ang);
     }
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         v[0].y = 1000.0f;
         v[1].y = 1000.0f;
         v[2].y = 1000.0f;
@@ -532,7 +532,7 @@ static void initYarare(cEmRack* em)
 {
     EM_RACK_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         YarareInitCube(em, 0.0f, 0.0f, 0.0f, wk->w, wk->h, wk->d, 0, 1);
@@ -557,7 +557,7 @@ static void initYarare(cEmRack* em)
 
 void cEmRack::setBreak(tagVec*)
 {
-    if (field_0x11d == 4) {
+    if (type == 4) {
         setRno(1, 2, 0, 5);
     } else {
         setRno(1, 2, 0, 0);
@@ -580,7 +580,7 @@ void cEmRack::setDown(tagVec* from)
         r_no[3] = 0;
     }
 
-    if (r_no[3] == 0 && field_0x11d == 1) {
+    if (r_no[3] == 0 && type == 1) {
         setRno(1, 1, 0);
     } else {
         setRno(1, 2, 0, 0);

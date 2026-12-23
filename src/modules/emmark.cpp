@@ -59,30 +59,30 @@ void cEmMark::init(u8 type, float x, float y, float z, int* list)
     pos.x = x;
     pos.y = y;
     pos.z = z;
-    field_0x11d = type;
+    this->type = type;
     em = this;
-    switch (field_0x11d) {
+    switch (this->type) {
     case 0:
     default:
-        model = DataAdr(em->field_0x480, 5);
-        tex = DataAdr(em->field_0x480, 6);
+        model = DataAdr(em->motion_data, 5);
+        tex = DataAdr(em->motion_data, 6);
         break;
     case 1:
-        model = DataAdr(em->field_0x480, 9);
-        tex = DataAdr(em->field_0x480, 10);
+        model = DataAdr(em->motion_data, 9);
+        tex = DataAdr(em->motion_data, 10);
         break;
     case 3:
-        model = DataAdr(em->field_0x480, 21);
-        tex = DataAdr(em->field_0x480, 22);
+        model = DataAdr(em->motion_data, 21);
+        tex = DataAdr(em->motion_data, 22);
         break;
     case 2:
     case 4:
-        model = DataAdr(em->field_0x480, 13);
-        tex = DataAdr(em->field_0x480, 14);
+        model = DataAdr(em->motion_data, 13);
+        tex = DataAdr(em->motion_data, 14);
         break;
     case 5:
-        model = DataAdr(em->field_0x480, 15);
-        tex = DataAdr(em->field_0x480, 16);
+        model = DataAdr(em->motion_data, 15);
+        tex = DataAdr(em->motion_data, 16);
         break;
     case 10:
         model = (u32)SmdGetObjPtr(5)->model_info->model_data;
@@ -110,12 +110,12 @@ void cEmMark::init(u8 type, float x, float y, float z, int* list)
         break;
     }
     modelInit(model, tex);
-    if (field_0x11d < 6) {
-        field_0x156 = 0;
+    if (this->type < 6) {
+        model_type = 0;
     } else {
-        field_0x156 = 2;
+        model_type = 2;
     }
-    if (field_0x11d < 10) {
+    if (this->type < 10) {
         width = 10000.0f;
         light = 2;
     } else {
@@ -126,7 +126,7 @@ void cEmMark::init(u8 type, float x, float y, float z, int* list)
     size.y = width;
     size.z = 0.0f;
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &size, light);
-    switch (field_0x11d) {
+    switch (this->type) {
     case 0:
     case 1:
     case 2:
@@ -140,8 +140,8 @@ void cEmMark::init(u8 type, float x, float y, float z, int* list)
         hp = 1000;
         break;
     }
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x33, ESP_DATALOAD_FLG_0);
-    switch (field_0x11d) {
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x33, ESP_DATALOAD_FLG_0);
+    switch (this->type) {
     case 0:
     case 1:
     case 2:
@@ -151,7 +151,7 @@ void cEmMark::init(u8 type, float x, float y, float z, int* list)
         YarareAddCube(this, &parts_yarare[0], 0.0f, 1400.0f, 0.0f, 370.0f, 400.0f, 150.0f, 1, 1);
         YarareAddCube(this, &parts_yarare[1], 0.0f, 1000.0f, 0.0f, 350.0f, 500.0f, 150.0f, 1, 1);
         YarareAddCube(this, &parts_yarare[2], 0.0f, 400.0f, 0.0f, 300.0f, 600.0f, 150.0f, 1, 1);
-        if (field_0x11d == 5) {
+        if (this->type == 5) {
             YarareAddCube(this, &parts_yarare[3], -650.0f, 1200.0f, 0.0f, 200.0f, 1100.0f, 50.0f, 1, 1);
         }
         break;
@@ -186,7 +186,7 @@ void cEmMark::init(u8 type, float x, float y, float z, int* list)
         YarareAddCube(this, &parts_yarare[1], 2300.0f, 3600.0f, -26800.0f, 2300.0f, 1800.0f, 150.0f, 1, 0x41);
         break;
     }
-    if (field_0x11d == 5) {
+    if (this->type == 5) {
         EstSet(this, -1, NULL, NULL, 0x33, 7, 0, 0, this, NULL);
     }
     instruction = list;
@@ -227,7 +227,7 @@ static int EmMarkCount(cEmMark* self, int time)
         if (em->hp <= 0) {
             continue;
         }
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 2:
         case 3:
             break;
@@ -243,7 +243,7 @@ static int EmMarkCount(cEmMark* self, int time)
 
 void cEmMark::downCheck()
 {
-    if (field_0x11d == 2) {
+    if (type == 2) {
         if (EmMarkCount(this, time)) {
             down_wait = 10;
         } else if (down_wait > 0) {
@@ -258,7 +258,7 @@ static void EmMarkStandUp(cEmMark* em)
 {
     switch (em->r_no[1]) {
     case 0:
-        if (em->field_0x11d < 10) {
+        if (em->type < 10) {
             SndCall(6, 0, &em->pos, 0, 0, NULL);
         }
         em->ang.x = RAD(90.0f);
@@ -370,30 +370,30 @@ void cEmMark::damageCheck()
     if (hp > 0 && dmg_info.flag) {
         int part;
 
-        if (field_0x11d >= 10) {
+        if (type >= 10) {
             setEffWall();
             dmg_info.clear();
-            R22cHitMark(field_0x11d, 0, dmg_info.yarare->field_0x10, true, time);
+            R22cHitMark(type, 0, dmg_info.yarare->field_0x10, true, time);
             return;
         }
         hp--;
         if (dmg_info.kind == 0x12 || dmg_info.kind == 0x13) {
             part = 5;
-        } else if (field_0x11d == 5 && dmg_info.yarare == &parts_yarare[3]) {
+        } else if (type == 5 && dmg_info.yarare == &parts_yarare[3]) {
             part = 2;
         } else {
             part = dmg_info.yarare == &yarare;
         }
         if (hp <= 0) {
             setEff(true, part);
-            R22cHitMark(field_0x11d, part != 0, dmg_info.yarare->field_0x10, true, time);
+            R22cHitMark(type, part != 0, dmg_info.yarare->field_0x10, true, time);
             r_no[0] = 1;
             r_no[1] = 0;
             r_no[2] = 0;
             r_no[3] = 0;
         } else {
             setEff(false, part);
-            R22cHitMark(field_0x11d, part ? 3 : 2, dmg_info.yarare->field_0x10, false, time);
+            R22cHitMark(type, part ? 3 : 2, dmg_info.yarare->field_0x10, false, time);
             ang.x -= PI / 7.0f;
             dmg_info.clear();
         }
@@ -405,13 +405,13 @@ int cEmMark::setEff(bool down, int part)
     Vec snd_pos = pos;
     cEmMark* em;
 
-    if (field_0x11d != 3) {
+    if (type != 3) {
         snd_pos.y += 1000.0f;
     } else {
         snd_pos.y -= 500.0f;
     }
     em = this;
-    if (field_0x11d == 3) {
+    if (type == 3) {
         u8 eff = dmg_info.kind != 7 && dmg_info.kind != 0x13 ? 8 : 9;
 
         EstSet(this, -1, &pos, NULL, 0x33, eff, 0, 0, this, NULL);
@@ -419,21 +419,21 @@ int cEmMark::setEff(bool down, int part)
         be_flag &= ~2;
         return 1;
     }
-    if (field_0x11d == 2 || field_0x11d == 4) {
+    if (type == 2 || type == 4) {
         u8 eff = dmg_info.kind == 7;
 
         EstSet(this, -1, &dmg_info.yarare->field_0x10, NULL, 0x33, eff, 0, 0, this, NULL);
         SndCall(6, 1, &snd_pos, 0, 0, NULL);
     } else if (part == 2) {
-        modelInit(DataAdr(em->field_0x480, 19), DataAdr(em->field_0x480, 20));
+        modelInit(DataAdr(em->motion_data, 19), DataAdr(em->motion_data, 20));
         EstSet(this, -1, &pos, NULL, 0x33, 6, 0, 0, this, NULL);
         SndCall(6, 1, &snd_pos, 0, 0, NULL);
         PlWepHitCheck2(NULL, &pos, &pos, 0x13, 0, 6000.0f);
-    } else if (part && field_0x11d != 2) {
+    } else if (part && type != 2) {
         headBomb();
     } else if (dmg_info.kind == 0x13) {
         headBomb();
-        if (field_0x11d != 3) {
+        if (type != 3) {
             PSVECAdd(&pos, &(Vec){ 0.0f, 1500.0f, 0.0f }, &dmg_info.yarare->field_0x10);
         } else {
             PSVECAdd(&pos, &(Vec){ 0.0f, -500.0f, 0.0f }, &dmg_info.yarare->field_0x10);
@@ -450,7 +450,7 @@ int cEmMark::setEff(bool down, int part)
 int cEmMark::setEffWall()
 {
     setEffWallNormal();
-    switch (field_0x11d) {
+    switch (type) {
     case 12:
         if (dmg_info.yarare == &parts_yarare[0]) {
             R22cHitEffect(R22C_EFF_TYPE_0);
@@ -517,64 +517,64 @@ void cEmMark::headBomb()
     case 17:
     case 18:
     default:
-        switch (field_0x11d) {
+        switch (type) {
         case 0:
         default:
-            model = DataAdr(em->field_0x480, 7);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 7);
+            tex = DataAdr(em->motion_data, 8);
             eff = 2;
             break;
         case 1:
-            model = DataAdr(em->field_0x480, 11);
-            tex = DataAdr(em->field_0x480, 12);
+            model = DataAdr(em->motion_data, 11);
+            tex = DataAdr(em->motion_data, 12);
             eff = 3;
             break;
         case 2:
         case 3:
-            model = DataAdr(em->field_0x480, 7);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 7);
+            tex = DataAdr(em->motion_data, 8);
             eff = 8;
             break;
         case 4:
-            model = DataAdr(em->field_0x480, 7);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 7);
+            tex = DataAdr(em->motion_data, 8);
             eff = 3;
             break;
         case 5:
-            model = DataAdr(em->field_0x480, 17);
-            tex = DataAdr(em->field_0x480, 18);
+            model = DataAdr(em->motion_data, 17);
+            tex = DataAdr(em->motion_data, 18);
             eff = 2;
             break;
         }
         break;
     case 7:
     case 0x13:
-        switch (field_0x11d) {
+        switch (type) {
         case 0:
         default:
-            model = DataAdr(em->field_0x480, 7);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 7);
+            tex = DataAdr(em->motion_data, 8);
             eff = 4;
             break;
         case 1:
-            model = DataAdr(em->field_0x480, 11);
-            tex = DataAdr(em->field_0x480, 12);
+            model = DataAdr(em->motion_data, 11);
+            tex = DataAdr(em->motion_data, 12);
             eff = 5;
             break;
         case 2:
         case 3:
-            model = DataAdr(em->field_0x480, 7);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 7);
+            tex = DataAdr(em->motion_data, 8);
             eff = 9;
             break;
         case 4:
-            model = DataAdr(em->field_0x480, 7);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 7);
+            tex = DataAdr(em->motion_data, 8);
             eff = 5;
             break;
         case 5:
-            model = DataAdr(em->field_0x480, 17);
-            tex = DataAdr(em->field_0x480, 18);
+            model = DataAdr(em->motion_data, 17);
+            tex = DataAdr(em->motion_data, 18);
             eff = 4;
             break;
         }

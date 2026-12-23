@@ -77,12 +77,12 @@ void cObjWep::move()
         be_flag |= 2;
     }
     if (field_0x410) {
-        field_0x188 = field_0x410->field_0x188;
-        field_0x18c = field_0x410->field_0x18c;
+        alpha = field_0x410->alpha;
+        alpha2 = field_0x410->alpha2;
     }
-    field_0x157 = 4;
+    ot_kind = 4;
     if (pG->room_no == 0x513 || pG->room_no == 0x321 || pG->room_no == 0x519) {
-        field_0x155 = pPL->field_0x155;
+        color_scale = pPL->color_scale;
     }
     if (motion.data) {
         MotionMove(this, NULL);

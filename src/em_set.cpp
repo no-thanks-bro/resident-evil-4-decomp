@@ -17,11 +17,11 @@ inline cEm* CreateEm(u32 id)
 
 inline void SetEmData(cEm* em, EM_LIST* list)
 {
-    em->field_0x11d = list->type;
-    em->field_0x4bd = list->field_0x03;
-    em->field_0x4ac = list->field_0x04;
-    em->field_0x4ca = list->field_0x0b;
-    em->field_0x4a4 = list->field_0x1a * 1000.0f;
+    em->type = list->type;
+    em->set_no = list->set_no;
+    em->em_flag = list->em_flag;
+    em->character = list->character;
+    em->guard_r = list->guard_r * 1000.0f;
     em->max_hp = em->hp = list->hp;
     em->ang.x = list->ang_x * (PI / 16384.0f);
     em->ang.y = list->ang_y * (PI / 16384.0f);
@@ -50,7 +50,7 @@ inline void SetPlDist(cEm* em)
     float z = pl->pos.z - em->pos.z;
 
     em->pl_dist = x * x + z * z;
-    em->field_0x49c = 1.0e16f;
+    em->sub_dist = 1.0e16f;
 }
 
 /* Is no enemy of this line in the room? */

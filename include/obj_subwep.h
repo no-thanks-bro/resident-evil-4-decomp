@@ -7,7 +7,7 @@
 
 struct tagVec;
 
-/* Something that is thrown: the grenades and the eggs. Its kind is in field_0x11d: 0 grenade, 1 fire, 2 light, 3 to 5 the
+/* Something that is thrown: the grenades and the eggs. Its kind is in type: 0 grenade, 1 fire, 2 light, 3 to 5 the
    eggs. */
 class cSubWep : public cObj {
 public:

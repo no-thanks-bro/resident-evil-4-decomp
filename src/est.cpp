@@ -64,7 +64,7 @@ void EstSet(cModel* model, u32 parts, tagVec* pos, tagVec* ang, cEspSeqHead* hea
     wk->head = head;
     wk->model = model;
     if (model) {
-        wk->model_no = model->field_0x114;
+        wk->model_no = model->serial_no;
     } else {
         wk->model_no = 0;
     }
@@ -242,7 +242,7 @@ void EspDelete(u16 flag, u8 kind, void* owner, cModel* model)
         if (owner && esp->core.owner != owner) {
             continue;
         }
-        if (model && (esp->model != model || esp->model_no != model->field_0x114)) {
+        if (model && (esp->model != model || esp->model_no != model->serial_no)) {
             continue;
         }
         PushEsp(esp);

@@ -84,8 +84,8 @@ int cEmMgr::construct(cEm* em, u32 id)
     case 12:
     case 13:
     case 14:
-        em->field_0x480 = EmReadSearch(id, NULL, 0);
-        if (em->field_0x480 == NULL) {
+        em->motion_data = EmReadSearch(id, NULL, 0);
+        if (em->motion_data == NULL) {
             return 0;
         }
         EmInitFunc(em);
@@ -145,8 +145,8 @@ int cEmMgr::construct(cEm* em, u32 id)
         em = new (em) cEm;
         break;
     default:
-        em->field_0x480 = EmReadSearch(id, NULL, 0);
-        if (em->field_0x480 == NULL) {
+        em->motion_data = EmReadSearch(id, NULL, 0);
+        if (em->motion_data == NULL) {
             return 0;
         }
         EmInitFunc(em);
@@ -155,11 +155,11 @@ int cEmMgr::construct(cEm* em, u32 id)
     if (IsGanado(em->id) == true) {
         em->id = 0x10;
     }
-    em->field_0x114 = serial_no;
+    em->serial_no = serial_no;
     serial_no++;
     em->list_no = 0xFF;
     em->id = id;
-    em->field_0x484 = em->field_0x480;
+    em->org_motion_data = em->motion_data;
     em->be_flag |= 0x2000040;
     return 1;
 }
@@ -266,20 +266,20 @@ int cEm::checkThrow()
 
 void cEm::setItem(u16 item, u16 num, u16 flag, u16 a, s8 b)
 {
-    field_0x4b4 = item;
-    field_0x4b6 = num;
-    field_0x4b8 = flag;
-    field_0x4ba = a;
-    field_0x4cb = b;
+    item_id = item;
+    item_num = num;
+    item_flag_no = flag;
+    item_room_flag_no = a;
+    item_eff_type = b;
 }
 
 void cEm::setNoItem()
 {
-    field_0x4b4 = 0xFFFF;
-    field_0x4b6 = 0;
-    field_0x4b8 = 0;
-    field_0x4ba = 0;
-    field_0x4cb = 0;
+    item_id = 0xFFFF;
+    item_num = 0;
+    item_flag_no = 0;
+    item_room_flag_no = 0;
+    item_eff_type = 0;
 }
 
 static void moveEm(cEm* em)
@@ -300,7 +300,7 @@ static void moveEm(cEm* em)
     float x = pPL->pos.x - em->pos.x;
     float z = pPL->pos.z - em->pos.z;
     em->pl_dist = x * x + z * z;
-    em->field_0x49c = 1e16f;
+    em->sub_dist = 1e16f;
     em->dmg_info.move();
     em->move();
     if (!em->isAlive()) {
@@ -315,7 +315,7 @@ static void moveEm(cEm* em)
         em->motion.se_no = 0;
     }
     em->updateOldPos();
-    em->field_0x18c = 1.0f;
+    em->alpha2 = 1.0f;
 }
 
 void cEm::move()
@@ -325,7 +325,7 @@ void cEm::move()
 int cEm::initWork()
 {
     be_flag = 0x21;
-    field_0x156 = 0;
+    model_type = 0;
     return 1;
 }
 

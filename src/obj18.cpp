@@ -325,7 +325,7 @@ void cObj18::move()
 
 void OyaSetObj18(cObj* obj, cEm* oya, u32 parts_no)
 {
-    if (obj && obj->field_0x156 == 1 && obj->id == 0x18) {
+    if (obj && obj->model_type == 1 && obj->id == 0x18) {
         OBJ18_WORK* wk = &((cObj18*)obj)->wk;
         wk->oya = oya;
         wk->parts_no = parts_no;
@@ -417,7 +417,7 @@ static void Obj18_ParentMove(cObj18* obj)
 
 void Obj18CmfSet(cObj* obj, u32 cmf)
 {
-    if (obj && obj->field_0x156 == 1 && obj->id == 0x18) {
+    if (obj && obj->model_type == 1 && obj->id == 0x18) {
         ((cObj18*)obj)->wk.cmf = cmf;
     }
 }
@@ -427,7 +427,7 @@ u32 Obj18CmfGet(cObj* obj)
     if (obj == NULL) {
         return 0;
     }
-    if (obj->field_0x156 != 1 || obj->id != 0x18) {
+    if (obj->model_type != 1 || obj->id != 0x18) {
         return 0;
     }
     return ((cObj18*)obj)->wk.cmf;

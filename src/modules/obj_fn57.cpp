@@ -166,7 +166,7 @@ void cObjFn57::setCartridge()
     obj = SetObj10(WepData(8), WepData(9), &pos, &ang, &speed, 10.0f, 50.0f, 30, 3);
     if (obj != NULL) {
         Obj10SetEst(obj, 0, 0, 0, 0, 0, 0, 0x13, 0, 0);
-        obj->field_0x11d = 1;
+        obj->type = 1;
     }
 }
 

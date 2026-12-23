@@ -18,7 +18,7 @@ void cEmMine::setBomb()
     int no;
 
     hp = 0;
-    if (field_0x11d != TYPE_BOMB_ARROW && p->hit_wall) {
+    if (type != TYPE_BOMB_ARROW && p->hit_wall) {
         no = 5;
     } else {
     setWallEffect(this);
@@ -30,7 +30,7 @@ void cEmMine::setBomb()
     pos.y = mat[3][1];
     pos.z = mat[3][2];
     EstSet(NULL, 0xFFFFFFFF, &pos, NULL, p->est_id, p->est_no, 0, 0, NULL, NULL);
-    if (field_0x11d == TYPE_BOMB_ARROW && p->est_id == 0 && p->est_no == 0x15) {
+    if (type == TYPE_BOMB_ARROW && p->est_id == 0 && p->est_no == 0x15) {
         EstSet(NULL, 0xFFFFFFFF, &pos, NULL, (u32)0, 0x28, 0, 0, NULL, NULL);
     }
     SndCall(p->se_type, p->se_no, &v, 0, 0, this);
@@ -43,7 +43,7 @@ void cEmMine::setBomb()
     pG->sound_pos = v;
     pG->sound_kind = 1;
     setLost();
-        if (field_0x11d == TYPE_BOMB_ARROW) {
+        if (type == TYPE_BOMB_ARROW) {
             r_no[0] = 1;
             r_no[1] = 10;
             r_no[2] = 0;

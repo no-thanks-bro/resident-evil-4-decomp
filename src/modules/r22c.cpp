@@ -138,9 +138,9 @@ public:
     int flag;                        /* 0x40 */
     u8 old_weapon;                   /* 0x44 */
     u8 old_weapon_type;              /* 0x45 */
-    u8 ashley_hit;                   /* 0x46: field_0x11d 3 */
+    u8 ashley_hit;                   /* 0x46: type 3 */
     u8 head_hit;                     /* 0x47 */
-    u8 miss_hit;                     /* 0x48: field_0x11d 2 */
+    u8 miss_hit;                     /* 0x48: type 2 */
     u8 cap_result;                   /* 0x49: 1 = a cap, 2 = one of the four rare ones */
     int* table;                      /* 0x4C */
     _ITEM_SAVE_DATA* item;           /* 0x50 */
@@ -1420,7 +1420,7 @@ static int countTarget()
 
     for (cEm* em = EmMgr.active; em; em = (cEm*)em->next) {
         if (em->isAlive() && em->id == 0x3E && em->hp > 0) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             case 3:
@@ -1491,7 +1491,7 @@ static void bonusTask()
     em = (cEmMark*)EmMgr.create(0x3E);
     em->init(mark);
     se = SndCall(6, 6, &em->pos, 0, 0, NULL);
-    while (em->isAlive() && em->field_0x11d == 3 && em->hp > 0) {
+    while (em->isAlive() && em->type == 3 && em->hp > 0) {
         if (se) {
             SndStop(se, 0);
         }
@@ -1509,7 +1509,7 @@ static void bonusTask()
 static void downAll()
 {
     for (cEm* em = EmMgr.active; em; em = (cEm*)em->next) {
-        if (em->id == 0x3E && em->field_0x11d < 10 && em->hp > 0) {
+        if (em->id == 0x3E && em->type < 10 && em->hp > 0) {
             ((cEmMark*)em)->setDown();
         }
     }
@@ -1527,8 +1527,8 @@ static void merchantTask()
     memset(&list, 0, sizeof(list));
     list.id = 0x18;
     list.type = 0;
-    list.field_0x03 = 0;
-    list.field_0x04 = 0;
+    list.set_no = 0;
+    list.em_flag = 0;
     list.pos_x = 290;
     list.pos_y = 0;
     list.pos_z = -564;
@@ -1536,8 +1536,8 @@ static void merchantTask()
     list.ang_y = -8283;
     list.ang_z = 0;
     list.hp = 1000;
-    list.field_0x1a = 0;
-    list.field_0x0b = 0;
+    list.guard_r = 0;
+    list.character = 0;
     em = EmSetEvent(&list);
     pWork->merchant = em;
     em->dmg_info.set(0, 0x80);
@@ -2179,7 +2179,7 @@ static void giveUpTask()
 static void downAshley()
 {
     for (cEm* em = EmMgr.active; em; em = (cEm*)em->next) {
-        if (em->id == 0x3E && em->field_0x11d == 4) {
+        if (em->id == 0x3E && em->type == 4) {
             em->r_no[0] = 1;
             em->r_no[1] = 0;
         }

@@ -96,8 +96,8 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
         EmMgr.destroy(em);
         return NULL;
     }
-    em->field_0x11d = type;
-    switch (em->field_0x11d) {
+    em->type = type;
+    switch (em->type) {
     case cEmRock::TYPE_THROW:
         break;
     case cEmRock::TYPE_ROLL:
@@ -106,7 +106,7 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
         em->sca.z = 4.2f;
         break;
     }
-    if (em->field_0x11d != cEmRock::TYPE_BIG) {
+    if (em->type != cEmRock::TYPE_BIG) {
         float h = em->sca.y * 1200.0f;
         float r = em->sca.x * 1200.0f * 0.5f;
         em->atari_info.init(0.0f, -h * 0.5f, 0.0f, r, r, r, h * 0.5f, 0, 0x2000, 10);
@@ -158,7 +158,7 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     wk->field_0xb7 = 0xFF;
     wk->blood_id = 0xFF;
     wk->blood_no = 0xFF;
-    if (em->field_0x11d != cEmRock::TYPE_BIG) {
+    if (em->type != cEmRock::TYPE_BIG) {
         wk->radius = em->sca.x * 600.0f;
     } else {
         wk->radius = 2000.0f;
@@ -185,7 +185,7 @@ cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
     wk->eat = NULL;
     wk->esp_no = 0x4E;
     em->setStatus((EM_STATUS)5);
-    em->field_0x4ac &= ~1;
+    em->em_flag &= ~1;
     em->setRno(1, 0, 0, 0);
     r0_move(em);
     return em;
@@ -213,8 +213,8 @@ void cEmRock::move()
     }
     atari_info.move();
     if (p->parent) {
-        field_0x188 = p->parent->field_0x188;
-        field_0x18c = p->parent->field_0x18c;
+        alpha = p->parent->alpha;
+        alpha2 = p->parent->alpha2;
         if (p->parent->be_flag & 2) {
             be_flag |= 2;
         } else {
@@ -255,9 +255,9 @@ static void r1_stand(cEmRock* em)
         em->r_no[2]++;
         break;
     case 1:
-        if (wk->started == 0 && em->field_0x11d == cEmRock::TYPE_ROLL && isPlayerNear(em)) {
+        if (wk->started == 0 && em->type == cEmRock::TYPE_ROLL && isPlayerNear(em)) {
             wk->started = 1;
-            em->field_0x4ac |= 1;
+            em->em_flag |= 1;
             em->r_no[0] = 1;
             em->r_no[1] = 6;
             em->r_no[2] = 0;
@@ -729,7 +729,7 @@ static void r1_drop(cEmRock* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if (!(em->field_0x4ac & 1)) {
+        if (!(em->em_flag & 1)) {
             break;
         }
         em->r_no[2]++;
@@ -781,7 +781,7 @@ static void r1_drop2(cEmRock* em)
     case 1:
         MotionSetCore(em, &em->motion, (void*)wk->drop_motion, NULL, 0, 1, 0);
         MotionMove(em, NULL);
-        if (!(em->field_0x4ac & 1)) {
+        if (!(em->em_flag & 1)) {
             break;
         }
         if (pG->pl_life <= 0) {
@@ -858,9 +858,9 @@ static void avoidAct(cEmRock* em)
 
 static void plLook(cPlayer* pl)
 {
-    EM_ROCK_WORK* wk = &((cEmRock*)pl->field_0x490)->wk;
+    EM_ROCK_WORK* wk = &((cEmRock*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.time = 2;
     switch (pl->r_no[2]) {
     case 0:
@@ -870,9 +870,9 @@ static void plLook(cPlayer* pl)
         if (pl->field_0x4d0) {
             pl->field_0x4d0--;
             MotionSetCore(pl, &pl->motion, (void*)wk->pl_look_motion, NULL, 3, 1, 0);
-            cameraLook((cEmRock*)pl->field_0x490);
+            cameraLook((cEmRock*)pl->catch_em);
         } else {
-            cameraDrop((cEmRock*)pl->field_0x490);
+            cameraDrop((cEmRock*)pl->catch_em);
         }
         if (MotionMove(pl, NULL)) {
             SPF_OFF((STOP_FLAG)0);
@@ -880,14 +880,14 @@ static void plLook(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void plAvoid(cPlayer* pl)
 {
-    EM_ROCK_WORK* wk = &((cEmRock*)pl->field_0x490)->wk;
+    EM_ROCK_WORK* wk = &((cEmRock*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, (void*)wk->pl_avoid_motion, NULL, 3, 1, 0);
@@ -909,7 +909,7 @@ static void plAvoid(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static int hitPlayer(cEmRock* em)
@@ -1279,10 +1279,10 @@ static int isPlayerNear(cEmRock* em)
 /* The player runs away from the rock; the faster the button is pressed, the faster he is. */
 static void plRun(cPlayer* pl)
 {
-    EM_ROCK_WORK* wk = &((cEmRock*)pl->field_0x490)->wk;
+    EM_ROCK_WORK* wk = &((cEmRock*)pl->catch_em)->wk;
     Vec v;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     void* run_motion = (void*)wk->pl_run_motion;
     void* run_seq = (void*)wk->pl_run_seq[0];
     switch (pl->r_no[2]) {
@@ -1316,13 +1316,13 @@ static void plRun(cPlayer* pl)
         pl->dmg_info.time = 30;
         if (pl->field_0x4d0) {
             pl->field_0x4d0--;
-            cameraLook((cEmRock*)pl->field_0x490);
+            cameraLook((cEmRock*)pl->catch_em);
             MotionSetCore(pl, &pl->motion, (void*)wk->pl_find_motion, (void*)wk->pl_find_seq, 0, 1, 0);
-            pl->ang.y += Muku(&pl->pos, &pl->field_0x490->pos, pl->ang.y, PI);
+            pl->ang.y += Muku(&pl->pos, &pl->catch_em->pos, pl->ang.y, PI);
             pl->ang.y = LIMIT_ANGLE(pl->ang.y);
             MotionMove(pl, NULL);
         } else {
-            cameraStart((cEmRock*)pl->field_0x490);
+            cameraStart((cEmRock*)pl->catch_em);
             ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
             if (MotionMove(pl, NULL)) {
                 pl->r_no[2]++;
@@ -1465,7 +1465,7 @@ static void plRun(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 void cEmRock::setPlMotion(u32* data)
@@ -1802,7 +1802,7 @@ static void setPushMotion(cEmRock* em, u32 frame)
 
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* other = EmMgr.fastAt(i);
-        if (other->isAlive() && IsGanado(other->id) && other->field_0x4bd == 0x1C) {
+        if (other->isAlive() && IsGanado(other->id) && other->set_no == 0x1C) {
             switch (no) {
             case 0:
             default:
@@ -1815,7 +1815,7 @@ static void setPushMotion(cEmRock* em, u32 frame)
                 MotionSetCore(other, &other->motion, (void*)wk->push_motion[2], NULL, 3, 1, frame);
                 break;
             }
-            other->field_0x4ac |= 1;
+            other->em_flag |= 1;
             other->be_flag |= 2;
             no++;
             if (no >= 3) {
@@ -1909,7 +1909,7 @@ static int dropOnEm2b(cEmRock* em)
             cParts* other_parts = other->getPartsPtr(2);
             float r = wk->radius + 2000.0f;
             if (SQ_DIST(&other_parts->world, &parts->world) < r * r) {
-                if (!(other->field_0x4ac & 8)) {
+                if (!(other->em_flag & 8)) {
                     other->r_no[0] = 2;
                     other->r_no[1] = 4;
                     other->r_no[2] = 0;
@@ -1924,9 +1924,9 @@ static int dropOnEm2b(cEmRock* em)
 
 static void plDie(cPlayer* pl)
 {
-    EM_ROCK_WORK* wk = &((cEmRock*)pl->field_0x490)->wk;
+    EM_ROCK_WORK* wk = &((cEmRock*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, (void*)wk->pl_die_motion, NULL, 3, 1, 0);
@@ -1935,22 +1935,22 @@ static void plDie(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         if (pl->r_no[3] == 0) {
-            cameraDie((cEmRock*)pl->field_0x490);
+            cameraDie((cEmRock*)pl->catch_em);
         } else {
-            cameraDrop((cEmRock*)pl->field_0x490);
+            cameraDrop((cEmRock*)pl->catch_em);
         }
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void subDie()
 {
     cPlayer* pl = pSUB;
-    EM_ROCK_WORK* wk = &((cEmRock*)pl->field_0x490)->wk;
+    EM_ROCK_WORK* wk = &((cEmRock*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, (void*)wk->sub_die_motion, NULL, 3, 1, 0);
@@ -1960,7 +1960,7 @@ static void subDie()
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 void cEmRock::setBreakR11E()
@@ -1980,7 +1980,7 @@ static void clearAt(cEmRock* em)
 {
     EM_ROCK_WORK* wk = &em->wk;
 
-    if (pG->room_no == 0x11E && em->field_0x11d == cEmRock::TYPE_BIG) {
+    if (pG->room_no == 0x11E && em->type == cEmRock::TYPE_BIG) {
         if (wk->sat) {
             wk->sat->flag &= ~4;
         }
@@ -1995,7 +1995,7 @@ static void setAt(cEmRock* em)
 {
     EM_ROCK_WORK* wk = &em->wk;
 
-    if (pG->room_no == 0x11E && em->field_0x11d == cEmRock::TYPE_BIG) {
+    if (pG->room_no == 0x11E && em->type == cEmRock::TYPE_BIG) {
         clearAt(em);
         if (em->be_flag & 2) {
             cParts* parts = em->getPartsPtr(0);

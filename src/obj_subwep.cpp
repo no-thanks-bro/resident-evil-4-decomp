@@ -36,7 +36,7 @@ void cSubWep::moveNormal()
         if (time > 0) {
             time--;
         } else {
-            if (field_0x11d == 0) {
+            if (type == 0) {
                 scrAdjust();
                 explode();
             }
@@ -147,10 +147,10 @@ void cSubWep::addSpeed()
     old = pos;
     speed.y -= gravity;
     PSVECAdd(&pos, &speed, &pos);
-    if (field_0x11d >= 3 && field_0x11d <= 5) {
+    if (type >= 3 && type <= 5) {
         u16 wep;
 
-        switch (field_0x11d) {
+        switch (type) {
         default:
             wep = 0x19;
             break;
@@ -173,7 +173,7 @@ void cSubWep::addSpeed()
         pos.y = water + 20.0f;
         AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
         est_flag = info->field_0x00;
-        switch (field_0x11d) {
+        switch (type) {
         case 0:
         default:
             est.id = info->field_0x0c;
@@ -200,7 +200,7 @@ void cSubWep::addSpeed()
             est.no = info->field_0x20;
             break;
         }
-        if (field_0x11d >= 3) {
+        if (type >= 3) {
             if (info->field_0x04 != EST_NONE) {
                 EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
             } else if (info->field_0x08 != 1) {
@@ -209,7 +209,7 @@ void cSubWep::addSpeed()
             SndCall(5, 0x24, &pos, 0, 0, NULL);
             AddWaterPower(pos, 0.5f);
             ObjMgr.destroy(this);
-        } else if (field_0x11d == 0) {
+        } else if (type == 0) {
             if (info->field_0x04 != EST_NONE) {
                 EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
             } else if (info->field_0x08 != 1) {
@@ -234,7 +234,7 @@ void cSubWep::addSpeed()
         AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)getEffectType());
         if (info) {
             est_flag = info->field_0x00 | 0x80000000;
-            switch (field_0x11d) {
+            switch (type) {
             case 0:
             default:
                 est.id = info->field_0x0c;
@@ -253,7 +253,7 @@ void cSubWep::addSpeed()
             est_flag = 0;
         }
         if ((est_flag & 1) && normal.y > 0.8f) {
-            if (field_0x11d >= 3) {
+            if (type >= 3) {
                 if (info->field_0x04 != EST_NONE) {
                     EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
                 } else if (info->field_0x08 != 1) {
@@ -262,7 +262,7 @@ void cSubWep::addSpeed()
                 SndCall(5, 0x24, &pos, 0, 0, NULL);
                 AddWaterPower(pos, 0.5f);
                 ObjMgr.destroy(this);
-            } else if (field_0x11d == 0) {
+            } else if (type == 0) {
                 if (info->field_0x04 != EST_NONE) {
                     EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
                 } else if (info->field_0x08 != 1) {
@@ -305,7 +305,7 @@ void cSubWep::bounce(tagVec* normal)
             }
         }
     } else {
-        if ((flag & 2) || (field_0x11d == 1 && normal->y > 0.7f) || (field_0x11d >= 3 && normal->y > -0.5f)) {
+        if ((flag & 2) || (type == 1 && normal->y > 0.7f) || (type >= 3 && normal->y > -0.5f)) {
             flag |= 0x10;
             explode();
             ObjMgr.destroy(this);
@@ -365,7 +365,7 @@ int cSubWep::init(tagVec* dir, float pitch)
     cParts* from;
     cParts* to;
 
-    switch (field_0x11d) {
+    switch (type) {
     case 0:
     default:
         model = WepCommonData(106);
@@ -396,7 +396,7 @@ int cSubWep::init(tagVec* dir, float pitch)
         ObjMgr.destroy(this);
         return 0;
     }
-    if (field_0x11d >= 3 && field_0x11d <= 5) {
+    if (type >= 3 && type <= 5) {
         sca.x = 0.5f;
         sca.y = 0.5f;
         sca.z = 0.5f;
@@ -410,7 +410,7 @@ int cSubWep::init(tagVec* dir, float pitch)
     setPos(cross);
     ang = *dir;
     SubWep_SpeedSet(&speed, pitch);
-    switch (field_0x11d) {
+    switch (type) {
     case 0:
         time = 45;
         break;

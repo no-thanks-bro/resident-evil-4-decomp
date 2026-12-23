@@ -171,7 +171,7 @@ void cEm2a::move()
     EM2A_WORK* w = &wk;
 
     if (r_no[0]) {
-        switch (field_0x11d) {
+        switch (type) {
         case 0:
         default:
             Em2aDamageCk0(this);
@@ -198,16 +198,16 @@ static void Em2a_R0_Init(cEm2a* em)
     EM2A_WORK* wk = &em->wk;
     float scale;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
-        if (em->modelInit(DataAdr(em->field_0x480, 6), DataAdr(em->field_0x480, 7)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 7)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
@@ -216,7 +216,7 @@ static void Em2a_R0_Init(cEm2a* em)
         em->getPartsPtr(2)->pos.z *= scale;
         break;
     case 2:
-        if (em->modelInit(DataAdr(em->field_0x480, 8), DataAdr(em->field_0x480, 9)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 8), DataAdr(em->motion_data, 9)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
@@ -229,7 +229,7 @@ static void Em2a_R0_Init(cEm2a* em)
         break;
     }
     em->be_flag &= ~0x10;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->light_info.init2(0, 3, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 750.0f, 750.0f, 750.0f }, 2);
@@ -246,15 +246,15 @@ static void Em2a_R0_Init(cEm2a* em)
     em->setStatus(EM_STATUS_B);
     Em2aYarareSet(em);
     wk->core_kind = 0x4A;
-    EspDataLoad(DataAdr(em->field_0x480, 18), 0x22, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 18), 0x22, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->ctrl11 = GetCtrlCtrl11();
     wk->ctrl12 = GetCtrlCtrl12();
     em->setStatus(EM_STATUS_5);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        switch (em->field_0x4bd) {
+        switch (em->set_no) {
         default:
             em->r_no[0] = 1;
             em->r_no[1] = 0;
@@ -341,7 +341,7 @@ static void Em2a_R1_01(cEm2a* em)
         wk->timer = 120;
         wk->catch_timer = 10;
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
-        list->field_0x03 = 2;
+        list->set_no = 2;
         em->r_no[2]++;
     case 1:
         if (wk->catch_timer) {
@@ -367,7 +367,7 @@ static void Em2a_R1_01(cEm2a* em)
             em->hp = 0;
             break;
         }
-        em->field_0x460 = em->pos;
+        em->catch_pos = em->pos;
         break;
     }
 }
@@ -375,7 +375,7 @@ static void Em2a_R1_01(cEm2a* em)
 /* What the player does in it: motions of its own file. */
 static void Em2aPlCatch(cPlayer* pl)
 {
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         if (pG->field_0x7eea == 2) {
@@ -393,7 +393,7 @@ static void Em2aPlCatch(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* It has caught the partner. */
@@ -412,7 +412,7 @@ static void Em2a_R1_02(cEm2a* em)
         wk->timer = 120;
         wk->catch_timer = 10;
         em->hp = 0;
-        list->field_0x03 = 2;
+        list->set_no = 2;
         em->r_no[2]++;
     case 1:
         if (wk->catch_timer) {
@@ -424,7 +424,7 @@ static void Em2a_R1_02(cEm2a* em)
         if (end) {
             em->r_no[2]++;
         }
-        em->field_0x460 = em->pos;
+        em->catch_pos = em->pos;
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 23), NULL, 5, 5, 0);
@@ -439,7 +439,7 @@ static void Em2a_R1_02(cEm2a* em)
             em->hp = 0;
             break;
         }
-        em->field_0x460 = em->pos;
+        em->catch_pos = em->pos;
         break;
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 24), EmMotion(em, 25), 5, 1, 0);
@@ -455,7 +455,7 @@ static void Em2aSubCatch()
 {
     cSubChar* sub = (cSubChar*)pSUB;
 
-    sub->field_0x480 = sub->field_0x490->field_0x480;
+    sub->motion_data = sub->catch_em->motion_data;
     STA_ON(STATUS_FLAG_42);
     switch (sub->r_no[2]) {
     case 0:
@@ -524,26 +524,26 @@ static void Em2aSubCatch()
         }
         break;
     }
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The button to help the partner was pressed. */
 static void Em2aActHelp(cEm* sub)
 {
-    SetPlDamage(sub->field_0x490, Em2aPlHelp);
+    SetPlDamage(sub->catch_em, Em2aPlHelp);
     sub->dmg_info.time = 10;
     pPL->dmg_info.time = 10;
     sub->r_no[2] = 4;
-    sub->field_0x490->r_no[2] = 4;
+    sub->catch_em->r_no[2] = 4;
 }
 
 /* The player opens the trap in which the partner is. */
 static void Em2aPlHelp(cPlayer* pl)
 {
     EM2A_PL_WORK* wk = (EM2A_PL_WORK*)&pl->field_0x4d0;
-    cEm* em = pl->field_0x490;
+    cEm* em = pl->catch_em;
 
-    pl->field_0x480 = em->field_0x480;
+    pl->motion_data = em->motion_data;
     pPL->dmg_info.time = 10;
     switch (pl->r_no[2]) {
     case 0: {
@@ -575,7 +575,7 @@ static void Em2aPlHelp(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
     Em2aHelpCamera(pl);
 }
 
@@ -619,7 +619,7 @@ static void Em2a_R1_03(cEm2a* em)
             SndCall(8, 0, &em->pos, em->id, 0, em);
             EstSet(em, -1, NULL, NULL, 0x22, 2, 0, 0, em, NULL);
         }
-        list->field_0x03 = 2;
+        list->set_no = 2;
         em->clearStatus(EM_STATUS_5);
         em->r_no[2]++;
     case 1:
@@ -637,7 +637,7 @@ static void Em2a_R1_04(cEm2a* em)
     case 0: {
         EM_LIST* list = &pG->em_list[em->list_no];
 
-        list->field_0x03 = 0;
+        list->set_no = 0;
         MotionSetCore(em, &em->motion, EmMotion(em, 21), NULL, 0, 1, 0);
         SndCall(8, 0, &em->pos, em->id, 0, em);
         em->r_no[2]++;
@@ -664,14 +664,14 @@ static void Em2a_R1_05(cEm2a* em)
     case 1:
         MotionSetCore(em, &em->motion, EmMotion(em, 19), EmMotion(em, 20), 0, 1, 0);
         MotionMove(em, NULL);
-        if (em->field_0x4ac & 1) {
+        if (em->em_flag & 1) {
             em->r_no[2]++;
         }
         break;
     case 2: {
         EM_LIST* list = &pG->em_list[em->list_no];
 
-        list->field_0x03 = 2;
+        list->set_no = 2;
         em->clearStatus(EM_STATUS_5);
         em->hp = 0;
         MotionSetCore(em, &em->motion, EmMotion(em, 19), EmMotion(em, 20), 0, 1, 0);
@@ -719,7 +719,7 @@ static void Em2aYarareSet(cEm2a* em)
     EM2A_WORK* wk = &em->wk;
     float len;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         YarareInitCube(em, 0.0f, 0.0f, 0.0f, 500.0f, 200.0f, 500.0f, 0, 1);
@@ -858,10 +858,10 @@ static void Em2aExplode(cEm2a* em)
     if (in_water) {
         EstSet(em, -1, NULL, NULL, 0x22, 6, 0, 0, em, NULL);
     } else {
-        if (em->field_0x11d == 1) {
+        if (em->type == 1) {
             EstSet(em, -1, NULL, NULL, 0x22, 0, 0, 0, em, NULL);
         }
-        if (em->field_0x11d == 2) {
+        if (em->type == 2) {
             EstSet(em, -1, NULL, NULL, 0x22, 4, 0, 0, em, NULL);
         }
     }

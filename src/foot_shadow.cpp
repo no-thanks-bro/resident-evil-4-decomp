@@ -148,7 +148,7 @@ void DrawFootShadow(cModel* model)
             }
             range *= dist / r;
         }
-        FOOT_SHADOW_DATA* data = (FOOT_SHADOW_DATA*)model->field_0x398;
+        FOOT_SHADOW_DATA* data = (FOOT_SHADOW_DATA*)model->foot_shadow;
         if (!EspChkTexId(0x13)) {
             break;
         }

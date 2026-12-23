@@ -351,7 +351,7 @@ void cEm3b::move()
     EM3B_WORK* w = &wk;
 
     if (r_no[0]) {
-        switch (field_0x11d) {
+        switch (type) {
         case 0:
         default:
             Em3bDamageCk0(this);
@@ -383,24 +383,24 @@ static void Em3b_R0_Init(cEm3b* em)
 {
     EM3B_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
     case 2:
-        if (em->modelInit(DataAdr(em->field_0x480, 11), DataAdr(em->field_0x480, 12)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 11), DataAdr(em->motion_data, 12)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     }
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->atari_info.init(0.0f, 0.0f, 0.0f, 900.0f, 3400.0f, 3400.0f, 1500.0f, 1, 2, 0);
@@ -411,7 +411,7 @@ static void Em3b_R0_Init(cEm3b* em)
         break;
     }
     em->setStatus(EM_STATUS_B);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->atari_info.setPriority(cAtariInfo::PRIORITY_3);
@@ -429,13 +429,13 @@ static void Em3b_R0_Init(cEm3b* em)
         break;
     }
     em->setStatus(EM_STATUS_5);
-    EspDataLoad(DataAdr(em->field_0x480, 6), 0x30, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 6), 0x30, ESP_DATALOAD_FLG_0);
     wk->core_kind = EspPullCoreKind();
     wk->flag = 0;
     wk->se = 0;
     wk->se2 = 0;
     wk->fire_timer = 0;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->r_no[0] = 1;
@@ -489,7 +489,7 @@ static void Em3b_R1_00(cEm3b* em)
         MotionMove(em, NULL);
         if (wk->timer) {
             wk->timer--;
-        } else if (em->field_0x4ac & 1) {
+        } else if (em->em_flag & 1) {
             em->r_no[0] = 1;
             em->r_no[1] = 1;
             em->r_no[2] = 0;
@@ -572,7 +572,7 @@ static void Em3b_R1_01(cEm3b* em)
         }
         if (FRAME_CK(em, 465.0f)) {
             EstSet(em, -1, NULL, NULL, 1, 0x24, 0, 0, em, NULL);
-            em->field_0x4ac |= 2;
+            em->em_flag |= 2;
             em->hp = 0;
             em->clearStatus(EM_STATUS_5);
             SndStop(wk->se2, 0);
@@ -623,7 +623,7 @@ static void Em3b_R1_02(cEm3b* em)
             }
             if (FRAME_CK(em, 43.0f)) {
                 SndCall(6, 8, &parts->world, 0, 0, em);
-                em->field_0x4ac |= 2;
+                em->em_flag |= 2;
                 em->hp = 0;
                 SndStop(wk->se2, 0);
             }
@@ -633,7 +633,7 @@ static void Em3b_R1_02(cEm3b* em)
             }
             if (FRAME_CK(em, 111.0f)) {
                 SndCall(6, 8, &parts->world, 0, 0, em);
-                em->field_0x4ac |= 2;
+                em->em_flag |= 2;
                 em->hp = 0;
                 SndStop(wk->se2, 0);
             }
@@ -910,7 +910,7 @@ static void Em3bSubDamage()
 {
     cEm* em = pSUB;
 
-    em->field_0x480 = em->field_0x490->field_0x480;
+    em->motion_data = em->catch_em->motion_data;
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 15), NULL, 3, 1, 0);
@@ -920,13 +920,13 @@ static void Em3bSubDamage()
         MotionMove(em, NULL);
         break;
     }
-    em->field_0x480 = em->field_0x484;
+    em->motion_data = em->org_motion_data;
 }
 
 /* It leans as the ground does under it. */
 static void Em3bSetSlope(cEm3b* em)
 {
-    if (em->field_0x11d == 1 && !(em->motion.state & 0x40000000)) {
+    if (em->type == 1 && !(em->motion.state & 0x40000000)) {
         Mtx mat;
         Vec front;
         Vec back;

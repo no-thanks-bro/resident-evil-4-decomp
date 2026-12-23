@@ -847,7 +847,7 @@ static void carrierTask()
             }
             if (num == 1) {
                 if (pWork->em[7].getPtr()) {
-                    pWork->em[7].getPtr()->field_0x4ca = 0;
+                    pWork->em[7].getPtr()->character = 0;
                 }
                 pWork->em[7].setGoto(&pSUB->pos, 1);
                 if (em->hp > 700) {
@@ -863,10 +863,10 @@ static void carrierTask()
 
         if (num == 1) {
             if (pWork->em[4].isActive()) {
-                pWork->em[4].getPtr()->field_0x4ac |= 0x40;
+                pWork->em[4].getPtr()->em_flag |= 0x40;
             }
             if (pWork->em[6].isActive()) {
-                pWork->em[6].getPtr()->field_0x4ac |= 0x40;
+                pWork->em[6].getPtr()->em_flag |= 0x40;
             }
             pWork->em[4].setGoto(&pSUB->pos, 1);
             pWork->em[6].setGoto(&pSUB->pos, 1);
@@ -874,7 +874,7 @@ static void carrierTask()
         }
         if (num == 2 && pWork->em[4].isActive() && pWork->em[6].isActive()) {
             if (pWork->em[4].isActive()) {
-                pWork->em[4].getPtr()->field_0x4ac |= 0x40;
+                pWork->em[4].getPtr()->em_flag |= 0x40;
             }
             pWork->em[4].setGoto(&pSUB->pos, 1);
             SceSleep(360);

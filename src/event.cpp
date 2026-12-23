@@ -289,7 +289,7 @@ void Event::ControlTransFlag()
             if (Obj18CmfGet((cObj*)model) & 0x4000000) {
                 break;
             }
-            if (model->field_0x156 == 2) {
+            if (model->model_type == 2) {
                 return;
             }
             if (Flg_ck(status, EVT_STATUS_11) || Flg_ck(status, EVT_STATUS_09)) {
@@ -304,7 +304,7 @@ void Event::ControlTransFlag()
                 model->setMove(true);
                 model->setTrans(true);
             }
-            if (model->field_0x156 == 1 && model->id == 0x18) {
+            if (model->model_type == 1 && model->id == 0x18) {
                 OBJ18_WORK* wk = &((cObj18*)model)->wk;
                 if (wk->type == OBJ18_TYPE_ADA && wk->chain && !Flg_ck(((cObj18*)model)->wk.field_0x90, 5)) {
                     SetModelMove(wk->chain, model->isMove());
@@ -454,18 +454,18 @@ int Event::ExePacket_SetOm(Event* const event)
     case OBJ18_TYPE_LUIS:
     case OBJ18_TYPE_18:
         obj->be_flag |= 0x10;
-        obj->field_0x398 = &pl_fs_tbl;
+        obj->foot_shadow = &pl_fs_tbl;
         break;
     case OBJ18_TYPE_06:
         obj->be_flag |= 0x10;
-        obj->field_0x398 = &Em10_fs_tbl;
+        obj->foot_shadow = &Em10_fs_tbl;
         break;
     case OBJ18_TYPE_EM33:
     case OBJ18_TYPE_EM33_2:
     case OBJ18_TYPE_EM33_SHORT:
     case OBJ18_TYPE_EM33_2_SHORT:
         obj->be_flag |= 0x10;
-        obj->field_0x398 = &Em2c_fs_tbl;
+        obj->foot_shadow = &Em2c_fs_tbl;
         break;
     }
     obj->be_flag |= 0x2001000;
@@ -642,7 +642,7 @@ int Event::ExePacket_Pos(Event* event)
         ang.z += parent->ang.z;
     }
     if (Flg_ck(p->flag, 1)) {
-        if (model->field_0x156 == 1 && model->id == 0x18) {
+        if (model->model_type == 1 && model->id == 0x18) {
             OyaSetObj18((cObj*)model, (cEm*)parent, p->pos.parts_no);
             model->light_info.type = 1;
         }
@@ -684,11 +684,11 @@ int Event::ExePacket_Mot(Event* event)
     }
     MotionClear(model, 1);
     MotionSetCore(model, &model->motion, (void*)adr, NULL, 0, 1, start);
-    if (model->field_0x156 == 0 && model->id == 0) {
+    if (model->model_type == 0 && model->id == 0) {
         model->be_flag |= 0x200000;
     }
     ClrShape(model);
-    if (model->field_0x156 == 1 && model->id == 0x18) {
+    if (model->model_type == 1 && model->id == 0x18) {
         OBJ18_WORK* wk = &((cObj18*)model)->wk;
         if (wk->type == OBJ18_TYPE_LEON || wk->type == OBJ18_TYPE_GIRL || wk->type == OBJ18_TYPE_ADA
             || wk->type == OBJ18_TYPE_LUIS || wk->type == OBJ18_TYPE_07 || wk->type == OBJ18_TYPE_EM34
@@ -1300,7 +1300,7 @@ void Event::MotClear()
             if (Obj18CmfGet((cObj*)model) & 0x4000000) {
                 break;
             }
-            if (model->field_0x156 == 2) {
+            if (model->model_type == 2) {
                 return;
             }
             MotionClear(model, 1);

@@ -39,7 +39,7 @@ cEmHit* SetEmHit(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
         EmMgr.destroy(em);
         return NULL;
     }
-    em->field_0x11d = type;
+    em->type = type;
     EtcSetAddAmb(em, (ETC_AMB_KIND)5);
     wk->eff = 0xFF;
     wk->w = 200.0f;
@@ -84,7 +84,7 @@ static void checkDamage(cEmHit* em)
     if (em->dmg_info.kind == 0x10) {
         em->dmg_info.time = 0x11;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->hp = 0;
@@ -217,9 +217,9 @@ static void r1_beetle(cEmHit* em)
             wk->time--;
             break;
         }
-        em->field_0x188 -= 0.1f;
-        if (em->field_0x188 <= 0.0f) {
-            em->field_0x188 = 0.0f;
+        em->alpha -= 0.1f;
+        if (em->alpha <= 0.0f) {
+            em->alpha = 0.0f;
             em->be_flag &= ~2;
             em->r_no[2]++;
         }

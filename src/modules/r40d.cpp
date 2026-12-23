@@ -217,13 +217,13 @@ static void ambushTask()
         em3.setCharacter(0);
     }
     if (num <= 10) {
-        pG->em_list[0x92].field_0x0b = 0;
+        pG->em_list[0x92].character = 0;
     }
     if (num <= 9) {
-        pG->em_list[0x91].field_0x0b = 0;
+        pG->em_list[0x91].character = 0;
     }
     if (num <= 8) {
-        pG->em_list[0x90].field_0x0b = 0;
+        pG->em_list[0x90].character = 0;
     }
     SceExit();
 }

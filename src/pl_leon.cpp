@@ -23,7 +23,7 @@ cPlLeon::cPlLeon()
     setMotion();
     EspDataLoad(PlData(26), 3, ESP_DATALOAD_FLG_0);
     startUp();
-    field_0x398 = &pl_fs_tbl;
+    foot_shadow = &pl_fs_tbl;
 }
 
 void cPlLeon::setMotion()
@@ -90,7 +90,7 @@ void cPlLeon::setModel()
     if (SCF_CK(SCENARIO_FLAG_3A)) {
         setWound();
     }
-    field_0x155 = 1;
+    color_scale = 1;
     setFace(FACE_TYPE_0);
     setRightHand(0);
     setLeftHand(1);

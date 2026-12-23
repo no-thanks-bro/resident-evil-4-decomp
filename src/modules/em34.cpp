@@ -143,7 +143,7 @@ void cEm34::move()
     EmAtCheck(this);
     atari_info.move();
     SatMgr.check(this, 0);
-    switch (field_0x11d) {
+    switch (type) {
     case 0:
     default:
         Em34ClothMove2(this, &w->cloth1);
@@ -166,64 +166,64 @@ static void Em34_R0_Init(cEm34* em)
     EM34_WORK* wk = &em->wk;
     cModelInfo* info;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 8)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 8)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 8));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 8));
         if (info) {
             em->addModel(info);
             wk->field_0x3a8 = info;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 6), DataAdr(em->field_0x480, 8));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 8));
         if (info) {
             em->addModel(info);
             wk->field_0x3ac = info;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 7), DataAdr(em->field_0x480, 8));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 8));
         if (info) {
             em->addModel(info);
             wk->field_0x3b0 = info;
         }
         break;
     case 1:
-        if (em->modelInit(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 11)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 11)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 10), DataAdr(em->field_0x480, 11));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 10), DataAdr(em->motion_data, 11));
         if (info) {
             em->addModel(info);
         }
         break;
     case 2:
-        if (em->modelInit(DataAdr(em->field_0x480, 12), DataAdr(em->field_0x480, 14)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 12), DataAdr(em->motion_data, 14)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 13), DataAdr(em->field_0x480, 14));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 13), DataAdr(em->motion_data, 14));
         if (info) {
             em->addModel(info);
         }
         em->be_flag |= 0x1000000;
         break;
     case 3:
-        if (em->modelInit(DataAdr(em->field_0x480, 12), DataAdr(em->field_0x480, 15)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 12), DataAdr(em->motion_data, 15)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 13), DataAdr(em->field_0x480, 15));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 13), DataAdr(em->motion_data, 15));
         if (info) {
             em->addModel(info);
         }
         em->be_flag |= 0x1000000;
         break;
     }
-    em->field_0x398 = &Em10_fs_tbl;
-    switch (em->field_0x11d) {
+    em->foot_shadow = &Em10_fs_tbl;
+    switch (em->type) {
     case 0:
     default:
         Em34ClothSet2(em, &wk->cloth1);
@@ -240,7 +240,7 @@ static void Em34_R0_Init(cEm34* em)
         break;
     }
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->atari_info.init(0.0f, 0.0f, 0.0f, 800.0f, 700.0f, 700.0f, 3000.0f, 1, 0x2000, 10);
@@ -259,14 +259,14 @@ static void Em34_R0_Init(cEm34* em)
     YarareAdd(em, &wk->field_0x50, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 20, 1);
     YarareAdd(em, &wk->field_0x90, 0.0f, -100.0f, 0.0f, 200.0f, 200.0f, 24, 1);
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
-    EspDataLoad(DataAdr(em->field_0x480, 16), 0x2B, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 16), 0x2B, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->neck_ang = 0.0f;
     em->r_no[0] = 1;
     em->r_no[1] = 0;
     em->r_no[2] = 0;
     em->r_no[3] = 0;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         MotionSetCore(em, &em->motion, EmMotion(em, 17), NULL, 0, 5, 0);
@@ -295,7 +295,7 @@ static void Em34_R1_00(cEm34* em)
     wk->flag |= 0x10;
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 17), NULL, 30, 5, 0);
@@ -328,7 +328,7 @@ static void Em34_R1_01(cEm34* em)
     wk->flag |= 0x10;
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 18), NULL, 10, 5, 0);
@@ -346,7 +346,7 @@ static void Em34_R1_01(cEm34* em)
         em->ang.y += Muku(&em->pos, &wk->target_route, em->ang.y, RAD(2.8125f));
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         MotionMove(em, NULL);
-        if (em->field_0x11d == 1 && em->hp < 500) {
+        if (em->type == 1 && em->hp < 500) {
             if (em->pl_dist < 1000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -370,7 +370,7 @@ static void Em34_R1_02(cEm34* em)
     wk->flag |= 0x10;
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 17), NULL, 10, 5, 0);
@@ -415,7 +415,7 @@ static void Em34_R1_Dm_00(cEm34* em)
     wk->flag |= 0x10;
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 17), NULL, 3, 1, 0);
@@ -454,7 +454,7 @@ static void Em34_R1_Die_00(cEm34* em)
 
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 17), NULL, 3, 1, 0);
@@ -485,9 +485,9 @@ static void Em34_R1_Die_00(cEm34* em)
         if (wk->timer) {
             wk->timer--;
         } else {
-            em->field_0x188 -= 0.02f;
-            if (em->field_0x188 < 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.02f;
+            if (em->alpha < 0.0f) {
+                em->alpha = 0.0f;
                 em->be_flag &= ~2;
             }
         }
@@ -519,11 +519,11 @@ static void Em34RouteCk(cEm34* em)
     wk->target_dist = em->pl_dist;
     wk->target = pPL;
     wk->flag &= ~4;
-    if ((wk->flag & 2) && (!(wk->flag & 1) || em->pl_dist > em->field_0x49c)) {
+    if ((wk->flag & 2) && (!(wk->flag & 1) || em->pl_dist > em->sub_dist)) {
         wk->target_route = wk->sub_route;
         wk->target_ang = wk->sub_ang;
         wk->target_ang_abs = wk->sub_ang_abs;
-        wk->target_dist = em->field_0x49c;
+        wk->target_dist = em->sub_dist;
         wk->target = pSUB;
         wk->flag |= 4;
     }

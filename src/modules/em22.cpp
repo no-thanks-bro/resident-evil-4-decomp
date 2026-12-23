@@ -379,14 +379,14 @@ void cEm22::move()
 
 void Em22_R0_Init(cEm22* em)
 {
-    em->field_0x4c7 = 1;
+    em->route_ck = 1;
     EM22_WORK* wk = &em->wk;
-    if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
-    EspDataLoad(DataAdr(em->field_0x480, 6), 0x1A, ESP_DATALOAD_FLG_0);
-    em->field_0x314 = (s32)Em22_parts_tbl;
+    EspDataLoad(DataAdr(em->motion_data, 6), 0x1A, ESP_DATALOAD_FLG_0);
+    em->parts_tbl = (s32)Em22_parts_tbl;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 450.0f, 400.0f, 400.0f, 500.0f, 3, 0x2000, 10);
@@ -419,7 +419,7 @@ void Em22_R0_Init(cEm22* em)
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x1A, 2, 0, wk->eff_kind, em, NULL);
     }
     em->setStatus(EM_STATUS_5);
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->r_no[0] = 1;
@@ -458,7 +458,7 @@ void Em22_R0_Init(cEm22* em)
         em->r_no[3] = 0;
         break;
     }
-    if (em->field_0x4ac & 0x40000000) {
+    if (em->em_flag & 0x40000000) {
         Em22TentacleSet(em);
     }
     MotionSetCore(em, &em->motion, EmMotion(em, 7), NULL, 0, 5, 0);
@@ -661,7 +661,7 @@ void Em22_R1_03(cEm22* em)
         } else {
             em->hp = 0;
             em->clearStatus(EM_STATUS_5);
-            em->field_0x188 = 0.0f;
+            em->alpha = 0.0f;
             em->setTrans(false);
             em->be_flag |= 0x4000;
             em->r_no[2]++;
@@ -683,7 +683,7 @@ void Em22_R1_04(cEm22* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if ((em->field_0x4ac & 1) && !Em22GotoCk(em)) {
+        if ((em->em_flag & 1) && !Em22GotoCk(em)) {
             em->r_no[0] = 1;
             em->r_no[1] = 8;
             em->r_no[2] = 0;
@@ -708,14 +708,14 @@ void Em22_R1_05(cEm22* em)
         if (Em22GotoCk(em)) {
             return;
         }
-        if ((wk->flag & 1) && em->pl_dist < em->field_0x4a4 * em->field_0x4a4) {
+        if ((wk->flag & 1) && em->pl_dist < em->guard_r * em->guard_r) {
             em->r_no[0] = 1;
             em->r_no[1] = 7;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             return;
         }
-        if (em->field_0x4ac & 1) {
+        if (em->em_flag & 1) {
             em->r_no[2]++;
         }
         break;
@@ -781,15 +781,15 @@ void Em22_R1_06(cEm22* em)
     if (Em22GotoCk(em)) {
         return;
     }
-    if (em->field_0x4ac & 1) {
-        em->field_0x4ac &= ~1;
+    if (em->em_flag & 1) {
+        em->em_flag &= ~1;
         em->r_no[0] = 1;
         em->r_no[1] = 7;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
         return;
     }
-    if ((wk->flag & 1) && em->pl_dist < em->field_0x4a4 * em->field_0x4a4) {
+    if ((wk->flag & 1) && em->pl_dist < em->guard_r * em->guard_r) {
         em->r_no[0] = 1;
         em->r_no[1] = 7;
         em->r_no[2] = 0;
@@ -1556,7 +1556,7 @@ void Em22_R1_0E(cEm22* em)
         MotionMove(em, NULL);
         break;
     }
-    em->field_0x460 = em->pos;
+    em->catch_pos = em->pos;
 }
 
 void Em22PlCatch_00(cPlayer* pl)
@@ -1565,7 +1565,7 @@ void Em22PlCatch_00(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 53), NULL, 0, 1, 0);
@@ -1578,22 +1578,22 @@ void Em22PlCatch_00(cPlayer* pl)
             SndCall(5, 0xC, &pl->pos, 0, 0, pl);
         }
         EmCatchMotionMove(pl, 1.0f, 1.0f);
-        pl->r_no[2] = pPL->field_0x490->r_no[2];
+        pl->r_no[2] = pPL->catch_em->r_no[2];
         break;
     case 2:
         pos.x = -35.86f;
         pos.y = 0.0f;
         pos.z = 235.52f;
         pl->ang.x = 0.0f;
-        pl->ang.y = pl->field_0x490->ang.y + PI;
+        pl->ang.y = pl->catch_em->ang.y + PI;
         pl->ang.z = 0.0f;
         LIMIT_ANGLE(pl->ang.y); /* the result is not used */
-        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
+        PSMTXMultVec(pl->catch_em->mat, &pos, &pl->pos);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 54), NULL, 3, 1, 0);
         pl->r_no[2]++;
     case 3:
         MotionMove(pl, NULL);
-        pl->r_no[2] = pPL->field_0x490->r_no[2];
+        pl->r_no[2] = pPL->catch_em->r_no[2];
         break;
     case 4:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 55), NULL, 3, 1, 0);
@@ -1619,8 +1619,8 @@ void Em22PlCatch_00(cPlayer* pl)
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 void Em22_R1_ck_0F(cEm22* em)
@@ -1746,10 +1746,10 @@ void Em22PlCatch_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
-        pl->ang.y += Muku(&pl->pos, &pl->field_0x490->pos, pl->ang.y, PI);
+        pl->ang.y += Muku(&pl->pos, &pl->catch_em->pos, pl->ang.y, PI);
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 77), NULL, 3, 1, 0);
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x1A, 0xC, 0, 0, pl, NULL);
@@ -1772,7 +1772,7 @@ void Em22PlCatch_01(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* Stands up. */
@@ -2176,7 +2176,7 @@ void Em22_R1_Dm_01(cEm22* em)
 
 void Em22_R0_Die(cEm22* em)
 {
-    em->field_0x4c7 = 0;
+    em->route_ck = 0;
     Em22_Die_tbl[em->r_no[1]](em);
 }
 
@@ -2226,9 +2226,9 @@ void Em22_R1_Die_00(cEm22* em)
         if (wk->timer2) {
             wk->timer2--;
         } else {
-            em->field_0x188 -= 0.1f;
-            if (em->field_0x188 <= 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.1f;
+            if (em->alpha <= 0.0f) {
+                em->alpha = 0.0f;
                 em->setTrans(false);
                 em->be_flag |= 0x4000;
                 em->r_no[2]++;
@@ -2614,7 +2614,7 @@ void Em22TentacleSet2(cEm22* em)
         sca.y = 1.0f;
         sca.z = 1.0f;
         wk->tentacle2[i]->setScale(&sca);
-        wk->tentacle2[i]->field_0x314 = (s32)Em22_tentacle_parts_tbl;
+        wk->tentacle2[i]->parts_tbl = (s32)Em22_tentacle_parts_tbl;
     }
 }
 

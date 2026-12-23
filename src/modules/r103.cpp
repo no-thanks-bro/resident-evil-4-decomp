@@ -133,7 +133,7 @@ void r103_openShelf(_SHELF_SMD* smd)
 void r103_setCorpse(u32 mot0, u32 mot1, u32 mot2, u32 mot3, u32 mot4, u32 mot5, u32 mot6, u32 mot7, u32 mot8, u32 mot9)
 {
     cEm em;
-    em.field_0x480 = (u32*)EmReadSearch(0x12, NULL, 0);
+    em.motion_data = (u32*)EmReadSearch(0x12, NULL, 0);
     Vec pos = { 0.0f, 0.0f, 0.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
     u32 corpse[10][CORPSE_DATA_NUM] = {

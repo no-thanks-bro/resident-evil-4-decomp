@@ -130,7 +130,7 @@ static void Em3aDamageCk(cEm3a* em)
     EM3A_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
 
-    if (em->hp > 0 && em->field_0x11d == 2) {
+    if (em->hp > 0 && em->type == 2) {
         switch (DmgMgr.hitCheck(&em->pos, NULL)) {
         case 1:
         case 4:
@@ -154,7 +154,7 @@ static void Em3aDamageCk(cEm3a* em)
             em->dmg_info.time = 0x11;
         }
         yarare = em->dmg_info.yarare;
-        if (em->field_0x11d == 2) {
+        if (em->type == 2) {
             EmDmBloodSet2(em, 2, 1, 0, 0, 0);
             if (wk->flag & 8) {
                 switch (em->dmg_info.kind) {
@@ -183,12 +183,12 @@ static void Em3aDamageCk(cEm3a* em)
         }
         LifeDownSet(em, Em3aGetDamage(em), 0);
         EmDmBloodSet2(em, 2, 1, 0, 0, 0);
-        if (em->field_0x11d != 2 && !(wk->flag & 4)) {
+        if (em->type != 2 && !(wk->flag & 4)) {
             wk->flag |= 4;
             EstSet(em, -1, NULL, NULL, 2, 2, 1, wk->eff_id, em, NULL);
         }
         if (em->hp <= 0) {
-            if (em->field_0x11d == 2) {
+            if (em->type == 2) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 13;
                 em->r_no[2] = 0;
@@ -228,7 +228,7 @@ void cEm3a::move()
     if (hp > 0) {
         EmAtCheck(this);
         atari_info.move();
-        switch (field_0x11d) {
+        switch (type) {
         case 0:
         case 1:
         default:
@@ -250,30 +250,30 @@ static void Em3a_R0_Init(cEm3a* em)
 {
     EM3A_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 2:
-        if (em->modelInit(DataAdr(em->field_0x480, 11), DataAdr(em->field_0x480, 12)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 11), DataAdr(em->motion_data, 12)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     }
-    if (em->field_0x11d == 2) {
-        em->field_0x314 = (s32)Em3a_parts_tbl;
+    if (em->type == 2) {
+        em->parts_tbl = (s32)Em3a_parts_tbl;
     }
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 400.0f, 350.0f, 350.0f, 300.0f, 1, 0x2000, 10);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     default:
@@ -288,7 +288,7 @@ static void Em3a_R0_Init(cEm3a* em)
         YarareAddCube(em, &wk->yarare[0], 0.0f, -50.0f, 0.0f, 150.0f, 200.0f, 150.0f, 11, 1);
         break;
     }
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         Vec pos;
         Vec ang;
 
@@ -298,7 +298,7 @@ static void Em3a_R0_Init(cEm3a* em)
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        wk->missile = SetHeliMissile(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 10), &pos, &ang, 1);
+        wk->missile = SetHeliMissile(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 10), &pos, &ang, 1);
         if (wk->missile) {
             wk->missile->setParent(em, 9, 0);
         }
@@ -308,7 +308,7 @@ static void Em3a_R0_Init(cEm3a* em)
         parts->sca.z = 0.0f;
     }
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 2, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 2, ESP_DATALOAD_FLG_0);
     wk->eff_id = EspPullCoreKind();
     wk->flag = 0;
     wk->hover_ang_x = fRand1_1() * PI;
@@ -323,7 +323,7 @@ static void Em3a_R0_Init(cEm3a* em)
     wk->se_timer = 29;
     wk->atk_wait = 0;
     Em3aPointInit(em);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     default:
@@ -336,11 +336,11 @@ static void Em3a_R0_Init(cEm3a* em)
         break;
     }
     em->setStatus(EM_STATUS_5);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     default:
-        switch (em->field_0x4bd) {
+        switch (em->set_no) {
         case 0:
         default:
             em->r_no[0] = 1;
@@ -381,7 +381,7 @@ static void Em3a_R0_Init(cEm3a* em)
         }
         break;
     case 2:
-        switch (em->field_0x4bd) {
+        switch (em->set_no) {
         case 0:
         default:
             em->r_no[0] = 1;
@@ -571,7 +571,7 @@ static void Em3a_R1_01(cEm3a* em)
                 EstSet(em, -1, NULL, NULL, 2, 17, 0, 0, em, NULL);
             }
         } else if (Em3aAimCk(em) == 0) {
-            if (em->field_0x11d == 1) {
+            if (em->type == 1) {
                 em->r_no[2] = 6;
             } else {
                 em->r_no[2]++;
@@ -835,7 +835,7 @@ static void Em3a_R1_04(cEm3a* em)
                 EstSet(em, -1, NULL, NULL, 2, 17, 0, 0, em, NULL);
             }
         } else if (Em3aAimCk(em) == 0) {
-            if (em->field_0x11d == 1) {
+            if (em->type == 1) {
                 em->r_no[2] = 6;
             } else {
                 em->r_no[2]++;
@@ -930,7 +930,7 @@ static void Em3a_R1_05(cEm3a* em)
         EstSet(em, -1, NULL, NULL, 2, 6, 0, 0, em, NULL);
         SndStop(wk->se, 0);
         SndCall(8, 2, &em->pos, em->id, 0, em);
-        if (em->field_0x11d == 2) {
+        if (em->type == 2) {
             PlWepHitCheck2(NULL, &em->pos, &em->pos, 0x13, 3, 4000.0f);
         }
         em->setStatus(EM_STATUS_5);
@@ -987,7 +987,7 @@ static void Em3a_R1_06(cEm3a* em)
         break;
     }
     if (em->r_no[3]) {
-        if (em->field_0x4ac & 1) {
+        if (em->em_flag & 1) {
             wk->flag |= 1;
         }
     } else if (Em3aFindCk(em) && ABSF(em->pos.y - pPL->pos.y) < 250.0f) {
@@ -1330,7 +1330,7 @@ static void Em3aGunMove(cEm3a* em)
     Vec pos;
     Vec dir;
 
-    if (em->field_0x11d == 2) {
+    if (em->type == 2) {
         return;
     }
     if (!(wk->flag & 2)) {
@@ -1385,7 +1385,7 @@ static void Em3aPointInit(cEm3a* em)
         if (p->field_0x16 == 0) {
             continue;
         }
-        if (p->field_0x16 != em->field_0x4ca) {
+        if (p->field_0x16 != em->character) {
             continue;
         }
         if (p->field_0x17 == 0) {
@@ -1417,7 +1417,7 @@ static bool Em3aPointMove(cEm3a* em)
         if (p->field_0x16 == 0) {
             continue;
         }
-        if (p->field_0x16 != em->field_0x4ca) {
+        if (p->field_0x16 != em->character) {
             continue;
         }
         if (p->field_0x17 == wk->point->field_0x17 + 1) {
@@ -1433,7 +1433,7 @@ static bool Em3aPointMove(cEm3a* em)
         if (p->field_0x16 == 0) {
             continue;
         }
-        if (p->field_0x16 != em->field_0x4ca) {
+        if (p->field_0x16 != em->character) {
             continue;
         }
         if (p->field_0x17 == 0) {
@@ -1448,7 +1448,7 @@ static void Em3aPropellerMove(cEm3a* em)
 {
     cParts* parts;
 
-    if (em->field_0x11d == 2) {
+    if (em->type == 2) {
         return;
     }
     if (em->hp <= 0) {
@@ -1474,7 +1474,7 @@ static bool Em3aFindCk(cEm3a* em)
     if (em->pl_dist < 6250000.0f) {
         return true;
     }
-    if (em->field_0x11d == 2) {
+    if (em->type == 2) {
         dist = 5000.0f;
     } else {
         dist = 15000.0f;
@@ -1485,7 +1485,7 @@ static bool Em3aFindCk(cEm3a* em)
 
         cParts* parts;
 
-        if (em->field_0x11d == 2) {
+        if (em->type == 2) {
             parts = em->getPartsPtr(10);
         } else {
             parts = em->getPartsPtr(0);
@@ -1497,7 +1497,7 @@ static bool Em3aFindCk(cEm3a* em)
             return true;
         }
     }
-    if (em->field_0x11d == 2) {
+    if (em->type == 2) {
         return false;
     }
     if (em->dmg_info.isDamage()) {
@@ -1596,7 +1596,7 @@ static void Em3aMissileShoot(cEm3a* em)
     ang.x = 0.0f;
     ang.y = 0.0f;
     ang.z = 0.0f;
-    missile = SetHeliMissile(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 10), &pos, &ang, 1);
+    missile = SetHeliMissile(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 10), &pos, &ang, 1);
     if (missile) {
         missile->setParent(em, 9, 0);
         missile->setFire(NULL);
@@ -1660,7 +1660,7 @@ static void Em3aSeMove(cEm3a* em)
 {
     EM3A_WORK* wk = &em->wk;
 
-    if (em->field_0x11d == 2) {
+    if (em->type == 2) {
         return;
     }
     if (em->hp <= 0) {

@@ -86,13 +86,13 @@ void LightSetModel(cModel* model)
     } else {
         model_flag = 1;
     }
-    model_type = model->field_0x156;
+    model_type = model->model_type;
     u32 mask = 0;
     ambient.r = 0;
     ambient.g = 0;
     ambient.b = 0;
     ambient.a = 0;
-    if (model->field_0x156 != 2) {
+    if (model->model_type != 2) {
         for (int i = 0; i < num; i++) {
             cLight* p = light[i];
             if (p == NULL) {
@@ -142,7 +142,7 @@ void LightSetModel(cModel* model)
         ambient.b = MAX(ambient.b, LightMgr.getEnvPtr()->ambient.b);
     }
     if (model->be_flag & 0x8) {
-        u32 add = model->field_0x161;
+        u32 add = model->add_r;
         u32 r = ambient.r + add;
         u32 g = ambient.g + add;
         u32 b = ambient.b + add;

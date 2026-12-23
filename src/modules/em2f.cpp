@@ -235,16 +235,16 @@ static void Em2f_R0_Init(cEm2f* em)
 {
     EM2F_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
-        if (em->modelInit(DataAdr(em->field_0x480, 6), DataAdr(em->field_0x480, 7)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 7)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
@@ -260,10 +260,10 @@ static void Em2f_R0_Init(cEm2f* em)
     YarareAdd(em, &wk->yarare[4], 0.0f, 0.0f, 0.0f, 900.0f, 1000.0f, 27, 5);
     YarareAdd(em, &wk->yarare[5], 0.0f, 0.0f, 0.0f, 700.0f, 600.0f, 28, 5);
     YarareAdd(em, &wk->yarare[6], 0.0f, 0.0f, -600.0f, 500.0f, 600.0f, 29, 5);
-    em->field_0x314 = (s32)Em2f_parts_tbl;
+    em->parts_tbl = (s32)Em2f_parts_tbl;
     em->hp = 1000;
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    EspDataLoad(DataAdr(em->field_0x480, 8), 0x27, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 8), 0x27, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->start_y = em->pos.y;
     wk->deep_eff_timer = 30;
@@ -288,7 +288,7 @@ static void Em2f_R0_Init(cEm2f* em)
     wk->water_y = em->pos.y;
     wk->point_no = 0xFFFFFFFF;
     wk->depth = wk->depth_next = Em2fRestSet(em);
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->setStatus(EM_STATUS_5);
@@ -333,16 +333,16 @@ static void Em2f_R0_Init(cEm2f* em)
 
 static void Em2f_R0_Move(cEm2f* em)
 {
-    em->field_0x4ac &= ~0x1FC;
+    em->em_flag &= ~0x1FC;
     Em2f_R1_tbl[em->r_no[1]](em);
     if (em->motion.field_0xcc & 1) {
-        em->field_0x4ac |= 4;
+        em->em_flag |= 4;
     }
     if (em->motion.field_0xcc & 0x80) {
-        em->field_0x4ac |= 8;
+        em->em_flag |= 8;
     }
     if (em->motion.field_0xcc & 8) {
-        em->field_0x4ac |= 0x10;
+        em->em_flag |= 0x10;
     }
 }
 
@@ -651,7 +651,7 @@ static void Em2f_R1_07(cEm2f* em)
 {
     EM2F_WORK* wk = &em->wk;
 
-    em->field_0x4ac |= 0x80;
+    em->em_flag |= 0x80;
     switch (em->r_no[2]) {
     case 0:
         Em2fSetPos_00(em);
@@ -663,7 +663,7 @@ static void Em2f_R1_07(cEm2f* em)
         wk->flag |= 0x10;
         em->r_no[2]++;
     case 1:
-        em->field_0x4ac |= 0x108;
+        em->em_flag |= 0x108;
         MotionMove(em, NULL);
         if (wk->timer) {
             wk->timer--;
@@ -696,7 +696,7 @@ static void Em2f_R1_07(cEm2f* em)
         wk->timer = 170;
         em->r_no[2]++;
     case 3:
-        em->field_0x4ac |= 0x108;
+        em->em_flag |= 0x108;
         MotionMove(em, NULL);
         if (wk->timer) {
             wk->timer--;
@@ -714,7 +714,7 @@ static void Em2f_R1_07(cEm2f* em)
     case 5:
         if (wk->timer2) {
             wk->timer2--;
-            em->field_0x4ac |= 0x100;
+            em->em_flag |= 0x100;
         }
         if (MotionMove(em, NULL)) {
             Em2fSwim(em);
@@ -730,14 +730,14 @@ static void Em2f_R1_07(cEm2f* em)
                     SndCall(8, 31, &pPL->pos, em->id, 0, pPL);
                 }
                 wk->timer = 30;
-                em->field_0x4ac |= 0x40;
+                em->em_flag |= 0x40;
             }
             if (wk->timer) {
                 wk->timer--;
                 AddWaterPower(em->pos, 3.0f);
             }
             if (MOT_FRAME(em, 130.0f)) {
-                em->field_0x4ac |= 0x40;
+                em->em_flag |= 0x40;
             }
         }
         break;
@@ -767,7 +767,7 @@ static void Em2f_R1_08(cEm2f* em)
         wk->flag |= 0x10;
         em->r_no[2]++;
     case 1:
-        em->field_0x4ac |= 0x108;
+        em->em_flag |= 0x108;
         MotionMove(em, NULL);
         if (wk->timer) {
             wk->timer--;
@@ -800,7 +800,7 @@ static void Em2f_R1_08(cEm2f* em)
         wk->timer = 180;
         em->r_no[2]++;
     case 3:
-        em->field_0x4ac |= 0x108;
+        em->em_flag |= 0x108;
         MotionMove(em, NULL);
         if (wk->timer) {
             wk->timer--;
@@ -818,7 +818,7 @@ static void Em2f_R1_08(cEm2f* em)
     case 5:
         if (wk->timer2) {
             wk->timer2--;
-            em->field_0x4ac |= 0x100;
+            em->em_flag |= 0x100;
         }
         if (em->motion.field_0xcc & 4) {
             SndCall(8, 25, &em->pos, em->id, 0, em);
@@ -847,7 +847,7 @@ static void Em2f_R1_08(cEm2f* em)
                 AddWaterPower(em->pos, 3.0f);
             }
             if (MOT_FRAME(em, 60.0f)) {
-                em->field_0x4ac |= 0x40;
+                em->em_flag |= 0x40;
             }
         }
         break;
@@ -897,7 +897,7 @@ static void Em2f_R1_09(cEm2f* em)
         if (wk->timer) {
             wk->timer--;
         } else {
-            em->field_0x4ac |= 0x28;
+            em->em_flag |= 0x28;
         }
         if (MotionMove(em, NULL)) {
             em->setTrans(false);
@@ -910,7 +910,7 @@ static void Em2f_R1_09(cEm2f* em)
         wk->timer = (u8)(Rnd() % 90) + 90;
         em->r_no[2]++;
     case 3:
-        em->field_0x4ac |= 0x128;
+        em->em_flag |= 0x128;
         MotionMove(em, NULL);
         if (wk->timer) {
             wk->timer--;
@@ -928,7 +928,7 @@ static void Em2f_R1_09(cEm2f* em)
         EstSet(em, -1, NULL, NULL, 0x27, 21, 0, wk->eff_kind, em, NULL);
         em->r_no[2]++;
     case 5:
-        em->field_0x4ac |= 0x12C;
+        em->em_flag |= 0x12C;
         wk->flag |= 0x480;
         if (MotionMove(em, NULL)) {
             em->r_no[2]++;
@@ -941,7 +941,7 @@ static void Em2f_R1_09(cEm2f* em)
         wk->flag &= ~0x10;
         em->r_no[2]++;
     case 7:
-        em->field_0x4ac |= 0x12C;
+        em->em_flag |= 0x12C;
         wk->flag |= 0x580;
         MotionMove(em, NULL);
         if (em->pl_dist < 900000000.0f) {
@@ -959,10 +959,10 @@ static void Em2f_R1_09(cEm2f* em)
         wk->timer2 = 90;
         em->r_no[2]++;
     case 9:
-        em->field_0x4ac |= 0x12C;
+        em->em_flag |= 0x12C;
         if (wk->timer2) {
             wk->timer2--;
-            em->field_0x4ac |= 0x100;
+            em->em_flag |= 0x100;
         }
         wk->flag |= 0x480;
         if (em->motion.field_0xcc & 4) {
@@ -982,10 +982,10 @@ static void Em2f_R1_09(cEm2f* em)
         wk->timer2 = 90;
         em->r_no[2]++;
     case 11:
-        em->field_0x4ac |= 0x28;
+        em->em_flag |= 0x28;
         if (wk->timer2) {
             wk->timer2--;
-            em->field_0x4ac |= 0x100;
+            em->em_flag |= 0x100;
         }
         if (MotionMove(em, NULL)) {
             Em2fSwim(em);
@@ -1184,9 +1184,9 @@ static void Em2f_R1_Die_00(cEm2f* em)
         if (wk->timer) {
             wk->timer--;
         } else {
-            em->field_0x188 -= 0.02f;
-            if (em->field_0x188 < 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.02f;
+            if (em->alpha < 0.0f) {
+                em->alpha = 0.0f;
                 em->setTrans(false);
             }
         }
@@ -1218,11 +1218,11 @@ static void Em2fRouteCk(cEm2f* em)
     wk->target = pPL;
     wk->flag &= ~4;
     if (wk->flag & 2) {
-        if (!(wk->flag & 1) || em->pl_dist > em->field_0x49c) {
+        if (!(wk->flag & 1) || em->pl_dist > em->sub_dist) {
             wk->target_pos = wk->sub_pos;
             wk->target_ang = wk->sub_ang;
             wk->target_ang_abs = wk->sub_ang_abs;
-            wk->target_dist = em->field_0x49c;
+            wk->target_dist = em->sub_dist;
             wk->target = pSUB;
             wk->flag |= 4;
         }
@@ -1248,7 +1248,7 @@ static void Em2fMotionSet(cEm2f* em, void* mot, void* mot_l, void* mot_r, void* 
     }
     motion2 = &wk->motion2;
     MotionSetCore(em, motion2, mot2, seq2, wk->blend_hokan, 5, wk->blend_frame);
-    em->field_0x310 = motion2;
+    em->blend_motion = motion2;
     motion2->blend_ratio = blend / 256.0f;
     if (wk->blend_hokan) {
         wk->blend_hokan--;

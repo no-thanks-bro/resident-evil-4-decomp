@@ -835,7 +835,7 @@ static void comeEnemy()
             u32 no = getComeNum() % 3;
             cEm* em = EmSetEvent(&pG->em_list[25 + no]);
             if (em) {
-                em->field_0x4ac |= 1;
+                em->em_flag |= 1;
             }
             addComeNum();
             pWork->em_wait = 210;

@@ -2831,7 +2831,7 @@ static void dispItemModel(u16 id, bool on)
         mod->modelInit(model->bin, model->tpl);
         mod->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x10);
         mod->field_0x15c_b[1] = 2;
-        mod->field_0x157 = 6;
+        mod->ot_kind = 6;
         adjustModel(id, mod);
         moveItemModel();
         mod->setTrans(true);

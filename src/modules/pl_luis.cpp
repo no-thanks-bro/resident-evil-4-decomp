@@ -63,7 +63,7 @@ cSubLuis::cSubLuis()
     analysis.init(this);
     flag.init();
     field_0x4d0 = this;
-    field_0x398 = &pl_fs_tbl;
+    foot_shadow = &pl_fs_tbl;
     eye.init(0.0f);
     eye.setKeep(0.4f);
     pSUB = (cPlayer*)this;
@@ -77,7 +77,7 @@ cSubLuis::~cSubLuis()
 
 void cSubLuis::init()
 {
-    field_0x155 = 1;
+    color_scale = 1;
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x40);
     atari_info.init(0.0f, -200.0f, 0.0f, 300.0f, 200.0f, 400.0f, 900.0f, 1, 0x1000, 10);
     field_0x4d0->setTarget(4, 0.0f, 0.0f, 0.0f);
@@ -88,8 +88,8 @@ void cSubLuis::init()
     pl_life_old = pG->pl_life;
     pl_hit_time = 0;
     thank_time = 0;
-    field_0x4bd = 0;
-    EspDataLoad(DataAdr(field_0x4d0->field_0x480, 10), 7, ESP_DATALOAD_FLG_0);
+    set_no = 0;
+    EspDataLoad(DataAdr(field_0x4d0->motion_data, 10), 7, ESP_DATALOAD_FLG_0);
     YarareInit(this, 0.0f, -30.0f, 0.0f, 150.0f, 100.0f, 2, 1);
     YarareAdd(this, &parts_yarare[0], 0.0f, 0.0f, 0.0f, 170.0f, 120.0f, 3, 1);
     YarareAdd(this, &parts_yarare[1], -20.0f, -300.0f, 0.0f, 120.0f, 300.0f, 19, 1);
@@ -112,16 +112,16 @@ void cSubLuis::modelSet()
 {
     cModelInfo* info;
 
-    modelInit(DataAdr(field_0x4d0->field_0x480, 4), DataAdr(field_0x4d0->field_0x480, 5));
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->field_0x480, 6), DataAdr(field_0x4d0->field_0x480, 5));
+    modelInit(DataAdr(field_0x4d0->motion_data, 4), DataAdr(field_0x4d0->motion_data, 5));
+    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 6), DataAdr(field_0x4d0->motion_data, 5));
     if (info) {
         addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->field_0x480, 7), DataAdr(field_0x4d0->field_0x480, 5));
+    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 7), DataAdr(field_0x4d0->motion_data, 5));
     if (info) {
         addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->field_0x480, 8), DataAdr(field_0x4d0->field_0x480, 5));
+    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 8), DataAdr(field_0x4d0->motion_data, 5));
     if (info) {
         addModel(info);
     }
@@ -130,7 +130,7 @@ void cSubLuis::modelSet()
 void cSubLuis::setFace(u8 no)
 {
     if (no) {
-        ShapeSet(face, 0, DataAdr(field_0x4d0->field_0x480, 9), 2);
+        ShapeSet(face, 0, DataAdr(field_0x4d0->motion_data, 9), 2);
     } else {
         ShapeEnd(face);
     }
@@ -179,14 +179,14 @@ void cSubLuis::think()
         action.set(cAction::TYPE_ATTACK_PL);
     } else if (analysis.flag.check(2)) {
         action.set(cAction::TYPE_DOWN);
-    } else if (field_0x4bd == 2 && !flag.check(4)) {
+    } else if (set_no == 2 && !flag.check(4)) {
         action.set(cAction::TYPE_GO_2F);
         if (GetDistance(down_pos, pos) < 1000000.0f) {
             flag.on(4);
         }
-    } else if (field_0x4bd == 1 && (rackCheck() || analysis.flag.check(0x80))) {
+    } else if (set_no == 1 && (rackCheck() || analysis.flag.check(0x80))) {
         action.set(cAction::TYPE_ESC_RACK);
-    } else if (field_0x4bd == 1 && !(action.flag.check(2))) {
+    } else if (set_no == 1 && !(action.flag.check(2))) {
         action.set(cAction::TYPE_11C_BEGIN);
     } else if (analysis.target) {
         if (analysis.flag.check(8) && !Bridge11cCheck(pPL) && !Bridge11cCheck(this) && SameFloorCheck(this, pPL) &&
@@ -281,7 +281,7 @@ void cRoutine::moveFootwork()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 13), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 13), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -418,7 +418,7 @@ void cRoutine::moveWalk()
     RouteCkToPos(em, &pos, &next, 0, NULL);
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 19), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 19), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -438,7 +438,7 @@ void cRoutine::moveRun()
 
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 21), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 21), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -455,7 +455,7 @@ void cRoutine::moveWepReady()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 25), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 25), 10, 0, 1, 0);
         em->r_no[1] = 1;
     case 1:
         if (target) {
@@ -475,7 +475,7 @@ void cRoutine::moveWepSet()
 
     switch (em->r_no[1]) {
     case 0:
-        mot.set(em, DataAdr(em->field_0x480, 26), DataAdr(em->field_0x480, 29), DataAdr(em->field_0x480, 30), 0, 3,
+        mot.set(em, DataAdr(em->motion_data, 26), DataAdr(em->motion_data, 29), DataAdr(em->motion_data, 30), 0, 3,
                 cMot3::MODE_0, 4, 0);
         if (IsValidAdr(target) && IsValidAdr(target->parts)) {
             PSVECSubtract(&target->parts->world, &em->parts->world, &v);
@@ -510,7 +510,7 @@ void cRoutine::moveWepFire()
         }
         PSVECSubtract(&target->parts->world, &em->parts->world, &v);
         elevation = VecElevation(v);
-        mot.set(em, DataAdr(em->field_0x480, 26), DataAdr(em->field_0x480, 29), DataAdr(em->field_0x480, 30), 0, 3,
+        mot.set(em, DataAdr(em->motion_data, 26), DataAdr(em->motion_data, 29), DataAdr(em->motion_data, 30), 0, 3,
                 cMot3::MODE_0, 4, 0);
         em->r_no[1] = 1;
     case 1:
@@ -546,11 +546,11 @@ void cRoutine::moveWepFire()
         }
         shot_num++;
         if (shot_num <= 10) {
-            mot.set(em, DataAdr(em->field_0x480, 47), DataAdr(em->field_0x480, 48), DataAdr(em->field_0x480, 49), 0, 3,
+            mot.set(em, DataAdr(em->motion_data, 47), DataAdr(em->motion_data, 48), DataAdr(em->motion_data, 49), 0, 3,
                     cMot3::MODE_0, 4, 0);
             shot();
         } else {
-            em->motionSet(DataAdr(em->field_0x480, 50), 10, 0, 1, 0);
+            em->motionSet(DataAdr(em->motion_data, 50), 10, 0, 1, 0);
             shot_num = 0;
         }
         em->r_no[1] = 3;
@@ -569,7 +569,7 @@ void cRoutine::moveWepDown()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 27), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 27), 10, 0, 1, 0);
         em->r_no[1] = 1;
     case 1:
         if (em->motionMove()) {
@@ -585,7 +585,7 @@ void cRoutine::moveThrowItem()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 59), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 59), 10, 0, 1, 0);
         voice.set(0x68, 1, 60);
         em->r_no[1] = 1;
     case 1:
@@ -613,11 +613,11 @@ void cRoutine::moveDown()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 56), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 56), 10, 0, 1, 0);
         em->r_no[1] = 1;
     case 1:
         if (em->motionMove()) {
-            em->motionSet(DataAdr(em->field_0x480, 57), 10, 0, 1, 0);
+            em->motionSet(DataAdr(em->motion_data, 57), 10, 0, 1, 0);
             elevation = 0.0f;
             em->r_no[1] = 2;
             end();
@@ -633,7 +633,7 @@ void cRoutine::moveUp()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 58), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 58), 10, 0, 1, 0);
         em->r_no[1] = 1;
     case 1:
         if (em->motionMove()) {
@@ -647,7 +647,7 @@ void cRoutine::moveBlast()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 62), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 62), 10, 0, 1, 0);
         em->r_no[1] = 1;
     case 1:
         if (em->motionMove()) {
@@ -666,7 +666,7 @@ void cRoutine::moveAvoid()
         } else {
             em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI * 2.0f);
         }
-        em->motionSet(DataAdr(em->field_0x480, 55), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 55), 10, 0, 1, 0);
         em->dmg_info.set(0, 0x80);
         em->r_no[1] = 1;
     case 1:
@@ -685,9 +685,9 @@ void cRoutine::moveTurn()
         u32 mot;
 
         if (kind) {
-            mot = DataAdr(em->field_0x480, 17);
+            mot = DataAdr(em->motion_data, 17);
         } else {
-            mot = DataAdr(em->field_0x480, 15);
+            mot = DataAdr(em->motion_data, 15);
         }
         em->motionSet(mot, 5, 0, 5, 0);
         em->r_no[1] = 1;
@@ -709,7 +709,7 @@ void cRoutine::moveTurn180()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 23), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 23), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -1225,7 +1225,7 @@ void cAction::set(TYPE t)
 /* May he go to the player? */
 int cAction::chasePlAreaCheck()
 {
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     default:
         return 1;
     case 1:
@@ -1486,7 +1486,7 @@ int cSubLuis::damageCheck()
 void cSubLuis::equipWeapon()
 {
     wep = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_WEP);
-    wep->modelInit(DataAdr(field_0x4d0->field_0x480, 11), DataAdr(field_0x4d0->field_0x480, 12));
+    wep->modelInit(DataAdr(field_0x4d0->motion_data, 11), DataAdr(field_0x4d0->motion_data, 12));
     wep->atari_info.flag &= ~0x300;
     wep->parts->parent = getPartsPtr(10);
     wep->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
@@ -1500,8 +1500,8 @@ void cSubLuis::endActionLuis()
 
 void cSubLuis::endDamage()
 {
-    if ((flag.check(0x40)) && field_0x490) {
-        if (field_0x490->dmg_info.time) {
+    if ((flag.check(0x40)) && catch_em) {
+        if (catch_em->dmg_info.time) {
             thank_time = 30;
         }
     }
@@ -1761,7 +1761,7 @@ static u32 DangerCheck()
             case 0x2A:
                 return 23;
             case 0x22:
-                if (obj->field_0x11d == 1) {
+                if (obj->type == 1) {
                     return 13;
                 }
                 break;

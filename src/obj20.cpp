@@ -15,7 +15,7 @@ cObjObaModel* SetObaModel(cEm* em, u32 parts_no, tagVec* offset, float radius, f
         u32 model = data[8];
         u32 tpl = data[9];
         if (obj->modelInit(model + (u32)data, tpl + (u32)data)) {
-            obj->field_0x11d = type;
+            obj->type = type;
             obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x10);
             obj->atari_info.init(0.0f, 0.0f, 0.0f, radius, radius, radius, height, 0, 0x2000, 0xA);
             obj->atari_info.offSca();
@@ -41,13 +41,13 @@ void cObjObaModel::move()
             ObjMgr.destroy(this);
             return;
         }
-        if (field_0x11d == 0) {
+        if (type == 0) {
             PSMTXMultVec(w->em->getPartsPtr(w->parts_no)->mat, &w->offset, &pos);
             if (pos.y < w->em->pos.y + 2000.0f) {
                 pos.y = w->em->pos.y;
             }
         }
-        if (field_0x11d == 1) {
+        if (type == 1) {
             PSMTXMultVec(w->em->mat, &w->offset, &pos);
         }
         if (w->em->atari_info.flag & 0x200) {

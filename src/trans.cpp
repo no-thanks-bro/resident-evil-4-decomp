@@ -43,7 +43,7 @@ void Trans()
             continue;
         }
         AppendModelOt(obj);
-        if (obj->field_0x156 == 5) {
+        if (obj->model_type == 5) {
             LightMgr.setModel2(obj);
         }
     }
@@ -58,7 +58,7 @@ void Trans()
             continue;
         }
         AppendModelOt(obj);
-        if (obj->field_0x3ac != 0xFFFF) {
+        if (obj->ot_no != 0xFFFF) {
             LightMgr.setModel2(obj);
         }
     }
@@ -83,7 +83,7 @@ void Trans()
             continue;
         }
         AppendModelOt(em);
-        if (em->field_0x3ac != 0xFFFF) {
+        if (em->ot_no != 0xFFFF) {
             LightMgr.setModel2(em);
         }
     }

@@ -11,7 +11,7 @@ cObjScr::cObjScr()
 
 void cObjScr::move()
 {
-    switch (field_0x11d) {
+    switch (type) {
     case 1:
         moveRotate();
         break;

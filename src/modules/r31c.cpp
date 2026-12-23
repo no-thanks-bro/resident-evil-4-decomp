@@ -1575,7 +1575,7 @@ static void secondFightStart()
 {
     EM_LIST* list = &pG->em_list[0x13];
 
-    list->field_0x03 = pG->room_flag[0] & 0x10000000 ? 2 : 3; /* RMF_CK(3) */
+    list->set_no = pG->room_flag[0] & 0x10000000 ? 2 : 3; /* RMF_CK(3) */
     pWork->boss2.setEm(0x13, -1, true, true, true);
     pWork->boss.destroy();
     CamCtrl.Comeback(0);

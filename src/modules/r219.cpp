@@ -40,7 +40,7 @@ void R219Init()
     SmdGetObjPtr(0x27)->field_0x15c_b[2] = 2;
     SmdGetObjPtr(0x27)->field_0x15c_b[3] = 0x10;
     SmdGetObjPtr(0x27)->field_0x160 = 0x40;
-    pPL->field_0x157 = 1;
+    pPL->ot_kind = 1;
     SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)doorPush, NULL, 1);
     SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorPush, (void*)1, 1);
     if (pG->room_no_old == 0x219 && pG->field_0x7ed0 == 1) {

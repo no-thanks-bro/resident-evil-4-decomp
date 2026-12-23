@@ -45,7 +45,7 @@ cSubSubLeon::cSubSubLeon()
     analysis.init(this);
     flag.init();
     field_0x4d0 = this;
-    field_0x398 = &pl_fs_tbl;
+    foot_shadow = &pl_fs_tbl;
     eye.init(0.0f);
     eye.setKeep(0.4f);
     pSUB = (cPlayer*)this;
@@ -59,7 +59,7 @@ cSubSubLeon::~cSubSubLeon()
 
 void cSubSubLeon::init()
 {
-    field_0x155 = 1;
+    color_scale = 1;
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x40);
     atari_info.init(0.0f, -200.0f, 0.0f, 300.0f, 200.0f, 400.0f, 900.0f, 1, 0x1000, 10);
     field_0x4d0->setTarget(4, 0.0f, 0.0f, 0.0f);
@@ -71,7 +71,7 @@ void cSubSubLeon::init()
     pl_hit_time = 0;
     thank_time = 0;
     count = 0;
-    field_0x4bd = 0;
+    set_no = 0;
     YarareInit(this, 0.0f, -30.0f, 0.0f, 150.0f, 100.0f, 2, 1);
     YarareAdd(this, &parts_yarare[0], 0.0f, 0.0f, 0.0f, 170.0f, 120.0f, 3, 1);
     YarareAdd(this, &parts_yarare[1], -20.0f, -300.0f, 0.0f, 120.0f, 300.0f, 19, 1);
@@ -91,16 +91,16 @@ void cSubSubLeon::modelSet()
 {
     cModelInfo* info;
 
-    modelInit(DataAdr(field_0x4d0->field_0x480, 4), DataAdr(field_0x4d0->field_0x480, 5));
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->field_0x480, 7), DataAdr(field_0x4d0->field_0x480, 6));
+    modelInit(DataAdr(field_0x4d0->motion_data, 4), DataAdr(field_0x4d0->motion_data, 5));
+    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 7), DataAdr(field_0x4d0->motion_data, 6));
     if (info) {
         addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->field_0x480, 8), DataAdr(field_0x4d0->field_0x480, 10));
+    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 8), DataAdr(field_0x4d0->motion_data, 10));
     if (info) {
         addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->field_0x480, 9), DataAdr(field_0x4d0->field_0x480, 10));
+    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 9), DataAdr(field_0x4d0->motion_data, 10));
     if (info) {
         addModel(info);
     }
@@ -187,7 +187,7 @@ void cRoutineLeon::moveFootwork()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 16), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 16), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -306,7 +306,7 @@ void cRoutineLeon::moveWalk()
     RouteCkToPos(em, &pos, &next, 0, NULL);
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 21), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 21), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -326,7 +326,7 @@ void cRoutineLeon::moveRun()
 
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 23), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 23), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -343,7 +343,7 @@ void cRoutineLeon::moveWepReady()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 27), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 27), 10, 0, 1, 0);
         em->r_no[1] = 1;
     case 1:
         if (target) {
@@ -363,7 +363,7 @@ void cRoutineLeon::moveWepSet()
 
     switch (em->r_no[1]) {
     case 0:
-        mot.set(em, DataAdr(em->field_0x480, 28), DataAdr(em->field_0x480, 31), DataAdr(em->field_0x480, 32), 0, 3,
+        mot.set(em, DataAdr(em->motion_data, 28), DataAdr(em->motion_data, 31), DataAdr(em->motion_data, 32), 0, 3,
                 cMot3::MODE_0, 4, 0);
         if (IsValidAdr(target) && IsValidAdr(target->parts)) {
             PSVECSubtract(&target->parts->world, &em->parts->world, &v);
@@ -398,7 +398,7 @@ void cRoutineLeon::moveWepFire()
         }
         PSVECSubtract(&target->parts->world, &em->parts->world, &v);
         elevation = VecElevation(v);
-        mot.set(em, DataAdr(em->field_0x480, 28), DataAdr(em->field_0x480, 31), DataAdr(em->field_0x480, 32), 0, 3,
+        mot.set(em, DataAdr(em->motion_data, 28), DataAdr(em->motion_data, 31), DataAdr(em->motion_data, 32), 0, 3,
                 cMot3::MODE_0, 4, 0);
         em->r_no[1] = 1;
     case 1:
@@ -424,7 +424,7 @@ void cRoutineLeon::moveWepFire()
             em->setRno(11, 0, 0, 0);
             break;
         }
-        mot.set(em, DataAdr(em->field_0x480, 50), DataAdr(em->field_0x480, 51), DataAdr(em->field_0x480, 52), 0, 3,
+        mot.set(em, DataAdr(em->motion_data, 50), DataAdr(em->motion_data, 51), DataAdr(em->motion_data, 52), 0, 3,
                 cMot3::MODE_0, 4, 0);
         shot();
         fire_num = Rnd() % 3 + 3;
@@ -435,7 +435,7 @@ void cRoutineLeon::moveWepFire()
         }
         em->motionMove();
         if (em->motion.field_0xd4 >= 3.0f) {
-            mot.set(em, DataAdr(em->field_0x480, 50), DataAdr(em->field_0x480, 51), DataAdr(em->field_0x480, 52), 0, 3,
+            mot.set(em, DataAdr(em->motion_data, 50), DataAdr(em->motion_data, 51), DataAdr(em->motion_data, 52), 0, 3,
                     cMot3::MODE_0, 4, 0);
             shot();
             fire_num--;
@@ -459,7 +459,7 @@ void cRoutineLeon::moveWepDown()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 53), 10, 0, 1, 0);
+        em->motionSet(DataAdr(em->motion_data, 53), 10, 0, 1, 0);
         em->r_no[1] = 1;
     case 1:
         if (em->motionMove()) {
@@ -475,7 +475,7 @@ void cRoutineLeon::moveTurn180()
 {
     switch (em->r_no[1]) {
     case 0:
-        em->motionSet(DataAdr(em->field_0x480, 25), 5, 0, 5, 0);
+        em->motionSet(DataAdr(em->motion_data, 25), 5, 0, 5, 0);
         em->r_no[1] = 1;
         break;
     case 1:
@@ -825,7 +825,7 @@ int cSubSubLeon::damageCheck()
 void cSubSubLeon::equipWeapon()
 {
     wep = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_WEP);
-    wep->modelInit(DataAdr(field_0x4d0->field_0x480, 15), DataAdr(field_0x4d0->field_0x480, 14));
+    wep->modelInit(DataAdr(field_0x4d0->motion_data, 15), DataAdr(field_0x4d0->motion_data, 14));
     wep->atari_info.flag &= ~0x300;
     wep->parts->parent = getPartsPtr(10);
     wep->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
@@ -839,8 +839,8 @@ void cSubSubLeon::endActionLeon()
 
 void cSubSubLeon::endDamage()
 {
-    if ((flag.check(0x40)) && field_0x490) {
-        if (field_0x490->dmg_info.time) {
+    if ((flag.check(0x40)) && catch_em) {
+        if (catch_em->dmg_info.time) {
             thank_time = 30;
         }
     }

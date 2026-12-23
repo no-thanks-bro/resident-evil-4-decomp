@@ -99,8 +99,8 @@ void cObj01::move00()
             ObjMgr.destroy(this);
             return;
         }
-        field_0x188 -= 0.2f;
-        if (field_0x188 <= 0.0f) {
+        alpha -= 0.2f;
+        if (alpha <= 0.0f) {
             ObjMgr.destroy(this);
         }
         return;
@@ -154,15 +154,15 @@ void cObj01::move00()
         PSMTXMultVec(parts->mat, &w->offset, &pos);
         PSMTXConcat(parts->mat, mat, mat);
         TransMatrix(mat, pos);
-        field_0x188 = w->oya->field_0x188;
-        field_0x18c = w->oya->field_0x18c;
+        alpha = w->oya->alpha;
+        alpha2 = w->oya->alpha2;
     } else {
         RotMatrix(local_mat, ang);
         TransMatrix(local_mat, pos);
         ScaleMatrix(local_mat, sca);
         PSMTXCopy(local_mat, mat);
-        field_0x188 = 1.0f;
-        field_0x18c = 1.0f;
+        alpha = 1.0f;
+        alpha2 = 1.0f;
     }
     partsMatCalc();
     partsWorldCalc();
@@ -214,7 +214,7 @@ static int Obj01_Fall(cObj01* obj)
         if (!(wk->state & 8)) {
             if (wk->fall_est.id != 0xFFFFFFFF && wk->fall_est.no != 0xFFFFFFFF) {
                 EstSet(NULL, -1, &obj->pos, NULL, wk->fall_est.id, wk->fall_est.no, 0, 0, NULL, NULL);
-                switch (obj->field_0x11d) {
+                switch (obj->type) {
                 default:
                     SndCall(6, 0x64, &obj->pos, 0, 0, NULL);
                     break;

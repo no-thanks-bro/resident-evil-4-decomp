@@ -274,7 +274,7 @@ s16 cEmWrap::getHpMax()
 u8 cEmWrap::getType()
 {
     if (isAlive() == true) {
-        return em->field_0x11d;
+        return em->type;
     }
     err("EM_SET_NO(%d) cEmWrap::getType error", no);
     return 0;
@@ -283,7 +283,7 @@ u8 cEmWrap::getType()
 u8 cEmWrap::getCharacter()
 {
     if (isAlive() == true) {
-        return em->field_0x4ca;
+        return em->character;
     }
     err("EM_SET_NO(%d) cEmWrap::Character error", no);
     return 0;
@@ -292,7 +292,7 @@ u8 cEmWrap::getCharacter()
 void cEmWrap::setCharacter(u8 character)
 {
     if (isAlive() == true) {
-        em->field_0x4ca = character;
+        em->character = character;
     } else {
         err("EM_SET_NO(%d) cEmWrap::setCharacter error", no);
     }
@@ -301,7 +301,7 @@ void cEmWrap::setCharacter(u8 character)
 float cEmWrap::getGuard_r()
 {
     if (isAlive() == true) {
-        return em->field_0x4a4;
+        return em->guard_r;
     }
     err("EM_SET_NO(%d) cEmWrap::Guard_r error", no);
     return 0.0f;
@@ -310,7 +310,7 @@ float cEmWrap::getGuard_r()
 void cEmWrap::setGuard_r(float r)
 {
     if (isAlive() == true) {
-        em->field_0x4a4 = r;
+        em->guard_r = r;
     } else {
         err("EM_SET_NO(%d) cEmWrap::setGuard_r error", no);
     }
@@ -355,7 +355,7 @@ void cEmWrap::setSca(const Vec& sca)
 void cEmWrap::setFlag(u32 flag)
 {
     if (isAlive() == true) {
-        em->field_0x4ac |= flag;
+        em->em_flag |= flag;
     } else {
         err("EM_SET_NO(%d) cEmWrap::setFlag error", no);
     }
@@ -364,7 +364,7 @@ void cEmWrap::setFlag(u32 flag)
 bool cEmWrap::ckFlag(u32 flag)
 {
     if (isAlive() == true) {
-        return (em->field_0x4ac & flag) != 0;
+        return (em->em_flag & flag) != 0;
     }
     err("EM_SET_NO(%d) cEmWrap::setFlag error", no);
     return 0;
@@ -783,7 +783,7 @@ u32 EmFarDelete(int num, EM_WRAP_NO max, u32 mode, cEmWrap* wrap)
                 continue;
             }
             cEm* em = wrap[j].getPtr();
-            if (em != NULL && (em->field_0x4ac & 0x10000000)) {
+            if (em != NULL && (em->em_flag & 0x10000000)) {
                 continue;
             }
             float dis = SQ_DIST(&wrap[j].getPtr()->pos, &pPL->pos);
@@ -837,11 +837,11 @@ u32 EmFarDeleteNoWrap(int num, u32 mode)
             if (em == NULL || IsGanado(em->id) != true || SceCheckEmAlive(em) != true) {
                 continue;
             }
-            if (em->field_0x11d == 0x16 || em->field_0x11d == 2 || em->field_0x11d == 5 || em->field_0x11d == 6 ||
-                em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+            if (em->type == 0x16 || em->type == 2 || em->type == 5 || em->type == 6 ||
+                em->type == 0xA || em->type == 0xD) {
                 continue;
             }
-            if (em->field_0x4ac & 0x10000000) {
+            if (em->em_flag & 0x10000000) {
                 continue;
             }
             float dis = SQ_DIST(&em->pos, &pPL->pos);

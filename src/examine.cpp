@@ -441,7 +441,7 @@ void ItemExamine::init(u16 item_id, cModel* item_model, int item_mode)
     model_flag = model->be_flag;
     model_pos = model->pos;
     model_ang = model->ang;
-    model_field_0x157 = model->field_0x157;
+    model_field_0x157 = model->ot_kind;
     model->be_flag |= 0x4000;
     parts_parent = model->parts->parent;
     model->parts->parent = model;
@@ -479,7 +479,7 @@ void ItemExamine::init(u16 item_id, cModel* item_model, int item_mode)
             break;
         }
     }
-    model->field_0x157 = 6;
+    model->ot_kind = 6;
     if (data) {
         model->ang.x = data->ang[0] * PI / 180.0f;
         model->ang.y = data->ang[1] * PI / 180.0f;
@@ -590,7 +590,7 @@ void ItemExamine::trans() { AppendModelOt(model); }
 
 void ItemExamine::quit()
 {
-    model->field_0x157 = model_field_0x157;
+    model->ot_kind = model_field_0x157;
     EffectEspDelete(EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model, NULL);
     EffectEspgenDelete(EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model);
     EffectEfmDelete(EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model);
@@ -609,7 +609,7 @@ void ItemExamine::reset()
     model->be_flag = model_flag;
     model->pos = model_pos;
     model->ang = model_ang;
-    model->field_0x157 = model_field_0x157;
+    model->ot_kind = model_field_0x157;
     model->parts->parent = parts_parent;
     model->parts->pos = parts_pos;
     model->parts->ang = parts_ang;

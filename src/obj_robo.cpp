@@ -243,18 +243,18 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
         }
         for (u32 j = 0; j < EmMgr.getArrayNum(); j++) {
             cEm* em = EmMgr.fastAt(j);
-            if (em->isAlive() && em->field_0x156 == 0) {
+            if (em->isAlive() && em->model_type == 0) {
                 em->be_flag &= ~0x100000;
-                em->field_0x494 &= ~1;
+                em->carry_flag &= ~1;
                 Vec zero = { 0.0f, 0.0f, 0.0f };
-                em->field_0x470 = zero;
+                em->carry_move = zero;
                 if (IsGanado(em->id) == 1 && em->id != 0x18) {
                     cEm* wep = ((cEm10*)em)->wk.wep;
                     if (wep) {
                         wep->be_flag &= ~0x100000;
-                        wep->field_0x494 &= ~1;
+                        wep->carry_flag &= ~1;
                         Vec zero = { 0.0f, 0.0f, 0.0f };
-                        wep->field_0x470 = zero;
+                        wep->carry_move = zero;
                     }
                 }
             }
@@ -648,7 +648,7 @@ int cObjRobo::SatMoveSub(cModel* model, tagVec* pos, tagVec* move)
         Vec new_pos;
         PSVECAdd(&model->pos, (Vec*)move, &new_pos);
         model->setPos(new_pos);
-        if (model->field_0x156 == 0 && IsGanado(model->id) == 1 && model->id != 0x18) {
+        if (model->model_type == 0 && IsGanado(model->id) == 1 && model->id != 0x18) {
             if (((cEm10*)model)->wk.wep) {
                 cEm* wep = ((cEm10*)model)->wk.wep;
                 for (cParts* parts = (cParts*)(cCoord*)((cEm10*)model)->wk.wep; parts; parts = parts->next_parts) {
@@ -663,8 +663,8 @@ int cObjRobo::SatMoveSub(cModel* model, tagVec* pos, tagVec* move)
                     parts->mat[3][3] = 1.0f;
                 }
                 wep->be_flag |= 0x100000;
-                wep->field_0x494 |= 1;
-                wep->field_0x470 = *move;
+                wep->carry_flag |= 1;
+                wep->carry_move = *move;
             }
         }
         return 1;

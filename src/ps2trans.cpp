@@ -211,7 +211,7 @@ void AppendModelOt(cModel* model)
     f32 size = 0.0f;
     cLightInfo* info = &model->light_info;
     cParts* parts;
-    if (model->field_0x157 != 6) {
+    if (model->ot_kind != 6) {
         size = 999999.0f;
         if (!(model->be_flag & 0x1000)) {
             size = PSVECMag(&model->light_info.size);
@@ -232,14 +232,14 @@ void AppendModelOt(cModel* model)
             }
         }
     }
-    switch (model->field_0x157) {
+    switch (model->ot_kind) {
     case 7:
         model->be_flag &= ~0x08000000;
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
-        OtSort(&pos, size, 1.0f, OT_TYPE_0A, model->field_0x3ac);
-        if (model->field_0x3ac == 0xFFFF) {
+        OtSort(&pos, size, 1.0f, OT_TYPE_0A, model->ot_no);
+        if (model->ot_no == 0xFFFF) {
             return;
         }
         if (!STA_CK(STATUS_FLAG_25)) {
@@ -247,86 +247,86 @@ void AppendModelOt(cModel* model)
         } else {
             model->otw.Append(model, (void (*)(void*))InsertPacketThermo, OT_TYPE_0B, 0xFFFF);
         }
-        model->field_0x3ae = 4;
-        model->field_0x3ac = 1;
+        model->ot_type = 4;
+        model->ot_no = 1;
         break;
     case 0:
         parts = model->getPartsPtr(0);
         pos = parts->world;
-        model->field_0x3ae = 6;
+        model->ot_type = 6;
         break;
     case 1:
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
-        model->field_0x3ae = 10;
+        model->ot_type = 10;
         break;
     case 2:
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
-        model->field_0x3ae = 4;
-        model->field_0x3ac = 4;
+        model->ot_type = 4;
+        model->ot_no = 4;
         break;
     case 3:
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
-        model->field_0x3ae = 4;
-        model->field_0x3ac = 2;
+        model->ot_type = 4;
+        model->ot_no = 2;
         break;
     case 4:
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
-        model->field_0x3ae = 4;
-        model->field_0x3ac = 1;
+        model->ot_type = 4;
+        model->ot_no = 1;
         break;
     case 5:
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
-        model->field_0x3ae = 9;
-        model->field_0x3ac = 1;
+        model->ot_type = 9;
+        model->ot_no = 1;
         break;
     case 6:
-        model->field_0x3ae = 14;
-        model->field_0x3ac = 1;
+        model->ot_type = 14;
+        model->ot_no = 1;
         break;
     case 8:
         parts = model->getPartsPtr(info->parts - 1);
         PSMTXMultVecSR(parts->mat, &info->ofs, &pos);
         PSVECAdd(&pos, &parts->world, &pos);
-        model->field_0x3ae = 11;
+        model->ot_type = 11;
         break;
     }
-    if (model->field_0x157 != 6) {
-        OtSort(&pos, size, 1.0f, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+    if (model->ot_kind != 6) {
+        OtSort(&pos, size, 1.0f, (OT_TYPE)model->ot_type, model->ot_no);
     } else {
-        OtSort(NULL, size, 0.0f, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+        OtSort(NULL, size, 0.0f, (OT_TYPE)model->ot_type, model->ot_no);
     }
-    if (model->field_0x3ac == 0xFFFF) {
+    if (model->ot_no == 0xFFFF) {
         return;
     }
-    if (model->field_0x156 == 2) {
+    if (model->model_type == 2) {
         if (!STA_CK(STATUS_FLAG_25)) {
-            model->otw.Append(model, (void (*)(void*))InsertPacketSCR, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+            model->otw.Append(model, (void (*)(void*))InsertPacketSCR, (OT_TYPE)model->ot_type, model->ot_no);
         } else {
-            model->otw.Append(model, (void (*)(void*))InsertPacketSCRThermo, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+            model->otw.Append(model, (void (*)(void*))InsertPacketSCRThermo, (OT_TYPE)model->ot_type, model->ot_no);
         }
     } else if (STA_CK(STATUS_FLAG_09) || PS2VIF1::current_type == MPGTYPE_SSCRN) {
-        model->otw.Append(model, (void (*)(void*))InsertPacketSS, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+        model->otw.Append(model, (void (*)(void*))InsertPacketSS, (OT_TYPE)model->ot_type, model->ot_no);
     } else if (!STA_CK(STATUS_FLAG_25)) {
-        model->otw.Append(model, (void (*)(void*))InsertPacket, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+        model->otw.Append(model, (void (*)(void*))InsertPacket, (OT_TYPE)model->ot_type, model->ot_no);
     } else {
-        model->otw.Append(model, (void (*)(void*))InsertPacketThermo, (OT_TYPE)model->field_0x3ae, model->field_0x3ac);
+        model->otw.Append(model, (void (*)(void*))InsertPacketThermo, (OT_TYPE)model->ot_type, model->ot_no);
     }
 }
 
 /* Draws a model; its points are made from the matrices of its parts by the vector unit. */
 void InsertPacket(cModel* model)
 {
-    if (!STA_CK(STATUS_FLAG_37) && model->field_0x398 && model->be_flag & 0x10) {
+    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & 0x10) {
         DrawFootShadow(model);
     }
     model->otw.Open();
@@ -367,7 +367,7 @@ void InsertPacket(cModel* model)
             info = info->next_info;
             continue;
         }
-        if (model->field_0x157 == 7) {
+        if (model->ot_kind == 7) {
             if (model->be_flag & 0x08000000) {
                 if (!(info->be_flag & 0x40)) {
                     info = info->next_info;
@@ -399,7 +399,7 @@ void InsertPacket(cModel* model)
             u32 qwc = pkt->num * 4 + 3;
             u32 next = (u32)pkt + pkt->next;
             u32 alpha;
-            if (model->field_0x156 != 5) {
+            if (model->model_type != 5) {
                 alpha = tex->field_0x06;
             } else {
                 alpha = 0;
@@ -421,7 +421,7 @@ void InsertPacket(cModel* model)
             if (PS2VIF1::specular == 1) {
                 SetSpecularEnv(&model->otw);
             }
-            if (STA_CK(STATUS_FLAG_19) && model->field_0x156 == 6) {
+            if (STA_CK(STATUS_FLAG_19) && model->model_type == 6) {
                 if (ModelBuffer(&ps2gl)) {
                     StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(38));
                 } else {
@@ -441,7 +441,7 @@ void InsertPacket(cModel* model)
         }
         info = info->next_info;
     } while (info);
-    if (model->field_0x157 == 7) {
+    if (model->ot_kind == 7) {
         model->be_flag |= 0x08000000;
     }
     model->otw.Close();
@@ -525,7 +525,7 @@ void InsertPacketSCR(cModel* model)
 /* A model whose points are worked out here (shape_trans), or that has highlights. */
 void InsertPacketSS(cModel* model)
 {
-    if (!STA_CK(STATUS_FLAG_37) && model->field_0x398 && model->be_flag & 0x10) {
+    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & 0x10) {
         DrawFootShadow(model);
     }
     model->otw.Open();
@@ -822,8 +822,8 @@ float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
     } else {
         LightSetModel(model);
     }
-    if (model->field_0x156 != 2) {
-        f32 rate = model->field_0x188 * model->field_0x18c * model->model_info->field_0x44;
+    if (model->model_type != 2) {
+        f32 rate = model->alpha * model->alpha2 * model->model_info->field_0x44;
         if (rate <= 0.02f) {
             return 0.0f;
         }
@@ -865,10 +865,10 @@ float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
         amb.z = 255.0f;
     }
     f32 scale;
-    switch (model->field_0x155) {
+    switch (model->color_scale) {
     case 0:
     case 1:
-        switch (gxCsScale[model->field_0x155]) {
+        switch (gxCsScale[model->color_scale]) {
         case 0:
             scale = 1.0f;
             break;

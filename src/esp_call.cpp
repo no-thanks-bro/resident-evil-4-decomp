@@ -353,8 +353,8 @@ void setPlWaterOtType()
     Vec* foot = &pPL->getPartsPtr(3)->world;
     float height;
     if (GetWaterHeight(pPL->pos, &height) && foot->y < height) {
-        pPL->field_0x157 = 0;
+        pPL->ot_kind = 0;
     } else {
-        pPL->field_0x157 = 7;
+        pPL->ot_kind = 7;
     }
 }

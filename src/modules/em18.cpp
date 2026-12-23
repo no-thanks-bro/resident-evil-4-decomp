@@ -185,18 +185,18 @@ static void Em18_R0_Init(cEm18* em)
     u32 tex0;
     u32 tex1;
 
-    if (em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
-    tex0 = DataAdr(em->field_0x480, 8);
-    tex1 = DataAdr(em->field_0x480, 15);
-    wk->field_0x358 = ModInfoMgr.create(DataAdr(em->field_0x480, 14), tex1);
+    tex0 = DataAdr(em->motion_data, 8);
+    tex1 = DataAdr(em->motion_data, 15);
+    wk->field_0x358 = ModInfoMgr.create(DataAdr(em->motion_data, 14), tex1);
     if (wk->field_0x358) {
         em->addModel(wk->field_0x358);
         wk->field_0x358->be_flag |= 0x20;
     }
-    info = ModInfoMgr.create(DataAdr(em->field_0x480, 7), tex0);
+    info = ModInfoMgr.create(DataAdr(em->motion_data, 7), tex0);
     if (info) {
         em->addModel(info);
     }
@@ -207,8 +207,8 @@ static void Em18_R0_Init(cEm18* em)
     wk->goods = NULL;
     Em18SetCoat(em, 0);
     Em18SetGoods(em, 0);
-    em->field_0x398 = &Em10_fs_tbl;
-    em->field_0x314 = (s32)Em18_parts_tbl;
+    em->foot_shadow = &Em10_fs_tbl;
+    em->parts_tbl = (s32)Em18_parts_tbl;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 800.0f, 700.0f, 700.0f, 1800.0f, 1, 0x2000, 10);
     em->atari_info.flag |= 4;
@@ -226,7 +226,7 @@ static void Em18_R0_Init(cEm18* em)
     YarareAdd(em, &wk->field_0x1d0, -300.0f, 0.0f, 0.0f, 120.0f, 300.0f, 8, 3);
     YarareAdd(em, &wk->field_0x210, 0.0f, 0.0f, 0.0f, 120.0f, 300.0f, 14, 3);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x15, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x15, ESP_DATALOAD_FLG_0);
     Em18ClothSet(em, &wk->cloth, 0);
     wk->flag = 0;
     wk->neck_ang = 0.0f;
@@ -331,7 +331,7 @@ static void Em18TalkCk(cEm18* em)
     }
     PSMTXInverse(pPL->mat, mat);
     PSMTXMultVec(mat, &em->pos, &pos);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
         if (pos.z > 1200.0f || pos.z < 0.0f || pos.x > 700.0f || pos.x < -700.0f) {
             return;
@@ -360,7 +360,7 @@ static void Em18ActTalk(cEm18* em)
 {
     EM18_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 1:
         SubScreenOpen((SS_OPEN_FLAG)0x10, SS_ATTR_FLAG_0);
         pPL->dmg_info.time = 30;
@@ -491,14 +491,14 @@ static void Em18SetCoat(cEm18* em, u32 open)
     u32 mdl;
     u32 tex;
 
-    tex = DataAdr(em->field_0x480, 15);
+    tex = DataAdr(em->motion_data, 15);
     switch (open) {
     case 0:
     default:
-        mdl = DataAdr(em->field_0x480, 12);
+        mdl = DataAdr(em->motion_data, 12);
         break;
     case 1:
-        mdl = DataAdr(em->field_0x480, 11);
+        mdl = DataAdr(em->motion_data, 11);
         break;
     }
     info = ModInfoMgr.create(mdl, tex);
@@ -519,7 +519,7 @@ static void Em18SetGoods(cEm18* em, u32 disp)
     EM18_WORK* wk = &em->wk;
 
     if (wk->goods == NULL) {
-        cModelInfo* info = ModInfoMgr.create(DataAdr(em->field_0x480, 13), DataAdr(em->field_0x480, 6));
+        cModelInfo* info = ModInfoMgr.create(DataAdr(em->motion_data, 13), DataAdr(em->motion_data, 6));
 
         if (info) {
             em->addModel(info);
@@ -540,9 +540,9 @@ static void Em18SetBody(cEm18* em)
     u32 mdl0;
     u32 mdl1;
 
-    mdl0 = DataAdr(em->field_0x480, 18);
-    mdl1 = DataAdr(em->field_0x480, 19);
-    info = ModInfoMgr.create(mdl0, DataAdr(em->field_0x480, 6));
+    mdl0 = DataAdr(em->motion_data, 18);
+    mdl1 = DataAdr(em->motion_data, 19);
+    info = ModInfoMgr.create(mdl0, DataAdr(em->motion_data, 6));
     if (info) {
         if (wk->body[0]) {
             em->swapModelInfo(wk->body[0]->model_data, info);
@@ -551,7 +551,7 @@ static void Em18SetBody(cEm18* em)
         }
         wk->body[0] = info;
     }
-    info = ModInfoMgr.create(mdl1, DataAdr(em->field_0x480, 6));
+    info = ModInfoMgr.create(mdl1, DataAdr(em->motion_data, 6));
     if (info) {
         if (wk->body[1]) {
             em->swapModelInfo(wk->body[1]->model_data, info);

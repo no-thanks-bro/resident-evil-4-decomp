@@ -11,7 +11,7 @@
    Next: a form for VIF_MSCAL whose 0 is a variable of its own until combine. */
 void InsertPacketThermo(cModel* model)
 {
-    if (!STA_CK(STATUS_FLAG_37) && model->field_0x398 && model->be_flag & 0x10) {
+    if (!STA_CK(STATUS_FLAG_37) && model->foot_shadow && model->be_flag & 0x10) {
         DrawFootShadow(model);
     }
     model->otw.Open();
@@ -49,7 +49,7 @@ void InsertPacketThermo(cModel* model)
             info = info->next_info;
             continue;
         }
-        if (model->field_0x157 == 7) {
+        if (model->ot_kind == 7) {
             if (model->be_flag & 0x08000000) {
                 if (!(info->be_flag & 0x40)) {
                     info = info->next_info;
@@ -72,11 +72,11 @@ void InsertPacketThermo(cModel* model)
                 tex1 = SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0);
             } else {
                 int color = 0;
-                if (model->field_0x156 == 0 && model->id < 0x50) {
+                if (model->model_type == 0 && model->id < 0x50) {
                     color = 1;
-                } else if (!(poly->field_0x00 & 0x4) || model->field_0x156 == 1 || (model->field_0x156 == 6 && STA_CK(STATUS_FLAG_55))) {
-                    if (!(pG->room_no == 0x306 && model->field_0x156 == 6 && model->id == 0x51) &&
-                        !(pG->room_no == 0x327 && model->field_0x156 == 6 && model->id == 0x51 && model->pos.y > 5000.0f)) {
+                } else if (!(poly->field_0x00 & 0x4) || model->model_type == 1 || (model->model_type == 6 && STA_CK(STATUS_FLAG_55))) {
+                    if (!(pG->room_no == 0x306 && model->model_type == 6 && model->id == 0x51) &&
+                        !(pG->room_no == 0x327 && model->model_type == 6 && model->id == 0x51 && model->pos.y > 5000.0f)) {
                         color = 2;
                     }
                 }
@@ -87,7 +87,7 @@ void InsertPacketThermo(cModel* model)
             u32 qwc = pkt->num * 4 + 3;
             u32 next = (u32)pkt + pkt->next;
             u32 alpha;
-            if (model->field_0x156 != 5) {
+            if (model->model_type != 5) {
                 alpha = tex->field_0x06;
             } else {
                 alpha = 0;
@@ -106,7 +106,7 @@ void InsertPacketThermo(cModel* model)
             }
             StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, ((u32)p + 0xF) & ~0xF, 0), 0);
             SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
-            if (STA_CK(STATUS_FLAG_19) && model->field_0x156 == 6) {
+            if (STA_CK(STATUS_FLAG_19) && model->model_type == 6) {
                 if (ModelBuffer(&ps2gl)) {
                     StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(38));
                 } else {
@@ -126,7 +126,7 @@ void InsertPacketThermo(cModel* model)
         }
         info = info->next_info;
     } while (info);
-    if (model->field_0x157 == 7) {
+    if (model->ot_kind == 7) {
         model->be_flag |= 0x08000000;
     }
     model->otw.Close();

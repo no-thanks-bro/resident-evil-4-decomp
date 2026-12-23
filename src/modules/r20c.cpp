@@ -535,7 +535,7 @@ static void targetInit()
     }
     obj = SmdGetObjPtr(9);
     if (obj) {
-        obj->field_0x157 = 4;
+        obj->ot_kind = 4;
     }
     targetSet(false);
 }

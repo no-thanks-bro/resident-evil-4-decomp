@@ -167,7 +167,7 @@ static void Em24_R0_Init(cEm24* em)
     EM24_WORK* wk = &em->wk;
     float scale;
 
-    if (em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
@@ -175,7 +175,7 @@ static void Em24_R0_Init(cEm24* em)
     em->sca.x = scale;
     em->sca.y = scale;
     em->sca.z = scale;
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x1C, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x1C, ESP_DATALOAD_FLG_0);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 1000.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->atari_info.init(0.0f, -50.0f, 0.0f, 350.0f, 150.0f, 150.0f, 100.0f, 1, 0x2000, 10);
@@ -195,7 +195,7 @@ static void Em24_R0_Init(cEm24* em)
     wk->slope.x = 0.0f;
     wk->slope.y = 0.0f;
     wk->slope.z = 0.0f;
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 1:
     default:
         MotionSetCore(em, &em->motion, EmMotion(em, 15), NULL, 0, 5, 0);
@@ -237,7 +237,7 @@ static void Em24_R1_00(cEm24* em)
     case 1:
         em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI);
         MotionMove(em, NULL);
-        if (!(em->field_0x4ac & 1)) {
+        if (!(em->em_flag & 1)) {
             em->dmg_info.time = 2;
         } else if (wk->timer) {
             wk->timer--;
@@ -465,20 +465,20 @@ static void Em24_R0_Die(cEm24* em)
         pos = em->pos;
         switch (Rnd() & 0xF) {
         default:
-            model = DataAdr(em->field_0x480, 25);
-            tex = DataAdr(em->field_0x480, 26);
+            model = DataAdr(em->motion_data, 25);
+            tex = DataAdr(em->motion_data, 26);
             item = 8;
             break;
         case 12:
         case 13:
         case 14:
-            model = DataAdr(em->field_0x480, 25);
-            tex = DataAdr(em->field_0x480, 27);
+            model = DataAdr(em->motion_data, 25);
+            tex = DataAdr(em->motion_data, 27);
             item = 9;
             break;
         case 15:
-            model = DataAdr(em->field_0x480, 25);
-            tex = DataAdr(em->field_0x480, 28);
+            model = DataAdr(em->motion_data, 25);
+            tex = DataAdr(em->motion_data, 28);
             item = 10;
             break;
         }
@@ -498,9 +498,9 @@ static void Em24_R0_Die(cEm24* em)
     case 3:
         em->pos.y -= 2.0f;
         if (wk->timer) {
-            em->field_0x188 -= 0.05f;
-            if (em->field_0x188 < 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.05f;
+            if (em->alpha < 0.0f) {
+                em->alpha = 0.0f;
                 em->be_flag &= ~2;
                 em->be_flag |= 0x4000;
                 em->r_no[1]++;

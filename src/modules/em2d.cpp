@@ -840,7 +840,7 @@ void cEm2d::move()
     Em2dWaitMove(em);
     em->model_info->setBlendRatio(wk->field_0x682);
     Em2dFootMove(em);
-    if (em->hp > 0 && em->field_0x11d != 4) {
+    if (em->hp > 0 && em->type != 4) {
         if (wk->field_0x686) {
             wk->field_0x686--;
         } else {
@@ -862,7 +862,7 @@ static void Em2dSetInit(cEm2d* em)
     Vec norm;
     float floor;
 
-    em->field_0x4c7 = 1;
+    em->route_ck = 1;
     wk = &em->wk;
     wk->flag = 0;
     wk->field_0x620 = 0;
@@ -888,14 +888,14 @@ static void Em2dSetInit(cEm2d* em)
     wk->field_0x688 = 0;
     wk->field_0x68a = 0;
     wk->field_0x460 = em->pos;
-    if (em->field_0x11d != 4) {
+    if (em->type != 4) {
         EstSet(em, -1, NULL, NULL, 0x25, 0x10, 0, wk->field_0x684, em, NULL);
     }
-    if (em->field_0x11d == 4) {
-        em->field_0x4ac |= 0x40000000;
+    if (em->type == 4) {
+        em->em_flag |= 0x40000000;
     }
     em->setStatus(EM_STATUS_5);
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->r_no[0] = 1;
@@ -931,7 +931,7 @@ static void Em2dSetInit(cEm2d* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 71), NULL, 0, 5, 0);
         break;
     case 4:
-        em->field_0x4bd = 1;
+        em->set_no = 1;
         PSMTXRotRad(mat, 'y', em->ang.y);
         TransMatrix(mat, em->pos);
         from.x = 0.0f;
@@ -984,35 +984,35 @@ static void Em2d_R0_Init(cEm2d* em)
     u32 model;
     u32 tex;
 
-    em->field_0x157 = 0;
-    switch (em->field_0x11d) {
+    em->ot_kind = 0;
+    switch (em->type) {
     case 0:
     default:
-        model = DataAdr(em->field_0x480, 5);
-        tex = DataAdr(em->field_0x480, 6);
+        model = DataAdr(em->motion_data, 5);
+        tex = DataAdr(em->motion_data, 6);
         break;
     case 1:
-        model = DataAdr(em->field_0x480, 7);
-        tex = DataAdr(em->field_0x480, 8);
+        model = DataAdr(em->motion_data, 7);
+        tex = DataAdr(em->motion_data, 8);
         break;
     case 2:
-        model = DataAdr(em->field_0x480, 9);
-        tex = DataAdr(em->field_0x480, 10);
+        model = DataAdr(em->motion_data, 9);
+        tex = DataAdr(em->motion_data, 10);
         break;
     case 3:
-        model = DataAdr(em->field_0x480, 11);
-        tex = DataAdr(em->field_0x480, 12);
+        model = DataAdr(em->motion_data, 11);
+        tex = DataAdr(em->motion_data, 12);
         break;
     case 4:
-        model = DataAdr(em->field_0x480, 13);
-        tex = DataAdr(em->field_0x480, 14);
+        model = DataAdr(em->motion_data, 13);
+        tex = DataAdr(em->motion_data, 14);
         break;
     }
     if (em->modelInit(model, tex) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
-    em->field_0x314 = (s32)Em2d_parts_tbl;
+    em->parts_tbl = (s32)Em2d_parts_tbl;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 600.0f, 550.0f, 550.0f, 1000.0f, 1, 0x2000, 10);
     em->state.setFlag(1);
@@ -1034,7 +1034,7 @@ static void Em2d_R0_Init(cEm2d* em)
     em->target.x = 0.0f;
     em->target.y = 0.0f;
     em->target.z = 0.0f;
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x25, (ESP_DATALOAD_FLG)0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x25, (ESP_DATALOAD_FLG)0);
     EffEm2d_setTexRender(em);
     wk->field_0x682 = 0;
     em->model_info->setBlendRatio(0);
@@ -1045,7 +1045,7 @@ static void Em2d_R0_Init(cEm2d* em)
     wk->field_0x689 = 1;
     wk->field_0x664 = GetCtrlCtrl11();
     wk->field_0x660 = GetCtrlCtrl12();
-    if (em->field_0x11d == 4) {
+    if (em->type == 4) {
         u8 parts_no[15] = { 30, 31, 32, 33, 34, 35, 36, 49, 50, 51, 52, 53, 54, 55, 56 };
         for (u32 i = 0; i < 15; i++) {
             cParts* parts = em->getPartsPtr(parts_no[i]);
@@ -1054,8 +1054,8 @@ static void Em2d_R0_Init(cEm2d* em)
     }
     wk->field_0x470 = em->pos;
     wk->field_0x480 = em->ang;
-    wk->field_0x490 = em->field_0x4bd;
-    wk->field_0x494 = em->field_0x4bd;
+    wk->field_0x490 = em->set_no;
+    wk->field_0x494 = em->set_no;
     Em2dSetInit(em);
     MotionMove(em, NULL);
     Em2d_R0_Move(em);
@@ -1084,7 +1084,7 @@ static void Em2d_R1_00(cEm2d* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 70), NULL, 30, 5, 0);
-        em->field_0x4ac |= 0x20000000;
+        em->em_flag |= 0x20000000;
         em->hp = 1;
         wk->field_0x4 = (Rnd() & 1) + 2;
         em->r_no[2]++;
@@ -1315,7 +1315,7 @@ static void Em2d_R1_02(cEm2d* em)
                 wk->field_0x624 = 150;
             }
             if (wk->field_0x624 == 0) {
-                if (em->field_0x11d == 4 && wk->field_0xc == 1) {
+                if (em->type == 4 && wk->field_0xc == 1) {
                     wk->field_0xc = 0;
                 }
                 switch (wk->field_0xc) {
@@ -1351,7 +1351,7 @@ static void Em2d_R1_02(cEm2d* em)
             }
         }
     }
-    if (!(wk->flag & 0x2000) && !(em->field_0x4ac & 0x40000000) && (pG->field_0x8240[0] & 3) != (em->list_no & 3)) {
+    if (!(wk->flag & 0x2000) && !(em->em_flag & 0x40000000) && (pG->field_0x8240[0] & 3) != (em->list_no & 3)) {
         from.x = 0.0f;
         from.y = 500.0f;
         from.z = 0.0f;
@@ -1504,7 +1504,7 @@ static void Em2d_R1_04(cEm2d* em)
             break;
         }
         if (em->motion.field_0xcc & 1) {
-            if (em->field_0x4ac & 0x40000000) {
+            if (em->em_flag & 0x40000000) {
                 break;
             }
             cParts* parts = em->getPartsPtr(0);
@@ -2079,14 +2079,14 @@ static void Em2d_R1_0B(cEm2d* em)
         }
         break;
     }
-    em->field_0x460 = em->pos;
+    em->catch_pos = em->pos;
 }
 
 static void Em2dPlCatch_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 95), NULL, 5, 1, 0);
@@ -2103,7 +2103,7 @@ static void Em2dPlCatch_00(cPlayer* pl)
         } else {
             MotionMove(pl, NULL);
         }
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -2117,7 +2117,7 @@ static void Em2dPlCatch_00(cPlayer* pl)
                 pl->r_no[3] = 7;
             }
         }
-        if (pPL->field_0x490->r_no[0] != 1 || pPL->field_0x490->r_no[1] != 0xB) {
+        if (pPL->catch_em->r_no[0] != 1 || pPL->catch_em->r_no[1] != 0xB) {
             EndPlDamage();
             pl->dmg_info.set(0, 30);
             break;
@@ -2125,7 +2125,7 @@ static void Em2dPlCatch_00(cPlayer* pl)
         if (pl->motion.field_0xd4 > 64.7f && pl->motion.field_0xd4 < 65.3f) {
             VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         }
-        pl->r_no[2] = pl->field_0x490->r_no[2];
+        pl->r_no[2] = pl->catch_em->r_no[2];
         break;
     case 2:
     case 4:
@@ -2134,7 +2134,7 @@ static void Em2dPlCatch_00(cPlayer* pl)
         pl->r_no[2]++;
     case 3:
     case 5:
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -2153,7 +2153,7 @@ static void Em2dPlCatch_00(cPlayer* pl)
             pl->dmg_info.set(0, 30);
         }
         if (pl->motion.field_0xd4 > 14.7f && pl->motion.field_0xd4 < 15.3f) {
-            SndCall(8, 0x35, &pl->pos, pl->field_0x490->id, 0, pl);
+            SndCall(8, 0x35, &pl->pos, pl->catch_em->id, 0, pl);
         }
         break;
     case 6:
@@ -2161,7 +2161,7 @@ static void Em2dPlCatch_00(cPlayer* pl)
         EstSet(pl, -1, NULL, NULL, 0x25, 0x14, 0, 0, pl, NULL);
         pl->r_no[2]++;
     case 7:
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -2179,14 +2179,14 @@ static void Em2dPlCatch_00(cPlayer* pl)
             VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         }
         MotionMove(pl, NULL);
-        pl->r_no[2] = pl->field_0x490->r_no[2];
+        pl->r_no[2] = pl->catch_em->r_no[2];
         break;
     case 8:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 98), NULL, 5, 1, 0);
         EstSet(pl, -1, NULL, NULL, 0x25, 0x16, 0, 0, pl, NULL);
         pl->r_no[2]++;
     case 9:
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -2201,7 +2201,7 @@ static void Em2dPlCatch_00(cPlayer* pl)
             }
         }
         if (pl->motion.field_0xd4 > 14.7f && pl->motion.field_0xd4 < 15.3f) {
-            SndCall(8, 0x35, &pl->pos, pl->field_0x490->id, 0, pl);
+            SndCall(8, 0x35, &pl->pos, pl->catch_em->id, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
             EndPlDamage();
@@ -2218,12 +2218,12 @@ static void Em2dPlCatch_00(cPlayer* pl)
         }
         pl->r_no[2]++;
     case 11:
-        Em2dDieCamera((cEm2d*)pl->field_0x490);
+        Em2dDieCamera((cEm2d*)pl->catch_em);
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em2d_R1_0C(cEm2d* em)
@@ -2332,14 +2332,14 @@ static void Em2d_R1_0C(cEm2d* em)
         }
         break;
     }
-    em->field_0x460 = em->pos;
+    em->catch_pos = em->pos;
 }
 
 static void Em2dPlCatch_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 102), NULL, 5, 1, 0);
@@ -2355,8 +2355,8 @@ static void Em2dPlCatch_01(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em2d_R1_0D(cEm2d* em)
@@ -2473,7 +2473,7 @@ static void Em2dActKick(cEm* em)
 
 static void Em2dPlKick(cPlayer* pl)
 {
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.set(0, 30);
     STA_ON(STATUS_FLAG_41);
     switch (pl->r_no[2]) {
@@ -2508,7 +2508,7 @@ static void Em2dPlKick(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em2d_R1_0E(cEm2d* em)
@@ -4123,14 +4123,14 @@ static void Em2d_R1_26(cEm2d* em)
         }
         break;
     }
-    em->field_0x460 = em->pos;
+    em->catch_pos = em->pos;
 }
 
 static void Em2dPlCatch_02(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 95), NULL, 5, 1, 0);
@@ -4147,7 +4147,7 @@ static void Em2dPlCatch_02(cPlayer* pl)
         } else {
             MotionMove(pl, NULL);
         }
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -4161,7 +4161,7 @@ static void Em2dPlCatch_02(cPlayer* pl)
                 pl->r_no[3] = 7;
             }
         }
-        if (pPL->field_0x490->r_no[0] != 1 || pPL->field_0x490->r_no[1] != 0x26) {
+        if (pPL->catch_em->r_no[0] != 1 || pPL->catch_em->r_no[1] != 0x26) {
             EndPlDamage();
             pl->dmg_info.set(0, 30);
             break;
@@ -4169,7 +4169,7 @@ static void Em2dPlCatch_02(cPlayer* pl)
         if (pl->motion.field_0xd4 > 64.7f && pl->motion.field_0xd4 < 65.3f) {
             VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         }
-        pl->r_no[2] = pl->field_0x490->r_no[2];
+        pl->r_no[2] = pl->catch_em->r_no[2];
         break;
     case 2:
     case 4:
@@ -4178,7 +4178,7 @@ static void Em2dPlCatch_02(cPlayer* pl)
         pl->r_no[2]++;
     case 3:
     case 5:
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -4197,7 +4197,7 @@ static void Em2dPlCatch_02(cPlayer* pl)
             pl->dmg_info.set(0, 30);
         }
         if (pl->motion.field_0xd4 > 14.7f && pl->motion.field_0xd4 < 15.3f) {
-            SndCall(8, 0x35, &pl->pos, pl->field_0x490->id, 0, pl);
+            SndCall(8, 0x35, &pl->pos, pl->catch_em->id, 0, pl);
         }
         break;
     case 6:
@@ -4205,7 +4205,7 @@ static void Em2dPlCatch_02(cPlayer* pl)
         EstSet(pl, -1, NULL, NULL, 0x25, 0x14, 0, 0, pl, NULL);
         pl->r_no[2]++;
     case 7:
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -4223,14 +4223,14 @@ static void Em2dPlCatch_02(cPlayer* pl)
             VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
         }
         MotionMove(pl, NULL);
-        pl->r_no[2] = pl->field_0x490->r_no[2];
+        pl->r_no[2] = pl->catch_em->r_no[2];
         break;
     case 8:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 98), NULL, 5, 1, 0);
         EstSet(pl, -1, NULL, NULL, 0x25, 0x16, 0, 0, pl, NULL);
         pl->r_no[2]++;
     case 9:
-        if (!Em2dCatchCamera((cEm2d*)pl->field_0x490, pl->r_no[3], 0.3f)) {
+        if (!Em2dCatchCamera((cEm2d*)pl->catch_em, pl->r_no[3], 0.3f)) {
             if (pl->r_no[3] == 0) {
                 pl->r_no[3] = 2;
             }
@@ -4245,7 +4245,7 @@ static void Em2dPlCatch_02(cPlayer* pl)
             }
         }
         if (pl->motion.field_0xd4 > 14.7f && pl->motion.field_0xd4 < 15.3f) {
-            SndCall(8, 0x35, &pl->pos, pl->field_0x490->id, 0, pl);
+            SndCall(8, 0x35, &pl->pos, pl->catch_em->id, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
             EndPlDamage();
@@ -4262,12 +4262,12 @@ static void Em2dPlCatch_02(cPlayer* pl)
         }
         pl->r_no[2]++;
     case 11:
-        Em2dDieCamera((cEm2d*)pl->field_0x490);
+        Em2dDieCamera((cEm2d*)pl->catch_em);
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em2d_R1_27(cEm2d* em)
@@ -4283,7 +4283,7 @@ static void Em2d_R1_27(cEm2d* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if (em->field_0x4ac & 1) {
+        if (em->em_flag & 1) {
             wk->flag |= 0x200;
             em->r_no[0] = 1;
             em->r_no[1] = 0x28;
@@ -4870,7 +4870,7 @@ static void Em2d_R0_Die(cEm2d* em)
 {
     EM2D_WORK* wk = &em->wk;
 
-    em->field_0x4c7 = 0;
+    em->route_ck = 0;
     wk->flag |= 8;
     Em2d_R1_Die_tbl[em->r_no[1]](em);
 }
@@ -4917,9 +4917,9 @@ static void Em2d_R1_Die_00(cEm2d* em)
             wk->field_0x8--;
             break;
         }
-        em->field_0x188 -= 0.1f;
-        if (em->field_0x188 <= 0.0f) {
-            em->field_0x188 = 0.0f;
+        em->alpha -= 0.1f;
+        if (em->alpha <= 0.0f) {
+            em->alpha = 0.0f;
             em->be_flag &= ~2;
             wk->field_0x68a = 1;
             em->be_flag |= 0x4000;
@@ -5226,7 +5226,7 @@ static void Em2dRouteCk(cEm2d* em)
             wk->flag |= 1;
         }
     }
-    if (em->field_0x4bd == 1) {
+    if (em->set_no == 1) {
         wk->field_0x40c = SQRTF(SQ_DIST(&em->pos, &pPL->pos));
         wk->field_0x410 = SQRTF(SQ_DIST(&wk->field_0x460, &pPL->pos));
     } else {
@@ -5240,11 +5240,11 @@ static void Em2dRouteCk(cEm2d* em)
     wk->field_0x450 = pPL;
     wk->flag &= ~4;
     if (wk->flag & 0x8000) {
-        if (wk->field_0x410 < em->field_0x4a4) {
+        if (wk->field_0x410 < em->guard_r) {
             wk->flag &= ~0x8000;
         }
     } else {
-        if (em->field_0x4a4 + 10000.0f < wk->field_0x410) {
+        if (em->guard_r + 10000.0f < wk->field_0x410) {
             wk->flag |= 0x8000;
         }
     }
@@ -5283,7 +5283,7 @@ static int Em2dGetDmVal(cEm2d* em)
             break;
         }
     }
-    if (em->field_0x11d == 4 && (wk->flag & 0x800)) {
+    if (em->type == 4 && (wk->flag & 0x800)) {
         damage *= (Rnd() & 1) ? 18 : 25;
     }
     return damage;
@@ -5619,7 +5619,7 @@ static void Em2dWaitMove(cEm2d* em)
     u32 move = 0;
     float alpha;
 
-    if (em->field_0x11d == 4) {
+    if (em->type == 4) {
         return;
     }
     if (wk->field_0x614) {
@@ -5649,7 +5649,7 @@ static void Em2dWaitMove(cEm2d* em)
             wk->field_0x682 = 0;
         }
     }
-    if (em->field_0x4ac & 0x80000000) {
+    if (em->em_flag & 0x80000000) {
         return;
     }
     if (wk->field_0x682 == 255) {
@@ -5714,9 +5714,9 @@ static void Em2dWaitMove(cEm2d* em)
         }
     }
     if (info->color.a == 255) {
-        em->field_0x157 = 0;
+        em->ot_kind = 0;
     } else {
-        em->field_0x157 = 5;
+        em->ot_kind = 5;
     }
     info = em->model_info;
     if (move) {
@@ -6490,7 +6490,7 @@ static bool Em2dSideCk(cEm2d* em)
     if (!(wk->flag & 0x4000)) {
         return false;
     }
-    if (em->field_0x4ac & 0x40000000) {
+    if (em->em_flag & 0x40000000) {
         return false;
     }
     if (Rnd() & 1) {
@@ -6515,7 +6515,7 @@ static bool Em2dBackJumpCk(cEm2d* em)
     Vec from;
     Vec to;
 
-    if (em->field_0x4ac & 0x40000000) {
+    if (em->em_flag & 0x40000000) {
         return false;
     }
     if (Rnd() & 1) {
@@ -6543,7 +6543,7 @@ static bool Em2dRndCk(cEm2d* em)
     if (Rnd() & 3) {
         return false;
     }
-    if (em->field_0x4bd != 1) {
+    if (em->set_no != 1) {
         return false;
     }
     em->r_no[0] = 1;
@@ -6558,7 +6558,7 @@ static bool Em2dFlyCk(cEm2d* em)
     if (Rnd() & 3) {
         return false;
     }
-    if (em->field_0x4bd != 1) {
+    if (em->set_no != 1) {
         return false;
     }
     if (em->pl_dist < 6.4e7f) {
@@ -6596,7 +6596,7 @@ static void Em2dEffMove(cEm2d* em)
     EM2D_WORK* wk = &em->wk;
     u8 type;
 
-    if (em->field_0x11d == 4) {
+    if (em->type == 4) {
         return;
     }
     type = 0;
@@ -6697,7 +6697,7 @@ static bool Em2dWallCkR(cEm2d* em)
     if (wk->field_0x630 % 20 != 18) {
         return false;
     }
-    if (em->field_0x4ac & 0x40000000) {
+    if (em->em_flag & 0x40000000) {
         return false;
     }
     from.x = 0.0f;
@@ -6912,7 +6912,7 @@ void cEm2d::setReset(tagVec* p, tagVec* a)
     EM2D_WORK* wk = &em->wk;
     Vec v;
 
-    em->field_0x188 = 1.0f;
+    em->alpha = 1.0f;
     em->be_flag |= 2;
     em->be_flag &= ~0x10000;
     em->atari_info.flag |= 0x300;
@@ -6930,8 +6930,8 @@ void cEm2d::setReset(tagVec* p, tagVec* a)
     }
     setPos(v);
     em->old_pos = v;
-    em->field_0x4bd = wk->field_0x490;
-    em->field_0x4ac = wk->field_0x494;
+    em->set_no = wk->field_0x490;
+    em->em_flag = wk->field_0x494;
     em->hp = em->max_hp;
     wk->field_0x460 = em->pos;
     Em2dSetInit(em);
@@ -6948,7 +6948,7 @@ void cEm2d::setReset(tagVec* p, tagVec* a)
         wk->field_0x61c = 30;
     }
     wk->field_0x61c = 30;
-    if (em->field_0x4bd == 1) {
+    if (em->set_no == 1) {
         em->r_no[0] = 1;
         em->r_no[1] = 0x1D;
         em->r_no[2] = 0;

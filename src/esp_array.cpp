@@ -117,7 +117,7 @@ int EspMove()
             continue;
         }
         if (esp->parent != pEffParentWorld && esp->model) {
-            if (!esp->model->isAlive() || esp->model->field_0x114 != esp->model_no) {
+            if (!esp->model->isAlive() || esp->model->serial_no != esp->model_no) {
                 PushEsp(esp);
                 continue;
             }

@@ -547,7 +547,7 @@ static void initGunEm()
     for (int i = 0; i < num; i++) {
         pWork->em[no[i]].setEm(list_no[i], -1, false, true, true);
         cEm4e* em = (cEm4e*)pWork->em[no[i]].getPtr();
-        if (em && em->field_0x11d == 0) {
+        if (em && em->type == 0) {
             if (gatling_num++ & 1) {
                 em->setGatlingSound(1);
             }
@@ -572,7 +572,7 @@ static void startTower0Em()
         cEm* em = pWork->em[no[i]].getPtr();
 
         if (em) {
-            em->field_0x4ac |= 1;
+            em->em_flag |= 1;
             em->setNoSuspend(false);
         }
     }
@@ -616,8 +616,8 @@ static void initGon(int moving)
         }
     }
     SmdGetObjPtr(0x40)->model_info->blend_flag = 0;
-    SmdGetObjPtr(0x41)->field_0x11d = 0;
-    SmdGetObjPtr(0x42)->field_0x11d = 0;
+    SmdGetObjPtr(0x41)->type = 0;
+    SmdGetObjPtr(0x42)->type = 0;
 }
 
 /* Where the player can get on or off. */
@@ -676,7 +676,7 @@ static void rideGon(int no)
         }
     }
     int off = STA_CK(STATUS_FLAG_1A) != 0;
-    pPL->field_0x494 &= ~1;
+    pPL->carry_flag &= ~1;
     float near_dis = 1000000000000.0f;
     int near_no = GON_NUM;
     if (off == 0) {
@@ -927,7 +927,7 @@ u32 r513_em_near_delete(float dis, EM_WRAP_NO max)
                 continue;
             }
             cEm* em = pWork->em[i].getPtr();
-            if (em && em->field_0x4ac & 0x10000000) {
+            if (em && em->em_flag & 0x10000000) {
                 continue;
             }
             if (SQ_DIST(&pWork->em[i].getPtr()->pos, &pPL->pos) < dis) {
@@ -1419,7 +1419,7 @@ static void callBattery0Em()
                     pWork->em[no[call0_no]].setGoto(&call0_pos[call0_no], 1);
                     cEm* em = pWork->em[no[call0_no]].getPtr();
                     if (em) {
-                        em->field_0x4ca = 1;
+                        em->character = 1;
                     }
                     num++;
                     pWork->call_num0++;
@@ -1490,7 +1490,7 @@ static void callBattery1Em()
                     pWork->em[no[call1_no]].setGoto(&call1_pos[call1_no], 1);
                     cEm* em = pWork->em[no[call1_no]].getPtr();
                     if (em) {
-                        em->field_0x4ca = 1;
+                        em->character = 1;
                     }
                     num++;
                     pWork->call_num1++;
@@ -1601,7 +1601,7 @@ static void shootBattery0()
         }
     }
     while (!CamCtrl.IsMotionEnd()) {
-        if (em->field_0x11d == 0) {
+        if (em->type == 0) {
             if (time % 3 == 0) {
                 cEsp* esp;
 
@@ -1636,7 +1636,7 @@ static void shootBattery0()
         time++;
         SceSleep(1);
     }
-    em->field_0x4ac &= ~0x10;
+    em->em_flag &= ~0x10;
     em->setBreak();
     SceSleep(10);
 }
@@ -1648,7 +1648,7 @@ static void breakBattery0End()
         cEm4e* em = (cEm4e*)pWork->em[pWork->last_no].getPtr();
 
         if (em) {
-            em->field_0x4ac &= ~0x10;
+            em->em_flag &= ~0x10;
             em->setBreak();
             em->r_no[2] = 1;
             em->be_flag &= ~2;
@@ -1792,7 +1792,7 @@ static void tower0Task()
             pWork->last_no = no[last];
             cEm* em = pWork->em[pWork->last_no].getPtr();
             if (em) {
-                em->field_0x4ac |= 0x10;
+                em->em_flag |= 0x10;
                 is_last = 1;
             }
         }
@@ -1967,12 +1967,12 @@ static void startGon()
     SmdGetObjPtr(0x40)->model_info->blend_flag = 1;
     obj = SmdGetObjPtr(0x41);
     obj->be_flag |= 0x20;
-    obj->field_0x11d = 1;
+    obj->type = 1;
     ((cObjScr*)obj)->rotate.flag = 1;
     ((cObjScr*)obj)->rotate.speed.x = 0.01f;
     obj = SmdGetObjPtr(0x42);
     obj->be_flag |= 0x20;
-    obj->field_0x11d = 1;
+    obj->type = 1;
     ((cObjScr*)obj)->rotate.flag = 1;
     ((cObjScr*)obj)->rotate.speed.x = 0.01f;
 }
@@ -2249,7 +2249,7 @@ static void tower1End()
         cEm* em = pWork->em[no[i]].getPtr();
 
         if (em) {
-            em->field_0x4ac |= 1;
+            em->em_flag |= 1;
             em->setNoSuspend(false);
         }
     }

@@ -1047,7 +1047,7 @@ static int deleteFarEm(int num, int max, int mode, u32)
                 continue;
             }
             cEm* em = wrap[j].getPtr();
-            if (em != NULL && (em->field_0x4ac & 0x10000000)) {
+            if (em != NULL && (em->em_flag & 0x10000000)) {
                 continue;
             }
             float dis = SQ_DIST(&wrap[j].getPtr()->pos, &pPL->pos);

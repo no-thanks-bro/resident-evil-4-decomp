@@ -84,9 +84,9 @@ static void Chain_Vanish(cObjChain* obj)
         if (wk->time) {
             wk->time--;
         } else {
-            obj->field_0x188 -= 0.1f;
-            if (obj->field_0x188 <= 0.0f) {
-                obj->field_0x188 = 0.0f;
+            obj->alpha -= 0.1f;
+            if (obj->alpha <= 0.0f) {
+                obj->alpha = 0.0f;
                 obj->r_no[0] = 1;
                 obj->r_no[1] = 2;
                 obj->r_no[2] = 0;

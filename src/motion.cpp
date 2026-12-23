@@ -43,7 +43,7 @@ void PartsWorldPosCalc(cModel* model)
 
 void MotionBlendOff(cModel* model)
 {
-    model->field_0x310 = NULL;
+    model->blend_motion = NULL;
 }
 
 void MotionPause(cModel* model)
@@ -113,7 +113,7 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     memset(pos_key, 0, sizeof(pos_key));
     memset(ang_key, 0, sizeof(ang_key));
     if (!(info->state & 0x20000000)) {
-        model->field_0x310 = NULL;
+        model->blend_motion = NULL;
     }
     info->pos = info->old_pos = vecZero;
     info->loop_pos = vecZero;
@@ -384,27 +384,27 @@ int MotionMove(cModel* model, CAMERA* camera)
     Vec blend_speed;
     Vec blend_ang;
 
-    if (model->field_0x310) {
-        model->field_0x310->field_0xd8 = model->motion.field_0xd8;
+    if (model->blend_motion) {
+        model->blend_motion->field_0xd8 = model->motion.field_0xd8;
     }
     MOTION_INFO* info = &model->motion;
     if (model->motion.flag & 1) {
         MotionGetSpeed(model, info, 0, &speed, &ang_speed);
-        if (model->field_0x310) {
-            model->field_0x310->state |= 0x8000000;
-            ratio = model->field_0x310->blend_ratio;
-            if (!(model->field_0x310->state & 0x80000000)) {
+        if (model->blend_motion) {
+            model->blend_motion->state |= 0x8000000;
+            ratio = model->blend_motion->blend_ratio;
+            if (!(model->blend_motion->state & 0x80000000)) {
                 if (ratio != 0.0f) {
-                    model->field_0x310->hokan_count = 0;
-                    MotionGetSpeed(model, model->field_0x310, 0, &blend_speed, &blend_ang);
+                    model->blend_motion->hokan_count = 0;
+                    MotionGetSpeed(model, model->blend_motion, 0, &blend_speed, &blend_ang);
                     f32 rest = 1.0f - ratio;
                     VecLinearCombination(blend_speed, ratio, speed, rest, speed);
                     VecLinearCombination(blend_ang, ratio, ang_speed, rest, ang_speed);
                 }
             } else {
                 if (ratio != 0.0f) {
-                    model->field_0x310->hokan_count = 0;
-                    MotionGetSpeed(model, model->field_0x310, 0, &blend_speed, &blend_ang);
+                    model->blend_motion->hokan_count = 0;
+                    MotionGetSpeed(model, model->blend_motion, 0, &blend_speed, &blend_ang);
                     f32 rest = 1.0f;
                     VecLinearCombination(blend_speed, ratio, speed, rest, speed);
                     VecLinearCombination(blend_ang, ratio, ang_speed, rest, ang_speed);
@@ -464,21 +464,21 @@ int MotionMove(cModel* model, CAMERA* camera)
     {
         cParts* p;
         model->motion.flag &= ~0x2000;
-        if (model->field_0x310) {
-            model->field_0x310->state |= 0x8000000;
-            ratio = model->field_0x310->blend_ratio;
-            if (!(model->field_0x310->state & 0x80000000)) {
+        if (model->blend_motion) {
+            model->blend_motion->state |= 0x8000000;
+            ratio = model->blend_motion->blend_ratio;
+            if (!(model->blend_motion->state & 0x80000000)) {
                 if (ratio != 0.0f) {
                     for (p = model->parts; p; p = p->next_parts) {
                         if (!(p->field_0x114 & 0x3000000)) {
                             SavePoseM(p);
                         }
                     }
-                    MotionMoveCore(model, model->field_0x310, NULL);
-                    MotionSequenceCtrl(model->field_0x310);
-                    model->matBlend(model->field_0x310->blend_ratio, 0);
+                    MotionMoveCore(model, model->blend_motion, NULL);
+                    MotionSequenceCtrl(model->blend_motion);
+                    model->matBlend(model->blend_motion->blend_ratio, 0);
                 } else {
-                    MotionSequenceCtrl(model->field_0x310);
+                    MotionSequenceCtrl(model->blend_motion);
                 }
             } else {
                 if (ratio != 0.0f) {
@@ -493,16 +493,16 @@ int MotionMove(cModel* model, CAMERA* camera)
                             ClearPose(p);
                         }
                     }
-                    MotionMoveCore(model, model->field_0x310, NULL);
-                    MotionSequenceCtrl(model->field_0x310);
+                    MotionMoveCore(model, model->blend_motion, NULL);
+                    MotionSequenceCtrl(model->blend_motion);
                     for (p = model->parts; p; p = p->next_parts) {
                         if (!(p->field_0x114 & 0x3000000)) {
                             AddPose(p);
                         }
                     }
-                    model->matBlend(model->field_0x310->blend_ratio, blend_marked);
+                    model->matBlend(model->blend_motion->blend_ratio, blend_marked);
                 } else {
-                    MotionSequenceCtrl(model->field_0x310);
+                    MotionSequenceCtrl(model->blend_motion);
                 }
             }
         }
@@ -619,7 +619,7 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
     _HERMITE_SET hermite;
     _HERMITE_SET* set = &hermite;
     int track_num = info->track_num;
-    s16* mirror = (s16*)model->field_0x314;
+    s16* mirror = (s16*)model->parts_tbl;
 
     int i = 0;
 
@@ -767,7 +767,7 @@ inline bool isHumanSize(int id)
 /* Whether the parts of this model may have a size of their own */
 static bool isScaleModel(cModel* model)
 {
-    if (model->field_0x156) {
+    if (model->model_type) {
         return true;
     }
     return !isHumanSize(model->id);
@@ -1008,7 +1008,7 @@ void MotionGetSpeed(cModel* model, MOTION_INFO* info, u8 flag, tagVec* speed, ta
     m[2][0] = -m[2][0];
     PSMTXMultVecSR(m, speed, speed);
     if (info->flag & MOTION_MIRROR) {
-        if (model->field_0x314 == 0) {
+        if (model->parts_tbl == 0) {
             info->flag &= ~MOTION_MIRROR;
         } else {
             ang_speed->y = -ang_speed->y;

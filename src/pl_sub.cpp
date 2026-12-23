@@ -1288,14 +1288,14 @@ void SetPlDamage(cEm* em, void (*func)(cPlayer*))
     Pl_func_tbl[4] = func;
     pPL->setRno(4, 0, 0, 0);
     pl->dmg_info.set(0, 10);
-    pl->field_0x490 = em;
+    pl->catch_em = em;
 }
 
 void EndPlDamage()
 {
     cPlayer* pl = pPL;
 
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
     pl->dmg_info.clear();
     pPL->setRno(0, 0, 0, 0);
     pl->atari_info.on();
@@ -1345,20 +1345,20 @@ void SetSubDamage(cEm* em, void (*func)())
             leon->setRno(4, 0, 0, 0);
             sub->dmg_info.set(0, 10);
             sub->atari_info.onOba();
-            sub->field_0x490 = em;
+            sub->catch_em = em;
         } else if (sub->id == 3) {
             ((cSubChar*)sub)->setEmFunc(func);
             sub->setRno(4, 0, 0, 0);
             sub->dmg_info.set(0, 10);
             sub->atari_info.onOba();
-            sub->field_0x490 = em;
+            sub->catch_em = em;
         } else {
             cSubLuis* luis = (cSubLuis*)sub;
             luis->setEmFunc(func);
             luis->setRno(4, 0, 0, 0);
             sub->dmg_info.set(0, 10);
             sub->atari_info.onOba();
-            sub->field_0x490 = em;
+            sub->catch_em = em;
         }
     }
 }
@@ -1369,7 +1369,7 @@ void EndSubDamage()
 
     if (sub) {
         if (sub->id == 3) {
-            sub->field_0x480 = sub->field_0x484;
+            sub->motion_data = sub->org_motion_data;
             sub->dmg_info.clear();
             ((cSubChar*)sub)->endDamage();
             sub->setRno(0, 0, 0, 0);
@@ -1377,7 +1377,7 @@ void EndSubDamage()
             sub->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             sub->atari_info.set(400.0f, 200.0f, 10);
         } else if (sub->id == 4) {
-            sub->field_0x480 = sub->field_0x484;
+            sub->motion_data = sub->org_motion_data;
             sub->dmg_info.clear();
             ((cSubLuis*)sub)->endDamage();
             sub->setRno(0, 0, 0, 0);
@@ -1385,7 +1385,7 @@ void EndSubDamage()
             sub->atari_info.setPriority(cAtariInfo::PRIORITY_0);
             sub->atari_info.set(400.0f, 200.0f, 10);
         } else if (sub->id == 2) {
-            sub->field_0x480 = sub->field_0x484;
+            sub->motion_data = sub->org_motion_data;
             sub->dmg_info.clear();
             ((cSubSubLeon*)sub)->endDamage();
             sub->setRno(0, 0, 0, 0);
@@ -1461,7 +1461,7 @@ void SubCharInit(u8 kind, const Vec& pos, float ang)
             em->setPos(pos);
             setAngY(em, ang);
         }
-        em->field_0x4ac |= 1;
+        em->em_flag |= 1;
         pSUB = (cPlayer*)em;
     }
 }

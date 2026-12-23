@@ -266,7 +266,7 @@ static void eventTask()
     list->pos_z = 3078;
     list->ang_y = 0x3FA4;
     list->flag |= 1;
-    list->field_0x03 = 1;
+    list->set_no = 1;
     SceEventStart(false);
     SndStrReq(pWork->str, 2, 0, 0);
     pWork->em.setNoSuspend(true);

@@ -10,3 +10,48 @@ cCoord field_0x50 local_mat    # the same, as the parent sees it
 cCoord field_0xa0 old_world    # world, one frame before
 cCoord field_0xb0 older_world  # two frames before
 cCoord field_0xf0 world_sca    # the scale with that of the parents
+cModel field_0x114 serial_no       # of the manager; tells a new model in the same place from the old one
+cModel field_0x11d type            # which one of its kind
+cModel field_0x120 move_speed      # of an effect that flies (cObj04)
+cModel field_0x140 wall_normal     # of the wall it has touched, 0 = none
+cModel field_0x150 floor_normal    # of the floor it stands on
+cModel field_0x155 color_scale     # how much brighter its colors come out, for gxCsScale
+cModel field_0x156 model_type      # what kind of model: 1 = map, 2 = effect, 5 = piece of the room, ...
+cModel field_0x157 ot_kind         # how AppendModelOt() puts it into the ordering table
+cModel field_0x161 add_r           # setAddColor()
+cModel field_0x162 add_g
+cModel field_0x163 add_b
+cModel field_0x164 fix_parts       # number + 1 of the part that partsFixAdjust() keeps in its place
+cModel field_0x170 fix_pos         # that place
+cModel field_0x188 alpha           # 0 = cannot be seen
+cModel field_0x18c alpha2          # the same once more, for the fade of a screen
+cModel field_0x310 blend_motion    # a motion that is mixed in, NULL = none
+cModel field_0x314 parts_tbl       # for a motion played mirrored: which parts change places
+cModel field_0x398 foot_shadow     # FOOT_SHADOW_DATA
+cModel field_0x3ac ot_no           # its place there, 0xFFFF = by the distance
+cModel field_0x3ae ot_type         # OT_TYPE
+cEm field_0x460 catch_pos          # where it stands while it holds somebody
+cEm field_0x470 carry_move         # how far the thing it stands on has moved
+cEm field_0x480 motion_data        # a data file with its motions
+cEm field_0x484 org_motion_data    # its own one, while motion_data is that of an enemy who holds it
+cEm field_0x490 catch_em           # who holds it, or whom it holds
+cEm field_0x494 carry_flag         # 1 = carry_move is valid
+cEm field_0x49c sub_dist           # the same to the partner
+cEm field_0x4a0 catch_ang          # how far it still has to turn, with catch_ofs
+cEm field_0x4a4 guard_r            # how near somebody has to come
+cEm field_0x4ac em_flag            # a meaning of its own for each kind of enemy
+cEm field_0x4b4 item_id            # setItem(): what it leaves behind, 0xFFFF = nothing
+cEm field_0x4b6 item_num
+cEm field_0x4b8 item_flag_no
+cEm field_0x4ba item_room_flag_no
+cEm field_0x4bd set_no             # what it does at first
+cEm field_0x4c3 route_point        # the point it goes to next, -1 = none
+cEm field_0x4c4 route_goal         # the one nearest to its target
+cEm field_0x4c5 route_near         # the one nearest to itself
+cEm field_0x4c7 route_ck           # 1 = it takes its turn in RouteCk()
+cEm field_0x4ca character          # how it behaves
+cEm field_0x4cb item_eff_type
+EM_LIST field_0x03 set_no          # the values for cEm
+EM_LIST field_0x04 em_flag
+EM_LIST field_0x0b character
+EM_LIST field_0x1a guard_r         # in units of 1000

@@ -367,7 +367,7 @@ static void checkAction(cEmSwitch* em)
     if (ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) > PI / 4) {
         return;
     }
-    if (em->field_0x11d != 1) {
+    if (em->type != 1) {
         if (ABSF(Muku(&em->pos, &pPL->pos, em->ang.y, PI)) > PI / 2) {
             return;
         }

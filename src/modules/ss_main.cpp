@@ -283,13 +283,13 @@ void SubScreenTask()
                     }
                 }
                 if (g_pPl) {
-                    g_pPl->field_0x18c = 1.0f - alpha;
+                    g_pPl->alpha2 = 1.0f - alpha;
                 }
                 if (g_pWp) {
-                    g_pWp->field_0x18c = 1.0f - alpha;
+                    g_pWp->alpha2 = 1.0f - alpha;
                 }
                 if (g_pBl) {
-                    g_pBl->field_0x18c = 1.0f - alpha;
+                    g_pBl->alpha2 = 1.0f - alpha;
                 }
                 weaponMotionMove();
             }
@@ -922,13 +922,13 @@ static void weaponChangeTask()
             wk->wep_time--;
             float alpha = (float)wk->wep_time / (float)wep_fade_out_time;
             if (g_pPl) {
-                g_pPl->field_0x188 = alpha;
+                g_pPl->alpha = alpha;
             }
             if (g_wp_flag) {
-                g_pWp->field_0x188 = alpha;
+                g_pWp->alpha = alpha;
             }
             if (g_bl_flag) {
-                g_pBl->field_0x188 = alpha;
+                g_pBl->alpha = alpha;
             }
             if (wk->wep_time <= 0) {
                 if (g_pPl) {
@@ -991,15 +991,15 @@ static void weaponChangeTask()
             }
             if (g_pPl) {
                 g_pPl->be_flag |= 2;
-                g_pPl->field_0x188 = 0.0f;
+                g_pPl->alpha = 0.0f;
             }
             if (g_wp_flag) {
                 g_pWp->be_flag |= 2;
-                g_pWp->field_0x188 = 0.0f;
+                g_pWp->alpha = 0.0f;
             }
             if (g_bl_flag) {
                 g_pBl->be_flag |= 2;
-                g_pBl->field_0x188 = 0.0f;
+                g_pBl->alpha = 0.0f;
             }
             weaponMotionMove();
             wk->wep_req[req_no].on = 0;
@@ -1010,23 +1010,23 @@ static void weaponChangeTask()
             wk->wep_time++;
             float alpha = (float)wk->wep_time / (float)wep_fade_in_time;
             if (g_pPl) {
-                g_pPl->field_0x188 = alpha;
+                g_pPl->alpha = alpha;
             }
             if (g_wp_flag) {
-                g_pWp->field_0x188 = alpha;
+                g_pWp->alpha = alpha;
             }
             if (g_bl_flag) {
-                g_pBl->field_0x188 = alpha;
+                g_pBl->alpha = alpha;
             }
             if (wk->wep_time >= wep_fade_in_time) {
                 if (g_pPl) {
-                    g_pPl->field_0x188 = 1.0f;
+                    g_pPl->alpha = 1.0f;
                 }
                 if (g_wp_flag) {
-                    g_pWp->field_0x188 = 1.0f;
+                    g_pWp->alpha = 1.0f;
                 }
                 if (g_bl_flag) {
-                    g_pBl->field_0x188 = 1.0f;
+                    g_pBl->alpha = 1.0f;
                 }
                 wk->wep_step = 0;
             }

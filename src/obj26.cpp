@@ -21,7 +21,7 @@ void cObj26::move()
         return;
     }
     Obj26_move_tbl[r_no[1]](this);
-    if (field_0x188 == 0.0f) {
+    if (alpha == 0.0f) {
         ObjMgr.destroy(this);
     }
 }
@@ -52,9 +52,9 @@ static void Obj26_Vanish(cObj26* obj)
         obj->r_no[2]++;
     case 1:
         obj->sca.y = obj->sca.z = obj->sca.x = obj->sca.x * 0.9f;
-        obj->field_0x188 *= 0.9f;
-        if (obj->field_0x188 <= 0.01f) {
-            obj->field_0x188 = 0.0f;
+        obj->alpha *= 0.9f;
+        if (obj->alpha <= 0.01f) {
+            obj->alpha = 0.0f;
             obj->r_no[2]++;
         } else if (obj->motion.data) {
             MotionMove(obj, NULL);

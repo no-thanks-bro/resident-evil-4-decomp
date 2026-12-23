@@ -88,7 +88,7 @@ void espgen10_MoveSub(cEspgen* gen)
     cEspSeqTbl* tbl = &head->tbl[wk->no];
     cModel* model = wk->model;
 
-    if (model && (!model->isAlive() || model->field_0x114 != wk->model_no)) {
+    if (model && (!model->isAlive() || model->serial_no != wk->model_no)) {
         PushEspgen(gen);
         return;
     }

@@ -152,7 +152,7 @@ void cObjGon::SatMove(cObjGon* obj, tagVec* old_pos)
     if (!(pl->field_0x524 & 0x100)) {
         if (SatMoveSub(obj, pl, &pos, &move) == 1) {
             pG->field_0x7e80 = move;
-            CamCtrl.qfps.setPlayerLocation(pl->mat, pl->field_0x150);
+            CamCtrl.qfps.setPlayerLocation(pl->mat, pl->floor_normal);
             STA_ON(STATUS_FLAG_1A);
         }
     }
@@ -177,18 +177,18 @@ void cObjGon::SatMove(cObjGon* obj, tagVec* old_pos)
 
 int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
 {
-    if (obj->wk.no == 3 && model->field_0x156 == 0) {
+    if (obj->wk.no == 3 && model->model_type == 0) {
         model->be_flag &= ~0x100000;
-        ((cEm*)model)->field_0x494 &= ~1;
+        ((cEm*)model)->carry_flag &= ~1;
         Vec zero = { 0.0f, 0.0f, 0.0f };
-        ((cEm*)model)->field_0x470 = zero;
+        ((cEm*)model)->carry_move = zero;
         if (IsGanado(model->id) == 1 && model->id != 0x18) {
             cEm* wep = ((cEm10*)model)->wep;
             if (wep) {
                 wep->be_flag &= ~0x100000;
-                wep->field_0x494 &= ~1;
+                wep->carry_flag &= ~1;
                 Vec zero = { 0.0f, 0.0f, 0.0f };
-                wep->field_0x470 = zero;
+                wep->carry_move = zero;
             }
         }
     }
@@ -198,11 +198,11 @@ int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
         Vec new_pos;
         PSVECAdd(&model->pos, (Vec*)move, &new_pos);
         model->setPos(new_pos);
-        if (model->field_0x156 == 0) {
+        if (model->model_type == 0) {
             model->be_flag |= 0x100000;
-            ((cEm*)model)->field_0x494 |= 1;
-            ((cEm*)model)->field_0x470 = *move;
-            PSVECAdd(&((cEm*)model)->field_0x460, (Vec*)move, &((cEm*)model)->field_0x460);
+            ((cEm*)model)->carry_flag |= 1;
+            ((cEm*)model)->carry_move = *move;
+            PSVECAdd(&((cEm*)model)->catch_pos, (Vec*)move, &((cEm*)model)->catch_pos);
             if (IsGanado(model->id) == 1 && model->id != 0x18) {
                 if (((cEm10*)model)->wep) {
                     cEm* wep = ((cEm10*)model)->wep;
@@ -218,8 +218,8 @@ int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
                         parts->mat[3][3] = 1.0f;
                     }
                     wep->be_flag |= 0x100000;
-                    wep->field_0x494 |= 1;
-                    wep->field_0x470 = *move;
+                    wep->carry_flag |= 1;
+                    wep->carry_move = *move;
                 }
             }
         }

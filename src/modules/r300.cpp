@@ -246,8 +246,8 @@ void R300Init()
 
         list.id = 0x1D;
         list.type = 14;
-        list.field_0x03 = 0x1C;
-        list.field_0x04 = 0;
+        list.set_no = 0x1C;
+        list.em_flag = 0;
         list.pos_x = -589;
         list.pos_y = -690;
         list.pos_z = -1107;
@@ -255,13 +255,13 @@ void R300Init()
         list.ang_y = 15837;
         list.ang_z = 0;
         list.hp = 0;
-        list.field_0x1a = 1;
-        list.field_0x0b = 1;
+        list.guard_r = 1;
+        list.character = 1;
         EmSetEvent(&list);
         list.id = 0x1D;
         list.type = 15;
-        list.field_0x03 = 0x1C;
-        list.field_0x04 = 0;
+        list.set_no = 0x1C;
+        list.em_flag = 0;
         list.pos_x = -658;
         list.pos_y = -690;
         list.pos_z = -1118;
@@ -269,13 +269,13 @@ void R300Init()
         list.ang_y = 12196;
         list.ang_z = 0;
         list.hp = 0;
-        list.field_0x1a = 1;
-        list.field_0x0b = 1;
+        list.guard_r = 1;
+        list.character = 1;
         EmSetEvent(&list);
         list.id = 0x1D;
         list.type = 16;
-        list.field_0x03 = 0x1C;
-        list.field_0x04 = 0;
+        list.set_no = 0x1C;
+        list.em_flag = 0;
         list.pos_x = -488;
         list.pos_y = -690;
         list.pos_z = -1136;
@@ -283,8 +283,8 @@ void R300Init()
         list.ang_y = -4551;
         list.ang_z = 0;
         list.hp = 0;
-        list.field_0x1a = 1;
-        list.field_0x0b = 1;
+        list.guard_r = 1;
+        list.character = 1;
         EmSetEvent(&list);
     }
     if (!RSF_CK(pG->room_no, FLAG_START)) {
@@ -390,7 +390,7 @@ void R300Main()
     if (SceCountEmAlive(0x10, 0x20) == 3 && pWork->rock && pG->pl_life > 0 && !pPL->dmg_info.isDamage()) {
         if (SQ_DIST_XZ(&pPL->pos, &pWork->rock->pos) < 6250000.0f) {
             RSF_ON(pG->room_no, FLAG_ROCK);
-            pWork->rock->field_0x4ac |= 1;
+            pWork->rock->em_flag |= 1;
         }
     }
     if (!RSF_CK(pG->room_no, FLAG_LIGHT_BROKEN)) {
@@ -637,7 +637,7 @@ static void foundTask()
     RMF_ON(ROOM_BGM);
     SceSleep(15);
     RSF_ON(pG->room_no, FLAG_FOUND);
-    SmdGetObjPtr(0)->field_0x11d = 0;
+    SmdGetObjPtr(0)->type = 0;
     pPL->setPos(-19430.0f, -18000.0f, -7920.0f);
     pPL->setAng(0.0f, -3.04f, 0.0f);
     pWork->light_pos.x = -27548.0f;

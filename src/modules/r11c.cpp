@@ -368,7 +368,7 @@ static void fightTask()
         Vec pos = { 107427.0f, 4.0f, -48370.0f };
         setPosAng(pWork->luis, pos, 1.27f);
     }
-    pWork->luis->field_0x4bd = 1;
+    pWork->luis->set_no = 1;
     pWork->luis_module = SearchEmModule(4);
     setPosAng(pPL, 107436.0f, 4.0f, -47160.0f, -2.41f);
     SceSleep(2);
@@ -459,7 +459,7 @@ static void fightTask()
         time++;
         if (time == 3600) {
             RSF_ON(pG->room_no, 6);
-            pWork->luis->field_0x4bd = 2;
+            pWork->luis->set_no = 2;
             cObjLadder* ladder;
             if (getRoomEtcLadder(6, &ladder, 1)) {
                 ladder->setOn();

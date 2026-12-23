@@ -299,16 +299,16 @@ void cEm25::move()
 
 static void Em25_R0_Init(cEm25* em)
 {
-    em->field_0x4c7 = 1;
+    em->route_ck = 1;
     EM25_WORK* wk = &em->wk;
 
-    if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
     em->setStatus(EM_STATUS_B);
-    em->field_0x314 = (s32)Em25_parts_tbl;
-    EspDataLoad(DataAdr(em->field_0x480, 7), 0x1D, ESP_DATALOAD_FLG_0);
+    em->parts_tbl = (s32)Em25_parts_tbl;
+    EspDataLoad(DataAdr(em->motion_data, 7), 0x1D, ESP_DATALOAD_FLG_0);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->atari_info.init(0.0f, 500.0f, 0.0f, 350.0f, 350.0f, 350.0f, 1000.0f, 1, 0x2000, 10);
@@ -331,7 +331,7 @@ static void Em25_R0_Init(cEm25* em)
         wk->tentacle[i] = NULL;
     }
     wk->eff_id = 0x47;
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->r_no[0] = 1;
@@ -417,7 +417,7 @@ static void Em25_R1_01(cEm25* em)
         em->sca.x = 1.0f;
         em->sca.y = 1.0f;
         em->sca.z = 1.0f;
-        em->field_0x188 = 1.0f;
+        em->alpha = 1.0f;
         em->hp = em->max_hp;
         em->be_flag |= 2;
         RotMatrix(em->mat, em->ang);
@@ -778,7 +778,7 @@ static void Em25_R1_07(cEm25* em)
         }
         break;
     }
-    em->field_0x460 = em->pos;
+    em->catch_pos = em->pos;
 }
 
 /* The player while it sits on his face. */
@@ -788,7 +788,7 @@ static void Em25PlCatch_00(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         if (pG->field_0x7eea == 2) {
@@ -824,8 +824,8 @@ static void Em25PlCatch_00(cPlayer* pl)
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* Grows out of the neck of an enemy. */
@@ -845,22 +845,22 @@ static void Em25_R1_08(cEm25* em)
         wk->atk_enable = 0;
         wk->scale_y = 1.0f;
         em->be_flag |= 2;
-        em->field_0x188 = 0.0f;
+        em->alpha = 0.0f;
         em->r_no[2]++;
     case 1:
         em->sca.x = em->sca.x * 0.9f + 0.1f;
         em->sca.y = em->sca.y * 0.9f + 0.1f;
         em->sca.z = em->sca.z * 0.9f + 0.1f;
-        em->field_0x188 += 0.1f;
-        if (em->field_0x188 > 1.0f) {
-            em->field_0x188 = 1.0f;
+        em->alpha += 0.1f;
+        if (em->alpha > 1.0f) {
+            em->alpha = 1.0f;
         }
         Em25ParentMove(em);
         if (MotionMove(em, NULL)) {
             em->sca.x = 1.0f;
             em->sca.y = 1.0f;
             em->sca.z = 1.0f;
-            em->field_0x188 = 1.0f;
+            em->alpha = 1.0f;
             em->hp = 0;
             wk->atk_enable = 1;
             em->r_no[0] = 1;
@@ -1725,23 +1725,23 @@ static void Em25TentacleSet(cEm25* em)
     ang.x = RAD(-10.6f);
     ang.y = RAD(-3.8f);
     ang.z = RAD(160.7f);
-    wk->tentacle[0] = (cObj16*)SetObj16(DataAdr(em->field_0x480, 49), DataAdr(em->field_0x480, 50), em, em, 33, 7, &pos, &ang);
+    wk->tentacle[0] = (cObj16*)SetObj16(DataAdr(em->motion_data, 49), DataAdr(em->motion_data, 50), em, em, 33, 7, &pos, &ang);
     if (wk->tentacle[0]) {
-        MotSetObj16(wk->tentacle[0], DataAdr(em->field_0x480, 51), 4, 0);
+        MotSetObj16(wk->tentacle[0], DataAdr(em->motion_data, 51), 4, 0);
     }
     ang.x = 0.0f;
     ang.y = 0.0f;
     ang.z = RAD(192.9f);
-    wk->tentacle[1] = (cObj16*)SetObj16(DataAdr(em->field_0x480, 49), DataAdr(em->field_0x480, 50), em, em, 34, 7, &pos, &ang);
+    wk->tentacle[1] = (cObj16*)SetObj16(DataAdr(em->motion_data, 49), DataAdr(em->motion_data, 50), em, em, 34, 7, &pos, &ang);
     if (wk->tentacle[1]) {
-        MotSetObj16(wk->tentacle[1], DataAdr(em->field_0x480, 51), 4, frame);
+        MotSetObj16(wk->tentacle[1], DataAdr(em->motion_data, 51), 4, frame);
     }
     ang.x = RAD(38.3f);
     ang.y = 0.0f;
     ang.z = PI;
-    wk->tentacle[2] = (cObj16*)SetObj16(DataAdr(em->field_0x480, 49), DataAdr(em->field_0x480, 50), em, em, 35, 7, &pos, &ang);
+    wk->tentacle[2] = (cObj16*)SetObj16(DataAdr(em->motion_data, 49), DataAdr(em->motion_data, 50), em, em, 35, 7, &pos, &ang);
     if (wk->tentacle[2]) {
-        MotSetObj16(wk->tentacle[2], DataAdr(em->field_0x480, 51), 4, frame * 2);
+        MotSetObj16(wk->tentacle[2], DataAdr(em->motion_data, 51), 4, frame * 2);
     }
     wk->flag |= 0x10;
 }

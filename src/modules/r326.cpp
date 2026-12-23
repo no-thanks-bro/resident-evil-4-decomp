@@ -69,11 +69,11 @@ static void objLight()
     if (STA_CK(STATUS_FLAG_25)) {
         pWork->obj->light_info.flag = 0x80;
         if (!RSF_CK(pG->room_no, 3)) {
-            pWork->obj->field_0x156 = 0;
+            pWork->obj->model_type = 0;
         }
     } else {
         pWork->obj->light_info.flag = 0x10;
-        pWork->obj->field_0x156 = 1;
+        pWork->obj->model_type = 1;
     }
 }
 

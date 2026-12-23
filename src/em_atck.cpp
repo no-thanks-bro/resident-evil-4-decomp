@@ -1100,7 +1100,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         if (wep == 0x2E) {
             switch (em->id) {
             case 0x5D:
-                if (em->field_0x11d != 3) {
+                if (em->type != 3) {
                     continue;
                 }
             case 0x10:
@@ -1145,7 +1145,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
             case 0x4C:
             case 0x4D:
             case 0x4F:
-                if (IsGanado(em->id) == true && em->field_0x11d == 6) {
+                if (IsGanado(em->id) == true && em->type == 6) {
                     continue;
                 }
                 break;
@@ -1294,7 +1294,7 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
         if (wep == 0x2E) {
             switch (em->id) {
             case 0x5D:
-                if (em->field_0x11d != 3) {
+                if (em->type != 3) {
                     continue;
                 }
             case 0x10:
@@ -1339,7 +1339,7 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
             case 0x4C:
             case 0x4D:
             case 0x4F:
-                if (IsGanado(em->id) == true && em->field_0x11d == 6) {
+                if (IsGanado(em->id) == true && em->type == 6) {
                     continue;
                 }
                 break;
@@ -1874,7 +1874,7 @@ int LifeDownSet2(cEm* em, int damage, int rnd, u32 flag)
 void PlSetDamage(int kind, int damage, u32 flag)
 {
     pPL->dmg_info.set(0, 30);
-    pPL->field_0x480 = pPL->field_0x484;
+    pPL->motion_data = pPL->org_motion_data;
     if (damage) {
         LifeDownSet2(pPL, damage, 0, flag);
     }
@@ -2145,13 +2145,13 @@ void EmCatchPLSet(cEm* em, float ang, u32 mode, float x, float y, float z, void 
 
     ang_y = em->ang.y;
     ang_y += Muku(&em->pos, &pPL->pos, ang_y, PI);
-    em->field_0x4a0 = Muku2(em->ang.y, LIMIT_ANGLE(ang_y), PI);
+    em->catch_ang = Muku2(em->ang.y, LIMIT_ANGLE(ang_y), PI);
     ang_y = pPL->ang.y;
     ang_y += Muku(&pPL->pos, &em->pos, ang_y, PI);
     ang_y += ang;
     ang_y = LIMIT_ANGLE(ang_y);
-    pPL->field_0x4a0 = Muku2(pPL->ang.y, ang_y, PI);
-    ang_y = pPL->ang.y + pPL->field_0x4a0;
+    pPL->catch_ang = Muku2(pPL->ang.y, ang_y, PI);
+    ang_y = pPL->ang.y + pPL->catch_ang;
     PSMTXRotRad(mat, 'y', LIMIT_ANGLE(ang_y));
     TransMatrix(mat, pPL->pos);
     pos.x = x;
@@ -2181,11 +2181,11 @@ void EmCatchPLSet(cEm* em, float ang, u32 mode, float x, float y, float z, void 
         em->catch_ofs = ofs;
         break;
     }
-    em->field_0x460 = em->pos;
-    pPL->field_0x460 = pPL->pos;
-    em->field_0x490 = pPL;
-    pPL->field_0x490 = em;
-    pPL->field_0x480 = em->field_0x480;
+    em->catch_pos = em->pos;
+    pPL->catch_pos = pPL->pos;
+    em->catch_em = pPL;
+    pPL->catch_em = em;
+    pPL->motion_data = em->motion_data;
     SetPlDamage(em, func);
 }
 
@@ -2199,12 +2199,12 @@ void EmCatchSubSet(cEm* em, cEm* sub, float ang, u32 mode, float x, float y, flo
 
     ang_y = em->ang.y;
     ang_y += Muku(&em->pos, &sub->pos, ang_y, PI);
-    em->field_0x4a0 = Muku2(em->ang.y, LIMIT_ANGLE(ang_y), PI);
+    em->catch_ang = Muku2(em->ang.y, LIMIT_ANGLE(ang_y), PI);
     ang_y = sub->ang.y;
     ang_y += Muku(&sub->pos, &em->pos, ang_y, PI);
     ang_y += ang;
-    sub->field_0x4a0 = Muku2(sub->ang.y, LIMIT_ANGLE(ang_y), PI);
-    ang_y = em->ang.y + em->field_0x4a0;
+    sub->catch_ang = Muku2(sub->ang.y, LIMIT_ANGLE(ang_y), PI);
+    ang_y = em->ang.y + em->catch_ang;
     PSMTXRotRad(mat, 'y', LIMIT_ANGLE(ang_y));
     TransMatrix(mat, em->pos);
     pos.x = x;
@@ -2235,11 +2235,11 @@ void EmCatchSubSet(cEm* em, cEm* sub, float ang, u32 mode, float x, float y, flo
         em->catch_ofs = ofs;
         break;
     }
-    em->field_0x460 = em->pos;
-    sub->field_0x460 = sub->pos;
-    em->field_0x490 = sub;
-    sub->field_0x490 = em;
-    sub->field_0x480 = em->field_0x480;
+    em->catch_pos = em->pos;
+    sub->catch_pos = sub->pos;
+    em->catch_em = sub;
+    sub->catch_em = em;
+    sub->motion_data = em->motion_data;
     SetSubDamage(em, func);
 }
 
@@ -2247,9 +2247,9 @@ void EmCatchSubSet(cEm* em, cEm* sub, float ang, u32 mode, float x, float y, flo
 int EmCatchMotionMove(cEm* em, float ang_rate, float pos_rate)
 {
     Vec v;
-    cEm* other = em->field_0x490;
+    cEm* other = em->catch_em;
 
-    PSVECSubtract(&other->pos, &other->field_0x460, &v);
+    PSVECSubtract(&other->pos, &other->catch_pos, &v);
     v.y = 0.0f;
     PSVECAdd(&em->pos, &v, &em->pos);
     PSVECScale(&em->catch_ofs, &v, pos_rate);
@@ -2258,18 +2258,18 @@ int EmCatchMotionMove(cEm* em, float ang_rate, float pos_rate)
     PSVECSubtract(&em->catch_ofs, &v, &em->catch_ofs);
     float y = em->ang.y;
     float ang_y = y;
-    em->ang.y = ang_y + em->field_0x4a0;
+    em->ang.y = ang_y + em->catch_ang;
     em->ang.y = LIMIT_ANGLE(em->ang.y);
     int ret = MotionMove(em, NULL);
-    y = em->field_0x4a0 * ang_rate;
-    em->field_0x4a0 -= y;
+    y = em->catch_ang * ang_rate;
+    em->catch_ang -= y;
     ang_y += y;
     em->ang.y = ang_y;
     em->ang.y = LIMIT_ANGLE(em->ang.y);
     RotMatrix(em->mat, em->ang);
     TransMatrix(em->mat, em->pos);
     ScaleMatrix(em->mat, em->sca);
-    em->field_0x460 = em->pos;
+    em->catch_pos = em->pos;
     return ret;
 }
 
@@ -2742,40 +2742,40 @@ int GetRecoveryPoint()
 /* A dead enemy leaves what it has, or something by chance. */
 void EmSetDropItem(cEm* em)
 {
-    if (em->field_0x4b4 == 0xFFFF) {
+    if (em->item_id == 0xFFFF) {
         return;
     }
     if (em->be_flag & 0x10000) {
         return;
     }
     em->be_flag |= 0x10000;
-    if (em->field_0x4b4) {
-        if (SceAtItemFindFlgCk(em->field_0x4b8, em->field_0x4ba)) {
+    if (em->item_id) {
+        if (SceAtItemFindFlgCk(em->item_flag_no, em->item_room_flag_no)) {
             return;
         }
-        SceAtItemFlgOn(em->field_0x4b8, em->field_0x4ba);
-        SceAtItemFindFlgOn(em->field_0x4b8, em->field_0x4ba);
+        SceAtItemFlgOn(em->item_flag_no, em->item_room_flag_no);
+        SceAtItemFindFlgOn(em->item_flag_no, em->item_room_flag_no);
         u32 id;
         u32 num;
         Vec ang;
         ang.x = 0.0f;
         ang.y = em->ang.y;
         ang.z = 1.0f;
-        if (SceAtCheckSystemItemSet(em->field_0x4b4, id, num, em->pos, ang) != 1) {
+        if (SceAtCheckSystemItemSet(em->item_id, id, num, em->pos, ang) != 1) {
             return;
         }
-        if (em->field_0x4b4 != id) {
-            em->field_0x4b4 = id;
-            em->field_0x4b6 = num;
+        if (em->item_id != id) {
+            em->item_id = id;
+            em->item_num = num;
         }
-        if (TrolleyItemSetCk(&em->pos, em->field_0x4b4, em->field_0x4b6)) {
+        if (TrolleyItemSetCk(&em->pos, em->item_id, em->item_num)) {
             return;
         }
-        if (BullItemSetCk(&em->pos, em->field_0x4b4, em->field_0x4b6)) {
+        if (BullItemSetCk(&em->pos, em->item_id, em->item_num)) {
             return;
         }
         SceAtCancelItemAt(em);
-        SceAtCreateItemAt(em->pos, em->field_0x4b4, em->field_0x4b6, em->field_0x4cb, -1, NULL, -1);
+        SceAtCreateItemAt(em->pos, em->item_id, em->item_num, em->item_eff_type, -1, NULL, -1);
     } else {
         RandomItemSet(em);
     }
@@ -2786,22 +2786,22 @@ void EmReserveDropItem(cEm* em)
     u32 id;
     u32 num;
 
-    if (em->field_0x4b4 == 0xFFFF) {
+    if (em->item_id == 0xFFFF) {
         return;
     }
     if (em->be_flag & 0x10000) {
         return;
     }
-    if (em->field_0x4b4) {
-        if (SceAtCheckSystemItemSet(em->field_0x4b4, id, num, vecZero, vecZero) != 1) {
+    if (em->item_id) {
+        if (SceAtCheckSystemItemSet(em->item_id, id, num, vecZero, vecZero) != 1) {
             return;
         }
-        if (em->field_0x4b4 != id) {
-            em->field_0x4b4 = id;
-            em->field_0x4b6 = num;
+        if (em->item_id != id) {
+            em->item_id = id;
+            em->item_num = num;
         }
-        SceAtItemFlgOn(em->field_0x4b8, em->field_0x4ba);
-        SceAtReserveItemAt(em, em->pos, em->field_0x4b4, em->field_0x4b6, em->field_0x4cb, -1);
+        SceAtItemFlgOn(em->item_flag_no, em->item_room_flag_no);
+        SceAtReserveItemAt(em, em->pos, em->item_id, em->item_num, em->item_eff_type, -1);
     }
 }
 

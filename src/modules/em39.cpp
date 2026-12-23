@@ -370,7 +370,7 @@ static void Em39DamageCk(cEm39* em)
                     return;
                 }
                 wk->field_0xa6c = 120;
-                if (!(em->field_0x11d == 2 || em->field_0x11d == 3)) {
+                if (!(em->type == 2 || em->type == 3)) {
                     LifeDownSet2(em, 200, 0, 1);
                     wk->field_0x7de += 200;
                     wk->field_0x7f8 += 200;
@@ -395,7 +395,7 @@ static void Em39DamageCk(cEm39* em)
                 if (wk->flag & 8) {
                     return;
                 }
-                if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+                if (em->type == 2 || em->type == 3) {
                     if (wk->flag & 0x1000) {
                         wk->field_0x7f8 = 0;
                         em->r_no[0] = 2;
@@ -437,7 +437,7 @@ static void Em39DamageCk(cEm39* em)
         return;
     }
     int damage = Em39GetDamage(em);
-    if (!(em->field_0x11d == 2 || em->field_0x11d == 3)) {
+    if (!(em->type == 2 || em->type == 3)) {
         LifeDownSet2(em, damage, 0, 1);
     } else {
         LifeDownSet2(em, damage, 0, 0);
@@ -469,7 +469,7 @@ static void Em39DamageCk(cEm39* em)
     }
     wk->field_0x7f8 += damage;
     wk->field_0x7fc += damage;
-    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+    if (em->type == 2 || em->type == 3) {
         if (yarare->field_0x2e == 5) {
             wk->field_0x7f8 = 0;
             if (wk->flag & 0x10000) {
@@ -695,11 +695,11 @@ void cEm39::move()
         wk->field_0xa60 = 0;
     }
     if (wk->flag & 0x400) {
-        em->field_0x188 = 0.0f;
+        em->alpha = 0.0f;
     } else {
-        em->field_0x188 += 0.1f;
-        if (em->field_0x188 > 1.0f) {
-            em->field_0x188 = 1.0f;
+        em->alpha += 0.1f;
+        if (em->alpha > 1.0f) {
+            em->alpha = 1.0f;
         }
     }
     if (em->motion.field_0xcc & 0x40) {
@@ -735,8 +735,8 @@ void cEm39::move()
     }
     CAMERA* cam = &pG->camera;
     int fade = 0;
-    if (em->field_0x150) {
-        if (em->field_0x150->y < 0.8f) {
+    if (em->floor_normal) {
+        if (em->floor_normal->y < 0.8f) {
             fade = 1;
         }
     } else {
@@ -760,9 +760,9 @@ void cEm39::move()
     }
     if (wk->field_0x7d4) {
         if (STA_CK(STATUS_FLAG_25)) {
-            wk->field_0x7d4->field_0x156 = 0;
+            wk->field_0x7d4->model_type = 0;
         } else {
-            wk->field_0x7d4->field_0x156 = 1;
+            wk->field_0x7d4->model_type = 1;
         }
     }
 }
@@ -774,22 +774,22 @@ static void Em39_R0_Init(cEm39* em)
     Vec pos;
     Vec ang;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 21), DataAdr(em->field_0x480, 23)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 21), DataAdr(em->motion_data, 23)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 16));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 16));
         if (info) {
             em->addModel(info);
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 6), DataAdr(em->field_0x480, 24));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 24));
         if (info) {
             em->addModel(info);
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 7), DataAdr(em->field_0x480, 18));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 18));
         if (info) {
             em->addModel(info);
         }
@@ -803,12 +803,12 @@ static void Em39_R0_Init(cEm39* em)
             ang.x = 0.0f;
             ang.y = 0.0f;
             ang.z = 0.0f;
-            wk->field_0x7d4 = SetObj12(DataAdr(em->field_0x480, 22), DataAdr(em->field_0x480, 25), &pos, &ang);
+            wk->field_0x7d4 = SetObj12(DataAdr(em->motion_data, 22), DataAdr(em->motion_data, 25), &pos, &ang);
             if (wk->field_0x7d4) {
                 wk->field_0x7d4->setParent(em, 4, 1);
             }
         }
-        wk->field_0x7cc = ModInfoMgr.create(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 16));
+        wk->field_0x7cc = ModInfoMgr.create(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 16));
         if (wk->field_0x7cc) {
             em->addModel(wk->field_0x7cc);
         }
@@ -816,27 +816,27 @@ static void Em39_R0_Init(cEm39* em)
         Em39SetHandModel(em, 1);
         break;
     case 2:
-        if (em->modelInit(DataAdr(em->field_0x480, 26), DataAdr(em->field_0x480, 29)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 26), DataAdr(em->motion_data, 29)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 16));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 16));
         if (info) {
             em->addModel(info);
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 6), DataAdr(em->field_0x480, 30));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 30));
         if (info) {
             em->addModel(info);
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 27), DataAdr(em->field_0x480, 31));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 27), DataAdr(em->motion_data, 31));
         if (info) {
             em->addModel(info);
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 28), DataAdr(em->field_0x480, 32));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 28), DataAdr(em->motion_data, 32));
         if (info) {
             em->addModel(info);
         }
-        wk->field_0x7cc = ModInfoMgr.create(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 16));
+        wk->field_0x7cc = ModInfoMgr.create(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 16));
         if (wk->field_0x7cc) {
             em->addModel(wk->field_0x7cc);
         }
@@ -844,15 +844,15 @@ static void Em39_R0_Init(cEm39* em)
         Em39SetHandModel(em, 1);
         break;
     case 3:
-        if (em->modelInit(DataAdr(em->field_0x480, 306), DataAdr(em->field_0x480, 309)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 306), DataAdr(em->motion_data, 309)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 307), DataAdr(em->field_0x480, 309));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 307), DataAdr(em->motion_data, 309));
         if (info) {
             em->addModel(info);
         }
-        info = ModInfoMgr.create(DataAdr(em->field_0x480, 308), DataAdr(em->field_0x480, 309));
+        info = ModInfoMgr.create(DataAdr(em->motion_data, 308), DataAdr(em->motion_data, 309));
         if (info) {
             em->addModel(info);
         }
@@ -862,50 +862,50 @@ static void Em39_R0_Init(cEm39* em)
     }
     em->be_flag |= 0x1000000;
     wk->wep = NULL;
-    if (em->field_0x11d != 2 && em->field_0x11d != 3) {
+    if (em->type != 2 && em->type != 3) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        wk->wep = SetWeapon(DataAdr(em->field_0x480, 38), DataAdr(em->field_0x480, 37), &pos, &ang, 0);
+        wk->wep = SetWeapon(DataAdr(em->motion_data, 38), DataAdr(em->motion_data, 37), &pos, &ang, 0);
         if (wk->wep) {
             wk->wep->setParent(em, 10, 0);
             MotionSetCore(wk->wep, &wk->wep->motion, EmMotion(em, 39), NULL, 0, 5, 0);
         }
     }
     wk->wep2 = NULL;
-    if (em->field_0x11d != 2 && em->field_0x11d != 3) {
+    if (em->type != 2 && em->type != 3) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        wk->wep2 = SetWeapon(DataAdr(em->field_0x480, 44), DataAdr(em->field_0x480, 43), &pos, &ang, 0);
+        wk->wep2 = SetWeapon(DataAdr(em->motion_data, 44), DataAdr(em->motion_data, 43), &pos, &ang, 0);
         if (wk->wep2) {
             wk->wep2->setParent(em, 10, 0);
             wk->wep2->setTransMode(0);
         }
     }
     wk->wep3 = NULL;
-    if (em->field_0x11d != 2 && em->field_0x11d != 3) {
+    if (em->type != 2 && em->type != 3) {
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        wk->wep3 = SetWeapon(DataAdr(em->field_0x480, 50), DataAdr(em->field_0x480, 49), &pos, &ang, 0);
+        wk->wep3 = SetWeapon(DataAdr(em->motion_data, 50), DataAdr(em->motion_data, 49), &pos, &ang, 0);
         if (wk->wep3) {
             wk->wep3->setParent(em, 16, 0);
             wk->wep3->setTransMode(0);
         }
     }
     wk->wep4 = NULL;
-    em->field_0x398 = &Em39_fs_tbl;
-    em->field_0x314 = (s32)Em39_parts_tbl;
+    em->foot_shadow = &Em39_fs_tbl;
+    em->parts_tbl = (s32)Em39_parts_tbl;
     em->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 10000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 500.0f, 400.0f, 400.0f, 900.0f, 1, 0x2000, 10);
@@ -920,7 +920,7 @@ static void Em39_R0_Init(cEm39* em)
     YarareAdd(em, &wk->field_0x1c0, 20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 23, 1);
     YarareAdd(em, &wk->field_0x200, -300.0f, 0.0f, 0.0f, 120.0f, 300.0f, 8, 3);
     YarareAdd(em, &wk->field_0x240, 0.0f, 0.0f, 0.0f, 120.0f, 300.0f, 14, 3);
-    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+    if (em->type == 2 || em->type == 3) {
         YarareAdd(em, &wk->field_0x280, 0.0f, 0.0f, 0.0f, 50.0f, 60.0f, 98, 3);
         YarareAdd(em, &wk->field_0x2c0, 0.0f, 0.0f, 0.0f, 50.0f, 60.0f, 99, 3);
         YarareAddCube(em, &wk->field_0x300, 200.0f, -50.0f, 0.0f, 450.0f, 70.0f, 100.0f, 100, 3);
@@ -933,7 +933,7 @@ static void Em39_R0_Init(cEm39* em)
         YarareAddCube(em, &wk->field_0x4c0, -120.0f, -30.0f, 0.0f, 250.0f, 60.0f, 50.0f, 127, 3);
     }
     em->setTarget(2, 0.0f, 0.0f, 0.0f);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x2F, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x2F, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->neck_ang_x = 0.0f;
     wk->neck_ang_y = 0.0f;
@@ -956,10 +956,10 @@ static void Em39_R0_Init(cEm39* em)
     wk->field_0x804 = 0;
     wk->field_0xa92 = EspPullCoreKind();
     wk->field_0xa93 = EspPullCoreKind();
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
         em->setStatus(EM_STATUS_5);
-        switch (em->field_0x4bd) {
+        switch (em->set_no) {
         case 0:
         default:
             em->r_no[0] = 1;
@@ -980,10 +980,10 @@ static void Em39_R0_Init(cEm39* em)
     case 2:
     case 3:
         em->setStatus(EM_STATUS_5);
-        switch (em->field_0x4bd) {
+        switch (em->set_no) {
         case 0:
         default:
-            if (pG->room_no == 0x51C && em->field_0x11d == 3) {
+            if (pG->room_no == 0x51C && em->type == 3) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 0x30;
                 em->r_no[2] = 0;
@@ -1041,19 +1041,19 @@ static void Em39SetHandModel(cEm39* em, u32 no)
     switch (no) {
     default:
     case 0:
-        adr = DataAdr(em->field_0x480, 10);
+        adr = DataAdr(em->motion_data, 10);
         break;
     case 1:
-        adr = DataAdr(em->field_0x480, 11);
+        adr = DataAdr(em->motion_data, 11);
         break;
     case 2:
-        adr = DataAdr(em->field_0x480, 12);
+        adr = DataAdr(em->motion_data, 12);
         break;
     case 3:
-        adr = DataAdr(em->field_0x480, 13);
+        adr = DataAdr(em->motion_data, 13);
         break;
     }
-    info = ModInfoMgr.create(adr, DataAdr(em->field_0x480, 20));
+    info = ModInfoMgr.create(adr, DataAdr(em->motion_data, 20));
     if (info) {
         if (wk->field_0x7c4) {
             em->swapModelInfo(wk->field_0x7c4->model_data, info);
@@ -1063,22 +1063,22 @@ static void Em39SetHandModel(cEm39* em, u32 no)
         wk->field_0x7c4 = info;
         info->be_flag |= 8;
     }
-    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+    if (em->type == 2 || em->type == 3) {
         return;
     }
     switch (no) {
     case 0:
-        adr = DataAdr(em->field_0x480, 14);
+        adr = DataAdr(em->motion_data, 14);
         break;
     case 2:
-        adr = DataAdr(em->field_0x480, 15);
+        adr = DataAdr(em->motion_data, 15);
         break;
     case 1:
     default:
-        adr = DataAdr(em->field_0x480, 14);
+        adr = DataAdr(em->motion_data, 14);
         break;
     }
-    info = ModInfoMgr.create(adr, DataAdr(em->field_0x480, 20));
+    info = ModInfoMgr.create(adr, DataAdr(em->motion_data, 20));
     if (info) {
         if (wk->field_0x7c8) {
             em->swapModelInfo(wk->field_0x7c8->model_data, info);
@@ -1092,7 +1092,7 @@ static void Em39SetHandModel(cEm39* em, u32 no)
 
 static void Em39SetBodyModel(cEm39* em)
 {
-    cModelInfo* info = ModInfoMgr.create(DataAdr(em->field_0x480, 33), DataAdr(em->field_0x480, 34));
+    cModelInfo* info = ModInfoMgr.create(DataAdr(em->motion_data, 33), DataAdr(em->motion_data, 34));
 
     if (info) {
         em->swapModelInfo(em->model_info->model_data, info);
@@ -1193,7 +1193,7 @@ static void Em39PlAct_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         pl->atari_info.off();
@@ -1213,8 +1213,8 @@ static void Em39PlAct_00(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39_R1_03(cEm39* em)
@@ -1257,7 +1257,7 @@ static void Em39PlAct_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         pl->atari_info.off();
@@ -1273,8 +1273,8 @@ static void Em39PlAct_01(cPlayer* pl)
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39_R1_04(cEm39* em)
@@ -1282,7 +1282,7 @@ static void Em39_R1_04(cEm39* em)
     EM39_WORK* wk = &em->wk;
 
     wk->flag |= 0x30;
-    if (em->field_0x11d != 2 && em->field_0x11d != 3 && em->r_no[2] == 0) {
+    if (em->type != 2 && em->type != 3 && em->r_no[2] == 0) {
         em->r_no[2] = 2;
     }
     switch (em->r_no[2]) {
@@ -1303,7 +1303,7 @@ static void Em39_R1_04(cEm39* em)
         }
         break;
     case 2:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 115), EmMotion(em, 116), 30, 5, 0);
             break;
@@ -1325,7 +1325,7 @@ static void Em39_R1_04(cEm39* em)
         if (pG->pl_life <= 0 || em->hp <= 0) {
             break;
         }
-        if (pG->room_no == 0x51C && em->field_0x11d == 3 && (em->field_0x4bd == 5 || em->field_0x4bd == 6) && em->field_0x4ac == 0) {
+        if (pG->room_no == 0x51C && em->type == 3 && (em->set_no == 5 || em->set_no == 6) && em->em_flag == 0) {
             return;
         }
         if (em->dmg_info.isDamage()) {
@@ -1368,7 +1368,7 @@ static void Em39_R1_04(cEm39* em)
     if (Em39AimedCk(em)) {
         wk->field_0x7f0++;
         if (wk->field_0x7f0 > 10) {
-            if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+            if (em->type == 2 || em->type == 3) {
                 if (Em39GunAtkCk(em)) {
                     return;
                 }
@@ -1631,7 +1631,7 @@ static void Em39_R1_08(cEm39* em)
     wk->flag |= 0x30;
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+        if (em->type == 2 || em->type == 3) {
             wk->field_0xa87 = 8;
             MotionSetCore(em, &em->motion, EmMotion(em, 212), EmMotion(em, 213), 10, 5, 0);
         } else if (wk->wep_type == 1) {
@@ -1703,7 +1703,7 @@ static void Em39_R1_08(cEm39* em)
     if (Em39AimedCk(em)) {
         wk->field_0x7f0++;
         if (wk->field_0x7f0 > 10) {
-            if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+            if (em->type == 2 || em->type == 3) {
                 if (Em39GunAtkCk(em)) {
                     return;
                 }
@@ -1763,7 +1763,7 @@ static void Em39_R1_09(cEm39* em)
     case 0:
         em->be_flag |= 2;
         em->atari_info.on();
-        if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+        if (em->type == 2 || em->type == 3) {
             wk->field_0xa87 = 8;
             MotionSetCore(em, &em->motion, EmMotion(em, 215), EmMotion(em, 216), 5, 5, 0);
         } else if (Rnd() % 10 >= 5) {
@@ -1820,14 +1820,14 @@ static void Em39_R1_09(cEm39* em)
             em->r_no[3] = 0;
             break;
         }
-        if (em->pl_dist < 9000000.0f && (em->field_0x11d == 2 || em->field_0x11d == 3) && pG->rank < 2) {
+        if (em->pl_dist < 9000000.0f && (em->type == 2 || em->type == 3) && pG->rank < 2) {
             em->r_no[0] = 1;
             em->r_no[1] = 8;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
             break;
         }
-        if (em->pl_dist < 6250000.0f && (em->field_0x11d == 2 || em->field_0x11d == 3) && pG->rank < 4) {
+        if (em->pl_dist < 6250000.0f && (em->type == 2 || em->type == 3) && pG->rank < 4) {
             em->r_no[0] = 1;
             em->r_no[1] = 8;
             em->r_no[2] = 0;
@@ -1836,7 +1836,7 @@ static void Em39_R1_09(cEm39* em)
         break;
     }
     if (Em39AimedCk(em)) {
-        if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+        if (em->type == 2 || em->type == 3) {
             wk->field_0x7f0 = 0;
         } else {
             wk->field_0x7f0++;
@@ -2063,7 +2063,7 @@ static void Em39_R1_0C(cEm39* em)
             break;
         }
         if (Em39AimedCk(em)) {
-            if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+            if (em->type == 2 || em->type == 3) {
                 break;
             }
             if (em->r_no[3] >= 4) {
@@ -2199,7 +2199,7 @@ static void Em39_R1_0D(cEm39* em)
             break;
         }
         if (em->motion.field_0xcc & 4) {
-            if (Em39AimedCk(em) && !(em->field_0x11d == 2 || em->field_0x11d == 3) && em->r_no[3] < 4) {
+            if (Em39AimedCk(em) && !(em->type == 2 || em->type == 3) && em->r_no[3] < 4) {
                 if (Rnd() % 10 >= 7 && Em39JumpPointCk(em)) {
                     break;
                 }
@@ -2264,7 +2264,7 @@ static void Em39_R1_0E(cEm39* em)
         wk->field_0xa87 = 0;
         em->dmg_info.time = 30;
         wk->field_0x4 = 10;
-        if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+        if (em->type == 2 || em->type == 3) {
             wk->field_0x800 = 60;
             if (pG->rank < 2) {
                 wk->field_0x800 = 150;
@@ -2310,7 +2310,7 @@ static void Em39_R1_0E(cEm39* em)
                 return;
             }
             if (em->r_no[3] == 1) {
-                if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+                if (em->type == 2 || em->type == 3) {
                     if (Em39NextAct(em)) {
                         return;
                     }
@@ -2335,7 +2335,7 @@ static void Em39_R1_0E(cEm39* em)
                 em->r_no[3] = 3;
                 return;
             }
-            if (Em39AimedCk(em) && !(em->field_0x11d == 2 || em->field_0x11d == 3) && em->r_no[3] == 0) {
+            if (Em39AimedCk(em) && !(em->type == 2 || em->type == 3) && em->r_no[3] == 0) {
                 u32 rnd = Rnd() % 10;
 
                 if (em->pl_dist < 25000000.0f) {
@@ -2354,7 +2354,7 @@ static void Em39_R1_0E(cEm39* em)
         } else {
             wk->flag |= 0x100;
         }
-        if (em->motion.field_0xcc & 1 && em->r_no[3] == 4 && (em->field_0x11d == 2 || em->field_0x11d == 3)) {
+        if (em->motion.field_0xcc & 1 && em->r_no[3] == 4 && (em->type == 2 || em->type == 3)) {
             if (Em39NextAct(em)) {
                 return;
             }
@@ -3227,7 +3227,7 @@ static void Em39_R1_19(cEm39* em)
         if (em->motion.field_0xcc & 1) {
             if (wk->field_0x848) {
                 if (wk->field_0x848->isAlive()) {
-                    if (wk->field_0x848->field_0x11d == 0) {
+                    if (wk->field_0x848->type == 0) {
                         wk->field_0x848->setBreak(&em->pos);
                     } else {
                         wk->field_0x848->setOpen(&em->pos, 0, 0, 0);
@@ -3275,7 +3275,7 @@ static void Em39_R1_19(cEm39* em)
         if (em->motion.field_0xcc & 1) {
             if (wk->field_0x848) {
                 if (wk->field_0x848->isAlive()) {
-                    if (wk->field_0x848->field_0x11d == 0) {
+                    if (wk->field_0x848->type == 0) {
                         wk->field_0x848->setBreak(&em->pos);
                     } else {
                         wk->field_0x848->setOpen(&em->pos, 0, 0, 0);
@@ -3520,7 +3520,7 @@ static void Em39PlCatch_00(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 276), NULL, 5, 1, 0);
@@ -3529,12 +3529,12 @@ static void Em39PlCatch_00(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         EmCatchMotionMove(pl, 0.3f, 0.2f);
-        if (*(u16*)pPL->field_0x490->r_no != 0x1B01) {
+        if (*(u16*)pPL->catch_em->r_no != 0x1B01) {
             pl->field_0x958->setTrans(1, 0);
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         } else {
-            pl->r_no[2] = pl->field_0x490->r_no[2];
+            pl->r_no[2] = pl->catch_em->r_no[2];
         }
         break;
     case 2:
@@ -3572,8 +3572,8 @@ static void Em39PlCatch_00(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39_R1_1C(cEm39* em)
@@ -3913,7 +3913,7 @@ static void Em39PlCatch_01(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 284), NULL, 5, 1, 0);
@@ -3921,7 +3921,7 @@ static void Em39PlCatch_01(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         EmCatchMotionMove(pl, 0.3f, 0.2f);
-        if (*(u16*)pPL->field_0x490->r_no != 0x1C01) {
+        if (*(u16*)pPL->catch_em->r_no != 0x1C01) {
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         }
@@ -3931,7 +3931,7 @@ static void Em39PlCatch_01(cPlayer* pl)
         pl->r_no[2]++;
     case 3:
         EmCatchMotionMove(pl, 0.3f, 0.2f);
-        if (*(u16*)pPL->field_0x490->r_no != 0x1C01) {
+        if (*(u16*)pPL->catch_em->r_no != 0x1C01) {
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         }
@@ -3941,7 +3941,7 @@ static void Em39PlCatch_01(cPlayer* pl)
         pl->r_no[2]++;
     case 5:
         EmCatchMotionMove(pl, 0.3f, 0.2f);
-        if (*(u16*)pPL->field_0x490->r_no != 0x1C01) {
+        if (*(u16*)pPL->catch_em->r_no != 0x1C01) {
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         }
@@ -3951,7 +3951,7 @@ static void Em39PlCatch_01(cPlayer* pl)
         pl->r_no[2]++;
     case 7:
         EmCatchMotionMove(pl, 0.3f, 0.2f);
-        if (*(u16*)pPL->field_0x490->r_no != 0x1C01) {
+        if (*(u16*)pPL->catch_em->r_no != 0x1C01) {
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         }
@@ -3997,8 +3997,8 @@ static void Em39PlCatch_01(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39_R1_1D(cEm39* em)
@@ -4661,8 +4661,8 @@ static void Em39_R1_21(cEm39* em)
             speed.y = 250.0f;
             speed.z = len;
             PSMTXMultVecSR(em->mat, &speed, &speed);
-            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->field_0x480, 268), DataAdr(em->field_0x480, 269),
-                                             DataAdr(em->field_0x480, 270), DataAdr(em->field_0x480, 274));
+            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->motion_data, 268), DataAdr(em->motion_data, 269),
+                                             DataAdr(em->motion_data, 270), DataAdr(em->motion_data, 274));
             wk->field_0x6f0 = NULL;
             Em39DispWeapon(em, 0);
         }
@@ -4730,8 +4730,8 @@ static void Em39_R1_22(cEm39* em)
             dir_y = GetXZAngle(&em->pos, &pPL->pos);
             PSMTXRotRad(mat, 'y', dir_y);
             PSMTXMultVecSR(mat, &speed, &speed);
-            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->field_0x480, 268), DataAdr(em->field_0x480, 269),
-                                             DataAdr(em->field_0x480, 270), DataAdr(em->field_0x480, 274));
+            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->motion_data, 268), DataAdr(em->motion_data, 269),
+                                             DataAdr(em->motion_data, 270), DataAdr(em->motion_data, 274));
             wk->field_0x6f0 = NULL;
             Em39DispWeapon(em, 0);
         }
@@ -4854,8 +4854,8 @@ static void Em39_R1_23(cEm39* em)
             ang = GetXZAngle(&em->pos, &to);
             PSMTXRotRad(mat, 'y', ang);
             PSMTXMultVecSR(mat, &speed, &speed);
-            wk->field_0x6f0->setGrenadeThrow(&speed, 45, DataAdr(em->field_0x480, 268), DataAdr(em->field_0x480, 269),
-                                             DataAdr(em->field_0x480, 270), DataAdr(em->field_0x480, 274));
+            wk->field_0x6f0->setGrenadeThrow(&speed, 45, DataAdr(em->motion_data, 268), DataAdr(em->motion_data, 269),
+                                             DataAdr(em->motion_data, 270), DataAdr(em->motion_data, 274));
             wk->field_0x6f0 = NULL;
             Em39DispWeapon(em, 0);
         }
@@ -5650,7 +5650,7 @@ static void Em39PlDamage_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         if (pG->pl_life <= 0) {
@@ -5686,7 +5686,7 @@ static void Em39PlDamage_00(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39ActAvoid(cEm* e)
@@ -5701,7 +5701,7 @@ static void Em39ActAvoid(cEm* e)
 
 static void Em39PlAvoid_00(cPlayer* pl)
 {
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.set(0, 30);
     switch (pl->r_no[2]) {
     case 0:
@@ -5729,7 +5729,7 @@ static void Em39PlAvoid_00(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39ActAvoid2(cEm* e)
@@ -5748,7 +5748,7 @@ static void Em39ActAvoid2(cEm* e)
 
 static void Em39PlAvoid_01(cPlayer* pl)
 {
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.time = 30;
     switch (pl->r_no[2]) {
     case 0:
@@ -5820,7 +5820,7 @@ static void Em39PlAvoid_01(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39_R1_ck_2B(cEm39* em)
@@ -6190,7 +6190,7 @@ static void Em39PlCatch_02(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         if (pG->field_0x7eea == 2) {
@@ -6204,7 +6204,7 @@ static void Em39PlCatch_02(cPlayer* pl)
         pl->r_no[2]++;
     case 1:
         EmCatchMotionMove(pl, 1.0f, 1.0f);
-        if (pPL->field_0x490->r_no[0] != 1 && pPL->field_0x490->r_no[1] != 0x1B) {
+        if (pPL->catch_em->r_no[0] != 1 && pPL->catch_em->r_no[1] != 0x1B) {
             pl->field_0x958->setTrans(1, 0);
             EndPlDamage();
             pl->dmg_info.set(0, 30);
@@ -6218,9 +6218,9 @@ static void Em39PlCatch_02(cPlayer* pl)
         }
         if (pl->motion.field_0xd4 > 78.7f && pl->motion.field_0xd4 < 79.3f) {
             if (pG->field_0x7eea == 2) {
-                SndCall(8, 0x56, &parts->world, pl->field_0x490->id, 0, pPL);
+                SndCall(8, 0x56, &parts->world, pl->catch_em->id, 0, pPL);
             } else {
-                SndCall(8, 0x54, &parts->world, pl->field_0x490->id, 0, pPL);
+                SndCall(8, 0x54, &parts->world, pl->catch_em->id, 0, pPL);
             }
         }
         if (pl->motion.field_0xd4 > 130.7f && pl->motion.field_0xd4 < 131.3f) {
@@ -6229,7 +6229,7 @@ static void Em39PlCatch_02(cPlayer* pl)
         if (pl->motion.field_0xd4 > 151.7f && pl->motion.field_0xd4 < 152.3f) {
             SndCall(1, 0x4F, &pl->pos, 0, 0, pl);
         }
-        pl->r_no[2] = pl->field_0x490->r_no[2];
+        pl->r_no[2] = pl->catch_em->r_no[2];
         break;
     case 2:
         if (pG->field_0x7eea == 2) {
@@ -6267,8 +6267,8 @@ static void Em39PlCatch_02(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39_R1_2E(cEm39* em)
@@ -6383,15 +6383,15 @@ static void Em39PlAct_02(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         pl->atari_info.off();
         pl->pos.x = -15.66f;
         pl->pos.y = 0.0f;
         pl->pos.z = 934.56f;
-        PSMTXMultVec(pl->field_0x490->mat, &pl->pos, &pl->pos);
-        pl->ang.y = pl->field_0x490->ang.y + PI;
+        PSMTXMultVec(pl->catch_em->mat, &pl->pos, &pl->pos);
+        pl->ang.y = pl->catch_em->ang.y + PI;
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 290), NULL, 0, 1, 0);
         pl->field_0x958->setTrans(0, 0);
@@ -6413,13 +6413,13 @@ static void Em39PlAct_02(cPlayer* pl)
         pl->pos.x = 54.86f;
         pl->pos.y = 0.0f;
         pl->pos.z = 704.51f;
-        PSMTXMultVec(pl->field_0x490->mat, &pl->pos, &pl->pos);
-        pl->ang.y = pl->field_0x490->ang.y + PI;
+        PSMTXMultVec(pl->catch_em->mat, &pl->pos, &pl->pos);
+        pl->ang.y = pl->catch_em->ang.y + PI;
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 291), NULL, 0, 1, 0);
         Em39_pl_wep = (cObjWep*)ObjMgr.cManager<cObj>::create(cObjMgr::ID_WEP);
         if (Em39_pl_wep) {
-            Em39_pl_wep->modelInit(DataAdr(pl->field_0x480, 298), DataAdr(pl->field_0x480, 297));
+            Em39_pl_wep->modelInit(DataAdr(pl->motion_data, 298), DataAdr(pl->motion_data, 297));
             Em39_pl_wep->atari_info.flag &= ~0x300;
             Em39_pl_wep->parts->parent = pPL->getPartsPtr(10);
             Em39_pl_wep->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
@@ -6462,8 +6462,8 @@ static void Em39PlAct_02(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39_R1_2F(cEm39* em)
@@ -6498,7 +6498,7 @@ static void Em39_R1_30(cEm39* em)
         break;
     case 1:
         MotionMove(em, NULL);
-        if (em->field_0x4ac & 1) {
+        if (em->em_flag & 1) {
             em->r_no[0] = 1;
             em->r_no[1] = 4;
             em->r_no[2] = 0;
@@ -6560,8 +6560,8 @@ static void Em39_R1_Dm_00(cEm39* em)
             speed.y = 10.0f;
             speed.z = 50.0f;
             PSMTXMultVecSR(em->mat, &speed, &speed);
-            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->field_0x480, 268), DataAdr(em->field_0x480, 269),
-                                             DataAdr(em->field_0x480, 270), DataAdr(em->field_0x480, 274));
+            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->motion_data, 268), DataAdr(em->motion_data, 269),
+                                             DataAdr(em->motion_data, 270), DataAdr(em->motion_data, 274));
             wk->field_0x6f0 = NULL;
             Em39DispWeapon(em, 0);
         }
@@ -6714,8 +6714,8 @@ static void Em39_R1_Dm_01(cEm39* em)
             speed.y = 10.0f;
             speed.z = 50.0f;
             PSMTXMultVecSR(em->mat, &speed, &speed);
-            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->field_0x480, 268), DataAdr(em->field_0x480, 269),
-                                             DataAdr(em->field_0x480, 270), DataAdr(em->field_0x480, 274));
+            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->motion_data, 268), DataAdr(em->motion_data, 269),
+                                             DataAdr(em->motion_data, 270), DataAdr(em->motion_data, 274));
             wk->field_0x6f0 = NULL;
             Em39DispWeapon(em, 0);
         }
@@ -6879,8 +6879,8 @@ static void Em39_R1_Dm_02(cEm39* em)
             speed.y = 10.0f;
             speed.z = 50.0f;
             PSMTXMultVecSR(em->mat, &speed, &speed);
-            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->field_0x480, 268), DataAdr(em->field_0x480, 269),
-                                             DataAdr(em->field_0x480, 270), DataAdr(em->field_0x480, 274));
+            wk->field_0x6f0->setGrenadeThrow(&speed, 60, DataAdr(em->motion_data, 268), DataAdr(em->motion_data, 269),
+                                             DataAdr(em->motion_data, 270), DataAdr(em->motion_data, 274));
             wk->field_0x6f0 = NULL;
             Em39DispWeapon(em, 0);
         }
@@ -7276,7 +7276,7 @@ static void Em39_R1_Die_00(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         em->atari_info.off();
-        if (em->field_0x4bd == 6) {
+        if (em->set_no == 6) {
             em->pos.x = -26250.0f;
             em->pos.y = 15937.0f;
             em->pos.z = 33785.0f;
@@ -7292,13 +7292,13 @@ static void Em39_R1_Die_00(cEm39* em)
         EffectEspDelete(0, wk->field_0xa92, em, NULL);
         EffectEspgenDelete(0, wk->field_0xa92, em);
         EffectEfmDelete(0, wk->field_0xa92, em);
-        if (em->field_0x4bd == 6) {
+        if (em->set_no == 6) {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3F, 1, wk->field_0xa92, em, NULL);
         } else {
             EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3F, 0, wk->field_0xa92, em, NULL);
         }
         wk->field_0xa87 = 0x10;
-        if (em->field_0x4bd != 6) {
+        if (em->set_no != 6) {
             Em39SetBodyModel(em);
         }
         wk->field_0xa7c = SndStrReq(1, 0xE7, 0x80000003, 0, 0, 0.0f);
@@ -7313,7 +7313,7 @@ static void Em39_R1_Die_00(cEm39* em)
         em->clearStatus(EM_STATUS_5);
         em->setStatus(EM_STATUS_8);
         EmSetDropItem(em);
-        if (em->field_0x4bd == 6) {
+        if (em->set_no == 6) {
             EffectEspDelete(1, wk->field_0xa92, em, NULL);
             EffectEspgenDelete(1, wk->field_0xa92, em);
             EffectEfmDelete(1, wk->field_0xa92, em);
@@ -7400,7 +7400,7 @@ static void Em39RouteCk(cEm39* em)
     if (em->hp <= 0) {
         return;
     }
-    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+    if (em->type == 2 || em->type == 3) {
         target = pPL->pos;
     } else {
         float dist = SQRTF(em->pl_dist);
@@ -7514,9 +7514,9 @@ static void Em39DispCk(cEm39* em)
         }
     }
     if (em->field_0x160 == 0) {
-        em->field_0x188 = em->field_0x188 * 0.9f + 0.2f * 0.1f;
+        em->alpha = em->alpha * 0.9f + 0.2f * 0.1f;
     } else {
-        em->field_0x188 = 1.0f;
+        em->alpha = 1.0f;
     }
     em->field_0x15c_b[3] = 0xF;
     info = em->model_info;
@@ -7668,7 +7668,7 @@ static void Em39ActCatch(cEm* e)
 
 static void Em39PlDamage_01(cPlayer* pl)
 {
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0: {
         void* mot;
@@ -7708,12 +7708,12 @@ static void Em39PlDamage_01(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39PlDamage_02(cPlayer* pl)
 {
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0: {
         u32 flag = pl->r_no[3] ? 0x41 : 1;
@@ -7732,7 +7732,7 @@ static void Em39PlDamage_02(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em39CartridgeSet(cEm39* em)
@@ -7757,10 +7757,10 @@ static void Em39CartridgeSet(cEm39* em)
     speed.y += fRand1_1() * 15.0f;
     speed.z += fRand1_1() * 15.0f;
     PSMTXMultVecSR(parts->mat, &speed, &speed);
-    obj = SetObj10(DataAdr(em->field_0x480, 45), DataAdr(em->field_0x480, 46), &pos, &ang, &speed, 10.0f, 50.0f, 30, 2);
+    obj = SetObj10(DataAdr(em->motion_data, 45), DataAdr(em->motion_data, 46), &pos, &ang, &speed, 10.0f, 50.0f, 30, 2);
     if (obj) {
         Obj10SetEst(obj, 0, 0, 0, 0, 0, 0, 0x13, 0, 0);
-        obj->field_0x11d = 0x63;
+        obj->type = 0x63;
     }
 }
 
@@ -7951,7 +7951,7 @@ static bool Em39AtkHitCk(cEm39* em, u32 no, Vec* pos, Vec* old)
             wk->field_0xa82 = 1;
         }
         QuakeExec(0, 0, 5, 22.0f, 2);
-        if (!(em->field_0x11d == 2 || em->field_0x11d == 3)) {
+        if (!(em->type == 2 || em->type == 3)) {
             ang = Muku(&pPL->pos, &em->pos, pPL->ang.y, PI);
             ang = ABSF(ang);
             if (!(ang < RAD(135.0f))) {
@@ -7990,7 +7990,7 @@ static bool Em39JumpCk(cEm39* em, u32 flag)
     EM39_WORK* wk = &em->wk;
     Vec corner = { 8941.0f, 2050.0f, -9080.0f };
 
-    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+    if (em->type == 2 || em->type == 3) {
         return false;
     }
     if ((pG->field_0x8240[0] & 3) == (em->list_no & 3)) {
@@ -8353,7 +8353,7 @@ static void Em39AimMotionSet(cEm39* em, void* mot0, void* mot1, void* mot2, void
     }
     info = &wk->motion2;
     MotionSetCore(em, info, mot, seq, wk->field_0x850, flag, wk->field_0x854);
-    em->field_0x310 = info;
+    em->blend_motion = info;
     info->blend_ratio = rate * (1.0f / 256.0f);
     if (wk->field_0x850) {
         wk->field_0x850--;
@@ -8888,7 +8888,7 @@ static void Em39ArrowSet(cEm39* em)
         ang.x = 0.0f;
         ang.y = -PI / 2.0f;
         ang.z = 0.0f;
-        wk->wep4 = SetWeapon(DataAdr(em->field_0x480, 55), DataAdr(em->field_0x480, 56), &pos, &ang, 0);
+        wk->wep4 = SetWeapon(DataAdr(em->motion_data, 55), DataAdr(em->motion_data, 56), &pos, &ang, 0);
         if (wk->wep4) {
             wk->wep4->setParent(em, 10, 0);
             Em39ArrowEffSet(em, 0);
@@ -9081,7 +9081,7 @@ static bool Em39DoorCk(cEm39* em)
         case 3:
             continue;
         }
-        if (!(em->field_0x11d == 2 || em->field_0x11d == 3) && door->field_0x11d == 0) {
+        if (!(em->type == 2 || em->type == 3) && door->type == 0) {
             wk->field_0x848 = door;
             em->r_no[0] = 1;
             em->r_no[1] = 0x19;
@@ -9102,7 +9102,7 @@ static void Em39ArmMove(cEm39* em)
     int frame;
     bool se = false;
 
-    if (!(em->field_0x11d == 2 || em->field_0x11d == 3)) {
+    if (!(em->type == 2 || em->type == 3)) {
         return;
     }
     wk->field_0x970.field_0xd8 = 1.0f;
@@ -9354,7 +9354,7 @@ static int Em39GetDamage(cEm39* em)
         damage *= 2;
         wk->field_0x7f8 += 200;
     }
-    if (em->dmg_info.kind == 0x2E && (em->field_0x11d == 2 || em->field_0x11d == 3)) {
+    if (em->dmg_info.kind == 0x2E && (em->type == 2 || em->type == 3)) {
         damage = 9999;
     }
     return damage;
@@ -9387,7 +9387,7 @@ static bool Em39NextAct(cEm39* em)
     height = ABSF(height);
     ang = Muku(&pPL->pos, &em->pos, pPL->ang.y, PI);
     ang = ABSF(ang);
-    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+    if (em->type == 2 || em->type == 3) {
         if (pG->rank >= 2 && wk->field_0x7e8 == 0 && wk->flag & 1 && em->pl_dist > 36000000.0f && em->pl_dist < 100000000.0f &&
             wk->field_0x544 < RAD(30.0f) && ang < RAD(30.0f)) {
             pos0 = pPL->pos;
@@ -9630,7 +9630,7 @@ static bool Em39AttackCk(cEm39* em)
     Vec pos0;
     Vec pos1;
 
-    if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+    if (em->type == 2 || em->type == 3) {
         return false;
     }
     if (em->pl_dist > 144000000.0f) {
@@ -9670,7 +9670,7 @@ static bool Em39GunAtkCk(cEm39* em)
     EM39_WORK* wk = &em->wk;
     float ang;
 
-    if (em->field_0x11d != 2 && em->field_0x11d != 3) {
+    if (em->type != 2 && em->type != 3) {
         return false;
     }
     if (em->pl_dist < 6250000.0f) {
@@ -9704,7 +9704,7 @@ static bool Em39HeadHitCk(cEm39* em)
 {
     YARARE_INFO* yarare;
 
-    if (em->field_0x11d != 2 && em->field_0x11d != 3) {
+    if (em->type != 2 && em->type != 3) {
         return false;
     }
     yarare = em->dmg_info.yarare;

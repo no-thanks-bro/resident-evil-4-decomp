@@ -76,8 +76,8 @@ void cWepItem::move00()
             ObjMgr.destroy(this);
             return;
         }
-        field_0x188 -= 0.2f;
-        if (field_0x188 <= 0.0f) {
+        alpha -= 0.2f;
+        if (alpha <= 0.0f) {
             ObjMgr.destroy(this);
         }
         return;
@@ -132,15 +132,15 @@ void cWepItem::move00()
         PSMTXMultVec(parts->mat, &w->offset, &pos);
         PSMTXConcat(parts->mat, mat, mat);
         TransMatrix(mat, pos);
-        field_0x188 = w->oya->field_0x188;
-        field_0x18c = w->oya->field_0x18c;
+        alpha = w->oya->alpha;
+        alpha2 = w->oya->alpha2;
     } else {
         RotMatrix(local_mat, ang);
         TransMatrix(local_mat, pos);
         ScaleMatrix(local_mat, sca);
         PSMTXCopy(local_mat, mat);
-        field_0x188 = 1.0f;
-        field_0x18c = 1.0f;
+        alpha = 1.0f;
+        alpha2 = 1.0f;
     }
     partsMatCalc();
     partsWorldCalc();
@@ -201,7 +201,7 @@ static int Obj10_Fall(cWepItem* obj)
         if (!(wk->state & 8)) {
             wk->state |= 8;
             AddWaterPower(obj->pos, 0.5f);
-            switch (obj->field_0x11d) {
+            switch (obj->type) {
             default:
                 SndCall(6, 0x64, &obj->pos, 0, 0, NULL);
                 break;
@@ -218,7 +218,7 @@ static int Obj10_Fall(cWepItem* obj)
     normal.x = 0.0f;
     normal.y = 0.0f;
     normal.z = 0.0f;
-    if ((obj->field_0x11d != 1 && obj->field_0x11d != 0x63) || !(pG->field_0x7ee2 == 0xB || pG->field_0x7ee2 == 0xC)) {
+    if ((obj->type != 1 && obj->type != 0x63) || !(pG->field_0x7ee2 == 0xB || pG->field_0x7ee2 == 0xC)) {
         EatMgr.adjust(&normal, &obj->old_pos, &obj->pos, wk->radius * 0.5f, 0x2001, 0);
     }
     if (normal.x == 0.0f && normal.y == 0.0f && normal.z == 0.0f) {
@@ -249,7 +249,7 @@ static int Obj10_Fall(cWepItem* obj)
             return 0;
         }
     }
-    switch (obj->field_0x11d) {
+    switch (obj->type) {
     case 1:
         if (Obj10_WaterCk(obj)) {
             SndCall(2, 0xA, &obj->pos, 0, 0, NULL);

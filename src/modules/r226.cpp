@@ -777,7 +777,7 @@ static void waitDoor()
     SceAtSetEnable(0x22, false);
     cEmDoor* door;
     getRoomEtcDoor(10, &door, 1);
-    while (!(door->field_0x4ac & 0x10000000)) {
+    while (!(door->em_flag & 0x10000000)) {
         SceSleep(1);
     }
     SceEventStart(false);
@@ -959,7 +959,7 @@ static void bgmTask()
 /* The player runs from the statue through the passage with the pillars. */
 static void passageMove(cPlayer* pl)
 {
-    cObjRobo* robo = (cObjRobo*)pl->field_0x490;
+    cObjRobo* robo = (cObjRobo*)pl->catch_em;
     ROBO_WORK* wk = &robo->wk;
     u32 mot = DataAdr(pG->room_data, 44);
     u32 seq[8] = {

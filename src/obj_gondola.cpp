@@ -214,9 +214,9 @@ static void Gondola_PlDown(cObjGondola* obj)
     (wk)->sub_motion->state |= 0x10000000;                                     \
     MotionSetCore(obj, (wk)->sub_motion, (void*)(data), NULL, 0, 0, 0);        \
     (wk)->sub_motion->state &= ~0x10000000;                                    \
-    (obj)->field_0x310 = (wk)->sub_motion;                                     \
-    (obj)->field_0x310->blend_ratio = 1.0f;                                    \
-    (obj)->field_0x310->state |= 0x80000000
+    (obj)->blend_motion = (wk)->sub_motion;                                     \
+    (obj)->blend_motion->blend_ratio = 1.0f;                                    \
+    (obj)->blend_motion->state |= 0x80000000
 
 /* The rope breaks and it falls. */
 static void Gondola_Fall(cObjGondola* obj)

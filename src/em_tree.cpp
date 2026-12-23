@@ -128,8 +128,8 @@ void cEmTree::move()
     if (isAlive()) {
         atari_info.move();
         if (p->parent) {
-            field_0x188 = p->parent->field_0x188;
-            field_0x18c = p->parent->field_0x18c;
+            alpha = p->parent->alpha;
+            alpha2 = p->parent->alpha2;
             if (p->parent->be_flag & 2) {
                 be_flag |= 2;
             } else {
@@ -177,9 +177,9 @@ static void r1_ground(cEmTree* em)
         em->r_no[2]++;
     case 1:
         if (wk->timer == 0) {
-            em->field_0x188 -= 0.1f;
-            if (em->field_0x188 <= 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.1f;
+            if (em->alpha <= 0.0f) {
+                em->alpha = 0.0f;
                 em->setRno(1, 2, 0, 0);
                 break;
             }

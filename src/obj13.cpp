@@ -94,7 +94,7 @@ cObjLadder* SetLadder(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
     wk->climb_wait = 0;
     wk->reset_wait = 0;
     wk->timer = 0;
-    obj->field_0x11d = 0;
+    obj->type = 0;
     wk->camera = -1;
     wk->field_0x08 = 0;
     wk->other = NULL;
@@ -247,7 +247,7 @@ int cObjLadder::getStatus()
 
 int cObjLadder::getType()
 {
-    return field_0x11d;
+    return type;
 }
 
 int cObjLadder::ckClimb()
@@ -279,7 +279,7 @@ int cObjLadder::getLadderNum()
 void cObjLadder::setLadderInfo(u32 num, u8 type)
 {
     wk.num = num;
-    field_0x11d = type;
+    this->type = type;
 }
 
 void cObjLadder::setStand()
@@ -532,13 +532,13 @@ static void Ladder_ClimbAct(cObjLadder* obj)
 
 static void Ladder_PlClimb(cPlayer* pl)
 {
-    cObjLadder* obj = (cObjLadder*)pl->field_0x490;
+    cObjLadder* obj = (cObjLadder*)pl->catch_em;
     LADDER_WORK* wk = &obj->wk;
     Mtx m;
     Vec vec;
     f32 floor;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     STA_ON(STATUS_FLAG_2D);
     pl->dmg_info.set(0, 15);
     switch (pl->r_no[2]) {
@@ -653,7 +653,7 @@ static void Ladder_PlClimb(cPlayer* pl)
     if (wk->camera == -1) {
         Ladder_ClimbCamera(pl);
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* Sends the partner up a ladder that is near her. */
@@ -731,7 +731,7 @@ int SubLadderClimbCk2(cEm* em)
 static void Ladder_SubClimb()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cObjLadder* obj = (cObjLadder*)sub->field_0x490;
+    cObjLadder* obj = (cObjLadder*)sub->catch_em;
     LADDER_WORK* wk = &obj->wk;
     Mtx m;
     Vec pos;
@@ -941,7 +941,7 @@ static void Ladder_PushCk(cObjLadder* obj)
     vec.z = wk->num * LADDER_STEP_Z;
     PSMTXMultVecSR(m, &vec, &vec);
     PSVECAdd(&obj->pos, &vec, &vec);
-    if (obj->field_0x11d == 1) {
+    if (obj->type == 1) {
         vec.y -= 1000.0f;
     }
     TransMatrix(m, vec);
@@ -982,12 +982,12 @@ static void Ladder_PushAct(cObjLadder* obj)
 /* The player pushes it over. */
 static void Ladder_PlPush(cPlayer* pl)
 {
-    cObjLadder* obj = (cObjLadder*)pl->field_0x490;
+    cObjLadder* obj = (cObjLadder*)pl->catch_em;
     LADDER_WORK* wk = &obj->wk;
     Mtx m;
     Vec vec;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     pl->dmg_info.set(0, 15);
     switch (pl->r_no[2]) {
     case 0:
@@ -1032,7 +1032,7 @@ static void Ladder_PlPush(cPlayer* pl)
         break;
     }
     Ladder_PushCamera(pl);
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static CAMERA Ladder_push_cam = { { { 0.0f } } };
@@ -1096,12 +1096,12 @@ static void Ladder_ResetAct(cObjLadder* obj)
 /* The player puts it up again. */
 static void Ladder_PlReset(cPlayer* pl)
 {
-    cObjLadder* obj = (cObjLadder*)pl->field_0x490;
+    cObjLadder* obj = (cObjLadder*)pl->catch_em;
     LADDER_WORK* wk = &obj->wk;
     Mtx m;
     Vec vec;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     pl->dmg_info.set(0, 15);
     switch (pl->r_no[2]) {
     case 0: {
@@ -1139,7 +1139,7 @@ static void Ladder_PlReset(cPlayer* pl)
         break;
     }
     Ladder_ResetCamera(pl);
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static CAMERA Ladder_reset_cam = { { { 0.0f } } };
@@ -1225,7 +1225,7 @@ int LadderNearCk(tagVec* pos)
         vec.z = wk->num * LADDER_STEP_Z;
         PSMTXMultVecSR(m, &vec, &vec);
         PSVECAdd(&obj->pos, &vec, &vec);
-        if (obj->field_0x11d == 1) {
+        if (obj->type == 1) {
             vec.y -= 1000.0f;
         }
         if (SquareDistance(pos, &vec) < 2000.0f * 2000.0f) {
@@ -1272,7 +1272,7 @@ void cObjLadder::breakWindow()
     vec.y = w->num * LADDER_STEP_Y;
     vec.z = w->num * LADDER_STEP_Z;
     PSMTXMultVec(m, &vec, &vec);
-    if (field_0x11d == 1) {
+    if (type == 1) {
         vec.y -= 1000.0f;
     }
     for (i = 0; i < EmMgr.getArrayNum(); i++) {

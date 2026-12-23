@@ -37,7 +37,7 @@ cPlKlauser::cPlKlauser()
     field_0xab0 = 0;
     field_0xab4 = 1;
     STA_OFF(STATUS_FLAG_68);
-    field_0x398 = &pl_fs_tbl;
+    foot_shadow = &pl_fs_tbl;
 }
 
 void cPlKlauser::setMotion()
@@ -198,7 +198,7 @@ void cPlKlauser::setModel()
     addModel(info);
     field_0x9ac = info;
     setArrowCase(false);
-    field_0x155 = 1;
+    color_scale = 1;
     setFace(FACE_TYPE_0);
     setRightHand(0);
     setLeftHand(1);

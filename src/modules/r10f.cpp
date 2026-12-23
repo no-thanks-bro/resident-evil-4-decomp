@@ -102,7 +102,7 @@ void R10fInit()
     MOTION_INFO* motion = (MOTION_INFO*)mem_calloc(0x960, NULL, 0, true, 13, 16);
     for (u32 i = 0; i < GONDOLA_NUM; i++) {
         pWork->gondola[i] = SetGondola(DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36), &pos, &ang);
-        pWork->gondola[i]->field_0x157 = 8;
+        pWork->gondola[i]->ot_kind = 8;
         if (pWork->gondola[i]) {
             pWork->gondola[i]->setMoveMotion(DataAdr(pG->room_data, 38), i * GONDOLA_FRAME);
             if (motion) {
@@ -120,13 +120,13 @@ void R10fInit()
         SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)getOffTask, (void*)1, 1);
         em = (cEm10*)EmSetFromList2(0x32, 1);
         if (em) {
-            em->field_0x4c7 = 0;
+            em->route_ck = 0;
             em->setGondolaMotion(DataAdr(pG->room_data, 45), DataAdr(pG->room_data, 46), DataAdr(pG->room_data, 47),
                                  DataAdr(pG->room_data, 50));
         }
         em = (cEm10*)EmSetFromList2(0x35, 1);
         if (em) {
-            em->field_0x4c7 = 0;
+            em->route_ck = 0;
             em->setGondolaMotion(DataAdr(pG->room_data, 45), DataAdr(pG->room_data, 46), DataAdr(pG->room_data, 47),
                                  DataAdr(pG->room_data, 50));
         }
@@ -429,7 +429,7 @@ static void gondolaEmTask(int ride_no)
             if (pWork->ride_em[tbl[i][j].no].setEm(tbl[i][j].list, -1, false, true, false) == true) {
                 cEm* em = pWork->ride_em[tbl[i][j].no].getPtr();
 
-                em->field_0x4c7 = 0;
+                em->route_ck = 0;
                 pWork->gondola[no]->setRideEm(em);
             }
         }

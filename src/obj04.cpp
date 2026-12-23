@@ -15,7 +15,7 @@ void cObj04::move()
     OBJ04_WORK* w = &wk;
     cModel* model = this;
 
-    if (w->model && (!w->model->isAlive() || w->model->field_0x114 != w->model_no)) {
+    if (w->model && (!w->model->isAlive() || w->model->serial_no != w->model_no)) {
         ObjMgr.destroy(this);
         return;
     }
@@ -41,9 +41,9 @@ void cObj04::move()
     }
     if (w->move_start <= w->time) {
         old_pos = pos;
-        PSVECAdd(&pos, &field_0x120, &pos);
-        PSVECAdd(&field_0x120, &w->accel, &field_0x120);
-        PSVECScale(&field_0x120, &field_0x120, w->speed_rate);
+        PSVECAdd(&pos, &move_speed, &pos);
+        PSVECAdd(&move_speed, &w->accel, &move_speed);
+        PSVECScale(&move_speed, &move_speed, w->speed_rate);
     }
     if (w->scale_start <= w->time) {
         w->scale += w->scale_speed;
@@ -81,11 +81,11 @@ void cObj04::move()
         float rate = (float)w->time / (float)w->fade_in_time;
         w->a = w->start_color.a * rate;
     }
-    if (field_0x157 != 2) {
+    if (ot_kind != 2) {
         if (w->a < 250.0f) {
-            field_0x157 = 8;
+            ot_kind = 8;
         } else {
-            field_0x157 = 0;
+            ot_kind = 0;
         }
     }
     if (w->life && w->time >= w->life) {
@@ -97,7 +97,7 @@ void cObj04::move()
     model_info->color.g = (int)w->g;
     model_info->color.b = (int)w->b;
     model_info->color.a = 0xFF;
-    field_0x188 = w->a * (1.0f / 128.0f);
+    alpha = w->a * (1.0f / 128.0f);
     sca.y = w->height * w->scale;
     sca.z = sca.x = w->width * w->scale;
     if (!(w->stop & 1)) {
@@ -111,12 +111,12 @@ void cObj04::move()
                 pos = hit_pos;
                 PSVECAdd(&normal, &pos, &pos);
                 hit = 1;
-                float speed = RootSumSquare3(&field_0x120);
+                float speed = RootSumSquare3(&move_speed);
                 dir.x = -normal.x;
                 dir.y = -normal.y;
                 dir.z = -normal.z;
-                C_VECReflect(&field_0x120, &dir, &reflect);
-                PSVECScale(&reflect, &field_0x120, speed * w->rate.y);
+                C_VECReflect(&move_speed, &dir, &reflect);
+                PSVECScale(&reflect, &move_speed, speed * w->rate.y);
                 PSVECScale(&w->ang_speed, &w->ang_speed, -0.8f);
             }
         } else if (w->flag & 1) {
@@ -125,15 +125,15 @@ void cObj04::move()
             float height = w->floor_height;
             if (pos.y - height < floor) {
                 hit = 1;
-                field_0x120.x *= w->rate.x;
-                field_0x120.y *= -w->rate.y;
-                field_0x120.z *= w->rate.x;
+                move_speed.x *= w->rate.x;
+                move_speed.y *= -w->rate.y;
+                move_speed.z *= w->rate.x;
                 pos.y = floor + height;
                 PSVECScale(&w->ang_speed, &w->ang_speed, Obj04_ang_rate);
             }
         }
-        if (hit && PSVECMag(&field_0x120) < 15.0f) {
-            PSVECScale(&field_0x120, &field_0x120, 0.0f);
+        if (hit && PSVECMag(&move_speed) < 15.0f) {
+            PSVECScale(&move_speed, &move_speed, 0.0f);
             PSVECScale(&w->accel, &w->accel, 0.0f);
             w->stop = 1;
         }
@@ -152,7 +152,7 @@ void Efm04RotMatrix(cObj* obj, Mtx* parent)
     Mtx mat;
 
     PSMTXMultVec(*parent, &obj->pos, &obj->pos);
-    PSMTXMultVecSR(*parent, &obj->field_0x120, &obj->field_0x120);
+    PSMTXMultVecSR(*parent, &obj->move_speed, &obj->move_speed);
     PSMTXMultVecSR(*parent, &((cObj04*)obj)->wk.accel, &((cObj04*)obj)->wk.accel);
     RotMatrix(mat, obj->ang);
     PSMTXConcat(*parent, mat, mat);

@@ -194,7 +194,7 @@ static void setEndByToe(Mtx parent, cParts* p, Vec* pos)
 /* Moves the limbs so that their ends are where the motion wants them, hands and feet not below the floor. */
 void InverseKinematics(cEm* em, int)
 {
-    MOTION_INFO* motion = em->field_0x310;
+    MOTION_INFO* motion = em->blend_motion;
     int no_floor = 0;
     Mtx inv;
     int i;
@@ -213,7 +213,7 @@ void InverseKinematics(cEm* em, int)
         cParts* mid = p->next_parts;
         cParts* end = mid->next_parts;
         PSMTXMultVec(em->mat, &end->pos, &pos);
-        if (em->field_0x156 == 0) {
+        if (em->model_type == 0) {
             if (em->checkStatus(EM_STATUS_3)) {
                 no_floor = 1;
             }

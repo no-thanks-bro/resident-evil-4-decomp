@@ -60,9 +60,9 @@ cObjMissile* SetHeliMissile(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 typ
         obj->ang.y = 0.0f;
         obj->ang.z = 0.0f;
     }
-    obj->field_0x11d = type;
+    obj->type = type;
     wk->hit = NULL;
-    if (obj->field_0x11d == 1) {
+    if (obj->type == 1) {
         u32* data = pG->field_0x50;
         u32 hit_model = data[8];
         u32 hit_tpl = data[9];
@@ -141,7 +141,7 @@ static void Missile_Ignite(cObjMissile* obj)
     switch (obj->r_no[2]) {
     case 0:
         wk->time = 15;
-        switch (obj->field_0x11d) {
+        switch (obj->type) {
         case 0:
         default:
             EstSet(obj, -1, NULL, NULL, 0x32, 4, 0, 0, obj, NULL);
@@ -203,7 +203,7 @@ static void Missile_Fly(cObjMissile* obj)
         }
         wk->time = 90;
         wk->wall_time = 3;
-        switch (obj->field_0x11d) {
+        switch (obj->type) {
         case 0:
         default:
             EstSet(obj, -1, NULL, NULL, 0x32, 5, 0, 0, obj, NULL);
@@ -240,7 +240,7 @@ static void Missile_Fly(cObjMissile* obj)
             return;
         }
     }
-    if (obj->field_0x11d == 1) {
+    if (obj->type == 1) {
         Vec hit;
         Vec normal;
         if (EmAtkLineHitCk(&obj->old_pos, &obj->pos, &hit, &normal, NULL)) {
@@ -307,7 +307,7 @@ static void Missile_Bomb(cObjMissile* obj, tagVec* pos)
 {
     OBJ_MISSILE_WORK* wk = &obj->wk;
 
-    switch (obj->field_0x11d) {
+    switch (obj->type) {
     case 0:
     default:
         EstSet(NULL, -1, pos, NULL, 0x32, 7, 0, 0, NULL, NULL);

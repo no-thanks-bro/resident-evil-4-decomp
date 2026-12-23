@@ -50,11 +50,11 @@ void cObj05::move()
         float rate = (float)w->time / (float)w->fade_in_time;
         w->a = w->start_color.a * rate;
     }
-    if (field_0x157 != 2) {
+    if (ot_kind != 2) {
         if (w->a < 250.0f) {
-            field_0x157 = 8;
+            ot_kind = 8;
         } else {
-            field_0x157 = 0;
+            ot_kind = 0;
         }
     }
     if (w->life && w->time >= w->life) {
@@ -66,7 +66,7 @@ void cObj05::move()
     model_info->color.g = (int)w->g;
     model_info->color.b = (int)w->b;
     model_info->color.a = 0xFF;
-    field_0x188 = w->a * (1.0f / 128.0f);
+    alpha = w->a * (1.0f / 128.0f);
     sca.y = w->height * w->scale;
     sca.z = sca.x = w->width * w->scale;
     if (w->power != 0.0f || w->rot != 0.0f) {

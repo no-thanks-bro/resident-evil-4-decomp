@@ -18,7 +18,7 @@ cPlHunk::cPlHunk()
     setMotion();
     EspDataLoad(PlData(26), 3, ESP_DATALOAD_FLG_0);
     startUp();
-    field_0x398 = &pl_fs_tbl;
+    foot_shadow = &pl_fs_tbl;
 }
 
 void cPlHunk::setMotion()
@@ -68,7 +68,7 @@ void cPlHunk::setModel()
         body->left_hand = info;
     }
 
-    field_0x155 = 1;
+    color_scale = 1;
     setFace(FACE_TYPE_0);
     setRightHand(0);
     setLeftHand(1);

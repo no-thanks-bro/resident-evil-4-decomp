@@ -44,7 +44,7 @@ struct EM4E_WORK {
     /* size 0xA00 */
 };
 
-/* A gun turret with an enemy at it: field_0x11d 0 = gatling gun, 1 = cannon. */
+/* A gun turret with an enemy at it: type 0 = gatling gun, 1 = cannon. */
 class cEm4e : public cEm {
 public:
     EM4E_WORK wk;                    /* 0x4D0 */

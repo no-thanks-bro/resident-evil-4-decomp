@@ -245,7 +245,7 @@ static void endEm()
     pWork->em.setNoSuspend(false);
 
     EM_LIST* list = &pG->em_list[0x58];
-    list->field_0x03 = 0;
+    list->set_no = 0;
     SceExec(20, (void*)timeTask, NULL, 1, (SCE_PRIORITY)2, NULL);
     openDoor();
     SceEventEnd(0);

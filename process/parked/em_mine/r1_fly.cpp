@@ -33,7 +33,7 @@ static void r1_fly(cEmMine* em)
         }
         break;
     }
-    if (em->field_0x11d == cEmMine::TYPE_HOMING) {
+    if (em->type == cEmMine::TYPE_HOMING) {
         if (wk->straight_timer) {
             wk->straight_timer--;
         } else {

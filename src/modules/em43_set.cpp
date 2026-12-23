@@ -30,26 +30,26 @@ void Em43Set(cEm* em)
 {
     EM10_WORK* wk = &((cEm10*)em)->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
     case 14:
-        wk->field_0x104 = DataAdr(em->field_0x480, 560);
-        wk->field_0x108 = DataAdr(em->field_0x480, 559);
-        em->field_0x11d = 14;
-        wk->field_0x10c = DataAdr(em->field_0x480, 561);
-        wk->field_0x110 = DataAdr(em->field_0x480, 563);
-        wk->field_0x114 = DataAdr(em->field_0x480, 563);
-        wk->field_0x118 = DataAdr(em->field_0x480, 562);
-        wk->field_0x11c = DataAdr(em->field_0x480, 564);
-        wk->field_0x120 = DataAdr(em->field_0x480, 565);
-        wk->field_0x124 = DataAdr(em->field_0x480, 566);
-        wk->field_0x128 = DataAdr(em->field_0x480, 567);
-        wk->field_0x12c = DataAdr(em->field_0x480, 567);
-        wk->field_0x130 = DataAdr(em->field_0x480, 568);
-        wk->field_0x134 = DataAdr(em->field_0x480, 569);
-        wk->field_0x138 = DataAdr(em->field_0x480, 570);
-        wk->field_0x13c = DataAdr(em->field_0x480, 571);
-        wk->field_0x140 = DataAdr(em->field_0x480, 572);
+        wk->field_0x104 = DataAdr(em->motion_data, 560);
+        wk->field_0x108 = DataAdr(em->motion_data, 559);
+        em->type = 14;
+        wk->field_0x10c = DataAdr(em->motion_data, 561);
+        wk->field_0x110 = DataAdr(em->motion_data, 563);
+        wk->field_0x114 = DataAdr(em->motion_data, 563);
+        wk->field_0x118 = DataAdr(em->motion_data, 562);
+        wk->field_0x11c = DataAdr(em->motion_data, 564);
+        wk->field_0x120 = DataAdr(em->motion_data, 565);
+        wk->field_0x124 = DataAdr(em->motion_data, 566);
+        wk->field_0x128 = DataAdr(em->motion_data, 567);
+        wk->field_0x12c = DataAdr(em->motion_data, 567);
+        wk->field_0x130 = DataAdr(em->motion_data, 568);
+        wk->field_0x134 = DataAdr(em->motion_data, 569);
+        wk->field_0x138 = DataAdr(em->motion_data, 570);
+        wk->field_0x13c = DataAdr(em->motion_data, 571);
+        wk->field_0x140 = DataAdr(em->motion_data, 572);
         wk->field_0x144 = 0;
         wk->field_0x148 = 0;
         wk->field_0x14c = 0;

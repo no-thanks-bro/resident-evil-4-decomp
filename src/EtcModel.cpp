@@ -1796,7 +1796,7 @@ static int etcModelSet(ETS_DATA* set)
     }
     if (ret == 1) {
         etcTbl[set->no].Set(model, set);
-        model->field_0x156 = 6;
+        model->model_type = 6;
     } else {
         return 0;
     }

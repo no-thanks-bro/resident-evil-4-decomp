@@ -741,7 +741,7 @@ static void Bull_Carry(cObjBull* obj, cEm* em)
             PSMTXMultVec(inv, &em->pos, &pos);
             PSMTXMultVec(parts->mat, &pos, &pos);
             PSVECSubtract(&pos, &em->pos, &move);
-            PSVECAdd(&em->field_0x460, &move, &em->field_0x460);
+            PSVECAdd(&em->catch_pos, &move, &em->catch_pos);
             em->ang.y += Bull_dir;
             em->ang.y = LIMIT_ANGLE(em->ang.y);
             em->setPos(pos);
@@ -958,8 +958,8 @@ int cObjBull::ckLiftWait()
 /* The partner sits at the wheel. */
 inline void Bull_SubPosSet(cSubChar* sub)
 {
-    if (sub->field_0x490) {
-        cParts* parts = sub->field_0x490->getPartsPtr(2);
+    if (sub->catch_em) {
+        cParts* parts = sub->catch_em->getPartsPtr(2);
         Vec v;
         v.x = 0.0f;
         v.y = 452.29f;
@@ -1137,7 +1137,7 @@ void cObjBull::setSubBullDrive()
         if (pG->sub_life > 0) {
             SetSubBulldozer(Bull_SubDrive, Bull_SubDamage);
             pSUB->r_no[3] = 1;
-            pSUB->field_0x490 = (cEm*)this;
+            pSUB->catch_em = (cEm*)this;
         }
     }
 }
@@ -1147,7 +1147,7 @@ void cObjBull::setSubBullFinger()
     if (pSUB) {
         if (pG->sub_life > 0) {
             SetSubBulldozer(Bull_SubFinger, Bull_SubDamage);
-            pSUB->field_0x490 = (cEm*)this;
+            pSUB->catch_em = (cEm*)this;
         }
     }
 }
@@ -1158,7 +1158,7 @@ void cObjBull::setSubBullLookBack()
         if (pG->sub_life > 0) {
             SetSubBulldozer(Bull_SubLookBack, Bull_SubDamage);
             pSUB->r_no[3] = 1;
-            pSUB->field_0x490 = (cEm*)this;
+            pSUB->catch_em = (cEm*)this;
         }
     }
 }

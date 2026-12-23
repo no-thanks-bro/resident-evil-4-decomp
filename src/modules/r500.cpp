@@ -156,7 +156,7 @@ void R500Init()
     if (getRoomEtcRack(15, &rack, 1)) {
         rack->setRange(2000.0f, 2000.0f, 0.0f, 2600.0f);
         if (!RSF_CK(pG->room_no, 2)) {
-            rack->field_0x4ac |= 0x80000000;
+            rack->em_flag |= 0x80000000;
         }
     }
     if (getRoomEtcRack(17, &rack, 1)) {
@@ -421,7 +421,7 @@ static void atBell()
         rack->pos.x = 7201.0f;
         rack->pos.z = -7280.0f;
         setPosAng(rack, rack->pos, rack->ang);
-        rack->field_0x4ac &= ~0x80000000;
+        rack->em_flag &= ~0x80000000;
     }
     destroyEm(0x10, 0x20);
     SceSleep(2);
@@ -451,7 +451,7 @@ static void atBell()
     }
     pWork->bell = 1;
     pPL->cCoord::matUpdate();
-    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     CamCtrl.roomInit();
     SceEventEnd(0);
     SceExec(20, (void*)breakInEndTask, NULL, 0, (SCE_PRIORITY)2, NULL);

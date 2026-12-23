@@ -65,11 +65,11 @@ cObj41* SetObj41(cEm* em, u32 type)
     u32 model;
     u32 tpl;
     if (type == 0) {
-        model = DataAdr(em->field_0x480, 12);
-        tpl = DataAdr(em->field_0x480, 6);
+        model = DataAdr(em->motion_data, 12);
+        tpl = DataAdr(em->motion_data, 6);
     } else {
-        model = DataAdr(em->field_0x480, 13);
-        tpl = DataAdr(em->field_0x480, 7);
+        model = DataAdr(em->motion_data, 13);
+        tpl = DataAdr(em->motion_data, 7);
     }
     if (!obj->modelInit(model, tpl)) {
         ObjMgr.destroy(obj);
@@ -123,14 +123,14 @@ cObj41* SetObj41(cEm* em, u32 type)
     obj->sca.y = 1.0f;
     obj->sca.z = 1.0f;
     obj->old_pos = obj->pos;
-    obj->field_0x11d = type;
+    obj->type = type;
     wk->em = em;
     if (type == 0) {
         wk->parts_no = 36;
-        MotSetObj41(1, obj, DataAdr(em->field_0x480, 80), 0);
+        MotSetObj41(1, obj, DataAdr(em->motion_data, 80), 0);
     } else {
         wk->parts_no = -1;
-        MotSetObj41(1, obj, DataAdr(em->field_0x480, 96), 0);
+        MotSetObj41(1, obj, DataAdr(em->motion_data, 96), 0);
     }
     wk->motion_set = 0;
     Obj41_MatUpdate(obj);
@@ -147,7 +147,7 @@ void cObj41::move()
 {
     OBJ41_WORK* w = &wk;
 
-    if (field_0x11d == 0) {
+    if (type == 0) {
         w->pos = getPartsPtr(14)->world;
     }
     if (r_no[0]) {
@@ -239,7 +239,7 @@ void MotSetObj41(u32 no, cObj* obj, u32 motion, u8 est)
     obj->pos.y = 0.0f;
     obj->pos.z = 0.0f;
     obj->old_pos = obj->pos;
-    if (obj->field_0x11d == 1 && (wk->motion_no == 25 || wk->motion_no == 26)) {
+    if (obj->type == 1 && (wk->motion_no == 25 || wk->motion_no == 26)) {
         EffectEspDelete(0, em_wk->est_del_id, obj, NULL);
         EffectEspgenDelete(0, em_wk->est_del_id, obj);
         EffectEfmDelete(0, em_wk->est_del_id, obj);
@@ -315,7 +315,7 @@ void MotSetObj41(u32 no, cObj* obj, u32 motion, u8 est)
         obj->r_no[1] = 0;
         obj->r_no[2] = 0;
         obj->r_no[3] = 0;
-        if (obj->field_0x11d == 1) {
+        if (obj->type == 1) {
             EstSet(obj, -1, NULL, NULL, em_wk->est_id, 0x2F, 0, em_wk->est_del_id, obj, NULL);
         }
         break;
@@ -324,7 +324,7 @@ void MotSetObj41(u32 no, cObj* obj, u32 motion, u8 est)
         obj->r_no[1] = 0;
         obj->r_no[2] = 0;
         obj->r_no[3] = 0;
-        if (obj->field_0x11d == 1) {
+        if (obj->type == 1) {
             EstSet(obj, -1, NULL, NULL, em_wk->est_id, 0x30, 0, em_wk->est_del_id, obj, NULL);
         }
         break;
@@ -333,7 +333,7 @@ void MotSetObj41(u32 no, cObj* obj, u32 motion, u8 est)
         obj->r_no[1] = 0;
         obj->r_no[2] = 0;
         obj->r_no[3] = 0;
-        if (obj->field_0x11d == 1) {
+        if (obj->type == 1) {
             EstSet(obj, -1, NULL, NULL, em_wk->est_id, 0x31, 0, em_wk->est_del_id, obj, NULL);
         }
         break;
@@ -350,7 +350,7 @@ static void Obj41_MatUpdate(cObj41* obj)
     cEm* em = wk->em;
     EM3F_WORK* em_wk = &((cEm3f*)em)->wk;
 
-    if (obj->field_0x11d == 0) {
+    if (obj->type == 0) {
         if (wk->motion_no == 13 && em_wk->field_0xb7) {
             PSMTXIdentity(obj->mat);
             TransMatrix(obj->mat, obj->pos);
@@ -388,7 +388,7 @@ static void Obj41_DmgCk(cObj41* obj)
     EM3F_WORK* em_wk = &((cEm3f*)em)->wk;
     u32 eff[2];
 
-    if (obj->field_0x11d != 0) {
+    if (obj->type != 0) {
         return;
     }
     if (em == NULL || em->hp <= 0) {
@@ -569,7 +569,7 @@ static void Obj41_HitCtrl(cObj41* obj)
     OBJ41_WORK* wk = &obj->wk;
     cEm* em = wk->em;
 
-    if (obj->field_0x11d != 0 || em == NULL) {
+    if (obj->type != 0 || em == NULL) {
         return;
     }
     int off = 0;
@@ -598,7 +598,7 @@ static void Obj41_DispCtrl(cObj41* obj)
 {
     OBJ41_WORK* wk = &obj->wk;
 
-    if (obj->field_0x11d == 0) {
+    if (obj->type == 0) {
         obj->be_flag |= 2;
     } else if (wk->motion_no >= 24 && wk->motion_no <= 26) {
         obj->be_flag |= 2;
@@ -623,8 +623,8 @@ static void Obj41_PosSet(cObj41* obj)
 /* The player after a hit. */
 static void Obj41_PlDamage(cPlayer* pl)
 {
-    pl->field_0x480 = pl->field_0x490->field_0x480;
-    cEm* em = pPL->field_0x490;
+    pl->motion_data = pl->catch_em->motion_data;
+    cEm* em = pPL->catch_em;
     EM3F_WORK* em_wk = &((cEm3f*)em)->wk;
 
     switch (pl->r_no[2]) {
@@ -653,9 +653,9 @@ static void Obj41_PlDamage(cPlayer* pl)
             back = kind == 2;
         }
         if (back) {
-            MotionSetCore(pl, &pl->motion, (void*)DataAdr(pl->field_0x480, 112), NULL, 5, 0x41, 0);
+            MotionSetCore(pl, &pl->motion, (void*)DataAdr(pl->motion_data, 112), NULL, 5, 0x41, 0);
         } else {
-            MotionSetCore(pl, &pl->motion, (void*)DataAdr(pl->field_0x480, 112), NULL, 5, 1, 0);
+            MotionSetCore(pl, &pl->motion, (void*)DataAdr(pl->motion_data, 112), NULL, 5, 1, 0);
         }
         em3fPlSEReset();
         pl->r_no[2]++;
@@ -666,7 +666,7 @@ static void Obj41_PlDamage(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 void em3fPlSEReset()

@@ -172,9 +172,9 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
                 return 0;
             }
             if (kind == EFM_ROOM) {
-                obj->field_0x156 = 2;
+                obj->model_type = 2;
             } else if (core->field_0x00 & 0x400) {
-                obj->field_0x156 = 7;
+                obj->model_type = 7;
             }
             obj->atari_info.off();
             u8 type = 0x10;
@@ -248,7 +248,7 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
     cModel* owner = (cModel*)core->owner;
     if (owner && obj) {
         if (owner->be_flag & 1 && owner->be_flag & 8) {
-            obj->setAddColor(owner->field_0x161, owner->field_0x162, owner->field_0x163);
+            obj->setAddColor(owner->add_r, owner->add_g, owner->add_b);
         }
     }
     return (int)obj;
@@ -267,12 +267,12 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     obj->pos.x += tbl->pos_rand.x * fRandSeed1_1(seed);
     obj->pos.y += tbl->pos_rand.y * fRandSeed1_1(seed);
     obj->pos.z += tbl->pos_rand.z * fRandSeed1_1(seed);
-    obj->field_0x120.x = tbl->speed.x;
-    obj->field_0x120.y = tbl->speed.y;
-    obj->field_0x120.z = tbl->speed.z;
-    obj->field_0x120.x += tbl->speed_rand.x * fRandSeed1_1(seed);
-    obj->field_0x120.y += tbl->speed_rand.y * fRandSeed1_1(seed);
-    obj->field_0x120.z += tbl->speed_rand.z * fRandSeed1_1(seed);
+    obj->move_speed.x = tbl->speed.x;
+    obj->move_speed.y = tbl->speed.y;
+    obj->move_speed.z = tbl->speed.z;
+    obj->move_speed.x += tbl->speed_rand.x * fRandSeed1_1(seed);
+    obj->move_speed.y += tbl->speed_rand.y * fRandSeed1_1(seed);
+    obj->move_speed.z += tbl->speed_rand.z * fRandSeed1_1(seed);
     w->speed_rate = tbl->speed_rate;
     w->accel.x = tbl->accel.x;
     w->accel.y = tbl->accel.y;
@@ -315,11 +315,11 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     w->b_rate = tbl->b_rate;
     w->a_rate = tbl->a_rate;
     if (tbl->flag & 0x400000) {
-        obj->field_0x157 = 2;
+        obj->ot_kind = 2;
     } else if (w->a < 250.0f) {
-        obj->field_0x157 = 8;
+        obj->ot_kind = 8;
     } else {
-        obj->field_0x157 = 0;
+        obj->ot_kind = 0;
     }
     w->fade_in_time = tbl->fade_in_time;
     w->keep_time = tbl->keep_time;
@@ -333,9 +333,9 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     obj->model_info->color.b = (u8)w->b;
     obj->model_info->color.a = 0xFF;
     if (w->fade_in_time == 0) {
-        obj->field_0x188 = w->a * (1.0f / 255.0f);
+        obj->alpha = w->a * (1.0f / 255.0f);
     } else {
-        obj->field_0x188 = 0.0f;
+        obj->alpha = 0.0f;
     }
     obj->model_info->field_0x34 = tbl->blend;
     obj->sca.y = w->height * w->scale;
@@ -390,7 +390,7 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
                 Efm04RotMatrix(obj, &mat);
             } else {
                 w->model = model;
-                w->model_no = model->field_0x114;
+                w->model_no = model->serial_no;
                 w->parent = model->getPartsPtr(w->parts_no);
                 if (ofs) {
                     PSVECAdd(&obj->pos, (Vec*)ofs, &obj->pos);
@@ -482,11 +482,11 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     w->b_rate = tbl->b_rate;
     w->a_rate = tbl->a_rate;
     if (tbl->flag & 0x400000) {
-        obj->field_0x157 = 2;
+        obj->ot_kind = 2;
     } else if (w->a < 250.0f) {
-        obj->field_0x157 = 1;
+        obj->ot_kind = 1;
     } else {
-        obj->field_0x157 = 0;
+        obj->ot_kind = 0;
     }
     w->fade_in_time = tbl->fade_in_time;
     w->keep_time = tbl->keep_time;
@@ -499,9 +499,9 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     obj->model_info->color.b = (u8)w->b;
     obj->model_info->color.a = 0xFF;
     if (w->fade_in_time == 0) {
-        obj->field_0x188 = w->a * (1.0f / 255.0f);
+        obj->alpha = w->a * (1.0f / 255.0f);
     } else {
-        obj->field_0x188 = 0.0f;
+        obj->alpha = 0.0f;
     }
     obj->model_info->field_0x34 = tbl->blend;
     if (!(w->flag & 0x40)) {
@@ -674,15 +674,15 @@ int SetEffModel(u32 adr, u32 tpl, tagVec* pos, tagVec* ang)
         w->g_rate = 1.0f;
         w->b_rate = 1.0f;
         w->a_rate = 1.0f;
-        obj->field_0x157 = 1;
+        obj->ot_kind = 1;
         obj->model_info->color.r = (u8)w->r;
         obj->model_info->color.g = (u8)w->g;
         obj->model_info->color.b = (u8)w->b;
         obj->model_info->color.a = 0xFF;
         if (w->fade_in_time == 0) {
-            obj->field_0x188 = w->a * (1.0f / 255.0f);
+            obj->alpha = w->a * (1.0f / 255.0f);
         } else {
-            obj->field_0x188 = 0.0f;
+            obj->alpha = 0.0f;
         }
         obj->sca.y = w->height * w->scale;
         obj->sca.z = obj->sca.x = w->width * w->scale;

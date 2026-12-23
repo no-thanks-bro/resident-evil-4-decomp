@@ -43,8 +43,8 @@ cEmTorch* SetTorch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         EmMgr.destroy(em);
         return NULL;
     }
-    em->field_0x11d = type;
-    switch (em->field_0x11d) {
+    em->type = type;
+    switch (em->type) {
     default:
         EtcSetAddAmb(em, (ETC_AMB_KIND)0);
         break;
@@ -53,7 +53,7 @@ cEmTorch* SetTorch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         break;
     }
     wk->eff = 0xFF;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         wk->w = 300.0f;
@@ -97,7 +97,7 @@ cEmTorch* SetTorch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->setStatus((EM_STATUS)0xB);
     em->be_flag &= ~0x1000000;
     em->be_flag &= ~0x10;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->hp = 1000;
@@ -193,7 +193,7 @@ static void checkDamage(cEmTorch* em)
         break;
     }
     LifeDownSet(em, damage, 0);
-    if (em->field_0x11d == 5) {
+    if (em->type == 5) {
         EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 1, 0, 0, NULL, NULL);
     }
     if (em->hp <= 0) {
@@ -234,7 +234,7 @@ static void checkDamage(cEmTorch* em)
             break;
         }
     } else {
-        if (em->field_0x11d == 0) {
+        if (em->type == 0) {
             SndCall(1, 0x3F, &em->pos, 0, 0, em);
         }
         if (wk->eff != 0xFF) {
@@ -249,7 +249,7 @@ static void breakTorch(cEmTorch* em, u32 type)
 
     em->hp = 0;
     if (wk->eff != 0xFF) {
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             EffectEspDelete(1, wk->eff_id, em, NULL);
             EffectEspgenDelete(1, wk->eff_id, em);
@@ -272,7 +272,7 @@ static void breakTorch(cEmTorch* em, u32 type)
             break;
         }
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
         em->be_flag &= ~2;
         SndCall(1, 0x40, &em->pos, 0, 0, em);
@@ -426,7 +426,7 @@ static void initYarare(cEmTorch* em)
 {
     EM_TORCH_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         YarareInitCube(em, 0.0f, 0.0f, 0.0f, wk->w * 0.5f + 50.0f, wk->h, wk->d * 0.5f + 50.0f, 0, 1);

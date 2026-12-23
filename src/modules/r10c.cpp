@@ -316,7 +316,7 @@ static void warpTask(int out)
     pl->setRightHand(1);
     pl->field_0x958->setTrans(true, 0);
     SceEventEnd(0);
-    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->field_0x150);
+    CamCtrl.qfps.setPlayerLocation(pPL->mat, pPL->floor_normal);
     FadeIn(2, 30);
     SmdSetTrans(0x5C, 1);
     if (!RSF_CK(pG->room_no, 10)) {
@@ -338,7 +338,7 @@ static void emEventEnd()
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_46);
     EM_LIST* list = &pG->em_list[3];
-    list->field_0x03 = 0;
+    list->set_no = 0;
     list->flag |= 0x1;
     cEm* em = EmSetFromList2(3, 1);
     pWork->man0.setPtr(em, true);
@@ -361,11 +361,11 @@ static void emEventTask()
         RMF_OFF(5);
         EM_LIST* list = &pG->em_list[2];
         cEm* em = EmSetFromList2(2, 1);
-        list->field_0x03 = 0;
+        list->set_no = 0;
         em->setNoSuspend(1);
         pWork->event_em = em;
         EstSet(em, -1, NULL, NULL, 1, 0x1F, 1, 2, NULL, NULL);
-        em->field_0x4ac |= 0x1;
+        em->em_flag |= 0x1;
         MotionSetCore(em, &em->motion, (void*)DataAdr(pG->room_data, 38), NULL, 0, 1, 0);
         SndStrReq(1, 0x23, 0x80000003, 0, 0, 0.0f);
         SceEventStart(false);

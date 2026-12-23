@@ -842,18 +842,18 @@ void cPlayer::setDamage(u8 type, u32 point, u32, u8 power, float ang)
 void cPlayer::visibleCtrl()
 {
     if (STA_CK(STATUS_FLAG_12)) {
-        field_0x188 -= field_0x994;
-        if (field_0x188 < 0.0f) {
-            field_0x188 = 0.0f;
+        alpha -= field_0x994;
+        if (alpha < 0.0f) {
+            alpha = 0.0f;
         }
-    } else if (field_0x188 < 1.0f) {
-        field_0x188 += field_0x994;
-        if (field_0x188 > 1.0f) {
-            field_0x188 = 1.0f;
+    } else if (alpha < 1.0f) {
+        alpha += field_0x994;
+        if (alpha > 1.0f) {
+            alpha = 1.0f;
         }
     }
     if (field_0x958->field_0x34) {
-        field_0x958->field_0x34->field_0x188 = field_0x188;
+        field_0x958->field_0x34->alpha = alpha;
     }
 }
 
@@ -914,7 +914,7 @@ void cPlayer::setFootwork()
         hokan = 5;
     }
     motionSet(field_0x528[0], field_0x528[1], PlData(50), PlData(51), hokan, frame, 0);
-    field_0x310 = NULL;
+    blend_motion = NULL;
 }
 
 /* The sounds of his motion: steps, and the armor when Ashley wears it. */
@@ -1147,7 +1147,7 @@ void cPlayer::beginDamage()
 void cPlayer::endDamage()
 {
     setFace(FACE_TYPE_0);
-    if (field_0x11d == 4 && pG->field_0x7ee2 == 28) {
+    if (type == 4 && pG->field_0x7ee2 == 28) {
         field_0x958->field_0x34->setDisp(2, true);
     }
     motion.field_0xd8 = 1.0f;
@@ -1526,10 +1526,10 @@ static inline bool isShadowOff(cPlayer* pl)
         if (pl->pos.y > pG->camera.pos.y) {
             return false;
         }
-        if (pl->field_0x150 == NULL) {
+        if (pl->floor_normal == NULL) {
             return false;
         }
-        if (pl->field_0x150->y < 0.8f) {
+        if (pl->floor_normal->y < 0.8f) {
             return false;
         }
         return true;
@@ -1697,8 +1697,8 @@ void cPlNeck::move()
         parts->field_0x1b0.x = 0.0f;
         parts->field_0x1b0.y = field_0x10;
         parts->field_0x1b0.z = 0.0f;
-    } else if (pPL->field_0x310) {
-        pPL->field_0x310->blend_ratio = !(field_0x0c & 1) ? -(field_0x10 / Range) : field_0x10 / Range;
+    } else if (pPL->blend_motion) {
+        pPL->blend_motion->blend_ratio = !(field_0x0c & 1) ? -(field_0x10 / Range) : field_0x10 / Range;
     }
 }
 
@@ -1715,9 +1715,9 @@ void cPlNeck::motSet(u32 mot, u16 frame)
         pl->field_0x530.state |= 0x10000000;
         MotionSetCore(pl, info, (void*)mot, NULL, 8, 5, frame);
         pl->field_0x530.state &= ~0x10000000;
-        pl->field_0x310 = info;
+        pl->blend_motion = info;
         info->blend_ratio = 1.0f;
-        pl->field_0x310->state |= 0x80000000;
+        pl->blend_motion->state |= 0x80000000;
     }
 }
 
@@ -1790,7 +1790,7 @@ void cMot3::set(cModel* model, u32 mot, u32 up, u32 down, u32 seq, u32 hokan, MO
     field_0x14 = mode;
     MotionSetCore(model, &model->motion, (void*)mot, (void*)seq, hokan, flag, frame);
     set0(up, frame, hokan);
-    model->field_0x310->blend_ratio = 0.0f;
+    model->blend_motion->blend_ratio = 0.0f;
 }
 
 void cMot3::set0(u32 mot, u8 frame, u8 hokan)
@@ -1803,7 +1803,7 @@ void cMot3::set0(u32 mot, u8 frame, u8 hokan)
         field_0x20.state |= 0x80000000;
         break;
     }
-    field_0x00->field_0x310 = &field_0x20;
+    field_0x00->blend_motion = &field_0x20;
 }
 
 void cMot3::move(float ratio)
@@ -1811,7 +1811,7 @@ void cMot3::move(float ratio)
     if (field_0x00 == NULL) {
         return;
     }
-    if (field_0x00->field_0x310 == NULL) {
+    if (field_0x00->blend_motion == NULL) {
         return;
     }
     if (ratio > 1.0f) {
@@ -1829,7 +1829,7 @@ void cMot3::move(float ratio)
     if (ratio < 0.0f) {
         ratio = -ratio;
     }
-    field_0x00->field_0x310->blend_ratio = ratio;
+    field_0x00->blend_motion->blend_ratio = ratio;
 }
 
 /* Is Ashley dead? Then the game is over for him too. */

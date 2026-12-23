@@ -29,7 +29,7 @@ public:
     u16 fade_start;       /* 0x16 */
     u32 flag;             /* 0x18: from the table */
     cModel* model;        /* 0x1C */
-    u32 model_no;         /* 0x20: field_0x114 of the model */
+    u32 model_no;         /* 0x20: serial_no of the model */
     cCoord* parent;       /* 0x24: a part of the model, or pEffParentWorld */
     u8 parts_no;          /* 0x28: 0xF8 and more: special parents */
     u8 parent_time;       /* 0x29: when it leaves the parent; 0xFF = never */

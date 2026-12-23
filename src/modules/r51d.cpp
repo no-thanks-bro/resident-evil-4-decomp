@@ -95,7 +95,7 @@ static void startTask()
     cEm* em = pWork->em.getPtr();
     if (em) {
         em->atari_info.off();
-        em->field_0x4ac |= 1;
+        em->em_flag |= 1;
     }
     while (MotionGetState(pPL) == 0) {
         SceSleep(1);
@@ -120,7 +120,7 @@ static void startEnd()
     pWork->em.setAng(pWork->em_ang);
     cEm* em = pWork->em.getPtr();
     if (em) {
-        em->field_0x4ac |= 3;
+        em->em_flag |= 3;
         em->atari_info.on();
     }
     SceExec(20, (void*)endTask, NULL, 0, (SCE_PRIORITY)2, NULL);

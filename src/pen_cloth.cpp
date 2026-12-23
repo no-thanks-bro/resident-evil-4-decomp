@@ -222,8 +222,8 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
         } else {
             PSVECScale(&move, &move, info->move_rate);
         }
-        if (em->field_0x494 & 1) {
-            move = em->field_0x470;
+        if (em->carry_flag & 1) {
+            move = em->carry_move;
         }
         no = info->parts_no;
         for (i = 0; i < info->num; i++, no++) {
@@ -545,8 +545,8 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
             PSVECSubtract(&root->world, &root->old_world, &move);
             PSVECScale(&move, &move, info->move_rate);
         }
-        if (em->field_0x494 & 1) {
-            move = em->field_0x470;
+        if (em->carry_flag & 1) {
+            move = em->carry_move;
         }
         no = info->parts_no;
         for (i = 0; i < info->num; i++, no++) {

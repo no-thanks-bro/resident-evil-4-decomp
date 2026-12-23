@@ -817,7 +817,7 @@ static void doorTask()
 
         getRoomEtcDoor(1, door, 1);
         if (door[0]) {
-            while (!(door[0]->field_0x4ac & 0x10000000)) {
+            while (!(door[0]->em_flag & 0x10000000)) {
                 SceSleep(1);
             }
             RSF_ON(pG->room_no, 16);

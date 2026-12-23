@@ -46,9 +46,9 @@ void cObj00::move()
     atari_info.move();
     SatMgr.check(this, 0);
     if (w->flag & 0x20) {
-        field_0x188 -= 0.1f;
-        if (field_0x188 < 0.0f) {
-            field_0x188 = 0.0f;
+        alpha -= 0.1f;
+        if (alpha < 0.0f) {
+            alpha = 0.0f;
             be_flag &= ~2;
         }
     }

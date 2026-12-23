@@ -216,16 +216,16 @@ static void Pl0e_R0_Init(cPl0e* em)
     static const Vec light_area = { 2000.0f, 2000.0f, 2000.0f };
     PL0E_WORK* wk = &em->wk;
 
-    em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6));
+    em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6));
     em->be_flag &= ~0x10;
-    em->field_0x157 = 0;
+    em->ot_kind = 0;
     em->light_info.init2(0, 1, (Vec*)&light_pos, (Vec*)&light_area, 4);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->setStatus(EM_STATUS_3);
     em->atari_info.flag &= ~0x300;
     em->atari_info.setPriority(cAtariInfo::PRIORITY_1);
     em->setStatus(EM_STATUS_1);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 14, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 14, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->roll = 0.0f;
     wk->pitch = 0.0f;
@@ -776,13 +776,13 @@ static void PlBoatMove(cPlayer* pl)
         PlSetNeck(2);
         pl->atari_info.flag &= ~0x300;
         pl->dmg_info.time = 30;
-        pl->field_0x480 = pl->field_0x630->field_0x480;
+        pl->motion_data = pl->field_0x630->motion_data;
         pl->motion.state &= ~0x40000000;
         pl->field_0x530.state &= ~0x40000000;
         move_tbl[pl->r_no[2]](pl);
         pl->motion.state &= ~0x40000000;
         pl->field_0x530.state &= ~0x40000000;
-        pl->field_0x480 = pl->field_0x484;
+        pl->motion_data = pl->org_motion_data;
     }
 }
 
@@ -986,7 +986,7 @@ static void PlBoatMotionSet(cPlayer* pl, void* mot, void* mot_l, void* mot_r, vo
     }
     MOTION_INFO* info = &pl->field_0x530;
     MotionSetCore(pl, info, mot2, seq2, pl->field_0x621, 4, pl->field_0x620);
-    pl->field_0x310 = info;
+    pl->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
     if (pl->field_0x621) {
         pl->field_0x621--;
@@ -1013,7 +1013,7 @@ static void SubBoatMotionSet(cSubChar* sub, void* mot, void* mot_l, void* mot_r,
     }
     MOTION_INFO* info = &sub->field_0x580;
     MotionSetCore(sub, info, mot2, seq2, sub->field_0x509, 4, sub->field_0x508);
-    sub->field_0x310 = info;
+    sub->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
     if (sub->field_0x509) {
         sub->field_0x509--;
@@ -1043,9 +1043,9 @@ static void PlBoatPosSet(cPlayer* pl)
 static void SubBoat_00()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0e* boat = (cPl0e*)sub->field_0x490;
+    cPl0e* boat = (cPl0e*)sub->catch_em;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -1074,17 +1074,17 @@ static void SubBoat_00()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* She sits behind him. */
 static void SubBoat_01()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0e* boat = (cPl0e*)sub->field_0x490;
+    cPl0e* boat = (cPl0e*)sub->catch_em;
     PL0E_WORK* wk = &boat->wk;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -1103,16 +1103,16 @@ static void SubBoat_01()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The boat jumps. */
 static void SubBoat_02()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0e* boat = (cPl0e*)sub->field_0x490;
+    cPl0e* boat = (cPl0e*)sub->catch_em;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -1137,17 +1137,17 @@ static void SubBoat_02()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The boat comes down. */
 static void SubBoat_03()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0e* boat = (cPl0e*)sub->field_0x490;
+    cPl0e* boat = (cPl0e*)sub->catch_em;
     PL0E_WORK* wk = &boat->wk;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -1168,16 +1168,16 @@ static void SubBoat_03()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The boat is broken. */
 static void SubBoat_04()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0e* boat = (cPl0e*)sub->field_0x490;
+    cPl0e* boat = (cPl0e*)sub->catch_em;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -1191,16 +1191,16 @@ static void SubBoat_04()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* The water reaches her. */
 static void SubBoat_05()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0e* boat = (cPl0e*)sub->field_0x490;
+    cPl0e* boat = (cPl0e*)sub->catch_em;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -1218,16 +1218,16 @@ static void SubBoat_05()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* She falls. */
 static void SubBoat_06()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cPl0e* boat = (cPl0e*)sub->field_0x490;
+    cPl0e* boat = (cPl0e*)sub->catch_em;
 
-    sub->field_0x480 = boat->field_0x480;
+    sub->motion_data = boat->motion_data;
     sub->motion.state &= ~0x40000000;
     sub->dmg_info.time = 30;
     switch (sub->r_no[2]) {
@@ -1245,7 +1245,7 @@ static void SubBoat_06()
         break;
     }
     sub->motion.state &= ~0x40000000;
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 /* She is where the boat is. */
@@ -1537,7 +1537,7 @@ static void Pl0eMotionSet(cPl0e* em, void* mot, void* mot_l, void* mot_r, void* 
     }
     MOTION_INFO* info = &wk->lean_mot;
     MotionSetCore(em, info, mot2, seq2, wk->mot_blend, 4, wk->mot_frame);
-    em->field_0x310 = info;
+    em->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
     if (wk->mot_blend) {
         wk->mot_blend--;

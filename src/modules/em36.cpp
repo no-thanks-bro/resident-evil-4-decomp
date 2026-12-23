@@ -779,23 +779,23 @@ static void Em36_R0_Init(cEm36* em)
     EM36_WORK* wk = &em->wk;
     u32 i;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (!em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 19))) {
+        if (!em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 19))) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
-        if (!em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 20))) {
+        if (!em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 20))) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 2:
     case 3:
-        if (!em->modelInit(DataAdr(em->field_0x480, 21), DataAdr(em->field_0x480, 36))) {
+        if (!em->modelInit(DataAdr(em->motion_data, 21), DataAdr(em->motion_data, 36))) {
             em->r_no[0] = 0xFF;
             return;
         }
@@ -807,8 +807,8 @@ static void Em36_R0_Init(cEm36* em)
     Em36SetPartsModel(em, 4, 0);
     Em36SetPartsModel(em, 5, 0);
     Em36SetPartsModel(em, 6, 0);
-    em->field_0x314 = (s32)Em36_parts_tbl;
-    EspDataLoad(DataAdr(em->field_0x480, 37), 0x2D, ESP_DATALOAD_FLG_0);
+    em->parts_tbl = (s32)Em36_parts_tbl;
+    EspDataLoad(DataAdr(em->motion_data, 37), 0x2D, ESP_DATALOAD_FLG_0);
     em->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 400.0f, 300.0f, 300.0f, 1000.0f, 1, 0x2000, 10);
@@ -866,10 +866,10 @@ static void Em36_R0_Init(cEm36* em)
         wk->field_0x850[i][1] = NULL;
         wk->field_0x850[i][2] = NULL;
     }
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -898,7 +898,7 @@ static void Em36_R0_Init(cEm36* em)
         MotionMove(em, NULL);
         break;
     case 2:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -976,7 +976,7 @@ static void Em36_R1_1B(cEm36* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 38), NULL, 0, 5, 0);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -995,8 +995,8 @@ static void Em36_R1_1B(cEm36* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if (em->field_0x4ac & 1) {
-            em->field_0x4ac &= ~1;
+        if (em->em_flag & 1) {
+            em->em_flag &= ~1;
             wk->flag |= 0x200;
             em->setStatus(EM_STATUS_5);
             em->r_no[0] = 1;
@@ -1021,8 +1021,8 @@ static void Em36_R1_1C(cEm36* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if (em->field_0x4ac & 1) {
-            em->field_0x4ac &= ~1;
+        if (em->em_flag & 1) {
+            em->em_flag &= ~1;
             wk->flag |= 0x200;
             wk->field_0x958 = 300;
             em->r_no[0] = 1;
@@ -1050,8 +1050,8 @@ static void Em36_R1_1D(cEm36* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        if (em->field_0x4ac & 1) {
-            em->field_0x4ac &= ~1;
+        if (em->em_flag & 1) {
+            em->em_flag &= ~1;
             em->hp = em->max_hp;
             em->setStatus(EM_STATUS_5);
             wk->flag |= 0x200;
@@ -1060,7 +1060,7 @@ static void Em36_R1_1D(cEm36* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 153), EmMotion(em, 154), 0, 1, 0);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -1107,10 +1107,10 @@ static void Em36_R1_1E(cEm36* em)
     case 1:
         MotionSetCore(em, &em->motion, EmMotion(em, 155), EmMotion(em, 156), 0, 0x100, 0);
         MotionMove(em, NULL);
-        if (!(em->field_0x4ac & 1)) {
+        if (!(em->em_flag & 1)) {
             break;
         }
-        em->field_0x4ac &= ~1;
+        em->em_flag &= ~1;
         em->atari_info.on();
         em->hp = em->max_hp;
         em->setStatus(EM_STATUS_5);
@@ -1118,7 +1118,7 @@ static void Em36_R1_1E(cEm36* em)
         em->r_no[2]++;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 155), EmMotion(em, 156), 0, 1, 0);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -1203,7 +1203,7 @@ static void Em36_R1_01(cEm36* em)
     wk->flag |= 0x10;
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -1241,7 +1241,7 @@ static void Em36_R1_01(cEm36* em)
             em->r_no[2] = 0;
             em->r_no[3] = 0;
         }
-        if (em->field_0x11d < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+        if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
             && em->pl_dist < 100000000.0f) {
             em->r_no[0] = 1;
             em->r_no[1] = 2;
@@ -1268,7 +1268,7 @@ static void Em36_R1_01(cEm36* em)
         return;
     }
     Em36BreathSe(em);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
         break;
@@ -1291,7 +1291,7 @@ static void Em36_R1_02(cEm36* em)
     wk->flag |= 0x10;
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -1371,7 +1371,7 @@ static void Em36_R1_03(cEm36* em)
         em->ang.y += ang;
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         if (MotionMove(em, NULL)) {
-            if (em->field_0x11d < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -1715,7 +1715,7 @@ static void Em36PlDamage_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         if (pG->pl_life <= 0) {
@@ -1753,14 +1753,14 @@ static void Em36PlDamage_00(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em36SubDamage_00()
 {
     cSubChar* sub = (cSubChar*)pSUB;
 
-    sub->field_0x480 = sub->field_0x490->field_0x480;
+    sub->motion_data = sub->catch_em->motion_data;
     sub->dmg_info.time = 2;
     STA_ON(STATUS_FLAG_42);
     switch (sub->r_no[2]) {
@@ -1786,7 +1786,7 @@ static void Em36SubDamage_00()
         }
         break;
     }
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 static void Em36_R1_ck_0A(cEm36* em)
@@ -1935,7 +1935,7 @@ static void Em36_R1_0B(cEm36* em)
         EffectEspgenDelete(1, wk->field_0x971, em);
         EffectEfmDelete(1, wk->field_0x971, em);
         if (!(wk->lost & 0x10)) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -1967,7 +1967,7 @@ static void Em36_R1_0B(cEm36* em)
         EffectEspgenDelete(1, wk->field_0x971, em);
         EffectEfmDelete(1, wk->field_0x971, em);
         if (!(wk->lost & 0x10)) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -2000,7 +2000,7 @@ static void Em36PlCatch_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 120), NULL, 5, 1, 0);
@@ -2018,16 +2018,16 @@ static void Em36PlCatch_00(cPlayer* pl)
         if (pl->motion.field_0xd4 > 14.7f && pl->motion.field_0xd4 < 15.3f) {
             VibSetData(DataAdr(pG->field_0x50, 7), 15, 1);
         }
-        if (pPL->field_0x490->r_no[0] != 1 && pPL->field_0x490->r_no[1] != 0xB) {
+        if (pPL->catch_em->r_no[0] != 1 && pPL->catch_em->r_no[1] != 0xB) {
             SndStop(pl->field_0x4d4, 0);
             VibSetClearType(1);
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         } else {
             if (pl->motion.field_0xd4 > 24.7f && pl->motion.field_0xd4 < 25.3f) {
-                pl->field_0x4d4 = SndCall(8, 0x37, &pPL->getPartsPtr(4)->world, pl->field_0x490->id, 0, pl);
+                pl->field_0x4d4 = SndCall(8, 0x37, &pPL->getPartsPtr(4)->world, pl->catch_em->id, 0, pl);
             }
-            pl->r_no[2] = pPL->field_0x490->r_no[2];
+            pl->r_no[2] = pPL->catch_em->r_no[2];
         }
         break;
     case 2:
@@ -2050,7 +2050,7 @@ static void Em36PlCatch_00(cPlayer* pl)
         VibSetClearType(1);
         EstSet(pl, -1, NULL, NULL, 0x2D, 0x30, 0, 0, pl, NULL);
         SndStop(pl->field_0x4d4, 0);
-        SndCall(8, 0x3B, &pPL->getPartsPtr(4)->world, pl->field_0x490->id, 0, pl);
+        SndCall(8, 0x3B, &pPL->getPartsPtr(4)->world, pl->catch_em->id, 0, pl);
         pl->r_no[2]++;
     case 5:
         if (MotionMove(pl, NULL)) {
@@ -2059,8 +2059,8 @@ static void Em36PlCatch_00(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em36_R1_ck_0C(cEm36* em)
@@ -2160,7 +2160,7 @@ static void Em36_R1_0D(cEm36* em)
             if (pG->rank >= 7) {
                 wk->field_0x954 = (u8)(Rnd() % 150) + 90;
             }
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -2190,7 +2190,7 @@ static void Em36PlCatch_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 126), NULL, 0, 1, 0);
@@ -2200,11 +2200,11 @@ static void Em36PlCatch_01(cPlayer* pl)
         EmCatchMotionMove(pl, 1.0f, 1.0f);
         if (pPL->r_no[3]) {
             pPL->r_no[3] = 0;
-        } else if (*(u16*)pPL->field_0x490->r_no != 0xD01) {
+        } else if (*(u16*)pPL->catch_em->r_no != 0xD01) {
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         } else {
-            pl->r_no[2] = pPL->field_0x490->r_no[2];
+            pl->r_no[2] = pPL->catch_em->r_no[2];
         }
         break;
     case 2:
@@ -2223,8 +2223,8 @@ static void Em36PlCatch_01(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em36_R1_0E(cEm36* em)
@@ -2282,7 +2282,7 @@ static void Em36PlCatch_02(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         if (pG->pl_life <= 0) {
@@ -2319,8 +2319,8 @@ static void Em36PlCatch_02(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em36_R1_ck_0F(cEm36* em)
@@ -2405,7 +2405,7 @@ static void Em36_R1_17(cEm36* em)
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            if (em->field_0x11d < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -2572,7 +2572,7 @@ static void Em36_R1_10(cEm36* em)
     wk->flag |= 0xB0;
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == 2 || em->field_0x11d == 3 || (u8)(Rnd() % 10) >= 5) {
+        if (em->type == 2 || em->type == 3 || (u8)(Rnd() % 10) >= 5) {
             MotionSetCore(em, &em->motion, EmMotion(em, 118), EmMotion(em, 119), 10, 5, 0);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 98), NULL, 10, 5, 0);
@@ -2580,7 +2580,7 @@ static void Em36_R1_10(cEm36* em)
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            if (em->field_0x11d == 2 || em->field_0x11d == 3) {
+            if (em->type == 2 || em->type == 3) {
                 if (em->pl_dist > 2250000.0f && pG->pl_life > 0) {
                     em->r_no[0] = 1;
                     em->r_no[1] = 0x11;
@@ -2618,7 +2618,7 @@ static void Em36_R1_10(cEm36* em)
                 GetPlPos(&pos, 10.0f, NULL);
             }
             dist = SQ_DIST_XZ(&em->pos, &pos);
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -2701,7 +2701,7 @@ static void Em36_R1_11(cEm36* em)
             GetPlPos(&pos, 10.0f, NULL);
         }
         dist = SQ_DIST_XZ(&em->pos, &pos);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -2788,7 +2788,7 @@ static void Em36_R1_12(cEm36* em)
         }
         dist = SQ_DIST_XZ(&em->pos, &pos);
         if ((wk->flag & 1) && dist < 16000000.0f && wk->pl_ang_abs < RAD(30.0f)) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -2971,23 +2971,23 @@ static void Em36PlCatch_03(cPlayer* pl)
 
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 123), NULL, 0, 1, 0);
         pl->atari_info.set(400.0f * 1.2f, 400.0f, 10);
         VibSetData(DataAdr(pG->field_0x50, 7), 15, 1);
-        pl->field_0x4d4 = SndCall(8, 0x37, &pPL->getPartsPtr(4)->world, pl->field_0x490->id, 0, pl);
+        pl->field_0x4d4 = SndCall(8, 0x37, &pPL->getPartsPtr(4)->world, pl->catch_em->id, 0, pl);
         pl->r_no[2]++;
     case 1:
         EmCatchMotionMove(pl, 1.0f, 1.0f);
-        if (*(u16*)pPL->field_0x490->r_no != 0x1501) {
+        if (*(u16*)pPL->catch_em->r_no != 0x1501) {
             SndStop(pl->field_0x4d4, 0);
             VibSetClearType(1);
             EndPlDamage();
             pl->dmg_info.set(0, 30);
         } else {
-            pl->r_no[2] = pPL->field_0x490->r_no[2];
+            pl->r_no[2] = pPL->catch_em->r_no[2];
         }
         break;
     case 2:
@@ -3011,7 +3011,7 @@ static void Em36PlCatch_03(cPlayer* pl)
         EstSet(pl, -1, NULL, NULL, 0x2D, 0x32, 0, 0, pl, NULL);
         VibSetClearType(1);
         SndStop(pl->field_0x4d4, 0);
-        SndCall(8, 0x3B, &pPL->getPartsPtr(4)->world, pl->field_0x490->id, 0, pl);
+        SndCall(8, 0x3B, &pPL->getPartsPtr(4)->world, pl->catch_em->id, 0, pl);
         pl->field_0x4d0 = 10;
         pl->r_no[2]++;
     case 5:
@@ -3027,8 +3027,8 @@ static void Em36PlCatch_03(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x460 = pl->pos;
-    pl->field_0x480 = pl->field_0x484;
+    pl->catch_pos = pl->pos;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void Em36_R1_16(cEm36* em)
@@ -3048,7 +3048,7 @@ static void Em36_R1_16(cEm36* em)
         }
         if (MotionMove(em, NULL)) {
             wk->flag &= ~0x20;
-            if (em->field_0x11d < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -3162,7 +3162,7 @@ static void Em36_R1_Dm_00(cEm36* em)
         if (MotionMove(em, NULL)) {
             switch (em->r_no[3]) {
             default:
-                if (em->field_0x11d < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+                if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                     && em->pl_dist < 100000000.0f) {
                     em->r_no[0] = 1;
                     em->r_no[1] = 2;
@@ -3211,7 +3211,7 @@ static void Em36_R1_Dm_01(cEm36* em)
         }
         Em36SetVoice(em, 0x38, 2);
         SndCall(8, 0x2A, &em->pos, em->id, 0, em);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -3249,7 +3249,7 @@ static void Em36_R1_Dm_01(cEm36* em)
             }
         }
         if (MotionMove(em, NULL)) {
-            if (em->field_0x11d < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -3279,7 +3279,7 @@ static void Em36_R1_Dm_02(cEm36* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 147), EmMotion(em, 148), 3, 1, 0);
         }
         Em36SetVoice(em, 0x38, 2);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -3293,7 +3293,7 @@ static void Em36_R1_Dm_02(cEm36* em)
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
-            if (em->field_0x11d < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
+            if (em->type < 2 && !(wk->flag & 4) && wk->field_0x958 == 0 && (wk->flag & 1) && em->pl_dist > 25000000.0f
                 && em->pl_dist < 100000000.0f) {
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
@@ -3379,7 +3379,7 @@ static void Em36_R1_Dm_04(cEm36* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 96), EmMotion(em, 97), 3, 1, 0);
         }
         Em36SetVoice(em, 0x38, 2);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -3456,7 +3456,7 @@ static void Em36_R1_Dm_05(cEm36* em)
                 em->r_no[2] = 0;
                 em->r_no[3] = 0;
             } else {
-                switch (em->field_0x11d) {
+                switch (em->type) {
                 case 0:
                 case 1:
                 default:
@@ -3496,7 +3496,7 @@ static void Em36_R1_Die_00(cEm36* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 86), EmMotion(em, 87), 30, 1, 0);
         EstSet(em, -1, NULL, NULL, 0x2D, 0x3C, 0, 0, em, NULL);
         Em36SetVoice(em, 0x38, 2);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -3600,9 +3600,9 @@ static void Em36_R1_Die_00(cEm36* em)
         if (wk->field_0x8) {
             wk->field_0x8--;
         } else {
-            em->field_0x188 -= 0.1f;
-            if (em->field_0x188 <= 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.1f;
+            if (em->alpha <= 0.0f) {
+                em->alpha = 0.0f;
                 em->be_flag &= ~0x2;
                 em->be_flag |= 0x4000;
                 em->r_no[2]++;
@@ -3627,7 +3627,7 @@ static void Em36_R1_Die_01(cEm36* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 137), EmMotion(em, 138), 30, 1, 0);
         EstSet(em, -1, NULL, NULL, 0x2D, 0x3C, 0, 0, em, NULL);
         Em36SetVoice(em, 0x38, 2);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -3731,9 +3731,9 @@ static void Em36_R1_Die_01(cEm36* em)
         if (wk->field_0x8) {
             wk->field_0x8--;
         } else {
-            em->field_0x188 -= 0.1f;
-            if (em->field_0x188 <= 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.1f;
+            if (em->alpha <= 0.0f) {
+                em->alpha = 0.0f;
                 em->be_flag &= ~0x2;
                 em->be_flag |= 0x4000;
                 em->r_no[2]++;
@@ -4056,7 +4056,7 @@ static void Em36PartsRevive(cEm36* em)
             Em36SetPartsModel(em, 1, 0);
             Em36PartsLost(em, 1);
             SndCall(8, 0x17, &em->pos, em->id, 0, em);
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -4459,21 +4459,21 @@ static void Em36ParasiteSet(cEm36* em)
             break;
         }
     }
-    if (em->field_0x4ac & 0x04000000) {
-        if (!(em->field_0x4ac & 0xF8000000)) {
-            em->field_0x4ac |= 0x08000000;
+    if (em->em_flag & 0x04000000) {
+        if (!(em->em_flag & 0xF8000000)) {
+            em->em_flag |= 0x08000000;
         }
     }
     for (i = 0; i < 5; i++) {
         EM36_PARASITE* parasite = &wk->parasite[i];
         u32 bit = 0x80000000 >> i;
-        if (em->field_0x4ac & 0x04000000) {
-            if (!(em->field_0x4ac & bit)) {
+        if (em->em_flag & 0x04000000) {
+            if (!(em->em_flag & bit)) {
                 continue;
             }
         } else {
-            em->field_0x4ac &= ~bit;
-            switch (em->field_0x11d) {
+            em->em_flag &= ~bit;
+            switch (em->type) {
             case 0:
             case 1:
                 if (i != no0 && i != no1 && (pG->rank >= 10 || i != 4)) {
@@ -4482,11 +4482,11 @@ static void Em36ParasiteSet(cEm36* em)
                 continue;
             }
         }
-        parasite->obj = SetObj00(DataAdr(em->field_0x480, 129), DataAdr(em->field_0x480, 130), &Em36_parasite_pos[i], &Em36_parasite_ang[i]);
+        parasite->obj = SetObj00(DataAdr(em->motion_data, 129), DataAdr(em->motion_data, 130), &Em36_parasite_pos[i], &Em36_parasite_ang[i]);
         if (parasite->obj) {
             parasite->obj->light_info.flag = 0x80;
             OyaSetObj00(parasite->obj, em, Em36_parasite_parts[i]);
-            MotSetObj00(parasite->obj, DataAdr(em->field_0x480, 131), 4, 0);
+            MotSetObj00(parasite->obj, DataAdr(em->motion_data, 131), 4, 0);
             parasite->obj->atari_info.off();
         }
         parasite->hp = 1000;
@@ -4510,10 +4510,10 @@ static void Em36ParasiteSet(cEm36* em)
         }
         wk->yarare[parasite->yarare].field_0x2c |= 1;
         hp += 1000;
-        em->field_0x4ac |= bit;
+        em->em_flag |= bit;
     }
-    em->field_0x4ac |= 0x04000000;
-    list->field_0x04 = em->field_0x4ac;
+    em->em_flag |= 0x04000000;
+    list->em_flag = em->em_flag;
     em->hp = hp;
     em->max_hp = hp;
 }
@@ -4535,11 +4535,11 @@ static void Em36ParasiteMove(cEm36* em)
             if (STA_CK(STATUS_FLAG_25) && parasite->hp > 0 && em->hp > 0) {
                 parasite->obj->be_flag |= 2;
                 wk->yarare[parasite->yarare].field_0x2c |= 1;
-                parasite->obj->field_0x156 = 0;
+                parasite->obj->model_type = 0;
             } else {
                 parasite->obj->be_flag &= ~2;
                 wk->yarare[parasite->yarare].field_0x2c &= ~1;
-                parasite->obj->field_0x156 = 1;
+                parasite->obj->model_type = 1;
             }
         }
     }
@@ -4645,8 +4645,8 @@ static int Em36GetDamage(cEm36* em)
                     u32 bit = 0x80000000 >> i;
                     if (yarare == &wk->yarare[parasite->yarare]) {
                         parasite->hp = 0;
-                        em->field_0x4ac &= ~bit;
-                        list->field_0x04 = em->field_0x4ac;
+                        em->em_flag &= ~bit;
+                        list->em_flag = em->em_flag;
                         em->hp -= 1000;
                         damage = 0;
                     }
@@ -4843,7 +4843,7 @@ static bool Em36NextAct(cEm36* em)
     dis_y = ABSF(dis_y);
     if (wk->field_0x954 == 0 && (wk->flag & 1) && !(wk->lost & 3) && dis > 2250000.0f && dis < 12250000.0f && dis_y < 250.0f
         && (wk->flag & 0x800) && wk->pl_ang_abs < RAD(45.0f)) {
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -4890,7 +4890,7 @@ static bool Em36NextAct(cEm36* em)
     }
     if (dis < 2250000.0f && dis_y < 500.0f) {
         if ((wk->flag & 1) && !(wk->lost & 3) && Rnd() % 10 >= 5 && (wk->flag & 0x800) && !(wk->flag & 4)) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -4915,7 +4915,7 @@ static bool Em36NextAct(cEm36* em)
             em->r_no[3] = 0;
             return true;
         }
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -4945,58 +4945,58 @@ static void Em36SetPartsModel(cEm36* em, u32 no, u32 type)
     cModelInfo* info;
     u32 adr;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     default:
         switch (no) {
         case 0:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 5);
+                adr = DataAdr(em->motion_data, 5);
             } else {
-                adr = DataAdr(em->field_0x480, 6);
+                adr = DataAdr(em->motion_data, 6);
             }
             break;
         case 1:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 7);
+                adr = DataAdr(em->motion_data, 7);
             } else {
-                adr = DataAdr(em->field_0x480, 8);
+                adr = DataAdr(em->motion_data, 8);
             }
             break;
         case 2:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 9);
+                adr = DataAdr(em->motion_data, 9);
             } else {
-                adr = DataAdr(em->field_0x480, 10);
+                adr = DataAdr(em->motion_data, 10);
             }
             break;
         case 3:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 11);
+                adr = DataAdr(em->motion_data, 11);
             } else {
-                adr = DataAdr(em->field_0x480, 12);
+                adr = DataAdr(em->motion_data, 12);
             }
             break;
         case 4:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 13);
+                adr = DataAdr(em->motion_data, 13);
             } else {
-                adr = DataAdr(em->field_0x480, 14);
+                adr = DataAdr(em->motion_data, 14);
             }
             break;
         case 5:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 15);
+                adr = DataAdr(em->motion_data, 15);
             } else {
-                adr = DataAdr(em->field_0x480, 16);
+                adr = DataAdr(em->motion_data, 16);
             }
             break;
         case 6:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 17);
+                adr = DataAdr(em->motion_data, 17);
             } else {
-                adr = DataAdr(em->field_0x480, 18);
+                adr = DataAdr(em->motion_data, 18);
             }
             break;
         default:
@@ -5008,51 +5008,51 @@ static void Em36SetPartsModel(cEm36* em, u32 no, u32 type)
         switch (no) {
         case 0:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 22);
+                adr = DataAdr(em->motion_data, 22);
             } else {
-                adr = DataAdr(em->field_0x480, 23);
+                adr = DataAdr(em->motion_data, 23);
             }
             break;
         case 1:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 24);
+                adr = DataAdr(em->motion_data, 24);
             } else {
-                adr = DataAdr(em->field_0x480, 25);
+                adr = DataAdr(em->motion_data, 25);
             }
             break;
         case 2:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 26);
+                adr = DataAdr(em->motion_data, 26);
             } else {
-                adr = DataAdr(em->field_0x480, 27);
+                adr = DataAdr(em->motion_data, 27);
             }
             break;
         case 3:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 28);
+                adr = DataAdr(em->motion_data, 28);
             } else {
-                adr = DataAdr(em->field_0x480, 29);
+                adr = DataAdr(em->motion_data, 29);
             }
             break;
         case 4:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 30);
+                adr = DataAdr(em->motion_data, 30);
             } else {
-                adr = DataAdr(em->field_0x480, 31);
+                adr = DataAdr(em->motion_data, 31);
             }
             break;
         case 5:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 32);
+                adr = DataAdr(em->motion_data, 32);
             } else {
-                adr = DataAdr(em->field_0x480, 33);
+                adr = DataAdr(em->motion_data, 33);
             }
             break;
         case 6:
             if (type == 0) {
-                adr = DataAdr(em->field_0x480, 34);
+                adr = DataAdr(em->motion_data, 34);
             } else {
-                adr = DataAdr(em->field_0x480, 35);
+                adr = DataAdr(em->motion_data, 35);
             }
             break;
         default:
@@ -5060,17 +5060,17 @@ static void Em36SetPartsModel(cEm36* em, u32 no, u32 type)
         }
         break;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        info = ModInfoMgr.create(adr, DataAdr(em->field_0x480, 19));
+        info = ModInfoMgr.create(adr, DataAdr(em->motion_data, 19));
         break;
     case 1:
-        info = ModInfoMgr.create(adr, DataAdr(em->field_0x480, 20));
+        info = ModInfoMgr.create(adr, DataAdr(em->motion_data, 20));
         break;
     case 2:
     case 3:
-        info = ModInfoMgr.create(adr, DataAdr(em->field_0x480, 36));
+        info = ModInfoMgr.create(adr, DataAdr(em->motion_data, 36));
         break;
     }
     if (info) {
@@ -5232,9 +5232,9 @@ static void Em36EffMove(cEm36* em)
             if (wk->field_0x850[no][i] == NULL) {
                 Vec pos = Em36_tentacle_pos[no][i];
                 Vec ang = Em36_tentacle_ang[no][i];
-                cObj* obj = SetObj16(DataAdr(em->field_0x480, 141), DataAdr(em->field_0x480, 142), em, em, Em36_tentacle_parts[no], 0x11, &pos, &ang);
+                cObj* obj = SetObj16(DataAdr(em->motion_data, 141), DataAdr(em->motion_data, 142), em, em, Em36_tentacle_parts[no], 0x11, &pos, &ang);
                 if (obj) {
-                    MotSetObj16(obj, DataAdr(em->field_0x480, 143), 4, step * i);
+                    MotSetObj16(obj, DataAdr(em->motion_data, 143), 4, step * i);
                     wk->field_0x850[no][i] = (cObj16*)obj;
                 }
             }
@@ -5570,7 +5570,7 @@ static void Em36NeedleMove(cEm36* em)
     u32 on;
     u32 i;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     default:

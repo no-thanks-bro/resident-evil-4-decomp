@@ -47,10 +47,10 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
         return NULL;
     }
     em->be_flag |= 0x4000;
-    em->field_0x11d = type;
+    em->type = type;
     EtcSetAddAmb(em, (ETC_AMB_KIND)4);
     wk->eff = 0xFF;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         wk->w = 200.0f;
@@ -68,7 +68,7 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     em->atari_info.flag &= ~0x300;
     initYarare(em);
     em->max_hp = em->hp = 1000;
-    if (em->field_0x11d != 1) {
+    if (em->type != 1) {
         em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x20);
     } else {
         em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x20);
@@ -98,7 +98,7 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     wk->max_x = RAD(10.0f);
     wk->max_y = RAD(30.0f);
     wk->max_z = RAD(10.0f);
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         wk->no = no;
         u16* flg = GetEtcFlgPtr(wk->no, pG->room_no);
         if (flg && *flg & 1) {
@@ -107,7 +107,7 @@ cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
     }
     if (em->hp <= 0) {
         em->setRno(1, 4, 0, 0);
-    } else if (em->field_0x11d != 1) {
+    } else if (em->type != 1) {
         em->setRno(1, 0, 0, 0);
     } else {
         em->setRno(1, 1, 0, 0);
@@ -127,7 +127,7 @@ static void checkDamage(cEmItem* em)
         case 4:
         case 5:
         case 7:
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             default:
                 em->hp = 0;
@@ -152,7 +152,7 @@ static void checkDamage(cEmItem* em)
         return;
     }
     wk->status = 3;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         em->hp = 0;
@@ -170,7 +170,7 @@ static void checkDamage(cEmItem* em)
         EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
         break;
     }
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         SndCall(6, 0x2E, &em->pos, 0, 0, em);
     }
     pG->pl_pos.x = em->mat[3][0];
@@ -187,7 +187,7 @@ void cEmItem::move()
 
 static void r0_init(cEmItem* em)
 {
-    if (em->field_0x11d != 1) {
+    if (em->type != 1) {
         em->setRno(1, 0, 0, 0);
     } else {
         em->setRno(1, 1, 0, 0);
@@ -309,7 +309,7 @@ static void initYarare(cEmItem* em)
 {
     EM_ITEM_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         YarareInitCube(em, 0.0f, -(wk->h * 0.5f), 0.0f, wk->w * 0.5f + 50.0f, wk->h, wk->d * 0.5f + 50.0f, 0, 1);

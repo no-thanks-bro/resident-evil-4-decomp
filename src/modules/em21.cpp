@@ -107,7 +107,7 @@ static void Em21DamageCk(cEm21* em)
         case 5:
         case 7:
             em->dmg_info.time = 30;
-            if (em->field_0x4bd == 2) {
+            if (em->set_no == 2) {
                 return;
             }
             em->dmg_info.time = 30; /* FAKE: a second time, without it the 30 is in another register */
@@ -134,7 +134,7 @@ static void Em21DamageCk(cEm21* em)
     }
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
-        if (em->field_0x4bd == 2) {
+        if (em->set_no == 2) {
             return;
         }
         if (em->r_no[0] == 1 && em->r_no[1] == 5) {
@@ -200,17 +200,17 @@ static void Em21_R0_Init(cEm21* em)
 {
     EM21_WORK* wk = &em->wk;
 
-    em->field_0x4c7 = 1;
-    switch (em->field_0x11d) {
+    em->route_ck = 1;
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == NULL) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == NULL) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 6)) == NULL) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 6)) == NULL) {
             em->r_no[0] = 0xFF;
             return;
         }
@@ -218,7 +218,7 @@ static void Em21_R0_Init(cEm21* em)
     }
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
-    em->field_0x314 = (s32)Em21_parts_tbl;
+    em->parts_tbl = (s32)Em21_parts_tbl;
     em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
@@ -231,7 +231,7 @@ static void Em21_R0_Init(cEm21* em)
     wk->route_dist = 100000000.0f;
     wk->trap = NULL;
     wk->voice = 0;
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     default:
         em->r_no[0] = 1;
         em->r_no[1] = 0;
@@ -590,7 +590,7 @@ static void Em21_R1_06(cEm21* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 25), EmMotion(em, 28), 3, 5, 0);
         if (wk->trap) {
-            wk->trap->field_0x4ac |= 1;
+            wk->trap->em_flag |= 1;
         }
         SndStrReq(1, 14, 0x80000003, 0, 0, 0.0f);
         SCF_ON(SCENARIO_FLAG_0C);
@@ -667,9 +667,9 @@ static void Em21_R1_07(cEm21* em)
     case 6:
         MotionMove(em, NULL);
         em->atari_info.flag &= ~0x300;
-        em->field_0x188 -= 0.1f;
-        if (em->field_0x188 <= 0.0f) {
-            em->field_0x188 = 0.0f;
+        em->alpha -= 0.1f;
+        if (em->alpha <= 0.0f) {
+            em->alpha = 0.0f;
             em->be_flag &= ~2;
             em->r_no[2]++;
         }
@@ -712,7 +712,7 @@ static void Em21_R1_08(cEm21* em)
             em->r_no[2]++;
         } else if (giant->hp <= 0) {
             em->r_no[2] = 16;
-        } else if (((dist = SQ_DIST_XZ(&em->pos, &giant->pos)) < 25000000.0f && (giant->field_0x4ac & 4)) || em->dmg_info.isDamage()) {
+        } else if (((dist = SQ_DIST_XZ(&em->pos, &giant->pos)) < 25000000.0f && (giant->em_flag & 4)) || em->dmg_info.isDamage()) {
             em->r_no[2] = 6;
         } else if ((ang = ABSF(Muku(&em->pos, &giant->pos, em->ang.y, PI))) > RAD(50.0f)) {
             em->r_no[2] = 14;
@@ -739,7 +739,7 @@ static void Em21_R1_08(cEm21* em)
         wk->flag |= 2;
         if (MotionMove(em, NULL)) {
             em->r_no[2] = 2;
-        } else if (((dist = SQ_DIST_XZ(&em->pos, &giant->pos)) < 25000000.0f && (giant->field_0x4ac & 4)) || em->dmg_info.isDamage()) {
+        } else if (((dist = SQ_DIST_XZ(&em->pos, &giant->pos)) < 25000000.0f && (giant->em_flag & 4)) || em->dmg_info.isDamage()) {
             em->r_no[2] = 6;
         } else if ((ang = ABSF(Muku(&em->pos, &giant->pos, em->ang.y, PI))) > RAD(50.0f)) {
             em->r_no[2] = 14;
@@ -816,7 +816,7 @@ static void Em21_R1_08(cEm21* em)
         MotionMove(em, NULL);
         if ((ang = ABSF(Muku(&em->pos, &giant->pos, em->ang.y, PI))) < RAD(20.0f)) {
             em->r_no[2] = 2;
-        } else if (((dist = SQ_DIST_XZ(&em->pos, &giant->pos)) < 9000000.0f && (giant->field_0x4ac & 4)) || em->dmg_info.isDamage()) {
+        } else if (((dist = SQ_DIST_XZ(&em->pos, &giant->pos)) < 9000000.0f && (giant->em_flag & 4)) || em->dmg_info.isDamage()) {
             em->r_no[2] = 6;
         }
         break;
@@ -872,9 +872,9 @@ static void Em21ActHelp(cEm21* em)
 /* The player while he opens the trap. */
 static void Em21PlHelp(cPlayer* pl)
 {
-    cEm* em = pl->field_0x490;
+    cEm* em = pl->catch_em;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     SubScreenWait(20);
     switch (pl->r_no[2]) {
     case 0: {
@@ -898,7 +898,7 @@ static void Em21PlHelp(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
     Em21PlHelpCamera(pl);
 }
 
@@ -1213,10 +1213,10 @@ static bool Em21TrapCk(cEm21* em)
         if (p == em) {
             continue;
         }
-        if (p->field_0x11d != 0) {
+        if (p->type != 0) {
             continue;
         }
-        if (p->field_0x4bd == 1) {
+        if (p->set_no == 1) {
             Vec pos;
 
             wk->trap = p;

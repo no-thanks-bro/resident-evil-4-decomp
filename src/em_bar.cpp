@@ -236,9 +236,9 @@ static void pushButton(cEmBar* em)
 /* The player while he pushes the bar. */
 static void pushPlayer(cPlayer* pl)
 {
-    EM_BAR_WORK* wk = &((cEmBar*)pl->field_0x490)->wk;
+    EM_BAR_WORK* wk = &((cEmBar*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     pl->dmg_info.set(0, 15);
     switch (pl->r_no[2]) {
     case 0:
@@ -250,7 +250,7 @@ static void pushPlayer(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void r1_broken(cEmBar* em)

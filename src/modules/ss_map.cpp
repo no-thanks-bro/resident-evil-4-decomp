@@ -2676,7 +2676,7 @@ inline void SetMapLight(cModel* model)
 {
     model->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 4);
     model->field_0x15c_b[1] = 2;
-    model->field_0x157 = 3;
+    model->ot_kind = 3;
 }
 
 /* The nearest whole number */

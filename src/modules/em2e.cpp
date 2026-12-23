@@ -127,16 +127,16 @@ static void Em2e_R0_Init(cEm2e* em)
 {
     EM2E_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 6)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 6)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
@@ -145,7 +145,7 @@ static void Em2e_R0_Init(cEm2e* em)
     em->setStatus(EM_STATUS_1);
     em->be_flag &= ~0x1000000;
     em->setStatus(EM_STATUS_B);
-    EspDataLoad(DataAdr(em->field_0x480, 7), 0x26, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 7), 0x26, ESP_DATALOAD_FLG_0);
     em->hp = 1;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 500.0f, 500.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
@@ -158,7 +158,7 @@ static void Em2e_R0_Init(cEm2e* em)
     wk->normal.x = 0.0f;
     wk->normal.y = 1.0f;
     wk->normal.z = 0.0f;
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->r_no[0] = 1;

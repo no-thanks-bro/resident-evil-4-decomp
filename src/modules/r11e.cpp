@@ -373,13 +373,13 @@ static void rockTask()
             RSF_ON(pG->room_no, 4);
             EstSet(NULL, -1, &eff_pos0, &eff_ang0, 1, 0, 0, 0, NULL, NULL);
             stay0->be_flag &= ~2;
-            pWork->rock[0]->field_0x4ac |= 1;
+            pWork->rock[0]->em_flag |= 1;
         }
         if (!RSF_CK(pG->room_no, 5) && em1->ckStatus() == 1) {
             RSF_ON(pG->room_no, 5);
             EstSet(NULL, -1, &eff_pos1, &eff_ang1, 1, 0, 0, 0, NULL, NULL);
             stay1->be_flag &= ~2;
-            pWork->rock[1]->field_0x4ac |= 1;
+            pWork->rock[1]->em_flag |= 1;
         }
         SceSleep(1);
     }
@@ -420,7 +420,7 @@ static void sceneTask()
     list->pos_z = 3078;
     list->ang_y = 0x3FA4;
     list->flag |= 1;
-    list->field_0x03 = 1;
+    list->set_no = 1;
     SceEventStart(false);
     SndStrReq(pWork->str_id, 2, 0, 0);
     pWork->em.setNoSuspend(true);

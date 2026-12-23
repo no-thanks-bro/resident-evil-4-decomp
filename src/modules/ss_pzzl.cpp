@@ -871,9 +871,9 @@ void pieceModelDisp(SUB_SCREEN* wk)
         cModel* model = piece->model;
 
         if (wk->field_0x330->side_board->search(piece)) {
-            model->field_0x157 = 1;
+            model->ot_kind = 1;
         } else {
-            model->field_0x157 = 3;
+            model->ot_kind = 3;
         }
         if ((piece->state & 1) || (hand && hand == piece)) {
             Vec world;
@@ -886,7 +886,7 @@ void pieceModelDisp(SUB_SCREEN* wk)
             if (hand && piece == hand) {
                 model->pos.z = hand_height;
                 id = ID_NUM;
-                model->field_0x157 = 1;
+                model->ot_kind = 1;
             } else {
                 model->pos.z = 0.0f;
             }
@@ -963,7 +963,7 @@ void pieceModelInit(SUB_SCREEN* wk)
     model->field_0x15c_b[1] = 2;
     model->ang = case_ang;
     model->matUpdate();
-    model->field_0x157 = 3;
+    model->ot_kind = 3;
     caseModelMove(1);
     zbufferClear(wk);
     pieceModelDisp(wk);
@@ -984,7 +984,7 @@ void pieceModelSet(itemPiece* piece)
         if (model->model_info->be_flag & 2) {
             model->model_info->be_flag &= ~2;
         }
-        model->field_0x157 = 3;
+        model->ot_kind = 3;
     }
 }
 
@@ -1152,13 +1152,13 @@ void SsPzzlInit::move(SUB_SCREEN* wk)
     }
     if (wk->field_0x2d6 == 2 && wk->field_0x2c != 4) {
         if (g_pPl) {
-            g_pPl->field_0x18c = 0.0f;
+            g_pPl->alpha2 = 0.0f;
         }
         if (g_pWp) {
-            g_pWp->field_0x18c = 0.0f;
+            g_pWp->alpha2 = 0.0f;
         }
         if (g_pBl) {
-            g_pBl->field_0x18c = 0.0f;
+            g_pBl->alpha2 = 0.0f;
         }
     }
 }

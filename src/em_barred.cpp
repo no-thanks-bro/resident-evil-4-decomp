@@ -26,7 +26,7 @@ static void (*barred_r1_tbl[4])(cEmBarred*) = { r1_stand, r1_open, r1_close, r1_
 /* Its size, by the type. */
 static inline void initAtari(cEmBarred* em)
 {
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 1:
     case 5:
     case 6:
@@ -63,9 +63,9 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
     }
     EM_BARRED_WORK* wk = &em->wk;
     wk->no = no;
-    em->field_0x11d = type;
+    em->type = type;
     if (type == 6) {
-        em->field_0x157 = 1;
+        em->ot_kind = 1;
     }
     if (!em->modelInit(model, tpl)) {
         EmMgr.destroy(em);
@@ -78,7 +78,7 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
     em->setNoSuspend(1);
     em->setStatus((EM_STATUS)1);
     em->setStatus((EM_STATUS)0xB);
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 1:
     case 5:
     default:
@@ -130,7 +130,7 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
         em->ang = *(Vec*)ang;
     }
     wk->base = em->pos;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     case 5:
@@ -157,7 +157,7 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
         wk->height = 3500.0f;
         break;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 8:
         wk->width = 875.0f;
         break;
@@ -200,7 +200,7 @@ cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 t
     wk->status = 1;
     wk->open = 1;
     wk->pair = NULL;
-    if (em->field_0x11d == 5 || em->field_0x11d == 6 || em->field_0x11d == 8 || em->field_0x11d == 9) {
+    if (em->type == 5 || em->type == 6 || em->type == 8 || em->type == 9) {
         wk->status = 2;
         wk->open = 0;
     }
@@ -239,7 +239,7 @@ static void checkDamage(cEmBarred* em)
         em->dmg_info.time = 0x11;
     }
     /* the plate of the one with a frame falls off */
-    if (em->field_0x11d == 6 && yarare == &em->yarare && wk->eff != 0xFF) {
+    if (em->type == 6 && yarare == &em->yarare && wk->eff != 0xFF) {
         Vec ang;
         float y = ABSF(Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI));
         if (y < PI / 2) {
@@ -407,7 +407,7 @@ static void r1_stand(cEmBarred* em)
         wk->timer = 0;
         em->r_no[2]++;
     }
-    if (em->field_0x11d == 5 || em->field_0x11d == 6 || em->field_0x11d == 8 || em->field_0x11d == 9) {
+    if (em->type == 5 || em->type == 6 || em->type == 8 || em->type == 9) {
         if (isNear(em)) {
             wk->timer = 0;
             if (wk->status != 1 && wk->lock == 0) {
@@ -443,7 +443,7 @@ static void r1_open(cEmBarred* em)
     case 0:
         SndStop(wk->se, 0);
         if (em->r_no[3] == 0) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 8:
             case 9:
                 wk->se = SndCall(6, 0xF, &em->pos, 0, 0, em);
@@ -459,9 +459,9 @@ static void r1_open(cEmBarred* em)
         }
         em->r_no[2]++;
     case 1:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
-            if (em->field_0x11d == 4) {
+            if (em->type == 4) {
                 em->pos.y += 50.0f;
             } else {
                 em->pos.y += 100.0f;
@@ -540,14 +540,14 @@ static void r1_close(cEmBarred* em)
     wk->open = 0;
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == 4) {
+        if (em->type == 4) {
             wk->speed = -10.0f;
         } else {
             wk->speed = -50.0f;
         }
         SndStop(wk->se, 0);
         if (em->r_no[3] == 0) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 8:
             case 9:
                 wk->se = SndCall(6, 0xF, &em->pos, 0, 0, em);
@@ -563,11 +563,11 @@ static void r1_close(cEmBarred* em)
         }
         em->r_no[2]++;
     case 1:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             em->pos.y += wk->speed;
             em->pos.y += wk->speed;
-            if (em->field_0x11d == 4) {
+            if (em->type == 4) {
                 wk->speed -= 10.0f;
             } else {
                 wk->speed -= 15.0f;
@@ -602,7 +602,7 @@ static void r1_close(cEmBarred* em)
         }
         break;
     case 2:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             if (em->r_no[3] == 0) {
                 SndStop(wk->se, 0);
@@ -615,7 +615,7 @@ static void r1_close(cEmBarred* em)
         case 9:
             break;
         }
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             if (wk->eff != 0xFF) {
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 2, 0, 0, em, NULL);
@@ -644,7 +644,7 @@ static void r1_close(cEmBarred* em)
     }
     em->matUpdate();
     if (wk->lock == 0) {
-        if (em->field_0x11d == 5 || em->field_0x11d == 6 || em->field_0x11d == 8 || em->field_0x11d == 9) {
+        if (em->type == 5 || em->type == 6 || em->type == 8 || em->type == 9) {
             if (isNear(em) && wk->status != 1) {
                 wk->status = 0;
                 wk->open = 1;
@@ -704,7 +704,7 @@ static void setEat(cEmBarred* em)
         return;
     }
     flag = 0;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 1:
     case 5:
     default:
@@ -754,7 +754,7 @@ static void setEat(cEmBarred* em)
     if (wk->eat == NULL) {
         float y = 0.0f;
         float height = h;
-        if (em->field_0x11d == 6) {
+        if (em->type == 6) {
             y = 260.0f;
             height = h - 260.0f;
         }
@@ -779,7 +779,7 @@ static void setEat(cEmBarred* em)
             wk->eat->flag &= ~4;
         }
     }
-    if (em->field_0x11d == 6) {
+    if (em->type == 6) {
         if (wk->frame_eat[0] == NULL) {
             p[0].x = -w;
             p[0].y = 0.0f;
@@ -860,7 +860,7 @@ static int isNear(cEmBarred* em)
 {
     EM_BARRED_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 5:
     case 6:
     case 8:
@@ -950,7 +950,7 @@ static int isUnder(cEmBarred* em)
     if (!(wk->flag & 2)) {
         return 0;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
         break;
     case 5:

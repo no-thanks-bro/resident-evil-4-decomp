@@ -78,19 +78,19 @@ void R11bInit()
         SceExec(20, (void*)waitTask, NULL, 0, (SCE_PRIORITY)2, NULL);
     }
     EM_LIST* list = &pG->em_list[0x3C];
-    list->field_0x03 = 0;
+    list->set_no = 0;
     if (pG->room_no_old == 0x10D && !SYS_CK(SYSTEM_FLAG_17)) {
         Vec pos = { 141127.0f, -1299.0f, -57107.0f };
         Vec ang = { 0.0f, -0.68f, 0.0f };
 
-        list->field_0x03 = 1;
+        list->set_no = 1;
         pWork->boat = EmSetFromList2(0x3C, 0);
         pG->room_no_old = 0x11B;
         pWork->boat->setPos(pos);
         pWork->boat->setAng(ang);
     } else {
         pWork->boat = EmSetFromList2(0x3C, 0);
-        list->field_0x03 = 1;
+        list->set_no = 1;
         if (!RSF_CK(pG->room_no, 2)) {
             Vec pos = { 127560.0f, -1300.0f, 149100.0f };
             Vec ang = { 0.0f, 3.089821f, 0.0f };
@@ -268,26 +268,26 @@ static void setEmAlive()
 
     list = &pG->em_list[0x40];
     list->flag = 1;
-    list->field_0x03 = 0;
+    list->set_no = 0;
     list->pos_x = -5972;
     list->pos_y = 267;
     list->pos_z = -1348;
-    list->field_0x04 |= 0x40000000;
+    list->em_flag |= 0x40000000;
     list = &pG->em_list[0x41];
     list->flag = 1;
-    list->field_0x03 = 0;
+    list->set_no = 0;
     list->pos_x = -5582;
     list->pos_y = 394;
     list->pos_z = -1958;
     list = &pG->em_list[0x3E];
     list->flag = 1;
-    list->field_0x03 = 0;
+    list->set_no = 0;
     list->pos_x = -6060;
     list->pos_y = 386;
     list->pos_z = -2616;
     list = &pG->em_list[0x3F];
     list->flag = 1;
-    list->field_0x03 = 0;
+    list->set_no = 0;
     list->pos_x = -6440;
     list->pos_y = 375;
     list->pos_z = -2932;

@@ -14,7 +14,7 @@ enum MARK_INSTRUCTION {
     MARK_END,
 };
 
-/* A target of the shooting range (field_0x11d 0 to 5: a figure, 10 and more: a piece of the wall). */
+/* A target of the shooting range (type 0 to 5: a figure, 10 and more: a piece of the wall). */
 class cEmMark : public cEm {
 public:
     YARARE_INFO parts_yarare[4];     /* 0x4D0 */

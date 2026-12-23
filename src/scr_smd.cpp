@@ -68,9 +68,9 @@ void SmdClear(int mode)
 static void initObj(cObj* obj)
 {
     obj->setNoSuspend(1);
-    obj->field_0x156 = 2;
-    obj->field_0x157 = 3;
-    obj->field_0x11d = 0;
+    obj->model_type = 2;
+    obj->ot_kind = 3;
+    obj->type = 0;
     obj->smd_no = -2;
 }
 
@@ -110,7 +110,7 @@ static int setupObj(int no)
                 setSmx(obj, wk->group);
             }
         }
-        if (obj->field_0x11d == 0) {
+        if (obj->type == 0) {
             obj->be_flag &= ~0x20;
         }
         obj->matUpdate();
@@ -212,7 +212,7 @@ void SmxSetFlag(cObj* obj, u32 flag)
         obj->field_0x154 = 1;
     }
     if (flag & 0x80) {
-        obj->field_0x156 = 5;
+        obj->model_type = 5;
     }
 }
 
@@ -233,9 +233,9 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
     if (data->group >= SMD_GROUP_NUM || !IsValidAdr(obj) || !obj->isAlive()) {
         return;
     }
-    obj->field_0x11d = data->type;
+    obj->type = data->type;
     obj->light_info.mask = data->light_mask;
-    obj->field_0x157 = data->field_0x02;
+    obj->ot_kind = data->field_0x02;
     SmxSetFlag(obj, data->flag);
     obj->field_0x15c_b[1] = data->field_0x03;
 
@@ -268,7 +268,7 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
         }
     }
     obj->work = data->work;
-    if (obj->field_0x11d) {
+    if (obj->type) {
         obj->be_flag |= 0x20;
     }
 }

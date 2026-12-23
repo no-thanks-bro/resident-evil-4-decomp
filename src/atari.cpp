@@ -223,21 +223,21 @@ float cSatMgr::scrAtCheckSphere(cModel* model, cAtariInfo* info, u32 flag)
 
     info->getSpeedVector(model, &old_pos, &pos);
     next = pos;
-    model->field_0x140.x = 0.0f;
-    model->field_0x140.y = 0.0f;
-    model->field_0x140.z = 0.0f;
-    wallAdjust(&model->field_0x140, &old_pos, &next, info->field_0x10, info->flag, flag);
+    model->wall_normal.x = 0.0f;
+    model->wall_normal.y = 0.0f;
+    model->wall_normal.z = 0.0f;
+    wallAdjust(&model->wall_normal, &old_pos, &next, info->field_0x10, info->flag, flag);
     PSVECSubtract(&next, &pos, &pos);
     len = PSVECMag(&pos);
     at_pos_calc(model, pos);
-    floor = getFloor(&model->pos, &model->field_0x150, 600.0f, 100000.0f, flag);
+    floor = getFloor(&model->pos, &model->floor_normal, 600.0f, 100000.0f, flag);
     if (ABSF(floor - model->pos.y) < 1000.0f) {
         model->pos.y = floor;
     }
     cModel* sub = info->field_0x2c;
     if (sub) {
         at_pos_calc(sub, pos);
-        floor = getFloor(&sub->pos, &sub->field_0x150, 600.0f, 100000.0f, flag);
+        floor = getFloor(&sub->pos, &sub->floor_normal, 600.0f, 100000.0f, flag);
         if (ABSF(floor - sub->pos.y) < 1000.0f) {
             sub->pos.y = floor;
         }
@@ -259,10 +259,10 @@ float cSatMgr::scrAtCheckSphereAir(cModel* model, cAtariInfo* info, u32 flag)
     move = model->pos;
     info->getSpeedVector(model, &old_pos, &pos);
     next = pos;
-    model->field_0x140.x = 0.0f;
-    model->field_0x140.y = 0.0f;
-    model->field_0x140.z = 0.0f;
-    wallAdjust(&model->field_0x140, &old_pos, &next, info->field_0x10, model->atari_info.flag, flag);
+    model->wall_normal.x = 0.0f;
+    model->wall_normal.y = 0.0f;
+    model->wall_normal.z = 0.0f;
+    wallAdjust(&model->wall_normal, &old_pos, &next, info->field_0x10, model->atari_info.flag, flag);
     PSVECSubtract(&next, &pos, &pos);
     len = PSVECMag(&pos);
     at_pos_calc(model, pos);

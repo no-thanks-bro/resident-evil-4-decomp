@@ -736,7 +736,7 @@ static void setItem(cModel* model, int at)
 {
     u32 at_no = 0;
 
-    model->field_0x157 = 0;
+    model->ot_kind = 0;
     switch (at) {
     case 2:
         model->pos = item_pos[0];

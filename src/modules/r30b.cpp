@@ -145,7 +145,7 @@ void R30bInit()
             shadow->be_flag |= 0x1010;
             Vec sca = { 0.01f, 0.01f, 0.01f };
             shadow->setSca(sca);
-            shadow->field_0x398 = &Obm72_fs_tbl;
+            shadow->foot_shadow = &Obm72_fs_tbl;
             shadow->light_info.flag = 4;
         }
         pWork->wire =

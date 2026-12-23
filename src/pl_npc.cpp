@@ -28,7 +28,7 @@
 #include "vu0math.h"
 
 /* A motion of the partner. */
-#define NpcData(no) DataAdr(field_0x4d0->field_0x480, no)
+#define NpcData(no) DataAdr(field_0x4d0->motion_data, no)
 
 static cMot3Ratio face;
 static Vec hide_normal;
@@ -86,7 +86,7 @@ cSubChar::~cSubChar()
 void cSubChar::init()
 {
     initCloth();
-    field_0x155 = 1;
+    color_scale = 1;
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x40);
     atari_info.init(0.0f, -200.0f, 0.0f, 300.0f, 200.0f, 400.0f, 900.0f, 1, 0x1000, 10);
     if (field_0x9e0 == NULL) {
@@ -1083,10 +1083,10 @@ static void plWait(cPlayer*)
 /* The player falls together with the partner. */
 static void plFall(cPlayer* pl)
 {
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[1]) {
     case 0:
-        MotionSetCore(pl, &pl->motion, (void*)DataAdr(pl->field_0x480, 65), (void*)DataAdr(pl->field_0x480, 107), 0, 5, 0);
+        MotionSetCore(pl, &pl->motion, (void*)DataAdr(pl->motion_data, 65), (void*)DataAdr(pl->motion_data, 107), 0, 5, 0);
         pl->field_0x958->setTrans(false, 0);
         pl->r_no[1] = 1;
     case 1:
@@ -1097,7 +1097,7 @@ static void plFall(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 void cSubChar::moveFall()
@@ -2178,7 +2178,7 @@ void cSubChar::neckCtrl()
     if (pPL->field_0x524 & 2) {
         off = true;
     }
-    if (field_0x4d4 == 0 || (field_0x310 && field_0x310->blend_ratio != 0.0f) || off || pG->sub_life <= 0) {
+    if (field_0x4d4 == 0 || (blend_motion && blend_motion->blend_ratio != 0.0f) || off || pG->sub_life <= 0) {
         neck_ang.y += Muku2(neck_ang.y, 0.0f, RAD(9.0f));
     } else {
         if (field_0x4d4 > 0) {
@@ -2681,36 +2681,36 @@ void cSubChar::backCheckSet(void* mot)
 
         MotionSetCore(this, &field_0x580, mot, NULL, 3, 4, 0);
         field_0x580.state |= 0x80000000;
-        field_0x310 = &field_0x580;
+        blend_motion = &field_0x580;
         field_0x580.blend_ratio = ratio;
     } else {
-        field_0x310 = NULL;
+        blend_motion = NULL;
         field_0x580.blend_ratio = 0.0f;
     }
 }
 
 void cSubChar::backCheckMove()
 {
-    if (field_0x4d0->field_0x310 == NULL) {
+    if (field_0x4d0->blend_motion == NULL) {
         return;
     }
     switch (field_0x504) {
     case 0:
         break;
     case 1:
-        if (field_0x4d0->field_0x310->blend_ratio > 0.0f) {
-            field_0x4d0->field_0x310->blend_ratio -= 0.14f;
-            if (field_0x4d0->field_0x310->blend_ratio < 0.0f) {
-                field_0x4d0->field_0x310->blend_ratio = 0.0f;
+        if (field_0x4d0->blend_motion->blend_ratio > 0.0f) {
+            field_0x4d0->blend_motion->blend_ratio -= 0.14f;
+            if (field_0x4d0->blend_motion->blend_ratio < 0.0f) {
+                field_0x4d0->blend_motion->blend_ratio = 0.0f;
                 field_0x504 = 0;
             }
         }
         break;
     case 2:
-        if (field_0x310->blend_ratio < 1.0f) {
-            field_0x310->blend_ratio += 0.14f;
-            if (field_0x310->blend_ratio > 1.0f) {
-                field_0x310->blend_ratio = 1.0f;
+        if (blend_motion->blend_ratio < 1.0f) {
+            blend_motion->blend_ratio += 0.14f;
+            if (blend_motion->blend_ratio > 1.0f) {
+                blend_motion->blend_ratio = 1.0f;
                 field_0x504 = 0;
             }
         }
@@ -3739,7 +3739,7 @@ void cSubChar::shadowCtrl()
     if (pG->camera.pos.y < field_0x4d0->pos.y) {
         off = true;
     }
-    if (field_0x4d0->field_0x150 && field_0x4d0->field_0x150->y < 0.8f) {
+    if (field_0x4d0->floor_normal && field_0x4d0->floor_normal->y < 0.8f) {
         off = true;
     }
     if (off) {

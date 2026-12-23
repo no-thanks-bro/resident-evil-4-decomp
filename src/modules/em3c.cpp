@@ -271,7 +271,7 @@ void Em3cDamageCk(cEm3c* em)
     if (em->hp <= 0) {
         if (wk->parasite) {
             SndCall(8, 0x3D, &em->pos, em->id, 0, em);
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -439,7 +439,7 @@ void cEm3c::move()
             wk->se_wait--;
         } else if (em->hp > 0) {
             wk->se_wait = 30;
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -457,7 +457,7 @@ void cEm3c::move()
         Vec pos;
 
         PSMTXInverse(em->getPartsPtr(2)->mat, mat);
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -478,7 +478,7 @@ void cEm3c::move()
 
 void Em3c_R0_Init(cEm3c* em)
 {
-    em->field_0x4c7 = 1;
+    em->route_ck = 1;
     EM3C_WORK* wk = &em->wk;
 
     Em3cModelSet(em);
@@ -497,7 +497,7 @@ void Em3c_R0_Init(cEm3c* em)
     YarareAdd(em, &wk->field_0x2d0, 0.0f, -400.0f, 0.0f, 130.0f, 400.0f, 24, 1);
     YarareAdd(em, &wk->field_0x310, 0.0f, 300.0f, 0.0f, 150.0f, 50.0f, 3, 0);
     YarareAdd(em, &wk->field_0x350, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 3, 0);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x31, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x31, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->head_wait = 0;
     wk->field_0xa0 = 0;
@@ -508,7 +508,7 @@ void Em3c_R0_Init(cEm3c* em)
     wk->start_ang = em->ang;
     wk->head_life = em->max_hp / 14 + (u8)(Rnd() % 25) + 1;
     wk->head_count = (u8)(Rnd() % 3) + 1;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
         wk->wep_type = 0;
         break;
@@ -517,7 +517,7 @@ void Em3c_R0_Init(cEm3c* em)
         wk->wep_type = 1;
         break;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
         wk->parasite_type = 0;
         break;
@@ -538,7 +538,7 @@ void Em3c_R0_Init(cEm3c* em)
             }
         }
     }
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->setStatus(EM_STATUS_5);
@@ -599,7 +599,7 @@ void Em3c_R1_00(cEm3c* em)
             MotionSetCore(em, &em->motion, EmMotion(em, 25), EmMotion(em, 26), 0, 1, 0);
         }
         MotionMove(em, NULL);
-        if (!(em->field_0x4ac & 1)) {
+        if (!(em->em_flag & 1)) {
             break;
         }
         em->clearStatus(EM_STATUS_B);
@@ -734,7 +734,7 @@ void Em3c_R1_01(cEm3c* em)
         }
         if (wk->hit) {
             wk->act_end = 1;
-            em->field_0x4ac |= 2;
+            em->em_flag |= 2;
         }
         if (em->motion.field_0xcc & 4) {
             Vec eff;
@@ -778,14 +778,14 @@ void Em3cPlWait(cPlayer* pl)
 {
     Vec pos;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 1800.0f;
-        PSMTXMultVec(pl->field_0x490->mat, &pos, &pl->pos);
-        pl->ang.y = GetXZAngle(&pl->pos, &pl->field_0x490->pos);
+        PSMTXMultVec(pl->catch_em->mat, &pos, &pl->pos);
+        pl->ang.y = GetXZAngle(&pl->pos, &pl->catch_em->pos);
         pl->atari_info.off();
         if (pG->field_0x7eea == 1) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 100), NULL, 3, 1, 0);
@@ -803,7 +803,7 @@ void Em3cPlWait(cPlayer* pl)
         MotionMove(pl, NULL);
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* The button was pressed in time. */
@@ -827,7 +827,7 @@ void Em3cActAvoid(cEm* e)
 
 void Em3cPlAvoid(cPlayer* pl)
 {
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.time = 2;
     switch (pl->r_no[2]) {
     case 0:
@@ -875,12 +875,12 @@ void Em3cPlAvoid(cPlayer* pl)
             }
         }
         if (MotionMove(pl, NULL)) {
-            Em3cNoSuspendSet((cEm3c*)pl->field_0x490, 0);
+            Em3cNoSuspendSet((cEm3c*)pl->catch_em, 0);
             EndPlDamage();
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* The partner next to the player. */
@@ -889,15 +889,15 @@ void Em3cSubWait()
     cSubChar* sub = (cSubChar*)pSUB;
     Vec pos;
 
-    sub->field_0x480 = sub->field_0x490->field_0x480;
+    sub->motion_data = sub->catch_em->motion_data;
     sub->dmg_info.time = 2;
     switch (sub->r_no[2]) {
     case 0:
         pos.x = 400.0f;
         pos.y = 0.0f;
         pos.z = 2100.0f;
-        PSMTXMultVec(sub->field_0x490->mat, &pos, &sub->pos);
-        sub->ang.y = GetXZAngle(&sub->pos, &sub->field_0x490->pos) + RAD(-10.0f);
+        PSMTXMultVec(sub->catch_em->mat, &pos, &sub->pos);
+        sub->ang.y = GetXZAngle(&sub->pos, &sub->catch_em->pos) + RAD(-10.0f);
         sub->ang.y = LIMIT_ANGLE(sub->ang.y);
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 100), NULL, 3, 0x101, 0);
         sub->atari_info.off();
@@ -905,7 +905,7 @@ void Em3cSubWait()
         sub->r_no[2]++;
     case 1:
         MotionMove(sub, NULL);
-        if (!(sub->field_0x490->field_0x4ac & 2) && sub->field_0x67c) {
+        if (!(sub->catch_em->em_flag & 2) && sub->field_0x67c) {
             sub->field_0x67c--;
         } else {
             sub->r_no[2]++;
@@ -926,7 +926,7 @@ void Em3cSubWait()
         }
         break;
     }
-    sub->field_0x480 = sub->field_0x484;
+    sub->motion_data = sub->org_motion_data;
 }
 
 void Em3cSubAvoid()
@@ -1046,7 +1046,7 @@ void Em3c_R1_03(cEm3c* em)
         dist = SQ_DIST_XZ(&em->pos, &pos);
         ang = Muku(&em->pos, &pos, em->ang.y, PI);
         if (ABSF(ang) < RAD(90.0f) && dist < 4000000.0f) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -1151,7 +1151,7 @@ void Em3c_R1_04(cEm3c* em)
         dist = SQ_DIST_XZ(&em->pos, &pos);
         ang = Muku(&em->pos, &pos, em->ang.y, PI);
         if (ABSF(ang) < RAD(90.0f) && dist < 4000000.0f) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -1345,7 +1345,7 @@ void Em3c_R1_07(cEm3c* em)
 
     switch (em->r_no[2]) {
     case 0:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         case 1:
         default:
@@ -1367,7 +1367,7 @@ void Em3c_R1_07(cEm3c* em)
             break;
         }
         if (wk->parasite) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 0:
             case 1:
             default:
@@ -1425,7 +1425,7 @@ void Em3cPlDamage_00(cPlayer* pl)
 {
     int flag;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.set(0, 2);
     switch (pl->r_no[2]) {
     case 0:
@@ -1440,7 +1440,7 @@ void Em3cPlDamage_00(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 void Em3c_R0_Damage(cEm3c* em)
@@ -1621,7 +1621,7 @@ void Em3c_R1_Dm_02(cEm3c* em)
 
 void Em3c_R0_Die(cEm3c* em)
 {
-    em->field_0x4c7 = 0;
+    em->route_ck = 0;
     Em3c_Die_tbl[em->r_no[1]](em);
 }
 
@@ -1666,10 +1666,10 @@ void Em3c_R1_Die_00(cEm3c* em)
             }
         } else {
             em->clearStatus(EM_STATUS_5);
-            em->field_0x157 = 1;
-            em->field_0x188 -= 0.02857f;
-            if (em->field_0x188 < 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->ot_kind = 1;
+            em->alpha -= 0.02857f;
+            if (em->alpha < 0.0f) {
+                em->alpha = 0.0f;
                 em->setTrans(false);
                 em->r_no[2]++;
             }
@@ -1870,56 +1870,56 @@ void Em3cModelSet(cEm3c* em)
     Mtx mat;
     u32 mdl;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6));
+        em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6));
         break;
     case 1:
-        em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6));
+        em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6));
         break;
     case 2:
-        em->modelInit(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 10));
+        em->modelInit(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 10));
         break;
     case 3:
-        em->modelInit(DataAdr(em->field_0x480, 9), DataAdr(em->field_0x480, 10));
+        em->modelInit(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 10));
         break;
     }
     wk->field_0x498 = NULL;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        mdl = DataAdr(em->field_0x480, 7);
+        mdl = DataAdr(em->motion_data, 7);
         break;
     case 1:
-        mdl = DataAdr(em->field_0x480, 7);
+        mdl = DataAdr(em->motion_data, 7);
         break;
     case 2:
-        mdl = DataAdr(em->field_0x480, 11);
+        mdl = DataAdr(em->motion_data, 11);
         break;
     case 3:
-        mdl = DataAdr(em->field_0x480, 11);
+        mdl = DataAdr(em->motion_data, 11);
         break;
     }
-    wk->field_0x498 = ModInfoMgr.create(mdl, DataAdr(em->field_0x480, 8));
+    wk->field_0x498 = ModInfoMgr.create(mdl, DataAdr(em->motion_data, 8));
     if (wk->field_0x498) {
         em->addModel(wk->field_0x498);
     }
     PSMTXRotRad(mat, 'y', em->ang.y);
     TransMatrix(mat, em->pos);
     wk->wep_model = NULL;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 2:
     default:
-        wk->wep_model = ModInfoMgr.create(DataAdr(em->field_0x480, 12), DataAdr(em->field_0x480, 13));
+        wk->wep_model = ModInfoMgr.create(DataAdr(em->motion_data, 12), DataAdr(em->motion_data, 13));
         if (wk->wep_model) {
             em->addModel(wk->wep_model);
         }
         break;
     case 1:
     case 3:
-        wk->wep_model = ModInfoMgr.create(DataAdr(em->field_0x480, 14), DataAdr(em->field_0x480, 15));
+        wk->wep_model = ModInfoMgr.create(DataAdr(em->motion_data, 14), DataAdr(em->motion_data, 15));
         if (wk->wep_model) {
             em->addModel(wk->wep_model);
         }
@@ -2211,7 +2211,7 @@ void Em3cParasiteSet(cEm3c* em)
 
     wk->flag |= 0x800;
     frame = (*(u16*)EmMotion(em, 74) & 0x3FFF) / 4u;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     case 1:
     default:

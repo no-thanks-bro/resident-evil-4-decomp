@@ -162,7 +162,7 @@ cPlayer::cPlayer()
     field_0x524 = 0;
     pPL = this;
     hp = pG->pl_life;
-    field_0x480 = (u32*)0x710800;
+    motion_data = (u32*)0x710800;
     field_0x528 = (u32*)mem_alloc(0x1B4, NULL, 0, true, 13, 16);
     memset(field_0x528, 0, 0x1B4);
     field_0x52c = (u32*)mem_alloc(0x30, NULL, 0, true, 13, 16);
@@ -185,7 +185,7 @@ void cPlayer::init1()
     be_flag |= 0x2000000;
     be_flag |= 0x4000000;
     be_flag |= 0x1000000;
-    field_0x157 = 7;
+    ot_kind = 7;
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     state.SetLightIgnore(1);
     atari_info.init(0.0f, -200.0f, 0.0f, 400.0f, 200.0f, 400.0f, 800.0f, 1, 0x1000, 10);
@@ -195,9 +195,9 @@ void cPlayer::init1()
     YarareAdd(this, &field_0x6a0, 0.0f, 0.0f, 0.0f, 120.0f, 80.0f, 5, 1);
     YarareAdd(this, &field_0x6e0, -20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 19, 1);
     YarareAdd(this, &field_0x720, 20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 23, 1);
-    field_0x314 = (s32)pl00_mirror;
+    parts_tbl = (s32)pl00_mirror;
     field_0x622 = 0;
-    field_0x188 = 1.0f;
+    alpha = 1.0f;
     field_0x520 = 0;
     Pl_func_tbl[0] = moveNormal;
     call_time = 0;
@@ -331,7 +331,7 @@ void cPlayer::move()
     updateOldPos();
     visibleCtrl();
     if (moved) {
-        CamCtrl.qfps.setPlayerLocation(mat, field_0x150);
+        CamCtrl.qfps.setPlayerLocation(mat, floor_normal);
     }
     if (GetWaterHeight(pos, &water) && water > pos.y) {
         PlWaterProc(this);

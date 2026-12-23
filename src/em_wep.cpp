@@ -95,11 +95,11 @@ cEmWep* SetWeapon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
         EmMgr.destroy(em);
         return NULL;
     }
-    em->field_0x11d = type;
+    em->type = type;
     em->atari_info.init(0.0f, 0.0f, 0.0f, 150.0f, 150.0f, 150.0f, 300.0f, 1, 0x2000, 10);
     em->hp = 0;
     em->max_hp = 1000;
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 0x20);
     } else {
         em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
@@ -171,7 +171,7 @@ cEmWep* SetWeapon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
 
 void cEmWep::beginEvent(u32)
 {
-    if (wk.parent == NULL && field_0x11d == 0) {
+    if (wk.parent == NULL && type == 0) {
         EmMgr.destroy(this);
     }
 }
@@ -293,8 +293,8 @@ void cEmWep::move()
     }
     moveCloth();
     if (wk->parent) {
-        field_0x188 = wk->parent->field_0x188;
-        field_0x18c = wk->parent->field_0x18c;
+        alpha = wk->parent->alpha;
+        alpha2 = wk->parent->alpha2;
         if (wk->parent->be_flag & 2) {
             em->setTrans(true);
         } else {
@@ -355,7 +355,7 @@ static void r1_wait(cEmWep* em)
         if (em->motion.data) {
             MotionMove(em, NULL);
         } else {
-            if (em->field_0x11d != 1 || wk->timer) {
+            if (em->type != 1 || wk->timer) {
                 RotMatrix(em->mat, em->ang);
                 TransMatrix(em->mat, em->pos);
                 ScaleMatrix(em->mat, em->sca);
@@ -365,7 +365,7 @@ static void r1_wait(cEmWep* em)
         break;
     }
     em->partsWorldCalc();
-    if (em->field_0x11d == 1 && !(em->be_flag & 2)) {
+    if (em->type == 1 && !(em->be_flag & 2)) {
         em->hp = 0;
         em->r_no[0] = 1;
         em->r_no[1] = 2;
@@ -391,9 +391,9 @@ static void r1_vanish(cEmWep* em)
         em->r_no[2]++;
     case 1:
         if (wk->timer == 0) {
-            em->field_0x188 -= 0.1f;
-            if (em->field_0x188 <= 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.1f;
+            if (em->alpha <= 0.0f) {
+                em->alpha = 0.0f;
                 em->r_no[0] = 1;
                 em->r_no[1] = 2;
                 em->r_no[2] = 0;
@@ -1503,9 +1503,9 @@ static void pushAvoid(cEmWep* em)
 
 static void plAvoidGrenade(cPlayer* pl)
 {
-    EM_WEP_WORK* wk = &((cEmWep*)pl->field_0x490)->wk;
+    EM_WEP_WORK* wk = &((cEmWep*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.time = 2;
     switch (pl->r_no[2]) {
     case 0:
@@ -1520,7 +1520,7 @@ static void plAvoidGrenade(cPlayer* pl)
         pl->field_0x4d4 = 15;
         pl->r_no[2]++;
     case 1:
-        setAvoidCamera((cEmWep*)pl->field_0x490);
+        setAvoidCamera((cEmWep*)pl->catch_em);
         if (pl->field_0x4d4) {
             if (wk->owner) {
                 pl->ang.y += Muku(&pl->pos, &wk->owner->pos, pl->ang.y, PI / 16);
@@ -1539,14 +1539,14 @@ static void plAvoidGrenade(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void plDamageFront(cPlayer* pl)
 {
-    EM_WEP_WORK* wk = &((cEmWep*)pl->field_0x490)->wk;
+    EM_WEP_WORK* wk = &((cEmWep*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.time = 30;
     switch (pl->r_no[2]) {
     case 0:
@@ -1581,14 +1581,14 @@ static void plDamageFront(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void plDamageSide(cPlayer* pl)
 {
-    EM_WEP_WORK* wk = &((cEmWep*)pl->field_0x490)->wk;
+    EM_WEP_WORK* wk = &((cEmWep*)pl->catch_em)->wk;
 
-    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.time = 30;
     switch (pl->r_no[2]) {
     case 0:
@@ -1617,7 +1617,7 @@ static void plDamageSide(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 static void setAvoidCamera(cEmWep* em)
@@ -2347,7 +2347,7 @@ int emWepShotHitVaseCk(tagVec* from, tagVec* to)
         if (em->id != 0x53) {
             continue;
         }
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 6:
         case 7:
             break;

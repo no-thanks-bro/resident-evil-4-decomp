@@ -653,7 +653,7 @@ static void rideLift()
     if (!ckEmDie(5, EM_BOSS) && RMF_CK(10)) {
         cEmWrap boss;
         boss.setPtr(EM_BOSS, -1, true);
-        pG->em_list[EM_BOSS].field_0x03 = 2;
+        pG->em_list[EM_BOSS].set_no = 2;
         pG->em_list[EM_BOSS].hp = boss.getHp();
         pG->em_list[EM_BOSS].pos_x = -1458;
         pG->em_list[EM_BOSS].pos_y = 50;
@@ -705,7 +705,7 @@ static void appearBoss()
         CamCtrl.clearAttachCamera();
         boss.destroy();
         ClearEmDie(EM_BOSS);
-        pG->em_list[EM_BOSS].field_0x03 = 0;
+        pG->em_list[EM_BOSS].set_no = 0;
         pG->em_list[EM_BOSS].flag = 0;
         pG->em_list[EM_BOSS].pos_x = -1272;
         pG->em_list[EM_BOSS].pos_y = 88;
@@ -1134,10 +1134,10 @@ static void clearTankTask(cObj* tank)
 {
     SceSleep(60);
     for (u32 i = 0; i < 90; i++) {
-        tank->field_0x188 = (90 - i) / 90.0f;
+        tank->alpha = (90 - i) / 90.0f;
         SceSleep(1);
     }
-    tank->field_0x188 = 0.0f;
+    tank->alpha = 0.0f;
     SceExit();
 }
 

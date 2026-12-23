@@ -159,7 +159,7 @@ static void Em27DamageCk(cEm27* em)
                 EstSet(em, -1, NULL, NULL, 0x1F, 8, 0, 0, em, NULL);
             }
         }
-        em->field_0x188 = 1.0f;
+        em->alpha = 1.0f;
         if (em->hp <= 0) {
             EmSetDie(em);
             if (em->pos.y > wk->water_y) {
@@ -278,18 +278,18 @@ static void Em27_R0_Init(cEm27* em)
     float scale;
     float water;
 
-    em->field_0x157 = 0;
-    if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+    em->ot_kind = 0;
+    if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
     em->be_flag &= ~0x10;
-    em->field_0x314 = (s32)Em27_parts_tbl;
+    em->parts_tbl = (s32)Em27_parts_tbl;
     em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 300.0f, 300.0f, 300.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     scale = fRand0_1() * 0.5f + 1.0f;
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         scale = 3.0f;
     }
     em->sca.x = scale;
@@ -299,7 +299,7 @@ static void Em27_R0_Init(cEm27* em)
     em->atari_info.flag &= ~0x200;
     em->setStatus(EM_STATUS_B);
     YarareInit(em, 0.0f, 0.0f, -100.0f, 100.0f, 250.0f, 5, 5);
-    EspDataLoad(DataAdr(em->field_0x480, 6), 0x1F, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 6), 0x1F, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->turn_timer = Rnd() % 150 + 210;
     wk->escape_timer = 0;
@@ -761,7 +761,7 @@ static void Em27_R1_Die_00(cEm27* em)
         wk->timer = 120;
         wk->speed.y = fRand1_1() * PI;
         wk->timer2 = 0;
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 0:
         default:
             at = SceAtCreateItemAt(em->pos, 0x95, 0, -1, -1, NULL, -1);

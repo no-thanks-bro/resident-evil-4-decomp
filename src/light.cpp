@@ -365,7 +365,7 @@ void Light00_Move(cLight* light)
 /* Does the light belong to this model? */
 inline bool LightIsFor(cLight* light, const cModel* model)
 {
-    if (model->field_0x156 == 5) {
+    if (model->model_type == 5) {
         if (light->field_0x0f == 0xFF) {
             return true;
         }

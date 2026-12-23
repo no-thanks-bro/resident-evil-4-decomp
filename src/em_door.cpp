@@ -25,7 +25,7 @@
 #include "sub.h"
 #include "vu0math.h"
 
-/* The kinds of door (field_0x11d): 2 and 3 fly open when something breaks them, 4 is one large board,
+/* The kinds of door (type): 2 and 3 fly open when something breaks them, 4 is one large board,
    the others fall to pieces. */
 
 static void checkDamage(cEmDoor* em);
@@ -144,8 +144,8 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
         EmMgr.destroy(em);
         return NULL;
     }
-    em->field_0x11d = type;
-    switch (em->field_0x11d) {
+    em->type = type;
+    switch (em->type) {
     default:
         wk->height = 2300.0f;
         wk->width = 650.0f;
@@ -153,10 +153,10 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
     case 6:
         wk->height = 4400.0f;
         wk->width = 650.0f;
-        em->field_0x11d = 1;
+        em->type = 1;
         break;
     }
-    em->field_0x314 = (s32)door_mirror;
+    em->parts_tbl = (s32)door_mirror;
     EtcSetAddAmb(em, (ETC_AMB_KIND)2);
     wk->eff = 0xFF;
     em->atari_info.init(-wk->width, wk->height * 0.5f, 0.0f, wk->width + 50.0f, 150.0f, 150.0f, wk->height * 0.5f + 50.0f);
@@ -658,7 +658,7 @@ static void checkDamageIron(cEmDoor* em)
     case 0x2C:
     case 0x2D:
     default:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             if (ABSF(Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI)) < PI / 2) {
                 breakLock(em, 1);
@@ -878,7 +878,7 @@ static void checkDamageBoard(cEmDoor* em)
     case 0x2C:
     case 0x2D:
     default:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             if (ABSF(Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI)) < PI / 2) {
                 breakLock(em, 1);
@@ -1092,7 +1092,7 @@ static void checkDamageFence(cEmDoor* em)
     case 0x2C:
     case 0x2D:
     default:
-        switch (em->field_0x11d) {
+        switch (em->type) {
         default:
             if (ABSF(Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI)) < PI / 2) {
                 breakLock(em, 1);
@@ -1149,8 +1149,8 @@ static void breakLock(cEmDoor* em, u32 at_once)
             PSMTXMultVecSR(wk->lock->mat, &v, &v);
             wk->lock->setFall(&v, 4);
             wk->lock->setFallSe(6, 60, 0);
-            list->field_0x04 &= ~0x80000000;
-            em->field_0x4ac &= ~0x80000000;
+            list->em_flag &= ~0x80000000;
+            em->em_flag &= ~0x80000000;
             em->setStatus((EM_STATUS)1);
             wk->lock = NULL;
             yarare->field_0x2c &= ~1;
@@ -1169,8 +1169,8 @@ static void breakLock(cEmDoor* em, u32 at_once)
         SndCall(6, 0x52, &em->pos, 0, 0, em);
         EmDmBloodSet2(em, 0xCD, 0, 0, 0, 0);
         EstSet(wk->lock, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock, NULL);
-        list->field_0x04 &= ~0x80000000;
-        em->field_0x4ac &= ~0x80000000;
+        list->em_flag &= ~0x80000000;
+        em->em_flag &= ~0x80000000;
         em->setStatus((EM_STATUS)1);
         wk->lock = NULL;
         yarare->field_0x2c &= ~1;
@@ -1214,8 +1214,8 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
             PSMTXMultVecSR(wk->lock_back->mat, &v, &v);
             wk->lock_back->setFall(&v, 4);
             wk->lock_back->setFallSe(6, 60, 0);
-            list->field_0x04 &= ~0x40000000;
-            em->field_0x4ac &= ~0x40000000;
+            list->em_flag &= ~0x40000000;
+            em->em_flag &= ~0x40000000;
             em->setStatus((EM_STATUS)1);
             u16* flg = GetEtcFlgPtr(wk->etc, pG->room_no);
             if (flg) {
@@ -1238,8 +1238,8 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
         SndCall(6, 0x52, &em->pos, 0, 0, em);
         EmDmBloodSet2(em, 0xCD, 0, 0, 0, 0);
         EstSet(wk->lock_back, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock_back, NULL);
-        list->field_0x04 &= ~0x40000000;
-        em->field_0x4ac &= ~0x40000000;
+        list->em_flag &= ~0x40000000;
+        em->em_flag &= ~0x40000000;
         em->setStatus((EM_STATUS)1);
         wk->lock_back = NULL;
         yarare->field_0x2c &= ~1;
@@ -1327,7 +1327,7 @@ static void breakBoard(cEmDoor* em)
             parts->sca.y = 0.0f;
             parts->sca.z = 0.0f;
             yarare->field_0x2c &= ~1;
-            if (em->field_0x11d == 4) {
+            if (em->type == 4) {
                 if (wk->eff != 0xFF) {
                     Vec v;
                     Vec ang;
@@ -1360,8 +1360,8 @@ static void breakBoard(cEmDoor* em)
             u32 bit = 0x8000;
             for (u32 i = 3; i < 11; i++) {
                 if (yarare == &wk->yarare[i]) {
-                    em->field_0x4ac |= bit;
-                    list->field_0x04 |= bit;
+                    em->em_flag |= bit;
+                    list->em_flag |= bit;
                     break;
                 }
                 bit >>= 1;
@@ -1391,7 +1391,7 @@ static void blowOff(cEmDoor* em, Vec* pos)
     if (em->hp <= 0) {
         return;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 2:
     case 3:
         em->setOpen(pos, 0, 0, 0);
@@ -1417,7 +1417,7 @@ static int isBroken(cEmDoor* em)
     u32 bit = 0x8000;
     u32 num = 0;
     for (u32 i = 3; i < 11; i++) {
-        if (em->field_0x4ac & bit) {
+        if (em->em_flag & bit) {
             num++;
         }
         bit >>= 1;
@@ -1432,7 +1432,7 @@ void cEmDoor::move()
 {
     EM_DOOR_WORK* p = &wk;
 
-    switch (field_0x11d) {
+    switch (type) {
     case 4:
         checkDamageBoard(this);
         break;
@@ -1489,13 +1489,13 @@ static void r1_stand(cEmDoor* em)
         SndStop(wk->se_id, 0);
         break;
     case 1:
-        if (em->field_0x4ac & 0xFFC0) {
+        if (em->em_flag & 0xFFC0) {
             calcMatrix(em);
         }
         break;
     }
     if (!autoClose(em)) {
-        if (!(em->field_0x4ac & 0xFFC0)) {
+        if (!(em->em_flag & 0xFFC0)) {
             em->be_flag |= 0x4000;
         }
     }
@@ -1510,7 +1510,7 @@ static void r1_open(cEmDoor* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->field_0x4ac |= 0x20000000;
+        em->em_flag |= 0x20000000;
         wk->hit_timer = 1;
         wk->timer = 20;
         wk->field_0x4f4 = 150;
@@ -1589,7 +1589,7 @@ static void r1_open(cEmDoor* em)
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         } else {
             em->ang.y = ang;
-            em->field_0x4ac |= 0x10000000;
+            em->em_flag |= 0x10000000;
             em->setRno(1, 0, 0, 0);
             wk->se_cancel = 0;
         }
@@ -1605,7 +1605,7 @@ static void r1_openMotion(cEmDoor* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->field_0x4ac |= 0x20000000;
+        em->em_flag |= 0x20000000;
         breakAll(em);
         em->hp = 1000;
         switch (em->r_no[3]) {
@@ -1628,7 +1628,7 @@ static void r1_openMotion(cEmDoor* em)
     case 1:
         if (em->motion.field_0xd4 > 14.7f && em->motion.field_0xd4 < 15.3f) {
             if (wk->se_cancel == 0) {
-                switch (em->field_0x11d) {
+                switch (em->type) {
                 case 0:
                 case 3:
                 case 6:
@@ -1647,8 +1647,8 @@ static void r1_openMotion(cEmDoor* em)
             wk->se_cancel = 0;
         }
         if (MotionMove(em, NULL)) {
-            em->field_0x4ac |= 0x20000000;
-            em->field_0x4ac |= 0x10000000;
+            em->em_flag |= 0x20000000;
+            em->em_flag |= 0x10000000;
             em->setRno(1, 0, 0, 0);
         }
         break;
@@ -1666,7 +1666,7 @@ static void r1_down(cEmDoor* em)
 
     switch (em->r_no[2]) {
     case 0: {
-        em->field_0x4ac |= 0x20000000;
+        em->em_flag |= 0x20000000;
         wk->hit_timer = 1;
         wk->timer = 20;
         wk->field_0x4f4 = 150;
@@ -1689,7 +1689,7 @@ static void r1_down(cEmDoor* em)
         if (GetWaterHeight(em->pos, &height) && em->pos.y < height) {
             water = 1;
         }
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 2:
         case 3:
             if (water) {
@@ -1762,7 +1762,7 @@ static void r1_down(cEmDoor* em)
         if (GetWaterHeight(em->pos, &height) && em->pos.y < height) {
             water = 1;
         }
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 2:
         case 3:
             if (water) {
@@ -1797,7 +1797,7 @@ static void r1_down(cEmDoor* em)
             }
             em->ang.x += turn;
         } else {
-            em->field_0x4ac |= 0x10000000;
+            em->em_flag |= 0x10000000;
             em->r_no[2]++;
         }
         break;
@@ -1821,8 +1821,8 @@ static void r1_downed(cEmDoor* em)
             em->ang.x = PI / 2;
         }
         em->pos.y += 40.0f;
-        em->field_0x4ac |= 0x20000000;
-        em->field_0x4ac |= 0x10000000;
+        em->em_flag |= 0x20000000;
+        em->em_flag |= 0x10000000;
         em->r_no[2]++;
         break;
     }
@@ -1835,8 +1835,8 @@ static void r1_close(cEmDoor* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->field_0x4ac &= ~0x20000000;
-        em->field_0x4ac &= ~0x10000000;
+        em->em_flag &= ~0x20000000;
+        em->em_flag &= ~0x10000000;
         wk->timer = 20;
         em->r_no[2]++;
     case 1:
@@ -1863,8 +1863,8 @@ static void r1_broken(cEmDoor* em)
         em->hp = 0;
         em->clearStatus((EM_STATUS)5);
         offSat(em);
-        em->field_0x4ac |= 0x20000000;
-        em->field_0x4ac |= 0x10000000;
+        em->em_flag |= 0x20000000;
+        em->em_flag |= 0x10000000;
         u16* flg = GetEtcFlgPtr(wk->etc, pG->room_no);
         if (flg) {
             *flg |= 1;
@@ -1921,8 +1921,8 @@ static void r1_openLock(cEmDoor* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->field_0x4ac |= 0x20000000;
-        em->field_0x4ac |= 0x10000000;
+        em->em_flag |= 0x20000000;
+        em->em_flag |= 0x10000000;
         wk->timer = 20;
         if (em->r_no[3]) {
             wk->dir = 1;
@@ -1948,8 +1948,8 @@ static void r1_closeLock(cEmDoor* em)
 
     switch (em->r_no[2]) {
     case 0:
-        em->field_0x4ac &= ~0x20000000;
-        em->field_0x4ac &= ~0x10000000;
+        em->em_flag &= ~0x20000000;
+        em->em_flag &= ~0x10000000;
         wk->timer = 20;
         em->r_no[2]++;
     case 1:
@@ -2019,7 +2019,7 @@ static void setSat(cEmDoor* em)
         wk->sat->flag |= 4;
         wk->sat->setCoord(em->pos, em->ang);
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 1:
     case 4:
     case 5:
@@ -2036,7 +2036,7 @@ static void setSat(cEmDoor* em)
         break;
     }
     if (wk->eat[0] == NULL) {
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 4:
             v[0].x = -wk->width * 2.0f;
             v[0].y = 0.0f;
@@ -2088,9 +2088,9 @@ static void setSat(cEmDoor* em)
         wk->eat[0]->flag |= 4;
         wk->eat[0]->setCoord(em->pos, em->ang);
     }
-    if (!(em->field_0x4ac & 0x7500)) {
+    if (!(em->em_flag & 0x7500)) {
         if (wk->eat[1] == NULL) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 4:
                 v[0].x = -wk->width * 2.0f;
                 v[0].y = 1880.0f;
@@ -2143,9 +2143,9 @@ static void setSat(cEmDoor* em)
             wk->eat[1]->setCoord(em->pos, em->ang);
         }
     }
-    if (!(em->field_0x4ac & 0x8AC0)) {
+    if (!(em->em_flag & 0x8AC0)) {
         if (wk->eat[2] == NULL) {
-            switch (em->field_0x11d) {
+            switch (em->type) {
             case 4:
                 v[0].x = -wk->width * 2.0f + 320.0f;
                 v[0].y = 1300.0f;
@@ -2198,7 +2198,7 @@ static void setSat(cEmDoor* em)
         }
     }
     if (wk->eat[3] == NULL) {
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 4:
             v[0].x = -wk->width * 2.0f;
             v[0].y = 1300.0f;
@@ -2235,7 +2235,7 @@ static void setSat(cEmDoor* em)
         wk->eat[3]->setCoord(em->pos, em->ang);
     }
     if (wk->eat[4] == NULL) {
-        switch (em->field_0x11d) {
+        switch (em->type) {
         case 4:
             v[0].x = -320.0f;
             v[0].y = 1300.0f;
@@ -2340,7 +2340,7 @@ static int autoClose(cEmDoor* em)
     EM_DOOR_WORK* wk = &em->wk;
     Vec v;
 
-    if (em->field_0x4ac & 0x20000000) {
+    if (em->em_flag & 0x20000000) {
         PSMTXMultVec(wk->inv_mat, &pPL->pos, &v);
         if (isInWay(wk, &v)) {
             return 0;
@@ -2379,7 +2379,7 @@ static int autoClose(cEmDoor* em)
             }
         }
         if (em->ckObj()) {
-            em->field_0x4ac &= ~0x20000000;
+            em->em_flag &= ~0x20000000;
             em->r_no[0] = 1;
             em->r_no[1] = 3;
             em->r_no[3] = 0;
@@ -2396,14 +2396,14 @@ static void initYarare(cEmDoor* em)
     EM_DOOR_WORK* wk = &em->wk;
     u16 flag;
 
-    if (em->field_0x11d == 2 || em->field_0x11d == 7) {
+    if (em->type == 2 || em->type == 7) {
         return;
     }
     flag = 0x41;
-    if (em->field_0x11d == 0) {
+    if (em->type == 0) {
         flag = 0x21;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     default:
         YarareInitCube(em, -wk->width, 0.0f, 0.0f, wk->width, wk->height, 55.0f, 0, flag);
         YarareAddCube(em, &wk->yarare[0], -wk->width, wk->height - 300.0f, 0.0f, wk->width, 300.0f, 55.0f, 0, flag);
@@ -2440,7 +2440,7 @@ void cEmDoor::setLock(u32 model, u32 tpl, u32 front, u32 strong)
         if (flg && *flg & 4) {
             return;
         }
-        field_0x4ac |= 0x80000000;
+        em_flag |= 0x80000000;
         setTarget(0, -1160.0f, 1050.0f, 150.0f);
         clearStatus((EM_STATUS)1);
         v.x = -1160.0f;
@@ -2467,7 +2467,7 @@ void cEmDoor::setLock(u32 model, u32 tpl, u32 front, u32 strong)
         if (flg && *flg & 2) {
             return;
         }
-        field_0x4ac |= 0x40000000;
+        em_flag |= 0x40000000;
         setTarget(0, -1160.0f, 1050.0f, -150.0f);
         clearStatus((EM_STATUS)1);
         v.x = -1160.0f;
@@ -2574,15 +2574,15 @@ void cEmDoor::setYarare()
     cParts* parts;
     u16 flag;
 
-    if (field_0x11d == 0 || field_0x11d == 4) {
+    if (type == 0 || type == 4) {
         flag = 0x21;
     } else {
         flag = 0x41;
     }
-    if (field_0x11d != 4) {
+    if (type != 4) {
         u32 bit = 0x8000;
         yarare.field_0x24 = 500.0f;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[3], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 2, flag);
         } else {
             parts = getPartsPtr(1);
@@ -2591,7 +2591,7 @@ void cEmDoor::setYarare()
             parts->sca.z = 0.0f;
         }
         bit >>= 1;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[4], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 3, flag);
         } else {
             parts = getPartsPtr(2);
@@ -2600,7 +2600,7 @@ void cEmDoor::setYarare()
             parts->sca.z = 0.0f;
         }
         bit >>= 1;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[5], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 4, flag);
         } else {
             parts = getPartsPtr(3);
@@ -2609,7 +2609,7 @@ void cEmDoor::setYarare()
             parts->sca.z = 0.0f;
         }
         bit >>= 1;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[6], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 5, flag);
         } else {
             parts = getPartsPtr(4);
@@ -2618,7 +2618,7 @@ void cEmDoor::setYarare()
             parts->sca.z = 0.0f;
         }
         bit >>= 1;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[7], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 6, flag);
         } else {
             parts = getPartsPtr(5);
@@ -2627,7 +2627,7 @@ void cEmDoor::setYarare()
             parts->sca.z = 0.0f;
         }
         bit >>= 1;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[8], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 7, flag);
         } else {
             parts = getPartsPtr(6);
@@ -2636,7 +2636,7 @@ void cEmDoor::setYarare()
             parts->sca.z = 0.0f;
         }
         bit >>= 1;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[9], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 8, flag);
         } else {
             parts = getPartsPtr(7);
@@ -2645,7 +2645,7 @@ void cEmDoor::setYarare()
             parts->sca.z = 0.0f;
         }
         bit >>= 1;
-        if (!(field_0x4ac & bit)) {
+        if (!(em_flag & bit)) {
             YarareAddCube(this, &p->yarare[10], 0.0f, -300.0f, 0.0f, 300.0f, 600.0f, 65.0f, 9, flag);
         } else {
             parts = getPartsPtr(8);
@@ -2665,7 +2665,7 @@ void cEmDoor::setYarare()
             parts->sca.x = 0.0f;
             parts->sca.y = 0.0f;
             parts->sca.z = 0.0f;
-            field_0x4ac |= 0xFFC0;
+            em_flag |= 0xFFC0;
         }
     }
 }
@@ -2681,7 +2681,7 @@ u32 cEmDoor::ckOpen()
     if (wk.flag & 1) {
         return 3;
     }
-    if (field_0x4ac & 0x20000000) {
+    if (em_flag & 0x20000000) {
         return 1;
     }
     if (p->lock_hp > 0) {
@@ -2743,7 +2743,7 @@ void cEmDoor::setOpen(tagVec* from, u32 kick, u32 no_se, u32 down)
         return;
     }
     wk.open_pos = *(Vec*)from;
-    switch (field_0x11d) {
+    switch (type) {
     case 2:
     case 3:
         if (kick) {
@@ -2768,12 +2768,12 @@ void cEmDoor::setOpen(tagVec* from, u32 kick, u32 no_se, u32 down)
         }
         break;
     }
-    field_0x4ac |= 0x20000000;
+    em_flag |= 0x20000000;
     breakAll(this);
     if (no_se) {
         return;
     }
-    switch (field_0x11d) {
+    switch (type) {
     case 0:
     case 6:
     default:
@@ -2833,7 +2833,7 @@ void cEmDoor::setOpen2(u32 back)
             setRno(1, 2, 0, 0);
         }
     }
-    field_0x4ac |= 0x20000000;
+    em_flag |= 0x20000000;
     breakAll(this);
 }
 
@@ -2918,7 +2918,7 @@ void cEmDoor::setShock(u32 kind, tagVec* from, u32 no_se)
         }
     }
     if (!no_se) {
-        switch (field_0x11d) {
+        switch (type) {
         case 0:
         case 6:
         default:
@@ -2962,7 +2962,7 @@ void cEmDoor::setBreak(tagVec* from)
         return;
     }
     breakAll(this);
-    switch (field_0x11d) {
+    switch (type) {
     case 2:
     case 3:
         setOpen(from, 0, 0, 0);
@@ -2980,7 +2980,7 @@ static void setActBtn(cEmDoor* em)
     EM_DOOR_WORK* wk = &em->wk;
     Vec v;
 
-    if (em->field_0x4ac & 0x20000000) {
+    if (em->em_flag & 0x20000000) {
         return;
     }
     if (em->hp <= 0) {
@@ -3060,7 +3060,7 @@ static void pushButton(cEmDoor* em)
     if (wk->pair && wk->pair->ckOpen() >= 2) {
         kick = 1;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 2:
         kick = 1;
         break;
@@ -3087,7 +3087,7 @@ static void pushButtonPair(cEmDoor* em)
     if (wk->pair && wk->pair->ckOpen() >= 2) {
         kick = 1;
     }
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 2:
         kick = 1;
         break;
@@ -3107,11 +3107,11 @@ static void pushButtonPair(cEmDoor* em)
 /* The player kicks at it, or kicks it open. */
 static void plKick(cPlayer* pl)
 {
-    EM_DOOR_WORK* wk = &((cEmDoor*)pPL->field_0x490)->wk;
-    cEmDoor* em = (cEmDoor*)pl->field_0x490;
+    EM_DOOR_WORK* wk = &((cEmDoor*)pPL->catch_em)->wk;
+    cEmDoor* em = (cEmDoor*)pl->catch_em;
     u8 hokan;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     if (pl->r_no[2] == 0 || pl->r_no[2] == 4) {
         if (em->ckKick(&pPL->pos) && (wk->pair == NULL || wk->pair->ckKick(&pPL->pos))) {
             if (pl->r_no[2] == 0) {
@@ -3139,7 +3139,7 @@ static void plKick(cPlayer* pl)
         if (pl->motion.field_0xd4 > 13.7f && pl->motion.field_0xd4 < 14.3f) {
             em->setShock(1, &pl->pos, 0);
             if (pl->r_no[3]) {
-                if (wk->pair && !(wk->pair->field_0x4ac & 0x10000000)) {
+                if (wk->pair && !(wk->pair->em_flag & 0x10000000)) {
                     wk->pair->setShock(1, &pl->pos, 1);
                 }
             }
@@ -3150,7 +3150,7 @@ static void plKick(cPlayer* pl)
         if (pl->motion.field_0xd4 > 16.7f && pl->motion.field_0xd4 < 17.3f) {
             em->setShock(2, &pl->pos, 0);
             if (pl->r_no[3]) {
-                if (wk->pair && !(wk->pair->field_0x4ac & 0x10000000)) {
+                if (wk->pair && !(wk->pair->em_flag & 0x10000000)) {
                     wk->pair->setShock(2, &pl->pos, 1);
                 }
             }
@@ -3171,7 +3171,7 @@ static void plKick(cPlayer* pl)
             PSMTXMultVec(pl->mat, &v, &v);
             em->setOpen(&v, 1, 0, 0);
             if (pl->r_no[3]) {
-                if (wk->pair && !(wk->pair->field_0x4ac & 0x10000000)) {
+                if (wk->pair && !(wk->pair->em_flag & 0x10000000)) {
                     wk->pair->setOpen(&v, 1, 0, 0);
                     wk->pair->setSeCancel();
                 }
@@ -3185,32 +3185,32 @@ static void plKick(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* The player opens it by hand. */
 static void plOpen(cPlayer* pl)
 {
-    EM_DOOR_WORK* wk = &((cEmDoor*)pPL->field_0x490)->wk;
-    cEmDoor* em = (cEmDoor*)pl->field_0x490;
+    EM_DOOR_WORK* wk = &((cEmDoor*)pPL->catch_em)->wk;
+    cEmDoor* em = (cEmDoor*)pl->catch_em;
     Vec v;
 
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         if (ABSF(Muku2(pl->ang.y, em->ang.y, PI)) > PI / 2) {
             v.x = -638.54f;
             v.y = 0.0f;
             v.z = 440.4f;
-            PSMTXMultVec(pl->field_0x490->mat, &v, &v);
+            PSMTXMultVec(pl->catch_em->mat, &v, &v);
             PSVECSubtract(&v, &pPL->pos, &pl->field_0x500);
             pl->field_0x500.y = 0.0f;
-            pl->field_0x4f0 = pl->field_0x490->ang.y + PI;
+            pl->field_0x4f0 = pl->catch_em->ang.y + PI;
             pl->field_0x4f0 = LIMIT_ANGLE(pl->field_0x4f0);
             MotionSetCore(pl, &pl->motion, (void*)PlData(30), NULL, 5, 1, 0);
             em->setOpen2(0);
             if (pl->r_no[3]) {
-                if (wk->pair && !(wk->pair->field_0x4ac & 0x10000000)) {
+                if (wk->pair && !(wk->pair->em_flag & 0x10000000)) {
                     wk->pair->setOpen2(1);
                     wk->pair->setSeCancel();
                 }
@@ -3219,14 +3219,14 @@ static void plOpen(cPlayer* pl)
             v.x = -638.54f;
             v.y = 0.0f;
             v.z = -440.4f;
-            PSMTXMultVec(pl->field_0x490->mat, &v, &v);
+            PSMTXMultVec(pl->catch_em->mat, &v, &v);
             PSVECSubtract(&v, &pPL->pos, &pl->field_0x500);
             pl->field_0x500.y = 0.0f;
-            pl->field_0x4f0 = pl->field_0x490->ang.y;
+            pl->field_0x4f0 = pl->catch_em->ang.y;
             MotionSetCore(pl, &pl->motion, (void*)PlData(30), NULL, 5, 1, 0);
             em->setOpen2(1);
             if (pl->r_no[3]) {
-                if (wk->pair && !(wk->pair->field_0x4ac & 0x10000000)) {
+                if (wk->pair && !(wk->pair->em_flag & 0x10000000)) {
                     wk->pair->setOpen2(0);
                     wk->pair->setSeCancel();
                 }
@@ -3254,7 +3254,7 @@ static void plOpen(cPlayer* pl)
             pl->field_0x4d0--;
             if (Key.trg & 0x400) {
                 u8 both = pl->r_no[3];
-                SetPlDamage(pl->field_0x490, plKick);
+                SetPlDamage(pl->catch_em, plKick);
                 pl->r_no[3] = both;
                 pl->r_no[2] = 4;
                 em->r_no[0] = 1;
@@ -3271,7 +3271,7 @@ static void plOpen(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }
 
 /* Is the point of the rack, in the matrix of the door, in front of it? */
@@ -3317,7 +3317,7 @@ int cEmDoor::ckObj()
 void cEmDoor::setOpenLock(u8 back)
 {
     setRno(1, 6, 0, back);
-    field_0x4ac |= 0x20000000;
+    em_flag |= 0x20000000;
     wk.flag |= 1;
 }
 
@@ -3325,7 +3325,7 @@ void cEmDoor::setOpenLock(u8 back)
 void cEmDoor::setCloseLock()
 {
     setRno(1, 7, 0, 0);
-    field_0x4ac &= ~0x20000000;
+    em_flag &= ~0x20000000;
     wk.flag |= 1;
 }
 
@@ -3434,7 +3434,7 @@ void SubOpenDoorSet(cEmDoor* em)
 static void subKick()
 {
     cSubChar* sub = (cSubChar*)pSUB;
-    cEmDoor* em = (cEmDoor*)sub->field_0x490;
+    cEmDoor* em = (cEmDoor*)sub->catch_em;
 
     if (sub->r_no[2] == 0 && em->ckKick(&sub->pos)) {
         sub->r_no[2] = 2;

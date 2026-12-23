@@ -28,7 +28,7 @@ void RouteCk()
         cEm* em = EmMgr.fastAt(i);
         if (em->isAlive()) {
             em->field_0x4c2 = 0;
-            if (em->field_0x4c7) {
+            if (em->route_ck) {
                 if (next == NULL) {
                     if (em > pEm10Rck) {
                         next = em;
@@ -83,19 +83,19 @@ int RouteCkToEm(cEm* em, cEm* target, tagVec* pos, u32 flag)
             }
         }
     }
-    em->field_0x4c3 = em->field_0x4c5 = getNearPointEm(em, 0, atari);
-    em->field_0x4c4 = target->field_0x4c5 = getNearPointEm(target, 0, atari);
-    if (em->field_0x4c3 == -1 || em->field_0x4c4 == -1) {
+    em->route_point = em->route_near = getNearPointEm(em, 0, atari);
+    em->route_goal = target->route_near = getNearPointEm(target, 0, atari);
+    if (em->route_point == -1 || em->route_goal == -1) {
         *pos = target->pos;
         return 1;
     }
-    int next = ROUTE_NEXT(em->field_0x4c3, em->field_0x4c4);
+    int next = ROUTE_NEXT(em->route_point, em->route_goal);
     if (next == -1) {
         *pos = target->pos;
         return 1;
     }
     if (flag & 1) {
-        if (next == em->field_0x4c4) {
+        if (next == em->route_goal) {
             if (2000.0f > ABSF(from.y - to.y)) {
                 if (pG->route == NULL || hitCheck(&from, &to, atari, flag) == 0) {
                     *pos = target->pos;
@@ -105,13 +105,13 @@ int RouteCkToEm(cEm* em, cEm* target, tagVec* pos, u32 flag)
         }
     }
     ROUTE_POINT* p = ROUTE_POINTS();
-    f32 dx = em->pos.x - p[em->field_0x4c3].pos.x;
-    f32 dz = em->pos.z - p[em->field_0x4c3].pos.z;
+    f32 dx = em->pos.x - p[em->route_point].pos.x;
+    f32 dz = em->pos.z - p[em->route_point].pos.z;
     atari |= 0x80;
-    if (dx * dx + dz * dz < 62500.0f || (next != em->field_0x4c3 && hitCheck(&from, &p[next].pos, atari, flag) == 0)) {
-        em->field_0x4c3 = next;
+    if (dx * dx + dz * dz < 62500.0f || (next != em->route_point && hitCheck(&from, &p[next].pos, atari, flag) == 0)) {
+        em->route_point = next;
     }
-    *pos = ROUTE_POINTS()[em->field_0x4c3].pos;
+    *pos = ROUTE_POINTS()[em->route_point].pos;
     return 0;
 }
 
@@ -122,11 +122,11 @@ void RouteCkEscEm(cEm* em, cEm* target, tagVec* pos)
 
     PSVECSubtract(&em->pos, &target->pos, (Vec*)pos);
     PSVECAdd((Vec*)pos, &em->pos, (Vec*)pos);
-    em->field_0x4c5 = getNearPointEm(em, 0, atari);
-    if (em->field_0x4c5 == -1) {
+    em->route_near = getNearPointEm(em, 0, atari);
+    if (em->route_near == -1) {
         return;
     }
-    ROUTE_POINT* p = &ROUTE_POINTS()[em->field_0x4c5];
+    ROUTE_POINT* p = &ROUTE_POINTS()[em->route_near];
     *pos = p->pos;
     if (p->link_num == 0) {
         return;
@@ -186,9 +186,9 @@ int RouteCkToPos(cEm* em, tagVec* target, tagVec* pos, u32 flag, float* height)
             }
         }
     }
-    em->field_0x4c3 = em->field_0x4c5 = getNearPointEm(em, 0, atari);
-    em->field_0x4c4 = getNearPoint(&to, 0, atari);
-    if (em->field_0x4c3 == -1 || em->field_0x4c4 == -1) {
+    em->route_point = em->route_near = getNearPointEm(em, 0, atari);
+    em->route_goal = getNearPoint(&to, 0, atari);
+    if (em->route_point == -1 || em->route_goal == -1) {
         *pos = *target;
         if (height) {
             *height = from.y - to.y;
@@ -197,7 +197,7 @@ int RouteCkToPos(cEm* em, tagVec* target, tagVec* pos, u32 flag, float* height)
         return 1;
     }
     s8* table = ROUTE_TABLE();
-    int next = table[pG->route->point_num * em->field_0x4c3 + em->field_0x4c4];
+    int next = table[pG->route->point_num * em->route_point + em->route_goal];
     if (next == -1) {
         *pos = *target;
         if (height) {
@@ -207,7 +207,7 @@ int RouteCkToPos(cEm* em, tagVec* target, tagVec* pos, u32 flag, float* height)
         return 1;
     }
     if (flag & 1) {
-        if (next == em->field_0x4c4) {
+        if (next == em->route_goal) {
             if (2000.0f > ABSF(from.y - to.y)) {
                 if (pG->route == NULL || hitCheck(&from, &to, atari, flag) == 0) {
                     *pos = *target;
@@ -221,28 +221,28 @@ int RouteCkToPos(cEm* em, tagVec* target, tagVec* pos, u32 flag, float* height)
         }
     }
     ROUTE_POINT* p = ROUTE_POINTS();
-    f32 dx = em->pos.x - p[em->field_0x4c3].pos.x;
-    f32 dz = em->pos.z - p[em->field_0x4c3].pos.z;
+    f32 dx = em->pos.x - p[em->route_point].pos.x;
+    f32 dz = em->pos.z - p[em->route_point].pos.z;
     atari |= 0x80;
-    if (dx * dx + dz * dz < 62500.0f || (next != em->field_0x4c3 && hitCheck(&from, &p[next].pos, atari, flag) == 0)) {
-        em->field_0x4c3 = next;
+    if (dx * dx + dz * dz < 62500.0f || (next != em->route_point && hitCheck(&from, &p[next].pos, atari, flag) == 0)) {
+        em->route_point = next;
     }
-    *pos = ROUTE_POINTS()[em->field_0x4c3].pos;
+    *pos = ROUTE_POINTS()[em->route_point].pos;
     if (height) {
         f32 max = from.y - to.y;
         max = ABSF(max);
-        next = em->field_0x4c3;
-        next = table[pG->route->point_num * next + em->field_0x4c4];
+        next = em->route_point;
+        next = table[pG->route->point_num * next + em->route_goal];
         while (next != -1) {
             f32 d = from.y - ROUTE_POINTS()[next].pos.y;
             d = ABSF(d);
             if (max < d) {
                 max = d;
             }
-            if (next == em->field_0x4c4) {
+            if (next == em->route_goal) {
                 break;
             }
-            next = table[pG->route->point_num * next + em->field_0x4c4];
+            next = table[pG->route->point_num * next + em->route_goal];
         }
         *height = max;
     }
@@ -436,7 +436,7 @@ static int hitCheck(tagVec* from, tagVec* to, u32 atari, u32 flag)
 static int getNearPointEm(cEm* em, int no_hit, u32 atari)
 {
     if (em->field_0x4c2 & 1) {
-        return em->field_0x4c5;
+        return em->route_near;
     }
     em->field_0x4c2 |= 1;
     return getNearPoint(&em->pos, no_hit, atari);

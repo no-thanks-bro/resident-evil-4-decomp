@@ -128,9 +128,9 @@ static void Pillar_Break(cObjPillar* obj)
         if (wk->timer) {
             wk->timer--;
         } else {
-            obj->field_0x188 -= 0.1f;
-            if (obj->field_0x188 < 0.0f) {
-                obj->field_0x188 = 0.0f;
+            obj->alpha -= 0.1f;
+            if (obj->alpha < 0.0f) {
+                obj->alpha = 0.0f;
                 obj->be_flag &= ~2;
             }
         }
@@ -213,12 +213,12 @@ static void Pillar_Throw(cObjPillar* obj)
             }
         }
         if (wk->timer == 0) {
-            obj->field_0x188 -= 0.1f;
-            if (obj->field_0x188 < 0.0f) {
+            obj->alpha -= 0.1f;
+            if (obj->alpha < 0.0f) {
                 EffectEspDelete(1, 0x40, obj, NULL);
                 EffectEspgenDelete(1, 0x40, obj);
                 EffectEfmDelete(1, 0x40, obj);
-                obj->field_0x188 = 0.0f;
+                obj->alpha = 0.0f;
                 ObjMgr.destroy(obj);
                 return;
             }
@@ -306,7 +306,7 @@ static void Pillar_Stop(cObjPillar* obj)
             EffectEspDelete(1, 0x40, obj, NULL);
             EffectEspgenDelete(1, 0x40, obj);
             EffectEfmDelete(1, 0x40, obj);
-            obj->field_0x188 = 0.0f;
+            obj->alpha = 0.0f;
             ObjMgr.destroy(obj);
             return;
         }
@@ -350,12 +350,12 @@ static void Pillar_Fall(cObjPillar* obj)
     case 3:
         MotionMove(obj, NULL);
         if (wk->timer == 0) {
-            obj->field_0x188 -= 0.1f;
-            if (obj->field_0x188 < 0.0f) {
+            obj->alpha -= 0.1f;
+            if (obj->alpha < 0.0f) {
                 EffectEspDelete(1, 0x40, obj, NULL);
                 EffectEspgenDelete(1, 0x40, obj);
                 EffectEfmDelete(1, 0x40, obj);
-                obj->field_0x188 = 0.0f;
+                obj->alpha = 0.0f;
                 ObjMgr.destroy(obj);
                 return;
             }
@@ -476,7 +476,7 @@ static void Pillar_BreakAct(cObjPillar* obj)
 
 static void Pillar_PlAvoid(cPlayer* pl)
 {
-    PILLAR_WORK* wk = &((cObjPillar*)pl->field_0x490)->wk;
+    PILLAR_WORK* wk = &((cObjPillar*)pl->catch_em)->wk;
 
     pl->dmg_info.time = 2;
     switch (pl->r_no[2]) {
@@ -560,7 +560,7 @@ static void Pillar_ThrowAct(cObjPillar* obj)
 
 static void Pillar_PlStop(cPlayer* pl)
 {
-    PILLAR_WORK* wk = &((cObjPillar*)pl->field_0x490)->wk;
+    PILLAR_WORK* wk = &((cObjPillar*)pl->catch_em)->wk;
 
     pl->dmg_info.time = 2;
     switch (pl->r_no[2]) {

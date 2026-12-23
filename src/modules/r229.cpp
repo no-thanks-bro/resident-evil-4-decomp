@@ -58,7 +58,7 @@ void R229Init()
     }
     setTexBlend();
     PlRegistRoomEff(pl_eff_room);
-    pPL->field_0x157 = 5;
+    pPL->ot_kind = 5;
     SCF_ON(SCENARIO_FLAG_46);
 }
 

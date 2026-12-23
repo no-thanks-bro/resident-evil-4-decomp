@@ -83,7 +83,7 @@ struct EM_ROCK_WORK {
 /* A rock: it is thrown, falls down, or rolls after the player. */
 class cEmRock : public cEm {
 public:
-    /* field_0x11d */
+    /* type */
     enum Type {
         TYPE_THROW,
         TYPE_ROLL,

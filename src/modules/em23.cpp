@@ -241,10 +241,10 @@ static void Em23_R0_Init(cEm23* em)
     em->atari_info.init(0.0f, -100.0f, 0.0f, 350.0f, 150.0f, 150.0f, 200.0f, 1, 0x2000, 10);
     em->setStatus(EM_STATUS_1);
     em->setStatus(EM_STATUS_B);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x1B, ESP_DATALOAD_FLG_0);
-    em->field_0x314 = (s32)Em23_parts_tbl;
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x1B, ESP_DATALOAD_FLG_0);
+    em->parts_tbl = (s32)Em23_parts_tbl;
     YarareInit(em, 0.0f, -100.0f, 0.0f, 250.0f, 200.0f, 1, 1);
-    if (em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 8)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 8)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
@@ -272,7 +272,7 @@ static void Em23_R0_Init(cEm23* em)
     }
     wk->ctrl11 = GetCtrlCtrl11();
     wk->ctrl12 = GetCtrlCtrl12();
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->r_no[0] = 1;
@@ -1069,11 +1069,11 @@ static void Em23WingSet(cEm23* em, u32 type)
             wk->wing = NULL;
         }
         if (type) {
-            model = DataAdr(em->field_0x480, 7);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 7);
+            tex = DataAdr(em->motion_data, 8);
         } else {
-            model = DataAdr(em->field_0x480, 6);
-            tex = DataAdr(em->field_0x480, 8);
+            model = DataAdr(em->motion_data, 6);
+            tex = DataAdr(em->motion_data, 8);
         }
         wk->wing = ModInfoMgr.create(model, tex);
         if (wk->wing) {

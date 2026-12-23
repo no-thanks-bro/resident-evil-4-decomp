@@ -228,16 +228,16 @@ static void Em28_R0_Init(cEm28* em)
 {
     EM28_WORK* wk = &em->wk;
 
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
         break;
     case 1:
-        if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 6)) == 0) {
+        if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 6)) == 0) {
             em->r_no[0] = 0xFF;
             return;
         }
@@ -246,13 +246,13 @@ static void Em28_R0_Init(cEm28* em)
     em->be_flag &= ~0x10;
     em->setStatus(EM_STATUS_3);
     em->setStatus(EM_STATUS_1);
-    em->field_0x314 = (s32)Em28_parts_tbl;
+    em->parts_tbl = (s32)Em28_parts_tbl;
     em->light_info.init2(0, 3, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 500.0f, 0.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
     em->atari_info.init(0.0f, 0.0f, 0.0f, 300.0f, 200.0f, 200.0f, 500.0f, 3, 0x2000, 10);
     em->setStatus(EM_STATUS_B);
     YarareInit(em, 0.0f, 0.0f, -130.0f, 200.0f, 100.0f, 3, 5);
-    EspDataLoad(DataAdr(em->field_0x480, 11), 0x20, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 11), 0x20, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->run_timer = 0;
     wk->ctrl11 = GetCtrlCtrl11();
@@ -263,13 +263,13 @@ static void Em28_R0_Init(cEm28* em)
     em->r_no[1] = 0;
     em->r_no[2] = 0;
     em->r_no[3] = 0;
-    if (em->field_0x4ac & 0x40000000) {
+    if (em->em_flag & 0x40000000) {
         em->r_no[0] = 1;
         em->r_no[1] = 3;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
     }
-    if (em->field_0x4ac & 0x20000000) {
+    if (em->em_flag & 0x20000000) {
         em->r_no[0] = 1;
         em->r_no[1] = 3;
         em->r_no[2] = 0;
@@ -298,7 +298,7 @@ static void Em28_R1_00(cEm28* em)
         if (MotionMove(em, NULL) && (Rnd() & 1)) {
             if (Rnd() & 3) {
                 em->r_no[2]++;
-            } else if (!(em->field_0x4ac & 0x80000000) && !(Rnd() & 3) && !(wk->flag & 0x20)) {
+            } else if (!(em->em_flag & 0x80000000) && !(Rnd() & 3) && !(wk->flag & 0x20)) {
                 em->r_no[2] = 6;
             } else {
                 em->r_no[2] = 4;
@@ -347,7 +347,7 @@ static void Em28_R1_00(cEm28* em)
             pos = em->pos;
             if (Rnd() & 7) {
                 if (Rnd() % 3) {
-                    egg = SetWeapon(DataAdr(em->field_0x480, 7), DataAdr(em->field_0x480, 8), &pos, &em->ang, 1);
+                    egg = SetWeapon(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 8), &pos, &em->ang, 1);
                     if (egg) {
                         int at = SceAtCreateItemAt(pos, 8, 0, -1, -1, NULL, -1);
 
@@ -355,7 +355,7 @@ static void Em28_R1_00(cEm28* em)
                         egg->setAtNo(at);
                     }
                 } else {
-                    egg = SetWeapon(DataAdr(em->field_0x480, 7), DataAdr(em->field_0x480, 9), &pos, &em->ang, 1);
+                    egg = SetWeapon(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 9), &pos, &em->ang, 1);
                     if (egg) {
                         int at = SceAtCreateItemAt(pos, 9, 0, -1, -1, NULL, -1);
 
@@ -364,7 +364,7 @@ static void Em28_R1_00(cEm28* em)
                     }
                 }
             } else {
-                egg = SetWeapon(DataAdr(em->field_0x480, 7), DataAdr(em->field_0x480, 10), &pos, &em->ang, 1);
+                egg = SetWeapon(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 10), &pos, &em->ang, 1);
                 if (egg) {
                     int at = SceAtCreateItemAt(pos, 10, 0, -1, -1, NULL, -1);
 
@@ -528,13 +528,13 @@ static void Em28_R1_03(cEm28* em)
         SndCall(8, 2, &em->pos, em->id, 0, em);
         em->r_no[2]++;
     case 1:
-        if ((em->field_0x4ac & 0x40000000) || (em->field_0x4ac & 0x20000000)) {
+        if ((em->em_flag & 0x40000000) || (em->em_flag & 0x20000000)) {
             if (MotionMove(em, NULL)) {
                 em->atari_info.off();
-                if (em->field_0x4ac & 0x40000000) {
+                if (em->em_flag & 0x40000000) {
                     SndCall(6, 0xB, &em->pos, em->id, 0, em);
                 }
-                if (em->field_0x4ac & 0x20000000) {
+                if (em->em_flag & 0x20000000) {
                     SndCall(6, 0, &em->pos, em->id, 0, em);
                 }
                 em->r_no[2]++;
@@ -557,7 +557,7 @@ static void Em28_R1_03(cEm28* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 19), EmMotion(em, 29), 3, 4, 0);
-        if ((em->field_0x4ac & 0x40000000) || (em->field_0x4ac & 0x20000000)) {
+        if ((em->em_flag & 0x40000000) || (em->em_flag & 0x20000000)) {
             wk->speed.x = 0.0f;
             wk->speed.y = 100.0f;
             wk->speed.z = 150.0f;
@@ -575,7 +575,7 @@ static void Em28_R1_03(cEm28* em)
         em->r_no[2]++;
     case 3:
         wk->flag |= 0x10;
-        if (!(em->field_0x4ac & 0x40000000) && !(em->field_0x4ac & 0x20000000)) {
+        if (!(em->em_flag & 0x40000000) && !(em->em_flag & 0x20000000)) {
             em->ang.y += Muku2(em->ang.y, wk->way_ang, RAD(11.25f));
             em->ang.y = LIMIT_ANGLE(em->ang.y);
         }
@@ -605,11 +605,11 @@ static void Em28_R1_03(cEm28* em)
         em->r_no[2]++;
     case 5:
         if (MotionMove(em, NULL)) {
-            if ((em->field_0x4ac & 0x40000000) || (em->field_0x4ac & 0x20000000)) {
+            if ((em->em_flag & 0x40000000) || (em->em_flag & 0x20000000)) {
                 em->atari_info.on();
             }
-            em->field_0x4ac &= ~0x40000000;
-            em->field_0x4ac &= ~0x20000000;
+            em->em_flag &= ~0x40000000;
+            em->em_flag &= ~0x20000000;
             em->r_no[0] = 1;
             em->r_no[1] = 2;
             em->r_no[2] = 0;
@@ -775,10 +775,10 @@ static bool Em28EscapeCk(cEm28* em)
     if (wk->run_timer) {
         return false;
     }
-    if (em->field_0x4ac & 0x40000000) {
+    if (em->em_flag & 0x40000000) {
         return false;
     }
-    if (em->field_0x4ac & 0x20000000) {
+    if (em->em_flag & 0x20000000) {
         return false;
     }
     escape = false;

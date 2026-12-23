@@ -346,7 +346,7 @@ void R320Init()
                 pWork->em[0].setEm(0x53, -1, true, true, true);
                 cEm10* em = (cEm10*)pWork->em[0].getPtr();
                 if (em) {
-                    em->field_0x4ac |= 0x1;
+                    em->em_flag |= 0x1;
                     em->setGatling(pWork->gatling[0], DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37),
                                    DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 39));
                     pWork->gatling[0]->setBreakMode(0);
@@ -371,7 +371,7 @@ void R320Init()
                 pWork->em[18].setEm(0x4A, -1, true, true, true);
                 cEm10* em = (cEm10*)pWork->em[18].getPtr();
                 if (em) {
-                    em->field_0x4ac |= 0x1;
+                    em->em_flag |= 0x1;
                     em->setGatling(pWork->gatling[1], DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37),
                                    DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 39));
                     pWork->gatling[1]->setBreakMode(0);
@@ -1024,7 +1024,7 @@ static void gatlingTask1()
     setEm(0, 0x53);
     cEm10* em = (cEm10*)pWork->em[0].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x1;
+        em->em_flag |= 0x1;
         em->setGatling(pWork->gatling[0], DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38),
                        DataAdr(pG->room_data, 39));
         pWork->gatling[0]->setBreakMode(0);
@@ -1162,7 +1162,7 @@ static void gatlingTask2()
     setEm(18, 0x4A);
     cEm10* em = (cEm10*)pWork->em[18].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x1;
+        em->em_flag |= 0x1;
         em->setGatling(pWork->gatling[1], DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38),
                        DataAdr(pG->room_data, 39));
         pWork->gatling[1]->setBreakMode(0);
@@ -1298,7 +1298,7 @@ static void gatlingTask3()
     setEm(37, 0x30);
     em = (cEm10*)pWork->em[37].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x1;
+        em->em_flag |= 0x1;
         if (pWork->gatling[2]) {
             em->setGatling(pWork->gatling[2], DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37),
                            DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 39));
@@ -1308,7 +1308,7 @@ static void gatlingTask3()
     setEm(27, 0x2F);
     em = (cEm10*)pWork->em[27].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x1;
+        em->em_flag |= 0x1;
         if (pWork->gatling[3]) {
             em->setGatling(pWork->gatling[3], DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37),
                            DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 39));
@@ -1318,7 +1318,7 @@ static void gatlingTask3()
     setEm(32, 0x2E);
     em = (cEm10*)pWork->em[32].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x1;
+        em->em_flag |= 0x1;
         if (pWork->gatling[4]) {
             em->setGatling(pWork->gatling[4], DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37),
                            DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 39));

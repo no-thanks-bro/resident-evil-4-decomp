@@ -423,7 +423,7 @@ void R209Main()
                     SceAtSetEnable(0x1A, false);
                     SceAtSetEnable(0x1C, false);
                     SceAtSetEnable(0x1D, false);
-                    pWork->leader.em.getPtr()->field_0x4ca = 0;
+                    pWork->leader.em.getPtr()->character = 0;
                 }
             }
         }
@@ -496,7 +496,7 @@ static void leaderEventTask()
     getRoomEtcDoor(1, &door, 1);
     pWork->leader.em.setFindPL();
     while (!open) {
-        if (door->field_0x4ac & 0x10000000) {
+        if (door->em_flag & 0x10000000) {
             open = true;
         }
         SceSleep(1);
@@ -578,10 +578,10 @@ static void door0Task(int at)
     if (pWork->leader.em.getPtr()->hp <= 0) {
         SceExit();
     }
-    if (pWork->door[0]->field_0x4ac & 0x20000000) {
+    if (pWork->door[0]->em_flag & 0x20000000) {
         SceExit();
     }
-    if (pWork->door[0]->field_0x4ac & 0x10000000) {
+    if (pWork->door[0]->em_flag & 0x10000000) {
         SceExit();
     }
     SceAtSetEnable(0x19, false);
@@ -592,7 +592,7 @@ static void door0Task(int at)
                 if (!SceAtCheckHitModel(5, pWork->leader.em.getPtr())) {
                     setPosAng(&pWork->leader.em, leader_pos[0], 2.32f);
                 }
-                while (!(pWork->door[0]->field_0x4ac & 0x10000000)) {
+                while (!(pWork->door[0]->em_flag & 0x10000000)) {
                     SceSleep(1);
                 }
                 leaderGoto(4, 1);
@@ -603,7 +603,7 @@ static void door0Task(int at)
                 pWork->em[0].em.setEm(0x79, 3, false, false, false);
             }
         }
-        while (pWork->door[0]->field_0x4ac & 0x10000000) {
+        while (pWork->door[0]->em_flag & 0x10000000) {
             SceSleep(1);
         }
         if (pWork->pl_in == 0) {
@@ -626,7 +626,7 @@ static void door0Task(int at)
                 SceAtSetEnable(0x1C, false);
                 SceAtSetEnable(0x1D, false);
                 pWork->leader.em.setGoto(&pWork->leader.em.getPtr()->pos, 1);
-                pWork->leader.em.getPtr()->field_0x4ca = 0;
+                pWork->leader.em.getPtr()->character = 0;
                 SceExit();
             }
         } else if (pWork->leader_in == 1) {
@@ -643,7 +643,7 @@ static void door0Task(int at)
         } else {
             leaderGoto(1, 1);
         }
-        while (pWork->door[0]->field_0x4ac & 0x10000000) {
+        while (pWork->door[0]->em_flag & 0x10000000) {
             SceSleep(1);
         }
         if (pWork->pl_in == 0) {
@@ -666,10 +666,10 @@ static void door1Task(int at)
     if (pWork->leader.em.getPtr()->hp <= 0) {
         SceExit();
     }
-    if (pWork->door[1]->field_0x4ac & 0x20000000) {
+    if (pWork->door[1]->em_flag & 0x20000000) {
         SceExit();
     }
-    if (pWork->door[1]->field_0x4ac & 0x10000000) {
+    if (pWork->door[1]->em_flag & 0x10000000) {
         SceExit();
     }
     SceAtSetEnable(0x1C, false);
@@ -680,7 +680,7 @@ static void door1Task(int at)
             if (!SceAtCheckHitModel(7, pWork->leader.em.getPtr())) {
                 setPosAng(&pWork->leader.em, leader_pos[1], 2.32f);
             }
-            while (!(pWork->door[1]->field_0x4ac & 0x10000000)) {
+            while (!(pWork->door[1]->em_flag & 0x10000000)) {
                 SceSleep(1);
             }
             if (pWork->task[0]) {
@@ -690,7 +690,7 @@ static void door1Task(int at)
         } else {
             int leader_side = SceAtCheckHitModel(4, pWork->leader.em.getPtr()) ? 1 : 2;
 
-            while (!(pWork->door[1]->field_0x4ac & 0x10000000)) {
+            while (!(pWork->door[1]->em_flag & 0x10000000)) {
                 SceSleep(1);
             }
             if (leader_side == 1) {
@@ -699,7 +699,7 @@ static void door1Task(int at)
                 pWork->task[0] = SceExec(20, (void*)leaderWayTask, NULL, 0, (SCE_PRIORITY)2, NULL);
             }
         }
-        while (pWork->door[1]->field_0x4ac & 0x10000000) {
+        while (pWork->door[1]->em_flag & 0x10000000) {
             SceSleep(1);
         }
         if (pWork->pl_in == 0) {
@@ -725,7 +725,7 @@ static void door1Task(int at)
                 SceAtSetEnable(0x1C, false);
                 SceAtSetEnable(0x1D, false);
                 pWork->leader.em.setGoto(&pWork->leader.em.getPtr()->pos, 1);
-                pWork->leader.em.getPtr()->field_0x4ca = 0;
+                pWork->leader.em.getPtr()->character = 0;
                 SceExit();
             }
         } else if (pWork->leader_in == 1) {
@@ -748,7 +748,7 @@ static void door1Task(int at)
             }
             leaderGoto(0, 1);
         }
-        while (pWork->door[1]->field_0x4ac & 0x10000000) {
+        while (pWork->door[1]->em_flag & 0x10000000) {
             SceSleep(1);
         }
         if (pWork->pl_in == 0) {
@@ -974,10 +974,10 @@ static void leaderDeadEnd()
 static void hallTask()
 {
     SearchEmModule(0x1A);
-    while (!(pWork->hall_door->field_0x4ac & 0x20000000)) {
+    while (!(pWork->hall_door->em_flag & 0x20000000)) {
         SceSleep(1);
     }
-    while (!(pWork->hall_door->field_0x4ac & 0x10000000)) {
+    while (!(pWork->hall_door->em_flag & 0x10000000)) {
         pPL->dmg_info.time = 2;
         SceSleep(1);
     }
@@ -1370,7 +1370,7 @@ static void bridge2End()
         for (;;) {
             if (SceAtHitCheck(0x25)) {
                 getRoomEtcDoor(0x21, &door, 1);
-                if (door && door->hp > 0 && !(door->field_0x4ac & 0x10000000)) {
+                if (door && door->hp > 0 && !(door->em_flag & 0x10000000)) {
                     SceSleep(1);
                 }
                 pWork->em[21].em.setFlag(1);

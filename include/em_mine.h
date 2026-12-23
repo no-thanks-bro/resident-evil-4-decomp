@@ -37,7 +37,7 @@ struct EM_MINE_WORK {
 /* What the mine thrower shoots; it sticks where it hits and explodes after a time. */
 class cEmMine : public cEm {
 public:
-    /* field_0x11d */
+    /* type */
     enum Type {
         TYPE_NORMAL,
         TYPE_HOMING,

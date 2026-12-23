@@ -130,7 +130,7 @@ static void Em09_R0_Init(cEm09* em)
     YarareAdd(em, &em->wk.field_0x90, 0.0f, -100.0f, 0.0f, 100.0f, 100.0f, 16, 1);
     YarareAdd(em, &em->wk.field_0xd0, 0.0f, -100.0f, 0.0f, 200.0f, 300.0f, 24, 1);
     YarareAdd(em, &em->wk.field_0x110, 0.0f, -100.0f, 0.0f, 200.0f, 300.0f, 28, 1);
-    em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5));
+    em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5));
     em->wk.flag = 0;
     em->r_no[0] = 1;
     em->r_no[1] = 0;
@@ -207,9 +207,9 @@ static void Em09_R1_02(cEm09* em)
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
-        em->field_0x188 -= 0.1f;
-        if (em->field_0x188 < 0.0f) {
-            em->field_0x188 = 0.0f;
+        em->alpha -= 0.1f;
+        if (em->alpha < 0.0f) {
+            em->alpha = 0.0f;
             em->be_flag &= ~2;
             em->r_no[2]++;
         }

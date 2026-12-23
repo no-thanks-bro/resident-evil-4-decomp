@@ -74,7 +74,7 @@ WINDOW_DATA WindowData[] = {
 
 static inline int isBreakModel(cEmWindow* em)
 {
-    return strcmp(WindowData[em->field_0x11d].break_model, "");
+    return strcmp(WindowData[em->type].break_model, "");
 }
 
 cEmWindow* SetWindow(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc, u32 no)
@@ -100,9 +100,9 @@ int GetWindowSize(tagVec* size, cEmWindow* em)
     if (em->id != 0x56) {
         return 0;
     }
-        size->x = WindowData[em->field_0x11d].size.x;
-        size->y = WindowData[em->field_0x11d].size.y;
-        size->z = WindowData[em->field_0x11d].size.z;
+        size->x = WindowData[em->type].size.x;
+        size->y = WindowData[em->type].size.y;
+        size->z = WindowData[em->type].size.z;
     return 1;
 }
 
@@ -136,7 +136,7 @@ int ChkWindow(cModel* model, tagVec* from, tagVec* to, FIELD_ID id, u16* status,
                 return 0;
             }
         }
-        if (model->id == 0 && !(em->ChkStatus() & 1) && em->field_0x11d == 1) {
+        if (model->id == 0 && !(em->ChkStatus() & 1) && em->type == 1) {
             return 0;
         }
         if (model->id != 3 && model->id < 0x10 && !LadderNearCk(&em->pos)) {
@@ -200,12 +200,12 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     TransMatrix(local_mat, this->pos);
     ScaleMatrix(local_mat, sca);
     PSMTXCopy(local_mat, mat);
-    field_0x11d = type;
-    if (WindowData[field_0x11d].through == 0) {
+    this->type = type;
+    if (WindowData[this->type].through == 0) {
         SetEnableFence(false, ENABLE_FENCE_ALL);
     }
-    EtcSetAddAmb(this, (ETC_AMB_KIND)WindowData[field_0x11d].amb);
-    switch (field_0x11d) {
+    EtcSetAddAmb(this, (ETC_AMB_KIND)WindowData[this->type].amb);
+    switch (this->type) {
     case 13:
     case 14:
         model_info->field_0x34 = 2;
@@ -213,33 +213,33 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     }
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 0x10);
     frame = 0.0f;
-    if (WindowData[field_0x11d].frame == 1) {
+    if (WindowData[this->type].frame == 1) {
         frame = 200.0f;
     }
-    size.x = (WindowData[field_0x11d].size.x + frame * 2.0f) * 0.5f;
-    size.y = WindowData[field_0x11d].size.y + frame * 2.0f;
-    size.z = WindowData[field_0x11d].size.z * 0.5f;
+    size.x = (WindowData[this->type].size.x + frame * 2.0f) * 0.5f;
+    size.y = WindowData[this->type].size.y + frame * 2.0f;
+    size.z = WindowData[this->type].size.z * 0.5f;
     ofs.x = 0.0f;
     ofs.z = 0.0f;
-    if (WindowData[field_0x11d].center == 1) {
-        ofs.y = -(WindowData[field_0x11d].size.y * 0.5f) - frame;
+    if (WindowData[this->type].center == 1) {
+        ofs.y = -(WindowData[this->type].size.y * 0.5f) - frame;
     } else {
         ofs.y = -frame;
     }
-    if (WindowData[field_0x11d].thin == 1) {
+    if (WindowData[this->type].thin == 1) {
         kind = 0;
-        if (WindowData[field_0x11d].through == 1) {
+        if (WindowData[this->type].through == 1) {
             setSat(size.x, size.y, size.z, &ofs, 0x40, 0, kind);
         }
         setEat(size.x, size.y, size.z, &ofs, 0x400000, 0, kind);
     } else {
         kind = 1;
-        if (WindowData[field_0x11d].through == 1) {
+        if (WindowData[this->type].through == 1) {
             setSat(size.x, size.y, size.z, &ofs, 0x40, 0, kind);
         }
         setEat(size.x * 0.7f, size.y, size.z * 0.7f, &ofs, 0, 0, kind);
     }
-    size.z = (WindowData[field_0x11d].size.z + 50.0f) * 0.5f;
+    size.z = (WindowData[this->type].size.z + 50.0f) * 0.5f;
     setYarare(0, size.x, size.y, size.z, &ofs, 0x21, kind);
     max_hp = hp = 1000;
     be_flag &= ~0x1000000;
@@ -249,9 +249,9 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     atari_info.off();
     be_flag &= ~0x10;
     setTarget(0, 0.0f, 0.0f, 0.0f);
-    field_0x157 = WindowData[field_0x11d].field_0x50;
+    ot_kind = WindowData[this->type].field_0x50;
     setNoSuspend(1);
-    if (WindowData[field_0x11d].through == 1) {
+    if (WindowData[this->type].through == 1) {
         CalFloor();
         point[0].x = 500.0f;
         point[0].y = -2000.0f;
@@ -297,13 +297,13 @@ void cEmWindow::move()
         p->ang.z = ang.z;
         r_no[0] = 1;
         if (!(ChkStatus() & 1)) {
-            if (WindowData[field_0x11d].eff == 1) {
+            if (WindowData[type].eff == 1) {
                 if (pG->room_no != 0x311) {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, eff, 8, 0x801, 0x31, this, NULL);
                 } else {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, eff, 8, 0xA01, 0x31, this, NULL);
                 }
-            } else if (field_0x11d == 0) {
+            } else if (type == 0) {
                 if (pG->room_no != 0x11F) {
                     EstSet(NULL, 0xFFFFFFFF, &pos, &ang, eff, 9, 0x801, 0x31, this, NULL);
                 }
@@ -377,13 +377,13 @@ void cEmWindow::DmCk()
     }
     switch (GetWepSizeGroup(dmg_info.kind)) {
     case 0:
-        if (WindowData[field_0x11d].hard == 0) {
+        if (WindowData[this->type].hard == 0) {
             hp = 0;
         }
-        if (WindowData[field_0x11d].hard == 1) {
+        if (WindowData[this->type].hard == 1) {
             hp -= 500;
         }
-        if (WindowData[field_0x11d].hard == 2) {
+        if (WindowData[this->type].hard == 2) {
             hp -= 250;
         }
         type = 0;
@@ -406,7 +406,7 @@ void cEmWindow::DmCk()
         SetBreakAll(&dmg_info.pos, type, EspBreakType_0);
         return;
     }
-    if (field_0x11d == 1) {
+    if (this->type == 1) {
         if (eff != 0xFF) {
             EmDmBloodSet2(this, eff, 5, 0, 0, 0);
         }
@@ -655,7 +655,7 @@ int cEmWindow::SetShake()
 {
     EM_OBJ_WORK* p = &wk;
 
-    if (field_0x11d == 1) {
+    if (type == 1) {
         SndCall(6, 0x38, &pos, 0, 0, this);
     } else {
         SndCall(6, 0x3A, &pos, 0, 0, this);
@@ -716,7 +716,7 @@ int cEmWindow::SetBreakAll(tagVec* from, int type, EspBreakType esp_type)
     if (ChkEtcFlag(ETF_NO_BREAK)) {
         return 1;
     }
-    switch (field_0x11d) {
+    switch (this->type) {
     case 8:
         SndCall(6, 0x38, &pos, 0, 0, this);
         break;
@@ -737,13 +737,13 @@ int cEmWindow::SetBreakModel()
     EM_OBJ_WORK* p = &wk;
 
     if (isBreakModel(this)) {
-        u32 model = GetEtcAddr(p->no, WindowData[field_0x11d].break_model);
-        u32 tpl = GetEtcAddr(p->no, WindowData[field_0x11d].break_tpl);
+        u32 model = GetEtcAddr(p->no, WindowData[type].break_model);
+        u32 tpl = GetEtcAddr(p->no, WindowData[type].break_tpl);
         SetChangeModel(model, tpl);
     } else {
         be_flag &= ~2;
     }
-    if (WindowData[field_0x11d].break_eff == 1) {
+    if (WindowData[type].break_eff == 1) {
         EstSet(NULL, 0xFFFFFFFF, &pos, &ang, p->eff, 9, 1, 0, NULL, NULL);
     }
     SetAtariOff();

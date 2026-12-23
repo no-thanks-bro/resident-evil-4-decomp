@@ -90,7 +90,7 @@ cObj* SetObj16(u32 model, u32 tpl, cEm* em, cEm* parent, u32 parts_no, u32 type,
     }
     obj->atari_info.off();
     obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
-    obj->field_0x11d = type;
+    obj->type = type;
     if (pos) {
         obj->pos = *pos;
     } else {
@@ -147,7 +147,7 @@ cObj* SetObj16(u32 model, u32 tpl, cEm* em, cEm* parent, u32 parts_no, u32 type,
     Obj16_MatCalc(obj);
     wk->field_0x28 = 0;
     obj->setRno(1, 0, 0, 0);
-    if (obj->field_0x11d == 3 || obj->field_0x11d == 13) {
+    if (obj->type == 3 || obj->type == 13) {
         obj->motion.state |= 0x80000;
     }
     if (em->be_flag & 0x800) {
@@ -178,7 +178,7 @@ void cObj16::move()
     if (wk->atk_wait) {
         wk->atk_wait--;
     }
-    switch (obj->field_0x11d) {
+    switch (obj->type) {
     case 8:
     case 9:
     case 10:
@@ -195,7 +195,7 @@ void cObj16::move()
     if (wk->em) {
         int live;
 
-        switch (obj->field_0x11d) {
+        switch (obj->type) {
         case 6:
         case 8:
         case 9:
@@ -211,7 +211,7 @@ void cObj16::move()
             break;
         }
         live = wk->lost_wait != 0;
-        switch (obj->field_0x11d) {
+        switch (obj->type) {
         case 6:
         case 8:
         case 9:
@@ -229,7 +229,7 @@ void cObj16::move()
         if (live) {
             if (isEffJpn() && wk->flag & 2) {
                 obj->sca.x *= 0.9f;
-                if (obj->field_0x11d == 2) {
+                if (obj->type == 2) {
                     if (obj->sca.x < Obj16_jpn_scale2) {
                         obj->sca.x = Obj16_jpn_scale2;
                     }
@@ -247,9 +247,9 @@ void cObj16::move()
         } else {
             obj->sca.x *= 0.9f;
             obj->sca.y = obj->sca.z = obj->sca.x;
-            obj->field_0x188 *= 0.85f;
-            if (obj->field_0x188 <= 0.01f) {
-                obj->field_0x188 = 0.0f;
+            obj->alpha *= 0.85f;
+            if (obj->alpha <= 0.01f) {
+                obj->alpha = 0.0f;
                 EFF_DELETE(wk->eff_id);
                 EFF_DELETE(wk->eff_id2);
                 ObjMgr.destroy(obj);
@@ -261,7 +261,7 @@ void cObj16::move()
         wk->field_0x76--;
     }
     if (wk->parent) {
-        if (obj->field_0x11d == 1) {
+        if (obj->type == 1) {
             if (((cObj16*)wk->parent)->wk.open) {
                 wk->scale.x = 0.5f;
                 wk->scale.y = 0.5f;
@@ -276,7 +276,7 @@ void cObj16::move()
     wk->atk_enable = 0;
     Obj16_move_tbl[obj->r_no[1]](obj);
     if (wk->em) {
-        switch (obj->field_0x11d) {
+        switch (obj->type) {
         case 2:
         case 3:
             if (wk->em->hp > 0) {
@@ -293,7 +293,7 @@ void cObj16::move()
         }
     }
     if (wk->em) {
-        switch (obj->field_0x11d) {
+        switch (obj->type) {
         case 2:
         case 3:
             if (wk->die_eff_wait && --wk->die_eff_wait == 0) {
@@ -318,7 +318,7 @@ void cObj16::move()
             break;
         }
     }
-    switch (obj->field_0x11d) {
+    switch (obj->type) {
     case 1:
         if (wk->eff_wait && --wk->eff_wait == 0) {
             wk->eff_wait = (Rnd() & 3) + 15;
@@ -385,10 +385,10 @@ void cObj16::move()
     }
     if (STA_CK(STATUS_FLAG_25)) {
         obj->light_info.flag = 4;
-        obj->field_0x156 = 0;
+        obj->model_type = 0;
     } else {
         obj->light_info.flag = 2;
-        obj->field_0x156 = 1;
+        obj->model_type = 1;
     }
 }
 
@@ -422,14 +422,14 @@ static void Obj16_Normal(cObj16* obj)
         obj->r_no[2]++;
     case 1:
         if (MotionMove(obj, NULL)) {
-            if (obj->field_0x11d == 4) {
+            if (obj->type == 4) {
                 break;
             }
-            if (obj->field_0x11d == 3 || obj->field_0x11d == 13) {
+            if (obj->type == 3 || obj->type == 13) {
                 obj->r_no[2] = 0;
                 break;
             }
-            if (obj->field_0x11d == 2 || obj->field_0x11d == 11 || obj->field_0x11d == 14) {
+            if (obj->type == 2 || obj->type == 11 || obj->type == 14) {
                 cParts* parts = obj->getPartsPtr(0);
                 f32 dist = SquareDistance(&parts->world, &pPL->pos);
 
@@ -451,7 +451,7 @@ static void Obj16_Normal(cObj16* obj)
                 }
             }
         }
-        if (obj->field_0x11d == 2 && wk->open) {
+        if (obj->type == 2 && wk->open) {
             atk = 1;
             if (wk->timer) {
                 wk->timer--;
@@ -460,7 +460,7 @@ static void Obj16_Normal(cObj16* obj)
                 EM_SE(0x10);
             }
         }
-        if (obj->field_0x11d == 11 && wk->open) {
+        if (obj->type == 11 && wk->open) {
             atk = 1;
             if (wk->timer) {
                 wk->timer--;
@@ -472,11 +472,11 @@ static void Obj16_Normal(cObj16* obj)
         break;
     case 2:
         MotionSetCore(obj, &obj->motion, wk->motion[10], NULL, 3, 0, 0);
-        if (obj->field_0x11d == 2) {
+        if (obj->type == 2) {
             OBJ16_EST(0x10, 0x53, 0, 0);
             EFF_DELETE(wk->eff_id2);
         }
-        if (obj->field_0x11d == 11) {
+        if (obj->type == 11) {
             OBJ16_EST(0x31, 0x19, 0, 0);
             EFF_DELETE(wk->eff_id2);
         }
@@ -493,12 +493,12 @@ static void Obj16_Normal(cObj16* obj)
         break;
     case 4:
         MotionSetCore(obj, &obj->motion, wk->motion[9], NULL, 3, 0, 0);
-        if (obj->field_0x11d == 2) {
+        if (obj->type == 2) {
             OBJ16_EST(0x10, 0xA, 0, 0);
             OBJ16_EST(0x10, 0x51, 0, wk->eff_id2);
             wk->eff_wait = 3;
         }
-        if (obj->field_0x11d == 11) {
+        if (obj->type == 11) {
             OBJ16_EST(0x31, 0xC, 0, 0);
             OBJ16_EST(0x31, 0x17, 0, wk->eff_id2);
             wk->eff_wait = 3;
@@ -539,12 +539,12 @@ static void Obj16_Atk(cObj16* obj)
     switch (obj->r_no[2]) {
     case 0:
         MotionSetCore(obj, &obj->motion, wk->motion[9], NULL, 10, 0, 0);
-        if (obj->field_0x11d == 2) {
+        if (obj->type == 2) {
             OBJ16_EST(0x10, 0xA, 0, 0);
             OBJ16_EST(0x10, 0x51, 0, wk->eff_id2);
             wk->eff_wait = 3;
         }
-        if (obj->field_0x11d == 11) {
+        if (obj->type == 11) {
             OBJ16_EST(0x31, 0xC, 0, 0);
             OBJ16_EST(0x31, 0x17, 0, wk->eff_id2);
             wk->eff_wait = 3;
@@ -562,10 +562,10 @@ static void Obj16_Atk(cObj16* obj)
             wk->timer = 34;
             wk->timer2 = 8;
             obj->r_no[3] = 0;
-            if (obj->field_0x11d == 2) {
+            if (obj->type == 2) {
                 OBJ16_EST(0x10, 0x6C, 0, 0);
             }
-            if (obj->field_0x11d == 11) {
+            if (obj->type == 11) {
                 OBJ16_EST(0x31, 0x1C, 0, 0);
             }
         } else {
@@ -573,17 +573,17 @@ static void Obj16_Atk(cObj16* obj)
             wk->timer = 28;
             wk->timer2 = 6;
             obj->r_no[3] = 1;
-            if (obj->field_0x11d == 2) {
+            if (obj->type == 2) {
                 OBJ16_EST(0x10, 0x6F, 0, 0);
             }
-            if (obj->field_0x11d == 11) {
+            if (obj->type == 11) {
                 OBJ16_EST(0x31, 0x1F, 0, 0);
             }
         }
-        if (obj->field_0x11d == 2) {
+        if (obj->type == 2) {
             EM_SE(0x9);
         }
-        if (obj->field_0x11d == 11) {
+        if (obj->type == 11) {
             EM_SE(0x1E);
         }
         obj->r_no[2]++;
@@ -593,10 +593,10 @@ static void Obj16_Atk(cObj16* obj)
         } else {
             if (wk->timer) {
                 if (--wk->timer == 0) {
-                    if (obj->field_0x11d == 2) {
+                    if (obj->type == 2) {
                         EM_SE(0xA);
                     }
-                    if (obj->field_0x11d == 11) {
+                    if (obj->type == 11) {
                         EM_SE(0x1F);
                     }
                 }
@@ -605,10 +605,10 @@ static void Obj16_Atk(cObj16* obj)
                 atk = 1;
             }
             if (obj->motion.field_0xd4 > 44.7f && obj->motion.field_0xd4 < 45.3f) {
-                if (obj->field_0x11d == 2) {
+                if (obj->type == 2) {
                     EM_SE(0xF);
                 }
-                if (obj->field_0x11d == 11) {
+                if (obj->type == 11) {
                     EM_SE(0x20);
                 }
             }
@@ -638,11 +638,11 @@ static void Obj16_Critical(cObj16* obj)
     switch (obj->r_no[2]) {
     case 0:
         MotionSetCore(obj, &obj->motion, wk->motion[9], NULL, 3, 0, 0);
-        if (obj->field_0x11d == 3) {
+        if (obj->type == 3) {
             OBJ16_EST(0x10, 0x5F, 0, 0);
             EM_SE(0x9);
         }
-        if (obj->field_0x11d == 13) {
+        if (obj->type == 13) {
             OBJ16_EST(0x31, 0x1B, 0, 0);
             EM_SE(0x28);
         }
@@ -686,11 +686,11 @@ static void Obj16_Critical(cObj16* obj)
                 wk->timer = 14;
             }
         }
-        if (obj->field_0x11d == 3) {
+        if (obj->type == 3) {
             OBJ16_EST(0x10, 0x5D, 0, 0);
             EM_SE(0xA);
         }
-        if (obj->field_0x11d == 13) {
+        if (obj->type == 13) {
             OBJ16_EST(0x31, 0xB, 0, 0);
             EM_SE(0x29);
         }
@@ -707,18 +707,18 @@ static void Obj16_Critical(cObj16* obj)
                 }
             }
             if (obj->motion.field_0xd4 > 9.7f && obj->motion.field_0xd4 < 10.3f) {
-                if (obj->field_0x11d == 3) {
+                if (obj->type == 3) {
                     EM_SE(0xAB);
                 }
-                if (obj->field_0x11d == 13) {
+                if (obj->type == 13) {
                     EM_SE(0x2B);
                 }
             }
             if (obj->motion.field_0xd4 > 41.7f && obj->motion.field_0xd4 < 42.3f) {
-                if (obj->field_0x11d == 3) {
+                if (obj->type == 3) {
                     EM_SE(0xF);
                 }
-                if (obj->field_0x11d == 13) {
+                if (obj->type == 13) {
                     EM_SE(0x2A);
                 }
             }
@@ -728,10 +728,10 @@ static void Obj16_Critical(cObj16* obj)
     Obj16_MatCalc(obj);
     if (atk) {
         if (Obj16_AtkCk(obj, 3, 9)) {
-            if (obj->field_0x11d == 3) {
+            if (obj->type == 3) {
                 OBJ16_EST(0x10, 0x5E, 0, 0);
             }
-            if (obj->field_0x11d == 13) {
+            if (obj->type == 13) {
                 OBJ16_EST(0x31, 0xE, 0, 0);
             }
         }
@@ -749,17 +749,17 @@ static void Obj16_Damage(cObj16* obj)
         } else {
             MotionSetCore(obj, &obj->motion, wk->motion[7], NULL, 0, 0, 0);
         }
-        if (obj->field_0x11d == 3 || obj->field_0x11d == 13) {
+        if (obj->type == 3 || obj->type == 13) {
             wk->scale.x = 0.3f;
             wk->scale.y = 0.3f;
             wk->scale.z = 0.3f;
         }
         if (wk->em) {
-            if (obj->field_0x11d == 2 || obj->field_0x11d == 3) {
+            if (obj->type == 2 || obj->type == 3) {
                 EM_SE(0x88);
             }
         }
-        if (obj->field_0x11d == 3) {
+        if (obj->type == 3) {
             if (wk->parent) {
                 EstSet(wk->parent, -1, NULL, NULL, 0x10, 0x86, 0, 0, wk->parent, NULL);
             }
@@ -768,14 +768,14 @@ static void Obj16_Damage(cObj16* obj)
         wk->timer2 = 0;
         obj->r_no[2]++;
     case 1:
-        if (obj->field_0x11d == 3 || obj->field_0x11d == 13) {
+        if (obj->type == 3 || obj->type == 13) {
             if (wk->timer && --wk->timer == 0) {
                 wk->scale.x = 1.0f;
                 wk->scale.y = 1.0f;
                 wk->scale.z = 1.0f;
             }
         }
-        if (obj->field_0x11d == 4 && wk->em) {
+        if (obj->type == 4 && wk->em) {
             if (wk->timer2) {
                 wk->timer2--;
             } else {
@@ -784,10 +784,10 @@ static void Obj16_Damage(cObj16* obj)
             }
         }
         if (MotionMove(obj, NULL)) {
-            if (obj->field_0x11d == 4 && wk->em) {
+            if (obj->type == 4 && wk->em) {
                 SndStop(wk->voice, 0);
             }
-            if (wk->parent && wk->parent->hp > 0 && Rnd() % 10 >= 6 && obj->field_0x11d == 2) {
+            if (wk->parent && wk->parent->hp > 0 && Rnd() % 10 >= 6 && obj->type == 2) {
                 obj->setRno(1, 2, 0, 0);
             } else {
                 obj->setRno(1, 1, 0, 0);
@@ -895,17 +895,17 @@ void cObj16::setMotData(u32 mot0, u32 mot1, u32 mot2, u32 mot3, u32 mot4, u32 mo
     w->motion[8] = (void*)mot8;
     w->motion[9] = (void*)mot9;
     w->motion[10] = (void*)mot10;
-    if (field_0x11d == 3 || field_0x11d == 13) {
+    if (type == 3 || type == 13) {
         MotionSetCore(this, &motion, (void*)mot2, NULL, 0, 4, 0);
     } else {
         MotionSetCore(this, &motion, (void*)mot0, NULL, 0, 4, 0);
     }
     w->field_0x6c = 0;
-    if (field_0x11d == 3) {
+    if (type == 3) {
         EstSet(this, -1, NULL, NULL, 0x10, 0x5C, 0, w->eff_id, this, NULL);
         EstSet(this, -1, NULL, NULL, 0x10, 0x70, 0, w->eff_id2, this, NULL);
     }
-    if (field_0x11d == 13) {
+    if (type == 13) {
         EstSet(this, -1, NULL, NULL, 0x31, 0x1A, 0, w->eff_id, this, NULL);
         EstSet(this, -1, NULL, NULL, 0x31, 0xF, 0, w->eff_id2, this, NULL);
     }
@@ -993,23 +993,23 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
         switch (kind) {
         case 0:
         default:
-            if (obj->field_0x11d == 2) {
+            if (obj->type == 2) {
                 EmPlBloodSet2((cEm*)obj, &parts->world, 1, 0x10, 0x6D);
             }
             Ctrl12Set(wk->ctrl, (CTRL12_ID)9, 30);
-            if (obj->field_0x11d == 2 && wk->em) {
+            if (obj->type == 2 && wk->em) {
                 EM_SE(0x3E);
             }
-            if (obj->field_0x11d == 11 && wk->em) {
+            if (obj->type == 11 && wk->em) {
                 EM_SE(0x12);
             }
             VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
             QuakeExec(0, 0, 5, 22.0f, 2);
             if (wk->pl_motion && pG->pl_life > 0 && wk->parent) {
-                if (obj->field_0x11d == 2) {
+                if (obj->type == 2) {
                     EstSet(pPL, -1, NULL, NULL, 0x10, 0x74, 0, 0, pPL, NULL);
                 }
-                if (obj->field_0x11d == 11) {
+                if (obj->type == 11) {
                     EstSet(pPL, -1, NULL, NULL, 0x31, 9, 0, 0, pPL, NULL);
                 }
                 PlSetFace(1);
@@ -1022,49 +1022,49 @@ static int Obj16_AtkCk(cObj16* obj, u32 kind, int parts_no)
                     pPL->r_no[3] = 1;
                 }
             } else {
-                if (obj->field_0x11d == 2) {
+                if (obj->type == 2) {
                     OBJ16_EST(0x10, 0x73, 0, 0);
                 }
-                if (obj->field_0x11d == 11) {
+                if (obj->type == 11) {
                     OBJ16_EST(0x31, 8, 0, 0);
                 }
             }
             break;
         case 1:
-            if (obj->field_0x11d == 2) {
+            if (obj->type == 2) {
                 EmPlBloodSet2((cEm*)obj, &parts->world, 1, 0x10, 0x6E);
             }
             Ctrl12Set(wk->ctrl, (CTRL12_ID)9, 30);
-            if (obj->field_0x11d == 2 && wk->em) {
+            if (obj->type == 2 && wk->em) {
                 EM_SE(0x3E);
             }
-            if (obj->field_0x11d == 11 && wk->em) {
+            if (obj->type == 11 && wk->em) {
                 EM_SE(0x12);
             }
             VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
             QuakeExec(0, 0, 5, 22.0f, 2);
-            if (obj->field_0x11d == 2) {
+            if (obj->type == 2) {
                 OBJ16_EST(0x10, 0x73, 0, 0);
             }
             break;
         case 2:
             wk->atk_wait = 90;
-            if (obj->field_0x11d == 2) {
+            if (obj->type == 2) {
                 EmPlBloodSet2((cEm*)obj, &parts->world, 1, 0x10, 0x72);
             }
-            if (obj->field_0x11d == 11) {
+            if (obj->type == 11) {
                 EmPlBloodSet2((cEm*)obj, &parts->world, 1, 0x31, 7);
             }
             Ctrl12Set(wk->ctrl, (CTRL12_ID)9, 30);
-            if (obj->field_0x11d == 2 && wk->em) {
+            if (obj->type == 2 && wk->em) {
                 EM_SE(0x3E);
             }
-            if (obj->field_0x11d == 11 && wk->em) {
+            if (obj->type == 11 && wk->em) {
                 EM_SE(0x12);
             }
             VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
             QuakeExec(0, 0, 5, 22.0f, 2);
-            if (obj->field_0x11d == 2) {
+            if (obj->type == 2) {
                 OBJ16_EST(0x10, 0x73, 0, 0);
             }
             break;
@@ -1196,7 +1196,7 @@ static void Obj16_NeckMove(cObj16* obj)
     if (parent == NULL) {
         return;
     }
-    switch (obj->field_0x11d) {
+    switch (obj->type) {
     case 2:
     case 3:
     case 11:
@@ -1217,7 +1217,7 @@ static void Obj16_NeckMove(cObj16* obj)
         f32 ang = Muku(&parent->pos, &pos, parent->ang.y, PI / 2.0f);
         f32 half;
         wk->neck_ang = wk->neck_ang * 0.9f + ang * 0.1f;
-        switch (obj->field_0x11d) {
+        switch (obj->type) {
         case 2:
         case 14: {
             half = wk->neck_ang * 0.5f;
@@ -1280,7 +1280,7 @@ int cObj16::ckAtkHit()
 /* The player falls; r_no[3]: he was hit from behind */
 static void Obj16_PlDamage(cPlayer* pl)
 {
-    OBJ16_WORK* wk = &((cObj16*)pPL->field_0x490)->wk;
+    OBJ16_WORK* wk = &((cObj16*)pPL->catch_em)->wk;
 
     if (pl->r_no[3] == 0) {
         pl->dmg_info.set(0, 2);

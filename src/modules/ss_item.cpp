@@ -248,13 +248,13 @@ void SsItemInit::move(SUB_SCREEN* wk)
     }
     if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x80) {
         if (g_pPl) {
-            g_pPl->field_0x18c = 0.0f;
+            g_pPl->alpha2 = 0.0f;
         }
         if (g_pWp) {
-            g_pWp->field_0x18c = 0.0f;
+            g_pWp->alpha2 = 0.0f;
         }
         if (g_pBl) {
-            g_pBl->field_0x18c = 0.0f;
+            g_pBl->alpha2 = 0.0f;
         }
     }
 }

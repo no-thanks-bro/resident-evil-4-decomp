@@ -106,7 +106,7 @@ static void espgen02_MoveSub(cEspgen* gen)
     int is_speed = 0;
     int is_alpha = 0;
 
-    if (wk->model && (!wk->model->isAlive() || wk->model->field_0x114 != wk->model_no)) {
+    if (wk->model && (!wk->model->isAlive() || wk->model->serial_no != wk->model_no)) {
         PushEspgen(gen);
         return;
     }
@@ -306,7 +306,7 @@ int Espgen02_SetFreeWork(cEspgen* gen, cEspSeqTbl* tbl, cEspSeqHead* head, cMode
     wk->tbl = tbl;
     wk->model = model;
     if (model) {
-        wk->model_no = model->field_0x114;
+        wk->model_no = model->serial_no;
     } else {
         wk->model_no = 0;
     }

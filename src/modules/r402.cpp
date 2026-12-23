@@ -737,7 +737,7 @@ static void enemyTask()
             if (!RMF_CK(16)) {
                 cEmDoor* door;
                 getRoomEtcDoor(0x1B, &door, 1);
-                if (door->field_0x4ac & 0x10000000) {
+                if (door->em_flag & 0x10000000) {
                     RMF_ON(16);
                     setEnemy(0x53, 0xDC, 1);
                     setEnemy(0x54, 0xDD, 1);

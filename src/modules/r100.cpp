@@ -57,7 +57,7 @@ struct R100_WORK {
 #define ReadEmData(em, id)                                     \
     do {                                                       \
         cEm* p = (em);                                         \
-        p->field_0x480 = (u32*)EmReadSearch(id, NULL, 0);      \
+        p->motion_data = (u32*)EmReadSearch(id, NULL, 0);      \
     } while (0)
 
 static TEXBLEND_TBL tex_blend;
@@ -123,7 +123,7 @@ void R100Init()
         if (mod) {
             cEm em;
             cEm* p = &em;
-            em.field_0x480 = mod->data;
+            em.motion_data = mod->data;
             pWork->tree = SetObjSmd(DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 48), pos, ang, 0x10, true);
             pWork->tree->be_flag |= 0x1000;
             cObj* obj = SetObjSmd(DataAdr(pG->room_data, 49), (u32)EmMotion(p, 597), pos, ang, 0x10, true);
@@ -142,8 +142,8 @@ void R100Init()
 
         list.id = 0x12;
         list.type = 0;
-        list.field_0x03 = 0x13;
-        list.field_0x04 = 0x21000020;
+        list.set_no = 0x13;
+        list.em_flag = 0x21000020;
         list.pos_x = -7763;
         list.pos_y = 86;
         list.pos_z = -3650;
@@ -151,8 +151,8 @@ void R100Init()
         list.ang_y = 0x2000;
         list.ang_z = 0;
         list.hp = 500;
-        list.field_0x1a = 10;
-        list.field_0x0b = 0;
+        list.guard_r = 10;
+        list.character = 0;
         pWork->man = EmSetEvent(&list);
         cEm em;
         ReadEmData(&em, 0x12);
@@ -225,7 +225,7 @@ void R100Init()
         if (info) {
             obj->addModel(info);
         }
-        pWork->police0->field_0x157 = 4;
+        pWork->police0->ot_kind = 4;
         MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 41), NULL, 0, 5, 0);
         obj->setNoSuspend(0);
         pWork->police1 = obj = SetObjSmd(DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 35), pos, ang, 0x10, true);
@@ -236,7 +236,7 @@ void R100Init()
         if (info) {
             obj->addModel(info);
         }
-        pWork->police1->field_0x157 = 4;
+        pWork->police1->ot_kind = 4;
         MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 42), NULL, 0, 5, 0);
         obj->setNoSuspend(0);
     }
@@ -258,7 +258,7 @@ void R100Init()
             em->r_no[1] = 0x10;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-            em->field_0x4ac |= 1;
+            em->em_flag |= 1;
         }
     }
     SceExec(20, (void*)windowTask, NULL, 0, (SCE_PRIORITY)2, NULL);
@@ -501,13 +501,13 @@ static void windowTask()
         if (!Flg_ck(pG->field_0x1d0, 0)) {
             RSF_ON(pG->room_no, 4);
             if (pG->field_0x7ec5 >= 4 && pWork->em[0] != errEm) {
-                pWork->em[0]->field_0x4ac |= 0x80;
+                pWork->em[0]->em_flag |= 0x80;
             }
             if (pWork->em[1] != errEm) {
-                pWork->em[1]->field_0x4ac |= 0x80;
+                pWork->em[1]->em_flag |= 0x80;
             }
             if (pWork->em[2] != errEm) {
-                pWork->em[2]->field_0x4ac |= 0x80;
+                pWork->em[2]->em_flag |= 0x80;
             }
             break;
         }
@@ -631,7 +631,7 @@ static void houseTask()
         Vec pos;
         Vec ang;
 
-        em->field_0x4ac |= 1;
+        em->em_flag |= 1;
         pos.x = -79116.0f;
         pos.y = 860.0f;
         pos.z = -38890.0f;
@@ -680,13 +680,13 @@ static void manDeadTask(cEm* em)
     }
     pWork->em[1]->setNoSuspend(0);
     pWork->em[2]->setNoSuspend(0);
-    pWork->em[1]->field_0x4ac |= 1;
-    pWork->em[2]->field_0x4ac |= 1;
+    pWork->em[1]->em_flag |= 1;
+    pWork->em[2]->em_flag |= 1;
     EM_LIST* list;
     list = &pG->em_list[4];
-    list->field_0x03 = 0;
+    list->set_no = 0;
     list = &pG->em_list[5];
-    list->field_0x03 = 0;
+    list->set_no = 0;
     setCarFallen();
     SceSleep(1);
     setLateEnemies();
@@ -903,7 +903,7 @@ static void policeTask2()
         pos.z = -4420.0f;
         pPL->setPos(pos);
         pWork->car->setNoSuspend(1);
-        pWork->car->field_0x157 = 1;
+        pWork->car->ot_kind = 1;
         pWork->police0->setNoSuspend(0);
         pWork->police1->setNoSuspend(0);
         STA_ON(STATUS_FLAG_34);

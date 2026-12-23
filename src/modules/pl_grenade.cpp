@@ -438,22 +438,22 @@ static void Grenade_throw(cPlayer* pl)
     if (wep != NULL) {
         switch (pG->field_0x7ee2) {
         case 19:
-            wep->field_0x11d = 0;
+            wep->type = 0;
             break;
         case 22:
-            wep->field_0x11d = 1;
+            wep->type = 1;
             break;
         case 23:
-            wep->field_0x11d = 2;
+            wep->type = 2;
             break;
         case 25:
-            wep->field_0x11d = 3;
+            wep->type = 3;
             break;
         case 31:
-            wep->field_0x11d = 4;
+            wep->type = 4;
             break;
         case 32:
-            wep->field_0x11d = 5;
+            wep->type = 5;
             break;
         }
 

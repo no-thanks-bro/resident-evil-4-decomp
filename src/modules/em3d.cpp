@@ -183,7 +183,7 @@ static void Em3d_R0_Init(cEm3d* em)
 {
     EM3D_WORK* wk = &em->wk;
 
-    if (em->modelInit(DataAdr(em->field_0x480, 5), DataAdr(em->field_0x480, 6)) == 0) {
+    if (em->modelInit(DataAdr(em->motion_data, 5), DataAdr(em->motion_data, 6)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
@@ -196,7 +196,7 @@ static void Em3d_R0_Init(cEm3d* em)
     em->setStatus(EM_STATUS_B);
     YarareInit(em, 0.0f, 750.0f, -3000.0f, 1500.0f, 6000.0f, 1, 0x45);
     em->cEm::setTarget(2, 0.0f, 0.0f, 0.0f);
-    EspDataLoad(DataAdr(em->field_0x480, 4), 0x32, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 4), 0x32, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->gun_timer = 0;
     wk->sway[0] = fRand1_1() * PI;
@@ -223,7 +223,7 @@ static void Em3d_R0_Init(cEm3d* em)
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        missile = SetHeliMissile(DataAdr(em->field_0x480, 7), DataAdr(em->field_0x480, 8), &pos, &ang, 0);
+        missile = SetHeliMissile(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 8), &pos, &ang, 0);
         wk->missile[i] = missile;
         if (missile) {
             missile->setParent(em, Em3d_missile_tbl[i], 0);
@@ -861,7 +861,7 @@ static void Em3dMissileFire(cEm3d* em)
         ang.x = 0.0f;
         ang.y = 0.0f;
         ang.z = 0.0f;
-        missile = SetHeliMissile(DataAdr(em->field_0x480, 7), DataAdr(em->field_0x480, 8), &pos, &ang, 0);
+        missile = SetHeliMissile(DataAdr(em->motion_data, 7), DataAdr(em->motion_data, 8), &pos, &ang, 0);
         if (missile) {
             missile->setParent(em, Em3d_missile_tbl[0], 0);
             missile->setFire(&target);

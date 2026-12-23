@@ -54,8 +54,8 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
         EmMgr.destroy(em);
         return NULL;
     }
-    em->field_0x11d = type;
-    switch (em->field_0x11d) {
+    em->type = type;
+    switch (em->type) {
     case 0:
         EtcSetAddAmb(em, (ETC_AMB_KIND)0xA);
         break;
@@ -71,7 +71,7 @@ cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 n
     em->atari_info.init(0.0f, 750.0f, 0.0f, 300.0f, 300.0f, 300.0f, 750.0f, 1, 0x2000, 10);
     em->atari_info.setPriority((cAtariInfo::PRIORITY)3);
     em->atari_info.offSca();
-    if (em->field_0x11d != 1) {
+    if (em->type != 1) {
         YarareInitCube(em, 0.0f, 0.0f, 0.0f, 330.0f, 1250.0f, 330.0f, 0, 1);
     } else {
         YarareInit(em, 0.0f, 0.0f, 0.0f, 700.0f, 1250.0f, 1, 3);
@@ -122,7 +122,7 @@ int SetR227Barrel(tagVec* pos, tagVec* ang)
         EmMgr.destroy(em);
         return 0;
     }
-    em->field_0x11d = 1;
+    em->type = 1;
     wk->eff = 0xFF;
     wk->esp_no = 0x48;
     em->atari_info.init(0.0f, 750.0f, 0.0f, 300.0f, 300.0f, 300.0f, 750.0f, 1, 0x2000, 10);
@@ -360,7 +360,7 @@ static void breakBarrel(cEmBarrel* em, int)
     em->hp = 0;
     em->be_flag &= ~2;
     SndStop(wk->snd, 0);
-    if (em->field_0x11d != 1) {
+    if (em->type != 1) {
         if (wk->eff != 0xFF) {
             explode(em);
         }
@@ -384,7 +384,7 @@ void cEmBarrel::move()
 {
     EM_BARREL_WORK* p = &wk;
 
-    if (field_0x11d != 1) {
+    if (type != 1) {
         checkDamage(this);
     } else {
         checkDamageR227(this);
@@ -436,7 +436,7 @@ static void r1_broken(cEmBarrel* em)
 
     switch (em->r_no[2]) {
     case 0:
-        if (em->field_0x11d == 0 || em->field_0x11d == 2) {
+        if (em->type == 0 || em->type == 2) {
             u16* flg = GetEtcFlgPtr(wk->no, pG->room_no);
             if (flg) {
                 *flg |= 1;
@@ -451,7 +451,7 @@ static void r1_broken(cEmBarrel* em)
     case 1:
         if (wk->timer) {
             wk->timer--;
-        } else if (em->field_0x11d == 1) {
+        } else if (em->type == 1) {
             EmMgr.destroy(em);
         }
         break;
@@ -643,7 +643,7 @@ static void explode(cEmBarrel* em)
 
     em->hp = 0;
     em->be_flag &= ~2;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         SndCall(6, 0x48, &em->pos, 0, 0, em);
@@ -674,7 +674,7 @@ static void explodeR227(cEmBarrel* em)
 
     em->hp = 0;
     em->be_flag &= ~2;
-    switch (em->field_0x11d) {
+    switch (em->type) {
     case 0:
     default:
         SndCall(6, 0x48, &em->pos, 0, 0, em);
@@ -700,7 +700,7 @@ static void setAt(cEmBarrel* em)
     EM_BARREL_WORK* wk = &em->wk;
     Vec v[4];
 
-    if (em->field_0x11d == 1) {
+    if (em->type == 1) {
         return;
     }
     if (wk->eat) {

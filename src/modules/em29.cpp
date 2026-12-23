@@ -318,16 +318,16 @@ void cEm29::move()
 
 static void Em29_R0_Init(cEm29* em)
 {
-    em->field_0x4c7 = 1;
+    em->route_ck = 1;
     EM29_WORK* wk = &em->wk;
 
-    em->field_0x157 = 1;
-    if (em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 5)) == 0) {
+    em->ot_kind = 1;
+    if (em->modelInit(DataAdr(em->motion_data, 4), DataAdr(em->motion_data, 5)) == 0) {
         em->r_no[0] = 0xFF;
         return;
     }
     em->be_flag &= ~0x10;
-    em->field_0x314 = (s32)Em29_parts_tbl;
+    em->parts_tbl = (s32)Em29_parts_tbl;
     em->hp = 1000;
     em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 300.0f, 300.0f, 300.0f }, 2);
     em->setTarget(0, 0.0f, 0.0f, 0.0f);
@@ -338,7 +338,7 @@ static void Em29_R0_Init(cEm29* em)
     em->atari_info.flag &= ~0x200;
     em->setStatus(EM_STATUS_B);
     YarareInit(em, 0.0f, -30.0f, 0.0f, 100.0f, 60.0f, 5, 1);
-    EspDataLoad(DataAdr(em->field_0x480, 6), 0x21, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(em->motion_data, 6), 0x21, ESP_DATALOAD_FLG_0);
     wk->flag = 0;
     wk->escape_timer = 0;
     wk->wait_timer = 180;
@@ -353,7 +353,7 @@ static void Em29_R0_Init(cEm29* em)
     wk->home_ang = em->ang;
     wk->ctrl11 = GetCtrlCtrl11();
     wk->ctrl12 = GetCtrlCtrl12();
-    switch (em->field_0x4bd) {
+    switch (em->set_no) {
     case 0:
     default:
         em->r_no[0] = 1;
@@ -898,7 +898,7 @@ static void Em29_R1_Dm_03(cEm29* em)
 
 static void Em29_R0_Die(cEm29* em)
 {
-    em->field_0x4c7 = 0;
+    em->route_ck = 0;
     em->motion.state &= ~0x2000000;
     em->wk.flag |= 8;
     Em29_R1_Die_tbl[em->r_no[1]](em);
@@ -918,9 +918,9 @@ static void Em29_R1_Die_00(cEm29* em)
         if (wk->timer) {
             wk->timer--;
         } else {
-            em->field_0x188 -= 0.02f;
-            if (em->field_0x188 < 0.0f) {
-                em->field_0x188 = 0.0f;
+            em->alpha -= 0.02f;
+            if (em->alpha < 0.0f) {
+                em->alpha = 0.0f;
                 em->setTrans(false);
                 if (Em29AliveCk(em) && !(wk->flag & 0x80)) {
                     em->r_no[0] = 3;
@@ -956,13 +956,13 @@ static void Em29_R1_Die_01(cEm29* em)
         }
         em->hp = 1000;
         em->atari_info.flag |= 0x100;
-        em->field_0x188 = 0.0f;
+        em->alpha = 0.0f;
         em->be_flag |= 2;
         em->r_no[2]++;
     case 1:
-        em->field_0x188 += 0.1f;
-        if (em->field_0x188 > 1.0f) {
-            em->field_0x188 = 1.0f;
+        em->alpha += 0.1f;
+        if (em->alpha > 1.0f) {
+            em->alpha = 1.0f;
             wk->speed.x = 0.0f;
             wk->speed.y = 0.0f;
             wk->speed.z = 0.0f;
@@ -1001,9 +1001,9 @@ static void Em29_R1_Die_02(cEm29* em)
         em->ang.y = LIMIT_ANGLE(em->ang.y);
         Em29SpeedMove(em, 0.1f);
         MotionMove(em, NULL);
-        em->field_0x188 -= 0.1f;
-        if (em->field_0x188 < 0.0f) {
-            em->field_0x188 = 0.0f;
+        em->alpha -= 0.1f;
+        if (em->alpha < 0.0f) {
+            em->alpha = 0.0f;
             em->setTrans(false);
             em->r_no[2]++;
         }
@@ -1043,7 +1043,7 @@ static void Em29RouteCk(cEm29* em)
     wk->goal_ang_abs = wk->route_ang_abs;
     wk->goal_dist = em->pl_dist;
     wk->target = pPL;
-    if (SQ_DIST_XZ(&em->pos, &wk->home) > em->field_0x4a4 * em->field_0x4a4) {
+    if (SQ_DIST_XZ(&em->pos, &wk->home) > em->guard_r * em->guard_r) {
         RouteCkToPos(em, &wk->home, &wk->goal, 0, NULL);
         wk->goal_ang = Muku(&em->pos, &wk->goal, em->ang.y, PI);
         wk->goal_ang_abs = ABSF(wk->goal_ang);
@@ -1246,7 +1246,7 @@ static bool Em29AtkCk(cEm29* em, u32 no)
         if (hit & 1) {
             EmPlBloodSet(em, &parts->world, 1, 0xFF, 0xFF);
             wk->hit = 1;
-            pPL->field_0x480 = em->field_0x480;
+            pPL->motion_data = em->motion_data;
             SetPlDamage(em, Em29PlDamage);
         }
         if (hit & 2) {
@@ -1263,7 +1263,7 @@ static bool Em29AtkCk(cEm29* em, u32 no)
 static void Em29PlDamage(cPlayer* pl)
 {
     pl->dmg_info.set(0, 10);
-    pl->field_0x480 = pPL->field_0x490->field_0x480;
+    pl->motion_data = pPL->catch_em->motion_data;
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 24), NULL, 3, 5, 0);
@@ -1276,5 +1276,5 @@ static void Em29PlDamage(cPlayer* pl)
         }
         break;
     }
-    pl->field_0x480 = pl->field_0x484;
+    pl->motion_data = pl->org_motion_data;
 }

@@ -26,7 +26,7 @@ cSubAda::cSubAda()
 
 void cSubAda::modelSet()
 {
-    u32* data = field_0x4d0->field_0x480;
+    u32* data = field_0x4d0->motion_data;
     u32 bin = data[4];
     u32 tpl = data[5];
 

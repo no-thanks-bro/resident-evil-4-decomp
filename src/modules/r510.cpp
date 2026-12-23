@@ -211,15 +211,15 @@ static void leonTask()
     pWork->em[2].setPtr(222, -1, false);
     cEm* em = pWork->em[0].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x40;
+        em->em_flag |= 0x40;
     }
     em = pWork->em[1].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x40;
+        em->em_flag |= 0x40;
     }
     em = pWork->em[2].getPtr();
     if (em) {
-        em->field_0x4ac |= 0x40;
+        em->em_flag |= 0x40;
     }
     while (!pWork->leon->flag.check(4)) {
         SceSleep(1);

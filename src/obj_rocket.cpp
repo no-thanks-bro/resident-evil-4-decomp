@@ -41,7 +41,7 @@ void cObjRocket::init()
         }
         atari_info.off();
         light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
-        field_0x11d = 0;
+        type = 0;
     }
 }
 
@@ -159,7 +159,7 @@ void cObjRocket::fire()
     MotionMove(this, NULL);
     EstSet(this, -1, NULL, NULL, EST_COMMON, 0x29, 0, 10, NULL, NULL);
     time = 300;
-    field_0x11d = 1;
+    type = 1;
     r_no[0] = 1;
 }
 

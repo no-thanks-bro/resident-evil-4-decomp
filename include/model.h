@@ -318,57 +318,57 @@ inline bool IsZero(u8 a, u8 b)
 class cModel : public cCoord {
 public:
     cParts* parts;                   /* 0x110 */
-    u32 field_0x114;                 /* 0x114 */
+    u32 serial_no;                   /* 0x114: of the manager; tells a new model in the same place from the old one */
     u8 r_no[4];                      /* 0x118 */
     u8 id;                           /* 0x11C */
-    u8 field_0x11d;                  /* 0x11D */
+    u8 type;                         /* 0x11D: which one of its kind */
     u8 parts_num;                    /* 0x11E */
     u8 field_0x11f;                  /* 0x11F */
-    Vec field_0x120;                 /* 0x120 */
+    Vec move_speed;                  /* 0x120: of an effect that flies (cObj04) */
     Vec old_pos;                     /* 0x130 */
-    Vec field_0x140;                 /* 0x140 */
-    tagVec* field_0x150;             /* 0x150 */
+    Vec wall_normal;                 /* 0x140: of the wall it has touched, 0 = none */
+    tagVec* floor_normal;            /* 0x150: of the floor it stands on */
     u8 field_0x154;                  /* 0x154 ? */
-    u8 field_0x155;                  /* 0x155 */
-    u8 field_0x156;                  /* 0x156 */
-    u8 field_0x157;                  /* 0x157 */
+    u8 color_scale;                  /* 0x155: how much brighter its colors come out, for gxCsScale */
+    u8 model_type;                   /* 0x156: what kind of model: 1 = map, 2 = effect, 5 = piece of the room, ... */
+    u8 ot_kind;                      /* 0x157: how AppendModelOt() puts it into the ordering table */
     s32 field_0x158;                 /* 0x158 */
     union {
         s32 field_0x15c;             /* 0x15C */
         u8 field_0x15c_b[4];
     };
     u8 field_0x160;                  /* 0x160 ? */
-    u8 field_0x161;                  /* 0x161 */
-    u8 field_0x162;                  /* 0x162 ? */
-    u8 field_0x163;                  /* 0x163 ? */
-    u32 field_0x164;                 /* 0x164 */
+    u8 add_r;                        /* 0x161: setAddColor() */
+    u8 add_g;                        /* 0x162 ? */
+    u8 add_b;                        /* 0x163 ? */
+    u32 fix_parts;                   /* 0x164: number + 1 of the part that partsFixAdjust() keeps in its place */
     s32 field_0x168;                 /* 0x168 */
     s32 field_0x16c;                 /* 0x16C */
-    Vec field_0x170;                 /* 0x170 */
+    Vec fix_pos;                     /* 0x170: that place */
     union {
         s32 field_0x180;             /* 0x180 */
         u8 field_0x180_b[4];
     };
     s32 field_0x184;                 /* 0x184 */
-    float field_0x188;               /* 0x188 */
-    float field_0x18c;               /* 0x18C ? */
+    float alpha;                     /* 0x188: 0 = cannot be seen */
+    float alpha2;                    /* 0x18C: the same once more, for the fade of a screen */
     cModelInfo* model_info;          /* 0x190 */
     s32 field_0x194;                 /* 0x194 */
     s32 field_0x198;                 /* 0x198 */
     s32 field_0x19c;                 /* 0x19C */
     cLightInfo light_info;           /* 0x1A0 */
     MOTION_INFO motion;              /* 0x220 */
-    MOTION_INFO* field_0x310;        /* 0x310 */
-    s32 field_0x314;                 /* 0x314 */
+    MOTION_INFO* blend_motion;       /* 0x310: a motion that is mixed in, NULL = none */
+    s32 parts_tbl;                   /* 0x314: for a motion played mirrored: which parts change places */
     cModelData* field_0x318;         /* 0x318 ? */
     u8 field_0x31c[0x4];             /* 0x31C */
     cAtariInfo atari_info;           /* 0x320 */
     s32 field_0x390;                 /* 0x390 ? */
     s32 field_0x394;                 /* 0x394 ? */
-    void* field_0x398;               /* 0x398 */
+    void* foot_shadow;               /* 0x398: FOOT_SHADOW_DATA */
     cModelState state;               /* 0x39C */
-    u16 field_0x3ac;                 /* 0x3AC */
-    u16 field_0x3ae;                 /* 0x3AE ? */
+    u16 ot_no;                       /* 0x3AC: its place there, 0xFFFF = by the distance */
+    u16 ot_type;                     /* 0x3AE: OT_TYPE */
     u8 field_0x3b0[0x4];             /* 0x3B0 */
     u8 field_0x3b4;                  /* 0x3B4 */
     u8 field_0x3b5[0x7];             /* 0x3B5 */
@@ -388,9 +388,9 @@ public:
         } else {
             be_flag |= 0x8;
         }
-        field_0x161 = r;
-        field_0x162 = g;
-        field_0x163 = b;
+        add_r = r;
+        add_g = g;
+        add_b = b;
     }
     virtual void setNoSuspend(int on)
     {

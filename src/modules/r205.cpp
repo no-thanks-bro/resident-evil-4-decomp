@@ -165,7 +165,7 @@ void R205Init()
 
 void R205Main()
 {
-    pPL->field_0x157 = 5;
+    pPL->ot_kind = 5;
     for (u32 i = 0; i < R205_EM_MAX; i++) {
         R205_EM* em = &pWork->em[i];
 
