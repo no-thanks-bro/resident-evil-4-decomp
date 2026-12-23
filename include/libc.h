@@ -30,6 +30,7 @@ char* strcat(char* to, const char* from);
 u32 strlen(const char* s);
 char* strupr(char* s);
 void* memalign(u32 align, u32 size);
+double log10(double x);
 void free(void* p);
 int strcmp(const char* a, const char* b);
 int strncmp(const char* a, const char* b, u32 size);

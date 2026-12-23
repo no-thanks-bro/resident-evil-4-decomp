@@ -728,3 +728,11 @@ main,0x32a8c0,pShotItem
 main,0x456248,hide_time
 main,0x456390,model_free
 main,0x4563f0,pSceAtSys
+main,0x2239c8,light_move__FP6cLight
+main,0x224028,check_hit__FP6cModelP6cLight
+main,0x224060,check_sphere__FP6cModelP6cLight
+main,0x224100,check_capsule__FP6cModelP6cLight
+main,0x224278,check_box__FP6cModelP6cLight
+main,0x3252f8,check_func
+main,0x425b7c,save_num
+main,0x425b80,save_active

@@ -1,192 +1,780 @@
 #include "light.h"
+#include "EtcModel.h"
+#include "atari.h"
+#include "cam_ctrl.h"
+#include "eff_sys.h"
+#include "em.h"
+#include "filter00.h"
+#include "filter0c.h"
+#include "global.h"
 #include "include_asm.h"
+#include "light01.h"
+#include "light07.h"
+#include "light08.h"
+#include "main.h"
+#include "math.h"
+#include "model.h"
+#include "obj.h"
+#include "pen_cloth.h"
+#include "ps2_dealtim2.h"
+#include "ps2gx.h"
+#include "scr_smd.h"
+#include "sub.h"
+#include "view.h"
 
-INCLUDE_ASM(__9cLightMgr);
+cLightMgr LightMgr;
 
-INCLUDE_ASM(log__9cLightMgrPce);
+/* While the screen with the items is open */
+static u32 save_num;
+static cLight* save_active;
 
-INCLUDE_ASM(init__9cLightMgrPPFP6cLight_v);
+void light_move(cLight* light);
+static bool check_hit(cModel* model, cLight* light);
+bool check_capsule(cModel* model, cLight* light);
+static bool check_sphere(cModel* model, cLight* light);
+bool check_box(cModel* model, cLight* light);
 
-INCLUDE_ASM(roomInit__9cLightMgrUiUiUi);
+/* Does a light reach a model? By the shape of cLightInfo */
+static bool (*check_func[4])(cModel*, cLight*) = { check_capsule, check_sphere, check_box, check_sphere };
 
-INCLUDE_ASM(construct__9cLightMgrP6cLightUi);
+cLightMgr::cLightMgr() : cManager<cLight>(0x130, 0)
+{
+}
 
-INCLUDE_ASM(create__9cLightMgrPC10cLightWork);
+void cLightMgr::log(char* format, ...)
+{
+}
 
-INCLUDE_ASM(createBack__9cLightMgrPC10cLightWork);
+/* func: what a light does, by cLight::field_0x0e */
+void cLightMgr::init(void (**func)(cLight*))
+{
+    cManager<cLight>::init(func);
+    lit = NULL;
+    memset(&env, 0, sizeof(env));
+    array = NULL;
+    num = 0;
+    field_0xf0 = 0;
+    path = NULL;
+    field_0xdc = 1.0f;
+    memset(kind_flag, 0xFF, sizeof(kind_flag));
+}
 
-INCLUDE_ASM(create__9cLightMgrUiiiUc);
+int cLightMgr::roomInit(u32 lit0, u32 lit1, u32 lit2)
+{
+    cManager<cLight>::roomInit();
+    room_lit = (cLit*)lit0;
+    ((cLit*)lit0)->versionUp();
+    field_0xcc = (cLit*)lit1;
+    ((cLit*)lit1)->versionUp();
+    field_0xd0 = (cLit*)lit2;
+    lit = (cLit*)lit1;
+    array = NULL;
+    num = 0;
+    field_0xf0 = 0;
+    field_0xdc = 1.0f;
+    resetTune();
+    memset(kind_flag, 0xFF, sizeof(kind_flag));
+    return 1;
+}
 
-INCLUDE_ASM(createBack__9cLightMgrUiiiUc);
+int cLightMgr::construct(cLight* light, u32 id)
+{
+    switch (id) {
+    default:
+        new (light) cLight;
+        break;
+    case 1:
+        new (light) cLight01;
+        break;
+    case 2:
+        new (light) cLight02;
+        break;
+    case 6:
+        new (light) cLight06;
+        break;
+    case 7:
+        new (light) cLight07;
+        break;
+    case 8:
+        new (light) cLight08;
+        break;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(create__9cLightMgrQ29cLightMgr8LIT_TYPEiiUc);
+cLight* cLightMgr::create(const cLightWork* work)
+{
+    cLight* light = create((u32)work->field_0x02);
 
-INCLUDE_ASM(createBack__9cLightMgrQ29cLightMgr8LIT_TYPEiiUc);
+    if (light == NULL || !light->isAlive()) {
+        return NULL;
+    }
+    *light = *work;
+    light->move();
+    return light;
+}
 
-INCLUDE_ASM(onKind__9cLightMgrUc);
+cLight* cLightMgr::createBack(const cLightWork* work)
+{
+    cLight* light = cManager<cLight>::createBack(work->field_0x02);
 
-INCLUDE_ASM(offKind__9cLightMgrUc);
+    if (light != NULL) {
+        *light = *work;
+        light->move();
+        return light;
+    }
+    return NULL;
+}
 
-INCLUDE_ASM(checkKind__9cLightMgrUc);
+/* One light of a cut; no = -1: all of them, -2: only its environment, -3: both */
+cLight* cLightMgr::create(u32 lit, int cut, int no, u8 flag)
+{
+    cLight* light;
+    cLightEnv* env = ((cLit*)lit)->getCut(cut);
 
-INCLUDE_ASM(getKindLight__9cLightMgrUc);
+    if (env == NULL) {
+        return NULL;
+    }
+    if (no >= 0) {
+        if (no >= env->light_num) {
+            return NULL;
+        }
+        cLightWork* work = env->getLightWork(no);
+        if (work == NULL) {
+            return NULL;
+        }
+        light = create(work);
+        if (light == NULL) {
+            return NULL;
+        }
+        light->be_flag = flag | 0x3;
+    } else {
+        if (no == -1 || no == -3) {
+            loadLit(env->getLightWork(no), env->light_num);
+        }
+        light = NULL;
+    }
+    if (no == -3 || no == -2) {
+        setEnv(env, -1);
+    }
+    return light;
+}
 
-INCLUDE_ASM(roomLitSet__9cLightMgrUi);
+cLight* cLightMgr::createBack(u32 lit, int cut, int no, u8 flag)
+{
+    cLight* light;
+    cLightEnv* env = ((cLit*)lit)->getCut(cut);
 
-INCLUDE_ASM(roomLitCheck__9cLightMgr);
+    if (env == NULL) {
+        return NULL;
+    }
+    if (no >= 0) {
+        cLightWork* work = env->getLightWork(no);
+        if (!IsValidAdr(work)) {
+            return NULL;
+        }
+        light = createBack(work);
+        if (!IsValidAdr(light)) {
+            return NULL;
+        }
+        light->be_flag = flag | 0x3;
+    } else {
+        if (no == -1 || no == -3) {
+            loadLit(env->getLightWork(no), env->light_num);
+        }
+        light = NULL;
+    }
+    if (no == -3 || no == -2) {
+        setEnv(env, -1);
+    }
+    return light;
+}
 
-INCLUDE_ASM(move__9cLightMgr);
+cLight* cLightMgr::create(LIT_TYPE type, int cut, int no, u8 flag)
+{
+    cLit* p;
+
+    switch (type) {
+    case LIT_TYPE_0:
+        p = room_lit;
+        break;
+    case LIT_TYPE_1:
+        p = field_0xcc;
+        break;
+    case LIT_TYPE_2:
+        p = field_0xd0;
+        break;
+    default:
+        p = room_lit;
+        break;
+    }
+    return create((u32)p, cut, no, flag);
+}
+
+cLight* cLightMgr::createBack(LIT_TYPE type, int cut, int no, u8 flag)
+{
+    cLit* p;
+
+    switch (type) {
+    case LIT_TYPE_0:
+        p = room_lit;
+        break;
+    case LIT_TYPE_1:
+        p = field_0xcc;
+        break;
+    case LIT_TYPE_2:
+        p = field_0xd0;
+        break;
+    default:
+        p = room_lit;
+        break;
+    }
+    return createBack((u32)p, cut, no, flag);
+}
+
+int cLightMgr::onKind(u8 no)
+{
+    kind_flag[no >> 5] |= 1 << (no & 31);
+    return 1;
+}
+
+int cLightMgr::offKind(u8 no)
+{
+    kind_flag[no >> 5] &= ~(1 << (no & 31));
+    return 1;
+}
+
+bool cLightMgr::checkKind(u8 no)
+{
+    return (kind_flag[no >> 5] & (1 << (no & 31))) != 0;
+}
+
+cLight* cLightMgr::getKindLight(u8 no)
+{
+    for (cLight* p = LightMgr.getActiveWork(); p != NULL; p = LightMgr.getNext(p)) {
+        if (p->field_0x31 == no) {
+            return p;
+        }
+    }
+    return NULL;
+}
+
+/* 0 = the one of the room */
+int cLightMgr::roomLitSet(u32 no)
+{
+    if (no == 0) {
+        no = (u32)field_0xcc;
+    }
+    lit = (cLit*)no;
+    return 1;
+}
+
+bool cLightMgr::roomLitCheck()
+{
+    return lit == field_0xcc;
+}
+
+int cLightMgr::move()
+{
+    hokanMove();
+    dieCheck();
+    STA_ON(STATUS_FLAG_36);
+    forEach(light_move);
+    return 1;
+}
 
 INCLUDE_ASM(hokanMove__9cLightMgr);
 
-INCLUDE_ASM(func_002239C8);
+INCLUDE_ASM(light_move__FP6cLight);
 
-INCLUDE_ASM(getEnvPtr__9cLightMgr);
+cLightEnv* cLightMgr::getEnvPtr()
+{
+    return &env;
+}
 
-INCLUDE_ASM(Light00_Move__FP6cLight);
+void Light00_Move(cLight* light)
+{
+    light->color = light->base_color;
+}
 
 INCLUDE_ASM(setModel2__9cLightMgrP6cModel);
 
-INCLUDE_ASM(setCloth__9cLightMgrP6cModelUi);
+/* The lights that reach a cloth: up to 4 */
+void cLightMgr::setCloth(cModel* model, u32)
+{
+    int cnt = 0;
 
-INCLUDE_ASM(setEsp__9cLightMgrP13ESP_LIGHT_ENVUi);
+    for (u32 i = 0; i < num; i++) {
+        cLight* light = fastAt(i);
+        if ((light->be_flag & 0x3) != 0x3) {
+            continue;
+        }
+        if (light->field_0x0e == 4) {
+            continue;
+        }
+        if (!(light->field_0x0f & 0x10)) {
+            continue;
+        }
+        if (light->color.r == 0 && light->color.g == 0 && light->color.b == 0) {
+            continue;
+        }
+        if (check_hit(model, light)) {
+            if (cnt >= 4) {
+                break;
+            }
+            model->light_info.light[cnt++] = (s32)light;
+        }
+    }
+}
 
-INCLUDE_ASM(func_00224028);
+void cLightMgr::setEsp(ESP_LIGHT_ENV* esp, u32 mask)
+{
+    esp->field_0x20 = 0;
+    for (u32 i = 0; i < num; i++) {
+        cLight* light = fastAt(i);
+        if ((light->be_flag & 0x3) != 0x3) {
+            continue;
+        }
+        if (!(light->field_0x0f & mask)) {
+            continue;
+        }
+        if (esp->field_0x20 == 8) {
+            return;
+        }
+        esp->field_0x00[esp->field_0x20] = light;
+        esp->field_0x20++;
+    }
+}
 
-INCLUDE_ASM(func_00224060);
+static bool check_hit(cModel* model, cLight* light)
+{
+    return check_func[model->light_info.type & 0x3](model, light);
+}
 
-INCLUDE_ASM(func_00224100);
+static bool check_sphere(cModel* model, cLight* light)
+{
+    cLightInfo* info = &model->light_info;
+    Vec center;
 
-INCLUDE_ASM(func_00224278);
+    info->getPos(model, center);
+    Vec pos = light->field_0x90;
+    if (GetDistance3(&center, &pos) < info->size.x + light->field_0x10 || light->field_0x10 == 0.0f) {
+        return true;
+    }
+    return false;
+}
 
-INCLUDE_ASM(update__9cLightMgriSc);
+INCLUDE_ASM(check_capsule__FP6cModelP6cLight);
 
-INCLUDE_ASM(setThermo__9cLightMgr);
+INCLUDE_ASM(check_box__FP6cModelP6cLight);
 
-INCLUDE_ASM(registCut__9cLightMgrP9cLightEnvSc);
+/* Sets the lights and the environment of a cut. */
+int cLightMgr::update(int no, s8 time)
+{
+    if (STA_CK(STATUS_FLAG_49)) {
+        no = cut_no;
+    } else {
+        cut_no = no;
+    }
+    if (STA_CK(STATUS_FLAG_25)) {
+        return 0;
+    }
+    deleteScr();
+    registCut(lit->getCut(lit->getSafeCutNo(no)), time);
+    if (!STA_CK(STATUS_FLAG_4C)) {
+        move();
+    }
+    return 1;
+}
 
-INCLUDE_ASM(getLightWork__9cLightEnvUi);
+int cLightMgr::setThermo()
+{
+    deleteScr();
+    registCut(getCutAddr(LIT_TYPE_0, 11), 0);
+    return 1;
+}
 
-INCLUDE_ASM(getCutAddr__9cLightMgrQ29cLightMgr8LIT_TYPEi);
+int cLightMgr::registCut(cLightEnv* cut, s8 time)
+{
+    setEnv(cut, time);
+    loadLit(cut->getLightWork(0), cut->light_num);
+    return 1;
+}
 
-INCLUDE_ASM(getSafeCutNo__4cLiti);
+cLightWork* cLightEnv::getLightWork(u32 no)
+{
+    if (light_num != 0) {
+        return (cLightWork*)(this + 1) + no;
+    }
+    return NULL;
+}
 
-INCLUDE_ASM(setFogStart__9cLightMgrf);
+cLightEnv* cLightMgr::getCutAddr(LIT_TYPE type, int cut)
+{
+    cLit* p;
 
-INCLUDE_ASM(setFogEnd__9cLightMgrf);
+    switch (type) {
+    case LIT_TYPE_0:
+        p = room_lit;
+        break;
+    case LIT_TYPE_1:
+        p = field_0xcc;
+        break;
+    case LIT_TYPE_2:
+        p = field_0xd0;
+        break;
+    default:
+        p = room_lit;
+        break;
+    }
+    return p->getCut(cut);
+}
 
-INCLUDE_ASM(setFog__9cLightMgr);
+int cLit::getSafeCutNo(int no)
+{
+    if (no < 0 || no >= cut_num || !IsValidAdr(getCut(no))) {
+        no = 0;
+    }
+    return no;
+}
 
-INCLUDE_ASM(setBlur__9cLightMgr);
+void cLightMgr::setFogStart(float start)
+{
+    env.fog.start = start;
+}
 
-INCLUDE_ASM(deleteScr__9cLightMgr);
+void cLightMgr::setFogEnd(float end)
+{
+    env.fog.end = end;
+}
 
-INCLUDE_ASM(offScr__9cLightMgrUi);
+void cLightMgr::setFog()
+{
+    LIGHT_FOG* fog = &env.fog;
+
+    if (DPF_CK(DISP_FLAG_11) || STA_CK(STATUS_FLAG_25)) {
+        _GXColor black;
+        black.r = black.g = black.b = black.a = 0;
+        GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, ZNEAR, ZFAR, black);
+    } else {
+        GXSetFog((_GXFogType)env.fog.type, fog->start, fog->end, ZNEAR, ZFAR, env.fog.color);
+        PS2SkyFogSet((_GXFogType)env.sky_fog_type, env.sky_fog_color);
+        if (env.fog.type == GX_FOG_NONE) {
+            View.setFarPlane(ZFAR);
+        } else {
+            View.setFarPlane(fog->end * (1.0f - env.field_0x44) + 1.0f);
+        }
+    }
+}
+
+inline void set_blur(u8 alpha, u8 type, s8 power, s8 contrast0, s8 contrast1, s8 contrast2)
+{
+    Filter00SetAlpha(alpha);
+    Filter00SetPower(power);
+    Filter00SetType(type);
+    Filter00SetContrast(contrast0, contrast1, contrast2);
+}
+
+void cLightMgr::setBlur()
+{
+    set_blur(env.blur_alpha, env.blur_type, env.blur_power, env.contrast[0], env.contrast[1], env.contrast[2]);
+}
+
+/* Removes the lights that belong to the cut. */
+void cLightMgr::deleteScr()
+{
+    for (u32 i = 0; i < num; i++) {
+        cLight* light = fastAt(i);
+        if (light->checkScr()) {
+            destroy(light);
+        }
+    }
+}
+
+void cLightMgr::offScr(u32 mask)
+{
+    for (u32 i = 0; i < num; i++) {
+        cLight* light = fastAt(i);
+        if (light->checkScr()) {
+            light->field_0x0f &= ~mask;
+        }
+    }
+}
 
 INCLUDE_ASM(setEnv__9cLightMgrP9cLightEnvSc);
 
-INCLUDE_ASM(setTune__9cLightMgrP9cLightEnv);
+void cLightMgr::setTune(cLightEnv* cut)
+{
+    if (cut->flag & 0x1) {
+        tune[0] = cut->tune[0];
+        tune[1] = cut->tune[1];
+        tune[2] = cut->tune[2];
+    } else {
+        resetTune();
+    }
+}
 
-INCLUDE_ASM(setMipmap__9cLightMgrP9cLightEnv);
+int cLightMgr::setMipmap(cLightEnv* cut)
+{
+    PS2TEX::lod_pow = cut->lod_pow;
+    if (cut->lod_num > 2) {
+        PS2TEX::lod_num = 2;
+    } else {
+        PS2TEX::lod_num = cut->lod_num;
+    }
+    switch (cut->lod_type) {
+    case 0:
+    default:
+        PS2TEX::lod_type = 3;
+        break;
+    case 1:
+        PS2TEX::lod_type = 4;
+        break;
+    case 2:
+        PS2TEX::lod_type = 5;
+        break;
+    }
+    PS2TEX::lod_bias = -(float)(log10((double)cut->lod_dist / ZNEAR) / log10(2.0)) * ZNEAR;
+    return 0;
+}
 
-INCLUDE_ASM(loadLit__9cLightMgrP10cLightWorkUi);
+int cLightMgr::loadLit(cLightWork* work, u32 light_num)
+{
+    for (u32 i = 0; i < light_num; i++, work++) {
+        cLight* light = create(work);
+        if (!IsValidAdr(light)) {
+            continue;
+        }
+        if (light->be_flag & 0x2) {
+            light->calcParent();
+            light->calcPos(&light->field_0x20, &light->field_0x90);
+        }
+        light->parent = i;
+    }
+    return 1;
+}
 
-INCLUDE_ASM(initPath__9cLightMgrUi);
+int cLightMgr::initPath(u32 data)
+{
+    path = (u32*)data;
+    return 1;
+}
 
-INCLUDE_ASM(getPathPtr__9cLightMgrUs);
+u8* cLightMgr::getPathPtr(u16 no)
+{
+    u32 ofs = path[no + 1];
 
-INCLUDE_ASM(__6cLight);
+    if (ofs == 0) {
+        return NULL;
+    }
+    return (u8*)path + ofs;
+}
 
-INCLUDE_ASM(move__6cLight);
+cLight::cLight()
+{
+    be_flag |= 0x2;
+    parent = 0xFFFF;
+}
+
+void cLight::move()
+{
+    ((void (**)(cLight*))LightMgr.field_0x14)[field_0x0e](this);
+}
 
 INCLUDE_ASM(__as__6cLightRC10cLightWork);
 
-INCLUDE_ASM(checkScr__6cLight);
+bool cLight::checkScr()
+{
+    return isAlive() ? ckFlag(0x4) : false;
+}
 
-INCLUDE_ASM(setParent__6cLightUcUi);
+int cLight::setParent(u8 kind, u32 no)
+{
+    field_0x30 = kind;
+    parent_no = no;
+    calcParent();
+    return 1;
+}
 
 INCLUDE_ASM(setParent__6cLightP6cModel);
 
-INCLUDE_ASM(calcParent__6cLight);
+/* Looks for the model that the light hangs on. */
+cModel* cLight::calcParent()
+{
+    switch (field_0x30) {
+    case 1:
+        field_0xa0 = EmMgr.getEmPtr((u8)parent_no, NULL);
+        break;
+    case 2:
+        field_0xa0 = SmdGetGroupObjPtr((u16)parent_no);
+        break;
+    case 3:
+        if (getRoomEtcOnLight((u16)parent_no, (cEm**)&field_0xa0, 0)) {
+            break;
+        }
+    case 0:
+        field_0xa0 = NULL;
+        break;
+    case 4:
+        field_0xa0 = ObjMgr.fastAt((u16)parent_no);
+        break;
+    }
+    return field_0xa0;
+}
 
-INCLUDE_ASM(getCoord__6cLight);
+/* The part that the light hangs on */
+cParts* cLight::getCoord()
+{
+    cModel* model = field_0xa0;
+    int no = parent_no >> 16;
 
-INCLUDE_ASM(isParent__6cLightPC6cModel);
+    if (model == NULL) {
+        return NULL;
+    }
+    if (!model->isAlive()) {
+        return NULL;
+    }
+    if (no >= model->parts_num) {
+        return NULL;
+    }
+    return model->getPartsPtr(no);
+}
+
+bool cLight::isParent(const cModel* model)
+{
+    return model == field_0xa0;
+}
 
 INCLUDE_ASM(calcPos__6cLightP6tagVecT1);
 
 INCLUDE_ASM(getNormal__6cLightP6tagVecT1);
 
-INCLUDE_ASM(setTrans__6cLighti);
+void cLight::setTrans(int on)
+{
+    if (on) {
+        be_flag |= 0x2;
+    } else {
+        be_flag &= ~0x2;
+    }
+}
 
-INCLUDE_ASM(hitAdjust__6cLight);
+/* Keeps the light out of the walls. */
+void cLight::hitAdjust()
+{
+    if (field_0x38 == 0.0f) {
+        return;
+    }
+    Vec pos = field_0x90;
+    Vec from;
+    if (field_0xa0 != NULL) {
+        from.x = field_0xa0->pos.x;
+        from.y = pos.y;
+        from.z = field_0xa0->pos.z;
+    } else {
+        from = pos;
+    }
+    if (SatMgr.polySphereCk(&from, &pos, field_0x38, 0x80, NULL, 0x8C2800) == 1) {
+        field_0x90 = pos;
+    }
+}
 
-INCLUDE_ASM(setSpotNormal__6cLightR6tagVec);
+void cLight::setSpotNormal(tagVec& dir)
+{
+    normal = *(Vec*)&dir;
+}
 
-INCLUDE_ASM(setSpotTarget__6cLightR6tagVec);
+void cLight::setSpotTarget(tagVec& target)
+{
+    Vec dir;
 
-INCLUDE_ASM(setItemLight__9cLightMgr);
+    PSVECSubtract((Vec*)&target, &field_0x20, &dir);
+    if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
+        dir.x = dir.y = dir.z = 0.0f;
+    } else {
+        PSVECNormalize(&dir, &dir);
+    }
+    setSpotNormal(dir);
+}
 
-INCLUDE_ASM(beginEvent__9cLightMgr);
+void cLightMgr::setItemLight()
+{
+    cLight* light = create(LIT_TYPE_0, 10, 0, 0);
 
-INCLUDE_ASM(endEvent__9cLightMgr);
+    if (light != NULL) {
+        light->field_0x31 = 0x7F;
+    }
+}
 
-INCLUDE_ASM(getCut__4cLitUs);
+void cLightMgr::beginEvent()
+{
+    offKind(0x7F);
+}
+
+void cLightMgr::endEvent()
+{
+    onKind(0x7F);
+}
+
+cLightEnv* cLit::getCut(u16 no)
+{
+    u32* ofs = cut;
+
+    if (no >= cut_num || ofs[no] == 0) {
+        return NULL;
+    }
+    return (cLightEnv*)((u32)this + ofs[no]);
+}
 
 INCLUDE_ASM(versionUp__4cLit);
 
-INCLUDE_ASM(getMaxLight__4cLit);
+int cLit::getMaxLight()
+{
+    u32 max = 0;
 
-INCLUDE_ASM(inSscrn__9cLightMgr);
+    for (u32 i = 0; i < cut_num; i++) {
+        cLightEnv* env = getCut(i);
+        if (env != NULL && max < env->light_num) {
+            max = env->light_num;
+        }
+    }
+    return max;
+}
 
-INCLUDE_ASM(outSscrn__9cLightMgrUi);
+/* The screen with the items has lights of its own: the others are set aside. */
+void cLightMgr::inSscrn()
+{
+    deleteScr();
+    save_num = num;
+    num = 10;
+    save_active = active;
+    offKind(0x7F);
+}
 
-INCLUDE_ASM(set__8cPenWind);
+void cLightMgr::outSscrn(u32 mode)
+{
+    num = save_num;
+    active = save_active;
+    switch (mode) {
+    case 0:
+    default:
+        LightMgr.update(0, 0);
+        break;
+    case 1:
+        LightMgr.update(CamCtrl.area_no, 0);
+        break;
+    case 2:
+        STA_ON(STATUS_FLAG_25);
+        LightMgr.setThermo();
+        break;
+    }
+    LightMgr.onKind(0x7F);
+}
 
-/* inline functions */
-INCLUDE_ASM(__t8cManager1Z6cLightUiUc);
+void cPenWind::set()
+{
+    float x = ang * 3.1415927f / 127.0f;
+    float y = power * 0.01f;
+    float z = rate * 0.01f;
 
-INCLUDE_ASM(roomInit__t8cManager1Z6cLight);
-
-INCLUDE_ASM(init__t8cManager1Z6cLightPPFP6cLight_v);
-
-INCLUDE_ASM(createBack__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(dieCheck__t8cManager1Z6cLight);
-
-INCLUDE_ASM(log__t8cManager1Z6cLightPce);
-
-INCLUDE_ASM(__static_initialization_and_destruction_0$light);
-
-/* inline functions */
-INCLUDE_ASM(_$_6cLight);
-
-INCLUDE_ASM(__tf6cLight);
-
-INCLUDE_ASM(__tft8cManager1Z6cLight);
-
-INCLUDE_ASM(_$_9cLightMgr);
-
-INCLUDE_ASM(__tf9cLightMgr);
-
-INCLUDE_ASM(memAlloc__9cLightMgrUi);
-
-INCLUDE_ASM(memFree__9cLightMgrPv);
-
-INCLUDE_ASM(memClear__9cLightMgrPvUi);
-
-INCLUDE_ASM(_$_8cLight02);
-
-INCLUDE_ASM(__tf8cLight02);
-
-INCLUDE_ASM(_$_8cLight06);
-
-INCLUDE_ASM(__tf8cLight06);
-
-INCLUDE_ASM(_$_t8cManager1Z6cLight);
-
-INCLUDE_ASM(destroy__t8cManager1Z6cLightP6cLight);
-
-INCLUDE_ASM(_GLOBAL_$I$D__ps2_Bio4_Prog_light.cppfEcaaa);
-
-INCLUDE_ASM(_GLOBAL_$D$D__ps2_Bio4_Prog_light.cppk8eaaa);
+    PenWindSet(x, y, z);
+}

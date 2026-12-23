@@ -51,6 +51,7 @@ public:
     bool arrayAlloc(u32 count);
     bool arrayFree();
     bool roomInit();
+    bool init(void (**func)(T*));
     bool dieCheck();
     T* create(u32 id);
     T* create();
@@ -153,6 +154,13 @@ template <class T> bool cManager<T>::roomInit()
     num = 0;
     active = 0;
     return true;
+}
+
+/* func: what a unit does, by its kind */
+template <class T> bool cManager<T>::init(void (**func)(T*))
+{
+    field_0x14 = (int)func;
+    return roomInit();
 }
 
 template <class T> T* cManager<T>::create(u32 id)
