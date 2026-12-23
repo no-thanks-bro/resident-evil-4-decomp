@@ -165,6 +165,12 @@ def copy_of_the_source():
         got = tree.sync(a, b)
         check("tree.py: %s changed, same size and time" % what, got == [n] and tree.read(os.path.join(b, n)) == text.encode()
               and os.stat(os.path.join(b, n)).st_mtime_ns > before, got)
+    put(b, ".ninja_log", "x")
+    ahead = os.stat(os.path.join(b, "include/a.h")).st_mtime_ns + 5 * 10 ** 9
+    os.utime(os.path.join(b, ".ninja_log"), ns=(ahead, ahead))
+    put(a, "include/a.h", "#define A 3\n", st["include/a.h"])
+    tree.sync(a, b)
+    check("tree.py: later than the last build although the clock was set back", os.stat(os.path.join(b, "include/a.h")).st_mtime_ns > ahead)
     value = [sys.executable, "-c", "import sys; sys.path.insert(0, %r); import t; print(t.V)" % os.path.join(b, "tools")]
     run = [subprocess.run(value, capture_output=True, text=True).stdout.strip()]
     put(a, "tools/t.py", "V = 2\n", st["tools/t.py"])

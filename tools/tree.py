@@ -13,8 +13,8 @@ So the build works in build/tree/, which is on the container's own disk:
 
 Nothing is taken over by its time or size: every file is read and compared at every call (many at the same
 time, about half a second), those of the disc by their hash. A changed file gets the present time of
-the container's clock, so ninja sees every change, also one back to an older version. Files that are gone
-are removed. When the programs of the container itself are others, everything is built anew. One command at a time works in the tree; the next one waits.
+the container's clock, or a later one if the clock was set back since the last build, so ninja sees every
+change, also one back to an older version. Files that are gone are removed. When the programs of the container itself are others, everything is built anew. One command at a time works in the tree; the next one waits.
 """
 import concurrent.futures as cf
 import fcntl
@@ -68,12 +68,31 @@ def read(path):
         return None
 
 
-def put(path, data):
+def latest(dst):
+    """The time a changed file must have at least: later than the last thing ninja has made (ns)."""
+    out = 0
+    for n in ('.ninja_log', 'build/.ninja_log'):
+        try:
+            out = max(out, os.stat(os.path.join(dst, n)).st_mtime_ns)
+        except FileNotFoundError:
+            pass
+    return out
+
+
+def put(path, data, after=0):
+    """Write the file; its time is later than that of its last version and than after."""
+    if after:
+        try:
+            after = max(after, os.stat(path).st_mtime_ns)
+        except FileNotFoundError:
+            pass
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = path + '.new'
     with open(tmp, 'wb') as f:
         f.write(data)
     os.chmod(tmp, 0o755)
+    if after and os.stat(tmp).st_mtime_ns <= after:
+        os.utime(tmp, ns=(after + 1000000, after + 1000000))
     os.replace(tmp, path)
     if path.endswith('.py'):                    # python would take an old translation of the same time and size
         cache = os.path.join(os.path.dirname(path), '__pycache__')
@@ -85,13 +104,13 @@ def put(path, data):
 
 def same(src, dst, files, ex):
     """Make the files in dst equal to those in src -> the changed ones."""
-    changed = []
+    changed, after = [], max(latest(dst), 1)
     for f, new, old in zip(files, ex.map(lambda f: read(os.path.join(src, f)), files),
                            ex.map(lambda f: read(os.path.join(dst, f)), files)):
         if new is None:
             sys.exit('tree.py: %s went away during the copy' % f)
         if new != old:
-            put(os.path.join(dst, f), new)
+            put(os.path.join(dst, f), new, after)
             changed.append(f)
     return changed
 
