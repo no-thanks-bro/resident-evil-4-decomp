@@ -34,6 +34,7 @@
 #include "game.h"
 #include "geometry.h"
 #include "item.h"
+#include "light.h"
 #include "math.h"
 #include "mercenaries.h"
 #include "motion.h"
@@ -31354,57 +31355,3 @@ void Em10MercPointSet(cEm10* em)
     }
     MercSysSetPoint((MERCE_TYPE)type, 0);
 }
-
-#ifdef __OPTIMIZE__
-
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(create__t8cManager1Z6cLight);
-
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
-
-INCLUDE_ASM(func_0004B010);
-
-INCLUDE_ASM(func_0004B100);
-
-INCLUDE_ASM(func_0004B120);
-
-#else
-
-INCLUDE_ASM(fastAt__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(getActiveWork__t8cManager1Z6cLight);
-
-INCLUDE_ASM(addListFront__t8cManager1Z6cLightP6cLight);
-
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(create__t8cManager1Z6cLight);
-
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi); RETURNS_LOCAL(create__t8cManager1Z6cLightUiUi)
-
-
-INCLUDE_ASM(setNext__5cUnitP5cUnit);
-
-INCLUDE_ASM(isEmpty__5cUnit);
-
-
-INCLUDE_ASM(func_0007EEF8);
-
-INCLUDE_ASM(func_0007EF40);
-
-INCLUDE_ASM(func_0007EF78);
-
-INCLUDE_ASM(func_0007F020);
-
-INCLUDE_ASM(func_0007F158);
-
-INCLUDE_ASM(func_0007F1B0);
-
-INCLUDE_ASM(func_0007F2C0);
-
-INCLUDE_ASM(func_0007F2F8);
-
-INCLUDE_ASM(func_0007F328);
-
-#endif
