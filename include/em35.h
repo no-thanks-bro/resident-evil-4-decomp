@@ -21,10 +21,7 @@ struct EM35_WORK {
     s32 field_0x10;                   /* 0x10 */
     float field_0x14;                 /* 0x14 */
     u8 field_0x18[0x8];               /* 0x18 */
-    float field_0x20;                 /* 0x20 */
-    s32 field_0x24;                   /* 0x24 */
-    s32 field_0x28;                   /* 0x28 */
-    u8 field_0x2c[0x4];               /* 0x2C */
+    Vec field_0x20;                   /* 0x20 */
     YARARE_INFO field_0x30;           /* 0x30 */
     YARARE_INFO field_0x70;           /* 0x70 */
     YARARE_INFO field_0xb0;           /* 0xB0 */
