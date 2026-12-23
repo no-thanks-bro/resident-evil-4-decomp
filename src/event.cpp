@@ -1386,6 +1386,7 @@ int EventMgr::construct(Event* event, u32 id)
                 return 1;
             }
         }
+        /* FAKE: -1 goes through the counter and the return stands twice; `event->no = -1` takes another register */
         i = -1;
         event->no = i;
         return 1;
