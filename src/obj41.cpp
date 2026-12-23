@@ -582,13 +582,13 @@ static void Obj41_HitCtrl(cObj41* obj)
     if (off) {
         for (int i = 0; i < 5; i++) {
             if (wk->hit[i]) {
-                wk->hit[i]->field_0x40c |= 1;
+                wk->hit[i]->yarare.field_0x2c |= 1;
             }
         }
     } else {
         for (int i = 0; i < 5; i++) {
             if (wk->hit[i]) {
-                wk->hit[i]->field_0x40c &= ~1;
+                wk->hit[i]->yarare.field_0x2c &= ~1;
             }
         }
     }

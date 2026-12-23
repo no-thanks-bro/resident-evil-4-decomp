@@ -10,6 +10,7 @@ class cModel;
 class cSat;
 struct tagVec;
 
+/* A part of a body that can be hit: a capsule or a box at one of the parts of the model. */
 struct YARARE_INFO {
     Vec field_0x00;                  /* 0x00 */
     Vec field_0x10;                  /* 0x10 */
@@ -20,8 +21,8 @@ struct YARARE_INFO {
     s16 field_0x2e;                  /* 0x2E ? */
     float field_0x30;                /* 0x30 */
     float field_0x34;                /* 0x34 ? */
-    s32 field_0x38;                  /* 0x38 ? */
-    /* size 0x40 or more */
+    YARARE_INFO* next;               /* 0x38 */
+    /* size 0x40 */
 };
 
 void YarareInit(cEm*, float, float, float, float, float, short, u16);

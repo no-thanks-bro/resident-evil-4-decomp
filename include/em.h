@@ -7,9 +7,9 @@
 #include "vec.h"
 #include "manager.h"
 #include "model.h"
+#include "at_check.h"
 
 class cModel;
-struct YARARE_INFO;
 class cEm;
 class cPlayer;
 struct tagVec;
@@ -43,20 +43,7 @@ public:
 
 class cEm : public cModel {
 public:
-    u8 field_0x3e0[0x10];            /* 0x3E0 */
-    s32 field_0x3f0;                 /* 0x3F0 ? */
-    float field_0x3f4;               /* 0x3F4 ? */
-    float field_0x3f8;               /* 0x3F8 ? */
-    s32 field_0x3fc;                 /* 0x3FC ? */
-    float field_0x400;               /* 0x400 ? */
-    float field_0x404;               /* 0x404 ? */
-    float field_0x408;               /* 0x408 */
-    u16 field_0x40c;                 /* 0x40C */
-    u8 field_0x40e[0x2];             /* 0x40E */
-    s32 field_0x410;                 /* 0x410 ? */
-    s32 field_0x414;                 /* 0x414 ? */
-    void* field_0x418;               /* 0x418 ? */
-    s32 field_0x41c;                 /* 0x41C ? */
+    YARARE_INFO yarare;              /* 0x3E0: the first part of its body that can be hit */
     cDmgInfo dmg_info;               /* 0x420 */
     Vec target;                      /* 0x440 */
     s32 field_0x450;                 /* 0x450 ? */

@@ -2995,9 +2995,9 @@ void cEm10::move()
     }
     wk->flag &= 0xACC0C1A7;
     em->clearStatus(EM_STATUS_3);
-    em->field_0x40c |= 1;
+    em->yarare.field_0x2c |= 1;
     if ((wk->flag & 0x80) && !wk->parasite && !wk->parasite_em) {
-        em->field_0x40c &= ~1;
+        em->yarare.field_0x2c &= ~1;
     }
     Em10RouteCk(em);
     wk->flag &= ~0x4004004;
@@ -8684,7 +8684,7 @@ void Em10_R1_14(cEm10* em)
     if (wk->flag & 0x100) {
         wk->flag |= 0x40000;
     }
-    em->field_0x40c &= ~0x1;
+    em->yarare.field_0x2c &= ~0x1;
     switch (em->r_no[2]) {
     case 0:
         frame = (u32)((float)(*(u16*)EmMotion(em, 6) & 0x3FFF) * em->r_no[3] / 256.0f);
@@ -29294,7 +29294,7 @@ void cEm10::setReset()
         info->color.b = 0xFF;
     }
     Em10SetInit(em);
-    em->field_0x40c = 1;
+    em->yarare.field_0x2c = 1;
     MotionMove(em, NULL);
     Em10_R0_Move(em);
     em->partsWorldCalc();

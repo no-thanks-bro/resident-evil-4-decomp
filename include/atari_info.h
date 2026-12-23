@@ -21,7 +21,9 @@ public:
     u16 field_0x2a;                  /* 0x2A */
     cModel* field_0x2c;              /* 0x2C */
     float field_0x30;                /* 0x30 */
-    u8 field_0x34[0x2c];             /* 0x34 */
+    u8 field_0x34[0xc];              /* 0x34 */
+    Vec pos;                         /* 0x40: where it is in the world */
+    Vec old_pos;                     /* 0x50 */
     s32 field_0x60;                  /* 0x60 */
     /* size 0x70 */
 

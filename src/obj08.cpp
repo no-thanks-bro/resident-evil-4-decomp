@@ -291,11 +291,11 @@ static int Obj08_AtkPl(cObj08* obj)
         }
         if (wk->est_hit && wk->est_hit_no) {
             if (hit & 1) {
-                Obj08_HitEst(obj, pPL, from, (YARARE_INFO*)pPL->field_0x3e0);
+                Obj08_HitEst(obj, pPL, from, &pPL->yarare);
             }
             if (hit & 2) {
                 if (pSUB) {
-                    Obj08_HitEst(obj, pSUB, &obj->old_pos, (YARARE_INFO*)pSUB->field_0x3e0);
+                    Obj08_HitEst(obj, pSUB, &obj->old_pos, &pSUB->yarare);
                 }
             }
         } else {
