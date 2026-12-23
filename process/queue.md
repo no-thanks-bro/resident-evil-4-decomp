@@ -111,7 +111,7 @@ relatives; the next agent goes on where the last one stopped.
 | D17 | lane 5, 2nd session (not begun: `cockpit` `option` `title`; parked: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`; `create_screen_tex` of `id_tex` waits for the user's answer, `STATE.md`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | lane 6 | screens: `mes` `id_sys` `mc` `card` |
 | D19 | lane 7, 2nd session (`item` 75 of 77, parked `combine` 98.6% `load` 97.3%; not begun: `pzl` 50 functions) | items: `item` `pzl` |
-| D21 | lane 8 | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
+| D21 | done (for the tail: `buyupPrice` of `merchant` 61%, `MercSysMoveStart` of `mercenaries` 94.4%, both: what is moved out of a loop) | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
 | D20 | lane 9 | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
@@ -134,7 +134,8 @@ relatives; the next agent goes on where the last one stopped.
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | lane 14 | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
 | G14 | lane 1 | screens: `ss_map` 43 |
-| G20 | open | screens: `ss_shop` 39 (after `merchant`), `ss_pzzl` 33 (after `pzl`) |
+| G20 | lane 8 | screens: `ss_shop` 39 |
+| G21 | open | screens: `ss_pzzl` 33 (after `pzl`) |
 | G15 | open | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
 | G16 | lane 4 | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
 | G17 | open | rooms of the castle `r200` to `r22c`, small ones first |
