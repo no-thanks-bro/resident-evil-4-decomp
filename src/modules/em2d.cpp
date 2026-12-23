@@ -1,5 +1,5 @@
-/* The flying insect that walks on walls and spits acid. The texts call such a creature Novistador, without the
-   number. */
+/* The flying insect that walks on walls and spits acid. The texts speak of "Novistadors" and probably
+   mean this creature, but nothing ties the word to the number. */
 #include "new.h"
 #include "flag.h"
 #include "global.h"

@@ -1,4 +1,4 @@
-/* Room 103: three shelves, the dead villager and the cesspits whose covers the player can close */
+/* Room 103: the farm: ten dead villagers, three shelves, and the cesspits whose covers the player can close */
 #include "flag_rsf.h"
 #include "EtcModel.h"
 #include "atari.h"

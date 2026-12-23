@@ -1,4 +1,4 @@
-/* Room 51d: an event, and the way on to r51e */
+/* Room 51d: the fight against the boss (em3f), then an event and the way on to r51e */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"

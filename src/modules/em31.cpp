@@ -1,5 +1,5 @@
 /* The boss of room 332, the last one: a body on legs with claws and eyes on them, and another half that belongs to
-   it; the room calls it Saddler. */
+   it. It is called Saddler here, who is in the texts, but nothing ties him to the number. */
 #include "new.h"
 #include "flag.h"
 #include "global.h"

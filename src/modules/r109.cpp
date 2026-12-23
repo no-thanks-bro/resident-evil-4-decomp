@@ -1,4 +1,4 @@
-/* Room 109: three walls that are always whole here; no enemies and no events */
+/* Room 109: three walls that are always whole here; no events */
 #include "new.h"
 #include "noname.h"
 #include "flag_rsf.h"

@@ -1,4 +1,4 @@
-/* Room 326: a body that begins to move when the player has been here */
+/* Room 326: a body that begins to move a while after a box of the room is opened; a shot ends it */
 #include "flag_rsf.h"
 #include "at_check.h"
 #include "em.h"

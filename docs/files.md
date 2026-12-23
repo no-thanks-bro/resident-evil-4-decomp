@@ -54,22 +54,22 @@ from anywhere else are not used; where the game does not tell, it says "not clea
 | `em2a` | The bear trap and the mine with a wire. | states of `cEm2a`; the dog's trap; lists: 100, 105, 106, 107, 10a, 111, 113, 21a, 505, 507 |
 | `em2b` | The giant, "El Gigante" in the texts: throws rocks and trees, holds the player; a parasite on its back. | text of `ss_file`; room 224 "I have to kill those giants"; lists: 119, 11e, 224, 50a |
 | `em2c` | The boss of room 221: hides, strikes with a long tail and from the ceiling; can be frozen. | room 221: `appearBoss`, shutter, cold gas tanks; its name is not in the texts; lists: 221 |
-| `em2d` | The flying insect that walks on walls and spits acid. The texts call such a creature Novistador, without the number. | states of `cEm2d`; rooms 205, 20a, 213, 21d |
+| `em2d` | The flying insect that walks on walls and spits acid. The texts speak of "Novistadors" and probably mean this creature, but nothing ties the word to the number: name not on the disc. | states of `cEm2d`; rooms 205, 20a, 213, 21d |
 | `em2e` | A small winged insect that sits on the floor or a wall. | states of `cEm2e`; not in the lists of Leon's game |
 | `em2f` | The monster of the lake, "Del Lago" in the texts. | room 10b (boat), text of `ss_file`; states of `cEm2f`; lists: 10b |
 | `em30` | Something with three parasites on its back that goes to the player or his partner; what it is, is not clear. | states of `cEm30`; only in list 8, which holds test values |
-| `em31` | The boss of room 332, the last one: a body on legs with claws and eyes on them, and another half that belongs to it; the room calls it Saddler. | states of `cEm31`; room 332; lists: 332, 51e |
+| `em31` | The boss of room 332, the last one: a body on legs with claws and eyes on them, and another half that belongs to it. The source calls it Saddler, who is in the texts, but nothing ties him to the number: name not on the disc. | states of `cEm31`; room 332; lists: 332, 51e |
 | `em32` | The boss of room 31b, who fights with long arms and a tail. | room 31b (container blocks); states of `cEm32`; lists: 31b |
 | `em34` | An enemy with two cloths that goes to the player or his partner; what it is, is not clear. | states of `cEm34`; not in the lists of Leon's game |
-| `em35` | Mendez, the chief of the village: first the whole man, then his upper half on the beams of the barn. | room 11f; text "Chief, Bitores Mendez"; lists: 11f |
+| `em35` | Mendez, the chief of the village: first the whole man, then his upper half on the beams of the barn. | room 11f and its music `r11f_mendez.adx`; text "Chief, Bitores Mendez"; lists: 11f |
 | `em36` | The Regenerator: grows again, five parasites in its body that only the infrared scope shows. | text of `ss_file` (Luis' Memo 3); states of `cEm36`; lists: 306, 307, 308, 309, 30d, 310, 326, 51b |
-| `em38` | Salazar in the wall: a body with a head that bites and one eye, two arms behind covers, and he himself behind a shell. | states of `cEm38`; room 228; lists: 228 |
+| `em38` | Salazar in the wall: a body with a head that bites and one eye, two arms behind covers, and he himself behind a shell. | states of `cEm38`; room 228, the last fight of stage 2; text "Salazar's dead" in the radio calls of stage 3; lists: 228 |
 | `em39` | Krauser: knife, guns, bow, and the arm that becomes a blade. | room 31c text "Krauser... What happened to you?"; `cEm39`; lists: 31c, 40e, 51c |
 | `em3a` | The robots: two kinds fly and shoot, one walks on legs and explodes near the player. | states of `cEm3a`; room 31c; lists: 31c |
 | `em3b` | Something large that walks along its way, with a rider or without, burns, falls and explodes, and crushes who stands where it treads; what it is, is not clear. | states of `cEm3b`; rooms 118, 11d, 200, 301, 502 |
 | `em3c` | The living armour, a parasite in it: some stand at the wall and strike when the player goes past. | states of `cEm3c`; rooms 20e, 216; text "Four Knights shall clear the path" (212) |
 | `em3d` | The helicopter that helps the player; its pilot speaks. | states of `cEm3d`; room 320; text "Mike... I'll make sure they pay!" (321); lists: 320, 518 |
-| `em3f` | The boss of room 51d in Ada's story, with a long arm and a parasite; the code calls it Saddler, no text ties the name to the number. | states of `cEm3f`; lists: 51d |
+| `em3f` | The boss of room 51d in Ada's story, with a long arm and a parasite. It may be Saddler, who is in the texts, but nothing ties him to the number: name not on the disc. | states of `cEm3f`; lists: 51d |
 | `em40_set` | The villagers and cultists of em40: kinds 0, 1, 3, 4, 7, 8, 9 of `cEm10`, with their models, weapons and sounds. | class `cEm10`, switch over `type`; in none of the lists |
 | `em41_set` | The villagers and cultists of em41: kinds 0, 1, 3, 4, 7, 8, 9 of `cEm10`, with their models, weapons and sounds. | class `cEm10`, switch over `type`; in none of the lists |
 | `em42_set` | The villagers of em42: kinds 1, 3, 11, 12 of `cEm10`, with their models, weapons and sounds. | class `cEm10`, switch over `type`; lists: 502 |
@@ -104,35 +104,35 @@ Evidence for the stage: the item "Treasure Map (Village)".
 
 | room | what it is | evidence | module |
 | --- | --- | --- | --- |
-| `r100` | The first house by the road, the police car, the broken bridge. | text "The bridge is out" | st1_0 |
-| `r101` | The village: a fight that ends when a bell rings; a tower from which the player is driven down. | text "They must be pressing against it"; `fightTask`, `bellTask` | st1_1 |
-| `r102` | A place with lamps that go out when they are shot. | `lampTask` | st1_1, st1_3 |
-| `r103` | The farm with the treasure and the ten dead villagers. | text "a stinkin' pool of manure"; `treasureTask` | st1_1, st1_3 |
-| `r104` | A door with an indentation for a hexagonal emblem; three enemies come back when all are dead. | text "hexagonal indentation"; `reserveTask` | st1_1 |
-| `r105` | A house whose locked door is opened by turning a crystal ball. | text "It's a large crystal ball" | st1_1 |
-| `r106` | The way on which the rock rolls after the player. | `rockTask` | st1_1 |
-| `r107` | A hut with a shelf, beside the water with the fish. | `setWaterTask`, `openShelf` | st1_1 |
-| `r108` | The graveyard at the church: the dial with the insignias, the bell. | text "3 family insignias" | st1_1, st1_3 |
-| `r109` | A gate behind which something growls. | text "I can hear something growling" | st1_1 |
-| `r10a` | The church lake: enemies on the shore. | text "Church Lake" | st1_1 |
-| `r10b` | The lake: the fight against its monster from the boat. | `bossTask`, `setFish` | st1_1 |
-| `r10c` | The waterfall: the lever that stops the water, boxes on ropes, the hole behind it. | `waterTask`; text "current is too strong" | st1_2 |
-| `r10d` | A store of the merchant. | text "Where'd he get all this artillery?" | st1_2 |
-| `r10e` | A second store of the merchant. | text "enough weapons here" | st1_2 |
-| `r10f` | The cable cars out of the village, and the lift. | `rideTask`, `gondolaEmTask` | st1_3 |
-| `r111` | The village at night: the gate is boarded up. | text "gate's been boarded" | st1_3 |
-| `r112` | Room 102 again, in the thunderstorm. | `thunderTask`, `lampTask` | st1_3 |
-| `r113` | The farm at night: Ashley climbs over and opens the door. | `doorAshleyTask` | st1_3 |
-| `r117` | The church inside: the three coloured lights that make a picture. | `lightTask`; text "What color light" | st1_3 |
-| `r118` | The graveyard at the church at night. | text "3 family insignias"; `lightningOn` | st1_3 |
-| `r119` | The giant that breaks the huts, with the dog that helps. | `bossTask`, `helperTask`, `breakHut` | st1_2 |
-| `r11a` | The shore of the lake at night: enemies who come again. | text "Church Lake" | st1_2 |
-| `r11b` | The boat over the lake at night. | `boatTask`, `emSceneTask` | st1_2 |
-| `r11c` | The house in which Luis helps the player against the villagers. | `fightTask`; text "Which gate will you open?" | st1_3 |
-| `r11d` | The way with two gates, where Ashley can hide. | text Ashley, "that hag's neck must be the key" | st1_3 |
-| `r11e` | The way on which two walls must be broken while a giant is there; two rocks to shoot down. | `breakTask`, `rockTask`; text "Maybe the key's around here somewhere" | st1_3 |
-| `r11f` | The burning barn in which the player fights Mendez (em35). | `setFire`, `bossTask`, `upperTask` | st1_3 |
-| `r120` | The opening: only the film and the start of the game. | `R120Event` | st1_0 |
+| `r100` | The road where the game begins: the car with the two policemen, the house with the first villager, the bridge. | text "The bridge is out" | st1_0 |
+| `r101` | The village: the fight until the bell rings. There is a tower from which the player is driven down. | text "They must be pressing against it"; `fightTask`, `bellTask` | st1_1 |
+| `r102` | The lid of a coffin, two groups of lamps and the event r102s00. The lamps go out when they are shot. | `lampTask` | st1_1, st1_3 |
+| `r103` | The farm: ten dead villagers, three shelves, and the cesspits whose covers the player can close. | text "a stinkin' pool of manure"; `treasureTask` | st1_1, st1_3 |
+| `r104` | Groups of enemies that come again, those that patrol, and the event with the button at the first visit. The door has an indentation for a hexagonal emblem. | text "hexagonal indentation"; `reserveTask` | st1_1 |
+| `r105` | A house with a puzzle at the door, five boxes, the cesspit with a lid that a shot lets fall, the end of a chapter. The puzzle is a crystal ball that is turned. | text "It's a large crystal ball" | st1_1 |
+| `r106` | The way with the rock that rolls after the player, two doors with an item, the end of a chapter. | `rockTask` | st1_1 |
+| `r107` | Two shelves and three groups of enemies that come when the player goes by. The shelves are in a hut beside the water with the fish. | `setWaterTask`, `openShelf` | st1_1 |
+| `r108` | The bell, and the door with the dial and its seven signs. The place is the graveyard at the church; the signs are family insignias. | text "3 family insignias" | st1_1, st1_3 |
+| `r109` | Three walls that are always whole here; no events. Behind the gate something growls. | text "I can hear something growling" | st1_1 |
+| `r10a` | The water with the rock that rolls, and enemies in three groups, the next when few are left. The water is the church lake. | text "Church Lake" | st1_1 |
+| `r10b` | The lake: the boat and the boss in the water. The boss is its monster (em2f). | `bossTask`, `setFish` | st1_1 |
+| `r10c` | The waterfall: the lever that shuts the water off, the three boxes on ropes, the cover behind. | `waterTask`; text "current is too strong" | st1_2 |
+| `r10d` | A store of the merchant; nothing happens here. | text "Where'd he get all this artillery?" | st1_2 |
+| `r10e` | A store of the merchant on the way in and out of the fight of r119; which enemies are there depends on the part the player came to. | text "enough weapons here" | st1_2 |
+| `r10f` | The gondola lift. It goes out of the village. | `rideTask`, `gondolaEmTask` | st1_3 |
+| `r111` | The village (r101) later, in a thunderstorm. The gate is boarded up. | text "gate's been boarded" | st1_3 |
+| `r112` | The place of r102 later: thunder, and the same two groups of lamps. | `thunderTask`, `lampTask` | st1_3 |
+| `r113` | A place like r103, later: three shelves, the hidden door and the scene with Ashley. It is the farm at night; Ashley climbs over and opens the door. | `doorAshleyTask` | st1_3 |
+| `r117` | The puzzle of the three coloured lights that opens the bars, and the way down to Ashley. It is the church inside. | `lightTask`; text "What color light" | st1_3 |
+| `r118` | Thunder, a scene when the player comes, and Ashley, who speaks to him. It is the graveyard at the church at night. | text "3 family insignias"; `lightningOn` | st1_3 |
+| `r119` | The fight with the giant (em2b) between three huts. The dog helps. | `bossTask`, `helperTask`, `breakHut` | st1_2 |
+| `r11a` | A way with enemies that come one after the other. It is the shore of the lake at night. | text "Church Lake" | st1_2 |
+| `r11b` | The shore in the rain where the boat lands. | `boatTask`, `emSceneTask` | st1_2 |
+| `r11c` | The house that the player holds together with Luis, and the lever for the two gates. | `fightTask`; text "Which gate will you open?" | st1_3 |
+| `r11d` | A yard with buildings: the hiding place, the man with the item, enemies that patrol. Ashley can hide; there are two gates. | text Ashley, "that hag's neck must be the key" | st1_3 |
+| `r11e` | The giants (em2b), the two rocks that a shot lets fall, the walls and doors that break. | `breakTask`, `rockTask`; text "Maybe the key's around here somewhere" | st1_3 |
+| `r11f` | The burning house: the fight with the boss (em35). The boss is Mendez. | `setFire`, `bossTask`, `upperTask` | st1_3 |
+| `r120` | No place: plays the opening films and goes on to r100. | `R120Event` | st1_0 |
 
 ### Stage 2: the castle
 
@@ -140,48 +140,48 @@ Evidence for the stage: the item "Treasure Map (Castle)".
 
 | room | what it is | evidence | module |
 | --- | --- | --- | --- |
-| `r200` | The castle for the first time: the bridge goes up, a torch lights the barrels. | text "Going back to the village"; `gateLook` | st2_0 |
-| `r201` | The prison and the wall with the picture in three parts. | text "A prison perhaps?"; `pieceTask` | st2_0 |
-| `r202` | The way under the catapults, with a tower and a handle. | `catapultTask`, `towerTask`, `handleTask` | st2_0 |
-| `r203` | The hall where the player finds Ashley again. | `ashleyEvent`, `gatherTask` | st2_0 |
-| `r204` | The hall with the praying enemies and the two ropes. | `viewTask`, `gateTask` | st2_1 |
-| `r205` | The corridor with the blades and the water that drains. | `bladeTask`, `drainWater` | st2_1 |
-| `r206` | The room where Ashley is held by three shackles that Leon shoots off; then the player plays Ashley. | `ashleyTask`, `changePlayer` | st2_1 |
-| `r207` | The hall with the golden and the platinum sword in the plates. | text "mounted on the gold plate" | st2_0 |
-| `r208` | The bridge with the two handles that Ashley turns while enemies come. | text "Who will operate?" | st2_0 |
-| `r209` | The great hall with the lifting walls, the leader and the gallery key. | text "You used the Gallery Key"; `leaderTask` | st2_1 |
-| `r20a` | The wall over which Ashley is lifted. | `doorEvent` | st2_1 |
-| `r20b` | The hall of two moons: the case for the crest. | text "Two Moons Make One" | st2_1 |
-| `r20c` | A hall with a grating that goes up and down and the bell to ring. | text "Bread begins the meal of life"; `targetTask` | st2_1 |
-| `r20d` | The part that Ashley plays, with low passages, grating and lanterns; the turning statue. | text "Turn the dais?"; `crawlTask` | st2_1 |
-| `r20e` | The picture of eight stones that Ashley pushes to their places. | `puzzleEvent`; text "symbol of some sort" | st2_1 |
-| `r20f` | The gate with the wheel; enemies as the player goes on. | `turnValve`, `enemyTask` | st2_1 |
-| `r210` | The lift on a wheel that Ashley and the player use together. | `liftUp`, `doorPush` | st2_0 |
-| `r211` | The door with the two grails. | text "A toast to our Royal Majesty" | st2_2 |
-| `r212` | The room of four knights: switches in the floor, the ceiling that comes down, the drill. | text "Four Knights shall clear the path" | st2_2 |
-| `r213` | The turning bridge that hangs on chains, with a nest above it. | `chainDamage`, `nestTask`; text "It's a lever for the bridge" | st2_2 |
-| `r214` | The hall with the catapults and the lever that turns the bridge. | text "lever to rotate the brigde" | st2_2 |
-| `r215` | The trap in which the button has to be pressed in time. | `escapeOk` | st2_2 |
-| `r216` | The enemies on turning poles that guard the Queen's Grail. | text "wrath of evil"; `battleTask` | st2_2 |
-| `r217` | The clock tower whose gears are jammed. | text "Something's jammed in the gears" | st2_2 |
-| `r218` | A room with bells in which the player is locked in with two enemies. | `bellTask`, `closeTask` | st2_2 |
-| `r219` | A door that the two push open together. | `doorPush` | st2_2 |
-| `r21a` | The offering to the lion: the trap with the ceiling that crushes. | text "Up ahead rests the offering to the lion" | st2_3 |
-| `r21b` | A train that stops on its way, with two switches. | `stopTask`, `switchTask` | st2_3 |
-| `r21d` | The mirrors that turn a light, the block with spikes, the lift. | text "The two lights shall shine" | st2_3 |
-| `r220` | The lift with a door of two halves. | `liftTask` | st2_3 |
-| `r221` | The elevator shaft and its power, with a boss (em2c) that can be frozen. | text "It's a power unit"; `bossBgmTask` | st2_3 |
-| `r222` | The cage and the gates over the bridge with chains, which the player shoots. | `chainTask`, `fallCage` | st2_0 |
-| `r223` | The trolley and the rock that has to be blown up. | text "lever to move the trolley" | st2_3 |
-| `r224` | The pit where the two giants fall in. | text "kill those giants"; `dropGiant` | st2_3 |
-| `r225` | The lion's sacrifice: the wheel door and the small lift. | text "Offer the sacrifice to the lion" | st2_3 |
-| `r226` | The giant statue that walks after the player over the bridge. | `startRobo`, `bridgeTask` | st2_3 |
-| `r227` | The lift that is too heavy, and the barrel that rolls. | text "over the load capacity" | st2_3 |
-| `r228` | The fight against Salazar. | `bossTask`; em38 | st2_3 |
-| `r229` | The room with the lava; a radio message. | `radioTask`, `setTexBlend` | st2_3 |
-| `r22a` | The ladder at the end of the chapter. | `ladderTask`, `SceSetChapterEnd` | st2_3 |
-| `r22b` | A short way at the end of the chapter. | end of the chapter | st2_3 |
-| `r22c` | The shooting range of the merchant, with the bottle caps to win. | text "Shooting Range" | st2_4 |
+| `r200` | The bridge to the castle: the enemy that sets the barrels on fire, the bridge that goes up behind the player. | text "Going back to the village"; `gateLook` | st2_0 |
+| `r201` | The prisoner behind the gate, the wall with the three pieces, the fire that a switch puts out. The place is a prison; the pieces make a picture. | text "A prison perhaps?"; `pieceTask` | st2_0 |
+| `r202` | The catapults on the walls, the tower they hit and the gate that the player lifts. | `catapultTask`, `towerTask`, `handleTask` | st2_0 |
+| `r203` | A hall with a locked door, where Ashley runs away and is found again. | `ashleyEvent`, `gatherTask` | st2_0 |
+| `r204` | The gate that the enemies let down when they have seen the player. The enemies pray when he comes; two ropes lead down. | `viewTask`, `gateTask` | st2_1 |
+| `r205` | The water that a lever lets off, enemies one after the other, and the blades. | `bladeTask`, `drainWater` | st2_1 |
+| `r206` | Ashley chained to the wall: the shots that free her, and her way out while the player protects her. | `ashleyTask`, `changePlayer` | st2_1 |
+| `r207` | The door that opens when both halves are in their places. The halves are a golden and a platinum sword. | text "mounted on the gold plate" | st2_0 |
+| `r208` | The hall with the bridge: two switches in the floor, and the handles that Ashley turns while the player protects her. | text "Who will operate?" | st2_0 |
+| `r209` | The leader in the upper room, and the big hall with its four doors, the bridges and the lift. The gallery key is used here. | text "You used the Gallery Key"; `leaderTask` | st2_1 |
+| `r20a` | The wall that Ashley is lifted over to open the door from the other side. | `doorEvent` | st2_1 |
+| `r20b` | A room of two floors with enemies that come by the places the player reaches, and the gate of the crest. The crest is the one of two moons. | text "Two Moons Make One" | st2_1 |
+| `r20c` | The target that turns when the bell is shot, and the grating that falls behind the player. | text "Bread begins the meal of life"; `targetTask` | st2_1 |
+| `r20d` | Ashley alone: the gratings with their handles, and the statue that opens the gate. The way leads through low passages, with lanterns. | text "Turn the dais?"; `crawlTask` | st2_1 |
+| `r20e` | Ashley alone: the picture of nine stones, the levers with their gratings, the armours. Ashley pushes eight of the stones about, the ninth completes the picture. | `puzzleEvent`; text "symbol of some sort" | st2_1 |
+| `r20f` | The gate that a valve opens, and three groups of enemies. | `turnValve`, `enemyTask` | st2_1 |
+| `r210` | The lift that the player and Ashley ride. It hangs on a wheel; the two also push heavy doors open. | `liftUp`, `doorPush` | st2_0 |
+| `r211` | The door that opens when both grails are in their places. | text "A toast to our Royal Majesty" | st2_2 |
+| `r212` | The ceiling that comes down, four switches in the floor and the machine with the drill. The text of the room speaks of four knights. | text "Four Knights shall clear the path" | st2_2 |
+| `r213` | The nest under the ceiling, and the bridge that comes down when its two chains are shot. A lever turns the bridge first. | `chainDamage`, `nestTask`; text "It's a lever for the bridge" | st2_2 |
+| `r214` | The catapults in front of the gate, the lever that turns the bridge and opens the gate, and the hall behind it. | text "lever to rotate the brigde"; `leverTask` | st2_2 |
+| `r215` | No place: the player falls and has to press the button in time. | `escapeOk` | st2_2 |
+| `r216` | The gate closes when the player takes the item, and three poles bring six enemies. The item is the Queen's Grail. | text "wrath of evil"; `battleTask` | st2_2 |
+| `r217` | The machine that a lever starts when the five targets are hit. Until then something is jammed in the gears. | text "Something's jammed in the gears" | st2_2 |
+| `r218` | The fences that lock the player in with two enemies, and two bells. | `bellTask`, `closeTask` | st2_2 |
+| `r219` | The two heavy doors that the player and Ashley push open together, and a box. | `doorPush`, `doorArrive`, `openBox` | st2_2 |
+| `r21a` | The ceiling that comes down until four lamps are shot, and the key door. | text "Up ahead rests the offering to the lion" | st2_3 |
+| `r21b` | The ride on the train with its two switches. | `stopTask`, `switchTask` | st2_3 |
+| `r21d` | The two mirrors that lead the light to the gate, and the traps behind it. One of the traps is a block with spikes; a lift goes to room 225. | text "The two lights shall shine" | st2_3 |
+| `r220` | A lift; no enemies and no events. Its door has two halves. | `liftTask` | st2_3 |
+| `r221` | The boss in the corridors (em2c): the lift that needs its time, and the tanks of cold gas. | text "It's a power unit"; `bossBgmTask` | st2_3 |
+| `r222` | The cage and the two lids that hang on chains over the water. | `chainTask`, `fallCage` | st2_0 |
+| `r223` | The lift with its lever and button, and the rock that dynamite breaks. The texts call the lift a trolley. | text "lever to move the trolley" | st2_3 |
+| `r224` | The two giants (em2b) over the melted iron: the trapdoor with its lever, and the wire. | text "kill those giants"; `dropGiant` | st2_3 |
+| `r225` | The wheel that opens the door, the wall with the key, and the lift that ends the chapter. | text "Offer the sacrifice to the lion" | st2_3 |
+| `r226` | The giant statue (obj_robo) that runs after the player through the passage and over the bridge. | `startRobo`, `bridgeTask` | st2_3 |
+| `r227` | The lift with the two cupboards that enemies jump onto, and the gondola. The two cupboards make the lift too heavy; barrels roll. | text "over the load capacity" | st2_3 |
+| `r228` | The fight with the boss (em38) and its scenes. The boss is Salazar. | `bossTask`; em38 | st2_3 |
+| `r229` | A film, a radio message, and the lava. | `movieEvent`, `radioTask`, `setTexBlend` | st2_3 |
+| `r22a` | The ladder and the lift; an event ends the chapter. | `ladderTask`, `SceSetChapterEnd` | st2_3 |
+| `r22b` | No place: the event that ends the chapter. | end of the chapter | st2_3 |
+| `r22c` | The shooting range of the merchant with its four games. Bottle caps can be won. | text "Shooting Range" | st2_4 |
 
 ### Stage 3: the island
 
@@ -189,99 +189,99 @@ Evidence for the stage: the item "Treasure Map (Island)".
 
 | room | what it is | evidence | module |
 | --- | --- | --- | --- |
-| `r300` | The island: the beam that is turned over mirrors. | text "reflector rotates" | st3_0 |
-| `r301` | The gate of the first yard, opened from behind. | `openGateTask`, `breakWallTask` | st3_0 |
-| `r303` | A room with rotten meat, a locker, and an enemy who throws something over. | text "This meat's rotten"; `openLocker`, `fallTask` | st3_0 |
-| `r304` | A room with a camera and a locker, where two enemies wait. | text "They've turned off the camera" | st3_0 |
-| `r305` | The shutter from behind which enemies shoot. | `shutterTask` | st3_0 |
-| `r306` | The doors with the card keys, one of them the freezer. | text "card key"; freezer | st3_0 |
-| `r307` | The laboratory with the panel of lamps. | text "autopsy"; `panelTask` | st3_0 |
-| `r308` | The freezer room: the frozen bodies and the machine. | text "cryogenic device" | st3_0 |
-| `r309` | A room in which an enemy breaks out who carries a key on his back. | `startTask`, `keyTask` | st3_0 |
-| `r30a` | A lift; the radio signal is jammed. | text "The radio signal's being jammed"; `moveLift` | st3_0 |
-| `r30b` | The waste dump with the crane. | text "operating the overhead crane" | st3_0 |
-| `r30c` | The place where Ashley is locked in. | text "get her out of here"; `meetEvent` | st3_0 |
-| `r30d` | The heavy door with two cranks for two people. | text "levers on both sides of the door" | st3_1 |
-| `r30e` | A room with other enemies on the way back than at first. | `setEnemies` | st3_0 |
+| `r300` | The arrival on the island: a searchlight, and two mirrors that lead a laser beam to the door. | text "reflector rotates" | st3_0 |
+| `r301` | Enemies come in groups; a wall that only an explosion breaks, a gate with a lever. | `openGateTask`, `breakWallTask` | st3_0 |
+| `r303` | An enemy throws something over; a voice. There is rotten meat, and a locker. | text "This meat's rotten"; `openLocker`, `fallTask` | st3_0 |
+| `r304` | An event, and two enemies who come afterwards. There is a camera, and a locker. | text "They've turned off the camera" | st3_0 |
+| `r305` | The shutter through which the enemies shoot. | `shutterTask` | st3_0 |
+| `r306` | Enemies, and a door that opens with a key. The key is a card key; one of the doors is the freezer's. | text "card key"; freezer | st3_0 |
+| `r307` | The panel with the lamps that locks the door, and the enemy on the table. The room is a laboratory. | text "autopsy"; `panelTask` | st3_0 |
+| `r308` | The machine with the switch; the enemy who comes when the player takes the item. It is the freezer room, with frozen bodies. | text "cryogenic device" | st3_0 |
+| `r309` | The enemy who breaks out and carries the key on his back. | `startTask`, `keyTask` | st3_0 |
+| `r30a` | The lift. The radio signal is jammed. | text "The radio signal's being jammed"; `moveLift` | st3_0 |
+| `r30b` | The crane with the magnet. The place is a waste dump. | text "operating the overhead crane" | st3_0 |
+| `r30c` | The prison of Ashley. | text "get her out of here"; `meetEvent` | st3_0 |
+| `r30d` | The two cranks that Leon and Ashley turn together, and the heavy door. | text "levers on both sides of the door" | st3_1 |
+| `r30e` | The enemies are others on the way back than the first time. | `setEnemies` | st3_0 |
 | `r30f` | The ride on the bulldozer that Ashley drives. | text "hurry back to the bulldozer" | st3_1 |
-| `r310` | The boxes that the two push over the edge. | `pushBox0`, `hideLid0` | st3_1 |
+| `r310` | The two heavy boxes that Leon and Ashley push together. They push them over the edge. | `pushBox0`, `hideLid0` | st3_1 |
 | `r311` | The wrecking ball that breaks the wall. | text "control panel for the wrecking ball" | st3_1 |
-| `r312` | The second door with two cranks. | text "levers on both sides of the door" | st3_1 |
-| `r315` | The place where Leon and Ashley land after the fall. | text "This thing's totaled"; `playerLand`, `ashleyLand` | st3_2 |
-| `r316` | A yard in the rain and the house beside it. | `insideTask`, `ambushTask` | st3_2 |
-| `r317` | The meeting with Krauser: the fight of buttons. | `pushButton0` | st3_2 |
+| `r312` | The second door with two cranks; a box. | text "levers on both sides of the door" | st3_1 |
+| `r315` | The player and Ashley land here after the fall. | text "This thing's totaled"; `playerLand`, `ashleyLand` | st3_2 |
+| `r316` | A house in the rain, and the way out of the room. | `insideTask`, `ambushTask` | st3_2 |
+| `r317` | The talk with Krauser, and a lift. In the talk the player has to press buttons in time. | `pushButton0` | st3_2 |
 | `r318` | The passage with the laser beams. | `laserTask` | st3_2 |
-| `r31a` | The lift that comes from room 318. | `R31aInit` | st3_2 |
-| `r31b` | The three blocks that fall down one after the other, with the boss em32. | text "container-rig"; `bossTask` | st3_2 |
-| `r31c` | The ruins: the last fight against Krauser. | text "Krauser... What happened to you?" | st3_2 |
-| `r31d` | A place with a view of a door on the other side. | text "door in the distance" | st3_2 |
-| `r320` | The way with the helicopter: guns, tower and gates. | `moveHeliTarget`; em3d | st3_3 |
-| `r321` | What is left behind after a scene: a moving object and its effect. | text "Mike... I'll make sure they pay!"; `eventS00` | st3_3 |
+| `r31a` | The lift that comes from r318. | `R31aInit` | st3_2 |
+| `r31b` | The three blocks that fall down, with the boss who follows the player. They are parts of a container rig; the boss is em32. | text "container-rig"; `bossTask` | st3_2 |
+| `r31c` | The ruins with the fight against Krauser and the bombs in the tower. | text "Krauser... What happened to you?" | st3_2 |
+| `r31d` | A place with a view of a door on the other side; a box. | text "door in the distance" | st3_2 |
+| `r320` | The fight in which a helicopter helps the player. There are guns, a tower and gates. | `moveHeliTarget`; em3d | st3_3 |
+| `r321` | An event, and what it leaves behind. | text "Mike... I'll make sure they pay!"; `eventS00` | st3_3 |
 | `r325` | A scene; then the player goes on from another place. | `R325EventS00` | st3_3 |
-| `r326` | A place with a body that begins to move when it is touched. | text "What the hell is this thing...?"; `objTask` | st3_3 |
-| `r327` | The electronic locks with the card key. | text "release the 2 electronic locks" | st3_3 |
+| `r326` | A body that begins to move a while after a box of the room is opened; a shot ends it. | text "What the hell is this thing...?"; `objTask` | st3_3 |
+| `r327` | The gate with two slots for a card. The slots are electronic locks. | text "release the 2 electronic locks" | st3_3 |
 | `r328` | A room with nothing of its own; what it is is not clear. | only an empty `Init` and `Main` | st3_3 |
-| `r329` | A room with an event that moves one object. | text "What were they going to do to her?" | st3_3 |
-| `r330` | A machine with a number and lines on its screen. | text "I have no idea how this thing works" | st3_3 |
-| `r331` | A room with two events. | `eventS00` | st3_3 |
-| `r332` | The last fight (em31), on floors that open, with cranes. | text "The emergency system has been deactivated"; `craneTask`, `hatchTask` | st3_3 |
-| `r333` | The way out on the jet-ski, and the end of the game. | text "Jet-ski Key"; `rideOn`, `ending` | st3_3 |
-| `r334` | The second half of the ride on the bulldozer. | `bullTask` | st3_1 |
+| `r329` | An event, after which Ashley goes with the player. | text "What were they going to do to her?" | st3_3 |
+| `r330` | An event at a screen. The screen shows a number and lines. | text "I have no idea how this thing works" | st3_3 |
+| `r331` | Two events: after the first the player goes on to room 332; the second, on the way back while the time runs down, leads to room 333. | `eventS00`, `eventS10` | st3_3 |
+| `r332` | The last fight, against the boss (em31): cranes that hit him, hatches in the floor. | text "The emergency system has been deactivated"; `craneTask`, `hatchTask` | st3_3 |
+| `r333` | The way out on the jet-ski, and the end of the game. | item "Jet-ski Key"; `rideOn`, `ending` | st3_3 |
+| `r334` | The second half of the ride on the bulldozer (r30f): it begins on the lift. | `bullTask` | st3_1 |
 
 ### Stage 4: the Mercenaries (400 to 404), then Ada's mission for the five samples
 
 | room | what it is | evidence | module |
 | --- | --- | --- | --- |
-| `r400` | The Mercenaries, first place. | text "The Mercenaries"; `src/mercenaries.cpp` | st4_0 |
-| `r402` | The Mercenaries, second place, with the gate. | `gateTask`; `src/mercenaries.cpp` | st4_0 |
-| `r403` | The Mercenaries, third place, with the rope to slide down. | `src/mercenaries.cpp` | st4_0 |
-| `r404` | The Mercenaries, fourth place. | `src/mercenaries.cpp` | st4_0 |
-| `r405` | The start of Ada's mission: collect five samples. | text "Collect 5 Plaga Samples" | st4_0 |
-| `r406` | The part with the locked door and the wall that only an explosion breaks. | text "another way into the complex" | st4_0 |
-| `r40a` | The room after 406, to which the player falls. | `playerLand` | st4_0 |
-| `r40b` | A room with one item and three enemies. | `lookItem` | st4_0 |
-| `r40c` | A room with a locked box. | `openLockBox` | st4_0 |
-| `r40d` | The control room with the locks of the doors. | text "security control panel" | st4_0 |
-| `r40e` | The place where Ada calls the chopper; a boss, and the end of her mission. | text "I can contact my evac chopper"; `bossTask`, `escape` | st4_0 |
-| `r40f` | The gate with the control panel. | text "control panel for the door" | st4_0 |
-| `r410` | A room with an open box. | `openedBox` | st4_0 |
-| `r411` | The room whose door opens when the first enemy is dead. | `waitEnemies` | st4_0 |
+| `r400` | A place of The Mercenaries. It is the first one. | text "The Mercenaries"; `src/mercenaries.cpp` | st4_0 |
+| `r402` | A place of The Mercenaries, with a gate and two doors. It is the second one. | `gateTask`; `src/mercenaries.cpp` | st4_0 |
+| `r403` | A place of The Mercenaries, with a rope. It is the third one; the player slides down the rope. | `src/mercenaries.cpp` | st4_0 |
+| `r404` | A place of The Mercenaries, with a rope. It is the fourth one. | `src/mercenaries.cpp` | st4_0 |
+| `r405` | The first room of the game with Ada: the gate that goes up. The mission is to collect five samples. | text "Collect 5 Plaga Samples" | st4_0 |
+| `r406` | With Ada: a wall that only an explosion breaks. Another door stays locked. | text "another way into the complex" | st4_0 |
+| `r40a` | Ada lands here when she comes from r406; six enemies on the way back. | `playerLand` | st4_0 |
+| `r40b` | With Ada: an item, and three enemies who come afterwards. | `lookItem` | st4_0 |
+| `r40c` | A box with a lock. | `openLockBox` | st4_0 |
+| `r40d` | With Ada: the item whose taking shuts the doors, and the switch that opens them. There is a security control panel. | text "security control panel" | st4_0 |
+| `r40e` | With Ada: the lift, the fight with the boss and the way out. There Ada calls the chopper that takes her away. | text "I can contact my evac chopper"; `bossTask`, `escape` | st4_0 |
+| `r40f` | With Ada: the gate that an enemy shuts, and its switch. | text "control panel for the door" | st4_0 |
+| `r410` | Two boxes to open. | `openBox` | st4_0 |
+| `r411` | With Ada: the door that opens when the first of the enemies is dead. | `waitEnemies` | st4_0 |
 
 ### Stage 5: Ada's story "Separate Ways"
 
 | room | what it is | evidence | module |
 | --- | --- | --- | --- |
-| `r500` | The village at the start of Ada's story. | text "Do the cows actually drink"; `startTask` | st5_0 |
-| `r501` | The way to the church. | text "I have to get to the church" | st5_0 |
-| `r502` | The church and the graveyard with the dial, by night. | text "3 family insignias" | st5_0 |
-| `r503` | The church inside with the coloured lights and turning dials. | text "What color light" | st5_0 |
-| `r504` | The village again, with villagers, then soldiers. | `villagerTask`, `soldierTask` | st5_0 |
-| `r505` | The farm with the pit. | text "The stench is overpowering" | st5_0 |
-| `r506` | A house whose locked door is opened by turning a crystal ball, as room 105. | text "It's a large crystal ball" | st5_0 |
-| `r507` | A place with a barn and enemies who come again. | `checkBarnEm` | st5_0 |
-| `r508` | The gondolas that need a key. | text "lift needs a key" | st5_0 |
-| `r509` | A room that ends the mission at one place. | `missionEnd` | st5_0 |
-| `r50a` | The fight against the giants. | `breakTask`, `bgmTask` | st5_0 |
-| `r50b` | A room with an enemy who carries the item. | `setCarrier` | st5_0 |
-| `r50c` | A room that ends the mission; a voice of the one who waits. | `missionEnd`, `voiceTask` | st5_0 |
-| `r50d` | A room with an item and enemies that change. | `itemTask`, `setEnemies` | st5_0 |
-| `r50e` | A hall whose door opens when few enemies are left and the player has the four items. | `enemyTask`, `doorTask` | st5_0 |
-| `r50f` | The room with the grating, as room 20c, and the box with an indentation. | text "Bread begins the meal of life" | st5_0 |
-| `r510` | The place where Leon fights in the distance. | `leonTask` | st5_0 |
+| `r500` | The village with Ada: the fight until the bell rings. | text "Do the cows actually drink"; `startTask` | st5_0 |
+| `r501` | A lid, and enemies. It is the way to the church. | text "I have to get to the church" | st5_0 |
+| `r502` | The gate and the big door, with the dial that opens them. The place is the church and the graveyard, by night. | text "3 family insignias" | st5_0 |
+| `r503` | Three lights on the wall that the player turns with three dials. It is the church inside. | text "What color light" | st5_0 |
+| `r504` | The villagers, on the way back the soldiers; three ladders. It is the village again. | `villagerTask`, `soldierTask` | st5_0 |
+| `r505` | The pit whose cover the player closes before the item falls into it. The place is the farm. | text "The stench is overpowering" | st5_0 |
+| `r506` | The first room of a mission with Ada: the house with the crystal ball at the door, and another pit with a cover. | text "It's a large crystal ball" | st5_0 |
+| `r507` | The barn; the scene begins when nobody fights and the barn is empty. | `checkBarnEm` | st5_0 |
+| `r508` | The gondolas, which start with a key. | text "lift needs a key" | st5_0 |
+| `r509` | The place that ends the second mission of Ada's story. | `missionEnd` | st5_0 |
+| `r50a` | The giant, who breaks two gates and two walls. | `breakTask`, `bgmTask` | st5_0 |
+| `r50b` | The enemy who carries the item. | `setCarrier` | st5_0 |
+| `r50c` | The end of a mission. The voice of the one who waits is heard. | `missionEnd`, `voiceTask` | st5_0 |
+| `r50d` | Five boxes, and a door that is looked at first. The enemies depend on where the player comes from. | `itemTask`, `setEnemies` | st5_0 |
+| `r50e` | The first room of a mission: a locked door, and nine enemies. The door opens when few enemies are left and the player has the four items, or after three minutes. | `enemyTask`, `doorTask` | st5_0 |
+| `r50f` | The passage of r20c on the way back: a grating falls down, a gate opens with a key. | text "Bread begins the meal of life" | st5_0 |
+| `r510` | Leon fights in the distance. | `leonTask` | st5_0 |
 | `r511` | A room with nothing of its own but the enemies of the list. | text "radio signal's being jammed" | st5_0 |
-| `r512` | A room with waves of enemies. | `enemyTask0` | st5_0 |
-| `r513` | The two gun batteries and their activation keys. | text "gun battery" | st5_0 |
-| `r514` | A room with waves of enemies and a door. | `enemyTask0`, `doorLook` | st5_0 |
-| `r515` | The place with the broken bulldozer. | text "bulldozer is broken" | st5_0 |
-| `r516` | A room to which the player falls, with a box. | `playerTask` | st5_0 |
-| `r517` | A room with an escape by button. | `escapeOk` | st5_0 |
-| `r518` | The levers that move the walls, and the rope to swing on. | `ropeTask`, `lever1Task` | st5_0 |
+| `r512` | The first room of a mission: the lift of r30a in the film. | `enemyTask0` | st5_0 |
+| `r513` | The two towers with the guns, the gondolas, and the alarm. Each gun needs its activation key. | text "gun battery" | st5_0 |
+| `r514` | A door that opens when the player looks at it, and enemies. | `enemyTask0`, `doorLook` | st5_0 |
+| `r515` | A box and two drawers. The bulldozer is broken. | text "bulldozer is broken" | st5_0 |
+| `r516` | The player lands here; a box, and enemies. | `playerTask` | st5_0 |
+| `r517` | An event in which the player has to press a button. With it the mission ends. | `escapeOk` | st5_0 |
+| `r518` | The first room of a mission: levers that move two walls, a rope. The player swings on the rope. | `ropeTask`, `lever1Task` | st5_0 |
 | `r519` | A room with one effect and three enemies. | `enemyTask` | st5_0 |
 | `r51a` | Room 325 again, with the door shut behind. | `R325EventS00` | st5_0 |
-| `r51b` | The dead body that must not be touched. | text "No way I'm touching that!" | st5_0 |
+| `r51b` | Two doors, and what the player breaks behind them. There is a dead body that must not be touched. | text "No way I'm touching that!" | st5_0 |
 | `r51c` | Three fights one after the other against the same man. | `battleTask` | st5_0 |
-| `r51d` | The fight against the boss em3f. | `startTask`, `endTask` | st5_0 |
-| `r51e` | The last two minutes: the bomb, the boss, the way out. | text "time bomb"; `countTask` | st5_0 |
+| `r51d` | The fight against the boss (em3f), then an event and the way on to r51e. | `startTask`, `endTask`; em3f | st5_0 |
+| `r51e` | Two minutes to get out before the island blows up. There is a time bomb; a fight goes on in the background. | text "time bomb"; `countTask` | st5_0 |
 | `r51f` | The film browser: the scenes by category. | `browserTask` | st5_0 |
 | `r530` | A room with nothing of its own; what it is is not clear. | only an empty `Init` and `Main` | st5_0 |
 | `r531` | A room with nothing of its own; what it is is not clear. | only an empty `Init` and `Main` | st5_0 |

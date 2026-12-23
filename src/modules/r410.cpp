@@ -24,7 +24,6 @@ void R410Main()
 {
 }
 
-/* A box that is open already */
 static void openBox(int item)
 {
     if (item == 0xF) {
@@ -34,6 +33,7 @@ static void openBox(int item)
     }
 }
 
+/* A box that is open already */
 static void setOpenedBox(int item)
 {
     if (item == 0xF) {

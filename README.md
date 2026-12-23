@@ -48,8 +48,11 @@ C++ code the build makes a copy of it in which two optimisation rules are switch
 `tools/late_loads.py`). The first lets the compiler read a global variable before a store through a pointer instead of
 after it. The second lets it keep one number in a loop in a single register when the code uses it in two widths, for
 example to compare an `int` and to fill a byte. No place found in the original code shows either of them, so the game was
-probably built with a slightly different version. More about the original build, and what the marks `FAKE` and `GUESS` in the source mean:
-[docs/compiler.md](docs/compiler.md).
+probably built with a slightly different version. More about the original build: [docs/compiler.md](docs/compiler.md).
+
+Two marks in the source show what is not certain. `FAKE`, about 70 places: the code gives the right bytes, but the programmers
+probably wrote it in another way. `GUESS`, about 70 places: the game keeps only a trace of this code or data, and the rest is made up
+around it. `python3 tools/check_rules.py --list` names them all.
 
 ## How it is made
 

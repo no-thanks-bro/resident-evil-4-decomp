@@ -1,4 +1,5 @@
-/* Room 10e: the way in and out of the fight of r119; which enemies are there depends on the part the player came to */
+/* Room 10e: a store of the merchant on the way in and out of the fight of r119; which enemies are there depends on the
+   part the player came to */
 #include "em_set.h"
 #include "flag_rsf.h"
 #include "global.h"

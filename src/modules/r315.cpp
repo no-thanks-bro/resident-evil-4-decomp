@@ -1,4 +1,4 @@
-/* Room 315: the player lands here after the fall */
+/* Room 315: the player and Ashley land here after the fall */
 #include "flag_rsf.h"
 #include "fade_white.h"
 #include "noname.h"

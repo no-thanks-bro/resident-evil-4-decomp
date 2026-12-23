@@ -1,4 +1,5 @@
-/* Room 506: the first room of a mission with Ada: another pit with a cover */
+/* Room 506: the first room of a mission with Ada: the house with the crystal ball at the door, and another pit with a
+   cover */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "noname.h"

@@ -1,4 +1,4 @@
-/* Room 217: the machine that starts when the five targets are hit */
+/* Room 217: the machine that a lever starts when the five targets are hit */
 #include "flag_rsf.h"
 #include "at_check.h"
 #include "cam_ctrl.h"

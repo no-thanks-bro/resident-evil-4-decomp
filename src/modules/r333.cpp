@@ -1,4 +1,4 @@
-/* Room 333: the way out by boat, and the end of the game */
+/* Room 333: the way out on the jet-ski, and the end of the game */
 #include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"

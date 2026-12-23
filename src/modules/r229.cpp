@@ -1,4 +1,4 @@
-/* Room 229: the film of the boss and the end of the chapter */
+/* Room 229: a film, a radio message, and the lava */
 #include "new.h"
 #include "noname.h"
 #include "flag_rsf.h"

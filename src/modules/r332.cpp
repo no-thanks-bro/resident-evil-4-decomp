@@ -1,4 +1,4 @@
-/* Room 332: the fight with Saddler: cranes that hit him, hatches in the floor */
+/* Room 332: the last fight, against the boss (em31): cranes that hit him, hatches in the floor */
 #include "fade_white.h"
 #include "noname.h"
 #include "flag_rsf.h"

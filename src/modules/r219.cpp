@@ -1,4 +1,4 @@
-/* Room 219: the lift that comes up with the player, and a box */
+/* Room 219: the two heavy doors that the player and Ashley push open together, and a box */
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "est.h"

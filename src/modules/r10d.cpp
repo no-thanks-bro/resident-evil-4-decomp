@@ -1,4 +1,4 @@
-/* Room 10d: empty */
+/* Room 10d: a store of the merchant; nothing happens here */
 #include "flag_rsf.h"
 #include "main_mem.h"
 

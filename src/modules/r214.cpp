@@ -1,4 +1,5 @@
-/* Room 214: the catapults in front of the gate, and the hall behind it */
+/* Room 214: the catapults in front of the gate, the lever that turns the bridge and opens the gate, and the hall behind
+   it */
 #include "flag_rsf.h"
 #include "noname.h"
 #include "EtcModel.h"

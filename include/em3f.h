@@ -9,7 +9,7 @@
 
 class cObj41;
 
-/* What Saddler has in addition to every enemy. */
+/* What the boss of room 51d has in addition to every enemy. */
 struct EM3F_WORK {
     u32 flag;                        /* 0x00 */
     float route_len;                 /* 0x04: the same along the way it has to go */
