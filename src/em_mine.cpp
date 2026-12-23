@@ -1,6 +1,5 @@
 #include "new.h"
 #include "em_mine.h"
-#include "include_asm.h"
 #include "at_check.h"
 #include "atari.h"
 #include "em_atck.h"
@@ -31,11 +30,11 @@ struct EM_MINE_POINT {
 static void checkDamage(cEmMine* em);
 static void r0_init(cEmMine* em);
 static void r0_move(cEmMine* em);
-void r1_fly(cEmMine* em);
+static void r1_fly(cEmMine* em);
 static void r1_flyArrow(cEmMine* em);
-void setWallEffect(cEmMine* em);
+static void setWallEffect(cEmMine* em);
 static void searchTarget(cEmMine* em, u32 all);
-void homing(cEmMine* em);
+static void homing(cEmMine* em);
 static void r1_stick(cEmMine* em);
 static void r1_water(cEmMine* em);
 static void r1_parent(cEmMine* em);
@@ -192,7 +191,168 @@ static void r0_move(cEmMine* em)
     mine_r1_tbl[em->r_no[1]](em);
 }
 
-INCLUDE_ASM(r1_fly__FP7cEmMine);
+static void r1_fly(cEmMine* em)
+{
+    EM_MINE_WORK* wk = &em->wk;
+    Vec d;
+    Vec cross;
+    AtEffInfo* info;
+
+    switch (em->r_no[2]) {
+    case 0:
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0, 0x38, 0, wk->esp_no, em, NULL);
+        wk->life_timer = 210;
+        em->r_no[2]++;
+    case 1:
+        if (wk->life_timer) {
+            wk->life_timer--;
+        } else {
+            em->setBomb();
+            return;
+        }
+        break;
+    }
+    if (em->type == cEmMine::TYPE_HOMING) {
+        if (wk->straight_timer) {
+            wk->straight_timer--;
+        } else {
+            searchTarget(em, 0);
+            homing(em);
+        }
+    }
+    PSVECAdd(&em->pos, &wk->speed, &em->pos);
+    if (checkHitEm(em)) {
+        EffectEspDelete(0, wk->esp_no, em, NULL);
+        EffectEspgenDelete(0, wk->esp_no, em);
+        EffectEfmDelete(0, wk->esp_no, em);
+        return;
+    }
+    wk->hit_wall = 0;
+    u32 attr = EatMgr.hitCheck(em->old_pos, em->pos, &cross, &wk->normal, 0, 0x404000);
+    if (attr) {
+        float water;
+        if (attr & 0x40) {
+            em->setBomb();
+            return;
+        }
+        wk->hit_wall = 1;
+        em->pos = cross;
+        info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
+        if (info) {
+            if (info->field_0x00 & 1) {
+                if (info->field_0x04 != 0xD6 || info->field_0x08 != 1) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
+                }
+            }
+            wk->est_id = info->field_0x34;
+            wk->est_no = info->field_0x38;
+            if (info->field_0x00 & 1) {
+                wk->se_type = 1;
+                wk->se_no = 0x17;
+                wk->hit_wall = 0;
+                SndCall(5, 0x24, &em->pos, 0, 0, em);
+                em->r_no[0] = 1;
+                em->r_no[1] = 3;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            } else {
+                wk->se_type = 1;
+                wk->se_no = 0x14;
+                SndCall(2, 0x14, &em->pos, 0, 0, em);
+                em->r_no[0] = 1;
+                em->r_no[1] = 2;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            }
+            EffectEspDelete(0, wk->esp_no, em, NULL);
+            EffectEspgenDelete(0, wk->esp_no, em);
+            EffectEfmDelete(0, wk->esp_no, em);
+        } else if (GetWaterHeight(em->pos, &water) && em->pos.y <= water) {
+            em->pos.y = water;
+            wk->hit_wall = 0;
+            info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+            if (info) {
+                if (info->field_0x04 != 0xD6 || info->field_0x08 != 1) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
+                }
+                wk->est_id = info->field_0x34;
+                wk->est_no = info->field_0x38;
+                SndCall(5, 0x24, &em->pos, 0, 0, em);
+                AddWaterPower(em->pos, 0.5f);
+            } else {
+                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
+                wk->est_id = 0;
+                wk->est_no = 0x39;
+                SndCall(5, 0x24, &em->pos, 0, 0, em);
+                AddWaterPower(em->pos, 0.5f);
+                wk->est_no = 0x39;
+                wk->est_id = 0;
+            }
+            wk->se_type = 1;
+            wk->se_no = 0x17;
+            EffectEspDelete(0, wk->esp_no, em, NULL);
+            EffectEspgenDelete(0, wk->esp_no, em);
+            EffectEfmDelete(0, wk->esp_no, em);
+            em->r_no[0] = 1;
+            em->r_no[1] = 3;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else {
+            wk->est_id = 0;
+            wk->est_no = 0x36;
+            wk->se_type = 1;
+            wk->se_no = 0x14;
+            em->r_no[0] = 1;
+            em->r_no[1] = 2;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            SndCall(2, 0x14, &em->pos, 0, 0, em);
+            EffectEspDelete(0, wk->esp_no, em, NULL);
+            EffectEspgenDelete(0, wk->esp_no, em);
+            EffectEfmDelete(0, wk->esp_no, em);
+        }
+    } else {
+        float water;
+        if (GetWaterHeight(em->pos, &water) && em->pos.y <= water) {
+            em->pos.y = water;
+            info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
+            if (info) {
+                if (info->field_0x04 != 0xD6 || info->field_0x08 != 1) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
+                }
+                wk->est_id = info->field_0x34;
+                wk->est_no = info->field_0x38;
+                SndCall(5, 0x24, &em->pos, 0, 0, em);
+                AddWaterPower(em->pos, 0.5f);
+            } else {
+                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
+                wk->est_id = 0;
+                wk->est_no = 0x39;
+                SndCall(5, 0x24, &em->pos, 0, 0, em);
+                AddWaterPower(em->pos, 0.5f);
+                wk->est_no = 0x39;
+                wk->est_id = 0;
+            }
+            wk->se_type = 1;
+            wk->se_no = 0x17;
+            EffectEspDelete(0, wk->esp_no, em, NULL);
+            EffectEspgenDelete(0, wk->esp_no, em);
+            EffectEfmDelete(0, wk->esp_no, em);
+            em->r_no[0] = 1;
+            em->r_no[1] = 3;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+        } else {
+            PSVECSubtract(&em->pos, &em->old_pos, &d);
+            em->ang.x = -Vu0Atan2f(d.y, SQRTF(d.x * d.x + d.z * d.z));
+            em->ang.y = Vu0Atan2f(d.x, d.z);
+            em->ang.z = 0.0f;
+            RotMatrix(em->mat, em->ang);
+            TransMatrix(em->mat, em->pos);
+            em->partsWorldCalc();
+        }
+    }
+}
 
 static void r1_flyArrow(cEmMine* em)
 {
@@ -380,7 +540,7 @@ static void r1_flyArrow(cEmMine* em)
 }
 
 /* The explosion looks different at a wall and far from the camera. */
-void setWallEffect(cEmMine* em)
+static void setWallEffect(cEmMine* em)
 {
     EM_MINE_WORK* wk = &em->wk;
 
@@ -493,7 +653,7 @@ static void searchTarget(cEmMine* em, u32 all)
     }
 }
 
-void homing(cEmMine* em)
+static void homing(cEmMine* em)
 {
     EM_MINE_WORK* wk = &em->wk;
     cEm* target = wk->target;
@@ -1028,7 +1188,49 @@ void cEmMine::setLost()
     setRno(1, 8, 0, 0);
 }
 
-INCLUDE_ASM(setBomb__7cEmMine);
+void cEmMine::setBomb()
+{
+    EM_MINE_WORK* p = &wk;
+    Vec v;
+
+    hp = 0;
+    if (type != TYPE_BOMB_ARROW && p->hit_wall) {
+        setRno(1, 5, 0, 0);
+        return;
+    }
+    setWallEffect(this);
+    v.x = 0.0f;
+    v.y = 0.0f;
+    v.z = -250.0f;
+    PSMTXMultVec(mat, &v, &v);
+    pos.x = mat[3][0];
+    pos.y = mat[3][1];
+    pos.z = mat[3][2];
+    EstSet(NULL, 0xFFFFFFFF, &pos, NULL, p->est_id, p->est_no, 0, 0, NULL, NULL);
+    if (type == TYPE_BOMB_ARROW && p->est_id == 0 && p->est_no == 0x15) {
+        EstSet(NULL, 0xFFFFFFFF, &pos, NULL, (u32)0, 0x28, 0, 0, NULL, NULL);
+    }
+    SndCall(p->se_type, p->se_no, &v, 0, 0, this);
+    AddWaterPower(pos, 1.0f);
+    EffectEspDelete(0, p->esp_no, this, NULL);
+    EffectEspgenDelete(0, p->esp_no, this);
+    EffectEfmDelete(0, p->esp_no, this);
+    pG->status_flag[0] |= 0x800000;
+    pG->status_flag[1] |= 0x20000000;
+    pG->sound_pos = v;
+    pG->sound_kind = 1;
+    setLost();
+    if (type == TYPE_BOMB_ARROW) {
+        r_no[0] = 1;
+        r_no[1] = 10;
+        r_no[2] = 0;
+        r_no[3] = 0;
+    } else {
+        /* FAKE: the state in a variable of its own; written directly the two constants change places */
+        u8 no = 6;
+        setRno(1, no, 0, 0);
+    }
+}
 
 void cEmMine::setFall()
 {
