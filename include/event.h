@@ -258,6 +258,9 @@ public:
         cancel_cut = cut;
         RunEvtCancel(1);
     }
+    int getFrame() { return frame; }
+    int getMaxFrame() { return max_frame; }
+    int getTotalFrame() { return max_total_frame; }
     void FlgOffStatus(EvtStatusFlag no) { Flg_off(status, no); }
     bool FlgCkStatus(EvtStatusFlag no) { return Flg_ck(status, no) != 0; }
 };
