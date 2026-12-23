@@ -161,6 +161,7 @@ public:
         target = ratio;
         now = ratio;
     }
+    float get() { return now; }
     void setKeep(float rate) { keep = rate; }
     void set(float ratio)
     {
@@ -182,7 +183,7 @@ public:
     }
     float move()
     {
-        now = now * keep + (1.0f - keep) * target;
+        now = now * keep + target * (1.0f - keep);
         return now;
     }
 };

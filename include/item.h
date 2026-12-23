@@ -117,7 +117,7 @@ public:
     cItem* weaponParts(cItem*, int);
     int bulletNumTotal(u16);
     u32 bulletNum();
-    int bulletNumCurrent();
+    u32 bulletNumCurrent();
     int bulletNum(u16);
     int bulletNum(cItem*);
     int saveDataSize();

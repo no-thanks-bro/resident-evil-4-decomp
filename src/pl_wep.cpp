@@ -1,60 +1,855 @@
 #include "pl_wep.h"
+#include "angle.h"
+#include "atari.h"
+#include "cam_ctrl.h"
+#include "eff_sys.h"
+#include "em.h"
+#include "em_atck.h"
+#include "espgen42.h"
+#include "est.h"
+#include "game.h"
+#include "global.h"
 #include "include_asm.h"
+#include "item.h"
+#include "math.h"
+#include "obj_wep.h"
+#include "pad.h"
+#include "pl_class.h"
+#include "pl_sub.h"
+#include "player.h"
+#include "ps2mtx.h"
+#include "ps2snd.h"
+#include "read.h"
+#include "rnd.h"
+#include "sub.h"
+#include "vu0math.h"
 
-INCLUDE_ASM(__6cPlWep);
+cPlWep::cPlWep()
+{
+    field_0x34 = NULL;
+    field_0x38 = NULL;
+    field_0x20 = 0;
+}
 
-INCLUDE_ASM(weaponRelease__7cPlayer);
+/* Puts the weapon away: its objects, its effects and what it has switched on. */
+void cPlayer::weaponRelease()
+{
+    cObj* obj = ObjMgr.getActiveWork();
 
-INCLUDE_ASM(weaponLoad__7cPlayerUiUi);
+    while (obj) {
+        cObj* now = obj;
+        obj = ObjMgr.getNext(obj);
+        if (now->id == cObjMgr::ID_WEP_ITEM) {
+            ObjMgr.destroy(now);
+        }
+    }
+    if (field_0x958->field_0x34) {
+        ObjMgr.destroyNow(field_0x958->field_0x34);
+        field_0x958->field_0x34 = NULL;
+    }
+    if (field_0x958->field_0x38) {
+        ObjMgr.destroyNow(field_0x958->field_0x38);
+        field_0x958->field_0x38 = NULL;
+    }
+    if (STA_CK(STATUS_FLAG_06)) {
+        endCamera();
+    }
+    Flg_off(&field_0x524, 27);
+    if ((u32)body->knife >= 0x100000 && (u32)body->knife <= 0x7FFFFFF) {
+        body->knife->be_flag &= ~0x8;
+    }
+    if ((field_0x524 & 1) == 0) {
+        switch (pG->field_0x7e90) {
+        case 0:
+            break;
+        case 1:
+            EspDataRelease(0x38, 1, 1);
+            break;
+        case 2:
+        case 3:
+        case 18:
+            EspDataRelease(0x39, 1, 1);
+            break;
+        case 4:
+            EspDataRelease(0x3B, 1, 1);
+            break;
+        case 5:
+            EspDataRelease(0x3C, 1, 1);
+            break;
+        case 6:
+            EspDataRelease(0x3D, 1, 1);
+            break;
+        case 7:
+        case 33:
+            EspDataRelease(0x3E, 1, 1);
+            break;
+        case 8:
+            EspDataRelease(0x3F, 1, 1);
+            break;
+        case 9:
+            EspDataRelease(0x40, 1, 1);
+            break;
+        case 10:
+            EspDataRelease(0x47, 1, 1);
+            break;
+        case 11:
+        case 20:
+            EspDataRelease(0x48, 1, 1);
+            break;
+        case 12:
+            EspDataRelease(0x49, 1, 1);
+            break;
+        case 13:
+            EspDataRelease(0x4A, 1, 1);
+            break;
+        case 14:
+            EspDataRelease(0x4B, 1, 1);
+            break;
+        case 15:
+            EspDataRelease(0x4C, 1, 1);
+            break;
+        case 16:
+            EspDataRelease(0x4D, 1, 1);
+            break;
+        case 17:
+            EspDataRelease(0x4E, 1, 1);
+            break;
+        case 19:
+        case 22:
+        case 23:
+        case 25:
+        case 31:
+        case 32:
+            EspDataRelease(0x50, 1, 1);
+            break;
+        case 28:
+        case 48:
+            EspDataRelease(0x53, 1, 1);
+            break;
+        case 46:
+            EspDataRelease(0x57, 1, 1);
+            break;
+        }
+    }
+    Flg_off(&field_0x524, 31);
+    EffectEspDelete(0, 10, this, NULL);
+    EffectEspgenDelete(0, 10, this);
+    EffectEfmDelete(0, 10, this);
+}
+
+void cPlayer::weaponLoad(u32 no, u32 level)
+{
+    pG->field_0x7ee2 = no;
+    pG->field_0x7ee3 = level;
+    ReadWepData(no, level);
+}
 
 INCLUDE_ASM(weaponInit__7cPlayer);
 
-INCLUDE_ASM(PlWepHitCheck__FP7cPlayerP6tagVecUsUi);
+/* Hits what stands in the box of eight points; returns how many. */
+int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
+{
+    tagTARGET_WK list[20];
+    Vec pos;
+    u32 max;
+    u32 num;
+    u32 i;
+
+    PSVECAdd(&box[0], &box[1], &pos);
+    PSVECAdd(&box[4], &pos, &pos);
+    PSVECAdd(&box[5], &pos, &pos);
+    PSVECScale(&pos, &pos, 0.25f);
+    switch (no) {
+    case 1:
+        max = 2;
+        if (pG->field_0x7ee5 >= 6) {
+            max = 5;
+        }
+        break;
+    case 5:
+    case 6:
+        max = 3;
+        break;
+    case 9:
+    case 10:
+    case 15:
+        max = 5;
+        break;
+    case 13:
+    case 16:
+    case 18:
+    case 19:
+    case 20:
+    case 22:
+    case 23:
+    case 45:
+        max = 20;
+        break;
+    default:
+        max = 1;
+        break;
+    }
+    if (kind) {
+        max *= 3;
+    }
+    if (max > 20) {
+        max = 20;
+    }
+    num = GetWepTargetList(box, &pos, list, max, no);
+    for (i = 0; i < num; i++) {
+        YARARE_INFO* yarare = list[i].yarare;
+        cDmgInfo* dmg = &list[i].em->dmg_info;
+
+        switch (no) {
+        case 20:
+        case 23:
+            if (list[i].em->id == 3) {
+                continue;
+            }
+            break;
+        case 9:
+        case 10:
+            if ((list[i].em->id == 3 || list[i].em->id == 4) && i != 0) {
+                continue;
+            }
+            break;
+        }
+        if (!(dmg->flag & 1)) {
+            dmg->set(0, 10, no, pos, yarare->field_0x30, yarare);
+            if (kind == 1 || kind == 2) {
+                dmg->flag |= 2;
+            }
+            if (kind == 3) {
+                dmg->flag |= 0x10;
+            }
+        }
+        if (no == 1 && list[i].em->id == 3 && pG->field_0x7eed == 2) {
+            break;
+        }
+    }
+    return num;
+}
 
 INCLUDE_ASM(PlWepHitCheck2__FP7cPlayerP6tagVecT1UsUif);
 
-INCLUDE_ASM(PlWepHitCheck3__FP6tagVecUsfUi);
+/* Hits what stands near a point. */
+int PlWepHitCheck3(Vec* pos, u16 no, float range, u32 max)
+{
+    tagTARGET_WK list[20];
+    u32 num;
+    u32 i;
 
-INCLUDE_ASM(getAngle__6cPlWep);
+    if (max > 20) {
+        max = 20;
+    }
+    num = GetWepTargetListBomb(pos, range, list, max, no, 0);
+    for (i = 0; i < num; i++) {
+        cDmgInfo* dmg = &list[i].em->dmg_info;
 
-INCLUDE_ASM(getPitch__6cPlWep);
+        switch (no) {
+        case 20:
+            if (list[i].em->id == 3) {
+                continue;
+            }
+            break;
+        case 9:
+        case 10:
+            if ((list[i].em->id == 3 || list[i].em->id == 4) && i != 0) {
+                continue;
+            }
+            break;
+        }
+        YARARE_INFO* yarare = list[i].yarare;
+        if (!(dmg->flag & 1)) {
+            dmg->set(0, 10, no, *pos, yarare->field_0x30, yarare);
+        }
+    }
+    return num;
+}
 
-INCLUDE_ASM(move__6cPlWep);
+float cPlWep::getAngle()
+{
+    if (pPL->r_no[0] != 0) {
+        return 0.0f;
+    }
+    if (pPL->r_no[1] != 6 && pPL->r_no[1] != 11) {
+        return 0.0f;
+    }
+    if (pPL->r_no[2] == 3) {
+        return 0.0f;
+    }
+    return field_0x28;
+}
 
-INCLUDE_ASM(setTrans__6cPlWepbUi);
+float cPlWep::getPitch()
+{
+    if (pPL->r_no[0] != 0) {
+        return 0.0f;
+    }
+    if (pPL->r_no[1] != 6 && pPL->r_no[1] != 11) {
+        return 0.0f;
+    }
+    if (pPL->r_no[2] == 3) {
+        return 0.0f;
+    }
+    return m3r.now;
+}
 
-INCLUDE_ASM(lockInit__6cPlWep);
+void cPlWep::move()
+{
+    if (field_0x34) {
+        field_0x34->matUpdate();
+    }
+}
 
-INCLUDE_ASM(rangeDist__FPC6tagVecPC3cEmf);
+/* Shows or hides the weapon; no: bit 0 = the first of two, too */
+void cPlWep::setTrans(bool on, u32 no)
+{
+    if (field_0x34) {
+        switch (pG->field_0x7ee2) {
+        default:
+            field_0x34->setDisp(2, on);
+            break;
+        case 13:
+            no = 1;
+        case 19:
+        case 22:
+        case 23:
+        case 25:
+        case 31:
+        case 32:
+            if (no & 1) {
+                field_0x34->setDisp(2, on);
+            }
+            break;
+        }
+        if (field_0x38) {
+            field_0x38->setDisp(2, on);
+        }
+    }
+}
 
-INCLUDE_ASM(lockMove__6cPlWep);
+/* Looks for an enemy to aim at. */
+int cPlWep::lockInit()
+{
+    cPlayer* pl = pPL;
+    Vec pos;
 
-INCLUDE_ASM(func_0024DC38);
+    pl->field_0x62c = SearchLockEm(&pl->getPartsPtr(3)->world, NULL);
+    if (pl->field_0x62c) {
+        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind)->field_0x10, &pl->field_0x62c->target, &pos);
+        float ang = GetXZAngleLocal(&pl->pos, &pos, pl->ang.y);
+        if (ang <= PI && ang >= -PI) {
+            field_0x40 = 10;
+        } else {
+            field_0x40 = 0;
+        }
+    } else {
+        field_0x40 = 0;
+    }
+    return (int)pl->field_0x62c;
+}
 
-INCLUDE_ASM(lockNext__6cPlWep);
+/* The square of the distance to an enemy, with more added the less he is a target. */
+float rangeDist(const Vec* pos, const cEm* em, float range)
+{
+    Vec target;
+    float dist;
 
-INCLUDE_ASM(SearchLockEm__FP6tagVecP3cEm);
+    PSMTXMultVec(em->getPartsPtr(em->target_kind)->field_0x10, &em->target, &target);
+    dist = GetDistance(pos, &target);
+    if (range == 0.0f) {
+        range = 100000000.0f;
+    }
+    if (dist > range) {
+        return 1e12f;
+    }
+    if (dist > 225000000.0f) {
+        dist += 160000000000.0f;
+    } else if (ABSF(GetXZAngleLocal(pos, &target, pPL->ang.y)) < 50.0f * DEG_TO_RAD) {
+        if (dist > 16000000.0f) {
+            dist += 40000000000.0f;
+        }
+    } else {
+        if (dist > 16000000.0f) {
+            dist += 90000000000.0f;
+        } else {
+            dist += 10000000000.0f;
+        }
+    }
+    return dist;
+}
 
-INCLUDE_ASM(SearchTargetEm__FP6tagVecP3cEmf);
+void cPlWep::lockMove()
+{
+    cPlayer* pl = pPL;
 
-INCLUDE_ASM(func_0024DE28);
+    if (Joy[0].on & 0xF0000) {
+        field_0x40 = 0;
+    }
+    if (pl->field_0x62c && field_0x40 && pSys->field_0x00 & 0x20000000) {
+        PlWepAutoTrack(pl, 1.0f, 0);
+    }
+}
 
-INCLUDE_ASM(PlCornerCheck__Fv);
+/* Can the player see the enemy from this place, and is it one to aim at? */
+bool isLockTarget(cEm* em, Vec* pos)
+{
+    Vec target;
 
-INCLUDE_ASM(func_0024E128);
+    if (!em->isAlive()) {
+        return false;
+    }
+    if (!em->isMove()) {
+        return false;
+    }
+    if (em->id < 0x10) {
+        return false;
+    }
+    if (em->hp <= 0) {
+        return false;
+    }
+    if (em->checkStatus(EM_STATUS_1)) {
+        return false;
+    }
+    if (!em->checkStatus(EM_STATUS_5)) {
+        return false;
+    }
+    if (!em->parts) {
+        return false;
+    }
+    if (em->id == 0x53 || em->id == 0x51) {
+        if (!Front_check(pPL, em, 60.0f * DEG_TO_RAD)) {
+            return false;
+        }
+    }
+    PSMTXMultVec(em->getPartsPtr(em->target_kind)->field_0x10, &em->target, &target);
+    return EatMgr.hitCheck(*pos, target, NULL, NULL, 0x800, 0) == 0;
+}
 
-INCLUDE_ASM(PlWepLockCtrl__FP7cPlayerUc);
+int cPlWep::lockNext()
+{
+    cPlayer* pl = pPL;
 
-INCLUDE_ASM(PlWepLockRandInit__Fv);
+    pl->field_0x62c = SearchLockEm(&pl->getPartsPtr(3)->world, pl->field_0x62c);
+    if (pl->field_0x62c) {
+        field_0x40 = 10;
+    }
+    return (int)pl->field_0x62c;
+}
 
-INCLUDE_ASM(PlWepLockRand__FP7cPlayerUcRfT2);
+cEm* searchEm(Vec* pos, float range, cEm* old);
 
-INCLUDE_ASM(PlWepAutoTrack__FP7cPlayerfUi);
+cEm* SearchLockEm(Vec* pos, cEm* old)
+{
+    if (!(pSys->field_0x00 & 0x20000000)) {
+        return NULL;
+    }
+    return searchEm(pos, 0.0f, old);
+}
 
-INCLUDE_ASM(func_0024EF40);
+cEm* SearchTargetEm(Vec* pos, cEm* old, float range)
+{
+    return searchEm(pos, range, old);
+}
 
-INCLUDE_ASM(func_0024F088);
+INCLUDE_ASM(searchEm__FP6tagVecfP3cEm);
+
+static int checkCorner(Vec* pos, Vec* norm, float width, Vec* side, Vec* front);
+
+static Vec corner_front = { 0.0f, 0.0f, 500.0f };
+static Vec corner_side_ang = { 0.0f, PI_1_2, 0.0f };
+static Vec corner_front_ang = { 0.0f, PI, 0.0f };
+
+/* Stands the player at a wall with a way around it? 1 = on one side, 2 = on the other */
+int PlCornerCheck()
+{
+    cParts* parts = pPL->getPartsPtr(3);
+    Vec* pos = &parts->world;
+    Vec ang = { 0.0f, pPL->ang.y, 0.0f };
+    Vec front;
+    Vec hit;
+    Vec norm;
+    Vec side_pos;
+    Vec front_pos;
+
+    if (pPL->r_no[0] == 0 && pPL->r_no[1] == 0xD) {
+        ang.y += PI;
+        ang.y = LIMIT_ANGLE(ang.y);
+    }
+    RotVector(&corner_front, &ang, &front);
+    PSVECAdd(&front, &parts->world, &front);
+    if (SatMgr.hitCheck(*pos, front, &hit, &norm, 0, 0)) {
+        if (checkCorner(pos, &norm, 500.0f, &side_pos, &front_pos)) {
+            return 1;
+        }
+        if (checkCorner(pos, &norm, -500.0f, &side_pos, &front_pos)) {
+            return 2;
+        }
+        if (checkCorner(pos, &norm, 1000.0f, &side_pos, &front_pos)) {
+            return 1;
+        }
+        if (checkCorner(pos, &norm, -1000.0f, &side_pos, &front_pos)) {
+            return 2;
+        }
+    }
+    return 0;
+}
+
+/* Is the way free to the side along the wall, and from there past it? */
+static int checkCorner(Vec* pos, Vec* norm, float width, Vec* side, Vec* front)
+{
+    Vec side_pos;
+    Vec front_pos;
+
+    RotVector(norm, &corner_side_ang, &side_pos);
+    PSVECScale(&side_pos, &side_pos, width);
+    PSVECAdd(&side_pos, pos, &side_pos);
+    if (SatMgr.hitCheck(*pos, side_pos, NULL, NULL, 0, 0)) {
+        return 0;
+    }
+    RotVector(norm, &corner_front_ang, &front_pos);
+    PSVECScale(&front_pos, &front_pos, 1000.0f);
+    PSVECAdd(&front_pos, &side_pos, &front_pos);
+    if (SatMgr.hitCheck(side_pos, front_pos, NULL, NULL, 0, 0)) {
+        return 0;
+    }
+    *side = side_pos;
+    *front = front_pos;
+    return 1;
+}
+
+static float stick_time = 0.0f;
+
+/* Aims with the stick and the buttons. */
+void PlWepLockCtrl(cPlayer* pl, u8)
+{
+    float turn;
+    float limit;
+    float pitch;
+    float ratio;
+    float add;
+    u32 mode;
+
+    switch (PlGetWeaponNo()) {
+    default:
+        turn = 1.0f;
+        limit = 12.0f * DEG_TO_RAD;
+        pitch = turn;
+        break;
+    case 4:
+        limit = PI * 0.02f;
+        turn = 1.5f;
+        pitch = 1.2f;
+        break;
+    case 7:
+        turn = 0.8f;
+        limit = 6.0f * DEG_TO_RAD;
+        pitch = turn;
+        break;
+    case 8:
+        turn = 0.9f;
+        limit = 3.0f * DEG_TO_RAD;
+        pitch = turn;
+        break;
+    case 33:
+        turn = 1.04f;
+        limit = 6.0f * DEG_TO_RAD;
+        pitch = turn;
+        break;
+    case 11:
+    case 12:
+    case 27:
+    case 29:
+    case 39:
+        turn = 1.15f;
+        limit = 0.375f * DEG_TO_RAD;
+        pitch = turn;
+        break;
+    case 14:
+    case 19:
+        if (pG->field_0x7ee3 == 0) {
+            turn = 1.0f;
+            limit = 12.0f * DEG_TO_RAD;
+            pitch = turn;
+        } else {
+            limit = 0.375f * DEG_TO_RAD;
+            turn = 1.2f;
+            pitch = 1.5f;
+        }
+        break;
+    case 22:
+    case 23:
+    case 25:
+    case 31:
+    case 32:
+    case 41:
+        limit = 0.375f * DEG_TO_RAD;
+        turn = 1.2f;
+        pitch = 1.5f;
+        break;
+    case 16:
+        limit = 6.0f * DEG_TO_RAD;
+        turn = 1.2f;
+        pitch = 1.5f;
+        break;
+    case 13:
+        turn = 1.0f;
+        limit = 0.375f * DEG_TO_RAD;
+        pitch = turn;
+        break;
+    }
+    if (Joy[0].stick_x != 0 || Joy[0].stick_y != 0 || Joy[0].on & 0xF) {
+        if (stick_time < 7.0f) {
+            stick_time += 1.0f;
+        }
+    } else {
+        stick_time = 0.0f;
+    }
+    mode = 0;
+    if ((joyKamae() || joyLKamae()) && (pl->field_0x62c == NULL || lockCtr == 0)) {
+        add = 0.0f;
+        if (pSys->field_0x00 & 0x80000000) {
+            if (Joy[0].on & 8) {
+                add -= stick_time * 0.035f / 7.0f;
+            }
+            if (Joy[0].on & 4) {
+                add += stick_time * 0.035f / 7.0f;
+            }
+            add -= pitch * Joy[0].stick_y * stick_time * 0.15f / 200.0f / 10.0f;
+        } else {
+            if (Joy[0].on & 8) {
+                add += stick_time * 0.035f / 7.0f;
+            }
+            if (Joy[0].on & 4) {
+                add -= stick_time * 0.035f / 7.0f;
+            }
+            add += pitch * Joy[0].stick_y * stick_time * 0.15f / 200.0f / 10.0f;
+        }
+        if (m3r.now > 0.0f) {
+            add *= 0.8f;
+        }
+        if (add != 0.0f) {
+            mode = 1;
+        }
+        m3r.set(m3r.target + add);
+        m3r.limit(-1.0f, 1.0f);
+        add = 0.0f;
+        if (Joy[0].on & 2) {
+            add -= 0.03f;
+        }
+        if (Joy[0].on & 1) {
+            add += 0.03f;
+        }
+        add -= Joy[0].stick_x * stick_time * PI / 10.0f / 200.0f / 20.0f;
+        if (add != 0.0f) {
+            mode = 1;
+        }
+        pl->field_0x4f0 += add;
+        if (pl->field_0x4f0 > limit) {
+            pl->field_0x4f0 = limit;
+            if (Joy[0].on & 1) {
+                pl->ang.y += turn * PI * stick_time / 80.0f / 7.0f;
+            } else {
+                pl->ang.y -= turn * Joy[0].stick_x * stick_time * PI / 10.0f / 200.0f / 20.0f;
+            }
+        }
+        if (pl->field_0x4f0 < -limit * 0.8f) {
+            pl->field_0x4f0 = -limit * 0.8f;
+            if (Joy[0].on & 2) {
+                pl->ang.y -= turn * PI * stick_time / 80.0f / 7.0f;
+            } else {
+                pl->ang.y -= turn * Joy[0].stick_x * stick_time * PI / 10.0f / 200.0f / 20.0f;
+            }
+        }
+    }
+    ratio = m3r.now;
+    PlWepLockRand(pl, mode, ratio, pl->field_0x4f0);
+    m3r.set(ratio);
+    if (DBG_CK(DEBUG_FLAG_4D) && lockCtr) {
+        PlWepAutoTrack(pl, 0.03f, 1);
+    }
+    mot3.move(m3r.move());
+    pl->waist->set(pl->field_0x4f0, 0.4f);
+}
+
+static float shake_x;
+static float shake_y;
+static float speed_x;
+static float speed_y;
+static float rand_x;
+static float rand_y;
+u8 lockCtr;
+static float shake_rate;
+
+void PlWepLockRandInit()
+{
+    shake_rate = 0.2f;
+}
+
+/* The hand that aims is not still. mode: bit 0 = the player has moved it, bit 1 = around the place where it was */
+void PlWepLockRand(cPlayer* pl, u8 mode, float& x, float& y)
+{
+    cPlWep* wep = pl->field_0x958;
+
+    x *= PI_1_2;
+    wep->field_0x34->getAbility(shake_x, shake_y, speed_x, speed_y);
+    if (mode & 1) {
+        wep->field_0x28 = x;
+        wep->field_0x2c = y;
+    } else if (mode & 2) {
+        x = wep->field_0x28 + fRand1_1() * shake_x * shake_rate;
+        y = wep->field_0x2c + fRand1_1() * shake_y * shake_rate;
+    } else {
+        rand_x = fRand1_1();
+        rand_y = fRand1_1();
+        x += speed_x * rand_x;
+        y += speed_y * rand_y;
+        if (x > wep->field_0x28 + shake_x) {
+            x = wep->field_0x28 + shake_x;
+        } else if (x < wep->field_0x28 - shake_x) {
+            x = wep->field_0x28 - shake_x;
+        }
+        if (y > wep->field_0x2c + shake_x) {
+            y = wep->field_0x2c + shake_x;
+        } else if (y < wep->field_0x2c - shake_x) {
+            y = wep->field_0x2c - shake_x;
+        }
+    }
+    x *= 2.0f / PI;
+}
+
+/* Turns the player to the enemy he aims at. */
+void PlWepAutoTrack(cPlayer* pl, float rate, u32 waist)
+{
+    Vec target;
+
+    if (pl->field_0x62c) {
+        Vec* pos = &pl->getPartsPtr(10)->world;
+        PSMTXMultVec(pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind & 7)->field_0x10, &pl->field_0x62c->target,
+                     &target);
+        float dist = GetDistance3(pos, &target);
+        if (dist > 400.0f) {
+            float ang = Muku(pos, &target, pl->ang.y + pl->field_0x4f0, rate * PI);
+            if (ang > 30.0f * DEG_TO_RAD) {
+                ang = 30.0f * DEG_TO_RAD;
+            }
+            if (ang < -30.0f * DEG_TO_RAD) {
+                ang = -30.0f * DEG_TO_RAD;
+            }
+            if (waist) {
+                if (pl->field_0x4f0 + ang <= 12.0f * DEG_TO_RAD && pl->field_0x4f0 + ang >= -12.0f * DEG_TO_RAD) {
+                    pl->field_0x4f0 += ang;
+                } else if (pl->field_0x4f0 + ang > 12.0f * DEG_TO_RAD) {
+                    pl->ang.y += 3.0f * DEG_TO_RAD;
+                } else {
+                    pl->ang.y -= 3.0f * DEG_TO_RAD;
+                }
+            } else {
+                pl->ang.y += ang;
+                pl->ang.y = LIMIT_ANGLE(pl->ang.y);
+            }
+        }
+        float pitch = Vu0Atan2f(target.y - pos->y, dist);
+        pitch = pitch / ANGLE_45 - m3r.get();
+        if (pitch > 0.05f) {
+            pitch = 0.05f;
+        }
+        if (pitch < -0.05f) {
+            pitch = -0.05f;
+        }
+        m3r.set(m3r.target + pitch);
+        m3r.limit(-1.0f, 1.0f);
+    }
+}
+
+static void setWaterHit(Vec* pos);
+
+/* The splash where a shot goes into the water; those of the shotguns are more than one. */
+void checkWaterHit(Vec* start, Vec* end, u8 no)
+{
+    Vec dir;
+    Vec cross;
+
+    PSVECSubtract(end, start, &dir);
+    if (GetWaterCrossPos(*start, dir, cross) && !EatMgr.hitCheck(*start, cross, NULL, NULL, 0x800, 0)) {
+        setWaterHit(&cross);
+    }
+    switch (no) {
+    case 5:
+    case 6:
+    case 15:
+    case 44:
+        for (int i = 0; i < 3; i++) {
+            Vec pos;
+
+            pos.x = end->x + fRand1_1() * 2000.0f;
+            pos.y = end->y + fRand1_1() * 2000.0f;
+            pos.z = end->z + fRand1_1() * 2000.0f;
+            checkWaterHit(start, &pos, 2);
+        }
+        break;
+    }
+}
+
+static void setWaterHit(Vec* pos)
+{
+    EspSetWaterHitmark(*pos);
+    AddWaterPower(*pos, 0.6f);
+    SndCall(2, 0xB, pos, 0, 0, NULL);
+}
 
 INCLUDE_ASM(PlSetLockPitch__FP7cPlayer);
 
-INCLUDE_ASM(GetWepSizeGroup__FUc);
+int GetWepSizeGroup(u8 no)
+{
+    switch (no) {
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    case 11:
+    case 12:
+    case 17:
+    case 23:
+    case 24:
+    case 25:
+    case 27:
+    case 28:
+    case 29:
+    case 31:
+    case 32:
+    case 38:
+    case 39:
+    case 42:
+    case 43:
+        return 0;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 13:
+    case 14:
+    case 15:
+    case 18:
+    case 19:
+    case 21:
+    case 22:
+    case 30:
+    case 33:
+    case 40:
+    case 41:
+    case 44:
+    case 46:
+    case 48:
+        return 1;
+    case 16:
+    case 26:
+        return 2;
+    case 0:
+    default:
+        return 3;
+    }
+}

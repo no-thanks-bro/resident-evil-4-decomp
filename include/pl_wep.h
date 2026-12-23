@@ -47,7 +47,7 @@ int PlWepHitCheck2(cPlayer*, tagVec*, tagVec*, u16, u32, float);
 int PlWepHitCheck3(tagVec*, u16, float, u32);
 float rangeDist(const tagVec*, const cEm*, float);
 cEm* SearchLockEm(tagVec*, cEm*);
-int SearchTargetEm(tagVec*, cEm*, float);
+cEm* SearchTargetEm(tagVec*, cEm*, float);
 int PlCornerCheck();
 extern u8 lockCtr;
 

@@ -1,0 +1,208 @@
+/* 97.2% [regs], same length: only `start` and the constant 3 of the loop have changed places ($s7, $fp).
+   The constant needs fewer uses, or `start` more. Tried: the form of `part` (this one is right), both hit checks beside it match.
+   When it is in: checkWaterHit becomes static again. */
+/* Hits what is on the line of a shot, or near the start with the weapons that explode; returns how many.
+   kind: bit 0 = no effect at the wall, bit 1 = does not count as a shot, bit 2 = not all enemies */
+int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float range)
+{
+    tagTARGET_WK list[20];
+    Vec hit;
+    Vec norm;
+    u32 type;
+    u32 max;
+    u32 num;
+    u32 i;
+    u32 part;
+
+    switch (no) {
+    case 1:
+        max = 2;
+        if (pG->field_0x7ee5 >= 6) {
+            max = 5;
+        }
+        break;
+    case 5:
+    case 6:
+        max = 3;
+        break;
+    case 9:
+    case 10:
+    case 15:
+        max = 5;
+        break;
+    case 16:
+    case 18:
+    case 19:
+    case 20:
+    case 22:
+    case 23:
+    case 45:
+    case 46:
+        max = 20;
+        break;
+    case 48:
+    default:
+        max = 1;
+        break;
+    }
+    if (max > 20) {
+        max = 20;
+    }
+    part = 0;
+    if (kind & 4) {
+        part = 1;
+    }
+    norm.x = 0.0f;
+    norm.y = 0.0f;
+    norm.z = 0.0f;
+    switch (no) {
+    case 18:
+    case 19:
+    case 20:
+    case 22:
+    case 23:
+    case 41:
+    case 45:
+        num = GetWepTargetListBomb(start, range, list, max, no, part);
+        break;
+    case 46:
+        if (pPL->field_0x990 != 1) {
+            num = GetWepTargetListBomb(start, range, list, max, no, part);
+            break;
+        }
+    default:
+        num = GetWepTargetList2(start, end, list, max, &hit, &norm, type, no, part);
+        break;
+    }
+    for (i = 0; i < num; i++) {
+        YARARE_INFO* yarare = list[i].yarare;
+        cDmgInfo* dmg = &list[i].em->dmg_info;
+
+        switch (no) {
+        case 20:
+            if (list[i].em->id == 3) {
+                continue;
+            }
+            break;
+        case 9:
+        case 10:
+            if ((list[i].em->id == 3 || list[i].em->id == 4) && i != 0) {
+                continue;
+            }
+            break;
+        }
+        if (!(dmg->flag & 1)) {
+            dmg->set(0, 10, no, *start, yarare->field_0x30, yarare);
+            if (yarare->field_0x2c & 0x20) {
+                dmg->flag |= 0x20;
+            }
+        }
+        switch (no) {
+        case 25:
+        case 31:
+        case 32:
+            EmDmBloodSet2(list[i].em, 0, 0x44, 0, 0, 0);
+            break;
+        }
+        if (list[i].em->id == 0x38) {
+            break;
+        }
+        if (no == 1 && list[i].em->id == 3 && pG->field_0x7eed == 2) {
+            break;
+        }
+    }
+    if (!(kind & 1) && (norm.x != 0.0f || norm.y != 0.0f || norm.z != 0.0f)) {
+        float height;
+
+        if (!GetWaterHeight(hit, &height) || hit.y > height) {
+            EspSetEatEffect(hit, norm, (EAT_EFFECT_TYPE)EatGetEffectType(type), no);
+            STA_ON(STATUS_FLAG_22);
+            pG->sound_pos = hit;
+            pG->sound_kind = 0;
+        }
+    }
+    if (pl && !(kind & 1) && pl->field_0x958->field_0x34) {
+        checkWaterHit(start, end, no);
+        pG->sound_pos = pl->field_0x958->field_0x34->field_0x420;
+        switch (no) {
+        case 13:
+        case 18:
+        case 19:
+            pG->sound_kind = 1;
+            break;
+        default:
+            pG->sound_kind = 0;
+            break;
+        }
+    }
+    if (!(kind & 2) && num == 0) {
+        STA_ON(STATUS_FLAG_47);
+        switch (no) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+        case 6:
+        case 17:
+            GameAddPoint(LVADD_4);
+            break;
+        case 7:
+        case 8:
+        case 33:
+            GameAddPoint(LVADD_5);
+            break;
+        case 9:
+        case 10:
+            GameAddPoint(LVADD_7);
+            break;
+        case 11:
+        case 12:
+            if (ItemMgr.bulletNumCurrent() % 5 == 0) {
+                GameAddPoint(LVADD_8);
+            }
+            break;
+        case 15:
+        case 19:
+            GameAddPoint(LVADD_6);
+            break;
+        }
+    }
+    if (pl && pl->id == 0 && !STA_CK(STATUS_FLAG_0E)) {
+        switch (PlGetWeaponNo()) {
+        case 0:
+        case 13:
+        case 14:
+        case 16:
+        case 18:
+        case 19:
+        case 20:
+        case 22:
+        case 23:
+        case 25:
+        case 26:
+        case 31:
+        case 32:
+        case 46:
+            break;
+        case 7:
+        case 8:
+        case 33:
+            if (kind & 4) {
+                break;
+            }
+        default:
+            if (!(kind & 2)) {
+                if (num) {
+                    pG->hit_cnt++;
+                    pG->hit_cnt_all++;
+                }
+                pG->shot_cnt++;
+                pG->shot_cnt_all++;
+            }
+            break;
+        }
+    }
+    return num;
+}
