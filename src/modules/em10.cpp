@@ -22435,7 +22435,7 @@ static bool Em10DoorCk(cEm10* em, u32 mode)
         if (!door->isAlive()) {
             continue;
         }
-        if (door->id != 0x51) {
+        if (door->id != EM_ID_DOOR) {
             continue;
         }
         if (door->hp <= 0) {
@@ -22537,7 +22537,7 @@ static bool Em10DoorAtkCk(cEm10* em)
         if (!(door->be_flag & 0x20)) {
             continue;
         }
-        if (door->id != 0x51) {
+        if (door->id != EM_ID_DOOR) {
             continue;
         }
         if (door->hp <= 0) {
@@ -22608,7 +22608,7 @@ static int Em10DoorHitCk(cEm10* em, u32 power)
         if (!(door->be_flag & 0x20)) {
             continue;
         }
-        if (door->id != 0x51) {
+        if (door->id != EM_ID_DOOR) {
             continue;
         }
         if (door->hp <= 0) {
@@ -22732,7 +22732,7 @@ static bool Em10RackCk(cEm10* em)
         if (!(rack->be_flag & 0x20)) {
             continue;
         }
-        if (rack->id != 0x55) {
+        if (rack->id != EM_ID_RACK) {
             continue;
         }
         if (rack->hp <= 0) {
@@ -22811,7 +22811,7 @@ static bool Em10RackAtkCk(cEm10* em)
         if (!(rack->be_flag & 0x20)) {
             continue;
         }
-        if (rack->id != 0x55) {
+        if (rack->id != EM_ID_RACK) {
             continue;
         }
         if (rack->hp <= 0) {
@@ -22865,7 +22865,7 @@ static void Em10RackHitCk(cEm10* em, u32 power)
         if (!(rack->be_flag & 0x20)) {
             continue;
         }
-        if (rack->id != 0x55) {
+        if (rack->id != EM_ID_RACK) {
             continue;
         }
         if (rack->hp <= 0) {

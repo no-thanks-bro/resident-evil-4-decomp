@@ -814,7 +814,7 @@ void CameraPushObject::move()
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* e = EmMgr.fastAt(i);
 
-        if ((e->id == 0x51 || e->id == 0x54 || e->id == 0x56) && e->isAlive()) {
+        if ((e->id == EM_ID_DOOR || e->id == 0x54 || e->id == EM_ID_WINDOW) && e->isAlive()) {
             PSMTXMultVec(inv, &e->pos, &local);
             if (local.z < 0.0f || PSVECMag(&local) >= 4000.0f) {
                 continue;
@@ -833,7 +833,7 @@ void CameraPushObject::move()
         Vec front;
         Vec axis = { 0.0f, 1.0f, 0.0f };
 
-        if (em->id == 0x51) {
+        if (em->id == EM_ID_DOOR) {
             front.x = ((cEmDoor*)em)->wk.mat[2][0];
             front.y = ((cEmDoor*)em)->wk.mat[2][1];
             front.z = ((cEmDoor*)em)->wk.mat[2][2];

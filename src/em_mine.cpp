@@ -54,7 +54,7 @@ static void (*mine_r1_tbl[12])(cEmMine*) = {
 
 cEmMine* SetMine(u32 model, u32 tpl, tagVec* pos, tagVec* speed, u8 type)
 {
-    cEmMine* em = (cEmMine*)EmMgr.createBack(0x5F);
+    cEmMine* em = (cEmMine*)EmMgr.createBack(EM_ID_MINE);
     if (em == NULL) {
         return NULL;
     }
@@ -604,7 +604,7 @@ static void searchTarget(cEmMine* em, u32 all)
         if (target->id < 0x10) {
             continue;
         }
-        if (target->id >= 0x50) {
+        if (target->id >= EM_ID_OBJ) {
             continue;
         }
         if (!(target->be_flag & 2)) {

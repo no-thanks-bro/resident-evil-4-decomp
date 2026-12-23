@@ -36,7 +36,7 @@ static void (*box_r1_tbl[2])(cEmBox*) = { r1_stand, r1_broken };
 
 cEmBox* SetBox(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
 {
-    cEmBox* em = (cEmBox*)EmMgr.create(0x53);
+    cEmBox* em = (cEmBox*)EmMgr.create(EM_ID_BOX);
     if (em == NULL) {
         return NULL;
     }
@@ -188,9 +188,7 @@ static void checkDamage(cEmBox* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     switch (em->dmg_info.kind) {

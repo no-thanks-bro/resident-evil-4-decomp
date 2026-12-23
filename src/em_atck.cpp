@@ -941,7 +941,7 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
         if (em->dmg_info.isDamage()) {
             continue;
         }
-        if (wep == 0x0E && em->id == 0x5F) {
+        if (wep == 0x0E && em->id == EM_ID_MINE) {
             continue;
         }
         YARARE_INFO* yarare = yarareShotCk(em, box, from, wep);
@@ -1041,7 +1041,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         if (!em->isAlive()) {
             continue;
         }
-        if (em->id != 0x51 && em->id != 0x5E) {
+        if (em->id != EM_ID_DOOR && em->id != EM_ID_BARRED) {
             continue;
         }
         if (em->hp <= 0) {
@@ -1170,7 +1170,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         if (em->hp <= 0) {
             continue;
         }
-        if (em->id != 0x60 && em->dmg_info.isDamage()) {
+        if (em->id != EM_ID_SHIELD && em->dmg_info.isDamage()) {
             continue;
         }
         parts = em->getPartsPtr(0);
@@ -1192,7 +1192,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
             break;
         }
         float len = dist;
-        if (wep == 0x10 && (em->id == 0x53 || em->id == 0x5C)) {
+        if (wep == 0x10 && (em->id == EM_ID_BOX || em->id == EM_ID_ITEM)) {
             len = 1e16f;
         }
         yarare = emLineAtCk(em, from, to, len, wep);
@@ -1282,7 +1282,7 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
         if (em->dmg_info.isDamage()) {
             continue;
         }
-        if (wep == 0x0E && em->id == 0x5F) {
+        if (wep == 0x0E && em->id == EM_ID_MINE) {
             continue;
         }
         if (flag & 1 && (em->id == 3 || em->id == 4)) {
@@ -1844,7 +1844,7 @@ int LifeDownSet2(cEm* em, int damage, int rnd, u32 flag)
             }
             dmg = damage * rate;
             damage = (int)dmg;
-            if (em->id >= 0x10 && em->id < 0x50) {
+            if (em->id >= 0x10 && em->id < EM_ID_OBJ) {
                 if (damage > 100) {
                     GameAddPoint(LVADD_12);
                 }
@@ -1862,7 +1862,7 @@ int LifeDownSet2(cEm* em, int damage, int rnd, u32 flag)
         }
         life = em->hp;
         if (life <= 0) {
-            if (em->id >= 0x10 && em->id < 0x50) {
+            if (em->id >= 0x10 && em->id < EM_ID_OBJ) {
                 GameAddPoint(LVADD_13);
             }
         }
@@ -2300,7 +2300,7 @@ int EmRackCk(cEm* em, tagVec* pos, float ang)
         if (!rack->isAlive()) {
             continue;
         }
-        if (rack->id != 0x55) {
+        if (rack->id != EM_ID_RACK) {
             continue;
         }
         if (rack->hp <= 0) {

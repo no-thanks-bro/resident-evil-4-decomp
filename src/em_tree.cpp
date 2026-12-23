@@ -41,7 +41,7 @@ static void (*tree_r1_tbl[8])(cEmTree*) = { r1_stand, r1_ground, r1_lost, r1_par
 
 int SetTree(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cEmTree* em = (cEmTree*)EmMgr.createBack(0x59);
+    cEmTree* em = (cEmTree*)EmMgr.createBack(EM_ID_TREE);
     if (em == NULL) {
         return 0;
     }

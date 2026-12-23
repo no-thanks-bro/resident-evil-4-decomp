@@ -79,8 +79,7 @@ static void Em3bDamageCk0(cEm3b* em)
 
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
-        if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A
-            || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
             return;
         }
         parts = em->getPartsPtr(0);

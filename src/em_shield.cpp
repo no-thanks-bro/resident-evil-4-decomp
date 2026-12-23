@@ -38,7 +38,7 @@ static void (*shield_r1_tbl[6])(cEmShield*) = { r1_stand, r1_ground, r1_lost, r1
 
 cEmShield* SetShield(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
-    cEmShield* em = (cEmShield*)EmMgr.createBack(0x60);
+    cEmShield* em = (cEmShield*)EmMgr.createBack(EM_ID_SHIELD);
     if (em == NULL) {
         return NULL;
     }
@@ -142,9 +142,7 @@ static void checkDamage(cEmShield* em)
     em->dmg_info.flag = 0;
     em->dmg_info.time = 1;
     YARARE_INFO* yarare = em->dmg_info.yarare;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     cParts* parts = em->getPartsPtr(0);

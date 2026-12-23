@@ -80,7 +80,7 @@ CLOTH_AT emWepAt[3] = {
 
 cEmWep* SetWeapon(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
 {
-    cEmWep* em = (cEmWep*)EmMgr.createBack(0x52);
+    cEmWep* em = (cEmWep*)EmMgr.createBack(EM_ID_WEP);
     if (em == NULL) {
         return NULL;
     }
@@ -189,9 +189,7 @@ static void checkDamage(cEmWep* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     em->setStatus(EM_STATUS_1);
@@ -2344,7 +2342,7 @@ int emWepShotHitVaseCk(tagVec* from, tagVec* to)
         if (em->hp <= 0) {
             continue;
         }
-        if (em->id != 0x53) {
+        if (em->id != EM_ID_BOX) {
             continue;
         }
         switch (em->type) {
@@ -2412,7 +2410,7 @@ int emWepShotHitWindowCk(tagVec* from, tagVec* to)
         if (em->hp <= 0) {
             continue;
         }
-        if (em->id != 0x56) {
+        if (em->id != EM_ID_WINDOW) {
             continue;
         }
         PSMTXMultVec(mat, &em->getPartsPtr(0)->world, &d);

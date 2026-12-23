@@ -568,10 +568,10 @@ static void Trolley_CarryEm(cObjTrolley* obj)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* em = EmMgr.fastAt(i);
         if (em->isAlive()) {
-            if (em->id == 0x52) {
+            if (em->id == EM_ID_WEP) {
                 ((cEmWep*)em)->setParentMatCalc(1);
             } else if (em->id >= 0x10) {
-                if (em->id < 0x51) {
+                if (em->id < EM_ID_DOOR) {
                     Trolley_Carry(obj, em);
                 }
             }

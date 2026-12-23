@@ -102,7 +102,7 @@ cEmSwitch* SetEmSwitch(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
     if (flg && *flg & 1) {
         return NULL;
     }
-    cEmSwitch* em = (cEmSwitch*)EmMgr.createBack(0x5B);
+    cEmSwitch* em = (cEmSwitch*)EmMgr.createBack(EM_ID_SWITCH);
     if (em == NULL) {
         return NULL;
     }

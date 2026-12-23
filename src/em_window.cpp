@@ -79,7 +79,7 @@ static inline int isBreakModel(cEmWindow* em)
 
 cEmWindow* SetWindow(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc, u32 no)
 {
-    cEmWindow* em = (cEmWindow*)EmMgr.create(0x56);
+    cEmWindow* em = (cEmWindow*)EmMgr.create(EM_ID_WINDOW);
     if (em == NULL) {
         return NULL;
     }
@@ -97,7 +97,7 @@ int GetWindowSize(tagVec* size, cEmWindow* em)
     if (em == NULL) {
         return 0;
     }
-    if (em->id != 0x56) {
+    if (em->id != EM_ID_WINDOW) {
         return 0;
     }
         size->x = WindowData[em->type].size.x;
@@ -124,7 +124,7 @@ int ChkWindow(cModel* model, tagVec* from, tagVec* to, FIELD_ID id, u16* status,
     }
     cEmWindow* em = (cEmWindow*)info->model;
     if (em) {
-        if (em->id != 0x56) {
+        if (em->id != EM_ID_WINDOW) {
             return 0;
         }
         if (model->id < 0x10) {
@@ -692,7 +692,7 @@ int cEmWindow::ckObj()
     PSMTXInverse(this->mat, mat);
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEmRack* rack = (cEmRack*)EmMgr.fastAt(i);
-        if (!rack->isAlive() || rack->id != 0x55 || rack->hp <= 0) {
+        if (!rack->isAlive() || rack->id != EM_ID_RACK || rack->hp <= 0) {
             continue;
         }
         if (SQ_DIST_XZ(&pos, &rack->pos) > 16000000.0f) {

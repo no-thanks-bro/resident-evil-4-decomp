@@ -360,7 +360,7 @@ void SceAtCheck()
             case 59:
                 break;
             default:
-                if (em->id >= 0x50) {
+                if (em->id >= EM_ID_OBJ) {
                     break;
                 }
             case 0x55:

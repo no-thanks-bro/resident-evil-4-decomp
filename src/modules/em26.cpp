@@ -115,8 +115,7 @@ static void Em26DamageCk(cEm26* em)
         if (yarare->dist2 < 36000000.0f) {
             near = 1;
         }
-        if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A
-            || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
             return;
         }
         em->dmg_info.time = 1;

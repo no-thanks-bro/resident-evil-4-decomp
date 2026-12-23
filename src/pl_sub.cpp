@@ -2092,7 +2092,7 @@ void PlDataRelease()
     while (em) {
         cEm* now = em;
         em = EmMgr.getNext(em);
-        if (now->id == 0x5F) {
+        if (now->id == EM_ID_MINE) {
             EmMgr.destroy(now);
         }
     }

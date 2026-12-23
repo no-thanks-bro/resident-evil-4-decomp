@@ -30,7 +30,7 @@ static void (*bar_r1_tbl[2])(cEmBar*) = { r1_stand, r1_broken };
 
 cEmBar* SetBar(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no)
 {
-    cEmBar* em = (cEmBar*)EmMgr.create(0x61);
+    cEmBar* em = (cEmBar*)EmMgr.create(EM_ID_BAR);
     if (em == NULL) {
         return NULL;
     }
@@ -81,9 +81,7 @@ static void checkDamage(cEmBar* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     switch (em->dmg_info.kind) {

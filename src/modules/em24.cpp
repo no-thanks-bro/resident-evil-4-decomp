@@ -92,8 +92,7 @@ static void Em24DamageCk(cEm24* em)
     }
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
-        if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A
-            || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
             return;
         }
         SndCall(8, 8, &em->pos, em->id, 0, em);

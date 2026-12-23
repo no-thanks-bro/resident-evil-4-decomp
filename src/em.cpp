@@ -90,55 +90,55 @@ int cEmMgr::construct(cEm* em, u32 id)
         }
         EmInitFunc(em);
         break;
-    case 0x50:
+    case EM_ID_OBJ:
         em = new (em) cEmObj;
         break;
-    case 0x51:
+    case EM_ID_DOOR:
         em = new (em) cEmDoor;
         break;
-    case 0x52:
+    case EM_ID_WEP:
         em = new (em) cEmWep;
         break;
-    case 0x53:
+    case EM_ID_BOX:
         em = new (em) cEmBox;
         break;
-    case 0x55:
+    case EM_ID_RACK:
         em = new (em) cEmRack;
         break;
-    case 0x56:
+    case EM_ID_WINDOW:
         em = new (em) cEmWindow;
         break;
-    case 0x57:
+    case EM_ID_TORCH:
         em = new (em) cEmTorch;
         break;
-    case 0x58:
+    case EM_ID_BARREL:
         em = new (em) cEmBarrel;
         break;
-    case 0x59:
+    case EM_ID_TREE:
         em = new (em) cEmTree;
         break;
-    case 0x5A:
+    case EM_ID_ROCK:
         em = new (em) cEmRock;
         break;
-    case 0x5B:
+    case EM_ID_SWITCH:
         em = new (em) cEmSwitch;
         break;
-    case 0x5C:
+    case EM_ID_ITEM:
         em = new (em) cEmItem;
         break;
-    case 0x5D:
+    case EM_ID_HIT:
         em = new (em) cEmHit;
         break;
-    case 0x5E:
+    case EM_ID_BARRED:
         em = new (em) cEmBarred;
         break;
-    case 0x5F:
+    case EM_ID_MINE:
         em = new (em) cEmMine;
         break;
-    case 0x60:
+    case EM_ID_SHIELD:
         em = new (em) cEmShield;
         break;
-    case 0x61:
+    case EM_ID_BAR:
         em = new (em) cEmBar;
         break;
     case 0xFF:

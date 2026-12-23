@@ -80,7 +80,7 @@ static Vec Rock_jump_target = { 397.0f, 1301.0f, 1408.0f };
 
 cEmRock* SetRock(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type)
 {
-    cEmRock* em = (cEmRock*)EmMgr.createBack(0x5A);
+    cEmRock* em = (cEmRock*)EmMgr.createBack(EM_ID_ROCK);
     if (em == NULL) {
         return NULL;
     }

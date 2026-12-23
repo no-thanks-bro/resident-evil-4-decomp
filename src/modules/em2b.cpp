@@ -5006,7 +5006,7 @@ static int Em2bTreeCk(cEm2b* em)
         if (!tree->isAlive()) {
             continue;
         }
-        if (tree->id != 0x59) {
+        if (tree->id != EM_ID_TREE) {
             continue;
         }
         if (tree->hp <= 0) {
@@ -5351,7 +5351,7 @@ static void Em2bBreakCk(cEm2b* em, Vec* pos, float r)
         if (!rock->isAlive()) {
             continue;
         }
-        if (rock->id != 0x5A) {
+        if (rock->id != EM_ID_ROCK) {
             continue;
         }
         if (rock->hp <= 0) {

@@ -1258,7 +1258,7 @@ static int LineCheck(Vec* a, Vec* b)
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* em = EmMgr.fastAt(i);
 
-        if (em && em->isAlive() && em->hp > 0 && (em->id == 0x51 || em->id == 0x56)) {
+        if (em && em->isAlive() && em->hp > 0 && (em->id == EM_ID_DOOR || em->id == EM_ID_WINDOW)) {
             if (emLineAtCk(em, a, b, 1e16f, 0)) {
                 return 1;
             }

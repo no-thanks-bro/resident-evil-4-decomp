@@ -2839,7 +2839,7 @@ void cSubChar::analyze()
             if (em == pPL) {
                 continue;
             }
-            if (em->id >= 0x50) {
+            if (em->id >= EM_ID_OBJ) {
                 continue;
             }
             if (em->checkStatus(EM_STATUS_B)) {

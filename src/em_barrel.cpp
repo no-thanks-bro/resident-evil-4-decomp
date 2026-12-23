@@ -39,7 +39,7 @@ static void (*barrel_r1_tbl[3])(cEmBarrel*) = { r1_stand, r1_broken, r1_roll };
 
 cEmBarrel* SetBarrel(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
 {
-    cEmBarrel* em = (cEmBarrel*)EmMgr.create(0x58);
+    cEmBarrel* em = (cEmBarrel*)EmMgr.create(EM_ID_BARREL);
     if (em == NULL) {
         return NULL;
     }
@@ -107,7 +107,7 @@ int SetR227Barrel(tagVec* pos, tagVec* ang)
     if (pG->room_no != 0x227) {
         return 0;
     }
-    cEmBarrel* em = (cEmBarrel*)EmMgr.create(0x58);
+    cEmBarrel* em = (cEmBarrel*)EmMgr.create(EM_ID_BARREL);
     if (em == NULL) {
         return 0;
     }
@@ -161,9 +161,7 @@ static void checkDamage(cEmBarrel* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     switch (em->dmg_info.kind) {
@@ -247,9 +245,7 @@ static void checkDamageR227(cEmBarrel* em)
     if (em->dmg_info.yarare->dist2 < 36000000.0f) {
         near = 1;
     }
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     em->dmg_info.time = 1;

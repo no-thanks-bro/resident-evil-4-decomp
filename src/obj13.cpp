@@ -1281,7 +1281,7 @@ void cObjLadder::breakWindow()
         if (!em->isAlive()) {
             continue;
         }
-        if (em->id != 0x56) {
+        if (em->id != EM_ID_WINDOW) {
             continue;
         }
         if (em->hp <= 0) {

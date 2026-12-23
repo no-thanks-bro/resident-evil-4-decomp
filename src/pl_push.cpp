@@ -35,7 +35,7 @@ int cPlPush::catchCheck()
         cEm* rack = EmMgr.fastAt(i);
 
         if (rack->isAlive()) {
-            if (rack->id != 0x55 || rack->type == 4 || rack->hp <= 0) {
+            if (rack->id != EM_ID_RACK || rack->type == 4 || rack->hp <= 0) {
                 continue;
             }
             if (ABSF(pl->pos.y - rack->pos.y) > 500.0f) {

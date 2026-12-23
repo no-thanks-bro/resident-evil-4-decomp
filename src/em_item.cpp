@@ -33,7 +33,7 @@ static void (*item_r1_tbl[])(cEmItem*) = { r1_stand, r1_hang, r1_parent, r1_fall
 
 cEmItem* SetEmItem(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 no)
 {
-    cEmItem* em = (cEmItem*)EmMgr.create(0x5C);
+    cEmItem* em = (cEmItem*)EmMgr.create(EM_ID_ITEM);
     if (em == NULL) {
         return NULL;
     }
@@ -148,9 +148,7 @@ static void checkDamage(cEmItem* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     wk->status = EM_ITEM_HIT;

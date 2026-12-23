@@ -132,7 +132,7 @@ inline void setOpenDir(EM_DOOR_WORK* wk, u8 dir) { wk->dir = dir; }
 
 cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
 {
-    cEmDoor* em = (cEmDoor*)EmMgr.createBack(0x51);
+    cEmDoor* em = (cEmDoor*)EmMgr.createBack(EM_ID_DOOR);
     if (em == NULL) {
         return NULL;
     }
@@ -260,9 +260,7 @@ static void checkDamage(cEmDoor* em)
     }
     em->dmg_info.flag = 0;
     YARARE_INFO* yarare = em->dmg_info.yarare;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     em->dmg_info.time = 1;
@@ -485,9 +483,7 @@ static void checkDamageIron(cEmDoor* em)
     }
     em->dmg_info.flag = 0;
     YARARE_INFO* yarare = em->dmg_info.yarare;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     em->dmg_info.time = 1;
@@ -696,9 +692,7 @@ static void checkDamageBoard(cEmDoor* em)
     }
     em->dmg_info.flag = 0;
     YARARE_INFO* yarare = em->dmg_info.yarare;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     em->dmg_info.time = 1;
@@ -919,9 +913,7 @@ static void checkDamageFence(cEmDoor* em)
     }
     em->dmg_info.flag = 0;
     YARARE_INFO* yarare = em->dmg_info.yarare;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     em->dmg_info.time = 1;
@@ -3296,7 +3288,7 @@ int cEmDoor::ckObj()
 
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEmRack* rack = (cEmRack*)EmMgr.fastAt(i);
-        if (!rack->isAlive() || rack->id != 0x55 || rack->hp <= 0) {
+        if (!rack->isAlive() || rack->id != EM_ID_RACK || rack->hp <= 0) {
             continue;
         }
         if (SQ_DIST_XZ(&pos, &rack->pos) > 16000000.0f) {
@@ -3372,7 +3364,7 @@ cEmDoor* DoorOpenCk(cEm* em)
 
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEmDoor* door = (cEmDoor*)EmMgr.fastAt(i);
-        if (!door->isAlive() || door->id != 0x51 || door->hp <= 0) {
+        if (!door->isAlive() || door->id != EM_ID_DOOR || door->hp <= 0) {
             continue;
         }
         if (SQ_DIST(&em->pos, &door->pos) > 4000000.0f) {
@@ -3481,7 +3473,7 @@ static void dropArrows(cEmDoor* em)
 {
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEmWep* wep = (cEmWep*)EmMgr.fastAt(i);
-        if (!wep->isAlive() || wep->id != 0x52) {
+        if (!wep->isAlive() || wep->id != EM_ID_WEP) {
             continue;
         }
         if (SQ_DIST(&wep->pos, &em->pos) > 25000000.0f) {

@@ -57,7 +57,7 @@ static inline void initAtari(cEmBarred* em)
 cEmBarred* SetEmBarred(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 no, u8 type)
 {
     u16* flg = GetEtcFlgPtr(no, pG->room_no);
-    cEmBarred* em = (cEmBarred*)EmMgr.create(0x5E);
+    cEmBarred* em = (cEmBarred*)EmMgr.create(EM_ID_BARRED);
     if (em == NULL) {
         return NULL;
     }
@@ -229,9 +229,7 @@ static void checkDamage(cEmBarred* em)
     if (yarare->dist2 < 36000000.0f) {
         near = 1;
     }
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x19
-        || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (IS_NO_DAMAGE_TO_THINGS(em->dmg_info.kind)) {
         return;
     }
     em->dmg_info.time = 1;
@@ -881,7 +879,7 @@ static int isNear(cEmBarred* em)
     }
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* other = EmMgr.fastAt(i);
-        if (!other->isAlive() || other->id >= 0x50 || other->hp <= 0 || other == em) {
+        if (!other->isAlive() || other->id >= EM_ID_OBJ || other->hp <= 0 || other == em) {
             continue;
         }
         if (SQ_DIST(&wk->base, &other->pos) < range) {
@@ -977,7 +975,7 @@ static int isUnder(cEmBarred* em)
     }
     for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
         cEm* other = EmMgr.fastAt(i);
-        if (!other->isAlive() || other->id >= 0x50 || other->hp <= 0 || other == em || !(other->be_flag & 2)) {
+        if (!other->isAlive() || other->id >= EM_ID_OBJ || other->hp <= 0 || other == em || !(other->be_flag & 2)) {
             continue;
         }
         PSMTXMultVec(mat, &other->pos, &v);

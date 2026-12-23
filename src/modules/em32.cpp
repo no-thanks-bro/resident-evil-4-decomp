@@ -5266,7 +5266,7 @@ static void Em32RackBreak(cEm32* em)
         if (!rack->isAlive()) {
             continue;
         }
-        if (rack->id != 0x55) {
+        if (rack->id != EM_ID_RACK) {
             continue;
         }
         if (rack->hp <= 0) {
@@ -5319,7 +5319,7 @@ static void Em32BarredBreak(cEm32* em)
         if (!barred->isAlive()) {
             continue;
         }
-        if (barred->id != 0x5E) {
+        if (barred->id != EM_ID_BARRED) {
             continue;
         }
         if (barred->hp <= 0) {

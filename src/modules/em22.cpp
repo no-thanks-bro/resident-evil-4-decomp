@@ -3055,7 +3055,7 @@ void Em22DoorCk(cEm22* em)
         if (!door->isAlive()) {
             continue;
         }
-        if (door->id != 0x51) {
+        if (door->id != EM_ID_DOOR) {
             continue;
         }
         if (door->hp <= 0) {

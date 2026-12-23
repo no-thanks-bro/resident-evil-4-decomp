@@ -5906,7 +5906,7 @@ static void Em2cDoorShockCk(cEm2c* em)
         if (!door->isAlive()) {
             continue;
         }
-        if (door->id != 0x51) {
+        if (door->id != EM_ID_DOOR) {
             continue;
         }
         if (door->hp <= 0) {
@@ -5992,7 +5992,7 @@ static void Em2cDoorCk(cEm2c* em)
         if (!door->isAlive()) {
             continue;
         }
-        if (door->id != 0x51) {
+        if (door->id != EM_ID_DOOR) {
             continue;
         }
         if (door->hp <= 0) {
@@ -6745,7 +6745,7 @@ static bool Em2cHideCk(cEm2c* em)
         if (!e->isAlive()) {
             continue;
         }
-        if (e->id != 0x51 && e->id != 0x5E) {
+        if (e->id != EM_ID_DOOR && e->id != EM_ID_BARRED) {
             continue;
         }
         if (e->hp <= 0) {

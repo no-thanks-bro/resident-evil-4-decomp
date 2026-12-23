@@ -19,6 +19,28 @@ enum EM_STATUS {
     EM_STATUS_6, EM_STATUS_7, EM_STATUS_8, EM_STATUS_9, EM_STATUS_A, EM_STATUS_B
 };
 
+/* cEm::id of the things of a room that are made like enemies. Below 0x10 is the player and who goes with
+   him, from 0x10 to 0x4F an enemy: the number of his module. */
+enum EM_ID {
+    EM_ID_OBJ = 0x50,
+    EM_ID_DOOR,
+    EM_ID_WEP,
+    EM_ID_BOX,
+    EM_ID_RACK = 0x55,
+    EM_ID_WINDOW,
+    EM_ID_TORCH,
+    EM_ID_BARREL,
+    EM_ID_TREE,
+    EM_ID_ROCK,
+    EM_ID_SWITCH,
+    EM_ID_ITEM,
+    EM_ID_HIT,
+    EM_ID_BARRED,
+    EM_ID_MINE,
+    EM_ID_SHIELD,
+    EM_ID_BAR
+};
+
 class cDmgInfo {
 public:
     Vec pos;                         /* 0x00 */
@@ -40,6 +62,11 @@ public:
     void clear();
     void move();
 };
+
+/* A hit with one of these weapons does nothing to a thing of the room. */
+#define IS_NO_DAMAGE_TO_THINGS(kind)                                                              \
+    ((kind) == 0x14 || (kind) == 0x16 || (kind) == 0x17 || (kind) == 0x2A || (kind) == 0xE ||     \
+     (kind) == 0x19 || (kind) == 0x1F || (kind) == 0x20)
 
 class cEm : public cModel {
 public:
