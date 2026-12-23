@@ -10,7 +10,7 @@ FAIL (nothing lands):
       in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
       listed there. These are the only places of the game with system control instructions, which the
       compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
-      in the twelve helpers of ORDINARY below (one of them in two forms), which hold ordinary instructions because the game's programmers
+      in the fourteen helpers of ORDINARY below (two of them in two forms), which hold ordinary instructions because the game's programmers
       wrote them that way (the compiler never makes this code): each by its name, in its file, with exactly
       the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
@@ -98,6 +98,36 @@ ORDINARY = {
         ': "m"(p->ang), "m"(p->pos), "m"(p->sca) : "$8", "$9", "$10")'),
     "ClearPose": ("include/vu0model.h",
         'asm("sq $0, %0\\n" "sq $0, %1\\n" "sq $0, %2" : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca))'),
+    "SetLength2": ("include/vu0esp.h",
+        'asm("pextlw $8, %2, %1\\n" "qmtc2.ni $8, vf20\\n" "vmul.xy vf21, vf20, vf20\\n" "vaddy.x vf21, vf21, vf21y\\n" '
+        '"vsqrt Q, vf21x\\n" "qmtc2.ni %3, vf20\\n" "vwaitq\\n" "vmulq.x vf22, vf20, Q\\n" "qmfc2.ni $8, vf22\\n" '
+        '"sw $8, %0" '
+        ': "=m"(*len) : "r"(x), "r"(y), "r"(scale) : "$8")'),
+    "ScreenPoints": ("include/vu0esp.h",
+        'asm("lqc2 vf21, 0x00(%6)\\n" "lqc2 vf22, 0x10(%6)\\n" "lqc2 vf23, 0x20(%6)\\n" "lqc2 vf24, 0x30(%6)\\n" '
+        '"lqc2 vf25, 0x00(%7)\\n" "lqc2 vf26, 0x10(%7)\\n" "lqc2 vf27, 0x20(%7)\\n" "lqc2 vf28, 0x30(%7)\\n" '
+        '"addiu $9, $0, 0x3F\\n" "add $10, $0, %3\\n" "0:\\n" "lqc2 vf20, 0(%1)\\n" "vmulax.xyzw ACC, vf25, vf20x\\n" '
+        '"vmadday.xyzw ACC, vf26, vf20y\\n" "vmaddaz.xyzw ACC, vf27, vf20z\\n" "vmaddw.xyzw vf30, vf28, vf20w\\n" '
+        '"vmulax.xyzw ACC, vf21, vf20x\\n" "vmadday.xyzw ACC, vf22, vf20y\\n" "vmaddaz.xyzw ACC, vf23, vf20z\\n" '
+        '"vmaddw.xyzw vf31, vf24, vf20w\\n" "vdiv Q, vf0w, vf30w\\n" "vclipw.xyz vf31, vf31w\\n" "vwaitq\\n" '
+        '"vmulq.xyzw vf30, vf30, Q\\n" "vmulq.xyzw vf29, vf29, Q\\n" "vftoi4.xyzw vf30, vf30\\n" "cfc2.ni $8, vi18\\n" '
+        '"and %0, $9, $8\\n" "sqc2 vf30, 0(%2)\\n" "addi %1, %1, 0x10\\n" "addi %2, %2, 0x10\\n" "bnez %0, 1f\\n" "vnop\\n" '
+        '"addi $10, $10, -1\\n" "bnez $10, 0b\\n" "vnop\\n" '
+        '"1:" '
+        ': "=&r"(flags), "=r"(view), "=r"(scr) : "r"(num), "1"(view), "2"(scr), "r"(clip), "r"(proj) : "$8", "$9", "$10", "memory")'),
+    "ScreenPointsST": ("include/vu0esp.h",      # ScreenPoints with the places in the picture
+        'asm("lqc2 vf21, 0x00(%8)\\n" "lqc2 vf22, 0x10(%8)\\n" "lqc2 vf23, 0x20(%8)\\n" "lqc2 vf24, 0x30(%8)\\n" '
+        '"lqc2 vf25, 0x00(%9)\\n" "lqc2 vf26, 0x10(%9)\\n" "lqc2 vf27, 0x20(%9)\\n" "lqc2 vf28, 0x30(%9)\\n" '
+        '"addiu $9, $0, 0x3F\\n" "add $10, $0, %4\\n" "0:\\n" "lqc2 vf20, 0(%1)\\n" "lqc2 vf29, 0(%2)\\n" '
+        '"vmulax.xyzw ACC, vf25, vf20x\\n" "vmadday.xyzw ACC, vf26, vf20y\\n" "vmaddaz.xyzw ACC, vf27, vf20z\\n" '
+        '"vmaddw.xyzw vf30, vf28, vf20w\\n" "vmulax.xyzw ACC, vf21, vf20x\\n" "vmadday.xyzw ACC, vf22, vf20y\\n" '
+        '"vmaddaz.xyzw ACC, vf23, vf20z\\n" "vmaddw.xyzw vf31, vf24, vf20w\\n" "vdiv Q, vf0w, vf30w\\n" '
+        '"vclipw.xyz vf31, vf31w\\n" "vwaitq\\n" "vmulq.xyzw vf30, vf30, Q\\n" "vmulq.xyzw vf29, vf29, Q\\n" '
+        '"vftoi4.xyzw vf30, vf30\\n" "cfc2.ni $8, vi18\\n" "and %0, $9, $8\\n" "sqc2 vf30, 0(%3)\\n" "sqc2 vf29, 0(%2)\\n" '
+        '"addi %1, %1, 0x10\\n" "addi %3, %3, 0x10\\n" "addi %2, %2, 0x10\\n" "bnez %0, 1f\\n" "vnop\\n" "addi $10, $10, -1\\n" '
+        '"bnez $10, 0b\\n" "vnop\\n" '
+        '"1:" '
+        ': "=&r"(flags), "=r"(view), "=r"(st), "=r"(scr) : "r"(num), "1"(view), "2"(st), "3"(scr), "r"(clip), "r"(proj) : "$8", "$9", "$10", "memory")'),
 }
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)

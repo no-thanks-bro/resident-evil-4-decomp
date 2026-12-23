@@ -337,7 +337,39 @@ void cEsp::move()
 {
 }
 
-INCLUDE_ASM(CommonMove__4cEsp);
+int cEsp::CommonMove()
+{
+    if (parent != pEffParentWorld && parent_time != 0xFF && time >= parent_time) {
+        ApplyMatrix(&parent->field_0x10);
+        parent = pEffParentWorld;
+    }
+    if (!(flag2 & 0x1000) && (move_start == 0 || time >= move_start)) {
+        PSVECAdd(&pos, &speed, &pos);
+        PSVECAdd(&speed, &accel, &speed);
+        PSVECScale(&speed, &speed, speed_rate);
+    }
+    if (scale_speed != 0.0f && (scale_start == 0 || time >= scale_start)) {
+        scale += scale_speed;
+        scale_speed *= scale_rate;
+        if (scale <= 0.0f) {
+            PushEsp(this);
+            return 0;
+        }
+    }
+    if (!(flag2 & 0x2000)) {
+        PSVECAdd(&ang, &ang_speed, &ang);
+    }
+    if (!ColorUpdate()) {
+        return 0;
+    }
+    if (life != 0 && time >= life) {
+        PushEsp(this);
+        return 0;
+    }
+    time++;
+    SetLength2(&field_0xd8, width, height, scale);
+    return 1;
+}
 
 /* The colour of the next frame: it comes, stays and goes. */
 int cEsp::ColorUpdate()
@@ -834,9 +866,27 @@ int EspCalcViewPos(tagVec* src, tagVec* dst, float ((*m)[4])[4], int num)
     }
 }
 
-INCLUDE_ASM(EspCalcVertex3D__FPA3_iP6tagVecT1PA3_A3_fi);
+int EspCalcVertex3D(int (*scr)[4], tagVec* poly, tagVec* st, float ((*m)[4])[4], int num)
+{
+    Vec view[4];
 
-INCLUDE_ASM(EspCalcVertex2D__FPA3_iP6tagVecPA3_A3_fi);
+    if (num > 4) {
+        num = 4;
+    }
+    EspCalcViewPos(poly, view, m, num);
+    return ScreenPointsST(view, (Vec*)st, scr, num, ps2gl.clip, ps2gl.proj) == 0;
+}
+
+int EspCalcVertex2D(int (*scr)[4], tagVec* poly, float ((*m)[4])[4], int num)
+{
+    Vec view[4];
+
+    if (num > 4) {
+        num = 4;
+    }
+    EspCalcViewPos(poly, view, m, num);
+    return ScreenPoints(view, scr, num, ps2gl.clip, ps2gl.proj) == 0;
+}
 
 /* The same for effects that lie on the screen itself; wide: for a picture of 4:3 */
 INCLUDE_ASM(EspCalcVertexScr__FPA3_iP6tagVecPA3_A3_fib);
