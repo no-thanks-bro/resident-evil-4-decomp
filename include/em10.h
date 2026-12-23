@@ -191,13 +191,19 @@ struct EM10_WORK {
     float field_0x338;                /* 0x338 */
     float field_0x33c;                /* 0x33C */
     u32 field_0x340;                  /* 0x340 */
-    s32 field_0x344;                  /* 0x344 */
-    s32 field_0x348;                  /* 0x348 */
-    s32 field_0x34c;                  /* 0x34C */
-    s32 field_0x350;                  /* 0x350 */
-    s32 field_0x354;                  /* 0x354 */
-    s32 field_0x358;                  /* 0x358 ? */
-    u8 field_0x35c[0x8];              /* 0x35C */
+    union {
+        s32 evt_mot[4];               /* 0x344: motions that an event has given */
+        struct {
+            s32 field_0x344;          /* 0x344 */
+            s32 field_0x348;          /* 0x348 */
+            s32 field_0x34c;          /* 0x34C */
+            s32 field_0x350;          /* 0x350 */
+        };
+    };
+    union {
+        s32 evt_seq[4];               /* 0x354: and what belongs to them */
+        s32 field_0x354;              /* 0x354 */
+    };
     u32 field_0x364;                  /* 0x364 */
     s32 field_0x368;                  /* 0x368 */
     s32 field_0x36c;                  /* 0x36C */

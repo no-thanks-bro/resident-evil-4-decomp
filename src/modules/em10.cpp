@@ -559,6 +559,15 @@ static Em10Func Em10_DmgSet_tbl[] = {
     Em10DmgSet_03,
 };
 
+/* The order of the parts. */
+static u16 Em10_parts_tbl[] = {
+    0x00, 0x01, 0x02, 0x03, 0x04, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x05, 0x06, 0x07, 0x08, 0x09,
+    0x0A, 0x11, 0x16, 0x17, 0x18, 0x19, 0x12, 0x13, 0x14, 0x15, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F,
+    0x20, 0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F,
+    0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B, 0x3C, 0x3D, 0x3E, 0x3F,
+    0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4A, 0x4B, 0x4C, 0x4D, 0x4E, 0x4F,
+};
+
 /* What a thrown weapon does: an axe or a knife, a scythe; what is shot: an arrow, a rocket. */
 static ATK_INFO Em10_throw_atk = { 250.0f, 8, 380, 0, 10 };
 static ATK_INFO Em10_scythe_atk = { 750.0f, 8, 700, 0, 10 };
@@ -2960,9 +2969,909 @@ void cEm10::move()
     }
 }
 
-INCLUDE_ASM(Em10SetInit__FP5cEm10);
+/* Sets everything of its own work, and the first state by its number in the list. */
+void Em10SetInit(cEm10* em)
+{
+    if (em->field_0x11d != 6) {
+        em->field_0x4c7 = 1;
+    }
+    EM10_WORK* wk = &em->wk;
+    switch (em->field_0x11d) {
+    case 2:
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 13:
+        wk->field_0x3d4 = 2;
+        break;
+    default:
+        wk->field_0x3d4 = Rnd() & 1;
+        break;
+    }
+    wk->field_0x3e1 = em->list_no % 7;
+    if (em->field_0x4a4 <= 0.0f) {
+        em->field_0x4a4 = 20000.0f;
+    }
+    wk->flag = 0;
+    wk->field_0x3d5 = Rnd() % 5 + 5;
+    wk->field_0x3c0 = 0;
+    wk->field_0x318 = NULL;
+    wk->field_0x31c = NULL;
+    wk->field_0x324 = 0;
+    wk->field_0x328 = 0.0f;
+    wk->field_0x32c = 0.0f;
+    wk->field_0x330 = 0.0f;
+    wk->field_0x388 = Rnd() % 450 + 150;
+    wk->field_0x3c2 = Rnd() % 90 + 90;
+    wk->field_0x3c4 = 0;
+    wk->field_0x80.x = 0.0f;
+    wk->field_0x80.y = 0.0f;
+    wk->field_0x80.z = 0.0f;
+    wk->field_0x2c4 = 100000000.0f;
+    wk->field_0x2cc = 100000000.0f;
+    wk->field_0x2d0 = 100000000.0f;
+    wk->field_0x2c8 = 100000000.0f;
+    wk->field_0x364 = 0;
+    wk->field_0x390 = 0;
+    wk->field_0x3e2 = 0xFF;
+    wk->field_0x3b8 = 0;
+    wk->field_0x384 = 0.0f;
+    wk->field_0x380 = Rnd() % 150;
+    wk->field_0x338 = 1.0f;
+    wk->field_0x3b6 = 0;
+    wk->field_0x38c = 0;
+    wk->field_0x3ba = 0;
+    wk->field_0x3d0 = 0;
+    wk->field_0x3ea = 2;
+    wk->field_0x3eb = 0;
+    wk->field_0x340 = 0;
+    wk->field_0x3c6 = 0;
+    wk->parasite = NULL;
+    wk->parasite_em = NULL;
+    u32 i;
+    for (i = 0; i < 5; i++) {
+        wk->parasite_parts[i] = NULL;
+    }
+    wk->field_0x2d8 = NULL;
+    wk->field_0x37c = 0;
+    wk->field_0x3ec = 0;
+    wk->field_0x3e3 = 0;
+    wk->field_0x374 = 0.0f;
+    wk->field_0x3ed = 0;
+    wk->field_0x3ee = 0;
+    wk->field_0x3ef = 0;
+    wk->field_0x3f0 = Rnd() % 3 + 2;
+    wk->field_0x3dd = 0;
+    wk->field_0x370 = 0;
+    wk->field_0x3ce = 0;
+    wk->field_0x3b4 = 0;
+    wk->field_0x3f1 = 0;
+    wk->goto_switch = NULL;
+    wk->ctrl14 = NULL;
+    wk->gondola = NULL;
+    wk->field_0x3f3 = 0;
+    wk->field_0x3f4 = 0;
+    wk->field_0x3aa = 450;
+    wk->field_0x3ca = Rnd() % 150 + 150;
+    wk->field_0x3f5 = 0;
+    wk->field_0x2e0 = NULL;
+    wk->gatling = NULL;
+    wk->field_0x3ae = 0;
+    wk->field_0x3b0 = 0;
+    wk->field_0x3f6 = 0;
+    wk->field_0x3f8 = 0;
+    wk->field_0x3e0 = 0;
+    wk->field_0x398 = 0;
+    wk->point_set = 0;
+    wk->chain = NULL;
+    wk->chain2 = NULL;
+    for (i = 0; i < 3; i++) {
+        wk->evt_mot[i] = 0;
+        wk->evt_seq[i] = 0;
+    }
+    if (em->field_0x11d == 0x17 || em->field_0x11d == 0x19) {
+        if (em->field_0x11d == 0x17) {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x8E, 0x800, wk->field_0x3d7, em, NULL);
+        } else {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x8F, 0x800, wk->field_0x3d7, em, NULL);
+        }
+    } else {
+        if (GetEm10EyeEffectEnable()) {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0, 0x35, 0x800, wk->field_0x3d7, em, NULL);
+        }
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        Vec pos;
+        Vec ang;
+        pos.x = 0.0f;
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        ang.x = 0.0f;
+        ang.y = 0.0f;
+        ang.z = 0.0f;
+        wk->parasite = (cObj16*)SetObj16((u32)EmMotion(em, 551), (u32)EmMotion(em, 552), em, em, 0x24, 4, &pos, &ang);
+        if (wk->parasite) {
+            wk->parasite->setMotData((u32)EmMotion(em, 553), (u32)EmMotion(em, 553), (u32)EmMotion(em, 553), (u32)EmMotion(em, 553),
+                                     (u32)EmMotion(em, 553), (u32)EmMotion(em, 553), (u32)EmMotion(em, 553), (u32)EmMotion(em, 554),
+                                     (u32)EmMotion(em, 554), (u32)EmMotion(em, 553), (u32)EmMotion(em, 553));
+        }
+    }
+    switch (em->field_0x4bd) {
+    case 0x14:
+    case 0x15:
+        break;
+    default:
+        if (wk->wep_type == 7) {
+            wk->wep->setEffAlways(0x10, 0x14);
+            wk->wep->setEffFall(0x10, 0x1C);
+        }
+        if (wk->wep_type == 8 && wk->wep) {
+            EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1F, 0, wk->field_0x3d9, wk->wep, NULL);
+        }
+    }
+    if (em->field_0x4bd == 0x1D) {
+        wk->field_0x3ee = 1;
+    }
+    if (em->field_0x4bd == 0x21) {
+        wk->field_0x3ef = 1;
+    }
+    if ((em->field_0x4ac & 0x40) && pG->room_no == 0x206) {
+        em->setFindPL();
+    }
+    switch (em->field_0x4bd) {
+    case 0:
+    default:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        if (em->field_0x11d == 6) {
+            em->r_no[0] = 1;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        switch (em->field_0x4ca) {
+        default:
+            em->r_no[0] = 1;
+            em->r_no[1] = 0;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        case 1:
+        case 3:
+            em->r_no[0] = 1;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        break;
+    case 0xE:
+    case 0x1D:
+    case 0x21:
+        Em10SetWalkMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->setFindPL();
+        wk->field_0x3e1 = Rnd() % 11;
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x10;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x1B:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 5;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x2:
+    case 0x3:
+    case 0x4:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 6;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x5:
+    case 0x6:
+    case 0x1A:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 7;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x7:
+    case 0x8:
+    case 0x9:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 8;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0xA:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 8;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0xB:
+        if (wk->field_0x1c4 && wk->field_0x1c8) {
+            wk->field_0x254 = SetObj12(wk->field_0x1c4, wk->field_0x1c8, &em->pos, &em->ang);
+        }
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 9;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0xC:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0xA;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x2F:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0xA;
+        em->r_no[2] = 2;
+        em->r_no[3] = 0;
+        break;
+    case 0xD:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0xB;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0xF:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x18;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x10:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x18;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        break;
+    case 0x11:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1A;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        break;
+    case 0x13:
+        Em10SetStandMotion(em, 0);
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 2;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x14:
+        Em10SetStandMotion(em, 0);
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 3;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x15:
+        Em10SetStandMotion(em, 0);
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 4;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x16:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x19;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x17:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x19;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        break;
+    case 0x18:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x47;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x19:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x48;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x1C:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x49;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x1E:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x4A;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x30:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x4B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x1F:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x4C;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x20:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x4D;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x22:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x4E;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x23:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x4F;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x24:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x50;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x25:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x50;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        break;
+    case 0x2B:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x50;
+        em->r_no[2] = 0;
+        em->r_no[3] = 2;
+        break;
+    case 0x26:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x51;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x27:
+        wk->ctrl14 = (cCtrl14*)GetCtrlDragon(0);
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->atari_info.offOba();
+        em->atari_info.offSca();
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x52;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x28:
+        wk->ctrl14 = (cCtrl14*)GetCtrlDragon(1);
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->atari_info.offOba();
+        em->atari_info.offSca();
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x53;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x29:
+        wk->ctrl14 = (cCtrl14*)GetCtrlDragon(2);
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->atari_info.offOba();
+        em->atari_info.offSca();
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x54;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x2A:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x55;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x2C:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x56;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x31:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x56;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        break;
+    case 0x2D:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x57;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x2E:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x58;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x32:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x5A;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x33:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x5B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x34:
+        Em10SetStandMotion(em, 0);
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x5C;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x35:
+        Em10SetStandMotion(em, 0);
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x5E;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x36:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x60;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x37:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x61;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x38:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x62;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x39:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x63;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x3A:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x64;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x3B:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->sca.x = 1.0f;
+        em->sca.y = 1.0f;
+        em->sca.z = 1.0f;
+        wk->field_0xc0.x = 1.0f;
+        wk->field_0xc0.y = 1.0f;
+        wk->field_0xc0.z = 1.0f;
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x66;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x3C:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x68;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x3D:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x69;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x41:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x6E;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x3E:
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x6A;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    case 0x3F: {
+        int frame = (*(u16*)EmMotion(em, 103) & 0x3FFF) - 1;
+        MotionSetCore(em, &em->motion, EmMotion(em, 103), NULL, 0, 1, frame);
+        em->hp = 0;
+        em->clearStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x6B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    }
+    case 0x40:
+        wk->flag |= 0x100;
+        Em10SetStandMotion(em, 0);
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x6C;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        break;
+    }
+    if (em->field_0x11d == 6) {
+        em->clearStatus(EM_STATUS_5);
+    }
+    switch (em->field_0x11d) {
+    default:
+        break;
+        break; /* FAKE: without optimisation the game leaves the switch twice here */
+    case 2:
+        Em10ChainInit2(em);
+        break;
+    case 5:
+    case 6:
+    case 7:
+    case 8:
+    case 9:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+    case 22:
+    case 23:
+    case 24:
+    case 25:
+        break;
+    case 10:
+    case 13:
+        Em10ChainInit(em);
+        break;
+        break; /* FAKE: without optimisation the game leaves the switch twice here */
+    }
+}
 
-INCLUDE_ASM(Em10_R0_Init__FP5cEm10);
+void Em10_R0_Init(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    float scale;
+
+    if (!Em10_set_func) {
+        em->r_no[0] = 0xFF;
+        return;
+    }
+    Em10_set_func(em);
+    EspDataLoad((u32)EmMotion(em, 4), 0x10, ESP_DATALOAD_FLG_0);
+    if (!Em10ModelInit(em)) {
+        em->r_no[0] = 0xFF;
+        return;
+    }
+    switch (em->list_no & 0xF) {
+    default:
+        scale = fRand1_1() * 0.01f + 1.03f;
+        break;
+    case 0:
+        scale = fRand1_1() * 0.01f + 1.01f;
+        break;
+    case 4:
+        scale = fRand1_1() * 0.01f + 1.01f;
+        break;
+    case 7:
+        scale = 1.1f;
+        break;
+    case 9:
+        scale = fRand1_1() * 0.01f + 1.01f;
+        break;
+    case 11:
+        scale = fRand1_1() * 0.01f + 1.01f;
+        break;
+    }
+    if (em->field_0x11d == 6) {
+        scale = 1.05f;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        scale = 1.25f;
+    }
+    if (em->field_0x11d == 2) {
+        scale = 1.25f;
+    }
+    if (em->field_0x11d == 0x16) {
+        scale = 1.3f;
+    }
+    if (em->field_0x11d == 0x18) {
+        scale = 1.2f;
+    }
+    switch (em->field_0x11d) {
+    case 0xB:
+    case 0xC:
+        scale = 1.0f;
+        break;
+    }
+    em->sca.x = scale;
+    em->sca.y = scale;
+    em->sca.z = scale;
+    wk->field_0xc0 = em->sca;
+    em->field_0x314 = (s32)Em10_parts_tbl;
+    switch (em->field_0x11d) {
+    default:
+        break;
+    case 6:
+        Em18ClothSet(em, &wk->cloth, 0);
+        break;
+    case 2:
+        break;
+    case 5:
+    case 7:
+    case 8:
+    case 9:
+    case 10:
+    case 23:
+    case 24:
+    case 25:
+        break;
+    case 13:
+    case 14:
+    case 15:
+    case 16:
+    case 17:
+    case 18:
+    case 19:
+    case 20:
+    case 21:
+        break;
+    case 22:
+        Em1fClothSet(em, &wk->cloth);
+        break;
+    }
+    wk->ctrl11 = GetCtrlCtrl11();
+    wk->ctrl12 = GetCtrlCtrl12();
+    wk->field_0x10 = em->pos;
+    wk->field_0x298 = em->ang.y;
+    if (pG->room_no == 0x301 && em->list_no == 0x12) {
+        wk->field_0x20.x = 0.0f;
+        wk->field_0x20.y = 0.0f;
+        wk->field_0x20.z = 0.0f;
+    } else {
+        wk->field_0x20 = wk->field_0x10;
+    }
+    wk->field_0x3cc = em->field_0x4bd;
+    em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 2);
+    em->setTarget(2, 0.0f, 0.0f, 0.0f);
+    em->atari_info.init(0.0f, 0.0f, 0.0f, 400.0f, 250.0f, 250.0f, 800.0f, 1, 0x2000, 10);
+    if (em->field_0x11d == 6) {
+        em->atari_info.flag |= 4;
+        em->setStatus(EM_STATUS_B);
+    }
+    em->state.SetLightIgnore(1);
+    if (em->field_0x11d == 6) {
+        em->setStatus(EM_STATUS_1);
+    }
+    if (em->field_0x11d == 6) {
+        em->hp = 1;
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        YarareInit(em, 0.0f, 300.0f, 50.0f, 150.0f, 110.0f, 3, 5);
+    } else {
+        YarareInit(em, 0.0f, 0.0f, 0.0f, 160.0f, 110.0f, 5, 1);
+    }
+    YarareAdd(em, &wk->field_0x410, 0.0f, -30.0f, 0.0f, 210.0f, 290.0f, 2, 1);
+    switch (em->field_0x11d) {
+    case 7:
+    case 8:
+    case 9:
+    case 11:
+    case 12:
+        YarareAdd(em, &wk->field_0x450, -20.0f, -400.0f, 0.0f, 180.0f, 400.0f, 0x14, 1);
+        YarareAdd(em, &wk->field_0x490, 20.0f, -400.0f, 0.0f, 180.0f, 400.0f, 0x18, 1);
+        break;
+    default:
+        YarareAdd(em, &wk->field_0x450, -20.0f, -400.0f, 0.0f, 150.0f, 400.0f, 0x14, 1);
+        YarareAdd(em, &wk->field_0x490, 20.0f, -400.0f, 0.0f, 150.0f, 400.0f, 0x18, 1);
+    }
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        YarareAdd(em, &wk->field_0x4d0, -300.0f, 0.0f, 0.0f, 100.0f, 250.0f, 9, 3);
+        YarareAdd(em, &wk->field_0x510, 50.0f, 0.0f, 0.0f, 100.0f, 250.0f, 0xF, 3);
+    } else {
+        YarareAdd(em, &wk->field_0x4d0, -350.0f, 0.0f, 0.0f, 100.0f, 350.0f, 9, 3);
+        YarareAdd(em, &wk->field_0x510, 0.0f, 0.0f, 0.0f, 100.0f, 350.0f, 0xF, 3);
+    }
+    switch (em->field_0x11d) {
+    case 7:
+    case 8:
+    case 9:
+    case 11:
+    case 12:
+        YarareAdd(em, &wk->field_0x550, -20.0f, -300.0f, 0.0f, 200.0f, 300.0f, 0x13, 1);
+        YarareAdd(em, &wk->field_0x590, 20.0f, -300.0f, 0.0f, 200.0f, 300.0f, 0x17, 1);
+        break;
+    default:
+        YarareAdd(em, &wk->field_0x550, -20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 0x13, 1);
+        YarareAdd(em, &wk->field_0x590, 20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 0x17, 1);
+    }
+    YarareAdd(em, &wk->field_0x5d0, -300.0f, 0.0f, 0.0f, 120.0f, 300.0f, 8, 3);
+    YarareAdd(em, &wk->field_0x610, 0.0f, 0.0f, 0.0f, 120.0f, 300.0f, 0xE, 3);
+    if (em->field_0x11d == 0xA || em->field_0x11d == 0xD) {
+        YarareAdd(em, &wk->field_0x650, 0.0f, 50.0f, 0.0f, 200.0f, 0.0f, 0x25, 1);
+    } else {
+        YarareAdd(em, &wk->field_0x650, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 5, 0);
+    }
+    wk->field_0x3d6 = 0x2C;
+    wk->field_0x3d7 = 0x2D;
+    wk->field_0x3d8 = 0x2E;
+    wk->field_0x3d9 = 0x2F;
+    wk->field_0x3da = 0x30;
+    if (pG->stage == 1 && pG->room == 0 && em->list_no == 0) {
+        em->be_flag |= 0x10000;
+    }
+    switch (em->field_0x4bd) {
+    default:
+        break;
+    case 2:
+    case 3:
+    case 4:
+    case 0x18:
+    case 0x19:
+    case 0x1C:
+    case 0x27:
+    case 0x28:
+    case 0x29:
+    case 0x2C:
+    case 0x2D:
+    case 0x31:
+    case 0x34:
+        em->be_flag |= 0x10000;
+        break;
+    }
+    Em10SetInit(em);
+    if (em->field_0x11d == 6) {
+        em->be_flag |= 0x10000;
+    }
+    if (pG->room_no == 0x208 && (em->field_0x4ac & 0x40)) {
+        em->be_flag |= 0x10000;
+    }
+    if (DBG_CK(DEBUG_FLAG_76)) {
+        em->field_0x4ac &= ~0x100000;
+    }
+    switch (em->field_0x4bd) {
+    default:
+        em->motion.state |= 0x2200000;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        em->motion.state |= 0x2000000;
+        break;
+    }
+    em->field_0x3b4 = 1;
+    MotionMove(em, NULL);
+    Em10_R0_Move(em);
+}
 
 void Em10_R0_Move(cEm10* em)
 {
@@ -20297,9 +21206,6 @@ INCLUDE_ASM(setNext__5cUnitP5cUnit);
 
 INCLUDE_ASM(isEmpty__5cUnit);
 
-INCLUDE_ASM(SetLightIgnore__11cModelStatei);
-
-INCLUDE_ASM(DBG_CK__F10DEBUG_FLAG);
 
 INCLUDE_ASM(getActiveWork__t8cManager1Z4cObj);
 

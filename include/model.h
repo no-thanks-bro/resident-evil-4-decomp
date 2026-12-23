@@ -96,7 +96,14 @@ struct cModelState {
     /* size 0x10 */
 
     cModelState() : field_0x00(0), field_0x04(0), field_0x08(0), field_0x0c(0.0f) {}
-    void SetLightIgnore(int);
+    void SetLightIgnore(int ignore)
+    {
+        if (ignore) {
+            field_0x04 |= 1;
+        } else {
+            field_0x04 &= ~1;
+        }
+    }
     void setFlag(u32 bit) { field_0x04 |= bit; }
     void clearFlag(u32 bit) { field_0x04 &= ~bit; }
     bool isLit() { return (field_0x04 & 1) ? true : false; }
