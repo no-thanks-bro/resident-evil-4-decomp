@@ -128,7 +128,7 @@ relatives; the next agent goes on where the last one stopped.
 | G16 | lane 4, 3rd session (`sce_obj` `st1` and 15 rooms complete) | rooms of the village left: `r100` `r101` `r104` to `r106` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
 | G17 | lane 13, 3rd session (`getKeyAt` of `r206` parked, 86.4%, for the tail) | rooms of the castle, first half, what is left: `r201` and `r202` (same size, probably copies), `r214` `r212` `r20e` `r20d` `r208` `r209`, in this order |
 | G22 | lane 16, 3rd session (`moveLever` of `r224` parked, 99.1%, for the tail) | rooms of the castle, second half, what is left: `r21a` `r21d` `r223` `r227` `r222` `r221` `r22c` `r226`, in this order |
-| G18 | lane 10, 2nd session | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
+| G18 | lane 10, 3rd session (`keyTask` of `r306` parked, about 70%, for the tail) | rooms of the island, first half, what is left: `r30f` with `r334` (95% alike, 24 KB each), `r311` `r310` `r317` `r30b` `r318` `r300`, in this order |
 | G23 | lane 14, 3rd session (all others complete; there is no `r319`) | the three big rooms of the island: `r31b` 30, `r31c` 31, `r320` 36 KB; first drafts in `scratch/` of the lane |
 | G19 | done | rooms `r400` to `r40f` |
 | G25 | done | files no part had named: the `emNN_set` files, `st2` to `st5`, `r410` `r411`, four players, seven small units of the main file |
