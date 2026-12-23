@@ -96,7 +96,7 @@ relatives; the next agent goes on where the last one stopped.
 | D16 | open, for the tail (`ps2trans` 9 of 19; 4 wait for the matrix copy, `STATE.md`; 6 need helpers of vector instructions, which are allowed as small named helpers: list in `process/leads.md`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` wait; the data of `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | lane 11 | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
-| D19 | lane 8 | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
+| D19 | open, 2nd session (`item` 75 of 77, parked `combine` 98.6% `load` 97.3%; not begun: `pzl` 50 functions, `merchant` 60, `mercenaries` 33, `eye_of_ada` 28) | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
 | D20 | open | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
