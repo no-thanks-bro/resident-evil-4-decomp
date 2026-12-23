@@ -797,9 +797,9 @@ void CameraPushObject::move()
         Vec axis = { 0.0f, 1.0f, 0.0f };
 
         if (em->id == 0x51) {
-            front.x = ((cEmDoor*)em)->wk.field_0x470[2][0];
-            front.y = ((cEmDoor*)em)->wk.field_0x470[2][1];
-            front.z = ((cEmDoor*)em)->wk.field_0x470[2][2];
+            front.x = ((cEmDoor*)em)->wk.mat[2][0];
+            front.y = ((cEmDoor*)em)->wk.mat[2][1];
+            front.z = ((cEmDoor*)em)->wk.mat[2][2];
         } else {
             front.x = em->field_0x10[2][0];
             front.y = em->field_0x10[2][1];

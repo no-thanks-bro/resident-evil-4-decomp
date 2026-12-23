@@ -11,7 +11,7 @@ struct EM_LIST {
     u8 id;                           /* 0x01: 0 = the line is free */
     u8 type;                         /* 0x02 */
     u8 field_0x03;                   /* 0x03 */
-    s32 field_0x04;                  /* 0x04 */
+    u32 field_0x04;                  /* 0x04 */
     s16 hp;                          /* 0x08 */
     u8 field_0x0a;                   /* 0x0A */
     u8 field_0x0b;                   /* 0x0B */

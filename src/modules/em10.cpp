@@ -22443,7 +22443,7 @@ bool Em10DoorAtkCk(cEm10* em)
         dw = &door->wk;
         Mtx mat;
         Vec pos;
-        PSMTXRotRad(mat, 'y', dw->field_0x460);
+        PSMTXRotRad(mat, 'y', dw->base_ang);
         TransMatrix(mat, door->pos);
         pos.x = -dw->width * 0.5f;
         pos.y = 0.0f;
@@ -22517,7 +22517,7 @@ int Em10DoorHitCk(cEm10* em, u32 power)
         pos.x = 0.0f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        PSMTXMultVec(dw->field_0x470, &pos, &pos);
+        PSMTXMultVec(dw->mat, &pos, &pos);
         PSMTXMultVec(mat, &pos, &pos);
         if (pos.x < 500.0f && pos.x > -500.0f && pos.y < 500.0f && pos.y > -500.0f && pos.z < 1500.0f && pos.z > 0.0f) {
             hit = 1;
@@ -22525,7 +22525,7 @@ int Em10DoorHitCk(cEm10* em, u32 power)
         pos.x = dw->width * 0.5f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        PSMTXMultVec(dw->field_0x470, &pos, &pos);
+        PSMTXMultVec(dw->mat, &pos, &pos);
         PSMTXMultVec(mat, &pos, &pos);
         if (pos.x < 500.0f && pos.x > -500.0f && pos.y < 500.0f && pos.y > -500.0f && pos.z < 1500.0f && pos.z > 0.0f) {
             hit = 1;
@@ -22533,7 +22533,7 @@ int Em10DoorHitCk(cEm10* em, u32 power)
         pos.x = -dw->width * 0.5f;
         pos.y = 0.0f;
         pos.z = 0.0f;
-        PSMTXMultVec(dw->field_0x470, &pos, &pos);
+        PSMTXMultVec(dw->mat, &pos, &pos);
         PSMTXMultVec(mat, &pos, &pos);
         if (pos.x < 500.0f && pos.x > -500.0f && pos.y < 500.0f && pos.y > -500.0f && pos.z < 1500.0f && pos.z > 0.0f) {
             hit = 1;

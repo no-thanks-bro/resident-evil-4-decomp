@@ -5881,11 +5881,11 @@ void Em2cDoorCk(cEm2c* em)
             continue;
         }
         EM_DOOR_WORK* wk = &door->wk;
-        float ang = ABSF(Muku2(wk->field_0x460, em->ang.y, PI));
+        float ang = ABSF(Muku2(wk->base_ang, em->ang.y, PI));
         if (ang > RAD(45.0f) && ang < RAD(135.0f)) {
             continue;
         }
-        PSMTXMultVec(wk->field_0x4b0, &em->pos, &pos);
+        PSMTXMultVec(wk->inv_mat, &em->pos, &pos);
         if (ang < RAD(90.0f)) {
             if (pos.z > 0.0f) {
                 continue;

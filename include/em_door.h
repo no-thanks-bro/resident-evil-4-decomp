@@ -7,72 +7,60 @@
 #include "em.h"
 
 class cSat;
+class cObj12;
 class cModel;
 class cEm;
 class cEmDoor;
 struct tagVec;
 
-enum KEY_FLAG { KEY_FLAG_0 };
+enum KEY_FLAG { KEY_FLAG_NONE = 0x99 };
 
 struct EM_DOOR_WORK {
-    s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 ? */
-    u8 field_0x08[0x1c];             /* 0x08 */
-    float field_0x24;                /* 0x24 ? */
-    float width;                     /* 0x28 */
-    u8 field_0x2c[0xc4];             /* 0x2C */
-    YARARE_INFO field_0xf0;          /* 0xF0 */
-    YARARE_INFO field_0x130;         /* 0x130 */
-    YARARE_INFO field_0x170;         /* 0x170 */
-    YARARE_INFO field_0x1b0;         /* 0x1B0 */
-    YARARE_INFO field_0x1f0;         /* 0x1F0 */
-    YARARE_INFO field_0x230;         /* 0x230 */
-    YARARE_INFO field_0x270;         /* 0x270 */
-    YARARE_INFO field_0x2b0;         /* 0x2B0 */
-    YARARE_INFO field_0x2f0;         /* 0x2F0 */
-    YARARE_INFO field_0x330;         /* 0x330 */
-    YARARE_INFO field_0x370;         /* 0x370 */
-    YARARE_INFO field_0x3b0;         /* 0x3B0 */
-    YARARE_INFO field_0x3f0;         /* 0x3F0 */
-    u8 field_0x430[0xc];             /* 0x430 */
-    float field_0x43c;               /* 0x43C */
-    s32 field_0x440;                 /* 0x440 */
-    s32 field_0x444;                 /* 0x444 */
-    s32 field_0x448;                 /* 0x448 */
-    s32 field_0x44c;                 /* 0x44C */
-    s32 field_0x450;                 /* 0x450 */
-    float field_0x454;               /* 0x454 */
-    float field_0x458;               /* 0x458 */
-    float field_0x45c;               /* 0x45C */
-    float field_0x460;               /* 0x460 */
+    u32 flag;                        /* 0x00: 1 = does not open or close by itself, 2 = its locks are strong */
+    s32 timer;                       /* 0x04 */
+    s32 hit_timer;                   /* 0x08: how long it still hits who stands behind it */
+    float speed;                     /* 0x0C: how fast it falls down */
+    u8 field_0x10[0x14];             /* 0x10 */
+    float height;                    /* 0x24 */
+    float width;                     /* 0x28: half of it */
+    u8 field_0x2c[0x4];              /* 0x2C */
+    YARARE_INFO yarare[16];          /* 0x30: 0 = its frame, 3 = the eight boards, 11 = the locks, 13 = the chains */
+    u8 field_0x430[0x4];             /* 0x430 */
+    u32 field_0x434;                 /* 0x434 */
+    u8 field_0x438[0x4];             /* 0x438 */
+    float board_hp;                  /* 0x43C: of the next board */
+    s32 chain_hp[3];                 /* 0x440 */
+    s32 lock_hp;                     /* 0x44C: of the lock on the front */
+    s32 lock_back_hp;                /* 0x450 */
+    float lock_ang;                  /* 0x454: how far the lock swings */
+    float lock_back_ang;             /* 0x458 */
+    float chain_ang;                 /* 0x45C */
+    float base_ang;                  /* 0x460: its angle when it is shut */
     u8 field_0x464[0xc];             /* 0x464 */
-    Mtx field_0x470;                 /* 0x470 */
-    Mtx field_0x4b0;                 /* 0x4B0: inverse */
-    s32 field_0x4f0;                 /* 0x4F0 */
-    u8 field_0x4f4[0xc];             /* 0x4F4 */
-    Vec field_0x500;                 /* 0x500 */
-    cSat* field_0x510;               /* 0x510 ? */
-    cSat* field_0x514;               /* 0x514 ? */
-    cSat* field_0x518;               /* 0x518 ? */
-    cSat* field_0x51c;               /* 0x51C ? */
-    cSat* field_0x520;               /* 0x520 ? */
-    cSat* field_0x524;               /* 0x524 ? */
-    cModel* field_0x528;             /* 0x528 */
-    cModel* field_0x52c;             /* 0x52C */
-    cModel* field_0x530;             /* 0x530 */
-    cEmDoor* field_0x534;            /* 0x534 */
-    u8 field_0x538[0x4];             /* 0x538 */
-    u8 field_0x53c;                  /* 0x53C */
-    u8 field_0x53d;                  /* 0x53D ? */
-    u8 field_0x53e;                  /* 0x53E ? */
-    u8 field_0x53f;                  /* 0x53F */
-    /* size 0x540 or more */
+    Mtx mat;                         /* 0x470: of the shut door, its origin is the middle */
+    Mtx inv_mat;                     /* 0x4B0 */
+    u32 key;                         /* 0x4F0: KEY_FLAG */
+    u32 field_0x4f4;                 /* 0x4F4 */
+    u8 field_0x4f8[0x8];             /* 0x4F8 */
+    Vec open_pos;                    /* 0x500: from where it was opened */
+    cSat* sat;                       /* 0x510 */
+    cSat* eat[5];                    /* 0x514 */
+    cObj12* lock;                    /* 0x528 */
+    cObj12* lock_back;               /* 0x52C */
+    cObj12* chain;                   /* 0x530 */
+    cEmDoor* pair;                   /* 0x534: the other wing */
+    u32 se_id;                       /* 0x538 */
+    u8 eff;                          /* 0x53C: 0xFF = none */
+    u8 dir;                          /* 0x53D: 1 = it opens backwards */
+    u8 se_cancel;                    /* 0x53E */
+    u8 etc;                          /* 0x53F */
+    /* size 0x540 */
 };
 
 class cEmDoor : public cEm {
 public:
     EM_DOOR_WORK wk;                 /* 0x4D0 */
-    /* size 0xA10 or more */
+    /* size 0xA10 */
 
     virtual void move();
 
