@@ -175,3 +175,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x; its registers: `s8 size;` set in every case and in `default:`, one `return size;`); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.
 - [regs] `daddu $s2, $s1, $zero` at the top of a method and both used, or `daddu $s0, $a0, $zero` behind the first branch: `cEmWep* em = this;`, the method uses `em` in some places and `this` in others (`cEmWep::move`, `setYarare`).
 - [order] a constant is loaded before a call or a vector operation that does not need it: it is a variable declared there (`float rad = RAD(36.0f);` between `rate` and `PSVECCrossProduct`, em_wep).
+- [regs] Same operations, two saved registers (whole or float) exchanged in a function that walks a list -> `while (p) { if (...) { p = p->next; continue; } ...; p = p->next; }`
+  in place of `for (...; p = p->next) { if (...) continue; }`: the same code, but more uses are counted (MotionHokan, InsertPacketSS). Try it on every parked function with such a loop.
