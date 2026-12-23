@@ -16,9 +16,9 @@ which lane has which part stands in `process/queue.md`.**
 
 Look at: `tools/selftest.py` failed two build checks once ("nothing to do", "as before") right after a rebase; cause unknown. Two runs at the end, one right after a rebase, were fine (412 checks).
 
-Question for the user (asked 2026-12-23, **not allowed until a yes**): may the asm of `AddST` (the same six instructions) take
-`otw->vif1_ptr` itself as its operand, where the approved text takes a local copy `p`? `Esp16_Trans` goes from 86.6% to 98.9% with it (not yet a
-match); `Esp04_Trans` and loops of `esp_sub` / `eff_sys` may gain, untested.
+Question for the user (asked 2026-12-23, **not allowed until a yes**): may the asm of `AddST` / `AppendST` take the register number as a parameter
+(`"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions)? With it `create_screen_tex` and `create_screen_tex_sci` (6,928 bytes, parked) match;
+without it 98.9% and 99.7%.
 
 Question for the user, only when it is worth it: a helper for `InsCLT` and `InsCLTNonTexture` (`lq, dsll32, or, sq, addiu 0x80`,
 452 bytes). **Not allowed until a yes.** `MotionMove` and `getKeyFF` hold two more such sequences (`process/leads.md`): count them first.
@@ -96,6 +96,7 @@ Question for the user, only when it is worth it: a helper for `InsCLT` and `InsC
 | Six asm helpers of the original, exact text fixed in the checker | yes, 2026-12-22 |
 | Two sister forms of the packet helper (`sd, sw, sw, addiu 16`; `sw x4, addiu 16`) | yes, 2026-12-23 |
 | Corrected compiler notes for `LIMIT_ANGLE` (`"$f4"`) and `ABSF` (`"memory"`, no `volatile`); the texture coordinate helper (`lw, lw, sw, sw, sd, addiu 16`) | yes, 2026-12-23; no others |
+| A second form of the texture coordinate helper: the same six instructions with `otw->vif1_ptr` itself as the operand (`AppendST`, in since d6e8ed5) | yes, 2026-12-23 |
 | A copy of the compiler with the one alias rule switched off, disclosed in the README | yes, 2026-12-23 |
 | Publishing on GitHub, every landing pushed at once | yes, 2026-12-22: remote `origin`, public. The remote URL carries the account's name in front of `github.com` because the PC knows more than one login; keep it that way |
 
