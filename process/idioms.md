@@ -266,3 +266,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] a short inner loop ends with `slt ptr, ptr_end` where ours counts down (`addiu -1; bgez`) -> one element address is a variable at the top of the body, `f32* from = &back[j];`, used in the
   branches below; the array pointer itself is a variable in front of the loop. `i + 1` made at the head of the outer loop and copied at its end: `for (int i ...)` of its own per loop (PathGetMatEm).
 - [regs] `only stack offsets differ` at `-O2`: calculate which table size of `gcse.py` gives the game's order, then list the size of many harmless forms at once (`gcse.py SRC FUNC --variants v.cpp`) and compile only those.
+- [regs] one block near the top of a branch has two scratch registers exchanged (`$v1` / `$a0`), nothing in it helps -> variables with a constant value (`int y = 56;`) are declared in that branch, not at the top
+  of the function: their `li` is made again at the use, but it stood in this block when the registers were given (tvModeProgressive).
+- [flow]/[regs] a waiting loop: `select = f(); while (select == 0) { ...; TaskSleep(1); select = f(); }` keeps the address in `f` apart from the one in front of the loop; `while ((select = f()) == 0)` does not (tvModeProgressive).
