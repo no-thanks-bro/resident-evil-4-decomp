@@ -37,6 +37,14 @@ run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they
 Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
 `ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
 
+### Part T4 (lane 5): functions that are not compared, and data that is still asm
+(1) A static C++ function without a line in `config/symbols.csv` is not compared by name (`tools/objcmp.py`: "is not compared: no original known for it"), and
+`verify.sh` says only PASS. Find out what that means: is such a function still covered by the hash of the whole file, is it counted in the progress, and how many
+are there now? List and fix them all (a line in `symbols.csv` each). Then let `verify.sh` and so `land.sh` refuse new ones with a clear message; a test for it in `tools/selftest.py`.
+(2) A landing checks only its last commit: 3599e43 does not build alone. Say in `process/agent_brief.md` that commits which need each other are joined before landing.
+(3) The units that still have `INCLUDE_DATA` (`grep -rl INCLUDE_DATA src`): make their data C++. Common causes: the white fade of `fade.h`, an unknown header with `""`,
+leftovers of `light.h` / `filter.h` (`process/leads.md`). A shared header lands at once and alone.
+
 ### Part S3 (lane 16): a test, nothing of it goes into the build
 "One constant, two widths" in `process/leads.md`: a separate copy of the compiler without the join of a QImode with an SImode constant (`combine_movables`, loop.c).
 Made like `tools/late_loads.py`, in `scratch/` only, never the default. Measure: do the waiting functions match from plain source (`em2b` 5, `em10` 3, `Em39WarpCk`,
@@ -101,7 +109,7 @@ relatives; the next agent goes on where the last one stopped.
 | D14 | done (for the tail: `At_em_sphere_sphere_ck` of `at_check` 91.9%, `hitCheckSphere` of `atari` not begun; the data of `sce_at`, `process/leads.md`) | hits: `atari` `at_check` `sce_at` |
 | D15 | done (for the tail: `roomInit` 99.9%, `main` 98.9%) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | lane 15, 3rd session (`ps2trans` 13 of 19: parked `InsertPacket` 52% `specular_trans` 46%, start there; not begun `InsertPacketSCR` `InsertPacketThermo` `InsertPacketSSThermo` `MakeWeightPalette`; vector instructions go into small named helpers, `process/leads.md`; then the data of `light`; wait for the user: `InsCLT` `InsCLTNonTexture`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
-| D17 | lane 5, 2nd session (not begun: `cockpit` `option` `title`; parked: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
+| D17 | done (for the tail: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`; `ssprim` is really the end of `sscrn`: join them, `process/leads.md`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | lane 6 | screens: `mes` `id_sys` `mc` `card` |
 | D19 | done (for the tail, registers: `combine` 98.6% `load` 97.3% of `item`, `pieceNum` 81.3% `PutInCase` 97.6% of `pzl`) | items: `item` `pzl` |
 | D21 | done (for the tail: `buyupPrice` of `merchant` 61%, `MercSysMoveStart` of `mercenaries` 94.4%, both: what is moved out of a loop) | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
