@@ -8007,7 +8007,7 @@ void Em10_R1_ck_13(cEm10* em)
     }
 }
 
-INCLUDE_ASM(Em10_R1_13__FP5cEm10);
+INCLUDE_ASM(Em10_R1_13__FP5cEm10); HAS_SWITCH(Em10_R1_13__FP5cEm10)
 
 void Em10_R1_14(cEm10* em)
 {
