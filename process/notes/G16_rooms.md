@@ -218,6 +218,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
   ours keeps `&em[0]` in `s` registers over the calls and the game makes it anew: `else { if (a != 1 || b != 1) { return false; } ... }` instead of
   `else if (a == 1 && b == 1) { ... } else { return false; }` (r104).
 - `sltu s1, zero, v0` in the delay slot of `bnez v0`: `bool skip = FLAG_CK(..) != 0; if (FLAG_CK(..) == 0)`, the flag asked twice (r104).
+- A matrix copied with four pairs `lq v0; sq v0`: `struct MTX_COPY { u128 row[4]; };`, `*(MTX_COPY*)dst = *(MTX_COPY*)src;` (r105). A `Mtx` that lies on 16 bytes in a
+  struct: `Mtx mat __attribute__((aligned(16)));`. `Mtx& mat = piece[i].mat;` when its address is made once in an `s` register.
+- A loop that keeps its form (test in the middle, `b top` at the end) with the numbers in front of it: `do { ...; if (x) { break; } SceSleep(1); } while (1);` (r105, twice).
+- One local pointer for several places (`cObj* o`, at the top of the function): `lw a2` also where it is no argument (r105).
 
 ## Found with the big rooms of the castle (G28)
 
