@@ -9,14 +9,13 @@
 #include "est.h"
 #include "geometry.h"
 #include "global.h"
-#include "include_asm.h"
 #include "TexRender.h"
 #include "ps2global.h"
+#include "light.h"
 #include "filter.h"
 #include "libc.h"
 #include "libdma.h"
 #include "libgraph.h"
-#include "light.h"
 #include "main_mem.h"
 #include "model.h"
 #include "new.h"
@@ -34,6 +33,61 @@ cEsp g_DmyEsp;
 cCoord g_EffParentWorld;
 cCoord* pEffParentWorld;
 cEspSystem* g_pEspSys;
+
+/* The number of a file of effects by its name, for the tools */
+u32 EspGetFileNo(const char* name)
+{
+    u32 no = 0;
+
+#define FILE_NO(str)              \
+    if (strcmp(name, str) == 0) { \
+        return no;                \
+    }                             \
+    no++;
+
+    FILE_NO("CORE") FILE_NO("ROOM") FILE_NO("EM3A") FILE_NO("PL00") FILE_NO("PL01") FILE_NO("PL02")
+    FILE_NO("PL03") FILE_NO("PL04") FILE_NO("PL05") FILE_NO("PL06") FILE_NO("PL07") FILE_NO("PL0A")
+    FILE_NO("PL0B") FILE_NO("PL0D") FILE_NO("PL0E") FILE_NO("PL0F") FILE_NO("EM10") FILE_NO("EM12")
+    FILE_NO("EM15") FILE_NO("EM16") FILE_NO("EM17") FILE_NO("EM18") FILE_NO("EM19") FILE_NO("EM1A")
+    FILE_NO("EM1B") FILE_NO("EM20") FILE_NO("EM22") FILE_NO("EM23") FILE_NO("EM24") FILE_NO("EM25")
+    FILE_NO("EM26") FILE_NO("EM27") FILE_NO("EM28") FILE_NO("EM29") FILE_NO("EM2A") FILE_NO("EM2B")
+    FILE_NO("EM2C") FILE_NO("EM2D") FILE_NO("EM2E") FILE_NO("EM2F") FILE_NO("EM30") FILE_NO("EM31")
+    FILE_NO("EM32") FILE_NO("EM34") FILE_NO("EM35") FILE_NO("EM36") FILE_NO("EM38") FILE_NO("EM39")
+    FILE_NO("EM3B") FILE_NO("EM3C") FILE_NO("EM3D") FILE_NO("EM3E") FILE_NO("EM3F") FILE_NO("EM4E")
+    FILE_NO("EM4B") FILE_NO("WEP00") FILE_NO("WEP01") FILE_NO("WEP02") FILE_NO("WEP03") FILE_NO("WEP04")
+    FILE_NO("WEP05") FILE_NO("WEP06") FILE_NO("WEP07") FILE_NO("WEP08") FILE_NO("WEP09") FILE_NO("WEP0A")
+    FILE_NO("WEP0B") FILE_NO("WEP0C") FILE_NO("WEP0D") FILE_NO("WEP0E") FILE_NO("WEP0F") FILE_NO("WEP10")
+    FILE_NO("WEP11") FILE_NO("WEP12") FILE_NO("WEP13") FILE_NO("WEP14") FILE_NO("WEP15") FILE_NO("WEP16")
+    FILE_NO("WEP17") FILE_NO("WEP18") FILE_NO("WEP19") FILE_NO("WEP26") FILE_NO("WEP27") FILE_NO("WEP28")
+    FILE_NO("WEP29") FILE_NO("WEP30") FILE_NO("WEP33") FILE_NO("WEP51") FILE_NO("ET00") FILE_NO("ET01")
+    FILE_NO("ET02") FILE_NO("ET03") FILE_NO("ET04") FILE_NO("ET05") FILE_NO("ET06") FILE_NO("ET07")
+    FILE_NO("ET08") FILE_NO("ET09") FILE_NO("ET0A") FILE_NO("ET0B") FILE_NO("ET0C") FILE_NO("ET0D")
+    FILE_NO("ET0E") FILE_NO("ET0F") FILE_NO("ET10") FILE_NO("ET11") FILE_NO("ET12") FILE_NO("ET13")
+    FILE_NO("ET14") FILE_NO("ET15") FILE_NO("ET16") FILE_NO("ET17") FILE_NO("ET18") FILE_NO("ET19")
+    FILE_NO("ET1A") FILE_NO("ET1B") FILE_NO("ET1C") FILE_NO("ET1D") FILE_NO("ET1E") FILE_NO("ET1F")
+    FILE_NO("ET20") FILE_NO("ET21") FILE_NO("ET22") FILE_NO("ET23") FILE_NO("ET24") FILE_NO("ET25")
+    FILE_NO("ET26") FILE_NO("ET27") FILE_NO("ET28") FILE_NO("ET29") FILE_NO("ET2A") FILE_NO("ET2B")
+    FILE_NO("ET2C") FILE_NO("ET2D") FILE_NO("ET2E") FILE_NO("ET2F") FILE_NO("ET30") FILE_NO("ET31")
+    FILE_NO("ET32") FILE_NO("ET33") FILE_NO("ET34") FILE_NO("ET35") FILE_NO("ET36") FILE_NO("ET37")
+    FILE_NO("ET38") FILE_NO("ET39") FILE_NO("ET3A") FILE_NO("ET3B") FILE_NO("ET3C") FILE_NO("ET3D")
+    FILE_NO("ET3E") FILE_NO("ET3F") FILE_NO("ET40") FILE_NO("ET41") FILE_NO("ET42") FILE_NO("ET43")
+    FILE_NO("ET44") FILE_NO("ET45") FILE_NO("ET46") FILE_NO("ET47") FILE_NO("ET48") FILE_NO("ET49")
+    FILE_NO("ET4A") FILE_NO("ET4B") FILE_NO("ET4C") FILE_NO("ET4D") FILE_NO("ET4E") FILE_NO("ET4F")
+    FILE_NO("ET50") FILE_NO("ET51") FILE_NO("ET52") FILE_NO("ET53") FILE_NO("ET54") FILE_NO("ET55")
+    FILE_NO("ET56") FILE_NO("ET57") FILE_NO("ET58") FILE_NO("ET59") FILE_NO("ET5A") FILE_NO("ET5B")
+    FILE_NO("ET5C") FILE_NO("ET5D") FILE_NO("ET5E") FILE_NO("ET5F") FILE_NO("ET60") FILE_NO("ET61")
+    FILE_NO("ET62") FILE_NO("ET63") FILE_NO("ET64") FILE_NO("ET65") FILE_NO("ET66") FILE_NO("ET67")
+    FILE_NO("ET68") FILE_NO("ET69") FILE_NO("ET6A") FILE_NO("ET6B") FILE_NO("ET6C") FILE_NO("ET6D")
+    FILE_NO("ET6E") FILE_NO("ET6F") FILE_NO("EV00") FILE_NO("EV01") FILE_NO("EV02") FILE_NO("EV03")
+    FILE_NO("OBM1F") FILE_NO("OBM2B") FILE_NO("OBM34") FILE_NO("OBM4C") FILE_NO("OBM66") FILE_NO("OBM83")
+    FILE_NO("SUBSCR") FILE_NO("DEBUG")
+
+#undef FILE_NO
+
+    return no;
+}
+
+static const char* no_file_name = "NONE";
 
 static u32 move_loop = 0;
 
@@ -1042,5 +1096,3 @@ u64 create_screen_tex_sci(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st, 
     AppendQuad(&esp->otw, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
     return tex0;
 }
-
-INCLUDE_DATA

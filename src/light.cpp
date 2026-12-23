@@ -1,3 +1,4 @@
+#include "filter.h"
 #include "light.h"
 #include "EtcModel.h"
 #include "atari.h"
@@ -7,7 +8,6 @@
 #include "filter00.h"
 #include "filter0c.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light01.h"
 #include "light07.h"
 #include "light08.h"
@@ -24,6 +24,8 @@
 #include "sub.h"
 #include "trans_light.h"
 #include "view.h"
+
+const float cLightMgr::FarDistance = 100000.0f;
 
 cLightMgr LightMgr;
 
@@ -1312,5 +1314,3 @@ void cPenWind::set()
 
     PenWindSet(x, y, z);
 }
-
-INCLUDE_DATA

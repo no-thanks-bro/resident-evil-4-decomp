@@ -41,6 +41,10 @@ inline function has lost its name, nobody uses it. INCLUDE_ASM works as in main,
 relocations of the module's own table. The order of the functions decides which one an INCLUDE_ASM stands for, so
 that a source can be linked into several modules, where a function without a name has another address each time.
 
+A static variable that only removed functions used is still in .data, but an address in it was never filled in
+either (eff_sys: the pointer to "NONE", 0x31e818): its relocation goes. And .bss ends behind its last variable, where the
+assembler fills it up to the alignment of the section (sce_at).
+
 The compiler must have put every function into .text: the profile in config/compiler.json turns the
 .gnu.linkonce sections of inline functions into .text, in the order in which they are written, as in
 the game's file, and those of virtual tables into .rdata.
@@ -215,6 +219,39 @@ def without_data(e, unit, text, span, live, place, disc, module=None):
             e.rels[i] = []
 
 
+def unused(e, text, live, owner):
+    """{section: [relocations]} of the static variables that nothing uses which is still there."""
+    label = {}                                          # section -> [(place, symbol)]
+    for k, s in enumerate(e.syms):
+        if 0 < s[5] < len(e.sh) and s[5] != text and s[3] & 15 not in (SECTION, 4) and e.sym_name(s):
+            label.setdefault(s[5], []).append((s[1], k))
+    for v in label.values():
+        v.sort()
+
+    def item(sec, off):
+        return next((k for a, k in reversed(label.get(sec, [])) if a <= off), None)
+    used = set()
+    for sec, rel in e.rels.items():
+        hi = 0
+        for off, info in rel:
+            w, ty, s = word(e.body[sec], off), info & 255, e.syms[info >> 8]
+            if ty == HI16:
+                hi = (w & 0xFFFF) << 16
+            if sec == text and owner(off) not in live:
+                continue
+            if s[3] & 15 != SECTION:
+                k = info >> 8
+            else:
+                k = item(s[5], w if ty == R32 else (hi + (w & 0xFFFF) - ((w & 0x8000) << 1)) & 0xFFFFFFFF)
+            if sec == text or k != item(sec, off):
+                used.add(k)
+    out = {}
+    for sec, rel in e.rels.items():
+        if e.name[sec] == '.data':
+            out[sec] = [r for r in rel for k in [item(sec, r[0])] if k is not None and k not in used and e.syms[k][3] >> 4 == LOCAL]
+    return out
+
+
 def strip(data, unit, say=lambda s: None, disc=None, module=None):
     """object, {'head': [words], 'functions': [[name, [words], address, size], ...]} -> object
     disc(address, size): the game's bytes; given for a partial unit only.
@@ -315,6 +352,17 @@ def strip(data, unit, say=lambda s: None, disc=None, module=None):
         without_data(e, unit, text, span, live, {k: v for k, v in where.items() if k not in stubs}, disc, module)
     elif stubs:
         raise Error('INCLUDE_ASM in a unit that is built as complete')
+
+    if not disc and not module:
+        for sec, rel in unused(e, text, live, owner).items():
+            e.rels[sec] = [r for r in e.rels[sec] if r not in rel]
+            target = {k: v for k, v in target.items() if k[0] != sec}
+            target.update(((sec, i), word(e.body[sec], off)) for i, (off, info) in enumerate(e.rels[sec])
+                          if e.syms[info >> 8][3] & 15 == SECTION and e.syms[info >> 8][5] == text)
+        for i, s in enumerate(e.sh):
+            ends = [x[1] + x[2] for x in e.syms if x[5] == i and x[2]]
+            if s[1] == 8 and ends and s[5] - max(ends) < s[8]:
+                s[5] = max(ends)
 
     # the new code
     out, new, src = bytearray(), {}, []

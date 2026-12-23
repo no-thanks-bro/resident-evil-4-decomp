@@ -1,5 +1,8 @@
 #include "sce_cable.h"
+#include "fade_white.h"
+#include "noname.h"
 #include "em.h"
+#include "eprintf.h"
 #include "est.h"
 #include "event.h"
 #include "global.h"
@@ -251,4 +254,24 @@ void SceAdaHookShot(SCE_AT_DATA* data)
     }
     SubScreenWait(20);
     SceExit();
+}
+
+/* The texts for the use of the planter, before there were any others */
+int ScePlanterMes(int step, int yes)
+{
+    if (step == 0) {
+        eprintf(100, 100, 0, 0, "Do you use the PLANTER?");
+    } else if (step == 1) {
+        eprintf(100, 100, 0, 0, "You used the PLANTER.");
+    } else if (step == 2) {
+        eprintf(100, 100, 0, 0, "You cannot use a PLANTER.");
+    }
+    if (step == 0) {
+        if (yes) {
+            eprintf(100, 116, 0, 0, "              >YES  NO");
+        } else {
+            eprintf(100, 116, 0, 0, "               YES >NO");
+        }
+    }
+    return step;
 }

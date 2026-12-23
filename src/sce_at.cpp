@@ -1,4 +1,7 @@
 #include "sce_at.h"
+#include "noname.h"
+#include "new.h"
+#include "vector_at.h"
 #include "EtcModel.h"
 #include "area.h"
 #include "act_btn.h"
@@ -21,9 +24,7 @@
 #include "pl_wep.h"
 #include "angle.h"
 #include "flag.h"
-#include "flag_rsf.h"
 #include "global.h"
-#include "include_asm.h"
 #include "item.h"
 #include "item_model.h"
 #include "libc.h"
@@ -94,7 +95,7 @@ struct SCE_AT_FUNC {
 };
 
 static SCE_AT_DATA_CORNER pl_corner;
-static SCE_AT_SYS SceAtSys;
+SCE_AT_SYS SceAtSys;
 static SCE_AT_MODEL_FREE model_free[8];
 static SCE_AT_SYS* pSceAtSys;
 
@@ -1372,6 +1373,8 @@ static int atItem(SCE_AT_DATA* at, cModel* model)
     }
     return 1;
 }
+
+#include "flag_rsf.h"
 
 static int atFlag(SCE_AT_DATA* at, cModel* model)
 {
@@ -4112,5 +4115,3 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
         }
     }
 }
-
-INCLUDE_DATA

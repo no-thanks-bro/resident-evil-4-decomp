@@ -66,6 +66,13 @@ extern int DISP_ID;       /* the picture that is shown, 0 or 1 */
 extern int DISP_SWAP_REQ; /* the other one is ready */
 extern u32 ps2_normal_math_vu0_func[];
 
+GLOBAL_WORK Global;
+SYSTEM_SAVE SystemSave;
+JOY Joy[4];
+KEY_WORK Key;
+
+GLOBAL_WORK* pG = &Global;
+SYSTEM_SAVE* pSys = &SystemSave;
 volatile int vsync_cnt = 0;
 char RK_head_check[16] = { 0 };
 int palger = 0;

@@ -204,6 +204,8 @@ public:
 
 class cLightMgr : public cManager<cLight> {
 public:
+    static const float FarDistance;  /* of the fog that is not to be seen */
+
     cLit* lit;                       /* 0x1C: the one in use */
     cLightEnv env;                   /* 0x20 */
     u32 kind_flag[8];                /* 0x84: for each number (cLight::field_0x31): is the light on? */
@@ -290,8 +292,6 @@ public:
     void endEvent();
     void inSscrn();
     void outSscrn(u32);
-
-    // static variable: FarDistance
 };
 
 class cLit {

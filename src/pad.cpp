@@ -70,9 +70,6 @@ u32 Key_type_tbl[2][KEY_NUM] = {
 static int vib_count = 0;
 static u64 key_mask = 0;
 
-JOY Joy[JOY_NUM];
-KEY_WORK Key;
-
 static u32 joy_reset;
 static u32 joy_connect;
 static PADStatus pad_status[JOY_NUM];
