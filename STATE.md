@@ -17,6 +17,9 @@ Question for the user (asked 2026-12-23, **not allowed until a yes**): may the a
 (`"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions)? With it `create_screen_tex` and `create_screen_tex_sci` (6,928 bytes, parked) match;
 without it 98.9% and 99.7%.
 
+Question for the user (asked 2026-12-23, **no test before a yes**): a test only, nothing landed, with a separate copy of the compiler without the rule
+that joins one constant of two widths in a loop (`process/leads.md`, "One constant, two widths"; 5 functions of `em2b`, 3 of `em10`, perhaps `Em39WarpCk`).
+
 Question for the user, only when it is worth it: a helper for `InsCLT` and `InsCLTNonTexture` (`lq, dsll32, or, sq, addiu 0x80`,
 452 bytes). **Not allowed until a yes.** `MotionMove` and `getKeyFF` hold two more such sequences (`process/leads.md`): count them first.
 

@@ -92,11 +92,11 @@ relatives; the next agent goes on where the last one stopped.
 | D12 | done (for the tail: `HermiteExport` 97.0%, `IdScope::move` 99.5%; the data of `cam_app`) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | lane 2, 3rd session (22 of `sce_at`, first `areaWorldCalc` `SceAtItemHitCheck`; `At_em_sphere_sphere_ck`; `hitCheckSphere`) | hits: `atari` `at_check` `sce_at` |
-| D15 | lane 8, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
+| D15 | done (for the tail: `roomInit` 99.9%, `main` 98.9%) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | lane 15, 3rd session (left: `ps2trans` 19 functions; `setModel2` `versionUp` of `light`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` not allowed) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | lane 11 | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
-| D19 | open | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
+| D19 | lane 8 | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
 | D20 | open | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
