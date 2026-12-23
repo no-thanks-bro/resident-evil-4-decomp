@@ -89,8 +89,8 @@ int barrel_tbl[BOX_MAX] = { 6, 7, 8 };
 
 static void enemyTask();
 static void openBox(int no, bool opened);
-static void boxOpen(int no);
-static void boxOpened(int no);
+static void openBoxTask(int no);
+static void setOpenedBox(int no);
 static u32 countLiftEm();
 static void rackTask0();
 static void rackTask1();
@@ -151,8 +151,8 @@ void R227Init()
     initGondola();
     initLift();
     PlRegistMotion(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    SceSetItemEvent(0x11, 0x86, RSF_BOX_OPEN_0, 9, (void*)boxOpen, (void*)boxOpened, (void*)0, false);
-    SceSetItemEvent(0x12, 0x85, RSF_BOX_OPEN_1, 0xA, (void*)boxOpen, (void*)boxOpened, (void*)1, false);
+    SceSetItemEvent(0x11, 0x86, RSF_BOX_OPEN_0, 9, (void*)openBoxTask, (void*)setOpenedBox, (void*)0, false);
+    SceSetItemEvent(0x12, 0x85, RSF_BOX_OPEN_1, 0xA, (void*)openBoxTask, (void*)setOpenedBox, (void*)1, false);
 }
 
 void R227Main()
@@ -199,12 +199,12 @@ static void openBox(int no, bool opened)
     }
 }
 
-static void boxOpen(int no)
+static void openBoxTask(int no)
 {
     openBox(no, false);
 }
 
-static void boxOpened(int no)
+static void setOpenedBox(int no)
 {
     openBox(no, true);
     SceExit();

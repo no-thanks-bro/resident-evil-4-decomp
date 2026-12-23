@@ -41,7 +41,7 @@ static void doorEventEnd();
 static void doorButton();
 static void doorLook();
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void doorLockTask();
 
 void R20aInit()
@@ -59,11 +59,11 @@ void R20aInit()
         SceAtSetEnable(5, false);
     }
     SceExec(SCE_TASK_ANY, (void*)doorLockTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(7, 0x88, RSF_BOX_OPEN_0, 9, (void*)openBox, (void*)setBoxOpen, (void*)0x21, false);
-    SceSetItemEvent(8, 0x90, RSF_BOX_OPEN_1, 0xA, (void*)openBox, (void*)setBoxOpen, (void*)0x23, false);
-    SceSetItemEvent(0xC, 0x8A, RSF_BOX_OPEN_2, 0xB, (void*)openBox, (void*)setBoxOpen, (void*)0x26, false);
-    SceSetItemEvent(0xB, 0x80, RSF_BOX_OPEN_3, 0xC, (void*)openBox, (void*)setBoxOpen, (void*)0x27, false);
-    SceSetItemEvent(0xE, 0x91, RSF_BOX_OPEN_4, 0xD, (void*)openBox, (void*)setBoxOpen, (void*)0x2A, false);
+    SceSetItemEvent(7, 0x88, RSF_BOX_OPEN_0, 9, (void*)openBox, (void*)setOpenedBox, (void*)0x21, false);
+    SceSetItemEvent(8, 0x90, RSF_BOX_OPEN_1, 0xA, (void*)openBox, (void*)setOpenedBox, (void*)0x23, false);
+    SceSetItemEvent(0xC, 0x8A, RSF_BOX_OPEN_2, 0xB, (void*)openBox, (void*)setOpenedBox, (void*)0x26, false);
+    SceSetItemEvent(0xB, 0x80, RSF_BOX_OPEN_3, 0xC, (void*)openBox, (void*)setOpenedBox, (void*)0x27, false);
+    SceSetItemEvent(0xE, 0x91, RSF_BOX_OPEN_4, 0xD, (void*)openBox, (void*)setOpenedBox, (void*)0x2A, false);
     if (!SCF_CK(SCENARIO_FLAG_23)) {
         SceAtSetEnable(0xD, false);
     } else {
@@ -205,7 +205,7 @@ static void openBox(int no)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     switch (no) {
     case 0x21:

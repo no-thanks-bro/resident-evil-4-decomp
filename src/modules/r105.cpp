@@ -94,7 +94,7 @@ struct R105_WORK {
 
 static R105_WORK* pWork;
 
-static void openedBox(int item);
+static void setOpenedBox(int item);
 static void openBox(int item);
 static void itemTask();
 static void puzzleTask();
@@ -152,11 +152,11 @@ void R105Init()
     EvtMgr.SetFunc("evt_r105s00_func", (u32)Evt_R105S00_Func);
     EvtMgr.SetFunc("evt_r105s10_func", (u32)Evt_R105S10_Func);
     EvtMgr.SetFunc("evt_r105s99_func", (u32)Evt_R105S10_Func);
-    SceSetItemEvent(10, 0x92, RSF_BOX_OPEN_0, 8, (void*)openBox, (void*)openedBox, (void*)0x92, false);
-    SceSetItemEvent(11, 0x93, RSF_BOX_OPEN_1, 6, (void*)openBox, (void*)openedBox, (void*)0x93, false);
-    SceSetItemEvent(13, 0x94, RSF_BOX_OPEN_2, 9, (void*)openBox, (void*)openedBox, (void*)0x94, false);
-    SceSetItemEvent(14, 0x88, RSF_BOX_OPEN_3, 11, (void*)openBox, (void*)openedBox, (void*)0x88, false);
-    SceSetItemEvent(15, 0x8B, RSF_BOX_OPEN_4, 10, (void*)openBox, (void*)openedBox, (void*)0x8B, false);
+    SceSetItemEvent(10, 0x92, RSF_BOX_OPEN_0, 8, (void*)openBox, (void*)setOpenedBox, (void*)0x92, false);
+    SceSetItemEvent(11, 0x93, RSF_BOX_OPEN_1, 6, (void*)openBox, (void*)setOpenedBox, (void*)0x93, false);
+    SceSetItemEvent(13, 0x94, RSF_BOX_OPEN_2, 9, (void*)openBox, (void*)setOpenedBox, (void*)0x94, false);
+    SceSetItemEvent(14, 0x88, RSF_BOX_OPEN_3, 11, (void*)openBox, (void*)setOpenedBox, (void*)0x88, false);
+    SceSetItemEvent(15, 0x8B, RSF_BOX_OPEN_4, 10, (void*)openBox, (void*)setOpenedBox, (void*)0x8B, false);
     if (!RSF_CK(pG->room_no, RSF_ITEM_TAKEN)) {
         SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
     }
@@ -227,7 +227,7 @@ void R105Main()
     }
 }
 
-static void openedBox(int item)
+static void setOpenedBox(int item)
 {
     if (item == 0x92) {
         OpenBoxMain(OPEN_BOX_DOORS, true, 0x19, 0x2B, 0x2C, -1);

@@ -62,7 +62,7 @@ static Vec start_pos[3] = {
 static Vec start_ang[3] = { { 0.0f, 2.486f, 0.0f }, { 0.0f, 0.63f, 0.0f }, { 0.0f, -1.66f, 0.0f } };
 
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void setLadder(u32 no);
 static void resetEnemy(u32 no, int second);
 static int setEnemy(u32 no, int limit);
@@ -107,9 +107,9 @@ void R400Init()
     init.get_mes[3] = 10;
     init.complete_mes = 11;
     MercSysInitRoom(&init);
-    SceSetItemEvent(0xB, 0x98, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x46, false);
-    SceSetItemEvent(0xD, 0x9A, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x47, false);
-    SceSetItemEvent(0xE, 0x9B, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x48, false);
+    SceSetItemEvent(0xB, 0x98, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x46, false);
+    SceSetItemEvent(0xD, 0x9A, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x47, false);
+    SceSetItemEvent(0xE, 0x9B, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x48, false);
 
     cEmDoor* door;
     cEmDoor* door2;
@@ -123,7 +123,7 @@ static void openBox(int no)
     OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, no, -1, -1);
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, no, -1, -1);
     SceExit();

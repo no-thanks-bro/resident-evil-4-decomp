@@ -75,8 +75,8 @@ static void viewCancel();
 static void viewEnd();
 static void setTransUpper(int is_on);
 static void operatorTask();
-static void boxOpen(int no);
-static void boxFirst(int no);
+static void setOpenedBox(int no);
+static void openBox(int no);
 static void enemyTask();
 static int countEnemy();
 static void strTask();
@@ -164,11 +164,11 @@ void R20bInit()
         SceAtSetEnable(5, false);
         SmdSetTrans(0x8F, 0);
     }
-    SceSetItemEvent(0x12, 0x86, RSF_BOX_OPEN_0, 6, (void*)boxFirst, (void*)boxOpen, (void*)0x86, false);
-    SceSetItemEvent(0x13, 0x89, RSF_BOX_OPEN_1, 9, (void*)boxFirst, (void*)boxOpen, (void*)0x89, false);
-    SceSetItemEvent(0x14, 0x84, RSF_BOX_OPEN_2, 8, (void*)boxFirst, (void*)boxOpen, (void*)0x84, false);
-    SceSetItemEvent(0x15, 0x87, RSF_BOX_OPEN_3, 7, (void*)boxFirst, (void*)boxOpen, (void*)0x87, false);
-    SceSetItemEvent(0x18, 0x8D, RSF_BOX_OPEN_4, 0xB, (void*)boxFirst, (void*)boxOpen, (void*)0x8D, false);
+    SceSetItemEvent(0x12, 0x86, RSF_BOX_OPEN_0, 6, (void*)openBox, (void*)setOpenedBox, (void*)0x86, false);
+    SceSetItemEvent(0x13, 0x89, RSF_BOX_OPEN_1, 9, (void*)openBox, (void*)setOpenedBox, (void*)0x89, false);
+    SceSetItemEvent(0x14, 0x84, RSF_BOX_OPEN_2, 8, (void*)openBox, (void*)setOpenedBox, (void*)0x84, false);
+    SceSetItemEvent(0x15, 0x87, RSF_BOX_OPEN_3, 7, (void*)openBox, (void*)setOpenedBox, (void*)0x87, false);
+    SceSetItemEvent(0x18, 0x8D, RSF_BOX_OPEN_4, 0xB, (void*)openBox, (void*)setOpenedBox, (void*)0x8D, false);
     if (isEasy() != true) {
         if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
             SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)operatorTask, NULL, 1);
@@ -297,7 +297,7 @@ static void operatorTask()
     SceExit();
 }
 
-static void boxOpen(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0x86) {
         OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, 0x87, -1, -1);
@@ -317,7 +317,7 @@ static void boxOpen(int no)
     SceExit();
 }
 
-static void boxFirst(int no)
+static void openBox(int no)
 {
     if (no == 0x86) {
         OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, 0x87, -1, -1);

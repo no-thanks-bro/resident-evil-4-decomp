@@ -140,7 +140,7 @@ static void ashleyStep(cSubChar* sub);
 static void lookCeiling();
 static void lockTask();
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 
 /* The flags of the room for each switch: which rack stands on it */
 static int rack_flag[SWITCH_NUM][2] = {
@@ -166,8 +166,8 @@ void R212Init()
     pWork->drill_door.setOpened();
     initRoom();
     SceExec(SCE_TASK_ANY, (void*)lockTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(11, 0x81, RSF_BOX_OPEN_0, 10, (void*)openBox, (void*)setBoxOpen, (void*)6, false);
-    SceSetItemEvent(12, 0x80, RSF_BOX_OPEN_1, 11, (void*)openBox, (void*)setBoxOpen, (void*)62, false);
+    SceSetItemEvent(11, 0x81, RSF_BOX_OPEN_0, 10, (void*)openBox, (void*)setOpenedBox, (void*)6, false);
+    SceSetItemEvent(12, 0x80, RSF_BOX_OPEN_1, 11, (void*)openBox, (void*)setOpenedBox, (void*)62, false);
 }
 
 static void initRoom()
@@ -1047,7 +1047,7 @@ static void openBox(int no)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     switch (no) {
     case 6:

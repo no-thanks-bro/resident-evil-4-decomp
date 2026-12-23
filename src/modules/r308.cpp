@@ -41,7 +41,7 @@ struct R308_WORK {
 
 static R308_WORK* pWork;
 
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 static void lookLock();
 static void lockTask();
@@ -62,7 +62,7 @@ void R308Init()
     cEmBarred* barred;
 
     pWork = (R308_WORK*)mem_calloc(sizeof(R308_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(3, 0x80, RSF_BOX_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
+    SceSetItemEvent(3, 0x80, RSF_BOX_OPEN, 3, (void*)openBox, (void*)setOpenedBox, (void*)0x80, true);
     pWork->se_id = 0xFFFFFFFF;
     if (!RSF_CK(pG->room_no, RSF_SWITCH_ON)) {
         SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)switchTask, NULL, 1);
@@ -153,7 +153,7 @@ static void openLockBox(OpenBoxType type, bool opened, short se_no, int obj_no, 
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0x80) {
         openLockBox(OPEN_BOX_DOOR_Y_MINUS_2, true, 10, 21, 20, -1, 9);

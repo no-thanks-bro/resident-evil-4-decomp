@@ -138,7 +138,7 @@ static void doorTask();
 static void autoSave();
 static void strTask();
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 void r327EmFarDelete(int num, EM_WRAP_NO max);
 
 void R327Init()
@@ -203,13 +203,13 @@ void R327Init()
     } else {
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 0, NULL, NULL);
     }
-    SceSetItemEvent(0x10, 0x83, RSF_BOX0_OPEN, 0x15, (void*)openBox, (void*)setBoxOpen, (void*)0x68, false);
-    SceSetItemEvent(0x11, 0x82, RSF_BOX1_OPEN, 0x18, (void*)openBox, (void*)setBoxOpen, (void*)0x4A, false);
-    SceSetItemEvent(0x13, -1, RSF_BOX3_OPEN, 0x17, (void*)openBox, (void*)setBoxOpen, (void*)0x48, false);
-    SceSetItemEvent(0x12, 0x8C, RSF_BOX2_OPEN, 0x13, (void*)openBox, (void*)setBoxOpen, (void*)0x4C, false);
-    SceSetItemEvent(0x14, -1, RSF_BOX4_OPEN, 0x12, (void*)openBox, (void*)setBoxOpen, (void*)0x4E, false);
-    SceSetItemEvent(0x16, 0x87, RSF_BOX5_OPEN, 0x14, (void*)openBox, (void*)setBoxOpen, (void*)0x79, false);
-    SceSetItemEvent(0x1A, 0x89, RSF_BOX6_OPEN, 0x16, (void*)openBox, (void*)setBoxOpen, (void*)0x6A, false);
+    SceSetItemEvent(0x10, 0x83, RSF_BOX0_OPEN, 0x15, (void*)openBox, (void*)setOpenedBox, (void*)0x68, false);
+    SceSetItemEvent(0x11, 0x82, RSF_BOX1_OPEN, 0x18, (void*)openBox, (void*)setOpenedBox, (void*)0x4A, false);
+    SceSetItemEvent(0x13, -1, RSF_BOX3_OPEN, 0x17, (void*)openBox, (void*)setOpenedBox, (void*)0x48, false);
+    SceSetItemEvent(0x12, 0x8C, RSF_BOX2_OPEN, 0x13, (void*)openBox, (void*)setOpenedBox, (void*)0x4C, false);
+    SceSetItemEvent(0x14, -1, RSF_BOX4_OPEN, 0x12, (void*)openBox, (void*)setOpenedBox, (void*)0x4E, false);
+    SceSetItemEvent(0x16, 0x87, RSF_BOX5_OPEN, 0x14, (void*)openBox, (void*)setOpenedBox, (void*)0x79, false);
+    SceSetItemEvent(0x1A, 0x89, RSF_BOX6_OPEN, 0x16, (void*)openBox, (void*)setOpenedBox, (void*)0x6A, false);
     SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)autoSave, NULL, 1);
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -901,7 +901,7 @@ static void openBox(int no)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     switch (no) {
     case 0x68:

@@ -39,16 +39,16 @@ static void subCharLook();
 static void objLight();
 static void objTask();
 static void openBoxMain(u32 no, int open);
-static void openBox(u32 no);
 static void setOpenedBox(u32 no);
+static void openBox(u32 no);
 
 void R326Init()
 {
     pWork = (R326_WORK*)mem_calloc(sizeof(R326_WORK), NULL, 0, true, 13, 16);
     SceExec(SCE_TASK_ANY, (void*)objTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(3, 0x80, RSF_BOX0_OPEN, 3, (void*)setOpenedBox, (void*)openBox, NULL, false);
-    SceSetItemEvent(4, 0x81, RSF_BOX1_OPEN, 4, (void*)setOpenedBox, (void*)openBox, (void*)1, false);
-    SceSetItemEvent(5, -1, RSF_BOX2_OPEN, 5, (void*)setOpenedBox, (void*)openBox, (void*)2, false);
+    SceSetItemEvent(3, 0x80, RSF_BOX0_OPEN, 3, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(4, 0x81, RSF_BOX1_OPEN, 4, (void*)openBox, (void*)setOpenedBox, (void*)1, false);
+    SceSetItemEvent(5, -1, RSF_BOX2_OPEN, 5, (void*)openBox, (void*)setOpenedBox, (void*)2, false);
     PlRegistMotion(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     SceExec(SCE_TASK_ANY, (void*)subCharTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
@@ -205,13 +205,13 @@ static void openBoxMain(u32 no, int open)
     }
 }
 
-static void openBox(u32 no)
+static void setOpenedBox(u32 no)
 {
     openBoxMain(no, 1);
     SceExit();
 }
 
-static void setOpenedBox(u32 no)
+static void openBox(u32 no)
 {
     openBoxMain(no, 0);
 }

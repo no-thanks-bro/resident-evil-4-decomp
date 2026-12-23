@@ -83,8 +83,8 @@ static R204_WORK* pWork;
 
 static void roomExit();
 static void roomSetup();
-static void boxFirst(int no);
-static void boxOpen(int no);
+static void openBox(int no);
+static void setOpenedBox(int no);
 static void shelfFirst();
 static void shelfOpen();
 static void openLidZ(cObj* lid, int is_opened);
@@ -309,8 +309,8 @@ static void roomSetup()
     obj->model_info->setBlendType(TEXANM_BLND_TYPE_2);
     SceAtLinkEtcDead(8, 0x2B, 1);
     SceAtLinkEtcDead(0x16, 2, 1);
-    SceSetItemEvent(8, 0x88, RSF_BOX_OPEN_0, 5, (void*)boxFirst, (void*)boxOpen, NULL, false);
-    SceSetItemEvent(0x16, 0x81, RSF_BOX_OPEN_1, 6, (void*)boxFirst, (void*)boxOpen, (void*)1, false);
+    SceSetItemEvent(8, 0x88, RSF_BOX_OPEN_0, 5, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(0x16, 0x81, RSF_BOX_OPEN_1, 6, (void*)openBox, (void*)setOpenedBox, (void*)1, false);
     SceSetItemEvent(0x17, 0x87, RSF_SHELF_OPEN, 7, (void*)shelfFirst, (void*)shelfOpen, NULL, false);
 }
 
@@ -360,7 +360,7 @@ void R204Main()
     }
 }
 
-static void boxFirst(int no)
+static void openBox(int no)
 {
     if (no == 0) {
         openLidZ(SmdGetObjPtr(0x36), false);
@@ -370,7 +370,7 @@ static void boxFirst(int no)
     }
 }
 
-static void boxOpen(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0) {
         openLidZ(SmdGetObjPtr(0x36), true);

@@ -45,7 +45,7 @@ static void grailTask(int no);
 static void doorEvent();
 static void doorEventEnd();
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 
 /* The two grails, when they stand in their places. */
 Vec seihai_pos[2] = { { 12229.0f, 1469.0f, -20709.0f }, { 6244.0f, 1403.0f, -20920.0f } };
@@ -105,8 +105,8 @@ void R211Init()
         setEm(0xAE, -1, false, true, false);
         setEm(0xAF, -1, false, true, false);
     }
-    SceSetItemEvent(7, 0x80, RSF_BOX_OPEN_0, 6, (void*)openBox, (void*)setBoxOpen, NULL, false);
-    SceSetItemEvent(8, 0x84, RSF_BOX_OPEN_1, 5, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
+    SceSetItemEvent(7, 0x80, RSF_BOX_OPEN_0, 6, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(8, 0x84, RSF_BOX_OPEN_1, 5, (void*)openBox, (void*)setOpenedBox, (void*)1, false);
 }
 
 void R211Main()
@@ -228,7 +228,7 @@ static void openBox(int no)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     switch (no) {
     case 0:

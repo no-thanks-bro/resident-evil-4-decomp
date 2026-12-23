@@ -89,8 +89,8 @@ static void drainWater();
 static void drainWaterEnd();
 static void strTask();
 static void changeBgm();
-static void boxFirst(int no);
-static void boxOpen(int no);
+static void openBox(int no);
+static void setOpenedBox(int no);
 static void saveGame();
 
 /* The enemies that are there again when the player comes back: the flag, his line in the list, his place */
@@ -183,7 +183,7 @@ void R205Init()
         YarareInitCube(pWork->hit[i], 0.0f, -400.0f, 0.0f, 1700.0f, 1300.0f, 100.0f, 0, 1);
     }
     SceAtSetDoorFunc(0, (void*)changeBgm, NULL);
-    SceSetItemEvent(5, 0x8E, RSF_BOX_OPEN, 0xB, (void*)boxFirst, (void*)boxOpen, (void*)0x8B, false);
+    SceSetItemEvent(5, 0x8E, RSF_BOX_OPEN, 0xB, (void*)openBox, (void*)setOpenedBox, (void*)0x8B, false);
 }
 
 void R205Main()
@@ -511,12 +511,12 @@ static void changeBgm()
     SndBgmTblSet(0x204, 1);
 }
 
-static void boxFirst(int no)
+static void openBox(int no)
 {
     OpenBoxMain(OPEN_BOX_LID_X_MINUS, false, 0x5B, no, -1, -1);
 }
 
-static void boxOpen(int no)
+static void setOpenedBox(int no)
 {
     OpenBoxMain(OPEN_BOX_LID_X_MINUS, true, 0x5B, no, -1, -1);
     SceExit();

@@ -36,8 +36,8 @@ static Vec arrive_pos[2] = { { -81575.8f, -200.0f, -332041.94f }, { -19665.783f,
 static void doorPush(int no);
 static void doorArrive(int no);
 static void openBox(int no, bool opened);
-static void boxOpened(int no);
-static void boxOpen(int no);
+static void openBoxTask(int no);
+static void setOpenedBox(int no);
 
 void R219Init()
 {
@@ -57,7 +57,7 @@ void R219Init()
     if ((pG->room_no_old == 0x219 && pG->part == 2) || pG->room_no_old == 0x201) {
         SndRoomBgmStart(0, 0);
     }
-    SceSetItemEvent(4, 0x84, RSF_BOX_OPEN, 3, (void*)boxOpened, (void*)boxOpen, NULL, false);
+    SceSetItemEvent(4, 0x84, RSF_BOX_OPEN, 3, (void*)openBoxTask, (void*)setOpenedBox, NULL, false);
     SceAtPtr(4)->act_type = ACTION_TYPE_CHECK;
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0xC01, 0, NULL, NULL);
 }
@@ -275,12 +275,12 @@ static void openBox(int no, bool opened)
     SmdSetTrans(0x2D, 0);
 }
 
-static void boxOpened(int no)
+static void openBoxTask(int no)
 {
     openBox(no, false);
 }
 
-static void boxOpen(int no)
+static void setOpenedBox(int no)
 {
     openBox(no, true);
     SceExit();

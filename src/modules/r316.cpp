@@ -38,7 +38,7 @@ struct R316_WORK {
 static R316_WORK* pWork;
 
 static void moveBox(int no, bool now);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 static void itemTask();
 static void insideTask();
@@ -91,7 +91,7 @@ void R316Init()
     }
     SmdSetTrans(0x3D, 1);
     SmdSetTrans(0x3E, 0);
-    SceSetItemEvent(7, 0x84, RSF_BOX_OPEN, 2, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(7, 0x84, RSF_BOX_OPEN, 2, (void*)openBox, (void*)setOpenedBox, NULL, false);
     EstSet(NULL, -1, NULL, NULL, 1, 2, 0xA01, 0, NULL, NULL);
 }
 
@@ -109,7 +109,7 @@ static void moveBox(int no, bool now)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     moveBox(no, true);
     SceExit();

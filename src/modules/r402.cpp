@@ -97,7 +97,7 @@ float orgPosDoor03[2] = { -64639.0f, -62520.0f };
 int numSmdIdxTblDoor03 = 2;
 
 static void setLadder(u32 no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 static void setAmbush();
 static void ambushEnd();
@@ -117,9 +117,9 @@ void R402Init()
 {
     pWork = (R402_WORK*)mem_calloc(sizeof(R402_WORK), NULL, 0, true, 13, 16);
     STA_ON(STATUS_FLAG_53);
-    SceSetItemEvent(0x14, 0x80, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x80, false);
-    SceSetItemEvent(0x15, 0x81, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x81, false);
-    SceSetItemEvent(0x16, 0x82, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x82, false);
+    SceSetItemEvent(0x14, 0x80, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x80, false);
+    SceSetItemEvent(0x15, 0x81, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x81, false);
+    SceSetItemEvent(0x16, 0x82, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x82, false);
 
     cEmDoor* door;
     cEmDoor* door2;
@@ -221,7 +221,7 @@ static void setLadder(u32 no)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0x80) {
         OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, true, 0x5B, 0x3D, -1, -1);

@@ -115,8 +115,8 @@ static float way1_max0 = 3.17f;
 static float way1_min1 = -0.29f;
 static float way1_max1 = 0.13f;
 
-static void boxOpen(int obj);
-static void boxOpened(int obj);
+static void openBox(int obj);
+static void setOpenedBox(int obj);
 static void openLid(cModel* obj, int opened);
 static void lidOpen(int obj);
 static void lidOpened(int obj);
@@ -267,7 +267,7 @@ void R222Init()
         Vec sca = { 0.65f, 0.65f, 0.65f };
         item->setSca(sca);
     }
-    SceSetItemEvent(1, 0x80, RSF_BOX_OPEN, 8, (void*)boxOpen, (void*)boxOpened, (void*)0x1A, false);
+    SceSetItemEvent(1, 0x80, RSF_BOX_OPEN, 8, (void*)openBox, (void*)setOpenedBox, (void*)0x1A, false);
     SceSetItemEvent(9, 0x82, RSF_LID_OPEN_0, 0xD, (void*)lidOpen, (void*)lidOpened, (void*)9, false);
     SceSetItemEvent(0xA, 0x81, RSF_LID_OPEN_1, 0xF, (void*)lidOpen, (void*)lidOpened, (void*)7, false);
     STA_ON(STATUS_FLAG_55);
@@ -276,12 +276,12 @@ void R222Init()
     SceExec(SCE_TASK_ANY, (void*)effectTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
-static void boxOpen(int obj)
+static void openBox(int obj)
 {
     OpenBoxMain(OPEN_BOX_LID_Z_PLUS, false, 0x5B, obj, -1, -1);
 }
 
-static void boxOpened(int obj)
+static void setOpenedBox(int obj)
 {
     OpenBoxMain(OPEN_BOX_LID_Z_PLUS, true, -1, obj, -1, -1);
     SceExit();

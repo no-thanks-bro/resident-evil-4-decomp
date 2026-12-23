@@ -86,9 +86,9 @@ static void keyCamTask();
 static void keyTask();
 static void lockTask(u32 room);
 static void openBox(int smd);
-static void openedBox(int smd);
+static void setOpenedBox(int smd);
 static void openShelf(int smd);
-static void openedShelf(int smd);
+static void setOpenedShelf(int smd);
 
 void R10fInit()
 {
@@ -147,10 +147,10 @@ void R10fInit()
     if (getRoomEtcWindow(12, &window, 1)) {
         window->SetBreakModel();
     }
-    SceSetItemEvent(10, 0x81, RSF_BOX_OPEN_0, 13, (void*)openBox, (void*)openedBox, (void*)0x35, false);
-    SceSetItemEvent(11, 0x8E, RSF_BOX_OPEN_1, 15, (void*)openBox, (void*)openedBox, (void*)0x36, false);
-    SceSetItemEvent(12, 0x8D, RSF_BOX_OPEN_2, 14, (void*)openBox, (void*)openedBox, (void*)0x38, false);
-    SceSetItemEvent(14, 0x87, RSF_SHELF_OPEN, 16, (void*)openShelf, (void*)openedShelf, (void*)0x5E, false);
+    SceSetItemEvent(10, 0x81, RSF_BOX_OPEN_0, 13, (void*)openBox, (void*)setOpenedBox, (void*)0x35, false);
+    SceSetItemEvent(11, 0x8E, RSF_BOX_OPEN_1, 15, (void*)openBox, (void*)setOpenedBox, (void*)0x36, false);
+    SceSetItemEvent(12, 0x8D, RSF_BOX_OPEN_2, 14, (void*)openBox, (void*)setOpenedBox, (void*)0x38, false);
+    SceSetItemEvent(14, 0x87, RSF_SHELF_OPEN, 16, (void*)openShelf, (void*)setOpenedShelf, (void*)0x5E, false);
     if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
         SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
     }
@@ -569,7 +569,7 @@ static void openBox(int smd)
     OpenBoxMain(OPEN_BOX_DOORS, false, 0x1C, -1, smd, -1);
 }
 
-static void openedBox(int smd)
+static void setOpenedBox(int smd)
 {
     OpenBoxMain(OPEN_BOX_DOORS, true, 0x1C, -1, smd, -1);
     SceExit();
@@ -580,7 +580,7 @@ static void openShelf(int smd)
     OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, smd, -1, -1);
 }
 
-static void openedShelf(int smd)
+static void setOpenedShelf(int smd)
 {
     OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, smd, -1, -1);
     SceExit();

@@ -42,8 +42,8 @@ void R304EventS00();
 void Evt_R304S00_Func(Event* evt, u32 arg);
 static void setLockerOpen(int no);
 static void openLocker(int no);
-static void setBoxOpen(int no);
 static void openBox(int no);
+static void setOpenedBox(int no);
 
 void R304Init()
 {
@@ -65,7 +65,7 @@ void R304Init()
         }
     }
     SceSetItemEvent(4, 0x81, RSF_LOCKER_OPEN, 2, (void*)setLockerOpen, (void*)openLocker, (void*)0x17, false);
-    SceSetItemEvent(5, 0x82, RSF_BOX_OPEN, 1, (void*)setBoxOpen, (void*)openBox, (void*)0x20, false);
+    SceSetItemEvent(5, 0x82, RSF_BOX_OPEN, 1, (void*)openBox, (void*)setOpenedBox, (void*)0x20, false);
     TexRenderInit(&pWork->tex[0], 0, RTX_REPTYPE_1);
     TexRenderInit(&pWork->tex[1], 0, RTX_REPTYPE_1);
 }
@@ -128,12 +128,12 @@ static void openLocker(int no)
     SceExit();
 }
 
-static void setBoxOpen(int no)
+static void openBox(int no)
 {
     OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, false, 0x1C, no, -1, -1);
 }
 
-static void openBox(int no)
+static void setOpenedBox(int no)
 {
     OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, true, 0x1C, no, -1, -1);
     SceExit();

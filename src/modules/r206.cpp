@@ -101,8 +101,8 @@ static void ashleyCall();
 static void mesShackle();
 static void shackleSet();
 static void boxMain(int no, bool is_open);
-static void boxFirst(int no);
-static void boxOpen(int no);
+static void openBox(int no);
+static void setOpenedBox(int no);
 static void keyAtOff();
 
 static Vec door_pos = { 5529.0f, 0.0f, -19612.0f };
@@ -142,7 +142,7 @@ static Vec wait_pos = { 5250.0f, 0.0f, -19342.0f };
 void R206Init()
 {
     pWork = (R206_WORK*)mem_calloc(sizeof(R206_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(9, 0x80, RSF_BOX_OPEN, 10, (void*)boxFirst, (void*)boxOpen, NULL, false);
+    SceSetItemEvent(9, 0x80, RSF_BOX_OPEN, 10, (void*)openBox, (void*)setOpenedBox, NULL, false);
     SceAtPtr(9)->act_type = ACTION_TYPE_CHECK;
     EmReadSearch(GetEmIdFromList(0x60), NULL, 0);
     SceAtSetEnable(0xB, false);
@@ -985,12 +985,12 @@ static void boxMain(int no, bool is_open)
     }
 }
 
-static void boxFirst(int no)
+static void openBox(int no)
 {
     boxMain(no, false);
 }
 
-static void boxOpen(int no)
+static void setOpenedBox(int no)
 {
     boxMain(no, true);
     SceExit();

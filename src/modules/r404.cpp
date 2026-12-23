@@ -60,7 +60,7 @@ static R404_WORK* pWork;
 static u32 land_frame = 80; /* the player's feet hit the ground */
 
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static u32 setStart();
 static void enemyTask();
 static void slideRope();
@@ -119,9 +119,9 @@ void R404Init()
     init.get_mes[3] = 10;
     init.complete_mes = 11;
     MercSysInitRoom(&init);
-    SceSetItemEvent(0x19, 0xA5, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
-    SceSetItemEvent(0x1A, 0xA6, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)2, false);
-    SceSetItemEvent(0x1B, 0x93, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)3, false);
+    SceSetItemEvent(0x19, 0xA5, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)1, false);
+    SceSetItemEvent(0x1A, 0xA6, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)2, false);
+    SceSetItemEvent(0x1B, 0x93, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)3, false);
 }
 
 /* What stands between the camera and the player is not drawn. */
@@ -206,7 +206,7 @@ static void openBoxMain(u32 no, bool opened)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     openBoxMain(no, true);
     SceExit();

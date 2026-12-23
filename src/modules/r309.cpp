@@ -39,7 +39,7 @@ static void endStart();
 static void startTask();
 static void keyTask(u32 no);
 static void openBoxSub(int no, bool opened);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 static void bgmTask();
 
@@ -56,8 +56,8 @@ void R309Init()
         }
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(2, 0x81, RSF_BOX0_OPEN, 4, (void*)openBox, (void*)setBoxOpen, NULL, false);
-    SceSetItemEvent(4, 0x85, RSF_BOX1_OPEN, 5, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
+    SceSetItemEvent(2, 0x81, RSF_BOX0_OPEN, 4, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(4, 0x85, RSF_BOX1_OPEN, 5, (void*)openBox, (void*)setOpenedBox, (void*)1, false);
     if (!RSF_CK(pG->room_no, RSF_BGM_CHANGED)) {
         SceExec(SCE_TASK_ANY, (void*)bgmTblTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
@@ -210,7 +210,7 @@ static void openBoxSub(int no, bool opened)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     openBoxSub(no, true);
     SceExit();

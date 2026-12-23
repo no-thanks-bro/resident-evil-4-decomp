@@ -105,7 +105,7 @@ static Vec run_tbl[] = {
 };
 static Vec run_tbl_near[] = { { -5600.0f, -2000.0f, -4900.0f } };
 
-static void openBoxEnd(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 static void walkToGate();
 static void gateEvent();
@@ -203,14 +203,14 @@ void R30bInit()
     } else {
         setGate(0);
     }
-    SceSetItemEvent(5, 0x80, RSF_BOX_OPEN, 4, (void*)openBox, (void*)openBoxEnd, (void*)0x80, false);
+    SceSetItemEvent(5, 0x80, RSF_BOX_OPEN, 4, (void*)openBox, (void*)setOpenedBox, (void*)0x80, false);
 }
 
 void R30bMain()
 {
 }
 
-static void openBoxEnd(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0x80) {
         OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, true, 28, 29, -1, -1);

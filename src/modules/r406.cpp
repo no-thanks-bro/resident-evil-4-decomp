@@ -56,7 +56,7 @@ static const AtEffInfo eff_info = {
 };
 
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void blastTask();
 static void findPlayer2();
 static void findPlayer();
@@ -113,7 +113,7 @@ void R406Init()
     Vec move = { 0.0f, 3270.0f, 0.0f };
     pWork->lid.initMove1_pos(obj, 90, move, 20.0f, 0.0f);
     pWork->lid.setEndPos();
-    SceSetItemEvent(6, 0x82, RSF_BOX_OPEN, 5, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(6, 0x82, RSF_BOX_OPEN, 5, (void*)openBox, (void*)setOpenedBox, NULL, false);
     pWork->set_num = 0;
     SceExec(SCE_TASK_ANY, (void*)setEnemiesTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)changeEnemies, NULL, 1);
@@ -153,7 +153,7 @@ static void openBox(int no)
     openBoxMain(no, false);
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     openBoxMain(no, true);
     SceExit();

@@ -60,9 +60,9 @@ static void ambush();
 static void wanderTask(int no);
 static void ashleyEvent();
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox2();
-static void setBoxOpen2();
+static void setOpenedBox2();
 static void bgmTask();
 void Evt_R203S00_Func(Event* evt, u32 arg);
 
@@ -118,8 +118,8 @@ void R203Init()
         EvtMgr.SetFunc("evt_r203s00_func", (u32)Evt_R203S00_Func);
     }
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
-    SceSetItemEvent(7, 0x8A, RSF_BOX_OPEN_0, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
-    SceSetItemEvent(8, 0x88, RSF_BOX_OPEN_1, 4, (void*)openBox2, (void*)setBoxOpen2, NULL, false);
+    SceSetItemEvent(7, 0x8A, RSF_BOX_OPEN_0, 3, (void*)openBox, (void*)setOpenedBox, (void*)0x17, false);
+    SceSetItemEvent(8, 0x88, RSF_BOX_OPEN_1, 4, (void*)openBox2, (void*)setOpenedBox2, NULL, false);
 }
 
 void R203Main()
@@ -264,7 +264,7 @@ static void openBox(int no)
     OpenBoxMain(OPEN_BOX_LID_Z_PLUS, false, 0x5B, no, -1, -1);
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     OpenBoxMain(OPEN_BOX_LID_Z_PLUS, true, 0x5B, no, -1, -1);
     SceExit();
@@ -275,7 +275,7 @@ static void openBox2()
     OpenBoxMain(OPEN_BOX_DOORS, false, 0x1A, 0x1B, 0x1A, -1);
 }
 
-static void setBoxOpen2()
+static void setOpenedBox2()
 {
     OpenBoxMain(OPEN_BOX_DOORS, true, 0x1A, 0x1B, 0x1A, -1);
     SceExit();

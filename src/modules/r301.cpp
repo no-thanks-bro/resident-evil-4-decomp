@@ -78,8 +78,8 @@ static void emTask4();
 static void emTask5();
 static void breakWallTask();
 static void openBox(int kind, bool opened);
-static void setOpenedBox(int kind);
 static void openBoxTask(int kind);
+static void setOpenedBox(int kind);
 
 static const AtEffInfo eff_info = {
     1, 1, 0x2C, 1, 0x2F, 1, 0x2E, 1, 0x2D, 1, 0x20, 1, 0x20, 1, 0x2B, 1, 0x2F
@@ -108,7 +108,7 @@ void R301Init()
             wall->be_flag &= ~BE_TRANS;
         }
     }
-    SceSetItemEvent(10, 0x80, RSF_BOX_OPEN, 5, (void*)setOpenedBox, (void*)openBoxTask, NULL, false);
+    SceSetItemEvent(10, 0x80, RSF_BOX_OPEN, 5, (void*)openBoxTask, (void*)setOpenedBox, NULL, false);
     EspDataLoad(DataAdr(pG->room_data, 33), 0xCE, ESP_DATALOAD_FLG_0);
     initGate();
     SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -672,12 +672,12 @@ static void openBox(int kind, bool opened)
     }
 }
 
-static void setOpenedBox(int kind)
+static void openBoxTask(int kind)
 {
     openBox(kind, false);
 }
 
-static void openBoxTask(int kind)
+static void setOpenedBox(int kind)
 {
     openBox(kind, true);
     SceExit();

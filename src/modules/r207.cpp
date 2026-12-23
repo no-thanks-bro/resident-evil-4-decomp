@@ -90,8 +90,8 @@ static void putItem(int kind, int at);
 static void doorTask();
 static void doorEnd();
 static void setItem(cModel* model, int at);
-static void boxFirst(int no);
-static void boxOpen(int no);
+static void openBox(int no);
+static void setOpenedBox(int no);
 static void strTask();
 
 static Vec route_pos[5] = {
@@ -184,8 +184,8 @@ void R207Init()
     pWork->em[7].em.setEm(0xD8, -1, false, true, true);
     pWork->em[8].em.setEm(0xD9, -1, false, true, true);
     pWork->em[9].em.setEm(0xDA, -1, false, true, true);
-    SceSetItemEvent(3, 0x83, RSF_BOX_OPEN_0, 5, (void*)boxFirst, (void*)boxOpen, NULL, false);
-    SceSetItemEvent(4, 0x84, RSF_BOX_OPEN_1, 6, (void*)boxFirst, (void*)boxOpen, (void*)1, false);
+    SceSetItemEvent(3, 0x83, RSF_BOX_OPEN_0, 5, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(4, 0x84, RSF_BOX_OPEN_1, 6, (void*)openBox, (void*)setOpenedBox, (void*)1, false);
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, RSF_TERM_OPENED)) {
         SceExec(SCE_TASK_ANY, (void*)operatorTask, NULL, 0, SCE_PRIORITY_2, NULL);
@@ -773,7 +773,7 @@ static void setItem(cModel* model, int at)
     SceAtSetEnable(at_no, true);
 }
 
-static void boxFirst(int no)
+static void openBox(int no)
 {
     switch (no) {
     case 0:
@@ -785,7 +785,7 @@ static void boxFirst(int no)
     }
 }
 
-static void boxOpen(int no)
+static void setOpenedBox(int no)
 {
     switch (no) {
     case 0:

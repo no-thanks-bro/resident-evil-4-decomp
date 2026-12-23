@@ -40,7 +40,7 @@ static void setLidOpen();
 static void openLocker(int no);
 static void setLockerOpen(int no);
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void voiceTask();
 static void fallTask();
 
@@ -56,7 +56,7 @@ void R303Init()
     }
     SceSetItemEvent(5, 0x80, RSF_CUPBOARD_OPEN, 1, (void*)openLidTask, (void*)setLidOpen, NULL, false);
     SceSetItemEvent(7, 0x81, RSF_LOCKER_OPEN, 3, (void*)openLocker, (void*)setLockerOpen, (void*)0x19, false);
-    SceSetItemEvent(8, 0x83, RSF_BOX_OPEN, 2, (void*)openBox, (void*)setBoxOpen, (void*)0x1B, false);
+    SceSetItemEvent(8, 0x83, RSF_BOX_OPEN, 2, (void*)openBox, (void*)setOpenedBox, (void*)0x1B, false);
     if (!RSF_CK(pG->room_no, RSF_VOICE_HEARD)) {
         SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)voiceTask, NULL, 1);
     }
@@ -111,7 +111,7 @@ static void openBox(int no)
     OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, false, 4, no, -1, -1);
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, true, -1, no, -1, -1);
     SceExit();

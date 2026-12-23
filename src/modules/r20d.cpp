@@ -137,7 +137,7 @@ static R20D_WORK* pWork;
 
 static void strTask();
 static void moveBoxDoor(int no, int at_once);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 static void moveDrawer(u32 no, int at_once);
 static void setDrawerOpen(int no);
@@ -222,7 +222,7 @@ void R20dInit()
         pWork->fence[2].move(1.0f);
     }
     initStatue();
-    SceSetItemEvent(0x14, 0x81, RSF_BOX_OPEN, 6, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(0x14, 0x81, RSF_BOX_OPEN, 6, (void*)openBox, (void*)setOpenedBox, NULL, false);
     SceSetItemEvent(0x15, 0x80, RSF_DRAWER_OPEN_0, 5, (void*)openDrawer, (void*)setDrawerOpen, NULL, false);
     SceSetItemEvent(0x16, 0x83, RSF_DRAWER_OPEN_1, 7, (void*)openDrawer, (void*)setDrawerOpen, (void*)1, false);
     SceSetItemEvent(0x17, 0x86, RSF_DRAWER_OPEN_2, 8, (void*)openDrawer, (void*)setDrawerOpen, (void*)2, false);
@@ -283,7 +283,7 @@ static void moveBoxDoor(int no, int at_once)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     moveBoxDoor(no, true);
     SceExit();

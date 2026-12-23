@@ -22,13 +22,13 @@ struct R40C_WORK {
 
 static R40C_WORK* pWork;
 
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 
 void R40cInit()
 {
     pWork = (R40C_WORK*)mem_calloc(sizeof(R40C_WORK), NULL, 0, true, 13, 16);
-    SceSetItemEvent(1, 0x80, RSF_BOX_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
+    SceSetItemEvent(1, 0x80, RSF_BOX_OPEN, 3, (void*)openBox, (void*)setOpenedBox, (void*)0x80, true);
 }
 
 void R40cMain()
@@ -88,7 +88,7 @@ static void openLockBox(OpenBoxType type, bool opened, short se_no, int obj_no, 
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0x80) {
         openLockBox(OPEN_BOX_DOOR_Y_MINUS_2, true, 10, 0x15, 0x14, -1, 9);

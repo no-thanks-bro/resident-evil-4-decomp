@@ -66,7 +66,7 @@ static R30D_WORK* pWork;
 /* The effects of the lamps, the last one first */
 int estIdTbl[CRANK_LAMP_NUM] = { 4, 3, 2, 1 };
 
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 static void liftDoor();
 static void endLiftDoor();
@@ -163,9 +163,9 @@ void R30dInit()
             MotionSetCore(obj, &obj->motion, (void*)DataAdr(pG->room_data, 41), NULL, 0, 1, 0);
         }
     }
-    SceSetItemEvent(4, 0x80, RSF_BOX0_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, false);
-    SceSetItemEvent(5, 0x81, RSF_BOX1_OPEN, 4, (void*)openBox, (void*)setBoxOpen, (void*)0x81, false);
-    SceSetItemEvent(27, 0x87, RSF_BOX2_OPEN, 9, (void*)openBox, (void*)setBoxOpen, (void*)0x87, false);
+    SceSetItemEvent(4, 0x80, RSF_BOX0_OPEN, 3, (void*)openBox, (void*)setOpenedBox, (void*)0x80, false);
+    SceSetItemEvent(5, 0x81, RSF_BOX1_OPEN, 4, (void*)openBox, (void*)setOpenedBox, (void*)0x81, false);
+    SceSetItemEvent(27, 0x87, RSF_BOX2_OPEN, 9, (void*)openBox, (void*)setOpenedBox, (void*)0x87, false);
     if (pG->room_no_old == 0x30F) {
         pWork->em[0].setEm(0x5E, -1, false, true, true);
         pWork->em[0].setAng(0.0f, pWork->em[0].getAngY() + PI, 0.0f);
@@ -207,7 +207,7 @@ void R30dMain()
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0x80) {
         OpenBoxMain(OPEN_BOX_DOORS, true, 0x1C, 0x1A, 0x1B, -1);

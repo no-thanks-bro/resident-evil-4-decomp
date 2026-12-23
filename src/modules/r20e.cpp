@@ -228,7 +228,7 @@ static void moveLid(int no, int at_once);
 static void setLidOpen(int no);
 static void openLid(int no);
 static void moveBoxDoor(int no, int at_once);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void openBox(int no);
 
 static FENCE_DATA fence_data[3] = {
@@ -282,8 +282,8 @@ void R20eInit()
         }
         initFence();
     }
-    SceSetItemEvent(2, 0x81, RSF_BOX_OPEN_0, 2, (void*)openBox, (void*)setBoxOpen, NULL, false);
-    SceSetItemEvent(3, 0x83, RSF_BOX_OPEN_1, 3, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
+    SceSetItemEvent(2, 0x81, RSF_BOX_OPEN_0, 2, (void*)openBox, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(3, 0x83, RSF_BOX_OPEN_1, 3, (void*)openBox, (void*)setOpenedBox, (void*)1, false);
     SceSetItemEvent(4, 0x82, RSF_LID_OPEN, 4, (void*)openLid, (void*)setLidOpen, NULL, false);
     SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)crawlTask, NULL, 1);
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)1, 1);
@@ -1252,7 +1252,7 @@ static void moveBoxDoor(int no, int at_once)
     }
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     moveBoxDoor(no, 1);
     SceExit();

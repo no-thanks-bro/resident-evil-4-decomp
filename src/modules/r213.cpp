@@ -84,8 +84,8 @@ static R213_WORK* pWork;
 static EM_HIT_WORK* pHitWork;
 CLOTH_INFO Cloth;
 
-static void boxOpen(int no);
-static void boxFirst(int no);
+static void setOpenedBox(int no);
+static void openBox(int no);
 static void nestInit();
 static void nestTask();
 static void nestClear();
@@ -167,9 +167,9 @@ void R213Init()
         SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     nestInit();
-    SceSetItemEvent(0xA, 0x81, RSF_BOX_OPEN_0, 9, (void*)boxFirst, (void*)boxOpen, (void*)0x81, false);
-    SceSetItemEvent(0xB, 0x84, RSF_BOX_OPEN_1, 12, (void*)boxFirst, (void*)boxOpen, (void*)0x84, false);
-    SceSetItemEvent(0xC, 0x90, RSF_BOX_OPEN_2, 13, (void*)boxFirst, (void*)boxOpen, (void*)0x90, false);
+    SceSetItemEvent(0xA, 0x81, RSF_BOX_OPEN_0, 9, (void*)openBox, (void*)setOpenedBox, (void*)0x81, false);
+    SceSetItemEvent(0xB, 0x84, RSF_BOX_OPEN_1, 12, (void*)openBox, (void*)setOpenedBox, (void*)0x84, false);
+    SceSetItemEvent(0xC, 0x90, RSF_BOX_OPEN_2, 13, (void*)openBox, (void*)setOpenedBox, (void*)0x90, false);
     bridgeInit();
     SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SetSstAddAreaFlag(0x800);
@@ -179,7 +179,7 @@ void R213Main()
 {
 }
 
-static void boxOpen(int no)
+static void setOpenedBox(int no)
 {
     if (no == 0x81) {
         OpenBoxMain(OPEN_BOX_LID_X_MINUS, true, 0x5B, 0x42, -1, -1);
@@ -193,7 +193,7 @@ static void boxOpen(int no)
     SceExit();
 }
 
-static void boxFirst(int no)
+static void openBox(int no)
 {
     if (no == 0x81) {
         OpenBoxMain(OPEN_BOX_LID_X_MINUS, false, 0x5B, 0x42, -1, -1);

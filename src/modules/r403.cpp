@@ -59,7 +59,7 @@ static Vec start_pos[3] = {
 static Vec start_ang[3] = { { 0.0f, 2.345f, 0.0f }, { 0.0f, -0.9f, 0.0f }, { 0.0f, 1.25f, 0.0f } };
 
 static void openBox(int no);
-static void setBoxOpen(int no);
+static void setOpenedBox(int no);
 static void slideRope();
 static void setLadder(u32 no);
 
@@ -128,9 +128,9 @@ void R403Init()
         em.setCharacter(0);
     }
     MercSysInitRoom(&init);
-    SceSetItemEvent(0x2A, 0x80, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x15, false);
-    SceSetItemEvent(0x2B, 0x82, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x14, false);
-    SceSetItemEvent(0x2C, 0x83, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
+    SceSetItemEvent(0x2A, 0x80, RSF_BOX0_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x15, false);
+    SceSetItemEvent(0x2B, 0x82, RSF_BOX1_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x14, false);
+    SceSetItemEvent(0x2C, 0x83, RSF_BOX2_OPEN, -1, (void*)openBox, (void*)setOpenedBox, (void*)0x17, false);
 }
 
 static void openBox(int no)
@@ -138,7 +138,7 @@ static void openBox(int no)
     OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, false, 0x5B, no, -1, -1);
 }
 
-static void setBoxOpen(int no)
+static void setOpenedBox(int no)
 {
     OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, true, -1, no, -1, -1);
     SceExit();

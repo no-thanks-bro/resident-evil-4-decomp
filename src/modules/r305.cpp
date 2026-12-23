@@ -67,7 +67,7 @@ static R305_WORK* pWork;
 static void emTask();
 static void leaveRoom();
 static void openBox(u32 no);
-static void setBoxOpen(u32 no);
+static void setOpenedBox(u32 no);
 static void shutterTask();
 
 void R305Init()
@@ -97,9 +97,9 @@ void R305Init()
         SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
-    SceSetItemEvent(6, 0x81, RSF_BOX0_OPEN, 1, (void*)openBox, (void*)setBoxOpen, (void*)0x14, false);
-    SceSetItemEvent(7, 0x85, RSF_BOX1_OPEN, 2, (void*)openBox, (void*)setBoxOpen, (void*)0x16, false);
-    SceSetItemEvent(8, 0x86, RSF_BOX2_OPEN, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
+    SceSetItemEvent(6, 0x81, RSF_BOX0_OPEN, 1, (void*)openBox, (void*)setOpenedBox, (void*)0x14, false);
+    SceSetItemEvent(7, 0x85, RSF_BOX1_OPEN, 2, (void*)openBox, (void*)setOpenedBox, (void*)0x16, false);
+    SceSetItemEvent(8, 0x86, RSF_BOX2_OPEN, 3, (void*)openBox, (void*)setOpenedBox, (void*)0x17, false);
 }
 
 void R305Main()
@@ -155,7 +155,7 @@ static void openBox(u32 no)
     }
 }
 
-static void setBoxOpen(u32 no)
+static void setOpenedBox(u32 no)
 {
     switch (no) {
     case 0x14:
