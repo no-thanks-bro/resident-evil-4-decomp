@@ -22,6 +22,8 @@
 #include "vu0math.h"
 
 extern Vec aim_ofs;
+extern Vec free_pos;     /* the camera behind the player, and what it looks at */
+extern Vec free_target;
 extern const f32 smooth_tbl[9];
 
 CameraControl CamCtrl;
@@ -341,7 +343,7 @@ void CameraControl::switchCamera(_CUT_INFO* info)
     flag &= ~CAM_FLAG_RESET;
 }
 
-int isAreaOn(CUT_AREA* area, u8 attr, u8 player)
+static int isAreaOn(CUT_AREA* area, u8 attr, u8 player)
 {
     if ((area->on & 1) && (area->attr & attr) && (area->player & player)) {
         return 1;
@@ -349,7 +351,7 @@ int isAreaOn(CUT_AREA* area, u8 attr, u8 player)
     return 0;
 }
 
-int isInArea(Vec* pos, CUT_AREA* area, f32 ang)
+static int isInArea(Vec* pos, CUT_AREA* area, f32 ang)
 {
     if (area->attr & CUT_ATTR_OFF) {
         return 0;
@@ -1035,7 +1037,137 @@ void CameraControl::r0_UpCut()
 
 INCLUDE_ASM(r0_RailBehind__13CameraControl);
 
-INCLUDE_ASM(r0_Free__13CameraControl);
+#define BLEND(to, from, rate)                     \
+    PSVECScale(&(to), &(to), rate);               \
+    PSVECScale(&(from), &v, 1.0f - (rate));       \
+    PSVECAdd(&(to), &v, &(to));
+
+#define CLAMP(x, lo, hi) ((x) < (lo) ? (lo) : ((x) > (hi) ? (hi) : (x)))
+
+/* The right stick turns the camera around the player; a button brings it behind him. */
+void CameraControl::r0_Free()
+{
+    static Vec ang;
+    static Mtx mtx;
+    JOY* joy = &Joy[0];
+    CAMERA cam;
+    Mtx m;
+    Vec hit;
+    Vec normal;
+    Vec v;
+    Vec v1;
+    Vec v2;
+
+    switch (step) {
+    case 0:
+        PSMTXIdentity(mtx);
+        mtx[3][0] = pPL->field_0x10[3][0];
+        mtx[3][1] = pPL->field_0x10[3][1];
+        mtx[3][2] = pPL->field_0x10[3][2];
+        ang.x = 0.0f;
+        ang.y = pPL->ang.y;
+        ang.z = 0.0f;
+        {
+            Vec x_axis = { 1.0f, 0.0f, 0.0f };
+            Vec y_axis = { 0.0f, 1.0f, 0.0f };
+            Vec center;
+            Vec a;
+
+            if (pSys->field_0x00 & 0x80000000) {
+                PSVECScale(&ang, &a, -1.0f);
+            } else {
+                a = ang;
+            }
+            center = free_target;
+            MtxRotAxisPosRad(m, x_axis, center, a.x);
+            PSMTXMultVec(m, &free_pos, &pos_ofs);
+            PSMTXMultVec(m, &free_target, &target_ofs);
+            MtxRotAxisPosRad(m, y_axis, center, a.y);
+            PSMTXMultVec(m, &pos_ofs, &pos_ofs);
+            PSMTXMultVec(m, &target_ofs, &target_ofs);
+        }
+        PSMTXMultVec(mtx, &pos_ofs, &cam.pos);
+        PSMTXMultVec(mtx, &target_ofs, &cam.target);
+        cam.roll = 0.0f;
+        cam.fovy = field_0x8c0;
+        point = cam.point;
+        CamSmth.flag |= 1;
+        step++;
+        sub_step = 0;
+    case 1:
+        ang.y -= joy->substick_x * 0.00125f;
+        ang.x -= joy->substick_y * 0.00125f;
+        ang.x = CLAMP(ang.x, -PI / 4.0f, PI * 0.35f);
+        ang.y = ang.y < -PI ? PI : (ang.y > PI ? -PI : ang.y);
+        mtx[3][0] = pPL->field_0x10[3][0];
+        mtx[3][1] = pPL->field_0x10[3][1];
+        mtx[3][2] = pPL->field_0x10[3][2];
+        {
+            Vec x_axis = { 1.0f, 0.0f, 0.0f };
+            Vec y_axis = { 0.0f, 1.0f, 0.0f };
+            Vec center;
+            Vec a;
+
+            if (pSys->field_0x00 & 0x80000000) {
+                PSVECScale(&ang, &a, -1.0f);
+            } else {
+                a = ang;
+            }
+            center = free_target;
+            MtxRotAxisPosRad(m, x_axis, center, a.x);
+            PSMTXMultVec(m, &free_pos, &pos_ofs);
+            PSMTXMultVec(m, &free_target, &target_ofs);
+            MtxRotAxisPosRad(m, y_axis, center, a.y);
+            PSMTXMultVec(m, &pos_ofs, &pos_ofs);
+            PSMTXMultVec(m, &target_ofs, &target_ofs);
+        }
+        switch (sub_step) {
+        case 0:
+            if (joy->trg & 0x200) {
+                sub_step++;
+            } else if (joy->on & 0x200) {
+                sub_step++;
+            } else if (joy->on & 0x20) {
+                sub_step++;
+            }
+            break;
+        case 1:
+            Vec d;
+
+            d.x = 0.0f - ang.x;
+            d.y = pPL->ang.y - ang.y;
+            d.z = 0.0f;
+            VecRadLimit(&d.x);
+            ang.y = d.y * 0.1f + ang.y;
+            ang.x = d.x * 0.1f + ang.x;
+            if (joy->on & 0x200) {
+                break;
+            }
+            if (joy->on & 0x20) {
+                break;
+            }
+            if (PSVECMag(&d) < 0.05f) {
+                sub_step--;
+            } else if (joy->substick_x || joy->substick_y) {
+                sub_step--;
+            } else if (joy->stick_x || joy->stick_y) {
+                sub_step--;
+            }
+            break;
+        }
+        PSMTXMultVec(mtx, &pos_ofs, &cam.pos);
+        PSMTXMultVec(mtx, &target_ofs, &cam.target);
+        cam.roll = 0.0f;
+        cam.fovy = field_0x8c0;
+        BLEND(cam.pos, point.pos, 0.8f);
+        BLEND(cam.target, point.target, 0.8f);
+        if (cameraHitCheck(&hit, &normal, cam.target, cam.pos)) {
+            cam.pos = hit;
+        }
+        point = cam.point;
+        break;
+    }
+}
 
 
 void CamCtrlShoulderSetSearchFrame(int frame)
