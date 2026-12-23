@@ -181,4 +181,6 @@ void IdSetNum(IDSystem*, int, ID_CLASS, int, int, int, u32);
 void IdSetTexNo(IDSystem*, int, ID_CLASS, int);
 int IdIsAnimEnd(IDSystem*, int, ID_CLASS);
 
+extern MercID mercId;
+
 #endif

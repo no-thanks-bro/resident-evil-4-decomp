@@ -69,29 +69,6 @@ public:
     void move();
 };
 
-class Cockpit {
-public:
-    cEm4e* field_0x00;               /* 0x00 */
-    u8 field_0x04[0x68];             /* 0x04 */
-    BulletInfo field_0x6c;           /* 0x6C */
-    u8 field_0x80[0x20];             /* 0x80 */
-    CountDown field_0xa0;            /* 0xA0 */
-    COUNT_DOWN_SAVE field_0xb4;      /* 0xB4 */
-    ActionButton field_0xc8;         /* 0xC8 */
-    /* size 0xCC or more */
-
-    void gameInit();
-    void roomInit();
-    void move();
-    void msgWindow(bool);
-    void lifeMeterDisp(bool);
-    void stopCountDown()
-    {
-        field_0xa0.field_0x00 &= ~1;
-        field_0xa0.frameOut();
-    }
-};
-
 class LifeMeter {
 public:
     s32 field_0x00;                  /* 0x00 ? */
@@ -149,6 +126,30 @@ public:
     void disp(bool);
     void frameOut();
     void frameIn();
+};
+
+class Cockpit {
+public:
+    LifeMeter life_meter;            /* 0x00 */
+    BulletInfo field_0x6c;           /* 0x6C */
+    u8 field_0x80[0x20];             /* 0x80 */
+    CountDown field_0xa0;            /* 0xA0 */
+    COUNT_DOWN_SAVE field_0xb4;      /* 0xB4 */
+    ActionButton field_0xc8;         /* 0xC8 */
+    /* size 0xCC or more */
+
+    void gameInit();
+    void roomInit();
+    void move();
+    void msgWindow(bool);
+    void lifeMeterDisp(bool);
+    void saveCountDown() { field_0xa0.save(&field_0xb4); }
+    void loadCountDown() { field_0xa0.load(&field_0xb4); }
+    void stopCountDown()
+    {
+        field_0xa0.field_0x00 &= ~1;
+        field_0xa0.frameOut();
+    }
 };
 
 extern Cockpit Cckpt;

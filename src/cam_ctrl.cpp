@@ -590,7 +590,6 @@ static int isInPolygon(Vec* pos, CUT_AREA* area)
     return cnt & 1;
 }
 
-static inline bool isJapanese() { return pSys->field_0x08 == 0; }
 static inline bool isEasy() { return pG->field_0x7ec9 == 0; }
 
 /* Looks for the area the player is in and takes its camera. */

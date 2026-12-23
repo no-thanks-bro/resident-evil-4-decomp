@@ -391,6 +391,7 @@ inline void SetDataAdr(u32& dst, u32 adr) { dst = adr; }
    functions behind it end: SYS_ON to DBG_CK, and _prolog to _unresolved of em40_set to em4f_set. */
 inline void GlobalSwitch(int no) { switch (no) { case 0: break; } }
 
+inline bool isJapanese() { return pSys->field_0x08 == 0; }
 inline void SYS_ON(SYSTEM_FLAG no) { Flg_on(pG->system_flag, no); }
 inline void SYS_OFF(SYSTEM_FLAG no) { Flg_off(pG->system_flag, no); }
 inline u32 SYS_CK(SYSTEM_FLAG no) { return Flg_ck(pG->system_flag, no); }

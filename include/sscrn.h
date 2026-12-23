@@ -2,6 +2,7 @@
 #define SSCRN_H
 
 #include "types.h"
+#include "camera.h"
 #include "vec.h"
 #include "mercenaries.h"
 
@@ -42,11 +43,7 @@ struct SUB_SCREEN {
     s32 field_0x50;                  /* 0x50 */
     s32 field_0x54;                  /* 0x54 */
     u8 field_0x58[0x8];              /* 0x58 */
-    Vec field_0x60;                  /* 0x60 ? */
-    Vec field_0x70;                  /* 0x70 ? */
-    Vec field_0x80;                  /* 0x80 ? */
-    u8 field_0x90[8][0x20];          /* 0x90 ?: tagVec first in each */
-    u8 field_0x190[0x10];            /* 0x190 */
+    CAMERA camera;                   /* 0x60: of the game */
     Mtx field_0x1a0;                 /* 0x1A0 */
     Mtx field_0x1e0;                 /* 0x1E0 */
     s8 field_0x220;                  /* 0x220 */
@@ -67,7 +64,7 @@ struct SUB_SCREEN {
     s32 field_0x244;                 /* 0x244 */
     s32 field_0x248;                 /* 0x248 */
     u32* field_0x24c;                /* 0x24C */
-    s32 field_0x250;                 /* 0x250 */
+    u32* field_0x250;                /* 0x250 */
     void* field_0x254;               /* 0x254 */
     void* field_0x258;               /* 0x258 */
     void* field_0x25c;               /* 0x25C */
@@ -82,8 +79,7 @@ struct SUB_SCREEN {
     s32 field_0x280;                 /* 0x280 */
     u32 field_0x284;                 /* 0x284 */
     u32 field_0x288;                 /* 0x288 */
-    cLight* field_0x28c;             /* 0x28C ? */
-    u8 field_0x290[0x1c];            /* 0x290 */
+    cLight* light[8];                /* 0x28C */
     s32 field_0x2ac;                 /* 0x2AC */
     s32 field_0x2b0;                 /* 0x2B0 ? */
     s32 field_0x2b4;                 /* 0x2B4 ? */
