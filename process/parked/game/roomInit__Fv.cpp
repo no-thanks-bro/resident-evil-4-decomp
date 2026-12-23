@@ -2,7 +2,9 @@
    jumps two instructions too far. The original's goes to the `lw` of pG behind the call; ours skips the two loads that the slots of the first two
    tests have already done (reorg.c, redundant_insn), so something in the original keeps reorg from seeing that.
    Tried without any change: 30 forms of the condition (nested, else, goto, switch, inline functions, ?:, ||, result variables, loops).
-   Needs the INCLUDE_ASM lines of the cManager functions at the end of game.cpp removed: this function makes them. */
+   Also without change (50 more forms): over several lines, do/while(0), goto, a variable for each test, up to eight inline functions in each
+   other, so the number of notes between the tests does not matter either.
+   When it matches: take out the 25 `template ... cManager<...>` lines in front of it, this function makes those copies by itself. */
 static void roomInit()
 {
     STA_ON(STATUS_FLAG_72);

@@ -344,6 +344,33 @@ static void stageInit()
     pG->r_no = GAME_ROOM_INIT;
 }
 
+/* FAKE: roomInit makes these copies by its calls, in this order */
+template bool cManager<cModelInfo>::roomInit();
+template bool cManager<cModelInfo>::arrayFree();
+template bool cManager<cModelInfo>::arrayAlloc(u32);
+template bool cManager<cParts>::roomInit();
+template bool cManager<cParts>::arrayFree();
+template bool cManager<cParts>::arrayAlloc(u32);
+template bool cManager<cEm>::roomInit();
+template bool cManager<cObj>::roomInit();
+template bool cManager<cObj>::arrayFree();
+template bool cManager<cObj>::arrayAlloc(u32);
+template bool cManager<cCtrl>::roomInit();
+template bool cManager<cCtrl>::arrayFree();
+template bool cManager<cCtrl>::arrayAlloc(u32);
+template bool cManager<cLight>::arrayFree();
+template bool cManager<cLight>::arrayAlloc(u32);
+template bool cManager<cDmg>::roomInit();
+template bool cManager<cDmg>::arrayFree();
+template bool cManager<cDmg>::arrayAlloc(u32);
+template bool cManager<cSat>::roomInit();
+template bool cManager<cSat>::arrayFree();
+template bool cManager<cSat>::arrayAlloc(u32);
+template bool cManager<Event>::roomInit();
+template bool cManager<Event>::arrayFree();
+template bool cManager<Event>::arrayAlloc(u32);
+template cEm* cManager<cEm>::create(u32, u32);
+
 INCLUDE_ASM(roomInit__Fv);
 
 static void gameMain()
@@ -1224,53 +1251,3 @@ void primFree()
     Mem_free((void*)pG->field_0x7e00);
     pG->field_0x7e00 = 0;
 }
-
-INCLUDE_ASM(roomInit__t8cManager1Z10cModelInfo);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z10cModelInfo);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z10cModelInfoUi);
-
-INCLUDE_ASM(roomInit__t8cManager1Z6cParts);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z6cParts);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z6cPartsUi);
-
-INCLUDE_ASM(roomInit__t8cManager1Z3cEm);
-
-INCLUDE_ASM(roomInit__t8cManager1Z4cObj);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z4cObj);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z4cObjUi);
-
-INCLUDE_ASM(roomInit__t8cManager1Z5cCtrl);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z5cCtrl);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z5cCtrlUi);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z6cLight);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(roomInit__t8cManager1Z4cDmg);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z4cDmg);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z4cDmgUi);
-
-INCLUDE_ASM(roomInit__t8cManager1Z4cSat);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z4cSat);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z4cSatUi);
-
-INCLUDE_ASM(roomInit__t8cManager1Z5Event);
-
-INCLUDE_ASM(arrayFree__t8cManager1Z5Event);
-
-INCLUDE_ASM(arrayAlloc__t8cManager1Z5EventUi);
-
-INCLUDE_ASM(create__t8cManager1Z3cEmUiUi);

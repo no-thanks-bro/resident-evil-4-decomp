@@ -1,5 +1,9 @@
 #define EVENT_CPP
 #include "event.h"
+#include "noname.h"
+#include "new.h"
+#include "text_value.h"
+#include "fade_white.h"
 #include "angle.h"
 #include "cam_ctrl.h"
 #include "ctrl.h"
@@ -16,13 +20,11 @@
 #include "foot_shadow.h"
 #include "hermite.h"
 #include "libc.h"
-#include "include_asm.h"
 #include "light.h"
 #include "main_mem.h"
 #include "mes.h"
 #include "motion.h"
 #include "pad.h"
-#include "new.h"
 #include "obj18.h"
 #include "obj1d.h"
 #include "pl_sub.h"
@@ -35,6 +37,7 @@
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "shape.h"
+#include "ss_term.h"
 #include "sscrn.h"
 #include "vu0math.h"
 
@@ -68,7 +71,6 @@ struct MTX_COPY {
     Mtx m;
 } __attribute__((aligned(16)));
 
-INCLUDE_DATA
 
 EventMgr EvtMgr;
 
@@ -1488,6 +1490,27 @@ int EventMgr::IsAliveEvt(const char* name, Event** out, AliveEvtType type)
 int EventMgr::EvtReadMram(const char* name, u8 em_no, u32* out, EvtReadBlockType block, u32 size)
 {
     return EvtReadSub(name, EvtReadLoadType_0, em_no, out, block, size);
+}
+
+/* Is the event one of these, and which?
+   GUESS: the game removed this function; known is only the list of the names. */
+int EvtNameCheck(const char* name, int* no)
+{
+    char list[37][32] = {
+        "r105s10", "r117s00", "r117s10", "r11cs00", "r11cs10", "r11fs00", "r200s00", "r201s00",
+        "r203s00", "r204s00", "r206s10", "r206s20", "r20bs00", "r212s00", "r213s00", "r214s00",
+        "r215s00", "r215s01", "r22as00", "r300s00", "r304s00", "r30as00", "r30bs00", "r30cs00",
+        "r310s00", "r316s00", "r317s05", "r325s00", "r329s00", "r330s00", "r331s00", "r331s10",
+        "r332s00", "r332s10", "r332s20", "r333s00", "r333s10",
+    };
+
+    for (int i = 0; i < 37; i++) {
+        if (strcmp(name, list[i]) == 0) {
+            *no = i;
+            return 1;
+        }
+    }
+    return 0;
 }
 
 const char* EventMgr::NameChange(const char* name)
