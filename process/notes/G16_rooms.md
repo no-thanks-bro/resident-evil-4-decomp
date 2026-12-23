@@ -292,6 +292,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `mtc1 s2, $f1; cvt` and then `mul.s $f21, $f1, $f0` where ours has `$f21` three times: the number as `float` in a variable of its own, `float fdir = dir; float speed = fdir * RAD(5.5f);` (r11c).
 - `bltz no; slti no, 4` instead of one `sltiu`: `if (no < 0) { return; } if (no < 4) { .. }` (r11c).
 - Slots of a big function: block variables whose address is taken (`cEmDoor* door;`) lie behind all arrays; an array can lie in the place of an earlier `Vec` of a closed block (r11c).
+- `RSF_CK` asked and nothing done with it, `lui %hi(pG)` and `RoomData` anew each time: an `if` that sets a local `float` nobody reads. An empty `if`, or a counter, gives one `lui` for all (r10c).
+- `lwc1 pos.x` in front of the constant in `x >= 93412.0f` where ours loads the constant first: the value in a local `float x` (r10c).
+- `mul.s` once with each of two constants, the one of the `else` loaded in front of `bc1fl`: `float rate = c ? 0.8f : 0.935f; speed *= rate;`, not `speed *= c ? ..` (r10c).
+- A `Vec` that lies in the place of a `Mtx`, while the colours of a `FadeOut` before it lie behind the `Mtx`: the block of the `Mtx` closes between the two (r10c).
+- `reserve` of `vector<FILTER*>` as the last inline function, but "vector" in front of the colours of `fade_white.h`: `new.h`, `light.h`, `filter.h`, `fade_white.h`; as the first one: `filter.h` directly behind `new.h` (r10c, r101).
 
 ## Found with the big rooms of the castle (G28)
 
