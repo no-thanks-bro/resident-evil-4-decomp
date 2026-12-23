@@ -224,7 +224,7 @@ struct EMI_DATA {
 
 /* The state of the game that all files share. */
 struct GLOBAL_WORK {
-    u8 field_0x00[4];        /* 0x00 */
+    u32 field_0x00;          /* 0x00 */
     s8 field_0x04;           /* 0x04 */
     u8 field_0x05;           /* 0x05 */
     u8 field_0x06[2];        /* 0x06 */
@@ -392,6 +392,20 @@ inline void SetDataAdr(u32& dst, u32 adr) { dst = adr; }
 inline void GlobalSwitch(int no) { switch (no) { case 0: break; } }
 
 inline bool isJapanese() { return pSys->field_0x08 == 0; }
+inline bool isEnglishUS() { return pSys->field_0x08 == 1; }
+inline bool isEnglishUK() { return pSys->field_0x08 == 2; }
+inline bool isGerman() { return pSys->field_0x08 == 3; }
+inline bool isFrench() { return pSys->field_0x08 == 4; }
+inline bool isSpanish() { return pSys->field_0x08 == 5; }
+inline bool isItalian() { return pSys->field_0x08 == 6; }
+inline bool isEnglish2() { return pSys->field_0x08 == 7; }
+inline bool isEurope()
+{
+    if (isEnglishUK() || isGerman() || isFrench() || isSpanish() || isItalian()) {
+        return true;
+    }
+    return false;
+}
 inline void SYS_ON(SYSTEM_FLAG no) { Flg_on(pG->system_flag, no); }
 inline void SYS_OFF(SYSTEM_FLAG no) { Flg_off(pG->system_flag, no); }
 inline u32 SYS_CK(SYSTEM_FLAG no) { return Flg_ck(pG->system_flag, no); }

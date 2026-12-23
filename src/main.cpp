@@ -174,7 +174,7 @@ void systemInit()
     OTW::Init();
     languageInit();
     RomFontSetting();
-    *(u32*)pG->field_0x00 = 0;
+    pG->field_0x00 = 0;
     OSInitAlarm();
     VIInit();
     systemVISetBlack(1);
@@ -330,7 +330,7 @@ int systemResetCheck()
     if ((Joy[0].on & 0x1070) == 0x1070) {
         reset_count += GetSystemVcnt();
         if (reset_count > 30) {
-            if (*(u32*)pG->field_0x00 == 1) {
+            if (pG->field_0x00 == 1) {
                 SYS_ON(SYSTEM_FLAG_05);
             } else {
                 SYS_ON(SYSTEM_FLAG_05);

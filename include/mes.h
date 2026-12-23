@@ -175,6 +175,7 @@ public:
     Message* getMes(int no) { return &mes[no]; }
     void setCharSpace(int no, s8 space) { getMes(no)->setCharSpace(space); }
     void setLineSpace(int no, s8 space) { getMes(no)->setLineSpace(space); }
+    void setCursor(int no, int line) { getMes(no)->field_0xf2 = line; }
     int getFontHeight(int no) { return mes[no].field_0x19; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
