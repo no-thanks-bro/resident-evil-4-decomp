@@ -149,3 +149,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - A loop over a local table compares with a register (`li $s2, 6; ... slt`), not `slti`, and adds `sll i, 2` to two bases: `int num = sizeof(list) / sizeof(list[0]); for (int i = 0; i < num; i++) f(list[i].id, list[i].num);` in place. In an inline function the count becomes `slti`.
 - [flow] `beql x; lbu; b end; li s, 3` for the second arm of an if-else chain and `bnez end; li s, 4` for the first, ours has `bnez` for both -> the variable is not set before the chain: `int state; if (ok) { chain } else { state = 0; }` (BulletInfo::move)
 - [flow] every case of a `switch` keeps its own `sb`, ours has one at the end -> `default:` stands last, it hides in the slots of the tests (BulletInfo::move)
+- **`if (a || b) X;`: the game loads a global again at X, ours keeps the register of before the `if`**: the test stood the other way
+  round with something in the first branch that is gone in the finished code: `if (!(a || b)) { found = p->corner; } else { X; }`
+  (`cornerMove`). A label with two jumps ends what the compiler knows; `if (a || b) X;` alone has only one.
+- **Two constants in `$v0` / `$v1` the wrong way round in front of two stores, no order helps**: one of them is a variable that is set
+  in two blocks (`one = 1; ... one = 1;`): it gets its register after the others (`SceAtCheckSystemItemSet`).

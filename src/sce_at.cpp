@@ -120,7 +120,7 @@ static int atCheck(cModel* model, u32 who);
 static void itemGetTask(SCE_AT_DATA* at);
 static void itemFullTask(SCE_AT_DATA* at);
 static void itemMove();
-void cornerMove();
+static void cornerMove();
 static void itemLinkMove();
 static void modelFreeMove();
 static void ashleyHideMove();
@@ -2348,7 +2348,104 @@ int SceAtSearchLadder(cEm* em, tagVec& pos, float& ang, s8& step)
     return 0;
 }
 
-INCLUDE_ASM(cornerMove__Fv);
+/* The camera looks around the corner where the player stands */
+static void cornerMove()
+{
+    SCE_AT_DATA_CORNER* found = NULL;
+    float min = 100000000.0f;
+    float dist;
+    float ang;
+    SCE_AT_DATA* at = sceAtSetOtStart();
+
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        if (!(at->flag & 1)) {
+            continue;
+        }
+        if (at->type != 12) {
+            continue;
+        }
+        SCE_AT_DATA_CORNER* corner = &at->corner;
+        float r;
+        if (pSceAtSys->corner == corner) {
+            r = pSceAtSys->corner->r + pSceAtSys->corner->r_add;
+            r = r * r;
+        } else {
+            r = corner->r;
+            r = r * r;
+        }
+        dist = PSVECSquareDistance(&pPL->pos, &corner->pos);
+        if (!(dist < r)) {
+            continue;
+        }
+        if (!(dist < min)) {
+            continue;
+        }
+        float y = pPL->pos.y - corner->pos.y;
+        if (y * y > 250000.0f) {
+            continue;
+        }
+        switch (corner->type) {
+        case 0:
+            ang = corner->ang - pPL->ang.y;
+            ang = LIMIT_ANGLE(ang);
+            if (pSceAtSys->corner == corner) {
+                if (ang < -80.0f * DEG_TO_RAD || ang > 80.0f * DEG_TO_RAD) {
+                    continue;
+                }
+            } else {
+                if (ang < -60.0f * DEG_TO_RAD || ang > 60.0f * DEG_TO_RAD) {
+                    continue;
+                }
+            }
+            break;
+        case 1:
+            ang = GetXZAngleLocal(&pPL->pos, &corner->pos, pPL->ang.y);
+            if (pSceAtSys->corner == corner) {
+                if (ang < -135.0f * DEG_TO_RAD || ang > 10.0f * DEG_TO_RAD) {
+                    continue;
+                }
+            } else {
+                if (ang < -90.0f * DEG_TO_RAD || ang > -10.0f * DEG_TO_RAD) {
+                    continue;
+                }
+            }
+            break;
+        }
+        min = dist;
+        found = corner;
+    }
+    if (found) {
+        pSceAtSys->corner = found;
+        CamCtrl.qfps.LRinfo(found);
+        return;
+    }
+    switch (PlCornerCheck()) {
+    case 2:
+        pSceAtSys->corner = &pl_corner;
+        pl_corner.pos = pPL->pos;
+        pl_corner.ang = pPL->ang.y;
+        CamCtrl.qfps.LRinfo(&pl_corner);
+        break;
+    case 0:
+    case 1:
+        if (pSceAtSys->corner) {
+            dist = PSVECSquareDistance(&pPL->pos, &pSceAtSys->corner->pos);
+            if (dist > 250000.0f) {
+                pSceAtSys->corner = NULL;
+            } else {
+                ang = pSceAtSys->corner->ang - pPL->ang.y;
+                ang = LIMIT_ANGLE(ang);
+                if (!(ang < -70.0f * DEG_TO_RAD || ang > 70.0f * DEG_TO_RAD)) {
+                    found = pSceAtSys->corner; /* FAKE: nothing reads it; something stood in this branch */
+                } else {
+                    pSceAtSys->corner = NULL;
+                }
+            }
+        }
+        CamCtrl.qfps.LRinfo(pSceAtSys->corner);
+        break;
+    }
+}
 
 /* The items that hang, fall, or are gone after a time */
 static void itemMove()
@@ -3207,7 +3304,133 @@ int SceAtItemHitCheck(SCE_AT_ITEM* at, tagVec* item_pos)
     return !EatMgr.hitCheck(to, from, NULL, NULL, 0, 0);
 }
 
-INCLUDE_ASM(SceAtCheckSystemItemSet__FUiRUiT1RC6tagVecT3);
+int SceAtCheckSystemItemSet(u32 id, u32& item_id, u32& num, const tagVec& pos, const tagVec& ang)
+{
+    switch (id) {
+    case 0x1000: {
+        EM_LIST list;
+        int one;
+
+        /* FAKE: one variable for the number 1, set twice, gives the registers of the game */
+        one = 1;
+        list.id = 0x24;
+        list.type = 0;
+        list.field_0x03 = 0;
+        list.field_0x04 = one;
+        list.pos_x = (s16)(pos.x / 10.0f);
+        list.pos_y = (s16)(pos.y / 10.0f);
+        list.pos_z = (s16)(pos.z / 10.0f);
+        if (ang.z > 0.0f) {
+            list.ang_x = (s16)(ang.x * RAD_TO_DEG) * 0x8000 / 360;
+            list.ang_y = (s16)(ang.y * RAD_TO_DEG) * 0x8000 / 360;
+            list.ang_z = 0;
+        } else {
+            list.ang_x = 0;
+            list.ang_y = 0;
+            list.ang_z = 0;
+        }
+        one = 1;
+        list.field_0x1a = one;
+        list.hp = 1000;
+        list.field_0x0b = 0;
+        EmSetEvent(&list);
+        break;
+    }
+    case 0x1001:
+        if (RandomItemCk(0x10, item_id, num, 0) == 1) {
+            return 1;
+        }
+        item_id = 0xFFFF;
+        num = 0;
+        return 0;
+    case 0x1002:
+        if (RandomItemCk(0x10, item_id, num, 1) == 1) {
+            return 1;
+        }
+        item_id = 0xFFFF;
+        num = 0;
+        return 0;
+    case 0x1003:
+        switch (pG->field_0x7eea) {
+        case 0:
+        case 1:
+        default:
+            item_id = 0x18;
+            num = 15;
+            break;
+        case 2:
+            item_id = 0x20;
+            num = 100;
+            break;
+        case 4:
+            item_id = 0x72;
+            num = 20;
+            break;
+        case 3:
+        case 5:
+            item_id = 1;
+            num = 1;
+            break;
+        }
+        return 1;
+    case 0x1004:
+        switch (pG->field_0x7eea) {
+        case 0:
+        case 1:
+        default:
+            item_id = 0x18;
+            num = 10;
+            break;
+        case 2:
+            item_id = 7;
+            num = 10;
+            break;
+        case 4:
+            item_id = 0x72;
+            num = 10;
+            break;
+        case 3:
+            item_id = 0x20;
+            num = 50;
+            break;
+        case 5:
+            item_id = 0;
+            num = 5;
+            break;
+        }
+        return 1;
+    case 0x1005:
+        switch (pG->field_0x7eea) {
+        case 4:
+            item_id = 0xE;
+            num = 1;
+            break;
+        case 3:
+            item_id = 0x20;
+            num = 25;
+            break;
+        case 0:
+        case 1:
+        case 2:
+        case 5:
+        default:
+            item_id = 4;
+            num = 20;
+            break;
+        }
+        return 1;
+    default:
+        if (id < 0x1000) {
+            item_id = id;
+            num = 0;
+            return 1;
+        }
+        break;
+    }
+    item_id = 0xFFFF;
+    num = 0;
+    return 0;
+}
 
 INCLUDE_ASM(itemCreate__FP11SCE_AT_DATA);
 
