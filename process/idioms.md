@@ -302,3 +302,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   values only when each variable is set once. A pointer set twice in a row in an inline function (`Message* m = NULL; m = c->mes;`) stays apart (itemTask of r502, FAKE).
 - [regs] The last saved register goes to the wrong one of two constants with equal uses: their priorities are rounded equal. One instruction more in the
   loop turns it, e.g. an argument taken into a variable first: `u32 room_no = pG->room_no; RSF_OFF(room_no, ...)` (itemTask of r502).
+- [regs]/[code] `li v0,10; sw v0,0(sp)` near the top and `lw a0,0(sp)` at a comparison far below: a variable without a register, but ours makes its constant anew at the use -> the constant has lost its
+  note: `combine` made it from a conditional move with two equal arms, `if (x) { margin = 10; } else { margin = 10; }` (the test vanishes). Its place among other constants in front of a call is its place in
+  the source: `i = 0;` in front of it, not in the `for`. Leave the variable without any value first: if all else falls into place, this is it (PadRead, FAKE).
