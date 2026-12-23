@@ -113,7 +113,8 @@ relatives; the next agent goes on where the last one stopped.
 | D18 | lane 6 | screens: `mes` `id_sys` `mc` `card` |
 | D19 | done (for the tail, registers: `combine` 98.6% `load` 97.3% of `item`, `pieceNum` 81.3% `PutInCase` 97.6% of `pzl`) | items: `item` `pzl` |
 | D21 | done (for the tail: `buyupPrice` of `merchant` 61%, `MercSysMoveStart` of `mercenaries` 94.4%, both: what is moved out of a loop) | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
-| D20 | lane 9 | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
+| D20 | lane 9, 2nd session (`sce_com` `EtcModel` complete; `event` 106 of 137, the long ones are open; parked `construct` 84.9% `SetEvt(u32)` 72.9%) | scenario: `event` |
+| D22 | open | sound: `ps2snd` (108 functions, 26 KB) |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
 

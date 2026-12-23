@@ -64,7 +64,8 @@ same text, look for an existing decompilation of this game.
   without a timeout of your own. **Land after every matched function of size, or every small
   group**, at the latest every 30 minutes: what is not landed does not count and helps no one.
 - One landing at a time in a lane: wait for its RESULT line before you start the next.
-- Edit nothing in the lane while the first check of a landing runs (a few seconds): it would be refused.
+- Edit nothing in the lane from the start of a landing until its RESULT line: it checks the lane's files as they are, twice, and an
+  edit in between makes it fail (also as a "conflict" without a file name).
 - `RESULT: NOT LANDED - ...`: read the reason, fix it, run it again. Never work around it.
 - Landing also brings the other lanes' finished work into yours.
 - Something others can use at once (a cause that solved a miss, a type, a macro): one line in
