@@ -128,14 +128,32 @@ GIT_INDEX_FILE="$idx" ANON_FIXING_TZ=1 TZ=UTC GIT_COMMITTER_DATE="$at +0000" \
     git commit -q --amend --no-edit --no-verify --allow-empty --date="$at +0000"
 rm -f "$idx"
 EOF
+    cat > "$h/post-rewrite" <<'EOF'
+#!/bin/sh
+# local hook: a rebase gives its commits the local time zone; make them anew with the same files and the times in UTC.
+[ "$1" = rebase ] && [ -z "$ANON_FIXING_TZ" ] || exit 0
+branch="$(git symbolic-ref -q HEAD)" || exit 0
+base="$(git merge-base main HEAD)" || exit 0
+git log --format='%ad %cd' --date=format:'%z' "$base..HEAD" | grep -qvx '+0000 +0000' || exit 0
+[ -z "$(git rev-list --merges "$base..HEAD")" ] || exit 0
+old="$(git rev-parse HEAD)"; new="$base"
+for c in $(git rev-list --reverse "$base..HEAD"); do
+    new="$(git log -1 --format=%B "$c" | GIT_AUTHOR_NAME="$(git log -1 --format=%an "$c")" \
+        GIT_AUTHOR_EMAIL="$(git log -1 --format=%ae "$c")" GIT_AUTHOR_DATE="$(git log -1 --format=%at "$c") +0000" \
+        GIT_COMMITTER_DATE="$(git log -1 --format=%ct "$c") +0000" git commit-tree "$c^{tree}" -p "$new" -F -)" || exit 0
+done
+[ "$(git rev-parse "$old^{tree}")" = "$(git rev-parse "$new^{tree}")" ] &&
+    git update-ref -m "rebase: times in UTC" "$branch" "$new" "$old"
+exit 0
+EOF
     cat > "$h/pre-push" <<'EOF'
 #!/bin/sh
 # local hook: the full check must pass before anything is pushed
 [ -f tools/check_personal.sh ] || { echo "tools/check_personal.sh is missing - refusing to push unchecked"; exit 1; }
 exec bash tools/check_personal.sh
 EOF
-    chmod +x "$h/pre-commit" "$h/commit-msg" "$h/post-commit" "$h/pre-push" 2>/dev/null
-    echo "hooks installed: pre-commit, commit-msg, post-commit, pre-push"; exit 0 ;;
+    chmod +x "$h/pre-commit" "$h/commit-msg" "$h/post-commit" "$h/post-rewrite" "$h/pre-push" 2>/dev/null
+    echo "hooks installed: pre-commit, commit-msg, post-commit, post-rewrite, pre-push"; exit 0 ;;
 "") ;;
 *)  echo "usage: tools/check_personal.sh [--staged | --message FILE | --install-hooks]"; exit 1 ;;
 esac

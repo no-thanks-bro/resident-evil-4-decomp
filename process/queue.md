@@ -89,9 +89,9 @@ relatives; the next agent goes on where the last one stopped.
 | D8 | lane 10, after D7 | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
 | D10 | open | player: `pl_wep` `pl_sub` `pl_class` `player` |
-| D11 | open | `pl_npc` |
+| D11 | lane 6 | `pl_npc` |
 | D12 | lane 11, 2nd session | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
-| D13 | lane 6, 2nd session | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
+| D13 | lane 6, 3rd session, then D11 | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | lane 2 | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | lane 15 | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
