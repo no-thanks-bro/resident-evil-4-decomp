@@ -785,7 +785,138 @@ hit:
     return 1;
 }
 
-INCLUDE_ASM(yarareBombCk__FP3cEmP6tagVecT1ffUs);
+/* The part of the body that a sphere of the size r hits; it comes from the point from. h: how far up and down it goes */
+YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, u16 wep)
+{
+    Vec top;
+    Vec base;
+    Vec center;
+    Vec dir;
+    Vec v;
+    cCoord* parts;
+    YARARE_INFO* ret;
+
+    float dist = SQ_DIST(pos, from);
+    if (dist > 100.0f) {
+        PSVECSubtract((Vec*)pos, (Vec*)from, &dir);
+        NORMALIZE(dir);
+    } else {
+        dist = 0.0f;
+    }
+    YARARE_INFO* yarare = &em->yarare;
+    float min = 1e16f;
+    float max = -PI;
+    ret = NULL;
+    for (; yarare; yarare = yarare->next) {
+        if (!(yarare->field_0x2c & 1) || (yarare->field_0x2c & 0x10 && HandgunCk(wep))) {
+            continue;
+        }
+        base = yarare->field_0x00;
+        top = yarare->field_0x00;
+        if (yarare->field_0x2c & 6) {
+            if (yarare->field_0x2c & 2) {
+                top.x += yarare->field_0x24;
+            } else {
+                top.z += yarare->field_0x24;
+            }
+        } else {
+            top.y += yarare->field_0x24;
+        }
+        if (yarare->field_0x2e) {
+            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        } else {
+            parts = em;
+        }
+        PSMTXMultVec(parts->field_0x10, &top, &top);
+        PSMTXMultVec(parts->field_0x10, &base, &base);
+        PSVECAdd(&top, &base, &center);
+        PSVECScale(&center, &center, 0.5f);
+        if (yarare->field_0x2c & 8) {
+            Vec box[8] = {
+                { -500.0f, -450.0f, 0.0f },
+                { 500.0f, -450.0f, 0.0f },
+                { -3000.0f, -800.0f, 15000.0f },
+                { 3000.0f, -800.0f, 15000.0f },
+                { -500.0f, 450.0f, 0.0f },
+                { 500.0f, 450.0f, 0.0f },
+                { -3000.0f, 800.0f, 15000.0f },
+                { 3000.0f, 800.0f, 15000.0f },
+            };
+            box[0].x = -yarare->field_0x20;
+            box[0].y = 0.0f;
+            box[0].z = -yarare->field_0x28;
+            box[1].x = yarare->field_0x20;
+            box[1].y = 0.0f;
+            box[1].z = -yarare->field_0x28;
+            box[2].x = -yarare->field_0x20;
+            box[2].y = 0.0f;
+            box[2].z = yarare->field_0x28;
+            box[3].x = yarare->field_0x20;
+            box[3].y = 0.0f;
+            box[3].z = yarare->field_0x28;
+            box[4].x = -yarare->field_0x20;
+            box[4].y = yarare->field_0x24;
+            box[4].z = -yarare->field_0x28;
+            box[5].x = yarare->field_0x20;
+            box[5].y = yarare->field_0x24;
+            box[5].z = -yarare->field_0x28;
+            box[6].x = -yarare->field_0x20;
+            box[6].y = yarare->field_0x24;
+            box[6].z = yarare->field_0x28;
+            box[7].x = yarare->field_0x20;
+            box[7].y = yarare->field_0x24;
+            box[7].z = yarare->field_0x28;
+            PSMTXMultVec(parts->field_0x10, &box[0], &box[0]);
+            PSMTXMultVec(parts->field_0x10, &box[1], &box[1]);
+            PSMTXMultVec(parts->field_0x10, &box[2], &box[2]);
+            PSMTXMultVec(parts->field_0x10, &box[3], &box[3]);
+            PSMTXMultVec(parts->field_0x10, &box[4], &box[4]);
+            PSMTXMultVec(parts->field_0x10, &box[5], &box[5]);
+            PSMTXMultVec(parts->field_0x10, &box[6], &box[6]);
+            PSMTXMultVec(parts->field_0x10, &box[7], &box[7]);
+            if (!At_box_sphere_ck(box, pos, r)) {
+                continue;
+            }
+        } else {
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = yarare->field_0x20;
+            PSMTXMultVecSR(parts->field_0x10, &v, &v);
+            if (!AtSphereCapsuleCk(pos, r, &top, &base, PSVECMag(&v))) {
+                continue;
+            }
+        }
+        PSVECSubtract(&center, (Vec*)pos, &v);
+        if (r != h && ABSF(v.y) > h + yarare->field_0x20) {
+            continue;
+        }
+        yarare->field_0x30 = v.x * v.x + v.y * v.y + v.z * v.z;
+        if (dist > 0.0f) {
+            NORMALIZE(v);
+            float dot = PSVECDotProduct(&dir, &v);
+            if (dot < max) {
+                if (dot < 0.6f) {
+                    continue;
+                }
+                if (yarare->field_0x30 >= min) {
+                    continue;
+                }
+            }
+            min = yarare->field_0x30;
+            max = dot;
+            ret = yarare;
+        } else {
+            float d = SQ_DIST(pos, &center);
+            yarare->field_0x30 = d;
+            if (d >= min) {
+                continue;
+            }
+            ret = yarare;
+            min = d;
+        }
+    }
+    return ret;
+}
 
 /* The enemies in the box before the weapon, not more than max. If there are more, those within 5 m stay, and of them the
    nearest. */
@@ -865,7 +996,221 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
 
 INCLUDE_ASM(GetWepTargetList2__FP6tagVecT0P12tagTARGET_WKUiT0T0RUiUsUi);
 
-INCLUDE_ASM(GetWepTargetListBomb__FP6tagVecfP12tagTARGET_WKUiUsUi);
+/* The enemies that an explosion of the size r hits, the nearest first */
+int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 wep, u32 flag)
+{
+    Vec center;
+    Vec base;
+    Vec top;
+    int num;
+    cEm* em;
+    int i;
+    int j;
+
+    switch (wep) {
+    case 0x0D:
+    case 0x12:
+    case 0x13:
+        PlBombHitCk(pos, r);
+        break;
+    }
+    num = 0;
+    for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
+        em = EmMgr.at(i);
+        if (!(em->be_flag & 1)) {
+            continue;
+        }
+        if (!(em->be_flag & 0x20)) {
+            continue;
+        }
+        if (em->id < 0x10 && em->id != 3 && em->id != 4) {
+            continue;
+        }
+        if (em->hp <= 0) {
+            continue;
+        }
+        if (em->dmg_info.isDamage()) {
+            continue;
+        }
+        if (wep == 0x0E && em->id == 0x5F) {
+            continue;
+        }
+        if (flag & 1 && (em->id == 3 || em->id == 4)) {
+            continue;
+        }
+        if ((wep == 0x14 || wep == 0x17) && em->id == 3) {
+            continue;
+        }
+        if (wep == 0x2E) {
+            switch (em->id) {
+            case 0x5D:
+                if (em->field_0x11d != 3) {
+                    continue;
+                }
+            case 0x10:
+            case 0x11:
+            case 0x12:
+            case 0x13:
+            case 0x14:
+            case 0x15:
+            case 0x16:
+            case 0x17:
+            case 0x19:
+            case 0x1A:
+            case 0x1B:
+            case 0x1C:
+            case 0x1D:
+            case 0x1E:
+            case 0x1F:
+            case 0x20:
+            case 0x22:
+            case 0x25:
+            case 0x2B:
+            case 0x2C:
+            case 0x2D:
+            case 0x31:
+            case 0x32:
+            case 0x35:
+            case 0x36:
+            case 0x38:
+            case 0x39:
+            case 0x3C:
+            case 0x40:
+            case 0x41:
+            case 0x42:
+            case 0x43:
+            case 0x44:
+            case 0x45:
+            case 0x46:
+            case 0x47:
+            case 0x48:
+            case 0x49:
+            case 0x4A:
+            case 0x4C:
+            case 0x4D:
+            case 0x4F:
+                if (IsGanado(em->id) == true && em->field_0x11d == 6) {
+                    continue;
+                }
+                break;
+            default:
+                continue;
+            }
+        }
+        float size;
+        switch (em->id) {
+        case 0x50:
+        case 0x51:
+        case 0x52:
+        case 0x53:
+        case 0x54:
+        case 0x55:
+        case 0x56:
+        case 0x57:
+            size = r;
+            break;
+        default:
+            size = r;
+            break;
+        case 3:
+            size = r;
+            if (size > 3000.0f) {
+                size = 3000.0f;
+            }
+            break;
+        case 4:
+            size = r;
+            if (size > 1500.0f) {
+                size = 1500.0f;
+            }
+            break;
+        }
+        float h = size;
+        switch (wep) {
+        case 0x0D:
+        case 0x12:
+        case 0x13:
+        case 0x2D:
+            if (h > 2000.0f) {
+                h = 2000.0f;
+            }
+            break;
+        }
+        YARARE_INFO* yarare = yarareBombCk(em, pos, pos, size, h, wep);
+        if (yarare == NULL) {
+            continue;
+        }
+        yarare->field_0x2c &= ~0x4000;
+        u32 axis;
+        cCoord* parts;
+        if (yarare->field_0x2c & 6) {
+            axis = (yarare->field_0x2c & 2) ? 0 : 2;
+        } else {
+            axis = 1;
+        }
+        if (yarare->field_0x2e) {
+            parts = em->getPartsPtr(yarare->field_0x2e - 1);
+        } else {
+            parts = em;
+        }
+        base = yarare->field_0x00;
+        top = yarare->field_0x00;
+        switch (axis) {
+        case 0:
+            top.x += yarare->field_0x24;
+            break;
+        default:
+        case 1:
+            top.y += yarare->field_0x24;
+            break;
+        case 2:
+            top.z += yarare->field_0x24;
+            break;
+        }
+        PSMTXMultVec(parts->field_0x10, &top, &top);
+        PSMTXMultVec(parts->field_0x10, &base, &base);
+        PSVECAdd(&top, &base, &center);
+        PSVECScale(&center, &center, 0.5f);
+        if (!(yarare->field_0x2c & 0x80)) {
+            u32 attr = wep != 0x10 ? 0x400000 : 0;
+            if (SQ_DIST(pos, &center) > (size * 0.3f) * (size * 0.3f) || em->id == 3 || em->id == 4 || em->id == 0x39) {
+                if (EatMgr.hitCheck(*pos, center, NULL, NULL, 0, attr)) {
+                    continue;
+                }
+            }
+        }
+        if (num < (int)max) {
+            list[num].yarare = yarare;
+            list[num].em = em;
+            num++;
+            continue;
+        }
+        int far = 0;
+        float dist2 = yarare->field_0x30;
+        for (j = 1; j < (int)max; j++) {
+            if (list[j].yarare->field_0x30 >= list[far].yarare->field_0x30) {
+                far = j;
+            }
+        }
+        if (dist2 < list[far].yarare->field_0x30) {
+            list[far].yarare = yarare;
+            list[far].em = em;
+        }
+    }
+    for (i = 0; i < num - 1; i++) {
+        for (j = i + 1; j < num; j++) {
+            if (list[i].yarare->field_0x30 > list[j].yarare->field_0x30) {
+                YARARE_INFO* yarare = list[i].yarare;
+                list[i].yarare = list[j].yarare;
+                em = list[i].em;
+                list[i].em = list[j].em;
+                list[j].yarare = yarare;
+                list[j].em = em;
+            }
+        }
+    }
+    return num;
+}
 
 /* An explosion hits the player: near it he is thrown, farther away he only falls. */
 int PlBombHitCk(tagVec* pos, float r)
