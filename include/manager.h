@@ -133,7 +133,7 @@ template <class T> bool cManager<T>::arrayAlloc(u32 count)
     array = (T*)memAlloc(size * count);
     num = count;
     if (count) {
-        memClear(array, size * count);
+        memClear(array, size * num);
     }
     return true;
 }

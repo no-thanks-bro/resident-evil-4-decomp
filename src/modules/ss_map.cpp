@@ -10,6 +10,7 @@
 #include "include_asm.h"
 #include "item.h"
 #include "libc.h"
+#include "light.h"
 #include "main.h"
 #include "map_obj.h"
 #include "math.h"
@@ -1161,7 +1162,140 @@ int mapPos2screenPos(Vec* pos, Vec* scrn)
     return 1;
 }
 
-INCLUDE_ASM(mapPositionCheck__FP10cSatHeaderT0PA3_fN22fUiUi);
+/* A corner of a triangle */
+#define SAT_CORNER(vtx, poly, no) \
+    ((Vec){ (vtx)[(poly)->vertex[no]].x, (vtx)[(poly)->vertex[no]].y, (vtx)[(poly)->vertex[no]].z, 1.0f })
+
+/* The floor models of a room and of its picture on the map have the same triangles. The place in the picture
+   is found by the triangle that the player stands on. */
+void mapPositionCheck(cSatHeader* room_file, cSatHeader* map_file, Mtx mat, Mtx map_mat, Mtx out, float ang, u32 floor, u32 wide)
+{
+    cSat room_sat;
+    cSat map_sat;
+    Vec pos;
+    tagVec hit;
+    Vec dir = { 0.0f, 0.0f, 1000.0f };
+    Vec zero = { 0.0f, 0.0f, 0.0f };
+    Vec map_pos;
+    Vec map_dir;
+    int no = -1;
+    SAT_POLY* poly;
+    SAT_VEC* vtx;
+    float s0;
+    float t0;
+    float s1;
+    float t1;
+
+    pos.x = mat[3][0];
+    pos.y = mat[3][1];
+    pos.z = mat[3][2];
+    PSMTXMultVecSR(mat, &dir, &dir);
+    map_sat.init(map_file->getSat(0), zero, zero);
+    room_sat.init(room_file->getSat(0), zero, zero);
+
+    {
+        Vec from = pos;
+        Vec to = pos;
+        float height = 1e+08f;
+
+        if (wide == 1) {
+            from.y += 1000.0f;
+            to.y -= 1000.0f;
+        } else if (floor) {
+            if (!STA_CK(STATUS_FLAG_51)) {
+                from.y += check_line_up;
+                to.y += check_line_down;
+            } else {
+                from.y += check_line_up;
+                to.y -= 1000000.0f;
+            }
+        } else {
+            if (!STA_CK(STATUS_FLAG_51)) {
+                from.y += 100000.0f;
+                to.y -= 100000.0f;
+            } else {
+                from.y += 100000.0f;
+                to.y -= 1000000.0f;
+            }
+        }
+        poly = room_sat.poly;
+        for (int i = 0; i < room_sat.floor_num + room_sat.slope_num; i++, poly++) {
+            Vec p;
+
+            if (At_poly_line_ck(&room_sat, &p, poly->vertex, &from, &to, 0, 0)) {
+                if (p.y <= height) {
+                    no = i;
+                    hit = p;
+                    height = hit.y;
+                }
+            }
+        }
+    }
+
+    {
+        Vec edge0;
+        Vec edge1;
+        Vec p;
+        Vec p1;
+
+        poly = room_sat.poly;
+        vtx = room_sat.vertex;
+        poly += no;
+
+        Vec v0 = SAT_CORNER(vtx, poly, 0);
+        Vec v1 = SAT_CORNER(vtx, poly, 1);
+        Vec v2 = SAT_CORNER(vtx, poly, 2);
+        float s;
+        float t;
+
+        PSVECSubtract(&v1, &v0, &edge0);
+        PSVECSubtract(&v2, &v0, &edge1);
+        p1 = hit;
+        PSVECSubtract(&p1, &v0, &p);
+        VecLinearDecomposition(p, edge0, edge1, &s, &t);
+        s0 = s;
+        t0 = t;
+        PSVECAdd(&hit, &dir, &p1);
+        PSVECSubtract(&p1, &v0, &p);
+        VecLinearDecomposition(p, edge0, edge1, &s, &t);
+        s1 = s;
+        t1 = t;
+    }
+
+    {
+        Vec edge0;
+        Vec edge1;
+
+        poly = room_sat.poly;
+        poly += no;
+        vtx = map_sat.vertex;
+
+        Vec v0 = SAT_CORNER(vtx, poly, 0);
+        Vec v1 = SAT_CORNER(vtx, poly, 1);
+        Vec v2 = SAT_CORNER(vtx, poly, 2);
+
+        PSVECSubtract(&v1, &v0, &edge0);
+        PSVECSubtract(&v2, &v0, &edge1);
+        VecLinearCombination(edge0, s0, edge1, t0, map_pos);
+        PSVECAdd(&map_pos, &v0, &map_pos);
+        VecLinearCombination(edge0, s1, edge1, t1, map_dir);
+        PSVECAdd(&map_dir, &v0, &map_dir);
+    }
+
+    {
+        Mtx rot;
+        Vec rot_ang;
+
+        rot_ang.x = 0.0f;
+        rot_ang.y = ang * PI / 180.0f;
+        rot_ang.z = 0.0f;
+        PSMTXIdentity(rot);
+        RotMatrix(rot, rot_ang);
+        PSMTXConcat(rot, mat, out);
+        TransMatrix(out, map_pos);
+        PSMTXConcat(map_mat, out, out);
+    }
+}
 
 MAP_DISP_FLAG* searchMapDispFlag(u16 room, MAP_DISP_FLAG* tbl, int num)
 {
@@ -1173,7 +1307,9 @@ MAP_DISP_FLAG* searchMapDispFlag(u16 room, MAP_DISP_FLAG* tbl, int num)
     return NULL;
 }
 
-INCLUDE_ASM(func_00010998);
+/* How a room is shown now */
+int getRoomState(u16 room);
+INCLUDE_ASM(getRoomState__FUs);
 
 /* The file of a room begins with the number of its offsets, two of them are the hit models. */
 static int getMapModelNum(MAP_DATA* map)
@@ -1820,197 +1956,1421 @@ int mapDataInit_St5H(SUB_SCREEN* wk)
 }
 
 
-INCLUDE_ASM(func_00012DE0);
+/* The rooms of the area, and which of them the player is in */
+static void mapDataInit(SUB_SCREEN* wk)
+{
+    for (int i = 0; i < 48; i++) {
+        memset(&g_map_data[i], 0, sizeof(MAP_DATA));
+    }
+    switch (wk->map->area) {
+    case AREA_NONE:
+    case AREA_1:
+        g_data_num = mapDataInit_St1(wk);
+        break;
+    case AREA_2A:
+        g_data_num = mapDataInit_St2A(wk);
+        break;
+    case AREA_2B:
+        g_data_num = mapDataInit_St2B(wk);
+        break;
+    case AREA_2C:
+        g_data_num = mapDataInit_St2C(wk);
+        break;
+    case AREA_3A:
+        g_data_num = mapDataInit_St3A(wk);
+        break;
+    case AREA_3B:
+        g_data_num = mapDataInit_St3B(wk);
+        break;
+    case AREA_3C:
+        g_data_num = mapDataInit_St3C(wk);
+        break;
+    case AREA_3D:
+        g_data_num = mapDataInit_St3D(wk);
+        break;
+    case AREA_3E:
+        g_data_num = mapDataInit_St3E(wk);
+        break;
+    case AREA_3F:
+        g_data_num = mapDataInit_St3F(wk);
+        break;
+    case AREA_4A:
+        g_data_num = mapDataInit_St4A(wk);
+        break;
+    case AREA_4B:
+        g_data_num = mapDataInit_St4B(wk);
+        break;
+    case AREA_4C:
+        g_data_num = mapDataInit_St4C(wk);
+        break;
+    case AREA_4D:
+        g_data_num = mapDataInit_St4D(wk);
+        break;
+    case AREA_4E:
+        g_data_num = mapDataInit_St4E(wk);
+        break;
+    case AREA_4F:
+        g_data_num = mapDataInit_St4F(wk);
+        break;
+    case AREA_4G:
+        g_data_num = mapDataInit_St4G(wk);
+        break;
+    case AREA_5A:
+        g_data_num = mapDataInit_St5A(wk);
+        break;
+    case AREA_5B:
+        g_data_num = mapDataInit_St5B(wk);
+        break;
+    case AREA_5C:
+        g_data_num = mapDataInit_St5C(wk);
+        break;
+    case AREA_5D:
+        g_data_num = mapDataInit_St5D(wk);
+        break;
+    case AREA_5E:
+        g_data_num = mapDataInit_St5E(wk);
+        break;
+    case AREA_5F:
+        g_data_num = mapDataInit_St5F(wk);
+        break;
+    case AREA_5G:
+        g_data_num = mapDataInit_St5G(wk);
+        break;
+    case AREA_5H:
+        g_data_num = mapDataInit_St5H(wk);
+        break;
+    }
+    wk->field_0x321 = 0;
+    wk->map->room_idx = -1;
+    for (int i = 0; i < g_data_num; i++) {
+        MAP_DATA* map = &g_map_data[i];
+
+        wk->field_0x321 += getMapModelNum(map);
+        if (wk->field_0x222 == map->room) {
+            wk->map->room_idx = i;
+        }
+    }
+}
+
+/* The models of the screen come from managers of their own. */
+static void mapManagerInit(SUB_SCREEN* wk)
+{
+    wk->field_0x38 |= 1;
+    sscrnModInfoMgr.roomInit();
+    sscrnModInfoMgr.arrayAlloc(0x80);
+    sscrnPartsMgr.roomInit();
+    sscrnPartsMgr.arrayAlloc(0x100);
+    cModel::mm = &sscrnModInfoMgr;
+    cModel::pm = &sscrnPartsMgr;
+    MapMgr.roomInit();
+    MapMgr.arrayAlloc(0x80);
+}
+
+/* The light that falls on a model of the map */
+inline void SetMapLight(cModel* model)
+{
+    model->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 4);
+    model->field_0x15c_b[1] = 2;
+    model->field_0x157 = 3;
+}
+
+/* The nearest whole number */
+inline int RoundFloat(float x)
+{
+    if (x > 0.0f) {
+        return (int)(x + 0.5f);
+    }
+    return (int)(x - 0.5f);
+}
+
+/* Makes the models of the rooms and gives them their colors. */
+void mapModelInit(SUB_SCREEN* wk);
+INCLUDE_ASM(mapModelInit__FP10SUB_SCREEN);
+
+/* The part of the ground that the camera sees */
+static void setGridRange()
+{
+    grid_z_max = Vu0Tanf(RAD(pG->camera.fovy * 0.5f)) * pG->camera.pos.y * grid_rate;
+    grid_x_max = grid_z_max * (4.0f / 3.0f);
+    grid_x_min = -grid_x_max;
+    grid_z_min = -grid_z_max;
+    grid_x_max += pG->camera.pos.x;
+    grid_x_min += pG->camera.pos.x;
+    grid_z_max += pG->camera.pos.z;
+    grid_z_min += pG->camera.pos.z;
+}
+
+/* Cuts a line of the grid that goes along z; false = nothing of it is seen. */
+static int clipGridZ(Vec* p0, Vec* p1)
+{
+    if (p1->x > grid_x_max || p1->x < grid_x_min) {
+        return 0;
+    }
+    if (p1->z < p0->z) {
+        Vec tmp = *p1;
+
+        *p1 = *p0;
+        *p0 = tmp;
+    }
+    if (p1->z > grid_z_max) {
+        if (p0->z > grid_z_max) {
+            return 0;
+        }
+        if (p0->z > grid_z_min) {
+            p1->z = grid_z_max;
+        } else {
+            p1->z = grid_z_max;
+            p0->z = grid_z_min;
+        }
+    } else if (p1->z > grid_z_min) {
+        if (!(p0->z > grid_z_min)) {
+            p0->z = grid_z_min;
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
+/* The same for a line along x */
+static int clipGridX(Vec* p0, Vec* p1)
+{
+    if (p1->z > grid_z_max || p1->z < grid_z_min) {
+        return 0;
+    }
+    if (p1->x < p0->x) {
+        Vec tmp = *p1;
+
+        *p1 = *p0;
+        *p0 = tmp;
+    }
+    if (p1->x > grid_x_max) {
+        if (p0->x > grid_x_max) {
+            return 0;
+        }
+        if (p0->x > grid_x_min) {
+            p1->x = grid_x_max;
+        } else {
+            p1->x = grid_x_max;
+            p0->x = grid_x_min;
+        }
+    } else if (p1->x > grid_x_min) {
+        if (!(p0->x > grid_x_min)) {
+            p0->x = grid_x_min;
+        }
+    } else {
+        return 0;
+    }
+    return 1;
+}
+
+static void getAreaRange(int area, float* x_min, float* z_min, float* x_max, float* z_max);
+
+/* The grid under the map */
+static void drawGrid(SUB_SCREEN* wk)
+{
+    Vec p0;
+    Vec p1;
+    float x_min;
+    float z_min;
+    float x_max;
+    float z_max;
+    int x_num;
+    int z_num;
+    int i;
+
+    setGridRange();
+    getAreaRange(wk->map->area, &x_min, &z_min, &x_max, &z_max);
+    x_num = (int)((x_max - x_min) / 2000.0f + 0.5f);
+    z_num = (int)((z_max - z_min) / 2000.0f + 0.5f);
+
+    p0.x = x_min;
+    p0.y = grid_height;
+    p0.z = z_min;
+    p1.x = x_min;
+    p1.y = grid_height;
+    p1.z = z_max;
+    for (i = 0; i <= x_num; i++) {
+        Vec line0 = p0;
+        Vec line1 = p1;
+
+        if (clipGridZ(&line0, &line1)) {
+            ss_Draw_line3d(line0, line1, grid_color, grid_width, 2, 0, 4, 0);
+        }
+        p0.x += 2000.0f;
+        p1.x += 2000.0f;
+    }
+
+    p0.x = x_min;
+    p0.y = -10.0f;
+    p0.z = z_min;
+    p1.x = x_max;
+    p1.y = -10.0f;
+    p1.z = z_min;
+    for (i = 0; i <= z_num; i++) {
+        Vec line0 = p0;
+        Vec line1 = p1;
+
+        if (clipGridX(&line0, &line1)) {
+            ss_Draw_line3d(line0, line1, grid_color, grid_width, 2, 0, 4, 0);
+        }
+        p0.z += 2000.0f;
+        p1.z += 2000.0f;
+    }
+}
+
+static void mapModelMove(SUB_SCREEN* wk)
+{
+    MapMgr.move();
+    MapMgr.forEach((void (*)(cMap*))LightSetModel2);
+}
+
+/* The models of the doors come behind those of the rooms. */
+static void doorModelInit(SUB_SCREEN* wk)
+{
+    u8 num = Door_info_tbl[wk->map->area].num;
+    MAP_DOOR_INFO* info = Door_info_tbl[wk->map->area].info;
+    s8 start = wk->field_0x321;
+
+    for (int i = 0; i < num; i++) {
+        u32 tex = DataAdr(wk->field_0x264, 13);
+        cMap* model;
+
+        MapMgr.create(info[i].parts, start + i);
+        model = MapMgr.at(start + i);
+        model->modelInit(info[i].parts == -1 ? DataAdr(wk->field_0x268, 4) : DataAdr(wk->field_0x264, 12), tex);
+        if (info[i].parts == -1) {
+            model->partsMatCalc();
+            model->partsWorldCalc();
+            model->be_flag &= ~2;
+        } else {
+            Mtx rot;
+
+            model->partsMatCalc();
+            PSMTXRotRad(rot, 'y', info[i].ang * PI / 180.0f);
+            PSMTXConcat(MapMgr.at(start)->getPartsPtr(info[i].parts)->field_0x10, rot, model->field_0x10);
+            model->partsWorldCalc();
+        }
+        SetMapLight(model);
+    }
+}
+
+/* Open doors, closed ones and those the player has a key for have different colors. */
+static void doorColorMove(SUB_SCREEN* wk)
+{
+    s8 start = wk->field_0x321;
+    u8 num = Door_info_tbl[wk->map->area].num;
+    MAP_DOOR_INFO* info = Door_info_tbl[wk->map->area].info;
+    ID_UNIT* color[3];
+
+    color[0] = IdSub.unitPtr(0x10, ID_MAP_COLOR);
+    color[1] = IdSub.unitPtr(0x11, ID_MAP_COLOR);
+    color[2] = IdSub.unitPtr(0x12, ID_MAP_COLOR);
+    for (int i = 0; i < num; i++, info++) {
+        if (info->parts >= 0) {
+            cMap* model = MapMgr.at(start + i);
+            ID_UNIT* unit;
+            cModelInfo* model_info;
+            bool open;
+
+            if (info->flag_type == 1) {
+                open = SCF_CK((SCENARIO_FLAG)info->flag) != 0;
+            } else if (info->flag_type == 2) {
+                open = Flg_ck(pG->door_flag, info->flag) != 0;
+            } else {
+                open = true;
+            }
+            if (open) {
+                unit = color[0];
+            } else {
+                unit = color[1];
+                if (ItemMgr.num(info->key)) {
+                    unit = color[2];
+                }
+            }
+            for (model_info = model->model_info; model_info; model_info = model_info->next_info) {
+                model_info->color.r = (int)unit->field_0x138;
+                model_info->color.g = (int)unit->field_0x13c;
+                model_info->color.b = (int)unit->field_0x140;
+                model_info->color.a = (int)unit->field_0x144;
+            }
+        }
+    }
+}
+
+static void setEntirePoint(SUB_SCREEN* wk, CAMERA_POINT* point);
+static float getCameraNear();
+static float getCameraFar();
+
+static void mapCameraInit(SUB_SCREEN* wk, CAMERA* cam)
+{
+    setEntirePoint(wk, &cam->point);
+    cam->up.x = 0.0f;
+    cam->up.y = 0.0f;
+    cam->up.z = 1.0f;
+    CameraSetOrientationUp(cam);
+    cam->distance = PSVECDistance(&cam->pos, &cam->target);
+    wk->field_0x32d = 0;
+}
+
+static void clampAreaRange(int area, Vec* pos);
+
+/* The near map: the player moves the camera. */
+static void mapCameraMove(SUB_SCREEN* wk)
+{
+    float dist = PSVECDistance(&pG->camera.pos, &pG->camera.target);
+    float speed = scroll_speed * (dist / 5000.0f);
+    float zoom = zoom_speed * (dist / 5000.0f);
+    Vec add;
+
+    memset(&add, 0, sizeof(add));
+    if (Key.on & 0x0C000000) {
+        if (Key.on & 0x08000000) {
+            add.x = -speed;
+        }
+        if (Key.on & 0x04000000) {
+            add.x = speed;
+        }
+    }
+    if (Key.on & 0x03000000) {
+        if (Key.on & 0x01000000) {
+            add.z = -speed;
+        }
+        if (Key.on & 0x02000000) {
+            add.z = speed;
+        }
+    }
+    if (Key.on & 0x00C00000) {
+        if (Key.on & 0x00400000) {
+            add.y = zoom;
+        }
+        if (Key.on & 0x00800000) {
+            add.y = -zoom;
+        }
+    } else {
+        float stick = Joy[0].substick_y;
+
+        if (stick != 0.0f) {
+            add.y = zoom * zoom_stick_rate * stick;
+        }
+    }
+    if (add.x != 0.0f || add.y != 0.0f || add.z != 0.0f) {
+        PSVECAdd(&pG->camera.pos, &add, &pG->camera.pos);
+        add.y = 0.0f;
+        PSVECAdd(&pG->camera.target, &add, &pG->camera.target);
+        if (pG->camera.pos.y <= getCameraNear()) {
+            pG->camera.pos.y = getCameraNear();
+        }
+        if (pG->camera.pos.y >= getCameraFar()) {
+            pG->camera.pos.y = getCameraFar();
+        }
+        clampAreaRange(wk->map->area, &pG->camera.pos);
+        clampAreaRange(wk->map->area, &pG->camera.target);
+        CameraSetOrientationUp(&pG->camera);
+    }
+}
+
+static void getAreaRange(int area, float* x_min, float* z_min, float* x_max, float* z_max)
+{
+    now_range = area_range[area];
+    *x_min = now_range[0] * 2000.0f;
+    *x_max = now_range[2] * 2000.0f;
+    *z_min = now_range[1] * 2000.0f;
+    *z_max = now_range[3] * 2000.0f;
+}
+
+static void clampAreaRange(int area, Vec* pos)
+{
+    float x_min;
+    float z_min;
+    float x_max;
+    float z_max;
+
+    getAreaRange(area, &x_min, &z_min, &x_max, &z_max);
+    pos->x = pos->x < x_min ? x_min : (pos->x > x_max ? x_max : pos->x);
+    pos->z = pos->z < z_min ? z_min : (pos->z > z_max ? z_max : pos->z);
+}
+
+/* The camera is highest when it shows the whole map. */
+static float getCameraFar()
+{
+    return area_camera[SubScreenWk.map->area].pos.y;
+}
+
+static void setEntirePoint(SUB_SCREEN* wk, CAMERA_POINT* point)
+{
+    *point = area_camera[wk->map->area];
+    IdSub.unitPtr(1, ID_MAP_GUIDE)->field_0x00 |= 8;
+    IdSub.unitPtr(1, ID_MAP_GUIDE)->field_0xb2 &= 0xF0;
+    IdSub.unitPtr(0, ID_MAP_GUIDE)->field_0xb2 |= 0xF;
+}
+
+static float getCameraNear()
+{
+    float tan = Vu0Tanf(pG->camera.fovy * 0.5f * PI / 180.0f);
+
+    return camera_near_size * 0.5f / tan;
+}
+
+/* The near map: the player and the goal are both in the picture. */
+static void setFocusPoint(SUB_SCREEN* wk, CAMERA_POINT* point)
+{
+    Vec p0;
+    Vec p1;
+    Vec center;
+    Vec size;
+    float height;
+
+    if ((wk->field_0x2c == 2 && wk->field_0x30 & 1) || DBG_CK(DEBUG_FLAG_63)) {
+        switch (wk->map->area) {
+        case AREA_4A:
+        case AREA_4B:
+        case AREA_4C:
+        case AREA_4D:
+            p0.x = wk->field_0x2e0[3][0];
+            p0.y = wk->field_0x2e0[3][1];
+            p0.z = wk->field_0x2e0[3][2];
+            p1 = p0;
+            p1.x -= focus_size_st4.x * 0.5f;
+            p1.z += focus_size_st4.z * 0.5f;
+            p0.x += focus_size_st4.x * 0.5f;
+            p0.z -= focus_size_st4.z * 0.5f;
+            break;
+        default:
+            p0.x = wk->field_0x2e0[3][0];
+            p0.y = wk->field_0x2e0[3][1];
+            p0.z = wk->field_0x2e0[3][2];
+            getGoalPos(wk, &p1);
+            break;
+        }
+    } else {
+        p0.x = wk->field_0x2e0[3][0];
+        p0.y = wk->field_0x2e0[3][1];
+        p0.z = wk->field_0x2e0[3][2];
+        p1 = p0;
+        p1.x -= focus_size.x * 0.5f;
+        p1.z += focus_size.z * 0.5f;
+        p0.x += focus_size.x * 0.5f;
+        p0.z -= focus_size.z * 0.5f;
+    }
+    PSVECAdd(&p0, &p1, &center);
+    PSVECScale(&center, &center, 0.5f);
+    PSVECSubtract(&p0, &p1, &size);
+    size.x = ABSF(size.x);
+    size.y = ABSF(size.y);
+    size.z = ABSF(size.z);
+    if (!(size.z / size.x >= 0.75f)) {
+        size.z = size.x * 0.75f;
+    }
+    height = size.z / Vu0Tanf(pG->camera.fovy * 0.5f * PI / 180.0f);
+    height *= focus_rate;
+    if (height <= getCameraNear()) {
+        height = getCameraNear() * focus_near_rate;
+    }
+    if (height >= getCameraFar()) {
+        height = getCameraFar();
+    }
+    point->pos = center;
+    point->target = point->pos;
+    point->pos.y += height;
+    IdSub.unitPtr(1, ID_MAP_GUIDE)->field_0xb2 |= 0xF;
+    IdSub.unitPtr(0, ID_MAP_GUIDE)->field_0xb2 &= 0xF0;
+    IdSub.unitPtr(0, ID_MAP_GUIDE)->field_0x00 |= 8;
+}
+
+/* The camera goes from one point to the other; true = it is there. */
+static int zoomMove(SS_MAP_WORK* map, int time, int now)
+{
+    float rate = (float)now / (float)time;
+    Vec up = { 0.0f, 0.0f, 1.0f };
+    Vec to;
+    Vec from;
+
+    PSVECScale(&map->zoom_to.pos, &to, rate);
+    PSVECScale(&map->zoom_from.pos, &from, 1.0f - rate);
+    PSVECAdd(&to, &from, &pG->camera.pos);
+    PSVECScale(&map->zoom_to.target, &to, rate);
+    PSVECScale(&map->zoom_from.target, &from, 1.0f - rate);
+    PSVECAdd(&to, &from, &pG->camera.target);
+    pG->camera.up = up;
+    CameraSetOrientationUp(&pG->camera);
+    return rate >= 1.0f ? 1 : 0;
+}
+
+inline bool isEasy() { return pG->field_0x7ec9 == 0; }
+
+/* The name of the file with the models of an area */
+static void getMapFilename(s8 area, char* name)
+{
+    switch (area) {
+    case AREA_NONE:
+    case AREA_1:
+        sprintf(name, "SS/cmn/map_obj1.dat");
+        break;
+    case AREA_2A:
+        sprintf(name, "SS/cmn/map_obj2a.dat");
+        break;
+    case AREA_2B:
+        sprintf(name, "SS/cmn/map_obj2b.dat");
+        break;
+    case AREA_2C:
+        sprintf(name, "SS/cmn/map_obj2c.dat");
+        break;
+    case AREA_3A:
+        sprintf(name, "SS/cmn/map_obj3a.dat");
+        break;
+    case AREA_3B:
+        sprintf(name, "SS/cmn/map_obj3b.dat");
+        break;
+    case AREA_3C:
+        sprintf(name, "SS/cmn/map_obj3c.dat");
+        break;
+    case AREA_3D:
+        sprintf(name, "SS/cmn/map_obj3d.dat");
+        break;
+    case AREA_3E:
+        sprintf(name, "SS/cmn/map_obj3e.dat");
+        break;
+    case AREA_3F:
+        sprintf(name, "SS/cmn/map_obj3f.dat");
+        break;
+    case AREA_4A:
+        sprintf(name, "SS/cmn/map_obj4a.dat");
+        break;
+    case AREA_4B:
+        sprintf(name, "SS/cmn/map_obj4b.dat");
+        break;
+    case AREA_4C:
+        sprintf(name, "SS/cmn/map_obj4c.dat");
+        break;
+    case AREA_4D:
+        sprintf(name, "SS/cmn/map_obj4d.dat");
+        break;
+    case AREA_4E:
+        sprintf(name, "SS/cmn/map_obj4e.dat");
+        break;
+    case AREA_4F:
+        sprintf(name, "SS/cmn/map_obj4f.dat");
+        break;
+    case AREA_4G:
+        sprintf(name, "SS/cmn/map_obj4g.dat");
+        break;
+    case AREA_5A:
+        sprintf(name, "SS/cmn/map_obj5a.dat");
+        break;
+    case AREA_5B:
+        sprintf(name, "SS/cmn/map_obj5b.dat");
+        break;
+    case AREA_5C:
+        sprintf(name, "SS/cmn/map_obj5c.dat");
+        break;
+    case AREA_5D:
+        sprintf(name, "SS/cmn/map_obj5d.dat");
+        break;
+    case AREA_5E:
+        sprintf(name, "SS/cmn/map_obj5e.dat");
+        break;
+    case AREA_5F:
+        sprintf(name, "SS/cmn/map_obj5f.dat");
+        break;
+    case AREA_5G:
+        sprintf(name, "SS/cmn/map_obj5g.dat");
+        break;
+    case AREA_5H:
+        sprintf(name, "SS/cmn/map_obj5h.dat");
+        break;
+    }
+    if (isEasy() && !SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && !SYS_CK(SYSTEM_FLAG_13)) {
+        setEasyExt3(name + 3);
+    }
+}
+
+/* The map itself is shown first; it goes near when the player has looked at it. */
+class MapFocus : public SWidget {
+public:
+    MapFocus() : SWidget(1) {}
+    virtual void move(SUB_SCREEN*);
+};
+
+/* The whole map */
+class MapEntire : public SWidget {
+public:
+    MapEntire() : SWidget(2) {}
+    virtual void move(SUB_SCREEN*);
+};
+
+/* The camera goes down. */
+class MapZoomIn : public SWidget {
+public:
+    s8 time;                         /* 0x10 */
+
+    MapZoomIn() : SWidget(2) {}
+    virtual void init(SUB_SCREEN*);
+    virtual void move(SUB_SCREEN*);
+};
+
+/* The camera goes up. */
+class MapZoomOut : public SWidget {
+public:
+    s8 time;                         /* 0x10 */
+
+    MapZoomOut() : SWidget(2) {}
+    virtual void init(SUB_SCREEN*);
+    virtual void move(SUB_SCREEN*);
+};
+
+/* The near map */
+class MapRead : public SWidget {
+public:
+    MapRead() : SWidget(3) {}
+    virtual void move(SUB_SCREEN*);
+};
+
+/* The menu that shows and hides the marks */
+class MapModeSelect : public SWidget {
+public:
+    MapModeSelect() : SWidget(2) {}
+    virtual void init(SUB_SCREEN*);
+    virtual void quit(SUB_SCREEN*);
+    virtual void move(SUB_SCREEN*);
+};
+
+void SsMapInit::init(SUB_SCREEN* wk)
+{
+    if (wk->field_0x2c == 2) {
+        step = 2;
+    } else {
+        step = 0;
+    }
+    if (SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01) || SYS_CK(SYSTEM_FLAG_13)) {
+        SCF_ON(SCENARIO_FLAG_59);
+    }
+}
+
+void SsMapInit::move(SUB_SCREEN* wk)
+{
+    switch (step) {
+    case 0:
+        if (wk->field_0x4c(wk) != 1) {
+            break;
+        }
+        if (wk->field_0x2d6 == 2) {
+            wk->field_0x44 = 1;
+        }
+        IdSubErase();
+        IdNumErase();
+        IdFreeBuffer();
+        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, ID_MAP_FADE, 8, 1, 0);
+        init_wait = 0;
+        step++;
+        break;
+    case 1:
+        if (--init_wait < 0) {
+            step++;
+        }
+        break;
+    case 2:
+        IdSys.dispSw((ID_CLASS)0x21, false);
+        IdSys.dispSw((ID_CLASS)0x32, false);
+        sscrnDataFilename(wk, "ss_map.dat");
+        if (wk->field_0x2c == 2) {
+            map_read_id = DvdReadN((char*)wk, (u32)wk->field_0x250, 0, 0, 0, 1, SOURCE_FILE, 0x12BD);
+        } else {
+            map_read_id = DvdReadN((char*)wk, (u32)wk->field_0x250, 0, 0, 0, 0, SOURCE_FILE, 0x12C0);
+        }
+        if (map_read_id <= 0) {
+            break;
+        }
+        sscrnModelFree(wk);
+        mapManagerInit(wk);
+        sscrnLightClear(wk);
+        g_pPl = NULL;
+        g_pWp = NULL;
+        g_pl_flag = 0;
+        g_wp_flag = 0;
+        g_pBl = NULL;
+        g_bl_flag = 0;
+        IdAllocBuffer();
+        wk->field_0x44 = 0;
+        step++;
+    case 3: {
+        u32 mram_size;
+        u32 aram_size;
+
+        if (Dvd.ReadCheck(map_read_id, &mram_size, &aram_size, NULL) != 1) {
+            break;
+        }
+        wk->field_0x264 = wk->field_0x250;
+        wk->field_0x268 = (u32*)((u32)wk->field_0x250 + mram_size);
+        step++;
+    }
+    case 4:
+        if (wk->field_0x2c == 2) {
+            FadeIn(0, 5);
+        }
+        change(0, wk);
+        break;
+    }
+}
+
+static int checkMerchantMark();
+static int checkTreasureMark();
+static int checkCoinMark();
+
+void SsMapMain::init(SUB_SCREEN* wk)
+{
+    if (Flg_ck(pG->item_flag, 0x1F)) {
+        SCF_ON(SCENARIO_FLAG_A7);
+    }
+    if (Flg_ck(pG->item_flag, 0x20)) {
+        SCF_ON(SCENARIO_FLAG_A8);
+    }
+
+    focus = new MapFocus;
+    entire = new MapEntire;
+    zoom_in = new MapZoomIn;
+    zoom_out = new MapZoomOut;
+    read = new MapRead;
+    mode_select = new MapModeSelect;
+    focus->setChild(0, zoom_in);
+    entire->setChild(0, zoom_in);
+    entire->setChild(1, mode_select);
+    read->setChild(0, zoom_in);
+    read->setChild(1, zoom_out);
+    read->setChild(2, mode_select);
+    zoom_in->setChild(0, read);
+    zoom_in->setChild(1, zoom_out);
+    zoom_out->setChild(0, entire);
+    zoom_out->setChild(1, zoom_in);
+    mode_select->setChild(0, entire);
+    mode_select->setChild(1, read);
+    now = focus;
+
+    IdTexDataLoad(DataAdr(wk->field_0x264, 4), (TEX_OWNER)9);
+    if (!IdSub.setCk(ID_MAP_FADE)) {
+        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, ID_MAP_FADE, 8, 1, 0);
+    }
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 5), 0xFF, ID_MAP_COLOR, 3, 2, 0);
+    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 10), 0xFF, ID_MAP_COIN, 5, 6, 0);
+    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 9), 0xFF, ID_MAP_TREASURE, 5, 6, 0);
+    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 8), 0xFF, ID_MAP_MARK, 5, 6, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 6), 0xFF, ID_MAP_MARK, 5, 5, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 7), 0xFF, ID_MAP_WINDOW, 8, 2, 0);
+    if (wk->field_0x222 == 0x22C) {
+        IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->field_0x00 |= 8;
+    } else {
+        IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->field_0x00 &= ~8;
+    }
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 11), 0xFF, ID_MAP_GUIDE, 13, 8, 0);
+    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->field_0xb2 |= 0xF;
+    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->field_0x00 &= ~8;
+    IdSub.unitPtr(0, ID_MAP_WINDOW)->field_0x00 &= ~8;
+    IdSub.unitPtr(0, ID_MAP_WINDOW)->field_0xb2 |= 0xF;
+    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 19));
+
+    wk->map = (SS_MAP_WORK*)mem_alloc(sizeof(SS_MAP_WORK), NULL, 0, true, 13, 16);
+    setMapWindow(wk);
+    wk->map->area = getAreaNo(wk->field_0x222);
+    mapCameraInit(wk, &pG->camera);
+    g_Camera_bak = pG->camera;
+
+    IdSub.unitPtr(1, ID_MAP_GUIDE)->field_0x00 &= ~8;
+    IdSub.unitPtr(0, ID_MAP_GUIDE)->field_0x00 &= ~8;
+    IdSub.unitPtr(2, ID_MAP_GUIDE)->field_0x00 &= ~8;
+    if (!checkTreasureMark()) {
+        IdSub.unitPtr(0x14, ID_MAP_GUIDE)->field_0x00 &= ~8;
+    }
+    if (wk->map->area == AREA_1) {
+        if (!checkMerchantMark()) {
+            IdSub.unitPtr(0x12, ID_MAP_GUIDE)->field_0x00 &= ~8;
+        }
+        if (!checkCoinMark()) {
+            IdSub.unitPtr(0x13, ID_MAP_GUIDE)->field_0x00 &= ~8;
+        }
+    } else if (SYS_CK(SYSTEM_FLAG_13)) {
+        IdSub.unitPtr(0x13, ID_MAP_GUIDE)->field_0x00 &= ~8;
+    }
+    sscrnMainMenuInit(wk, false);
+    markGoalDisp(wk, false);
+    markPlayerDisp(wk, false);
+    markMerchantDisp(wk, false);
+    markTreasureDisp(wk, false);
+    markCoinDisp(wk, false);
+    markSaveDisp(wk, false);
+    state = 2;
+    step = 0;
+    SndCall(0, 0x1E, NULL, 0, 0, NULL);
+}
+
+/* In the scene that shows the map there is no player in one room. */
+static int checkPlayerMark()
+{
+    SUB_SCREEN* wk = &SubScreenWk;
+
+    if (wk->field_0x2c == 2 && wk->field_0x30 & 1) {
+        return wk->field_0x222 != 0x304;
+    }
+    return 1;
+}
+
+static int checkGoalMark()
+{
+    s8 area = SubScreenWk.map->area;
+
+    return area_mark[area].goal;
+}
+
+static int checkMerchantMark()
+{
+    s8 area = SubScreenWk.map->area;
+
+    if (area == AREA_1) {
+        return SCF_CK(SCENARIO_FLAG_31) != 0;
+    }
+    return area_mark[area].merchant;
+}
+
+/* The treasures are shown when the player has bought the map of them. */
+static int checkTreasureMark()
+{
+    int area = SubScreenWk.map->area;
+
+    switch (area) {
+    case AREA_1:
+        if (ItemMgr.search(0xA9, 0)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    case AREA_2A:
+    case AREA_2B:
+    case AREA_2C:
+        if (ItemMgr.search(0x54, 0)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    case AREA_3A:
+    case AREA_3B:
+    case AREA_3C:
+    case AREA_3D:
+    case AREA_3E:
+    case AREA_3F:
+        if (ItemMgr.search(0x55, 0)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    case AREA_5A:
+        if (ItemMgr.search(0x10B)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    case AREA_5B:
+        if (ItemMgr.search(0x10C)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    case AREA_5C:
+        if (ItemMgr.search(0x10D)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    case AREA_5D:
+    case AREA_5E:
+    case AREA_5F:
+        if (ItemMgr.search(0x10E)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    case AREA_5G:
+    case AREA_5H:
+        if (ItemMgr.search(0x10F)) {
+            return area_mark[area].treasure;
+        }
+        return 0;
+    default:
+        return area_mark[area].treasure;
+    }
+    return area_mark[area].treasure;
+}
+
+/* The medallions are shown when the player has the note about them. */
+static int checkCoinMark()
+{
+    s8 area = SubScreenWk.map->area;
+
+    if (area == AREA_1) {
+        if (ItemMgr.num(0xB0) || SCF_CK(SCENARIO_FLAG_29)) {
+            return 1;
+        }
+        return 0;
+    }
+    return area_mark[area].coin;
+}
+
+static int checkSaveMark()
+{
+    s8 area = SubScreenWk.map->area;
+
+    return area_mark[area].save;
+}
+
+/* Did the player hide these marks in the menu? */
+static int isMarkHidden(SUB_SCREEN* wk, s8 no);
+
+void SsMapMain::move(SUB_SCREEN* wk)
+{
+    pG->camera = g_Camera_bak;
+
+    switch (state) {
+    case 0:
+        if (now == read) {
+            if (wk->field_0x2c == 2) {
+                if (Key.trg & 0x40200000) {
+                    wk->field_0x34 |= 4;
+                    change(4, wk);
+                    break;
+                }
+            } else {
+                if (Key.trg & 0x100000) {
+                    wk->field_0x34 |= 4;
+                    change(4, wk);
+                    break;
+                }
+                if (Key.trg & 0x40000000) {
+                    state = 1;
+                    wk->field_0x34 |= 4;
+                    sscrnMainMenuInit(wk, true);
+                    SndCall(0, 0xA, NULL, 0, 0, NULL);
+                    break;
+                }
+            }
+        }
+        {
+            Widget<SUB_SCREEN>* widget = now;
+
+            widget->move(wk);
+            now = widget->next;
+        }
+        break;
+    case 1:
+        if (sscrnMainMenu(wk)) {
+            switch (wk->field_0x2d4) {
+            case 1:
+                change(0, wk);
+                break;
+            case 0:
+                change(1, wk);
+                break;
+            case 3:
+                change(3, wk);
+                break;
+            case 2:
+                sscrnMainMenuInit(wk, false);
+                state = 0;
+                break;
+            case 4:
+                change(4, wk);
+                break;
+            }
+        }
+        break;
+    case 2:
+        if (step >= 3) {
+            state = 0;
+        }
+        break;
+    }
+
+    switch (step) {
+    case 0: {
+        char name[0x40];
+
+        dispAreaName(wk);
+        getMapFilename(wk->map->area, name);
+        read_id = DvdReadN(name, (u32)wk->field_0x268, 0, 0, 0, 0, SOURCE_FILE, 0x14A2);
+        if (read_id <= 0) {
+            break;
+        }
+        step++;
+    }
+    case 1:
+        if (Dvd.ReadCheck(read_id, NULL, NULL, NULL) != 1) {
+            break;
+        }
+        step++;
+    case 2:
+        if ((IdSub.unitPtr(1, ID_MAP_WINDOW)->field_0xb9 & 1) == 0) {
+            break;
+        }
+        mapModelInit(wk);
+        doorModelInit(wk);
+        markGoalInit(wk);
+        markMerchantInit(wk);
+        markTreasureInit(wk);
+        markCoinInit(wk);
+        markSaveInit(wk);
+        step++;
+        SndCall(0, 0x1B, NULL, 0, 0, NULL);
+    case 3:
+        mapModelMove(wk);
+        doorColorMove(wk);
+        drawGrid(wk);
+        if (checkPlayerMark()) {
+            markPlayerDisp(wk, true);
+        } else {
+            markPlayerDisp(wk, false);
+        }
+        if (checkGoalMark()) {
+            markGoalDisp(wk, true);
+        } else {
+            markGoalDisp(wk, false);
+        }
+        if (!isMarkHidden(wk, 0)) {
+            if (checkSaveMark()) {
+                markSaveDisp(wk, true);
+            } else {
+                markSaveDisp(wk, false);
+            }
+        } else {
+            markSaveDisp(wk, false);
+        }
+        if (!isMarkHidden(wk, 1)) {
+            if (checkMerchantMark()) {
+                markMerchantDisp(wk, true);
+            } else {
+                markMerchantDisp(wk, false);
+            }
+        } else {
+            markMerchantDisp(wk, false);
+        }
+        if (!isMarkHidden(wk, 2)) {
+            if (checkTreasureMark()) {
+                markTreasureDisp(wk, true);
+            } else {
+                markTreasureDisp(wk, false);
+            }
+        } else {
+            markTreasureDisp(wk, false);
+        }
+        if (!isMarkHidden(wk, 3)) {
+            if (checkCoinMark()) {
+                markCoinDisp(wk, true);
+            } else {
+                markCoinDisp(wk, false);
+            }
+        } else {
+            markCoinDisp(wk, false);
+        }
+        break;
+    }
+
+    g_Camera_bak = pG->camera;
+    setWindowCamera(wk);
+}
+
+static void mapFadeStart(SUB_SCREEN* wk);
+static int mapFadeCheck(SUB_SCREEN* wk);
+
+void SsMapMain::quit(SUB_SCREEN* wk)
+{
+    delete focus;
+    delete entire;
+    delete zoom_in;
+    delete zoom_out;
+    delete read;
+    delete mode_select;
+    markGoalQuit(wk);
+    markMerchantQuit(wk);
+    markTreasureQuit(wk);
+    markCoinQuit(wk);
+    markSaveQuit(wk);
+    Mem_free(wk->map);
+    wk->field_0x34 |= 4;
+    mapFadeStart(wk);
+    wk->field_0x4c = mapFadeCheck;
+}
+
+/* The map goes out. */
+static void mapFadeStart(SUB_SCREEN* wk)
+{
+    ID_UNIT* unit = IdSub.unitPtr(0, ID_MAP_WINDOW);
+
+    unit->field_0x00 |= 8;
+    unit->field_0xb2 &= 0xF0;
+    IdSub.setTime(unit, 0);
+    IdSub.unitPtr(3, ID_MAP_GUIDE)->field_0xb2 |= 0xF;
+}
+
+/* 1 = the map is out; the models and the marks go when it is dark. */
+static int mapFadeCheck(SUB_SCREEN* wk)
+{
+    ID_UNIT* unit = IdSub.unitPtr(0, ID_MAP_WINDOW);
+
+    pG->camera = g_Camera_bak;
+    if (unit->field_0xa6 == 15) {
+        sscrnModelFree(wk);
+        IdSub.unitPtr(1, ID_MAP_WINDOW)->field_0x00 &= ~8;
+        IdSub.kill(0xFF, ID_MAP_COLOR);
+        IdSub.kill(0xFF, ID_MAP_MARK);
+        IdNumErase();
+    }
+    if (unit->field_0xb9 & 1) {
+        return 1;
+    }
+    g_Camera_bak = pG->camera;
+    setWindowCamera(wk);
+    return 0;
+}
+
+void MapFocus::move(SUB_SCREEN* wk)
+{
+    wk->map->zoom_from = pG->camera.point;
+    setFocusPoint(wk, &wk->map->zoom_to);
+    change(0, wk);
+}
+
+void MapEntire::move(SUB_SCREEN* wk)
+{
+    if (Key.trg & 0xC0000000) {
+        wk->map->zoom_from = pG->camera.point;
+        setFocusPoint(wk, &wk->map->zoom_to);
+        change(0, wk);
+    } else if (Key.trg & 0x8000000000UL) {
+        wk->map->mode_from = 0;
+        change(1, wk);
+    }
+}
+
+void MapZoomIn::init(SUB_SCREEN* wk)
+{
+    time = 0;
+    SndCall(0, 4, NULL, 0, 0, NULL);
+}
+
+void MapZoomIn::move(SUB_SCREEN* wk)
+{
+    if (Key.trg & 0x80000000) {
+        wk->map->zoom_from = pG->camera.point;
+        setEntirePoint(wk, &wk->map->zoom_to);
+        change(1, wk);
+    } else if (zoomMove(wk->map, 10, time++)) {
+        change(0, wk);
+    }
+}
+
+void MapZoomOut::init(SUB_SCREEN* wk)
+{
+    time = 0;
+    SndCall(0, 5, NULL, 0, 0, NULL);
+}
+
+void MapZoomOut::move(SUB_SCREEN* wk)
+{
+    if (Key.trg & 0x40000000) {
+        wk->map->zoom_from = pG->camera.point;
+        setFocusPoint(wk, &wk->map->zoom_to);
+        change(1, wk);
+    } else if (zoomMove(wk->map, 10, time++)) {
+        change(0, wk);
+    }
+}
+
+void MapRead::move(SUB_SCREEN* wk)
+{
+    if (Key.trg & 0x80000000) {
+        wk->map->zoom_from = pG->camera.point;
+        setEntirePoint(wk, &wk->map->zoom_to);
+        change(1, wk);
+    } else if (Key.trg & 0x8000000000UL) {
+        wk->map->mode_from = 1;
+        change(2, wk);
+    } else {
+        mapCameraMove(wk);
+    }
+}
+
+void MapModeSelect::init(SUB_SCREEN* wk)
+{
+    SS_MAP_WORK* map = wk->map;
+    ID_UNIT* unit;
+
+    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->field_0x00 |= 8;
+    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->field_0xb2 &= 0xF0;
+    map->mode = 0;
+    unit = IdSub.unitPtr(0x20, ID_MAP_WINDOW);
+    unit->field_0xc0 = IdSub.unitPtr(0x60, ID_MAP_WINDOW)->field_0xc0;
+    unit->field_0xa6 = unit->field_0xa8 = unit->field_0xaa = unit->field_0xac = 0;
+
+    /* The lines that can be chosen are not dark. */
+    if (SCF_CK(SCENARIO_FLAG_31)) {
+        unit = IdSub.unitPtr(0x61, ID_MAP_WINDOW);
+        unit->field_0x00 &= ~8;
+    }
+    if (wk->field_0x222 != 0x22C
+        && ((wk->field_0x220 == 1 && ItemMgr.num(0xA9, ITEM_CHAR_TYPE_0)) || (wk->field_0x220 == 2 && ItemMgr.num(0x54, ITEM_CHAR_TYPE_0))
+            || (wk->field_0x220 == 3 && ItemMgr.num(0x55, ITEM_CHAR_TYPE_0)) || (wk->map->area == AREA_5A && ItemMgr.num(0x10B))
+            || (wk->map->area == AREA_5B && ItemMgr.num(0x10C)) || (wk->map->area == AREA_5C && ItemMgr.num(0x10D))
+            || (wk->map->area == AREA_5D && ItemMgr.num(0x10E)) || (wk->map->area == AREA_5E && ItemMgr.num(0x10E))
+            || (wk->map->area == AREA_5F && ItemMgr.num(0x10E)) || (wk->map->area == AREA_5G && ItemMgr.num(0x10F))
+            || (wk->map->area == AREA_5H && ItemMgr.num(0x10F)))) {
+        unit = IdSub.unitPtr(0x62, ID_MAP_WINDOW);
+        unit->field_0x00 &= ~8;
+    }
+    if (ItemMgr.num(0xB0) || SCF_CK(SCENARIO_FLAG_29)) {
+        unit = IdSub.unitPtr(0x63, ID_MAP_WINDOW);
+        unit->field_0x00 &= ~8;
+    }
+    IdSub.unitPtr(2, ID_MAP_GUIDE)->field_0x00 |= 8;
+    IdSub.unitPtr(2, ID_MAP_GUIDE)->field_0xb2 &= 0xF0;
+    IdSub.unitPtr(1, ID_MAP_GUIDE)->field_0xb2 |= 0xF;
+    IdSub.unitPtr(0, ID_MAP_GUIDE)->field_0xb2 |= 0xF;
+    SndCall(0, 9, NULL, 0, 0, NULL);
+}
+
+static int isMarkHidden(SUB_SCREEN* wk, s8 no)
+{
+    int bit = 1 << no;
+
+    if (wk->save.field_0x00 & bit) {
+        return 1;
+    }
+    return 0;
+}
+
+static void changeMarkHidden(SUB_SCREEN* wk, s8 no)
+{
+    int bit = 1 << no;
+    u8 hidden = wk->save.field_0x00;
+
+    if (hidden & bit) {
+        wk->save.field_0x00 = hidden & ~bit;
+    } else {
+        wk->save.field_0x00 |= 1 << no;
+    }
+}
+
+void MapModeSelect::move(SUB_SCREEN* wk)
+{
+    SS_MAP_WORK* map = wk->map;
+    ID_UNIT* unit;
+
+    if (Key.trg & 0x8040000000UL) {
+        switch (map->mode_from) {
+        case 0:
+            IdSub.unitPtr(2, ID_MAP_GUIDE)->field_0xb2 |= 0xF;
+            IdSub.unitPtr(1, ID_MAP_GUIDE)->field_0x00 |= 8;
+            IdSub.unitPtr(1, ID_MAP_GUIDE)->field_0xb2 &= 0xF0;
+            change(0, wk);
+            return;
+        case 1:
+            IdSub.unitPtr(2, ID_MAP_GUIDE)->field_0xb2 |= 0xF;
+            IdSub.unitPtr(0, ID_MAP_GUIDE)->field_0x00 |= 8;
+            IdSub.unitPtr(0, ID_MAP_GUIDE)->field_0xb2 &= 0xF0;
+            change(1, wk);
+            return;
+        }
+    }
+    if (Key.trg & 0x80000000) {
+        switch (map->mode) {
+        case 1:
+            if (!SCF_CK(SCENARIO_FLAG_31)) {
+                return;
+            }
+            break;
+        case 3:
+            if (!ItemMgr.num(0xB0) && !SCF_CK(SCENARIO_FLAG_29)) {
+                return;
+            }
+            break;
+        case 2:
+            switch (wk->map->area) {
+            case AREA_1:
+                if (!ItemMgr.search(0xA9, 0)) {
+                    return;
+                }
+                break;
+            case AREA_2A:
+            case AREA_2B:
+            case AREA_2C:
+                if (!ItemMgr.search(0x54, 0)) {
+                    return;
+                }
+                break;
+            case AREA_3A:
+            case AREA_3B:
+            case AREA_3C:
+            case AREA_3D:
+            case AREA_3E:
+            case AREA_3F:
+                if (!ItemMgr.search(0x55, 0)) {
+                    return;
+                }
+                break;
+            case AREA_5A:
+                if (!ItemMgr.search(0x10B)) {
+                    return;
+                }
+                break;
+            case AREA_5B:
+                if (!ItemMgr.search(0x10C)) {
+                    return;
+                }
+                break;
+            case AREA_5C:
+                if (!ItemMgr.search(0x10D)) {
+                    return;
+                }
+                break;
+            case AREA_5D:
+            case AREA_5E:
+            case AREA_5F:
+                if (!ItemMgr.search(0x10E)) {
+                    return;
+                }
+                break;
+            case AREA_5G:
+            case AREA_5H:
+                if (!ItemMgr.search(0x10F)) {
+                    return;
+                }
+                break;
+            default:
+                return;
+            }
+            break;
+        }
+        changeMarkHidden(wk, map->mode);
+        SndCall(0, 0x1D, NULL, 0, 0, NULL);
+    } else {
+        s8 old;
+
+        for (int i = 0; i < 4; i++) {
+            unit = IdSub.unitPtr(i + 0x50, ID_MAP_WINDOW);
+            if (isMarkHidden(wk, i)) {
+                unit->field_0x00 &= ~8;
+            } else {
+                unit->field_0x00 |= 8;
+            }
+        }
+        old = map->mode;
+        if (Key.rep & 0x01000000) {
+            map->mode--;
+        }
+        if (Key.rep & 0x02000000) {
+            map->mode++;
+        }
+        map->mode = map->mode < 0 ? 3 : (map->mode > 3 ? 0 : map->mode);
+        if (old != map->mode) {
+            unit = IdSub.unitPtr(0x20, ID_MAP_WINDOW);
+            unit->field_0xc0 = IdSub.unitPtr(map->mode + 0x60, ID_MAP_WINDOW)->field_0xc0;
+            unit->field_0xa6 = unit->field_0xa8 = unit->field_0xaa = unit->field_0xac = 0;
+            SndCall(0, 6, NULL, 0, 0, NULL);
+        }
+    }
+}
+
+void MapModeSelect::quit(SUB_SCREEN* wk)
+{
+    IdSub.unitPtr(0x10, ID_MAP_WINDOW)->field_0xb2 |= 0xF;
+    SndCall(0, 5, NULL, 0, 0, NULL);
+}
 
-INCLUDE_ASM(func_00013090);
-
-INCLUDE_ASM(func_00013120);
-
-INCLUDE_ASM(func_000137D0);
-
-INCLUDE_ASM(func_000138A8);
-
-INCLUDE_ASM(func_00013A08);
-
-INCLUDE_ASM(func_00013B68);
-
-INCLUDE_ASM(func_00013DA8);
-
-INCLUDE_ASM(func_00013E10);
-
-INCLUDE_ASM(func_00014060);
-
-INCLUDE_ASM(func_00014250);
-
-INCLUDE_ASM(func_000142D8);
-
-INCLUDE_ASM(func_00014590);
-
-INCLUDE_ASM(func_00014628);
-
-INCLUDE_ASM(func_000146D0);
-
-INCLUDE_ASM(func_000146F8);
-
-INCLUDE_ASM(func_000147A0);
-
-INCLUDE_ASM(func_00014818);
-
-INCLUDE_ASM(func_00014B78);
-
-INCLUDE_ASM(func_00014C98);
-
-INCLUDE_ASM(init__9SsMapInitP10SUB_SCREEN);
-
-INCLUDE_ASM(move__9SsMapInitP10SUB_SCREEN);
-
-INCLUDE_ASM(init__9SsMapMainP10SUB_SCREEN);
-
-INCLUDE_ASM(func_00015C50);
-
-INCLUDE_ASM(func_00015C90);
-
-INCLUDE_ASM(func_00015CB8);
-
-INCLUDE_ASM(func_00015D08);
-
-INCLUDE_ASM(func_00015E10);
-
-INCLUDE_ASM(func_00015E98);
-
-INCLUDE_ASM(move__9SsMapMainP10SUB_SCREEN);
-
-INCLUDE_ASM(quit__9SsMapMainP10SUB_SCREEN);
-
-INCLUDE_ASM(func_000165F0);
-
-INCLUDE_ASM(func_00016668);
-
-INCLUDE_ASM(move__8MapFocusP10SUB_SCREEN);
-
-INCLUDE_ASM(move__9MapEntireP10SUB_SCREEN);
-
-INCLUDE_ASM(init__9MapZoomInP10SUB_SCREEN);
-
-INCLUDE_ASM(move__9MapZoomInP10SUB_SCREEN);
-
-INCLUDE_ASM(init__10MapZoomOutP10SUB_SCREEN);
-
-INCLUDE_ASM(move__10MapZoomOutP10SUB_SCREEN);
-
-INCLUDE_ASM(move__7MapReadP10SUB_SCREEN);
-
-INCLUDE_ASM(init__13MapModeSelectP10SUB_SCREEN);
-
-INCLUDE_ASM(func_00017168);
-
-INCLUDE_ASM(func_00017188);
-
-INCLUDE_ASM(move__13MapModeSelectP10SUB_SCREEN);
-
-INCLUDE_ASM(quit__13MapModeSelectP10SUB_SCREEN);
-
-
-
-
-INCLUDE_ASM(func_000176E8);
-INCLUDE_ASM(func_000177D8);
-INCLUDE_ASM(func_000177F8);
-INCLUDE_ASM(func_000178C8);
-
-INCLUDE_ASM(func_000178E0);
-
-INCLUDE_ASM(func_00017928);
-
-INCLUDE_ASM(func_000179B0);
-
-INCLUDE_ASM(func_000179C8);
-
-INCLUDE_ASM(func_00017A10);
-
-INCLUDE_ASM(func_00017A98);
-
-INCLUDE_ASM(func_00017AB0);
-
-INCLUDE_ASM(func_00017AF8);
-
-INCLUDE_ASM(func_00017B80);
-
-/* inline functions */
-INCLUDE_ASM(__tf5cUnit);
-
-INCLUDE_ASM(_$_5cUnit);
-
-INCLUDE_ASM(beginEvent__5cUnitUi);
-
-INCLUDE_ASM(endEvent__5cUnitUi);
-
-INCLUDE_ASM(func_00017CE8);
-
-INCLUDE_ASM(func_00017D10);
-
-INCLUDE_ASM(func_00017D50);
-
-/* inline functions */
-INCLUDE_ASM(_$_4cSat);
-
-INCLUDE_ASM(__tf4cSat);
-
-INCLUDE_ASM(_$_9SsMapInit);
-
-INCLUDE_ASM(__tf9SsMapInit);
-
-INCLUDE_ASM(__9SsMapInit);
-
-INCLUDE_ASM(_$_9SsMapMain);
-
-INCLUDE_ASM(__tf9SsMapMain);
-
-INCLUDE_ASM(__9SsMapMain);
-
-INCLUDE_ASM(_$_8MapFocus);
-
-INCLUDE_ASM(__tf8MapFocus);
-
-INCLUDE_ASM(__8MapFocus);
-
-INCLUDE_ASM(_$_9MapEntire);
-
-INCLUDE_ASM(__tf9MapEntire);
-
-INCLUDE_ASM(__9MapEntire);
-
-INCLUDE_ASM(_$_9MapZoomIn);
-
-INCLUDE_ASM(__tf9MapZoomIn);
-
-INCLUDE_ASM(__9MapZoomIn);
-
-INCLUDE_ASM(_$_10MapZoomOut);
-
-INCLUDE_ASM(__tf10MapZoomOut);
-
-INCLUDE_ASM(__10MapZoomOut);
-
-INCLUDE_ASM(_$_7MapRead);
-
-INCLUDE_ASM(__tf7MapRead);
-
-INCLUDE_ASM(__7MapRead);
-
-INCLUDE_ASM(_$_13MapModeSelect);
-
-INCLUDE_ASM(__tf13MapModeSelect);
-
-INCLUDE_ASM(__13MapModeSelect);
-
-INCLUDE_ASM(func_00018878);
-
-INCLUDE_ASM(func_00018880);
-
-/* inline functions */
-INCLUDE_ASM(quit__t6Widget1Z10SUB_SCREENP10SUB_SCREEN);
-
-INCLUDE_ASM(__dl__5cUnitPvUi);
-
-INCLUDE_ASM(__tf9SsCapInit);

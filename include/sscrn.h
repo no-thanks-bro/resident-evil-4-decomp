@@ -40,7 +40,7 @@ struct SUB_SCREEN {
     s32 field_0x40;                  /* 0x40 */
     s32 field_0x44;                  /* 0x44 */
     s32 field_0x48;                  /* 0x48 */
-    s32 field_0x4c;                  /* 0x4C */
+    int (*field_0x4c)(SUB_SCREEN*);  /* 0x4C */
     s32 field_0x50;                  /* 0x50 */
     s32 field_0x54;                  /* 0x54 */
     u8 field_0x58[0x8];              /* 0x58 */

@@ -350,5 +350,6 @@ public:
 void Light00_Move(cLight*);
 
 extern cLightMgr LightMgr;
+inline void LightSetModel2(cModel* model) { LightMgr.setModel2(model); }
 
 #endif
