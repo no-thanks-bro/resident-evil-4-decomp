@@ -1,3 +1,5 @@
+/* Tried without effect: 15 shapes of the returns and the tail (a result variable, nesting, an inline setter, a pointer to the work);
+ * `do {} while (0)` around the last three assignments gives 98.42%. The game loads pEffParentWorld before it stores the 0. */
 /* cEsp1a::SetFreeWork: best 98.41% [order], 4 rows at the end: the game has lw v0, pEffParentWorld / sw / sw v0 / lwc1 /
    li v0, 1; ours puts li v0, 1 behind the lw, so the lw goes to v1. Not a late load: the same score without the alias rule.
    Tried: all 20 orders of the five last assignments, a pointer to prm_vec[0], wk declared late, the result of the

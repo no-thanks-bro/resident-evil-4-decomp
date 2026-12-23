@@ -377,6 +377,7 @@ main,0x287b68,hit_floor__FP4cEspf
 main,0x287de0,move_start_floor__FP4cEsp
 main,0x287e60,move_floor__FP4cEsp
 main,0x287eb8,move_wall__FP4cEsp
+main,0x289970,func_00289970__FP6cEsp08Uc
 main,0x287240,get_path_pos__FP4cEsp
 main,0x2872d0,path_move__FP4cEsp
 main,0x23f1d8,getVibWork__Fv

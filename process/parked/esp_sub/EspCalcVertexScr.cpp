@@ -1,3 +1,5 @@
+/* Tried without effect: 130 forms (order of operands, variables, pointers). Only the order of the constants taken out of the
+ * loop differs: game 224, 1792, 1824, 0, 4/3; ours 224, 0, 4/3, 1792, 1824. Perhaps the first loop pass takes only some of them. */
 /* EspCalcVertexScr, 91.51% (106 of 106 instructions): only the order of the constants in front of the loop is left
    (the game: 224, 1792, 1824, 0, 1.3333; ours: 224, 0, 1.3333, 1792, 1824), and with it three float registers.
    Decided: `Vec* p = &v[i];` in the loop (with `v[i].x` 1792 and 1824 stay in the loop: 80%).

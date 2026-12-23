@@ -1,3 +1,5 @@
+/* Tried without effect: 240 random combinations (AppendQuad, WriteQuad or PutQuad for each quadword, prim and rgbaq at four
+ * places, a variable for the depth, for s0 and s1, nop for 0): 423 instructions, the game has 421. */
 /* DrawTexture, src/main_sub.cpp. Not a match yet: 91.49%, 423 instructions, the original 421. Needs libgraph.h, vu0packet.h.
    Left: only registers. The original has 0 in $t3, y0 in $t7, 2 in $t8, 1 in $t9, x0 in $s0; ours has y0 in $t3, x0 in $t7,
    0 in $t8, 2 in $t9 and 1 in $s6, which costs the one register more and the larger frame. All instructions and their order are right.
