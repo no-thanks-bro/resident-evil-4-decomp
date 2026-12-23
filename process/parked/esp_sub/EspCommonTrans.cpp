@@ -8,7 +8,13 @@
    register in "cse2" (one saved register too many, 90.4%): they would have to be out of reach there too, or esp->mat used once more
    behind the last branch.
    Tried without effect: a pointer to the matrix (made before, behind the unit matrix, behind the stores), set-up and mirror functions,
-   the test for the screen as an inline function, `else` arms, the test for the camera in a variable: 500 forms. */
+   the test for the screen as an inline function, `else` arms, the test for the camera in a variable: 500 forms.
+   3rd session, about 1,000 forms and 14,000 by the search tool: nothing better. New:
+   - `float (*mat)[4] = esp->mat;` behind the unit matrix, used in the PSMTXConcat calls: "cse" makes exactly the game's copy (`mat = m`), but "gcse" puts the
+     first register in the place of all uses again, and the copy is gone. A place that "gcse" cannot see through would keep it.
+   - Which form the test for the screen has (macro, inline function, variable), and `do { } while (0)` around any of 16 statements: worse.
+   - w and h: without the loop, w is dealt out first (4 uses over 37 instructions, h 4 over 42). `h = -h; py = -py;` in the arm turns it (h has more uses) and is
+     natural, but then the results have other registers (95.71%). So h has one more use in the game that vanishes later. */
 /* Mirrors the picture. */
 inline void FlipPicture(cEsp* esp, u32 flag)
 {
