@@ -18,7 +18,6 @@ Where the tool finds nothing, the cause is usually not in the function but in a 
 
 | part | state | functions |
 | --- | --- | --- |
-| K10 | lane 8 | `getKeySS` of `motion` (94.1%) |
 | K6 | lane 7, 2nd session | `roomInit` of `game` (99.88%, one word: a jump goes two instructions too far). No more variations of the condition: about 300 have failed. Cut the function down to its last thirty lines first and look whether the difference stays; then find by the dumps of the last passes (jump2, sched2, dbr) which state of the compiler gives the game's jump, and only then which source gives that state |
 | K9 | lane 6 | `draw` of `fade` (82% with an unnatural volatile store, 48.7% without; left: a load the compiler drops only after it has given the registers) |
 | K4 | lane 3, 2nd session | `MercSysMoveStart` of `mercenaries` (97.0%): ours keeps the address of `pSys` in `$fp` over the loop, the game does not; the conditions for that are calculated in the parked head |
