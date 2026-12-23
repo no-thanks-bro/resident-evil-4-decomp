@@ -1,13 +1,18 @@
 #include "foot_shadow.h"
 #include "atari.h"
+#include "camera.h"
 #include "eff_sys.h"
+#include "esp_sub.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light.h"
 #include "math.h"
 #include "model.h"
+#include "ps2_dealtim2.h"
 #include "ps2mtx.h"
+#include "ps2otw.h"
+#include "ps2vif1.h"
 #include "vu0math.h"
+#include "vu0packet.h"
 
 /* Where a model has feet; the shadows between two of them are filled up with more. */
 struct FOOT_SHADOW {
@@ -199,4 +204,58 @@ void DrawFootShadow(cModel* model)
     }
 }
 
-INCLUDE_ASM(drawShadow__FP6cModelP6tagVecff);
+/* A dark spot that lies flat on the floor. */
+void drawShadow(cModel* model, Vec* pos, f32 size, f32 alpha)
+{
+    u8 a = (u8)alpha >> 1;
+    int scr[4][4];
+    Vec poly[4];
+
+    if (a == 0) {
+        return;
+    }
+    CameraCurrentProjection();
+    poly[0].x = pos->x - size;
+    poly[0].z = pos->z - size;
+    poly[0].w = 1.0f;
+    poly[1].x = pos->x + size;
+    poly[1].z = pos->z - size;
+    poly[1].w = 1.0f;
+    poly[2].x = pos->x + size;
+    poly[2].z = pos->z + size;
+    poly[2].w = 1.0f;
+    poly[3].x = pos->x - size;
+    poly[3].z = pos->z + size;
+    poly[3].w = 1.0f;
+    poly[0].y = poly[1].y = poly[2].y = poly[3].y = pos->y;
+    if (!EspCalcVertex2D(scr, poly, &pG->camera.view, 4)) {
+        return;
+    }
+
+    OTW otw;
+    TEXHeader** header = EspGetTexObj(0x13, 0);
+    PS2TEX::BuildTex(*header, &otw, 0);
+    otw.Open();
+    u32 nop = 0;
+    AppendQuad(&otw, ((u64)(PS2VIF1::gs_setting & 0x0FFFFFFF) << 32) | 0x50000000, 0);
+    AppendQuad(&otw, DMA_CNT(4), nop, VIF_DIRECT(4));
+    AppendGifTag(&otw, 3, 1, 0xE);
+    AppendQuad(&otw, SCE_GS_SET_ZBUF(0xE0, 0x31, 1), SCE_GS_ZBUF_1);
+    AppendQuad(&otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_1);
+    AppendQuad(&otw, (*header)->tex0, SCE_GS_TEX0_1);
+    AppendQuad(&otw, DMA_CNT(13), nop, VIF_DIRECT(13));
+    AppendGifTag(&otw, 12, 1, 0xE);
+    AppendQuad(&otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
+    AppendQuad(&otw, SCE_GS_SET_RGBAQ(0, 0, 0, a, 0x3F800000), SCE_GS_RGBAQ);
+    AppendQuad(&otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    AppendQuad(&otw, SCE_GS_SET_ALPHA(0, 1, 0, 1, 0x80), SCE_GS_ALPHA_1);
+    AppendST(&otw, 0.0f, 0.0f);
+    AppendQuad(&otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ2);
+    AppendST(&otw, 1.0f, 0.0f);
+    AppendQuad(&otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), SCE_GS_XYZ2);
+    AppendST(&otw, 0.0f, 1.0f);
+    AppendQuad(&otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+    AppendST(&otw, 1.0f, 1.0f);
+    AppendQuad(&otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+    otw.Close();
+}
