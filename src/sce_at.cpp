@@ -1,6 +1,7 @@
 #include "sce_at.h"
 #include "EtcModel.h"
 #include "area.h"
+#include "act_btn.h"
 #include "atari.h"
 #include "at_check.h"
 #include "cam_ctrl.h"
@@ -103,6 +104,15 @@ static void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at);
 static int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* pos, tagVec* pos2);
 static void doorLockTask(SCE_AT_DATA* at);
 static int atDoor(SCE_AT_DATA* at, cModel* model);
+static int atCheck(cModel* model, u32 who);
+void itemGetTask(SCE_AT_DATA* at);
+void itemFullTask(SCE_AT_DATA* at);
+static void itemMove();
+void cornerMove();
+static void itemLinkMove();
+static void modelFreeMove();
+static void ashleyHideMove();
+static void atNoHit(SCE_AT_DATA* at);
 static void modelFreeInit();
 static void modelFreeSet(void* bin, void* tpl);
 static void keyExecTask(SCE_AT_DATA* at);
@@ -231,7 +241,7 @@ void SceAtWorkLoopInit()
 }
 
 /* The areas of type 0 collect the models in them anew */
-void hitModelClear()
+static void hitModelClear()
 {
     SCE_AT_DATA* at = sceAtSetOtStart();
 
@@ -245,9 +255,205 @@ void hitModelClear()
     }
 }
 
-INCLUDE_ASM(SceAtCheck__Fv);
+void SceAtCheck()
+{
+    if (ashleyHideCk() == 1 && !Flg_ck(pG->status_flag, 11)) {
+        ashleyHideMove();
+    }
+    itemLinkMove();
+    if (Flg_ck(pG->stop_flag, 9)) {
+        return;
+    }
+    modelFreeMove();
+    SceAtWorkLoopInit();
+    if (Flg_ck(pG->debug_flag, 69)) {
+        return;
+    }
+    ItemMgr.flagclear();
+    hitModelClear();
+    itemMove();
+    cornerMove();
+    if (pSceAtSys->flag & 0x80000000) {
+        if (Flg_ck(pG->status_flag, 1)) {
+            pSceAtSys->flag &= ~0x80000000;
+        } else {
+            Flg_off(pG->status_flag, 2);
+        }
+    }
+    atCheck(pPL, 1);
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        cEm* em = EmMgr.fastAt(i);
+        if (pSUB && pSUB == em) {
+            atCheck(em, 8);
+        } else {
+            switch (em->id) {
+            case 0:
+            case 33:
+            case 35:
+            case 36:
+            case 38:
+            case 39:
+            case 40:
+            case 41:
+            case 42:
+            case 46:
+            case 59:
+                break;
+            default:
+                if (em->id >= 0x50) {
+                    break;
+                }
+            case 0x55:
+                if (EmMoveActiveCheck(em)) {
+                    atCheck(em, 2);
+                }
+                break;
+            }
+        }
+    }
+    Flg_off(pG->status_flag, 1);
+    Flg_off(pG->status_flag, 2);
+}
 
-INCLUDE_ASM(func_002665A0);
+/* Looks which areas a character stands in and starts what they do */
+static int atCheck(cModel* model, u32 who)
+{
+    Vec pos;
+    Vec front;
+    u32 trigger = 1;
+    int once;
+    SCE_AT_DATA* at;
+
+    model->state.field_0x00 &= ~1;
+    pos = model->pos;
+    pos.y += 250.0f;
+    front.x = 0.0f;
+    front.y = 250.0f;
+    front.z = 550.0f;
+    PSMTXMultVec(model->field_0x10, &front, &front);
+    if (who & 1) {
+        if (Flg_ck(pG->status_flag, 1)) {
+            trigger = 3;
+        }
+        if (Flg_ck(pG->status_flag, 2)) {
+            trigger |= 4;
+        }
+        SatMgr.hitCheck(pos, front, &front, NULL, 0, 0);
+    }
+
+    once = 0;
+    at = sceAtSetOtStart();
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        int type;
+
+        if (!(at->flag & 1)) {
+            continue;
+        }
+        if (!(at->who & who)) {
+            continue;
+        }
+        if (!areaHitCheck(at, model, &front, &pos)) {
+            if (at->type == 9) {
+                atNoHit(at);
+            }
+            continue;
+        }
+        SceAtSetHitFlg(at->id);
+        if (at->type == 2 && at->func == NULL) {
+            continue;
+        }
+        if (at->func) {
+            type = 2;
+        } else {
+            type = at->type;
+        }
+        if (at->hit_type & 8) {
+            u32 disp = 0;
+            u8 act_type = at->act_type;
+
+            switch (at->act_color) {
+            case 0:
+                break;
+            case 1:
+                disp = 0x80;
+                break;
+            case 2:
+                disp = 0x100;
+                break;
+            }
+            if (at->type == 1) {
+                disp |= 0x80;
+            } else if (at->type == 21) {
+                disp |= 0x100;
+            }
+            switch (type) {
+            case 1:
+                disp |= 0x80;
+                break;
+            case 14:
+                if (PlGetStatus() & 0x8000) {
+                    continue;
+                }
+                break;
+            case 18: {
+                if (pSUB == NULL) {
+                    continue;
+                }
+                Vec from = pPL->pos;
+                Vec to = pSUB->pos;
+                from.y += 500.0f;
+                to.y += 500.0f;
+                if (ashleyHideCk()) {
+                    continue;
+                }
+                if (SubCharHideCheck() != 1) {
+                    continue;
+                }
+                if (!(RouteCkPosToPosDis(&from, &to) < 5000.0f)) {
+                    continue;
+                }
+                ActBtn.set((ACTION_TYPE)act_type, (SCE_PRIORITY)at->priority, (void*)sce_at_func[type].func, at, 1,
+                           (ActionButton::DISP_FLAG)6, (ACTION_FUNC_TYPE)2, model);
+                continue;
+            }
+            case 3:
+                if (pG->field_0x04) {
+                    if (itemKind(at->item.id) != 7) {
+                        continue;
+                    }
+                }
+                break;
+            case 21:
+                if (at->field_0x37 & 1) {
+                    if (ABSF(Muku(&model->pos, &at->field_0x70, model->ang.y, PI)) > 60.0f * DEG_TO_RAD) {
+                        continue;
+                    }
+                }
+                disp |= 0x100;
+                break;
+            }
+            ActBtn.set((ACTION_TYPE)act_type, (SCE_PRIORITY)at->priority, (void*)sce_at_func[type].func, at, disp,
+                       (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)2, model);
+        } else if ((at->type == 1 && at->func == NULL && at->hit_type & 2 && trigger & 4) || at->hit_type & trigger) {
+            if (type < 22u) {
+                if (once && sce_at_func[type].once) {
+                    continue;
+                }
+                SceAtSetExecFlg(at->id);
+                if (sce_at_func[type].func(at, model) == 1) {
+                    once = 1;
+                }
+                if (at->hit_type & 0x80) {
+                    if (type == 2 && at->func == NULL) {
+                        continue;
+                    }
+                    SceAtSetEnable(at->id, false);
+                }
+            }
+        }
+    }
+    return once;
+}
 
 /* The area where its model is now */
 static void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at)
@@ -513,7 +719,7 @@ static void modelFreeSet(void* bin, void* tpl)
     }
 }
 
-void modelFreeMove()
+static void modelFreeMove()
 {
     for (u32 i = 0; i < 8; i++) {
         SCE_AT_MODEL_FREE* p = &model_free[i];
@@ -604,11 +810,33 @@ void itemModelFree(SCE_AT_DATA* at, int keep)
     }
 }
 
-INCLUDE_ASM(func_00267AD8);
+INCLUDE_ASM(itemGetTask__FP11SCE_AT_DATA);
 
-INCLUDE_ASM(func_00268678);
+INCLUDE_ASM(itemFullTask__FP11SCE_AT_DATA);
 
-INCLUDE_ASM(func_00268F50);
+int atItem(SCE_AT_DATA* at, cModel* model)
+{
+    SCE_AT_DATA_ITEM* item = &at->item;
+    SCE_TASK* task;
+
+    KeyClear(0x540EFCF1000ULL);
+    if (itemModelRead(at) == 1) {
+        task = SceExec(7, (void*)itemGetTask, at, 0, (SCE_PRIORITY)15, NULL);
+        if (task) {
+            SceSys.field_0x76 = 1;
+            task->task->attr |= 2;
+            item->model->setNoSuspend(1);
+        }
+        return 1;
+    } else {
+        task = SceExec(7, (void*)itemFullTask, at, 0, (SCE_PRIORITY)15, NULL);
+        if (task) {
+            SceSys.field_0x76 = 1;
+            task->task->attr |= 2;
+        }
+    }
+    return 1;
+}
 
 int atFlag(SCE_AT_DATA* at, cModel* model)
 {
@@ -708,7 +936,7 @@ int atNone(SCE_AT_DATA* at, cModel* model)
     return 0;
 }
 
-void atNoHit(SCE_AT_DATA* at)
+static void atNoHit(SCE_AT_DATA* at)
 {
 }
 
@@ -935,7 +1163,7 @@ static int ashleyHideCk()
 }
 
 /* Ashley comes out of the place where she hides, when the player whistles */
-void ashleyHideMove()
+static void ashleyHideMove()
 {
     SCE_AT_DATA* at = sceAtSetOtStart();
 
@@ -1628,7 +1856,7 @@ int SceAtSearchLadder(cEm* em, tagVec& pos, float& ang, s8& step)
 INCLUDE_ASM(cornerMove__Fv);
 
 /* The items that hang, fall, or are gone after a time */
-void itemMove()
+static void itemMove()
 {
     SCE_AT_DATA* at = sceAtSetOtStart();
 
@@ -2150,7 +2378,84 @@ void SceAtLinkEtcDead(u32 id, u32 etc_no, u32 mode)
     }
 }
 
-INCLUDE_ASM(func_0026D030);
+/* Whether the enemy that an area waits for is dead; for an item, whether it lets go of it */
+static inline int emGone(SCE_AT_DATA* at, cEm* em)
+{
+    if (em) {
+        if (at->type == 3) {
+            if (em->checkStatus((EM_STATUS)8) == 1) {
+                return 1;
+            }
+            return 0;
+        }
+        {
+        if (!em->checkStatus((EM_STATUS)5)) {
+            return 1;
+        }
+        return 0;
+        }
+    }
+    if (CkEmDie(at->field_0x47)) {
+        return 1;
+    }
+    return 0;
+}
+/* The areas that wait for an enemy to die or for something in the room to break */
+static void itemLinkMove()
+{
+    SCE_AT_DATA* at = sceAtSetOtStart();
+
+    while ((at = sceAtGetOtAddr(at)) != NULL) {
+        switch (at->field_0x46) {
+        case 0:
+            break;
+        case 1: {
+            cEm* em = GetEmPtrFromList(at->field_0x47);
+            if (emGone(at, em) == 1) {
+                if (at->flag & 1) {
+                    SceAtSetEnable(at->id, false);
+                } else if (at->type == 3) {
+                    if (at->item.field_0x2c == 0 || at->item.field_0x2c == 6) {
+                        at->item.field_0x2c = itemEffType(at->item.id);
+                    }
+                    if (!itemSaveCk(at->item.id, at->item.field_0x2c)) {
+                        SceAtSetEnable(at->id, true);
+                        itemFlgOn(&at->item);
+                        at->item.field_0x31 = 0x3D;
+                        at->item.flag |= 0x20;
+                    } else {
+                        SceAtSetEnable(at->id, true);
+                    }
+                } else {
+                    SceAtSetEnable(at->id, true);
+                }
+                at->field_0x46 = 0;
+                at->field_0x47 = 0;
+            }
+            if (at->type == 3 && !(at->item.flag & 1)) {
+                em = GetEmPtrFromList(at->field_0x47);
+                if (em && !(at->item.flag & 1)) {
+                    SceAtSetEmItem(em, (SCE_AT_ITEM*)at);
+                }
+            }
+            break;
+        }
+        case 2: {
+            cEm* em;
+            if (getRoomEtcBreak(at->field_0x47, &em, 0) == 1 && *GetEtcFlgPtr(at->field_0x47, pG->room_no) & 1) {
+                if (at->flag & 1) {
+                    SceAtSetEnable(at->id, false);
+                } else {
+                    SceAtSetEnable(at->id, true);
+                }
+                at->field_0x46 = 0;
+                at->field_0x47 = 0;
+            }
+            break;
+        }
+        }
+    }
+}
 
 int SceAtSetEmItem(cEm* em, u32 id)
 {

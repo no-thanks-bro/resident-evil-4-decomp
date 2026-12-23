@@ -99,7 +99,7 @@ struct MODEL_MATERIAL {
 };
 
 struct cModelState {
-    s32 field_0x00;                  /* 0x00 */
+    u32 field_0x00;                  /* 0x00 */
     u32 field_0x04;                  /* 0x04 */
     s32 field_0x08;                  /* 0x08 */
     float field_0x0c;                /* 0x0C */

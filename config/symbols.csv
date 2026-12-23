@@ -771,6 +771,9 @@ main,0x267718,modelFreeInit__Fv
 main,0x267740,modelFreeSet__FPvT0
 main,0x2677b0,modelFreeMove__Fv
 main,0x267840,itemModelRead__FP11SCE_AT_DATA
+main,0x267ad8,itemGetTask__FP11SCE_AT_DATA
+main,0x268678,itemFullTask__FP11SCE_AT_DATA
+main,0x268f50,atItem__FP11SCE_AT_DATAP6cModel
 main,0x267a10,itemModelFree__FP11SCE_AT_DATAi
 main,0x269050,atFlag__FP11SCE_AT_DATAP6cModel
 main,0x269280,atMes__FP11SCE_AT_DATAP6cModel
@@ -836,6 +839,8 @@ main,0x26b4b0,cornerMove__Fv
 main,0x26e870,itemEffSet__FP11SCE_AT_DATAP6cModel
 main,0x26f0f0,itemEffSetEnd__FP11SCE_AT_DATAP6cModel
 main,0x26b950,itemMove__Fv
+main,0x2665a0,atCheck__FP6cModelUi
+main,0x26d030,itemLinkMove__Fv
 main,0x456250,pl_corner
 main,0x3257b0,leonHairParts
 main,0x3257b8,leonHairParent
