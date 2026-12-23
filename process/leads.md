@@ -369,3 +369,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - **Rooms (`rXXX.cpp`)**: read `process/notes/G16_rooms.md` first; `tools/draft_room.py rXXX --file` writes a first version of the whole file from the headers.
 - The white colour `ff ff ff ff 0 0 0 0` is not in `fade.h`: `sce_com`, `eye_of_ada` and `sscrn` fade too and do not have it. It is in `fade_white.h` now, the `""` in
   `noname.h` (both proven by rooms: r11a). With them `sce_sys`, `fade`, `movie_browser`, `tv_mode`, `pl_sub`, `obj18` can lose their `INCLUDE_DATA`.
+- Next in this group: `pl_ada` (pl02) and `pl_wesker` (pl0d) are 20-27 functions like `pl_leon` (cloth, hands, face, head); `pl0e` (the second boat, 58 functions, most without a name) shares its ways with `pl0f`. `scratch` listings are gone with the lane: `tools/funcasm.py` makes them anew.

@@ -189,3 +189,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] `bc1f +2; addiu s,1; daddu s,0` where ours has `s = 1` before and `bc1tl` -> both ways written: `if (ABSF(ang) < X) side = 0; else side = 1;` (Em3c_R1_06).
 - [code] `lbu v0; beqz v0; addiu v0,-1; sltiu v0,2` where ours loads the byte twice or has `slti 3` -> a local `u8 no = em->motion.se_no;`, `if (no == 0) return; if (no == 1 || no == 2)` (Em3cFootSe).
 - [data] a module file is 16 bytes short although `try.py --data` finds everything equal -> `#include "new.h"` is missing: its "bad_alloc" is the first text in .rodata (em3c).
+- [data order] A `static const` position is 16 further than in the game, or lands at the end of the file -> `static const tagVec` (aligned 8, `Vec` is 16); a file-wide constant used in two functions is `&(Vec){ 0.0f, 0.0f, 0.0f }` in both (pl_luis).
+- [code] A byte is read again right after its test, `if (flag & 8) { flag &= ~8; }`, ours reads it once -> an inline member for the test (`cFlag8` in `pl_class.h`); for `em->r_no[1]` before `case 0:` an empty `case 1: break;` in the `switch` (cRoutine::moveFootwork).
+- An inline member written in a class whose table of virtual functions is in the unit is always in the object, even unused: one that the game does not have must stand elsewhere (cSubLuis).

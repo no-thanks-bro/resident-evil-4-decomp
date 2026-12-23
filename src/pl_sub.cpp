@@ -1341,8 +1341,7 @@ void SetSubDamage(cEm* em, void (*func)())
     if (sub) {
         if (sub->id == 2) {
             cSubSubLeon* leon = (cSubSubLeon*)sub;
-            leon->field_0x6c4 = func;
-            leon->field_0x6cc |= 0x40;
+            leon->setEmFunc(func);
             leon->setRno(4, 0, 0, 0);
             sub->dmg_info.set(0, 10);
             sub->atari_info.onOba();
