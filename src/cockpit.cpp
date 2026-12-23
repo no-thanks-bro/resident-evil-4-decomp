@@ -152,7 +152,7 @@ void LifeMeter::roomInit()
     danger_color2[1] = unit->field_0x135;
     danger_color2[2] = unit->field_0x136;
     danger_color2[3] = unit->field_0x137;
-    field_0x00 = 0;
+    boss = NULL;
     move();
 }
 

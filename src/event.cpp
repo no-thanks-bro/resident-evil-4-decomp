@@ -1,3 +1,4 @@
+#define EVENT_CPP
 #include "event.h"
 #include "ctrl.h"
 #include "data_swap.h"

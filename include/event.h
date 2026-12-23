@@ -214,7 +214,14 @@ public:
     void ActBtnInit();
     int SetMod(const char*, u32, u8, u32, u8, int*);
     int GetMod(u32*, const char*, u8*, int*);
-    void FlgOnStatus(EvtStatusFlag no) { Flg_on(status, no); }
+    void FlgOnStatus(EvtStatusFlag no);
+    /* The event is left out up to a cut. */
+    void CancelCut(int cut)
+    {
+        FlgOnStatus((EvtStatusFlag)3);
+        cancel_cut = cut;
+        RunEvtCancel(1);
+    }
     void FlgOffStatus(EvtStatusFlag no) { Flg_off(status, no); }
     bool FlgCkStatus(EvtStatusFlag no) { return Flg_ck(status, no) != 0; }
 };
@@ -224,6 +231,11 @@ struct EVT_READ {
     u8 swap;                         /* 0x1: its data are swapped with those of the enemy */
     u8 field_0x02[2];                /* 0x2 */
 };
+
+/* FAKE: the rooms call this function, though event.cpp has it as an inline one in this place. */
+#ifdef EVENT_CPP
+inline void Event::FlgOnStatus(EvtStatusFlag no) { Flg_on(status, no); }
+#endif
 
 class EventMgr : public cManager<Event> {
 public:

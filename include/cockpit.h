@@ -85,9 +85,11 @@ public:
     void move();
 };
 
+class cEm;
+
 class LifeMeter {
 public:
-    s32 field_0x00;                  /* 0x00 */
+    cEm* boss;                       /* 0x00: whose life is shown too */
     float life;                      /* 0x04: goes slowly to the life of the player */
     s8 level;                        /* 0x08: how much the greatest life has grown */
     float color[4];                  /* 0x0C */
