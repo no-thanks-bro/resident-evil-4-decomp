@@ -4,13 +4,16 @@
 #include "types.h"
 #include "vec.h"
 #include "at_check.h"
+#include "cam_ctrl.h"
+#include "camera.h"
 #include "em.h"
 #include "em_cloth.h"
 #include "motion.h"
 #include "roomdata.h"
 
 class cCtrl;
-class cObj;
+class cObj00;
+class cObjWep;
 class cPlayer;
 
 /* What em32 has in addition to every enemy. */
@@ -42,12 +45,13 @@ struct EM32_WORK {
     float field_0x830;                /* 0x830 */
     float field_0x834;                /* 0x834 */
     float field_0x838;                /* 0x838 */
-    u8 field_0x83c[0x144];            /* 0x83C */
+    u8 field_0x83c[0x4];              /* 0x83C */
+    CAMERA camera;                    /* 0x840 */
     Vec field_0x980;                  /* 0x980 */
     u8 field_0x990[0x10];             /* 0x990 */
     Vec field_0x9a0;                  /* 0x9A0 */
     float field_0x9b0;                /* 0x9B0 */
-    float field_0x9b4;                /* 0x9B4 */
+    u32 field_0x9b4;                  /* 0x9B4: what setNext was last called with */
     float field_0x9b8;                /* 0x9B8 */
     u32 field_0x9bc;                  /* 0x9BC */
     u32 field_0x9c0;                  /* 0x9C0 */
@@ -63,9 +67,9 @@ struct EM32_WORK {
     MOTION_INFO* field_0xb3c;         /* 0xB3C */
     s32 field_0xb40;                  /* 0xB40 */
     u8 field_0xb44[0x4];              /* 0xB44 */
-    cModel* field_0xb48;              /* 0xB48 */
-    cObj* field_0xb4c;                /* 0xB4C */
-    cObj* field_0xb50;                /* 0xB50 */
+    cObj00* field_0xb48;              /* 0xB48: the player in two parts */
+    cObj00* field_0xb4c;              /* 0xB4C */
+    cObjWep* field_0xb50;             /* 0xB50 */
     float field_0xb54;                /* 0xB54 */
     float field_0xb58;                /* 0xB58 */
     cCtrl* field_0xb5c;               /* 0xB5C */
@@ -87,13 +91,14 @@ struct EM32_WORK {
     u8 field_0xbad;                   /* 0xBAD */
     u8 field_0xbae;                   /* 0xBAE */
     u8 field_0xbaf;                   /* 0xBAF */
-    /* size 0xBB0 */
+    ATTACH_CAMERA attach_camera;      /* 0xBB0 */
+    /* size 0xC80 */
 };
 
 class cEm32 : public cEm {
 public:
     EM32_WORK wk;                     /* 0x4D0 */
-    /* size 0x1080 */
+    /* size 0x1150 */
 
     virtual void move();
     virtual void setNext(u32 no);
