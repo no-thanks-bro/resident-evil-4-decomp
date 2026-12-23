@@ -47,6 +47,7 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -61,6 +62,7 @@ CONFIG = os.environ.get("CC_CONFIG") or os.path.join(ROOT, "config", "compiler.j
 CACHE = os.environ.get("CC_CACHE") or os.path.join(ROOT, "build", "cache")
 VERSION = "2"       # part of every key: raise it when the meaning of a key changes
 TIMEOUT = 300
+WAITS = (60, 120, TIMEOUT)     # a Windows program hangs now and then without using any time: start it again
 Result = collections.namedtuple("Result", "obj key cached pre deps log profile")
 MARK = re.compile(r'^#(?:line)?[ \t]+\d+[ \t]+"((?:[^"\\]|\\.)*)"[^\n]*$', re.M)
 INCL = re.compile(r'\.inc(?:lude|bin)\s+\\?"([^"\\]+)\\?"')
@@ -173,6 +175,22 @@ def put(path, data):
     os.replace(tmp, path)
 
 
+def run_limited(cmd, waits):
+    """Runs cmd, at most waits[0] seconds, then once more for each further limit. Stops it with its children."""
+    # always the same environment: SN's assembler leaves a few bytes of its stack in the debug section
+    env = {"PATH": os.environ["PATH"], "LC_ALL": "C.UTF-8"}
+    for wait in waits:
+        p = subprocess.Popen(cmd, cwd=ROOT, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, start_new_session=True)
+        try:
+            out, err = p.communicate(timeout=wait)
+            return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+    raise subprocess.TimeoutExpired(cmd, waits[-1])
+
+
 def run_step(step, prof, fl, src, dst):
     d = os.path.join(ROOT, "tools", "compilers", prof.get("path", "")).rstrip("/")
     cmd = []
@@ -184,9 +202,7 @@ def run_step(step, prof, fl, src, dst):
     if step["run"] == "wibo":
         cmd.insert(0, "wibo")
     try:
-        # always the same environment: SN's assembler leaves a few bytes of its stack in the debug section
-        p = subprocess.run(cmd, cwd=ROOT, env={"PATH": os.environ["PATH"], "LC_ALL": "C.UTF-8"}, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE, timeout=TIMEOUT)
+        p = run_limited(cmd, WAITS if step["run"] == "wibo" else (TIMEOUT,))
     except OSError as e:
         raise CompileError("%s: cannot run %s (%s)" % (step["name"], cmd[0], e.strerror))
     except subprocess.TimeoutExpired:
