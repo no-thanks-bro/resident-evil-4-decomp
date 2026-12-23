@@ -134,7 +134,7 @@ relatives; the next agent goes on where the last one stopped.
 | G23 | lane 14, 3rd session (all others complete; there is no `r319`) | the three big rooms of the island: `r31b` 30, `r31c` 31, `r320` 36 KB; first drafts in `scratch/` of the lane |
 | G19 | done | rooms `r400` to `r40f` |
 | G25 | done | files no part had named: the `emNN_set` files, `st2` to `st5`, `r410` `r411`, four players, seven small units of the main file |
-| G24 | lane 5, 2nd session | rooms `r500` to `r532`, small ones first, without those of G26 |
+| G24 | lane 5, 3rd session (24 rooms and `st5` complete) | the rest of stage 5: `r505` `r50e` `r507` `r504` `r506` `r50f`, in this order; the big ones are G26 |
 | G26 | lane 2 | the big rooms of stage 5: `r503` and `r508` (same size, probably copies), `r51e`, `r518`, `r500`, `r502`, `r513` |
 
 ## The tail
