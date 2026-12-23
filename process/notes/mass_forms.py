@@ -3,6 +3,10 @@ become functions F0_, F1_, ... of one source, and their assembly text is compare
 
     tools/dk.sh python3 process/notes/mass_forms.py ONE.cpp --make     the parked form alone: writes scratch/target.s (with t2 for t1)
     tools/dk.sh python3 process/notes/mass_forms.py V.cpp [--all | --show NAME | --grep REGEX]
+
+For a function of another file: PC=1, TG=<file of the target text>, B=<functions in one compile>; scratch/pc_head.h is that file as `tools/cc.py SRC -E`
+gives it, cut off in front of its first function, scratch/pc_mac.h its macros (`cpp -dM`). The name of the function stands in main(). For
+the target take the nearest form (--make) and put the game's registers into it.
 """
 import sys,re,subprocess,os,tempfile,collections,concurrent.futures as cf
 sys.path.insert(0,'tools'); import late_loads

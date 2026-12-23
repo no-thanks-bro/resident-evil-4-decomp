@@ -361,3 +361,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] In front of a loop `srl v0, w, 1; daddu a3, v0; andi v0, v0, 0xFFFF`, in the loop `andi a0, a3, 0xFFFF`, and no variable gives it -> there is none: the expression
   (`w / 2`, `w` a `u16`) is written out at each use, also in the loop's condition. The copy right behind the first calculation comes from cse (`cse_set_around_loop`): a value of the
   loop's test that was calculated in front of the loop already. A variable `half` hides this (`drawFrame` of ps2sofdec: 430 forms with a variable and 43,000 permutations, none matched).
+- [regs] saved registers go round in a ring of three, the instructions are the same, and a variable that lives long has `$s0` though its priority is lower: it is copied from one that lives in a single block over
+  a call (that one gets `$s0` first, the other wants the same, the rest avoid it: regs_someone_prefers). In the source: `T* p = &a->b;` in front of the `if` with the calls, used behind it, while earlier uses write `a->b`
+  (PenClothMove3). Try every place of the declaration with every choice of uses: `process/notes/mass_forms.py` compiles 700 forms of 1,500 instructions in about a minute.
