@@ -43,10 +43,12 @@ inline u64 DMA_CALL(u32 adr) { return (u64)0x50000000 | ((u64)(adr & 0x0FFFFFFF)
 /* The same for a kind of tag that is given by its number (1 = CNT, 3 = REF) */
 inline u64 DMA_TAG(u32 qwc, u32 id) { return (u64)qwc | ((u64)id << 28); }
 
-/* The same with an address (5 = CALL); spr = the address is in the scratch pad */
-inline u64 DmaTag(u32 qwc, u32 id, u32 adr, u32 spr = 0)
+enum DMA_ID { ID_CNT = 1, ID_REF = 3, ID_CALL = 5, ID_END = 7 };
+
+/* All fields of a DMA tag */
+inline u64 DmaTag(u32 qwc, u32 pce, u32 id, u32 irq, u32 addr, u32 spr)
 {
-    return (u64)qwc | ((u64)id << 28) | ((u64)(adr & 0x0FFFFFFF) << 32) | ((u64)spr << 63);
+    return (u64)qwc | (u64)pce << 26 | (u64)id << 28 | (u64)irq << 31 | (u64)(addr & 0x0FFFFFFF) << 32 | (u64)spr << 63;
 }
 
 /* Codes for the interface to the vector unit: wait until it is ready, pass qwc quadwords on to the graphics synthesizer */

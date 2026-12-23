@@ -291,6 +291,14 @@ inline void StoreQuad(OTW* otw, u128 v)
     otw->vif1_ptr = next.p;
 }
 
+inline void StoreMatrix(OTW* otw, const Mtx m)
+{
+    PACKET_PTR next;
+    next.p = otw->vif1_ptr;
+    PutMatrix(next.p, m);
+    otw->vif1_ptr = next.p;
+}
+
 /* Leaves the place for num quadwords that are written later. */
 inline void Reserve(OTW* otw, u128*& p, u32 num)
 {

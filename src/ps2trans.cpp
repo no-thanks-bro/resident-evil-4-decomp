@@ -124,13 +124,13 @@ static inline void MatrixPalette(cModel* model)
 }
 
 /* Which of the two buffers of the vector unit the next model goes to. */
-static inline u32 ModelBuffer(PS2GLOBAL* gl) { return gl->field_0x270; }
+static inline u8 ModelBuffer(PS2GLOBAL* gl) { return gl->field_0x270; }
 static inline void FlipModelBuffer(PS2GLOBAL* gl) { gl->field_0x270 ^= 1; }
 
 /* The registers for a list of polygons. */
 static inline void SetDrawEnv(OTW* otw, u64 zbuf, u64 frame, u64 test, u64 alpha, u64 tex1, u64 tex0, u64 miptbp1)
 {
-    StoreQuad(otw, DmaTag(12, 1, 0), VIF_FLUSH, VIF_DIRECT(5));
+    StoreQuad(otw, DmaTag(12, 0, ID_CNT, 0, 0, 0), VIF_FLUSH, VIF_DIRECT(5));
     StoreQuad(otw, GifTag(4, 1, 0, 0, 0, 1), 0xE);
     StoreQuad(otw, 0, SCE_GS_NOP);
     StoreQuad(otw, zbuf, SCE_GS_ZBUF_1);
@@ -143,6 +143,26 @@ static inline void SetDrawEnv(OTW* otw, u64 zbuf, u64 frame, u64 test, u64 alpha
     StoreQuad(otw, tex1, SCE_GS_TEX1_1);
     StoreQuad(otw, tex0, SCE_GS_TEX0_1);
     StoreQuad(otw, miptbp1, SCE_GS_MIPTBP1_1);
+}
+
+/* The same for the highlights, in the second set of registers. */
+static inline void SetSpecularEnv(OTW* otw)
+{
+    StoreQuad(otw, DmaTag(6, 0, ID_CNT, 0, 0, 0), 0, VIF_DIRECT(6));
+    StoreQuad(otw, GifTag(5, 1, 0, 0, 0, 1), 0xE);
+    StoreQuad(otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 0), SCE_GS_ZBUF_2);
+    if (PS2VIF1::current_type == MPGTYPE_SSCRN) {
+        StoreQuad(otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0), SCE_GS_FRAME_2);
+    } else {
+        StoreQuad(otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_2);
+    }
+    StoreQuad(otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_2);
+    if (PS2VIF1::current_type == MPGTYPE_SSCRN) {
+        StoreQuad(otw, SCE_GS_SET_ALPHA(0, 2, 1, 1, 0x80), SCE_GS_ALPHA_2);
+    } else {
+        StoreQuad(otw, SCE_GS_SET_ALPHA(0, 2, 2, 1, 0x80), SCE_GS_ALPHA_2);
+    }
+    StoreQuad(otw, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_2);
 }
 
 /* The matrices of the camera, and the registers that stay the same for all models. */
@@ -303,7 +323,129 @@ void AppendModelOt(cModel* model)
     }
 }
 
-INCLUDE_ASM(InsertPacket__FP6cModel);
+/* Draws a model; its points are made from the matrices of its parts by the vector unit. */
+void InsertPacket(cModel* model)
+{
+    if (!STA_CK(STATUS_FLAG_37) && model->field_0x398 && model->be_flag & 0x10) {
+        DrawFootShadow(model);
+    }
+    model->otw.Open();
+    cModelInfo* info = model->model_info;
+    Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
+    Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
+    f32 scale = calc_src_col(amb, mat, model);
+    ScaleByW(mat, amb);
+    ZBUF_REG zbuf_reg;
+    if (model->field_0x154 == 1) {
+        zbuf_reg.value = 0;
+        zbuf_reg.bits.ZBP = 0xE0;
+        zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
+        zbuf_reg.bits.ZMSK = 1;
+    } else {
+        zbuf_reg.value = 0;
+        zbuf_reg.bits.ZBP = 0xE0;
+        zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
+        zbuf_reg.bits.ZMSK = 0;
+    }
+    u64 zbuf = zbuf_reg.value;
+    u64 frame = SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000);
+    u64 test_solid = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
+    u64 test_alpha = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
+    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
+    u32 light_adr = LightPacket(&model->otw);
+    u32 spec_adr = 0;
+    MatrixPalette(model);
+    Mtx* pad = (Mtx*)SCRATCH_PAD;
+    Mtx mtx;
+    u64 tex1 = 0;
+    bool mip = false;
+    if (PS2VIF1::specular == 1) {
+        calc_specular_mtx(model, mtx);
+    }
+    do {
+        if (!(info->be_flag & 0x8)) {
+            info = info->next_info;
+            continue;
+        }
+        if (model->field_0x157 == 7) {
+            if (model->be_flag & 0x08000000) {
+                if (!(info->be_flag & 0x40)) {
+                    info = info->next_info;
+                    continue;
+                }
+            } else {
+                if (info->be_flag & 0x40) {
+                    info = info->next_info;
+                    continue;
+                }
+            }
+        }
+        cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+        cModelData* data = info->model_data;
+        for (u32 i = 0; i < info->field_0x28; i++, poly++) {
+            TEXHeader* tex = &info->tex_palette->header[poly->field_0x01];
+            if (info->blend_flag & 0x4) {
+                TexBlend(poly, info, tex);
+                mip = true;
+                tex1 = SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0);
+            } else {
+                PS2TEX::BuildTex(tex, &model->otw, tex1, mip);
+            }
+            if (PS2VIF1::specular == 1) {
+                specular_setup(poly, info, tex, mtx, mat, spec_adr, &model->otw);
+            }
+            POLY_PACKET* pkt = (POLY_PACKET*)((u32)data + poly->num);
+            u8* p = &pkt->num;
+            u32 qwc = pkt->num * 4 + 3;
+            u32 next = (u32)pkt + pkt->next;
+            u32 alpha;
+            if (model->field_0x156 != 5) {
+                alpha = tex->field_0x06;
+            } else {
+                alpha = 0;
+            }
+            if (ModelBuffer(&ps2gl)) {
+                StoreQuad(&model->otw, DmaTag(qwc, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(qwc, 0x2E3));
+            } else {
+                StoreQuad(&model->otw, DmaTag(qwc, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(qwc, 0x298));
+            }
+            u8 num = *p++;
+            StoreQuad(&model->otw, alpha & 1, light_adr, *(u32*)&scale, spec_adr);
+            StoreQuad(&model->otw, *(u128*)&amb);
+            StoreQuad(&model->otw, *(u128*)&mat);
+            while (num--) {
+                StoreMatrix(&model->otw, pad[*p++]);
+            }
+            StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, ((u32)p + 0xF) & ~0xF, 0), 0);
+            SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+            if (PS2VIF1::specular == 1) {
+                SetSpecularEnv(&model->otw);
+            }
+            if (STA_CK(STATUS_FLAG_19) && model->field_0x156 == 6) {
+                if (ModelBuffer(&ps2gl)) {
+                    StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(38));
+                } else {
+                    StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(28));
+                }
+            } else {
+                if (ModelBuffer(&ps2gl)) {
+                    StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(10));
+                } else {
+                    StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(0));
+                }
+            }
+            if (pkt->two) {
+                StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, next, 0), 0);
+            }
+            FlipModelBuffer(&ps2gl);
+        }
+        info = info->next_info;
+    } while (info);
+    if (model->field_0x157 == 7) {
+        model->be_flag |= 0x08000000;
+    }
+    model->otw.Close();
+}
 
 /* A part of the scenery: it has one matrix. The vector unit works out what is needed to clip it (ClipModel) while the packet is written. */
 void InsertPacketSCR(cModel* model)
@@ -329,15 +471,16 @@ void InsertPacketSCR(cModel* model)
         zbuf_reg.bits.ZMSK = 0;
     }
     u64 zbuf = zbuf_reg.value;
+    u64 frame = SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000);
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
     u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
     PS2GLOBAL* gl = &ps2gl; /* FAKE: a name for the first use only, it gives the registers and the number of constants kept over the loop */
     model->otw.Open();
     if (ModelBuffer(gl)) {
-        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
+        StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
     } else {
-        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x298));
+        StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));
     }
     f32 rate = model->field_0x15c_b[1] == 0 ? 1.0f : 0.0f;
     StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
@@ -362,15 +505,15 @@ void InsertPacketSCR(cModel* model)
         }
         POLY_PACKET* packet = (POLY_PACKET*)((u32)data + poly->num);
         u32 next = (u32)packet + packet->next;
-        StoreQuad(&model->otw, DmaTag(0, 5, (u32)packet + 0x10), 0);
-        SetDrawEnv(&model->otw, zbuf, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+        StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, (u32)packet + 0x10, 0), 0);
+        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
         if (ModelBuffer(&ps2gl)) {
-            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(24));
+            StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(24));
         } else {
-            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(20));
+            StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(20));
         }
         if (packet->two) {
-            StoreQuad(&model->otw, DmaTag(0, 5, next), 0);
+            StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, next, 0), 0);
         }
         poly++;
     }
@@ -847,15 +990,16 @@ void InsertPacketSCRThermo(cModel* model)
         zbuf_reg.bits.ZMSK = 0;
     }
     u64 zbuf = zbuf_reg.value;
+    u64 frame = SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000);
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
     u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
     PS2GLOBAL* gl = &ps2gl; /* FAKE: a name for the first use only, it gives the registers and the number of constants kept over the loop */
     model->otw.Open();
     if (ModelBuffer(gl)) {
-        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
+        StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
     } else {
-        StoreQuad(&model->otw, DmaTag(11, 1, 0), 0x01000404, VIF_UNPACK(11, 0x298));
+        StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));
     }
     f32 rate = model->field_0x15c_b[1] == 0 ? 1.0f : 0.0f;
     StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
@@ -880,15 +1024,15 @@ void InsertPacketSCRThermo(cModel* model)
         }
         POLY_PACKET* packet = (POLY_PACKET*)((u32)data + poly->num);
         u32 next = (u32)packet + packet->next;
-        StoreQuad(&model->otw, DmaTag(0, 5, (u32)packet + 0x10), 0);
-        SetDrawEnv(&model->otw, zbuf, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+        StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, (u32)packet + 0x10, 0), 0);
+        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
         if (ModelBuffer(&ps2gl)) {
-            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(24));
+            StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(24));
         } else {
-            StoreQuad(&model->otw, DmaTag(0, 1, 0), 0, VIF_MSCAL(20));
+            StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(20));
         }
         if (packet->two) {
-            StoreQuad(&model->otw, DmaTag(0, 5, next), 0);
+            StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, next, 0), 0);
         }
         poly++;
     }
