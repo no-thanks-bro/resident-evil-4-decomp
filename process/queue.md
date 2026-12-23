@@ -129,7 +129,7 @@ relatives; the next agent goes on where the last one stopped.
 | G11 | done (`process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | done | players of the modules: `pl0e` 18, `pl_ada`, `pl_wesker` |
-| G14 | lane 1 | screens: `ss_map` 43 |
+| G14 | done | screens: `ss_map` 43 |
 | G20 | lane 8 | screens: `ss_shop` 39 |
 | G21 | lane 7 | screens: `ss_pzzl` 33 |
 | G15 | lane 2 | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
@@ -138,4 +138,5 @@ relatives; the next agent goes on where the last one stopped.
 | G22 | lane 16 | rooms of the castle, second half: `r216` to `r22c`, small ones first |
 | G18 | lane 10 | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
 | G23 | lane 14 | rooms of the island, second half: `r319` to `r333`, small ones first |
-| G19 | open | rooms `r400` to `r40f`, `r500` to `r532` |
+| G19 | lane 1 | rooms `r400` to `r40f`, small ones first |
+| G24 | open | rooms `r500` to `r532`, small ones first |
