@@ -31,8 +31,8 @@ struct EM30_WORK {
     CLOTH_INFO cloth0;               /* 0x2E8 */
     CLOTH_INFO cloth1;               /* 0x348 */
     u8 field_0x3a8[0x60];            /* 0x3A8 */
-    cModelInfo* field_0x408;         /* 0x408 */
-    cModelInfo* field_0x40c;         /* 0x40C */
+    cModelInfo* add_model0;          /* 0x408: not drawn when it begins with its parasites out */
+    cModelInfo* add_model1;          /* 0x40C: the same */
     cObj16* parasite[3];             /* 0x410 */
     cObj16* parasite_parts[3][5];    /* 0x41C */
 };

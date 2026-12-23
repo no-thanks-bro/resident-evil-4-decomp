@@ -161,13 +161,13 @@ static void Em30_R0_Init(cEm30* em)
         em->r_no[0] = 0xFF;
         return;
     }
-    wk->field_0x408 = ModInfoMgr.create(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 7));
-    if (wk->field_0x408) {
-        em->addModel(wk->field_0x408);
+    wk->add_model0 = ModInfoMgr.create(DataAdr(em->motion_data, 6), DataAdr(em->motion_data, 7));
+    if (wk->add_model0) {
+        em->addModel(wk->add_model0);
     }
-    wk->field_0x40c = ModInfoMgr.create(DataAdr(em->motion_data, 8), DataAdr(em->motion_data, 7));
-    if (wk->field_0x40c) {
-        em->addModel(wk->field_0x40c);
+    wk->add_model1 = ModInfoMgr.create(DataAdr(em->motion_data, 8), DataAdr(em->motion_data, 7));
+    if (wk->add_model1) {
+        em->addModel(wk->add_model1);
     }
     info = ModInfoMgr.create(DataAdr(em->motion_data, 9), DataAdr(em->motion_data, 5));
     if (info) {
@@ -204,11 +204,11 @@ static void Em30_R0_Init(cEm30* em)
     wk->flag = 0;
     wk->neck_ang = 0.0f;
     if (em->em_flag & 0x80000000) {
-        if (wk->field_0x408) {
-            wk->field_0x408->be_flag &= ~8;
+        if (wk->add_model0) {
+            wk->add_model0->be_flag &= ~8;
         }
-        if (wk->field_0x40c) {
-            wk->field_0x40c->be_flag &= ~8;
+        if (wk->add_model1) {
+            wk->add_model1->be_flag &= ~8;
         }
         Em30ParasiteSet(em, 0);
         Em30ParasiteSet(em, 1);
