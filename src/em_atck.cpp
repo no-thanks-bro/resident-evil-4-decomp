@@ -994,7 +994,257 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
     return num;
 }
 
-INCLUDE_ASM(GetWepTargetList2__FP6tagVecT0P12tagTARGET_WKUiT0T0RUiUsUi);
+/* The enemies on a line up to the first wall, the nearest first; hit, normal and wall: where the wall is */
+int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tagVec* hit, tagVec* normal, u32& wall, u16 wep,
+                      u32 flag)
+{
+    Mtx mat;
+    Vec v;
+    int num = 0;
+    float dist;
+    cEm* first_em;
+    YARARE_INFO* first;
+    cEm* em;
+    int i;
+    int j;
+    YARARE_INFO* yarare;
+    cParts* parts;
+
+    u32 attr = wep != 0x10 ? 0x400000 : 0;
+    wall = EatMgr.hitCheck(*from, *to, hit, normal, 0, attr);
+    if (wall) {
+        dist = SQ_DIST(from, hit);
+    } else {
+        dist = 1e16f;
+        *hit = *to;
+        normal->x = 0.0f;
+        normal->y = 0.0f;
+        normal->z = 0.0f;
+    }
+    PSVECSubtract((Vec*)to, (Vec*)from, &v);
+    if (v.x == v.z) {
+        PSMTXIdentity(mat);
+    } else {
+        PSMTXRotRad(mat, 'y', Vu0Atan2f(v.x, v.z));
+    }
+    TransMatrix(mat, *(Vec*)from);
+    if (!PSMTXInverse(mat, mat)) {
+        PSMTXIdentity(mat);
+    }
+    first = NULL;
+    first_em = NULL;
+    for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
+        em = EmMgr.at(i);
+        if (wep == 0x2E) {
+            break;
+        }
+        if (!em->isAlive()) {
+            continue;
+        }
+        if (em->id != 0x51 && em->id != 0x5E) {
+            continue;
+        }
+        if (em->hp <= 0) {
+            continue;
+        }
+        parts = em->getPartsPtr(0);
+        switch (em->id) {
+        case 0x2B:
+        case 0x2F:
+        case 0x31:
+        case 0x37:
+        case 0x38:
+        case 0x3B:
+        case 0x3E:
+        case 0x5D:
+            break;
+        default:
+            PSMTXMultVec(mat, &parts->world, &v);
+            if (v.z < -10000.0f || v.x > 10000.0f || v.x < -10000.0f) {
+                continue;
+            }
+            break;
+        }
+        yarare = emLineAtCk(em, from, to, dist, wep);
+        if (yarare == NULL) {
+            continue;
+        }
+        yarare->field_0x2c |= 0x4000;
+        if (first && yarare->field_0x30 > first->field_0x30) {
+            continue;
+        }
+        first = yarare;
+        first_em = em;
+    }
+    if (first) {
+        if (!(first->field_0x2c & 0x20)) {
+            normal->x = 0.0f;
+            normal->y = 0.0f;
+            normal->z = 0.0f;
+            dist = first->field_0x30;
+        } else if (max < 20) {
+            max++;
+        }
+    }
+    for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
+        em = EmMgr.at(i);
+        if (!(em->be_flag & 1)) {
+            continue;
+        }
+        if (!(em->be_flag & 0x20)) {
+            continue;
+        }
+        if (em->id < 0x10 && em->id != 3 && em->id != 4) {
+            continue;
+        }
+        if (wep == 0x2E) {
+            switch (em->id) {
+            case 0x5D:
+                if (em->field_0x11d != 3) {
+                    continue;
+                }
+            case 0x10:
+            case 0x11:
+            case 0x12:
+            case 0x13:
+            case 0x14:
+            case 0x15:
+            case 0x16:
+            case 0x17:
+            case 0x19:
+            case 0x1A:
+            case 0x1B:
+            case 0x1C:
+            case 0x1D:
+            case 0x1E:
+            case 0x1F:
+            case 0x20:
+            case 0x22:
+            case 0x25:
+            case 0x2B:
+            case 0x2C:
+            case 0x2D:
+            case 0x31:
+            case 0x32:
+            case 0x35:
+            case 0x36:
+            case 0x38:
+            case 0x39:
+            case 0x3C:
+            case 0x40:
+            case 0x41:
+            case 0x42:
+            case 0x43:
+            case 0x44:
+            case 0x45:
+            case 0x46:
+            case 0x47:
+            case 0x48:
+            case 0x49:
+            case 0x4A:
+            case 0x4C:
+            case 0x4D:
+            case 0x4F:
+                if (IsGanado(em->id) == true && em->field_0x11d == 6) {
+                    continue;
+                }
+                break;
+            default:
+                continue;
+            }
+        }
+        if (flag & 1 && (em->id == 3 || em->id == 4)) {
+            continue;
+        }
+        switch (em->id) {
+        case 0x52:
+        case 0x5F:
+            if (wep == 0x0E) {
+                continue;
+            }
+            break;
+        case 0x51:
+        case 0x5E:
+            continue;
+        }
+        if (em->hp <= 0) {
+            continue;
+        }
+        if (em->id != 0x60 && em->dmg_info.isDamage()) {
+            continue;
+        }
+        parts = em->getPartsPtr(0);
+        switch (em->id) {
+        case 0x2B:
+        case 0x2F:
+        case 0x31:
+        case 0x37:
+        case 0x38:
+        case 0x3B:
+        case 0x3E:
+        case 0x5D:
+            break;
+        default:
+            PSMTXMultVec(mat, &parts->world, &v);
+            if (v.z < -10000.0f || v.x > 10000.0f || v.x < -10000.0f) {
+                continue;
+            }
+            break;
+        }
+        float len = dist;
+        if (wep == 0x10 && (em->id == 0x53 || em->id == 0x5C)) {
+            len = 1e16f;
+        }
+        yarare = emLineAtCk(em, from, to, len, wep);
+        if (yarare == NULL) {
+            continue;
+        }
+        yarare->field_0x2c |= 0x4000;
+        if (yarare->field_0x2c & 0x20 && max < 20) {
+            max++;
+        }
+        if (num < (int)max) {
+            list[num].yarare = yarare;
+            list[num].em = em;
+            num++;
+            continue;
+        }
+        int far = 0;
+        float dist2 = yarare->field_0x30;
+        for (j = 1; j < (int)max; j++) {
+            if (list[j].yarare->field_0x30 >= list[far].yarare->field_0x30) {
+                far = j;
+            }
+        }
+        if (dist2 < list[far].yarare->field_0x30) {
+            list[far].yarare = yarare;
+            list[far].em = em;
+        }
+    }
+    for (i = 0; i < num - 1; i++) {
+        for (j = i + 1; j < num; j++) {
+            if (list[i].yarare->field_0x30 > list[j].yarare->field_0x30) {
+                yarare = list[i].yarare;
+                list[i].yarare = list[j].yarare;
+                em = list[i].em;
+                list[i].em = list[j].em;
+                list[j].yarare = yarare;
+                list[j].em = em;
+            }
+        }
+    }
+    if (first && ((int)max - 1 >= num || num == 0)) {
+        list[num].yarare = first;
+        list[num].em = first_em;
+        num++;
+    }
+    if (num) {
+        normal->x = 0.0f;
+        normal->y = 0.0f;
+        normal->z = 0.0f;
+    }
+    return num;
+}
 
 /* The enemies that an explosion of the size r hits, the nearest first */
 int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 wep, u32 flag)
