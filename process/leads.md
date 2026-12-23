@@ -130,4 +130,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - The same constant loaded twice, once into a saved register: the variable is set after the first use, `pG->x = (u32*)ADDR; u32 addr = ADDR;` (ReadPlayerData).
 - light_area: a valid address check whose `lui 0xFFF0` is in another register than the sum -> `if (!IsValidAdr(p)) { p = model; } model = p;` (getPos). `addiu a1,v1,0; movz a1,zero,x` = an inline that returns `(flag & 1) ? true : false`, compared with `== true`.
 - C11, open: `foot_shadow`, `movie_browser`, `tv_mode` are only skeletons. tv_mode: a task (0x27FDF0) with a table of 4 states at 0x32ABA0, work of 8 bytes at 0x456CA8.
-- Any `-O0` function: `tools/breaks0.py 0xADDR` lists where each `break;`, `return;` and `else` stands (m2c joins them); with it 26 of 31 functions of em10 were right at `-O0` within two compiles.
+- Any `-O0` function: `tools/breaks0.py 0xADDR` lists where each `break;`, `return;` and `else` stands (m2c joins them); all 28 functions of stretch 4 written with it were right at `-O0` within two compiles.
