@@ -222,6 +222,9 @@ Define the work memory (below), run it again: the members get their names. Copy 
   struct: `Mtx mat __attribute__((aligned(16)));`. `Mtx& mat = piece[i].mat;` when its address is made once in an `s` register.
 - A loop that keeps its form (test in the middle, `b top` at the end) with the numbers in front of it: `do { ...; if (x) { break; } SceSleep(1); } while (1);` (r105, twice).
 - One local pointer for several places (`cObj* o`, at the top of the function): `lw a2` also where it is no argument (r105).
+- r117 has the same puzzle of three lights as r503. `sh zero, 0(pWork)` = both steps at once: a `union` of `{ u8 no; u8 sub; }` and `u16 step_all`.
+- An event function that tests ==2, `slti 3`, ==3: `case EVT_FUNC_MOVE: break; case EVT_FUNC_END: x; break; case 3: x; break;` with the same text twice (r117).
+- One counter for all loops of a function (`u32 count`, also with a `while` between), declared once: else the address of `pPL` is not made anew for the loop (r117).
 
 ## Found with the big rooms of the castle (G28)
 
