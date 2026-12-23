@@ -7,58 +7,91 @@
 
 class cSat;
 struct ATK_INFO;
-class cEm;
+struct EMI_POINT;
 struct tagVec;
 
+struct EM_ROCK_WORK {
+    u32 flag;                        /* 0x00: 0x1 = keeps the size of its parent, 0x2 = not to be seen */
+    s32 timer;                       /* 0x04 */
+    s32 life;                        /* 0x08: how long it still flies */
+    s32 button;                      /* 0x0C: which one the player must press */
+    float radius;                    /* 0x10 */
+    float gravity;                   /* 0x14 */
+    u8 field_0x18[0xc];              /* 0x18 */
+    s32 field_0x24;                  /* 0x24 */
+    s32 air_timer;                   /* 0x28: so long it does not look for the ground */
+    cEm* parent;                     /* 0x2C: who holds it */
+    cEm* old_parent;                 /* 0x30: who has thrown it */
+    s32 parent_parts;                /* 0x34 */
+    s32 fly_snd;                     /* 0x38 */
+    s32 start_timer;                 /* 0x3C: until it begins to roll */
+    u32 wait_motion;                 /* 0x40 */
+    u32 drop_motion;                 /* 0x44 */
+    u32 pl_die_motion;               /* 0x48: the player under the rock */
+    u32 sub_die_motion;              /* 0x4C: Ashley under the rock */
+    u32 pl_avoid_motion;             /* 0x50 */
+    u32 pl_look_motion;              /* 0x54 */
+    u8 field_0x58[0x38];             /* 0x58 */
+    Vec speed;                       /* 0x90 */
+    u8 fall_se_bank;                 /* 0xA0: sounds and effects, 0xFF = none */
+    u8 fall_se_no;                   /* 0xA1 */
+    u8 fall_se_id;                   /* 0xA2 */
+    u8 se_done;                      /* 0xA3 */
+    u8 field_0xa4;                   /* 0xA4 */
+    u8 hit_se_bank;                  /* 0xA5 */
+    u8 hit_se_no;                    /* 0xA6 */
+    u8 hit_se_id;                    /* 0xA7 */
+    u8 field_0xa8;                   /* 0xA8 */
+    u8 field_0xa9;                   /* 0xA9 */
+    u8 field_0xaa;                   /* 0xAA */
+    u8 fly_se_bank;                  /* 0xAB */
+    u8 fly_se_no;                    /* 0xAC */
+    u8 fly_se_id;                    /* 0xAD */
+    u8 fly_se_time;                  /* 0xAE: from one to the next */
+    u8 field_0xaf;                   /* 0xAF */
+    u8 field_0xb0;                   /* 0xB0 */
+    u8 field_0xb1;                   /* 0xB1 */
+    u8 ground_est_id;                /* 0xB2 */
+    u8 ground_est_no;                /* 0xB3 */
+    u8 blood_id;                     /* 0xB4 */
+    u8 blood_no;                     /* 0xB5 */
+    u8 field_0xb6;                   /* 0xB6 */
+    u8 field_0xb7;                   /* 0xB7 */
+    u8 esp_no;                       /* 0xB8: the effects that end with it */
+    u8 field_0xb9;                   /* 0xB9 */
+    u8 field_0xba[0x2];              /* 0xBA */
+    s32 point_no;                    /* 0xBC: the point it rolls to */
+    EMI_POINT* point;                /* 0xC0 */
+    u8 started;                      /* 0xC4: it has begun to roll */
+    u8 grounded;                     /* 0xC5: it has hit the ground */
+    u8 pushed;                       /* 0xC6: the button was pressed in time */
+    u8 field_0xc7;                   /* 0xC7 */
+    s32 roll_snd;                    /* 0xC8 */
+    u32 pl_find_motion;              /* 0xCC: the player looks at the rock */
+    u32 pl_find_seq;                 /* 0xD0 */
+    u32 pl_run_motion;               /* 0xD4: runs away from it */
+    u32 pl_run_seq[8];               /* 0xD8: from slow to fast */
+    u32 pl_jump_motion;              /* 0xF8: and jumps out of its way */
+    u32 field_0xfc;                  /* 0xFC */
+    u32 push_motion[3];              /* 0x100: of the enemies who push it */
+    ATK_INFO* atk;                   /* 0x10C: what it does to the player */
+    u8 field_0x110[0x140];           /* 0x110 */
+    cSat* sat;                       /* 0x250 */
+    cSat* eat;                       /* 0x254 */
+};
+
+/* A rock: it is thrown, falls down, or rolls after the player. */
 class cEmRock : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 */
-    u8 field_0x4d4[0xc];             /* 0x4D4 */
-    float field_0x4e0;               /* 0x4E0 */
-    u8 field_0x4e4[0x18];            /* 0x4E4 */
-    cEm* field_0x4fc;                /* 0x4FC ? */
-    s32 field_0x500;                 /* 0x500 ? */
-    s32 field_0x504;                 /* 0x504 ? */
-    u8 field_0x508[0x8];             /* 0x508 */
-    s32 field_0x510;                 /* 0x510 ? */
-    s32 field_0x514;                 /* 0x514 ? */
-    s32 field_0x518;                 /* 0x518 ? */
-    s32 field_0x51c;                 /* 0x51C ? */
-    s32 field_0x520;                 /* 0x520 ? */
-    s32 field_0x524;                 /* 0x524 ? */
-    u8 field_0x528[0x38];            /* 0x528 */
-    Vec field_0x560;                 /* 0x560 ? */
-    u8 field_0x570;                  /* 0x570 ? */
-    u8 field_0x571;                  /* 0x571 ? */
-    u8 field_0x572;                  /* 0x572 ? */
-    u8 field_0x573;                  /* 0x573 ? */
-    u8 field_0x574[0xe];             /* 0x574 */
-    u8 field_0x582;                  /* 0x582 ? */
-    u8 field_0x583;                  /* 0x583 ? */
-    u8 field_0x584[0x4];             /* 0x584 */
-    u8 field_0x588;                  /* 0x588 */
-    u8 field_0x589[0x13];            /* 0x589 */
-    s32 field_0x59c;                 /* 0x59C ? */
-    s32 field_0x5a0;                 /* 0x5A0 ? */
-    s32 field_0x5a4;                 /* 0x5A4 ? */
-    s32 field_0x5a8;                 /* 0x5A8 ? */
-    s32 field_0x5ac;                 /* 0x5AC ? */
-    s32 field_0x5b0;                 /* 0x5B0 ? */
-    s32 field_0x5b4;                 /* 0x5B4 ? */
-    s32 field_0x5b8;                 /* 0x5B8 ? */
-    s32 field_0x5bc;                 /* 0x5BC ? */
-    s32 field_0x5c0;                 /* 0x5C0 ? */
-    s32 field_0x5c4;                 /* 0x5C4 ? */
-    s32 field_0x5c8;                 /* 0x5C8 ? */
-    s32 field_0x5cc;                 /* 0x5CC ? */
-    s32 field_0x5d0;                 /* 0x5D0 ? */
-    s32 field_0x5d4;                 /* 0x5D4 ? */
-    s32 field_0x5d8;                 /* 0x5D8 ? */
-    ATK_INFO* field_0x5dc;           /* 0x5DC */
-    u8 field_0x5e0[0x140];           /* 0x5E0 */
-    cSat* field_0x720;               /* 0x720 */
-    cSat* field_0x724;               /* 0x724 */
-    /* size 0x730 or more */
+    /* field_0x11d */
+    enum Type {
+        TYPE_THROW,
+        TYPE_ROLL,
+        TYPE_2,
+        TYPE_BIG
+    };
+
+    EM_ROCK_WORK wk;                 /* 0x4D0 */
 
     virtual void beginEvent(u32);
     virtual void move();
