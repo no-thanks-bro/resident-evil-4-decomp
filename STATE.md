@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 99.85% in matching C/C++ (10,190 of 10,194 functions, 2026-12-23, fourth session running). 4 functions are left, each has its own lane; no data is taken from the game any more but that of their four files.**
+**Where we are: 99.91% in matching C/C++ (10,192 of 10,194 functions, 2026-12-23, fourth session running). The last two, `roomInit` (lane 7) and `MercSysMoveStart` (lane 3), match in their lanes and wait to be landed.**
 
 ## Next steps (for the new chat)
 
