@@ -3,29 +3,32 @@
 
 #include "types.h"
 #include "obj.h"
+#include "vec.h"
 
 struct MOTION_INFO;
 class cEm;
-struct tagVec;
+class cSat;
 
+struct GONDOLA_WORK {
+    u8 field_0x00[4];        /* 0x00 */
+    int timer;               /* 0x04: until it falls */
+    u8 pl_ride;              /* 0x08 */
+    int sub_ride;            /* 0x0C: the partner is on it too */
+    int wait;                /* 0x10 */
+    u8 field_0x14[0xC];      /* 0x14 */
+    Vec field_0x20;          /* 0x20 */
+    cEm* ride_em[5];         /* 0x30 */
+    cSat* sat[5];            /* 0x44 */
+    cSat* eat[5];            /* 0x58 */
+    MOTION_INFO* sub_motion; /* 0x6C */
+    u32 vib_data;            /* 0x70: motion when it is hit */
+    u32 break_data;          /* 0x74: motion when it falls */
+};
+
+/* A cabin that hangs on a rope and carries the player and enemies. */
 class cObjGondola : public cObj {
 public:
-    u8 field_0x3f0[0x8];             /* 0x3F0 */
-    u8 field_0x3f8;                  /* 0x3F8 ? */
-    u8 field_0x3f9[0x3];             /* 0x3F9 */
-    s32 field_0x3fc;                 /* 0x3FC ? */
-    s32 field_0x400;                 /* 0x400 ? */
-    u8 field_0x404[0x1c];            /* 0x404 */
-    cEm* field_0x420;                /* 0x420 ? */
-    u8 field_0x424[0x10];            /* 0x424 */
-    s32 field_0x434;                 /* 0x434 ? */
-    u8 field_0x438[0x10];            /* 0x438 */
-    void* field_0x448[5];            /* 0x448 ? */
-    MOTION_INFO* field_0x45c;        /* 0x45C */
-    s32 field_0x460;                 /* 0x460 */
-    s32 field_0x464;                 /* 0x464 ? */
-    u8 field_0x468[0x8];             /* 0x468 */
-    /* size 0x470 or more */
+    GONDOLA_WORK wk; /* 0x3F0 */
 
     virtual void move();
 
@@ -41,6 +44,6 @@ public:
     void setVib();
 };
 
-int SetGondola(u32, u32, tagVec*, tagVec*);
+cObjGondola* SetGondola(u32 model, u32 tpl, Vec* pos, Vec* ang);
 
 #endif

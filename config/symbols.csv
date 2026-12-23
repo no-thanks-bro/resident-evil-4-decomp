@@ -504,3 +504,11 @@ main,0x1b6b18,drawError__Fii
 main,0x1b6c60,drawRomFont__FiiPc
 main,0x1b6d28,drawErrorRom__Fii
 main,0x31e6f8,disc_mes_pos
+main,0x143b88,Gondola_Stop__FP11cObjGondola
+main,0x143bc8,Gondola_Move__FP11cObjGondola
+main,0x143c88,Gondola_PlUp__FP11cObjGondola
+main,0x143dd8,Gondola_PlDown__FP11cObjGondola
+main,0x144048,Gondola_Fall__FP11cObjGondola
+main,0x1443f8,Gondola_SatClear__FP11cObjGondola
+main,0x144460,Gondola_SatSet__FP11cObjGondola
+main,0x144970,Gondola_EmMove__FP11cObjGondolaP6tagVec
