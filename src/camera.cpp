@@ -290,4 +290,17 @@ void CameraGetUpVec(CAMERA* cam, Vec* up)
     *up = cam->up;
 }
 
-INCLUDE_ASM(CamPos2ScrnVec__FffR6tagVec);
+/* The direction in the world to a point of the screen. */
+void CamPos2ScrnVec(float x, float y, Vec& v)
+{
+    float half = pG->camera.fovy * 0.5f;
+
+    v.x = -(x - Screen.w * 0.5f);
+    v.y = y - Screen.h * 0.5f;
+    v.x *= 640.0f / Screen.w;
+    v.y *= 480.0f / Screen.h;
+    half *= 3.14159265f;
+    half /= 180.0f;
+    v.z = -(Vu0Cosf(half) * 240.0f / Vu0Sinf(half));
+    PSMTXMultVecSR(pG->camera.mtx, &v, &v);
+}

@@ -309,3 +309,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   branch, so `$v0` counts as used there. Look for the block that makes the jump necessary: in the game it is joined with an earlier one (EspEstSetSelect).
 - [regs] a variable set once and used once per branch has too low a priority, and nothing about its value helps -> the statement stands in both arms of an `if` on a register that is there
   anyway, `if (reload) { x = f(); } else { x = f(); }`: test and copy are gone in the finished code, but the uses count twice. FAKE when nothing explains it (cItemMgr::combine).
+- [regs] only the registers of float constants are dealt out differently in straight code -> their order is refs x log2(refs) / life right after the first scheduling (`.lreg`); work out which life must be shorter. A calculation that
+  the game shows at the top may stand far below in the source, step by step: `half = fovy * 0.5f; (four statements) half *= PI; half /= 180.0f;` (CamPos2ScrnVec).
