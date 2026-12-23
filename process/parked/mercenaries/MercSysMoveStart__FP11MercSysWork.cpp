@@ -1,21 +1,16 @@
-/* 94.42% [code], 231 of 233 instructions. Left: the original has two registers for `cMes.getMes(0)` in the loop
-   (`addiu $s7, cMes+4; daddu $s6, $s7, $zero`, one for each of the last two messages) and loads `pSys` each time;
-   ours has one register for both and moves `pSys` out of the loop. loop.c joins the two addresses in ours.
-   Tried: the message as macro, as inline function (this is better: the 0x150 stays in the loop) and as every mixture
-   of both, inline functions for the flags, for the steps and for the end of the camera object, `do`/`for`/`while (1)`,
-   the flag number in a variable. Also
-   without effect: `do { } while (0)` around the messages, the body of the loop or of `case 1` as an inline function,
-   a pointer or `y` in a variable, a parameter for the number of lines or for two lines.
-   Seen: both differences are one: `combine_movables` of loop.c joins nothing here in the original (then `pSys` alone
-   is not worth moving). It skips registers that are set twice or also used outside the loop. Next idea: a source form
-   in which the address lives in such a register.
-   Third session, from the dump of the loop pass (`x.i.loop`): `pSys` is moved out of the loop in the original too, it only finds no saved register there,
-   because the address of the message takes two. So there is one cause: the pointers of the third and fourth message are not joined. The address is
-   compared by its value (REG_EQUAL), so another way to write it (`&cMes.mes[0]`, `cMes.mes + no`, a getter with a test, macro or inline, 80 mixtures)
-   changes nothing. Left: both pointers are used outside the loop as well, or each is set twice in a row. More insns in the loop change nothing.
-   The new compiler rule (constants of two widths) changes nothing either.
-   Fourth session, no effect: each message at another loop depth (all 15 choices), `switch` or index `pG->pl_type` for the last one;
-   the third or fourth message in both arms of an `if` is not joined again. */
+/* 97.00% [code], 232 of 233 instructions. The two registers for `cMes.getMes(0)` are solved (`getMes` checks its number, include/mes.h), the order of
+   `extFlagTbl` and `pSys` too (`u32 ext_flag = ...` first, as in MercSysResultInit). ONE thing is left: ours keeps the upper half of the address of `pSys`
+   in `$fp` over the loop, the original loads it at each of its two uses and gives `$fp` to `CamCtrl`.
+   Proof that nothing else is missing: with the second read of `pSys` taken away all other instructions and registers are right.
+   So in the original loop.c does not move `pSys` out, or does not join its two uses. From the dump (`cc1plus -dL`): the loop has 188 insns, the two uses joined
+   weigh T * 2 * 2 with T = 52 (64, less 3 for each of the four moved before it). It stays inside if the loop has 209 insns when loop.c looks, or 197 and one more
+   constant moved before `pSys`, or two more moved before it, or if the second use is not joined (register set twice, or used outside of the loop).
+   Not the priority: one more use of `CamCtrl` puts it in front of the two message pointers (`$s6`, not `$fp`).
+   Insns that leave no code: `int y = 0; y = mesBottom();` +1 per message, `s16` for y +2 (201 is the most reached with the right code), bool function for the flags +2.
+   No effect: 150 forms of setMes, of the flag tests, of the camera lines, macro or function for each message, `do { } while (0)` around the flag tests or
+   the messages 2 to 4 (around the first one the code changes), another body of getMes, getLineSpace / getHeight of MessageControl.
+   Camera lines written in both branches of `if (obj)`: 233 instructions and `pSys` right, but `obj` has one use too many (91%).
+   `tools/permute.py`, a few minutes: nothing. */
 int MercSysMoveStart(MercSysWork* work)
 {
     if (work == NULL) {
@@ -40,9 +35,10 @@ int MercSysMoveStart(MercSysWork* work)
             }
             step->r_no++;
             break;
-        case 1:
+        case 1: {
             setMes(work->room.start_mes, 0x20);
-            if (!Flg_ck(pSys->extra_flag, extFlagTbl[work->stage])) {
+            u32 ext_flag = extFlagTbl[work->stage];
+            if (!Flg_ck(pSys->extra_flag, ext_flag)) {
                 setMes(work->room.extra_mes, 0x20);
             } else {
                 MercSysSaveWork save;
@@ -57,6 +53,7 @@ int MercSysMoveStart(MercSysWork* work)
             }
             step->r_no++;
             break;
+        }
         case 2:
             MotionClear(obj, 0);
             ObjMgr.destroy(obj);
