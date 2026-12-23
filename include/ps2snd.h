@@ -8,9 +8,20 @@ struct tagVec;
 struct SE_AT;
 struct SE_AT_FILE;
 
+/* A piece of music that is read while it plays */
+struct SND_STR {
+    u8 used;        /* 0x0 */
+    u32 id;         /* 0x4 */
+    u16 field_0x8;
+    u16 field_0xa;
+    u32 field_0xc;
+};
+
 /* The state of the sound */
 struct SND_WORK {
-    u8 field_0x00[0x94];
+    u8 field_0x00[0x44];
+    SND_STR str[4];         /* 0x44 */
+    u8 field_0x84[0x10];
     SE_AT_FILE* se_at_file; /* 0x94: the sounds of places in the room */
     SE_AT* se_at;           /* 0x98 */
     /* size 0xDF0 or less */

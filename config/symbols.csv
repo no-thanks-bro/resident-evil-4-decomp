@@ -500,3 +500,7 @@ main,0x423ca0,cross_found
 main,0x423cb0,sand_height
 main,0x423cc0,sand_pos
 main,0x423cd0,sand_found
+main,0x1b6b18,drawError__Fii
+main,0x1b6c60,drawRomFont__FiiPc
+main,0x1b6d28,drawErrorRom__Fii
+main,0x31e6f8,disc_mes_pos

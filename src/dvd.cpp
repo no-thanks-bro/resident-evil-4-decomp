@@ -1,11 +1,23 @@
 #include "dvd.h"
+#include "cri_adx.h"
+#include "dvd.h"
 #include "global.h"
 #include "include_asm.h"
 #include "libc.h"
 #include "main.h"
 #include "main_mem.h"
+#include "main_sub.h"
+#include "mes.h"
+#include "new.h"
+#include "pad.h"
+#include "ps2dvd.h"
+#include "ps2gx.h"
 #include "ps2os.h"
+#include "ps2pad.h"
 #include "ps2scheduler.h"
+#include "ps2snd.h"
+#include "ps2sofdec.h"
+#include "trans.h"
 
 /* Memory that MemorySwap uses */
 enum { SWAP_ADDR_A = 0x500800, SWAP_ADDR_B = 0x510800, SWAP_SIZE = 0x10000 };
@@ -861,13 +873,253 @@ cDvdQueue* cDvd::getQueuePtr(u8 id)
     return NULL;
 }
 
+enum { DISC_MES_NUM = 9, LANGUAGE_NUM = 8 };
+
+/* Where the messages of drawError stand, for each language */
+struct DISC_MES_POS {
+    u16 x;
+    u16 y;
+};
+
+static DISC_MES_POS disc_mes_pos[LANGUAGE_NUM][DISC_MES_NUM] = {
+    { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 120 }, { 50, 120 }, { 55, 120 }, { 50, 100 }, { 60, 140 }, { 60, 120 } },
+    { { 0, 0 }, { 50, 120 }, { 80, 120 }, { 50, 170 }, { 50, 170 }, { 40, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 170 }, { 50, 170 }, { 55, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 170 }, { 100, 100 }, { 55, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 170 }, { 100, 100 }, { 55, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 170 }, { 100, 100 }, { 55, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 170 }, { 100, 100 }, { 55, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
+    { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 170 }, { 100, 100 }, { 55, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
+};
+
+void drawError(int error, int disc);
+void drawErrorRom(int error, int disc);
+
 INCLUDE_ASM(ErrCheck__4cDvdiUi);
 
-INCLUDE_ASM(func_001B6B18);
+void drawError(int error, int disc)
+{
+    bool off = DPF_CK(DISP_FLAG_14) != 0;
+    DISC_MES_POS* pos = disc_mes_pos[pSys->field_0x08];
+    u16 mes[12] = { 0, 0, 1, 3, 3, 6, 8, 7, 2, 4, 9, 9 };
+    u16 no = error;
 
-INCLUDE_ASM(func_001B6C60);
+    if (error == 3 || error == 4) {
+        error += disc * 7;
+    } else if (error == 6) {
+        error += disc;
+    }
+    pos += no;
+    cMes.MesSet(mes[error], pos->x, pos->y, 0x1010090, 15, 0, 1);
+    DPF_OFF(DISP_FLAG_14);
+    cMes.Move();
+    cMes.Trans();
+    if (off == true) {
+        DPF_ON(DISP_FLAG_14);
+    }
+}
 
-INCLUDE_ASM(func_001B6D28);
+static void drawRomFont(int x, int y, char* str)
+{
+    RomFont* font = new RomFont((OSFontHeader*)pG->field_0x0c);
+
+    while (*str) {
+        void* image;
+        int font_x, font_y, width;
+
+        str = OSGetFontTexture(str, &image, &font_x, &font_y, &width);
+        font->setup(image);
+        font->draw(x, y, font_x, font_y);
+        x += width;
+    }
+    delete font;
+}
+
+/* The same with the letters of the console, when the ones of the game are not there yet */
+void drawErrorRom(int error, int disc)
+{
+    switch (error) {
+    case 1:
+        switch (pSys->field_0x08) {
+        case 0:
+            drawRomFont(70, 120, "エラーが発生しました。");
+            drawRomFont(70, 160, "本体のパワーボタンを押して電源を");
+            drawRomFont(70, 200, "ＯＦＦにし、本体の取扱説明書の指示に");
+            drawRomFont(70, 240, "従ってください。");
+            break;
+        case 3:
+            drawRomFont(50, 100, "Ein Fehler ist aufgetreten.");
+            drawRomFont(50, 140, "Bitte schalten Sie den");
+            drawRomFont(50, 180, "PlayStation2 aus und lesen");
+            drawRomFont(50, 220, "Sie die Bedienungsanleitung,");
+            drawRomFont(50, 260, "um weitere Informationen zu erhalten.");
+            break;
+        case 4:
+            drawRomFont(60, 100, "Une erreur est survenue.");
+            drawRomFont(60, 140, "Eteignez la console et r\351f\351rez-vous");
+            drawRomFont(60, 180, "au manuel d'instructions");
+            drawRomFont(60, 220, "PlayStation2 pour de plus");
+            drawRomFont(60, 260, "amples informations.");
+            break;
+        case 5:
+            drawRomFont(70, 100, "Se ha producido un error.");
+            drawRomFont(70, 140, "Apaga la consola y consulta el");
+            drawRomFont(70, 180, "manual de instrucciones de");
+            drawRomFont(70, 220, "PlayStation2 para obtener");
+            drawRomFont(70, 260, "m\341s informaci\363n.");
+            break;
+        case 6:
+            drawRomFont(50, 120, "Si \350 verificato un errore.");
+            drawRomFont(50, 160, "Spegni e consulta il manuale");
+            drawRomFont(50, 200, "di istruzioni del PlayStation2");
+            drawRomFont(50, 240, "per ulteriori indicazioni.");
+            break;
+        case 1:
+        case 2:
+        case 7:
+            drawRomFont(50, 120, "An error has occurred.");
+            drawRomFont(50, 160, "Turn the power off and refer to");
+            drawRomFont(50, 200, "the PlayStation2 Instruction");
+            drawRomFont(50, 240, "Booklet for further instructions.");
+            break;
+        }
+        break;
+    case 2:
+        switch (pSys->field_0x08) {
+        case 0:
+            drawRomFont(50, 140, "ディスクカバーが開いています。");
+            drawRomFont(50, 180, "ゲームを続ける場合は、ディスクカバーを");
+            drawRomFont(50, 220, "閉めてください。");
+            break;
+        case 3:
+            drawRomFont(70, 140, "Der Disc-Deckel ist ge\366ffnet.");
+            drawRomFont(70, 180, "Bitte den Disc-Deckel schlie\337en,");
+            drawRomFont(70, 220, "um mit dem Spiel fortzufahren.");
+            break;
+        case 4:
+            drawRomFont(90, 140, "Le couvercle est ouvert.");
+            drawRomFont(90, 180, "Pour continuer \340 jouer,");
+            drawRomFont(90, 220, "veuillez fermer le couvercle.");
+            break;
+        case 5:
+            drawRomFont(110, 140, "La tapa est\341 abierta.");
+            drawRomFont(110, 180, "Si quieres seguir jugando,");
+            drawRomFont(110, 220, "debes cerrar la tapa.");
+            break;
+        case 6:
+            drawRomFont(70, 140, "Il coperchio del disco \350 aperto.");
+            drawRomFont(70, 180, "Se vuoi proseguire nel gioco,");
+            drawRomFont(70, 220, "chiudi il coperchio del disco.");
+            break;
+        case 1:
+        case 2:
+        case 7:
+            drawRomFont(70, 140, "The Disc Cover is open.");
+            drawRomFont(70, 180, "If you want to continue the game,");
+            drawRomFont(70, 220, "please close the Disc Cover.");
+            break;
+        }
+        break;
+    case 3:
+    case 4:
+        switch (pSys->field_0x08) {
+        case 0:
+            if (disc == 0) {
+                drawRomFont(120, 160, "ｂｉｏｈａｚａｒｄ４のディスク１を");
+            } else {
+                drawRomFont(120, 160, "ｂｉｏｈａｚａｒｄ４のディスク２を");
+            }
+            drawRomFont(120, 200, "セットしてください。");
+            break;
+        case 3:
+            drawRomFont(70, 160, "Bitte legen Sie die resident evil 4-");
+            if (disc == 0) {
+                drawRomFont(70, 200, "Disc 1 ein.");
+            } else {
+                drawRomFont(70, 200, "Disc 2 ein.");
+            }
+            break;
+        case 4:
+            drawRomFont(70, 160, "Veuillez ins\351rer le disque de jeu");
+            if (disc == 0) {
+                drawRomFont(70, 200, "1 de resident evil 4.");
+            } else {
+                drawRomFont(70, 200, "2 de resident evil 4.");
+            }
+            break;
+        case 5:
+            if (disc == 0) {
+                drawRomFont(50, 160, "Coloca el disco 1 de resident evil 4.");
+            } else {
+                drawRomFont(50, 160, "Coloca el disco 2 de resident evil 4.");
+            }
+            break;
+        case 6:
+            if (disc == 0) {
+                drawRomFont(90, 160, "Inserisci il disco di gioco 1 di");
+            } else {
+                drawRomFont(90, 160, "Inserisci il disco di gioco 2 di");
+            }
+            drawRomFont(90, 200, "resident evil 4.");
+            break;
+        case 1:
+        case 2:
+        case 7:
+            drawRomFont(90, 160, "Please insert the resident evil 4");
+            if (disc == 0) {
+                drawRomFont(90, 200, "Game Disc 1.");
+            } else {
+                drawRomFont(90, 200, "Game Disc 2.");
+            }
+            break;
+        }
+        break;
+    case 5:
+        switch (pSys->field_0x08) {
+        case 0:
+            drawRomFont(60, 140, "ディスクを読めませんでした。");
+            drawRomFont(60, 180, "くわしくは、本体の取扱説明書をお読み");
+            drawRomFont(60, 220, "ください。");
+            break;
+        case 3:
+            drawRomFont(30, 100, "Diese Game Disc kann nicht gelesen");
+            drawRomFont(30, 140, "werden.");
+            drawRomFont(30, 180, "Bitte lesen Sie die Bedienungsanleitung");
+            drawRomFont(30, 220, "des PlayStation2, um weitere");
+            drawRomFont(30, 260, "Informationen zu erhalten.");
+            break;
+        case 4:
+            drawRomFont(70, 120, "La lecture du disque a \351chou\351.");
+            drawRomFont(70, 160, "Veuillez vous r\351f\351rer au manuel");
+            drawRomFont(70, 200, "d'instructions PlayStation2");
+            drawRomFont(70, 240, "pour de plus amples informations.");
+            break;
+        case 5:
+            drawRomFont(50, 120, "No se puede leer el disco.");
+            drawRomFont(50, 160, "Consulta el manual de instrucciones");
+            drawRomFont(50, 200, "de PlayStation2 para obtener");
+            drawRomFont(50, 240, "m\341s informaci\363n.");
+            break;
+        case 6:
+            drawRomFont(50, 120, "Impossibile leggere il disco di gioco.");
+            drawRomFont(50, 160, "Per ulteriori indicazioni consulta il");
+            drawRomFont(50, 200, "manuale di istruzioni del");
+            drawRomFont(50, 240, "PlayStation2.");
+            break;
+        case 1:
+        case 2:
+        case 7:
+            drawRomFont(50, 120, "The Game Disc could not be read.");
+            drawRomFont(50, 160, "Please read the PlayStation2");
+            drawRomFont(50, 200, "Instruction Booklet for more");
+            drawRomFont(50, 240, "information.");
+            break;
+        }
+        break;
+    case 6:
+        break;
+    }
+}
 
 int cDvd::GetDiscNo()
 {

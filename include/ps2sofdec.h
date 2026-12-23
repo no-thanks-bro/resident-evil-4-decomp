@@ -64,6 +64,13 @@ public:
     static void ThreadMove(cSofdec*);
     void PlayPause(bool);
     void PlayCancel();
+    bool isPlay()
+    {
+        if (flag & 1) {
+            return true;
+        }
+        return false;
+    }
     void ResetPlayCancel();
     void DispReset();
     u16 GetFno();
