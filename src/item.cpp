@@ -6,7 +6,6 @@
 #include "mercenaries.h"
 #include "pl_class.h"
 #include "pzl.h"
-#include "include_asm.h"
 
 /* The weapons and what they shoot. */
 struct WEAPON_TBL {
@@ -115,9 +114,38 @@ static const ITEM_COMBINE itemCombineTbl[] = {
     { 0xD8, 0xD4, 0xDB }, { 0xA4, 0xA5, 0xA6 }, { 0x3A, 0x69, 0x7A },
 };
 
+/* The order in which the lists show the items. */
+u16 g_item_order[] = {
+    0x7F, 0x7E, 0x7D, 0xFE, 0xA9, 0x04, 0x18, 0x00, 0x07, 0x20, 0x46, 0x0E,
+    0x02, 0x01, 0x38, 0x23, 0x25, 0x21, 0x27, 0x03, 0x29, 0x2A, 0x37, 0x2C,
+    0x94, 0x2D, 0x2E, 0x2F, 0x30, 0x34, 0x36, 0x35, 0x3F, 0x42, 0x43, 0x44,
+    0x45, 0xAA, 0x08, 0x09, 0x0A, 0x95, 0x97, 0x06, 0x19, 0x1C, 0x12, 0x13,
+    0x14, 0x16, 0xA8, 0x15, 0x05, 0xA2, 0x57, 0x56, 0xA1, 0x77, 0x58, 0x89,
+    0x59, 0x8A, 0x5A, 0x5B, 0x5C, 0x5D, 0x5F, 0x60, 0x61, 0x5E, 0x62, 0x63,
+    0x64, 0x65, 0x66, 0x67, 0x68, 0xB9, 0xBA, 0xBB, 0xB8, 0xBC, 0xBD, 0xBE,
+    0xBF, 0xC0, 0xC1, 0xC2, 0xC7, 0xC8, 0xC9, 0xC6, 0xCA, 0xCB, 0xCC, 0xCD,
+    0xCE, 0xCF, 0xD0, 0x8F, 0x98, 0x70, 0x93, 0x90, 0x91, 0x96, 0x9B, 0x9C,
+    0x9A, 0x9D, 0x9E, 0x9F, 0xD2, 0xD3, 0xD4, 0xD1, 0xD5, 0xD6, 0xD7, 0xD8,
+    0xD9, 0xDA, 0xDB,
+};
+int g_item_order_num = sizeof(g_item_order) / sizeof(g_item_order[0]);
+
+/* The first levels of a weapon in Ada's hand. */
+WEAPON_LEVEL ada_weapon_level[7] = {
+    { 0x00, 1, 1, 1, 1 },
+    { 0x30, 6, 1, 2, 3 },
+    { 0x2F, 6, 1, 2, 2 },
+    { 0x47, 3, 1, 1, 4 },
+    { 0x10, 1, 1, 1, 1 },
+    { 0x53, 7, 1, 1, 7 },
+    { 0x27, 3, 3, 2, 3 },
+};
+
+cItemMgr ItemMgr;
+
 static bool itemCombine(u16 id0, u16 id1, u16* id);
 static u16 noWeaponId();
-int bulletCharge(cItem* weapon, cItem* bullet, int num_max);
+static int bulletCharge(cItem* weapon, cItem* bullet, int num_max);
 
 static inline u8 itemNum(u16 id)
 {
@@ -2058,7 +2086,137 @@ static bool itemCombine(u16 id0, u16 id1, u16* id)
     return false;
 }
 
-INCLUDE_ASM(combine__8cItemMgrP5cItemT1Ui);
+/* Puts two items together: bullets into a weapon, parts on a weapon, two stacks of bullets into one, herbs. Returns 0 when they do not fit. */
+int cItemMgr::combine(cItem* p0, cItem* p1, u32 reload)
+{
+    int ret = 0;
+    u16 id0;
+    u16 id1;
+    u16 id;
+    int level;
+
+    if (p0 == NULL || p1 == NULL) {
+        return 0;
+    }
+    if (p0 == p1 && p1->num < 2) {
+        return 0;
+    }
+    if (reload) {
+        id0 = weaponId(p0);
+        id1 = weaponId(p1);
+    } else {
+        id0 = p0->id;
+        id1 = p1->id;
+    }
+    if (itemType(p0->id) == ITEM_TYPE_WEAPON) {
+        /* FAKE: the same level in both branches, for the registers */
+        if (reload) {
+            level = p0->chargeLevel();
+        } else {
+            level = p0->chargeLevel();
+        }
+        if (itemType(p1->id) == ITEM_TYPE_BULLET) {
+            if (!reload) {
+                ret = 0;
+                goto end;
+            }
+            int type = p0->bulletType();
+            if (id1 == WeaponId2BulletId(id0, type)) {
+                ret = bulletCharge(p0, p1, WeaponId2ChargeNum(id0, level));
+            } else {
+                u8 next = type == 0;
+                if (id1 == WeaponId2BulletId(id0, next)) {
+                    int num = p1->num;
+                    p1->id = WeaponId2BulletId(id0, type);
+                    p1->num = p0->bullet_num;
+                    if (p1->num == 0) {
+                        erase(p1);
+                    }
+                    p0->bullet_type = next;
+                    p0->bullet_num = num;
+                    if (p0 == equip) {
+                        pG->field_0x7ee4 = p0->bulletType();
+                    }
+                    ret = 1;
+                }
+            }
+        } else if (itemType(p1->id) == ITEM_TYPE_PARTS) {
+            ret = partsCombine(p0, p1);
+        }
+    } else if (itemType(p1->id) == ITEM_TYPE_WEAPON) {
+        /* FAKE: the same level in both branches, for the registers */
+        if (reload) {
+            level = p1->chargeLevel();
+        } else {
+            level = p1->chargeLevel();
+        }
+        if (itemType(p0->id) == ITEM_TYPE_BULLET) {
+            if (!reload) {
+                ret = 0;
+                goto end;
+            }
+            int type = p1->bulletType();
+            if (id0 == WeaponId2BulletId(id1, type)) {
+                ret = bulletCharge(p1, p0, WeaponId2ChargeNum(id1, level));
+            } else {
+                u8 next = type == 0;
+                if (id0 == WeaponId2BulletId(id1, next)) {
+                    int num = p0->num;
+                    p0->id = WeaponId2BulletId(id1, type);
+                    p0->num = p1->bullet_num;
+                    if (p0->num == 0) {
+                        erase(p0);
+                    }
+                    p1->bullet_type = next;
+                    p1->bullet_num = num;
+                    if (p1 == equip) {
+                        pG->field_0x7ee4 = p1->bulletType();
+                    }
+                    ret = 1;
+                }
+            }
+        } else if (itemType(p0->id) == ITEM_TYPE_PARTS) {
+            ret = partsCombine(p1, p0);
+        }
+    } else if (itemType(p0->id) == ITEM_TYPE_BULLET || itemType(p0->id) == ITEM_TYPE_GRENADE) {
+        if (id0 == id1) {
+            int num = itemNumMax(p0->id) - p0->num;
+
+            if (num == 0) {
+                ret = 0;
+            } else {
+                if (p1->num < num) {
+                    p0->num += p1->num;
+                    p1->num = 0;
+                } else {
+                    p0->num += num;
+                    p1->num -= num;
+                }
+                ret = 1;
+            }
+        }
+    } else {
+        ret = itemCombine(id0, id1, &id);
+        if (ret) {
+            p0->num--;
+            p1->num--;
+            if (p0->num != 0 || (itemType(id) == ITEM_TYPE_TREASURE && search(id) != NULL)) {
+                get(id, 1);
+            } else {
+                p0->id = id;
+                p0->num = 1;
+            }
+        }
+    }
+    if (p0->num == 0) {
+        erase(p0);
+    }
+    if (p1->num == 0) {
+        erase(p1);
+    }
+end:
+    return ret;
+}
 
 int cItemMgr::partsCombine(cItem* weapon, cItem* parts)
 {
@@ -2234,7 +2392,7 @@ int cItemMgr::reload(cItem* p, u32 change)
     return ret;
 }
 
-int bulletCharge(cItem* weapon, cItem* bullet, int num_max)
+static int bulletCharge(cItem* weapon, cItem* bullet, int num_max)
 {
     int num = num_max - weapon->bullet_num;
 

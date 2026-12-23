@@ -307,3 +307,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   the source: `i = 0;` in front of it, not in the `for`. Leave the variable without any value first: if all else falls into place, this is it (PadRead, FAKE).
 - [flow] one `nop` too many in the slot of a branch, whose next instruction (`lhu v0`) the game has in the slot, near the end of a function that returns `$v0`: an unconditional jump to the end stands behind the
   branch, so `$v0` counts as used there. Look for the block that makes the jump necessary: in the game it is joined with an earlier one (EspEstSetSelect).
+- [regs] a variable set once and used once per branch has too low a priority, and nothing about its value helps -> the statement stands in both arms of an `if` on a register that is there
+  anyway, `if (reload) { x = f(); } else { x = f(); }`: test and copy are gone in the finished code, but the uses count twice. FAKE when nothing explains it (cItemMgr::combine).
