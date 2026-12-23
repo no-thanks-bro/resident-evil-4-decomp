@@ -251,8 +251,8 @@ static void Bell_ClothInit(cObjBell* obj)
     wk->cloth.field_0x30 = 0;
     wk->cloth.field_0x20 = 0;
     wk->cloth.field_0x24 = 0;
-    wk->cloth.field_0x34 = 0;
-    wk->cloth.field_0x38 = 0;
+    wk->cloth.at = NULL;
+    wk->cloth.at_num = 0;
     wk->cloth.field_0x58 = 0;
     wk->cloth.field_0x3c = 15.0f;
     wk->cloth.field_0x40 = 1.0f;

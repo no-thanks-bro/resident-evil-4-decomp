@@ -2,9 +2,21 @@
 #define EM_CLOTH_H
 
 #include "types.h"
+#include "vec.h"
 
 class cObjChain;
 class cEm;
+
+/* A ball that keeps a cloth or chain away from the body: between two of its parts. */
+struct CLOTH_AT {
+    u16 field_0x00;                  /* 0x00 */
+    u8 parts0;                       /* 0x02 */
+    u8 parts1;                       /* 0x03 */
+    float ratio;                     /* 0x04: how far from the one to the other */
+    float radius;                    /* 0x08 */
+    Vec ofs;                         /* 0x10 */
+    Vec field_0x20;                  /* 0x20 */
+};
 
 struct CLOTH_INFO {
     s32 field_0x00;                  /* 0x00 */
@@ -20,8 +32,8 @@ struct CLOTH_INFO {
     float* field_0x28;               /* 0x28 */
     s32 field_0x2c;                  /* 0x2C */
     s32 field_0x30;                  /* 0x30 */
-    s32 field_0x34;                  /* 0x34 */
-    s32 field_0x38;                  /* 0x38 */
+    CLOTH_AT* at;                    /* 0x34 */
+    s32 at_num;                      /* 0x38 */
     float field_0x3c;                /* 0x3C */
     float field_0x40;                /* 0x40 */
     s32 field_0x44;                  /* 0x44 */

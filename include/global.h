@@ -207,10 +207,12 @@ struct SYSTEM_SAVE {
 /* A point of the file "EMI". */
 struct EMI_POINT {
     Vec pos;                 /* 0x00 */
-    u8 field_0x10[4];        /* 0x10 */
-    u8 type;                 /* 0x14: 1 = for the enemies */
-    u8 kind;                 /* 0x15: 3 = they walk from one to the other */
-    u8 field_0x16[0x2A];     /* 0x16 */
+    float ang;               /* 0x10 */
+    u8 type;                 /* 0x14: 1 = for the enemies, 5 = a way out, 12 = a place to hide, 15 = the border of an area */
+    u8 kind;                 /* 0x15: 3 = they walk from one to the other; depends on the type */
+    u8 field_0x16;           /* 0x16 */
+    u8 field_0x17;           /* 0x17 */
+    u8 field_0x18[0x28];     /* 0x18 */
 };
 
 struct EMI_DATA {

@@ -20,19 +20,24 @@ enum SCE_LEVEL { SCE_LEVEL_0 };
 
 struct SCE_AT_DATA {
     s32 field_0x00;                  /* 0x00 ? */
-    u8 field_0x04[0x1];              /* 0x04 */
-    u8 field_0x05;                   /* 0x05 ? */
-    u8 field_0x06[0x2];              /* 0x06 */
-    float field_0x08;                /* 0x08 ? */
-    u8 field_0x0c[0x8];              /* 0x0C */
-    float field_0x14;                /* 0x14 ? */
-    float field_0x18;                /* 0x18 ? */
-    float field_0x1c;                /* 0x1C ? */
-    float field_0x20;                /* 0x20 ? */
-    float field_0x24;                /* 0x24 ? */
-    float field_0x28;                /* 0x28 ? */
-    float field_0x2c;                /* 0x2C ? */
-    float field_0x30;                /* 0x30 ? */
+    union {
+        struct {
+            u8 field_0x04[0x1];              /* 0x04 */
+            u8 field_0x05;                   /* 0x05 ? */
+            u8 field_0x06[0x2];              /* 0x06 */
+            float field_0x08;                /* 0x08 ? */
+            u8 field_0x0c[0x8];              /* 0x0C */
+            float field_0x14;                /* 0x14 ? */
+            float field_0x18;                /* 0x18 ? */
+            float field_0x1c;                /* 0x1C ? */
+            float field_0x20;                /* 0x20 ? */
+            float field_0x24;                /* 0x24 ? */
+            float field_0x28;                /* 0x28 ? */
+            float field_0x2c;                /* 0x2C ? */
+            float field_0x30;                /* 0x30 ? */
+        };
+        AREA_HIT_DATA area;          /* 0x04 */
+    };
     u8 field_0x34;                   /* 0x34 ? */
     u8 field_0x35;                   /* 0x35 ? */
     u8 field_0x36;                   /* 0x36 */
@@ -115,7 +120,7 @@ struct SCE_AT_ITEM {
 
 void SceAtInit(SCE_AT_HEADER*, SCE_AT_HEADER*);
 SCE_AT_DATA* sceAtSetOtStart();
-int sceAtGetOtAddr(SCE_AT_DATA*);
+SCE_AT_DATA* sceAtGetOtAddr(SCE_AT_DATA*);
 void SceAtClearHitFlg();
 void SceAtSetHitFlg(u32);
 void SceAtClearExecFlg();

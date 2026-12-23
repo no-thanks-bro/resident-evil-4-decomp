@@ -23,7 +23,7 @@ public:
     s32 field_0x4d0;                 /* 0x4D0 */
     s32 field_0x4d4;                 /* 0x4D4 */
     s32 field_0x4d8;                 /* 0x4D8 */
-    u8 field_0x4dc[0x4];             /* 0x4DC */
+    s32 field_0x4dc;                 /* 0x4DC */
     s32 field_0x4e0;                 /* 0x4E0 */
     s32 field_0x4e4;                 /* 0x4E4 ? */
     s32 field_0x4e8;                 /* 0x4E8 ? */

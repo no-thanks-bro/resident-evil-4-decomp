@@ -32,7 +32,7 @@ struct EM10_WORK {
     Vec field_0x10;                   /* 0x10 */
     Vec field_0x20;                   /* 0x20 */
     Vec field_0x30;                   /* 0x30 */
-    u8 field_0x40[0x10];              /* 0x40 */
+    Vec field_0x40;                   /* 0x40 */
     Vec field_0x50;                   /* 0x50 */
     Vec field_0x60;                   /* 0x60 */
     Vec field_0x70;                   /* 0x70 */
@@ -151,7 +151,7 @@ struct EM10_WORK {
     cModelInfo* field_0x288;          /* 0x288 */
     cModelInfo* field_0x28c;          /* 0x28C */
     cModelInfo* field_0x290;          /* 0x290 */
-    void* field_0x294;                /* 0x294 */
+    cModelInfo* field_0x294;          /* 0x294 */
     float field_0x298;                /* 0x298 */
     cObjLadder* ladder;               /* 0x29C */
     cEmSwitch* goto_switch;           /* 0x2A0 */
@@ -220,7 +220,7 @@ struct EM10_WORK {
     s32 field_0x398;                  /* 0x398 */
     float field_0x39c;                /* 0x39C */
     s32 field_0x3a0;                  /* 0x3A0 ? */
-    s32 field_0x3a4;                  /* 0x3A4 ? */
+    u32 field_0x3a4;                  /* 0x3A4 */
     s16 field_0x3a8;                  /* 0x3A8 ? */
     s16 field_0x3aa;                  /* 0x3AA ? */
     s16 field_0x3ac;                  /* 0x3AC ? */
@@ -264,7 +264,7 @@ struct EM10_WORK {
     u8 field_0x3e2;                   /* 0x3E2 */
     u8 field_0x3e3;                   /* 0x3E3 */
     u8 field_0x3e4;                   /* 0x3E4 ? */
-    u8 field_0x3e5[0x1];              /* 0x3E5 */
+    u8 field_0x3e5;                   /* 0x3E5 */
     u8 field_0x3e6;                   /* 0x3E6 */
     u8 wep_type;                      /* 0x3E7: kind of the weapon in the hand */
     u8 wep2_type;                     /* 0x3E8 */
@@ -357,7 +357,7 @@ public:
     virtual int ckBowgunFire();
     virtual void setSwitch(cEmSwitch*);
     virtual void setLost();
-    virtual cEmWep* setWeapon(u32, u32, u32);
+    virtual void setWeapon(u32, u32, u32);
     virtual int ckWeapon();
     virtual int ckTakeAway();
     virtual void setUFOCatch(u32, u32);
