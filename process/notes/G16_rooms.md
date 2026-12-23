@@ -52,6 +52,14 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `Vec` that is cleared with `sq` first = written with `= { x, y, z }`; single `swc1` without it = members set one by one.
 - r113 (r103 at night) and r118 use functions of r103 and r108: `r103.h`, `r108.h`.
 
+## Found with the village
+
+- A room may have its marks in another order: r11f begins with `""` and `ff ff ff ff` (`noname.h`, `fade_white.h`) in front of "bad_alloc"; they stood at the end of
+  r11e, behind its jump table.
+- Pointers in single words of the stack that are read again after each call (no `s` register, not 8-byte aligned) = separate variables handed as `&x` to an inline
+  function (`setStay(&em0, obj)`, r11e).
+- A constant in an `s` register before `FlgOnStatus`: `evt->CancelCut(n)`. A second function `case 3:` of `evt->func_no` = the event was cancelled.
+
 ## Found with the castle
 
 - `em_ctrl.h` (complete, in every stage module): `cEmPatrol`, `cEmGuard`, `cEmRouteRun`, `cEmRouteExec` = `SetPatrol(no, pos, num, level, flag)` ... in the work
