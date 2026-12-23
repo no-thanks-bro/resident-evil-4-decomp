@@ -33,6 +33,8 @@ public:
 
     void init0(float, float, float, float, float, float, float, short, u16, u16);
     void init(float, float, float, float, float, float, float, short, u16, u16);
+    /* For things that stand still */
+    void init(float x, float y, float z, float r, float h, float f, float g) { init(x, y, z, r, h, f, g, 0, 2, 0); }
     void set(float, float, int);
     void getSpeedVector(cModel*, tagVec*, tagVec*);
     void move();
