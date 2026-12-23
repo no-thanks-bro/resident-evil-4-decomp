@@ -15,7 +15,7 @@ One source, `src/modules/em3f.cpp` (module em3f, `-O1`), class and work in `incl
 
 ## What is left
 
-1. `Em3fSeMove` (67.09%): one constant in two registers. `Em3fNextAct` (91.37%): `wk` and `ret` have each other's register. Both in `process/parked/em3f/`.
+1. No function: `Em3fNextAct` matches with a test that vanishes (`process/leads.md`).
 2. Fields of `EM3F_WORK` without a name. The data is compared as a whole and equal.
 
 ## Forms that matched

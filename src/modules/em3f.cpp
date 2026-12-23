@@ -1,4 +1,4 @@
-#include "include_asm.h"
+#include "new.h"
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"
@@ -60,142 +60,142 @@
 #include "obj41.h"
 #include "em3f.h"
 
-void Em3f_R0_Init(cEm3f* em);
-void Em3f_R0_Move(cEm3f* em);
-void Em3f_R1_ck_none(cEm3f* em);
-void Em3f_R1_00(cEm3f* em);
-void Em3f_R1_01(cEm3f* em);
-void Em3f_R1_02(cEm3f* em);
-void Em3f_R1_03(cEm3f* em);
-void Em3f_R1_04(cEm3f* em);
-void Em3f_R1_05(cEm3f* em);
-void Em3f_R1_06(cEm3f* em);
-void Em3f_R1_07(cEm3f* em);
-void Em3f_R1_08(cEm3f* em);
-void Em3f_R1_09(cEm3f* em);
-void Em3f_R1_0A(cEm3f* em);
-void Em3f_R1_ck_0B(cEm3f* em);
-void Em3f_R1_0B(cEm3f* em);
-void Em3f_R1_0C(cEm3f* em);
-void Em3f_R1_0D(cEm3f* em);
-void Em3f_R1_0E(cEm3f* em);
-void Em3f_R1_0F(cEm3f* em);
-void Em3f_R1_11(cEm3f* em);
-void Em3f_R1_12(cEm3f* em);
-void Em3f_R1_13(cEm3f* em);
-void Em3f_R1_10(cEm3f* em);
-void Em3f_R1_ck_14(cEm3f* em);
-void Em3f_R1_14(cEm3f* em);
-void Em3f_R1_15(cEm3f* em);
-void Em3f_R1_16(cEm3f* em);
-void Em3f_R1_ck_17(cEm3f* em);
-void Em3f_R1_17(cEm3f* em);
-void Em3f_R1_18(cEm3f* em);
-void Em3f_R1_19(cEm3f* em);
-void Em3f_R1_1A(cEm3f* em);
-void Em3f_R1_1B(cEm3f* em);
-void Em3f_R0_Damage(cEm3f* em);
-void Em3f_R1_Dm_00(cEm3f* em);
-void Em3f_R1_Dm_01(cEm3f* em);
-void Em3f_R1_Dm_02(cEm3f* em);
-void Em3f_R1_Dm_03(cEm3f* em);
-void Em3f_R1_Dm_04(cEm3f* em);
-void Em3f_R1_Dm_05(cEm3f* em);
-void Em3f_R1_Dm_06(cEm3f* em);
-void Em3f_R1_Dm_07(cEm3f* em);
-void Em3f_R1_Dm_08(cEm3f* em);
-void Em3f_R0_Die(cEm3f* em);
-void Em3f_R1_Die_00(cEm3f* em);
-void Em3fRouteCk(cEm3f* em);
-void Em3fModelSet(cEm3f* em);
-void Em3fDamageCk(cEm3f* em);
-int Em3fNextAct(cEm3f* em);
-int Em3fAttackCk(cEm3f* em);
-int Em3fComboCk(cEm3f* em);
-int Em3fDieCk(cEm3f* em);
-int Em3fAtkGaugeUp(cEm3f* em);
-void Em3fAtkGaugeAdd(cEm3f* em, float f0);
-void Em3fAtkGaugeClear(cEm3f* em);
-void Em3fAtkWaitClear(cEm3f* em);
-void Em3fAtkWaitSet(cEm3f* em);
-void Em3fAtkWaitMove(cEm3f* em);
-int Em3fAtkWaitSub(cEm3f* em, float f0);
-int Em3fAtkWaitCk(cEm3f* em);
-int Em3fAtkModeCk(cEm3f* em);
-int Em3fAimedCk(cEm3f* em);
-int Em3fSetMode(cEm3f* em, s16 mode, u8 flag);
-int Em3fPlHitCk(cEm3f* em);
-int Em3fUpAtkCk(cEm3f* em);
-int Em3fDownAtkCk(cEm3f* em);
-int Em3fLowerCk(cEm3f* em);
-int Em3fJumpUpCk(cEm3f* em);
-int Em3fWallCk(cEm3f* em);
-int Em3fJumpDownCk(cEm3f* em);
-int Em3fBehindCk(cEm3f* em);
-void Em3fSetTurnPos(cEm3f* em, Vec pos);
-void Em3fSetTurnAng(cEm3f* em, float f0);
-void Em3fSetTurnTime(cEm3f* em, float f0);
-int Em3fTurnMove(cEm3f* em);
-void Em3fNeckMove(cEm3f* em);
-void Em3fWaistMove(cEm3f* em);
-void Em3fWaistReset(cEm3f* em);
-void Em3fAimAngSet(cEm3f* em);
-void Em3fAimMotionSet(cEm3f* em, void* mot, void* mot_u, void* mot_d, void* seq, void* seq_u, void* seq_d, int flag, int hokan);
-int Em3fRushHitCk(cEm3f* em);
-int Em3fGunShoot(cEm3f* em);
-int Em3fJumpHitCk(cEm3f* em);
-void Em3fBlendMove(cEm3f* em);
-void Em3fHeadDamageAdd(cEm3f* em, float f0);
-void Em3fHeadDamageClear(cEm3f* em);
-int Em3fHeadDamageCk(cEm3f* em, float f0);
-void Em3fDamageAdd(cEm3f* em, float f0);
-void Em3fDamageClear(cEm3f* em);
-int Em3fDamageFullCk(cEm3f* em);
-void Em3fDamageMove(cEm3f* em);
-int Em3fDispCk(cEm3f* em);
-int Em3fPlAboveCk(cEm3f* em);
-int Em3fPlBelowCk(cEm3f* em);
-int Em3fHeightCk(cEm3f* em, u8 type);
-void Em3fPlPosSet(cEm3f* em);
-void Em3fSpeedMove(cEm3f* em);
-void Em3fSpeedMove2(cEm3f* em);
-void Em3fSpeedUp(cEm3f* em, float f0, float f1);
-void Em3fSpeedDown(cEm3f* em, float f0, float f1);
-void Em3fSpeedClear(cEm3f* em);
-void Em3fSpeedPos(cEm3f* em);
-void Em3fRangeNear(cEm3f* em);
-void Em3fRangeMiddle(cEm3f* em);
-void Em3fRangeRnd(cEm3f* em);
-void Em3fSeClear(cEm3f* em);
-int Em3fSeSet(cEm3f* em, u8 no, float frame, u8 flag, u8 kind);
-void Em3fSeMove(cEm3f* em);
-void Em3fBloodSet(cEm3f* em);
-void Em3fAtkTimeSet(cEm3f* em, float start, float end, u8 type, u8 flag);
-float Em3fAtkStartGet(cEm3f* em, float start, float end);
-float Em3fAtkStartGet2(cEm3f* em, float start);
-int Em3fButtonCk(cEm3f* em);
-void Em3fAvoidSet(cEm3f* em);
-void Em3fPlPosFix(cEm3f* em);
-void Em3fPlEmPosSet(cPlayer* pl);
-void Em3fActAvoid_00(cEm* em);
-void Em3fPlAvoid_00(cPlayer* pl);
-void Em3fActAvoid_01(cEm* em);
-void Em3fPlAvoid_01(cPlayer* pl);
-void Em3fActAvoid_02(cEm* em);
-void Em3fPlAvoid_02(cPlayer* pl);
-void Em3fActAvoid_03(cEm* em);
-void Em3fPlAvoid_03(cPlayer* pl);
-void Em3fActCounter(cEm* em);
-void Em3fPlCounter(cPlayer* pl);
-void Em3fPlDamage_00(cPlayer* pl);
-void Em3fPlDamage_01(cPlayer* pl);
-void Em3fPlDamage_02(cPlayer* pl);
-void Em3fPlDamage_03(cPlayer* pl);
-void Em3fPlDamage_04(cPlayer* pl);
-void Em3fPlDamage_05(cPlayer* pl);
-void Em3fPlWepSet(cPlayer* pl);
-void Em3fPlWepDelete(cPlayer* pl);
-void Em3fWepLight();
+static void Em3f_R0_Init(cEm3f* em);
+static void Em3f_R0_Move(cEm3f* em);
+static void Em3f_R1_ck_none(cEm3f* em);
+static void Em3f_R1_00(cEm3f* em);
+static void Em3f_R1_01(cEm3f* em);
+static void Em3f_R1_02(cEm3f* em);
+static void Em3f_R1_03(cEm3f* em);
+static void Em3f_R1_04(cEm3f* em);
+static void Em3f_R1_05(cEm3f* em);
+static void Em3f_R1_06(cEm3f* em);
+static void Em3f_R1_07(cEm3f* em);
+static void Em3f_R1_08(cEm3f* em);
+static void Em3f_R1_09(cEm3f* em);
+static void Em3f_R1_0A(cEm3f* em);
+static void Em3f_R1_ck_0B(cEm3f* em);
+static void Em3f_R1_0B(cEm3f* em);
+static void Em3f_R1_0C(cEm3f* em);
+static void Em3f_R1_0D(cEm3f* em);
+static void Em3f_R1_0E(cEm3f* em);
+static void Em3f_R1_0F(cEm3f* em);
+static void Em3f_R1_11(cEm3f* em);
+static void Em3f_R1_12(cEm3f* em);
+static void Em3f_R1_13(cEm3f* em);
+static void Em3f_R1_10(cEm3f* em);
+static void Em3f_R1_ck_14(cEm3f* em);
+static void Em3f_R1_14(cEm3f* em);
+static void Em3f_R1_15(cEm3f* em);
+static void Em3f_R1_16(cEm3f* em);
+static void Em3f_R1_ck_17(cEm3f* em);
+static void Em3f_R1_17(cEm3f* em);
+static void Em3f_R1_18(cEm3f* em);
+static void Em3f_R1_19(cEm3f* em);
+static void Em3f_R1_1A(cEm3f* em);
+static void Em3f_R1_1B(cEm3f* em);
+static void Em3f_R0_Damage(cEm3f* em);
+static void Em3f_R1_Dm_00(cEm3f* em);
+static void Em3f_R1_Dm_01(cEm3f* em);
+static void Em3f_R1_Dm_02(cEm3f* em);
+static void Em3f_R1_Dm_03(cEm3f* em);
+static void Em3f_R1_Dm_04(cEm3f* em);
+static void Em3f_R1_Dm_05(cEm3f* em);
+static void Em3f_R1_Dm_06(cEm3f* em);
+static void Em3f_R1_Dm_07(cEm3f* em);
+static void Em3f_R1_Dm_08(cEm3f* em);
+static void Em3f_R0_Die(cEm3f* em);
+static void Em3f_R1_Die_00(cEm3f* em);
+static void Em3fRouteCk(cEm3f* em);
+static void Em3fModelSet(cEm3f* em);
+static void Em3fDamageCk(cEm3f* em);
+static int Em3fNextAct(cEm3f* em);
+static int Em3fAttackCk(cEm3f* em);
+static int Em3fComboCk(cEm3f* em);
+static int Em3fDieCk(cEm3f* em);
+static int Em3fAtkGaugeUp(cEm3f* em);
+static void Em3fAtkGaugeAdd(cEm3f* em, float f0);
+static void Em3fAtkGaugeClear(cEm3f* em);
+static void Em3fAtkWaitClear(cEm3f* em);
+static void Em3fAtkWaitSet(cEm3f* em);
+static void Em3fAtkWaitMove(cEm3f* em);
+static int Em3fAtkWaitSub(cEm3f* em, float f0);
+static int Em3fAtkWaitCk(cEm3f* em);
+static int Em3fAtkModeCk(cEm3f* em);
+static int Em3fAimedCk(cEm3f* em);
+static int Em3fSetMode(cEm3f* em, s16 mode, u8 flag);
+static int Em3fPlHitCk(cEm3f* em);
+static int Em3fUpAtkCk(cEm3f* em);
+static int Em3fDownAtkCk(cEm3f* em);
+static int Em3fLowerCk(cEm3f* em);
+static int Em3fJumpUpCk(cEm3f* em);
+static int Em3fWallCk(cEm3f* em);
+static int Em3fJumpDownCk(cEm3f* em);
+static int Em3fBehindCk(cEm3f* em);
+static void Em3fSetTurnPos(cEm3f* em, Vec pos);
+static void Em3fSetTurnAng(cEm3f* em, float f0);
+static void Em3fSetTurnTime(cEm3f* em, float f0);
+static int Em3fTurnMove(cEm3f* em);
+static void Em3fNeckMove(cEm3f* em);
+static void Em3fWaistMove(cEm3f* em);
+static void Em3fWaistReset(cEm3f* em);
+static void Em3fAimAngSet(cEm3f* em);
+static void Em3fAimMotionSet(cEm3f* em, void* mot, void* mot_u, void* mot_d, void* seq, void* seq_u, void* seq_d, int flag, int hokan);
+static int Em3fRushHitCk(cEm3f* em);
+static int Em3fGunShoot(cEm3f* em);
+static int Em3fJumpHitCk(cEm3f* em);
+static void Em3fBlendMove(cEm3f* em);
+static void Em3fHeadDamageAdd(cEm3f* em, float f0);
+static void Em3fHeadDamageClear(cEm3f* em);
+static int Em3fHeadDamageCk(cEm3f* em, float f0);
+static void Em3fDamageAdd(cEm3f* em, float f0);
+static void Em3fDamageClear(cEm3f* em);
+static int Em3fDamageFullCk(cEm3f* em);
+static void Em3fDamageMove(cEm3f* em);
+static int Em3fDispCk(cEm3f* em);
+static int Em3fPlAboveCk(cEm3f* em);
+static int Em3fPlBelowCk(cEm3f* em);
+static int Em3fHeightCk(cEm3f* em, u8 type);
+static void Em3fPlPosSet(cEm3f* em);
+static void Em3fSpeedMove(cEm3f* em);
+static void Em3fSpeedMove2(cEm3f* em);
+static void Em3fSpeedUp(cEm3f* em, float f0, float f1);
+static void Em3fSpeedDown(cEm3f* em, float f0, float f1);
+static void Em3fSpeedClear(cEm3f* em);
+static void Em3fSpeedPos(cEm3f* em);
+static void Em3fRangeNear(cEm3f* em);
+static void Em3fRangeMiddle(cEm3f* em);
+static void Em3fRangeRnd(cEm3f* em);
+static void Em3fSeClear(cEm3f* em);
+static int Em3fSeSet(cEm3f* em, u8 no, float frame, u8 flag, u8 kind);
+static void Em3fSeMove(cEm3f* em);
+static void Em3fBloodSet(cEm3f* em);
+static void Em3fAtkTimeSet(cEm3f* em, float start, float end, u8 type, u8 flag);
+static float Em3fAtkStartGet(cEm3f* em, float start, float end);
+static float Em3fAtkStartGet2(cEm3f* em, float start);
+static int Em3fButtonCk(cEm3f* em);
+static void Em3fAvoidSet(cEm3f* em);
+static void Em3fPlPosFix(cEm3f* em);
+static void Em3fPlEmPosSet(cPlayer* pl);
+static void Em3fActAvoid_00(cEm* em);
+static void Em3fPlAvoid_00(cPlayer* pl);
+static void Em3fActAvoid_01(cEm* em);
+static void Em3fPlAvoid_01(cPlayer* pl);
+static void Em3fActAvoid_02(cEm* em);
+static void Em3fPlAvoid_02(cPlayer* pl);
+static void Em3fActAvoid_03(cEm* em);
+static void Em3fPlAvoid_03(cPlayer* pl);
+static void Em3fActCounter(cEm* em);
+static void Em3fPlCounter(cPlayer* pl);
+static void Em3fPlDamage_00(cPlayer* pl);
+static void Em3fPlDamage_01(cPlayer* pl);
+static void Em3fPlDamage_02(cPlayer* pl);
+static void Em3fPlDamage_03(cPlayer* pl);
+static void Em3fPlDamage_04(cPlayer* pl);
+static void Em3fPlDamage_05(cPlayer* pl);
+static void Em3fPlWepSet(cPlayer* pl);
+static void Em3fPlWepDelete(cPlayer* pl);
+static void Em3fWepLight();
 
 typedef void (*Em3fFunc)(cEm3f*);
 
@@ -429,7 +429,7 @@ void cEm3f::move()
     }
 }
 
-void Em3f_R0_Init(cEm3f* em)
+static void Em3f_R0_Init(cEm3f* em)
 {
     em->route_ck = 1;
     EM3F_WORK* wk = &em->wk;
@@ -501,17 +501,17 @@ void Em3f_R0_Init(cEm3f* em)
     Em3f_R0_Move(em);
 }
 
-void Em3f_R0_Move(cEm3f* em)
+static void Em3f_R0_Move(cEm3f* em)
 {
     Em3f_R1_tbl[em->r_no[1] * 2](em);
     Em3f_R1_tbl[em->r_no[1] * 2 + 1](em);
 }
 
-void Em3f_R1_ck_none(cEm3f* em)
+static void Em3f_R1_ck_none(cEm3f* em)
 {
 }
 
-void Em3f_R1_00(cEm3f* em)
+static void Em3f_R1_00(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -547,7 +547,7 @@ void Em3f_R1_00(cEm3f* em)
     }
 }
 
-void Em3f_R1_01(cEm3f* em)
+static void Em3f_R1_01(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -570,7 +570,7 @@ void Em3f_R1_01(cEm3f* em)
     }
 }
 
-void Em3f_R1_02(cEm3f* em)
+static void Em3f_R1_02(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -596,7 +596,7 @@ void Em3f_R1_02(cEm3f* em)
     }
 }
 
-void Em3f_R1_03(cEm3f* em)
+static void Em3f_R1_03(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -622,7 +622,7 @@ void Em3f_R1_03(cEm3f* em)
     }
 }
 
-void Em3f_R1_04(cEm3f* em)
+static void Em3f_R1_04(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -648,7 +648,7 @@ void Em3f_R1_04(cEm3f* em)
     }
 }
 
-void Em3f_R1_05(cEm3f* em)
+static void Em3f_R1_05(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -672,7 +672,7 @@ void Em3f_R1_05(cEm3f* em)
 }
 
 /* It runs at the player until it is near him, at a wall, or for 150 frames. */
-void Em3f_R1_06(cEm3f* em)
+static void Em3f_R1_06(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     u8 flag;
@@ -740,7 +740,7 @@ void Em3f_R1_06(cEm3f* em)
     }
 }
 
-void Em3f_R1_07(cEm3f* em)
+static void Em3f_R1_07(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -761,7 +761,7 @@ void Em3f_R1_07(cEm3f* em)
     }
 }
 
-void Em3f_R1_08(cEm3f* em)
+static void Em3f_R1_08(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -796,7 +796,7 @@ void Em3f_R1_08(cEm3f* em)
     }
 }
 
-void Em3f_R1_09(cEm3f* em)
+static void Em3f_R1_09(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -832,7 +832,7 @@ void Em3f_R1_09(cEm3f* em)
     Em3fTurnMove(em);
 }
 
-void Em3f_R1_0A(cEm3f* em)
+static void Em3f_R1_0A(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -866,7 +866,7 @@ void Em3f_R1_0A(cEm3f* em)
     Em3fTurnMove(em);
 }
 
-void Em3f_R1_ck_0B(cEm3f* em)
+static void Em3f_R1_ck_0B(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -879,7 +879,7 @@ void Em3f_R1_ck_0B(cEm3f* em)
 }
 
 /* It strikes with the arm. */
-void Em3f_R1_0B(cEm3f* em)
+static void Em3f_R1_0B(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int disp;
@@ -938,7 +938,7 @@ void Em3f_R1_0B(cEm3f* em)
     }
 }
 
-void Em3f_R1_0C(cEm3f* em)
+static void Em3f_R1_0C(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -983,7 +983,7 @@ void Em3f_R1_0C(cEm3f* em)
 }
 
 /* The arm goes into the ground and comes out where the player is, one to four times. */
-void Em3f_R1_0D(cEm3f* em)
+static void Em3f_R1_0D(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     void (*act)(cEm*);
@@ -1091,7 +1091,7 @@ void Em3f_R1_0D(cEm3f* em)
 }
 
 /* It strikes up through the walk. */
-void Em3f_R1_0E(cEm3f* em)
+static void Em3f_R1_0E(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     void (*act)(cEm*);
@@ -1170,7 +1170,7 @@ void Em3f_R1_0E(cEm3f* em)
 }
 
 /* It strikes down from the walk. */
-void Em3f_R1_0F(cEm3f* em)
+static void Em3f_R1_0F(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     void (*act)(cEm*);
@@ -1249,7 +1249,7 @@ void Em3f_R1_0F(cEm3f* em)
 }
 
 /* It shoots 20 times. */
-void Em3f_R1_11(cEm3f* em)
+static void Em3f_R1_11(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1324,7 +1324,7 @@ void Em3f_R1_11(cEm3f* em)
     }
 }
 
-void Em3f_R1_12(cEm3f* em)
+static void Em3f_R1_12(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1353,7 +1353,7 @@ void Em3f_R1_12(cEm3f* em)
     }
 }
 
-void Em3f_R1_13(cEm3f* em)
+static void Em3f_R1_13(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1387,7 +1387,7 @@ void Em3f_R1_13(cEm3f* em)
 }
 
 /* It runs at him with the head first. */
-void Em3f_R1_10(cEm3f* em)
+static void Em3f_R1_10(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int type;
@@ -1487,7 +1487,7 @@ void Em3f_R1_10(cEm3f* em)
 }
 
 /* 1 = the blow hits the player, 2 = he is held: with his last life in another way. */
-void Em3f_R1_ck_14(cEm3f* em)
+static void Em3f_R1_ck_14(cEm3f* em)
 {
     int hit;
 
@@ -1511,7 +1511,7 @@ void Em3f_R1_ck_14(cEm3f* em)
     }
 }
 
-void Em3f_R1_14(cEm3f* em)
+static void Em3f_R1_14(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int type;
@@ -1605,7 +1605,7 @@ void Em3f_R1_14(cEm3f* em)
 }
 
 /* It has caught the player. */
-void Em3f_R1_15(cEm3f* em)
+static void Em3f_R1_15(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1659,7 +1659,7 @@ void Em3f_R1_15(cEm3f* em)
 }
 
 /* The same when it kills him. */
-void Em3f_R1_16(cEm3f* em)
+static void Em3f_R1_16(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1701,7 +1701,7 @@ void Em3f_R1_16(cEm3f* em)
 }
 
 /* The arm catches the player when nothing is between them. */
-void Em3f_R1_ck_17(cEm3f* em)
+static void Em3f_R1_ck_17(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1760,7 +1760,7 @@ void Em3f_R1_ck_17(cEm3f* em)
     }
 }
 
-void Em3f_R1_17(cEm3f* em)
+static void Em3f_R1_17(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int disp;
@@ -1801,7 +1801,7 @@ void Em3f_R1_17(cEm3f* em)
 }
 
 /* The arm holds the player up; he can get free with the button. */
-void Em3f_R1_18(cEm3f* em)
+static void Em3f_R1_18(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     Vec ang;
@@ -1862,7 +1862,7 @@ void Em3f_R1_18(cEm3f* em)
 }
 
 /* He has got free. */
-void Em3f_R1_19(cEm3f* em)
+static void Em3f_R1_19(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1914,7 +1914,7 @@ void Em3f_R1_19(cEm3f* em)
 }
 
 /* He has not. */
-void Em3f_R1_1A(cEm3f* em)
+static void Em3f_R1_1A(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1950,7 +1950,7 @@ void Em3f_R1_1A(cEm3f* em)
 }
 
 /* The arm was hit. */
-void Em3f_R1_1B(cEm3f* em)
+static void Em3f_R1_1B(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1973,13 +1973,13 @@ void Em3f_R1_1B(cEm3f* em)
     }
 }
 
-void Em3f_R0_Damage(cEm3f* em)
+static void Em3f_R0_Damage(cEm3f* em)
 {
     em->wk.flag |= 0x1000;
     Em3f_R1_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em3f_R1_Dm_00(cEm3f* em)
+static void Em3f_R1_Dm_00(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -1999,7 +1999,7 @@ void Em3f_R1_Dm_00(cEm3f* em)
     }
 }
 
-void Em3f_R1_Dm_01(cEm3f* em)
+static void Em3f_R1_Dm_01(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2019,7 +2019,7 @@ void Em3f_R1_Dm_01(cEm3f* em)
     }
 }
 
-void Em3f_R1_Dm_02(cEm3f* em)
+static void Em3f_R1_Dm_02(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2039,7 +2039,7 @@ void Em3f_R1_Dm_02(cEm3f* em)
     }
 }
 
-void Em3f_R1_Dm_03(cEm3f* em)
+static void Em3f_R1_Dm_03(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2059,7 +2059,7 @@ void Em3f_R1_Dm_03(cEm3f* em)
     }
 }
 
-void Em3f_R1_Dm_04(cEm3f* em)
+static void Em3f_R1_Dm_04(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2079,7 +2079,7 @@ void Em3f_R1_Dm_04(cEm3f* em)
     }
 }
 
-void Em3f_R1_Dm_05(cEm3f* em)
+static void Em3f_R1_Dm_05(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2100,7 +2100,7 @@ void Em3f_R1_Dm_05(cEm3f* em)
 }
 
 /* It is down for some time, the less the higher the rank; the parasite can be hit then. */
-void Em3f_R1_Dm_06(cEm3f* em)
+static void Em3f_R1_Dm_06(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int count;
@@ -2191,7 +2191,7 @@ void Em3f_R1_Dm_06(cEm3f* em)
     }
 }
 
-void Em3f_R1_Dm_07(cEm3f* em)
+static void Em3f_R1_Dm_07(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2212,7 +2212,7 @@ void Em3f_R1_Dm_07(cEm3f* em)
     }
 }
 
-void Em3f_R1_Dm_08(cEm3f* em)
+static void Em3f_R1_Dm_08(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2251,13 +2251,13 @@ void Em3f_R1_Dm_08(cEm3f* em)
     }
 }
 
-void Em3f_R0_Die(cEm3f* em)
+static void Em3f_R0_Die(cEm3f* em)
 {
     em->route_ck = 0;
     Em3f_R1_Die_tbl[em->r_no[1]](em);
 }
 
-void Em3f_R1_Die_00(cEm3f* em)
+static void Em3f_R1_Die_00(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2292,7 +2292,7 @@ void Em3f_R1_Die_00(cEm3f* em)
 }
 
 /* The way to the player and where he is. */
-void Em3fRouteCk(cEm3f* em)
+static void Em3fRouteCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     cParts* parts;
@@ -2355,7 +2355,7 @@ void Em3fRouteCk(cEm3f* em)
     wk->hp_rate = (float)em->hp / (float)em->max_hp;
 }
 
-void Em3fModelSet(cEm3f* em)
+static void Em3fModelSet(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -2378,7 +2378,7 @@ void Em3fModelSet(cEm3f* em)
 }
 
 /* What a hit does: less at the arms and legs, blood, and the state it goes into. */
-void Em3fDamageCk(cEm3f* em)
+static void Em3fDamageCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -2680,10 +2680,72 @@ void Em3fDamageCk(cEm3f* em)
     }
 }
 
-INCLUDE_ASM(Em3fNextAct__FP5cEm3f);
+/* What it does next while it stands or walks. 1 = something else than that. */
+static int Em3fNextAct(cEm3f* em)
+{
+    EM3F_WORK* wk = &em->wk;
+    int ret;
+
+    if (Em3fJumpUpCk(em) == 1) {
+        return 1;
+    }
+    if (Em3fWallCk(em) == 1) {
+        return Em3fSetMode(em, 8, 0);
+    }
+    if (Em3fJumpDownCk(em) == 1) {
+        return 1;
+    }
+    ret = Em3fBehindCk(em);
+    if (ret == 1) {
+        return 1;
+    }
+    if (Em3fAtkWaitCk(em) == 1) {
+        ret = Em3fAttackCk(em);
+    }
+    if (ret == 1) {
+        Em3fAtkGaugeClear(em);
+        Em3fAtkWaitSet(em);
+        Em3fRangeRnd(em);
+        return 1;
+    }
+    if (wk->atk_wait > 0.0f) {
+        Em3fSetMode(em, 1, 0);
+    } else if (Em3fHeightCk(em, 4) == 1 && wk->pl_ang_abs < RAD(70.0f) && (wk->flag & 1)) {
+        switch (wk->range) {
+        case 0:
+            if (wk->pl_len <= 2100.0f) {
+                Em3fSetMode(em, 1, 0);
+            } else {
+                Em3fSetMode(em, 4, 0);
+            }
+            break;
+        case 1:
+            if (wk->pl_len <= 4000.0f) {
+                Em3fSetMode(em, 1, 0);
+            } else {
+                Em3fSetMode(em, 4, 0);
+            }
+            break;
+        case 2:
+            if (wk->pl_len <= 7000.0f) {
+                Em3fSetMode(em, 1, 0);
+            } else {
+                Em3fSetMode(em, 4, 0);
+            }
+            break;
+        }
+    } else {
+        Em3fSetMode(em, 4, 0);
+    }
+    /* FAKE: the same result both ways; without the test `ret` and `wk` change registers */
+    if (ret == 1) {
+        return 0;
+    }
+    return 0;
+}
 
 /* Which attack, by the distance. */
-int Em3fAttackCk(cEm3f* em)
+static int Em3fAttackCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int ret;
@@ -2785,7 +2847,7 @@ int Em3fAttackCk(cEm3f* em)
 }
 
 /* After an attack: another one behind it, the more likely the less life it has. */
-int Em3fComboCk(cEm3f* em)
+static int Em3fComboCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     float rnd;
@@ -2814,7 +2876,7 @@ int Em3fComboCk(cEm3f* em)
     return ret;
 }
 
-int Em3fDieCk(cEm3f* em)
+static int Em3fDieCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2829,7 +2891,7 @@ int Em3fDieCk(cEm3f* em)
 }
 
 /* The gauge goes up, faster at a higher rank, near the player and with little life. 1 = it is full. */
-int Em3fAtkGaugeUp(cEm3f* em)
+static int Em3fAtkGaugeUp(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     float rate;
@@ -2911,25 +2973,25 @@ int Em3fAtkGaugeUp(cEm3f* em)
     return 0;
 }
 
-void Em3fAtkGaugeAdd(cEm3f* em, float add)
+static void Em3fAtkGaugeAdd(cEm3f* em, float add)
 {
     EM3F_WORK* wk = &em->wk;
 
     wk->atk_gauge += add;
 }
 
-void Em3fAtkGaugeClear(cEm3f* em)
+static void Em3fAtkGaugeClear(cEm3f* em)
 {
     em->wk.atk_gauge = 0.0f;
 }
 
-void Em3fAtkWaitClear(cEm3f* em)
+static void Em3fAtkWaitClear(cEm3f* em)
 {
     em->wk.atk_wait = 0.0f;
 }
 
 /* The time until the next attack: 30 to 60 frames, by the rank. */
-void Em3fAtkWaitSet(cEm3f* em)
+static void Em3fAtkWaitSet(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     float rank;
@@ -2945,7 +3007,7 @@ void Em3fAtkWaitSet(cEm3f* em)
     wk->atk_wait = rank * 3.0f + 30.0f;
 }
 
-void Em3fAtkWaitMove(cEm3f* em)
+static void Em3fAtkWaitMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     float sub;
@@ -2967,7 +3029,7 @@ void Em3fAtkWaitMove(cEm3f* em)
     Em3fAtkWaitSub(em, sub);
 }
 
-int Em3fAtkWaitSub(cEm3f* em, float sub)
+static int Em3fAtkWaitSub(cEm3f* em, float sub)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -2979,7 +3041,7 @@ int Em3fAtkWaitSub(cEm3f* em, float sub)
     return 0;
 }
 
-int Em3fAtkWaitCk(cEm3f* em)
+static int Em3fAtkWaitCk(cEm3f* em)
 {
     if (em->wk.atk_wait <= 0.0f) {
         return 1;
@@ -2988,7 +3050,7 @@ int Em3fAtkWaitCk(cEm3f* em)
 }
 
 /* 1 = an attack that hits do not stop. */
-int Em3fAtkModeCk(cEm3f* em)
+static int Em3fAtkModeCk(cEm3f* em)
 {
     switch (em->wk.mode) {
     case 6:
@@ -3008,7 +3070,7 @@ int Em3fAtkModeCk(cEm3f* em)
 }
 
 /* 1 = the player aims at it. */
-int Em3fAimedCk(cEm3f* em)
+static int Em3fAimedCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     cEm* target;
@@ -3038,7 +3100,7 @@ int Em3fAimedCk(cEm3f* em)
 }
 
 /* What it does next. flag: 1 = also when it is the same, 2 = without an end of the light on the head, 4 = one attack behind the other. */
-int Em3fSetMode(cEm3f* em, s16 mode, u8 flag)
+static int Em3fSetMode(cEm3f* em, s16 mode, u8 flag)
 {
     EM3F_WORK* wk = &em->wk;
     u8* tbl;
@@ -3090,7 +3152,7 @@ int Em3fSetMode(cEm3f* em, s16 mode, u8 flag)
 }
 
 /* 1 = the player was hit and it has a reason to laugh: the more life, the more often. */
-int Em3fPlHitCk(cEm3f* em)
+static int Em3fPlHitCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3104,7 +3166,7 @@ int Em3fPlHitCk(cEm3f* em)
 }
 
 /* 1 = from below it reaches the player on the walk above it. */
-int Em3fUpAtkCk(cEm3f* em)
+static int Em3fUpAtkCk(cEm3f* em)
 {
     if (pG->room_no != 0x51D) {
         return 0;
@@ -3132,7 +3194,7 @@ int Em3fUpAtkCk(cEm3f* em)
 }
 
 /* 1 = from the walk it reaches the player below. */
-int Em3fDownAtkCk(cEm3f* em)
+static int Em3fDownAtkCk(cEm3f* em)
 {
     if (pG->room_no != 0x51D) {
         return 0;
@@ -3159,7 +3221,7 @@ int Em3fDownAtkCk(cEm3f* em)
     return 0;
 }
 
-int Em3fLowerCk(cEm3f* em)
+static int Em3fLowerCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3193,7 +3255,7 @@ int Em3fLowerCk(cEm3f* em)
 }
 
 /* Up to the walk: it stands at the edge and the player is above. */
-int Em3fJumpUpCk(cEm3f* em)
+static int Em3fJumpUpCk(cEm3f* em)
 {
     int area;
     int ret;
@@ -3245,7 +3307,7 @@ int Em3fJumpUpCk(cEm3f* em)
     return ret;
 }
 
-int Em3fWallCk(cEm3f* em)
+static int Em3fWallCk(cEm3f* em)
 {
     Vec pos;
     Vec pos2;
@@ -3269,7 +3331,7 @@ int Em3fWallCk(cEm3f* em)
 }
 
 /* Down from the walk, behind the player. */
-int Em3fJumpDownCk(cEm3f* em)
+static int Em3fJumpDownCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int area;
@@ -3326,7 +3388,7 @@ int Em3fJumpDownCk(cEm3f* em)
 }
 
 /* The player or the way is behind it: it turns round. */
-int Em3fBehindCk(cEm3f* em)
+static int Em3fBehindCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int ret;
@@ -3356,22 +3418,22 @@ int Em3fBehindCk(cEm3f* em)
     return ret;
 }
 
-void Em3fSetTurnPos(cEm3f* em, Vec pos)
+static void Em3fSetTurnPos(cEm3f* em, Vec pos)
 {
     em->wk.turn_pos = pos;
 }
 
-void Em3fSetTurnAng(cEm3f* em, float ang)
+static void Em3fSetTurnAng(cEm3f* em, float ang)
 {
     em->wk.turn_ang = ang;
 }
 
-void Em3fSetTurnTime(cEm3f* em, float time)
+static void Em3fSetTurnTime(cEm3f* em, float time)
 {
     em->wk.turn_time = time;
 }
 
-int Em3fTurnMove(cEm3f* em)
+static int Em3fTurnMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3384,7 +3446,7 @@ int Em3fTurnMove(cEm3f* em)
     return 0;
 }
 
-void Em3fNeckMove(cEm3f* em)
+static void Em3fNeckMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     cParts* parts;
@@ -3401,7 +3463,7 @@ void Em3fNeckMove(cEm3f* em)
     parts->add_ang.z = 0.0f;
 }
 
-void Em3fWaistMove(cEm3f* em)
+static void Em3fWaistMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     cParts* parts;
@@ -3418,7 +3480,7 @@ void Em3fWaistMove(cEm3f* em)
     parts->add_ang.z = 0.0f;
 }
 
-void Em3fWaistReset(cEm3f* em)
+static void Em3fWaistReset(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     cParts* parts;
@@ -3431,7 +3493,7 @@ void Em3fWaistReset(cEm3f* em)
 }
 
 /* How far up or down it has to aim. */
-void Em3fAimAngSet(cEm3f* em)
+static void Em3fAimAngSet(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     Vec pl_pos;
@@ -3475,7 +3537,7 @@ void Em3fAimAngSet(cEm3f* em)
 }
 
 /* The motion, and the one for up or down that is mixed into it. */
-void Em3fAimMotionSet(cEm3f* em, void* mot, void* mot_u, void* mot_d, void* seq, void* seq_u, void* seq_d, int flag, int hokan)
+static void Em3fAimMotionSet(cEm3f* em, void* mot, void* mot_u, void* mot_d, void* seq, void* seq_u, void* seq_d, int flag, int hokan)
 {
     EM3F_WORK* wk = &em->wk;
     MOTION_INFO* motion2;
@@ -3508,7 +3570,7 @@ void Em3fAimMotionSet(cEm3f* em, void* mot, void* mot_u, void* mot_d, void* seq,
 }
 
 /* 1 = it has run into the player. */
-int Em3fRushHitCk(cEm3f* em)
+static int Em3fRushHitCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     Vec pos;
@@ -3536,7 +3598,7 @@ int Em3fRushHitCk(cEm3f* em)
 }
 
 /* One shot: at the player, at who stands in the way, or into the wall. */
-int Em3fGunShoot(cEm3f* em)
+static int Em3fGunShoot(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     cParts* parts;
@@ -3619,7 +3681,7 @@ int Em3fGunShoot(cEm3f* em)
 }
 
 /* The blow behind the run. 1 = it hits the player, 2 = it catches him. */
-int Em3fJumpHitCk(cEm3f* em)
+static int Em3fJumpHitCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     Vec pos;
@@ -3665,7 +3727,7 @@ int Em3fJumpHitCk(cEm3f* em)
 }
 
 /* The motion of a hit is mixed in quickly and taken out again. */
-void Em3fBlendMove(cEm3f* em)
+static void Em3fBlendMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3695,20 +3757,20 @@ void Em3fBlendMove(cEm3f* em)
     }
 }
 
-void Em3fHeadDamageAdd(cEm3f* em, float damage)
+static void Em3fHeadDamageAdd(cEm3f* em, float damage)
 {
     EM3F_WORK* wk = &em->wk;
 
     wk->head_damage += damage;
 }
 
-void Em3fHeadDamageClear(cEm3f* em)
+static void Em3fHeadDamageClear(cEm3f* em)
 {
     em->wk.head_damage = 0.0f;
 }
 
 /* While its head can be hit: 1 = it has taken enough there. */
-int Em3fHeadDamageCk(cEm3f* em, float damage)
+static int Em3fHeadDamageCk(cEm3f* em, float damage)
 {
     EM3F_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -3750,19 +3812,19 @@ int Em3fHeadDamageCk(cEm3f* em, float damage)
     return 0;
 }
 
-void Em3fDamageAdd(cEm3f* em, float damage)
+static void Em3fDamageAdd(cEm3f* em, float damage)
 {
     EM3F_WORK* wk = &em->wk;
 
     wk->damage += damage;
 }
 
-void Em3fDamageClear(cEm3f* em)
+static void Em3fDamageClear(cEm3f* em)
 {
     em->wk.damage = 0.0f;
 }
 
-int Em3fDamageFullCk(cEm3f* em)
+static int Em3fDamageFullCk(cEm3f* em)
 {
     float max = 125.0f;
 
@@ -3772,7 +3834,7 @@ int Em3fDamageFullCk(cEm3f* em)
     return 0;
 }
 
-void Em3fDamageMove(cEm3f* em)
+static void Em3fDamageMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3789,7 +3851,7 @@ void Em3fDamageMove(cEm3f* em)
 }
 
 /* 1 = some part of it is on the screen. */
-int Em3fDispCk(cEm3f* em)
+static int Em3fDispCk(cEm3f* em)
 {
     Vec screen;
     Vec pos;
@@ -3821,7 +3883,7 @@ int Em3fDispCk(cEm3f* em)
     return 0;
 }
 
-int Em3fPlAboveCk(cEm3f* em)
+static int Em3fPlAboveCk(cEm3f* em)
 {
     if (em->pos.y <= -300.0f && pPL->pos.y >= 2000.0f) {
         return 1;
@@ -3829,7 +3891,7 @@ int Em3fPlAboveCk(cEm3f* em)
     return 0;
 }
 
-int Em3fPlBelowCk(cEm3f* em)
+static int Em3fPlBelowCk(cEm3f* em)
 {
     if (em->pos.y >= 2000.0f && pPL->pos.y <= -300.0f) {
         return 1;
@@ -3838,7 +3900,7 @@ int Em3fPlBelowCk(cEm3f* em)
 }
 
 /* 1 = the player is about as high as it is; type: how exactly. */
-int Em3fHeightCk(cEm3f* em, u8 type)
+static int Em3fHeightCk(cEm3f* em, u8 type)
 {
     EM3F_WORK* wk = &em->wk;
     float height;
@@ -3875,7 +3937,7 @@ int Em3fHeightCk(cEm3f* em, u8 type)
 }
 
 /* To the place of the player, when he is on the ground at the walk. */
-void Em3fPlPosSet(cEm3f* em)
+static void Em3fPlPosSet(cEm3f* em)
 {
     if (EM3F_AREA_A(pPL->pos)) {
         em->pos.x = pPL->pos.x;
@@ -3887,7 +3949,7 @@ void Em3fPlPosSet(cEm3f* em)
     }
 }
 
-void Em3fSpeedMove(cEm3f* em)
+static void Em3fSpeedMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3898,7 +3960,7 @@ void Em3fSpeedMove(cEm3f* em)
     }
 }
 
-void Em3fSpeedMove2(cEm3f* em)
+static void Em3fSpeedMove2(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3909,7 +3971,7 @@ void Em3fSpeedMove2(cEm3f* em)
     }
 }
 
-void Em3fSpeedUp(cEm3f* em, float add, float max)
+static void Em3fSpeedUp(cEm3f* em, float add, float max)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3919,7 +3981,7 @@ void Em3fSpeedUp(cEm3f* em, float add, float max)
     }
 }
 
-void Em3fSpeedDown(cEm3f* em, float sub, float min)
+static void Em3fSpeedDown(cEm3f* em, float sub, float min)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -3929,13 +3991,13 @@ void Em3fSpeedDown(cEm3f* em, float sub, float min)
     }
 }
 
-void Em3fSpeedClear(cEm3f* em)
+static void Em3fSpeedClear(cEm3f* em)
 {
     em->wk.speed = 0.0f;
 }
 
 /* Forward by its speed. */
-void Em3fSpeedPos(cEm3f* em)
+static void Em3fSpeedPos(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     Mtx mat;
@@ -3953,18 +4015,18 @@ void Em3fSpeedPos(cEm3f* em)
     PSVECAdd(&em->pos, &pos, &em->pos);
 }
 
-void Em3fRangeNear(cEm3f* em)
+static void Em3fRangeNear(cEm3f* em)
 {
     em->wk.range = 0;
 }
 
-void Em3fRangeMiddle(cEm3f* em)
+static void Em3fRangeMiddle(cEm3f* em)
 {
     em->wk.range = 1;
 }
 
 /* How near it goes to the player next; with little life it stays closer to him or far away. */
-void Em3fRangeRnd(cEm3f* em)
+static void Em3fRangeRnd(cEm3f* em)
 {
     u8 tbl0[16] = { 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0 };
     u8 tbl1[16] = { 2, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 2 };
@@ -3997,7 +4059,7 @@ void Em3fRangeRnd(cEm3f* em)
     }
 }
 
-void Em3fSeClear(cEm3f* em)
+static void Em3fSeClear(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int i;
@@ -4014,7 +4076,7 @@ void Em3fSeClear(cEm3f* em)
 }
 
 /* One more sound for the motion it has now. */
-int Em3fSeSet(cEm3f* em, u8 no, float frame, u8 flag, u8 kind)
+static int Em3fSeSet(cEm3f* em, u8 no, float frame, u8 flag, u8 kind)
 {
     EM3F_WORK* wk = &em->wk;
     u8 i;
@@ -4033,7 +4095,7 @@ int Em3fSeSet(cEm3f* em, u8 no, float frame, u8 flag, u8 kind)
     return 1;
 }
 
-void Em3fSeMove(cEm3f* em)
+static void Em3fSeMove(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
     int i;
@@ -4060,7 +4122,7 @@ void Em3fSeMove(cEm3f* em)
 }
 
 /* Blood, every second time. */
-void Em3fBloodSet(cEm3f* em)
+static void Em3fBloodSet(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -4071,7 +4133,7 @@ void Em3fBloodSet(cEm3f* em)
 }
 
 /* Which of the two motions of an attack it takes, and from when to when the player can get out of its way. */
-void Em3fAtkTimeSet(cEm3f* em, float start, float end, u8 type, u8 flag)
+static void Em3fAtkTimeSet(cEm3f* em, float start, float end, u8 type, u8 flag)
 {
     EM3F_WORK* wk = &em->wk;
     float rnd;
@@ -4126,7 +4188,7 @@ void Em3fAtkTimeSet(cEm3f* em, float start, float end, u8 type, u8 flag)
 }
 
 /* The higher the rank and the less life it has, the later the player can react; 12 frames are left to him. */
-float Em3fAtkStartGet(cEm3f* em, float start, float end)
+static float Em3fAtkStartGet(cEm3f* em, float start, float end)
 {
     EM3F_WORK* wk = &em->wk;
     float add;
@@ -4140,7 +4202,7 @@ float Em3fAtkStartGet(cEm3f* em, float start, float end)
     return start;
 }
 
-float Em3fAtkStartGet2(cEm3f* em, float start)
+static float Em3fAtkStartGet2(cEm3f* em, float start)
 {
     EM3F_WORK* wk = &em->wk;
     float sub;
@@ -4155,7 +4217,7 @@ float Em3fAtkStartGet2(cEm3f* em, float start)
 }
 
 /* 1 = the player can get out of the way of the attack now. */
-int Em3fButtonCk(cEm3f* em)
+static int Em3fButtonCk(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -4259,7 +4321,7 @@ int Em3fButtonCk(cEm3f* em)
 }
 
 /* He gets out of the way. */
-void Em3fAvoidSet(cEm3f* em)
+static void Em3fAvoidSet(cEm3f* em)
 {
     EM3F_WORK* wk = &em->wk;
 
@@ -4269,25 +4331,25 @@ void Em3fAvoidSet(cEm3f* em)
     }
 }
 
-void Em3fPlPosFix(cEm3f* em)
+static void Em3fPlPosFix(cEm3f* em)
 {
     pPL->setPos(em->pos);
     pPL->setAng(em->ang);
 }
 
-void Em3fPlEmPosSet(cPlayer* pl)
+static void Em3fPlEmPosSet(cPlayer* pl)
 {
     pl->setPos(pl->catch_em->pos);
     pl->setAng(pl->catch_em->ang);
 }
 
-void Em3fActAvoid_00(cEm* em)
+static void Em3fActAvoid_00(cEm* em)
 {
     SetPlDamage(em, Em3fPlAvoid_00);
     Em3fAvoidSet((cEm3f*)em);
 }
 
-void Em3fPlAvoid_00(cPlayer* pl)
+static void Em3fPlAvoid_00(cPlayer* pl)
 {
     pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.set(0, 30);
@@ -4316,13 +4378,13 @@ void Em3fPlAvoid_00(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fActAvoid_01(cEm* em)
+static void Em3fActAvoid_01(cEm* em)
 {
     SetPlDamage(em, Em3fPlAvoid_01);
     Em3fAvoidSet((cEm3f*)em);
 }
 
-void Em3fPlAvoid_01(cPlayer* pl)
+static void Em3fPlAvoid_01(cPlayer* pl)
 {
     pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.set(0, 30);
@@ -4348,13 +4410,13 @@ void Em3fPlAvoid_01(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fActAvoid_02(cEm* em)
+static void Em3fActAvoid_02(cEm* em)
 {
     SetPlDamage(em, Em3fPlAvoid_02);
     Em3fAvoidSet((cEm3f*)em);
 }
 
-void Em3fPlAvoid_02(cPlayer* pl)
+static void Em3fPlAvoid_02(cPlayer* pl)
 {
     pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.set(0, 30);
@@ -4382,13 +4444,13 @@ void Em3fPlAvoid_02(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fActAvoid_03(cEm* em)
+static void Em3fActAvoid_03(cEm* em)
 {
     SetPlDamage(em, Em3fPlAvoid_03);
     Em3fAvoidSet((cEm3f*)em);
 }
 
-void Em3fPlAvoid_03(cPlayer* pl)
+static void Em3fPlAvoid_03(cPlayer* pl)
 {
     pl->motion_data = pl->catch_em->motion_data;
     pl->dmg_info.set(0, 30);
@@ -4410,7 +4472,7 @@ void Em3fPlAvoid_03(cPlayer* pl)
 }
 
 /* He runs up to it and hits what is on its head. */
-void Em3fActCounter(cEm* em)
+static void Em3fActCounter(cEm* em)
 {
     Vec ang;
 
@@ -4422,7 +4484,7 @@ void Em3fActCounter(cEm* em)
     Em3fAvoidSet((cEm3f*)em);
 }
 
-void Em3fPlCounter(cPlayer* pl)
+static void Em3fPlCounter(cPlayer* pl)
 {
     int end;
 
@@ -4463,7 +4525,7 @@ void Em3fPlCounter(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fPlDamage_00(cPlayer* pl)
+static void Em3fPlDamage_00(cPlayer* pl)
 {
     pG->status_flag[1] |= 0x8000;
     pl->motion_data = pPL->catch_em->motion_data;
@@ -4497,7 +4559,7 @@ void Em3fPlDamage_00(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fPlDamage_01(cPlayer* pl)
+static void Em3fPlDamage_01(cPlayer* pl)
 {
     pG->status_flag[1] |= 0x8000;
     pl->motion_data = pPL->catch_em->motion_data;
@@ -4528,7 +4590,7 @@ void Em3fPlDamage_01(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fPlDamage_02(cPlayer* pl)
+static void Em3fPlDamage_02(cPlayer* pl)
 {
     pG->status_flag[1] |= 0x8000;
     pl->motion_data = pPL->catch_em->motion_data;
@@ -4558,7 +4620,7 @@ void Em3fPlDamage_02(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fPlDamage_03(cPlayer* pl)
+static void Em3fPlDamage_03(cPlayer* pl)
 {
     int end;
 
@@ -4598,7 +4660,7 @@ void Em3fPlDamage_03(cPlayer* pl)
     pl->motion_data = pl->org_motion_data;
 }
 
-void Em3fPlDamage_04(cPlayer* pl)
+static void Em3fPlDamage_04(cPlayer* pl)
 {
     pG->status_flag[1] |= 0x8000;
     pl->motion_data = pPL->catch_em->motion_data;
@@ -4630,7 +4692,7 @@ void Em3fPlDamage_04(cPlayer* pl)
 }
 
 /* Run into by it: he flies until he meets a wall or the ground. */
-void Em3fPlDamage_05(cPlayer* pl)
+static void Em3fPlDamage_05(cPlayer* pl)
 {
     MOTION_INFO* motion;
 
@@ -4683,7 +4745,7 @@ void Em3fPlDamage_05(cPlayer* pl)
 }
 
 /* The knife in his hand while he counters or gets free. */
-void Em3fPlWepSet(cPlayer* pl)
+static void Em3fPlWepSet(cPlayer* pl)
 {
     cParts* parts;
 
@@ -4708,7 +4770,7 @@ void Em3fPlWepSet(cPlayer* pl)
     pl->wep->setTrans(0, 0);
 }
 
-void Em3fPlWepDelete(cPlayer* pl)
+static void Em3fPlWepDelete(cPlayer* pl)
 {
     if (Em3f_pl_wep) {
         if (pG->pl_type == 2) {
@@ -4722,7 +4784,7 @@ void Em3fPlWepDelete(cPlayer* pl)
     pl->wep->setTrans(1, 0);
 }
 
-void Em3fWepLight()
+static void Em3fWepLight()
 {
     if (pG->pl_type == 2) {
         pPL->setRightHand(11);
