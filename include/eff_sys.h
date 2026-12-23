@@ -163,8 +163,8 @@ void EffClearToolState();
 void EffSetToolStateCallBack(u8, void (*)(), void (*)());
 void EffCallToolStateCallBack();
 void RoomEfmRegist(cModel*, u8);
-int create_screen_tex(cEsp*, TEXHeader*, int (*)[4], tagVec*);
-int create_screen_tex_sci(cEsp*, TEXHeader*, int (*)[4], tagVec*, int);
+u64 create_screen_tex(cEsp*, TEXHeader*, int (*)[4], tagVec*);
+u64 create_screen_tex_sci(cEsp*, TEXHeader*, int (*)[4], tagVec*, int);
 
 /* Are the effects those of the Japanese version? */
 inline bool isEffJpn() { return pSys->field_0x09 == 0; }

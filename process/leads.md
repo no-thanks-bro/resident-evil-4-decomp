@@ -262,7 +262,9 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `new (work) CameraX(...)` without a test of the pointer: the class has its own `operator new(u32, void*)` (`cCamera`); the one of `new.h` is `throw()` and gives a `beqz`.
 - `CAMERA` has its place, target, roll and angle as `point` too (`CAMERA_POINT`, copied with `lq/sq`). `_GLOBAL_$D$` though no destructor is named: an empty inline one (`~CameraControl() {}`).
 - A member read a second time behind `if (x) return 0;`: two `if`s with a `return` each, not one with `||`.
-- `eff_sys`: only `create_screen_tex` and `create_screen_tex_sci` are left; they need `AddST`. `esp_sub` is not started; small ones first.
+- `eff_sys`: left are `create_screen_tex` and `create_screen_tex_sci`. Both match (983 and 749 instructions) with the versions in `process/parked/eff_sys/`, but only with the register number of
+  `AddST` as a parameter (`"r"(reg)` for `"r"(SCE_GS_ST)`), which needs the yes of the user. Look at the same thing where `li 2` stands in front of the addresses of s and t (`Esp16_Trans`, `esp04`, `esp_sub`: not tested).
+  They are the model for big packet functions: `&esp->otw` written out each time, sizes `u16` with their value in the declaration, both tags closed in one inline function `EndTags`. `esp_sub`: source file is there, nothing done.
 - `&obj->member` written out each time (no local pointer) gives the copy between two registers at the end of a branch (EspTexSetShimmer). `addu base, index` in place of `index, base`: pointer arithmetic on the base, and a struct `{num; offset[1]}` for a table of offsets.
 - `if (x & bit) return 1; return 0;` is `li v0,1; movz v0,zero`; `int ret = 0; if (a != 1) ret = 1; return ret;` is `movn`; a ternary is `sltu`. `lwu` and a compare with 0xFFFFFFFF in 64 bits: the word in a `u64` variable first.
 - em2b: 28 of 125 functions; what is known of the class, the common blocks of its attacks and the order in `process/notes/G3_em2b.md`. `lw pPL` once and four `sb` with the constants loaded before = `pPL->setRno(..)` (`model.h`).

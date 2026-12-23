@@ -136,3 +136,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] The same block stands in several cases of a `switch` and the game has it once, in the middle of another case: the last copy in the source is the one that stays, so the case with the kept copy comes last (em_shield checkDamage).
 - [regs] `getPartsPtr()` results in two different saved registers in the branches of one function -> one variable for the whole function, and an own one declared in the blocks with the other register (em_shield checkDamage).
 - [flow] A jump table that starts at 0 though the first case with code is 5: the cases without code of their own are written out in front of `default:` (em_shield checkDamage).
+- [regs] big function, some variables on the stack where the game has them in registers: the order of the declarations with their first values decides
+  (life length); let `variants.py` try orders in which the stack places keep the game's order (create_screen_tex: 94% to 100%).
+- [code] `daddu $sN, $zero, $zero` early, `dsll x, $sN, 24` much later: a `u16 psm = 0;` from the top of the function used in both blocks, not a literal 0 (create_screen_tex).
+- [order] in a block of loads from one pointer the game has another member last: the last statement of the source that uses the pointer is preferred, so put it one earlier.

@@ -124,12 +124,16 @@ struct sceGsClear {
 #define SCE_GS_XYZ2 0x05
 #define SCE_GS_TEX0_1 0x06
 #define SCE_GS_TEX0_2 0x07
+#define SCE_GS_CLAMP_1 0x08
 #define SCE_GS_CLAMP_2 0x09
 #define SCE_GS_XYZ3 0x0D
+#define SCE_GS_TEX1_1 0x14
 #define SCE_GS_TEX1_2 0x15
+#define SCE_GS_XYOFFSET_1 0x18
 #define SCE_GS_XYOFFSET_2 0x19
 #define SCE_GS_TEXA 0x3B
 #define SCE_GS_TEXFLUSH 0x3F
+#define SCE_GS_SCISSOR_1 0x40
 #define SCE_GS_SCISSOR_2 0x41
 #define SCE_GS_ALPHA_1 0x42
 #define SCE_GS_ALPHA_2 0x43
