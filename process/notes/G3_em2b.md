@@ -20,7 +20,7 @@ One source, `src/modules/em2b.cpp` (module em2b, `-O1`), class and work in `incl
 ## What is left
 
 1. `Em2bHouseBreak`, `Em2bPlHouseBreak`, `Em2bHouseRush`, `Em2bBreakCk`, `Em2bTreeHitHouse`: loops over the room's points (`process/parked/em2b/`), all wait for "one constant, two widths" in `process/leads.md`.
-2. `Em2b_R1_05` (99.14%) and `Em2bWalkMotionSet` (97.30%): registers and order, parked.
+2. `Em2b_R1_05`, `Em2bWalkMotionSet`: done.
 3. Fields of `EM2B_WORK` without a name; the data (`.data`, `.rodata`) is in the source but not compared as a whole.
 
 ## Forms that matched

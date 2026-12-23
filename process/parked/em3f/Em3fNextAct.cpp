@@ -4,7 +4,11 @@
    returned, ret in the earlier tests, wk later, em->wk in place of wk, one variable for the mode, a
    ternary, early returns, if instead of the switch. ret = 0 before the last part and return ret
    at the end gives the right registers, but two moves too many (95%).
-   Next idea: something that makes ret live longer or have one use less without an instruction. */
+   Next idea: something that makes ret live longer or have one use less without an instruction.
+   Numbers of tools/lreg.py: wk has 8 uses over 58 instructions = 414, ret 4 uses over 11 = 727; the game has wk first, so ret
+   has 3 uses, or lives over 20 and more. Second round, 270 forms: `int atk = ret; if (wait) atk = Em3fAttackCk(em);` as a
+   second variable gives all other registers right (97.84%), but the first test then uses $v1; `bool ret` 96.40%.
+   Small inline functions around the tests, all types for ret, functions that return bool: no. */
 /* What it does next while it stands or walks. 1 = something else than that. */
 int Em3fNextAct(cEm3f* em)
 {

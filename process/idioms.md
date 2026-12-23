@@ -224,3 +224,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   form stops `movn` for `if (x) { y = 1; }`.
 - [regs] `lui a0; sw zero, sym+0x1C(a0)` where ours uses `v0`: the pointer variable of the other blocks of the function is used here too, `map = SpuMap; map += 7; map[0] = 0;` (nextRoomBgmCheck).
 - [code] `lhu` and `lh` of the same global, and it is loaded again though nothing was stored: one side reads it by `*(s16*)&x`, a cast of the value keeps it in a register (Snd_rnd, FAKE).
+- [regs] a float result one register off (`f2`, the game `f1`) in one `case` -> the variable of the product is used in another `case` too: there it holds the angle, `ang = Muku(..); x = ang * K;` (Em2b_R1_05).

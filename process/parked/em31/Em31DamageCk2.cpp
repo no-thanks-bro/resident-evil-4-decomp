@@ -8,6 +8,9 @@
    Tried: order of the declarations, five orders of the two members, `switch` on field_0x2e, `do while (0)`, `for` with
    `break`, `goto`, both arms alike, empty `if`, the damage as argument.
    Next idea: a macro or inline function between the two that ends a block (see Em31DamageCk, where the same lines match).
+   Second round (170 forms; tools/lreg.py): with yarare as a variable of several blocks (2 uses over 10 = 200) all four registers come
+   out right. Not found: inline functions for the test, for the load, for the whole `if`; switch with more cases; two tests;
+   LifeDownSet2 in both arms of an if (the arms are not joined at -O1).
    Needs em31.h and the includes of em31.cpp. */
 void Em31DamageCk2(cEm31* em)
 {
