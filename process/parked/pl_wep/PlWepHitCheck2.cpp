@@ -1,6 +1,11 @@
 /* 97.2% [regs], same length: only `start` and the constant 3 of the loop have changed places ($s7, $fp).
    The constant needs fewer uses, or `start` more. Tried: the form of `part` (this one is right), both hit checks beside it match.
    When it is in: checkWaterHit becomes static again.
+   A second session (compile with the unit's flags: `try.py src/pl_wep.cpp --variants`, -O2) needs one of: loop 2 instructions longer when the uses are counted, or 1 longer and
+   1 less outside of it in front of checkWaterHit, or 3 less outside. 200 more forms measured (accessors of every type for each member read in the loop, locals, `while` with i++ in
+   each branch, order and form of all tests, max, part, norm, water): what gives the right registers leaves 1 or 2 instructions (bool function for the test of field_0x7eed; s8 accessor
+   for the last id: 98.2%). The call of EmDmBloodSet2 written in two cases gives the right registers too, but calls at the end of a block are not joined.
+   The last clamp `if (max > 20)` taken away gives them as well: a cheaper form of this clamp (or its place) would do.
    Numbers of .lreg: the constant 3 has 5 uses / 142 long (0.0704), `start` 7 / 201 (0.0697): the loop must be 2 instructions longer before the
    registers are dealt out, or what stands in front of it 3 shorter (8 uses of `start` are too many: it then passes a third value). About 60 forms
    compiled: inline tests for every condition of the loop (`if (em->id == 3 && ...) { return true; } return false;` gives the right registers, but 2
