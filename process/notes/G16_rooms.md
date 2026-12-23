@@ -129,6 +129,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Offsets that look like others: `+0x210` of a model is `light_info.mask`, `+0x439` is `dmg_info.time`, `+0x3F0` of a scenery object is
   `((cObjScr*)obj)->rotate.speed`, `pG+0x7ED6` / `+0x7EDA` are `pl_life` / `sub_life`, `pG+0x50` file 8 and 9 is the invisible hit model.
 - Angles in tables: `7.57f * (PI / 180.0f)` and `255.0f * (PI / 180.0f)` give the bits of the game.
+- `atari_info.flag |= 0x200` behind an `addiu 0x320` is one of the inlines of `atari_info.h`: `onOba`, `offOba`, `onSca`, `offSca`.
+- An inline member function must stand in the class **behind** the ones it calls; if not, the called one is in the object as a function of its own (r20e, `try.py`: "36 functions, the game has 35").
+- Tests ==1, ==0, ==2 without `slti`: `switch` on a `u32` (r20e getFenceNo).
+- A table of two dimensions in a class, `(i * 96 + this) + j * 32` with the whole offset in the load: `*(place[i] + j)`, not `place[i][j]` (r20e, class cPuzzle20e; two functions parked there).
+- `.rodata` of r212 begins 8 bytes earlier, with `noname.h`; corrected in `config/module_sections.csv`.
 - `room_sub.h`: `setPosAng` exists for models and for `cEmWrap`, with three numbers or with a `Vec`; `mesBottom()` is the long sum in front of `SceMesSet`.
 
 ## Found with r400 to r40f
