@@ -210,7 +210,7 @@ static void voiceStop(SUB_SCREEN* wk);
 static void voicePlay(SUB_SCREEN* wk, int no);
 static void modelInit(SUB_SCREEN* wk);
 static void listClose(SUB_SCREEN* wk);
-bool getTopMes(int* num, int* mes);
+static bool getTopMes(int* num, int* mes);
 static u16 getItemMesNo(cItem* item);
 static void dispSellList(SUB_SCREEN* wk, int line_num, bool on);
 static void adjustCursor(SUB_SCREEN* wk);
@@ -223,7 +223,7 @@ static u32 getSpecialMesNo(u16 id);
 static void dispItemMes(u16 id);
 static void dispLevel(cItem* item, u16 id, bool on, int level);
 static void dispStock(int num, bool on);
-void dispPrice(int cls, int num, int price, Vec* pos, int flag);
+static void dispPrice(int cls, int num, int price, Vec* pos, int flag);
 static int getItemTexNo(int id);
 static void adjustModel(u16 id, cModel* mod);
 static void dispItemModel(u16 id, bool on);
@@ -336,16 +336,6 @@ MES_CHAR* g_ssQueue[5];
             cMes.MesSet(msg_tbl[no].mes, x, y, 0x20841, 1, 0, 3);                      \
         }                                                                              \
     }
-inline int limit(int value, int min, int max)
-{
-    if (value < min) {
-        value = min;
-    } else if (value > max) {
-        value = max;
-    }
-    return value;
-}
-
 inline bool isSpecialTuned(cItem* item)
 {
     if (item->powerLevel() > WeaponId2MaxLevel(item->id, 0) || item->speedLevel() > WeaponId2MaxLevel(item->id, 1)
@@ -353,38 +343,6 @@ inline bool isSpecialTuned(cItem* item)
         return true;
     }
     return false;
-}
-/* Looks for a free place beside the case for the piece in the hand and takes it in the hand there. */
-inline void putBesideCase(pzlPlayer* player)
-{
-    pzlPiece* piece = player->extra;
-    int w = player->side_board->w;
-    int h = player->side_board->h;
-    int x;
-    int y;
-
-    for (y = 0; y < h; y++) {
-        for (x = 0; x < w; x++) {
-            piece->x = x + piece->ofs_x;
-            piece->y = y + piece->ofs_y;
-            if (player->putPiece(player->side_board)) {
-                goto end;
-            }
-        }
-    }
-    piece->orientation(1);
-    for (y = 0; y < h; y++) {
-        for (x = 0; x < w; x++) {
-            piece->x = x + piece->ofs_x;
-            piece->y = y + piece->ofs_y;
-            if (player->putPiece(player->side_board)) {
-                goto end;
-            }
-        }
-    }
-end:
-    player->board = player->side_board;
-    player->getPiece(player->board);
 }
 
 int case_change_start_init(SUB_SCREEN* wk)
@@ -693,7 +651,72 @@ void SsShopMain::quit(SUB_SCREEN* wk)
 }
 
 /* What the merchant says when the shop opens; false = nothing */
-INCLUDE_ASM(getTopMes__FPiT0);
+static bool getTopMes(int* num, int* mes)
+{
+    Merchant* merchant = SubScreenWk.field_0x398;
+
+    if (SYS_CK(SYSTEM_FLAG_13)) {
+        *num = 0;
+        if (!STA_CK(STATUS_FLAG_4D)) {
+            STA_ON(STATUS_FLAG_4D);
+            if (!SCF_CK(SCENARIO_FLAG_5C)) {
+                SCF_ON(SCENARIO_FLAG_5C);
+                mes[(*num)++] = 0x1B;
+                return true;
+            } else {
+                mes[(*num)++] = 0x1C;
+                return true;
+            }
+        }
+        return false;
+    }
+    if (!SCF_CK(SCENARIO_FLAG_29)) {
+        SCF_ON(SCENARIO_FLAG_29);
+        STA_ON(STATUS_FLAG_4D);
+        *num = 0;
+        if (pG->room_no == 0x104 && !SCF_CK(SCENARIO_FLAG_22)) {
+            SCF_ON(SCENARIO_FLAG_22);
+            mes[(*num)++] = 0x1A;
+        } else if (pG->room_no == 0x102 && !SCF_CK(SCENARIO_FLAG_B9)) {
+            SCF_ON(SCENARIO_FLAG_B9);
+            mes[(*num)++] = 0x1A;
+        } else if (merchant->stockNew() || merchant->levelNew()) {
+            mes[(*num)++] = 1;
+        } else {
+            mes[(*num)++] = 0;
+        }
+        if (pG->field_0x7ebc == 0) {
+            mes[(*num)++] = 2;
+        }
+        return true;
+    }
+    if (!STA_CK(STATUS_FLAG_4D)) {
+        STA_ON(STATUS_FLAG_4D);
+        *num = 0;
+        if (pG->room_no == 0x104 && !SCF_CK(SCENARIO_FLAG_22)) {
+            SCF_ON(SCENARIO_FLAG_22);
+            mes[(*num)++] = 0x1A;
+        } else if (pG->room_no == 0x102 && !SCF_CK(SCENARIO_FLAG_B9)) {
+            SCF_ON(SCENARIO_FLAG_B9);
+            mes[(*num)++] = 0x1A;
+        } else if (merchant->stockNew() || merchant->levelNew()) {
+            mes[(*num)++] = 1;
+        } else {
+            mes[(*num)++] = 0;
+        }
+        if (pG->stage == 1) {
+            if (!SCF_CK(SCENARIO_FLAG_0D)) {
+                if (!SCF_CK(SCENARIO_FLAG_27) && pG->field_0x7ebc == 0) {
+                    mes[(*num)++] = 3;
+                }
+            } else if (!Flg_ck(pG->item_flag, 3)) {
+                mes[(*num)++] = 4;
+            }
+        }
+        return true;
+    }
+    return false;
+}
 
 /* The text for an item; some weapons have another one after the last tuning. */
 static u16 getItemMesNo(cItem* item)
@@ -1133,7 +1156,135 @@ void SellItemNum::init(SUB_SCREEN* wk)
     fast = 0;
 }
 
-INCLUDE_ASM(move__11SellItemNumP10SUB_SCREEN);
+void SellItemNum::move(SUB_SCREEN* wk)
+{
+    SS_SHOP_WORK* shop = wk->shop;
+    Merchant* merchant = wk->field_0x398;
+    ID_UNIT* unit;
+    int num_min = 1;
+
+    dispSellList(wk, LINE_NUM, true);
+    {
+        ID_UNIT* unit = IdSub.unitPtr(0xFC, ID_SHOP_ITEM);
+        int x = (int)((unit->field_0xc0.x + 320.0f) * 0.8f);
+        int y = (int)((240.0f - unit->field_0xc0.y) * 0.8f);
+        cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)2);
+        cMes.MesSet(shop->item->id, x, y, 0x20088, 0, 0, 4);
+    }
+    int value = 0;
+    int figures = 0;
+    int unit_no = 0;
+    unit = IdSub.unitPtr(0, ID_SHOP_TOTAL);
+    unit->field_0x00 |= 8;
+    unit->field_0xc0 = total_pos;
+    for (int j = 0; j < 2; j++) {
+        switch (j) {
+        case 0:
+            figures = 4;
+            value = shop->num;
+            unit_no = 1;
+            break;
+        case 1:
+            figures = 7;
+            value = merchant->buyupPrice(shop->item, shop->num);
+            unit_no = 0x11;
+            break;
+        }
+        int figure[10];
+        for (int i = 0; i < figures; i++) {
+            figure[i] = value % 10;
+            value /= 10;
+            unit = IdSub.unitPtr(unit_no + i, ID_SHOP_TOTAL);
+            unit->field_0x00 &= ~8;
+        }
+        bool on = false;
+        for (int i = figures - 1; i >= 0; i--) {
+            if (!on) {
+                if (figure[i] != 0) {
+                    on = true;
+                } else if (i == 0) {
+                    on = true;
+                } else {
+                    continue;
+                }
+            }
+            unit = IdSub.unitPtr(unit_no + i, ID_SHOP_TOTAL);
+            unit->field_0x00 |= 8;
+            unit->field_0xb3 |= 2;
+            unit->field_0xa2 = figure[i];
+        }
+    }
+    int num_max;
+    if (itemType(shop->item->id) == ITEM_TYPE_WEAPON) {
+        num_max = 1;
+    } else {
+        num_max = ItemMgr.num(shop->item->id);
+    }
+    if (Key.trg & KEY_CANCEL) {
+        IdSub.unitPtr(0, ID_SHOP_TOTAL)->field_0x00 &= ~8;
+        change(1, wk);
+        SndCall(0, 5, NULL, 0, 0, NULL);
+        return;
+    }
+    if (Key.trg & KEY_OK) {
+        if (shop->num == 0) {
+            IdSub.unitPtr(0, ID_SHOP_TOTAL)->field_0x00 &= ~8;
+            change(1, wk);
+            SndCall(0, 5, NULL, 0, 0, NULL);
+            return;
+        }
+        int price = merchant->buyupPrice(shop->item, 1);
+        int mes = 6;
+        if (price >= 10000) {
+            mes = 7;
+        }
+        ID_UNIT* unit = IdSub.unitPtr(0xFC, ID_SHOP_ITEM);
+        int x = (int)((unit->field_0xc0.x + 320.0f) * 0.8f);
+        int y = (int)((240.0f - unit->field_0xc0.y) * 0.8f);
+
+        x += mes_ofs_x;
+        y += mes_ofs_y;
+        if (isEnglishUS()) {
+            cMes.MesSet(msg_tbl[mes].mes, x, y, 0x20801, 1, 0, 3);
+        } else {
+            cMes.MesSet(msg_tbl[mes].mes, x, y, 0x20841, 1, 0, 3);
+        }
+        cMes.setCursor(1, 1);
+        change(0, wk);
+        SndCall(0, 9, NULL, 0, 0, NULL);
+        voicePlay(wk, msg_tbl[mes].voice);
+        return;
+    }
+    int old = shop->num;
+    if (shop->num == num_min && (Key.trg & KEY_DOWN)) {
+        shop->num = num_max;
+    } else if (shop->num == num_max && (Key.trg & KEY_UP)) {
+        shop->num = num_min;
+    } else {
+        if (Key.on & (KEY_UP | KEY_DOWN)) {
+            time++;
+            if (time > 30) {
+                time = 30;
+                fast = 1;
+            } else {
+                fast = 0;
+            }
+        } else {
+            time = 0;
+            fast = 0;
+        }
+        int add = fast ? 8 : 1;
+        if (Key.rep & KEY_DOWN) {
+            shop->num -= add;
+        } else if (Key.rep & KEY_UP) {
+            shop->num += add;
+        }
+        shop->num = CLAMP(shop->num, num_min, num_max);
+    }
+    if (old != shop->num) {
+        SndCall(0, 10, NULL, 0, 0, NULL);
+    }
+}
 
 void SellConfirm::move(SUB_SCREEN* wk)
 {
@@ -2193,7 +2344,81 @@ static void dispStock(int num, bool on)
 }
 
 /* The numbers of one line of a list; flag: disp_price, disp_num, disp_sold_out, 0 = nothing */
-INCLUDE_ASM(dispPrice__FiiiP6tagVeci);
+static void dispPrice(int cls, int num, int price, Vec* pos, int flag)
+{
+    ID_UNIT* unit;
+    bool shown;
+
+    if (flag == 0) {
+        IdSub.unitPtr(0, (ID_CLASS)cls)->field_0x00 &= ~8;
+        return;
+    }
+    IdSub.unitPtr(0, (ID_CLASS)cls)->field_0x00 |= 8;
+    if (pos) {
+        IdSub.unitPtr(0, (ID_CLASS)cls)->field_0xc0 = *pos;
+    }
+    if (flag & disp_num) {
+        IdSub.unitPtr(0x10, (ID_CLASS)cls)->field_0x00 |= 8;
+        int figure[4];
+        int rest = num;
+        for (int i = 0; i < 4; i++) {
+            figure[i] = rest % 10;
+            rest /= 10;
+        }
+        for (int i = 0; i < 4; i++) {
+            IdSub.unitPtr(0x11 + i, (ID_CLASS)cls)->field_0x00 &= ~8;
+        }
+        shown = false;
+        for (int i = 3; i >= 0; i--) {
+            if (!shown) {
+                if (figure[i] != 0 || i == 0) {
+                    shown = true;
+                } else {
+                    continue;
+                }
+            }
+            unit = IdSub.unitPtr(0x11 + i, (ID_CLASS)cls);
+            unit->field_0x00 |= 8;
+            unit->field_0xb3 |= 2;
+            unit->field_0xa2 = figure[i];
+        }
+    } else {
+        IdSub.unitPtr(0x10, (ID_CLASS)cls)->field_0x00 &= ~8;
+    }
+    if (flag & disp_price) {
+        IdSub.unitPtr(0xFE, (ID_CLASS)cls)->field_0x00 |= 8;
+        int figure[7];
+        int rest = price;
+        for (int i = 0; i < 7; i++) {
+            figure[i] = rest % 10;
+            rest /= 10;
+        }
+        for (int i = 0; i < 7; i++) {
+            IdSub.unitPtr(1 + i, (ID_CLASS)cls)->field_0x00 &= ~8;
+        }
+        shown = false;
+        for (int i = 6; i >= 0; i--) {
+            if (!shown) {
+                if (figure[i] != 0 || i == 0) {
+                    shown = true;
+                } else {
+                    continue;
+                }
+            }
+            unit = IdSub.unitPtr(1 + i, (ID_CLASS)cls);
+            unit->field_0x00 |= 8;
+            unit->field_0xb3 |= 2;
+            unit->field_0xa2 = figure[i];
+        }
+    } else {
+        IdSub.unitPtr(0xFE, (ID_CLASS)cls)->field_0x00 &= ~8;
+    }
+    if (flag & disp_sold_out) {
+        IdSub.unitPtr(0x20, (ID_CLASS)cls)->field_0x00 |= 8;
+    } else {
+        IdSub.unitPtr(0x20, (ID_CLASS)cls)->field_0x00 &= ~8;
+    }
+}
 
 /* The picture of an item that has no model, 0 = none */
 static int getItemTexNo(int id)
