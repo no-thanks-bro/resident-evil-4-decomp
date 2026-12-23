@@ -190,7 +190,7 @@ class Room:
         room = r'RoomData\.getRoomSavePtr\((pG->room_no|0x[0-9A-F]+|\d+)\)->flag(?:\[0\])?'
 
         def number(mask, idx):
-            b = bit(int(mask, 0) & 0xFFFFFFFF)
+            b = bit(int(mask, 0) & 0xFFFFFFFF) if re.match(r'\d', mask) else None
             return None if b is None else b + 32 * int(idx or 0)
 
         def flag(op, name, idx, mask):
@@ -207,7 +207,7 @@ class Room:
             return None if n is None else 'RSF_%s(%s, %d)' % (op, no, n)
 
         def inv(m):
-            return '0x%X' % (~int(m, 0) & 0xFFFFFFFF)
+            return '0x%X' % (~int(m, 0) & 0xFFFFFFFF) if re.match(r'\d', m) else m
         # stores first; a pointer or value that m2c kept in a variable goes back into its place
         t = re.sub(r'^(\s+)(\w+) = (RoomData\.getRoomSavePtr\([^;]*\));\n\s+\2->flag(?:\[0\])? = (?:\(\w+\) )?\(?\2->flag(?:\[0\])? ([|&]) (\w+)\)?;',
                    r'\1\3->flag[0] = \3->flag[0] \4 \5;', t, flags=re.M)

@@ -51,6 +51,15 @@ public:
     bool checkStatus(EM_STATUS status);
     void setPos(const Vec& pos);
     void setAng(const Vec& ang);
+    void setPos(float x, float y, float z)
+    {
+        Vec v;
+
+        v.x = x;
+        v.y = y;
+        v.z = z;
+        setPos(v);
+    }
     void setAng(float x, float y, float z)
     {
         Vec v;
