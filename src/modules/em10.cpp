@@ -14693,25 +14693,576 @@ INCLUDE_ASM(Em10WaistMove__FP5cEm10);
 
 INCLUDE_ASM(Em10ScaleMove__FP5cEm10);
 
-INCLUDE_ASM(Em10FindCk__FP5cEm10Ui);
+bool Em10FindCk(cEm10* em, u32 mode)
+{
+    EM10_WORK* wk = &em->wk;
+    int find = 0;
 
-INCLUDE_ASM(Em10BattleCk__FP5cEm10);
+    if (wk->flag & 0x100) {
+        return false;
+    }
+    if ((em->field_0x11d == 0xA || em->field_0x11d == 0xD) && mode == 2) {
+        return false;
+    }
+    if (wk->flag & 1) {
+        float dis = 2.25e8f;
+        switch (wk->field_0x340) {
+        case 0:
+        case 6:
+        case 7:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 15:
+            dis = 2.25e8f;
+            break;
+        default:
+            dis = 3.6e7f;
+            break;
+        }
+        if (em->pl_dist < dis && wk->pl_ang < RAD(60.0f)) {
+            find = 1;
+        }
+        if (STA_CK(STATUS_FLAG_20) && em->pl_dist < 2.5e7f) {
+            find = 1;
+        }
+        if (em->pl_dist < 1.225e7f) {
+            find = 1;
+        }
+        if (mode != 0) {
+            float height = em->pos.y - pPL->pos.y;
+            height = ABSF(height);
+            if (height > 2000.0f) {
+                find = 0;
+            }
+        }
+    }
+    if (Em10OtherFindCk(em)) {
+        find = 1;
+    }
+    if (!(em->field_0x4ac & 0x10)) {
+        switch (wk->field_0x340) {
+        case 0:
+        case 6:
+        case 7:
+        case 10:
+        case 11:
+        case 12:
+        case 13:
+        case 15:
+            if (STA_CK(STATUS_FLAG_22)) {
+                float dis;
+                float r;
+                switch (pG->sound_kind) {
+                case 0:
+                default:
+                    r = 10000.0f;
+                case 1:
+                    r = 25000.0f;
+                }
+                dis = SQ_DIST(&em->pos, &pG->sound_pos);
+                if (dis < r * r && (wk->flag & 1) && wk->field_0x2c4 < 25000.0f) {
+                    find = 1;
+                }
+            }
+            if (STA_CK(STATUS_FLAG_08) && wk->field_0x2c4 < 25000.0f) {
+                find = 1;
+            }
+            break;
+        default:
+            break;
+        }
+    }
+    if (em->dmg_info.isDamage()) {
+        find = 1;
+    }
+    if (em->field_0x4ac & 0x80) {
+        find = 1;
+    }
+    switch (find) {
+    case 0:
+    default:
+        break;
+    case 1:
+        Em10FindAct(em);
+        return true;
+    }
+    return false;
+}
 
-INCLUDE_ASM(Em10OtherWalkCk__FP5cEm10);
+bool Em10BattleCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
 
-INCLUDE_ASM(Em10TeleportCk__FP5cEm10);
+    if (wk->field_0x340 != 0) {
+        return false;
+    }
+    if (STA_CK(STATUS_FLAG_22)) {
+        float dis;
+        if (pG->sound_kind == 2) {
+            dis = SQ_DIST(&em->pos, &pG->sound_pos);
+            if (dis < 4e8f) {
+                wk->field_0xb0 = pG->sound_pos;
+                wk->field_0x3aa = 0;
+                return true;
+            }
+        }
+        if (pG->sound_kind == 1) {
+            dis = SQ_DIST(&em->pos, &pG->sound_pos);
+            if (dis < 4e8f) {
+                wk->field_0xb0 = pG->sound_pos;
+                return true;
+            }
+        }
+    }
+    if (STA_CK(STATUS_FLAG_20)) {
+        float dis = 1.225e7f;
+        if (pPL->r_no[0] == 0 && pPL->r_no[1] == 3) {
+            dis = 6.4e7f;
+        }
+        if (em->pl_dist < dis) {
+            wk->field_0xb0 = pPL->pos;
+            return true;
+        }
+    }
+    if (em->pl_dist < 1000000.0f) {
+        wk->field_0xb0 = pPL->pos;
+        return true;
+    }
+    if (STA_CK(STATUS_FLAG_08) && wk->field_0x2c4 < 25000.0f) {
+        wk->field_0xb0 = pPL->pos;
+        return true;
+    }
+    return false;
+}
 
-INCLUDE_ASM(Em10OtherFindCk__FP5cEm10);
+bool Em10OtherWalkCk(cEm10* em)
+{
+    cEm* e;
 
-INCLUDE_ASM(Em10NearCk__FP5cEm10);
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        e = EmMgr.fastAt(i);
+        if (!e->isAlive()) {
+            continue;
+        }
+        if (!IsGanado(e->id)) {
+            continue;
+        }
+        if (e->hp <= 0) {
+            continue;
+        }
+        if (e == em) {
+            continue;
+        }
+        if (!e->checkStatus(EM_STATUS_5)) {
+            continue;
+        }
+        if (e->r_no[0] == 1 && e->r_no[1] == 0xD) {
+            return false;
+        }
+    }
+    return true;
+}
 
-INCLUDE_ASM(Em10FindCall__FP5cEm10);
+bool Em10TeleportCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
 
-INCLUDE_ASM(Em10NextAct__FP5cEm10);
+    if (!STA_CK(STATUS_FLAG_22)) {
+        return false;
+    }
+    switch (em->field_0x4ca) {
+    case 0:
+    case 2:
+    case 6:
+    case 7:
+        break;
+    default:
+        return false;
+    }
+    if (wk->flag & 0x100) {
+        return false;
+    }
+    if (em->field_0x4ac & 0x10) {
+        return false;
+    }
+    if (wk->field_0x340 != 0) {
+        return false;
+    }
+    float dis;
+    float r;
+    switch (pG->sound_kind) {
+    case 0:
+    default:
+        r = 10000.0f;
+    case 1:
+        r = 25000.0f;
+    }
+    dis = SQ_DIST(&em->pos, &pG->sound_pos);
+    if (dis > r * r) {
+        return false;
+    }
+    Vec pos = pG->sound_pos;
+    float y = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+    if (y == -100000.0f) {
+        return false;
+    }
+    pos.y = y;
+    em->setGoto(&pos, 6);
+    return true;
+}
 
-INCLUDE_ASM(Em10LostCk__FP5cEm10);
+bool Em10OtherFindCk(cEm10* em)
+{
+    cEm* e;
 
-INCLUDE_ASM(Em10WaitCk__FP5cEm10);
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        e = EmMgr.fastAt(i);
+        if (!e->isAlive()) {
+            continue;
+        }
+        if (!IsGanado(e->id)) {
+            continue;
+        }
+        if (e == em) {
+            continue;
+        }
+        if (!e->checkStatus(EM_STATUS_5)) {
+            continue;
+        }
+        float dis;
+        int find = 0;
+        if (e->r_no[0] == 2) {
+            find = 1;
+        }
+        if (e->hp <= 0) {
+            if (e->r_no[0] == 3 && e->r_no[1] != 3) {
+                find = 1;
+            } else {
+                continue;
+            }
+        }
+        if (find) {
+            if (pG->stage == 1 && pG->room == 1) {
+                return true;
+            }
+            dis = SQ_DIST(&em->pos, &e->pos);
+            if (dis < 9e6f) {
+                return true;
+            }
+            float ang = Muku(&em->pos, &e->pos, em->ang.y, PI);
+            ang = ABSF(ang);
+            if (ang < RAD(60.0f) && dis < 1e8f) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool Em10NearCk(cEm10* em)
+{
+    cEm* e;
+
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        e = EmMgr.fastAt(i);
+        if (!e->isAlive()) {
+            continue;
+        }
+        if (!IsGanado(e->id)) {
+            continue;
+        }
+        if (e->hp <= 0) {
+            continue;
+        }
+        if (e == em) {
+            continue;
+        }
+        if (!e->checkStatus(EM_STATUS_5)) {
+            continue;
+        }
+        float dis = SQ_DIST(&em->pos, &e->pos);
+        if (dis < 9e6f) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void Em10FindCall(cEm10* em)
+{
+    EM10_WORK* wk;
+    cEm* e;
+
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        e = EmMgr.fastAt(i);
+        if (!e->isAlive()) {
+            continue;
+        }
+        if (!IsGanado(e->id)) {
+            continue;
+        }
+        if (e->hp <= 0) {
+            continue;
+        }
+        if (e == em) {
+            continue;
+        }
+        if (!e->checkStatus(EM_STATUS_5)) {
+            continue;
+        }
+        float dis = SQ_DIST_XZ(&em->pos, &e->pos);
+        if (em->field_0x4ac & 0x10) {
+            if (dis > 1e8f) {
+                continue;
+            }
+        } else {
+            if (dis > 6.25e8f) {
+                continue;
+            }
+        }
+        wk = &((cEm10*)e)->wk;
+        em->setFindPL();
+    }
+}
+
+void Em10NextAct(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    if (wk->wep_type == 0xC) {
+        cParts* parts = wk->wep->getPartsPtr(2);
+        if (parts->sca.x == 0.0f) {
+            em->setWeaponFall();
+        }
+    }
+    if (Em10LostCk(em)) {
+        return;
+    }
+    switch (em->field_0x4bd) {
+    case 0x24:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x50;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    case 0x25:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x50;
+        em->r_no[2] = 0;
+        em->r_no[3] = 1;
+        return;
+    case 0x2B:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x50;
+        em->r_no[2] = 0;
+        em->r_no[3] = 2;
+        return;
+    case 0x36:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x60;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    case 0x19:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x48;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    case 0x3E:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x6A;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    case 0x40:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x6C;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    case 0x23:
+        if (wk->field_0x2cc < em->field_0x4a4) {
+            em->field_0x4bd = 0;
+        } else {
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x4F;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        break;
+    case 0x3C:
+        if (wk->field_0x2cc < em->field_0x4a4) {
+            em->field_0x4bd = 0;
+        } else {
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x68;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        break;
+    }
+    if (wk->wep2 && wk->parasite == NULL && wk->parasite_em == NULL) {
+        if (wk->wep == NULL || wk->wep_type == 5) {
+            em->setWeaponFall();
+            em->r_no[0] = 1;
+            em->r_no[1] = 0xC;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+    }
+    if (Em10BombAct(em)) {
+        return;
+    }
+    if (Em10ChainsawAct(em)) {
+        return;
+    }
+    if (pG->pl_life <= 0) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->field_0x4ac & 0x80) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x11;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (em->field_0x4ca == 3) {
+        if (em->r_no[0] == 1 && em->r_no[1] == 0x1B) {
+            return;
+        }
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->field_0x3fa <= 0 && wk->field_0x2bc > 2.7488937f) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x15;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (wk->wep_type == 8 || wk->wep_type == 0xC) {
+        if (em->pl_dist < 9e6f && (u8)pG->rank < 10 && !(em->be_flag & 0x20000000)) {
+            wk->field_0x3a8 = 120;
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x11;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+        if (wk->flag & 1) {
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1B;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            return;
+        }
+    }
+    if (Em10WaitCk(em)) {
+        return;
+    }
+    if (Em10DashCk(em)) {
+        return;
+    }
+    if (em->field_0x11d == 0x16) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x6D;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return;
+    }
+    if (!Em10RunCk(em)) {
+        wk->field_0x3e1 = Rnd() % 11;
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x10;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+    }
+}
+
+bool Em10LostCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    switch (wk->field_0x340) {
+    case 0:
+        return false;
+    case 1:
+    case 2:
+    case 3:
+    case 4:
+    default:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x13;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    return false;
+}
+
+bool Em10WaitCk(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int wait = 0;
+
+    if (wk->field_0x3c0 != 0) {
+        wait = 1;
+    }
+    if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_9)) {
+        wait = 1;
+    }
+    if (!wait) {
+        return false;
+    }
+    if (em->field_0x4ca == 3) {
+        if (em->r_no[0] == 1 && em->r_no[1] == 0x1B) {
+            return true;
+        }
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (em->pl_dist > 4000000.0f) {
+        if (em->field_0x4ca == 2 || em->field_0x4ca == 6 || em->field_0x4ca == 7) {
+            return false;
+        }
+        if (em->r_no[0] == 1 && em->r_no[1] == 0x1B) {
+            return false;
+        }
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    if (wk->wep_type == 4) {
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1B;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        return true;
+    }
+    em->r_no[0] = 1;
+    em->r_no[1] = 0x12;
+    em->r_no[2] = 0;
+    em->r_no[3] = 0;
+    return true;
+}
 
 INCLUDE_ASM(Em10SlopeMove__FP5cEm10);
 

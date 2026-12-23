@@ -190,7 +190,7 @@ struct EM10_WORK {
     float field_0x334;                /* 0x334 */
     float field_0x338;                /* 0x338 */
     float field_0x33c;                /* 0x33C */
-    s32 field_0x340;                  /* 0x340 */
+    u32 field_0x340;                  /* 0x340 */
     s32 field_0x344;                  /* 0x344 */
     s32 field_0x348;                  /* 0x348 */
     s32 field_0x34c;                  /* 0x34C */
