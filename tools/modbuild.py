@@ -16,11 +16,13 @@ Library: units(module) -> [(unit, {section: (start, end)})], ninja() -> lines fo
 """
 import csv
 import functools
+import json
 import os
 import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cc  # noqa: E402
 import deadstrip  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -41,7 +43,7 @@ rule mkrel
   restat = 1
   description = $out
 rule modcc
-  command = python3 tools/cc.py $in --image $module -o $out --dep $out.d
+  command = python3 tools/cc.py $in --image $module --same "$same" -o $out --dep $out.d
   depfile = $out.d
   deps = gcc
   restat = 1
@@ -143,6 +145,7 @@ def ninja(write, manifest):
     """The lines for build.ninja. write(path, text) writes a file when it changed; compiled units are added
     to manifest."""
     n, compiled = [RULES], {}
+    first, at = {}, {}      # a source that several modules compile in the same way: one object
     helpers = 'tools/deadstrip.py tools/modsplit.py tools/modbuild.py tools/image.py tools/mkrel.py'
     for m in tables():
         us, objs, here, split_out = units(m), {}, {}, ['asm/modules/%s/symbols.txt' % m]
@@ -154,8 +157,13 @@ def ninja(write, manifest):
                 compiled.setdefault(src, []).append(m)
                 part = deadstrip.partial(src)
                 here[u] = 'part' if part else 'src'
-                obj = 'build/cc/modules/%s/%s.o' % (m, u)
-                n.append('build %s: modcc %s | cc_needs\n  module = %s' % (obj, src, m))
+                how = src, json.dumps(cc.settings(src, image=m)[::2])
+                if how not in first:
+                    first[how] = 'build/cc/modules/%s/%s.o' % (m, u), []
+                    at[how] = len(n), m
+                    n.append('')
+                obj, same = first[how]
+                same.append(m)
                 n.append('build %s: modstrip %s | %s build/modules/%s.units\n  module = %s\n  unit = %s\n  partial = %s' % (
                     objs[u], obj, helpers, m, m, u, '--partial' if part else ''))
                 files = [asm_file(m, u, s) for s in SECTIONS if s in d and s != '.text'] if part else []
@@ -178,6 +186,8 @@ def ninja(write, manifest):
                  'tools/mkrel.py tools/image.py' % (m, m, m, m))
         n.append('build build/out/modules/%s.rel: install build/modules/%s.rel' % (m, m))
         n.append('default build/out/modules/%s.rel' % m)
+    for how, (i, m) in at.items():
+        n[i] = 'build %s: modcc %s | cc_needs\n  module = %s\n  same = %s' % (first[how][0], how[0], m, ' '.join(first[how][1][1:]))
     manifest += [{'src': src, 'images': ms} for src, ms in compiled.items()]
     return n
 

@@ -415,6 +415,14 @@ def names():
         return [(int(r['addr'], 16), r['name']) for r in csv.DictReader(f) if r['image'] == 'main']
 
 
+def infos(us):
+    """{unit: what strip() needs of a unit of main}: its part of asm/units.json and the names of its functions."""
+    with open(UNITS, encoding='utf-8') as f:
+        every = json.load(f)
+    given = {'func_%08X' % x: n for x, n in names()}
+    return {u: dict(every[u], names={f[0]: given[f[0]] for f in every[u]['functions'] if f[0] in given}) for u in us}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('obj')
@@ -422,6 +430,7 @@ def main():
     ap.add_argument('--module')
     ap.add_argument('-o', '--out', required=True)
     ap.add_argument('--partial', action='store_true', help='the source still has INCLUDE_ASM or INCLUDE_DATA')
+    ap.add_argument('--info', help="the unit's part of asm/units.json with its names (configure.py)")
     ap.add_argument('-v', action='store_true', help='every leftover that the source does not give')
     a = ap.parse_args()
     module = None
@@ -429,10 +438,11 @@ def main():
         import modsplit
         module = modsplit.Unit(a.module, a.unit)
         unit = module.info
+    elif a.info:
+        with open(a.info, encoding='utf-8') as f:
+            unit = json.load(f)
     else:
-        with open(UNITS, encoding='utf-8') as f:
-            unit = json.load(f)[a.unit]
-        unit['names'] = {'func_%08X' % x: n for x, n in names()}
+        unit = infos([a.unit])[a.unit]
     with open(a.obj, 'rb') as f:
         data = f.read()
     who = '%s of %s' % (a.unit, a.module) if a.module else a.unit

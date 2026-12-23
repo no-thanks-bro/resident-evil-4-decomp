@@ -23,8 +23,8 @@ image:address, or OURS@image:address for a function that has another name in the
   --json        the results as JSON      --profile ID  --flags "..."  --add "..."   as in tools/cc.py
   --no-log      leave build/attempts.jsonl alone
 
-Functions still included as assembly are left out of the object (-DSKIP_ASM: include_asm.h must
-expand INCLUDE_ASM to nothing then), so they can never count as a match.
+The object is the one that the build links. A function still included as assembly is only a mark in it
+(tools/deadstrip.py puts the game's code there) and is left out here, so it can never count as a match.
 
 `unnamed: x = main:0x...` under a MATCH: the original has no name for that address and neither do
 our tables; the name was accepted. Put it into config/symbols.csv, the link needs it.
@@ -39,6 +39,7 @@ import hashlib
 import json
 import os
 import re
+import struct
 import sys
 import tempfile
 
@@ -50,7 +51,7 @@ import objcmp  # noqa: E402
 
 LOG = os.environ.get("TRY_LOG") or os.path.join(ROOT, "build", "attempts.jsonl")
 STALL = 4
-SKIP = "-DSKIP_ASM"
+SKIP = "-DSKIP_ASM"         # include_asm.h: INCLUDE_ASM leaves nothing at all in the object
 
 
 # ------------------------------------------------------------------ functions in source text
@@ -159,6 +160,39 @@ def module_file(src):
     return modunits.load().get(os.path.splitext(f)[0], {"modules": []})["modules"]
 
 
+class Object(objcmp.Obj):
+    """An object without the marks of INCLUDE_ASM: their names are undefined, as those of other files are.
+    marks: {name: (section, offset, size)}"""
+
+    def __init__(self, path):
+        e = deadstrip.Elf(open(path, "rb").read())
+        self.marks = {}
+        for s in e.syms:
+            if s[3] & 15 == deadstrip.FUNC and s[2] == 8 and 0 < s[5] < len(e.sh) and \
+                    bytes(e.body[s[5]][s[1]:s[1] + 8]) == struct.pack("<2I", deadstrip.STUB, 0):
+                self.marks[e.sym_name(s)] = (s[5], s[1], s[2])
+                s[1:] = [0, 0, deadstrip.GLOBAL << 4, 0, 0]
+        if self.marks:
+            with tempfile.NamedTemporaryFile() as f:
+                f.write(e.pack())
+                f.flush()
+                super().__init__(f.name)
+        else:
+            super().__init__(path)
+
+    def clean(self):
+        """No reference goes to a mark by its place instead of by its name."""
+        at = {(shn, off + k) for shn, off, size in self.marks.values() for k in range(size)}
+        return not at or not any((r.sec, r.off + (self.where[r.sym][1] if r.sym else 0)) in at
+                                 for k in range(len(self.secs)) for r in self.refs(k).values() if r.sec is not None)
+
+
+def build(src, *how):
+    """(cc.Result, Object) of a source file; how: profile, flags, image, add."""
+    c = cc.compile(src, *how)
+    return c, Object(c.obj)
+
+
 _AT = {}
 
 
@@ -168,7 +202,7 @@ def declared(src):
     return re.findall(r"^INCLUDE_ASM\((\w+)\)", t, re.M)[-1:]
 
 
-def places(src, image, *how):
+def places(src, image, *how, obj=None):
     """{name: address} for the functions of a file of the modules, INCLUDE_ASM ones too: nothing was removed there, so
     the order in the object is the order in the module. {} when the numbers differ."""
     if image not in module_file(src):
@@ -177,7 +211,8 @@ def places(src, image, *how):
         return _AT[src, image, how]
     import image as im
     import modunits
-    funcs = objcmp.Obj(cc.compile(src, *how).obj).funcs
+    obj = obj or build(src, *how)[1]
+    funcs = {**obj.funcs, **obj.marks}
     ours = sorted(funcs, key=lambda n: funcs[n][1])
     unit = os.path.splitext(os.path.basename(src))[0]
     game = [f for f in im.load(image).funcs if modunits.unit_of(image, f.addr) == unit]
@@ -273,13 +308,16 @@ def layout(obj, org, res, whole):
     return out
 
 
-def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None, home=None, order=None):
+def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None, home=None, order=None, ready=None):
     """Compile and compare. -> (cc.Result, [objcmp.Result], [data rows], [errors]).
-    home: the source file that src is a version of. order: a list that gets what layout() finds."""
-    r = cc.compile(src, profile, flags, image, (add + " " + SKIP).strip())
-    obj = objcmp.Obj(r.obj)
+    home: the source file that src is a version of. order: a list that gets what layout() finds.
+    ready: what build() gave for the same source and settings."""
+    r, obj = ready or build(src, profile, flags, image, add)
+    whole = obj
+    if not obj.clean():
+        r, obj = build(src, profile, flags, image, (add + " " + SKIP).strip())
     unit = cc.config().get("units", {}).get(cc.rel(src), {}).get("images") or module_file(src) or [image]
-    at = places(home or src, image, profile, flags, image, add)
+    at = places(home or src, image, profile, flags, image, add, obj=None if home else whole)
     org = original(image, next(iter(unit)) == image if auto is None else auto)
     fmap, res, errs, todo = at or originals(obj, org), [], [], []
     for s in specs:

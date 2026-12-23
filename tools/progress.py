@@ -20,15 +20,19 @@ What is C comes from build/manifest.json, written by configure.py:
                 "images": ["em10", "em11"],       every image this source is built for
                 "functions": {"init_10": "em10:0x1f2b8"}}]}   optional: functions that no table
                                                   names under the name used in the source
-Every function of such a unit's object counts, except those still included as assembly (the unit is
-compiled with -DSKIP_ASM, which leaves them out), and except copies of inline functions whose place in
+Every function of such a unit's object counts, except those still included as assembly (tools/try.py
+leaves them out), and except copies of inline functions whose place in
 main is in another unit. Assembly sources never count.
+
+A result is kept (build/progress_cache.json) under a hash of all that it depends on, see inputs(). A comparison
+that reads any other file of the repo says so and is not kept.
 
 Exit 1 when a function that is C does not match (named on stderr) or a table is missing.
 """
 import collections
 import concurrent.futures as cf
 import csv
+import functools
 import hashlib
 import importlib
 import json
@@ -37,6 +41,9 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
+import store  # noqa: E402
+
+WORKERS = min(8, os.cpu_count() or 1)
 VECTOR = os.path.join(ROOT, "config", "vector_functions.csv")
 FUNCTIONS = os.path.join(ROOT, "config", "functions.csv")
 MANIFEST = os.path.join(ROOT, "build", "manifest.json")
@@ -47,18 +54,6 @@ def ref(image, addr):
     return "%s:0x%x" % (image, int(addr, 16) if isinstance(addr, str) else addr)
 
 
-def tool_version():
-    """Part of every key: what is compared, and how, is decided by the tools and the tables."""
-    h = hashlib.sha1()
-    for d, end in (("tools", ".py"), ("config", "")):
-        for f in sorted(os.listdir(os.path.join(ROOT, d))):
-            p = os.path.join(ROOT, d, f)
-            if f.endswith(end) and os.path.isfile(p):
-                with open(p, "rb") as fh:
-                    h.update(f.encode() + b"\0" + hashlib.sha1(fh.read()).digest())
-    return h.hexdigest()[:16]
-
-
 def unit_range(src, _memo={}):
     """Where the code of a unit of main starts and ends."""
     if not _memo:
@@ -67,24 +62,78 @@ def unit_range(src, _memo={}):
     return _memo.get(os.path.splitext(src)[0].split("/", 1)[-1], (0, 1 << 32))
 
 
+KNOWN = tuple(os.path.join(ROOT, *x.split("/")) for x in (     # what a comparison may read: inputs() covers it
+    "config/functions.csv", "config/symbols.csv", "config/module_sections.csv", "config/module_units.csv", "config/units.csv",
+    "config/sections.csv", "config/compiler.json", "tools/", "disc/", "build/image_cache/"))
+OTHER = set()               # other files of the repo that were read
+
+
+def watch(event, args):
+    if event == "open" and WATCHING and isinstance(args[0], str):
+        p = os.path.abspath(args[0])
+        if p.startswith(ROOT + os.sep) and not p.startswith(KNOWN + (sys.modules["cc"].CACHE,)) and p not in SOURCES:
+            OTHER.add(os.path.relpath(p, ROOT))
+
+
+SOURCES = set()             # read only for whether they are complete
+WATCHING = []               # not empty during a comparison
+
+
+def inputs(src, image):
+    """Hash of all that decides a comparison, but for the object: the scripts, the programs, the game's file and
+    what config/ says about this source and this image."""
+    import cc
+    import deadstrip
+    import image as im
+    unit = os.path.splitext(src)[0].split("/")[-1]
+    return store.digest(store.scripts("progress", "try"), store.container(), image, src, deadstrip.partial(src),
+                        file_hash(im.MAIN if image == "main" else os.path.join(im.MODDIR, image + ".rel")),
+                        [store.rows(t, image) for t in ("functions.csv", "symbols.csv", "module_sections.csv")],
+                        store.rows("module_units.csv", unit, "unit"), unit_range(src) if image == "main" else "",
+                        json.dumps(cc.config().get("units", {}).get(src, {}), sort_keys=True))
+
+
+@functools.lru_cache(None)
+def file_hash(path):
+    return hashlib.sha256(store.read(path)).hexdigest()
+
+
+def compiled(job):
+    """(source, image) -> (key, path of the object, '') or (None, None, why not)"""
+    import cc
+    try:
+        c = cc.compile(os.path.join(ROOT, job[0]), image=job[1])
+        return c.key, c.obj, ""
+    except cc.CompileError as e:
+        return None, None, "does not compile: %s" % str(e).split("\n")[0]
+
+
+@functools.lru_cache(1)
+def loaded(path):
+    return importlib.import_module("try").Object(path)
+
+
 def unit_result(job):
-    """One source for one image -> (key, [[ref, matches, text]], [names without an original])."""
-    src, image, names, memo, version = job
+    """One source for one image -> [[ref, matches, text]], [names without an original], may it be kept?"""
+    src, image, names, key, obj = job
+    if watch not in HOOKS:
+        HOOKS.append(watch)
+        sys.addaudithook(watch)
     T = importlib.import_module("try")
     import cc
-    import objcmp
     path = os.path.join(ROOT, src)
-    try:
-        c = cc.compile(path, image=image, add=T.SKIP)
-    except cc.CompileError as e:
-        return None, [[src, False, "does not compile: %s" % str(e).split("\n")[0]]], []
-    key = "%s %s %s %s" % (c.key, image, version, hashlib.sha1(json.dumps(names, sort_keys=True).encode()).hexdigest()[:8])
-    if key in memo:
-        return key, memo[key][0], memo[key][1]
+    SOURCES.add(path)
     specs = ["%s@%s" % (n, r) for n, r in names.items() if r.split(":")[0] == image]
-    _, res, _, errs = T.evaluate(path, specs, image, every=True)
+    ready = cc.Result(obj, key, True, "", [], "", None), loaded(obj)
+    WATCHING.append(1)
+    try:
+        _, res, _, errs = T.evaluate(path, specs, image, every=True, ready=ready)
+    finally:
+        WATCHING.pop()
+    if not ready[1].clean():
+        OTHER.add("the source in another form")
     known = {r.name for r in res}
-    lost = [n for n in objcmp.Obj(c.obj).funcs if n not in known]
+    lost = [n for n in ready[1].funcs if n not in known]
     if image == "main":
         # a copy of an inline function that belongs to another unit is not in the build: tools/deadstrip.py
         # removes it, and checks that the unit has all its functions and no other
@@ -92,43 +141,63 @@ def unit_result(job):
         res, lost = [r for r in res if a <= r.addr < e], []
     out = [[ref(image, r.addr), r.match, "" if r.match else T.head(r)] for r in res]
     out += [[src, False, e] for e in errs]
-    return key, out, lost
+    return out, lost, sorted(OTHER)
+
+
+HOOKS = []
 
 
 def collect(manifest, count_asm=False, memo_path=MEMO):
     """-> ({ref: unit source} of the matching C functions, [texts of misses], [functions without original])."""
+    import cc
     try:
         with open(memo_path) as f:
             memo = json.load(f)
     except (OSError, ValueError):
         memo = {}
-    v = tool_version()
-    jobs = [(u["src"], im, u.get("functions", {}), {}, v) for u in manifest["units"] for im in u["images"]
+    jobs = [(u["src"], im, u.get("functions", {})) for u in manifest["units"] for im in u["images"]
             if count_asm or not u["src"].endswith((".s", ".S"))]
-    # keys need the preprocessor, so the memo goes along only with what belongs to the image
-    by_image = collections.defaultdict(dict)
-    for k, x in memo.items():
-        by_image[k.split(" ")[1]][k] = x
-    jobs = [(s, im, n, by_image[im], v) for s, im, n, _, v in jobs]
-    if len(jobs) < 4:
-        got = [unit_result(j) for j in jobs]
+    same = {}               # the images for which a source is compiled in the same way
+    for s, im, _ in jobs:
+        try:
+            same[s, im] = s, json.dumps(cc.settings(os.path.join(ROOT, s), image=im)[::2])
+        except cc.CompileError:
+            same[s, im] = s, im
+    first = {k: j for j, k in reversed(same.items())}
+    with cf.ThreadPoolExecutor(WORKERS) as ex:
+        objs = dict(zip(first, ex.map(compiled, first.values())))
+    got, todo, new = {}, [], {}
+    for s, im, names in jobs:
+        key, obj, why = objs[same[s, im]]
+        if not key:
+            got[s, im] = [[s, False, why]], []
+            continue
+        k = store.digest(key, inputs(s, im), json.dumps(names, sort_keys=True))
+        if k in memo:
+            got[s, im] = new[k] = memo[k]
+        else:
+            todo.append((k, (s, im, names, key, obj)))
+    if len(todo) < 4:
+        res = [unit_result(j) for _, j in todo]
     else:
-        with cf.ProcessPoolExecutor(min(12, os.cpu_count() or 1)) as ex:
-            got = list(ex.map(unit_result, jobs))
-    done, bad, lost, new = {}, [], [], {}
-    for (src, *_), (key, res, un) in zip(jobs, got):
-        if key:
-            new[key] = [res, un]
-        for r, ok, text in res:
+        with cf.ProcessPoolExecutor(WORKERS) as ex:
+            res = list(ex.map(unit_result, [j for _, j in todo], chunksize=2))
+    for (k, j), (out, un, other) in zip(todo, res):
+        got[j[:2]] = out, un
+        if other:
+            print("progress.py: not kept, it depends on %s too" % other[0], file=sys.stderr)
+        else:
+            new[k] = out, un
+    done, bad, lost = {}, [], []
+    for s, im, _ in jobs:
+        for r, ok, text in got[s, im][0]:
             if ok:
-                done[r] = src
+                done[r] = s
             else:
                 bad.append(text)
-        lost += ["%s: %s" % (src, n) for n in un]
-    if new != memo:
-        os.makedirs(os.path.dirname(memo_path), exist_ok=True)
-        with open(memo_path, "w") as f:
-            json.dump(new, f)
+        lost += ["%s: %s" % (s, n) for n in got[s, im][1]]
+    if set(new) != set(memo):
+        cc.put(memo_path, json.dumps(new).encode())
     return done, bad, lost
 
 

@@ -78,7 +78,7 @@ import re, sys
 t = open(src, encoding="latin-1").read()
 assert "-O2" in flags and not any(f.startswith("-D") for f in flags)
 out = [".set noreorder", ".set noat", ".set nomacro", ".text"] + ["nop"] * ("-O1" in flags)
-for fn, body in re.findall(r'__fn\("(\w+)"\);(.*?)\n}', t, re.S):
+for fn, body in re.findall(r'__fn\("(\w+)"\);(.*?)(?:\n}| })', t, re.S):
     out += [".globl " + fn, ".type %s, @function" % fn, fn + ":"]
     out += re.findall(r'__op\("([^"]*)"\);', body) + [".size %s, . - %s" % (fn, fn)]
 open(dst, "w").write("\n".join(out) + "\n")
@@ -123,6 +123,7 @@ def main():
     code = Functions(image, objcmp, wall)
     code.run(try_, cc)
     copy_of_the_source()
+    keys()
     compiler_copy()
     saving()
     splitting()
@@ -273,6 +274,44 @@ def tree_read(p):
     return tree.read(p)
 
 
+def keys():
+    """The key of a comparison (tools/progress.py) changes with everything that decides it, and with nothing else."""
+    root = os.path.join(WORK, "keys")
+    for n in ("config", "tools", "src", "include"):
+        shutil.copytree(os.path.join(ROOT, n), os.path.join(root, n), ignore=shutil.ignore_patterns("compilers", "__pycache__"))
+    os.symlink(os.path.join(ROOT, "disc"), os.path.join(root, "disc"))
+    jobs = [("src/light08.cpp", "main"), ("src/modules/em10.cpp", "em10"), ("src/modules/em10.cpp", "em40")]
+
+    def key():
+        code = "import sys, json; sys.path.insert(0, 'tools'); import progress as P; print(json.dumps([P.inputs(*x) for x in json.loads(sys.argv[1])]))"
+        p = subprocess.run([sys.executable, "-c", code, json.dumps(jobs)], cwd=root, capture_output=True, text=True,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("CC_")})
+        return json.loads(p.stdout) if p.returncode == 0 else p.stderr[-600:]
+    first = key()
+    check("keys: one for each source and image", len(set(first)) == 3 and key() == first, first)
+    for what, f, old, new, want in (
+            ("a new name in main", "config/symbols.csv", None, "main,0x100000,new_name", [0]),
+            ("a new name in a module", "config/symbols.csv", None, "em10,0x100,new_name", [1]),
+            ("a place in a module", "config/module_sections.csv", "\nem40,em10,", "\nem40,em10,0x4", [2]),
+            ("the modules of a source", "config/module_units.csv", "\nem10,", "\nem10,x", [1, 2]),
+            ("the comparing script", "tools/objcmp.py", "", "\n", [0, 1, 2]),
+            ("a script it needs", "tools/wall.py", "", "\n", [0, 1, 2]),
+            ("a script it does not need", "tools/card.py", "", "\n", []),
+            ("a table it does not need", "config/classes.csv", None, "x", [])):
+        p = os.path.join(root, f)
+        t = tree_read(p).decode("utf-8")
+        with open(p, "w", encoding="utf-8", newline="") as fh:
+            if old is None:                         # one more row, filled up to the width of the table
+                fh.write(t + new + "," * (t.split("\n")[0].count(",") - new.count(",")) + "\n")
+            else:
+                fh.write(t.replace(old, new, 1) if old else t + new)
+        got = key()
+        check("keys: " + what, [i for i, (a, b) in enumerate(zip(first, got)) if a != b] == want, got)
+        with open(p, "w", encoding="utf-8", newline="") as fh:
+            fh.write(t)
+    check("keys: as before", key() == first)
+
+
 def compiler_copy():
     """tools/late_loads.py: only the right compiler is changed, by three bytes, and a damaged copy is made anew."""
     import late_loads as L
@@ -325,6 +364,8 @@ def build():
         os.utime(p, ns=(st.st_atime_ns, st.st_mtime_ns))
         check("build: a change of %s is seen" % n, got >= least, "%d steps, expected %d" % (got, least))
     check("build: as before", "no work to do" in sh("ninja", "-n")[1])
+    e, o = sh("python3", "tools/cc.py", "src/modules/em10.cpp", "--image", "em10", "--same", "em11 em40", "-o", "build/x.o")
+    check("build: one object for two modules with other settings is refused", e == 1 and not os.path.exists(os.path.join(root, "build/x.o")), o)
     for n in ("build/out/modules/em10.rel", "build/out/SLUS_211.34"):
         p = os.path.join(root, n)
         with open(p, "r+b") as f:
@@ -657,7 +698,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         d = f.demangled.replace("Vec *", "tagVec *")
         cpp = lambda ops: "%s %s\n{\n    __fn(\"%s\");\n%s\n}\n" % ("void", d, name, "\n".join('    __op("%s");' % o.strip() for o in ops))
         ops = [l for l in s if l.startswith((" ", ".L"))]
-        top = ("#ifdef SKIP_ASM\n#define INCLUDE_ASM(d, f)\n#else\n#error the build includes the assembly here\n#endif\n"
+        top = ("#define INCLUDE_ASM(d, f) { __fn(#f); __op(\".word 0x00DEC0DE\"); __op(\".word 0\"); }\n"
                "#ifndef UNIT\n#error the unit's flags are missing\n#endif\n")
         p = write("unit.cpp", [top + "INCLUDE_ASM(\"asm/x\", %s);\n" % other + cpp(ops)])
         e, o = self.cli(p, "--all")

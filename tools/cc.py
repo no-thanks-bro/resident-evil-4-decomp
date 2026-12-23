@@ -302,6 +302,7 @@ def main():
     ap.add_argument("-o", "--out")
     ap.add_argument("--dep", help="write a depfile for ninja (deps = gcc)")
     ap.add_argument("--image")
+    ap.add_argument("--same", default="", help="other images whose settings must be the same (configure.py)")
     ap.add_argument("--profile")
     ap.add_argument("--flags")
     ap.add_argument("--add", default="")
@@ -317,6 +318,9 @@ def main():
     if not a.src or not (a.out or a.pre):
         ap.error("SRC and -o OUT (or -E) are needed")
     try:
+        for x in a.same.split():
+            if settings(a.src, a.profile, a.flags, x, a.add)[::2] != settings(a.src, a.profile, a.flags, a.image, a.add)[::2]:
+                raise CompileError("%s and %s have different settings now: run configure.py" % (a.image, x))
         r = compile(a.src, a.profile, a.flags, a.image, a.add, not a.no_cache, a.pre)
     except CompileError as e:
         print("%s: %s" % (a.src, e), file=sys.stderr)

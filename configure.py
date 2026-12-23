@@ -52,7 +52,7 @@ rule cc
   restat = 1
   description = cc $in
 rule deadstrip
-  command = python3 tools/deadstrip.py $in --unit $unit $partial -o $out
+  command = python3 tools/deadstrip.py $in --unit $unit --info build/units/$unit.json $partial -o $out
   restat = 1
   description = deadstrip $unit
 rule ld
@@ -168,14 +168,16 @@ def main():
     split.split()
     m, table = im.load('main'), split.units()
     n = [RULES, needs]
+    infos = deadstrip.infos([u for u, _ in table if source(u)])
     objs, data, manifest = {}, {}, []       # data: units whose data comes from the game's file
     for u, d in table:
         src = source(u)
         if src:
             objs[u] = 'build/src/%s.o' % u
+            write('build/units/%s.json' % u, json.dumps(infos[u], indent=0))
             n.append('build build/cc/%s.o: cc %s | cc_needs config/units.csv' % (u, src))
-            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py tools/mkrel.py tools/image.py asm/units.json config/symbols.csv\n  unit = %s\n  partial = %s' % (
-                objs[u], u, u, '--partial' if deadstrip.partial(src) else ''))
+            n.append('build %s: deadstrip build/cc/%s.o | tools/deadstrip.py tools/mkrel.py tools/image.py build/units/%s.json\n  unit = %s\n  partial = %s' % (
+                objs[u], u, u, u, '--partial' if deadstrip.partial(src) else ''))
             if deadstrip.partial(src):
                 data[u] = 'build/asm/%s.data.o' % u
                 n.append('build %s: as %s | disc/%s' % (data[u], write_data(m, u, d), NAME))
