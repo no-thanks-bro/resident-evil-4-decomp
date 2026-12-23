@@ -297,3 +297,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] `beqz x, else` and `li s0, 1` in its slot, long before the `= 1` that stores it -> `switch (x) { case 1: default: ...; break; case 0: ...; break; }`: the 1 is the one of the dropped test for `case 1` (Em24_R0_Init).
 - [frame] all instructions right, but the stack is 16 bytes larger in the game with an unused place in front: a temporary or local class object that is alive in the same statement and only has a constructor and a destructor
   (`cAllocator<T> allocator; new vector(allocator)`): an inline destructor uses the address, then the instruction goes away. Objects without a destructor leave no place (FilterInit).
+
+- [regs] An address or constant used at several places of a loop sits in a saved register, the game makes it anew at each place: the loop pass joins equal
+  values only when each variable is set once. A pointer set twice in a row in an inline function (`Message* m = NULL; m = c->mes;`) stays apart (itemTask of r502, FAKE).
+- [regs] The last saved register goes to the wrong one of two constants with equal uses: their priorities are rounded equal. One instruction more in the
+  loop turns it, e.g. an argument taken into a variable first: `u32 room_no = pG->room_no; RSF_OFF(room_no, ...)` (itemTask of r502).

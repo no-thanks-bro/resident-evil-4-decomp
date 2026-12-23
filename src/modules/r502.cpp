@@ -13,7 +13,6 @@
 #include "read.h"
 #include "geometry.h"
 #include "global.h"
-#include "include_asm.h"
 #include "item.h"
 #include "light.h"
 #include "main_mem.h"
@@ -100,7 +99,7 @@ void r502_initPuzzle(u32 dial_no, u32 door_no0, u32 door_no1, u32 mes);
 static void turnDial(int num);
 static void moveDoor(int close);
 static void dialTask();
-void itemTask();
+static void itemTask();
 static void foundTask();
 static void foundEvent();
 static void foundEnd();
@@ -715,7 +714,94 @@ inline void openBigDoor()
     SceEventEnd(0);
 }
 
-INCLUDE_ASM(itemTask__Fv);
+/* The same height as mesBottom().
+   FAKE: the pointer is set twice; only then the messages of itemTask do not share the address in one register */
+inline int mesHeight()
+{
+    MessageControl* control = &cMes;
+    Message* mes = NULL;
+
+    mes = control->mes;
+    return 336 - mes->getLineSpace() - mes->getHeight() - 1;
+}
+
+/* Waits until the player lays one of the two things behind the dial's door, or the crest into the big door. */
+static void itemTask()
+{
+    for (;;) {
+        int crest = ItemMgr.check(ITEM_CREST);
+        int part = ItemMgr.check(ITEM_CREST_PART);
+
+        if (crest == 1 && RSF_CK(pG->room_no, FLAG_CREST)) {
+            openBigDoor();
+            break;
+        } else if (crest == 1) {
+            SceEventStart(true);
+            LightMgr.endEvent();
+            RMF_ON(MFLAG_DIAL);
+            SPF_ON(STOP_FLAG_03);
+            SPF_ON(STOP_FLAG_02);
+            SceAtSetEnable(0xA, false);
+            CamCtrl.CutCall(5);
+            SceSleep(20);
+            RoomSeCall(8, NULL, 0, 0, NULL);
+            u32 room_no = pG->room_no;
+            RSF_OFF(room_no, FLAG_TAKEN);
+            Flg_off(pG->item_flag, 115);
+            SceAtSetEnable(0x82, true);
+            SceAtSetEnable(0x15, false);
+            SceAtSetEnable(0x16, false);
+            setItemModel(0x82);
+            SceSleep(1);
+            SceMesSet(11, 0x20, 1, 100, mesHeight());
+            SceMesWait();
+            moveDoor(1);
+            CamCtrl.Comeback(0);
+            SPF_OFF(STOP_FLAG_03);
+            SPF_OFF(STOP_FLAG_02);
+            SceEventEnd(0);
+            gateStart(1);
+        } else if (part == 1) {
+            SceEventStart(true);
+            LightMgr.endEvent();
+            RMF_ON(MFLAG_DIAL);
+            RSF_ON(pG->room_no, FLAG_CREST);
+            SPF_ON(STOP_FLAG_03);
+            SPF_ON(STOP_FLAG_02);
+            SceAtSetEnable(0xA, false);
+            RSF_ON(pG->room_no, FLAG_PART_TAKEN);
+            CamCtrl.CutCall(5);
+            SceSleep(20);
+            RoomSeCall(9, NULL, 0, 0, NULL);
+            Flg_off(pG->item_flag, 116);
+            SceAtSetEnable(0x8C, true);
+            SceAtSetEnable(0x15, false);
+            SceAtSetEnable(0x16, false);
+            cModel* item = SceAtItemModelPtr(0x8C);
+            if (item) {
+                item->setNoSuspend(true);
+            }
+            SceSleep(1);
+            SceMesSet(10, 0x20, 1, 100, mesHeight());
+            SPF_ON(STOP_FLAG_02);
+            SceMesWait();
+            moveDoor(1);
+            CamCtrl.Comeback(0);
+            SPF_OFF(STOP_FLAG_03);
+            SPF_OFF(STOP_FLAG_02);
+            SceEventEnd(0);
+            gateStart(1);
+            if (!RSF_CK(pG->room_no, FLAG_AMBUSH)) {
+                RSF_ON(pG->room_no, FLAG_AMBUSH);
+                SceAtSetEnable(0x1D, true);
+                GameSave.save(pSaveData, -1);
+            }
+        }
+        SceSleep(1);
+    }
+    SceExit();
+}
+
 
 /* When the third enemy of the group sees the player, the two others know it too. */
 static void foundTask()
