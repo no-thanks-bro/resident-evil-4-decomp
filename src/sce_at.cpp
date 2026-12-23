@@ -12,6 +12,8 @@
 #include "em_set.h"
 #include "est.h"
 #include "eff_sys.h"
+#include "examine.h"
+#include "filter00.h"
 #include "geometry.h"
 #include "dmg.h"
 #include "dvd.h"
@@ -26,6 +28,7 @@
 #include "item_model.h"
 #include "libc.h"
 #include "libgpu.h"
+#include "light.h"
 #include "main.h"
 #include "main_mem.h"
 #include "main_sub.h"
@@ -39,12 +42,15 @@
 #include "ps2mtx.h"
 #include "ps2scheduler.h"
 #include "ps2snd.h"
+#include "ps2vif1.h"
+#include "pzl.h"
 #include "read.h"
 #include "roomdata.h"
 #include "route.h"
 #include "sce_cable.h"
 #include "sce_com.h"
 #include "sce_sys.h"
+#include "sscrn.h"
 #include "sub.h"
 #include "vu0math.h"
 
@@ -87,6 +93,12 @@ struct SCE_AT_FUNC {
     int once;                        /* 0x04: only one of these in a frame */
 };
 
+extern u32 get_disp_flag;
+extern int get_sscrn;
+extern int get_reload;
+extern u8 get_alpha;
+extern int full_sscrn;
+extern int full_reload;
 extern int hide_time;
 extern SCE_AT_DATA_CORNER pl_corner;
 extern SCE_AT_SYS SceAtSys;
@@ -105,8 +117,8 @@ static int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* pos, tagVec* pos
 static void doorLockTask(SCE_AT_DATA* at);
 static int atDoor(SCE_AT_DATA* at, cModel* model);
 static int atCheck(cModel* model, u32 who);
-void itemGetTask(SCE_AT_DATA* at);
-void itemFullTask(SCE_AT_DATA* at);
+static void itemGetTask(SCE_AT_DATA* at);
+static void itemFullTask(SCE_AT_DATA* at);
 static void itemMove();
 void cornerMove();
 static void itemLinkMove();
@@ -160,6 +172,16 @@ static inline u8 itemKind(u16 id)
     itemInfo(id, &info);
     return info.type;
 }
+
+/* How many of it one finds */
+static inline u8 itemFindNum(u16 id)
+{
+    ITEM_INFO info;
+
+    itemInfo(id, &info);
+    return info.num;
+}
+
 void SceAtInit(SCE_AT_HEADER* at_file, SCE_AT_HEADER* item_file)
 {
     int i;
@@ -741,7 +763,7 @@ static void modelFreeMove()
 }
 
 /* Makes the model of the item from its files */
-int itemModelRead(SCE_AT_DATA* at)
+static int itemModelRead(SCE_AT_DATA* at)
 {
     SCE_AT_DATA_ITEM* item = &at->item;
 
@@ -789,7 +811,7 @@ int itemModelRead(SCE_AT_DATA* at)
     return 1;
 }
 
-void itemModelFree(SCE_AT_DATA* at, int keep)
+static void itemModelFree(SCE_AT_DATA* at, int keep)
 {
     if ((at->item.field_0x2f & 2) && at->item.model) {
         void* bin = at->item.model->model_info->model_data;
@@ -810,9 +832,482 @@ void itemModelFree(SCE_AT_DATA* at, int keep)
     }
 }
 
-INCLUDE_ASM(itemGetTask__FP11SCE_AT_DATA);
+/* Leaves the item where it was */
+static inline void itemGetCancel(SCE_AT_DATA* at, SCE_AT_DATA_ITEM* item)
+{
+    itemExam.reset();
+    item->model->setNoSuspend(0);
+    if (item->field_0x2f & 4) {
+        item->model->setTrans(false);
+        item->field_0x2f &= ~4;
+    }
+    itemModelFree(at, 1);
+    Flg_off(pG->status_flag, 62);
+    Flg_on(pG->status_flag, 67);
+    SceSys.field_0x76 = 0;
+    SceUpCutEnd();
+    PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_SSCRN, MPGSETTING_BACK);
+    SceExit();
+}
 
-INCLUDE_ASM(itemFullTask__FP11SCE_AT_DATA);
+/* Shows an item that was found, with its model, until it is taken or left */
+static void itemGetTask(SCE_AT_DATA* at)
+{
+    SCE_AT_DATA_ITEM* item = &at->item;
+    cModel* model = at->item.model;
+    int select = 0;
+    int ret = 1;
+    int y = 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->getHeight() - 39;
+
+    PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_SSCRN, MPGSETTING_KEEP);
+    SceUpCutStart();
+    get_reload = 0;
+    Flg_on(pG->stop_flag, 1);
+
+    switch (itemKind(item->id)) {
+    case 0:
+    case 4:
+    case 5:
+    case 7:
+    case 12:
+        ret = ItemMgr.get(item->id, item->num);
+        switch (itemKind(item->id)) {
+        case 7:
+            SndCall(0, 0, NULL, 0, 0, NULL);
+            break;
+        case 5:
+        case 12:
+            SndCall(0, 0x13, NULL, 0, 0, NULL);
+            break;
+        }
+        cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        if (itemKind(item->id) == 7) {
+            cMes.mes[0].field_0x6e = 30;
+        }
+        select = 0;
+        break;
+    case 8: {
+        int money = pG->money;
+        ret = ItemMgr.get(item->id, item->num);
+        if (item->id == 0x73) {
+            cMes.getMes(0)->setNumber(ItemMgr.add_time, 0, 0);
+            cMes.MesSet(0xA3, 100, y, 0x11, 0, 0, 4);
+            SndCall(0, 0x40, NULL, 0, 0, NULL);
+        } else if (item->id == 0x75) {
+            cMes.getMes(0)->setNumber(ItemMgr.bonus_time, 0, 0);
+            cMes.MesSet(0xA4, 100, y, 0x11, 0, 0, 4);
+            SndCall(0, 0, NULL, 0, 0, NULL);
+        } else {
+            SndCall(0, 0x10, NULL, 0, 0, NULL);
+            if (pG->money > money) {
+                cMes.getMes(0)->setNumber(pG->money - money, 0, 0);
+            }
+            cMes.MesSet(0x14, 100, y, 0x10000011, 0, 0, 4);
+        }
+        select = 0;
+        break;
+    }
+    case 3:
+        if (itemKind(ItemMgr.weapon_id) == 3) {
+            get_reload = 1;
+        }
+        /* fall through */
+    case 1:
+    case 9:
+        cMes.MesSet(0x11, 100, y, 0x111, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        select = 1;
+        break;
+    case 2:
+        cMes.MesSet(0x13, 100, y, 0x211, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        if (item->num) {
+            cMes.getMes(0)->setNumber(item->num, 0, 0);
+        } else {
+            int num = itemFindNum(item->id);
+            cMes.getMes(0)->setNumber(num, 0, 0);
+        }
+        select = 1;
+        break;
+    case 14:
+        cMes.MesSet(0x11, 100, y, 0x2011, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        select = 1;
+        break;
+    case 6:
+        if (itemKind(ItemMgr.weapon_id) == 6) {
+            get_reload = 1;
+        }
+        switch (item->id) {
+        case 5:
+        case 6:
+        case 8:
+        case 9:
+        case 10:
+        case 0x12:
+        case 0x13:
+        case 0x14:
+        case 0x15:
+        case 0x95:
+        case 0x97:
+            if (pG->pl_life >= pG->pl_life_max) {
+                cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
+            } else {
+                cMes.MesSet(0x12, 100, y, 0x411, 0, 0, 4);
+            }
+            break;
+        default:
+            cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
+            break;
+        }
+        cMes.mes[0].field_0x1a = item->id;
+        select = 1;
+        break;
+    case 10:
+        if (!SubScreenOpen((SS_OPEN_FLAG)0x40, (SS_ATTR_FLAG)0)) {
+            SceSleep(1);
+        }
+        SubScreenWk.field_0x37a = item->id;
+        SubScreenWk.field_0x37c = 1;
+        get_sscrn = 1;
+        break;
+    case 11:
+    case 13:
+        break;
+    }
+
+    itemExam.setup();
+    SceSleep(1);
+    if (!item->model->isTrans()) {
+        item->model->setTrans(true);
+        item->field_0x2f |= 4;
+    }
+    Flg_on(pG->status_flag, 62);
+    get_disp_flag = pG->disp_flag[0];
+    pG->disp_flag[0] = 0xFFFFFFFF;
+    Flg_off(pG->disp_flag, 15);
+    Flg_off(pG->disp_flag, 5);
+    Flg_off(pG->disp_flag, 18);
+    Flg_off(pG->disp_flag, 20);
+    Flg_off(pG->disp_flag, 11);
+    int cancel = 0;
+    Filter00SetAlpha(get_alpha);
+    itemExam.init(at->item.id, model, 0);
+    LightMgr.offScr(0x20);
+    LightMgr.create(cLightMgr::LIT_TYPE_0, 9, -2, 0);
+    get_sscrn = 0;
+    if (select) {
+        while (cMes.getMes(0)->field_0xf1 == 0 && !cancel) {
+            itemExam.move();
+            itemExam.trans();
+            if (Key.trg & 0x40000000) {
+                cMes.DeleteAll();
+                ret = 0;
+                cancel = 1;
+            }
+            SceSleep(1);
+        }
+        if (!cancel) {
+            if (cMes.mes[0].field_0xf1 == 1) {
+                ret = PutInCase(item->id, item->num, SubScreenWk.field_0x32e);
+                if (ret != 1) {
+                    if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
+                        SceSleep(1);
+                    }
+                    SubScreenWk.field_0x37a = item->id;
+                    SubScreenWk.field_0x37c = item->num;
+                    get_sscrn = 1;
+                }
+            } else if (cMes.mes[0].field_0xf1 == 2) {
+                ret = 0;
+            } else {
+                cItem use;
+                use.id = item->id;
+                if (item->num) {
+                    use.num = item->num;
+                } else {
+                    use.num = itemFindNum(item->id);
+                }
+                ItemMgr.target = 0;
+                ItemMgr.use(&use);
+                ret = 1;
+                PlMotionReset();
+            }
+        }
+    } else {
+        while (mesIsOn()) {
+            itemExam.move();
+            itemExam.trans();
+            SceSleep(1);
+        }
+    }
+
+    itemExam.quit();
+    pG->disp_flag[0] = get_disp_flag;
+    if (CamCtrl.area_no != -1) {
+        LightMgr.update(CamCtrl.area_no, 0);
+    } else {
+        LightMgr.update(0, 0);
+    }
+    EffectEspDelete(1, 0x3B, model, NULL);
+    EffectEspgenDelete(1, 0x3B, model);
+    EffectEfmDelete(1, 0x3B, model);
+    if (get_sscrn) {
+        while (SubScreenWk.field_0x34 == 0) {
+            SceSleep(1);
+        }
+        if (SubScreenWk.field_0x40 == 0) {
+            itemGetCancel(at, item);
+            return;
+        }
+    } else if (ret == 0) {
+        itemGetCancel(at, item);
+        return;
+    }
+    itemFlgOn(item);
+    if (get_reload) {
+        PlReloadBullet();
+    }
+    SceAtSetEnable(at->id, false);
+    itemModelFree(at, 0);
+    if (at->item.model) {
+        switch (at->item.model->field_0x156) {
+        case 0:
+            EmMgr.destroy((cEm*)at->item.model);
+            at->item.model = NULL;
+            break;
+        case 1:
+            ObjMgr.destroy((cObj*)at->item.model);
+            at->item.model = NULL;
+            break;
+        }
+    }
+    if (at->item.flag & 8) {
+        if (at->item.save_no >= 0) {
+            memset(&pG->save_item[at->item.save_no], 0, sizeof(SAVE_ITEM));
+        }
+    }
+    if (at->flag & 4) {
+        Mem_free(at);
+        DelPrim(&pSceAtSys->ot[15], &at->tag);
+    }
+    SceSys.field_0x76 = 0;
+    SceUpCutEnd();
+    Flg_off(pG->status_flag, 62);
+    Flg_on(pG->status_flag, 67);
+    PS2VIF1::VIF1Vu1SetMpg(MPGTYPE_SSCRN, MPGSETTING_BACK);
+    SceExit();
+}
+
+static inline void itemFullEnd()
+{
+    SceSys.field_0x76 = 0;
+    Flg_on(pG->status_flag, 67);
+    SceUpCutEnd();
+    SceExit();
+}
+
+/* The same for an item without a model */
+static void itemFullTask(SCE_AT_DATA* at)
+{
+    SCE_AT_DATA_ITEM* item = &at->item;
+    int select = 0;
+    int ret = 1;
+    int y = 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->getHeight() - 39;
+
+    SceUpCutStart();
+    pPL->setNoSuspend(1);
+    Flg_off(pG->disp_flag, 1);
+    full_reload = 0;
+
+    switch (itemKind(item->id)) {
+    case 0:
+    case 4:
+    case 5:
+    case 7:
+    case 12:
+        ret = ItemMgr.get(item->id, item->num);
+        switch (itemKind(item->id)) {
+        case 7:
+            SndCall(0, 0, NULL, 0, 0, NULL);
+            break;
+        case 5:
+        case 12:
+            SndCall(0, 0x13, NULL, 0, 0, NULL);
+            break;
+        }
+        cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        if (itemKind(item->id) == 7) {
+            cMes.mes[0].field_0x6e = 30;
+        }
+        select = 0;
+        break;
+    case 8: {
+        int money = pG->money;
+        ret = ItemMgr.get(item->id, item->num);
+        if (item->id == 0x73) {
+            cMes.getMes(0)->setNumber(ItemMgr.add_time, 0, 0);
+            cMes.MesSet(0xA3, 100, y, 0x11, 0, 0, 4);
+            SndCall(0, 0x40, NULL, 0, 0, NULL);
+        } else if (item->id == 0x75) {
+            cMes.getMes(0)->setNumber(ItemMgr.bonus_time, 0, 0);
+            cMes.MesSet(0xA4, 100, y, 0x11, 0, 0, 4);
+            SndCall(0, 0, NULL, 0, 0, NULL);
+        } else {
+            if (pG->money > money) {
+                cMes.getMes(0)->setNumber(pG->money - money, 0, 0);
+            }
+            cMes.MesSet(0x14, 100, y, 0x10000011, 0, 0, 4);
+            SndCall(0, 0x10, NULL, 0, 0, NULL);
+        }
+        select = 0;
+        break;
+    }
+    case 3:
+        if (itemKind(ItemMgr.weapon_id) == 3) {
+            full_reload = 1;
+        }
+        /* fall through */
+    case 1:
+    case 9:
+        cMes.MesSet(0x11, 100, y, 0x111, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        select = 1;
+        break;
+    case 2:
+        cMes.MesSet(0x13, 100, y, 0x211, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        if (item->num) {
+            cMes.getMes(0)->setNumber(item->num, 0, 0);
+        } else {
+            int num = itemFindNum(item->id);
+            cMes.getMes(0)->setNumber(num, 0, 0);
+        }
+        select = 1;
+        break;
+    case 14:
+        cMes.MesSet(0x11, 100, y, 0x2011, 0, 0, 4);
+        cMes.mes[0].field_0x1a = item->id;
+        select = 1;
+        break;
+    case 6:
+        if (itemKind(ItemMgr.weapon_id) == 6) {
+            full_reload = 1;
+        }
+        switch (item->id) {
+        case 5:
+        case 6:
+        case 8:
+        case 9:
+        case 10:
+        case 0x12:
+        case 0x13:
+        case 0x14:
+        case 0x15:
+        case 0x95:
+        case 0x97:
+            if (pG->pl_life >= pG->pl_life_max) {
+                cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
+            } else {
+                cMes.MesSet(0x12, 100, y, 0x411, 0, 0, 4);
+            }
+            break;
+        default:
+            cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
+            break;
+        }
+        cMes.mes[0].field_0x1a = item->id;
+        select = 1;
+        break;
+    case 10:
+        if (!SubScreenOpen((SS_OPEN_FLAG)0x40, (SS_ATTR_FLAG)0)) {
+            SceSleep(1);
+        }
+        SubScreenWk.field_0x37a = item->id;
+        SubScreenWk.field_0x37c = 1;
+        full_sscrn = 1;
+        break;
+    case 11:
+    case 13:
+        break;
+    }
+
+    int cancel = 0;
+    full_sscrn = 0;
+    if (select) {
+        while (cMes.getMes(0)->field_0xf1 == 0 && !cancel) {
+            if (Key.trg & 0x40000000) {
+                cMes.DeleteAll();
+                ret = 0;
+                cancel = 1;
+            }
+            SceSleep(1);
+        }
+        if (!cancel) {
+            if (cMes.mes[0].field_0xf1 == 1) {
+                ret = PutInCase(item->id, item->num, SubScreenWk.field_0x32e);
+                if (ret != 1) {
+                    if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
+                        SceSleep(1);
+                    }
+                    SubScreenWk.field_0x37a = item->id;
+                    SubScreenWk.field_0x37c = item->num;
+                    full_sscrn = 1;
+                }
+            } else if (cMes.mes[0].field_0xf1 == 2) {
+                itemFullEnd();
+                return;
+            } else {
+                cItem use;
+                use.id = item->id;
+                if (item->num) {
+                    use.num = item->num;
+                } else {
+                    use.num = itemFindNum(item->id);
+                }
+                ItemMgr.target = 0;
+                ItemMgr.use(&use);
+                ret = 1;
+                PlMotionReset();
+            }
+        }
+    } else {
+        while (mesIsOn()) {
+            SceSleep(1);
+        }
+    }
+
+    if (full_sscrn) {
+        while (SubScreenWk.field_0x34 == 0) {
+            SceSleep(1);
+        }
+        if (SubScreenWk.field_0x40 == 0) {
+            itemFullEnd();
+            return;
+        }
+    } else if (ret == 0) {
+        itemFullEnd();
+        return;
+    }
+    itemFlgOn(item);
+    if (full_reload) {
+        PlReloadBullet();
+    }
+    SceAtSetEnable(at->id, false);
+    if (at->item.flag & 8) {
+        if (at->item.save_no >= 0) {
+            memset(&pG->save_item[at->item.save_no], 0, sizeof(SAVE_ITEM));
+        }
+    }
+    if (at->flag & 4) {
+        Mem_free(at);
+        DelPrim(&pSceAtSys->ot[15], &at->tag);
+    }
+    pPL->setNoSuspend(0);
+    itemFullEnd();
+}
 
 int atItem(SCE_AT_DATA* at, cModel* model)
 {

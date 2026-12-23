@@ -50,6 +50,7 @@ public:
     void reset();
 };
 
+extern ItemExamine itemExam;
 extern CAMERA itemCamera; /* the camera that shows the item */
 
 #endif
