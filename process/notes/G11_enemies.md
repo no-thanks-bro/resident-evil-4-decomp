@@ -1,7 +1,7 @@
 # G11: small enemies with a file of their own
 
-State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` `em2a` `em23` `em3d` (all functions and data).
-Next: `em29` `em29`. Start from a
+State: all of the list are finished: `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` `em2a` `em23` `em3d`
+`em29` (all functions and data). Start from a
 finished one as a template (`em26` is the shortest full set).
 
 - The file of an enemy's module begins with `_prolog` (`EmInitFunc = EmXXInit;`), `_epilog`, `_unresolved` (both empty) and
@@ -75,3 +75,14 @@ From em28, em3b, em27:
 - `d = SINF(a) * 20.0f; pos.x += d;` against `pos.x += SINF(a) * 20.0f;`: other registers.
 - One variable used twice (`no = pos_no; .. = tbl[no]; no = 0; missile[no]`) keeps one register (v1) for both.
 - `be_flag &= ~A; be_flag &= ~B;` one after the other gives two masks and one store.
+
+## From em29
+
+- A dead `lbu` of the hit kind in a delay slot: a `switch` over two ranges of cases, without `default`, that sets a variable nobody
+  reads (`case 0: case 1: type = 1; break; case 2: case 3: type = 2; break;`). Single cases put the byte into another register, one
+  range or an `if` lets it vanish. Marked FAKE in `Em29DamageCk`.
+- `attr = r_no[3] ? 0x41 : 1;` needs a 32 bit local (`u32`); with `u16` the registers are swapped.
+- `se = Rnd() % 6 + 21;` into a `u8` local before the call of `Ctrl11SetSe`, the time inside the call.
+- `beq 1; beqz; beq 2` for three cases: the variable of the switch is unsigned.
+- `x = SQRTF(x) * 0.9f; x += 20.0f;` keeps one register, a second variable `len` takes another one (compare em27).
+- `wk` declared after the first statement when `addiu s1, s0, 0x4D0` stands behind that store.
