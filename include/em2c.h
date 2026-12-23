@@ -71,7 +71,7 @@ struct EM2C_WORK {
     s32 field_0x680;                  /* 0x680 */
     u8 field_0x684[0x4];              /* 0x684 */
     s32 field_0x688;                  /* 0x688 */
-    s32 field_0x68c;                  /* 0x68C */
+    u32 field_0x68c;                  /* 0x68C */
     s32 field_0x690;                  /* 0x690 */
     float field_0x694;                /* 0x694 */
     u8 field_0x698[0x8];              /* 0x698 */
