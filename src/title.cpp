@@ -1000,7 +1000,7 @@ static void titleMain(TITLE_WORK* work)
         if (Key.trg & KEY_CANCEL) {
             back = 1;
         } else {
-            switch (cMes.mes[0].field_0xf1) {
+            switch (cMes.mes[0].result) {
             case 0:
                 break;
             case 1:
