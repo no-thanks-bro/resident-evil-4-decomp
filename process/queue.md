@@ -37,13 +37,6 @@ run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they
 Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
 `ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
 
-### Part A4 (lane 15): the helpers allowed on 2026-12-23, third session
-Exactly these texts, fixed in `ORDINARY` of `tools/check_rules.py` (protected: `ALLOW_PROTECTED=1`, `tools/selftest.py` ends `SELFTEST OK`): (1) `AddST` / `AppendST`
-with the register number as a parameter, `"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions; (2) `PutMatrix` as in `process/parked/ps2trans/UpdateMtx__Fv.cpp`;
-(3) `SavePoseM` and `ClearPose` as in `process/parked/motion/MotionMove.cpp`. Nothing else. Land them with the functions that match already: `create_screen_tex`,
-`create_screen_tex_sci` (`eff_sys`), `create_screen_tex` (`id_tex`), `Trans_before`, `UpdateMtx` (`ps2trans`). Then: `specular_setup`, `specular_trans`, `InsertPacket` and
-its sisters of `ps2trans`, `Esp16_Trans` `Esp04_Trans` with the register parameter, at last `MotionMove` (40%).
-
 ### Part S3 (lane 16): a test, nothing of it goes into the build
 "One constant, two widths" in `process/leads.md`: a separate copy of the compiler without the join of a QImode with an SImode constant (`combine_movables`, loop.c).
 Made like `tools/late_loads.py`, in `scratch/` only, never the default. Measure: do the waiting functions match from plain source (`em2b` 5, `em10` 3, `Em39WarpCk`,
@@ -107,8 +100,8 @@ relatives; the next agent goes on where the last one stopped.
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | done (for the tail: `At_em_sphere_sphere_ck` of `at_check` 91.9%, `hitCheckSphere` of `atari` not begun; the data of `sce_at`, `process/leads.md`) | hits: `atari` `at_check` `sce_at` |
 | D15 | done (for the tail: `roomInit` 99.9%, `main` 98.9%) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
-| D16 | open, for the tail (`ps2trans` 9 of 19; 4 wait for the matrix copy, `STATE.md`; 6 need helpers of vector instructions, which are allowed as small named helpers: list in `process/leads.md`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` wait; the data of `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
-| D17 | lane 5, 2nd session (not begun: `cockpit` `option` `title`; parked: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`; `create_screen_tex` of `id_tex` waits for the user's answer, `STATE.md`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
+| D16 | lane 15, 3rd session (`ps2trans` 13 of 19: parked `InsertPacket` 52% `specular_trans` 46%, start there; not begun `InsertPacketSCR` `InsertPacketThermo` `InsertPacketSSThermo` `MakeWeightPalette`; vector instructions go into small named helpers, `process/leads.md`; then the data of `light`; wait for the user: `InsCLT` `InsCLTNonTexture`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
+| D17 | lane 5, 2nd session (not begun: `cockpit` `option` `title`; parked: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | lane 6 | screens: `mes` `id_sys` `mc` `card` |
 | D19 | done (for the tail, registers: `combine` 98.6% `load` 97.3% of `item`, `pieceNum` 81.3% `PutInCase` 97.6% of `pzl`) | items: `item` `pzl` |
 | D21 | done (for the tail: `buyupPrice` of `merchant` 61%, `MercSysMoveStart` of `mercenaries` 94.4%, both: what is moved out of a loop) | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
