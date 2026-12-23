@@ -1,7 +1,7 @@
 # G11: small enemies with a file of their own
 
-State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` `em2a` `em23` (all functions and data).
-Next: `em3d` `em29`. Start from a
+State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` `em28` `em3b` `em27` `em2a` `em23` `em3d` (all functions and data).
+Next: `em29` `em29`. Start from a
 finished one as a template (`em26` is the shortest full set).
 
 - The file of an enemy's module begins with `_prolog` (`EmInitFunc = EmXXInit;`), `_epilog`, `_unresolved` (both empty) and
@@ -63,3 +63,15 @@ From em28, em3b, em27:
 - Two addresses from the file for one call: write both into locals in each branch (`model = ..; tex = ..;`), the compiler joins them.
 - `if (v.y >= 0.0f) { return false; }` first, then the rest with `return true` / `return false`.
 - While `land.sh` runs, no tracked file may be edited: its rebase stops on it and it says "conflict" without a file name.
+
+## From em3d
+
+- The same call at the end of two branches is joined only if everything after it is in both branches too
+  (`wk->voice_timer = 90;` written twice).
+- `!(flag & 1)` with `continue` / `return` gives `xori; andi; bnel`; the positive form gives `andi; beql`.
+- `sltu v0, zero, v0` for one bit: `if (flag & 2) { return true; } return false;`; `!= 0` and `? :` give a shift.
+- A member read again after a compare (`lw` twice): the case that ends early has a `return` of its own
+  (`if (hp <= 0) { target = NULL; return; }`), the compiler joins the two ends afterwards.
+- `d = SINF(a) * 20.0f; pos.x += d;` against `pos.x += SINF(a) * 20.0f;`: other registers.
+- One variable used twice (`no = pos_no; .. = tbl[no]; no = 0; missile[no]`) keeps one register (v1) for both.
+- `be_flag &= ~A; be_flag &= ~B;` one after the other gives two masks and one store.
