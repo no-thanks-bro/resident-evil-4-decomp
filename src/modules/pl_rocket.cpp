@@ -206,8 +206,8 @@ static void Rocket_set(cPlayer* pl)
         CamCtrl.getTrajectory(&pos, &target);
 
         cObjLauncher* wep = getLauncher(pl);
-        wep->field_0x450 = pos;
-        wep->field_0x460 = target;
+        wep->start = pos;
+        wep->target = target;
         pl->endCamera();
         pl->field_0x958->field_0x34->setDisp(1, true);
         pl->setRno(0, 6, 2, 0);

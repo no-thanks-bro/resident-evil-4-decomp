@@ -12,8 +12,8 @@ class cPlayer;
 
 class cObjRocket : public cObj {
 public:
-    Vec field_0x3f0;                 /* 0x3F0 */
-    s32 field_0x400;                 /* 0x400 */
+    Vec last_pos;                    /* 0x3F0: where it was in the last frame */
+    s32 time;                        /* 0x400: until it is gone */
     /* size 0x410 or more */
 
     virtual void beginEvent(u32);
@@ -25,16 +25,22 @@ public:
 
 class cObjLauncher : public cObjWep {
 public:
-    s32 field_0x440;                 /* 0x440 */
+    u32 flag;                        /* 0x440: 0x1 = fired, it is thrown away */
     u8 field_0x444[0xc];             /* 0x444 */
-    Vec field_0x450;                 /* 0x450 */
-    Vec field_0x460;                 /* 0x460 ? */
-    cObjRocket* field_0x470;         /* 0x470 */
+    Vec start;                       /* 0x450: from where to where the rocket flies */
+    Vec target;                      /* 0x460 */
+    cObjRocket* rocket;              /* 0x470: the one in it */
     /* size 0x480 or more */
 
     cObjLauncher();
     virtual ~cObjLauncher();
-    virtual void setNoSuspend(int);    // inline
+    virtual void setNoSuspend(int on)
+    {
+        cModel::setNoSuspend(on);
+        if (rocket) {
+            rocket->setNoSuspend(on);
+        }
+    }
     virtual void moveFire();
     virtual void moveDrop();
     virtual void init(const cModel*);
@@ -44,7 +50,7 @@ public:
     virtual int keyKamae();
 
     void loadRocket();
-    int ckBoss();
+    bool ckBoss();
     void launch();
     void drop(bool);
     void grip(bool);
