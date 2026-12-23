@@ -142,3 +142,6 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - r225: a room's own lift = the text of `SceElevator` (`sce_com.cpp`) with small changes; two loops with a counter there have a counter each (`for (int i`).
   `lui; addiu a0, a0, %lo(leonJacket)` made anew for each use = one pointer variable that is set twice.
 - Still open in G22: r21a, r21d, r227, r223, r222, r221, r22c, r226 (nothing written yet but what `tools/draft_room.py` gives), `moveLever` of r224 (parked).
+- `lui s1, %hi(pG)` at the very top of an end function (`CamCtrl.Comeback(0); SceEventEnd(0); if (RSF_CK...)`), ours has it behind the first call:
+  an empty `if (RMF_CK(0)) { }` in front (r327).
+- A group "setEm, used = 1, list number" that reads `tbl[i].no` again for every line: a macro, not an inline function (r327).

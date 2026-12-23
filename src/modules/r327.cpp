@@ -1,0 +1,970 @@
+#include "flag_rsf.h"
+#include "EtcModel.h"
+#include "cam_ctrl.h"
+#include "em.h"
+#include "em10.h"
+#include "em_ctrl.h"
+#include "em_door.h"
+#include "em_set.h"
+#include "em_wrap.h"
+#include "est.h"
+#include "game.h"
+#include "global.h"
+#include "item.h"
+#include "item_model.h"
+#include "light.h"
+#include "main_mem.h"
+#include "mes.h"
+#include "obj.h"
+#include "player.h"
+#include "ps2snd.h"
+#include "rnd.h"
+#include "room_sub.h"
+#include "roomdata.h"
+#include "sce_at.h"
+#include "sce_com.h"
+#include "sce_obj.h"
+#include "sce_sys.h"
+#include "scr_smd.h"
+#include "sscrn.h"
+#include "vu0math.h"
+
+#define EM_NUM 33
+#define GATE_OBJ 0x52
+#define GATE_HEIGHT 9400.0f
+#define CARD_ITEM 0x74
+
+/* Leads an enemy over a few places, at a run. */
+class cEmRun : public cEmControl {
+public:
+    int active;                      /* 0x220 */
+    /* size 0x230 */
+
+    int SetRoute(int no, Vec* pos, int num);
+    int Move();
+};
+
+struct R327_EM {
+    int used;                        /* 0x000 */
+    cEmRun run;                      /* 0x010 */
+    u32 list_no;                     /* 0x240 */
+    /* size 0x250 */
+};
+
+struct R327_WORK {
+    R327_EM info[EM_NUM];            /* 0x0000 */
+    cEmWrap em[EM_NUM];              /* 0x4C50 */
+    cEmWrap event_em;                /* 0x4DDC: only in the scene with the card */
+    cObj* card;                      /* 0x4DE8 */
+    int em_on;                       /* 0x4DEC: 0 = the enemies of the room are gone for good */
+    int em_count;                    /* 0x4DF0 */
+    /* size 0x4E00 */
+};
+
+#define setRoomEm(em_no, list)                                                                                         \
+    pWork->em[em_no].setEm(list, 7, false, true, true);                                                                \
+    pWork->info[em_no].used = 1;                                                                                       \
+    pWork->info[em_no].list_no = list
+
+/* An enemy of the room and his line in the list of the stage. */
+struct EM_TBL {
+    int no;                          /* 0x00 */
+    int list_no;                     /* 0x04 */
+};
+
+static R327_WORK* pWork;
+
+static EM_TBL first_tbl[9] = {
+    { 0, 0x79 }, { 1, 0x7A }, { 4, 0x7D }, { 5, 0x81 }, { 6, 0x82 }, { 7, 0x85 }, { 8, 0x86 }, { 9, 0x8E }, { 31, 0x9C },
+};
+static EM_TBL add_tbl0[2] = { { 18, 0x8B }, { 20, 0x90 } };
+static EM_TBL add_tbl1[3] = { { 15, 0x80 }, { 16, 0x87 }, { 17, 0x88 } };
+static EM_TBL add_tbl2[2] = { { 11, 0x7E }, { 12, 0x7F } };
+static EM_TBL add_tbl3[2] = { { 13, 0x89 }, { 14, 0x8A } };
+/* Not used: the same four as in the first line of gate_tbl. */
+static EM_TBL back_tbl[4] = { { 25, 0x94 }, { 26, 0x96 }, { 29, 0x99 }, { 30, 0x9A } };
+static EM_TBL gate_tbl[2][4] = {
+    { { 25, 0x94 }, { 26, 0x96 }, { 29, 0x99 }, { 30, 0x9A } },
+    { { 24, 0x92 }, { 23, 0x91 }, { 28, 0x98 }, { 27, 0x97 } },
+};
+
+static void addEmTask();
+static int addEm(EM_TBL* tbl0, u32 num0, EM_TBL* tbl1, u32 num1);
+static void reinforceTask();
+static void leaderTask();
+static void leaderEnd(int no);
+static void checkSlot(int no);
+static void useCard(int no);
+static void useCardEnd();
+static void ambushTask();
+static void ambushEnd(bool side);
+static void checkGate();
+static void openGate();
+static void openGateEnd(int se);
+static void routeTask();
+static void checkCardPlace();
+static void cardTask();
+static void lampTask();
+static void lampEnd();
+static void cardScene();
+static void cardSceneEnd();
+static void doorTask();
+static void autoSave();
+static void strTask();
+static void openBox(int no);
+static void setBoxOpen(int no);
+void r327EmFarDelete(int num, EM_WRAP_NO max);
+
+void R327Init()
+{
+    pWork = (R327_WORK*)mem_calloc(sizeof(R327_WORK), NULL, 0, true, 13, 16);
+    pWork->em_on = 1;
+    if (SCF_CK(SCENARIO_FLAG_41)) {
+        for (int i = 0; i < 256; i++) {
+            EM_LIST* list = &pG->em_list[i];
+
+            if (list->room_no == 0x327 && list->id == 0x1D) {
+                list->flag &= ~1;
+            }
+        }
+        pWork->em_on = 0;
+    }
+    if (pWork->em_on) {
+        for (u32 i = 0; i < 9; i++) {
+            setRoomEm(first_tbl[i].no, first_tbl[i].list_no);
+        }
+        SceExec(20, (void*)addEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    if (RSF_CK(pG->room_no, 0) && RSF_CK(pG->room_no, 1)) {
+        SceAtSetEnable(5, false);
+        SceAtSetEnable(6, false);
+        SmdGetObjPtr(GATE_OBJ)->pos.y = GATE_HEIGHT;
+        SmdGetObjPtr(GATE_OBJ)->matUpdate();
+        EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 5, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
+    } else {
+        if (!RSF_CK(pG->room_no, 0)) {
+            SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)checkSlot, (void*)0, 1);
+        } else {
+            EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 5, NULL, NULL);
+        }
+        if (!RSF_CK(pG->room_no, 1)) {
+            SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)checkSlot, (void*)1, 1);
+        } else {
+            EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
+        }
+        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)checkGate, NULL, 1);
+    }
+    if (RSF_CK(pG->room_no, 12)) {
+        EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 3, NULL, NULL);
+    } else {
+        EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 3, NULL, NULL);
+    }
+    if (!RSF_CK(pG->room_no, 2)) {
+        SceExec(20, (void*)leaderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    SceExec(20, (void*)routeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    if (!RSF_CK(pG->room_no, 11)) {
+        SceAtDataSet_exec(0x18, (SCE_LEVEL)20, 0, (void*)checkCardPlace, NULL, 1);
+        SceExec(20, (void*)cardTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        if (RSF_CK(pG->room_no, 13)) {
+            EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 4, NULL, NULL);
+        } else {
+            EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 4, NULL, NULL);
+        }
+    } else {
+        EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 0, NULL, NULL);
+    }
+    SceSetItemEvent(0x10, 0x83, 3, 0x15, (void*)openBox, (void*)setBoxOpen, (void*)0x68, false);
+    SceSetItemEvent(0x11, 0x82, 4, 0x18, (void*)openBox, (void*)setBoxOpen, (void*)0x4A, false);
+    SceSetItemEvent(0x13, -1, 6, 0x17, (void*)openBox, (void*)setBoxOpen, (void*)0x48, false);
+    SceSetItemEvent(0x12, 0x8C, 5, 0x13, (void*)openBox, (void*)setBoxOpen, (void*)0x4C, false);
+    SceSetItemEvent(0x14, -1, 7, 0x12, (void*)openBox, (void*)setBoxOpen, (void*)0x4E, false);
+    SceSetItemEvent(0x16, 0x87, 9, 0x14, (void*)openBox, (void*)setBoxOpen, (void*)0x79, false);
+    SceSetItemEvent(0x1A, 0x89, 14, 0x16, (void*)openBox, (void*)setBoxOpen, (void*)0x6A, false);
+    SceAtDataSet_exec(0x1B, (SCE_LEVEL)20, 0, (void*)autoSave, NULL, 1);
+    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+}
+
+void R327Main()
+{
+    for (int i = 0; i < EM_NUM; i++) {
+        R327_EM* info = &pWork->info[i];
+        cEmWrap* em = &pWork->em[i];
+
+        if (em->isActive()) {
+            cEmRun* run = &info->run;
+
+            if (run->active) {
+                em->setFindPL();
+                run->Move();
+            }
+        } else if (em->ckResetEnable() == true) {
+            em->destroy();
+        }
+    }
+    if (SceAtHitCheck(12)) {
+        SmdSetTrans(0x7C, 0);
+        SmdSetTrans(8, 0);
+        SmdSetTrans(0x7D, 0);
+    } else {
+        SmdSetTrans(0x7C, 1);
+        SmdSetTrans(8, 1);
+        SmdSetTrans(0x7D, 1);
+    }
+}
+
+/* Three more enemies, one after the other. */
+static void addEmTask()
+{
+    EM_TBL tbl[4] = { { 19, 0x8F }, { 10, 0x93 }, { 2, 0x7B }, { -1, -1 } };
+    int i = 0;
+
+    SceSleep(1);
+    while (tbl[i].no != -1) {
+        if ((u32)SceCountEmAlive(0x10, 0x20) < 8 && Flg_ck(pG->field_0x1d0, 0)) {
+            pWork->em[tbl[i].no].setEm(tbl[i].list_no, -1, false, true, true);
+            i++;
+        }
+        SceSleep(1);
+    }
+    SceExit();
+}
+
+/* Makes the first enemy of each table that was not there yet. */
+static int addEm(EM_TBL* tbl0, u32 num0, EM_TBL* tbl1, u32 num1)
+{
+    int ret = 0;
+
+    if (pWork->em_on == 0) {
+        return 0;
+    }
+    for (u32 i = 0; i < num0; i++) {
+        if (pWork->info[tbl0[i].no].used == 0) {
+            setRoomEm(tbl0[i].no, tbl0[i].list_no);
+            pWork->em[tbl0[i].no].setFindPL();
+            ret = 1;
+            break;
+        }
+    }
+    if ((u32)SceCountEmAlive(0x1D, -1) < 9) {
+        for (u32 i = 0; i < num1; i++) {
+            if (pWork->info[tbl1[i].no].used == 0) {
+                setRoomEm(tbl1[i].no, tbl1[i].list_no);
+                pWork->em[tbl1[i].no].setFindPL();
+                ret = 1;
+                break;
+            }
+        }
+    }
+    return ret;
+}
+
+/* For every enemy that dies others come, from the places that the player does not see. */
+static void reinforceTask()
+{
+    u32 old = 0;
+    u32 num0 = 2;
+    u32 num1 = 3;
+    u32 num2 = 2;
+    int num;
+
+    for (;;) {
+        num = SceCountEmAlive(0x1D, -1);
+        if ((u32)num < old) {
+            if (SceAtHitCheck(12)) {
+                switch ((u8)(Rnd() % 3)) {
+                case 0:
+                    addEm(add_tbl1, num1, add_tbl2, num2);
+                    break;
+                case 1:
+                    addEm(add_tbl2, num2, add_tbl3, 2);
+                    break;
+                case 2:
+                    addEm(add_tbl3, 2, add_tbl1, num1);
+                    break;
+                }
+            } else if (SceAtHitCheck(11)) {
+                switch ((u8)(Rnd() % 3)) {
+                case 0:
+                    addEm(add_tbl0, num0, add_tbl2, num2);
+                    break;
+                case 1:
+                    addEm(add_tbl2, num2, add_tbl3, 2);
+                    break;
+                case 2:
+                    addEm(add_tbl3, num2, add_tbl0, num0);
+                    break;
+                }
+            } else if (SceAtHitCheck(9)) {
+                switch ((u8)(Rnd() % 3)) {
+                case 0:
+                    addEm(add_tbl0, num0, add_tbl1, num1);
+                    break;
+                case 1:
+                    addEm(add_tbl1, num1, add_tbl3, 2);
+                    break;
+                case 2:
+                    addEm(add_tbl3, 2, add_tbl0, num0);
+                    break;
+                }
+            } else if (SceAtHitCheck(10)) {
+                switch ((u8)(Rnd() % 3)) {
+                case 0:
+                    addEm(add_tbl0, num0, add_tbl1, num1);
+                    break;
+                case 1:
+                    addEm(add_tbl1, num1, add_tbl2, num2);
+                    break;
+                case 2:
+                    addEm(add_tbl2, num2, add_tbl0, num0);
+                    break;
+                }
+            } else {
+                switch ((u8)(Rnd() % 4)) {
+                case 0:
+                    addEm(add_tbl0, num0, add_tbl1, num1);
+                    break;
+                case 1:
+                    addEm(add_tbl1, num1, add_tbl2, num2);
+                    break;
+                case 2:
+                    addEm(add_tbl2, num2, add_tbl3, 2);
+                    break;
+                case 3:
+                    addEm(add_tbl3, 2, add_tbl0, num0);
+                    break;
+                }
+            }
+        }
+        old = num;
+        SceSleep(1);
+    }
+}
+
+/* When five are dead another one appears, with a scene. */
+static void leaderTask()
+{
+    u32 count;
+    int no;
+
+    if (pWork->em_on == 0) {
+        SceExit();
+    }
+    for (;;) {
+        count = 0;
+        for (int i = 0; i < EM_NUM; i++) {
+            R327_EM* info = &pWork->info[i];
+            cEmWrap* em = &pWork->em[i];
+
+            if (info->used && !em->isActive()) {
+                count++;
+            }
+        }
+        if (count >= 5) {
+            break;
+        }
+        SceSleep(1);
+    }
+    RSF_ON(pG->room_no, 2);
+    SceEventStart(true);
+    if (SceAtHitCheck(11)) {
+        no = 32;
+        pWork->em[32].setEm(0x9D, 7, false, true, true);
+        pWork->info[32].list_no = 0x9D;
+        CamCtrl.CutCall(7);
+    } else {
+        no = 3;
+        pWork->em[3].setEm(0x7C, 7, false, true, true);
+        pWork->info[3].list_no = 0x7C;
+        CamCtrl.CutCall(5);
+    }
+    r327EmFarDelete(8, (EM_WRAP_NO)EM_NUM);
+    pWork->em[no].setNoSuspend(true);
+    pWork->em[no].setFindPL();
+    RMF_OFF(0);
+    SceSetEventCancel(true, (void*)leaderEnd, (void*)no, 0, true);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    leaderEnd(no);
+}
+
+static void leaderEnd(int no)
+{
+    CamCtrl.Comeback(0);
+    pWork->em[no].setNoSuspend(false);
+    SceEventEnd(0);
+    SceExit();
+}
+
+/* The two slots for the card, beside the gate. */
+static void checkSlot(int no)
+{
+    if (RSF_CK(pG->room_no, 12)) {
+        SceUpCut(4, -1, -1, (UP_CUT_ATTR)0);
+    } else if (!RSF_CK(pG->room_no, 13)) {
+        SceExec(20, (void*)cardScene, NULL, 0, (SCE_PRIORITY)2, NULL);
+    } else {
+        SceEventStart(true);
+        SceMesSet(1, 0, 1, 100, mesBottom());
+        if (SceMesGetSelection() == 1) {
+            RoomSeCall(0, NULL, 0, 0, NULL);
+            SceSleep(5);
+            SceExec(20, (void*)useCard, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+        }
+        SceEventEnd(0);
+    }
+    SceExit();
+}
+
+static void useCard(int no)
+{
+    int est;
+
+    if (no == 0) {
+        RSF_ON(pG->room_no, 0);
+        SceAtSetEnable(4, false);
+        est = 0;
+    } else {
+        RSF_ON(pG->room_no, 1);
+        SceAtSetEnable(3, false);
+        est = 1;
+    }
+    SceEventStart(true);
+    CamCtrl.CutCall(4);
+    RMF_OFF(0);
+    SceSleep(10);
+    RoomSeCall(0x1F, NULL, 0, 0, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, est, 1, 0, NULL, NULL);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    useCardEnd();
+}
+
+static void useCardEnd()
+{
+    /* GUESS: what stood here is gone from the game; known is only that pG was used before Comeback() */
+    if (RMF_CK(0)) {
+    }
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    if (RSF_CK(pG->room_no, 0) && RSF_CK(pG->room_no, 1)) {
+        SceExec(20, (void*)openGate, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    SceExit();
+}
+
+/* Four enemies come from one side, and as many from the other as there is room for. */
+static void ambushTask()
+{
+    int side = 0;
+    int few = 0;
+    EM_TBL* tbl;
+
+    if (pWork->em_on == 0) {
+        SceExit();
+    }
+    EmFarDelete(5, (EM_WRAP_NO)EM_NUM, 0, pWork->em);
+    pWork->em_count = SceCountEmAlive(0x1D, -1);
+    if (pWork->em_count <= 1) {
+        few = 1;
+    }
+    SceEventStart(true);
+    if (few == 0) {
+        side = 0;
+    }
+    for (int i = 0; i < 4; i++) {
+        tbl = &gate_tbl[side][i];
+        setRoomEm(tbl->no, tbl->list_no);
+        pWork->em[tbl->no].setNoSuspend(true);
+    }
+    CamCtrl.CutCall(side == 0 ? 16 : 8);
+    if (pWork->em_count) {
+        pWork->em_count--;
+    }
+    RMF_OFF(0);
+    SceSetEventCancel(true, (void*)ambushEnd, (void*)side, 0, true);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    RMF_ON(1);
+    side = 1;
+    for (int i = pWork->em_count; i < 4; i++) {
+        tbl = &gate_tbl[side][i];
+        setRoomEm(tbl->no, tbl->list_no);
+        pWork->em[tbl->no].setNoSuspend(true);
+    }
+    CamCtrl.CutCall(side == 0 ? 16 : 8);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    ambushEnd(side);
+}
+
+static void ambushEnd(bool side)
+{
+    int i;
+
+    for (i = 0; i < 4; i++) {
+        EM_TBL* tbl = &gate_tbl[0][i];
+
+        if (pWork->info[tbl->no].used == 0) {
+            setRoomEm(tbl->no, tbl->list_no);
+        }
+        pWork->em[tbl->no].setNoSuspend(false);
+        pWork->em[tbl->no].setFindPL();
+    }
+    for (i = pWork->em_count; i < 4; i++) {
+        EM_TBL* tbl = &gate_tbl[1][i];
+
+        if (pWork->info[tbl->no].used == 0) {
+            setRoomEm(tbl->no, tbl->list_no);
+        }
+        pWork->em[tbl->no].setNoSuspend(false);
+        pWork->em[tbl->no].setFindPL();
+    }
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceExec(20, (void*)reinforceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExit();
+}
+
+static void checkGate()
+{
+    if (RSF_CK(pG->room_no, 13)) {
+        SceUpCut(0, -1, 2, (UP_CUT_ATTR)0);
+    } else {
+        SceExec(20, (void*)cardScene, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    SceExit();
+}
+
+static void openGate()
+{
+    cObj* gate = SmdGetObjPtr(GATE_OBJ);
+    int se;
+
+    SceEventStart(true);
+    CamCtrl.CutCall(3);
+    se = RoomSeCall(1, &gate->pos, 0, 0, NULL);
+    RMF_OFF(0);
+    SceSetEventCancel(true, (void*)openGateEnd, (void*)se, 0, true);
+    gate->be_flag |= 0x20;
+    while (gate->pos.y < GATE_HEIGHT) {
+        gate->pos.y += 40.0f;
+        SceSleep(1);
+    }
+    gate->pos.y = GATE_HEIGHT;
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    openGateEnd(se);
+}
+
+static void openGateEnd(int se)
+{
+    if (RMF_CK(0)) {
+        SmdGetObjPtr(GATE_OBJ)->pos.y = GATE_HEIGHT;
+        SndStop(se, 0);
+    }
+    CamCtrl.Comeback(0);
+    SceAtSetEnable(5, false);
+    SceAtSetEnable(6, false);
+    Flg_on(pG->door_flag, 0x6B);
+    SceEventEnd(0);
+    SceExit();
+}
+
+/* While the player stands on the upper floor the enemies below run up to him, on one of three ways. */
+static void routeTask()
+{
+    Vec route0[3] = {
+        { -19170.0f, 6079.0f, 43324.0f }, { -23135.0f, 6078.0f, 43810.0f }, { -27515.0f, 6078.0f, 41375.0f },
+    };
+    Vec route1[3] = {
+        { -22857.0f, 6078.0f, 30100.0f }, { -24502.0f, 6078.0f, 24525.0f }, { -27820.0f, 6078.0f, 26791.0f },
+    };
+    Vec route2[1] = { { -23076.0f, 6078.0f, 34282.0f } };
+
+    for (;;) {
+        if (SceAtCheckHitModel(13, pPL) == true) {
+            for (int i = 0; i < EM_NUM; i++) {
+                R327_EM* info = &pWork->info[i];
+                cEmWrap* em = &pWork->em[i];
+
+                if (!em->isActive() || info->run.active) {
+                    continue;
+                }
+                if (((cEm10*)em->getPtr())->wk.flag & 1) {
+                    continue;
+                }
+                if (!SceAtCheckHitModel(13, em->getPtr()) && !SceAtCheckHitModel(14, em->getPtr()) &&
+                    !SceAtCheckHitModel(15, em->getPtr())) {
+                    switch ((u8)(Rnd() % 3)) {
+                    case 0:
+                        info->run.SetRoute(info->list_no, route0, 3);
+                        break;
+                    case 1:
+                        info->run.SetRoute(info->list_no, route1, 3);
+                        break;
+                    case 2:
+                        info->run.SetRoute(info->list_no, route2, 1);
+                        break;
+                    }
+                }
+            }
+        }
+        SceSleep(1);
+    }
+}
+
+static void checkCardPlace()
+{
+    if (RSF_CK(pG->room_no, 12)) {
+        SceUpCut(6, 9, -1, (UP_CUT_ATTR)4);
+    } else {
+        SceUpCut(5, 9, -1, (UP_CUT_ATTR)4);
+    }
+    if (ItemMgr.num(CARD_ITEM)) {
+        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+    } else {
+        CamCtrl.Comeback(0);
+    }
+    SceExit();
+}
+
+/* Waits until the player uses the card. */
+static void cardTask()
+{
+    while (!ItemMgr.check(CARD_ITEM)) {
+        SceSleep(1);
+    }
+    RSF_ON(pG->room_no, 11);
+    EffectEspDelete(1, 4, NULL, NULL);
+    EffectEspgenDelete(1, 4, NULL);
+    EffectEfmDelete(1, 4, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 4, NULL, NULL);
+    SceUpCut(3, 9, 0x1D, (UP_CUT_ATTR)0);
+    SceAtSetEnable(0x18, false);
+    SceExec(20, (void*)lampTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExit();
+}
+
+/* The lamps of the two slots change. */
+static void lampTask()
+{
+    RSF_OFF(pG->room_no, 12);
+    SceEventStart(true);
+    RMF_OFF(0);
+    SceSetEventCancel(true, (void*)lampEnd, NULL, 0, true);
+    CamCtrl.CutCall(13);
+    SceSleep(10);
+    RoomSeCall(0x1E, NULL, 0, 0, NULL);
+    EffectEspDelete(1, 3, NULL, NULL);
+    EffectEspgenDelete(1, 3, NULL);
+    EffectEfmDelete(1, 3, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 3, NULL, NULL);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    CamCtrl.CutCall(14);
+    SceSleep(10);
+    RoomSeCall(0x1E, NULL, 0, 0, NULL);
+    EffectEspDelete(1, 2, NULL, NULL);
+    EffectEspgenDelete(1, 2, NULL);
+    EffectEfmDelete(1, 2, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    lampEnd();
+}
+
+static void lampEnd()
+{
+    if (RMF_CK(0)) {
+        EffectEspDelete(1, 2, NULL, NULL);
+        EffectEspgenDelete(1, 2, NULL);
+        EffectEfmDelete(1, 2, NULL);
+        EffectEspDelete(1, 3, NULL, NULL);
+        EffectEspgenDelete(1, 3, NULL);
+        EffectEfmDelete(1, 3, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 3, NULL, NULL);
+    }
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceExit();
+}
+
+/* An enemy above pushes his card into the reader and locks the two slots. */
+static void cardScene()
+{
+    Vec goal = { -23793.0f, 12126.0f, 28944.0f };
+    Vec pos0 = { -26300.0f, 13480.0f, 21560.0f };
+    Vec pos1 = { -26200.0f, 13580.0f, 21560.0f };
+    Vec ang = { 0.0f, PI / 2.0f, -0.8f };
+    Vec d;
+    cSceObj move;
+    u32 bin;
+    u32 tpl;
+
+    if (ItemGetBinTplAddr(CARD_ITEM, &bin, &tpl) == true) {
+        pWork->card = SetObjSmd(bin, tpl, pos0, ang, 0x10, true);
+        pWork->card->setNoSuspend(1);
+    }
+    RSF_ON(pG->room_no, 12);
+    RSF_ON(pG->room_no, 13);
+    SceEventStart(true);
+    RMF_OFF(0);
+    SceSetEventCancel(true, (void*)cardSceneEnd, NULL, 0, true);
+    pWork->event_em.setEm(0x9E, -1, false, false, false);
+    pWork->event_em.setNoSuspend(true);
+    CamCtrl.CutCall(17);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    CamCtrl.CutCall(9);
+    SceSleep(10);
+    EffectEspDelete(1, 4, NULL, NULL);
+    EffectEspgenDelete(1, 4, NULL);
+    EffectEfmDelete(1, 4, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 4, NULL, NULL);
+    PSVECSubtract(&pos1, &pos0, &d);
+    move.initMove1_all(pWork->card, 10, d, ang, 0.0f, 0.0f, 1);
+    RoomSeCall(0x20, &pWork->card->pos, 0, 0, NULL);
+    while (move.move() == 1) {
+        SceSleep(1);
+    }
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    pWork->card->be_flag &= ~2;
+    pWork->event_em.setGoto(&goal, 1);
+    CamCtrl.CutCall(15);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    CamCtrl.CutCall(13);
+    SceSleep(15);
+    RoomSeCall(0x1E, NULL, 0, 0, NULL);
+    EffectEspDelete(1, 3, NULL, NULL);
+    EffectEspgenDelete(1, 3, NULL);
+    EffectEfmDelete(1, 3, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 3, NULL, NULL);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    CamCtrl.CutCall(14);
+    SceSleep(15);
+    RoomSeCall(0x1E, NULL, 0, 0, NULL);
+    EffectEspDelete(1, 2, NULL, NULL);
+    EffectEspgenDelete(1, 2, NULL);
+    EffectEfmDelete(1, 2, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 2, NULL, NULL);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    CamCtrl.CutCall(3);
+    SceSleep(15);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    cardSceneEnd();
+}
+
+static void cardSceneEnd()
+{
+    if (RMF_CK(0)) {
+        EffectEspDelete(1, 2, NULL, NULL);
+        EffectEspgenDelete(1, 2, NULL);
+        EffectEfmDelete(1, 2, NULL);
+        EffectEspDelete(1, 3, NULL, NULL);
+        EffectEspgenDelete(1, 3, NULL);
+        EffectEfmDelete(1, 3, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 3, NULL, NULL);
+        EffectEspDelete(1, 4, NULL, NULL);
+        EffectEspgenDelete(1, 4, NULL);
+        EffectEfmDelete(1, 4, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 4, NULL, NULL);
+    }
+    pWork->event_em.destroy();
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    ObjMgr.destroy(pWork->card);
+    pWork->card = NULL;
+    SceExec(20, (void*)ambushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExit();
+}
+
+/* Two enemies wait behind the door. */
+static void doorTask()
+{
+    if (!RSF_CK(pG->room_no, 16)) {
+        cEmDoor* door[1];
+
+        getRoomEtcDoor(1, door, 1);
+        if (door[0]) {
+            while (!(door[0]->field_0x4ac & 0x10000000)) {
+                SceSleep(1);
+            }
+            RSF_ON(pG->room_no, 16);
+            if ((u32)SceCountEmAlive(0x1D, -1) < 8) {
+                setEm(0x83, 7, false, true, true);
+                setEm(0x84, 7, false, true, true);
+            }
+        }
+    }
+    SceExit();
+}
+
+static void autoSave()
+{
+    if (!RSF_CK(pG->room_no, 15)) {
+        RSF_ON(pG->room_no, 15);
+        GameSave.save(pSaveData, -1);
+    }
+    SceExit();
+}
+
+/* The music plays from the first sight of the player until the last enemy is dead. */
+static void strTask()
+{
+    for (;;) {
+        while (!SceCkFindPL(NULL)) {
+            SceSleep(1);
+        }
+        SndRoomStrStart(1, 0, true);
+        while (SceCountEmAlive(0x1D, -1)) {
+            SceSleep(1);
+        }
+        SndRoomStrStop(3);
+    }
+}
+
+static void openBox(int no)
+{
+    switch (no) {
+    case 0x68:
+        OpenBoxMain((OpenBoxType)8, false, 0x18, no, -1, -1);
+        break;
+    case 0x48:
+    case 0x4A:
+    case 0x4C:
+    case 0x4E:
+    case 0x78:
+    case 0x79:
+    case 0x7A:
+        OpenBoxMain((OpenBoxType)1, false, 0x1C, no, -1, -1);
+        break;
+    case 0x6A:
+        OpenBoxMain((OpenBoxType)0, false, 0x1C, no, 0x6B, -1);
+        break;
+    }
+}
+
+static void setBoxOpen(int no)
+{
+    switch (no) {
+    case 0x68:
+        OpenBoxMain((OpenBoxType)8, true, -1, no, -1, -1);
+        break;
+    case 0x48:
+    case 0x4A:
+    case 0x4C:
+    case 0x4E:
+    case 0x78:
+    case 0x79:
+    case 0x7A:
+        OpenBoxMain((OpenBoxType)1, true, -1, no, -1, -1);
+        break;
+    case 0x6A:
+        OpenBoxMain((OpenBoxType)0, false, -1, no, 0x6B, -1);
+        break;
+    }
+    SceExit();
+}
+
+int cEmRun::SetRoute(int no, Vec* pos, int num)
+{
+    if (!SetControl(no, pos, num, false)) {
+        return 0;
+    }
+    active = 1;
+    return 1;
+}
+
+int cEmRun::Move()
+{
+    cEmWrap* wrap = &em;
+
+    if (!on || !wrap->isActive()) {
+        active = 0;
+        return 0;
+    }
+    if (wrap->ckGoto() != 13) {
+        if (now >= num) {
+            active = 0;
+            return 0;
+        }
+        wrap->setGoto(&target[now].pos, 13);
+        old = now;
+        now++;
+    }
+    return 1;
+}
+
+/* Takes away the enemies that are farthest from the player, until num are left. */
+void r327EmFarDelete(int num, EM_WRAP_NO max)
+{
+    int alive = SceCountEmAlive(0x10, 0x20);
+
+    if (alive > num) {
+        int count = alive - num;
+
+        for (int i = 0; i < count; i++) {
+            u32 far_no = 0xFFFFFFFF;
+            float far_dis = 0.0f;
+
+            for (int j = 0; j < max; j++) {
+                if (j == 25) {
+                    continue;
+                }
+                if (j == 26) {
+                    continue;
+                }
+                if (j == 29) {
+                    continue;
+                }
+                if (j == 30) {
+                    continue;
+                }
+                if (pWork->em[j].isActive() == true && pWork->em[j].getType() != 0x16 && pWork->em[j].getType() != 2 &&
+                    pWork->em[j].getType() != 5 && pWork->em[j].getType() != 6 && pWork->em[j].getType() != 10 &&
+                    pWork->em[j].getType() != 13 && pWork->em[j].getType() != 11 && pWork->em[j].getType() != 12) {
+                    float dis = SQ_DIST(&pWork->em[j].getPtr()->pos, &pPL->pos);
+
+                    if (dis > 3000.0f && dis > far_dis) {
+                        far_dis = dis;
+                        far_no = j;
+                    }
+                }
+            }
+            if (far_no != 0xFFFFFFFF) {
+                pWork->em[far_no].destroy();
+            }
+        }
+    }
+}
