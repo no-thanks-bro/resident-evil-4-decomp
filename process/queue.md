@@ -131,7 +131,7 @@ relatives; the next agent goes on where the last one stopped.
 | G22 | done | rooms of the castle, second half, all but the three of G28 |
 | G28 | lane 12 | the big rooms of the castle, second half: `r221`, `r226`, `r22c`, in this order |
 | G18 | lane 10, 3rd session (`keyTask` of `r306` parked, about 70%, for the tail) | rooms of the island, first half, what is left: `r30f` with `r334` (95% alike, 24 KB each), `r311` `r310` `r317` `r30b` `r318` `r300`, in this order |
-| G23 | lane 14, 3rd session (all others complete; there is no `r319`) | the three big rooms of the island: `r31b` 30, `r31c` 31, `r320` 36 KB; first drafts in `scratch/` of the lane |
+| G23 | done | rooms of the island, second half |
 | G19 | done | rooms `r400` to `r40f` |
 | G25 | done | files no part had named: the `emNN_set` files, `st2` to `st5`, `r410` `r411`, four players, seven small units of the main file |
 | G24 | lane 5, 3rd session (24 rooms and `st5` complete) | the rest of stage 5: `r505` `r50e` `r507` `r504` `r506` `r50f`, in this order; the big ones are G26 |
