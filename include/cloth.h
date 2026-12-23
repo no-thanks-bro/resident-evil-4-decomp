@@ -29,13 +29,13 @@ public:
     TEXHeader** tex;                 /* 0x74 */
     _GXTlutObj* tlut_obj;            /* 0x78 */
     _GXTexObj* tex_obj;              /* 0x7C */
-    u8 field_0x80;                   /* 0x80 ? */
-    u8 field_0x81;                   /* 0x81 ? */
-    u8 field_0x82;                   /* 0x82 ? */
-    u8 field_0x83;                   /* 0x83 ? */
+    u8 r;                            /* 0x80 */
+    u8 g;                            /* 0x81 */
+    u8 b;                            /* 0x82 */
+    u8 a;                            /* 0x83 */
     Vec* work;                       /* 0x84: the memory of the points */
-    s32 field_0x88;                  /* 0x88 */
-    s32 field_0x8c;                  /* 0x8C ? */
+    s32 fix_type;                    /* 0x88: what does not move: 0 = the top row, else the top four */
+    s32 add_blend;                   /* 0x8C: 1 = its colour is added to the picture */
     OTW otw;                         /* 0x90 */
     /* size 0xB0 */
 

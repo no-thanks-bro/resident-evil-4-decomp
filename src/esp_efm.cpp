@@ -603,9 +603,9 @@ static cObj* Efm09Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     w->momentum.y += tbl->speed_rand.y * fRandSeed1_1(seed);
     w->momentum.z += tbl->speed_rand.z * fRandSeed1_1(seed);
     PSMTXIdentity(w->mat);
-    w->field_0xa0.x = 0.0f;
-    w->field_0xa0.y = 0.0f;
-    w->field_0xa0.z = 0.0f;
+    w->world_ang_speed.x = 0.0f;
+    w->world_ang_speed.y = 0.0f;
+    w->world_ang_speed.z = 0.0f;
     w->ang_speed.x = tbl->ang_speed.x;
     w->ang_speed.y = tbl->ang_speed.y;
     w->ang_speed.z = tbl->ang_speed.z;
@@ -698,10 +698,10 @@ static void EfmSetTexRender(cObj* obj, u32 no)
     TEXBLEND_TBL* tbl = &efm_blend_tbl;
     TexRenderMng* tex = GetTexRenderMgrAddr(no);
     if (tex->used) {
-        tbl->field_0x00 = 1;
-        tbl->field_0x04 = 0xF7;
+        tbl->num = 1;
+        tbl->tex[0].no = 0xF7;
         tbl->field_0x01 = 0;
-        tbl->field_0x05 = tex->field_0x58;
+        tbl->tex[0].render_no = tex->no;
         obj->model_info->setTexBlendTbl(tbl);
         obj->model_info->setBlendRatio(0xFF);
         obj->field_0x15c_b[2] = 1;

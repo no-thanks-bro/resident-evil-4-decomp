@@ -26773,27 +26773,27 @@ static bool Em10AtkHitCk(cEm10* em, Vec* pos0, Vec* pos1, u32 type, u32 flag)
     atk = Em10_atk[type];
     switch (type) {
     default:
-        atk.field_0x08 = (u16)(atk.field_0x08 * rate);
+        atk.damage = (u16)(atk.damage * rate);
         break;
     case 13:
         switch (wk->work4) {
         case 0:
-            atk.field_0x08 = 640;
+            atk.damage = 640;
             break;
         case 1:
-            atk.field_0x08 = 320;
+            atk.damage = 320;
             break;
         default:
-            atk.field_0x08 = 160;
+            atk.damage = 160;
             break;
         }
     }
     if ((em->em_flag & 4) && !SYS_CK(SYSTEM_FLAG_1A)) {
-        atk.field_0x08 = atk.field_0x08 / 2 + 1;
+        atk.damage = atk.damage / 2 + 1;
     }
     if (STA_CK(STATUS_FLAG_32) && pG->rank >= 4) {
-        atk.field_0x08 = 9999;
-        atk.field_0x0a = 4;
+        atk.damage = 9999;
+        atk.flag = 4;
     }
     hit = EmAtkHitCk(&atk, pos0, pos1, 0);
     if (hit) {
@@ -27217,7 +27217,7 @@ static void Em10BellHitCk(cEm10* em, Vec* pos, u32 type)
         bell.z = 0.0f;
         PSMTXMultVec(parts->mat, &bell, &bell);
         dis = SQ_DIST(&bell, pos);
-        if (dis < (atk.field_0x00 + 300.0f) * (atk.field_0x00 + 300.0f)) {
+        if (dis < (atk.radius + 300.0f) * (atk.radius + 300.0f)) {
             obj->setBreak();
             SndCall(6, 0xF, &em->pos, 0, 0, em);
         }

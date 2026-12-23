@@ -1023,7 +1023,7 @@ static void titleMain(TITLE_WORK* work)
     }
     case 4:
         if (!SYS_CK(SYSTEM_FLAG_17) && !SYS_CK(SYSTEM_FLAG_11) && !SYS_CK(SYSTEM_FLAG_08)) {
-            Snd.field_0x90 = 1;
+            Snd.room_ready = 1;
             if (isJapanese() == true) {
                 work->se_id = titleVoice(0);
             } else {
@@ -1223,7 +1223,7 @@ static void titleMain(TITLE_WORK* work)
                     work->r_no_0 = TITLE_EXTRA;
                     work->r_no_1 = 0;
                 } else {
-                    Snd.field_0x90 = 1;
+                    Snd.room_ready = 1;
                     if (isJapanese() == true) {
                 work->se_id = titleVoice(0);
             } else {

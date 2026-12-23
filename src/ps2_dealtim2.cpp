@@ -422,8 +422,8 @@ void PS2SET::dma_request()
 
 void PS2SET::clip_matrix(float znear, float zfar)
 {
-    float w = znear * width / field_0x110;
-    float h = znear * height / field_0x110;
+    float w = znear * width / scr_dist;
+    float h = znear * height / scr_dist;
     PSMTXIdentity(clip);
     clip[0][0] = (znear + znear) / (w + w);
     clip[1][1] = (znear + znear) / (h + h);
@@ -433,8 +433,8 @@ void PS2SET::clip_matrix(float znear, float zfar)
     clip[3][3] = 0.0f;
     PSMTXConcat(clip, pG->camera.view, view_clip);
     PSMTXIdentity(screen);
-    screen[0][0] = -(field_0x110 * 0.863f * w / znear);
-    screen[1][1] = field_0x110 * (4.0f / 3.0f) * h / znear;
+    screen[0][0] = -(scr_dist * 0.863f * w / znear);
+    screen[1][1] = scr_dist * (4.0f / 3.0f) * h / znear;
     screen[2][2] = -(g_zmax - g_zmin) * 0.5f;
     screen[3][0] = -2048.0f;
     screen[3][1] = -2048.0f;
@@ -463,8 +463,8 @@ void PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent)
 {
     u32 mip;
 
-    if (tex->field_0x0a) {
-        mip = tex->mip[0]->field_0x08 + tex->mip[1]->field_0x08;
+    if (tex->mip_num) {
+        mip = tex->mip[0]->vram_size + tex->mip[1]->vram_size;
         tex1 = SCE_GS_SET_TEX1(0, lod_num, 1, lod_type, 0, lod_pow, (s16)lod_bias);
     } else {
         mip = 0;
@@ -478,38 +478,38 @@ void PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent)
             return;
         }
     }
-    u32 size = tex->field_0x08 + 0x20;
+    u32 size = tex->vram_size + 0x20;
     if (tex_current + size + mip >= tex_tail[tex_flip]) {
         tex_flip ^= 1;
         m_num = 0;
         tex_current = tex_nose[tex_flip];
     }
-    if (tex->field_0x24) {
+    if (tex->clut) {
         tex->tex0_bits.CBP = tex_current;
         tex_current += 0x20;
         otw->InsCLT(tex);
     }
     tex->tex0_bits.TBP0 = tex_current;
-    tex_current += tex->field_0x08;
-    if (tex->field_0x0a) {
+    tex_current += tex->vram_size;
+    if (tex->mip_num) {
         tex->mip[0]->tex0_bits.TBP0 = tex_current;
-        tex_current += tex->mip[0]->field_0x08;
-        if (tex->mip[0]->field_0x06 & 2) {
+        tex_current += tex->mip[0]->vram_size;
+        if (tex->mip[0]->flag & 2) {
             otw->InsP32(tex->mip[0], 0);
         } else {
             otw->InsTEX(tex->mip[0], 0);
         }
         tex->miptbp1_bits.TBP1 = tex->mip[0]->tex0_bits.TBP0;
         tex->mip[1]->tex0_bits.TBP0 = tex_current;
-        tex_current += tex->mip[1]->field_0x08;
-        if (tex->mip[1]->field_0x06 & 2) {
+        tex_current += tex->mip[1]->vram_size;
+        if (tex->mip[1]->flag & 2) {
             otw->InsP32(tex->mip[1], 0);
         } else {
             otw->InsTEX(tex->mip[1], 0);
         }
         tex->miptbp1_bits.TBP2 = tex->mip[1]->tex0_bits.TBP0;
     }
-    if (tex->field_0x06 & 2) {
+    if (tex->flag & 2) {
         otw->InsP32(tex, 1);
     } else {
         otw->InsTEX(tex, 1);
@@ -521,11 +521,11 @@ void PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent)
     sent = true;
 }
 
-/* The same into a packet of its own (open: the packet is open already); returns what field_0x06 of the texture says. */
+/* The same into a packet of its own (open: the packet is open already); returns what flag of the texture says. */
 int PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u8 open)
 {
     TEXHeader* p = tex;
-    int flag = p->field_0x06;
+    int flag = p->flag;
 
     if (!open) {
         otw->Open();
@@ -538,41 +538,41 @@ int PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u8 open)
         }
     }
     u32 mip = 0;
-    if (p->field_0x0a) {
-        mip = p->mip[0]->field_0x08 + p->mip[1]->field_0x08;
+    if (p->mip_num) {
+        mip = p->mip[0]->vram_size + p->mip[1]->vram_size;
     }
-    u32 size = p->field_0x08 + 0x20;
+    u32 size = p->vram_size + 0x20;
     if (tex_current + size + mip >= tex_tail[tex_flip]) {
         tex_flip ^= 1;
         m_num = 0;
         tex_current = tex_nose[tex_flip];
     }
-    if (p->field_0x24) {
+    if (p->clut) {
         p->tex0_bits.CBP = tex_current;
         tex_current += 0x20;
         otw->InsCLT(p);
     }
     p->tex0_bits.TBP0 = tex_current;
-    tex_current += p->field_0x08;
-    if (p->field_0x0a) {
+    tex_current += p->vram_size;
+    if (p->mip_num) {
         p->mip[0]->tex0_bits.TBP0 = tex_current;
-        tex_current += p->mip[0]->field_0x08;
-        if (tex->mip[0]->field_0x06 & 2) {
+        tex_current += p->mip[0]->vram_size;
+        if (tex->mip[0]->flag & 2) {
             otw->InsP32(tex->mip[0], 0);
         } else {
             otw->InsTEX(tex->mip[0], 0);
         }
         p->miptbp1_bits.TBP1 = p->mip[0]->tex0_bits.TBP0;
         p->mip[1]->tex0_bits.TBP0 = tex_current;
-        tex_current += p->mip[1]->field_0x08;
-        if (tex->mip[1]->field_0x06 & 2) {
+        tex_current += p->mip[1]->vram_size;
+        if (tex->mip[1]->flag & 2) {
             otw->InsP32(tex->mip[1], 0);
         } else {
             otw->InsTEX(tex->mip[1], 0);
         }
         p->miptbp1_bits.TBP2 = p->mip[1]->tex0_bits.TBP0;
     }
-    if (tex->field_0x06 & 2) {
+    if (tex->flag & 2) {
         otw->InsP32(tex, 1);
     } else {
         otw->InsTEX(tex, 1);
@@ -591,7 +591,7 @@ int PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u8 open)
 int PS2TEX::DivBuild(TEXHeader*& tex, OTW* otw, u8 open, u32 adr)
 {
     TEXHeader* p = tex;
-    int flag = p->field_0x06;
+    int flag = p->flag;
 
     if (!open) {
         otw->Open();
@@ -607,37 +607,37 @@ int PS2TEX::DivBuild(TEXHeader*& tex, OTW* otw, u8 open, u32 adr)
         VRAMDirect(adr);
     }
     u32 cur = tex_current;
-    u32 size = p->field_0x08 + 0x20;
+    u32 size = p->vram_size + 0x20;
     if (cur + size >= 0x3FFF) {
         m_num = 0;
         tex_current = tex_nose_addr;
     }
-    if (p->field_0x24) {
+    if (p->clut) {
         p->tex0_bits.CBP = tex_current;
         tex_current += 0x20;
         otw->InsCLT(p);
     }
     p->tex0_bits.TBP0 = tex_current;
-    tex_current += p->field_0x08;
+    tex_current += p->vram_size;
 
     int line = 0;
     switch (p->tex0_bits.PSM) {
     case 0:
-        line = p->field_0x00 * 4;
+        line = p->width * 4;
         break;
     case 0x13:
-        line = p->field_0x00;
+        line = p->width;
         break;
     case 0x14:
-        line = p->field_0x00 >> 1;
+        line = p->width >> 1;
         break;
     }
     int num = 0x7FFC0 / line;
-    for (int y = 0; y < p->field_0x02; y += num) {
-        if (y + num > p->field_0x02) {
-            num = p->field_0x02 - y;
+    for (int y = 0; y < p->height; y += num) {
+        if (y + num > p->height) {
+            num = p->height - y;
         }
-        otw->InsIMG(p->field_0x20 + line * y, p->tex0_bits.TBP0, p->tex0_bits.TBW, p->tex0_bits.PSM, 0, y, p->field_0x00, num);
+        otw->InsIMG(p->image + line * y, p->tex0_bits.TBP0, p->tex0_bits.TBW, p->tex0_bits.PSM, 0, y, p->width, num);
     }
     if (!open) {
         otw->Close();
@@ -652,26 +652,26 @@ int PS2TEX::DivBuild(TEXHeader*& tex, OTW* otw, u8 open, u32 adr)
 /* Turns the offsets of a texture file into addresses, once. */
 void PS2TEX::Assign(TEXPalette* tpl)
 {
-    if (tpl != NULL && !(tpl->field_0x0c & 0x08000000)) {
+    if (tpl != NULL && !(tpl->flag & 0x08000000)) {
         tpl->header = (TEXHeader*)((u32)tpl + (u32)tpl->header);
         TEXHeader* p = tpl->header;
         for (u32 i = 0; i < tpl->num; i++, p++) {
-            p->field_0x20 = (u32)tpl + p->field_0x20;
-            if (p->field_0x24) {
-                p->field_0x24 = (void*)((u32)tpl + (u32)p->field_0x24);
+            p->image = (u32)tpl + p->image;
+            if (p->clut) {
+                p->clut = (void*)((u32)tpl + (u32)p->clut);
             }
-            if (p->field_0x0a >= 3) {
-                p->field_0x0a = 0;
+            if (p->mip_num >= 3) {
+                p->mip_num = 0;
             }
             for (u32 j = 0; j < 2; j++) {
                 if (p->mip[j] != NULL) {
                     p->mip[j] = (TEXHeader*)((u32)tpl + (u32)p->mip[j]);
-                    p->mip[j]->field_0x20 = (u32)tpl + p->mip[j]->field_0x20;
-                    p->mip[j]->field_0x24 = (void*)((u32)tpl + (u32)p->mip[j]->field_0x24);
+                    p->mip[j]->image = (u32)tpl + p->mip[j]->image;
+                    p->mip[j]->clut = (void*)((u32)tpl + (u32)p->mip[j]->clut);
                 }
             }
         }
-        tpl->field_0x0c |= 0x08000000;
+        tpl->flag |= 0x08000000;
     }
 }
 
@@ -707,8 +707,8 @@ void PS2TEX::BuildTexThermo(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent, in
 {
     u32 mip;
 
-    if (tex->field_0x0a) {
-        mip = tex->mip[0]->field_0x08 + tex->mip[1]->field_0x08;
+    if (tex->mip_num) {
+        mip = tex->mip[0]->vram_size + tex->mip[1]->vram_size;
         tex1 = SCE_GS_SET_TEX1(0, lod_num, 1, lod_type, 0, lod_pow, (s16)lod_bias);
     } else {
         mip = 0;
@@ -722,13 +722,13 @@ void PS2TEX::BuildTexThermo(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent, in
             return;
         }
     }
-    u32 size = tex->field_0x08 + 0x20;
+    u32 size = tex->vram_size + 0x20;
     if (tex_current + size + mip >= tex_tail[tex_flip]) {
         tex_flip ^= 1;
         m_num = 0;
         tex_current = tex_nose[tex_flip];
     }
-    if (tex->field_0x24) {
+    if (tex->clut) {
         tex->tex0_bits.CBP = tex_current;
         tex_current += 0x20;
         if (color == 0) {
@@ -738,26 +738,26 @@ void PS2TEX::BuildTexThermo(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent, in
         }
     }
     tex->tex0_bits.TBP0 = tex_current;
-    tex_current += tex->field_0x08;
-    if (tex->field_0x0a) {
+    tex_current += tex->vram_size;
+    if (tex->mip_num) {
         tex->mip[0]->tex0_bits.TBP0 = tex_current;
-        tex_current += tex->mip[0]->field_0x08;
-        if (tex->mip[0]->field_0x06 & 2) {
+        tex_current += tex->mip[0]->vram_size;
+        if (tex->mip[0]->flag & 2) {
             otw->InsP32(tex->mip[0], 0);
         } else {
             otw->InsTEX(tex->mip[0], 0);
         }
         tex->miptbp1_bits.TBP1 = tex->mip[0]->tex0_bits.TBP0;
         tex->mip[1]->tex0_bits.TBP0 = tex_current;
-        tex_current += tex->mip[1]->field_0x08;
-        if (tex->mip[1]->field_0x06 & 2) {
+        tex_current += tex->mip[1]->vram_size;
+        if (tex->mip[1]->flag & 2) {
             otw->InsP32(tex->mip[1], 0);
         } else {
             otw->InsTEX(tex->mip[1], 0);
         }
         tex->miptbp1_bits.TBP2 = tex->mip[1]->tex0_bits.TBP0;
     }
-    if (tex->field_0x06 & 2) {
+    if (tex->flag & 2) {
         otw->InsP32(tex, 1);
     } else {
         otw->InsTEX(tex, 1);

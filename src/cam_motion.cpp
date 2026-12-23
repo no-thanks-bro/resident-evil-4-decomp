@@ -67,7 +67,7 @@ void CameraMotion::move()
 
     hs->frame = info->frame;
     hs->max_frame = info->max_frame;
-    hs->field_0x8 = 2;
+    hs->flag = 2;
     for (int i = 0; i < info->track_num; i++) {
         hs->type = (info->track_type[i] & 0xFF) >> 4;
         hs->key = info->key[i];

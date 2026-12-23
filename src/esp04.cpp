@@ -31,7 +31,7 @@ void cEsp04::move()
             return;
         }
         time++;
-        Esp04_move_tbl[field_0x10](this);
+        Esp04_move_tbl[r_no](this);
     }
 }
 
@@ -39,7 +39,7 @@ void cEsp04::move()
 static void init(cEsp04* esp)
 {
     esp->work.pos = esp->pos;
-    esp->field_0x10 = 1;
+    esp->r_no = 1;
 }
 
 /* Keeps the picture near the screen when it scrolls, shakes it and changes its alpha value. */

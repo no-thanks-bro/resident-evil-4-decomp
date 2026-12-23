@@ -84,7 +84,7 @@ void EmAtCheck(cModel* model)
     cObj* obj;
 
     if (!(model->atari_info.flag & 0x200) || model->atari_info.d == 0.0f) {
-        model->atari_info.field_0x2a |= 1;
+        model->atari_info.old_flag |= 1;
         return;
     }
     model->atari_info.getPos(model, model->atari_info.pos);
@@ -155,10 +155,10 @@ void EmAtCheck(cModel* model)
     }
 
     PartsWorldPosCalc(model);
-    if (model->atari_info.field_0x2a & 1) {
+    if (model->atari_info.old_flag & 1) {
         model->atari_info.old_pos = model->atari_info.pos;
     }
-    model->atari_info.field_0x2a &= ~1;
+    model->atari_info.old_flag &= ~1;
 }
 
 /* a does not give way to b */
@@ -399,7 +399,7 @@ int At_em_sphere_rect_ck(cModel* a, cModel* b)
     Vec pos;
     int num;
     ofs = a->atari_info.pos;
-    if (!(a->atari_info.field_0x2a & 1)) {
+    if (!(a->atari_info.old_flag & 1)) {
         PSMTXMultVec(inv, &a->atari_info.pos, &step);
         PSMTXMultVec(inv, &a->atari_info.old_pos, &pos);
         if (r >= 200.0f) {

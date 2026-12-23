@@ -38,8 +38,8 @@ struct DVD_REQ_WORK {
     u16 no;         /* 0x08: number of the file, 0xFFFF = by name */
     u16 prio;       /* 0x0A */
     u16 mode;       /* 0x0C: DVD_MODE_... */
-    u32 field_0x10; /* 0x10 */
-    u32 field_0x14; /* 0x14 */
+    u32 offset;     /* 0x10 */
+    u32 size;       /* 0x14 */
     char name[32];  /* 0x18 */
 };
 
@@ -95,7 +95,7 @@ public:
     u32 aram_now;               /* 0x060 */
     u32 read_addr;              /* 0x064: where the part goes */
     u32 file_size;              /* 0x068 */
-    s32 field_0x6c;             /* 0x06C ? */
+    s32 disc_size;              /* 0x06C: DVDGetSize() */
     s32 rest;                   /* 0x070: bytes of the part that are not read yet */
     s32 read_size;              /* 0x074: of the last read */
     u32 offset;                 /* 0x078: in the file */
@@ -165,7 +165,7 @@ public:
     cDvdQueue* wait;                /* 0x0008 */
     cDvdQueue queue[DVD_QUEUE_NUM]; /* 0x000C */
     u32 field_0x2dcc;               /* 0x2DCC */
-    s32 field_0x2dd0;               /* 0x2DD0 ? */
+    s32 drive_status;               /* 0x2DD0 */
     u8 next_id;                     /* 0x2DD4: never 0 */
     u8 field_0x2dd5[3];             /* 0x2DD5 */
     s32 field_0x2dd8;               /* 0x2DD8 ? */

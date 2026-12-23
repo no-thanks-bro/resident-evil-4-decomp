@@ -1299,12 +1299,12 @@ static void initWater()
     TEXBLEND_TBL* tbl = &tex_blend;
 
     if (GetTexRenderMgr(&pWork->tex_render)) {
-        tbl->field_0x00 = 1;
+        tbl->num = 1;
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
-        tbl->tex[0].render_no = pWork->tex_render->field_0x58;
+        tbl->tex[0].render_no = pWork->tex_render->no;
         pWork->tex_render->type = (RTX_REPTYPE)1;
-        EstSet(NULL, -1, NULL, NULL, 1, 0x1F, pWork->tex_render->field_0x5a | 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0x1F, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     cObj* water = SmdGetObjPtr(0x28);
     water->model_info->setTexBlendTbl(tbl);

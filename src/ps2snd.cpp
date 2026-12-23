@@ -339,9 +339,9 @@ void SndInit()
     id = DvdRead(0x16B, SND_FILE_ADR, 0, 0, 0, 1, SOURCE_FILE, 509);
     Dvd.ReadCheck(id, &size, NULL, NULL);
     adr += (size + 0x1F) / 32 * 32;
-    SndMem.field_0x98 = adr;
+    SndMem.card_data = adr;
     ReadMemcardData(adr, &size);
-    SndMem.field_0x9c = SndMem.field_0x98 + size;
+    SndMem.field_0x9c = SndMem.card_data + size;
     SndDriverInit();
     memset(bdList, 0, sizeof(bdList));
 }
@@ -603,9 +603,9 @@ static int SndSetFootSe(u16* no, tagVec* pos)
                 *no = flr->field_0x44[0] * 30 + *no;
             } else {
                 if (*no < 4) {
-                    EspFootCall((ESP_FOOT_TYPE)(*no >> 1), pFlrSys->field_0x4a[pFlrSys->field_0x08], pos);
+                    EspFootCall((ESP_FOOT_TYPE)(*no >> 1), pFlrSys->ground_def[pFlrSys->field_0x08], pos);
                 }
-                *no = pFlrSys->field_0x09[pFlrSys->field_0x08] * 30 + *no;
+                *no = pFlrSys->se_def[pFlrSys->field_0x08] * 30 + *no;
             }
         }
     }
@@ -930,7 +930,7 @@ int SndCall(u16 blk, u16 no, tagVec* pos, u8 em, u32 flag, cModel* model)
             vol2 = SndGetDistVol(vol2, vol2_curve, dist);
             pitch_curve = d->pitch_curve[surround];
             pitch = SndGetDistPitch(pitch_curve, dist);
-            curve = d->field_0x4[surround];
+            curve = d->curve[surround];
         } else {
             dist_move = 0;
         }
@@ -1058,7 +1058,7 @@ int SndCall(u16 blk, u16 no, tagVec* pos, u8 em, u32 flag, cModel* model)
                     se->vol2_curve = vol2_curve;
                     se->vol_curve = vol_curve;
                     se->pitch_curve = pitch_curve;
-                    se->field_0x04 = curve;
+                    se->curve = curve;
                     se->dir = dir_move;
                     se->dist = dist_move;
                     se->floor = floor;
@@ -1511,7 +1511,7 @@ void SndWatcher()
     if (STA_CK(STATUS_FLAG_0B)) {
         return;
     }
-    if (pSnd->field_0x90 == 0) {
+    if (pSnd->room_ready == 0) {
         return;
     }
     FLR_AT* flr = FlrAtCheck(2, &pPL->pos, 0xFF);
@@ -1721,7 +1721,7 @@ void SndNextRoomInit()
     map += 12;
     nextRoomStrCheck();
     nextRoomBgmCheck(pG->next_room_no);
-    memset(&pSnd->field_0x90, 0, 0xD58);
+    memset(&pSnd->room_ready, 0, 0xD58);
     SndBlkOff(6);
     SndBlkOff(5);
     for (int i = 0; i < SND_EM_NUM; i++) {
@@ -1785,7 +1785,7 @@ int SndRoomStartInit()
     }
     pSnd->flr_id[0] = -1;
     pSnd->flr_id[1] = -1;
-    pSnd->field_0x90 = 1;
+    pSnd->room_ready = 1;
     return 0;
 }
 

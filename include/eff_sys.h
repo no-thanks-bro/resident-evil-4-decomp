@@ -22,8 +22,8 @@ struct tagVec;
 enum ESP_DATALOAD_FLG { ESP_DATALOAD_FLG_0, ESP_DATALOAD_FLG_1 };
 
 struct ESP_LIGHT_ENV {
-    cLight* field_0x00[8];           /* 0x00 ? */
-    u8 field_0x20;                   /* 0x20 ? */
+    cLight* light[8];                /* 0x00 */
+    u8 num;                          /* 0x20 */
     u8 field_0x21[0x3];              /* 0x21 */
     /* size 0x24 or more */
 };

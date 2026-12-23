@@ -14,18 +14,18 @@ enum SCC_MODE { SCC_MODE_0, SCC_MODE_1 };
 
 /* The effects of the steps in a room: where each one is, and its number. */
 struct PlEffRoom {
-    s32 field_0x00;                  /* 0x00 */
-    u8 field_0x04;                   /* 0x04 */
-    s32 field_0x08;                  /* 0x08 */
-    u8 field_0x0c;                   /* 0x0C */
-    s32 field_0x10;                  /* 0x10 */
-    u8 field_0x14;                   /* 0x14 */
+    s32 stand_file;                  /* 0x00: a file and a number for EstSet(): in water, standing */
+    u8 stand_no;                     /* 0x04 */
+    s32 walk_file;                   /* 0x08 */
+    u8 walk_no;                      /* 0x0C */
+    s32 run_file;                    /* 0x10 */
+    u8 run_no;                       /* 0x14 */
     s32 field_0x18;                  /* 0x18 */
     u8 field_0x1c;                   /* 0x1C */
-    s32 field_0x20;                  /* 0x20 */
-    u8 field_0x24;                   /* 0x24 */
-    s32 field_0x28;                  /* 0x28 */
-    u8 field_0x2c;                   /* 0x2C */
+    s32 foot0_file;                  /* 0x20: a step, ESP_FOOT_TYPE_0 */
+    u8 foot0_no;                     /* 0x24 */
+    s32 foot1_file;                  /* 0x28: ESP_FOOT_TYPE_1 */
+    u8 foot1_no;                     /* 0x2C */
     /* size 0x30 */
 };
 

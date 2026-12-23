@@ -448,7 +448,7 @@ void cModel::setPos(const tagVec& v)
         mat[3][3] = 1.0f;
     }
     light_info.updateMatrix(this);
-    atari_info.field_0x2a |= 1;
+    atari_info.old_flag |= 1;
 }
 
 void cModel::setAng(const tagVec& v)

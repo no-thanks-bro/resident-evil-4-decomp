@@ -70,7 +70,7 @@ void cLightMgr::log(char* format, ...)
 {
 }
 
-/* func: what a light does, by cLight::field_0x0e */
+/* func: what a light does, by cLight::id */
 void cLightMgr::init(void (**func)(cLight*))
 {
     cManager<cLight>::init(func);
@@ -89,9 +89,9 @@ int cLightMgr::roomInit(u32 lit0, u32 lit1, u32 lit2)
     cManager<cLight>::roomInit();
     room_lit = (cLit*)lit0;
     ((cLit*)lit0)->versionUp();
-    field_0xcc = (cLit*)lit1;
+    room_lit1 = (cLit*)lit1;
     ((cLit*)lit1)->versionUp();
-    field_0xd0 = (cLit*)lit2;
+    room_lit2 = (cLit*)lit2;
     lit = (cLit*)lit1;
     array = NULL;
     num = 0;
@@ -129,7 +129,7 @@ int cLightMgr::construct(cLight* light, u32 id)
 
 cLight* cLightMgr::create(const cLightWork* work)
 {
-    cLight* light = create((u32)work->field_0x02);
+    cLight* light = create((u32)work->id);
 
     if (light == NULL || !light->isAlive()) {
         return NULL;
@@ -141,7 +141,7 @@ cLight* cLightMgr::create(const cLightWork* work)
 
 cLight* cLightMgr::createBack(const cLightWork* work)
 {
-    cLight* light = cManager<cLight>::createBack(work->field_0x02);
+    cLight* light = cManager<cLight>::createBack(work->id);
 
     if (light != NULL) {
         *light = *work;
@@ -224,10 +224,10 @@ cLight* cLightMgr::create(LIT_TYPE type, int cut, int no, u8 flag)
         p = room_lit;
         break;
     case LIT_TYPE_1:
-        p = field_0xcc;
+        p = room_lit1;
         break;
     case LIT_TYPE_2:
-        p = field_0xd0;
+        p = room_lit2;
         break;
     default:
         p = room_lit;
@@ -245,10 +245,10 @@ cLight* cLightMgr::createBack(LIT_TYPE type, int cut, int no, u8 flag)
         p = room_lit;
         break;
     case LIT_TYPE_1:
-        p = field_0xcc;
+        p = room_lit1;
         break;
     case LIT_TYPE_2:
-        p = field_0xd0;
+        p = room_lit2;
         break;
     default:
         p = room_lit;
@@ -277,7 +277,7 @@ bool cLightMgr::checkKind(u8 no)
 cLight* cLightMgr::getKindLight(u8 no)
 {
     for (cLight* p = LightMgr.getActiveWork(); p != NULL; p = LightMgr.getNext(p)) {
-        if (p->field_0x31 == no) {
+        if (p->kind == no) {
             return p;
         }
     }
@@ -288,7 +288,7 @@ cLight* cLightMgr::getKindLight(u8 no)
 int cLightMgr::roomLitSet(u32 no)
 {
     if (no == 0) {
-        no = (u32)field_0xcc;
+        no = (u32)room_lit1;
     }
     lit = (cLit*)no;
     return 1;
@@ -296,7 +296,7 @@ int cLightMgr::roomLitSet(u32 no)
 
 bool cLightMgr::roomLitCheck()
 {
-    return lit == field_0xcc;
+    return lit == room_lit1;
 }
 
 int cLightMgr::move()
@@ -311,40 +311,40 @@ int cLightMgr::move()
 /* Moves the fog step by step to the one of the new cut. */
 void cLightMgr::hokanMove()
 {
-    if (field_0xd8 == 0) {
+    if (hokan_time == 0) {
         return;
     }
-    field_0xd8--;
+    hokan_time--;
     LIGHT_FOG* fog = &env.fog;
-    fog->start = (fog->start * field_0xd8 + next_fog.start) / (field_0xd8 + 1);
-    fog->end = (fog->end * field_0xd8 + next_fog.end) / (field_0xd8 + 1);
-    fog->color.r = ((float)fog->color.r * field_0xd8 + next_fog.color.r) / (field_0xd8 + 1);
-    fog->color.g = ((float)fog->color.g * field_0xd8 + next_fog.color.g) / (field_0xd8 + 1);
-    fog->color.b = ((float)fog->color.b * field_0xd8 + next_fog.color.b) / (field_0xd8 + 1);
-    fog->color.a = ((float)fog->color.a * field_0xd8 + next_fog.color.a) / (field_0xd8 + 1);
+    fog->start = (fog->start * hokan_time + next_fog.start) / (hokan_time + 1);
+    fog->end = (fog->end * hokan_time + next_fog.end) / (hokan_time + 1);
+    fog->color.r = ((float)fog->color.r * hokan_time + next_fog.color.r) / (hokan_time + 1);
+    fog->color.g = ((float)fog->color.g * hokan_time + next_fog.color.g) / (hokan_time + 1);
+    fog->color.b = ((float)fog->color.b * hokan_time + next_fog.color.b) / (hokan_time + 1);
+    fog->color.a = ((float)fog->color.a * hokan_time + next_fog.color.a) / (hokan_time + 1);
     GXSetFog((_GXFogType)env.fog.type, fog->start, fog->end, ZNEAR, ZFAR, env.fog.color);
     PS2SkyFogSet((_GXFogType)env.sky_fog_type, env.sky_fog_color);
     if (env.fog.type == GX_FOG_NONE) {
         View.setFarPlane(ZFAR);
     } else {
-        View.setFarPlane(fog->end * (1.0f - env.field_0x44) + 1.0f);
+        View.setFarPlane(fog->end * (1.0f - env.far_rate) + 1.0f);
     }
 }
 
 static void light_move(cLight* light)
 {
-    if (light->field_0xa0 != NULL && !light->field_0xa0->isAlive()) {
+    if (light->parent_model != NULL && !light->parent_model->isAlive()) {
         if (light->isAlive()) {
             LightMgr.cManager<cLight>::destroy(light);
         }
         return;
     }
     if (light->be_flag & 0x2) {
-        light->calcPos(&light->field_0x20, &light->field_0x90);
+        light->calcPos(&light->pos, &light->world_pos);
     }
     light->hitAdjust();
     light->move();
-    if (light->field_0x30 == 3) {
+    if (light->parent_kind == 3) {
         cEm* em;
         if (getRoomEtcOnLight(light->parent_no, &em, 0) == 1 && em->hp <= 0) {
             light->be_flag &= ~0x2;
@@ -366,15 +366,15 @@ void Light00_Move(cLight* light)
 inline bool LightIsFor(cLight* light, const cModel* model)
 {
     if (model->model_type == 5) {
-        if (light->field_0x0f == 0xFF) {
+        if (light->mask == 0xFF) {
             return true;
         }
         return false;
     }
-    if (light->field_0x0f == 0xFF) {
+    if (light->mask == 0xFF) {
         return false;
     }
-    if (light->field_0x0f & model->light_info.flag) {
+    if (light->mask & model->light_info.flag) {
         return true;
     }
     if (!(model->light_info.flag & 0x41) && light->isParent(model)) {
@@ -386,13 +386,13 @@ inline bool LightIsFor(cLight* light, const cModel* model)
 /* Is it a light for the program that the vector unit runs now? */
 inline bool LightIsDrawn(cLight* light)
 {
-    if (PS2VIF1::current_type != MPGTYPE_NORMAL && (light->field_0x0d == 3 || light->field_0x0d == 6)) {
+    if (PS2VIF1::current_type != MPGTYPE_NORMAL && (light->type == 3 || light->type == 6)) {
         return false;
     }
     if ((PS2VIF1::current_type == MPGTYPE_PARA2 || PS2VIF1::current_type == MPGTYPE_PARA1 || PS2VIF1::current_type == MPGTYPE_PARA2S
             || PS2VIF1::current_type == MPGTYPE_PARA1S || PS2VIF1::current_type == MPGTYPE_SPECULAR_PARA1S
             || PS2VIF1::current_type == MPGTYPE_SPECULAR_PARA2S)
-        && light->field_0x0d == 2) {
+        && light->type == 2) {
         return false;
     }
     return true;
@@ -417,10 +417,10 @@ void cLightMgr::setModel2(cModel* model)
         if (!LightIsDrawn(light)) {
             continue;
         }
-        if (light->field_0x0e == 4) {
+        if (light->id == 4) {
             continue;
         }
-        if (!checkKind(light->field_0x31)) {
+        if (!checkKind(light->kind)) {
             continue;
         }
         if (model->id == 2 && (*(u8*)&((cPlayer*)model)->work6 & 0x1) && (light->field_0x32 & 0x4)) {
@@ -435,7 +435,7 @@ void cLightMgr::setModel2(cModel* model)
         if (!check_hit(model, light)) {
             continue;
         }
-        cModel* parent = light->field_0xa0;
+        cModel* parent = light->parent_model;
         if (STA_CK(STATUS_FLAG_23) && parent != NULL && !(parent->be_flag & 0x800)) {
             continue;
         }
@@ -462,10 +462,10 @@ void cLightMgr::setCloth(cModel* model, u32)
         if ((light->be_flag & 0x3) != 0x3) {
             continue;
         }
-        if (light->field_0x0e == 4) {
+        if (light->id == 4) {
             continue;
         }
-        if (!(light->field_0x0f & 0x10)) {
+        if (!(light->mask & 0x10)) {
             continue;
         }
         if (light->color.r == 0 && light->color.g == 0 && light->color.b == 0) {
@@ -482,20 +482,20 @@ void cLightMgr::setCloth(cModel* model, u32)
 
 void cLightMgr::setEsp(ESP_LIGHT_ENV* esp, u32 mask)
 {
-    esp->field_0x20 = 0;
+    esp->num = 0;
     for (u32 i = 0; i < num; i++) {
         cLight* light = fastAt(i);
         if ((light->be_flag & 0x3) != 0x3) {
             continue;
         }
-        if (!(light->field_0x0f & mask)) {
+        if (!(light->mask & mask)) {
             continue;
         }
-        if (esp->field_0x20 == 8) {
+        if (esp->num == 8) {
             return;
         }
-        esp->field_0x00[esp->field_0x20] = light;
-        esp->field_0x20++;
+        esp->light[esp->num] = light;
+        esp->num++;
     }
 }
 
@@ -510,8 +510,8 @@ static bool check_sphere(cModel* model, cLight* light)
     Vec center;
 
     info->getPos(model, center);
-    Vec pos = light->field_0x90;
-    if (GetDistance3(&center, &pos) < info->size.x + light->field_0x10 || light->field_0x10 == 0.0f) {
+    Vec pos = light->world_pos;
+    if (GetDistance3(&center, &pos) < info->size.x + light->range || light->range == 0.0f) {
         return true;
     }
     return false;
@@ -526,7 +526,7 @@ static bool check_capsule(cModel* model, cLight* light)
     Vec end;
     cCoord* coord = (cCoord*)info->getPos(model, center);
     Vec pos = light->getPos();
-    float range = light->field_0x10;
+    float range = light->range;
 
     if (range == 0.0f) {
         return true;
@@ -548,13 +548,13 @@ static bool check_capsule(cModel* model, cLight* light)
 
 static bool check_box(cModel* model, cLight* light)
 {
-    if (light->field_0x10 == 0.0f) {
+    if (light->range == 0.0f) {
         return true;
     }
-    Vec pos = light->field_0x90;
+    Vec pos = light->world_pos;
     PSMTXMultVec(model->light_info.inv, &pos, &pos);
     Vec* size = &model->light_info.size;
-    float range = light->field_0x10;
+    float range = light->range;
     if (pG->room_no == 0x20E) {
         range += 2000.0f;
     }
@@ -623,10 +623,10 @@ cLightEnv* cLightMgr::getCutAddr(LIT_TYPE type, int cut)
         p = room_lit;
         break;
     case LIT_TYPE_1:
-        p = field_0xcc;
+        p = room_lit1;
         break;
     case LIT_TYPE_2:
-        p = field_0xd0;
+        p = room_lit2;
         break;
     default:
         p = room_lit;
@@ -667,7 +667,7 @@ void cLightMgr::setFog()
         if (env.fog.type == GX_FOG_NONE) {
             View.setFarPlane(ZFAR);
         } else {
-            View.setFarPlane(fog->end * (1.0f - env.field_0x44) + 1.0f);
+            View.setFarPlane(fog->end * (1.0f - env.far_rate) + 1.0f);
         }
     }
 }
@@ -701,7 +701,7 @@ void cLightMgr::offScr(u32 mask)
     for (u32 i = 0; i < num; i++) {
         cLight* light = fastAt(i);
         if (light->checkScr()) {
-            light->field_0x0f &= ~mask;
+            light->mask &= ~mask;
         }
     }
 }
@@ -711,11 +711,11 @@ int cLightMgr::setEnv(cLightEnv* cut, s8 time)
 {
     next_fog = cut->fog;
     if (time < 0) {
-        field_0xd8 = cut->field_0x48;
+        hokan_time = cut->hokan_time;
     } else {
-        field_0xd8 = time;
+        hokan_time = time;
     }
-    if (field_0xd8 != 0) {
+    if (hokan_time != 0) {
         float start = env.fog.start;
         float end = env.fog.end;
         _GXColor color = env.fog.color;
@@ -734,10 +734,10 @@ int cLightMgr::setEnv(cLightEnv* cut, s8 time)
     if (pG->room_no == 0x20E) {
         PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)14, (MPGSETTING)0);
     } else {
-        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)cut->field_0x49, (MPGSETTING)0);
+        PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)cut->mpg_type, (MPGSETTING)0);
     }
-    gxCsScale[0] = cut->field_0x40[0];
-    gxCsScale[1] = cut->field_0x40[1];
+    gxCsScale[0] = cut->cs_scale[0];
+    gxCsScale[1] = cut->cs_scale[1];
     return 1;
 }
 
@@ -785,7 +785,7 @@ int cLightMgr::loadLit(cLightWork* work, u32 light_num)
         }
         if (light->be_flag & 0x2) {
             light->calcParent();
-            light->calcPos(&light->field_0x20, &light->field_0x90);
+            light->calcPos(&light->pos, &light->world_pos);
         }
         light->parent = i;
     }
@@ -816,50 +816,50 @@ cLight::cLight()
 
 void cLight::move()
 {
-    ((void (**)(cLight*))LightMgr.field_0x14)[field_0x0e](this);
+    ((void (**)(cLight*))LightMgr.func_tbl)[id](this);
 }
 
 cLight& cLight::operator=(const cLightWork& work_data)
 {
-    be_flag = work_data.field_0x00;
-    field_0x0d = work_data.field_0x01;
-    field_0x0e = work_data.field_0x02;
-    field_0x0f = work_data.field_0x03;
-    field_0x20.x = work_data.field_0x10;
-    field_0x20.y = work_data.field_0x14;
-    field_0x20.z = work_data.field_0x18;
-    field_0x20.w = 1.0f;
-    field_0x10 = work_data.field_0x04;
+    be_flag = work_data.be_flag;
+    type = work_data.type;
+    id = work_data.id;
+    mask = work_data.mask;
+    pos.x = work_data.pos_x;
+    pos.y = work_data.pos_y;
+    pos.z = work_data.pos_z;
+    pos.w = 1.0f;
+    range = work_data.range;
     base_color = work_data.color;
-    field_0x18 = work_data.field_0x0c;
-    field_0x30 = work_data.field_0x1c;
-    field_0x31 = work_data.field_0x1d;
+    bright = work_data.bright;
+    parent_kind = work_data.parent_kind;
+    kind = work_data.kind;
     field_0x32 = work_data.field_0x1e;
     field_0x33 = work_data.field_0x1f;
-    parent_no = work_data.field_0x20;
-    field_0x38 = work_data.field_0x24;
+    parent_no = work_data.parent_no;
+    hit_r = work_data.hit_r;
     field_0x3a = work_data.field_0x26;
     field_0x3c = work_data.field_0x28;
-    setParent(work_data.field_0x1c, work_data.field_0x20);
-    memcpy(&normal, &work_data.field_0x2c, 0x24);
+    setParent(work_data.parent_kind, work_data.parent_no);
+    memcpy(&normal, &work_data.normal_x, 0x24);
     memcpy(work, work_data.field_0x50, sizeof(work));
-    switch (field_0x0d) {
+    switch (type) {
     case 3:
     case 6:
-        spot.normal.x = work_data.field_0x2c;
-        spot.normal.y = work_data.field_0x30;
-        spot.normal.z = work_data.field_0x34;
+        spot.normal.x = work_data.normal_x;
+        spot.normal.y = work_data.normal_y;
+        spot.normal.z = work_data.normal_z;
         spot.normal.w = 1.0f;
         spot.cutoff = *(float*)&work_data.field_0x38;
-        spot.fade = work_data.field_0x3c;
+        spot.fade = work_data.fade;
         break;
     case 5:
-        parallel.dir.x = work_data.field_0x2c;
-        parallel.dir.y = work_data.field_0x30;
-        parallel.dir.z = work_data.field_0x34;
+        parallel.dir.x = work_data.normal_x;
+        parallel.dir.y = work_data.normal_y;
+        parallel.dir.z = work_data.normal_z;
         parallel.dir.w = 1.0f;
         parallel.flag = work_data.field_0x38;
-        parallel.fade = work_data.field_0x3c;
+        parallel.fade = work_data.fade;
         break;
     }
     return *this;
@@ -872,7 +872,7 @@ bool cLight::checkScr()
 
 int cLight::setParent(u8 kind, u32 no)
 {
-    field_0x30 = kind;
+    parent_kind = kind;
     parent_no = no;
     calcParent();
     return 1;
@@ -913,31 +913,31 @@ bool cLight::setParent(cModel* model)
 /* Looks for the model that the light hangs on. */
 cModel* cLight::calcParent()
 {
-    switch (field_0x30) {
+    switch (parent_kind) {
     case 1:
-        field_0xa0 = EmMgr.getEmPtr((u8)parent_no, NULL);
+        parent_model = EmMgr.getEmPtr((u8)parent_no, NULL);
         break;
     case 2:
-        field_0xa0 = SmdGetGroupObjPtr((u16)parent_no);
+        parent_model = SmdGetGroupObjPtr((u16)parent_no);
         break;
     case 3:
-        if (getRoomEtcOnLight((u16)parent_no, (cEm**)&field_0xa0, 0)) {
+        if (getRoomEtcOnLight((u16)parent_no, (cEm**)&parent_model, 0)) {
             break;
         }
     case 0:
-        field_0xa0 = NULL;
+        parent_model = NULL;
         break;
     case 4:
-        field_0xa0 = ObjMgr.fastAt((u16)parent_no);
+        parent_model = ObjMgr.fastAt((u16)parent_no);
         break;
     }
-    return field_0xa0;
+    return parent_model;
 }
 
 /* The part that the light hangs on */
 cParts* cLight::getCoord()
 {
-    cModel* model = field_0xa0;
+    cModel* model = parent_model;
     int no = parent_no >> 16;
 
     if (model == NULL) {
@@ -954,7 +954,7 @@ cParts* cLight::getCoord()
 
 bool cLight::isParent(const cModel* model)
 {
-    return model == field_0xa0;
+    return model == parent_model;
 }
 
 /* From the place on the parent into the world */
@@ -963,7 +963,7 @@ int cLight::calcPos(tagVec* src, tagVec* dst)
     if (!IsValidAdr(dst)) {
         return 0;
     }
-    switch (field_0x30) {
+    switch (parent_kind) {
     case 0:
     default:
         *(Vec*)dst = *(Vec*)src;
@@ -974,7 +974,7 @@ int cLight::calcPos(tagVec* src, tagVec* dst)
         cParts* parts = getCoord();
         if (parts != NULL) {
             PSMTXMultVec(parts->mat, (Vec*)src, (Vec*)dst);
-        } else if (!(field_0x30 == 1 && parent_id == 3)) {
+        } else if (!(parent_kind == 1 && parent_id == 3)) {
             setTrans(0);
         }
         break;
@@ -1004,7 +1004,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
     if (!IsValidAdr(dst)) {
         return 0;
     }
-    switch (field_0x30) {
+    switch (parent_kind) {
     case 0:
     default:
         *(Vec*)dst = *(Vec*)src;
@@ -1067,20 +1067,20 @@ void cLight::setTrans(int on)
 /* Keeps the light out of the walls. */
 void cLight::hitAdjust()
 {
-    if (field_0x38 == 0.0f) {
+    if (hit_r == 0.0f) {
         return;
     }
-    Vec pos = field_0x90;
+    Vec pos = world_pos;
     Vec from;
-    if (field_0xa0 != NULL) {
-        from.x = field_0xa0->pos.x;
+    if (parent_model != NULL) {
+        from.x = parent_model->pos.x;
         from.y = pos.y;
-        from.z = field_0xa0->pos.z;
+        from.z = parent_model->pos.z;
     } else {
         from = pos;
     }
-    if (SatMgr.polySphereCk(&from, &pos, field_0x38, 0x80, NULL, 0x8C2800) == 1) {
-        field_0x90 = pos;
+    if (SatMgr.polySphereCk(&from, &pos, hit_r, 0x80, NULL, 0x8C2800) == 1) {
+        world_pos = pos;
     }
 }
 
@@ -1093,7 +1093,7 @@ void cLight::setSpotTarget(tagVec& target)
 {
     Vec dir;
 
-    PSVECSubtract((Vec*)&target, &field_0x20, &dir);
+    PSVECSubtract((Vec*)&target, &pos, &dir);
     if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
         dir.x = dir.y = dir.z = 0.0f;
     } else {
@@ -1107,7 +1107,7 @@ void cLightMgr::setItemLight()
     cLight* light = create(LIT_TYPE_0, 10, 0, 0);
 
     if (light != NULL) {
-        light->field_0x31 = 0x7F;
+        light->kind = 0x7F;
     }
 }
 
@@ -1139,7 +1139,7 @@ int cLit::versionUp()
     cLightEnv* env;
     cLightWork* wk;
 
-    if (field_0x02 < 0x21) {
+    if (version < 0x21) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 env->lod_pow = 0;
@@ -1149,19 +1149,19 @@ int cLit::versionUp()
             }
         }
     }
-    if (field_0x02 < 0x23) {
+    if (version < 0x23) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 for (j = 0; j < env->light_num; j++) {
                     wk = env->getLightWork(j);
-                    if (wk->field_0x1d != 0) {
-                        wk->field_0x1d = 0;
+                    if (wk->kind != 0) {
+                        wk->kind = 0;
                     }
                 }
             }
         }
     }
-    if (field_0x02 < 0x24) {
+    if (version < 0x24) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 env->ambient_em = env->ambient_scr;
@@ -1169,27 +1169,27 @@ int cLit::versionUp()
             }
         }
     }
-    if (field_0x02 < 0x25) {
+    if (version < 0x25) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 for (j = 0; j < env->light_num; j++) {
                     wk = env->getLightWork(j);
-                    if (wk->field_0x02 == 1) {
+                    if (wk->id == 1) {
                         wk->color = *(_GXColor*)&wk->field_0x50;
                     }
                 }
             }
         }
     }
-    if (field_0x02 < 0x26) {
+    if (version < 0x26) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
-                env->field_0x40[1] = 2;
-                env->field_0x40[0] = 2;
+                env->cs_scale[1] = 2;
+                env->cs_scale[0] = 2;
             }
         }
     }
-    if (field_0x02 < 0x27) {
+    if (version < 0x27) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 env->flag = 0;
@@ -1208,7 +1208,7 @@ int cLit::versionUp()
             }
         }
     }
-    if (field_0x02 < 0x28) {
+    if (version < 0x28) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 env->contrast[0] = 0;
@@ -1217,26 +1217,26 @@ int cLit::versionUp()
             }
         }
     }
-    if (field_0x02 < 0x29) {
+    if (version < 0x29) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
-                env->field_0x48 = 0;
+                env->hokan_time = 0;
             }
         }
     }
-    if (field_0x02 < 0x2A) {
+    if (version < 0x2A) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 for (j = 0; j < env->light_num; j++) {
                     wk = env->getLightWork(j);
-                    if (wk->field_0x03 & 0x1) {
-                        wk->field_0x03 |= 0x40;
+                    if (wk->mask & 0x1) {
+                        wk->mask |= 0x40;
                     }
                 }
             }
         }
     }
-    if (field_0x02 < 0x2B) {
+    if (version < 0x2B) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 for (j = 0; j < env->light_num; j++) {
@@ -1246,7 +1246,7 @@ int cLit::versionUp()
             }
         }
     }
-    if (field_0x02 < 0x2C) {
+    if (version < 0x2C) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
                 env->wind.ang = 0;
@@ -1255,25 +1255,25 @@ int cLit::versionUp()
             }
         }
     }
-    if (field_0x02 < 0x30) {
+    if (version < 0x30) {
         for (i = 0; i < cut_num; i++) {
             if (IsValidAdr(env = getCut(i))) {
-                env->field_0x49 = 0;
+                env->mpg_type = 0;
             }
         }
     }
     int max = getMaxLight();
-    if (field_0x03 != max) {
-        field_0x03 = max;
+    if (max_light != max) {
+        max_light = max;
     }
-    field_0x02 = 0x31;
+    version = 0x31;
     for (i = 0; i < cut_num; i++) {
         if (IsValidAdr(env = getCut(i))) {
-            if (env->field_0x40[0] >= 6) {
-                env->field_0x40[0] = 3;
+            if (env->cs_scale[0] >= 6) {
+                env->cs_scale[0] = 3;
             }
-            if (env->field_0x40[1] >= 6) {
-                env->field_0x40[1] = 3;
+            if (env->cs_scale[1] >= 6) {
+                env->cs_scale[1] = 3;
             }
         }
     }

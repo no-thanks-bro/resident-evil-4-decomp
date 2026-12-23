@@ -103,7 +103,7 @@ int Event::init(const char* evt_name, u32 adr)
     total_frame = 0;
     frame = 0;
     cut = 0;
-    field_0x90 = NULL;
+    om = NULL;
     esp_mod_num = 0;
     fog = NULL;
     focus = NULL;
@@ -194,8 +194,8 @@ int Event::RunEvtCancel(u32 keep_movie)
         if (!SPF_CK(STOP_FLAG_03) && (pPL->be_flag & 0x20) && (!STA_CK(STATUS_FLAG_23) || (pPL->be_flag & 0x800))) {
             pPL->move();
         }
-        if (field_0x90) {
-            field_0x90->move();
+        if (om) {
+            om->move();
         }
     }
     FlgOffStatus(EVT_STATUS_04);
@@ -472,7 +472,7 @@ int Event::ExePacket_SetOm(Event* const event)
     obj->setTrans(false);
     Obj18CmfSet(obj, p->flag[0]);
     if (strcmp(p->om.name, "pl0000") == 0) {
-        event->field_0x90 = obj;
+        event->om = obj;
     }
     if (event->SetMod(p->om.name, (u32)obj, 2, 0, 2, NULL)) {
         event->EspSetModelPtr(obj);
@@ -950,9 +950,9 @@ void Event::ExeEndEvt(Event* event, u32 flag)
     if (!event->FlgCkStatus(EVT_STATUS_20)) {
         Vec pos = pPL->pos;
         Vec ang = pPL->ang;
-        if (event->field_0x90) {
-            EvtMgr.GetZeroPartsWorldPos(event->field_0x90, &pos, &ang);
-            event->field_0x90 = NULL;
+        if (event->om) {
+            EvtMgr.GetZeroPartsWorldPos(event->om, &pos, &ang);
+            event->om = NULL;
         }
         pPL->zeroPartsPosInit(pos, ang);
     }

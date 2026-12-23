@@ -540,9 +540,9 @@ static void r1_throw2(cEmRock* em)
         RootSumSquare3(&wk->speed);
         C_VECReflect(&wk->speed, &adjust, &d);
         if (pG->pl_life > 500) {
-            wk->atk->field_0x0a |= 4;
+            wk->atk->flag |= 4;
         } else {
-            wk->atk->field_0x0a &= ~4;
+            wk->atk->flag &= ~4;
         }
         Vec pos = em->pos;
         pos.y += 1000.0f;
@@ -972,7 +972,7 @@ void cEmRock::setFall(ATK_INFO* atk)
         p->atk = atk;
     } else {
         p->atk = &Rock_atk;
-        Rock_atk.field_0x00 = p->radius;
+        Rock_atk.radius = p->radius;
     }
     setRno(1, 3, 0, 0);
 }
@@ -1019,7 +1019,7 @@ void cEmRock::setThrow(tagVec* speed, ATK_INFO* atk)
         p->atk = atk;
     } else {
         p->atk = &Rock_atk;
-        Rock_atk.field_0x00 = p->radius;
+        Rock_atk.radius = p->radius;
     }
     setRno(1, 4, 0, 0);
 }
@@ -1066,7 +1066,7 @@ void cEmRock::setThrow2(tagVec* speed, ATK_INFO* atk)
         p->atk = atk;
     } else {
         p->atk = &Rock_atk;
-        Rock_atk.field_0x00 = p->radius;
+        Rock_atk.radius = p->radius;
     }
     setRno(1, 5, 0, 0);
 }
@@ -1771,7 +1771,7 @@ static int checkAttack(cEmRock* em, ATK_INFO* atk, float radius, u32 damage)
 
     if (atk) {
         ATK_INFO info = *atk;
-        info.field_0x00 = wk->radius;
+        info.radius = wk->radius;
         if (EmAtkHitCk(&info, &em->pos, &em->old_pos, 1)) {
             VibSetData(DataAdr(pG->core_data, 7), 7, 1);
             if (wk->hit_se_bank != 0xFF && wk->hit_se_no != 0xFF) {

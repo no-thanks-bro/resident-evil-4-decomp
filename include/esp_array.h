@@ -21,7 +21,7 @@ public:
     u8 id;                /* 0x0D: the kind, N of cEspN */
     u8 tex_id;            /* 0x0E */
     u8 field_0x0f;        /* 0x0F */
-    u8 field_0x10;        /* 0x10 */
+    u8 r_no;              /* 0x10 */
     u8 field_0x11;        /* 0x11 */
     u8 field_0x12;        /* 0x12 */
     u8 pos_type;          /* 0x13: ESP_POS_... */
@@ -69,7 +69,7 @@ public:
     float field_0xdc;     /* 0xDC */
     Mtx mat;              /* 0xE0 */
     u8 type;              /* 0x120: 0 = turned to the camera */
-    u8 field_0x121;       /* 0x121 */
+    u8 shift_rate;        /* 0x121: how much the picture behind it is shifted, 32 = twice as far */
     u16 mask_count;       /* 0x122 */
     u8 mask_no;           /* 0x124 */
     u8 mask_tex_id;       /* 0x125 */
@@ -77,7 +77,7 @@ public:
     u8 field_0x127;       /* 0x127 */
     OTW otw;              /* 0x128 */
     OT_TYPE ot_type;      /* 0x140 */
-    s16 field_0x144;      /* 0x144 */
+    s16 shimmer;          /* 0x144: of the types 3, 4 (tenths of a degree in a frame) and 7 (how far) */
     s16 field_0x146;      /* 0x146 */
 
     bool isEmpty() { return (be_flag & 1) == 0; }

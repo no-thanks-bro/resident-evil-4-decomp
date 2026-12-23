@@ -39,7 +39,7 @@ struct TASK {
     void* arg;   /* 0x18 */
     u8 field_0x1c[0x324];
     void* func;    /* 0x340 */
-    void* field_0x344;
+    void* task_func;
     cModel* model; /* 0x348 */
     u32 field_0x34c;
 

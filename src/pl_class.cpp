@@ -1511,7 +1511,7 @@ void cPlayer::dontFireCheck()
         attr = EatMgr.hitCheck2(parts->world, pos, NULL, NULL, 0, 0);
         if (attr) {
             info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
-            if (info && (info->field_0x00 & 2)) {
+            if (info && (info->flag & 2)) {
                 STA_ON(STATUS_FLAG_40);
             }
         }

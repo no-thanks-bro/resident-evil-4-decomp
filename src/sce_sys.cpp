@@ -306,7 +306,7 @@ void SceKill(void* (*func)(void*))
 
     while ((st = getTaskNext(st)) != NULL) {
         TASK* task = st->task;
-        if (task->field_0x344 == (void*)func) {
+        if (task->task_func == (void*)func) {
             SceKill(task);
         }
     }

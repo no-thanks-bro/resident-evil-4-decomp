@@ -163,7 +163,7 @@ TASK* TaskExec(u32 no, void* func, void* arg)
     }
     TASK* task = &Task[no];
     task->func = func;
-    task->field_0x344 = func;
+    task->task_func = func;
     task->status = TASK_START;
     task->arg = arg;
     task->attr = 6;
@@ -186,7 +186,7 @@ void TaskSleep(u32 frames)
 void TaskChain(void* func, void* arg)
 {
     pCTask->func = func;
-    pCTask->field_0x344 = func;
+    pCTask->task_func = func;
     pCTask->status = TASK_START;
     pCTask->arg = arg;
     if (pCTask->priority != PRIORITY_SCE) {

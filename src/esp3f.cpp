@@ -13,7 +13,7 @@ void cEsp3f::move()
 
 void cEsp3f::Destruct()
 {
-    if (field_0x10 == 0) {
+    if (r_no == 0) {
         ESP3F_WORK* wk = &work;
         for (u32 i = 0; i < wk->child_num; i++) {
             if (wk->child[i] && wk->child[i]->be_flag & 1) {
@@ -45,7 +45,7 @@ int Esp3f_Alloc(u32 size, u32 num, cEsp** out, cEffectCore* core)
     for (u32 i = 0; i < wk->child_num; i++) {
         cEsp* child;
         if (PullEsp(&child, 0x3F)) {
-            child->field_0x10 = 1;
+            child->r_no = 1;
             child->core = *core;
             wk->child[i] = child;
         } else {

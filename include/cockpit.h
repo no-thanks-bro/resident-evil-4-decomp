@@ -12,7 +12,7 @@ struct COUNT_DOWN_SAVE {
     s32 flag;                        /* 0x00 */
     u32 frame;                       /* 0x04 */
     s32 is_disp;                     /* 0x08: the clock was on the screen */
-    u8 field_0x0c;                   /* 0x0C: ID_UNIT::stop_flag */
+    u8 stop_flag;                    /* 0x0C: ID_UNIT::stop_flag */
     s16 time;                        /* 0x0E: of the movement in or out */
     u32 warn_frame;                  /* 0x10 */
     /* size 0x14 */

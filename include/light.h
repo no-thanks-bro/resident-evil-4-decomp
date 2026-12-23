@@ -23,29 +23,29 @@ struct ESP_LIGHT_ENV;
 struct tagVec;
 
 struct cLightWork {
-    u8 field_0x00;                   /* 0x00 ? */
-    u8 field_0x01;                   /* 0x01 ? */
-    u8 field_0x02;                   /* 0x02 */
-    u8 field_0x03;                   /* 0x03 ? */
-    float field_0x04;                /* 0x04 ? */
+    u8 be_flag;                      /* 0x00 */
+    u8 type;                         /* 0x01 */
+    u8 id;                           /* 0x02 */
+    u8 mask;                         /* 0x03 */
+    float range;                     /* 0x04 */
     _GXColor color;                  /* 0x08 */
-    float field_0x0c;                /* 0x0C ? */
-    float field_0x10;                /* 0x10 ? */
-    float field_0x14;                /* 0x14 ? */
-    float field_0x18;                /* 0x18 ? */
-    u8 field_0x1c;                   /* 0x1C ? */
-    u8 field_0x1d;                   /* 0x1D ? */
+    float bright;                    /* 0x0C */
+    float pos_x;                     /* 0x10 */
+    float pos_y;                     /* 0x14 */
+    float pos_z;                     /* 0x18 */
+    u8 parent_kind;                  /* 0x1C */
+    u8 kind;                         /* 0x1D */
     u8 field_0x1e;                   /* 0x1E ? */
     u8 field_0x1f;                   /* 0x1F ? */
-    u32 field_0x20;                  /* 0x20 ? */
-    u16 field_0x24;                  /* 0x24 ? */
+    u32 parent_no;                   /* 0x20 */
+    u16 hit_r;                       /* 0x24 */
     u16 field_0x26;                  /* 0x26 ? */
     s32 field_0x28;                  /* 0x28 ? */
-    float field_0x2c;                /* 0x2C ? */
-    float field_0x30;                /* 0x30 ? */
-    float field_0x34;                /* 0x34 ? */
+    float normal_x;                  /* 0x2C: from here to 0x4F by the type */
+    float normal_y;                  /* 0x30 */
+    float normal_z;                  /* 0x34 */
     s32 field_0x38;                  /* 0x38 ? */
-    float field_0x3c;                /* 0x3C ? */
+    float fade;                      /* 0x3C */
     u8 field_0x40[0xc];              /* 0x40 */
     s32 field_0x4c;                  /* 0x4C ? */
     u8 field_0x50[0x18];             /* 0x50 */
@@ -89,10 +89,10 @@ public:
     u8 flag;                         /* 0x30: 1 = tune holds */
     u8 field_0x31[0x3];              /* 0x31 */
     _GXColor tune[3];                /* 0x34 */
-    u8 field_0x40[0x4];              /* 0x40 */
-    float field_0x44;                /* 0x44: how much nearer than the end of the fog nothing is drawn any more */
-    u8 field_0x48;                   /* 0x48 ? */
-    u8 field_0x49;                   /* 0x49 ? */
+    u8 cs_scale[0x4];                /* 0x40: [0] and [1] for gxCsScale */
+    float far_rate;                  /* 0x44: how much nearer than the end of the fog nothing is drawn any more */
+    u8 hokan_time;                   /* 0x48: how long the fog changes */
+    u8 mpg_type;                     /* 0x49: MPGTYPE */
     u8 field_0x4a[0x2];              /* 0x4A */
     cPenWind wind;                   /* 0x4C */
     u8 blur_type;                    /* 0x50 */
@@ -140,16 +140,16 @@ struct LIGHT_PARALLEL {
 class cLight : public cUnit {
 public:
     u8 field_0x0c[0x1];              /* 0x0C */
-    u8 field_0x0d;                   /* 0x0D */
-    u8 field_0x0e;                   /* 0x0E */
-    u8 field_0x0f;                   /* 0x0F */
-    float field_0x10;                /* 0x10 */
+    u8 type;                         /* 0x0D: how it shines, light_func[] */
+    u8 id;                           /* 0x0E: its class and its move function */
+    u8 mask;                         /* 0x0F: for whom, cModel::light_info.flag */
+    float range;                     /* 0x10: 0 = everywhere */
     _GXColor base_color;             /* 0x14 */
-    float field_0x18;                /* 0x18 */
+    float bright;                    /* 0x18 */
     u8 field_0x1c[0x4];              /* 0x1C */
-    Vec field_0x20;                  /* 0x20 */
-    u8 field_0x30;                   /* 0x30 */
-    u8 field_0x31;                   /* 0x31 */
+    Vec pos;                         /* 0x20: from its parent */
+    u8 parent_kind;                  /* 0x30: 0 none, 1 enemy, 2 part of the room, 3 thing of the room, 4 object */
+    u8 kind;                         /* 0x31: cLightMgr::kind_flag */
     u8 field_0x32;                   /* 0x32 */
     u8 field_0x33;                   /* 0x33 */
     union {
@@ -159,7 +159,7 @@ public:
             u16 parent_parts;        /* 0x36 */
         };
     };
-    u16 field_0x38;                  /* 0x38 */
+    u16 hit_r;                       /* 0x38: how far it keeps from a wall, 0 = it does not */
     u16 field_0x3a;                  /* 0x3A ? */
     s32 field_0x3c;                  /* 0x3C ? */
     union {                          /* 0x40: by the kind of the light */
@@ -182,8 +182,8 @@ public:
     _GXColor color;                  /* 0x84: base_color as the move function changes it */
     u16 parent;                      /* 0x88 ? */
     u8 field_0x8a[0x6];              /* 0x8A */
-    Vec field_0x90;                  /* 0x90 */
-    cModel* field_0xa0;              /* 0xA0 */
+    Vec world_pos;                   /* 0x90 */
+    cModel* parent_model;            /* 0xA0 */
     /* size 0xB0 or more */
 
 
@@ -199,7 +199,7 @@ public:
     cParts* getCoord();
     bool isParent(const cModel*);
     int calcPos(tagVec*, tagVec*);
-    Vec getPos() { return field_0x90; }
+    Vec getPos() { return world_pos; }
     int getNormal(tagVec*, tagVec*);
     void setTrans(int);
     void hitAdjust();
@@ -213,14 +213,14 @@ public:
 
     cLit* lit;                       /* 0x1C: the one in use */
     cLightEnv env;                   /* 0x20 */
-    u32 kind_flag[8];                /* 0x84: for each number (cLight::field_0x31): is the light on? */
+    u32 kind_flag[8];                /* 0x84: for each number (cLight::kind): is the light on? */
     u8 field_0xa4[0x20];             /* 0xA4 */
     u32* path;                       /* 0xC4: a number, then as many offsets */
     cLit* room_lit;                  /* 0xC8: by LIT_TYPE */
-    cLit* field_0xcc;                /* 0xCC */
-    cLit* field_0xd0;                /* 0xD0 */
+    cLit* room_lit1;                 /* 0xCC: the lights of the cuts */
+    cLit* room_lit2;                 /* 0xD0 */
     s32 cut_no;                      /* 0xD4 */
-    u8 field_0xd8;                   /* 0xD8 */
+    u8 hokan_time;                   /* 0xD8: until the fog is that of the new cut */
     u8 field_0xd9[0x3];              /* 0xD9 */
     float field_0xdc;                /* 0xDC */
     u8 field_0xe0[0x4];              /* 0xE0 */
@@ -288,8 +288,8 @@ public:
 class cLit {
 public:
     u16 cut_num;                     /* 0x00 */
-    u8 field_0x02;                   /* 0x02 ? */
-    u8 field_0x03;                   /* 0x03 ? */
+    u8 version;                      /* 0x02 */
+    u8 max_light;                    /* 0x03: of one cut */
     u32 cut[11];                     /* 0x04: offsets, 0 = none */
     u8 field_0x30;                   /* 0x30 ? */
     u8 field_0x31[0x3];              /* 0x31 */

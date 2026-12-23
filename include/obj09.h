@@ -18,7 +18,7 @@ struct OBJ09_WORK {
     Vec pos;              /* 0x40: of its centre */
     Mtx mat;              /* 0x50: how it is turned */
     Vec momentum;         /* 0x90: starts as speed * mass, moves pos as a speed */
-    Vec field_0xa0;       /* 0xA0: ang_speed along the axes of the room */
+    Vec world_ang_speed;  /* 0xA0: ang_speed along the axes of the room */
     Vec size;             /* 0xB0 */
     Vec force;            /* 0xC0: all of this frame */
     Vec torque;           /* 0xD0 */

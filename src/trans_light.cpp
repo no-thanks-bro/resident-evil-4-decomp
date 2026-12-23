@@ -98,18 +98,18 @@ void LightSetModel(cModel* model)
             if (p == NULL) {
                 continue;
             }
-            if (p->field_0x0d == 7) {
+            if (p->type == 7) {
                 light_ambient(p, &ambient);
             } else {
                 u32 id = 1 << cnt;
-                pos = p->field_0x90;
+                pos = p->world_pos;
                 PSMTXMultVec(pG->camera.view, &pos, &pos);
                 mask |= id;
                 GXInitLightPos(&obj[cnt], pos.x, pos.y, pos.z);
                 set_color(&obj[cnt], p, model);
                 Vec dir = { 0.0f, 0.0f, 1.0f, 1.0f };
                 GXInitLightDir(&obj[cnt], dir.x, dir.y, dir.z);
-                light_func[p->field_0x0d](p, &obj[cnt]);
+                light_func[p->type](p, &obj[cnt]);
                 GXLoadLightObjImm(&obj[cnt], id);
                 cnt++;
             }
@@ -158,13 +158,13 @@ static void light_point(cLight* light, _GXLightObj* obj)
 {
     Vec pos = light->getPos();
     float dist = GetDistance3(&model_pos, &pos);
-    float range = light->field_0x10 + model_radius;
+    float range = light->range + model_radius;
     float a0;
 
-    if (dist < range - light->point.fade || !(model_flag & 1) || light->field_0x10 == 0.0f) {
-        a0 = light->field_0x18;
+    if (dist < range - light->point.fade || !(model_flag & 1) || light->range == 0.0f) {
+        a0 = light->bright;
     } else if (dist < range) {
-        a0 = light->field_0x18 * (range - dist) / light->point.fade;
+        a0 = light->bright * (range - dist) / light->point.fade;
     } else {
         a0 = 0.0f;
     }
@@ -176,11 +176,11 @@ static void light_linear(cLight* light, _GXLightObj* obj)
     Vec pos = light->getPos();
     float a0;
 
-    if (light->field_0x10 != 0.0f) {
-        a0 = light->field_0x10 - GetDistance3(&model_pos, &pos);
-        a0 = light->field_0x18 * a0 / light->field_0x10;
+    if (light->range != 0.0f) {
+        a0 = light->range - GetDistance3(&model_pos, &pos);
+        a0 = light->bright * a0 / light->range;
     } else {
-        a0 = light->field_0x18;
+        a0 = light->bright;
     }
     GXInitLightAttn(obj, a0, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
 }
@@ -189,20 +189,20 @@ static void light_square(cLight* light, _GXLightObj* obj)
 {
     Vec pos = light->getPos();
     float dist = GetDistance3(&model_pos, &pos);
-    float range = light->field_0x10 + model_radius;
+    float range = light->range + model_radius;
     float a0;
     float k2;
 
-    if (dist < range - light->point.fade || !(model_flag & 1) || light->field_0x10 == 0.0f) {
-        a0 = light->field_0x18;
+    if (dist < range - light->point.fade || !(model_flag & 1) || light->range == 0.0f) {
+        a0 = light->bright;
     } else if (dist < range) {
-        a0 = light->field_0x18 * (range - dist) / light->point.fade;
+        a0 = light->bright * (range - dist) / light->point.fade;
     } else {
         a0 = 0.001f;
     }
     k2 = 0.0f;
-    if (light->field_0x10 != k2) { /* FAKE: k2 for the plain 0.0f, only then is the zero loaded once more below */
-        k2 = (light->field_0x18 - 0.1f) / 0.1f / (light->field_0x10 * light->field_0x10);
+    if (light->range != k2) { /* FAKE: k2 for the plain 0.0f, only then is the zero loaded once more below */
+        k2 = (light->bright - 0.1f) / 0.1f / (light->range * light->range);
     }
     GXInitLightAttn(obj, a0, 0.0f, 0.0f, 1.0f, 0.0f, k2);
 }
@@ -219,12 +219,12 @@ static void light_spot(cLight* light, _GXLightObj* obj)
     GXInitLightDir(obj, dir.x, dir.y, dir.z);
 
     float dist = GetDistance3(&model_pos, &pos);
-    float range = light->field_0x10 + model_radius;
+    float range = light->range + model_radius;
     float bright;
-    if (dist < range - spot->fade || !(model_flag & 1) || light->field_0x10 == 0.0f) {
-        bright = light->field_0x18;
+    if (dist < range - spot->fade || !(model_flag & 1) || light->range == 0.0f) {
+        bright = light->bright;
     } else if (dist < range) {
-        bright = light->field_0x18 * (range - dist) / spot->fade;
+        bright = light->bright * (range - dist) / spot->fade;
     } else {
         bright = 0.001f;
     }
@@ -272,12 +272,12 @@ static void light_parallel(cLight* light, _GXLightObj* obj)
 
     Vec pos = light->getPos();
     float dist = GetDistance3(&model_pos, &pos);
-    float range = light->field_0x10 + model_radius;
+    float range = light->range + model_radius;
     float a0;
-    if (dist < range - parallel->fade || !(model_flag & 1) || light->field_0x10 == 0.0f) {
-        a0 = light->field_0x18;
+    if (dist < range - parallel->fade || !(model_flag & 1) || light->range == 0.0f) {
+        a0 = light->bright;
     } else if (dist < range) {
-        a0 = light->field_0x18 * (range - dist) / parallel->fade;
+        a0 = light->bright * (range - dist) / parallel->fade;
     } else {
         a0 = 0.001f;
     }
@@ -296,21 +296,21 @@ static void light_spot_square(cLight* light, _GXLightObj* obj)
     GXInitLightDir(obj, dir.x, dir.y, dir.z);
 
     float dist = GetDistance3(&model_pos, &pos);
-    float range = light->field_0x10 + model_radius;
+    float range = light->range + model_radius;
     float bright;
     float k2;
-    if (dist < range - spot->fade || !(model_flag & 1) || light->field_0x10 == 0.0f) {
-        bright = light->field_0x18;
+    if (dist < range - spot->fade || !(model_flag & 1) || light->range == 0.0f) {
+        bright = light->bright;
     } else if (dist < range) {
-        bright = light->field_0x18 * (range - dist) / spot->fade;
+        bright = light->bright * (range - dist) / spot->fade;
     } else {
         bright = 0.001f;
     }
     GXInitLightSpot(obj, spot->cutoff, 2);
-    if (light->field_0x10 == 0.0f) {
+    if (light->range == 0.0f) {
         k2 = 0.0f;
     } else {
-        k2 = (light->field_0x18 - 0.1f) / 0.1f / (light->field_0x10 * light->field_0x10) / bright;
+        k2 = (light->bright - 0.1f) / 0.1f / (light->range * light->range) / bright;
     }
     GXInitLightAttnK(obj, 1.0f / bright, 0.0f, k2);
 }
@@ -320,13 +320,13 @@ static void light_ambient(cLight* light, _GXColor* ambient)
 {
     _GXColor color;
 
-    if (light->field_0x0f != 0xFF && (light->field_0x0f & 0x8)) {
+    if (light->mask != 0xFF && (light->mask & 0x8)) {
         return;
     }
     Vec pos = light->getPos();
     float dist = GetDistance3(&model_pos, &pos);
-    float range = light->field_0x10 + model_radius;
-    if (dist < range - light->point.fade || !(model_flag & 1) || light->field_0x10 == 0.0f) {
+    float range = light->range + model_radius;
+    if (dist < range - light->point.fade || !(model_flag & 1) || light->range == 0.0f) {
         color = light->color;
     } else if (dist < range) {
         dist = (range - dist) / light->point.fade;
@@ -358,10 +358,10 @@ static void set_color(_GXLightObj* obj, cLight* light, cModel* model)
     v.z = v.z * light->color.a / 128.0f;
     if (model != NULL) {
         cModelState* state = &model->state;
-        if (state->isLit() == true && state->isScale() == true && state->field_0x08 == light->parent) {
-            v.x *= state->field_0x0c;
-            v.y *= state->field_0x0c;
-            v.z *= state->field_0x0c;
+        if (state->isLit() == true && state->isScale() == true && state->light_no == light->parent) {
+            v.x *= state->scale;
+            v.y *= state->scale;
+            v.z *= state->scale;
         }
     }
     v.x = CLAMP(v.x, 0.0f, 255.0f);

@@ -303,7 +303,7 @@ void EspSetEatEffect(tagVec& pos, tagVec& normal, EAT_EFFECT_TYPE type, u8 wep)
     AtEffInfo* info = EatMgr.getEffInfo(type);
     tagVec ang;
 
-    if (info && info->field_0x00 & 1) {
+    if (info && info->flag & 1) {
         ang.x = Vu0Atan2f(SQRTF(normal.x * normal.x + normal.z * normal.z), normal.y);
         ang.y = Vu0Atan2f(normal.x, normal.z);
         ang.z = 0.0f;
@@ -349,7 +349,7 @@ void EspSetEatEffect(tagVec& pos, tagVec& normal, EAT_EFFECT_TYPE type, u8 wep)
                 EstSet(NULL, 0xFFFFFFFF, &pos, &ang, file, no, 0, 0, NULL, NULL);
             }
         }
-        if (info && info->field_0x00 & 1) {
+        if (info && info->flag & 1) {
             SndCall(2, 11, &pos, 0, 0, NULL);
         }
         break;

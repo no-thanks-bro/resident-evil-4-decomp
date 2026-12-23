@@ -203,18 +203,18 @@ void R119Main()
 static void lightningOn()
 {
     if (EffGetToolState() == 1) {
-        LightMgr.at(2)->field_0x18 = light0_on;
-        LightMgr.at(6)->field_0x18 = light1_on;
+        LightMgr.at(2)->bright = light0_on;
+        LightMgr.at(6)->bright = light1_on;
     } else if (EffGetToolState() == 2) {
-        LightMgr.at(2)->field_0x18 = light0_off;
-        LightMgr.at(6)->field_0x18 = light1_off;
+        LightMgr.at(2)->bright = light0_off;
+        LightMgr.at(6)->bright = light1_off;
     }
 }
 
 static void lightningOff()
 {
-    LightMgr.at(2)->field_0x18 = 0.509f;
-    LightMgr.at(6)->field_0x18 = 0.897f;
+    LightMgr.at(2)->bright = 0.509f;
+    LightMgr.at(6)->bright = 0.897f;
 }
 
 static void thunderTask()

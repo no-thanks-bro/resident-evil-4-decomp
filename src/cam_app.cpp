@@ -640,9 +640,9 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
     IdTexRelease((TEX_OWNER)4);
     IdTexDataLoad(tex, (TEX_OWNER)4);
     IdSys.set((_ID_FILE_HEADER*)file, 0xFF, (ID_CLASS)ID_BINOCULAR, 13, 5, 0);
-    field_0x10 = IdSys.unitPtr(1, (ID_CLASS)ID_BINOCULAR)->pos;
+    compass_left = IdSys.unitPtr(1, (ID_CLASS)ID_BINOCULAR)->pos;
     field_0x30 = IdSys.unitPtr(2, (ID_CLASS)ID_BINOCULAR)->pos;
-    field_0x20 = IdSys.unitPtr(3, (ID_CLASS)ID_BINOCULAR)->pos;
+    compass_right = IdSys.unitPtr(3, (ID_CLASS)ID_BINOCULAR)->pos;
     if (STA_CK(STATUS_FLAG_13)) {
         IdSys.unitPtr(0x30, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
         IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->be_flag &= ~8;
@@ -652,9 +652,9 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
     }
     fovy = ((CameraBinocular*)p)->fovy;
     ID_UNIT* unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
-    field_0x50 = unit->pos;
-    field_0x60 = unit->height;
-    field_0x64 = unit->width;
+    gauge_pos = unit->pos;
+    gauge_height = unit->height;
+    gauge_width = unit->width;
 }
 
 /* A letter of the compass that is on the picture now */
@@ -666,7 +666,7 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
             unit->be_flag |= 8;                                                              \
             unit->anm_flag |= 2;                                                              \
             unit->ptn_no = letter;                                                          \
-            unit->pos.x = (place - left) * (field_0x20.x - field_0x10.x) + field_0x10.x; \
+            unit->pos.x = (place - left) * (compass_right.x - compass_left.x) + compass_left.x; \
             num++;                                                                              \
         }                                                                                       \
     }
@@ -736,10 +736,10 @@ void IdBinocular::move(void* p)
     unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
     unit->v0 = gauge_rate;
     unit->v1 = 1.0f;
-    unit->pos = field_0x50;
-    unit->pos.y -= field_0x60 * gauge_rate * gauge_move;
-    unit->height = (1.0f - gauge_rate) * field_0x60 * gauge_size;
-    f32 top = (field_0x60 * 0.5f * 0.5f + unit->pos.y) * 2.0f;
+    unit->pos = gauge_pos;
+    unit->pos.y -= gauge_height * gauge_rate * gauge_move;
+    unit->height = (1.0f - gauge_rate) * gauge_height * gauge_size;
+    f32 top = (gauge_height * 0.5f * 0.5f + unit->pos.y) * 2.0f;
     for (i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 5, (ID_CLASS)ID_BINOCULAR);
         if (top < unit->now_pos.y) {
@@ -762,9 +762,9 @@ void IdBinocular::quit(void*)
 {
     ID_UNIT* unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
 
-    unit->pos = field_0x50;
-    unit->height = field_0x60;
-    unit->width = field_0x64;
+    unit->pos = gauge_pos;
+    unit->height = gauge_height;
+    unit->width = gauge_width;
     IdSys.kill(0xFF, (ID_CLASS)ID_BINOCULAR);
     SPF_OFF((STOP_FLAG)0x17);
     Cckpt.roomInit();

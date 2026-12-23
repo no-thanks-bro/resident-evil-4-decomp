@@ -239,14 +239,14 @@ static void r1_fly(cEmMine* em)
         em->pos = cross;
         info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
         if (info) {
-            if (info->field_0x00 & 1) {
-                if (info->field_0x04 != 0xD6 || info->field_0x08 != 1) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
+            if (info->flag & 1) {
+                if (info->splash_file != 0xD6 || info->splash_no != 1) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 }
             }
-            wk->est_id = info->field_0x34;
-            wk->est_no = info->field_0x38;
-            if (info->field_0x00 & 1) {
+            wk->est_id = info->mine_file;
+            wk->est_no = info->mine_no;
+            if (info->flag & 1) {
                 wk->se_type = 1;
                 wk->se_no = 0x17;
                 wk->hit_wall = 0;
@@ -272,11 +272,11 @@ static void r1_fly(cEmMine* em)
             wk->hit_wall = 0;
             info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
             if (info) {
-                if (info->field_0x04 != 0xD6 || info->field_0x08 != 1) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
+                if (info->splash_file != 0xD6 || info->splash_no != 1) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 }
-                wk->est_id = info->field_0x34;
-                wk->est_no = info->field_0x38;
+                wk->est_id = info->mine_file;
+                wk->est_no = info->mine_no;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);
             } else {
@@ -317,11 +317,11 @@ static void r1_fly(cEmMine* em)
             em->pos.y = water;
             info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
             if (info) {
-                if (info->field_0x04 != 0xD6 || info->field_0x08 != 1) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
+                if (info->splash_file != 0xD6 || info->splash_no != 1) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 }
-                wk->est_id = info->field_0x34;
-                wk->est_no = info->field_0x38;
+                wk->est_id = info->mine_file;
+                wk->est_no = info->mine_no;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);
             } else {
@@ -405,17 +405,17 @@ static void r1_flyArrow(cEmMine* em)
         em->pos = cross;
         info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
         if (info) {
-            if (info->field_0x00 & 1) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
+            if (info->flag & 1) {
+                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
             }
-            wk->est_id = info->field_0x34;
-            wk->est_no = info->field_0x38;
+            wk->est_id = info->mine_file;
+            wk->est_no = info->mine_no;
             if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                 wk->wall_effect |= 1;
-                wk->est_id = info->field_0x3c;
-                wk->est_no = info->field_0x40;
+                wk->est_id = info->rocket_file;
+                wk->est_no = info->rocket_no;
             }
-            if (info->field_0x00 & 1) {
+            if (info->flag & 1) {
                 wk->se_type = 1;
                 wk->se_no = 0x17;
                 wk->hit_wall = 0;
@@ -445,13 +445,13 @@ static void r1_flyArrow(cEmMine* em)
             em->pos.y = water;
             info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
             if (info) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
-                wk->est_id = info->field_0x34;
-                wk->est_no = info->field_0x38;
+                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                wk->est_id = info->mine_file;
+                wk->est_no = info->mine_no;
                 if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                     wk->wall_effect |= 1;
-                    wk->est_id = info->field_0x3c;
-                    wk->est_no = info->field_0x40;
+                    wk->est_id = info->rocket_file;
+                    wk->est_no = info->rocket_no;
                 }
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);
@@ -498,13 +498,13 @@ static void r1_flyArrow(cEmMine* em)
             em->pos.y = water;
             info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
             if (info) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
-                wk->est_id = info->field_0x34;
-                wk->est_no = info->field_0x38;
+                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                wk->est_id = info->mine_file;
+                wk->est_no = info->mine_no;
                 if (em->type == cEmMine::TYPE_BOMB_ARROW) {
                     wk->wall_effect |= 1;
-                    wk->est_id = info->field_0x3c;
-                    wk->est_no = info->field_0x40;
+                    wk->est_id = info->rocket_file;
+                    wk->est_no = info->rocket_no;
                 }
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);

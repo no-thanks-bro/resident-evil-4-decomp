@@ -17,7 +17,7 @@
 /* Puts everything that is seen into the lists for drawing. */
 void Trans()
 {
-    ps2gl.field_0x270 = 0;
+    ps2gl.vu_buf = 0;
     Trans_before();
     PreTexRender();
     if (!DPF_CK(DISP_FLAG_05)) {

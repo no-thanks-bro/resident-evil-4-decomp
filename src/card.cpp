@@ -1518,7 +1518,7 @@ int cCard::initSub()
     if (!workAlloc()) {
         return 0;
     }
-    mes_data = (u32*)SndMem.field_0x98;
+    mes_data = (u32*)SndMem.card_data;
     if (!(pG->card_flag & CARD_SYS_ONLY)) {
         u32 adr;
         int id = DvdReadN(save_file_name, 0, 0, 0, 0, 4, SOURCE_FILE, 3215);

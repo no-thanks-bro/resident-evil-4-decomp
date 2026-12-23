@@ -21,24 +21,24 @@ int AtEffInfo::getWepEff(u8 wep, u32& file, u32& no) const
     case 15:
     case 17:
     case 33:
-        file = field_0x24;
-        no = field_0x28;
+        file = bullet_file;
+        no = bullet_no;
         break;
     case 19:
-        file = field_0x0c;
-        no = field_0x10;
+        file = grenade_file;
+        no = grenade_no;
         break;
     case 22:
-        file = field_0x14;
-        no = field_0x18;
+        file = fire_file;
+        no = fire_no;
         break;
     case 23:
-        file = field_0x1c;
-        no = field_0x20;
+        file = light_file;
+        no = light_no;
         break;
     case 13:
-        file = field_0x3c;
-        no = field_0x40;
+        file = rocket_file;
+        no = rocket_no;
         /* falls through: the two are never used */
     case 46:
         file = EST_NONE;

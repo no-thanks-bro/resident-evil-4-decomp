@@ -3659,9 +3659,9 @@ static bool Em31AtkHitCk(cEm31* em, Vec* pos, Vec* old, u32 no)
     }
     atk = &Em31_atk[no];
     if (pG->pl_life >= 2) {
-        atk->field_0x0a |= 4;
+        atk->flag |= 4;
     } else {
-        atk->field_0x0a &= ~4;
+        atk->flag &= ~4;
     }
     hit = EmAtkHitCk(atk, pos, old, 1);
     if (hit) {

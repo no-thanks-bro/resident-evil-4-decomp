@@ -92,7 +92,7 @@ static void Obj09_SpeedUpdate(cObj09* obj, float dt)
         VECNormalize(&wk->ang_speed, &wk->ang_speed);
         PSVECScale(&wk->ang_speed, &wk->ang_speed, 16.0f);
     }
-    PSMTXMultVec(wk->mat, &wk->ang_speed, &wk->field_0xa0);
+    PSMTXMultVec(wk->mat, &wk->ang_speed, &wk->world_ang_speed);
     wk->force.x = wk->force.y = wk->force.z = 0.0f;
     wk->torque.x = wk->torque.y = wk->torque.z = 0.0f;
 }
@@ -110,7 +110,7 @@ static void Obj09_Update(cObj09* obj, float dt)
     Obj09_SpeedUpdate(obj, dt);
     PSVECScale(&wk->momentum, &d, dt);
     PSVECAdd(&wk->pos, &d, &wk->pos);
-    PSVECScale(&wk->field_0xa0, &w, dt);
+    PSVECScale(&wk->world_ang_speed, &w, dt);
     turn[0][0] = 0.0f;
     turn[0][1] = -w.z;
     turn[0][2] = w.y;
@@ -317,7 +317,7 @@ void Obj09HitCheck(cObj* p)
             PSVECScale(&force, &force, -1.0f);
             Obj09_AddForce(obj, &world, &force);
 
-            PSVECCrossProduct(&now_wk->field_0xa0, &corner, &v);
+            PSVECCrossProduct(&now_wk->world_ang_speed, &corner, &v);
             PSVECAdd(&now_wk->momentum, &v, &v);
             dot = PSVECDotProduct(&normal, &v);
             PSVECScale(&normal, &vn, dot);
@@ -460,7 +460,7 @@ static void Obj09_HitSat(cObj09* obj, OBJ09_WORK* wk, Vec* pos, Vec* corner, Vec
     PSVECScale(normal, &d, depth);
     Obj09_AddForce(obj, hit, &d);
 
-    PSVECCrossProduct(&wk->field_0xa0, corner, &v);
+    PSVECCrossProduct(&wk->world_ang_speed, corner, &v);
     PSVECAdd(&wk->momentum, &v, &v);
     dot = PSVECDotProduct(normal, &v);
     PSVECScale(normal, &vn, dot);

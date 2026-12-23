@@ -29,7 +29,7 @@ struct SAVE_GLOBAL {
     u8 level;            /* 0x15: the difficulty */
     u8 field_0x16[0xA];
     Vec field_0x20[0x34E];
-    s32 save_type;       /* 0x3500: SAVE_NORMAL ...save_type */
+    s32 save_type;       /* 0x3500: SAVE_... */
     u8 field_0x3504[0xC];
     /* size 0x3510 */
 };
@@ -59,7 +59,7 @@ public:
 struct GAME_SYSTEM {
     u32 r_no_old;        /* 0x00: the step of the game before the options were opened */
     u8 field_0x04[0x14];
-    u32 field_0x18;      /* 0x18 */
+    u32 wep_data;        /* 0x18: the memory for ReadWepData() */
     /* size 0x1C */
 };
 

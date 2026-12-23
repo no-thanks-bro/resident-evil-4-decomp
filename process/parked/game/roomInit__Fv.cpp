@@ -109,8 +109,8 @@ void roomInit()
     EatMgr.roomInit();
     EatMgr.arrayAlloc(ConsGetRoomValue(11));
     EatMgr.create(file, 0, &pos, &ang, 0);
-    SatMgr.field_0x1c = 0;
-    EatMgr.field_0x1c = 1;
+    SatMgr.se_ck = 0;
+    EatMgr.se_ck = 1;
     EatMgr.initEffInfo();
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eat_eff_water);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eat_eff_blood);

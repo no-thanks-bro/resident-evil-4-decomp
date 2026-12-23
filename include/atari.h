@@ -126,7 +126,7 @@ public:
 
 class cSatMgr : public cManager<cSat> {
 public:
-    s32 field_0x1c;                  /* 0x1C */
+    s32 se_ck;                       /* 0x1C: for SEck */
 
     cSatMgr();
     virtual void* memAlloc(u32 bytes) { return mem_alloc(bytes, NULL, 0, true, 13, 16); }

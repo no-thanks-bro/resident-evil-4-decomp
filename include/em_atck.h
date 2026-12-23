@@ -9,10 +9,10 @@ class cPlayer;
 struct tagVec;
 
 struct ATK_INFO {
-    float field_0x00;                /* 0x00 */
+    float radius;                    /* 0x00 */
     u32 field_0x04;                  /* 0x04 */
-    u16 field_0x08;                  /* 0x08 */
-    u16 field_0x0a;                  /* 0x0A */
+    u16 damage;                      /* 0x08 */
+    u16 flag;                        /* 0x0A: 4 = for LifeDownSet2(), 8 = kills */
     u32 field_0x0c;                  /* 0x0C */
     /* size 0x10 */
 };

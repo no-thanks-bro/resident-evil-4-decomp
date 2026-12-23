@@ -145,7 +145,7 @@ static f32 side_smooth = 0.6f;  /* how much of the last place stays, from frame 
 
 void CameraQuasiFPS::LRinfo(void* info)
 {
-    field_0x1a4 = (s32)info;
+    lr_info = (s32)info;
 }
 
 int CameraQuasiFPS::LRcheck()
@@ -185,7 +185,7 @@ void CameraQuasiFPS::calcDepressionRatio()
 void CameraQuasiFPS::setPlayerLocation(Mtx m, tagVec* normal)
 {
     PSMTXCopy(m, player_mtx);
-    field_0x210 = normal;
+    floor_normal = normal;
 }
 
 /* The matrix the places of the camera are measured from: that of the player, on a slope inclined with him. */
@@ -213,15 +213,15 @@ void CameraQuasiFPS::calcBaseMatrix(Mtx m)
     if (flag & 1) {
         PSMTXCopy(player_mtx, m);
     }
-    if (field_0x1b0.x != 0.0f || field_0x1b0.y != 0.0f || field_0x1b0.z != 0.0f) {
-        PSMTXMultVec(m, &field_0x1b0, &x);
+    if (base_ofs.x != 0.0f || base_ofs.y != 0.0f || base_ofs.z != 0.0f) {
+        PSMTXMultVec(m, &base_ofs, &x);
         TransMatrix(m, x);
-        memset(&field_0x1b0, 0, sizeof(Vec));
+        memset(&base_ofs, 0, sizeof(Vec));
     }
-    if (field_0x1c0.x != 0.0f || field_0x1c0.y != 0.0f || field_0x1c0.z != 0.0f) {
+    if (base_dir.x != 0.0f || base_dir.y != 0.0f || base_dir.z != 0.0f) {
         GetAxis(m, 1, y);
         GetTrans(m, pos);
-        PSVECCrossProduct(&y, &field_0x1c0, &x);
+        PSVECCrossProduct(&y, &base_dir, &x);
         if (x.x == 0.0f && x.y == 0.0f && x.z == 0.0f) {
             x.x = x.y = x.z = 0.0f;
         } else {
@@ -229,13 +229,13 @@ void CameraQuasiFPS::calcBaseMatrix(Mtx m)
         }
         PSVECCrossProduct(&x, &y, &z);
         SetMatrix(m, x, y, z, pos);
-        memset(&field_0x1c0, 0, sizeof(Vec));
+        memset(&base_dir, 0, sizeof(Vec));
     }
-    if (!pl->isKamae() && field_0x210 && !STA_CK(STATUS_FLAG_0D)) {
+    if (!pl->isKamae() && floor_normal && !STA_CK(STATUS_FLAG_0D)) {
         Vec normal;
         Vec up = { 0.0f, 1.0f, 0.0f };
 
-        normal = *field_0x210;
+        normal = *floor_normal;
         slope_ratio = slope_smooth * slope_ratio + (1.0f - slope_smooth) * floor_ratio;
         VecInternalDivisionAngle(up, slope_ratio, normal, 1.0f - slope_ratio, y);
         GetAxis(m, 0, x);
@@ -281,7 +281,7 @@ int CameraQuasiFPS::checkFBLR()
 void CameraQuasiFPS::setBlendCount(int count)
 {
     flag |= 4;
-    field_0x264 = field_0x268 = count;
+    blend_max = blend_cnt = count;
 }
 
 void CameraQuasiFPS::setFloorRatio(f32 ratio)
@@ -408,15 +408,15 @@ void CameraQuasiFPS::calcOffset(QFPS_OFFSET* out)
     QFPS_OFFSET ofs[3];
 
     if (!(flag & 8)) {
-        if (--field_0x268 > 0) {
-            field_0x260 = (f32)field_0x268 / (f32)field_0x264;
+        if (--blend_cnt > 0) {
+            blend_rate = (f32)blend_cnt / (f32)blend_max;
         } else {
             flag &= ~4;
-            field_0x260 = 0.0f;
+            blend_rate = 0.0f;
         }
     }
     if (flag & 4) {
-        f32 a = field_0x260;
+        f32 a = blend_rate;
         f32 b = 1.0f - a;
 
         for (int i = 0; i < 3; i++) {
@@ -627,7 +627,7 @@ void CameraQuasiFPS::setAreaData(_CAMERA_DATA* data)
         for (j = 0; j < 3; j++, no++) {
             if (i < 2) {
                 QFPS_OFFSET* ofs = &g_readyOfs[READY_AREA][i][j];
-                if (data->field_0x03 & 0x30) {
+                if (data->flag & 0x30) {
                     ofs->pos = data->pos[no];
                     ofs->target = data->target[no];
                     ofs->roll = data->roll[no];
@@ -635,7 +635,7 @@ void CameraQuasiFPS::setAreaData(_CAMERA_DATA* data)
                 }
             } else {
                 QFPS_OFFSET* ofs = &g_transOfs[TRANS_AREA][i - 2][j];
-                if (!(data->field_0x03 & 0x20)) {
+                if (!(data->flag & 0x20)) {
                     ofs->pos = data->pos[no];
                     ofs->target = data->target[no];
                     ofs->roll = data->roll[no];
@@ -648,12 +648,12 @@ void CameraQuasiFPS::setAreaData(_CAMERA_DATA* data)
         for (j = 0; j < 3; j++, no++) {
             if (i < 2) {
                 QFPS_OFFSET* ofs = &g_readyOfs[READY_AREA][i][j];
-                if (data->field_0x03 & 0x30) {
+                if (data->flag & 0x30) {
                     ofs->pivot = data->pos[no];
                 }
             } else {
                 QFPS_OFFSET* ofs = &g_transOfs[TRANS_AREA][i - 2][j];
-                if (!(data->field_0x03 & 0x20)) {
+                if (!(data->flag & 0x20)) {
                     ofs->pivot = data->pos[no];
                 }
             }
@@ -732,7 +732,7 @@ void CameraQuasiFPS::bindAreaCamera(_CUT_INFO* info)
     _CAMERA_DATA* data = info->data;
     CUT_AREA* area = info->area;
 
-    if (data->field_0x03 & 0x30) {
+    if (data->flag & 0x30) {
         correctOffsets(g_readyOfs[READY_AREA]);
         if (area->player & 0x5D) {
             offset_tbl[0] = &g_readyOfs[READY_AREA];
@@ -767,7 +767,7 @@ void CameraQuasiFPS::bindAreaCamera(_CUT_INFO* info)
         }
         offset_tbl[4] = area->player & 0x2 ? &g_readyOfs[READY_AREA] : &g_readyOfs[4];
     }
-    if (!(data->field_0x03 & 0x20)) {
+    if (!(data->flag & 0x20)) {
         correctOffsets(g_transOfs[TRANS_AREA]);
         if (area->player & 0x5D) {
             move_tbl[0] = &g_transOfs[TRANS_AREA];
@@ -788,15 +788,15 @@ void CameraQuasiFPS::bindAreaCamera(_CUT_INFO* info)
 
 void CameraQuasiFPS::init()
 {
-    field_0x218 = 0.8f;
+    smooth_rate = 0.8f;
     CamSmth.rate = 0.8f;
     depression = 0.0f;
     turn = 0.0f;
     field_0x214 = 0;
-    field_0x21e = 1;
+    reset = 1;
     look_cnt = 0;
     look_time = 0;
-    field_0x280 = 2;
+    fblr = 2;
     flag &= ~7;
     if (pPL) {
         setPlayerLocation(pPL->mat, pPL->floor_normal);
@@ -817,8 +817,8 @@ void CameraQuasiFPS::move()
 
     checkCameraType();
     calcBaseMatrix(m);
-    field_0x280 = checkFBLR();
-    switch (field_0x280) {
+    fblr = checkFBLR();
+    switch (fblr) {
     case 0:
         now_ofs = offset[0][0];
         old_ofs = g_readyOfs[READY_BLEND][0];
@@ -840,7 +840,7 @@ void CameraQuasiFPS::move()
     calcOffset(&ofs);
     hitCheck(m, &ofs, &hit);
     point = hit;
-    if (field_0x21e) {
+    if (reset) {
         smooth_pos = point.pos;
         smooth_target = point.target;
     } else {
@@ -861,15 +861,15 @@ void CameraQuasiFPS::move()
     case 2:
     case 4:
     case 8:
-        CamSmth.rate = field_0x218;
+        CamSmth.rate = smooth_rate;
         break;
     }
-    if (field_0x21e) {
+    if (reset) {
         CamSmth.flag |= 1;
     }
     camera.pos = cam.pos;
     camera.target = cam.target;
     camera.roll = cam.roll;
     camera.fovy = cam.fovy;
-    field_0x21e = 0;
+    reset = 0;
 }

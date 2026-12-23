@@ -312,7 +312,7 @@ void C_MTXPerspective(Mtx m, f32 fovY, f32 aspect, f32 n, f32 f)
     m[2][2] = -(g_zmax * n - g_zmin * f) / (f - n);
     m[3][2] = (g_zmax * f * n - g_zmin * f * n) / (f - n);
     gl = &ps2gl;
-    gl->field_0x110 = fovY;
+    gl->scr_dist = fovY;
 }
 
 void C_MTXOrtho(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f)

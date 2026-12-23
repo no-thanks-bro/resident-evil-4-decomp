@@ -77,7 +77,7 @@ void Esp08_Trans(cEsp* esp)
     float x, y;
 
     if (esp->type != 0) {
-        func_00289970((cEsp08*)esp, esp->field_0x121);
+        func_00289970((cEsp08*)esp, esp->shift_rate);
         return;
     }
     if (!EspGetAnmAddr(esp->tex_id, &anm)) {

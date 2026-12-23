@@ -62,7 +62,7 @@ void Cloth::Set(tagVec ang, tagVec pos, u8 x, u8 y, float x_len, float y_len, fl
     this->x_len = x_len;
     this->y_len = y_len;
     this->scale = scale;
-    field_0x88 = wave;
+    fix_type = wave;
     RotMatrix(mtx, ang);
     TransMatrix(mtx, pos);
 
@@ -108,11 +108,11 @@ void Cloth::Set(tagVec ang, tagVec pos, u8 x, u8 y, float x_len, float y_len, fl
     this->tlut_obj = tlut_obj;
     this->tex_obj = tex_obj;
     be_flag = 0x31;
-    field_0x80 = 0x80;
-    field_0x81 = 0x80;
-    field_0x82 = 0x80;
-    field_0x83 = 0x80;
-    field_0x8c = 0;
+    r = 0x80;
+    g = 0x80;
+    b = 0x80;
+    a = 0x80;
+    add_blend = 0;
 }
 
 void Cloth::SetPosAng(tagVec ang, tagVec pos)
@@ -204,10 +204,10 @@ int PullCloth(Cloth** cloth)
 void Cloth::move()
 {
     for (int i = 0; i < y_num; i++) {
-        if (field_0x88 == 0 && i == 0) {
+        if (fix_type == 0 && i == 0) {
             continue;
         }
-        if (field_0x88 != 0 && (i >= 0 && i < 4)) {
+        if (fix_type != 0 && (i >= 0 && i < 4)) {
             continue;
         }
         for (int j = 0; j < x_num; j++) {
@@ -268,7 +268,7 @@ void clothTrans(void* p)
 
     u64 alpha;
     u32 zmsk;
-    if (cloth->field_0x8c == 0) {
+    if (cloth->add_blend == 0) {
         alpha = SCE_GS_SET_ALPHA(0, 1, 0, 1, 0x80);
         zmsk = 0;
     } else {
@@ -313,9 +313,9 @@ void clothTrans(void* p)
                 skip = 2;
                 continue;
             }
-            PutQuad(&cloth->otw, SCE_GS_SET_RGBAQ(cloth->field_0x80, cloth->field_0x81, cloth->field_0x82, cloth->field_0x83, *(u32*)&st.w),
+            PutQuad(&cloth->otw, SCE_GS_SET_RGBAQ(cloth->r, cloth->g, cloth->b, cloth->a, *(u32*)&st.w),
                     SCE_GS_RGBAQ);
-            if ((*tex)->field_0x06 & 1) {
+            if ((*tex)->flag & 1) {
                 AddST(otw->vif1_ptr, st.y, st.x);
             } else {
                 AddST(otw->vif1_ptr, st.x, st.y);

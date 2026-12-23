@@ -15,7 +15,7 @@ struct tagESP4C_WK {
     u8 type;          /* 0x00 */
     u8 field_0x01;    /* 0x01 */
     u8 tex_id;        /* 0x02 */
-    u8 field_0x03;    /* 0x03 */
+    u8 flat;          /* 0x03: instead of ESPGEN_WATER_WORK::flat */
     u16 field_0x04;   /* 0x04 */
     u16 field_0x06;   /* 0x06 */
     float field_0x08; /* 0x08 */

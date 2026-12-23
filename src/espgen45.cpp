@@ -83,7 +83,7 @@ static void espgen45_R0_Move(cEspgen* gen)
         PSMTXScale(scale, size, size * 0.05f + 100.0f, size);
         PSMTXConcat(wk->mat, scale, wk->mat);
     }
-    u8 flat = param_over_write == 0 ? wk->flat : water_param.field_0x03;
+    u8 flat = param_over_write == 0 ? wk->flat : water_param.flat;
     rate = 1.0f - flat / 255.0f;
     if (rate == 0.0f) {
         rate = 0.0001f;

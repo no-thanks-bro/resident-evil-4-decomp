@@ -19,9 +19,9 @@ public:
     int used;           /* 0x10 */
     u8 field_0x14[0x40];
     int field_0x54;     /* 0x54 */
-    u8 field_0x58;      /* 0x58 */
+    u8 no;              /* 0x58: as the number of a texture, TEXBLEND_TEX::render_no */
     u8 field_0x59;      /* 0x59 */
-    u16 field_0x5a;     /* 0x5A: the bit of this texture for effects */
+    u16 est_flag;       /* 0x5A: the bit of this texture for EstSet() */
     int width;          /* 0x5C */
     int height;         /* 0x60 */
     RTX_REPTYPE type;   /* 0x64 */

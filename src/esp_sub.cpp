@@ -165,7 +165,7 @@ void EspCommonTrans(cEsp* esp)
     float w, h, x, y;
 
     if (esp->type != 0) {
-        EspTransType(esp, esp->field_0x121, esp->type);
+        EspTransType(esp, esp->shift_rate, esp->type);
         return;
     }
     if (!EspGetAnmAddr(esp->tex_id, &anm)) {
@@ -929,7 +929,7 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
         esp->anm_count = tbl->anm_count;
         esp->parent_time = tbl->parent_time;
         esp->type = tbl->type;
-        esp->field_0x121 = tbl->field_0xc4;
+        esp->shift_rate = tbl->shift_rate;
         esp->mask_tex_id = tbl->mask_tex_id;
         esp->fade_start = tbl->fade_start * 10;
         esp->fade_end = tbl->fade_end * 10;
@@ -1089,12 +1089,12 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
         }
         switch (esp->type) {
         case 7:
-            esp->field_0x144 = (s16)(tbl->prm_vec[2].x = LIMIT(tbl->prm_vec[2].x, -10.0f, 10.0f));
+            esp->shimmer = (s16)(tbl->prm_vec[2].x = LIMIT(tbl->prm_vec[2].x, -10.0f, 10.0f));
             esp->field_0x146 = (s16)(tbl->prm_vec[2].y = LIMIT(tbl->prm_vec[2].y, -10.0f, 10.0f));
             break;
         case 3:
         case 4:
-            esp->field_0x144 = (s16)((tbl->prm_vec[2].x = LIMIT(tbl->prm_vec[2].x, -360.0f, 360.0f)) * 10.0f);
+            esp->shimmer = (s16)((tbl->prm_vec[2].x = LIMIT(tbl->prm_vec[2].x, -360.0f, 360.0f)) * 10.0f);
             esp->field_0x146 = (s16)((tbl->prm_vec[2].y = LIMIT(tbl->prm_vec[2].y, -360.0f, 360.0f)) * 10.0f);
             break;
         }
@@ -1511,8 +1511,8 @@ void EspMoveShimmer(cEsp* esp, tagVec* st, tagVec center, int* turn, float scale
         break;
     case 3:
         size = scale * 0.5f;
-        if (esp->field_0x144) {
-            float ang = (float)esp->time * esp->field_0x144 * 0.1f * (PI / 180.0f);
+        if (esp->shimmer) {
+            float ang = (float)esp->time * esp->shimmer * 0.1f * (PI / 180.0f);
 
             if (*turn & 1) {
                 st->y -= Vu0Sinf(ang) * size;
@@ -1533,8 +1533,8 @@ void EspMoveShimmer(cEsp* esp, tagVec* st, tagVec center, int* turn, float scale
         break;
     case 4:
         size = scale * 0.5f;
-        if (esp->field_0x144) {
-            float ang = (float)esp->time * esp->field_0x144 * 0.1f * (PI / 180.0f);
+        if (esp->shimmer) {
+            float ang = (float)esp->time * esp->shimmer * 0.1f * (PI / 180.0f);
 
             if (*turn & 1) {
                 st->y -= Vu0Sinf(ang) * size;
@@ -1599,7 +1599,7 @@ void EspMoveShimmer(cEsp* esp, tagVec* st, tagVec center, int* turn, float scale
         break;
     case 7:
         size = scale * 0.1f * esp->time;
-        st->x += esp->field_0x144 * 0.5f * size;
+        st->x += esp->shimmer * 0.5f * size;
         st->y += esp->field_0x146 * 0.5f * size;
         break;
     }

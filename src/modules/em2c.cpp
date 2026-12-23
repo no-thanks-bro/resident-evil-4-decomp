@@ -6663,10 +6663,10 @@ static void Em2cTexInit(cEm2c* em)
 
     wk->tex_render = Ctrl12GetTexRenderEm2c(wk->ctrl12);
     if (wk->tex_render) {
-        tbl->field_0x00 = 1;
+        tbl->num = 1;
         tbl->field_0x01 = 0;
-        tbl->field_0x04 = 0xF7;
-        tbl->field_0x05 = wk->tex_render->field_0x58;
+        tbl->tex[0].no = 0xF7;
+        tbl->tex[0].render_no = wk->tex_render->no;
         wk->tex_render->type = (RTX_REPTYPE)1;
         tex = wk->tex_render;
         tex->width = 64;

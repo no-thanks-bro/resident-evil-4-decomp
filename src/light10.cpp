@@ -14,9 +14,9 @@ void Light10_Move(cLight* light)
         work->timer--;
         return;
     }
-    light->field_0x18 *= 0.3f;
-    if (light->field_0x18 < 0.1f) {
-        light->field_0x18 = 0.0f;
+    light->bright *= 0.3f;
+    if (light->bright < 0.1f) {
+        light->bright = 0.0f;
         delete light;
     }
 }

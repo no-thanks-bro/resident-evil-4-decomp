@@ -178,10 +178,10 @@ void MessageFont::create(short w, short h, void* file, s8* tbl)
     tex_palette = (TEXPalette*)file;
     PS2TEX::Assign((TEXPalette*)file);
     header = tex_palette->header;
-    tex_width = header->field_0x00;
-    tex_height = header->field_0x02;
-    header->field_0x00 = Unite_size(tex_width);
-    header->field_0x02 = Unite_size(tex_height);
+    tex_width = header->width;
+    tex_height = header->height;
+    header->width = Unite_size(tex_width);
+    header->height = Unite_size(tex_height);
     if (tex_palette->num == 1) {
         tex = header;
         state = 1;

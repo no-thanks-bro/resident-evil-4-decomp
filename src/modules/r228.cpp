@@ -354,20 +354,20 @@ static void setTexBlend()
     cObj* obj;
 
     if (GetTexRenderMgr(&pWork->tex_render[0])) {
-        blend0->field_0x00 = 1;
+        blend0->num = 1;
         blend0->field_0x01 = 0;
         blend0->tex[0].no = 0xF7;
-        blend0->tex[0].render_no = pWork->tex_render[0]->field_0x58;
+        blend0->tex[0].render_no = pWork->tex_render[0]->no;
         pWork->tex_render[0]->type = (RTX_REPTYPE)1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->field_0x5a | 1, 0, NULL, NULL);
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
     }
     if (GetTexRenderMgr(&pWork->tex_render[1])) {
-        blend1->field_0x00 = 1;
+        blend1->num = 1;
         blend1->field_0x01 = 0;
         blend1->tex[0].no = 0xF7;
-        blend1->tex[0].render_no = pWork->tex_render[1]->field_0x58;
+        blend1->tex[0].render_no = pWork->tex_render[1]->no;
         pWork->tex_render[1]->type = (RTX_REPTYPE)1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, pWork->tex_render[1]->field_0x5a | 1, 0, NULL, NULL);
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(2);
     obj->model_info->setTexBlendTbl(blend0);

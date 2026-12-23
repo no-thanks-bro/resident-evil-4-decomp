@@ -47,10 +47,10 @@ void cEsp4e::move()
     RotMatrix(inv, ang);
     PSMTXInverse(inv, inv);
     PSMTXMultVec(inv, &wind, &wind);
-    cloth->field_0x80 = (u8)r >> 1;
-    cloth->field_0x81 = (u8)g >> 1;
-    cloth->field_0x82 = (u8)b >> 1;
-    cloth->field_0x83 = (u8)a >> 1;
+    cloth->r = (u8)r >> 1;
+    cloth->g = (u8)g >> 1;
+    cloth->b = (u8)b >> 1;
+    cloth->a = (u8)a >> 1;
     cloth->calcSpeed(0.98f);
     cloth->move();
     cloth->calcNormal();
@@ -135,7 +135,7 @@ int cEsp4e::SetFreeWork(cEspSeqTbl* tbl, u32*)
         wk->cloth->Set(ang, pos, x_num, y_num, scale_x, scale_y * 2.1432946f, 60.857143f, &wk->tex, NULL, NULL, mode);
     }
     if (tbl->blend) {
-        wk->cloth->field_0x8c = 1;
+        wk->cloth->add_blend = 1;
     }
     wk->speed_y = tbl->prm[0];
     wk->wave_y = tbl->prm[1];

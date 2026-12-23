@@ -86,8 +86,8 @@ int GetTexRenderMgr(TexRenderMng** p)
     }
     *p = &g_RndMgr[num];
     (*p)->Init();
-    (*p)->field_0x58 = num + 0xF8;
-    (*p)->field_0x5a = 8 << num;
+    (*p)->no = num + 0xF8;
+    (*p)->est_flag = 8 << num;
     num++;
     (*p)->used = 1;
     return 1;
@@ -102,9 +102,9 @@ void TexRenderMng::Init()
 {
     used = 0;
     field_0x54 = 0;
-    field_0x58 = 0;
+    no = 0;
     field_0x59 = 0;
-    field_0x5a = 0;
+    est_flag = 0;
     type = RTX_REPTYPE_0;
     width = 128;
     height = 128;

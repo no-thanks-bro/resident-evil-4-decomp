@@ -9,8 +9,8 @@ struct cEspSeqTbl;
 
 struct ESP46_WORK {
     int type;      /* 0x00 */
-    u8 field_0x04; /* 0x04 */
-    u8 field_0x05; /* 0x05 */
+    u8 priority;   /* 0x04 */
+    u8 filter_flag; /* 0x05 */
 };
 
 /* The glare filter. */

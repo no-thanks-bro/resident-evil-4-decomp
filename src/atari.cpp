@@ -42,8 +42,8 @@ int cSatMgr::check(cModel* model, u32 flag)
         hit = checkRect(model);
     } else {
         cAtariInfo* top = info;
-        while (info->field_0x60) {
-            info = (cAtariInfo*)info->field_0x60;
+        while (info->next) {
+            info = (cAtariInfo*)info->next;
             if (scrAtCheckSphere(model, info, flag) != 0.0f) {
                 hit = 1;
             }
@@ -169,8 +169,8 @@ int cSatMgr::checkAir(cModel* model, u32 flag)
 
     if (info->flag & 0x100) {
         cAtariInfo* top = info;
-        while (info->field_0x60) {
-            info = (cAtariInfo*)info->field_0x60;
+        while (info->next) {
+            info = (cAtariInfo*)info->next;
             if (scrAtCheckSphereAir(model, info, flag) != 0.0f) {
                 hit = 1;
             }
@@ -504,14 +504,14 @@ void cEatMgr::initEffInfo()
 {
     for (int i = 0; i < EAT_EFFECT_MAX; i++) {
         memset(&eff_info[i], 0, sizeof(AtEffInfo));
-        eff_info[i].field_0x04 = EST_NONE;
-        eff_info[i].field_0x0c = EST_NONE;
-        eff_info[i].field_0x14 = EST_NONE;
-        eff_info[i].field_0x1c = EST_NONE;
-        eff_info[i].field_0x24 = EST_NONE;
+        eff_info[i].splash_file = EST_NONE;
+        eff_info[i].grenade_file = EST_NONE;
+        eff_info[i].fire_file = EST_NONE;
+        eff_info[i].light_file = EST_NONE;
+        eff_info[i].bullet_file = EST_NONE;
         eff_info[i].field_0x2c = EST_NONE;
-        eff_info[i].field_0x34 = EST_NONE;
-        eff_info[i].field_0x3c = EST_NONE;
+        eff_info[i].mine_file = EST_NONE;
+        eff_info[i].rocket_file = EST_NONE;
         eff_regist[i] = 0;
     }
 }
@@ -519,38 +519,38 @@ void cEatMgr::initEffInfo()
 void cEatMgr::registEffInfo(EAT_EFFECT_TYPE type, const AtEffInfo* info)
 {
     eff_regist[type] = 1;
-    eff_info[type].field_0x00 = info->field_0x00;
-    if (info->field_0x04 != EST_NONE || info->field_0x08 == 1) {
-        eff_info[type].field_0x04 = info->field_0x04;
-        eff_info[type].field_0x08 = info->field_0x08;
+    eff_info[type].flag = info->flag;
+    if (info->splash_file != EST_NONE || info->splash_no == 1) {
+        eff_info[type].splash_file = info->splash_file;
+        eff_info[type].splash_no = info->splash_no;
     }
-    if (info->field_0x0c != EST_NONE || info->field_0x08 == 1) {
-        eff_info[type].field_0x0c = info->field_0x0c;
-        eff_info[type].field_0x10 = info->field_0x10;
+    if (info->grenade_file != EST_NONE || info->splash_no == 1) {
+        eff_info[type].grenade_file = info->grenade_file;
+        eff_info[type].grenade_no = info->grenade_no;
     }
-    if (info->field_0x14 != EST_NONE || info->field_0x08 == 1) {
-        eff_info[type].field_0x14 = info->field_0x14;
-        eff_info[type].field_0x18 = info->field_0x18;
+    if (info->fire_file != EST_NONE || info->splash_no == 1) {
+        eff_info[type].fire_file = info->fire_file;
+        eff_info[type].fire_no = info->fire_no;
     }
-    if (info->field_0x1c != EST_NONE || info->field_0x08 == 1) {
-        eff_info[type].field_0x1c = info->field_0x1c;
-        eff_info[type].field_0x20 = info->field_0x20;
+    if (info->light_file != EST_NONE || info->splash_no == 1) {
+        eff_info[type].light_file = info->light_file;
+        eff_info[type].light_no = info->light_no;
     }
-    if (info->field_0x24 != EST_NONE || info->field_0x08 == 1) {
-        eff_info[type].field_0x24 = info->field_0x24;
-        eff_info[type].field_0x28 = info->field_0x28;
+    if (info->bullet_file != EST_NONE || info->splash_no == 1) {
+        eff_info[type].bullet_file = info->bullet_file;
+        eff_info[type].bullet_no = info->bullet_no;
     }
-    if (info->field_0x2c != EST_NONE || info->field_0x08 == 1) {
+    if (info->field_0x2c != EST_NONE || info->splash_no == 1) {
         eff_info[type].field_0x2c = info->field_0x2c;
         eff_info[type].field_0x30 = info->field_0x30;
     }
-    if (info->field_0x34 != EST_NONE || info->field_0x08 == 1) {
-        eff_info[type].field_0x34 = info->field_0x34;
-        eff_info[type].field_0x38 = info->field_0x38;
+    if (info->mine_file != EST_NONE || info->splash_no == 1) {
+        eff_info[type].mine_file = info->mine_file;
+        eff_info[type].mine_no = info->mine_no;
     }
-    if (info->field_0x3c != EST_NONE || info->field_0x08 == 1) {
-        eff_info[type].field_0x3c = info->field_0x3c;
-        eff_info[type].field_0x40 = info->field_0x40;
+    if (info->rocket_file != EST_NONE || info->splash_no == 1) {
+        eff_info[type].rocket_file = info->rocket_file;
+        eff_info[type].rocket_no = info->rocket_no;
     }
 }
 
@@ -712,7 +712,7 @@ int cSatMgr::hitCheck2(const tagVec& from, tagVec& to, tagVec* pos, tagVec** nor
     tagVec* n;
     int ret = 0;
 
-    SEck = field_0x1c;
+    SEck = se_ck;
     hit = to;
     for (u32 i = 0; i < getArrayNum(); i++) {
         cSat* sat = fastAt(i);
@@ -751,7 +751,7 @@ int cSatMgr::hitCheck3(const tagVec& from, tagVec& to, u32 attr, u32 flag)
     Vec b;
     int ret = 0;
 
-    SEck = field_0x1c;
+    SEck = se_ck;
     hit = to;
     for (u32 i = 0; i < getArrayNum(); i++) {
         cSat* sat = fastAt(i);

@@ -61,11 +61,11 @@ void cEsp09::move()
     if (!CommonMove()) {
         return;
     }
-    switch (field_0x10) {
+    switch (r_no) {
     case 0:
         wk->hide = 1;
         reset_trace(this);
-        field_0x10++;
+        r_no++;
         break;
     case 1:
         if (wk->flag & 2) {

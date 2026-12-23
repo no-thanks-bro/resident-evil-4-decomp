@@ -21,11 +21,11 @@ struct ATTACH_CAMERA {
     Mtx* base;                       /* 0x00: the matrix it is in */
     u8 field_0x04[0xc];              /* 0x04 */
     Mtx mtx;                         /* 0x10: the model's when the motion began */
-    Vec value[5];                    /* 0x50: the place, the target, the roll, the angle of view and field_0xc4 */
+    Vec value[5];                    /* 0x50: the place, the target, the roll, the angle of view and hokan_time */
     u16 key_no[5][3];                /* 0xA0 */
     u8 track[5];                     /* 0xBE: the tracks of these, 0xFF = none */
     u8 type;                         /* 0xC3: 1 = moves with the model, 2 = stays where it began */
-    u8 field_0xc4;                   /* 0xC4 */
+    u8 hokan_time;                   /* 0xC4: how long the change to this camera takes */
     u8 field_0xc5[0x3];              /* 0xC5 */
     /* size 0xD0 */
 };
@@ -77,14 +77,14 @@ struct _CAMERA_DATA {
     u8 field_0x00;                   /* 0x00 */
     s8 camera_no;                    /* 0x01 */
     s8 type;                         /* 0x02 */
-    u8 field_0x03;                   /* 0x03 */
-    float field_0x04;                /* 0x04 */
-    float field_0x08;                /* 0x08 */
-    float field_0x0c;                /* 0x0C */
+    u8 flag;                         /* 0x03 */
+    float ofs_x;                     /* 0x04: from the player */
+    float ofs_y;                     /* 0x08 */
+    float ofs_z;                     /* 0x0C */
     u16* time;                       /* 0x10: of the keys, or NULL = one each second */
     float field_0x14;                /* 0x14 */
-    float field_0x18;                /* 0x18 */
-    float field_0x1c;                /* 0x1C */
+    float target_ofs_y;              /* 0x18 */
+    float target_ofs_z;              /* 0x1C */
     s32 num;                         /* 0x20 */
     Vec* pos;                        /* 0x24 */
     Vec* target;                     /* 0x28 */
@@ -190,7 +190,7 @@ public:
     cModel* attach_model[ATTACH_MAX]; /* 0x10 */
     cModel* now_model;               /* 0x1C */
     float scope_param[2];            /* 0x20 */
-    u8 field_0x28;                   /* 0x28: 0x1 = in use, 0x4 = stopped */
+    u8 be_flag;                      /* 0x28: 1 = in use, 4 = stopped */
     u8 field_0x29[0x3];              /* 0x29 */
     u32 flag;                        /* 0x2C: CAM_FLAG_... */
     u32 state;                       /* 0x30: CAM_STATE_... */
@@ -219,12 +219,12 @@ public:
     s32 battle_wait;                 /* 0x87C */
     Vec aim;                         /* 0x880 */
     u8 field_0x890[0x30];            /* 0x890 */
-    float field_0x8c0;               /* 0x8C0: degrees, the angle of view */
+    float fovy;                      /* 0x8C0: degrees */
     float field_0x8c4;               /* 0x8C4 */
-    float field_0x8c8;               /* 0x8C8 */
+    float back_max;                  /* 0x8C8: how far the player may go back before the rail camera turns */
     float turn_max;                  /* 0x8CC: radians */
     float pitch_max;                 /* 0x8D0 */
-    s32 field_0x8d4;                 /* 0x8D4 */
+    s32 key_cnt_max;                 /* 0x8D4 */
     float stick_rate;                /* 0x8D8 */
     float smooth_rate;               /* 0x8DC */
     Vec pos_ofs;                     /* 0x8E0 */

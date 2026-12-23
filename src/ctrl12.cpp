@@ -95,7 +95,7 @@ TexRenderMng* Ctrl12GetTexRenderEm2b(cCtrl* ctrl)
     if (wk->tex_em2b == NULL) {
         GetTexRenderMgr(&wk->tex_em2b);
         if (wk->tex_em2b) {
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0x42, wk->tex_em2b->field_0x5a | 1, 0, NULL, NULL);
+            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0x42, wk->tex_em2b->est_flag | 1, 0, NULL, NULL);
         }
     }
     return wk->tex_em2b;
@@ -109,7 +109,7 @@ TexRenderMng* Ctrl12GetTexRenderEm2c(cCtrl* ctrl)
     CTRL12_WORK* wk = (CTRL12_WORK*)ctrl->work;
     if (wk->tex_em2c == NULL) {
         GetTexRenderMgr(&wk->tex_em2c);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x24, 0, wk->tex_em2c->field_0x5a | 0x801, 0, NULL, NULL);
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x24, 0, wk->tex_em2c->est_flag | 0x801, 0, NULL, NULL);
     }
     return wk->tex_em2c;
 }

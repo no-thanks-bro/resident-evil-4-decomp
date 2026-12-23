@@ -188,7 +188,7 @@ void CalculateShape_new(cModelInfo* info, float frame, u32 data, u32 point)
     u32 item = (u32)table->item;
     set->frame = frame;
     set->max_frame = mot->max_frame;
-    set->field_0x8 = 2;
+    set->flag = 2;
     float rate = 1.0f / (1 << model->point_shift);
     float scale = 1 << model->point_shift;
 

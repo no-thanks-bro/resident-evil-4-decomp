@@ -18,15 +18,15 @@ struct WEIGHT {
 };
 
 struct cPolyHeader {
-    u8 field_0x00;                   /* 0x00 ? */
-    u8 field_0x01;                   /* 0x01 ? */
+    u8 flag;                         /* 0x00: 4 = with alpha, 0x13 = with a highlight */
+    u8 tex_no;                       /* 0x01 */
     u8 field_0x02[0x2];              /* 0x02 */
-    u8 field_0x04;                   /* 0x04 ? */
-    u8 field_0x05;                   /* 0x05 ? */
-    u8 field_0x06;                   /* 0x06 ? */
-    u8 field_0x07;                   /* 0x07 ? */
+    u8 spec_tex_no;                  /* 0x04: the picture of the highlight */
+    u8 spec_r;                       /* 0x05 */
+    u8 spec_g;                       /* 0x06 */
+    u8 spec_b;                       /* 0x07 */
     u8 field_0x08[0x2];              /* 0x08 */
-    u8 field_0x0a;                   /* 0x0A ? */
+    u8 spec_size;                    /* 0x0A: in hundredths, 0 = 50 */
     u8 field_0x0b[0x1];              /* 0x0B */
     u32 num;                         /* 0x0C: how many polygons, or an offset to their packets */
     /* size 0x10 */

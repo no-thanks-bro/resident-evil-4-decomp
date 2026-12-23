@@ -219,7 +219,7 @@ static void gameInit()
         SYS_OFF(SYSTEM_FLAG_1A);
     }
     if (SYS_CK(SYSTEM_FLAG_01) || pG->pl_type == 4) {
-        Game.field_0x18 = (u32)mem_alloc(0x70000, NULL, 0, true, 13, 16);
+        Game.wep_data = (u32)mem_alloc(0x70000, NULL, 0, true, 13, 16);
     }
     if (pG->not_easy == 0) {
         if (pG->level == 0) {

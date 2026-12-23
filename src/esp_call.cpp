@@ -164,7 +164,7 @@ void EspFootCall(ESP_FOOT_TYPE type, u8 ground, tagVec* pos)
             p.x = pl->pos.x;
             p.y = floor;
             p.z = pl->pos.z;
-            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->field_0x20, pl->room_eff->field_0x24, 0, 0, NULL, NULL);
+            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->foot0_file, pl->room_eff->foot0_no, 0, 0, NULL, NULL);
             break;
         }
         break;
@@ -184,7 +184,7 @@ void EspFootCall(ESP_FOOT_TYPE type, u8 ground, tagVec* pos)
             p.x = pl->pos.x;
             p.y = floor;
             p.z = pl->pos.z;
-            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->field_0x28, pl->room_eff->field_0x2c, 0, 0, NULL, NULL);
+            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->foot1_file, pl->room_eff->foot1_no, 0, 0, NULL, NULL);
             break;
         }
         break;
@@ -305,12 +305,12 @@ void EffEm2d_setTexRender(cModel* model)
         }
         STA_ON(STATUS_FLAG_3B);
         g_pMgr->height = g_pMgr->width = 64;
-        tbl->field_0x00 = 1;
-        tbl->field_0x04 = 0xF7;
+        tbl->num = 1;
+        tbl->tex[0].no = 0xF7;
         tbl->field_0x01 = 0;
-        tbl->field_0x05 = g_pMgr->field_0x58;
+        tbl->tex[0].render_no = g_pMgr->no;
         g_pMgr->type = (RTX_REPTYPE)1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x25, 0x1F, g_pMgr->field_0x5a | 0x801, 0, NULL, NULL);
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x25, 0x1F, g_pMgr->est_flag | 0x801, 0, NULL, NULL);
     }
     model->model_info->setTexBlendTbl(tbl);
     model->model_info->setBlendRatio(0);

@@ -30,7 +30,7 @@ struct SND_SE {
     s8 vol2_curve; /* 0x01: the curves of the file "STB", -1 = none */
     s8 vol_curve;  /* 0x02 */
     s8 pitch_curve; /* 0x03 */
-    s8 field_0x04;
+    s8 curve;
     u8 vol;        /* 0x05 */
     int floor;     /* 0x08: depends on the floor the player stands on */
     int dist;      /* 0x0C: depends on the distance */
@@ -70,7 +70,7 @@ struct SND_DIST {
     s8 vol2_curve;
     s8 vol_curve;      /* 0x1 */
     s8 pitch_curve[2]; /* 0x2: mono and stereo, surround */
-    s8 field_0x4[2];   /* 0x4 */
+    s8 curve[2];       /* 0x4: the second one with surround sound */
 };
 
 struct SND_STB {
@@ -93,7 +93,7 @@ struct SND_WORK {
     u32 bgm_bd_end;         /* 0x88 */
     u8 bgm_blk[2];          /* 0x8C: which music is in blocks 3 and 4, 0xFF = none */
     u16 door_no;            /* 0x8E */
-    u32 field_0x90;         /* 0x90 */
+    u32 room_ready;         /* 0x90: SndRoomStartInit() is done */
     SE_AT_FILE* se_at_file; /* 0x94: the sounds of places in the room */
     SE_AT* se_at;           /* 0x98 */
     SND_STB* stb;           /* 0x9C */
@@ -136,7 +136,7 @@ struct SND_MEM {
     u32 hd[14];      /* 0x14 */
     u32 bd[14];      /* 0x4C */
     u8 field_0x84[0x14];
-    u32 field_0x98;  /* 0x98: the files of the memory card */
+    u32 card_data;   /* 0x98: the files of the memory card */
     u32 field_0x9c;  /* 0x9C: behind them */
 };
 

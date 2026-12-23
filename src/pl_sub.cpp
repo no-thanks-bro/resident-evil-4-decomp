@@ -1873,16 +1873,16 @@ void PlWaterProc(cPlayer* pl)
 {
     if (!STA_CK(STATUS_FLAG_2A)) {
         if (++water_cnt % 13 == 0) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->field_0x00, pl->room_eff->field_0x04, 0, 0, pl, NULL);
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->stand_file, pl->room_eff->stand_no, 0, 0, pl, NULL);
         }
         float dist = GetDistance(&pl->field_0x650, &pl->pos);
         if (water_wait) {
             water_wait--;
         } else if (dist > water_run) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->field_0x10, pl->room_eff->field_0x14, 0, 0, pl, NULL);
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->run_file, pl->room_eff->run_no, 0, 0, pl, NULL);
             water_wait = 10;
         } else if (dist > water_walk) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->field_0x08, pl->room_eff->field_0x0c, 0, 0, pl, NULL);
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->walk_file, pl->room_eff->walk_no, 0, 0, pl, NULL);
             water_wait = 16;
         }
         if (dist > water_walk) {

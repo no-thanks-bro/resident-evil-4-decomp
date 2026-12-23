@@ -126,7 +126,7 @@ static void Evt_R229S00_Func(Event* evt, u32 arg)
         pWork->light = LightMgr.create((cLightMgr::LIT_TYPE)1, 7, 7, 0);
         break;
     case EVT_FUNC_MOVE:
-        pWork->light->field_0x20 = pG->camera.pos;
+        pWork->light->pos = pG->camera.pos;
         break;
     case EVT_FUNC_END:
         break;
@@ -141,12 +141,12 @@ static void setTexBlend()
     cObj* obj;
 
     if (GetTexRenderMgr(&pWork->tex_render[0])) {
-        lava->field_0x00 = 1;
+        lava->num = 1;
         lava->field_0x01 = 0;
         lava->tex[0].no = 0xF7;
-        lava->tex[0].render_no = pWork->tex_render[0]->field_0x58;
+        lava->tex[0].render_no = pWork->tex_render[0]->no;
         pWork->tex_render[0]->type = (RTX_REPTYPE)1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->field_0x5a | 1, 0, NULL, NULL);
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(0xA);
     obj->model_info->setTexBlendTbl(lava);
@@ -177,12 +177,12 @@ static void setTexBlend()
     obj->field_0x15c_b[3] = 0x10;
     obj->field_0x160 = 0x30;
     if (GetTexRenderMgr(&pWork->tex_render[1])) {
-        fire->field_0x00 = 1;
+        fire->num = 1;
         fire->field_0x01 = 0;
         fire->tex[0].no = 0xF7;
-        fire->tex[0].render_no = pWork->tex_render[1]->field_0x58;
+        fire->tex[0].render_no = pWork->tex_render[1]->no;
         pWork->tex_render[1]->type = (RTX_REPTYPE)1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, pWork->tex_render[1]->field_0x5a | 1, 0, NULL, NULL);
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(0xF);
     obj->model_info->setTexBlendTbl(fire);

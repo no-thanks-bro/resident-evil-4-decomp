@@ -405,7 +405,7 @@ static void bladeHit(R205_BLADE* blade)
     CamCtrl.point = cam.point;
     CamCtrl.interpolation.cnt = 0;
     CamSmth.rate = 0.0f;
-    CamCtrl.field_0x28 |= 4;
+    CamCtrl.be_flag |= 4;
     SceExit();
 }
 

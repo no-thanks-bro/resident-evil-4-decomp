@@ -37,7 +37,7 @@ struct WINDOW_DATA {
     s32 thin;                        /* 0x44 */
     s32 frame;                       /* 0x48: 1 = has a frame around it */
     s32 amb;                         /* 0x4C: ETC_AMB_KIND */
-    u8 field_0x50;                   /* 0x50 */
+    u8 ot_kind;                      /* 0x50 */
 };
 
 WINDOW_DATA WindowData[] = {
@@ -249,7 +249,7 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     atari_info.off();
     be_flag &= ~0x10;
     setTarget(0, 0.0f, 0.0f, 0.0f);
-    ot_kind = WindowData[this->type].field_0x50;
+    ot_kind = WindowData[this->type].ot_kind;
     setNoSuspend(1);
     if (WindowData[this->type].through == 1) {
         CalFloor();

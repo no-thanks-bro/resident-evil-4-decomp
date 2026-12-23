@@ -899,7 +899,7 @@ void CameraControl::areaHitCheck()
 void CameraControl::roomInit()
 {
     STA_ON(STATUS_FLAG_17);
-    if (!file) { field_0x28 = 0; } else {
+    if (!file) { be_flag = 0; } else {
         CAM_FILE* f = file;
         flag = CAM_FLAG_RESET;
         s8 version = cameraDataVersion(f->id);
@@ -907,22 +907,22 @@ void CameraControl::roomInit()
         case 2:
         case 3:
         case 4:
-            field_0x28 |= 1;
+            be_flag |= 1;
             break;
         case -1:
         case 0:
         case 1:
-            field_0x28 |= 1;
+            be_flag |= 1;
             flag |= CAM_FLAG_NO_AREA;
             break;
         default:
-            field_0x28 = 0;
+            be_flag = 0;
             break;
         }
     }
     cut = NULL;
     mode = CAM_MODE_QFPS;
-    field_0x28 &= ~4;
+    be_flag &= ~4;
     state &= ~CAM_STATE_CUT;
     state &= ~CAM_STATE_COMEBACK;
     qfps.offsetCorrection();
@@ -932,12 +932,12 @@ void CameraControl::roomInit()
     area_no = -1;
     sub_no = -1;
     camera_no = -1;
-    field_0x8c0 = 60.0f;
+    fovy = 60.0f;
     field_0x8c4 = 600.0f;
-    field_0x8c8 = 400.0f;
+    back_max = 400.0f;
     turn_max = PI / 4.0f;
     pitch_max = PI / 8.0f;
-    field_0x8d4 = 15;
+    key_cnt_max = 15;
     stick_rate = 0.001f;
     smooth_rate = 0.75f;
     clearAttachCamera();
@@ -958,7 +958,7 @@ void CameraControl::roomInit()
 
 void CameraControl::Check()
 {
-    if (STA_CK(STATUS_FLAG_0D) || !(field_0x28 & 1) || (field_0x28 & 4)) {
+    if (STA_CK(STATUS_FLAG_0D) || !(be_flag & 1) || (be_flag & 4)) {
         return;
     }
     state &= ~CAM_STATE_SWITCH;
@@ -1001,7 +1001,7 @@ void CameraControl::Check()
 
 void CameraControl::Move()
 {
-    if (STA_CK(STATUS_FLAG_0D) || !(field_0x28 & 1)) {
+    if (STA_CK(STATUS_FLAG_0D) || !(be_flag & 1)) {
         return;
     }
     state &= ~CAM_STATE_1;
@@ -1097,12 +1097,12 @@ void CameraControl::CalcAim(_CAMERA_DATA* data)
     case CAM_MODE_UP_CUT:
         break;
     default:
-        if (data->field_0x03 & 1) {
+        if (data->flag & 1) {
             Vec ofs;
 
-            ofs.x = data->field_0x04;
-            ofs.y = data->field_0x08;
-            ofs.z = data->field_0x0c;
+            ofs.x = data->ofs_x;
+            ofs.y = data->ofs_y;
+            ofs.z = data->ofs_z;
             PSVECAdd(&pPL->pos, &ofs, &aim);
         } else {
             PSVECAdd(&pPL->pos, &aim_ofs, &aim);
@@ -1356,13 +1356,13 @@ void CameraControl::r0_RailBehind()
     switch (step) {
     case 0:
         Parametrize(data, spline);
-        if (data->field_0x03 & 1) {
-            pos_ofs.x = data->field_0x04;
-            pos_ofs.y = data->field_0x08;
-            pos_ofs.z = data->field_0x0c;
+        if (data->flag & 1) {
+            pos_ofs.x = data->ofs_x;
+            pos_ofs.y = data->ofs_y;
+            pos_ofs.z = data->ofs_z;
             target_ofs.x = data->field_0x14;
-            target_ofs.y = data->field_0x18;
-            target_ofs.z = data->field_0x1c;
+            target_ofs.y = data->target_ofs_y;
+            target_ofs.z = data->target_ofs_z;
         } else {
             pos_ofs = rail_pos;
             target_ofs = rail_target;
@@ -1421,7 +1421,7 @@ void CameraControl::r0_RailBehind()
             turn_ang.x = CLAMP(turn_ang.x, -pitch_max, pitch_max);
             key_cnt++;
         } else {
-            if (key_cnt < field_0x8d4) {
+            if (key_cnt < key_cnt_max) {
                 turn_ang.x = 0.0f;
                 turn_ang.y = 0.0f;
                 switch (key_dir) {
@@ -1449,7 +1449,7 @@ void CameraControl::r0_RailBehind()
         }
         searchRail(spline, data, &aim, 0);
         end = 0;
-        if (data->field_0x03 & 4) {
+        if (data->flag & 4) {
             if (spline->t == 0.0f || data->num - 1 == spline->t) {
                 cam = end_cam;
                 end = 1;
@@ -1463,7 +1463,7 @@ void CameraControl::r0_RailBehind()
             if (end == 1) {
                 at_end = 1;
             }
-            if (data->field_0x03 & 8) {
+            if (data->flag & 8) {
                 if (from_end == 1) {
                     at_end = 0;
                     if (end == 0) {
@@ -1526,9 +1526,9 @@ void CameraControl::r0_RailBehind()
         PSVECAdd(&cam.pos, &center, &cam.pos);
         PSMTXMultVecSR(m, &target_ofs, &cam.target);
         PSVECAdd(&cam.target, &center, &cam.target);
-        if (!(data->field_0x03 & 1)) {
+        if (!(data->flag & 1)) {
             cam.roll = 0.0f;
-            cam.fovy = field_0x8c0;
+            cam.fovy = fovy;
         } else {
             cam.roll = 0.0f;
         }
@@ -1561,7 +1561,7 @@ void CameraControl::r0_RailBehind()
             old_pos = pPL->pos;
             PSMTXMultVecSR(inv, &move, &move);
             back += move.z;
-            if (back > field_0x8c8 || back < -field_0x8c8) {
+            if (back > back_max || back < -back_max) {
                 if (at_end == 0) {
                     sub_step = 0;
                 }
@@ -1639,7 +1639,7 @@ void CameraControl::r0_Free()
         PSMTXMultVec(mtx, &pos_ofs, &cam.pos);
         PSMTXMultVec(mtx, &target_ofs, &cam.target);
         cam.roll = 0.0f;
-        cam.fovy = field_0x8c0;
+        cam.fovy = fovy;
         point = cam.point;
         CamSmth.flag |= 1;
         step++;
@@ -1708,7 +1708,7 @@ void CameraControl::r0_Free()
         PSMTXMultVec(mtx, &pos_ofs, &cam.pos);
         PSMTXMultVec(mtx, &target_ofs, &cam.target);
         cam.roll = 0.0f;
-        cam.fovy = field_0x8c0;
+        cam.fovy = fovy;
         BLEND(cam.pos, point.pos, 0.8f);
         BLEND(cam.target, point.target, 0.8f);
         if (cameraHitCheck(&hit, &normal, cam.target, cam.pos)) {
@@ -2166,7 +2166,7 @@ void CameraControl::checkAttachCamera()
 
         if (now_model != model) {
             flag |= CAM_FLAG_AREA_OFF;
-            interpolation.set(cam->field_0xc4, pG->camera.point);
+            interpolation.set(cam->hokan_time, pG->camera.point);
             mode = CAM_MODE_ATTACH;
             delete now_camera;
             now_camera = new (work) CameraAttachedToMotion(model);
@@ -2175,7 +2175,7 @@ void CameraControl::checkAttachCamera()
             now_camera->roll = pG->camera.roll;
             now_camera->fovy = pG->camera.fovy;
         }
-        attach_frame = cam->field_0xc4;
+        attach_frame = cam->hokan_time;
     } else if (now_model) {
         flag = CAM_FLAG_RESET;
         interpolation.set(attach_frame, pG->camera.point);

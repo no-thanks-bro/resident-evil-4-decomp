@@ -34,18 +34,10 @@ struct TEXBLEND_TEX {
 };
 
 struct TEXBLEND_TBL {
-    u8 field_0x00;                   /* 0x00: how many of tex are used */
+    u8 num;                          /* 0x00: how many of tex are used */
     u8 field_0x01;                   /* 0x01 ? */
     u8 field_0x02[0x2];              /* 0x02 */
-    union {
-        TEXBLEND_TEX tex[14];        /* 0x04 */
-        struct {
-            u8 field_0x04;           /* 0x04 */
-            u8 field_0x05;           /* 0x05 */
-            u8 field_0x06;           /* 0x06 ? */
-            u8 field_0x07[0x19];     /* 0x07 */
-        };
-    };
+    TEXBLEND_TEX tex[14];            /* 0x04 */
 };
 
 struct cBoundingBox {
@@ -99,40 +91,40 @@ struct MODEL_MATERIAL {
 };
 
 struct cModelState {
-    u32 field_0x00;                  /* 0x00 */
-    u32 field_0x04;                  /* 0x04 */
-    s32 field_0x08;                  /* 0x08 */
-    float field_0x0c;                /* 0x0C */
+    u32 at_flag;                     /* 0x00: 1 = in a light area */
+    u32 flag;                        /* 0x04: 1 = isLit(), 2 = isScale() */
+    s32 light_no;                    /* 0x08 */
+    float scale;                     /* 0x0C: of the light light_no */
     /* size 0x10 */
 
-    cModelState() : field_0x00(0), field_0x04(0), field_0x08(0), field_0x0c(0.0f) {}
+    cModelState() : at_flag(0), flag(0), light_no(0), scale(0.0f) {}
     void SetLightIgnore(int ignore)
     {
         if (ignore) {
-            field_0x04 |= 1;
+            flag |= 1;
         } else {
-            field_0x04 &= ~1;
+            flag &= ~1;
         }
     }
-    void setFlag(u32 bit) { field_0x04 |= bit; }
-    /* field_0x0c holds for the light field_0x08 */
+    void setFlag(u32 bit) { flag |= bit; }
+    /* scale holds for the light light_no */
     void setScaleOn(bool on)
     {
         if (on) {
-            field_0x04 |= 2;
+            flag |= 2;
         } else {
-            field_0x04 &= ~2;
+            flag &= ~2;
         }
     }
-    void setLight(int no) { field_0x08 = no; }
-    void setScale(float scale) { field_0x0c = scale; }
-    int getLight() { return field_0x08; }
-    float getScale() { return field_0x0c; }
-    bool isLit() { return (field_0x04 & 1) ? true : false; }
-    /* Does field_0x0c hold for the light field_0x08? */
+    void setLight(int no) { light_no = no; }
+    void setScale(float scale) { this->scale = scale; }
+    int getLight() { return light_no; }
+    float getScale() { return this->scale; }
+    bool isLit() { return (flag & 1) ? true : false; }
+    /* Does scale hold for the light light_no? */
     bool isScale()
     {
-        if (field_0x04 & 2) {
+        if (flag & 2) {
             return true;
         }
         return false;

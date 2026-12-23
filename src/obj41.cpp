@@ -486,7 +486,7 @@ static int Obj41_AtkCk(cObj41* obj, u32 parts_no)
     cParts* parts = obj->getPartsPtr(parts_no);
     int strong = 0;
     if (!(wk->motion_no == 13 || wk->motion_no == 14 || wk->motion_no == 15) && em_wk->dist_kind < 2) {
-        atk.field_0x08 = (u16)(atk.field_0x08 * 1.25f);
+        atk.damage = (u16)(atk.damage * 1.25f);
         strong = 1;
     }
     Vec* pos = &parts->world;

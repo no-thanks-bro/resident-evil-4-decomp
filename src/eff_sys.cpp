@@ -315,7 +315,7 @@ u16 EspTexSet(u8 id, u32 no, cEsp* esp)
     EspTexPacket(&esp->otw);
     AppendQuad(&esp->otw, (*tex)->tex0, SCE_GS_TEX0_1);
     esp->otw.Close();
-    return (*tex)->field_0x06;
+    return (*tex)->flag;
 }
 
 /* The picture behind the effect becomes its texture, moved by the texture of the effect. */
@@ -900,28 +900,28 @@ u64 create_screen_tex(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st)
         AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 0, 0, 0, 0, 0), SCE_GS_PRIM);
         if (esp->pos_type == 1) {
             AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, *(u32*)&st[0].w), SCE_GS_RGBAQ);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[0].y, st[0].x);
             } else {
                 AppendSTReg(&esp->otw, st[0].x, st[0].y);
             }
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)vtx[0][0], (u16)vtx[0][1], 0xFFFFFF), SCE_GS_XYZ3);
             AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, *(u32*)&st[1].w), SCE_GS_RGBAQ);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[1].y, st[1].x);
             } else {
                 AppendSTReg(&esp->otw, st[1].x, st[1].y);
             }
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)vtx[1][0], (u16)vtx[1][1], 0xFFFFFF), SCE_GS_XYZ3);
             AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, *(u32*)&st[3].w), SCE_GS_RGBAQ);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[3].y, st[3].x);
             } else {
                 AppendSTReg(&esp->otw, st[3].x, st[3].y);
             }
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)vtx[3][0], (u16)vtx[3][1], 0xFFFFFF), SCE_GS_XYZ2);
             AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, *(u32*)&st[2].w), SCE_GS_RGBAQ);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[2].y, st[2].x);
             } else {
                 AppendSTReg(&esp->otw, st[2].x, st[2].y);
@@ -929,25 +929,25 @@ u64 create_screen_tex(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st)
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)vtx[2][0], (u16)vtx[2][1], 0xFFFFFF), SCE_GS_XYZ2);
         } else {
             AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000), SCE_GS_RGBAQ);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[0].y, st[0].x);
             } else {
                 AppendSTReg(&esp->otw, st[0].x, st[0].y);
             }
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)vtx[0][0], (u16)vtx[0][1], 0xFFFFFF), SCE_GS_XYZ3);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[1].y, st[1].x);
             } else {
                 AppendSTReg(&esp->otw, st[1].x, st[1].y);
             }
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)vtx[1][0], (u16)vtx[1][1], 0xFFFFFF), SCE_GS_XYZ3);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[3].y, st[3].x);
             } else {
                 AppendSTReg(&esp->otw, st[3].x, st[3].y);
             }
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)vtx[3][0], (u16)vtx[3][1], 0xFFFFFF), SCE_GS_XYZ2);
-            if (tex->field_0x06 & 1) {
+            if (tex->flag & 1) {
                 AppendSTReg(&esp->otw, st[2].y, st[2].x);
             } else {
                 AppendSTReg(&esp->otw, st[2].x, st[2].y);
@@ -1060,7 +1060,7 @@ u64 create_screen_tex_sci(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st, 
         if (esp->pos_type == 1) {
             for (int i = 0; i < num; i++) {
                 AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, *(u32*)&st[i].w), SCE_GS_RGBAQ);
-                if (tex->field_0x06 & 1) {
+                if (tex->flag & 1) {
                     AppendSTReg(&esp->otw, st[i].y, st[i].x);
                 } else {
                     AppendSTReg(&esp->otw, st[i].x, st[i].y);
@@ -1070,7 +1070,7 @@ u64 create_screen_tex_sci(cEsp* esp, TEXHeader* tex, int (*vtx)[4], tagVec* st, 
         } else {
             AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000), SCE_GS_RGBAQ);
             for (int i = 0; i < num; i++) {
-                if (tex->field_0x06 & 1) {
+                if (tex->flag & 1) {
                     AppendSTReg(&esp->otw, st[i].y, st[i].x);
                 } else {
                     AppendSTReg(&esp->otw, st[i].x, st[i].y);

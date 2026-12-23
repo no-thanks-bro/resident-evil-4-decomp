@@ -88,8 +88,8 @@ int DvdRead(u16 no, u32 mram, u32 aram, u32 a, u32 b, u32 mode, char* file, shor
     DvdReqWork.no = no;
     DvdReqWork.mram = mram;
     DvdReqWork.aram = aram;
-    DvdReqWork.field_0x10 = a;
-    DvdReqWork.field_0x14 = b;
+    DvdReqWork.offset = a;
+    DvdReqWork.size = b;
     DvdReqWork.prio = 4;
     DvdReqWork.mode = mode;
     return Dvd.ReadReq();
@@ -102,8 +102,8 @@ int DvdReadN(const char* name, u32 mram, u32 aram, u32 a, u32 b, u32 mode, char*
     DvdReqWork.no = 0xFFFF;
     DvdReqWork.mram = mram;
     DvdReqWork.aram = aram;
-    DvdReqWork.field_0x10 = a;
-    DvdReqWork.field_0x14 = b;
+    DvdReqWork.offset = a;
+    DvdReqWork.size = b;
     DvdReqWork.prio = 4;
     DvdReqWork.mode = mode;
     return Dvd.ReadReq();
@@ -193,9 +193,9 @@ void cDvdQueue::readInit()
         }
         if (file_size == 0) {
             file_size = fileGetLength();
-            field_0x6c = DVDGetSize(entry);
+            disc_size = DVDGetSize(entry);
         } else {
-            field_0x6c = 0;
+            disc_size = 0;
         }
         setResult(DVD_RESULT_READ);
         r_no_1 = 1;
@@ -576,8 +576,8 @@ void cDvdQueue::Initialize()
     no = req->no;
     mram = req->mram;
     aram = req->aram;
-    offset = req->field_0x10;
-    file_size = req->field_0x14;
+    offset = req->offset;
+    file_size = req->size;
     prio = req->prio;
     if (req->mode & DVD_MODE_ALLOC_BACK) {
         field_0xa8 = 3;
@@ -1462,8 +1462,8 @@ int cDvd::ErrCheck(int id, u32 mode)
     do {
         int error = -1;
 
-        field_0x2dd0 = DVDGetDriveStatus();
-        switch (field_0x2dd0) {
+        drive_status = DVDGetDriveStatus();
+        switch (drive_status) {
         case 1:
             if (mode == 0) {
                 loop = 0;
@@ -1549,7 +1549,7 @@ int cDvd::ErrCheck(int id, u32 mode)
             while (vsync_cnt < GetSystemVcnt()) {
             }
             vsync_cnt = 0;
-            if (field_0x2dd0 != -1) {
+            if (drive_status != -1) {
                 systemResetCheck();
             }
         }

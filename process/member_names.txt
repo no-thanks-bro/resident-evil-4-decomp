@@ -689,3 +689,157 @@ SCE_AT_DATA field_0x49 hit_ang_width       # to each side, in 2 degrees
 SCE_AT_DATA field_0x52 mode_off            # 0x1 = is not there when GLOBAL_WORK::not_easy, 0x2 = when it is not set
 SCE_AT_DATA_SCR_AT field_0x18 shape        # for cSatMgr::create: 0x100 = a box, 0x200 = a floor, else a wall
 GLOBAL_WORK field_0x7e04 prim_size         # how much memory primInit may take
+AtEffInfo field_0x00 flag                # 1 = a liquid, 2 = the laser sight stops at it
+AtEffInfo field_0x04 splash_file         # a file and a number for EstSet(): when something falls into it
+AtEffInfo field_0x08 splash_no           # 1 = no effect at all
+AtEffInfo field_0x0c grenade_file        # when a grenade goes off
+AtEffInfo field_0x10 grenade_no
+AtEffInfo field_0x14 fire_file           # a fire grenade
+AtEffInfo field_0x18 fire_no
+AtEffInfo field_0x1c light_file          # a light grenade, an egg
+AtEffInfo field_0x20 light_no
+AtEffInfo field_0x24 bullet_file         # a shot
+AtEffInfo field_0x28 bullet_no
+AtEffInfo field_0x34 mine_file           # a mine, an arrow
+AtEffInfo field_0x38 mine_no
+AtEffInfo field_0x3c rocket_file         # a rocket, an arrow with a bomb
+AtEffInfo field_0x40 rocket_no
+cLight field_0x0d type                   # how it shines, light_func[]
+cLight field_0x0e id                     # its class and its move function
+cLight field_0x0f mask                   # for whom, cModel::light_info.flag
+cLight field_0x10 range                  # 0 = everywhere
+cLight field_0x18 bright
+cLight field_0x20 pos                    # from its parent
+cLight field_0x30 parent_kind            # 0 none, 1 enemy, 2 part of the room, 3 thing of the room, 4 object
+cLight field_0x31 kind                   # cLightMgr::kind_flag
+cLight field_0x38 hit_r                  # how far it keeps from a wall, 0 = it does not
+cLight field_0x90 world_pos
+cLight field_0xa0 parent_model
+cLightWork field_0x00 be_flag
+cLightWork field_0x01 type
+cLightWork field_0x02 id
+cLightWork field_0x03 mask
+cLightWork field_0x04 range
+cLightWork field_0x0c bright
+cLightWork field_0x10 pos_x
+cLightWork field_0x14 pos_y
+cLightWork field_0x18 pos_z
+cLightWork field_0x1c parent_kind
+cLightWork field_0x1d kind
+cLightWork field_0x20 parent_no
+cLightWork field_0x24 hit_r
+cLightWork field_0x2c normal_x           # from here to 0x4F by the type
+cLightWork field_0x30 normal_y
+cLightWork field_0x34 normal_z
+cLightWork field_0x3c fade
+cLightMgr field_0xcc room_lit1           # the lights of the cuts
+cLightMgr field_0xd0 room_lit2
+cLightMgr field_0xd8 hokan_time          # until the fog is that of the new cut
+cLit field_0x02 version
+cLit field_0x03 max_light                # of one cut
+cLightEnv field_0x40 cs_scale            # [0] and [1] for gxCsScale
+cLightEnv field_0x44 far_rate            # how much nearer than the end of the fog nothing is drawn any more
+cLightEnv field_0x48 hokan_time          # how long the fog changes
+cLightEnv field_0x49 mpg_type            # MPGTYPE
+cManager field_0x14 func_tbl             # what init() was given: functions by the kind of the unit
+TEXHeader field_0x00 width
+TEXHeader field_0x02 height
+TEXHeader field_0x06 flag                # 1 = with alpha, 2 = goes to the video memory as 32 bit
+TEXHeader field_0x08 vram_size           # in blocks
+TEXHeader field_0x0a mip_num
+TEXHeader field_0x0c qwc                 # of the picture
+TEXHeader field_0x20 image               # first an offset, then the address
+TEXHeader field_0x24 clut                # the same, NULL = none
+TEXPalette field_0x0c flag               # 0x08000000 = the offsets are addresses now
+TEXBLEND_TBL field_0x00 num              # how many of tex are used
+TexRenderMng field_0x58 no               # as the number of a texture, TEXBLEND_TEX::render_no
+TexRenderMng field_0x5a est_flag         # the bit of this texture for EstSet()
+ATK_INFO field_0x00 radius
+ATK_INFO field_0x08 damage
+ATK_INFO field_0x0a flag                 # 4 = for LifeDownSet2(), 8 = kills
+cEsp field_0x10 r_no
+cEsp field_0x144 shimmer                 # of the types 3, 4 (tenths of a degree in a frame) and 7 (how far)
+_HERMITE_SET field_0x8 flag              # 1 = looks for the key backwards, 2 = the motion runs back, 4 = it is a loop, 8 = does not remember the key
+cModelState field_0x00 at_flag           # 1 = in a light area
+cModelState field_0x04 flag              # 1 = isLit(), 2 = isScale()
+cModelState field_0x08 light_no
+cModelState field_0x0c scale             # of the light light_no
+CameraControl field_0x28 be_flag         # 1 = in use, 4 = stopped
+CameraControl field_0x8c0 fovy           # degrees
+CameraControl field_0x8c8 back_max       # how far the player may go back before the rail camera turns
+CameraControl field_0x8d4 key_cnt_max
+_CAMERA_DATA field_0x03 flag
+_CAMERA_DATA field_0x04 ofs_x            # from the player
+_CAMERA_DATA field_0x08 ofs_y
+_CAMERA_DATA field_0x0c ofs_z
+_CAMERA_DATA field_0x18 target_ofs_y
+_CAMERA_DATA field_0x1c target_ofs_z
+CameraQuasiFPS field_0x1a4 lr_info
+CameraQuasiFPS field_0x210 floor_normal
+CameraQuasiFPS field_0x218 smooth_rate
+CameraQuasiFPS field_0x21e reset         # goes to its place at once
+CameraQuasiFPS field_0x260 blend_rate
+CameraQuasiFPS field_0x264 blend_max
+CameraQuasiFPS field_0x268 blend_cnt
+CameraQuasiFPS field_0x280 fblr          # what checkFBLR() says
+ATTACH_CAMERA field_0xc4 hokan_time      # how long the change to this camera takes
+Cloth field_0x80 r
+Cloth field_0x81 g
+Cloth field_0x82 b
+Cloth field_0x83 a
+Cloth field_0x88 fix_type                # what does not move: 0 = the top row, else the top four
+Cloth field_0x8c add_blend               # 1 = its colour is added to the picture
+PS2GLOBAL field_0x270 vu_buf             # which of the two buffers for the next model
+PS2GLOBAL field_0x271 spec_buf           # the same for the next highlight
+cPolyHeader field_0x00 flag              # 4 = with alpha, 0x13 = with a highlight
+cPolyHeader field_0x01 tex_no
+cPolyHeader field_0x04 spec_tex_no       # the picture of the highlight
+cPolyHeader field_0x05 spec_r
+cPolyHeader field_0x06 spec_g
+cPolyHeader field_0x07 spec_b
+cPolyHeader field_0x0a spec_size         # in hundredths, 0 = 50
+IdBinocular field_0x10 compass_left      # the place of unit 1
+IdBinocular field_0x20 compass_right     # of unit 3
+IdBinocular field_0x50 gauge_pos
+IdBinocular field_0x60 gauge_height
+IdBinocular field_0x64 gauge_width
+PlEffRoom field_0x00 stand_file          # a file and a number for EstSet(): in water, standing
+PlEffRoom field_0x04 stand_no
+PlEffRoom field_0x08 walk_file
+PlEffRoom field_0x0c walk_no
+PlEffRoom field_0x10 run_file
+PlEffRoom field_0x14 run_no
+PlEffRoom field_0x20 foot0_file          # a step, ESP_FOOT_TYPE_0
+PlEffRoom field_0x24 foot0_no
+PlEffRoom field_0x28 foot1_file          # ESP_FOOT_TYPE_1
+PlEffRoom field_0x2c foot1_no
+Event field_0x90 om                      # what ExePacket_SetOm() made
+FLR_SYS field_0x09 se_def                # values without an area, the last one is the general one: the sound
+FLR_SYS field_0x4a ground_def            # and the effect of a step
+OBJ09_WORK field_0xa0 world_ang_speed    # ang_speed along the axes of the room
+DVD_REQ_WORK field_0x10 offset
+DVD_REQ_WORK field_0x14 size
+SMX_DATA field_0x02 ot_kind
+WINDOW_DATA field_0x50 ot_kind
+ESP_LIGHT_ENV field_0x00 light
+ESP_LIGHT_ENV field_0x20 num
+ESP46_WORK field_0x04 priority
+ESP46_WORK field_0x05 filter_flag
+tagESP4C_WK field_0x03 flat              # instead of ESPGEN_WATER_WORK::flat
+SND_WORK field_0x90 room_ready           # SndRoomStartInit() is done
+SND_MEM field_0x98 card_data             # the files of the memory card
+SND_DIST field_0x4 curve                 # the second one with surround sound
+SND_SE field_0x04 curve
+cSatMgr field_0x1c se_ck                 # for SEck
+GAME_SYSTEM field_0x18 wep_data          # the memory for ReadWepData()
+TASK field_0x344 task_func            # what TaskExec() was given
+COUNT_DOWN_SAVE field_0x0c stop_flag     # ID_UNIT::stop_flag
+cDvd field_0x2dd0 drive_status
+cDvdQueue field_0x6c disc_size           # DVDGetSize()
+cAtariInfo field_0x2a old_flag           # 1 = old_pos does not count, it is set anew
+cAtariInfo field_0x60 next               # one more for the same model
+CameraQuasiFPS field_0x1b0 base_ofs      # once: how far the player's matrix is moved,
+CameraQuasiFPS field_0x1c0 base_dir      # and where it looks
+PS2SET field_0x110 scr_dist              # from the eye to the screen, in its pixels
+cEsp field_0x121 shift_rate              # how much the picture behind it is shifted, 32 = twice as far
+cEspSeqTbl field_0xc4 shift_rate

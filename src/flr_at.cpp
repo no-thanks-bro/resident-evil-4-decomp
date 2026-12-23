@@ -104,7 +104,7 @@ int FlrAtSetDefVal(u8 no, u8 a, u8 b)
     if (no == 0xFF) {
         no = 0x40;
     }
-    pFlrSys->field_0x09[no] = a;
-    pFlrSys->field_0x4a[no] = b;
+    pFlrSys->se_def[no] = a;
+    pFlrSys->ground_def[no] = b;
     return 1;
 }

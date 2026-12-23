@@ -67,8 +67,8 @@ void cObjRocket::move()
         if (GetWaterHeight(pos, &height) && pos.y <= height) {
             pos.y = height;
             AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
-            EstSet(NULL, -1, &pos, NULL, info->field_0x3c, info->field_0x40, 0, 0, NULL, NULL);
-            if (info->field_0x3c == 0 && info->field_0x40 == 0x15) {
+            EstSet(NULL, -1, &pos, NULL, info->rocket_file, info->rocket_no, 0, 0, NULL, NULL);
+            if (info->rocket_file == 0 && info->rocket_no == 0x15) {
                 /* only where it is flat */
                 Vec from;
                 Vec to;
@@ -107,8 +107,8 @@ void cObjRocket::move()
                 PSVECAdd(&hit, &ofs, &hit);
                 AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
                 if (info && normal.y > 0.9f) {
-                    EstSet(NULL, -1, &hit, NULL, info->field_0x3c, info->field_0x40, 0, 10, NULL, NULL);
-                    if (info->field_0x3c == 0 && info->field_0x40 == 0x15) {
+                    EstSet(NULL, -1, &hit, NULL, info->rocket_file, info->rocket_no, 0, 10, NULL, NULL);
+                    if (info->rocket_file == 0 && info->rocket_no == 0x15) {
                         /* only where it is flat */
                         Vec from;
                         Vec to;

@@ -15,7 +15,7 @@ struct tagVec;
 struct SMX_DATA {
     u8 group;          /* 0x00 */
     u8 type;           /* 0x01: how it moves, 0 = not */
-    u8 field_0x02;     /* 0x02 */
+    u8 ot_kind;        /* 0x02 */
     u8 field_0x03;     /* 0x03 */
     u32 light_mask;    /* 0x04 */
     u32 flag;          /* 0x08: SmxSetFlag */

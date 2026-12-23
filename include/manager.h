@@ -18,7 +18,7 @@ public:
     u32 size;       /* 0x08: bytes per slot */
     u8 type;        /* 0x0C: how a unit is removed, see destroy() */
     T* active;      /* 0x10: first unit of the list */
-    int field_0x14; /* 0x14 */
+    int func_tbl;   /* 0x14: what init() was given: functions by the kind of the unit */
 
     cManager(u32 unit_size, u8 destroy_type);
     virtual ~cManager() {}
@@ -160,7 +160,7 @@ template <class T> bool cManager<T>::roomInit()
 /* func: what a unit does, by its kind */
 template <class T> bool cManager<T>::init(void (**func)(T*))
 {
-    field_0x14 = (int)func;
+    func_tbl = (int)func;
     return roomInit();
 }
 

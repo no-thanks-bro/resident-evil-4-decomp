@@ -141,7 +141,7 @@ void OTW::InsCLT(const TEXHeader* tex)
     u128* p = vif1_ptr;
     const void* clt = clt_packet;
     u32 cbp = (u32)(tex->tex0 >> 37) & 0x3FFF;
-    u32 adr = (u32)tex->field_0x24;
+    u32 adr = (u32)tex->clut;
 
     PutClt(vif1_ptr, p, clt, cbp, adr);
 }
@@ -149,7 +149,7 @@ void OTW::InsCLT(const TEXHeader* tex)
 /* Sends other colours in place of the picture's own; a picture of 8 bits whose first 16 colours have little green keeps its own. */
 void OTW::InsCLTNonTexture(const TEXHeader* tex, int type)
 {
-    const u8* col = (const u8*)tex->field_0x24;
+    const u8* col = (const u8*)tex->clut;
     u32 sum = 0;
     u32 ofs;
     int i;
@@ -199,27 +199,27 @@ void OTW::InsTEX(const TEXHeader* tex, u32 eop)
     PutQuad(vif1_ptr, SCE_GS_SET_BITBLTBUF(0, 0, 0, tex->tex0 & 0x3FFF, tex->tex0 >> 14 & 0x3F, tex->tex0 >> 20 & 0x3F),
             SCE_GS_BITBLTBUF);
     PutQuad(vif1_ptr, SCE_GS_SET_TRXPOS(0, 0, 0, 0, 0), SCE_GS_TRXPOS);
-    PutQuad(vif1_ptr, SCE_GS_SET_TRXREG(tex->field_0x00, tex->field_0x02), SCE_GS_TRXREG);
+    PutQuad(vif1_ptr, SCE_GS_SET_TRXREG(tex->width, tex->height), SCE_GS_TRXREG);
     PutQuad(vif1_ptr, SCE_GS_SET_TRXDIR(0), SCE_GS_TRXDIR);
-    PutQuad(vif1_ptr, GifTag(tex->field_0x0c, eop, 0, 0, 2, 0), 0);
-    PutQuad(vif1_ptr, DmaTag(tex->field_0x0c, 0, ID_REF, 0, tex->field_0x20, 0), 0,
-            VIF_DIRECT(tex->field_0x0c));
+    PutQuad(vif1_ptr, GifTag(tex->qwc, eop, 0, 0, 2, 0), 0);
+    PutQuad(vif1_ptr, DmaTag(tex->qwc, 0, ID_REF, 0, tex->image, 0), 0,
+            VIF_DIRECT(tex->qwc));
 }
 
 /* The same for one of 4 or 8 bits, sent as if it had 32: that is faster. */
 void OTW::InsP32(const TEXHeader* tex, u32 eop)
 {
-    u32 dbw = tex->field_0x00 >> 7;
-    u16 w = tex->field_0x00 >> 1;
+    u32 dbw = tex->width >> 7;
+    u16 w = tex->width >> 1;
     u32 h;
 
     if (dbw == 0) {
         dbw = 1;
     }
     if ((tex->tex0 >> 20 & 0x3F) == 0x14) {
-        h = tex->field_0x02 >> 2;
+        h = tex->height >> 2;
     } else {
-        h = tex->field_0x02 >> 1;
+        h = tex->height >> 1;
     }
     PutQuad(vif1_ptr, DmaTag(6, 0, ID_CNT, 0, 0, 0), 0, VIF_DIRECT(6));
     PutQuad(vif1_ptr, GifTag(4, 0, 0, 0, 0, 1), 0xE);
@@ -227,9 +227,9 @@ void OTW::InsP32(const TEXHeader* tex, u32 eop)
     PutQuad(vif1_ptr, SCE_GS_SET_TRXPOS(0, 0, 0, 0, 0), SCE_GS_TRXPOS);
     PutQuad(vif1_ptr, SCE_GS_SET_TRXREG(w, h), SCE_GS_TRXREG);
     PutQuad(vif1_ptr, SCE_GS_SET_TRXDIR(0), SCE_GS_TRXDIR);
-    PutQuad(vif1_ptr, GifTag(tex->field_0x0c, eop, 0, 0, 2, 0), 0);
-    PutQuad(vif1_ptr, DmaTag(tex->field_0x0c, 0, ID_REF, 0, tex->field_0x20, 0), 0,
-            VIF_DIRECT(tex->field_0x0c));
+    PutQuad(vif1_ptr, GifTag(tex->qwc, eop, 0, 0, 2, 0), 0);
+    PutQuad(vif1_ptr, DmaTag(tex->qwc, 0, ID_REF, 0, tex->image, 0), 0,
+            VIF_DIRECT(tex->qwc));
 }
 
 /* Sends w * h pixels from an address to the place x, y of a picture. */

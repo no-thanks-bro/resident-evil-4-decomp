@@ -87,26 +87,26 @@ void DrawFootShadow(cModel* model)
             cnt++;
         }
         LIGHT_SHADOW_WORK* wk = (LIGHT_SHADOW_WORK*)light->work;
-        if (!(light->be_flag & 1) || !(light->be_flag & 2) || light->field_0x0e != 4) {
+        if (!(light->be_flag & 1) || !(light->be_flag & 2) || light->id != 4) {
             continue;
         }
-        if (!(light->field_0x0f & model->light_info.flag)) {
+        if (!(light->mask & model->light_info.flag)) {
             continue;
         }
-        if (STA_CK(STATUS_FLAG_18) && (s8)light->field_0x31 < 0) {
+        if (STA_CK(STATUS_FLAG_18) && (s8)light->kind < 0) {
             continue;
         }
         if (wk->type != 5) {
             continue;
         }
         f32 bright = light->base_color.r / 255.0f;
-        f32 range = light->field_0x10 == 0.0f ? 1000000000.0f : light->field_0x10;
-        light_pos = light->field_0x90;
+        f32 range = light->range == 0.0f ? 1000000000.0f : light->range;
+        light_pos = light->world_pos;
         range *= range;
         if (range < PSVECSquareDistance(&floor, &light_pos)) {
             continue;
         }
-        if (light->field_0x0d == 1 || light->field_0x0d == 2) {
+        if (light->type == 1 || light->type == 2) {
             Vec rot;
             Vec axis = { 0.0f, 1.0f, 0.0f };
             Mtx m;
@@ -122,7 +122,7 @@ void DrawFootShadow(cModel* model)
             PSMTXRotAxisRad(m2, &axis, rot.y);
             PSMTXConcat(m2, m, m);
             PSMTXMultVecSR(m, &dir, &dir);
-        } else if (light->field_0x0d == 0) {
+        } else if (light->type == 0) {
             PSVECSubtract(&model->parts->world, &light_pos, &dir);
             if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
                 dir.x = dir.y = dir.z = 0.0f;
@@ -130,7 +130,7 @@ void DrawFootShadow(cModel* model)
                 PSVECNormalize(&dir, &dir);
             }
         }
-        if (light->field_0x0d == 2) {
+        if (light->type == 2) {
             Vec v;
 
             PSVECSubtract(&model->parts->world, &light_pos, &v);

@@ -2366,9 +2366,9 @@ static void Em2b_R1_10(cEm2b* em)
                 PSMTXMultVecSR(m, &speed, &speed);
                 atk = &Em2b_rock_atk;
                 if (pG->pl_life > 1) {
-                    atk->field_0x0a |= 4;
+                    atk->flag |= 4;
                 } else {
-                    atk->field_0x0a &= ~4;
+                    atk->flag &= ~4;
                 }
                 wk->rock->setThrow(&speed, atk);
                 wk->rock->setSeFall(8, 0xA, em->id);
@@ -3237,9 +3237,9 @@ static void Em2b_R1_Dm_00(cEm2b* em)
         if (wk->rock) {
             atk = &Em2b_rock_atk;
             if (pG->pl_life > 1) {
-                atk->field_0x0a |= 4;
+                atk->flag |= 4;
             } else {
-                atk->field_0x0a &= ~4;
+                atk->flag &= ~4;
             }
             wk->rock->setFall(atk);
             wk->rock->setSeFall(8, 0xA, em->id);
@@ -4431,9 +4431,9 @@ static int Em2bAtkHitCk(cEm2b* em, Vec* pos0, Vec* pos1, u32 type)
     }
     atk = &Em2b_atk[type];
     if (pG->pl_life > 1) {
-        atk->field_0x0a |= 4;
+        atk->flag |= 4;
     } else {
-        atk->field_0x0a &= ~4;
+        atk->flag &= ~4;
     }
     hit = EmAtkHitCk(atk, pos0, pos1, 0);
     if (hit) {
@@ -6701,10 +6701,10 @@ static void Em2bTexRenderSet(cEm2b* em)
     if (pG->room_no == 0x224) {
         wk->tex_render = Ctrl12GetTexRenderEm2b(wk->ctrl12);
         if (wk->tex_render) {
-            tbl->field_0x00 = 1;
+            tbl->num = 1;
             tbl->field_0x01 = 0;
-            tbl->field_0x04 = 0xF7;
-            tbl->field_0x05 = wk->tex_render->field_0x58;
+            tbl->tex[0].no = 0xF7;
+            tbl->tex[0].render_no = wk->tex_render->no;
             wk->tex_render->type = (RTX_REPTYPE)1;
             tex = wk->tex_render;
             tex->width = 64;

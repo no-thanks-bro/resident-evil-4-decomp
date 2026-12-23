@@ -96,7 +96,7 @@ struct MOTION_INFO {
 struct _HERMITE_SET {
     float frame;
     float max_frame;
-    u32 field_0x8;
+    u32 flag;
     u8 type; /* 0xC: how its keys are stored */
     u32 key; /* 0x10 */
 };

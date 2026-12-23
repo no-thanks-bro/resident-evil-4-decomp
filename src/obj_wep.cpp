@@ -221,7 +221,7 @@ void cObjWep::drawLaserSight(bool line, bool keep, bool thick)
         case 1: {
             f32 dist = SquareDistance(&start, &target);
             AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
-            if (info && (info->field_0x00 & 2) && dist < 20000.0f * 20000.0f) {
+            if (info && (info->flag & 2) && dist < 20000.0f * 20000.0f) {
                 hit = 1;
             }
             break;

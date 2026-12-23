@@ -32,8 +32,8 @@ struct FLR_SYS {
     FLR_AT_FILE* file;
     FLR_AT* item;         /* 0x04 */
     u8 field_0x08;        /* 0x08: 0xFF = any */
-    u8 field_0x09[0x41];  /* 0x09: values without an area, the last one is the general one */
-    u8 field_0x4a[0x41];  /* 0x4A */
+    u8 se_def[0x41];      /* 0x09: values without an area, the last one is the general one: the sound */
+    u8 ground_def[0x41];  /* 0x4A: and the effect of a step */
 };
 
 extern FLR_SYS* pFlrSys;

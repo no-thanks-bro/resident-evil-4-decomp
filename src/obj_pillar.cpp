@@ -435,9 +435,9 @@ static void Pillar_HitCk(cObjPillar* obj, tagVec* pos)
     ATK_INFO* atk = &Pillar_atk;
 
     if (pG->pl_life > 500) {
-        atk->field_0x0a |= 4;
+        atk->flag |= 4;
     } else {
-        atk->field_0x0a &= ~4;
+        atk->flag &= ~4;
     }
     int hit = EmAtkHitCk(atk, pos, &wk->from, 1);
     if (hit) {

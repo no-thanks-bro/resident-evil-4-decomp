@@ -258,7 +258,7 @@ void DrawTexture(TEXHeader** header, short x, short y, short z, short w, short h
     int y0 = (int)((y - 0xE0) * 16.0f * (4.0f / 3.0f)) + 0x8000;
     int x1 = (sx + w) << 4;
     int y1 = (int)((y - 0xE0 + h) * 16.0f * (4.0f / 3.0f)) + 0x8000;
-    if ((*header)->field_0x06 & 1) {
+    if ((*header)->flag & 1) {
         AppendQuad(&otw, DMA_CNT(14), nop, VIF_DIRECT(14));
         AppendGifTag(&otw, 13, 1, 0xE);
         AppendQuad(&otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);

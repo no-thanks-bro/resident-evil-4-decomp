@@ -66,7 +66,7 @@ struct cEspSeqTbl {
     u8 field_0xc1;          /* 0xC1 */
     u8 blend;               /* 0xC2 */
     u8 type;                /* 0xC3 */
-    u8 field_0xc4;          /* 0xC4 */
+    u8 shift_rate;          /* 0xC4 */
     u8 mask_tex_id;         /* 0xC5 */
     u8 fade_start;          /* 0xC6 */
     u8 fade_end;            /* 0xC7 */

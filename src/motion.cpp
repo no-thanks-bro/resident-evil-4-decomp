@@ -270,18 +270,18 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
         }
     }
     set->max_frame = info->max_frame;
-    set->field_0x8 = 0;
+    set->flag = 0;
     if (info->flag & MOTION_BACK) {
         if (info->flag & MOTION_SEQ_BACK) {
-            set->field_0x8 = 0;
+            set->flag = 0;
         } else {
-            set->field_0x8 = 2;
+            set->flag = 2;
         }
     } else {
         if (info->flag & MOTION_SEQ_BACK) {
-            set->field_0x8 = 2;
+            set->flag = 2;
         } else {
-            set->field_0x8 = 0;
+            set->flag = 0;
         }
     }
     if (info->seq == NULL) {
@@ -310,7 +310,7 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
         set->key = info->key[info->pos_track];
         HermiteInterpolation(set, &first.x, pos_key, false);
         set->frame = info->max_frame;
-        set->field_0x8 |= 2;
+        set->flag |= 2;
         HermiteInterpolation(set, &last.x, pos_key, false);
         PSVECSubtract(&last, &first, &info->loop_pos);
     }
@@ -320,7 +320,7 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
         set->key = info->key[info->ang_track];
         HermiteInterpolation(set, &first.x, ang_key, false);
         set->frame = info->max_frame;
-        set->field_0x8 |= 2;
+        set->flag |= 2;
         HermiteInterpolation(set, &last.x, ang_key, false);
         PSVECSubtract(&last, &first, &info->loop_ang);
         VecRadLimit(&info->loop_ang.x);
@@ -334,9 +334,9 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
                 set->type = (info->track_type[cam->track[4]] & 0xFF) >> 4;
                 set->key = info->key[cam->track[4]];
                 HermiteInterpolation(set, &cam_value.x, pos_key, false);
-                cam->field_0xc4 = 0;
+                cam->hokan_time = 0;
             } else {
-                cam->field_0xc4 = 0;
+                cam->hokan_time = 0;
             }
             if (cam->type == 1) {
                 cam->base = &model->mat;
@@ -639,21 +639,21 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
     info->now_frame = info->frame;
     set->frame = info->frame;
     set->max_frame = info->max_frame;
-    set->field_0x8 = 0;
+    set->flag = 0;
     if ((info->flag & MOTION_LOOP) && info->seq == NULL) {
-        set->field_0x8 = 4;
+        set->flag = 4;
     }
     if (info->flag & MOTION_BACK) {
         if (info->flag & MOTION_SEQ_BACK) {
-            set->field_0x8 &= ~2;
+            set->flag &= ~2;
         } else {
-            set->field_0x8 |= 2;
+            set->flag |= 2;
         }
     } else {
         if (info->flag & MOTION_SEQ_BACK) {
-            set->field_0x8 |= 2;
+            set->flag |= 2;
         } else {
-            set->field_0x8 &= ~2;
+            set->flag &= ~2;
         }
     }
     if (!(info->state & 0x40000000)) {
@@ -704,7 +704,7 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
                 HermiteInterpolation(set, &cam->value[3].x, cam->key_no[3], linear);
             } else if (i == cam->track[4]) {
                 HermiteInterpolation(set, &cam->value[4].x, cam->key_no[4], linear);
-                cam->field_0xc4 = cam->value[4].y / 100.0f;
+                cam->hokan_time = cam->value[4].y / 100.0f;
             }
         } else {
             if (info->flag & MOTION_MIRROR) {
@@ -726,9 +726,9 @@ void MotionMoveCore(cModel* model, MOTION_INFO* info, CAMERA* camera)
             set->type = (info->track_type[i] & 0xFF) >> 4;
             set->key = info->key[i];
             if (p->flag & 0x4000000) {
-                set->field_0x8 |= 8;
+                set->flag |= 8;
             } else {
-                set->field_0x8 &= ~8;
+                set->flag &= ~8;
             }
             if (kind & 2) {
                 HermiteInterpolation(set, &p->ang.x, blend ? p->blend_ang_key : p->ang_key, linear);
@@ -957,21 +957,21 @@ void MotionGetSpeed(cModel* model, MOTION_INFO* info, u8 flag, tagVec* speed, ta
     Vec ang = { 0.0f, 0.0f, 0.0f };
     _HERMITE_SET* set = &hermite;
 
-    set->field_0x8 = 0;
+    set->flag = 0;
     info->frame = (info->next_seq.frame >> 6) + (info->next_seq.frame & 0x3F) * (1.0f / 64.0f);
     info->old_ang = info->ang;
     info->old_pos = info->pos;
     if (info->flag & MOTION_BACK) {
         if (info->flag & MOTION_SEQ_BACK) {
-            set->field_0x8 = 0;
+            set->flag = 0;
         } else {
-            set->field_0x8 = 2;
+            set->flag = 2;
         }
     } else {
         if (info->flag & MOTION_SEQ_BACK) {
-            set->field_0x8 = 2;
+            set->flag = 2;
         } else {
-            set->field_0x8 = 0;
+            set->flag = 0;
         }
     }
     bool blend = false;
@@ -1222,9 +1222,9 @@ int HermiteInterpolation(_HERMITE_SET* set, float* value, u16* key_no, bool line
         p = key + Fcc_next_axis_addr(set->type, num);
         int count = num;
         if (frame >= set->max_frame) {
-            if ((set->field_0x8 & 6) == 4) {
+            if ((set->flag & 6) == 4) {
                 frame -= set->max_frame;
-                if (!(set->field_0x8 & 8)) {
+                if (!(set->flag & 8)) {
                     *now = 0;
                 }
             } else {
@@ -1235,7 +1235,7 @@ int HermiteInterpolation(_HERMITE_SET* set, float* value, u16* key_no, bool line
             }
         }
         int no = 0;
-        if (!(set->field_0x8 & 8)) {
+        if (!(set->flag & 8)) {
             no = *now;
         }
         for (; count; count--) {
@@ -1245,7 +1245,7 @@ int HermiteInterpolation(_HERMITE_SET* set, float* value, u16* key_no, bool line
             if (now_time == frame) {
                 get_key_tbl[set->type](key, no, 0, wk->value, wk->tangent);
                 result = wk->value[0];
-                if (!(set->field_0x8 & 8)) {
+                if (!(set->flag & 8)) {
                     *now = no;
                 }
                 done = true;
@@ -1260,13 +1260,13 @@ int HermiteInterpolation(_HERMITE_SET* set, float* value, u16* key_no, bool line
                 to_time = getKeyTime(wk, key_time);
                 if (frame < to_time) {
                     get_key_tbl[set->type](key, no, next, wk->value, wk->tangent);
-                    if (!(set->field_0x8 & 8)) {
+                    if (!(set->flag & 8)) {
                         *now = no;
                     }
                     break;
                 }
             }
-            if (set->field_0x8 & 1) {
+            if (set->flag & 1) {
                 no--;
                 if (no < 0) {
                     no = num - 1;

@@ -18,13 +18,13 @@ public:
     float aim_r;                     /* 0x20: the size that set() asks for */
     float aim_d;                     /* 0x24 */
     u16 aim_time;                    /* 0x28: frames until it is reached */
-    u16 field_0x2a;                  /* 0x2A */
+    u16 old_flag;                    /* 0x2A: 1 = old_pos does not count, it is set anew */
     cModel* sub_model;               /* 0x2C: it is pushed along */
     float field_0x30;                /* 0x30 */
     u8 field_0x34[0xc];              /* 0x34 */
     Vec pos;                         /* 0x40: where it is in the world */
     Vec old_pos;                     /* 0x50 */
-    s32 field_0x60;                  /* 0x60 */
+    s32 next;                        /* 0x60: one more for the same model */
     /* size 0x70 */
 
     enum PRIORITY { PRIORITY_0, PRIORITY_1, PRIORITY_2, PRIORITY_3 };

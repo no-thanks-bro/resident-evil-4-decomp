@@ -48,8 +48,8 @@ public:
     f32 proj[4][4]; /* 0x1B0 */
     u8 field_0x1f0[0x40];
     f32 view_proj[4][4]; /* 0x230 */
-    u8 field_0x270; /* 0x270: which of the two buffers for the next model */
-    u8 field_0x271; /* 0x271: the same for the next highlight */
+    u8 vu_buf;      /* 0x270: which of the two buffers for the next model */
+    u8 spec_buf;    /* 0x271: the same for the next highlight */
     u8 field_0x272[0xE];
     u32 light_mask; /* 0x280 */
     u32 light_flip; /* 0x284: which of the two places for the lights */

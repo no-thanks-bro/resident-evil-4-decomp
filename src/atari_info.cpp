@@ -21,8 +21,8 @@ void cAtariInfo::init0(float x, float y, float z, float r, float d, float f, flo
     parts_no = parts;
     aim_time = time;
     flag = flg | 0x300;
-    field_0x60 = 0;
-    field_0x2a = 1;
+    next = 0;
+    old_flag = 1;
 }
 
 void cAtariInfo::init(float x, float y, float z, float r, float d, float f, float h, short parts, u16 flg, u16 time)

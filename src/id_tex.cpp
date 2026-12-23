@@ -83,7 +83,7 @@ int IdTexSet(u8 id, u32 no, ID_UNIT* unit)
     TEXHeader** tex;
 
     g_pIdTexSys->GetTexObj(id, no, &tex);
-    if ((*tex)->field_0x24) {
+    if ((*tex)->clut) {
         PS2TEX::BuildTex(*tex, &unit->otw, 1);
     } else {
         PS2TEX::DivBuild(*tex, &unit->otw, 1, 0xFFFF);
@@ -101,7 +101,7 @@ int IdTexSet(u8 id, u32 no, ID_UNIT* unit)
     AppendQuad(&unit->otw, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
     AppendQuad(&unit->otw, zero, SCE_GS_TEXFLUSH);
     AppendQuad(&unit->otw, (*tex)->tex0, SCE_GS_TEX0_1);
-    return (*tex)->field_0x06;
+    return (*tex)->flag;
 }
 
 int IdGetAnmAddr(u8 id, cAnm** anm) { return g_pIdTexSys->GetAnmAddr(id, anm); }
@@ -182,7 +182,7 @@ u64 create_screen_tex(OTW* otw, TEXHeader* tex, int (*vtx)[4], tagVec* st)
         AppendQuad(otw, SCE_GS_SET_SCISSOR(0, env_w - 1, 0, env_h - 1), SCE_GS_SCISSOR_1);
         AppendQuad(otw, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000), SCE_GS_RGBAQ);
         AppendQuad(otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 0, 0, 0, 0, 0), SCE_GS_PRIM);
-        if (tex->field_0x06 & 1) {
+        if (tex->flag & 1) {
             AppendST(otw, st[0].y, st[0].x);
             AppendQuad(otw, SCE_GS_SET_XYZ((u16)vtx[0][0], (u16)vtx[0][1], 0xFFFFFF), SCE_GS_XYZ3);
             AppendST(otw, st[1].y, st[1].x);

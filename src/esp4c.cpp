@@ -57,7 +57,7 @@ int cEsp4c::SetFreeWork(cEspSeqTbl* tbl, u32*)
 {
     tagESP4C_WK* wk = &work;
 
-    wk->field_0x03 = tbl->prm_sub[2];
+    wk->flat = tbl->prm_sub[2];
     wk->type = tbl->prm[0];
     if (wk->type == 2) {
         wk->field_0x08 = 0.5f - tbl->prm[1] * 0.005f;

@@ -1539,7 +1539,7 @@ void ReadWepData(u32 no, u32 level)
     u32 data;
 
     if (pG->pl_type == 4) {
-        data = Game.field_0x18;
+        data = Game.wep_data;
     } else {
         data = WEP_DATA_ADDR;
     }

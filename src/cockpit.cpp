@@ -1102,7 +1102,7 @@ void CountDown::save(COUNT_DOWN_SAVE* save)
 
         if (unit->be_flag & 8) {
             save->is_disp = 1;
-            save->field_0x0c = unit->stop_flag;
+            save->stop_flag = unit->stop_flag;
             save->time = unit->color_frame;
             disp(false);
         }
@@ -1120,7 +1120,7 @@ void CountDown::load(COUNT_DOWN_SAVE* save)
         if (save->is_disp) {
             disp(true);
             frameIn();
-            unit->stop_flag = save->field_0x0c;
+            unit->stop_flag = save->stop_flag;
             IdSys.setTime(unit, save->time);
         }
     }

@@ -207,11 +207,11 @@ static void nestInit()
     SceAtSetEnable(0x8D, false);
     SceAtSetEnable(0x8E, false);
     if (GetTexRenderMgr(&pWork->tex_render)) {
-        tbl->field_0x00 = 1;
+        tbl->num = 1;
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
-        tbl->tex[0].render_no = pWork->tex_render->field_0x58;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->field_0x5a | 1, 2, NULL, NULL);
+        tbl->tex[0].render_no = pWork->tex_render->no;
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 2, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(0x12);
     if (obj) {

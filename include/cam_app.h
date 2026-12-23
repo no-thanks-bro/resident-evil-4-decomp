@@ -104,14 +104,14 @@ public:
 class IdBinocular : public IDApplication {
 public:
     u8 field_0x04[0xc];              /* 0x04 */
-    Vec field_0x10;                  /* 0x10: the place of unit 1, 3 and 2 */
-    Vec field_0x20;                  /* 0x20 */
+    Vec compass_left;                /* 0x10: the place of unit 1 */
+    Vec compass_right;               /* 0x20: of unit 3 */
     Vec field_0x30;                  /* 0x30 */
     float fovy;                      /* 0x40 */
     u8 field_0x44[0xc];              /* 0x44 */
-    Vec field_0x50;                  /* 0x50 */
-    float field_0x60;                /* 0x60 */
-    float field_0x64;                /* 0x64 */
+    Vec gauge_pos;                   /* 0x50 */
+    float gauge_height;              /* 0x60 */
+    float gauge_width;               /* 0x64 */
     /* size 0x70 or more */
 
     virtual ~IdBinocular() {}

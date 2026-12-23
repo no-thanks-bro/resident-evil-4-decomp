@@ -172,47 +172,47 @@ void cSubWep::addSpeed()
     if (GetWaterHeight(pos, &water) && pos.y <= water && cross.y < water) {
         pos.y = water + 20.0f;
         AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)2);
-        est_flag = info->field_0x00;
+        est_flag = info->flag;
         switch (type) {
         case 0:
         default:
-            est.id = info->field_0x0c;
-            est.no = info->field_0x10;
+            est.id = info->grenade_file;
+            est.no = info->grenade_no;
             break;
         case 1:
-            est.id = info->field_0x14;
-            est.no = info->field_0x18;
+            est.id = info->fire_file;
+            est.no = info->fire_no;
             break;
         case 2:
-            est.id = info->field_0x1c;
-            est.no = info->field_0x20;
+            est.id = info->light_file;
+            est.no = info->light_no;
             break;
         case 3:
-            est.id = info->field_0x1c;
-            est.no = info->field_0x20;
+            est.id = info->light_file;
+            est.no = info->light_no;
             break;
         case 4:
-            est.id = info->field_0x1c;
-            est.no = info->field_0x20;
+            est.id = info->light_file;
+            est.no = info->light_no;
             break;
         case 5:
-            est.id = info->field_0x1c;
-            est.no = info->field_0x20;
+            est.id = info->light_file;
+            est.no = info->light_no;
             break;
         }
         if (type >= 3) {
-            if (info->field_0x04 != EST_NONE) {
-                EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
-            } else if (info->field_0x08 != 1) {
+            if (info->splash_file != EST_NONE) {
+                EstSet(NULL, -1, &pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+            } else if (info->splash_no != 1) {
                 EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x3A, 0, 0, NULL, NULL);
             }
             SndCall(5, 0x24, &pos, 0, 0, NULL);
             AddWaterPower(pos, 0.5f);
             ObjMgr.destroy(this);
         } else if (type == 0) {
-            if (info->field_0x04 != EST_NONE) {
-                EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
-            } else if (info->field_0x08 != 1) {
+            if (info->splash_file != EST_NONE) {
+                EstSet(NULL, -1, &pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+            } else if (info->splash_no != 1) {
                 EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x3A, 0, 0, NULL, NULL);
             }
             SndCall(5, 0x24, &pos, 0, 0, NULL);
@@ -233,20 +233,20 @@ void cSubWep::addSpeed()
         }
         AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)getEffectType());
         if (info) {
-            est_flag = info->field_0x00 | 0x80000000;
+            est_flag = info->flag | 0x80000000;
             switch (type) {
             case 0:
             default:
-                est.id = info->field_0x0c;
-                est.no = info->field_0x10;
+                est.id = info->grenade_file;
+                est.no = info->grenade_no;
                 break;
             case 1:
-                est.id = info->field_0x14;
-                est.no = info->field_0x18;
+                est.id = info->fire_file;
+                est.no = info->fire_no;
                 break;
             case 2:
-                est.id = info->field_0x1c;
-                est.no = info->field_0x20;
+                est.id = info->light_file;
+                est.no = info->light_no;
                 break;
             }
         } else {
@@ -254,18 +254,18 @@ void cSubWep::addSpeed()
         }
         if ((est_flag & 1) && normal.y > 0.8f) {
             if (type >= 3) {
-                if (info->field_0x04 != EST_NONE) {
-                    EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
-                } else if (info->field_0x08 != 1) {
+                if (info->splash_file != EST_NONE) {
+                    EstSet(NULL, -1, &pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                } else if (info->splash_no != 1) {
                     EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x3A, 0, 0, NULL, NULL);
                 }
                 SndCall(5, 0x24, &pos, 0, 0, NULL);
                 AddWaterPower(pos, 0.5f);
                 ObjMgr.destroy(this);
             } else if (type == 0) {
-                if (info->field_0x04 != EST_NONE) {
-                    EstSet(NULL, -1, &pos, NULL, info->field_0x04, info->field_0x08, 0, 0, NULL, NULL);
-                } else if (info->field_0x08 != 1) {
+                if (info->splash_file != EST_NONE) {
+                    EstSet(NULL, -1, &pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                } else if (info->splash_no != 1) {
                     EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x3A, 0, 0, NULL, NULL);
                 }
                 SndCall(5, 0x24, &pos, 0, 0, NULL);

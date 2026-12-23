@@ -1901,9 +1901,9 @@ int EmAtkHitCk(ATK_INFO* atk, tagVec* pos, tagVec* from, u32 pl_only)
     int kind = EmAtkHitCk2(atk, pos, from);
 
     if (kind) {
-        u32 flag = atk->field_0x0a & 4;
-        LifeDownSet2(pPL, atk->field_0x08, 0, flag != 0);
-        if (atk->field_0x0a & 8) {
+        u32 flag = atk->flag & 4;
+        LifeDownSet2(pPL, atk->damage, 0, flag != 0);
+        if (atk->flag & 8) {
             pG->pl_life = 0;
         }
         PlSetDamage(kind - 1, 0, 0);
@@ -1936,7 +1936,7 @@ int EmAtkHitCk2(ATK_INFO* atk, tagVec* pos, tagVec* from)
     if (EatMgr.hitCheck(parts->world, *pos, NULL, NULL, 0, 0)) {
         return 0;
     }
-    YARARE_INFO* yarare = yarareBombCk(pPL, pos, from, atk->field_0x00, atk->field_0x00, 0x18);
+    YARARE_INFO* yarare = yarareBombCk(pPL, pos, from, atk->radius, atk->radius, 0x18);
     if (yarare == NULL) {
         return 0;
     }
@@ -2096,9 +2096,9 @@ void EmAtkSetDamagePL(YARARE_INFO* yarare, ATK_INFO* atk, tagVec* pos, tagVec* f
     } else if (y < 1300.0f) {
         kind += 2;
     }
-    u32 flag = atk->field_0x0a & 4;
-    LifeDownSet2(pPL, atk->field_0x08, 0, flag != 0);
-    if (atk->field_0x0a & 8) {
+    u32 flag = atk->flag & 4;
+    LifeDownSet2(pPL, atk->damage, 0, flag != 0);
+    if (atk->flag & 8) {
         pG->pl_life = 0;
     }
     PlSetDamage(kind, 0, 0);
@@ -2126,7 +2126,7 @@ YARARE_INFO* EmAtkHitSubCk2(ATK_INFO* atk, tagVec* pos, tagVec* from)
     if (EatMgr.hitCheck(parts->world, *pos, NULL, NULL, 0, 0)) {
         return NULL;
     }
-    YARARE_INFO* yarare = yarareBombCk(pSUB, pos, from, atk->field_0x00, atk->field_0x00, 0x18);
+    YARARE_INFO* yarare = yarareBombCk(pSUB, pos, from, atk->radius, atk->radius, 0x18);
     if (yarare == NULL) {
         return NULL;
     }

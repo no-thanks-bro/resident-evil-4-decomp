@@ -138,7 +138,7 @@ public:
     u32 status[1];                   /* 0x44: EvtStatusFlag */
     DatTbl mod;                      /* 0x48: the models */
     Mtx cam_mat;                     /* 0x50: what the motion of the camera is relative to */
-    cModel* field_0x90;              /* 0x90 */
+    cModel* om;                      /* 0x90: what ExePacket_SetOm() made */
     cModel* oya;                     /* 0x94: what "oya0000" stands for */
     u8 field_0x98[4];                /* 0x98 */
     void (**func)(Event*, int);      /* 0x9C */

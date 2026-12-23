@@ -10,21 +10,21 @@ struct TEXHeader;
 class OTW;
 
 struct TEXHeader {
-    u16 field_0x00;                  /* 0x00 */
-    u16 field_0x02;                  /* 0x02 */
+    u16 width;                       /* 0x00 */
+    u16 height;                      /* 0x02 */
     u16 field_0x04;                  /* 0x04 ? */
-    u16 field_0x06;                  /* 0x06 */
-    u16 field_0x08;                  /* 0x08 */
-    u16 field_0x0a;                  /* 0x0A */
-    u16 field_0x0c;                  /* 0x0C */
+    u16 flag;                        /* 0x06: 1 = with alpha, 2 = goes to the video memory as 32 bit */
+    u16 vram_size;                   /* 0x08: in blocks */
+    u16 mip_num;                     /* 0x0A */
+    u16 qwc;                         /* 0x0C: of the picture */
     u8 field_0x0e[0x2];              /* 0x0E */
     TEXHeader* mip[2];               /* 0x10: the same picture, smaller */
     union {
         u64 miptbp1;                 /* 0x18: for the register MIPTBP1 */
         sceGsMiptbp1 miptbp1_bits;
     };
-    s32 field_0x20;                  /* 0x20 */
-    void* field_0x24;                /* 0x24 ? */
+    s32 image;                       /* 0x20: first an offset, then the address */
+    void* clut;                      /* 0x24: the same, NULL = none */
     union {
         u64 tex0;                    /* 0x28: for the register TEX0 */
         sceGsTex0 tex0_bits;
@@ -37,7 +37,7 @@ struct TEXPalette {
     u8 field_0x00[4];
     u32 num;                         /* 0x04 */
     TEXHeader* header;               /* 0x08 */
-    u32 field_0x0c;                  /* 0x0C: 0x08000000 = the offsets are addresses now */
+    u32 flag;                        /* 0x0C: 0x08000000 = the offsets are addresses now */
 };
 
 /* A register of the graphics synthesizer in memory: two words, written as one number */
@@ -89,7 +89,7 @@ public:
     f32 height;         /* 0x104 */
     f32 field_0x108;    /* 0x108 */
     f32 field_0x10c;    /* 0x10C */
-    f32 field_0x110;    /* 0x110 */
+    f32 scr_dist;       /* 0x110: from the eye to the screen, in its pixels */
     u64 xyoffset;       /* 0x118: where the screen lies in the drawing area */
     bioGsDispEnv disp[2]; /* 0x120: the two frames */
     int mode;           /* 0x190: DISP_MODE */

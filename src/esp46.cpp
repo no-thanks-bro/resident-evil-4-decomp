@@ -20,8 +20,8 @@ void Esp46_Trans(cEsp* esp)
     ESP46_WORK* wk = &((cEsp46*)esp)->work;
     float alpha = esp->a * (1.0f / 255.0f);
 
-    Filter03SetParam(wk->type, (u8)(esp->r * alpha), (u8)(esp->g * alpha), (u8)(esp->b * alpha), wk->field_0x04,
-                     wk->field_0x05);
+    Filter03SetParam(wk->type, (u8)(esp->r * alpha), (u8)(esp->g * alpha), (u8)(esp->b * alpha), wk->priority,
+                     wk->filter_flag);
 }
 
 int cEsp46::SetFreeWork(cEspSeqTbl* tbl, u32*)
@@ -29,9 +29,9 @@ int cEsp46::SetFreeWork(cEspSeqTbl* tbl, u32*)
     ESP46_WORK* wk = &work;
 
     wk->type = tbl->prm[0];
-    wk->field_0x04 = tbl->prm[1];
+    wk->priority = tbl->prm[1];
     if (tbl->prm[2] < 2) {
-        wk->field_0x05 = tbl->prm[2];
+        wk->filter_flag = tbl->prm[2];
     }
     parts_no = 0xF8;
     return 1;

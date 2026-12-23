@@ -384,7 +384,7 @@ static int atCheck(cModel* model, u32 who)
     int once;
     SCE_AT_DATA* at;
 
-    model->state.field_0x00 &= ~1;
+    model->state.at_flag &= ~1;
     pos = model->pos;
     pos.y += 250.0f;
     front.x = 0.0f;
@@ -1557,7 +1557,7 @@ static int atScrAt(SCE_AT_DATA* at, cModel* model)
 static int atField(SCE_AT_DATA* at, cModel* model)
 {
     if (*(int*)at->work == 0) {
-        model->state.field_0x00 |= 1;
+        model->state.at_flag |= 1;
     }
     return 0;
 }
