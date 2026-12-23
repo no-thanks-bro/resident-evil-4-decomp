@@ -1,9 +1,11 @@
+#include "new.h"
 #include "em_set.h"
 #include "em.h"
 #include "global.h"
 #include "math.h"
 #include "player.h"
-#include "include_asm.h"
+
+cEm* errEm = NULL; /* what the functions return when there is no enemy */
 
 /* Is the enemy of this line of the list dead? */
 inline u32 CkEmDie(u32 no)
@@ -82,7 +84,39 @@ static int ckListNo(u32 no)
     return 1;
 }
 
-INCLUDE_ASM(EmSetFromList__Fv);
+void EmSetFromList()
+{
+    for (u32 i = 0; i < 256; i++) {
+        EM_LIST* list = &pG->em_list[i];
+        if (!(list->flag & 1)) {
+            continue;
+        }
+        if (list->flag & 2) {
+            continue;
+        }
+        if (CkEmDie(i)) {
+            continue;
+        }
+        if (pG->stage != list->room_no >> 8 || pG->room != (list->room_no & 0xFF)) {
+            continue;
+        }
+        if (!ckListNo(i)) {
+            continue;
+        }
+        if (list->id == 0) {
+            continue;
+        }
+        cEm* em = CreateEm(list->id);
+        if (em == NULL) {
+            continue;
+        }
+        SetEmData(em, list);
+        em->list_no = i;
+        SetListFlag(list);
+        SetPlDist(em);
+        em->move();
+    }
+}
 
 cEm* EmSetFromList2(u32 no, u32 ck_die)
 {
@@ -180,9 +214,25 @@ int EmListIsAlive(u32 no)
     return list->flag & 1;
 }
 
-INCLUDE_ASM(EmSetDie__FP3cEm);
+void EmSetDie(cEm* em)
+{
+    em->motion.state &= ~0x2000000;
+    if (!CkEmDie(em->list_no)) {
+        SetEmDie(em->list_no);
+    }
+}
 
-INCLUDE_ASM(EmSetDieCnt__FP3cEm);
+void EmSetDieCnt(cEm*)
+{
+    pG->kill_cnt++;
+    pG->kill_cnt_all++;
+    if (pG->kill_cnt >= 9999) {
+        pG->kill_cnt = 9999;
+    }
+    if (pG->kill_cnt_all >= 9999) {
+        pG->kill_cnt_all = 9999;
+    }
+}
 
 void EmSetRoomInit()
 {

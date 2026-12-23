@@ -1,17 +1,21 @@
 #include "ps2vif1.h"
+#include "eeregs.h"
 #include "global.h"
 #include "libdma.h"
 #include "new.h"
 #include "ps2_dma.h"
 #include "ps2global.h"
 #include "ps2scheduler.h"
-#include "include_asm.h"
+#include "vu0packet.h"
 
 /* Where the packets of both frames are, and how many quadwords they have */
 #define PACKET_BUFF 0x8E0800
 #define PACKET_SIZE 0x30000
 
 #define VIF1_CHAN ((sceDmaChan*)0x10009000)
+
+/* The registers for models, sent by the display lists */
+static u64 modelPacket[18] __attribute__((aligned(16)));
 
 extern u8 ps2_draw_normal_display_list[];
 extern u8 ps2_draw_para2_display_list[];
@@ -77,7 +81,18 @@ void PS2VIF1::VIF1Flip()
     nose_vif1 = tail_vif1 = vif1_packet_buff[pG->field_0x1c];
 }
 
-INCLUDE_ASM(VIF1Vu1SetEnv__7PS2VIF1UiUi);
+/* The double buffer of the vector unit 1 */
+void PS2VIF1::VIF1Vu1SetEnv(u32 base, u32 offset)
+{
+    u64 packet[4] __attribute__((aligned(16)));
+    u64* p = packet;
+    u64 codes = 0;
+
+    AddQuad(p, 0x70000001, codes);
+    AddWords(p, 0, 0x10000000, 0x3000000 | base, 0x2000000 | offset);
+    PS2DMA::ExecVIF1((u32)packet, false);
+    PS2DMA::SyncPath();
+}
 
 /* Loads a program into the vector unit 1. */
 void PS2VIF1::VIF1Vu1SetMpg(MPGTYPE no, MPGSETTING setting)
@@ -138,4 +153,21 @@ void PS2VIF1::SetVIF1Buff(u128* p)
     tail_vif1 = p;
 }
 
-INCLUDE_ASM(build_model_trans_packet__7PS2VIF1);
+/* The packet that sets the registers for models. */
+void PS2VIF1::build_model_trans_packet()
+{
+    u64* p;
+    u64 clamp = 0x8; /* FAKE: a variable for this register alone gives the order of the instructions */
+
+    gs_setting = (u32)modelPacket;
+    p = (u64*)UNCACHED(gs_setting);
+    AddTag(p, 0x60000008, 0x11000000, 0x50000005);
+    AddQuad(p, 0x1000000000008004, 0xE);
+    AddQuad(p, 0, 0x7F);
+    AddQuad(p, 0x310000E0, 0x4E);
+    AddQuad(p, 0x60, 0x14);
+    AddQuad(p, 0x3F0003F00, clamp);
+    AddWords(p, 0, 0, 0x13000000, 0x50000002);
+    AddQuad(p, 0x1000000000008001, 0xE);
+    AddQuad(p, 0, 0x3F);
+}
