@@ -251,9 +251,31 @@ def default_image(src, specs):
     return "main"
 
 
-def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None, home=None):
+def layout(obj, org, res, whole):
+    """Where the data of the file has another order than the original's. A module takes an object in
+    one piece, so there the distances are compared too, if the file is whole. In the main file unused
+    data is left out, and what weak functions use comes from the first file that has it."""
+    out, seen = [], {}
+    weak = {s[0] for s in obj.syms if s[4] == 2}
+    for r in res:
+        if r.name in weak:
+            continue
+        for (shn, off), addr in r.local.items():
+            seen.setdefault(shn, {}).setdefault(off, (addr, r.name))
+    for shn, at in sorted(seen.items()):
+        if shn in obj.bss:
+            continue
+        rows = sorted((off, a, n) for off, (a, n) in at.items())
+        for (o1, a1, n1), (o2, a2, n2) in zip(rows, rows[1:]):
+            if a2 < a1 or (whole and org.name != "main" and a2 - a1 != o2 - o1):
+                out.append("%s: +0x%X (%s) and +0x%X (%s) are 0x%X apart, in the original %s0x%X" % (
+                    obj.names[shn], o1, n1, o2, n2, o2 - o1, "-" if a2 < a1 else "", abs(a2 - a1)))
+    return out
+
+
+def evaluate(src, specs, image, every=False, data=False, profile=None, flags=None, add="", auto=None, home=None, order=None):
     """Compile and compare. -> (cc.Result, [objcmp.Result], [data rows], [errors]).
-    home: the source file that src is a version of."""
+    home: the source file that src is a version of. order: a list that gets what layout() finds."""
     r = cc.compile(src, profile, flags, image, (add + " " + SKIP).strip())
     obj = objcmp.Obj(r.obj)
     unit = cc.config().get("units", {}).get(cc.rel(src), {}).get("images") or module_file(src) or [image]
@@ -273,6 +295,9 @@ def evaluate(src, specs, image, every=False, data=False, profile=None, flags=Non
         fmap.update({s[0]: org.addr[s[0]] for s in obj.syms if s[4] == 2 and s[0] in fmap and s[0] in org.addr})
     for n, f in todo:
         res.append(objcmp.compare(obj, n, org, f, fmap))
+    if order is not None and every and all(x.match for x in res):
+        with open(os.path.join(cc.ROOT, src), encoding="utf-8") as f:
+            order += layout(obj, org, res, "INCLUDE_ASM(" not in f.read())
     return r, res, objcmp.compare_data(obj, org, res, fmap) if data else [], errs
 
 
@@ -483,8 +508,9 @@ def main():
         return max(run_variants(a, im) for im in images)
     code, js = 0, []
     for im in images:
+        order = []
         try:
-            c, res, data, errs = evaluate(a.src, a.func, im, a.all, a.data, a.profile, a.flags, a.add)
+            c, res, data, errs = evaluate(a.src, a.func, im, a.all, a.data, a.profile, a.flags, a.add, order=order)
         except cc.CompileError as e:
             lines = str(e).split("\n")
             print("COMPILE ERROR %s: %s" % (a.src, "\n".join(lines[:25] + (["..."] if len(lines) > 25 else []))))
@@ -503,7 +529,7 @@ def main():
             if a.json or (a.all and r.match and not r.unnamed and not a.mode and len(res) > 12):
                 continue
             report(r, im, "" if r.match and a.all else note, stalled, a.mode)
-        for e in errs:
+        for e in errs + ["data order, " + x for x in order]:
             print("ERROR " + e, file=sys.stderr if a.json else sys.stdout)
         bad = [d for d in data if d[0] is False]
         if a.data and a.json:
@@ -516,7 +542,7 @@ def main():
                 sum(1 for d in data if d[0]), len(bad), sum(1 for d in data if d[0] is None)))
         if a.all and not a.json:
             print("%d of %d functions match" % (n, len(res)))
-        if errs or bad or n < len(res) or not res:
+        if errs or order or bad or n < len(res) or not res:
             code = 1
     if a.json:
         print(json.dumps(js, indent=1))

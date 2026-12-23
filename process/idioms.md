@@ -118,3 +118,6 @@ the first function with a `register` variable that is returned.
 
 [regs] `-O0` matches, at `-O1` only the saved registers are dealt out in another order -> one variable that is used in two branches is two, each declared
 in its own block (`bool hit = true;` in both); they share one stack place at `-O0`, so nothing shows there (Em10_R1_3D, 3F)
+- [flow] `bne` and two `li` into the same saved register where ours always makes `movn`/`movz`: each branch also set a second value that nothing reads any more, e.g. `start = 10; end = 32;` (Shotgun_fire01). Mark it FAKE.
+- [regs] A pointer sits in `$a2` though `$v1` looks free: it is read earlier than its use, before a table index that needs `$v0,$v1,$a0,$a1`. Read it into a variable in front of the comparison (Rifle_reload).
+- [code] `addiu v1,zero,-0x11` before the `lw` of a `u32` flag word where `&= ~0x10` gives `lw` and `lui/ori`: the flag is cleared with `Flg_off(&word, no)` (Rocket_down00).
