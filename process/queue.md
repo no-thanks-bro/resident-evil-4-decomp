@@ -21,6 +21,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | T1 | done | F11 | landing time |
 | S1 | done | C1 | why globals are loaded late |
 | T2 | done (`process/notes/T2_store.md`) | T1 | one store of finished compile results for all lanes: the PC is at full load |
+| T3 | lane 1 | - | why the assembler (a Windows program under `wibo`) hangs without using any time: `run_limited` in `tools/cc.py` starts it again after 60, 120, 300 s, but three landings (`light08`, `wep47`, `cloth`) hung several times in a row. Find the cause (many starts at the same time under load, `/proc/PID` of a hanging one), cure it, measure before and after; objects stay the same bytes |
 | W1 | done | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
 | A1 | done | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
@@ -61,7 +62,7 @@ parked and the unit goes on.
 | --- | --- | --- |
 | C1 | done | effects, small: `esp00` `esp11` `esp4b` `esp4f` `esp1b` `esp46` `esp17` `esp` `esp44` `esp4a` `esp48` `esp10` `esp05` `esp49` `esp41` `esp4d` `esp3f` `esp40` `esp4c` `esp0c` |
 | C2 | done (6 functions open or parked, data of `esp45`) | effects, middle: `esp14` `esp47` `esp45` `esp02` `esp1a` `esp15` `esp0b` `esp19` `esp07` `esp0a` `esp06` `esp0e` `esp12` `esp18` |
-| C3 | open, 2nd session (left: `espgen00` `espgen01` `espgen02`, 7 parked, one leftover of a removed function each in 42, 43, 44; first: why the game reads `gen->id` twice) | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
+| C3 | lane 10, 2nd session (left: `espgen00` `espgen01` `espgen02`, 7 parked, one leftover of a removed function each in 42, 43, 44; first: why the game reads `gen->id` twice) | effect generators: `espgen44` `espgen10` `espgen43` `espgen45` `espgen00` `espgen01` `espgen42` `espgen02` `espgen` |
 | C4 | done | lights and filters: `light01` `light02` `light03` `light05` `light06` `light07` `light10` `filter0d` `filter09` `filter0c` `filter06` `filter00` |
 | C5 | done (left: `obj04` `obj_gon`, with C6) | objects, small: `obj06` `obj03` `obj19` `obj02` `obj_yagura` `obj20` `obj26` `obj` `obj04` `obj14` `obj1c` `obj_gon` |
 | C6 | done (left: `obj_wep`, data of `obj18`, `cObj05` move; with D4) | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
@@ -86,18 +87,19 @@ relatives; the next agent goes on where the last one stopped.
 | D6 | done | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | done (`SetRack` of `em_rack` parked at 97.9%) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | done (for the tail: `r1_fly` 97.1%, `setBomb` 94.3% of `em_mine`, `openWay` 96.1% of `em_rock`; their helpers get `static` back then) | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
-| D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
+| D9 | lane 3 | enemy parts: `em_door` `em_wep` `em_atck` |
 | D10 | done (`pl_class` `player` `pl_sub` complete; for the tail: `PlWepHitCheck2` `searchEm` `PlSetLockPitch` of `pl_wep`, the data of `pl_sub`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
-| D11 | open (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
+| D11 | lane 4 (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
 | D12 | done (for the tail: `HermiteExport` 97.0%, `IdScope::move` 99.5%; the data of `cam_app`) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
-| D14 | open, 4th session (`sce_at` 113 of 118: next `itemGetTask` and `itemFullTask`, which share one switch, `process/leads.md`; parked `SceAtCheckSystemItemSet` 99.0% `itemCreate` 98.8% `cornerMove` 97.0%; then `At_em_sphere_sphere_ck` of `at_check`, `hitCheckSphere` of `atari`) | hits: `atari` `at_check` `sce_at` |
+| D14 | lane 2, 4th session (`sce_at` 113 of 118: next `itemGetTask` and `itemFullTask`, which share one switch, `process/leads.md`; parked `SceAtCheckSystemItemSet` 99.0% `itemCreate` 98.8% `cornerMove` 97.0%; then `At_em_sphere_sphere_ck` of `at_check`, `hitCheckSphere` of `atari`) | hits: `atari` `at_check` `sce_at` |
 | D15 | done (for the tail: `roomInit` 99.9%, `main` 98.9%) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | open, for the tail (`ps2trans` 9 of 19; 4 wait for the matrix copy, `STATE.md`; 6 need helpers of vector instructions, which are allowed as small named helpers: list in `process/leads.md`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` wait; the data of `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
-| D17 | open, 2nd session (not begun: `cockpit` `option` `title`; parked: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`; `create_screen_tex` of `id_tex` waits for the user's answer, `STATE.md`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
-| D18 | open | screens: `mes` `id_sys` `mc` `card` |
-| D19 | open, 2nd session (`item` 75 of 77, parked `combine` 98.6% `load` 97.3%; not begun: `pzl` 50 functions, `merchant` 60, `mercenaries` 33, `eye_of_ada` 28) | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
-| D20 | open | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
+| D17 | lane 5, 2nd session (not begun: `cockpit` `option` `title`; parked: `move` 99.4% `idSet` 89.0% of `examine`, `SubScreenExec` 99.2% `SubScreenExit` 91.6% of `sscrn`; `create_screen_tex` of `id_tex` waits for the user's answer, `STATE.md`) | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
+| D18 | lane 6 | screens: `mes` `id_sys` `mc` `card` |
+| D19 | lane 7, 2nd session (`item` 75 of 77, parked `combine` 98.6% `load` 97.3%; not begun: `pzl` 50 functions) | items: `item` `pzl` |
+| D21 | lane 8 | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
+| D20 | lane 9 | scenario: `sce_com` `event` `EtcModel`, then sound: `ps2snd` |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
 
@@ -113,11 +115,11 @@ relatives; the next agent goes on where the last one stopped.
 | G6 | done | `em36` 58 |
 | G7 | done | `em35` 57 |
 | G8 | done (for the tail: `Em3fSeMove` 67%, one constant in two registers; `Em3fNextAct` 91.4%; `process/notes/G8_em3f.md`) | `em3f` 50 |
-| G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
-| G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
-| G11 | open, 2nd session (8 of 15 done; left, not begun: `em28` `em3b` `em27` `em2a` `em23` `em3d` `em29`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
+| G9 | lane 11 | `em38` 31, `em22` 31, `em3c` 26 |
+| G10 | lane 12 | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
+| G11 | lane 13, 2nd session (8 of 15 done; left, not begun: `em28` `em3b` `em27` `em2a` `em23` `em3d` `em29`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
-| G13 | open | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
+| G13 | lane 14 | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
 | G14 | open | screens: `ss_map` 43, `ss_shop` 39, `ss_pzzl` 33 |
 | G15 | open | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
 | G16 | open | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
