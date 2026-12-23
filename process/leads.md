@@ -151,7 +151,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - A `static const Vec t[]` lies on 8 bytes only (`const` drops the alignment of `Vec`); the game's table on 16 bytes = a struct around the vector (`MARKER`, obj_wep).
 - A unit that defines the first virtual function of a class writes **all** inline functions of that class, used or not; the linker removed the unused ones, but their odd words tell what the class had (`a0800417` = `cObjWep::setMode`, `e5000000` = `getAbility(float&, ...)`). `deadstrip` names the place.
 - `li; sb` tests of single bits of one byte, each with its own load and branch: an inline `ckFlag(bits)`; written out, the compiler joins them to one test (cObjWep::move). `cObjHand` derives from `cObjWep`.
-- `sce_cable`, `sce_sys` complete. `SceSys` (`sce_sys.h`): `ot[16]` = list of the scene tasks by priority, `task[13]` = numbers 7 to 19 of `Task[]`; `SceCTask()` gives the `SCE_TASK*` that runs; `CkEmDie(no)` is in `global.h`, `cMes.DeleteAll()` in `mes.h`. Colours for `FadeSet` = `(_GXColor){ 0, 0, 0, 0xFF }` in the call, no variables.
+- `sce_sys` complete. `SceSys` (`sce_sys.h`): `ot[16]` = list of the scene tasks by priority, `task[13]` = numbers 7 to 19 of `Task[]`; `SceCTask()` gives the `SCE_TASK*` that runs; `CkEmDie(no)` is in `global.h`, `cMes.DeleteAll()` in `mes.h`. Colours for `FadeSet` = `(_GXColor){ 0, 0, 0, 0xFF }` in the call, no variables.
 - `&obj` in a register of its own (`lui; addiu $s1`) in front of a loop = an inline member function around the loop (`cMes.DeleteAll()`).
 - `the original has a plain number` in the body of a loop that is entered at its test below: corrected in `tools/image.py` (77 fields of main got a target, none changed).
 - `__fixunssfdi` of a float constant (not folded: FILTER, FILTER09::draw_scrn) = the variable gets its value before the end of a block: in front of an `if` (paint_over: plain), or an empty `do {} while (0)` between (filer_setting: FAKE). The same for a constant loaded alone (`addiu 0x31; dsll 24`): the variable is declared before the `if` / `switch`.
@@ -405,14 +405,18 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `slti v0, v1, 1; bnel v0` where ours has `blez v1`, and `li v1, 1` at each use: the 1 is a variable set at the top of the function (`int num_min = 1;` beside `num_max`) that got no register (SellItemNum::move).
 - `return true` in the middle where ours jumps to the one at the end: each branch in front of it has its own `return true` (getTopMes). A flag set again in each of several loops (`shown`) in the same register: one variable of the function, not one in each block (dispPrice).
 - The parked `Merchant::buyupPrice` and `dispLvUpItem` (ss_shop) miss the same thing: a loop with a `switch` over `item->powerLevel()` ... `chargeLevel()` whose source has 7-15 more instructions when loop.c counts them. One cause for both is likely.
-- **`deadstrip.py` "WRONG after ..." (the source removes a function that left nothing in the game): 14, now 4.** Gone: eight files of cselib (the inline `atof` of
-  `libc.h` is C++ only), `esp14`, `esp42` (they do not have `light.h`; `esp06` `esp45` `esp_call` `espgen00` `01` `02` `10` do). Left, none of them changes a byte of the build:
-  `sce_at` (`light.h` and `filter00.h` leave three words behind its last function, the game none, but it uses both: is its end or the start of `sce_cable` in the wrong place?);
-  `light` (one inline `create` too many, and `resetTune` leaves `a08200eb`: longer or shorter by one instruction, or not inline); `model` (`isZero` / `setAddColor` behind
-  `setNoSuspend`: the game's words there are `30420800 ac830000 000217c2`, `setAddColor`'s stands behind `move`: another order in the class);
-  `pl_npc` (`offFlag` `ckFlag` `ckState` behind `moveCloth`: the game has `a080011b 0060102d`).
+- **`deadstrip.py` "WRONG after ..." (the source removes a function that left nothing, or something else, in the game): now 0 in all complete units.** A new
+  one is a mistake in the source: a member too much, or one instruction too long or too short. What the last ones were:
+  `sce_cable` was no file: it is the end of `sce_at.cpp` (`.bss` without a gap between them, `light.h` / `filter00.h` / `createBack` leave their words behind
+  `SceAdaHookShot`). A unit whose headers must leave words and does not: its end is in the wrong place.
+  A small function that is used but left nothing: an even form (`bool` with `!= 0` = 4 instructions; a `u16` parameter gives an `andi`), or a free inline
+  function instead of a member (`ckState(sub, bit)`, `resetTune`, `IsZero`, `EvtCancelCut`): only members leave code in the file that owns the class.
+  An inline member that other files call by `jal` is used in the class by one that stands in front of it (`Event::FlgOnCancel` before `FlgOnStatus`).
+  `cModel`: `setAddColor` stands in front of `setNoSuspend`, `isNoSuspend()` behind it, `setRno` has a form with three numbers. The order of the first
+  includes shows too: `event`, `sce_at` have `light.h` in front of the filters. Still to do in units that are not complete (the build does not
+  say it there yet): `examine`, `filter0a`, `game`, `main` need the same order; `esp1a` has a `light.h` that the game's file did not include.
 - Units whose leftovers still lack `27bd0040 27bd0010` (`deadstrip.py -v`) very likely include `light.h`: EtcModel, data_swap, dvd, em, the `em_...` of main, em_set, esp_efm, espgen, espgen45, est,
-  flr_at, geometry, pl_sub, read, sce_cable, sce_sys, se_at, stage, title. Add it when you work there.
+  flr_at, geometry, pl_sub, read, sce_sys, se_at, stage, title. Add it when you work there.
 - `rules: ... has no user` / `is not in the game's symbol table` (`tools/check_rules.py`): the message says what to write. `--list` shows every FAKE and GUESS place with its number.
 - `powerLevel()` ... `chargeLevel()` of `cItem` return `s8` (`item.h`): solved `buyupPrice`, `dispLvUpItem`, `pieceModelDisp` at once. The widening of the value leaves no instruction behind, but loop.c and the register order count it.
 - ss_term (complete): a constant loaded before the word of flags it is used with (`lui v1; lw v0; and`) = a small member function with the bit as argument (`ope.flagCk(bit)`). `noname.h` gives the 8 zero bytes behind `fade_white.h`.

@@ -377,18 +377,18 @@ void cSubChar::moveFootwork()
         break;
     }
     motionMove();
-    if (ckFlag(2) && ckState(0x200) && !ckState(2)) {
+    if (ckFlag(2) && ckState(this, 0x200) && !ckState(this, 2)) {
         if (++field_0x67c > 150) {
             field_0x67c = 0;
             voiceSet(8, 2);
         }
     }
     backCheckCtrlFootwork();
-    if (ckState(4)) {
+    if (ckState(this, 4)) {
         setRno(0, 6, 0, 0);
         return;
     }
-    if (ckState(0x10)) {
+    if (ckState(this, 0x10)) {
         setRno(0, 4, 0, 0);
         return;
     }
@@ -396,7 +396,7 @@ void cSubChar::moveFootwork()
         setRno(0, 17, 0, 0);
         return;
     }
-    if (!ckState(2) && ckState(1)) {
+    if (!ckState(this, 2) && ckState(this, 1)) {
         setRno(0, 7, 0, 0);
         return;
     }
@@ -415,14 +415,14 @@ void cSubChar::moveFootwork()
     if (field_0x550 & 0x400) {
         return;
     }
-    if (ckState(0x100)) {
+    if (ckState(this, 0x100)) {
         return;
     }
-    if (STA_CK(STATUS_FLAG_30) && ckState(2)) {
+    if (STA_CK(STATUS_FLAG_30) && ckState(this, 2)) {
         setRno(0, 7, 0, 0);
         return;
     }
-    if (STA_CK(STATUS_FLAG_41) && ckState(2)) {
+    if (STA_CK(STATUS_FLAG_41) && ckState(this, 2)) {
         if (r_no[2] < 50 || r_no[2] >= 60) {
             r_no[2] = 50;
         }
@@ -440,7 +440,7 @@ void cSubChar::moveFootwork()
         if (!(field_0x550 & 0x41F)) {
             break;
         }
-        if (field_0x4d0->ckFlag(8) && !field_0x4d0->ckState(0x40)) {
+        if (field_0x4d0->ckFlag(8) && !ckState(field_0x4d0, 0x40)) {
             field_0x4d0->field_0x508 = 0;
             field_0x4d0->field_0x509 = 5;
             field_0x4d0->setRno(0, 1, 0, 0);
@@ -653,23 +653,23 @@ void cSubChar::moveMove()
     if (field_0x50a < 250) {
         field_0x50a++;
     }
-    if (ckState(4)) {
+    if (ckState(this, 4)) {
         setRno(0, 6, 0, 0);
         return;
     }
-    if (ckState(0x10)) {
+    if (ckState(this, 0x10)) {
         setRno(0, 4, 0, 0);
         return;
     }
-    if (STA_CK(STATUS_FLAG_41) && ckState(2)) {
+    if (STA_CK(STATUS_FLAG_41) && ckState(this, 2)) {
         setRno(0, 0, 50, 0);
         return;
     }
-    if (!ckState(2) && ckState(1)) {
+    if (!ckState(this, 2) && ckState(this, 1)) {
         setRno(0, 7, 0, 0);
         return;
     }
-    if (STA_CK(STATUS_FLAG_30) && ckState(2)) {
+    if (STA_CK(STATUS_FLAG_30) && ckState(this, 2)) {
         setRno(0, 7, 0, 0);
         return;
     }
@@ -677,7 +677,7 @@ void cSubChar::moveMove()
         setRno(0, 0, 0, 0);
         return;
     }
-    if (ckState(0x100)) {
+    if (ckState(this, 0x100)) {
         return;
     }
     if (field_0x6a0) {
@@ -976,7 +976,7 @@ void cSubChar::moveDown()
         MotionSetCore(this, &motion, (void*)NpcData(71), NULL, 7, 1, 0);
         r_no[2] = 3;
     case 3:
-        if ((!ckState(2) && ckState(1)) || STA_CK(STATUS_FLAG_30)) {
+        if ((!ckState(this, 2) && ckState(this, 1)) || STA_CK(STATUS_FLAG_30)) {
             r_no[3] = 40;
         } else if (r_no[3]) {
             r_no[3]--;
@@ -3195,7 +3195,7 @@ int SubCharGetStatus()
     } else {
         status |= 0x20000000;
     }
-    if (sub->ckFlag(8) && sub->ckState(0x40)) {
+    if (sub->ckFlag(8) && ckState(sub, 0x40)) {
         status |= 0x800000;
     }
     return status;

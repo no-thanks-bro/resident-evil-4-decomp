@@ -27,7 +27,6 @@
 #include "room_sub.h"
 #include "roomdata.h"
 #include "sce_at.h"
-#include "sce_cable.h"
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"
@@ -361,7 +360,7 @@ static void Evt_R608S00_Func(Event* evt, u32 arg)
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
         if (RMF_CK(8)) {
-            evt->CancelCut(2);
+            EvtCancelCut(evt, 2);
             evt->CancelNoSet();
         }
         break;

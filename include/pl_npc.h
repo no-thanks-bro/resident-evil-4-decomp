@@ -103,10 +103,9 @@ public:
     virtual void moveCloth() {}
     virtual void setEmFunc(void (*)());
 
-    void onFlag(u32 bit) { field_0x500 |= bit; }
-    void offFlag(u32 bit) { field_0x500 &= ~bit; }
-    int ckFlag(u32 bit) { return field_0x500 & bit; }
-    int ckState(u32 bit) { return field_0x502 & bit; }
+    void onFlag(u16 bit) { field_0x500 |= bit; }
+    void offFlag(u16 bit) { field_0x500 &= ~bit; }
+    bool ckFlag(u32 bit) { return (field_0x500 & bit) != 0; }
 
     int mot_ck();
     void init();
@@ -188,6 +187,8 @@ public:
     static const Vec atckPos;        /* where he stands behind the player, from him */
     static const Vec atckPos2;       /* the same when the player holds a large weapon */
 };
+
+inline int ckState(cSubChar* sub, u32 bit) { return sub->field_0x502 & bit; }
 
 int SubCharGetStatus();
 int SubCharHideCheck();

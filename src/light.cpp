@@ -27,6 +27,23 @@
 
 const float cLightMgr::FarDistance = 100000.0f;
 
+/* The colors of a cut that has none of its own */
+static inline void resetTune(cLightMgr* mgr)
+{
+    mgr->tune[0].r = 200;
+    mgr->tune[0].g = 192;
+    mgr->tune[0].b = 240;
+    mgr->tune[0].a = 128;
+    mgr->tune[1].r = 0;
+    mgr->tune[1].g = 0;
+    mgr->tune[1].b = 0;
+    mgr->tune[1].a = 128;
+    mgr->tune[2].r = 200;
+    mgr->tune[2].g = 192;
+    mgr->tune[2].b = 240;
+    mgr->tune[2].a = 128;
+}
+
 cLightMgr LightMgr;
 
 /* While the screen with the items is open */
@@ -80,7 +97,7 @@ int cLightMgr::roomInit(u32 lit0, u32 lit1, u32 lit2)
     num = 0;
     field_0xf0 = 0;
     field_0xdc = 1.0f;
-    resetTune();
+    resetTune(this);
     memset(kind_flag, 0xFF, sizeof(kind_flag));
     return 1;
 }
@@ -731,7 +748,7 @@ void cLightMgr::setTune(cLightEnv* cut)
         tune[1] = cut->tune[1];
         tune[2] = cut->tune[2];
     } else {
-        resetTune();
+        resetTune(this);
     }
 }
 

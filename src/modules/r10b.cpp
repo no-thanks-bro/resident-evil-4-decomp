@@ -286,7 +286,7 @@ void Evt_R10BS20_Func(Event* evt, u32)
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
         if (RMF_CK(6)) {
-            evt->CancelCut(9);
+            EvtCancelCut(evt, 9);
         }
         break;
     case EVT_FUNC_MOVE:

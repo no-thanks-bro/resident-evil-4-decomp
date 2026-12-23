@@ -242,7 +242,7 @@ void Evt_R11FS00_Func(Event* evt, u32 no)
         RMF_OFF(0);
         button = (Rnd() & 1) ? 3 : 4;
         if (RMF_CK(3)) {
-            evt->CancelCut(16);
+            EvtCancelCut(evt, 16);
         }
         break;
     case EVT_FUNC_MOVE:

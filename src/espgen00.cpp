@@ -163,13 +163,11 @@ static void espgen00_R0_Move(cEspgen* gen)
 
 static void (*espgen00_r0_tbl[2])(cEspgen*) = { espgen00_R0_Init, espgen00_R0_Move };
 
-static inline u32 isMovedInEvent(cModel* model) { return model->be_flag & 0x800; }
-
 void Espgen00_Move(cEspgen* gen)
 {
     ESPGEN00_WORK* wk = (ESPGEN00_WORK*)gen->work;
 
-    if (wk->model && STA_CK(STATUS_FLAG_23) && !isMovedInEvent(wk->model) == true) {
+    if (wk->model && STA_CK(STATUS_FLAG_23) && !wk->model->isNoSuspend() == true) {
         return;
     }
     espgen00_r0_tbl[gen->r_no](gen);

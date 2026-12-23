@@ -181,7 +181,6 @@ start,unit,name_from,start_from,opt
 0x263b60,roomdata,path,names,2
 0x264770,route,guess,init,2
 0x265fe0,sce_at,path,names,2
-0x26f6f0,sce_cable,guess,names,2?
 0x270328,sce_com,path,leftovers,2
 0x2740d8,sce_sys,symbol,weak,2
 0x275150,scr_smd,guess,init,2

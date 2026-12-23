@@ -10,7 +10,7 @@
 #include "pl_class.h"
 #include "pl_sub.h"
 #include "player.h"
-#include "sce_cable.h"
+#include "sce_at.h"
 #include "shape.h"
 
 static void setAda2Hair(cEm* em, CLOTH_INFO* info);

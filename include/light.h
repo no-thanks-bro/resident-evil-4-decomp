@@ -242,7 +242,8 @@ public:
     /* the functions of the manager, which the ones below would hide */
     cLight* create(u32 id) { return cManager<cLight>::create(id); }
     cLight* create() { return cManager<cLight>::create(); }
-    cLight* create(u32 id, u32 no) { return cManager<cLight>::create(id, no); }
+    /* GUESS: the game removed this function; known is only that one of the three is longer than the others. */
+    cLight* create(u8 id, u8 no) { return cManager<cLight>::create(id, no); }
     cLight* create(const cLightWork*);
     cLight* createBack(const cLightWork*);
     cLight* create(u32, int, int, u8);
@@ -273,21 +274,6 @@ public:
     void offScr(u32);
     int setEnv(cLightEnv*, s8);
     void setTune(cLightEnv*);
-    void resetTune()
-    {
-        tune[0].r = 200;
-        tune[0].g = 192;
-        tune[0].b = 240;
-        tune[0].a = 128;
-        tune[1].r = 0;
-        tune[1].g = 0;
-        tune[1].b = 0;
-        tune[1].a = 128;
-        tune[2].r = 200;
-        tune[2].g = 192;
-        tune[2].b = 240;
-        tune[2].a = 128;
-    }
     int setMipmap(cLightEnv*);
     int loadLit(cLightWork*, u32);
     int initPath(u32);

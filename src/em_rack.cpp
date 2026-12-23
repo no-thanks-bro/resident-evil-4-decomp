@@ -581,7 +581,7 @@ void cEmRack::setDown(tagVec* from)
     }
 
     if (r_no[3] == 0 && field_0x11d == 1) {
-        setR1(1, 0);
+        setRno(1, 1, 0);
     } else {
         setRno(1, 2, 0, 0);
     }

@@ -849,7 +849,7 @@ static void evtFunc00(Event* evt, u32 arg)
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
         if (RMF_CK(2)) {
-            evt->CancelCut(10);
+            EvtCancelCut(evt, 10);
         }
         break;
     case EVT_FUNC_MOVE:

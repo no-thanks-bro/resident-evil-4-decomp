@@ -701,7 +701,7 @@ static void Evt_R104S00_Func(Event* evt, u32 no)
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
         if (RMF_CK(8)) {
-            evt->CancelCut(30);
+            EvtCancelCut(evt, 30);
         }
         break;
     case EVT_FUNC_MOVE:

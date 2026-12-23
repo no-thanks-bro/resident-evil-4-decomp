@@ -277,4 +277,12 @@ int SceAtItemHitCheck(SCE_AT_ITEM*, tagVec*);
 int SceAtCheckSystemItemSet(u32, u32&, u32&, const tagVec&, const tagVec&);
 void SceAtItemAutoArea(AREA_HIT_DATA&, const tagVec&, float);
 
+/* The places where Ada uses her hook */
+enum WireIdEnum { WireIdEnum_0 };
+
+void WireSetMod(u32, u32);
+void WireSetMot(WireIdEnum, u32, u32, u32, u32, u32, u32, u32, u32);
+void WireSetMotInit();
+void SceAdaHookShot(SCE_AT_DATA*);
+
 #endif

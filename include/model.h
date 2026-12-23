@@ -307,6 +307,14 @@ public:
     cParts* createSequential(u32);
 };
 
+inline bool IsZero(u8 a, u8 b)
+{
+    if (a) {
+        return false;
+    }
+    return b == 0;
+}
+
 class cModel : public cCoord {
 public:
     cParts* parts;                   /* 0x110 */
@@ -371,26 +379,11 @@ public:
     cModel();
     virtual void matUpdate();
     virtual void move() {}
-    virtual void setNoSuspend(int on)
-    {
-        if (on) {
-            be_flag |= 0x800;
-        } else {
-            be_flag &= ~0x800;
-        }
-    }
-    static bool isZero(u8 a, u8 b)
-    {
-        if (a) {
-            return false;
-        }
-        return b == 0;
-    }
     /* A color that is added to the whole model; none when all are 0 */
     void setAddColor(u8 r, u8 g, u8 b)
     {
         /* FAKE: only with the first color tested apart from the other two */
-        if (r == 0 && isZero(g, b)) {
+        if (r == 0 && IsZero(g, b)) {
             be_flag &= ~0x8;
         } else {
             be_flag |= 0x8;
@@ -399,6 +392,15 @@ public:
         field_0x162 = g;
         field_0x163 = b;
     }
+    virtual void setNoSuspend(int on)
+    {
+        if (on) {
+            be_flag |= 0x800;
+        } else {
+            be_flag &= ~0x800;
+        }
+    }
+    u32 isNoSuspend() { return be_flag & 0x800; }
 
     cModelInfo* modelInit(u32, u32);
     bool initJoint(cModelData*);
@@ -453,6 +455,12 @@ public:
         r_no[1] = no1;
         r_no[2] = no2;
         r_no[3] = no3;
+    }
+    void setRno(u8 no0, u8 no1, u8 no2)
+    {
+        r_no[0] = no0;
+        r_no[1] = no1;
+        r_no[2] = no2;
     }
     bool isTrans() const;
     void setTrans(bool on)

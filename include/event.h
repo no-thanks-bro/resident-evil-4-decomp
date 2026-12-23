@@ -250,31 +250,31 @@ public:
     int GetMod(u32*, const char*, u8*, int*);
     void setStrId(int ch, int id) { str_id[ch] = id; }
     void setStrNo(int ch, int no) { str_no[ch] = no; }
-    void FlgOnStatus(EvtStatusFlag no);
-    /* The event is left out up to a cut. */
-    void CancelCut(int cut)
-    {
-        FlgOnStatus(EVT_STATUS_03);
-        cancel_cut = cut;
-        RunEvtCancel(1);
-    }
     int getFrame() { return frame; }
     int getMaxFrame() { return max_frame; }
     int getTotalFrame() { return max_total_frame; }
+    /* It stands in front of FlgOnStatus: whoever uses it calls that one. */
+    void FlgOnCancel() { FlgOnStatus(EVT_STATUS_03); }
+    void FlgOnStatus(EvtStatusFlag no) { Flg_on(status, no); }
     void FlgOffStatus(EvtStatusFlag no) { Flg_off(status, no); }
+    /* GUESS: the game removed this function; known is only its last instruction, a word that is stored. */
+    void FlgRevStatus(EvtStatusFlag no) { Flg_rev(status, no); }
     bool FlgCkStatus(EvtStatusFlag no) { return Flg_ck(status, no) != 0; }
 };
+
+/* The event is left out up to a cut. */
+inline void EvtCancelCut(Event* evt, int cut)
+{
+    evt->FlgOnCancel();
+    evt->cancel_cut = cut;
+    evt->RunEvtCancel(1);
+}
 
 struct EVT_READ {
     u8 em_no;                        /* 0x0 */
     u8 swap;                         /* 0x1: its data are swapped with those of the enemy */
     u8 field_0x02[2];                /* 0x2 */
 };
-
-/* FAKE: the rooms call this function, though event.cpp has it as an inline one in this place. */
-#ifdef EVENT_CPP
-inline void Event::FlgOnStatus(EvtStatusFlag no) { Flg_on(status, no); }
-#endif
 
 class EventMgr : public cManager<Event> {
 public:

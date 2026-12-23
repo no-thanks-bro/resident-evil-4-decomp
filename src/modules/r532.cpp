@@ -14,7 +14,6 @@
 #include "obj_gon.h"
 #include "player.h"
 #include "sce_at.h"
-#include "sce_cable.h"
 #include "sce_com.h"
 #include "sce_sys.h"
 #include "scr_smd.h"

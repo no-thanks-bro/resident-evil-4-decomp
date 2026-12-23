@@ -42,8 +42,7 @@ relocations of the module's own table. The order of the functions decides which 
 that a source can be linked into several modules, where a function without a name has another address each time.
 
 A static variable that only removed functions used is still in .data, but an address in it was never filled in
-either (eff_sys: the pointer to "NONE", 0x31e818): its relocation goes. And .bss ends behind its last variable, where the
-assembler fills it up to the alignment of the section (sce_at).
+either (eff_sys: the pointer to "NONE", 0x31e818): its relocation goes.
 
 The compiler must have put every function into .text: the profile in config/compiler.json turns the
 .gnu.linkonce sections of inline functions into .text, in the order in which they are written, as in
@@ -359,10 +358,6 @@ def strip(data, unit, say=lambda s: None, disc=None, module=None):
             target = {k: v for k, v in target.items() if k[0] != sec}
             target.update(((sec, i), word(e.body[sec], off)) for i, (off, info) in enumerate(e.rels[sec])
                           if e.syms[info >> 8][3] & 15 == SECTION and e.syms[info >> 8][5] == text)
-        for i, s in enumerate(e.sh):
-            ends = [x[1] + x[2] for x in e.syms if x[5] == i and x[2]]
-            if s[1] == 8 and ends and s[5] - max(ends) < s[8]:
-                s[5] = max(ends)
 
     # the new code
     out, new, src = bytearray(), {}, []

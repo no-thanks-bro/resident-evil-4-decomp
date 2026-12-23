@@ -1676,7 +1676,7 @@ static void evt_r31cs01_func(Event* evt, int)
         RMF_OFF(3);
         disp = Rnd() & 1 ? 3 : 4;
         if (RMF_CK(6)) {
-            evt->CancelCut(11);
+            EvtCancelCut(evt, 11);
         }
         break;
     case EVT_FUNC_MOVE:

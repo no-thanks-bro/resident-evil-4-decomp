@@ -43,14 +43,6 @@ public:
     void setEff(u8);
     void setRange(float, float, float, float);
     int adjustRange(u8);
-
-private:
-    void setR1(u8 no1, u8 no2)
-    {
-        r_no[0] = 1;
-        r_no[1] = no1;
-        r_no[2] = no2;
-    }
 };
 
 cEmRack* SetRack(u32, u32, tagVec*, tagVec*, u8, u8);

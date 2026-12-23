@@ -887,12 +887,11 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             check("deadstrip.py: a missing function is an error", False)
         except D.Error as x:
             check("deadstrip.py: a missing function is an error", "function 3 of the unit is _$_8cLight08" in str(x), x)
-        # a static variable that only a removed function uses keeps its address unfilled; .bss ends behind its last variable
+        # a static variable that only a removed function uses keeps its address unfilled
         user = "\n.align 3\n.globl user\n.type user, @function\nuser:\n    lui $v0, %hi(lone)\n    lw $v0, %lo(lone)($v0)\n    jr $ra\n    nop\n.size user, . - user\n.align 3\n"
         var = "\n.globl {0}\n".format
-        data = ("\n.data\nlone:\n    .word _$_8cLight08\n    .size lone, 4\n" + var("open") + "open:\n    .word inner\n    .size open, 4\ninner:\n    .word _$_8cLight08\n    .size inner, 4\n"
-                "\n.section .bss\n.align 4\ncount:\n    .space 4\n    .size count, 4\n    .space 12\n")
-        write("ds_data.s", [after(whole, "__tf8cLight08", user) + table + "".join(".type %s, @object\n" % n for n in ("lone", "open", "inner", "count")) + data])
+        data = ("\n.data\nlone:\n    .word _$_8cLight08\n    .size lone, 4\n" + var("open") + "open:\n    .word inner\n    .size open, 4\ninner:\n    .word _$_8cLight08\n    .size inner, 4\n")
+        write("ds_data.s", [after(whole, "__tf8cLight08", user) + table + "".join(".type %s, @object\n" % n for n in ("lone", "open", "inner")) + data])
         o = os.path.join(WORK, "ds_data.o")
         subprocess.run(["mips-linux-gnu-as", "-EL", "-march=r5900", "-mabi=eabi", "-G0", "-no-pad-sections", "-I", "include",
                         "-o", o, os.path.join(WORK, "ds_data.s")], cwd=ROOT, check=True)
@@ -900,8 +899,6 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             z = D.Elf(D.strip(f.read(), unit))
         got = [off for off, _ in z.rels[z.name.index(".data")]]
         check("deadstrip.py: an address in a variable that nothing uses", got == [4, 8], got)
-        got = z.sh[z.name.index(".bss")][5]
-        check("deadstrip.py: .bss without the rest of its alignment", got == 4, got)
         # a unit that is not complete: one function is an INCLUDE_ASM, and the data comes from the game's file
         import image
         m = image.load("main")

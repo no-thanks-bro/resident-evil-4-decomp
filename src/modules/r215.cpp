@@ -82,7 +82,7 @@ void Evt_R215S00_Func(Event* evt, u32 arg)
     switch (evt->func_no) {
     case EVT_FUNC_BEGIN:
         if (RMF_CK(1)) {
-            evt->CancelCut(9);
+            EvtCancelCut(evt, 9);
         }
         break;
     case EVT_FUNC_MOVE:
