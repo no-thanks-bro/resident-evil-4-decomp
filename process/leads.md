@@ -377,7 +377,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   inline one with the literal at that place; `deadstrip.py` says "WRONG after ..." when its length does not fit the leftovers (one instruction more or less helps). Texts without
   a table of pointers = a row of `strcmp`. 4 bytes that are not aligned to 8 = `static const u32 x = ..` inside a function. A unit with switch tables starts on 16 bytes: does it
   not, 8 bytes in front or the last text of the unit before belong to it. The last bytes of a unit may be those of the next one ("ESE" is `se_at`, not `scr_smd`).
-- "vector" without the leftover `27bd0080` (`reserve`), or in front of "bad_alloc" (`title`): `vector_at.h`, not `filter.h`. `new_place.h` is `new.h` without "bad_alloc".
+- "vector" without the leftover `27bd0080` (`reserve`), or in front of "bad_alloc": first look whether it is the end of the unit before (`TexRender`: "bad_alloc", "vector"; `TexSys`: "bad_alloc", 256; `title` begins behind them), else `vector_at.h`, not `filter.h`. `new_place.h` is `new.h` without "bad_alloc".
 - A static pointer that only a removed function used holds the plain offset of its text (`eff_sys`: 0x6b8); `deadstrip.py` does it by itself. `Global`, `SystemSave`, `Joy`, `Key`, `pG`, `pSys` are variables of `main.cpp`.
 - The white colour `ff ff ff ff 0 0 0 0` is not in `fade.h`: `sce_com`, `eye_of_ada` and `sscrn` fade too and do not have it. It is in `fade_white.h` now, the `""` in
   `noname.h` (both proven by rooms: r11a). `sce_sys`, `movie_browser`, `option`, `pl_sub`, `obj18`, `esp45`, `esp46` are complete with them (the texts "ON   %08x ..." behind `obj18` belong to a removed function of `pad`).

@@ -1,4 +1,6 @@
 #include "TexSys.h"
+#include "new.h"
+#include "text_max.h"
 #include "libc.h"
 #include "main_mem.h"
 #include "ps2_dealtim2.h"

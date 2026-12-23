@@ -243,3 +243,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] a constant sits in the register of a result of the function (`0.5f` in the register of `k1`), so the scratch registers are exchanged -> `k1 = 0.5f;` is written into that variable (GXInitLightDistAttn, FAKE).
 - [regs] `addiu a1, obj, off; lw s7, 0xC(a1); addiu v0, s7, n; sw v0, 0xC(a1)` where ours loads by the full address or copies the value once more -> an inline that gives the
   place back by reference, `Reserve(&otw, clip, 8)`, not as its result (InsertPacketSCR).
+- [regs] two variables with the same priority (`lreg.py`: refs and length equal, also floats at `-O2`) have each other's register -> the one declared first gets the lower one: declare
+  all at the top without values (`f32 x3, z3, ..., x0, z0;`) and assign below, so that the order of the declarations is free of the order of the loads (HitCheckPoint4).

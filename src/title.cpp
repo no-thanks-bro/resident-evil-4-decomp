@@ -1,8 +1,4 @@
 #include "title.h"
-#include "vector_at.h"
-#include "new.h"
-#include "text_max.h"
-#include "noname.h"
 #include "fade_white.h"
 #include "card.h"
 #include "debug.h"

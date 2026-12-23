@@ -2,14 +2,42 @@
 #include "camera.h"
 #include "em.h"
 #include "global.h"
-#include "include_asm.h"
 #include "math.h"
 #include "ps2gx.h"
 #include "ps2mtx.h"
 #include "vu0math.h"
 
 /* Whether a point lies in a four-sided area, seen from above. */
-INCLUDE_ASM(HitCheckPoint4__FP6tagVecT0);
+int HitCheckPoint4(Vec* p, Vec* area)
+{
+    f32 x3, z3, x2, z2, x1, z1, x0, z0;
+    f32 px, pz;
+
+    x0 = area[0].x;
+    z0 = area[0].z;
+    px = p->x - x0;
+    pz = p->z - z0;
+    x1 = area[1].x - x0;
+    z1 = area[1].z - z0;
+    x3 = area[3].x - x0;
+    z3 = area[3].z - z0;
+    if (x1 * pz > z1 * px || x3 * pz < z3 * px) {
+        return 0;
+    }
+    x2 = area[2].x - x0;
+    z2 = area[2].z - z0;
+    px -= x2;
+    pz -= z2;
+    x1 -= x2;
+    z1 -= z2;
+    x3 -= x2;
+    z3 -= z2;
+    if (x1 * pz < z1 * px || x3 * pz > z3 * px) {
+        return 0;
+    }
+    return 1;
+}
+
 
 f32 GetXZAngle(const Vec* from, const Vec* to)
 {
