@@ -21,7 +21,7 @@ Change this file when the way of working changes, by replacing text, not by addi
 
 Launch with `subagent_type: "decomp-worker"`, `model: "opus"`, in the background, a few lines:
 
-> Lane 4 (`.lanes/4`). Part C12 of `process/queue.md`. Follow `process/agent_brief.md`.
+> Lane 4 (its folder: <full path of `.lanes/4`>). Part C12 of `process/queue.md`. Follow `process/agent_brief.md`.
 > Other lanes work on: <units in one line>. Commit trailer: <the co-author line>.
 
 - Before the launch: `tools/lane.sh new 4` (the first time) or `tools/lane.sh sync 4`.

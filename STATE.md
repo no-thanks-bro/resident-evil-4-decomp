@@ -1,37 +1,34 @@
 # State
 
-**Where we are: 43.04% in matching C/C++ (4,315 functions, 2026-12-23). The user asked to wrap up: nothing new is launched, the 14
-running lanes finish and land. If this text still stands, the session was cut off before the last handoff: `tools/lane.sh status` first,
-then launch every part marked `lane N` in `process/queue.md` again in its lane (playbook §1, step 3).**
+**Where we are: 52.55% in matching C/C++ (5,288 of 10,194 functions, 2026-12-23). The second session was ended by the user; no lane is
+running, everything is landed, nothing of value stands only in a lane.**
 
 ## Next steps (for the new chat)
 
-1. The hanging assembler is only half solved. Since fecd707 `tools/cc.py` stops and starts it again after 60, 120 and 300 s, but in lane 13 the
-   source of `light08` still ran out of time (a landing failed; the next one went through). The same with `wep47` in lane 8.
-   So it can hang several times in a row: find the cause (both are near-copies built in many images at once; is it load?).
-2. Refill lanes from `process/queue.md`: the big enemies G5 to G9 and the parts D6, D9, D11, D17 to D20, then G10 to G19; parked functions last.
-3. Lanes: 14 run well with the shared store (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). A landing takes 30 s to 2 minutes.
-4. Shared headers (`em.h`, `em10.h`, `atari.h`, `player.h`): a change to them lands at once and alone. One lane was refused five times.
-5. At the next checkpoint: `GlobalSwitch` in `include/global.h` (FAKE, 45 entry functions depend on it): which function stands there?
+1. One lane first: why the assembler hangs. Since fecd707 `tools/cc.py` stops and starts it again after 60, 120 and 300 s, but three landings still
+   ran out of time (`light08`, `wep47`, `cloth`; the next try always went through). So it hangs several times in a row; the cause is not known.
+2. Ask the user the open questions below, together, in one message; do not wait for the answer.
+3. Fill the lanes from `process/queue.md`: D9, D11, D17, D18, D19, D20, D14, C3; the enemies G9, G10, G11 (rest); then G13 to G19 (rooms, screens,
+   players: 290 files at the start, many near-copies: write once, adapt). Parked functions (100 files) come last, by a fresh agent each.
+   How a big enemy file goes: `process/notes/G1_em39.md`; two sessions of one agent finish 60 KB.
+4. Lanes: 14 run well (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). Shared headers (`em.h`, `em10.h`, `atari.h`,
+   `player.h`): a change to them lands at once and alone.
+5. If the main session's shell stands in `.lanes/fix` after a landing: tell every new agent the full path of its lane. One agent landed from
+   `lane/fix` for that reason.
+6. Small things for the tail: `deadstrip.py -v` says "WRONG after ..." for `esp14`, `esp42`, `trans` (a removed function there is not right yet; the
+   bytes are); `GlobalSwitch` in `include/global.h` (FAKE, 45 entry functions depend on it): which function stands there?
 
-Look at: `tools/selftest.py` failed two build checks once ("nothing to do", "as before") right after a rebase; cause unknown. Two runs at the end, one right after a rebase, were fine (412 checks).
+## Open questions for the user (none is allowed before a yes)
 
-Question for the user (asked 2026-12-23, **not allowed until a yes**): may the asm of `AddST` / `AppendST` take the register number as a parameter
-(`"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions)? With it `create_screen_tex` and `create_screen_tex_sci` (6,928 bytes, parked) match;
-without it 98.9% and 99.7%.
+| what | what it brings | asked |
+| --- | --- | --- |
+| The asm of `AddST` / `AppendST` takes the register number as a parameter (`"r"(reg)` for `"r"(SCE_GS_ST)`, same six instructions) | three functions match with it (tried): `create_screen_tex`, `create_screen_tex_sci` of `eff_sys`, `create_screen_tex` of `id_tex`, 9,720 bytes | 2026-12-23, no answer yet |
+| Only a test, nothing landed: a separate copy of the compiler without the rule that joins one constant of two widths in a loop (`process/leads.md`, "One constant, two widths") | perhaps 5 functions of `em2b`, 3 of `em10`, `Em39WarpCk`, `Em3fSeMove`; unproven | 2026-12-23, no answer yet |
+| Copy helpers: a matrix (`lq` x4, `sq` x4, `addiu 64`), and `lq` x3, `sq` x3 | 4 functions of `ps2trans` (`Trans_before`, `UpdateMtx` match with it); `MotionMove`. No plain C++ form gives them (tested) | no |
+| Ordinary instructions inside vector helpers of `esp_sub`: one `sw $8` behind the length; loops with `add`, `addi`, `and`, `bnez` | `cEsp::CommonMove`; `EspCalcVertex2D`, `EspCalcVertex3D` | no |
+| `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
 
-Question for the user (asked 2026-12-23, **no test before a yes**): a test only, nothing landed, with a separate copy of the compiler without the rule
-that joins one constant of two widths in a loop (`process/leads.md`, "One constant, two widths"; 5 functions of `em2b`, 3 of `em10`, perhaps `Em39WarpCk`).
-
-Question for the user (not asked yet, **not allowed until a yes**): ordinary instructions inside the vector helpers of `esp_sub`: one `sw $8` at the end of
-the length in `cEsp::CommonMove`; loops with `add`, `addi`, `and`, `bnez` in `EspCalcVertex2D` and `EspCalcVertex3D`. Show the exact text first.
-
-Question for the user (not asked yet, **not allowed until a yes**): two copy helpers: a matrix (`lq` x4, `sq` x4, `addiu 64`; 4 functions of `ps2trans`,
-two of them, `Trans_before` and `UpdateMtx`, match with it) and `lq` x3, `sq` x3 (`MotionMove`). No plain C++ form gives them (tested).
-Best asked together with the other helper questions here, each with its exact text and what it brings.
-
-Question for the user, only when it is worth it: a helper for `InsCLT` and `InsCLTNonTexture` (`lq, dsll32, or, sq, addiu 0x80`,
-452 bytes). **Not allowed until a yes.** `getKeyFF`: `lwl/lwr` x4, `sw` x4, only there.
+Show the exact text of each helper when asking.
 
 ## What is known (measured during the set-up, December 2026)
 
@@ -132,3 +129,6 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   Three landed files read (`em_shield`, `em39`, `pl_wep33`): real C++; members of enemies still often called by offset.
 - 2026-12-23, second checkpoint: 41.93% (4,190 functions), 14 lanes. `verify.sh` PASS, 136 of 136, 23 s. 19 FAKE lines, 88 parked files.
   For the tail: `deadstrip.py -v` says "WRONG after SetFreeWork" for `esp14`, `esp42`: a removed function there is not right yet (the bytes are).
+- 2026-12-23, end of the second session: 52.55% (5,288 functions). `verify.sh --clean` PASS, 136 of 136, 38 s on the quiet PC; selftest OK, 425
+  checks. 23 FAKE lines, 100 parked files. Finished in it: all weapon files, `em31` `em32` `em35` `em36` `em39` `em3f` `em2b` `em2c` `em2d` (but for a
+  few functions), the player, objects, camera, light, loading.
