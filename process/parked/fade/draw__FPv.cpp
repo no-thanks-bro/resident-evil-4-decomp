@@ -7,7 +7,10 @@
    $t8 is free for the counter. The first packet uses its pointer without a copy.
    Also tried: 11 ways to set the pointers, do/while around the packets, the loop or the packets as inline functions.
    Tried: gif pointer before / in / after the loop, three ways to skip the two tags, inline functions for scissor and points.
-   Next idea: constants or the counter as variables from the top of the function. */
+   New (62.57%, one frame quadword short): when the first packet LOADS its pointer from the member again (tested with a volatile read) nearly all
+   registers fall into place. So in the game the compiler did not know the member's value there (`otw.vif1_ptr = tag + 4` in front of it), and the
+   load `lw v0, 0xC(sp)` behind `sw v0, 0xC(sp)` was deleted after the registers were given. Tried for it: do-while around packets, an `if` that
+   disappears, a pointer to the OTW, BeginTag (3 forms), WriteQuad. Next idea: what else makes the compiler forget a member (its type, a label, an asm). */
 #include "fade.h"
 #include "gx.h"
 #include "libc.h"

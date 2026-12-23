@@ -241,3 +241,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] compare tree (`beq 4; slti 5; slti 9; slti 6`) where ours makes a jump table -> all values of the enum are written out, with one far away (`case 0xFF:`) (GXSetChanCtrl).
 - [flow] a search loop that is not turned round (test at the top, `b` at the bottom) -> `do { if (found) { break; } if (end) { return; } i++; } while (1);` (GXLoadLightObjImm).
 - [regs] a constant sits in the register of a result of the function (`0.5f` in the register of `k1`), so the scratch registers are exchanged -> `k1 = 0.5f;` is written into that variable (GXInitLightDistAttn, FAKE).
+- [regs] `addiu a1, obj, off; lw s7, 0xC(a1); addiu v0, s7, n; sw v0, 0xC(a1)` where ours loads by the full address or copies the value once more -> an inline that gives the
+  place back by reference, `Reserve(&otw, clip, 8)`, not as its result (InsertPacketSCR).

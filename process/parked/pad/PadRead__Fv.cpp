@@ -4,7 +4,11 @@
    `if (x) { margin = 10; } else { margin = 10; }`; the `li 10` is then still in front of PADRead.
    Tried: about 90 forms (types, volatile, array, struct, reference, inline, reuse of the variable in the key loops, several
    places of the set, do-while around it). Next idea: what holds the set behind the first call (a loop note does,
-   but changes registers: 97.8%); a natural second set of the variable. */
+   but changes registers: 97.8%); a natural second set of the variable.
+   Newer: it is a variable without a register, not memory: an array or structure on the stack gives the same instructions but moves the scratch registers
+   behind it (95.1%), a reference to a constant loads its address (98.8%). Its `li 10` depends on something behind PADRead: `lui joy_reset` and `i = 0`
+   go in front of that call, the `li` does not. A copy of another variable that lives only between the two calls would do that; an inline function with
+   two `return 10;`, small types and empty loops were tried (60 forms): the copy is always joined. */
 void PadRead()
 {
     int margin;

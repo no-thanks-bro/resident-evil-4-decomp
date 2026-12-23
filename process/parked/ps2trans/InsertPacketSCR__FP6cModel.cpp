@@ -1,17 +1,23 @@
-/* InsertPacketSCR__FP6cModel: 82% printed, but 388 of 388 instructions and "same operations, other registers"; 383 are equal without
-   register names. The loop is settled, only registers and one stack place are left.
+/* InsertPacketSCR__FP6cModel: 89.7%, 388 of 388 instructions, "other registers at 40 places"; of these about 35 only because the frame is 0x160,
+   not 0x140. Two things are left:
+   1. The mask 0x0FFFFFFF of DmaTag is spilled into a place for 8 bytes at 0x80, in the game into 4 bytes at 0x74.
+      - `int adr` with (u64)(adr & mask) << 32 (as here): the loop's constants and all its registers are right, but the compiler widens the `and`, so
+        the mask counts as 64 bits.
+      - `u32 adr`, all fields: frame right, 388 instructions, but the zero extension costs one instruction more for each of the two tags with an
+        address, and with 224 instead of 222 instructions in the loop other constants are taken out of it (68.8%).
+      - `u32 adr` without spr (or with it inside the upper word): frame and most registers right, the two `or x, zero` missing (386, 89.7%).
+      So: `u32 adr` and two instructions less in the loop, or a sign extension that does not widen the mask.
+      Compiled together: 65 forms of DmaTag, 12 of the loop's body (next, pkt, adr as u32, while, one MSCAL with ?:, ModelBuffer).
+   2. `lbu v0, 0x11F; lui v1, 5; xori v0; movn a2, v1, v0` for `test`: ours has v0 and v1 the other way round. 7 forms tried, no difference.
    Settled:
+   - the place for the clip data is a reference, Reserve(&otw, clip, 8), not a function that returns it: this was the cause of the exchanged
+     registers behind it.
    - what loop.c takes out of the loop. A constant goes out when T * life >= instructions of the loop; T begins at 64 and falls by 3 for each
      one taken out, and there are two passes. The game needs 222 / 201 instructions (`-dL`, "real insns"): 0x8005 out, 0x3F in. This text has them.
    - ps2gl.field_0x270 is read through a small inline function (the copy of `this` is the one instruction that was missing); probably a member.
    - AddQuad with the pointer in a local, asm on a reference to it, always called with &model->otw.
-   - DmaTag with all fields of the tag as parameters (`or x, zero`). &model->otw is made anew behind vcallms: no "memory" in ClipModel.
+   - &model->otw is made anew behind vcallms: no "memory" in ClipModel.
    - zbuf: a union with bit fields, set in both arms; every plain form becomes movz, the game has a bne.
-   Left:
-   - the frame is 0x160, not 0x140: the spilled mask 0x0FFFFFFF of DmaTag gets a wide stack place (0x80, game 4 bytes at 0x74). With `u32 adr` and
-     `(u64)(adr & mask) << 32` the place is right; then the loop has 224 / 204 instructions (all u32), or 386 instructions (without pce and spr).
-     All 72 mixes of u32, int, u64 for the parameters and three places of the mask were compiled: none has both.
-   - parts + 0x120 is in a2, &model->otw behind it in a1, ours the other way round; the constants in front of the loop come in another order.
    - `gl` in front of Open() gives s0 as in the game; without it `model` gets s0. The real reason is not known.
    InsertPacketSCRThermo is the same function with
    PS2TEX::BuildTexThermo(tex, &model->otw, tex1, mip, poly->field_0x00 & 4 ? 4 : 2) for BuildTex. */
@@ -38,12 +44,7 @@ inline void StoreClip(u128* p)
         "sqc2 vf21, 0x40(%0)\n sqc2 vf22, 0x50(%0)\n sqc2 vf23, 0x60(%0)\n sqc2 vf24, 0x70(%0)"
         : : "r"(p) : "memory");
 }
-inline u128* Reserve(OTW* otw, u32 num)
-{
-    u128* p = otw->vif1_ptr;
-    otw->vif1_ptr += num;
-    return p;
-}
+inline void Reserve(OTW* otw, u128*& p, u32 num) { p = otw->vif1_ptr; otw->vif1_ptr += num; }
 inline void AddQuad(OTW* otw, u64 lo, u64 hi)
 {
     u128* p = otw->vif1_ptr; u128*& q = p;
@@ -95,7 +96,7 @@ inline void AddQuadF4(OTW* otw, u32 x, u32 y, f32 z, f32 w)
 #define VIF_UNPACK(num, adr) (0x6C000000 | ((num) << 16) | (adr))
 inline u8 ModelBuffer(PS2GLOBAL* p) { return p->field_0x270; }
 inline void Flip(PS2GLOBAL* p) { p->field_0x270 ^= 1; }
-inline u64 DmaTag(u32 qwc, u32 id, int adr, u32 pce = 0, u32 irq = 0, u32 spr = 0) { return (u64)qwc | ((u64)pce << 26) | ((u64)id << 28) | ((u64)irq << 31) | (((u64)adr & 0x0FFFFFFF) << 32) | ((u64)spr << 63); }
+inline u64 DmaTag(u32 qwc, u32 id, int adr, u32 pce = 0, u32 irq = 0, u32 spr = 0) { return (u64)qwc | ((u64)pce << 26) | ((u64)id << 28) | ((u64)irq << 31) | ((u64)(adr & 0x0FFFFFFF) << 32) | ((u64)spr << 63); }
 static inline void SetDrawEnv(OTW* otw, u64 zbuf, u64 frame, u64 test, u64 alpha, u64 tex1, u64 tex0, u64 miptbp1)
 {
     AddQuad(otw, DmaTag(12, 1, 0), VIF_FLUSH, VIF_DIRECT(5));
@@ -142,7 +143,7 @@ void InsertPacketSCR(cModel* model)
     AddQuad(&model->otw, *(u128*)&mat);
     cParts* parts = model->getPartsPtr(0);
     ClipModel(parts->field_0x10, parts->field_0x120, ps2gl.view_proj, ps2gl.view_clip);
-    u128* clip = Reserve(&model->otw, 8);
+    u128* clip; Reserve(&model->otw, clip, 8);
     cModelData* data = info->model_data;
     cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
     u64 tex1 = 0;
