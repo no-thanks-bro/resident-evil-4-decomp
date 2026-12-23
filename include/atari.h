@@ -173,4 +173,7 @@ extern cEatMgr EatMgr;
 
 void at_pos_calc(cModel*, tagVec&);
 
+/* This hit model does not count any more. */
+inline void SatFlagOff(cSat* sat, u32 flag) { sat->flag &= ~flag; }
+
 #endif

@@ -355,3 +355,17 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `lui <function>` moved out of a loop by ours, not by the game: the lines are a macro, not an inline function (`HIT_LASER`); that alone gave 78% -> 95%.
 - A variable set in a `switch` has too high an `s` register: two cases with the same body stand written out twice (`case 2:` and `default:`); the
   compiler joins them only after the registers are given, so each one counts as a use.
+
+## Found with r513 (G31, complete)
+
+- `daddu $v1, $v0` behind `SmdGetObjPtr` in some places and not in others: where it stands, one `cObj* obj` is set several times
+  (`obj = SmdGetObjPtr(a); obj->be_flag |= 2; obj = SmdGetObjPtr(b); ...`); without it `SmdGetObjPtr(a)->be_flag |= 2`.
+- `li $s, N` in front of a loop over a table and `slt` at its end = `int num = N;` behind the table; `slti` = the number itself in the `for`.
+  `beqz` on it in front of the loop = it is declared outside an outer loop (before or behind `int time = 0;`: the place of the `li`).
+- `li $v0, 3; beqz $v0` and `slti 3` at the end in one loop = the same variable, but it got no register: too many others live there.
+- `addiu -5` in a register for a hit model that is switched off = `SatFlagOff(sat, 4)` of `atari.h`; `andi 0xFB` = `flag &= ~4`.
+- A call's two addresses mixed (`lui a0, object; lui v0, global; addiu a0`) behind a waiting loop = the block stands in the loop and ends with `SceExit(); break;`.
+- A jump table whose entries are all the same but one: the cases have texts of their own that came to nothing (a value nobody reads); a bare
+  `break` in each is joined to one range by the compiler.
+- `abs.s f0, f20` with the value kept = `ABSF()` of `vu0math.h`, `fabsf()` works in the same register.
+- m2c loses byte stores into a list line and the 0xFF of a fade, also with a function that looks complete: compare the lengths.

@@ -287,8 +287,6 @@ static void Gondola_Fall(cObjGondola* obj)
     }
 }
 
-inline void SatFlagOff(cSat* sat, u32 flag) { sat->flag &= ~flag; }
-
 /* The floor and walls of this frame do not count any more. */
 static void Gondola_SatClear(cObjGondola* obj)
 {
