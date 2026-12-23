@@ -3066,12 +3066,12 @@ void Em22DoorCk(cEm22* em)
             continue;
         }
         dw = &door->wk;
-        ang = Muku2(dw->field_0x460, em->ang.y, PI);
+        ang = Muku2(dw->base_ang, em->ang.y, PI);
         ang = ABSF(ang);
         if (ang > RAD(45.0f) && ang < RAD(135.0f)) {
             continue;
         }
-        PSMTXMultVec(dw->field_0x4b0, &em->pos, &pos);
+        PSMTXMultVec(dw->inv_mat, &em->pos, &pos);
         if (ang < RAD(90.0f)) {
             if (pos.z > 0.0f) {
                 continue;
