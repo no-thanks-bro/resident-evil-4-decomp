@@ -48,7 +48,7 @@ How a part goes, the tool, and what was left out on purpose: `process/notes/N1_n
 | N7 | done | the screens: 41 uses without a name left |
 | N8 | done | the state of the game, the save data, the scenes: 34 uses without a name left |
 | N9 | lane 14 | `cModel` (first split `field_0x15c_b`: it is four members) `cModelInfo` `cModelData` `cPlayer` `cSubChar` `cPl...` `cObjWep`, the other `cObj...` |
-| N10 | lane 10 | `Merchant` `MERCHANT_DATA` `MERCHANT_INFO`, `cLight...` `AtEffInfo` `TEX...`, cameras, effects (`cEsp...`, their work classes), filters, sound, and every class no other row names (`tools/members.py --top`) |
+| N10 | done | lights, textures, cameras, effects, cloth, sound: 282 uses without a name left (only set and never read, or two meanings) |
 
 ## The finish
 
