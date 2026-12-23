@@ -153,4 +153,15 @@ extern cEm* errEm;
 extern void (*EmInitFunc)(cEm*);
 extern void (*PlInitFunc)(cEm*);
 
+/* A motion of an enemy's data file. */
+#define EmMotion(em, no) ((void*)DataAdr((em)->field_0x480, no))
+
+/* How far a motion is, 0 to 255: the next one goes on from there. */
+#define MotionRate(mot) ((u8)((mot)->field_0xd4 * 255.0f / (mot)->field_0xdc))
+
+/* Square of the distance of two points, with and without the height. */
+#define SQ_DIST(a, b)                                                                                                  \
+    (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->y - (b)->y) * ((a)->y - (b)->y) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
+#define SQ_DIST_XZ(a, b) (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
+
 #endif

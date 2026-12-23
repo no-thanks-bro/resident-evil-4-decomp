@@ -364,19 +364,8 @@ public:
     virtual int ckR305BomberEnable();
 };
 
-/* A motion of an enemy's data file. */
-#define EmMotion(em, no) ((void*)DataAdr((em)->field_0x480, no))
-
-/* How far a motion is, 0 to 255: the next one goes on from there. */
-#define MotionRate(mot) ((u8)((mot)->field_0xd4 * 255.0f / (mot)->field_0xdc))
-
 /* Sets r_no[0] and r_no[1] and clears the other two at once. */
 #define Em10SetState(em, no0, no1) (*(u32*)(em)->r_no = (no0) | (no1) << 8)
-
-/* Square of the distance of two points, with and without the height. */
-#define SQ_DIST(a, b)                                                                                                  \
-    (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->y - (b)->y) * ((a)->y - (b)->y) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
-#define SQ_DIST_XZ(a, b) (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
 
 /* Gives an enemy of this kind its models and weapons: each module sets its own. */
 extern void (*Em10_set_func)(cEm*);
