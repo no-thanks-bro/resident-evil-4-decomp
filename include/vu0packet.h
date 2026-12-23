@@ -105,11 +105,16 @@ inline void AppendQuad(OTW* otw, u64 lo, u32 z, u32 w)
     otw->vif1_ptr = p;
 }
 
+/* AddST at the end of the packet: here the pointer of the OTW itself is the operand. */
 inline void AppendST(OTW* otw, f32 s, f32 t)
 {
-    u128* p = otw->vif1_ptr;
-    AddST<const f32&>(p, s, t);
-    otw->vif1_ptr = p;
+    asm("lw $8, 0(%3)\n"
+        "lw $9, 0(%4)\n"
+        "sw $8, 0(%0)\n"
+        "sw $9, 4(%0)\n"
+        "sd %2, 8(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory");
 }
 
 inline void AppendQuad(OTW* otw, u32 x, u32 y, u32 z, u32 w)

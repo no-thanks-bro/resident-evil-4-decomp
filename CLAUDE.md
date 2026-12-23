@@ -56,7 +56,8 @@ teach that changes the next one? Is there a better tool, order or instruction?
   square root, matrix clear, packet quadword), each with its exact text fixed in the checker, with
   real C++ around them. On 2026-12-23 the user allowed two more, sisters of the packet quadword: `sd, sw, sw, addiu 16`
   and `sw, sw, sw, sw, addiu 16`; later that day a ninth, the texture coordinates `lw, lw, sw, sw, sd, addiu 16`, and corrected
-  notes to the compiler for two (angle limit: `$f4` named as destroyed; absolute value: `"memory"`, no `volatile`). Any further one of ordinary instructions needs a new yes from the user.
+  notes to the compiler for two (angle limit: `$f4` named as destroyed; absolute value: `"memory"`, no `volatile`);
+  then a second form of the ninth, the same six instructions with the drawing position `otw->vif1_ptr` itself as the operand. Any further one of ordinary instructions needs a new yes from the user.
 - **Compiler:** SN GCC 2.95.3 build 1.36 in a copy with one alias rule switched off (3 bytes), allowed by the user on
   2026-12-23 on the condition that `README.md` says so openly. No other change to a compiler without a new yes.
 

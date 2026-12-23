@@ -1023,7 +1023,7 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             got = list(R.check_asm(rel, text, listed))
             check("check_rules.py: " + what, (not got) if not want else (len(got) >= 1 and any(want in g for g in got)), got)
         # the nine helpers with ordinary instructions: as they stand in the headers, and changed in any way
-        check("check_rules.py: nine ordinary helpers", len(R.ORDINARY) == 9, sorted(R.ORDINARY))
+        check("check_rules.py: nine ordinary helpers, one in two forms", len(R.ORDINARY) == 10, sorted(R.ORDINARY))
         for name, (rel, stmt) in sorted(R.ORDINARY.items()):
             made = "#define %s(x) %s\n" if name == "MAKE_ABS" else "inline void %s(int p)\n{\n    %s;\n}\n"
             text = made % (name, stmt)
@@ -1054,7 +1054,8 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
                 check("check_rules.py: %s, %s" % (name, what), ok, got)
         # texts that look right and give other code: a register that is not named, a barrier too much or too little
         for name, a, b in (("LIMIT_ANGLE", '"$f4", ', ""), ("ABSF", ' : "memory"', ""), ("ABSF", "asm(", "asm volatile("),
-                           ("AddST", '"$8", "$9", "memory"', '"memory"'), ("AddST", "4(%0)", "12(%0)")):
+                           ("AddST", '"$8", "$9", "memory"', '"memory"'), ("AddST", "4(%0)", "12(%0)"),
+                           ("AppendST", "4(%0)", "12(%0)"), ("AppendST", "(otw->vif1_ptr) : \"0\"", "(p) : \"0\"")):
             rel, stmt = R.ORDINARY[name]
             text = "inline void %s(int p)\n{\n    %s;\n}\n" % (name, stmt.replace(a, b, 1))
             got = list(R.check_asm(rel, text, listed))

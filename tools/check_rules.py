@@ -10,7 +10,7 @@ FAIL (nothing lands):
       in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
       listed there. These are the only places of the game with system control instructions, which the
       compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
-      in the nine helpers of ORDINARY below, which hold ordinary instructions because the game's programmers
+      in the nine helpers of ORDINARY below (one of them in two forms), which hold ordinary instructions because the game's programmers
       wrote them that way (the compiler never makes this code): each by its name, in its file, with exactly
       the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
@@ -75,6 +75,9 @@ ORDINARY = {
     "AddST": ("include/vu0packet.h",
         'asm("lw $8, 0(%3)\\n" "lw $9, 0(%4)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" '
         ': "=&r"(p) : "0"(p), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
+    "AppendST": ("include/vu0packet.h",      # AddST with the pointer of the OTW itself as its operand
+        'asm("lw $8, 0(%3)\\n" "lw $9, 0(%4)\\n" "sw $8, 0(%0)\\n" "sw $9, 4(%0)\\n" "sd %2, 8(%0)\\n" "addiu %0, %0, 16" '
+        ': "=&r"(otw->vif1_ptr) : "0"(otw->vif1_ptr), "r"(SCE_GS_ST), "r"(&s), "r"(&t) : "$8", "$9", "memory")'),
 }
 PROCESS = re.compile(r"\b(sub-?agents?|batch(es)? ?\d+|lane[ /]?\d+|parked|mis-?match(es)?|"
                      r"claude|opus|best \d+(\.\d+)?%|\d+(\.\d+)?% match)\b", re.I)
