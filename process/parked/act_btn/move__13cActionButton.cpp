@@ -4,10 +4,12 @@
    the comparison in an inline member or free function, `for` against `while`, the next address in its own variable.
    Seen: with an inline function that uses the global `ActBtn` in place of `this` the two registers appear (but the
    address is then built from the symbol). Next idea: an inline function that returns the next entry of the table.
-   Needs sce_at.h, sce_sys.h. */
+   Needs sce_at.h, sce_sys.h.
+   Also without effect: the test and the first address in inline functions with the table, the end or the count as parameters, `>=` the end of the
+   table, the address as number, the operands exchanged, `for`, the table through `this`. */
 void cActionButton::move()
 {
-    Cckpt.field_0xc8.field_0x00 = 0;
+    Cckpt.action_button.btn = 0;
     active = 0;
     if (SPF_CK(STOP_FLAG_17) || STA_CK(STATUS_FLAG_0B) || stop) {
         init();
@@ -40,10 +42,10 @@ void cActionButton::move()
                         break;
                     case ACTION_FUNC_TYPE_SCE_AT: {
                         SCE_AT_DATA* at = (SCE_AT_DATA*)wk->arg;
-                        SceAtSetExecFlg(at->field_0x36);
+                        SceAtSetExecFlg(at->id);
                         ((void (*)(void*, void*))wk->func)(wk->arg, wk->model);
-                        if (at->field_0x38 & 0x80) {
-                            SceAtSetEnable(at->field_0x36, false);
+                        if (at->hit_type & 0x80) {
+                            SceAtSetEnable(at->id, false);
                         }
                         break;
                     }
