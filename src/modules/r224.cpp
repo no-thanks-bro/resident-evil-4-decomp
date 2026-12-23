@@ -43,17 +43,17 @@ struct R224_WORK {
 
 static R224_WORK* pWork;
 
-/* The lever that opens the trapdoor: up, down, and how fast it moves */
+/* The lever that opens the trapdoor: up, down, and how fast it moves when it turns and when it slides */
 static float lever_start = 1763.0f;
 static float lever_end = 1424.0f;
-static float lever_accel0 = 0.008f;
-static float lever_accel = 3.5f;
+static float lever_accel_ang = 0.008f;
+static float lever_accel_pos = 3.5f;
 
 static void gateCamera();
 static void endStart();
 static void startScene();
 static void slideDown();
-extern "C" void func_00015FC0(); /* moves the lever */
+static void moveLever();
 static void dropGiant();
 static void openLid();
 static void closeLid();
@@ -273,7 +273,62 @@ static void slideDown()
     SceExit();
 }
 
-INCLUDE_ASM(func_00015FC0);
+/* The lever goes down, and up again when the trapdoor is closed. */
+static void moveLever()
+{
+    cObj* obj = SmdGetObjPtr(0x3F);
+    float start = lever_start;
+    float end = lever_end;
+    int is_ang = 0;
+    float speed = 0.0f;
+    float accel;
+    float* p;
+
+    if (is_ang == 1) {
+        SndCall(6, 3, &obj->pos, 0, 0, NULL);
+    } else {
+        SndCall(6, 4, &obj->pos, 0, 0, NULL);
+    }
+    obj->be_flag |= 0x20;
+    if (is_ang == 1) {
+        p = &obj->ang.x;
+        accel = lever_accel_ang;
+    } else {
+        p = &obj->pos.y;
+        accel = lever_accel_pos;
+    }
+    for (;;) {
+        int up;
+
+        if (start < end) {
+            *p += speed;
+            up = 1;
+        } else {
+            *p -= speed;
+            up = 0;
+        }
+        if (speed >= 0.0f) {
+            if ((up && *p < end) || (!up && *p > end)) {
+                speed += accel * 1.85f;
+            } else if (RMF_CK(1)) {
+                speed = 0.0f;
+                *p = lever_end;
+            } else {
+                speed = -accel;
+            }
+        } else {
+            if ((up && *p > start) || (!up && *p < start)) {
+                speed -= accel;
+            } else {
+                *p = lever_start;
+                SceAtSetEnable(4, true);
+                break;
+            }
+        }
+        SceSleep(1);
+    }
+    SceExit();
+}
 
 /* The trapdoor opens for a while; a giant who stands on it falls into the melted iron. */
 static void dropGiant()
@@ -441,7 +496,7 @@ static void useLever()
                 if (Key.trg & 0x10000000000) {
                     pPL->cModel::motionSet(DataAdr(pG->room_data, 40), 5, 0, 1, 0);
                     wait = (u32)MotionGetMaxFrame(&pPL->motion);
-                    SceExec(20, (void*)func_00015FC0, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(20, (void*)moveLever, NULL, 0, (SCE_PRIORITY)2, NULL);
                     state = 2;
                     if (!RMF_CK(1)) {
                         RMF_ON(1);

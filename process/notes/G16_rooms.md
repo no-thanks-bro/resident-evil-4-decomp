@@ -161,7 +161,14 @@ Define the work memory (below), run it again: the members get their names. Copy 
   `pPL->cModel::motionSet(..)` where the game calls the one of `cModel` with five arguments.
 - r225: a room's own lift = the text of `SceElevator` (`sce_com.cpp`) with small changes; two loops with a counter there have a counter each (`for (int i`).
   `lui; addiu a0, a0, %lo(leonJacket)` made anew for each use = one pointer variable that is set twice.
-- Still open in G22: r21a, r21d, r227, r223, r222, r221, r22c, r226 (nothing written yet but what `tools/draft_room.py` gives), `moveLever` of r224 (parked).
+- `moveLever(obj, start, end, is_ang, mode)` of r223 is the general form of the one in r224 (there `int is_ang = 0;` stays as a variable: it makes the compiler
+  forget that `speed` is 0, and explains the unused acceleration 0.008f in the table).
+- r21d: its first 8 zero bytes were the gap in front of a file with a jump table; the next room starts on 16 bytes too, so r220 has no `noname.h` either.
+  Tables with a name in the module's symbols (`data_tbl`, `em_set_pos1`) are not `static`: `asm/modules/<module>/symbols.txt` lists the names.
+- An `s` register less than the game has, or a limit loaded at another place: one `obj` or `i` for the whole function (r21a, r21d), a `float speed = 10.0f;` in front of the loop (r223).
+- `li v0, 1; sb` inside a loop that holds 1 in an `s` register anyway: a variable that is set twice (`no = pos_no[i]; if (no == 0) { no = 1; pos_no[i] = no; }`, r223).
+- `mult; lw pWork; addu; addiu +offset` for `pWork->trap[i]`: the element is `this` of an inline method (`pWork->trap[i].init(&tbl[i])`, r21d).
+- `beqz -> li v0, 0` at the very end of a function that gives `bool`: `if (!x) { return false; } ...` first (r223).
 - `lui s1, %hi(pG)` at the very top of an end function (`CamCtrl.Comeback(0); SceEventEnd(0); if (RSF_CK...)`), ours has it behind the first call:
   an empty `if (RMF_CK(0)) { }` in front (r327).
 - A group "setEm, used = 1, list number" that reads `tbl[i].no` again for every line: a macro, not an inline function (r327).
