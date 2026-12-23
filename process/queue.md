@@ -69,7 +69,7 @@ parked and the unit goes on.
 | C8 | done (9 functions parked) | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
 | C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | lane 1, 2nd session | game system, middle: `sce_cable` `sce_sys` `est`, `DrawTexture` in `main_sub` (`stage` `roomdata` done; `act_btn` `scr_smd` `main_sub` but for parked functions) |
-| C11 | lane 11 | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
+| C11 | done (left: `movie_browser` `foot_shadow` `tv_mode` and parked ones, with D12) | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | done | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 | C13 | done | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
 
@@ -89,7 +89,7 @@ relatives; the next agent goes on where the last one stopped.
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
 | D10 | open | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | open | `pl_npc` |
-| D12 | open | camera and movement: `cam_qfps` `cam_app` `cam_ctrl` |
+:| D12 | lane 11 | the rest of C11, then camera and movement:: `cam_qfps` `cam_app` `cam_ctrl` |
 | D13 | lane 6 | ways and bones: `path` `ik` `route` `cloth` `motion` `pen_cloth` |
 | D14 | open | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
