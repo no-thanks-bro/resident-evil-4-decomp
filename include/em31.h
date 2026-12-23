@@ -38,36 +38,7 @@ struct EM31_WORK {
     s32 dir;                          /* 0xC */
     u8 field_0x10[0x10];              /* 0x10 */
     Vec jump_move;                    /* 0x20 */
-    YARARE_INFO yarare0;            /* 0x30 */
-    YARARE_INFO yarare1;            /* 0x70 */
-    YARARE_INFO field_0xb0;           /* 0xB0 */
-    YARARE_INFO field_0xf0;           /* 0xF0 */
-    YARARE_INFO field_0x130;          /* 0x130 */
-    YARARE_INFO field_0x170;          /* 0x170 */
-    YARARE_INFO field_0x1b0;          /* 0x1B0 */
-    YARARE_INFO field_0x1f0;          /* 0x1F0 */
-    YARARE_INFO field_0x230;          /* 0x230 */
-    YARARE_INFO field_0x270;          /* 0x270 */
-    YARARE_INFO field_0x2b0;          /* 0x2B0 */
-    YARARE_INFO field_0x2f0;          /* 0x2F0 */
-    YARARE_INFO field_0x330;          /* 0x330 */
-    YARARE_INFO field_0x370;          /* 0x370 */
-    YARARE_INFO field_0x3b0;          /* 0x3B0 */
-    YARARE_INFO field_0x3f0;          /* 0x3F0 */
-    YARARE_INFO field_0x430;          /* 0x430 */
-    YARARE_INFO field_0x470;          /* 0x470 */
-    YARARE_INFO field_0x4b0;          /* 0x4B0 */
-    YARARE_INFO field_0x4f0;          /* 0x4F0 */
-    YARARE_INFO field_0x530;          /* 0x530 */
-    YARARE_INFO field_0x570;          /* 0x570 */
-    YARARE_INFO field_0x5b0;          /* 0x5B0 */
-    YARARE_INFO field_0x5f0;          /* 0x5F0 */
-    YARARE_INFO field_0x630;          /* 0x630 */
-    YARARE_INFO field_0x670;          /* 0x670 */
-    YARARE_INFO field_0x6b0;          /* 0x6B0 */
-    YARARE_INFO field_0x6f0;          /* 0x6F0 */
-    YARARE_INFO field_0x730;          /* 0x730 */
-    u8 field_0x770[0x40];             /* 0x770 */
+    YARARE_INFO yarare[30];           /* 0x30 */
     float route_ang;                  /* 0x7B0 */
     float route_ang_abs;                /* 0x7B4 */
     u8 field_0x7b8[0x8];              /* 0x7B8 */

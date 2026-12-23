@@ -527,7 +527,7 @@ void Em38_R1_00(cEm38* em)
         wk->mot_flag = 5;
         wk->aim_hokan = 0;
         wk->aim_frame = 0;
-        wk->field_0x4 = 0;
+        wk->timer = 0;
         wk->count = (Rnd() & 1) + 2;
         em->r_no[2]++;
     case 1:
@@ -543,8 +543,8 @@ void Em38_R1_00(cEm38* em)
         wk->aim = wk->aim * 0.98f + aim * 0.02f;
         Em38AimMotionSet(em, wk->mot, wk->mot2, wk->mot3, NULL, NULL, NULL, wk->mot_flag);
         if (MotionMove(em, NULL)) {
-            wk->field_0x4++;
-            if (pG->rank < 2 && wk->field_0x4 < 2 && Rnd() % 10 >= 5) {
+            wk->timer++;
+            if (pG->rank < 2 && wk->timer < 2 && Rnd() % 10 >= 5) {
                 break;
             }
             if (wk->atk_wait == 0 && ABSF(wk->aim - aim) < 10.0f && Rnd() % 10 >= 4 && abs_ang < RAD(45.0f)) {
@@ -743,12 +743,12 @@ void Em38_R1_03(cEm38* em)
             wk->head->setCritical();
         }
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 6, 1, wk->eff_kind, em, NULL);
-        wk->field_0x4 = 15;
+        wk->timer = 15;
         em->r_no[2]++;
     case 1:
         wk->flag |= 0x80;
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
             ang = Muku(&parts->world, &pPL->pos, em->ang.y, PI);
             if (ang > RAD(40.0f)) {
                 ang = RAD(40.0f);
@@ -1014,17 +1014,17 @@ void Em38_R1_09(cEm38* em)
         }
         wk->hit = 0;
         wk->avoid = 0;
-        wk->field_0x4 = 25;
+        wk->timer = 25;
         if (pG->rank < 2) {
-            wk->field_0x4 = 27;
+            wk->timer = 27;
         }
         if (pG->rank >= 8) {
-            wk->field_0x4 = 22;
+            wk->timer = 22;
         }
         if (pG->rank >= 10) {
-            wk->field_0x4 = 19;
+            wk->timer = 19;
         }
-        wk->field_0xc = Rnd() & 1;
+        wk->button_type = Rnd() & 1;
         em->r_no[2]++;
     case 1:
         pos.x = 0.0f;
@@ -1099,17 +1099,17 @@ void Em38_R1_09(cEm38* em)
         if (pPL->r_no[0] == 1 || pPL->r_no[0] == 2 || STA_CK(STATUS_FLAG_30)) {
             wk->avoid = 1;
         }
-        if (wk->field_0x4 && wk->hit == 0 && wk->avoid == 0) {
-            wk->field_0x4--;
+        if (wk->timer && wk->hit == 0 && wk->avoid == 0) {
+            wk->timer--;
             if ((pPL->pos.x < -3000.0f && em->type == 1) || (pPL->pos.x > 3000.0f && em->type == 2)) {
                 if (pPL->r_no[0] == 4) {
-                    if (wk->field_0xc) {
+                    if (wk->button_type) {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 3, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                     } else {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 3, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
                     }
                 } else {
-                    if (wk->field_0xc) {
+                    if (wk->button_type) {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                     } else {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 1, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
@@ -1169,18 +1169,18 @@ void Em38_R1_0A(cEm38* em)
         }
         wk->hit = 0;
         wk->avoid = 0;
-        wk->field_0x4 = 25;
+        wk->timer = 25;
         if (pG->rank < 2) {
-            wk->field_0x4 = 27;
+            wk->timer = 27;
         }
         if (pG->rank >= 8) {
-            wk->field_0x4 = 22;
+            wk->timer = 22;
         }
         if (pG->rank >= 10) {
-            wk->field_0x4 = 19;
+            wk->timer = 19;
         }
-        wk->field_0x8 = 10;
-        wk->field_0xc = Rnd() & 1;
+        wk->button_wait = 10;
+        wk->button_type = Rnd() & 1;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -1203,21 +1203,21 @@ void Em38_R1_0A(cEm38* em)
         if (pPL->r_no[0] == 1 || pPL->r_no[0] == 2 || STA_CK(STATUS_FLAG_30)) {
             wk->avoid = 1;
         }
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->button_wait) {
+            wk->button_wait--;
             break;
         }
-        if (wk->field_0x4 && wk->hit == 0 && wk->avoid == 0) {
-            wk->field_0x4--;
+        if (wk->timer && wk->hit == 0 && wk->avoid == 0) {
+            wk->timer--;
             if ((pPL->pos.x < 4000.0f && em->type == 1) || (pPL->pos.x > -4000.0f && em->type == 2)) {
                 if (pPL->r_no[0] == 4) {
-                    if (wk->field_0xc) {
+                    if (wk->button_type) {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                     } else {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
                     }
                 } else {
-                    if (wk->field_0xc) {
+                    if (wk->button_type) {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                     } else {
                         ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
@@ -1277,18 +1277,18 @@ void Em38_R1_0B(cEm38* em)
         }
         wk->hit = 0;
         wk->avoid = 0;
-        wk->field_0x4 = 30;
+        wk->timer = 30;
         if (pG->rank < 2) {
-            wk->field_0x4 = 33;
+            wk->timer = 33;
         }
         if (pG->rank >= 8) {
-            wk->field_0x4 = 27;
+            wk->timer = 27;
         }
         if (pG->rank >= 10) {
-            wk->field_0x4 = 24;
+            wk->timer = 24;
         }
-        wk->field_0x8 = 20;
-        wk->field_0xc = Rnd() & 1;
+        wk->button_wait = 20;
+        wk->button_type = Rnd() & 1;
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -1309,22 +1309,22 @@ void Em38_R1_0B(cEm38* em)
         if (pPL->r_no[0] == 1 || pPL->r_no[0] == 2 || STA_CK(STATUS_FLAG_30)) {
             wk->avoid = 1;
         }
-        if (wk->field_0x8) {
-            wk->field_0x8--;
+        if (wk->button_wait) {
+            wk->button_wait--;
             break;
         }
-        if (wk->field_0x4 && wk->hit == 0 && wk->avoid == 0) {
-            wk->field_0x4--;
+        if (wk->timer && wk->hit == 0 && wk->avoid == 0) {
+            wk->timer--;
             if ((pPL->pos.x < 6000.0f && em->type == 1) || (pPL->pos.x > -6000.0f && em->type == 2)) {
                 if (pPL->r_no[0] == 4) {
                     if (em->type == 1) {
-                        if (wk->field_0xc) {
+                        if (wk->button_type) {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                         } else {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
                         }
                     } else {
-                        if (wk->field_0xc) {
+                        if (wk->button_type) {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                         } else {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
@@ -1332,13 +1332,13 @@ void Em38_R1_0B(cEm38* em)
                     }
                 } else {
                     if (em->type == 1) {
-                        if (wk->field_0xc) {
+                        if (wk->button_type) {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                         } else {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 1, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
                         }
                     } else {
-                        if (wk->field_0xc) {
+                        if (wk->button_type) {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, (ACTION_FUNC_TYPE)0, NULL);
                         } else {
                             ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, (ACTION_FUNC_TYPE)0, NULL);
@@ -1428,7 +1428,7 @@ void Em38_R1_0D(cEm38* em)
             SetPlDamage(em, Em38PlCatch_01);
             pPL->r_no[3] = 1;
         }
-        wk->field_0x4 = 91;
+        wk->timer = 91;
         EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 7, 0, 0, em, NULL);
         em->r_no[2]++;
     case 1:
@@ -1616,12 +1616,12 @@ void Em38_R1_Dm_00(cEm38* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 23), NULL, 3, 5, 0);
-        wk->field_0x4 = 190;
+        wk->timer = 190;
         em->r_no[2]++;
     case 3:
         MotionMove(em, NULL);
-        if (wk->field_0x4) {
-            wk->field_0x4--;
+        if (wk->timer) {
+            wk->timer--;
         } else {
             em->r_no[2]++;
         }
@@ -1719,29 +1719,29 @@ void Em38RouteCk(cEm38* em)
     if (em->hp <= 0) {
         return;
     }
-    if (RouteCkToPos(em, &pPL->pos, &wk->field_0x6d0, 0, NULL)) {
+    if (RouteCkToPos(em, &pPL->pos, &wk->pl_route, 0, NULL)) {
         wk->flag |= 1;
     }
-    wk->field_0x6b0 = Muku(&em->pos, &wk->field_0x6d0, em->ang.y, PI);
-    wk->field_0x6b4 = ABSF(wk->field_0x6b0);
+    wk->pl_ang_dir = Muku(&em->pos, &wk->pl_route, em->ang.y, PI);
+    wk->pl_ang = ABSF(wk->pl_ang_dir);
     if (em->r_no[0] == 0) {
-        wk->field_0x6b0 = 0.0f;
-        wk->field_0x6b4 = 0.0f;
+        wk->pl_ang_dir = 0.0f;
+        wk->pl_ang = 0.0f;
         em->pl_dist = 100000000.0f;
     }
-    wk->field_0x6f0 = wk->field_0x6d0;
-    wk->field_0x6c0 = wk->field_0x6b0;
-    wk->field_0x6c4 = wk->field_0x6b4;
-    wk->field_0x6c8 = em->pl_dist;
-    wk->field_0x700 = pPL;
+    wk->target_route = wk->pl_route;
+    wk->target_ang_dir = wk->pl_ang_dir;
+    wk->target_ang = wk->pl_ang;
+    wk->target_dist = em->pl_dist;
+    wk->target = pPL;
     wk->flag &= ~4;
     if (wk->flag & 2) {
         if (!(wk->flag & 1) || em->pl_dist > em->sub_dist) {
-            wk->field_0x6f0 = wk->field_0x6e0;
-            wk->field_0x6c0 = wk->field_0x6b8;
-            wk->field_0x6c4 = wk->field_0x6bc;
-            wk->field_0x6c8 = em->sub_dist;
-            wk->field_0x700 = pSUB;
+            wk->target_route = wk->sub_route;
+            wk->target_ang_dir = wk->sub_ang_dir;
+            wk->target_ang = wk->sub_ang;
+            wk->target_dist = em->sub_dist;
+            wk->target = pSUB;
             wk->flag |= 4;
         }
     }
@@ -2164,32 +2164,32 @@ void Em38YarareSet(cEm38* em)
     EM38_WORK* wk = &em->wk;
 
     YarareInit(em, 0.0f, 0.0f, 0.0f, 1000.0f, 1000.0f, 3, 5);
-    YarareAdd(em, &wk->field_0x30, 0.0f, 0.0f, 0.0f, 1000.0f, 1000.0f, 4, 5);
-    YarareAdd(em, &wk->field_0x70, 0.0f, 0.0f, 0.0f, 1000.0f, 500.0f, 5, 5);
-    YarareAdd(em, &wk->field_0xb0, 0.0f, -800.0f, 1000.0f, 1100.0f, 1000.0f, 5, 5);
-    YarareAdd(em, &wk->field_0xf0, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x12, 5);
-    YarareAdd(em, &wk->field_0x130, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x13, 5);
-    YarareAdd(em, &wk->field_0x170, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x14, 5);
-    YarareAdd(em, &wk->field_0x1b0, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x15, 5);
-    YarareAdd(em, &wk->field_0x1f0, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x16, 5);
-    YarareAdd(em, &wk->field_0x230, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x17, 5);
-    YarareAdd(em, &wk->field_0x270, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x18, 5);
-    YarareAdd(em, &wk->field_0x2b0, 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x19, 5);
-    YarareAdd(em, &wk->field_0x2f0, 0.0f, -100.0f, 0.0f, 650.0f, 900.0f, 0x1A, 5);
-    YarareAddCube(em, &wk->field_0x330, -500.0f, -200.0f, 0.0f, 500.0f, 200.0f, 500.0f, 6, 1);
-    YarareAddCube(em, &wk->field_0x370, -500.0f, -200.0f, 400.0f, 500.0f, 200.0f, 1200.0f, 7, 1);
-    YarareAddCube(em, &wk->field_0x3b0, -500.0f, -100.0f, 200.0f, 500.0f, 200.0f, 900.0f, 8, 1);
-    YarareAddCube(em, &wk->field_0x3f0, -500.0f, -200.0f, 0.0f, 700.0f, 200.0f, 900.0f, 9, 1);
-    YarareAddCube(em, &wk->field_0x430, -500.0f, -200.0f, 200.0f, 700.0f, 200.0f, 1000.0f, 0xA, 1);
-    YarareAddCube(em, &wk->field_0x470, -500.0f, -100.0f, 300.0f, 700.0f, 200.0f, 700.0f, 0xB, 1);
-    YarareAddCube(em, &wk->field_0x4b0, 500.0f, -200.0f, 0.0f, 500.0f, 200.0f, 700.0f, 0xC, 1);
-    YarareAddCube(em, &wk->field_0x4f0, 500.0f, -200.0f, 400.0f, 500.0f, 200.0f, 1200.0f, 0xD, 1);
-    YarareAddCube(em, &wk->field_0x530, 500.0f, -100.0f, 200.0f, 500.0f, 200.0f, 900.0f, 0xE, 1);
-    YarareAddCube(em, &wk->field_0x570, 500.0f, -200.0f, 0.0f, 700.0f, 200.0f, 900.0f, 0xF, 1);
-    YarareAddCube(em, &wk->field_0x5b0, 500.0f, -200.0f, 0.0f, 700.0f, 200.0f, 1000.0f, 0x10, 1);
-    YarareAddCube(em, &wk->field_0x5f0, 500.0f, -100.0f, 0.0f, 700.0f, 200.0f, 700.0f, 0x11, 1);
-    YarareAdd(em, &wk->field_0x630, 0.0f, 0.0f, 20.0f, 320.0f, 0.0f, 0x3B, 1);
-    YarareAdd(em, &wk->field_0x670, 300.0f, -100.0f, 600.0f, 450.0f, 900.0f, 0x1B, 5);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 1000.0f, 1000.0f, 4, 5);
+    YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, 0.0f, 1000.0f, 500.0f, 5, 5);
+    YarareAdd(em, &wk->yarare[2], 0.0f, -800.0f, 1000.0f, 1100.0f, 1000.0f, 5, 5);
+    YarareAdd(em, &wk->yarare[3], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x12, 5);
+    YarareAdd(em, &wk->yarare[4], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x13, 5);
+    YarareAdd(em, &wk->yarare[5], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x14, 5);
+    YarareAdd(em, &wk->yarare[6], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x15, 5);
+    YarareAdd(em, &wk->yarare[7], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x16, 5);
+    YarareAdd(em, &wk->yarare[8], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x17, 5);
+    YarareAdd(em, &wk->yarare[9], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x18, 5);
+    YarareAdd(em, &wk->yarare[10], 0.0f, 0.0f, 0.0f, 500.0f, 1000.0f, 0x19, 5);
+    YarareAdd(em, &wk->yarare[11], 0.0f, -100.0f, 0.0f, 650.0f, 900.0f, 0x1A, 5);
+    YarareAddCube(em, &wk->yarare[12], -500.0f, -200.0f, 0.0f, 500.0f, 200.0f, 500.0f, 6, 1);
+    YarareAddCube(em, &wk->yarare[13], -500.0f, -200.0f, 400.0f, 500.0f, 200.0f, 1200.0f, 7, 1);
+    YarareAddCube(em, &wk->yarare[14], -500.0f, -100.0f, 200.0f, 500.0f, 200.0f, 900.0f, 8, 1);
+    YarareAddCube(em, &wk->yarare[15], -500.0f, -200.0f, 0.0f, 700.0f, 200.0f, 900.0f, 9, 1);
+    YarareAddCube(em, &wk->yarare[16], -500.0f, -200.0f, 200.0f, 700.0f, 200.0f, 1000.0f, 0xA, 1);
+    YarareAddCube(em, &wk->yarare[17], -500.0f, -100.0f, 300.0f, 700.0f, 200.0f, 700.0f, 0xB, 1);
+    YarareAddCube(em, &wk->yarare[18], 500.0f, -200.0f, 0.0f, 500.0f, 200.0f, 700.0f, 0xC, 1);
+    YarareAddCube(em, &wk->yarare[19], 500.0f, -200.0f, 400.0f, 500.0f, 200.0f, 1200.0f, 0xD, 1);
+    YarareAddCube(em, &wk->yarare[20], 500.0f, -100.0f, 200.0f, 500.0f, 200.0f, 900.0f, 0xE, 1);
+    YarareAddCube(em, &wk->yarare[21], 500.0f, -200.0f, 0.0f, 700.0f, 200.0f, 900.0f, 0xF, 1);
+    YarareAddCube(em, &wk->yarare[22], 500.0f, -200.0f, 0.0f, 700.0f, 200.0f, 1000.0f, 0x10, 1);
+    YarareAddCube(em, &wk->yarare[23], 500.0f, -100.0f, 0.0f, 700.0f, 200.0f, 700.0f, 0x11, 1);
+    YarareAdd(em, &wk->yarare[24], 0.0f, 0.0f, 20.0f, 320.0f, 0.0f, 0x3B, 1);
+    YarareAdd(em, &wk->yarare[25], 300.0f, -100.0f, 600.0f, 450.0f, 900.0f, 0x1B, 5);
 }
 
 void Em38YarareSet2(cEm38* em)
@@ -2197,22 +2197,22 @@ void Em38YarareSet2(cEm38* em)
     EM38_WORK* wk = &em->wk;
 
     YarareInit(em, 0.0f, 0.0f, 0.0f, 1000.0f, 2000.0f, 2, 5);
-    YarareAdd(em, &wk->field_0x30, 0.0f, 0.0f, 0.0f, 950.0f, 1900.0f, 3, 5);
-    YarareAdd(em, &wk->field_0x70, 0.0f, 0.0f, 0.0f, 900.0f, 1800.0f, 4, 5);
-    YarareAdd(em, &wk->field_0xb0, 0.0f, 0.0f, 0.0f, 860.0f, 1700.0f, 5, 5);
-    YarareAdd(em, &wk->field_0xf0, 0.0f, 0.0f, 0.0f, 820.0f, 1600.0f, 6, 5);
-    YarareAdd(em, &wk->field_0x130, 0.0f, 0.0f, 0.0f, 800.0f, 1500.0f, 7, 5);
-    YarareAdd(em, &wk->field_0x170, 0.0f, 0.0f, 0.0f, 760.0f, 1400.0f, 8, 5);
-    YarareAdd(em, &wk->field_0x1b0, 0.0f, 0.0f, 0.0f, 720.0f, 1300.0f, 9, 5);
-    YarareAdd(em, &wk->field_0x1f0, 0.0f, 0.0f, 0.0f, 680.0f, 1200.0f, 0xA, 5);
-    YarareAdd(em, &wk->field_0x230, 0.0f, 0.0f, 0.0f, 640.0f, 1100.0f, 0xB, 5);
-    YarareAdd(em, &wk->field_0x270, 0.0f, 0.0f, 0.0f, 600.0f, 1000.0f, 0xC, 5);
-    YarareAdd(em, &wk->field_0x2b0, 0.0f, 0.0f, 0.0f, 560.0f, 900.0f, 0xD, 5);
-    YarareAdd(em, &wk->field_0x2f0, 0.0f, 0.0f, 0.0f, 520.0f, 800.0f, 0xE, 5);
-    YarareAdd(em, &wk->field_0x330, 0.0f, 0.0f, 0.0f, 480.0f, 700.0f, 0xF, 5);
-    YarareAdd(em, &wk->field_0x370, 0.0f, 0.0f, 0.0f, 440.0f, 600.0f, 0x10, 5);
-    YarareAdd(em, &wk->field_0x3b0, 0.0f, 0.0f, 0.0f, 400.0f, 500.0f, 0x11, 5);
-    YarareAdd(em, &wk->field_0x3f0, 0.0f, 0.0f, 0.0f, 380.0f, 400.0f, 0x12, 5);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 950.0f, 1900.0f, 3, 5);
+    YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, 0.0f, 900.0f, 1800.0f, 4, 5);
+    YarareAdd(em, &wk->yarare[2], 0.0f, 0.0f, 0.0f, 860.0f, 1700.0f, 5, 5);
+    YarareAdd(em, &wk->yarare[3], 0.0f, 0.0f, 0.0f, 820.0f, 1600.0f, 6, 5);
+    YarareAdd(em, &wk->yarare[4], 0.0f, 0.0f, 0.0f, 800.0f, 1500.0f, 7, 5);
+    YarareAdd(em, &wk->yarare[5], 0.0f, 0.0f, 0.0f, 760.0f, 1400.0f, 8, 5);
+    YarareAdd(em, &wk->yarare[6], 0.0f, 0.0f, 0.0f, 720.0f, 1300.0f, 9, 5);
+    YarareAdd(em, &wk->yarare[7], 0.0f, 0.0f, 0.0f, 680.0f, 1200.0f, 0xA, 5);
+    YarareAdd(em, &wk->yarare[8], 0.0f, 0.0f, 0.0f, 640.0f, 1100.0f, 0xB, 5);
+    YarareAdd(em, &wk->yarare[9], 0.0f, 0.0f, 0.0f, 600.0f, 1000.0f, 0xC, 5);
+    YarareAdd(em, &wk->yarare[10], 0.0f, 0.0f, 0.0f, 560.0f, 900.0f, 0xD, 5);
+    YarareAdd(em, &wk->yarare[11], 0.0f, 0.0f, 0.0f, 520.0f, 800.0f, 0xE, 5);
+    YarareAdd(em, &wk->yarare[12], 0.0f, 0.0f, 0.0f, 480.0f, 700.0f, 0xF, 5);
+    YarareAdd(em, &wk->yarare[13], 0.0f, 0.0f, 0.0f, 440.0f, 600.0f, 0x10, 5);
+    YarareAdd(em, &wk->yarare[14], 0.0f, 0.0f, 0.0f, 400.0f, 500.0f, 0x11, 5);
+    YarareAdd(em, &wk->yarare[15], 0.0f, 0.0f, 0.0f, 380.0f, 400.0f, 0x12, 5);
 }
 
 void Em38YarareSet3(cEm38* em)
@@ -2220,14 +2220,14 @@ void Em38YarareSet3(cEm38* em)
     EM38_WORK* wk = &em->wk;
 
     YarareInit(em, 0.0f, 0.0f, 0.0f, 400.0f, 200.0f, 2, 1);
-    YarareAdd(em, &wk->field_0x30, 0.0f, 0.0f, 0.0f, 400.0f, 100.0f, 3, 1);
-    YarareAdd(em, &wk->field_0x70, 0.0f, 0.0f, 0.0f, 300.0f, 200.0f, 6, 1);
-    YarareAdd(em, &wk->field_0xb0, 0.0f, -300.0f, 0.0f, 150.0f, 300.0f, 0xB, 1);
-    YarareAdd(em, &wk->field_0xf0, 0.0f, -300.0f, 0.0f, 150.0f, 300.0f, 0xC, 1);
-    YarareAdd(em, &wk->field_0x130, 0.0f, -300.0f, 0.0f, 150.0f, 300.0f, 0xD, 1);
-    YarareAdd(em, &wk->field_0x170, 0.0f, 0.0f, 0.0f, 200.0f, 400.0f, 0x11, 3);
-    YarareAdd(em, &wk->field_0x1b0, 0.0f, 0.0f, 0.0f, 120.0f, 400.0f, 0x12, 3);
-    YarareAdd(em, &wk->field_0x1f0, 0.0f, 0.0f, 0.0f, 150.0f, 50.0f, 0x14, 3);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 400.0f, 100.0f, 3, 1);
+    YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, 0.0f, 300.0f, 200.0f, 6, 1);
+    YarareAdd(em, &wk->yarare[2], 0.0f, -300.0f, 0.0f, 150.0f, 300.0f, 0xB, 1);
+    YarareAdd(em, &wk->yarare[3], 0.0f, -300.0f, 0.0f, 150.0f, 300.0f, 0xC, 1);
+    YarareAdd(em, &wk->yarare[4], 0.0f, -300.0f, 0.0f, 150.0f, 300.0f, 0xD, 1);
+    YarareAdd(em, &wk->yarare[5], 0.0f, 0.0f, 0.0f, 200.0f, 400.0f, 0x11, 3);
+    YarareAdd(em, &wk->yarare[6], 0.0f, 0.0f, 0.0f, 120.0f, 400.0f, 0x12, 3);
+    YarareAdd(em, &wk->yarare[7], 0.0f, 0.0f, 0.0f, 150.0f, 50.0f, 0x14, 3);
 }
 
 void Em38YarareSet4(cEm38* em)
@@ -2235,8 +2235,8 @@ void Em38YarareSet4(cEm38* em)
     EM38_WORK* wk = &em->wk;
 
     YarareInitCube(em, 0.0f, -2000.0f, 0.0f, 2000.0f, 4000.0f, 1500.0f, 3, 1);
-    YarareAdd(em, &wk->field_0x30, 0.0f, 500.0f, 0.0f, 2800.0f, 0.0f, 0x10, 1);
-    YarareAdd(em, &wk->field_0x70, 0.0f, 500.0f, 0.0f, 2800.0f, 0.0f, 0x12, 1);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 500.0f, 0.0f, 2800.0f, 0.0f, 0x10, 1);
+    YarareAdd(em, &wk->yarare[1], 0.0f, 500.0f, 0.0f, 2800.0f, 0.0f, 0x12, 1);
 }
 
 int Em38GetDamage(cEm38* em)

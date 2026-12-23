@@ -568,64 +568,64 @@ static void Em31_R0_Init(cEm31* em)
     case 0:
     default:
         YarareInit(em, 0.0f, 0.0f, 0.0f, 250.0f, 100.0f, 2, 1);
-        YarareAdd(em, &wk->yarare0, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 27, 1);
-        YarareAdd(em, &wk->yarare1, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 29, 1);
-        YarareAdd(em, &wk->field_0xb0, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 31, 1);
-        YarareAdd(em, &wk->field_0xf0, 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 33, 1);
-        YarareAdd(em, &wk->field_0x130, 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 52, 1);
-        YarareAdd(em, &wk->field_0x170, 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 53, 1);
-        YarareAdd(em, &wk->field_0x1b0, 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 54, 1);
-        YarareAdd(em, &wk->field_0x1f0, 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 55, 1);
-        YarareAdd(em, &wk->field_0x230, 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 56, 1);
-        YarareAdd(em, &wk->field_0x270, -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 3, 3);
-        YarareAdd(em, &wk->field_0x2b0, -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 4, 3);
-        YarareAdd(em, &wk->field_0x2f0, -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 5, 3);
-        YarareAdd(em, &wk->field_0x330, -1000.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 6, 3);
-        YarareAdd(em, &wk->field_0x370, -3000.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 7, 3);
-        YarareAdd(em, &wk->field_0x3b0, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 9, 3);
-        YarareAdd(em, &wk->field_0x3f0, 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 10, 3);
-        YarareAdd(em, &wk->field_0x430, 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 11, 3);
-        YarareAdd(em, &wk->field_0x470, 0.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 12, 3);
-        YarareAdd(em, &wk->field_0x4b0, 0.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 13, 3);
-        YarareAdd(em, &wk->field_0x4f0, -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 15, 3);
-        YarareAdd(em, &wk->field_0x530, -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 16, 3);
-        YarareAdd(em, &wk->field_0x570, -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 17, 3);
-        YarareAdd(em, &wk->field_0x5b0, -1000.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 18, 3);
-        YarareAdd(em, &wk->field_0x5f0, -3000.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 19, 3);
-        YarareAdd(em, &wk->field_0x630, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 21, 3);
-        YarareAdd(em, &wk->field_0x670, 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 22, 3);
-        YarareAdd(em, &wk->field_0x6b0, 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 23, 3);
-        YarareAdd(em, &wk->field_0x6f0, 0.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 24, 3);
-        YarareAdd(em, &wk->field_0x730, 0.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 25, 3);
+        YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 27, 1);
+        YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 29, 1);
+        YarareAdd(em, &wk->yarare[2], 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 31, 1);
+        YarareAdd(em, &wk->yarare[3], 0.0f, 0.0f, 0.0f, 250.0f, 0.0f, 33, 1);
+        YarareAdd(em, &wk->yarare[4], 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 52, 1);
+        YarareAdd(em, &wk->yarare[5], 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 53, 1);
+        YarareAdd(em, &wk->yarare[6], 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 54, 1);
+        YarareAdd(em, &wk->yarare[7], 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 55, 1);
+        YarareAdd(em, &wk->yarare[8], 0.0f, -200.0f, 0.0f, 250.0f, 200.0f, 56, 1);
+        YarareAdd(em, &wk->yarare[9], -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 3, 3);
+        YarareAdd(em, &wk->yarare[10], -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 4, 3);
+        YarareAdd(em, &wk->yarare[11], -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 5, 3);
+        YarareAdd(em, &wk->yarare[12], -1000.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 6, 3);
+        YarareAdd(em, &wk->yarare[13], -3000.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 7, 3);
+        YarareAdd(em, &wk->yarare[14], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 9, 3);
+        YarareAdd(em, &wk->yarare[15], 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 10, 3);
+        YarareAdd(em, &wk->yarare[16], 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 11, 3);
+        YarareAdd(em, &wk->yarare[17], 0.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 12, 3);
+        YarareAdd(em, &wk->yarare[18], 0.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 13, 3);
+        YarareAdd(em, &wk->yarare[19], -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 15, 3);
+        YarareAdd(em, &wk->yarare[20], -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 16, 3);
+        YarareAdd(em, &wk->yarare[21], -1000.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 17, 3);
+        YarareAdd(em, &wk->yarare[22], -1000.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 18, 3);
+        YarareAdd(em, &wk->yarare[23], -3000.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 19, 3);
+        YarareAdd(em, &wk->yarare[24], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 21, 3);
+        YarareAdd(em, &wk->yarare[25], 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 22, 3);
+        YarareAdd(em, &wk->yarare[26], 0.0f, 0.0f, 0.0f, 200.0f, 1000.0f, 23, 3);
+        YarareAdd(em, &wk->yarare[27], 0.0f, 0.0f, 0.0f, 150.0f, 1000.0f, 24, 3);
+        YarareAdd(em, &wk->yarare[28], 0.0f, 0.0f, 0.0f, 150.0f, 3000.0f, 25, 3);
         break;
     case 1:
         YarareInit(em, 0.0f, 0.0f, 0.0f, 300.0f, 0.0f, 12, 0);
-        YarareAdd(em, &wk->yarare0, 0.0f, 0.0f, 0.0f, 200.0f, 0.0f, 13, 1);
-        YarareAdd(em, &wk->yarare1, 0.0f, 0.0f, 0.0f, 150.0f, 500.0f, 2, 1);
-        YarareAdd(em, &wk->field_0xb0, 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 3, 1);
-        YarareAdd(em, &wk->field_0xf0, 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 4, 1);
-        YarareAdd(em, &wk->field_0x130, 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 5, 1);
-        YarareAdd(em, &wk->field_0x170, 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 6, 1);
-        YarareAdd(em, &wk->field_0x1b0, 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 7, 1);
-        YarareAdd(em, &wk->field_0x1f0, 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 8, 1);
-        YarareAdd(em, &wk->field_0x230, 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 9, 1);
-        YarareAdd(em, &wk->field_0x270, 0.0f, 0.0f, 0.0f, 170.0f, 300.0f, 10, 1);
-        YarareAdd(em, &wk->field_0x2b0, 0.0f, 0.0f, 0.0f, 200.0f, 300.0f, 11, 1);
-        YarareAdd(em, &wk->field_0x2f0, -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 17, 3);
-        YarareAdd(em, &wk->field_0x330, -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 18, 3);
-        YarareAdd(em, &wk->field_0x370, -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 19, 3);
-        YarareAdd(em, &wk->field_0x3b0, -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 20, 3);
-        YarareAdd(em, &wk->field_0x3f0, -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 21, 3);
-        YarareAdd(em, &wk->field_0x430, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 32, 3);
-        YarareAdd(em, &wk->field_0x470, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 33, 3);
-        YarareAdd(em, &wk->field_0x4b0, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 34, 3);
-        YarareAdd(em, &wk->field_0x4f0, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 35, 3);
-        YarareAdd(em, &wk->field_0x530, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 36, 3);
-        YarareAdd(em, &wk->field_0x570, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 47, 5);
-        YarareAdd(em, &wk->field_0x5b0, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 48, 5);
-        YarareAdd(em, &wk->field_0x5f0, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 49, 5);
-        YarareAdd(em, &wk->field_0x630, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 50, 5);
-        YarareAdd(em, &wk->field_0x670, 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 51, 5);
+        YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 200.0f, 0.0f, 13, 1);
+        YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, 0.0f, 150.0f, 500.0f, 2, 1);
+        YarareAdd(em, &wk->yarare[2], 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 3, 1);
+        YarareAdd(em, &wk->yarare[3], 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 4, 1);
+        YarareAdd(em, &wk->yarare[4], 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 5, 1);
+        YarareAdd(em, &wk->yarare[5], 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 6, 1);
+        YarareAdd(em, &wk->yarare[6], 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 7, 1);
+        YarareAdd(em, &wk->yarare[7], 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 8, 1);
+        YarareAdd(em, &wk->yarare[8], 0.0f, 0.0f, 0.0f, 150.0f, 300.0f, 9, 1);
+        YarareAdd(em, &wk->yarare[9], 0.0f, 0.0f, 0.0f, 170.0f, 300.0f, 10, 1);
+        YarareAdd(em, &wk->yarare[10], 0.0f, 0.0f, 0.0f, 200.0f, 300.0f, 11, 1);
+        YarareAdd(em, &wk->yarare[11], -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 17, 3);
+        YarareAdd(em, &wk->yarare[12], -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 18, 3);
+        YarareAdd(em, &wk->yarare[13], -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 19, 3);
+        YarareAdd(em, &wk->yarare[14], -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 20, 3);
+        YarareAdd(em, &wk->yarare[15], -200.0f, 0.0f, 0.0f, 150.0f, 200.0f, 21, 3);
+        YarareAdd(em, &wk->yarare[16], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 32, 3);
+        YarareAdd(em, &wk->yarare[17], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 33, 3);
+        YarareAdd(em, &wk->yarare[18], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 34, 3);
+        YarareAdd(em, &wk->yarare[19], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 35, 3);
+        YarareAdd(em, &wk->yarare[20], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 36, 3);
+        YarareAdd(em, &wk->yarare[21], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 47, 5);
+        YarareAdd(em, &wk->yarare[22], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 48, 5);
+        YarareAdd(em, &wk->yarare[23], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 49, 5);
+        YarareAdd(em, &wk->yarare[24], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 50, 5);
+        YarareAdd(em, &wk->yarare[25], 0.0f, 0.0f, 0.0f, 150.0f, 200.0f, 51, 5);
         break;
     }
     em->setTarget(1, 0.0f, 0.0f, 0.0f);
@@ -4479,10 +4479,10 @@ static void Em31YarareSet(cEm31* em, int body)
 
     if (body) {
         em->yarare.flag |= 1;
-        wk->yarare0.flag &= ~1;
+        wk->yarare[0].flag &= ~1;
     } else {
         em->yarare.flag &= ~1;
-        wk->yarare0.flag |= 1;
+        wk->yarare[0].flag |= 1;
     }
 }
 
@@ -4677,21 +4677,21 @@ static void Em31DamageEff(cEm31* em)
         near = 1;
     }
     kind = 0;
-    if (yarare == &wk->field_0x130 || yarare == &wk->field_0x170 || yarare == &wk->field_0x1b0 || yarare == &wk->field_0x1f0 || yarare == &wk->field_0x230) {
+    if (yarare == &wk->yarare[4] || yarare == &wk->yarare[5] || yarare == &wk->yarare[6] || yarare == &wk->yarare[7] || yarare == &wk->yarare[8]) {
         kind = 1;
     }
     if (Em31EyeCk(em, 0)) {
         kind = 2;
-        if (yarare == &wk->yarare0) {
+        if (yarare == &wk->yarare[0]) {
             EstSet(em, -1, NULL, NULL, 0x29, 0x12, 0, 0, em, NULL);
         }
-        if (yarare == &wk->yarare1) {
+        if (yarare == &wk->yarare[1]) {
             EstSet(em, -1, NULL, NULL, 0x29, 0x13, 0, 0, em, NULL);
         }
-        if (yarare == &wk->field_0xb0) {
+        if (yarare == &wk->yarare[2]) {
             EstSet(em, -1, NULL, NULL, 0x29, 0x14, 0, 0, em, NULL);
         }
-        if (yarare == &wk->field_0xf0) {
+        if (yarare == &wk->yarare[3]) {
             EstSet(em, -1, NULL, NULL, 0x29, 0x15, 0, 0, em, NULL);
         }
     }
