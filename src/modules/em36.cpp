@@ -209,9 +209,9 @@ static ATK_INFO Em36_atk[] = {
 /* Which part takes whose place when a motion is mirrored. */
 static s16 Em36_parts_tbl[] = {
       0,   1,   2,   3,   4,  11,  12,  13,  14,  15,  16,   5,   6,   7,   8,   9,
-     10,  17,  22,  23,  24,  25,  18,  19,  20,  21,  26,  27,  28,  29,  30,  31,
-     33,  32,  49,  50,  51,  52,  53,  54,  55,  56,  57,  58,  59,  60,  61,  62,
-     63,  34,  35,  36,  37,  38,  39,  40,  41,  42,  43,  44,  45,  46,  47,  48,
+     10,  17,  22,  23,  24,  25,  18,  19,  20,  21,  27,  26,  28,  29,  30,  31,
+     35,  36,  37,  32,  33,  34,  38,  39,  40,  41,  42,  44,  43,  45,  46,  47,
+     48,  49,  50,  51,  52,  53,  54,  55,  56,  57,  58,  59,  60,  61,  62,  63,
      64,  65,  66,  67,  68,  69,  70,  71,  72,  73,  74,  75,  76,  77,  78,  79,
      80,  81,  82,  83,  84,  85,  86,  87,  88,  89,  90,  91,  92,  93,  94,  95,
      96,  97,  98,  99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111,
@@ -773,7 +773,171 @@ void cEm36::move()
     Em36NeedleMove(em);
 }
 
-INCLUDE_ASM(Em36_R0_Init__FP5cEm36);
+void Em36_R0_Init(cEm36* em)
+{
+    EM36_WORK* wk = &em->wk;
+    u32 i;
+
+    switch (em->field_0x11d) {
+    case 0:
+    default:
+        if (!em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 19))) {
+            em->r_no[0] = 0xFF;
+            return;
+        }
+        break;
+    case 1:
+        if (!em->modelInit(DataAdr(em->field_0x480, 4), DataAdr(em->field_0x480, 20))) {
+            em->r_no[0] = 0xFF;
+            return;
+        }
+        break;
+    case 2:
+    case 3:
+        if (!em->modelInit(DataAdr(em->field_0x480, 21), DataAdr(em->field_0x480, 36))) {
+            em->r_no[0] = 0xFF;
+            return;
+        }
+        break;
+    }    Em36SetPartsModel(em, 0, 0);
+    Em36SetPartsModel(em, 1, 0);
+    Em36SetPartsModel(em, 2, 0);
+    Em36SetPartsModel(em, 3, 0);
+    Em36SetPartsModel(em, 4, 0);
+    Em36SetPartsModel(em, 5, 0);
+    Em36SetPartsModel(em, 6, 0);
+    em->field_0x314 = (s32)Em36_parts_tbl;
+    EspDataLoad(DataAdr(em->field_0x480, 37), 0x2D, ESP_DATALOAD_FLG_0);
+    em->motion.field_0xe4 = (ATTACH_CAMERA*)mem_alloc(0xD0, NULL, 0, true, 13, 16);
+    em->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 2);
+    em->atari_info.init(0.0f, 0.0f, 0.0f, 400.0f, 300.0f, 300.0f, 1000.0f, 1, 0x2000, 10);
+    em->state.setFlag(1);
+    YarareInit(em, 0.0f, 30.0f, 40.0f, 190.0f, 50.0f, 2, 1);
+    YarareAdd(em, &wk->yarare[0], 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1, 0);
+    YarareAdd(em, &wk->yarare[1], 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1, 0);
+    YarareAdd(em, &wk->yarare[2], 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1, 0);
+    YarareAdd(em, &wk->yarare[3], 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1, 0);
+    YarareAdd(em, &wk->yarare[4], 0.0f, 0.0f, 0.0f, 100.0f, 0.0f, 1, 0);
+    YarareAdd(em, &wk->yarare[5], 35.0f, -150.0f, 70.0f, 180.0f, 50.0f, 3, 1);
+    YarareAdd(em, &wk->yarare[6], -35.0f, -150.0f, 70.0f, 180.0f, 50.0f, 3, 1);
+    YarareAdd(em, &wk->yarare[7], 50.0f, 0.0f, 0.0f, 180.0f, 0.0f, 3, 1);
+    YarareAdd(em, &wk->yarare[8], -50.0f, 0.0f, 0.0f, 180.0f, 0.0f, 3, 1);
+    YarareAdd(em, &wk->yarare[9], 70.0f, 125.0f, -60.0f, 130.0f, 0.0f, 3, 1);
+    YarareAdd(em, &wk->yarare[10], -70.0f, 125.0f, -60.0f, 130.0f, 0.0f, 3, 1);
+    YarareAdd(em, &wk->yarare[11], 50.0f, -100.0f, 0.0f, 180.0f, 0.0f, 18, 1);
+    YarareAdd(em, &wk->yarare[12], -50.0f, -100.0f, 0.0f, 180.0f, 0.0f, 18, 1);
+    YarareAdd(em, &wk->yarare[13], 0.0f, 0.0f, 0.0f, 95.0f, 100.0f, 4, 1);
+    YarareAdd(em, &wk->yarare[14], 0.0f, 10.0f, 30.0f, 110.0f, 80.0f, 5, 1);
+    YarareAdd(em, &wk->yarare[15], 0.0f, 50.0f, -20.0f, 110.0f, 35.0f, 5, 1);
+    YarareAdd(em, &wk->yarare[16], -10.0f, -300.0f, 20.0f, 130.0f, 200.0f, 19, 1);
+    YarareAdd(em, &wk->yarare[17], 0.0f, -500.0f, 0.0f, 85.0f, 550.0f, 20, 1);
+    YarareAdd(em, &wk->yarare[18], 10.0f, -300.0f, 20.0f, 130.0f, 200.0f, 23, 1);
+    YarareAdd(em, &wk->yarare[19], 0.0f, -500.0f, 0.0f, 85.0f, 550.0f, 24, 1);
+    YarareAdd(em, &wk->yarare[20], -80.0f, 0.0f, 0.0f, 95.0f, 80.0f, 7, 3);
+    YarareAdd(em, &wk->yarare[21], -110.0f, 5.0f, 0.0f, 80.0f, 130.0f, 8, 3);
+    YarareAdd(em, &wk->yarare[22], -230.0f, 5.0f, 5.0f, 78.0f, 200.0f, 9, 3);
+    YarareAdd(em, &wk->yarare[23], -200.0f, 10.0f, 10.0f, 60.0f, 150.0f, 10, 3);
+    YarareAdd(em, &wk->yarare[24], -50.0f, -10.0f, 15.0f, 80.0f, 0.0f, 11, 3);
+    YarareAdd(em, &wk->yarare[25], 0.0f, 0.0f, 0.0f, 95.0f, 80.0f, 13, 3);
+    YarareAdd(em, &wk->yarare[26], -20.0f, 5.0f, 0.0f, 80.0f, 130.0f, 14, 3);
+    YarareAdd(em, &wk->yarare[27], 30.0f, 5.0f, 5.0f, 78.0f, 200.0f, 15, 3);
+    YarareAdd(em, &wk->yarare[28], 50.0f, 10.0f, 10.0f, 60.0f, 150.0f, 16, 3);
+    YarareAdd(em, &wk->yarare[29], 50.0f, -10.0f, 15.0f, 80.0f, 0.0f, 17, 3);
+    Em36ParasiteSet(em);
+    em->setTarget(2, 0.0f, 0.0f, 0.0f);
+    wk->field_0x970 = 0x41;
+    wk->field_0x971 = 0x42;
+    wk->field_0x972 = 0x43;
+    wk->field_0x973 = 0x44;
+    wk->field_0x974 = 0x45;
+    wk->flag = 0;
+    wk->field_0x910 = 0;
+    wk->field_0x950 = 0;
+    wk->field_0x954 = (u8)(Rnd() % 150) + 150;
+    wk->field_0x958 = Rnd() % 600 + 450;
+    wk->field_0x914 = 1.0f;
+    wk->field_0x96e = 0;
+    for (i = 0; i < 14; i++) {
+        wk->needle[i] = 0.0f;
+    }
+    for (i = 0; i < 7; i++) {
+        wk->field_0x850[i][0] = NULL;
+        wk->field_0x850[i][1] = NULL;
+        wk->field_0x850[i][2] = NULL;
+    }
+    switch (em->field_0x4bd) {
+    case 0:
+    default:
+        switch (em->field_0x11d) {
+        case 0:
+        case 1:
+        default:
+            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            break;
+        case 2:
+        case 3:
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            break;
+        }
+        em->setStatus(EM_STATUS_5);
+        em->r_no[0] = 1;
+        em->r_no[1] = 0;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        MotionSetCore(em, &em->motion, EmMotion(em, 38), NULL, 0, 5, 0);
+        MotionMove(em, NULL);
+        break;
+    case 1:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1A;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        MotionSetCore(em, &em->motion, EmMotion(em, 38), NULL, 0, 5, 0);
+        MotionMove(em, NULL);
+        break;
+    case 2:
+        switch (em->field_0x11d) {
+        case 0:
+        case 1:
+        default:
+            EstSet(em, -1, NULL, NULL, 0x2D, 8, 1, wk->field_0x971, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            break;
+        case 2:
+        case 3:
+            EstSet(em, -1, NULL, NULL, 0x2D, 9, 1, wk->field_0x972, em, NULL);
+            break;
+        }
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1C;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        em->setStatus(EM_STATUS_5);
+        MotionSetCore(em, &em->motion, EmMotion(em, 38), NULL, 0, 5, 0);
+        MotionMove(em, NULL);
+        break;
+    case 3:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1D;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        em->clearStatus(EM_STATUS_5);
+        MotionSetCore(em, &em->motion, EmMotion(em, 151), NULL, 0, 5, 0);
+        MotionMove(em, NULL);
+        break;
+    case 4:
+        em->r_no[0] = 1;
+        em->r_no[1] = 0x1E;
+        em->r_no[2] = 0;
+        em->r_no[3] = 0;
+        em->clearStatus(EM_STATUS_5);
+        MotionSetCore(em, &em->motion, EmMotion(em, 155), NULL, 0, 0x100, 0);
+        MotionMove(em, NULL);
+        break;
+    }
+    Em36_R0_Move(em);
+}
 
 void Em36_R0_Move(cEm36* em)
 {
