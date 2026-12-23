@@ -7,16 +7,20 @@
 #include "global.h"
 #include "include_asm.h"
 #include "libc.h"
+#include "libdma.h"
 #include "libgraph.h"
+#include "libvu0.h"
 #include "main_sub.h"
 #include "math.h"
 #include "model.h"
 #include "ps2global.h"
 #include "ps2mtx.h"
 #include "ps2otw.h"
+#include "TexRender.h"
 #include "TexSys.h"
 #include "vu0esp.h"
 #include "vu0math.h"
+#include "vu0packet.h"
 
 /* The special parents: the effect stands in front of the camera. */
 #define IS_SCREEN_PARTS(no) ((no) >= 0xF8 && (no) <= 0xFD)
@@ -35,10 +39,67 @@ struct SCISSOR_POINT {
 static Vec poly_pos[4] = { { 0.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 1.0f, 1.0f, 1.0f }, { 1.0f, 0.0f, 1.0f, 1.0f }, { 0.0f, 0.0f, 1.0f, 1.0f } };
 static ST4 poly_st = { { { 0.0f, 0.0f, 0.0f, 1.0f }, { 1.0f, 0.0f, 0.0f, 1.0f }, { 1.0f, 1.0f, 0.0f, 1.0f }, { 0.0f, 1.0f, 0.0f, 1.0f } } };
 
+/* The points of a square that is drawn as a grid */
+#define MESH_NUM 4
+
+static int mesh_scr[MESH_NUM * MESH_NUM][4];
+static Vec mesh_st[MESH_NUM * MESH_NUM];
+static u8 mesh_on[0x10];                    /* for each line: one bit for each point, 1 = on the screen */
+
+/* A polygon while it is cut: from one buffer to the other for each side of the screen */
+#define CUT_MAX 11
+
+static SCISSOR_POINT cut_buf[CUT_MAX];
+static SCISSOR_POINT cut_buf2[CUT_MAX];
+static SCISSOR_POINT* cut_src;
+static Vec* cut_dst;
+
 void EspTransType(cEsp* esp, u8 no, u8 type);
 void EspTransDivided(cEsp* esp);
 void EspTransScr(cEsp* esp);
 void EspTransCommon(cEsp* esp);
+
+void EspSetTarget(cEsp* esp, int (*scr)[4], int num);
+void EspTransFanShimmer(cEsp* esp, int num, _GXColor color, tagVec* view, tagVec* st);
+int EspCutPolygon(int num);
+void func_001F4888(const SCISSOR_POINT* a, const SCISSOR_POINT* b, int axis, SCISSOR_POINT* cut, float sign);
+int EspCutLine(int a_out, int b_out, int axis, float sign);
+
+/* Writes a DMA tag for everything behind it. */
+inline void EndDmaTag(OTW* otw, u64* tag)
+{
+    u32 num = ((u32)otw->vif1_ptr - (u32)tag) >> 4;
+    num -= 1;
+    AddTag(tag, DMA_TAG(num, 1), VIF_FLUSHE, VIF_DIRECT(num));
+}
+
+/* Is the alpha of the picture drawn too? */
+#define IS_ALPHA_ON(flag)                                                                                        \
+    ((!STA_CK(STATUS_FLAG_38) && ((flag) & 0x8000)) || (STA_CK(STATUS_FLAG_38) && ((flag) & 0x800000)))
+
+#define PUT_FRAME(esp)                                                                                           \
+    if (IS_ALPHA_ON((esp)->flag)) {                                                                              \
+        PutQuad(&(esp)->otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0), SCE_GS_FRAME_1);                                   \
+    } else {                                                                                                     \
+        PutQuad(&(esp)->otw, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_1);                          \
+    }
+
+#define PUT_ZBUF(esp)                                                                                            \
+    if ((esp)->flag & 0x200000) {                                                                                \
+        PutQuad(&(esp)->otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 0), SCE_GS_ZBUF_1);                            \
+    } else {                                                                                                     \
+        PutQuad(&(esp)->otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 1), SCE_GS_ZBUF_1);                            \
+    }
+
+/* Moves a point of the screen nearer to the corner. */
+#define SCALE_SCREEN_POS(scr, v, scale_x, scale_y)                                                               \
+    {                                                                                                            \
+        v.x = ((u16)(scr)[0] >> 4) - 1792.0f;                                                                     \
+        v.y = ((u16)(scr)[1] >> 4) - 1824.0f;                                                                     \
+        v.x = v.x * (scale_x) + 1792.0f;                                                                         \
+        v.y = v.y * (scale_y) + 1824.0f;                                                                         \
+        sceVu0FTOI4Vector(scr, (float*)&v);                                                                      \
+    }
 
 #define MIN(a, b) ((u32)(a) < (u32)(b) ? (a) : (b))
 
@@ -225,7 +286,7 @@ int cEsp::ColorSet(_GXColor& color)
         color.a >>= 1;
     }
     if (color.a == 0x7F) {
-        if (!((!STA_CK(STATUS_FLAG_38) && (flag & 0x8000)) || (STA_CK(STATUS_FLAG_38) && (flag & 0x800000)))) {
+        if (!IS_ALPHA_ON(flag)) {
             color.a = 0x80;
         }
     }
@@ -461,9 +522,80 @@ INCLUDE_ASM(EspCalcVertex2D__FPA3_iP6tagVecPA3_A3_fi);
 
 INCLUDE_ASM(EspCalcVertexScr__FPA3_iP6tagVecPA3_A3_fib);
 
-INCLUDE_ASM(EspTrans3D__FP4cEspPA3_iP6tagVecG8_GXColorUs);
+void EspTrans3D(cEsp* esp, int (*scr)[4], tagVec* st, _GXColor color, u16 tex)
+{
+    u32 nop = 0;
 
-INCLUDE_ASM(EspTrans2D__FP4cEspPA3_iP6tagVecG8_GXColorUs);
+    AppendQuad(&esp->otw, DMA_CNT(19), nop, VIF_DIRECT(19));
+    AppendQuad(&esp->otw, SCE_GIF_SET_TAG(18, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    u64 prim = SCE_GS_PRIM;
+    u64 rgbaq = SCE_GS_RGBAQ;
+    AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), prim);
+    EspSetTarget(esp, scr, 4);
+    if (tex & 1) {
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[0].w), rgbaq);
+        AppendST(&esp->otw, st[0].y, st[0].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ3);
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[1].w), rgbaq);
+        AppendST(&esp->otw, st[1].y, st[1].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), SCE_GS_XYZ3);
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[3].w), rgbaq);
+        AppendST(&esp->otw, st[3].y, st[3].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[2].w), rgbaq);
+        AppendST(&esp->otw, st[2].y, st[2].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+    } else {
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[0].w), rgbaq);
+        AppendST(&esp->otw, st[0].x, st[0].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ3);
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[1].w), rgbaq);
+        AppendST(&esp->otw, st[1].x, st[1].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), SCE_GS_XYZ3);
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[3].w), rgbaq);
+        AppendST(&esp->otw, st[3].x, st[3].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st[2].w), rgbaq);
+        AppendST(&esp->otw, st[2].x, st[2].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+    }
+}
+
+void EspTrans2D(cEsp* esp, int (*scr)[4], tagVec* st, _GXColor color, u16 tex)
+{
+    u32 nop = 0;
+
+    AppendQuad(&esp->otw, DMA_CNT(16), nop, VIF_DIRECT(16));
+    AppendQuad(&esp->otw, SCE_GIF_SET_TAG(15, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    u64 prim = SCE_GS_PRIM;
+    u64 rgbaq = SCE_GS_RGBAQ;
+    AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 0, 0), prim);
+    AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, 0x3F800000), rgbaq);
+    EspSetTarget(esp, scr, 4);
+    if (tex & 1) {
+        AppendST(&esp->otw, st[0].y, st[0].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ3);
+        AppendST(&esp->otw, st[1].y, st[1].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), SCE_GS_XYZ3);
+        AppendST(&esp->otw, st[3].y, st[3].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+        AppendST(&esp->otw, st[2].y, st[2].x);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+    } else {
+        AppendST(&esp->otw, st[0].x, st[0].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0][0], (u16)scr[0][1], scr[0][2]), SCE_GS_XYZ3);
+        AppendST(&esp->otw, st[1].x, st[1].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[1][0], (u16)scr[1][1], scr[1][2]), SCE_GS_XYZ3);
+        AppendST(&esp->otw, st[3].x, st[3].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[3][0], (u16)scr[3][1], scr[3][2]), SCE_GS_XYZ2);
+        AppendST(&esp->otw, st[2].x, st[2].y);
+        AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[2][0], (u16)scr[2][1], scr[2][2]), SCE_GS_XYZ2);
+    }
+}
 
 INCLUDE_ASM(func_001F2588);
 
@@ -471,11 +603,112 @@ INCLUDE_ASM(EspCalcVertexSimmer__FP4cEspP6tagVecG6tagVecPA3_A3_ffG8_GXColori);
 
 INCLUDE_ASM(Esp08_CalcVertexSimmer__FP4cEspP6tagVecG6tagVecPA3_A3_ffG8_GXColorRi);
 
-INCLUDE_ASM(Esp18_CalcVertexSimmer__FP4cEspP6tagVecT1PA3_A3_f);
+/* Fills the grid between four corners and their places in the picture; 0 when too little of it is on the screen. */
+int Esp18_CalcVertexSimmer(cEsp* esp, tagVec* poly, tagVec* st, float ((*m)[4])[4])
+{
+    Vec step_x, step_y, st_x, st_y;
+    Vec pos, uv;
+    int scr[1][4];
+    int num = 0;
+
+    PSVECSubtract(&poly[1], &poly[0], &step_x);
+    PSVECScale(&step_x, &step_x, 1.0f / 3.0f);
+    PSVECSubtract(&poly[3], &poly[0], &step_y);
+    PSVECScale(&step_y, &step_y, 1.0f / 3.0f);
+    PSVECSubtract(&st[1], &st[0], &st_x);
+    PSVECScale(&st_x, &st_x, 1.0f / 3.0f);
+    PSVECSubtract(&st[3], &st[0], &st_y);
+    PSVECScale(&st_y, &st_y, 1.0f / 3.0f);
+    pos.z = poly[0].z;
+    pos.w = 1.0f;
+    uv.z = 0.0f;
+    uv.w = 1.0f;
+    u32 flag = esp->flag2 & 0x100;
+    int fix = flag == 0;
+    for (int y = 0; y < MESH_NUM; y++) {
+        mesh_on[y] = 0;
+        pos.x = poly[0].x + step_y.x * y;
+        pos.y = poly[0].y + step_y.y * y;
+        uv.x = st[0].x + st_y.x * y;
+        uv.y = st[0].y + st_y.y * y;
+        for (int x = 0; x < MESH_NUM; x++) {
+            if (x != 0) {
+                pos.x += step_x.x;
+                pos.y += step_x.y;
+                uv.x += st_x.x;
+                uv.y += st_x.y;
+            }
+            if (esp->field_0x13 == ESP_POS_SCREEN) {
+                EspCalcVertexScr(scr, &pos, m, 1, fix);
+            } else if (!EspCalcVertex2D(scr, &pos, m, 1)) {
+                continue;
+            }
+            mesh_scr[y * MESH_NUM + x] = scr[0];
+            mesh_st[y * MESH_NUM + x] = uv;
+            mesh_on[y] |= 1 << x;
+            num++;
+        }
+    }
+    return num >= 3;
+}
 
 INCLUDE_ASM(func_001F36E0);
 
-INCLUDE_ASM(EspTransMesh__FP4cEspiiG8_GXColorUs);
+/* Draws the grid that the ...Simmer functions have filled. */
+void EspTransMesh(cEsp* esp, int num_x, int num_y, _GXColor color, u16 tex)
+{
+    int scr[4];
+    Vec st;
+
+    esp->otw.Open();
+    u64* dma_tag = BeginTag(&esp->otw);
+    u64* gif_tag = BeginTag(&esp->otw);
+    AppendQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    AppendQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    EspSetTarget(esp, mesh_scr, num_y * num_x);
+    if (esp->field_0x13 == ESP_POS_3D) {
+        AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
+    } else {
+        AppendQuad(&esp->otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
+        AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, 0x3F800000), SCE_GS_RGBAQ);
+    }
+    AppendQuad(&esp->otw, SCE_GS_SET_CLAMP(2, 2, 0, 255, 0, 223), SCE_GS_CLAMP_1);
+    for (int y = 0; y < num_y - 1; y++) {
+        int skip = 2;
+
+        for (int i = 0; i < num_x * 2; i++) {
+            int line = y + (i & 1);
+            int x = i >> 1;
+
+
+            if ((mesh_on[line] >> x) & 1) {
+                scr = mesh_scr[line * num_x + x];
+                st = mesh_st[line * num_x + x];
+            } else {
+                skip = 2;
+                continue;
+            }
+            if (esp->field_0x13 == ESP_POS_3D) {
+                AppendQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st.w), SCE_GS_RGBAQ);
+            }
+            if (tex & 1) {
+                AppendST(&esp->otw, st.y, st.x);
+            } else {
+                AppendST(&esp->otw, st.x, st.y);
+            }
+            if (skip > 0) {
+                skip--;
+                AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0], (u16)scr[1], scr[2]), SCE_GS_XYZ3);
+            } else {
+                AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0], (u16)scr[1], scr[2]), SCE_GS_XYZ2);
+            }
+        }
+    }
+    AppendQuad(&esp->otw, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
+    EndGifTag(&esp->otw, gif_tag, 1, 0xE);
+    EndDmaTag(&esp->otw, dma_tag);
+    esp->otw.Close();
+}
 
 /* The inverse of a matrix whose axes stand at right angles; they may have any length. */
 void EspMTXInverse(float ((*src)[4])[4], float ((*inv)[4])[4])
@@ -537,11 +770,116 @@ void EspMTXInverse(float ((*src)[4])[4], float ((*inv)[4])[4])
         : : "r"(src), "r"(inv), "r"(m) : "memory");
 }
 
+/* Cuts a polygon at the edges of the screen: the number of its corners, which stand in cut_buf then. */
 INCLUDE_ASM(EspCalcVertexScissor__FP6tagVecT0PA3_A3_fi);
 
-INCLUDE_ASM(func_001F4158);
+/* At the near side, the left, the right, the lower and the upper one; 0 when nothing is left. */
+int EspCutPolygon(int num)
+{
+    int ret = 0;
+    int i;
 
-INCLUDE_ASM(func_001F45D8);
+    cut_src = cut_buf2;
+    cut_dst = &cut_buf[0].clip;
+    for (i = 0; i < num; i++) {
+        ret += EspCutLine(0x800, 0x20, 2, -1.0f);
+    }
+    *cut_dst++ = cut_buf[0].clip;
+    *cut_dst++ = cut_buf[0].view;
+    *cut_dst++ = cut_buf[0].st;
+    if (ret < 3) {
+        return 0;
+    }
+
+    num = ret;
+    cut_src = cut_buf;
+    cut_dst = &cut_buf2[0].clip;
+    ret = 0;
+    for (i = 0; i < num; i++) {
+        ret += EspCutLine(0x80, 0x02, 0, -1.0f);
+    }
+    *cut_dst++ = cut_buf2[0].clip;
+    *cut_dst++ = cut_buf2[0].view;
+    *cut_dst++ = cut_buf2[0].st;
+    if (ret < 3) {
+        return 0;
+    }
+
+    num = ret;
+    cut_src = cut_buf2;
+    cut_dst = &cut_buf[0].clip;
+    ret = 0;
+    for (i = 0; i < num; i++) {
+        ret += EspCutLine(0x40, 0x01, 0, 1.0f);
+    }
+    *cut_dst++ = cut_buf[0].clip;
+    *cut_dst++ = cut_buf[0].view;
+    *cut_dst++ = cut_buf[0].st;
+    if (ret < 3) {
+        return 0;
+    }
+
+    num = ret;
+    cut_src = cut_buf;
+    cut_dst = &cut_buf2[0].clip;
+    ret = 0;
+    for (i = 0; i < num; i++) {
+        ret += EspCutLine(0x200, 0x08, 1, -1.0f);
+    }
+    *cut_dst++ = cut_buf2[0].clip;
+    *cut_dst++ = cut_buf2[0].view;
+    *cut_dst++ = cut_buf2[0].st;
+    if (ret < 3) {
+        return 0;
+    }
+
+    num = ret;
+    cut_src = cut_buf2;
+    cut_dst = &cut_buf[0].clip;
+    ret = 0;
+    for (i = 0; i < num; i++) {
+        ret += EspCutLine(0x100, 0x04, 1, 1.0f);
+    }
+    *cut_dst++ = cut_buf[0].clip;
+    *cut_dst++ = cut_buf[0].view;
+    *cut_dst++ = cut_buf[0].st;
+    return ret < 3 ? 0 : ret;
+}
+
+/* One line of the polygon: writes its first corner and where it is cut, and gives the number of these. */
+int EspCutLine(int a_out, int b_out, int axis, float sign)
+{
+    SCISSOR_POINT* src = cut_src;
+    SCISSOR_POINT cut;
+    int num = 0;
+    u32 flags = ClipFlags(&src[0].clip, &src[1].clip);
+
+    if (flags & a_out) {
+        if (!(flags & b_out)) {
+            func_001F4888(&src[0], &src[1], axis, &cut, sign);
+            *cut_dst++ = cut.clip;
+            *cut_dst++ = cut.view;
+            *cut_dst++ = cut.st;
+            num = 1;
+        }
+    } else if (flags & b_out) {
+        func_001F4888(&src[0], &src[1], axis, &cut, sign);
+        *cut_dst++ = src->clip;
+        *cut_dst++ = src->view;
+        *cut_dst++ = src->st;
+        *cut_dst++ = cut.clip;
+        *cut_dst++ = cut.view;
+        *cut_dst++ = cut.st;
+        num = 2;
+    } else {
+        *cut_dst++ = src->clip;
+        *cut_dst++ = src->view;
+        *cut_dst++ = src->st;
+        num = 1;
+    }
+    cut_src++;
+    return num;
+}
 
 /* The point where the line from a to b leaves the screen, on the side of the axis (0 = x, 1 = y, 2 = z) that sign gives. */
 void func_001F4888(const SCISSOR_POINT* a, const SCISSOR_POINT* b, int axis, SCISSOR_POINT* cut, float sign)
@@ -589,13 +927,145 @@ void func_001F4888(const SCISSOR_POINT* a, const SCISSOR_POINT* b, int axis, SCI
         : : "r"(a), "r"(b), "r"(axis), "r"(cut), "f"(sign) : "$8", "$9", "memory");
 }
 
-INCLUDE_ASM(EspTransFan__FP4cEspiG8_GXColorUs);
+/* Draws the polygon that EspCalcVertexScissor has cut. */
+void EspTransFan(cEsp* esp, int num, _GXColor color, u16 tex)
+{
+    u32 nop = 0;
+    u64 adr = 0;
+    u32 eop = 1;
 
-INCLUDE_ASM(func_001F4CD0);
+    PutQuad(&esp->otw, DMA_TAG(num * 3 + 6, 1) | adr, nop, VIF_DIRECT(num * 3 + 6));
+    PutQuad(&esp->otw, SCE_GIF_SET_TAG((u32)(num * 3 + 5), eop, 0, 0, 0, 1), 0xE);
+    PutQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    PutQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    PutQuad(&esp->otw, SCE_GS_SET_PRIM(5, 1, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
+    PUT_ZBUF(esp);
+    PUT_FRAME(esp);
+    SCISSOR_POINT* p = cut_buf;
+    LoadScreenMatrix(ps2gl.proj);
+    int scr[4];
+    Vec st;
+    for (int i = 0; i < num; i++, p++) {
+        st = p->st;
+        ScreenPoint(&p->view, &st, scr);
+        PutQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, *(u32*)&st.w), SCE_GS_RGBAQ);
+        if (tex & 1) {
+            AppendST(&esp->otw, st.y, st.x);
+        } else {
+            AppendST(&esp->otw, st.x, st.y);
+        }
+        PutQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0], (u16)scr[1], scr[2]), SCE_GS_XYZ2);
+    }
+}
 
-INCLUDE_ASM(func_001F51F0);
+/* The same for what lies behind the effect: a corner that was there before the cut keeps its place in the picture. */
+void EspTransFanShimmer(cEsp* esp, int num, _GXColor color, tagVec* view, tagVec* st)
+{
+    u32 nop = 0;
+    u64 adr = 0;
+    u32 eop = 1;
 
-INCLUDE_ASM(EspGetScissorPos__FPA3_iP6tagVecii);
+    PutQuad(&esp->otw, DMA_TAG(num * 2 + 10, 1) | adr, nop, VIF_DIRECT(num * 2 + 10));
+    PutQuad(&esp->otw, SCE_GIF_SET_TAG((u32)(num * 2 + 9), eop, 0, 0, 0, 1), 0xE);
+    PutQuad(&esp->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+    u64 rgbaq = SCE_GS_RGBAQ;
+    PutQuad(&esp->otw, GetBlendMode(esp->blend), SCE_GS_ALPHA_1);
+    PutQuad(&esp->otw, SCE_GS_SET_PRIM(5, 1, 1, 0, 1, 0, 0, 0, 0), SCE_GS_PRIM);
+    PutQuad(&esp->otw, SCE_GS_SET_RGBAQ(color.r, color.g, color.b, color.a, 0x3F800000), rgbaq);
+    PUT_ZBUF(esp);
+    PUT_FRAME(esp);
+    PutQuad(&esp->otw, SCE_GS_SET_SCISSOR(0, 511, 0, 447), SCE_GS_SCISSOR_1);
+    PutQuad(&esp->otw, SCE_GS_SET_CLAMP(2, 2, 0, 255, 0, 223), SCE_GS_CLAMP_1);
+    SCISSOR_POINT* p = cut_buf;
+    LoadScreenMatrix(ps2gl.proj);
+    int scr[4];
+    Vec v;
+    Vec pos;
+    for (int i = 0; i < num; i++, p++) {
+        pos = p->view;
+        ScreenPoint(&pos, scr);
+        int j, found;
+        for (j = 0, found = 0; j < 3; j++) {
+            if (pos.x == view[j].x && pos.y == view[j].y && pos.z == view[j].z) {
+                v = st[j];
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            v.x = (((u16)scr[0] >> 4) - 1792.0f) / Screen.w;
+            v.y = (((u16)scr[1] >> 4) - 1824.0f) / Screen.h - 0.0625f;
+            v.y = (v.y - 0.5f) * 0.875f + 0.5f;
+        }
+        AppendST(&esp->otw, v.x, v.y);
+        PutQuad(&esp->otw, SCE_GS_SET_XYZ((u16)scr[0], (u16)scr[1], scr[2]), SCE_GS_XYZ2);
+    }
+    PutQuad(&esp->otw, SCE_GS_SET_CLAMP(0, 0, 0x3F0, 0, 0x3F0, 0), SCE_GS_CLAMP_1);
+}
+
+/* Where the effect is drawn: the screen, or a texture that the game draws itself. There the points are moved together. */
+void EspSetTarget(cEsp* esp, int (*scr)[4], int num)
+{
+    if (esp->flag & 0x10000) {
+        int no = -1;
+
+        if (esp->core.field_0x00 & 0x08) {
+            no = 0;
+        } else if (esp->core.field_0x00 & 0x10) {
+            no = 1;
+        } else if (esp->core.field_0x00 & 0x20) {
+            no = 2;
+        } else if (esp->core.field_0x00 & 0x40) {
+            no = 3;
+        } else if (esp->core.field_0x00 & 0x80) {
+            no = 4;
+        }
+        if (no >= 0) {
+            TexRenderMng* mgr = GetTexRenderMgrAddr(no);
+
+            if (mgr && mgr->tbp) {
+                u32 w = mgr->width;
+                u32 h = mgr->height;
+
+                PutQuad(&esp->otw, SCE_GS_SET_FRAME(mgr->tbp, w >> 6, 0, 0), SCE_GS_FRAME_1);
+                PutQuad(&esp->otw, SCE_GS_SET_SCISSOR(0, w - 1, 0, h - 1), SCE_GS_SCISSOR_1);
+                PutQuad(&esp->otw, SCE_GS_SET_ZBUF(0xE0, SCE_GS_PSMZ24, 1), SCE_GS_ZBUF_1);
+                float scale_x = w / Screen.w;
+                float scale_y = h / Screen.h;
+                Vec v;
+                for (int i = 0; i < num; i++) {
+                    SCALE_SCREEN_POS(scr[i], v, scale_x, scale_y)
+                }
+                return;
+            }
+        }
+    }
+    u64 right = 511;
+    u64 bottom = 447;
+    PUT_FRAME(esp);
+    PutQuad(&esp->otw, SCE_GS_SET_SCISSOR(0, right, 0, bottom), SCE_GS_SCISSOR_1);
+    PUT_ZBUF(esp);
+}
+
+/* The corners of the polygon on the screen and in the picture */
+void EspGetScissorPos(int (*scr)[4], tagVec* st, int num, int half)
+{
+    SCISSOR_POINT* p = cut_buf;
+    int i;
+
+    LoadScreenMatrix(ps2gl.proj);
+    for (i = 0; i < num; i++, p++) {
+        st[i] = p->st;
+        ScreenPoint(&p->view, &st[i], scr[i]);
+    }
+    if (half) {
+        for (i = 0; i < num; i++) {
+            Vec v;
+
+            SCALE_SCREEN_POS(scr[i], v, 0.5f, 0.5f)
+        }
+    }
+}
 
 INCLUDE_ASM(EspCommonTransVu1__FP4cEsp);
 

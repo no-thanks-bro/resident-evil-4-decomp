@@ -968,3 +968,14 @@ main,0x1d9f50,checkHitEm__FP7cEmMine
 main,0x1d8150,searchTarget__FP7cEmMineUi
 main,0x321e28,mine_r0_tbl
 main,0x321e38,mine_r1_tbl
+main,0x1f4158,EspCutPolygon__Fi
+main,0x1f45d8,EspCutLine__Fiiif
+main,0x1f4cd0,EspTransFanShimmer__FP4cEspiG8_GXColorP6tagVecT3
+main,0x1f51f0,EspSetTarget__FP4cEspPA3_ii
+main,0x4234e0,mesh_scr
+main,0x4235e0,mesh_st
+main,0x4236e0,mesh_on
+main,0x4236f0,cut_buf
+main,0x423900,cut_buf2
+main,0x423b10,cut_src
+main,0x423b14,cut_dst

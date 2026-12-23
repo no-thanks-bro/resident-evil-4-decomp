@@ -36,6 +36,16 @@ inline void PutQuad(u128 *&p, u64 lo, u32 z, u32 w)
         : "=&r"(p) : "r"(lo), "r"(z), "r"(w), "0"(p) : "$8", "$9", "memory");
 }
 
+/* The same at the end of the packet that is being made. */
+inline void PutQuad(OTW* otw, u64 lo, u32 z, u32 w)
+{
+    asm("pextlw $8, %3, %2\n"
+        "pcpyld $9, $8, %1\n"
+        "sq $9, 0(%0)\n"
+        "addiu %0, %0, 16"
+        : "=&r"(otw->vif1_ptr) : "r"(lo), "r"(z), "r"(w), "0"(otw->vif1_ptr) : "$8", "$9", "memory");
+}
+
 /* Two doublewords, stored one after the other. */
 inline void AddQuad(u64*& p, u64 lo, u64 hi)
 {
