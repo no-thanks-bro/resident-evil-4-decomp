@@ -1,6 +1,14 @@
-/* EspCommonTrans, 94.29%. Left: width and height in $f4 / $f3 (ours exchanged), and `addiu $v0, $s1, 0xE0` with a copy to $s2 behind the
-   unit matrix (ours in $s2 at once; EspCommonTransVu1 has the same with $s5). Local pointers and set-up functions made no difference.
-   Decided: `u32 flag = esp->flag;` in the branch of the screen, `float px = x * w, py = y * h;`. */
+/* EspCommonTrans, 97.14% (279 of 280 instructions). Left: one copy. The game has the address of esp->mat for the unit matrix in $v0
+   and copies it to $s2 behind it; ours has it in $s2 at once.
+   Decided: `u32 flag = esp->flag;` in the branch of the screen, `float px = x * w, py = y * h;`; w and h get their registers ($f4, $f3) only
+   when `-h` stands one loop deeper (`do { } while (0)` around that `if`; no natural form found, a macro would explain it).
+   Cause of the copy, from the compiler's own output: it is made by the pass "gcse" when none of the later uses of esp->mat is joined to the
+   first one by the pass "cse" before it (EspCommonTransVu1 has it, there the only use is behind a join of branches). Here all twelve are
+   joined. A `do { } while (0)` around PSMTXIdentity alone separates them, then the copy is there, but the last two PSMTXConcat still use the first
+   register in "cse2" (one saved register too many, 90.4%): they would have to be out of reach there too, or esp->mat used once more
+   behind the last branch.
+   Tried without effect: a pointer to the matrix (made before, behind the unit matrix, behind the stores), set-up and mirror functions,
+   the test for the screen as an inline function, `else` arms, the test for the camera in a variable: 500 forms. */
 /* Mirrors the picture. */
 inline void FlipPicture(cEsp* esp, u32 flag)
 {
@@ -46,18 +54,17 @@ void EspCommonTrans(cEsp* esp)
     float py = y * h;
     esp->mat[3][0] = px;
     esp->mat[3][1] = py;
-
     if (IS_SCREEN_PARTS(esp->parts_no)) {
         u32 flag = esp->flag;
         if (flag & 2) {
             esp->mat[0][0] = -w;
             esp->mat[3][0] = -px;
-        }
+        }        do {
         if (!(flag & 4)) {
             esp->mat[1][1] = -h;
             esp->mat[3][1] = -py;
         }
-        PSMTXRotRad(m, 'z', esp->ang.z);
+        } while (0);        PSMTXRotRad(m, 'z', esp->ang.z);
         PSMTXConcat(m, esp->mat, esp->mat);
         esp->mat[3][0] += esp->pos.x;
         esp->mat[3][1] += esp->pos.y;
@@ -111,6 +118,3 @@ void EspCommonTrans(cEsp* esp)
         SetScissorState();
     }
 }
-
-
-

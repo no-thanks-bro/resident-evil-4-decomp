@@ -258,3 +258,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   variables spilled last lie on the stack in the order of their first `&` (Esp08_Trans).
 - [order] `-O2`: a constant stays inside one loop, ours moves it out -> the loop must be a few instructions longer when loop.c looks: a copy
   such as `ta = t0;` in both arms of an `if` counts and costs nothing in the end; count with `cc1plus -dL` ("real insns") (Esp08_Trans).
+- [regs] the same float in `$f0` in one block and in `$f1` in the next, ours in one register in both -> a variable of its own in each block, not one for the function (EspSeqSet).
+- [code] ours loads the object's pointer again behind a store to another object, the game keeps it -> both stores in one statement: `esp->x = (s16)(tbl->y = LIMIT(...));` (EspSeqSet).
+- [flow] a `return 0;` that keeps a block of its own (`bnez; b end; v0 = 0`) while another condition goes straight to the end -> only that other one sets a result variable
+  (`else { ret = 0; }`), the block is a plain `return` (EspEstSetSelect).
