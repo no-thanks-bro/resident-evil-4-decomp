@@ -130,7 +130,7 @@ relatives; the next agent goes on where the last one stopped.
 | G17 | lane 13, 3rd session (`getKeyAt` of `r206` parked, 86.4%, for the tail) | rooms of the castle, first half, what is left: `r201` and `r202` (same size, probably copies), `r214` `r212` `r20e` `r20d` `r208` `r209`, in this order |
 | G22 | done | rooms of the castle, second half, all but the three of G28 |
 | G28 | lane 12 | the big rooms of the castle, second half: `r221`, `r226`, `r22c`, in this order |
-| G18 | lane 10, 3rd session (`keyTask` of `r306` parked, about 70%, for the tail) | rooms of the island, first half, what is left: `r30f` with `r334` (95% alike, 24 KB each), `r311` `r310` `r317` `r30b` `r318` `r300`, in this order |
+| G18 | open, 4th session (lane 10 has ended) | rooms of the island, first half, what is left: `r318` (18 KB), `r300` (21 KB), then `keyTask` of `r306` (parked, about 70%). An empty draft means a wrong `.rodata` start in `config/module_sections.csv` |
 | G23 | done | rooms of the island, second half |
 | G19 | done | rooms `r400` to `r40f` |
 | G25 | done | files no part had named: the `emNN_set` files, `st2` to `st5`, `r410` `r411`, four players, seven small units of the main file |
