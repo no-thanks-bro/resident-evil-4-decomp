@@ -104,6 +104,9 @@ class Bench:
         pre = self.cpp(text)
         a, _, b = pre.partition(CUT % 0)
         self.front, self.back = (a, b) if whole else (without_bodies(a), "")
+        if not whole:                       # the end of an `extern "C" {` that the function stands in
+            m = T.mask(self.front)
+            self.back = "}" * (m.count("{") - m.count("}"))
         self.macros = "\n".join(x for x in self.cpp(prefix_of(text), ["-dM"]).split("\n") if x.startswith("#define") and " __" not in x[:10])
         self.names = set(re.findall(r"(?m)^#define (\w+)", self.macros))
 
@@ -130,6 +133,8 @@ class Bench:
 
     def assembly(self, body):
         """The compiler's text for one version, or None when it does not compile."""
+        if not self.whole:                  # its declaration has lost the word too (without_bodies)
+            body = re.sub(r"\A(\s*)static\b", r"\1", body)
         whole = '# 1 "%s"\n' % self.src + cc.shift_jis(self.front + "\n" + body + "\n" + self.back)
         p, q = (os.path.join(self.tmp, "%d_%s%s" % (os.getpid(), self.stem, x)) for x in (".ii", ".s"))
         with open(p, "w", encoding="latin-1", newline="\n") as f:

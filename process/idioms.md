@@ -387,3 +387,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   It counts in the loop pass (6 to 12 for each `if`) and vanishes with the loads of its conditions. Not the same: a plain dead variable (`int x = a;`, `ok = false;`) goes too early, a dead loop leaves a `bnez`. An `int` gave
   `$v1` for `$v0`, `u8` `s8` `s16` match. Sign for it: a call fills a structure that the function never reads (MercSysMoveStart, FAKE: what was counted is not known).
   the manager, `int M::getX(int no) { return getE(no)->getX(); }` with `s8 E::getX()`: the shifts of the narrow type vanish later. Try all pairs of `s8` `s16` `int` in one `--variants` run (tvModeWide: 625 forms, 114 matched).
+- [regs] saved registers dealt out differently in a long function, and a small variable (`u8 next`) is set in two branches -> one variable for the whole function, declared as the FIRST one, in front of `int ret = 0;`:
+  behind the others it gives 92% (cItemMgr::combine). `permute.py` found it in 2 seconds: let it run before anything FAKE.
+- [code] a member is loaded a second time though nothing was stored -> the first load goes through the address of its neighbour or of an object around both, `inline int stop(u8* p) { return p[1] & 0x80; }` with `&flag` (cDmgInfo::move).
+- [flow] `goto` into an `else` block or to a common end: write the block twice, the compiler joins the two (areaHitCheck, OpeSetOpenTerm, OtSort).

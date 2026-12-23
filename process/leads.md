@@ -464,6 +464,16 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   `volatile`), `cLightMgr::setModel2`, `EventMgr::construct` (also matches as `event->no = i = -1;`), `cDataUnit::setClear`, `cCard::initialize`, `Event::ExeFunc`, `SceMesSet`,
   `SceElevator`, `light_square`, `Battery_Shot`, `SceAtCheckSystemItemSet`, `C_MTXPerspective`, `build_model_trans_packet`. `cCard::MainLoop` matches with an inline
   `trans(int on) { if (active == on) screenTrans(); }`, `WidthCk` with `isJapanese()` on top of `isLanguage(int no)`; that second one is wrong in `global.h` (other modules break).
+- FAKE places of the boot ELF, third round (by hand and with `permute.py`, 3 to 6 minutes each; do not repeat): solved `cItemMgr::combine` (`u8 next;` declared first in the function, not in each block).
+  `SubScreenExit` (16 forms: `switch`, inline tests, casts; 4,300 by the tool), `PutInCase` (9; 5,300), `cEmMine::setBomb` (15; 3,900; an inline `setState(em, no)` fits here but not in `setFall`),
+  `FILTER::filer_setting`, `FILTER09::draw_scrn`: the number is not folded when an inline function takes it by `const f32&`, but such a helper does not fit the other four places that set ZBUF.
+  `cModel::setAddColor` (28 forms of the test: only the last two colors in an inline function of their own fit), `EspEstSetSelect` (87), `EventMgr::construct` (search in an inline function, `break`, `return` twice),
+  `MakeWeightPalette` (2,300), `build_model_trans_packet` (17; 5,600), `C_MTXPerspective` (22: a first use of `&ps2gl` in front of the call has vanished), `SceMesSet` (8), `Snd_rnd` (33: the byte union of `Rnd`, casts of the value),
+  `cDataUnit::setClear` (24; 3,800), `copy_frame` (4,400), `cEsp1a::SetFreeWork` (3,100), `Event::ExeFunc` (2,400), `ashleyHideMove` (11), `GXInitLightDistAttn` (the formulas as in the manual, 32).
+  `cornerMove`: any assignment to a local in that branch fits (`dist = 0.0f;` too), so what stood there cannot be told.
+  `cDmgInfo::move`: solved in part: the two loads of `time` stay when the first goes through another address, an inline function that gets `&flag`, or an object of its own at 0x18 that holds `flag` and `time`
+  (`int stop() { return time & 0x80; }`). As a class of its own it would touch 1,000 uses, so `volatile` stands until something else speaks for it.
+  A `do { X(); } while (0);` around one single call fits in `setClear`, `cCard::initialize` and `ExeFunc`: perhaps one macro of the game.
 - **Names of members**: `tools/members.py CLASS.field_0x10` shows every use of a member of that one class, `--rename` gives it a name everywhere (`process/notes/N1_names.md`). The members that have a name now:
   `process/member_names.txt`. When a landing stops with a conflict because of them, or the compiler says "no member named `field_0x..`": `git show main:process/after_rename.sh > scratch/ar.sh; bash scratch/ar.sh .lanes/N`
   gives your files the new names and puts your work on main (about a minute); then land again. Files in `scratch/` keep the old names: change them by hand.
