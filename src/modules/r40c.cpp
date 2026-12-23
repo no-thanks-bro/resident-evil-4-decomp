@@ -1,18 +1,98 @@
-#include "include_asm.h"
+#include "new.h"
+#include "fade_white.h"
+#include "flag_rsf.h"
+#include "global.h"
+#include "light.h"
+#include "main_mem.h"
+#include "model.h"
+#include "ps2snd.h"
+#include "sce_com.h"
+#include "sce_obj.h"
+#include "sce_sys.h"
+#include "scr_smd.h"
 
-INCLUDE_ASM(R40cInit__Fv);
+struct R40C_WORK {
+};
 
-INCLUDE_ASM(R40cMain__Fv);
+static R40C_WORK* pWork;
 
-INCLUDE_ASM(func_00010100);
+static void setBoxOpen(int no);
+static void openBox(int no);
 
-INCLUDE_ASM(func_00010428);
+void R40cInit()
+{
+    pWork = (R40C_WORK*)mem_calloc(sizeof(R40C_WORK), NULL, 0, true, 13, 16);
+    SceSetItemEvent(1, 0x80, 1, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
+}
 
-INCLUDE_ASM(func_00010470);
+void R40cMain()
+{
+}
 
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+/* A box with a lock: before it opens, the lock (obj_no2) turns by itself, with its own sound. */
+static void openLockBox(OpenBoxType type, bool opened, short se_no, int obj_no, int obj_no2, int item_at, short lock_se)
+{
+    cModel* obj = NULL;
+    cModel* obj2 = NULL;
 
-INCLUDE_ASM(create__t8cManager1Z6cLight);
+    if (obj_no != -1) {
+        obj = SmdGetObjPtr(obj_no);
+    }
+    if (obj_no2 != -1) {
+        obj2 = SmdGetObjPtr(obj_no2);
+    }
+    if (obj) {
+        obj->be_flag |= 0x20;
+    }
+    if (obj2) {
+        obj2->be_flag |= 0x20;
+    }
+    switch (type) {
+    case 19:
+    case 20:
+        if (obj && obj2) {
+            Vec d;
+            Vec ang = { 0.0f, 0.0f, 0.0f };
+            PSVECSubtract(&obj2->pos, &obj->pos, &d);
+            obj2->setParent(obj, d, ang);
+        }
+        break;
+    }
+    if (!opened) {
+        if (lock_se != -1) {
+            SndCall(6, lock_se, NULL, 0, 0, NULL);
+        }
+        switch (type) {
+        case 19:
+        case 20:
+            if (obj && obj2) {
+                cSceObj lock;
+                Vec ang = { 0.0f, 0.0f, -PI };
+                lock.initMove1_ang(obj2, 40, ang, 20.0f, 20.0f, SCE_OBJ_PARTS_ANG);
+                while (lock.move() == 1) {
+                    SceSleep(1);
+                }
+                SceSleep(15);
+            }
+            break;
+        }
+        OpenBoxMain(type, opened, se_no, obj_no, obj_no2, item_at);
+    } else {
+        OpenBoxMain(type, opened, se_no, obj_no, obj_no2, item_at);
+    }
+}
 
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
+static void setBoxOpen(int no)
+{
+    if (no == 0x80) {
+        openLockBox((OpenBoxType)19, true, 10, 0x15, 0x14, -1, 9);
+    }
+    SceExit();
+}
+
+static void openBox(int no)
+{
+    if (no == 0x80) {
+        openLockBox((OpenBoxType)19, false, 10, 0x15, 0x14, -1, 9);
+    }
+}

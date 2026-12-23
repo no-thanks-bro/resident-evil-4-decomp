@@ -369,7 +369,7 @@ int SceCountEmAlive(int id, int id_end)
     return count;
 }
 
-int SceCountEmAliveGanado()
+u32 SceCountEmAliveGanado()
 {
     int count = 0;
 

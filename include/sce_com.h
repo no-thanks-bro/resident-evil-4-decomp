@@ -51,7 +51,7 @@ void SceMesWait();
 void SceSndCallThunder();
 int SceCheckEmAlive(cEm*);
 int SceCountEmAlive(int, int);
-int SceCountEmAliveGanado();
+u32 SceCountEmAliveGanado();
 void SceDestroyEm(int, int);
 void SceInitItemEvent();
 void SceSetItemEvent(int, int, u32, int, void*, void*, void*, bool);

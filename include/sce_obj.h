@@ -108,6 +108,17 @@ public:
             }
         }
     }
+    void removeChild(cModel* m)
+    {
+        if (m) {
+            for (u32 i = 0; i < SCE_OBJ_CHILD_MAX; i++) {
+                if (child[i] == m) {
+                    child[i] = NULL;
+                    break;
+                }
+            }
+        }
+    }
     int move();
     int move1();
     int move2();
