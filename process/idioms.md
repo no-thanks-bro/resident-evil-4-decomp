@@ -185,3 +185,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   function returns a value that nobody reads (cSofdec::Initialize, titleMain)
 - [flow] `bnez x, L; b end; li v0, 0; L:` where the game has `beqz x, L` and `return 0` at the very end -> the other way round, early return: `if (x == NULL) { return 0; } ...; return 1;`; more than one test: each with its own early return (DatTbl::init, end, EventMgr::GetRead).
 - [regs] The address of a list element is `sll a1, i, 6; addu a1, a1, base` with the base in `$v0` -> `u32 list = ...; T* p = (T*)(i * sizeof(T) + list);` (EventMgr::SetEvd).
+- [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.
+- [flow] `bc1f +2; addiu s,1; daddu s,0` where ours has `s = 1` before and `bc1tl` -> both ways written: `if (ABSF(ang) < X) side = 0; else side = 1;` (Em3c_R1_06).
+- [code] `lbu v0; beqz v0; addiu v0,-1; sltiu v0,2` where ours loads the byte twice or has `slti 3` -> a local `u8 no = em->motion.se_no;`, `if (no == 0) return; if (no == 1 || no == 2)` (Em3cFootSe).
+- [data] a module file is 16 bytes short although `try.py --data` finds everything equal -> `#include "new.h"` is missing: its "bad_alloc" is the first text in .rodata (em3c).
