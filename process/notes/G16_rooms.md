@@ -350,3 +350,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `tbl[work->num - 1]` with the subtraction before the `lui` of another global: `int last = work->num - 1;` first (r30b).
 - Eight zeros can stand before or behind the "HALT" part: `noname.h` before or after `flag_rsf.h`. Only `verify.sh` sees it.
 - The virtual functions in a draft can be one slot off: the compare says the offset, count in the class.
+
+## Found with r318 (the laser beams)
+
+- Pointers from two calls that go through single words of the stack (`sw v0, 0(sp)`; `lw v0, 0(sp)`) = a local array `cParts* end[2]`, not two variables.
+- `li 5` kept from the top to a table that is filled word by word (no copy, no `memset` for its zeros): `int num1 = 5;` variables in `{ num0, num1, .. }`.
+- `lui <function>` moved out of a loop by ours, not by the game: the lines are a macro, not an inline function (`HIT_LASER`); that alone gave 78% -> 95%.
+- A variable set in a `switch` has too high an `s` register: two cases with the same body stand written out twice (`case 2:` and `default:`); the
+  compiler joins them only after the registers are given, so each one counts as a use.
