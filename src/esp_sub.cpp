@@ -3,6 +3,7 @@
 #include "coord.h"
 #include "eff_sys.h"
 #include "esp_array.h"
+#include "esp_efm.h"
 #include "espgen.h"
 #include "global.h"
 #include "include_asm.h"
@@ -17,6 +18,7 @@
 #include "ps2mtx.h"
 #include "ps2otw.h"
 #include "rnd.h"
+#include "scr_smd.h"
 #include "TexRender.h"
 #include "TexSys.h"
 #include "vu0esp.h"
@@ -627,7 +629,339 @@ void cEsp::Destruct()
 
 INCLUDE_ASM(EspEstSetSelect__FUiUcUiPP4cEspi);
 
-INCLUDE_ASM(EspSeqSet__FP10cEspSeqTblP11cEffectCorePUiP6cModelPA3_A3_fUifPP4cEspP14ESPSEQ_CONTROLP6tagVec);
+/* An angle in an effect file is in degrees. */
+#define ANG_RATE (3.14f / 180.0f)
+
+#define LIMIT(v, lo, hi) ((v) < (lo) ? (lo) : (v) > (hi) ? (hi) : (v))
+
+#define LIMIT_COLOR(c)                                                                                           \
+    if (c > 255.0f) {                                                                                            \
+        c = 255.0f;                                                                                              \
+    }                                                                                                            \
+    if (c < 0.0f) {                                                                                              \
+        c = 0.0f;                                                                                                \
+    }
+
+/* Makes the effect of one line of an effect file. Returns 0 when there is none; *out is then one that nobody uses. */
+int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, float ((*mtx)[4])[4], u32 no, float ang, cEsp** out, ESPSEQ_CONTROL* ctrl, tagVec* ofs)
+{
+    cEsp* esp;
+    int ret;
+
+    if (tbl->id == 0xFF || tbl->id == 0xFE || tbl->id == 0xFD || tbl->id == 0xFC) {
+        EfmSeqSet(tbl, core, seed, model, mtx, 0, 0.0f, ofs);
+        *out = EspGetDmyPtr();
+        return 1;
+    }
+    if (tbl->id == 0x3F) {
+        *out = EspGetDmyPtr();
+        return 0;
+    }
+    if (tbl->id != 3 && tbl->id != 9 && tbl->id != 0xC && !EspChkTexId(tbl->tex_id)) {
+        *out = EspGetDmyPtr();
+        return 0;
+    }
+    if (tbl->id == 0x11) {
+        *out = EspGetDmyPtr();
+        return 1;
+    }
+    if (PullEsp(&esp, tbl->id)) {
+        esp->core = *core;
+        esp->id = tbl->id;
+        esp->tex_id = tbl->tex_id;
+        esp->field_0x0f = tbl->field_0x03;
+        esp->parts_no = tbl->parts_no;
+        if (!(core->field_0x00 & 0x1000) && tbl->model_no) {
+            model = SmdGetObjPtr(tbl->model_no - 1);
+            if (model == NULL) {
+                PushEsp(esp);
+                *out = EspGetDmyPtr();
+                return 0;
+            }
+        }
+        esp->flag = tbl->flag;
+        if (esp->flag & 0x8) {
+            if (fRandSeed1_1(seed) > 0.0f) {
+                esp->flag |= 0x2;
+            } else {
+                esp->flag &= ~0x2;
+            }
+        }
+        if (esp->flag & 0x10) {
+            if (fRandSeed1_1(seed) > 0.0f) {
+                esp->flag |= 0x4;
+            } else {
+                esp->flag &= ~0x4;
+            }
+        }
+        esp->pos.x = tbl->pos.x;
+        esp->pos.y = tbl->pos.y;
+        esp->pos.z = tbl->pos.z;
+        esp->pos.x += tbl->pos_rand.x * fRandSeed1_1(seed);
+        esp->pos.y += tbl->pos_rand.y * fRandSeed1_1(seed);
+        esp->pos.z += tbl->pos_rand.z * fRandSeed1_1(seed);
+        esp->speed.x = tbl->speed.x;
+        esp->speed.y = tbl->speed.y;
+        esp->speed.z = tbl->speed.z;
+        esp->speed.x += tbl->speed_rand.x * fRandSeed1_1(seed);
+        esp->speed.y += tbl->speed_rand.y * fRandSeed1_1(seed);
+        esp->speed.z += tbl->speed_rand.z * fRandSeed1_1(seed);
+        if (no) {
+            Mtx rot;
+
+            PSMTXRotRad(rot, 'y', ang);
+            PSMTXMultVecSR(rot, &esp->speed, &esp->speed);
+        }
+        esp->speed_rate = tbl->speed_rate;
+        esp->accel.x = tbl->accel.x;
+        esp->accel.y = tbl->accel.y;
+        esp->accel.z = tbl->accel.z;
+        esp->accel.x += tbl->accel_rand.x * fRandSeed1_1(seed);
+        esp->accel.y += tbl->accel_rand.y * fRandSeed1_1(seed);
+        esp->accel.z += tbl->accel_rand.z * fRandSeed1_1(seed);
+        esp->ang.x = tbl->ang.x;
+        esp->ang.y = tbl->ang.y;
+        esp->ang.z = tbl->ang.z;
+        esp->ang.x += tbl->ang_rand.x * fRandSeed1_1(seed);
+        esp->ang.y += tbl->ang_rand.y * fRandSeed1_1(seed);
+        esp->ang.z += tbl->ang_rand.z * fRandSeed1_1(seed);
+        PSVECScale(&esp->ang, &esp->ang, ANG_RATE);
+        esp->ang_speed.x = tbl->ang_speed.x;
+        esp->ang_speed.y = tbl->ang_speed.y;
+        esp->ang_speed.z = tbl->ang_speed.z;
+        esp->ang_speed.x += tbl->ang_speed_rand.x * fRandSeed1_1(seed);
+        esp->ang_speed.y += tbl->ang_speed_rand.y * fRandSeed1_1(seed);
+        esp->ang_speed.z += tbl->ang_speed_rand.z * fRandSeed1_1(seed);
+        PSVECScale(&esp->ang_speed, &esp->ang_speed, ANG_RATE);
+        esp->width = tbl->width;
+        esp->height = tbl->height;
+        esp->scale = 1.0f;
+        float rand = tbl->size_rand * fRandSeed1_1(seed);
+        esp->width += rand;
+        esp->height += rand;
+        esp->scale_speed = tbl->scale_speed;
+        esp->scale_rate = tbl->scale_rate;
+        esp->start_color.r = tbl->color.r;
+        esp->start_color.g = tbl->color.g;
+        esp->start_color.b = tbl->color.b;
+        esp->start_color.a = tbl->color.a;
+        esp->r = tbl->color.r;
+        esp->g = tbl->color.g;
+        esp->b = tbl->color.b;
+        esp->a = tbl->color.a;
+        esp->r_rate = tbl->r_rate;
+        esp->g_rate = tbl->g_rate;
+        esp->b_rate = tbl->b_rate;
+        esp->a_rate = tbl->a_rate;
+        if (tbl->blend >= 6) {
+            PushEsp(esp);
+            *out = EspGetDmyPtr();
+            return 0;
+        }
+        esp->blend = tbl->blend;
+        if (tbl->blend == 4) {
+            esp->flag2 |= 0x1;
+        }
+        esp->fade_in_time = tbl->fade_in_time;
+        esp->keep_time = tbl->keep_time;
+        esp->move_start = tbl->move_start;
+        esp->scale_start = tbl->scale_start;
+        esp->life = tbl->life;
+        esp->time = tbl->time;
+        esp->anm_no = tbl->anm_no;
+        esp->anm_speed = tbl->anm_speed + 0x20;
+        esp->anm_count = tbl->anm_count;
+        esp->parent_time = tbl->parent_time;
+        esp->type = tbl->type;
+        esp->field_0x121 = tbl->field_0xc4;
+        esp->mask_tex_id = tbl->mask_tex_id;
+        esp->fade_start = tbl->fade_start * 10;
+        esp->fade_end = tbl->fade_end * 10;
+        if (esp->type != 0) {
+            esp->flag2 |= 0x4;
+        }
+        switch (esp->parts_no) {
+        case 0xFF:
+            esp->parent = pEffParentWorld;
+            esp->ApplyMatrix(mtx);
+            break;
+        case 0xFD:
+        case 0xFC:
+        case 0xFB:
+        case 0xFA:
+        case 0xF9:
+        case 0xF8:
+            esp->parent = pEffParentWorld;
+            esp->pos.x += (*mtx)[3][0];
+            esp->pos.y += (*mtx)[3][1];
+            esp->pos.z += (*mtx)[3][2];
+            break;
+        case 0xFE:
+            esp->parent = pEffParentWorld;
+            break;
+        default:
+            if (model && esp->parts_no < model->parts_num) {
+                if (esp->flag & 0x20) {
+                    Vec d;
+                    Vec pos;
+                    Mtx mat;
+
+                    pos.x = tbl->pos.x;
+                    pos.y = tbl->pos.y;
+                    pos.z = tbl->pos.z;
+                    pos.w = 1.0f;
+                    cParts* parts = model->getPartsPtr(esp->parts_no);
+                    low_RotMatrix(mat, model->ang);
+                    PSMTXMultVecSR(mat, &pos, &d);
+                    mat[3][0] = parts->field_0x10[3][0] + d.x;
+                    mat[3][1] = parts->field_0x10[3][1] + d.y;
+                    mat[3][2] = parts->field_0x10[3][2] + d.z;
+                    esp->parent = pEffParentWorld;
+                    esp->pos.x = 0.0f;
+                    esp->pos.y = 0.0f;
+                    esp->pos.z = 0.0f;
+                    esp->ApplyMatrix(&mat);
+                    esp->pos.x += tbl->pos_rand.x * fRandSeed1_1(seed);
+                    esp->pos.y += tbl->pos_rand.y * fRandSeed1_1(seed);
+                    esp->pos.z += tbl->pos_rand.z * fRandSeed1_1(seed);
+                } else {
+                    esp->model = model;
+                    esp->model_no = model->field_0x114;
+                    esp->parent = model->getPartsPtr(esp->parts_no);
+                    if (ofs) {
+                        PSVECAdd(&esp->pos, (Vec*)ofs, &esp->pos);
+                    }
+                }
+            } else {
+                PushEsp(esp);
+                *out = EspGetDmyPtr();
+                return 0;
+            }
+            break;
+        }
+        ret = esp->SetFreeWork(tbl, seed);
+        if (ctrl) {
+            if (ctrl->set & 1) {
+                esp->speed = ctrl->speed;
+                esp->speed.x += tbl->speed_rand.x * fRandSeed1_1(seed);
+                esp->speed.y += tbl->speed_rand.y * fRandSeed1_1(seed);
+                esp->speed.z += tbl->speed_rand.z * fRandSeed1_1(seed);
+            }
+            if (ctrl->set & 2) {
+                esp->width = ctrl->width;
+                esp->height = ctrl->height;
+            }
+            if (ctrl->set & 4) {
+                esp->start_color.r = ctrl->color.r;
+                esp->start_color.g = ctrl->color.g;
+                esp->start_color.b = ctrl->color.b;
+                esp->start_color.a = ctrl->color.a;
+                esp->r = ctrl->color.r;
+                esp->g = ctrl->color.g;
+                esp->b = ctrl->color.b;
+                esp->a = ctrl->color.a;
+            }
+            if (ctrl->mul & 1) {
+                esp->speed.x *= ctrl->speed.x;
+                esp->speed.y *= ctrl->speed.y;
+                esp->speed.z *= ctrl->speed.z;
+            }
+            if (ctrl->mul & 2) {
+                esp->width *= ctrl->width;
+                esp->height *= ctrl->height;
+            }
+            if (ctrl->mul & 4) {
+                float c;
+
+                c = (float)esp->start_color.r * ctrl->color.r * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.r = c;
+                c = (float)esp->start_color.g * ctrl->color.g * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.g = c;
+                c = (float)esp->start_color.b * ctrl->color.b * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.b = c;
+                c = (float)esp->start_color.a * ctrl->color.a * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.a = c;
+                esp->r = esp->start_color.r;
+                esp->g = esp->start_color.g;
+                esp->b = esp->start_color.b;
+                esp->a = esp->start_color.a;
+            }
+            if (ctrl->add & 1) {
+                esp->speed.x += ctrl->speed.x;
+                esp->speed.y += ctrl->speed.y;
+                esp->speed.z += ctrl->speed.z;
+            }
+            if (ctrl->add & 2) {
+                esp->width += ctrl->width;
+                esp->height += ctrl->height;
+            }
+            if (ctrl->add & 4) {
+                float c;
+
+                c = esp->start_color.r;
+                c += ctrl->color.r * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.r = c;
+                c = esp->start_color.g;
+                c += ctrl->color.g * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.g = c;
+                c = esp->start_color.b;
+                c += ctrl->color.b * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.b = c;
+                c = esp->start_color.a;
+                c += ctrl->color.a * (1.0f / 255.0f);
+                LIMIT_COLOR(c);
+                esp->start_color.a = c;
+                esp->r = esp->start_color.r;
+                esp->g = esp->start_color.g;
+                esp->b = esp->start_color.b;
+                esp->a = esp->start_color.a;
+            }
+        }
+        if (esp->speed.x == 0.0f && esp->speed.y == 0.0f && esp->speed.z == 0.0f &&
+            esp->accel.x == 0.0f && esp->accel.y == 0.0f && esp->accel.z == 0.0f) {
+            esp->flag2 |= 0x1000;
+        }
+        if (esp->ang_speed.x == 0.0f && esp->ang_speed.y == 0.0f && esp->ang_speed.z == 0.0f) {
+            esp->flag2 |= 0x2000;
+        }
+        switch (esp->type) {
+        case 7:
+            esp->field_0x144 = (s16)(tbl->prm_vec[2].x = LIMIT(tbl->prm_vec[2].x, -10.0f, 10.0f));
+            esp->field_0x146 = (s16)(tbl->prm_vec[2].y = LIMIT(tbl->prm_vec[2].y, -10.0f, 10.0f));
+            break;
+        case 3:
+        case 4:
+            esp->field_0x144 = (s16)((tbl->prm_vec[2].x = LIMIT(tbl->prm_vec[2].x, -360.0f, 360.0f)) * 10.0f);
+            esp->field_0x146 = (s16)((tbl->prm_vec[2].y = LIMIT(tbl->prm_vec[2].y, -360.0f, 360.0f)) * 10.0f);
+            break;
+        }
+        if ((EspTransTbl[esp->id] == EspCommonTrans || (esp->id == 0xB && !(esp->core.field_0x00 & 0x8000))) &&
+            esp->type == 0 && !IS_SCREEN_PARTS(esp->parts_no) && !(esp->flag & 0x10000) && esp->id != 0x1B) {
+            esp->flag2 |= 0x80;
+        }
+        if (esp->flag & 0x10000) {
+            esp->flag2 |= 0x100;
+        }
+    } else {
+        ret = 0;
+    }
+    if (ret == 0) {
+        *out = EspGetDmyPtr();
+        if (esp->be_flag & 1) {
+            PushEsp(esp);
+        }
+        return 0;
+    }
+    *out = esp;
+    return ret;
+}
 
 /* The point at u, v (0 to 1) of the surface between four corners. */
 void EspGetSurfacePos(Vec* a, Vec* b, Vec* c, Vec* d, float u, float v, Vec* pos)
