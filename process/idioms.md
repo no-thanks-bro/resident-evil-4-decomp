@@ -144,3 +144,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   whole `if (em->modelInit(...) == 0) { ...; return; } break;`, the compiler joins them. With a variable for the argument one `lw` stays too many (Em2c_R0_Init).
 - [flow] Both arms of `if (a) { if (x > 1) A else B } else { if (x > 0) A else B }` jump to one A and one B: `if (a ? x > 1.0f : x > 0.0f) A else B` (Em2cDamageCk).
 - [code] `lui 0x10; and; sltu $zero` for a flag kept over a call, ours `sra; andi 1`: `bool f = false; if (flag & X) { f = true; }`, not `!= 0` or `? :` (Em2cDamageCk).
+- [flow] a short `bool` check with `bne` over the body and `return 0` as the last block; ours begins with `beql` -> early return first: `if (kind != 1) { return false; } if (flag & bit) { return true; } return false;` (cEm31::ckAtkHit)
+- [flow] two branches with the same last tests are merged in ours -> `return a < b;` as the last test in one of them (Em31CatchCk)

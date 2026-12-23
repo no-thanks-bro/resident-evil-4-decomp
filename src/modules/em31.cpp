@@ -32,6 +32,7 @@
 #include "sub.h"
 #include "math.h"
 #include "item.h"
+#include "light.h"
 #include "motion.h"
 #include "obj.h"
 #include "pad.h"
@@ -1022,7 +1023,207 @@ void Em31_R1_04(cEm31* em)
     }
 }
 
-INCLUDE_ASM(Em31_R1_07__FP5cEm31);
+void Em31_R1_07(cEm31* em)
+{
+    EM31_WORK* wk = &em->wk;
+    float ang;
+    float pl_ang;
+    float pl_ang_abs;
+    float turn;
+    float turn_abs;
+    int side;
+    int no;
+
+    side = 1;
+    if (em->pos.x > -44000.0f) {
+        side = 0;
+    }
+    ang = -RAD(90.0f);
+    if (side) {
+        ang = RAD(90.0f);
+    }
+    pl_ang = Muku(&em->pos, &pPL->pos, em->ang.y, PI);
+    pl_ang_abs = ABSF(pl_ang);
+    if (em->r_no[2] == 0) {
+        turn_abs = ABSF(Muku2(em->ang.y, ang, PI));
+        if (turn_abs < RAD(15.0f)) {
+            em->r_no[2] = 2;
+        }
+    }
+    wk->flag &= ~0x40;
+    wk->berserk_time = 0;
+    wk->dash_wait = 450;
+    switch (em->r_no[2]) {
+    case 0: {
+        turn = Muku2(em->ang.y, ang, PI);
+        turn_abs = ABSF(turn);
+        if (turn_abs > RAD(135.0f)) {
+            if (turn < 0.0f) {
+                MotionSetCore(em, &em->motion, EmMotion(em, 19), EmMotion(em, 20), 10, 1, 0);
+            } else {
+                MotionSetCore(em, &em->motion, EmMotion(em, 19), EmMotion(em, 20), 10, 0x41, 0);
+            }
+        } else if (turn_abs > RAD(60.0f)) {
+            if (turn < 0.0f) {
+                MotionSetCore(em, &em->motion, EmMotion(em, 17), EmMotion(em, 18), 10, 1, 0);
+            } else {
+                MotionSetCore(em, &em->motion, EmMotion(em, 17), EmMotion(em, 18), 10, 0x41, 0);
+            }
+        } else {
+            if (turn < 0.0f) {
+                MotionSetCore(em, &em->motion, EmMotion(em, 21), EmMotion(em, 22), 10, 1, 0);
+            } else {
+                MotionSetCore(em, &em->motion, EmMotion(em, 21), EmMotion(em, 22), 10, 0x41, 0);
+            }
+        }
+        em->r_no[2]++;
+    }
+    case 1:
+        if (MotionMove(em, NULL)) {
+            em->r_no[2]++;
+        }
+        break;
+    case 2:
+        if (pl_ang > 0.0f) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 62), EmMotion(em, 63), 10, 0x45, 3);
+            wk->dir = 1;
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 62), EmMotion(em, 63), 10, 5, 3);
+            wk->dir = 0;
+        }
+        em->r_no[2]++;
+    case 3:
+        em->ang.y += Muku2(em->ang.y, ang, PI / 16.0f);
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        MotionMove(em, NULL);
+        if (pl_ang_abs < RAD(5.0f)) {
+            em->r_no[2] = 4;
+            break;
+        }
+        if (!Em31CatchCk(em, 1)) {
+            em->r_no[0] = 1;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (Em31PlAreaCk(em)) {
+            wk->jump_pos = em->pos;
+            if (side) {
+                wk->jump_pos.x = -35500.0f;
+                wk->jump_pos.y = 15861.0f;
+            } else {
+                wk->jump_pos.x = -52600.0f;
+                wk->jump_pos.y = 17361.0f;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 8;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (pPL->pos.x > -31000.0f || pPL->pos.z < 55000.0f) {
+            wk->jump_pos = em->pos;
+            if (side) {
+                wk->jump_pos.x = -35500.0f;
+                wk->jump_pos.y = 15861.0f;
+            } else {
+                wk->jump_pos.x = -52600.0f;
+                wk->jump_pos.y = 17361.0f;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 8;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (wk->dir) {
+            if (pl_ang < 0.0f) {
+                em->r_no[2] = 2;
+                break;
+            }
+        } else {
+            if (pl_ang > 0.0f) {
+                em->r_no[2] = 2;
+                break;
+            }
+        }
+        if (wk->body && wk->body->ckAtkEnable()) {
+            no = Em31PillarCk2(em);
+            if (no) {
+                wk->body->setAtk(0);
+                wk->body->r_no[3] = no;
+                em->r_no[2] = 8;
+            }
+        }
+        break;
+    case 4:
+        MotionSetCore(em, &em->motion, EmMotion(em, 10), NULL, 30, 5, 0);
+        em->r_no[2]++;
+    case 5:
+        em->ang.y += Muku2(em->ang.y, ang, PI / 16.0f);
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        MotionMove(em, NULL);
+        if (!Em31CatchCk(em, 1)) {
+            em->r_no[0] = 1;
+            em->r_no[1] = 1;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (wk->atk_wait == 0 && wk->body && wk->body->ckAtkEnable()) {
+            em->r_no[2]++;
+            break;
+        }
+        if (pl_ang_abs > RAD(10.0f)) {
+            em->r_no[2] = 2;
+        }
+        break;
+    case 6:
+        MotionSetCore(em, &em->motion, EmMotion(em, 28), NULL, 30, 1, 0);
+        if (wk->body) {
+            wk->body->setPillarThrow();
+        }
+        wk->throw_count++;
+        em->r_no[2]++;
+    case 7:
+        em->ang.y += Muku2(em->ang.y, ang, PI / 16.0f);
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        if (MotionMove(em, NULL)) {
+            if (Rnd() % 10 >= 7 || wk->throw_count >= 3) {
+                wk->jump_pos = em->pos;
+                if (side) {
+                    wk->jump_pos.x = -35500.0f;
+                    wk->jump_pos.y = 15861.0f;
+                } else {
+                    wk->jump_pos.x = -52600.0f;
+                    wk->jump_pos.y = 17361.0f;
+                }
+                em->r_no[0] = 1;
+                em->r_no[1] = 8;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            } else {
+                em->r_no[2] = 2;
+            }
+        }
+        break;
+    case 8:
+        MotionSetCore(em, &em->motion, EmMotion(em, 10), NULL, 30, 5, 0);
+        wk->timer = 90;
+        em->r_no[2]++;
+    case 9:
+        em->ang.y += Muku2(em->ang.y, ang, PI / 16.0f);
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        MotionMove(em, NULL);
+        if (wk->timer) {
+            wk->timer--;
+        } else {
+            em->r_no[2] = 4;
+        }
+        break;
+    }
+}
 
 
 void Em31_R1_08(cEm31* em)
@@ -5048,7 +5249,26 @@ bool Em31DashCk(cEm31* em)
     return false;
 }
 
-INCLUDE_ASM(Em31CatchCk__FP5cEm31Ui);
+/* Do the two stand on different grounds? */
+bool Em31CatchCk(cEm31* em, u32 flag)
+{
+    if (flag) {
+        if (pPL->pos.x < -49000.0f && em->pos.x > -39000.0f && em->pos.x < -34000.0f && em->pos.z > 55000.0f) {
+            return true;
+        }
+        if (pPL->pos.x > -39000.0f && em->pos.x < -49000.0f) {
+            return true;
+        }
+    } else {
+        if (pPL->pos.x < -49000.0f && em->pos.x > -39000.0f && em->pos.x < -35000.0f && em->pos.z > 55000.0f) {
+            return true;
+        }
+        if (pPL->pos.x > -39000.0f) {
+            return em->pos.x < -49000.0f;
+        }
+    }
+    return false;
+}
 
 bool Em31AtkCk(cEm31* em)
 {
@@ -5418,10 +5638,3 @@ void Em31VoiceStop(cEm31* em)
         break;
     }
 }
-
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
-
-INCLUDE_ASM(create__t8cManager1Z6cLight);
-
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
