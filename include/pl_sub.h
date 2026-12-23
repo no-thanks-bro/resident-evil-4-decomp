@@ -43,7 +43,7 @@ int PlSetCostume();
 void PlChangeData();
 void PlGachaInit();
 void PlGachaMove();
-int PlGachaGet();
+u32 PlGachaGet();
 void PlSetDamageSe(int);
 int PlGetStatus();
 void PlSetCrouch();

@@ -50,7 +50,7 @@ struct EM10_WORK {
     s32 field_0xf4;                   /* 0xF4 */
     float field_0xf8;                 /* 0xF8 */
     float field_0xfc;                 /* 0xFC */
-    s32 field_0x100;                  /* 0x100 */
+    u32 field_0x100;                  /* 0x100 */
     u32 field_0x104;                  /* 0x104 */
     u32 field_0x108;                  /* 0x108 */
     u32 field_0x10c;                  /* 0x10C */
@@ -363,6 +363,9 @@ public:
 
 /* How far a motion is, 0 to 255: the next one goes on from there. */
 #define MotionRate(mot) ((u8)((mot)->field_0xd4 * 255.0f / (mot)->field_0xdc))
+
+/* Sets r_no[0] and r_no[1] and clears the other two at once. */
+#define Em10SetState(em, no0, no1) (*(u32*)(em)->r_no = (no0) | (no1) << 8)
 
 /* Square of the distance of two points, with and without the height. */
 #define SQ_DIST(a, b)                                                                                                  \

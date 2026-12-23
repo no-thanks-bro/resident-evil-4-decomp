@@ -25,10 +25,10 @@
 #include "obj16.h"
 #include "obj1d.h"
 #include "obj_gondola.h"
+#include "pad.h"
 #include "pl_sub.h"
 #include "player.h"
 #include "ps2snd.h"
-#include "rnd.h"
 #include "ps2mtx.h"
 #include "rnd.h"
 #include "roomdata.h"
@@ -8935,31 +8935,791 @@ void Em10_R1_ck_2D(cEm10* em)
     }
 }
 
-INCLUDE_ASM(Em10_R1_2D__FP5cEm10);
+/* Runs through the player with the running chainsaw and gets it stuck in a wall. */
+void Em10_R1_2D(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    cParts* parts;
+    void* mot;
+    void* seq;
+    Vec pos0;
+    Vec pos1;
+    Mtx inv;
+    Vec rel;
+    Vec hit;
+    Vec normal;
+    Vec ang;
+    float dist;
 
-INCLUDE_ASM(Em10_R1_2E__FP5cEm10);
+    if (Em10BattleCk(em)) {
+        wk->field_0x3ae = 150;
+    }
+    switch (em->r_no[2]) {
+    case 0:
+        mot = EmMotion(em, 280);
+        seq = EmMotion(em, 281);
+        MotionSetCore(em, &em->motion, mot, seq, 0xA, 1, 0);
+        Em10CallVoice(em, wk->field_0x408, 8);
+        wk->field_0x3d1 = 0;
+        wk->field_0x3aa = 450;
+        wk->field_0x3ae = 0;
+        wk->timer = 80;
+        wk->field_0xe8 = 15;
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xd4 > 14.7f && em->motion.field_0xd4 < 15.3f) {
+            if (wk->field_0x3f3 != 2) {
+                wk->field_0x3f3 = 1;
+            }
+            if (wk->field_0x3f4 != 2) {
+                wk->field_0x3f4 = 1;
+            }
+        }
+        em->ang.y += Muku(&em->pos, &wk->field_0x50, em->ang.y, PI / 8.0f);
+        em->ang.y = LIMIT_ANGLE(em->ang.y);
+        if (wk->timer) {
+            wk->timer--;
+        } else {
+            PSMTXInverse(em->field_0x10, inv);
+            PSMTXMultVec(inv, &pPL->pos, &rel);
+            if (rel.x > -300.0f && rel.x < 300.0f && rel.y > -500.0f && rel.y < 500.0f && rel.z > 0.0f && rel.z < 2500.0f) {
+                MotionMove(em, NULL);
+                em->r_no[2] = 4;
+                break;
+            }
+        }
+        if (MotionMove(em, NULL)) {
+            em->r_no[2]++;
+            break;
+        }
+        break;
+    case 2:
+        mot = EmMotion(em, 267);
+        seq = EmMotion(em, 268);
+        MotionSetCore(em, &em->motion, mot, seq, 3, 5, 3);
+        wk->field_0x100 = 1;
+        em->r_no[2]++;
+    case 3:
+        dist = SQ_DIST(&wk->field_0x50, &em->pos);
+        if (dist > 7000.0f * 7000.0f && wk->field_0x100) {
+            if (wk->pl_ang < RAD(30.0f)) {
+                em->ang.y += Muku(&em->pos, &wk->field_0x50, em->ang.y, PI / 64.0f);
+                em->ang.y = LIMIT_ANGLE(em->ang.y);
+            } else {
+                wk->field_0x100 = 0;
+            }
+        } else {
+            wk->field_0x100 = 0;
+        }
+        MotionMove(em, NULL);
+        pos0.x = 0.0f;
+        pos0.y = 500.0f;
+        pos0.z = 0.0f;
+        pos1.x = 0.0f;
+        pos1.y = 500.0f;
+        pos1.z = 2800.0f;
+        PSMTXMultVec(em->field_0x10, &pos0, &pos0);
+        PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+        if (EatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
+            em->r_no[2] = 4;
+            break;
+        }
+        PSMTXInverse(em->field_0x10, inv);
+        PSMTXMultVec(inv, &pPL->pos, &rel);
+        if (rel.x > -300.0f && rel.x < 300.0f && rel.y > -500.0f && rel.y < 500.0f && rel.z > 0.0f && rel.z < 2500.0f) {
+            em->r_no[2] = 4;
+            break;
+        }
+        if (wk->field_0x364 > 5) {
+            em->r_no[2] = 4;
+            break;
+        }
+        break;
+    case 4:
+        mot = EmMotion(em, 286);
+        seq = EmMotion(em, 287);
+        MotionSetCore(em, &em->motion, mot, seq, 3, 1, 0);
+        Em10CallVoice(em, wk->field_0x408, 8);
+        wk->field_0x100 = 0;
+        em->r_no[2]++;
+    case 5:
+        if (em->motion.field_0xcc & 0x20) {
+            SndCall(8, 0x3D, &em->pos, em->id, 0, em);
+        }
+        if (MotionMove(em, NULL)) {
+            if (wk->field_0x3d1 == 0) {
+                GameAddPoint(LVADD_11);
+            }
+            if (wk->field_0x3d1) {
+                wk->field_0x3c0 = 15;
+                if (pG->rank < 4) {
+                    wk->field_0x3c0 = 45;
+                }
+                if (pG->rank < 2) {
+                    wk->field_0x3c0 = 90;
+                }
+            }
+            if (wk->field_0x3ae == 0) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x5D;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+                break;
+            }
+            Em10NextAct(em);
+            break;
+        }
+        if ((em->motion.field_0xcc & 2) && wk->field_0x100 == 0) {
+            pos0.x = 50.0f;
+            pos0.y = 1440.0f;
+            pos0.z = 0.0f;
+            pos1.x = 50.0f;
+            pos1.y = 1440.0f;
+            pos1.z = 1650.0f;
+            PSMTXMultVec(em->field_0x10, &pos0, &pos0);
+            PSMTXMultVec(em->field_0x10, &pos1, &pos1);
+            ang = em->ang;
+            ang.y += RAD(180.0f);
+            ang.y = LIMIT_ANGLE(ang.y);
+            if (EatMgr.hitCheck(pos0, pos1, &hit, &normal, 0, 0x4000)) {
+                pos1 = hit;
+                ang.y = Vu0Atan2f(normal.x, normal.z);
+                if (1) {
+                    EstSet(NULL, 0xFFFFFFFF, &pos1, &ang, 0x10, 0x7C, 0, 0, NULL, NULL);
+                } else {
+                    EstSet(NULL, 0xFFFFFFFF, &pos1, &ang, 0x10, 0x7D, 0, 0, NULL, NULL);
+                }
+                wk->field_0x100 = 1;
+                parts = em->getPartsPtr(0);
+                SndCall(6, 0x72, &parts->world, 0, 0, em);
+            }
+        }
+        if ((em->motion.field_0xcc & 4) && wk->field_0x100) {
+            em->r_no[2] = 6;
+            break;
+        }
+        break;
+    case 6:
+        mot = EmMotion(em, 282);
+        seq = EmMotion(em, 283);
+        MotionSetCore(em, &em->motion, mot, seq, 3, 1, 0);
+        Em10CallVoice(em, wk->field_0x408, 8);
+        if (1) {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x7E, 0, 0, em, NULL);
+        } else {
+            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x7F, 0, 0, em, NULL);
+        }
+        wk->timer = 120;
+        em->r_no[2]++;
+    case 7:
+        if (wk->timer) {
+            wk->timer--;
+            em->atari_info.flag |= 4;
+            wk->field_0x3f1 = 2;
+        }
+        if (em->motion.field_0xcc & 1) {
+            parts = em->getPartsPtr(0);
+            SndCall(6, 0x73, &parts->world, 0, 0, em);
+        }
+        if (em->motion.field_0xcc & 4) {
+            parts = em->getPartsPtr(0);
+            SndCall(6, 0x74, &parts->world, 0, 0, em);
+        }
+        if (MotionMove(em, NULL)) {
+            if (wk->field_0x3d1 == 0) {
+                GameAddPoint(LVADD_11);
+            }
+            if (wk->field_0x3d1) {
+                wk->field_0x3c0 = 15;
+                if (pG->rank < 4) {
+                    wk->field_0x3c0 = 45;
+                }
+                if (pG->rank < 2) {
+                    wk->field_0x3c0 = 90;
+                }
+            }
+            if (em->pl_dist > 2500.0f * 2500.0f) {
+                em->r_no[0] = 1;
+                em->r_no[1] = 0x5D;
+                em->r_no[2] = 0;
+                em->r_no[3] = 0;
+            } else {
+                Em10NextAct(em);
+            }
+            break;
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
 
-INCLUDE_ASM(Em10PlCatch_00__FP7cPlayer);
+/* Cuts the head of the player off with the chainsaw. */
+void Em10_R1_2E(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int end;
 
-INCLUDE_ASM(Em10_R1_ck_2F__FP5cEm10);
+    em->dmg_info.time = 2;
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 288), NULL, 0xA, 1, 0);
+        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x8C, 0, 0, em, NULL);
+        EmCatchPLSet(em, 0.0f, 2, 241.15f, 0.0f, 975.16f, Em10PlCatch_00);
+        wk->timer = 10;
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        em->r_no[2]++;
+    case 1:
+        if (em->motion.field_0xd4 > 123.7f && em->motion.field_0xd4 < 124.3f) {
+            wk->field_0x3f3 = 1;
+            pG->pl_life = 0;
+            DiedemoExec(2, 0);
+        }
+        if (wk->timer) {
+            wk->timer--;
+            end = EmCatchMotionMove(em, 0.3f, 0.2f);
+        } else {
+            end = MotionMove(em, NULL);
+        }
+        break;
+    }
+    em->field_0x460 = em->pos;
+    Em10SetHandModel(em, 0);
+}
 
-INCLUDE_ASM(Em10_R1_2F__FP5cEm10);
+/* The player while his head is cut off. */
+void Em10PlCatch_00(cPlayer* pl)
+{
+    int end;
 
-INCLUDE_ASM(Em10_R1_30__FP5cEm10);
+    STA_ON(STATUS_FLAG_30);
+    pl->dmg_info.set(0, 10);
+    pl->field_0x480 = pl->field_0x490->field_0x480;
+    switch (pl->r_no[2]) {
+    case 0:
+        pl->atari_info.off();
+        MotionSetCore(pl, &pl->motion, EmMotion(pl, 291), NULL, 5, 1, 0);
+        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x10, 0x8B, 0, 0, pl, NULL);
+        pl->atari_info.set(400.0f, 700.0f, 10);
+        pl->field_0x4d8 = SndCall(1, 0xC, &pPL->pos, 0, 0, pPL);
+        pl->field_0x4d0 = 10;
+        pl->r_no[2]++;
+    case 1:
+        if (pl->field_0x4d0) {
+            pl->field_0x4d0--;
+            end = EmCatchMotionMove(pl, 0.3f, 0.2f);
+        } else {
+            end = MotionMove(pl, NULL);
+        }
+        break;
+    }
+    pl->field_0x460 = pl->pos;
+    pl->field_0x480 = pl->field_0x484;
+}
 
-INCLUDE_ASM(Em10PlCatch_01__FP7cPlayer);
+/* Goes on to hold the player as soon as the weapon touches him. */
+void Em10_R1_ck_2F(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
 
-INCLUDE_ASM(Em10_R1_ck_31__FP5cEm10);
+    if (em->hp <= 0) {
+        return;
+    }
+    if ((em->motion.field_0xcc & 1) && wk->wep) {
+        if (Em10RushHitCk(em)) {
+            Em10SetState(em, 1, 0x30);
+            return;
+        }
+    }
+}
 
-INCLUDE_ASM(Em10_R1_31__FP5cEm10);
+/* Rushes with the drill to the place where the player was. */
+void Em10_R1_2F(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int flag;
 
-INCLUDE_ASM(Em10_R1_32__FP5cEm10);
+    if (wk->flag & 0x100) {
+        wk->flag |= 0x40000;
+    }
+    switch (em->r_no[2]) {
+    case 0:
+        if (em->field_0x4ac & 0x01000000) {
+            flag = 0x41;
+        } else {
+            flag = 1;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 233), EmMotion(em, 234), 0xA, flag, 0x1E);
+        wk->timer = 5;
+        wk->field_0x3d1 = 0;
+        wk->field_0x3f0 = 0;
+        SndStop(wk->field_0x324, 0);
+        wk->field_0x324 = SndCall(6, 0x50, &em->pos, 0, 0, em);
+        SndStop(wk->field_0x318, 0);
+        SndStop(wk->field_0x31c, 0);
+        wk->field_0x318 = SndCall(6, 0x3D, &em->pos, 0, 0, em);
+        em->r_no[2]++;
+    case 1:
+        if (wk->timer) {
+            wk->timer--;
+            em->ang.y += Muku(&em->pos, &wk->field_0x70, em->ang.y, PI / 32.0f);
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        if (MotionMove(em, NULL)) {
+            if (wk->field_0x3d1 == 0) {
+                GameAddPoint(LVADD_11);
+            }
+            Em10NextAct(em);
+            break;
+        }
+        if (em->motion.field_0xcc & 1) {
+            Em10DoorHitCk(em, 2);
+            Em10RackHitCk(em, 2);
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+}
 
-INCLUDE_ASM(Em10PlCatch_02__FP7cPlayer);
+/* Has the player on the drill. */
+void Em10_R1_30(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int flag;
+    int end;
+    Vec pos;
 
-INCLUDE_ASM(Em10_R1_ck_33__FP5cEm10);
+    wk->flag |= 0x800;
+    Ctrl12Set(wk->ctrl12, CTRL12_ID_6, 30);
+    Ctrl12Set(wk->ctrl12, CTRL12_ID_8, 120);
+    em->dmg_info.set(0, 2);
+    switch (em->r_no[2]) {
+    case 0:
+        switch (pG->field_0x7eea) {
+        default:
+            EmCatchPLSet(em, 0.0f, 2, -15.17f, 0.0f, 853.48f, Em10PlCatch_01);
+            break;
+        case 2:
+            EmCatchPLSet(em, 0.0f, 2, 8.56f, 0.0f, 520.49f, Em10PlCatch_01);
+            break;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 251), NULL, 5, 1, 0);
+        wk->field_0xe8 = 0;
+        PlSetDamageSe(0);
+        SndStop(wk->field_0x324, 0);
+        wk->field_0x100 = SndCall(6, 0x4F, &em->pos, 0, 0, em);
+        if (isEffJpn() && (u8)(Rnd() % 10u) >= 5) {
+            em->r_no[3] = 1;
+        } else {
+            em->r_no[3] = 3;
+        }
+        PlGachaInit();
+        wk->timer = 19;
+        wk->field_0xe8 = 41;
+        GameAddPoint(LVADD_2);
+        wk->field_0xec = 0;
+        VibSetData(DataAdr(pG->field_0x50, 7), 0xD, 1);
+        em->r_no[2]++;
+    case 1:
+        Ctrl12Set(wk->ctrl12, CTRL12_ID_9, 5);
+        if (wk->wep) {
+            if (wk->field_0xec) {
+                wk->field_0xec--;
+            } else {
+                wk->field_0xec = 2;
+                EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x10, 0x50, 0, 0, wk->wep, NULL);
+            }
+        }
+        if (wk->timer) {
+            wk->timer--;
+        } else {
+            if (wk->field_0xe8) {
+                wk->field_0xe8--;
+            } else {
+                pG->pl_life = 0;
+            }
+        }
+        if (pG->pl_life > 0) {
+            if (wk->field_0xe8) {
+                wk->field_0xe8--;
+            } else {
+                wk->field_0xe8 = 10;
+                if (wk->wep) {
+                    pos.x = 0.0f;
+                    pos.y = 0.0f;
+                    pos.z = 250.0f;
+                    PSMTXMultVec(wk->wep->field_0x10, &pos, &pos);
+                    EstSet(NULL, 0xFFFFFFFF, &pos, &em->ang, 0x10, 0x10, 0, 0, NULL, NULL);
+                }
+            }
+        } else {
+            em->dmg_info.time = 2;
+            em->r_no[2] = 4;
+            SndStop(wk->field_0x100, 0);
+            SndCall(6, 0x54, &em->pos, 0, 0, em);
+            break;
+        }
+        end = EmCatchMotionMove(em, 0.3f, 0.2f);
+        if (end || PlGachaGet() > 30) {
+            em->dmg_info.time = 2;
+            em->r_no[2]++;
+            SndStop(wk->field_0x100, 0);
+            SndCall(6, 0x54, &em->pos, 0, 0, em);
+            break;
+        }
+        break;
+    case 2:
+        if (em->field_0x4ac & 0x01000000) {
+            flag = 0x41;
+        } else {
+            flag = 1;
+        }
+        em->atari_info.flag &= ~0x4;
+        MotionSetCore(em, &em->motion, EmMotion(em, 254), EmMotion(em, 255), 5, flag, 0);
+        em->r_no[2]++;
+    case 3:
+        em->dmg_info.time = 2;
+        wk->flag &= ~0x800;
+        if (MotionMove(em, NULL)) {
+            wk->field_0x3c0 = 15;
+            if (pG->rank < 4) {
+                wk->field_0x3c0 = 45;
+            }
+            if (pG->rank < 2) {
+                wk->field_0x3c0 = 90;
+            }
+            Em10NextAct(em);
+            break;
+        }
+        break;
+    case 4:
+        if (em->field_0x4ac & 0x01000000) {
+            flag = 0x41;
+        } else {
+            flag = 1;
+        }
+        em->atari_info.flag &= ~0x4;
+        wk->timer = 30;
+        MotionSetCore(em, &em->motion, EmMotion(em, 253), NULL, 5, flag, 0);
+        em->r_no[2]++;
+    case 5:
+        em->dmg_info.time = 2;
+        if (wk->timer) {
+            wk->timer--;
+        } else {
+            wk->flag &= ~0x800;
+        }
+        MotionMove(em, NULL);
+        break;
+    }
+    em->field_0x460 = em->pos;
+    if (wk->flag & 0x800) {
+        Em10DieCamera(em, em->r_no[3], 1);
+    }
+    wk->flag |= 0x2000;
+    Em10DmgAreaSet(em, 800.0f);
+    Em10SetHandModel(em, 0);
+}
 
-INCLUDE_ASM(Em10_R1_33__FP5cEm10);
+/* The player on the drill. */
+void Em10PlCatch_01(cPlayer* pl)
+{
+    int flag;
+    int end;
+
+    STA_ON(STATUS_FLAG_30);
+    pl->dmg_info.set(0, 10);
+    pl->field_0x480 = pl->field_0x490->field_0x480;
+    pl->dmg_info.set(0, 2);
+    switch (pl->r_no[2]) {
+    case 0:
+        MotionSetCore(pl, &pl->motion, EmMotion(pl, 257), NULL, 5, 1, 0);
+        pl->atari_info.set(400.0f, 700.0f, 10);
+        pl->field_0x4d8 = SndCall(1, 0xC, &pPL->pos, 0, 0, pPL);
+        if (isEffJpn()) {
+            SndCall(6, 0x5C, &pPL->pos, 0, 0, pPL);
+        }
+        pl->r_no[2]++;
+    case 1:
+        end = EmCatchMotionMove(pl, 0.3f, 0.2f);
+        if (pG->pl_life <= 0) {
+            pl->r_no[2] = 4;
+            break;
+        }
+        if (pPL->field_0x490->r_no[0] != 1 || pPL->field_0x490->r_no[1] != 0x30) {
+            EndPlDamage();
+            SndStop(pl->field_0x4d8, 0);
+            pl->dmg_info.set(0, 30);
+            break;
+        }
+        if (end || pPL->field_0x490->r_no[2] == 2) {
+            pl->r_no[2] = 2;
+            break;
+        }
+        break;
+    case 2:
+        if (pPL->field_0x490->field_0x4ac & 0x01000000) {
+            flag = 0x41;
+        } else {
+            flag = 1;
+        }
+        MotionSetCore(pl, &pl->motion, EmMotion(pl, 258), NULL, 5, flag, 0);
+        SndStop(pl->field_0x4d8, 0);
+        pl->r_no[2]++;
+    case 3:
+        if (MotionMove(pl, NULL)) {
+            EndPlDamage();
+            pl->dmg_info.set(0, 30);
+            break;
+        }
+        break;
+    case 4:
+        MotionSetCore(pl, &pl->motion, (void*)DataAdr(pG->field_0x58, 76), (void*)DataAdr(pG->field_0x58, 77), 5, 1, 0);
+        if (isEffJpn()) {
+            SndStop(pl->field_0x4d8, 0);
+            PlSetDamageSe(0xD);
+            EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x10, 0x57, 0, 0, pPL, NULL);
+        }
+        pl->field_0x4d0 = 15;
+        pl->r_no[2]++;
+    case 5:
+        if (pl->motion.field_0xd4 > 71.7f && pl->motion.field_0xd4 < 72.3f) {
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x10, 0x4D, 0, 0, pl, NULL);
+        }
+        if (pl->field_0x4d0) {
+            pl->field_0x4d0--;
+            if (pl->field_0x4d0 == 0 && !isEffJpn()) {
+                SndStop(pl->field_0x4d8, 0);
+                if (isEffJpn()) {
+                    PlSetDamageSe(0xD);
+                    EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x10, 0xA4, 0, 0, pPL, NULL);
+                } else {
+                    Em10PlHeadBreak();
+                }
+            }
+        }
+        MotionMove(pl, NULL);
+        break;
+    }
+    pl->field_0x460 = pl->pos;
+    pl->field_0x480 = pl->field_0x484;
+}
+
+/* Goes on to hold or to pierce the player, after the difference in height. */
+void Em10_R1_ck_31(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    if (em->hp <= 0) {
+        return;
+    }
+    if ((em->motion.field_0xcc & 1) && wk->wep) {
+        if (Em10RushHitCk(em)) {
+            float height = pPL->pos.y - em->pos.y;
+            height = ABSF(height);
+            if (height > 50.0f) {
+                Em10SetState(em, 1, 0x30);
+            } else {
+                Em10SetState(em, 1, 0x32);
+            }
+            return;
+        }
+    }
+}
+
+/* Thrusts at the player with the drill. */
+void Em10_R1_31(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    int flag;
+
+    if (wk->flag & 0x100) {
+        wk->flag |= 0x40000;
+    }
+    switch (em->r_no[2]) {
+    case 0:
+        if (em->field_0x4ac & 0x01000000) {
+            flag = 0x41;
+        } else {
+            flag = 1;
+        }
+        MotionSetCore(em, &em->motion, EmMotion(em, 235), EmMotion(em, 236), 0xA, flag, 0);
+        wk->timer = 5;
+        wk->field_0x3d1 = 0;
+        wk->field_0x3f0 = 0;
+        SndStop(wk->field_0x324, 0);
+        wk->field_0x324 = SndCall(6, 0x50, &em->pos, 0, 0, em);
+        SndStop(wk->field_0x318, 0);
+        SndStop(wk->field_0x31c, 0);
+        wk->field_0x318 = SndCall(6, 0x3D, &em->pos, 0, 0, em);
+        em->r_no[2]++;
+    case 1:
+        if (wk->timer) {
+            wk->timer--;
+            em->ang.y += Muku(&em->pos, &pPL->pos, em->ang.y, PI / 32.0f);
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        if (MotionMove(em, NULL)) {
+            if (wk->field_0x3d1 == 0) {
+                GameAddPoint(LVADD_11);
+            }
+            Em10NextAct(em);
+            break;
+        }
+    }
+    Em10SetHandModel(em, 0);
+}
+
+/* Pierces the player with the drill. */
+void Em10_R1_32(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    wk->flag |= 0x800;
+    Ctrl12Set(wk->ctrl12, CTRL12_ID_6, 30);
+    Ctrl12Set(wk->ctrl12, CTRL12_ID_8, 120);
+    em->dmg_info.time = 2;
+    switch (em->r_no[2]) {
+    case 0:
+        MotionSetCore(em, &em->motion, EmMotion(em, 256), NULL, 5, 1, 0);
+        switch (pG->field_0x7eea) {
+        default:
+            EmCatchPLSet(em, 0.0f, 2, 24.27f, 0.0f, 805.87f, Em10PlCatch_02);
+            break;
+        case 2:
+            EmCatchPLSet(em, 0.0f, 2, 24.27f, 0.0f, 805.87f, Em10PlCatch_02);
+            break;
+        }
+        wk->field_0xe8 = 0;
+        SndStop(wk->field_0x324, 0);
+        wk->field_0x100 = SndCall(6, 0x4F, &em->pos, 0, 0, em);
+        em->r_no[3] = 1;
+        wk->timer = 18;
+        wk->field_0xec = 0;
+        GameAddPoint(LVADD_2);
+        if (isEffJpn()) {
+            SndCall(6, 0x5C, &pPL->pos, 0, 0, pPL);
+        }
+        VibSetData(DataAdr(pG->field_0x50, 7), 0xD, 1);
+        em->r_no[2]++;
+    case 1:
+        Ctrl12Set(wk->ctrl12, CTRL12_ID_9, 5);
+        if (wk->timer) {
+            wk->timer--;
+            if (wk->wep) {
+                if (wk->field_0xec) {
+                    wk->field_0xec--;
+                } else {
+                    wk->field_0xec = 2;
+                    EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x10, 0x4F, 0, 0, wk->wep, NULL);
+                }
+            }
+        }
+        if (em->motion.field_0xd4 > 17.7f && em->motion.field_0xd4 < 18.3f) {
+            SndStop(wk->field_0x100, 0);
+            SndCall(6, 0x54, &em->pos, 0, 0, em);
+        }
+        if (EmCatchMotionMove(em, 0.3f, 0.2f)) {
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1B;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        break;
+    }
+    em->field_0x460 = em->pos;
+    if (wk->flag & 0x800) {
+        if (wk->timer) {
+            Em10DieCamera(em, em->r_no[3], 1);
+        } else {
+            Em10DieCamera(em, em->r_no[3], 0);
+        }
+    }
+    Em10SetHandModel(em, 0);
+}
+
+/* The player while the drill goes through him. */
+void Em10PlCatch_02(cPlayer* pl)
+{
+    STA_ON(STATUS_FLAG_30);
+    pl->dmg_info.set(0, 10);
+    pl->field_0x480 = pl->field_0x490->field_0x480;
+    switch (pl->r_no[2]) {
+    case 0:
+        MotionSetCore(pl, &pl->motion, EmMotion(pl, 259), NULL, 5, 1, 0);
+        pl->atari_info.set(400.0f, 700.0f, 10);
+        pl->field_0x4d8 = SndCall(1, 0xC, &pPL->pos, 0, 0, pPL);
+        pl->r_no[2]++;
+    case 1:
+        if (pl->motion.field_0xd4 > 17.7f && pl->motion.field_0xd4 < 18.3f) {
+            pG->pl_life = 0;
+            SndStop(pl->field_0x4d8, 0);
+            if (isEffJpn()) {
+                PlSetDamageSe(0xD);
+                EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x10, 0xA4, 0, 0, pPL, NULL);
+            } else {
+                Em10PlHeadBreak();
+            }
+        }
+        if (pl->motion.field_0xd4 > 76.7f && pl->motion.field_0xd4 < 77.3f) {
+            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x10, 0x4D, 0, 0, pl, NULL);
+        }
+        if (pl->motion.field_0xd4 > 39.7f && pl->motion.field_0xd4 < 40.3f) {
+            SndCall(5, 4, &pl->pos, 0, 0, pl);
+        }
+        if (pl->motion.field_0xd4 > 70.7f && pl->motion.field_0xd4 < 71.3f) {
+            SndCall(5, 5, &pl->pos, 0, 0, pl);
+        }
+        if (EmCatchMotionMove(pl, 0.3f, 0.2f)) {
+            pl->r_no[2]++;
+            break;
+        }
+        break;
+    }
+    pl->field_0x460 = pl->pos;
+    pl->field_0x480 = pl->field_0x484;
+    if (pG->pl_life <= 0) {
+        SndStop(pl->field_0x4d8, 0);
+    }
+}
+
+/* Chooses how to hold the player or his partner when the hands reach one of them. */
+void Em10_R1_ck_33(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+
+    if (em->hp <= 0) {
+        return;
+    }
+    if (em->motion.field_0xcc & 2) {
+        if (Em10CatchPLCk(em)) {
+            if (pG->field_0x7eea == 1) {
+                PlSetFace(1);
+                Em10SetState(em, 1, 0x36);
+                return;
+            }
+            float ang = Muku2(em->ang.y, pPL->ang.y, RAD(180.0f));
+            ang = ABSF(ang);
+            if ((ang < RAD(90.0f) && (Em10NearCk(em) || pSUB)) || wk->wep_type == 9) {
+                if (wk->wep_type == 9 && wk->field_0x370) {
+                    Em10SetState(em, 1, 0x38);
+                } else {
+                    Em10SetState(em, 1, 0x37);
+                }
+            } else {
+                Em10SetState(em, 1, 0x34);
+            }
+            return;
+        }
+        if (Em10CatchSubCk(em)) {
+            return;
+        }
+    }
+}
+
+INCLUDE_ASM(Em10_R1_33__FP5cEm10); HAS_SWITCH(Em10_R1_33__FP5cEm10)
 
 INCLUDE_ASM(Em10_R1_34__FP5cEm10);
 
@@ -10295,7 +11055,6 @@ INCLUDE_ASM(SetLightIgnore__11cModelStatei);
 
 INCLUDE_ASM(SYS_CK__F11SYSTEM_FLAG);
 
-
 INCLUDE_ASM(STA_CK__F11STATUS_FLAG);
 
 INCLUDE_ASM(SPF_OFF__F9STOP_FLAG);
@@ -10315,7 +11074,6 @@ INCLUDE_ASM(fastAt__t8cManager1Z4cObjUi);
 INCLUDE_ASM(getActiveWork__t8cManager1Z4cObj);
 
 INCLUDE_ASM(getNext__t8cManager1Z4cObjP4cObj);
-
 
 INCLUDE_ASM(Flg_off__FPUiUi);
 
