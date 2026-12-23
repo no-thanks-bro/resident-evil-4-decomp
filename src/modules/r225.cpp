@@ -352,7 +352,7 @@ static void waitKey()
 static void lookWall()
 {
     SceUpCut(0, -1, 6, UP_CUT_ATTR_NONE);
-    if (ItemMgr.num(0x82)) {
+    if (ItemMgr.num(ITEM_STONE_OF_SACRIFICE)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();

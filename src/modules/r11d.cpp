@@ -322,7 +322,7 @@ static void keyTask()
 
 static void lockTask()
 {
-    if (ItemMgr.num(0x8C) == 0) {
+    if (ItemMgr.num(ITEM_CAMP_KEY) == 0) {
         SceUpCut(1, -1, 3, UP_CUT_ATTR_CAMERA_STAYS);
         CamCtrl.Comeback(0);
     } else {

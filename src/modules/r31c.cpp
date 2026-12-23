@@ -491,7 +491,7 @@ static void lookSlot()
     } else {
         SceUpCut(0, 0x17, -1, UP_CUT_ATTR_CAMERA_STAYS);
     }
-    if (ItemMgr.num(0x85) || ItemMgr.num(0x86) || ItemMgr.num(0x87)) {
+    if (ItemMgr.num(ITEM_HOLY_BEAST_PANTHER) || ItemMgr.num(ITEM_HOLY_BEAST_SERPENT) || ItemMgr.num(ITEM_HOLY_BEAST_EAGLE)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);

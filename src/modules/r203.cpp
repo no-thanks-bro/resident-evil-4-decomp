@@ -129,7 +129,7 @@ void R203Main()
 static void lockLook()
 {
     SceUpCut(0, -1, 3, UP_CUT_ATTR_CAMERA_STAYS);
-    if (ItemMgr.num(0xA7)) {
+    if (ItemMgr.num(ITEM_CASTLE_GATE_KEY)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);

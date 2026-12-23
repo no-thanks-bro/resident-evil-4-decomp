@@ -1018,7 +1018,7 @@ static void itemTask()
 static void atItemUse()
 {
     SceUpCut(1, 14, 40, UP_CUT_ATTR_CAMERA_STAYS);
-    if (ItemMgr.num(0x3B) == 0) {
+    if (ItemMgr.num(ITEM_INSIGNIA_KEY) == 0) {
         CamCtrl.Comeback(0);
     } else {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);

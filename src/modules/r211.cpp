@@ -125,13 +125,13 @@ static void grailLook(int no)
     switch (no) {
     case 0:
         SceUpCut(0, 8, -1, UP_CUT_ATTR_NONE);
-        if (ItemMgr.num(0x6E)) {
+        if (ItemMgr.num(ITEM_KINGS_GRAIL)) {
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
         break;
     case 1:
         SceUpCut(0, 7, -1, UP_CUT_ATTR_NONE);
-        if (ItemMgr.num(0x6F)) {
+        if (ItemMgr.num(ITEM_QUEENS_GRAIL)) {
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
         break;

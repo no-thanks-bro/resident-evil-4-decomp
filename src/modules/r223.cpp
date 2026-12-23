@@ -776,7 +776,7 @@ static void itemTask()
 static void lookRock()
 {
     SceUpCut(8, 0xC, -1, UP_CUT_ATTR_NONE);
-    if (ItemMgr.num(0x8D)) {
+    if (ItemMgr.num(ITEM_DYNAMITE)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();

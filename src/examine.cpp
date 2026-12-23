@@ -335,7 +335,7 @@ void ItemExamine::idSet()
     switch (mode) {
     case 1: {
         id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 15), 0xFF, ID_EXAMINE_INFO, 0xF, 3, 0);
-        if (itemType(id) == ITEM_TYPE_WEAPON && id != 0x52 && id != 0x41) {
+        if (itemType(id) == ITEM_TYPE_WEAPON && id != ITEM_KRAUSERS_BOW && id != ITEM_PRL_412) {
             int num = 0;
             int lamp_no = 0;
             int num_no = 0;

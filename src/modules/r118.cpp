@@ -230,7 +230,7 @@ static void itemTask()
 static void doorTask()
 {
     SceUpCut(0, 9, 7, UP_CUT_ATTR_CAMERA_STAYS);
-    if (ItemMgr.num(0x3C) == 0) {
+    if (ItemMgr.num(ITEM_ROUND_INSIGNIA) == 0) {
         CamCtrl.Comeback(0);
         if (!SCF_CK(SCENARIO_FLAG_2C)) {
             SCF_ON(SCENARIO_FLAG_2C);

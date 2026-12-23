@@ -83,7 +83,7 @@ void R30cInit()
         SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)meetEvent, NULL, 1);
         SubCharInit(1, pPL->pos, pPL->ang.y);
         SubCharCtrl(SCC_MODE_EVENT, 0);
-        if (ItemMgr.num(0x83) || Flg_ck(pG->door_flag, 19)) {
+        if (ItemMgr.num(ITEM_STORAGE_ROOM_CARD_KEY) || Flg_ck(pG->door_flag, 19)) {
             Vec pos = { 3725.0f, 0.0f, -2625.0f };
             setPosAng(pSUB, pos, 0.0f);
             pSUB->atari_info.offSca();
@@ -142,7 +142,7 @@ static void keyTask()
 
 static void lookLock()
 {
-    if (ItemMgr.num(0x83) == 0) {
+    if (ItemMgr.num(ITEM_STORAGE_ROOM_CARD_KEY) == 0) {
         SceUpCut(0, -1, 0, UP_CUT_ATTR_CAMERA_STAYS);
         CamCtrl.Comeback(0);
     } else {

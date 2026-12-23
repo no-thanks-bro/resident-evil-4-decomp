@@ -368,7 +368,7 @@ static void waitKey()
 static void useKey()
 {
     if (CheckDoorJumpWithAshley() == 1) {
-        if (ItemMgr.num(0x88)) {
+        if (ItemMgr.num(ITEM_JET_SKI_KEY)) {
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
     } else {

@@ -931,7 +931,7 @@ static void pieceTask()
 
 static void lookPuzzle()
 {
-    if (!ItemMgr.num(0x1D)) {
+    if (!ItemMgr.num(ITEM_STONE_TABLET)) {
         SceUpCut(1, 5, -1, UP_CUT_ATTR_NONE);
     } else {
         SceEventStart(false);

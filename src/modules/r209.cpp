@@ -866,7 +866,7 @@ static void liftWallEnd()
 static void keyDoorTask()
 {
     SceUpCut(0, -1, 1, UP_CUT_ATTR_CAMERA_STAYS);
-    if (ItemMgr.num(0xA3)) {
+    if (ItemMgr.num(ITEM_GALLERY_KEY)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);

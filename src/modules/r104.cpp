@@ -480,8 +480,8 @@ static void keyTask()
 static void lockTask()
 {
     SceUpCut(0, 12, 2, UP_CUT_ATTR_CAMERA_STAYS);
-    if (ItemMgr.num(0xA6) == 0) {
-        if (ItemMgr.num(0xA4) == 1 && ItemMgr.num(0xA5) == 1) {
+    if (ItemMgr.num(ITEM_HEXAGONAL_EMBLEM) == 0) {
+        if (ItemMgr.num(ITEM_EMBLEM_RIGHT) == 1 && ItemMgr.num(ITEM_EMBLEM_LEFT) == 1) {
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         } else {
             CamCtrl.Comeback(0);

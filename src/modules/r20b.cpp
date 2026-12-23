@@ -543,7 +543,7 @@ static void lockTask()
         SceExit();
     }
     SceUpCut(1, 4, 2, UP_CUT_ATTR_CAMERA_STAYS);
-    if (ItemMgr.num(0x7A) || (ItemMgr.num(0x3A) && ItemMgr.num(0x69))) {
+    if (ItemMgr.num(ITEM_BLUE_MOONSTONE) || (ItemMgr.num(ITEM_MOONSTONE_RIGHT) && ItemMgr.num(ITEM_MOONSTONE_LEFT))) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     } else {
         CamCtrl.Comeback(0);

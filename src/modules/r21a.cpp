@@ -351,7 +351,7 @@ static void lookKeyDoor()
     if (RSF_CK(pG->room_no, RSF_KEY_DOOR_OPEN)) {
         SceExit();
     }
-    if (ItemMgr.num(0x7B) == 0) {
+    if (ItemMgr.num(ITEM_KEY_TO_THE_MINE) == 0) {
         SceUpCut(1, -1, 8, UP_CUT_ATTR_CAMERA_STAYS);
         CamCtrl.Comeback(0);
         SceExit();

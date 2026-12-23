@@ -781,7 +781,7 @@ static void turnStatue()
 {
     if (!RSF_CK(pG->room_no, RSF_ITEM_PUT)) {
         SceUpCut(1, 0x3C, -1, UP_CUT_ATTR_CAMERA_STAYS);
-        if (ItemMgr.num(0xF) == 0) {
+        if (ItemMgr.num(ITEM_SALAZAR_FAMILY_INSIGNIA) == 0) {
             CamCtrl.Comeback(0);
         } else {
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);

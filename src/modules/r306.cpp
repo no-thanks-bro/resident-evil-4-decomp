@@ -172,7 +172,7 @@ static void keyLook()
 {
     SndCall(6, 5, NULL, 0, 0, NULL);
     SceUpCut(3, 5, -1, UP_CUT_ATTR_NONE);
-    if (ItemMgr.num(0x84)) {
+    if (ItemMgr.num(ITEM_FREEZER_CARD_KEY)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();
@@ -195,7 +195,7 @@ static void cardLook()
 {
     SndCall(6, 5, NULL, 0, 0, NULL);
     SceUpCut(0, 6, -1, UP_CUT_ATTR_NONE);
-    if (ItemMgr.num(0x84) || ItemMgr.num(0x92)) {
+    if (ItemMgr.num(ITEM_FREEZER_CARD_KEY) || ItemMgr.num(ITEM_WASTE_DISPOSAL_CARD_KEY)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceExit();

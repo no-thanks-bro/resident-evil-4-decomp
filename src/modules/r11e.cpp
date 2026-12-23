@@ -506,7 +506,7 @@ static void keyTask()
 
 static void lockTask()
 {
-    if (ItemMgr.num(0x8B) == 0) {
+    if (ItemMgr.num(ITEM_OLD_KEY) == 0) {
         SceUpCut(0, -1, 4, UP_CUT_ATTR_NONE);
     } else {
         SndCall(6, 4, NULL, 0, 0, NULL);

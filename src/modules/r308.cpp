@@ -174,7 +174,7 @@ static void lookLock()
         SceExit();
     }
     SceUpCut(8, 8, -1, UP_CUT_ATTR_CAMERA_STAYS);
-    if (ItemMgr.num(0x84) == 0) {
+    if (ItemMgr.num(ITEM_FREEZER_CARD_KEY) == 0) {
         CamCtrl.Comeback(0);
         SceExit();
     } else {
@@ -194,7 +194,7 @@ static void lockTask()
         SceSleep(1);
     }
     SceUpCut(9, 8, 11, UP_CUT_ATTR_CAMERA_STAYS);
-    ItemMgr.dump(0x84);
+    ItemMgr.dump(ITEM_FREEZER_CARD_KEY);
     RSF_ON(pG->room_no, RSF_LOCK_OPEN);
     SceAtSetEnable(4, false);
     SceAtSetEnable(5, false);

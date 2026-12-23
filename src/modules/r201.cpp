@@ -597,7 +597,7 @@ static void lookPieces()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    if (ItemMgr.num(0x1E) || ItemMgr.num(0x1F) || ItemMgr.num(0x39)) {
+    if (ItemMgr.num(ITEM_LION_ORNAMENT) || ItemMgr.num(ITEM_GOAT_ORNAMENT) || ItemMgr.num(ITEM_SERPENT_ORNAMENT)) {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
     }
     SceEventEnd(0);
@@ -634,7 +634,7 @@ static void keyTask()
 static void lookGate()
 {
     SceUpCut(0, -1, 0, UP_CUT_ATTR_CAMERA_STAYS);
-    if (!ItemMgr.num(0xC3)) {
+    if (!ItemMgr.num(ITEM_PRISON_KEY)) {
         CamCtrl.Comeback(0);
     } else {
         SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);

@@ -499,7 +499,7 @@ static void keyholeTask()
     }
     SceMesSet(5, 0, 1, 100, mesBottom());
     if (RSF_CK(pG->room_no, RSF_LID_OPEN)) {
-        if (ItemMgr.num(0x1B)) {
+        if (ItemMgr.num(ITEM_HOURGLASS)) {
             SubScreenOpen(SS_OPEN_ITEM, SS_ATTR_EVENT);
         }
     } else {
