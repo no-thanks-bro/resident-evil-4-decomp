@@ -37,14 +37,6 @@ run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they
 Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
 `ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
 
-### Part T5 (lane 5): mark what is invented
-Decided by the main session: stand-ins for functions the linker removed carry `/* GUESS: ... */` (`process/agent_brief.md`, "Working a function", 8) and are counted.
-(1) Mark every one: `stage` `scr_smd` `eff_sys` `sce_cable` `eye_of_ada` `trans_light` `title` `text_max.h` `vector_at.h`, and the older ones: every function of our
-objects that `tools/deadstrip.py` throws away because the game does not have it, inline functions of classes left out. (2) `tools/check_rules.py --list` shows `GUESS` places
-beside `FAKE`, each with its number; it must also run outside the container (`fcntl` is missing there: import it only where it is needed). If it can be told
-cheaply, refuse a thrown-away function without the mark. (3) The 14 "WRONG after" notes of `deadstrip.py -v`: list them in `process/leads.md` with what is known; no hunt.
-Then go on with part G24.
-
 ### Parts E1 to E9: the stretches of `em10`
 `em10` is one source file, linked into 31 modules, 805 distinct functions, 803 KB, 17% of the game. All stretches are worked through. The table is in `process/notes/E1_em10.md` ("Stretches", and "What every lane must know"); part En = stretch n. Every function at
 both levels. First take the drafts from the `-O0` code (`tools/draft0.py`). Land after every few functions; other lanes
@@ -158,3 +150,4 @@ unit as it is now. New causes have been found since most were parked (`process/i
 | H3 | open | system: `ps2trans` (5) `ps2gx` (4) `ps2_dealtim2` `ps2sofdec` `pad` `rnd` `sub` `tv_mode` (2) `main` `fade` `cdataswap` `cons` |
 | H4 | open | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
 | H5 | lane 7 | items, player, screens: first the `GUESS` mark for data nothing reads (`ss_term` two zero vectors, `ss_map` two zero words, `eye_of_ada` `unused_0` to `unused_2`); then `pl_wep` (3) `item` (`combine`) `pzl` (2) `mercenaries` `examine` (2) `sscrn` (2) `act_btn` `ss_shop` (what is left) `id_sys` (`IdShimmerTrans`) |
+| H6 | open, last | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) |

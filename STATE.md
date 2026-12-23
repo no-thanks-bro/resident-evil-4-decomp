@@ -1,14 +1,14 @@
 # State
 
-**Where we are: 72.62% in matching C/C++ (7,572 of 10,194 functions, 2026-12-23). The third session runs since then: 12 lanes,
+**Where we are: 80.71% in matching C/C++ (8,443 of 10,194 functions, 2026-12-23). The third session runs since then: 12 lanes,
 who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
 
 1. The hanging assembler is cured (`process/notes/T3_hang.md`). All lanes have new containers with the shared cache.
 2. Ask the user the open questions below, together, in one message; do not wait for the answer.
-3. Fill the lanes from `process/queue.md`: all rooms are handed out (G16 to G19, G22 to G24, more than one session each). Then the tail: what is marked
-   "for the tail" there and the parked functions, by a fresh agent each. How a room goes: `process/notes/G16_rooms.md`.
+3. Fill the lanes from `process/queue.md`: rooms (G16 to G18, G22 to G24, G26), G25, then "The tail" (H1 to H5; H6: the `FAKE` places again). How a room
+   goes: `process/notes/G16_rooms.md`. All files of the game were compared with the queue on 2026-12-23: none is unnamed any more.
 4. Lanes: 12 since the afternoon of 2026-12-23: 16 used up the 5-hour limit after about 3.5 hours and all were cut off. On the PC 14 run well (74 landings in an hour; load 35 to 70 in bursts, from `variants.py`). Shared headers (`em.h`, `em10.h`, `atari.h`,
    `player.h`): a change to them lands at once and alone.
 5. If the main session's shell stands in `.lanes/fix` after a landing: tell every new agent the full path of its lane. One agent landed from
@@ -136,3 +136,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   gap: a static function without a line in `config/symbols.csv` was not compared by name.
 - 2026-12-23, third session, third checkpoint: 70.61% (7,374 functions), 16 lanes. Every function is now compared by name (`verify.sh` refuses one without a name); five were
   not, all matched. Data still asm: only `ss_cap`. Decided: stand-ins for functions the linker removed are invented code; they get `/* GUESS: ... */` and are counted (part T5).
+- 2026-12-23, third session, fourth checkpoint: 80.71% (8,443 functions), 12 lanes. All enemies and all screens stand but for single functions. 47 `FAKE` places (33 at the
+  second checkpoint: too many came with the tail), 27 `GUESS` places, both counted by `check_rules.py --list`. 15 functions wait for the second compiler rule.
