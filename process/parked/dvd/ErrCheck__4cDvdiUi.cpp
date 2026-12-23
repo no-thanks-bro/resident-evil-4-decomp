@@ -1,8 +1,10 @@
-/* ErrCheck__4cDvdiUi, 94.09%, same length. All that is left comes from one place: the original has `addiu $fp, $zero, 1`
-   (mode = 1) and right behind it `addiu $s0, $zero, 1`, a second 1 that `black = 1`, isPlay() and the comparison of
-   field_0x10 use. With a plain `mode = 1;` (87.80%) the compiler uses mode itself for all of them; the test below keeps
-   the two apart but is a `movz`. Tried for the plain form: before SYS_OFF, behind or inside the if (shown == 0),
-   do-while (0), a copy of mode, true. Next idea: a variable that is set to 1 in front of the test of shown.
+/* ErrCheck__4cDvdiUi, 98.03%, class flow, 254 instructions as the original.
+   Solved: `mode = 1` as an own constant. Because `mode` is not read below that line, a 1 that was made BEFORE it (here `on`) stays the one the
+   compiler uses for `black = 1`, isPlay() and field_0x10 == 1; with a plain `mode = 1` (87.8%) or `if (mode != 1) mode = 1` (registers) it does not.
+   Open: 1. the original makes mode's 1 first, then the other one (ours the other way round): so the source is not exactly this.
+   2. pG has a higher priority than `loop` in the original ($s5 / $s6): one use of pG more or one `loop = 0` less. The `goto end` below does that, but turns
+   the branch of case 1 round; with both `loop = 0` written out: 95.28%, only $s5 and $s6 are exchanged. A `do { SYS_OFF } while (0)` does it too, but moves other things.
+   Tried: 100 forms of mode, black, the loop (do, while, for, continue), order of the declarations.
    Goes in front of drawError; drawError and drawErrorRom are static then. Needs in front of it:
    static const _GXColor disc_error_color = { 0, 0, 0, 0 }; and the declarations of both. */
 /* Shows what is wrong with the disc or the drive, until it is right again. */
@@ -18,21 +20,21 @@ int cDvd::ErrCheck(int id, u32 mode)
 
         field_0x2dd0 = DVDGetDriveStatus();
         switch (field_0x2dd0) {
-        case 1:
-            if (mode == 0) {
-                loop = 0;
-            } else {
-                error = 0;
-            }
-            break;
-        case 0:
-            if (field_0x2dd8 == 1) {
-                field_0x2dd8 = 0;
-                loop = 0;
-                break;
-            }
-            loop = 0;
-            break;
+case 1:
+if (mode != 0) {
+error = 0;
+break;
+}
+end:
+loop = 0;
+break;
+case 0:
+if (field_0x2dd8 == 1) {
+field_0x2dd8 = 0;
+goto end;
+}
+loop = 0;
+break;
         case -1:
             error = 1;
             break;
@@ -58,9 +60,8 @@ int cDvd::ErrCheck(int id, u32 mode)
         }
         if (error != -1) {
             SYS_OFF(SYSTEM_FLAG_15);
-            if (mode == 0) {
-                mode = 1;
-            }
+int on = 1;
+mode = on;
             if (shown == 0) {
                 if (SYS_CK(SYSTEM_FLAG_0D)) {
                     black = 1;

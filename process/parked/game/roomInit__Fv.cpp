@@ -1,6 +1,8 @@
-/* roomInit__Fv, 98.75% with the sum written into the call (arrayAlloc(cons_num + SmdGetObjNum() + 40)), 97.38% as below.
-   Open: the sum of ConsGetRoomValue(7) and SmdGetObjNum() stands in $a1 at once; pG is loaded before the
-   constant 0x11F of the room comparison; the third test before DoorSeCall(1) jumps to the next lw of pG. */
+/* roomInit__Fv, 99.88%, class flow, 802 instructions as the original. One word is left: the test of SYSTEM_FLAG_0C in front of DoorSeCall(1)
+   jumps two instructions too far. The original's goes to the `lw` of pG behind the call; ours skips the two loads that the slots of the first two
+   tests have already done (reorg.c, redundant_insn), so something in the original keeps reorg from seeing that.
+   Tried without any change: 30 forms of the condition (nested, else, goto, switch, inline functions, ?:, ||, result variables, loops).
+   Needs the INCLUDE_ASM lines of the cManager functions at the end of game.cpp removed: this function makes them. */
 static void roomInit()
 {
     STA_ON(STATUS_FLAG_72);
@@ -35,13 +37,11 @@ static void roomInit()
     cSmd* smd2 = (cSmd*)GetDataExt(pG->room_data, "SMD", 1);
     SmdInit(smd, smx, smd2);
     ModInfoMgr.roomInit();
-    u32 cons_num = ConsGetRoomValue(7);
-    u32 num = cons_num + SmdGetObjNum() + 40;
-    ModInfoMgr.arrayAlloc(num);
+    u32 num = ConsGetRoomValue(7) + SmdGetObjNum();
+    ModInfoMgr.arrayAlloc(num + 40);
     PartsMgr.roomInit();
-    cons_num = ConsGetRoomValue(6);
-    num = cons_num + SmdGetObjNum() + 100;
-    PartsMgr.arrayAlloc(num);
+    num = ConsGetRoomValue(6) + SmdGetObjNum();
+    PartsMgr.arrayAlloc(num + 100);
     EmMgr.roomInit();
     num = ConsGetRoomValue(0);
     if (pG->room_no == 0x11F || pG->room_no == 0x332 || pG->room_no == 0x31C || pG->room_no == 0x31B
@@ -152,7 +152,7 @@ static void roomInit()
     if (file) {
         CamCtrl.RoomDataRead((u8*)file);
     } else {
-        pG->field_0x7e10 = NULL;
+        pG->room_camera = NULL;
     }
     CamCtrl.CoreDataRead((u8*)DataAdr(pG->field_0x50, 12));
     CamCtrl.roomInit();

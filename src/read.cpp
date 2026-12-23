@@ -4,7 +4,6 @@
 #include "em.h"
 #include "game.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main_mem.h"
 #include "main_sub.h"
@@ -29,6 +28,7 @@ enum {
 MODULE_DAT EmReadModule[EM_READ_NUM];
 MODULE_DAT PlReadModule;
 MODULE_DAT WepReadModule;
+static u32 ReadWork[2]; /* 8 bytes that no function uses; type and name are a guess */
 static u8 OldWepId;
 
 EMD_READ_SET EmFileTbl[EM_FILE_NUM] = {
@@ -1138,7 +1138,7 @@ void InitModule(MODULE_DAT* p)
 }
 
 static MODULE_DAT* searchFree();
-bool readEmFile(MODULE_DAT* p, u32 no, u32 addr, u32 size);
+static bool readEmFile(MODULE_DAT* p, u32 no, u32 addr, u32 size);
 static void linkEm(MODULE_DAT* p, u32 no);
 
 u32* readEm(u32 no, void* addr, u32 size)
@@ -1162,7 +1162,141 @@ u32* readEm(u32 no, void* addr, u32 size)
     return p->data;
 }
 
-INCLUDE_ASM(readEmFile__FP10MODULE_DATUiUiUi);
+/* Reads an enemy's data and its module, to addr or to memory of its own. */
+static bool readEmFile(MODULE_DAT* p, u32 no, u32 addr, u32 size)
+{
+    DVD_READINFO info;
+    u32 file_size;
+    u32 module = 0;
+    u32 module_size = 0;
+    EMD_READ_SET* set;
+    int req;
+    int ret;
+    u32 data;
+
+    switch (pG->field_0x7eea) {
+    case 0:
+    case 1:
+    default:
+        set = &EmFileTbl[no];
+        break;
+    case 3:
+    case 5:
+        set = &EmFileTbl_Wesker[no];
+        break;
+    case 2:
+        set = &EmFileTbl_Ada[no];
+        break;
+    case 4:
+        set = &EmFileTbl_Klauser[no];
+        break;
+    }
+    if (set->dat == 0) {
+        return false;
+    }
+    u32 mode = pG->r_no == 2 ? 0x100 : 1;
+    int file = GetFnoLowCheck(set);
+    if (isSndFile(file)) {
+        req = DvdRead(file - 1, 0, 0, 0, 0, mode | 0x8000, SOURCE_FILE, 0x437);
+        while ((ret = Dvd.ReadCheck(req, &info)) != 1) {
+            if (ret < 0) {
+                return false;
+            }
+            if (SceSys.checkCTaskRange() == true) {
+                SceSys.field_0x73 = 1;
+                SceSleep(1);
+                SceSys.field_0x73 = 0;
+            } else {
+                TaskSleep(1);
+            }
+        }
+    }
+    if (Dvd.FileExistCheck(file, &file_size) < 0) {
+        return false;
+    }
+    if (addr == 0) {
+        req = DvdRead(file, 0, 0, 0, 0, mode | 4, SOURCE_FILE, 0x48F);
+    } else {
+        req = DvdRead(file, addr, 0, 0, 0, mode, SOURCE_FILE, 0x496);
+    }
+    while ((ret = Dvd.ReadCheck(req, &info)) != 1) {
+        if (ret < 0) {
+            return false;
+        }
+        if (SceSys.checkCTaskRange() == true) {
+            SceSys.field_0x73 = 1;
+            SceSleep(1);
+            SceSys.field_0x73 = 0;
+        } else {
+            TaskSleep(1);
+        }
+    }
+    u32 len;
+    file_size = info.size[0];
+    if (addr == 0) {
+        data = info.addr[0];
+        p->flag |= MODULE_DATA_ALLOC;
+        if (file_size < size) {
+            u32 old = data;
+            Mem_free((void*)old);
+            data = (u32)mem_alloc(size, NULL, 0, true, 13, 16);
+            if (data != old) {
+                return false;
+            }
+            len = size;
+        } else {
+            len = file_size;
+        }
+    } else {
+        len = file_size;
+        data = addr;
+        p->flag &= ~MODULE_DATA_ALLOC;
+    }
+    if (set->rel) {
+        int rel_file = file + 2;
+        if (addr == 0) {
+            req = DvdRead(rel_file, 0, 0, 0, 0, mode | 8, SOURCE_FILE, 0x51F);
+        } else {
+            module = (int)(data + len + 0x7F) & ~0x7F;
+            req = DvdRead(rel_file, module, 0, 0, 0, mode, SOURCE_FILE, 0x523);
+        }
+        while ((ret = Dvd.ReadCheck(req, &module_size, NULL, &module)) != 1) {
+            if (ret < 0) {
+                return false;
+            }
+            if (SceSys.checkCTaskRange() == true) {
+                SceSys.field_0x73 = 1;
+                SceSleep(1);
+                SceSys.field_0x73 = 0;
+            } else {
+                TaskSleep(1);
+            }
+        }
+        if (addr == 0) {
+            p->flag |= MODULE_ALLOC;
+        } else {
+            p->flag &= ~MODULE_ALLOC;
+        }
+    }
+    p->no = no;
+    p->data = (u32*)data;
+    p->data_size = len;
+    p->module = (OSModuleHeader*)module;
+    p->module_size = module_size;
+    if (pG->r_no == 3) {
+        bool on = SYS_CK(SYSTEM_FLAG_15) != 0;
+        if (!on) {
+            SYS_ON(SYSTEM_FLAG_15);
+        }
+        while (TaskStatus(4)) {
+            TaskSleep(1);
+        }
+        if (!on) {
+            SYS_OFF(SYSTEM_FLAG_15);
+        }
+    }
+    return true;
+}
 
 static void linkEm(MODULE_DAT* p, u32 no)
 {
