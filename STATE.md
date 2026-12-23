@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 99.66% in matching C/C++ (10,186 of 10,194 functions, 2026-12-23, fourth session running). 8 functions and the data of `ps2_dealtim2` are left, each has its own lane.**
+**Where we are: 99.78% in matching C/C++ (10,187 of 10,194 functions, 2026-12-23, fourth session running). 7 functions and the data of `ps2_dealtim2` are left, each has its own lane.**
 
 ## Next steps (for the new chat)
 
