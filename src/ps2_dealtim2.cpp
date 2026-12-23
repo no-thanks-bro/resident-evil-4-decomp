@@ -400,11 +400,196 @@ void Bg_color_setting(bool black)
     }
 }
 
-INCLUDE_ASM(BuildTex__6PS2TEXRP9TEXHeaderP3OTWRUlRb);
+/* Brings a texture and its smaller copies into the memory of the graphics synthesizer, if it is not there yet. */
+void PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent)
+{
+    u32 mip;
 
-INCLUDE_ASM(BuildTex__6PS2TEXRP9TEXHeaderP3OTWUc);
+    if (tex->field_0x0a) {
+        mip = tex->mip[0]->field_0x08 + tex->mip[1]->field_0x08;
+        tex1 = SCE_GS_SET_TEX1(0, lod_num, 1, lod_type, 0, lod_pow, (s16)lod_bias);
+    } else {
+        mip = 0;
+        tex1 = SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0);
+    }
+    for (u32 i = 0; i < m_num; i++) {
+        if (host[i].tex == tex) {
+            tex->tex0 = host[i].tex0;
+            tex->miptbp1 = host[i].miptbp1;
+            sent = false;
+            return;
+        }
+    }
+    u32 size = tex->field_0x08 + 0x20;
+    if (tex_current + size + mip >= tex_tail[tex_flip]) {
+        tex_flip ^= 1;
+        m_num = 0;
+        tex_current = tex_nose[tex_flip];
+    }
+    if (tex->field_0x24) {
+        tex->tex0_bits.CBP = tex_current;
+        tex_current += 0x20;
+        otw->InsCLT(tex);
+    }
+    tex->tex0_bits.TBP0 = tex_current;
+    tex_current += tex->field_0x08;
+    if (tex->field_0x0a) {
+        tex->mip[0]->tex0_bits.TBP0 = tex_current;
+        tex_current += tex->mip[0]->field_0x08;
+        if (tex->mip[0]->field_0x06 & 2) {
+            otw->InsP32(tex->mip[0], 0);
+        } else {
+            otw->InsTEX(tex->mip[0], 0);
+        }
+        tex->miptbp1_bits.TBP1 = tex->mip[0]->tex0_bits.TBP0;
+        tex->mip[1]->tex0_bits.TBP0 = tex_current;
+        tex_current += tex->mip[1]->field_0x08;
+        if (tex->mip[1]->field_0x06 & 2) {
+            otw->InsP32(tex->mip[1], 0);
+        } else {
+            otw->InsTEX(tex->mip[1], 0);
+        }
+        tex->miptbp1_bits.TBP2 = tex->mip[1]->tex0_bits.TBP0;
+    }
+    if (tex->field_0x06 & 2) {
+        otw->InsP32(tex, 1);
+    } else {
+        otw->InsTEX(tex, 1);
+    }
+    host[m_num].tex = tex;
+    host[m_num].tex0 = tex->tex0;
+    host[m_num].miptbp1 = tex->miptbp1;
+    m_num++;
+    sent = true;
+}
 
-INCLUDE_ASM(DivBuild__6PS2TEXRP9TEXHeaderP3OTWUcUi);
+/* The same into a packet of its own (open: the packet is open already); returns what field_0x06 of the texture says. */
+int PS2TEX::BuildTex(TEXHeader*& tex, OTW* otw, u8 open)
+{
+    TEXHeader* p = tex;
+    int flag = p->field_0x06;
+
+    if (!open) {
+        otw->Open();
+    }
+    for (u32 i = 0; i < m_num; i++) {
+        if (host[i].tex == p) {
+            p->tex0 = host[i].tex0;
+            p->miptbp1 = host[i].miptbp1;
+            return flag;
+        }
+    }
+    u32 mip = 0;
+    if (p->field_0x0a) {
+        mip = p->mip[0]->field_0x08 + p->mip[1]->field_0x08;
+    }
+    u32 size = p->field_0x08 + 0x20;
+    if (tex_current + size + mip >= tex_tail[tex_flip]) {
+        tex_flip ^= 1;
+        m_num = 0;
+        tex_current = tex_nose[tex_flip];
+    }
+    if (p->field_0x24) {
+        p->tex0_bits.CBP = tex_current;
+        tex_current += 0x20;
+        otw->InsCLT(p);
+    }
+    p->tex0_bits.TBP0 = tex_current;
+    tex_current += p->field_0x08;
+    if (p->field_0x0a) {
+        p->mip[0]->tex0_bits.TBP0 = tex_current;
+        tex_current += p->mip[0]->field_0x08;
+        if (tex->mip[0]->field_0x06 & 2) {
+            otw->InsP32(tex->mip[0], 0);
+        } else {
+            otw->InsTEX(tex->mip[0], 0);
+        }
+        p->miptbp1_bits.TBP1 = p->mip[0]->tex0_bits.TBP0;
+        p->mip[1]->tex0_bits.TBP0 = tex_current;
+        tex_current += p->mip[1]->field_0x08;
+        if (tex->mip[1]->field_0x06 & 2) {
+            otw->InsP32(tex->mip[1], 0);
+        } else {
+            otw->InsTEX(tex->mip[1], 0);
+        }
+        p->miptbp1_bits.TBP2 = p->mip[1]->tex0_bits.TBP0;
+    }
+    if (tex->field_0x06 & 2) {
+        otw->InsP32(tex, 1);
+    } else {
+        otw->InsTEX(tex, 1);
+    }
+    if (!open) {
+        otw->Close();
+    }
+    host[m_num].tex = p;
+    host[m_num].tex0 = p->tex0;
+    host[m_num].miptbp1 = p->miptbp1;
+    m_num++;
+    return flag;
+}
+
+/* The same for a large texture, in pieces; adr = where to put it, 0xFFFF = behind the last one. */
+int PS2TEX::DivBuild(TEXHeader*& tex, OTW* otw, u8 open, u32 adr)
+{
+    TEXHeader* p = tex;
+    int flag = p->field_0x06;
+
+    if (!open) {
+        otw->Open();
+    }
+    for (u32 i = 0; i < m_num; i++) {
+        if (host[i].tex == p) {
+            p->tex0 = host[i].tex0;
+            p->miptbp1 = host[i].miptbp1;
+            return flag;
+        }
+    }
+    if (adr != 0xFFFF) {
+        VRAMDirect(adr);
+    }
+    u32 cur = tex_current;
+    u32 size = p->field_0x08 + 0x20;
+    if (cur + size >= 0x3FFF) {
+        m_num = 0;
+        tex_current = tex_nose_addr;
+    }
+    if (p->field_0x24) {
+        p->tex0_bits.CBP = tex_current;
+        tex_current += 0x20;
+        otw->InsCLT(p);
+    }
+    p->tex0_bits.TBP0 = tex_current;
+    tex_current += p->field_0x08;
+
+    int line = 0;
+    switch (p->tex0_bits.PSM) {
+    case 0:
+        line = p->field_0x00 * 4;
+        break;
+    case 0x13:
+        line = p->field_0x00;
+        break;
+    case 0x14:
+        line = p->field_0x00 >> 1;
+        break;
+    }
+    int num = 0x7FFC0 / line;
+    for (int y = 0; y < p->field_0x02; y += num) {
+        if (y + num > p->field_0x02) {
+            num = p->field_0x02 - y;
+        }
+        otw->InsIMG(p->field_0x20 + line * y, p->tex0_bits.TBP0, p->tex0_bits.TBW, p->tex0_bits.PSM, 0, y, p->field_0x00, num);
+    }
+    if (!open) {
+        otw->Close();
+    }
+    host[m_num].tex = p;
+    host[m_num].tex0 = p->tex0;
+    host[m_num].miptbp1 = p->miptbp1;
+    m_num++;
+    return flag;
+}
 
 /* Turns the offsets of a texture file into addresses, once. */
 void PS2TEX::Assign(TEXPalette* tpl)
@@ -459,4 +644,69 @@ void PS2TEX::VRAMDirect(u32 adr)
     tex_current = adr;
 }
 
-INCLUDE_ASM(BuildTexThermo__6PS2TEXRP9TEXHeaderP3OTWRUlRbi);
+/* The same with other colours for the view of the heat: brings a texture and its smaller copies into the memory of the graphics synthesizer, if it is not there yet. */
+void PS2TEX::BuildTexThermo(TEXHeader*& tex, OTW* otw, u64& tex1, bool& sent, int color)
+{
+    u32 mip;
+
+    if (tex->field_0x0a) {
+        mip = tex->mip[0]->field_0x08 + tex->mip[1]->field_0x08;
+        tex1 = SCE_GS_SET_TEX1(0, lod_num, 1, lod_type, 0, lod_pow, (s16)lod_bias);
+    } else {
+        mip = 0;
+        tex1 = SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0);
+    }
+    for (u32 i = 0; i < m_num; i++) {
+        if (host[i].tex == tex) {
+            tex->tex0 = host[i].tex0;
+            tex->miptbp1 = host[i].miptbp1;
+            sent = false;
+            return;
+        }
+    }
+    u32 size = tex->field_0x08 + 0x20;
+    if (tex_current + size + mip >= tex_tail[tex_flip]) {
+        tex_flip ^= 1;
+        m_num = 0;
+        tex_current = tex_nose[tex_flip];
+    }
+    if (tex->field_0x24) {
+        tex->tex0_bits.CBP = tex_current;
+        tex_current += 0x20;
+        if (color == 0) {
+            otw->InsCLT(tex);
+        } else {
+            otw->InsCLTNonTexture(tex, color);
+        }
+    }
+    tex->tex0_bits.TBP0 = tex_current;
+    tex_current += tex->field_0x08;
+    if (tex->field_0x0a) {
+        tex->mip[0]->tex0_bits.TBP0 = tex_current;
+        tex_current += tex->mip[0]->field_0x08;
+        if (tex->mip[0]->field_0x06 & 2) {
+            otw->InsP32(tex->mip[0], 0);
+        } else {
+            otw->InsTEX(tex->mip[0], 0);
+        }
+        tex->miptbp1_bits.TBP1 = tex->mip[0]->tex0_bits.TBP0;
+        tex->mip[1]->tex0_bits.TBP0 = tex_current;
+        tex_current += tex->mip[1]->field_0x08;
+        if (tex->mip[1]->field_0x06 & 2) {
+            otw->InsP32(tex->mip[1], 0);
+        } else {
+            otw->InsTEX(tex->mip[1], 0);
+        }
+        tex->miptbp1_bits.TBP2 = tex->mip[1]->tex0_bits.TBP0;
+    }
+    if (tex->field_0x06 & 2) {
+        otw->InsP32(tex, 1);
+    } else {
+        otw->InsTEX(tex, 1);
+    }
+    host[m_num].tex = tex;
+    host[m_num].tex0 = tex->tex0;
+    host[m_num].miptbp1 = tex->miptbp1;
+    m_num++;
+    sent = true;
+}

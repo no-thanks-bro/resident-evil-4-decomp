@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include "gx.h"
+#include "libgraph.h"
 #include "vec.h"
 
 struct TEXHeader;
@@ -18,10 +19,16 @@ struct TEXHeader {
     u16 field_0x0c;                  /* 0x0C */
     u8 field_0x0e[0x2];              /* 0x0E */
     TEXHeader* mip[2];               /* 0x10: the same picture, smaller */
-    long field_0x18;                 /* 0x18 ? */
+    union {
+        u64 miptbp1;                 /* 0x18: for the register MIPTBP1 */
+        sceGsMiptbp1 miptbp1_bits;
+    };
     s32 field_0x20;                  /* 0x20 */
     void* field_0x24;                /* 0x24 ? */
-    u64 tex0;                        /* 0x28: for the register TEX0 */
+    union {
+        u64 tex0;                    /* 0x28: for the register TEX0 */
+        sceGsTex0 tex0_bits;
+    };
     /* size 0x30 */
 };
 
@@ -87,6 +94,13 @@ public:
     u8 field_0x1a4[0xC]; /* 0x1A4 */
 };
 
+/* A texture that lies in the memory of the graphics synthesizer */
+struct TEXHost {
+    TEXHeader* tex;
+    u64 tex0;                        /* 0x08 */
+    u64 miptbp1;                     /* 0x10 */
+};
+
 class PS2TEX {
 public:
     TEXHeader* field_0x00;           /* 0x00 */
@@ -102,13 +116,13 @@ public:
     s32 field_0x54;                  /* 0x54 ? */
     /* size 0x58 or more */
 
-    void BuildTex(TEXHeader*&, OTW*, u64&, bool&);
+    static void BuildTex(TEXHeader*&, OTW*, u64&, bool&);
     static int BuildTex(TEXHeader*&, OTW*, u8);
-    int DivBuild(TEXHeader*&, OTW*, u8, u32);
+    static int DivBuild(TEXHeader*&, OTW*, u8, u32);
     static void Assign(TEXPalette*);
     static void TEXReset();
     static void VRAMDirect(u32);
-    void BuildTexThermo(TEXHeader*&, OTW*, u64&, bool&, int);
+    static void BuildTexThermo(TEXHeader*&, OTW*, u64&, bool&, int);
 
     static u8 tex_flip;
     static u32 tex_nose[2]; /* of each frame: where its textures begin and end */
@@ -116,11 +130,11 @@ public:
     static u32 tex_tail[2];
     static u32 tex_nose_addr;
     static u32 m_num;
-    // static variable: lod_pow
-    // static variable: lod_num
-    // static variable: lod_type
-    // static variable: lod_bias
-    // static variable: host
+    static u32 lod_pow;
+    static u32 lod_num;
+    static u32 lod_type;
+    static f32 lod_bias;
+    static TEXHost host[];
 };
 
 int Conv_psm(u8);

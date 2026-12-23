@@ -157,6 +157,31 @@ inline u64 GifTag(u32 nloop, u32 eop, u32 pre, u32 prim, u32 flg, u32 nreg)
     return SCE_GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg);
 }
 
+struct sceGsTex0 {
+    u64 TBP0 : 14;
+    u64 TBW : 6;
+    u64 PSM : 6;
+    u64 TW : 4;
+    u64 TH : 4;
+    u64 TCC : 1;
+    u64 TFX : 2;
+    u64 CBP : 14;
+    u64 CPSM : 4;
+    u64 CSM : 1;
+    u64 CSA : 5;
+    u64 CLD : 3;
+};
+
+struct sceGsMiptbp1 {
+    u64 TBP1 : 14;
+    u64 TBW1 : 6;
+    u64 TBP2 : 14;
+    u64 TBW2 : 6;
+    u64 TBP3 : 14;
+    u64 TBW3 : 6;
+    u64 pad60 : 4;
+};
+
 extern "C" {
 void sceGsResetPath();
 void sceGsResetGraph(int mode, int interlace, int omode, int ffmode);
