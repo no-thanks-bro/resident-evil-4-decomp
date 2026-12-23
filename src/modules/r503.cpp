@@ -12,7 +12,6 @@
 #include "event.h"
 #include "fade.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light.h"
 #include "main_mem.h"
 #include "math.h"
@@ -568,4 +567,12 @@ static void musicTask()
     }
 }
 
-INCLUDE_ASM(func_000113F0);
+/* Starts the event of the place. Nothing calls it. */
+static void eventTask()
+{
+    EvtMgr.EvtReadExec("event/evd/r503s00.evd", 0, 0x10);
+    FadeOut(1, 0);
+    SceSleep(10);
+    SYS_ON(SYSTEM_FLAG_05);
+    SceExit();
+}

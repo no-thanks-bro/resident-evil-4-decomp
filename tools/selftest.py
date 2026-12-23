@@ -1080,6 +1080,22 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
         got = names_for(["a", "s1", "s2", "s4", "asm", "z"], ("s1", "s2", "s4"))
         check("progress.py: static functions that cannot be told apart", len(got) == 3 and all("one of these" in g and "s1 s2 s4" in g for g in got), got)
 
+    def unused_static(self):
+        """check_rules.in_game() with the real compiler: r503 has a static function that nothing uses."""
+        rel, name = "src/modules/r503.cpp", "eventTask"
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            text = f.read()
+        k = text.index("static void %s()" % name)
+        wrong = os.path.join(WORK, "r503_wrong.cpp")
+        with open(wrong, "w", encoding="utf-8") as f:
+            f.write(text[:k] + text[k:].replace("SceSleep(10)", "SceSleep(11)", 1) + "\nstatic void more()\n{\n    SceExit();\n}\n")
+        code = "import sys; sys.path.insert(0, 'tools'); import check_rules as R; print([R.in_game(*x) for x in %r])" % [
+            (rel, name), (rel, name, wrong), (rel, "more", wrong), (rel, "seAreaTask"), (rel, "nothing")]
+        env = {k: v for k, v in os.environ.items() if k not in ("CC_CONFIG", "CC_CACHE", "RESULT_STORE")}
+        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, env=env, capture_output=True, text=True)
+        check("check_rules.py: a static function without a user, compared at its address: right, wrong, one too many, one with a user, none",
+              r.stdout.strip().split("\n")[-1] == "[True, False, False, True, False]", r.stdout + r.stderr)
+
     # ---- where asm may stand
     def rules(self):
         import check_rules as R
@@ -1204,6 +1220,21 @@ INCLUDE_ASM("asm/em10", setFindPL__5cEm10);
             got, wait = R.invented({rel: text}, names)
             ok = (not got if not want else len(got) == 1 and want in got[0]) and len(wait) == waits
             check("check_rules.py: " + what, ok, (got, wait))
+        # a static function without a user whose code the game has: only the comparison shows it
+        own, asked = "static void own" + body, []
+
+        def shown(ok):
+            return lambda p, n: asked.append((p, n)) or ok
+        for what, rel, text, ok, want, ask in (
+                ("a static function without a user that the game has", "src/modules/u.cpp", own, True, 0, 1),
+                ("the same when the comparison does not show it", "src/modules/u.cpp", own, False, 1, 1),
+                ("the same in main, where the linker removes it", "src/u.cpp", own, True, 1, 0),
+                ("the same as an inline function", "src/modules/u.cpp", own.replace("static", "static inline"), True, 1, 0),
+                ("a text that claims it", "src/modules/u.cpp", "/* The game has this function, MATCH. */\n" + own, False, 1, 1)):
+            del asked[:]
+            got, wait = R.invented({rel: text}, names, shown(ok))
+            check("check_rules.py: " + what, len(got) == want and not wait and asked == [("src/modules/u.cpp", "own")] * ask, (got, wait, asked))
+        self.unused_static()
         got, wait = R.invented({"src/u.cpp": "void Gone" + body}, None)
         check("check_rules.py: removed functions without the game's files", not got and not wait, (got, wait))
 

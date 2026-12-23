@@ -171,6 +171,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A constant that ours keeps in an `s` register over a call because a `case` compares with it again: the call with its question is a small inline function
   (`mesSelect(no)` = `cMes.MesSet(...)`, `return SceMesGetSelection();`, r503).
 - A local array of `cEmWrap` with a loop that does nothing at the end of the function: the empty destructor, it is in `em_wrap.h` now (r508).
+- A `static` function that nothing calls, although the game has its code (r503 `eventTask`): write it plainly, without a mark. `tools/check_rules.py` compares
+  it at its address in the module and lets it pass on a MATCH; it refuses it in `src/` outside of the modules.
 - Two constants of a loop with their registers swapped: the same formula written out in both branches of the `if`, `frame = (i * 450 + 150) % 4500` (r508).
 - `lui a1, func; li a0, 20; addiu a1` (the address starts before the first argument) behind a loop: what follows the loop stands **in** it,
   `for (;;) { if (x) { ...; SceExec(..); SceExit(); break; } SceSleep(1); }` (r51e; r31c has the same function).

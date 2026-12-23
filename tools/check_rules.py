@@ -27,16 +27,20 @@ FAIL (nothing lands):
     the source for such a one is made up around them and says so in front: `/* GUESS: the game removed this function; ... */`.
     Told by this: main's symbol table has the names of all its functions, so an ordinary function in src/ whose name is not in it was
     removed; and a static or inline function outside of a class that nothing uses leaves no code (in a header or in a file that
-    still has an INCLUDE_ASM it may wait for its user: only listed).
+    still has an INCLUDE_ASM it may wait for its user: only listed). One exception, for a static function in src/modules/: from a
+    module the linker removed nothing, so the game can have the code of one without a user. That is shown by tools/try.py's
+    comparison and by nothing in the text: the file has as many functions as the game's file, in the same order, and the function
+    is a MATCH at the address that this gives, in every module with the file (in_game()).
 COUNT (reported, never silently): `FAKE` comments - code written only to match, which nobody
 would have written like that. Every such place carries `/* FAKE: why */`. And the `GUESS` ones.
 --list shows every place with its number.
 
-It also runs outside of the container. Without the game's files (a lane has them only inside) the two checks that need
+It also runs outside of the container. Without the game's files (a lane has them only inside) the checks that need
 them are left out, and a line says so.
 """
 import collections
 import csv
+import importlib
 import os
 import re
 import sys
@@ -360,8 +364,30 @@ def known(names):
     return out
 
 
-def invented(files, names):
-    """Functions that the game does not have. files: {path: text} -> (texts of those without a mark, [those that may wait for a user])"""
+def in_game(rel, name, path=None):
+    """Does the game have the code of this static function of a module's file? Compiled and compared at its own address: see the top.
+    path: another version of the file, compared in its place (tools/selftest.py)."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    T = importlib.import_module("try")
+    images = T.module_file(os.path.join(ROOT, rel))
+    for im in images:
+        try:
+            _, obj = T.build(os.path.join(ROOT, rel), None, None, im, "")
+            at = T.places(rel, im, None, None, im, "", obj=obj)          # {} when the file has more or fewer functions than the game's
+            ours = [n for n in at if n == name or n.startswith(name + "__")]
+            if len(ours) != 1:
+                return False
+            _, res, _, errs = T.evaluate(path or os.path.join(ROOT, rel), ours, im, home=rel if path else None)
+        except T.cc.CompileError:
+            return False
+        if errs or len(res) != 1 or not res[0].match or res[0].addr != at[ours[0]]:
+            return False
+    return bool(images)
+
+
+def invented(files, names, shown=in_game):
+    """Functions that the game does not have. files: {path: text} -> (texts of those without a mark, [those that may wait for a user])
+    shown(path, name): does the comparison show that the game has this static function?"""
     code = {p: blank(t) for p, t in files.items()}
     names = None if names is None else known(names)
     word = collections.Counter()
@@ -381,7 +407,9 @@ def invented(files, names):
                 if n[name] == 1:
                     if p.startswith("include/") or WAITS.search(files[p]):
                         wait.append(at + "has no user yet")
-                    else:
+                    elif p.startswith("src/modules/") and not re.search(r"\binline\b", head) and names is None:
+                        wait.append(at + "has no user; whether the game has it is not checked")
+                    elif not (p.startswith("src/modules/") and not re.search(r"\binline\b", head) and shown(p, name)):
                         bad.append(at + "is static or inline and nothing in the source uses it: use it, or take it out. Only if its text or table is in the "
                                    "game: " + MARK)
             elif names is not None and re.match(r"src/[^/]*$", p) and name[0] != "~" and not re.search(r"\boperator\b", head):
@@ -422,7 +450,7 @@ def main():
                             marks[k].append("%s:%d" % (rel, i))
     names = game_names()
     if names is None:
-        print("rules: without the game's files: config/vector_functions.csv and the names of removed functions are not checked")
+        print("rules: without the game's files: config/vector_functions.csv, the names of removed functions and static functions without a user are not checked")
     more, wait = invented(files, names)
     bad += more
     for b in bad[:40]:
