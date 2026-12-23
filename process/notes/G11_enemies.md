@@ -1,7 +1,7 @@
 # G11: small enemies with a file of their own
 
-State: finished `em2e` `em30` `em34` `em18` `em26` `em09` (all functions and data). Next by size: `emmark` (6848, class `cEmMark` with named
-methods, `_prolog` at its end), `em24` (7568), `em28`, `em3b` (`include/em3b.h` exists), then `em27` `em2a` `em23` `em3d` `em29`. Start from a
+State: finished `em2e` `em30` `em34` `em18` `em26` `em09` `emmark` `em24` (all functions and data). Next by size:
+`em28`, `em3b` (`include/em3b.h` exists), then `em27` `em2a` `em23` `em3d` `em29`. Start from a
 finished one as a template (`em26` is the shortest full set).
 
 - The file of an enemy's module begins with `_prolog` (`EmInitFunc = EmXXInit;`), `_epilog`, `_unresolved` (both empty) and
@@ -30,4 +30,6 @@ Learned on the finished files:
 - `a ? x : y` for a flag that goes into a call: put it in a local before the call, or the loads of the other arguments change place.
 - `LIMIT_ANGLE(a + b)`: with `ang = a + b; ang = LIMIT_ANGLE(ang);` the sum gets the register of `ang`.
 - One extra `mov.s` after `abs.s`: one variable outside the `switch`, used by all its cases (`height = ABSF(pos.y); if (height > ..)`, em18).
+- The same constant in both branches (`width = 10000.0f; light = 2;`, emmark): the order of the two statements decides if they are joined.
+- An enemy that was hit and has several ways out: `else if` chain with one `return` at the end, or the equal ends are merged too early (emmark).
 - `cond != 2 ? 150 : 33` gives `movn`, `cond == 2 ? 33 : 150` gives `movz`.
