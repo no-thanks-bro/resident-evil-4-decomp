@@ -10,6 +10,7 @@ struct AREA_HIT_DATA;
 class cEm;
 class cModel;
 class cObj;
+class cSat;
 struct tagVec;
 
 enum DOOR_EFF_TYPE { DOOR_EFF_TYPE_0 };
@@ -18,104 +19,146 @@ enum SCEAT_ACT_COL { SCEAT_ACT_COL_0 };
 
 enum SCE_LEVEL { SCE_LEVEL_0 };
 
-struct SCE_AT_DATA {
-    s32 field_0x00;                  /* 0x00 ? */
+/* What lies behind the common part of a SCE_AT_DATA, by its type. */
+
+/* 1: a door into another room */
+struct SCE_AT_DATA_DOOR {
+    Vec pos;                         /* 0x00: where the player starts there; w is his angle */
     union {
-        struct {
-            u8 field_0x04[0x1];              /* 0x04 */
-            u8 field_0x05;                   /* 0x05 ? */
-            u8 field_0x06[0x2];              /* 0x06 */
-            float field_0x08;                /* 0x08 ? */
-            u8 field_0x0c[0x8];              /* 0x0C */
-            float field_0x14;                /* 0x14 ? */
-            float field_0x18;                /* 0x18 ? */
-            float field_0x1c;                /* 0x1C ? */
-            float field_0x20;                /* 0x20 ? */
-            float field_0x24;                /* 0x24 ? */
-            float field_0x28;                /* 0x28 ? */
-            float field_0x2c;                /* 0x2C ? */
-            float field_0x30;                /* 0x30 ? */
-        };
-        AREA_HIT_DATA area;          /* 0x04 */
+        u8 room[2];                  /* 0x10: stage, room */
+        u16 room_no;
     };
-    u8 field_0x34;                   /* 0x34 ? */
-    u8 field_0x35;                   /* 0x35 ? */
-    u8 field_0x36;                   /* 0x36 */
+    u8 field_0x12;                   /* 0x12 */
+    u8 field_0x13;                   /* 0x13 */
+    void* func;                      /* 0x14 */
+    u8 field_0x18;                   /* 0x18 */
+    u8 field_0x19[0x2];              /* 0x19 */
+    u8 eff_type;                     /* 0x1B: DOOR_EFF_TYPE */
+    void* arg;                       /* 0x1C */
+};
+
+/* 3: an item that lies there */
+struct SCE_AT_DATA_ITEM {
+    Vec pos;                         /* 0x00 */
+    Vec field_0x10;                  /* 0x10 */
+    cModel* model;                   /* 0x20 */
+    u16 id;                          /* 0x24 */
+    u16 flag_no;                     /* 0x26: its flag in item_flag */
+    u16 num;                         /* 0x28 */
+    u16 room_flag_no;                /* 0x2A: its flag in the memory of the room */
+    s8 field_0x2c;                   /* 0x2C */
+    u8 field_0x2d;                   /* 0x2D */
+    u8 field_0x2e;                   /* 0x2E */
+    u8 field_0x2f;                   /* 0x2F */
+    u8 flag;                         /* 0x30 */
+    u8 field_0x31;                   /* 0x31 */
+    s16 save_no;                     /* 0x32: its place in save_item */
+    float field_0x34;                /* 0x34 */
+    float ang_x;                     /* 0x38: how the model lies, if SCE_AT_ITEM::field_0xa0 is over 0 */
+    float ang_y;                     /* 0x3C */
+};
+
+/* 5: a message */
+struct SCE_AT_DATA_MES {
+    s16 field_0x00;                  /* 0x00: 0 = a message of the game, else of the room */
+    s16 mes_no;                      /* 0x02 */
+    u8 cut_no;                       /* 0x04: the camera looks there meanwhile */
+    u8 se_bank;                      /* 0x05 */
+    u16 se_no;                       /* 0x06 */
+    u8 flag;                         /* 0x08 */
+    u8 field_0x09[0x3];              /* 0x09 */
+};
+
+/* 11: a wall or a floor */
+struct SCE_AT_DATA_SCR_AT {
+    cSat* sat;                       /* 0x00 */
+    cSat* eat;                       /* 0x04 */
+    u8 made;                         /* 0x08 */
+    u8 field_0x09[0xb];              /* 0x09 */
+    u32 flag;                        /* 0x14: 0x1 = not in EatMgr, 0x2 = not in SatMgr */
+};
+
+/* 15: a function that is called with a key */
+struct SCE_AT_DATA_EXEC {
+    void* arg;                       /* 0x00 */
+    void* func;                      /* 0x04 */
+    u8 level;                        /* 0x08 */
+    u8 priority;                     /* 0x09 */
+};
+
+/* 16: a ladder */
+struct SCE_AT_DATA_LADDER {
+    Vec pos;                         /* 0x00 */
+    float ang;                       /* 0x10 */
+    s8 step;                         /* 0x14 */
+    u8 field_0x15[0x2];              /* 0x15 */
+    u8 cut_no[3];                    /* 0x17: the camera on the way */
+};
+
+/* A place in a room where something happens. */
+struct SCE_AT_DATA {
+    u32 tag;                         /* 0x00: the next one, as in an ordering table */
+    AREA_HIT_DATA area;              /* 0x04 */
+    u8 flag;                         /* 0x34: 0x1 = on, 0x4 = has its own memory */
+    u8 type;                         /* 0x35 */
+    u8 id;                           /* 0x36 */
     u8 field_0x37;                   /* 0x37 */
-    u8 field_0x38;                   /* 0x38 */
-    u8 field_0x39[0x13];             /* 0x39 */
-    cModel* field_0x4c;              /* 0x4C ? */
-    u16 field_0x50;                  /* 0x50 ? */
-    u8 field_0x52[0xe];              /* 0x52 */
-    Vec field_0x60;                  /* 0x60 */
-    Vec field_0x70;                  /* 0x70 */
-    void* field_0x80;                /* 0x80 ? */
-    u8 field_0x84[0x9];              /* 0x84 */
-    u8 field_0x8d;                   /* 0x8D ? */
-    u8 field_0x8e[0x2];              /* 0x8E */
-    float field_0x90;                /* 0x90 ? */
-    u8 field_0x94;                   /* 0x94 ? */
-    /* size 0xA0 or more */
+    u8 hit_type;                     /* 0x38 */
+    u8 who;                          /* 0x39 */
+    u8 level;                        /* 0x3A: 0 = the function is called at once, else its task */
+    u8 hit_type_old;                 /* 0x3B */
+    void* arg;                       /* 0x3C */
+    void (*func)(void*);             /* 0x40 */
+    u8 priority;                     /* 0x44: the place in the ordering table */
+    u8 task_priority;                /* 0x45: SCE_PRIORITY */
+    u8 field_0x46;                   /* 0x46 */
+    u8 field_0x47;                   /* 0x47 */
+    s8 field_0x48;                   /* 0x48 */
+    s8 field_0x49;                   /* 0x49 */
+    u8 act_type;                     /* 0x4A: ACTION_TYPE */
+    u8 field_0x4b[0x1];              /* 0x4B */
+    cModel* parent;                  /* 0x4C */
+    s16 parts;                       /* 0x50 */
+    u8 field_0x52;                   /* 0x52 */
+    u8 act_color;                    /* 0x53: SCEAT_ACT_COL */
+    u8 field_0x54[0xc];              /* 0x54 */
+    union {
+        u8 work[0x40];               /* 0x60 */
+        cModel* model[16];           /* 0x60: who is in the area */
+        SCE_AT_DATA_DOOR door;
+        SCE_AT_DATA_ITEM item;
+        SCE_AT_DATA_MES mes;
+        SCE_AT_DATA_SCR_AT scr_at;
+        SCE_AT_DATA_EXEC exec;
+        SCE_AT_DATA_LADDER ladder;
+        struct {
+            Vec field_0x60;          /* 0x60 */
+            Vec field_0x70;          /* 0x70 */
+        };
+        struct {
+            u8 field_0x60_b[0x34];
+            void* hide;              /* 0x94 */
+        };
+    } __attribute__((aligned(16)));
+    /* size 0xA0 */
 };
 
 struct SCE_AT_DATA_FIELD_INFO {
 };
 
-struct SCE_AT_DATA_MES {
-    s16 field_0x00;                  /* 0x00 ? */
-    s16 field_0x02;                  /* 0x02 ? */
-    u8 field_0x04;                   /* 0x04 ? */
-    u8 field_0x05;                   /* 0x05 ? */
-    u16 field_0x06;                  /* 0x06 ? */
-    u8 field_0x08;                   /* 0x08 ? */
-    u8 field_0x09[0x3];              /* 0x09 */
-    /* size 0xC or more */
-};
-
+/* The head of a file; the data follow. */
 struct SCE_AT_HEADER {
-    u8 field_0x00[0x4];              /* 0x00 */
-    u16 field_0x04;                  /* 0x04 ? */
-    u8 field_0x06[0x2];              /* 0x06 */
-    /* size 0x8 or more */
+    char id[4];                      /* 0x00 */
+    u16 version;                     /* 0x04 */
+    u16 num;                         /* 0x06 */
+    u8 field_0x08[0x8];              /* 0x08 */
 };
 
-struct SCE_AT_ITEM {
-    u8 field_0x00[0x4];              /* 0x00 */
-    AREA_HIT_DATA field_0x04;        /* 0x04 */
-    u8 field_0x34;                   /* 0x34 */
-    u8 field_0x35;                   /* 0x35 ? */
-    u8 field_0x36;                   /* 0x36 ? */
-    u8 field_0x37;                   /* 0x37 ? */
-    u8 field_0x38;                   /* 0x38 ? */
-    u8 field_0x39[0xd];              /* 0x39 */
-    u8 field_0x46;                   /* 0x46 */
-    u8 field_0x47;                   /* 0x47 ? */
-    s8 field_0x48;                   /* 0x48 ? */
-    s8 field_0x49;                   /* 0x49 ? */
-    u8 field_0x4a;                   /* 0x4A ? */
-    u8 field_0x4b[0x1];              /* 0x4B */
-    cModel* field_0x4c;              /* 0x4C */
-    s16 field_0x50;                  /* 0x50 */
-    u8 field_0x52;                   /* 0x52 ? */
-    u8 field_0x53[0xd];              /* 0x53 */
-    Vec field_0x60;                  /* 0x60 */
-    u8 field_0x70[0x10];             /* 0x70 */
-    cModel* field_0x80;              /* 0x80 ? */
-    u16 field_0x84;                  /* 0x84 ? */
-    u16 field_0x86;                  /* 0x86 ? */
-    u16 field_0x88;                  /* 0x88 */
-    u16 field_0x8a;                  /* 0x8A ? */
-    s8 field_0x8c;                   /* 0x8C ? */
-    u8 field_0x8d;                   /* 0x8D ? */
-    u8 field_0x8e;                   /* 0x8E ? */
-    u8 field_0x8f;                   /* 0x8F ? */
-    u8 field_0x90;                   /* 0x90 */
-    u8 field_0x91[0x3];              /* 0x91 */
-    float field_0x94;                /* 0x94 ? */
-    float field_0x98;                /* 0x98 */
-    float field_0x9c;                /* 0x9C */
+/* The same for an item, with room for more */
+struct SCE_AT_ITEM : public SCE_AT_DATA {
     float field_0xa0;                /* 0xA0 */
-    /* size 0xB0 or more */
+    u8 field_0xa4[0xc];              /* 0xA4 */
+    /* size 0xB0 */
 };
 
 void SceAtInit(SCE_AT_HEADER*, SCE_AT_HEADER*);
@@ -135,7 +178,7 @@ void SceAtDataSet_hide(u32, void*);
 void SceAtStopSemiautoCheck();
 void SceAtRoomSet();
 void SceAtCheckMoveScrAt();
-int SceAtPtr(u32);
+SCE_AT_DATA* SceAtPtr(u32);
 void SceAtSetDoorFunc(u32, void*, void*);
 void SceAtDataSet_exec(u32, SCE_LEVEL, u32, void*, void*, u8);
 void SceAtDataReset(u32);
@@ -151,7 +194,7 @@ int SceAtSetParent(SCE_AT_DATA*, cModel*, u32);
 int SceAtSetParent(u32, cModel*, u32);
 int InScreenCheck(const tagVec*);
 void SceAtExecRoomJump(u16, const tagVec&, const tagVec&, u8, DOOR_EFF_TYPE);
-int SceAtCheckFieldInfo(tagVec&);
+SCE_AT_DATA_FIELD_INFO* SceAtCheckFieldInfo(tagVec&);
 int SceAtCheckLadder(cEm*, tagVec&, float&, s8&);
 int SceAtSearchLadder(cEm*, tagVec&, float&, s8&);
 void SceAtItemEmItemDelete();

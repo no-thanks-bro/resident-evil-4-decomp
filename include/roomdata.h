@@ -31,7 +31,10 @@ struct ROOM_SAVE {
     };
     u8 passed; /* 0x2: a bit for each part of the room */
     u8 field_0x03;
-    u32 field_0x04[0x35]; /* 0x4 */
+    u32 flag[1];         /* 0x4 */
+    u32 item_flag[4];    /* 0x8 */
+    u32 item_find_flag[4]; /* 0x18 */
+    u32 field_0x28[0x2C]; /* 0x28 */
     /* size 0xD8 */
 };
 

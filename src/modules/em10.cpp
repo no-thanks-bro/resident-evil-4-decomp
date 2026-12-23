@@ -29953,10 +29953,10 @@ void Em10RouteAngSet(cEm10* em)
         if (!at) {
             break;
         }
-        if (!(at->field_0x34 & 1)) {
+        if (!(at->flag & 1)) {
             continue;
         }
-        if (at->field_0x35 != 1) {
+        if (at->type != 1) {
             continue;
         }
         AreaGetCenterPos(center, at->area);
