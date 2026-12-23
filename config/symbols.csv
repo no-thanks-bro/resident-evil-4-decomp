@@ -437,3 +437,11 @@ main,0x13dd98,Obj41_SeMove__FP6cObj41
 main,0x2f2820,Obj41_move_tbl
 main,0x2f2828,Obj41_atk
 main,0x3d6f94,pl_se_no
+main,0x1388c8,Spear_Normal__FP9cObjSpear
+main,0x138948,Spear_Ground__FP9cObjSpear
+main,0x138a90,Spear_Lost__FP9cObjSpear
+main,0x138af8,Spear_Parent__FP9cObjSpear
+main,0x138f80,Spear_Fall__FP9cObjSpear
+main,0x139828,Spear_Throw__FP9cObjSpear
+main,0x139b20,Spear_HitCk__FP9cObjSpear
+main,0x2f27e0,Spear_move_tbl
