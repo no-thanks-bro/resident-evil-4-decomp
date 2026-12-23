@@ -322,3 +322,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   used at all places of the unit: `setOpenDir(wk, 0)` / `setOpenDir(wk, 1)` (SetDoor).
 - [flow] A second `return 1;` that needs a `goto found` because the compiler joins it with the first -> turn the tests round: each failure returns 0, one
   `return 1;` at the end (isSndFile). `goto end` over an assertion -> flat `if (result >= 0)` steps, the assertion in the last `else` (ealMidSeqPlay).
+- [regs/order] the packet pointer lies on two stack places and ours exchanges them: the first asm helper that is called inside another inline function gets a place of its own, all later ones the common one. So the
+  group with the odd place comes first among the nested ones; what stands before it calls its helper straight from the body (`u128* next = otw->vif1_ptr; PutMatrix(next, m); otw->vif1_ptr = next;`, specular_trans).
+- [code] `lui; addiu` of a global's address made new in front of a use where ours keeps the address over the loop (saved registers shifted, constants moved up) -> the use reads `obj.member` itself, not an inline
+  function with a pointer parameter, and only the first use may count: try each use both ways (specular_trans: 79% to a match).
