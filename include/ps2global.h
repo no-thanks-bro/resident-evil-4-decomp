@@ -28,7 +28,7 @@ struct PS2LIGHT {
     f32 k1;
     f32 k0;
     f32 a2;
-};
+} __attribute__((aligned(16)));
 
 /* A colour channel */
 struct PS2CHAN {

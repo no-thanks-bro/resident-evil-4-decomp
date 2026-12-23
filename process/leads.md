@@ -47,8 +47,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `unsigned long long` is the 128-bit type (`PUx` in a mangled name): `u128` in `types.h`; `x = 0` on it is `por; sq`.
 - Static class members without a value are common variables: just define them in the unit, the link finds their place.
 - `ps2gl` is 0x4C0 bytes: `PS2SET` first, then projection, 8 lights (0x290), 2 colour channels (0x490): `ps2global.h`. All GX functions have their parameters now: `ps2gx.h` (types that are enums there are `u32`).
-- ps2vif1 (2), ps2gx (4): parked with their leads in `process/parked/`; `ps2pad`, `ps2dvd` not begun.
-- ps2vif1 (2), ps2_dma (1), ps2gx (4): parked with their leads in `process/parked/`.
 - A store that is read back at once (`swc1 $f0, 4($s2)` ... `lwc1 $f0, 4($s2)`) with no label between: the statement before stood in every branch of an `if` and was joined afterwards: `if (x > 1) y = asinf(1); else if (x < -1) y = asinf(-1); else y = asinf(x);` (Matrix2AxisAngle).
 - Registers a little off in a loop function: a counter of a later loop was used as the temporary of a swap (`j`, MtxNNLUDecomposition); a sum `cc + ss * sy` against `ss * sy + cc` (RotMatrix).
 - `(f0 < f1) ? 1 : 0` with `bc1f` and `$v0 = 0` in its delay slot: `if (a < b) hit = 1; else hit = 0;` on the variable that already holds the result of the call (collision_point_cone_rev_play_face).

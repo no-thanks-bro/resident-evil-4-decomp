@@ -59,7 +59,8 @@ start,unit,name_from,start_from,opt
 0x1aa068,cam_motion,guess,weak,2
 0x1aa570,cam_qfps,guess,weak,1
 0x1ac808,camera,guess,names,2
-0x1ad778,cdataswap,guess,leftovers,2
+0x1ad778,cdataswap,guess,leftovers,1
+0x1ad7d0,cmotbase,guess,names,2
 0x1adb10,cockpit,guess,names,1
 0x1b0950,ctrl,symbol,names,2
 0x1b11a0,datactrl,symbol,init,2

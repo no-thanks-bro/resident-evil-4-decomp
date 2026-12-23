@@ -234,3 +234,10 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   or 8 instructions more in front of the pass, `WriteQuad` for two of the quadwords in place of `AppendQuad` (Esp16_Trans). A variable nobody uses counts too. First calculate which size or number is needed, then try only that.
 - [regs] A byte that is only tested sits in `$v1`, the game has `$v0`, and an accessor `(flag ^ 1) & 1` is near: write it `!(flag & 1)`. The instructions are the same, but the byte is loaded
   as a word at once, and the address it came from no longer wants the same register (`pzlPiece::isFree`, pieceNum). `.greg` shows it: `preferences: 2`.
+- [code] a `u16` without its `andi` and a branch where ours makes `movn` (`beql v1, a0; addiu v1, v0, 0x101`) -> the number is a `union { u16 all; struct { u8 lo, hi; } part; }`, returned by its byte (Rnd).
+- [code] constructor: `daddu $v0, $a0, $zero` first and all stores through `$v0` -> the file is `-O1`; try `--flags "-O1"` on a unit with one such miss, it may be two files (cdataswap / cmotbase).
+- [code] in a loop over `glob.arr[i]` the base register is `glob + i * size` with large offsets, ours a member of the first element -> the element type is `aligned(16)`; the one member with its own
+  `lui %hi(glob + x)` goes through a reference, `set(glob.arr[i].on, 0)` (GXSetChanCtrl).
+- [flow] compare tree (`beq 4; slti 5; slti 9; slti 6`) where ours makes a jump table -> all values of the enum are written out, with one far away (`case 0xFF:`) (GXSetChanCtrl).
+- [flow] a search loop that is not turned round (test at the top, `b` at the bottom) -> `do { if (found) { break; } if (end) { return; } i++; } while (1);` (GXLoadLightObjImm).
+- [regs] a constant sits in the register of a result of the function (`0.5f` in the register of `k1`), so the scratch registers are exchanged -> `k1 = 0.5f;` is written into that variable (GXInitLightDistAttn, FAKE).

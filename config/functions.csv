@@ -2952,11 +2952,11 @@ main,0x1ad778,24,__9cDataSwap,cdataswap,game,
 main,0x1ad790,36,_$_9cDataSwap,cdataswap,game,
 main,0x1ad7b8,8,SwapOut__9cDataSwapUiUiUi,cdataswap,game,main:0x16ae80
 main,0x1ad7c0,8,SwapIn__9cDataSwap,cdataswap,game,main:0x102ea0
-main,0x1ad7d0,20,__8cMotBase,cdataswap,game,
-main,0x1ad7e8,140,set__8cMotBaseP6cModelUiR6tagVecT3Uc,cdataswap,game,
-main,0x1ad878,72,set__8cMotBaseP6cModelR6tagVecT2Uc,cdataswap,game,
-main,0x1ad8c0,96,adjust__8cMotBase,cdataswap,game,
-main,0x1ad920,496,move__8cMotBase,cdataswap,game,
+main,0x1ad7d0,20,__8cMotBase,cmotbase,game,
+main,0x1ad7e8,140,set__8cMotBaseP6cModelUiR6tagVecT3Uc,cmotbase,game,
+main,0x1ad878,72,set__8cMotBaseP6cModelR6tagVecT2Uc,cmotbase,game,
+main,0x1ad8c0,96,adjust__8cMotBase,cmotbase,game,
+main,0x1ad920,496,move__8cMotBase,cmotbase,game,
 main,0x1adb10,32,gameInit__7Cockpit,cockpit,game,main:0x119e28
 main,0x1adb30,136,roomInit__7Cockpit,cockpit,game,
 main,0x1adbb8,88,move__7Cockpit,cockpit,game,

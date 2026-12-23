@@ -5,7 +5,7 @@
 #include "atari.h"
 #include "cam_ctrl.h"
 #include "camera.h"
-#include "cdataswap.h"
+#include "cmotbase.h"
 #include "dmg.h"
 #include "em.h"
 #include "em_atck.h"

@@ -1,5 +1,4 @@
 #include "rnd.h"
-#include "include_asm.h"
 
 u16 Random;
 
@@ -8,7 +7,28 @@ void RndInit(u16 seed)
     Random = seed;
 }
 
-INCLUDE_ASM(Rnd__Fv);
+/* The number as a whole and by its bytes */
+union RND_WORK {
+    u16 all;
+    struct {
+        u8 lo;
+        u8 hi;
+    } part;
+};
+
+u8 Rnd()
+{
+    u16 old = Random;
+    RND_WORK r;
+
+    r.all = Random;
+    r.all = (((r.all >> 1) + (r.all >> 8)) & 0xff) << 8 | ((r.all >> 1) & 0xff);
+    if (r.all == old) {
+        r.all += 0x101;
+    }
+    Random = r.all;
+    return r.part.hi;
+}
 
 /* 0 <= x < 1 */
 f32 fRand0_1()
