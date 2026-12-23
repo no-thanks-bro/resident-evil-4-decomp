@@ -7,8 +7,14 @@
    Read again, no new form compiled: the third test keeps its target at `lw a2, pG` and has an empty slot, so its slot was looked for when that load
    did not yet count as done. redundant_insn (reorg.c) gives up at a label: probably one stood between the second and the third test that is gone
    in the finished code. Next idea: `tools/permute.py` with --odd on this function only.
+   Fourth session, about 170 forms by hand more and 9 minutes of `permute.py --odd`, all 99.88% or worse: 120 dead variables between the tests (not the 100 insns that redundant_insn looks back), a variable
+   for the result (also one that only ever gets 1), and blocks that stand twice: the call, the third test, or the first 1 to 20 lines behind the call, in both branches
+   of a test of any of the three flags or of the flag word itself (it lies in $a0, so the test would cost nothing). The call with its argument alone is
+   never joined again (2 insns are too few), the lines behind it are joined but change the registers. Two things must be explained at once: the third
+   test does not see the `lw` as done, and it does not take a copy of it into its slot either, though the first test does. Both fit a test that reorg never tried to fill
+   (it jumped to something else until relax_delay_slots), or code whose basic block reorg no longer knows (joined by the last jump pass).
    When it matches: take out the 25 `template ... cManager<...>` lines in front of it, this function makes those copies by itself. */
-static void roomInit()
+void roomInit()
 {
     STA_ON(STATUS_FLAG_72);
     DPF_OFF(DISP_FLAG_12);
