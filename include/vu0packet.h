@@ -236,10 +236,10 @@ inline void StoreQuad(OTW* otw, u64 lo, u64 hi)
 {
     PACKET_PTR next;
     next.p = otw->vif1_ptr;
-    asm("pcpyld $8, %2, %1\n"
+    asm("pcpyld $8, %3, %2\n"
         "sq $8, 0(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(next.p) : "r"(lo), "r"(hi), "0"(next.p) : "$8", "memory");
+        : "=&r"(next.p) : "0"(next.p), "r"(lo), "r"(hi) : "$8", "memory");
     otw->vif1_ptr = next.p;
 }
 
@@ -247,11 +247,11 @@ inline void StoreQuad(OTW* otw, u64 lo, u32 z, u32 w)
 {
     PACKET_PTR next;
     next.p = otw->vif1_ptr;
-    asm("pextlw $8, %3, %2\n"
-        "pcpyld $9, $8, %1\n"
+    asm("pextlw $8, %4, %3\n"
+        "pcpyld $9, $8, %2\n"
         "sq $9, 0(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(next.p) : "r"(lo), "r"(z), "r"(w), "0"(next.p) : "$8", "$9", "memory");
+        : "=&r"(next.p) : "0"(next.p), "r"(lo), "r"(z), "r"(w) : "$8", "$9", "memory");
     otw->vif1_ptr = next.p;
 }
 
@@ -259,12 +259,12 @@ inline void StoreQuad(OTW* otw, u32 x, u32 y, u32 z, u32 w)
 {
     PACKET_PTR next;
     next.p = otw->vif1_ptr;
-    asm("pextlw $8, %2, %1\n"
-        "pextlw $9, %4, %3\n"
+    asm("pextlw $8, %3, %2\n"
+        "pextlw $9, %5, %4\n"
         "pcpyld $10, $9, $8\n"
         "sq $10, 0(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(next.p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(next.p) : "$8", "$9", "$10", "memory");
+        : "=&r"(next.p) : "0"(next.p), "r"(x), "r"(y), "r"(z), "r"(w) : "$8", "$9", "$10", "memory");
     otw->vif1_ptr = next.p;
 }
 
@@ -272,12 +272,12 @@ inline void StoreQuadF(OTW* otw, u32 x, u32 y, f32 z, f32 w)
 {
     PACKET_PTR next;
     next.p = otw->vif1_ptr;
-    asm("pextlw $8, %2, %1\n"
-        "pextlw $9, %4, %3\n"
+    asm("pextlw $8, %3, %2\n"
+        "pextlw $9, %5, %4\n"
         "pcpyld $10, $9, $8\n"
         "sq $10, 0(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(next.p) : "r"(x), "r"(y), "r"(z), "r"(w), "0"(next.p) : "$8", "$9", "$10", "memory");
+        : "=&r"(next.p) : "0"(next.p), "r"(x), "r"(y), "r"(z), "r"(w) : "$8", "$9", "$10", "memory");
     otw->vif1_ptr = next.p;
 }
 
@@ -285,9 +285,9 @@ inline void StoreQuad(OTW* otw, u128 v)
 {
     PACKET_PTR next;
     next.p = otw->vif1_ptr;
-    asm("sq %1, 0(%0)\n"
+    asm("sq %2, 0(%0)\n"
         "addiu %0, %0, 16"
-        : "=&r"(next.p) : "r"(v), "0"(next.p) : "memory");
+        : "=&r"(next.p) : "0"(next.p), "r"(v) : "memory");
     otw->vif1_ptr = next.p;
 }
 
