@@ -500,3 +500,12 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `tvModeWide` (tv_mode): with the `getMes()` that checks its number all instructions are right, `$s7` / `$fp` swapped; the call of choice 2 stands twice behind a test that is not known, see the parked text.
   `getCursor` (`sel_no + 1` belongs inside the inner one). Each leaves shifts that combine removes, so the loop pass counts about 10 more.
   Not the cause in `MercSysMoveStart`: the same getters for `getLineSpace` and `getHeight`, 81 forms, change nothing there.
+- Forced places of the module files, third round (H6d; `initShutter` of r221, `barredTask` of r206 and `bridgeTask` of r209 are solved, see the last three entries of `process/idioms.md`). What failed besides the forms named above:
+  `em10`: `return` in place of or beside `break`, a block or `do { } while (0)` around it: only two jumps in a row to the end of the `switch` give the code without optimisation. `Em31DamageCk2`: 3,600 permutations; with `yarare`
+  loaded in both arms of the test of `kind` 87.8%. `Em3fNextAct`: 27 forms (tail in both arms, `return ret`, results of `Em3fSetMode` kept) and 1,600 permutations; `bool ret` 96.4%, but it adds a `sltu`. `Em21DamageCk`: 3,400 permutations.
+  `throwLantern`: 2,700. `setRouteB`, `D`: `if (is_first)` (a parameter nobody reads) empty, with `num = 0`, around `memset`; the choices in a `do while (0)` with `break`; `num`, `em`, `is_new` inside the macro block: at best 92%.
+  `emTask0` of r301: 30 forms (`break` in every kind of loop, flag, inline function,
+  empty `else`); the block in front of `break` stays in the loop. `moveList` of r51f: `else if` 99.07%: the game looks at up / down again when neither left nor right is pressed; inline function 96.8%.
+  `moveFire` of pl_wep33: the dead number is no argument of `EstSet` (98.9%, `li t0` too early). `pieceBoard`: one variable, `else if`, hand first, 20 forms of the two lines behind it: at best 86%;
+  3,900 permutations: 99.18% with `piece->model` read again in the last line: `piece` must live longer or `wk` be used more often.
+  `crankTask` of r30d: the game's code tests at the bottom and jumps back into the block, three times: `while` with a `break` at its end is what stood there, no `if` can give it.

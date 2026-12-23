@@ -394,3 +394,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [flow] A branch with an empty slot that keeps its first target, though the first instructions there stand already in the slots of the branches in front of it (ours jumps behind them) -> in front of
   the label at its target stands the note of a loop that vanished (reorg.c, `mostly_true_jump`: such a branch counts as the end of a loop). An empty `do { } while (0)` as the last statement of the `if` gives it, FAKE (roomInit).
   Found by 17,000 random structures (none) and 200 with statements without effect (four): cut the function down, put 200 to 300 functions in one file, and look for the picture in the output, not for the score.
+- [regs] two saved registers change places, their priorities nearly equal (`lreg.py`), and one life must be one or two instructions longer -> a local of a narrower or other signed type than its value: `s16 room_no = pG->room_no;`.
+  The widening counts for the life and is gone in the finished code; `int`, `u16` or a cast do nothing (bridgeTask of r209, found by `permute.py`; before, a macro with a block of its own had to do it).
