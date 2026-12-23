@@ -212,6 +212,8 @@ public:
         mes[no].ot_no = ot;
     }
     void setQueue(int no, MES_CHAR* queue) { getMes(no)->setQueue(queue); }
+    void setNumber(int no, u32 num, u16 digit, u32 which) { mes[no].setNumber(num, digit, which); }
+    int getSelect(int no) { return mes[no].result; }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }
     int getFontHeight(int no) { return getMes(no)->getHeight(); }
     void setLanguage(u8);

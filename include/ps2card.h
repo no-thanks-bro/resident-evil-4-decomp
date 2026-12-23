@@ -6,8 +6,12 @@
 /* What the functions return, as in the GameCube's library */
 #define CARD_RESULT_READY 0
 #define CARD_RESULT_BUSY -1
+#define CARD_RESULT_WRONGDEVICE -2
 #define CARD_RESULT_NOCARD -3
 #define CARD_RESULT_NOFILE -4
+#define CARD_RESULT_IOERROR -5
+#define CARD_RESULT_BROKEN -6
+#define CARD_RESULT_NOPERM -10
 #define CARD_RESULT_ENCODING -13
 #define CARD_RESULT_FATAL_ERROR -128
 
@@ -46,16 +50,16 @@ extern "C" {
 void CARDInit();
 s32 CARDProbeEx(s32 chan, s32* memSize, s32* sectorSize);
 s32 CARDGetStatus(s32 chan, s32 fileNo, CARDStat* stat);
-s32 CARDSetStatusAsync();
+s32 CARDSetStatusAsync(s32 chan, s32 fileNo, CARDStat* stat, void* callback);
 s32 CARDGetResultCode(s32 chan);
-s32 CARDMountAsync();
+s32 CARDMountAsync(s32 chan, void* workArea, void* detachCallback, void* attachCallback);
 s32 CARDUnmount(s32 chan);
-s32 CARDCheckAsync();
-s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed);
+s32 CARDCheckAsync(s32 chan, void* callback);
+s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed, s32* filesNotUsed);
 s32 CARDOpen(s32 chan, const char* fileName, CARDFileInfo* info);
 s32 CARDClose(CARDFileInfo* info);
-s32 CARDReadAsync(CARDFileInfo* info, void* buf, s32 length);
-s32 CARDWriteAsync(CARDFileInfo* info, void* buf);
+s32 CARDReadAsync(CARDFileInfo* info, void* buf, s32 length, s32 offset, void* callback);
+s32 CARDWriteAsync(CARDFileInfo* info, void* buf, s32 length, s32 offset, void* callback);
 }
 
 #endif

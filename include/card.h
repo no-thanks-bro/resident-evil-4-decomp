@@ -4,82 +4,148 @@
 #include "types.h"
 #include "id_sys.h"
 #include "cdataswap.h"
+#include "game.h"
+#include "global.h"
+#include "item.h"
+#include "main_mem.h"
+#include "merchant.h"
+#include "ps2card.h"
+#include "roomdata.h"
+#include "sscrn.h"
 
 struct _ID_FILE_HEADER;
 class cCard;
 
+enum { SAVE_FILE_NUM = 20, SAVE_VERSION = 0x100 };
+
+/* SAVE_INFO::type */
+enum {
+    SAVE_NORMAL = 1,
+    SAVE_CHAPTER = 2, /* at the end of a chapter */
+    SAVE_CLEAR = 3    /* at the end of the game */
+};
+
+/* The start of a saved game: what the list shows of it */
+struct SAVE_INFO {
+    u32 crc;                         /* 0x00: of the rest */
+    u32 version;                     /* 0x04 */
+    u32 type;                        /* 0x08 */
+    u8 field_0x0c[0x8];              /* 0x0C */
+    u32 game_time;                   /* 0x14: in seconds */
+    u8 room;                         /* 0x18 */
+    u8 stage;                        /* 0x19 */
+    u16 save_cnt;                    /* 0x1A */
+    u16 field_0x1c;                  /* 0x1C */
+    u8 level;                        /* 0x1E: the difficulty */
+    u8 chapter;                      /* 0x1F */
+} __attribute__((aligned(16)));
+
+/* A saved game */
+struct SAVE_DATA {
+    u32 crc_info;                    /* 0x0000: of the next 0x1C bytes */
+    u32 version;                     /* 0x0004 */
+    s32 type;                        /* 0x0008 */
+    u8 field_0x0c[0x4];              /* 0x000C */
+    SAVE_GLOBAL global;              /* 0x0010 */
+    _ITEM_SAVE_DATA item;            /* 0x3520 */
+    ROOM_SAVE_HEAD room_head;        /* 0x4724 */
+    ROOM_SAVE room[108];             /* 0x4734 */
+    SSCRN_SAVE_DATA sscrn;           /* 0xA254 */
+    MERCHANT_DATA merchant;          /* 0xA258 */
+    u32 crc;                         /* 0xA55C */
+    /* size 0xA560 */
+};
+
+/* What is kept for all saved games, as it is on the card */
+struct SYSTEM_SAVE_DATA {
+    SYSTEM_SAVE save;                /* 0x00 */
+    u32 crc;                         /* 0x38 */
+    /* size 0x3C */
+};
+
 struct CARD_SLOT_INFO {
-    s32 field_0x00;                  /* 0x00 */
-    u8 field_0x04;                   /* 0x04 ? */
-    u8 field_0x05;                   /* 0x05 */
-    u8 field_0x06;                   /* 0x06 ? */
-    u8 field_0x07;                   /* 0x07 ? */
-    s32 field_0x08;                  /* 0x08 */
-    s32 field_0x0c;                  /* 0x0C */
-    s32 field_0x10;                  /* 0x10 */
-    s32 field_0x14;                  /* 0x14 */
-    s32 field_0x18;                  /* 0x18 ? */
-    u8 field_0x1c;                   /* 0x1C ? */
-    s8 field_0x1d;                   /* 0x1D ? */
-    u8 field_0x1e;                   /* 0x1E */
-    u8 field_0x1f;                   /* 0x1F */
-    s32 field_0x20;                  /* 0x20 */
-    s32 field_0x24;                  /* 0x24 ? */
-    s32 field_0x28;                  /* 0x28 */
-    u8 field_0x2c[0xc];              /* 0x2C */
-    s32 field_0x38[12];              /* 0x38 */
-    s32 field_0x68;                  /* 0x68 ? */
-    u8 field_0x6c[0x20];             /* 0x6C */
-    s32 field_0x8c;                  /* 0x8C */
-    u8 field_0x90[0x8];              /* 0x90 */
-    u16 field_0x98;                  /* 0x98 ? */
-    u8 field_0x9a[0x16];             /* 0x9A */
-    s32 field_0xb0;                  /* 0xB0 ? */
-    /* size 0xB4 or more */
+    s32 chan;                        /* 0x00: 2 = no card */
+    u32 flag;                        /* 0x04 */
+    s32 mem_size;                    /* 0x08 */
+    s32 sector_size;                 /* 0x0C */
+    s32 free;                        /* 0x10: clusters */
+    s32 file[SAVE_FILE_NUM];         /* 0x14: 1 = is there, 2 = broken, 4 = of another version */
+    CARDFileInfo info;               /* 0x64: the open file */
+    CARDStat stat;                   /* 0x78 */
+    u8 field_0xb4[0x30];             /* 0xB4 */
+    /* size 0xE4 */
+};
+
+/* A piece of music that goes on behind the screen */
+struct CARD_BGM {
+    u32 id;                          /* 0x00: 0xFFFFFFFF = none */
+    s8 vol;                          /* 0x04 */
 };
 
 class cCard {
 public:
-    CARD_SLOT_INFO field_0x00;       /* 0x00 */
-    u8 field_0xb4[0x20];             /* 0xB4 */
-    s32 field_0xd4;                  /* 0xD4 ? */
-    u8 field_0xd8[0x30];             /* 0xD8 */
-    s32 field_0x108;                 /* 0x108 ? */
-    u8 field_0x10c[0xe0];            /* 0x10C */
-    s32 field_0x1ec;                 /* 0x1EC ? */
-    u8 field_0x1f0[0x10];            /* 0x1F0 */
-    s32 field_0x200;                 /* 0x200 ? */
-    u8 field_0x204[0xcc];            /* 0x204 */
-    void* field_0x2d0;               /* 0x2D0 */
-    s32 field_0x2d4;                 /* 0x2D4 */
-    s32 field_0x2d8;                 /* 0x2D8 */
-    void* field_0x2dc[20];           /* 0x2DC */
-    void* field_0x32c;               /* 0x32C */
-    s32 field_0x330;                 /* 0x330 */
-    void* field_0x334;               /* 0x334 */
-    s32 field_0x338;                 /* 0x338 */
-    s32 field_0x33c;                 /* 0x33C */
-    s32 field_0x340;                 /* 0x340 ? */
-    s32 field_0x344;                 /* 0x344 */
-    s32 field_0x348;                 /* 0x348 */
-    u8 field_0x34c[3][0x8];          /* 0x34C ?: s8 first in each */
-    u8 field_0x364[0x4];             /* 0x364 */
-    s32 field_0x368;                 /* 0x368 */
-    s32 field_0x36c;                 /* 0x36C ? */
-    s32 field_0x370;                 /* 0x370 */
-    s32 field_0x374;                 /* 0x374 */
-    u8 field_0x378[0x44];            /* 0x378 */
-    cDataSwap field_0x3bc;           /* 0x3BC */
-    s32 field_0x3d4;                 /* 0x3D4 ? */
-    s32 field_0x3d8;                 /* 0x3D8 ? */
-    s32 field_0x3dc;                 /* 0x3DC */
-    /* size 0x3E0 or more */
+    u32 use_size;                    /* 0x00: the memory it needs */
+    u8 step;                         /* 0x04: the line of the table of functions */
+    u8 step2;                        /* 0x05: the steps below it */
+    u8 step3;                        /* 0x06 */
+    u8 step4;                        /* 0x07 */
+    u32 stop_flag;                   /* 0x08: what stood in GLOBAL_WORK before */
+    u32 disp_flag;                   /* 0x0C */
+    s32 flag;                        /* 0x10: 1 = saved, 2 = the list comes in */
+    s32 mode;                        /* 0x14: access_mode */
+    s32 kind;                        /* 0x18: 0 = a saved game, 1 = the system data */
+    u8 slot_no;                      /* 0x1C */
+    s8 file_no;                      /* 0x1D */
+    u8 file_num;                     /* 0x1E */
+    u8 retry;                        /* 0x1F */
+    s32 error;                       /* 0x20 */
+    CARD_SLOT_INFO slot[3];          /* 0x24 */
+    SAVE_DATA* save_data;            /* 0x2D0 */
+    u32 save_size;                   /* 0x2D4 */
+    SAVE_INFO* info_buf;             /* 0x2D8 */
+    SAVE_INFO* info[SAVE_FILE_NUM];  /* 0x2DC */
+    SYSTEM_SAVE_DATA* sys_save;      /* 0x32C */
+    u32 sys_size;                    /* 0x330 */
+    u32* mes_data;                   /* 0x334 */
+    u32* data;                       /* 0x338: the file of the screen */
+    s32 wait;                        /* 0x33C: frames that a text stays */
+    s32 snd_wait;                    /* 0x340 */
+    s32 result;                      /* 0x344: of the last card function */
+    CARD_BGM bgm[4];                 /* 0x348 */
+    u32 snd_id;                      /* 0x368 */
+    s32 field_0x36c;                 /* 0x36C */
+    s32 end;                         /* 0x370 */
+    s32 active;                      /* 0x374 */
+    u8 field_0x378[0x4];             /* 0x378 */
+    char file_name[0x40];            /* 0x37C */
+    cDataSwap swap;                  /* 0x3BC */
+    s32 screen_w;                    /* 0x3D4: before */
+    s32 mes_no;                      /* 0x3D8: of the error */
+    u32 sys_flag;                    /* 0x3DC: SYSTEM_SAVE::field_0x04 on the card */
+    u8 field_0x3e0[0x4];             /* 0x3E0 */
+    /* size 0x3E4 */
 
-    enum access_mode { access_mode_0 };
+    enum access_mode { ACCESS_LOAD, ACCESS_SAVE, ACCESS_FIRST_CHECK };
 
     cCard();
 
     ~cCard();
+
+    void* operator new(u32 size) { return mem_calloc(size, NULL, 0, true, 13, 16); }
+    void operator delete(void* p) { Mem_free(p); }
+
+    void setStep(u8 no)
+    {
+        step = no;
+        step2 = 0;
+        step3 = 0;
+        step4 = 0;
+    }
+    s8 getStep() { return step; }
+    s8 getSlotNo() { return slot_no; }
+    SAVE_INFO* getInfo(s8 no) { return info[no]; }
+    void flagOff(int no) { flag &= ~no; }
+    CARD_SLOT_INFO* getSlot(int no) { return &slot[no]; }
     void slotSelect();
     void inSlotCheck();
     void dataSelect();
@@ -120,24 +186,25 @@ public:
     int cmpSaveTime(int, int);
 };
 
+/* The list of the saved games */
 class CardID {
 public:
     u8 field_0x00[0x4];              /* 0x00 */
-    s32 field_0x04;                  /* 0x04 ? */
-    _ID_FILE_HEADER* field_0x08;     /* 0x08 ? */
-    _ID_FILE_HEADER* field_0x0c;     /* 0x0C ? */
-    _ID_FILE_HEADER* field_0x10;     /* 0x10 ? */
-    _ID_FILE_HEADER* field_0x14;     /* 0x14 ? */
-    _ID_FILE_HEADER* field_0x18;     /* 0x18 ? */
-    _ID_FILE_HEADER* field_0x1c;     /* 0x1C ? */
-    s32 field_0x20;                  /* 0x20 */
-    IDSystem field_0x24;             /* 0x24 */
-    s32 field_0x78;                  /* 0x78 */
-    s8 field_0x7c;                   /* 0x7C */
-    s8 field_0x7d;                   /* 0x7D ? */
-    u8 field_0x7e;                   /* 0x7E ? */
-    u8 field_0x7f;                   /* 0x7F ? */
-    /* size 0x80 or more */
+    u32 tex_data;                    /* 0x04 */
+    _ID_FILE_HEADER* save_id;        /* 0x08: the frame when saving */
+    _ID_FILE_HEADER* line_id;        /* 0x0C: a line of the list */
+    _ID_FILE_HEADER* list_id;        /* 0x10 */
+    _ID_FILE_HEADER* load_id;        /* 0x14: the frame when loading */
+    _ID_FILE_HEADER* window_id;      /* 0x18 */
+    _ID_FILE_HEADER* ada_line_id;    /* 0x1C */
+    u32 action;                      /* 0x20 */
+    IDSystem ids;                    /* 0x24 */
+    s32 mode;                        /* 0x78 */
+    s8 state;                        /* 0x7C */
+    s8 step;                         /* 0x7D */
+    u8 field_0x7e;                   /* 0x7E */
+    u8 field_0x7f;                   /* 0x7F */
+    /* size 0x80 */
 
     void updateSaveInfo(cCard*);
     void init(int, u32*, cCard*);

@@ -122,7 +122,7 @@ s32 CARDGetStatus(s32 chan, s32 fileNo, CARDStat* stat)
     return result;
 }
 
-s32 CARDSetStatusAsync()
+s32 CARDSetStatusAsync(s32 chan, s32 fileNo, CARDStat* stat, void* callback)
 {
     return 1;
 }
@@ -162,7 +162,7 @@ s32 CARDGetResultCode(s32 chan)
     return result;
 }
 
-s32 CARDMountAsync()
+s32 CARDMountAsync(s32 chan, void* workArea, void* detachCallback, void* attachCallback)
 {
     mcRequestFirstCheck();
     return 1;
@@ -173,12 +173,12 @@ s32 CARDUnmount(s32 chan)
     return CARD_RESULT_READY;
 }
 
-s32 CARDCheckAsync()
+s32 CARDCheckAsync(s32 chan, void* callback)
 {
     return 1;
 }
 
-s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed)
+s32 CARDFreeBlocks(s32 chan, s32* byteNotUsed, s32* filesNotUsed)
 {
     s32 result;
 
@@ -222,12 +222,12 @@ s32 CARDClose(CARDFileInfo* info)
     return CARD_RESULT_READY;
 }
 
-s32 CARDReadAsync(CARDFileInfo* info, void* buf, s32 length)
+s32 CARDReadAsync(CARDFileInfo* info, void* buf, s32 length, s32 offset, void* callback)
 {
     return mcRequestLoad(info->fileNo, FILE_DATA, (u8*)buf, length) == 1;
 }
 
-s32 CARDWriteAsync(CARDFileInfo* info, void* buf)
+s32 CARDWriteAsync(CARDFileInfo* info, void* buf, s32 length, s32 offset, void* callback)
 {
     if (!mcIsExistFile(info->fileNo, FILE_DATA) || (info->iBlock != 0 && info->fileNo != FOLDER_SYSTEM)) {
         if (!mcIsExistFile(info->fileNo, FILE_DATA)) {

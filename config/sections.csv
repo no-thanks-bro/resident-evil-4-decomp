@@ -1,7 +1,7 @@
 unit,.text,.data,.rodata,.gcc_except_table,.sdata,.sbss,.bss
 crt0,0x100000,,,,,,
 cam_ctrl,,0x2ef980,0x3a7d00,,,,0x3ca000
-card,,0x2efa90,0x3a7e40,,,,0x3cb2d8
+card,,0x2efa90,0x3a7e40,,,,0x3cb4b0
 ctrl11,,,0x3a8140,,,,
 ctrl12,,,0x3a81b8,,,,
 ctrl14,,,0x3a8240,,,,

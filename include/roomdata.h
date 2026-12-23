@@ -46,6 +46,11 @@ struct ROOM_SAVE_HEAD {
     u32 field_0x08[2];   /* 0x8 */
 };
 
+struct ROOM_SAVE_DATA {
+    ROOM_SAVE_HEAD head;
+    ROOM_SAVE room[1]; /* 0x10: head.num of them */
+};
+
 class cRoomData {
 public:
     u16 room_num;         /* 0x00 */
