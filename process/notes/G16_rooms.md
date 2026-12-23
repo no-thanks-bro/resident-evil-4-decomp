@@ -28,7 +28,7 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Put these first and in the game's order; all other headers are free. `draft_room.py` reads the order from the file's start.
 - **The borders between two rooms in `.rodata` are often wrong** in `config/module_sections.csv`: a room without a name in its first literal was
   given the end of the one before. Every room begins with the marks of the table: a second "HALT ... flag_rsf.h" at the end of a room is the
-  start of the next (r10d and r10e were parts of r10c). Correct the column `.rodata`.
+  start of the next (r10d and r10e were parts of r10c; r20f, only seen when r20e gave its own data). Correct the column `.rodata`.
 - The three `cManager<cLight>::create` at the end of the code come from `light.h`: include it (in its normal place) exactly when they are there.
   It has nothing to do with "bad_alloc": some rooms have only one of the two.
 
@@ -132,7 +132,7 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `atari_info.flag |= 0x200` behind an `addiu 0x320` is one of the inlines of `atari_info.h`: `onOba`, `offOba`, `onSca`, `offSca`.
 - An inline member function must stand in the class **behind** the ones it calls; if not, the called one is in the object as a function of its own (r20e, `try.py`: "36 functions, the game has 35").
 - Tests ==1, ==0, ==2 without `slti`: `switch` on a `u32` (r20e getFenceNo).
-- A table of two dimensions in a class, `(i * 96 + this) + j * 32` with the whole offset in the load: `*(place[i] + j)`, not `place[i][j]` (r20e, class cPuzzle20e; two functions parked there).
+- A table of two dimensions in a class, `j * 32 + (i * 96 + this)` with the whole offset in the load: the element is a class with accessors, `place[i][j].getPiece()`, `.setPiece(no)`, not the member itself (r20e, cPuzzle20e: 83.5% and 95.4% -> MATCH at once).
 - `.rodata` of r212 begins 8 bytes earlier, with `noname.h`; corrected in `config/module_sections.csv`.
 - `room_sub.h`: `setPosAng` exists for models and for `cEmWrap`, with three numbers or with a `Vec`; `mesBottom()` is the long sum in front of `SceMesSet`.
 

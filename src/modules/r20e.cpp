@@ -11,7 +11,6 @@
 #include "est.h"
 #include "game.h"
 #include "global.h"
-#include "include_asm.h"
 #include "item.h"
 #include "light.h"
 #include "main_mem.h"
@@ -102,9 +101,14 @@ public:
 #define PUZZLE_SIZE 3
 #define PIECE_NUM (PUZZLE_SIZE * PUZZLE_SIZE)
 
-struct PLACE_20E {
+/* One of the nine places for the stones. */
+class cPlace20e {
+public:
     Vec pos;                         /* 0x00 */
     s8 piece;                        /* 0x10: the stone that lies here, -1 = none */
+
+    s8 getPiece() { return piece; }
+    void setPiece(int no) { piece = no; }
 };
 
 /* The picture of eight stones that are pushed about; the ninth completes it. */
@@ -115,7 +119,7 @@ public:
     int last;                        /* 0x08: the stone that is missing */
     cObj* cursor;                    /* 0x0C */
     cPiece20e piece[PIECE_NUM];      /* 0x10 */
-    PLACE_20E place[PUZZLE_SIZE][PUZZLE_SIZE]; /* 0x250 */
+    cPlace20e place[PUZZLE_SIZE][PUZZLE_SIZE]; /* 0x250 */
 
     void init();
     void setEnd();
@@ -200,8 +204,8 @@ static void itemEvent();
 static void pieceEventEnd();
 static void pieceTask();
 static void lookPuzzle();
-void puzzleEvent();
-void initPuzzle();
+static void puzzleEvent();
+static void initPuzzle();
 static void moveLid(int no, int at_once);
 static void setLidOpen(int no);
 static void openLid(int no);
@@ -921,10 +925,229 @@ static void lookPuzzle()
     SceExit();
 }
 
-/* The player pushes the stones until the picture is right. */
-INCLUDE_ASM(puzzleEvent__Fv);
+inline int cPuzzle20e::isEnd()
+{
+    for (int i = 0; i < PUZZLE_SIZE; i++) {
+        for (int j = 0; j < PUZZLE_SIZE; j++) {
+            if (place[j][i].getPiece() != place_end[j][i]) {
+                return false;
+            }
+        }
+    }
+    return true;
+}
 
-INCLUDE_ASM(initPuzzle__Fv);
+inline int cPuzzle20e::movePiece()
+{
+    int ret;
+
+    for (int i = 0; i < PIECE_NUM; i++) {
+        ret = piece[i].move();
+    }
+    return ret;
+}
+
+/* Pushes the stone under the cursor, and those between it and the gap, towards the gap. */
+inline void cPuzzle20e::slide()
+{
+    for (int i = 0; i < PUZZLE_SIZE; i++) {
+        if (place[i][y].getPiece() == -1) {
+            SndCall(6, 0, NULL, 0, 0, NULL);
+            if (i < x) {
+                for (int j = i + 1; j <= x; j++) {
+                    int no = place[j][y].getPiece();
+                    piece[no].setGoal(place[j - 1][y].pos);
+                    place[j - 1][y].setPiece(no);
+                    place[j][y].setPiece(-1);
+                }
+            } else {
+                for (int j = i - 1; j >= x; j--) {
+                    int no = place[j][y].getPiece();
+                    piece[no].setGoal(place[j + 1][y].pos);
+                    place[j + 1][y].setPiece(no);
+                    place[j][y].setPiece(-1);
+                }
+            }
+            return;
+        }
+    }
+    for (int i = 0; i < PUZZLE_SIZE; i++) {
+        if (place[x][i].getPiece() == -1) {
+            SndCall(6, 0, NULL, 0, 0, NULL);
+            if (i < y) {
+                for (int j = i + 1; j <= y; j++) {
+                    int no = place[x][j].getPiece();
+                    piece[no].setGoal(place[x][j - 1].pos);
+                    place[x][j - 1].setPiece(no);
+                    place[x][j].setPiece(-1);
+                }
+            } else {
+                for (int j = i - 1; j >= y; j--) {
+                    int no = place[x][j].getPiece();
+                    piece[no].setGoal(place[x][j + 1].pos);
+                    place[x][j + 1].setPiece(no);
+                    place[x][j].setPiece(-1);
+                }
+            }
+            return;
+        }
+    }
+}
+
+#define LIMIT(value, max) ((value) < 0 ? 0 : (value) > (max) ? (max) : (value))
+
+inline int cPuzzle20e::move()
+{
+    if (isEnd() == true) {
+        return true;
+    }
+    if (Key.rep & 0x4000000) {
+        x++;
+    }
+    if (Key.rep & 0x8000000) {
+        x--;
+    }
+    if (Key.rep & 0x2000000) {
+        y++;
+    }
+    if (Key.rep & 0x1000000) {
+        y--;
+    }
+    x = LIMIT(x, PUZZLE_SIZE - 1);
+    y = LIMIT(y, PUZZLE_SIZE - 1);
+    if (cursor) {
+        Vec pos = place[x][y].pos;
+        pos.y += 20.0f;
+        cursor->pos = pos;
+        cursor->be_flag |= 0x2;
+    }
+    if (movePiece()) {
+        return false;
+    }
+    if (Key.trg & 0x80000000) {
+        if (place[x][y].getPiece() != -1) {
+            slide();
+        }
+    }
+    return false;
+}
+
+/* The player pushes the stones until the picture is right. */
+static void puzzleEvent()
+{
+    SceEventStart(false);
+    CamCtrl.CutCall(5);
+    SceSleep(1);
+
+    int is_end = false;
+    SceMesSet(0, 0x200, 1, 100, mesBottom());
+    switch (SceMesGetSelection()) {
+    case 0:
+    case 1:
+        break;
+    case -1:
+    case 2:
+        is_end = true;
+        break;
+    }
+    while (!is_end) {
+        if (pWork->puzzle.move() == true) {
+            pWork->puzzle.hideCursor();
+            for (int i = 0; i < 30; i++) {
+                pWork->puzzle.movePiece();
+                SceSleep(1);
+            }
+            RSF_ON(pG->room_no, 3);
+            SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)lookPuzzle, NULL, 1);
+            SceExec(20, (void*)pieceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceMesSet(1, 0, 1, 100, mesBottom());
+            break;
+        }
+        if (Key.trg & 0x40000000) {
+            pWork->puzzle.hideCursor();
+            break;
+        }
+        SceSleep(1);
+    }
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceExit();
+}
+
+inline void cPuzzle20e::setEnd()
+{
+    int i;
+    int j;
+
+    for (i = 0; i < PUZZLE_SIZE; i++) {
+        for (j = 0; j < PUZZLE_SIZE; j++) {
+            int no = place_end[j][i];
+            place[j][i].setPiece(no);
+            if (no != -1) {
+                piece[no].setPos(place[j][i].pos);
+            }
+        }
+    }
+}
+
+inline void cPuzzle20e::init()
+{
+    int i;
+    int j;
+    int no = 0;
+
+    for (i = 0; i < PUZZLE_SIZE; i++) {
+        for (j = 0; j < PUZZLE_SIZE; j++, no++) {
+            cObj* obj = SmdGetObjPtr(piece_smd_no[j][i]);
+            if (obj) {
+                obj->be_flag |= 0x20;
+                place[j][i].pos = obj->pos;
+                piece[no].init(obj);
+            }
+        }
+    }
+    cursor = SmdGetObjPtr(0x48);
+    if (cursor) {
+        cursor->be_flag |= 0x20;
+        cursor->be_flag &= ~0x2;
+        cursor->field_0x154 = 2;
+    }
+    last = no - 1;
+    piece[last].setOff();
+    x = PUZZLE_SIZE - 1;
+    y = PUZZLE_SIZE - 1;
+    place[PUZZLE_SIZE - 1][PUZZLE_SIZE - 1].setPiece(-1);
+    for (i = 0; i < PUZZLE_SIZE; i++) {
+        for (j = 0; j < PUZZLE_SIZE; j++) {
+            int piece_no = place_start[j][i];
+            place[j][i].setPiece(piece_no);
+            if (piece_no != -1) {
+                piece[piece_no].setPos(place[j][i].pos);
+            }
+        }
+    }
+}
+
+static void initPuzzle()
+{
+    pWork->puzzle.init();
+    if (!RSF_CK(pG->room_no, 3)) {
+        SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)puzzleEvent, NULL, 1);
+        SceAtSetEnable(0xD, false);
+        moveDoor(0, 1);
+    } else {
+        pWork->puzzle.setEnd();
+        if (!RSF_CK(pG->room_no, 4)) {
+            SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)lookPuzzle, NULL, 1);
+            SceExec(20, (void*)pieceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            moveDoor(0, 1);
+        } else {
+            pWork->puzzle.showLast();
+            moveDoor(1, 1);
+            SceAtSetEnable(0x11, false);
+        }
+    }
+}
 
 static void moveLid(int no, int at_once)
 {

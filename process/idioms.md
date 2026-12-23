@@ -249,3 +249,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   the compiler puts such arguments into a register of their own (about 190 insns, inline functions and notes counted). The game has more in front: a small inline in an earlier `case` (SubScreenExit).
 - [regs] `lui; addiu; lw n(v0)` for a global structure anew at each use, where ours folds to `%lo(sym+n)`: a pointer set at the top, `SUB_SCREEN* wk = &SubScreenWk;`, that found no register (ItemExamine::idSet).
 - [regs] `$v1` in ours for every value kept on the stack, `$v0` in the game: ours needs a second register for them somewhere; look for the one place where `$v0` is taken, e.g. two statements exchanged behind a call (idSet).
+- [code] `tbl[a][b].x` of a class member: the game has `b * size + (a * row + this)`, ours adds `this` a second time or last -> the element has accessors, `tbl[a][b].getX()` / `.setX(v)`; the return type counts
+  (`s8`, not `int`), `.pos` of the same element is read directly (cPuzzle20e, r20e). Try accessors of the element before pointer forms.
