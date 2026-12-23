@@ -1,24 +1,15 @@
-/* drawFrame__FPv, 0x2564a8 (static, no name in the game; the name is ours). Best 52.67%, [code], ours 274 instructions, the original 281.
-   It cannot match before the sister form of AddQuad() is allowed (`sd, sw, sw, addiu 16`, the DMA tag; 17 functions of main, the others:
-   func_00282C78 (cloth), create_screen_tex, create_screen_tex_sci (eff_sys), Esp03_Trans, Esp04_Trans, EspTransMesh, 0x20a000 (fade),
-   dma_end__6FILTERP3OTW, 0x2206d8 (id_tex), 0x221808 0x221bc8 0x222230 0x222598 0x222958 (light), otw_copy_buffer, otw_draw_env).
-   With it, as below, the code up to the loop is the same but for registers (TEX0 and CLAMP are Sony's macros, 9 = two int variables).
+/* drawFrame__FPv, 0x2564a8 (static, no name in the game; the name is ours). Best 55.87%, [code], ours 280 instructions, the original 281.
+   The code up to the loop is the same but for registers (TEX0 and CLAMP are Sony's macros, 9 = two int variables).
    Left:
-   - `half` is a u16 the compiler does not know to be zero-extended: `andi` at each use, so (0x800 - half) << 4 and the end of the loop
-     are calculated in the loop, not in front of it;
-   - the count in endPacket(): `num + 1` is calculated from num, not folded back; the tag gets num as its own u32 -> u64 conversion:
-     probably two more inline functions with a u32 parameter (setDmaTag(dma, num + 1), setGifTag(tag, num));
-   - the first two quadwords: `q` moved on 16 at a time with a copy between, ours folds + 16 and + 32. */
+   - `half` is a u16 the compiler does not know to be zero-extended: one `andi` in the loop, so (0x800 - half) << 4 and the end of the loop
+     are calculated in the loop, not in front of it; the shift there is `dsll` without a zero extension (an int made u64, then << 4);
+     x is an int (`slt`, mask -0x20). Ours moves these out of the loop. u16, s16, int, u32 as the type of the parameter: no difference
+     but for `sltu`;
+   - the first two quadwords: `v0 = s6; v0 += 0x10; t9 = v0; v0 += 0x10; sw v0`: ours folds + 0x10 and + 0x20, with BeginTag() too;
+   - the end: num + 1 is calculated from num, not folded back.
+   Not tried: the shift as (u64)(0x800 - half) << 4; the end written as in otw_copy_buffer (ps2_dealtim2: own pointer `tag`). */
+#include "libgraph.h"
 #include "vu0packet.h"
-inline void AddQuad(u64*& p, u64 lo, u32 z, u32 w)
-{
-    asm("sd %1, 0(%0)\n"
-        "sw %2, 8(%0)\n"
-        "sw %3, 12(%0)\n"
-        "addiu %0, %0, 16"
-        : "=&r"(p) : "r"(lo), "r"(z), "r"(w), "0"(p) : "memory");
-}
-
 #define SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld) \
     ((u64)(tbp) | ((u64)(tbw) << 14) | ((u64)(psm) << 20) | ((u64)(tw) << 26) | ((u64)(th) << 30) | ((u64)(tcc) << 34) \
      | ((u64)(tfx) << 35) | ((u64)(cbp) << 37) | ((u64)(cpsm) << 51) | ((u64)(csm) << 55) | ((u64)(csa) << 56) | ((u64)(cld) << 61))
@@ -39,7 +30,7 @@ inline void setTexture(OTW* otw, u32 tbp, u16 w, u16 h)
     PutQuad(otw->vif1_ptr, SET_CLAMP(2, 2, 0, w - 1, 0, h - 1), 9);
 }
 
-inline void drawStripes(OTW* otw, u16 half, u16 w, u16 h)
+inline void drawStripes(OTW* otw, u32 half, u16 w, u16 h)
 {
     for (int x = (0x100 - half) & ~0x1F; x < ((half + 0x11F) & ~0x1F); x += 32) {
         PutQuad(otw->vif1_ptr, SET_SCISSOR(x, x + 31, 0, 447), 0x41);
@@ -50,12 +41,18 @@ inline void drawStripes(OTW* otw, u16 half, u16 w, u16 h)
     }
 }
 
+inline u64 DmaTag(u32 qwc, u32 id)
+{
+    return (u64)qwc | (u64)id << 28;
+}
+
 inline void endPacket(OTW* otw, u64* dma, u64* tag)
 {
     PutQuad(otw->vif1_ptr, SET_SCISSOR(0, 511, 0, 447), 0x41);
-    u32 num = ((u32)otw->vif1_ptr - (u32)tag) / 16 - 1;
-    AddQuad(dma, (u64)(num + 1) | 0x10000000, 0, (num + 1) | 0x50000000);
-    AddQuad(tag, (u64)num | 0x8000 | (u64)1 << 60, 0xE);
+    u32 num = ((u32)otw->vif1_ptr - (u32)tag) >> 4;
+    num -= 1;
+    AddTag(dma, DmaTag(num + 1, 1), 0, (num + 1) | 0x50000000);
+    AddQuad(tag, GifTag(num, 1, 0, 0, 0, 1), 0xE);
 }
 
 void drawFrame(void* p)
@@ -75,17 +72,13 @@ void drawFrame(void* p)
             otw.InsIMG(image + y * h * 4, 0x1C00, w >> 6, 0, y, 0, 16, h);
         }
         OTW* o = &otw;
-        u64* q = (u64*)o->vif1_ptr;
-        u64* dma = q;
-        q += 2;
-        u64* tag = q;
-        q += 2;
-        o->vif1_ptr = (u128*)q;
+        u64* dma = BeginTag(o);
+        u64* tag = BeginTag(o);
         setTexture(o, 0x1C00, w, h);
         PutQuad(o->vif1_ptr, 0x31001, 0x48);
         PutQuad(o->vif1_ptr, 0x316, 0);
         PutQuad(o->vif1_ptr, 0x3F80000080808080, 1);
-        drawStripes(o, w >> 1, w, h);
+        drawStripes(o, (u16)(w >> 1), w, h);
         endPacket(&otw, dma, tag);
         otw.Close();
     }
