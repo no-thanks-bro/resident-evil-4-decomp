@@ -3270,7 +3270,7 @@ main,0x1bcb40,28,Em3fClothMove1__FP3cEmP10CLOTH_INFO,em_cloth,game,main:0x1bbdf0
 main,0x1bcb60,216,Em3fClothSet2__FP3cEmP10CLOTH_INFO,em_cloth,game,
 main,0x1bcc38,28,Em3fClothMove2__FP3cEmP10CLOTH_INFO,em_cloth,game,main:0x1bbdf0
 main,0x1bcc58,36,Em3fClothReset__FP3cEm,em_cloth,game,main:0x1bbe10
-main,0x1bcc80,1336,GetWepDmVal__FP3cEmUiUi,em_cloth,game,
+main,0x1bcc80,1336,GetWepDmVal__FP3cEmUiUi,em_dmg,game,
 main,0x1bd1b8,144,func_001BD1B8,em_set,game,
 main,0x1bd248,752,EmSetFromList__Fv,em_set,game,
 main,0x1bd538,708,EmSetFromList2__FUiUi,em_set,game,

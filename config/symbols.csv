@@ -546,3 +546,17 @@ main,0x1b8848,EspCoreKindOff__FUc
 main,0x1b8b18,EffAreaStateCk__FUi
 main,0x1b8b40,EffAreaStateSet__FUii
 main,0x31e81c,move_loop
+main,0x1cb968,checkDamage__FP6cEmBox
+main,0x1cbb98,breakBox__FP6cEmBoxUi
+main,0x1cc030,r0_init__FP6cEmBox
+main,0x1cc048,r0_move__FP6cEmBox
+main,0x1cc080,r1_stand__FP6cEmBox
+main,0x1cc108,r1_broken__FP6cEmBox
+main,0x1cc1c8,clearAt__FP6cEmBox
+main,0x1cc208,initYarare__FP6cEmBox
+main,0x1cc3f8,checkAction__FP6cEmBox
+main,0x1cc630,isBoxNear__FP6cEmBox
+main,0x1cc718,pushButton__FP6cEmBox
+main,0x1cc870,dropItem__FP6cEmBox
+main,0x321d60,box_r0_tbl
+main,0x321d70,box_r1_tbl

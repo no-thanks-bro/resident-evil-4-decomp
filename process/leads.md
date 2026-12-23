@@ -260,3 +260,11 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - em2b: 28 of 125 functions; what is known of the class, the common blocks of its attacks and the order in `process/notes/G3_em2b.md`. `lw pPL` once and four `sb` with the constants loaded before = `pPL->setRno(..)` (`model.h`).
 - The knife in the player's hand (0x158348 to 0x159974 in `pl_event` of main, from `PlKnifeMove`) is the same source as `src/modules/pl_knife.cpp`: copy it there. `WepCommonData(n)` (`weapon.h`) = the data all weapons use; `ItemMgr.bulletNum()` returns `u32`, `lockCtr` is in `pl_wep.h`.
 - `tools/image.py` gives a `lui` in the slot of a branch back a target only when the first use at the loop's head already has the same address from the `lui` in front. Without a target remain 5 such places of main, and those in the slot of a branch forwards (not looked at).
+- D7: `em_cloth`, `em_dmg` complete; `em_box` all but `checkAction` (parked: the text of `ABSF`). Not started: `em_rack`, `em_tree`, `em_barrel`, `em_shield`, D8. Start with `newunit.py`; the others are built like `src/em_box.cpp`.
+- `em_dmg` (0x1bcc80, only `GetWepDmVal` and its tables) was counted to `em_cloth`; an own unit, because the `.data` in front ends filled to 16 bytes and its own one ends on 8 (the name is a guess).
+- `CLOTH_INFO` and `CLOTH_AT` have names in `em_cloth.h`: `pen_cloth.cpp` must not define `CLOTH_AT` again. `GetWepDmVal` is in `em_dmg.h`.
+- A store that comes among the zeros far behind its neighbours (Em18ClothSet, `resist`): the same value is assigned once more in the `if` block behind it.
+- `u32 no = kind` limited at the start of a function (`movn`, other registers than ours): the parameter itself is changed, `if (kind >= 49) { kind = 2; }`.
+- `LifeDownSet` returns `int`: with `void` the register of the `lh` behind the call is `v0`, in the game `v1` (em_box checkDamage).
+- `ld` for `a == 0 && b == 0` where the game has two `lw`: the two members are pointers, not `u32` (em_box, `break_model`).
+- A message at the bottom of the picture (`lb 0x19`, `lb 0x76` of `cMes.mes[0]`): `setMes` in em_box.cpp, with `cMes.getMes(0)` in a variable.

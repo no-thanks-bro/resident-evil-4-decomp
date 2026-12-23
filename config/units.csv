@@ -69,6 +69,7 @@ start,unit,name_from,start_from,opt
 0x1b7598,eff_sys,symbol,leftovers,2
 0x1baac8,em,symbol,init,2
 0x1bbd10,em_cloth,guess,init,2
+0x1bcc80,em_dmg,guess,init,2
 0x1bd1b8,em_set,guess,constants,2
 0x1bdd48,em_atck,guess,leftovers,2
 0x1c6f88,em_barred,guess,leftovers,2

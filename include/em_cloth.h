@@ -2,6 +2,7 @@
 #define EM_CLOTH_H
 
 #include "types.h"
+#include "em_dmg.h"
 #include "vec.h"
 
 class cObjChain;
@@ -75,6 +76,5 @@ void Em3fClothMove1(cEm*, CLOTH_INFO*);
 void Em3fClothSet2(cEm*, CLOTH_INFO*);
 void Em3fClothMove2(cEm*, CLOTH_INFO*);
 void Em3fClothReset(cEm*);
-int GetWepDmVal(cEm*, u32, u32);
 
 #endif

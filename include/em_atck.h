@@ -41,7 +41,7 @@ int PlBombHitCk(tagVec*, float);
 int GetWepTargetPos(tagVec*, tagVec*, u32, u32, cEm**, u32*);
 int EmYarareContactCk(cEm*, tagVec*, float, tagVec*);
 void EmScenario(cEm*);
-void LifeDownSet(cEm*, int, int);
+int LifeDownSet(cEm*, int, int);
 int LifeDownSet2(cEm*, int, int, u32);
 void PlSetDamage(int, int, u32);
 int EmAtkHitCk(ATK_INFO*, tagVec*, tagVec*, u32);
