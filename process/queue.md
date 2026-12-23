@@ -105,10 +105,10 @@ relatives; the next agent goes on where the last one stopped.
 
 | part | state | files |
 | --- | --- | --- |
-| G1 | lane 14, 2nd session (90 of 151; `process/notes/G1_em39.md`; first the five drafts 04 0D 0E 0F 16) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
+| G1 | done (left for the tail: `Em39WarpCk` parked at 98.5%, three `cManager<cLight>::create` copies at the end of the file) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
 | G2 | lane 12, 2nd session (`em2c` 46 done, 8 parked, about 61 left; `em2d`: copy the finished helpers first; `process/notes/G2_em2c.md`) | `em2d` 76, `em2c` 72 (76% alike) |
 | G3 | lane 4, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
-| G4 | open | `em32` 63 |
+| G4 | lane 14 | `em32` 63 |
 | G5 | open | `em31` 58 |
 | G6 | open | `em36` 58 |
 | G7 | open | `em35` 57 |
