@@ -414,6 +414,8 @@ main,0x232d28,getKeyCS__FUiiiPfT3
 main,0x232dd8,getKeyCC__FUiiiPfT3
 main,0x232e60,getKeyF__FUiiiPfT3
 main,0x232f10,getKeyNone__FUiiiPfT3
+main,0x325370,cam_model_height
+main,0x325374,blend_marked
 main,0x325380,get_key_tbl
 main,0x3253c0,key_is_aligned
 main,0x31e680,up_back

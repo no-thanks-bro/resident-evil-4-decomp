@@ -289,4 +289,22 @@ inline void ClearPose(cParts* p)
         : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca));
 }
 
+/* Adds the angle, place and size that SavePoseM kept. */
+inline void AddPose(cParts* p)
+{
+    asm("lqc2 vf20, %3\n"
+        "lqc2 vf21, %4\n"
+        "lqc2 vf22, %5\n"
+        "lqc2 vf23, %0\n"
+        "lqc2 vf24, %1\n"
+        "lqc2 vf25, %2\n"
+        "vadd.xyzw vf26, vf20, vf23\n"
+        "vadd.xyzw vf27, vf21, vf24\n"
+        "vadd.xyzw vf28, vf22, vf25\n"
+        "sqc2 vf26, %0\n"
+        "sqc2 vf27, %1\n"
+        "sqc2 vf28, %2"
+        : "=m"(p->ang), "=m"(p->pos), "=m"(p->sca) : "m"(p->field_0x220), "m"(p->field_0x210), "m"(p->field_0x230));
+}
+
 #endif

@@ -14,6 +14,7 @@
 #include "ps2mtx.h"
 #include "vu0math.h"
 #include "vu0model.h"
+#include "esp_sub.h"
 #include "include_asm.h"
 
 /* Moves the model with its parts by the way it has gone since the last time. */
@@ -353,7 +354,252 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     }
 }
 
-INCLUDE_ASM(MotionMove__FP6cModelP6CAMERA);
+extern f32 g_cam_circle_dist; /* a model nearer to the camera than this is always moved */
+extern f32 g_cam_front_dist;  /* models farther in front of the camera than this move in the simple way */
+extern f32 cam_model_height;  /* the radius of a model for the test whether the camera sees it */
+extern u32 blend_marked;
+
+/* A part between two others: how far from the second to the first, in percent */
+struct MOTION_MIX {
+    u16 no;
+    u16 from;
+    u16 to;
+    u16 ratio;
+};
+
+struct MOTION_MIX_TABLE {
+    int num;
+    MOTION_MIX mix[1];
+};
+
+/* Moves the model and its parts by its motion, and by the one that is mixed in. */
+int MotionMove(cModel* model, CAMERA* camera)
+{
+    int visible = true;
+    bool scaled = false;
+    f32 ratio;
+    Vec speed;
+    Vec ang_speed;
+    Vec blend_speed;
+    Vec blend_ang;
+
+    if (model->field_0x310) {
+        model->field_0x310->field_0xd8 = model->motion.field_0xd8;
+    }
+    MOTION_INFO* info = &model->motion;
+    if (model->motion.flag & 1) {
+        MotionGetSpeed(model, info, 0, &speed, &ang_speed);
+        if (model->field_0x310) {
+            model->field_0x310->state |= 0x8000000;
+            ratio = model->field_0x310->blend_ratio;
+            if (!(model->field_0x310->state & 0x80000000)) {
+                if (ratio != 0.0f) {
+                    model->field_0x310->hokan_count = 0;
+                    MotionGetSpeed(model, model->field_0x310, 0, &blend_speed, &blend_ang);
+                    f32 rest = 1.0f - ratio;
+                    VecLinearCombination(blend_speed, ratio, speed, rest, speed);
+                    VecLinearCombination(blend_ang, ratio, ang_speed, rest, ang_speed);
+                }
+            } else {
+                if (ratio != 0.0f) {
+                    model->field_0x310->hokan_count = 0;
+                    MotionGetSpeed(model, model->field_0x310, 0, &blend_speed, &blend_ang);
+                    f32 rest = 1.0f;
+                    VecLinearCombination(blend_speed, ratio, speed, rest, speed);
+                    VecLinearCombination(blend_ang, ratio, ang_speed, rest, ang_speed);
+                }
+            }
+        }
+        MotionAddSpeed(model, info, &speed, &ang_speed);
+        model->motion.state &= ~0x400000;
+        if (!(pG->status_flag[0] & 0x8000)) {
+            if (!(pG->status_flag[0] & 0x1000)) {
+                if (model->motion.state & 0x2000000) {
+                    tagGEOM_HEXAHEDRON* frustum = CameraViewFrustumPtr(&pG->camera);
+                    tagGEOM_SPHERE sphere;
+                    sphere.pos = model->pos;
+                    sphere.radius = cam_model_height;
+                    sphere.pos.y += cam_model_height;
+                    if (PSVECDistance(&pG->camera.pos, &model->pos) < g_cam_circle_dist) {
+                        visible = true;
+                    } else if (pPL->r_no[0] == 0 && pPL->r_no[1] == 5) {
+                        Vec v;
+                        visible = false;
+                        PSMTXMultVec(pG->camera.view, &model->pos, &v);
+                        if (v.z < 0.0f) {
+                            visible = true;
+                        }
+                    } else {
+                        visible = collision_sphere_hexahedron(&sphere, frustum);
+                    }
+                }
+                if (model->motion.state & 0x200000) {
+                    Vec v;
+                    PSMTXMultVec(pG->camera.view, &model->pos, &v);
+                    if (v.z < -g_cam_front_dist) {
+                        model->motion.state |= 0x400000;
+                    }
+                }
+                if (pPL != model) {
+                    if (pG->room_no >= 0x400 && pG->room_no <= 0x404) {
+                        model->motion.state |= 0x400000;
+                    }
+                }
+            }
+        }
+    }
+    MotionMoveCore(model, info, NULL);
+    MotionSequenceCtrl(info);
+    if (visible == true) {
+        model->partsMatCalc();
+        if (model->motion.state & 0x100000) {
+            model->motion.hokan_count = 0;
+        }
+        model->motion.state &= ~0x100000;
+    } else {
+        model->motion.state |= 0x100000;
+        goto end;
+    }
+    {
+        cParts* p;
+        model->motion.flag &= ~0x2000;
+        if (model->field_0x310) {
+            model->field_0x310->state |= 0x8000000;
+            ratio = model->field_0x310->blend_ratio;
+            if (!(model->field_0x310->state & 0x80000000)) {
+                if (ratio != 0.0f) {
+                    for (p = model->parts; p; p = p->next_parts) {
+                        if (!(p->field_0x114 & 0x3000000)) {
+                            SavePoseM(p);
+                        }
+                    }
+                    MotionMoveCore(model, model->field_0x310, NULL);
+                    MotionSequenceCtrl(model->field_0x310);
+                    model->matBlend(model->field_0x310->blend_ratio, 0);
+                } else {
+                    MotionSequenceCtrl(model->field_0x310);
+                }
+            } else {
+                if (ratio != 0.0f) {
+                    for (p = model->parts; p; p = p->next_parts) {
+                        if (!(p->field_0x114 & 0x3000000)) {
+                            SavePoseM(p);
+                        }
+                    }
+                    model->motion.flag |= 0x2000;
+                    for (p = model->parts; p; p = p->next_parts) {
+                        if (!(p->field_0x114 & 0x3000000)) {
+                            ClearPose(p);
+                        }
+                    }
+                    MotionMoveCore(model, model->field_0x310, NULL);
+                    MotionSequenceCtrl(model->field_0x310);
+                    for (p = model->parts; p; p = p->next_parts) {
+                        if (!(p->field_0x114 & 0x3000000)) {
+                            AddPose(p);
+                        }
+                    }
+                    model->matBlend(model->field_0x310->blend_ratio, blend_marked);
+                } else {
+                    MotionSequenceCtrl(model->field_0x310);
+                }
+            }
+        }
+
+        /* the parts are led to their places without the size of the model */
+        {
+            Mtx inverse;
+            Mtx unscaled;
+            if ((model->sca.x != 0.0f || model->sca.y != 0.0f || model->sca.z != 0.0f) && (model->sca.x != 1.0f || model->sca.y != 1.0f || model->sca.z != 1.0f)) {
+                PSMTXScale(inverse, 1.0f / model->sca.x, 1.0f / model->sca.y, 1.0f / model->sca.z);
+                scaled = true;
+                unscaled = model->field_0x10;
+            }
+            if (scaled) {
+                PSMTXConcat(model->field_0x10, inverse, inverse);
+                model->field_0x10 = inverse;
+            }
+            model->partsWorldCalc();
+            InverseKinematics((cEm*)model, 1);
+            if (scaled) {
+                model->field_0x10 = unscaled;
+            }
+            if (scaled || (model->motion.state & 0x800000)) {
+                model->partsWorldCalc();
+            }
+        }
+        if (model->motion.hokan_count) {
+            MotionHokan(model, info);
+            model->partsWorldCalc();
+        }
+
+        MOTION_MIX_TABLE* table = (MOTION_MIX_TABLE*)model->field_0x318;
+        if (table) {
+            u16* data = (u16*)table->mix;
+            int num = table->num;
+            for (int i = 0; i < num; i++) {
+                cParts* part = model->getPartsPtr(*data++);
+                cParts* from = model->getPartsPtr(*data++);
+                cParts* to = model->getPartsPtr(*data++);
+                f32 rate = *data++ / 100.0f;
+                if (part->field_0x114 & 0x10000) {
+                    part->field_0x114 &= ~0x10000;
+                } else {
+                    Mtx from_rot;
+                    Mtx to_rot;
+                    Quaternion from_quat;
+                    Quaternion to_quat;
+                    Quaternion quat;
+                    Mtx rot;
+                    Mtx inv;
+                    part->field_0x114 &= ~0x10000000;
+                    PSMTXIdentity(from_rot);
+                    from_rot[0][0] = from->field_0x10[0][0];
+                    from_rot[0][1] = from->field_0x10[0][1];
+                    from_rot[0][2] = from->field_0x10[0][2];
+                    from_rot[1][0] = from->field_0x10[1][0];
+                    from_rot[1][1] = from->field_0x10[1][1];
+                    from_rot[1][2] = from->field_0x10[1][2];
+                    from_rot[2][0] = from->field_0x10[2][0];
+                    from_rot[2][1] = from->field_0x10[2][1];
+                    from_rot[2][2] = from->field_0x10[2][2];
+                    C_QUATMtx(&from_quat, from_rot);
+                    PSMTXIdentity(to_rot);
+                    to_rot[0][0] = to->field_0x10[0][0];
+                    to_rot[0][1] = to->field_0x10[0][1];
+                    to_rot[0][2] = to->field_0x10[0][2];
+                    to_rot[1][0] = to->field_0x10[1][0];
+                    to_rot[1][1] = to->field_0x10[1][1];
+                    to_rot[1][2] = to->field_0x10[1][2];
+                    to_rot[2][0] = to->field_0x10[2][0];
+                    to_rot[2][1] = to->field_0x10[2][1];
+                    to_rot[2][2] = to->field_0x10[2][2];
+                    C_QUATMtx(&to_quat, to_rot);
+                    C_QUATSlerp(&to_quat, &from_quat, &quat, rate);
+                    PSMTXQuat(rot, &quat);
+                    part->field_0x10[0][0] = rot[0][0];
+                    part->field_0x10[0][1] = rot[0][1];
+                    part->field_0x10[0][2] = rot[0][2];
+                    part->field_0x10[1][0] = rot[1][0];
+                    part->field_0x10[1][1] = rot[1][1];
+                    part->field_0x10[1][2] = rot[1][2];
+                    part->field_0x10[2][0] = rot[2][0];
+                    part->field_0x10[2][1] = rot[2][1];
+                    part->field_0x10[2][2] = rot[2][2];
+                    part->field_0xf0.x = to->field_0xf0.x * (1.0f - rate) + from->field_0xf0.x * rate;
+                    part->field_0xf0.y = to->field_0xf0.y * (1.0f - rate) + from->field_0xf0.y * rate;
+                    part->field_0xf0.z = to->field_0xf0.z * (1.0f - rate) + from->field_0xf0.z * rate;
+                    ScaleMatrix(part->field_0x10, part->field_0xf0);
+                    EspMTXInverse(&part->parent->field_0x10, &inv);
+                    PSMTXConcat(inv, part->field_0x10, part->field_0x50);
+                }
+            }
+        }
+    }
+end:
+    model->ang.y = LIMIT_ANGLE(model->ang.y);
+    return model->motion.field_0xbe;
+}
 
 /* Moves the parts by a motion that is not the model's own. */
 int MotionMoveSub(cModel* model, MOTION_INFO* info)
