@@ -96,8 +96,8 @@ extern cModel* pShotItem;
 
 static inline int mesIsOn() { return cMes.mes[0].field_0x0c & 1; }
 
-void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at);
-int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* pos, tagVec* pos2);
+static void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at);
+static int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* pos, tagVec* pos2);
 static void doorLockTask(SCE_AT_DATA* at);
 static int atDoor(SCE_AT_DATA* at, cModel* model);
 static void modelFreeInit();
@@ -112,7 +112,7 @@ static void scrAtDelete(SCE_AT_DATA* at);
 static int newId(u8* id);
 static int itemFlgCk(SCE_AT_DATA_ITEM* item);
 static int itemFindFlgCk(SCE_AT_DATA_ITEM* item);
-int itemSaveCk(u16 id, s8 eff_type);
+static int itemSaveCk(u16 id, s8 eff_type);
 static int saveItemFree();
 static void itemModelParent(SCE_AT_DATA* at);
 void itemCreate(SCE_AT_DATA* at);
@@ -239,9 +239,121 @@ INCLUDE_ASM(SceAtCheck__Fv);
 
 INCLUDE_ASM(func_002665A0);
 
-INCLUDE_ASM(areaWorldCalc__FP13AREA_HIT_DATAP11SCE_AT_DATA);
+/* The area where its model is now */
+static void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at)
+{
+    *area = at->area;
+    if (at->parent) {
+        Mtx mat;
+        Mtx parent;
 
-INCLUDE_ASM(areaHitCheck__FP11SCE_AT_DATAP6cModelP6tagVecT2);
+        if (at->parts >= 0) {
+            cParts* parts = at->parent->getPartsPtr(at->parts);
+            parent = parts->field_0x10;
+        } else {
+            parent = at->parent->field_0x10;
+        }
+        if (at->flag & 8) {
+            low_RotMatrix(mat, (Vec){ 0.0f, 0.0f, 0.0f });
+            mat[3][0] = parent[3][0];
+            mat[3][1] = parent[3][1];
+            mat[3][2] = parent[3][2];
+        } else {
+            mat = parent;
+        }
+        Vec point[4];
+        switch (area->type) {
+        case AREA_TYPE_SQUARE:
+            point[0].y = point[1].y = point[2].y = point[3].y = area->square.y;
+            point[0].x = area->square.corner[0][0];
+            point[0].z = area->square.corner[0][1];
+            point[1].x = area->square.corner[1][0];
+            point[1].z = area->square.corner[1][1];
+            point[2].x = area->square.corner[2][0];
+            point[2].z = area->square.corner[2][1];
+            point[3].x = area->square.corner[3][0];
+            point[3].z = area->square.corner[3][1];
+            PSMTXMultVec(mat, &point[0], &point[0]);
+            PSMTXMultVec(mat, &point[1], &point[1]);
+            PSMTXMultVec(mat, &point[2], &point[2]);
+            PSMTXMultVec(mat, &point[3], &point[3]);
+            area->square.y = point[0].y;
+            area->square.corner[0][0] = point[0].x;
+            area->square.corner[0][1] = point[0].z;
+            area->square.corner[1][0] = point[1].x;
+            area->square.corner[1][1] = point[1].z;
+            area->square.corner[2][0] = point[2].x;
+            area->square.corner[2][1] = point[2].z;
+            area->square.corner[3][0] = point[3].x;
+            area->square.corner[3][1] = point[3].z;
+            break;
+        case AREA_TYPE_CIRCLE:
+        case AREA_TYPE_CONE:
+            point[0].x = area->square.corner[0][0];
+            point[0].y = area->square.y;
+            point[0].z = area->square.corner[0][1];
+            PSMTXMultVec(mat, &point[0], &point[0]);
+            area->square.corner[0][0] = point[0].x;
+            area->square.y = point[0].y;
+            area->square.corner[0][1] = point[0].z;
+            break;
+        }
+    }
+}
+
+static int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* front, tagVec* pos)
+{
+    AREA_HIT_DATA area;
+    int hit;
+    float ang;
+
+    areaWorldCalc(&area, at);
+    ang = at->field_0x48 * 2 * DEG_TO_RAD;
+    if (at->parent) {
+        float ang_y;
+        if (at->parts >= 0) {
+            ang_y = at->parent->getPartsPtr(at->parts)->ang.y;
+        } else {
+            ang_y = at->parent->ang.y;
+        }
+        if (!(at->flag & 8)) {
+            ang += ang_y;
+            ang = LIMIT_ANGLE(ang);
+        }
+    }
+    hit = 0;
+    if (area.type == AREA_TYPE_CONE) {
+        /* The view is never filled in: its cone is whatever lies on the stack. */
+        Vec center = (Vec){ area.cone.x, area.cone.y, area.cone.z };
+        tagGEOM_CONE_REV view;
+        if (AreaViewCheck(&area, &view) == 1 && InScreenCheck(&center) == 1) {
+            hit = 1;
+        }
+    } else {
+        if (at->field_0x37 & 1) {
+            if (front) {
+                hit = AreaHitCheck(&area, front) == 1;
+            }
+        } else {
+            if (pos) {
+                hit = AreaHitCheck(&area, pos) == 1;
+            }
+        }
+        if (model && at->field_0x37 & 2 && hit == 1) {
+            float dir = ang - model->ang.y;
+            dir = LIMIT_ANGLE(dir);
+            if (dir < -at->field_0x49 * 2 * DEG_TO_RAD || dir > at->field_0x49 * 2 * DEG_TO_RAD) {
+                hit = 0;
+            }
+        }
+        if (at->type == 3 && hit == 1) {
+            if (!SceAtItemHitCheck((SCE_AT_ITEM*)at, NULL)) {
+                hit = 0;
+            }
+        }
+    }
+    return hit;
+}
 
 /* Notes the model as one that is in the area */
 int atHitModel(SCE_AT_DATA* at, cModel* model)
@@ -590,7 +702,73 @@ void atNoHit(SCE_AT_DATA* at)
 {
 }
 
-INCLUDE_ASM(atDamage__FP11SCE_AT_DATAP6cModel);
+int atDamage(SCE_AT_DATA* at, cModel* model)
+{
+    u32 time = at->damage.time;
+
+    if (time == 0) {
+        time = 1;
+    }
+    if (at->who & 1) {
+        if (!pPL->dmg_info.isDamage() && pG->pl_life > 0) {
+            u8 no_hit = 0xFF;
+                        u32 kind = 0;
+                        if (at->damage.flag & 1) {
+                            kind = 1;
+                        }
+            if (at->damage.time) {
+                no_hit = at->damage.time;
+            }
+            if (at->damage.flag & 2) {
+                pPL->setDamage(at->damage.type, at->damage.point, kind, no_hit, at->damage.ang);
+            } else {
+                pPL->setDamage(at->damage.type, at->damage.point, kind, no_hit, 123.0f);
+            }
+        }
+    }
+    if (at->who & 8) {
+        if (pSUB && pSUB->id != 2 && !pSUB->dmg_info.isDamage() && pG->sub_life > 0 && pG->field_0x7eed != 2) {
+            u8 no_hit = 0xFF;
+            u32 kind = at->damage.flag & 1;
+            if (at->damage.time) {
+                no_hit = at->damage.time;
+            }
+            if (at->damage.flag & 2) {
+                ((cSubChar*)pSUB)->setDamage(at->damage.type, at->damage.point, kind, no_hit, at->damage.ang);
+            } else {
+                ((cSubChar*)pSUB)->setDamage(at->damage.type, at->damage.point, kind, no_hit, 123.0f);
+            }
+        }
+    }
+    if (at->who & 2) {
+        Vec point[4];
+        Vec pos;
+        switch (at->area.type) {
+        case AREA_TYPE_SQUARE:
+            point[0].x = at->area.square.corner[0][0];
+            point[0].y = at->area.square.y;
+            point[0].z = at->area.square.corner[0][1];
+            point[1].x = at->area.square.corner[3][0];
+            point[1].y = at->area.square.y;
+            point[1].z = at->area.square.corner[3][1];
+            point[2].x = at->area.square.corner[2][0];
+            point[2].y = at->area.square.y;
+            point[2].z = at->area.square.corner[2][1];
+            point[3].x = at->area.square.corner[1][0];
+            point[3].y = at->area.square.y;
+            point[3].z = at->area.square.corner[1][1];
+            DmgMgr.set((DMG_TYPE)at->damage.type, time, point, at->area.square.height);
+            return 0;
+        case AREA_TYPE_CIRCLE:
+            pos.x = at->area.square.corner[0][0];
+            pos.y = at->area.square.y;
+            pos.z = at->area.square.corner[0][1];
+            DmgMgr.set((DMG_TYPE)at->damage.type, time, &pos, at->area.square.r, at->area.square.height);
+            return 0;
+        }
+    }
+    return 0;
+}
 
 int atScrAt(SCE_AT_DATA* at, cModel* model)
 {
@@ -1497,7 +1675,25 @@ int itemEffType(u16 id)
     }
 }
 
-INCLUDE_ASM(itemSaveCk__FUsSc);
+/* The item stays where it is when the player leaves the room */
+static int itemSaveCk(u16 id, s8 eff_type)
+{
+    if (eff_type == 7) {
+        return 1;
+    }
+    if (eff_type == 8) {
+        return 1;
+    }
+    switch (itemKind(id)) {
+    case 5:
+        return 1;
+    case 7:
+        return 1;
+    case 14:
+        return 1;
+    }
+    return 0;
+}
 
 void SceAtLinkEtcDead(u32 id, u32 etc_no, u32 mode)
 {
@@ -1726,7 +1922,65 @@ cModel* SceAtItemModelPtr(u32 id)
     return NULL;
 }
 
-INCLUDE_ASM(SceAtItemHitCheck__FP11SCE_AT_ITEMP6tagVec);
+/* No wall is between the player and the item */
+int SceAtItemHitCheck(SCE_AT_ITEM* at, tagVec* item_pos)
+{
+    Vec pos;
+    u8 flag = at->item.flag;
+
+    if (flag & 0x10) {
+        return 0;
+    }
+    if (flag & 4) {
+        return 1;
+    }
+    if (item_pos == NULL) {
+        pos = at->item.pos;
+        if (at->parent) {
+            Mtx mat;
+            Mtx parent;
+
+            if (at->parts >= 0) {
+                cParts* parts = at->parent->getPartsPtr(at->parts);
+                parent = parts->field_0x10;
+            } else {
+                parent = at->parent->field_0x10;
+            }
+            if (at->flag & 8) {
+                low_RotMatrix(mat, (Vec){ 0.0f, 0.0f, 0.0f });
+                mat[3][0] = parent[3][0];
+                mat[3][1] = parent[3][1];
+                mat[3][2] = parent[3][2];
+            } else {
+                mat = parent;
+            }
+            PSMTXMultVec(mat, &pos, &pos);
+        }
+    } else {
+        pos = *item_pos;
+    }
+    Vec from;
+    Vec to;
+    from = pPL->pos;
+    to = pos;
+    to.y += 200.0f;
+    from.y = to.y;
+    if (!EatMgr.hitCheck(to, from, NULL, NULL, 0, 0)) {
+        return 1;
+    }
+    from = pPL->pos;
+    to = pos;
+    to.y += 600.0f;
+    from.y = to.y;
+    if (!EatMgr.hitCheck(to, from, NULL, NULL, 0, 0)) {
+        return 1;
+    }
+    from = pPL->pos;
+    to = pos;
+    to.y += 200.0f;
+    from.y += 1800.0f;
+    return !EatMgr.hitCheck(to, from, NULL, NULL, 0, 0);
+}
 
 INCLUDE_ASM(SceAtCheckSystemItemSet__FUiRUiT1RC6tagVecT3);
 

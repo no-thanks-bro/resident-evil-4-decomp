@@ -11,6 +11,8 @@ struct tagGEOM_CONE_REV {
     f32 angle;  /* 0x20: between the axis and the side */
     f32 length; /* 0x24 */
     f32 radius; /* 0x28: at the end, computed from the other two */
+    u8 field_0x2c[0x24]; /* 0x2C */
+    /* size 0x50 */
 };
 
 struct tagGEOM_HEXAHEDRON {
