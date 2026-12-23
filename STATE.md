@@ -1,6 +1,6 @@
 # State
 
-**Where we are: 62.02% in matching C/C++ (6,297 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
+**Where we are: 67.35% in matching C/C++ (7,011 of 10,194 functions, 2026-12-23). The third session runs since then: 14 lanes,
 who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
@@ -20,6 +20,7 @@ who has which part stands in `process/queue.md`.**
 
 | what | what it brings | asked |
 | --- | --- | --- |
+| The second compiler rule switched off in the build too (2 more bytes in the copy, disclosed in the README): `process/notes/S3_widths.md` | 14 functions, 11,388 bytes, match from plain source (17, 18,104 bytes with the em40 copies); all 6,717 matches of that time stay, all 345 objects byte-identical. After a yes: `tools/late_loads.py`, README, the 14 texts of `process/parked/`, `verify.sh --clean` | 2026-12-23 (third session), no answer yet |
 | Ordinary instructions inside vector helpers of `esp_sub`: one `sw $8` behind the length; loops with `add`, `addi`, `and`, `bnez` | `cEsp::CommonMove`; `EspCalcVertex2D`, `EspCalcVertex3D` | no |
 | `lq, dsll32, or, sq, addiu 0x80`; `lwl/lwr` x4, `sw` x4 | `InsCLT`, `InsCLTNonTexture` (452 bytes); `getKeyFF` | no |
 
@@ -131,3 +132,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   few functions), the player, objects, camera, light, loading.
 - 2026-12-23, third session, first checkpoint: 62.02% (6,297 functions), 16 lanes, load 20 to 40. `verify.sh` PASS, 136 of 136, 29 s under load. 29 FAKE
   lines (3 new ones in `sce_at`: `on++` in `itemCreate` is the weakest, try it again in the tail). Read: `pl_npc`, `sce_at`, `mercenaries`: real C++.
+- 2026-12-23, third session, second checkpoint: 67.35% (7,011 functions), 16 lanes. Enemies done but for `em4e` `em21` and the tail; rooms have begun. Part T4 closes a
+  gap: a static function without a line in `config/symbols.csv` was not compared by name.
