@@ -165,7 +165,7 @@ static void Pillar_Throw(cObjPillar* obj)
     PILLAR_WORK* wk = &obj->wk;
     Vec d;
     Vec v;
-    f32 len;
+    float len;
 
     switch (obj->r_no[2]) {
     case 0:
@@ -271,7 +271,7 @@ static void Pillar_Throw(cObjPillar* obj)
     }
     if (wk->hit == 0) {
         Mtx m;
-        f32 ang = GetXZAngle(&obj->old_pos, &obj->pos);
+        float ang = GetXZAngle(&obj->old_pos, &obj->pos);
         PSMTXRotRad(m, 'y', ang);
         TransMatrix(m, obj->pos);
         PSMTXInverse(m, m);
@@ -333,7 +333,7 @@ static void Pillar_Fall(cObjPillar* obj)
     case 1: {
         PSVECAdd(&obj->pos, &wk->speed, &obj->pos);
         wk->speed.y -= 15.0f;
-        f32 floor = EatMgr.getFloor(&obj->old_pos, NULL, 600.0f, 100000.0f, 0);
+        float floor = EatMgr.getFloor(&obj->old_pos, NULL, 600.0f, 100000.0f, 0);
         if (obj->pos.y < floor) {
             obj->pos.y = floor;
             SndCall(8, 0x26, &obj->pos, 0x31, 0, obj);
@@ -535,7 +535,7 @@ static void Pillar_Camera()
     PosToPos(&g->camera.pos, &pos, &Pillar_cam.pos, 1.0f);
     if (EatMgr.hitCheck(Pillar_cam.target, Pillar_cam.pos, &hit, NULL, 0x8000, 0)) {
         PSVECSubtract(&hit, &Pillar_cam.target, &d);
-        f32 len = SQRTF(d.x * d.x + d.y * d.y + d.z * d.z) - 250.0f;
+        float len = SQRTF(d.x * d.x + d.y * d.y + d.z * d.z) - 250.0f;
         VECNormalize(&d, &d);
         PSVECScale(&d, &d, len);
         PSVECAdd(&Pillar_cam.target, &d, &Pillar_cam.pos);
@@ -592,7 +592,7 @@ static void Pillar_PlStop(cPlayer* pl)
 static void Pillar_EatSet(cObjPillar* obj)
 {
     PILLAR_WORK* wk = &obj->wk;
-    f32 r = 400.0f;
+    float r = 400.0f;
 
     if (wk->eat == NULL) {
         Vec v[4];

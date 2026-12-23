@@ -79,7 +79,7 @@ void cObjVp70::moveFire()
         MotionSetCore(this, &motion, (void*)mot, NULL, 0, 0, 0);
         SndCall(2, 0, &pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x4E, 0, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x4E, 0, 0, 10, NULL, NULL);
         setCartridge();
         VibSetData(DataAdr(pG->core_data, 7), 10, 1);
         step = 1;

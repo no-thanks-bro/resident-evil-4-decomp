@@ -528,7 +528,7 @@ static void ashleyTask()
         if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_0)) {
             if (hit0->ckStatus() == 1) {
                 RSF_ON(pG->room_no, RSF_SHACKLE_BROKEN_0);
-                EstSet(NULL, 0xFFFFFFFF, &hit_pos0, &hit_ang, 1, 0, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &hit_pos0, &hit_ang, 1, 0, 0, 0, NULL, NULL);
                 shackle0->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
                     SndStop(pWork->voice_id, 0);
@@ -546,7 +546,7 @@ static void ashleyTask()
         if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_1)) {
             if (hit1->ckStatus() == 1) {
                 RSF_ON(pG->room_no, RSF_SHACKLE_BROKEN_1);
-                EstSet(NULL, 0xFFFFFFFF, &hit_pos1, &hit_ang, 1, 0, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &hit_pos1, &hit_ang, 1, 0, 0, 0, NULL, NULL);
                 shackle1->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
                     SndStop(pWork->voice_id, 0);
@@ -564,7 +564,7 @@ static void ashleyTask()
         if (!RSF_CK(pG->room_no, RSF_SHACKLE_BROKEN_2)) {
             if (hit2->ckStatus() == 1) {
                 RSF_ON(pG->room_no, RSF_SHACKLE_BROKEN_2);
-                EstSet(NULL, 0xFFFFFFFF, &hit_pos2, &hit_ang, 1, 0, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &hit_pos2, &hit_ang, 1, 0, 0, 0, NULL, NULL);
                 shackle2->be_flag &= ~BE_TRANS;
                 if (pWork->voice_id) {
                     SndStop(pWork->voice_id, 0);
@@ -961,7 +961,7 @@ static void shackleSet()
     obj->setNoSuspend(1);
     obj->light_info.flag = 4;
     obj->be_flag |= BE_FOOT_SHADOW;
-    EstSet(obj, 0xFFFFFFFF, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
+    EstSet(obj, -1, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
     SceAtSetEnable(0xB, true);
 }
 

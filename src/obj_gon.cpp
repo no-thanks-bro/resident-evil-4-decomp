@@ -148,7 +148,7 @@ void cObjGon::SatMove(cObjGon* obj, tagVec* old_pos)
     now.y = 100.0f;
     now.z = 0.0f;
     PSMTXMultVec(parts->mat, &now, &now);
-    PSVECSubtract(&now, (Vec*)old_pos, &move);
+    PSVECSubtract(&now, old_pos, &move);
     if (!(pl->pl_flag & 0x100)) {
         if (SatMoveSub(obj, pl, &pos, &move) == 1) {
             pG->camera_move = move;
@@ -196,13 +196,13 @@ int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
         && pos->z - 1600.0f <= model->pos.z && model->pos.z <= pos->z + 1600.0f
         && fabsf(pos->y - model->pos.y) <= Gon_height) {
         Vec new_pos;
-        PSVECAdd(&model->pos, (Vec*)move, &new_pos);
+        PSVECAdd(&model->pos, move, &new_pos);
         model->setPos(new_pos);
         if (model->model_type == 0) {
             model->be_flag |= BE_CARRIED;
             ((cEm*)model)->carry_flag |= 1;
             ((cEm*)model)->carry_move = *move;
-            PSVECAdd(&((cEm*)model)->catch_pos, (Vec*)move, &((cEm*)model)->catch_pos);
+            PSVECAdd(&((cEm*)model)->catch_pos, move, &((cEm*)model)->catch_pos);
             if (IsGanado(model->id) == 1 && model->id != 0x18) {
                 if (((cEm10*)model)->wep) {
                     cEm* wep = ((cEm10*)model)->wep;
@@ -211,7 +211,7 @@ int cObjGon::SatMoveSub(cObjGon* obj, cModel* model, tagVec* pos, tagVec* move)
                         trans.x = parts->mat[3][0];
                         trans.y = parts->mat[3][1];
                         trans.z = parts->mat[3][2];
-                        PSVECAdd(&trans, (Vec*)move, &trans);
+                        PSVECAdd(&trans, move, &trans);
                         parts->mat[3][0] = trans.x;
                         parts->mat[3][1] = trans.y;
                         parts->mat[3][2] = trans.z;

@@ -335,7 +335,7 @@ static void r1_fall(cEmRock* em)
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         }
         break;
     }
@@ -352,7 +352,7 @@ static void r1_fall(cEmRock* em)
         em->pos.z = em->mat[3][2];
         Matrix2AxisAngle(em->mat, em->ang);
         em->setRno(1, 1, 0, 0);
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         return;
     }
     if (wk->atk) {
@@ -423,7 +423,7 @@ static void r1_throw(cEmRock* em)
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
         }
         break;
     }
@@ -444,7 +444,7 @@ static void r1_throw(cEmRock* em)
             em->pos.z = em->mat[3][2];
             Matrix2AxisAngle(em->mat, em->ang);
             em->setRno(1, 1, 0, 0);
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 8, 0, 0, NULL, NULL);
             return;
         }
         if (wk->speed.y > 50.0f) {
@@ -454,7 +454,7 @@ static void r1_throw(cEmRock* em)
             if (wk->ground_est_id != 0xFF && wk->ground_est_no != 0xFF) {
                 Vec pos = em->pos;
                 pos.y = EatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, NULL, NULL);
             }
             QuakeExec(0, 0, 5, 22.0f, 2);
         }
@@ -551,9 +551,9 @@ static void r1_throw2(cEmRock* em)
         PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 5000.0f);
         EffectEspgenDelete(0, wk->esp_no, em);
         if (adjust.y > 0.7f) {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 1, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 1, 0, 0, NULL, NULL);
         } else {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 2, 0, 0, NULL, NULL);
         }
         SndCall(6, 0x4A, &em->pos, 0, 0, em);
         em->be_flag &= ~BE_TRANS;
@@ -651,7 +651,7 @@ static void r1_roll(cEmRock* em)
         if (moveToPoint(em)) {
             SndStop(wk->roll_snd, 0);
             SndCall(6, 6, &em->pos, 0, 0, em);
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 0x1F, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 0x1F, 0, 0, NULL, NULL);
             em->be_flag &= ~BE_TRANS;
             em->setRno(1, 1, 0, 0);
             return;
@@ -670,7 +670,7 @@ static void r1_roll(cEmRock* em)
             if (wk->speed.y > 50.0f) {
                 Vec pos = em->pos;
                 pos.y -= wk->radius;
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0xCC, 0, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0xCC, 0, 0, 0, NULL, NULL);
                 SndCall(6, 7, &em->pos, 0, 0, em);
                 if (wk->grounded == 0) {
                     wk->speed.z = 0.0f;
@@ -736,7 +736,7 @@ static void r1_drop(cEmRock* em)
         em->r_no[2]++;
     case 2:
         MotionSetCore(em, &em->motion, (void*)wk->drop_motion, NULL, 0, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 4, 0, wk->esp_no, em, NULL);
+        EstSet(em, -1, NULL, NULL, 1, 4, 0, wk->esp_no, em, NULL);
         SndCall(6, 8, &em->pos, 0, 0, em);
         wk->timer = 37;
         em->r_no[2]++;
@@ -751,7 +751,7 @@ static void r1_drop(cEmRock* em)
                 em->atari_info.flag &= ~0x200;
                 em->setRno(1, 1, 0, 0);
                 EffectEspgenDelete(0, wk->esp_no, em);
-                EstSet(NULL, 0xFFFFFFFF, &em->getPartsPtr(0)->world, NULL, 1, 1, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->getPartsPtr(0)->world, NULL, 1, 1, 0, 0, NULL, NULL);
                 SndCall(6, 7, &em->pos, 0, 0, em);
                 break;
             }
@@ -812,7 +812,7 @@ static void r1_drop2(cEmRock* em)
         break;
     case 4:
         MotionSetCore(em, &em->motion, (void*)wk->drop_motion, NULL, 0, 1, 0);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 5, 0, 0, NULL, NULL);
         SndCall(6, 4, &em->pos, 0, 0, em);
         wk->timer = 31;
         wk->button = Rnd() & 1;
@@ -892,7 +892,7 @@ static void plAvoid(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, (void*)wk->pl_avoid_motion, NULL, 3, 1, 0);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         pPL->dmg_info.time = 30;
@@ -1093,7 +1093,7 @@ void cEmRock::setEffFall(u8 id, u8 no)
 
 void cEmRock::setEffAlways(u8 id, u8 no)
 {
-    EstSet(this, 0xFFFFFFFF, NULL, NULL, id, no, 0, wk.esp_no, this, NULL);
+    EstSet(this, -1, NULL, NULL, id, no, 0, wk.esp_no, this, NULL);
 }
 
 void cEmRock::setYarareCube(float w, float h, float d, tagVec* pos)
@@ -1454,7 +1454,7 @@ static void plRun(cPlayer* pl)
         }
         pl->dmg_info.time = 120;
         if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
-            EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         if (MotionMove(pl, NULL)) {
@@ -1565,7 +1565,7 @@ static void cameraRun(cPlayer* pl, float rate)
     PSVECAdd(&Rock_cam.target, &rnd, &Rock_cam.target);
     if (EatMgr.hitCheck(Rock_cam.target, Rock_cam.pos, &hit, NULL, 0x8000, 0)) {
         PSVECSubtract(&hit, &Rock_cam.target, &d);
-        f32 len = SQRTF(d.x * d.x + d.y * d.y + d.z * d.z) - 250.0f;
+        float len = SQRTF(d.x * d.x + d.y * d.y + d.z * d.z) - 250.0f;
         VECNormalize(&d, &d);
         PSVECScale(&d, &d, len);
         PSVECAdd(&Rock_cam.target, &d, &Rock_cam.pos);
@@ -1968,7 +1968,7 @@ void cEmRock::setBreakR11E()
 {
     EM_ROCK_WORK* p = &wk;
 
-    EstSet(NULL, 0xFFFFFFFF, &getPartsPtr(0)->world, NULL, 1, 2, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &getPartsPtr(0)->world, NULL, 1, 2, 0, 0, NULL, NULL);
     SndCall(6, 7, &pos, 0, 0, this);
     be_flag &= ~BE_TRANS;
     hp = 0;

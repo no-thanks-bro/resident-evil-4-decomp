@@ -20,10 +20,10 @@ struct FILTER00::FIL00FREE {
     u8 contrast_type;  /* 0x0D */
     u8 contrast_level; /* 0x0E */
     u8 contrast_base;  /* 0x0F */
-    f32 spread_x;      /* 0x10: the centre, 0 to 1 */
-    f32 spread_y;      /* 0x14 */
-    f32 spread_scale;  /* 0x18 */
-    f32 spread_num;    /* 0x1C */
+    float spread_x;      /* 0x10: the centre, 0 to 1 */
+    float spread_y;      /* 0x14 */
+    float spread_scale;  /* 0x18 */
+    float spread_num;    /* 0x1C */
 };
 
 void FILTER00::Init()
@@ -109,7 +109,7 @@ void FILTER00::blur_render(OTW* otw, FIL00FREE* free)
     scan_frame(otw, BUFF_2, BUFF_SCREEN, 1, 1, 0xFF000000);
     PutQuad(otw->vif1_ptr, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000), SCE_GS_RGBAQ);
     if (free->type == 1) {
-        f32 move = free->power / 1024.0f;
+        float move = free->power / 1024.0f;
         PutQuad(otw->vif1_ptr, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 1, 0), SCE_GS_PRIM);
         draw_scrn(otw, move, move * 0.875f, 1.0f - move, 0.875f - move * 0.875f, BUFF_SCREEN);
     } else {
@@ -136,9 +136,9 @@ void FILTER00::eff_spread(OTW* otw, FIL00FREE* free)
         PutQuad(otw->vif1_ptr, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 1, 0), SCE_GS_PRIM);
         PutQuad(otw->vif1_ptr, SCE_GS_SET_CLAMP(2, 2, 0, (u32)Screen.w / 2 - 1, 1, (u32)Screen.h / 2 - 1), SCE_GS_CLAMP_2);
 
-        f32 scale = free->spread_scale;
-        f32 x = free->spread_x;
-        f32 y = -free->spread_y;
+        float scale = free->spread_scale;
+        float x = free->spread_x;
+        float y = -free->spread_y;
         if (x < 0.0f) {
             x = 0.0f;
         }
@@ -151,8 +151,8 @@ void FILTER00::eff_spread(OTW* otw, FIL00FREE* free)
         if (y > 0.875f) {
             y = 0.875f;
         }
-        f32 right = 1.0f - x;
-        f32 below = 0.875f - y;
+        float right = 1.0f - x;
+        float below = 0.875f - y;
         draw_scrn(otw, scale * x, scale * 0.875f * y, 1.0f - scale * right, 0.875f - scale * below * 0.875f, BUFF_SCREEN);
         if (free->spread_num != 1.0f && i != free->spread_num - 1.0f) {
             copy_frame(otw, (u32)Screen.w / 2, (u32)Screen.h / 2, BUFF_0);
@@ -258,7 +258,7 @@ void Filter00SetType(u8 type)
     free->type = type;
 }
 
-void Filter00SetAddSpread(u8 priority, int on, u8 r, u8 g, u8 b, u8 alpha, u8 blend, f32 x, f32 y, f32 scale, u32 num)
+void Filter00SetAddSpread(u8 priority, int on, u8 r, u8 g, u8 b, u8 alpha, u8 blend, float x, float y, float scale, u32 num)
 {
     FILTER00::FIL00FREE* free = (FILTER00::FIL00FREE*)g_filter.get(FILTER_NO_00)->work;
 

@@ -44,7 +44,7 @@ static void thunderTask()
     for (;;) {
         if (wait == 0) {
             if (STA_CK(STATUS_FLAG_26)) {
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
+                EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
                 SceSndCallThunder();
             }
             wait = (u8)(Rnd() % 30) * 5 + 90;

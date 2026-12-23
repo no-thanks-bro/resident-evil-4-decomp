@@ -1379,7 +1379,7 @@ void cRoutine::shot()
         em->hp = hp;
         cObjWep* wep = em->wep;
 
-        EstSet(wep, 0xFFFFFFFF, NULL, NULL, 7, 0, 0, 10, NULL, NULL);
+        EstSet(wep, -1, NULL, NULL, 7, 0, 0, 10, NULL, NULL);
         SndCall(8, 0, &em->parts->world, em->id, 0, NULL);
     }
 }
@@ -1681,7 +1681,7 @@ void cObjLuisItem::init(tagVec* p, float y)
     ang.x = 0.0f;
     ang.y = y;
     ang.z = 0.0f;
-    EstSet(this, 0xFFFFFFFF, NULL, NULL, 0, 0x2D, 0, 0x3C, this, NULL);
+    EstSet(this, -1, NULL, NULL, 0, 0x2D, 0, 0x3C, this, NULL);
     PSVECSubtract(&pPL->pos, &pos, &speed);
     PSVECScale(&speed, &speed, 0.07f);
     accel.x = 0.0f;

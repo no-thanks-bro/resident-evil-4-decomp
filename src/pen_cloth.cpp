@@ -176,15 +176,15 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
     PARTS_CLOTH* wk;
     cParts* to;
     PARTS_CLOTH* parent;
-    f32 length;
-    f32 limit;
-    f32 scale;
+    float length;
+    float limit;
+    float scale;
 
     if (info->num == 0) {
         return;
     }
     parts = em->getPartsPtr(0);
-    f32 floor = -100000.0f;
+    float floor = -100000.0f;
     if (!(info->flag & 0x100)) {
         floor = SatMgr.getFloor(&parts->world, NULL, 600.0f, 100000.0f, 0) + 30.0f;
     }
@@ -195,7 +195,7 @@ void PenClothMove(cEm* em, CLOTH_INFO* info)
     if (use_at) {
         ClothAtSet(info->at_em ? info->at_em : em, info->at, info->at_num);
     }
-    f32 rate = 1.0f;
+    float rate = 1.0f;
     if (!(info->flag & 0x40)) {
         info->wind_ang += fRand0_1() * GlobalWindAdd;
         info->wind_ang = LIMIT_ANGLE(info->wind_ang);
@@ -504,15 +504,15 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
     PARTS_CLOTH* wk;
     cParts* to;
     PARTS_CLOTH* parent;
-    f32 length;
-    f32 limit;
-    f32 scale;
+    float length;
+    float limit;
+    float scale;
 
     if (info->num == 0) {
         return;
     }
     parts = em->getPartsPtr(0);
-    f32 floor = -100000.0f;
+    float floor = -100000.0f;
     if (!(info->flag & 0x100)) {
         floor = SatMgr.getFloor(&parts->world, NULL, 600.0f, 100000.0f, 0) + 30.0f;
     }
@@ -523,7 +523,7 @@ void PenClothMove2(cEm* em, CLOTH_INFO* info)
     if (use_at) {
         ClothAtSet(info->at_em ? info->at_em : em, info->at, info->at_num);
     }
-    f32 rate = 1.0f;
+    float rate = 1.0f;
     if (!(info->flag & 0x40)) {
         info->wind_ang += fRand0_1() * GlobalWindAdd;
         info->wind_ang = LIMIT_ANGLE(info->wind_ang);
@@ -807,15 +807,15 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool at_ck)
     PARTS_CLOTH* wk;
     cParts* to;
     PARTS_CLOTH* parent;
-    f32 length;
-    f32 limit;
-    f32 scale;
+    float length;
+    float limit;
+    float scale;
 
     if (info->num == 0) {
         return;
     }
     parts = em->getPartsPtr(0);
-    f32 floor = -100000.0f;
+    float floor = -100000.0f;
     if (!(info->flag & 0x100)) {
         floor = SatMgr.getFloor(&parts->world, NULL, 600.0f, 100000.0f, 0) + 30.0f;
     }
@@ -827,7 +827,7 @@ void PenClothMove3(cEm* em, CLOTH_INFO* info, bool at_ck)
     if (use_at) {
         at = ClothAtSet(info->at_em ? info->at_em : em, info->at, info->at_num);
     }
-    f32 rate = 1.0f;
+    float rate = 1.0f;
     if (!(info->flag & 0x40)) {
         info->wind_ang += fRand0_1() * GlobalWindAdd;
         info->wind_ang = LIMIT_ANGLE(info->wind_ang);
@@ -1183,7 +1183,7 @@ CLOTH_AT_WORK* ClothAtSet(cEm* em, CLOTH_AT* at, u32 num)
         Vec y;
         Vec z;
         u8 no = at->parts1;
-        f32 rate = at->ratio;
+        float rate = at->ratio;
         cParts* parts = em->getPartsPtr(at->parts0);
         cParts* parts2 = em->getPartsPtr(no);
         PSMTXMultVec(parts->mat, &at->ofs, &pos);
@@ -1248,7 +1248,7 @@ bool ClothAtCk(tagVec* pos, tagVec* center, CLOTH_AT_WORK* wk)
     if (wk == NULL) {
         return false;
     }
-    f32 length = GetDistance3(pos, center);
+    float length = GetDistance3(pos, center);
     bool ret = false;
     CLOTH_AT_POS* at = wk->at;
     for (u32 i = 0; i < wk->num; i++, at++) {
@@ -1257,15 +1257,15 @@ bool ClothAtCk(tagVec* pos, tagVec* center, CLOTH_AT_WORK* wk)
         Vec d2;
         Vec axis;
         PSVECSubtract(pos, &at->pos, &d);
-        f32 radius2 = at->radius * at->radius;
+        float radius2 = at->radius * at->radius;
         if (d.x * d.x + d.y * d.y + d.z * d.z < radius2) {
             PSVECSubtract(&at->pos, center, &d);
-            f32 dist = SQRTF(d.x * d.x + d.y * d.y + d.z * d.z);
+            float dist = SQRTF(d.x * d.x + d.y * d.y + d.z * d.z);
             if (dist == 0.0f) {
                 *pos = *center;
             } else {
-                f32 c = (radius2 - length * length - dist * dist) / (length * -2.0f * dist);
-                f32 ang = acosf(c);
+                float c = (radius2 - length * length - dist * dist) / (length * -2.0f * dist);
+                float ang = acosf(c);
                 PSVECSubtract(pos, center, &d2);
                 PSVECCrossProduct(&d, &d2, &axis);
                 PSMTXRotAxisRad(mtx, &axis, ang);

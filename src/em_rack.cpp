@@ -205,7 +205,7 @@ static void checkDamage(cEmRack* em)
             }
             if (yarare->parts_no != 0) {
                 if (wk->eff != 0xFF) {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 6, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 6, 0, 0, em, NULL);
                 }
                 SndCall(6, 0x36, &em->pos, 0, 0, em);
                 cParts* parts = em->getPartsPtr(1);
@@ -272,9 +272,9 @@ static void r1_stand(cEmRack* em)
 
     if (MotionCheckCrossFrame(&em->motion, 2.0f) && wk->eff != 0xFF) {
         if (em->type == 1) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 7, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff, 7, 0, 0, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 5, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff, 5, 0, 0, em, NULL);
         }
     }
     em->matUpdate();
@@ -351,19 +351,19 @@ static void r1_broken(cEmRack* em)
                 switch (em->r_no[3]) {
                 case 0:
                 default:
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 3, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 3, 0, 0, em, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 1:
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 5, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 5, 0, 0, em, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 2:
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 3:
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 4, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 4, 0, 0, em, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 4:
@@ -376,25 +376,25 @@ static void r1_broken(cEmRack* em)
                 switch (em->r_no[3]) {
                 case 0:
                 default:
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 3, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 1:
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 5, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 5, 0, 0, NULL, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 2:
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 0, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 0, 0, 0, NULL, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 3:
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 4, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 4, 0, 0, NULL, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 case 4:
                     break;
                 case 5:
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 3, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 3, 0, 0, NULL, NULL);
                     SndCall(6, 0x33, &em->pos, 0, 0, em);
                     break;
                 }
@@ -569,7 +569,7 @@ void cEmRack::setDown(tagVec* from)
     if (hp <= 0) {
         return;
     }
-    float dir = Muku(&pos, (Vec*)from, ang.y, PI);
+    float dir = Muku(&pos, from, ang.y, PI);
     float diff = ABSF(dir);
     r_no[3] = dir < 0.0f ? 3 : 2;
     if (diff < PI / 4) {

@@ -65,7 +65,7 @@ void cObjMagnum::moveFire()
         SndCall(2, 0, &pos, 0, 0, NULL);
         SndCall(2, 2, &pos, 0, 0, NULL);
         SndCall(2, 4, &pos, 0, 0, NULL);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x4C, 0, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x4C, 0, 0, 10, NULL, NULL);
         VibSetData(DataAdr(pG->core_data, 7), 7, 1);
         STA_ON(STATUS_FLAG_08);
         step = 1;

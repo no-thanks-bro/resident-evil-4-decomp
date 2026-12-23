@@ -16,18 +16,18 @@ static int size_over_write = 0;
 static int color_over_write = 0;
 static int color_mul = 0;
 static int param_over_write = 0;
-static f32 target_x = 0.0f;
-static f32 surface_height = 0.0f;
-static f32 target_z = 0.0f;
-static f32 water_size = 0.0f;
+static float target_x = 0.0f;
+static float surface_height = 0.0f;
+static float target_z = 0.0f;
+static float water_size = 0.0f;
 static u8 water_r = 0;
 static u8 water_g = 0;
 static u8 water_b = 0;
 static u8 water_a = 0;
-static f32 water_r_rate = 0.0f;
-static f32 water_g_rate = 0.0f;
-static f32 water_b_rate = 0.0f;
-static f32 water_a_rate = 0.0f;
+static float water_r_rate = 0.0f;
+static float water_g_rate = 0.0f;
+static float water_b_rate = 0.0f;
+static float water_a_rate = 0.0f;
 static tagESP4C_WK water_param;
 cEspgen* g_pWater45;
 
@@ -57,8 +57,8 @@ void Espgen45_static_init()
 static void espgen45_R0_Move(cEspgen* gen)
 {
     ESPGEN_WATER_WORK* wk = (ESPGEN_WATER_WORK*)gen->work;
-    f32 size;
-    f32 rate;
+    float size;
+    float rate;
 
     STA_ON(STATUS_FLAG_16);
     if (target_camera == 1) {

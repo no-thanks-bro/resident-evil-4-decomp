@@ -152,20 +152,20 @@ void EspFootCall(ESP_FOOT_TYPE type, u8 ground, tagVec* pos)
         case 0:
             break;
         case 1:
-            EstSet(NULL, 0xFFFFFFFF, pos, NULL, EST_COMMON, 4, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, pos, NULL, EST_COMMON, 4, 0, 0, NULL, NULL);
             break;
         case 2:
-            EstSet(NULL, 0xFFFFFFFF, pos, NULL, EST_COMMON, 0x16, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, pos, NULL, EST_COMMON, 0x16, 0, 0, NULL, NULL);
             break;
         case 3:
-            EstSet(NULL, 0xFFFFFFFF, pos, NULL, EST_COMMON, 4, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, pos, NULL, EST_COMMON, 4, 0, 0, NULL, NULL);
             break;
         case 4:
             floor = EatMgr.getFloor(&pl->pos, NULL, 600.0f, 100000.0f, 0);
             p.x = pl->pos.x;
             p.y = floor;
             p.z = pl->pos.z;
-            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->foot0_file, pl->room_eff->foot0_no, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &p, NULL, pl->room_eff->foot0_file, pl->room_eff->foot0_no, 0, 0, NULL, NULL);
             break;
         }
         break;
@@ -174,18 +174,18 @@ void EspFootCall(ESP_FOOT_TYPE type, u8 ground, tagVec* pos)
         case 0:
             break;
         case 2:
-            EstSet(NULL, 0xFFFFFFFF, pos, NULL, EST_COMMON, 0x17, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, pos, NULL, EST_COMMON, 0x17, 0, 0, NULL, NULL);
             break;
         case 1:
         case 3:
-            EstSet(NULL, 0xFFFFFFFF, pos, NULL, EST_COMMON, 5, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, pos, NULL, EST_COMMON, 5, 0, 0, NULL, NULL);
             break;
         case 4:
             floor = EatMgr.getFloor(&pl->pos, NULL, 600.0f, 100000.0f, 0);
             p.x = pl->pos.x;
             p.y = floor;
             p.z = pl->pos.z;
-            EstSet(NULL, 0xFFFFFFFF, &p, NULL, pl->room_eff->foot1_file, pl->room_eff->foot1_no, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &p, NULL, pl->room_eff->foot1_file, pl->room_eff->foot1_no, 0, 0, NULL, NULL);
             break;
         }
         break;
@@ -311,7 +311,7 @@ void EffEm2d_setTexRender(cModel* model)
         tbl->field_0x01 = 0;
         tbl->tex[0].render_no = g_pMgr->no;
         g_pMgr->type = RTX_REPTYPE_1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x25, 0x1F, g_pMgr->est_flag | 0x801, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0x25, 0x1F, g_pMgr->est_flag | 0x801, 0, NULL, NULL);
     }
     model->model_info->setTexBlendTbl(tbl);
     model->model_info->setBlendRatio(0);

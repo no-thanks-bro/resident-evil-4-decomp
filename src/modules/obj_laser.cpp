@@ -107,14 +107,14 @@ void cObjLaser::moveSet()
             }
             sound = SndCall(2, 4, &pos, 0, 0, NULL);
             MotionSetCore(this, &motion, (void*)WepData(37), NULL, 0, 0, 0);
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 3, 0, 10, pPL, NULL);
+            EstSet(this, -1, NULL, NULL, 0x57, 3, 0, 10, pPL, NULL);
             step++;
             count = 0;
         }
         break;
     case 2:
         if (count % 6 == 0) {
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 1, 0, 10, pPL, NULL);
+            EstSet(this, -1, NULL, NULL, 0x57, 1, 0, 10, pPL, NULL);
         }
         if (count % 12 == 0) {
             VibSetData(DataAdr(pG->core_data, 7), 10, 1);
@@ -123,7 +123,7 @@ void cObjLaser::moveSet()
         if (ckState(this, FLAG_FULL)) {
             VibSetData(DataAdr(pG->core_data, 7), 0, 1);
             SndCall(2, 6, &pos, 0, 0, NULL);
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 4, 0, 10, pPL, NULL);
+            EstSet(this, -1, NULL, NULL, 0x57, 4, 0, 10, pPL, NULL);
             step++;
         }
         break;
@@ -198,7 +198,7 @@ static void Laser_beam(Vec from, Vec to, u8 r, u8 g, u8 b, u8 a, float len, u32 
             esp->core.owner = NULL;
         }
     }
-    EstSet(NULL, 0xFFFFFFFF, &to, NULL, 0x57, 6, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &to, NULL, 0x57, 6, 0, 0, NULL, NULL);
 }
 
 void cObjLaser::setBullet()
@@ -247,7 +247,7 @@ void cObjLaser::setBullet()
         if (!EatMgr.hitCheck(ang, dir, &to, NULL, 0, 0)) {
             hits += PlWepHitCheck2(NULL, &dir, &dir, WEP_LASER, 0, 800.0f);
         }
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 0, 0, 0, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x57, 0, 0, 0, NULL, NULL);
         SndCall(2, 2, &hit_pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
         STA_ON(STATUS_FLAG_22);
@@ -300,8 +300,8 @@ void cObjLaser::setBullet()
         PSMTXRotRad(mtx, 'y', -ang.y);
         PSMTXMultVecSR(mtx, &dir, &dir);
         ang.x = LIMIT_ANGLE(-Vu0Atan2f(dir.y, dir.z));
-        EstSet(this, 0xFFFFFFFF, &from, &ang, 0x57, 8, 0, 0, NULL, NULL);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 5, 0, 0, NULL, NULL);
+        EstSet(this, -1, &from, &ang, 0x57, 8, 0, 0, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x57, 5, 0, 0, NULL, NULL);
         SndCall(2, 0, &hit_pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
         STA_ON(STATUS_FLAG_22);

@@ -312,21 +312,21 @@ static void breakBox(cEmBox* em, u32 type)
             switch (type) {
             case 0:
             default:
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 0, 1, 0, em, NULL);
+                EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 0, 1, 0, em, NULL);
                 if (wk->break_model == NULL && wk->break_tpl == NULL) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 4, 1, 0, em, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 4, 1, 0, em, NULL);
                 }
                 break;
             case 1:
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 1, 1, 0, em, NULL);
+                EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 1, 1, 0, em, NULL);
                 if (wk->break_model == NULL && wk->break_tpl == NULL) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 4, 1, 0, em, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 4, 1, 0, em, NULL);
                 }
                 break;
             case 2:
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 2, 1, 0, em, NULL);
+                EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 2, 1, 0, em, NULL);
                 if (wk->break_model == NULL && wk->break_tpl == NULL) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 4, 1, 0, em, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 4, 1, 0, em, NULL);
                 }
                 break;
             }
@@ -335,27 +335,27 @@ static void breakBox(cEmBox* em, u32 type)
             switch (type) {
             case 0:
             default:
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 5, 1, 0, em, NULL);
+                EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 5, 1, 0, em, NULL);
                 if (wk->break_model == NULL && wk->break_tpl == NULL) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 8, 1, 0, em, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 8, 1, 0, em, NULL);
                 }
                 break;
             case 1:
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 6, 1, 0, em, NULL);
+                EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 6, 1, 0, em, NULL);
                 if (wk->break_model == NULL && wk->break_tpl == NULL) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 8, 1, 0, em, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 8, 1, 0, em, NULL);
                 }
                 break;
             case 2:
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 7, 1, 0, em, NULL);
+                EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 7, 1, 0, em, NULL);
                 if (wk->break_model == NULL && wk->break_tpl == NULL) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 8, 1, 0, em, NULL);
+                    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 8, 1, 0, em, NULL);
                 }
                 break;
             }
             break;
         case 4:
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 0, 1, 0, em, NULL);
+            EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 0, 1, 0, em, NULL);
             break;
         }
     }
@@ -474,10 +474,10 @@ void cEmBox::setEff(u8 no)
         case 4:
             break;
         default:
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, p->eff, 4, 1, 0, this, NULL);
+            EstSet(NULL, -1, &pos, &ang, p->eff, 4, 1, 0, this, NULL);
             break;
         case 5:
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, p->eff, 8, 1, 0, this, NULL);
+            EstSet(NULL, -1, &pos, &ang, p->eff, 8, 1, 0, this, NULL);
             break;
         }
     }

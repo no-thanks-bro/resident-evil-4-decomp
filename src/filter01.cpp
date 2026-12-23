@@ -11,17 +11,17 @@
 struct FILTER01::FIL01FREE {
     int use;   /* 0x00: asked for in this frame */
     int z;     /* 0x04: from here on it is blurred, as a value of the depth buffer */
-    f32 power; /* 0x08 */
+    float power; /* 0x08 */
     u8 level;  /* 0x0C */
     u8 type;   /* 0x0D: 0 = normal, 1 = beautiful */
 };
 
 /* To try out other distances */
-static f32 z_scale = 1.0f;
-static f32 z_offset = 1.0f;
+static float z_scale = 1.0f;
+static float z_offset = 1.0f;
 
 /* How far the pictures lie apart */
-static const f32 bokashi_tbl[11] = { 0.0f, 0.6f, 1.5f, 2.6f, 1.5f, 1.6f, 1.6f, 2.5f, 2.6f, 4.5f, 6.6f };
+static const float bokashi_tbl[11] = { 0.0f, 0.6f, 1.5f, 2.6f, 1.5f, 1.6f, 1.6f, 2.5f, 2.6f, 4.5f, 6.6f };
 
 void FILTER01::Init()
 {
@@ -173,9 +173,9 @@ void FILTER01::filter01_bokashi_normal(OTW* otw, u8 level, int count)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_ALPHA(0, 1, 2, 1, 0x10), SCE_GS_ALPHA_2);
 
     u32 num = (u32)Screen.w / 64;
-    f32 power = bokashi_tbl[level];
-    f32 dx = 0.0f;
-    f32 dy = 0.0f;
+    float power = bokashi_tbl[level];
+    float dx = 0.0f;
+    float dy = 0.0f;
     for (int i = 0; i < count; i++) {
         switch (i) {
         case 0:
@@ -206,7 +206,7 @@ void FILTER01::filter01_bokashi_normal(OTW* otw, u8 level, int count)
 }
 
 /* The same with a strength without steps; a strong one adds a second, already blurred picture. */
-void FILTER01::filter01_bokashi_beautiful(OTW* otw, f32 power)
+void FILTER01::filter01_bokashi_beautiful(OTW* otw, float power)
 {
     u16 tw = Calc_twh((u32)Screen.w / 2);
     u16 th = Calc_twh((u32)Screen.h / 2);
@@ -233,8 +233,8 @@ void FILTER01::filter01_bokashi_beautiful(OTW* otw, f32 power)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_ALPHA(0, 1, 2, 1, fix), SCE_GS_ALPHA_2);
 
     u32 num = (u32)Screen.w / 64;
-    f32 dx = 0.0f;
-    f32 dy = 0.0f;
+    float dx = 0.0f;
+    float dy = 0.0f;
     for (u8 i = 0; i < 4; i++) {
         switch (i) {
         case 0:
@@ -264,7 +264,7 @@ void FILTER01::filter01_bokashi_beautiful(OTW* otw, f32 power)
     }
 
     if (power > 1.0f) {
-        f32 rate = (power - 1.0f) * 25.0f;
+        float rate = (power - 1.0f) * 25.0f;
         if (rate > 255.0f) {
             rate = 255.0f;
         }
@@ -294,27 +294,27 @@ void FILTER01::filter01_bokashi_beautiful(OTW* otw, f32 power)
 }
 
 /* Asks for the blur in this frame, from the distance z of the camera on. */
-void Filter01SetParam_CamZ(u8 level, f32 power, f32 z, u8 type)
+void Filter01SetParam_CamZ(u8 level, float power, float z, u8 type)
 {
     if (z == 0.0f) {
         z = 0.01f;
     }
     z = -z;
 
-    f32 near = ZNEAR;
-    f32 far = ZFAR;
-    f32 rate = 1.0f / (far - near);
-    f32 a = -near * rate;
-    f32 b = -(far * near) * rate;
-    f32 depth = a * z + b;
-    f32 w = -z;
-    f32 inv = 1.0f / w;
+    float near = ZNEAR;
+    float far = ZFAR;
+    float rate = 1.0f / (far - near);
+    float a = -near * rate;
+    float b = -(far * near) * rate;
+    float depth = a * z + b;
+    float w = -z;
+    float inv = 1.0f / w;
     depth = depth * z_scale;
-    f32 value = inv * depth + z_offset;
+    float value = inv * depth + z_offset;
     Filter01SetParam(level, power, (u32)(value * 65535.0f), type);
 }
 
-void Filter01SetParam(u8 level, f32 power, int z, u8 type)
+void Filter01SetParam(u8 level, float power, int z, u8 type)
 {
     FILTER01::FIL01FREE* free = (FILTER01::FIL01FREE*)g_filter.get(FILTER_NO_01)->work;
 

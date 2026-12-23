@@ -732,7 +732,7 @@ void cRoutineLeon::shot()
         em->hp = hp;
         cObjWep* wep = em->wep;
 
-        EstSet(wep, 0xFFFFFFFF, NULL, NULL, 1, 1, 0, 10, NULL, NULL);
+        EstSet(wep, -1, NULL, NULL, 1, 1, 0, 10, NULL, NULL);
         SndCall(8, 0, &em->parts->world, em->id, 0, NULL);
     }
 }

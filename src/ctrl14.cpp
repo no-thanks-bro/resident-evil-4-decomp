@@ -138,7 +138,7 @@ void cCtrl14::move()
     if (wk->fire_wait) {
         wk->fire_wait--;
         if (wk->fire_wait == 0) {
-            EstSet(wk->obj[1], 0xFFFFFFFF, NULL, NULL, 1, 2, 0x201, wk->eff_kind, wk->obj[1], NULL);
+            EstSet(wk->obj[1], -1, NULL, NULL, 1, 2, 0x201, wk->eff_kind, wk->obj[1], NULL);
             SndCall(SE_BANK, 2, &wk->obj[1]->pos, 0, 0, wk->obj[1]);
             wk->fire_time = 60;
         }
@@ -147,7 +147,7 @@ void cCtrl14::move()
         wk->fire_time--;
         if (wk->fire_time == 0) {
             EffectEspgenDelete(0, wk->eff_kind, wk->obj[1]);
-            EstSet(wk->obj[1], 0xFFFFFFFF, NULL, NULL, 1, 4, 0x201, 0, wk->obj[1], NULL);
+            EstSet(wk->obj[1], -1, NULL, NULL, 1, 4, 0x201, 0, wk->obj[1], NULL);
         }
     }
     pos = wk->obj[1]->getPartsPtr(0)->world;
@@ -351,10 +351,10 @@ void cCtrl14::setFire()
         if (wk->fire_time) {
             wk->fire_time = 0;
             EffectEspgenDelete(0, wk->eff_kind, wk->obj[1]);
-            EstSet(wk->obj[1], 0xFFFFFFFF, NULL, NULL, 1, 4, 0x201, 0, wk->obj[1], NULL);
+            EstSet(wk->obj[1], -1, NULL, NULL, 1, 4, 0x201, 0, wk->obj[1], NULL);
         }
         wk->fire_wait = 30;
-        EstSet(wk->obj[1], 0xFFFFFFFF, NULL, NULL, 1, 3, 0x201, wk->eff_kind, wk->obj[1], NULL);
+        EstSet(wk->obj[1], -1, NULL, NULL, 1, 3, 0x201, wk->eff_kind, wk->obj[1], NULL);
         SndCall(SE_BANK, 1, &wk->obj[1]->pos, 0, 0, wk->obj[1]);
     }
 }

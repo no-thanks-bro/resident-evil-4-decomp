@@ -427,9 +427,9 @@ static void ambushTask()
     CamCtrl.CutCall(5);
     SceSleep(20);
     SceAtSetEnable(0x11, false);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 0, NULL, NULL);
     SndCall(6, 9, NULL, 0, 0, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 0, NULL, NULL);
     SceSleep(35);
     SndCall(6, 10, NULL, 0, 0, NULL);
     SmdGetObjPtr(0x25)->be_flag &= ~BE_TRANS;
@@ -629,7 +629,7 @@ static void handleTask()
     }
     SceAtSetEnable(0x15, false);
     if (pWork->gate[1]->pos.y == pWork->gate_y[1]) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 3, 0, 0, NULL, NULL);
         RSF_ON(pG->room_no, RSF_GATE_UP);
         SndCall(6, 8, NULL, 0, 0, NULL);
         SceSleep(30);
@@ -664,7 +664,7 @@ static void towerTask(cEmRock* rock)
         SceSleep(1);
     }
     setTower(1);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 6, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 6, 0, 0, NULL, NULL);
     SndCall(6, 11, NULL, 0, 0, NULL);
     SceExit();
 }
@@ -712,7 +712,7 @@ static void towerEvent()
     pWork->catapult[2].is_near = 1;
     RMF_ON(RMF_CATAPULTS_ON);
     cEmRock* rock = pWork->catapult[2].rock;
-    EstSet(rock, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, rock->wk.esp_no, rock, NULL);
+    EstSet(rock, -1, NULL, NULL, 1, 0, 1, rock->wk.esp_no, rock, NULL);
     SceSleep(60);
     RMF_ON(RMF_TOWER_ROCK_THROWN);
     pWork->leader.setFlag(1);
@@ -855,7 +855,7 @@ void cCatapult::move()
     if (!em.isActive() || !em.checkStatus(EM_STATUS_5) || em.getHp() <= 0) {
         if (is_eff) {
             EffectEspgenDelete(0, rock->wk.esp_no, rock);
-            EstSet(rock, 0xFFFFFFFF, NULL, NULL, 1, 7, 0, 0, rock, NULL);
+            EstSet(rock, -1, NULL, NULL, 1, 7, 0, 0, rock, NULL);
             is_eff = 0;
         }
         return;

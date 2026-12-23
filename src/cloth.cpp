@@ -152,7 +152,7 @@ void Cloth::calcSpeed(float rate)
             int n = i * w + j;
             if (j != 0) {
                 PSVECSubtract(&pos[n - 1], &pos[n], &d);
-                f32 mag = PSVECMag(&d);
+                float mag = PSVECMag(&d);
                 if (mag > x_len) {
                     PSVECScale(&d, &d, (mag - x_len) * 7.5f / mag);
                     PSVECAdd(&d, &speed[n], &speed[n]);
@@ -160,7 +160,7 @@ void Cloth::calcSpeed(float rate)
             }
             if (j != x_num - 1) {
                 PSVECSubtract(&pos[n + 1], &pos[n], &d);
-                f32 mag = PSVECMag(&d);
+                float mag = PSVECMag(&d);
                 if (mag > x_len) {
                     PSVECScale(&d, &d, (mag - x_len) * 7.5f / mag);
                     PSVECAdd(&d, &speed[n], &speed[n]);
@@ -168,7 +168,7 @@ void Cloth::calcSpeed(float rate)
             }
             if (i != 0) {
                 PSVECSubtract(&pos[n - w], &pos[n], &d);
-                f32 mag = PSVECMag(&d);
+                float mag = PSVECMag(&d);
                 if (mag > y_len) {
                     PSVECScale(&d, &d, (mag - y_len) * 7.5f / mag);
                     PSVECAdd(&d, &speed[n], &speed[n]);
@@ -176,7 +176,7 @@ void Cloth::calcSpeed(float rate)
             }
             if (i != y_num - 1) {
                 PSVECSubtract(&pos[n + w], &pos[n], &d);
-                f32 mag = PSVECMag(&d);
+                float mag = PSVECMag(&d);
                 if (mag > y_len) {
                     PSVECScale(&d, &d, (mag - y_len) * 7.5f / mag);
                     PSVECAdd(&d, &speed[n], &speed[n]);
@@ -305,7 +305,7 @@ void clothTrans(void* p)
             int row = i + (j & 1);
             pos = cloth->pos[row * cloth->x_num + (j >> 1)];
             pos.w = 1.0f;
-            st.x = (f32)(j >> 1) / (cloth->x_num - 1);
+            st.x = (float)(j >> 1) / (cloth->x_num - 1);
             st.y = row * 0.99f / (cloth->y_num - 1);
             st.z = 0.0f;
             st.w = 1.0f;

@@ -21,7 +21,7 @@
 Cockpit Cckpt;
 
 /* How much of the last value stays in a frame */
-static f32 smooth_rate = 0.9f;
+static float smooth_rate = 0.9f;
 
 void Cockpit::gameInit()
 {
@@ -171,8 +171,8 @@ void LifeMeter::move()
     ID_UNIT* unit;
     int base;
     int step;
-    f32 ang;
-    f32 rate;
+    float ang;
+    float rate;
     int i;
     ID_UNIT *a, *b, *c;
 
@@ -244,8 +244,8 @@ void LifeMeter::move()
         a->ang.z = (rate - 0.0f) * 30.0f + 88.0f;
     }
 
-    f32 to[4], to2[4];
-    f32 sub_to[4], sub_to2[4];
+    float to[4], to2[4];
+    float sub_to[4], sub_to2[4];
 
     switch (pl->getLifeLevel()) {
     case 0:
@@ -917,7 +917,7 @@ void CountDown::roomInit()
 
 void CountDown::move()
 {
-    f32 shake[6] = { 0.0f, 1.0f, -1.0f, 0.0f, 1.5f, -0.5f };
+    float shake[6] = { 0.0f, 1.0f, -1.0f, 0.0f, 1.5f, -0.5f };
 
     if (flag & FLAG_USE) {
         ID_UNIT* unit;
@@ -950,7 +950,7 @@ void CountDown::move()
         }
 
         int old = csec / 10;
-        f32 time = frame * 10.0f / 3.0f + 0.5f;
+        float time = frame * 10.0f / 3.0f + 0.5f;
         u32 rest = (u32)time;
         int now = rest % 100;
 

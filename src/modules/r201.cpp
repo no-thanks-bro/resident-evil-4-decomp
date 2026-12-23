@@ -403,10 +403,10 @@ static void moveWall(int open, int now)
                 pWork->wall.addChild(pWork->piece[1]);
                 pWork->wall.addChild(pWork->piece[2]);
                 pWork->wall.setReverse(false);
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 8, 1, pWork->wall_kind, NULL, NULL);
+                EstSet(NULL, -1, NULL, NULL, 1, 8, 1, pWork->wall_kind, NULL, NULL);
             } else {
                 pWork->wall.setReverse(true);
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, pWork->wall_kind, NULL, NULL);
+                EstSet(NULL, -1, NULL, NULL, 1, 9, 1, pWork->wall_kind, NULL, NULL);
             }
             for (;;) {
                 if (open == true) {
@@ -712,9 +712,9 @@ static void moveGate(int open, int now)
         }
         SceExec(SCE_TASK_ANY, (void*)gateAtTask, (void*)open, 0, SCE_PRIORITY_2, NULL);
         if (open == true) {
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 10, 1, 0, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 0, NULL, NULL);
         } else {
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 11, 1, 0, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, 11, 1, 0, NULL, NULL);
         }
         for (;;) {
             if (open == true) {
@@ -876,7 +876,7 @@ static void prisonerTask()
 
     em.setPtr(0x56, 2, false);
     em.setFlag(1);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 4, 0, 0, NULL, NULL);
     SndRoomStrStart(1, 0, true);
     SceAtSetEnable(0x29, true);
     SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)gateCloseEvent, NULL, 1);
@@ -952,7 +952,7 @@ static void setFire(int stop)
         RSF_ON(pG->room_no, RSF_FIRE_STOPPED);
         pWork->barred->setOpen(0);
         EffectEspgenDelete(0, pWork->fire_kind, NULL);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
         SceAtSetEnable(0, false);
         SceAtSetEnable(1, false);
         SceAtSetEnable(3, false);
@@ -961,7 +961,7 @@ static void setFire(int stop)
     } else {
         RSF_OFF(pG->room_no, RSF_FIRE_STOPPED);
         pWork->barred->setClose(0);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, pWork->fire_kind, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, 1, pWork->fire_kind, NULL, NULL);
         SceAtSetEnable(3, true);
         SceAtSetEnable(0x28, true);
         SceAtSetEnable(5, true);

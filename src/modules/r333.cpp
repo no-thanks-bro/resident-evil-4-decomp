@@ -268,7 +268,7 @@ static void setTexBlend()
         water->tex[0].no = 0xF7;
         water->tex[0].render_no = pWork->tex_render->no;
         pWork->tex_render->type = RTX_REPTYPE_1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(7);
     obj->model_info->setTexBlendTbl(water);

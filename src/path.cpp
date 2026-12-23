@@ -55,7 +55,7 @@ int PathGetPos(tagPATH_HEADER* path, float t, u16* no, tagVec* pos)
     } while (dir * p->length < dir * t);
     *no -= dir;
 
-    f32 rate = (t - (p - dir)->length) / (p->length - (p - dir)->length);
+    float rate = (t - (p - dir)->length) / (p->length - (p - dir)->length);
     a.x = (p - dir)->pos[0];
     a.y = (p - dir)->pos[1];
     a.z = (p - dir)->pos[2];
@@ -64,7 +64,7 @@ int PathGetPos(tagPATH_HEADER* path, float t, u16* no, tagVec* pos)
     b.z = p->pos[2];
     PSVECSubtract(&b, &a, &d);
     PSVECScale(&d, &d, rate);
-    PSVECAdd(&a, &d, (Vec*)pos);
+    PSVECAdd(&a, &d, pos);
     return 1;
 }
 
@@ -90,7 +90,7 @@ int PathGetPosEm(tagPATH_HEADER* path, cModel* model, float t, u16* no, tagVec* 
     } while (dir * p->length < dir * t);
     *no -= dir;
 
-    f32 rate = (t - (p - dir)->length) / (p->length - (p - dir)->length);
+    float rate = (t - (p - dir)->length) / (p->length - (p - dir)->length);
     a.x = (p - dir)->pos[0];
     a.y = (p - dir)->pos[1];
     a.z = (p - dir)->pos[2];
@@ -103,24 +103,24 @@ int PathGetPosEm(tagPATH_HEADER* path, cModel* model, float t, u16* no, tagVec* 
     PSMTXMultVec(b_mtx, &b, &b_world);
     PSVECSubtract(&b_world, &a_world, &d);
     PSVECScale(&d, &d, rate);
-    PSVECAdd(&a_world, &d, (Vec*)pos);
+    PSVECAdd(&a_world, &d, pos);
     return 1;
 }
 
 inline void setMatrix(Mtx m, const Vec& x, const Vec& y, const Vec& z, const Vec& pos)
 {
-    f32 m00 = x.x;
-    f32 m01 = x.y;
-    f32 m02 = x.z;
-    f32 m10 = y.x;
-    f32 m11 = y.y;
-    f32 m12 = y.z;
-    f32 m20 = z.x;
-    f32 m21 = z.y;
-    f32 m22 = z.z;
-    f32 m30 = pos.x;
-    f32 m31 = pos.y;
-    f32 m32 = pos.z;
+    float m00 = x.x;
+    float m01 = x.y;
+    float m02 = x.z;
+    float m10 = y.x;
+    float m11 = y.y;
+    float m12 = y.z;
+    float m20 = z.x;
+    float m21 = z.y;
+    float m22 = z.z;
+    float m30 = pos.x;
+    float m31 = pos.y;
+    float m32 = pos.z;
     m[0][0] = m00;
     m[0][1] = m01;
     m[0][2] = m02;
@@ -168,7 +168,7 @@ int PathGetMatEm(tagPATH_HEADER* path, cModel* model, float t, u16* no, float (*
     } while (dir * p->length < dir * t);
     *no -= dir;
 
-    f32 rate = (t - (p - dir)->length) / (p->length - (p - dir)->length);
+    float rate = (t - (p - dir)->length) / (p->length - (p - dir)->length);
     a.x = (p - dir)->pos[0];
     a.y = (p - dir)->pos[1];
     a.z = (p - dir)->pos[2];
@@ -193,12 +193,12 @@ int PathGetMatEm(tagPATH_HEADER* path, cModel* model, float t, u16* no, float (*
         int next_no = point_no + 1;
         PATH_POINT* back_point = &top[back_no];
         PATH_POINT* next_point = &top[next_no];
-        f32* now = point->pos;
-        f32* back = back_point->pos;
-        f32* next = next_point->pos;
+        float* now = point->pos;
+        float* back = back_point->pos;
+        float* next = next_point->pos;
         for (int j = 0; j < 3; j++) {
-            f32* from = &back[j];
-            f32 tan;
+            float* from = &back[j];
+            float tan;
             if (point_no == 0) {
                 tan = next[j] - now[j];
             } else if (path->num - 1 == point_no) {
@@ -215,8 +215,8 @@ int PathGetMatEm(tagPATH_HEADER* path, cModel* model, float t, u16* no, float (*
     }
     for (int i = 0; i < 3; i++) {
         _HERMITE_1_POINT from, to;
-        f32* out = &curve_pos.x;
-        f32* out_dt = &curve_dir.x;
+        float* out = &curve_pos.x;
+        float* out_dt = &curve_dir.x;
         from.time = 0.0f;
         from.value = prev->pos[i];
         from.out_tan = from.in_tan = (&tan0.x)[i];
@@ -267,14 +267,14 @@ static void getWeightMatrix(Mtx m, cModel* model, PATH_POINT* p)
     Mtx world, inverse;
 
     ClearMatrices(world, inverse);
-    f32 sum = 0.0f;
+    float sum = 0.0f;
     for (int i = 0; i < p->parts_num; i++) {
         if (p->parts[i] > model->parts_num) {
             PSMTXIdentity(m);
             return;
         }
         cParts* parts = model->getPartsPtr(p->parts[i]);
-        f32 weight = p->weight[i] * 0.01f;
+        float weight = p->weight[i] * 0.01f;
         if (i == p->parts_num - 1) {
             weight = 1.0f - sum;
         }
@@ -295,29 +295,29 @@ int FuncPathParametrize(FUNC_PATH_PTR* path, B_SPLINE_3_PTR* spline)
         spline->degree = spline->num - 1;
     }
     if (spline->num >= 2) {
-        f32* a = (f32*)mem_alloc(sizeof(f32) * spline->num * spline->num, NULL, 0, true, 13, 16);
+        float* a = (float*)mem_alloc(sizeof(float) * spline->num * spline->num, NULL, 0, true, 13, 16);
         if (a == NULL) {
             return 0;
         }
-        f32* inv = (f32*)mem_alloc(sizeof(f32) * spline->num * spline->num, NULL, 0, true, 13, 16);
+        float* inv = (float*)mem_alloc(sizeof(float) * spline->num * spline->num, NULL, 0, true, 13, 16);
         if (inv == NULL) {
             Mem_free(a);
             return 0;
         }
-        f32* x = (f32*)mem_alloc(spline->num * sizeof(f32), NULL, 0, true, 13, 16);
+        float* x = (float*)mem_alloc(spline->num * sizeof(float), NULL, 0, true, 13, 16);
         if (x == NULL) {
             Mem_free(a);
             Mem_free(inv);
             return 0;
         }
-        f32* y = (f32*)mem_alloc(spline->num * sizeof(f32), NULL, 0, true, 13, 16);
+        float* y = (float*)mem_alloc(spline->num * sizeof(float), NULL, 0, true, 13, 16);
         if (y == NULL) {
             Mem_free(a);
             Mem_free(inv);
             Mem_free(x);
             return 0;
         }
-        f32* z = (f32*)mem_alloc(spline->num * sizeof(f32), NULL, 0, true, 13, 16);
+        float* z = (float*)mem_alloc(spline->num * sizeof(float), NULL, 0, true, 13, 16);
         if (z == NULL) {
             Mem_free(a);
             Mem_free(inv);
@@ -325,7 +325,7 @@ int FuncPathParametrize(FUNC_PATH_PTR* path, B_SPLINE_3_PTR* spline)
             Mem_free(y);
             return 0;
         }
-        f32* r = (f32*)mem_alloc(spline->num * sizeof(f32), NULL, 0, true, 13, 16);
+        float* r = (float*)mem_alloc(spline->num * sizeof(float), NULL, 0, true, 13, 16);
         if (r == NULL) {
             Mem_free(a);
             Mem_free(inv);
@@ -374,7 +374,7 @@ int FuncPathParametrize(FUNC_PATH_PTR* path, B_SPLINE_3_PTR* spline)
 /* The place at the time t on the curve. */
 int FuncPathCalc(FUNC_PATH_PTR*, B_SPLINE_3_PTR* spline, float t, float* pos)
 {
-    f32 weight[64];
+    float weight[64];
 
     if (spline->num >= 64) {
         return 0;

@@ -129,7 +129,7 @@ void OSInit()
 
 u32 OSGetTick()
 {
-    return (u32)((f32)GetTimerSystemTime() * 525.0f * 30.0f / TIMER_CLOCK);
+    return (u32)((float)GetTimerSystemTime() * 525.0f * 30.0f / TIMER_CLOCK);
 }
 
 u64 OSGetTime()

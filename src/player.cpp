@@ -1262,7 +1262,7 @@ static void moveFall(cPlayer* pl)
             }
         }
         if (pl->work0 == 0 && GetWaterHeight(pl->pos, &water) && water > pl->pos.y) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
             pl->work0 = 1;
         }
         pl->motionMove();
@@ -1270,7 +1270,7 @@ static void moveFall(cPlayer* pl)
             pl->ang.y += Muku3(pl->ang.y, &pl->fall_dir, PI / 10.0f);
         } else if (landCheck(pl)) {
             if (pl->work0 == 0) {
-                EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0x12 : 0x11, 0, 0, pl, NULL);
+                EstSet(pl, -1, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0x12 : 0x11, 0, 0, pl, NULL);
             }
             pl->pos.y = SatMgr.getFloor(&pl->pos, NULL, 600.0f, 100000.0f, 0);
             MotionSetCore(pl, &pl->motion, (void*)PlData(47), (void*)PlData(48), 0, 5, 0);

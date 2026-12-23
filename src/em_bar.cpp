@@ -169,15 +169,15 @@ static void breakBar(cEmBar* em, u32 type)
         switch (type) {
         case 0:
         default:
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 0, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 0, 0, 0, NULL, NULL);
             SndCall(6, 8, &em->pos, 0, 0, em);
             break;
         case 1:
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 1, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 1, 0, 0, NULL, NULL);
             SndCall(6, 8, &em->pos, 0, 0, em);
             break;
         case 2:
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 2, 0, 0, NULL, NULL);
             SndCall(6, 7, &em->pos, 0, 0, em);
             break;
         }

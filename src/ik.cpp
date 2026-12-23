@@ -138,15 +138,15 @@ static void solveLimb(cParts* p, cParts* mid, cParts* end)
 {
     Vec dir, axis;
     Mtx m, rot1, rot2;
-    f32 dist = GetDistance3(&p->world, &end->world);
-    f32 ang1 = 0.0f;
-    f32 ang2 = 0.0f;
+    float dist = GetDistance3(&p->world, &end->world);
+    float ang1 = 0.0f;
+    float ang2 = 0.0f;
 
     if (dist < p->ik.length + mid->ik.length) {
-        f32 a = p->ik.length;
-        f32 b = mid->ik.length;
-        f32 cos1 = (a * a + dist * dist - b * b) / (2.0f * a * dist);
-        f32 cos2 = (dist * dist + b * b - a * a) / (2.0f * dist * b);
+        float a = p->ik.length;
+        float b = mid->ik.length;
+        float cos1 = (a * a + dist * dist - b * b) / (2.0f * a * dist);
+        float cos2 = (dist * dist + b * b - a * a) / (2.0f * dist * b);
         if (cos1 < -1.0f) {
             cos1 = -1.0f;
         }
@@ -225,7 +225,7 @@ void InverseKinematics(cEm* em, int)
         }
         if (no_floor == 0) {
             if (!(p->flag & IK_NO_FLOOR)) {
-                f32 floor;
+                float floor;
                 if (!(em->atari_info.flag & 0x100)) {
                     floor = pos.y - end->pos.y;
                 } else if (p->flag & IK_HIGH_FLOOR) {
@@ -238,8 +238,8 @@ void InverseKinematics(cEm* em, int)
                     foot.x = pos.x;
                     foot.y = floor + end->pos.y;
                     foot.z = pos.z;
-                    f32 dist = GetDistance3(&p->world, &foot);
-                    f32 length = p->ik.length + p->next_parts->ik.length;
+                    float dist = GetDistance3(&p->world, &foot);
+                    float length = p->ik.length + p->next_parts->ik.length;
                     if (pos.y < floor + end->pos.y || ((p->flag & IK_TO_FLOOR) && dist < length)) {
                         pos.y = floor + end->pos.y;
                     }
@@ -336,7 +336,7 @@ void InverseKinematics(cEm* em, int)
                     z.y = rel[2][1];
                     z.z = rel[2][2];
                     PSVECCrossProduct(&x, &up, &front);
-                    f32 ang = VecAngle(front, z);
+                    float ang = VecAngle(front, z);
                     PSVECCrossProduct(&front, &z, &side);
                     if (PSVECDotProduct(&side, &x) < 0.0f) {
                         ang = -ang;
@@ -393,7 +393,7 @@ void InverseKinematics(cEm* em, int)
                     z.y = rel[2][1];
                     z.z = rel[2][2];
                     PSVECCrossProduct(&x, &up, &front);
-                    f32 ang = VecAngle(front, z);
+                    float ang = VecAngle(front, z);
                     PSVECCrossProduct(&front, &z, &side);
                     if (PSVECDotProduct(&side, &x) < 0.0f) {
                         ang = -ang;
@@ -465,7 +465,7 @@ void InverseKinematics(cEm* em, int)
                 z.y = rel[2][1];
                 z.z = rel[2][2];
                 PSVECCrossProduct(&x, &up, &front);
-                f32 ang = VecAngle(front, z);
+                float ang = VecAngle(front, z);
                 PSVECCrossProduct(&front, &z, &side);
                 if (PSVECDotProduct(&side, &x) < 0.0f) {
                     ang = -ang;

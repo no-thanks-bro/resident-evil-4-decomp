@@ -243,17 +243,17 @@ static void effectTask()
     if (!pWork->em[1].isActive()) {
         SceExit();
     }
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 8, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 8, 1, 0, NULL, NULL);
     SceSleep(300);
     if (!pWork->em[1].isActive()) {
         SceExit();
     }
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
     SceSleep(300);
     if (!pWork->em[1].isActive()) {
         SceExit();
     }
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 10, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 0, NULL, NULL);
     SceExit();
 }
 

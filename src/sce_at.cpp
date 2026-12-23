@@ -1637,7 +1637,7 @@ static void ladderPos(SCE_AT_DATA_LADDER* ladder, tagVec& pos, float& ang)
 
     low_RotMatrix(mat, rot);
     TransMatrix(mat, ladder->pos);
-    PSMTXMultVec(mat, &ofs, (Vec*)&pos);
+    PSMTXMultVec(mat, &ofs, &pos);
     ang = ladder->ang + 3.1415927f;
     ang = LIMIT_ANGLE(ang);
 }
@@ -3718,8 +3718,8 @@ static inline void itemEffSetLow(SCE_AT_DATA_ITEM* item, tagVec* pos)
     Vec low = *pos;
 
     low.y -= 800.0f;
-    EstSet(NULL, 0xFFFFFFFF, &low, NULL, 0, 0x33, 0xC00, item->eff_core_kind, NULL, NULL);
-    EstSet(NULL, 0xFFFFFFFF, pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
+    EstSet(NULL, -1, &low, NULL, 0, 0x33, 0xC00, item->eff_core_kind, NULL, NULL);
+    EstSet(NULL, -1, pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
 }
 /* The light of an item. It depends on the kind of item, and on the part of the model that holds it. */
 static void itemEffSet(SCE_AT_DATA* at, cModel* model)
@@ -3745,30 +3745,30 @@ static void itemEffSet(SCE_AT_DATA* at, cModel* model)
             pos.z = item->pos.z + item->eff_ofs.z;
             switch (item->eff_type) {
             case 1:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 3:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2C, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x2C, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 5:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2F, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x2F, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 4:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x31, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x31, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 2:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x33, 0xC00, item->eff_core_kind, NULL, NULL);
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x33, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 7:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x46, 0xC00, item->eff_core_kind, NULL, NULL);
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x46, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 8:
                 itemEffSetLow(item, &pos);
                 break;
             case 9:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x4D, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x4D, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             }
         } else {
@@ -3783,30 +3783,30 @@ static void itemEffSet(SCE_AT_DATA* at, cModel* model)
             }
             switch (item->eff_type) {
             case 1:
-                EstSet(model, 0xFFFFFFFF, &pos, NULL, 0, 0x2D, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(model, -1, &pos, NULL, 0, 0x2D, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 3:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2C, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x2C, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 5:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2F, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x2F, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 4:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x31, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x31, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 2:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x33, 0xC00, item->eff_core_kind, NULL, NULL);
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x33, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 7:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x46, 0xC00, item->eff_core_kind, NULL, NULL);
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x46, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x21, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 8:
                 itemEffSetLow(item, &pos);
                 break;
             case 9:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x4D, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x4D, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             }
         }
@@ -3856,7 +3856,7 @@ static void itemEffSet(SCE_AT_DATA* at, cModel* model)
                 no = 0xC;
                 break;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         case 5:
             switch (at->parts) {
@@ -3878,7 +3878,7 @@ static void itemEffSet(SCE_AT_DATA* at, cModel* model)
                 no = 0xE;
                 break;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         case 4:
             switch (at->parts) {
@@ -3900,7 +3900,7 @@ static void itemEffSet(SCE_AT_DATA* at, cModel* model)
                 no = 0x10;
                 break;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         case 2:
             switch (at->parts) {
@@ -3917,12 +3917,12 @@ static void itemEffSet(SCE_AT_DATA* at, cModel* model)
             case 8:
                 return;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
         case 1:
         case 7:
         case 8:
         case 9:
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, 0, 0x2D, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, 0, 0x2D, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         }
     }
@@ -3955,23 +3955,23 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
             case 9:
                 break;
             case 3:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2E, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x2E, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 5:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x30, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x30, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 4:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x32, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x32, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 2:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 7:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x47, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x47, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 8:
                 pos.y -= 800.0f;
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             }
         } else {
@@ -3983,23 +3983,23 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
             case 9:
                 break;
             case 3:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x2E, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x2E, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 5:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x30, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x30, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 4:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x32, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x32, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 2:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 7:
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x47, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x47, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             case 8:
                 pos.y -= 800.0f;
-                EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
+                EstSet(NULL, -1, &pos, NULL, 0, 0x34, 0xC00, item->eff_core_kind, NULL, NULL);
                 break;
             }
         }
@@ -4054,7 +4054,7 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
                 no = 0xD;
                 break;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         case 5:
             switch (at->parts) {
@@ -4076,7 +4076,7 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
                 no = 0xF;
                 break;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         case 4:
             switch (at->parts) {
@@ -4098,7 +4098,7 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
                 no = 0x11;
                 break;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         case 2:
             switch (at->parts) {
@@ -4114,7 +4114,7 @@ static void itemEffSetEnd(SCE_AT_DATA* at, cModel* model)
             default:
                 return;
             }
-            EstSet(model, 0xFFFFFFFF, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
+            EstSet(model, -1, &pos, NULL, group, no, 0xC00, item->eff_core_kind, NULL, NULL);
             break;
         }
     }
@@ -4260,10 +4260,10 @@ void SceAdaHookShot(SCE_AT_DATA* data)
         MotionSetCore(pPL, &pPL->motion, (void*)WireMotTbl[wire->id].step[0].pl, NULL, 0, 0x201, 0);
         MotionSetCore(obj, &obj->motion, (void*)WireMotTbl[wire->id].step[0].obj, NULL, 0, 0x201, 0);
         if (WireDataTbl[wire->id].est[0][0]) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[0][0], 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[0][0], 0, 0, pl, NULL);
         }
         if (WireDataTbl[wire->id].est[0][1]) {
-            EstSet(obj, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[0][1], 0, 0, obj, NULL);
+            EstSet(obj, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[0][1], 0, 0, obj, NULL);
         }
         pPL->setPos(wire->from);
         while (!MotionGetState(pPL)) {
@@ -4281,10 +4281,10 @@ void SceAdaHookShot(SCE_AT_DATA* data)
         MotionSetCore(pPL, &pPL->motion, (void*)WireMotTbl[wire->id].step[0].pl, NULL, 0, 0x201, 0);
         MotionSetCore(obj, &obj->motion, (void*)WireMotTbl[wire->id].step[0].obj, NULL, 0, 0x201, 0);
         if (WireDataTbl[wire->id].est[0][0]) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[0][0], 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[0][0], 0, 0, pl, NULL);
         }
         if (WireDataTbl[wire->id].est[0][1]) {
-            EstSet(obj, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[0][1], 0, 0, obj, NULL);
+            EstSet(obj, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[0][1], 0, 0, obj, NULL);
         }
         pPL->setPos(wire->from);
         while (!MotionGetState(pPL)) {
@@ -4295,10 +4295,10 @@ void SceAdaHookShot(SCE_AT_DATA* data)
         MotionSetCore(pPL, &pPL->motion, (void*)WireMotTbl[wire->id].step[1].pl, NULL, 0, 0x201, 0);
         MotionSetCore(obj, &obj->motion, (void*)WireMotTbl[wire->id].step[1].obj, NULL, 0, 0x201, 0);
         if (WireDataTbl[wire->id].est[1][0]) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[1][0], 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[1][0], 0, 0, pl, NULL);
         }
         if (WireDataTbl[wire->id].est[1][1]) {
-            EstSet(obj, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[1][1], 0, 0, obj, NULL);
+            EstSet(obj, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[1][1], 0, 0, obj, NULL);
         }
         pPL->setPos(wire->to);
         while (!MotionGetState(pPL)) {
@@ -4308,10 +4308,10 @@ void SceAdaHookShot(SCE_AT_DATA* data)
         MotionSetCore(pPL, &pPL->motion, (void*)WireMotTbl[wire->id].step[2].pl, NULL, 0, 0x201, 0);
         MotionSetCore(obj, &obj->motion, (void*)WireMotTbl[wire->id].step[2].obj, NULL, 0, 0x201, 0);
         if (WireDataTbl[wire->id].est[2][0]) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[2][0], 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[2][0], 0, 0, pl, NULL);
         }
         if (WireDataTbl[wire->id].est[2][1]) {
-            EstSet(obj, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[2][1], 0, 0, obj, NULL);
+            EstSet(obj, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[2][1], 0, 0, obj, NULL);
         }
         pPL->setPos(wire->from);
         while (!MotionGetState(pPL)) {
@@ -4321,10 +4321,10 @@ void SceAdaHookShot(SCE_AT_DATA* data)
         MotionSetCore(pPL, &pPL->motion, (void*)WireMotTbl[wire->id].step[3].pl, NULL, 0, 0x201, 0);
         MotionSetCore(obj, &obj->motion, (void*)WireMotTbl[wire->id].step[3].obj, NULL, 0, 0x201, 0);
         if (WireDataTbl[wire->id].est[3][0]) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[3][0], 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[3][0], 0, 0, pl, NULL);
         }
         if (WireDataTbl[wire->id].est[3][1]) {
-            EstSet(obj, 0xFFFFFFFF, NULL, NULL, 3, WireDataTbl[wire->id].est[3][1], 0, 0, obj, NULL);
+            EstSet(obj, -1, NULL, NULL, 3, WireDataTbl[wire->id].est[3][1], 0, 0, obj, NULL);
         }
         pPL->setPos(wire->to);
         while (!MotionGetState(pPL)) {

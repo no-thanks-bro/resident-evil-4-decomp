@@ -200,7 +200,7 @@ static void r1_fly(cEmMine* em)
 
     switch (em->r_no[2]) {
     case 0:
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0, 0x38, 0, wk->esp_no, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0, 0x38, 0, wk->esp_no, em, NULL);
         wk->life_timer = 210;
         em->r_no[2]++;
     case 1:
@@ -241,7 +241,7 @@ static void r1_fly(cEmMine* em)
         if (info) {
             if (info->flag & 1) {
                 if (info->splash_file != 0xD6 || info->splash_no != 1) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 }
             }
             wk->est_id = info->mine_file;
@@ -273,14 +273,14 @@ static void r1_fly(cEmMine* em)
             info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
                 if (info->splash_file != 0xD6 || info->splash_no != 1) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 }
                 wk->est_id = info->mine_file;
                 wk->est_no = info->mine_no;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);
             } else {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
                 wk->est_id = 0;
                 wk->est_no = 0x39;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
@@ -318,14 +318,14 @@ static void r1_fly(cEmMine* em)
             info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
                 if (info->splash_file != 0xD6 || info->splash_no != 1) {
-                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 }
                 wk->est_id = info->mine_file;
                 wk->est_no = info->mine_no;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);
             } else {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
                 wk->est_id = 0;
                 wk->est_no = 0x39;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
@@ -363,7 +363,7 @@ static void r1_flyArrow(cEmMine* em)
 
     switch (em->r_no[2]) {
     case 0:
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0, 0x4C, 0, wk->esp_no, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0, 0x4C, 0, wk->esp_no, em, NULL);
         wk->life_timer = 210;
         em->r_no[2]++;
     case 1:
@@ -406,7 +406,7 @@ static void r1_flyArrow(cEmMine* em)
         info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
         if (info) {
             if (info->flag & 1) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
             }
             wk->est_id = info->mine_file;
             wk->est_no = info->mine_no;
@@ -445,7 +445,7 @@ static void r1_flyArrow(cEmMine* em)
             em->pos.y = water;
             info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 wk->est_id = info->mine_file;
                 wk->est_no = info->mine_no;
                 if (em->type == cEmMine::TYPE_BOMB_ARROW) {
@@ -456,7 +456,7 @@ static void r1_flyArrow(cEmMine* em)
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);
             } else {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
                 wk->est_id = 0;
                 wk->est_no = 0x39;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
@@ -498,7 +498,7 @@ static void r1_flyArrow(cEmMine* em)
             em->pos.y = water;
             info = EatMgr.getEffInfo(EAT_EFFECT_TYPE_WATER);
             if (info) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, info->splash_file, info->splash_no, 0, 0, NULL, NULL);
                 wk->est_id = info->mine_file;
                 wk->est_no = info->mine_no;
                 if (em->type == cEmMine::TYPE_BOMB_ARROW) {
@@ -509,7 +509,7 @@ static void r1_flyArrow(cEmMine* em)
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
                 AddWaterPower(em->pos, 0.5f);
             } else {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0x3A, 0, 0, NULL, NULL);
                 wk->est_id = 0;
                 wk->est_no = 0x39;
                 SndCall(5, 0x24, &em->pos, 0, 0, em);
@@ -748,7 +748,7 @@ static void r1_stick(cEmMine* em)
                 if (wk->flash_time < 5) {
                     wk->flash_time = 5;
                 }
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0, 0x37, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0, 0x37, 0, 0, em, NULL);
                 Vec v;
                 v.x = 0.0f;
                 v.y = 0.0f;
@@ -840,7 +840,7 @@ static void r1_parent(cEmMine* em)
                 if (wk->flash_time < 5) {
                     wk->flash_time = 5;
                 }
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0, 0x37, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0, 0x37, 0, 0, em, NULL);
                 Vec v;
                 v.x = 0.0f;
                 v.y = 0.0f;
@@ -1206,9 +1206,9 @@ void cEmMine::setBomb()
     pos.x = mat[3][0];
     pos.y = mat[3][1];
     pos.z = mat[3][2];
-    EstSet(NULL, 0xFFFFFFFF, &pos, NULL, p->est_id, p->est_no, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &pos, NULL, p->est_id, p->est_no, 0, 0, NULL, NULL);
     if (type == TYPE_BOMB_ARROW && p->est_id == 0 && p->est_no == 0x15) {
-        EstSet(NULL, 0xFFFFFFFF, &pos, NULL, (u32)0, 0x28, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, NULL, (u32)0, 0x28, 0, 0, NULL, NULL);
     }
     SndCall(p->se_type, p->se_no, &v, 0, 0, this);
     AddWaterPower(pos, 1.0f);

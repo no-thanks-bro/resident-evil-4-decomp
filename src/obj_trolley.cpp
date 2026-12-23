@@ -57,7 +57,7 @@ static void (*Trolley_move_tbl[])(cObjTrolley*) = {
 
 Mtx Trolley_MatOld[TROLLEY_CAR_NUM]; /* the cars in the frame before */
 Vec Trolley_vec[TROLLEY_CAR_NUM];    /* how far they have moved */
-f32 Trolley_dir[TROLLEY_CAR_NUM];    /* and turned */
+float Trolley_dir[TROLLEY_CAR_NUM];    /* and turned */
 
 cObjTrolley* SetTrolley(u32 model, u32 tpl, tagVec* pos, tagVec* ang)
 {
@@ -513,7 +513,7 @@ static void Trolley_MoveCalc(cObjTrolley* obj)
         dir.y = 0.0f;
         dir.z = 1.0f;
         PSMTXMultVecSR(Trolley_MatOld[i], &dir, &dir);
-        f32 old_ang = Vu0Atan2f(dir.x, dir.z);
+        float old_ang = Vu0Atan2f(dir.x, dir.z);
         cParts* parts = obj->getPartsPtr(Trolley_parts_tbl[i]);
         pos.x = 0.0f;
         pos.y = 500.0f;
@@ -523,7 +523,7 @@ static void Trolley_MoveCalc(cObjTrolley* obj)
         dir.y = 0.0f;
         dir.z = 1.0f;
         PSMTXMultVecSR(parts->mat, &dir, &dir);
-        f32 ang = Vu0Atan2f(dir.x, dir.z);
+        float ang = Vu0Atan2f(dir.x, dir.z);
         PSVECSubtract(&pos, &old, &Trolley_vec[i]);
         Trolley_dir[i] = Muku2(old_ang, ang, PI);
     }

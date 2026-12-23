@@ -181,7 +181,7 @@ static void doorEvent()
     SceEventStart(true);
     CamCtrl.CutCall(4);
     pWork->se_id = RoomSeCall(0, &obj->pos, 0, 0, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 2, NULL, NULL);
     RMF_OFF(RMF_CANCEL_DOOR);
     SceSetEventCancel(true, (void*)doorEventEnd, NULL, RMF_CANCEL_DOOR, true);
     while (obj->pos.y < 4600.0f) {

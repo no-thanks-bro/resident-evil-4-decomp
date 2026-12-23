@@ -571,7 +571,7 @@ void ItemExamine::init(u16 item_id, cModel* item_model, int item_mode)
         }
         u8 eff_no = eff;
         if (EspGetEstAddr(EXAMINE_EFF, eff_no, 1)) {
-            EstSet(model, 0xFFFFFFFF, NULL, NULL, EXAMINE_EFF, eff_no, EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model, NULL);
+            EstSet(model, -1, NULL, NULL, EXAMINE_EFF, eff_no, EXAMINE_EFF_ID, EXAMINE_EFF_KIND, model, NULL);
         }
     }
 }

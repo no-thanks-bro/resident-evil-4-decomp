@@ -19,7 +19,7 @@
 #include "vu0math.h"
 #include "weapon.h"
 
-static void SubWep_SpeedSet(Vec* speed, f32 pitch);
+static void SubWep_SpeedSet(Vec* speed, float pitch);
 
 static void (cSubWep::*SubWep_move_tbl[])() = {
     &cSubWep::moveNormal,
@@ -142,7 +142,7 @@ void cSubWep::addSpeed()
     Vec cross;
     Vec normal;
     Vec old;
-    f32 water;
+    float water;
 
     VehicleAdjust(&pos);
     old = pos;
@@ -285,7 +285,7 @@ void cSubWep::addSpeed()
 void cSubWep::bounce(tagVec* normal)
 {
     Vec reflect;
-    f32 len;
+    float len;
 
     len = RootSumSquare3(&speed);
     C_VECReflect(&speed, normal, &reflect);
@@ -437,7 +437,7 @@ int cSubWep::init(tagVec* dir, float pitch)
 static Vec SubWep_low_ang = { -0.261799388f, 0.0f, 0.0f };
 
 /* How the player throws: as he looks, and with his own movement. */
-static void SubWep_SpeedSet(Vec* speed, f32 pitch)
+static void SubWep_SpeedSet(Vec* speed, float pitch)
 {
     static const Vec grenade_speed = { 0.0f, 30.000002f, 283.5f };
     static const Vec egg_speed = { 0.0f, 5.0f, 500.0f };
@@ -483,7 +483,7 @@ cObjGrenade::cObjGrenade()
 
 void cObjGrenade::explode()
 {
-    f32 water;
+    float water;
 
     if (GetWaterHeight(pos, &water) && pos.y <= water) {
         EspSetWaterBomb(pos);
@@ -544,7 +544,7 @@ cObjGreFire::cObjGreFire()
 
 void cObjGreFire::explode()
 {
-    f32 water;
+    float water;
 
     if (GetWaterHeight(pos, &water) && pos.y <= water) {
         EspSetWaterBomb(pos);
@@ -602,7 +602,7 @@ cObjGreLight::cObjGreLight()
 
 void cObjGreLight::explode()
 {
-    f32 water;
+    float water;
 
     if (GetWaterHeight(pos, &water) && pos.y <= water) {
         EspSetWaterBomb(pos);
@@ -647,7 +647,7 @@ cObjEgg::cObjEgg()
 
 void cObjEgg::explode()
 {
-    f32 water;
+    float water;
 
     if (GetWaterHeight(pos, &water) && pos.y <= water) {
         AddWaterPower(pos, 1.0f);

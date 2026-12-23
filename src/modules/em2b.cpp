@@ -737,9 +737,9 @@ void cEm2b::move()
             return;
         }
         if (wk->flag & 0x200) {
-            EstSet(wk->lost_tree, 0xFFFFFFFF, NULL, NULL, 1, 0xE, 0, 0, wk->lost_tree, NULL);
+            EstSet(wk->lost_tree, -1, NULL, NULL, 1, 0xE, 0, 0, wk->lost_tree, NULL);
         } else {
-            EstSet(wk->lost_tree, 0xFFFFFFFF, NULL, NULL, 1, 0xD, 0, 0, wk->lost_tree, NULL);
+            EstSet(wk->lost_tree, -1, NULL, NULL, 1, 0xD, 0, 0, wk->lost_tree, NULL);
         }
         wk->lost_tree->setLost();
         wk->lost_tree = NULL;
@@ -904,7 +904,7 @@ static void Em2b_R0_Init(cEm2b* em)
         break;
     }
     MotionMove(em, NULL);
-    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 3, 0, 0, em, NULL);
+    EstSet(em, -1, NULL, NULL, wk->eff_no, 3, 0, 0, em, NULL);
     Em2b_R0_Move(em);
 }
 
@@ -1007,7 +1007,7 @@ static void Em2b_R1_14(cEm2b* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 89), NULL, 0, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1C, 1, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0x1C, 1, 0, em, NULL);
         em->r_no[2]++;
     case 1:
         MotionMove(em, NULL);
@@ -1365,13 +1365,13 @@ static void Em2b_R1_05(cEm2b* em)
         if (em->motion.seq_flag & 2) {
             if (em->motion.flag & 0x40) {
                 pos = &em->getPartsPtr(0x15)->world;
-                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
                 Em2bQuake(pos);
                 SndCall(8, 5, pos, em->id, 0, em);
                 Em2bDummyCk(em, pos);
             } else {
                 pos = &em->getPartsPtr(0x19)->world;
-                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
                 Em2bQuake(pos);
                 SndCall(8, 5, pos, em->id, 0, em);
                 Em2bDummyCk(em, pos);
@@ -1445,13 +1445,13 @@ static void Em2b_R1_06(cEm2b* em)
         if (em->motion.seq_flag & 2) {
             if (em->motion.flag & 0x40) {
                 pos = &em->getPartsPtr(0x10)->world;
-                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
                 Em2bQuake(pos);
                 SndCall(8, 7, pos, em->id, 0, em);
                 Em2bDummyCk(em, pos);
             } else {
                 pos = &em->getPartsPtr(0xA)->world;
-                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
                 Em2bQuake(pos);
                 SndCall(8, 7, pos, em->id, 0, em);
                 Em2bDummyCk(em, pos);
@@ -1499,16 +1499,16 @@ static void Em2b_R1_07(cEm2b* em)
         case 0:
         default:
             if (em->motion.flag & 0x40) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x19, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x19, 0, 0, em, NULL);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x15, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x15, 0, 0, em, NULL);
             }
             break;
         case 1:
             if (em->motion.flag & 0x40) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1A, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x1A, 0, 0, em, NULL);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x16, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x16, 0, 0, em, NULL);
             }
             break;
         }
@@ -1572,16 +1572,16 @@ static void Em2b_R1_08(cEm2b* em)
         case 0:
         default:
             if (em->motion.flag & 0x40) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x17, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x17, 0, 0, em, NULL);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x13, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x13, 0, 0, em, NULL);
             }
             break;
         case 1:
             if (em->motion.flag & 0x40) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x18, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x18, 0, 0, em, NULL);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x14, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x14, 0, 0, em, NULL);
             }
             break;
         }
@@ -1721,13 +1721,13 @@ static void Em2b_R1_09(cEm2b* em)
         if (em->motion.seq_flag & 2) {
             if (em->motion.flag & 0x40) {
                 pos = &em->getPartsPtr(0xA)->world;
-                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
                 Em2bQuake(pos);
                 SndCall(8, 7, pos, em->id, 0, em);
                 Em2bDummyCk(em, pos);
             } else {
                 pos = &em->getPartsPtr(0x10)->world;
-                EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, pos, NULL, wk->eff_no, 5, 0, 0, NULL, NULL);
                 Em2bQuake(pos);
                 SndCall(8, 7, pos, em->id, 0, em);
                 Em2bDummyCk(em, pos);
@@ -1862,7 +1862,7 @@ static void Em2b_R1_0A(cEm2b* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 73), EmMotion(em, 151), 10, flag, 0);
         wk->atk_hit = 0;
         wk->stop_count = 0;
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0xE, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0xE, 0, 0, em, NULL);
         em->r_no[2]++;
     case 5:
         if (MotionMove(em, NULL)) {
@@ -1969,7 +1969,7 @@ static void Em2b_R1_0B(cEm2b* em)
             }
         }
         if (em->motion.seq_frame > 72.7f && em->motion.seq_frame < 73.3f) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
         }
         if (MotionMove(em, NULL)) {
             Em2bNextAct(em);
@@ -2003,7 +2003,7 @@ static void Em2b_R1_0B(cEm2b* em)
             Em2bAtkHitCk(em, &parts->world, &parts->older_world, 1);
         }
         if (em->motion.seq_flag & 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
             if (wk->house_point) {
                 if (pG->room_no == 0x119) {
                     if (wk->house_point->param0 == 0) {
@@ -2154,7 +2154,7 @@ static void Em2b_R1_0C(cEm2b* em)
             }
         }
         if (em->motion.seq_frame > 72.7f && em->motion.seq_frame < 73.3f) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff_no, 0x1B, 0, 0, em, NULL);
         }
         if (MotionMove(em, NULL)) {
             Em2bNextAct(em);
@@ -2195,8 +2195,8 @@ static void Em2b_R1_0D(cEm2b* em)
         tree->setCatch();
         MotionSetCore(em, &em->motion, EmMotion(em, 38), EmMotion(em, 109), 10, 1, 0);
         wk->foot = 0;
-        EstSet(tree, 0xFFFFFFFF, NULL, NULL, 1, 6, 0, 0, tree, NULL);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 9, 0, 0, em, NULL);
+        EstSet(tree, -1, NULL, NULL, 1, 6, 0, 0, tree, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 9, 0, 0, em, NULL);
         wk->flag &= ~0x200;
         wk->work_vec0 = em->pos;
         em->r_no[2]++;
@@ -2241,11 +2241,11 @@ static void Em2b_R1_0E(cEm2b* em)
         if (wk->goal_ang > RAD(90.0f)) {
             MotionSetCore(tree, &tree->motion, EmMotion(em, 178), NULL, 0, 0, 0);
             MotionSetCore(em, &em->motion, EmMotion(em, 87), EmMotion(em, 164), 10, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0xD, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff_no, 0xD, 0, 0, em, NULL);
         } else {
             MotionSetCore(tree, &tree->motion, EmMotion(em, 177), NULL, 0, 0, 0);
             MotionSetCore(em, &em->motion, EmMotion(em, 86), EmMotion(em, 163), 10, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 7, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff_no, 7, 0, 0, em, NULL);
         }
         wk->atk_hit = 0;
         wk->timer = 126;
@@ -2264,7 +2264,7 @@ static void Em2b_R1_0E(cEm2b* em)
                 parts->sca.x = 0.0f;
                 parts->sca.y = 0.0f;
                 parts->sca.z = 0.0f;
-                EstSet(tree, 0xFFFFFFFF, NULL, NULL, 1, 0xA, 0, 0, tree, NULL);
+                EstSet(tree, -1, NULL, NULL, 1, 0xA, 0, 0, tree, NULL);
                 wk->flag |= 0x200;
             }
             em->em_flag |= 4;
@@ -2276,9 +2276,9 @@ static void Em2b_R1_0E(cEm2b* em)
             wk->timer--;
             if (wk->timer == 0) {
                 if (wk->flag & 0x200) {
-                    EstSet(tree, 0xFFFFFFFF, NULL, NULL, 1, 0xE, 0, 0, tree, NULL);
+                    EstSet(tree, -1, NULL, NULL, 1, 0xE, 0, 0, tree, NULL);
                 } else {
-                    EstSet(tree, 0xFFFFFFFF, NULL, NULL, 1, 0xD, 0, 0, tree, NULL);
+                    EstSet(tree, -1, NULL, NULL, 1, 0xD, 0, 0, tree, NULL);
                 }
                 SndCall(8, 0x31, &tree->pos, em->id, 0, tree);
                 tree->setLost();
@@ -2307,7 +2307,7 @@ static void Em2b_R1_0F(cEm2b* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 40), EmMotion(em, 111), 10, 1, 0);
         wk->rock_point = NULL;
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 8, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 8, 0, 0, em, NULL);
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -2518,7 +2518,7 @@ static void Em2b_R1_12(cEm2b* em)
                 wk->work0--;
             } else {
                 wk->work0 = 4;
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x12, 1, wk->catch_eff_kind, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff_no, 0x12, 1, wk->catch_eff_kind, em, NULL);
             }
             LifeDownSet2(pPL, 15, 0, 1);
             if (pG->pl_life > 1) {
@@ -2556,7 +2556,7 @@ static void Em2b_R1_12(cEm2b* em)
             break;
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 58), EmMotion(em, 125), 10, flag, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x10, 1, wk->catch_eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0x10, 1, wk->catch_eff_kind, em, NULL);
         wk->dmg_sum += 200;
         STA_OFF(STATUS_FLAG_23);
         pPL->setNoSuspend(0);
@@ -2585,7 +2585,7 @@ static void Em2b_R1_12(cEm2b* em)
             break;
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 59), EmMotion(em, 126), 10, flag, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x23, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0x23, 0, 0, em, NULL);
         em->atari_info.on();
         STA_OFF(STATUS_FLAG_23);
         pPL->setNoSuspend(0);
@@ -2821,7 +2821,7 @@ static void Em2b_R1_13(cEm2b* em)
             break;
         }
         MotionSetCore(em, &em->motion, EmMotion(em, 92), EmMotion(em, 169), 0, flag, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x24, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0x24, 0, 0, em, NULL);
         em->r_no[2]++;
     case 3:
         em->em_flag |= 8;
@@ -3094,7 +3094,7 @@ static void Em2b_R1_16(cEm2b* em)
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 230), EmMotion(em, 231), 0, 1, 0);
         wk->atk_hit = 0;
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 0x1D, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 1, 0x1D, 0, 0, em, NULL);
         em->r_no[2]++;
     case 3:
         if (MotionMove(em, NULL)) {
@@ -3235,7 +3235,7 @@ static void Em2b_R1_Dm_00(cEm2b* em)
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 45), EmMotion(em, 116), 30, flag, 0);
         }
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0xA, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0xA, 0, 0, em, NULL);
         if (wk->rock) {
             atk = &Em2b_rock_atk;
             if (pG->pl_life > 1) {
@@ -3260,7 +3260,7 @@ static void Em2b_R1_Dm_00(cEm2b* em)
             } else {
                 MotSetObj16(wk->parasite, (u32)EmMotion(em, 218), 0, 0);
             }
-            EstSet(wk->parasite, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1E, 0, wk->eff_kind, wk->parasite, NULL);
+            EstSet(wk->parasite, -1, NULL, NULL, wk->eff_no, 0x1E, 0, wk->eff_kind, wk->parasite, NULL);
         }
         Em2bBloodSet(em, 1);
         wk->flag |= 0x1000;
@@ -3354,7 +3354,7 @@ static void Em2b_R1_Dm_01(cEm2b* em)
         wk->lost_tree_wait = 15;
         wk->tree = NULL;
         MotionSetCore(em, &em->motion, EmMotion(em, 78), EmMotion(em, 156), 10, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0xA, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0xA, 0, 0, em, NULL);
         Em2bParasiteFree(wk);
         Em2bBloodSet(em, 0);
         EffectEspDelete(1, wk->catch_eff_kind, em, NULL);
@@ -3363,7 +3363,7 @@ static void Em2b_R1_Dm_01(cEm2b* em)
         wk->parasite = (cObj16*)SetObj16((u32)EmMotion(em, 214), (u32)EmMotion(em, 215), em, em, 0x3E, 8, NULL, NULL);
         if (wk->parasite) {
             MotSetObj16(wk->parasite, (u32)EmMotion(em, 218), 0, 0);
-            EstSet(wk->parasite, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1E, 0, wk->eff_kind, wk->parasite, NULL);
+            EstSet(wk->parasite, -1, NULL, NULL, wk->eff_no, 0x1E, 0, wk->eff_kind, wk->parasite, NULL);
         }
         Em2bBloodSet(em, 1);
         wk->flag |= 0x1000;
@@ -3488,7 +3488,7 @@ static void Em2b_R1_Dm_02(cEm2b* em)
             MotSetObj16(wk->parasite, (u32)EmMotion(em, 221), 0, 0);
         }
         wk->timer = 15;
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0xB, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0xB, 0, wk->eff_kind, em, NULL);
         wk->work1 = 0;
         STA_OFF(STATUS_FLAG_23);
         pPL->setNoSuspend(0);
@@ -3560,7 +3560,7 @@ static void Em2b_R1_Dm_02(cEm2b* em)
         break;
     case 8:
         MotionSetCore(em, &em->motion, EmMotion(em, 95), EmMotion(em, 171), 0, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x22, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0x22, 0, 0, em, NULL);
         if (wk->parasite) {
             MotSetObj16(wk->parasite, (u32)EmMotion(em, 222), 0, 0);
         }
@@ -3792,9 +3792,9 @@ static void Em2bPlClimb(cPlayer* pl)
                 SndCall(8, 0x2D, &pl->pos, pl->catch_em->id, 0, pl);
                 if (wk->parasite) {
                     MotSetObj16(wk->parasite, (u32)EmMotion(pl, 216), 0, 3);
-                    EstSet(wk->parasite, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x1F, 0, wk->eff_kind, pl->catch_em, NULL);
+                    EstSet(wk->parasite, -1, NULL, NULL, wk->eff_no, 0x1F, 0, wk->eff_kind, pl->catch_em, NULL);
                 }
-                EstSet(pl, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x20, 0, wk->eff_kind, pl->catch_em, NULL);
+                EstSet(pl, -1, NULL, NULL, wk->eff_no, 0x20, 0, wk->eff_kind, pl->catch_em, NULL);
                 pl->catch_em->hp -= 70;
             }
             pl->work7 = 1;
@@ -4051,7 +4051,7 @@ static void Em2b_R1_Die_00(cEm2b* em)
         }
         Em2bParasiteFree(wk);
         Em2bBloodSet(em, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0x11, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0x11, 0, 0, em, NULL);
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -4193,7 +4193,7 @@ static void Em2b_R1_Die_03(cEm2b* em)
         MotionSetCore(em, &em->motion, EmMotion(em, 227), EmMotion(em, 228), 3, 1, 0);
         Em2bParasiteFree(wk);
         Em2bBloodSet(em, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 0x1C, 1, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 1, 0x1C, 1, 0, em, NULL);
         em->r_no[2]++;
     case 1:
         if (em->motion.seq_flag & 2) {
@@ -4547,7 +4547,7 @@ static void Em2bPlDamage_02(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, (void*)PlData(81), NULL, 3, 1, 0);
         PlSetDamageSe(0);
         pl->dmg_info.time = 10;
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 6 : 5, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 6 : 5, 0, 0, pl, NULL);
         pl->r_no[2]++;
     case 1:
         if (pl->motion.seq_frame > 16.7f && pl->motion.seq_frame < 17.3f) {
@@ -4605,7 +4605,7 @@ static void Em2bPlEscape(cPlayer* pl)
         }
         MotionMove(pl, NULL);
         if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
-            EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         if (pl->work0) {
@@ -4699,9 +4699,9 @@ static void Em2bFootSe(cEm2b* em)
     pos = &parts->world;
     Em2bQuake(pos);
     SndCall(8, no, pos, em->id, 0, em);
-    EstSet(NULL, 0xFFFFFFFF, pos, NULL, wk->eff_no, 4, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, pos, NULL, wk->eff_no, 4, 0, 0, NULL, NULL);
     if (wk->flag & 0x100) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 0xF, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff_no, 0xF, 0, 0, em, NULL);
     }
     if (em->type == 3 && wk->chain) {
         SndCall(6, 0x11, &em->getPartsPtr(0)->world, em->id, 0, em);
@@ -5621,7 +5621,7 @@ static void Em2bPlBlown(cPlayer* pl)
         break;
     case 2:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 181), NULL, 5, 1, 0);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, wk->eff_no, 6, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, wk->eff_no, 6, 0, 0, pl, NULL);
         SndCall(8, 0x1A, &pl->pos, pl->catch_em->id, 0, pl);
         SndCall(1, 9, &pl->pos, 0, 0, pl);
         VibSetData(DataAdr(pG->core_data, 7), 11, 1);

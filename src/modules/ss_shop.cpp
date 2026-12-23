@@ -387,7 +387,7 @@ static void clearZ(SUB_SCREEN* wk)
 {
     OTW otw;
 
-    otw.Append(&z_buffer, (void (*)(void*))clearZbuffer, (OT_TYPE)8, 2);
+    otw.Append(&z_buffer, (void (*)(void*))clearZbuffer, OT_TYPE_08, 2);
     otw.Append(&z_buffer, (void (*)(void*))clearZbuffer, OT_TYPE_0E, 2);
 }
 

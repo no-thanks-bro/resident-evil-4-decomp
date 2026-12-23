@@ -284,9 +284,9 @@ void cPlLeon::construct2()
     case 0x325:
     case 0x326:
         if (pG->pl_costume != 4) {
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 3, 0x2A, 0x800, 0, NULL, NULL);
+            EstSet(this, -1, NULL, NULL, 3, 0x2A, 0x800, 0, NULL, NULL);
         }
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 3, 0x2B, 0x800, 0, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 3, 0x2B, 0x800, 0, NULL, NULL);
         break;
     }
 }

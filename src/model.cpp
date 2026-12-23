@@ -226,8 +226,8 @@ void cModel::matBlend(float ratio, u32 marked)
         Vec scale;
         if (!same_sca) {
             Vec x, y, z, trans;
-            f32 inv;
-            f32 (*mtx)[4] = p->local_mat;
+            float inv;
+            float (*mtx)[4] = p->local_mat;
             x.x = p->local_mat[0][0];
             x.y = p->local_mat[0][1];
             x.z = p->local_mat[0][2];
@@ -314,7 +314,7 @@ void cModel::zeroPartsPosInit(tagVec& pos, tagVec& ang)
 }
 
 /* Sine and cosine of an angle go into the registers, for the rotation behind them. */
-inline void PartsSin(f32 x)
+inline void PartsSin(float x)
 {
     if (x > PI / 2) {
         x -= (s32)(x / (2 * PI)) * (2 * PI);
@@ -337,7 +337,7 @@ inline void PartsSin(f32 x)
     SetPartsSin(x, c);
 }
 
-inline void PartsCos(f32 x)
+inline void PartsCos(float x)
 {
     bool minus = false;
 
@@ -360,14 +360,14 @@ inline void PartsCos(f32 x)
     SetPartsCos(x);
 }
 
-inline void RotPartsX(Mtx m, f32 rad)
+inline void RotPartsX(Mtx m, float rad)
 {
     PartsCos(rad);
     PartsSin(rad);
     TurnAxesYZ(m);
 }
 
-inline void RotPartsZ(Mtx m, f32 rad)
+inline void RotPartsZ(Mtx m, float rad)
 {
     PartsCos(rad);
     PartsSin(rad);

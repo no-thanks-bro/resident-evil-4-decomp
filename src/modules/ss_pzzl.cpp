@@ -127,7 +127,7 @@ static void zbufferClear(SUB_SCREEN* wk)
     static int z;
     OTW otw;
 
-    otw.Append(&z, (void (*)(void*))clearZbuffer, (OT_TYPE)8, 2);
+    otw.Append(&z, (void (*)(void*))clearZbuffer, OT_TYPE_08, 2);
 }
 
 static u32 rgba(u8 r, u8 g, u8 b, u8 a)

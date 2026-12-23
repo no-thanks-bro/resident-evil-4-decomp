@@ -170,7 +170,7 @@ void FILTER::draw_scrn(OTW* otw, int u, int v, BUFFTYPE src, BUFFTYPE dst, u32 z
 }
 
 /* The same with the part of the picture given by its corners, from 0 to 1. */
-void FILTER::draw_scrn(OTW* otw, f32 s0, f32 t0, f32 s1, f32 t1, BUFFTYPE dst)
+void FILTER::draw_scrn(OTW* otw, float s0, float t0, float s1, float t1, BUFFTYPE dst)
 {
     u16 w, h, top, bottom, fbw;
     if (dst < BUFF_SCREEN) {
@@ -203,7 +203,7 @@ void FILTER::draw_scrn(OTW* otw, f32 s0, f32 t0, f32 s1, f32 t1, BUFFTYPE dst)
 
 void FILTER::filer_setting(OTW* otw)
 {
-    f32 zbp = 336.0f;
+    float zbp = 336.0f;
     u32 zpsm = 0x31;
 
     /* FAKE: the game converts zbp while it runs; without a border here the compiler does it beforehand */
@@ -363,7 +363,7 @@ void FILTER::paint_over(OTW* otw, u32 q, u8 r, u8 g, u8 b, u8 a, BUFFTYPE dst, u
 {
     u16 x = 0x700;
     u16 y = 0x720;
-    f32 zbp = 224.0f;
+    float zbp = 224.0f;
     u32 zpsm = 0x31;
     u32 fbp;
     u16 fbw;

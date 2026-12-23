@@ -89,7 +89,7 @@ void cObjShotgun::moveFire()
             eff = 0x3E;
             break;
         }
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x3E, 0, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x3E, 0, 0, 10, NULL, NULL);
         step = 1;
     } else {
         if (MotionCheckCrossFrame(&motion, 20.0f)) {

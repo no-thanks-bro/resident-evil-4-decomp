@@ -219,7 +219,7 @@ void R300Init()
     }
     EatMgr.registEffInfo(EAT_EFFECT_TYPE_WATER, &eff_info);
     if (!RSF_CK(pG->room_no, RSF_LIGHT_BROKEN)) {
-        EstSet(SmdGetObjPtr(0x37), 0xFFFFFFFF, NULL, NULL, 1, 6, 1, 2, NULL, NULL);
+        EstSet(SmdGetObjPtr(0x37), -1, NULL, NULL, 1, 6, 1, 2, NULL, NULL);
         pWork->light_hit =
             SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(0x37)->pos, &SmdGetObjPtr(0x37)->ang, 0);
         YarareInitCube(pWork->light_hit, 0.0f, -250.0f, 0.0f, 450.0f, 450.0f, 450.0f, 0, 1);
@@ -331,7 +331,7 @@ void R300Init()
         }
     }
     if (RSF_CK(pG->room_no, RSF_LASER)) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
     }
     pWork->light_pos = light_start;
     setLight(SmdGetObjPtr(0x37), light_start, SmdGetObjPtr(0x36));
@@ -400,7 +400,7 @@ void R300Main()
             EffectEspDelete(1, 2, NULL, NULL);
             EffectEspgenDelete(1, 2, NULL);
             EffectEfmDelete(1, 2, NULL);
-            EstSet(NULL, 0xFFFFFFFF, &SmdGetObjPtr(0x37)->pos, &SmdGetObjPtr(0x37)->ang, 1, 7, 1, 0, NULL, NULL);
+            EstSet(NULL, -1, &SmdGetObjPtr(0x37)->pos, &SmdGetObjPtr(0x37)->ang, 1, 7, 1, 0, NULL, NULL);
             LightMgr.offKind(1);
             SndCall(6, 8, &SmdGetObjPtr(0x37)->pos, 0, 0, NULL);
         }
@@ -547,7 +547,7 @@ void R300Main()
     if (RMF_CK(RMF_LASER1)) {
         if (!RMF_CK(RMF_LASER_EFFECT)) {
             RMF_ON(RMF_LASER_EFFECT);
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 10, 1, 3, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 3, NULL, NULL);
         }
     } else {
         if (RMF_CK(RMF_LASER_EFFECT)) {
@@ -649,7 +649,7 @@ static void foundTask()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 12, 1, 4, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 4, NULL, NULL);
     pPL->setNoSuspend(1);
     CamCtrl.CutCall(24);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 49), 10, 0, 1, 0);
@@ -1036,7 +1036,7 @@ static void doorTask()
         SceExit();
     }
     SceEventStart(true);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 11, 1, 4, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 11, 1, 4, NULL, NULL);
     SceSetEventCancel(true, (void*)endDoor, NULL, -1, true);
     CamCtrl.CutCall(14);
     SceSleep(1);
@@ -1097,7 +1097,7 @@ static void endLaser()
 /* The player switches the laser on. */
 static void laserTask()
 {
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 9, 1, 0, NULL, NULL);
     SceEventStart(true);
     RSF_ON(pG->room_no, RSF_LASER);
     SndCall(6, 0x11, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);

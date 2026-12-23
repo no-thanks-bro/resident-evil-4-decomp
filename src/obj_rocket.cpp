@@ -21,7 +21,7 @@
 #include "weapon.h"
 
 /* How far the explosion reaches. */
-static f32 bomb_range = 8000.0f;
+static float bomb_range = 8000.0f;
 
 /* Where the rocket is in the launcher. */
 static Vec rocket_pos = { -136.0f, -30.72f, 118.85f };
@@ -58,7 +58,7 @@ void cObjRocket::move()
         matUpdate();
         break;
     case 1: {
-        f32 height;
+        float height;
         Vec hit;
         Vec ofs;
 
@@ -251,7 +251,7 @@ bool cObjLauncher::ckBoss()
         return false;
     }
     if (em && em->hp > 0) {
-        f32 ang = ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, 6.28318531f));
+        float ang = ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, 6.28318531f));
 
         if (!(ang > 0.523598776f)) {
             Vec from;

@@ -301,7 +301,7 @@ void R20eInit()
         pWork->rack->setRange(0.0f, 1180.0f, 0.0f, 5000.0f);
     }
     if (pG->pl_type == 1) {
-        EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 1, 2, 1, 0, NULL, NULL);
+        EstSet(pPL, -1, NULL, NULL, 1, 2, 1, 0, NULL, NULL);
     }
     pWork->eff_id = EspPullCoreKind();
 }
@@ -342,10 +342,10 @@ void cFence20e::set(bool open, bool at_once_)
         if (open == false) {
             SceAtSetEnable(at_no, true);
             RSF_OFF(pG->room_no, flag_no);
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, est_close, 1, pWork->eff_id, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, est_close, 1, pWork->eff_id, NULL, NULL);
         } else {
             RSF_ON(pG->room_no, flag_no);
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, est_open, 1, pWork->eff_id, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, est_open, 1, pWork->eff_id, NULL, NULL);
         }
     }
 }
@@ -619,7 +619,7 @@ static void moveDoorTask(int open, int at_once)
         SceExit();
     }
     if (open == true) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, pWork->eff_id, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, 1, pWork->eff_id, NULL, NULL);
         pWork->se = SndCall(6, 0x24, NULL, 0, 0, NULL);
         for (u32 i = 0; i < 75; i++) {
             obj->pos.y += 40.0f;
@@ -631,7 +631,7 @@ static void moveDoorTask(int open, int at_once)
         SceAtSetEnable(5, false);
     } else {
         SceAtSetEnable(5, true);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, pWork->eff_id, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 9, 1, pWork->eff_id, NULL, NULL);
         SndCall(6, 0x26, NULL, 0, 0, NULL);
         float speed = 0.0f;
         for (;;) {
@@ -672,7 +672,7 @@ static void moveDoor(int open, int at_once)
         return;
     }
     if (open == true) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, pWork->eff_id, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, 1, pWork->eff_id, NULL, NULL);
         pWork->se = SndCall(6, 0x24, NULL, 0, 0, NULL);
         for (u32 i = 0; i < 75; i++) {
             obj->pos.y += 40.0f;
@@ -683,7 +683,7 @@ static void moveDoor(int open, int at_once)
         SceAtSetEnable(5, false);
     } else {
         SceAtSetEnable(5, true);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, pWork->eff_id, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 9, 1, pWork->eff_id, NULL, NULL);
         pWork->se = SndCall(6, 0x26, NULL, 0, 0, NULL);
         float speed = 0.0f;
         for (;;) {
@@ -712,7 +712,7 @@ static void openShelf(int at_once)
         left->be_flag |= BE_MOVE;
         right->be_flag |= BE_MOVE;
         if (at_once != true) {
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, pWork->eff_id, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, 1, 1, pWork->eff_id, NULL, NULL);
             pWork->se = SndCall(6, 7, NULL, 0, 0, NULL);
             for (u32 i = 0; i < 90; i++) {
                 left->parts->ang.y += RAD(2.0f);

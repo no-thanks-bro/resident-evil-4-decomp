@@ -203,8 +203,8 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
 
     Flg_on(set_flag, (u8)id);
 
-    int version = (int)(f32)atof(file->version);
-    f32 version2 = (f32)atof("2.00");
+    int version = (int)(float)atof(file->version);
+    float version2 = (float)atof("2.00");
     int i;
     ID_UNIT* p;
 
@@ -526,7 +526,7 @@ void IDSystem::move()
     }
 
     Vec pos = { 0.0f, 0.0f, 1.0f };
-    f32 dist = 240.0f / Vu0Tanf(RAD(pG->camera.fovy) * 0.5f);
+    float dist = 240.0f / Vu0Tanf(RAD(pG->camera.fovy) * 0.5f);
 
     PSMTXIdentity(m_scrn_mat);
     m_scrn_mat[0][0] = -1.0f;
@@ -597,7 +597,7 @@ void IDSystem::movePos(ID_UNIT* u)
 static void movePath(ID_UNIT* u)
 {
     if (u->path != NULL && u->path->num != 0) {
-        f32 rate;
+        float rate;
 
         if (u->path_time != NULL && u->path_time->num != -1) {
             int num = u->path_time->num;
@@ -722,7 +722,7 @@ static void moveScale(ID_UNIT* u)
 {
     if (u->scale_time != NULL && u->scale_time->num != 0) {
         int num = u->scale_time->num;
-        f32 scale = Hermite_1CurveCalc(u->scale_time, u->scale_frame);
+        float scale = Hermite_1CurveCalc(u->scale_time, u->scale_frame);
 
         u->end_flag &= ~2;
         if (!(u->stop_flag & 2)) {
@@ -768,7 +768,7 @@ static void moveColor(ID_UNIT* u)
 {
     if (u->color_time != NULL && u->color_time->num != 0) {
         int num = u->color_time->num;
-        f32 rate = Hermite_1CurveCalc(u->color_time, u->color_frame);
+        float rate = Hermite_1CurveCalc(u->color_time, u->color_frame);
 
         if (u->r1 != 0 || u->g1 != 0 || u->b1 != 0 || u->a1 != 0) {
             u->r = (1.0f - rate) * u->r0 + rate * u->r1;
@@ -850,7 +850,7 @@ static void moveMatrix(ID_UNIT* u)
     u->now_ang = u->ang;
     if (u->ang_time != NULL && u->ang_time->num != 0) {
         int num = u->ang_time->num;
-        f32 ang = Hermite_1CurveCalc(u->ang_time, u->ang_frame);
+        float ang = Hermite_1CurveCalc(u->ang_time, u->ang_frame);
 
         u->end_flag &= ~4;
         if (!(u->stop_flag & 8)) {

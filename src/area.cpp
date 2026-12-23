@@ -148,8 +148,8 @@ void AreaGetInsidePos(tagVec& pos, const AREA_HIT_DATA& data)
         PSVECSubtract(&vb, &p0, &vb);
         PSVECSubtract(&vb, &va, &v);
         PSVECScale(&v, &v, t);
-        PSVECAdd(&v, &va, (Vec*)&pos);
-        PSVECAdd((Vec*)&pos, &p0, (Vec*)&pos);
+        PSVECAdd(&v, &va, &pos);
+        PSVECAdd(&pos, &p0, &pos);
         break;
     }
     case AREA_TYPE_CIRCLE:

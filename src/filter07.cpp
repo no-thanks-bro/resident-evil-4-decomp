@@ -38,7 +38,7 @@ void FILTER07::Trans()
 
     if (free->noise == 0) {
         free->noise = 1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0, 30, 0, 11, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0, 30, 0, 11, NULL, NULL);
     }
     if (Render_checkBlurPermission()) {
         OTW otw;
@@ -49,7 +49,7 @@ void FILTER07::Trans()
 /* The picture of the heat sight: blurred, its brightness turned into a colour of a table. */
 void FILTER07::Draw()
 {
-    f32 move = !STA_CK(STATUS_FLAG_55) ? 0.02f : 1.0f / 256.0f;
+    float move = !STA_CK(STATUS_FLAG_55) ? 0.02f : 1.0f / 256.0f;
 
     OTW otw;
     otw.Open();
@@ -130,7 +130,7 @@ void FILTER07::filter07_copy_down_size(OTW* otw, BUFFTYPE src, u32 src_w, u32 sr
 }
 
 /* Puts the small picture over the larger one, moved by dx. */
-void FILTER07::filter07_blend(OTW* otw, f32 dx)
+void FILTER07::filter07_blend(OTW* otw, float dx)
 {
     u16 tw = Calc_twh((u32)Screen.w / 4);
     u16 th = Calc_twh((u32)Screen.h / 4);
@@ -151,10 +151,10 @@ void FILTER07::filter07_blend(OTW* otw, f32 dx)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_TEX0(tbp, tbw, 0, tw, th, 1, 1, 0, 0, 0, 0, 1), SCE_GS_TEX0_2);
     PutQuad(otw->vif1_ptr, SCE_GS_SET_ALPHA(0, 1, 2, 1, 0x30), SCE_GS_ALPHA_2);
 
-    f32 left = dx + 0.0f;
-    f32 right = dx + 1.0f;
-    f32 top = 0.0f;
-    f32 bottom = 1.0f;
+    float left = dx + 0.0f;
+    float right = dx + 1.0f;
+    float top = 0.0f;
+    float bottom = 1.0f;
     for (int i = 0; i < th; i++) {
         bottom *= 2.0f;
     }
@@ -245,7 +245,7 @@ void FILTER07::filter07_8H(OTW* otw)
         PutQuad(otw->vif1_ptr, SCE_GS_SET_XYZ((x + (u32)Screen.w) << 4, (y + (u32)Screen.h) << 4, 0xFFFFFF), SCE_GS_XYZ2);
     }
 
-    f32 size = 1.0f;
+    float size = 1.0f;
     for (int i = 0; i < th; i++) {
         size *= 2.0f;
     }
@@ -253,10 +253,10 @@ void FILTER07::filter07_8H(OTW* otw)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_PRIM(6, 0, 1, 0, 1, 0, 0, 1, 0), SCE_GS_PRIM);
     PutQuad(otw->vif1_ptr, SCE_GS_SET_ALPHA(0, 1, 2, 1, 0x40), SCE_GS_ALPHA_2);
 
-    f32 left = -0.005f;
-    f32 top = -0.005f;
-    f32 right = 1.0f;
-    f32 bottom = size;
+    float left = -0.005f;
+    float top = -0.005f;
+    float right = 1.0f;
+    float bottom = size;
     for (u32 i = 0; i < num; i++) {
         PutQuad(otw->vif1_ptr, SCE_GS_SET_SCISSOR(i * 64, i * 64 + 63, 0, (u32)Screen.h - 1), SCE_GS_SCISSOR_2);
         PutQuad(otw->vif1_ptr, *(u32*)&left, *(u32*)&top, SCE_GS_ST, 0);

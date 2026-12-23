@@ -84,7 +84,7 @@ void R200Init()
     EvtMgr.SetFunc("evt_r200s00_func", (u32)Evt_R200S00_Func);
     SceSetItemEvent(8, 0x84, RSF_LID_OPEN, 6, (void*)openLidTask, (void*)setLidOpen, NULL, false);
     pWork->fire_kind = EspPullCoreKind();
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 2, 1, pWork->fire_kind, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 2, 1, pWork->fire_kind, NULL, NULL);
     if (Flg_ck(pG->em_die_flag[2], 0) || Flg_ck(pG->em_die_flag[3], 0) || Flg_ck(pG->em_die_flag[4], 29)) {
         switch (pG->em_list_no) {
         case 2:
@@ -170,7 +170,7 @@ static void startEvent()
     SceSetEventCancel(true, (void*)startEventEnd, NULL, -1, true);
     SceEventStart(false);
     pWork->start_kind = EspPullCoreKind();
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 1, pWork->start_kind, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 4, 1, pWork->start_kind, NULL, NULL);
     CamCtrl.CutCall(5);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -258,7 +258,7 @@ static void torchEventEnd()
     EffectEfmDelete(0, pWork->eff_kind, NULL);
     SceEventEnd(0);
     if (!RMF_CK(RMF_BARREL_FIRE)) {
-        EstSet(pWork->em[0].getPtr(), 0xFFFFFFFF, NULL, NULL, 1, 0x20, 0, 0, pWork->em[0].getPtr(), NULL);
+        EstSet(pWork->em[0].getPtr(), -1, NULL, NULL, 1, 0x20, 0, 0, pWork->em[0].getPtr(), NULL);
     }
     pWork->em[0].setNoSuspend(false);
     pWork->em[1].setNoSuspend(false);
@@ -296,10 +296,10 @@ static void torchEvent()
     SndCall(6, 5, &pWork->em[0].getPtr()->getPartsPtr(1)->world, 0, 0, pWork->em[0].getPtr());
     SceSleep(10);
     RMF_ON(RMF_BARREL_FIRE);
-    EstSet(pWork->em[0].getPtr(), 0xFFFFFFFF, NULL, NULL, 1, 0x20, 0, 0, pWork->em[0].getPtr(), NULL);
-    EstSet(pWork->em[0].getPtr(), 0xFFFFFFFF, NULL, NULL, 1, 1, 1, pWork->eff_kind, NULL, NULL);
+    EstSet(pWork->em[0].getPtr(), -1, NULL, NULL, 1, 0x20, 0, 0, pWork->em[0].getPtr(), NULL);
+    EstSet(pWork->em[0].getPtr(), -1, NULL, NULL, 1, 1, 1, pWork->eff_kind, NULL, NULL);
     SceSleep(70);
-    EstSet(pWork->em[0].getPtr(), 0xFFFFFFFF, NULL, NULL, 1, 0x22, 1, 0, pWork->em[0].getPtr(), NULL);
+    EstSet(pWork->em[0].getPtr(), -1, NULL, NULL, 1, 0x22, 1, 0, pWork->em[0].getPtr(), NULL);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }

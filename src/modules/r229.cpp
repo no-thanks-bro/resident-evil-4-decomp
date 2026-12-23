@@ -154,7 +154,7 @@ static void setTexBlend()
         lava->tex[0].no = 0xF7;
         lava->tex[0].render_no = pWork->tex_render[0]->no;
         pWork->tex_render[0]->type = RTX_REPTYPE_1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(0xA);
     obj->model_info->setTexBlendTbl(lava);
@@ -190,7 +190,7 @@ static void setTexBlend()
         fire->tex[0].no = 0xF7;
         fire->tex[0].render_no = pWork->tex_render[1]->no;
         pWork->tex_render[1]->type = RTX_REPTYPE_1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 3, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(0xF);
     obj->model_info->setTexBlendTbl(fire);

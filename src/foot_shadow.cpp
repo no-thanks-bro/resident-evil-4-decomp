@@ -16,9 +16,9 @@
 
 struct FOOT_POINT {
     Vec pos;   /* 0x00 */
-    f32 size;  /* 0x10 */
-    f32 alpha; /* 0x14 */
-    f32 pad[2];
+    float size;  /* 0x10 */
+    float alpha; /* 0x14 */
+    float pad[2];
 };
 
 /* The work of a light that throws shadows */
@@ -31,12 +31,12 @@ struct LIGHT_SHADOW_WORK {
     u8 spot;    /* 0x08: half the opening of a spot light, degrees */
 };
 
-void drawShadow(cModel* model, Vec* pos, f32 size, f32 alpha);
+void drawShadow(cModel* model, Vec* pos, float size, float alpha);
 
 /* The farther from the light, the weaker */
-inline void drawFoot(cModel* model, FOOT_POINT& foot, Vec& light_pos, f32 range, f32 bright)
+inline void drawFoot(cModel* model, FOOT_POINT& foot, Vec& light_pos, float range, float bright)
 {
-    f32 rate = PSVECSquareDistance(&foot.pos, &light_pos) / range;
+    float rate = PSVECSquareDistance(&foot.pos, &light_pos) / range;
 
     rate *= rate;
     drawShadow(model, &foot.pos, foot.size, foot.alpha * bright * (1.0f - rate));
@@ -85,8 +85,8 @@ void DrawFootShadow(cModel* model)
         if (wk->type != 5) {
             continue;
         }
-        f32 bright = light->base_color.r / 255.0f;
-        f32 range = light->range == 0.0f ? 1000000000.0f : light->range;
+        float bright = light->base_color.r / 255.0f;
+        float range = light->range == 0.0f ? 1000000000.0f : light->range;
         light_pos = light->world_pos;
         range *= range;
         if (range < PSVECSquareDistance(&floor, &light_pos)) {
@@ -120,15 +120,15 @@ void DrawFootShadow(cModel* model)
             Vec v;
 
             PSVECSubtract(&model->parts->world, &light_pos, &v);
-            f32 dot = PSVECDotProduct(&dir, &v);
+            float dot = PSVECDotProduct(&dir, &v);
             PSVECScale(&dir, &v, dot);
             PSVECAdd(&light_pos, &v, &v);
-            f32 ang = wk->spot;
-            f32 dist = PSVECSquareDistance(&floor, &v);
+            float ang = wk->spot;
+            float dist = PSVECSquareDistance(&floor, &v);
             if (ang == 0.0f) {
                 ang = 90.0f;
             }
-            f32 r = Vu0Sinf(ang * (PI / 180.0f)) * dot;
+            float r = Vu0Sinf(ang * (PI / 180.0f)) * dot;
             if (r < dist) {
                 continue;
             }
@@ -163,8 +163,8 @@ void DrawFootShadow(cModel* model)
                     mid.alpha = (old.alpha + now.alpha) * 0.5f;
                     drawFoot(model, mid, light_pos, range, bright);
                 } else if (num) {
-                    f32 t = 0.0f;
-                    f32 step = 1.0f / (num + 1);
+                    float t = 0.0f;
+                    float step = 1.0f / (num + 1);
                     Vec w;
                     Vec d;
 
@@ -191,7 +191,7 @@ void DrawFootShadow(cModel* model)
 }
 
 /* A dark spot that lies flat on the floor. */
-void drawShadow(cModel* model, Vec* pos, f32 size, f32 alpha)
+void drawShadow(cModel* model, Vec* pos, float size, float alpha)
 {
     u8 a = (u8)alpha >> 1;
     int scr[4][4];

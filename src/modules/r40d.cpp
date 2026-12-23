@@ -347,10 +347,10 @@ static void setLamp(int no, int open)
     EffectEspgenDelete(0, pWork->spark_kind, NULL);
     EffectEfmDelete(0, pWork->spark_kind, NULL);
     if (open == 1) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, open_est, 1, kind, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, open_est, 1, kind, NULL, NULL);
     } else {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, close_est, 1, kind, NULL, NULL);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 1, pWork->spark_kind, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, close_est, 1, kind, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 5, 1, pWork->spark_kind, NULL, NULL);
     }
 }
 

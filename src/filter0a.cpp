@@ -14,7 +14,7 @@ u8 filter0a_mask_flag = 0;
 u8 filter0a_mask_id = 0;
 
 /* How far the picture is moved in each pass, as a part of its size */
-static const f32 bokashi_tbl[8] = { 0.002f, 0.004f, 0.002f, 0.004f, 0.008f, 0.016f, 0.008f, 0.016f };
+static const float bokashi_tbl[8] = { 0.002f, 0.004f, 0.002f, 0.004f, 0.008f, 0.016f, 0.008f, 0.016f };
 
 void FILTER0A::Init()
 {
@@ -43,12 +43,12 @@ void FILTER0A::Draw()
     filter0a_copy_down_size(&otw, BUFF_SCREEN, (u32)Screen.w, (u32)Screen.h, BUFF_2, (u32)Screen.w / 2, (u32)Screen.h / 2);
     filter0a_copy_down_size(&otw, BUFF_2, (u32)Screen.w / 2, (u32)Screen.h / 2, BUFF_3, (u32)Screen.w / 4, (u32)Screen.h / 4);
 
-    f32 x = 0.0f;
-    f32 y = 0.0f;
+    float x = 0.0f;
+    float y = 0.0f;
     for (u32 j = 0; j < 2; j++) {
         for (u32 i = 0; i < 8; i++) {
             filter0a_copy_down_size(&otw, BUFF_3, (u32)Screen.w / 4, (u32)Screen.h / 4, BUFF_2, (u32)Screen.w / 8, (u32)Screen.h / 8);
-            f32 move = bokashi_tbl[i];
+            float move = bokashi_tbl[i];
             switch (i) {
             case 0:
             case 4:
@@ -188,7 +188,7 @@ void FILTER0A::filter0a_copy_up_size(OTW* otw, BUFFTYPE src, u32 src_w, u32 src_
 }
 
 /* Adds the small picture to the larger one, moved by dx, dy. */
-void FILTER0A::filter0a_bokashi(OTW* otw, f32 dx, f32 dy)
+void FILTER0A::filter0a_bokashi(OTW* otw, float dx, float dy)
 {
     u16 tw = Calc_twh((u32)Screen.w / 8);
     u16 th = Calc_twh((u32)Screen.h / 8);
@@ -210,10 +210,10 @@ void FILTER0A::filter0a_bokashi(OTW* otw, f32 dx, f32 dy)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_TEX0(tbp, tbw, 0, tw, th, 1, 1, 0, 0, 0, 0, 1), SCE_GS_TEX0_2);
     PutQuad(otw->vif1_ptr, SCE_GS_SET_ALPHA(0, 1, 2, 1, 0x30), SCE_GS_ALPHA_2);
 
-    f32 left = dx + 0.0f;
-    f32 right = dx + 1.0f;
-    f32 top = dy + 0.0f;
-    f32 bottom = 1.0f;
+    float left = dx + 0.0f;
+    float right = dx + 1.0f;
+    float top = dy + 0.0f;
+    float bottom = 1.0f;
     for (int i = 0; i < th; i++) {
         bottom *= 2.0f;
     }
@@ -246,8 +246,8 @@ void FILTER0A::filter0a_mask_texture(OTW* otw, u64 tex0)
     PutQuad(otw->vif1_ptr, tex0, SCE_GS_TEX0_2);
     PutQuad(otw->vif1_ptr, SCE_GS_SET_ALPHA(0, 1, 0, 1, 0), SCE_GS_ALPHA_2);
 
-    f32 st0 = 0.0f;
-    f32 st1 = 1.0f;
+    float st0 = 0.0f;
+    float st1 = 1.0f;
     u32 num = (u32)Screen.w / 2 / 64;
     for (u32 i = 0; i < num; i++) {
         PutQuad(otw->vif1_ptr, SCE_GS_SET_SCISSOR(i * 64, i * 64 + 63, 0, (u32)Screen.h / 2 - 1), SCE_GS_SCISSOR_2);

@@ -100,10 +100,10 @@ void cObjRuger::moveFire()
         }
         switch (pG->wep_type) {
         case 0:
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x38, 0, 0, 10, NULL, NULL);
+            EstSet(this, -1, NULL, NULL, 0x38, 0, 0, 10, NULL, NULL);
             break;
         case 1:
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x38, 1, 0, 10, NULL, NULL);
+            EstSet(this, -1, NULL, NULL, 0x38, 1, 0, 10, NULL, NULL);
             break;
         }
         setCartridge();

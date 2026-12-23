@@ -8,12 +8,12 @@
 
 #define PI 3.1415926535f
 
-static f32 screenScaleX = 0.863f;
-static f32 screenScaleY = 4.0f / 3.0f;
+static float screenScaleX = 0.863f;
+static float screenScaleY = 4.0f / 3.0f;
 
 extern "C" {
 
-void PSMTXTrans(Mtx m, f32 x, f32 y, f32 z)
+void PSMTXTrans(Mtx m, float x, float y, float z)
 {
     PSMTXIdentity(m);
     m[3][0] = x;
@@ -21,7 +21,7 @@ void PSMTXTrans(Mtx m, f32 x, f32 y, f32 z)
     m[3][2] = z;
 }
 
-void PSMTXScale(Mtx m, f32 x, f32 y, f32 z)
+void PSMTXScale(Mtx m, float x, float y, float z)
 {
     PSMTXIdentity(m);
     m[0][0] = x;
@@ -75,9 +75,9 @@ void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab)
         : : "r"(a), "r"(b), "r"(ab) : "memory");
 }
 
-void PSMTXRotRad(Mtx m, char axis, f32 rad)
+void PSMTXRotRad(Mtx m, char axis, float rad)
 {
-    f32 s, c;
+    float s, c;
 
     rad = LIMIT_ANGLE(rad);
     PSMTXIdentity(m);
@@ -205,11 +205,11 @@ void PSVECNormalize(const Vec *src, Vec *unit)
         : : "r"(src), "r"(unit) : "memory");
 }
 
-void PSMTXRotAxisRad(Mtx m, const Vec *axis, f32 rad)
+void PSMTXRotAxisRad(Mtx m, const Vec *axis, float rad)
 {
     Vec v;
-    f32 s, c, t;
-    f32 x, y, z, xx, yy, zz;
+    float s, c, t;
+    float x, y, z, xx, yy, zz;
 
     s = Vu0Sinf(rad);
     c = Vu0Cosf(rad);
@@ -236,7 +236,7 @@ void PSMTXRotAxisRad(Mtx m, const Vec *axis, f32 rad)
     m[3][2] = 0.0f;
 }
 
-void PSMTXTransApply(const Mtx src, Mtx dst, f32 x, f32 y, f32 z)
+void PSMTXTransApply(const Mtx src, Mtx dst, float x, float y, float z)
 {
     Mtx m;
 
@@ -246,7 +246,7 @@ void PSMTXTransApply(const Mtx src, Mtx dst, f32 x, f32 y, f32 z)
 
 void PSMTXQuat(Mtx m, const Quaternion *q)
 {
-    f32 s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
+    float s, xs, ys, zs, wx, wy, wz, xx, xy, xz, yy, yz, zz;
 
     s = 2.0f / (q->x * q->x + q->y * q->y + q->z * q->z + q->w * q->w);
     xs = q->x * s;
@@ -295,10 +295,10 @@ void C_MTXLookAt(Mtx m, const Vec *camPos, const Vec *camUp, const Vec *target)
     PSMTXInverse(m, m);
 }
 
-void C_MTXPerspective(Mtx m, f32 fovY, f32 aspect, f32 n, f32 f)
+void C_MTXPerspective(Mtx m, float fovY, float aspect, float n, float f)
 {
     PS2GLOBAL *gl, *unused;
-    f32 ang;
+    float ang;
 
     fovY *= PI / 180;
     ang = LIMIT_ANGLE(fovY);
@@ -316,11 +316,11 @@ void C_MTXPerspective(Mtx m, f32 fovY, f32 aspect, f32 n, f32 f)
     gl->scr_dist = fovY;
 }
 
-void C_MTXOrtho(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f)
+void C_MTXOrtho(Mtx m, float t, float b, float l, float r, float n, float f)
 {
-    f32 w = l - r;
-    f32 h = t - b;
-    f32 d = n - f;
+    float w = l - r;
+    float h = t - b;
+    float d = n - f;
 
     PSMTXIdentity(m);
     m[0][0] = 2.0f / -w;
@@ -335,7 +335,7 @@ void C_MTXOrtho(Mtx m, f32 t, f32 b, f32 l, f32 r, f32 n, f32 f)
 void C_VECReflect(const Vec *src, const Vec *normal, Vec *dst)
 {
     Vec a, b;
-    f32 d;
+    float d;
 
     a.x = -src->x;
     a.y = -src->y;
@@ -352,8 +352,8 @@ void C_VECReflect(const Vec *src, const Vec *normal, Vec *dst)
 void C_QUATMtx(Quaternion *r, const Mtx m)
 {
     s32 next[3] = { 1, 2, 0 };
-    f32 q[3];
-    f32 tr, s;
+    float q[3];
+    float tr, s;
     s32 i, j, k;
 
     tr = m[0][0] + m[1][1] + m[2][2];
@@ -388,9 +388,9 @@ void C_QUATMtx(Quaternion *r, const Mtx m)
     }
 }
 
-void C_QUATSlerp(const Quaternion *p, const Quaternion *q, Quaternion *r, f32 t)
+void C_QUATSlerp(const Quaternion *p, const Quaternion *q, Quaternion *r, float t)
 {
-    f32 c, th, s, tp, tq;
+    float c, th, s, tp, tq;
 
     tq = 1.0f;
     c = p->x * q->x + p->y * q->y + p->z * q->z + p->w * q->w;
@@ -432,7 +432,7 @@ void PSMTX44MultVec(const Mtx m, const Vec *src, Vec *dst)
 }
 
 /* The series are good from -PI/2 to PI/2. */
-f32 Vu0Sinf(f32 x)
+float Vu0Sinf(float x)
 {
     static const Vec c = { 2.60190291e-06f, -0.00019807418f, 0.00833302457f, -0.166666552f };
 
@@ -456,7 +456,7 @@ f32 Vu0Sinf(f32 x)
     return SinSeries(x, &c.x);
 }
 
-f32 Vu0Cosf(f32 x)
+float Vu0Cosf(float x)
 {
     static const Vec c = { 2.4801588e-05f, -0.00138888892f, 0.0416666679f, -0.5f };
     s32 neg = 0;
@@ -479,9 +479,9 @@ f32 Vu0Cosf(f32 x)
     return x;
 }
 
-f32 Vu0Tanf(f32 x)
+float Vu0Tanf(float x)
 {
-    f32 s, c;
+    float s, c;
 
     if (x != 0.0f) {
         c = Vu0Cosf(x);
@@ -493,16 +493,16 @@ f32 Vu0Tanf(f32 x)
     return DivideBy(c, s);
 }
 
-f32 Vu0Atan2f(f32 y, f32 x)
+float Vu0Atan2f(float y, float x)
 {
     static const Vec c[3] = {
         { 0.999999344f, -0.333298564f, 0.199465364f, -0.139085338f },
         { 0.0964200422f, -0.055909887f, 0.0218612291f, -0.00405405788f },
         { PI / 4 },
     };
-    f32 ax = x;
-    f32 ay = y;
-    f32 r;
+    float ax = x;
+    float ay = y;
+    float r;
 
     MAKE_ABS(ax);
     MAKE_ABS(ay);

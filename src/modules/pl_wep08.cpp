@@ -72,7 +72,7 @@ void cObjStriker::moveFire()
         SndCall(2, 4, &pos, 0, 0, NULL);
         VibSetData(DataAdr(pG->core_data, 7), 0, 1);
         STA_ON(STATUS_FLAG_08);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x3F, 0, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x3F, 0, 0, 10, NULL, NULL);
         step = 1;
     } else if (MotionCheckCrossFrame(&motion, 21.0f)) {
         setCartridge();

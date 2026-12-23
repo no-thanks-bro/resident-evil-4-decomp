@@ -3,9 +3,9 @@
 #include "light.h"
 
 struct LIGHT06_WORK {
-    f32 start;
-    f32 speed;
-    f32 rate;
+    float start;
+    float speed;
+    float rate;
 };
 
 /* A light that fades in or out. */

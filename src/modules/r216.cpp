@@ -177,7 +177,7 @@ static void closeTask()
     CamCtrl.CutCall(1);
     RMF_OFF(RMF_CANCEL);
     SceSetEventCancel(true, (void*)closeEventEnd, NULL, RMF_CANCEL, true);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 6, 1, 5, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 5, NULL, NULL);
     pWork->door.setClose();
     while (pWork->door.getStatus() != R216_CLOSED) {
         SceSleep(1);

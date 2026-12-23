@@ -9,12 +9,12 @@
 
 struct FILTER0C::FIL0CFREE {
     _GXFogType type;      /* 0x00 */
-    f32 start;            /* 0x04 */
-    f32 end;              /* 0x08 */
-    f32 near;             /* 0x0C */
-    f32 far;              /* 0x10 */
-    f32 field_0x14;       /* 0x14: copy of start */
-    f32 field_0x18;       /* 0x18: copy of end */
+    float start;            /* 0x04 */
+    float end;              /* 0x08 */
+    float near;             /* 0x0C */
+    float far;              /* 0x10 */
+    float field_0x14;       /* 0x14: copy of start */
+    float field_0x18;       /* 0x18: copy of end */
     _GXColor color;       /* 0x1C */
     _GXFogType sky_type;  /* 0x20 */
     _GXColor sky_color;   /* 0x24 */
@@ -103,14 +103,14 @@ void FILTER0C::Render(void*)
 }
 
 /* Fills the table: for each of 256 depths the colour of the fog, its alpha says how thick it is. */
-void FILTER0C::set_parameter(_GXFogType type, f32 start, f32 end, f32 near, f32 far, _GXColor color,
+void FILTER0C::set_parameter(_GXFogType type, float start, float end, float near, float far, _GXColor color,
                              _GXFogType sky_type, _GXColor sky_color)
 {
-    static f32 zscale = 16.0f;
+    static float zscale = 16.0f;
     static int hyperbola = 1;
-    static f32 alpha;
-    static f32 rate;
-    static f32 dist;
+    static float alpha;
+    static float rate;
+    static float dist;
     static u32 depth;
     u32 buff[256];
 
@@ -146,7 +146,7 @@ void FILTER0C::set_parameter(_GXFogType type, f32 start, f32 end, f32 near, f32 
     convert_clut_csm(buff, clut);
 }
 
-void PS2FogSet(_GXFogType type, f32 start, f32 end, f32 near, f32 far, _GXColor color)
+void PS2FogSet(_GXFogType type, float start, float end, float near, float far, _GXColor color)
 {
     FILTER0C::FIL0CFREE* free = (FILTER0C::FIL0CFREE*)g_filter.get(FILTER_NO_0C)->work;
 

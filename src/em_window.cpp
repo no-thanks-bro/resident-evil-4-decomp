@@ -143,22 +143,22 @@ int ChkWindow(cModel* model, tagVec* from, tagVec* to, FIELD_ID id, u16* status,
         if (model->id != 3 && model->id < 0x10 && !LadderNearCk(&em->pos)) {
             return 0;
         }
-        if (Front_check(em, (Vec*)from, PI / 2) == 0 && Front_check(em, (Vec*)to, PI / 2) == 1) {
+        if (Front_check(em, from, PI / 2) == 0 && Front_check(em, to, PI / 2) == 1) {
             dir->x = 0.0f;
             dir->y = 0.0f;
             dir->z = -1.0f;
-            RotVector((Vec*)dir, &em->ang, (Vec*)dir);
+            RotVector(dir, &em->ang, dir);
             pos->x = em->pos.x;
             pos->y = em->pos.y;
             pos->z = em->pos.z;
             if (window) {
                 *window = em;
             }
-        } else if (Front_check(em, (Vec*)from, PI / 2) == 1 && Front_check(em, (Vec*)to, PI / 2) == 0) {
+        } else if (Front_check(em, from, PI / 2) == 1 && Front_check(em, to, PI / 2) == 0) {
             dir->x = 0.0f;
             dir->y = 0.0f;
             dir->z = 1.0f;
-            RotVector((Vec*)dir, &em->ang, (Vec*)dir);
+            RotVector(dir, &em->ang, dir);
             pos->x = em->pos.x;
             pos->y = em->pos.y;
             pos->z = em->pos.z;
@@ -300,13 +300,13 @@ void cEmWindow::move()
         if (!(ChkStatus() & 1)) {
             if (WindowData[type].eff == 1) {
                 if (pG->room_no != 0x311) {
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, eff, 8, 0x801, 0x31, this, NULL);
+                    EstSet(NULL, -1, &pos, &ang, eff, 8, 0x801, 0x31, this, NULL);
                 } else {
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, eff, 8, 0xA01, 0x31, this, NULL);
+                    EstSet(NULL, -1, &pos, &ang, eff, 8, 0xA01, 0x31, this, NULL);
                 }
             } else if (type == 0) {
                 if (pG->room_no != 0x11F) {
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, eff, 9, 0x801, 0x31, this, NULL);
+                    EstSet(NULL, -1, &pos, &ang, eff, 9, 0x801, 0x31, this, NULL);
                 }
             }
         }
@@ -494,10 +494,10 @@ int cEmWindow::ExeWindowEvent(cEmWindow* em)
                 em->SetBreakAll(&pos, 1, EspBreakType_1);
             }
             if (count == 25 && pG->room_no == 0x11F) {
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 6, 1, 0, NULL, NULL);
+                EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 0, NULL, NULL);
             }
             if (count == 0) {
-                EstSet(pPL, 0xFFFFFFFF, NULL, NULL, p->eff, 8, 1, 0, NULL, NULL);
+                EstSet(pPL, -1, NULL, NULL, p->eff, 8, 1, 0, NULL, NULL);
             }
             if (count == 3) {
                 SndCall(1, 0x29, &pPL->pos, 0, 0, pPL);
@@ -523,7 +523,7 @@ int cEmWindow::ExeWindowEvent(cEmWindow* em)
                 em->SetBreakAll(&pos, 1, EspBreakType_1);
             }
             if (count == 0) {
-                EstSet(pPL, 0xFFFFFFFF, NULL, NULL, p->eff, 2, 1, 0, NULL, NULL);
+                EstSet(pPL, -1, NULL, NULL, p->eff, 2, 1, 0, NULL, NULL);
             }
             if (count == 3) {
                 SndCall(1, 0x29, &pPL->pos, 0, 0, pPL);
@@ -549,7 +549,7 @@ int cEmWindow::ExeWindowEvent(cEmWindow* em)
                 em->SetBreakAll(&pos, 1, EspBreakType_1);
             }
             if (count == 0) {
-                EstSet(pPL, 0xFFFFFFFF, NULL, NULL, p->eff, 4, 1, 0, NULL, NULL);
+                EstSet(pPL, -1, NULL, NULL, p->eff, 4, 1, 0, NULL, NULL);
             }
             if (count == 3) {
                 SndCall(1, 0x29, &pPL->pos, 0, 0, pPL);
@@ -626,7 +626,7 @@ int cEmWindow::GetFloor()
 /* 1 = from its front, 0 = from behind, 2 = from behind, and it is high */
 int cEmWindow::ChkBreakDir(tagVec* from)
 {
-    if (Front_check(this, (Vec*)from, PI / 2) == 0) {
+    if (Front_check(this, from, PI / 2) == 0) {
         if (GetFloor() == 1) {
             return 2;
         }
@@ -745,7 +745,7 @@ int cEmWindow::SetBreakModel()
         be_flag &= ~BE_TRANS;
     }
     if (WindowData[type].break_eff == 1) {
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, p->eff, 9, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, p->eff, 9, 1, 0, NULL, NULL);
     }
     SetAtariOff();
     SetStatus(1);
@@ -804,7 +804,7 @@ void cEmWindow::SetBreakEsp(int dir, int type, EspBreakType esp_type)
     rot.x += ang.x;
     rot.y += ang.y;
     rot.z += ang.z;
-    EstSet(NULL, 0xFFFFFFFF, &v, &rot, eff, no, 0x801, 0, NULL, NULL);
+    EstSet(NULL, -1, &v, &rot, eff, no, 0x801, 0, NULL, NULL);
 }
 
 void cEmWindow::SetEnableDamage(bool on)

@@ -752,8 +752,8 @@ int ObaLineHitChk(cModel* model, cAtariInfo* info, const tagVec& from, const tag
         float back = SQRTF(rr - dist * dist);
         VECNormalize(&line, &v);
         PSVECScale(&v, &v, -back);
-        PSVECAdd(&near_line, &v, (Vec*)&hit);
-        PSVECSubtract((Vec*)&hit, &bottom, (Vec*)&normal);
+        PSVECAdd(&near_line, &v, &hit);
+        PSVECSubtract(&hit, &bottom, &normal);
         normal.y = 0.0f;
         VECNormalize(&normal, &normal);
         return 1;
@@ -877,7 +877,7 @@ int At_box_sphere_ck(tagVec* box, tagVec* pos, float r)
         tri[1] = box[box_side[i][1]];
         tri[2] = box[box_side[i][2]];
         Get_normal(tri, &normal);
-        if (PSVECDotProduct(&normal, (Vec*)pos) - PSVECDotProduct(&normal, &tri[0]) > r) {
+        if (PSVECDotProduct(&normal, pos) - PSVECDotProduct(&normal, &tri[0]) > r) {
             return 0;
         }
     }
@@ -891,8 +891,8 @@ void Get_normal(tagVec* tri, tagVec* normal)
 
     PSVECSubtract((Vec*)&tri[2], (Vec*)&tri[0], &a);
     PSVECSubtract((Vec*)&tri[1], (Vec*)&tri[0], &b);
-    PSVECCrossProduct(&a, &b, (Vec*)normal);
-    PSVECNormalize((Vec*)normal, (Vec*)normal);
+    PSVECCrossProduct(&a, &b, normal);
+    PSVECNormalize(normal, normal);
 }
 
 int AtBoxCapsuleCk3(tagVec* box, tagVec* from, tagVec* to, float r)
@@ -906,7 +906,7 @@ int AtBoxCapsuleCk3(tagVec* box, tagVec* from, tagVec* to, float r)
     if (At_box_sphere_ck(box, to, r)) {
         return 1;
     }
-    PSVECSubtract((Vec*)from, (Vec*)to, &step);
+    PSVECSubtract(from, to, &step);
     float len = RootSumSquare3(&step);
     u32 num = (u32)(len / (r + r)) + 2;
     len /= num;
@@ -938,7 +938,7 @@ int AtSphereCapsuleCk(tagVec* pos, float r, tagVec* from, tagVec* to, float caps
     if (SQ_DIST(pos, to) < rr) {
         return 1;
     }
-    PSVECSubtract((Vec*)from, (Vec*)to, &step);
+    PSVECSubtract(from, to, &step);
     float len = RootSumSquare3(&step);
     u32 num = (u32)(len / (capsule_r + capsule_r)) + 2;
     len /= num;
@@ -1119,8 +1119,8 @@ int At_poly_sphere_ck2(tagVec* poly, tagVec* normal, u32 poly_attr, tagVec* from
             hit = 0;
         }
     } else {
-        PSVECScale((Vec*)normal, &pos, dist);
-        PSVECSubtract((Vec*)to, &pos, &pos);
+        PSVECScale(normal, &pos, dist);
+        PSVECSubtract(to, &pos, &pos);
         ofs = *normal;
         if (At_poly_point_rel(poly, ofs, pos)) {
             hit = 1;
@@ -1133,7 +1133,7 @@ int At_poly_sphere_ck2(tagVec* poly, tagVec* normal, u32 poly_attr, tagVec* from
                     continue;
                 }
                 PSVECSubtract((Vec*)&poly[(i + 1) % 3], (Vec*)&poly[i], &edge);
-                PSVECSubtract((Vec*)to, (Vec*)&poly[i], &v);
+                PSVECSubtract(to, (Vec*)&poly[i], &v);
                 float dot = PSVECDotProduct(&v, &edge);
                 float len = PSVECSquareMag(&edge);
                 if (dot < 0.01f) {
@@ -1144,7 +1144,7 @@ int At_poly_sphere_ck2(tagVec* poly, tagVec* normal, u32 poly_attr, tagVec* from
                 }
                 PSVECScale(&edge, &pos, dot / len);
                 PSVECAdd(&pos, (Vec*)&poly[i], &pos);
-                if (PSVECSquareDistance((Vec*)to, &pos) < r * r) {
+                if (PSVECSquareDistance(to, &pos) < r * r) {
                     hit = 2;
                     break;
                 }
@@ -1184,15 +1184,15 @@ int At_poly_sphere_ck2(tagVec* poly, tagVec* normal, u32 poly_attr, tagVec* from
 
     switch (hit) {
     case 1:
-        PSVECScale((Vec*)normal, &ofs, r);
-        PSVECAdd(&pos, &ofs, (Vec*)to);
+        PSVECScale(normal, &ofs, r);
+        PSVECAdd(&pos, &ofs, to);
         break;
     case 2:
-        PSVECSubtract((Vec*)to, &pos, &ofs);
-        if (PSVECDotProduct(&ofs, (Vec*)normal) > 0.0f) {
+        PSVECSubtract(to, &pos, &ofs);
+        if (PSVECDotProduct(&ofs, normal) > 0.0f) {
             PSVECNormalize(&ofs, &ofs);
             PSVECScale(&ofs, &ofs, r * 0.99f);
-            PSVECAdd(&pos, &ofs, (Vec*)to);
+            PSVECAdd(&pos, &ofs, to);
         }
         break;
     }
@@ -1247,7 +1247,7 @@ int At_rect_rect_ck(tagVec* a, tagVec* b)
     center.y = 0.0f;
     center.z = 0.0f;
     for (i = 0; i < 4; i++) {
-        PSVECAdd(&center, (Vec*)a, &center);
+        PSVECAdd(&center, a, &center);
     }
     PSVECScale(&center, &center, 0.25f);
     return At_rect_point_ck(b, &center) != 0;
@@ -1270,8 +1270,8 @@ void InterVectorXYZ(tagVec* out, const tagVec* a, const tagVec* b, float t)
     Vec v;
 
     PSVECScale((Vec*)a, &v, t);
-    PSVECScale((Vec*)b, (Vec*)out, 1.0f - t);
-    PSVECAdd((Vec*)out, &v, (Vec*)out);
+    PSVECScale((Vec*)b, out, 1.0f - t);
+    PSVECAdd(out, &v, out);
 }
 
 int EatGetEffectType(u32 attr)

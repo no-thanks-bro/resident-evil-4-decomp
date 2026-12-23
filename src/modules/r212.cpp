@@ -249,7 +249,7 @@ static void initRoom()
             obj->be_flag &= ~BE_MOVE;
         }
         SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 12, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 12, 0, 0, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(0x2C);
     Vec zero = { 0.0f, 0.0f, 0.0f };
@@ -428,7 +428,7 @@ static void ceilingTask()
     u32 time = 0;
     do {
         if (time % 10 == 0) {
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 8, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, 8, 0, 0, NULL, NULL);
         }
         ceiling->pos.y -= 2.0f;
         thorn->pos.y -= 2.0f;
@@ -496,7 +496,7 @@ static void chainTask()
         pWork->hit[i] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &pos, NULL, 0);
         pWork->hit[i]->setParent((cEm*)ceiling, 0, 0);
         YarareInit(pWork->hit[i], 0.0f, 0.0f, 0.0f, 400.0f, 0.0f, 0, 1);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, eff[i].est_no, 0x800, eff[i].id, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, eff[i].est_no, 0x800, eff[i].id, NULL, NULL);
     }
     for (;;) {
         for (i = 0; i < 4; i++) {
@@ -506,7 +506,7 @@ static void chainTask()
                     EffectEspDelete(0x800, eff[i].id, NULL, NULL);
                     EffectEspgenDelete(0x800, eff[i].id, NULL);
                     EffectEfmDelete(0x800, eff[i].id, NULL);
-                    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, eff[i].break_est_no, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, NULL, NULL, 1, eff[i].break_est_no, 0, 0, NULL, NULL);
                     RoomSeCall(0x12, NULL, 0, 0, NULL);
                 }
             }
@@ -620,14 +620,14 @@ static void drillEvent()
     CamCtrl.CutCall(9);
     RMF_OFF(RMF_CANCEL);
     SceSetEventCancel(true, (void*)drillEventEnd, NULL, RMF_CANCEL, true);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 13, 1, 6, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 13, 1, 6, NULL, NULL);
     pWork->drill_door.setClose();
     while (pWork->drill_door.getStatus() != cR212Door::STATUS_CLOSED) {
         SceSleep(1);
     }
     SceSleep(30);
     pWork->se = RoomSeCall(0, &SmdGetObjPtr(0x2C)->pos, 0, 0x80000000, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 9, 1, 2, NULL, NULL);
     SmdGetObjPtr(0x32)->be_flag &= ~BE_TRANS;
     CamCtrl.CutCall(4);
     SceSleep(10);
@@ -720,7 +720,7 @@ static void drillTask()
     wheel->be_flag |= BE_MOVE;
     drill->be_flag |= BE_MOVE;
     QuakeExec(0, 0, 3000, 10.0f, 2);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 10, 0x800, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 10, 0x800, 2, NULL, NULL);
     for (;;) {
         car->pos.z += 40.0f;
         wheel->pos.z += 40.0f;
@@ -753,7 +753,7 @@ static void drillTask()
     EffectEspDelete(0x800, 2, NULL, NULL);
     EffectEspgenDelete(0x800, 2, NULL);
     EffectEfmDelete(0x800, 2, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 11, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 11, 0, 0, NULL, NULL);
     RoomSeCall(1, &drill->pos, 0, 0, drill);
     for (u32 i = 0; i < 60; i++) {
         wheel_speed->z -= 0.00225f;

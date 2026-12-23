@@ -189,13 +189,13 @@ void R204Init()
                         pWork->torch[7]->setNoSuspend(1);
                         OyaSetObj00(pWork->torch[7], pWork->em[7].getPtr(), 2);
                         pWork->core_kind[7] = EspPullCoreKind();
-                        EstSet(pWork->torch[7], 0xFFFFFFFF, NULL, NULL, 0, 0x2D, 0x801, pWork->core_kind[7], NULL, NULL);
+                        EstSet(pWork->torch[7], -1, NULL, NULL, 0, 0x2D, 0x801, pWork->core_kind[7], NULL, NULL);
                     } else {
                         pWork->torch[i] = SetObj00(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &ofs, &ang);
                         pWork->torch[i]->setNoSuspend(1);
                         OyaSetObj00(pWork->torch[i], pWork->em[i].getPtr(), 2);
                         pWork->core_kind[i] = EspPullCoreKind();
-                        EstSet(pWork->torch[i], 0xFFFFFFFF, NULL, NULL, 1, 0x1F, 0x801, pWork->core_kind[i], NULL, NULL);
+                        EstSet(pWork->torch[i], -1, NULL, NULL, 1, 0x1F, 0x801, pWork->core_kind[i], NULL, NULL);
                     }
                 }
                 if (i + R204_LIST_TOP == 0x51) {
@@ -221,10 +221,10 @@ void R204Init()
         SmdGetObjPtr(0x1C)->be_flag |= BE_MOVE;
         SmdGetObjPtr(0x1C)->ang.y = -2.72f;
         SceAtSetEnable(0xD, false);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
         SmdSetTrans(0x3C, 0);
         SmdSetTrans(0x3D, 1);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 0, NULL, NULL);
     } else {
         SmdSetTrans(0x14, 0);
         SmdSetTrans(0x17, 0);
@@ -238,11 +238,11 @@ void R204Init()
         SmdSetTrans(0x3B, 1);
         SceAtSetEnable(0x12, true);
         SceAtSetEnable(0x13, true);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 2, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 0, NULL, NULL);
         SceAtSetEnable(0xD, true);
         SmdSetTrans(0x3C, 1);
         SmdSetTrans(0x3D, 0);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 0, NULL, NULL);
     }
     if (pG->em_list_no == 3) {
         cEm* em0 = NULL;
@@ -301,7 +301,7 @@ static void roomSetup()
         tbl->tex[0].no = 0xF7;
         tbl->tex[0].render_no = pWork->tex_render->no;
         pWork->tex_render->type = RTX_REPTYPE_1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(0x18);
     obj->model_info->setTexBlendTbl(tbl);

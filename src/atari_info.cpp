@@ -63,8 +63,8 @@ void cAtariInfo::getSpeedVector(cModel* model, tagVec* old_pos, tagVec* pos)
         v.y = ofs.y;
         v.z = ofs.z;
         RotVector(&v, &model->ang, &v);
-        PSVECAdd(&parts->world, &v, (Vec*)pos);
-        PSVECAdd(&parts->old_world, &v, (Vec*)old_pos);
+        PSVECAdd(&parts->world, &v, pos);
+        PSVECAdd(&parts->old_world, &v, old_pos);
         pos->y = model->pos.y + r;
         old_pos->y = model->old_pos.y + r;
     } else {
@@ -72,8 +72,8 @@ void cAtariInfo::getSpeedVector(cModel* model, tagVec* old_pos, tagVec* pos)
         v.y = ofs.y + r;
         v.z = ofs.z;
         RotVector(&v, &model->ang, &v);
-        PSVECAdd(&model->pos, &v, (Vec*)pos);
-        PSVECAdd(&model->old_pos, &v, (Vec*)old_pos);
+        PSVECAdd(&model->pos, &v, pos);
+        PSVECAdd(&model->old_pos, &v, old_pos);
     }
 }
 
@@ -92,9 +92,9 @@ void cAtariInfo::getPos(const cModel* model, tagVec& pos)
 
     RotVector(&ofs, &model->ang, &v);
     if (parts_no) {
-        PSVECAdd(&model->getPartsPtr(parts_no - 1)->world, &v, (Vec*)&pos);
+        PSVECAdd(&model->getPartsPtr(parts_no - 1)->world, &v, &pos);
     } else {
-        PSVECAdd(&model->pos, &v, (Vec*)&pos);
+        PSVECAdd(&model->pos, &v, &pos);
     }
 }
 

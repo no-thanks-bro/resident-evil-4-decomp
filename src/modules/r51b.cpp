@@ -180,7 +180,7 @@ static void breakTask()
     CamCtrl.CutCall(5);
     RoomSeCall(0, &pWork->obj->pos, 0, 0, NULL);
     pWork->obj->motionSet(DataAdr(pG->room_data, 33), 10, 0, 4, 0);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0x10, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 0x10, 0, NULL, NULL);
     SceSleep(30);
     obj = SmdGetObjPtr(50);
 

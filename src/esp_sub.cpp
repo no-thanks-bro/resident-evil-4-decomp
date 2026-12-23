@@ -985,7 +985,7 @@ int EspSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, floa
                     esp->model_no = model->serial_no;
                     esp->parent = model->getPartsPtr(esp->parts_no);
                     if (ofs) {
-                        PSVECAdd(&esp->pos, (Vec*)ofs, &esp->pos);
+                        PSVECAdd(&esp->pos, ofs, &esp->pos);
                     }
                 }
             } else {
@@ -1364,7 +1364,7 @@ int EspCalcVertex3D(int (*scr)[4], tagVec* poly, tagVec* st, float ((*m)[4])[4],
         num = 4;
     }
     EspCalcViewPos(poly, view, m, num);
-    return ScreenPointsST(view, (Vec*)st, scr, num, ps2gl.clip, ps2gl.proj) == 0;
+    return ScreenPointsST(view, st, scr, num, ps2gl.clip, ps2gl.proj) == 0;
 }
 
 int EspCalcVertex2D(int (*scr)[4], tagVec* poly, float ((*m)[4])[4], int num)

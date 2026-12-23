@@ -33,17 +33,17 @@ static void (*Battery_move_tbl[])(cObjBattery*) = {
     Battery_Break,
 };
 
-static f32 hit_y = -900.0f;
+static float hit_y = -900.0f;
 
 /* Frames between two shots */
 static int shot_interval = 3;
 
 /* How far the barrel and the mount go, for each type */
-static f32 barrel_limit[2][2] = {
+static float barrel_limit[2][2] = {
     { -0.785398163f, 0.523598776f },
     { -0.785398163f, 0.523598776f },
 };
-static f32 turn_limit[2][2] = {
+static float turn_limit[2][2] = {
     { -1.57079633f, 1.57079633f },
     { -1.57079633f, 1.57079633f },
 };
@@ -338,10 +338,10 @@ static int Battery_Aim(cObjBattery* obj, int init)
 {
     BATTERY_WORK* wk = &obj->wk;
     int fire = 0;
-    f32 acc;
-    f32 max;
+    float acc;
+    float max;
 
-    static f32 key_time = 0.0f; /* how long a direction is held */
+    static float key_time = 0.0f; /* how long a direction is held */
     if (Joy[0].stick_x || Joy[0].on & 3 || Joy[0].stick_y || Joy[0].on & 0xC) {
         if (key_time < 7.0f) {
             key_time += 1.0f;
@@ -350,12 +350,12 @@ static int Battery_Aim(cObjBattery* obj, int init)
         key_time = 0.0f;
     }
 
-    static f32 turn_key = 0.0628318563f;
-    static f32 turn_acc0 = 0.0200000014f;
-    static f32 turn_acc1 = 0.016f;
-    static f32 turn_max0 = 0.03f;
-    static f32 turn_max1 = 0.02f;
-    static f32 turn_speed = 0.0f;
+    static float turn_key = 0.0628318563f;
+    static float turn_acc0 = 0.0200000014f;
+    static float turn_acc1 = 0.016f;
+    static float turn_max0 = 0.03f;
+    static float turn_max1 = 0.02f;
+    static float turn_speed = 0.0f;
     if (init) {
         turn_speed = 0.0f;
     }
@@ -371,7 +371,7 @@ static int Battery_Aim(cObjBattery* obj, int init)
         break;
     }
     if (Joy[0].stick_x || Joy[0].on & 3) {
-        f32 add = acc * Joy[0].stick_x * -0.05f * DEG_TO_RAD;
+        float add = acc * Joy[0].stick_x * -0.05f * DEG_TO_RAD;
         if (Joy[0].on & 1) {
             add += acc * turn_key * key_time / 7.0f;
         }
@@ -407,12 +407,12 @@ static int Battery_Aim(cObjBattery* obj, int init)
         turn_speed = 0.0f;
     }
 
-    static f32 barrel_key = 0.0628318563f;
-    static f32 barrel_acc0 = 0.0200000014f;
-    static f32 barrel_acc1 = 0.016f;
-    static f32 barrel_max0 = 0.03f;
-    static f32 barrel_max1 = 0.02f;
-    static f32 barrel_speed = 0.0f;
+    static float barrel_key = 0.0628318563f;
+    static float barrel_acc0 = 0.0200000014f;
+    static float barrel_acc1 = 0.016f;
+    static float barrel_max0 = 0.03f;
+    static float barrel_max1 = 0.02f;
+    static float barrel_speed = 0.0f;
     if (init) {
         barrel_speed = 0.0f;
     }
@@ -428,7 +428,7 @@ static int Battery_Aim(cObjBattery* obj, int init)
         break;
     }
     if (Joy[0].stick_y || Joy[0].on & 0xC) {
-        f32 add = acc * Joy[0].stick_y * -0.05f * DEG_TO_RAD;
+        float add = acc * Joy[0].stick_y * -0.05f * DEG_TO_RAD;
         if (Joy[0].on & 8) {
             add -= acc * barrel_key * key_time / 7.0f;
         }
@@ -505,10 +505,10 @@ static void Battery_BulletSet(Vec pos, Vec dir)
     }
 }
 
-static f32 shot_x = 0.0f;
-static f32 shot_z = 1500.0f;
-static f32 shot_spread = 1000.0f;
-static f32 shot_length = 50000.0f;
+static float shot_x = 0.0f;
+static float shot_z = 1500.0f;
+static float shot_spread = 1000.0f;
+static float shot_length = 50000.0f;
 
 static int Battery_Shot(cObjBattery* obj)
 {
@@ -571,7 +571,7 @@ static int Battery_Shot(cObjBattery* obj)
     Vec ang;
     /* FAKE: 1 in a variable; with a switch as in the other places it is loaded only behind SQRTF */
     u32 once = 1;
-    f32 len = SQRTF(normal.x * normal.x + normal.z * normal.z);
+    float len = SQRTF(normal.x * normal.x + normal.z * normal.z);
     if (wk->type == 0 || wk->type != once) {
         ang.x = -Vu0Atan2f(normal.y, len);
         ang.y = Vu0Atan2f(normal.x, normal.z);
@@ -585,7 +585,7 @@ static int Battery_Shot(cObjBattery* obj)
     switch (wk->type) {
     case 0:
     default: {
-        f32 height;
+        float height;
         if (GetWaterHeight(hit, &height) && hit.y <= height) {
             hit.y = height;
             EstSet(NULL, -1, &hit, NULL, EST_ROOM, 13, 0, 0, NULL, NULL);

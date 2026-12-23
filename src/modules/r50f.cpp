@@ -337,7 +337,7 @@ static void ambush()
     SceEventStart(false);
     SceSetEventCancel(true, (void*)ambushEnd, NULL, -1, true);
     CamCtrl.CutCall(6);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 0, NULL, NULL);
     pPL->beginEvent(0);
     pPL->setNoSuspend(1);
     pPL->setPos(pos_plst);

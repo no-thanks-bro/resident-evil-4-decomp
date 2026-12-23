@@ -114,9 +114,9 @@ void R210Init()
     SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)liftUp, NULL, 1);
     SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)liftReset, NULL, 1);
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)liftReset, NULL, 1);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0xC01, 0, NULL, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0x901, 0, NULL, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 2, 0xA01, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 0xC01, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 1, 0x901, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 2, 0xA01, 0, NULL, NULL);
 }
 
 void R210Main()

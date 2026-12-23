@@ -133,7 +133,7 @@ void cObjMachinegun::moveFire()
             eff = 1;
             break;
         }
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x48, eff, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x48, eff, 0, 10, NULL, NULL);
         step = 1;
     }
     if (MotionGetState(this)) {

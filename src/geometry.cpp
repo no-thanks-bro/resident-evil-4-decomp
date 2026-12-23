@@ -8,12 +8,12 @@
 _GXColor g_sysBgColor = { 0, 0, 0, 0 };
 
 /* GUESS: nothing reads these bytes; known is only that zeros stand here. */
-f32 geometry_unused0[2] = { 0.0f, 0.0f };
+float geometry_unused0[2] = { 0.0f, 0.0f };
 
 _GXColor clr_black = { 0, 0, 0, 0 };
 
 /* No function reads it. */
-f32 geometry_unused = -0.99999f;
+float geometry_unused = -0.99999f;
 
 /* The matrix that takes the axes x, y, z at p into the world. */
 inline void SetAxes(Mtx m, const Vec* x, const Vec* y, const Vec* z, const Vec* p)
@@ -37,14 +37,14 @@ inline void SetAxes(Mtx m, const Vec* x, const Vec* y, const Vec* z, const Vec* 
 }
 
 /* Whether a sphere around the point meets the cone. */
-int collision_point_cone_rev_play(tagGEOM_POINT* point, tagGEOM_CONE_REV* cone, f32 radius)
+int collision_point_cone_rev_play(tagGEOM_POINT* point, tagGEOM_CONE_REV* cone, float radius)
 {
     Vec x;
     Vec y = { 0.0f, 1.0f, 0.0f };
     Vec z;
     Mtx m, inv;
     Vec p;
-    f32 r;
+    float r;
     int hit = 0;
 
     if (VecAngle(cone->dir, y) != 0.0f) {
@@ -72,7 +72,7 @@ int collision_point_cone_rev_play(tagGEOM_POINT* point, tagGEOM_CONE_REV* cone, 
 }
 
 /* The same, only when the cone also comes against the direction face. */
-int collision_point_cone_rev_play_face(tagGEOM_POINT* point, tagGEOM_CONE_REV* cone, f32 radius, Vec* face, f32 limit)
+int collision_point_cone_rev_play_face(tagGEOM_POINT* point, tagGEOM_CONE_REV* cone, float radius, Vec* face, float limit)
 {
     int hit = collision_point_cone_rev_play(point, cone, radius);
 

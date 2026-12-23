@@ -49,8 +49,8 @@ static ATK_INFO Obj16_atk_tbl[] = {
 };
 
 /* How small it becomes in Japan */
-static f32 Obj16_jpn_scale2 = 0.8f;
-static f32 Obj16_jpn_scale = 0.5f;
+static float Obj16_jpn_scale2 = 0.8f;
+static float Obj16_jpn_scale = 0.5f;
 
 /* An effect that hangs on it */
 #define OBJ16_EST(file, no, flag, id) EstSet(obj, -1, NULL, NULL, file, no, flag, id, obj, NULL)
@@ -432,7 +432,7 @@ static void Obj16_Normal(cObj16* obj)
             }
             if (obj->type == 2 || obj->type == 11 || obj->type == 14) {
                 cParts* parts = obj->getPartsPtr(0);
-                f32 dist = SquareDistance(&parts->world, &pPL->pos);
+                float dist = SquareDistance(&parts->world, &pPL->pos);
 
                 if (wk->open) {
                     if ((Rnd() & 3) == 0 && dist > 7000.0f * 7000.0f) {
@@ -663,8 +663,8 @@ static void Obj16_Critical(cObj16* obj)
         pos.z = obj->mat[3][2];
         target = pPL->getPartsPtr(3)->world;
         if (pSUB && wk->parent) {
-            f32 pl_dist = SQRTF(SquareDistance(&wk->parent->pos, &pPL->pos));
-            f32 sub_dist = SQRTF(SquareDistance(&wk->parent->pos, &pSUB->pos));
+            float pl_dist = SQRTF(SquareDistance(&wk->parent->pos, &pPL->pos));
+            float sub_dist = SQRTF(SquareDistance(&wk->parent->pos, &pSUB->pos));
 
             if (pl_dist > sub_dist + 3000.0f) {
                 target = pSUB->getPartsPtr(3)->world;
@@ -674,7 +674,7 @@ static void Obj16_Critical(cObj16* obj)
             MotionSetCore(obj, &obj->motion, wk->motion[6], NULL, 0, 0, 0);
             wk->timer = 14;
         } else {
-            f32 dist = (pos.x - target.x) * (pos.x - target.x) + (pos.z - target.z) * (pos.z - target.z);
+            float dist = (pos.x - target.x) * (pos.x - target.x) + (pos.z - target.z) * (pos.z - target.z);
 
             if (dist < 1200.0f * 1200.0f) {
                 MotionSetCore(obj, &obj->motion, wk->motion[3], NULL, 0, 0, 0);
@@ -1207,16 +1207,16 @@ static void Obj16_NeckMove(cObj16* obj)
 
         pos = pPL->pos;
         if (pSUB) {
-            f32 pl_dist = SQRTF(SquareDistance(&parent->pos, &pPL->pos));
-            f32 sub_dist = SQRTF(SquareDistance(&parent->pos, &pSUB->pos));
+            float pl_dist = SQRTF(SquareDistance(&parent->pos, &pPL->pos));
+            float sub_dist = SQRTF(SquareDistance(&parent->pos, &pSUB->pos));
 
             if (pl_dist > sub_dist + 3000.0f) {
                 pos = pSUB->pos;
             }
         }
         pos.y += 1600.0f;
-        f32 ang = Muku(&parent->pos, &pos, parent->ang.y, PI / 2.0f);
-        f32 half;
+        float ang = Muku(&parent->pos, &pos, parent->ang.y, PI / 2.0f);
+        float half;
         wk->neck_ang = wk->neck_ang * 0.9f + ang * 0.1f;
         switch (obj->type) {
         case 2:
@@ -1239,7 +1239,7 @@ static void Obj16_NeckMove(cObj16* obj)
                     dir.z = 1.0f;
                 }
                 NORMALIZE(dir);
-                f32 tilt = asinf(dir.y);
+                float tilt = asinf(dir.y);
                 parts = obj->getPartsPtr(0);
                 PARTS_TURN(parts, tilt, 0.0f, 0.0f);
             }

@@ -20,7 +20,7 @@ struct FILTER03::FIL03FREE {
 };
 
 /* How far the pictures lie apart */
-static const f32 glare_tbl[32] = { 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f };
+static const float glare_tbl[32] = { 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f, 8.0f };
 
 /* A table of colours in the order of the graphics memory */
 static u32 glare_clut[256];
@@ -70,7 +70,7 @@ void FILTER03::Draw()
 }
 
 /* Draws the picture of buffer 2 into buffer 3, each as a part of its size (512 x 448 by dst_div). */
-void FILTER03::paste_frame(OTW* otw, f32 x, f32 y, f32 z, f32 u, f32 v, u32 src_div, u32 dst_div, u32 mask)
+void FILTER03::paste_frame(OTW* otw, float x, float y, float z, float u, float v, u32 src_div, u32 dst_div, u32 mask)
 {
     u32 fbp = mEnv.fbp[3];
     u16 dst_w = 512 / dst_div;
@@ -105,11 +105,11 @@ void FILTER03::glare_render(FIL03FREE* free, OTW* otw)
 {
     u32 clut[256];
     _GXColor color;
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 u;
-    f32 v;
+    float x;
+    float y;
+    float z;
+    float u;
+    float v;
     u32 left = 0x700;
     u32 top = 0x720;
     u32 w = 512;
@@ -163,7 +163,7 @@ void FILTER03::glare_render(FIL03FREE* free, OTW* otw)
 
     for (int i = 0; i < 4; i++) {
         copy_screen(otw, BUFF_3, (u32)Screen.w / 4, (u32)Screen.h / 4, BUFF_2, (u32)Screen.w / 4, (u32)Screen.h / 4, 0);
-        f32 move = glare_tbl[i];
+        float move = glare_tbl[i];
         switch (i) {
         case 0:
             u = 8.0f - move;

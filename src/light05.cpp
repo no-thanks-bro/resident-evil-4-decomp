@@ -23,7 +23,7 @@ void Light05_Move(cLight* light)
         if (level == 255) {
             LightMgr.destroy(light);
         } else {
-            f32 rate = level * 0.005f;
+            float rate = level * 0.005f;
             light->color.r = rate * light->base_color.r;
             light->color.g = rate * light->base_color.g;
             light->color.b = rate * light->base_color.b;

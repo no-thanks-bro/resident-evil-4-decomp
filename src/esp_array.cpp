@@ -352,7 +352,7 @@ static int chkInBox(Vec* pos, float radius)
 /* The place in the list, by the distance; 0xFFFF = not to be drawn. */
 void EspOtSort(tagVec* pos, float radius, float near, OT_TYPE, u16& depth)
 {
-    if (chkInBox((Vec*)pos, radius) == 1) {
+    if (chkInBox(pos, radius) == 1) {
         Vec dir;
         Vec d;
         dir.x = -pG->camera.back.x;

@@ -5,18 +5,18 @@
 #include "vu0math.h"
 
 struct LIGHT02_WORK {
-    f32 base;
-    f32 range;
-    f32 speed;
-    f32 ang;
+    float base;
+    float range;
+    float speed;
+    float ang;
 };
 
 /* A light that swells and fades like a wave; speed = turns per second. */
 void Light02_Move(cLight* light)
 {
     LIGHT02_WORK* work = (LIGHT02_WORK*)light->work;
-    f32 rate;
-    f32 c;
+    float rate;
+    float c;
 
     work->ang += work->speed * 6.283185307f / 30.0f;
     work->ang = LIMIT_ANGLE(work->ang);

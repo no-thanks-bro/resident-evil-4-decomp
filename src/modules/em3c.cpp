@@ -276,11 +276,11 @@ void Em3cDamageCk(cEm3c* em)
             case 0:
             case 1:
             default:
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x15, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x31, 0x15, 0, 0, em, NULL);
                 break;
             case 2:
             case 3:
-                EstSet(NULL, 0xFFFFFFFF, &wk->parasite->getPartsPtr(9)->world, NULL, 0x31, 0x26, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &wk->parasite->getPartsPtr(9)->world, NULL, 0x31, 0x26, 0, 0, NULL, NULL);
                 break;
             }
         }
@@ -717,10 +717,10 @@ void Em3c_R1_01(cEm3c* em)
     case 4:
         if (wk->wep_type) {
             MotionSetCore(em, &em->motion, EmMotion(em, 47), EmMotion(em, 48), 0, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x23, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x31, 0x23, 0, 0, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 21), EmMotion(em, 22), 0, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x20, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x31, 0x20, 0, 0, em, NULL);
         }
         wk->timer = 60;
         wk->act_end = 0;
@@ -750,7 +750,7 @@ void Em3c_R1_01(cEm3c* em)
                 eff.z = 1150.0f;
             }
             PSMTXMultVec(em->mat, &eff, &eff);
-            EstSet(NULL, 0xFFFFFFFF, &eff, &em->ang, 0x31, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &eff, &em->ang, 0x31, 2, 0, 0, NULL, NULL);
         }
         if (wk->timer) {
             wk->timer--;
@@ -834,11 +834,11 @@ void Em3cPlAvoid(cPlayer* pl)
     case 0:
         if (pG->pl_type == 1) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 101), NULL, 3, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
             SndCall(1, 5, &pl->pos, pl->id, 0, pl);
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 96), NULL, 3, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
             SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
             SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         }
@@ -915,7 +915,7 @@ void Em3cSubWait()
     case 2:
         sub->atari_info.on();
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 101), NULL, 3, 0x101, 0);
-        EstSet(sub, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, sub, NULL);
+        EstSet(sub, -1, NULL, NULL, 3, 0x14, 0, 0, sub, NULL);
         SndCall(8, 4, &sub->pos, sub->id, 0, sub);
         sub->r_no[2]++;
     case 3:
@@ -1267,22 +1267,22 @@ void Em3c_R1_06(cEm3c* em)
                 MotionSetCore(em, &em->motion, EmMotion(em, 57), EmMotion(em, 58), 5, 5, 0);
                 wk->atk_no = 1;
                 wk->timer = 0;
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x25, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x31, 0x25, 0, 0, em, NULL);
             } else {
                 MotionSetCore(em, &em->motion, EmMotion(em, 55), EmMotion(em, 56), 5, 5, 0);
                 wk->atk_no = 0;
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x24, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x31, 0x24, 0, 0, em, NULL);
             }
         } else {
             if (side) {
                 MotionSetCore(em, &em->motion, EmMotion(em, 31), EmMotion(em, 32), 5, 5, 0);
                 wk->atk_no = 1;
                 wk->timer = 0;
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x22, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x31, 0x22, 0, 0, em, NULL);
             } else {
                 MotionSetCore(em, &em->motion, EmMotion(em, 29), EmMotion(em, 30), 5, 5, 0);
                 wk->atk_no = 0;
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x21, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x31, 0x21, 0, 0, em, NULL);
             }
         }
         wk->hit = 0;
@@ -1331,7 +1331,7 @@ void Em3c_R1_06(cEm3c* em)
                 eff.z = 1150.0f;
             }
             PSMTXMultVec(em->mat, &eff, &eff);
-            EstSet(NULL, 0xFFFFFFFF, &eff, &em->ang, 0x31, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &eff, &em->ang, 0x31, 2, 0, 0, NULL, NULL);
         }
         break;
     }
@@ -1635,10 +1635,10 @@ void Em3c_R1_Die_00(cEm3c* em)
     case 0:
         wk->timer = 60;
         if (em->r_no[3]) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 5, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x31, 5, 0, 0, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0, 0, 0, em, NULL);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 3, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x31, 0, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x31, 3, 0, 0, em, NULL);
         }
         SndCall(8, 4, &em->pos, em->id, 0, em);
         if (wk->add_model) {
@@ -1710,7 +1710,7 @@ bool Em3cAtkHitCk2(cEm3c* em, tagVec* pos, u32 no)
                 }
             }
             if (no == 1 && pG->pl_life > 0) {
-                EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x31, 9, 0, 0, pPL, NULL);
+                EstSet(pPL, -1, NULL, NULL, 0x31, 9, 0, 0, pPL, NULL);
                 PlSetFace(1);
                 SetPlDamage(em, Em3cPlDamage_00);
                 ang = Muku(&pPL->pos, &em->pos, pPL->ang.y, PI);
@@ -2015,7 +2015,7 @@ void Em3cHeadFallSet(cEm3c* em)
     fall->wait = 0;
     wk->head_wait = 45;
     wk->flag |= 0x10;
-    EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 4, 0, 0, em, NULL);
+    EstSet(em, -1, NULL, NULL, 0x31, 4, 0, 0, em, NULL);
     SndCall(8, 7, &em->pos, em->id, 0, em);
     Em3cParasiteSet(em);
 }
@@ -2313,12 +2313,12 @@ void Em3cParasiteSet(cEm3c* em)
     }
     SndCall(8, 0x36, &em->getPartsPtr(3)->world, em->id, 0, em);
     if (tentacle) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0x11, 1, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x31, 0x11, 1, 0, em, NULL);
     } else {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x31, 0xD, 1, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x31, 0xD, 1, 0, em, NULL);
     }
     if (wk->parasite) {
-        EstSet(wk->parasite, 0xFFFFFFFF, NULL, NULL, 0x31, 0x12, 0, wk->eff_kind, wk->parasite, NULL);
+        EstSet(wk->parasite, -1, NULL, NULL, 0x31, 0x12, 0, wk->eff_kind, wk->parasite, NULL);
     }
     wk->yarare[9].flag |= 1;
 }

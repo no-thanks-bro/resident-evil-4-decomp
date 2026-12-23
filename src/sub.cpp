@@ -10,8 +10,8 @@
 /* Whether a point lies in a four-sided area, seen from above. */
 int HitCheckPoint4(Vec* p, Vec* area)
 {
-    f32 x3, z3, x2, z2, x1, z1, x0, z0;
-    f32 px, pz;
+    float x3, z3, x2, z2, x1, z1, x0, z0;
+    float px, pz;
 
     x0 = area[0].x;
     z0 = area[0].z;
@@ -38,48 +38,48 @@ int HitCheckPoint4(Vec* p, Vec* area)
     return 1;
 }
 
-f32 GetXZAngle(const Vec* from, const Vec* to)
+float GetXZAngle(const Vec* from, const Vec* to)
 {
     return LIMIT_ANGLE(Vu0Atan2f(to->x - from->x, to->z - from->z));
 }
 
-f32 GetXYAngle(const Vec* from, const Vec* to)
+float GetXYAngle(const Vec* from, const Vec* to)
 {
-    f32 x = to->x - from->x;
-    f32 y = to->y - from->y;
+    float x = to->x - from->x;
+    float y = to->y - from->y;
 
     return LIMIT_ANGLE(Vu0Atan2f(y, x));
 }
 
 /* The direction to a point as seen by somebody who looks in the direction ang. */
-f32 GetXZAngleLocal(const Vec* from, const Vec* to, f32 ang)
+float GetXZAngleLocal(const Vec* from, const Vec* to, float ang)
 {
     return LIMIT_ANGLE(GetXZAngle(from, to) - ang);
 }
 
 /* The square of the distance, like the next two. */
-f32 GetDistance(const Vec* a, const Vec* b)
+float GetDistance(const Vec* a, const Vec* b)
 {
     return PSVECSquareDistance(a, b);
 }
 
-f32 GetDistance(const Vec& a, const Vec& b)
+float GetDistance(const Vec& a, const Vec& b)
 {
     return PSVECSquareDistance(&a, &b);
 }
 
-f32 GetDistanceXZ(const Vec* a, const Vec* b)
+float GetDistanceXZ(const Vec* a, const Vec* b)
 {
-    f32 x = b->x - a->x;
-    f32 z = b->z - a->z;
+    float x = b->x - a->x;
+    float z = b->z - a->z;
 
     return x * x + z * z;
 }
 
 /* How far to turn from the direction ang towards a point, at most by limit. */
-f32 Muku(Vec* from, Vec* to, f32 ang, f32 limit)
+float Muku(Vec* from, Vec* to, float ang, float limit)
 {
-    f32 d = LIMIT_ANGLE(GetXZAngle(from, to) - ang);
+    float d = LIMIT_ANGLE(GetXZAngle(from, to) - ang);
 
     if (d > 0.0f) {
         if (d < limit) {
@@ -94,9 +94,9 @@ f32 Muku(Vec* from, Vec* to, f32 ang, f32 limit)
 }
 
 /* How far to turn from one direction to another, at most by limit. */
-f32 Muku2(f32 from, f32 to, f32 limit)
+float Muku2(float from, float to, float limit)
 {
-    f32 d = to - from;
+    float d = to - from;
 
     if (d < 0.0f) {
         d += 2 * PI;
@@ -116,14 +116,14 @@ f32 Muku2(f32 from, f32 to, f32 limit)
     return limit;
 }
 
-f32 Muku3(f32 from, Vec* dir, f32 limit)
+float Muku3(float from, Vec* dir, float limit)
 {
     return Muku2(from, Vu0Atan2f(dir->x, dir->z), limit);
 }
 
-int Front_check(cEm* em, cEm* target, f32 limit)
+int Front_check(cEm* em, cEm* target, float limit)
 {
-    f32 ang = GetXZAngleLocal(&em->pos, &target->pos, em->ang.y);
+    float ang = GetXZAngleLocal(&em->pos, &target->pos, em->ang.y);
 
     if (ang < -limit || ang > limit) {
         return 0;
@@ -131,9 +131,9 @@ int Front_check(cEm* em, cEm* target, f32 limit)
     return 1;
 }
 
-int Front_check(cEm* em, Vec* target, f32 limit)
+int Front_check(cEm* em, Vec* target, float limit)
 {
-    f32 ang = GetXZAngleLocal(&em->pos, target, em->ang.y);
+    float ang = GetXZAngleLocal(&em->pos, target, em->ang.y);
 
     if (ang < -limit || ang > limit) {
         return 0;
@@ -141,9 +141,9 @@ int Front_check(cEm* em, Vec* target, f32 limit)
     return 1;
 }
 
-int Front_check(Vec* pos, f32 dir, Vec* target, f32 limit)
+int Front_check(Vec* pos, float dir, Vec* target, float limit)
 {
-    f32 ang = GetXZAngleLocal(pos, target, dir);
+    float ang = GetXZAngleLocal(pos, target, dir);
 
     if (ang < -limit || ang > limit) {
         return 0;
@@ -164,9 +164,9 @@ void AddSpeed(cEm* em, const Vec& speed)
     em->pos.z += v.z;
 }
 
-f32 RootSumSquare3(Vec* v)
+float RootSumSquare3(Vec* v)
 {
-    register f32 len;
+    register float len;
     asm("lqc2 vf20, 0(%1)\n"
         "vaddw.x vf31, vf0, vf0w\n"
         "vmul.xyz vf20, vf20, vf20\n"
@@ -179,9 +179,9 @@ f32 RootSumSquare3(Vec* v)
     return len;
 }
 
-f32 GetDistance3(Vec* a, Vec* b)
+float GetDistance3(Vec* a, Vec* b)
 {
-    register f32 dist;
+    register float dist;
     asm("lqc2 vf20, 0(%1)\n"
         "lqc2 vf21, 0(%2)\n"
         "vaddw.x vf31, vf0, vf0w\n"
@@ -220,8 +220,8 @@ void BoxWorldCalc(Vec* corner, Vec* out, Vec* pos, Vec* ang)
 /* Whether the point lies in front of the camera. */
 int GetScreenPos(Vec pos, Vec* out)
 {
-    f32 projection[7];
-    f32 viewport[6];
+    float projection[7];
+    float viewport[6];
     Vec v;
 
     CameraCurrentProjection();
@@ -233,7 +233,7 @@ int GetScreenPos(Vec pos, Vec* out)
 }
 
 /* The point at t between a (0) and b (1). */
-void PosToPos(Vec* a, Vec* b, Vec* out, f32 t)
+void PosToPos(Vec* a, Vec* b, Vec* out, float t)
 {
     Vec v, w;
 
@@ -243,11 +243,11 @@ void PosToPos(Vec* a, Vec* b, Vec* out, f32 t)
 }
 
 /* Whether the line from a to b meets a sphere, and where first. */
-int LineSphereCrossCk(Vec* a, Vec* b, Vec* center, f32 radius, Vec* out)
+int LineSphereCrossCk(Vec* a, Vec* b, Vec* center, float radius, Vec* out)
 {
     Vec ab, ac, foot, cross, v, w;
-    f32 r2 = radius * radius;
-    f32 len2, d, e;
+    float r2 = radius * radius;
+    float len2, d, e;
 
     d = SquareDistance(a, center);
     if (d < r2) {
@@ -294,10 +294,10 @@ int LineSphereCrossCk(Vec* a, Vec* b, Vec* center, f32 radius, Vec* out)
     return 1;
 }
 
-int SphereHitCk(Vec* a, Vec* b, f32 radiusA, f32 radiusB)
+int SphereHitCk(Vec* a, Vec* b, float radiusA, float radiusB)
 {
     Vec d;
-    f32 r = radiusA + radiusB;
+    float r = radiusA + radiusB;
 
     PSVECSubtract(a, b, &d);
     if (d.x * d.x + d.y * d.y + d.z * d.z < r * r) {
@@ -307,9 +307,9 @@ int SphereHitCk(Vec* a, Vec* b, f32 radiusA, f32 radiusB)
 }
 
 /* The speed for a throw from one point to another that rises by height above the higher of the two. */
-void CalcParabolaVector(Vec& speed, Vec& from, Vec& to, f32 height)
+void CalcParabolaVector(Vec& speed, Vec& from, Vec& to, float height)
 {
-    f32 t;
+    float t;
 
     if (height <= 0.0f) {
         PSVECSubtract(&to, &from, &speed);
@@ -328,9 +328,9 @@ void CalcParabolaVector(Vec& speed, Vec& from, Vec& to, f32 height)
 }
 
 /* The way until something with this speed stands still. */
-f32 CalcStopDist(f32 speed, f32 brake)
+float CalcStopDist(float speed, float brake)
 {
-    f32 d = 0.0f;
+    float d = 0.0f;
 
     do {
         d += speed;
@@ -340,7 +340,7 @@ f32 CalcStopDist(f32 speed, f32 brake)
 }
 
 /* Moves pos towards a point. Returns whether it has reached it. */
-int CalcMovePosDist(Vec* pos, const Vec* to, f32 dist)
+int CalcMovePosDist(Vec* pos, const Vec* to, float dist)
 {
     Vec v;
 

@@ -26,8 +26,8 @@ u32 VIF1_DMA_REQ = 0;
 int DISP_ID = 0;
 int DISP_SWAP_REQ = 0;
 u8 PS2TEX::tex_flip = 0;
-f32 g_zmin = 0.0f;
-f32 g_zmax = 524288.0f;
+float g_zmin = 0.0f;
+float g_zmax = 524288.0f;
 
 /* Room for a picture file.
    GUESS: the game removed this function; known is only that it uses the name of this file. */

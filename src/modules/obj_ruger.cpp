@@ -84,7 +84,7 @@ void cObjRuger::moveFire()
         } else {
             SndCall(2, 0x18, &parts->world, 0, 0, NULL);
         }
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x39, pG->wep_type != 0, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x39, pG->wep_type != 0, 0, 10, NULL, NULL);
         setCartridge();
         VibSetData(DataAdr(pG->core_data, 7), 0, 1);
         step = 1;

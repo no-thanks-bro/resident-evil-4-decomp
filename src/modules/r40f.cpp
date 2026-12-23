@@ -42,10 +42,10 @@ void R40fInit()
     }
     SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
     if (RSF_CK(pG->room_no, RSF_GATE_SHUT)) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
         setGate(1);
     } else {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
         setGate(0);
     }
     if (!RSF_CK(pG->room_no, RSF_EM_SET)) {
@@ -114,7 +114,7 @@ static void gateClose()
     EffectEspDelete(0x2001, 2, NULL, NULL);
     EffectEspgenDelete(0x2001, 2, NULL);
     EffectEfmDelete(0x2001, 2, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
     SceMesCamSndSet(9, 8, 5, UP_CUT_ATTR_CAMERA_STAYS);
     SceSetEventCancel(false, NULL, NULL, -1, true);
     gateCloseEnd();
@@ -126,7 +126,7 @@ static void gateCloseEnd()
     EffectEspDelete(0x2001, 2, NULL, NULL);
     EffectEspgenDelete(0x2001, 2, NULL);
     EffectEfmDelete(0x2001, 2, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
     pWork->em[4].setNoSuspend(false);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
@@ -153,7 +153,7 @@ static void useSwitch()
     EffectEspDelete(0x2001, 2, NULL, NULL);
     EffectEspgenDelete(0x2001, 2, NULL);
     EffectEfmDelete(0x2001, 2, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
     SndCall(6, 7, NULL, 0, 0, NULL);
     SceMesCamSndSet(0xA, 8, 6, UP_CUT_ATTR_CAMERA_STAYS);
     pWork->em[13].destroy();
@@ -237,7 +237,7 @@ static void gateOpenEnd()
     EffectEspDelete(0x2001, 2, NULL, NULL);
     EffectEspgenDelete(0x2001, 2, NULL);
     EffectEfmDelete(0x2001, 2, NULL);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 1, 0x2001, 2, NULL, NULL);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();

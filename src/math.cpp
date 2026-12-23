@@ -91,7 +91,7 @@ void Matrix2AxisAngle(Mtx m, Vec& ang)
     ang.z = Vu0Atan2f(w.y, w.x);
 }
 
-void VecRadLimit(f32* ang)
+void VecRadLimit(float* ang)
 {
     ang[0] = LIMIT_ANGLE(ang[0]);
     ang[1] = LIMIT_ANGLE(ang[1]);
@@ -99,20 +99,20 @@ void VecRadLimit(f32* ang)
 }
 
 /* The angle between two vectors. */
-f32 VecAngle(const Vec& a, const Vec& b)
+float VecAngle(const Vec& a, const Vec& b)
 {
-    f32 c = PSVECDotProduct(&a, &b) / (PSVECMag(&a) * PSVECMag(&b));
+    float c = PSVECDotProduct(&a, &b) / (PSVECMag(&a) * PSVECMag(&b));
 
     return acosf(c < -1.0f ? -1.0f : (c > 1.0f ? 1.0f : c));
 }
 
-f32 VecElevation(const Vec& v)
+float VecElevation(const Vec& v)
 {
     return Vu0Atan2f(v.y, SQRTF(v.x * v.x + v.z * v.z));
 }
 
 /* Rotation around an axis through a point. */
-void MtxRotAxisPosRad(Mtx m, const Vec& axis, const Vec& pos, f32 rad)
+void MtxRotAxisPosRad(Mtx m, const Vec& axis, const Vec& pos, float rad)
 {
     Vec turned, d;
     Mtx back, rot, to, id, tmp;
@@ -132,7 +132,7 @@ void MtxRotAxisPosRad(Mtx m, const Vec& axis, const Vec& pos, f32 rad)
 }
 
 /* d = a * s + b * t */
-void VecLinearCombination(const Vec& a, f32 s, const Vec& b, f32 t, Vec& d)
+void VecLinearCombination(const Vec& a, float s, const Vec& b, float t, Vec& d)
 {
     Vec v, w;
 
@@ -142,9 +142,9 @@ void VecLinearCombination(const Vec& a, f32 s, const Vec& b, f32 t, Vec& d)
 }
 
 /* The direction that divides the angle between a and b in the ratio s : t. */
-void VecInternalDivisionAngle(const Vec& a, f32 s, const Vec& b, f32 t, Vec& d)
+void VecInternalDivisionAngle(const Vec& a, float s, const Vec& b, float t, Vec& d)
 {
-    f32 ang = VecAngle(a, b);
+    float ang = VecAngle(a, b);
 
     if (ang == 0.0f) {
         VECNormalize(&a, &d)
@@ -160,10 +160,10 @@ void VecInternalDivisionAngle(const Vec& a, f32 s, const Vec& b, f32 t, Vec& d)
 }
 
 /* v = a * s + b * t for a v in the plane of a and b. */
-void VecLinearDecomposition(const Vec& v, const Vec& a, const Vec& b, f32* s, f32* t)
+void VecLinearDecomposition(const Vec& v, const Vec& a, const Vec& b, float* s, float* t)
 {
     Vec n, h, ab, p;
-    f32 len, r, k;
+    float len, r, k;
 
     len = PSVECMag(&v);
     PSVECCrossProduct(&a, &b, &n);
@@ -197,8 +197,8 @@ void ScaleMatrix(Mtx m, const Vec& scale)
 /* Rotation around the x axis, then y, then z. */
 void RotMatrix(Mtx m, const Vec& ang)
 {
-    f32 sx, cx, sy, cy, sz, cz;
-    f32 sc, ss, cs, cc;
+    float sx, cx, sy, cy, sz, cz;
+    float sc, ss, cs, cc;
 
     if (ang.x == 0.0f) {
         sx = 0.0f;
@@ -242,8 +242,8 @@ void RotMatrix(Mtx m, const Vec& ang)
 
 void low_RotMatrix(Mtx m, const Vec& ang)
 {
-    f32 sx, cx, sy, cy, sz, cz;
-    f32 sc, ss, cs, cc;
+    float sx, cx, sy, cy, sz, cz;
+    float sc, ss, cs, cc;
 
     if (ang.x == 0.0f) {
         sx = 0.0f;
@@ -298,24 +298,24 @@ void RotMatrixZXY(Mtx m, const Vec& ang)
 }
 
 /* A cubic from p[0] to p[1] with the slopes q[0] and q[1]. */
-f32 hermite(f32* p, f32* q, f32 t)
+float hermite(float* p, float* q, float t)
 {
-    f32 t2 = t * t;
-    f32 t3 = t * t2;
-    f32 h1 = -(2.0f * t3) + 3.0f * t2;
-    f32 h0 = -h1 + 1.0f;
-    f32 h3 = t3 - t2;
-    f32 h2 = h3 - t2 + t;
+    float t2 = t * t;
+    float t3 = t * t2;
+    float h1 = -(2.0f * t3) + 3.0f * t2;
+    float h0 = -h1 + 1.0f;
+    float h3 = t3 - t2;
+    float h2 = h3 - t2 + t;
 
     return p[0] * h0 + p[1] * h1 + q[0] * h2 + q[1] * h3;
 }
 
 /* The weights of the n control points of a B-spline at t. The knots come from the times of the
    points, or lie one apart. */
-int de_Boor_Cox(int n, f32* time, f32 t, int degree, f32* weight)
+int de_Boor_Cox(int n, float* time, float t, int degree, float* weight)
 {
-    f32 b[68][4];
-    f32 knot[68];
+    float b[68][4];
+    float knot[68];
     int k = degree + 1;
     int i, j;
 
@@ -372,11 +372,11 @@ int de_Boor_Cox(int n, f32* time, f32 t, int degree, f32* weight)
 
 /* Takes the n x n matrix a apart into a lower and an upper triangle, in place; row[] is the order of
    the rows. Returns the determinant. */
-f32 MtxNNLUDecomposition(int n, f32* a, int* row)
+float MtxNNLUDecomposition(int n, float* a, int* row)
 {
     int i, j, k;
     int pivot = 0;
-    f32 det, max, v;
+    float det, max, v;
 
     for (i = 0; i < n; i++) {
         row[i] = i;
@@ -414,24 +414,24 @@ f32 MtxNNLUDecomposition(int n, f32* a, int* row)
 }
 
 /* Returns the determinant, 0 if there is no inverse matrix. */
-f32 MtxNNInverse(int n, f32* a, f32* inv)
+float MtxNNInverse(int n, float* a, float* inv)
 {
     int i, j, k;
     int r;
     int* row;
-    f32* lu;
-    f32 det, v;
+    float* lu;
+    float det, v;
 
     row = (int*)mem_alloc(n * sizeof(int), NULL, 0, true, 13, 16);
     if (row == NULL) {
         return 0.0f;
     }
-    lu = (f32*)mem_alloc(n * n * sizeof(f32), NULL, 0, true, 13, 16);
+    lu = (float*)mem_alloc(n * n * sizeof(float), NULL, 0, true, 13, 16);
     if (lu == NULL) {
         Mem_free(row);
         return 0.0f;
     }
-    memcpy(lu, a, n * n * sizeof(f32));
+    memcpy(lu, a, n * n * sizeof(float));
     det = MtxNNLUDecomposition(n, lu, row);
     if (det != 0.0f) {
         for (i = 0; i < n; i++) {
@@ -462,7 +462,7 @@ f32 MtxNNInverse(int n, f32* a, f32* inv)
 }
 
 /* dst = a * src for a matrix of n rows and m columns. */
-void MtxNNMultVecSR(int n, int m, f32* a, f32* src, f32* dst)
+void MtxNNMultVecSR(int n, int m, float* a, float* src, float* dst)
 {
     int i, j;
 
@@ -474,7 +474,7 @@ void MtxNNMultVecSR(int n, int m, f32* a, f32* src, f32* dst)
     }
 }
 
-f32 SQRTF(f32 x)
+float SQRTF(float x)
 {
     if (x == 0.0f) {
         return 0.0f;
@@ -488,7 +488,7 @@ f32 SQRTF(f32 x)
 void SinCosTest()
 {
     int i;
-    f32 x, a, b;
+    float x, a, b;
     u32 t0, t1, t2, t3;
 
     OSReport("\nsinf\n");
@@ -531,12 +531,12 @@ void SinCosTest()
     OSReport("COSF =%d\n", t3);
 }
 
-f32 SINF(f32 x)
+float SINF(float x)
 {
     return Vu0Sinf(LIMIT_ANGLE(x));
 }
 
-f32 COSF(f32 x)
+float COSF(float x)
 {
     return Vu0Sinf(LIMIT_ANGLE(x + PI / 2));
 }

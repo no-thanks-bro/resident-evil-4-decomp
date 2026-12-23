@@ -105,7 +105,7 @@ void cObjMine::moveFire()
         SndCall(2, 0, &pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);
         if (pG->wep_type == 0) {
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x4B, 0, 0, 10, NULL, NULL);
+            EstSet(this, -1, NULL, NULL, 0x4B, 0, 0, 10, NULL, NULL);
         }
         VibSetData(DataAdr(pG->core_data, 7), 0, 1);
         step = 1;
@@ -193,7 +193,7 @@ void cObjMine::moveReload()
             break;
         }
         motionSet(mot, 0, 0, 1, 0);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x4B, 1, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x4B, 1, 0, 10, NULL, NULL);
         snd_id = SndCall(2, pG->reload_level != 1 ? 2 : 0x20, &parts->world, 0, 0, NULL);
         step = 1;
     } else {

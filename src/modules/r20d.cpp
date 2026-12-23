@@ -1160,5 +1160,5 @@ void cLanternUnit::setThrowLantern(tagVec& target_pos)
     CalcParabolaVector(speed, pos, target_pos, time);
     cObj* obj = SetObj01(bin, tpl, &pos, &ang, &speed, 20.0f, 50.0f, 0xD2, 5);
     Obj01SetEst(obj, 0, 0x10, 3, 1, 1, 0, 0x14, 0, 0);
-    EstSet(obj, 0xFFFFFFFF, NULL, NULL, 1, 0, 0, 0, obj, NULL);
+    EstSet(obj, -1, NULL, NULL, 1, 0, 0, 0, obj, NULL);
 }

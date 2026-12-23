@@ -468,7 +468,7 @@ static void checkDamage(cEmDoor* em)
         breakChain(em, 0);
         breakChain(em, 1);
         breakChain(em, 2);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 6, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff, 6, 0, 0, em, NULL);
         SndCall(6, 0x37, &em->pos, 0, 0, em);
         em->setRno(1, 4, 0, 0);
     }
@@ -1134,7 +1134,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
         }
         SndCall(6, 0x52, &em->pos, 0, 0, em);
         EmDmBloodSet2(em, 0xCD, 0, 0, 0, 0);
-        EstSet(wk->lock, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock, NULL);
+        EstSet(wk->lock, -1, NULL, NULL, 0xCD, 1, 0, 0, wk->lock, NULL);
         if (wk->lock_hp <= 0) {
             SndCall(6, 0x53, &em->pos, 0, 0, em);
             v.x = 0.0f;
@@ -1162,7 +1162,7 @@ static void breakLock(cEmDoor* em, u32 at_once)
         wk->lock->setFallSe(6, 60, 0);
         SndCall(6, 0x52, &em->pos, 0, 0, em);
         EmDmBloodSet2(em, 0xCD, 0, 0, 0, 0);
-        EstSet(wk->lock, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock, NULL);
+        EstSet(wk->lock, -1, NULL, NULL, 0xCD, 1, 0, 0, wk->lock, NULL);
         list->em_flag &= ~0x80000000;
         em->em_flag &= ~0x80000000;
         em->setStatus(EM_STATUS_1);
@@ -1199,7 +1199,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
         }
         SndCall(6, 0x52, &em->pos, 0, 0, em);
         EmDmBloodSet2(em, 0xCD, 0, 0, 0, 0);
-        EstSet(wk->lock_back, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock_back, NULL);
+        EstSet(wk->lock_back, -1, NULL, NULL, 0xCD, 1, 0, 0, wk->lock_back, NULL);
         if (wk->lock_back_hp <= 0) {
             SndCall(6, 0x53, &em->pos, 0, 0, em);
             v.x = 0.0f;
@@ -1231,7 +1231,7 @@ static void breakLockBack(cEmDoor* em, u32 at_once)
         wk->lock_back->setFallSe(6, 60, 0);
         SndCall(6, 0x52, &em->pos, 0, 0, em);
         EmDmBloodSet2(em, 0xCD, 0, 0, 0, 0);
-        EstSet(wk->lock_back, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, wk->lock_back, NULL);
+        EstSet(wk->lock_back, -1, NULL, NULL, 0xCD, 1, 0, 0, wk->lock_back, NULL);
         list->em_flag &= ~0x40000000;
         em->em_flag &= ~0x40000000;
         em->setStatus(EM_STATUS_1);
@@ -1266,7 +1266,7 @@ static void breakChain(cEmDoor* em, u32 no)
         yarare->flag &= ~1;
         wk->chain_hp[no] = 0;
         parts = wk->chain->getPartsPtr(1);
-        EstSet(NULL, 0xFFFFFFFF, &parts->world, &wk->chain->ang, 0xCF, 1, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &parts->world, &wk->chain->ang, 0xCF, 1, 0, 0, NULL, NULL);
         parts->sca.x = 0.0f;
         parts->sca.y = 0.0f;
         parts->sca.z = 0.0f;
@@ -1280,7 +1280,7 @@ static void breakChain(cEmDoor* em, u32 no)
         yarare->flag &= ~1;
         wk->chain_hp[no] = 0;
         parts = wk->chain->getPartsPtr(2);
-        EstSet(NULL, 0xFFFFFFFF, &parts->world, &wk->chain->ang, 0xCF, 2, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &parts->world, &wk->chain->ang, 0xCF, 2, 0, 0, NULL, NULL);
         parts->sca.x = 0.0f;
         parts->sca.y = 0.0f;
         parts->sca.z = 0.0f;
@@ -1294,7 +1294,7 @@ static void breakChain(cEmDoor* em, u32 no)
         yarare->flag &= ~1;
         wk->chain_hp[no] = 0;
         parts = wk->chain->getPartsPtr(3);
-        EstSet(NULL, 0xFFFFFFFF, &parts->world, &wk->chain->ang, 0xCF, 3, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &parts->world, &wk->chain->ang, 0xCF, 3, 0, 0, NULL, NULL);
         parts->sca.x = 0.0f;
         parts->sca.y = 0.0f;
         parts->sca.z = 0.0f;
@@ -1338,7 +1338,7 @@ static void breakBoard(cEmDoor* em)
                         ang.y += PI;
                         ang.y = LIMIT_ANGLE(ang.y);
                     }
-                    EstSet(NULL, 0xFFFFFFFF, pos, &ang, wk->eff, 0, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, pos, &ang, wk->eff, 0, 0, 0, NULL, NULL);
                     SndCall(6, 0x3B, &em->pos, 0, 0, em);
                     u16* flg = GetEtcFlgPtr(wk->etc, pG->room_no);
                     if (flg) {
@@ -1393,9 +1393,9 @@ static void blowOff(cEmDoor* em, Vec* pos)
     }
     if (wk->eff != 0xFF) {
         if (ABSF(Muku(&em->pos, pos, em->ang.y, PI)) < PI / 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 5, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff, 5, 0, 0, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 4, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff, 4, 0, 0, em, NULL);
         }
     }
     SndCall(6, 0x37, &em->pos, 0, 0, em);
@@ -1687,10 +1687,10 @@ static void r1_down(cEmDoor* em)
         case 2:
         case 3:
             if (water) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 10, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff, 10, 0, 0, em, NULL);
                 SndCall(6, 3, &em->pos, 0, 0, em);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 7, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff, 7, 0, 0, em, NULL);
             }
             break;
         }
@@ -1761,17 +1761,17 @@ static void r1_down(cEmDoor* em)
         case 3:
             if (water) {
                 if (wk->dir) {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 12, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 12, 0, 0, em, NULL);
                     SndCall(6, 3, &em->pos, 0, 0, em);
                 } else {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 11, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 11, 0, 0, em, NULL);
                     SndCall(6, 3, &em->pos, 0, 0, em);
                 }
             } else {
                 if (wk->dir) {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 9, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 9, 0, 0, em, NULL);
                 } else {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 8, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff, 8, 0, 0, em, NULL);
                 }
             }
             break;
@@ -2842,12 +2842,12 @@ void cEmDoor::setShock(u32 kind, tagVec* from, u32 no_se)
     float ang = ABSF(Muku(&pos, from, p->base_ang, PI));
     if (ang < PI / 2) {
         if (p->lock) {
-            EstSet(p->lock, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, p->lock, NULL);
+            EstSet(p->lock, -1, NULL, NULL, 0xCD, 1, 0, 0, p->lock, NULL);
             p->lock_ang = -PI / 2;
         }
     } else {
         if (p->lock_back) {
-            EstSet(p->lock_back, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, p->lock_back, NULL);
+            EstSet(p->lock_back, -1, NULL, NULL, 0xCD, 1, 0, 0, p->lock_back, NULL);
             p->lock_back_ang = -PI / 2;
         }
     }
@@ -2856,13 +2856,13 @@ void cEmDoor::setShock(u32 kind, tagVec* from, u32 no_se)
             if (p->chain_hp[i] > 0) {
                 switch (i) {
                 case 0:
-                    EstSet(p->chain, 0xFFFFFFFF, NULL, NULL, 0xCF, 4, 0, 0, p->chain, NULL);
+                    EstSet(p->chain, -1, NULL, NULL, 0xCF, 4, 0, 0, p->chain, NULL);
                     break;
                 case 1:
-                    EstSet(p->chain, 0xFFFFFFFF, NULL, NULL, 0xCF, 5, 0, 0, p->chain, NULL);
+                    EstSet(p->chain, -1, NULL, NULL, 0xCF, 5, 0, 0, p->chain, NULL);
                     break;
                 case 2:
-                    EstSet(p->chain, 0xFFFFFFFF, NULL, NULL, 0xCF, 6, 0, 0, p->chain, NULL);
+                    EstSet(p->chain, -1, NULL, NULL, 0xCF, 6, 0, 0, p->chain, NULL);
                     break;
                 }
                 break;
@@ -2884,7 +2884,7 @@ void cEmDoor::setShock(u32 kind, tagVec* from, u32 no_se)
                     p->lock_hp--;
                 }
             }
-            EstSet(p->lock, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, p->lock, NULL);
+            EstSet(p->lock, -1, NULL, NULL, 0xCD, 1, 0, 0, p->lock, NULL);
             p->lock_ang = -PI / 2;
         }
     } else {
@@ -2895,7 +2895,7 @@ void cEmDoor::setShock(u32 kind, tagVec* from, u32 no_se)
                     p->lock_back_hp--;
                 }
             }
-            EstSet(p->lock_back, 0xFFFFFFFF, NULL, NULL, 0xCD, 1, 0, 0, p->lock_back, NULL);
+            EstSet(p->lock_back, -1, NULL, NULL, 0xCD, 1, 0, 0, p->lock_back, NULL);
             p->lock_back_ang = -PI / 2;
         }
     }
@@ -2962,7 +2962,7 @@ void cEmDoor::setBreak(tagVec* from)
         setOpen(from, 0, 0, 0);
         return;
     }
-    EstSet(this, 0xFFFFFFFF, NULL, NULL, p->eff, 6, 0, 0, this, NULL);
+    EstSet(this, -1, NULL, NULL, p->eff, 6, 0, 0, this, NULL);
     SndCall(6, 0x37, &pos, 0, 0, this);
     hp = 0;
     setRno(1, 4, 0, 0);

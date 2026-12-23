@@ -24,11 +24,11 @@
 #define LASER_MIN_LEN 500.0f
 
 /* The mark of the laser grows with its distance from the camera. */
-static f32 mark_len = 8000.0f;
-static f32 mark_max = 3.0f;
-static f32 mark_min = 0.8f;
+static float mark_len = 8000.0f;
+static float mark_max = 3.0f;
+static float mark_min = 0.8f;
 
-static f32 line_len = 8000.0f;
+static float line_len = 8000.0f;
 
 static void LaserMarkSet(tagVec* start, tagVec* pos);
 
@@ -207,7 +207,7 @@ void cObjWep::drawLaserSight(bool line, bool keep, bool thick)
     if (!keep) {
         u32 attr;
         int kind;
-        f32 len;
+        float len;
 
         hit = 0;
         partsWorldCalc();
@@ -219,7 +219,7 @@ void cObjWep::drawLaserSight(bool line, bool keep, bool thick)
         len = SquareDistance(&target, &start);
         switch (kind) {
         case 1: {
-            f32 dist = SquareDistance(&start, &target);
+            float dist = SquareDistance(&start, &target);
             AtEffInfo* info = EatMgr.getEffInfo((EAT_EFFECT_TYPE)EatGetEffectType(attr));
             if (info && (info->flag & 2) && dist < 20000.0f * 20000.0f) {
                 hit = 1;
@@ -242,7 +242,7 @@ void cObjWep::drawLaserSight(bool line, bool keep, bool thick)
         PSVECAdd(&start, &d, &start);
     }
     if (line) {
-        f32 width;
+        float width;
         if (pG->room_no == 0x22C || pG->room_no == 0x228 || thick == true) {
             width = 3.0f;
         } else {
@@ -265,10 +265,10 @@ static void LaserMarkSet(tagVec* start, tagVec* pos)
 
     if (EspEstSetSelect(0, 0x50, 0, &esp, 1) == 1) {
         Vec d;
-        PSVECSubtract(&pG->camera.pos, (Vec*)pos, &d);
-        f32 dist = PSVECMag(&d);
-        f32 scale;
-        f32 max;
+        PSVECSubtract(&pG->camera.pos, pos, &d);
+        float dist = PSVECMag(&d);
+        float scale;
+        float max;
         if (STA_CK(STATUS_FLAG_66) || pG->room_no == 0x22C || pG->room_no == 0x228) {
             scale = dist * (1.0f / 3000.0f) + 1.0f;
             max = 6.0f;
@@ -372,12 +372,12 @@ void cObjWep::getMarkerPos(tagVec& start, tagVec& target)
         }
         cParts* p = getPartsPtr(no);
         Vec v;
-        PSMTXMultVec(p->mat, &marker[pG->wep_no].pos, (Vec*)&start);
+        PSMTXMultVec(p->mat, &marker[pG->wep_no].pos, &start);
         v.x = pG->wep_no == WEP_KLAUSER_BOW ? 50000.0f : -50000.0f;
         v.y = 0.0f;
         v.z = 0.0f;
         PSMTXMultVecSR(p->mat, &v, &v);
-        PSVECAdd(&v, (Vec*)&start, (Vec*)&target);
+        PSVECAdd(&v, &start, &target);
     }
 }
 
@@ -437,14 +437,14 @@ static void DrawLine3d(const tagVec* a, const tagVec* b, Mtx mtx, u32 color, u32
     Vec end = *b;
     Vec d;
     PSVECSubtract((Vec*)b, (Vec*)a, &d);
-    f32 len = PSVECMag(&d);
+    float len = PSVECMag(&d);
     if (len > line_len) {
         VECNormalize(&d, &d);
         PSVECScale(&d, &d, line_len);
         PSVECAdd((Vec*)a, &d, &end);
         len = line_len;
     }
-    f32 rate = 1.0f - len / line_len;
+    float rate = 1.0f - len / line_len;
     GXBegin(0xB0, 0, 2);
     EmGXPosition3f32(a->x, a->y, a->z);
     EmGXColor4u8(red, green, blue, alpha);

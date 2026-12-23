@@ -314,7 +314,7 @@ int checkSubMissionTarget(u32 stage, u32 no)
 }
 
 static s16 dispTime = 0;
-static f32 dispHeight = 800.0f;
+static float dispHeight = 800.0f;
 
 /* Stage 1: the blue medallions */
 static void checkSubMission1()

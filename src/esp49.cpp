@@ -40,7 +40,7 @@ void cEsp49::move()
                     Vec est_ang, est_pos;
                     est_ang.x = est_ang.y = est_ang.z = 0.0f;
                     est_pos = pos;
-                    EstSet(NULL, 0xFFFFFFFF, &est_pos, &est_ang, wk->eff_no, wk->est_no, core.flag,
+                    EstSet(NULL, -1, &est_pos, &est_ang, wk->eff_no, wk->est_no, core.flag,
                            core.kind, core.owner, NULL);
                 }
                 PushEsp(this);

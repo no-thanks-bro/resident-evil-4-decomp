@@ -973,7 +973,7 @@ int cLight::calcPos(tagVec* src, tagVec* dst)
     case 4: {
         cParts* parts = getCoord();
         if (parts != NULL) {
-            PSMTXMultVec(parts->mat, (Vec*)src, (Vec*)dst);
+            PSMTXMultVec(parts->mat, src, dst);
         } else if (!(parent_kind == 1 && parent_id == 3)) {
             setTrans(0);
         }
@@ -987,7 +987,7 @@ int cLight::calcPos(tagVec* src, tagVec* dst)
             break;
         }
         if (em != NULL && em->isAlive() && no < em->parts_num) {
-            PSMTXMultVec(em->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
+            PSMTXMultVec(em->getPartsPtr(no)->mat, src, dst);
         }
         break;
     }
@@ -1017,7 +1017,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
             *(Vec*)dst = *(Vec*)src;
             return 0;
         }
-        PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
+        PSMTXMultVecSR(model->getPartsPtr(no)->mat, src, dst);
         break;
     }
     case 2: {
@@ -1025,7 +1025,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
         no = parent >> 16;
         model = SmdGetGroupObjPtr((u16)parent);
         if (model->isAlive() && no < model->parts_num) {
-            PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
+            PSMTXMultVecSR(model->getPartsPtr(no)->mat, src, dst);
             if (dst->x == 0.0f && dst->y == 0.0f && dst->z == 0.0f) {
                 dst->x = 0.001f;
             }
@@ -1040,7 +1040,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
             break;
         }
         if ((model->be_flag & BE_ALIVE) && no < model->parts_num) {
-            PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
+            PSMTXMultVecSR(model->getPartsPtr(no)->mat, src, dst);
         }
         break;
     }
@@ -1048,7 +1048,7 @@ int cLight::getNormal(tagVec* src, tagVec* dst)
         u32 parent = parent_no;
         no = parent >> 16;
         model = ObjMgr.at((u16)parent);
-        PSMTXMultVecSR(model->getPartsPtr(no)->mat, (Vec*)src, (Vec*)dst);
+        PSMTXMultVecSR(model->getPartsPtr(no)->mat, src, dst);
         break;
     }
     }
@@ -1093,7 +1093,7 @@ void cLight::setSpotTarget(tagVec& target)
 {
     Vec dir;
 
-    PSVECSubtract((Vec*)&target, &pos, &dir);
+    PSVECSubtract(&target, &pos, &dir);
     if (dir.x == 0.0f && dir.y == 0.0f && dir.z == 0.0f) {
         dir.x = dir.y = dir.z = 0.0f;
     } else {

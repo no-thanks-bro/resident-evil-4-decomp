@@ -411,7 +411,7 @@ static void bladeHit(R205_BLADE* blade)
             break;
         }
         if (time == 2) {
-            EstSet(pPL, 0xFFFFFFFF, &pPL->getPartsPtr(2)->world, NULL, 1, 0x10, 0, 0, pPL, NULL);
+            EstSet(pPL, -1, &pPL->getPartsPtr(2)->world, NULL, 1, 0x10, 0, 0, pPL, NULL);
         }
         time++;
         cam.target = parts->world;
@@ -421,7 +421,7 @@ static void bladeHit(R205_BLADE* blade)
     }
     RoomSeCall(1, &pPL->getPartsPtr(2)->world, 0, 0, NULL);
     pPL->cModel::motionSet(DataAdr(pG->room_data, 33), 3, 0, flag, 0);
-    EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 1, 0x11, 0, 0, pPL, NULL);
+    EstSet(pPL, -1, NULL, NULL, 1, 0x11, 0, 0, pPL, NULL);
     DiedemoExec(0x19, 0);
     CamCtrl.Disable();
     CamCtrl.camera = cam;
@@ -451,7 +451,7 @@ static void drainWater()
         EffectEfmDelete(0, 0xE, NULL);
         SetSstDispFlag(0xC, 0);
         SetSstDispFlag(0xD, 1);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 1, 3, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 4, 1, 3, NULL, NULL);
         SceSetEventCancel(true, (void*)drainWaterEnd, NULL, -1, true);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);

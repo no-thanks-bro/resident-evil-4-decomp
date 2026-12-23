@@ -337,7 +337,7 @@ static void r1_fall(cEmTree* em)
                     SndCall(wk->ground_se_bank, wk->ground_se_no, &em->pos, wk->ground_se_id, 0, em);
                 }
                 if (wk->ground_est_id != 0xFF && wk->ground_est_no != 0xFF) {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, em, NULL);
                     em->be_flag &= ~BE_TRANS;
                     em->r_no[0] = 1;
                     em->r_no[1] = 2;

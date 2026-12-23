@@ -147,7 +147,7 @@ static void playerLand()
     pPL->setNoSuspend(1);
     pPL->setPos(773.0f, 4010.0f, 939.0f);
     pPL->setAng(0.0f, 1.59f, 0.0f);
-    EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 1, 4, 1, 0, NULL, NULL);
+    EstSet(pPL, -1, NULL, NULL, 1, 4, 1, 0, NULL, NULL);
     MotionSetCore(pPL, &pPL->motion, (void*)DataAdr(pG->room_data, 33), NULL, 0xF, 0x201, 0);
     u32 time = (u32)MotionGetMaxFrame(&pPL->motion);
     SceSleep(30);

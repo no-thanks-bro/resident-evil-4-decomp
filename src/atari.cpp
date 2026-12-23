@@ -192,8 +192,8 @@ static int rectLineCk(tagVec* a, tagVec* b, const tagVec* ofs, cModel* model, u3
     Vec normal;
     Vec old;
 
-    PSVECAdd((Vec*)a, (Vec*)ofs, &from);
-    PSVECAdd((Vec*)b, (Vec*)ofs, &to);
+    PSVECAdd(a, (Vec*)ofs, &from);
+    PSVECAdd(b, (Vec*)ofs, &to);
     RotVector(&from, &model->ang, &from);
     RotVector(&to, &model->ang, &to);
     PSVECAdd(&from, &model->pos, &from);
@@ -285,19 +285,19 @@ void cSatMgr::wallAdjust(tagVec* normal, tagVec* from, tagVec* to, float r, u32 
 
     if (attr & 1 && hitCheck(*from, *to, &hit, &n, attr, flag)) {
         PSVECScale(&n, &v, r);
-        PSVECAdd(&hit, &v, (Vec*)to);
+        PSVECAdd(&hit, &v, to);
         if (normal) {
             *normal = n;
         }
     }
-    PSVECSubtract((Vec*)to, (Vec*)from, &move);
+    PSVECSubtract(to, from, &move);
     old = *from;
-    PSVECAdd((Vec*)from, &move, (Vec*)to);
+    PSVECAdd(from, &move, to);
     polySphereCk(&old, to, r, attr | 0xA0, normal, flag);
     polySphereCk(&old, to, r, attr | 0x80, normal, flag);
     if (attr & 1 && hitCheck(*from, *to, &hit, &n, attr, flag)) {
         PSVECScale(&n, &v, r);
-        PSVECAdd(&hit, &v, (Vec*)to);
+        PSVECAdd(&hit, &v, to);
         if (normal) {
             *normal = n;
         }
@@ -314,18 +314,18 @@ void cSatMgr::adjust(tagVec* normal, tagVec* from, tagVec* to, float r, u32 attr
 
     if (attr & 1 && hitCheck(*from, *to, &hit, &n, attr, flag)) {
         PSVECScale(&n, &v, r);
-        PSVECAdd(&hit, &v, (Vec*)to);
+        PSVECAdd(&hit, &v, to);
         if (normal) {
             *normal = n;
         }
     }
-    PSVECSubtract((Vec*)to, (Vec*)from, &move);
+    PSVECSubtract(to, from, &move);
     old = *from;
-    PSVECAdd((Vec*)from, &move, (Vec*)to);
+    PSVECAdd(from, &move, to);
     polySphereCk(&old, to, r, attr, normal, flag);
     if (attr & 1 && hitCheck(*from, *to, &hit, &n, attr, flag)) {
         PSVECScale(&n, &v, r);
-        PSVECAdd(&hit, &v, (Vec*)to);
+        PSVECAdd(&hit, &v, to);
         if (normal) {
             *normal = n;
         }
@@ -390,11 +390,11 @@ int cSatBlock::lineOverlap(const tagVec& mid, const tagVec& half, const tagVec& 
 /* Whether two lines cross, seen from above */
 static inline int lineCrossCk(const tagVec& from, const tagVec& to, const tagVec& p0, const tagVec& p1)
 {
-    f32 div = (to.x - from.x) * (p1.z - p0.z) - (to.z - from.z) * (p1.x - p0.x);
-    f32 z;
-    f32 x;
-    f32 s;
-    f32 t;
+    float div = (to.x - from.x) * (p1.z - p0.z) - (to.z - from.z) * (p1.x - p0.x);
+    float z;
+    float x;
+    float s;
+    float t;
 
     if (div == 0.0f) {
         return 0;
@@ -439,12 +439,12 @@ static inline int lineCrossCk(const tagVec& from, const tagVec& to, const tagVec
 /* Whether a moving ball touches the block, seen from above */
 int cSatBlock::hitCheckSphere(tagVec& from, tagVec& to, float r)
 {
-    f32 x0 = pos.x;
-    f32 z0 = pos.z;
-    f32 mid_x = (from.x + to.x) * 0.5f;
-    f32 mid_z = (from.z + to.z) * 0.5f;
-    f32 half_x = ABSF(from.x - to.x) * 0.5f + r;
-    f32 half_z = ABSF(from.z - to.z) * 0.5f + r;
+    float x0 = pos.x;
+    float z0 = pos.z;
+    float mid_x = (from.x + to.x) * 0.5f;
+    float mid_z = (from.z + to.z) * 0.5f;
+    float half_x = ABSF(from.x - to.x) * 0.5f + r;
+    float half_z = ABSF(from.z - to.z) * 0.5f + r;
     Vec p0;
     Vec p1;
 
@@ -466,8 +466,8 @@ int cSatBlock::hitCheckSphere(tagVec& from, tagVec& to, float r)
     if (!(to.x < x0 - r || x0 + size.x + r < to.x || to.z < z0 - r || z0 + size.z + r < to.z)) {
         return 1;
     }
-    f32 x1 = x0 + size.x + r;
-    f32 z1 = z0 + size.z + r;
+    float x1 = x0 + size.x + r;
+    float z1 = z0 + size.z + r;
     p0.x = x0;
     p0.y = 0.0f;
     p0.z = z0;
@@ -617,12 +617,12 @@ int cSatMgr::polySphereCk(tagVec* from, tagVec* to, float r, u32 attr, tagVec* n
         if (sat->isAlive()) {
             cSatBlock* block = sat->block;
             memset(ck_flag, 0, (sat->poly_num + 7) / 8);
-            PSMTXMultVec(sat->inv_mat, (Vec*)from, &a);
-            PSMTXMultVec(sat->inv_mat, (Vec*)to, &b);
+            PSMTXMultVec(sat->inv_mat, from, &a);
+            PSMTXMultVec(sat->inv_mat, to, &b);
             if (satSphereCk(sat, block, &a, &b, r, attr, normal, flag)) {
-                PSMTXMultVec(sat->mat, &b, (Vec*)to);
+                PSMTXMultVec(sat->mat, &b, to);
                 if (normal) {
-                    PSMTXMultVecSR(sat->mat, (Vec*)normal, (Vec*)normal);
+                    PSMTXMultVecSR(sat->mat, normal, normal);
                 }
                 hit = 1;
             }
@@ -697,7 +697,7 @@ int cSatMgr::hitCheck(const tagVec& from, tagVec& to, tagVec* pos, tagVec* norma
     tagVec* n;
     int hit = hitCheck2(from, to, pos, &n, attr, flag);
     if (normal && hit) {
-        rotNormal(ck_sat->mat, (Vec){ n->x, n->y, n->z, 1.0f }, (Vec*)normal);
+        rotNormal(ck_sat->mat, (Vec){ n->x, n->y, n->z, 1.0f }, normal);
     }
     return hit;
 }
@@ -720,13 +720,13 @@ int cSatMgr::hitCheck2(const tagVec& from, tagVec& to, tagVec* pos, tagVec** nor
             cSatBlock* block = sat->block;
             memset(ck_flag, 0, (sat->poly_num >> 3) + 1);
             PSMTXMultVec(sat->inv_mat, (Vec*)&from, &a);
-            PSMTXMultVec(sat->inv_mat, (Vec*)&to, &b);
+            PSMTXMultVec(sat->inv_mat, &to, &b);
             PSMTXMultVec(sat->inv_mat, &hit, &c);
             int attr2 = satLineCk(sat, block, &a, &b, attr, flag, &c, &n);
             if (attr2) {
                 PSMTXMultVec(sat->inv_mat, &hit, &d);
                 if (GetDistance(&a, &c) < GetDistance(&a, &d)) {
-                    PSMTXMultVec(sat->mat, &b, (Vec*)&to);
+                    PSMTXMultVec(sat->mat, &b, &to);
                     ret = attr2;
                     PSMTXMultVec(sat->mat, &c, &hit);
                     ck_sat = sat;
@@ -759,7 +759,7 @@ int cSatMgr::hitCheck3(const tagVec& from, tagVec& to, u32 attr, u32 flag)
             cSatBlock* block = sat->block;
             memset(ck_flag, 0, (sat->poly_num >> 3) + 1);
             PSMTXMultVec(sat->inv_mat, (Vec*)&from, &a);
-            PSMTXMultVec(sat->inv_mat, (Vec*)&to, &b);
+            PSMTXMultVec(sat->inv_mat, &to, &b);
             satLineCk2(sat, block, &a, &b, attr, flag, &ret);
             if (ret) {
                 break;
@@ -820,7 +820,7 @@ static int blockLineCk(cSat* sat, cSatBlock* block, const tagVec* from, const ta
         start = 0;
         end = block->floor_num + block->slope_num + block->wall_num;
     }
-    float dist = GetDistance((Vec*)from, (Vec*)hit);
+    float dist = GetDistance((Vec*)from, hit);
     int num = end - start;
     u16* no = &block->poly[start];
     no--;
@@ -835,7 +835,7 @@ static int blockLineCk(cSat* sat, cSatBlock* block, const tagVec* from, const ta
             if (r && GetDistance((Vec*)from, &pos) < dist) {
                 *hit = pos;
                 ret = r;
-                dist = GetDistance((Vec*)from, (Vec*)hit);
+                dist = GetDistance((Vec*)from, hit);
                 if (normal) {
                     *normal = (tagVec*)&sat->normal[sat->poly[*no].normal];
                 }
@@ -1413,10 +1413,10 @@ void at_pos_calc(cModel* model, tagVec& move)
 {
     cParts* p = model->parts;
 
-    if (PSVECMag((Vec*)&move) != 0.0f) {
-        PSVECAdd(&model->pos, (Vec*)&move, &model->pos);
+    if (PSVECMag(&move) != 0.0f) {
+        PSVECAdd(&model->pos, &move, &model->pos);
         for (; p; p = p->next_parts) {
-            PSVECAdd(&p->world, (Vec*)&move, &p->world);
+            PSVECAdd(&p->world, &move, &p->world);
             p->mat[3][0] += move.x;
             p->mat[3][1] += move.y;
             p->mat[3][2] += move.z;

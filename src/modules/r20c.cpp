@@ -276,7 +276,7 @@ static void ambush()
     SceEventStart(false);
     SceSetEventCancel(true, (void*)ambushEnd, NULL, -1, true);
     CamCtrl.CutCall(6);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 0, NULL, NULL);
     pPL->beginEvent(0);
     pPL->setNoSuspend(1);
     pPL->setPos(pos_plst);
@@ -528,7 +528,7 @@ static void targetInit()
         barredOpened(false);
         targetSet(true);
         SmdSetTrans(9, 0);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 2, 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 0, NULL, NULL);
         return;
     }
 
@@ -593,7 +593,7 @@ static void targetHit()
     SceSetEventCancel(true, (void*)barredOpened, (void*)true, -1, true);
     CamCtrl.CutCall(14);
     SmdSetTrans(9, 0);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
     cObj* post = SmdGetObjPtr(9);
     if (post) {
         SndCall(6, 5, &post->pos, 0, 0, NULL);

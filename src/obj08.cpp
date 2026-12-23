@@ -347,7 +347,7 @@ static void Obj08_HitEst(cObj08* obj, cEm* em, tagVec* from, YARARE_INFO* yarare
         height = -(yarare->h * 0.7f);
     }
     ang.x = 0.0f;
-    ang.y = GetXZAngle(&center, (Vec*)from);
+    ang.y = GetXZAngle(&center, from);
     ang.z = 0.0f;
     RotMatrix(mat, ang);
     TransMatrix(mat, center);

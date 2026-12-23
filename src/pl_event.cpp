@@ -400,7 +400,7 @@ static void Knife_fire00(cPlayer* pl)
     mot3.move(m3r.move());
     MotionMove(pl, NULL);
     pl->waist->set(pl->work_f, 0.4f);
-    EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0, 0x2B, 0, 10, NULL, NULL);
+    EstSet(pl, -1, NULL, NULL, 0, 0x2B, 0, 10, NULL, NULL);
     pl->body->waistMove();
     pl->partsWorldCalc();
     pl->r_no[3] = 1;
@@ -442,9 +442,9 @@ static void Knife_fire01(cPlayer* pl)
 
         if (GetWaterHeight(*pos, &water) && pos->y < water + 100.0f) {
             if (pG->room_no == 0x10A || pG->room_no == 0x11A) {
-                EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x25, 0, 0, pl, NULL);
+                EstSet(pl, -1, NULL, NULL, 1, 0x25, 0, 0, pl, NULL);
             } else {
-                EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0, 0, 0, pl, NULL);
+                EstSet(pl, -1, NULL, NULL, 3, 0, 0, 0, pl, NULL);
             }
             SndCall(1, 0x51, &pl->getPartsPtr(10)->world, 0, 0, NULL);
         }

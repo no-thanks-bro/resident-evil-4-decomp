@@ -136,7 +136,7 @@ void cObjSniper::moveReload()
         step = 1;
     }
     if (MotionCheckCrossFrame(&motion, 10.0f)) {
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x40, 0, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x40, 0, 0, 10, NULL, NULL);
         ItemMgr.reload();
     }
 }

@@ -184,7 +184,7 @@ void SstSet(u32 file, u16 area, ESP_CORE_KIND kind, u8 from, u8 to, int loop)
         }
         if (GetSstDispFlag(sst->line[i].no)) {
             EST_TABLE* table = (EST_TABLE*)est->adr;
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, (cEspSeqHead*)((u32)table + table->ofs[i]), 0x4001, kind, NULL, EST_SST, NULL);
+            EstSet(NULL, -1, NULL, NULL, (cEspSeqHead*)((u32)table + table->ofs[i]), 0x4001, kind, NULL, EST_SST, NULL);
         }
     }
     if (loop) {
@@ -267,9 +267,9 @@ static void EspDeleteEvent()
 void EspSetWaterBomb(tagVec& pos)
 {
     if (IS_LAKE_ROOM(pG->room_no)) {
-        EstSet(NULL, 0xFFFFFFFF, &pos, NULL, EST_ROOM, 0x2F, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, NULL, EST_ROOM, 0x2F, 0, 0, NULL, NULL);
     } else {
-        EstSet(NULL, 0xFFFFFFFF, &pos, NULL, EST_COMMON, 0x15, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x15, 0, 0, NULL, NULL);
     }
 }
 
@@ -279,9 +279,9 @@ void EspSetWaterHitmark(tagVec& pos)
         return;
     }
     if (IS_LAKE_ROOM(pG->room_no)) {
-        EstSet(NULL, 0xFFFFFFFF, &pos, NULL, EST_ROOM, 0x20, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, NULL, EST_ROOM, 0x20, 0, 0, NULL, NULL);
     } else {
-        EstSet(NULL, 0xFFFFFFFF, &pos, NULL, EST_COMMON, 0x14, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x14, 0, 0, NULL, NULL);
     }
 }
 
@@ -318,21 +318,21 @@ void EspSetEatEffect(tagVec& pos, tagVec& normal, EAT_EFFECT_TYPE type, u8 wep)
     switch (type) {
     case 0:
         if (EspChkInPuddle(pos, normal) == 1) {
-            EstSet(NULL, 0xFFFFFFFF, &pos, NULL, EST_COMMON, 0x11, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x11, 0, 0, NULL, NULL);
             SndCall(2, 12, &pos, 0, 0, NULL);
         } else {
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, EST_COMMON, 0x1F, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, EST_COMMON, 0x1F, 0, 0, NULL, NULL);
         }
         break;
     case 1:
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, EST_COMMON, 0x1F, 0, 0, NULL, NULL);
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, EST_COMMON, 0x20, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, EST_COMMON, 0x1F, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, EST_COMMON, 0x20, 0, 0, NULL, NULL);
         break;
     case 2:
         if (info) {
             info->getWepEff(wep, file, no);
             if (file != EST_NONE && no != 1) {
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, file, no, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, file, no, 0, 0, NULL, NULL);
             }
             SndCall(2, 11, &pos, 0, 0, NULL);
         }
@@ -346,7 +346,7 @@ void EspSetEatEffect(tagVec& pos, tagVec& normal, EAT_EFFECT_TYPE type, u8 wep)
         if (info) {
             info->getWepEff(wep, file, no);
             if (file != EST_NONE && no != 1) {
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, file, no, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, file, no, 0, 0, NULL, NULL);
             }
         }
         if (info && info->flag & 1) {
@@ -362,7 +362,7 @@ void EventCutEstSet(u32 file, u32 cut)
     u8 no = (cut / 10 << 4) + cut % 10;
 
     if (EspGetEstAddr(file, no, 1)) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, file, no, 0x1001, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, file, no, 0x1001, 0, NULL, NULL);
     }
 }
 
@@ -394,8 +394,8 @@ int ChkWaterEffectEnable(const tagVec& pos)
 void EstSetEm10WaterFall(cModel* model)
 {
     if (EspGetEstAddr(EST_ROOM, 0x32, 1)) {
-        EstSet(model, 0xFFFFFFFF, NULL, NULL, EST_ROOM, 0x32, 0, 0, model, NULL);
+        EstSet(model, -1, NULL, NULL, EST_ROOM, 0x32, 0, 0, model, NULL);
     } else {
-        EstSet(model, 0xFFFFFFFF, NULL, NULL, 0x10, 0x8D, 0, 0, model, NULL);
+        EstSet(model, -1, NULL, NULL, 0x10, 0x8D, 0, 0, model, NULL);
     }
 }

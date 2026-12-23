@@ -49,7 +49,7 @@ static void hit_floor(cEsp* esp, float floor)
             }
             pos = esp->pos;
             pos.y = floor + 65.0f;
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, wk->eff_no, wk->est_no, esp->core.flag, esp->core.kind,
+            EstSet(NULL, -1, &pos, &ang, wk->eff_no, wk->est_no, esp->core.flag, esp->core.kind,
                    esp->core.owner, NULL);
             if (wk->end != 2) {
                 PushEsp(esp);
@@ -112,10 +112,10 @@ static void move_wall(cEsp* esp)
                 ang.y = Vu0Atan2f(esp->speed.x, esp->speed.z);
             }
             if (normal.y > 0.98f) {
-                EstSet(NULL, 0xFFFFFFFF, &esp->pos, &ang, wk->eff_no, wk->est_no, esp->core.flag,
+                EstSet(NULL, -1, &esp->pos, &ang, wk->eff_no, wk->est_no, esp->core.flag,
                        esp->core.kind, esp->core.owner, NULL);
             } else {
-                EstSet(NULL, 0xFFFFFFFF, &esp->pos, &ang, wk->wall_eff_no, wk->wall_est_no, esp->core.flag,
+                EstSet(NULL, -1, &esp->pos, &ang, wk->wall_eff_no, wk->wall_est_no, esp->core.flag,
                        esp->core.kind, esp->core.owner, NULL);
             }
             if (wk->end != 2) {

@@ -214,11 +214,11 @@ int cLightInfo::getPos(cModel* model, tagVec& pos)
             p = model;
         }
         model = p;
-        PSMTXMultVecSR(model->mat, &ofs, (Vec*)&pos);
-        PSVECAdd((Vec*)&pos, &model->world, (Vec*)&pos);
+        PSMTXMultVecSR(model->mat, &ofs, &pos);
+        PSVECAdd(&pos, &model->world, &pos);
     } else {
-        PSMTXMultVecSR(model->mat, &ofs, (Vec*)&pos);
-        PSVECAdd((Vec*)&pos, &model->pos, (Vec*)&pos);
+        PSMTXMultVecSR(model->mat, &ofs, &pos);
+        PSVECAdd(&pos, &model->pos, &pos);
     }
     return (int)model;
 }

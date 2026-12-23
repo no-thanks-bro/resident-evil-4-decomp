@@ -758,17 +758,17 @@ int Event::ExePacket_Esp(Event* event)
         ang.z += event->oya->ang.z;
     }
     if (p->esp.kind == 0) {
-        EstSet(model, 0xFFFFFFFF, &pos, &ang, 1, p->esp.no, 1, 0, NULL, NULL);
+        EstSet(model, -1, &pos, &ang, 1, p->esp.no, 1, 0, NULL, NULL);
     }
     if (p->esp.kind == 5) {
         if (event->no == -1 || event->no >= 2) {
             return 1;
         }
         int owner = event->no + 0x37;
-        EstSet(model, 0xFFFFFFFF, &pos, &ang, event->no + 0xC8, p->esp.no, 1, owner, NULL, NULL);
+        EstSet(model, -1, &pos, &ang, event->no + 0xC8, p->esp.no, 1, owner, NULL, NULL);
     }
     if (p->esp.kind == 6) {
-        EstSet(model, 0xFFFFFFFF, &pos, &ang, 0x58, p->esp.no, 1, 0, NULL, NULL);
+        EstSet(model, -1, &pos, &ang, 0x58, p->esp.no, 1, 0, NULL, NULL);
     }
     return 1;
 }

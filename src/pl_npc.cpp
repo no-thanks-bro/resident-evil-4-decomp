@@ -1942,16 +1942,16 @@ void cSubChar::moveDamage()
             break;
         case 7:
             mot = NpcData(53);
-            EstSet(self, 0xFFFFFFFF, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 6 : 5, 0, 0, self, NULL);
+            EstSet(self, -1, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 6 : 5, 0, 0, self, NULL);
             break;
         case 8:
             mot = NpcData(53);
-            EstSet(self, 0xFFFFFFFF, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 6 : 5, 0, 0, self, NULL);
+            EstSet(self, -1, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 6 : 5, 0, 0, self, NULL);
             break;
         case 9:
         case 10:
             mot = NpcData(52);
-            EstSet(self, 0xFFFFFFFF, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 8 : 7, 0, 0, self, NULL);
+            EstSet(self, -1, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 8 : 7, 0, 0, self, NULL);
             break;
         case 11:
             mot = NpcData(109);
@@ -1973,7 +1973,7 @@ void cSubChar::moveDamage()
         if (self->motion.seq_frame >= 10.0f && work0 == 11 && landCheck()) {
             atari_info.on();
             MotionSetCore(self, &self->motion, (void*)NpcData(110), NULL, 3, 1, 0);
-            EstSet(self, 0xFFFFFFFF, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 10 : 9, 0, 0, self, NULL);
+            EstSet(self, -1, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 10 : 9, 0, 0, self, NULL);
             r_no[1] = 10;
             if (pG->sub_costume == 2) {
                 work0 = 8;
@@ -2044,7 +2044,7 @@ void cSubChar::moveDie()
             MotionSetCore(self, &self->motion, (void*)NpcData(51), (void*)NpcData(128), 3, 0x81, 50);
         } else {
             MotionSetCore(self, &self->motion, (void*)NpcData(51), (void*)NpcData(128), 3, 0x81, 0);
-            EstSet(this, 0xFFFFFFFF, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 4 : 3, 0, 0, this, NULL);
+            EstSet(this, -1, NULL, NULL, 4, ChkWaterEffectEnable(pos) ? 4 : 3, 0, 0, this, NULL);
         }
         voiceSet(8, 13);
         atari_info.parts_no = 4;
@@ -3583,16 +3583,16 @@ static void moveWater(cSubChar* sub)
 
     if (pG->room_no == 0x10A || pG->room_no == 0x11A) {
         if (++count % 13 == 0) {
-            EstSet(sub, 0xFFFFFFFF, NULL, NULL, 1, 0x21, 0, 0, sub, NULL);
+            EstSet(sub, -1, NULL, NULL, 1, 0x21, 0, 0, sub, NULL);
         }
         float dist = GetDistance(&old_pos, &sub->pos);
         if (wait) {
             wait--;
         } else if (dist > far) {
-            EstSet(sub, 0xFFFFFFFF, NULL, NULL, 1, 0x23, 0, 0, sub, NULL);
+            EstSet(sub, -1, NULL, NULL, 1, 0x23, 0, 0, sub, NULL);
             wait = 10;
         } else if (dist > near) {
-            EstSet(sub, 0xFFFFFFFF, NULL, NULL, 1, 0x22, 0, 0, sub, NULL);
+            EstSet(sub, -1, NULL, NULL, 1, 0x22, 0, 0, sub, NULL);
             wait = 16;
         }
         old_pos = sub->pos;

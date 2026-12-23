@@ -10,7 +10,7 @@
 #include "ps2mtx.h"
 #include "vu0math.h"
 
-static f32 sand_height;
+static float sand_height;
 static Vec sand_pos;
 static int sand_found;
 

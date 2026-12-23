@@ -1168,7 +1168,7 @@ static void Em39_R1_02(cEm39* em)
         em->ang.y = -0.9032079f;
         MotionSetCore(em, &em->motion, EmMotion(em, 242), EmMotion(em, 243), 0, 1, 0);
         SetPlDamage(em, Em39PlAct_00);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x43, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x43, 0, wk->eff_kind, em, NULL);
         wk->arm_step = 6;
         em->r_no[2]++;
     case 1:
@@ -1232,7 +1232,7 @@ static void Em39_R1_03(cEm39* em)
         PlSetFace(1);
         LifeDownSet2(pPL, 1000, 0, 1);
         SetPlDamage(em, Em39PlAct_01);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x44, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x44, 0, wk->eff_kind, em, NULL);
         wk->arm_step = 6;
         em->r_no[2]++;
     case 1:
@@ -1265,7 +1265,7 @@ static void Em39PlAct_01(cPlayer* pl)
         pl->pos.z = -7639.26f;
         pl->ang.y = 2.8536134f;
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 294), NULL, 0, 1, 0);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x45, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 0x2F, 0x45, 0, 0, pl, NULL);
         pl->wep->setTrans(0, 0);
         pl->r_no[2]++;
     case 1:
@@ -2157,19 +2157,19 @@ static void Em39_R1_0D(cEm39* em)
         case 0:
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 68), EmMotion(em, 69), 3, 1, 5);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xD, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xD, 0, 0, em, NULL);
             break;
         case 1:
             MotionSetCore(em, &em->motion, EmMotion(em, 70), EmMotion(em, 71), 3, 1, 5);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xE, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xE, 0, 0, em, NULL);
             break;
         case 2:
             MotionSetCore(em, &em->motion, EmMotion(em, 66), EmMotion(em, 67), 3, 1, 3);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x14, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x14, 0, 0, em, NULL);
             break;
         case 3:
             MotionSetCore(em, &em->motion, EmMotion(em, 76), EmMotion(em, 77), 3, 1, 8);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xF, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xF, 0, 0, em, NULL);
             break;
         }
         em->dmg_info.time = 30;
@@ -2255,10 +2255,10 @@ static void Em39_R1_0E(cEm39* em)
     case 0:
         if (em->r_no[3] == 3 || em->r_no[3] == 4) {
             MotionSetCore(em, &em->motion, EmMotion(em, 117), EmMotion(em, 118), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x29, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x29, 0, 0, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 66), EmMotion(em, 67), 3, 1, 3);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x14, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x14, 0, 0, em, NULL);
         }
         wk->arm_step = 0;
         em->dmg_info.time = 30;
@@ -2451,15 +2451,15 @@ static void Em39_R1_0F(cEm39* em)
         case 0:
         default:
             MotionSetCore(em, &em->motion, EmMotion(em, 111), EmMotion(em, 112), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xB, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xB, 0, 0, em, NULL);
             break;
         case 1:
             MotionSetCore(em, &em->motion, EmMotion(em, 109), EmMotion(em, 110), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xA, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xA, 0, 0, em, NULL);
             break;
         case 2:
             MotionSetCore(em, &em->motion, EmMotion(em, 113), EmMotion(em, 114), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xC, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xC, 0, 0, em, NULL);
             break;
         }
         em->dmg_info.time = 20;
@@ -2547,10 +2547,10 @@ static void Em39_R1_10(cEm39* em)
     case 0:
         if (em->r_no[3]) {
             MotionSetCore(em, &em->motion, EmMotion(em, 100), EmMotion(em, 101), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xB, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xB, 0, 0, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 102), EmMotion(em, 103), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xA, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0xA, 0, 0, em, NULL);
         }
         em->dmg_info.time = 5;
         wk->timer = 10;
@@ -2637,16 +2637,16 @@ static void Em39_R1_11(cEm39* em)
         if (Rnd() % 10 >= 5) {
             MotionSetCore(em, &em->motion, EmMotion(em, 252), EmMotion(em, 253), 3, 1, 0);
             if (pG->pl_type == 2) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x49, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2F, 0x49, 0, 0, em, NULL);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x40, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2F, 0x40, 0, 0, em, NULL);
             }
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 254), EmMotion(em, 255), 3, 1, 0);
             if (pG->pl_type == 2) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x4A, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2F, 0x4A, 0, 0, em, NULL);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x41, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2F, 0x41, 0, 0, em, NULL);
             }
         }
         em->dmg_info.time = 5;
@@ -2714,7 +2714,7 @@ static void Em39_R1_12(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 217), EmMotion(em, 218), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0xC, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0xC, 0, 0, em, NULL);
         wk->work2 = 0;
         wk->work_f0 = (GetDistance3(&em->pos, &pPL->pos) - 6000.0f) * 0.25f;
         wk->dash_wait = 600;
@@ -2775,10 +2775,10 @@ static void Em39_R1_13(cEm39* em)
     case 0:
         if (em->r_no[3] == 0) {
             MotionSetCore(em, &em->motion, EmMotion(em, 80), EmMotion(em, 81), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x11, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x11, 0, 0, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 82), EmMotion(em, 83), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x12, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x12, 0, 0, em, NULL);
         }
         em->be_flag |= BE_TRANS;
         em->atari_info.off();
@@ -2806,7 +2806,7 @@ static void Em39_R1_13(cEm39* em)
                 }
                 SndCall(8, 0xE, &em->pos, em->id, 0, em);
                 MotionSetCore(em, &em->motion, EmMotion(em, 84), EmMotion(em, 85), 3, 1, 0);
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x13, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, 0x2F, 0x13, 0, 0, em, NULL);
                 MotionMove(em, NULL);
                 em->r_no[2] = 2;
                 break;
@@ -2872,7 +2872,7 @@ static void Em39_R1_14(cEm39* em)
         PSMTXMultVec(mtx, &ofs, &ofs);
         PSVECSubtract(&wk->goto_pos, &ofs, &wk->rest_way);
         MotionSetCore(em, &em->motion, EmMotion(em, 78), EmMotion(em, 79), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x10, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x10, 0, 0, em, NULL);
         em->atari_info.off();
         em->r_no[2]++;
     case 1:
@@ -3091,7 +3091,7 @@ static void Em39_R1_18(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 161), EmMotion(em, 162), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x17, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x17, 0, wk->eff_kind, em, NULL);
         if (wk->wep) {
             MotionSetCore(wk->wep, &wk->wep->motion, EmMotion(em, 39), NULL, 0, 5, 0);
         }
@@ -3146,7 +3146,7 @@ static void Em39_R1_18(cEm39* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 163), EmMotion(em, 164), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x18, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x18, 0, wk->eff_kind, em, NULL);
         if (wk->wep) {
             MotionSetCore(wk->wep, &wk->wep->motion, EmMotion(em, 39), NULL, 0, 5, 0);
         }
@@ -3213,7 +3213,7 @@ static void Em39_R1_19(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 161), EmMotion(em, 162), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x17, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x17, 0, wk->eff_kind, em, NULL);
         if (wk->wep) {
             MotionSetCore(wk->wep, &wk->wep->motion, EmMotion(em, 39), NULL, 0, 5, 0);
         }
@@ -3254,7 +3254,7 @@ static void Em39_R1_19(cEm39* em)
         break;
     case 2:
         MotionSetCore(em, &em->motion, EmMotion(em, 163), EmMotion(em, 164), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x18, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x18, 0, wk->eff_kind, em, NULL);
         if (wk->wep) {
             MotionSetCore(wk->wep, &wk->wep->motion, EmMotion(em, 39), NULL, 0, 5, 0);
         }
@@ -3395,7 +3395,7 @@ static void Em39_R1_1B(cEm39* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 172), EmMotion(em, 173), 3, 1, 0);
         if (wk->wep) {
-            EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x19, 0, 0, wk->wep, NULL);
+            EstSet(wk->wep, -1, NULL, NULL, 0x2F, 0x19, 0, 0, wk->wep, NULL);
         }
         PlSetFace(1);
         EmCatchPLSet(em, PI, 2, -25.34f, 0.0f, -239.75f, Em39PlCatch_00);
@@ -3444,7 +3444,7 @@ static void Em39_R1_1B(cEm39* em)
             pG->pl_life = 0;
             MotionSetCore(em, &em->motion, EmMotion(em, 174), EmMotion(em, 175), 3, 1, 0);
             if (wk->wep) {
-                EstSet(wk->wep, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x1A, 0, 0, wk->wep, NULL);
+                EstSet(wk->wep, -1, NULL, NULL, 0x2F, 0x1A, 0, 0, wk->wep, NULL);
             }
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 194), EmMotion(em, 195), 3, 1, 0);
@@ -3483,7 +3483,7 @@ static void Em39_R1_1B(cEm39* em)
         break;
     case 4:
         MotionSetCore(em, &em->motion, EmMotion(em, 176), EmMotion(em, 177), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x1C, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x1C, 0, 0, em, NULL);
         PlSetFace(1);
         EmCatchPLSet(em, PI, 2, -82.6f, 0.0f, -230.94f, Em39PlCatch_00);
         pPL->r_no[2] = 4;
@@ -3539,10 +3539,10 @@ static void Em39PlCatch_00(cPlayer* pl)
     case 2:
         if (pG->pl_life <= 0) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 277), NULL, 5, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x1B, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 0x2F, 0x1B, 0, 0, pl, NULL);
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 283), NULL, 5, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x2A, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 0x2F, 0x2A, 0, 0, pl, NULL);
         }
         VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         pl->r_no[2]++;
@@ -3605,7 +3605,7 @@ static void Em39_R1_1C(cEm39* em)
         if (pG->rank > 9) {
             wk->timer = 15;
         }
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x1D, 0, wk->eff_kind, em, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0x2F, 0x1D, 0, wk->eff_kind, em, NULL);
         em->r_no[2]++;
     case 1:
         if (EmCatchMotionMove(em, 0.3f, 0.2f)) {
@@ -3657,8 +3657,8 @@ static void Em39_R1_1C(cEm39* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x1E, 0, wk->eff_kind, em, NULL);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x1F, 0, 0, em, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0x2F, 0x1E, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x1F, 0, 0, em, NULL);
         Em39SetVoice(em, 0x19);
         em->r_no[2]++;
     case 3:
@@ -3715,8 +3715,8 @@ static void Em39_R1_1C(cEm39* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x20, 0, wk->eff_kind, em, NULL);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x21, 0, 0, em, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0x2F, 0x20, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x21, 0, 0, em, NULL);
         Em39SetVoice(em, 0x19);
         em->r_no[2]++;
     case 5:
@@ -3773,8 +3773,8 @@ static void Em39_R1_1C(cEm39* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x22, 0, wk->eff_kind, em, NULL);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x23, 0, 0, em, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0x2F, 0x22, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x23, 0, 0, em, NULL);
         Em39SetVoice(em, 0x19);
         em->r_no[2]++;
     case 7:
@@ -3811,7 +3811,7 @@ static void Em39_R1_1C(cEm39* em)
             EmCatchPLSet(em, 0.0f, 2, -451.47f, 0.0f, 1038.97f, Em39PlCatch_01);
             pPL->r_no[2] = 8;
             MotionSetCore(em, &em->motion, EmMotion(em, 184), EmMotion(em, 185), 0, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x27, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x27, 0, 0, em, NULL);
         }
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
@@ -3863,7 +3863,7 @@ static void Em39_R1_1C(cEm39* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x26, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x26, 0, 0, em, NULL);
         LifeDownSet2(em, 100, 0, 1);
         wk->timer = 10;
         em->r_no[2]++;
@@ -3880,7 +3880,7 @@ static void Em39_R1_1C(cEm39* em)
         break;
     case 12:
         MotionSetCore(em, &em->motion, EmMotion(em, 119), EmMotion(em, 120), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x2B, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x2B, 0, 0, em, NULL);
         wk->timer = 10;
         em->r_no[2]++;
     case 13:
@@ -3958,10 +3958,10 @@ static void Em39PlCatch_01(cPlayer* pl)
     case 8:
         if (pG->pl_life <= 0) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 280), NULL, 0, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x24, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 0x2F, 0x24, 0, 0, pl, NULL);
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 282), NULL, 0, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x28, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 0x2F, 0x28, 0, 0, pl, NULL);
         }
         VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         pl->work0 = 10;
@@ -3980,7 +3980,7 @@ static void Em39PlCatch_01(cPlayer* pl)
         break;
     case 10:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 281), NULL, 0, 1, 0);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x25, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 0x2F, 0x25, 0, 0, pl, NULL);
         pl->work0 = 10;
         pl->r_no[2]++;
     case 11:
@@ -5246,7 +5246,7 @@ static void Em39_R1_27(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 219), EmMotion(em, 220), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x30, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x30, 0, wk->eff_kind, em, NULL);
         wk->arm_step = 4;
         wk->work0 = 6;
         if (pG->rank < 2) {
@@ -5329,7 +5329,7 @@ static void Em39_R1_28(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 221), EmMotion(em, 222), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x31, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x31, 0, wk->eff_kind, em, NULL);
         wk->arm_step = 4;
         wk->work0 = 6;
         if (pG->rank < 2) {
@@ -5448,7 +5448,7 @@ static void Em39_R1_29(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 223), EmMotion(em, 224), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x32, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x32, 0, wk->eff_kind, em, NULL);
         wk->arm_step = 4;
         wk->timer = 30;
         wk->atk_wait = 450;
@@ -5542,11 +5542,11 @@ static void Em39_R1_2A(cEm39* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 229), EmMotion(em, 230), 3, 1, 0);
         if (pG->pl_type == 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x4B, 0, wk->eff_kind, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x4B, 0, wk->eff_kind, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3B, 0, wk->eff_kind, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x3B, 0, wk->eff_kind, em, NULL);
         }
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3C, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x3C, 0, wk->eff_kind, em, NULL);
         wk->atk_wait = 450;
         wk->hit = 0;
         wk->avoid = 0;
@@ -5654,11 +5654,11 @@ static void Em39PlDamage_00(cPlayer* pl)
     case 0:
         if (pG->pl_life <= 0) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 296), NULL, 5, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3E, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 0x2F, 0x3E, 0, 0, pl, NULL);
             PlSetDamageSe(0xD);
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 295), NULL, 5, 1, 0);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3D, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 0x2F, 0x3D, 0, 0, pl, NULL);
             PlSetDamageSe(0);
         }
         pl->r_no[2]++;
@@ -5756,7 +5756,7 @@ static void Em39PlAvoid_01(cPlayer* pl)
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 270), NULL, 3, 1, 5);
         }
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         GameAddPoint(LVADD_11);
@@ -5791,7 +5791,7 @@ static void Em39PlAvoid_01(cPlayer* pl)
         } else {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 274), NULL, 3, 1, 5);
         }
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         GameAddPoint(LVADD_11);
@@ -5805,7 +5805,7 @@ static void Em39PlAvoid_01(cPlayer* pl)
             pl->work1 = 1;
         }
         if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
-            EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         if (pl->motion.seq_frame > 21.7f && pl->motion.seq_frame < 22.3f) {
@@ -5857,7 +5857,7 @@ static void Em39_R1_2B(cEm39* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 225), EmMotion(em, 226), 3, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x2F, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x2F, 0, wk->eff_kind, em, NULL);
         wk->arm_step = 0;
         wk->timer = 10;
         wk->hit = 0;
@@ -6002,9 +6002,9 @@ static void Em39_R1_2C(cEm39* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 227), EmMotion(em, 228), 3, 1, 0);
         if (pG->pl_type == 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x48, 0, wk->eff_kind, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x48, 0, wk->eff_kind, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x35, 0, wk->eff_kind, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x35, 0, wk->eff_kind, em, NULL);
         }
         wk->arm_step = 0;
         wk->hit = 0;
@@ -6114,11 +6114,11 @@ static void Em39_R1_2D(cEm39* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x36, 0, wk->eff_kind, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x36, 0, wk->eff_kind, em, NULL);
         if (pG->pl_type == 2) {
-            EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x47, 0, wk->eff_kind, em, NULL);
+            EstSet(pPL, -1, NULL, NULL, 0x2F, 0x47, 0, wk->eff_kind, em, NULL);
         } else {
-            EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x33, 0, wk->eff_kind, em, NULL);
+            EstSet(pPL, -1, NULL, NULL, 0x2F, 0x33, 0, wk->eff_kind, em, NULL);
         }
         em->r_no[2]++;
     case 1:
@@ -6156,11 +6156,11 @@ static void Em39_R1_2D(cEm39* em)
         EffectEfmDelete(0, wk->eff_kind, em);
         wk->arm_step = 14;
         if (pG->pl_type == 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x4C, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x4C, 0, 0, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x37, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x37, 0, 0, em, NULL);
         }
-        EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x34, 0, 0, pPL, NULL);
+        EstSet(pPL, -1, NULL, NULL, 0x2F, 0x34, 0, 0, pPL, NULL);
         wk->timer = 10;
         em->r_no[2]++;
     case 3:
@@ -6318,7 +6318,7 @@ static void Em39_R1_2E(cEm39* em)
             wk->timer--;
         } else {
             wk->timer = 4;
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x38, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 0x2F, 0x38, 0, 0, NULL, NULL);
         }
         if (em->motion.seq_flag & 1) {
             pG->pl_life = 0;
@@ -6352,7 +6352,7 @@ static void Em39_R1_2E(cEm39* em)
         PSMTXMultVec(mat, &ofs, &em->pos);
         em->ang.y = wk->goto_ang;
         MotionSetCore(em, &em->motion, EmMotion(em, 240), EmMotion(em, 241), 0, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x39, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x39, 0, 0, em, NULL);
         PlSetFace(1);
         SetPlDamage(em, Em39PlAct_02);
         pPL->r_no[2] = 2;
@@ -6849,11 +6849,11 @@ static void Em39_R1_Dm_02(cEm39* em)
         ang = ABSF(ang);
         if (ang < RAD(90.0f)) {
             MotionSetCore(em, &em->motion, EmMotion(em, 90), EmMotion(em, 91), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x15, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x15, 0, 0, em, NULL);
             wk->flag |= 0x200;
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 94), EmMotion(em, 95), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x16, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x16, 0, 0, em, NULL);
             wk->flag &= ~0x200;
         }
         if (wk->head_obj_life) {
@@ -6913,7 +6913,7 @@ static void Em39_R1_Dm_02(cEm39* em)
     case 2:
         if (wk->flag & 0x200) {
             MotionSetCore(em, &em->motion, EmMotion(em, 119), EmMotion(em, 120), 3, 1, 0);
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x2B, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x2B, 0, 0, em, NULL);
         } else {
             MotionSetCore(em, &em->motion, EmMotion(em, 121), EmMotion(em, 122), 3, 1, 0);
         }
@@ -7194,7 +7194,7 @@ static void Em39_R1_Dm_05(cEm39* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x42, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 0x42, 0, 0, em, NULL);
         Em39SetVoice(em, 9);
         wk->arm_step = 0;
         wk->seen_time = 0;
@@ -7292,9 +7292,9 @@ static void Em39_R1_Die_00(cEm39* em)
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
         if (em->set_no == 6) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3F, 1, wk->eff_kind, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x3F, 1, wk->eff_kind, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x3F, 0, wk->eff_kind, em, NULL);
+            EstSet(em, -1, NULL, NULL, 0x2F, 0x3F, 0, wk->eff_kind, em, NULL);
         }
         wk->arm_step = 0x10;
         if (em->set_no != 6) {
@@ -7321,7 +7321,7 @@ static void Em39_R1_Die_00(cEm39* em)
             EffectEspgenDelete(0, wk->eff_kind, em);
             EffectEfmDelete(0, wk->eff_kind, em);
         }
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x2F, 0x46, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0x2F, 0x46, 0, 0, NULL, NULL);
         wk->arm_step = 0x12;
         SndStrReq(wk->str_id, 8, 0, 0);
         em->r_no[2]++;
@@ -7585,7 +7585,7 @@ static void Em39LaserSight(cEm39* em)
     PSMTXMultVecSR(parts->mat, &target, &target);
     PSVECAdd(&pos, &target, &target);
     GetWepTargetPos(&pos, &target, 1, 0, NULL, NULL);
-    EstSet(NULL, 0xFFFFFFFF, &target, NULL, (u32)0, 0x50, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &target, NULL, (u32)0, 0x50, 0, 0, NULL, NULL);
     static u32 color = 0x20400000;
     static u32 color2 = 0x20800000;
     if (pG->field_0x04 == 1) {
@@ -7608,7 +7608,7 @@ static bool Em39GunShoot(cEm39* em)
     s16 hp;
 
     if (wk->wep2) {
-        EstSet(wk->wep2, 0xFFFFFFFF, NULL, NULL, 0x2F, 3, 0, 0, wk->wep2, NULL);
+        EstSet(wk->wep2, -1, NULL, NULL, 0x2F, 3, 0, 0, wk->wep2, NULL);
     }
     pos0.x = 228.0f;
     pos0.y = -24.0f;
@@ -7639,7 +7639,7 @@ static bool Em39GunShoot(cEm39* em)
         ang.z = 0.0f;
         PSVECScale(&normal, &ofs, 30.0f);
         PSVECAdd(&hit, &ofs, &hit);
-        EstSet(NULL, 0xFFFFFFFF, &hit, &ang, 0x2F, 4, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &hit, &ang, 0x2F, 4, 0, 0, NULL, NULL);
         PSVECSubtract(&hit, &pos0, &dir);
         EspSetGatling(pos0, dir);
         SndCall(6, 10, &hit, 0, 0, NULL);
@@ -9002,7 +9002,7 @@ static void Em39ArrowEffSet(cEm39* em, u32 type)
             if (wk->wep4) {
                 wk->wep4->setTransMode(0);
             }
-            EstSet(wk->wep3, 0xFFFFFFFF, NULL, NULL, 0x2F, 9, 0, wk->arrow_eff_kind, em, NULL);
+            EstSet(wk->wep3, -1, NULL, NULL, 0x2F, 9, 0, wk->arrow_eff_kind, em, NULL);
         } else {
             parts->sca.x = 0.0f;
             parts->sca.y = 0.0f;
@@ -9753,7 +9753,7 @@ static void Em39FootSe(cEm39* em)
         switch (no) {
         case 0x02:
             if (em->r_no[0] == 1 && em->r_no[1] == 9) {
-                EstSet(NULL, 0xFFFFFFFF, &em->getPartsPtr(21)->world, &em->ang, 0x2F, 0x2E, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->getPartsPtr(21)->world, &em->ang, 0x2F, 0x2E, 0, 0, NULL, NULL);
             }
             if (pG->room_no != 0x31C) {
                 no = 0x61;
@@ -9761,7 +9761,7 @@ static void Em39FootSe(cEm39* em)
             break;
         case 0x03:
             if (em->r_no[0] == 1 && em->r_no[1] == 9) {
-                EstSet(NULL, 0xFFFFFFFF, &em->getPartsPtr(25)->world, &em->ang, 0x2F, 0x2E, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->getPartsPtr(25)->world, &em->ang, 0x2F, 0x2E, 0, 0, NULL, NULL);
             }
             if (pG->room_no != 0x31C) {
                 no = 0x62;

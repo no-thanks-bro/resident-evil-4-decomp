@@ -96,9 +96,9 @@ void FadeControl(u32 behind)
         if (f->flag & (FADE_ON | FADE_HOLD)) {
             OTW otw;
             if (behind) {
-                otw.Append(f, draw, (OT_TYPE)0xF, 3);
+                otw.Append(f, draw, OT_TYPE_0F, 3);
             } else {
-                otw.Append(f, draw, (OT_TYPE)0xF, 1);
+                otw.Append(f, draw, OT_TYPE_0F, 1);
             }
         }
     }

@@ -6089,11 +6089,11 @@ static void Em2dPlHeadBreak()
 
     if (isEffJpn()) {
         PlSetDamageSe(13);
-        EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x25, 0x2C, 0, 0, pPL, NULL);
+        EstSet(pPL, -1, NULL, NULL, 0x25, 0x2C, 0, 0, pPL, NULL);
         return;
     }
     SndCall(1, 0x3E, &pPL->pos, 0, 0, pPL);
-    EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x25, 0x2D, 0, 0, pPL, NULL);
+    EstSet(pPL, -1, NULL, NULL, 0x25, 0x2D, 0, 0, pPL, NULL);
     pPL->setHead(0);
     parts = pPL->getPartsPtr(3);
     pos.x = 0.0f;
@@ -6119,7 +6119,7 @@ static void Em2dPlHeadBreak()
         obj->light_info.flag = 1;
         Obj01SetEst(obj, 0xFFFFFFFF, 0xFFFFFFFF, 4, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
     }
-    EstSet(obj, 0xFFFFFFFF, NULL, NULL, 0x25, 0x2E, 0, 0, obj, NULL);
+    EstSet(obj, -1, NULL, NULL, 0x25, 0x2E, 0, 0, obj, NULL);
 }
 
 static void Em2dPlVoiceStop(cPlayer* pl)

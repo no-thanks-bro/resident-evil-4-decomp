@@ -126,7 +126,7 @@ void cObjXd9::moveFire()
         if (pG->wep_type == 1) {
             est = 1;
         }
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x3B, est, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x3B, est, 0, 10, NULL, NULL);
         setCartridge();
         VibSetData(DataAdr(pG->core_data, 7), 0, 1);
         step = 1;

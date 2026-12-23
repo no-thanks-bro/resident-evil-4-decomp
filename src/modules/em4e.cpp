@@ -145,7 +145,7 @@ static void Em4eDamageCk(cEm4e* em)
         u32 est[2] = { 0x35, 0x36 };
 
         if (em->hp < wk->max_hp / 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, est[em->type], 6, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, est[em->type], 6, 0, 0, em, NULL);
             wk->max_hp = 0;
         }
     }
@@ -515,7 +515,7 @@ static void Em4e_R1_Die_00(cEm4e* em)
 
     switch (em->r_no[2]) {
     case 0:
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, est[em->type], 4, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, &em->ang, est[em->type], 4, 0, 0, NULL, NULL);
         SndStop(wk->se, 0);
         SndCall(6, 19, &em->pos, 0, 0, NULL);
         em->be_flag &= ~BE_TRANS;
@@ -537,7 +537,7 @@ void cEm4e::CannonBomb()
 
             EffectEspgenDelete(0, 0, wk->shell);
             wk->is_shell = 0;
-            EstSet(NULL, 0xFFFFFFFF, &wk->shell_pos, NULL, 0x36, 1, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &wk->shell_pos, NULL, 0x36, 1, 0, 0, NULL, NULL);
             SndStop(wk->shell_se, 0);
             SndCall(6, 5, &wk->shell_pos, 0, 0, NULL);
             STA_ON(STATUS_FLAG_08);
@@ -569,7 +569,7 @@ static bool Em4eGatlingShoot(cEm4e* em)
     u32 attr;
 
     if (em->type == 0) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x35, 0, 1, 0, NULL, NULL);
+        EstSet(em, -1, NULL, NULL, 0x35, 0, 1, 0, NULL, NULL);
     }
     SndCall(6, wk->shot_se, &em->pos, 0, 0, NULL);
     pos0.x = 0.0f;
@@ -599,7 +599,7 @@ static bool Em4eGatlingShoot(cEm4e* em)
         ang.y = Vu0Atan2f(norm.x, norm.z);
         PSVECScale(&norm, &d, 30.0f);
         PSVECAdd(&hit_pos, &d, &hit_pos);
-        EstSet(NULL, 0xFFFFFFFF, &hit_pos, &ang, 0x35, 1, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &hit_pos, &ang, 0x35, 1, 0, 0, NULL, NULL);
         PSVECSubtract(&hit_pos, &pos0, &vec);
         Em4eTracerSet(pos0, vec);
         SndCall(6, 10, &hit_pos, 0, 0, NULL);
@@ -670,7 +670,7 @@ static bool Em4eCannonShoot(cEm4e* em)
     Vec ang;
     float x;
 
-    EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x36, 0, 0, 0, em, NULL);
+    EstSet(em, -1, NULL, NULL, 0x36, 0, 0, 0, em, NULL);
     SndCall(6, 4, &em->pos, 0, 0, NULL);
     pos0.x = 0.0f;
     pos0.y = 375.0f;
@@ -704,7 +704,7 @@ static bool Em4eCannonShoot(cEm4e* em)
         SetObj08Spd(wk->shell, &spd, 0.0f, 100.0f, 300);
     }
     wk->shell_se = RoomSeCall(26, &wk->shell->pos, 0, 0, wk->shell);
-    EstSet(wk->shell, 0xFFFFFFFF, NULL, NULL, 0x36, 7, 0, 0, wk->shell, NULL);
+    EstSet(wk->shell, -1, NULL, NULL, 0x36, 7, 0, 0, wk->shell, NULL);
     return false;
 }
 

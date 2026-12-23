@@ -2129,7 +2129,7 @@ static void SndCalcPos(float* ang, float* ang_x, float* dist, tagVec* pos)
         PSVECCrossProduct(&x, &y, &z);
         SetAxisMatrix(m, x, y, z, pPL->pos);
         PSMTXInverse(m, inv);
-        PSMTXMultVec(inv, (Vec*)pos, &v);
+        PSMTXMultVec(inv, pos, &v);
         if (ang) {
             *ang = -Vu0Atan2f(v.x, -v.z);
         }

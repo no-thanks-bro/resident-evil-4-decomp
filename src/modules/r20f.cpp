@@ -174,7 +174,7 @@ static void gateEvent()
         }
         SceSleep(20);
         CamCtrl.CutCall(6);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 2, NULL, NULL);
         SceSleep(70);
         if (gate) {
             pWork->se_id = SndCall(6, 1, &gate->pos, 0, 0, NULL);

@@ -59,7 +59,7 @@ void R219Init()
     }
     SceSetItemEvent(4, 0x84, RSF_BOX_OPEN, 3, (void*)openBoxTask, (void*)setOpenedBox, NULL, false);
     SceAtPtr(4)->act_type = ACTION_TYPE_CHECK;
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0xC01, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 1, 0xC01, 0, NULL, NULL);
 }
 
 /* The two push the door open together and go through. */

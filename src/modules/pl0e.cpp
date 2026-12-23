@@ -293,7 +293,7 @@ static void Pl0e_R1_01(cPl0e* em)
         em->ang.y = 0.0f;
         em->ang.z = 0.0f;
         MotionSetCore(em, &em->motion, EmMotion(em, 15), NULL, 0, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 10, 1, wk->core, em, NULL);
+        EstSet(em, -1, NULL, NULL, 14, 10, 1, wk->core, em, NULL);
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -434,7 +434,7 @@ static void Pl0e_R1_03(cPl0e* em)
             SetSubDamage(em, SubBoat_03);
         }
         if (em->be_flag & BE_TRANS) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 4, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 14, 4, 0, 0, em, NULL);
         }
         SndCall(8, 9, &em->pos, em->id, 0, em);
         VibSetData(DataAdr(pG->core_data, 7), 7, 1);
@@ -474,9 +474,9 @@ static void Pl0e_R1_04(cPl0e* em)
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 13), NULL, 3, 1, 0);
         if (wk->flag & 2) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 11, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 14, 11, 0, 0, em, NULL);
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 5, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 14, 5, 0, 0, em, NULL);
         }
         pPL->setRno(0, 15, 4, 0);
         if (pSUB) {
@@ -507,7 +507,7 @@ static void Pl0e_R1_05(cPl0e* em)
         em->ang.y = 0.0f;
         em->ang.z = 0.0f;
         MotionSetCore(em, &em->motion, EmMotion(em, 18), NULL, 0, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 12, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 14, 12, 0, 0, em, NULL);
         wk->flag |= 4;
         pG->pl_life = 0;
         DiedemoExec(30, 0);
@@ -543,7 +543,7 @@ static void Pl0e_R1_06(cPl0e* em)
         em->ang.y = 0.0f;
         em->ang.z = 0.0f;
         MotionSetCore(em, &em->motion, EmMotion(em, 19), NULL, 0, 1, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 13, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 14, 13, 0, 0, em, NULL);
         pG->pl_life = 0;
         DiedemoExec(30, 0);
         wk->die_time = 20;
@@ -1389,17 +1389,17 @@ static void Pl0eRailMove(cPl0e* em, int jump)
     em->ang.y = LIMIT_ANGLE(em->ang.y);
     if (OnWater(wk) && (em->be_flag & BE_TRANS)) {
         if (wk->rail_speed > 100.0f) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, (u8)0, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 14, (u8)0, 0, 0, em, NULL);
         }
         if (wk->rail_speed > speed_normal + 100.0f) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 3, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 14, 3, 0, 0, em, NULL);
         }
         if (Key.trg & 8) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 1, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 14, 1, 0, 0, em, NULL);
             SndCall(8, 12, &em->pos, em->id, 0, em);
         }
         if (Key.trg & 4) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 14, 2, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, 14, 2, 0, 0, em, NULL);
             SndCall(8, 12, &em->pos, em->id, 0, em);
         }
     }
@@ -1444,7 +1444,7 @@ void cPl0e::set2ndRail()
         SetSubDamage(em, SubBoat_01);
     }
     if (wk->flood) {
-        EstSet(wk->flood, 0xFFFFFFFF, NULL, NULL, 14, 9, 1, 0, wk->flood, NULL);
+        EstSet(wk->flood, -1, NULL, NULL, 14, 9, 1, 0, wk->flood, NULL);
     }
 }
 

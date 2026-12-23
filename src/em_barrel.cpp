@@ -366,11 +366,11 @@ static void breakBarrel(cEmBarrel* em, int)
         EffectEspgenDelete(0, wk->esp_no, em);
         EffectEfmDelete(0, wk->esp_no, em);
         if (wk->burn) {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 5, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 5, 0, 0, NULL, NULL);
             explodeR227(em);
             SndCall(6, 3, &em->pos, 0, 0, em);
         } else {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 6, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, 1, 6, 0, 0, NULL, NULL);
             SndCall(6, 3, &em->pos, 0, 0, em);
         }
     }
@@ -474,7 +474,7 @@ static void r1_roll(cEmBarrel* em)
         wk->burn = 0;
         if (!(Rnd() & 3)) {
             wk->burn = 1;
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 4, 0, wk->esp_no, em, NULL);
+            EstSet(em, -1, NULL, NULL, 1, 4, 0, wk->esp_no, em, NULL);
         }
         wk->snd_timer = 0;
         wk->radius = 700.0f;
@@ -506,7 +506,7 @@ static void r1_roll(cEmBarrel* em)
         if (wk->speed.y > 20.0f) {
             Vec pos = em->pos;
             pos.y -= wk->radius;
-            EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 1, 3, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, NULL, 1, 3, 0, 0, NULL, NULL);
             SndCall(6, 2, &em->pos, 0, 0, em);
         }
     }
@@ -656,7 +656,7 @@ static void explode(cEmBarrel* em)
         }
         break;
     }
-    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 0, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 0, 0, 0, NULL, NULL);
     Vec pos = em->pos;
     pos.y += 500.0f;
     wk->hit_timer = 2;

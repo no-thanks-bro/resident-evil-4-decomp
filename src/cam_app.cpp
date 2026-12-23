@@ -20,50 +20,50 @@
 
 u8 focus_start_time = 30;
 u8 focus_start_alpha = 0xFF;
-f32 focus_time = 5.0f;
+float focus_time = 5.0f;
 u8 focus_alpha = 220;
-f32 attach_side_rate = 0.9f;
+float attach_side_rate = 0.9f;
 int focus_by_mask = 0;         /* the picture gets darker, or else blurred */
-f32 focus_blur = 7.0f;
+float focus_blur = 7.0f;
 
-f32 scope_hold = 0.0f;         /* how long the direction is held already */
-f32 scope_fovy = 9.0f;
-f32 scope_fovy_near = 3.0f;
-f32 scope_turn_x = PI / 50.0f;
-f32 scope_turn_y = PI / 50.0f;
+float scope_hold = 0.0f;         /* how long the direction is held already */
+float scope_fovy = 9.0f;
+float scope_fovy_near = 3.0f;
+float scope_turn_x = PI / 50.0f;
+float scope_turn_y = PI / 50.0f;
 
-f32 shake_speed = PI / 50.0f;
-f32 shake_power = 0.0005f;
-f32 shake_now = 0.0f;
+float shake_speed = PI / 50.0f;
+float shake_power = 0.0005f;
+float shake_now = 0.0f;
 u8 shake_cnt = 0;
 int shake_always = 0;
-f32 shake_speed_x;
-f32 shake_speed_y;
-f32 shake_ang_x;
-f32 shake_ang_y;
-f32 shake_next;
+float shake_speed_x;
+float shake_speed_y;
+float shake_ang_x;
+float shake_ang_y;
+float shake_next;
 
 /* The scope of the one rifle sways a little */
-f32 sway_x_from = -90.0f;
-f32 sway_x_to = 180.0f;
-f32 sway_x_rate = 0.08f;
+float sway_x_from = -90.0f;
+float sway_x_to = 180.0f;
+float sway_x_rate = 0.08f;
 int sway_x_time = 45;
-f32 sway_y_from = 90.0f;
-f32 sway_y_to = -90.0f;
-f32 sway_y_rate = 0.05f;
+float sway_y_from = 90.0f;
+float sway_y_to = -90.0f;
+float sway_y_rate = 0.05f;
 int sway_y_time = 60;
 int scope_font_w = 18;
 int scope_font_h = 18;
 int scope_space_x = 0;
 int scope_space_y = 0;
 
-f32 binocular_hold = 0.0f;
-f32 binocular_fovy = 3.0f;
-f32 binocular_turn_x = PI / 50.0f;
-f32 binocular_turn_y = PI / 50.0f;
-f32 gauge_rate = 0.5f;
-f32 gauge_move = 0.5f;
-f32 gauge_size = 1.0f;
+float binocular_hold = 0.0f;
+float binocular_fovy = 3.0f;
+float binocular_turn_x = PI / 50.0f;
+float binocular_turn_y = PI / 50.0f;
+float gauge_rate = 0.5f;
+float gauge_move = 0.5f;
+float gauge_size = 1.0f;
 
 CAMERA_POINT push_point = { { 0.0f, 2000.0f, -2000.0f }, { 0.0f, 1250.0f, -300.0f }, 0.0f, 45.0f };
 int push_hit_check = 1;
@@ -201,7 +201,7 @@ void FocusAnimation::move(u32 zoom)
         filter0a_mask_alpha = alpha * n / time;
     } else {
         int n = cnt > time ? (int)time : cnt;
-        f32 level = focus_blur * n;
+        float level = focus_blur * n;
 
         level /= time;
         Filter01SetParam(1, level, 100, 1);
@@ -302,18 +302,18 @@ void CameraScope::getParam(float& a, float& b)
 
 void CameraScope::move()
 {
-    f32 old_zoom = zoom;
+    float old_zoom = zoom;
 
     fovy = 45.0f;
     if (Key.on & 0x10) {
-        f32 y = Joy[0].substick_y;
+        float y = Joy[0].substick_y;
         if (y != 0.0f) {
             zoom += y * 0.001f;
         }
     }
     zoom = zoom < 0.0f ? 0.0f : (zoom > 1.0f ? 1.0f : zoom);
     if (zoom != 0.0f) {
-        f32 zoom_fovy = scope_fovy;
+        float zoom_fovy = scope_fovy;
 
         switch (type) {
         case 0:
@@ -326,7 +326,7 @@ void CameraScope::move()
         }
         fovy = (zoom_fovy - fovy) * zoom + fovy;
     }
-    f32 speed = zoom * -0.9f + 1.0f;
+    float speed = zoom * -0.9f + 1.0f;
     if (Joy[0].stick_x || Joy[0].on & 3 || Joy[0].stick_y || Joy[0].on & 0xC) {
         if (scope_hold < 7.0f) {
             scope_hold += 1.0f;
@@ -335,7 +335,7 @@ void CameraScope::move()
         scope_hold = 0.0f;
     }
     if (Key.on & 0x10 && (Joy[0].stick_x || Joy[0].on & 3)) {
-        f32 rot = speed * Joy[0].stick_x * -0.05f * RAD(1.0f);
+        float rot = speed * Joy[0].stick_x * -0.05f * RAD(1.0f);
 
         if (Joy[0].on & 1) {
             rot += speed * scope_turn_x * scope_hold / 7.0f;
@@ -346,7 +346,7 @@ void CameraScope::move()
         pPL->ang.y += rot;
     }
     if (Key.on & 0x10 && (Joy[0].stick_y || Joy[0].on & 0xC)) {
-        f32 rot = speed * Joy[0].stick_y * -0.05f * RAD(1.0f);
+        float rot = speed * Joy[0].stick_y * -0.05f * RAD(1.0f);
 
         if (Joy[0].on & 8) {
             rot -= speed * scope_turn_y * scope_hold / 7.0f;
@@ -424,13 +424,13 @@ void IdScope::init(void* p)
 
 void IdScope::move(void* p)
 {
-    f32* rate = (f32*)p;
+    float* rate = (float*)p;
 
     if (pG->wep_no == WEP_MINE) {
-        f32 s = SINF((f32)(pG->frame_cnt[0] % sway_x_time) * PI_X_2 / (f32)sway_x_time) * sway_x_rate;
-        f32 x = s + *rate;
-        f32 c = COSF((f32)(pG->frame_cnt[0] % sway_y_time) * PI_X_2 / (f32)sway_y_time) * sway_y_rate;
-        f32 y = c + *rate;
+        float s = SINF((float)(pG->frame_cnt[0] % sway_x_time) * PI_X_2 / (float)sway_x_time) * sway_x_rate;
+        float x = s + *rate;
+        float c = COSF((float)(pG->frame_cnt[0] % sway_y_time) * PI_X_2 / (float)sway_y_time) * sway_y_rate;
+        float y = c + *rate;
         ID_UNIT* unit0 = IdSys.unitPtr(1, ID_SCOPE);
         ID_UNIT* unit1 = IdSys.unitPtr(2, ID_SCOPE);
 
@@ -544,7 +544,7 @@ void CameraBinocular::setRange(float a, float b, float c, float d)
 
 void CameraBinocular::move()
 {
-    f32 old_zoom = zoom;
+    float old_zoom = zoom;
 
     if (by_player) {
         pos = eye;
@@ -553,7 +553,7 @@ void CameraBinocular::move()
         CameraSetOrientationUp(this);
     }
     fovy = 45.0f;
-    f32 y = Joy[0].substick_y;
+    float y = Joy[0].substick_y;
     if (y != 0.0f) {
         zoom = y * 0.001f + zoom;
     }
@@ -561,7 +561,7 @@ void CameraBinocular::move()
     if (zoom != 0.0f) {
         fovy = (binocular_fovy - fovy) * zoom + fovy;
     }
-    f32 speed = zoom * -0.9f + 1.0f;
+    float speed = zoom * -0.9f + 1.0f;
     if (Joy[0].stick_x || Joy[0].on & 3 || Joy[0].stick_y || Joy[0].on & 0xC) {
         if (binocular_hold < 7.0f) {
             binocular_hold += 1.0f;
@@ -571,7 +571,7 @@ void CameraBinocular::move()
     }
     if (Joy[0].stick_x || Joy[0].on & 3) {
         Vec axis = { 0.0f, 1.0f, 0.0f };
-        f32 rot = speed * Joy[0].stick_x * -0.05f * RAD(1.0f);
+        float rot = speed * Joy[0].stick_x * -0.05f * RAD(1.0f);
 
         if (Joy[0].on & 1) {
             rot += speed * binocular_turn_x * binocular_hold / 7.0f;
@@ -588,7 +588,7 @@ void CameraBinocular::move()
         ang_y += rot;
     }
     if (Joy[0].stick_y || Joy[0].on & 0xC) {
-        f32 rot = speed * Joy[0].stick_y * -0.05f * RAD(1.0f);
+        float rot = speed * Joy[0].stick_y * -0.05f * RAD(1.0f);
 
         if (Joy[0].on & 8) {
             rot -= speed * binocular_turn_y * binocular_hold / 7.0f;
@@ -654,7 +654,7 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
 /* A letter of the compass that is on the picture now */
 #define COMPASS(at, letter)                                                                     \
     {                                                                                           \
-        f32 place = at;                                                                         \
+        float place = at;                                                                         \
         if (left <= place && place <= right) {                                                  \
             unit = IdSys.unitPtr(num + 1, ID_BINOCULAR);                              \
             unit->be_flag |= ID_BE_TRANS;                                                       \
@@ -665,7 +665,7 @@ void IdBinocular::init(void* p, u32 tex, u32 file)
         }                                                                                       \
     }
 
-static inline u32 fadeColor(u32 color, f32 rate)
+static inline u32 fadeColor(u32 color, float rate)
 {
     u8 a = (color >> 24) * rate;
     u8 b = ((color >> 16) & 0xFF) * rate;
@@ -684,12 +684,12 @@ void IdBinocular::move(void* p)
     int i;
 
     getAxis(dir, cam->mtx, 2);
-    f32 ang = (PI * 1.5f - Vu0Atan2f(-dir.x, -dir.z)) / PI;
+    float ang = (PI * 1.5f - Vu0Atan2f(-dir.x, -dir.z)) / PI;
     unit = IdSys.unitPtr(0, ID_BINOCULAR);
     unit->u0 = ang;
     unit->u1 = ang + 1.0f;
-    f32 left = ang - 0.5f;
-    f32 right = ang + 0.5f;
+    float left = ang - 0.5f;
+    float right = ang + 0.5f;
     int num = 0;
     COMPASS(0.0f, 3);
     COMPASS(0.5f, 0);
@@ -709,11 +709,11 @@ void IdBinocular::move(void* p)
         Message* mes = cMes.getMes(1);
         y -= mes->getHeight() / 2;
         cMes.MesSet(1, x, y, 0x200A1, 1, 0, 4);
-        f32 rate = IdSys.unitPtr(0x1B, ID_BINOCULAR)->a / 255.0f;
+        float rate = IdSys.unitPtr(0x1B, ID_BINOCULAR)->a / 255.0f;
         cMes.mes[1].color = fadeColor(mes->color, rate);
     }
-    f32 power[2] = { 1.0f, 16.0f };
-    f32 range[2] = { 45.0f, 3.0f };
+    float power[2] = { 1.0f, 16.0f };
+    float range[2] = { 45.0f, 3.0f };
     int now = (power[1] - power[0]) * (cam->fovy - range[0]) / (range[1] - range[0]) + power[0];
     int n = now * 10;
     u8 digit[4];
@@ -726,14 +726,14 @@ void IdBinocular::move(void* p)
         unit->anm_flag |= 2;
         unit->ptn_no = digit[i];
     }
-    gauge_rate = 1.0f - ((f32)now - power[0]) / (power[1] - power[0]);
+    gauge_rate = 1.0f - ((float)now - power[0]) / (power[1] - power[0]);
     unit = IdSys.unitPtr(0x35, ID_BINOCULAR);
     unit->v0 = gauge_rate;
     unit->v1 = 1.0f;
     unit->pos = gauge_pos;
     unit->pos.y -= gauge_height * gauge_rate * gauge_move;
     unit->height = (1.0f - gauge_rate) * gauge_height * gauge_size;
-    f32 top = (gauge_height * 0.5f * 0.5f + unit->pos.y) * 2.0f;
+    float top = (gauge_height * 0.5f * 0.5f + unit->pos.y) * 2.0f;
     for (i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 5, ID_BINOCULAR);
         if (top < unit->now_pos.y) {
@@ -836,7 +836,7 @@ void CameraPushObject::move()
             front.y = em->mat[2][1];
             front.z = em->mat[2][2];
         }
-        f32 ang = VecAngle(front, z);
+        float ang = VecAngle(front, z);
         if (ang > PI / 4.0f && ang < PI * 3.0f / 4.0f) {
             if (near_local.x > 0.0f) {
                 MtxRotAxisPosRad(rot, axis, push_point.target, PI / 2.0f);

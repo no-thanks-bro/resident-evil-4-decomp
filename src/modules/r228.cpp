@@ -170,7 +170,7 @@ static void bossTask()
     }
     SceAtSetEnable(2, true);
     SceEventEnd(0);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 4, 0, 0, NULL, NULL);
     RSF_ON(pG->room_no, RSF_BOSS_DEAD);
     Flg_on(pG->door_flag, 69);
     SceAtSetEnable(0x8C, true);
@@ -194,7 +194,7 @@ static void bossEvent()
         EvtMgr.EvtPosSet(R228_EVENT_POS);
     }
     SceEventEnd(0);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 2, 0x801, pWork->eff_kind, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 2, 0x801, pWork->eff_kind, NULL, NULL);
     SceAtSetEnable(8, true);
     Flg_off(pG->door_flag, 80);
     if (pWork->fence[0]) {
@@ -374,7 +374,7 @@ static void setTexBlend()
         blend0->tex[0].no = 0xF7;
         blend0->tex[0].render_no = pWork->tex_render[0]->no;
         pWork->tex_render[0]->type = RTX_REPTYPE_1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, pWork->tex_render[0]->est_flag | 1, 0, NULL, NULL);
     }
     if (GetTexRenderMgr(&pWork->tex_render[1])) {
         blend1->num = 1;
@@ -382,7 +382,7 @@ static void setTexBlend()
         blend1->tex[0].no = 0xF7;
         blend1->tex[0].render_no = pWork->tex_render[1]->no;
         pWork->tex_render[1]->type = RTX_REPTYPE_1;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 1, pWork->tex_render[1]->est_flag | 1, 0, NULL, NULL);
     }
     obj = SmdGetObjPtr(2);
     obj->model_info->setTexBlendTbl(blend0);

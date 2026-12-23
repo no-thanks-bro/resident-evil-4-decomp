@@ -48,7 +48,7 @@ static inline void endDamage(cPlayer* pl)
 static inline void standUpInit(cPlayer* pl)
 {
     MotionSetCore(pl, &pl->motion, (void*)PlData(79), (void*)PlData(80), 3, 5, 0);
-    EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0x10 : 0xF, 0, 0, pl, NULL);
+    EstSet(pl, -1, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0x10 : 0xF, 0, 0, pl, NULL);
     pl->r_no[2] = 11;
 }
 
@@ -149,11 +149,11 @@ static void Damage_normal(cPlayer* pl)
         if (GetWaterHeight(pl->pos, &water) && water > pl->pos.y
             && (MotionCheckCrossFrame(&pl->motion, 48.0f) || MotionCheckCrossFrame(&pl->motion, 54.0f)
                 || MotionCheckCrossFrame(&pl->motion, 65.0f))) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x23, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 1, 0x23, 0, 0, pl, NULL);
         }
         if (GetWaterHeight(pl->pos, &water) && pl->parts->world.y < water
             && MotionCheckCrossFrame(&pl->motion, 18.0f)) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
         }
         if (pl->motionMove()) {
             endDamage(pl);
@@ -182,9 +182,9 @@ static void Damage_blow(cPlayer* pl)
         }
         MotionSetCore(pl, &pl->motion, (void*)mot, (void*)seq, 5, 1, 0);
         if (pl->work0) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0xE : 0xD, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0xE : 0xD, 0, 0, pl, NULL);
         } else {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 6 : 5, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 6 : 5, 0, 0, pl, NULL);
         }
         turnToDamage(pl);
         if (pl->work0 == 0) {
@@ -206,7 +206,7 @@ static void Damage_blow(cPlayer* pl)
         if (pl->motion.seq_frame >= 5.0f && pl->work2 == 0 && GetWaterHeight(pl->parts->world, &water)
             && pl->parts->world.y < water + 400.0f) {
             pl->work2 = 1;
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
         }
         if (pl->motionMove()) {
             if (pl->work0) {
@@ -231,11 +231,11 @@ static void Damage_blow(cPlayer* pl)
         if (GetWaterHeight(pl->pos, &water) && water > pl->pos.y
             && (MotionCheckCrossFrame(&pl->motion, 48.0f) || MotionCheckCrossFrame(&pl->motion, 54.0f)
                 || MotionCheckCrossFrame(&pl->motion, 65.0f))) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x23, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 1, 0x23, 0, 0, pl, NULL);
         }
         if (GetWaterHeight(pl->pos, &water) && pl->parts->world.y < water
             && MotionCheckCrossFrame(&pl->motion, 18.0f)) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 1, 0x24, 0, 0, pl, NULL);
         }
         if (pl->motionMove()) {
             endDamage(pl);
@@ -271,7 +271,7 @@ void Pl_R0_Die(cPlayer* pl)
     case 0:
         pl->beginDamage();
         MotionSetCore(pl, &pl->motion, (void*)PlData(76), (void*)PlData(77), 5, 1, 0);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 4 : 3, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 4 : 3, 0, 0, pl, NULL);
         pl->dmg_info.time |= 0x80;
         if (pl->body->head) {
             SndCall(1, 0xD, &pl->getPartsPtr(4)->world, 0, 0, NULL);

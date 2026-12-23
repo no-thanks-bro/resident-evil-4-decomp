@@ -23,7 +23,7 @@ void PartsWorldPosCalc(cModel* model)
     Vec d;
 
     PSVECSubtract(&model->pos, &model->motion.calc_pos, &d);
-    f32 mag = PSVECMag(&d);
+    float mag = PSVECMag(&d);
     model->mat[3][0] += d.x;
     model->mat[3][1] += d.y;
     model->mat[3][2] += d.z;
@@ -354,9 +354,9 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     }
 }
 
-f32 g_cam_circle_dist = 3000.0f; /* a model nearer to the camera than this is always moved */
-f32 g_cam_front_dist = 10000.0f; /* models farther in front of the camera than this move in the simple way */
-f32 cam_model_height = 1000.0f;  /* the radius of a model for the test whether the camera sees it */
+float g_cam_circle_dist = 3000.0f; /* a model nearer to the camera than this is always moved */
+float g_cam_front_dist = 10000.0f; /* models farther in front of the camera than this move in the simple way */
+float cam_model_height = 1000.0f;  /* the radius of a model for the test whether the camera sees it */
 u32 blend_marked = 1;
 
 /* A part between two others: how far from the second to the first, in percent */
@@ -377,7 +377,7 @@ int MotionMove(cModel* model, CAMERA* camera)
 {
     int visible = true;
     bool scaled = false;
-    f32 ratio;
+    float ratio;
     Vec speed;
     Vec ang_speed;
     Vec blend_speed;
@@ -396,7 +396,7 @@ int MotionMove(cModel* model, CAMERA* camera)
                 if (ratio != 0.0f) {
                     model->blend_motion->hokan_count = 0;
                     MotionGetSpeed(model, model->blend_motion, 0, &blend_speed, &blend_ang);
-                    f32 rest = 1.0f - ratio;
+                    float rest = 1.0f - ratio;
                     VecLinearCombination(blend_speed, ratio, speed, rest, speed);
                     VecLinearCombination(blend_ang, ratio, ang_speed, rest, ang_speed);
                 }
@@ -404,7 +404,7 @@ int MotionMove(cModel* model, CAMERA* camera)
                 if (ratio != 0.0f) {
                     model->blend_motion->hokan_count = 0;
                     MotionGetSpeed(model, model->blend_motion, 0, &blend_speed, &blend_ang);
-                    f32 rest = 1.0f;
+                    float rest = 1.0f;
                     VecLinearCombination(blend_speed, ratio, speed, rest, speed);
                     VecLinearCombination(blend_ang, ratio, ang_speed, rest, ang_speed);
                 }
@@ -541,7 +541,7 @@ int MotionMove(cModel* model, CAMERA* camera)
                 cParts* part = model->getPartsPtr(*data++);
                 cParts* from = model->getPartsPtr(*data++);
                 cParts* to = model->getPartsPtr(*data++);
-                f32 rate = *data++ / 100.0f;
+                float rate = *data++ / 100.0f;
                 if (part->flag & 0x10000) {
                     part->flag &= ~0x10000;
                 } else {
@@ -772,23 +772,23 @@ static bool isScaleModel(cModel* model)
     return !isHumanSize(model->id);
 }
 
-f32 sca_same = 2e-05f;
-f32 sca_inverse = 0.1f;
+float sca_same = 2e-05f;
+float sca_inverse = 0.1f;
 
-inline bool isSameSize(f32 x)
+inline bool isSameSize(float x)
 {
     bool ret = false;
-    f32 limit = sca_same;
+    float limit = sca_same;
     if (ABSF(1.0f - x) < limit) {
         ret = true;
     }
     return ret;
 }
 
-inline bool isInverseSize(f32 x)
+inline bool isInverseSize(float x)
 {
     bool ret = false;
-    f32 limit = sca_inverse;
+    float limit = sca_inverse;
     if (ABSF(1.0f - x) < limit) {
         ret = true;
     }
@@ -810,9 +810,9 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
     bool is_scale = isScaleModel(model);
 
     info->hokan_count--;
-    f32 rate = info->hokan_num - info->hokan_count;
+    float rate = info->hokan_num - info->hokan_count;
     rate /= info->hokan_num;
-    f32 rest = 1.0f - rate;
+    float rest = 1.0f - rate;
     cParts* p = model->parts;
     while (p) {
         if (!(model->motion.flag & 0x2000)) {
@@ -840,9 +840,9 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
         z.x = p->old_mtx[2][0];
         z.y = p->old_mtx[2][1];
         z.z = p->old_mtx[2][2];
-        f32 old_x = PSVECMag(&x);
-        f32 old_y = PSVECMag(&y);
-        f32 old_z = PSVECMag(&z);
+        float old_x = PSVECMag(&x);
+        float old_y = PSVECMag(&y);
+        float old_z = PSVECMag(&z);
         if (old_x != 0.0f) {
             PSVECScale(&x, &x, 1.0f / old_x);
         }
@@ -871,9 +871,9 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
         z.x = p->local_mat[2][0];
         z.y = p->local_mat[2][1];
         z.z = p->local_mat[2][2];
-        f32 now_x = PSVECMag(&x);
-        f32 now_y = PSVECMag(&y);
-        f32 now_z = PSVECMag(&z);
+        float now_x = PSVECMag(&x);
+        float now_y = PSVECMag(&y);
+        float now_z = PSVECMag(&z);
         if (now_x != 0.0f) {
             PSVECScale(&x, &x, 1.0f / now_x);
         }
@@ -912,9 +912,9 @@ void MotionHokan(cModel* model, MOTION_INFO* info)
             p->flag &= ~0x20000;
         }
 
-        f32 sca_x;
-        f32 sca_y;
-        f32 sca_z;
+        float sca_x;
+        float sca_y;
+        float sca_z;
         if (p->flag & 0x20000) {
             sca_x = 1.0f / p->parent->sca.x;
             sca_y = 1.0f / p->parent->sca.y;
@@ -991,14 +991,14 @@ void MotionGetSpeed(cModel* model, MOTION_INFO* info, u8 flag, tagVec* speed, ta
         set->type = (info->track_type[info->ang_track] & 0xFF) >> 4;
         HermiteInterpolation(set, &ang.x, info->key_no[blend * 2], false);
     }
-    PSVECSubtract(&ang, &info->old_ang, (Vec*)ang_speed);
-    PSVECSubtract(&pos, &info->old_pos, (Vec*)speed);
+    PSVECSubtract(&ang, &info->old_ang, ang_speed);
+    PSVECSubtract(&pos, &info->old_pos, speed);
     if (info->end_state & MOTION_STATE_LOOP) {
-        PSVECAdd((Vec*)speed, &info->loop_pos, (Vec*)speed);
-        PSVECAdd((Vec*)ang_speed, &info->loop_ang, (Vec*)ang_speed);
+        PSVECAdd(speed, &info->loop_pos, speed);
+        PSVECAdd(ang_speed, &info->loop_ang, ang_speed);
     } else if (info->end_state & MOTION_STATE_LOOP_BACK) {
-        PSVECSubtract((Vec*)speed, &info->loop_pos, (Vec*)speed);
-        PSVECSubtract((Vec*)ang_speed, &info->loop_ang, (Vec*)ang_speed);
+        PSVECSubtract(speed, &info->loop_pos, speed);
+        PSVECSubtract(ang_speed, &info->loop_ang, ang_speed);
     }
 
     Mtx m;
@@ -1017,8 +1017,8 @@ void MotionGetSpeed(cModel* model, MOTION_INFO* info, u8 flag, tagVec* speed, ta
     }
     if ((info->flag & 0x400) && info->hokan_count - 1 > 0) {
         int num = info->hokan_num + 1;
-        f32 rate = (f32)(num - info->hokan_count) / info->hokan_num;
-        f32 rest = 1.0f - rate;
+        float rate = (float)(num - info->hokan_count) / info->hokan_num;
+        float rest = 1.0f - rate;
         speed->x = info->speed.x * rest + speed->x * rate;
         speed->z = info->speed.z * rest + speed->z * rate;
     }
@@ -1035,7 +1035,7 @@ void MotionAddSpeed(cModel* model, MOTION_INFO* info, tagVec* speed, tagVec* ang
 
     PSMTXMultVecSR(model->mat, speed, &v);
     PSVECAdd(&model->pos, &v, &model->pos);
-    PSVECAdd(&model->ang, (Vec*)ang_speed, &model->ang);
+    PSVECAdd(&model->ang, ang_speed, &model->ang);
 }
 
 /* Goes on by one frame. The result says whether the motion has come to an end or begins again. */
@@ -1081,10 +1081,10 @@ int MotionSequenceCtrl(MOTION_INFO* info)
             u16 no = info->seq_frame;
             info->next_seq = info->seq[no];
             if (no != info->seq_frame) {
-                f32 rate = info->seq_frame - no;
+                float rate = info->seq_frame - no;
                 u16 next = info->seq_frame + 1.0f;
                 if (next >= info->seq_max_frame) {
-                    f32 max_frame = info->max_frame * 64.0f;
+                    float max_frame = info->max_frame * 64.0f;
                     if (max_frame == info->seq[no].frame) {
                         info->next_seq.frame = rate * 64.0f;
                     } else if (info->seq[0].frame == 0) {
@@ -1133,8 +1133,8 @@ int MotionCheckCrossFrame(MOTION_INFO* info, float frame)
     if (info->state & 0x4000000) {
         return 0;
     }
-    f32 now = info->frame;
-    f32 old = info->old_frame;
+    float now = info->frame;
+    float old = info->old_frame;
     if (frame == 0.0f && now == 0.0f && old == 0.0f) {
         return 1;
     }
@@ -1161,19 +1161,19 @@ int MotionGetState(cModel* model)
     return info->end_state;
 }
 
-typedef void (*GET_KEY_FUNC)(u32 key, int from, int to, f32* value, f32* tangent);
+typedef void (*GET_KEY_FUNC)(u32 key, int from, int to, float* value, float* tangent);
 
-static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeyFS(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeyFC(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeySF(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeySS(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeySC(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeyCF(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeyCS(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeyCC(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeyF(u32 key, int from, int to, f32* value, f32* tangent);
-static void getKeyNone(u32 key, int from, int to, f32* value, f32* tangent);
+static void getKeyFF(u32 key, int from, int to, float* value, float* tangent);
+static void getKeyFS(u32 key, int from, int to, float* value, float* tangent);
+static void getKeyFC(u32 key, int from, int to, float* value, float* tangent);
+static void getKeySF(u32 key, int from, int to, float* value, float* tangent);
+static void getKeySS(u32 key, int from, int to, float* value, float* tangent);
+static void getKeySC(u32 key, int from, int to, float* value, float* tangent);
+static void getKeyCF(u32 key, int from, int to, float* value, float* tangent);
+static void getKeyCS(u32 key, int from, int to, float* value, float* tangent);
+static void getKeyCC(u32 key, int from, int to, float* value, float* tangent);
+static void getKeyF(u32 key, int from, int to, float* value, float* tangent);
+static void getKeyNone(u32 key, int from, int to, float* value, float* tangent);
 
 /* By the type of a track: the value of a key is a float, a short or a char, and so are its two tangents. */
 GET_KEY_FUNC get_key_tbl[16] = {
@@ -1185,8 +1185,8 @@ GET_KEY_FUNC get_key_tbl[16] = {
 
 /* What the interpolation reads out of the keys of a track; it lies in the scratch pad. */
 struct HERMITE_WORK {
-    f32 value[2];
-    f32 tangent[2]; /* 0x08 */
+    float value[2];
+    float tangent[2]; /* 0x08 */
     union {
         u16 time;
         u8 time_byte[2];
@@ -1196,7 +1196,7 @@ struct HERMITE_WORK {
 /* The keys are packed, so that a time may lie on an odd address. */
 #define READ_TIME(p) (wk->time_byte[0] = ((u8*)(p))[0], wk->time_byte[1] = ((u8*)(p))[1], wk->time)
 
-static inline f32 getKeyTime(HERMITE_WORK* wk, u16* time)
+static inline float getKeyTime(HERMITE_WORK* wk, u16* time)
 {
     return READ_TIME(time);
 }
@@ -1206,10 +1206,10 @@ int HermiteInterpolation(_HERMITE_SET* set, float* value, u16* key_no, bool line
 {
     HERMITE_WORK* wk = (HERMITE_WORK*)SCRATCH_PAD;
     u16* now = key_no - 1;
-    f32 frame = set->frame;
-    f32 result = 0.0f;
-    f32 from_time = 0.0f;
-    f32 to_time = 0.0f;
+    float frame = set->frame;
+    float result = 0.0f;
+    float from_time = 0.0f;
+    float to_time = 0.0f;
     u32 p = set->key;
 
     for (int i = 0; i < 3; i++) {
@@ -1239,7 +1239,7 @@ int HermiteInterpolation(_HERMITE_SET* set, float* value, u16* key_no, bool line
         }
         for (; count; count--) {
             u16* key_time = &time[no];
-            f32 now_time = getKeyTime(wk, key_time);
+            float now_time = getKeyTime(wk, key_time);
             from_time = now_time;
             if (now_time == frame) {
                 get_key_tbl[set->type](key, no, 0, wk->value, wk->tangent);
@@ -1283,7 +1283,7 @@ int HermiteInterpolation(_HERMITE_SET* set, float* value, u16* key_no, bool line
             }
         }
         if (!done) {
-            f32 t = (frame - from_time) / (to_time - from_time);
+            float t = (frame - from_time) / (to_time - from_time);
             if (linear) {
                 result = t * wk->value[1] + (1.0f - t) * wk->value[0];
             } else {
@@ -1310,7 +1310,7 @@ union KEY_SHORT {
 #define READ_SHORT(to, p) (half.part[0] = (p)[0], half.part[1] = (p)[1], (to) = half.number * 0.0001f)
 #define READ_CHAR(to, p) ((to) = *(s8*)(p) * 0.0001f)
 
-static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyFF(u32 key, int from, int to, float* value, float* tangent)
 {
     u8* a = (u8*)(from * 12 + key);
     u8* b = (u8*)(to * 12 + key);
@@ -1318,7 +1318,7 @@ static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent)
     ReadKeys(a, b, value, tangent);
 }
 
-static void getKeyFS(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyFS(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_SHORT half;
     KEY_FLOAT tmp;
@@ -1331,7 +1331,7 @@ static void getKeyFS(u32 key, int from, int to, f32* value, f32* tangent)
     READ_SHORT(tangent[1], b + 4);
 }
 
-static void getKeyFC(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyFC(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_FLOAT tmp;
     u8* a = (u8*)(from * 6 + key);
@@ -1343,7 +1343,7 @@ static void getKeyFC(u32 key, int from, int to, f32* value, f32* tangent)
     READ_CHAR(tangent[1], b + 4);
 }
 
-static void getKeySF(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeySF(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_SHORT half;
     KEY_FLOAT tmp;
@@ -1359,7 +1359,7 @@ static void getKeySF(u32 key, int from, int to, f32* value, f32* tangent)
 /* Keys of shorts lie on even addresses in some files. */
 int key_is_aligned = 0;
 
-static void getKeySS(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeySS(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_SHORT half;
 
@@ -1380,7 +1380,7 @@ static void getKeySS(u32 key, int from, int to, f32* value, f32* tangent)
     }
 }
 
-static void getKeySC(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeySC(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_SHORT half;
     u8* a = (u8*)(from * 4 + key);
@@ -1392,7 +1392,7 @@ static void getKeySC(u32 key, int from, int to, f32* value, f32* tangent)
     READ_CHAR(tangent[1], b + 2);
 }
 
-static void getKeyCF(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyCF(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_FLOAT tmp;
     u8* a = (u8*)(from * 9 + key);
@@ -1404,7 +1404,7 @@ static void getKeyCF(u32 key, int from, int to, f32* value, f32* tangent)
     READ_FLOAT(tangent[1], b + 1);
 }
 
-static void getKeyCS(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyCS(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_SHORT half;
     u8* a = (u8*)(from * 5 + key);
@@ -1416,7 +1416,7 @@ static void getKeyCS(u32 key, int from, int to, f32* value, f32* tangent)
     READ_SHORT(tangent[1], b + 1);
 }
 
-static void getKeyCC(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyCC(u32 key, int from, int to, float* value, float* tangent)
 {
     u8* a = (u8*)(from * 3 + key);
     u8* b = (u8*)(to * 3 + key);
@@ -1427,7 +1427,7 @@ static void getKeyCC(u32 key, int from, int to, f32* value, f32* tangent)
     READ_CHAR(tangent[1], b + 1);
 }
 
-static void getKeyF(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyF(u32 key, int from, int to, float* value, float* tangent)
 {
     KEY_FLOAT tmp;
     u8* a = (u8*)(from * 4 + key);
@@ -1437,7 +1437,7 @@ static void getKeyF(u32 key, int from, int to, f32* value, f32* tangent)
     READ_FLOAT(value[1], b);
 }
 
-static void getKeyNone(u32 key, int from, int to, f32* value, f32* tangent)
+static void getKeyNone(u32 key, int from, int to, float* value, float* tangent)
 {
 }
 

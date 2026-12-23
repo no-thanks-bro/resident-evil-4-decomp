@@ -540,8 +540,8 @@ void MessageControl::MesSet(u32 mes_no, int x, int y, u32 attr, int no, u8 color
         Message* m = &mes[no];
 
         m->init(mes_no, x, y, attr, color, font);
-        m->scale_x = (f32)m->width / (f32)font->width;
-        m->scale_y = (f32)m->height / (f32)font->height;
+        m->scale_x = (float)m->width / (float)font->width;
+        m->scale_y = (float)m->height / (float)font->height;
         if (!(attr & ATTR_NO_MOVE)) {
             m->old_stop_flag = pG->stop_flag[0];
             if (!(attr & ATTR_EVENT)) {
@@ -863,8 +863,8 @@ static void setTexture(TEXHeader*& tex, OTW* otw)
 static void drawSprite(MES_CHAR* c, OTW* otw)
 {
     MessageFont* font = c->font;
-    f32 y = c->y * 1.17f;
-    f32 h = c->height;
+    float y = c->y * 1.17f;
+    float h = c->height;
     int x = c->x;
     int x0 = (x + 1792) << 4;
     int x1 = x + 1792;

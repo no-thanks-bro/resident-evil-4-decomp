@@ -121,7 +121,7 @@ static void setCarrier()
                 pWork->em[0].addModel(pWork->item);
             }
             pWork->est_id = EspPullCoreKind();
-            EstSet(obj, 0xFFFFFFFF, NULL, NULL, 0, 0x2D, 0x801, pWork->est_id, NULL, NULL);
+            EstSet(obj, -1, NULL, NULL, 0, 0x2D, 0x801, pWork->est_id, NULL, NULL);
             SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
@@ -168,7 +168,7 @@ static void startTask()
     SceEventStart(false);
     pWork->em[0].setFindPL();
     pWork->em[0].setNoSuspend(true);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 9, 1, 3, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 9, 1, 3, NULL, NULL);
     cEm* em = pWork->em[0].getPtr();
     if (em) {
         em->r_no[0] = 1;

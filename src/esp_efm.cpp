@@ -393,7 +393,7 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
                 w->model_no = model->serial_no;
                 w->parent = model->getPartsPtr(w->parts_no);
                 if (ofs) {
-                    PSVECAdd(&obj->pos, (Vec*)ofs, &obj->pos);
+                    PSVECAdd(&obj->pos, ofs, &obj->pos);
                 }
             }
         } else {
@@ -403,7 +403,7 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
         break;
     }
     if (w->flag & 0x4) {
-        EstSet(obj, 0xFFFFFFFF, NULL, NULL, tbl->prm_sub[0], tbl->prm_sub[1], 0, 0, obj, NULL);
+        EstSet(obj, -1, NULL, NULL, tbl->prm_sub[0], tbl->prm_sub[1], 0, 0, obj, NULL);
     }
     if (w->flag & 0x8) {
         u32 motion;
@@ -567,7 +567,7 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     }
     obj->matUpdate();
     if (w->flag & 0x4) {
-        EstSet(obj, 0xFFFFFFFF, NULL, NULL, tbl->prm_sub[0], tbl->prm_sub[1], 0, 0, obj, NULL);
+        EstSet(obj, -1, NULL, NULL, tbl->prm_sub[0], tbl->prm_sub[1], 0, 0, obj, NULL);
     }
     if (tbl->prm_sub[2]) {
         EfmSetTexRender(obj, tbl->prm_sub[2] - 1);

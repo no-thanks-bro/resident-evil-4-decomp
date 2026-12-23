@@ -104,8 +104,8 @@ int RouteCkToEm(cEm* em, cEm* target, tagVec* pos, u32 flag)
         }
     }
     ROUTE_POINT* p = ROUTE_POINTS();
-    f32 dx = em->pos.x - p[em->route_point].pos.x;
-    f32 dz = em->pos.z - p[em->route_point].pos.z;
+    float dx = em->pos.x - p[em->route_point].pos.x;
+    float dz = em->pos.z - p[em->route_point].pos.z;
     atari |= 0x80;
     if (dx * dx + dz * dz < 62500.0f || (next != em->route_point && hitCheck(&from, &p[next].pos, atari, flag) == 0)) {
         em->route_point = next;
@@ -119,8 +119,8 @@ void RouteCkEscEm(cEm* em, cEm* target, tagVec* pos)
 {
     u32 atari = em->atari_info.flag;
 
-    PSVECSubtract(&em->pos, &target->pos, (Vec*)pos);
-    PSVECAdd((Vec*)pos, &em->pos, (Vec*)pos);
+    PSVECSubtract(&em->pos, &target->pos, pos);
+    PSVECAdd(pos, &em->pos, pos);
     em->route_near = getNearPointEm(em, 0, atari);
     if (em->route_near == -1) {
         return;
@@ -130,12 +130,12 @@ void RouteCkEscEm(cEm* em, cEm* target, tagVec* pos)
     if (p->link_num == 0) {
         return;
     }
-    f32 ang = GetXZAngle(&em->pos, &target->pos);
-    f32 max = 0.0f;
+    float ang = GetXZAngle(&em->pos, &target->pos);
+    float max = 0.0f;
     for (u32 i = 0; i < p->link_num; i++) {
         ROUTE_LINK* link = &ROUTE_LINKS()[p->link + i];
         ROUTE_POINT* q = &ROUTE_POINTS()[link->point];
-        f32 d = ABSF(Muku(&em->pos, &q->pos, ang, PI));
+        float d = ABSF(Muku(&em->pos, &q->pos, ang, PI));
         if (d < max) {
             continue;
         }
@@ -220,20 +220,20 @@ int RouteCkToPos(cEm* em, tagVec* target, tagVec* pos, u32 flag, float* height)
         }
     }
     ROUTE_POINT* p = ROUTE_POINTS();
-    f32 dx = em->pos.x - p[em->route_point].pos.x;
-    f32 dz = em->pos.z - p[em->route_point].pos.z;
+    float dx = em->pos.x - p[em->route_point].pos.x;
+    float dz = em->pos.z - p[em->route_point].pos.z;
     atari |= 0x80;
     if (dx * dx + dz * dz < 62500.0f || (next != em->route_point && hitCheck(&from, &p[next].pos, atari, flag) == 0)) {
         em->route_point = next;
     }
     *pos = ROUTE_POINTS()[em->route_point].pos;
     if (height) {
-        f32 max = from.y - to.y;
+        float max = from.y - to.y;
         max = ABSF(max);
         next = em->route_point;
         next = table[pG->route->point_num * next + em->route_goal];
         while (next != -1) {
-            f32 d = from.y - ROUTE_POINTS()[next].pos.y;
+            float d = from.y - ROUTE_POINTS()[next].pos.y;
             d = ABSF(d);
             if (max < d) {
                 max = d;
@@ -288,8 +288,8 @@ int RouteCkPosToPos(tagVec* start, tagVec* target, tagVec* pos)
         return 1;
     }
     ROUTE_POINT* p = ROUTE_POINTS();
-    f32 dx = from.x - p[no].pos.x;
-    f32 dz = from.z - p[no].pos.z;
+    float dx = from.x - p[no].pos.x;
+    float dz = from.z - p[no].pos.z;
     if (dx * dx + dz * dz < 62500.0f) {
         *pos = p[next].pos;
         return 0;
@@ -321,7 +321,7 @@ int RouteCkConnectPosCk(tagVec* a, tagVec* b)
     return ROUTE_NEXT(from, to) != -1;
 }
 
-inline f32 getDistance(tagVec* a, tagVec* b)
+inline float getDistance(tagVec* a, tagVec* b)
 {
     return SQRTF((a->x - b->x) * (a->x - b->x) + (a->y - b->y) * (a->y - b->y) + (a->z - b->z) * (a->z - b->z));
 }
@@ -379,7 +379,7 @@ int RouteCkGetPointNumber()
 float RouteCkGetDist(int from, int to)
 {
     Vec d;
-    f32 dist = 0.0f;
+    float dist = 0.0f;
 
     if (from == to) {
         return dist;
@@ -444,7 +444,7 @@ static int getNearPointEm(cEm* em, int no_hit, u32 atari)
 /* The nearest point that can be reached straight from a place, out of the ten nearest ones. */
 static int getNearPoint(tagVec* pos, int no_hit, u32 atari)
 {
-    f32 dist[10];
+    float dist[10];
     int no[10];
     int i, j, k;
 
@@ -465,7 +465,7 @@ static int getNearPoint(tagVec* pos, int no_hit, u32 atari)
     }
     ROUTE_POINT* p = ROUTE_POINTS();
     for (i = 0; i < point_num; i++, p++) {
-        f32 d = (pos->x - p->pos.x) * (pos->x - p->pos.x) + (pos->y - p->pos.y) * (pos->y - p->pos.y) +
+        float d = (pos->x - p->pos.x) * (pos->x - p->pos.x) + (pos->y - p->pos.y) * (pos->y - p->pos.y) +
                 (pos->z - p->pos.z) * (pos->z - p->pos.z);
         for (j = num; j > 0; j--) {
             if (dist[j - 1] < d) {

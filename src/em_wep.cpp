@@ -207,7 +207,7 @@ static void checkDamage(cEmWep* em)
             SndCall(wk->se_damage[0], wk->se_damage[1], &em->pos, wk->se_damage[2], 0, em);
         }
         if (wk->eff_damage[0] != 0xFF && wk->eff_damage[1] != 0xFF) {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff_damage[0], wk->eff_damage[1], 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, &em->ang, wk->eff_damage[0], wk->eff_damage[1], 0, 0, NULL, NULL);
         }
         STA_ON(STATUS_FLAG_2E);
         GameAddPoint(LVADD_9);
@@ -229,7 +229,7 @@ static void checkDamage(cEmWep* em)
         ang.x = 0.0f;
         ang.y = GetXZAngle(&em->pos, &camera->pos);
         ang.z = 0.0f;
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, &ang, 0x10, 0x42, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, &ang, 0x10, 0x42, 0, 0, NULL, NULL);
         if (wk->owner) {
             SndCall(8, 0x96, &em->pos, wk->owner->id, 0, em);
         }
@@ -246,8 +246,8 @@ static void checkDamage(cEmWep* em)
     case 12:
         STA_ON(STATUS_FLAG_2E);
         GameAddPoint(LVADD_9);
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0xD, 0, 0, NULL, NULL);
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x1A, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0xD, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0x1A, 0, 0, NULL, NULL);
         SndCall(1, 0x14, &em->pos, 0, 0, em);
         STA_ON(STATUS_FLAG_08);
         pos = em->pos;
@@ -261,7 +261,7 @@ static void checkDamage(cEmWep* em)
     case 0:
     case 2:
         if (wk->eff_damage[0] != 0xFF && wk->eff_damage[1] != 0xFF) {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff_damage[0], wk->eff_damage[1], 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, &em->ang, wk->eff_damage[0], wk->eff_damage[1], 0, 0, NULL, NULL);
         }
         em->r_no[0] = 1;
         em->r_no[1] = 2;
@@ -307,7 +307,7 @@ void cEmWep::move()
             wk->eff_timer--;
             if (wk->eff_timer == 0) {
                 PSMTXMultVec(em->getPartsPtr(wk->eff_parts)->mat, &wk->eff_pos, &v);
-                EstSet(NULL, 0xFFFFFFFF, &v, NULL, wk->eff_always[0], wk->eff_always[1], 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &v, NULL, wk->eff_always[0], wk->eff_always[1], 0, 0, NULL, NULL);
                 wk->eff_timer = wk->eff_time;
             }
         }
@@ -536,7 +536,7 @@ static void r1_fall(cEmWep* em)
                     SndCall(wk->se_fall[0], wk->se_fall[1], &em->pos, wk->se_fall[2], 0, em);
                 }
                 if (wk->eff_fall[0] != 0xFF && wk->eff_fall[1] != 0xFF) {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff_fall[0], wk->eff_fall[1], 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->eff_fall[0], wk->eff_fall[1], 0, 0, em, NULL);
                 }
             }
             EffectEspDelete(0, wk->esp_no, em, NULL);
@@ -611,7 +611,7 @@ static void r1_fall(cEmWep* em)
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
             if (wk->eff_water[0] != 0xFF && wk->eff_water[1] != 0xFF) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
             }
             SndCall(6, 0x17, &em->pos, 0, 0, em);
             wk->in_water = 1;
@@ -698,7 +698,7 @@ static void r1_throw(cEmWep* em)
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
             if (wk->eff_water[0] != 0xFF && wk->eff_water[1] != 0xFF) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
             }
             SndCall(6, 0x17, &em->pos, 0, 0, em);
             wk->in_water = 1;
@@ -765,7 +765,7 @@ static void r1_throwScythe(cEmWep* em)
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
             if (wk->eff_water[0] != 0xFF && wk->eff_water[1] != 0xFF) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
             }
             SndCall(6, 0x17, &em->pos, 0, 0, em);
             wk->in_water = 1;
@@ -933,7 +933,7 @@ static void r1_shot(cEmWep* em)
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
             if (wk->eff_water[0] != 0xFF && wk->eff_water[1] != 0xFF) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
             }
             SndCall(6, 0x17, &em->pos, 0, 0, em);
             wk->in_water = 1;
@@ -951,7 +951,7 @@ static void r1_shotArrow(cEmWep* em)
 
     switch (em->r_no[2]) {
     case 0:
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 7, 0x800, wk->esp_no, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 7, 0x800, wk->esp_no, em, NULL);
         wk->timer = 0;
         wk->count = 90;
         wk->hit_timer = 3;
@@ -981,7 +981,7 @@ static void r1_shotArrow(cEmWep* em)
         wk->bomb_timer = 63;
         wk->count = 15;
         wk->timer = 0;
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2F, 8, 0x800, wk->esp_no, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x2F, 8, 0x800, wk->esp_no, em, NULL);
         em->r_no[2]++;
     case 3:
         em->partsWorldCalc();
@@ -1064,7 +1064,7 @@ static void r1_shotArrow(cEmWep* em)
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
             if (wk->eff_water[0] != 0xFF && wk->eff_water[1] != 0xFF) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
             }
             SndCall(6, 0x17, &em->pos, 0, 0, em);
             wk->in_water = 1;
@@ -1155,9 +1155,9 @@ static void bombRocket(cEmWep* em)
     ang.y = GetXZAngle(&parts->world, &camera->pos);
     ang.z = 0.0f;
     if (dist < 16000000.0f) {
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, &ang, 0x10, 0x48, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, &ang, 0x10, 0x48, 0, 0, NULL, NULL);
     } else {
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, &ang, 0x10, 0x41, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, &ang, 0x10, 0x41, 0, 0, NULL, NULL);
     }
     em->hp = 0;
     if (wk->owner) {
@@ -1182,8 +1182,8 @@ static void bombArrow(cEmWep* em)
     EffectEspDelete(0, wk->esp_no, em, NULL);
     EffectEspgenDelete(0, wk->esp_no, em);
     EffectEfmDelete(0, wk->esp_no, em);
-    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0xD, 0, 0, NULL, NULL);
-    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x1A, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0xD, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0x1A, 0, 0, NULL, NULL);
     em->hp = 0;
     SndCall(8, 0x15, &em->pos, 0x39, 0, em);
     STA_ON(STATUS_FLAG_08);
@@ -1231,9 +1231,9 @@ static void r1_bombThrow(cEmWep* em)
         axis.y = GetXZAngle(&parts->world, &camera->pos);
         axis.z = 0.0f;
         if (dist < 16000000.0f) {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &axis, 0x10, 0x48, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, &axis, 0x10, 0x48, 0, 0, NULL, NULL);
         } else {
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, &axis, 0x10, 0x41, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, &axis, 0x10, 0x41, 0, 0, NULL, NULL);
         }
         em->hp = 0;
         if (wk->owner) {
@@ -1299,7 +1299,7 @@ static void r1_bombThrow(cEmWep* em)
     if (wk->in_water == 0) {
         if (CheckInWater(em, 0)) {
             if (wk->eff_water[0] != 0xFF && wk->eff_water[1] != 0xFF) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, wk->eff_water[0], wk->eff_water[1], 0, 0, NULL, NULL);
             }
             SndCall(6, 0x17, &em->pos, 0, 0, em);
             wk->in_water = 1;
@@ -1332,8 +1332,8 @@ static void r1_flashThrow(cEmWep* em)
         wk->bomb_timer--;
     }
     if (wk->bomb_timer == 0) {
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 0x2F, 5, 0, 0, NULL, NULL);
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 0x2F, 6, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, NULL, 0x2F, 5, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 0x2F, 6, 0, 0, NULL, NULL);
         SndCall(1, 0x13, &em->pos, 0, 0, NULL);
         if (pG->pl_life > 0 && !pPL->dmg_info.isDamage()) {
             PlSetDamage(9, 0, 0);
@@ -1414,8 +1414,8 @@ static void r1_grenadeThrow(cEmWep* em)
         wk->bomb_timer--;
     }
     if (wk->bomb_timer == 0) {
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0xD, 0, 0, NULL, NULL);
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, (u32)0, 0x1A, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0xD, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, NULL, (u32)0, 0x1A, 0, 0, NULL, NULL);
         em->hp = 0;
         SndCall(1, 0x14, &em->pos, 0, 0, em);
         STA_ON(STATUS_FLAG_08);
@@ -1527,7 +1527,7 @@ static void plAvoidGrenade(cPlayer* pl)
         }
         MotionMove(pl, NULL);
         if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
-            EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
             SndCall(5, 5, &pl->pos, 0, 0, pl);
         }
         if (pl->work0) {
@@ -1549,7 +1549,7 @@ static void plDamageFront(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, wk->front_motion, NULL, 3, 1, 5);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         GameAddPoint(LVADD_11);
@@ -1591,7 +1591,7 @@ static void plDamageSide(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, wk->side_motion, NULL, 3, 1, 5);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         GameAddPoint(LVADD_11);
@@ -2197,7 +2197,7 @@ void cEmWep::setEffWater(u8 file, u8 no)
 
 void cEmWep::setEffAlways(u8 file, u8 no)
 {
-    EstSet(this, 0xFFFFFFFF, NULL, NULL, file, no, 0x800, wk.esp_no, this, NULL);
+    EstSet(this, -1, NULL, NULL, file, no, 0x800, wk.esp_no, this, NULL);
 }
 
 void cEmWep::setEffAlways2(u8 file, u8 no, u8 parts_no, tagVec* pos, short time)
@@ -2281,7 +2281,7 @@ static void plHeadBreak()
 
     if (isEffJpn()) {
         PlSetDamageSe(0xD);
-        EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x10, 0xA4, 0, 0, pPL, NULL);
+        EstSet(pPL, -1, NULL, NULL, 0x10, 0xA4, 0, 0, pPL, NULL);
         return;
     }
     pPL->setHead(0);
@@ -2306,8 +2306,8 @@ static void plHeadBreak()
         obj->light_info.flag = 1;
         Obj01SetEst(obj, 0xFFFFFFFF, 0xFFFFFFFF, 4, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
     }
-    EstSet(obj, 0xFFFFFFFF, NULL, NULL, 0x10, 0x46, 0, 0, obj, NULL);
-    EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x10, 0x45, 0, 0, pPL, NULL);
+    EstSet(obj, -1, NULL, NULL, 0x10, 0x46, 0, 0, obj, NULL);
+    EstSet(pPL, -1, NULL, NULL, 0x10, 0x45, 0, 0, pPL, NULL);
     SndCall(1, 0x3E, &pPL->pos, 0, 0, pPL);
 }
 

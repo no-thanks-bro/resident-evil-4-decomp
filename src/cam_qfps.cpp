@@ -123,17 +123,17 @@ QFPS_OFFSET g_transOfs[7][2][3] = {
     } },
 };
 
-static f32 up_back = 600.0f;      /* the player goes up: the camera so far behind him */
-static f32 up_height = 400.0f;    /* and so much lower */
-static f32 turn_right = PI / 3.0f;   /* how far the view turns */
-static f32 turn_left = PI / 3.0f;
-static f32 stick_max = 59.0f;
-static f32 slope_ratio = 1.0f / 3.0f;  /* how much of the slope the camera follows, from frame to frame */
-static f32 slope_smooth = 0.9f;
-static f32 down_height = 800.0f;
-static f32 side_rate = 1.0f;    /* how far to the sides a wall is looked for, 1.0 = the width of the view */
-static f32 near_rate = 0.8f;
-static f32 side_smooth = 0.6f;  /* how much of the last place stays, from frame to frame */
+static float up_back = 600.0f;      /* the player goes up: the camera so far behind him */
+static float up_height = 400.0f;    /* and so much lower */
+static float turn_right = PI / 3.0f;   /* how far the view turns */
+static float turn_left = PI / 3.0f;
+static float stick_max = 59.0f;
+static float slope_ratio = 1.0f / 3.0f;  /* how much of the slope the camera follows, from frame to frame */
+static float slope_smooth = 0.9f;
+static float down_height = 800.0f;
+static float side_rate = 1.0f;    /* how far to the sides a wall is looked for, 1.0 = the width of the view */
+static float near_rate = 0.8f;
+static float side_smooth = 0.6f;  /* how much of the last place stays, from frame to frame */
 
 #define GetAxis(m, no, v)  \
     {                      \
@@ -163,14 +163,14 @@ void CameraQuasiFPS::calcDepressionRatio()
         turn = 0.0f;
         return;
     }
-    if ((f32)Key.substick_x != 0.0f || (f32)Key.substick_y != 0.0f) {
+    if ((float)Key.substick_x != 0.0f || (float)Key.substick_y != 0.0f) {
         if (pSys->option_flag & 0x80000000) {
-            depression = -((f32)Key.substick_y / stick_max);
+            depression = -((float)Key.substick_y / stick_max);
         } else {
-            depression = (f32)Key.substick_y / stick_max;
+            depression = (float)Key.substick_y / stick_max;
         }
         depression = depression < -1.0f ? -1.0f : (depression > 1.0f ? 1.0f : depression);
-        f32 x = -(f32)Key.substick_x / stick_max;
+        float x = -(float)Key.substick_x / stick_max;
         if (x < 0.0f) {
             turn = turn_right * x;
         } else {
@@ -248,8 +248,8 @@ void CameraQuasiFPS::calcBaseMatrix(Mtx m)
             break;
         case 0x8000: {
             Vec v;
-            f32 back = up_back;
-            f32 height = up_height;
+            float back = up_back;
+            float height = up_height;
 
             PSVECScale(&z, &v, back);
             PSVECSubtract(&pos, &v, &pos);
@@ -284,7 +284,7 @@ void CameraQuasiFPS::setBlendCount(int count)
     blend_max = blend_cnt = count;
 }
 
-void CameraQuasiFPS::setFloorRatio(f32 ratio)
+void CameraQuasiFPS::setFloorRatio(float ratio)
 {
     floor_ratio = ratio;
 }
@@ -409,15 +409,15 @@ void CameraQuasiFPS::calcOffset(QFPS_OFFSET* out)
 
     if (!(flag & 8)) {
         if (--blend_cnt > 0) {
-            blend_rate = (f32)blend_cnt / (f32)blend_max;
+            blend_rate = (float)blend_cnt / (float)blend_max;
         } else {
             flag &= ~4;
             blend_rate = 0.0f;
         }
     }
     if (flag & 4) {
-        f32 a = blend_rate;
-        f32 b = 1.0f - a;
+        float a = blend_rate;
+        float b = 1.0f - a;
 
         for (int i = 0; i < 3; i++) {
             VecLinearCombination(old_ofs[i].pos, a, now_ofs[i].pos, b, ofs[i].pos);
@@ -447,16 +447,16 @@ void CameraQuasiFPS::calcOffset(QFPS_OFFSET* out)
         up = ofs[1].target;
         pos = eye;
     } else if (depression > 0.0f) {
-        f32 a = depression;
-        f32 b = 1.0f - a;
+        float a = depression;
+        float b = 1.0f - a;
 
         VecLinearCombination(ofs[0].pos, a, ofs[1].pos, b, eye);
         VecLinearCombination(ofs[0].target, a, ofs[1].target, b, up);
         VecLinearCombination(ofs[0].pivot, a, ofs[1].pivot, b, target);
         pos = eye;
     } else if (depression < 0.0f) {
-        f32 a = -depression;
-        f32 b = 1.0f - a;
+        float a = -depression;
+        float b = 1.0f - a;
 
         VecLinearCombination(ofs[2].pos, a, ofs[1].pos, b, eye);
         VecLinearCombination(ofs[2].target, a, ofs[1].target, b, up);
@@ -501,8 +501,8 @@ void CameraQuasiFPS::hitCheck(Mtx m, QFPS_OFFSET* ofs, CAMERA_POINT* point)
 
     PSMTXMultVec(m, &ofs->pivot, &from);
     PSMTXMultVec(m, &ofs->pos, &to);
-    f32 t = Vu0Sinf(ofs->fovy * PI / 360.0f) / Vu0Cosf(ofs->fovy * PI / 360.0f);
-    f32 width = t * ZNEAR * (4.0f / 3.0f) * side_rate;
+    float t = Vu0Sinf(ofs->fovy * PI / 360.0f) / Vu0Cosf(ofs->fovy * PI / 360.0f);
+    float width = t * ZNEAR * (4.0f / 3.0f) * side_rate;
     Vec up = { 0.0f, 1.0f, 0.0f };
     Vec d;
 
@@ -554,8 +554,8 @@ void CameraQuasiFPS::hitCheck(Mtx m, QFPS_OFFSET* ofs, CAMERA_POINT* point)
     point->roll = ofs->roll;
     point->fovy = ofs->fovy;
     if (center || left || right) {
-        f32 min = PSVECDistance(&point->pos, &ofs->pivot);
-        f32 dist;
+        float min = PSVECDistance(&point->pos, &ofs->pivot);
+        float dist;
 
         if (center) {
             dist = PSVECDistance(&center_pos, &ofs->pivot);
@@ -666,13 +666,13 @@ static void correctOffset(QFPS_OFFSET* ofs)
     Vec d;
 
     PSVECSubtract(&ofs->pivot, &ofs->pos, &d);
-    f32 len = PSVECMag(&d);
+    float len = PSVECMag(&d);
     if (d.x == 0.0f && d.y == 0.0f && d.z == 0.0f) {
         d.x = d.y = d.z = 0.0f;
     } else {
         PSVECNormalize(&d, &d);
     }
-    f32 rate = (-near_rate * 400.0f - ofs->pos.z) / d.z;
+    float rate = (-near_rate * 400.0f - ofs->pos.z) / d.z;
     if (len < rate) {
         PSVECScale(&d, &d, rate);
         PSVECAdd(&ofs->pos, &d, &ofs->pivot);

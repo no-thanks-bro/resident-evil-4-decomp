@@ -56,7 +56,7 @@ static void setEffect()
     obj->motion.seq_speed = 0.0f;
     obj->be_flag |= BE_NO_CLIP;
     obj->setNoSuspend(1);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
     EspGenSetMoveLoop(200);
 }
 

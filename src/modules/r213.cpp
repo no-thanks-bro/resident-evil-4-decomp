@@ -228,7 +228,7 @@ static void nestInit()
         tbl->field_0x01 = 0;
         tbl->tex[0].no = 0xF7;
         tbl->tex[0].render_no = pWork->tex_render->no;
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 2, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 0, pWork->tex_render->est_flag | 1, 2, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(0x12);
     if (obj) {
@@ -239,7 +239,7 @@ static void nestInit()
         obj->overlay_rate = 180;
         obj->model_info->setSpecular(0xFF, 0xFF, 0xFF);
     }
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 1, 2, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 2, NULL, NULL);
     SceExec(SCE_TASK_ANY, (void*)nestTask, NULL, 0, SCE_PRIORITY_2, NULL);
     cObj* nest = SmdGetObjPtr(0x12);
     if (nest) {
@@ -660,7 +660,7 @@ static void bridgeMove(float ang, u8 is_first)
         SceSleep(1);
     }
     if (is_first == true) {
-        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 13, 1, 6, NULL, NULL);
+        EstSet(NULL, -1, NULL, NULL, 1, 13, 1, 6, NULL, NULL);
     }
     for (int i = 0; i < 10; i++) {
         shake -= shake_sub;
@@ -759,7 +759,7 @@ static void chainDamage(int no, int obj_no, int hit_no, int flag)
                     ang.x = 0.0f;
                     ang.y = 0.0f;
                     ang.z = 0.0f;
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 1, 10, 1, 5, NULL, NULL);
+                    EstSet(NULL, -1, &pos, &ang, 1, 10, 1, 5, NULL, NULL);
                     chainSet(CHAIN_CUT, no, obj_no, hit_no, flag);
                 }
             }
@@ -820,9 +820,9 @@ static void leverPull()
         SceSleep(10);
         RSF_ON(pG->room_no, RSF_BRIDGE_HALF);
         obj = SmdGetObjPtr(0x40);
-        EstSet(NULL, 0xFFFFFFFF, &obj->pos, &obj->ang, 1, 12, 1, 6, NULL, NULL);
+        EstSet(NULL, -1, &obj->pos, &obj->ang, 1, 12, 1, 6, NULL, NULL);
         obj = SmdGetObjPtr(0x41);
-        EstSet(NULL, 0xFFFFFFFF, &obj->pos, &obj->ang, 1, 12, 1, 6, NULL, NULL);
+        EstSet(NULL, -1, &obj->pos, &obj->ang, 1, 12, 1, 6, NULL, NULL);
         SndCall(6, 8, &obj->pos, 0, 0, NULL);
         bridgeMove(pWork->ang + 0.1f * PI / 180.0f, false);
         while (!CamCtrl.IsMotionEnd()) {
@@ -899,7 +899,7 @@ static void bridgeFall()
     if (bridge) {
         SndCall(6, 9, &bridge->pos, 0, 0, NULL);
     }
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 15, 1, 7, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 15, 1, 7, NULL, NULL);
     bridgeMove(PI / 2.0f, false);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);

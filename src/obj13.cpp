@@ -537,7 +537,7 @@ static void Ladder_PlClimb(cPlayer* pl)
     LADDER_WORK* wk = &obj->wk;
     Mtx m;
     Vec vec;
-    f32 floor;
+    float floor;
 
     pl->motion_data = pPL->catch_em->motion_data;
     STA_ON(STATUS_FLAG_2D);
@@ -737,7 +737,7 @@ static void Ladder_SubClimb()
     Mtx m;
     Vec pos;
     Vec ang;
-    f32 floor;
+    float floor;
 
     wk->flag |= 4;
     sub->dmg_info.set(0, 2);

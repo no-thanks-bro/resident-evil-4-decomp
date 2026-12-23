@@ -162,9 +162,9 @@ cPlAda::cPlAda()
 void cPlAda::construct2()
 {
     if (pG->pl_costume == 1) {
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0u, 0x59, 0x800, 0, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0u, 0x59, 0x800, 0, NULL, NULL);
     } else if (pG->room_no == 0x508 || pG->room_no == 0x509 || pG->room_no == 0x50B) {
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 3, 0xB, 0x800, 0, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 3, 0xB, 0x800, 0, NULL, NULL);
     }
 }
 

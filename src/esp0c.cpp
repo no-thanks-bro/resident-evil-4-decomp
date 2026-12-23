@@ -33,10 +33,10 @@ void cEsp0c::move()
     control.color.a = start_color.a;
     control.speed = speed;
     if (wk->in_water == 1) {
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, wk->water_eff_no, wk->water_est_no, core.flag, core.kind,
+        EstSet(NULL, -1, &pos, &ang, wk->water_eff_no, wk->water_est_no, core.flag, core.kind,
                core.owner, &control);
     } else {
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, wk->eff_no, wk->est_no, core.flag, core.kind, core.owner,
+        EstSet(NULL, -1, &pos, &ang, wk->eff_no, wk->est_no, core.flag, core.kind, core.owner,
                &control);
     }
     PushEsp(this);

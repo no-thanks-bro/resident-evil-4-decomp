@@ -193,7 +193,7 @@ static void checkDamage(cEmTorch* em)
     }
     LifeDownSet(em, damage, 0);
     if (em->type == 5) {
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, wk->eff, 1, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, &em->ang, wk->eff, 1, 0, 0, NULL, NULL);
     }
     if (em->hp <= 0) {
         switch (em->dmg_info.kind) {
@@ -237,7 +237,7 @@ static void checkDamage(cEmTorch* em)
             SndCall(1, 0x3F, &em->pos, 0, 0, em);
         }
         if (wk->eff != 0xFF) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 1, 0, 0, em, NULL);
+            EstSet(em, -1, NULL, NULL, wk->eff, 1, 0, 0, em, NULL);
         }
     }
 }
@@ -256,13 +256,13 @@ static void breakTorch(cEmTorch* em, u32 type)
             switch (type) {
             case 0:
             default:
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 2, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff, 2, 0, 0, em, NULL);
                 break;
             case 1:
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 2, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff, 2, 0, 0, em, NULL);
                 break;
             case 2:
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 3, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff, 3, 0, 0, em, NULL);
                 break;
             }
             break;
@@ -398,7 +398,7 @@ static void r1_fall(cEmTorch* em)
             EffectEspDelete(1, wk->eff_id, em, NULL);
             EffectEspgenDelete(1, wk->eff_id, em);
             EffectEfmDelete(1, wk->eff_id, em);
-            EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->eff, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &em->pos, NULL, wk->eff, 2, 0, 0, NULL, NULL);
             SndCall(6, 0x58, &em->pos, 0, 0, em);
             DmgMgr.set(DMG_TYPE_FIRE_5, 0x4B, &em->pos, 2500.0f, 1500.0f);
             em->be_flag &= ~BE_TRANS;
@@ -459,7 +459,7 @@ void cEmTorch::setEff(u8 no)
 
     p->eff = no;
     if (hp > 0) {
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, p->eff, 0, 1, p->eff_id, this, NULL);
+        EstSet(this, -1, NULL, NULL, p->eff, 0, 1, p->eff_id, this, NULL);
     }
 }
 

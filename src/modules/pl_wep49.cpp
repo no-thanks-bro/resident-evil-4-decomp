@@ -84,7 +84,7 @@ void cObjTompsonAda::moveFire()
             mot = WepData(42);
         }
         MotionSetCore(this, &motion, (void*)mot, NULL, 0, 0, 0);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x49, 0, 0, 0, this, NULL);
+        EstSet(this, -1, NULL, NULL, 0x49, 0, 0, 0, this, NULL);
         SndCall(2, 0, &parts->world, 0, 0, NULL);
         SndCall(2, 0x15, &pos, 0, 0, NULL);
         STA_ON(STATUS_FLAG_08);

@@ -24,12 +24,12 @@ struct FILTER06::FIL06FREE {
     u8 b;
     u8 a;
     _GXColor color;        /* 0x1C: the colour now */
-    f32 now_r;             /* 0x20 */
-    f32 now_g;             /* 0x24 */
-    f32 now_b;             /* 0x28 */
-    f32 now_a;             /* 0x2C */
-    f32 speed;             /* 0x30: how fast the alpha changes */
-    f32 length;            /* 0x34: of a drop, in frames of its movement */
+    float now_r;             /* 0x20 */
+    float now_g;             /* 0x24 */
+    float now_b;             /* 0x28 */
+    float now_a;             /* 0x2C */
+    float speed;             /* 0x30: how fast the alpha changes */
+    float length;            /* 0x34: of a drop, in frames of its movement */
     u8 alpha_min;          /* 0x38 */
 };
 
@@ -53,8 +53,8 @@ void cParticle06::move()
     Vec diff;
     Vec dir;
     Vec back;
-    f32 dist;
-    f32 near;
+    float dist;
+    float near;
     int n;
 
     PSVECAdd(&pos, &speed, &pos);
@@ -218,7 +218,7 @@ int FILTER06::rain_render(OTW* otw, FIL06FREE* free)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000), SCE_GS_FRAME_1);
 
     cParticle06* p = free->particle;
-    f32 length = free->length;
+    float length = free->length;
     for (u32 i = 0; i < free->num; i++, p++) {
         from.a = p->alpha_now >> 2;
         to.a = p->alpha_now;
@@ -239,7 +239,7 @@ int FILTER06::rain_render(OTW* otw, FIL06FREE* free)
     return count > 0;
 }
 
-void Filter06SetParam(int num, u8 r, u8 g, u8 b, u8 a, f32 speed, f32 alpha, tagVEC& move, tagVEC& random, f32 length,
+void Filter06SetParam(int num, u8 r, u8 g, u8 b, u8 a, float speed, float alpha, tagVEC& move, tagVEC& random, float length,
                       u8 alpha_min)
 {
     FILTER06::FIL06FREE* free = (FILTER06::FIL06FREE*)g_filter.get(FILTER_NO_06)->work;

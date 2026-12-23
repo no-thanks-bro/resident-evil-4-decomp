@@ -212,7 +212,7 @@ void cPl0f::move()
             wk->wave_time--;
         } else {
             wk->wave_time = 29;
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 7, 0, 0x35, em, NULL);
+            EstSet(em, -1, NULL, NULL, 15, 7, 0, 0x35, em, NULL);
         }
     }
     if (wk->chain) {
@@ -365,7 +365,7 @@ static void Pl0f_R0_Init(cPl0f* em)
     }
     wk->core = EspPullCoreKind();
     if (pG->room_no != 0x10D && pG->room_no != 0x10E) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 15, 0x800, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 15, 0x800, 0, em, NULL);
     }
     Pl0fAnchorSet(em);
     Pl0fChainSet(em);
@@ -580,7 +580,7 @@ static void Pl0f_R1_04(cPl0f* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 31), NULL, 0, 5, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 11, 0, 0x35, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 11, 0, 0x35, em, NULL);
         LifeDownSet2(em, 100, 0, 1);
         em->getPartsPtr(1)->ang.y = 0.0f;
         wk->time = 60;
@@ -635,7 +635,7 @@ static void Pl0f_R1_05(cPl0f* em)
     switch (em->r_no[2]) {
     case 0:
         MotionSetCore(em, &em->motion, EmMotion(em, 34), NULL, 0, 5, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 12, 0, 0x35, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 12, 0, 0x35, em, NULL);
         SndCall(8, 0x17, &em->pos, 15, 0, NULL);
         wk->time = 60;
         em->r_no[2]++;
@@ -692,7 +692,7 @@ static void Pl0f_R1_08(cPl0f* em)
     case 1:
         wk->count++;
         if (wk->count & 1) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 10, 0, 0x35, em, NULL);
+            EstSet(em, -1, NULL, NULL, 1, 10, 0, 0x35, em, NULL);
         }
         if (wk->time) {
             wk->time--;
@@ -754,7 +754,7 @@ static void Pl0f_R1_0A(cPl0f* em)
     case 1:
         wk->count++;
         if (wk->count & 1) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 10, 0, 0x35, em, NULL);
+            EstSet(em, -1, NULL, NULL, 1, 10, 0, 0x35, em, NULL);
         }
         if (wk->time) {
             wk->time--;
@@ -816,7 +816,7 @@ static void Pl0f_R1_0C(cPl0f* em)
     case 1:
         wk->count++;
         if (wk->count & 1) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 1, 10, 0, 0x35, em, NULL);
+            EstSet(em, -1, NULL, NULL, 1, 10, 0, 0x35, em, NULL);
         }
         if (wk->time) {
             wk->time--;
@@ -978,7 +978,7 @@ static void Pl0fEffect(cPl0f* em)
         return;
     }
     if (wk->slip_abs > RAD(140.0f) && wk->speed > 30.0f && !(pG->frame_cnt[0] & 3)) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 0x1D, 0, 0x35, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 0x1D, 0, 0x35, em, NULL);
     }
     if (wk->speed < 150.0f) {
         return;
@@ -991,9 +991,9 @@ static void Pl0fEffect(cPl0f* em)
         if (!turn) {
             turn = 1;
             if (wk->slip_ang < 0.0f) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 3, 0, 0x35, em, NULL);
+                EstSet(em, -1, NULL, NULL, 15, 3, 0, 0x35, em, NULL);
             } else {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 4, 0, 0x35, em, NULL);
+                EstSet(em, -1, NULL, NULL, 15, 4, 0, 0x35, em, NULL);
             }
             SndCall(8, 0xC, &em->pos, 15, 0, NULL);
         }
@@ -1002,26 +1002,26 @@ static void Pl0fEffect(cPl0f* em)
     }
     wave_count++;
     if (wave_count & 1) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 0, 0, 0x35, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 0, 0, 0x35, em, NULL);
     }
     if (ang < PI * 2.0f / 3.0f) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 1, 0, 0x35, em, NULL);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 2, 0, 0x35, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 1, 0, 0x35, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 2, 0, 0x35, em, NULL);
     }
     se_count++;
     if (se_count % 20 == 0) {
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 9, 0, 0x35, em, NULL);
+        EstSet(em, -1, NULL, NULL, 15, 9, 0, 0x35, em, NULL);
         SndCall(8, 0x12, &em->pos, 15, 0, NULL);
     }
     if (STA_CK(STATUS_FLAG_28)) {
         if (aim_count < 5) {
             aim_count++;
         } else {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 5, 0, 0x35, em, NULL);
+            EstSet(em, -1, NULL, NULL, 15, 5, 0, 0x35, em, NULL);
         }
     } else {
         if (aim_count) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 15, 8, 0, 0x35, em, NULL);
+            EstSet(em, -1, NULL, NULL, 15, 8, 0, 0x35, em, NULL);
         }
         aim_count = 0;
     }
@@ -2326,7 +2326,7 @@ static void PlBoat_05(cPlayer* pl)
         pl->work_f = pl->ang.y;
         pPL->endCamera();
         PlFallCamSet(pl);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 15, 0x15, 0, 0x35, boat, NULL);
+        EstSet(pl, -1, NULL, NULL, 15, 0x15, 0, 0x35, boat, NULL);
         pl->work2 = 26;
         pl->setRightHand(0);
         SndCall(8, 0x16, &pl->pos, 15, 0, NULL);
@@ -2356,7 +2356,7 @@ static void PlBoat_05(cPlayer* pl)
         if (pl->work2) {
             pl->work2--;
             if (pl->work2 == 0) {
-                EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 15, 0x14, 0, 0x35, pl, NULL);
+                EstSet(NULL, -1, &pl->pos, NULL, 15, 0x14, 0, 0x35, pl, NULL);
                 SndCall(8, 2, &pl->pos, 15, 0, NULL);
                 SndStrVolSet(0, 5, 70, 1);
             }
@@ -2410,7 +2410,7 @@ static void PlBoat_06(cPlayer* pl)
         } else {
             PlSwimCamFarSet(pl);
             pl->work3 = 90;
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 15, 14, 0, 0x34, pl, NULL);
+            EstSet(NULL, -1, NULL, NULL, 15, 14, 0, 0x34, pl, NULL);
             STA_ON(STATUS_FLAG_2B);
         }
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 20), EmMotion(pl, 21), 5, 5, 0);
@@ -2477,18 +2477,18 @@ static void PlBoat_06(cPlayer* pl)
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 20), seq, pl->motion.hokan_count, 5, frame);
         }
         if (pl->motion.seq_flag & 0x40) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 15, 0x11, 0, 0x35, boat, NULL);
+            EstSet(pl, -1, NULL, NULL, 15, 0x11, 0, 0x35, boat, NULL);
             SndCall(8, 0x1A, &pl->pos, 15, 0, NULL);
         }
         if (pl->motion.seq_flag & 0x80) {
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 15, 0x12, 0, 0x35, boat, NULL);
+            EstSet(pl, -1, NULL, NULL, 15, 0x12, 0, 0x35, boat, NULL);
             SndCall(8, 0x19, &pl->pos, 15, 0, NULL);
         }
         if (pl->work2) {
             pl->work2--;
         } else {
             pl->work2 = 3;
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 15, 0x10, 0, 0x35, boat, NULL);
+            EstSet(pl, -1, NULL, NULL, 15, 0x10, 0, 0x35, boat, NULL);
         }
         int wait = 8;
 
@@ -2571,7 +2571,7 @@ static void PlBoat_08(cPlayer* pl)
         PSVECSubtract(&v, &pl->pos, &pl->work_vec);
         pl->ang.y = pl->boat->ang.y - PI_1_2;
         pl->ang.y = LIMIT_ANGLE(pl->ang.y);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 15, 0x16, 0, 0x35, boat, NULL);
+        EstSet(pl, -1, NULL, NULL, 15, 0x16, 0, 0x35, boat, NULL);
         boat_pos_old = boat->pos;
         boat_ang_old = boat->ang.y;
         pl->r_no[3]++;
@@ -2620,7 +2620,7 @@ static void PlBoat_09(cPlayer* pl)
                 EffectEspDelete(0, wk->eff_kind, boss, NULL);
                 EffectEspgenDelete(0, wk->eff_kind, boss);
                 EffectEfmDelete(0, wk->eff_kind, boss);
-                EstSet(boss, 0xFFFFFFFF, NULL, NULL, 0x27, 10, 0, 0, boss, NULL);
+                EstSet(boss, -1, NULL, NULL, 0x27, 10, 0, 0, boss, NULL);
             }
         } else {
             pl->work0 = 0;
@@ -2760,7 +2760,7 @@ static void PlBoat_0E(cPlayer* pl)
     case 3:
         pl->work0++;
         if (pl->work0 & 1) {
-            EstSet(boat, 0xFFFFFFFF, NULL, NULL, 1, 10, 0, 0x35, boat, NULL);
+            EstSet(boat, -1, NULL, NULL, 1, 10, 0, 0x35, boat, NULL);
         }
         if (pl->work0 % 20 == 0) {
             Vec se_pos;
@@ -2879,7 +2879,7 @@ static void PlBoat_10(cPlayer* pl)
     case 3:
         pl->work0++;
         if (pl->work0 & 1) {
-            EstSet(boat, 0xFFFFFFFF, NULL, NULL, 1, 10, 0, 0x35, boat, NULL);
+            EstSet(boat, -1, NULL, NULL, 1, 10, 0, 0x35, boat, NULL);
         }
         if (pl->work0 % 20 == 0) {
             Vec se_pos;
@@ -2998,7 +2998,7 @@ static void PlBoat_12(cPlayer* pl)
     case 3:
         pl->work0++;
         if (pl->work0 & 1) {
-            EstSet(boat, 0xFFFFFFFF, NULL, NULL, 1, 10, 0, 0x35, boat, NULL);
+            EstSet(boat, -1, NULL, NULL, 1, 10, 0, 0x35, boat, NULL);
         }
         if (pl->work0 % 20 == 0) {
             Vec se_pos;
@@ -3167,7 +3167,7 @@ static void PlFallCam(cPlayer* pl)
         switch (pl->work3) {
         case 0:
             if (height > pos.y) {
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 15, 10, 0, 0x34, pl, NULL);
+                EstSet(NULL, -1, NULL, NULL, 15, 10, 0, 0x34, pl, NULL);
                 STA_ON(STATUS_FLAG_2B);
                 pl->work4 = 10;
                 pl->work3++;
@@ -3341,7 +3341,7 @@ static void PlBoatSight(cPlayer* pl)
     Vec pos;
 
     PlBoatSightPos(pl, &pos);
-    EstSet(NULL, 0xFFFFFFFF, &pos, NULL, 15, 6, 0, 0x35, pl, NULL);
+    EstSet(NULL, -1, &pos, NULL, 15, 6, 0, 0x35, pl, NULL);
 }
 
 static void PlBoatSpearThrow(cPlayer* pl)
@@ -3562,13 +3562,13 @@ static void PlBoatArrow(cPlayer* pl)
             if (wk->arrow != 1) {
                 EffectDelete(0x36, pl);
                 wk->arrow = 1;
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 15, 0x1F, 0, 0x36, pl, NULL);
+                EstSet(NULL, -1, NULL, NULL, 15, 0x1F, 0, 0x36, pl, NULL);
             }
         } else {
             if (wk->arrow != 2) {
                 EffectDelete(0x36, pl);
                 wk->arrow = 2;
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 15, 0x1E, 0, 0x36, pl, NULL);
+                EstSet(NULL, -1, NULL, NULL, 15, 0x1E, 0, 0x36, pl, NULL);
             }
         }
     }

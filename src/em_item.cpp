@@ -138,7 +138,7 @@ static void checkDamage(cEmItem* em)
             case 1:
                 em->hp = 0;
                 em->setRno(1, R1_BROKEN, 0, 0);
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
                 break;
             }
             return;
@@ -161,13 +161,13 @@ static void checkDamage(cEmItem* em)
             ang.y = 0.0f;
             ang.z = 0.0f;
         }
-        EstSet(NULL, 0xFFFFFFFF, &em->getPartsPtr(0)->world, &ang, 0u, 0x57, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->getPartsPtr(0)->world, &ang, 0u, 0x57, 0, 0, NULL, NULL);
         em->setRno(1, R1_FALL, 0, 0);
         break;
     case 1:
         em->hp = 0;
         em->setRno(1, R1_BROKEN, 0, 0);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, wk->eff, 0, 0, 0, em, NULL);
         break;
     }
     if (em->type == 1) {

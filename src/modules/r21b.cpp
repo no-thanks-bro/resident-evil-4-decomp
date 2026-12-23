@@ -233,7 +233,7 @@ static void switchTask(int no)
         obj = SmdGetObjPtr(0xC9);
         pos = &obj->pos;
     }
-    EstSet(NULL, 0xFFFFFFFF, pos, NULL, 1, 0x12, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, pos, NULL, 1, 0x12, 0, 0, NULL, NULL);
     if (obj) {
         obj->be_flag |= BE_MOVE;
         RoomSeCall(4, pos, 0, 0, NULL);

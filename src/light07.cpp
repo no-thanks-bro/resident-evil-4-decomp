@@ -5,13 +5,13 @@
 #include "vu0math.h"
 
 struct LIGHT07_WORK {
-    f32 rot_x;
-    f32 rot_y;
-    f32 rot_z;
-    f32 field_0x0c;
-    f32 add_x;
-    f32 add_y;
-    f32 add_z;
+    float rot_x;
+    float rot_y;
+    float rot_z;
+    float field_0x0c;
+    float add_x;
+    float add_y;
+    float add_z;
 };
 
 cLight07::cLight07()

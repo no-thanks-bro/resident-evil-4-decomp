@@ -46,7 +46,7 @@ void FILTER09::Draw()
 
 void FILTER09::fade_render(FIL09FREE* free, OTW* otw)
 {
-    f32 z = 65530.0f;
+    float z = 65530.0f;
 
     PutQuad(otw->vif1_ptr, SCE_GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0), SCE_GS_TEX1_2);
     if (free->capture == 1) {
@@ -61,15 +61,15 @@ void FILTER09::fade_render(FIL09FREE* free, OTW* otw)
 }
 
 /* Draws the picture over the screen, larger by grow at each side. */
-void FILTER09::draw_scrn(OTW* otw, f32 z, u8 alpha, f32 grow)
+void FILTER09::draw_scrn(OTW* otw, float z, u8 alpha, float grow)
 {
     u16 x = 0x700;
     u16 y = 0x720;
     u16 w = 512;
     u16 h = 448;
-    f32 fbp = 112.0f;
+    float fbp = 112.0f;
     u32 fbw = 8;
-    f32 zbp = 224.0f;
+    float zbp = 224.0f;
     u32 zpsm = 0x31;
 
     /* FAKE: the game converts fbp and zbp while it runs; without a border here the compiler does it beforehand */
@@ -84,9 +84,9 @@ void FILTER09::draw_scrn(OTW* otw, f32 z, u8 alpha, f32 grow)
     PutQuad(otw->vif1_ptr, SCE_GS_SET_TEX0(mEnv.tbp[0], mEnv.fbw, 0, mEnv.tw, mEnv.th, 0, 0, 0, 0, 0, 0, 0), SCE_GS_TEX0_2);
     PutQuad(otw->vif1_ptr, SCE_GS_SET_RGBAQ(0x80, 0x80, 0x80, alpha, 0x3F800000), SCE_GS_RGBAQ);
     PutQuad(otw->vif1_ptr, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 1, 0), SCE_GS_PRIM);
-    f32 bottom = 0.875f;
-    f32 dx = grow * 0.8f;
-    f32 dy = grow * (448.0f / 480.0f);
+    float bottom = 0.875f;
+    float dx = grow * 0.8f;
+    float dy = grow * (448.0f / 480.0f);
     for (u32 i = 0; i < 8; i++) {
         PutQuad(otw->vif1_ptr, SCE_GS_SET_SCISSOR(i * 64, i * 64 + 63, mEnv.y, mEnv.h - 1), SCE_GS_SCISSOR_2);
         AddST(otw->vif1_ptr, 0.0f, 0.0f);

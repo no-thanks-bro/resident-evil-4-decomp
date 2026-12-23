@@ -153,7 +153,7 @@ void R217Main()
                 Vec ang = pWork->hit[i]->ang;
                 ang.y += PI / 2;
                 SndCall(6, 4, &pWork->hit[i]->pos, 0, 0, NULL);
-                EstSet(NULL, 0xFFFFFFFF, &pWork->hit[i]->pos, &ang, 1, 0, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pWork->hit[i]->pos, &ang, 1, 0, 0, 0, NULL, NULL);
                 SmdGetObjPtr(i + TARGET_OBJ)->be_flag &= ~BE_TRANS;
             }
         } else {

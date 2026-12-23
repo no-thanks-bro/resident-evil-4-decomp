@@ -727,7 +727,7 @@ static void doorTask()
     CamCtrl.CutCall(3);
     SceSetEventCancel(true, (void*)doorEnd, NULL, -1, true);
     RoomSeCall(0, &door->pos, 0, 0, door);
-    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, 0, NULL, NULL);
+    EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 0, NULL, NULL);
     while (door->pos.z < -9500.0f) {
         door->pos.z += 30.0f;
         door->matUpdate();

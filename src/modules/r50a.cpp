@@ -165,7 +165,7 @@ static void breakGate0()
     Vec ang = { 0.0f, 3.054326f, 0.0f };
 
     SndCall(8, 0x1B, &pos, 0x2B, 0, NULL);
-    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 1, 5, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &pos, &ang, 1, 5, 0, 0, NULL, NULL);
     setBrokenGate0();
 }
 
@@ -175,7 +175,7 @@ static void breakGate1()
     Vec ang = { 0.0f, 3.3684855f, 0.0f };
 
     SndCall(8, 0x1B, &pos, 0x2B, 0, NULL);
-    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 1, 5, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &pos, &ang, 1, 5, 0, 0, NULL, NULL);
     setBrokenGate1();
 }
 
@@ -215,7 +215,7 @@ static void breakWall0()
     Vec ang = { 0.0f, -2.3561945f, 0.0f };
 
     SndCall(8, 0x1B, &pos, 0x2B, 0, NULL);
-    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 1, 3, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &pos, &ang, 1, 3, 0, 0, NULL, NULL);
     setBrokenWall0();
 }
 
@@ -225,7 +225,7 @@ static void breakWall1()
     Vec ang = { 0.0f, -PI / 2, 0.0f };
 
     SndCall(8, 0x1B, &pos, 0x2B, 0, NULL);
-    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 1, 3, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &pos, &ang, 1, 3, 0, 0, NULL, NULL);
     setBrokenWall1();
 }
 

@@ -5207,7 +5207,7 @@ static void Em2c_R1_Die_00(cEm2c* em)
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
         if (em->be_flag & BE_TRANS) {
-            EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x24, 0x31, 0, 0, NULL, NULL);
+            EstSet(em, -1, NULL, NULL, 0x24, 0x31, 0, 0, NULL, NULL);
         }
         wk->timer = 30;
         wk->work0 = 150;
@@ -5229,7 +5229,7 @@ static void Em2c_R1_Die_01(cEm2c* em)
         EffectEspDelete(0, wk->eff_kind, em, NULL);
         EffectEspgenDelete(0, wk->eff_kind, em);
         EffectEfmDelete(0, wk->eff_kind, em);
-        EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x24, 0x33, 0, 0, em, NULL);
+        EstSet(em, -1, NULL, NULL, 0x24, 0x33, 0, 0, em, NULL);
         em->r_no[2]++;
     case 1:
         if (MotionMove(em, NULL)) {
@@ -5264,8 +5264,8 @@ static void Em2c_R1_Die_02(cEm2c* em)
                 ang.x = 0.0f;
                 ang.y = GetXZAngle(&em->pos, &cam->pos);
                 ang.z = 0.0f;
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x24, 0xA, 0, 0, NULL, NULL);
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, &ang, 0x24, 0x32, 0, 0, NULL, NULL);
+                EstSet(em, -1, NULL, NULL, 0x24, 0xA, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, &ang, 0x24, 0x32, 0, 0, NULL, NULL);
                 SndCall(8, 0x41, &em->pos, em->id, 0, em);
             }
         }
@@ -5818,11 +5818,11 @@ static void Em2cPlHeadBreak()
 
     if (isEffJpn()) {
         PlSetDamageSe(13);
-        EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x24, 0x2E, 0, 0, pPL, NULL);
+        EstSet(pPL, -1, NULL, NULL, 0x24, 0x2E, 0, 0, pPL, NULL);
         return;
     }
     SndCall(1, 0x3E, &pPL->pos, 0, 0, pPL);
-    EstSet(pPL, 0xFFFFFFFF, NULL, NULL, 0x24, 0x2F, 0, 0, pPL, NULL);
+    EstSet(pPL, -1, NULL, NULL, 0x24, 0x2F, 0, 0, pPL, NULL);
     pPL->setHead(0);
     parts = pPL->getPartsPtr(3);
     pos.x = 0.0f;
@@ -5848,7 +5848,7 @@ static void Em2cPlHeadBreak()
         obj->light_info.flag = 1;
         Obj01SetEst(obj, 0xFFFFFFFF, 0xFFFFFFFF, 4, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF, 0xFFFFFFFF);
     }
-    EstSet(obj, 0xFFFFFFFF, NULL, NULL, 0x24, 0x30, 0, 0, obj, NULL);
+    EstSet(obj, -1, NULL, NULL, 0x24, 0x30, 0, 0, obj, NULL);
 }
 
 static float Em2cGetAngle(cEm2c* em, Vec* pos)
@@ -6416,7 +6416,7 @@ static void Em2cPlAvoid2(cPlayer* pl)
         }
         if (wall == 3) {
             MotionSetCore(pl, &pl->motion, EmMotion(pl, 133), NULL, 5, 1, 5);
-            EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+            EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
             SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
             SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
             pl->work2 = 0;
@@ -6445,7 +6445,7 @@ static void Em2cPlAvoid2(cPlayer* pl)
         if (pl->work2) {
             Em2cPlActCamera((cEm2c*)pl->catch_em);
             if (pl->motion.seq_frame > 11.7f && pl->motion.seq_frame < 12.3f) {
-                EstSet(NULL, 0xFFFFFFFF, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pl->pos, NULL, 3, 0x13, 0, 0, NULL, NULL);
                 SndCall(5, 5, &pl->pos, 0, 0, pl);
             }
         } else {
@@ -6535,7 +6535,7 @@ static void Em2cPlAvoid3(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 133), NULL, 5, 1, 5);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
         pl->work2 = 0;
@@ -6580,7 +6580,7 @@ static void Em2cPlAvoid4(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 133), NULL, 5, 1, 5);
         SndCall(1, 0x43, &pl->getPartsPtr(4)->world, 0, 0, pl);
         SndCall(1, 0x44, &pl->getPartsPtr(4)->world, 0, 0, pl);
-        EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
+        EstSet(pl, -1, NULL, NULL, 3, 0x14, 0, 0, pl, NULL);
         pl->work2 = 0;
         GameAddPoint(LVADD_11);
         pl->dmg_info.time = 20;

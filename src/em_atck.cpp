@@ -60,7 +60,7 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
     if (yarare->flag & 0x4000) {
         *pos = yarare->hit_pos;
         ang->x = 0.0f;
-        ang->y = GetXZAngle((Vec*)pos, &em->dmg_info.pos);
+        ang->y = GetXZAngle(pos, &em->dmg_info.pos);
         ang->z = 0.0f;
         return 1;
     }
@@ -120,7 +120,7 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
         if (local.x > yarare->h) {
             d.x = yarare->h;
         }
-        PSMTXMultVec(mat, &d, (Vec*)pos);
+        PSMTXMultVec(mat, &d, pos);
         break;
     default:
     case 1:
@@ -139,7 +139,7 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
         if (local.y > yarare->h) {
             d.y = yarare->h;
         }
-        PSMTXMultVec(mat, &d, (Vec*)pos);
+        PSMTXMultVec(mat, &d, pos);
         break;
     case 2:
         d.z = 0.0f;
@@ -157,7 +157,7 @@ int EmGetDmPos(cEm* em, tagVec* pos, tagVec* ang)
         if (local.z > yarare->h) {
             d.z = yarare->h;
         }
-        PSMTXMultVec(mat, &d, (Vec*)pos);
+        PSMTXMultVec(mat, &d, pos);
         break;
     }
     ang->x = 0.0f;
@@ -177,19 +177,19 @@ void EmDmBloodSet(cEm* em)
     }
     switch (em->dmg_info.kind) {
     default:
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
         v.x = pos.x + fRand1_1() * 200.0f;
         v.y = pos.y + 200.0f + fRand0_1() * 200.0f;
         v.z = pos.z + fRand1_1() * 200.0f;
-        EstSet(NULL, 0xFFFFFFFF, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
         v.x = pos.x + fRand1_1() * 250.0f;
         v.y = pos.y - 150.0f + fRand0_1() * 150.0f;
         v.z = pos.z + fRand1_1() * 150.0f;
-        EstSet(NULL, 0xFFFFFFFF, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
         v.x = pos.x + fRand1_1() * 150.0f;
         v.y = pos.y - 150.0f + fRand0_1() * 150.0f;
         v.z = pos.z + fRand1_1() * 250.0f;
-        EstSet(NULL, 0xFFFFFFFF, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
         break;
     case WEP_FN57:
     case WEP_RUGER:
@@ -204,18 +204,18 @@ void EmDmBloodSet(cEm* em)
     case WEP_ADA_RUGER:
     case WEP_ADA_MACHINEGUN:
     case WEP_WESKER_RUGER:
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
         if (Rnd() & 1) {
             v.x = pos.x + fRand1_1() * 150.0f;
             v.y = pos.y + fRand1_1() * 150.0f;
             v.z = pos.z + fRand1_1() * 150.0f;
-            EstSet(NULL, 0xFFFFFFFF, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
         }
         if (Rnd() & 1) {
             v.x = pos.x + fRand1_1() * 150.0f;
             v.y = pos.y + fRand1_1() * 150.0f;
             v.z = pos.z + fRand1_1() * 150.0f;
-            EstSet(NULL, 0xFFFFFFFF, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
         }
         break;
     }
@@ -232,7 +232,7 @@ void EmDmBloodSet2(cEm* em, u32 file, u32 no, u32 rnd, u16 flag, u32 core)
             pos.y += fRand1_1() * 50.0f;
             pos.z += fRand1_1() * 50.0f;
         }
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, file, no, flag, core, em, NULL);
+        EstSet(NULL, -1, &pos, &ang, file, no, flag, core, em, NULL);
     }
 }
 
@@ -247,7 +247,7 @@ void EmDmBloodSet3(cEm* em, u32 file, u32 no, u32 rnd, u16 flag, u32 core)
             pos.y += fRand1_1() * 50.0f;
             pos.z += fRand1_1() * 50.0f;
         }
-        EstSet(NULL, 0xFFFFFFFF, &pos, &em->ang, file, no, flag, core, em, NULL);
+        EstSet(NULL, -1, &pos, &em->ang, file, no, flag, core, em, NULL);
     }
 }
 
@@ -275,7 +275,7 @@ void EmPlBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     PSMTXMultVecSR(parts->mat, &v, &v);
     float r = PSVECMag(&v);
     ang.x = 0.0f;
-    ang.y = GetXZAngle(&center, (Vec*)from);
+    ang.y = GetXZAngle(&center, from);
     ang.z = 0.0f;
     RotMatrix(mat, ang);
     TransMatrix(mat, center);
@@ -287,13 +287,13 @@ void EmPlBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     PSMTXMultVec(mat, &pos, &pos);
     if (file == 0xFF || no == 0xFF) {
         if (kind != 1) {
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
         } else {
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, 0U, 2, 0, 0, NULL, NULL);
         }
     } else {
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, file, no, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, file, no, 0, 0, NULL, NULL);
     }
 }
 
@@ -305,13 +305,13 @@ void EmPlBloodSet2(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     if (EmGetDmPos(pPL, &pos, &ang)) {
         if (file == 0xFF || no == 0xFF) {
             if (kind != 1) {
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
             } else {
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 2, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, 0U, 2, 0, 0, NULL, NULL);
             }
         } else {
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, file, no, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, file, no, 0, 0, NULL, NULL);
         }
     }
 }
@@ -341,7 +341,7 @@ void EmSubBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
         y = -h;
     }
     ang.x = 0.0f;
-    ang.y = GetXZAngle(&center, (Vec*)from);
+    ang.y = GetXZAngle(&center, from);
     ang.z = 0.0f;
     RotMatrix(mat, ang);
     TransMatrix(mat, center);
@@ -351,13 +351,13 @@ void EmSubBloodSet(cEm* em, tagVec* from, u32 kind, u8 file, u8 no)
     PSMTXMultVec(mat, &pos, &pos);
     if (file == 0xFF || no == 0xFF) {
         if (kind != 1) {
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
         } else {
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 2, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, 0U, 1, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, 0U, 2, 0, 0, NULL, NULL);
         }
     } else {
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, file, no, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, file, no, 0, 0, NULL, NULL);
     }
 }
 
@@ -379,7 +379,7 @@ YARARE_INFO* yarareShotCk(cEm* em, tagVec* box, tagVec* from, u16 wep)
     PSVECAdd((Vec*)&box[6], &end, &end);
     PSVECAdd((Vec*)&box[7], &end, &end);
     PSVECScale(&end, &end, 0.25f);
-    PSVECSubtract(&end, (Vec*)from, &dir);
+    PSVECSubtract(&end, from, &dir);
     NORMALIZE(dir);
     PSMTXIdentity(mat);
     v.x = 0.0f;
@@ -444,7 +444,7 @@ YARARE_INFO* yarareShotCk(cEm* em, tagVec* box, tagVec* from, u16 wep)
         if (EatMgr.hitCheck(*from, center, NULL, NULL, 0, wep != WEP_KNIFE ? 0x400000 : 0)) {
             continue;
         }
-        PSVECSubtract(&center, (Vec*)from, &v);
+        PSVECSubtract(&center, from, &v);
         yarare->dist2 = v.x * v.x + v.y * v.y + v.z * v.z;
         yarare->field_0x34 = dist;
         min = dist;
@@ -502,12 +502,12 @@ YARARE_INFO* emLineAtCk(cEm* em, tagVec* from, tagVec* to, float max, u16 wep)
         if (!cross) {
             continue;
         }
-        PSVECSubtract((Vec*)from, &hit, &v);
+        PSVECSubtract(from, &hit, &v);
         float dist = v.x * v.x + v.y * v.y + v.z * v.z;
         if (dist > max) {
             continue;
         }
-        PSVECSubtract(&hit, (Vec*)from, &v);
+        PSVECSubtract(&hit, from, &v);
         yarare->dist2 = v.x * v.x + v.y * v.y + v.z * v.z;
         yarare->field_0x34 = dist;
         yarare->hit_pos = hit;
@@ -566,7 +566,7 @@ YARARE_INFO* emLineAtCk2(cEm* em, tagVec* from, tagVec* to, float max, tagVec* p
         if (!cross) {
             continue;
         }
-        PSVECSubtract((Vec*)from, &hit, &v);
+        PSVECSubtract(from, &hit, &v);
         float dist = v.x * v.x + v.z * v.z;
         if (dist > max) {
             continue;
@@ -593,7 +593,7 @@ int emLineCapsuleCrossCk(tagVec* from, tagVec* to, tagVec* top, tagVec* base, ta
     Vec foot;
 
     PSMTXIdentity(mat);
-    PSVECSubtract((Vec*)top, (Vec*)base, &v);
+    PSVECSubtract(top, base, &v);
     float len = SQRTF(v.x * v.x + v.y * v.y + v.z * v.z);
     if (v.x == 0.0f && v.y == 0.0f && v.z == 0.0f) {
         v.y = 1.0f;
@@ -612,8 +612,8 @@ int emLineCapsuleCrossCk(tagVec* from, tagVec* to, tagVec* top, tagVec* base, ta
     if (!PSMTXInverse(mat, inv)) {
         PSMTXIdentity(inv);
     }
-    PSMTXMultVec(inv, (Vec*)from, &a);
-    PSMTXMultVec(inv, (Vec*)to, &b);
+    PSMTXMultVec(inv, from, &a);
+    PSMTXMultVec(inv, to, &b);
     float dist = SQ_DIST(from, top);
     if (dist < r * r) {
         *hit = *from;
@@ -633,14 +633,14 @@ int emLineCapsuleCrossCk(tagVec* from, tagVec* to, tagVec* top, tagVec* base, ta
     if (dist <= 0.1f) {
         return 0;
     }
-    if (LineSphereCrossCk((Vec*)from, (Vec*)to, (Vec*)top, r, &cross)) {
+    if (LineSphereCrossCk(from, to, top, r, &cross)) {
         PSMTXMultVec(inv, &cross, &v);
         if (v.y < 0.0f || v.y > len) {
             *hit = cross;
             return 1;
         }
     }
-    if (LineSphereCrossCk((Vec*)from, (Vec*)to, (Vec*)base, r, &cross)) {
+    if (LineSphereCrossCk(from, to, base, r, &cross)) {
         PSMTXMultVec(inv, &cross, &v);
         if (v.y < 0.0f || v.y > len) {
             *hit = cross;
@@ -676,13 +676,13 @@ int emLineCapsuleCrossCk(tagVec* from, tagVec* to, tagVec* top, tagVec* base, ta
         return 0;
     }
     PSMTXMultVec(mat, &v, &a);
-    PSVECSubtract((Vec*)from, &a, &v);
-    PSVECSubtract((Vec*)from, (Vec*)to, &axis);
+    PSVECSubtract(from, &a, &v);
+    PSVECSubtract(from, to, &axis);
     if (PSVECDotProduct(&v, &axis) < 0.0f) {
         return 0;
     }
-    PSVECSubtract((Vec*)to, &a, &v);
-    PSVECSubtract((Vec*)to, (Vec*)from, &axis);
+    PSVECSubtract(to, &a, &v);
+    PSVECSubtract(to, from, &axis);
     if (PSVECDotProduct(&v, &axis) < 0.0f) {
         return 0;
     }
@@ -704,12 +704,12 @@ int emLineCubeCrossCk(tagVec* from, tagVec* to, Mtx m, tagVec* center, tagVec* o
     float y;
     float z;
 
-    PSMTXMultVec(m, (Vec*)center, &pos);
+    PSMTXMultVec(m, center, &pos);
     PSMTXCopy(m, mat);
     TransMatrix(mat, pos);
     EspMTXInverse(&mat, &inv);
-    PSMTXMultVec(inv, (Vec*)from, &a);
-    PSMTXMultVec(inv, (Vec*)to, &b);
+    PSMTXMultVec(inv, from, &a);
+    PSMTXMultVec(inv, to, &b);
     PSVECSubtract(&b, &a, &v);
     if (v.x != 0.0f) {
         float side;
@@ -781,7 +781,7 @@ hit:
     hit.x = x;
     hit.y = y;
     hit.z = z;
-    PSMTXMultVec(mat, &hit, (Vec*)out);
+    PSMTXMultVec(mat, &hit, out);
     return 1;
 }
 
@@ -798,7 +798,7 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
 
     float dist = SQ_DIST(pos, from);
     if (dist > 100.0f) {
-        PSVECSubtract((Vec*)pos, (Vec*)from, &dir);
+        PSVECSubtract(pos, from, &dir);
         NORMALIZE(dir);
     } else {
         dist = 0.0f;
@@ -886,7 +886,7 @@ YARARE_INFO* yarareBombCk(cEm* em, tagVec* pos, tagVec* from, float r, float h, 
                 continue;
             }
         }
-        PSVECSubtract(&center, (Vec*)pos, &v);
+        PSVECSubtract(&center, pos, &v);
         if (r != h && ABSF(v.y) > h + yarare->r) {
             continue;
         }
@@ -1021,7 +1021,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         normal->y = 0.0f;
         normal->z = 0.0f;
     }
-    PSVECSubtract((Vec*)to, (Vec*)from, &v);
+    PSVECSubtract(to, from, &v);
     if (v.x == v.z) {
         PSMTXIdentity(mat);
     } else {
@@ -1527,7 +1527,7 @@ int GetWepTargetPos(tagVec* from, tagVec* to, u32 pl_only, u32 unused, cEm** tar
     }
     dist = SQ_DIST(from, to);
     max = dist;
-    PSVECSubtract((Vec*)to, (Vec*)from, &v);
+    PSVECSubtract(to, from, &v);
     if (v.x == v.z) {
         PSMTXIdentity(mat);
     } else {
@@ -1637,13 +1637,13 @@ YARARE_INFO* EmYarareContactCk(cEm* em, tagVec* pos, float r, tagVec* hit)
         v.z = yarare->r;
         PSMTXMultVecSR(parts->mat, &v, &v);
         float size = PSVECMag(&v);
-        if (SphereHitCk((Vec*)pos, &top, r, size)) {
+        if (SphereHitCk(pos, &top, r, size)) {
             if (hit) {
                 *hit = top;
             }
             return yarare;
         }
-        if (SphereHitCk((Vec*)pos, &base, r, size)) {
+        if (SphereHitCk(pos, &base, r, size)) {
             if (hit) {
                 *hit = base;
             }
@@ -1662,7 +1662,7 @@ YARARE_INFO* EmYarareContactCk(cEm* em, tagVec* pos, float r, tagVec* hit)
         num--;
         while (num-- != 0) {
             PSVECAdd(&p, &v, &p);
-            if (SphereHitCk((Vec*)pos, &p, r, size)) {
+            if (SphereHitCk(pos, &p, r, size)) {
                 if (hit) {
                     *hit = p;
                 }

@@ -172,9 +172,9 @@ static void checkDamage(cEmShield* em)
                 pos = parts->world;
                 Matrix2AxisAngle(parts->mat, ang);
                 if (yarare->parts_no == 5) {
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
                 } else {
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
                 }
                 if (wk->parent) {
                     SndCall(8, 0xAD, &parts->world, wk->parent->id, 0, em);
@@ -187,7 +187,7 @@ static void checkDamage(cEmShield* em)
                 parts = em->getPartsPtr(0);
                 pos = parts->world;
                 Matrix2AxisAngle(parts->mat, ang);
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
                 if (wk->parent) {
                     SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
                 }
@@ -215,7 +215,7 @@ static void checkDamage(cEmShield* em)
                 parts = em->getPartsPtr(0);
                 pos = parts->world;
                 Matrix2AxisAngle(parts->mat, ang);
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
                 if (wk->parent) {
                     SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
                 }
@@ -229,9 +229,9 @@ static void checkDamage(cEmShield* em)
                 pos = parts->world;
                 Matrix2AxisAngle(parts->mat, ang);
                 if (yarare->parts_no == 5) {
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
                 } else {
-                    EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
+                    EstSet(NULL, -1, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
                 }
                 if (wk->parent) {
                     SndCall(8, 0xAD, &parts->world, wk->parent->id, 0, em);
@@ -255,7 +255,7 @@ static void checkDamage(cEmShield* em)
         parts = em->getPartsPtr(0);
         pos = parts->world;
         Matrix2AxisAngle(parts->mat, ang);
-        EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
         em->hp = 0;
         em->r_no[0] = 1;
         em->r_no[1] = R1_LOST;
@@ -275,7 +275,7 @@ static void checkDamage(cEmShield* em)
             parts = em->getPartsPtr(0);
             pos = parts->world;
             Matrix2AxisAngle(parts->mat, ang);
-            EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &pos, &ang, 0x10, 0x62, 0, 0, NULL, NULL);
             em->hp = 0;
             em->r_no[0] = 1;
             em->r_no[1] = R1_LOST;
@@ -289,9 +289,9 @@ static void checkDamage(cEmShield* em)
             pos = parts->world;
             Matrix2AxisAngle(parts->mat, ang);
             if (yarare->parts_no == 5) {
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, 0x10, 0x63, 0, 0, NULL, NULL);
             } else {
-                EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &pos, &ang, 0x10, 0x61, 0, 0, NULL, NULL);
             }
             wk->life -= 3;
             if (wk->life <= 0) {
@@ -337,7 +337,7 @@ void cEmShield::move()
         if (w->est_timer == 0) {
             Vec est_pos;
             PSMTXMultVec(em->getPartsPtr(w->est_parts)->mat, &w->est_pos, &est_pos);
-            EstSet(NULL, 0xFFFFFFFF, &est_pos, NULL, w->est_id, w->est_no, 0, 0, NULL, NULL);
+            EstSet(NULL, -1, &est_pos, NULL, w->est_id, w->est_no, 0, 0, NULL, NULL);
             w->est_timer = w->est_time;
         }
     }
@@ -551,7 +551,7 @@ static void r1_fall(cEmShield* em)
                     SndCall(8, 0xAF, &em->getPartsPtr(0)->world, wk->old_parent->id, 0, em);
                 }
                 if (wk->ground_est_id != 0xFF && wk->ground_est_no != 0xFF) {
-                    EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, em, NULL);
+                    EstSet(em, -1, NULL, NULL, wk->ground_est_id, wk->ground_est_no, 0, 0, em, NULL);
                 }
             }
             EffectEspDelete(0, wk->esp_no, em, NULL);
@@ -611,7 +611,7 @@ static void r1_fall(cEmShield* em)
         cParts* parts = em->getPartsPtr(0);
         if (CheckInWater(em, 0)) {
             if (wk->water_est_id != 0xFF && wk->water_est_no != 0xFF) {
-                EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, wk->water_est_id, wk->water_est_no, 0, 0, NULL, NULL);
+                EstSet(NULL, -1, &em->pos, NULL, wk->water_est_id, wk->water_est_no, 0, 0, NULL, NULL);
             }
             SndCall(6, 0x17, &parts->world, 0, 0, em);
             wk->in_water = 1;

@@ -21,12 +21,12 @@
 #include "vu0math.h"
 
 /* The partner in the way of the camera: from how near, and how large he counts */
-f32 sub_near = 1.1f;
-f32 sub_size = 1.33f;
-f32 sub_size_down = 0.75f;
-f32 sub_height = 200.0f;
+float sub_near = 1.1f;
+float sub_size = 1.33f;
+float sub_size_down = 0.75f;
+float sub_height = 200.0f;
 
-f32 water_rate = 2.0f;         /* so far above the water the camera stays */
+float water_rate = 2.0f;         /* so far above the water the camera stays */
 Vec aim_ofs = { 0.0f, 1000.0f, 0.0f };
 int aim_unused = 1;            /* GUESS: nothing reads these bytes */
 
@@ -35,22 +35,22 @@ Vec head_ofs[6] = {
     { 0.0f, 85.0f, 30.0f }, { 0.0f, 65.0f, 10.0f }, { 0.0f, 80.0f, 10.0f },
     { 0.0f, 90.0f, 30.0f }, { 0.0f, 80.0f, 20.0f }, { 0.0f, 85.0f, 25.0f }
 };
-f32 head_size[6] = { 115.0f, 120.0f, 115.0f, 125.0f, 120.0f, 120.0f };
-f32 head_near = 2.0f;
-f32 head_side = 1.5f;
+float head_size[6] = { 115.0f, 120.0f, 115.0f, 125.0f, 120.0f, 120.0f };
+float head_near = 2.0f;
+float head_side = 1.5f;
 
 Vec rail_pos = { 0.0f, 1800.0f, -1200.0f };
 Vec rail_target = { 0.0f, 1550.0f, 0.0f };
 int center_target = 1;         /* the camera turns around the point that divides the line of sight like this */
 int center_pos = 2;
-f32 rail_end_rate = 0.95f;
+float rail_end_rate = 0.95f;
 
 /* The camera behind the player, and what it looks at */
 Vec free_pos = { 0.0f, 1800.0f, -1200.0f };
 Vec free_target = { 0.0f, 1550.0f, 0.0f };
 
 /* How much of the last place stays; the first one is not used */
-static const f32 smooth_tbl[] = { 0.0f, 0.9f, 0.85f, 0.92f, 0.8f, 0.92f, 0.9f, 0.9f, 0.9f, 0.9f };
+static const float smooth_tbl[] = { 0.0f, 0.9f, 0.85f, 0.92f, 0.8f, 0.92f, 0.9f, 0.9f, 0.9f, 0.9f };
 
 CameraControl CamCtrl;
 _CAM_B_SPLINE CamBSpline;
@@ -78,7 +78,7 @@ CameraControl::CameraControl()
 
 /* A value and its bytes, for a file whose numbers lie on any address */
 union FLOAT_BYTES {
-    f32 f;
+    float f;
     u8 b[4];
 };
 
@@ -138,9 +138,9 @@ int CameraControl::HermiteExport(_CAMERA_DATA* data, u8* p)
     for (i = 0; i < 4; i++) {
         key[i] = p - buf;
         for (j = 0; j < 3; j++) {
-            f32 now;
-            f32 next;
-            f32 prev;
+            float now;
+            float next;
+            float prev;
 
             next = prev = now = 0.0f;
             *(u16*)p = data->num;
@@ -167,14 +167,14 @@ int CameraControl::HermiteExport(_CAMERA_DATA* data, u8* p)
 
                 switch (i) {
                 case 0:
-                    now = ((f32*)&data->pos[k])[j];
-                    prev = ((f32*)&data->pos[k0])[j];
-                    next = ((f32*)&data->pos[k1])[j];
+                    now = ((float*)&data->pos[k])[j];
+                    prev = ((float*)&data->pos[k0])[j];
+                    next = ((float*)&data->pos[k1])[j];
                     break;
                 case 1:
-                    now = ((f32*)&data->target[k])[j];
-                    prev = ((f32*)&data->target[k0])[j];
-                    next = ((f32*)&data->target[k1])[j];
+                    now = ((float*)&data->target[k])[j];
+                    prev = ((float*)&data->target[k0])[j];
+                    next = ((float*)&data->target[k1])[j];
                     break;
                 case 2:
                     now = data->roll[k];
@@ -192,16 +192,16 @@ int CameraControl::HermiteExport(_CAMERA_DATA* data, u8* p)
                 }
                 FLOAT_BYTES value = { now };
                 PUT_BYTES(p, value);
-                f32 t0 = time[k] - time[k0];
-                f32 t1 = time[k1] - time[k];
-                f32 speed;
+                float t0 = time[k] - time[k0];
+                float t1 = time[k1] - time[k];
+                float speed;
                 if (k == 0) {
                     speed = (next - now) / t1;
                 } else if (data->num - 1 == k) {
                     speed = (now - prev) / t0;
                 } else {
-                    f32 speed0 = (now - prev) / t0;
-                    f32 speed1 = (next - now) / t1;
+                    float speed0 = (now - prev) / t0;
+                    float speed1 = (next - now) / t1;
                     speed = (t1 * speed0 + t0 * speed1) / (t0 + t1);
                 }
                 value.f = speed * t0;
@@ -316,8 +316,8 @@ CAM_FILE* CameraControl::calcAddr(u8* data)
         for (i = 0; i < f->data_num; i++, cam++) {
             cam->pos = (Vec*)((u32)f + (u32)cam->pos);
             cam->target = (Vec*)((u32)f + (u32)cam->target);
-            cam->roll = (f32*)((u32)f + (u32)cam->roll);
-            cam->fovy = (f32*)((u32)f + (u32)cam->fovy);
+            cam->roll = (float*)((u32)f + (u32)cam->roll);
+            cam->fovy = (float*)((u32)f + (u32)cam->fovy);
             cam->time = (u16*)((u32)f + (u32)cam->time);
         }
     }
@@ -335,7 +335,7 @@ void CameraControl::CoreDataRead(u8* data)
     pG->core_camera = calcAddr(data);
 }
 
-static inline f32 distanceXZ(Vec b, Vec a)
+static inline float distanceXZ(Vec b, Vec a)
 {
     b.y = 0.0f;
     a.y = 0.0f;
@@ -357,8 +357,8 @@ int cameraHitCheck(tagVec* hit, tagVec* normal, tagVec from, tagVec to)
     int sat = SatMgr.hitCheck(from, to, &sat_pos, &sat_normal, 0x8000, 0x1C2810);
 
     if (em | obj | sat) {
-        f32 min = 0.0f;
-        f32 dist;
+        float min = 0.0f;
+        float dist;
         int first = 1;
 
         if (em) {
@@ -406,7 +406,7 @@ int cameraHitCheck(tagVec* hit, tagVec* normal, tagVec from, tagVec to)
             at->ofs.y -= 1000.0f;
             at->h += 1000.0f;
             PSMTXMultVec(parts->mat, &at->ofs, &bottom);
-            f32 r = at->r * sub_near;
+            float r = at->r * sub_near;
             if (ret) {
                 end = *hit;
             } else {
@@ -414,7 +414,7 @@ int cameraHitCheck(tagVec* hit, tagVec* normal, tagVec from, tagVec to)
             }
             int near = 0;
             if (bottom.y <= end.y && end.y <= bottom.y + at->h) {
-                f32 dist = distanceXZ(bottom, end);
+                float dist = distanceXZ(bottom, end);
                 if (dist <= r) {
                     near = 1;
                 }
@@ -626,7 +626,7 @@ static int isAreaOn(CUT_AREA* area, u8 attr, u8 player)
     return 0;
 }
 
-static int isInArea(Vec* pos, CUT_AREA* area, f32 ang)
+static int isInArea(Vec* pos, CUT_AREA* area, float ang)
 {
     if (area->attr & CUT_ATTR_OFF) {
         return 0;
@@ -656,7 +656,7 @@ static int isInQuad(Vec* pos, CUT_AREA* area)
     Vec d;
     Vec c1;
     Vec c2;
-    f32 y = pos->y + 100.0f;
+    float y = pos->y + 100.0f;
 
     if (y < area->bottom) {
         return 0;
@@ -686,7 +686,7 @@ static int isInQuad(Vec* pos, CUT_AREA* area)
 static int isInPolygon(Vec* pos, CUT_AREA* area)
 {
     CAM_VEC* p[2];
-    f32 y = pos->y + 100.0f;
+    float y = pos->y + 100.0f;
 
     if (y < area->bottom) {
         return 0;
@@ -694,26 +694,26 @@ static int isInPolygon(Vec* pos, CUT_AREA* area)
     if (y >= area->bottom + area->height) {
         return 0;
     }
-    f32 a = 1.0f;
-    f32 c = pos->x - a * pos->z;
+    float a = 1.0f;
+    float c = pos->x - a * pos->z;
     int cnt = 0;
     for (int i = 0; i < area->point_num; i++) {
-        f32 x;
-        f32 z;
-        f32 x0;
-        f32 x1;
-        f32 z0;
-        f32 z1;
+        float x;
+        float z;
+        float x0;
+        float x1;
+        float z0;
+        float z1;
         int x_rev;
         int z_rev;
 
         p[0] = &area->point[i];
         p[1] = &area->point[(i + 1) % area->point_num];
-        f32 dz = p[1]->z - p[0]->z;
-        f32 dx = p[1]->x - p[0]->x;
+        float dz = p[1]->z - p[0]->z;
+        float dx = p[1]->x - p[0]->x;
         if (dz != 0.0f) {
-            f32 b = dx / dz;
-            f32 d = p[0]->x - b * p[0]->z;
+            float b = dx / dz;
+            float d = p[0]->x - b * p[0]->z;
             if (a == b) {
                 continue;
             }
@@ -1065,11 +1065,11 @@ void CameraControl::Move()
         break;
     }
     if (!STA_CK(STATUS_FLAG_13)) {
-        f32 height;
+        float height;
 
         if (GetWaterHeight(point.pos, &height)) {
-            f32 t = Vu0Sinf(point.fovy * PI / 360.0f) / Vu0Cosf(point.fovy * PI / 360.0f);
-            f32 low = t * ZNEAR * (4.0f / 3.0f) * water_rate + height;
+            float t = Vu0Sinf(point.fovy * PI / 360.0f) / Vu0Cosf(point.fovy * PI / 360.0f);
+            float low = t * ZNEAR * (4.0f / 3.0f) * water_rate + height;
             if (point.pos.y < low) {
                 point.pos.y = low;
             }
@@ -1111,7 +1111,7 @@ void CameraControl::CalcAim(_CAMERA_DATA* data)
     }
 }
 
-f32 CameraControl::getCameraPitch()
+float CameraControl::getCameraPitch()
 {
     return 0.0f;
 }
@@ -1125,8 +1125,8 @@ void CameraInterpolation::set(int count, CAMERA_POINT& from)
 void CameraInterpolation::move(CAMERA_POINT& to)
 {
     if (cnt) {
-        f32 a = 1.0f / (f32)cnt;
-        f32 b = 1.0f - a;
+        float a = 1.0f / (float)cnt;
+        float b = 1.0f - a;
         CAMERA_POINT old = to;
 
         PSVECScale(&point.pos, &point.pos, b);
@@ -1309,9 +1309,9 @@ void CameraControl::r0_UpCut()
 }
 
 /* The point that divides the line from a to b in the ratio m : n */
-static inline void VecInternalDivision(const Vec& a, const Vec& b, f32 m, f32 n, Vec& out)
+static inline void VecInternalDivision(const Vec& a, const Vec& b, float m, float n, Vec& out)
 {
-    f32 rate = 1.0f / (n + m);
+    float rate = 1.0f / (n + m);
 
     VecLinearCombination(a, n * rate, b, m * rate, out);
 }
@@ -1320,7 +1320,7 @@ static inline void VecInternalDivision(const Vec& a, const Vec& b, f32 m, f32 n,
 void CameraControl::r0_RailBehind()
 {
     static CAMERA end_cam;
-    static f32 back;               /* how far the player has walked against the camera */
+    static float back;               /* how far the player has walked against the camera */
     static Vec old_pos;
     static int from_end;           /* the player has not left the end of the rail yet */
     static int at_end;
@@ -1350,7 +1350,7 @@ void CameraControl::r0_RailBehind()
     int start = 0;
     int moved;
     int end;
-    f32 t;
+    float t;
     JOY* joy = &Joy[0];
 
     switch (step) {
@@ -1739,9 +1739,9 @@ void CameraControl::resetCameraAngle()
 }
 
 /* How far the player has to turn to look where the camera does */
-f32 CameraControl::getCameraDirection()
+float CameraControl::getCameraDirection()
 {
-    f32 ang = CamCtrl.qfps.turn;
+    float ang = CamCtrl.qfps.turn;
 
     CamCtrl.qfps.turn = 0.0f;
     return ang;
@@ -1756,16 +1756,16 @@ void Parametrize(_CAMERA_DATA* data, _CAM_B_SPLINE* spline)
     if (spline->num < 2) {
         return;
     }
-    f32* mtx = (f32*)mem_alloc(sizeof(f32) * spline->num * spline->num, NULL, 0, true, 13, 16);
-    f32* inv = (f32*)mem_alloc(sizeof(f32) * spline->num * spline->num, NULL, 0, true, 13, 16);
-    f32* pos_x = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
-    f32* pos_y = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
-    f32* pos_z = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
-    f32* target_x = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
-    f32* target_y = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
-    f32* target_z = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
-    f32* roll = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
-    f32* fovy = (f32*)mem_alloc(sizeof(f32) * spline->num, NULL, 0, true, 13, 16);
+    float* mtx = (float*)mem_alloc(sizeof(float) * spline->num * spline->num, NULL, 0, true, 13, 16);
+    float* inv = (float*)mem_alloc(sizeof(float) * spline->num * spline->num, NULL, 0, true, 13, 16);
+    float* pos_x = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
+    float* pos_y = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
+    float* pos_z = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
+    float* target_x = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
+    float* target_y = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
+    float* target_z = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
+    float* roll = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
+    float* fovy = (float*)mem_alloc(sizeof(float) * spline->num, NULL, 0, true, 13, 16);
 
     spline->order = 2;
     if (spline->num - 1 < 2) {
@@ -1825,7 +1825,7 @@ void calcSpline(_CAM_B_SPLINE* spline, CAMERA* cam, int)
 /* The place on the rail that is nearest to aim: between two points, or one of the points itself */
 void searchRail(_CAM_B_SPLINE* spline, _CAMERA_DATA* data, tagVec* aim, u32)
 {
-    f32 min = 1.0e10f;
+    float min = 1.0e10f;
     int found = 0;
     int i;
 
@@ -1848,15 +1848,15 @@ void searchRail(_CAM_B_SPLINE* spline, _CAMERA_DATA* data, tagVec* aim, u32)
         dir.y = 0.0f;
         PSVECSubtract(aim, &p0, &v);
         v.y = 0.0f;
-        f32 t0 = PSVECDotProduct(&dir, &v) / PSVECMag(&dir);
+        float t0 = PSVECDotProduct(&dir, &v) / PSVECMag(&dir);
         PSVECSubtract(aim, &p1, &v);
         v.y = 0.0f;
-        f32 t1 = PSVECDotProduct(&dir, &v) / PSVECMag(&dir);
+        float t1 = PSVECDotProduct(&dir, &v) / PSVECMag(&dir);
         if (t0 * t1 < 0.0f) {
             dir.y = t[i + 1].y - t[i].y;
             PSVECScale(&dir, &v, t0 / PSVECMag(&dir));
             PSVECAdd(&v, &p0, &v);
-            f32 dist = PSVECDistance(aim, &v);
+            float dist = PSVECDistance(aim, &v);
             if (dist < min) {
                 min = dist;
                 spline->t = i + t0 / PSVECMag(&dir);
@@ -1867,7 +1867,7 @@ void searchRail(_CAM_B_SPLINE* spline, _CAMERA_DATA* data, tagVec* aim, u32)
     }
     if (found) {
         int no = 0;
-        f32 point_min = 1.0e10f;
+        float point_min = 1.0e10f;
 
         for (i = 0; i < data->num; i++) {
             Vec d;
@@ -1879,7 +1879,7 @@ void searchRail(_CAM_B_SPLINE* spline, _CAMERA_DATA* data, tagVec* aim, u32)
             p.w = 1.0f;
 
             PSVECSubtract(aim, &p, &d);
-            f32 dist = PSVECMag(&d);
+            float dist = PSVECMag(&d);
             if (dist < point_min) {
                 point_min = dist;
                 no = i;
@@ -1890,7 +1890,7 @@ void searchRail(_CAM_B_SPLINE* spline, _CAMERA_DATA* data, tagVec* aim, u32)
             spline->no = no;
         }
     } else {
-        f32 point_min = 1.0e10f;
+        float point_min = 1.0e10f;
 
         for (i = 0; i < data->num; i++) {
             Vec d;
@@ -1902,7 +1902,7 @@ void searchRail(_CAM_B_SPLINE* spline, _CAMERA_DATA* data, tagVec* aim, u32)
             p.w = 1.0f;
 
             PSVECSubtract(aim, &p, &d);
-            f32 dist = PSVECMag(&d);
+            float dist = PSVECMag(&d);
             if (dist < point_min) {
                 point_min = dist;
                 spline->t = i;
@@ -1995,7 +1995,7 @@ void CameraControl::loadScopeParam()
     ((CameraScope*)now_camera)->id.load(NULL);
 }
 
-void CameraControl::SetBinocularRange(f32 a, f32 b, f32 c, f32 d)
+void CameraControl::SetBinocularRange(float a, float b, float c, float d)
 {
     ((CameraBinocular*)now_camera)->setRange(a, b, c, d);
 }
@@ -2025,7 +2025,7 @@ void CameraControl::GetBinocularIDAddr(u32& id0, u32& id1)
     id1 = ((CameraBinocular*)now_camera)->id_adr;
 }
 
-void CameraControl::MotionSet(u32 data, f32 frame, int count)
+void CameraControl::MotionSet(u32 data, float frame, int count)
 {
     flag |= CAM_FLAG_MOTION | CAM_FLAG_AREA_OFF;
     STA_ON(STATUS_FLAG_43);

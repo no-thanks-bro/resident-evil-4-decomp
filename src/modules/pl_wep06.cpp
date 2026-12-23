@@ -88,7 +88,7 @@ void cObjGovernment::moveFire()
         STA_ON(STATUS_FLAG_08);
         MotionSetCore(this, &motion, (void*)mot, NULL, 0, 0, 0);
         SndCall(2, 0, &pos, 0, 0, NULL);
-        EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x3D, 0, 0, 10, NULL, NULL);
+        EstSet(this, -1, NULL, NULL, 0x3D, 0, 0, 10, NULL, NULL);
         setCartridge();
         VibSetData(DataAdr(pG->core_data, 7), 0, 1);
         step = 1;

@@ -525,8 +525,8 @@ void cObjRobo::WalkSequence(cObjRobo* obj, bool hit)
 /* The player turns a lever, by hand or with a shot: the hands go to their other place, and the lever turns with them. */
 void cObjRobo::TaskSwitchFront(cObjRobo* obj)
 {
-    f32 on = RAD(-85.0f);
-    f32 off = 0.0f;
+    float on = RAD(-85.0f);
+    float off = 0.0f;
     int time = 15;
     int i;
     cParts* parts = obj->getPartsPtr(ROBO_PARTS_LEVER_FRONT);
@@ -568,8 +568,8 @@ void cObjRobo::TaskSwitchFront(cObjRobo* obj)
 
 void cObjRobo::TaskSwitchBack(cObjRobo* obj)
 {
-    f32 on = RAD(-85.0f);
-    f32 off = 0.0f;
+    float on = RAD(-85.0f);
+    float off = 0.0f;
     int time = 15;
     int i;
     cParts* parts = obj->getPartsPtr(ROBO_PARTS_LEVER_BACK);
@@ -618,7 +618,7 @@ int cObjRobo::WalkHitCk(cObjRobo* obj)
     if (pPL->dmg_info.isDamage()) {
         return 0;
     }
-    f32 dist = sqrtf((obj->pos.x - pPL->pos.x) * (obj->pos.x - pPL->pos.x)
+    float dist = sqrtf((obj->pos.x - pPL->pos.x) * (obj->pos.x - pPL->pos.x)
                      + (obj->pos.z - pPL->pos.z) * (obj->pos.z - pPL->pos.z));
     if (dist > Robo_step_range) {
         return 0;
@@ -645,7 +645,7 @@ void cObjRobo::SatMove(cObjRobo* obj, tagVec* old_pos, u32 no)
     now.y = 100.0f;
     now.z = 0.0f;
     PSMTXMultVec(parts->mat, &now, &now);
-    PSVECSubtract(&now, (Vec*)old_pos, &move);
+    PSVECSubtract(&now, old_pos, &move);
     if (!(pl->pl_flag & 0x100)) {
         if (SatMoveSub(pl, &pos, &move) == 1) {
             pG->camera_move = move;
@@ -675,7 +675,7 @@ int cObjRobo::SatMoveSub(cModel* model, tagVec* pos, tagVec* move)
         && pos->z - 1000.0f <= model->pos.z && model->pos.z <= pos->z + 1000.0f
         && fabsf(pos->y - model->pos.y) <= Robo_hand_height) {
         Vec new_pos;
-        PSVECAdd(&model->pos, (Vec*)move, &new_pos);
+        PSVECAdd(&model->pos, move, &new_pos);
         model->setPos(new_pos);
         if (model->model_type == 0 && IsGanado(model->id) == 1 && model->id != 0x18) {
             if (((cEm10*)model)->wk.wep) {
@@ -685,7 +685,7 @@ int cObjRobo::SatMoveSub(cModel* model, tagVec* pos, tagVec* move)
                     trans.x = parts->mat[3][0];
                     trans.y = parts->mat[3][1];
                     trans.z = parts->mat[3][2];
-                    PSVECAdd(&trans, (Vec*)move, &trans);
+                    PSVECAdd(&trans, move, &trans);
                     parts->mat[3][0] = trans.x;
                     parts->mat[3][1] = trans.y;
                     parts->mat[3][2] = trans.z;

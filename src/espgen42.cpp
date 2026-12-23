@@ -16,7 +16,7 @@ extern cEspgen* g_pWater45; /* of espgen45 */
 int g_bNoWater = 0;
 
 cEspgen* g_pWater;
-static f32 water_height;
+static float water_height;
 static Vec water_pos;
 static int water_found;
 static Vec line_start;
@@ -105,7 +105,7 @@ static void GetWaterCrossPosSub(cEspgen* gen)
     if (gen->id == 0x42) {
         ESPGEN_WATER_WORK* wk = (ESPGEN_WATER_WORK*)gen->work;
         Vec dir, pos, v;
-        f32 t;
+        float t;
 
         PSVECSubtract(&line_end, &line_start, &dir);
         v.x = v.y = v.z = 0.0f;
@@ -125,7 +125,7 @@ static void GetWaterCrossPosSub(cEspgen* gen)
     } else if (gen->id == 0x45) {
         ESPGEN_WATER_WORK* wk = (ESPGEN_WATER_WORK*)gen->work;
         Vec dir, pos, v;
-        f32 t;
+        float t;
 
         PSVECSubtract(&line_end, &line_start, &dir);
         v.x = v.y = v.z = 0.0f;

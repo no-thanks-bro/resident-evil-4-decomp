@@ -985,7 +985,7 @@ disp:
         Vec from = IdSys.unitPtr(9, (ID_CLASS)ID_OPTION)->pos;
         Vec to = IdSys.unitPtr(0x10, (ID_CLASS)ID_OPTION)->pos;
         Vec dir;
-        f32 rate = (f32)(pSys->bright - (bright_base + bright_min)) / (f32)(bright_max - bright_min);
+        float rate = (float)(pSys->bright - (bright_base + bright_min)) / (float)(bright_max - bright_min);
 
         PSVECSubtract(&to, &from, &dir);
         PSVECScale(&dir, &dir, rate);
@@ -1324,7 +1324,7 @@ int GameResult::move()
     u32 hour, minute, sec;
 
     if (pG->shot_cnt_all != 0) {
-        ratio = (int)((f32)pG->hit_cnt_all * 100.0f / (f32)pG->shot_cnt_all + 0.5f);
+        ratio = (int)((float)pG->hit_cnt_all * 100.0f / (float)pG->shot_cnt_all + 0.5f);
     } else {
         ratio = 0;
     }
@@ -1488,7 +1488,7 @@ int ChapterEnd::move()
     unit->anm_flag |= 2;
     unit->ptn_no = next_section;
     if (pG->shot_cnt != 0) {
-        ratio = (int)((f32)pG->hit_cnt * 100.0f / (f32)pG->shot_cnt + 0.5f);
+        ratio = (int)((float)pG->hit_cnt * 100.0f / (float)pG->shot_cnt + 0.5f);
     } else {
         ratio = 0;
     }
@@ -1497,7 +1497,7 @@ int ChapterEnd::move()
     unit->anm_flag |= 2;
     unit->ptn_no = percent_ptn;
     if (pG->shot_cnt_all != 0) {
-        ratio = (int)((f32)pG->hit_cnt_all * 100.0f / (f32)pG->shot_cnt_all + 0.5f);
+        ratio = (int)((float)pG->hit_cnt_all * 100.0f / (float)pG->shot_cnt_all + 0.5f);
     } else {
         ratio = 0;
     }

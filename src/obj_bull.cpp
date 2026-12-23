@@ -71,7 +71,7 @@ static void (*Bull_move_tbl[])(cObjBull*) = {
 
 Mtx Bull_MatOld; /* that part in the frame before */
 Vec Bull_vec;    /* how far it has moved */
-f32 Bull_dir;    /* and turned */
+float Bull_dir;    /* and turned */
 
 cObjBull* SetBull(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u32 start)
 {
@@ -711,7 +711,7 @@ static void Bull_MoveCalc(cObjBull* obj)
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVecSR(Bull_MatOld, &dir, &dir);
-    f32 old_ang = Vu0Atan2f(dir.x, dir.z);
+    float old_ang = Vu0Atan2f(dir.x, dir.z);
     cParts* parts = obj->getPartsPtr(Bull_parts);
     pos.x = 0.0f;
     pos.y = 500.0f;
@@ -721,7 +721,7 @@ static void Bull_MoveCalc(cObjBull* obj)
     dir.y = 0.0f;
     dir.z = 1.0f;
     PSMTXMultVecSR(parts->mat, &dir, &dir);
-    f32 ang = Vu0Atan2f(dir.x, dir.z);
+    float ang = Vu0Atan2f(dir.x, dir.z);
     PSVECSubtract(&pos, &old, &Bull_vec);
     Bull_dir = Muku2(old_ang, ang, 3.14159265f);
 }
@@ -1197,7 +1197,7 @@ static int Bull_SubEmCk()
         return 0;
     }
     PSMTXInverse(pSUB->mat, inv);
-    f32 z = -1000.0f;
+    float z = -1000.0f;
     PSMTXMultVec(inv, &pPL->pos, &v);
     if (v.x < -2000.0f) {
         z = -6000.0f;

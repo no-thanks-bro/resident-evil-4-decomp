@@ -250,7 +250,7 @@ static void checkDamage(cEmBarred* em)
         ang.y = y;
         ang.z = 0.0f;
         cParts* parts = em->getPartsPtr(1);
-        EstSet(NULL, 0xFFFFFFFF, &em->pos, &ang, wk->eff, 3, 0, 0, NULL, NULL);
+        EstSet(NULL, -1, &em->pos, &ang, wk->eff, 3, 0, 0, NULL, NULL);
         yarare->flag &= ~1;
         parts->sca.x = 0.0f;
         parts->sca.y = 0.0f;
@@ -616,7 +616,7 @@ static void r1_close(cEmBarred* em)
         switch (em->type) {
         default:
             if (wk->eff != 0xFF) {
-                EstSet(em, 0xFFFFFFFF, NULL, NULL, wk->eff, 2, 0, 0, em, NULL);
+                EstSet(em, -1, NULL, NULL, wk->eff, 2, 0, 0, em, NULL);
             }
             break;
         case 5:
@@ -902,7 +902,7 @@ void cEmBarred::setBreak(tagVec* from)
         return;
     }
     Vec v;
-    float y = ABSF(Muku(&pos, (Vec*)from, ang.y, PI));
+    float y = ABSF(Muku(&pos, from, ang.y, PI));
     if (y < PI / 2) {
         y = ang.y;
     } else {
@@ -912,7 +912,7 @@ void cEmBarred::setBreak(tagVec* from)
     v.x = 0.0f;
     v.y = y;
     v.z = 0.0f;
-    EstSet(NULL, 0xFFFFFFFF, &pos, &v, p->eff, 3, 0, 0, NULL, NULL);
+    EstSet(NULL, -1, &pos, &v, p->eff, 3, 0, 0, NULL, NULL);
     atari_info.off();
     hp = 0;
     setRno(1, 3, 0, 0);

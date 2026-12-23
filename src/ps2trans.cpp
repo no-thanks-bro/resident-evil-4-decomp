@@ -74,8 +74,8 @@ struct POLY_PACKET {
     u8 matrix[1]; /* 0x4: their numbers */
 };
 
-void shape_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
-void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
+void shape_trans(cModel* model, cModelInfo* info, float scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
+void specular_trans(cModel* model, cModelInfo* info, float scale, u32 light_adr, const tagVec& amb, const tagVec& mat);
 static void shape_quads(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
     const tagVec& mat, u8*& list);
 static void shape_triangles(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nrm_tbl, const SHAPE_UV* uv, const Mtx* mtx, const tagVec& amb,
@@ -93,9 +93,9 @@ static const u64 alpha_tbl[] = {
     SCE_GS_SET_ALPHA(0, 1, 2, 1, 0x80),
 };
 static TEXHeader blend_tex; /* the picture that TexBlend() puts in place of another one */
-static f32 pos_scale;       /* the size of one step in the numbers of a shape */
-static f32 nrm_scale;
-static f32 uv_scale;
+static float pos_scale;       /* the size of one step in the numbers of a shape */
+static float nrm_scale;
+static float uv_scale;
 
 /* The code for the vector unit: num quadwords go to its memory at adr. */
 static inline u32 VifUnpack(u32 num, u32 adr) { return 0x6C000000 | (num << 16 | adr); }
@@ -217,7 +217,7 @@ void UpdateMtx()
 void AppendModelOt(cModel* model)
 {
     Vec pos;
-    f32 size = 0.0f;
+    float size = 0.0f;
     cLightInfo* info = &model->light_info;
     cParts* parts;
     if (model->ot_kind != 6) {
@@ -342,7 +342,7 @@ void InsertPacket(cModel* model)
     cModelInfo* info = model->model_info;
     Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
     Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
-    f32 scale = calc_src_col(amb, mat, model);
+    float scale = calc_src_col(amb, mat, model);
     ScaleByW(mat, amb);
     ZBUF_REG zbuf_reg;
     if (model->z_mask == 1) {
@@ -462,7 +462,7 @@ void InsertPacketSCR(cModel* model)
     cModelInfo* info = model->model_info;
     Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
     Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
-    f32 scale = calc_src_col(amb, mat, model);
+    float scale = calc_src_col(amb, mat, model);
     if (scale == 0.0f) {
         return;
     }
@@ -489,7 +489,7 @@ void InsertPacketSCR(cModel* model)
     } else {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));
     }
-    f32 rate = model->field_0x15d == 0 ? 1.0f : 0.0f;
+    float rate = model->field_0x15d == 0 ? 1.0f : 0.0f;
     StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
@@ -539,7 +539,7 @@ void InsertPacketSS(cModel* model)
     cModelInfo* info = model->model_info;
     Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
     Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
-    f32 scale = calc_src_col(amb, mat, model);
+    float scale = calc_src_col(amb, mat, model);
     ScaleByW(mat, amb);
     u32 adr = LightPacket(&model->otw);
     MatrixPalette(model);
@@ -559,7 +559,7 @@ void InsertPacketSS(cModel* model)
 }
 
 /* A model whose points move by themselves: the corners are worked out here, not by the vector unit. */
-void shape_trans(cModel* model, cModelInfo* info, f32, u32, const tagVec& amb, const tagVec& mat)
+void shape_trans(cModel* model, cModelInfo* info, float, u32, const tagVec& amb, const tagVec& mat)
 {
     Mtx mtx[0x100];
     cModelData* data = info->model_data;
@@ -682,8 +682,8 @@ static void shape_quads(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nr
     AppendQuad(&model->otw, DMA_TAG(num * 3 + 1, 1), VIF_FLUSHE, VIF_DIRECT(num * 3 + 1));
     AppendQuad(&model->otw, SCE_GIF_SET_TAG(num, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512);
     for (u32 i = 0; i < num; i += 4) {
-        f32 d;
-        f32 q;
+        float d;
+        float q;
         Vec* n;
         CALC_SHAPE_VERTEX(pos[0], nrm[0], st[0], col[0]);
         idx++;
@@ -695,14 +695,14 @@ static void shape_quads(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nr
         idx++;
         int ipos[4][4];
         int icol[5][4]; /* the last one is white */
-        sceVu0FTOI4Vector(ipos[0], (f32*)&pos[0]);
-        sceVu0FTOI4Vector(ipos[1], (f32*)&pos[1]);
-        sceVu0FTOI4Vector(ipos[2], (f32*)&pos[2]);
-        sceVu0FTOI4Vector(ipos[3], (f32*)&pos[3]);
-        sceVu0FTOI0Vector(icol[0], (f32*)&col[0]);
-        sceVu0FTOI0Vector(icol[1], (f32*)&col[1]);
-        sceVu0FTOI0Vector(icol[2], (f32*)&col[2]);
-        sceVu0FTOI0Vector(icol[3], (f32*)&col[3]);
+        sceVu0FTOI4Vector(ipos[0], (float*)&pos[0]);
+        sceVu0FTOI4Vector(ipos[1], (float*)&pos[1]);
+        sceVu0FTOI4Vector(ipos[2], (float*)&pos[2]);
+        sceVu0FTOI4Vector(ipos[3], (float*)&pos[3]);
+        sceVu0FTOI0Vector(icol[0], (float*)&col[0]);
+        sceVu0FTOI0Vector(icol[1], (float*)&col[1]);
+        sceVu0FTOI0Vector(icol[2], (float*)&col[2]);
+        sceVu0FTOI0Vector(icol[3], (float*)&col[3]);
         icol[4][0] = 0x80;
         icol[4][1] = 0x80;
         icol[4][2] = 0x80;
@@ -744,8 +744,8 @@ static void shape_triangles(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX
     AppendQuad(&model->otw, DMA_TAG(num * 3 + 1, 1), VIF_FLUSHE, VIF_DIRECT(num * 3 + 1));
     AppendQuad(&model->otw, SCE_GIF_SET_TAG(num, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512);
     for (u32 i = 0; i < num; i += 3) {
-        f32 d;
-        f32 q;
+        float d;
+        float q;
         Vec* n;
         CALC_SHAPE_VERTEX(pos[0], nrm[0], st[0], col[0]);
         idx++;
@@ -759,12 +759,12 @@ static void shape_triangles(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX
         icol[3][1] = 0x80;
         icol[3][2] = 0x80;
         icol[3][3] = 0x80;
-        sceVu0FTOI4Vector(ipos[0], (f32*)&pos[0]);
-        sceVu0FTOI4Vector(ipos[1], (f32*)&pos[1]);
-        sceVu0FTOI4Vector(ipos[2], (f32*)&pos[2]);
-        sceVu0FTOI0Vector(icol[0], (f32*)&col[0]);
-        sceVu0FTOI0Vector(icol[1], (f32*)&col[1]);
-        sceVu0FTOI0Vector(icol[2], (f32*)&col[2]);
+        sceVu0FTOI4Vector(ipos[0], (float*)&pos[0]);
+        sceVu0FTOI4Vector(ipos[1], (float*)&pos[1]);
+        sceVu0FTOI4Vector(ipos[2], (float*)&pos[2]);
+        sceVu0FTOI0Vector(icol[0], (float*)&col[0]);
+        sceVu0FTOI0Vector(icol[1], (float*)&col[1]);
+        sceVu0FTOI0Vector(icol[2], (float*)&col[2]);
         AppendQuad(&model->otw, *(u32*)&st[0].x, *(u32*)&st[0].y, *(u32*)&st[0].z, 0);
         AppendQuad(&model->otw, icol[0][0], icol[0][1], icol[0][2], icol[0][3]);
         AppendQuad(&model->otw, ipos[0][0], ipos[0][1], ipos[0][2], 0x8000);
@@ -799,14 +799,14 @@ static void shape_strip(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nr
     AppendQuad(&model->otw, DMA_TAG(num * 3 + 1, 1), VIF_FLUSHE, VIF_DIRECT(num * 3 + 1));
     AppendQuad(&model->otw, SCE_GIF_SET_TAG(num, 1, 1, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), 0, 3), 0x512);
     for (u32 i = 0; i < num; i++) {
-        f32 d;
-        f32 q;
+        float d;
+        float q;
         Vec* n;
         CALC_SHAPE_VERTEX(pos, nrm, st, col);
         idx++;
         int out[2][4];
-        sceVu0FTOI4Vector(out[0], (f32*)&pos);
-        sceVu0FTOI0Vector(out[1], (f32*)&col);
+        sceVu0FTOI4Vector(out[0], (float*)&pos);
+        sceVu0FTOI0Vector(out[1], (float*)&col);
         AppendQuad(&model->otw, *(u32*)&st.x, *(u32*)&st.y, *(u32*)&st.z, 0);
         AppendQuad(&model->otw, out[1][0], out[1][1], out[1][2], out[1][3]);
         AppendQuad(&model->otw, out[0][0], out[0][1], out[0][2], 0);
@@ -815,7 +815,7 @@ static void shape_strip(cModel* model, const SHAPE_VTX* vtx, const SHAPE_VTX* nr
 }
 
 /* Draws a model with highlights: each list of polygons twice, the second time with the texture of the highlights. */
-void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, const tagVec& amb, const tagVec& mat)
+void specular_trans(cModel* model, cModelInfo* info, float scale, u32 light_adr, const tagVec& amb, const tagVec& mat)
 {
     Mtx mtx;
     ZBUF_REG zb;
@@ -900,7 +900,7 @@ float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
         LightSetModel(model);
     }
     if (model->model_type != 2) {
-        f32 rate = model->alpha * model->alpha2 * model->model_info->alpha;
+        float rate = model->alpha * model->alpha2 * model->model_info->alpha;
         if (rate <= 0.02f) {
             return 0.0f;
         }
@@ -930,7 +930,7 @@ float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
         amb.x += (chan->amb.r + 1.0f) / 256.0f;
         amb.y += (chan->amb.g + 1.0f) / 256.0f;
         amb.z += (chan->amb.b + 1.0f) / 256.0f;
-        PSVECScale((Vec*)&amb, (Vec*)&amb, 128.0f);
+        PSVECScale(&amb, &amb, 128.0f);
     }
     if (amb.x > 255.0f) {
         amb.x = 255.0f;
@@ -941,7 +941,7 @@ float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
     if (amb.z > 255.0f) {
         amb.z = 255.0f;
     }
-    f32 scale;
+    float scale;
     switch (model->color_scale) {
     case 0:
     case 1:
@@ -1031,7 +1031,7 @@ void MakeWeightPalette(const WEIGHT* weight, cModel* model, int num, Mtx* mtx)
 {
     for (int i = 0; i < num; i++) {
         /* FAKE: a name for the first use only, it gives the order of the addition */
-        f32 (&out)[4][4] = mtx[i];
+        float (&out)[4][4] = mtx[i];
         MTXClear(out);
         for (u32 j = 0; j < weight->num; j++) {
             cParts* parts = model->getPartsPtr(weight->parts[j]);
@@ -1051,7 +1051,7 @@ void InsertPacketThermo(cModel* model)
     cModelInfo* info = model->model_info;
     Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
     Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
-    f32 scale = calc_src_col(amb, mat, model);
+    float scale = calc_src_col(amb, mat, model);
     ScaleByW(mat, amb);
     ZBUF_REG zb;
     if (model->z_mask == 1) {
@@ -1171,7 +1171,7 @@ void InsertPacketSCRThermo(cModel* model)
     cModelInfo* info = model->model_info;
     Vec amb = { 0.0f, 0.0f, 0.0f, 0.0f };
     Vec mat = { 0.0f, 0.0f, 0.0f, 0.0f };
-    f32 scale = calc_src_col(amb, mat, model);
+    float scale = calc_src_col(amb, mat, model);
     if (scale == 0.0f) {
         return;
     }
@@ -1198,7 +1198,7 @@ void InsertPacketSCRThermo(cModel* model)
     } else {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));
     }
-    f32 rate = model->field_0x15d == 0 ? 1.0f : 0.0f;
+    float rate = model->field_0x15d == 0 ? 1.0f : 0.0f;
     StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
@@ -1265,7 +1265,7 @@ void specular_setup(const cPolyHeader* poly, const cModelInfo* info, const TEXHe
     Mtx trans;
     TEXHeader* spec = &((TEXPalette*)DataAdr(pG->core_data, 4))->header[poly->spec_tex_no];
     PS2TEX::BuildTex(spec, otw, mip, flip);
-    f32 size = poly->spec_size * 0.01f;
+    float size = poly->spec_size * 0.01f;
     if (size <= 0.0f) {
         size = 0.5f;
     }

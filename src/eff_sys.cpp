@@ -798,11 +798,11 @@ void RoomEfmRegist(cModel* model, u8 id)
 }
 
 /* AddST with the pointer in a variable of its own while the quadword is written. */
-static inline void AppendSTReg(OTW* otw, f32 s, f32 t)
+static inline void AppendSTReg(OTW* otw, float s, float t)
 {
     u128* p = otw->vif1_ptr;
     u64 reg = SCE_GS_ST;
-    AddST<const f32&>(p, s, t, reg);
+    AddST<const float&>(p, s, t, reg);
     otw->vif1_ptr = p;
 }
 

@@ -119,7 +119,7 @@ static void lightTask()
         if (on == 0) {
             if (SceAtHitCheck(6) == 1) {
                 on = 1;
-                EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, kind, NULL, NULL);
+                EstSet(NULL, -1, NULL, NULL, 1, 0, 1, kind, NULL, NULL);
                 STA_ON(STATUS_FLAG_55);
                 SceSleep(30);
             }
@@ -128,7 +128,7 @@ static void lightTask()
             EffectEspDelete(0, kind, NULL, NULL);
             EffectEspgenDelete(0, kind, NULL);
             EffectEfmDelete(0, kind, NULL);
-            EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
+            EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
             STA_OFF(STATUS_FLAG_55);
             SceSleep(30);
         }

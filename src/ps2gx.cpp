@@ -34,7 +34,7 @@ void GXSetScissor(u32 left, u32 top, u32 width, u32 height)
     otw.Close();
 }
 
-void EmGXPosition3f32(f32, f32, f32)
+void EmGXPosition3f32(float, float, float)
 {
 }
 
@@ -58,7 +58,7 @@ void GXSetCopyClear(_GXColor, u32)
 {
 }
 
-u32 GXSetDispCopyYScale(f32 scale)
+u32 GXSetDispCopyYScale(float scale)
 {
     return 1;
 }
@@ -103,11 +103,11 @@ void GXSetTexCoordGen(u32, u32, u32, u32)
 {
 }
 
-void GXGetProjectionv(f32*)
+void GXGetProjectionv(float*)
 {
 }
 
-void GXGetViewportv(f32*)
+void GXGetViewportv(float*)
 {
 }
 
@@ -252,21 +252,21 @@ void GXSetChanCtrl(int id, u8 enable, u32 amb_src, u32 mat_src, u32 mask, u32 di
     }
 }
 
-void GXInitLightPos(_GXLightObj* light, f32 x, f32 y, f32 z)
+void GXInitLightPos(_GXLightObj* light, float x, float y, float z)
 {
     light->pos[0] = x;
     light->pos[1] = y;
     light->pos[2] = z;
 }
 
-void GXInitLightDir(_GXLightObj* light, f32 x, f32 y, f32 z)
+void GXInitLightDir(_GXLightObj* light, float x, float y, float z)
 {
     light->dir[0] = x;
     light->dir[1] = y;
     light->dir[2] = z;
 }
 
-void GXInitLightAttn(_GXLightObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1, f32 k2)
+void GXInitLightAttn(_GXLightObj* light, float a0, float a1, float a2, float k0, float k1, float k2)
 {
     light->a0 = a0;
     light->a1 = a1;
@@ -277,9 +277,9 @@ void GXInitLightAttn(_GXLightObj* light, f32 a0, f32 a1, f32 a2, f32 k0, f32 k1,
 }
 
 /* FAKE: cr, a0, a1 and a2 hold constants and other values in between; only so they get the game's registers */
-void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
+void GXInitLightSpot(_GXLightObj* light, float cutoff, int func)
 {
-    f32 a0, a1, a2;
+    float a0, a1, a2;
 
     if (!(cutoff > 0.0f && cutoff <= 90.0f) || func == 0 || func > 6) {
         light->a0 = 1.0f;
@@ -287,7 +287,7 @@ void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
         light->a2 = 0.0f;
         return;
     }
-    f32 cr = Vu0Cosf(cutoff * 0.017453293f);
+    float cr = Vu0Cosf(cutoff * 0.017453293f);
     a2 = a0 = a1 = 0.0f;
     switch (func) {
     case 0:
@@ -298,7 +298,7 @@ void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
         a2 = 0.0f;
         break;
     case 2: {
-        f32 neg = -cr;
+        float neg = -cr;
         a2 = 0.0f;
         cr = 1.0f - cr;
         a1 = 1.0f / cr;
@@ -306,7 +306,7 @@ void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
         break;
     }
     case 3: {
-        f32 neg = -cr;
+        float neg = -cr;
         a0 = 0.0f;
         cr = 1.0f - cr;
         cr = 1.0f / cr;
@@ -316,7 +316,7 @@ void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
     }
     case 4: {
         a0 = 1.0f - cr;
-        f32 t = cr - 2.0f;
+        float t = cr - 2.0f;
         a0 *= a0;
         t *= cr;
         cr = 1.0f / a0;
@@ -328,7 +328,7 @@ void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
     case 5: {
         a0 = -4.0f;
         a1 = 1.0f - cr;
-        f32 t = cr + 1.0f;
+        float t = cr + 1.0f;
         a1 *= a1;
         a2 = 4.0f;
         t *= a2;
@@ -342,7 +342,7 @@ void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
         a0 = cr + cr;
         a1 = 1.0f - cr;
         a1 *= a1;
-        f32 t = cr * 4.0f;
+        float t = cr * 4.0f;
         cr *= a0;
         a0 = 1.0f / a1;
         cr *= a0;
@@ -358,9 +358,9 @@ void GXInitLightSpot(_GXLightObj* light, f32 cutoff, int func)
 }
 
 /* FAKE: k1, k2 and the parameters hold constants and other values in between; only so they get the game's registers */
-void GXInitLightDistAttn(_GXLightObj* light, f32 dist, f32 brightness, int func)
+void GXInitLightDistAttn(_GXLightObj* light, float dist, float brightness, int func)
 {
-    f32 k0, k1, k2;
+    float k0, k1, k2;
 
     if (!(brightness > 0.0f && brightness < 1.0f) || dist <= 0.0f || func == 0 || func > 3) {
         light->k0 = 1.0f;
@@ -375,14 +375,14 @@ void GXInitLightDistAttn(_GXLightObj* light, f32 dist, f32 brightness, int func)
     case 1: {
         k0 = 1.0f;
         k1 = brightness * dist;
-        f32 rest = 1.0f - brightness;
+        float rest = 1.0f - brightness;
         k1 = rest / k1;
         break;
     }
     case 2: {
         k0 = 1.0f;
         k2 = brightness * dist;
-        f32 square = dist * k2;
+        float square = dist * k2;
         brightness = 1.0f - brightness;
         k1 = 0.5f;
         dist = brightness * k1;
@@ -393,7 +393,7 @@ void GXInitLightDistAttn(_GXLightObj* light, f32 dist, f32 brightness, int func)
     case 3: {
         k0 = 1.0f;
         k1 = 0.0f;
-        f32 square = brightness * dist * dist;
+        float square = brightness * dist * dist;
         brightness = 1.0f - brightness;
         k2 = brightness / square;
         break;
@@ -448,7 +448,7 @@ void GXLoadLightObjImm(_GXLightObj* light, u32 id)
     p->a2 = light->a2;
 }
 
-void GXInitLightAttnK(_GXLightObj* light, f32 k0, f32 k1, f32 k2)
+void GXInitLightAttnK(_GXLightObj* light, float k0, float k1, float k2)
 {
     light->k0 = k0;
     light->k1 = k1;
@@ -467,7 +467,7 @@ void GXSetBlendMode(u32, u32, u32, u32)
 {
 }
 
-void GXSetFog(_GXFogType type, f32 start, f32 end, f32 near, f32 far, _GXColor color)
+void GXSetFog(_GXFogType type, float start, float end, float near, float far, _GXColor color)
 {
     PS2FogSet(type, start, end, near, far, color);
 }
@@ -496,11 +496,11 @@ void GXLoadTexObj(_GXTexObj*, u32)
 {
 }
 
-void GXInitTexObjLOD(_GXTexObj*, u32, u32, f32, f32, f32, bool, bool, u32)
+void GXInitTexObjLOD(_GXTexObj*, u32, u32, float, float, float, bool, bool, u32)
 {
 }
 
-void GXSetProjection(f32 (*mtx)[4], int type)
+void GXSetProjection(float (*mtx)[4], int type)
 {
     if (type == 0) {
         ps2gl.proj[0][0] = -mtx[0][0];
@@ -540,11 +540,11 @@ void GXSetProjection(f32 (*mtx)[4], int type)
     PSMTXConcat(ps2gl.proj, pG->camera.view, ps2gl.view_proj);
 }
 
-void GXLoadTexMtxImm(f32 (*)[4], u32, u32)
+void GXLoadTexMtxImm(float (*)[4], u32, u32)
 {
 }
 
-void GXLoadPosMtxImm(f32 (*)[4], u32)
+void GXLoadPosMtxImm(float (*)[4], u32)
 {
 }
 
@@ -552,11 +552,11 @@ void GXSetCurrentMtx(u32)
 {
 }
 
-void GXSetViewport(f32, f32, f32, f32, f32, f32)
+void GXSetViewport(float, float, float, float, float, float)
 {
 }
 
-void GXProject(f32 x, f32 y, f32 z, f32 (*mtx)[4], f32* proj, f32* viewport, f32* sx, f32* sy, f32* sz)
+void GXProject(float x, float y, float z, float (*mtx)[4], float* proj, float* viewport, float* sx, float* sy, float* sz)
 {
     Mtx m;
     Vec v;

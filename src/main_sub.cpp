@@ -49,10 +49,10 @@ void Render_done()
     OTW::ExecOt(OT_TYPE_02);
     OTW::ExecOt(OT_TYPE_03);
     OTW::ExecOt(OT_TYPE_04);
-    OTW::ExecOt((OT_TYPE)0x5);
+    OTW::ExecOt(OT_TYPE_05);
     OTW::ExecOt(OT_TYPE_06);
-    OTW::ExecOt((OT_TYPE)0x7);
-    OTW::ExecOt((OT_TYPE)0x8);
+    OTW::ExecOt(OT_TYPE_07);
+    OTW::ExecOt(OT_TYPE_08);
     OTW::ExecOt(OT_TYPE_09);
     OTW::ExecOt(OT_TYPE_0A);
     if (!DPF_CK(DISP_FLAG_0B)) {
@@ -64,14 +64,14 @@ void Render_done()
     OTW::ExecOt(OT_TYPE_0C);
     STA_OFF(STATUS_FLAG_63);
     SetScissorState();
-    OTW::ExecOt((OT_TYPE)0xD);
+    OTW::ExecOt(OT_TYPE_0D);
     camera = pG->camera;
     pG->camera = itemCamera;
     UpdateMtx();
     OTW::ExecOt(OT_TYPE_0E);
     pG->camera = camera;
     UpdateMtx();
-    OTW::ExecOt((OT_TYPE)0xF);
+    OTW::ExecOt(OT_TYPE_0F);
     if (Filter09GetbUse() == 1) {
         FILTER09::Render(NULL);
     }
