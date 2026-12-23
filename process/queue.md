@@ -129,7 +129,7 @@ relatives; the next agent goes on where the last one stopped.
 | G27 | done | the big rooms of the village |
 | G17 | open, 4th session (lane 13 has ended) | rooms of the castle, first half, what is left: `r20d` (15 KB), `r208` (24 KB), `r209` (30 KB); then the parked ones: `puzzleEvent` (95.4%) and `initPuzzle` (83.5%) of `r20e`, `getKeyAt` of `r206` (86.4%) |
 | G22 | done | rooms of the castle, second half, all but the three of G28 |
-| G28 | lane 12 | the big rooms of the castle, second half: `r221`, `r226`, `r22c`, in this order |
+| G28 | open, 2nd session, **in lane 12: unlanded work there** (`r221` `r226` complete) | `r22c`: written, two things open, see step 1 of `STATE.md` |
 | G18 | open, 4th session (lane 10 has ended) | rooms of the island, first half, what is left: `r318` (18 KB), `r300` (21 KB), then `keyTask` of `r306` (parked, about 70%). An empty draft means a wrong `.rodata` start in `config/module_sections.csv` |
 | G23 | done | rooms of the island, second half |
 | G19 | done | rooms `r400` to `r40f` |

@@ -1,14 +1,15 @@
 # State
 
-**Where we are: 85.93% in matching C/C++ (8,957 of 10,194 functions, 2026-12-23). The user ended the third session in the evening: nothing new is
-started, the 12 running agents finish and land. Who had what stands in `process/queue.md` ("lane N").**
+**Where we are: 94.06% in matching C/C++ (9,749 of 10,194 functions, 2026-12-23). The third session is over: no agent is running, everything is landed but
+`r22c` in lane 12 (step 1).**
 
 ## Next steps (for the new chat)
 
-1. `tools/lane.sh status`: a lane with changed files or commits ahead was cut off; look at its work first (playbook §1). Rows of the queue that still say
-   "lane N" are the parts that were running at the end: `INCLUDE_ASM` lines in the named files, or a missing source file, show what is left of them.
-2. First the rooms: nearly 90% of what is open (G16 to G18, G22 to G24, G26 to G28). How a room goes: `process/notes/G16_rooms.md`.
-3. Then "The tail" of the queue: H2 to H5, and last H6, the `FAKE` places and the `goto`s without a mark. All files of the game were compared with the queue: none is unnamed.
+1. **Lane 12 holds unlanded work: do not reset or drop it.** `src/modules/r22c.cpp` is written, all 59 functions; its agent was cut off by a network error (HTTP 403) before
+   the end. By its last words everything matches, not checked again. Open: `s8 SceMesGetSelection()` (its change in `include/sce_com.h` and `src/sce_com.cpp`) breaks
+   `leverEvent` of `r311`; the start of `.rodata` of `r22c` in `config/module_sections.csv` is off. `git diff` there, then sync, solve both, land.
+2. Rooms not written yet: `r20d` `r208` `r209` (G17), `r300` `r318` (G18), `r502` `r513` (G26), about 158 KB. How a room goes: `process/notes/G16_rooms.md`.
+3. Then "The tail" of the queue: H2 to H5 and H7, last H6, the `FAKE` places and the `goto`s without a mark. All files of the game were compared with the queue: none is unnamed.
 4. Lanes: 12. With 16 the 5-hour usage limit was reached after about 3.5 hours and all agents were cut off. The PC itself carries 14 to 16.
    Never the same file in two parts; when a part is split, tell the running agent at once (`SendMessage`), and agents take on only files that their part names.
 5. If the main session's shell stands in `.lanes/fix` after a landing: tell every new agent the full path of its lane.
@@ -138,5 +139,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   not, all matched. Data still asm: only `ss_cap`. Decided: stand-ins for functions the linker removed are invented code; they get `/* GUESS: ... */` and are counted (part T5).
 - 2026-12-23, third session, fourth checkpoint: 80.71% (8,443 functions), 12 lanes. All enemies and all screens stand but for single functions. 47 `FAKE` places (33 at the
   second checkpoint: too many came with the tail), 27 `GUESS` places, both counted by `check_rules.py --list`. 15 functions wait for the second compiler rule.
-- 2026-12-23, third session, when the user ended it: 85.93% (8,957 functions), 12 agents still finishing. Last `verify.sh --clean`: PASS, 136 of 136, at 80.97%.
-  130 of the 160 room files have no `INCLUDE_ASM` left. Decided: stand-ins for removed functions and filler data carry `GUESS`; a `goto` that only serves the match carries `FAKE`.
+- 2026-12-23, end of the third session: 94.06% (9,749 functions; it began at 52.55%). `verify.sh --clean` on 12a38fc: PASS, 136 of 136. 148 of the 160 room files have
+  no `INCLUDE_ASM` left. 60 `FAKE`, 37 `GUESS`. Decided: a `goto` that only serves the match carries `FAKE`; the check gets an exception for the unused static of `r503` (G26).
