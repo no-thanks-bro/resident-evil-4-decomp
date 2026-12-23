@@ -21,7 +21,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | T1 | done | F11 | landing time |
 | S1 | done | C1 | why globals are loaded late |
 | T2 | done (`process/notes/T2_store.md`) | T1 | one store of finished compile results for all lanes: the PC is at full load |
-| W1 | lane 7, 3rd session (left: `pl_wep` 03 04 08 15 17 27 38 39 40 49 54; `moveFire` of 33 parked; next 08, 04, 54 after `pl_wep44`) | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
+| W1 | done | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
 | A1 | done | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
@@ -82,7 +82,7 @@ relatives; the next agent goes on where the last one stopped.
 | D2 | lane 9, last session (left: `draw_line` parked, should go in now; `Esp04_Trans` `Esp16_Trans` `EspStrip_draw_poly` `draw_strip_poly` with `AddST`; `Esp08_Trans`, `func_00289970`) | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
 | D3 | lane 3, 2nd session (left: `eff_sys` 5 parked and two `create_screen_tex…` with `AddST`; `esp_sub`) | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 | D4 | done | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
-| D5 | open, 2nd session (`obj_gondola` done) | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
+| D5 | lane 5, 2nd session (`obj_gondola` done) | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
 | D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | lane 10, 2nd session (`em_cloth` `em_dmg` done, `em_box` but for `checkAction`: try the new `ABSF`) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | open | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
@@ -92,7 +92,7 @@ relatives; the next agent goes on where the last one stopped.
 | D12 | lane 11, 3rd session (`cam_ctrl` 59 of 76, 15 drafts parked; first `r0_Pan` `r0_Track` `r0_RailPan`; `cam_app` not begun) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | lane 13, last session (`ClothAtSet` done; `clothTrans` with `AddST`, `PenClothMove3`, `MotionHokan`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | lane 2, 2nd session (`atari` but for `hitCheckSphere`; `at_check` `sce_at` not begun) | hits: `atari` `at_check` `sce_at` |
-| D15 | open, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
+| D15 | lane 8, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | lane 15, 2nd session (`libgpu` done, `ps2otw` 18 of 20, `ps2_dealtim2` 19 of 24: next `BuildTex`; then `trans` `trans_light` `ps2trans` `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | open | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
@@ -115,7 +115,7 @@ relatives; the next agent goes on where the last one stopped.
 | G8 | open | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
-| G11 | open (start with `em2e` `em30` `em34`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
+| G11 | lane 7 (start with `em2e` `em30` `em34`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | open | players of the modules: `pl0f` 47, `pl_luis` 19, `pl0e` 18, `pl_subleon` 11, `pl_ada`, `pl_wesker` |
 | G14 | open | screens: `ss_map` 43, `ss_shop` 39, `ss_pzzl` 33 |
