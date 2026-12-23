@@ -229,3 +229,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   block notes, life 4 in place of 2. Copy them first in the function: `register const Vec* from = pos;` and use `from` in the `asm` (`NetPoint`, vu0id_sys.h).
 - [code] The base of a table is taken out of a loop in the game, ours computes it inside -> a local pointer to the table, then the index: `float (*to)[2] = tbl; to[n][0] = x;` (IdShimmerTrans).
 - [order] `VIF_DIRECT(n)` is loaded before the address of the packet, `VIF_FLUSH` after it -> the size is in a variable, `u32 num = ...; AppendQuad(p, DMA_CNT(num), VIF_FLUSH, VIF_DIRECT(num))` (IdShimmerTrans).
+- **[regs] `only stack offsets differ` at `-O2`, two places exchanged that hold an address or a sum kept over a loop**: the order comes from the hash table of `gcse`.
+  `tools/gcse.py` shows it and says how to calculate it. What turned it: all locals of the loops declared at the top of the function (7 register numbers more: EspTransDivided),
+  or 8 instructions more in front of the pass, `WriteQuad` for two of the quadwords in place of `AppendQuad` (Esp16_Trans). A variable nobody uses counts too. First calculate which size or number is needed, then try only that.

@@ -403,7 +403,112 @@ void EspGetSurfacePos(Vec* a, Vec* b, Vec* c, Vec* d, float u, float v, Vec* pos
     PSVECAdd(&across, &ab, pos);
 }
 
-INCLUDE_ASM(EspTransDivided__FP4cEsp);
+/* What the effects that are drawn in parts have in their work */
+struct ESP_DIVIDED_WORK {
+    u32 num;             /* 0x00: parts in a line, and lines */
+    u32 field_0x04[3];   /* 0x04 */
+    Vec corner[3];       /* 0x10: how far the corners are moved; the last one stays */
+};
+
+/* A square with moved corners, drawn as num x num small ones. */
+void EspTransDivided(cEsp* esp)
+{
+    ESP_DIVIDED_WORK* wk = (ESP_DIVIDED_WORK*)(esp + 1);
+    _GXColor color;
+
+    if (!esp->ColorSet(color)) {
+        return;
+    }
+
+    Vec corner[4];
+    float x;
+    float y;
+    float s;
+    float t;
+    float next_x;
+    float next_s;
+    float next_y;
+    float next_t;
+    int cut_num;
+    int count = 0;
+    u32 num = wk->num;
+
+    corner[0].x = 0.0f;
+    corner[0].y = 1.0f;
+    corner[0].z = 1.0f;
+    corner[1].x = wk->corner[0].x + 1.0f;
+    corner[1].y = wk->corner[0].y + 1.0f;
+    corner[1].z = wk->corner[0].z + 1.0f;
+    corner[2].x = wk->corner[1].x + 1.0f;
+    corner[2].y = wk->corner[1].y + 0.0f;
+    corner[2].z = wk->corner[1].z + 1.0f;
+    corner[3].x = wk->corner[2].x + 0.0f;
+    corner[3].y = wk->corner[2].y + 0.0f;
+    corner[3].z = wk->corner[2].z + 1.0f;
+
+    y = 0.0f;
+    t = 0.0f;
+    float step_x = 1.0f / num;
+    float step_s = 1.0f / num;
+    u16 tex = EspTexSet(esp->tex_id, esp->anm_no, esp);
+
+    esp->otw.Open();
+    for (u32 i = 0; i < num; i++) {
+        x = 0.0f;
+        s = 0.0f;
+        next_y = y + step_x;
+        next_t = t + step_s;
+
+        for (u32 j = 0; j < num; j++) {
+            Vec poly[4];
+            Vec st[4];
+            int scr[4][4];
+            next_x = x + step_x;
+            next_s = s + step_s;
+
+            EspGetSurfacePos(&corner[0], &corner[1], &corner[2], &corner[3], x, y, &poly[0]);
+            EspGetSurfacePos(&corner[0], &corner[1], &corner[2], &corner[3], next_x, y, &poly[1]);
+            EspGetSurfacePos(&corner[0], &corner[1], &corner[2], &corner[3], next_x, next_y, &poly[2]);
+            EspGetSurfacePos(&corner[0], &corner[1], &corner[2], &corner[3], x, next_y, &poly[3]);
+            st[0].x = s;
+            st[0].y = t;
+            st[1].x = next_s;
+            st[1].y = t;
+            st[2].x = next_s;
+            st[2].y = next_t;
+            st[3].x = s;
+            st[3].y = next_t;
+            st[0].z = st[1].z = st[2].z = st[3].z = 0.0f;
+            st[0].w = st[1].w = st[2].w = st[3].w = 1.0f;
+            if (esp->field_0x13 != ESP_POS_2D) {
+                ST4 cut = *(ST4*)st;
+
+                if (EspCalcVertex3D(scr, poly, st, &esp->mat, 4)) {
+                    EspTrans3D(esp, scr, st, color, tex);
+                    count++;
+                } else if (!(esp->flag & 0x10000)) {
+                    cut_num = EspCalcVertexScissor(poly, cut.v, &esp->mat, 4);
+
+                    if (cut_num >= 3) {
+                        EspTransFan(esp, cut_num, color, tex);
+                    }
+                }
+            } else {
+                if (EspCalcVertex2D(scr, poly, &esp->mat, 4)) {
+                    EspTrans2D(esp, scr, st, color, tex);
+                    count++;
+                }
+            }
+            x += step_x;
+            s += step_s;
+        }
+        y += step_x;
+        t += step_s;
+    }
+    if (count > 0) {
+        esp->otw.Close();
+    }
+}
 
 /* A square on the screen, with the depth of its place in the room. */
 void EspTransScr(cEsp* esp)

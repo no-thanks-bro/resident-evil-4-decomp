@@ -4,7 +4,11 @@
    Settled: x + w and y - h are written out everywhere (as variables they are computed at another place); s, t, sw, th behind
    the matrix; half inside the loop; the position of w and h as initialised declarations moves the slots of x + w and y - h.
    Tried without effect: about 180 texts (order and place of the declarations, loop forms, conditions, constants).
-   Next idea: what changes the order in which the compiler shares the two addresses: the place of Vec st, of the call
+   The cause is known (`tools/gcse.py`): both are addresses of the frame, so only the size of the hash table counts. Ours has 451
+   instructions in front of gcse (table of 227); the game's order comes with 225 (446 to 449 instructions), 237 (470 to 473) or 241 (478 to 481).
+   `th` left out (`t + sw`) gives 450 and the same code: one more is missing. 200 further texts gave no other step down;
+   up: `v.x *= 0.5f; v.x += ...` +2, `ofs.y` calculated in two statements +1; the four arms written as eight 469, but other code (82%).
+   Older idea: what changes the order in which the compiler shares the two addresses: the place of Vec st, of the call
    EspTexSetShimmer, another variable less or more in front of them. */
 void Esp18_Trans(cEsp* esp)
 {

@@ -127,6 +127,14 @@ inline void AppendQuad(OTW* otw, u64 lo, u32 z, u32 w)
     otw->vif1_ptr = p;
 }
 
+/* Two doublewords, the same way. */
+inline void WriteQuad(OTW* otw, u64 lo, u64 hi)
+{
+    u128* p = otw->vif1_ptr;
+    PutQuad(p, lo, hi);
+    otw->vif1_ptr = p;
+}
+
 /* AddST at the end of the packet: here the pointer of the OTW itself is the operand. */
 inline void AppendST(OTW* otw, f32 s, f32 t, u64 reg = SCE_GS_ST)
 {
