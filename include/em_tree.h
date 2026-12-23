@@ -5,46 +5,55 @@
 #include "vec.h"
 #include "em.h"
 
-class cModel;
 struct ATK_INFO;
-class cEm;
 struct tagVec;
 
+struct EM_TREE_WORK {
+    u32 flag;                        /* 0x00: 0x1 = keeps the size of its parent, 0x2 = not to be seen */
+    s32 timer;                       /* 0x04 */
+    s32 life;                        /* 0x08: how long it still flies */
+    u8 field_0x0c[0xc];              /* 0x0C */
+    s32 fall_timer;                  /* 0x18: until it falls from its parent */
+    cEm* parent;                     /* 0x1C: who holds it */
+    s32 field_0x20;                  /* 0x20 */
+    s32 parent_parts;                /* 0x24 */
+    s32 fly_snd;                     /* 0x28 */
+    Vec speed[3];                    /* 0x30: of its three points when it falls */
+    Vec move;                        /* 0x60: its way when it is thrown */
+    u8 ground_se_bank;               /* 0x70: sounds and effects, 0xFF = none */
+    u8 ground_se_no;                 /* 0x71 */
+    u8 ground_se_id;                 /* 0x72 */
+    u8 se_done;                      /* 0x73 */
+    u8 field_0x74;                   /* 0x74 */
+    u8 hit_se_bank;                  /* 0x75: it hits the player */
+    u8 hit_se_no;                    /* 0x76 */
+    u8 hit_se_id;                    /* 0x77 */
+    u8 field_0x78;                   /* 0x78 */
+    u8 field_0x79;                   /* 0x79 */
+    u8 field_0x7a;                   /* 0x7A */
+    u8 fly_se_bank;                  /* 0x7B */
+    u8 fly_se_no;                    /* 0x7C */
+    u8 fly_se_id;                    /* 0x7D */
+    u8 fly_se_time;                  /* 0x7E: from one to the next */
+    u8 wall_se_bank;                 /* 0x7F */
+    u8 wall_se_no;                   /* 0x80 */
+    u8 wall_se_id;                   /* 0x81 */
+    u8 ground_est_id;                /* 0x82 */
+    u8 ground_est_no;                /* 0x83 */
+    u8 blood_id;                     /* 0x84 */
+    u8 blood_no;                     /* 0x85 */
+    u8 field_0x86;                   /* 0x86 */
+    u8 field_0x87;                   /* 0x87 */
+    u8 esp_no;                       /* 0x88: the effects that end on the ground */
+    u8 caught;                       /* 0x89: somebody has it */
+    u8 field_0x8a[0x2];              /* 0x8A */
+    ATK_INFO* atk;                   /* 0x8C: its attack, NULL = it hits nobody */
+};
+
+/* A tree that the giant tears out and throws; other enemies throw their weapons with it. */
 class cEmTree : public cEm {
 public:
-    s32 field_0x4d0;                 /* 0x4D0 */
-    s32 field_0x4d4;                 /* 0x4D4 */
-    s32 field_0x4d8;                 /* 0x4D8 ? */
-    u8 field_0x4dc[0xc];             /* 0x4DC */
-    s32 field_0x4e8;                 /* 0x4E8 */
-    cModel* field_0x4ec;             /* 0x4EC */
-    s32 field_0x4f0;                 /* 0x4F0 ? */
-    s32 field_0x4f4;                 /* 0x4F4 */
-    s32 field_0x4f8;                 /* 0x4F8 */
-    u8 field_0x4fc[0x4];             /* 0x4FC */
-    Vec field_0x500;                 /* 0x500 ? */
-    Vec field_0x510[2];              /* 0x510 ? */
-    Vec field_0x530;                 /* 0x530 */
-    u8 field_0x540[0x5];             /* 0x540 */
-    u8 field_0x545;                  /* 0x545 */
-    u8 field_0x546;                  /* 0x546 */
-    u8 field_0x547;                  /* 0x547 */
-    u8 field_0x548[0x3];             /* 0x548 */
-    u8 field_0x54b;                  /* 0x54B */
-    u8 field_0x54c;                  /* 0x54C */
-    u8 field_0x54d;                  /* 0x54D */
-    u8 field_0x54e;                  /* 0x54E */
-    u8 field_0x54f;                  /* 0x54F */
-    u8 field_0x550;                  /* 0x550 */
-    u8 field_0x551;                  /* 0x551 */
-    u8 field_0x552[0x2];             /* 0x552 */
-    u8 field_0x554;                  /* 0x554 */
-    u8 field_0x555;                  /* 0x555 */
-    u8 field_0x556[0x3];             /* 0x556 */
-    u8 field_0x559;                  /* 0x559 */
-    u8 field_0x55a[0x2];             /* 0x55A */
-    ATK_INFO* field_0x55c;           /* 0x55C */
-    /* size 0x560 or more */
+    EM_TREE_WORK wk;                 /* 0x4D0 */
 
     virtual void beginEvent(u32);
     virtual void move();

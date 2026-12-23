@@ -631,3 +631,13 @@ main,0x432718,speed_y
 main,0x43271c,rand_x
 main,0x432720,rand_y
 main,0x432728,shake_rate
+main,0x1e5920,checkDamage__FP7cEmTree
+main,0x1e5a68,r0_init__FP7cEmTree
+main,0x1e5a80,r0_move__FP7cEmTree
+main,0x1e5ab8,r1_stand__FP7cEmTree
+main,0x1e5b38,r1_ground__FP7cEmTree
+main,0x1e5c78,r1_lost__FP7cEmTree
+main,0x1e5d08,r1_parent__FP7cEmTree
+main,0x1e6088,r1_fall__FP7cEmTree
+main,0x1e6888,r1_throw__FP7cEmTree
+main,0x1e6c78,r1_shoot__FP7cEmTree
