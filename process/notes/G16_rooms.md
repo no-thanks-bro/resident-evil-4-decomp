@@ -210,6 +210,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A loop `for (;;) { ... if (x) break; SceSleep(1); }` whose end test the game leaves in the middle, while ours has it at the bottom (`bc1f` back instead of `bc1t` out,
   one instruction less): a variable declared inside the loop body keeps the compiler from turning the loop (`cParts* parts = ...;`, r227). The other way round, an inline
   function with a body of its own in the loop hinders it: write its lines out (r227 `lookSwitch`).
+- `li s1, 120; mtc1 s1; cvt.s.w; div.s` with a number that ours works out itself (`7500.0f / 120`): the number is a `u32` variable (`u32 time = 120; float speed = 7500.0f / time;`);
+  with `int` the compiler folds it (r222).
+- `li s1, 0` of a loop behind the constants of the loop: the step is a `float accel = -15.0f;` in front of the loop (r222).
+- `bgtz v0, end; addiu v0, v0, -1` with one `sw` for both ways: `if (x > 0) { x--; } else { ...; x = 210; }`, not `if (x <= 0)` (r222).
 
 ## Found with r104, r105, r117
 
