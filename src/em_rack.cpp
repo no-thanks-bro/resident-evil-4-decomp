@@ -22,9 +22,9 @@ static void r1_stand(cEmRack* em);
 static void r1_down(cEmRack* em);
 static void r1_broken(cEmRack* em);
 static void r1_shock(cEmRack* em);
-void setAt(cEmRack* em);
+static void setAt(cEmRack* em);
 static void clearAt(cEmRack* em);
-void initYarare(cEmRack* em);
+static void initYarare(cEmRack* em);
 
 static void (*rack_r0_tbl[5])(cEmRack*) = { r0_init, r0_move, NULL, NULL, (void (*)(cEmRack*))Em_R0_Scenario };
 static void (*rack_r1_tbl[4])(cEmRack*) = { r1_stand, r1_down, r1_broken, r1_shock };
@@ -452,7 +452,7 @@ static void r1_shock(cEmRack* em)
 }
 
 /* Its sides as a wall for shots, only while the player is near. */
-void setAt(cEmRack* em)
+static void setAt(cEmRack* em)
 {
     EM_RACK_WORK* wk = &em->wk;
     Vec v[4];
@@ -528,7 +528,7 @@ static void clearAt(cEmRack* em)
     }
 }
 
-void initYarare(cEmRack* em)
+static void initYarare(cEmRack* em)
 {
     EM_RACK_WORK* wk = &em->wk;
 
