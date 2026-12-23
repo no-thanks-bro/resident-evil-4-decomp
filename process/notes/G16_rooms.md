@@ -96,3 +96,4 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `pPL->setPos(x, y, z)`, `setAng(x, y, z)` of `model.h`: the three constants are loaded before the first `swc1`.
 - `draft_room.py` drops stores of `u8`/`s16` into a list line (`pG->em_list[n].pos_x = ...`): when a function of the draft is shorter than the game's, look at the asm.
 - `SQ_DIST_XZ(&a, &b)` of `em.h` for a comparison of two distances.
+- Turning objects: `((cObjScr*)SmdGetObjPtr(n))->rotate.speed`; tables of floats that one function reads (`lui; lwc1 %lo`) are `static float x = ...;`.
