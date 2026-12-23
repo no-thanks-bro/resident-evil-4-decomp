@@ -90,7 +90,7 @@ relatives; the next agent goes on where the last one stopped.
 | D10 | lane 1 (the four files stand as skeletons, no function done; begin with the small ones of `pl_wep`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | open (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
 | D12 | lane 11, 3rd session (`cam_ctrl` 59 of 76, 15 drafts parked; first `r0_Pan` `r0_Track` `r0_RailPan`; `cam_app` not begun) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
-| D13 | lane 13, last session (`ClothAtSet` done; `clothTrans` with `AddST`, `PenClothMove3`, `MotionHokan`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
+| D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | lane 2, 2nd session (`atari` but for `hitCheckSphere`; `at_check` `sce_at` not begun) | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | lane 15, 2nd session (`libgpu` done, `ps2otw` 18 of 20, `ps2_dealtim2` 19 of 24: next `BuildTex`; then `trans` `trans_light` `ps2trans` `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
@@ -109,7 +109,7 @@ relatives; the next agent goes on where the last one stopped.
 | G2 | lane 12, 2nd session (`em2c` 46 done, 8 parked, about 61 left; `em2d`: copy the finished helpers first; `process/notes/G2_em2c.md`) | `em2d` 76, `em2c` 72 (76% alike) |
 | G3 | lane 4, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
 | G4 | lane 14 | `em32` 63 |
-| G5 | open | `em31` 58 |
+| G5 | lane 13 | `em31` 58 |
 | G6 | open | `em36` 58 |
 | G7 | open | `em35` 57 |
 | G8 | open | `em3f` 50 |
