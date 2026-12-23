@@ -54,6 +54,9 @@ Define the work memory (below), run it again: the members get their names. Copy 
 
 ## Found with the village
 
+- An `s` register too low or too high for the number of an array in a loop: `int no = param;` behind the tables, changed after that (r10f).
+- `x % n` of a value made in an `if`/`else`: the `%` stands in both branches (`frame = (i * 450 + 150) % 4500;`), the compiler joins them (r10f).
+- A table of `s16` pairs on the stack that is copied by a loop with a test of the address (`andi 7`) = a local array of a struct of two `s16`.
 - A room may have its marks in another order: r11f begins with `""` and `ff ff ff ff` (`noname.h`, `fade_white.h`) in front of "bad_alloc"; they stood at the end of
   r11e, behind its jump table.
 - Pointers in single words of the stack that are read again after each call (no `s` register, not 8-byte aligned) = separate variables handed as `&x` to an inline
