@@ -230,7 +230,7 @@ inline u8 itemType(u16 id)
     return info.type;
 }
 int itemCombineCheck(u16);
-int WeaponNo2WeaponId(u8, u8);
+u16 WeaponNo2WeaponId(u8, u8);
 u16 WeaponId2WeaponNo(u16);
 u16 WeaponId2WeaponType(u16);
 u16 WeaponId2BulletId(u16, u8);

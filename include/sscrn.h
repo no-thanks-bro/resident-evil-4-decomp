@@ -87,7 +87,7 @@ struct SUB_SCREEN {
     u32* field_0x274;                /* 0x274 */
     u32* field_0x278;                /* 0x278: the data file of the call */
     s32 field_0x27c;                 /* 0x27C */
-    s32 field_0x280;                 /* 0x280 */
+    u32* field_0x280;                /* 0x280: the data file of the weapon in the hand */
     u32 field_0x284;                 /* 0x284 */
     u32 field_0x288;                 /* 0x288 */
     cLight* light[8];                /* 0x28C */

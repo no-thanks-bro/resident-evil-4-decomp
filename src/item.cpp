@@ -2611,7 +2611,7 @@ int cItemMgr::countFiles()
     return num;
 }
 
-int WeaponNo2WeaponId(u8 no, u8 type)
+u16 WeaponNo2WeaponId(u8 no, u8 type)
 {
     static int tbl_num = WEAPON_TBL_NUM;
 

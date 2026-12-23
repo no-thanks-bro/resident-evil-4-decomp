@@ -232,12 +232,12 @@ void SubScreenTask()
         cap_main->setChild(0, item_init);
         cap_main->setChild(1, exit_init);
 
-        wk->field_0x280 = wk->field_0x230 + 0x182000;
+        wk->field_0x280 = (u32*)(wk->field_0x230 + 0x182000);
         if (pG->field_0x7eea != 1) {
             char name[64];
 
             weaponFilename(name, WeaponId2WeaponNo(ItemMgr.weapon_id));
-            Dvd.ReadCheck(DvdReadN(name, wk->field_0x280, 0, 0, 0, 1, SOURCE_FILE, 0x1B7), NULL, NULL, NULL);
+            Dvd.ReadCheck(DvdReadN(name, (u32)wk->field_0x280, 0, 0, 0, 1, SOURCE_FILE, 0x1B7), NULL, NULL, NULL);
         }
         generalModelAlloc(wk);
         playerModelInit();
@@ -953,7 +953,7 @@ static void weaponChangeTask()
             wep_no = wk->wep_req[req_no].no;
             wep_attached = wk->wep_req[req_no].attached;
             weaponFilename(name, wep_no);
-            read_id = DvdReadN(name, wk->field_0x280, 0, 0, 0, 0, SOURCE_FILE, 0x6FF);
+            read_id = DvdReadN(name, (u32)wk->field_0x280, 0, 0, 0, 0, SOURCE_FILE, 0x6FF);
             if (read_id > 0) {
                 wk->wep_step++;
             }

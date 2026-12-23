@@ -212,3 +212,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   `if (p) { if (p->x <= 0) B else A } else B` (`Em21NeckMove`).
 - [flow] `li v1, 2; beqz v1, end` at the top of an outer loop, in front of an inner one whose own test is `slti j, 2`: the count is a variable declared in front of the
   outer loop (`int num = sizeof(a) / sizeof(a[0]);`), not a constant and not declared inside (moveGate, r402).
+- [regs] the variable of a `switch` has too low a priority -> each case has its own copy of the same call; the copies are joined after the registers are given (`adaModelInit`, ss_model). `case a: case b:` with one call counts once.
