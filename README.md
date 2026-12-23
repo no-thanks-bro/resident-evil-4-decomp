@@ -38,6 +38,7 @@ tools/verify.sh                              # builds everything and compares it
 `tools/verify.sh` ends with `VERIFY PASS - files: 136 of 136 identical` when the main executable and the 135 modules have
 the hashes of the original (`config/checksums.sha1`) and every function that is C++ matches. The files lie inside the container:
 `tools/dk.sh ls build/out`. After a change run it again; only what changed is built.
+The first run takes some minutes, and so does the first call of `tools/card.py`.
 
 To work on one function: `tools/dk.sh python3 tools/card.py FUNC` shows all that is known about it,
 `tools/dk.sh python3 tools/try.py src/x.cpp -f FUNC` compiles it and shows what differs. All tools: [docs/tools.md](docs/tools.md).
@@ -47,7 +48,8 @@ C++ code the build makes a copy of it in which two optimisation rules are switch
 `tools/late_loads.py`). The first lets the compiler read a global variable before a store through a pointer instead of
 after it. The second lets it keep one number in a loop in a single register when the code uses it in two widths, for
 example to compare an `int` and to fill a byte. No place found in the original code shows either of them, so the game was
-probably built with a slightly different version.
+probably built with a slightly different version. More about the original build, and what the marks `FAKE` and `GUESS` in the source mean:
+[docs/compiler.md](docs/compiler.md).
 
 ## How it is made
 

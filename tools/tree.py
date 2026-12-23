@@ -146,6 +146,9 @@ def sync(src, dst):
     for n in ('build', 'asm'):
         if not os.path.islink(os.path.join(dst, n)):
             os.symlink(os.path.join(src, n), os.path.join(dst, n))
+    for c in compilers(src):
+        if not os.path.isdir(os.path.join(src, 'tools', 'compilers', c)):
+            sys.exit('tree.py: tools/compilers/%s is missing (tools/get_compilers.sh fetches it)' % c)
     with cf.ThreadPoolExecutor(32) as ex:
         files = ['configure.py'] + [f for t in TOPS for f in listing(src, t, SKIP)]
         tools = [f for c in compilers(src) for f in listing(src, 'tools/compilers/' + c)]
