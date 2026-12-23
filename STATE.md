@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 18.05% in matching C/C++ (1,886 functions, 2026-12-23 01:33). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, E3, E8, E7, C6, D13, W1, D15, D2, E6, D12, E1, C3, G1 in lanes 1 to 14, A2 in lane 15, E9 in lane 16, T2 in lane 17. Then
+**Where we are: 18.57% in matching C/C++ (1,917 functions, 2026-12-23 01:42). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, E3, E8, E7, C6, D13, W1, D15, D2, E6, D12, E1, C3, G1 in lanes 1 to 14, D16 in lane 15, E9 in lane 16, T2 in lane 17. Then
 the open parts of phase 1, and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -56,13 +56,15 @@ the open parts of phase 1, and the other module files.**
   `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
   Two sister forms of the packet helper are allowed since 2026-12-23: `sd, sw, sw, addiu` (18 functions) and
   `sw x4, addiu` (2). **Not allowed** (not asked in earnest yet; collect how many functions need them first):
-  `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`) and `ABSF` without `volatile` (`em_*`: `r1_beetle`). :Lane 13 measures the evidence for these two and for `LIMIT_ANGLE` with `"$f4"` named as destroyed (`em10` 15, 1B, perhaps 01, 33). Count so far:: `Esp12_Trans` and the float `FILTER::draw_scrn` need the first too; `SetFreeWork` of `esp14` matches with the second.
+  `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`) and `ABSF` without `volatile` (`em_*`: `r1_beetle`). :Lane 13 measures the evidence for these two and for `LIMIT_ANGLE` with `"$f4"` named as destroyed (`em10` 15, 1B, perhaps 01, 33). **`lw, lw, sw, sw, sd, addiu` stands in 21 functions
+  of the boot ELF (38,600 bytes, list in `process/leads.md`): ask the user as soon as lane 13's note is there.** Before:: `Esp12_Trans` and the float `FILTER::draw_scrn` need the first too; `SetFreeWork` of `esp14` matches with the second.
   Any further one needs the user's yes: park the function as matching text and put the question in the report.
 - **The compiler's alias rule: the changed copy is allowed** (user, 2026-12-23), disclosed in the README. The game's
   compiler does not have a rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"):
   plain globals are loaded after member stores. In a test copy without the rule (3 bytes changed) plain source matched in
   all five places tried and all 652 matches of that time stayed. Probably the game had a later SN build; the public
-  collection has none. Part A2 (lane 15) builds it in; if a real later build turns up, it replaces the copy.
+  collection has none. In the build since 97fe6f2 (`tools/late_loads.py`; the 1,178 matches of that time all stayed); if a real
+  later build turns up, it replaces the copy.
 - Every lane lands its own work; there is no build agent. Reasons: `process/lessons.md`.
 
 ## Approvals by the user
