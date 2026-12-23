@@ -101,7 +101,7 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `sce_obj.h`: `cSceObj` moves a model from one place to another (`initMove1_pos`, `initMove1_ang`, then `move()` each frame until it is false).
 - `include/st1.h` declares the rooms of the village; the table of the rooms needs `roomdata.h` in front of `read.h` (else `swl/swr`).
 - `x = fRand0_1() * A + B` that goes through a second register (`mul.s f0; add.s f20, f0, f1`; ours has `f20` in both) = the local is `const float x`.
-- `draft_room.py r100 --file` grows without end (5.7 GB after 4 minutes, no output): draft that room function by function.
+- `draft_room.py` no longer grows without end (it took a jump forwards for a loop, seen with r100 and r202); a whole big room is drafted in seconds.
 - A pointer of a loop (`em = &pWork->em[no]`) whose address is made in `v0`/`v1` and only then goes to `s0` (ours has `lw s0; sll s0`): one variable, declared
   at the top of the function, for several loops (r216).
 - `lw obj; <address of a table>; lwc1 x; li y; lwc1 z; lwc1 ang` in front of the first store: all are arguments of one inline function
@@ -110,6 +110,26 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - A constant kept in an `s` register from the top of a function to a loop, and written out in the calls between: `u32 item = 0x80;` (r21b).
 - The door that the two push open together stands in r210 and r219.
 
+
+## Found with r201, r202, r212, r214 (part G17)
+
+- **Loops**: `if (x != true) { do { ... } while (x != true); }` = plain `while (x != true)`. A task that begins with a jump into the middle
+  is `for (;;) { while (!cond) SceSleep(1); ...; }`, not `if (cond) ... else SceSleep(1)`. A counter that is raised in the test:
+  `while (ckGoto() && ++time < 120)`.
+- **Two equal calls at the end of a branch are written out twice** when the original has a jump into the first one: `RSF_ON(...); break;` in
+  each branch and not once behind the loop (r212 drillStopTask); `return` instead of `break` in r201 moveGate.
+- **Registers swapped between a counter and a constant, in a function with two loops**: one `u32 i;` at the top for both loops instead of
+  `for (u32 i` twice (r212 checkSwitch, chainTask; r214 hallEmTask).
+- **`daddu $a3, $v0` behind `getPtr()`**: a pointer variable that two blocks use (`cEm10* em;` in front of both `if`s, r212 initRoom).
+- **A compiler-made constant that ours shares with an equal one** (or the other way round): the original has it in a variable of its own,
+  set directly in front of the loop or in a block of the `case` (r202 catapultTask, r214 move).
+- **Stack 0x10 too small or too big**: a `Vec` in an inner block shares its place with others, one at the top of the function does not. Move it.
+- `switch` on `SceMesGetSelection()`: `slti 2`, `slti -1` = the cases -1, 0 and 2 leave, 1 goes on, without `default`; `slti 2` only = `case 2: default:`.
+- `Vec pos = (Vec){ a / b, ... }; rock->pos = pos;` is a value that is made first and then copied with lq/sq (r202 setRock).
+- Offsets that look like others: `+0x210` of a model is `light_info.mask`, `+0x439` is `dmg_info.time`, `+0x3F0` of a scenery object is
+  `((cObjScr*)obj)->rotate.speed`, `pG+0x7ED6` / `+0x7EDA` are `pl_life` / `sub_life`, `pG+0x50` file 8 and 9 is the invisible hit model.
+- Angles in tables: `7.57f * (PI / 180.0f)` and `255.0f * (PI / 180.0f)` give the bits of the game.
+- `room_sub.h`: `setPosAng` exists for models and for `cEmWrap`, with three numbers or with a `Vec`; `mesBottom()` is the long sum in front of `SceMesSet`.
 
 ## Found with r400 to r40f
 
