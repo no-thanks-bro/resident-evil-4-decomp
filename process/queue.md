@@ -91,7 +91,7 @@ relatives; the next agent goes on where the last one stopped.
 | D11 | open (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
 | D12 | lane 11, 3rd session (`cam_ctrl` 59 of 76, 15 drafts parked; first `r0_Pan` `r0_Track` `r0_RailPan`; `cam_app` not begun) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
-| D14 | lane 2, 2nd session (`atari` but for `hitCheckSphere`; `at_check` `sce_at` not begun) | hits: `atari` `at_check` `sce_at` |
+| D14 | lane 2, 3rd session (22 of `sce_at`, first `areaWorldCalc` `SceAtItemHitCheck`; `At_em_sphere_sphere_ck`; `hitCheckSphere`) | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | lane 15, 3rd session (left: `ps2trans` 19 functions; `setModel2` `versionUp` of `light`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` not allowed) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | open | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
