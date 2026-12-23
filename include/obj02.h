@@ -38,7 +38,7 @@ public:
         OBJ_SCR_WORK work;   /* 0x3F0 */
     };
     u8 field_0x470[0x78];    /* 0x470 */
-    u8 field_0x4e8;          /* 0x4E8: 0x1, 0x4 = the next object belongs to the same group */
+    u8 flag;                 /* 0x4E8: 0x1, 0x4 = the next object belongs to the same group */
     void (*callback)(cObjScr*); /* 0x4EC */
 
     cObjScr();

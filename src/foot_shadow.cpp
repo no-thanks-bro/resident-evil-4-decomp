@@ -66,7 +66,7 @@ void DrawFootShadow(cModel* model)
     if (DPF_CK(DISP_FLAG_06)) {
         return;
     }
-    if (model->field_0x15c_b[0] == 0xFF) {
+    if (model->shadow_fade == 0xFF) {
         return;
     }
     if (STA_CK(STATUS_FLAG_13)) {
@@ -152,7 +152,7 @@ void DrawFootShadow(cModel* model)
         if (!EspChkTexId(0x13)) {
             break;
         }
-        bright *= (0xFF - model->field_0x15c_b[0]) / 255.0f;
+        bright *= (0xFF - model->shadow_fade) / 255.0f;
         bool joined = false;
         u32 num = 0;
         FOOT_POINT old;

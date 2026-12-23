@@ -129,11 +129,11 @@ void cObjAdaBow::init(const cModel* model)
         parent_model = (cModel*)model;
         if (ItemMgr.bulletNum()) {
             setDispAllow(true);
-            pl->wep->obj->field_0x419 &= ~1;
+            pl->wep->obj->state_flag &= ~1;
             motionSet(WepData(43), 0, 0, 1, 0);
         } else {
             setDispAllow(false);
-            pl->wep->obj->field_0x419 |= 1;
+            pl->wep->obj->state_flag |= 1;
             motionSet(WepData(44), 0, 0, 1, 0);
         }
         allow = NULL;
@@ -229,14 +229,14 @@ void cObjAdaBow::interrupt()
     cObjWep::interrupt();
     if (pl->wep->obj->bulletNum()) {
         setDispAllow(true);
-        pl->wep->obj->field_0x419 &= ~1;
+        pl->wep->obj->state_flag &= ~1;
 
         u32* data = pG->wep_data;
         u32 mot = data[43];
         motionSet(mot + (u32)data, 0, 0, 1, 0);
     } else {
         setDispAllow(false);
-        pl->wep->obj->field_0x419 |= 1;
+        pl->wep->obj->state_flag |= 1;
 
         u32* data = pG->wep_data;
         u32 mot = data[44];
@@ -252,7 +252,7 @@ void cObjAdaBow::interrupt()
 
 void cObjAdaAllow::init(const cModel* model)
 {
-    field_0x414 = 0x2B;
+    item_id = 0x2B;
     if (modelInit(WepCommonData(137), WepCommonData(138))) {
         atari_info.init(0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 100.0f, 100.0f, 1, 0, 0);
         atari_info.off();

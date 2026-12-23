@@ -32,10 +32,10 @@ cPlKlauser::cPlKlauser()
     setMotion();
     startUp();
     field_0x9b0 = 0;
-    field_0x9c0.data = NULL;
-    field_0x9c0.seq_speed = 1.0f;
-    field_0xab0 = 0;
-    field_0xab4 = 1;
+    parasite_motion.data = NULL;
+    parasite_motion.seq_speed = 1.0f;
+    parasite_step = 0;
+    parasite_time = 1;
     STA_OFF(STATUS_FLAG_68);
     foot_shadow = &pl_fs_tbl;
 }
@@ -62,7 +62,7 @@ void cPlKlauser::setMotion()
 void cPlKlauser::move()
 {
     cPlayer::move();
-    if (field_0xab4 > 0 && --field_0xab4 == 0) {
+    if (parasite_time > 0 && --parasite_time == 0) {
         EstSet(this, 0xffffffff, NULL, NULL, 3, 0, 0, 0x3f, this, NULL);
         EstSet(this, 0xffffffff, NULL, NULL, 3, 21, 1, 0x3f, this, NULL);
     }
@@ -79,91 +79,91 @@ void cPlKlauser::transMove()
     s16 speed = 64;
 
     if (STA_CK(STATUS_FLAG_68)) {
-        if (field_0x9a4->color.a < 255 - speed) {
-            field_0x9a4->color.a += speed;
+        if (parasite->color.a < 255 - speed) {
+            parasite->color.a += speed;
         } else {
-            field_0x9a4->color.a = 255;
+            parasite->color.a = 255;
         }
-        if (field_0x9a0->color.a > 128) {
+        if (arm->color.a > 128) {
             speed >>= 1;
         }
-        if (field_0x9a0->color.a > speed) {
-            field_0x9a0->color.a -= speed;
+        if (arm->color.a > speed) {
+            arm->color.a -= speed;
         } else {
-            field_0x9a0->color.a = 0;
+            arm->color.a = 0;
         }
     } else {
-        if (field_0x9a0->color.a < 255 - speed) {
-            field_0x9a0->color.a += speed;
+        if (arm->color.a < 255 - speed) {
+            arm->color.a += speed;
         } else {
-            field_0x9a0->color.a = 255;
+            arm->color.a = 255;
         }
-        if (field_0x9a4->color.a > 128) {
+        if (parasite->color.a > 128) {
             speed >>= 1;
         }
-        if (field_0x9a4->color.a > speed) {
-            field_0x9a4->color.a -= speed;
+        if (parasite->color.a > speed) {
+            parasite->color.a -= speed;
         } else {
-            field_0x9a4->color.a = 0;
+            parasite->color.a = 0;
         }
     }
-    if (field_0x9a0->color.a != 0) {
-        field_0x9a0->be_flag |= 8;
+    if (arm->color.a != 0) {
+        arm->be_flag |= 8;
     } else {
-        field_0x9a0->be_flag &= ~8;
+        arm->be_flag &= ~8;
     }
-    if (field_0x9a4->color.a != 0) {
-        field_0x9a4->be_flag |= 8;
+    if (parasite->color.a != 0) {
+        parasite->be_flag |= 8;
     } else {
-        field_0x9a4->be_flag &= ~8;
+        parasite->be_flag &= ~8;
     }
 }
 
 /* The motion of the blade itself. */
 void cPlKlauser::parasiteMove()
 {
-    switch (field_0xab0) {
+    switch (parasite_step) {
     case 0:
     default:
-        MotionSetCore(this, &field_0x9c0, (void*)WepCommonData(153), NULL, 0, 4, 0);
-        field_0x9c0.hokan_count = 0;
-        field_0xab0 = 1;
+        MotionSetCore(this, &parasite_motion, (void*)WepCommonData(153), NULL, 0, 4, 0);
+        parasite_motion.hokan_count = 0;
+        parasite_step = 1;
         break;
     case 1:
         break;
     case 10:
-        MotionSetCore(this, &field_0x9c0, (void*)WepCommonData(149), NULL, 0, 0, 0);
-        field_0x9c0.hokan_count = 0;
-        field_0xab0 = 11;
+        MotionSetCore(this, &parasite_motion, (void*)WepCommonData(149), NULL, 0, 0, 0);
+        parasite_motion.hokan_count = 0;
+        parasite_step = 11;
     case 11:
-        if (field_0x9c0.end_state != 0) {
-            MotionSetCore(this, &field_0x9c0, (void*)WepCommonData(152), NULL, 0, 4, 0);
-            field_0x9c0.hokan_count = 0;
-            field_0xab0 = 12;
+        if (parasite_motion.end_state != 0) {
+            MotionSetCore(this, &parasite_motion, (void*)WepCommonData(152), NULL, 0, 4, 0);
+            parasite_motion.hokan_count = 0;
+            parasite_step = 12;
         }
         break;
     case 12:
         break;
     case 20:
-        MotionSetCore(this, &field_0x9c0, (void*)WepCommonData(150), NULL, 0, 0, 0);
-        field_0x9c0.hokan_count = 0;
-        field_0xab0 = 21;
+        MotionSetCore(this, &parasite_motion, (void*)WepCommonData(150), NULL, 0, 0, 0);
+        parasite_motion.hokan_count = 0;
+        parasite_step = 21;
     case 21:
-        if (field_0x9c0.end_state != 0) {
-            field_0xab0 = 0;
+        if (parasite_motion.end_state != 0) {
+            parasite_step = 0;
         }
         break;
     }
-    if (field_0x9c0.data != NULL) {
-        MotionMoveSub(this, &field_0x9c0);
+    if (parasite_motion.data != NULL) {
+        MotionMoveSub(this, &parasite_motion);
     }
 }
 
 /* Begins to turn the arm into the blade. */
 int cPlKlauser::checkXbutton()
 {
-    if ((Key.trg & 0x200) && !STA_CK(STATUS_FLAG_68) && field_0xab4 == 0) {
-        field_0x8e4 = (s32)Klauser_transform;
+    if ((Key.trg & 0x200) && !STA_CK(STATUS_FLAG_68) && parasite_time == 0) {
+        special_func = (s32)Klauser_transform;
         setRno(0, 10, 0, 0);
         return 1;
     }
@@ -177,13 +177,13 @@ void cPlKlauser::setModel()
     modelInit(WepCommonData(4), WepCommonData(5));
     info = ModInfoMgr.create(WepCommonData(6), WepCommonData(7));
     addModel(info);
-    body->field_0x24 = info;
+    body->head = info;
     info = ModInfoMgr.create(WepCommonData(8), WepCommonData(9));
-    field_0x9a0 = info;
+    arm = info;
     info->be_flag |= 0x20;
     addModel(info);
     info = ModInfoMgr.create(WepCommonData(10), WepCommonData(16));
-    field_0x9a4 = info;
+    parasite = info;
     info->be_flag |= 0x20;
     info->be_flag &= ~8;
     info->color.a = 0;
@@ -196,7 +196,7 @@ void cPlKlauser::setModel()
     }
     info = ModInfoMgr.create(WepCommonData(14), WepCommonData(15));
     addModel(info);
-    field_0x9ac = info;
+    arrow = info;
     setArrowCase(false);
     color_scale = 1;
     setFace(FACE_TYPE_0);
@@ -289,9 +289,9 @@ void cPlKlauser::setFace(FACE_TYPE type)
 
 void cPlKlauser::setHead(u32 no)
 {
-    if (no == 0 && body->field_0x24 != NULL) {
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+    if (no == 0 && body->head != NULL) {
+        deleteModelInfo(body->head);
+        body->head = NULL;
 
         cModelInfo* info = ModInfoMgr.create(WepCommonData(11), WepCommonData(7));
         if (info != NULL) {
@@ -302,9 +302,9 @@ void cPlKlauser::setHead(u32 no)
 
 void cPlKlauser::setHead(u32 model, u32 tex)
 {
-    if (body->field_0x24 != NULL) {
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+    if (body->head != NULL) {
+        deleteModelInfo(body->head);
+        body->head = NULL;
 
         cModelInfo* info = ModInfoMgr.create(model, tex);
         if (info != NULL) {
@@ -341,10 +341,10 @@ static void Klauser_transform(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         pl->cModel::motionSet(WepCommonData(142), 5, 0, 1, 0);
-        klauser->field_0xab0 = 10;
+        klauser->parasite_step = 10;
         STA_ON(STATUS_FLAG_68);
-        klauser->field_0xab4 = -1;
-        pl->neck->field_0x14 = 0;
+        klauser->parasite_time = -1;
+        pl->neck->mot = 0;
         DmgMgr.set((DMG_TYPE)3, 30, &pl->pos, 1000.0f, 2000.0f);
         EffectEspDelete(0, 0x3f, pl, NULL);
         EffectEspgenDelete(0, 0x3f, pl);
@@ -394,7 +394,7 @@ static void Klauser_transform(cPlayer* pl)
             PlWepHitCheck2(NULL, &pl->pos, &pl->pos, 45, 0, 3000.0f);
         }
         if (MotionCheckCrossFrame(&pl->motion, 30.0f)) {
-            klauser->field_0xab0 = 20;
+            klauser->parasite_step = 20;
             STA_OFF(STATUS_FLAG_68);
         }
         if (pl->motionMove()) {
@@ -404,15 +404,15 @@ static void Klauser_transform(cPlayer* pl)
             EffectEspDelete(0, 0x3f, pl, NULL);
             EffectEspgenDelete(0, 0x3f, pl);
             EffectEfmDelete(0, 0x3f, pl);
-            klauser->field_0xab4 = 1350;
+            klauser->parasite_time = 1350;
             pl->setRno(0, 0, 0, 0);
         }
         break;
     case 30:
         pl->cModel::motionSet(WepCommonData(141), 5, 0, 1, 0);
-        klauser->field_0xab0 = 20;
+        klauser->parasite_step = 20;
         STA_OFF(STATUS_FLAG_68);
-        klauser->field_0xab4 = 1;
+        klauser->parasite_time = 1;
         EffectEspDelete(0, 0x3f, pl, NULL);
         EffectEspgenDelete(0, 0x3f, pl);
         EffectEfmDelete(0, 0x3f, pl);

@@ -50,25 +50,25 @@ void cObjGovernment::init(const cModel* model)
     switch (pG->wep_type) {
     default:
         data = WepData(6);
-        SetDataAdr(field_0x3f0, WepData(52));
-        SetDataAdr(field_0x3f4, WepData(58));
+        SetDataAdr(rest_mot, WepData(52));
+        SetDataAdr(empty_mot, WepData(58));
         break;
     case 1:
         data = WepData(7);
-        SetDataAdr(field_0x3f0, WepData(57));
-        SetDataAdr(field_0x3f4, WepData(58));
+        SetDataAdr(rest_mot, WepData(57));
+        SetDataAdr(empty_mot, WepData(58));
         break;
     }
-    field_0x414 = 0x2A;
+    item_id = 0x2A;
     if (modelInit(data, WepData(5))) {
         atari_info.flag &= ~0x300;
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
         resetMotion();
-        field_0x408 = 20;
-        field_0x409 = 20;
-        field_0x40a = 20;
+        shot_frame[0] = 20;
+        shot_frame[1] = 20;
+        shot_frame[2] = 20;
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }
 }

@@ -193,7 +193,7 @@ int EfmSeqSet(cEspSeqTbl* tbl, cEffectCore* core, u32* seed, cModel* model, Mtx*
                 size.z = box->size.z;
                 PSVECSubtract(&box->center, &obj->parts->pos, &pos);
                 obj->light_info.init2(2, 1, &pos, &size, type);
-                obj->field_0x11f = 0x80;
+                obj->alpha_ref = 0x80;
             } else {
                 obj->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, type);
             }
@@ -337,7 +337,7 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     } else {
         obj->alpha = 0.0f;
     }
-    obj->model_info->field_0x34 = tbl->blend;
+    obj->model_info->alpha_type = tbl->blend;
     obj->sca.y = w->height * w->scale;
     obj->sca.z = obj->sca.x = w->width * w->scale;
     w->floor_height = tbl->prm_int[2];
@@ -357,7 +357,7 @@ static cObj* Efm04Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
         obj->be_flag |= 0x20000;
     }
     if (w->flag & 0x200000) {
-        obj->field_0x154 = 1;
+        obj->z_mask = 1;
     }
     switch (w->parts_no) {
     case 0xFF:
@@ -452,7 +452,7 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
         }
     }
     if (w->flag & 0x200000) {
-        obj->field_0x154 = 1;
+        obj->z_mask = 1;
     }
     w->ang_speed.x = tbl->ang_speed.x;
     w->ang_speed.y = tbl->ang_speed.y;
@@ -503,7 +503,7 @@ static cObj* Efm05Set(cObj* obj, cEspSeqTbl* tbl, cEffectCore* core, u32* seed, 
     } else {
         obj->alpha = 0.0f;
     }
-    obj->model_info->field_0x34 = tbl->blend;
+    obj->model_info->alpha_type = tbl->blend;
     if (!(w->flag & 0x40)) {
         obj->light_info.mask = 0;
         obj->be_flag |= 0x20000;
@@ -704,8 +704,8 @@ static void EfmSetTexRender(cObj* obj, u32 no)
         tbl->tex[0].render_no = tex->no;
         obj->model_info->setTexBlendTbl(tbl);
         obj->model_info->setBlendRatio(0xFF);
-        obj->field_0x15c_b[2] = 1;
-        obj->field_0x15c_b[3] = 0xF;
-        obj->field_0x160 = 0xB4;
+        obj->overlay_kind = 1;
+        obj->field_0x15f = 0xF;
+        obj->overlay_rate = 0xB4;
     }
 }

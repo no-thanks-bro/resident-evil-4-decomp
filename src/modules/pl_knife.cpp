@@ -80,16 +80,16 @@ static void Knife_ready(cPlayer* pl)
         pl->work0 = 1;
     }
     if (Key.on & 1) {
-        if (pl->wep->field_0x24 != 0) {
-            pl->wep->field_0x24 = 0;
+        if (pl->wep->aim_dir != 0) {
+            pl->wep->aim_dir = 0;
         }
     } else if (Key.on & 2) {
-        if (pl->wep->field_0x24 != 2) {
-            pl->wep->field_0x24 = 2;
+        if (pl->wep->aim_dir != 2) {
+            pl->wep->aim_dir = 2;
         }
     } else {
-        if (pl->wep->field_0x24 != 1) {
-            pl->wep->field_0x24 = 1;
+        if (pl->wep->aim_dir != 1) {
+            pl->wep->aim_dir = 1;
         }
     }
     tbl[pl->r_no[3]](pl);

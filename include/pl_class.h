@@ -42,13 +42,13 @@ public:
     s32 field_0x18;                  /* 0x18 ? */
     cModelInfo* right_hand;          /* 0x1C */
     cModelInfo* left_hand;           /* 0x20 */
-    cModelInfo* field_0x24;          /* 0x24 */
+    cModelInfo* head;                /* 0x24: what setHead() replaces, with the face */
     cModelInfo* field_0x28;          /* 0x28 */
     cModelInfo* knife;               /* 0x2C: the knife at his shoulder */
     u32 left_hand_no;                /* 0x30: argument of setLeftHand */
     u32 left_hand_no_old;            /* 0x34 */
-    cModel* field_0x38;              /* 0x38 */
-    float field_0x3c;                /* 0x3C */
+    cModel* model;                   /* 0x38 */
+    float waist_ang;                 /* 0x3C: waistSet() */
     PL_SHAPE_DATA shape[2];          /* 0x40 */
     /* size 0xF0 */
 
@@ -63,15 +63,15 @@ public:
 
 class cPlNeck {
 public:
-    cModel* field_0x00;              /* 0x00 ? */
-    cEm* field_0x04;                 /* 0x04 ? */
-    s32 field_0x08;                  /* 0x08 */
-    u16 field_0x0c;                  /* 0x0C */
-    u8 field_0x0e;                   /* 0x0E */
+    cModel* model;                   /* 0x00 ? */
+    cEm* target;                     /* 0x04: whom he looks at */
+    s32 lock_time;                   /* 0x08: until he looks away, starts at lockTime */
+    u16 mot_flag;                    /* 0x0C: 1 = mot2 is mixed in, 0 = mot */
+    u8 mode;                         /* 0x0E: setMode(): 0 = off, 1 = on, 2 = off for one frame */
     u8 field_0x0f[0x1];              /* 0x0F */
-    float field_0x10;                /* 0x10 */
-    s32 field_0x14;                  /* 0x14 */
-    s32 field_0x18;                  /* 0x18 */
+    float ang;                       /* 0x10: how far the head is turned, up to Range */
+    s32 mot;                         /* 0x14: for an angle below 0 */
+    s32 mot2;                        /* 0x18: for one above 0 */
     /* size 0x1C */
 
     cPlNeck(cModel*);
@@ -90,7 +90,7 @@ public:
 class cPlWaist {
 public:
     u8 field_0x00[0x4];              /* 0x00 */
-    float field_0x04;                /* 0x04 */
+    float ang;                       /* 0x04: how far it is turned */
     u8 field_0x08[0x8];              /* 0x08 */
     /* size 0x10 */
 
@@ -105,14 +105,14 @@ public:
 
 class cMot3 {
 public:
-    cModel* field_0x00;              /* 0x00 */
-    float field_0x04;                /* 0x04 */
-    s32 field_0x08;                  /* 0x08 ? */
-    s32 field_0x0c;                  /* 0x0C */
-    s32 field_0x10;                  /* 0x10 */
-    s32 field_0x14;                  /* 0x14 */
+    cModel* model;                   /* 0x00 */
+    float ratio;                     /* 0x04: the last one that move() got */
+    s32 mot;                         /* 0x08: straight ahead */
+    s32 mot_up;                      /* 0x0C: mixed in for a ratio of 0 and above */
+    s32 mot_down;                    /* 0x10: and below 0 */
+    s32 mode;                        /* 0x14 */
     u8 field_0x18[0x8];              /* 0x18 */
-    MOTION_INFO field_0x20;          /* 0x20 */
+    MOTION_INFO motion;              /* 0x20: the one that is mixed in */
     /* size 0x110 or more */
 
     enum MODE { MODE_0 };

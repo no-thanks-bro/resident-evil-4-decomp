@@ -5,7 +5,7 @@
 
 cObjScr::cObjScr()
 {
-    field_0x4e8 = 0;
+    flag = 0;
     callback = NULL;
 }
 

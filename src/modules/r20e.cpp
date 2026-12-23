@@ -1110,7 +1110,7 @@ inline void cPuzzle20e::init()
     if (cursor) {
         cursor->be_flag |= 0x20;
         cursor->be_flag &= ~0x2;
-        cursor->field_0x154 = 2;
+        cursor->z_mask = 2;
     }
     last = no - 1;
     piece[last].setOff();

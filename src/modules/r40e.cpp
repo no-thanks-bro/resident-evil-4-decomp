@@ -173,9 +173,9 @@ static void moveLift(u32 no)
     if (belt) {
         belt->model_info->blend_flag |= 1;
         if (no == 0) {
-            belt->model_info->field_0x98 = 0.05f;
+            belt->model_info->tex_speed_u = 0.05f;
         } else {
-            belt->model_info->field_0x98 = -0.05f;
+            belt->model_info->tex_speed_u = -0.05f;
         }
     }
     SceExec(20, (void*)liftCamera, (void*)no, 0, (SCE_PRIORITY)2, NULL);
@@ -205,7 +205,7 @@ static void moveLift(u32 no)
     }
     SndCall(6, 1, NULL, 0, 0, NULL);
     if (belt) {
-        belt->model_info->field_0x98 = 0.0f;
+        belt->model_info->tex_speed_u = 0.0f;
     }
     pPL->setNoSuspend(0);
     pWork->lift.removeChild(pPL);

@@ -95,7 +95,7 @@ static void Rifle_ready(cPlayer* pl)
             CamCtrlShoulderSetAim(cross);
         }
         if (pl->keyReload() && pl->wep->obj->reloadable()) {
-            pl->wep->field_0x26 |= 1;
+            pl->wep->reload_flag |= 1;
             pl->setRno(0, 6, 4, 0);
             pl->wep->obj->setDisp(1, true);
             pl->work0 = 1;
@@ -169,7 +169,7 @@ static void Rifle_set(cPlayer* pl)
     }
     if (joyFireTrg() && pl->wep->obj->bulletNum() == 0) {
         if (pl->wep->obj->reloadable()) {
-            pl->wep->field_0x26 |= 1;
+            pl->wep->reload_flag |= 1;
             pl->setRno(0, 6, 4, 0);
             pl->wep->obj->setDisp(1, true);
             pl->work0 = 0;
@@ -179,7 +179,7 @@ static void Rifle_set(cPlayer* pl)
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->wep->obj->setDisp(1, true);
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     }
@@ -354,7 +354,7 @@ static void Rifle_reload(cPlayer* pl)
         }
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         pl->motionMove();
-        pl->wep->field_0x24 = 1;
+        pl->wep->aim_dir = 1;
         pl->r_no[3] = 1;
         pl->wep->obj->setMode(5);
         break;

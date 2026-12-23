@@ -273,7 +273,7 @@ void Pl_R0_Die(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, (void*)PlData(76), (void*)PlData(77), 5, 1, 0);
         EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 4 : 3, 0, 0, pl, NULL);
         pl->dmg_info.time |= 0x80;
-        if (pl->body->field_0x24) {
+        if (pl->body->head) {
             SndCall(1, 0xD, &pl->getPartsPtr(4)->world, 0, 0, NULL);
             pl->setFace(cPlayer::FACE_TYPE_1);
         }

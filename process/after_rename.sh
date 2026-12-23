@@ -21,6 +21,12 @@ msg="$(git log --reverse --format=%B "$base..HEAD" | grep -v '^Co-Authored-By' |
 names() {
     mkdir -p scratch; git show "$REF:process/member_names.txt" >scratch/names.txt
     git show "$REF:tools/members.py" >tools/members.py
+    if grep -q 'u8 field_0x15c_b\[4\];' include/model.h && ! git show "$REF:include/model.h" | grep -q field_0x15c_b; then
+        # an array that became four members
+        git show "$REF:include/model.h" >include/model.h
+        grep -rlI 'field_0x15c_b' src process/parked | xargs -r sed -i -e 's/field_0x15c_b\[0\]/shadow_fade/g' \
+            -e 's/field_0x15c_b\[1\]/field_0x15d/g' -e 's/field_0x15c_b\[2\]/overlay_kind/g' -e 's/field_0x15c_b\[3\]/field_0x15f/g'
+    fi
     tools/dk.sh python3 tools/members.py --rename --done -f scratch/names.txt | grep -v ' uses in ' || true
 }
 back() { git checkout -qf "$branch"; echo "FAILED: the lane is as it was"; }

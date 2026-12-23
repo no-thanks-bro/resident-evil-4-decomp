@@ -48,18 +48,18 @@ void cObjGovernment::init(const cModel* model)
     static const Vec light_pos = { 0.0f, 0.0f, 0.0f };
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
 
-    SetDataAdr(field_0x3f0, WepData(52));
-    SetDataAdr(field_0x3f4, WepData(58));
-    field_0x414 = 0x2A;
+    SetDataAdr(rest_mot, WepData(52));
+    SetDataAdr(empty_mot, WepData(58));
+    item_id = 0x2A;
     if (modelInit(WepData(6), WepData(5))) {
         atari_info.flag &= ~0x300;
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
         resetMotion();
-        field_0x408 = 20;
-        field_0x409 = 20;
-        field_0x40a = 20;
+        shot_frame[0] = 20;
+        shot_frame[1] = 20;
+        shot_frame[2] = 20;
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }
 }

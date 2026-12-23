@@ -210,7 +210,7 @@ static u32 stepCheck(cPlayer* pl);
 
 cPlBody::cPlBody(cModel* model)
 {
-    field_0x38 = model;
+    this->model = model;
     face_model = 0;
     right_hand_model = 0;
     left_hand_model = 0;
@@ -220,7 +220,7 @@ cPlBody::cPlBody(cModel* model)
     field_0x18 = 0;
     right_hand = NULL;
     left_hand = NULL;
-    field_0x3c = 0.0f;
+    waist_ang = 0.0f;
 }
 
 void cPlBody::move()
@@ -230,28 +230,28 @@ void cPlBody::move()
 
 void cPlBody::waistSet(float ang)
 {
-    field_0x3c = ang;
+    waist_ang = ang;
 }
 
 /* Turns the upper body: half of the angle in each of two parts, and the hips back again. */
 void cPlBody::waistMove()
 {
-    float ang = field_0x3c * 0.5f;
-    cParts* parts = field_0x38->getPartsPtr(1);
+    float ang = waist_ang * 0.5f;
+    cParts* parts = model->getPartsPtr(1);
 
     parts->flag |= 0x40000000;
     parts->add_ang.x = 0.0f;
     parts->add_ang.y = ang;
     parts->add_ang.z = 0.0f;
-    parts = field_0x38->getPartsPtr(2);
+    parts = model->getPartsPtr(2);
     parts->flag |= 0x40000000;
     parts->add_ang.x = 0.0f;
     parts->add_ang.y = ang;
     parts->add_ang.z = 0.0f;
-    parts = field_0x38->getPartsPtr(3);
+    parts = model->getPartsPtr(3);
     parts->flag |= 0x40000000;
     parts->add_ang.x = 0.0f;
-    parts->add_ang.y = -field_0x3c;
+    parts->add_ang.y = -waist_ang;
     parts->add_ang.z = 0.0f;
 }
 
@@ -502,9 +502,9 @@ static void actWindow(cEmWindow* em)
 static int fallCheck(cPlayer* pl)
 {
     if (pl->front_attr & 0x100010) {
-        pl->field_0x900.x = -pl->front_norm.x;
-        pl->field_0x900.y = pl->front_norm.y;
-        pl->field_0x900.z = -pl->front_norm.z;
+        pl->fall_dir.x = -pl->front_norm.x;
+        pl->fall_dir.y = pl->front_norm.y;
+        pl->fall_dir.z = -pl->front_norm.z;
         return 1;
     }
     return 0;
@@ -579,19 +579,19 @@ static int jumpCheck(cPlayer* pl)
         PSMTXMultVec(pl->mat, &end, &end);
         attr &= SatMgr.hitCheck(start, end, &cross, &norm, 0, 0);
         if (attr & 0x80000) {
-            pl->field_0x910.x = -norm.x;
-            pl->field_0x910.y = norm.y;
-            pl->field_0x910.z = -norm.z;
-            PSVECScale(&pl->field_0x910, &pos, 3800.0f);
+            pl->jump_dir.x = -norm.x;
+            pl->jump_dir.y = norm.y;
+            pl->jump_dir.z = -norm.z;
+            PSVECScale(&pl->jump_dir, &pos, 3800.0f);
             PSVECAdd(&pos, &cross, &pos);
             pos.y += 1500.0f;
-            pl->field_0x920 = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0) - pl->pos.y;
+            pl->jump_height = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0) - pl->pos.y;
             if (pG->room_no == 0x226) {
-                if (ABSF(pl->field_0x920) > 1500.0f) {
-                    pl->field_0x920 = 0.0f;
+                if (ABSF(pl->jump_height) > 1500.0f) {
+                    pl->jump_height = 0.0f;
                 }
             } else {
-                if (ABSF(pl->field_0x920) > 1500.0f) {
+                if (ABSF(pl->jump_height) > 1500.0f) {
                     return 0;
                 }
             }
@@ -603,7 +603,7 @@ static int jumpCheck(cPlayer* pl)
 
 static void actJump()
 {
-    Vec* dir = &pPL->field_0x910;
+    Vec* dir = &pPL->jump_dir;
 
     pPL->setRno(0, 19, 0, 0);
     pPL->ang.y += Muku3(pPL->ang.y, dir, PI);
@@ -781,8 +781,8 @@ void cPlayer::setDamage(u8 type, u32 point, u32, u8 power, float ang)
 {
     beginDamage();
     LifeDownSet2(this, point, 0, 1);
-    field_0x646 += power;
-    if (field_0x646 >= 0xFF) {
+    damage_power += power;
+    if (damage_power >= 0xFF) {
         if (ang != 123.0f) {
             float dir = Muku2(this->ang.y, ang, PI);
             if (dir < ANGLE_90 && dir > -ANGLE_90) {
@@ -833,20 +833,20 @@ void cPlayer::setDamage(u8 type, u32 point, u32, u8 power, float ang)
             setRno(1, 2, 0, 0);
             break;
         }
-        field_0x646 = 0;
+        damage_power = 0;
     }
-    field_0x644 = 1;
+    damaged = 1;
 }
 
 void cPlayer::visibleCtrl()
 {
     if (STA_CK(STATUS_FLAG_12)) {
-        alpha -= field_0x994;
+        alpha -= fade_speed;
         if (alpha < 0.0f) {
             alpha = 0.0f;
         }
     } else if (alpha < 1.0f) {
-        alpha += field_0x994;
+        alpha += fade_speed;
         if (alpha > 1.0f) {
             alpha = 1.0f;
         }
@@ -1099,13 +1099,13 @@ void cPlayer::keyConfig()
 void cPlayer::keyConfigTypeA()
 {
     Key.trg &= ~0x100;
-    if (field_0x622) {
-        field_0x622--;
+    if (turn_time) {
+        turn_time--;
     }
     if (Key.trg & 0x20000000000) {
-        field_0x622 = 2;
+        turn_time = 2;
     }
-    if ((Key.on & 0x2) && field_0x622) {
+    if ((Key.on & 0x2) && turn_time) {
         Key.trg |= 0x100;
     }
 }
@@ -1192,7 +1192,7 @@ int cPlayer::getLifeLevel()
 void cPlayer::beginEvent(u32 mode)
 {
     interrupt();
-    neck->field_0x14 = 0;
+    neck->mot = 0;
     switch (mode) {
     case 0:
         setRno(5, 0, 0, 0);
@@ -1203,7 +1203,7 @@ void cPlayer::beginEvent(u32 mode)
             wep->obj->resetMotion();
         }
         setFootwork();
-        field_0x520 &= ~0x100;
+        event_flag &= ~0x100;
         break;
     case 1:
         setRno(5, 2, 0, 0);
@@ -1216,9 +1216,9 @@ void cPlayer::beginEvent(u32 mode)
 void cPlayer::interrupt()
 {
     endCamera();
-    field_0x622 = 0;
+    turn_time = 0;
     Flg_on(&pl_flag, 20);
-    neck->field_0x0e = 1;
+    neck->mode = 1;
     motion.seq_speed = 1.0f;
     Flg_off(&pl_flag, 25);
     ang.y += parts->ang.y;
@@ -1252,14 +1252,14 @@ void cPlayer::interrupt()
         cPlKlauser* pl = (cPlKlauser*)this;
 
         STA_OFF(STATUS_FLAG_68);
-        pl->field_0xab0 = 0;
-        if (pl->field_0xab4 == -1) {
-            pl->field_0xab4 = 1;
+        pl->parasite_step = 0;
+        if (pl->parasite_time == -1) {
+            pl->parasite_time = 1;
         }
     }
-    if (field_0x628) {
-        SndStop(field_0x628, 1);
-        field_0x628 = 0;
+    if (snd_id) {
+        SndStop(snd_id, 1);
+        snd_id = 0;
     }
 }
 
@@ -1323,7 +1323,7 @@ void cPlayer::endEvent0(u32 mode)
         be_flag &= ~0x4000000;
         setNoSuspend(0);
         dmg_info.set(0, 10);
-        neck->field_0x0e = 1;
+        neck->mode = 1;
         if (pG->pl_life > 0) {
             switch (mode) {
             case 0:
@@ -1332,7 +1332,7 @@ void cPlayer::endEvent0(u32 mode)
                 setRno(0, 0, 0, 1);
                 break;
             case 1:
-                field_0x520 |= 0x100;
+                event_flag |= 0x100;
                 break;
             case 2:
                 setRno(0, 0, 0, 0);
@@ -1471,27 +1471,27 @@ void cPlayer::setLaserSight(bool a, bool b, bool c)
     body->move();
     partsWorldCalc();
     wep->obj->partsWorldCalc();
-    wep->obj->field_0x418 |= 2;
+    wep->obj->wep_flag |= 2;
     wep->obj->drawLaserSight(a, b, c);
 }
 
 void cPlayer::moveBinocular()
 {
-    switch (field_0x643) {
+    switch (binocular_step) {
     case 0:
         break;
     case 1:
         SndCall(1, 2, &getPartsPtr(3)->world, 0, 0, NULL);
-        field_0x643 = 2;
+        binocular_step = 2;
         break;
     case 2:
         if (Key.trg & 0x40000800) {
-            field_0x643 = 3;
+            binocular_step = 3;
         }
         break;
     case 3:
         endCamera();
-        field_0x643 = 0;
+        binocular_step = 0;
         break;
     }
 }
@@ -1540,16 +1540,16 @@ static inline bool isShadowOff(cPlayer* pl)
 void cPlayer::shadowCtrl()
 {
     if (isShadowOff(this)) {
-        if (field_0x15c_b[0] >= 0x10) {
-            field_0x15c_b[0] -= 0x10;
+        if (shadow_fade >= 0x10) {
+            shadow_fade -= 0x10;
         } else {
-            field_0x15c_b[0] = 0;
+            shadow_fade = 0;
         }
     } else {
-        if (field_0x15c_b[0] < 0xF0) {
-            field_0x15c_b[0] += 0x10;
+        if (shadow_fade < 0xF0) {
+            shadow_fade += 0x10;
         } else {
-            field_0x15c_b[0] = 0xFF;
+            shadow_fade = 0xFF;
         }
     }
 }
@@ -1581,13 +1581,13 @@ const int cPlNeck::lockTime = 20;
 
 cPlNeck::cPlNeck(cModel* model)
 {
-    field_0x00 = model;
-    field_0x0e = 1;
-    field_0x08 = 0;
-    field_0x10 = 0.0f;
-    field_0x14 = 0;
-    field_0x18 = 0;
-    field_0x0c = 0;
+    this->model = model;
+    mode = 1;
+    lock_time = 0;
+    ang = 0.0f;
+    mot = 0;
+    mot2 = 0;
+    mot_flag = 0;
 }
 
 void cPlNeck::init(u32 up, u32 side, u16 frame)
@@ -1596,17 +1596,17 @@ void cPlNeck::init(u32 up, u32 side, u16 frame)
         up = PlData(68);
         side = PlData(69);
     }
-    field_0x14 = up;
-    field_0x18 = side;
+    mot = up;
+    mot2 = side;
     if (IsValidAdr(up) && IsValidAdr(side)) {
         motSet(up, frame);
         move();
-        field_0x0c = 0;
-        if (field_0x08 > 0x10000000) {
-            field_0x08 = 0x7FFFFFFF;
+        mot_flag = 0;
+        if (lock_time > 0x10000000) {
+            lock_time = 0x7FFFFFFF;
         } else {
-            field_0x08 = 0;
-            field_0x10 = 0.0f;
+            lock_time = 0;
+            ang = 0.0f;
         }
     }
 }
@@ -1617,14 +1617,14 @@ void cPlNeck::move()
     cParts* parts;
     cEm* em;
 
-    if (field_0x0e == 0) {
+    if (mode == 0) {
         return;
     }
-    if (field_0x0e == 2) {
-        field_0x0e = 1;
+    if (mode == 2) {
+        mode = 1;
         return;
     }
-    if (!IsValidAdr(field_0x14) || !IsValidAdr(field_0x18)) {
+    if (!IsValidAdr(mot) || !IsValidAdr(mot2)) {
         return;
     }
     if (pPL->r_no[0] >= 2) {
@@ -1633,59 +1633,59 @@ void cPlNeck::move()
     parts = pPL->getPartsPtr(0);
     em = getTarget();
     if (em) {
-        if (em != field_0x04) {
-            field_0x04 = em;
-            field_0x08 = em->checkStatus(EM_STATUS_9) ? 0x7FFFFFFF : lockTime;
+        if (em != target) {
+            target = em;
+            lock_time = em->checkStatus(EM_STATUS_9) ? 0x7FFFFFFF : lockTime;
         }
-    } else if (field_0x04 && field_0x04->hp <= 0) {
-        field_0x04 = NULL;
-        field_0x08 = 0;
+    } else if (target && target->hp <= 0) {
+        target = NULL;
+        lock_time = 0;
     }
     if (pPL->r_no[0] != 0 || pPL->r_no[1] >= 4) {
-        field_0x08 = 0;
+        lock_time = 0;
     }
-    if (field_0x08) {
-        float dir = GetXZAngleLocal(&parts->world, &field_0x04->pos, pPL->ang.y);
+    if (lock_time) {
+        float dir = GetXZAngleLocal(&parts->world, &target->pos, pPL->ang.y);
 
-        if (field_0x10 < dir) {
-            if (dir - field_0x10 > Speed) {
-                field_0x10 += Speed;
+        if (ang < dir) {
+            if (dir - ang > Speed) {
+                ang += Speed;
             } else {
-                field_0x10 = dir;
+                ang = dir;
             }
-        } else if (field_0x10 > dir) {
-            if (dir - field_0x10 < -Speed) {
-                field_0x10 -= Speed;
+        } else if (ang > dir) {
+            if (dir - ang < -Speed) {
+                ang -= Speed;
             } else {
-                field_0x10 = dir;
+                ang = dir;
             }
         }
-        if (field_0x10 > Range) {
-            field_0x10 = Range;
+        if (ang > Range) {
+            ang = Range;
         }
-        if (field_0x10 < -Range) {
-            field_0x10 = -Range;
+        if (ang < -Range) {
+            ang = -Range;
         }
-        if (field_0x10 < 0.0f && field_0x0c) {
-            field_0x0c &= ~1;
+        if (ang < 0.0f && mot_flag) {
+            mot_flag &= ~1;
             if (!SYS_CK((SYSTEM_FLAG)19)) {
-                motSet(field_0x14, pPL->motion.seq_frame);
+                motSet(mot, pPL->motion.seq_frame);
             }
-        } else if (field_0x10 > 0.0f && field_0x0c == 0) {
-            field_0x0c |= 1;
+        } else if (ang > 0.0f && mot_flag == 0) {
+            mot_flag |= 1;
             if (!SYS_CK((SYSTEM_FLAG)19)) {
-                motSet(field_0x18, pPL->motion.seq_frame);
+                motSet(mot2, pPL->motion.seq_frame);
             }
         }
-        field_0x08--;
+        lock_time--;
     } else {
-        if (field_0x10 != 0.0f) {
-            if (field_0x10 > Speed) {
-                field_0x10 -= Speed;
-            } else if (field_0x10 < -Speed) {
-                field_0x10 += Speed;
+        if (ang != 0.0f) {
+            if (ang > Speed) {
+                ang -= Speed;
+            } else if (ang < -Speed) {
+                ang += Speed;
             } else {
-                field_0x10 = 0.0f;
+                ang = 0.0f;
             }
         }
     }
@@ -1694,10 +1694,10 @@ void cPlNeck::move()
 
         parts->flag |= 0x40000000;
         parts->add_ang.x = 0.0f;
-        parts->add_ang.y = field_0x10;
+        parts->add_ang.y = ang;
         parts->add_ang.z = 0.0f;
     } else if (pPL->blend_motion) {
-        pPL->blend_motion->blend_ratio = !(field_0x0c & 1) ? -(field_0x10 / Range) : field_0x10 / Range;
+        pPL->blend_motion->blend_ratio = !(mot_flag & 1) ? -(ang / Range) : ang / Range;
     }
 }
 
@@ -1752,7 +1752,7 @@ cEm* cPlNeck::getTarget()
 
 void cPlNeck::setMode(int mode)
 {
-    field_0x0e = mode;
+    this->mode = mode;
 }
 
 const float cPlWaist::ROT_LIMIT = PI / 8.0f;
@@ -1761,32 +1761,32 @@ const float cPlWaist::ROT_SPEED2 = PI / 25.0f * 1.5f;
 
 cPlWaist::cPlWaist()
 {
-    field_0x04 = 0.0f;
+    ang = 0.0f;
 }
 
 float cPlWaist::set(float target, float rate)
 {
-    float old = field_0x04;
+    float old = ang;
 
-    field_0x04 = old * (1.0f - rate) + target * rate;
-    return field_0x04 - old;
+    ang = old * (1.0f - rate) + target * rate;
+    return ang - old;
 }
 
 cMot3::cMot3()
 {
-    field_0x04 = 0.0f;
-    field_0x14 = 0;
+    ratio = 0.0f;
+    mode = 0;
 }
 
 /* Three motions for straight ahead, up and down. */
 void cMot3::set(cModel* model, u32 mot, u32 up, u32 down, u32 seq, u32 hokan, MODE mode, u16 flag, u16 frame)
 {
-    field_0x04 = 0.0f;
-    field_0x00 = model;
-    field_0x08 = mot;
-    field_0x0c = up;
-    field_0x10 = down;
-    field_0x14 = mode;
+    ratio = 0.0f;
+    this->model = model;
+    this->mot = mot;
+    mot_up = up;
+    mot_down = down;
+    this->mode = mode;
     MotionSetCore(model, &model->motion, (void*)mot, (void*)seq, hokan, flag, frame);
     set0(up, frame, hokan);
     model->blend_motion->blend_ratio = 0.0f;
@@ -1794,23 +1794,23 @@ void cMot3::set(cModel* model, u32 mot, u32 up, u32 down, u32 seq, u32 hokan, MO
 
 void cMot3::set0(u32 mot, u8 frame, u8 hokan)
 {
-    MotionSetCore(field_0x00, &field_0x20, (void*)mot, NULL, hokan, 4, frame);
-    switch (field_0x14) {
+    MotionSetCore(model, &motion, (void*)mot, NULL, hokan, 4, frame);
+    switch (mode) {
     case 0:
         break;
     case 1:
-        field_0x20.state |= 0x80000000;
+        motion.state |= 0x80000000;
         break;
     }
-    field_0x00->blend_motion = &field_0x20;
+    model->blend_motion = &motion;
 }
 
 void cMot3::move(float ratio)
 {
-    if (field_0x00 == NULL) {
+    if (model == NULL) {
         return;
     }
-    if (field_0x00->blend_motion == NULL) {
+    if (model->blend_motion == NULL) {
         return;
     }
     if (ratio > 1.0f) {
@@ -1819,16 +1819,16 @@ void cMot3::move(float ratio)
     if (ratio < -1.0f) {
         ratio = -1.0f;
     }
-    if (field_0x04 < 0.0f && ratio >= 0.0f) {
-        set0(field_0x0c, field_0x00->motion.seq_frame, 2);
-    } else if (field_0x04 >= 0.0f && ratio < 0.0f) {
-        set0(field_0x10, field_0x00->motion.seq_frame, 2);
+    if (this->ratio < 0.0f && ratio >= 0.0f) {
+        set0(mot_up, model->motion.seq_frame, 2);
+    } else if (this->ratio >= 0.0f && ratio < 0.0f) {
+        set0(mot_down, model->motion.seq_frame, 2);
     }
-    field_0x04 = ratio;
+    this->ratio = ratio;
     if (ratio < 0.0f) {
         ratio = -ratio;
     }
-    field_0x00->blend_motion->blend_ratio = ratio;
+    model->blend_motion->blend_ratio = ratio;
 }
 
 /* Is Ashley dead? Then the game is over for him too. */

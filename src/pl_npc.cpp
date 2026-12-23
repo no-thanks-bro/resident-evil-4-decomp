@@ -66,8 +66,8 @@ int cSubChar::mot_ck()
 cSubChar::cSubChar() : flag(0), state_flag(0)
 {
     self = this;
-    field_0xa04 = NULL;
-    field_0x9e0 = NULL;
+    em_func = NULL;
+    light = NULL;
     neckInit();
     face.init(0.0f);
     face.setKeep(0.4f);
@@ -75,9 +75,9 @@ cSubChar::cSubChar() : flag(0), state_flag(0)
 
 cSubChar::~cSubChar()
 {
-    if (field_0x9e0) {
-        if (field_0x9e0->isAlive()) {
-            LightMgr.destroy(field_0x9e0);
+    if (light) {
+        if (light->isAlive()) {
+            LightMgr.destroy(light);
         }
     }
     pSUB = NULL;
@@ -89,37 +89,37 @@ void cSubChar::init()
     color_scale = 1;
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x40);
     atari_info.init(0.0f, -200.0f, 0.0f, 300.0f, 200.0f, 400.0f, 900.0f, 1, 0x1000, 10);
-    if (field_0x9e0 == NULL) {
-        field_0x9e0 = LightMgr.createBack(cLightMgr::LIT_TYPE_0, 2, 0, 0);
-        if (field_0x9e0) {
-            field_0x9e0->setParent(this);
+    if (light == NULL) {
+        light = LightMgr.createBack(cLightMgr::LIT_TYPE_0, 2, 0, 0);
+        if (light) {
+            light->setParent(this);
         }
     }
     self->setTarget(4, 0.0f, 0.0f, 0.0f);
     self->setStatus(EM_STATUS_1);
     be_flag |= 0x2200000;
-    field_0x6a0 = 0;
-    field_0x6e4 = 0;
+    route_wait = 0;
+    action_time = 0;
     onFlag(0x40);
     offFlag(1);
     offFlag(2);
     offFlag(8);
-    field_0x6c8 = NULL;
+    aux_end_func = NULL;
     aux_func = NULL;
     atari_info.on();
     snd_id = 0;
     field_0x9f0 = pos;
     if (pG->sub_costume == 2) {
         YarareInit(this, 0.0f, -100.0f, 0.0f, 200.0f, 100.0f, 2, 1);
-        YarareAdd(this, &field_0x760, 0.0f, 0.0f, 0.0f, 200.0f, 130.0f, 3, 1);
-        YarareAdd(this, &field_0x7a0, -20.0f, -300.0f, 30.0f, 120.0f, 300.0f, 19, 1);
-        YarareAdd(this, &field_0x7e0, 20.0f, -300.0f, 30.0f, 120.0f, 300.0f, 23, 1);
-        YarareAdd(this, &field_0x820, 0.0f, 0.0f, 50.0f, 150.0f, 110.0f, 5, 1);
+        YarareAdd(this, &yarare_add[0], 0.0f, 0.0f, 0.0f, 200.0f, 130.0f, 3, 1);
+        YarareAdd(this, &yarare_add[1], -20.0f, -300.0f, 30.0f, 120.0f, 300.0f, 19, 1);
+        YarareAdd(this, &yarare_add[2], 20.0f, -300.0f, 30.0f, 120.0f, 300.0f, 23, 1);
+        YarareAdd(this, &yarare_add[3], 0.0f, 0.0f, 50.0f, 150.0f, 110.0f, 5, 1);
     } else {
         YarareInit(this, 0.0f, -30.0f, 0.0f, 140.0f, 100.0f, 2, 1);
-        YarareAdd(this, &field_0x760, 0.0f, 0.0f, 0.0f, 150.0f, 130.0f, 3, 1);
-        YarareAdd(this, &field_0x7a0, -20.0f, -300.0f, 0.0f, 120.0f, 300.0f, 19, 1);
-        YarareAdd(this, &field_0x7e0, 20.0f, -300.0f, 0.0f, 120.0f, 300.0f, 23, 1);
+        YarareAdd(this, &yarare_add[0], 0.0f, 0.0f, 0.0f, 150.0f, 130.0f, 3, 1);
+        YarareAdd(this, &yarare_add[1], -20.0f, -300.0f, 0.0f, 120.0f, 300.0f, 19, 1);
+        YarareAdd(this, &yarare_add[2], 20.0f, -300.0f, 0.0f, 120.0f, 300.0f, 23, 1);
     }
     if (mot_ck()) {
         MotionSetCore(self, &self->motion, (void*)NpcData(21), NULL, 0, 5, 0);
@@ -139,25 +139,25 @@ void cSubChar::move()
         return;
     }
     hp = pG->sub_life;
-    field_0x6f0.adjust();
+    mot_base.adjust();
     STA_OFF(STATUS_FLAG_2F);
     STA_OFF(STATUS_FLAG_42);
     STA_OFF(STATUS_FLAG_3C);
-    field_0x550 = PlGetStatus();
+    pl_status = PlGetStatus();
     dmgCheck();
     damageCheck();
     if (r_no[0] == 4) {
-        field_0xa04();
+        em_func();
     } else {
         (this->*move_tbl[r_no[0]])();
     }
-    if (field_0x6e4) {
-        field_0x6e4--;
+    if (action_time) {
+        action_time--;
     }
     backCheckMove();
     neckCtrl();
     moveFace();
-    field_0x6f0.move();
+    mot_base.move();
     shadowCtrl();
     partsWorldCalc();
     EmAtCheck(this);
@@ -167,15 +167,15 @@ void cSubChar::move()
     seqSeCtrl();
     moveCloth();
     moveBust();
-    if (field_0xa00) {
-        ShapeMove(field_0xa00);
+    if (face_info) {
+        ShapeMove(face_info);
     }
 
     float height;
     if (GetWaterHeight(pos, &height) && height > pos.y) {
         moveWater(this);
     }
-    if (pG->sub_costume == 2 && *(u16*)r_no != 0x400 && !(field_0x550 & 0x10)) {
+    if (pG->sub_costume == 2 && *(u16*)r_no != 0x400 && !(pl_status & 0x10)) {
         cParts* p = getPartsPtr(85);
 
         if (p) {
@@ -261,24 +261,24 @@ void cSubChar::moveFootwork()
         }
         MotionSetCore(self, &self->motion, (void*)mot, (void*)seq, 20, 4, 0);
         backCheckSet((void*)back);
-        field_0x50a = Rnd();
-        if (field_0x50a < 60) {
-            field_0x50a += 60;
+        work_count = Rnd();
+        if (work_count < 60) {
+            work_count += 60;
         }
         r_no[2] = 2;
     case 2:
         neckSet(pPL->pos);
-        if (--field_0x50a == 255 && !checkBackEm()) {
+        if (--work_count == 255 && !checkBackEm()) {
             if (next_ang > 5.0f * PI / 6.0f || next_ang < -5.0f * PI / 6.0f) {
-                field_0x50a = 60;
+                work_count = 60;
                 r_no[2] = 20;
             } else if (next_ang > PI / 6.0f || next_ang < -PI / 6.0f) {
-                field_0x50a = 6;
+                work_count = 6;
                 r_no[2] = 10;
             } else {
-                field_0x50a = Rnd();
-                if (field_0x50a < 100) {
-                    field_0x50a += 100;
+                work_count = Rnd();
+                if (work_count < 100) {
+                    work_count += 100;
                 }
                 r_no[2] = 30;
             }
@@ -341,7 +341,7 @@ void cSubChar::moveFootwork()
             neckSet(pPL->pos);
             r_no[3] = Rnd();
             if (r_no[3] < 60) {
-                field_0x50a += 60;
+                work_count += 60;
             }
             r_no[2] = 32;
         }
@@ -403,16 +403,16 @@ void cSubChar::moveFootwork()
     if (ckFlag(2)) {
         return;
     }
-    if (field_0x550 & 0x40000) {
+    if (pl_status & 0x40000) {
         return;
     }
-    if (field_0x6a0) {
-        if (--field_0x6a0 == 0) {
+    if (route_wait) {
+        if (--route_wait == 0) {
             checkAnotherRoute();
         }
         return;
     }
-    if (field_0x550 & 0x400) {
+    if (pl_status & 0x400) {
         return;
     }
     if (ckState(this, 0x100)) {
@@ -428,7 +428,7 @@ void cSubChar::moveFootwork()
         }
         return;
     }
-    if (field_0x550 & 0x20000 && next_dist < 1000.0f) {
+    if (pl_status & 0x20000 && next_dist < 1000.0f) {
         return;
     }
     if (readyCheck()) {
@@ -437,14 +437,14 @@ void cSubChar::moveFootwork()
     }
     switch (actCheck()) {
     default:
-        if (!(field_0x550 & 0x41F)) {
+        if (!(pl_status & 0x41F)) {
             break;
         }
         if (self->ckFlag(8) && !ckState(self, 0x40)) {
             self->mot_frame = 0;
             self->mot_hokan = 5;
             self->setRno(0, 1, 0, 0);
-        } else if (next_dist > 1100.0f || field_0x6e4) {
+        } else if (next_dist > 1100.0f || action_time) {
             self->mot_frame = 0;
             self->mot_hokan = 5;
             self->setRno(0, 1, 0, 0);
@@ -471,7 +471,7 @@ void cSubChar::moveMove()
 
     switch (self->r_no[2]) {
     case 0:
-        field_0x50a = 0;
+        work_count = 0;
         if (next_ang > 5.0f * PI / 6.0f || next_ang < -5.0f * PI / 6.0f) {
             if (!(flag & 0x10) && (ckPlRun() || next_dist > 3000.0f)) {
                 MotionSetCore(this, &motion, (void*)NpcData(41), (void*)NpcData(91), 7, 5, 0);
@@ -493,10 +493,10 @@ void cSubChar::moveMove()
         if (!(flag & 8)) {
             atari_info.on();
         }
-        field_0x580.blend_ratio = 0.0f;
-        field_0x504 = 0;
-        field_0x505 = 0;
-        field_0x506 = 30;
+        motion2.blend_ratio = 0.0f;
+        back_check_mode = 0;
+        back_check_step = 0;
+        back_check_wait = 30;
         self->r_no[2] = 1;
     case 1:
         if (self->r_no[3] < 2) {
@@ -552,14 +552,14 @@ void cSubChar::moveMove()
             }
             break;
         }
-        if (next_dist > 400.0f || flag & 8 || field_0x6e4) {
+        if (next_dist > 400.0f || flag & 8 || action_time) {
             ang.y += Muku(&pos, &next_pos, ang.y, RAD(12.0f));
-        } else if (field_0x550 & 4) {
+        } else if (pl_status & 4) {
             ang.y += Muku2(ang.y, LIMIT_ANGLE(pPL->ang.y + PI), RAD(6.0f));
         } else {
             ang.y += Muku2(ang.y, pPL->ang.y, RAD(6.0f));
         }
-        if (flag & 8 || field_0x6e4) {
+        if (flag & 8 || action_time) {
             if (next_dist <= 400.0f) {
                 motion.flag &= ~1;
                 r_no[2] = 4;
@@ -650,8 +650,8 @@ void cSubChar::moveMove()
         }
         movePos(next_pos, speed);
     }
-    if (field_0x50a < 250) {
-        field_0x50a++;
+    if (work_count < 250) {
+        work_count++;
     }
     if (ckState(this, 4)) {
         setRno(0, 6, 0, 0);
@@ -680,19 +680,19 @@ void cSubChar::moveMove()
     if (ckState(this, 0x100)) {
         return;
     }
-    if (field_0x6a0) {
+    if (route_wait) {
         setRno(0, 0, 0, 0);
         return;
     }
-    if (field_0x550 & 0x400 && !ckFlag(8)) {
+    if (pl_status & 0x400 && !ckFlag(8)) {
         setRno(0, 0, 0, 0);
         return;
     }
-    if (field_0x550 & 0x40000) {
+    if (pl_status & 0x40000) {
         setRno(0, 0, 0, 0);
         return;
     }
-    if (field_0x550 & 0x20000 && next_dist < 1000.0f && !ckFlag(8)) {
+    if (pl_status & 0x20000 && next_dist < 1000.0f && !ckFlag(8)) {
         setRno(0, 0, 0, 0);
         return;
     }
@@ -727,7 +727,7 @@ void cSubChar::moveMove()
 
 int cSubChar::readyOkCheck()
 {
-    if (field_0x550 & 0x10) {
+    if (pl_status & 0x10) {
         if (!(GetDistance(&pPL->pos, &pos) > 550.0f * 550.0f)) {
             return SatMgr.hitCheck(pPL->parts->world, parts->world, NULL, NULL, 0, 0) == 0;
         }
@@ -753,23 +753,23 @@ void cSubChar::moveBehind()
         ofs = &atckPos2;
         break;
     }
-    if (!(field_0x550 & 0x10)) {
+    if (!(pl_status & 0x10)) {
         work0 = 1;
     }
     switch (r_no[2]) {
     case 0:
         MotionSetCore(self, &self->motion, (void*)NpcData(32), NULL, 3, 5, 0);
-        field_0x760.r = 1.0f;
-        field_0x760.h = 1.0f;
-        field_0x820.r = 1.0f;
-        field_0x820.h = 1.0f;
+        yarare_add[0].r = 1.0f;
+        yarare_add[0].h = 1.0f;
+        yarare_add[3].r = 1.0f;
+        yarare_add[3].h = 1.0f;
         atari_info.off();
         STA_OFF(STATUS_FLAG_2E);
         flag |= 0x100;
         work0 = 0;
         r_no[2] = 1;
     case 1:
-        if (!(field_0x550 & 0x10)) {
+        if (!(pl_status & 0x10)) {
             r_no[2] = 20;
         }
         if (motionMove()) {
@@ -781,7 +781,7 @@ void cSubChar::moveBehind()
         motionMove();
         if (STA_CK(STATUS_FLAG_2E)) {
             STA_OFF(STATUS_FLAG_2E);
-            if (!(field_0x550 & 0x2080)) {
+            if (!(pl_status & 0x2080)) {
                 r_no[2] = 10;
             }
         }
@@ -796,7 +796,7 @@ void cSubChar::moveBehind()
         MotionSetCore(this, &motion, (void*)NpcData(35), NULL, 7, 5, 0);
         r_no[2] = 11;
     case 11:
-        if (field_0x550 & 0x2080) {
+        if (pl_status & 0x2080) {
             r_no[2] = 20;
         } else if (GetDistance(&pos, &pPL->pos) > 1000.0f * 1000.0f) {
             r_no[2] = 20;
@@ -812,10 +812,10 @@ void cSubChar::moveBehind()
     case 20:
         MotionSetCore(self, &self->motion, (void*)NpcData(34), NULL, 3, 5, 0);
         STA_OFF(STATUS_FLAG_2E);
-        field_0x760.r = 200.0f;
-        field_0x760.h = 130.0f;
-        field_0x820.r = 150.0f;
-        field_0x820.h = 110.0f;
+        yarare_add[0].r = 200.0f;
+        yarare_add[0].h = 130.0f;
+        yarare_add[3].r = 150.0f;
+        yarare_add[3].h = 110.0f;
         atari_info.on();
         flag &= ~0x100;
         inSat();
@@ -823,12 +823,12 @@ void cSubChar::moveBehind()
         setRno(0, 0, 40, 0);
         break;
     }
-    if (r_no[2] < 20 && field_0x550 & 0x10) {
-        field_0x540 = *ofs;
-        field_0x540.z -= pPL->wep->getAngle() * (1.0f / PI) * 300.0f;
-        PSMTXMultVec(pPL->mat, &field_0x540, &field_0x540);
-        pos.x = pos.x * 0.7f + field_0x540.x * 0.3f;
-        pos.z = pos.z * 0.7f + field_0x540.z * 0.3f;
+    if (r_no[2] < 20 && pl_status & 0x10) {
+        behind_pos = *ofs;
+        behind_pos.z -= pPL->wep->getAngle() * (1.0f / PI) * 300.0f;
+        PSMTXMultVec(pPL->mat, &behind_pos, &behind_pos);
+        pos.x = pos.x * 0.7f + behind_pos.x * 0.3f;
+        pos.z = pos.z * 0.7f + behind_pos.z * 0.3f;
         ang.y += Muku2(ang.y, pPL->ang.y, RAD(18.0f));
     }
 }
@@ -856,7 +856,7 @@ void cSubChar::moveKagamu()
                 }
             }
             self->motionMove();
-            if (field_0x550 & 0x10) {
+            if (pl_status & 0x10) {
                 self->work0 = 0;
             } else if (++self->work0 > 2) {
                 self->r_no[2]++;
@@ -1040,10 +1040,10 @@ void cSubChar::moveFance()
         } else {
             p = pos;
             dir.x = 0.0f;
-            dir.y = field_0x678;
+            dir.y = work_f;
             dir.z = 0.0f;
         }
-        field_0x6f0.set(this, p, dir, 10);
+        mot_base.set(this, p, dir, 10);
         MotionSetCore(self, &self->motion, (void*)NpcData(47), (void*)NpcData(106), 7, 5, 0);
         self->atari_info.offSca();
         atari_info.setPriority(cAtariInfo::PRIORITY_2);
@@ -1115,7 +1115,7 @@ void cSubChar::moveFall()
         atari_info.off();
         dmg_info.set(0, 0x80);
         flag |= 0x20;
-        field_0x6e4 = 0;
+        action_time = 0;
         r_no[2] = 1;
     case 1:
         motionMove();
@@ -1175,8 +1175,8 @@ void cSubChar::moveAction()
             seq = NpcData(88);
             break;
         case 2:
-            mot = self->field_0x6e8;
-            seq = self->field_0x6ec;
+            mot = self->regist_mot;
+            seq = self->regist_seq;
             break;
         case 3:
             mot = NpcData(74);
@@ -1196,7 +1196,7 @@ void cSubChar::moveAction()
             break;
         case 4:
             r_no[2] = 4;
-            field_0x678 = getJumpAdjY();
+            work_f = getJumpAdjY();
             break;
         }
         MotionSetCore(self, &self->motion, (void*)mot, (void*)seq, 3, 0x101, 0);
@@ -1229,7 +1229,7 @@ void cSubChar::moveAction()
             jumpAdjust();
         }
         if (self->motion.seq_frame >= 35.0f && self->motion.seq_frame <= 44.0f) {
-            pos.y += field_0x678 * 0.1f;
+            pos.y += work_f * 0.1f;
         }
         if (motionMove()) {
             atari_info.on();
@@ -1305,11 +1305,11 @@ float cSubChar::getJumpAdjY()
 {
     Vec p;
 
-    p.x = -field_0x570.x;
-    p.y = field_0x570.y;
-    p.z = -field_0x570.z;
+    p.x = -front_norm.x;
+    p.y = front_norm.y;
+    p.z = -front_norm.z;
     PSVECScale(&p, &p, 3800.0f);
-    PSVECAdd(&p, &field_0x560, &p);
+    PSVECAdd(&p, &front_cross, &p);
     p.y += 1500.0f;
 
     float y = SatMgr.getFloor(&p, NULL, 600.0f, 100000.0f, 0) - pos.y;
@@ -1409,9 +1409,9 @@ int cSubChar::checkArriveHide(tagVec& to)
     if (!(SatMgr.hitCheck(from, to, &hit, &hide_normal, 0, 0) & 8)) {
         return 0;
     }
-    field_0x678 = Vu0Atan2f(-hide_normal.x, -hide_normal.z);
+    work_f = Vu0Atan2f(-hide_normal.x, -hide_normal.z);
     dir.x = 0.0f;
-    dir.y = field_0x678;
+    dir.y = work_f;
     dir.z = 0.0f;
     from.x = 300.0f;
     from.y = 0.0f;
@@ -1521,11 +1521,11 @@ void cSubChar::moveHide()
         break;
     case 6:
         is_low = pos.y + 1000.0f < hide_pos.y;
-        RouteCkToPos(this, &hide_pos, &to, is_low | 2, &field_0x754);
+        RouteCkToPos(this, &hide_pos, &to, is_low | 2, &route_height);
         self->ang.y += Muku(&pos, &to, ang.y, RAD(12.0f));
         work3++;
         if (checkArriveHide(hide_pos)) {
-            ang.y = field_0x678;
+            ang.y = work_f;
             work1 = 0;
             r_no[2] = 10;
         } else if (work3 > 300) {
@@ -1547,13 +1547,13 @@ void cSubChar::moveHide()
         self->atari_info.setPriority(cAtariInfo::PRIORITY_3);
         atari_info.offSca();
         dmg_info.set(0, 0x80);
-        field_0x678 = getAdjustX(8) * 0.1f;
+        work_f = getAdjustX(8) * 0.1f;
         work2 = 10;
         r_no[2] = 11;
     case 11:
-        if (field_0x678 != 0.0f && work2) {
+        if (work_f != 0.0f && work2) {
             PSMTXMultVecSR(self->mat, &side, &ofs);
-            PSVECScale(&ofs, &ofs, field_0x678);
+            PSVECScale(&ofs, &ofs, work_f);
             PSVECSubtract(&pos, &ofs, &pos);
             work2--;
         }
@@ -1655,7 +1655,7 @@ void cSubChar::moveFallWait()
     switch (r_no[2]) {
     case 0:
         work3 = 0;
-        field_0x68c = 0;
+        voice_wait = 0;
         if (mot_ck()) {
             MotionSetCore(self, &self->motion, (void*)NpcData(22), (void*)NpcData(83), 7, 5, 0);
             backCheckSet((void*)NpcData(24));
@@ -1664,15 +1664,15 @@ void cSubChar::moveFallWait()
             backCheckSet(NULL);
         }
         work1 = 0;
-        if (!field_0x6e4) {
-            field_0x6c0 = Vu0Atan2f(field_0x570.x, field_0x570.z) + PI;
-            field_0x6c0 = LIMIT_ANGLE(field_0x6c0);
+        if (!action_time) {
+            action_ang = Vu0Atan2f(front_norm.x, front_norm.z) + PI;
+            action_ang = LIMIT_ANGLE(action_ang);
         }
         work0 = 5;
         r_no[2] = 1;
     case 1:
         motionMove();
-        dir = Muku2(self->ang.y, field_0x6c0, RAD(18.0f));
+        dir = Muku2(self->ang.y, action_ang, RAD(18.0f));
         self->ang.y += dir;
         if (work0) {
             work0--;
@@ -1760,12 +1760,12 @@ void cSubChar::moveFallWait()
     PSMTXMultVec(mat, &p, &p);
     p.y = SatMgr.getFloor(&p, NULL, 600.0f, 100000.0f, 0) + 300.0f;
     if (GetDistance(&p, &pPL->pos) > 5000.0f * 5000.0f) {
-        if (++field_0x68c == 300) {
+        if (++voice_wait == 300) {
             voiceSet(8, 20);
-            field_0x68c = 0;
+            voice_wait = 0;
         }
-    } else if (field_0x68c < 150) {
-        field_0x68c++;
+    } else if (voice_wait < 150) {
+        voice_wait++;
     }
     if (work1 == 0) {
         if (work0 == -1 && *(u16*)pPL->r_no != 0xE00) {
@@ -1903,18 +1903,18 @@ void cSubChar::moveDamage()
 {
     u32 mot;
 
-    if (field_0x6c8) {
-        field_0x6c8(this);
+    if (aux_end_func) {
+        aux_end_func(this);
         return;
     }
     mot = 0;
     switch (r_no[1]) {
     case 0:
         beginDamage();
-        field_0x760.r = 200.0f;
-        field_0x760.h = 130.0f;
-        field_0x820.r = 150.0f;
-        field_0x820.h = 110.0f;
+        yarare_add[0].r = 200.0f;
+        yarare_add[0].h = 130.0f;
+        yarare_add[3].r = 150.0f;
+        yarare_add[3].h = 110.0f;
         atari_info.on();
         if (pG->sub_costume == 2) {
             switch (work0) {
@@ -2089,7 +2089,7 @@ void cSubChar::moveEvent()
             r_no[2] = 1;
         case 1: {
             is_low = pos.y + 1000.0f < hide_pos.y;
-            RouteCkToPos(this, &hide_pos, &to, is_low, &field_0x754);
+            RouteCkToPos(this, &hide_pos, &to, is_low, &route_height);
             float dir = Muku(&pos, &to, ang.y, PI / 7.0f);
 
             ang.y += dir;
@@ -2105,7 +2105,7 @@ void cSubChar::moveEvent()
         }
         case 2:
             is_low = pos.y + 1000.0f < hide_pos.y;
-            RouteCkToPos(this, &hide_pos, &to, is_low, &field_0x754);
+            RouteCkToPos(this, &hide_pos, &to, is_low, &route_height);
             ang.y += Muku(&pos, &to, ang.y, RAD(18.0f));
             if (GetDistance(pos, hide_pos) < 500.0f * 500.0f) {
                 if (mot_ck()) {
@@ -2163,7 +2163,7 @@ void cSubChar::movePos(tagVec& to, float dist)
 
 void cSubChar::neckInit()
 {
-    field_0x4d4 = 0;
+    neck_on = 0;
     neck_ang.x = 0.0f;
     neck_ang.y = 0.0f;
     neck_ang.z = 0.0f;
@@ -2178,11 +2178,11 @@ void cSubChar::neckCtrl()
     if (pPL->pl_flag & 2) {
         off = true;
     }
-    if (field_0x4d4 == 0 || (blend_motion && blend_motion->blend_ratio != 0.0f) || off || pG->sub_life <= 0) {
+    if (neck_on == 0 || (blend_motion && blend_motion->blend_ratio != 0.0f) || off || pG->sub_life <= 0) {
         neck_ang.y += Muku2(neck_ang.y, 0.0f, RAD(9.0f));
     } else {
-        if (field_0x4d4 > 0) {
-            field_0x4d4--;
+        if (neck_on > 0) {
+            neck_on--;
         }
         float y = ang.y + neck_ang.y;
         neck_ang.y += Muku(&pos, &pPL->pos, y, RAD(6.0f));
@@ -2193,13 +2193,13 @@ void cSubChar::neckCtrl()
         }
     }
     p->add_ang.y = neck_ang.y;
-    field_0x4d4 = 0;
+    neck_on = 0;
 }
 
 void cSubChar::neckSet(const tagVec& p)
 {
-    field_0x4f0 = p;
-    field_0x4d4 = 1;
+    neck_target = p;
+    neck_on = 1;
 }
 
 int cSubChar::actCheck()
@@ -2242,7 +2242,7 @@ static inline int isAimed(cSubChar* sub)
     if (sub->flag & 8) {
         return 0;
     }
-    if (!(sub->field_0x550 & 0x10)) {
+    if (!(sub->pl_status & 0x10)) {
         return 0;
     }
     if (ABSF(GetXZAngleLocal(&pPL->pos, &sub->pos, pPL->ang.y)) > RAD(45.0f)) {
@@ -2268,7 +2268,7 @@ int cSubChar::cautionCheck()
 
 int cSubChar::plDownCheck()
 {
-    return field_0x550 >> 15 & 1;
+    return pl_status >> 15 & 1;
 }
 
 int cSubChar::fanceCheck()
@@ -2336,7 +2336,7 @@ u32 cSubChar::windowCheck()
             setRno(0, 18, 0, 0);
             return 2;
         }
-        field_0x678 = Vu0Atan2f(-normal.x, -normal.z);
+        work_f = Vu0Atan2f(-normal.x, -normal.z);
         return 1;
     }
     return 0;
@@ -2374,7 +2374,7 @@ int cSubChar::readyCheck()
     if (flag & 8) {
         return 0;
     }
-    if (field_0x550 & 0x10) {
+    if (pl_status & 0x10) {
         return 1;
     }
     return 0;
@@ -2388,23 +2388,23 @@ static void subAction()
     pPL->dmg_info.set(0, 0x80);
     sub->dmg_info.set(0, 0x80);
     sub->setRno(0, 9, 0, 0);
-    if (sub->field_0x6e4) {
+    if (sub->action_time) {
         Vec p;
 
-        p = sub->field_0x6b0;
+        p = sub->action_pos;
         p.y = sub->pos.y;
-        if (ABSF(sub->pos.y - sub->field_0x6b0.y) < 300.0f && GetDistance(&p, &sub->pos) < 5000.0f * 5000.0f) {
-            float y = sub->field_0x6c0;
+        if (ABSF(sub->pos.y - sub->action_pos.y) < 300.0f && GetDistance(&p, &sub->pos) < 5000.0f * 5000.0f) {
+            float y = sub->action_ang;
             Vec ang;
 
-            sub->setPos(sub->field_0x6b0);
+            sub->setPos(sub->action_pos);
             ang.x = 0.0f;
             ang.y = y;
             ang.z = 0.0f;
             sub->setAng(ang);
         }
     }
-    sub->field_0x6e4 = 0;
+    sub->action_time = 0;
 }
 
 /* Is he at a place where something is to be done? work0 is what. */
@@ -2424,7 +2424,7 @@ int cSubChar::actionCheck()
         return 0;
     }
 
-    u32 attr = field_0x554;
+    u32 attr = front_attr;
     if (attr & 0x200000) {
         self->work0 = 0;
         ret = 1;
@@ -2439,12 +2439,12 @@ int cSubChar::actionCheck()
         ret = 1;
     } else if (attr & 0x100010) {
         if (isHigher(pos, pPL->pos)) {
-            float dir = Vu0Atan2f(-field_0x570.x, -field_0x570.z);
+            float dir = Vu0Atan2f(-front_norm.x, -front_norm.z);
 
             if (getCliffHeight(dir) < 2900.0f) {
                 self->work0 = 3;
                 ret = 1;
-            } else if (!field_0x6e4) {
+            } else if (!action_time) {
                 setRno(0, 18, 0, 0);
             }
         }
@@ -2452,17 +2452,17 @@ int cSubChar::actionCheck()
     if (ret == 1) {
         Vec dir;
 
-        dir.x = -field_0x570.x;
+        dir.x = -front_norm.x;
         dir.y = 0.0f;
-        dir.z = -field_0x570.z;
+        dir.z = -front_norm.z;
         ang.y += Muku3(ang.y, &dir, PI);
     }
-    if (field_0x6e4) {
+    if (action_time) {
         if (next_dist <= 300.0f && *(u16*)pPL->r_no != 0xE00) {
-            if (getCliffHeight(field_0x6c0) < 2900.0f) {
-                field_0x6e4 = 0;
-                pos = field_0x6b0;
-                ang.y = field_0x6c0;
+            if (getCliffHeight(action_ang) < 2900.0f) {
+                action_time = 0;
+                pos = action_pos;
+                ang.y = action_ang;
                 self->work0 = 3;
                 ret = 1;
             } else {
@@ -2535,8 +2535,8 @@ void cSubChar::pantsCheck()
     if (pG->sub_costume == 2) {
         return;
     }
-    if (field_0x9e4) {
-        field_0x9e4--;
+    if (pants_wait) {
+        pants_wait--;
         return;
     }
     cParts* pl = pPL->getPartsPtr(4);
@@ -2567,7 +2567,7 @@ void cSubChar::pantsCheck()
 
 int cSubChar::ckPlRun()
 {
-    return field_0x550 >> 3 & 1;
+    return pl_status >> 3 & 1;
 }
 
 void cSubChar::seqSeCtrl()
@@ -2677,15 +2677,15 @@ void cSubChar::seqSeCtrl()
 void cSubChar::backCheckSet(void* mot)
 {
     if (mot) {
-        float ratio = field_0x580.blend_ratio;
+        float ratio = motion2.blend_ratio;
 
-        MotionSetCore(this, &field_0x580, mot, NULL, 3, 4, 0);
-        field_0x580.state |= 0x80000000;
-        blend_motion = &field_0x580;
-        field_0x580.blend_ratio = ratio;
+        MotionSetCore(this, &motion2, mot, NULL, 3, 4, 0);
+        motion2.state |= 0x80000000;
+        blend_motion = &motion2;
+        motion2.blend_ratio = ratio;
     } else {
         blend_motion = NULL;
-        field_0x580.blend_ratio = 0.0f;
+        motion2.blend_ratio = 0.0f;
     }
 }
 
@@ -2694,7 +2694,7 @@ void cSubChar::backCheckMove()
     if (self->blend_motion == NULL) {
         return;
     }
-    switch (field_0x504) {
+    switch (back_check_mode) {
     case 0:
         break;
     case 1:
@@ -2702,7 +2702,7 @@ void cSubChar::backCheckMove()
             self->blend_motion->blend_ratio -= 0.14f;
             if (self->blend_motion->blend_ratio < 0.0f) {
                 self->blend_motion->blend_ratio = 0.0f;
-                field_0x504 = 0;
+                back_check_mode = 0;
             }
         }
         break;
@@ -2711,7 +2711,7 @@ void cSubChar::backCheckMove()
             blend_motion->blend_ratio += 0.14f;
             if (blend_motion->blend_ratio > 1.0f) {
                 blend_motion->blend_ratio = 1.0f;
-                field_0x504 = 0;
+                back_check_mode = 0;
             }
         }
         break;
@@ -2720,21 +2720,21 @@ void cSubChar::backCheckMove()
 
 void cSubChar::backCheckCtrlFootwork()
 {
-    switch (field_0x505) {
+    switch (back_check_step) {
     case 0:
         if (checkBackEm()) {
-            field_0x504 = 2;
-            field_0x506 = (Rnd() >> 2) + 30;
-            field_0x505 = 1;
+            back_check_mode = 2;
+            back_check_wait = (Rnd() >> 2) + 30;
+            back_check_step = 1;
         }
         break;
     case 1:
-        if ((s16)--field_0x506 < 0) {
+        if ((s16)--back_check_wait < 0) {
             if (!checkBackEm()) {
-                field_0x504 = 1;
-                field_0x505 = 0;
+                back_check_mode = 1;
+                back_check_step = 0;
             }
-            field_0x506 = (Rnd() >> 2) + 30;
+            back_check_wait = (Rnd() >> 2) + 30;
         }
         break;
     }
@@ -2742,23 +2742,23 @@ void cSubChar::backCheckCtrlFootwork()
 
 void cSubChar::backCheckCtrlMove()
 {
-    switch (field_0x505) {
+    switch (back_check_step) {
     case 0:
-        if ((s16)--field_0x506 < 0) {
+        if ((s16)--back_check_wait < 0) {
             if (checkBackEm()) {
-                field_0x504 = 2;
-                field_0x506 = (Rnd() >> 2) + 30;
-                field_0x505 = 1;
+                back_check_mode = 2;
+                back_check_wait = (Rnd() >> 2) + 30;
+                back_check_step = 1;
             }
         }
         break;
     case 1:
-        if ((s16)--field_0x506 < 0) {
+        if ((s16)--back_check_wait < 0) {
             if (!checkBackEm()) {
-                field_0x504 = 1;
-                field_0x505 = 0;
+                back_check_mode = 1;
+                back_check_step = 0;
             }
-            field_0x506 = (Rnd() >> 2) + 30;
+            back_check_wait = (Rnd() >> 2) + 30;
         }
         break;
     }
@@ -2801,7 +2801,7 @@ int cSubChar::checkBackEm()
 
 void cSubChar::setEmFunc(void (*func)())
 {
-    field_0xa04 = func;
+    em_func = func;
 }
 
 /* Looks at what is around him and where he has to go now. */
@@ -2863,54 +2863,54 @@ void cSubChar::analyze()
             }
         }
     }
-    if (field_0x6a4) {
+    if (another_point) {
         if (moveAnotherRoute()) {
-            field_0x6a4 = NULL;
+            another_point = NULL;
         }
     }
-    if (field_0x6e4) {
+    if (action_time) {
         if (!SatMgr.hitCheck(parts->world, pPL->parts->world, NULL, NULL, 0, 0)) {
-            field_0x6e4 = 0;
+            action_time = 0;
         }
     }
     flag = 0;
     if (ABSF(next_pos.y - pos.y) > 1000.0f) {
         flag = 1;
     }
-    if (field_0x6a4) {
-        if (ABSF(field_0x6a4->pos.y - pos.y) > 1000.0f) {
+    if (another_point) {
+        if (ABSF(another_point->pos.y - pos.y) > 1000.0f) {
             flag = 1;
         }
-        ret = RouteCkToPos(this, &field_0x6a4->pos, &next_pos, flag, &field_0x754);
+        ret = RouteCkToPos(this, &another_point->pos, &next_pos, flag, &route_height);
     } else if (this->flag & 8) {
         if (ABSF(go_pos.y - pos.y) > 1000.0f) {
             flag = 1;
         }
-        ret = RouteCkToPos(this, &go_pos, &next_pos, flag, &field_0x754);
-    } else if (field_0x6e4) {
-        if (ABSF(field_0x6b0.y - pos.y) > 1000.0f) {
+        ret = RouteCkToPos(this, &go_pos, &next_pos, flag, &route_height);
+    } else if (action_time) {
+        if (ABSF(action_pos.y - pos.y) > 1000.0f) {
             flag = 1;
         }
-        ret = RouteCkToPos(this, &field_0x6b0, &next_pos, flag, &field_0x754);
+        ret = RouteCkToPos(this, &action_pos, &next_pos, flag, &route_height);
     } else {
         static u8 near_time = 0;
 
         if (near_time) {
             near_time--;
         }
-        if (field_0x550 & 0xE) {
+        if (pl_status & 0xE) {
             near_time = 5;
         }
-        if (near_time == 0 && (GetDistance(&pos, &pPL->pos) > 4000.0f * 4000.0f || !(field_0x550 & 0xE))) {
+        if (near_time == 0 && (GetDistance(&pos, &pPL->pos) > 4000.0f * 4000.0f || !(pl_status & 0xE))) {
             if (ABSF(pPL->pos.y - pos.y) > 1000.0f) {
                 flag = 1;
             }
-            ret = RouteCkToPos(this, &pPL->pos, &next_pos, flag, &field_0x754);
+            ret = RouteCkToPos(this, &pPL->pos, &next_pos, flag, &route_height);
         } else {
             float y;
 
             if (r_no[1] != 0 && r_no[1] != 2) {
-                if (field_0x550 & 4) {
+                if (pl_status & 4) {
                     static const Vec front = { 400.0f, 300.0f, 200.0f };
 
                     next_pos = front;
@@ -2938,7 +2938,7 @@ void cSubChar::analyze()
             if (ABSF(next_pos.y - pos.y) > 1000.0f) {
                 flag = 1;
             }
-            ret = RouteCkToPos(this, &next_pos, &next_pos, flag, &field_0x754);
+            ret = RouteCkToPos(this, &next_pos, &next_pos, flag, &route_height);
         }
     }
     if (SatMgr.hitCheck(pos, next_pos, NULL, NULL, 0, 0)) {
@@ -2985,7 +2985,7 @@ void cSubChar::anaSatInfo()
     Vec to;
 
     PSVECAdd(&from, &self->pos, &from);
-    field_0x554 = 0;
+    front_attr = 0;
     float dir = Muku(&pos, &next_pos, ang.y, PI);
     if (ABSF(dir) > RAD(30.0f)) {
         return;
@@ -2993,12 +2993,12 @@ void cSubChar::anaSatInfo()
     to.x = next_pos.x;
     to.y = from.y;
     to.z = next_pos.z;
-    int attr = SatMgr.hitCheck(from, to, &field_0x560, &field_0x570, 0, 0);
+    int attr = SatMgr.hitCheck(from, to, &front_cross, &front_norm, 0, 0);
     if (attr & 0x1000000) {
-        if (GetDistance(from, field_0x560) > 600.0f * 600.0f) {
+        if (GetDistance(from, front_cross) > 600.0f * 600.0f) {
             return;
         }
-        field_0x554 = attr;
+        front_attr = attr;
         state_flag |= 8;
     }
 }
@@ -3209,7 +3209,7 @@ int cSubChar::checkAnotherRoute()
     float dist;
     int i;
 
-    field_0x6a4 = NULL;
+    another_point = NULL;
     if (pG->emi == NULL) {
         return 0;
     }
@@ -3295,7 +3295,7 @@ int cSubChar::checkAnotherRoute()
     if (no == -1) {
         return 0;
     }
-    field_0x6a4 = p;
+    another_point = p;
     return 1;
 }
 
@@ -3312,20 +3312,20 @@ int cSubChar::moveAnotherRoute()
     if (pG->emi->num == 0) {
         none = 1;
     }
-    if (field_0x6a4 == NULL) {
+    if (another_point == NULL) {
         none = 1;
     }
     if (none) {
-        field_0x6a4 = NULL;
+        another_point = NULL;
         return 1;
     }
-    if (field_0x6a4->param0 >= 2) {
+    if (another_point->param0 >= 2) {
         dist = SQ_DIST(&pos, &pPL->pos);
         if (dist < 2000.0f * 2000.0f) {
             return 1;
         }
     }
-    dist = SQ_DIST(&pos, &field_0x6a4->pos);
+    dist = SQ_DIST(&pos, &another_point->pos);
     if (dist > 1000.0f * 1000.0f) {
         return 0;
     }
@@ -3336,10 +3336,10 @@ int cSubChar::moveAnotherRoute()
         if (p->type != 11) {
             continue;
         }
-        if (p->kind != field_0x6a4->kind) {
+        if (p->kind != another_point->kind) {
             continue;
         }
-        if (p->param0 != field_0x6a4->param0 + 1) {
+        if (p->param0 != another_point->param0 + 1) {
             continue;
         }
         no = i;
@@ -3348,7 +3348,7 @@ int cSubChar::moveAnotherRoute()
     if (no == -1) {
         return 1;
     }
-    field_0x6a4 = p;
+    another_point = p;
     return 0;
 }
 
@@ -3439,7 +3439,7 @@ void cSubChar::damageCheck()
             return;
         }
     }
-    if (field_0x6c8) {
+    if (aux_end_func) {
         setRno(1, 0, 0, 0);
         dmg_info.flag = 0;
         return;
@@ -3525,7 +3525,7 @@ void cSubChar::setDamage(u8 kind, u32 damage, u32, u8, float dir)
         float d = Muku2(ang.y, dir, PI);
 
         if (d < RAD(90.0f) && d > -RAD(90.0f)) {
-            field_0x678 = dir;
+            work_f = dir;
             switch (kind) {
             case 0:
             case 1:
@@ -3541,7 +3541,7 @@ void cSubChar::setDamage(u8 kind, u32 damage, u32, u8, float dir)
                 break;
             }
         } else {
-            field_0x678 = LIMIT_ANGLE(dir + PI);
+            work_f = LIMIT_ANGLE(dir + PI);
             switch (kind) {
             case 0:
             case 1:
@@ -3558,7 +3558,7 @@ void cSubChar::setDamage(u8 kind, u32 damage, u32, u8, float dir)
             }
         }
     } else {
-        field_0x678 = 123.0f;
+        work_f = 123.0f;
     }
     setRno(1, 0, 0, 0);
     work0 = kind;
@@ -3566,9 +3566,9 @@ void cSubChar::setDamage(u8 kind, u32 damage, u32, u8, float dir)
 
 void cSubChar::registPlAction(const tagVec& p, float ang_y, u8)
 {
-    field_0x6b0 = p;
-    field_0x6c0 = ang_y;
-    field_0x6e4 = 240;
+    action_pos = p;
+    action_ang = ang_y;
+    action_time = 240;
     field_0x6e5 = 0;
 }
 
@@ -3743,16 +3743,16 @@ void cSubChar::shadowCtrl()
         off = true;
     }
     if (off) {
-        if (self->field_0x15c_b[0] < 240) {
-            self->field_0x15c_b[0] += 16;
+        if (self->shadow_fade < 240) {
+            self->shadow_fade += 16;
         } else {
-            self->field_0x15c_b[0] = 255;
+            self->shadow_fade = 255;
         }
     } else {
-        if (self->field_0x15c_b[0] >= 16) {
-            self->field_0x15c_b[0] -= 16;
+        if (self->shadow_fade >= 16) {
+            self->shadow_fade -= 16;
         } else {
-            self->field_0x15c_b[0] = 0;
+            self->shadow_fade = 0;
         }
     }
 }
@@ -3771,7 +3771,7 @@ void cSubChar::dmgCheck()
     if (type == 0) {
         return;
     }
-    if (field_0x6c8) {
+    if (aux_end_func) {
         if (type == 1 || type == 4) {
             setRno(1, 0, 0, 0);
         }
@@ -3857,12 +3857,12 @@ void cSubChar::interrupt()
     setFace(0);
     setHand(0);
     if (*(u16*)r_no != 0x1000) {
-        field_0x6f0.count = 0xFF;
+        mot_base.count = 0xFF;
         atari_info.setPriority(cAtariInfo::PRIORITY_0);
-        field_0x760.r = 200.0f;
-        field_0x760.h = 130.0f;
-        field_0x820.r = 150.0f;
-        field_0x820.h = 110.0f;
+        yarare_add[0].r = 200.0f;
+        yarare_add[0].h = 130.0f;
+        yarare_add[3].r = 150.0f;
+        yarare_add[3].h = 110.0f;
         atari_info.on();
         if (flag & 0x100) {
             inSat();
@@ -3990,5 +3990,5 @@ int SubCharVoiceSet(u16 bank, u16 no)
 
 void cSubChar::ignorePants(int on)
 {
-    field_0x9e4 = on;
+    pants_wait = on;
 }

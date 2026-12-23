@@ -48,11 +48,11 @@ void cObjMagnum::init(const cModel* model)
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        SetDataAdr(field_0x3f0, WepData(52));
+        SetDataAdr(rest_mot, WepData(52));
         resetMotion();
-        field_0x408 = 32;
-        field_0x409 = 32;
-        field_0x40a = 32;
+        shot_frame[0] = 32;
+        shot_frame[1] = 32;
+        shot_frame[2] = 32;
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }
 }

@@ -125,7 +125,7 @@ static int setObj(cObjScr* obj, SMD_WORK* wk)
 
     obj->be_flag |= 4;
     obj->be_flag &= ~0x20;
-    obj->field_0x4e8 = wk->flag;
+    obj->flag = wk->flag;
     if (pSmd->version < 0x20) {
         if (wk->mot_no == 0) {
             wk->mot_no = 0xFF;
@@ -200,16 +200,16 @@ void SmxSetFlag(cObj* obj, u32 flag)
         obj->be_flag &= ~0x2000000;
     }
     if (flag & 0x8) {
-        obj->field_0x11f = 0x80;
+        obj->alpha_ref = 0x80;
     }
     if (flag & 0x10) {
         obj->be_flag |= 0x8000;
     }
     if (flag & 0x20) {
-        ((cObjScr*)obj)->field_0x4e8 |= 1;
+        ((cObjScr*)obj)->flag |= 1;
     }
     if (flag & 0x40) {
-        obj->field_0x154 = 1;
+        obj->z_mask = 1;
     }
     if (flag & 0x80) {
         obj->model_type = 5;
@@ -237,7 +237,7 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
     obj->light_info.mask = data->light_mask;
     obj->ot_kind = data->ot_kind;
     SmxSetFlag(obj, data->flag);
-    obj->field_0x15c_b[1] = data->field_0x03;
+    obj->field_0x15d = data->field_0x03;
 
     cModelInfo* info = obj->model_info;
     if (info) {
@@ -253,15 +253,15 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
         } else {
             info->color2.a = 0xFF;
         }
-        info->field_0x34 = info->color.a;
+        info->alpha_type = info->color.a;
         info->color.a = 0xFF;
-        info->field_0x98 = data->field_0x88;
-        info->field_0x9c = data->field_0x8c;
-        if (info->field_0x98 > 2.0f) {
-            info->field_0x98 = 0.0f;
+        info->tex_speed_u = data->field_0x88;
+        info->tex_speed_v = data->field_0x8c;
+        if (info->tex_speed_u > 2.0f) {
+            info->tex_speed_u = 0.0f;
         }
-        if (info->field_0x9c > 2.0f) {
-            info->field_0x9c = 0.0f;
+        if (info->tex_speed_v > 2.0f) {
+            info->tex_speed_v = 0.0f;
         }
         if (data->field_0x88 != 0.0f || data->field_0x8c != 0.0f) {
             info->blend_flag |= 1;
@@ -391,7 +391,7 @@ cObj* SmdGetGroupObjPtr2(int group)
 
 cObj* SmdGetGroupNext(cObj* obj)
 {
-    if ((((cObjScr*)obj)->field_0x4e8 & 4) == 0) {
+    if ((((cObjScr*)obj)->flag & 4) == 0) {
         return NULL;
     }
     return ScrMgr.getPrevWork(obj);

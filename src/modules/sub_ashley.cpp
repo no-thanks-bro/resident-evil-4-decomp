@@ -63,7 +63,7 @@ void cSubAshley::setFace(u32 no)
     u32 shape = 0;
     u32 speed = 0;
 
-    if (field_0xa00) {
+    if (face_info) {
         switch (no) {
         case 0:
             break;
@@ -85,9 +85,9 @@ void cSubAshley::setFace(u32 no)
             break;
         }
         if (no) {
-            ShapeSet(field_0xa00, 0, shape, speed);
+            ShapeSet(face_info, 0, shape, speed);
         } else {
-            ShapeEnd(field_0xa00);
+            ShapeEnd(face_info);
         }
     }
 }
@@ -96,9 +96,9 @@ void cSubAshley::setHand(u32 no)
 {
     u32 model;
 
-    if (field_0x670) {
-        deleteModelInfo(field_0x670);
-        field_0x670 = NULL;
+    if (hand) {
+        deleteModelInfo(hand);
+        hand = NULL;
     }
     switch (no) {
     case 0:
@@ -112,23 +112,23 @@ void cSubAshley::setHand(u32 no)
         model = SubData(14);
         break;
     }
-    field_0x670 = ModInfoMgr.create(model, SubData(17));
-    if (field_0x670) {
-        addModel(field_0x670);
+    hand = ModInfoMgr.create(model, SubData(17));
+    if (hand) {
+        addModel(hand);
     }
 
-    if (field_0x674) {
-        deleteModelInfo(field_0x674);
-        field_0x674 = NULL;
+    if (hand2) {
+        deleteModelInfo(hand2);
+        hand2 = NULL;
     }
     if (no == 1) {
         model = SubData(16);
     } else {
         model = SubData(15);
     }
-    field_0x674 = ModInfoMgr.create(model, SubData(17));
-    if (field_0x674) {
-        addModel(field_0x674);
+    hand2 = ModInfoMgr.create(model, SubData(17));
+    if (hand2) {
+        addModel(hand2);
     }
 }
 

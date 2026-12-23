@@ -161,7 +161,7 @@ void cPlWesker::setModel()
 
     info = ModInfoMgr.create(PlData(6), PlData(7));
     addModel(info);
-    body->field_0x24 = info;
+    body->head = info;
 
     color_scale = 1;
     setFace(FACE_TYPE_0);
@@ -264,8 +264,8 @@ void cPlWesker::setHead(u32 no)
     if (no == 0 && body->face) {
         deleteModelInfo(body->face);
         body->face = NULL;
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+        deleteModelInfo(body->head);
+        body->head = NULL;
 
         cModelInfo* info = ModInfoMgr.create(PlData(11), PlData(7));
         if (info) {
@@ -279,8 +279,8 @@ void cPlWesker::setHead(u32 model, u32 tpl)
     if (body->face) {
         deleteModelInfo(body->face);
         body->face = NULL;
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+        deleteModelInfo(body->head);
+        body->head = NULL;
         deleteModelInfo(body->field_0x28);
         body->field_0x28 = NULL;
 

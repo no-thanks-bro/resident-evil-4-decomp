@@ -510,16 +510,16 @@ void cEm32::move()
     if (wk->flag & 0x20000) {
         be_flag |= 0x10;
         if (wk->flag & 0x10000) {
-            if (em->field_0x15c_b[0] < 0xF7) {
-                em->field_0x15c_b[0] += 8;
+            if (em->shadow_fade < 0xF7) {
+                em->shadow_fade += 8;
             } else {
-                em->field_0x15c_b[0] = 0xFF;
+                em->shadow_fade = 0xFF;
             }
         } else {
-            if (em->field_0x15c_b[0] > 8) {
-                em->field_0x15c_b[0] -= 8;
+            if (em->shadow_fade > 8) {
+                em->shadow_fade -= 8;
             } else {
-                em->field_0x15c_b[0] = 0;
+                em->shadow_fade = 0;
             }
         }
     } else {

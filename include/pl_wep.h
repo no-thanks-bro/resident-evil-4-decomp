@@ -15,9 +15,9 @@ public:
     u8 field_0x21;                   /* 0x21 ? */
     u8 field_0x22[0x1];              /* 0x22 */
     u8 field_0x23;                   /* 0x23 */
-    u8 field_0x24;                   /* 0x24 */
+    u8 aim_dir;                      /* 0x24: by the keys when he begins to aim: 0 and 2 = up and down, 1 = neither */
     u8 field_0x25[0x1];              /* 0x25 */
-    u8 field_0x26;                   /* 0x26 */
+    u8 reload_flag;                  /* 0x26: 1 = he goes on to reload */
     u8 field_0x27[0x1];              /* 0x27 */
     float aim_x;                     /* 0x28: up and down, before it trembles */
     float aim_y;                     /* 0x2C */

@@ -9,14 +9,14 @@
 /* Krauser, who can turn his left arm into a blade for a while */
 class cPlKlauser : public cPlayer {
 public:
-    cModelInfo* field_0x9a0;         /* 0x9A0: his left arm */
-    cModelInfo* field_0x9a4;         /* 0x9A4: the arm that is a blade */
+    cModelInfo* arm;                 /* 0x9A0: his left arm */
+    cModelInfo* parasite;            /* 0x9A4: the arm that is a blade */
     u8 field_0x9a8[0x4];             /* 0x9A8 */
-    cModelInfo* field_0x9ac;         /* 0x9AC: the arrows on his back */
+    cModelInfo* arrow;               /* 0x9AC: the arrows on his back */
     s32 field_0x9b0;                 /* 0x9B0 ? */
-    MOTION_INFO field_0x9c0;         /* 0x9C0: the motion of the blade */
-    s32 field_0xab0;                 /* 0xAB0: what the blade does */
-    s32 field_0xab4;                 /* 0xAB4: how long he keeps it */
+    MOTION_INFO parasite_motion;     /* 0x9C0: the motion of the blade */
+    s32 parasite_step;               /* 0xAB0: what parasiteMove() is at */
+    s32 parasite_time;               /* 0xAB4: how long he still has the blade, -1 = he turns back */
 
     cPlKlauser();
     virtual void setMotion();
@@ -37,11 +37,11 @@ public:
     /* Hides the arrows on his back. */
     void setArrowCase(bool off)
     {
-        if (IsValidAdr(field_0x9ac)) {
+        if (IsValidAdr(arrow)) {
             if (off) {
-                field_0x9ac->be_flag |= 8;
+                arrow->be_flag |= 8;
             } else {
-                field_0x9ac->be_flag &= ~8;
+                arrow->be_flag &= ~8;
             }
         }
     }

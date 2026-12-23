@@ -162,16 +162,16 @@ static void Laser_set(cPlayer* pl)
     } else if (ckState(wep, cObjLaser::FLAG_READY)) {
         if (!ckState(wep, cObjLaser::FLAG_CHARGE)) {
             if (joyFireOn() && !ckState(wep, cObjLaser::FLAG_CHARGE)) {
-                wep->field_0x419 |= cObjLaser::FLAG_CHARGE;
+                wep->state_flag |= cObjLaser::FLAG_CHARGE;
                 wep->charge = 0;
                 mot3.set(pl, WepData(39), WepData(40), WepData(41), 0, 10, cMot3::MODE_0, 4, 0);
             }
         } else {
             if (++wep->charge >= wep->charge_max) {
                 wep->charge = wep->charge_max;
-                wep->field_0x419 |= cObjLaser::FLAG_FULL;
+                wep->state_flag |= cObjLaser::FLAG_FULL;
                 if (pG->wep_type & 1) {
-                    wep->field_0x419 |= cObjLaser::FLAG_SCOPE;
+                    wep->state_flag |= cObjLaser::FLAG_SCOPE;
                     CamCtrl.startScope(NULL, NULL);
                     CameraMove();
                     pl->pl_flag |= 0x10;

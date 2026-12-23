@@ -34,17 +34,17 @@ static void LaserMarkSet(tagVec* start, tagVec* pos);
 
 cObjWep::cObjWep()
 {
-    field_0x418 = 0;
-    field_0x419 = 0;
+    wep_flag = 0;
+    state_flag = 0;
     atari_info.off();
     light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
     motion.data = NULL;
     be_flag |= 0x2000000;
-    field_0x3f4 = 0;
-    field_0x3f0 = 0;
+    empty_mot = 0;
+    rest_mot = 0;
     parent_model = NULL;
     snd_id = 0;
-    field_0x418 = 0x1C;
+    wep_flag = 0x1C;
 }
 
 void cObjWep::move()
@@ -89,14 +89,14 @@ void cObjWep::move()
     } else {
         matUpdate();
     }
-    if (field_0x418 & 1) {
+    if (wep_flag & 1) {
         drawLaserSight(true, false, false);
     }
-    field_0x418 &= ~2;
+    wep_flag &= ~2;
     if (ckFlag(1)) {
-        field_0x418 |= 2;
+        wep_flag |= 2;
     }
-    field_0x418 &= ~1;
+    wep_flag &= ~1;
 }
 
 void cObjWep::setDisp(int no, bool on)
@@ -104,25 +104,25 @@ void cObjWep::setDisp(int no, bool on)
     if (on == true) {
         switch (no) {
         case 0:
-            field_0x418 |= 4;
+            wep_flag |= 4;
             break;
         case 1:
-            field_0x418 |= 8;
+            wep_flag |= 8;
             break;
         case 2:
-            field_0x418 |= 0x10;
+            wep_flag |= 0x10;
             break;
         }
     } else {
         switch (no) {
         case 0:
-            field_0x418 &= ~4;
+            wep_flag &= ~4;
             break;
         case 1:
-            field_0x418 &= ~8;
+            wep_flag &= ~8;
             break;
         case 2:
-            field_0x418 &= ~0x10;
+            wep_flag &= ~0x10;
             break;
         }
     }
@@ -164,10 +164,10 @@ void cObjWep::resetMotion()
 {
     u32 data;
 
-    if (ItemMgr.bulletNum() == 0 && field_0x3f4) {
-        data = field_0x3f4;
-    } else if (field_0x3f0) {
-        data = field_0x3f0;
+    if (ItemMgr.bulletNum() == 0 && empty_mot) {
+        data = empty_mot;
+    } else if (rest_mot) {
+        data = rest_mot;
     } else {
         data = 0;
     }
@@ -256,7 +256,7 @@ void cObjWep::drawLaserSight(bool line, bool keep, bool thick)
     if (hit) {
         STA_ON(STATUS_FLAG_40);
     }
-    field_0x420 = target;
+    aim_pos = target;
 }
 
 static void LaserMarkSet(tagVec* start, tagVec* pos)

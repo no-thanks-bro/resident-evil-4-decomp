@@ -2673,7 +2673,7 @@ static void mapManagerInit(SUB_SCREEN* wk)
 inline void SetMapLight(cModel* model)
 {
     model->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 4);
-    model->field_0x15c_b[1] = 2;
+    model->field_0x15d = 2;
     model->ot_kind = 3;
 }
 

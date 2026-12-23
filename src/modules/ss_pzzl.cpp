@@ -959,7 +959,7 @@ void pieceModelInit(SUB_SCREEN* wk)
         break;
     }
     model->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x10);
-    model->field_0x15c_b[1] = 2;
+    model->field_0x15d = 2;
     model->ang = case_ang;
     model->matUpdate();
     model->ot_kind = 3;
@@ -979,7 +979,7 @@ void pieceModelSet(itemPiece* piece)
         model->modelInit(data->bin, data->tpl);
         Vec size = { 1000.0f, 1000.0f, 0.0f };
         model->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &size, 0x10);
-        model->field_0x15c_b[1] = 2;
+        model->field_0x15d = 2;
         if (model->model_info->be_flag & 2) {
             model->model_info->be_flag &= ~2;
         }

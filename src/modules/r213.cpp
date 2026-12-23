@@ -217,9 +217,9 @@ static void nestInit()
     if (obj) {
         obj->model_info->setTexBlendTbl(tbl);
         obj->model_info->setBlendRatio(0xFF);
-        obj->field_0x15c_b[2] = 1;
-        obj->field_0x15c_b[3] = 15;
-        obj->field_0x160 = 180;
+        obj->overlay_kind = 1;
+        obj->field_0x15f = 15;
+        obj->overlay_rate = 180;
         obj->model_info->setSpecular(0xFF, 0xFF, 0xFF);
     }
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 1, 2, NULL, NULL);

@@ -208,7 +208,7 @@ bool cEmWindow::init(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 e
     switch (this->type) {
     case 13:
     case 14:
-        model_info->field_0x34 = 2;
+        model_info->alpha_type = 2;
         break;
     }
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 2000.0f, 2000.0f, 2000.0f }, 0x10);

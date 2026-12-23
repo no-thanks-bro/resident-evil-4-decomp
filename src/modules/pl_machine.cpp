@@ -66,7 +66,7 @@ static void Machine_ready(cPlayer* pl)
             pl->setRno(0, 0, 0, 0);
         }
     } else if (!IS_ADA_TOMPSON && pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     } else {
@@ -167,7 +167,7 @@ static void Machine_set(cPlayer* pl)
         }
         if (pl->wep->obj->reloadable()) {
             if (!IS_ADA_TOMPSON) {
-                pl->wep->field_0x26 |= 1;
+                pl->wep->reload_flag |= 1;
                 pl->setRno(0, 6, 4, 0);
                 return;
             }
@@ -182,7 +182,7 @@ static void Machine_set(cPlayer* pl)
         return;
     }
     if (!IS_ADA_TOMPSON && pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     }
@@ -313,9 +313,9 @@ static void Machine_down(cPlayer* pl)
 inline void Machine_stopVoice(cPlayer* pl)
 {
     if (IS_LEON_TOMPSON) {
-        if (pl->wep->obj->field_0x434 != 0xFFFFFFFF) {
-            SndStrStopBlock(pl->wep->obj->field_0x434);
-            pl->wep->obj->field_0x434 = 0xFFFFFFFF;
+        if (pl->wep->obj->voice_id != 0xFFFFFFFF) {
+            SndStrStopBlock(pl->wep->obj->voice_id);
+            pl->wep->obj->voice_id = 0xFFFFFFFF;
         }
     }
 }
@@ -338,19 +338,19 @@ static void Machine_reload(cPlayer* pl)
             break;
         }
         if (IS_LEON_TOMPSON) {
-            pl->wep->obj->field_0x41a++;
-            if (pl->wep->obj->field_0x41a >= 4) {
-                pl->wep->obj->field_0x41a = 0;
+            pl->wep->obj->count++;
+            if (pl->wep->obj->count >= 4) {
+                pl->wep->obj->count = 0;
                 data = WepData(36);
-                pl->wep->obj->field_0x434 = SndStrPlayBlock(1, 0x10A, 0.0f);
+                pl->wep->obj->voice_id = SndStrPlayBlock(1, 0x10A, 0.0f);
             } else {
                 data = WepData(35);
-                pl->wep->obj->field_0x434 = SndStrPlayBlock(1, 0x10B, 0.0f);
+                pl->wep->obj->voice_id = SndStrPlayBlock(1, 0x10B, 0.0f);
             }
         }
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         MotionMove(pl, NULL);
-        pl->wep->field_0x24 = 1;
+        pl->wep->aim_dir = 1;
         pl->r_no[3] = 1;
         pl->wep->obj->setMode(5);
         break;

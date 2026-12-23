@@ -77,7 +77,7 @@ void cPlLeon::setModel()
 
     info = ModInfoMgr.create(PlData(6), PlData(7));
     addModel(info);
-    body->field_0x24 = info;
+    body->head = info;
 
     info = ModInfoMgr.create(PlData(9), PlData(7));
     addModel(info);
@@ -208,8 +208,8 @@ void cPlLeon::setHead(u32 no)
     if (no == 0 && body->face) {
         deleteModelInfo(body->face);
         body->face = NULL;
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+        deleteModelInfo(body->head);
+        body->head = NULL;
         deleteModelInfo(body->field_0x28);
         body->field_0x28 = NULL;
 
@@ -225,8 +225,8 @@ void cPlLeon::setHead(u32 model, u32 tpl)
     if (body->face) {
         deleteModelInfo(body->face);
         body->face = NULL;
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+        deleteModelInfo(body->head);
+        body->head = NULL;
         deleteModelInfo(body->field_0x28);
         body->field_0x28 = NULL;
 

@@ -62,7 +62,7 @@ cSubLuis::cSubLuis()
     analysis.flag.init();
     analysis.init(this);
     flag.init();
-    field_0x4d0 = this;
+    self = this;
     foot_shadow = &pl_fs_tbl;
     eye.init(0.0f);
     eye.setKeep(0.4f);
@@ -80,7 +80,7 @@ void cSubLuis::init()
     color_scale = 1;
     light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x40);
     atari_info.init(0.0f, -200.0f, 0.0f, 300.0f, 200.0f, 400.0f, 900.0f, 1, 0x1000, 10);
-    field_0x4d0->setTarget(4, 0.0f, 0.0f, 0.0f);
+    self->setTarget(4, 0.0f, 0.0f, 0.0f);
     setStatus(EM_STATUS_1);
     patience = 5;
     be_flag |= 0x2000000;
@@ -89,7 +89,7 @@ void cSubLuis::init()
     pl_hit_time = 0;
     thank_time = 0;
     set_no = 0;
-    EspDataLoad(DataAdr(field_0x4d0->motion_data, 10), 7, ESP_DATALOAD_FLG_0);
+    EspDataLoad(DataAdr(self->motion_data, 10), 7, ESP_DATALOAD_FLG_0);
     YarareInit(this, 0.0f, -30.0f, 0.0f, 150.0f, 100.0f, 2, 1);
     YarareAdd(this, &parts_yarare[0], 0.0f, 0.0f, 0.0f, 170.0f, 120.0f, 3, 1);
     YarareAdd(this, &parts_yarare[1], -20.0f, -300.0f, 0.0f, 120.0f, 300.0f, 19, 1);
@@ -101,7 +101,7 @@ void cSubLuis::init()
     YarareAdd(this, &parts_yarare[7], 0.0f, 0.0f, 0.0f, 100.0f, 350.0f, 15, 3);
     YarareAdd(this, &parts_yarare[8], -180.0f, 0.0f, 0.0f, 120.0f, 180.0f, 8, 3);
     YarareAdd(this, &parts_yarare[9], 0.0f, 0.0f, 0.0f, 120.0f, 180.0f, 14, 3);
-    MotionSetCore(field_0x4d0, &field_0x4d0->motion, EmMotion(field_0x4d0, 13), NULL, 0, 5, 0);
+    MotionSetCore(self, &self->motion, EmMotion(self, 13), NULL, 0, 5, 0);
     motionMove();
     getRoomEtcRack(0, &rack[0], 1);
     getRoomEtcRack(1, &rack[1], 1);
@@ -112,16 +112,16 @@ void cSubLuis::modelSet()
 {
     cModelInfo* info;
 
-    modelInit(DataAdr(field_0x4d0->motion_data, 4), DataAdr(field_0x4d0->motion_data, 5));
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 6), DataAdr(field_0x4d0->motion_data, 5));
+    modelInit(DataAdr(self->motion_data, 4), DataAdr(self->motion_data, 5));
+    info = ModInfoMgr.create(DataAdr(self->motion_data, 6), DataAdr(self->motion_data, 5));
     if (info) {
         addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 7), DataAdr(field_0x4d0->motion_data, 5));
+    info = ModInfoMgr.create(DataAdr(self->motion_data, 7), DataAdr(self->motion_data, 5));
     if (info) {
         addModel(info);
     }
-    info = ModInfoMgr.create(DataAdr(field_0x4d0->motion_data, 8), DataAdr(field_0x4d0->motion_data, 5));
+    info = ModInfoMgr.create(DataAdr(self->motion_data, 8), DataAdr(self->motion_data, 5));
     if (info) {
         addModel(info);
     }
@@ -130,7 +130,7 @@ void cSubLuis::modelSet()
 void cSubLuis::setFace(u8 no)
 {
     if (no) {
-        ShapeSet(face, 0, DataAdr(field_0x4d0->motion_data, 9), 2);
+        ShapeSet(face, 0, DataAdr(self->motion_data, 9), 2);
     } else {
         ShapeEnd(face);
     }
@@ -269,7 +269,7 @@ int cRoutine::move()
     };
 
     if (em->r_no[0] == 4) {
-        em->field_0x6d4();
+        em->em_func();
     } else {
         (this->*move_tbl[em->r_no[0]])();
     }
@@ -1461,7 +1461,7 @@ int cSubLuis::damageCheck()
         } else {
             routine.kind = 3;
         }
-        SndCall(8, 19, &field_0x4d0->parts->world, field_0x4d0->id, 0, NULL);
+        SndCall(8, 19, &self->parts->world, self->id, 0, NULL);
         dmg_info.flag = 0;
         break;
     case 19:
@@ -1486,7 +1486,7 @@ int cSubLuis::damageCheck()
 void cSubLuis::equipWeapon()
 {
     wep = (cObjWep*)ObjMgr.createBack(cObjMgr::ID_WEP);
-    wep->modelInit(DataAdr(field_0x4d0->motion_data, 11), DataAdr(field_0x4d0->motion_data, 12));
+    wep->modelInit(DataAdr(self->motion_data, 11), DataAdr(self->motion_data, 12));
     wep->atari_info.flag &= ~0x300;
     wep->parts->parent = getPartsPtr(10);
     wep->light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
@@ -1606,7 +1606,7 @@ void cSubLuis::neckMove()
         neck_ang += Muku2(neck_ang, 0.0f, PI / 5.0f);
     }
 
-    cParts* neck = field_0x4d0->getPartsPtr(3);
+    cParts* neck = self->getPartsPtr(3);
     neck->flag |= 0x40000000;
     neck->add_ang.y = neck_ang;
 }

@@ -425,8 +425,8 @@ static void turnMirror(int no, int at_once)
         }
         EstSet(NULL, -1, NULL, NULL, 1, est_light, 1, pWork->core_kind, NULL, NULL);
         obj->model_info->blend_flag |= 1;
-        obj->model_info->field_0x98 = 0.01677f;
-        obj->model_info->field_0x9c = 0.01343f;
+        obj->model_info->tex_speed_u = 0.01677f;
+        obj->model_info->tex_speed_v = 0.01343f;
         LightMgr.onKind(light_kind);
         if (at_once == 0) {
             cLight* light = LightMgr.getKindLight(light_kind);
@@ -925,7 +925,7 @@ static void setTexBlend()
         EstSet(NULL, -1, NULL, NULL, 1, 0x12, pWork->tex_render->est_flag | 1, 0, NULL, NULL);
     }
     cObj* obj = SmdGetObjPtr(4);
-    obj->model_info->field_0x34 = 1;
+    obj->model_info->alpha_type = 1;
     obj->model_info->setTexBlendTbl(tbl);
     obj->model_info->setBlendRatio(0xFF);
     obj->model_info->setBlendType((TEXANM_BLND_TYPE)1);

@@ -50,7 +50,7 @@ void cObjBow::moveReady()
     if (MotionCheckCrossFrame(&motion, 10.0f)) {
         SndCall(2, 0, &parts->world, 0, 0, NULL);
         if (ItemMgr.bulletNum()) {
-            cModelInfo* arrow = ((cPlKlauser*)pPL)->field_0x9ac;
+            cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
             if (IsValidAdr(arrow)) {
                 arrow->be_flag |= 8;
@@ -77,7 +77,7 @@ void cObjBow::moveFire()
         setDispAllow(false);
         setAllow();
         if (ItemMgr.bulletNum() == 0) {
-            cModelInfo* arrow = ((cPlKlauser*)pPL)->field_0x9ac;
+            cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
             if (IsValidAdr(arrow)) {
                 arrow->be_flag &= ~8;
@@ -113,8 +113,8 @@ void cObjBow::init(const cModel* model)
         parts->parent = model->getPartsPtr(16);
         light_info.init2(1, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 500.0f, 0.0f, 0.0f }, 1);
         parent_model = (cModel*)model;
-        SetDataAdr(field_0x3f0, WepData(45));
-        SetDataAdr(field_0x3f4, WepData(45));
+        SetDataAdr(rest_mot, WepData(45));
+        SetDataAdr(empty_mot, WepData(45));
         resetMotion();
         setDispAllow(false);
         allow = NULL;
@@ -162,13 +162,13 @@ void cObjBow::setMotion(cPlayer* pl)
     pl->mot_tbl[0x40] = WepData(24);
     setHand();
     if (ItemMgr.bulletNum()) {
-        cModelInfo* arrow = ((cPlKlauser*)pPL)->field_0x9ac;
+        cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
         if (IsValidAdr(arrow)) {
             arrow->be_flag |= 8;
         }
     } else {
-        cModelInfo* arrow = ((cPlKlauser*)pPL)->field_0x9ac;
+        cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
         if (IsValidAdr(arrow)) {
             arrow->be_flag &= ~8;
@@ -272,7 +272,7 @@ extern "C" void _prolog()
 
 extern "C" void _epilog()
 {
-    cModelInfo* arrow = ((cPlKlauser*)pPL)->field_0x9ac;
+    cModelInfo* arrow = ((cPlKlauser*)pPL)->arrow;
 
     if (IsValidAdr(arrow)) {
         arrow->be_flag &= ~8;

@@ -144,8 +144,8 @@ void R105Init()
         SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)puzzleTask, NULL, 1);
         cObj* obj = SmdGetObjPtr(0x22);
         if (obj) {
-            obj->field_0x15c_b[2] = 1;
-            obj->field_0x15c_b[3] = 2;
+            obj->overlay_kind = 1;
+            obj->field_0x15f = 2;
         }
     } else {
         deleteDoor();

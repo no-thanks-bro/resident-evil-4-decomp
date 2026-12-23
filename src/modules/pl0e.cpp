@@ -800,7 +800,7 @@ static void PlBoat_00(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, EmMotion(pl, 29), NULL, 0, 0x201, 0);
         pl->mot_blend = 0.0f;
         pl->atari_info.off();
-        pl->waist->field_0x04 = 0.0f;
+        pl->waist->ang = 0.0f;
         pl->be_flag |= 0x200000;
         pl->body->initWepHand((u32)EmMotion(pl, 7));
         pl->setRightHand(1);
@@ -1011,7 +1011,7 @@ static void SubBoatMotionSet(cSubChar* sub, void* mot, void* mot_l, void* mot_r,
         mot2 = mot_r;
         seq2 = seq_r;
     }
-    MOTION_INFO* info = &sub->field_0x580;
+    MOTION_INFO* info = &sub->motion2;
     MotionSetCore(sub, info, mot2, seq2, sub->mot_hokan, 4, sub->mot_frame);
     sub->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);

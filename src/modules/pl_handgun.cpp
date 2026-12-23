@@ -67,7 +67,7 @@ static void Handgun_ready(cPlayer* pl)
         }
         pl->wep->obj->atari_info.offOba();
     } else if (pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     } else {
@@ -180,7 +180,7 @@ static void Handgun_set(cPlayer* pl)
             return;
         }
         if (pl->wep->obj->reloadable()) {
-            pl->wep->field_0x26 |= 1;
+            pl->wep->reload_flag |= 1;
             pl->setRno(0, 6, 4, 0);
             pl->work0 = 0;
             return;

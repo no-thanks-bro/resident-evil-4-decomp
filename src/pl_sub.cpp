@@ -1126,7 +1126,7 @@ void PlChangeData()
 /* How often the player has pressed the buttons to get free. */
 void PlGachaInit()
 {
-    pPL->field_0x63c = 0;
+    pPL->gacha_num = 0;
 }
 
 void PlGachaMove()
@@ -1135,19 +1135,19 @@ void PlGachaMove()
 
     ActBtn.set((ACTION_TYPE)0x2B, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0xB, ACTION_FUNC_TYPE_CALL, NULL);
     if (Key.trg & 0xF) {
-        pl->field_0x63c++;
+        pl->gacha_num++;
     }
     if (Key.trg & 0xC0000000) {
-        pl->field_0x63c++;
+        pl->gacha_num++;
     }
     if (Key.trg & 0xC000000) {
-        pl->field_0x63c++;
+        pl->gacha_num++;
     }
 }
 
 u32 PlGachaGet()
 {
-    s32 num = pPL->field_0x63c;
+    s32 num = pPL->gacha_num;
 
     if (pG->rank < 3) {
         num += num / 2;
@@ -1316,7 +1316,7 @@ void SetSubAux(void (*func)(cSubChar*), void (*end)(cSubChar*))
 
     if (sub && sub->id != 2) {
         sub->aux_func = func;
-        sub->field_0x6c8 = end;
+        sub->aux_end_func = end;
         sub->dmg_info.flag = 0;
         sub->setRno(0, 0xF, 0, 0);
     }
@@ -1328,7 +1328,7 @@ void SetSubBulldozer(void (*func)(cSubChar*), void (*end)(cSubChar*))
 
     if (sub && sub->id != 2) {
         sub->aux_func = func;
-        sub->field_0x6c8 = end;
+        sub->aux_end_func = end;
         sub->setRno(3, 0, 0, 0);
     }
 }
@@ -1516,7 +1516,7 @@ void SubCharCtrl(SCC_MODE mode, u32 option)
         if (sub->r_no[0] != 0 || sub->r_no[1] != 0xF) {
             sub->aux_func = NULL;
         }
-        sub->field_0x6c8 = NULL;
+        sub->aux_end_func = NULL;
     }
 }
 
@@ -1707,10 +1707,10 @@ void SubCharRegistMotion(u32 mot0, u32 mot1)
 
     if (sub && sub->id != 2) {
         if (mot0) {
-            sub->field_0x6e8 = mot0;
+            sub->regist_mot = mot0;
         }
         if (mot1) {
-            sub->field_0x6ec = mot1;
+            sub->regist_seq = mot1;
         }
     }
 }
@@ -1875,7 +1875,7 @@ void PlWaterProc(cPlayer* pl)
         if (++water_cnt % 13 == 0) {
             EstSet(pl, 0xFFFFFFFF, NULL, NULL, pl->room_eff->stand_file, pl->room_eff->stand_no, 0, 0, pl, NULL);
         }
-        float dist = GetDistance(&pl->field_0x650, &pl->pos);
+        float dist = GetDistance(&pl->water_pos, &pl->pos);
         if (water_wait) {
             water_wait--;
         } else if (dist > water_run) {
@@ -1888,7 +1888,7 @@ void PlWaterProc(cPlayer* pl)
         if (dist > water_walk) {
             AddWaterPower(pPL->pos, water_power);
         }
-        pl->field_0x650 = pl->pos;
+        pl->water_pos = pl->pos;
     }
 }
 
@@ -1974,7 +1974,7 @@ int SubCharMotionReset()
 
 void PlSetEyeMode(u8 mode)
 {
-    pPL->field_0x642 = mode;
+    pPL->eye_mode = mode;
 }
 
 /* Where the upper body looks. */
@@ -1982,15 +1982,15 @@ float PlGetDirY()
 {
     cPlayer* pl = pPL;
 
-    return pl->ang.y + pl->waist->field_0x04;
+    return pl->ang.y + pl->waist->ang;
 }
 
 void PlRegistBoss(cEm* em, u32 no)
 {
     cPlayer* pl = pPL;
 
-    pl->field_0x8ec = em;
-    pl->field_0x8f0 = no;
+    pl->boss = em;
+    pl->boss_flag = no;
 }
 
 int PlIsArmor()

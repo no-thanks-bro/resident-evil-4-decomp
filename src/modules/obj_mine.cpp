@@ -47,14 +47,14 @@ void cObjMine::init(const cModel* model)
     static const Vec light_pos = { 0.0f, 0.0f, 0.0f };
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
 
-    field_0x414 = 0x36;
+    item_id = 0x36;
     if (modelInit(WepData(8), WepData(7))) {
         atari_info.init(0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 100.0f, 100.0f, 1, 0, 0);
         atari_info.off();
         parts->parent = model->getPartsPtr(9);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        SetDataAdr(field_0x3f0, WepData(33));
+        SetDataAdr(rest_mot, WepData(33));
         resetMotion();
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }

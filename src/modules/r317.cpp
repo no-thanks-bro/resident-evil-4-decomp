@@ -343,8 +343,8 @@ void SceElevator2Main(ElevatorParam2* param)
         if (param->type != 3) {
             scroll = -scroll;
         }
-        belt0->model_info->field_0x9c = scroll;
-        belt1->model_info->field_0x9c = -scroll;
+        belt0->model_info->tex_speed_v = scroll;
+        belt1->model_info->tex_speed_v = -scroll;
         if (!fade) {
             float fade_speed;
             if (param->type == 3) {
@@ -410,8 +410,8 @@ void SceElevator2Main(ElevatorParam2* param)
         if (param->type != 3) {
             scroll = -scroll;
         }
-        belt0->model_info->field_0x9c = scroll;
-        belt1->model_info->field_0x9c = -scroll;
+        belt0->model_info->tex_speed_v = scroll;
+        belt1->model_info->tex_speed_v = -scroll;
         bool end = false;
         if (param->type == 3 && obj->pos.y >= param->end.y) {
             end = true;
@@ -427,8 +427,8 @@ void SceElevator2Main(ElevatorParam2* param)
             obj->setPos(param->end);
             pPL->setPos(param->pl_end);
             pPL->setAng(param->pl_ang);
-            belt0->model_info->field_0x9c = 0.0f;
-            belt1->model_info->field_0x9c = 0.0f;
+            belt0->model_info->tex_speed_v = 0.0f;
+            belt1->model_info->tex_speed_v = 0.0f;
             break;
         }
         SceSleep(1);
@@ -464,8 +464,8 @@ void SceElevator2End(ElevatorParam2* param)
     FadeKill((FADE_NO)2);
     obj->setPos(param->end);
     pPL->setPos(param->pl_end);
-    belt0->model_info->field_0x9c = 0.0f;
-    belt1->model_info->field_0x9c = 0.0f;
+    belt0->model_info->tex_speed_v = 0.0f;
+    belt1->model_info->tex_speed_v = 0.0f;
     if (obj->se) {
         obj->se = 0;
         if (param->se_stop != -1) {

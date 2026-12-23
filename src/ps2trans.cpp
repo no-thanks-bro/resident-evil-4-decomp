@@ -345,7 +345,7 @@ void InsertPacket(cModel* model)
     f32 scale = calc_src_col(amb, mat, model);
     ScaleByW(mat, amb);
     ZBUF_REG zbuf_reg;
-    if (model->field_0x154 == 1) {
+    if (model->z_mask == 1) {
         zbuf_reg.value = 0;
         zbuf_reg.bits.ZBP = 0xE0;
         zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
@@ -360,7 +360,7 @@ void InsertPacket(cModel* model)
     u64 frame = SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000);
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
-    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
+    u64 test = model->alpha_ref != 0xFF ? test_alpha : test_solid;
     u32 light_adr = LightPacket(&model->otw);
     u32 spec_adr = 0;
     MatrixPalette(model);
@@ -389,9 +389,9 @@ void InsertPacket(cModel* model)
                 }
             }
         }
-        cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+        cPolyHeader* poly = (cPolyHeader*)info->material;
         cModelData* data = info->model_data;
-        for (u32 i = 0; i < info->field_0x28; i++, poly++) {
+        for (u32 i = 0; i < info->material_num; i++, poly++) {
             TEXHeader* tex = &info->tex_palette->header[poly->tex_no];
             if (info->blend_flag & 0x4) {
                 TexBlend(poly, info, tex);
@@ -426,7 +426,7 @@ void InsertPacket(cModel* model)
                 StoreMatrix(&model->otw, pad[*p++]);
             }
             StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, ((u32)p + 0xF) & ~0xF, 0), 0);
-            SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+            SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->alpha_type], tex1, tex->tex0, tex->miptbp1);
             if (PS2VIF1::specular == 1) {
                 SetSpecularEnv(&model->otw);
             }
@@ -468,7 +468,7 @@ void InsertPacketSCR(cModel* model)
     }
     uv_animate(info);
     ZBUF_REG zbuf_reg;
-    if (model->field_0x154 == 1) {
+    if (model->z_mask == 1) {
         zbuf_reg.value = 0;
         zbuf_reg.bits.ZBP = 0xE0;
         zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
@@ -483,13 +483,13 @@ void InsertPacketSCR(cModel* model)
     u64 frame = SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000);
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
-    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
+    u64 test = model->alpha_ref != 0xFF ? test_alpha : test_solid;
     if (OpenPacket(&model->otw, &ps2gl)) {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
     } else {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));
     }
-    f32 rate = model->field_0x15c_b[1] == 0 ? 1.0f : 0.0f;
+    f32 rate = model->field_0x15d == 0 ? 1.0f : 0.0f;
     StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
@@ -498,10 +498,10 @@ void InsertPacketSCR(cModel* model)
     u128* clip;
     Reserve(&model->otw, clip, 8);
     cModelData* data = info->model_data;
-    cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+    cPolyHeader* poly = (cPolyHeader*)info->material;
     u64 tex1 = 0;
     bool mip = false;
-    for (u32 i = 0; i < info->field_0x28; i++) {
+    for (u32 i = 0; i < info->material_num; i++) {
         TEXHeader* tex = &info->tex_palette->header[poly->tex_no];
         if (info->blend_flag & 0x4) {
             TexBlend(poly, info, tex);
@@ -513,7 +513,7 @@ void InsertPacketSCR(cModel* model)
         POLY_PACKET* packet = (POLY_PACKET*)((u32)data + poly->num);
         u32 next = (u32)packet + packet->next;
         StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, (u32)packet + 0x10, 0), 0);
-        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->alpha_type], tex1, tex->tex0, tex->miptbp1);
         if (ps2gl.vu_buf) {
             StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(24));
         } else {
@@ -548,7 +548,7 @@ void InsertPacketSS(cModel* model)
             info = info->next_info;
             continue;
         }
-        if (info->model_data->field_0x20) {
+        if (info->model_data->shape_offset) {
             shape_trans(model, info, scale, adr, amb, mat);
         } else {
             specular_trans(model, info, scale, adr, amb, mat);
@@ -563,10 +563,10 @@ void shape_trans(cModel* model, cModelInfo* info, f32, u32, const tagVec& amb, c
 {
     Mtx mtx[0x100];
     cModelData* data = info->model_data;
-    MODEL_SHAPE_DATA* shape = (MODEL_SHAPE_DATA*)&data->field_0x30;
+    MODEL_SHAPE_DATA* shape = (MODEL_SHAPE_DATA*)&data->uv_offset;
     const SHAPE_VTX* nrm = (const SHAPE_VTX*)((u32)data + shape->nrm);
-    const SHAPE_UV* uv = (const SHAPE_UV*)((u32)data + data->field_0x30);
-    MakeWeightPalette((const WEIGHT*)((u32)data + data->field_0x10), model, data->field_0x14, mtx);
+    const SHAPE_UV* uv = (const SHAPE_UV*)((u32)data + data->uv_offset);
+    MakeWeightPalette((const WEIGHT*)((u32)data + data->weight_offset), model, data->weight_num, mtx);
     SHAPE_VTX* vtx = new SHAPE_VTX[shape->num];
     for (u32 i = 0; i < 5; i++) {
         if (i == 0) {
@@ -579,13 +579,13 @@ void shape_trans(cModel* model, cModelInfo* info, f32, u32, const tagVec& amb, c
     pos_scale = 1.0f / (1 << info->model_data->point_shift);
     nrm_scale = 1.0f / 127.0f;
     uv_scale = 1.0f / 256.0f;
-    cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
-    for (u32 i = 0; i < info->field_0x28; i++) {
+    cPolyHeader* poly = (cPolyHeader*)info->material;
+    for (u32 i = 0; i < info->material_num; i++) {
         TEXHeader* tex = &info->tex_palette->header[poly->tex_no];
         PS2TEX::BuildTex(tex, &model->otw, 1);
         AppendQuad(&model->otw, DMA_CNT(4), VIF_FLUSHE, VIF_DIRECT(4));
         AppendGifTag(&model->otw, 3, 1, 0xE);
-        AppendQuad(&model->otw, alpha_tbl[info->field_0x34], SCE_GS_ALPHA_1);
+        AppendQuad(&model->otw, alpha_tbl[info->alpha_type], SCE_GS_ALPHA_1);
         AppendQuad(&model->otw, 0, SCE_GS_TEXFLUSH);
         AppendQuad(&model->otw, tex->tex0, SCE_GS_TEX0_1);
         u8* list = (u8*)(poly + 1);
@@ -819,7 +819,7 @@ void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, c
 {
     Mtx mtx;
     ZBUF_REG zb;
-    if (model->field_0x154 == 1) {
+    if (model->z_mask == 1) {
         zb.value = 0;
         zb.bits.ZBP = 0xE0;
         zb.bits.PSM = SCE_GS_PSMZ24;
@@ -835,14 +835,14 @@ void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, c
     Mtx* pad = (Mtx*)SCRATCH_PAD;
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
-    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
-    cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+    u64 test = model->alpha_ref != 0xFF ? test_alpha : test_solid;
+    cPolyHeader* poly = (cPolyHeader*)info->material;
     cModelData* data = info->model_data;
     u32 spec_adr = 0;
     u64 tex1 = 0;
     bool mip = false;
     calc_specular_mtx(model, mtx);
-    for (u32 i = 0; i < info->field_0x28; i++, poly++) {
+    for (u32 i = 0; i < info->material_num; i++, poly++) {
         TEXHeader* tex = &info->tex_palette->header[poly->tex_no];
         if (info->blend_flag & 0x4) {
             TexBlend(poly, info, tex);
@@ -872,7 +872,7 @@ void specular_trans(cModel* model, cModelInfo* info, f32 scale, u32 light_adr, c
             otw->vif1_ptr = next;
         }
         StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, ((u32)p + 0xF) & ~0xF, 0), 0);
-        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->alpha_type], tex1, tex->tex0, tex->miptbp1);
         SetSpecularEnv(&model->otw);
         if (ps2gl.vu_buf) {
             StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(10));
@@ -900,7 +900,7 @@ float calc_src_col(tagVec& amb, tagVec& mat, cModel* model)
         LightSetModel(model);
     }
     if (model->model_type != 2) {
-        f32 rate = model->alpha * model->alpha2 * model->model_info->field_0x44;
+        f32 rate = model->alpha * model->alpha2 * model->model_info->alpha;
         if (rate <= 0.02f) {
             return 0.0f;
         }
@@ -1054,7 +1054,7 @@ void InsertPacketThermo(cModel* model)
     f32 scale = calc_src_col(amb, mat, model);
     ScaleByW(mat, amb);
     ZBUF_REG zb;
-    if (model->field_0x154 == 1) {
+    if (model->z_mask == 1) {
         zb.value = 0;
         zb.bits.ZBP = 0xE0;
         zb.bits.PSM = SCE_GS_PSMZ24;
@@ -1069,7 +1069,7 @@ void InsertPacketThermo(cModel* model)
     u64 frame = SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000);
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 0, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
-    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
+    u64 test = model->alpha_ref != 0xFF ? test_alpha : test_solid;
     u32 light_adr = LightPacket(&model->otw);
     MatrixPalette(model);
     Mtx* pad = (Mtx*)SCRATCH_PAD;
@@ -1095,9 +1095,9 @@ void InsertPacketThermo(cModel* model)
                 }
             }
         }
-        poly = (cPolyHeader*)info->field_0x20;
+        poly = (cPolyHeader*)info->material;
         cModelData* data = info->model_data;
-        for (i = 0; i < info->field_0x28; i++, poly++) {
+        for (i = 0; i < info->material_num; i++, poly++) {
             TEXHeader* tex = &info->tex_palette->header[poly->tex_no];
             if (info->blend_flag & 0x4) {
                 TexBlend(poly, info, tex);
@@ -1138,7 +1138,7 @@ void InsertPacketThermo(cModel* model)
                 StoreMatrix(&model->otw, pad[*p++]);
             }
             StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, ((u32)p + 0xF) & ~0xF, 0), 0);
-            SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+            SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->alpha_type], tex1, tex->tex0, tex->miptbp1);
             if (STA_CK(STATUS_FLAG_19) && model->model_type == 6) {
                 if (ps2gl.vu_buf) {
                     StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(38));
@@ -1177,7 +1177,7 @@ void InsertPacketSCRThermo(cModel* model)
     }
     uv_animate(info);
     ZBUF_REG zbuf_reg;
-    if (model->field_0x154 == 1) {
+    if (model->z_mask == 1) {
         zbuf_reg.value = 0;
         zbuf_reg.bits.ZBP = 0xE0;
         zbuf_reg.bits.PSM = SCE_GS_PSMZ24;
@@ -1192,13 +1192,13 @@ void InsertPacketSCRThermo(cModel* model)
     u64 frame = SCE_GS_SET_FRAME(0x70, 8, 0, 0xFF000000);
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
-    u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
+    u64 test = model->alpha_ref != 0xFF ? test_alpha : test_solid;
     if (OpenPacket(&model->otw, &ps2gl)) {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
     } else {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));
     }
-    f32 rate = model->field_0x15c_b[1] == 0 ? 1.0f : 0.0f;
+    f32 rate = model->field_0x15d == 0 ? 1.0f : 0.0f;
     StoreQuadF(&model->otw, *(u32*)&info->tex_anm.u, *(u32*)&info->tex_anm.v, scale, rate);
     StoreQuad(&model->otw, *(u128*)&amb);
     StoreQuad(&model->otw, *(u128*)&mat);
@@ -1207,10 +1207,10 @@ void InsertPacketSCRThermo(cModel* model)
     u128* clip;
     Reserve(&model->otw, clip, 8);
     cModelData* data = info->model_data;
-    cPolyHeader* poly = (cPolyHeader*)info->field_0x20;
+    cPolyHeader* poly = (cPolyHeader*)info->material;
     u64 tex1 = 0;
     bool mip = false;
-    for (u32 i = 0; i < info->field_0x28; i++) {
+    for (u32 i = 0; i < info->material_num; i++) {
         TEXHeader* tex = &info->tex_palette->header[poly->tex_no];
         if (info->blend_flag & 0x4) {
             TexBlend(poly, info, tex);
@@ -1222,7 +1222,7 @@ void InsertPacketSCRThermo(cModel* model)
         POLY_PACKET* packet = (POLY_PACKET*)((u32)data + poly->num);
         u32 next = (u32)packet + packet->next;
         StoreQuad(&model->otw, DmaTag(0, 0, ID_CALL, 0, (u32)packet + 0x10, 0), 0);
-        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->field_0x34], tex1, tex->tex0, tex->miptbp1);
+        SetDrawEnv(&model->otw, zbuf, frame, test, alpha_tbl[info->alpha_type], tex1, tex->tex0, tex->miptbp1);
         if (ps2gl.vu_buf) {
             StoreQuad(&model->otw, DmaTag(0, 0, ID_CNT, 0, 0, 0), 0, VIF_MSCAL(24));
         } else {

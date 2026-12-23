@@ -320,7 +320,7 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
         num = GetWepTargetListBomb(start, range, list, max, no, part);
         break;
     case 46:
-        if (pPL->field_0x990 != 1) {
+        if (pPL->laser_full != 1) {
             num = GetWepTargetListBomb(start, range, list, max, no, part);
             break;
         }
@@ -382,7 +382,7 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
     }
     if (pl && !(kind & 1) && pl->wep->obj) {
         checkWaterHit(start, end, no);
-        pG->sound_pos = pl->wep->obj->field_0x420;
+        pG->sound_pos = pl->wep->obj->aim_pos;
         switch (no) {
         case 13:
         case 18:

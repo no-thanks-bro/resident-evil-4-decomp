@@ -665,7 +665,7 @@ int SubLadderClimbCk(cEm* em)
     if (sub == NULL) {
         return 0;
     }
-    if (sub->field_0x754 < 1000.0f) {
+    if (sub->route_height < 1000.0f) {
         return 0;
     }
     if (ABSF(sub->pos.y - sub->next_pos.y) < 1000.0f) {
@@ -751,7 +751,7 @@ static void Ladder_SubClimb()
         ang.x = ang.z = 0.0f;
         ang.y = obj->ang.y + PI;
         ang.y = LIMIT_ANGLE(ang.y);
-        sub->field_0x6f0.set(sub, pos, ang, 10);
+        sub->mot_base.set(sub, pos, ang, 10);
         MotionSetCore(sub, &sub->motion, wk->motion[16], NULL, 5, 1, 0);
         sub->atari_info.flag = (sub->atari_info.flag & ~0x100) | 8;
         sub->flag |= 0x20;

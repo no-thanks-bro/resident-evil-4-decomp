@@ -130,12 +130,12 @@ public:
 /* Luis as the partner */
 class cSubLuis : public cEm {
 public:
-    cSubLuis* field_0x4d0;           /* 0x4D0: he himself */
+    cSubLuis* self;                  /* 0x4D0: he himself */
     u8 field_0x4d4[0x2c];            /* 0x4D4 */
     cRoutine routine;                /* 0x500 */
     cAction action;                  /* 0x690 */
     cAnalysis analysis;              /* 0x6B4 */
-    void (*field_0x6d4)();           /* 0x6D4: moves him while an enemy holds him */
+    void (*em_func)();               /* 0x6D4: moves him while an enemy holds him */
     cObjWep* wep;                    /* 0x6D8 */
     cFlag8 flag;                     /* 0x6DC: 0x1 = hit, 0x2 = angry, 0x4 = has come down, 0x8 = the head is turned, 0x40 = an enemy holds him */
     int thank_time;                  /* 0x6E0: until he thanks for the help */
@@ -154,7 +154,7 @@ public:
     virtual void endDamage();
     void setEmFunc(void (*func)())
     {
-        field_0x6d4 = func;
+        em_func = func;
         flag.on(0x40);
     }
 

@@ -259,9 +259,9 @@ static void setTexBlend()
     obj->model_info->setTexBlendTbl(water);
     obj->model_info->setBlendRatio(0xFF);
     obj->model_info->color.a = 0xF0;
-    obj->field_0x15c_b[2] = 2;
-    obj->field_0x15c_b[3] = 30;
-    obj->field_0x160 = 0x80;
+    obj->overlay_kind = 2;
+    obj->field_0x15f = 30;
+    obj->overlay_rate = 0x80;
 }
 
 static void doorCutEnd()

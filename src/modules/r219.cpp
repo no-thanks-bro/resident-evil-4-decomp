@@ -37,9 +37,9 @@ void R219Init()
 {
     SYS_OFF(SYSTEM_FLAG_14);
     pWork = (R219_WORK*)mem_calloc(sizeof(R219_WORK), NULL, 0, true, 13, 16);
-    SmdGetObjPtr(0x27)->field_0x15c_b[2] = 2;
-    SmdGetObjPtr(0x27)->field_0x15c_b[3] = 0x10;
-    SmdGetObjPtr(0x27)->field_0x160 = 0x40;
+    SmdGetObjPtr(0x27)->overlay_kind = 2;
+    SmdGetObjPtr(0x27)->field_0x15f = 0x10;
+    SmdGetObjPtr(0x27)->overlay_rate = 0x40;
     pPL->ot_kind = 1;
     SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)doorPush, NULL, 1);
     SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorPush, (void*)1, 1);

@@ -184,7 +184,7 @@ cObjLauncher::~cObjLauncher()
 
 void cObjLauncher::init(const cModel* model)
 {
-    field_0x414 = 0x35;
+    item_id = 0x35;
     cModelInfo* info = modelInit(WepCommonData(118), WepCommonData(117));
 
     if (info) {
@@ -199,11 +199,11 @@ void cObjLauncher::init(const cModel* model)
         grip(false);
         parent_model = (cModel*)model;
         if (pG->wep_type != 2) {
-            field_0x3f0 = WepData(30);
-            field_0x3f4 = WepData(30);
+            rest_mot = WepData(30);
+            empty_mot = WepData(30);
         } else {
-            field_0x3f0 = WepData(29);
-            field_0x3f4 = WepData(29);
+            rest_mot = WepData(29);
+            empty_mot = WepData(29);
         }
         resetMotion();
         if (ItemMgr.bulletNum()) {
@@ -245,7 +245,7 @@ void cObjLauncher::moveFire()
 /* Does this shot end the fight with the boss the player looks at? */
 bool cObjLauncher::ckBoss()
 {
-    cEm* em = pPL->field_0x8ec;
+    cEm* em = pPL->boss;
 
     if (pG->wep_type != 1) {
         return false;
@@ -262,7 +262,7 @@ bool cObjLauncher::ckBoss()
             PSVECSubtract(&to, &from, &from);
             SYS_ON(SYSTEM_FLAG_15);
             KeyStop(0x540EFCF1000);
-            RMF_ON(pPL->field_0x8f0);
+            RMF_ON(pPL->boss_flag);
             return true;
         }
     }

@@ -191,22 +191,22 @@ void cPlayer::init1()
     atari_info.init(0.0f, -200.0f, 0.0f, 400.0f, 200.0f, 400.0f, 800.0f, 1, 0x1000, 10);
     setTarget(2, 0.0f, 0.0f, 0.0f);
     YarareInit(this, 0.0f, -30.0f, 0.0f, 200.0f, 100.0f, 2, 1);
-    YarareAdd(this, &field_0x660, 0.0f, 0.0f, 0.0f, 210.0f, 130.0f, 3, 1);
-    YarareAdd(this, &field_0x6a0, 0.0f, 0.0f, 0.0f, 120.0f, 80.0f, 5, 1);
-    YarareAdd(this, &field_0x6e0, -20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 19, 1);
-    YarareAdd(this, &field_0x720, 20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 23, 1);
+    YarareAdd(this, &yarare_add[0], 0.0f, 0.0f, 0.0f, 210.0f, 130.0f, 3, 1);
+    YarareAdd(this, &yarare_add[1], 0.0f, 0.0f, 0.0f, 120.0f, 80.0f, 5, 1);
+    YarareAdd(this, &yarare_add[2], -20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 19, 1);
+    YarareAdd(this, &yarare_add[3], 20.0f, -300.0f, 0.0f, 170.0f, 300.0f, 23, 1);
     parts_tbl = (s32)pl00_mirror;
-    field_0x622 = 0;
+    turn_time = 0;
     alpha = 1.0f;
-    field_0x520 = 0;
+    event_flag = 0;
     Pl_func_tbl[0] = moveNormal;
     call_time = 0;
     room_eff = NULL;
-    field_0x628 = 0;
-    field_0x642 = 0;
+    snd_id = 0;
+    eye_mode = 0;
     Flg_on(&pl_flag, 20);
-    field_0x8ec = NULL;
-    field_0x8e0 = 0;
+    boss = NULL;
+    sat_flag = 0;
     partsWorldCalc();
     initCloth();
     if (pG->pl_type == 0) {
@@ -228,9 +228,9 @@ void cPlayer::startUp()
     move();
     motionMove();
     motionMove();
-    SatMgr.check(this, field_0x8e0);
+    SatMgr.check(this, sat_flag);
     matUpdate();
-    field_0x650 = pos;
+    water_pos = pos;
     field_0x980 = pos;
 }
 
@@ -302,11 +302,11 @@ void cPlayer::move()
         parts->ang.y *= 0.5f;
     }
     ang.y = LIMIT_ANGLE(ang.y);
-    field_0x520 &= 0xFFFF;
+    event_flag &= 0xFFFF;
     shadowCtrl();
     mot_base->move();
     neck->move();
-    body->waistSet(waist->field_0x04);
+    body->waistSet(waist->ang);
     if (!(PlGetStatus() & 0x20000)) {
         body->move();
     }
@@ -318,7 +318,7 @@ void cPlayer::move()
         Vec old = pos;
 
         EmAtCheck(this);
-        SatMgr.check(this, field_0x8e0);
+        SatMgr.check(this, sat_flag);
         if ((int)old.x != (int)pos.x || (int)old.y != (int)pos.y || (int)old.z != (int)pos.z) {
             moved = 1;
         }
@@ -341,10 +341,10 @@ void cPlayer::move()
 
 static void moveNormal(cPlayer* pl)
 {
-    if (pl->field_0x644 == 0) {
-        pl->field_0x646 = 0;
+    if (pl->damaged == 0) {
+        pl->damage_power = 0;
     }
-    pl->field_0x644 = 0;
+    pl->damaged = 0;
     Pl_func_move_tbl[pl->r_no[1]](pl);
 }
 
@@ -440,7 +440,7 @@ static void moveBack(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         pl->motionSet(pl->mot_tbl[8], pl->mot_tbl[9], pl->mot_tbl[99], pl->mot_tbl[100], 8, 0, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         pl->adaDressMotReset();
         pl->r_no[2] = 1;
     case 1:
@@ -495,7 +495,7 @@ static void moveRun(cPlayer* pl)
         } else {
             pl->neck->init(PlData(68), PlData(69), frame);
         }
-        pl->waist->field_0x04 = 0.0f;
+        pl->waist->ang = 0.0f;
         pl->work0 = 0;
         breath = 0;
         pl->adaDressMotReset();
@@ -555,7 +555,7 @@ static void moveTurn(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         pl->motionSet(pl->mot_tbl[13], pl->mot_tbl[14], pl->mot_tbl[103], pl->mot_tbl[106], 7, 0, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         pl->r_no[2] = 1;
     case 1:
         if (!(Key.on & 4)) {
@@ -564,7 +564,7 @@ static void moveTurn(cPlayer* pl)
         break;
     case 2:
         pl->motionSet(pl->mot_tbl[15], pl->mot_tbl[16], pl->mot_tbl[105], pl->mot_tbl[106], 7, 0, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         pl->r_no[2] = 3;
     case 3:
         if (!(Key.on & 8)) {
@@ -594,7 +594,7 @@ static void moveQuickTurn(cPlayer* pl)
         front.z = 1000.0f;
         PSMTXMultVec(pl->mat, &front, &aim);
         CamCtrlShoulderSetSearchFrame(30);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         pl->r_no[2] = 1;
     case 1:
         if (pl->motion.seq_frame <= 5.0f) {
@@ -624,7 +624,7 @@ static void moveQuickTurn(cPlayer* pl)
             end |= 1;
         }
         if (end) {
-            pl->field_0x622 = 0;
+            pl->turn_time = 0;
             pl->setRno(0, 0, 0, 0);
             CamCtrlShoulderSetSearchFrame(0);
             return;
@@ -674,7 +674,7 @@ static void moveLadder(cPlayer* pl)
     case 0:
         pl->work_f = pl->pos.y;
         pl->cModel::motionSet(PlData(39), 5, 0, 1, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         Flg_off(&pl->pl_flag, 20);
         pl->r_no[2] = 1;
     case 1:
@@ -697,7 +697,7 @@ static void moveLadder(cPlayer* pl)
             pl->work_f += 1000.0f;
             if (--pl->work0 == 0) {
                 pl->cModel::motionSet(PlData(41), 5, 0, 1, 0);
-                pl->field_0x15c_b[0] = 0xFF;
+                pl->shadow_fade = 0xFF;
                 pl->r_no[2] = 3;
             }
         }
@@ -719,7 +719,7 @@ static void moveLadder(cPlayer* pl)
     case 10:
         pl->work_f = pl->pos.y;
         pl->cModel::motionSet(PlData(42), 5, 0, 1, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         Flg_off(&pl->pl_flag, 20);
         pl->r_no[2] = 11;
     case 11:
@@ -770,7 +770,7 @@ static void moveSquat(cPlayer* pl)
         pl->endCamera();
         CamCtrl.resetCameraAngle();
         pl->cModel::motionSet(PlData(90), 3, 0, 0, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         Flg_on(&pl->pl_flag, 25);
         pl->work_f = pl->ang.y;
         pl->r_no[2] = 1;
@@ -850,9 +850,9 @@ static void moveJump(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         MotionSetCore(pl, &pl->motion, (void*)PlData(94), (void*)PlData(96), 3, 0x201, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         pl->atari_info.off();
-        pl->field_0x15c_b[0] = 0xFF;
+        pl->shadow_fade = 0xFF;
         Flg_off(&pl->pl_flag, 20);
         pl->work0 = 0;
         pl->r_no[2] = 1;
@@ -861,7 +861,7 @@ static void moveJump(cPlayer* pl)
         Flg_on(&pl->pl_flag, 23);
         pl->work0++;
         if (pl->work0 >= 5 && pl->work0 < 15) {
-            pl->pos.y += pl->field_0x920 * 0.1f;
+            pl->pos.y += pl->jump_height * 0.1f;
         }
         if (pl->motion.seq_frame >= 7.0f && landCheck(pl)) {
             MotionSetCore(pl, &pl->motion, (void*)PlData(95), (void*)PlData(97), 3, 0x201, 0);
@@ -888,7 +888,7 @@ static void moveCall(cPlayer* pl)
     switch (pl->r_no[2]) {
     case 0:
         pl->cModel::motionSet(PlData(124), 7, 0, 1, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         pl->r_no[2] = 1;
     case 1:
         if (MotionCheckCrossFrame(&pl->motion, 20.0f)) {
@@ -905,7 +905,7 @@ static void moveCall(cPlayer* pl)
 /* What only one of the players can do: he sets it himself. */
 static void moveSpecial(cPlayer* pl)
 {
-    ((void (*)(cPlayer*))pl->field_0x8e4)(pl);
+    ((void (*)(cPlayer*))pl->special_func)(pl);
 }
 
 static void moveStepUp(cPlayer* pl)
@@ -928,7 +928,7 @@ static void moveStepUp(cPlayer* pl)
             seq = pl->room_mot_tbl[9];
         }
         MotionSetCore(pl, &pl->motion, (void*)mot, (void*)seq, 6, 5, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         PSVECScale(&pl->front_norm, &pos, 400.0f);
         PSVECAdd(&pos, &pl->front_cross, &pos);
         pos.y = pl->pos.y;
@@ -958,7 +958,7 @@ static void moveStepDown(cPlayer* pl)
         Flg_off(&pl->pl_flag, 20);
         pl->atari_info.off();
         MotionSetCore(pl, &pl->motion, (void*)pl->room_mot_tbl[10], (void*)pl->room_mot_tbl[11], 6, 5, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         PSVECScale(&pl->front_norm, &pos, 400.0f);
         PSVECAdd(&pos, &pl->front_cross, &pos);
         pos.y = pl->pos.y;
@@ -986,7 +986,7 @@ static void movePush(cPlayer* pl)
     case 0:
         CamCtrl.startPushObject();
         MotionSetCore(pl, &pl->motion, (void*)PlData(32), NULL, 6, 5, 0);
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         Flg_on(&pl->pl_flag, 28);
         pl->work0 = 0;
         pl->r_no[2] = 1;
@@ -1063,7 +1063,7 @@ static void moveFance(cPlayer* pl)
         } else {
             MotionSetCore(pl, &pl->motion, (void*)PlData(85), (void*)PlData(86), 3, 5, 0);
         }
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         if (PlFanceFlag & 1) {
             pos.x = PlFancePos.x;
             pos.y = pl->pos.y;
@@ -1219,7 +1219,7 @@ static void moveFall(cPlayer* pl)
     case 0:
         MotionSetCore(pl, &pl->motion, (void*)PlData(45), (void*)PlData(46), 3, 5, 0);
         pl->atari_info.off();
-        pl->neck->field_0x14 = 0;
+        pl->neck->mot = 0;
         pl->atari_info.setPriority(cAtariInfo::PRIORITY_2);
         if (pSUB && pSUB->id != 2) {
             ((cSubChar*)pSUB)->registPlAction(pl->pos, pl->ang.y, 0);
@@ -1239,10 +1239,10 @@ static void moveFall(cPlayer* pl)
             rot.x = 0.0f;
             rot.y = PI / 2.0f;
             rot.z = 0.0f;
-            RotVector(&pl->field_0x900, &rot, &side);
+            RotVector(&pl->fall_dir, &rot, &side);
             PSVECScale(&side, &from, 400.0f);
             PSVECAdd(&from, &pl->parts->world, &from);
-            PSVECScale(&pl->field_0x900, &to, 1000.0f);
+            PSVECScale(&pl->fall_dir, &to, 1000.0f);
             PSVECAdd(&to, &from, &to);
             if (!(SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & 0x100000)) {
                 PSVECScale(&side, &from, 40.0f);
@@ -1251,10 +1251,10 @@ static void moveFall(cPlayer* pl)
             rot.x = 0.0f;
             rot.y = -PI / 2.0f;
             rot.z = 0.0f;
-            RotVector(&pl->field_0x900, &rot, &side);
+            RotVector(&pl->fall_dir, &rot, &side);
             PSVECScale(&side, &from, 400.0f);
             PSVECAdd(&from, &pl->parts->world, &from);
-            PSVECScale(&pl->field_0x900, &to, 1000.0f);
+            PSVECScale(&pl->fall_dir, &to, 1000.0f);
             PSVECAdd(&to, &from, &to);
             if (!(SatMgr.hitCheck2(from, to, NULL, NULL, 0, 0) & 0x100000)) {
                 PSVECScale(&side, &from, 40.0f);
@@ -1267,7 +1267,7 @@ static void moveFall(cPlayer* pl)
         }
         pl->motionMove();
         if (pl->motion.seq_frame <= frame) {
-            pl->ang.y += Muku3(pl->ang.y, &pl->field_0x900, PI / 10.0f);
+            pl->ang.y += Muku3(pl->ang.y, &pl->fall_dir, PI / 10.0f);
         } else if (landCheck(pl)) {
             if (pl->work0 == 0) {
                 EstSet(pl, 0xFFFFFFFF, NULL, NULL, 3, ChkWaterEffectEnable(pl->pos) ? 0x12 : 0x11, 0, 0, pl, NULL);
@@ -1316,8 +1316,8 @@ static int landCheck(cPlayer* pl)
     from.x = pl->pos.x;
     from.y = pl->getPartsPtr(4)->old_world.y;
     from.z = pl->pos.z;
-    if (SatMgr.hitCheck(from, pl->pos, &pl->field_0x510, &norm, 0, 0x80000)) {
-        pl->pos.y = pl->field_0x510.y;
+    if (SatMgr.hitCheck(from, pl->pos, &pl->land_pos, &norm, 0, 0x80000)) {
+        pl->pos.y = pl->land_pos.y;
         pl->work_vec.x = norm.x;
         pl->work_vec.y = norm.y;
         pl->work_vec.z = norm.z;

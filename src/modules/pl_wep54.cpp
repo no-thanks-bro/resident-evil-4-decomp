@@ -64,7 +64,7 @@ void cObjXd9::init(const cModel* model)
     u32 data;
 
     data = WepData(6);
-    field_0x414 = 0x27;
+    item_id = 0x27;
     if (modelInit(data, WepData(5))) {
         atari_info.off();
         parts->parent = model->getPartsPtr(10);
@@ -73,13 +73,13 @@ void cObjXd9::init(const cModel* model)
         parts->pos.z = -5.0f;
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        SetDataAdr(field_0x3f0, WepData(52));
-        SetDataAdr(field_0x3f4, WepData(57));
+        SetDataAdr(rest_mot, WepData(52));
+        SetDataAdr(empty_mot, WepData(57));
         resetMotion();
-        field_0x408 = ShotFrame[0];
-        field_0x409 = ShotFrame[1];
-        field_0x40a = ShotFrame[2];
-        field_0x40b = ShotFrame[3];
+        shot_frame[0] = ShotFrame[0];
+        shot_frame[1] = ShotFrame[1];
+        shot_frame[2] = ShotFrame[2];
+        shot_frame[3] = ShotFrame[3];
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }
 }

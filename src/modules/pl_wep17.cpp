@@ -100,16 +100,16 @@ static void Vp70_ready(cPlayer* pl)
         pl->work0 = 1;
     }
     if (Key.on & 1) {
-        if (pl->wep->field_0x24 != 0) {
-            pl->wep->field_0x24 = 0;
+        if (pl->wep->aim_dir != 0) {
+            pl->wep->aim_dir = 0;
         }
     } else if (Key.on & 2) {
-        if (pl->wep->field_0x24 != 2) {
-            pl->wep->field_0x24 = 2;
+        if (pl->wep->aim_dir != 2) {
+            pl->wep->aim_dir = 2;
         }
     } else {
-        if (pl->wep->field_0x24 != 1) {
-            pl->wep->field_0x24 = 1;
+        if (pl->wep->aim_dir != 1) {
+            pl->wep->aim_dir = 1;
         }
     }
     tbl[pl->r_no[3]](pl);
@@ -122,7 +122,7 @@ static void Vp70_ready(cPlayer* pl)
         }
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     } else if (pl->lock_em != NULL) {
@@ -342,7 +342,7 @@ static void Vp70_set(cPlayer* pl)
             return;
         }
         if (pl->wep->obj->reloadable()) {
-            pl->wep->field_0x26 |= 1;
+            pl->wep->reload_flag |= 1;
             pl->setRno(0, 6, 4, 0);
             pl->work0 = 0;
             return;
@@ -353,7 +353,7 @@ static void Vp70_set(cPlayer* pl)
         return;
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     }
@@ -522,7 +522,7 @@ static void Vp70_reload(cPlayer* pl)
     case 0:
         /* FAKE: the game reads the height of the aim here and does nothing with it. A choice that the next lines
            make again does that; what it chose is not known. */
-        switch (pl->wep->field_0x24) {
+        switch (pl->wep->aim_dir) {
         case 0:
             data = WepData(36);
             break;
@@ -552,7 +552,7 @@ static void Vp70_reload(cPlayer* pl)
         }
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         MotionMove(pl, NULL);
-        pl->wep->field_0x24 = 1;
+        pl->wep->aim_dir = 1;
         pl->r_no[3] = 1;
         pl->wep->obj->setMode(5);
         break;

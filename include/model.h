@@ -53,20 +53,20 @@ struct cModelData {
     s32 joint_offset;                /* 0x04: to the table of JOINT_DATA */
     u8 point_shift;                  /* 0x08: how many bits of a point are behind the comma */
     u8 parts_num;                    /* 0x09 */
-    u16 field_0x0a;                  /* 0x0A */
-    s32 field_0x0c;                  /* 0x0C */
-    s32 field_0x10;                  /* 0x10 ? */
-    s32 field_0x14;                  /* 0x14 ? */
-    s32 field_0x18;                  /* 0x18 ? */
-    s32 field_0x1c;                  /* 0x1C ? */
-    s32 field_0x20;                  /* 0x20 */
-    s32 field_0x24;                  /* 0x24 ? */
-    s32 field_0x28;                  /* 0x28 ? */
-    s32 field_0x2c;                  /* 0x2C ? */
-    s32 field_0x30;                  /* 0x30 ? */
-    s32 field_0x34;                  /* 0x34 ? */
-    s32 field_0x38;                  /* 0x38 ? */
-    u16 field_0x3c;                  /* 0x3C */
+    u16 material_num;                /* 0x0A */
+    s32 material_offset;             /* 0x0C */
+    s32 weight_offset;               /* 0x10 ? */
+    s32 weight_num;                  /* 0x14 ? */
+    s32 version;                     /* 0x18: a date: only 0x20030818 has the two tables of setJointInfo() */
+    s32 mix_table_offset;            /* 0x1C ? */
+    s32 shape_offset;                /* 0x20: a motion file for ShapeMove(), 0 = none */
+    s32 flag;                        /* 0x24 ? */
+    s32 bounding_box_offset;         /* 0x28 ? */
+    s32 parts_tbl_offset;            /* 0x2C: cModel::parts_tbl, behind its first word */
+    s32 uv_offset;                   /* 0x30: from here on: MODEL_SHAPE_DATA */
+    s32 point_offset;                /* 0x34 ? */
+    s32 normal_offset;               /* 0x38 ? */
+    u16 point_num;                   /* 0x3C */
     u8 field_0x3e[0x2];              /* 0x3E */
     /* size 0x40 or more */
 };
@@ -91,10 +91,10 @@ struct MODEL_MATERIAL {
 };
 
 struct cModelState {
-    u32 at_flag;                     /* 0x00: 1 = in a light area */
-    u32 flag;                        /* 0x04: 1 = isLit(), 2 = isScale() */
+    u32 at_flag;                     /* 0x00: 1 = in a light_no area */
+    u32 flag;                        /* 0x04: 0x1 = SetLightIgnore(), 0x2 = setScaleOn() */
     s32 light_no;                    /* 0x08 */
-    float scale;                     /* 0x0C: of the light light_no */
+    float scale;                     /* 0x0C: setScale(): how bright that light_no is */
     /* size 0x10 */
 
     cModelState() : at_flag(0), flag(0), light_no(0), scale(0.0f) {}
@@ -107,7 +107,7 @@ struct cModelState {
         }
     }
     void setFlag(u32 bit) { flag |= bit; }
-    /* scale holds for the light light_no */
+    /* The scale is for the light_no that setLight() names. */
     void setScaleOn(bool on)
     {
         if (on) {
@@ -119,9 +119,9 @@ struct cModelState {
     void setLight(int no) { light_no = no; }
     void setScale(float scale) { this->scale = scale; }
     int getLight() { return light_no; }
-    float getScale() { return this->scale; }
+    float getScale() { return scale; }
     bool isLit() { return (flag & 1) ? true : false; }
-    /* Does scale hold for the light light_no? */
+    /* Is there a scale for the light_no that setLight() names? */
     bool isScale()
     {
         if (flag & 2) {
@@ -158,18 +158,18 @@ public:
     cModelInfo* next_info;           /* 0x14 */
     _GXColor color;                  /* 0x18 */
     _GXColor color2;                 /* 0x1C */
-    MODEL_MATERIAL* field_0x20;      /* 0x20 */
+    MODEL_MATERIAL* material;        /* 0x20: they stand with the lists of polygons, see cPolyHeader */
     u32 shape_data;                  /* 0x24: a motion file, for ShapeMove() */
-    s32 field_0x28;                  /* 0x28 */
-    s32 field_0x2c;                  /* 0x2C ? */
-    s32 field_0x30;                  /* 0x30 ? */
-    u8 field_0x34;                   /* 0x34 */
+    s32 material_num;                /* 0x28 */
+    s32 weight;                      /* 0x2C: which parts move a point, WEIGHT */
+    s32 weight_num;                  /* 0x30 ? */
+    u8 alpha_type;                   /* 0x34: how it is blended with the picture, a number in alpha_tbl */
     u8 field_0x35[0x7];              /* 0x35 */
     u32 shape_flag;                  /* 0x3C */
     s16 shape_frame;                 /* 0x40 */
     u8 field_0x42[0x2];              /* 0x42 */
-    float field_0x44;                /* 0x44 */
-    s32 field_0x48;                  /* 0x48 ? */
+    float alpha;                     /* 0x44: of this piece, on top of that of the model */
+    s32 tex_num;                     /* 0x48: in the file at tpl_addr */
     s32 tpl_addr;                    /* 0x4C ? */
     u8 field_0x50[0xc];              /* 0x50 */
     MODEL_SHAPE shape[5];            /* 0x5C */
@@ -182,10 +182,10 @@ public:
             u8 blend_type;           /* 0x89 ? */
             u8 field_0x8a[0x2];      /* 0x8A */
             TEXBLEND_TBL* blend_tbl; /* 0x8C ? */
-            float field_0x90;        /* 0x90 */
-            float field_0x94;        /* 0x94 */
-            float field_0x98;        /* 0x98 */
-            float field_0x9c;        /* 0x9C */
+            float tex_u;             /* 0x90: the same as in tex_anm */
+            float tex_v;             /* 0x94 */
+            float tex_speed_u;       /* 0x98 */
+            float tex_speed_v;       /* 0x9C */
         };
     };
     u8 field_0xa0[0x30];             /* 0xA0 */
@@ -315,21 +315,21 @@ public:
     u8 id;                           /* 0x11C */
     u8 type;                         /* 0x11D: which one of its kind */
     u8 parts_num;                    /* 0x11E */
-    u8 field_0x11f;                  /* 0x11F */
+    u8 alpha_ref;                    /* 0x11F: points of a texture below this alpha are not drawn, 0xFF = all are but the clear ones */
     Vec move_speed;                  /* 0x120: of an effect that flies (cObj04) */
     Vec old_pos;                     /* 0x130 */
     Vec wall_normal;                 /* 0x140: of the wall it has touched, 0 = none */
     tagVec* floor_normal;            /* 0x150: of the floor it stands on */
-    u8 field_0x154;                  /* 0x154 ? */
+    u8 z_mask;                       /* 0x154: 1 = drawn without writing its depth */
     u8 color_scale;                  /* 0x155: how much brighter its colors come out, for gxCsScale */
     u8 model_type;                   /* 0x156: what kind of model: 1 = map, 2 = effect, 5 = piece of the room, ... */
     u8 ot_kind;                      /* 0x157: how AppendModelOt() puts it into the ordering table */
     s32 field_0x158;                 /* 0x158 */
-    union {
-        s32 field_0x15c;             /* 0x15C */
-        u8 field_0x15c_b[4];
-    };
-    u8 field_0x160;                  /* 0x160 ? */
+    u8 shadow_fade;                  /* 0x15C: how far the foot shadow is faded out, 0xFF = none */
+    u8 field_0x15d;                  /* 0x15D: of a piece of the room; on the screens 2 */
+    u8 overlay_kind;                 /* 0x15E: how the texture of setTexBlendTbl() lies over its own, 0 = not at all */
+    u8 field_0x15f;                  /* 0x15F: goes with it */
+    u8 overlay_rate;                 /* 0x160: how much its own texture counts then, 0xFF = only that */
     u8 add_r;                        /* 0x161: setAddColor() */
     u8 add_g;                        /* 0x162 ? */
     u8 add_b;                        /* 0x163 ? */
@@ -352,7 +352,7 @@ public:
     MOTION_INFO motion;              /* 0x220 */
     MOTION_INFO* blend_motion;       /* 0x310: a motion that is mixed in, NULL = none */
     s32 parts_tbl;                   /* 0x314: for a motion played mirrored: which parts change places */
-    cModelData* field_0x318;         /* 0x318 ? */
+    cModelData* mix_table;           /* 0x318: MOTION_MIX_TABLE: parts whose pose is mixed from others after the motion */
     u8 field_0x31c[0x4];             /* 0x31C */
     cAtariInfo atari_info;           /* 0x320 */
     s32 field_0x390;                 /* 0x390 ? */
@@ -362,7 +362,7 @@ public:
     u16 ot_no;                       /* 0x3AC: its place there, 0xFFFF = by the distance */
     u16 ot_type;                     /* 0x3AE: OT_TYPE */
     u8 field_0x3b0[0x4];             /* 0x3B0 */
-    u8 field_0x3b4;                  /* 0x3B4 */
+    u8 no_sca_fix;                   /* 0x3B4: 1 = its parts are not corrected for a scale that differs by axis */
     u8 field_0x3b5[0x7];             /* 0x3B5 */
     OTW otw;                         /* 0x3BC */
     /* size 0x3E0 */

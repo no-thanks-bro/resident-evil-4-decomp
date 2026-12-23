@@ -843,3 +843,128 @@ CameraQuasiFPS field_0x1c0 base_dir      # and where it looks
 PS2SET field_0x110 scr_dist              # from the eye to the screen, in its pixels
 cEsp field_0x121 shift_rate              # how much the picture behind it is shifted, 32 = twice as far
 cEspSeqTbl field_0xc4 shift_rate
+# N9. Before this: cModel::field_0x15c_b[] is four members now, process/after_rename.sh does that.
+cModel field_0x11f alpha_ref       # points of a texture below this alpha are not drawn, 0xFF = all are but the clear ones
+cModel field_0x154 z_mask          # 1 = drawn without writing its depth
+cModel field_0x318 mix_table       # MOTION_MIX_TABLE: parts whose pose is mixed from others after the motion
+cModel field_0x3b4 no_sca_fix      # 1 = its parts are not corrected for a scale that differs by axis
+cModelInfo field_0x20 material     # they stand with the lists of polygons, see cPolyHeader
+cModelInfo field_0x28 material_num
+cModelInfo field_0x2c weight       # which parts move a point, WEIGHT
+cModelInfo field_0x30 weight_num
+cModelInfo field_0x34 alpha_type   # how it is blended with the picture, a number in alpha_tbl
+cModelInfo field_0x44 alpha        # of this piece, on top of that of the model
+cModelInfo field_0x48 tex_num      # in the file at tpl_addr
+cModelInfo field_0x90 tex_u        # the same as in tex_anm
+cModelInfo field_0x94 tex_v
+cModelInfo field_0x98 tex_speed_u
+cModelInfo field_0x9c tex_speed_v
+cModelData field_0x0a material_num
+cModelData field_0x0c material_offset
+cModelData field_0x10 weight_offset
+cModelData field_0x14 weight_num
+cModelData field_0x18 version      # a date: only 0x20030818 has the two tables of setJointInfo()
+cModelData field_0x1c mix_table_offset
+cModelData field_0x20 shape_offset # a motion file for ShapeMove(), 0 = none
+cModelData field_0x24 flag
+cModelData field_0x28 bounding_box_offset
+cModelData field_0x2c parts_tbl_offset  # cModel::parts_tbl, behind its first word
+cModelData field_0x30 uv_offset    # from here on: MODEL_SHAPE_DATA
+cModelData field_0x34 point_offset
+cModelData field_0x38 normal_offset
+cModelData field_0x3c point_num
+cPlNeck field_0x00 model
+cPlNeck field_0x04 target          # whom he looks at
+cPlNeck field_0x08 lock_time       # until he looks away, starts at lockTime
+cPlNeck field_0x0c mot_flag        # 1 = mot2 is mixed in, 0 = mot
+cPlNeck field_0x0e mode            # setMode(): 0 = off, 1 = on, 2 = off for one frame
+cPlNeck field_0x10 ang             # how far the head is turned, up to Range
+cPlNeck field_0x14 mot             # for an angle below 0
+cPlNeck field_0x18 mot2            # for one above 0
+cPlWaist field_0x04 ang            # how far it is turned
+cPlBody field_0x24 head            # what setHead() replaces, with the face
+cPlBody field_0x38 model
+cPlBody field_0x3c waist_ang       # waistSet()
+cMot3 field_0x00 model
+cMot3 field_0x04 ratio             # the last one that move() got
+cMot3 field_0x08 mot               # straight ahead
+cMot3 field_0x0c mot_up            # mixed in for a ratio of 0 and above
+cMot3 field_0x10 mot_down          # and below 0
+cMot3 field_0x14 mode
+cMot3 field_0x20 motion            # the one that is mixed in
+cPlWep field_0x24 aim_dir          # by the keys when he begins to aim: 0 and 2 = up and down, 1 = neither
+cPlWep field_0x26 reload_flag      # 1 = he goes on to reload
+cObjWep field_0x3f0 rest_mot       # the motion at rest, with bullets
+cObjWep field_0x3f4 empty_mot      # and without
+cObjWep field_0x3f8 shake_x        # setAbility(): how far it trembles
+cObjWep field_0x3fc shake_y
+cObjWep field_0x400 shake_speed_x
+cObjWep field_0x404 shake_speed_y
+cObjWep field_0x414 item_id
+cObjWep field_0x418 wep_flag           # 0x1 = with its laser, 0x2 = it had it in this frame, 0x4 to 0x10 = setDisp()
+cObjWep field_0x419 state_flag     # what the flags mean is up to the weapon
+cObjWep field_0x41a count          # of frames or reloads, up to the weapon
+cObjWep field_0x420 aim_pos        # the end of its laser
+cObjWep field_0x434 voice_id       # the voice while Leon reloads the Chicago typewriter, 0xFFFFFFFF = none
+cPlayer field_0x510 land_pos       # where he will come down, landCheck()
+cPlayer field_0x520 event_flag     # 0x100 = Event_motion() ends with its motion
+cPlayer field_0x622 turn_time      # how long the button for a quick turn still counts
+cPlayer field_0x628 snd_id         # a sound that ends with what he does
+cPlayer field_0x63c gacha_num      # PlGachaMove(): how often he has pressed the buttons to get free
+cPlayer field_0x642 eye_mode       # PlSetEyeMode()
+cPlayer field_0x643 binocular_step # moveBinocular()
+cPlayer field_0x644 damaged        # 1 = setDamage() in this frame
+cPlayer field_0x646 damage_power   # of the hits in a row, he falls at 0xFF
+cPlayer field_0x650 water_pos      # where he was when PlWaterProc() last looked
+cPlayer field_0x8e0 sat_flag       # for cSatMgr::check()
+cPlayer field_0x8e4 special_func   # what moves him in moveSpecial()
+cPlayer field_0x8ec boss           # PlRegistBoss(): the special rocket is only for him, cObjLauncher::ckBoss()
+cPlayer field_0x8f0 boss_flag      # the flag of the room that ckBoss() sets
+cPlayer field_0x900 fall_dir       # into which he falls off an edge
+cPlayer field_0x910 jump_dir
+cPlayer field_0x920 jump_height    # from here to where he lands
+cPlayer field_0x990 laser_full     # 1 = the last shot of the laser was a loaded one
+cPlayer field_0x994 fade_speed     # of alpha, in visibleCtrl()
+cPlKlauser field_0x9a0 arm         # his left arm
+cPlKlauser field_0x9a4 parasite    # the arm that is a blade
+cPlKlauser field_0x9ac arrow       # the arrows on his back
+cPlKlauser field_0x9c0 parasite_motion
+cPlKlauser field_0xab0 parasite_step  # what parasiteMove() is at
+cPlKlauser field_0xab4 parasite_time  # how long he still has the blade, -1 = he turns back
+cSubLuis field_0x4d0 self
+cSubLuis field_0x6d4 em_func       # moves him while an enemy holds him
+cSubSubLeon field_0x4d0 self
+cSubSubLeon field_0x6c4 em_func    # moves him while an enemy holds him
+cObjScr field_0x4e8 flag           # 0x1, 0x4 = the next object belongs to the same group
+OBJ18_WORK field_0x90 flag2
+cSubChar field_0x4d4 neck_on       # neckSet(): he looks at the player in this frame
+cSubChar field_0x4f0 neck_target   # neckSet()
+cSubChar field_0x504 back_check_mode  # backCheckMove(): 1 = the look back is faded out, 2 = in
+cSubChar field_0x505 back_check_step
+cSubChar field_0x506 back_check_wait  # until he looks again
+cSubChar field_0x50a work_count    # for the action he is at
+cSubChar field_0x540 behind_pos    # moveBehind(): his place behind the player
+cSubChar field_0x550 pl_status     # PlGetStatus()
+cSubChar field_0x554 front_attr    # anaSatInfo(): the attributes of the wall in front of him, 0 = none
+cSubChar field_0x560 front_cross   # where that wall is
+cSubChar field_0x570 front_norm    # its normal
+cSubChar field_0x580 motion2       # one that is mixed in
+cSubChar field_0x670 hand          # Ashley: setHand()
+cSubChar field_0x674 hand2         # the other one
+cSubChar field_0x678 work_f        # for the action he is at
+cSubChar field_0x68c voice_wait    # moveFallWait(): until he calls again
+cSubChar field_0x6a0 route_wait    # until checkAnotherRoute()
+cSubChar field_0x6a4 another_point   # the point of the other way that he goes to
+cSubChar field_0x6b0 action_pos    # registPlAction(): where the player did something that he does too
+cSubChar field_0x6c0 action_ang
+cSubChar field_0x6c8 aux_end_func  # called when something ends aux_func
+cSubChar field_0x6e4 action_time   # how long he still follows action_pos
+cSubChar field_0x6e8 regist_mot    # SubCharRegistMotion(): the motion of the room
+cSubChar field_0x6ec regist_seq
+cSubChar field_0x6f0 mot_base
+cSubChar field_0x754 route_height  # of RouteCkToPos()
+cSubChar field_0x9e0 light
+cSubChar field_0x9e4 pants_wait    # ignorePants(): how long he does not look
+cSubChar field_0xa00 face_info    # for ShapeSet()
+cSubChar field_0xa04 em_func       # setEmFunc(): moves him while an enemy holds him
+cModel field_0x160 overlay_rate    # how much its own texture counts then, 0xFF = only that

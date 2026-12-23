@@ -2530,7 +2530,7 @@ static void Em10DmgSet_05(cEm10* em)
     }
     Em10BloodSet(em, 0);
     cPlayer* pl = pPL;
-    if (pl->field_0x990 == 1) {
+    if (pl->laser_full == 1) {
         em->r_no[0] = 2;
         em->r_no[1] = 9;
         em->r_no[2] = 0;
@@ -3162,16 +3162,16 @@ void cEm10::move()
         fade = 1;
     }
     if ((wk->flag & 0x101B0000) || fade) {
-        if (em->field_0x15c_b[0] < 0xF7) {
-            em->field_0x15c_b[0] += 8;
+        if (em->shadow_fade < 0xF7) {
+            em->shadow_fade += 8;
         } else {
-            em->field_0x15c_b[0] = 0xFF;
+            em->shadow_fade = 0xFF;
         }
     } else {
-        if (em->field_0x15c_b[0] > 8) {
-            em->field_0x15c_b[0] -= 8;
+        if (em->shadow_fade > 8) {
+            em->shadow_fade -= 8;
         } else {
-            em->field_0x15c_b[0] = 0;
+            em->shadow_fade = 0;
         }
     }
     switch (em->set_no) {
@@ -4248,7 +4248,7 @@ static void Em10_R0_Init(cEm10* em)
         em->motion.state |= 0x2000000;
         break;
     }
-    em->field_0x3b4 = 1;
+    em->no_sca_fix = 1;
     MotionMove(em, NULL);
     Em10_R0_Move(em);
 }

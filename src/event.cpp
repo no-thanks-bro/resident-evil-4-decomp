@@ -305,7 +305,7 @@ void Event::ControlTransFlag()
             }
             if (model->model_type == 1 && model->id == 0x18) {
                 OBJ18_WORK* wk = &((cObj18*)model)->wk;
-                if (wk->type == OBJ18_TYPE_ADA && wk->chain && !Flg_ck(((cObj18*)model)->wk.field_0x90, 5)) {
+                if (wk->type == OBJ18_TYPE_ADA && wk->chain && !Flg_ck(((cObj18*)model)->wk.flag2, 5)) {
                     SetModelMove(wk->chain, model->isMove());
                     SetModelTrans(wk->chain, model->isTrans());
                 }

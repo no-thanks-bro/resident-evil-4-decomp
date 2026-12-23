@@ -16,18 +16,18 @@ struct tagVec;
 class cSubChar : public cEm {
 public:
     cSubChar* self;                  /* 0x4D0 */
-    s32 field_0x4d4;                 /* 0x4D4 */
+    s32 neck_on;                     /* 0x4D4: neckSet(): he looks at the player in this frame */
     u8 field_0x4d8[0x8];             /* 0x4D8 */
     Vec neck_ang;                    /* 0x4E0 */
-    Vec field_0x4f0;                 /* 0x4F0 */
+    Vec neck_target;                 /* 0x4F0: neckSet() */
     u16 flag;                        /* 0x500 */
     u16 state_flag;                  /* 0x502 */
-    u8 field_0x504;                  /* 0x504 */
-    u8 field_0x505;                  /* 0x505 */
-    u16 field_0x506;                 /* 0x506 */
+    u8 back_check_mode;              /* 0x504: backCheckMove(): 1 = the look back is faded out, 2 = in */
+    u8 back_check_step;              /* 0x505 */
+    u16 back_check_wait;             /* 0x506: until he looks again */
     u8 mot_frame;                    /* 0x508: where the next motion begins */
     u8 mot_hokan;                    /* 0x509: how many frames the last pose goes over into it */
-    u8 field_0x50a;                  /* 0x50A */
+    u8 work_count;                   /* 0x50A: for the action he is at */
     u8 field_0x50b[0x1];             /* 0x50B */
     float mot_blend;                 /* 0x50C: how far a motion is mixed in, on the boat */
     float next_ang;                  /* 0x510: to next_pos, from where he looks */
@@ -36,54 +36,51 @@ public:
     Vec next_pos;                    /* 0x520: the place he goes to next */
     float field_0x530;               /* 0x530 ? */
     u8 field_0x534[0xc];             /* 0x534 */
-    Vec field_0x540;                 /* 0x540 */
-    s32 field_0x550;                 /* 0x550 */
-    s32 field_0x554;                 /* 0x554 */
+    Vec behind_pos;                  /* 0x540: moveBehind(): his place behind the player */
+    s32 pl_status;                   /* 0x550: PlGetStatus() */
+    s32 front_attr;                  /* 0x554: anaSatInfo(): the attributes of the wall in front of him, 0 = none */
     u8 field_0x558[0x8];             /* 0x558 */
-    Vec field_0x560;                 /* 0x560 */
-    Vec field_0x570;                 /* 0x570 */
-    MOTION_INFO field_0x580;         /* 0x580 */
-    cModelInfo* field_0x670;         /* 0x670 ? */
-    cModelInfo* field_0x674;         /* 0x674 ? */
-    float field_0x678;               /* 0x678 */
+    Vec front_cross;                 /* 0x560: where that wall is */
+    Vec front_norm;                  /* 0x570: its normal */
+    MOTION_INFO motion2;             /* 0x580: one that is mixed in */
+    cModelInfo* hand;                /* 0x670: Ashley: setHand() */
+    cModelInfo* hand2;               /* 0x674: the other one */
+    float work_f;                    /* 0x678: for the action he is at */
     s32 work0;                       /* 0x67C: 0x67C to 0x688: for the action he is at */
     s32 work1;                       /* 0x680 */
     s32 work2;                       /* 0x684 */
     s32 work3;                       /* 0x688 */
-    s32 field_0x68c;                 /* 0x68C ? */
+    s32 voice_wait;                  /* 0x68C: moveFallWait(): until he calls again */
     Vec hide_pos;                    /* 0x690 */
-    u8 field_0x6a0;                  /* 0x6A0 */
+    u8 route_wait;                   /* 0x6A0: until checkAnotherRoute() */
     u8 field_0x6a1[0x3];             /* 0x6A1 */
-    EMI_POINT* field_0x6a4;          /* 0x6A4: the point of the other way that he goes to */
+    EMI_POINT* another_point;        /* 0x6A4: the point of the other way that he goes to */
     u8 field_0x6a8[0x8];             /* 0x6A8 */
-    Vec field_0x6b0;                 /* 0x6B0 */
-    float field_0x6c0;               /* 0x6C0 */
+    Vec action_pos;                  /* 0x6B0: registPlAction(): where the player did something that he does too */
+    float action_ang;                /* 0x6C0 */
     void (*aux_func)(cSubChar*);  /* 0x6C4: moves him, set by SetSubAux and SetSubBulldozer */
-    void (*field_0x6c8)(cSubChar*);  /* 0x6C8 */
+    void (*aux_end_func)(cSubChar*); /* 0x6C8: called when something ends aux_func */
     u8 field_0x6cc;                  /* 0x6CC ? */
     u8 field_0x6cd[0x3];             /* 0x6CD */
     Vec go_pos;                      /* 0x6D0: where he is sent to */
     float go_ang;                    /* 0x6E0 */
-    u8 field_0x6e4;                  /* 0x6E4 */
+    u8 action_time;                  /* 0x6E4: how long he still follows action_pos */
     u8 field_0x6e5;                  /* 0x6E5 ? */
     u8 field_0x6e6[0x2];             /* 0x6E6 */
-    s32 field_0x6e8;                 /* 0x6E8 */
-    s32 field_0x6ec;                 /* 0x6EC */
-    cMotBase field_0x6f0;            /* 0x6F0 */
+    s32 regist_mot;                  /* 0x6E8: SubCharRegistMotion(): the motion of the room */
+    s32 regist_seq;                  /* 0x6EC */
+    cMotBase mot_base;               /* 0x6F0 */
     s32 snd_id;                      /* 0x750 */
-    float field_0x754;               /* 0x754 */
+    float route_height;              /* 0x754: of RouteCkToPos() */
     u8 field_0x758[0x8];             /* 0x758 */
-    YARARE_INFO field_0x760;         /* 0x760 */
-    YARARE_INFO field_0x7a0;         /* 0x7A0 */
-    YARARE_INFO field_0x7e0;         /* 0x7E0 */
-    YARARE_INFO field_0x820;         /* 0x820 */
+    YARARE_INFO yarare_add[4];       /* 0x760: chest, legs, head */
     u8 field_0x860[0x180];           /* 0x860 */
-    cLight* field_0x9e0;             /* 0x9E0 */
-    s32 field_0x9e4;                 /* 0x9E4 */
+    cLight* light;                   /* 0x9E0 */
+    s32 pants_wait;                  /* 0x9E4: ignorePants(): how long he does not look */
     u8 field_0x9e8[0x8];             /* 0x9E8 */
     Vec field_0x9f0;                 /* 0x9F0 */
-    cModelInfo* field_0xa00;         /* 0xA00 */
-    void (*field_0xa04)();           /* 0xA04: moves him while an enemy holds him */
+    cModelInfo* face_info;           /* 0xA00: for ShapeSet() */
+    void (*em_func)();               /* 0xA04: setEmFunc(): moves him while an enemy holds him */
     u8 field_0xa08[0x8];             /* 0xA08 */
     Vec bust_pos[3];                 /* 0xA10 */
     u8 field_0xa40[0x10];            /* 0xA40 */

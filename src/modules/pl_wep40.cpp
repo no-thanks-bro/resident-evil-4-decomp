@@ -57,7 +57,7 @@ void cObjHkSniper::init(const cModel* model)
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
     u32 data;
 
-    field_0x414 = 0x2F;
+    item_id = 0x2F;
     switch (pG->wep_type) {
     case 0:
         data = WepData(10);
@@ -77,10 +77,10 @@ void cObjHkSniper::init(const cModel* model)
     parts->pos.z = -3.0f;
     light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
     parent_model = (cModel*)model;
-    field_0x408 = ShotFrame[0];
-    field_0x409 = ShotFrame[1];
-    field_0x40a = ShotFrame[2];
-    SetDataAdr(field_0x3f0, WepData(34));
+    shot_frame[0] = ShotFrame[0];
+    shot_frame[1] = ShotFrame[1];
+    shot_frame[2] = ShotFrame[2];
+    SetDataAdr(rest_mot, WepData(34));
     resetMotion();
     setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
 }

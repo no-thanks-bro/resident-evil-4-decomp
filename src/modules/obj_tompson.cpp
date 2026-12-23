@@ -44,10 +44,10 @@ void cObjTompson::init(const cModel* model)
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        field_0x414 = 0x34;
-        SetDataAdr(field_0x3f0, WepData(41));
+        item_id = 0x34;
+        SetDataAdr(rest_mot, WepData(41));
         resetMotion();
-        field_0x434 = 0xffffffff;
+        voice_id = 0xffffffff;
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }
 }
@@ -211,12 +211,12 @@ void cObjTompson::interrupt()
 
         if (parts != NULL) {
             if (IS_GANGSTER && pG->wep_no == 12) {
-                if (field_0x434 != 0xffffffff) {
+                if (voice_id != 0xffffffff) {
                     if (pPL->r_no[2] == 4) {
-                        SndStrStopBlock(field_0x434);
-                        field_0x434 = 0xffffffff;
+                        SndStrStopBlock(voice_id);
+                        voice_id = 0xffffffff;
                     } else {
-                        field_0x434 = 0xffffffff;
+                        voice_id = 0xffffffff;
                     }
                 }
             }

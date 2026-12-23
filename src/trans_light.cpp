@@ -120,7 +120,7 @@ void LightSetModel(cModel* model)
         }
     }
     GXSetNumChans(1);
-    if (data->field_0x24 & 0x40000000) {
+    if (data->flag & 0x40000000) {
         GXSetChanCtrl(0, 1, 1, 0, mask, 2, 1);
         GXSetChanCtrl(2, 0, 1, 1, 0, 2, 2);
         GXSetChanMatColor(4, info->color);
@@ -344,7 +344,7 @@ static void light_ambient(cLight* light, _GXColor* ambient)
     ambient->b = MAX(color.b, ambient->b);
 }
 
-/* The colour of a light, which a model may change for one light. */
+/* The colour of a light_no, which a model may change for one light_no. */
 static void set_color(_GXLightObj* obj, cLight* light, cModel* model)
 {
     Vec v;

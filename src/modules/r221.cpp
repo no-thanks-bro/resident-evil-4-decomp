@@ -368,16 +368,16 @@ static void ropeTask(int stop)
     case 0: {
         SceSleep(3);
         float speed = 0.001f;
-        rope0->model_info->field_0x98 = speed;
-        rope1->model_info->field_0x98 = -speed;
+        rope0->model_info->tex_speed_u = speed;
+        rope1->model_info->tex_speed_u = -speed;
         for (;;) {
             SceSleep(1);
             speed += 0.001f;
-            rope0->model_info->field_0x98 = speed;
-            rope1->model_info->field_0x98 = -speed;
+            rope0->model_info->tex_speed_u = speed;
+            rope1->model_info->tex_speed_u = -speed;
             if (speed > 0.04f) {
-                rope0->model_info->field_0x98 = 0.04f;
-                rope1->model_info->field_0x98 = -0.04f;
+                rope0->model_info->tex_speed_u = 0.04f;
+                rope1->model_info->tex_speed_u = -0.04f;
                 break;
             }
         }
@@ -385,16 +385,16 @@ static void ropeTask(int stop)
     }
     case 1: {
         float speed = 0.038f;
-        rope0->model_info->field_0x98 = speed;
-        rope1->model_info->field_0x98 = -speed;
+        rope0->model_info->tex_speed_u = speed;
+        rope1->model_info->tex_speed_u = -speed;
         for (;;) {
             SceSleep(1);
             speed -= 0.002f;
-            rope0->model_info->field_0x98 = speed;
-            rope1->model_info->field_0x98 = -speed;
+            rope0->model_info->tex_speed_u = speed;
+            rope1->model_info->tex_speed_u = -speed;
             if (speed <= 0.0f) {
-                rope0->model_info->field_0x98 = 0.0f;
-                rope1->model_info->field_0x98 = -0.0f;
+                rope0->model_info->tex_speed_u = 0.0f;
+                rope1->model_info->tex_speed_u = -0.0f;
                 break;
             }
         }
@@ -556,8 +556,8 @@ static void liftComesEnd()
         if (rope0 && rope1) {
             rope0->model_info->blend_flag |= 1;
             rope1->model_info->blend_flag |= 1;
-            rope0->model_info->field_0x98 = 0.0f;
-            rope1->model_info->field_0x98 = 0.0f;
+            rope0->model_info->tex_speed_u = 0.0f;
+            rope1->model_info->tex_speed_u = 0.0f;
         }
         moveLiftDoor(1, 1);
         if (pWork->se_door) {
@@ -1308,7 +1308,7 @@ static void initWater()
     water->model_info->setTexBlendTbl(tbl);
     water->model_info->setBlendRatio(0xFF);
     water->model_info->color.a = 0xF0;
-    water->field_0x15c_b[2] = 2;
-    water->field_0x15c_b[3] = 0x10;
-    water->field_0x160 = 0x30;
+    water->overlay_kind = 2;
+    water->field_0x15f = 0x10;
+    water->overlay_rate = 0x30;
 }

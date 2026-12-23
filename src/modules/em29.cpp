@@ -91,7 +91,7 @@ void Em29Init(cEm* em)
 {
     em = EmMgr.cknew<cEm29>(em);
     em->motion.state |= 0x2200000;
-    em->field_0x3b4 = 1;
+    em->no_sca_fix = 1;
 }
 
 static void Em29DamageCk(cEm29* em)

@@ -55,27 +55,27 @@ void cObjMachinegun::init(const cModel* model)
     switch (pG->wep_type) {
     case 0:
     default:
-        SetDataAdr(field_0x3f0, WepData(42));
-        SetDataAdr(field_0x3f4, WepData(47));
-        field_0x414 = 0x30;
+        SetDataAdr(rest_mot, WepData(42));
+        SetDataAdr(empty_mot, WepData(47));
+        item_id = 0x30;
         setAbility(7.0f, 2.1f, 0.2864f * 0.7f, 0.2864f * 0.7f);
         break;
     case 1:
-        SetDataAdr(field_0x3f0, WepData(42));
-        SetDataAdr(field_0x3f4, WepData(47));
-        field_0x414 = 0x30;
+        SetDataAdr(rest_mot, WepData(42));
+        SetDataAdr(empty_mot, WepData(47));
+        item_id = 0x30;
         setAbility(5.73f * 0.7f, 2.86f * 0.7f, 0.2864f * 0.7f, 0.2864f * 0.7f);
         break;
     case 2:
-        SetDataAdr(field_0x3f0, WepData(43));
-        SetDataAdr(field_0x3f4, WepData(47));
-        field_0x414 = 0x32;
+        SetDataAdr(rest_mot, WepData(43));
+        SetDataAdr(empty_mot, WepData(47));
+        item_id = 0x32;
         setAbility(5.73f * 0.2f, 2.86f * 0.2f, 0.2864f * 0.5f, 0.2864f * 0.5f);
         break;
     case 3:
-        SetDataAdr(field_0x3f0, WepData(43));
-        SetDataAdr(field_0x3f4, WepData(47));
-        field_0x414 = 0x32;
+        SetDataAdr(rest_mot, WepData(43));
+        SetDataAdr(empty_mot, WepData(47));
+        item_id = 0x32;
         setAbility(5.73f * 0.2f, 2.86f * 0.2f, 0.2864f * 0.5f, 0.2864f * 0.5f);
         break;
     }

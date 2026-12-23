@@ -62,7 +62,7 @@ static void Shotgun_ready(cPlayer* pl)
         }
     } else if (pl->keyReload() && pl->wep->obj->reloadable()) {
         pl->motion.seq_speed = 1.0f;
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     } else if (pl->lock_em != NULL) {
@@ -175,7 +175,7 @@ static void Shotgun_set(cPlayer* pl)
             return;
         }
         if (pl->wep->obj->reloadable()) {
-            pl->wep->field_0x26 |= 1;
+            pl->wep->reload_flag |= 1;
             pl->setRno(0, 6, 4, 0);
             pl->work0 = 0;
             return;
@@ -186,7 +186,7 @@ static void Shotgun_set(cPlayer* pl)
         return;
     }
     if (pl->keyReload() && pl->wep->obj->reloadable()) {
-        pl->wep->field_0x26 |= 1;
+        pl->wep->reload_flag |= 1;
         pl->setRno(0, 6, 4, 0);
         pl->work0 = 1;
     }
@@ -326,7 +326,7 @@ static void Shotgun_fire00(cPlayer* pl)
             target.y += fRand1_1() * 100.0f;
             target.z += fRand1_1() * 100.0f;
 
-            Vec* muzzle = &pl->wep->obj->field_0x420;
+            Vec* muzzle = &pl->wep->obj->aim_pos;
             float height;
             if (GetWaterHeight(*muzzle, &height) && muzzle->y <= height) {
                 SndCall(2, 11, muzzle, 0, 0, NULL);
@@ -419,7 +419,7 @@ static void Shotgun_reload(cPlayer* pl)
         MotionSetCore(pl, &pl->motion, (void*)data, NULL, 3, 5, 0);
         pl->motionMove();
         pl->wep->field_0x21 = 0;
-        pl->wep->field_0x24 = 1;
+        pl->wep->aim_dir = 1;
         pl->r_no[3] = 1;
         pl->wep->obj->setMode(5);
         break;

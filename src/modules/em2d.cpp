@@ -1037,7 +1037,7 @@ static void Em2d_R0_Init(cEm2d* em)
     EffEm2d_setTexRender(em);
     wk->blend_ratio = 0;
     em->model_info->setBlendRatio(0);
-    em->field_0x160 = 255;
+    em->overlay_rate = 255;
     wk->field_0x683 = 0x4B;
     wk->eff_kind = 0x4C;
     wk->field_0x685 = 0x4D;
@@ -5652,26 +5652,26 @@ static void Em2dWaitMove(cEm2d* em)
         return;
     }
     if (wk->blend_ratio == 255) {
-        if (em->field_0x160 > 16) {
-            em->field_0x160 -= 16;
+        if (em->overlay_rate > 16) {
+            em->overlay_rate -= 16;
             move = 1;
         } else {
-            em->field_0x160 = 0;
+            em->overlay_rate = 0;
         }
     } else {
-        if (em->field_0x160 < 223) {
-            em->field_0x160 += 32;
+        if (em->overlay_rate < 223) {
+            em->overlay_rate += 32;
             move = 1;
         } else {
-            em->field_0x160 = 255;
+            em->overlay_rate = 255;
         }
     }
-    em->field_0x15c_b[3] = Em2d_spec_type;
+    em->field_0x15f = Em2d_spec_type;
     if (STA_CK(STATUS_FLAG_25)) {
         wk->flash_time = 0;
-        em->field_0x160 = 255;
+        em->overlay_rate = 255;
     }
-    if (em->field_0x160 == 0) {
+    if (em->overlay_rate == 0) {
         if (wk->flash_wait) {
             wk->flash_wait--;
         } else {
@@ -5685,10 +5685,10 @@ static void Em2dWaitMove(cEm2d* em)
         wk->flash_time--;
         move = 1;
     }
-    if (em->field_0x160 == 255) {
-        em->field_0x15c_b[2] = 0;
+    if (em->overlay_rate == 255) {
+        em->overlay_kind = 0;
     } else {
-        em->field_0x15c_b[2] = 1;
+        em->overlay_kind = 1;
     }
     info = em->model_info;
     if (info) {
@@ -6605,7 +6605,7 @@ static void Em2dEffMove(cEm2d* em)
     if (wk->flag & 0x10000) {
         type = 2;
     }
-    if (em->field_0x160 == 0) {
+    if (em->overlay_rate == 0) {
         type = 0;
     }
     if (wk->flag & 0x20000) {

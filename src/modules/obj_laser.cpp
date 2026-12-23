@@ -26,14 +26,14 @@ void cObjLaser::init(const cModel* model)
     static const Vec light_pos = { 0.0f, 0.0f, 0.0f };
     static const Vec light_area = { 500.0f, 0.0f, 0.0f };
 
-    field_0x414 = 0x41;
+    item_id = 0x41;
     if (modelInit(WepData(8), WepData(7))) {
         atari_info.init(0.0f, 100.0f, 0.0f, 0.0f, 100.0f, 100.0f, 100.0f, 1, 0, 0);
         atari_info.off();
         parts->parent = model->getPartsPtr(9);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        SetDataAdr(field_0x3f0, WepData(36));
+        SetDataAdr(rest_mot, WepData(36));
         resetMotion();
         wait = 0;
         wait_max = 60;
@@ -68,7 +68,7 @@ void cObjLaser::moveAll()
     if (!ckState(this, FLAG_READY)) {
         if (++wait >= wait_max) {
             wait = wait_max;
-            field_0x419 |= FLAG_READY;
+            state_flag |= FLAG_READY;
         }
     }
 }
@@ -79,7 +79,7 @@ void cObjLaser::moveReady()
     case 0:
         MotionSetCore(this, &motion, (void*)WepData(48), NULL, 0, 0, 0);
         Laser_gripToBody(this);
-        field_0x419 &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
+        state_flag &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
         charge = 0;
         step = 1;
     case 1:
@@ -108,17 +108,17 @@ void cObjLaser::moveSet()
             MotionSetCore(this, &motion, (void*)WepData(37), NULL, 0, 0, 0);
             EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 3, 0, 10, pPL, NULL);
             step++;
-            field_0x41a = 0;
+            count = 0;
         }
         break;
     case 2:
-        if (field_0x41a % 6 == 0) {
+        if (count % 6 == 0) {
             EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 1, 0, 10, pPL, NULL);
         }
-        if (field_0x41a % 12 == 0) {
+        if (count % 12 == 0) {
             VibSetData(DataAdr(pG->core_data, 7), 10, 1);
         }
-        field_0x41a++;
+        count++;
         if (ckState(this, FLAG_FULL)) {
             VibSetData(DataAdr(pG->core_data, 7), 0, 1);
             SndCall(2, 6, &pos, 0, 0, NULL);
@@ -127,8 +127,8 @@ void cObjLaser::moveSet()
         }
         break;
     case 3:
-        if (++field_0x41a > 8) {
-            field_0x41a = 0;
+        if (++count > 8) {
+            count = 0;
             VibSetData(DataAdr(pG->core_data, 7), 10, 1);
         }
         break;
@@ -155,7 +155,7 @@ void cObjLaser::moveFire()
             VibSetData(DataAdr(pG->core_data, 7), 11, 1);
         }
         STA_ON(STATUS_FLAG_08);
-        field_0x419 &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE | FLAG_READY);
+        state_flag &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE | FLAG_READY);
         charge = 0;
         wait = 0;
         step++;
@@ -213,7 +213,7 @@ void cObjLaser::setBullet()
     if (!ckState(this, FLAG_FULL)) {
         cParts* muzzle;
 
-        pl->field_0x990 = 0;
+        pl->laser_full = 0;
         muzzle = getPartsPtr(8);
         ang.x = 800.0f;
         ang.y = 0.0f;
@@ -256,7 +256,7 @@ void cObjLaser::setBullet()
         cParts* muzzle;
         int i;
 
-        pl->field_0x990 = 1;
+        pl->laser_full = 1;
         pl->partsWorldCalc();
         muzzle = getPartsPtr(8);
 
@@ -328,7 +328,7 @@ void cObjLaser::moveDown()
         }
         MotionSetCore(this, &motion, (void*)WepData(49), NULL, 5, 0, 0);
         Laser_gripToBody(this);
-        field_0x419 &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
+        state_flag &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
         charge = 0;
         step = 1;
         break;
@@ -358,7 +358,7 @@ void cObjLaser::interrupt()
     MotionSetCore(this, &motion, (void*)WepData(36), NULL, 5, 0, 0);
     wep51changeRightHand(pPL, WepData(9));
     pPL->setLeftHand(4);
-    field_0x419 &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
+    state_flag &= ~(FLAG_CHARGE | FLAG_FULL | FLAG_SCOPE);
     charge = 0;
 }
 

@@ -19,6 +19,9 @@
 2. `--rename --dry`, look, `--rename`, correct what `LOOK` names, `tools/verify.sh` (all objects are compiled again when a shared header changes: 2 to 4 minutes), land.
 3. The landing refuses with a conflict when another lane has touched one of the same lines. Do not resolve by hand: `process/after_rename.sh`.
 4. Lines of shared classes go into `process/member_names.txt` (the script for the other lanes reads it). Classes that only one source file uses need no line there, unless a lane works in that file.
+5. Members that become one array: `--rename` each to a name of its own (`shot_frame_a0`), then replace text. The tool does not see the last name: look yourself whether a base class has it (`cEm::yarare`),
+   and whether a file has a static of that name (`face` in `pl_npc.cpp`): the compiler says it, `grep FAILED -A4` in the output of `verify.sh`; the lines "WRONG after" of `deadstrip` are no failure.
+6. `cParts` 0x210, 0x220, 0x230 are the saved position, angle and scale of `SavePoseM()`. They keep `field_0x..`: the text of that assembly helper is fixed in `tools/check_rules.py`.
 
 Cost, measured: 185 members with about 21,000 uses in three landings; per member one screen of evidence (0.5 to 1 thousand tokens) and nothing else, the landing costs the same for 5 names or 100.
 So take as many as are clear in one landing, one landing per class or two. Style: lower case with `_`, short, the game's own words (`no`, `ck`, `hokan`, `yarare`, `r_no`), as in `include/model.h`.
@@ -27,14 +30,13 @@ So take as many as are clear in one landing, one landing per class or two. Style
 
 `cCoord`, `cModel`, `cEm`, `EM_LIST`, `MOTION_INFO`, `YARARE_INFO`, `cAtariInfo`, `cParts`, `cPlWep`, `cPlayer`, `cSubChar`, `GLOBAL_WORK`, `SYSTEM_SAVE`, `ID_UNIT`, `cEffectCore`, `cEsp`, `cObjWep`: the members used most.
 - `cPlayer` 0x4D0 to 0x500 and `cSubChar` 0x67C to 0x688 are work space whose meaning changes with the action: `work0` ... `work7`, `work_f`, `work_vec`.
-- `cModel::field_0x15c_b` is four members: [0] how far the foot shadow is faded out, [1] 0 = the texture is lit, [2] and [3] kind and number of a texture that is mixed in, `field_0x160` how strongly.
-  They must be split first (then `cModel::field_0x15c_b[2]` is no array any more); not done here.
+- `cModel` 0x15C is four members now: `shadow_fade`, `field_0x15d` (the vector unit gets 1 for 0, else 0; what it does with it is not known), `overlay_kind`, `field_0x15f` (goes with it, nothing on the PS2 reads them), then `overlay_rate`.
 - `GLOBAL_WORK` 0x00 and 0x04 are only read, 0x7ED1 and 0xB3B8 only cleared or tested once, 0x1C0, 0x7EB0 and 0xB344 are places where a `memset` or a copy begins; `cSceSys` 0x00, 0x6F the same. No name.
-- Not clear: `cModel` 0x11F, 0x154, 0x3B4 (1 = no correction for a scale that differs by axis), `cEm` 0x4C2, `cAtariInfo` 0x2A, 0x30, 0x60, `YARARE_INFO` 0x34 (a square of a distance, only `GetWepTargetList`), `cSubChar` 0x754.
 - `EM2B_WORK` 0x744 (while it runs, r_no[1] = 6 is allowed; looks like a wait the wrong way round); `EM2C_WORK` 0x66C, 0x670, 0x828 (only written), 0x680 (only counts down);
   `EM2D_WORK` 0x683 (effects ended at death, nothing makes them), 0x685 (only written).
 - The screens (N7), not clear: `SUB_SCREEN` 0x23C (never written) and 0x248 (its sum with the address), 0x226 (`STATUS_FLAG_23` before), 0x32D, 0x334 (one write each); `ID_UNIT` 0x05, 0x07 and
   the same two in `ID_DATA_1`, `ID_DATA_2` (0x06, 0x08), `IDSystem` 0x08 (the largest 0x05 of its units); `Message` 0x71 (command 0x0D sets it, nobody reads it); `OptionScreen` 0x0E (`SAVE_FLAG_05`, how the knife is raised).
+- Not clear: `cAtariInfo` 0x2A, 0x30, 0x60, `YARARE_INFO` 0x34 (a square of a distance, only `GetWepTargetList`: from the line of the shot in `yarareShotCk`, from its start in `emLineAtCk`).
 
 ## Sharing out the rest
 

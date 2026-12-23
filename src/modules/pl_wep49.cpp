@@ -65,8 +65,8 @@ void cObjTompsonAda::init(const cModel* model)
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        field_0x414 = 0x34;
-        SetDataAdr(field_0x3f0, WepData(41));
+        item_id = 0x34;
+        SetDataAdr(rest_mot, WepData(41));
         resetMotion();
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }

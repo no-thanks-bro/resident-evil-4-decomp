@@ -119,32 +119,32 @@ void cObjHandGre::init(const cModel* model)
     default:
         data = WepCommonData(106);
         tpl = WepCommonData(107);
-        field_0x414 = 1;
+        item_id = 1;
         break;
     case 0x16:
         data = WepCommonData(106);
         tpl = WepCommonData(109);
-        field_0x414 = 2;
+        item_id = 2;
         break;
     case 0x17:
         data = WepCommonData(106);
         tpl = WepCommonData(111);
-        field_0x414 = 0xE;
+        item_id = 0xE;
         break;
     case 0x19:
         data = WepCommonData(125);
         tpl = WepCommonData(126);
-        field_0x414 = 8;
+        item_id = 8;
         break;
     case 0x1F:
         data = WepCommonData(125);
         tpl = WepCommonData(127);
-        field_0x414 = 9;
+        item_id = 9;
         break;
     case 0x20:
         data = WepCommonData(125);
         tpl = WepCommonData(128);
-        field_0x414 = 10;
+        item_id = 10;
         break;
     }
     modelInit(data, tpl);

@@ -90,7 +90,7 @@ void Em21Init(cEm* em)
     em = EmMgr.cknew<cEm21>(em);
     if (pG->room_no != 0x119) {
         em->motion.state |= 0x2200000;
-        em->field_0x3b4 = 1;
+        em->no_sca_fix = 1;
     }
 }
 

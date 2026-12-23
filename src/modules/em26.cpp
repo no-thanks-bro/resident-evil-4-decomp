@@ -82,7 +82,7 @@ void Em26Init(cEm* em)
 {
     em = EmMgr.cknew<cEm26>(em);
     em->motion.state |= 0x2200000;
-    em->field_0x3b4 = 1;
+    em->no_sca_fix = 1;
 }
 
 static void Em26DamageCk(cEm26* em)

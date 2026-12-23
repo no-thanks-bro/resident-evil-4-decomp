@@ -2829,7 +2829,7 @@ static void dispItemModel(u16 id, bool on)
     if (model) {
         mod->modelInit(model->bin, model->tpl);
         mod->light_info.init2(0, 0, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 0x10);
-        mod->field_0x15c_b[1] = 2;
+        mod->field_0x15d = 2;
         mod->ot_kind = 6;
         adjustModel(id, mod);
         moveItemModel();

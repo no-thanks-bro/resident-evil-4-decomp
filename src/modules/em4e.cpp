@@ -82,7 +82,7 @@ extern "C" void _unresolved()
 void Em4eInit(cEm* em)
 {
     em = EmMgr.cknew<cEm4e>(em);
-    em->field_0x3b4 = 1;
+    em->no_sca_fix = 1;
 }
 
 static void Em4eDamageCk(cEm4e* em)

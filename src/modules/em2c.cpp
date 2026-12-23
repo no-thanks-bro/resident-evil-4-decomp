@@ -2709,7 +2709,7 @@ static void Em2c_R1_0F(cEm2c* em)
                     em->model_info->setTexBlendTbl(&wk->tex_blend);
                     em->model_info->setBlendRatio(0);
                     em->model_info->setBlendType((TEXANM_BLND_TYPE)2);
-                    em->model_info->field_0x34 = 0;
+                    em->model_info->alpha_type = 0;
                 }
             }
         }
@@ -3558,7 +3558,7 @@ static void Em2c_R1_1A(cEm2c* em)
                 em->model_info->setTexBlendTbl(&wk->tex_blend);
                 em->model_info->setBlendRatio(0);
                 em->model_info->setBlendType((TEXANM_BLND_TYPE)2);
-                em->model_info->field_0x34 = 0;
+                em->model_info->alpha_type = 0;
             }
         }
         break;
@@ -6686,7 +6686,7 @@ static void Em2cTexBlendSet(cEm2c* em)
         em->model_info->setTexBlendTbl(tbl);
         em->model_info->setBlendRatio(0xFF);
         em->model_info->setBlendType((TEXANM_BLND_TYPE)2);
-        em->model_info->field_0x34 = 3;
+        em->model_info->alpha_type = 3;
     }
 }
 

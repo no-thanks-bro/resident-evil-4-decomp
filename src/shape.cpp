@@ -142,7 +142,7 @@ int SetShape(cModelInfo* info, float frame, u32 data)
 void ResetShape(cModelInfo* info, u32 to)
 {
     cModelData* data = info->model_data;
-    SHAPE_SOURCE* source = (SHAPE_SOURCE*)&data->field_0x30;
+    SHAPE_SOURCE* source = (SHAPE_SOURCE*)&data->uv_offset;
 
     memcpy((void*)to, (void*)((u32)data + source->offset), source->num * sizeof(SHAPE_MOVE));
 }
@@ -183,7 +183,7 @@ void CalculateShape_new(cModelInfo* info, float frame, u32 data, u32 point)
     }
 
     cModelData* model = info->model_data;
-    SHAPE_TABLE* table = (SHAPE_TABLE*)(model->field_0x20 + (u32)model);
+    SHAPE_TABLE* table = (SHAPE_TABLE*)(model->shape_offset + (u32)model);
     u32 num = table->num;
     u32 item = (u32)table->item;
     set->frame = frame;

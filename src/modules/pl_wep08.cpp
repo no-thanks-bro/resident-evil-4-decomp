@@ -53,12 +53,12 @@ void cObjStriker::init(const cModel* model)
         parts->parent = model->getPartsPtr(10);
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        field_0x414 = 0x2D;
-        SetDataAdr(field_0x3f0, WepData(49));
+        item_id = 0x2D;
+        SetDataAdr(rest_mot, WepData(49));
         resetMotion();
-        field_0x408 = 46;
-        field_0x409 = 46;
-        field_0x40a = 46;
+        shot_frame[0] = 46;
+        shot_frame[1] = 46;
+        shot_frame[2] = 46;
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }
 }

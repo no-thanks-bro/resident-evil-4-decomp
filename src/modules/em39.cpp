@@ -701,16 +701,16 @@ void cEm39::move()
         }
     }
     if (em->motion.seq_flag & 0x40) {
-        if (em->field_0x15c_b[0] < 0xF7) {
-            em->field_0x15c_b[0] += 8;
+        if (em->shadow_fade < 0xF7) {
+            em->shadow_fade += 8;
         } else {
-            em->field_0x15c_b[0] = 0xFF;
+            em->shadow_fade = 0xFF;
         }
     } else {
-        if (em->field_0x15c_b[0] > 8) {
-            em->field_0x15c_b[0] -= 8;
+        if (em->shadow_fade > 8) {
+            em->shadow_fade -= 8;
         } else {
-            em->field_0x15c_b[0] = 0;
+            em->shadow_fade = 0;
         }
     }
     Em39LaserSight(em);
@@ -744,16 +744,16 @@ void cEm39::move()
         fade = 1;
     }
     if ((wk->flag & 0x1000000) || fade) {
-        if (em->field_0x15c_b[0] < 0xF7) {
-            em->field_0x15c_b[0] += 8;
+        if (em->shadow_fade < 0xF7) {
+            em->shadow_fade += 8;
         } else {
-            em->field_0x15c_b[0] = 0xFF;
+            em->shadow_fade = 0xFF;
         }
     } else {
-        if (em->field_0x15c_b[0] > 8) {
-            em->field_0x15c_b[0] -= 8;
+        if (em->shadow_fade > 8) {
+            em->shadow_fade -= 8;
         } else {
-            em->field_0x15c_b[0] = 0;
+            em->shadow_fade = 0;
         }
     }
     if (wk->head_obj) {
@@ -7499,27 +7499,27 @@ static void Em39DispCk(cEm39* em)
     int col;
 
     if (wk->flag & 0x20) {
-        if (em->field_0x160 > 0x10) {
-            em->field_0x160 -= 0x10;
+        if (em->overlay_rate > 0x10) {
+            em->overlay_rate -= 0x10;
         } else {
-            em->field_0x160 = 0;
+            em->overlay_rate = 0;
         }
     } else {
-        if (em->field_0x160 < 0xEF) {
-            em->field_0x160 += 0x10;
+        if (em->overlay_rate < 0xEF) {
+            em->overlay_rate += 0x10;
         } else {
-            em->field_0x160 = 0xFF;
+            em->overlay_rate = 0xFF;
         }
     }
-    if (em->field_0x160 == 0) {
+    if (em->overlay_rate == 0) {
         em->alpha = em->alpha * 0.9f + 0.2f * 0.1f;
     } else {
         em->alpha = 1.0f;
     }
-    em->field_0x15c_b[3] = 0xF;
+    em->field_0x15f = 0xF;
     info = em->model_info;
     if (info) {
-        col = em->field_0x160 * 2;
+        col = em->overlay_rate * 2;
         if (col >= 0x100) {
             col = 0xFF;
         }
@@ -7527,20 +7527,20 @@ static void Em39DispCk(cEm39* em)
         info->color.g = col;
         info->color.b = col;
     }
-    if (em->field_0x160 == 0xFF) {
-        em->field_0x15c_b[2] = 0;
+    if (em->overlay_rate == 0xFF) {
+        em->overlay_kind = 0;
     } else {
-        em->field_0x15c_b[2] = 1;
+        em->overlay_kind = 1;
     }
     if (wk->wep2) {
-        wk->wep2->field_0x15c_b[2] = em->field_0x15c_b[2];
-        wk->wep2->field_0x15c_b[3] = em->field_0x15c_b[3];
-        wk->wep2->field_0x160 = em->field_0x160;
+        wk->wep2->overlay_kind = em->overlay_kind;
+        wk->wep2->field_0x15f = em->field_0x15f;
+        wk->wep2->overlay_rate = em->overlay_rate;
     }
     if (wk->wep3) {
-        wk->wep3->field_0x15c_b[2] = em->field_0x15c_b[2];
-        wk->wep3->field_0x15c_b[3] = em->field_0x15c_b[3];
-        wk->wep3->field_0x160 = em->field_0x160;
+        wk->wep3->overlay_kind = em->overlay_kind;
+        wk->wep3->field_0x15f = em->field_0x15f;
+        wk->wep3->overlay_rate = em->overlay_rate;
     }
 }
 

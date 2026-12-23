@@ -366,7 +366,7 @@ int GetWepDmVal(cEm* em, u32 kind, u32 level)
         damage *= 2;
     }
     damage = damage * rate + 0.5f;
-    if (kind == 0x2E && pPL->field_0x990 == 1) {
+    if (kind == 0x2E && pPL->laser_full == 1) {
         damage = 29999;
     }
     return damage;

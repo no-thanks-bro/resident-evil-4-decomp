@@ -262,7 +262,7 @@ void cObjRobo::R0WaitGondola(cObjRobo* obj)
         MotionMove(obj, NULL);
         obj->partsWorldCalc();
         if (pl->pl_flag & 0x80) {
-            pl->setPos(pl->field_0x510);
+            pl->setPos(pl->land_pos);
         }
         for (u32 j = 0; j < EmMgr.getArrayNum(); j++) {
             cEm* em = EmMgr.fastAt(j);

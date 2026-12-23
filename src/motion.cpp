@@ -533,7 +533,7 @@ int MotionMove(cModel* model, CAMERA* camera)
             model->partsWorldCalc();
         }
 
-        MOTION_MIX_TABLE* table = (MOTION_MIX_TABLE*)model->field_0x318;
+        MOTION_MIX_TABLE* table = (MOTION_MIX_TABLE*)model->mix_table;
         if (table) {
             u16* data = (u16*)table->mix;
             int num = table->num;

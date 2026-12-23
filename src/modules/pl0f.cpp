@@ -3258,7 +3258,7 @@ static void SubBoatMotionSet(cSubChar* sub, void* mot, void* mot_l, void* mot_r,
         mot2 = mot_r;
         seq2 = seq_r;
     }
-    MOTION_INFO* info = &sub->field_0x580;
+    MOTION_INFO* info = &sub->motion2;
     MotionSetCore(sub, info, mot2, seq2, sub->mot_hokan, 4, sub->mot_frame);
     sub->blend_motion = info;
     info->blend_ratio = ratio * (1.0f / 256.0f);
@@ -3594,7 +3594,7 @@ static void SubBoatRide()
         PSMTXMultVec(boat->mat, &v, &v);
         sub->pos.x = v.x;
         sub->pos.z = v.z;
-        sub->field_0x678 = v.y - sub->pos.y;
+        sub->work_f = v.y - sub->pos.y;
         sub->work0 = 20;
         sub->ang.y = boat->ang.y - PI_1_2;
         sub->ang.y = LIMIT_ANGLE(sub->ang.y);
@@ -3605,10 +3605,10 @@ static void SubBoatRide()
         if (sub->work0) {
             sub->work0--;
         } else {
-            float down = sub->field_0x678 * 0.1f;
+            float down = sub->work_f * 0.1f;
 
             sub->pos.y += down;
-            sub->field_0x678 -= down;
+            sub->work_f -= down;
         }
         if (MotionMove(sub, NULL)) {
             sub->r_no[2]++;
@@ -3666,17 +3666,17 @@ static void SubBoatLand()
     switch (sub->r_no[2]) {
     case 0:
         MotionSetCore(sub, &sub->motion, EmMotion(sub, 45), NULL, 5, 5, 0);
-        sub->field_0x678 = 100.0f;
+        sub->work_f = 100.0f;
         sub->work0 = 20;
         sub->r_no[2]++;
     case 1:
         if (sub->work0) {
             sub->work0--;
         } else {
-            float up = sub->field_0x678 * 0.1f;
+            float up = sub->work_f * 0.1f;
 
             sub->pos.y += up;
-            sub->field_0x678 -= up;
+            sub->work_f -= up;
         }
         if (MotionMove(sub, NULL)) {
             EndSubDamage();

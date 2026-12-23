@@ -12,7 +12,7 @@ public:
     s32 charge;                      /* 0x44C: frames the button is held */
     s32 charge_max;                  /* 0x450 */
 
-    /* in field_0x419 */
+    /* in state_flag */
     enum { FLAG_CHARGE = 2, FLAG_FULL = 4, FLAG_SCOPE = 8, FLAG_READY = 0x10 };
 
     virtual void moveAll();
@@ -31,7 +31,7 @@ public:
 
 inline bool ckState(cObjLaser* wep, u32 bits)
 {
-    return (wep->field_0x419 & bits) != 0;
+    return (wep->state_flag & bits) != 0;
 }
 
 #endif

@@ -60,12 +60,12 @@ void cObjRuger::init(const cModel* model)
         parts->pos.z = -5.0f;
         light_info.init2(1, 1, (Vec*)&light_pos, (Vec*)&light_area, 1);
         parent_model = (cModel*)model;
-        SetDataAdr(field_0x3f0, WepData(54));
-        SetDataAdr(field_0x3f4, WepData(59));
+        SetDataAdr(rest_mot, WepData(54));
+        SetDataAdr(empty_mot, WepData(59));
         resetMotion();
-        field_0x408 = ShotFrame[0];
-        field_0x409 = ShotFrame[1];
-        field_0x40a = ShotFrame[2];
+        shot_frame[0] = ShotFrame[0];
+        shot_frame[1] = ShotFrame[1];
+        shot_frame[2] = ShotFrame[2];
         setAbility(5.73f, 2.86f, 0.2864f, 0.2864f);
     }
 }

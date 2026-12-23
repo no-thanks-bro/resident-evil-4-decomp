@@ -22,7 +22,7 @@ cModInfoMgr ModInfoMgr;
 cModel::cModel()
 {
     parts = NULL;
-    field_0x11f = 0xFF;
+    alpha_ref = 0xFF;
     r_no[0] = 0;
     r_no[1] = 0;
     r_no[2] = 0;
@@ -44,10 +44,10 @@ cModel::cModel()
     model_type = 0;
     ot_kind = 0;
     field_0x158 = 0;
-    field_0x15c_b[0] = 0;
-    field_0x15c_b[1] = 0;
-    field_0x15c_b[2] = 0;
-    field_0x15c_b[3] = 0;
+    shadow_fade = 0;
+    field_0x15d = 0;
+    overlay_kind = 0;
+    field_0x15f = 0;
     fix_parts = 0;
     fix_pos.x = 0.0f;
     fix_pos.y = 0.0f;
@@ -67,7 +67,7 @@ cModel::cModel()
     parts_tbl = 0;
     field_0x390 = 0;
     field_0x394 = 0;
-    field_0x3b4 = 0;
+    no_sca_fix = 0;
     motion.attach_camera = NULL;
 }
 
@@ -104,7 +104,7 @@ cModelInfo* cModel::modelInit(u32 bin, u32 tpl)
     alpha2 = alpha = 1.0f;
     be_flag |= 0x6;
     color_scale = 0;
-    field_0x15c_b[1] = 0;
+    field_0x15d = 0;
     if (model_type == 0) {
         be_flag |= 0x10;
     }
@@ -382,7 +382,7 @@ void cModel::partsWorldCalc()
             continue;
         }
         LoadPartsMatrix(coord->mat, p->local_mat, coord->world_sca, p->sca, p->world);
-        if (field_0x3b4 == 0
+        if (no_sca_fix == 0
             && !(coord->world_sca.x == coord->world_sca.y && coord->world_sca.y == coord->world_sca.z)) {
             Vec inverse;
             inverse.x = (coord->world_sca.x == 0.0f) ? 0.0f : 1.0f / coord->world_sca.x;
@@ -516,7 +516,7 @@ cModelInfo::cModelInfo()
     color = default_color;
     PSMTXIdentity(field_0xf0);
     be_flag |= 0x8;
-    field_0x44 = 1.0f;
+    alpha = 1.0f;
 }
 
 void cModelInfo::init(u32 bin, u32 tpl)
@@ -524,22 +524,22 @@ void cModelInfo::init(u32 bin, u32 tpl)
     model_data = (cModelData*)bin;
     tex_palette = (TEXPalette*)tpl;
     PS2TEX::Assign((TEXPalette*)tpl);
-    field_0x20 = (MODEL_MATERIAL*)(bin + model_data->field_0x0c);
-    field_0x2c = bin + model_data->field_0x10;
-    field_0x28 = model_data->field_0x0a;
-    field_0x30 = model_data->field_0x14;
-    if (model_data->field_0x20) {
-        shape_data = bin + model_data->field_0x20;
+    material = (MODEL_MATERIAL*)(bin + model_data->material_offset);
+    weight = bin + model_data->weight_offset;
+    material_num = model_data->material_num;
+    weight_num = model_data->weight_num;
+    if (model_data->shape_offset) {
+        shape_data = bin + model_data->shape_offset;
         be_flag |= 0x2;
     }
-    field_0x34 = 0;
+    alpha_type = 0;
     getBoundingBox(model_data, &bounding_box);
 }
 
 void cModelInfo::addTplAddr(u32 addr)
 {
     tpl_addr = addr;
-    field_0x48 = *(s32*)(addr + 4);
+    tex_num = *(s32*)(addr + 4);
 }
 
 void cModelInfo::setTexBlendTbl(TEXBLEND_TBL* tbl)
@@ -565,8 +565,8 @@ void cModelInfo::setBlendType(TEXANM_BLND_TYPE type)
 
 void cModelInfo::setSpecular(u8 r, u8 g, u8 b)
 {
-    MODEL_MATERIAL* m = field_0x20;
-    u32 n = model_data->field_0x0a;
+    MODEL_MATERIAL* m = material;
+    u32 n = model_data->material_num;
 
     for (u32 i = 0; i < n; i++, m++) {
         m->specular_r = r;
@@ -680,19 +680,19 @@ bool cModel::makePartsList(u8 num)
 
 void cModel::setJointInfo(cModelData* data)
 {
-    if (data->field_0x18 == 0x20030818) {
-        if (data->field_0x1c) {
-            field_0x318 = (cModelData*)((u32)data + data->field_0x1c);
+    if (data->version == 0x20030818) {
+        if (data->mix_table_offset) {
+            mix_table = (cModelData*)((u32)data + data->mix_table_offset);
         } else {
-            field_0x318 = NULL;
+            mix_table = NULL;
         }
-        if (data->field_0x2c) {
-            parts_tbl = data->field_0x2c + 4;
+        if (data->parts_tbl_offset) {
+            parts_tbl = data->parts_tbl_offset + 4;
         } else {
             parts_tbl = 0;
         }
     } else {
-        field_0x318 = NULL;
+        mix_table = NULL;
         parts_tbl = 0;
     }
 }
@@ -751,7 +751,7 @@ cParts::cParts()
 
 void getBoundingBox(cModelData* data, cBoundingBox* box)
 {
-    cBoundingBox* src = (cBoundingBox*)((u32)data + data->field_0x28);
+    cBoundingBox* src = (cBoundingBox*)((u32)data + data->bounding_box_offset);
 
     box->center.x = src->center.x;
     box->center.y = src->center.y;

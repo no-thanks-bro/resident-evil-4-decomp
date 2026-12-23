@@ -53,7 +53,7 @@ void cPlHunk::setModel()
     info = ModInfoMgr.create(PlData(6), PlData(7));
     if (info) {
         addModel(info);
-        body->field_0x24 = info;
+        body->head = info;
     }
 
     info = ModInfoMgr.create(PlData(18), PlData(17));
@@ -144,9 +144,9 @@ void cPlHunk::setFace(FACE_TYPE)
 
 void cPlHunk::setHead(u32 no)
 {
-    if (no == 0 && body->field_0x24) {
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+    if (no == 0 && body->head) {
+        deleteModelInfo(body->head);
+        body->head = NULL;
 
         cModelInfo* info = ModInfoMgr.create(PlData(11), PlData(7));
         if (info) {
@@ -157,9 +157,9 @@ void cPlHunk::setHead(u32 no)
 
 void cPlHunk::setHead(u32 model, u32 tpl)
 {
-    if (body->field_0x24) {
-        deleteModelInfo(body->field_0x24);
-        body->field_0x24 = NULL;
+    if (body->head) {
+        deleteModelInfo(body->head);
+        body->head = NULL;
 
         cModelInfo* info = ModInfoMgr.create(model, tpl);
         if (info) {

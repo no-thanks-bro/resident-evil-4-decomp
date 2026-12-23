@@ -96,12 +96,12 @@ public:
 /* Leon as the partner */
 class cSubSubLeon : public cEm {
 public:
-    cSubSubLeon* field_0x4d0;        /* 0x4D0: he himself */
+    cSubSubLeon* self;               /* 0x4D0: he himself */
     u8 field_0x4d4[0x2c];            /* 0x4D4 */
     cRoutineLeon routine;                /* 0x500 */
     cActionLeon action;                  /* 0x680 */
     cAnalysisLeon analysis;              /* 0x6A4 */
-    void (*field_0x6c4)();           /* 0x6C4: moves him while an enemy holds him */
+    void (*em_func)();               /* 0x6C4: moves him while an enemy holds him */
     cObjWep* wep;                    /* 0x6C8 */
     cFlag8 flag;                     /* 0x6CC: 0x1 = hit, 0x4 = has come up, 0x8 = the head is turned, 0x40 = an enemy holds him */
     int thank_time;                  /* 0x6D0 */
@@ -120,7 +120,7 @@ public:
     virtual void endDamage();
     void setEmFunc(void (*func)())
     {
-        field_0x6c4 = func;
+        em_func = func;
         flag.on(0x40);
     }
 
