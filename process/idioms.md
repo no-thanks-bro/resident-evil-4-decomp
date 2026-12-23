@@ -273,3 +273,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   of an inline function: `f32 now = getKeyTime(wk, p); from_time = now;`; `gcse` replaces a plain `b = a`, not this one (HermiteInterpolation).
 - [code] a constant (`li t0,-1`) or an address is made in front of a loop, ours makes it at its use: `loop.c` weighs uses x life x about 70 against the instructions of the loop. Two uses do it: `if (a || b) { X }` written as
   `if (a) { X } else if (b) { X }`, joined again later (HermiteInterpolation). `sll v0; addu a0, base, v0` for `sll a0; addu a0, a0, base` in two places -> one pointer variable, set at both.
+- [order] a border for the scheduler in the middle of straight code, behind an `if` (loads of saved registers earlier than ours, a `lui` held back) -> the statements in front of the border stand at the
+  end of both arms: the arms are scheduled first and joined after that. Try each number of statements in the arms, the rest once behind them (PlSetLockPitch).
+- [regs] a variable needs more uses in `lreg.py` than the code shows -> compute the numbers with the piece one loop deeper (each use counts its depth + 1); `do { } while (0)` around it, FAKE (searchEm of pl_wep).

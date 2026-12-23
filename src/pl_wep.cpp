@@ -414,7 +414,7 @@ void cPlWep::lockMove()
 }
 
 /* Can the player see the enemy from this place, and is it one to aim at? */
-bool isLockTarget(cEm* em, Vec* pos)
+static bool isLockTarget(cEm* em, Vec* pos)
 {
     Vec target;
 
@@ -459,7 +459,7 @@ int cPlWep::lockNext()
     return (int)pl->field_0x62c;
 }
 
-cEm* searchEm(Vec* pos, float range, cEm* old);
+static cEm* searchEm(Vec* pos, float range, cEm* old);
 
 cEm* SearchLockEm(Vec* pos, cEm* old)
 {
@@ -474,7 +474,30 @@ cEm* SearchTargetEm(Vec* pos, cEm* old, float range)
     return searchEm(pos, range, old);
 }
 
-INCLUDE_ASM(searchEm__FP6tagVecfP3cEm);
+/* The best target but for the old one, which is taken when there is no other. */
+static cEm* searchEm(Vec* pos, float range, cEm* old)
+{
+    cEm* found = NULL;
+    float min = 1e12f;
+
+    for (u32 i = 0; i < EmMgr.getArrayNum(); i++) {
+        cEm* em = EmMgr.fastAt(i);
+        if (em != old && isLockTarget(em, pos)) {
+            float dist = rangeDist(pos, em, range);
+            if (dist < min) {
+                found = em;
+                min = dist;
+            }
+        }
+    }
+    /* FAKE: a loop that never goes round, for the registers */
+    do {
+        if (!found && old && isLockTarget(old, pos)) {
+            found = old;
+        }
+    } while (0);
+    return found;
+}
 
 static int checkCorner(Vec* pos, Vec* norm, float width, Vec* side, Vec* front);
 
@@ -820,7 +843,34 @@ static void setWaterHit(Vec* pos)
     SndCall(2, 0xB, pos, 0, 0, NULL);
 }
 
-INCLUDE_ASM(PlSetLockPitch__FP7cPlayer);
+/* Lets the weapon point to where the player looks. */
+void PlSetLockPitch(cPlayer* pl)
+{
+    float pitch;
+
+    if (pSys->field_0x00 & 0x20000000) {
+        if (pl->field_0x62c) {
+            Vec dir;
+
+            PSVECSubtract(&pl->field_0x62c->getPartsPtr(pl->field_0x62c->target_kind)->world, &pl->parts->world, &dir);
+            pitch = VecElevation(dir);
+        } else {
+            pitch = 0.0f;
+        }
+        pl->field_0x958->field_0x28 = pitch;
+        pitch *= 2.0f / PI;
+    } else {
+        pitch = CamCtrl.getCameraPitch();
+        if (pitch > 0.0f) {
+            pitch *= 2.0f;
+        }
+        pl->field_0x958->field_0x28 = pitch;
+        pitch *= 2.0f / PI;
+    }
+    m3r.setKeep(0.0f);
+    m3r.set(pitch);
+    m3r.move();
+}
 
 int GetWepSizeGroup(u8 no)
 {
