@@ -245,3 +245,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   place back by reference, `Reserve(&otw, clip, 8)`, not as its result (InsertPacketSCR).
 - [regs] two variables with the same priority (`lreg.py`: refs and length equal, also floats at `-O2`) have each other's register -> the one declared first gets the lower one: declare
   all at the top without values (`f32 x3, z3, ..., x0, z0;`) and assign below, so that the order of the declarations is free of the order of the loads (HitCheckPoint4).
+- [order] `lui` of a string argument (or another expensive one) stands far before its `addiu` in the first call of a loop, in the game right in front of it: near the start of a loop
+  the compiler puts such arguments into a register of their own (about 190 insns, inline functions and notes counted). The game has more in front: a small inline in an earlier `case` (SubScreenExit).
+- [regs] `lui; addiu; lw n(v0)` for a global structure anew at each use, where ours folds to `%lo(sym+n)`: a pointer set at the top, `SUB_SCREEN* wk = &SubScreenWk;`, that found no register (ItemExamine::idSet).
+- [regs] `$v1` in ours for every value kept on the stack, `$v0` in the game: ours needs a second register for them somewhere; look for the one place where `$v0` is taken, e.g. two statements exchanged behind a call (idSet).

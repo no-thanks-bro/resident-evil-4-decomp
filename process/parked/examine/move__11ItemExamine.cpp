@@ -2,7 +2,11 @@
    Left: only the limit of the angle (Key.stick_y): the game has `mov.s f12, f2; sub.s f12, f12, f3; swc1 f2` (rad = limit; rad -= g_rad_x; g_rad_x =
    limit), and loads g_rad_x before the limit. `rad = limit; rad -= g_rad_x;` written plainly is joined to one `sub.s` and the blocks change (95.9%).
    When it is in: `static` again for dummyTrans in src/examine.cpp.
-   Tried: a variable for the limit, one body for both limits, goto, inline with `float&`, min and max in other order. */
+   Tried: a variable for the limit, one body for both limits, goto, inline with `float&`, min and max in other order.
+   Seen in a third session, 20 more forms: the blocks are right with `float lim;` and `if (rad + g_rad_x >= (lim = -examine_rad_max)) { rad = lim;
+   rad -= g_rad_x; g_rad_x = lim; }` in both arms (98.5%): then only `mov.s f12, f2; sub.s f12, f12, f3` is joined to one `sub.s f12, f2, f3`.
+   Both arms are written out in the game (the address and g_rad_x are used again without a new load), so no `goto`. Needed: what keeps
+   the compiler from putting the copy into the subtraction. */
 #define Clamp(x, min, max) ((x) < (min) ? (min) : (max) < (x) ? (max) : (x))
 
 void ItemExamine::move()
