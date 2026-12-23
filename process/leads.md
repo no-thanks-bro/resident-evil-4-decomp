@@ -7,7 +7,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - Sections: every unit has one block in `.rodata`, in the order of the units (`tools/units.py --csv`); the pieces of removed inline functions stand at the end of its `.text`.
 - Optimisation level: about 150 units of the boot ELF are `-O2`, about 90 `-O1`; list and test in `process/notes/F3_rebuild.md`. An "order" miss everywhere in a unit = the other level.
 - em10 family, enemies: `em40` is the same source built with `-O0`; its inline functions stand there as named functions (0x7db50-0x81548: Flg_on, STA_CK, cUnit::isAlive, PSVECAdd, cManager<cLight>::create ...), also those of the shared headers.
-- Compiler, flags, `-O` level by source file: `process/guide.md` "The game's build"; 58 matching samples with their source in `process/compiler_samples/`.
+- Compiler, flags, `-O` level by source file: `process/guide.md` "The game's build"; 58 matching samples with their source in `tools/compiler_samples/`.
 - Files of modules: `src/modules/`, INCLUDE_ASM works there as in main; start with `newunit.py modules/UNIT`. Guide, "Files of the modules".
 - Headers: `include/<unit>.h` exist for all units of main with all classes and functions (`tools/headers.py`); see the guide, "Headers".
 - `cManager<T>`: `include/manager.h` is written from the `-O0` copy in `em40`; create (3), createBack, arrayAlloc, arrayFree, dieCheck, roomInit, destroyNow, getPrevWork, beginEvent, endEvent give the game's code at both levels. `destroy` matches too (cMap): it is `inline` outside the class, the constructor is an ordinary template function, `log` stands in the class.
@@ -24,7 +24,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - A type `PA3_f` in a mangled name is `float (*)[4]` (the name holds the last index).
 - Vectors: `Vec` (aligned) and `Mtx` are in `vec.h`; members, locals and by-value parameters are `Vec`, `tagVec` is only its struct name. Helpers `vu0math.h`, `vu0packet.h`; guide, "Vector unit and 128-bit code".
 - Array dimensions in the names were read one too small (`A3_f` is `float[4]`): `demangle.py` and all headers corrected.
-- ps2mtx, sub, math: `PSMTX...`, `RootSumSquare3`, `GetDistance3`, `ScaleMatrix` match as they stand in `process/compiler_samples/O2/vu0whole.cpp`; more functions of `vu0.cpp` beside it (O1, O2).
+- ps2mtx, sub, math: `PSMTX...`, `RootSumSquare3`, `GetDistance3`, `ScaleMatrix` match as they stand in `tools/compiler_samples/O2/vu0whole.cpp`; more functions of `vu0.cpp` beside it (O1, O2).
 - Statics that a card shows as `func_XXXXXXXX`: name them in `config/symbols.csv` at once (`isHeapReady__Fi`), then headers, `INCLUDE_ASM` and `try.py` know them.
 - Sony's and CRI's libraries: one header each, `eekernel.h` (threads, semaphores, cache, timer, heap), `sif.h`, `libcdvd.h`, `libsn.h`, `cri_adx.h`: add functions there (lane 6 writes the PS2 system units).
 - `tools/ps2as.py`: a loop that begins with a call without arguments (`while (f() == 0) ;`) was one nop too long; corrected.

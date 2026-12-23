@@ -17,8 +17,7 @@ Writes
     and the functions that are vector assembly in the original too and are not part of the number.
 
 The output depends only on the numbers, so running it twice changes nothing.
-tools/land.sh runs it with every landing; do not edit the two images
-or that sentence by hand.
+Do not edit the two images or that sentence by hand.
 """
 import os
 import re

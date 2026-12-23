@@ -8,7 +8,7 @@
 #   tools/dk.sh --ps                   every container of this project
 #
 # How it is built, and why:
-#  - Every checkout (the main folder and each .lanes/<N>) has ONE container that stays up,
+#  - Every checkout (the clone and each git worktree of it) has ONE container that stays up,
 #    so a call costs about 0.1 s instead of a container start each time.
 #  - asm/ and build/ are Docker volumes, not shared folders: thousands of small files are
 #    about 100 times faster there. They are therefore visible only from inside the container
@@ -17,44 +17,47 @@
 #    share (tools/store.py). It may be removed at any time when no container of the project exists.
 #  - A container made by an older version of this file is made anew by the first call that finds
 #    nothing running in it. Its volumes stay as they are and its /tmp is taken along.
-#  - disc/ and tools/compilers/ exist once, in the main folder, and are mounted read-only
-#    into the lanes.
+#  - disc/ and tools/compilers/ exist once, in the clone, and are mounted read-only
+#    into its worktrees.
 #  - `ninja` and configure.py work in build/tree/, a copy of the source on the fast side that
 #    tools/tree.py brings up to date first; verify.sh does the same.
 #  - stdin is closed unless -i is given, and every command has a time limit, so that a
-#    command that waits for input can never hang a lane.
+#    command that waits for input can never hang.
 #
 # Env: DK_TIMEOUT seconds (default 900).
+#      DK_PREFIX  first part of the names of image, containers and volumes (default re4). A second clone on the same
+#                 PC needs one of its own, or it would use the container of the first.
 set -euo pipefail
 export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
 
-IMAGE=re4-decomp-toolchain:latest
+PREFIX="${DK_PREFIX:-re4}"
+IMAGE="$PREFIX-decomp-toolchain:latest"
 SETUP=2                 # raise it when start() changes in a way that existing containers need
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 common="$(cd "$ROOT" && cd "$(git rev-parse --git-common-dir)" && pwd -P)"
 MAIN="$(dirname "$common")"
 if [ "$ROOT" = "$MAIN" ]; then ID=main; else ID="lane-$(basename "$ROOT")"; fi
-NAME="re4-$ID"
+NAME="$PREFIX-$ID"
 host() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s\n' "$1"; fi; }
 
 STDIN=()
 case "${1:-}" in
 ninja)      set -- python3 /work/tools/tree.py "$@" ;;      # the build works on its own copy of the source
 --build)    shift; exec docker build -t "$IMAGE" -f "$(host "$ROOT/docker/Dockerfile")" "$@" "$(host "$ROOT/docker")" ;;
---ps)       exec docker ps -a --filter name='^re4-' --format '{{.Names}}\t{{.Status}}' ;;
+--ps)       exec docker ps -a --filter "name=^$PREFIX-" --format '{{.Names}}\t{{.Status}}' ;;
 --reset)    docker rm -f "$NAME" "$NAME-old" "$NAME-new" >/dev/null 2>&1 || true
             [ "${2:-}" = "--wipe" ] && { docker volume rm "$NAME-asm" "$NAME-build" >/dev/null 2>&1 || true; }
             echo "container $NAME removed"; exit 0 ;;
 --versions) set -- cat /opt/toolchain-versions.txt ;;
 -i)         shift; STDIN=(-i) ;;
--h|--help|"") sed -n '2,26p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+-h|--help|"") sed -n '2,29p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
 esac
 
 make() {          # a container that does not run yet: make NAME
     docker image inspect "$IMAGE" >/dev/null 2>&1 || { echo "dk.sh: no image - run: tools/dk.sh --build" >&2; exit 1; }
     mkdir -p "$MAIN/disc" "$MAIN/tools/compilers" "$ROOT/asm" "$ROOT/build"
     local args=(--init --name "$1" --label "re4.setup=$SETUP" --cpu-shares=256 -w /work -v "$(host "$ROOT"):/work"
-                -v "$NAME-asm:/work/asm" -v "$NAME-build:/work/build" -v "re4-cache:/cache")
+                -v "$NAME-asm:/work/asm" -v "$NAME-build:/work/build" -v "$PREFIX-cache:/cache")
     if [ "$ID" != main ]; then
         mkdir -p "$ROOT/disc" "$ROOT/tools/compilers"
         args+=(-v "$(host "$MAIN/disc"):/work/disc:ro" -v "$(host "$MAIN/tools/compilers"):/work/tools/compilers:ro")

@@ -23,7 +23,7 @@ expected/
 __pycache__/
 *.pyc
 
-# Working copies of the lanes and scratch space
+# Further working copies and scratch space
 /.lanes/
 /scratch/
 scratch_*/

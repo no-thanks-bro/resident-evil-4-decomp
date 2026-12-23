@@ -26,7 +26,7 @@ Dockerfile text eol=lf
 *.exe  binary
 *.dll  binary
 
-# Append-only files that several lanes add lines to: keep both sides, never a conflict.
+# Files that only get lines added: a merge keeps those of both sides.
 process/leads.md  merge=union
 process/idioms.md merge=union
 config/symbols.csv     merge=union

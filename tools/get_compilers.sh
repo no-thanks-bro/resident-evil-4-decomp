@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetch the game's compiler into tools/compilers/<id>/ (ignored by git). Run once on a new PC,
+# Fetch the game's compiler into tools/compilers/<id>/ (ignored by git). Run once,
 # on the host: tools/get_compilers.sh
 #   --candidates   also the other builds that were compared with it (ids after the first below)
 # Source: the public collection github.com/decompme/compilers. Every archive is checked by sha256.
@@ -17,7 +17,7 @@ dbc2c8c764631788d4cbb4c848c3cb0002fded0f4a95bae39e6d8b794391a6cb ee-gcc2.95.3-11
 "
 [ "${1:-}" = --candidates ] || LIST="$(echo "$LIST" | sed -n 2p)"
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-cd "$(git rev-parse --git-common-dir)/.."          # the main folder: the lanes share its compilers
+cd "$(git rev-parse --git-common-dir)/.."          # the clone: its worktrees share its compilers
 mkdir -p tools/compilers
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 echo "$LIST" | while read -r sum file; do

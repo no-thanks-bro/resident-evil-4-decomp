@@ -10,7 +10,7 @@ FAIL (nothing lands):
       in include/eectrl.h: the inline functions of CONTROL below, each with exactly the instructions
       listed there. These are the only places of the game with system control instructions, which the
       compiler cannot produce (sync, sync.p, ei, bc0t / bc0f, the state of the vector unit 1);
-      in the fourteen helpers of ORDINARY below (two of them in two forms), which hold ordinary instructions because the game's programmers
+      in the sixteen helpers of ORDINARY below (two of them in two forms), which hold ordinary instructions because the game's programmers
       wrote them that way (the compiler never makes this code): each by its name, in its file, with exactly
       the statement listed there, operands included. No others;
       in a function of config/vector_functions.csv: a function that is as a whole one block of vector
@@ -35,7 +35,7 @@ COUNT (reported, never silently): `FAKE` comments - code written only to match, 
 would have written like that. Every such place carries `/* FAKE: why */`. And the `GUESS` ones.
 --list shows every place with its number.
 
-It also runs outside of the container. Without the game's files (a lane has them only inside) the checks that need
+It also runs outside of the container. Without the game's files (a worktree has them only inside) the checks that need
 them are left out, and a line says so.
 """
 import collections

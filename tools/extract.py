@@ -2,12 +2,15 @@
 """Take the files the decompilation needs out of the disc image. Runs on the host (plain
 Python 3, no packages) because the image is large.
 
-    python tools/extract.py                 iso/*.iso -> disc/, config/checksums.sha1, config/modules.csv
-    python tools/extract.py --list          every file on the disc and every entry of BIO4DAT.AFS
-    python tools/extract.py --all           also the big archives themselves (4.3 GB; not needed)
+    python tools/extract.py [IMAGE]         the image (without a name: iso/*.iso) -> disc/
+    python tools/extract.py [IMAGE] --list  every file on the disc and every entry of BIO4DAT.AFS
+    python tools/extract.py [IMAGE] --all   also the big archives themselves (4.3 GB; not needed)
 
 disc/            the boot ELF, SYSTEM.CNF, MODULES.DAT, IOPRP.IMG
 disc/modules/    the loadable code modules (*.rel) of DATA/BIO4DAT.AFS, each distinct one once
+
+The image is only read. The files must have the hashes of config/checksums.sha1, else nothing is written: it is
+another version of the game or a damaged image. That file and config/modules.csv are written only where there is none.
 """
 import csv
 import glob
@@ -72,9 +75,9 @@ def put(path, data):
 
 
 def main():
-    isos = glob.glob(os.path.join(ROOT, "iso", "*.iso"))
+    isos = [a for a in sys.argv[1:] if not a.startswith("--")] or glob.glob(os.path.join(ROOT, "iso", "*.iso"))
     if len(isos) != 1:
-        sys.exit("expected exactly one disc image in iso/, found %d" % len(isos))
+        sys.exit("expected exactly one disc image, as the argument or in iso/, found %d" % len(isos))
     iso = Iso(isos[0])
     entries = afs(iso, "DATA/BIO4DAT.AFS")
     if "--list" in sys.argv:
@@ -83,13 +86,14 @@ def main():
         for n, o, s in entries:
             print("%12d  BIO4DAT.AFS/%s" % (s, n))
         return
-    sums = []
+    sums, out = [], []
     for n, (o, s) in iso.files.items():
-        if n.startswith("DATA/") and "--all" not in sys.argv:
+        if n.startswith("DATA/"):
             continue
-        h = put("disc/" + n, iso.at(o, s))
+        data = iso.at(o, s)
+        out.append(("disc/" + n, data))
         if n.startswith("SLUS"):
-            sums.append((h, n))
+            sums.append((hashlib.sha1(data).hexdigest(), n))
     mods, by_hash = {}, {}
     for n, o, s in entries:
         if not n.lower().endswith(".rel") or s == 0:
@@ -104,10 +108,26 @@ def main():
         nsym = struct.unpack("<I", data[16:20])[0] if data[:4] == b"SNR2" else 0
         nrel = struct.unpack("<I", data[8:12])[0] if data[:4] == b"SNR2" else 0
         mods[name] = [s, nsym, nrel, set()]
-        put("disc/modules/" + name, data)
+        out.append(("disc/modules/" + name, data))
         sums.append((h, "modules/" + name))
+    known = os.path.join(ROOT, "config/checksums.sha1")
+    if os.path.exists(known):
+        with open(known) as f:
+            want = {tuple(x.split(None, 1)) for x in f.read().splitlines() if x.strip()}
+        if want != set(sums):
+            sys.exit("this is not the disc the source was made from (SLUS-211.34, USA), nothing written; different: "
+                     + ", ".join(sorted({n for _, n in want ^ set(sums)})[:8]))
+    for path, data in out:
+        put(path, data)
+    if "--all" in sys.argv:
+        for n, (o, s) in iso.files.items():
+            if n.startswith("DATA/"):
+                put("disc/" + n, iso.at(o, s))
+    if os.path.exists(known):
+        print("boot ELF + %d modules -> disc/, all %d hashes right" % (len(mods), len(sums)))
+        return
     os.makedirs(os.path.join(ROOT, "config"), exist_ok=True)
-    with open(os.path.join(ROOT, "config/checksums.sha1"), "w", newline="\n") as f:
+    with open(known, "w", newline="\n") as f:
         f.write("".join("%s  %s\n" % x for x in sums))
     with open(os.path.join(ROOT, "config/modules.csv"), "w", newline="\n") as f:
         w = csv.writer(f, lineterminator="\n")

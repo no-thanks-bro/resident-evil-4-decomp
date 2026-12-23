@@ -24,7 +24,7 @@ match there). The other five are named after the public GameCube library, whose 
 
 `PutQuad` (`vu0packet.h`, name ours): about 1,260 quadwords in 98 functions, 124 KB, all in main (ps2trans, filter*, esp*, id_*, light, mes ...).
 
-Proof: `process/compiler_samples/O{0,1,2}/vu0*.cpp`, 41 functions, 40 match (6 at -O0, 10 of 11 at -O1, 24 at -O2) in 13 units of main and 5 modules, 23 of them
+Proof: `tools/compiler_samples/O{0,1,2}/vu0*.cpp`, 41 functions, 40 match (6 at -O0, 10 of 11 at -O1, 24 at -O2) in 13 units of main and 5 modules, 23 of them
 ordinary C++ functions, the others the helpers themselves and whole blocks. `InsEND` has every block right and one constant in another place. `asm volatile` does not match (6 of 10 at -O2 break).
 
 ## Left: blocks of their own

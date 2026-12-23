@@ -352,14 +352,14 @@ def sharing():
     put(root, "config/compiler.json", json.dumps({"default": "slow", "profiles": {"slow": prof}, "units": {}}))
     put(root, "src/a.cpp", '#include "a.h"\nint x;\n')
     put(root, "src/a.h", "int one;\n")
-    lane = [0]
+    runs = [0]
 
     def cc(*more, store_at=home):
         """One compile in a working copy without results of its own -> (made, taken, damaged), the object."""
-        lane[0] += 1
-        out, log = os.path.join(root, "out%d.o" % lane[0]), os.path.join(root, "count%d" % lane[0])
+        runs[0] += 1
+        out, log = os.path.join(root, "out%d.o" % runs[0]), os.path.join(root, "count%d" % runs[0])
         env = dict({k: v for k, v in os.environ.items() if not k.startswith("CC_")},
-                   CC_CACHE=os.path.join(root, "own%d" % lane[0]), RESULT_STORE=store_at, STORE_COUNT=log)
+                   CC_CACHE=os.path.join(root, "own%d" % runs[0]), RESULT_STORE=store_at, STORE_COUNT=log)
         p = subprocess.run([sys.executable, "tools/cc.py", "src/a.cpp", "-o", out, *more], cwd=root, env=env, capture_output=True, text=True)
         n = (tree_read(log) or b"").decode().split()
         return tuple(n.count(x) for x in ("made", "taken", "damaged")), tree_read(out) if p.returncode == 0 else p.stderr[-500:]

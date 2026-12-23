@@ -2,7 +2,7 @@
 # The full check of this checkout. Exit 0 only when everything holds.
 #
 #   tools/verify.sh            incremental: rules, configure, build, hashes, every C function
-#   tools/verify.sh --clean    the same from an empty build/ and asm/ (checkpoints, and the final proof);
+#   tools/verify.sh --clean    the same from an empty build/ and asm/ (the full proof);
 #                              nothing comes from the store of finished results (tools/store.py)
 #
 # Prints "progress: ..." (from the build), "store: ..." (how many results were taken from it) and, last, "VERIFY PASS - files: <n> of 136 identical, ..."
@@ -10,8 +10,7 @@
 # The whole check runs in build/tree/, a copy of this checkout made at the start (tools/tree.py: every file
 # compared by content), so an edit during the check does not mix two states.
 # The expected hashes are config/checksums.sha1, written once from the disc by
-# tools/extract.py. This script, that file and tools/land.sh are protected: a lane cannot
-# land a change to them.
+# tools/extract.py. Neither that file nor this script is ever changed to make a check pass.
 set -u
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 fail() { echo "VERIFY FAIL - $*"; exit 1; }

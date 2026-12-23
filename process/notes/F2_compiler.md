@@ -1,11 +1,11 @@
 # F2: the compiler and its flags
 
-Result: `process/guide.md` "The game's build". Candidates and profiles: `process/notes/compiler_candidates.json`
-(use it with `CC_CONFIG=`), samples by `-O` level: `process/compiler_samples/`. Repeat:
+Result: `process/guide.md` "The game's build". Candidates and profiles: `config/compiler_candidates.json`
+(use it with `CC_CONFIG=`), samples by `-O` level: `tools/compiler_samples/`. Repeat:
 
     tools/get_compilers.sh --candidates
-    tools/dk.sh env CC_CONFIG=/work/process/notes/compiler_candidates.json python3 tools/bakeoff.py \
-      process/compiler_samples/O1 --profile all --flags "-O1 -G0 -g -fno-exceptions"
+    tools/dk.sh env CC_CONFIG=/work/config/compiler_candidates.json python3 tools/bakeoff.py \
+      tools/compiler_samples/O1 --profile all --flags "-O1 -G0 -g -fno-exceptions"
 
 ## Matches
 

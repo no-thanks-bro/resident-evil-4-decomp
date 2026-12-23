@@ -24,8 +24,23 @@ source has them too.
 
 ## Building
 
-This repository contains no game data. To build it you need your own copy of the game.
-Build instructions follow once the first source files are in.
+This repository contains no game data: you need an image of your own disc (USA, `SLUS-211.34`). Also needed: an x86-64 PC
+with Docker, Git and Python 3 (no packages). On Windows run the commands in Git Bash; there Python is `python`.
+
+```
+git clone <this repository> && cd <its folder>
+tools/dk.sh --build                          # once: the container with all tools (about 800 MB)
+tools/get_compilers.sh                       # once: the compiler, from the public collection decompme/compilers
+python3 tools/extract.py path/to/game.iso    # once: takes the 136 code files out of the image, into disc/
+tools/verify.sh                              # builds everything and compares it with the game
+```
+
+`tools/verify.sh` ends with `VERIFY PASS - files: 136 of 136 identical` when the main executable and the 135 modules have
+the hashes of the original (`config/checksums.sha1`) and every function that is C++ matches. The files lie inside the container:
+`tools/dk.sh ls build/out`. After a change run it again; only what changed is built.
+
+To work on one function: `tools/dk.sh python3 tools/card.py FUNC` shows all that is known about it,
+`tools/dk.sh python3 tools/try.py src/x.cpp -f FUNC` compiles it and shows what differs. All tools: [docs/tools.md](docs/tools.md).
 
 The compiler is SN Systems' GCC 2.95.3, build 1.36, the closest one publicly available, with two changes: for the
 C++ code the build makes a copy of it in which two optimisation rules are switched off (five bytes together, see

@@ -9,6 +9,12 @@ ranks them by how much of the original comes out.
 DIR holds sources; each names its functions in comment lines `//@ FUNC [FUNC...]` (a FUNC as in
 tools/try.py -f; in a .s file the line may also start with `/*@`).
 --profile  ids of config/compiler.json, or all (those that can run here)
+
+How the game's compiler was found: samples by level in tools/compiler_samples/, every candidate in config/compiler_candidates.json:
+    tools/get_compilers.sh --candidates
+    tools/dk.sh env CC_CONFIG=/work/config/compiler_candidates.json python3 tools/bakeoff.py tools/compiler_samples/O1 \\
+        --profile all --flags "-O1 -G0 -g -fno-exceptions"
+
 --flags    one flag set in place of the profile's cflags (repeatable; none = the profile's own)
 --grid     alternatives separated by | ; every combination of the --grid options is one flag set
 --flag-file F  one flag set per line       --add "..."  added to every set     --json
@@ -31,6 +37,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import cc  # noqa: E402
+import deadstrip  # noqa: E402
 import store  # noqa: E402
 
 try_ = importlib.import_module("try")
@@ -61,7 +68,7 @@ def run(todo):
             for e in errs:
                 res[e.split(" ")[0].rstrip(":")] = (False, 0.0, "missing", e)
         return res
-    except cc.CompileError as e:
+    except (cc.CompileError, deadstrip.Error) as e:
         return str(e)
 
 

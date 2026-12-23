@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A first C++ draft of a function that the game has without optimisation too (em40-em4f), with the names of the headers.
 
-    tools/dk.sh python3 tools/draft0.py 18 19 20            functions of em10.cpp by their number (process/notes/E1_em10.md)
+    tools/dk.sh python3 tools/draft0.py 18 19 20            functions of em10.cpp by their number in the file
     tools/dk.sh python3 tools/draft0.py Em10_R1_00          or by their name in the source
     tools/dk.sh python3 tools/draft0.py em40:0x7f418        any other function, by address
     tools/dk.sh python3 tools/draft0.py em39:Em39_R1_00     an enemy with a file of its own (src/modules/em39.cpp, include/em39.h with
@@ -148,11 +148,7 @@ def declared():
     """[(declaration, name)] of the source, by the number of the function."""
     t = open(SRC, encoding='utf-8').read()
     decl = {m[2]: m[0] for m in re.finditer(r'^(?:static )?(\w[\w ]*[\w*]) (\w+)\([^()\n]*\);$', t, re.M)}
-    if IMAGE != 'em40':
-        return [(decl.get(n), n) for n in in_order(t)]
-    names = [l.split(' ', 5)[5].strip() for l in open(os.path.join(ROOT, 'process/notes/E1_em10.md'), encoding='utf-8')
-             if re.match(r'\d+ [0-9a-f]+ \d+ [0-9a-f]+ \d+ ', l)]
-    return [(decl.get(n), n) for n in names]
+    return [(decl.get(n), n) for n in in_order(t)]
 
 
 def returns():
