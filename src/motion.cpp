@@ -16,7 +16,6 @@
 #include "vu0math.h"
 #include "vu0model.h"
 #include "esp_sub.h"
-#include "include_asm.h"
 
 /* Moves the model with its parts by the way it has gone since the last time. */
 void PartsWorldPosCalc(cModel* model)
@@ -355,10 +354,10 @@ void MotionSetCore(cModel* model, MOTION_INFO* info, void* data, void* seq, u8 h
     }
 }
 
-extern f32 g_cam_circle_dist; /* a model nearer to the camera than this is always moved */
-extern f32 g_cam_front_dist;  /* models farther in front of the camera than this move in the simple way */
-extern f32 cam_model_height;  /* the radius of a model for the test whether the camera sees it */
-extern u32 blend_marked;
+f32 g_cam_circle_dist = 3000.0f; /* a model nearer to the camera than this is always moved */
+f32 g_cam_front_dist = 10000.0f; /* models farther in front of the camera than this move in the simple way */
+f32 cam_model_height = 1000.0f;  /* the radius of a model for the test whether the camera sees it */
+u32 blend_marked = 1;
 
 /* A part between two others: how far from the second to the first, in percent */
 struct MOTION_MIX {
@@ -773,8 +772,8 @@ static bool isScaleModel(cModel* model)
     return !isHumanSize(model->id);
 }
 
-extern f32 sca_same;    /* 2e-05 */
-extern f32 sca_inverse; /* 0.1 */
+f32 sca_same = 2e-05f;
+f32 sca_inverse = 0.1f;
 
 inline bool isSameSize(f32 x)
 {
@@ -1168,7 +1167,7 @@ static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeyFS(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeyFC(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeySF(u32 key, int from, int to, f32* value, f32* tangent);
-void getKeySS(u32 key, int from, int to, f32* value, f32* tangent);
+static void getKeySS(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeySC(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeyCF(u32 key, int from, int to, f32* value, f32* tangent);
 static void getKeyCS(u32 key, int from, int to, f32* value, f32* tangent);
@@ -1302,8 +1301,13 @@ union KEY_FLOAT {
     u8 part[4];
 };
 
+union KEY_SHORT {
+    s16 number;
+    u8 part[2];
+};
+
 #define READ_FLOAT(to, p) (tmp.part[0] = (p)[0], tmp.part[1] = (p)[1], tmp.part[2] = (p)[2], tmp.part[3] = (p)[3], *(u32*)&(to) = tmp.bits)
-#define READ_SHORT(to, p) ((to) = (s16)((p)[0] | (p)[1] << 8) * 0.0001f)
+#define READ_SHORT(to, p) (half.part[0] = (p)[0], half.part[1] = (p)[1], (to) = half.number * 0.0001f)
 #define READ_CHAR(to, p) ((to) = *(s8*)(p) * 0.0001f)
 
 static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent)
@@ -1316,6 +1320,7 @@ static void getKeyFF(u32 key, int from, int to, f32* value, f32* tangent)
 
 static void getKeyFS(u32 key, int from, int to, f32* value, f32* tangent)
 {
+    KEY_SHORT half;
     KEY_FLOAT tmp;
     u8* a = (u8*)(from * 8 + key);
     u8* b = (u8*)(to * 8 + key);
@@ -1340,6 +1345,7 @@ static void getKeyFC(u32 key, int from, int to, f32* value, f32* tangent)
 
 static void getKeySF(u32 key, int from, int to, f32* value, f32* tangent)
 {
+    KEY_SHORT half;
     KEY_FLOAT tmp;
     u8* a = (u8*)(from * 10 + key);
     u8* b = (u8*)(to * 10 + key);
@@ -1353,10 +1359,30 @@ static void getKeySF(u32 key, int from, int to, f32* value, f32* tangent)
 /* Keys of shorts lie on even addresses in some files. */
 int key_is_aligned = 0;
 
-INCLUDE_ASM(getKeySS__FUiiiPfT3);
+static void getKeySS(u32 key, int from, int to, f32* value, f32* tangent)
+{
+    KEY_SHORT half;
+
+    if (key_is_aligned) {
+        s16* a = (s16*)(from * 6 + key);
+        s16* b = (s16*)(to * 6 + key);
+        value[0] = a[0] * 0.0001f;
+        value[1] = b[0] * 0.0001f;
+        tangent[0] = a[2] * 0.0001f;
+        tangent[1] = b[1] * 0.0001f;
+    } else {
+        u8* a = (u8*)(from * 6 + key);
+        u8* b = (u8*)(to * 6 + key);
+        READ_SHORT(value[0], a);
+        READ_SHORT(value[1], b);
+        READ_SHORT(tangent[0], a + 4);
+        READ_SHORT(tangent[1], b + 2);
+    }
+}
 
 static void getKeySC(u32 key, int from, int to, f32* value, f32* tangent)
 {
+    KEY_SHORT half;
     u8* a = (u8*)(from * 4 + key);
     u8* b = (u8*)(to * 4 + key);
 
@@ -1380,6 +1406,7 @@ static void getKeyCF(u32 key, int from, int to, f32* value, f32* tangent)
 
 static void getKeyCS(u32 key, int from, int to, f32* value, f32* tangent)
 {
+    KEY_SHORT half;
     u8* a = (u8*)(from * 5 + key);
     u8* b = (u8*)(to * 5 + key);
 
