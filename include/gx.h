@@ -19,15 +19,17 @@ enum _GXFogType {
     GX_FOG_REVEXP2 = 7
 };
 
+/* The font in the memory of the GameCube */
 struct OSFontHeader {
     u8 field_0x00[0x10];             /* 0x00 */
-    u16 field_0x10;                  /* 0x10 ? */
-    u16 field_0x12;                  /* 0x12 ? */
-    u8 field_0x14[0x4];              /* 0x14 */
-    u16 field_0x18;                  /* 0x18 ? */
-    u8 field_0x1a[0x4];              /* 0x1A */
-    u16 field_0x1e;                  /* 0x1E ? */
-    u16 field_0x20;                  /* 0x20 ? */
+    u16 cellWidth;                   /* 0x10 */
+    u16 cellHeight;                  /* 0x12 */
+    u32 sheetSize;                   /* 0x14 */
+    u16 sheetFormat;                 /* 0x18 */
+    u16 sheetColumn;                 /* 0x1A */
+    u16 sheetRow;                    /* 0x1C */
+    u16 sheetWidth;                  /* 0x1E */
+    u16 sheetHeight;                 /* 0x20 */
     u8 field_0x22[0x2];              /* 0x22 */
     /* size 0x24 or more */
 };
@@ -49,6 +51,7 @@ struct _GXLightObj {
 };
 
 struct _GXTexObj {
+    u32 dummy[16];
 };
 
 struct _GXTlutObj {

@@ -44,7 +44,7 @@
 #define SOURCE_FILE "D:/ps2/Bio4/Prog/sce_com.cpp"
 
 /* The line of a message at the bottom of the picture */
-#define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->field_0x19 - 1)
+#define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->height - 1)
 
 #define ITEM_EVENT_MAX 16
 #define ITEM_EVENT_ITEM_MAX 8
@@ -274,7 +274,7 @@ void SceMesSet(u32 mes_no, u32 flag, s8 sel, int x, int y)
         attr |= 0x2000000;
     }
     cMes.MesSet(mes_no, x, y, attr, 0, 0, 4);
-    cMes.mes[0].field_0xf2 = sel - 1;
+    cMes.mes[0].sel_no = sel - 1;
     Cckpt.lifeMeterDisp(false);
     if (!(flag & 0x10)) {
         SceMesWait();
@@ -321,7 +321,7 @@ int SceMesGetSelection()
 {
     int sel;
 
-    while ((sel = cMes.getMes(0)->field_0xf1) == 0) {
+    while ((sel = cMes.getMes(0)->result) == 0) {
         SceSleep(1);
     }
     return sel;
@@ -329,7 +329,7 @@ int SceMesGetSelection()
 
 void SceMesWait()
 {
-    while (cMes.mes[0].field_0x0c & 1) {
+    while (cMes.mes[0].flag & 1) {
         SceSleep(1);
     }
 }

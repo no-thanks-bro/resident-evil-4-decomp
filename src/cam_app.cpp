@@ -679,7 +679,7 @@ void IdBinocular::move(void* p)
         y -= mes->getHeight() / 2;
         cMes.MesSet(1, x, y, 0x200A1, 1, 0, 4);
         f32 rate = IdSys.unitPtr(0x1B, (ID_CLASS)ID_BINOCULAR)->field_0x144 / 255.0f;
-        cMes.mes[1].field_0x7c = fadeColor(mes->field_0x7c, rate);
+        cMes.mes[1].color = fadeColor(mes->color, rate);
     }
     f32 power[2] = { 1.0f, 16.0f };
     f32 range[2] = { 45.0f, 3.0f };

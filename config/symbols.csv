@@ -1279,3 +1279,8 @@ main,0x1544b8,keyTypeInit__Fv
 main,0x1545b8,keyTypeChange__Fv
 main,0x154678,keyTypeMove__FP12OptionScreen
 main,0x154bc0,dispNumber__FiiiUc8ID_CLASSi
+main,0x12b278,getCode__FUs
+main,0x12b288,isCommand__FUs
+main,0x12cfb0,setTexture__FRP9TEXHeaderP3OTW
+main,0x12d120,drawSprite__FP8MES_CHARP3OTW
+main,0x12d508,drawChar__FPv

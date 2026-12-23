@@ -4,11 +4,13 @@
 #include "types.h"
 
 class MessageFont;
+struct TEXHeader;
+struct TEXPalette;
 struct OSFontHeader;
 
 class RomFont {
 public:
-    OSFontHeader* field_0x00;        /* 0x00 ? */
+    OSFontHeader* font;              /* 0x00 */
     /* size 0x4 */
 
     RomFont(OSFontHeader*);
@@ -17,114 +19,140 @@ public:
     void draw(int, int, int, int);
 };
 
+/* A set of characters: a picture with cells of one size */
 class MessageFont {
 public:
-    s32 field_0x00;                  /* 0x00 ? */
-    void* field_0x04;                /* 0x04 ? */
-    s32 field_0x08;                  /* 0x08 ? */
+    s32 field_0x00;                  /* 0x00: 1 = ready */
+    TEXPalette* tex_palette;         /* 0x04 */
+    TEXHeader* tex;                  /* 0x08 */
     u8 field_0x0c[0xc];              /* 0x0C */
-    s8* field_0x18;                  /* 0x18 ? */
-    u16 field_0x1c;                  /* 0x1C ? */
-    u16 field_0x1e;                  /* 0x1E ? */
-    u8 field_0x20;                   /* 0x20 ? */
-    u8 field_0x21;                   /* 0x21 */
+    s8* space;                       /* 0x18: of each character, where it begins and ends in its cell */
+    u16 tex_width;                   /* 0x1C */
+    u16 tex_height;                  /* 0x1E */
+    u8 width;                        /* 0x20: of a cell */
+    u8 height;                       /* 0x21 */
     u8 field_0x22[0x2];              /* 0x22 */
-    /* size 0x24 or more */
+    /* size 0x24 */
 
-    int getSize(short, s8&, s8&);
+    s16 getSize(short, s8&, s8&);
     void create(short, short, void*, s8*);
 };
 
 class MessageData {
 public:
-    s32 field_0x00;                  /* 0x00 */
+    s32 language;                    /* 0x00: which of the texts in a file */
     u32 adr[5];                      /* 0x04: the text data */
-    s32 field_0x18[5];               /* 0x18 */
+    s32 field_0x18[5];               /* 0x18: 1 = the file has only one language */
     s32 field_0x2c;                  /* 0x2C */
     /* size 0x30 */
 
-    int getAddr(int, int);
+    u16* getAddr(int, int);
     int getMesNum(int);
     int getSpaceWidth();
+    void setAddr(u32 data, int no)
+    {
+        adr[no] = data;
+        field_0x18[no] = 0;
+    }
 };
+
+/* A character that is to be drawn */
+struct MES_CHAR {
+    s16 x;                           /* 0x00 */
+    s16 y;                           /* 0x02 */
+    u16 code;                        /* 0x04 */
+    u8 width;                        /* 0x06 */
+    u8 height;                       /* 0x07 */
+    u32 color;                       /* 0x08 */
+    MessageFont* font;               /* 0x0C */
+};
+
+enum { MES_CHAR_NUM = 0x200, MES_LINE_NUM = 16 };
+
+/* What the commands in a text return */
+enum { MES_NEXT = 0, MES_WAIT = 2, MES_NO_COMMAND = 3 };
 
 class Message {
 public:
-    u8 field_0x00[0x4];              /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
-    u8 field_0x08;                   /* 0x08 */
-    u8 field_0x09;                   /* 0x09 ? */
-    u8 field_0x0a;                   /* 0x0A ? */
-    u8 field_0x0b;                   /* 0x0B ? */
-    s32 field_0x0c;                  /* 0x0C */
-    float field_0x10;                /* 0x10 */
-    float field_0x14;                /* 0x14 ? */
-    u8 field_0x18;                   /* 0x18 ? */
-    s8 field_0x19;                   /* 0x19 */
-    u16 field_0x1a;                  /* 0x1A */
-    u16 field_0x1c;                  /* 0x1C */
-    u16 field_0x1e;                  /* 0x1E */
-    MessageFont* field_0x20;         /* 0x20 */
-    u16 field_0x24;                  /* 0x24 */
-    u16 field_0x26;                  /* 0x26 */
-    u16 field_0x28;                  /* 0x28 */
-    u8 field_0x2a[0x1e];             /* 0x2A */
-    u16 field_0x48;                  /* 0x48 */
-    u16 field_0x4a[16];              /* 0x4A ? */
-    s16 field_0x6a;                  /* 0x6A ? */
+    s32 old_stop_flag;               /* 0x00: what stood in pG->stop_flag */
+    u32 state;                       /* 0x04: 1 = in use, 2 = new */
+    u8 end_step;                     /* 0x08 */
+    u8 field_0x09;                   /* 0x09 */
+    u8 field_0x0a;                   /* 0x0A */
+    u8 field_0x0b;                   /* 0x0B */
+    u32 flag;                        /* 0x0C: 1 = runs, 2 = at its end, 8 = only the widths are counted */
+    float scale_x;                   /* 0x10 */
+    float scale_y;                   /* 0x14 */
+    s8 width;                        /* 0x18: of a character */
+    s8 height;                       /* 0x19 */
+    u16 item_no;                     /* 0x1A: the text that command 0x10 puts in */
+    u16 ot_type;                     /* 0x1C */
+    u16 ot_no;                       /* 0x1E */
+    MessageFont* font;               /* 0x20 */
+    s16 x;                           /* 0x24 */
+    s16 y;                           /* 0x26 */
+    s16 line_x[MES_LINE_NUM];        /* 0x28 */
+    s16 start_y;                     /* 0x48 */
+    s16 line_width[MES_LINE_NUM];    /* 0x4A */
+    s16 max_width;                   /* 0x6A */
     u8 field_0x6c[0x2];              /* 0x6C */
-    s16 field_0x6e;                  /* 0x6E ? */
+    s16 field_0x6e;                  /* 0x6E */
     s8 field_0x70;                   /* 0x70 */
-    u8 field_0x71;                   /* 0x71 ? */
-    u8 field_0x72;                   /* 0x72 */
+    s8 field_0x71;                   /* 0x71 */
+    s8 line;                         /* 0x72 */
     u8 field_0x73[0x1];              /* 0x73 */
-    u16 field_0x74;                  /* 0x74 */
-    s16 field_0x76;                  /* 0x76 */
-    u16 field_0x78;                  /* 0x78 */
+    s16 number_width;                /* 0x74 */
+    s16 line_space;                  /* 0x76 */
+    s16 char_space;                  /* 0x78 */
     u8 field_0x7a[0x2];              /* 0x7A */
-    s32 field_0x7c;                  /* 0x7C */
-    s32 field_0x80;                  /* 0x80 */
-    u16 field_0x84;                  /* 0x84 ? */
-    u16 field_0x86;                  /* 0x86 */
-    s16 field_0x88;                  /* 0x88 ? */
-    s16 field_0x8a;                  /* 0x8A */
+    u32 color;                       /* 0x7C */
+    u32 attr;                        /* 0x80 */
+    s16 speed;                       /* 0x84: frames for each character */
+    s16 count;                       /* 0x86 */
+    s16 old_speed;                   /* 0x88 */
+    s16 skip;                        /* 0x8A: the rest appears at once */
     u8 field_0x8c[0x2];              /* 0x8C */
-    s16 field_0x8e;                  /* 0x8E ? */
-    u16 field_0x90;                  /* 0x90 */
-    u8 field_0x92[0x4];              /* 0x92 */
-    u8 field_0x96;                   /* 0x96 */
-    u8 field_0x97;                   /* 0x97 ? */
-    void* field_0x98;                /* 0x98 */
-    s32 field_0x9c;                  /* 0x9C */
-    MessageFont* field_0xa0;         /* 0xA0 */
-    s32 field_0xa4[2];               /* 0xA4 */
-    s32 field_0xac[2];               /* 0xAC */
-    s32 field_0xb4[2];               /* 0xB4 */
-    s32 field_0xbc[3];               /* 0xBC */
-    s32 field_0xc8;                  /* 0xC8 */
-    void* field_0xcc;                /* 0xCC */
-    void* field_0xd0[8];             /* 0xD0 */
-    u8 field_0xf0;                   /* 0xF0 ? */
-    s8 field_0xf1;                   /* 0xF1 */
-    u8 field_0xf2;                   /* 0xF2 ? */
-    u8 field_0xf3;                   /* 0xF3 */
+    s16 wait;                        /* 0x8E */
+    u16 sub_mes[3];                  /* 0x90: the texts that commands 2, 0xF and 0x11 put in */
+    s8 sub_mes_no;                   /* 0x96 */
+    u8 field_0x97;                   /* 0x97 */
+    u16* text;                       /* 0x98 */
+    u16* old_text;                   /* 0x9C: where it goes on after a text that was put in */
+    MessageFont* old_font;           /* 0xA0 */
+    u32 number[2];                   /* 0xA4 */
+    u32 digit[2];                    /* 0xAC: 1, 10, 100 ... of the next digit */
+    u32 start_number[2];             /* 0xB4 */
+    u32 start_digit[2];              /* 0xBC */
+    s32 field_0xc4;                  /* 0xC4 */
+    MES_CHAR* queue;                 /* 0xC8 */
+    MES_CHAR* queue_ptr;             /* 0xCC */
+    MES_CHAR* sel_mark[8];           /* 0xD0: the place for the mark in front of each choice */
+    s8 sel_num;                      /* 0xF0 */
+    s8 result;                       /* 0xF1: the choice, from 1 on */
+    s8 sel_no;                       /* 0xF2 */
+    s8 blink;                        /* 0xF3 */
     s8 field_0xf4;                   /* 0xF4 */
-    s8 field_0xf5;                   /* 0xF5 ? */
+    s8 number_no;                    /* 0xF5 */
     u8 field_0xf6[0x2];              /* 0xF6 */
     /* 0xF8: virtual table */
-    /* size 0xFC or more */
+    /* size 0xFC */
 
-    virtual ~Message();    // inline
+    virtual ~Message() {}
 
+    u32 attrCk(u32 mask) { return attr & mask; }
+    bool isUsed() { return (state & 1) ? true : false; }
     void init(u32, int, int, u32, u8, MessageFont*);
     void move();
     void WidthCk();
     void QueSet(u16, MessageFont*);
     void setNumber(u32, u16, u32);
-    void setCharSpace(int space) { field_0x78 = space; }
-    s8 getHeight() { return field_0x19; }
-    void setLineSpace(int space) { field_0x76 = space; }
-    s8 getLineSpace() { return field_0x76; }
+    void setSize(s8 w, s8 h) { width = w; height = h; }
+    void offUse() { state &= ~1; }
+    void setQueue(MES_CHAR* q) { queue = q; }
+    void setCharSpace(int space) { char_space = space; }
+    s8 getHeight() { return height; }
+    void setLineSpace(int space) { line_space = space; }
+    s8 getLineSpace() { return line_space; }
     void putSelCursol();
     void putNextCursol(bool);
     void trans();
@@ -156,27 +184,24 @@ class MessageControl {
 public:
     s32 field_0x00;                  /* 0x00 ? */
     Message mes[16];                 /* 0x04 */
-    u8* field_0xfc4;                 /* 0xFC4 ? */
-    s32 field_0xfc8;                 /* 0xFC8 ? */
-    s32 field_0xfcc;                 /* 0xFCC ? */
-    u8 field_0xfd0[0x4];             /* 0xFD0 */
-    s32 field_0xfd4;                 /* 0xFD4 */
+    u8* font_data[4];                /* 0xFC4: the files of the fonts */
+    s32 state;                       /* 0xFD4 */
     u8 field_0xfd8[0x40];            /* 0xFD8 */
     s32 field_0x1018;                /* 0x1018 ? */
     /* 0x101C: virtual table */
-    /* size 0x1020 or more */
+    /* size 0x1020 */
 
     enum LAYOUT_TYPE { LAYOUT_TYPE_0 };
-    enum STATE_FLAG { STATE_FLAG_0 };
+    enum STATE_FLAG { STATE_FLAG_1 = 1 /* the font of an event is loaded */ };
 
-    virtual ~MessageControl();    // inline
+    virtual ~MessageControl() {}
 
     void setLayout(int, LAYOUT_TYPE);
     Message* getMes(int no) { return &mes[no]; }
     void setCharSpace(int no, s8 space) { getMes(no)->setCharSpace(space); }
     void setLineSpace(int no, s8 space) { getMes(no)->setLineSpace(space); }
-    void setCursor(int no, int line) { getMes(no)->field_0xf2 = line; }
-    int getFontHeight(int no) { return mes[no].field_0x19; }
+    void setCursor(int no, int line) { getMes(no)->sel_no = line; }
+    int getFontHeight(int no) { return mes[no].height; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
     int loadFont(short, short, int, u8);
@@ -208,6 +233,7 @@ public:
 };
 
 extern MessageControl cMes;
+extern MessageFont MesFont[4];
 extern MessageData MesData;
 
 #endif

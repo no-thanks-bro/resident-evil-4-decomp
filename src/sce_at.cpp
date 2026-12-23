@@ -99,9 +99,9 @@ static SCE_AT_MODEL_FREE model_free[8];
 static SCE_AT_SYS* pSceAtSys;
 
 /* The line of a message at the bottom of the picture */
-#define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->field_0x19 - 1)
+#define mesBottom() (336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->height - 1)
 
-static inline int mesIsOn() { return cMes.mes[0].field_0x0c & 1; }
+static inline int mesIsOn() { return cMes.mes[0].flag & 1; }
 
 static void areaWorldCalc(AREA_HIT_DATA* area, SCE_AT_DATA* at);
 static int areaHitCheck(SCE_AT_DATA* at, cModel* model, tagVec* pos, tagVec* pos2);
@@ -919,7 +919,7 @@ static void itemGetTask(SCE_AT_DATA* at)
             break;
         }
         cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         if (itemKind(item->id) == 7) {
             cMes.mes[0].field_0x6e = 30;
         }
@@ -954,12 +954,12 @@ static void itemGetTask(SCE_AT_DATA* at)
     case 1:
     case 9:
         cMes.MesSet(0x11, 100, y, 0x111, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         select = 1;
         break;
     case 2:
         cMes.MesSet(0x13, 100, y, 0x211, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         if (item->num) {
             cMes.getMes(0)->setNumber(item->num, 0, 0);
         } else {
@@ -970,7 +970,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         break;
     case 14:
         cMes.MesSet(0x11, 100, y, 0x2011, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         select = 1;
         break;
     case 6:
@@ -999,7 +999,7 @@ static void itemGetTask(SCE_AT_DATA* at)
             cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
             break;
         }
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         select = 1;
         break;
     case 10:
@@ -1036,7 +1036,7 @@ static void itemGetTask(SCE_AT_DATA* at)
     LightMgr.create(cLightMgr::LIT_TYPE_0, 9, -2, 0);
     sscrn = 0;
     if (select) {
-        while (cMes.getMes(0)->field_0xf1 == 0 && !cancel) {
+        while (cMes.getMes(0)->result == 0 && !cancel) {
             itemExam.move();
             itemExam.trans();
             if (Key.trg & 0x40000000) {
@@ -1047,7 +1047,7 @@ static void itemGetTask(SCE_AT_DATA* at)
             SceSleep(1);
         }
         if (!cancel) {
-            if (cMes.mes[0].field_0xf1 == 1) {
+            if (cMes.mes[0].result == 1) {
                 ret = PutInCase(item->id, item->num, SubScreenWk.field_0x32e);
                 if (ret != 1) {
                     if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
@@ -1057,7 +1057,7 @@ static void itemGetTask(SCE_AT_DATA* at)
                     SubScreenWk.field_0x37c = item->num;
                     sscrn = 1;
                 }
-            } else if (cMes.mes[0].field_0xf1 == 2) {
+            } else if (cMes.mes[0].result == 2) {
                 ret = 0;
             } else {
                 cItem use;
@@ -1178,7 +1178,7 @@ static void itemFullTask(SCE_AT_DATA* at)
             break;
         }
         cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         if (itemKind(item->id) == 7) {
             cMes.mes[0].field_0x6e = 30;
         }
@@ -1213,12 +1213,12 @@ static void itemFullTask(SCE_AT_DATA* at)
     case 1:
     case 9:
         cMes.MesSet(0x11, 100, y, 0x111, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         select = 1;
         break;
     case 2:
         cMes.MesSet(0x13, 100, y, 0x211, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         if (item->num) {
             cMes.getMes(0)->setNumber(item->num, 0, 0);
         } else {
@@ -1229,7 +1229,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         break;
     case 14:
         cMes.MesSet(0x11, 100, y, 0x2011, 0, 0, 4);
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         select = 1;
         break;
     case 6:
@@ -1258,7 +1258,7 @@ static void itemFullTask(SCE_AT_DATA* at)
             cMes.MesSet(0x11, 100, y, 0x411, 0, 0, 4);
             break;
         }
-        cMes.mes[0].field_0x1a = item->id;
+        cMes.mes[0].item_no = item->id;
         select = 1;
         break;
     case 10:
@@ -1277,7 +1277,7 @@ static void itemFullTask(SCE_AT_DATA* at)
     int cancel = 0;
     sscrn = 0;
     if (select) {
-        while (cMes.getMes(0)->field_0xf1 == 0 && !cancel) {
+        while (cMes.getMes(0)->result == 0 && !cancel) {
             if (Key.trg & 0x40000000) {
                 cMes.DeleteAll();
                 ret = 0;
@@ -1286,7 +1286,7 @@ static void itemFullTask(SCE_AT_DATA* at)
             SceSleep(1);
         }
         if (!cancel) {
-            if (cMes.mes[0].field_0xf1 == 1) {
+            if (cMes.mes[0].result == 1) {
                 ret = PutInCase(item->id, item->num, SubScreenWk.field_0x32e);
                 if (ret != 1) {
                     if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
@@ -1296,7 +1296,7 @@ static void itemFullTask(SCE_AT_DATA* at)
                     SubScreenWk.field_0x37c = item->num;
                     sscrn = 1;
                 }
-            } else if (cMes.mes[0].field_0xf1 == 2) {
+            } else if (cMes.mes[0].result == 2) {
                 itemFullEnd();
                 return;
             } else {

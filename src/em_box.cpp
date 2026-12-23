@@ -550,8 +550,8 @@ static int isBoxNear(cEmBox* em)
 static inline void setMes(u32 no)
 {
     Message* mes = cMes.getMes(0);
-    s8 height = mes->field_0x19;
-    s8 space = mes->field_0x76;
+    s8 height = mes->height;
+    s8 space = mes->line_space;
     cMes.MesSet(no, 100, 336 - space - height - 1, 1, 0, 0, 4);
 }
 

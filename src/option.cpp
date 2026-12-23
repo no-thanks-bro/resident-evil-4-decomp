@@ -485,7 +485,7 @@ static int retryMove(OptionScreen* opt)
             cMes.Delete(0);
             optionSe(0x39);
         } else {
-            int answer = cMes.mes[0].field_0xf1;
+            int answer = cMes.mes[0].result;
 
             if (answer != 0) {
                 cMes.Delete(0);
@@ -1567,7 +1567,7 @@ int omakeGet::move(u32 mes_no)
         time = 0;
 
         Message* mes = cMes.getMes(0);
-        int y = 336 - mes->field_0x19;
+        int y = 336 - mes->height;
 
         y -= mes->getLineSpace();
         SceMesSet(mes_no, 0xF1, 1, 100, y - 1);

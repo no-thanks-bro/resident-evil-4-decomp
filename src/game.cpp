@@ -297,12 +297,12 @@ static void stageInit()
         DPF_OFF(DISP_FLAG_14);
         cMes.setLayout(0, MessageControl::LAYOUT_TYPE_0);
         if (Flg_ck(pSys->field_0x04, 12)) {
-            cMes.MesSet(0xB6, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->field_0x19 - 1, 1, 0, 0, 4);
+            cMes.MesSet(0xB6, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->height - 1, 1, 0, 0, 4);
         } else {
-            cMes.MesSet(0xA5, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->field_0x19 - 1, 1, 0, 0, 4);
+            cMes.MesSet(0xA5, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->height - 1, 1, 0, 0, 4);
         }
         int sel;
-        while ((sel = cMes.getMes(0)->field_0xf1) == 0) {
+        while ((sel = cMes.getMes(0)->result) == 0) {
             TaskSleep(1);
         }
         SndCall(0, 4, NULL, 0, 0, NULL);
@@ -826,8 +826,8 @@ static void diedemo(void* arg)
                 if (continue_yes) {
                     step = 6;
                 } else {
-                    cMes.MesSet(0xA2, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->field_0x19 - 1, 0x51, 0, 0, 4);
-                    cMes.getMes(0)->field_0xf2 = 1;
+                    cMes.MesSet(0xA2, 100, 336 - cMes.getMes(0)->getLineSpace() - cMes.getMes(0)->height - 1, 0x51, 0, 0, 4);
+                    cMes.getMes(0)->sel_no = 1;
                     step = 5;
                 }
             } else {
@@ -853,7 +853,7 @@ static void diedemo(void* arg)
             }
             break;
         case 5: {
-            int sel = cMes.mes[0].field_0xf1;
+            int sel = cMes.mes[0].result;
             if (sel == 0) {
                 break;
             }
