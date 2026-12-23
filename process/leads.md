@@ -160,7 +160,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `AddQuad(tag, SCE_GIF_SET_TAG(num - 1, ...))`: the `- 1` in the argument, not in the variable (gif_end). `daddu a2, zero` in front of the first packet = a variable `u64 tex1 = 0` (ADJUSTSCREEN::Draw). A `_GLOBAL_$D$` with empty contents = an empty destructor `~X() {}` of a global object.
 - filter0a: complete. `filter0a_bokashi` needed one variable for the width and later for the number of strips (found by `tools/permute.py`).
 - `tools/permute.py` (automatic search of source forms), 5 to 12 minutes and 5,000 to 27,000 forms each, WITHOUT anything better: `Esp08_Trans` and `Esp18_Trans` (both done since, by hand), `roomInit`,
-  `PenClothMove3`, `SndCall`, `tvModeWide`, `HermiteExport`, `EspCalcVertexScissor`, `EspCommonTrans`, `SetFreeWork` of esp1a, `MercSysMoveStart`. Their cause is most likely not in the
+  `PenClothMove3`, `SndCall`, `tvModeWide`, `HermiteExport`, `EspCalcVertexScissor`, `EspCommonTrans`, `SetFreeWork` of esp1a. Their cause is most likely not in the
   text of the function: a helper, a type or a header. `main`: 99.73% at most, as known, with `(u16)systemResetCheck()`; one `int i` for both loops or two gives the same.
   `bool ret = systemResetCheck()` gives the right registers too, but tests against 0.
 - `Em3fNextAct` (em3f): from 91.4% to 96.4% by `RAD(70.0f) > wk->pl_ang_abs` in place of `wk->pl_ang_abs < RAD(70.0f)`; 97.1% with the result of `Em3fJumpDownCk` and of `Em3fBehindCk`
@@ -483,3 +483,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `tv_mode`: complete with its data. `tvModeWide` needed getters of two levels with narrow types: `s8 Message::getSelect()`, `int MessageControl::getSelect(int no) { return getMes(no)->getSelect(); }`, the same for
   `getCursor` (`sel_no + 1` belongs inside the inner one). Each leaves shifts that combine removes, so the loop pass counts about 10 more. For `MercSysMoveStart`: `mesBottom()` reads `getLineSpace` and `getHeight` of
   `Message` directly; try it through `MessageControl` (`getFontHeight(0)` is there, a `getLineSpace(int no)` is not), all combinations of `s8` `s16` `int` for the two levels.
+- `tvModeWide` and `MercSysMoveStart` do not share a message helper: the latter needed nothing in `mes.h`. Its missing instructions were a narrow counter that nobody reads (`u8 cnt = 0; if (a) { cnt++; } if (b) { cnt++; }`).
+  Try the same in the first loop of `tvModeWide` (on `select`, `cursor`, `time`), in place of `if (wk)`: not tried there yet.
+- `tvModeWide` (tv_mode): with the `getMes()` that checks its number all instructions are right, `$s7` / `$fp` swapped; the call of choice 2 stands twice behind a test that is not known, see the parked text.

@@ -383,3 +383,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs/order] in a loop `li s5, 2` stands in front of it for the first use, but for a second use (`beqz x; li s0, 2` in its slot, used behind the call in the branch) it is made in every round -> each use has a variable of its own that is set
   in front of its `if`: `int closed1 = 2; if (flag) { if (b->ckStatus() == closed1) ...`. The loop pass leaves a named variable where it is when a jump stands before it and its use lies in another block; set inside the branch, or as a
   plain number, it moves out (barredTask of r206).
+- [regs/code] ours keeps an address (or a constant) over a loop, the game loads it at each use, and the loop needs 10 to 20 instructions more that leave no code -> a result that nobody reads: `u8 cnt = 0; if (a) { cnt++; } if (b) { cnt++; }`.
+  It counts in the loop pass (6 to 12 for each `if`) and vanishes with the loads of its conditions. Not the same: a plain dead variable (`int x = a;`, `ok = false;`) goes too early, a dead loop leaves a `bnez`. An `int` gave
+  `$v1` for `$v0`, `u8` `s8` `s16` match. Sign for it: a call fills a structure that the function never reads (MercSysMoveStart, FAKE: what was counted is not known).

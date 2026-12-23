@@ -4,7 +4,7 @@
 #include "cdataswap.h"
 #include "cockpit.h"
 #include "dvd.h"
-#include "fade.h"
+#include "fade_white.h"
 #include "flag.h"
 #include "game.h"
 #include "global.h"
@@ -102,8 +102,6 @@ static const u32 point_tbl[MERCE_TYPE_NUM][COMBO_NUM] = {
 };
 static const u32 base_point_tbl[MERCE_TYPE_NUM] = { 300, 300, 5000, 300, 300, 7000, 300, 300, 10000, 0 };
 
-static u32 stop_flag_back;
-static u32 disp_flag_back;
 MercSysWork MercSysWk;
 MercID mercId;
 
@@ -204,7 +202,76 @@ int MercSysInitRoom(MercSysInitWork* init)
     return 1;
 }
 
-INCLUDE_ASM(MercSysMoveStart__FP11MercSysWork);
+int MercSysMoveStart(MercSysWork* work)
+{
+    if (work == NULL) {
+        return 0;
+    }
+    MERC_STEP* step = &work->start_step;
+    cObj* obj = work->camera_obj;
+
+    memset(step, 0, sizeof(MERC_STEP));
+    SceSleep(2);
+    SceEventStart(true);
+    pPL->beginEvent(0);
+    pPL->setNoSuspend(1);
+    Cckpt.startCountDown(start_min, start_sec, start_csec);
+    Cckpt.getCountDown()->frameOut();
+    work->start_step.active = 1;
+    while (step->active) {
+        switch (step->r_no) {
+        case 0:
+            if (obj) {
+                MotionSetCore(obj, &obj->motion, work->room.camera_motion, NULL, 0, 0x200, 0);
+            }
+            step->r_no++;
+            break;
+        case 1: {
+            setMes(work->room.start_mes, 0x20);
+            u32 ext_flag = extFlagTbl[work->stage];
+            if (!Flg_ck(pSys->extra_flag, ext_flag)) {
+                setMes(work->room.extra_mes, 0x20);
+            } else {
+                MercSysSaveWork save;
+
+                MercSysGetSaveWork(&save);
+                /* FAKE: the game reads the best results here and uses nothing of them. The code that did left no instructions;
+                   what it counted is not known, this count is made up. */
+                u8 cnt = 0;
+                if (save.rank[work->player][work->stage] >= RANK_NUM - 1) {
+                    cnt++;
+                }
+                if (save.best[work->stage].is_new) {
+                    cnt++;
+                }
+                if (!Flg_ck(pSys->extra_flag, SYS_FLAG_COMPLETE)) {
+                    setMes(work->room.all_extra_mes, 0x20);
+                }
+            }
+            if (pG->pl_type == 4) {
+                setMes(work->room.player_mes[4], 0x20);
+            }
+            step->r_no++;
+            break;
+        }
+        case 2:
+            MotionClear(obj, 0);
+            ObjMgr.destroy(obj);
+            CamCtrl.clearAttachCamera();
+            CamCtrl.flag &= ~8;
+            step->active = 0;
+            break;
+        }
+        mercId.id_sys.move();
+        mercId.id_sys.trans();
+        SceSleep(1);
+    }
+    pPL->setNoSuspend(0);
+    pPL->endEvent(0);
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    return 1;
+}
 
 int MercSysMoveScore(MercSysWork* work)
 {
@@ -471,6 +538,9 @@ int MercSysResultInit(MercSysWork* work)
 
 int MercSysResultMove(MercSysWork* work)
 {
+    static u32 stop_flag_back;
+    static u32 disp_flag_back;
+
     if (work == NULL) {
         return 0;
     }
