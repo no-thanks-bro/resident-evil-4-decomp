@@ -1,7 +1,7 @@
 # State
 
-**Where we are: 14.57% in matching C/C++ (1,681 functions, 2026-12-23 01:18). Foundation done; `cselib`
-complete. Running: `process/queue.md`, C10, E3, E8, E7, C6, D13, W1, D15, D1, E6, D12, E1, C3, E5 in lanes 1 to 14, A2 in lane 15, E9 in lane 16. Then
+**Where we are: 16.22% in matching C/C++ (1,774 functions, 2026-12-23 01:23). Foundation done; `cselib`
+complete. Running: `process/queue.md`, C10, E3, E8, E7, C6, D13, W1, D15, D2, E6, D12, E1, C3, E5 in lanes 1 to 14, A2 in lane 15, E9 in lane 16. Then
 the open parts of phase 1, and the other module files.**
 
 ## What is known (measured during the set-up, December 2026)
@@ -56,7 +56,7 @@ the open parts of phase 1, and the other module files.**
   `sqrt.s`, `MTXClear`, the packet helper `sd, sd, addiu`. Exact text in `check_rules.py` (part A1).
   Two sister forms of the packet helper are allowed since 2026-12-23: `sd, sw, sw, addiu` (18 functions) and
   `sw x4, addiu` (2). **Not allowed** (not asked in earnest yet; collect how many functions need them first):
-  `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`) and `ABSF` without `volatile` (`em_*`: `r1_beetle`). :Lane 13 measures the evidence for these two and for `LIMIT_ANGLE` with `"$f4"` named as destroyed (`em10` 15, 1B, perhaps 01, 33). Count so far:: `Esp12_Trans` needs the first too; `SetFreeWork` of `esp14` matches with the second.
+  `lw, lw, sw, sw, sd, addiu` (`process/parked/filter09/`) and `ABSF` without `volatile` (`em_*`: `r1_beetle`). :Lane 13 measures the evidence for these two and for `LIMIT_ANGLE` with `"$f4"` named as destroyed (`em10` 15, 1B, perhaps 01, 33). Count so far:: `Esp12_Trans` and the float `FILTER::draw_scrn` need the first too; `SetFreeWork` of `esp14` matches with the second.
   Any further one needs the user's yes: park the function as matching text and put the question in the report.
 - **The compiler's alias rule: the changed copy is allowed** (user, 2026-12-23), disclosed in the README. The game's
   compiler does not have a rule that build 1.36 has (`process/notes/F2_compiler.md`, "A rule that is too much"):

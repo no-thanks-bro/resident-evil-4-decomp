@@ -78,8 +78,8 @@ relatives; the next agent goes on where the last one stopped.
 
 | part | state | units |
 | --- | --- | --- |
-| D1 | lane 9 | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
-| D2 | open | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
+| D1 | done (`filter0a_bokashi`, `FilterInit`, float `draw_scrn` parked) | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
+| D2 | lane 9 | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
 | D3 | open | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 :| D4 | lane 5 | the rest of C6, then objects:: `obj01` `obj15` `obj12` `obj41` `obj1b` `obj09` |
 | D5 | open | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
