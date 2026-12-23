@@ -19,15 +19,31 @@ struct SND_STR {
 
 /* The state of the sound */
 struct SND_WORK {
-    u8 field_0x00[0x44];
+    u8 field_0x00[0x20];
+    u32 field_0x20;         /* 0x20: a bit for each block */
+    u8 field_0x24[0x20];
     SND_STR str[4];         /* 0x44 */
-    u8 field_0x84[0x10];
+    u32 bgm_hd_end;         /* 0x84: the music's headers lie in front of it */
+    u32 bgm_bd_end;         /* 0x88 */
+    u8 field_0x8c[8];
     SE_AT_FILE* se_at_file; /* 0x94: the sounds of places in the room */
     SE_AT* se_at;           /* 0x98 */
+    u8 field_0x9c[0xD04];
+    u32 hd_free;            /* 0xDA0: free memory for headers */
+    u32 bd_free;            /* 0xDA4: free sound memory */
     /* size 0xDF0 or less */
 };
 
 extern SND_WORK Snd;
+
+/* Where the blocks of sound data lie: 0 to 2 and 7 always, 3 and 4 music, 5 and 6 room, 8 on enemies */
+struct SND_MEM {
+    u8 field_0x00[0x14];
+    u32 hd[14]; /* 0x14 */
+    u32 bd[14]; /* 0x4C */
+};
+
+extern SND_MEM SndMem;
 extern u32 ARAM_FREE_BASE; /* first address behind the sound data */
 
 int SndGetBgmVol(u16, u16);

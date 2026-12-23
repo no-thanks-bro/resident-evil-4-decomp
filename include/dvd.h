@@ -93,25 +93,26 @@ public:
     u32 aram;                   /* 0x058 */
     u32 mram_now;               /* 0x05C */
     u32 aram_now;               /* 0x060 */
-    s32 field_0x64;             /* 0x064 ? */
+    u32 read_addr;              /* 0x064: where the part goes */
     u32 file_size;              /* 0x068 */
     s32 field_0x6c;             /* 0x06C ? */
-    s32 field_0x70;             /* 0x070 ? */
+    s32 rest;                   /* 0x070: bytes of the part that are not read yet */
     s32 read_size;              /* 0x074: of the last read */
-    s32 field_0x78;             /* 0x078 */
-    s32 field_0x7c[3];          /* 0x07C ? */
+    u32 offset;                 /* 0x078: in the file */
+    u32 base[2];                /* 0x07C: start of each level in the file */
+    u32 start_tick;             /* 0x084 */
     ARQRequest arq;             /* 0x088 */
     u8 field_0xa8;              /* 0x0A8 */
     u8 level;                   /* 0x0A9 */
     u8 heap;                    /* 0x0AA */
     s8 error;                   /* 0x0AB */
     char name[32];              /* 0x0AC */
-    u32 block_addr[DVD_BLOCK_NUM]; /* 0x0CC */
-    u32 block_size[DVD_BLOCK_NUM]; /* 0x1CC */
+    u32 block_addr[2][DVD_BLOCK_NUM / 2]; /* 0x0CC */
+    u32 block_size[2][DVD_BLOCK_NUM / 2]; /* 0x1CC */
     u32 mram_size;              /* 0x2CC: bytes that are in main memory */
     u32 aram_size;              /* 0x2D0 */
     bool system_flag;           /* 0x2D4: SYSTEM_FLAG_0E when it was asked for */
-    u16 field_0x2d8;            /* 0x2D8 ? */
+    u16 block_no[2];            /* 0x2D8 */
 
     bool ckFlag(s32 bit) { return (flag & bit) != 0; }
     bool isEmpty() { return !ckFlag(DVD_USED); }

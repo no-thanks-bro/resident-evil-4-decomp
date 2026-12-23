@@ -25,18 +25,26 @@ enum { SWAP_ADDR_A = 0x500800, SWAP_ADDR_B = 0x510800, SWAP_SIZE = 0x10000 };
 typedef void (cDvdQueue::*DVD_FUNC)();
 extern DVD_FUNC ReadFunc[4];
 
+typedef void (cDvdQueue::*DVD_TRANS_FUNC)(u32 src, u32 dst, u32 size);
+
 /* A part of a file and where it goes */
 struct DVD_BLK {
     u32 type;       /* 0x00: 0xFFFFFFFF = end of the list */
     u32 size;       /* 0x04 */
-    u32 field_0x08; /* 0x08 */
+    u32 addr;       /* 0x08: 0 = behind the part before */
     u32 offset;     /* 0x0C */
-    u32 field_0x10; /* 0x10 */
-    u32 pad_0x14[3];
+    u32 snd_blk;    /* 0x10: block of the sound data */
+    u32 snd_id;     /* 0x14 */
+    u32 snd_no;     /* 0x18: which one of the music or enemy blocks */
+    u32 pad_0x1c;
+};
+
+struct DVD_BLK_LIST {
+    DVD_BLK blk[32];
 };
 
 struct DVD_BLK_WORK {
-    DVD_BLK blk[2][32];
+    DVD_BLK_LIST list[2];
 } __attribute__((aligned(16)));
 
 struct DVD_BLK_PTR {
@@ -49,8 +57,18 @@ extern DVD_BLK_WORK blkWork;
 extern DVD_BLK_WORK blkWorkBak;
 extern u32 startAddrBak;
 
+enum {
+    DVD_BLK_MRAM = 0,
+    DVD_BLK_SND_HD = 1,
+    DVD_BLK_SND_BD = 2,
+    DVD_BLK_ARAM = 3,
+    DVD_BLK_NEST = 4, /* a list of parts of its own */
+    DVD_BLK_SKIP = 0xFFFFFFFE,
+    DVD_BLK_END = 0xFFFFFFFF
+};
+
 struct TRANS_FUNC_TBL {
-    void (cDvdQueue::*func[4])(u32 src, u32 dst, u32 size);
+    DVD_TRANS_FUNC func[4];
 };
 
 int DvdRead(u16 no, u32 mram, u32 aram, u32 a, u32 b, u32 mode, char* file, short line)
@@ -171,12 +189,12 @@ void cDvdQueue::readInit()
         setResult(DVD_RESULT_READ);
         r_no_1 = 1;
     case 1:
-        blkPtr.p[level] = blkWork.blk[level];
+        blkPtr.p[level] = blkWork.list[level].blk;
         blkPtr.p[level]->type = field_0xa8;
         blkPtr.p[level]->size = file_size;
-        blkPtr.p[level]->offset = field_0x78;
-        blkPtr.p[level]->field_0x10 = 0;
-        blkPtr.p[level]->field_0x08 = 0;
+        blkPtr.p[level]->offset = offset;
+        blkPtr.p[level]->snd_blk = 0;
+        blkPtr.p[level]->addr = 0;
         blkPtr.p[level][1].type = 0xFFFFFFFF;
         if (flag & 0x80000000 || (flag & (DVD_ALLOC | DVD_DEBUG_ALLOC | DVD_ALLOC_BACK) && level == 0)) {
             r_no_1 = 3;
@@ -261,7 +279,229 @@ void cDvdQueue::readInit()
     }
 }
 
-INCLUDE_ASM(readMain__9cDvdQueue);
+static void transFromRam(cDvdQueue* q);
+
+static DVD_TRANS_FUNC transFunc[4] = {
+    &cDvdQueue::trans2mram, &cDvdQueue::trans2mram, &cDvdQueue::trans2aram, &cDvdQueue::trans2aram
+};
+
+void cDvdQueue::readMain()
+{
+    DVD_BLK** blk = &blkPtr.p[level];
+    u32 no;
+    int n;
+
+    switch (r_no_1) {
+    case 0:
+        switch ((*blk)->type) {
+        case DVD_BLK_END:
+            if (level == 0) {
+                if (flag & 0x80000000) {
+                    transFromRam(this);
+                }
+                r_no_0 = 3;
+                r_no_1 = 0;
+                flag |= DVD_OK;
+            } else {
+                level--;
+                blk[-1]++;
+            }
+            break;
+        case DVD_BLK_SKIP:
+            (*blk)++;
+            break;
+        case DVD_BLK_NEST:
+            if (level == 1) {
+                OSReport("DVD: 連結ファイルのネストはこれ以上できません\n");
+                (*blk)++;
+            } else {
+                level++;
+                r_no_0 = 0;
+                r_no_1 = 1;
+            }
+            break;
+        case DVD_BLK_MRAM:
+        case DVD_BLK_ARAM:
+            rest = (*blk)->size;
+            if ((*blk)->addr) {
+                read_addr = (*blk)->addr;
+            } else if ((*blk)->type == DVD_BLK_MRAM) {
+                read_addr = mram_now;
+            } else {
+                read_addr = aram_now;
+            }
+            block_addr[level][block_no[level]] = read_addr;
+            offset = base[level] + (*blk)->offset;
+            r_no_1 = 1;
+            break;
+        case DVD_BLK_SND_HD:
+            no = (*blk)->snd_blk;
+            switch (no) {
+            case 8:
+                n = SndEmDataReadCheck((*blk)->snd_id);
+                if (n == -1) {
+                    if ((*blk)->addr) {
+                        *blk += 3;
+                    } else {
+                        *blk += 2;
+                    }
+                    return;
+                }
+                no = n + 8;
+                (*blk)[0].snd_no = n;
+                (*blk)[1].snd_no = n;
+            case 5:
+            case 6:
+                SndMem.hd[no] = Snd.hd_free;
+                Snd.hd_free += ((*blk)->size + 0x1F) / 32 * 32;
+                break;
+            case 3:
+                n = SndBgmDataReadCheck((*blk)->snd_id);
+                if (n == -1) {
+                    *blk += 2;
+                    return;
+                }
+                no = n + 3;
+                (*blk)[0].snd_no = n;
+                (*blk)[1].snd_no = n;
+                Snd.bgm_hd_end -= ((*blk)->size + 0x1F) / 32 * 32;
+                SndMem.hd[no] = Snd.bgm_hd_end;
+                break;
+            }
+            if ((*blk)->addr) {
+                read_addr = (*blk)->addr;
+                SndMem.hd[no] = SndCseHdAddrInit(no, read_addr, (*blk)->size);
+            } else {
+                SndMem.hd[no] = 0;
+            }
+            read_addr = SndMem.hd[no];
+            Snd.field_0x20 &= ~(1 << no);
+            rest = (*blk)->size;
+            offset = base[level] + (*blk)->offset;
+            r_no_1 = 1;
+            break;
+        case DVD_BLK_SND_BD:
+            no = (*blk)->snd_blk;
+            switch (no) {
+            case 8:
+                no += (*blk)->snd_no;
+            case 5:
+            case 6:
+                SndMem.bd[no] = Snd.bd_free;
+                Snd.bd_free += ((*blk)->size + 0x1F) / 32 * 32;
+                break;
+            case 3:
+                no += (*blk)->snd_no;
+                Snd.bgm_bd_end -= ((*blk)->size + 0x1F) / 32 * 32;
+                SndMem.bd[no] = Snd.bgm_bd_end;
+                break;
+            case 0:
+                SndMem.bd[0] = 0x4100;
+                break;
+            case 1:
+                SndMem.bd[1] = 0x44100;
+                break;
+            case 2:
+                SndMem.bd[2] = 0x174100;
+                break;
+            case 7:
+                SndMem.bd[7] = 0x1B4100;
+                break;
+            }
+            if ((*blk)->addr) {
+                read_addr = (*blk)->addr;
+                SndMem.bd[no] = SndCseBdAddrInit((*blk)->size);
+            } else {
+                SndMem.bd[no] = 0;
+            }
+            read_addr = SndMem.bd[no];
+            rest = (*blk)->size;
+            offset = base[level] + (*blk)->offset;
+            r_no_1 = 1;
+            break;
+        }
+        break;
+    case 1:
+        start_tick = OSGetTick();
+        flag |= DVD_READING;
+        if (read_addr % 64 == 0 && rest % 2048 == 0 && offset % 2048 == 0
+            && (((*blk)->type == DVD_BLK_SND_BD && (*blk)->addr) || (*blk)->type < DVD_BLK_SND_BD)) {
+            read_size = rest;
+            fileReadAsync((void*)read_addr, rest, offset);
+        } else {
+            read_size = rest > SWAP_SIZE * 2 ? SWAP_SIZE * 2 : rest;
+            fileReadAsync((void*)SWAP_ADDR_A, read_size, offset);
+        }
+        r_no_1 = 2;
+        break;
+    case 2:
+        if (flag & DVD_FILE_BUSY) {
+            break;
+        }
+        if (flag & DVD_CANCEL) {
+            r_no_0 = 3;
+            r_no_1 = 0;
+        } else if (flag & DVD_ERROR) {
+            r_no_1 = 1;
+            flag &= ~(DVD_ERROR | DVD_READING);
+        } else {
+            if (read_addr % 64 == 0 && rest % 2048 == 0 && offset % 2048 == 0
+                && (((*blk)->type == DVD_BLK_SND_BD && (*blk)->addr) || (*blk)->type < DVD_BLK_SND_BD)) {
+                mram_size += read_size;
+            } else {
+                u32 src = SWAP_ADDR_A;
+                u32 ofs = offset % 2048;
+                u32 top = (ofs + 0x3F) / 64 * 64;
+                if (top && ofs != top) {
+                    src -= top - ofs;
+                }
+                if ((*blk)->type == DVD_BLK_SND_BD && (*blk)->addr) {
+                    trans2mram(src, read_addr, read_size);
+                } else {
+                    (this->*transFunc[(*blk)->type])(src, read_addr, read_size);
+                }
+            }
+            flag &= ~DVD_READING;
+            r_no_1 = 3;
+        }
+        break;
+    case 3:
+        if (flag & DVD_ARAM_BUSY) {
+            break;
+        }
+        rest -= read_size;
+        offset += read_size;
+        read_addr += read_size;
+        if (rest <= 0) {
+            switch ((*blk)->type) {
+            case DVD_BLK_SND_BD:
+                SndBlkInit((*blk)->snd_blk, (*blk)->snd_id, (*blk)->snd_no);
+                if ((*blk)->addr) {
+                    no = (*blk)->snd_blk;
+                    SndCseBdInitReq(no + (*blk)->snd_no, (*blk)->size, read_addr - ((*blk)->size + 0x1F) / 32 * 32);
+                }
+                break;
+            case DVD_BLK_MRAM:
+            case DVD_BLK_ARAM:
+                if ((*blk)->addr == 0) {
+                    if ((*blk)->type == DVD_BLK_MRAM) {
+                        mram_now += ((*blk)->size + 0x1F) / 32 * 32;
+                    } else {
+                        aram_now += ((*blk)->size + 0x1F) / 32 * 32;
+                    }
+                }
+                block_size[level][block_no[level]] = (*blk)->size;
+                break;
+            }
+            (*blk)++;
+            r_no_1 = 0;
+            block_no[level]++;
+        } else {
+            r_no_1 = 1;
+        }
+        break;
+    }
+}
 
 void cDvdQueue::readCancelWait()
 {
@@ -321,7 +561,7 @@ void cDvdQueue::Initialize()
     no = req->no;
     mram = req->mram;
     aram = req->aram;
-    field_0x78 = req->field_0x10;
+    offset = req->field_0x10;
     file_size = req->field_0x14;
     prio = req->prio;
     if (req->mode & DVD_MODE_ALLOC_BACK) {
@@ -433,7 +673,220 @@ void cDvdQueue::TransRam(u32 to, u32 direct, u32 src, u32 dst, u32 size)
     }
 }
 
-INCLUDE_ASM(func_001B4C20);
+/* Brings the parts of a file that was read to the memory as a whole to their places. */
+static void transFromRam(cDvdQueue* q)
+{
+    u32 base[2];
+    u16 block_no[2] = { 0, 0 };
+    u8 used[2][DVD_BLOCK_NUM / 2];
+    s8 step = 0;
+    DVD_BLK** blk = NULL;
+    bool skip = false;
+    u32 dst = 0;
+    u32 src = 0;
+    u8 level = 0;
+    u32 start = 0;
+    u32 now = 0;
+    u32 size = 0;
+    u32 no;
+    int n;
+
+    memset(used, 0, sizeof(used));
+    do {
+        switch (step) {
+        case 0:
+            blkPtr.p[level] = blkWork.list[level].blk;
+            base[level] = level ? blkPtr.p[level - 1]->offset : 0;
+            blkWork.list[level] = *(DVD_BLK_LIST*)(q->mram + base[level]);
+            if (level == 0) {
+                if (q->flag & 0x10) {
+                    u32 total = 0;
+                    DVD_BLK* p = &blkWork.list[0].blk[1];
+                    while (p->type != DVD_BLK_END) {
+                        if (p->type == DVD_BLK_MRAM) {
+                            total += (p->size + 0x1F) / 32 * 32;
+                        }
+                        p++;
+                    }
+                    start = startAddrBak - (total + 0x1F) / 32 * 32;
+                } else if (q->flag & DVD_ALLOC) {
+                    start = q->mram;
+                } else {
+                    start = startAddrBak;
+                }
+                now = start;
+            }
+            step++;
+            blkPtr.p[level]++;
+            blk = &blkPtr.p[level];
+        case 1:
+            switch ((*blk)->type) {
+            case DVD_BLK_END:
+                if (level == 0) {
+                    step = -1;
+                } else {
+                    level--;
+                    blk[-1]++;
+                }
+                skip = true;
+                break;
+            case DVD_BLK_SKIP:
+                (*blk)++;
+                skip = true;
+                break;
+            case DVD_BLK_NEST:
+                if (level == 1) {
+                    OSReport("DVD: 連結ファイルのネストはこれ以上できません\n");
+                    (*blk)++;
+                } else {
+                    level++;
+                    step = 0;
+                }
+                skip = true;
+                break;
+            case DVD_BLK_MRAM:
+            case DVD_BLK_ARAM:
+                size = (*blk)->size;
+                if ((*blk)->addr) {
+                    dst = (*blk)->addr;
+                } else if ((*blk)->type == DVD_BLK_MRAM) {
+                    dst = now;
+                    used[level][block_no[level]] = 1;
+                } else {
+                    dst = q->aram_now;
+                }
+                q->block_addr[level][block_no[level]] = dst;
+                src = base[level] + (*blk)->offset;
+                step++;
+                break;
+            case DVD_BLK_SND_HD:
+                no = (*blk)->snd_blk;
+                switch (no) {
+                case 8:
+                    n = SndEmDataReadCheck((*blk)->snd_id);
+                    if (n == -1) {
+                        if ((*blk)->addr) {
+                            *blk += 3;
+                        } else {
+                            *blk += 2;
+                        }
+                        skip = true;
+                        break;
+                    }
+                    no = n + 8;
+                    (*blk)[0].snd_no = n;
+                    (*blk)[1].snd_no = n;
+                case 5:
+                case 6:
+                    SndMem.hd[no] = Snd.hd_free;
+                    Snd.hd_free += ((*blk)->size + 0x1F) / 32 * 32;
+                    break;
+                case 3:
+                    n = SndBgmDataReadCheck((*blk)->snd_id);
+                    if (n == -1) {
+                        *blk += 2;
+                        skip = true;
+                        break;
+                    }
+                    no = n + 3;
+                    (*blk)[0].snd_no = n;
+                    (*blk)[1].snd_no = n;
+                    Snd.bgm_hd_end -= ((*blk)->size + 0x1F) / 32 * 32;
+                    SndMem.hd[no] = Snd.bgm_hd_end;
+                    break;
+                }
+                if (skip) {
+                    break;
+                }
+                if ((*blk)->addr) {
+                    SndMem.hd[no] = SndCseHdAddrInit(no, (*blk)->addr, (*blk)->size);
+                } else {
+                    SndMem.hd[no] = 0;
+                }
+                dst = SndMem.hd[no];
+                Snd.field_0x20 &= ~(1 << no);
+                size = (*blk)->size;
+                src = base[level] + (*blk)->offset;
+                step++;
+                break;
+            case DVD_BLK_SND_BD:
+                no = (*blk)->snd_blk;
+                switch (no) {
+                case 8:
+                    no += (*blk)->snd_no;
+                case 5:
+                case 6:
+                    SndMem.bd[no] = Snd.bd_free;
+                    Snd.bd_free += ((*blk)->size + 0x1F) / 32 * 32;
+                    break;
+                case 3:
+                    no += (*blk)->snd_no;
+                    Snd.bgm_bd_end -= ((*blk)->size + 0x1F) / 32 * 32;
+                    SndMem.bd[no] = Snd.bgm_bd_end;
+                    break;
+                case 0:
+                    SndMem.bd[0] = 0x4100;
+                    break;
+                case 1:
+                    SndMem.bd[1] = 0x44100;
+                    break;
+                case 2:
+                    SndMem.bd[2] = 0x174100;
+                    break;
+                case 7:
+                    SndMem.bd[7] = 0x1B4100;
+                    break;
+                }
+                if ((*blk)->addr) {
+                    SndMem.bd[no] = SndCseBdAddrInit((*blk)->size);
+                } else {
+                    SndMem.bd[no] = 0;
+                }
+                dst = SndMem.bd[no];
+                size = (*blk)->size;
+                src = base[level] + (*blk)->offset;
+                step++;
+                break;
+            }
+            if (skip) {
+                break;
+            }
+        case 2:
+            q->TransRam((*blk)->type, (*blk)->type == DVD_BLK_SND_BD && (*blk)->addr, q->mram + src, dst, size);
+            switch ((*blk)->type) {
+            case DVD_BLK_SND_BD:
+                SndBlkInit((*blk)->snd_blk, (*blk)->snd_id, (*blk)->snd_no);
+                if ((*blk)->addr) {
+                    no = (*blk)->snd_blk;
+                    SndCseBdInitReq(no + (*blk)->snd_no, (*blk)->size, dst);
+                }
+                break;
+            case DVD_BLK_MRAM:
+            case DVD_BLK_ARAM:
+                if ((*blk)->addr == 0) {
+                    if ((*blk)->type == DVD_BLK_MRAM) {
+                        now += ((*blk)->size + 0x1F) / 32 * 32;
+                    } else {
+                        q->aram_now += ((*blk)->size + 0x1F) / 32 * 32;
+                    }
+                }
+                q->block_size[level][block_no[level]] = (*blk)->size;
+                break;
+            }
+            (*blk)++;
+            block_no[level]++;
+            step = 1;
+            break;
+        default:
+            step = -1;
+            break;
+        }
+        skip = false;
+    } while (step >= 0);
+    if (!(q->flag & DVD_ALLOC) || now == start) {
+        Mem_free((void*)q->mram);
+    }
+}
 
 /* Returns the number of the request, or -1. */
 int cAram::DmaTransReq(u32 type, u32 src, u32 dst, u32 size, u8 sync)
