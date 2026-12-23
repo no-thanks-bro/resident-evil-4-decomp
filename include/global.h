@@ -2,7 +2,6 @@
 #define GLOBAL_H
 
 #include "types.h"
-#include "flag.h"
 #include "vec.h"
 #include "camera.h"
 #include "em_set.h"
@@ -388,8 +387,10 @@ extern SYSTEM_SAVE* pSys;
 inline void SetDataAdr(u32& dst, u32 adr) { dst = adr; }
 
 /* FAKE: some function in this place has a switch, which one is not known. Without optimisation it decides how the
-   functions behind it end: SYS_ON to DBG_CK, and _prolog to _unresolved of em40_set to em4f_set. */
+   functions behind it end: those of flag.h, SYS_ON to DBG_CK, and _prolog to _unresolved of em40_set to em4f_set. */
 inline void GlobalSwitch(int no) { switch (no) { case 0: break; } }
+
+#include "flag.h"
 
 inline bool isJapanese() { return pSys->field_0x08 == 0; }
 inline bool isEnglishUS() { return pSys->field_0x08 == 1; }

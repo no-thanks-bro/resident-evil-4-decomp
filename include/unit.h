@@ -12,8 +12,6 @@ public:
     cUnit() { be_flag = 1; }
     cUnit* getNext() { return next; }
     void setNext(cUnit* unit) { next = unit; }
-    bool isAlive() { return (be_flag & 0x201) == 0x1; }
-    bool isEmpty() { return (be_flag & 0x601) == 0; }
 
     virtual ~cUnit() { be_flag &= ~0x601; }
     virtual void beginEvent(u32) {}
@@ -21,6 +19,9 @@ public:
 
     void* operator new(u32, void* p) { return p; }
     void operator delete(void*, u32) {}
+
+    bool isAlive() { return (be_flag & 0x201) == 0x1; }
+    bool isEmpty() { return (be_flag & 0x601) == 0; }
 };
 
 #endif

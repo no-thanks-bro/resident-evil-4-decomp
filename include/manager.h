@@ -78,7 +78,7 @@ template <class T> cManager<T>::cManager(u32 unit_size, u8 destroy_type)
 
 template <class T> inline void cManager<T>::addListFront(T* unit)
 {
-    for (T* p = getActiveWork(); p; p = (T*)p->getNext()) {
+    for (T* p = getActiveWork(); p; p = (T*)(void*)p->getNext()) {
         if (p == unit) {
             return;
         }
