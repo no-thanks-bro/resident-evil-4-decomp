@@ -161,3 +161,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - A store in front of a common tail, with the first instruction of that tail in the slot of the `b`: both branches contain the same statements behind it too (`ang.x`, `ang.y`, `ang.z` in EspSetEatEffect).
 - `addu $a0, $a0, $v0` for an address from the table of a data file = the offset in a variable first, `u32 model = data[8]; f(model + (u32)data)`; `DataAdr(data, 8)` as an argument gives `addu $a0, $v0, $a0` (obj15). `rot += x; rot = LIMIT_ANGLE(rot);` in two steps when the angle stays in one register.
 - `libgpu` (0x2216a0-0x222f68, before counted to `light`) has PSX-like primitives (`POLY_G3`, `LINE_F2`, ...). Loads through a parameter never pass stores to a local struct there, and a value is loaded twice: `POLY_F3*& p = (POLY_F3*&)data;`, the address of the parameter is taken; the frame does not show it.
+- `ABSF` keeps too much (`Em10ActBtnCk`, em10 at `-O1`): the game loads `pPL` again behind it, ours keeps the value from before. With `: "memory"` in the asm of `ABSF` (`vu0math.h`)
+  the function matches, and all other users stay as they are (em10 at both levels, ctrl14, em_bar, math, route; tried in a lane). The text is fixed in `tools/check_rules.py`
+  (`ORDINARY`), so the main session decides, as for `LIMIT_ANGLE`.
