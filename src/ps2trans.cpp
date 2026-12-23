@@ -129,6 +129,13 @@ static inline void MatrixPalette(cModel* model)
     }
 }
 
+/* Begins the packet of a model; tells which of the two buffers of the vector unit it goes to. */
+static inline u8 OpenPacket(OTW* otw, PS2GLOBAL* gl)
+{
+    otw->Open();
+    return gl->field_0x270;
+}
+
 /* The registers for a list of polygons. */
 static inline void SetDrawEnv(OTW* otw, u64 zbuf, u64 frame, u64 test, u64 alpha, u64 tex1, u64 tex0, u64 miptbp1)
 {
@@ -477,9 +484,7 @@ void InsertPacketSCR(cModel* model)
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
     u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
-    PS2GLOBAL* gl = &ps2gl; /* FAKE: a name for the first use only, it gives the registers and the number of constants kept over the loop */
-    model->otw.Open();
-    if (gl->field_0x270) {
+    if (OpenPacket(&model->otw, &ps2gl)) {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
     } else {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));
@@ -1189,9 +1194,7 @@ void InsertPacketSCRThermo(cModel* model)
     u64 test_solid = SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2);
     u64 test_alpha = SCE_GS_SET_TEST(1, 6, 0x40, 0, 0, 0, 1, 2);
     u64 test = model->field_0x11f != 0xFF ? test_alpha : test_solid;
-    PS2GLOBAL* gl = &ps2gl; /* FAKE: a name for the first use only, it gives the registers and the number of constants kept over the loop */
-    model->otw.Open();
-    if (gl->field_0x270) {
+    if (OpenPacket(&model->otw, &ps2gl)) {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x2E3));
     } else {
         StoreQuad(&model->otw, DmaTag(11, 0, ID_CNT, 0, 0, 0), 0x01000404, VIF_UNPACK(11, 0x298));

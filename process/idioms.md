@@ -330,3 +330,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   that statement (`k0 = k - 1;`) stands in front of the `if` (HermiteExport).
 - [code] `sw zero, 0x10(sp); lw; or; sw` for a value that is then copied byte by byte -> `union { f32 f; u8 b[4]; } value = { now };`. A local that begins at 0x10 although only 2 bytes lie in front of it: the one in front is
   a union or an array larger than what is used of it, `union { u16 s; u8 b[4]; }` (HermiteExport).
+- [regs/code] only a local pointer to a global, set before a call and used once behind it, gives the right registers and constants -> an inline function that gets the pointer, makes the call and returns the value:
+  `if (OpenPacket(&model->otw, &ps2gl))` in place of `gl = &ps2gl; otw.Open(); if (gl->flag)` (InsertPacketSCR, two FAKE places less).
