@@ -1599,11 +1599,11 @@ void SubCharMoveTo(float x, float y, float z, float ang, u32 option)
     cSubChar* sub = (cSubChar*)pSUB;
 
     if (sub->id != 2) {
-        if (!(sub->field_0x500 & 8) || x != sub->field_0x6d0 || y != sub->field_0x6d4 || z != sub->field_0x6d8 ||
+        if (!(sub->field_0x500 & 8) || x != sub->field_0x6d0.x || y != sub->field_0x6d0.y || z != sub->field_0x6d0.z ||
             ang != sub->field_0x6e0) {
-            sub->field_0x6d0 = x;
-            sub->field_0x6d4 = y;
-            sub->field_0x6d8 = z;
+            sub->field_0x6d0.x = x;
+            sub->field_0x6d0.y = y;
+            sub->field_0x6d0.z = z;
             sub->field_0x6e0 = ang;
             sub->control((cSubChar::MODE)4);
             sub->analyze();

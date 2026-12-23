@@ -8,6 +8,8 @@
 #include "at_check.h"
 #include "em.h"
 
+class cLight;
+struct EMI_POINT;
 class cModelInfo;
 struct tagVec;
 
@@ -16,10 +18,7 @@ public:
     cSubChar* field_0x4d0;           /* 0x4D0 */
     s32 field_0x4d4;                 /* 0x4D4 */
     u8 field_0x4d8[0x8];             /* 0x4D8 */
-    s32 field_0x4e0;                 /* 0x4E0 ? */
-    float field_0x4e4;               /* 0x4E4 */
-    s32 field_0x4e8;                 /* 0x4E8 ? */
-    u8 field_0x4ec[0x4];             /* 0x4EC */
+    Vec neck_ang;                    /* 0x4E0 */
     Vec field_0x4f0;                 /* 0x4F0 */
     u16 field_0x500;                 /* 0x500 */
     u16 field_0x502;                 /* 0x502 */
@@ -55,7 +54,7 @@ public:
     Vec field_0x690;                 /* 0x690 */
     u8 field_0x6a0;                  /* 0x6A0 */
     u8 field_0x6a1[0x3];             /* 0x6A1 */
-    void* field_0x6a4;               /* 0x6A4 */
+    EMI_POINT* field_0x6a4;          /* 0x6A4: the point of the other way that he goes to */
     u8 field_0x6a8[0x8];             /* 0x6A8 */
     Vec field_0x6b0;                 /* 0x6B0 */
     float field_0x6c0;               /* 0x6C0 */
@@ -63,11 +62,7 @@ public:
     void (*field_0x6c8)(cSubChar*);  /* 0x6C8 */
     u8 field_0x6cc;                  /* 0x6CC ? */
     u8 field_0x6cd[0x3];             /* 0x6CD */
-    float field_0x6d0;               /* 0x6D0 */
-    float field_0x6d4;               /* 0x6D4 ? */
-    float field_0x6d8;               /* 0x6D8 */
-    u8 field_0x6dc;                  /* 0x6DC ? */
-    u8 field_0x6dd[0x3];             /* 0x6DD */
+    Vec field_0x6d0;                 /* 0x6D0: where he is sent to */
     float field_0x6e0;               /* 0x6E0 */
     u8 field_0x6e4;                  /* 0x6E4 */
     u8 field_0x6e5;                  /* 0x6E5 ? */
@@ -83,20 +78,18 @@ public:
     YARARE_INFO field_0x7e0;         /* 0x7E0 */
     YARARE_INFO field_0x820;         /* 0x820 */
     u8 field_0x860[0x180];           /* 0x860 */
-    void* field_0x9e0;               /* 0x9E0 */
+    cLight* field_0x9e0;             /* 0x9E0 */
     s32 field_0x9e4;                 /* 0x9E4 */
     u8 field_0x9e8[0x8];             /* 0x9E8 */
     Vec field_0x9f0;                 /* 0x9F0 */
     cModelInfo* field_0xa00;         /* 0xA00 */
-    s32 field_0xa04;                 /* 0xA04 */
+    void (*field_0xa04)();           /* 0xA04: moves him while an enemy holds him */
     u8 field_0xa08[0x8];             /* 0xA08 */
-    Vec field_0xa10;                 /* 0xA10 */
-    Vec field_0xa20;                 /* 0xA20 */
-    Vec field_0xa30;                 /* 0xA30 */
+    Vec bust_pos[3];                 /* 0xA10 */
     u8 field_0xa40[0x10];            /* 0xA40 */
     /* size 0xA50 or more */
 
-    enum MODE { MODE_0 };
+    enum MODE { MODE_0, MODE_1, MODE_2, MODE_3, MODE_4, MODE_5, MODE_6 };
 
     cSubChar();
     virtual ~cSubChar();
@@ -109,6 +102,9 @@ public:
     virtual void initCloth() {}
     virtual void moveCloth() {}
     virtual void setEmFunc(void (*)());
+
+    int ckFlag(u32 bit) { return field_0x500 & bit; }
+    int ckState(u32 bit) { return field_0x502 & bit; }
 
     int mot_ck();
     void init();
@@ -151,7 +147,7 @@ public:
     int cautionCheck();
     int plDownCheck();
     int fanceCheck();
-    int windowCheck();
+    u32 windowCheck();
     int fallLadderCheck();
     int doorCheck();
     int readyCheck();
@@ -183,7 +179,7 @@ public:
     void endDamage();
     void interrupt();
     void inSat();
-    void voiceSet(u16, u16);
+    int voiceSet(u16, u16);
     void voiceStop();
     void ignorePants(int);
 
