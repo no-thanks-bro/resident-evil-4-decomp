@@ -3,6 +3,7 @@
 #include "espgen.h"
 #include "espgen45.h"
 #include "global.h"
+#include "light.h"
 #include "main_mem.h"
 #include "math.h"
 #include "new.h"

@@ -3,6 +3,7 @@
 #include "espgen.h"
 #include "filter05.h"
 #include "filter06.h"
+#include "light.h"
 #include "libc.h"
 #include "new.h"
 #include "vector.h"

@@ -2,6 +2,7 @@
 #include "esp_sub.h"
 #include "espgen.h"
 #include "global.h"
+#include "light.h"
 #include "main_mem.h"
 #include "math.h"
 #include "new.h"
