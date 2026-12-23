@@ -84,66 +84,66 @@ static void Em3bDamageCk0(cEm3b* em)
         }
         parts = em->getPartsPtr(0);
         em->dmg_info.time = 1;
-        if (em->dmg_info.kind == 0x10) {
+        if (em->dmg_info.kind == WEP_KNIFE) {
             em->dmg_info.time = 0x11;
         }
         switch (em->dmg_info.kind) {
-        case 0x07:
-        case 0x08:
-        case 0x21:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             damage = 500;
             if (em->pl_dist > 16000000.0f) {
                 damage = 200;
             }
             break;
-        case 0x00:
-        case 0x01:
-        case 0x02:
-        case 0x03:
-        case 0x04:
-        case 0x09:
-        case 0x0A:
-        case 0x0B:
-        case 0x0C:
-        case 0x10:
-        case 0x11:
-        case 0x14:
-        case 0x15:
-        case 0x1B:
-        case 0x1D:
-        case 0x26:
-        case 0x27:
-        case 0x28:
-        case 0x2B:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KNIFE:
+        case WEP_VP70:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_MACHINEGUN:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_WESKER_RUGER:
             damage = 200;
             break;
-        case 0x05:
-        case 0x06:
-        case 0x0D:
-        case 0x0F:
-        case 0x12:
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x18:
-        case 0x19:
-        case 0x1A:
-        case 0x1C:
-        case 0x1E:
-        case 0x1F:
-        case 0x20:
-        case 0x22:
-        case 0x23:
-        case 0x24:
-        case 0x25:
-        case 0x29:
-        case 0x2A:
-        case 0x2C:
-        case 0x2D:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_LAUNCHER:
+        case WEP_MAGNUM:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_ENEMY:
+        case WEP_EGG:
+        case WEP_KNIFE_26:
+        case WEP_KLAUSER_BOW:
+        case WEP_ADA_HAND_GRE:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_ADA_HAND:
+        case WEP_HUNK_HAND:
+        case WEP_ROUND_KICK:
+        case WEP_WESKER_BLOW:
+        case WEP_HUNK_HAND_GRE:
+        case WEP_KLAUSER_GRE_LIGHT:
+        case WEP_WESKER_GOVERNMENT:
+        case WEP_KLAUSER_BLADE:
         default:
             damage = 1000;
             break;
-        case 0x0E:
+        case WEP_MINE:
             damage = 0;
             break;
         }
@@ -184,62 +184,62 @@ static void Em3bDamageCk1(cEm3b* em)
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
         em->dmg_info.time = 1;
-        if (em->dmg_info.kind == 0x10) {
+        if (em->dmg_info.kind == WEP_KNIFE) {
             em->dmg_info.time = 0x11;
         }
         switch (em->dmg_info.kind) {
-        case 0x01:
-        case 0x02:
-        case 0x03:
-        case 0x04:
-        case 0x05:
-        case 0x06:
-        case 0x07:
-        case 0x08:
-        case 0x09:
-        case 0x0A:
-        case 0x0B:
-        case 0x0C:
-        case 0x0D:
-        case 0x0F:
-        case 0x11:
-        case 0x12:
-        case 0x13:
-        case 0x1B:
-        case 0x1D:
-        case 0x21:
-        case 0x26:
-        case 0x27:
-        case 0x28:
-        case 0x29:
-        case 0x2B:
-        case 0x2C:
-        case 0x2D:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_LAUNCHER:
+        case WEP_MAGNUM:
+        case WEP_VP70:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_RIOT_GUN:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_MACHINEGUN:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_HUNK_HAND_GRE:
+        case WEP_WESKER_RUGER:
+        case WEP_WESKER_GOVERNMENT:
+        case WEP_KLAUSER_BLADE:
             EmDmBloodSet2(em, 0xCE, 0, 0, 0, 0);
             break;
-        case 0x00:
-        case 0x0E:
-        case 0x10:
-        case 0x14:
-        case 0x15:
-        case 0x18:
-        case 0x19:
-        case 0x1A:
-        case 0x1C:
-        case 0x1E:
-        case 0x1F:
-        case 0x20:
-        case 0x22:
-        case 0x23:
-        case 0x24:
-        case 0x25:
+        case WEP_NONE:
+        case WEP_MINE:
+        case WEP_KNIFE:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_ENEMY:
+        case WEP_EGG:
+        case WEP_KNIFE_26:
+        case WEP_KLAUSER_BOW:
+        case WEP_ADA_HAND_GRE:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_ADA_HAND:
+        case WEP_HUNK_HAND:
+        case WEP_ROUND_KICK:
+        case WEP_WESKER_BLOW:
         default:
             EmDmBloodSet2(em, 0xCE, 4, 0, 0, 0);
             return;
-        case 0x16:
+        case WEP_GRE_FIRE:
             break;
-        case 0x17:
-        case 0x2A:
+        case WEP_GRE_LIGHT:
+        case WEP_KLAUSER_GRE_LIGHT:
             return;
         }
         if (wk->fire_timer == 0) {
@@ -277,62 +277,62 @@ static void Em3bDamageCk2(cEm3b* em)
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
         em->dmg_info.time = 1;
-        if (em->dmg_info.kind == 0x10) {
+        if (em->dmg_info.kind == WEP_KNIFE) {
             em->dmg_info.time = 0x11;
         }
         switch (em->dmg_info.kind) {
-        case 0x01:
-        case 0x02:
-        case 0x03:
-        case 0x04:
-        case 0x05:
-        case 0x06:
-        case 0x07:
-        case 0x08:
-        case 0x09:
-        case 0x0A:
-        case 0x0B:
-        case 0x0C:
-        case 0x0D:
-        case 0x0F:
-        case 0x11:
-        case 0x12:
-        case 0x13:
-        case 0x1B:
-        case 0x1D:
-        case 0x21:
-        case 0x26:
-        case 0x27:
-        case 0x28:
-        case 0x29:
-        case 0x2B:
-        case 0x2C:
-        case 0x2D:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_LAUNCHER:
+        case WEP_MAGNUM:
+        case WEP_VP70:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_RIOT_GUN:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_MACHINEGUN:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_HUNK_HAND_GRE:
+        case WEP_WESKER_RUGER:
+        case WEP_WESKER_GOVERNMENT:
+        case WEP_KLAUSER_BLADE:
             EmDmBloodSet2(em, 0xCE, 0, 0, 0, 0);
             break;
-        case 0x00:
-        case 0x0E:
-        case 0x10:
-        case 0x14:
-        case 0x15:
-        case 0x18:
-        case 0x19:
-        case 0x1A:
-        case 0x1C:
-        case 0x1E:
-        case 0x1F:
-        case 0x20:
-        case 0x22:
-        case 0x23:
-        case 0x24:
-        case 0x25:
+        case WEP_NONE:
+        case WEP_MINE:
+        case WEP_KNIFE:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_ENEMY:
+        case WEP_EGG:
+        case WEP_KNIFE_26:
+        case WEP_KLAUSER_BOW:
+        case WEP_ADA_HAND_GRE:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_ADA_HAND:
+        case WEP_HUNK_HAND:
+        case WEP_ROUND_KICK:
+        case WEP_WESKER_BLOW:
         default:
             EmDmBloodSet2(em, 0xCE, 4, 0, 0, 0);
             return;
-        case 0x16:
+        case WEP_GRE_FIRE:
             break;
-        case 0x17:
-        case 0x2A:
+        case WEP_GRE_LIGHT:
+        case WEP_KLAUSER_GRE_LIGHT:
             return;
         }
         if (wk->fire_timer == 0) {
@@ -669,7 +669,7 @@ static void Em3b_R1_04(cEm3b* em)
             em->hp = 0;
             v = em->pos;
             v.y += 1000.0f;
-            PlWepHitCheck2(NULL, &v, &v, 0x13, 2, 6000.0f);
+            PlWepHitCheck2(NULL, &v, &v, WEP_HAND_GRE, 2, 6000.0f);
             STA_ON(STATUS_FLAG_08);
             EffectEspDelete(0, wk->core_kind, em, NULL);
             EffectEspgenDelete(0, wk->core_kind, em);
@@ -733,9 +733,9 @@ static void Em3b_R1_07(cEm3b* em)
 
             v = em->pos;
             v.y += 1000.0f;
-            PlWepHitCheck2(NULL, &v, &v, 0x13, 2, 6000.0f);
+            PlWepHitCheck2(NULL, &v, &v, WEP_HAND_GRE, 2, 6000.0f);
             v.y += 3000.0f;
-            PlWepHitCheck2(NULL, &v, &v, 0x13, 2, 6000.0f);
+            PlWepHitCheck2(NULL, &v, &v, WEP_HAND_GRE, 2, 6000.0f);
             STA_ON(STATUS_FLAG_08);
             SndStop(wk->se, 0);
             SndCall(6, 0xA, &em->pos, 0, 0, em);
@@ -795,7 +795,7 @@ static void Em3bStepHitCk(cEm3b* em)
             if (dist < 6250000.0f) {
                 if (pG->sub_costume == 2) {
                     if (pSUB && pSUB->parts && !pSUB->dmg_info.isDamage()) {
-                        PlWepHitCheck2(NULL, &pSUB->parts->world, &pSUB->parts->world, 0x13, 0, 1.0f);
+                        PlWepHitCheck2(NULL, &pSUB->parts->world, &pSUB->parts->world, WEP_HAND_GRE, 0, 1.0f);
                     }
                 } else {
                     pG->sub_life = 0;
@@ -865,7 +865,7 @@ static void Em3bRunHitCk(cEm3b* em)
         if (dist < 2250000.0f) {
             if (pG->sub_costume == 2) {
                 if (pSUB && pSUB->parts) {
-                    PlWepHitCheck2(NULL, &pSUB->parts->world, &pSUB->parts->world, 0x13, 0, 1.0f);
+                    PlWepHitCheck2(NULL, &pSUB->parts->world, &pSUB->parts->world, WEP_HAND_GRE, 0, 1.0f);
                 }
             } else {
                 pG->sub_life = 0;

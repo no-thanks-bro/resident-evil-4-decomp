@@ -121,13 +121,13 @@ static void Em3dDamageCk(cEm3d* em)
             if (SQ_DIST(&em->dmg_info.pos, &pPL->pos) < 9000000.0f) {
                 near = 1;
             }
-            if (em->dmg_info.kind == 0xD) {
+            if (em->dmg_info.kind == WEP_LAUNCHER) {
                 near = 1;
             }
-            if (em->dmg_info.kind == 0x12) {
+            if (em->dmg_info.kind == WEP_BLAST) {
                 near = 1;
             }
-            if (em->dmg_info.kind == 0x13) {
+            if (em->dmg_info.kind == WEP_HAND_GRE) {
                 near = 1;
             }
             if (near) {
@@ -708,7 +708,7 @@ static void Em3dGunMove(cEm3d* em)
         pos1.z = 100000.0f;
         PSMTXMultVec(parts->mat, &pos0, &pos0);
         PSMTXMultVec(parts->mat, &pos1, &pos1);
-        PlWepHitCheck2(NULL, &pos0, &pos1, 10, 3, 6000.0f);
+        PlWepHitCheck2(NULL, &pos0, &pos1, WEP_HK_SNIPER, 3, 6000.0f);
         if (EatMgr.hitCheck(pos0, pos1, &hit, &norm, 0, 0)) {
             ang.x = -Vu0Atan2f(norm.y, SQRTF(norm.x * norm.x + norm.z * norm.z));
             ang.y = Vu0Atan2f(norm.x, norm.z);
@@ -727,7 +727,7 @@ static void Em3dGunMove(cEm3d* em)
         pos1.z = 300000.0f;
         PSMTXMultVec(parts->mat, &pos0, &pos0);
         PSMTXMultVec(parts->mat, &pos1, &pos1);
-        PlWepHitCheck2(NULL, &pos0, &pos1, 10, 3, 6000.0f);
+        PlWepHitCheck2(NULL, &pos0, &pos1, WEP_HK_SNIPER, 3, 6000.0f);
         if (EatMgr.hitCheck(pos0, pos1, &hit, &norm, 0, 0)) {
             ang.x = -Vu0Atan2f(norm.y, SQRTF(norm.x * norm.x + norm.z * norm.z));
             ang.y = Vu0Atan2f(norm.x, norm.z);

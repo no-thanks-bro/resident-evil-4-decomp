@@ -493,10 +493,10 @@ static int Spear_HitCk(cObjSpear* obj)
     Vec normal;
 
     u32 attr;
-    if (GetWepTargetList2(&obj->old_pos, &obj->pos, &target, 1, &hit, &normal, attr, 0x15, 0)) {
+    if (GetWepTargetList2(&obj->old_pos, &obj->pos, &target, 1, &hit, &normal, attr, WEP_SPEAR, 0)) {
         cEm* em = target.em;
         YARARE_INFO* yarare = target.yarare;
-        em->dmg_info.set(0, 10, 0x15, em->old_pos, yarare->dist2, yarare);
+        em->dmg_info.set(0, 10, WEP_SPEAR, em->old_pos, yarare->dist2, yarare);
         int parts_no = 0;
         if (yarare->flag & 0x4000) {
             Mtx mat;

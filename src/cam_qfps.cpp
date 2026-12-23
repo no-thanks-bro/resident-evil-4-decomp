@@ -319,8 +319,8 @@ void CameraQuasiFPS::checkCameraType()
     case 0:
     case 2:
         switch (PlGetWeaponNo()) {
-        case 8:
-        case 11:
+        case WEP_STRIKER:
+        case WEP_MACHINEGUN:
             switch (pG->wep_type) {
             case 0:
             case 1:
@@ -334,21 +334,21 @@ void CameraQuasiFPS::checkCameraType()
         default:
             offset_type = 0;
             break;
-        case 19:
-        case 22:
-        case 23:
-        case 25:
-        case 31:
-        case 32:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             offset_type = 2;
             break;
-        case 14:
-        case 15:
-        case 46:
+        case WEP_MINE:
+        case WEP_MAGNUM:
+        case WEP_LASER:
             offset_type = 3;
             break;
-        case 13:
-        case 16:
+        case WEP_LAUNCHER:
+        case WEP_KNIFE:
             offset_type = 1;
             break;
         }
@@ -361,7 +361,7 @@ void CameraQuasiFPS::checkCameraType()
         default:
             offset_type = 5;
             break;
-        case 11:
+        case WEP_MACHINEGUN:
             switch (pG->wep_type) {
             case 0:
             case 1:
@@ -372,12 +372,12 @@ void CameraQuasiFPS::checkCameraType()
                 break;
             }
             break;
-        case 19:
-        case 22:
-        case 23:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
             offset_type = 7;
             break;
-        case 48:
+        case WEP_ADA_BOW:
             offset_type = 8;
             break;
         }
@@ -385,7 +385,7 @@ void CameraQuasiFPS::checkCameraType()
     case 4:
         if (STA_CK(STATUS_FLAG_68)) {
             offset_type = 11;
-        } else if (PlGetWeaponNo() == 16) {
+        } else if (PlGetWeaponNo() == WEP_KNIFE) {
             offset_type = 10;
         } else {
             offset_type = 9;

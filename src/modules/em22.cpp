@@ -198,11 +198,11 @@ void Em22DamageCk(cEm22* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (em->dmg_info.kind == WEP_EGG || em->dmg_info.kind == WEP_EGG_BROWN || em->dmg_info.kind == WEP_EGG_GOLD) {
         return;
     }
     em->dmg_info.time = 1;
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 17;
     }
     near = false;
@@ -229,20 +229,20 @@ void Em22DamageCk(cEm22* em)
         return;
     }
     switch (em->dmg_info.kind) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0xB:
-    case 0xC:
-    case 0x10:
-    case 0x11:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x2B:
+    case WEP_NONE:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_WESKER_RUGER:
         if (!(wk->flag & 0x22)) {
             Rnd();
             em->r_no[0] = 2;
@@ -251,29 +251,29 @@ void Em22DamageCk(cEm22* em)
             em->r_no[3] = 0;
         }
         break;
-    case 5:
-    case 6:
-    case 9:
-    case 0xA:
-    case 0xD:
-    case 0xE:
-    case 0xF:
-    case 0x12:
-    case 0x13:
-    case 0x15:
-    case 0x28:
-    case 0x29:
-    case 0x2C:
-    case 0x2D:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_SPEAR:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_KLAUSER_BLADE:
     default:
         em->r_no[0] = 2;
         em->r_no[1] = 1;
         em->r_no[2] = 0;
         em->r_no[3] = 0;
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (near) {
             if (Rnd() & 3) {
                 em->r_no[0] = 2;
@@ -2396,44 +2396,44 @@ void Em22BloodSet(cEm22* em)
         near = true;
     }
     switch (em->dmg_info.kind) {
-    case 0:
+    case WEP_NONE:
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (near) {
             EmDmBloodSet2(em, 0x1A, 1, 0, 0, 0);
             break;
         }
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0xB:
-    case 0xC:
-    case 0x10:
-    case 0x11:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x2B:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_WESKER_RUGER:
         EmDmBloodSet2(em, 0x1A, 0, 0, 0, 0);
         break;
-    case 5:
-    case 6:
-    case 9:
-    case 0xA:
-    case 0xD:
-    case 0xE:
-    case 0xF:
-    case 0x12:
-    case 0x13:
-    case 0x15:
-    case 0x28:
-    case 0x29:
-    case 0x2C:
-    case 0x2D:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_SPEAR:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_KLAUSER_BLADE:
         EmDmBloodSet2(em, 0x1A, 1, 0, 0, 0);
         break;
     }
@@ -2449,13 +2449,13 @@ int Em22GetDamage(cEm22* em)
         near = 1;
     }
     damage = 100;
-    if (em->dmg_info.kind <= 0x30) {
+    if (em->dmg_info.kind <= WEP_ADA_BOW) {
         damage = GetWepDmVal(em, em->dmg_info.kind, near);
     }
-    if ((wk->flag & 0x10) && (em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A)) {
+    if ((wk->flag & 0x10) && (em->dmg_info.kind == WEP_GRE_LIGHT || em->dmg_info.kind == WEP_KLAUSER_GRE_LIGHT)) {
         em->hp = 0;
     }
-    if ((wk->flag & 0x10) && em->dmg_info.kind == 0x2E) {
+    if ((wk->flag & 0x10) && em->dmg_info.kind == WEP_LASER) {
         damage = 9999;
     }
     return damage;
@@ -2731,7 +2731,7 @@ bool Em22AimedCk(cEm22* em)
     if (em->pl_dist > 6.4e7f) {
         return false;
     }
-    if (pG->wep_no == 0x10) {
+    if (pG->wep_no == WEP_KNIFE) {
         return false;
     }
     if (ItemMgr.bulletNumCurrent() == 0) {

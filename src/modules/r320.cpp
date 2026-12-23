@@ -1569,7 +1569,7 @@ static void ropeTask()
     u32 frame = (u32)MotionGetMaxFrame(&pPL->motion);
     for (u32 i = 0; i < frame; i++) {
         if (i > 60 && i < frame - 30) {
-            PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, 0x13, 2, 1500.0f);
+            PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, WEP_HAND_GRE, 2, 1500.0f);
         }
         SceSleep(1);
         if (i == 80) {
@@ -1810,7 +1810,7 @@ static void breakTask1()
         RMF_OFF(0);
         RSF_ON(pG->room_no, 1);
         EatMgr.destroy(pWork->eat_way[2]);
-        PlWepHitCheck2(NULL, &break_pos1, &break_pos1, 0x12, 3, 7000.0f);
+        PlWepHitCheck2(NULL, &break_pos1, &break_pos1, WEP_BLAST, 3, 7000.0f);
         Vec pos = { 59934.0f, 11941.0f, 27319.0f };
         Vec ang = { 0.0f, -0.4537856f, 0.0f };
         EstSet(NULL, -1, &pos, &ang, 1, 3, 1, 0, NULL, NULL);
@@ -1848,8 +1848,8 @@ static void breakTask2()
     RSF_ON(pG->room_no, 2);
     EatMgr.destroy(pWork->eat_way[0]);
     SatMgr.destroy(pWork->sat[1]);
-    PlWepHitCheck2(NULL, &break_pos2_0, &break_pos2_0, 0x12, 3, 7000.0f);
-    PlWepHitCheck2(NULL, &break_pos2_1, &break_pos2_1, 0x12, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &break_pos2_0, &break_pos2_0, WEP_BLAST, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &break_pos2_1, &break_pos2_1, WEP_BLAST, 3, 7000.0f);
     SceSleep(15);
     pWork->heli.setNoSuspend(true);
     STA_ON(STATUS_FLAG_46);
@@ -1886,8 +1886,8 @@ static void breakTask3()
     RMF_OFF(0);
     RSF_ON(pG->room_no, 3);
     EatMgr.destroy(pWork->eat_way[1]);
-    PlWepHitCheck2(NULL, &break_pos3_0, &break_pos3_0, 0x12, 3, 7000.0f);
-    PlWepHitCheck2(NULL, &break_pos3_1, &break_pos3_1, 0x12, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &break_pos3_0, &break_pos3_0, WEP_BLAST, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &break_pos3_1, &break_pos3_1, WEP_BLAST, 3, 7000.0f);
     SceSleep(15);
     pWork->heli.setNoSuspend(true);
     STA_ON(STATUS_FLAG_46);
@@ -1945,8 +1945,8 @@ static void breakTask4()
     RSF_ON(pG->room_no, 4);
     EatMgr.destroy(pWork->eat[0]);
     deleteEffect(1, 2);
-    PlWepHitCheck2(NULL, &break_pos4_0, &break_pos4_0, 0x12, 3, 7000.0f);
-    PlWepHitCheck2(NULL, &break_pos4_1, &break_pos4_1, 0x12, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &break_pos4_0, &break_pos4_0, WEP_BLAST, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &break_pos4_1, &break_pos4_1, WEP_BLAST, 3, 7000.0f);
     SceSleep(15);
     getRoomEtcDoor(2, &door, 1);
     if (door) {
@@ -1993,7 +1993,7 @@ static void breakTask5()
     Vec pos = { 42666.0f, 9445.0f, -14165.0f };
     Vec ang = { 0.0f, -0.41887903f, 0.0f };
     EstSet(NULL, -1, &pos, &ang, 1, 0, 1, 0, NULL, NULL);
-    PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 7000.0f);
     SmdSetTrans(0x16, 0);
     SceSleep(30);
     while (!CamCtrl.IsMotionEnd()) {
@@ -2034,7 +2034,7 @@ static void breakTask6()
     Vec pos = { 31723.0f, 10563.0f, 2719.0f };
     Vec ang = { 0.0f, -4.2184606f, 0.0f };
     EstSet(NULL, -1, &pos, &ang, 1, 0, 1, 0, NULL, NULL);
-    PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 7000.0f);
     SmdSetTrans(0x17, 0);
     SceSleep(30);
     while (!CamCtrl.IsMotionEnd()) {
@@ -2070,7 +2070,7 @@ static void breakTask7()
     Vec pos = { 25412.0f, 13235.0f, -14502.0f };
     Vec ang = { 0.0f, 0.0f, 0.0f };
     EstSet(NULL, -1, &pos, &ang, 1, 0, 1, 0, NULL, NULL);
-    PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 7000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 7000.0f);
     SmdSetTrans(0x18, 0);
     SceSleep(30);
     while (!CamCtrl.IsMotionEnd()) {

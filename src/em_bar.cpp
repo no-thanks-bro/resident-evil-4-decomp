@@ -85,36 +85,36 @@ static void checkDamage(cEmBar* em)
         return;
     }
     switch (em->dmg_info.kind) {
-    case 0xB:
-    case 0xC:
-    case 0x1B:
-    case 0x1D:
-    case 0x27:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         em->dmg_info.time = 0;
         break;
     }
     switch (em->dmg_info.kind) {
-    case 0:
+    case WEP_NONE:
         em->hp = 0;
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 4:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
         em->hp = 0;
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         em->hp = 0;
         break;
-    case 9:
-    case 0xA:
-    case 0xB:
-    case 0xC:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
         em->hp = 0;
         break;
-    case 0x2D:
+    case WEP_KLAUSER_BLADE:
         em->hp = 0;
         break;
     default:
@@ -122,37 +122,37 @@ static void checkDamage(cEmBar* em)
         break;
     }
     switch (em->dmg_info.kind) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 9:
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0x10:
-    case 0x11:
-    case 0x14:
-    case 0x15:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x28:
-    case 0x2B:
+    case WEP_NONE:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KICK:
+    case WEP_SPEAR:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_WESKER_RUGER:
         breakBar(em, 0);
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (em->dmg_info.dist2 > 36000000.0f) {
             breakBar(em, 0);
         } else {
             breakBar(em, 1);
         }
         break;
-    case 0x2D:
+    case WEP_KLAUSER_BLADE:
     default:
         breakBar(em, 1);
         break;
@@ -298,7 +298,7 @@ int checkBomb(cEmBar* em)
     pos.y = 0.0f;
     pos.z = 0.0f;
     PSMTXMultVec(parts->mat, &pos, &pos);
-    if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
+    if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 500.0f)) {
         breakBar(em, 2);
         return 1;
     }
@@ -306,7 +306,7 @@ int checkBomb(cEmBar* em)
     pos.y = 0.0f;
     pos.z = 0.0f;
     PSMTXMultVec(parts->mat, &pos, &pos);
-    if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
+    if (PlBombHitCk(&pos, 500.0f) || PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 500.0f)) {
         breakBar(em, 2);
         return 1;
     }
@@ -314,7 +314,7 @@ int checkBomb(cEmBar* em)
     pos.y = 0.0f;
     pos.z = 0.0f;
     PSMTXMultVec(parts->mat, &pos, &pos);
-    if (!PlBombHitCk(&pos, 500.0f) && !PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 500.0f)) {
+    if (!PlBombHitCk(&pos, 500.0f) && !PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 500.0f)) {
         em->dmg_info.time = 0;
         return 0;
     }

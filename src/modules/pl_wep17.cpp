@@ -61,7 +61,7 @@ void Wep17_init(cPlayer* pl)
     if (IsValidAdr(obj)) {
         pl->wep->obj = obj;
         obj->setMotion(pl);
-        if (pG->wep_no == 3) {
+        if (pG->wep_no == WEP_MAUSER) {
             pl->mot_tbl[0x00] = WepData(10);
             pl->mot_tbl[0x01] = 0;
             pl->mot_tbl[0x02] = WepData(13);
@@ -428,7 +428,7 @@ static void Vp70_fire00(cPlayer* pl)
     u32 low;
 
     pl->wep->obj->trigger();
-    if (pG->wep_no == 0x11) {
+    if (pG->wep_no == WEP_VP70) {
         up = WepData(61);
         mid = WepData(62);
         low = WepData(63);
@@ -476,7 +476,7 @@ static void Vp70_fire00(cPlayer* pl)
 static void Vp70_fire01(cPlayer* pl)
 {
     pl->motionMove();
-    if (joyKamae() && joyFireOn() && pG->wep_no == 0x11 && MotionCheckCrossFrame(&pl->motion, 1.0f)
+    if (joyKamae() && joyFireOn() && pG->wep_no == WEP_VP70 && MotionCheckCrossFrame(&pl->motion, 1.0f)
         && pl->work4 < 3 && pl->wep->obj->bulletNum() != 0) {
         pl->r_no[3] = 0;
     }
@@ -533,7 +533,7 @@ static void Vp70_reload(cPlayer* pl)
             data = WepData(36);
             break;
         }
-        if (pG->wep_no == 0x11) {
+        if (pG->wep_no == WEP_VP70) {
             switch (pG->reload_level) {
             default:
                 data = WepData(64);
@@ -582,11 +582,11 @@ static cObjWep* Vp70_create(cPlayer* pl)
     u32 no;
 
     switch (pG->wep_no) {
-    case 3:
+    case WEP_MAUSER:
     default:
         no = 0x27;
         break;
-    case 0x11:
+    case WEP_VP70:
         no = 0x34;
         break;
     }

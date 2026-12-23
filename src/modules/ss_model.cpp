@@ -31,41 +31,41 @@ void weaponFilename(char* path, int no)
     switch (pG->pl_type) {
     case PL_LEON:
         switch (no) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 0xA:
-        case 0xB:
-        case 0xD:
-        case 0xE:
-        case 0xF:
-        case 0x10:
-        case 0x11:
-        case 0x21:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_LAUNCHER:
+        case WEP_MINE:
+        case WEP_MAGNUM:
+        case WEP_KNIFE:
+        case WEP_VP70:
+        case WEP_RIOT_GUN:
             sprintf(path, "SS/cmn/ss_wep%02d.dat", no);
             break;
-        case 0x1D:
+        case WEP_HUNK_MACHINEGUN:
             sprintf(path, "SS/cmn/ss_wep10.dat");
             break;
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             sprintf(path, "SS/cmn/ss_wep19.dat");
             break;
-        case 0x2E:
+        case WEP_LASER:
             sprintf(path, "SS/cmn/ss_wep51.dat");
             break;
-        case 0xC:
+        case WEP_TOMPSON:
             if (pG->pl_costume == 4) {
                 sprintf(path, "SS/cmn/ss_wep55.dat");
             } else {
@@ -79,96 +79,96 @@ void weaponFilename(char* path, int no)
         break;
     case PL_ADA:
         switch (no) {
-        case 0:
+        case WEP_NONE:
             sprintf(path, "SS/cmn/ss_wep34.dat");
             break;
-        case 1:
+        case WEP_FN57:
             sprintf(path, "SS/cmn/ss_wep38.dat");
             break;
-        case 0xB:
+        case WEP_MACHINEGUN:
             sprintf(path, "SS/cmn/ss_wep39.dat");
             break;
-        case 0xA:
+        case WEP_HK_SNIPER:
             sprintf(path, "SS/cmn/ss_wep40.dat");
             break;
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             sprintf(path, "SS/cmn/ss_wep30.dat");
             break;
-        case 7:
+        case WEP_SHOTGUN:
             sprintf(path, "SS/cmn/ss_wep48.dat");
             break;
-        case 0xC:
+        case WEP_TOMPSON:
             sprintf(path, "SS/cmn/ss_wep49.dat");
             break;
-        case 0x30:
+        case WEP_ADA_BOW:
             sprintf(path, "SS/cmn/ss_wep50.dat");
             break;
-        case 4:
+        case WEP_XD9:
             sprintf(path, "SS/cmn/ss_wep54.dat");
             break;
         }
         break;
     case PL_KLAUSER:
         switch (no) {
-        case 0:
+        case WEP_NONE:
             sprintf(path, "SS/cmn/ss_wep36.dat");
             break;
-        case 0x1C:
+        case WEP_KLAUSER_BOW:
             sprintf(path, "SS/cmn/ss_wep28.dat");
             break;
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             sprintf(path, "SS/cmn/ss_wep42.dat");
             break;
         }
         break;
     case PL_HUNK:
         switch (no) {
-        case 0:
+        case WEP_NONE:
             sprintf(path, "SS/cmn/ss_wep35.dat");
             break;
-        case 0xB:
+        case WEP_MACHINEGUN:
             sprintf(path, "SS/cmn/ss_wep29.dat");
             break;
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             sprintf(path, "SS/cmn/ss_wep41.dat");
             break;
         }
         break;
     case PL_WESKER:
         switch (no) {
-        case 0:
+        case WEP_NONE:
             sprintf(path, "SS/cmn/ss_wep37.dat");
             break;
-        case 2:
+        case WEP_RUGER:
             sprintf(path, "SS/cmn/ss_wep43.dat");
             break;
-        case 6:
+        case WEP_GOVERNMENT:
             sprintf(path, "SS/cmn/ss_wep44.dat");
             break;
-        case 0xA:
+        case WEP_HK_SNIPER:
             sprintf(path, "SS/cmn/ss_wep47.dat");
             break;
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             sprintf(path, "SS/cmn/ss_wep45.dat");
             break;
         }
@@ -308,46 +308,46 @@ void adaModelInit(u16 no, u16 attached)
     pl->sca.x = pl->sca.y = pl->sca.z = ada_sca;
     MotionClear(wp, 0);
     switch (no) {
-    case 0:
+    case WEP_NONE:
         adaKnife(attached);
         break;
-    case 1:
+    case WEP_FN57:
         adaWep01(attached);
         break;
-    case 0xB:
+    case WEP_MACHINEGUN:
         adaWep0B(attached);
         break;
-    case 0xA:
+    case WEP_HK_SNIPER:
         adaWep0A(attached);
         break;
-    case 0x13:
+    case WEP_HAND_GRE:
         adaGrenade(no, attached);
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         adaGrenade(no, attached);
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         adaGrenade(no, attached);
         break;
-    case 0x19:
+    case WEP_EGG:
         adaGrenade(no, attached);
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         adaGrenade(no, attached);
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         adaGrenade(no, attached);
         break;
-    case 7:
+    case WEP_SHOTGUN:
         adaWep07(attached);
         break;
-    case 0xC:
+    case WEP_TOMPSON:
         adaWep0C(attached);
         break;
-    case 0x30:
+    case WEP_ADA_BOW:
         adaWep30(attached);
         break;
-    case 4:
+    case WEP_XD9:
         adaWep04(attached);
         break;
     default:
@@ -357,12 +357,12 @@ void adaModelInit(u16 no, u16 attached)
     g_pl_flag = 1;
     g_wp_flag = 1;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
             wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
@@ -555,28 +555,28 @@ static void adaGrenade(u16 no, u16 attached)
     u32 wp_tex;
 
     switch (no) {
-    case 0x13:
+    case WEP_HAND_GRE:
     default:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 107);
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 109);
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 111);
         break;
-    case 0x19:
+    case WEP_EGG:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 126);
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 127);
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 128);
         break;
@@ -590,13 +590,13 @@ static void adaGrenade(u16 no, u16 attached)
     wp->parts->ang.y = 0.0f;
     wp->parts->ang.z = 0.0f;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         break;
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         wp->parts->sca.x = wp->parts->sca.y = wp->parts->sca.z = 0.5f;
         break;
     }
@@ -606,14 +606,14 @@ static void adaGrenade(u16 no, u16 attached)
         wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 8), NULL, 0, 4, 0);
             break;
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 9), NULL, 0, 4, 0);
             MotionSetCore(wp, &wp->motion, (void*)DataAdr(wk->wep_data, 10), NULL, 0, 4, 0);
             break;
@@ -767,18 +767,18 @@ void klauserModelInit(u16 no, u16 attached)
     pl->sca.x = pl->sca.y = pl->sca.z = klauser_sca;
     MotionClear(wp, 0);
     switch (no) {
-    case 0:
+    case WEP_NONE:
         klauserKnife(attached);
         break;
-    case 0x1C:
+    case WEP_KLAUSER_BOW:
         klauserWep1C(attached);
         break;
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         klauserGrenade(no, attached);
         break;
     default:
@@ -788,12 +788,12 @@ void klauserModelInit(u16 no, u16 attached)
     g_pl_flag = 1;
     g_wp_flag = 1;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
             wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
@@ -850,28 +850,28 @@ static void klauserGrenade(u16 no, u16 attached)
     u32 wp_tex;
 
     switch (no) {
-    case 0x13:
+    case WEP_HAND_GRE:
     default:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 107);
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 109);
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 111);
         break;
-    case 0x19:
+    case WEP_EGG:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 126);
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 127);
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 128);
         break;
@@ -885,13 +885,13 @@ static void klauserGrenade(u16 no, u16 attached)
     wp->parts->ang.y = 0.0f;
     wp->parts->ang.z = 0.0f;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         break;
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         wp->parts->sca.x = wp->parts->sca.y = wp->parts->sca.z = 0.5f;
         break;
     }
@@ -901,14 +901,14 @@ static void klauserGrenade(u16 no, u16 attached)
         wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
             break;
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
             break;
         }
@@ -937,18 +937,18 @@ void hunkModelInit(u16 no, u16 attached)
     pl->ang = hunk_ang;
     pl->sca.x = pl->sca.y = pl->sca.z = hunk_sca;
     switch (no) {
-    case 0:
+    case WEP_NONE:
         hunkKnife(attached);
         break;
-    case 0xB:
+    case WEP_MACHINEGUN:
         hunkWep0B(attached);
         break;
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         hunkGrenade(no, attached);
         break;
     default:
@@ -958,12 +958,12 @@ void hunkModelInit(u16 no, u16 attached)
     g_pl_flag = 1;
     g_wp_flag = 1;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
             wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
@@ -1018,28 +1018,28 @@ static void hunkGrenade(u16 no, u16 attached)
     u32 wp_tex;
 
     switch (no) {
-    case 0x13:
+    case WEP_HAND_GRE:
     default:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 107);
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 109);
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 111);
         break;
-    case 0x19:
+    case WEP_EGG:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 126);
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 127);
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 128);
         break;
@@ -1053,13 +1053,13 @@ static void hunkGrenade(u16 no, u16 attached)
     wp->parts->ang.y = 0.0f;
     wp->parts->ang.z = 0.0f;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         break;
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         wp->parts->sca.x = wp->parts->sca.y = wp->parts->sca.z = 0.5f;
         break;
     }
@@ -1069,14 +1069,14 @@ static void hunkGrenade(u16 no, u16 attached)
         wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
             break;
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
             break;
         }
@@ -1108,24 +1108,24 @@ void weskerModelInit(u16 no, u16 attached)
     pl->ang = wesker_ang;
     pl->sca.x = pl->sca.y = pl->sca.z = wesker_sca;
     switch (no) {
-    case 0:
+    case WEP_NONE:
         weskerKnife(attached);
         break;
-    case 2:
+    case WEP_RUGER:
         weskerWep02(attached);
         break;
-    case 6:
+    case WEP_GOVERNMENT:
         weskerWep06(attached);
         break;
-    case 0xA:
+    case WEP_HK_SNIPER:
         weskerWep0A(attached);
         break;
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         weskerGrenade(no, attached);
         break;
     default:
@@ -1135,12 +1135,12 @@ void weskerModelInit(u16 no, u16 attached)
     g_pl_flag = 1;
     g_wp_flag = 1;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
             wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
@@ -1217,28 +1217,28 @@ static void weskerGrenade(u16 no, u16 attached)
     u32 wp_tex;
 
     switch (no) {
-    case 0x13:
+    case WEP_HAND_GRE:
     default:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 107);
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 109);
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 111);
         break;
-    case 0x19:
+    case WEP_EGG:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 126);
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 127);
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 128);
         break;
@@ -1252,13 +1252,13 @@ static void weskerGrenade(u16 no, u16 attached)
     wp->parts->ang.y = 0.0f;
     wp->parts->ang.z = 0.0f;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         break;
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         wp->parts->sca.x = wp->parts->sca.y = wp->parts->sca.z = 0.5f;
         break;
     }
@@ -1268,14 +1268,14 @@ static void weskerGrenade(u16 no, u16 attached)
         wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
             break;
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
             break;
         }
@@ -1345,72 +1345,72 @@ void leonModelInit(u16 no, u16 attached)
     g_bl_flag = 0;
     g_pBl->be_flag &= ~BE_TRANS;
     switch (no) {
-    case 0:
+    case WEP_NONE:
         leonKnife(attached);
         break;
-    case 1:
+    case WEP_FN57:
         leonWep01(attached);
         break;
-    case 2:
+    case WEP_RUGER:
         leonWep02(attached);
         break;
-    case 3:
+    case WEP_MAUSER:
         leonWep03(attached);
         break;
-    case 4:
+    case WEP_XD9:
         leonWep04(attached);
         break;
-    case 5:
+    case WEP_CIVILIAN:
         leonWep05(attached);
         break;
-    case 6:
+    case WEP_GOVERNMENT:
         leonWep06(attached);
         break;
-    case 7:
+    case WEP_SHOTGUN:
         leonWep07(attached);
         break;
-    case 8:
+    case WEP_STRIKER:
         leonWep08(attached);
         break;
-    case 9:
+    case WEP_SNIPER:
         leonWep09(attached);
         break;
-    case 0xA:
+    case WEP_HK_SNIPER:
         leonWep0A(attached);
         break;
-    case 0xB:
+    case WEP_MACHINEGUN:
         leonWep0B(attached);
         break;
-    case 0xC:
+    case WEP_TOMPSON:
         leonWep0C(attached);
         break;
-    case 0xD:
+    case WEP_LAUNCHER:
         leonWep0D(attached);
         break;
-    case 0xE:
+    case WEP_MINE:
         leonWep0E(attached);
         break;
-    case 0xF:
+    case WEP_MAGNUM:
         leonWep0F(attached);
         break;
-    case 0x10:
+    case WEP_KNIFE:
         leonWep10(attached);
         break;
-    case 0x11:
+    case WEP_VP70:
         leonWep11(attached);
         break;
-    case 0x21:
+    case WEP_RIOT_GUN:
         leonWep21(attached);
         break;
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         leonGrenade(no, attached);
         break;
-    case 0x2E:
+    case WEP_LASER:
         leonWep2E(attached);
         break;
     default:
@@ -1420,12 +1420,12 @@ void leonModelInit(u16 no, u16 attached)
     g_pl_flag = 1;
     g_wp_flag = 1;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         if (ItemMgr.bulletNum(WeaponNo2WeaponId(no, attached))) {
             wp->be_flag |= BE_TRANS;
             g_wp_flag = 1;
@@ -1737,7 +1737,7 @@ static void leonWep0D(u16 attached)
     bl->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
     wp->sca.x = wp->sca.y = wp->sca.z = 1.0f;
     wp->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 1000.0f, 1000.0f, 0.0f }, 1);
-    if (ItemMgr.bulletNum(WeaponNo2WeaponId(0xD, attached)) == 0) {
+    if (ItemMgr.bulletNum(WeaponNo2WeaponId(WEP_LAUNCHER, attached)) == 0) {
         MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
         wp->be_flag &= ~BE_TRANS;
         bl->be_flag &= ~BE_TRANS;
@@ -1847,14 +1847,14 @@ static void leonGrenade(u16 no, u16 attached)
 
     pl->addModel(sscrnModInfoMgr.create(DataAdr(wk->wep_data, 4), DataAdr(pG->pl_data, 17)));
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 20), DataAdr(pG->pl_data, 17)));
         break;
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         pl->addModel(sscrnModInfoMgr.create(DataAdr(pG->pl_data, 21), DataAdr(pG->pl_data, 17)));
         break;
     }
@@ -1863,28 +1863,28 @@ static void leonGrenade(u16 no, u16 attached)
     u32 wp_tex;
 
     switch (no) {
-    case 0x13:
+    case WEP_HAND_GRE:
     default:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 107);
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 109);
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         mdl = DataAdr(pG->pl_data, 106);
         wp_tex = DataAdr(pG->pl_data, 111);
         break;
-    case 0x19:
+    case WEP_EGG:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 126);
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 127);
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         mdl = DataAdr(pG->pl_data, 125);
         wp_tex = DataAdr(pG->pl_data, 128);
         break;
@@ -1898,13 +1898,13 @@ static void leonGrenade(u16 no, u16 attached)
     wp->parts->ang.y = 0.0f;
     wp->parts->ang.z = 0.0f;
     switch (no) {
-    case 0x13:
-    case 0x16:
-    case 0x17:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         break;
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         wp->parts->sca.x = wp->parts->sca.y = wp->parts->sca.z = 0.5f;
         break;
     }
@@ -1914,14 +1914,14 @@ static void leonGrenade(u16 no, u16 attached)
         wp->be_flag &= ~BE_TRANS;
     } else {
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 5), NULL, 0, 4, 0);
             break;
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             MotionSetCore(pl, &pl->motion, (void*)DataAdr(wk->wep_data, 6), NULL, 0, 4, 0);
             MotionSetCore(wp, &wp->motion, (void*)DataAdr(wk->wep_data, 7), NULL, 0, 4, 0);
             break;
@@ -1954,7 +1954,7 @@ static void leonWep2E(u16 attached)
 
     bool is_on = false;
 
-    if (pG->wep_no == 0x2E) {
+    if (pG->wep_no == WEP_LASER) {
         is_on = ckState((cObjLaser*)pPL->wep->obj, 4);
     }
     if (is_on) {

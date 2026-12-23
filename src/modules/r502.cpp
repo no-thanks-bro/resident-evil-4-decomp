@@ -240,10 +240,10 @@ static void targetTask()
     for (;;) {
         if (hit->ckStatus() == 1) {
             switch (hit->dmg_info.kind) {
-            case 13:
-            case 15:
-            case 18:
-            case 19:
+            case WEP_LAUNCHER:
+            case WEP_MAGNUM:
+            case WEP_BLAST:
+            case WEP_HAND_GRE:
                 SndCall(6, 13, &pos, 0, 0, NULL);
                 break;
             default:

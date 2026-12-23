@@ -105,7 +105,7 @@ static void Shotgun_ready00(cPlayer* pl)
     pl->wep->turn = CamCtrl.getCameraDirection();
     pl->wep->lockInit();
     mot3.set(pl, WepData(24), WepData(24), WepData(24), 0, 3, cMot3::MODE_0, Shotgun_blend(pl), 0);
-    if (pG->wep_no == 8) {
+    if (pG->wep_no == WEP_STRIKER) {
         pl->motion.seq_speed = 1.4f;
     }
     mot3.move(m3r.now);
@@ -131,7 +131,7 @@ static void Shotgun_ready01(cPlayer* pl)
     }
     pl->motionMove();
 
-    float end = pG->wep_no == 8 ? 8.0f : 10.0f;
+    float end = pG->wep_no == WEP_STRIKER ? 8.0f : 10.0f;
     if (pl->motion.seq_frame >= end) {
         pl->motion.seq_speed = 1.0f;
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
@@ -264,7 +264,7 @@ static void Shotgun_fire00(cPlayer* pl)
 
     float ang = fRand1_1();
     u32 num = 13;
-    if (pG->wep_no == 8) {
+    if (pG->wep_no == WEP_STRIKER) {
         num = 19;
     }
     for (u32 i = 0; i < num; i++) {
@@ -359,11 +359,11 @@ static void Shotgun_fire01(cPlayer* pl)
         end = 37;
     } else {
         switch (pG->wep_no) {
-        case 8:
+        case WEP_STRIKER:
             end = 32;
             break;
-        case 7:
-        case 0x21:
+        case WEP_SHOTGUN:
+        case WEP_RIOT_GUN:
         default:
             end = 40;
             break;

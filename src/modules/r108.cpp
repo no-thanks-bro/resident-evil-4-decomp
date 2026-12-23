@@ -169,10 +169,10 @@ static void bellTask()
     for (;;) {
         if (em->ckStatus() == 1) {
             switch (em->dmg_info.kind) {
-            case 0x0D:
-            case 0x0F:
-            case 0x12:
-            case 0x13:
+            case WEP_LAUNCHER:
+            case WEP_MAGNUM:
+            case WEP_BLAST:
+            case WEP_HAND_GRE:
                 SndCall(6, 13, &pos, 0, 0, NULL);
                 break;
             default:

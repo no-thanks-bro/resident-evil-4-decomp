@@ -146,11 +146,11 @@ static void Em3aDamageCk(cEm3a* em)
     }
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
-        if (em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        if (em->dmg_info.kind == WEP_EGG || em->dmg_info.kind == WEP_EGG_BROWN || em->dmg_info.kind == WEP_EGG_GOLD) {
             return;
         }
         em->dmg_info.time = 1;
-        if (em->dmg_info.kind == 0x10) {
+        if (em->dmg_info.kind == WEP_KNIFE) {
             em->dmg_info.time = 0x11;
         }
         yarare = em->dmg_info.yarare;
@@ -158,9 +158,9 @@ static void Em3aDamageCk(cEm3a* em)
             EmDmBloodSet2(em, 2, 1, 0, 0, 0);
             if (wk->flag & 8) {
                 switch (em->dmg_info.kind) {
-                case 0x13:
-                case 0x29:
-                case 0x2D:
+                case WEP_HAND_GRE:
+                case WEP_HUNK_HAND_GRE:
+                case WEP_KLAUSER_BLADE:
                     if (yarare->dist2 > 1000000.0f) {
                         return;
                     }
@@ -931,7 +931,7 @@ static void Em3a_R1_05(cEm3a* em)
         SndStop(wk->se, 0);
         SndCall(8, 2, &em->pos, em->id, 0, em);
         if (em->type == 2) {
-            PlWepHitCheck2(NULL, &em->pos, &em->pos, 0x13, 3, 4000.0f);
+            PlWepHitCheck2(NULL, &em->pos, &em->pos, WEP_HAND_GRE, 3, 4000.0f);
         }
         em->setStatus(EM_STATUS_5);
         em->be_flag &= ~BE_TRANS;
@@ -1361,7 +1361,7 @@ static int Em3aGetDamage(cEm3a* em)
         near = 1;
     }
     damage = 100;
-    if (em->dmg_info.kind < 0x31) {
+    if (em->dmg_info.kind < WEP_NUM) {
         damage = GetWepDmVal(em, em->dmg_info.kind, near);
     }
     damage *= 5;
@@ -1557,7 +1557,7 @@ static bool Em3aGunShoot(cEm3a* em)
     PSMTXMultVec(parts->mat, &to, &to);
     hp = em->hp;
     em->hp = 0;
-    PlWepHitCheck2(NULL, &pos, &to, 0xC, 3, 6000.0f);
+    PlWepHitCheck2(NULL, &pos, &to, WEP_TOMPSON, 3, 6000.0f);
     yarare = EmAtkLineHitCk(&pos, &to, &hit, &normal, &attr);
     em->hp = hp;
     if (yarare == NULL) {

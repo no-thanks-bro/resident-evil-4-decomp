@@ -284,10 +284,10 @@ static void nestTask()
                 int damage;
 
                 switch (hit->dmg_info.kind) {
-                case 0xB:
-                case 0xC:
-                case 0x1B:
-                case 0x27:
+                case WEP_MACHINEGUN:
+                case WEP_TOMPSON:
+                case WEP_KLAUSER_MACHINEGUN:
+                case WEP_ADA_MACHINEGUN:
                     EmDmBloodSet2(hit, 1, 0x10, 0, 0, 2);
                     break;
                 default:
@@ -298,7 +298,7 @@ static void nestTask()
                     SndCall(6, 11, &pos, 0, 0, NULL);
                 }
                 damage = 100;
-                if (hit->dmg_info.kind < 0x31) {
+                if (hit->dmg_info.kind < WEP_NUM) {
                     damage = GetWepDmVal(hit, hit->dmg_info.kind, 0);
                     if (GetWepSizeGroup(hit->dmg_info.kind) == 0) {
                         damage = (u32)(damage * 0.64f);
@@ -728,7 +728,7 @@ static void chainDamage(int no, int obj_no, int hit_no, int flag)
 
             EmDmBloodSet2(hit, 1, 9, 0, 0, 4);
             damage = 100;
-            if (hit->dmg_info.kind < 0x31) {
+            if (hit->dmg_info.kind < WEP_NUM) {
                 damage = GetWepDmVal(hit, hit->dmg_info.kind, 0);
             }
             hit->hp -= damage;

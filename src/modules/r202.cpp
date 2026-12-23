@@ -418,7 +418,7 @@ static void ambushTask()
 
             pos.z -= 100.0f;
             pSUB->hp = 1;
-            PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 5000.0f);
+            PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 5000.0f);
             SceSleep(10);
             if (pSUB->hp <= 0) {
                 SceExit();

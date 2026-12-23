@@ -92,62 +92,62 @@ static void Em27DamageCk(cEm27* em)
 
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
-        if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A
-            || em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+        if (em->dmg_info.kind == WEP_KICK || em->dmg_info.kind == WEP_GRE_FIRE || em->dmg_info.kind == WEP_GRE_LIGHT || em->dmg_info.kind == WEP_KLAUSER_GRE_LIGHT
+            || em->dmg_info.kind == WEP_EGG || em->dmg_info.kind == WEP_EGG_BROWN || em->dmg_info.kind == WEP_EGG_GOLD) {
             return;
         }
         switch (em->dmg_info.kind) {
-        case 0x00:
-        case 0x01:
-        case 0x02:
-        case 0x03:
-        case 0x04:
-        case 0x07:
-        case 0x08:
-        case 0x0B:
-        case 0x0C:
-        case 0x10:
-        case 0x11:
-        case 0x1A:
-        case 0x1B:
-        case 0x21:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KNIFE:
+        case WEP_VP70:
+        case WEP_KNIFE_26:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_RIOT_GUN:
             damage = (Rnd() & 1) + 999;
             break;
-        case 0x05:
-        case 0x06:
-        case 0x09:
-        case 0x0A:
-        case 0x0D:
-        case 0x0E:
-        case 0x0F:
-        case 0x12:
-        case 0x13:
-        case 0x14:
-        case 0x15:
-        case 0x16:
-        case 0x17:
-        case 0x18:
-        case 0x1C:
-        case 0x1D:
-        case 0x1E:
-        case 0x22:
-        case 0x23:
-        case 0x24:
-        case 0x25:
-        case 0x26:
-        case 0x27:
-        case 0x28:
-        case 0x29:
-        case 0x2A:
-        case 0x2B:
-        case 0x2C:
-        case 0x2D:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_LAUNCHER:
+        case WEP_MINE:
+        case WEP_MAGNUM:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_ENEMY:
+        case WEP_KLAUSER_BOW:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_HAND_GRE:
+        case WEP_ADA_HAND:
+        case WEP_HUNK_HAND:
+        case WEP_ROUND_KICK:
+        case WEP_WESKER_BLOW:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_MACHINEGUN:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_HUNK_HAND_GRE:
+        case WEP_KLAUSER_GRE_LIGHT:
+        case WEP_WESKER_RUGER:
+        case WEP_WESKER_GOVERNMENT:
+        case WEP_KLAUSER_BLADE:
         default:
             damage = 9999;
             break;
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             return;
         }
         LifeDownSet2(em, damage, 0, 0);
@@ -183,12 +183,12 @@ static void Em27DamageCk(cEm27* em)
 
             /* FAKE: the kind of the hit is read here, but what it was for is not known: nothing uses the result */
             switch (em->dmg_info.kind) {
-            case 0x00:
-            case 0x01:
+            case WEP_NONE:
+            case WEP_FN57:
                 type = 1;
                 break;
-            case 0x02:
-            case 0x03:
+            case WEP_RUGER:
+            case WEP_MAUSER:
                 type = 2;
                 break;
             }

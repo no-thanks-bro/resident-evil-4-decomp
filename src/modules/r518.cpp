@@ -353,7 +353,7 @@ static void ropeTask()
     u32 frame = (u32)MotionGetMaxFrame(&pPL->motion);
     for (u32 i = 0; i < frame; i++) {
         if (i > 60 && i < frame - 30) {
-            PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, 0x13, 2, 1500.0f);
+            PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, WEP_HAND_GRE, 2, 1500.0f);
         }
         SceSleep(1);
         if (i == 80) {

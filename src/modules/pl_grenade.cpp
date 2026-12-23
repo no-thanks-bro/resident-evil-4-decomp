@@ -416,20 +416,20 @@ static void Grenade_throw(cPlayer* pl)
     u32 id;
 
     switch (pG->wep_no) {
-    case 19:
+    case WEP_HAND_GRE:
     default:
         id = 0x1a;
         break;
-    case 22:
+    case WEP_GRE_FIRE:
         id = 0x29;
         break;
-    case 23:
-    case 42:
+    case WEP_GRE_LIGHT:
+    case WEP_KLAUSER_GRE_LIGHT:
         id = 0x2a;
         break;
-    case 25:
-    case 31:
-    case 32:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         id = 0x3a;
         break;
     }
@@ -437,22 +437,22 @@ static void Grenade_throw(cPlayer* pl)
     cSubWep* wep = (cSubWep*)ObjMgr.createBack(id);
     if (wep != NULL) {
         switch (pG->wep_no) {
-        case 19:
+        case WEP_HAND_GRE:
             wep->type = 0;
             break;
-        case 22:
+        case WEP_GRE_FIRE:
             wep->type = 1;
             break;
-        case 23:
+        case WEP_GRE_LIGHT:
             wep->type = 2;
             break;
-        case 25:
+        case WEP_EGG:
             wep->type = 3;
             break;
-        case 31:
+        case WEP_EGG_BROWN:
             wep->type = 4;
             break;
-        case 32:
+        case WEP_EGG_GOLD:
             wep->type = 5;
             break;
         }

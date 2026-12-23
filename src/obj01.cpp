@@ -12,6 +12,7 @@
 #include "rnd.h"
 #include "sub.h"
 #include "vu0math.h"
+#include "wep_no.h"
 
 
 static int Obj01_Fall(cObj01* obj);
@@ -56,7 +57,7 @@ void cObj01::move00()
                     }
                     SndCall(1, 0x14, &pos, 0, 0, NULL);
                 }
-                PlWepHitCheck2(NULL, &pos, &pos, 0x13, 0, 6000.0f);
+                PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 0, 6000.0f);
                 STA_ON(STATUS_FLAG_22);
                 pG->sound_pos = pos;
                 pG->sound_kind = 1;

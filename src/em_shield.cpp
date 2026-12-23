@@ -150,19 +150,19 @@ static void checkDamage(cEmShield* em)
         SndCall(8, 0xAC, &parts->world, wk->parent->id, 0, em);
     }
     switch (em->dmg_info.kind) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0xB:
-    case 0x10:
-    case 0x11:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x2B:
+    case WEP_NONE:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MACHINEGUN:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_WESKER_RUGER:
     default:
         if (yarare->parts_no != 0 && --wk->life <= 0) {
             wk->break_num++;
@@ -201,13 +201,13 @@ static void checkDamage(cEmShield* em)
             EmDmBloodSet2(em, 0x10, 0x60, 0, 0, 0);
         }
         break;
-    case 5:
-    case 6:
-    case 9:
-    case 0xA:
-    case 0xF:
-    case 0x28:
-    case 0x2C:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MAGNUM:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_WESKER_GOVERNMENT:
         if (yarare->parts_no != 0) {
             wk->break_num++;
             wk->life = (u8)(Rnd() % 3) + 2;
@@ -245,13 +245,13 @@ static void checkDamage(cEmShield* em)
             EmDmBloodSet2(em, 0x10, 0x60, 0, 0, 0);
         }
         break;
-    case 0xD:
-    case 0x12:
-    case 0x13:
-    case 0x15:
-    case 0x1C:
-    case 0x29:
-    case 0x2D:
+    case WEP_LAUNCHER:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_SPEAR:
+    case WEP_KLAUSER_BOW:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_KLAUSER_BLADE:
         parts = em->getPartsPtr(0);
         pos = parts->world;
         Matrix2AxisAngle(parts->mat, ang);
@@ -265,9 +265,9 @@ static void checkDamage(cEmShield* em)
             SndCall(8, 0xAE, &parts->world, wk->parent->id, 0, em);
         }
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (yarare->dist2 > 64000000.0f) {
             break;
         }

@@ -99,11 +99,11 @@ static void Em18DamageCk(cEm18* em)
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
         em->dmg_info.time = 1;
-        if (em->dmg_info.kind == 0x10) {
+        if (em->dmg_info.kind == WEP_KNIFE) {
             em->dmg_info.time = 0x11;
         }
-        if (em->dmg_info.kind != 0x14 && em->dmg_info.kind != 0x16 && em->dmg_info.kind != 0x17 && em->dmg_info.kind != 0xE
-            && em->dmg_info.kind != 0x19 && em->dmg_info.kind != 0x1F && em->dmg_info.kind != 0x20) {
+        if (em->dmg_info.kind != WEP_KICK && em->dmg_info.kind != WEP_GRE_FIRE && em->dmg_info.kind != WEP_GRE_LIGHT && em->dmg_info.kind != WEP_MINE
+            && em->dmg_info.kind != WEP_EGG && em->dmg_info.kind != WEP_EGG_BROWN && em->dmg_info.kind != WEP_EGG_GOLD) {
             em->hp = 0;
             Em18BloodSet(em);
             SndCall(8, 4, &em->pos, em->id, 0, NULL);
@@ -121,38 +121,38 @@ static void Em18BloodSet(cEm18* em)
     YARARE_INFO* yarare = em->dmg_info.yarare;
 
     switch (em->dmg_info.kind) {
-    case 0x07:
-    case 0x08:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
         if (yarare->dist2 < 36000000.0f) {
             EmDmBloodSet2(em, 0x15, 1, 0, 0, 0);
         } else {
             EmDmBloodSet2(em, 0x15, 0, 0, 0, 0);
         }
         break;
-    case 0x01:
-    case 0x02:
-    case 0x03:
-    case 0x04:
-    case 0x09:
-    case 0x0A:
-    case 0x0B:
-    case 0x0C:
-    case 0x10:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KNIFE:
         EmDmBloodSet2(em, 0x15, 0, 0, 0, 0);
         break;
-    case 0x05:
-    case 0x06:
-    case 0x0D:
-    case 0x0E:
-    case 0x0F:
-    case 0x12:
-    case 0x13:
-    case 0x15:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_SPEAR:
         EmDmBloodSet2(em, 0x15, 1, 0, 0, 0);
         break;
-    case 0x00:
-    case 0x11:
-    case 0x14:
+    case WEP_NONE:
+    case WEP_VP70:
+    case WEP_KICK:
         break;
     }
 }

@@ -87,13 +87,13 @@ void cObjRocket::move()
             }
             AddWaterPower(pos, 1.0f);
             SndCall(1, 0x17, &pos, 0, 0, NULL);
-            PlWepHitCheck2(NULL, &last_pos, &pos, 0x12, 0, bomb_range);
+            PlWepHitCheck2(NULL, &last_pos, &pos, WEP_BLAST, 0, bomb_range);
             r_no[0] = 2;
-        } else if (PlWepHitCheck2(NULL, &last_pos, &pos, 0xD, 1, 3000.0f)) {
+        } else if (PlWepHitCheck2(NULL, &last_pos, &pos, WEP_LAUNCHER, 1, 3000.0f)) {
             STA_ON(STATUS_FLAG_22);
             pG->sound_pos = pos;
             pG->sound_kind = 1;
-            PlWepHitCheck2(NULL, &last_pos, &pos, 0x12, 0, bomb_range);
+            PlWepHitCheck2(NULL, &last_pos, &pos, WEP_BLAST, 0, bomb_range);
             EstSet(NULL, -1, &pos, NULL, EST_COMMON, 0x27, 0, 10, NULL, NULL);
             SndCall(1, 0x14, &pos, 0, 0, NULL);
             r_no[0] = 2;
@@ -133,7 +133,7 @@ void cObjRocket::move()
                 pG->sound_pos = pos;
                 pG->sound_kind = 1;
                 SndCall(1, 0x14, &pos, 0, 0, NULL);
-                PlWepHitCheck2(NULL, &last_pos, &pos, 0x12, 0, bomb_range);
+                PlWepHitCheck2(NULL, &last_pos, &pos, WEP_BLAST, 0, bomb_range);
                 r_no[0] = 2;
             }
         }

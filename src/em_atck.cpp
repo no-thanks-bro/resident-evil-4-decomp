@@ -191,19 +191,19 @@ void EmDmBloodSet(cEm* em)
         v.z = pos.z + fRand1_1() * 250.0f;
         EstSet(NULL, 0xFFFFFFFF, &v, &ang, 0U, 2, 0, 0, NULL, NULL);
         break;
-    case 0x01:
-    case 0x02:
-    case 0x03:
-    case 0x04:
-    case 0x0B:
-    case 0x0C:
-    case 0x10:
-    case 0x11:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x2B:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_WESKER_RUGER:
         EstSet(NULL, 0xFFFFFFFF, &pos, &ang, 0U, 0, 0, 0, NULL, NULL);
         if (Rnd() & 1) {
             v.x = pos.x + fRand1_1() * 150.0f;
@@ -441,7 +441,7 @@ YARARE_INFO* yarareShotCk(cEm* em, tagVec* box, tagVec* from, u16 wep)
         if (dist > min) {
             continue;
         }
-        if (EatMgr.hitCheck(*from, center, NULL, NULL, 0, wep != 0x10 ? 0x400000 : 0)) {
+        if (EatMgr.hitCheck(*from, center, NULL, NULL, 0, wep != WEP_KNIFE ? 0x400000 : 0)) {
             continue;
         }
         PSVECSubtract(&center, (Vec*)from, &v);
@@ -941,7 +941,7 @@ int GetWepTargetList(tagVec* box, tagVec* from, tagTARGET_WK* list, u32 max, u16
         if (em->dmg_info.isDamage()) {
             continue;
         }
-        if (wep == 0x0E && em->id == EM_ID_MINE) {
+        if (wep == WEP_MINE && em->id == EM_ID_MINE) {
             continue;
         }
         YARARE_INFO* yarare = yarareShotCk(em, box, from, wep);
@@ -1010,7 +1010,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
     YARARE_INFO* yarare;
     cParts* parts;
 
-    u32 attr = wep != 0x10 ? 0x400000 : 0;
+    u32 attr = wep != WEP_KNIFE ? 0x400000 : 0;
     wall = EatMgr.hitCheck(*from, *to, hit, normal, 0, attr);
     if (wall) {
         dist = SQ_DIST(from, hit);
@@ -1035,7 +1035,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
     first_em = NULL;
     for (i = 0; i < (int)EmMgr.getArrayNum(); i++) {
         em = EmMgr.at(i);
-        if (wep == 0x2E) {
+        if (wep == WEP_LASER) {
             break;
         }
         if (!em->isAlive()) {
@@ -1097,7 +1097,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         if (em->id < 0x10 && em->id != 3 && em->id != 4) {
             continue;
         }
-        if (wep == 0x2E) {
+        if (wep == WEP_LASER) {
             switch (em->id) {
             case 0x5D:
                 if (em->type != 3) {
@@ -1159,7 +1159,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
         switch (em->id) {
         case 0x52:
         case 0x5F:
-            if (wep == 0x0E) {
+            if (wep == WEP_MINE) {
                 continue;
             }
             break;
@@ -1192,7 +1192,7 @@ int GetWepTargetList2(tagVec* from, tagVec* to, tagTARGET_WK* list, u32 max, tag
             break;
         }
         float len = dist;
-        if (wep == 0x10 && (em->id == EM_ID_BOX || em->id == EM_ID_ITEM)) {
+        if (wep == WEP_KNIFE && (em->id == EM_ID_BOX || em->id == EM_ID_ITEM)) {
             len = 1e16f;
         }
         yarare = emLineAtCk(em, from, to, len, wep);
@@ -1258,9 +1258,9 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
     int j;
 
     switch (wep) {
-    case 0x0D:
-    case 0x12:
-    case 0x13:
+    case WEP_LAUNCHER:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
         PlBombHitCk(pos, r);
         break;
     }
@@ -1282,16 +1282,16 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
         if (em->dmg_info.isDamage()) {
             continue;
         }
-        if (wep == 0x0E && em->id == EM_ID_MINE) {
+        if (wep == WEP_MINE && em->id == EM_ID_MINE) {
             continue;
         }
         if (flag & 1 && (em->id == 3 || em->id == 4)) {
             continue;
         }
-        if ((wep == 0x14 || wep == 0x17) && em->id == 3) {
+        if ((wep == WEP_KICK || wep == WEP_GRE_LIGHT) && em->id == 3) {
             continue;
         }
-        if (wep == 0x2E) {
+        if (wep == WEP_LASER) {
             switch (em->id) {
             case 0x5D:
                 if (em->type != 3) {
@@ -1377,10 +1377,10 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
         }
         float h = size;
         switch (wep) {
-        case 0x0D:
-        case 0x12:
-        case 0x13:
-        case 0x2D:
+        case WEP_LAUNCHER:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_KLAUSER_BLADE:
             if (h > 2000.0f) {
                 h = 2000.0f;
             }
@@ -1422,7 +1422,7 @@ int GetWepTargetListBomb(tagVec* pos, float r, tagTARGET_WK* list, u32 max, u16 
         PSVECAdd(&top, &base, &center);
         PSVECScale(&center, &center, 0.5f);
         if (!(yarare->flag & 0x80)) {
-            u32 attr = wep != 0x10 ? 0x400000 : 0;
+            u32 attr = wep != WEP_KNIFE ? 0x400000 : 0;
             if (SQ_DIST(pos, &center) > (size * 0.3f) * (size * 0.3f) || em->id == 3 || em->id == 4 || em->id == 0x39) {
                 if (EatMgr.hitCheck(*pos, center, NULL, NULL, 0, attr)) {
                     continue;
@@ -1482,9 +1482,9 @@ int PlBombHitCk(tagVec* pos, float r)
         return 0;
     }
     float max;
-    if (pG->wep_no == 0x0D && pG->wep_type == 2) {
+    if (pG->wep_no == WEP_LAUNCHER && pG->wep_type == 2) {
         max = 1500.0f;
-    } else if (pG->wep_no == 0x30) {
+    } else if (pG->wep_no == WEP_ADA_BOW) {
         max = 1500.0f;
     } else {
         max = 3000.0f;
@@ -1914,7 +1914,7 @@ int EmAtkHitCk(ATK_INFO* atk, tagVec* pos, tagVec* from, u32 pl_only)
     }
     YARARE_INFO* yarare = EmAtkHitSubCk2(atk, pos, from);
     if (yarare) {
-        pSUB->dmg_info.set(0, 10, 0x18, *from, yarare->dist2, yarare);
+        pSUB->dmg_info.set(0, 10, WEP_ENEMY, *from, yarare->dist2, yarare);
         ret |= 2;
     }
     return ret;
@@ -2107,7 +2107,7 @@ void EmAtkSetDamagePL(YARARE_INFO* yarare, ATK_INFO* atk, tagVec* pos, tagVec* f
 void EmAtkSetDamageSub(YARARE_INFO* yarare, ATK_INFO* atk, tagVec* pos, tagVec* from)
 {
     if (pSUB) {
-        pSUB->dmg_info.set(0, 10, 0x18, *pos, yarare->dist2, yarare);
+        pSUB->dmg_info.set(0, 10, WEP_ENEMY, *pos, yarare->dist2, yarare);
     }
 }
 
@@ -3123,13 +3123,13 @@ int CheckInWater(cEm* em, u32 parts)
 int HandgunCk(u16 wep)
 {
     switch (wep) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0x11:
-    case 0x26:
-    case 0x2B:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_VP70:
+    case WEP_ADA_RUGER:
+    case WEP_WESKER_RUGER:
         return 1;
     }
     return 0;

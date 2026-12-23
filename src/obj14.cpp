@@ -150,7 +150,7 @@ static void Bell_Damage(cObjBell* obj)
         return;
     }
     u32 weapon = wk->hit->ckDmgWeapon();
-    if (weapon == 0) {
+    if (weapon == WEP_NONE) {
         return;
     }
     switch (weapon) {
@@ -159,9 +159,9 @@ static void Bell_Damage(cObjBell* obj)
             EmDmBloodSet2(wk->hit, 1, 5, 0, 0, 0);
         }
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (pG->room_no != 4) {
             EmDmBloodSet2(wk->hit, 1, 6, 0, 0, 0);
         }
@@ -170,28 +170,28 @@ static void Bell_Damage(cObjBell* obj)
     SndCall(6, 0xE, &obj->pos, 0, 0, NULL);
     wk->ring_time = 90;
     switch (weapon) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0xE:
-    case 0x11:
-    case 0x26:
-    case 0x2B:
+    case WEP_NONE:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MINE:
+    case WEP_VP70:
+    case WEP_ADA_RUGER:
+    case WEP_WESKER_RUGER:
         power = 50.0f;
         break;
-    case 0xB:
-    case 0xC:
-    case 0x19:
-    case 0x1B:
-    case 0x1D:
-    case 0x1F:
-    case 0x20:
-    case 0x27:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_EGG:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
+    case WEP_ADA_MACHINEGUN:
         power = 30.0f;
         break;
-    case 0x2D:
+    case WEP_KLAUSER_BLADE:
     default:
         power = 100.0f;
         break;

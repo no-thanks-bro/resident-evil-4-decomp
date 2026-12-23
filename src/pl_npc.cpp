@@ -743,13 +743,13 @@ void cSubChar::moveBehind()
     default:
         ofs = &atckPos;
         break;
-    case 13:
-    case 19:
-    case 22:
-    case 23:
-    case 25:
-    case 31:
-    case 32:
+    case WEP_LAUNCHER:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         ofs = &atckPos2;
         break;
     }
@@ -3363,35 +3363,35 @@ void cSubChar::damageCheck()
         Vec dir;
 
         switch (dmg_info.kind) {
-        case 25:
-        case 31:
-        case 32:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             return;
         }
         dmg_info.flag = 0;
         blood = 14;
         switch (dmg_info.kind) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 11:
-        case 17:
-        case 20:
-        case 21:
-        case 26:
-        case 27:
-        case 29:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_MACHINEGUN:
+        case WEP_VP70:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_KNIFE_26:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
             blood = 15;
             break;
         }
         EmDmBloodSet2(self, 4, blood, 0, 0, 0);
         if (EmGetDmPos(self, &p, &dir)) {
             switch (dmg_info.kind) {
-            case 13:
-            case 18:
-            case 19:
+            case WEP_LAUNCHER:
+            case WEP_BLAST:
+            case WEP_HAND_GRE:
                 SndCall(8, 0x54, &p, id, 0, NULL);
                 break;
             default:
@@ -3404,37 +3404,37 @@ void cSubChar::damageCheck()
             }
         }
         switch (dmg_info.kind) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 7:
-        case 8:
-        case 9:
-        case 10:
-        case 11:
-        case 14:
-        case 16:
-        case 17:
-        case 20:
-        case 21:
-        case 22:
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
-        case 29:
-        case 30:
-        case 31:
-        case 32:
-        case 33:
-        case 45:
-        case 46:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_MINE:
+        case WEP_KNIFE:
+        case WEP_VP70:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_ENEMY:
+        case WEP_EGG:
+        case WEP_KNIFE_26:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_KLAUSER_BOW:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_HAND_GRE:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_RIOT_GUN:
+        case WEP_KLAUSER_BLADE:
+        case WEP_LASER:
         case 47:
             return;
         }
@@ -3461,9 +3461,9 @@ void cSubChar::damageCheck()
         }
         STA_OFF(STATUS_FLAG_3C);
         break;
-    case 13:
-    case 18:
-    case 19:
+    case WEP_LAUNCHER:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
         dmg_info.time = 1;
         if (pG->room_no == 0x200 || pG->room_no == 0x118) {
             if (pG->sub_costume == 2) {
@@ -3485,7 +3485,7 @@ void cSubChar::damageCheck()
         }
         STA_OFF(STATUS_FLAG_3C);
         break;
-    case 24:
+    case WEP_ENEMY:
         dmg_info.time = 60;
         LifeDownSet2(this, 300, 0, 0);
         if (pG->sub_life > 0) {
@@ -3497,9 +3497,9 @@ void cSubChar::damageCheck()
         }
         STA_OFF(STATUS_FLAG_3C);
         break;
-    case 25:
-    case 31:
-    case 32:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         if (r_no[0] != 5) {
             setRno(1, 0, 0, 0);
             if (Front_check(this, pPL, PI / 2.0f)) {
@@ -3509,8 +3509,8 @@ void cSubChar::damageCheck()
             }
         }
         break;
-    case 14:
-    case 23:
+    case WEP_MINE:
+    case WEP_GRE_LIGHT:
         break;
     }
     dmg_info.flag = 0;

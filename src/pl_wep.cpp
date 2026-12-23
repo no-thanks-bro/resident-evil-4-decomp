@@ -62,73 +62,73 @@ void cPlayer::weaponRelease()
     }
     if ((pl_flag & 1) == 0) {
         switch (pG->loaded_wep_no) {
-        case 0:
+        case WEP_NONE:
             break;
-        case 1:
+        case WEP_FN57:
             EspDataRelease(0x38, 1, 1);
             break;
-        case 2:
-        case 3:
+        case WEP_RUGER:
+        case WEP_MAUSER:
         case 18:
             EspDataRelease(0x39, 1, 1);
             break;
-        case 4:
+        case WEP_XD9:
             EspDataRelease(0x3B, 1, 1);
             break;
-        case 5:
+        case WEP_CIVILIAN:
             EspDataRelease(0x3C, 1, 1);
             break;
-        case 6:
+        case WEP_GOVERNMENT:
             EspDataRelease(0x3D, 1, 1);
             break;
-        case 7:
-        case 33:
+        case WEP_SHOTGUN:
+        case WEP_RIOT_GUN:
             EspDataRelease(0x3E, 1, 1);
             break;
-        case 8:
+        case WEP_STRIKER:
             EspDataRelease(0x3F, 1, 1);
             break;
-        case 9:
+        case WEP_SNIPER:
             EspDataRelease(0x40, 1, 1);
             break;
-        case 10:
+        case WEP_HK_SNIPER:
             EspDataRelease(0x47, 1, 1);
             break;
-        case 11:
+        case WEP_MACHINEGUN:
         case 20:
             EspDataRelease(0x48, 1, 1);
             break;
-        case 12:
+        case WEP_TOMPSON:
             EspDataRelease(0x49, 1, 1);
             break;
-        case 13:
+        case WEP_LAUNCHER:
             EspDataRelease(0x4A, 1, 1);
             break;
-        case 14:
+        case WEP_MINE:
             EspDataRelease(0x4B, 1, 1);
             break;
-        case 15:
+        case WEP_MAGNUM:
             EspDataRelease(0x4C, 1, 1);
             break;
-        case 16:
+        case WEP_KNIFE:
             EspDataRelease(0x4D, 1, 1);
             break;
-        case 17:
+        case WEP_VP70:
             EspDataRelease(0x4E, 1, 1);
             break;
-        case 19:
-        case 22:
-        case 23:
-        case 25:
-        case 31:
-        case 32:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             EspDataRelease(0x50, 1, 1);
             break;
-        case 28:
-        case 48:
+        case WEP_KLAUSER_BOW:
+        case WEP_ADA_BOW:
             EspDataRelease(0x53, 1, 1);
             break;
-        case 46:
+        case WEP_LASER:
             EspDataRelease(0x57, 1, 1);
             break;
         }
@@ -183,29 +183,29 @@ int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
     PSVECAdd(&box[5], &pos, &pos);
     PSVECScale(&pos, &pos, 0.25f);
     switch (no) {
-    case 1:
+    case WEP_FN57:
         max = 2;
         if (pG->power_level >= 6) {
             max = 5;
         }
         break;
-    case 5:
-    case 6:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
         max = 3;
         break;
-    case 9:
-    case 10:
-    case 15:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MAGNUM:
         max = 5;
         break;
-    case 13:
-    case 16:
-    case 18:
-    case 19:
-    case 20:
-    case 22:
-    case 23:
-    case 45:
+    case WEP_LAUNCHER:
+    case WEP_KNIFE:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_KICK:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_KLAUSER_BLADE:
         max = 20;
         break;
     default:
@@ -224,14 +224,14 @@ int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
         cDmgInfo* dmg = &list[i].em->dmg_info;
 
         switch (no) {
-        case 20:
-        case 23:
+        case WEP_KICK:
+        case WEP_GRE_LIGHT:
             if (list[i].em->id == 3) {
                 continue;
             }
             break;
-        case 9:
-        case 10:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
             if ((list[i].em->id == 3 || list[i].em->id == 4) && i != 0) {
                 continue;
             }
@@ -246,7 +246,7 @@ int PlWepHitCheck(cPlayer* pl, Vec* box, u16 no, u32 kind)
                 dmg->flag |= 0x10;
             }
         }
-        if (no == 1 && list[i].em->id == 3 && pG->sub_costume == 2) {
+        if (no == WEP_FN57 && list[i].em->id == 3 && pG->sub_costume == 2) {
             break;
         }
     }
@@ -269,32 +269,32 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
     u32 part;
 
     switch (no) {
-    case 1:
+    case WEP_FN57:
         max = 2;
         if (pG->power_level >= 6) {
             max = 5;
         }
         break;
-    case 5:
-    case 6:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
         max = 3;
         break;
-    case 9:
-    case 10:
-    case 15:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MAGNUM:
         max = 5;
         break;
-    case 16:
-    case 18:
-    case 19:
-    case 20:
-    case 22:
-    case 23:
-    case 45:
-    case 46:
+    case WEP_KNIFE:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_KICK:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_KLAUSER_BLADE:
+    case WEP_LASER:
         max = 20;
         break;
-    case 48:
+    case WEP_ADA_BOW:
     default:
         max = 1;
         break;
@@ -310,16 +310,16 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
     norm.y = 0.0f;
     norm.z = 0.0f;
     switch (no) {
-    case 18:
-    case 19:
-    case 20:
-    case 22:
-    case 23:
-    case 41:
-    case 45:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_KICK:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_KLAUSER_BLADE:
         num = GetWepTargetListBomb(start, range, list, max, no, part);
         break;
-    case 46:
+    case WEP_LASER:
         if (pPL->laser_full != 1) {
             num = GetWepTargetListBomb(start, range, list, max, no, part);
             break;
@@ -333,13 +333,13 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
         cDmgInfo* dmg = &list[i].em->dmg_info;
 
         switch (no) {
-        case 20:
+        case WEP_KICK:
             if (list[i].em->id == 3) {
                 continue;
             }
             break;
-        case 9:
-        case 10:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
             if ((list[i].em->id == 3 || list[i].em->id == 4) && i != 0) {
                 continue;
             }
@@ -357,16 +357,16 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
             }
         }
         switch (no) {
-        case 25:
-        case 31:
-        case 32:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             EmDmBloodSet2(list[i].em, 0, 0x44, 0, 0, 0);
             break;
         }
         if (list[i].em->id == 0x38) {
             break;
         }
-        if (no == 1 && list[i].em->id == 3 && pG->sub_costume == 2) {
+        if (no == WEP_FN57 && list[i].em->id == 3 && pG->sub_costume == 2) {
             break;
         }
     }
@@ -384,9 +384,9 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
         checkWaterHit(start, end, no);
         pG->sound_pos = pl->wep->obj->aim_pos;
         switch (no) {
-        case 13:
-        case 18:
-        case 19:
+        case WEP_LAUNCHER:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
             pG->sound_kind = 1;
             break;
         default:
@@ -397,57 +397,57 @@ int PlWepHitCheck2(cPlayer* pl, Vec* start, Vec* end, u16 no, u32 kind, float ra
     if (!(kind & 2) && num == 0) {
         STA_ON(STATUS_FLAG_47);
         switch (no) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 6:
-        case 17:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_VP70:
             GameAddPoint(LVADD_4);
             break;
-        case 7:
-        case 8:
-        case 33:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             GameAddPoint(LVADD_5);
             break;
-        case 9:
-        case 10:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
             GameAddPoint(LVADD_7);
             break;
-        case 11:
-        case 12:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
             if (ItemMgr.bulletNumCurrent() % 5 == 0) {
                 GameAddPoint(LVADD_8);
             }
             break;
-        case 15:
-        case 19:
+        case WEP_MAGNUM:
+        case WEP_HAND_GRE:
             GameAddPoint(LVADD_6);
             break;
         }
     }
     if (pl && pl->id == 0 && !STA_CK(STATUS_FLAG_0E)) {
         switch (PlGetWeaponNo()) {
-        case 0:
-        case 13:
-        case 14:
-        case 16:
-        case 18:
-        case 19:
-        case 20:
-        case 22:
-        case 23:
-        case 25:
-        case 26:
-        case 31:
-        case 32:
-        case 46:
+        case WEP_NONE:
+        case WEP_LAUNCHER:
+        case WEP_MINE:
+        case WEP_KNIFE:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_KICK:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_KNIFE_26:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_LASER:
             break;
-        case 7:
-        case 8:
-        case 33:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             if (kind & 4) {
                 break;
             }
@@ -481,13 +481,13 @@ int PlWepHitCheck3(Vec* pos, u16 no, float range, u32 max)
         cDmgInfo* dmg = &list[i].em->dmg_info;
 
         switch (no) {
-        case 20:
+        case WEP_KICK:
             if (list[i].em->id == 3) {
                 continue;
             }
             break;
-        case 9:
-        case 10:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
             if ((list[i].em->id == 3 || list[i].em->id == 4) && i != 0) {
                 continue;
             }
@@ -544,14 +544,14 @@ void cPlWep::setTrans(bool on, u32 no)
         default:
             obj->setDisp(2, on);
             break;
-        case 13:
+        case WEP_LAUNCHER:
             no = 1;
-        case 19:
-        case 22:
-        case 23:
-        case 25:
-        case 31:
-        case 32:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             if (no & 1) {
                 obj->setDisp(2, on);
             }
@@ -803,37 +803,37 @@ void PlWepLockCtrl(cPlayer* pl, u8)
         limit = 12.0f * DEG_TO_RAD;
         pitch = turn;
         break;
-    case 4:
+    case WEP_XD9:
         limit = PI * 0.02f;
         turn = 1.5f;
         pitch = 1.2f;
         break;
-    case 7:
+    case WEP_SHOTGUN:
         turn = 0.8f;
         limit = 6.0f * DEG_TO_RAD;
         pitch = turn;
         break;
-    case 8:
+    case WEP_STRIKER:
         turn = 0.9f;
         limit = 3.0f * DEG_TO_RAD;
         pitch = turn;
         break;
-    case 33:
+    case WEP_RIOT_GUN:
         turn = 1.04f;
         limit = 6.0f * DEG_TO_RAD;
         pitch = turn;
         break;
-    case 11:
-    case 12:
-    case 27:
-    case 29:
-    case 39:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         turn = 1.15f;
         limit = 0.375f * DEG_TO_RAD;
         pitch = turn;
         break;
-    case 14:
-    case 19:
+    case WEP_MINE:
+    case WEP_HAND_GRE:
         if (pG->wep_type == 0) {
             turn = 1.0f;
             limit = 12.0f * DEG_TO_RAD;
@@ -844,22 +844,22 @@ void PlWepLockCtrl(cPlayer* pl, u8)
             pitch = 1.5f;
         }
         break;
-    case 22:
-    case 23:
-    case 25:
-    case 31:
-    case 32:
-    case 41:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
+    case WEP_HUNK_HAND_GRE:
         limit = 0.375f * DEG_TO_RAD;
         turn = 1.2f;
         pitch = 1.5f;
         break;
-    case 16:
+    case WEP_KNIFE:
         limit = 6.0f * DEG_TO_RAD;
         turn = 1.2f;
         pitch = 1.5f;
         break;
-    case 13:
+    case WEP_LAUNCHER:
         turn = 1.0f;
         limit = 0.375f * DEG_TO_RAD;
         pitch = turn;
@@ -1033,17 +1033,17 @@ static void checkWaterHit(Vec* start, Vec* end, u8 no)
         setWaterHit(&cross);
     }
     switch (no) {
-    case 5:
-    case 6:
-    case 15:
-    case 44:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_MAGNUM:
+    case WEP_WESKER_GOVERNMENT:
         for (int i = 0; i < 3; i++) {
             Vec pos;
 
             pos.x = end->x + fRand1_1() * 2000.0f;
             pos.y = end->y + fRand1_1() * 2000.0f;
             pos.z = end->z + fRand1_1() * 2000.0f;
-            checkWaterHit(start, &pos, 2);
+            checkWaterHit(start, &pos, WEP_RUGER);
         }
         break;
     }
@@ -1088,51 +1088,51 @@ void PlSetLockPitch(cPlayer* pl)
 int GetWepSizeGroup(u8 no)
 {
     switch (no) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 11:
-    case 12:
-    case 17:
-    case 23:
-    case 24:
-    case 25:
-    case 27:
-    case 28:
-    case 29:
-    case 31:
-    case 32:
-    case 38:
-    case 39:
-    case 42:
-    case 43:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_VP70:
+    case WEP_GRE_LIGHT:
+    case WEP_ENEMY:
+    case WEP_EGG:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_KLAUSER_BOW:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_KLAUSER_GRE_LIGHT:
+    case WEP_WESKER_RUGER:
         return 0;
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 13:
-    case 14:
-    case 15:
-    case 18:
-    case 19:
-    case 21:
-    case 22:
-    case 30:
-    case 33:
-    case 40:
-    case 41:
-    case 44:
-    case 46:
-    case 48:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_SPEAR:
+    case WEP_GRE_FIRE:
+    case WEP_ADA_HAND_GRE:
+    case WEP_RIOT_GUN:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_LASER:
+    case WEP_ADA_BOW:
         return 1;
-    case 16:
-    case 26:
+    case WEP_KNIFE:
+    case WEP_KNIFE_26:
         return 2;
-    case 0:
+    case WEP_NONE:
     default:
         return 3;
     }

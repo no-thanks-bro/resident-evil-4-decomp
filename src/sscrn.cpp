@@ -650,7 +650,7 @@ void SubScreenExit()
     int step = 0;
     int wait = 0;
     SUB_SCREEN* wk = &SubScreenWk;
-    int wep_no = 0;
+    int wep_no = WEP_NONE;
     int wep_type = 0;
     int wep_level = 0;
 
@@ -708,7 +708,7 @@ void SubScreenExit()
                 if (pG->wep_no != wep_no || pG->wep_type != wep_type || pG->bullet_type != wep_level) {
                     change = true;
                 }
-                if (pG->wep_no == 0x30 && ItemMgr.num(0x11) == 0) {
+                if (pG->wep_no == WEP_ADA_BOW && ItemMgr.num(0x11) == 0) {
                     change = true;
                 }
                 if (change) {

@@ -377,7 +377,7 @@ void cEmMark::damageCheck()
             return;
         }
         hp--;
-        if (dmg_info.kind == 0x12 || dmg_info.kind == 0x13) {
+        if (dmg_info.kind == WEP_BLAST || dmg_info.kind == WEP_HAND_GRE) {
             part = 5;
         } else if (type == 5 && dmg_info.yarare == &parts_yarare[3]) {
             part = 2;
@@ -412,7 +412,7 @@ int cEmMark::setEff(bool down, int part)
     }
     em = this;
     if (type == 3) {
-        u8 eff = dmg_info.kind != 7 && dmg_info.kind != 0x13 ? 8 : 9;
+        u8 eff = dmg_info.kind != WEP_SHOTGUN && dmg_info.kind != WEP_HAND_GRE ? 8 : 9;
 
         EstSet(this, -1, &pos, NULL, 0x33, eff, 0, 0, this, NULL);
         SndCall(6, 7, &snd_pos, 0, 0, NULL);
@@ -420,7 +420,7 @@ int cEmMark::setEff(bool down, int part)
         return 1;
     }
     if (type == 2 || type == 4) {
-        u8 eff = dmg_info.kind == 7;
+        u8 eff = dmg_info.kind == WEP_SHOTGUN;
 
         EstSet(this, -1, &dmg_info.yarare->hit_pos, NULL, 0x33, eff, 0, 0, this, NULL);
         SndCall(6, 1, &snd_pos, 0, 0, NULL);
@@ -428,10 +428,10 @@ int cEmMark::setEff(bool down, int part)
         modelInit(DataAdr(em->motion_data, 19), DataAdr(em->motion_data, 20));
         EstSet(this, -1, &pos, NULL, 0x33, 6, 0, 0, this, NULL);
         SndCall(6, 1, &snd_pos, 0, 0, NULL);
-        PlWepHitCheck2(NULL, &pos, &pos, 0x13, 0, 6000.0f);
+        PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 0, 6000.0f);
     } else if (part && type != 2) {
         headBomb();
-    } else if (dmg_info.kind == 0x13) {
+    } else if (dmg_info.kind == WEP_HAND_GRE) {
         headBomb();
         if (type != 3) {
             PSVECAdd(&pos, &(Vec){ 0.0f, 1500.0f, 0.0f }, &dmg_info.yarare->hit_pos);
@@ -439,7 +439,7 @@ int cEmMark::setEff(bool down, int part)
             PSVECAdd(&pos, &(Vec){ 0.0f, -500.0f, 0.0f }, &dmg_info.yarare->hit_pos);
         }
     } else {
-        u8 eff = dmg_info.kind == 7;
+        u8 eff = dmg_info.kind == WEP_SHOTGUN;
 
         EstSet(this, -1, &dmg_info.yarare->hit_pos, NULL, 0x33, eff, 0, 0, this, NULL);
         SndCall(6, 1, &snd_pos, 0, 0, NULL);
@@ -500,22 +500,22 @@ void cEmMark::headBomb()
     u8 eff;
 
     switch (dmg_info.kind) {
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_STRIKER:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_BLAST:
     default:
         switch (type) {
         case 0:
@@ -547,8 +547,8 @@ void cEmMark::headBomb()
             break;
         }
         break;
-    case 7:
-    case 0x13:
+    case WEP_SHOTGUN:
+    case WEP_HAND_GRE:
         switch (type) {
         case 0:
         default:

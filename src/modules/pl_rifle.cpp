@@ -55,7 +55,7 @@ inline void Rifle_kneel(cPlayer* pl)
 inline void Rifle_thermo(cPlayer* pl)
 {
     pl->pl_flag |= 0x10;
-    if (pG->wep_type == 2 || pG->wep_no == 0x1d) {
+    if (pG->wep_type == 2 || pG->wep_no == WEP_HUNK_MACHINEGUN) {
         STA_ON(STATUS_FLAG_25);
         pl->pl_flag |= 0x200;
         LightMgr.setThermo();
@@ -226,19 +226,19 @@ static void Rifle_fire00(cPlayer* pl)
     mot3.set(pl, WepData(21), WepData(21), WepData(21), 0, 0, cMot3::MODE_0, 4, 0);
     pl->motionMove();
     CamCtrl.getTrajectory(&pos, &target);
-    if (pG->wep_no == 10) {
+    if (pG->wep_no == WEP_HK_SNIPER) {
         PSVECSubtract(&target, &pos, &dir);
         VECNormalize(&dir, &dir);
         PSVECScale(&dir, &dir, 200000.0f);
         PSVECAdd(&pos, &dir, &target);
     }
     PlWepHitCheck2(pl, &pos, &target, pG->wep_no, 0, 6000.0f);
-    if (pG->wep_no == 9) {
+    if (pG->wep_no == WEP_SNIPER) {
         SndCall(2, 0, &pl->getPartsPtr(4)->world, 0, 0, NULL);
     }
     VibSetData(DataAdr(pG->core_data, 7), 0, 1);
     pl->work4 = 0;
-    if (pG->wep_no == 10) {
+    if (pG->wep_no == WEP_HK_SNIPER) {
         pl->wep->obj->setMode(3);
     }
     pl->wep->obj->setDisp(1, false);
@@ -254,13 +254,13 @@ static void Rifle_fire01(cPlayer* pl)
     pl->motionMove();
     pl->work4++;
     if (pl->work4 > wait) {
-        if (pG->wep_no != 9 || pl->wep->obj->bulletNum() == 0) {
+        if (pG->wep_no != WEP_SNIPER || pl->wep->obj->bulletNum() == 0) {
             pl->setRno(0, 6, 1, 0);
             pl->work4 = 10;
         } else {
             pl->r_no[3] = 2;
         }
-    } else if (pG->wep_no != 9 && pl->work4 > 10 && !joyKamae()) {
+    } else if (pG->wep_no != WEP_SNIPER && pl->work4 > 10 && !joyKamae()) {
         pl->setRno(0, 6, 3, 0);
         pl->work0 = 0;
     }
@@ -312,7 +312,7 @@ static void Rifle_down(cPlayer* pl)
     m3r.setKeep(0.0f);
     pl->wep->obj->setDisp(1, true);
     if (dmMotCk()) {
-        if (pG->wep_no == 10) {
+        if (pG->wep_no == WEP_HK_SNIPER) {
             mot3.set(pl, WepData(22), WepData(22), WepData(22), 0, 5, cMot3::MODE_0, 4, 0);
         } else if (pl->work0 == 0) {
             mot3.set(pl, WepData(22), WepData(25), WepData(26), 0, 0, cMot3::MODE_0, 4, 0);

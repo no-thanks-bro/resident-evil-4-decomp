@@ -165,56 +165,56 @@ static void checkDamage(cEmBarrel* em)
         return;
     }
     switch (em->dmg_info.kind) {
-    case 0xB:
-    case 0xC:
-    case 0x1B:
-    case 0x1D:
-    case 0x27:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         em->dmg_info.time = 0;
         break;
     }
     em->hp = 0;
     switch (em->dmg_info.kind) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 9:
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0x10:
-    case 0x11:
-    case 0x14:
-    case 0x15:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x28:
-    case 0x2B:
+    case WEP_NONE:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KICK:
+    case WEP_SPEAR:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_WESKER_RUGER:
         breakBarrel(em, 0);
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (em->dmg_info.dist2 > 36000000.0f) {
             breakBarrel(em, 0);
         } else {
             breakBarrel(em, 1);
         }
         break;
-    case 5:
-    case 6:
-    case 0xD:
-    case 0xE:
-    case 0xF:
-    case 0x12:
-    case 0x13:
-    case 0x29:
-    case 0x2C:
-    case 0x2D:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_KLAUSER_BLADE:
     default:
         breakBarrel(em, 2);
         break;
@@ -250,95 +250,95 @@ static void checkDamageR227(cEmBarrel* em)
     }
     em->dmg_info.time = 1;
     switch (em->dmg_info.kind) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0x11:
-    case 0x26:
-    case 0x2B:
+    case WEP_NONE:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_VP70:
+    case WEP_ADA_RUGER:
+    case WEP_WESKER_RUGER:
         damage = 500;
         break;
-    case 0xB:
-    case 0xC:
-    case 0x1B:
-    case 0x1D:
-    case 0x27:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         damage = 400;
         break;
-    case 9:
-    case 0xA:
-    case 0x10:
-    case 0x14:
-    case 0x15:
-    case 0x28:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_KNIFE:
+    case WEP_KICK:
+    case WEP_SPEAR:
+    case WEP_ADA_HK_SNIPER:
         damage = 1000;
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         damage = near ? 9999 : 500;
         break;
-    case 5:
-    case 6:
-    case 0xD:
-    case 0xF:
-    case 0x12:
-    case 0x13:
-    case 0x29:
-    case 0x2C:
-    case 0x2D:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_LAUNCHER:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_KLAUSER_BLADE:
     default:
         damage = 9999;
         break;
-    case 0xE:
+    case WEP_MINE:
         damage = 0;
         break;
     }
     LifeDownSet(em, damage, 0);
     if (em->hp <= 0) {
         switch (em->dmg_info.kind) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 9:
-        case 0xA:
-        case 0xB:
-        case 0xC:
-        case 0x10:
-        case 0x11:
-        case 0x14:
-        case 0x15:
-        case 0x1B:
-        case 0x1D:
-        case 0x26:
-        case 0x27:
-        case 0x28:
-        case 0x2B:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KNIFE:
+        case WEP_VP70:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_MACHINEGUN:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_WESKER_RUGER:
             breakBarrel(em, 0);
             break;
-        case 7:
-        case 8:
-        case 0x21:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             if (em->dmg_info.dist2 > 36000000.0f) {
                 breakBarrel(em, 0);
             } else {
                 breakBarrel(em, 1);
             }
             break;
-        case 5:
-        case 6:
-        case 0xD:
-        case 0xE:
-        case 0xF:
-        case 0x12:
-        case 0x13:
-        case 0x29:
-        case 0x2C:
-        case 0x2D:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_LAUNCHER:
+        case WEP_MINE:
+        case WEP_MAGNUM:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_HUNK_HAND_GRE:
+        case WEP_WESKER_GOVERNMENT:
+        case WEP_KLAUSER_BLADE:
         default:
             breakBarrel(em, 2);
             break;
@@ -393,7 +393,7 @@ void cEmBarrel::move()
         if (p->hit_timer) {
             p->hit_timer--;
             if (p->hit_timer == 0) {
-                PlWepHitCheck2(NULL, &p->hit_pos, &p->hit_pos, 0x13, 3, p->hit_range);
+                PlWepHitCheck2(NULL, &p->hit_pos, &p->hit_pos, WEP_HAND_GRE, 3, p->hit_range);
                 pG->status_flag[0] |= 0x800000;
             }
         }

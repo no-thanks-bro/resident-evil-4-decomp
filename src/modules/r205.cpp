@@ -301,20 +301,20 @@ static void bladeTask()
         for (u32 i = 0; i < BLADE_MAX; i++) {
             if (pWork->hit[i]->ckStatus() == 1) {
                 switch (pWork->hit[i]->dmg_info.kind) {
-                case 7:
-                case 8:
-                case 33:
+                case WEP_SHOTGUN:
+                case WEP_STRIKER:
+                case WEP_RIOT_GUN:
                     EmDmBloodSet2(pWork->hit[i], 1, 0x13, 0, 0, 0);
                     break;
-                case 1:
-                case 2:
-                case 3:
-                case 4:
-                case 5:
-                case 6:
-                case 17:
-                case 38:
-                case 43:
+                case WEP_FN57:
+                case WEP_RUGER:
+                case WEP_MAUSER:
+                case WEP_XD9:
+                case WEP_CIVILIAN:
+                case WEP_GOVERNMENT:
+                case WEP_VP70:
+                case WEP_ADA_RUGER:
+                case WEP_WESKER_RUGER:
                     EmDmBloodSet2(pWork->hit[i], 1, 0x12, 0, 0, 0);
                     break;
                 }

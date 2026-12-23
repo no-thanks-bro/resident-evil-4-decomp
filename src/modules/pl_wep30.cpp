@@ -41,23 +41,23 @@ static cObjWep* HandGre_create(cPlayer* pl)
     Vec ang;
 
     switch (pG->wep_no) {
-    case 0x13:
+    case WEP_HAND_GRE:
     default:
         obj_type = 1;
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         obj_type = 2;
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         obj_type = 0xE;
         break;
-    case 0x19:
+    case WEP_EGG:
         obj_type = 8;
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         obj_type = 9;
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         obj_type = 10;
         break;
     }
@@ -74,7 +74,7 @@ static cObjWep* HandGre_create(cPlayer* pl)
     ang.y = RAD(143.0f);
     ang.z = RAD(-13.0f);
     obj->parentSet(pl, 17, &pos, &ang);
-    if (pG->wep_no == 0x19 || pG->wep_no == 0x1F || pG->wep_no == 0x20) {
+    if (pG->wep_no == WEP_EGG || pG->wep_no == WEP_EGG_BROWN || pG->wep_no == WEP_EGG_GOLD) {
         obj->parts->sca.x = 0.5f;
         obj->parts->sca.y = 0.5f;
         obj->parts->sca.z = 0.5f;
@@ -92,7 +92,7 @@ static cObjWep* HandGre_create(cPlayer* pl)
     ang.y = 0.0f;
     ang.z = 0.0f;
     obj->parentSet(pl, 10, &pos, &ang);
-    if (pG->wep_no == 0x19 || pG->wep_no == 0x1F || pG->wep_no == 0x20) {
+    if (pG->wep_no == WEP_EGG || pG->wep_no == WEP_EGG_BROWN || pG->wep_no == WEP_EGG_GOLD) {
         obj->parts->sca.x = 0.5f;
         obj->parts->sca.y = 0.5f;
         obj->parts->sca.z = 0.5f;
@@ -115,33 +115,33 @@ void cObjHandGre::init(const cModel* model)
     u32 tpl;
 
     switch (pG->wep_no) {
-    case 0x13:
+    case WEP_HAND_GRE:
     default:
         data = WepCommonData(106);
         tpl = WepCommonData(107);
         item_id = 1;
         break;
-    case 0x16:
+    case WEP_GRE_FIRE:
         data = WepCommonData(106);
         tpl = WepCommonData(109);
         item_id = 2;
         break;
-    case 0x17:
+    case WEP_GRE_LIGHT:
         data = WepCommonData(106);
         tpl = WepCommonData(111);
         item_id = 0xE;
         break;
-    case 0x19:
+    case WEP_EGG:
         data = WepCommonData(125);
         tpl = WepCommonData(126);
         item_id = 8;
         break;
-    case 0x1F:
+    case WEP_EGG_BROWN:
         data = WepCommonData(125);
         tpl = WepCommonData(127);
         item_id = 9;
         break;
-    case 0x20:
+    case WEP_EGG_GOLD:
         data = WepCommonData(125);
         tpl = WepCommonData(128);
         item_id = 10;

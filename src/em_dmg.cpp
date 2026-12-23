@@ -4,7 +4,7 @@
 #include "player.h"
 
 /* How much each weapon takes, for each kind of enemy */
-int Dmg_tbl_em10[49] = {
+int Dmg_tbl_em10[WEP_NUM] = {
     0, 150, 150, 150, 150, 150, 150, 150, 150, 150,
     150, 210, 150, 9999, 0, 150, 200, 150, 9999, 2500,
     200, 500, 0, 0, 100, 0, 200, 150, 150, 150,
@@ -12,7 +12,7 @@ int Dmg_tbl_em10[49] = {
     150, 2500, 0, 150, 150, 2500, 250, 250, 150,
 };
 
-int Dmg_tbl_em31[49] = {
+int Dmg_tbl_em31[WEP_NUM] = {
     0, 15, 15, 15, 15, 15, 15, 15, 15, 15,
     15, 12, 15, 4000, 0, 15, 15, 15, 1000, 125,
     15, 100, 0, 0, 0, 0, 15, 15, 15, 15,
@@ -20,7 +20,7 @@ int Dmg_tbl_em31[49] = {
     15, 250, 0, 15, 15, 125, 29999, 29999, 15,
 };
 
-int Dmg_tbl_em36[49] = {
+int Dmg_tbl_em36[WEP_NUM] = {
     0, 20, 20, 20, 20, 20, 20, 20, 20, 20,
     20, 20, 20, 9999, 0, 20, 60, 20, 9999, 500,
     20, 100, 0, 0, 0, 0, 60, 20, 20, 20,
@@ -28,7 +28,7 @@ int Dmg_tbl_em36[49] = {
     20, 500, 0, 20, 20, 500, 250, 250, 20,
 };
 
-int Dmg_tbl_em39[49] = {
+int Dmg_tbl_em39[WEP_NUM] = {
     0, 15, 15, 15, 15, 15, 15, 15, 15, 15,
     15, 12, 15, 4000, 0, 15, 400, 15, 1000, 250,
     15, 50, 0, 0, 0, 0, 400, 15, 15, 15,
@@ -36,7 +36,7 @@ int Dmg_tbl_em39[49] = {
     15, 250, 0, 15, 15, 250, 400, 400, 15,
 };
 
-int Dmg_tbl_em3c[49] = {
+int Dmg_tbl_em3c[WEP_NUM] = {
     0, 15, 15, 15, 15, 15, 15, 15, 15, 15,
     15, 15, 15, 9999, 0, 15, 15, 15, 2500, 250,
     15, 50, 0, 0, 0, 0, 15, 15, 15, 15,
@@ -44,7 +44,7 @@ int Dmg_tbl_em3c[49] = {
     15, 250, 0, 15, 15, 250, 250, 250, 15,
 };
 
-int Dmg_tbl_em35[49] = {
+int Dmg_tbl_em35[WEP_NUM] = {
     0, 15, 15, 15, 15, 15, 15, 15, 15, 15,
     15, 12, 15, 9999, 0, 15, 30, 15, 2500, 250,
     15, 50, 0, 0, 0, 0, 30, 15, 15, 15,
@@ -52,7 +52,7 @@ int Dmg_tbl_em35[49] = {
     15, 250, 0, 15, 15, 250, 29999, 29999, 15,
 };
 
-int Dmg_tbl_em2b[49] = {
+int Dmg_tbl_em2b[WEP_NUM] = {
     0, 30, 30, 30, 30, 30, 30, 30, 30, 30,
     30, 30, 25, 9999, 0, 30, 60, 30, 2500, 600,
     20, 100, 0, 600, 0, 0, 30, 30, 30, 30,
@@ -60,7 +60,7 @@ int Dmg_tbl_em2b[49] = {
     30, 600, 0, 30, 30, 600, 250, 250, 30,
 };
 
-int Dmg_tbl_em2c[49] = {
+int Dmg_tbl_em2c[WEP_NUM] = {
     0, 25, 25, 25, 25, 25, 25, 25, 25, 25,
     25, 25, 25, 9999, 0, 25, 50, 25, 2500, 750,
     200, 25, 0, 0, 25, 0, 50, 25, 25, 25,
@@ -68,7 +68,7 @@ int Dmg_tbl_em2c[49] = {
     25, 750, 0, 25, 25, 750, 29999, 29999, 25,
 };
 
-int Dmg_tbl_em2d[49] = {
+int Dmg_tbl_em2d[WEP_NUM] = {
     0, 50, 50, 50, 50, 50, 50, 50, 50, 50,
     50, 50, 50, 9999, 0, 50, 100, 50, 9999, 750,
     100, 50, 0, 0, 25, 0, 100, 50, 50, 50,
@@ -76,7 +76,7 @@ int Dmg_tbl_em2d[49] = {
     50, 750, 0, 50, 50, 750, 29999, 29999, 50,
 };
 
-int Dmg_tbl_em3f[49] = {
+int Dmg_tbl_em3f[WEP_NUM] = {
     0, 15, 15, 15, 15, 15, 15, 15, 15, 15,
     15, 12, 15, 4000, 0, 15, 400, 15, 1000, 250,
     15, 50, 0, 0, 0, 0, 400, 15, 15, 15,
@@ -84,7 +84,7 @@ int Dmg_tbl_em3f[49] = {
     15, 250, 0, 15, 15, 250, 250, 250, 15,
 };
 
-int Dmg_tbl_sml[49] = {
+int Dmg_tbl_sml[WEP_NUM] = {
     9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999,
     9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999,
     9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999, 9999,
@@ -92,7 +92,7 @@ int Dmg_tbl_sml[49] = {
     9999, 9999, 9999, 9999, 9999, 9999, 29999, 29999, 9999,
 };
 
-int Dmg_tbl_em4e[49] = {
+int Dmg_tbl_em4e[WEP_NUM] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 1000, 0, 10, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -101,7 +101,7 @@ int Dmg_tbl_em4e[49] = {
 };
 
 /* By how much, with each level of the weapon */
-float WeaponLevelTbl[49][7] = {
+float WeaponLevelTbl[WEP_NUM][7] = {
     { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f, 1.0f },
     { 0.9f, 1.1f, 1.3f, 1.5f, 1.7f, 1.9f, 1.9f },
     { 1.0f, 1.2f, 1.4f, 1.6f, 1.8f, 2.0f, 2.0f },
@@ -163,8 +163,8 @@ float WeaponLevelTblShotGun[3][7] = {
 int GetWepDmVal(cEm* em, u32 kind, u32 level)
 {
     int damage;
-    if (kind >= 49) {
-        kind = 2;
+    if (kind >= WEP_NUM) {
+        kind = WEP_RUGER;
     }
 
     switch (em->id) {
@@ -342,31 +342,31 @@ int GetWepDmVal(cEm* em, u32 kind, u32 level)
     float rate = WeaponLevelTbl[kind][lv];
     if (level == 0) {
         switch (kind) {
-        case 7:
+        case WEP_SHOTGUN:
             rate = WeaponLevelTblShotGun[0][lv];
             break;
-        case 8:
+        case WEP_STRIKER:
             rate = WeaponLevelTblShotGun[1][lv];
             break;
-        case 0x21:
+        case WEP_RIOT_GUN:
             rate = WeaponLevelTblShotGun[2][lv];
             break;
         }
     }
-    if (pG->pl_type == 4 && kind == 0x14) {
+    if (pG->pl_type == 4 && kind == WEP_KICK) {
         damage *= 10;
     }
-    if (pG->pl_type == 5 && kind == 0x14) {
+    if (pG->pl_type == 5 && kind == WEP_KICK) {
         damage *= 10;
     }
-    if (pG->pl_type == 3 && kind == 0x14) {
+    if (pG->pl_type == 3 && kind == WEP_KICK) {
         damage *= 5;
     }
-    if (pG->pl_type == 2 && kind == 0x14) {
+    if (pG->pl_type == 2 && kind == WEP_KICK) {
         damage *= 2;
     }
     damage = damage * rate + 0.5f;
-    if (kind == 0x2E && pPL->laser_full == 1) {
+    if (kind == WEP_LASER && pPL->laser_full == 1) {
         damage = 29999;
     }
     return damage;

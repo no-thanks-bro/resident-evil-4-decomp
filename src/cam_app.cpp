@@ -256,9 +256,9 @@ CameraScope::CameraScope(tagVec* p, tagVec* t)
     PSVECScale(&dir, &dir, 300000.0f);
     PSMTXMultVecSR(inv, &dir, &dir);
     switch (pG->wep_no) {
-    case 0x9:
-    case 0xA:
-    case 0x28:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_ADA_HK_SNIPER:
         if (pG->wep_type == 0) {
             type = 0;
         } else if (pG->wep_type == 1) {
@@ -267,9 +267,9 @@ CameraScope::CameraScope(tagVec* p, tagVec* t)
             type = 2;
         }
         break;
-    case 0xD:
-    case 0xE:
-    case 0x1D:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_HUNK_MACHINEGUN:
         type = 0;
         break;
     }
@@ -432,7 +432,7 @@ void IdScope::move(void* p)
 {
     f32* rate = (f32*)p;
 
-    if (pG->wep_no == 0xE) {
+    if (pG->wep_no == WEP_MINE) {
         f32 s = SINF((f32)(pG->frame_cnt[0] % sway_x_time) * PI_X_2 / (f32)sway_x_time) * sway_x_rate;
         f32 x = s + *rate;
         f32 c = COSF((f32)(pG->frame_cnt[0] % sway_y_time) * PI_X_2 / (f32)sway_y_time) * sway_y_rate;

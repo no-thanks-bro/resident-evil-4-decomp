@@ -540,7 +540,7 @@ static int Battery_Shot(cObjBattery* obj)
         cParts* parts = obj->getPartsPtr(1);
         PSMTXMultVec(parts->mat, &from, &from);
         PSMTXMultVec(parts->mat, &to, &to);
-        PlWepHitCheck2(NULL, &from, &to, 0xF, 3, 6000.0f);
+        PlWepHitCheck2(NULL, &from, &to, WEP_MAGNUM, 3, 6000.0f);
         Vec dir;
         PSVECSubtract(&to, &from, &dir);
         Battery_BulletSet(from, dir);
@@ -559,7 +559,7 @@ static int Battery_Shot(cObjBattery* obj)
             to.z = -shot_length;
             PSMTXMultVec(pG->camera.mtx, &from, &from);
             PSMTXMultVec(pG->camera.mtx, &to, &to);
-            PlWepHitCheck2(NULL, &from, &to, 0xD, 3, 6000.0f);
+            PlWepHitCheck2(NULL, &from, &to, WEP_LAUNCHER, 3, 6000.0f);
         }
         break;
     }
@@ -616,10 +616,10 @@ static void Battery_HitVib(cObjBattery* obj)
             u8 wep = wk->hit[i]->ckDmgWeapon();
             wk->hit[i]->clearDmgWeapon();
             switch (wep) {
-            case 0x12:
+            case WEP_BLAST:
                 VibSet(vib_time0, vib_power0, 0, 1);
                 break;
-            case 0xC:
+            case WEP_TOMPSON:
                 VibSet(vib_time1, vib_power1, 0, 1);
                 break;
             }

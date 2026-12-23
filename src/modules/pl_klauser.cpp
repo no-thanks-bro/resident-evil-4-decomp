@@ -317,17 +317,17 @@ void cPlKlauser::setHead(u32 model, u32 tex)
 static void Klauser_dispWeapon(cPlayer* pl, bool disp)
 {
     switch (pG->wep_no) {
-    case 13:
+    case WEP_LAUNCHER:
         break;
     default:
         pl->wep->obj->setDisp(1, disp);
         break;
-    case 19:
-    case 22:
-    case 23:
-    case 25:
-    case 31:
-    case 32:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         pl->wep->obj2->setDisp(1, disp);
         break;
     }
@@ -391,7 +391,7 @@ static void Klauser_transform(cPlayer* pl)
         pl->r_no[2] = 21;
     case 21:
         if (pl->motion.seq_frame <= 15.0f) {
-            PlWepHitCheck2(NULL, &pl->pos, &pl->pos, 45, 0, 3000.0f);
+            PlWepHitCheck2(NULL, &pl->pos, &pl->pos, WEP_KLAUSER_BLADE, 0, 3000.0f);
         }
         if (MotionCheckCrossFrame(&pl->motion, 30.0f)) {
             klauser->parasite_step = 20;

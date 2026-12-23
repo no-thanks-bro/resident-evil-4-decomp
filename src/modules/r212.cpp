@@ -706,12 +706,12 @@ static void drillTask()
             if (pl_dis < 1700.0f * 1700.0f) {
                 pG->pl_life = 1;
                 pPL->dmg_info.time = 0;
-                PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, 0x12, 3, 3000.0f);
+                PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, WEP_BLAST, 3, 3000.0f);
                 break;
             } else if (pG->sub_costume != 2 && sub_dis < 1700.0f * 1700.0f) {
                 pG->sub_life = 1;
                 pSUB->dmg_info.time = 0;
-                PlWepHitCheck2(NULL, &pSUB->pos, &pSUB->pos, 0x12, 3, 3000.0f);
+                PlWepHitCheck2(NULL, &pSUB->pos, &pSUB->pos, WEP_BLAST, 3, 3000.0f);
                 break;
             }
         }

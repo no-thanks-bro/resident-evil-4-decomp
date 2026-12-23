@@ -85,7 +85,7 @@ static void Em09DamageCk(cEm09* em)
         int damage;
 
         em->dmg_info.flag = 0;
-        damage = em->dmg_info.kind != 2 ? 150 : 33;
+        damage = em->dmg_info.kind != WEP_RUGER ? 150 : 33;
         if (critical) {
             damage *= 5;
         }
@@ -96,7 +96,7 @@ static void Em09DamageCk(cEm09* em)
             em->r_no[1] = 0;
             em->r_no[2] = 0;
             em->r_no[3] = 0;
-        } else if (em->dmg_info.kind != 2) {
+        } else if (em->dmg_info.kind != WEP_RUGER) {
             em->r_no[0] = 2;
             em->r_no[1] = 0;
             em->r_no[2] = 0;

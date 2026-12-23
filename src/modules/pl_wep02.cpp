@@ -11,11 +11,11 @@ void Wep02_init(cPlayer* pl)
     u32 id;
 
     switch (pG->wep_no) {
-    case 2:
+    case WEP_RUGER:
     default:
         id = 0x21;
         break;
-    case 3:
+    case WEP_MAUSER:
         id = 0x27;
         break;
     }

@@ -529,9 +529,9 @@ static void truckExplode()
     pWork->truck_hit[1]->hp = 0;
     Vec pos = pWork->truck->parts->next_parts->world;
     pos.y += 1000.0f;
-    PlWepHitCheck2(NULL, &pos, &pos, 19, 2, 15500.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 2, 15500.0f);
     pos.y += 2000.0f;
-    PlWepHitCheck2(NULL, &pos, &pos, 19, 2, 15500.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 2, 15500.0f);
     pWork->truck_hit[0]->hp = 1;
     pWork->truck_hit[1]->hp = 1;
 }
@@ -681,9 +681,9 @@ static void truckTask()
             pWork->truck_hit[1]->hp = 0;
             pos = pWork->truck->parts->next_parts->world;
             pos.y += 1000.0f;
-            PlWepHitCheck2(NULL, &pos, &pos, 19, 2, 5500.0f);
+            PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 2, 5500.0f);
             pos.y += 2000.0f;
-            PlWepHitCheck2(NULL, &pos, &pos, 19, 2, 5500.0f);
+            PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 2, 5500.0f);
             pWork->truck_hit[0]->hp = 1;
             pWork->truck_hit[1]->hp = 1;
         }
@@ -779,7 +779,7 @@ static void truckTask()
         frame++;
         crash_time++;
         if (RMF_CK(8) && crash_time == 30) {
-            PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, 18, 2, 6000.0f);
+            PlWepHitCheck2(NULL, &pPL->pos, &pPL->pos, WEP_BLAST, 2, 6000.0f);
             pG->pl_life = 0;
             PlSetDamage(7, 0, 0);
             EstSet(NULL, -1, &pPL->pos, NULL, 0, 39, 0, 10, NULL, NULL);
@@ -1063,7 +1063,7 @@ static void breakGate3()
     EstSet(NULL, -1, NULL, NULL, 1, 15, 0, 0, NULL, NULL);
     SceAtSetEnable(28, false);
     Vec pos = { 40378.0f, -3424.0f, -56312.0f };
-    PlWepHitCheck2(NULL, &pos, &pos, 18, 2, 7000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 2, 7000.0f);
     SceExit();
 }
 

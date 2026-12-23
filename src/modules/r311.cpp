@@ -538,7 +538,7 @@ static void ballDamageTask()
         cParts* parts = pWork->ball->getPartsPtr(10);
         Vec pos = { 0.0f, -1100.0f, 0.0f };
         PSMTXMultVec(parts->mat, &pos, &pos);
-        PlWepHitCheck2(NULL, &pos, &pos, 18, 3, 1500.0f);
+        PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 1500.0f);
         SceSleep(1);
     }
     SceExit();

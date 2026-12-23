@@ -731,7 +731,7 @@ void BulletInfo::move()
         cObjLaser* laser = (cObjLaser*)pPL->wep->obj;
         int state;
 
-        if (pG->wep_no == 0x2E && laser != NULL) {
+        if (pG->wep_no == WEP_LASER && laser != NULL) {
             if (ckState(laser, cObjLaser::FLAG_FULL)) {
                 state = 4;
             } else if (ckState(laser, cObjLaser::FLAG_CHARGE)) {
@@ -816,33 +816,33 @@ static int isBulletDisp(u8 no, u8 type)
         return 0;
     }
     switch (no) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 7:
-    case 8:
-    case 9:
-    case 10:
-    case 11:
-    case 12:
-    case 14:
-    case 15:
-    case 17:
-    case 19:
-    case 22:
-    case 23:
-    case 25:
-    case 28:
-    case 29:
-    case 31:
-    case 32:
-    case 33:
-    case 48:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_VP70:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_KLAUSER_BOW:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
+    case WEP_RIOT_GUN:
+    case WEP_ADA_BOW:
         return 1;
-    case 13:
+    case WEP_LAUNCHER:
         switch (type) {
         case 0:
         case 1:
@@ -870,45 +870,45 @@ static u8 getWeaponIcon(u8 no)
         return 0x33;
     }
     switch (no) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 5:
-    case 6:
-    case 11:
-    case 12:
-    case 15:
-    case 17:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_MAGNUM:
+    case WEP_VP70:
         return 0x31;
-    case 7:
-    case 8:
-    case 33:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         return 0x37;
-    case 9:
-    case 10:
-    case 29:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_HUNK_MACHINEGUN:
         return 0x36;
-    case 13:
+    case WEP_LAUNCHER:
         return 0x38;
-    case 14:
+    case WEP_MINE:
         return 0x39;
-    case 16:
+    case WEP_KNIFE:
         return 0x34;
-    case 19:
-    case 22:
-    case 23:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         return 0x32;
-    case 21:
+    case WEP_SPEAR:
         return 0x33;
-    case 25:
-    case 31:
-    case 32:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         return 0x3A;
-    case 28:
-    case 48:
+    case WEP_KLAUSER_BOW:
+    case WEP_ADA_BOW:
         return 0x3B;
-    case 46:
+    case WEP_LASER:
         return WEAPON_LASER;
     }
     return WEAPON_NONE;

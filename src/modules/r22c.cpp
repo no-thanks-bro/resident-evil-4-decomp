@@ -886,8 +886,8 @@ int R22C_WORK::weaponSelect(s16 no)
         itemCopy();
         pl->weaponRelease();
         if (ask) {
-            if (weapon != 7 && weapon != 11 && weapon != 19) {
-                weapon = 7;
+            if (weapon != WEP_SHOTGUN && weapon != WEP_MACHINEGUN && weapon != WEP_HAND_GRE) {
+                weapon = WEP_SHOTGUN;
             }
             pl->weaponLoad(weapon, 0);
         }
@@ -909,8 +909,8 @@ int R22C_WORK::weaponSelect(s16 no)
         itemCopy();
         pl->weaponRelease();
         if (ask) {
-            if (weapon != 2 && weapon != 9 && weapon != 19) {
-                weapon = 2;
+            if (weapon != WEP_RUGER && weapon != WEP_SNIPER && weapon != WEP_HAND_GRE) {
+                weapon = WEP_RUGER;
             }
             pl->weaponLoad(weapon, 0);
         }
@@ -2092,7 +2092,7 @@ static void effectTask4()
         EstSet(NULL, -1, &obj->pos, NULL, 1, 7, 0, 0, NULL, NULL);
         QuakeExec(0, 0, 5, 22.0f, 2);
         pWork->se = SndCall(6, 22, NULL, 0, 0, NULL);
-        PlWepHitCheck2(NULL, &obj->pos, &obj->pos, 0x13, 0, 6000.0f);
+        PlWepHitCheck2(NULL, &obj->pos, &obj->pos, WEP_HAND_GRE, 0, 6000.0f);
         SceSleep(1);
         ObjMgr.destroy(obj);
     }

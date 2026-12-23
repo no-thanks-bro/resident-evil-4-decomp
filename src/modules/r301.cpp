@@ -622,9 +622,9 @@ static void breakWallTask()
         if (hit->ckStatus() == 1) {
             u32 weapon = hit->ckDmgWeapon();
             switch (weapon) {
-            case 13:
-            case 18:
-            case 19: {
+            case WEP_LAUNCHER:
+            case WEP_BLAST:
+            case WEP_HAND_GRE: {
                 RSF_ON(pG->room_no, 0);
                 SceAtSetEnable(2, false);
                 EmMgr.destroy(hit);

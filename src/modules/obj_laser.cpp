@@ -226,7 +226,7 @@ void cObjLaser::setBullet()
         hit_pos = from;
         dir = hit_pos;
         if (!EatMgr.hitCheck(ang, dir, &to, NULL, 0, 0)) {
-            hits += PlWepHitCheck2(NULL, &dir, &dir, 0x2E, 0, 3300.0f);
+            hits += PlWepHitCheck2(NULL, &dir, &dir, WEP_LASER, 0, 3300.0f);
         }
         from.x = -1500.0f;
         from.y = 0.0f;
@@ -235,7 +235,7 @@ void cObjLaser::setBullet()
         hit_pos = from;
         dir = hit_pos;
         if (!EatMgr.hitCheck(ang, dir, &to, NULL, 0, 0)) {
-            hits += PlWepHitCheck2(NULL, &dir, &dir, 0x2E, 0, 1800.0f);
+            hits += PlWepHitCheck2(NULL, &dir, &dir, WEP_LASER, 0, 1800.0f);
         }
         from.x = -300.0f;
         from.y = 0.0f;
@@ -244,7 +244,7 @@ void cObjLaser::setBullet()
         hit_pos = from;
         dir = hit_pos;
         if (!EatMgr.hitCheck(ang, dir, &to, NULL, 0, 0)) {
-            hits += PlWepHitCheck2(NULL, &dir, &dir, 0x2E, 0, 800.0f);
+            hits += PlWepHitCheck2(NULL, &dir, &dir, WEP_LASER, 0, 800.0f);
         }
         EstSet(this, 0xFFFFFFFF, NULL, NULL, 0x57, 0, 0, 0, NULL, NULL);
         SndCall(2, 2, &hit_pos, 0, 0, NULL);
@@ -276,7 +276,7 @@ void cObjLaser::setBullet()
             to.z = offset[i].z + 0.0f;
             PSMTXMultVecSR(muzzle->mat, &to, &to);
             PSVECAdd(&from, &to, &to);
-            hits += PlWepHitCheck2(pl, &from, &to, 0x2E, 0, 6000.0f);
+            hits += PlWepHitCheck2(pl, &from, &to, WEP_LASER, 0, 6000.0f);
         }
         from.x = 0.0f;
         from.y = 0.0f;

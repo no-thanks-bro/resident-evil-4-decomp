@@ -236,7 +236,7 @@ static void checkDamage(cEmWep* em)
         STA_ON(STATUS_FLAG_08);
         pos = em->pos;
         pos.y += 800.0f;
-        PlWepHitCheck2(NULL, &pos, &pos, 0x13, 3, 5000.0f);
+        PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 3, 5000.0f);
         STA_ON(STATUS_FLAG_22);
         pG->sound_pos = em->pos;
         pG->sound_kind = 1;
@@ -252,7 +252,7 @@ static void checkDamage(cEmWep* em)
         STA_ON(STATUS_FLAG_08);
         pos = em->pos;
         pos.y += 800.0f;
-        PlWepHitCheck2(NULL, &pos, &pos, 0x13, 3, 5000.0f);
+        PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 3, 5000.0f);
         STA_ON(STATUS_FLAG_22);
         pG->sound_pos = em->pos;
         pG->sound_kind = 1;
@@ -1166,7 +1166,7 @@ static void bombRocket(cEmWep* em)
     STA_ON(STATUS_FLAG_08);
     pos = em->old_pos;
     pos.y += 1200.0f;
-    PlWepHitCheck2(NULL, &pos, &pos, 0x13, 3, 5000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 3, 5000.0f);
     STA_ON(STATUS_FLAG_22);
     pG->sound_pos = em->old_pos;
     pG->sound_kind = 1;
@@ -1189,7 +1189,7 @@ static void bombArrow(cEmWep* em)
     STA_ON(STATUS_FLAG_08);
     pos = em->pos;
     pos.y += 1200.0f;
-    PlWepHitCheck2(NULL, &pos, &pos, 0x13, 3, 5000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 3, 5000.0f);
     STA_ON(STATUS_FLAG_22);
     pG->sound_pos = em->pos;
     pG->sound_kind = 1;
@@ -1242,7 +1242,7 @@ static void r1_bombThrow(cEmWep* em)
         STA_ON(STATUS_FLAG_08);
         dir = em->pos;
         dir.y += 1200.0f;
-        PlWepHitCheck2(NULL, &dir, &dir, 0x13, 3, 5000.0f);
+        PlWepHitCheck2(NULL, &dir, &dir, WEP_HAND_GRE, 3, 5000.0f);
         STA_ON(STATUS_FLAG_22);
         pG->sound_pos = em->pos;
         pG->sound_kind = 1;
@@ -1421,7 +1421,7 @@ static void r1_grenadeThrow(cEmWep* em)
         STA_ON(STATUS_FLAG_08);
         axis = em->pos;
         axis.y += 1200.0f;
-        PlWepHitCheck2(NULL, &axis, &axis, 0x13, 3, 5000.0f);
+        PlWepHitCheck2(NULL, &axis, &axis, WEP_HAND_GRE, 3, 5000.0f);
         STA_ON(STATUS_FLAG_22);
         pG->sound_pos = em->pos;
         pG->sound_kind = 1;
@@ -2374,7 +2374,7 @@ int emWepShotHitVaseCk(tagVec* from, tagVec* to)
         }
     }
     if (hit_em) {
-        hit_em->dmg_info.set(0, 10, 0x18, *from, hit_yarare->dist2, hit_yarare);
+        hit_em->dmg_info.set(0, 10, WEP_ENEMY, *from, hit_yarare->dist2, hit_yarare);
     }
     return hit_em != NULL;
 }
@@ -2435,7 +2435,7 @@ int emWepShotHitWindowCk(tagVec* from, tagVec* to)
         }
     }
     if (hit_em) {
-        hit_em->dmg_info.set(0, 10, 0x18, *from, hit_yarare->dist2, hit_yarare);
+        hit_em->dmg_info.set(0, 10, WEP_ENEMY, *from, hit_yarare->dist2, hit_yarare);
     }
     return hit_em != NULL;
 }

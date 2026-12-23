@@ -89,7 +89,7 @@ static void Handgun_ready00(cPlayer* pl)
     pl->work_f = 0.0f;
     pl->neck->init(0, 0, 0);
     pl->wep->obj->setMode(1);
-    if (pG->wep_no == 2) {
+    if (pG->wep_no == WEP_RUGER) {
         pl->wep->obj->atari_info.onOba();
     }
     pl->wep->turn = CamCtrl.getCameraDirection();
@@ -267,7 +267,7 @@ static void Handgun_fire01(cPlayer* pl)
 {
     pl->motionMove();
     if (MotionCheckCrossFrame(&pl->motion, (u8)PlShotFrameTbl[pG->wep_no][pG->speed_level] - 2)) {
-        if (pG->wep_no == 2) {
+        if (pG->wep_no == WEP_RUGER) {
             pl->wep->obj->atari_info.onOba();
         }
         pl->setRno(0, 6, 1, 4);

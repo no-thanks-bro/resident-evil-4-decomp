@@ -158,7 +158,7 @@ static void checkDamage(cEmRack* em)
         return;
     }
     em->dmg_info.time = 1;
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 0x11;
     }
     switch (em->type) {
@@ -172,19 +172,19 @@ static void checkDamage(cEmRack* em)
     }
     YARARE_INFO* yarare = em->dmg_info.yarare;
     switch (em->dmg_info.kind) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 0xB:
-    case 0x10:
-    case 0x11:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x28:
-    case 0x2B:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MACHINEGUN:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_WESKER_RUGER:
         if (wk->eff != 0xFF) {
             EmDmBloodSet2(em, wk->eff, 1, 0, 0, 0);
         }
@@ -194,9 +194,9 @@ static void checkDamage(cEmRack* em)
             em->setRno(1, 2, 0, 0);
         }
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (yarare->dist2 < 36000000.0f) {
             if (wk->glass <= 0.0f) {
                 em->setRno(1, 2, 0, 3);
@@ -220,25 +220,25 @@ static void checkDamage(cEmRack* em)
             EmDmBloodSet2(em, wk->eff, 2, 0, 0, 0);
         }
         break;
-    case 5:
-    case 6:
-    case 9:
-    case 0xA:
-    case 0xC:
-    case 0xD:
-    case 0xE:
-    case 0xF:
-    case 0x12:
-    case 0x13:
-    case 0x15:
-    case 0x29:
-    case 0x2C:
-    case 0x2D:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_TOMPSON:
+    case WEP_LAUNCHER:
+    case WEP_MINE:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_SPEAR:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_KLAUSER_BLADE:
     default:
         em->setRno(1, 2, 0, 2);
         break;
-    case 0:
-    case 0x14:
+    case WEP_NONE:
+    case WEP_KICK:
         em->setDown(&em->dmg_info.pos);
         break;
     }

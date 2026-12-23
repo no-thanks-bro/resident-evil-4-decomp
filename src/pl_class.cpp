@@ -34,7 +34,7 @@ const float cPlayer::SPEED_WALK_TURN = 2.4f * DEG_TO_RAD;
 const float cPlayer::SPEED_RUN_TURN = 2.4f * DEG_TO_RAD;
 
 /* For each weapon and level: the frames a reload takes, */
-const float PlReloadSpeedTbl[49][3] = {
+const float PlReloadSpeedTbl[WEP_NUM][3] = {
     { 1.0f, 1.0f, 1.0f }, /* 0 */
     { 51.0f, 44.0f, 25.0f }, /* 1 */
     { 52.0f, 44.0f, 26.0f }, /* 2 */
@@ -87,7 +87,7 @@ const float PlReloadSpeedTbl[49][3] = {
 };
 
 /* the frame when a reload can be left, */
-const float PlReloadEndTbl[49][3] = {
+const float PlReloadEndTbl[WEP_NUM][3] = {
     { 1.0f, 1.0f, 1.0f }, /* 0 */
     { 36.0f, 32.0f, 18.0f }, /* 1 */
     { 36.0f, 32.0f, 18.0f }, /* 2 */
@@ -140,7 +140,7 @@ const float PlReloadEndTbl[49][3] = {
 };
 
 /* and the frame when the weapon can shoot again. */
-const float PlShotFrameTbl[49][5] = {
+const float PlShotFrameTbl[WEP_NUM][5] = {
     { 1.0f, 1.0f, 1.0f, 1.0f, 1.0f }, /* 0 */
     { 14.0f, 12.0f, 10.0f, 10.0f, 10.0f }, /* 1 */
     { 14.0f, 12.0f, 10.0f, 10.0f, 10.0f }, /* 2 */
@@ -647,7 +647,7 @@ int dmMotCk()
         life = 1200;
         break;
     }
-    if (pG->pl_type == 0 && pG->wep_no == 13 && pG->wep_type == 2) {
+    if (pG->pl_type == 0 && pG->wep_no == WEP_LAUNCHER && pG->wep_type == 2) {
         return 1;
     }
     return pG->pl_life >= life * 2 / 3;
@@ -1146,7 +1146,7 @@ void cPlayer::beginDamage()
 void cPlayer::endDamage()
 {
     setFace(FACE_TYPE_0);
-    if (type == 4 && pG->wep_no == 28) {
+    if (type == 4 && pG->wep_no == WEP_KLAUSER_BOW) {
         wep->obj->setDisp(2, true);
     }
     motion.seq_speed = 1.0f;
@@ -1230,16 +1230,16 @@ void cPlayer::interrupt()
         }
         wep->obj->interrupt();
         switch (pG->wep_no) {
-        case 13:
-        case 19:
-        case 22:
-        case 23:
-        case 25:
-        case 31:
-        case 32:
+        case WEP_LAUNCHER:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             wep->obj->setMotion(this);
             break;
-        case 28:
+        case WEP_KLAUSER_BOW:
             setRightHand(0);
             break;
         }

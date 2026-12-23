@@ -727,7 +727,7 @@ void cRoutineLeon::shot()
         to = target->getPartsPtr(target->target_kind)->world;
         hp = em->hp;
         em->hp = 0;
-        PlWepHitCheck2(NULL, &muzzle, &to, 3, 0, 6000.0f);
+        PlWepHitCheck2(NULL, &muzzle, &to, WEP_MAUSER, 0, 6000.0f);
         em->hp = hp;
         cObjWep* wep = em->wep;
 
@@ -803,15 +803,15 @@ int cSubSubLeon::damageCheck()
         SndCall(8, 19, &self->parts->world, self->id, 0, NULL);
         dmg_info.flag = 0;
         break;
-    case 19:
+    case WEP_HAND_GRE:
         dmg_info.time = 1;
         routine.kind = 8;
         dmg_info.flag = 0;
         break;
-    case 23:
+    case WEP_GRE_LIGHT:
         dmg_info.flag = 0;
         return 0;
-    case 24:
+    case WEP_ENEMY:
         dmg_info.time = 1;
         routine.kind = 2;
         dmg_info.flag = 0;

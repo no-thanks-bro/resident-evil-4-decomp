@@ -1727,14 +1727,14 @@ void PlReloadBullet()
 
     if (pG->pl_type != 1) {
         switch (pG->wep_no) {
-        case 13:
-        case 19:
-        case 22:
-        case 23:
-        case 25:
-        case 28:
-        case 31:
-        case 32:
+        case WEP_LAUNCHER:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_KLAUSER_BOW:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             if (pl->wep->obj) {
                 pl->wep->obj->setMotion(pl);
             }
@@ -2035,12 +2035,12 @@ int PlGetWeaponNo()
     cPlayer* pl = pPL;
 
     if (pl->r_no[0] == 0 && pl->r_no[1] == 0xB && pl->r_no[2] != 3) {
-        return 0x10;
+        return WEP_KNIFE;
     }
     if (!joyLKamae()) {
         return pG->wep_no;
     }
-    return 0x10;
+    return WEP_KNIFE;
 }
 
 void PlSetFace(int no)

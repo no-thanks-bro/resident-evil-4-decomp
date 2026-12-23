@@ -105,23 +105,23 @@ static void Em4eDamageCk(cEm4e* em)
         near = 1;
     }
     em->dmg_info.time = 1;
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 17;
     }
-    if (em->dmg_info.kind < 0x31) {
+    if (em->dmg_info.kind < WEP_NUM) {
         damage = GetWepDmVal(em, em->dmg_info.kind, near);
     }
-    if (em->dmg_info.kind == 0xF) {
+    if (em->dmg_info.kind == WEP_MAGNUM) {
         damage /= 10;
     }
-    if (em->dmg_info.kind == 0xD) {
+    if (em->dmg_info.kind == WEP_LAUNCHER) {
         damage *= 10;
     }
     LifeDownSet(em, damage, 0);
     u32 blood_est[2] = { 0x35, 0x36 };
 
     EmDmBloodSet2(em, blood_est[em->type], 5, 0, 0, 0);
-    if (em->dmg_info.kind == 0xF) {
+    if (em->dmg_info.kind == WEP_MAGNUM) {
         RoomSeCall(29, &em->pos, 0, 0, NULL);
     }
     if (em->hp <= 0) {
@@ -542,7 +542,7 @@ void cEm4e::CannonBomb()
             STA_ON(STATUS_FLAG_08);
             pos = wk->shell_pos;
             pos.y += 800.0f;
-            PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 5000.0f);
+            PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 5000.0f);
             STA_ON(STATUS_FLAG_22);
             pG->sound_pos = wk->shell_pos;
             pG->sound_kind = 1;
@@ -580,7 +580,7 @@ static bool Em4eGatlingShoot(cEm4e* em)
     parts = em->getPartsPtr(5);
     PSMTXMultVec(parts->mat, &pos0, &pos0);
     PSMTXMultVec(parts->mat, &pos1, &pos1);
-    PlWepHitCheck2(NULL, &pos0, &pos1, 0xC, 3, 6000.0f);
+    PlWepHitCheck2(NULL, &pos0, &pos1, WEP_TOMPSON, 3, 6000.0f);
     hit = EmAtkLineHitCk(&pos0, &pos1, &hit_pos, &norm, &attr);
     if (wk->field_0x670) {
         wk->field_0x670--;

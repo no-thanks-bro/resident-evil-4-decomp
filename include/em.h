@@ -2,6 +2,7 @@
 #define EM_H
 
 #include "types.h"
+#include "wep_no.h"
 #include "libc.h"
 #include "main_mem.h"
 #include "vec.h"
@@ -65,8 +66,9 @@ public:
 
 /* A hit with one of these weapons does nothing to a thing of the room. */
 #define IS_NO_DAMAGE_TO_THINGS(kind)                                                              \
-    ((kind) == 0x14 || (kind) == 0x16 || (kind) == 0x17 || (kind) == 0x2A || (kind) == 0xE ||     \
-     (kind) == 0x19 || (kind) == 0x1F || (kind) == 0x20)
+    ((kind) == WEP_KICK || (kind) == WEP_GRE_FIRE || (kind) == WEP_GRE_LIGHT ||                   \
+     (kind) == WEP_KLAUSER_GRE_LIGHT || (kind) == WEP_MINE || (kind) == WEP_EGG ||                 \
+     (kind) == WEP_EGG_BROWN || (kind) == WEP_EGG_GOLD)
 
 class cEm : public cModel {
 public:

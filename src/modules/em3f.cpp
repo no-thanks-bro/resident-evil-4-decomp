@@ -2397,7 +2397,7 @@ static void Em3fDamageCk(cEm3f* em)
     }
     em->dmg_info.flag = 0;
     em->dmg_info.time = 1;
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 0x11;
     }
     yarare = em->dmg_info.yarare;
@@ -2409,7 +2409,7 @@ static void Em3fDamageCk(cEm3f* em)
     if (yarare->dist2 <= 4410000.0f) {
         near = 1;
     }
-    if (em->dmg_info.kind <= 0x30) {
+    if (em->dmg_info.kind <= WEP_ADA_BOW) {
         damage = GetWepDmVal(em, em->dmg_info.kind, 1);
     }
     len = SQRTF(yarare->dist2) - 2100.0f;
@@ -2427,22 +2427,22 @@ static void Em3fDamageCk(cEm3f* em)
     blood[1] = -1;
     blood[0] = -1;
     switch (em->dmg_info.kind) {
-    case 0x10:
+    case WEP_KNIFE:
         if (yarare->parts_no == 0x23) {
             blood[0] = 9;
         } else {
             blood[0] = 8;
         }
         break;
-    case 0x19:
-    case 0x1F:
-    case 0x20:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         return;
-    case 0xB:
-    case 0xC:
-    case 0x1B:
-    case 0x1D:
-    case 0x27:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         if (yarare->parts_no == 0x23) {
             blood[0] = 6;
             blood[1] = 7;
@@ -2451,9 +2451,9 @@ static void Em3fDamageCk(cEm3f* em)
             blood[1] = 3;
         }
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (near) {
             if (yarare->parts_no == 0x23) {
                 blood[0] = 5;
@@ -2468,15 +2468,15 @@ static void Em3fDamageCk(cEm3f* em)
             }
         }
         break;
-    case 5:
-    case 6:
-    case 0xD:
-    case 0xF:
-    case 0x12:
-    case 0x13:
-    case 0x29:
-    case 0x2C:
-    case 0x2D:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_LAUNCHER:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_KLAUSER_BLADE:
         if (yarare->parts_no == 0x23) {
             blood[0] = 5;
         } else {
@@ -2500,23 +2500,23 @@ static void Em3fDamageCk(cEm3f* em)
     SndCall(8, 5, &em->pos, em->id, 0, em);
     if (wk->mode != 0x11 && em->hp > 0) {
         switch (em->dmg_info.kind) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 0x11:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_CIVILIAN:
+        case WEP_VP70:
             if (wk->gun_hit < 40) {
                 wk->gun_hit += 2;
             } else {
                 wk->gun_hit = 40;
             }
             break;
-        case 0xB:
-        case 0xC:
-        case 0x1B:
-        case 0x1D:
-        case 0x27:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_MACHINEGUN:
             if (wk->gun_hit < 40) {
                 wk->gun_hit++;
             } else {
@@ -2544,7 +2544,7 @@ static void Em3fDamageCk(cEm3f* em)
         Em3fSetMode(em, 0x23, 0);
         return;
     }
-    if (em->dmg_info.kind == 0x10 || em->dmg_info.kind == 0x1A) {
+    if (em->dmg_info.kind == WEP_KNIFE || em->dmg_info.kind == WEP_KNIFE_26) {
         return;
     }
     if (Em3fHeadDamageCk(em, damage) == 1) {
@@ -3081,7 +3081,7 @@ static int Em3fAimedCk(cEm3f* em)
     if (pPL->r_no[1] != 6) {
         return 0;
     }
-    if (pG->wep_no == 0x10) {
+    if (pG->wep_no == WEP_KNIFE) {
         return 0;
     }
     if (ItemMgr.bulletNumCurrent() == 0) {

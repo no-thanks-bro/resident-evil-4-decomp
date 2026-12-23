@@ -352,14 +352,14 @@ void cEmWindow::DmCk()
         return;
     }
     dmg_info.flag = 0;
-    if (dmg_info.kind == 0x14 || dmg_info.kind == 0x16 || dmg_info.kind == 0x17 || dmg_info.kind == 0x2A
-        || dmg_info.kind == 0xE) {
+    if (dmg_info.kind == WEP_KICK || dmg_info.kind == WEP_GRE_FIRE || dmg_info.kind == WEP_GRE_LIGHT || dmg_info.kind == WEP_KLAUSER_GRE_LIGHT
+        || dmg_info.kind == WEP_MINE) {
         return;
     }
     switch (dmg_info.kind) {
-    case 0xB:
-    case 0xC:
-    case 0x11:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_VP70:
         dmg_info.time = 0;
         break;
     }

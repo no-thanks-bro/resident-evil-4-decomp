@@ -70,7 +70,7 @@ static void checkDamage(cEmHit* em)
 
     wk->status = 0;
     if (em->dmg_info.flag == 0) {
-        em->dmg_info.kind = 0;
+        em->dmg_info.kind = WEP_NONE;
         return;
     }
     em->dmg_info.flag = 0;
@@ -78,7 +78,7 @@ static void checkDamage(cEmHit* em)
         return;
     }
     em->dmg_info.time = 1;
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 0x11;
     }
     switch (em->type) {

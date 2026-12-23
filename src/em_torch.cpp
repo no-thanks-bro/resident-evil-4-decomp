@@ -146,46 +146,46 @@ static void checkDamage(cEmTorch* em)
         return;
     }
     switch (em->dmg_info.kind) {
-    case 0xB:
-    case 0xC:
-    case 0x1B:
-    case 0x1D:
-    case 0x27:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         em->dmg_info.time = 0;
         break;
     }
     switch (em->dmg_info.kind) {
-    case 0:
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 9:
-    case 0xA:
-    case 0xB:
-    case 0xC:
-    case 0x10:
-    case 0x11:
-    case 0x14:
-    case 0x15:
-    case 0x1B:
-    case 0x1D:
-    case 0x26:
-    case 0x27:
-    case 0x28:
-    case 0x2B:
+    case WEP_NONE:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_KICK:
+    case WEP_SPEAR:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_MACHINEGUN:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_WESKER_RUGER:
         damage = 999;
         break;
-    case 7:
-    case 8:
-    case 0x21:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (em->pl_dist > 36000000.0f) {
             damage = 999;
         } else {
             damage = 9999;
         }
         break;
-    case 0x2D:
+    case WEP_KLAUSER_BLADE:
     default:
         damage = 9999;
         break;
@@ -196,37 +196,37 @@ static void checkDamage(cEmTorch* em)
     }
     if (em->hp <= 0) {
         switch (em->dmg_info.kind) {
-        case 0:
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 9:
-        case 0xA:
-        case 0xB:
-        case 0xC:
-        case 0x10:
-        case 0x11:
-        case 0x14:
-        case 0x15:
-        case 0x1B:
-        case 0x1D:
-        case 0x26:
-        case 0x27:
-        case 0x28:
-        case 0x2B:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KNIFE:
+        case WEP_VP70:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_MACHINEGUN:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_WESKER_RUGER:
             breakTorch(em, 0);
             break;
-        case 7:
-        case 8:
-        case 0x21:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             if (em->dmg_info.dist2 > 36000000.0f) {
                 breakTorch(em, 0);
             } else {
                 breakTorch(em, 1);
             }
             break;
-        case 0x2D:
+        case WEP_KLAUSER_BLADE:
         default:
             breakTorch(em, 2);
             break;

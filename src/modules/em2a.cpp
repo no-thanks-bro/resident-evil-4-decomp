@@ -102,14 +102,14 @@ static void Em2aDamageCk0(cEm2a* em)
 {
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
-        if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE || em->dmg_info.kind == 0x13 || em->dmg_info.kind == 0x29 || em->dmg_info.kind == 0x2D) {
+        if (em->dmg_info.kind == WEP_KICK || em->dmg_info.kind == WEP_GRE_FIRE || em->dmg_info.kind == WEP_GRE_LIGHT || em->dmg_info.kind == WEP_KLAUSER_GRE_LIGHT || em->dmg_info.kind == WEP_MINE || em->dmg_info.kind == WEP_HAND_GRE || em->dmg_info.kind == WEP_HUNK_HAND_GRE || em->dmg_info.kind == WEP_KLAUSER_BLADE) {
             return;
         }
         em->hp = 0;
         switch (em->dmg_info.kind) {
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             break;
         default:
             SndCall(8, 2, &em->pos, em->id, 0, em);
@@ -144,13 +144,13 @@ static void Em2aDamageCk1(cEm2a* em)
     }
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
-        if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17 || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0xE) {
+        if (em->dmg_info.kind == WEP_KICK || em->dmg_info.kind == WEP_GRE_FIRE || em->dmg_info.kind == WEP_GRE_LIGHT || em->dmg_info.kind == WEP_KLAUSER_GRE_LIGHT || em->dmg_info.kind == WEP_MINE) {
             return;
         }
         switch (em->dmg_info.kind) {
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             break;
         default:
             EmDmBloodSet2(em, 0x22, 9, 0, 0, 0);
@@ -871,13 +871,13 @@ static void Em2aExplode(cEm2a* em)
     NORMALIZE(dir);
     PSVECScale(&dir, &dir, 2000.0f);
     PSVECAdd(&parts->world, &dir, &pos);
-    PlWepHitCheck2(NULL, &pos, &pos, 0x13, 2, 3000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 2, 3000.0f);
     parts = em->getPartsPtr(2);
     PSVECSubtract(&center->world, &parts->world, &dir);
     NORMALIZE(dir);
     PSVECScale(&dir, &dir, 2000.0f);
     PSVECAdd(&parts->world, &dir, &pos);
-    PlWepHitCheck2(NULL, &pos, &pos, 0x13, 2, 3000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 2, 3000.0f);
 }
 
 static void Em2aCatchCamera(cEm2a* em)

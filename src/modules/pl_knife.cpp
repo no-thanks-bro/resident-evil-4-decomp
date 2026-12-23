@@ -131,10 +131,10 @@ static void Knife_ready00(cPlayer* pl)
 
     u32 data;
     u32 data2;
-    if (pG->wep_no == 13 && pG->wep_type == 2) {
+    if (pG->wep_no == WEP_LAUNCHER && pG->wep_type == 2) {
         data = pl->mot_tbl[89];
         data2 = pl->mot_tbl[90];
-    } else if (ItemMgr.bulletNum() && (Key.on & 0x10) && pG->wep_no == 13) {
+    } else if (ItemMgr.bulletNum() && (Key.on & 0x10) && pG->wep_no == WEP_LAUNCHER) {
         data = pl->mot_tbl[85];
         data2 = pl->mot_tbl[86];
     } else {
@@ -155,7 +155,7 @@ static void Knife_ready01(cPlayer* pl)
         Knife_dispCase(pl, false);
         pl->setRightHand(11);
     }
-    if (pG->wep_no == 13 && pG->wep_type == 2) {
+    if (pG->wep_no == WEP_LAUNCHER && pG->wep_type == 2) {
         if (MotionCheckCrossFrame(&pl->motion, 10.0f)) {
             getLauncher(pl)->gripBack();
             pl->r_no[2] = 1;
@@ -183,7 +183,7 @@ static void Knife_set(cPlayer* pl)
     if (!joyLKamae()) {
         if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
-        } else if (pG->wep_no == 13 && joyKamae()) {
+        } else if (pG->wep_no == WEP_LAUNCHER && joyKamae()) {
             pl->setRno(0, 6, 0, 2);
         } else {
             pl->setRno(0, 11, 3, 0);
@@ -315,23 +315,23 @@ static void Knife_hitCheck(cPlayer* pl, int frame, u32 flag)
         PSVECSubtract(&target, &Knife_point, &step);
         PSVECScale(&step, &step, 0.1f);
         PSVECAdd(&Knife_point, &step, &Knife_point);
-        PlWepHitCheck2(pl, &pos, &Knife_point, 16, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &pos, &Knife_point, WEP_KNIFE, flag | 1, 6000.0f);
         PSVECAdd(&Knife_point, &step, &Knife_point);
-        PlWepHitCheck2(pl, &pos, &Knife_point, 16, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &pos, &Knife_point, WEP_KNIFE, flag | 1, 6000.0f);
         PSVECAdd(&Knife_point, &step, &Knife_point);
-        PlWepHitCheck2(pl, &pos, &Knife_point, 16, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &pos, &Knife_point, WEP_KNIFE, flag | 1, 6000.0f);
         PSVECAdd(&Knife_point, &step, &Knife_point);
-        PlWepHitCheck2(pl, &pos, &Knife_point, 16, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &pos, &Knife_point, WEP_KNIFE, flag | 1, 6000.0f);
     }
     flag &= ~8;
     Knife_point = target;
-    PlWepHitCheck2(pl, &pos, &target, 16, flag | 1, 6000.0f);
+    PlWepHitCheck2(pl, &pos, &target, WEP_KNIFE, flag | 1, 6000.0f);
     pos.y += 200.0f;
     target.y += 400.0f;
-    PlWepHitCheck2(pl, &pos, &target, 16, flag | 1, 6000.0f);
+    PlWepHitCheck2(pl, &pos, &target, WEP_KNIFE, flag | 1, 6000.0f);
     pos.y -= 300.0f;
     target.y -= 600.0f;
-    PlWepHitCheck2(pl, &pos, &target, 16, flag | 1, 6000.0f);
+    PlWepHitCheck2(pl, &pos, &target, WEP_KNIFE, flag | 1, 6000.0f);
 }
 
 static void Knife_fire00(cPlayer* pl)
@@ -413,7 +413,7 @@ static void Knife_down00(cPlayer* pl)
     u32 data2;
     u16 flag = 0;
 
-    if (joyKamae() && pG->wep_no != 13) {
+    if (joyKamae() && pG->wep_no != WEP_LAUNCHER) {
         pl->wep->obj->setMode(1);
         data = pl->mot_tbl[87];
         data2 = pl->mot_tbl[88];
@@ -421,7 +421,7 @@ static void Knife_down00(cPlayer* pl)
     } else if (dmMotCk()) {
         data = pl->mot_tbl[91];
         data2 = pl->mot_tbl[92];
-        if (pG->pl_type == 2 && pG->wep_no == 10) {
+        if (pG->pl_type == 2 && pG->wep_no == WEP_HK_SNIPER) {
             flag = 0x100;
         }
         pl->work0 = 0;
@@ -436,10 +436,10 @@ static void Knife_down00(cPlayer* pl)
         Knife_dispWeapon(pl, true);
         pl->setRno(0, 0, 0, 0);
     } else {
-        if (pG->wep_no == 14 && pG->wep_type == 0) {
+        if (pG->wep_no == WEP_MINE && pG->wep_type == 0) {
             flag = 0x100;
         }
-        if (pG->wep_no == 46) {
+        if (pG->wep_no == WEP_LASER) {
             flag = 0x100;
         }
         pl->cModel::motionSet(data, 5, 0, flag, data2);
@@ -456,7 +456,7 @@ static void Knife_down01(cPlayer* pl)
         Knife_dispWeapon(pl, true);
     }
     if (MotionCheckCrossFrame(&pl->motion, 15.0f)) {
-        if (pG->wep_no == 13 && pG->wep_type == 2) {
+        if (pG->wep_no == WEP_LAUNCHER && pG->wep_type == 2) {
             getLauncher(pl)->grip(false);
         }
     }
@@ -476,7 +476,7 @@ static void Knife_down01(cPlayer* pl)
         Knife_dispCase(pl, true);
         pl->setRightHand(1);
         Knife_dispWeapon(pl, true);
-        if (pG->wep_no == 13 && pG->wep_type == 2) {
+        if (pG->wep_no == WEP_LAUNCHER && pG->wep_type == 2) {
             getLauncher(pl)->grip(false);
         }
         pl->setRno(0, 0, 0, 0);
@@ -487,17 +487,17 @@ static void Knife_down01(cPlayer* pl)
 static void Knife_dispWeapon(cPlayer* pl, bool disp)
 {
     switch (pG->wep_no) {
-    case 13:
+    case WEP_LAUNCHER:
         break;
     default:
         pl->wep->obj->setDisp(1, disp);
         break;
-    case 19:
-    case 22:
-    case 23:
-    case 25:
-    case 31:
-    case 32:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         pl->wep->obj2->setDisp(1, disp);
         break;
     }

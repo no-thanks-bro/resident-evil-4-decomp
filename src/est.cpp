@@ -275,7 +275,7 @@ void EspSetWaterBomb(tagVec& pos)
 
 void EspSetWaterHitmark(tagVec& pos)
 {
-    if (pG->wep_no == 0x2E || (pG->stage == 3 && pG->room == 0x11) || (pG->stage == 2 && pG->room == 0x24)) {
+    if (pG->wep_no == WEP_LASER || (pG->stage == 3 && pG->room == 0x11) || (pG->stage == 2 && pG->room == 0x24)) {
         return;
     }
     if (IS_LAKE_ROOM(pG->room_no)) {

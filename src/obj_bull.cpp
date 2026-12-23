@@ -829,27 +829,27 @@ static void Bull_WepHitCk(cObjBull* obj)
     v.y = 500.0f;
     v.z = 2500.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 1000.0f);
     v.x = 1000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 1000.0f);
     v.x = 2000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 1000.0f);
     v.x = -1000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 1000.0f);
     v.x = -2000.0f;
     v.y = 500.0f;
     v.z = 2500.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 1000.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 1000.0f);
 }
 
 int cObjBull::ckGoal()
@@ -1087,9 +1087,9 @@ static void Bull_SubDamage(cSubChar* sub)
         sub->atari_info.off();
         damage = 0;
         switch (sub->dmg_info.kind) {
-        case 0xD:
-        case 0x12:
-        case 0x13:
+        case WEP_LAUNCHER:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
             if (!(sub->dmg_info.dist2 < 9000000.0f)) {
                 damage = 500;
                 break;
@@ -1097,15 +1097,15 @@ static void Bull_SubDamage(cSubChar* sub)
         default:
             damage = 9999;
             break;
-        case 0x18:
+        case WEP_ENEMY:
             damage = 500;
             break;
-        case 0xE:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
-        case 0x2A:
+        case WEP_MINE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_KLAUSER_GRE_LIGHT:
             break;
         }
         LifeDownSet(sub, damage, 0);

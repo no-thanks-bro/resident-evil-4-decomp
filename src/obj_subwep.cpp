@@ -152,13 +152,13 @@ void cSubWep::addSpeed()
 
         switch (type) {
         default:
-            wep = 0x19;
+            wep = WEP_EGG;
             break;
         case 4:
-            wep = 0x1F;
+            wep = WEP_EGG_BROWN;
             break;
         case 5:
-            wep = 0x20;
+            wep = WEP_EGG_GOLD;
             break;
         }
         if (PlWepHitCheck2(NULL, &old, &pos, wep, 1, 100.0f)) {
@@ -448,9 +448,9 @@ static void SubWep_SpeedSet(Vec* speed, f32 pitch)
     default:
         v = grenade_speed;
         break;
-    case 25:
-    case 31:
-    case 32:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         v = egg_speed;
         break;
     }
@@ -520,7 +520,7 @@ void cObjGrenade::explode()
         SndCall(1, 0x14, &pos, 0, 0, NULL);
     }
     STA_ON(STATUS_FLAG_08);
-    PlWepHitCheck2(NULL, &pos, &pos, 0x13, 0, 6000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 0, 6000.0f);
     STA_ON(STATUS_FLAG_22);
     pG->sound_pos = pos;
     pG->sound_kind = 1;
@@ -529,7 +529,7 @@ void cObjGrenade::explode()
 void cObjGrenade::waterExplode()
 {
     STA_ON(STATUS_FLAG_08);
-    PlWepHitCheck2(NULL, &pos, &pos, 0x13, 0, 6000.0f);
+    PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 0, 6000.0f);
     SndCall(1, 0x17, &pos, 0, 0, NULL);
     STA_ON(STATUS_FLAG_22);
     pG->sound_pos = pos;
@@ -628,7 +628,7 @@ void cObjGreLight::explode()
     STA_ON(STATUS_FLAG_08);
     Vec center = pos;
     center.y += 500.0f;
-    PlWepHitCheck2(NULL, &center, &center, 0x17, 0, 15000.0f);
+    PlWepHitCheck2(NULL, &center, &center, WEP_GRE_LIGHT, 0, 15000.0f);
     STA_ON(STATUS_FLAG_22);
     pG->sound_pos = pos;
     pG->sound_kind = 1;

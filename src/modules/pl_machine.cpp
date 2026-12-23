@@ -32,8 +32,8 @@ static void Machine_down(cPlayer* pl);
 static void Machine_reload(cPlayer* pl);
 
 /* The gangster costume reloads the Chicago typewriter in its own way, Ada never reloads it. */
-#define IS_LEON_TOMPSON (pG->pl_type == 0 && pG->sub_costume == 2 && pG->wep_no == 12)
-#define IS_ADA_TOMPSON (pG->pl_type == 2 && pG->wep_no == 12)
+#define IS_LEON_TOMPSON (pG->pl_type == 0 && pG->sub_costume == 2 && pG->wep_no == WEP_TOMPSON)
+#define IS_ADA_TOMPSON (pG->pl_type == 2 && pG->wep_no == WEP_TOMPSON)
 
 static u8 Machine_step = 0;
 
@@ -95,7 +95,7 @@ static void Machine_ready00(cPlayer* pl)
     m3r.init(pitch);
     m3r.setKeep(0.0f);
     pl->neck->init(0, 0, 0);
-    if (pG->wep_no == 11) {
+    if (pG->wep_no == WEP_MACHINEGUN) {
         SndCall(2, 9, &pl->getPartsPtr(10)->world, 0, 0, NULL);
     }
     pl->wep->lockInit();

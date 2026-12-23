@@ -647,17 +647,17 @@ static void Trolley_WepHitCk(cObjTrolley* obj)
     v.y = 500.0f;
     v.z = 2700.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 400.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 400.0f);
     v.x = 800.0f;
     v.y = 500.0f;
     v.z = 2700.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 400.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 400.0f);
     v.x = -800.0f;
     v.y = 500.0f;
     v.z = 2700.0f;
     PSMTXMultVec(parts->mat, &v, &v);
-    PlWepHitCheck2(NULL, &v, &v, 0x12, 3, 400.0f);
+    PlWepHitCheck2(NULL, &v, &v, WEP_BLAST, 3, 400.0f);
 }
 
 static void Trolley_EmDie(cObjTrolley* obj)

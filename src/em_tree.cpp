@@ -112,7 +112,7 @@ static void checkDamage(cEmTree* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 0x11;
     }
     EmDmBloodSet2(em, 1, 0xC, 0, 0, 0);

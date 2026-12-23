@@ -165,9 +165,9 @@ static void checkDamage(cEmMine* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x14 || em->dmg_info.kind == 0x16 || em->dmg_info.kind == 0x17
-        || em->dmg_info.kind == 0x2A || em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F
-        || em->dmg_info.kind == 0x20) {
+    if (em->dmg_info.kind == WEP_KICK || em->dmg_info.kind == WEP_GRE_FIRE || em->dmg_info.kind == WEP_GRE_LIGHT
+        || em->dmg_info.kind == WEP_KLAUSER_GRE_LIGHT || em->dmg_info.kind == WEP_EGG || em->dmg_info.kind == WEP_EGG_BROWN
+        || em->dmg_info.kind == WEP_EGG_GOLD) {
         return;
     }
     em->setStatus(EM_STATUS_1);
@@ -947,7 +947,7 @@ static void r1_bomb(cEmMine* em)
                 r = 6000.0f;
                 break;
             }
-            PlWepHitCheck2(NULL, &v, &v, 0x13, 0, r);
+            PlWepHitCheck2(NULL, &v, &v, WEP_HAND_GRE, 0, r);
             em->setLost();
         }
         break;
@@ -1011,7 +1011,7 @@ static void r1_bombArrow(cEmMine* em)
         if (em->type == cEmMine::TYPE_BOMB_ARROW) {
             r = 4000.0f;
         }
-        PlWepHitCheck2(NULL, &v, &v, 0x13, 0, r);
+        PlWepHitCheck2(NULL, &v, &v, WEP_HAND_GRE, 0, r);
         em->setLost();
         break;
     }
@@ -1263,7 +1263,7 @@ static int checkHitEm(cEmMine* em)
     Mtx mat;
     Vec v;
     u32 num;
-    u8 kind = (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) ? 0x1C : 0xE;
+    u8 kind = (em->type == cEmMine::TYPE_ARROW || em->type == cEmMine::TYPE_BOMB_ARROW) ? WEP_KLAUSER_BOW : WEP_MINE;
 
     if (GetWepTargetList2(&em->old_pos, &em->pos, &target, 1, &a, &b, num, kind, 0)) {
         cEm* parent = target.em;

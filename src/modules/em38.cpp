@@ -192,11 +192,11 @@ void Em38DamageCk(cEm38* em)
         return;
     }
     em->dmg_info.flag = 0;
-    if (em->dmg_info.kind == 0x19 || em->dmg_info.kind == 0x1F || em->dmg_info.kind == 0x20) {
+    if (em->dmg_info.kind == WEP_EGG || em->dmg_info.kind == WEP_EGG_BROWN || em->dmg_info.kind == WEP_EGG_GOLD) {
         return;
     }
     em->dmg_info.time = 1;
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 17;
     }
     if (em->type == 3 && wk->body && wk->body->ckShellClose()) {
@@ -2048,48 +2048,48 @@ void Em38BloodSet(cEm38* em)
         if (yarare->parts_no == 0x3B) {
             SndCall(8, 5, &parts->world, em->id, 0, em);
             switch (em->dmg_info.kind) {
-            case 0:
+            case WEP_NONE:
                 break;
-            case 1:
-            case 2:
-            case 3:
-            case 4:
-            case 14:
-            case 16:
-            case 17:
-            case 38:
-            case 43:
+            case WEP_FN57:
+            case WEP_RUGER:
+            case WEP_MAUSER:
+            case WEP_XD9:
+            case WEP_MINE:
+            case WEP_KNIFE:
+            case WEP_VP70:
+            case WEP_ADA_RUGER:
+            case WEP_WESKER_RUGER:
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 9, 0, 0, em, NULL);
                 break;
-            case 11:
-            case 12:
-            case 27:
-            case 29:
-            case 39:
+            case WEP_MACHINEGUN:
+            case WEP_TOMPSON:
+            case WEP_KLAUSER_MACHINEGUN:
+            case WEP_HUNK_MACHINEGUN:
+            case WEP_ADA_MACHINEGUN:
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 0xA, 0, 0, em, NULL);
                 break;
-            case 7:
-            case 8:
-            case 33:
+            case WEP_SHOTGUN:
+            case WEP_STRIKER:
+            case WEP_RIOT_GUN:
                 if (near) {
                     EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 0xB, 0, 0, em, NULL);
                 } else {
                     EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 9, 0, 0, em, NULL);
                 }
                 break;
-            case 5:
-            case 6:
-            case 9:
-            case 10:
-            case 13:
-            case 15:
-            case 18:
-            case 19:
-            case 21:
-            case 40:
-            case 41:
-            case 44:
-            case 45:
+            case WEP_CIVILIAN:
+            case WEP_GOVERNMENT:
+            case WEP_SNIPER:
+            case WEP_HK_SNIPER:
+            case WEP_LAUNCHER:
+            case WEP_MAGNUM:
+            case WEP_BLAST:
+            case WEP_HAND_GRE:
+            case WEP_SPEAR:
+            case WEP_ADA_HK_SNIPER:
+            case WEP_HUNK_HAND_GRE:
+            case WEP_WESKER_GOVERNMENT:
+            case WEP_KLAUSER_BLADE:
                 EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x2E, 0xB, 0, 0, em, NULL);
                 break;
             }
@@ -2111,48 +2111,48 @@ void Em38BloodSet(cEm38* em)
         SndCall(8, 0x1B, &parts->world, em->id, 0, em);
     }
     switch (em->dmg_info.kind) {
-    case 0:
+    case WEP_NONE:
         break;
-    case 11:
-    case 12:
-    case 27:
-    case 29:
-    case 39:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         EmDmBloodSet2(em, 0x2E, 1, 0, 0, 0);
         break;
-    case 7:
-    case 8:
-    case 33:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (near) {
             EmDmBloodSet2(em, 0x2E, 2, 0, 0, 0);
         } else {
             EmDmBloodSet2(em, 0x2E, 0, 0, 0, 0);
         }
         break;
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 14:
-    case 16:
-    case 17:
-    case 38:
-    case 43:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_MINE:
+    case WEP_KNIFE:
+    case WEP_VP70:
+    case WEP_ADA_RUGER:
+    case WEP_WESKER_RUGER:
         EmDmBloodSet2(em, 0x2E, 0, 0, 0, 0);
         break;
-    case 5:
-    case 6:
-    case 9:
-    case 10:
-    case 13:
-    case 15:
-    case 18:
-    case 19:
-    case 21:
-    case 40:
-    case 41:
-    case 44:
-    case 45:
+    case WEP_CIVILIAN:
+    case WEP_GOVERNMENT:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_LAUNCHER:
+    case WEP_MAGNUM:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_SPEAR:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_WESKER_GOVERNMENT:
+    case WEP_KLAUSER_BLADE:
         EmDmBloodSet2(em, 0x2E, 2, 0, 0, 0);
         break;
     }
@@ -2247,10 +2247,10 @@ int Em38GetDamage(cEm38* em)
         near = 1;
     }
     damage = 20;
-    if (em->dmg_info.kind < 0x31) {
+    if (em->dmg_info.kind < WEP_NUM) {
         damage = GetWepDmVal(em, em->dmg_info.kind, near);
     }
-    if (em->dmg_info.kind == 0x2E) {
+    if (em->dmg_info.kind == WEP_LASER) {
         damage = 29999;
     }
     return damage;

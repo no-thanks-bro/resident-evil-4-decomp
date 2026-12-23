@@ -42,7 +42,7 @@ static void Knife_down01(cPlayer* pl);
 static void setWepDisp(cPlayer* pl, bool on);
 
 /* Is the rocket launcher that needs both hands his weapon? */
-#define IS_LAUNCHER() (pG->wep_no == 13 && pG->wep_type == 2)
+#define IS_LAUNCHER() (pG->wep_no == WEP_LAUNCHER && pG->wep_type == 2)
 
 inline cObjLauncher* getLauncher(cPlayer* pl)
 {
@@ -198,7 +198,7 @@ static void Knife_ready00(cPlayer* pl)
     if (IS_LAUNCHER()) {
         mot = pl->mot_tbl[89];
         seq = pl->mot_tbl[90];
-    } else if (ItemMgr.bulletNum() && Key.on & 0x10 && pG->wep_no == 13) {
+    } else if (ItemMgr.bulletNum() && Key.on & 0x10 && pG->wep_no == WEP_LAUNCHER) {
         mot = pl->mot_tbl[85];
         seq = pl->mot_tbl[86];
     } else {
@@ -248,7 +248,7 @@ static void Knife_set(cPlayer* pl)
     if (!joyLKamae()) {
         if (pl->pl_flag & 0x40) {
             pl->setRno(0, 0x11, 0, 0);
-        } else if (pG->wep_no == 13 && joyKamae()) {
+        } else if (pG->wep_no == WEP_LAUNCHER && joyKamae()) {
             pl->setRno(0, 6, 0, 2);
         } else {
             pl->setRno(0, 0xB, 3, 0);
@@ -375,23 +375,23 @@ static void Knife_hit(cPlayer* pl, int frame, u32 flag)
         PSVECSubtract(&to, &knife_pos, &step);
         PSVECScale(&step, &step, 0.1f);
         PSVECAdd(&knife_pos, &step, &knife_pos);
-        PlWepHitCheck2(pl, &from, &knife_pos, 0x10, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &from, &knife_pos, WEP_KNIFE, flag | 1, 6000.0f);
         PSVECAdd(&knife_pos, &step, &knife_pos);
-        PlWepHitCheck2(pl, &from, &knife_pos, 0x10, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &from, &knife_pos, WEP_KNIFE, flag | 1, 6000.0f);
         PSVECAdd(&knife_pos, &step, &knife_pos);
-        PlWepHitCheck2(pl, &from, &knife_pos, 0x10, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &from, &knife_pos, WEP_KNIFE, flag | 1, 6000.0f);
         PSVECAdd(&knife_pos, &step, &knife_pos);
-        PlWepHitCheck2(pl, &from, &knife_pos, 0x10, flag | 1, 6000.0f);
+        PlWepHitCheck2(pl, &from, &knife_pos, WEP_KNIFE, flag | 1, 6000.0f);
     }
     flag &= ~8;
     knife_pos = to;
-    PlWepHitCheck2(pl, &from, &to, 0x10, flag | 1, 6000.0f);
+    PlWepHitCheck2(pl, &from, &to, WEP_KNIFE, flag | 1, 6000.0f);
     from.y += 200.0f;
     to.y += 400.0f;
-    PlWepHitCheck2(pl, &from, &to, 0x10, flag | 1, 6000.0f);
+    PlWepHitCheck2(pl, &from, &to, WEP_KNIFE, flag | 1, 6000.0f);
     from.y -= 300.0f;
     to.y -= 600.0f;
-    PlWepHitCheck2(pl, &from, &to, 0x10, flag | 1, 6000.0f);
+    PlWepHitCheck2(pl, &from, &to, WEP_KNIFE, flag | 1, 6000.0f);
 }
 
 static void Knife_fire00(cPlayer* pl)
@@ -472,7 +472,7 @@ static void Knife_down00(cPlayer* pl)
     u32 seq;
     u16 flag = 0;
 
-    if (joyKamae() && pG->wep_no != 13) {
+    if (joyKamae() && pG->wep_no != WEP_LAUNCHER) {
         pl->wep->obj->setMode(1);
         mot = pl->mot_tbl[87];
         seq = pl->mot_tbl[88];
@@ -480,7 +480,7 @@ static void Knife_down00(cPlayer* pl)
     } else if (dmMotCk()) {
         mot = pl->mot_tbl[91];
         seq = pl->mot_tbl[92];
-        if (pG->pl_type == 2 && pG->wep_no == 10) {
+        if (pG->pl_type == 2 && pG->wep_no == WEP_HK_SNIPER) {
             flag = 0x100;
         }
         pl->work0 = 0;
@@ -498,10 +498,10 @@ static void Knife_down00(cPlayer* pl)
         setWepDisp(pl, true);
         pl->setRno(0, 0, 0, 0);
     } else {
-        if (pG->wep_no == 14 && pG->wep_type == 0) {
+        if (pG->wep_no == WEP_MINE && pG->wep_type == 0) {
             flag = 0x100;
         }
-        if (pG->wep_no == 46) {
+        if (pG->wep_no == WEP_LASER) {
             flag = 0x100;
         }
         pl->cModel::motionSet(mot, 5, 0, flag, seq);
@@ -556,15 +556,15 @@ static void setWepDisp(cPlayer* pl, bool on)
     default:
         pl->wep->obj->setDisp(1, on);
         break;
-    case 19:
-    case 22:
-    case 23:
-    case 25:
-    case 31:
-    case 32:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         pl->wep->obj2->setDisp(1, on);
         break;
-    case 13:
+    case WEP_LAUNCHER:
         break;
     }
 }

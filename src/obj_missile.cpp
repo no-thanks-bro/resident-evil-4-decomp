@@ -312,11 +312,11 @@ static void Missile_Bomb(cObjMissile* obj, tagVec* pos)
     default:
         EstSet(NULL, -1, pos, NULL, 0x32, 7, 0, 0, NULL, NULL);
         SndCall(6, 3, &obj->pos, 0, 0, obj);
-        PlWepHitCheck2(NULL, &obj->old_pos, &obj->old_pos, 0x12, 3, 8000.0f);
+        PlWepHitCheck2(NULL, &obj->old_pos, &obj->old_pos, WEP_BLAST, 3, 8000.0f);
         break;
     case 1:
         EstSet(NULL, -1, pos, NULL, 2, 5, 0, 0, NULL, NULL);
-        PlWepHitCheck2(NULL, &obj->old_pos, &obj->old_pos, 0x13, 3, 2000.0f);
+        PlWepHitCheck2(NULL, &obj->old_pos, &obj->old_pos, WEP_HAND_GRE, 3, 2000.0f);
         break;
     }
     if (wk->hit) {

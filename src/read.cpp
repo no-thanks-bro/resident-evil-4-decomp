@@ -1547,13 +1547,13 @@ void ReadWepData(u32 no, u32 level)
     case 0:
     case 1:
     default:
-        if (no == 0x19 || no == 0x1F || no == 0x20 || no == 0x16 || no == 0x17) {
+        if (no == WEP_EGG || no == WEP_EGG_BROWN || no == WEP_EGG_GOLD || no == WEP_GRE_FIRE || no == WEP_GRE_LIGHT) {
             no = 0x13;
-        } else if (no == 3 && level == 2) {
+        } else if (no == WEP_MAUSER && level == 2) {
             no = 0x12;
-        } else if (no == 11 && level >= 2) {
+        } else if (no == WEP_MACHINEGUN && level >= 2) {
             no = 0x14;
-        } else if (no == 9) {
+        } else if (no == WEP_SNIPER) {
             switch (level) {
             case 1:
                 no = 0x15;
@@ -1562,7 +1562,7 @@ void ReadWepData(u32 no, u32 level)
                 no = 0x18;
                 break;
             }
-        } else if (no == 10) {
+        } else if (no == WEP_HK_SNIPER) {
             switch (level) {
             case 1:
                 no = 0x1F;
@@ -1571,13 +1571,13 @@ void ReadWepData(u32 no, u32 level)
                 no = 0x20;
                 break;
             }
-        } else if (no == 14 && level == 1) {
+        } else if (no == WEP_MINE && level == 1) {
             no = 0x19;
-        } else if (no == 0x2E && level == 1) {
+        } else if (no == WEP_LASER && level == 1) {
             no = 0x2F;
-        } else if (no == 13 && level == 2) {
+        } else if (no == WEP_LAUNCHER && level == 2) {
             no = 0x1E;
-        } else if (no == 12) {
+        } else if (no == WEP_TOMPSON) {
             if (pG->sub_costume == 2) {
                 no = 0x2D;
             }
@@ -1586,12 +1586,12 @@ void ReadWepData(u32 no, u32 level)
         break;
     case 2:
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             no = 0x13;
             break;
         }
@@ -1599,12 +1599,12 @@ void ReadWepData(u32 no, u32 level)
         break;
     case 3:
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             no = 0x13;
             break;
         }
@@ -1612,15 +1612,15 @@ void ReadWepData(u32 no, u32 level)
         break;
     case 5:
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             no = 4;
             break;
-        case 10:
+        case WEP_HK_SNIPER:
             no = 5;
             break;
         }
@@ -1628,12 +1628,12 @@ void ReadWepData(u32 no, u32 level)
         break;
     case 4:
         switch (no) {
-        case 0x13:
-        case 0x16:
-        case 0x17:
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_HAND_GRE:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             no = 0x17;
             break;
         }

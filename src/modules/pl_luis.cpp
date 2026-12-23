@@ -1328,7 +1328,7 @@ void cAnalysis::move()
 int cAnalysis::aimCheck()
 {
     switch (pG->wep_no) {
-    case 16:
+    case WEP_KNIFE:
         flag.off(2);
         if (PlGetStatus() & 0x10) {
             if (GetDistance(pPL->pos, pSUB->pos) < 4000000.0f && Front_check(pPL, pSUB, pPL->ang.y)) {
@@ -1350,9 +1350,9 @@ int cAnalysis::aimCheck()
             }
             return 1;
         }
-    case 19:
-    case 22:
-    case 23:
+    case WEP_HAND_GRE:
+    case WEP_GRE_FIRE:
+    case WEP_GRE_LIGHT:
         flag.off(2);
         break;
     }
@@ -1374,7 +1374,7 @@ void cRoutine::shot()
         to = target->getPartsPtr(target->target_kind)->world;
         hp = em->hp;
         em->hp = 0;
-        PlWepHitCheck2(NULL, &muzzle, &to, 3, 0, 6000.0f);
+        PlWepHitCheck2(NULL, &muzzle, &to, WEP_MAUSER, 0, 6000.0f);
         em->hp = hp;
         cObjWep* wep = em->wep;
 
@@ -1448,7 +1448,7 @@ int cSubLuis::damageCheck()
                 setStatus(EM_STATUS_A);
             }
             analysis.flag.on(0x40);
-            if (dmg_info.kind == 16 && patience == 4) {
+            if (dmg_info.kind == WEP_KNIFE && patience == 4) {
                 routine.time = 3;
             } else {
                 routine.time = patience;
@@ -1464,15 +1464,15 @@ int cSubLuis::damageCheck()
         SndCall(8, 19, &self->parts->world, self->id, 0, NULL);
         dmg_info.flag = 0;
         break;
-    case 19:
+    case WEP_HAND_GRE:
         dmg_info.time = 1;
         routine.kind = 8;
         dmg_info.flag = 0;
         break;
-    case 23:
+    case WEP_GRE_LIGHT:
         dmg_info.flag = 0;
         return 0;
-    case 24:
+    case WEP_ENEMY:
         dmg_info.time = 1;
         routine.kind = 2;
         dmg_info.flag = 0;

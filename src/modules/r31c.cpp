@@ -1835,26 +1835,26 @@ void cR31CPost::dmg_ck()
     if (hit) {
         if (hit->ckStatus() == 1) {
             switch (hit->dmg_info.kind) {
-            case 0:
-            case 14:
-            case 20:
-            case 21:
-            case 22:
-            case 23:
-            case 25:
-            case 31:
-            case 32:
-            case 42:
+            case WEP_NONE:
+            case WEP_MINE:
+            case WEP_KICK:
+            case WEP_SPEAR:
+            case WEP_GRE_FIRE:
+            case WEP_GRE_LIGHT:
+            case WEP_EGG:
+            case WEP_EGG_BROWN:
+            case WEP_EGG_GOLD:
+            case WEP_KLAUSER_GRE_LIGHT:
                 break;
-            case 13:
-            case 18:
-            case 19:
+            case WEP_LAUNCHER:
+            case WEP_BLAST:
+            case WEP_HAND_GRE:
                 hp -= 250;
                 eff = 4;
                 break;
-            case 7:
-            case 8:
-            case 33:
+            case WEP_SHOTGUN:
+            case WEP_STRIKER:
+            case WEP_RIOT_GUN:
                 EmDmBloodSet2(hit, 1, 5, 0, 0, 0);
                 hp -= 25;
                 eff = 3;

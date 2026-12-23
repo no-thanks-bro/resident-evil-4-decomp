@@ -56,7 +56,7 @@ void cWepItem::move00()
                     EstSet(NULL, -1, &pos, NULL, w->est.id, w->est.no, 0, 0, NULL, NULL);
                     SndCall(1, 0x14, &pos, 0, 0, NULL);
                 }
-                PlWepHitCheck2(NULL, &pos, &pos, 0x13, 0, 6000.0f);
+                PlWepHitCheck2(NULL, &pos, &pos, WEP_HAND_GRE, 0, 6000.0f);
                 hitCkPl();
                 STA_ON(STATUS_FLAG_22);
                 pG->sound_pos = pos;
@@ -195,7 +195,7 @@ static int Obj10_Fall(cWepItem* obj)
     if (!(wk->flag & 4)) {
         return 0;
     }
-    if (GetWaterHeight(obj->pos, &water) && obj->pos.y <= water && !(pG->wep_no == 0xB || pG->wep_no == 0xC)) {
+    if (GetWaterHeight(obj->pos, &water) && obj->pos.y <= water && !(pG->wep_no == WEP_MACHINEGUN || pG->wep_no == WEP_TOMPSON)) {
         obj->pos.y = water;
         if (!(wk->state & 8)) {
             wk->state |= 8;
@@ -217,7 +217,7 @@ static int Obj10_Fall(cWepItem* obj)
     normal.x = 0.0f;
     normal.y = 0.0f;
     normal.z = 0.0f;
-    if ((obj->type != 1 && obj->type != 0x63) || !(pG->wep_no == 0xB || pG->wep_no == 0xC)) {
+    if ((obj->type != 1 && obj->type != 0x63) || !(pG->wep_no == WEP_MACHINEGUN || pG->wep_no == WEP_TOMPSON)) {
         EatMgr.adjust(&normal, &obj->old_pos, &obj->pos, wk->radius * 0.5f, 0x2001, 0);
     }
     if (normal.x == 0.0f && normal.y == 0.0f && normal.z == 0.0f) {

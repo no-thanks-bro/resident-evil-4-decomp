@@ -321,7 +321,7 @@ static int Gatling_Fire(cObjGatling* obj)
     cParts* parts = obj->getPartsPtr(2);
     PSMTXMultVec(parts->mat, &start, &start);
     PSMTXMultVec(parts->mat, &end, &end);
-    PlWepHitCheck2(NULL, &start, &end, 0xC, 3, 6000.0f);
+    PlWepHitCheck2(NULL, &start, &end, WEP_TOMPSON, 3, 6000.0f);
     YARARE_INFO* yarare = EmAtkLineHitCk(&start, &end, &hit, &normal, &attr);
     if (yarare == NULL) {
         bool effect = false;
@@ -400,14 +400,14 @@ static void Gatling_DmgCk(cObjGatling* obj)
         u32 dmg = wk->hit[i]->ckDmgWeapon();
         wk->hit[i]->clearDmgWeapon();
         switch (dmg) {
-        case 0:
+        case WEP_NONE:
             break;
         default:
             EmDmBloodSet2(wk->hit[i], 1, 0x1D, 0, 0, 0);
             SndCall(6, 0x16, &obj->pos, 0, 0, NULL);
             break;
-        case 13:
-        case 18:
+        case WEP_LAUNCHER:
+        case WEP_BLAST:
             if (wk->break_mode == 0) {
                 obj->setRno(1, 1, 0, 0);
                 return;

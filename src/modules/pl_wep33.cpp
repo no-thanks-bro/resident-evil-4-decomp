@@ -81,10 +81,10 @@ void cObjShotgun::moveFire()
         /* FAKE: the game reads the number of the weapon here and does nothing with it. A choice whose result is not
            used does that; what it chose is not known. */
         switch (pG->wep_no) {
-        case 7:
+        case WEP_SHOTGUN:
             eff = 0x3E;
             break;
-        case 0x21:
+        case WEP_RIOT_GUN:
             eff = 0x3E;
             break;
         }

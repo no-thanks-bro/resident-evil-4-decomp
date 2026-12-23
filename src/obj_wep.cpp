@@ -294,11 +294,11 @@ inline bool IsScope()
     switch (pG->wep_no) {
     default:
         return false;
-    case 9:
-    case 10:
-    case 13:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_LAUNCHER:
         return true;
-    case 14:
+    case WEP_MINE:
         return pG->wep_type == 1;
     }
 }
@@ -365,7 +365,7 @@ void cObjWep::getMarkerPos(tagVec& start, tagVec& target)
         CamCtrl.getTrajectory(&start, &target);
     } else {
         int no;
-        if (pG->wep_no == 0xE || pG->wep_no == 0x2E) {
+        if (pG->wep_no == WEP_MINE || pG->wep_no == WEP_LASER) {
             no = 1;
         } else {
             no = 0;
@@ -373,7 +373,7 @@ void cObjWep::getMarkerPos(tagVec& start, tagVec& target)
         cParts* p = getPartsPtr(no);
         Vec v;
         PSMTXMultVec(p->mat, &marker[pG->wep_no].pos, (Vec*)&start);
-        v.x = pG->wep_no == 0x1C ? 50000.0f : -50000.0f;
+        v.x = pG->wep_no == WEP_KLAUSER_BOW ? 50000.0f : -50000.0f;
         v.y = 0.0f;
         v.z = 0.0f;
         PSMTXMultVecSR(p->mat, &v, &v);

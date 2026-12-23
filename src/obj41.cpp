@@ -406,23 +406,23 @@ static void Obj41_DmgCk(cObj41* obj)
         }
         eff[0] = eff[1] = 0xFFFFFFFF;
         switch (dmg) {
-        case 0:
+        case WEP_NONE:
             break;
-        case 16:
+        case WEP_KNIFE:
             eff[0] = 9;
             break;
-        case 11:
-        case 12:
-        case 27:
-        case 29:
-        case 39:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_MACHINEGUN:
             eff[0] = 6;
             eff[1] = 7;
             damage = 1;
             break;
-        case 7:
-        case 8:
-        case 33:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             if (near) {
                 eff[0] = 5;
             } else {
@@ -430,15 +430,15 @@ static void Obj41_DmgCk(cObj41* obj)
             }
             damage = 1;
             break;
-        case 5:
-        case 6:
-        case 13:
-        case 15:
-        case 18:
-        case 19:
-        case 41:
-        case 44:
-        case 45:
+        case WEP_CIVILIAN:
+        case WEP_GOVERNMENT:
+        case WEP_LAUNCHER:
+        case WEP_MAGNUM:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_HUNK_HAND_GRE:
+        case WEP_WESKER_GOVERNMENT:
+        case WEP_KLAUSER_BLADE:
             eff[0] = 5;
             damage = 1;
             break;

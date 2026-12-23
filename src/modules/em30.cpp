@@ -77,40 +77,40 @@ static int Em30DamageCk(cEm30* em)
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
         em->dmg_info.time = 1;
-        if (em->dmg_info.kind == 0x10) {
+        if (em->dmg_info.kind == WEP_KNIFE) {
             em->dmg_info.time = 0x11;
         }
         switch (em->dmg_info.kind) {
-        case 0x00:
-        case 0x01:
-        case 0x02:
-        case 0x03:
-        case 0x04:
-        case 0x09:
-        case 0x0A:
-        case 0x0B:
-        case 0x0C:
-        case 0x10:
-        case 0x11:
-        case 0x14:
-        case 0x15:
-        case 0x1B:
-        case 0x1D:
-        case 0x26:
-        case 0x27:
-        case 0x28:
-        case 0x2B:
+        case WEP_NONE:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KNIFE:
+        case WEP_VP70:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_MACHINEGUN:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_WESKER_RUGER:
             damage = (Rnd() & 1) + 10;
             break;
-        case 0x07:
-        case 0x08:
-        case 0x21:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             damage = 10;
             if (em->pl_dist > 16000000.0f) {
                 damage = (Rnd() & 1) + 50;
             }
             break;
-        case 0x2C:
+        case WEP_WESKER_GOVERNMENT:
         default:
             damage = 50;
             break;

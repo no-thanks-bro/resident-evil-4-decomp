@@ -937,11 +937,11 @@ static void Em10DamageCk(cEm10* em)
             default:
                 Em10HeadBreak(em, 0, 0);
                 break;
-            case 0xE:
-            case 0x17:
-            case 0x19:
-            case 0x1F:
-            case 0x20:
+            case WEP_MINE:
+            case WEP_GRE_LIGHT:
+            case WEP_EGG:
+            case WEP_EGG_BROWN:
+            case WEP_EGG_GOLD:
                 break;
             }
             em->hp = 0;
@@ -992,28 +992,28 @@ static void Em10DamageCk(cEm10* em)
         return;
     }
     if (em->type == 6) {
-        if (em->dmg_info.kind == 0x14) {
+        if (em->dmg_info.kind == WEP_KICK) {
             return;
         }
-        if (em->dmg_info.kind == 0x16) {
+        if (em->dmg_info.kind == WEP_GRE_FIRE) {
             return;
         }
-        if (em->dmg_info.kind == 0x17) {
+        if (em->dmg_info.kind == WEP_GRE_LIGHT) {
             return;
         }
-        if (em->dmg_info.kind == 0x2A) {
+        if (em->dmg_info.kind == WEP_KLAUSER_GRE_LIGHT) {
             return;
         }
-        if (em->dmg_info.kind == 0xE) {
+        if (em->dmg_info.kind == WEP_MINE) {
             return;
         }
-        if (em->dmg_info.kind == 0x19) {
+        if (em->dmg_info.kind == WEP_EGG) {
             return;
         }
-        if (em->dmg_info.kind == 0x1F) {
+        if (em->dmg_info.kind == WEP_EGG_BROWN) {
             return;
         }
-        if (em->dmg_info.kind == 0x20) {
+        if (em->dmg_info.kind == WEP_EGG_GOLD) {
             return;
         }
         em->hp = 0;
@@ -1029,16 +1029,16 @@ static void Em10DamageCk(cEm10* em)
     if (em->hp <= 0) {
         Em10ParasiteLost(em, 0, 0);
     }
-    if (em->dmg_info.kind < 0x31) {
+    if (em->dmg_info.kind < WEP_NUM) {
         u32 no = em->dmg_info.kind;
-        if ((em->dmg_info.kind == 9 || em->dmg_info.kind == 0xA) && wk->wep_type == 4) {
+        if ((em->dmg_info.kind == WEP_SNIPER || em->dmg_info.kind == WEP_HK_SNIPER) && wk->wep_type == 4) {
             no = 5;
         }
         Em10_DmgSet_tbl[no](em);
     } else {
         LogErr(0, 0, "em10DmCk() -> Wep no over max!!!");
     }
-    if (em->dmg_info.kind == 0x10) {
+    if (em->dmg_info.kind == WEP_KNIFE) {
         em->dmg_info.time = 0x11;
     }
     if (em->type != 0xA || em->type != 0xD) {
@@ -1100,21 +1100,21 @@ static void Em10DamageCk(cEm10* em)
             }
         }
         break;
-    case 0:
-    case 0x10:
-    case 0x14:
-    case 0x15:
-    case 0x17:
-    case 0x18:
-    case 0x19:
-    case 0x1A:
-    case 0x1F:
-    case 0x20:
-    case 0x22:
-    case 0x23:
-    case 0x24:
-    case 0x25:
-    case 0x2A:
+    case WEP_NONE:
+    case WEP_KNIFE:
+    case WEP_KICK:
+    case WEP_SPEAR:
+    case WEP_GRE_LIGHT:
+    case WEP_ENEMY:
+    case WEP_EGG:
+    case WEP_KNIFE_26:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
+    case WEP_ADA_HAND:
+    case WEP_HUNK_HAND:
+    case WEP_ROUND_KICK:
+    case WEP_WESKER_BLOW:
+    case WEP_KLAUSER_GRE_LIGHT:
         break;
     }
     if (!STA_CK(STATUS_FLAG_22)) {
@@ -1136,7 +1136,7 @@ static void Em10DmgSet_00(cEm10* em)
     } else {
         SndCall(8, 0xC, &em->pos, em->id, 0, em);
     }
-    if (em->dmg_info.kind == 0x25) {
+    if (em->dmg_info.kind == WEP_WESKER_BLOW) {
         em->r_no[0] = 2;
         em->r_no[1] = 0x12;
         em->r_no[2] = 0;
@@ -1241,7 +1241,7 @@ static void Em10DmgSet_00(cEm10* em)
         em->r_no[3] = 0;
         return;
     }
-    if (em->dmg_info.kind == 0x24) {
+    if (em->dmg_info.kind == WEP_ROUND_KICK) {
         em->r_no[0] = 2;
         em->r_no[1] = 0;
         em->r_no[2] = 0;
@@ -1293,7 +1293,7 @@ static void Em10DmgSet_01(cEm10* em)
         return;
     }
     if (wk->flag & 0x4000) {
-        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != 0x10) {
+        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != WEP_KNIFE) {
             Em10HeadBreak(em, 1, 0);
             GameAddPoint(LVADD_9);
         } else {
@@ -1315,7 +1315,7 @@ static void Em10DmgSet_01(cEm10* em)
         return;
     }
     if (wk->flag & 0x20000) {
-        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != 0x10) {
+        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != WEP_KNIFE) {
             Em10HeadBreak(em, 1, 0);
             GameAddPoint(LVADD_9);
         } else {
@@ -1340,7 +1340,7 @@ static void Em10DmgSet_01(cEm10* em)
         return;
     }
     if (wk->flag & 0x10000) {
-        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != 0x10) {
+        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != WEP_KNIFE) {
             Em10HeadBreak(em, 1, 0);
             GameAddPoint(LVADD_9);
         } else {
@@ -1377,7 +1377,7 @@ static void Em10DmgSet_01(cEm10* em)
         return;
     }
     if (wk->flag & 0x100000) {
-        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != 0x10) {
+        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != WEP_KNIFE) {
             Em10HeadBreak(em, 1, 0);
             GameAddPoint(LVADD_9);
         } else {
@@ -1392,7 +1392,7 @@ static void Em10DmgSet_01(cEm10* em)
         return;
     }
     if (wk->flag & 0x40000000) {
-        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != 0x10) {
+        if (em->hp <= 0 && yarare->parts_no == 5 && em->dmg_info.kind != WEP_KNIFE) {
             Em10HeadBreak(em, 1, 0);
             GameAddPoint(LVADD_9);
         } else {
@@ -1432,7 +1432,7 @@ static void Em10DmgSet_01(cEm10* em)
             return;
         }
         if (wk->flag & 0x10) {
-            if (yarare->parts_no == 5 && em->dmg_info.kind != 0x10) {
+            if (yarare->parts_no == 5 && em->dmg_info.kind != WEP_KNIFE) {
                 Em10HeadBreak(em, 1, 0);
                 GameAddPoint(LVADD_9);
             } else {
@@ -1457,7 +1457,7 @@ static void Em10DmgSet_01(cEm10* em)
             Em10BloodSet(em, 0);
             return;
         }
-        if (yarare->parts_no == 5 && em->dmg_info.kind != 0x10) {
+        if (yarare->parts_no == 5 && em->dmg_info.kind != WEP_KNIFE) {
             Em10HeadBreak(em, 0, 0);
             GameAddPoint(LVADD_9);
             if (Rnd() % 3 == 0 || !Em10EyeEffCk(em)) {
@@ -1547,8 +1547,8 @@ static void Em10DmgSet_01(cEm10* em)
                 }
             }
             return;
-        case 9:
-        case 0xA:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
             if (yarare->parts_no == 5) {
                 em->r_no[0] = 2;
                 em->r_no[1] = 1;
@@ -1621,7 +1621,7 @@ static void Em10DmgSet_01(cEm10* em)
         }
         return;
     }
-    if (em->dmg_info.kind == 0x10 && pG->pl_type != 4) {
+    if (em->dmg_info.kind == WEP_KNIFE && pG->pl_type != 4) {
         if (Rnd() % 3 == 0) {
             return;
         }
@@ -1931,16 +1931,16 @@ static void Em10DmgSet_03(cEm10* em)
         burst = 0;
         em->dmg_info.set(0, 5);
         break;
-    case 0xD:
-    case 0x12:
-    case 0x13:
-    case 0x29:
-    case 0x2D:
+    case WEP_LAUNCHER:
+    case WEP_BLAST:
+    case WEP_HAND_GRE:
+    case WEP_HUNK_HAND_GRE:
+    case WEP_KLAUSER_BLADE:
         burst = 1;
         em->dmg_info.set(0, 0x1E);
         break;
     }
-    if (em->dmg_info.kind == 0x2D) {
+    if (em->dmg_info.kind == WEP_KLAUSER_BLADE) {
         em->hp = 0;
         em->r_no[0] = 3;
         em->r_no[1] = 5;
@@ -1953,7 +1953,7 @@ static void Em10DmgSet_03(cEm10* em)
         SndCall(8, 0x83, &parts->world, em->id, 0, em);
     } else if (Em10HeadShotCk(em, yarare->parts_no)) {
         SndCall(8, 0xD, &parts->world, em->id, 0, em);
-    } else if (em->dmg_info.kind == 0x1C) {
+    } else if (em->dmg_info.kind == WEP_KLAUSER_BOW) {
         SndCall(8, 0x81, &parts->world, em->id, 0, em);
     } else {
         SndCall(8, 0xC, &parts->world, em->id, 0, em);
@@ -1962,10 +1962,10 @@ static void Em10DmgSet_03(cEm10* em)
         switch (em->dmg_info.kind) {
         default:
             break;
-        case 0xD:
-        case 0x12:
-        case 0x13:
-        case 0x29:
+        case WEP_LAUNCHER:
+        case WEP_BLAST:
+        case WEP_HAND_GRE:
+        case WEP_HUNK_HAND_GRE:
             em->hp = 0;
             em->r_no[0] = 3;
             em->r_no[1] = 5;
@@ -2076,9 +2076,9 @@ static void Em10DmgSet_03(cEm10* em)
         if (yarare->dist2 < 1000000.0f && wk->wep_type != 4 && em->type != 0xA && em->type != 0xD && pG->room_no != 0x100 &&
             em->set_no != 0x39 && em->type != 0x1A && em->type != 2) {
             switch (em->dmg_info.kind) {
-            case 0xD:
-            case 0x13:
-            case 0x29:
+            case WEP_LAUNCHER:
+            case WEP_HAND_GRE:
+            case WEP_HUNK_HAND_GRE:
                 em->r_no[0] = 3;
                 em->r_no[1] = 5;
                 em->r_no[2] = 0;
@@ -2095,7 +2095,7 @@ static void Em10DmgSet_03(cEm10* em)
         if (pG->room_no == 0x513 && wk->wep_type != 4 && em->type != 0xA && em->type != 0xD && pG->room_no != 0x100 &&
             em->set_no != 0x39 && em->type != 0x1A && em->type != 2) {
             switch (em->dmg_info.kind) {
-            case 0xD:
+            case WEP_LAUNCHER:
                 em->r_no[0] = 3;
                 em->r_no[1] = 5;
                 em->r_no[2] = 0;
@@ -2139,7 +2139,7 @@ static void Em10DmgSet_03(cEm10* em)
         em->r_no[3] = 0;
         return;
     }
-    if ((em->dmg_info.kind != 0x13 || em->dmg_info.kind != 0x29) && em->type == 2) {
+    if ((em->dmg_info.kind != WEP_HAND_GRE || em->dmg_info.kind != WEP_HUNK_HAND_GRE) && em->type == 2) {
         Em10BloodSet(em, 0);
         if (yarare->parts_no == 5) {
             em->r_no[0] = 2;
@@ -2164,7 +2164,7 @@ static void Em10DmgSet_03(cEm10* em)
         }
         return;
     }
-    if (em->dmg_info.kind == 0x1C) {
+    if (em->dmg_info.kind == WEP_KLAUSER_BOW) {
         Em10BloodSet(em, 0);
         if (yarare->parts_no == 5 && !wk->shield) {
             if (wk->parasite && wk->em_kind == 1) {
@@ -2552,9 +2552,9 @@ static void Em10BloodSet(cEm10* em, u32 type)
     CAMERA* cam = &pG->camera;
 
     switch (em->dmg_info.kind) {
-    case 25:
-    case 31:
-    case 32:
+    case WEP_EGG:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
         return;
     }
     if (em->type == 0xA || em->type == 0xD) {
@@ -2571,51 +2571,51 @@ static void Em10BloodSet(cEm10* em, u32 type)
     Vec nrm;
     if (Em10HeadShotCk(em, yarare->parts_no)) {
         switch (em->dmg_info.kind) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 17:
-        case 25:
-        case 28:
-        case 31:
-        case 32:
-        case 38:
-        case 43:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_VP70:
+        case WEP_EGG:
+        case WEP_KLAUSER_BOW:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_ADA_RUGER:
+        case WEP_WESKER_RUGER:
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
             break;
-        case 16:
-        case 26:
+        case WEP_KNIFE:
+        case WEP_KNIFE_26:
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
             break;
-        case 11:
-        case 12:
-        case 27:
-        case 29:
-        case 39:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_MACHINEGUN:
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
             break;
-        case 7:
-        case 8:
-        case 33:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             if (type) {
                 EmDmBloodSet2(em, 0x10, 0x65, 0, 0, 0);
             } else {
                 EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
             }
             break;
-        case 45:
+        case WEP_KLAUSER_BLADE:
         default:
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
             break;
-        case 0:
-        case 20:
-        case 23:
-        case 34:
-        case 35:
-        case 36:
-        case 37:
-        case 42:
+        case WEP_NONE:
+        case WEP_KICK:
+        case WEP_GRE_LIGHT:
+        case WEP_ADA_HAND:
+        case WEP_HUNK_HAND:
+        case WEP_ROUND_KICK:
+        case WEP_WESKER_BLOW:
+        case WEP_KLAUSER_GRE_LIGHT:
             break;
         }
         return;
@@ -2625,32 +2625,32 @@ static void Em10BloodSet(cEm10* em, u32 type)
         return;
     }
     switch (em->dmg_info.kind) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 17:
-    case 25:
-    case 28:
-    case 31:
-    case 32:
-    case 38:
-    case 43:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_VP70:
+    case WEP_EGG:
+    case WEP_KLAUSER_BOW:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
+    case WEP_ADA_RUGER:
+    case WEP_WESKER_RUGER:
         if (ChkWaterEffectEnable(em->pos)) {
             EmDmBloodSet2(em, 0x10, 0x3B, 0, 0, 0);
         } else {
             EmDmBloodSet2(em, 0x10, 1, 0, 0, 0);
         }
         break;
-    case 16:
-    case 26:
+    case WEP_KNIFE:
+    case WEP_KNIFE_26:
         EmDmBloodSet2(em, 0x10, 0x29, 0, 0, 0);
         break;
-    case 11:
-    case 12:
-    case 27:
-    case 29:
-    case 39:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         if (ChkWaterEffectEnable(em->pos)) {
             EmDmBloodSet2(em, 0x10, 0x3D, 0, 0, 0);
         } else {
@@ -2662,9 +2662,9 @@ static void Em10BloodSet(cEm10* em, u32 type)
             }
         }
         break;
-    case 7:
-    case 8:
-    case 33:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (type) {
             if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_B)) {
                 if (dist < 16000000.0f) {
@@ -2704,9 +2704,9 @@ static void Em10BloodSet(cEm10* em, u32 type)
             }
         }
         break;
-    case 9:
-    case 10:
-    case 40:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_ADA_HK_SNIPER:
         EmDmBloodSet2(em, 0x10, 0x87, 0, 0, 0);
         if (EmGetDmPos(em, &pos, &nrm)) {
             cEsp* esp;
@@ -2725,7 +2725,7 @@ static void Em10BloodSet(cEm10* em, u32 type)
             }
         }
         break;
-    case 45:
+    case WEP_KLAUSER_BLADE:
     default:
         if (Ctrl12Ck(wk->ctrl12, CTRL12_ID_B)) {
             if (dist < 16000000.0f) {
@@ -2758,13 +2758,13 @@ static void Em10BloodSet(cEm10* em, u32 type)
             Ctrl12Set(wk->ctrl12, CTRL12_ID_B, 45);
         }
         break;
-    case 0:
-    case 20:
-    case 34:
-    case 35:
-    case 36:
-    case 37:
-    case 42:
+    case WEP_NONE:
+    case WEP_KICK:
+    case WEP_ADA_HAND:
+    case WEP_HUNK_HAND:
+    case WEP_ROUND_KICK:
+    case WEP_WESKER_BLOW:
+    case WEP_KLAUSER_GRE_LIGHT:
         break;
     }
 }
@@ -2780,52 +2780,52 @@ static void Em10BloodSet2(cEm10* em, u32 type)
     yarare = em->dmg_info.yarare;
     if (yarare->parts_no == 0x25) {
         switch (em->dmg_info.kind) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 9:
-        case 10:
-        case 17:
-        case 25:
-        case 28:
-        case 31:
-        case 32:
-        case 38:
-        case 40:
-        case 43:
+        case WEP_FN57:
+        case WEP_RUGER:
+        case WEP_MAUSER:
+        case WEP_XD9:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
+        case WEP_VP70:
+        case WEP_EGG:
+        case WEP_KLAUSER_BOW:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_ADA_RUGER:
+        case WEP_ADA_HK_SNIPER:
+        case WEP_WESKER_RUGER:
             EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
             break;
-        case 16:
-        case 26:
+        case WEP_KNIFE:
+        case WEP_KNIFE_26:
             EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
             break;
-        case 11:
-        case 12:
-        case 27:
-        case 29:
-        case 39:
+        case WEP_MACHINEGUN:
+        case WEP_TOMPSON:
+        case WEP_KLAUSER_MACHINEGUN:
+        case WEP_HUNK_MACHINEGUN:
+        case WEP_ADA_MACHINEGUN:
             EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
             break;
-        case 7:
-        case 8:
-        case 33:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             if (type) {
                 EmDmBloodSet2(em, 0x10, 0x27, 0, 0, 0);
             } else {
                 EmDmBloodSet2(em, 0x10, 0x26, 0, 0, 0);
             }
             break;
-        case 45:
+        case WEP_KLAUSER_BLADE:
         default:
             EmDmBloodSet2(em, 0x10, 0x27, 0, 0, 0);
             break;
-        case 0:
-        case 20:
-        case 34:
-        case 35:
-        case 36:
-        case 37:
+        case WEP_NONE:
+        case WEP_KICK:
+        case WEP_ADA_HAND:
+        case WEP_HUNK_HAND:
+        case WEP_ROUND_KICK:
+        case WEP_WESKER_BLOW:
             break;
         }
         return;
@@ -2837,20 +2837,20 @@ static void Em10BloodSet2(cEm10* em, u32 type)
     Vec pos;
     Vec nrm;
     switch (em->dmg_info.kind) {
-    case 1:
-    case 2:
-    case 3:
-    case 4:
-    case 9:
-    case 10:
-    case 17:
-    case 25:
-    case 28:
-    case 31:
-    case 32:
-    case 38:
-    case 40:
-    case 43:
+    case WEP_FN57:
+    case WEP_RUGER:
+    case WEP_MAUSER:
+    case WEP_XD9:
+    case WEP_SNIPER:
+    case WEP_HK_SNIPER:
+    case WEP_VP70:
+    case WEP_EGG:
+    case WEP_KLAUSER_BOW:
+    case WEP_EGG_BROWN:
+    case WEP_EGG_GOLD:
+    case WEP_ADA_RUGER:
+    case WEP_ADA_HK_SNIPER:
+    case WEP_WESKER_RUGER:
         if (head) {
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
         } else if (ChkWaterEffectEnable(em->pos)) {
@@ -2859,19 +2859,19 @@ static void Em10BloodSet2(cEm10* em, u32 type)
             EmDmBloodSet2(em, 0x10, 1, 0, 0, 0);
         }
         break;
-    case 16:
-    case 26:
+    case WEP_KNIFE:
+    case WEP_KNIFE_26:
         if (head) {
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
         } else {
             EmDmBloodSet2(em, 0x10, 0x29, 0, 0, 0);
         }
         break;
-    case 11:
-    case 12:
-    case 27:
-    case 29:
-    case 39:
+    case WEP_MACHINEGUN:
+    case WEP_TOMPSON:
+    case WEP_KLAUSER_MACHINEGUN:
+    case WEP_HUNK_MACHINEGUN:
+    case WEP_ADA_MACHINEGUN:
         if (head) {
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
         } else {
@@ -2887,9 +2887,9 @@ static void Em10BloodSet2(cEm10* em, u32 type)
             }
         }
         break;
-    case 7:
-    case 8:
-    case 33:
+    case WEP_SHOTGUN:
+    case WEP_STRIKER:
+    case WEP_RIOT_GUN:
         if (type) {
             if (head) {
                 EmDmBloodSet2(em, 0x10, 0x65, 0, 0, 0);
@@ -2933,7 +2933,7 @@ static void Em10BloodSet2(cEm10* em, u32 type)
             }
         }
         break;
-    case 45:
+    case WEP_KLAUSER_BLADE:
     default:
         if (head) {
             EmDmBloodSet2(em, 0x10, 0x64, 0, 0, 0);
@@ -2968,8 +2968,8 @@ static void Em10BloodSet2(cEm10* em, u32 type)
             Ctrl12Set(wk->ctrl12, CTRL12_ID_B, 45);
         }
         break;
-    case 0:
-    case 20:
+    case WEP_NONE:
+    case WEP_KICK:
         break;
     }
 }
@@ -3283,7 +3283,7 @@ void cEm10::move()
                 em->be_flag &= ~BE_TRANS;
             }
             em->dmg_info.time = 0;
-            PlWepHitCheck2(NULL, &em->pos, &em->pos, 0x13, 2, 6000.0f);
+            PlWepHitCheck2(NULL, &em->pos, &em->pos, WEP_HAND_GRE, 2, 6000.0f);
         }
     }
     switch (em->type) {
@@ -19362,7 +19362,7 @@ static void Em10_R1_Die_05(cEm10* em)
                     }
                 }
                 if (em->r_no[3] == 0) {
-                    PlWepHitCheck2(NULL, &em->pos, &em->pos, 0x13, 2, 6000.0f);
+                    PlWepHitCheck2(NULL, &em->pos, &em->pos, WEP_HAND_GRE, 2, 6000.0f);
                 }
             }
         }
@@ -24661,7 +24661,7 @@ static bool Em10AimedCk(cEm10* em)
     if ((em->em_flag & 0x200) && wk->em_kind == 2) {
         return false;
     }
-    if (pG->wep_no == 0x10) {
+    if (pG->wep_no == WEP_KNIFE) {
         return false;
     }
     if (ItemMgr.bulletNumCurrent() == 0) {
@@ -27153,7 +27153,7 @@ static bool Em10GatlingShoot(cEm10* em)
     PSMTXMultVec(parts->mat, &pos0, &pos0);
     PSMTXMultVec(parts->mat, &pos1, &pos1);
     em->dmg_info.time = 1;
-    PlWepHitCheck2(NULL, &pos0, &pos1, 0xC, 3, 6000.0f);
+    PlWepHitCheck2(NULL, &pos0, &pos1, WEP_TOMPSON, 3, 6000.0f);
     em->dmg_info.time = 0;
     yarare = EmAtkLineHitCk(&pos0, &pos1, &hit, &normal, &attr);
     if (yarare == NULL) {
@@ -28081,14 +28081,14 @@ static void Em10PlKick(cPlayer* pl)
                 pos.y = 1500.0f;
                 pos.z = 300.0f;
                 PSMTXMultVec(pPL->mat, &pos, &pos);
-                if (PlWepHitCheck3(&pos, 0x14, 1200.0f, 10)) {
+                if (PlWepHitCheck3(&pos, WEP_KICK, 1200.0f, 10)) {
                     SndCall(1, 0xF, &pl->pos, 0, 0, pPL);
                 }
                 pos.x = 0.0f;
                 pos.y = 1000.0f;
                 pos.z = 300.0f;
                 PSMTXMultVec(pPL->mat, &pos, &pos);
-                if (PlWepHitCheck3(&pos, 0x14, 1200.0f, 10)) {
+                if (PlWepHitCheck3(&pos, WEP_KICK, 1200.0f, 10)) {
                     SndCall(1, 0xF, &pl->pos, 0, 0, pPL);
                 }
             }
@@ -28152,14 +28152,14 @@ static void Em10PlRoundKick(cPlayer* pl)
             pos.y = 1500.0f;
             pos.z = 300.0f;
             PSMTXMultVec(pPL->mat, &pos, &pos);
-            if (PlWepHitCheck3(&pos, 0x24, 1200.0f, 10)) {
+            if (PlWepHitCheck3(&pos, WEP_ROUND_KICK, 1200.0f, 10)) {
                 SndCall(1, 0xF, &pl->pos, 0, 0, pPL);
             }
             pos.x = 0.0f;
             pos.y = 1000.0f;
             pos.z = 300.0f;
             PSMTXMultVec(pPL->mat, &pos, &pos);
-            if (PlWepHitCheck3(&pos, 0x24, 1200.0f, 10)) {
+            if (PlWepHitCheck3(&pos, WEP_ROUND_KICK, 1200.0f, 10)) {
                 SndCall(1, 0xF, &pl->pos, 0, 0, pPL);
             }
         }
@@ -28168,14 +28168,14 @@ static void Em10PlRoundKick(cPlayer* pl)
             pos.y = 1500.0f;
             pos.z = 300.0f;
             PSMTXMultVec(pPL->mat, &pos, &pos);
-            if (PlWepHitCheck3(&pos, 0x14, 1200.0f, 10)) {
+            if (PlWepHitCheck3(&pos, WEP_KICK, 1200.0f, 10)) {
                 SndCall(1, 0xF, &pl->pos, 0, 0, pPL);
             }
             pos.x = 0.0f;
             pos.y = 1000.0f;
             pos.z = 300.0f;
             PSMTXMultVec(pPL->mat, &pos, &pos);
-            if (PlWepHitCheck3(&pos, 0x14, 1200.0f, 10)) {
+            if (PlWepHitCheck3(&pos, WEP_KICK, 1200.0f, 10)) {
                 SndCall(1, 0xF, &pl->pos, 0, 0, pPL);
             }
         }
@@ -28487,7 +28487,7 @@ static void Em10PlAct_03(cPlayer* pl)
             (pl->motion.seq_frame > 14.7f && pl->motion.seq_frame < 15.3f) || (pl->motion.seq_frame > 15.7f && pl->motion.seq_frame < 16.3f) ||
             (pl->motion.seq_frame > 16.7f && pl->motion.seq_frame < 17.3f)) {
             parts = pl->getPartsPtr(10);
-            if (PlWepHitCheck3(&parts->world, 0x25, 800.0f, 10)) {
+            if (PlWepHitCheck3(&parts->world, WEP_WESKER_BLOW, 800.0f, 10)) {
                 SndCall(1, 0x51, &pl->pos, 0, 0, pPL);
             }
         }
@@ -29898,7 +29898,7 @@ static int Em10GetDamage(cEm10* em)
         is_near = 1;
     }
     dmg = 100;
-    if (em->dmg_info.kind < 0x31) {
+    if (em->dmg_info.kind < WEP_NUM) {
         dmg = GetWepDmVal(em, em->dmg_info.kind, is_near);
     }
     if (wk->em_kind == 1 && dmg > 0) {
@@ -29912,8 +29912,8 @@ static int Em10GetDamage(cEm10* em)
     }
     if (em->type == 0xA || em->type == 0xD) {
         switch (em->dmg_info.kind) {
-        case 0xD:
-        case 0x12:
+        case WEP_LAUNCHER:
+        case WEP_BLAST:
             break;
         default:
             if (Em10HeadShotCk(em, yarare->parts_no)) {
@@ -29929,8 +29929,8 @@ static int Em10GetDamage(cEm10* em)
         }
     } else if (Em10HeadShotCk(em, yarare->parts_no)) {
         switch (em->dmg_info.kind) {
-        case 0xD:
-        case 0x12:
+        case WEP_LAUNCHER:
+        case WEP_BLAST:
             break;
         default:
             if (dmg > 0) {
@@ -29942,8 +29942,8 @@ static int Em10GetDamage(cEm10* em)
         float ratio = 1.2f;
 
         switch (em->dmg_info.kind) {
-        case 9:
-        case 10:
+        case WEP_SNIPER:
+        case WEP_HK_SNIPER:
             ratio = 5.0f;
             break;
         }
@@ -29953,34 +29953,34 @@ static int Em10GetDamage(cEm10* em)
                 ratio = 10.0f;
             }
             break;
-        case 0:
-        case 14:
-        case 16:
-        case 20:
-        case 21:
-        case 22:
-        case 23:
-        case 24:
-        case 25:
-        case 26:
-        case 31:
-        case 32:
-        case 34:
-        case 35:
-        case 36:
-        case 37:
-        case 42:
+        case WEP_NONE:
+        case WEP_MINE:
+        case WEP_KNIFE:
+        case WEP_KICK:
+        case WEP_SPEAR:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_ENEMY:
+        case WEP_EGG:
+        case WEP_KNIFE_26:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
+        case WEP_ADA_HAND:
+        case WEP_HUNK_HAND:
+        case WEP_ROUND_KICK:
+        case WEP_WESKER_BLOW:
+        case WEP_KLAUSER_GRE_LIGHT:
             break;
         }
-        if (pG->wep_no == 2 && pG->power_level >= 6) {
+        if (pG->wep_no == WEP_RUGER && pG->power_level >= 6) {
             if (Rnd() % 9 >= 6) {
                 ratio = 10.0f;
             }
         }
         switch (em->dmg_info.kind) {
-        case 7:
-        case 8:
-        case 0x21:
+        case WEP_SHOTGUN:
+        case WEP_STRIKER:
+        case WEP_RIOT_GUN:
             if (is_near) {
                 if (Rnd() % 3 == 1) {
                     ratio = 10.0f;
@@ -30008,22 +30008,22 @@ static int Em10GetDamage(cEm10* em)
     }
     if (wk->wep_type == 4) {
         switch (em->dmg_info.kind) {
-        case 13:
-        case 15:
-        case 18:
-        case 46:
+        case WEP_LAUNCHER:
+        case WEP_MAGNUM:
+        case WEP_BLAST:
+        case WEP_LASER:
             break;
         default:
             if (dmg > 1000) {
                 dmg = 1000;
             }
             break;
-        case 11:
+        case WEP_MACHINEGUN:
             dmg /= 2;
             break;
         }
     }
-    if (em->type == 2 && em->dmg_info.kind == 11) {
+    if (em->type == 2 && em->dmg_info.kind == WEP_MACHINEGUN) {
         dmg /= 2;
     }
     if (dmg > 9999) {

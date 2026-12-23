@@ -546,7 +546,7 @@ static void r1_throw2(cEmRock* em)
         }
         Vec pos = em->pos;
         pos.y += 1000.0f;
-        PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 5000.0f);
+        PlWepHitCheck2(NULL, &pos, &pos, WEP_BLAST, 3, 5000.0f);
         EffectEspgenDelete(0, wk->esp_no, em);
         if (adjust.y > 0.7f) {
             EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 1, 0, 0, NULL, NULL);

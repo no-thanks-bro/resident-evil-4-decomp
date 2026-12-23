@@ -109,9 +109,9 @@ static void Em28DamageCk(cEm28* em)
     if (em->dmg_info.flag) {
         em->dmg_info.flag = 0;
         switch (em->dmg_info.kind) {
-        case 0x16:
-        case 0x17:
-        case 0x2A:
+        case WEP_GRE_FIRE:
+        case WEP_GRE_LIGHT:
+        case WEP_KLAUSER_GRE_LIGHT:
             if (wk->flag & 0x10) {
                 return;
             }
@@ -131,13 +131,13 @@ static void Em28DamageCk(cEm28* em)
         em->hp = 0;
         SndCall(8, 0, &em->pos, em->id, 0, em);
         switch (em->dmg_info.kind) {
-        case 0x00:
-        case 0x2D:
+        case WEP_NONE:
+        case WEP_KLAUSER_BLADE:
         default:
             EmDmBloodSet2(em, 0x20, 0, 0, 0, 0);
             EmDmBloodSet2(em, 0x20, 2, 0, 0, 0);
             break;
-        case 0x0E:
+        case WEP_MINE:
             EmDmBloodSet2(em, 0x20, 0, 0, 0, 0);
             EmDmBloodSet2(em, 0x20, 2, 0, 0, 0);
             em->hp = 1;
@@ -156,9 +156,9 @@ static void Em28DamageCk(cEm28* em)
                 em->r_no[3] = 0;
             }
             return;
-        case 0x19:
-        case 0x1F:
-        case 0x20:
+        case WEP_EGG:
+        case WEP_EGG_BROWN:
+        case WEP_EGG_GOLD:
             EmDmBloodSet2(em, 0x20, 0, 0, 0, 0);
             break;
         }

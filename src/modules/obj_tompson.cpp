@@ -210,7 +210,7 @@ void cObjTompson::interrupt()
         cParts* parts = pPL->getPartsPtr(69);
 
         if (parts != NULL) {
-            if (IS_GANGSTER && pG->wep_no == 12) {
+            if (IS_GANGSTER && pG->wep_no == WEP_TOMPSON) {
                 if (voice_id != 0xffffffff) {
                     if (pPL->r_no[2] == 4) {
                         SndStrStopBlock(voice_id);
