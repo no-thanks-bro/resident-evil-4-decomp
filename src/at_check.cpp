@@ -2,6 +2,7 @@
 #include "atari.h"
 #include "atari_info.h"
 #include "em.h"
+#include "eeregs.h"
 #include "em_atck.h"
 #include "include_asm.h"
 #include "math.h"
@@ -634,8 +635,73 @@ int ComnHitCheck(tagVec* hit, tagVec* normal, cModel* model, tagVec* from, tagVe
     return 0;
 }
 
+/* The two ends of the capsule of a model */
+static inline void capsulePos(const cAtariInfo* info, Vec* bottom, Vec* top)
+{
+    *bottom = info->field_0x00;
+    *top = info->field_0x00;
+    top->y += info->field_0x18;
+}
+
 /* A line against the capsule of a model: the nearest points of the two lines */
-INCLUDE_ASM(ObaLineHitChk__FP6cModelP10cAtariInfoRC6tagVecT2R6tagVecT4);
+int ObaLineHitChk(cModel* model, cAtariInfo* info, const tagVec& from, const tagVec& to, tagVec& hit, tagVec& normal)
+{
+    Vec top;
+    Vec bottom;
+    Vec top_w;
+    Vec bottom_w;
+    Vec axis;
+    Vec line;
+    Vec ofs;
+    Vec a;
+    Vec b;
+    Vec near_axis;
+    Vec near_line;
+    Vec v;
+
+    capsulePos(info, &bottom, &top);
+    if (info->field_0x1c) {
+        model = (cModel*)model->getPartsPtr(info->field_0x1c - 1);
+    }
+    float r = info->field_0x10 * 0.75f;
+    PSMTXMultVec(model->field_0x10, &top, &top_w);
+    PSMTXMultVec(model->field_0x10, &bottom, &bottom_w);
+    PSVECSubtract(&bottom_w, &top_w, &axis);
+    PSVECSubtract((Vec*)&to, (Vec*)&from, &line);
+    PSVECSubtract((Vec*)&from, &top_w, &ofs);
+
+    float aa = PSVECSquareMag(&axis);
+    float ll = PSVECSquareMag(&line);
+    float al = PSVECDotProduct(&axis, &line);
+    float ao = PSVECDotProduct(&axis, &ofs);
+    float lo = PSVECDotProduct(&line, &ofs);
+    float s = (ll * ao - al * lo) / (aa * ll - al * al);
+    float t = (al * ao - aa * lo) / (aa * ll - al * al);
+    s = s < 0.0f ? 0.0f : s > 1.0f ? 1.0f : s;
+    t = t < 0.0f ? 0.0f : t > 1.0f ? 1.0f : t;
+
+    PSVECScale(&top_w, &a, 1.0f - s);
+    PSVECScale(&bottom_w, &b, s);
+    PSVECAdd(&a, &b, &near_axis);
+    PSVECScale((Vec*)&from, &a, 1.0f - t);
+    PSVECScale((Vec*)&to, &b, t);
+    PSVECAdd(&a, &b, &near_line);
+
+    float rr = r * r;
+    if (PSVECSquareDistance(&near_axis, &near_line) <= rr) {
+        PSVECSubtract(&near_axis, &near_line, &v);
+        float dist = PSVECMag(&v);
+        float back = SQRTF(rr - dist * dist);
+        VECNormalize(&line, &v);
+        PSVECScale(&v, &v, -back);
+        PSVECAdd(&near_line, &v, (Vec*)&hit);
+        PSVECSubtract((Vec*)&hit, &bottom, (Vec*)&normal);
+        normal.y = 0.0f;
+        VECNormalize(&normal, &normal);
+        return 1;
+    }
+    return 0;
+}
 
 int At_surface_line_ck(tagVec* hit, tagVec* surface, tagVec* normal, tagVec* from, tagVec* to)
 {
@@ -778,7 +844,121 @@ int AtSphereCapsuleCk(tagVec* pos, float r, tagVec* from, tagVec* to, float caps
     return 0;
 }
 
-INCLUDE_ASM(At_poly_line_ck__FPC4cSatP6tagVecPCUsPC6tagVecT3UiUi);
+/* What At_poly_line_ck keeps in the scratch pad */
+struct POLY_LINE_WORK {
+    Vec vertex0;                     /* 0x00 */
+    Vec normal;                      /* 0x10 */
+    Vec vertex1;                     /* 0x20 */
+    Vec vertex2;                     /* 0x30 */
+    Vec edge0;                       /* 0x40 */
+    Vec edge1;                       /* 0x50 */
+    Vec edge2;                       /* 0x60 */
+    Vec ofs;                         /* 0x70 */
+    Vec cross;                       /* 0x80 */
+    Vec from;                        /* 0x90 */
+    Vec to;                          /* 0xA0 */
+    Vec line;                        /* 0xB0 */
+};
+
+/* Copies the numbers as words */
+static inline void copyVec(Vec* dst, const SAT_VEC* src)
+{
+    s32 x = ((s32*)src)[0];
+    s32 y = ((s32*)src)[1];
+    s32 z = ((s32*)src)[2];
+    ((s32*)dst)[0] = x;
+    ((s32*)dst)[1] = y;
+    ((s32*)dst)[2] = z;
+}
+
+int At_poly_line_ck(const cSat* sat, tagVec* hit, const u16* p, const tagVec* from, const tagVec* to, u32 attr, u32 mask)
+{
+    POLY_LINE_WORK* wk;
+    const SAT_POLY* poly = (const SAT_POLY*)p;
+    u32 poly_attr = poly->attr;
+
+    if (mask & poly_attr) {
+        return 0;
+    }
+    wk = (POLY_LINE_WORK*)SCRATCH_PAD;
+    copyVec(&wk->vertex0, &sat->vertex[poly->vertex[0]]);
+    PSVECSubtract((Vec*)from, &wk->vertex0, &wk->from);
+    PSVECSubtract((Vec*)to, &wk->vertex0, &wk->to);
+    copyVec(&wk->normal, &sat->normal[poly->normal]);
+    float a = wk->from.x * wk->normal.x;
+    a += wk->from.y * wk->normal.y;
+    a += wk->from.z * wk->normal.z;
+    float b = wk->to.x * wk->normal.x;
+    b += wk->to.y * wk->normal.y;
+    b += wk->to.z * wk->normal.z;
+    if (a * b > 0.0f) {
+        return 0;
+    }
+
+    PSVECSubtract((Vec*)to, (Vec*)from, &wk->line);
+    copyVec(&wk->edge0, &sat->edge[poly->edge[0]]);
+    PSVECCrossProduct(&wk->edge0, &wk->line, &wk->cross);
+    if (PSVECDotProduct(&wk->cross, &wk->from) < 0.0f) {
+        return 0;
+    }
+    copyVec(&wk->vertex1, &sat->vertex[poly->vertex[1]]);
+    PSVECSubtract((Vec*)from, &wk->vertex1, &wk->ofs);
+    copyVec(&wk->edge1, &sat->edge[poly->edge[1]]);
+    PSVECCrossProduct(&wk->edge1, &wk->line, &wk->cross);
+    if (PSVECDotProduct(&wk->cross, &wk->ofs) < 0.0f) {
+        return 0;
+    }
+    copyVec(&wk->vertex2, &sat->vertex[poly->vertex[2]]);
+    PSVECSubtract((Vec*)from, &wk->vertex2, &wk->ofs);
+    copyVec(&wk->edge2, &sat->edge[poly->edge[2]]);
+    PSVECCrossProduct(&wk->edge2, &wk->line, &wk->cross);
+    if (PSVECDotProduct(&wk->cross, &wk->ofs) < 0.0f) {
+        return 0;
+    }
+    float t = -a / PSVECDotProduct(&wk->line, &wk->normal);
+    if (t >= 1.0f || t < 0.0f) {
+        return 0;
+    }
+
+    float c = At_surface_point_rel(&wk->vertex0, &wk->normal, from);
+    float d = At_surface_point_rel(&wk->vertex0, &wk->normal, to);
+    if (c * d < 0.0f) {
+        float aa = ABSF(c);
+        float bb = ABSF(d);
+        InterVectorXYZ(hit, from, to, bb / (aa + bb));
+    } else if (hit) {
+        *hit = *to;
+    }
+
+    if (SEck == 0) {
+        if (attr & 0x1000 && poly_attr & 0x400000) {
+            return 0;
+        }
+        if (attr & 0x2000 && poly_attr & 0x4000) {
+            return 0;
+        }
+        if (attr & 0x4000 && poly_attr & 0x40) {
+            return 0;
+        }
+        if (poly_attr & 0x400 && !(attr & 0x8000)) {
+            return 0;
+        }
+        if (attr & 0x800 && poly_attr & 0x8000) {
+            return 0;
+        }
+        if (attr & 0x8000 && poly_attr & 0x800000) {
+            return 0;
+        }
+    } else {
+        if (attr & 0x400 && poly_attr & 0x4000) {
+            return 0;
+        }
+        if (attr & 0x800 && poly_attr & 0x400000) {
+            return 0;
+        }
+    }
+    return poly_attr | 0x1000000;
+}
 
 int At_poly_sphere_ck(cSat* sat, u16* p, tagVec* from, tagVec* to, float r, u32 attr, u32 mask)
 {
