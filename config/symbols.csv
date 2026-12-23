@@ -309,3 +309,4 @@ main,0x32abb0,mes_space
 main,0x456ca8,pTvMode
 main,0x456cac,button_time
 main,0x3d6f90,movie_str
+main,0x296868,drawShadow__FP6cModelP6tagVecff

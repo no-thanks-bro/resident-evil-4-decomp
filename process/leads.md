@@ -166,8 +166,10 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   (`ORDINARY`), so the main session decides, as for `LIMIT_ANGLE`.
 - `DrawTexture` (main_sub) needs the same texture coordinate helper as `FILTER09::draw_scrn` (the ninth, not allowed so far); draft at 88% in `process/parked/main_sub/`. In it: a packet written as `u128* p = otw.vif1_ptr; PutQuad(p, ...); otw.vif1_ptr = p;` in an inline function gives the two stores (`0x20($sp)` and `0xC($sp)`) behind each quadword.
 - C11: movie_browser complete; `foot_shadow` is a skeleton. tv_mode: all but `tvModeWide` and `tvModeProgressive`, drafts in `process/parked/tv_mode/`.
+- C11: movie_browser complete; foot_shadow: `drawShadow` (0x296868, 1244 bytes) waits for the helper of texture coordinates (ST) in a packet, the third user of it after filter09 and filter. tv_mode: all but `tvModeWide` and `tvModeProgressive`, drafts in `process/parked/tv_mode/`.
 - Fades: `FadeOut(no, time)` / `FadeIn(no, time)` (`fade.h`, inline): two `memset` of 4 bytes, `li 0xFF; sb`, `FadeSet`. Written out twice in one function the colours take other stack places than in the game.
 - `li v0, 56; sll s6, v0, 16` in front of a loop, `sra a2, s6, 16` in it, the constant loaded anew for each loop: `int y = 56;` at the start of the function, handed on as a `short` (tv_mode).
 - `lui s0, %hi(x)` before the call whose result goes to `x`: the types differ in sign (`u32 x = f()` with `int f()`); `lui 0xFFFF; ori 0xFFFF` = `0xFFFFFFFF` stored to a `u32`.
 - A `switch` on `Event::func_no` has all three cases (`EVT_FUNC_BEGIN`, `_MOVE`, `_END`), empty ones included: without them other registers and constants (movie_browser).
 - obj41: its `.bss` begins at 0x3d6f94 (`movie_str` of movie_browser is the 4 bytes before it); `config/sections.csv` has 0x3d6f98, because the asm file can only begin on 8 bytes. Correct it when obj41 is C++.
+- Squares: `rate = a / b; rate *= rate; f(x * (1.0f - rate))` keeps one register where `1.0f - rate * rate` takes a second one (foot_shadow); a small inline for a sequence that comes three times in a function.
