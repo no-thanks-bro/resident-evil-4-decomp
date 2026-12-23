@@ -1,5 +1,6 @@
 #include "id_sys.h"
 #include "TexSys.h"
+#include "camera.h"
 #include "flag.h"
 #include "global.h"
 #include "gx.h"
@@ -7,15 +8,18 @@
 #include "id_tex.h"
 #include "include_asm.h"
 #include "libc.h"
+#include "libvu0.h"
 #include "light.h"
 #include "main.h"
 #include "main_mem.h"
 #include "math.h"
 #include "path.h"
+#include "ps2global.h"
 #include "ps2gx.h"
 #include "ps2mtx.h"
 #include "ps2otw.h"
 #include "vu0math.h"
+#include "vu0packet.h"
 
 static void moveUnit(ID_UNIT* u);
 static void movePath(ID_UNIT* u);
@@ -996,9 +1000,160 @@ void IdGeneralTrans(ID_UNIT* u)
     u->field_0x180.Close();
 }
 
-INCLUDE_ASM(IdCommonTrans__FP7ID_UNIT);
+/* Draws a unit. */
+void IdCommonTrans(ID_UNIT* u)
+{
+    u64 alpha[5] = {
+        SCE_GS_SET_ALPHA(0, 1, 0, 1, 0x80), SCE_GS_SET_ALPHA(0, 2, 0, 1, 0x80), SCE_GS_SET_ALPHA(0, 2, 2, 1, 0x80),
+        SCE_GS_SET_ALPHA(0, 2, 2, 1, 0x80), SCE_GS_SET_ALPHA(0, 1, 2, 1, 0x80)
+    };
+    Mtx mat;
+    Vec pos[4];
+    Vec st[4];
+    int vtx[4][4];
 
-INCLUDE_ASM(IdNegativeTrans__FP7ID_UNITUi);
+    if (u->field_0x144 == 0.0f) {
+        return;
+    }
+    CameraCurrentProjection();
+    PSMTXConcat(ps2gl.proj, IDSystem::m_scrn_mat, mat);
+    st[0].x = u->field_0x170;
+    st[0].y = u->field_0x178;
+    st[0].z = 1.0f;
+    st[1].x = u->field_0x174;
+    st[1].y = u->field_0x178;
+    st[1].z = 1.0f;
+    st[2].x = u->field_0x174;
+    st[2].y = u->field_0x17c;
+    st[2].z = 1.0f;
+    st[3].x = u->field_0x170;
+    st[3].y = u->field_0x17c;
+    st[3].z = 1.0f;
+    for (u32 i = 0; i < 4; i++) {
+        pos[i].x = u->vtx[i].x;
+        pos[i].y = u->vtx[i].y;
+        pos[i].z = 0.0f;
+        pos[i].w = 1.0f;
+        PSMTXMultVec(u->field_0x10, &pos[i], &pos[i]);
+        PSMTXMultVec(mat, &pos[i], &pos[i]);
+        float inv = 1.0f / pos[i].w;
+        PSVECScale(&pos[i], &pos[i], inv);
+        PSVECScale(&st[i], &st[i], inv);
+        sceVu0FTOI4Vector(vtx[i], (float*)&pos[i]);
+    }
+
+    u32 nop = 0;
+    u64 prim = SCE_GS_PRIM;
+    AppendQuad(&u->field_0x180, DMA_CNT(2), VIF_FLUSH, VIF_DIRECT(2));
+    AppendQuad(&u->field_0x180, SCE_GIF_SET_TAG(1, 1, 0, 0, 0, 1), 0xE);
+    _GXColor col;
+    col.r = (u8)u->field_0x138 >> 1;
+    col.g = (u8)u->field_0x13c >> 1;
+    col.b = (u8)u->field_0x140 >> 1;
+    col.a = (u8)u->field_0x144 >> 1;
+    AppendQuad(&u->field_0x180, SCE_GS_SET_PRIM(4, 1, 1, 0, 1, 0, 0, 0, 0), prim);
+    int flag = IdTexSet(u->field_0xa0, u->field_0xa2, u);
+    AppendQuad(&u->field_0x180, DMA_CNT(18), nop, VIF_DIRECT(18));
+    AppendQuad(&u->field_0x180, SCE_GIF_SET_TAG(17, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 1), SCE_GS_TEST_1);
+    AppendQuad(&u->field_0x180, alpha[u->field_0xb8], SCE_GS_ALPHA_1);
+    if (IDSystem::m_wrap_mode == 0) {
+        AppendQuad(&u->field_0x180, SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0), SCE_GS_CLAMP_1);
+    } else {
+        AppendQuad(&u->field_0x180, SCE_GS_SET_CLAMP(0, 0, 0, 0, 0, 0), SCE_GS_CLAMP_1);
+    }
+    if (flag & 1) {
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[0].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[0].y, st[0].x);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[0][0], (u16)vtx[0][1], vtx[0][2]), SCE_GS_XYZ2);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[1].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[1].y, st[1].x);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[1][0], (u16)vtx[1][1], vtx[1][2]), SCE_GS_XYZ2);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[3].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[3].y, st[3].x);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[3][0], (u16)vtx[3][1], vtx[3][2]), SCE_GS_XYZ2);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[2].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[2].y, st[2].x);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[2][0], (u16)vtx[2][1], vtx[2][2]), SCE_GS_XYZ2);
+    } else {
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[0].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[0].x, st[0].y);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[0][0], (u16)vtx[0][1], vtx[0][2]), SCE_GS_XYZ2);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[1].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[1].x, st[1].y);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[1][0], (u16)vtx[1][1], vtx[1][2]), SCE_GS_XYZ2);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[3].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[3].x, st[3].y);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[3][0], (u16)vtx[3][1], vtx[3][2]), SCE_GS_XYZ2);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, *(u32*)&st[2].z), SCE_GS_RGBAQ);
+        AppendST(&u->field_0x180, st[2].x, st[2].y);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[2][0], (u16)vtx[2][1], vtx[2][2]), SCE_GS_XYZ2);
+    }
+    AppendQuad(&u->field_0x180, SCE_GS_SET_CLAMP(0, 0, 0, 0, 0, 0), SCE_GS_CLAMP_1);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+}
+
+/* Draws a unit so that it takes its colour away from the picture. */
+void IdNegativeTrans(ID_UNIT* u, u32)
+{
+    Mtx mat;
+    Vec pos[4];
+    int vtx[4][4];
+
+    if (u->field_0x144 <= 1.0f) {
+        return;
+    }
+    CameraCurrentProjection();
+    PSMTXConcat(ps2gl.proj, IDSystem::m_scrn_mat, mat);
+    PSMTXConcat(mat, u->field_0x10, mat);
+    for (u32 i = 0; i < 4; i++) {
+        pos[i].x = u->vtx[i].x;
+        pos[i].y = u->vtx[i].y;
+        pos[i].z = u->vtx[i].z;
+        pos[i].w = 1.0f;
+        PSMTXMultVec(mat, &pos[i], &pos[i]);
+        PSVECScale(&pos[i], &pos[i], 1.0f / pos[i].w);
+        sceVu0FTOI4Vector(vtx[i], (float*)&pos[i]);
+    }
+
+    u32 nop = 0;
+    u64 prim = SCE_GS_PRIM;
+    AppendQuad(&u->field_0x180, DMA_CNT(3), VIF_FLUSH, VIF_DIRECT(3));
+    u64 rgbaq = SCE_GS_RGBAQ;
+    AppendQuad(&u->field_0x180, SCE_GIF_SET_TAG(2, 1, 0, 0, 0, 1), 0xE);
+    _GXColor col;
+    col.r = (u8)u->field_0x138 >> 1;
+    col.g = (u8)u->field_0x13c >> 1;
+    col.b = (u8)u->field_0x140 >> 1;
+    col.a = (u8)u->field_0x144 >> 1;
+    AppendQuad(&u->field_0x180, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 0, 0), prim);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, 0x3F800000), rgbaq);
+    int flag = IdTexSet(u->field_0xa0, u->field_0xa2, u);
+    AppendQuad(&u->field_0x180, DMA_CNT(12), nop, VIF_DIRECT(12));
+    AppendQuad(&u->field_0x180, SCE_GIF_SET_TAG(11, 1, 0, 0, 0, 1), 0xE);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 1), SCE_GS_TEST_1);
+    AppendQuad(&u->field_0x180, SCE_GS_SET_ALPHA(0, 1, 0, 0, 0x80), SCE_GS_ALPHA_1);
+    if (flag & 1) {
+        AppendST(&u->field_0x180, 0.0f, 0.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[0][0], (u16)vtx[0][1], vtx[0][2]), SCE_GS_XYZ2);
+        AppendST(&u->field_0x180, 0.0f, 1.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[1][0], (u16)vtx[1][1], vtx[1][2]), SCE_GS_XYZ2);
+        AppendST(&u->field_0x180, 1.0f, 0.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[3][0], (u16)vtx[3][1], vtx[3][2]), SCE_GS_XYZ2);
+        AppendST(&u->field_0x180, 1.0f, 1.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[2][0], (u16)vtx[2][1], vtx[2][2]), SCE_GS_XYZ2);
+    } else {
+        AppendST(&u->field_0x180, 0.0f, 0.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[0][0], (u16)vtx[0][1], vtx[0][2]), SCE_GS_XYZ2);
+        AppendST(&u->field_0x180, 1.0f, 0.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[1][0], (u16)vtx[1][1], vtx[1][2]), SCE_GS_XYZ2);
+        AppendST(&u->field_0x180, 0.0f, 1.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[3][0], (u16)vtx[3][1], vtx[3][2]), SCE_GS_XYZ2);
+        AppendST(&u->field_0x180, 1.0f, 1.0f);
+        AppendQuad(&u->field_0x180, SCE_GS_SET_XYZ((u16)vtx[2][0], (u16)vtx[2][1], vtx[2][2]), SCE_GS_XYZ2);
+    }
+    AppendQuad(&u->field_0x180, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 2), SCE_GS_TEST_1);
+}
 
 INCLUDE_ASM(IdShimmerTrans__FP7ID_UNITUcUi);
 
