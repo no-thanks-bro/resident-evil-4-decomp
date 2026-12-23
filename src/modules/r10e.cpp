@@ -2,12 +2,11 @@
 #include "flag_rsf.h"
 #include "global.h"
 #include "main_mem.h"
-#include "new.h"
 #include "sce_at.h"
 #include "sce_sys.h"
 
 struct R10E_WORK {
-    u32 dummy;
+    u8 field_0x00[0x4];              /* 0x00 */
 };
 
 static R10E_WORK* pWork;

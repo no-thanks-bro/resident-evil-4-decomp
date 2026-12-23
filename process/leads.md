@@ -366,3 +366,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `lwc1 f1; sub.s f2,f1,f0` in a squared distance (not `f2` for both) = the distance goes through a variable of its own (`dist = SQ_DIST(..); if (dist < ..)`).
 - Constants in registers before a branch = `if / else` that sets both values, not a value first and an `if` behind it. `switch { case 0: ..; r_no[2]++; case 1: ..; break; }` with one case alone is common. A turn of 0.9 degrees is written `PI / 200.0f` (`RAD(0.9f)` is one bit less).
 - `ld: defined in discarded section .bss` in a module = the static variable lies in `.data`: give it a value of zeros (`static CAMERA Em2f_camera = { { { 0.0f } } };`). `try.py --data` does not see this, only the build does.
+- **Rooms (`rXXX.cpp`)**: read `process/notes/G16_rooms.md` first; `tools/draft_room.py rXXX --file` writes a first version of the whole file from the headers.
+- The white colour `ff ff ff ff 0 0 0 0` is not in `fade.h`: `sce_com`, `eye_of_ada` and `sscrn` fade too and do not have it. It is in `fade_white.h` now, the `""` in
+  `noname.h` (both proven by rooms: r11a). With them `sce_sys`, `fade`, `movie_browser`, `tv_mode`, `pl_sub`, `obj18` can lose their `INCLUDE_DATA`.

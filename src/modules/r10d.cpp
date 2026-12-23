@@ -1,3 +1,4 @@
+#include "flag_rsf.h"
 #include "main_mem.h"
 
 struct R10D_WORK {

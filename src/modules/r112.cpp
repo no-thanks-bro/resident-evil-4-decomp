@@ -1,3 +1,4 @@
+#include "new.h"
 #include "EtcModel.h"
 #include "espgen42.h"
 #include "est.h"
@@ -5,7 +6,6 @@
 #include "global.h"
 #include "light.h"
 #include "main_mem.h"
-#include "new.h"
 #include "rnd.h"
 #include "sce_com.h"
 #include "sce_sys.h"
@@ -53,27 +53,30 @@ static void thunderTask()
     }
 }
 
+static u8 lamp0_r;
+static u8 lamp0_g;
+static u8 lamp0_b;
+static u8 lamp1_r;
+static u8 lamp1_g;
+static u8 lamp1_b;
+
 /* The lamps go out when what gives them their light is broken. */
 static void lampTask0()
 {
-    static u8 r;
-    static u8 g;
-    static u8 b;
-
     SceSleep(1);
-    r = 0x87;
-    g = 0x9B;
-    b = 0xAF;
+    lamp0_r = 0x87;
+    lamp0_g = 0x9B;
+    lamp0_b = 0xAF;
     for (;;) {
         if (*GetEtcFlgPtr(2, pG->room_no) & 1) {
-            setLampColor(0x2, r, g, b);
-            setLampColor(0xC, r, g, b);
-            setLampColor(0xD, r, g, b);
-            setLampColor(0xE, r, g, b);
-            setLampColor(0xF, r, g, b);
-            setLampColor(0x10, r, g, b);
-            setLampColor(0x11, r, g, b);
-            setLampColor(0x25, r, g, b);
+            setLampColor(0x2, lamp0_r, lamp0_g, lamp0_b);
+            setLampColor(0xC, lamp0_r, lamp0_g, lamp0_b);
+            setLampColor(0xD, lamp0_r, lamp0_g, lamp0_b);
+            setLampColor(0xE, lamp0_r, lamp0_g, lamp0_b);
+            setLampColor(0xF, lamp0_r, lamp0_g, lamp0_b);
+            setLampColor(0x10, lamp0_r, lamp0_g, lamp0_b);
+            setLampColor(0x11, lamp0_r, lamp0_g, lamp0_b);
+            setLampColor(0x25, lamp0_r, lamp0_g, lamp0_b);
             LightMgr.offKind(8);
         }
         SceSleep(1);
@@ -82,18 +85,14 @@ static void lampTask0()
 
 static void lampTask1()
 {
-    static u8 r;
-    static u8 g;
-    static u8 b;
-
     SceSleep(1);
-    r = 0xAF;
-    g = 0xC3;
-    b = 0xD7;
+    lamp1_r = 0xAF;
+    lamp1_g = 0xC3;
+    lamp1_b = 0xD7;
     for (;;) {
         if (*GetEtcFlgPtr(1, pG->room_no) & 1) {
-            setLampColor(0x6, r, g, b);
-            setLampColor(0x22, r, g, b);
+            setLampColor(0x6, lamp1_r, lamp1_g, lamp1_b);
+            setLampColor(0x22, lamp1_r, lamp1_g, lamp1_b);
             LightMgr.offKind(6);
         }
         SceSleep(1);
