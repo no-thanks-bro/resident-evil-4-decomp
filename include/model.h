@@ -236,6 +236,14 @@ struct PARTS_CLOTH {
     u8 flag;                         /* 0x239: 1 = it is held at fix_pos */
 };
 
+/* A part that has broken off: five points around it fall and hold it between them (em3c) */
+struct PARTS_FALL {
+    Vec point[5];                    /* 0x1B0 */
+    Vec speed[5];                    /* 0x200 */
+    u16 ground;                      /* 0x250: a bit for each point that has touched the ground */
+    s16 wait;                        /* 0x252: frames until it begins to fall */
+};
+
 class cParts : public cCoord {
 public:
     cParts* next_parts;              /* 0x110 */
@@ -268,6 +276,7 @@ public:
             Vec ang_speed;           /* 0x1D0 */
         } brk;                       /* 0x1B0: a part that breaks off (cObj05) */
         PARTS_CLOTH cloth;           /* 0x1B0 */
+        PARTS_FALL fall;             /* 0x1B0 */
     };
     /* size 0x270 */
 
