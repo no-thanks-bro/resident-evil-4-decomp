@@ -102,7 +102,7 @@ relatives; the next agent goes on where the last one stopped.
 | D8 | done (for the tail: `r1_fly` 97.1%, `setBomb` 94.3% of `em_mine`, `openWay` 96.1% of `em_rock`; their helpers get `static` back then) | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | lane 3 | enemy parts: `em_door` `em_wep` `em_atck` |
 | D10 | done (`pl_class` `player` `pl_sub` complete; for the tail: `PlWepHitCheck2` `searchEm` `PlSetLockPitch` of `pl_wep`, the data of `pl_sub`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
-| D11 | lane 4 (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
+| D11 | done | `pl_npc` |
 | D12 | done (for the tail: `HermiteExport` 97.0%, `IdScope::move` 99.5%; the data of `cam_app`) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | lane 2, 4th session (`sce_at` 113 of 118: next `itemGetTask` and `itemFullTask`, which share one switch, `process/leads.md`; parked `SceAtCheckSystemItemSet` 99.0% `itemCreate` 98.8% `cornerMove` 97.0%; then `At_em_sphere_sphere_ck` of `at_check`, `hitCheckSphere` of `atari`) | hits: `atari` `at_check` `sce_at` |
@@ -136,7 +136,7 @@ relatives; the next agent goes on where the last one stopped.
 | G14 | lane 1 | screens: `ss_map` 43 |
 | G20 | open | screens: `ss_shop` 39 (after `merchant`), `ss_pzzl` 33 (after `pzl`) |
 | G15 | open | screens: `ss_model` 26, `ss_main` `ss_item` `ss_file` `ss_term` `ss_cap` `ss_lib` |
-| G16 | open | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
+| G16 | lane 4 | `sce_obj` 13, then rooms of the village `r100` to `r11f`, small ones first |
 | G17 | open | rooms of the castle `r200` to `r22c`, small ones first |
 | G18 | open | rooms of the island `r300` to `r334`, small ones first (`r30f` and `r334` are 95% alike) |
 | G19 | open | rooms `r400` to `r40f`, `r500` to `r532` |
