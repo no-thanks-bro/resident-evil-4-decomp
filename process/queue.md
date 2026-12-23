@@ -138,7 +138,8 @@ relatives; the next agent goes on where the last one stopped.
 | G22 | lane 16, 2nd session | rooms of the castle, second half: `r216` to `r22c`, small ones first |
 | G18 | lane 10, 2nd session | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
 | G23 | lane 14, 2nd session | rooms of the island, second half: `r319` to `r333`, small ones first |
-| G19 | lane 1, 2nd session | rooms `r400` to `r40f`, small ones first |
+| G19 | done | rooms `r400` to `r40f` |
+| G25 | lane 1 | files no part had named: `em10_set` to `em17_set`, `em19_set` to `em20_set` (16 near-copies of `em4f_set` and `em40_set`, 2 KB each), `r410` `r411` `st4` (`include/st4.h` is ready), `st3` `st5` and the rest of `st2` (tables of the rooms, model: `st1`; their rooms land in other lanes meanwhile), players `pl03` `pl_hunk` `sub_leon` `sub_ashley`; and in the main file `espgen40` `filter05` `light04` `at_eff_info` `esp0d` `esp0f` `esp13` (20 functions, almost all tiny) |
 | G24 | lane 5, 2nd session | rooms `r500` to `r532`, small ones first |
 
 ## The tail
