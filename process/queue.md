@@ -112,7 +112,7 @@ relatives; the next agent goes on where the last one stopped.
 | G5 | done (for the tail: `Em31DamageCk2`, registers; `process/notes/G5_em31.md`) | `em31` 58 |
 | G6 | done | `em36` 58 |
 | G7 | done | `em35` 57 |
-| G8 | lane 4 | `em3f` 50 |
+| G8 | done (for the tail: `Em3fSeMove` 67%, one constant in two registers; `Em3fNextAct` 91.4%; `process/notes/G8_em3f.md`) | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
 | G11 | open, 2nd session (8 of 15 done; left, not begun: `em28` `em3b` `em27` `em2a` `em23` `em3d` `em29`; `process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
