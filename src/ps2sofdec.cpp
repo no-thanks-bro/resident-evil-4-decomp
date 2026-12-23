@@ -250,15 +250,15 @@ int cSofdec::initWork()
     return 1;
 }
 
-void cSofdec::Initialize(const char* name, u32 flg)
+int cSofdec::Initialize(const char* name, u32 flg)
 {
-    initSub(DVDNameToIDPlusNo(name), flg);
+    return initSub(DVDNameToIDPlusNo(name), flg);
 }
 
-void cSofdec::initSub(u16 no, u32 flg)
+int cSofdec::initSub(u16 no, u32 flg)
 {
     fno = no;
-    initSubSub(flg);
+    return initSubSub(flg);
 }
 
 int cSofdec::initSubSub(u32 flg)

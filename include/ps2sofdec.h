@@ -57,8 +57,8 @@ public:
     int appMain();
     void finishMovie();
     int initWork();
-    void Initialize(const char*, u32);
-    void initSub(u16, u32);
+    int Initialize(const char*, u32);
+    int initSub(u16, u32);
     int initSubSub(u32);
     int Move();
     static void ThreadMove(cSofdec*);

@@ -25,7 +25,8 @@ struct SND_WORK {
     SND_STR str[4];         /* 0x44 */
     u32 bgm_hd_end;         /* 0x84: the music's headers lie in front of it */
     u32 bgm_bd_end;         /* 0x88 */
-    u8 field_0x8c[8];
+    u8 field_0x8c[4];
+    u32 field_0x90;         /* 0x90 */
     SE_AT_FILE* se_at_file; /* 0x94: the sounds of places in the room */
     SE_AT* se_at;           /* 0x98 */
     u8 field_0x9c[0xD04];

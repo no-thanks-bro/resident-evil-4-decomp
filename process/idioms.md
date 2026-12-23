@@ -177,3 +177,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [order] a constant is loaded before a call or a vector operation that does not need it: it is a variable declared there (`float rad = RAD(36.0f);` between `rate` and `PSVECCrossProduct`, em_wep).
 - [regs] Same operations, two saved registers (whole or float) exchanged in a function that walks a list -> `while (p) { if (...) { p = p->next; continue; } ...; p = p->next; }`
   in place of `for (...; p = p->next) { if (...) continue; }`: the same code, but more uses are counted (MotionHokan, InsertPacketSS). Try it on every parked function with such a loop.
+- [code] `x = 0; if (a == 2) x = 1; if (a == 4) x = 2; ...` gives `movn x, zero` for the first test, the game has `movz` for all -> the list begins with
+  the case 0: `if (a == 0) x = 0;` leaves no code of its own, but the first test becomes like the others (stageMove of title)
+- [regs] a parameter and an address have swapped `$s` registers, the parameter is tested once -> the same `if (param)` stands in both arms of the
+  if in front of it; the compiler joins them, but it counted two uses (levelInit of title)
+- [code] after a call of a function that is `void` for us, `lbu $v1` instead of `$v0` for the next value, not joined with equal code elsewhere -> the
+  function returns a value that nobody reads (cSofdec::Initialize, titleMain)

@@ -12,6 +12,7 @@ int systemResetCheck();
 void systemResetCommon();
 
 extern volatile int vsync_cnt; /* pictures of the screen since the last one of the game */
+extern int palger;
 extern u8* pFrame_buff[2];
 extern u8* pCurrent_buff;
 extern float ZNEAR; /* the distances between which the picture is drawn */
