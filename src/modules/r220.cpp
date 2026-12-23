@@ -1,4 +1,3 @@
-#include "noname.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "cam_ctrl.h"
