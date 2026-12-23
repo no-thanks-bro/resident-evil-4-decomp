@@ -165,6 +165,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - dvd: complete with its data. Classes in `dvd.h`; the lists of parts are `blkPtr` / `blkWork` with a copy `...Bak` each (`blockRead`), their kinds the enum `DVD_BLK_...` in `dvd.cpp`; `SND_MEM SndMem` (where the sound blocks lie) in `ps2snd.h`.
 - `sltu x, zero, x` (or `xori` after the branch's other instructions) instead of a shift of one bit: the bit test is an inline function with the bit as parameter, `bool ckFlag(s32 bit) { return (flag & bit) != 0; }`, and `isEmpty()` calls it: `return !ckFlag(DVD_USED);`.
 - `lw` of a `u16` member and one test of two bits (`andi 0xA; bne 0xA`): two conditions, `x->mode & 8 && x->mode & 2`; the compiler joins them.
+- One test of two bits (`ld`, `0x100001`) where one is bit 0: `(flag & 0x100000) && (flag & 1)`; with `flag & 1` first the compiler does not join them (em3f).
 - `Internal compiler error at varasm.c:2449`: a local table of member functions with start values. A `static const` struct with the table and a local copy of it gives the game's code (`cDvdQueue::TransRam`).
 - Endless loop not turned round (test at the top, `b` at the end): `if (p == NULL) { TaskSleep(1); } else { break; }`; with `if (p) break;` it is turned round.
 - `addu v0, no * size, this; addiu v0, 0x28` for `queue[no]`: an inline method of the element, `queue[no].clear();`.
