@@ -11,7 +11,6 @@
 #include "est.h"
 #include "flag.h"
 #include "global.h"
-#include "include_asm.h"
 #include "light.h"
 #include "math.h"
 #include "motion.h"
@@ -77,7 +76,7 @@ static void Pl0fEngine(cPl0f* em);
 static void Pl0fTow(cPl0f* em);
 static void Pl0fCamRide(cPl0f* em, float rate);
 static void Pl0fCamLand(cPl0f* em);
-void Pl0fCamMove(cPl0f* em, int aim);
+static void Pl0fCamMove(cPl0f* em, int aim);
 static void PlBoatCamStandSet(cPlayer* pl);
 static void PlBoatCamStand(cPlayer* pl);
 static void PlBoatCamEndSet(cPlayer* pl);
@@ -89,7 +88,7 @@ static void Pl0fActRide1(cPl0f* em);
 static void Pl0fActRide2(cPl0f* em);
 static void Pl0fActRide4(cPl0f* em);
 static void Pl0fActLand(cPl0f* em);
-int Pl0fHitCk(cPl0f* em);
+static int Pl0fHitCk(cPl0f* em);
 static void Pl0fHitBack(cPl0f* em, Vec* pos, int back);
 static void Pl0fSatMove(cPl0f* em);
 static void PlBoatMove(cPlayer* pl);
@@ -1273,7 +1272,144 @@ static void Pl0fCamLand(cPl0f* em)
 }
 
 /* The camera while the boat moves; aim: he stands and holds the spear. */
-INCLUDE_ASM(Pl0fCamMove__FP5cPl0fi);
+static void Pl0fCamMove(cPl0f* em, int aim)
+{
+    static Vec tow_pos = { -1200.0f, 1400.0f, 0.0f };
+    static float tow_target_y = -500.0f;
+    static float tow_min_y = 1400.0f;
+    static float tow_dist = 5000.0f;
+    static float aim_target_y = -1000.0f;
+    static float aim_y = 1600.0f;
+    static float aim_dist = 1800.0f;
+    static Vec aim_pos = { -400.0f, 0.0f, 0.0f };
+    static Vec move_pos = { -1000.0f, 1500.0f, -5000.0f };
+    static Vec move_target = { 0.0f, 1000.0f, 5000.0f };
+    static Vec stand_pos = { -500.0f, 1900.0f, -1500.0f };
+    static Vec stand_target = { 0.0f, 1500.0f, 5000.0f };
+    PL0F_WORK* wk = &em->wk;
+    cEm* boss = wk->boss;
+    CAMERA* cam = &pG->camera;
+    Mtx mat;
+    Vec boss_pos;
+    Vec pos;
+    Vec target;
+    Vec v;
+    Vec ang;
+
+    if (pPL->field_0x524 & 4) {
+        return;
+    }
+    if (boss && wk->towed) {
+        if (aim) {
+            boss_pos = boss->pos;
+            boss_pos.y = em->pos.y + 1300.0f;
+            pos = aim_pos;
+            PSMTXMultVec(em->field_0x10, &pos, &pos);
+            PSVECSubtract(&boss_pos, &pos, &v);
+            ang.x = -Vu0Atan2f(v.y, SQRTF(v.x * v.x + v.z * v.z));
+            ang.y = Vu0Atan2f(v.x, v.z);
+            ang.z = 0.0f;
+            ang.y = Muku2(em->ang.y, ang.y, PI / 4.0f) + em->ang.y;
+            RotMatrix(mat, ang);
+            TransMatrix(mat, pos);
+            float len = SQRTF(v.x * v.x + v.y * v.y + v.z * v.z);
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = len;
+            PSMTXMultVec(mat, &v, &boss_pos);
+            pos.y += aim_y;
+            PSVECSubtract(&pos, &boss_pos, &v);
+            NORMALIZE(v);
+            PSVECScale(&v, &v, aim_dist);
+            PSVECAdd(&pos, &v, &v);
+            if (v.y < em->pos.y + aim_y) {
+                v.y = em->pos.y + aim_y;
+            }
+            pos = v;
+            target = boss_pos;
+            if (target.y < em->pos.y + aim_target_y) {
+                target.y = em->pos.y + aim_target_y;
+            }
+            PSVECSubtract(&target, &pos, &v);
+            ang.x = -Vu0Atan2f(v.y, SQRTF(v.x * v.x + v.z * v.z));
+            ang.y = Vu0Atan2f(v.x, v.z);
+            ang.z = 0.0f;
+            if (ang.x > PI / 12.0f) {
+                ang.x = PI / 12.0f;
+            }
+            if (ang.x < -PI / 12.0f) {
+                ang.x = -PI / 12.0f;
+            }
+            RotMatrix(mat, ang);
+            TransMatrix(mat, pos);
+            len = SQRTF(v.x * v.x + v.y * v.y + v.z * v.z);
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = len;
+            PSMTXMultVec(mat, &v, &target);
+            boat_cam.fovy = boat_cam.fovy * 0.9f + 3.0f;
+        } else {
+            PSMTXRotRad(mat, 'y', em->ang.y);
+            TransMatrix(mat, em->pos);
+            PSMTXMultVec(mat, &tow_pos, &pos);
+            boss_pos = wk->boss_pos[wk->boss_pos_no];
+            boss_pos.y = em->pos.y + tow_target_y;
+            PSVECSubtract(&pos, &boss_pos, &v);
+            NORMALIZE(v);
+            PSVECScale(&v, &v, tow_dist);
+            PSVECAdd(&pos, &v, &v);
+            if (v.y < em->pos.y + tow_min_y) {
+                v.y = em->pos.y + tow_min_y;
+            }
+            pos = v;
+            PSVECAdd(&em->pos, &boss_pos, &v);
+            PSVECScale(&v, &v, 0.5f);
+            target = v;
+            boat_cam.fovy = boat_cam.fovy * 0.9f + 4.0f;
+            PSVECSubtract(&target, &pos, &v);
+            ang.x = -Vu0Atan2f(v.y, SQRTF(v.x * v.x + v.z * v.z));
+            ang.y = Vu0Atan2f(v.x, v.z);
+            ang.z = 0.0f;
+            if (ang.x > PI / 12.0f) {
+                ang.x = PI / 12.0f;
+            }
+            if (ang.x < -PI / 12.0f) {
+                ang.x = -PI / 12.0f;
+            }
+            RotMatrix(mat, ang);
+            TransMatrix(mat, pos);
+            float len = SQRTF(v.x * v.x + v.y * v.y + v.z * v.z);
+            v.x = 0.0f;
+            v.y = 0.0f;
+            v.z = len;
+            PSMTXMultVec(mat, &v, &target);
+        }
+        PosToPos(&cam->target, &target, &boat_cam.target, 0.1f);
+        PosToPos(&cam->pos, &pos, &boat_cam.pos, 0.5f);
+    } else {
+        Vec dir;
+
+        PSMTXRotRad(mat, 'y', em->ang.y);
+        TransMatrix(mat, em->pos);
+        if (aim) {
+            PSMTXMultVec(mat, &stand_pos, &pos);
+            PSMTXMultVec(mat, &stand_target, &target);
+        } else {
+            PSMTXMultVec(mat, &move_pos, &pos);
+            PSMTXMultVec(mat, &move_target, &target);
+        }
+        boat_cam.fovy = boat_cam.fovy * 0.9f + 4.0f;
+        PosToPos(&cam->target, &target, &boat_cam.target, 0.3f);
+        PosToPos(&cam->pos, &pos, &boat_cam.pos, 0.5f);
+        PSVECSubtract(&boat_cam.target, &boat_cam.pos, &dir);
+        NORMALIZE(dir);
+        PSVECScale(&dir, &dir, 1500.0f);
+        PSVECAdd(&boat_cam.pos, &dir, &dir);
+        EatMgr.adjust(NULL, &dir, &boat_cam.pos, 500.0f, 0x2001, 0);
+    }
+    CAM_CALC(boat_cam);
+    CamCtrl.extra = &boat_cam;
+}
 
 /* Where the camera stands behind him while he aims, and what it looks at. */
 static Vec stand_cam_pos = { -500.0f, 1850.0f, -1800.0f };
@@ -1484,8 +1620,62 @@ static void Pl0fActLand(cPl0f* em)
     }
 }
 
+/* Does he aim? */
+static inline int BoatAimCk()
+{
+    if (STA_CK(STATUS_FLAG_28)) {
+        return 1;
+    }
+    return 0;
+}
+
 /* Has it hit the monster or an island? */
-INCLUDE_ASM(Pl0fHitCk__FP5cPl0f);
+static int Pl0fHitCk(cPl0f* em)
+{
+    PL0F_WORK* wk = &em->wk;
+    PL0F_POINT* p;
+    u32 i;
+    u32 j;
+    s8 back;
+
+    for (i = 0; i < EmMgr.getArrayNum(); i++) {
+        cEm* boss = EmMgr.fastAt(i);
+
+        if (boss->isAlive() && boss->id == 0x2F && boss->hp > 0) {
+            for (j = 0; j < 2; j++) {
+                Vec hit;
+
+                p = &wk->point[j];
+                if (EmYarareContactCk(boss, &p->pos, 800.0f, &hit)) {
+                    back = BoatAimCk();
+                    if (boss->field_0x4ac & 4) {
+                        back = 1;
+                    }
+                    Pl0fHitBack(em, &hit, back);
+                    return 1;
+                }
+            }
+        }
+    }
+    for (i = 0; i < ObjMgr.getArrayNum(); i++) {
+        cObj* obj = ObjMgr.fastAt(i);
+
+        if (obj->isAlive() && obj->id == 0x1C) {
+            float size = obj->sca.x * 1800.0f;
+
+            for (j = 0; j < 2; j++) {
+                p = &wk->point[j];
+                if (SQ_DIST_XZ(&p->pos, &obj->pos) < size * size) {
+                    ((cObj1c*)obj)->setCrash();
+                    back = BoatAimCk();
+                    Pl0fHitBack(em, &obj->pos, back);
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 /* It is thrown away from pos, or straight back. */
 static void Pl0fHitBack(cPl0f* em, Vec* pos, int back)
