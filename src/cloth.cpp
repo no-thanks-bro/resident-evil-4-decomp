@@ -8,11 +8,11 @@
 #include "main_mem.h"
 #include "math.h"
 #include "model.h"
+#include "new.h"
 #include "ps2_dealtim2.h"
 #include "ps2mtx.h"
 #include "vu0math.h"
 #include "vu0packet.h"
-#include "include_asm.h"
 
 #define VIF_FLUSH 0x11000000
 #define VIF_FLUSHA 0x13000000
@@ -46,7 +46,74 @@ void ClothRoomInit()
     ClothInit();
 }
 
-INCLUDE_ASM(Set__5ClothG6tagVecT1UcUcfffPP9TEXHeaderP9_GXTexObjP10_GXTlutObji);
+void Cloth::Set(tagVec ang, tagVec pos, u8 x, u8 y, float x_len, float y_len, float scale, TEXHeader** tex, _GXTexObj* tex_obj, _GXTlutObj* tlut_obj, int wave)
+{
+    Vec zero = { 0.0f, 0.0f, 0.0f };
+    Vec front = { 0.0f, 0.0f, 1.0f };
+
+    Vec* p;
+    Vec* n;
+    Vec* s;
+    int i;
+    int j;
+
+    x_num = x;
+    y_num = y;
+    this->x_len = x_len;
+    this->y_len = y_len;
+    this->scale = scale;
+    field_0x88 = wave;
+    RotMatrix(mtx, ang);
+    TransMatrix(mtx, pos);
+
+    work = (Vec*)mem_alloc(x * sizeof(Vec) * y * 3, NULL, 0, true, 13, 16);
+    if (work == NULL) {
+        be_flag = 0;
+    }
+    p = work;
+    n = work + x * y;
+    s = work + x * 2 * y;
+    this->pos = p;
+    normal = n;
+    speed = s;
+
+    for (i = 0; i < y; i++) {
+        for (j = 0; j < x; j++) {
+            p->x = j * this->x_len;
+            p->y = -i * this->y_len;
+            if (wave != 0 && (u32)i < 4) {
+                p->z = Vu0Sinf((j % 6) * 6.2831855f / 6.0f) * -2.0f;
+            } else {
+                p->z = 0.0f;
+            }
+            *s = zero;
+            *n = front;
+            p++;
+            n++;
+            s++;
+        }
+    }
+
+    for (int k = 0; k < 120; k++) {
+        calcSpeed(0.9f);
+        move();
+    }
+
+    center.x = this->x_len * x_num * 0.5f * this->scale;
+    center.y = 0.0f;
+    center.z = 0.0f;
+    PSMTXMultVec(mtx, &center, &center);
+    radius = this->x_len * x_num * 0.5f * this->scale;
+    this->tex = tex;
+    this->tlut_obj = tlut_obj;
+    this->tex_obj = tex_obj;
+    be_flag = 0x31;
+    field_0x80 = 0x80;
+    field_0x81 = 0x80;
+    field_0x82 = 0x80;
+    field_0x83 = 0x80;
+    field_0x8c = 0;
+}
 
 void Cloth::SetPosAng(tagVec ang, tagVec pos)
 {
