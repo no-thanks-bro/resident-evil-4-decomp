@@ -656,7 +656,7 @@ static void gameMain()
         EmListWaitDelete();
         STA_OFF(STATUS_FLAG_22);
     }
-    if (!SPF_CK(STOP_FLAG_03) && pPL->be_flag & 0x20 && (!STA_CK(STATUS_FLAG_23) || pPL->be_flag & 0x800)) {
+    if (!SPF_CK(STOP_FLAG_03) && pPL->be_flag & BE_MOVE && (!STA_CK(STATUS_FLAG_23) || pPL->be_flag & BE_NO_SUSPEND)) {
         pPL->move();
     }
     if (isMoveFrame()) {
@@ -1077,10 +1077,10 @@ static void diedemo(void* arg)
                 break;
             }
             if (STA_CK(STATUS_FLAG_67)) {
-                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag |= 8;
+                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag |= ID_BE_TRANS;
                 FadeIn(2, 1);
             } else {
-                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag &= ~8;
+                IdSys.unitPtr(0, (ID_CLASS)0x2D)->be_flag &= ~ID_BE_TRANS;
             }
             SndAllFadeOutDead();
             SndStrReq(0, 0, 0x80000003, 0, 0, 0.0f);
@@ -1092,8 +1092,8 @@ static void diedemo(void* arg)
                 IdSys.set((_ID_FILE_HEADER*)DataAdr(pG->option_data, 6), 0xFF, (ID_CLASS)0x2E, 13, 5, 0);
                 IdSys.beMove(IdSys.unitPtr(0x30, (ID_CLASS)0x2E), false);
                 IdSys.beMove(IdSys.unitPtr(0x40, (ID_CLASS)0x2E), false);
-                IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= 8;
-                IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~8;
+                IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= ID_BE_TRANS;
+                IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~ID_BE_TRANS;
                 pG->stop_flag[0] = 0xFFFFFFFF;
                 SPF_OFF(STOP_FLAG_19);
                 continue_yes = 1;
@@ -1130,11 +1130,11 @@ static void diedemo(void* arg)
                     SndCall(0, 6, NULL, 0, 0, NULL);
                 }
                 if (continue_yes) {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= 8;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~8;
+                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag |= ID_BE_TRANS;
+                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag &= ~ID_BE_TRANS;
                 } else {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag &= ~8;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag |= 8;
+                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->be_flag &= ~ID_BE_TRANS;
+                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->be_flag |= ID_BE_TRANS;
                 }
             }
             break;
