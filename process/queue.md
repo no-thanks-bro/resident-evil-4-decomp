@@ -135,7 +135,7 @@ relatives; the next agent goes on where the last one stopped.
 | G19 | done | rooms `r400` to `r40f` |
 | G25 | done | files no part had named: the `emNN_set` files, `st2` to `st5`, `r410` `r411`, four players, seven small units of the main file |
 | G24 | lane 5, 3rd session (24 rooms and `st5` complete) | the rest of stage 5: `r505` `r50e` `r507` `r504` `r506` `r50f`, in this order; the big ones are G26 |
-| G26 | lane 2 | the big rooms of stage 5: `r503` and `r508` (same size, probably copies), `r51e`, `r518`, `r500`, `r502`, `r513` |
+| G26 | open, 2nd session (lane 2 has ended; `r508` `r51e` `r518` `r500` complete) | the big rooms of stage 5, what is left: `r502` (draft read, layout in the notes), `r513` (37 KB); and `eventTask` of `r503`: its C++ matches, but `check_rules.py` refuses a `static` that nothing uses. Decided: the check gets a narrow exception for a static whose code the game has, shown by the comparison at its address, not by a mark in the text; with a case in `selftest.py`. Then put the parked text in |
 
 ## The tail
 
