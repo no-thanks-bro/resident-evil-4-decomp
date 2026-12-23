@@ -125,7 +125,7 @@ relatives; the next agent goes on where the last one stopped.
 | G20 | done (for the tail: two parked functions of `ss_shop`) | screens: `ss_shop` |
 | G21 | done | screens: `ss_pzzl` `ss_term` `ss_model` |
 | G15 | done | screens: `ss_main` `ss_item` `ss_file` `ss_cap` `ss_lib` |
-| G16 | lane 4, 3rd session | rooms of the village left, small ones first, without those of G27 |
+| G16 | lane 4, 4th session | the last small rooms of the village: `r104` (image `st1_1`), `r105`, `r117`, in this order |
 | G27 | lane 3 | the big rooms of the village: `r101`, `r100`, `r11c`, `r10c`, in this order |
 | G17 | lane 13, 3rd session (`getKeyAt` of `r206` parked, 86.4%, for the tail) | rooms of the castle, first half, what is left: `r201` and `r202` (same size, probably copies), `r214` `r212` `r20e` `r20d` `r208` `r209`, in this order |
 | G22 | lane 16, 3rd session (`moveLever` of `r224` parked, 99.1%, for the tail) | rooms of the castle, second half, what is left: `r21a` `r21d` `r223` `r227` `r222`, in this order |
