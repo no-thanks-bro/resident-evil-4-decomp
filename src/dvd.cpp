@@ -2,13 +2,11 @@
 #include "cri_adx.h"
 #include "dvd.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main.h"
 #include "main_mem.h"
 #include "main_sub.h"
 #include "mes.h"
-#include "new.h"
 #include "pad.h"
 #include "ps2dvd.h"
 #include "ps2gx.h"
@@ -19,11 +17,12 @@
 #include "ps2sofdec.h"
 #include "trans.h"
 
+#define SOURCE_FILE "D:/ps2/Bio4/Prog/dvd.cpp"
+
 /* Memory that MemorySwap uses */
 enum { SWAP_ADDR_A = 0x500800, SWAP_ADDR_B = 0x510800, SWAP_SIZE = 0x10000 };
 
 typedef void (cDvdQueue::*DVD_FUNC)();
-extern DVD_FUNC ReadFunc[4];
 
 typedef void (cDvdQueue::*DVD_TRANS_FUNC)(u32 src, u32 dst, u32 size);
 
@@ -51,11 +50,16 @@ struct DVD_BLK_PTR {
     DVD_BLK* p[2];
 };
 
-extern DVD_BLK_PTR blkPtr;
-extern DVD_BLK_PTR blkPtrBak;
-extern DVD_BLK_WORK blkWork;
-extern DVD_BLK_WORK blkWorkBak;
-extern u32 startAddrBak;
+DVD_REQ_WORK DvdReqWork;
+cDvd Dvd;
+cAram Aram;
+
+/* The parts of the file that is read now; ...Bak: of the one that it interrupts */
+static DVD_BLK_PTR blkPtr;
+static DVD_BLK_PTR blkPtrBak;
+static DVD_BLK_WORK blkWork __attribute__((aligned(64)));
+static DVD_BLK_WORK blkWorkBak __attribute__((aligned(64)));
+u32 startAddrBak;
 
 enum {
     DVD_BLK_MRAM = 0,
@@ -70,6 +74,13 @@ enum {
 struct TRANS_FUNC_TBL {
     DVD_TRANS_FUNC func[4];
 };
+
+/* Not in the game any more: the linker removed it. Only its color is left, the rest is a guess. */
+void DvdClearColorInit()
+{
+    _GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
+    GXSetCopyClear(color, 0xFFFFFF);
+}
 
 int DvdRead(u16 no, u32 mram, u32 aram, u32 a, u32 b, u32 mode, char* file, short line)
 {
@@ -522,6 +533,10 @@ void cDvdQueue::readExit()
     }
     flag |= DVD_END;
 }
+
+static DVD_FUNC ReadFunc[4] = {
+    &cDvdQueue::readInit, &cDvdQueue::readMain, &cDvdQueue::readCancelWait, &cDvdQueue::readExit
+};
 
 int cDvdQueue::Read()
 {
@@ -1133,8 +1148,11 @@ void cDvd::ReadNblk2Blk(int id)
     }
 }
 
+/* Switched off. Only its two texts are left in the game, the call is a guess. */
 void cDvd::FileTblExistCheck()
 {
+    return;
+    DvdReadN("etc/sizetbl.dat", 0, 0, 0, 0, DVD_MODE_BLOCK | DVD_MODE_ALLOC, SOURCE_FILE, 0);
 }
 
 int cDvd::FileExistCheck(const char* name, u32* size)
@@ -1427,12 +1445,135 @@ static DISC_MES_POS disc_mes_pos[LANGUAGE_NUM][DISC_MES_NUM] = {
     { { 0, 0 }, { 60, 120 }, { 50, 120 }, { 50, 170 }, { 100, 100 }, { 55, 140 }, { 50, 100 }, { 0, 0 }, { 0, 0 } },
 };
 
-void drawError(int error, int disc);
-void drawErrorRom(int error, int disc);
+static void drawError(int error, int disc);
+static void drawErrorRom(int error, int disc);
 
-INCLUDE_ASM(ErrCheck__4cDvdiUi);
+static const _GXColor disc_error_color = { 0, 0, 0, 0 };
 
-void drawError(int error, int disc)
+/* Shows what is wrong with the disc or the drive, until it is right again. */
+int cDvd::ErrCheck(int id, u32 mode)
+{
+    int shown = 0;
+    int ret = 1;
+    int loop = 1;
+    int disc = GetDiscNo();
+    int black = 0;
+
+    do {
+        int error = -1;
+
+        field_0x2dd0 = DVDGetDriveStatus();
+        switch (field_0x2dd0) {
+        case 1:
+            if (mode == 0) {
+                loop = 0;
+            } else {
+                error = 0;
+            }
+            break;
+        case 0:
+            if (field_0x2dd8 == 1) {
+                field_0x2dd8 = 0;
+            }
+            loop = 0;
+            break;
+        case -1:
+            error = 1;
+            break;
+        case 5:
+            error = 2;
+            break;
+        case 4:
+            error = 3;
+            break;
+        case 6:
+            error = 4;
+            break;
+        case 11:
+            error = 5;
+            break;
+        case 7:
+            error = 6;
+            break;
+        }
+        if (SYS_CK(SYSTEM_FLAG_10) || SYS_CK(SYSTEM_FLAG_16)) {
+            error = -1;
+            loop = 0;
+        }
+        if (error != -1) {
+            SYS_OFF(SYSTEM_FLAG_15);
+            mode = 1;
+            ret = 1;
+            if (shown == 0) {
+                if (SYS_CK(SYSTEM_FLAG_0D)) {
+                    black = 1;
+                }
+                SndSetMasterVol(0x10001, 0);
+                SndSetMasterVol(0x10002, 0);
+                PADControlMotor(0, 2);
+                if (Sofdec.isPlay()) {
+                    Sofdec.PlayPause(true);
+                }
+                if (pG->field_0x10 == 1) {
+                    MesData.adr[4] = DataAdr(pG->field_0x50, 27);
+                    MesData.field_0x18[4] = 0;
+                    cMes.setLayout(15, (MessageControl::LAYOUT_TYPE)5);
+                }
+                systemVISetBlack(0);
+                GXSetCopyClear(disc_error_color, 0xFFFFFF);
+                GXCopyDisp(pCurrent_buff, true);
+                SND_STR* str = Snd.str;
+                for (u32 i = 0; i < 4; i++, str++) {
+                    if (str->used == 1 && str->field_0xa == 1) {
+                        if (SndStrStatusCk(str->id, 0x10)) {
+                            SndStrReq(str->id, 8, 0, 0);
+                        }
+                    }
+                }
+                shown = 1;
+            }
+            Render_before();
+            PadRead();
+            if (error != 0) {
+                if (pG->field_0x10 == 1) {
+                    drawError(error, disc);
+                } else {
+                    drawErrorRom(error, disc);
+                }
+            }
+            if (Sofdec.isPlay()) {
+                ADXM_ExecMain();
+            }
+            Render_done();
+            Render_swap();
+            while (vsync_cnt < GetSystemVcnt()) {
+            }
+            vsync_cnt = 0;
+            if (field_0x2dd0 != -1) {
+                systemResetCheck();
+            }
+        }
+    } while (loop);
+    if (shown) {
+        if (black == 1) {
+            systemVISetBlack(1);
+        }
+        Render_before();
+        Render_done();
+        Render_swap();
+        while (vsync_cnt < GetSystemVcnt()) {
+        }
+        vsync_cnt = 0;
+        if (Sofdec.isPlay()) {
+            Sofdec.PlayPause(false);
+        }
+        SndSetMasterVol(0x10001, 0x7F);
+        SndSetMasterVol(0x10002, 0x7F);
+    }
+    return ret;
+}
+
+static void drawError(int error, int disc)
 {
     bool off = DPF_CK(DISP_FLAG_14) != 0;
     DISC_MES_POS* pos = disc_mes_pos[pSys->field_0x08];
@@ -1471,7 +1612,7 @@ static void drawRomFont(int x, int y, char* str)
 }
 
 /* The same with the letters of the console, when the ones of the game are not there yet */
-void drawErrorRom(int error, int disc)
+static void drawErrorRom(int error, int disc)
 {
     switch (error) {
     case 1:
@@ -1656,8 +1797,12 @@ void drawErrorRom(int error, int disc)
     }
 }
 
+/* There is only one disc. The codes are of no use here; type and names are a guess. */
 int cDvd::GetDiscNo()
 {
+    const char* maker = "08";
+    static const char* const game_code[4] = { "G4BJ", "G4BE", "G4BP", "G4BJ" };
+
     return 0;
 }
 
