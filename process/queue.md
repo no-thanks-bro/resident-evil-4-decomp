@@ -83,7 +83,7 @@ relatives; the next agent goes on where the last one stopped.
 | D3 | open, for the tail (`esp_sub` 32 of 43: parked `EspCalcVertexScissor` 98.0% `EspTransDivided` 98.8% `EspCalcVertexScr` `EspCommonTrans` `EspEstSetSelect`; not begun `EspCommonTransVu1` `EspTransType` `EspSeqSet`; `Esp16_Trans` 98.9% `Esp04_Trans` 82.6%; wait for the user, `STATE.md`: `CommonMove` `EspCalcVertex2D` `EspCalcVertex3D` `create_screen_tex` `_sci`) | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 | D4 | done | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
 | D5 | done | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
-| D6 | lane 5 | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
+| D6 | done | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | done (`SetRack` of `em_rack` parked at 97.9%) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | done (for the tail: `r1_fly` 97.1%, `setBomb` 94.3% of `em_mine`, `openWay` 96.1% of `em_rock`; their helpers get `static` back then) | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
