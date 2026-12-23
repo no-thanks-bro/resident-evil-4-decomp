@@ -3157,26 +3157,26 @@ void CardID::init(int m, u32* data, cCard* card)
     for (int i = 0; i < LIST_LINE_NUM; i++) {
         ID_UNIT* unit = pCardID->ids.unitPtr(0x15, (ID_CLASS)(ID_CARD_LINE + i));
         ID_UNIT* list = pCardID->ids.unitPtr(i + 0x10, (ID_CLASS)ID_CARD_LIST);
-        list->field_0x04 = 1;
+        list->type = 1;
         unit->pos.x = unit->pos.y = unit->pos.z = 0.0f;
         pCardID->ids.unitParent(list, unit);
     }
     for (int i = 0; i < LIST_LINE_NUM; i++) {
         ID_UNIT* unit = pCardID->ids.unitPtr(0x15, (ID_CLASS)(ID_CARD_ADA_LINE + i));
         ID_UNIT* list = pCardID->ids.unitPtr(i + 0x10, (ID_CLASS)ID_CARD_LIST);
-        list->field_0x04 = 1;
+        list->type = 1;
         unit->pos.x = unit->pos.y = unit->pos.z = 0.0f;
         pCardID->ids.unitParent(list, unit);
     }
     ID_UNIT* unit = pCardID->ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST);
-    g_p_path_org = unit->field_0x198;
-    g_p_hrmt_org = unit->field_0x1a0;
-    g_p_spln_org = unit->field_0x19c;
+    g_p_path_org = unit->path;
+    g_p_hrmt_org = unit->path_time;
+    g_p_spln_org = unit->path_curve;
     g_pos0_org = unit->pos;
     ID_UNIT* list = pCardID->ids.unitPtr(10, (ID_CLASS)ID_CARD_LIST);
-    unit->field_0x198 = NULL;
-    unit->field_0x1a0 = NULL;
-    unit->field_0x19c = NULL;
+    unit->path = NULL;
+    unit->path_time = NULL;
+    unit->path_curve = NULL;
     unit->pos = list->pos;
     unit->stop_flag |= 0xF;
     IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->stop_flag |= 0xF;
@@ -3192,11 +3192,11 @@ void CardID::init(int m, u32* data, cCard* card)
 /* The unit takes the way of another one. */
 static inline void copyPath(ID_UNIT* unit, ID_UNIT* from)
 {
-    unit->field_0x198 = from->field_0x198;
-    unit->field_0x1a0 = from->field_0x1a0;
-    unit->field_0x19c = from->field_0x19c;
+    unit->path = from->path;
+    unit->path_time = from->path_time;
+    unit->path_curve = from->path_curve;
     unit->pos = from->pos;
-    FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
+    FuncPathParametrize(unit->path, unit->path_curve);
 }
 
 void CardID::move(cCard* card)
@@ -3209,7 +3209,7 @@ void CardID::move(cCard* card)
         if (!(unit->stop_flag & 0xF)) {
             listSe(0x2A);
             copyPath(unit, from);
-            ids.setTime(unit, (s8)unit->field_0x1a0->point[unit->field_0x1a0->num - 1].time);
+            ids.setTime(unit, (s8)unit->path_time->point[unit->path_time->num - 1].time);
             unit->stop_flag |= 0xF;
             setAction(0);
             IdSys.unitPtr(5, (ID_CLASS)ID_CARD_BACK)->stop_flag |= 0xF;
@@ -3293,12 +3293,12 @@ void CardID::up_down(cCard* card)
             }
             mark = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
             mark->anm_flag |= 2;
-            mark->field_0xa4 = 0;
+            mark->next_ptn = 0;
         } else {
             from = ids.unitPtr(9, (ID_CLASS)ID_CARD_LIST);
             mark = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
             mark->anm_flag &= ~2;
-            mark->field_0xa4 = 0;
+            mark->next_ptn = 0;
         }
         copyPath(unit, from);
         IdSys.setTime(unit, 0);
@@ -3307,11 +3307,11 @@ void CardID::up_down(cCard* card)
     case 1:
         if (ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST)->end_flag & 1) {
             ID_UNIT* unit = ids.unitPtr(0, (ID_CLASS)ID_CARD_LIST);
-            unit->field_0x198 = g_p_path_org;
-            unit->field_0x1a0 = g_p_hrmt_org;
-            unit->field_0x19c = g_p_spln_org;
+            unit->path = g_p_path_org;
+            unit->path_time = g_p_hrmt_org;
+            unit->path_curve = g_p_spln_org;
             unit->pos = g_pos0_org;
-            FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
+            FuncPathParametrize(unit->path, unit->path_curve);
             IdSys.setTime(unit, 0);
             setAction(0);
             state = 2;
@@ -3325,9 +3325,9 @@ void CardID::up_down(cCard* card)
         }
         if (state == 3) {
             mark = IdSys.unitPtr(2, (ID_CLASS)ID_CARD_BACK);
-            if (mark->field_0xa4 >= 5) {
+            if (mark->next_ptn >= 5) {
                 mark->anm_flag |= 2;
-                mark->field_0xa4 = 0;
+                mark->next_ptn = 0;
             }
         }
         break;
@@ -3337,7 +3337,7 @@ void CardID::up_down(cCard* card)
 void CardID::save(cCard* card)
 {
     ID_UNIT* unit = IdSys.unitPtr(1, (ID_CLASS)ID_CARD_BACK);
-    HERMITE_1_PTR* curve = unit->field_0x1a0;
+    HERMITE_1_PTR* curve = unit->path_time;
     s8 num = curve->num;
 
     if (card->getStep() == CARD_ERROR) {
@@ -3346,7 +3346,7 @@ void CardID::save(cCard* card)
         setAction(0);
     } else {
         for (int i = 0; i < num; i++) {
-            if ((s8)curve->point[i].time == unit->field_0xa6) {
+            if ((s8)curve->point[i].time == unit->path_frame) {
                 switch (i) {
                 case 0:
                     break;

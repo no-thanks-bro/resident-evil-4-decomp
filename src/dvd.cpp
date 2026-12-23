@@ -1516,7 +1516,7 @@ int cDvd::ErrCheck(int id, u32 mode)
                 }
                 if (pG->field_0x10 == 1) {
                     MesData.adr[4] = DataAdr(pG->core_data, 27);
-                    MesData.field_0x18[4] = 0;
+                    MesData.single[4] = 0;
                     cMes.setLayout(15, (MessageControl::LAYOUT_TYPE)5);
                 }
                 systemVISetBlack(0);

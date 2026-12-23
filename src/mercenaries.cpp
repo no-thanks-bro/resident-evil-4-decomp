@@ -745,7 +745,7 @@ void IdSetColInit(IDSystem* id_sys, int no, ID_CLASS id)
         unit->g = 255.0f;
         unit->b = 255.0f;
         unit->a = 255.0f;
-        unit->field_0x1a8 = NULL;
+        unit->color_time = NULL;
     }
 }
 
@@ -755,9 +755,9 @@ void IdSetColLoop(IDSystem* id_sys, int no, ID_CLASS id, bool on)
 
     if (unit) {
         if (on == true) {
-            unit->field_0xaf |= 4;
+            unit->loop_flag |= 4;
         } else {
-            unit->field_0xaf &= ~4;
+            unit->loop_flag &= ~4;
         }
     }
 }
@@ -777,8 +777,8 @@ void IdSetColStart(IDSystem* id_sys, int no, int src_no, ID_CLASS id)
         unit->g1 = src->g1;
         unit->b1 = src->b1;
         unit->a1 = src->a1;
-        unit->field_0x1a8 = src->field_0x1a8;
-        unit->field_0xaa = 0;
+        unit->color_time = src->color_time;
+        unit->color_frame = 0;
     }
 }
 

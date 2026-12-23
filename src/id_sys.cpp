@@ -36,47 +36,47 @@ static u32 move_count = 0;
 
 void IDSystem::gameInit(int num)
 {
-    field_0x50 = (ID_UNIT*)mem_alloc(num * sizeof(ID_UNIT), NULL, 0, true, 13, 16);
-    field_0x00 = num;
-    if (field_0x50 == NULL) {
-        field_0x00 = 0;
+    unit_buff = (ID_UNIT*)mem_alloc(num * sizeof(ID_UNIT), NULL, 0, true, 13, 16);
+    unit_num = num;
+    if (unit_buff == NULL) {
+        unit_num = 0;
     }
     roomInit();
 }
 
 void IDSystem::roomInit()
 {
-    field_0x4c = NULL;
-    field_0x04 = 0;
-    for (int i = 0; i < field_0x00; i++) {
-        memset(&field_0x50[i], 0, sizeof(ID_UNIT));
-        field_0x50[i].be_flag = 0xFF;
+    root = NULL;
+    use_num = 0;
+    for (int i = 0; i < unit_num; i++) {
+        memset(&unit_buff[i], 0, sizeof(ID_UNIT));
+        unit_buff[i].be_flag = 0xFF;
     }
-    memset(field_0x2c, 0, sizeof(field_0x2c));
-    memset(field_0x0c, 0, sizeof(field_0x0c));
+    memset(hide_flag, 0, sizeof(hide_flag));
+    memset(set_flag, 0, sizeof(set_flag));
     m_wrap_mode = 0;
 }
 
 void IDSystem::free()
 {
-    Mem_free(field_0x50);
-    field_0x50 = NULL;
-    field_0x00 = 0;
+    Mem_free(unit_buff);
+    unit_buff = NULL;
+    unit_num = 0;
 }
 
 int IDSystem::setCk(ID_CLASS id)
 {
-    return Flg_ck(field_0x0c, (u8)id) != 0;
+    return Flg_ck(set_flag, (u8)id) != 0;
 }
 
 void IDSystem::dispSw(ID_CLASS id, bool on)
 {
     switch (on) {
     case true:
-        Flg_off(field_0x2c, (u8)id);
+        Flg_off(hide_flag, (u8)id);
         break;
     case false:
-        Flg_on(field_0x2c, (u8)id);
+        Flg_on(hide_flag, (u8)id);
         break;
     }
 }
@@ -93,7 +93,7 @@ void IDSystem::unitPush(ID_UNIT* u)
         unitPush(child);
     }
     u->be_flag = 0xFF;
-    field_0x04--;
+    use_num--;
 
     ID_UNIT* prev = u->prev_unit;
     next = u->next_unit;
@@ -107,32 +107,32 @@ void IDSystem::unitPush(ID_UNIT* u)
     if (next != NULL) {
         next->prev_unit = prev;
     }
-    if (field_0x4c == u) {
+    if (root == u) {
         if (next != NULL) {
-            field_0x4c = next;
+            root = next;
         } else {
-            field_0x4c = NULL;
+            root = NULL;
         }
     }
 }
 
 ID_UNIT* IDSystem::unitPull()
 {
-    ID_UNIT* unit = field_0x50;
+    ID_UNIT* unit = unit_buff;
 
-    for (int i = 0; i < field_0x00; i++, unit++) {
+    for (int i = 0; i < unit_num; i++, unit++) {
         if (unit->be_flag == 0xFF) {
             memset(unit, 0, sizeof(ID_UNIT));
             unit->be_flag = 0xD;
-            unit->field_0x170 = 0.0f;
-            unit->field_0x178 = 0.0f;
-            unit->field_0x174 = 1.0f;
-            unit->field_0x17c = 1.0f;
+            unit->u0 = 0.0f;
+            unit->v0 = 0.0f;
+            unit->u1 = 1.0f;
+            unit->v1 = 1.0f;
             unit->parent = NULL;
             unit->child = NULL;
             unit->prev_unit = NULL;
             unit->next_unit = NULL;
-            field_0x04++;
+            use_num++;
             return unit;
         }
     }
@@ -161,17 +161,17 @@ void IDSystem::unitParent(ID_UNIT* parent, ID_UNIT* u)
 
 ID_UNIT* IDSystem::unitPtr(u8 no, ID_CLASS id)
 {
-    ID_UNIT* unit = field_0x50;
+    ID_UNIT* unit = unit_buff;
     static ID_UNIT dummy;
 
-    for (int i = 0; i < field_0x00; i++, unit++) {
+    for (int i = 0; i < unit_num; i++, unit++) {
         if (unit->be_flag == 0xFF) {
             continue;
         }
-        if (no != unit->field_0x03) {
+        if (no != unit->no) {
             continue;
         }
-        if ((u8)id != unit->field_0x02) {
+        if ((u8)id != unit->id_class) {
             continue;
         }
         return unit;
@@ -201,7 +201,7 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
     ID_DATA_2* data2 = (ID_DATA_2*)(file + 1);
     ID_DATA_1* data1 = (ID_DATA_1*)data2;
 
-    Flg_on(field_0x0c, (u8)id);
+    Flg_on(set_flag, (u8)id);
 
     int version = (int)(f32)atof(file->version);
     f32 version2 = (f32)atof("2.00");
@@ -216,18 +216,18 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
 
                 if (unit != NULL) {
                     unit->be_flag = data1->flag;
-                    unit->field_0x03 = data1->no;
-                    unit->field_0x01 = data1->field_0x05;
+                    unit->no = data1->no;
+                    unit->link_no = data1->link_no;
                     unit->field_0x05 = data1->field_0x06;
-                    unit->field_0x06 = data1->parent;
+                    unit->parent_no = data1->parent;
                     unit->field_0x07 = data1->field_0x08;
-                    unit->field_0x04 = data1->field_0x09;
-                    unit->tex_no = data1->field_0x0b;
-                    unit->field_0xae = data1->field_0x0c;
-                    unit->field_0xaf = data1->field_0x0d;
-                    unit->field_0xb0 = data1->field_0x0e;
-                    unit->field_0xb1 = data1->field_0x0f;
-                    unit->stop_flag = data1->field_0x7d;
+                    unit->type = data1->type;
+                    unit->tex_no = data1->tex_no;
+                    unit->vtx_type = data1->vtx_type;
+                    unit->loop_flag = data1->loop_flag;
+                    unit->scale_axis = data1->scale_axis;
+                    unit->ang_axis = data1->ang_axis;
+                    unit->stop_flag = data1->stop_flag;
                     unit->pos = data1->pos;
                     unit->vtx[0] = data1->vtx[0];
                     unit->vtx[1] = data1->vtx[1];
@@ -247,45 +247,45 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                     unit->ang.y = data1->ang_y;
                     unit->ang.z = data1->ang_z;
                     unit->ang.w = 1.0f;
-                    unit->field_0xb8 = data1->field_0x7c;
-                    unit->field_0xb6 = data1->field_0x7e;
-                    unit->field_0xa1 = data1->field_0x7f;
-                    unit->anm_flag = data1->field_0x80;
-                    unit->field_0xb7 = data1->field_0x81;
+                    unit->blend_type = data1->blend_type;
+                    unit->trans_type = data1->trans_type;
+                    unit->tex_no2 = data1->tex_no2;
+                    unit->anm_flag = data1->anm_flag;
+                    unit->trans_arg = data1->trans_arg;
                 if (data1->path != 0) {
-                    unit->field_0x198 = (FUNC_PATH_PTR*)((u32)file + data1->path);
+                    unit->path = (FUNC_PATH_PTR*)((u32)file + data1->path);
                 } else {
-                    unit->field_0x198 = NULL;
+                    unit->path = NULL;
                 }
                 if (data1->path_curve != 0) {
-                    unit->field_0x19c = (B_SPLINE_3_PTR*)((u32)file + data1->path_curve);
+                    unit->path_curve = (B_SPLINE_3_PTR*)((u32)file + data1->path_curve);
                 } else {
-                    unit->field_0x19c = NULL;
+                    unit->path_curve = NULL;
                 }
                 if (data1->path_time != 0) {
-                    unit->field_0x1a0 = (HERMITE_1_PTR*)((u32)file + data1->path_time);
+                    unit->path_time = (HERMITE_1_PTR*)((u32)file + data1->path_time);
                 } else {
-                    unit->field_0x1a0 = NULL;
+                    unit->path_time = NULL;
                 }
                 if (data1->scale_time != 0) {
-                    unit->field_0x1a4 = (HERMITE_1_PTR*)((u32)file + data1->scale_time);
+                    unit->scale_time = (HERMITE_1_PTR*)((u32)file + data1->scale_time);
                 } else {
-                    unit->field_0x1a4 = NULL;
+                    unit->scale_time = NULL;
                 }
                 if (data1->color_time != 0) {
-                    unit->field_0x1a8 = (HERMITE_1_PTR*)((u32)file + data1->color_time);
+                    unit->color_time = (HERMITE_1_PTR*)((u32)file + data1->color_time);
                 } else {
-                    unit->field_0x1a8 = NULL;
+                    unit->color_time = NULL;
                 }
                 if (data1->ang_time != 0) {
-                    unit->field_0x1ac = (HERMITE_1_PTR*)((u32)file + data1->ang_time);
+                    unit->ang_time = (HERMITE_1_PTR*)((u32)file + data1->ang_time);
                 } else {
-                    unit->field_0x1ac = NULL;
+                    unit->ang_time = NULL;
                 }
                     unit->be_flag |= 0xF;
                 if (data1->parent != 0xFF) {
-                    for (int j = 0; j < field_0x00; j++) {
-                        p = &field_0x50[j];
+                    for (int j = 0; j < unit_num; j++) {
+                        p = &unit_buff[j];
 
                         if (p->be_flag == 0xFF) {
                             continue;
@@ -293,7 +293,7 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                         if (!(p->be_flag & 2)) {
                             continue;
                         }
-                        if (data1->parent == p->field_0x01) {
+                        if (data1->parent == p->link_no) {
                             unit->parent = p;
                             if (p->child == NULL) {
                                 p->child = unit;
@@ -311,10 +311,10 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                     }
                 } else {
                     unit->parent = NULL;
-                    if (field_0x4c == NULL) {
-                        field_0x4c = unit;
+                    if (root == NULL) {
+                        root = unit;
                     } else {
-                        ID_UNIT* last = field_0x4c;
+                        ID_UNIT* last = root;
 
                         while (last->next_unit != NULL) {
                             last = last->next_unit;
@@ -323,12 +323,12 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                         unit->prev_unit = last;
                     }
                 }
-                if (unit->field_0x198 != NULL && !FuncPathParametrize(unit->field_0x198, unit->field_0x19c)) {
-                    unit->field_0x198 = NULL;
+                if (unit->path != NULL && !FuncPathParametrize(unit->path, unit->path_curve)) {
+                    unit->path = NULL;
                 }
-                    unit->field_0x02 = id;
-                    unit->field_0xb4 = ot_type;
-                    unit->field_0xb5 = ot_no;
+                    unit->id_class = id;
+                    unit->ot_type = ot_type;
+                    unit->ot_no = ot_no;
                 if (field_0x08 < data1->field_0x06) {
                     field_0x08 = data1->field_0x06;
                 }
@@ -342,18 +342,18 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
 
                 if (unit != NULL) {
                     unit->be_flag = data2->flag;
-                    unit->field_0x03 = data2->no;
-                    unit->field_0x01 = data2->field_0x05;
+                    unit->no = data2->no;
+                    unit->link_no = data2->link_no;
                     unit->field_0x05 = data2->field_0x06;
-                    unit->field_0x06 = data2->parent;
+                    unit->parent_no = data2->parent;
                     unit->field_0x07 = data2->field_0x08;
-                    unit->field_0x04 = data2->field_0x09;
-                    unit->tex_no = data2->field_0x0b;
-                    unit->field_0xae = data2->field_0x0c;
-                    unit->field_0xaf = data2->field_0x0d;
-                    unit->field_0xb0 = data2->field_0x0e;
-                    unit->field_0xb1 = data2->field_0x0f;
-                    unit->stop_flag = data2->field_0x81;
+                    unit->type = data2->type;
+                    unit->tex_no = data2->tex_no;
+                    unit->vtx_type = data2->vtx_type;
+                    unit->loop_flag = data2->loop_flag;
+                    unit->scale_axis = data2->scale_axis;
+                    unit->ang_axis = data2->ang_axis;
+                    unit->stop_flag = data2->stop_flag;
                     unit->pos = data2->pos;
                     unit->vtx[0] = data2->vtx[0];
                     unit->vtx[1] = data2->vtx[1];
@@ -370,45 +370,45 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                     unit->b1 = data2->end_color[2];
                     unit->a1 = data2->end_color[3];
                     unit->ang = data2->ang;
-                    unit->field_0xb8 = data2->field_0x80;
-                    unit->field_0xb6 = data2->field_0x82;
-                    unit->field_0xa1 = data2->field_0x83;
-                    unit->anm_flag = data2->field_0x84;
-                    unit->field_0xb7 = data2->field_0x85;
+                    unit->blend_type = data2->blend_type;
+                    unit->trans_type = data2->trans_type;
+                    unit->tex_no2 = data2->tex_no2;
+                    unit->anm_flag = data2->anm_flag;
+                    unit->trans_arg = data2->trans_arg;
                 if (data2->path != 0) {
-                    unit->field_0x198 = (FUNC_PATH_PTR*)((u32)file + data2->path);
+                    unit->path = (FUNC_PATH_PTR*)((u32)file + data2->path);
                 } else {
-                    unit->field_0x198 = NULL;
+                    unit->path = NULL;
                 }
                 if (data2->path_curve != 0) {
-                    unit->field_0x19c = (B_SPLINE_3_PTR*)((u32)file + data2->path_curve);
+                    unit->path_curve = (B_SPLINE_3_PTR*)((u32)file + data2->path_curve);
                 } else {
-                    unit->field_0x19c = NULL;
+                    unit->path_curve = NULL;
                 }
                 if (data2->path_time != 0) {
-                    unit->field_0x1a0 = (HERMITE_1_PTR*)((u32)file + data2->path_time);
+                    unit->path_time = (HERMITE_1_PTR*)((u32)file + data2->path_time);
                 } else {
-                    unit->field_0x1a0 = NULL;
+                    unit->path_time = NULL;
                 }
                 if (data2->scale_time != 0) {
-                    unit->field_0x1a4 = (HERMITE_1_PTR*)((u32)file + data2->scale_time);
+                    unit->scale_time = (HERMITE_1_PTR*)((u32)file + data2->scale_time);
                 } else {
-                    unit->field_0x1a4 = NULL;
+                    unit->scale_time = NULL;
                 }
                 if (data2->color_time != 0) {
-                    unit->field_0x1a8 = (HERMITE_1_PTR*)((u32)file + data2->color_time);
+                    unit->color_time = (HERMITE_1_PTR*)((u32)file + data2->color_time);
                 } else {
-                    unit->field_0x1a8 = NULL;
+                    unit->color_time = NULL;
                 }
                 if (data2->ang_time != 0) {
-                    unit->field_0x1ac = (HERMITE_1_PTR*)((u32)file + data2->ang_time);
+                    unit->ang_time = (HERMITE_1_PTR*)((u32)file + data2->ang_time);
                 } else {
-                    unit->field_0x1ac = NULL;
+                    unit->ang_time = NULL;
                 }
                     unit->be_flag |= 0xF;
                 if (data2->parent != 0xFF) {
-                    for (int j = 0; j < field_0x00; j++) {
-                        p = &field_0x50[j];
+                    for (int j = 0; j < unit_num; j++) {
+                        p = &unit_buff[j];
 
                         if (p->be_flag == 0xFF) {
                             continue;
@@ -416,7 +416,7 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                         if (!(p->be_flag & 2)) {
                             continue;
                         }
-                        if (data2->parent == p->field_0x01) {
+                        if (data2->parent == p->link_no) {
                             unit->parent = p;
                             if (p->child == NULL) {
                                 p->child = unit;
@@ -434,10 +434,10 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                     }
                 } else {
                     unit->parent = NULL;
-                    if (field_0x4c == NULL) {
-                        field_0x4c = unit;
+                    if (root == NULL) {
+                        root = unit;
                     } else {
-                        ID_UNIT* last = field_0x4c;
+                        ID_UNIT* last = root;
 
                         while (last->next_unit != NULL) {
                             last = last->next_unit;
@@ -446,17 +446,17 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
                         unit->prev_unit = last;
                     }
                 }
-                if (unit->field_0x198 != NULL && !FuncPathParametrize(unit->field_0x198, unit->field_0x19c)) {
-                    unit->field_0x198 = NULL;
+                if (unit->path != NULL && !FuncPathParametrize(unit->path, unit->path_curve)) {
+                    unit->path = NULL;
                 }
-                    unit->field_0x02 = id;
-                    unit->field_0xb4 = ot_type;
-                    unit->field_0xb5 = ot_no;
+                    unit->id_class = id;
+                    unit->ot_type = ot_type;
+                    unit->ot_no = ot_no;
                 if (field_0x08 < data2->field_0x06) {
                     field_0x08 = data2->field_0x06;
                 }
                 if (no != 0xFF) {
-                    set(file, data2->field_0x05, id, ot_type, ot_no, 1);
+                    set(file, data2->link_no, id, ot_type, ot_no, 1);
                 }
                 }
             }
@@ -465,8 +465,8 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
         }
     }
     if (child != 1) {
-        for (i = 0; i < field_0x00; i++) {
-            p = &field_0x50[i];
+        for (i = 0; i < unit_num; i++) {
+            p = &unit_buff[i];
 
             if (p->be_flag == 0xFF) {
                 continue;
@@ -480,22 +480,22 @@ void IDSystem::set(_ID_FILE_HEADER* file, u8 no, ID_CLASS id, u8 ot_type, u8 ot_
 
 void IDSystem::kill(u8 no, ID_CLASS id)
 {
-    ID_UNIT* unit = field_0x50;
+    ID_UNIT* unit = unit_buff;
 
-    for (int i = 0; i < field_0x00; i++, unit++) {
+    for (int i = 0; i < unit_num; i++, unit++) {
         if (unit->be_flag != 0xFF) {
             if (id == 0xFF) {
                 unitPush(unit);
-            } else if ((u8)id == unit->field_0x02) {
+            } else if ((u8)id == unit->id_class) {
                 if (no == 0xFF) {
                     unitPush(unit);
-                } else if (no == unit->field_0x03) {
+                } else if (no == unit->no) {
                     unitPush(unit);
                 }
             }
         }
     }
-    Flg_off(field_0x0c, (u8)id);
+    Flg_off(set_flag, (u8)id);
 }
 
 /* The unit, its children and all behind it */
@@ -535,15 +535,15 @@ void IDSystem::move()
     m_scrn_mat[3][0] = pos.x;
     m_scrn_mat[3][1] = pos.y;
     m_scrn_mat[3][2] = pos.z;
-    moveUnit(field_0x4c);
+    moveUnit(root);
     move_count++;
 }
 
 void IDSystem::beMove(ID_UNIT* u, bool on)
 {
-    ID_UNIT* unit = field_0x50;
+    ID_UNIT* unit = unit_buff;
 
-    for (int i = 0; i < field_0x00; i++, unit++) {
+    for (int i = 0; i < unit_num; i++, unit++) {
         if (unit->be_flag == 0xFF || !(unit->be_flag & 1)) {
             continue;
         }
@@ -563,9 +563,9 @@ void IDSystem::beMove(ID_UNIT* u, bool on)
 
 void IDSystem::setTime(ID_UNIT* u, short time)
 {
-    ID_UNIT* unit = field_0x50;
+    ID_UNIT* unit = unit_buff;
 
-    for (int i = 0; i < field_0x00; i++, unit++) {
+    for (int i = 0; i < unit_num; i++, unit++) {
         if (unit->be_flag == 0xFF || !(unit->be_flag & 1)) {
             continue;
         }
@@ -574,7 +574,7 @@ void IDSystem::setTime(ID_UNIT* u, short time)
         }
     }
     if (u != NULL) {
-        u->field_0xa6 = u->field_0xa8 = u->field_0xaa = u->field_0xac = time;
+        u->path_frame = u->scale_frame = u->color_frame = u->ang_frame = time;
     }
 }
 
@@ -582,9 +582,9 @@ void IDSystem::movePos(ID_UNIT* u)
 {
     movePath(u);
 
-    ID_UNIT* unit = field_0x50;
+    ID_UNIT* unit = unit_buff;
 
-    for (int i = 0; i < field_0x00; i++, unit++) {
+    for (int i = 0; i < unit_num; i++, unit++) {
         if (unit->be_flag == 0xFF || !(unit->be_flag & 1)) {
             continue;
         }
@@ -596,31 +596,31 @@ void IDSystem::movePos(ID_UNIT* u)
 
 static void movePath(ID_UNIT* u)
 {
-    if (u->field_0x198 != NULL && u->field_0x198->num != 0) {
+    if (u->path != NULL && u->path->num != 0) {
         f32 rate;
 
-        if (u->field_0x1a0 != NULL && u->field_0x1a0->num != -1) {
-            int num = u->field_0x1a0->num;
+        if (u->path_time != NULL && u->path_time->num != -1) {
+            int num = u->path_time->num;
 
-            rate = Hermite_1CurveCalc(u->field_0x1a0, u->field_0xa6);
+            rate = Hermite_1CurveCalc(u->path_time, u->path_frame);
             u->end_flag &= ~1;
             if (!(u->stop_flag & 1)) {
-                u->field_0xa6++;
-                if (u->field_0xa6 >= u->field_0x1a0->point[num - 1].time) {
-                    if (u->field_0xaf & 1) {
-                        u->field_0xa6 = 0;
+                u->path_frame++;
+                if (u->path_frame >= u->path_time->point[num - 1].time) {
+                    if (u->loop_flag & 1) {
+                        u->path_frame = 0;
                     } else {
-                        u->field_0xa6 = (s16)u->field_0x1a0->point[num - 1].time;
+                        u->path_frame = (s16)u->path_time->point[num - 1].time;
                         u->end_flag |= 1;
                     }
                 }
             } else {
-                u->field_0xa6--;
-                if (u->field_0xa6 <= 0) {
-                    if (u->field_0xaf & 1) {
-                        u->field_0xa6 = (s16)u->field_0x1a0->point[num - 1].time;
+                u->path_frame--;
+                if (u->path_frame <= 0) {
+                    if (u->loop_flag & 1) {
+                        u->path_frame = (s16)u->path_time->point[num - 1].time;
                     } else {
-                        u->field_0xa6 = 0;
+                        u->path_frame = 0;
                         u->end_flag |= 1;
                     }
                 }
@@ -629,22 +629,22 @@ static void movePath(ID_UNIT* u)
             rate = 0.0f;
         }
 
-        Vec* pos = &u->field_0xd0;
+        Vec* pos = &u->now_pos;
         Vec start;
-        if (!FuncPathCalc(u->field_0x198, u->field_0x19c, rate, &pos->x)) {
+        if (!FuncPathCalc(u->path, u->path_curve, rate, &pos->x)) {
             memset(pos, 0, sizeof(Vec));
-        } else if (!FuncPathCalc(u->field_0x198, u->field_0x19c, 0.0f, &start.x)) {
-            memset(&u->field_0xd0, 0, sizeof(Vec));
+        } else if (!FuncPathCalc(u->path, u->path_curve, 0.0f, &start.x)) {
+            memset(&u->now_pos, 0, sizeof(Vec));
         } else {
-            u->field_0xd0.x -= start.x;
-            u->field_0xd0.y -= start.y;
-            u->field_0xd0.z -= start.z;
+            u->now_pos.x -= start.x;
+            u->now_pos.y -= start.y;
+            u->now_pos.z -= start.z;
         }
     } else {
-        memset(&u->field_0xd0, 0, sizeof(Vec));
+        memset(&u->now_pos, 0, sizeof(Vec));
     }
-    PSVECAdd(&u->field_0xd0, &u->pos, &u->field_0xd0);
-    if (u->field_0x04 != 1) {
+    PSVECAdd(&u->now_pos, &u->pos, &u->now_pos);
+    if (u->type != 1) {
         IdCalcVertex(u);
     }
 }
@@ -652,7 +652,7 @@ static void movePath(ID_UNIT* u)
 /* The corners of a unit of its size: around its position, or beside it */
 void IdCalcVertex(ID_UNIT* u)
 {
-    switch (u->field_0xae & 0xF) {
+    switch (u->vtx_type & 0xF) {
     case 0:
         u->vtx[0].x = -u->width * 0.5f;
         u->vtx[0].y = u->height * 0.5f;
@@ -720,39 +720,39 @@ void IdCalcVertex(ID_UNIT* u)
 
 static void moveScale(ID_UNIT* u)
 {
-    if (u->field_0x1a4 != NULL && u->field_0x1a4->num != 0) {
-        int num = u->field_0x1a4->num;
-        f32 scale = Hermite_1CurveCalc(u->field_0x1a4, u->field_0xa8);
+    if (u->scale_time != NULL && u->scale_time->num != 0) {
+        int num = u->scale_time->num;
+        f32 scale = Hermite_1CurveCalc(u->scale_time, u->scale_frame);
 
         u->end_flag &= ~2;
         if (!(u->stop_flag & 2)) {
-            u->field_0xa8++;
-            if (u->field_0xa8 >= u->field_0x1a4->point[num - 1].time) {
-                if (u->field_0xaf & 2) {
-                    u->field_0xa8 = 0;
+            u->scale_frame++;
+            if (u->scale_frame >= u->scale_time->point[num - 1].time) {
+                if (u->loop_flag & 2) {
+                    u->scale_frame = 0;
                 } else {
-                    u->field_0xa8 = (s16)u->field_0x1a4->point[num - 1].time;
+                    u->scale_frame = (s16)u->scale_time->point[num - 1].time;
                     u->end_flag |= 2;
                 }
             }
         } else {
-            u->field_0xa8--;
-            if (u->field_0xa8 <= 0) {
-                if (u->field_0xaf & 2) {
-                    u->field_0xa8 = (s16)u->field_0x1a4->point[num - 1].time;
+            u->scale_frame--;
+            if (u->scale_frame <= 0) {
+                if (u->loop_flag & 2) {
+                    u->scale_frame = (s16)u->scale_time->point[num - 1].time;
                 } else {
-                    u->field_0xa8 = 0;
+                    u->scale_frame = 0;
                     u->end_flag |= 2;
                 }
             }
         }
 
         int i;
-        if (u->field_0xb0 & 0x10) {
+        if (u->scale_axis & 0x10) {
             for (i = 0; i < 4; i++) {
                 u->vtx[i].x = scale * u->vtx[i].x;
             }
-        } else if (u->field_0xb0 & 0x20) {
+        } else if (u->scale_axis & 0x20) {
             for (i = 0; i < 4; i++) {
                 u->vtx[i].y = scale * u->vtx[i].y;
             }
@@ -766,9 +766,9 @@ static void moveScale(ID_UNIT* u)
 
 static void moveColor(ID_UNIT* u)
 {
-    if (u->field_0x1a8 != NULL && u->field_0x1a8->num != 0) {
-        int num = u->field_0x1a8->num;
-        f32 rate = Hermite_1CurveCalc(u->field_0x1a8, u->field_0xaa);
+    if (u->color_time != NULL && u->color_time->num != 0) {
+        int num = u->color_time->num;
+        f32 rate = Hermite_1CurveCalc(u->color_time, u->color_frame);
 
         if (u->r1 != 0 || u->g1 != 0 || u->b1 != 0 || u->a1 != 0) {
             u->r = (1.0f - rate) * u->r0 + rate * u->r1;
@@ -811,22 +811,22 @@ static void moveColor(ID_UNIT* u)
         }
         u->end_flag &= ~3;
         if (!(u->stop_flag & 4)) {
-            u->field_0xaa++;
-            if (u->field_0xaa >= u->field_0x1a8->point[num - 1].time) {
-                if (u->field_0xaf & 4) {
-                    u->field_0xaa = 0;
+            u->color_frame++;
+            if (u->color_frame >= u->color_time->point[num - 1].time) {
+                if (u->loop_flag & 4) {
+                    u->color_frame = 0;
                 } else {
-                    u->field_0xaa = (s16)u->field_0x1a8->point[num - 1].time;
+                    u->color_frame = (s16)u->color_time->point[num - 1].time;
                     u->end_flag |= 3;
                 }
             }
         } else {
-            u->field_0xaa--;
-            if (u->field_0xaa <= 0) {
-                if (u->field_0xaf & 4) {
-                    u->field_0xaa = (s16)u->field_0x1a8->point[num - 1].time;
+            u->color_frame--;
+            if (u->color_frame <= 0) {
+                if (u->loop_flag & 4) {
+                    u->color_frame = (s16)u->color_time->point[num - 1].time;
                 } else {
-                    u->field_0xaa = 0;
+                    u->color_frame = 0;
                     u->end_flag |= 3;
                 }
             }
@@ -847,56 +847,56 @@ static void moveColor(ID_UNIT* u)
 
 static void moveMatrix(ID_UNIT* u)
 {
-    u->field_0x160 = u->ang;
-    if (u->field_0x1ac != NULL && u->field_0x1ac->num != 0) {
-        int num = u->field_0x1ac->num;
-        f32 ang = Hermite_1CurveCalc(u->field_0x1ac, u->field_0xac);
+    u->now_ang = u->ang;
+    if (u->ang_time != NULL && u->ang_time->num != 0) {
+        int num = u->ang_time->num;
+        f32 ang = Hermite_1CurveCalc(u->ang_time, u->ang_frame);
 
         u->end_flag &= ~4;
         if (!(u->stop_flag & 8)) {
-            u->field_0xac++;
-            if (u->field_0xac >= u->field_0x1ac->point[num - 1].time) {
-                if (u->field_0xaf & 8) {
-                    u->field_0xac = 0;
+            u->ang_frame++;
+            if (u->ang_frame >= u->ang_time->point[num - 1].time) {
+                if (u->loop_flag & 8) {
+                    u->ang_frame = 0;
                 } else {
-                    u->field_0xac = (s16)u->field_0x1ac->point[num - 1].time;
+                    u->ang_frame = (s16)u->ang_time->point[num - 1].time;
                     u->end_flag |= 4;
                 }
             }
         } else {
-            u->field_0xac--;
-            if (u->field_0xac <= 0) {
-                if (u->field_0xaf & 8) {
-                    u->field_0xac = (s16)u->field_0x1ac->point[num - 1].time;
+            u->ang_frame--;
+            if (u->ang_frame <= 0) {
+                if (u->loop_flag & 8) {
+                    u->ang_frame = (s16)u->ang_time->point[num - 1].time;
                 } else {
-                    u->field_0xac = 0;
+                    u->ang_frame = 0;
                     u->end_flag |= 4;
                 }
             }
         }
-        switch (u->field_0xb1) {
+        switch (u->ang_axis) {
         case 0:
-            u->field_0x160.x = ang;
+            u->now_ang.x = ang;
             break;
         case 1:
-            u->field_0x160.y = ang;
+            u->now_ang.y = ang;
             break;
         case 2:
-            u->field_0x160.z = ang;
+            u->now_ang.z = ang;
             break;
         }
     }
 
     Vec rad;
-    rad.x = u->field_0x160.x * PI / 180.0f;
-    rad.y = u->field_0x160.y * PI / 180.0f;
-    rad.z = u->field_0x160.z * PI / 180.0f;
-    RotMatrix(u->field_0x50, rad);
-    PSMTXTransApply(u->field_0x50, u->field_0x50, u->field_0xd0.x, u->field_0xd0.y, u->field_0xd0.z);
-    if (u->parent != NULL && u->parent->field_0x04 == 1) {
-        PSMTXConcat(u->parent->field_0x10, u->field_0x50, u->field_0x10);
+    rad.x = u->now_ang.x * PI / 180.0f;
+    rad.y = u->now_ang.y * PI / 180.0f;
+    rad.z = u->now_ang.z * PI / 180.0f;
+    RotMatrix(u->local_mat, rad);
+    PSMTXTransApply(u->local_mat, u->local_mat, u->now_pos.x, u->now_pos.y, u->now_pos.z);
+    if (u->parent != NULL && u->parent->type == 1) {
+        PSMTXConcat(u->parent->mat, u->local_mat, u->mat);
     } else {
-        PSMTXCopy(u->field_0x50, u->field_0x10);
+        PSMTXCopy(u->local_mat, u->mat);
     }
 }
 
@@ -912,20 +912,20 @@ static void moveAnm(ID_UNIT* u)
         return;
     }
     if (!(u->anm_flag & 2)) {
-        u->ptn_no = u->field_0xa4;
-        u->field_0xa4++;
-        if (u->field_0xa4 >= anm->num) {
-            u->field_0xa4 = 0;
+        u->ptn_no = u->next_ptn;
+        u->next_ptn++;
+        if (u->next_ptn >= anm->num) {
+            u->next_ptn = 0;
         }
     }
     if (!(u->anm_flag & 1)) {
         return;
     }
-    if (IdGetAnmAddr(u->field_0xa1, &anm) && !(u->anm_flag & 4)) {
-        u->field_0xa3 = u->field_0xa5;
-        u->field_0xa5++;
-        if (u->field_0xa5 >= anm->num) {
-            u->field_0xa5 = 0;
+    if (IdGetAnmAddr(u->tex_no2, &anm) && !(u->anm_flag & 4)) {
+        u->ptn_no2 = u->next_ptn2;
+        u->next_ptn2++;
+        if (u->next_ptn2 >= anm->num) {
+            u->next_ptn2 = 0;
         }
     }
 }
@@ -933,7 +933,7 @@ static void moveAnm(ID_UNIT* u)
 void IDSystem::trans()
 {
     if (!(pG->disp_flag[0] & 0x2000)) {
-        unitTrans(field_0x4c);
+        unitTrans(root);
     }
 }
 
@@ -947,22 +947,22 @@ void IDSystem::unitTrans(ID_UNIT* u)
     if (!(u->be_flag & 8)) {
         disp = 0;
     }
-    u8 type = u->field_0x04;
+    u8 type = u->type;
     if (type == 1) {
         if (disp && u->child != NULL) {
             unitTrans(u->child);
         }
     } else if (type != 2) {
-        if (Flg_ck(field_0x2c, u->field_0x02)) {
+        if (Flg_ck(hide_flag, u->id_class)) {
             disp = 0;
-        } else if (DPF_CK((DISP_FLAG)0xF) && u->field_0xb4 == 13) {
+        } else if (DPF_CK((DISP_FLAG)0xF) && u->ot_type == 13) {
             disp = 0;
         }
         if (disp) {
             if (pG->status_flag[3] & 0x2000) {
-                u->otw.Append(u, (void (*)(void*))IdGeneralTrans, (OT_TYPE)u->field_0xb4, u->field_0xb5);
+                u->otw.Append(u, (void (*)(void*))IdGeneralTrans, (OT_TYPE)u->ot_type, u->ot_no);
             } else {
-                u->otw.Append(u, (void (*)(void*))IdGeneralTrans, (OT_TYPE)u->field_0xb4, u->field_0xb5);
+                u->otw.Append(u, (void (*)(void*))IdGeneralTrans, (OT_TYPE)u->ot_type, u->ot_no);
             }
         }
     }
@@ -981,20 +981,20 @@ void IdGeneralTrans(ID_UNIT* u)
     black.r = black.g = black.b = black.a = 0;
     GXSetFog(GX_FOG_NONE, 0.0f, 0.0f, ZNEAR, ZFAR, black);
     u->otw.Open();
-    switch (u->field_0xb6) {
+    switch (u->trans_type) {
     case 0:
         IdCommonTrans(u);
         break;
     case 1:
-        if (u->field_0xb7 < 2) {
-            IdNegativeTrans(u, u->field_0xb7);
+        if (u->trans_arg < 2) {
+            IdNegativeTrans(u, u->trans_arg);
         } else {
             IdNegativeTrans(u, 2);
         }
         break;
     case 2:
     case 3:
-        IdShimmerTrans(u, u->field_0xb7, u->field_0xb6);
+        IdShimmerTrans(u, u->trans_arg, u->trans_type);
         break;
     default:
         IdCommonTrans(u);
@@ -1021,24 +1021,24 @@ void IdCommonTrans(ID_UNIT* u)
     }
     CameraCurrentProjection();
     PSMTXConcat(ps2gl.proj, IDSystem::m_scrn_mat, mat);
-    st[0].x = u->field_0x170;
-    st[0].y = u->field_0x178;
+    st[0].x = u->u0;
+    st[0].y = u->v0;
     st[0].z = 1.0f;
-    st[1].x = u->field_0x174;
-    st[1].y = u->field_0x178;
+    st[1].x = u->u1;
+    st[1].y = u->v0;
     st[1].z = 1.0f;
-    st[2].x = u->field_0x174;
-    st[2].y = u->field_0x17c;
+    st[2].x = u->u1;
+    st[2].y = u->v1;
     st[2].z = 1.0f;
-    st[3].x = u->field_0x170;
-    st[3].y = u->field_0x17c;
+    st[3].x = u->u0;
+    st[3].y = u->v1;
     st[3].z = 1.0f;
     for (u32 i = 0; i < 4; i++) {
         pos[i].x = u->vtx[i].x;
         pos[i].y = u->vtx[i].y;
         pos[i].z = 0.0f;
         pos[i].w = 1.0f;
-        PSMTXMultVec(u->field_0x10, &pos[i], &pos[i]);
+        PSMTXMultVec(u->mat, &pos[i], &pos[i]);
         PSMTXMultVec(mat, &pos[i], &pos[i]);
         float inv = 1.0f / pos[i].w;
         PSVECScale(&pos[i], &pos[i], inv);
@@ -1060,7 +1060,7 @@ void IdCommonTrans(ID_UNIT* u)
     AppendQuad(&u->otw, DMA_CNT(18), nop, VIF_DIRECT(18));
     AppendQuad(&u->otw, SCE_GIF_SET_TAG(17, 1, 0, 0, 0, 1), 0xE);
     AppendQuad(&u->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 1), SCE_GS_TEST_1);
-    AppendQuad(&u->otw, alpha[u->field_0xb8], SCE_GS_ALPHA_1);
+    AppendQuad(&u->otw, alpha[u->blend_type], SCE_GS_ALPHA_1);
     if (IDSystem::m_wrap_mode == 0) {
         AppendQuad(&u->otw, SCE_GS_SET_CLAMP(1, 1, 0, 0, 0, 0), SCE_GS_CLAMP_1);
     } else {
@@ -1109,7 +1109,7 @@ void IdNegativeTrans(ID_UNIT* u, u32)
     }
     CameraCurrentProjection();
     PSMTXConcat(ps2gl.proj, IDSystem::m_scrn_mat, mat);
-    PSMTXConcat(mat, u->field_0x10, mat);
+    PSMTXConcat(mat, u->mat, mat);
     for (u32 i = 0; i < 4; i++) {
         pos[i].x = u->vtx[i].x;
         pos[i].y = u->vtx[i].y;
@@ -1188,9 +1188,9 @@ void IdShimmerTrans(ID_UNIT* u, u8 no, u32 kind)
     int i;
     int j;
 
-    pos.x = u->field_0x10[3][0];
-    pos.y = u->field_0x10[3][1];
-    pos.z = u->field_0x10[3][2];
+    pos.x = u->mat[3][0];
+    pos.y = u->mat[3][1];
+    pos.z = u->mat[3][2];
     pos.w = 1.0f;
     float dist = PSVECDotProduct(&v, &pos);
     if (dist < 1500.0f) {
@@ -1199,7 +1199,7 @@ void IdShimmerTrans(ID_UNIT* u, u8 no, u32 kind)
     power *= u->a * (1.0f / 255.0f) * 0.04f * 1000.0f / dist;
     CameraCurrentProjection();
     PSMTXConcat(ps2gl.proj, IDSystem::m_scrn_mat, mat);
-    PSMTXConcat(mat, u->field_0x10, mat);
+    PSMTXConcat(mat, u->mat, mat);
     for (i = 0; i < 4; i++) {
         v.x = u->vtx[i].x;
         v.y = u->vtx[i].y;
@@ -1229,7 +1229,7 @@ void IdShimmerTrans(ID_UNIT* u, u8 no, u32 kind)
         st[3].x = 0.0f;
         st[3].y = 1.0f;
         st[3].z = 0.0f;
-        IdTexSetShimmer(u->field_0xa1, u->field_0xa3, u, vtx, st);
+        IdTexSetShimmer(u->tex_no2, u->ptn_no2, u, vtx, st);
     } else if (u->tex_no == 0xE) {
         st[0].x = 0.0f;
         st[0].y = 0.0f;
@@ -1334,7 +1334,7 @@ void IdShimmerTrans(ID_UNIT* u, u8 no, u32 kind)
     u64 rgbaq = SCE_GS_RGBAQ;
     AppendQuad(&u->otw, SCE_GIF_SET_TAG(5 + NET_NUM * 2 * (NET_NUM - 1) * 2 + 1, 1, 0, 0, 0, 1), 0xE);
     AppendQuad(&u->otw, SCE_GS_SET_TEST(1, 6, 1, 0, 0, 0, 1, 1), SCE_GS_TEST_1);
-    AppendQuad(&u->otw, alpha[u->field_0xb8], SCE_GS_ALPHA_1);
+    AppendQuad(&u->otw, alpha[u->blend_type], SCE_GS_ALPHA_1);
     AppendQuad(&u->otw, SCE_GS_SET_PRIM(4, 0, 1, 0, 1, 0, 0, 0, 0), prim);
     AppendQuad(&u->otw, SCE_GS_SET_RGBAQ(col.r, col.g, col.b, col.a, 0x3F800000), rgbaq);
     AppendQuad(&u->otw, SCE_GS_SET_CLAMP(2, 2, 0, 255, 0, 223), SCE_GS_CLAMP_1);

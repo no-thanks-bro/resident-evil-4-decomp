@@ -21,7 +21,7 @@ public:
     s8 sound;                        /* 0x10: the line of the sound that is set */
     s8 mes_color;                    /* 0x11 */
     s8 key_type;                     /* 0x12 */
-    s8 field_0x13;                   /* 0x13 */
+    s8 wide;                         /* 0x13: 1 = the television is a wide one */
     /* size 0x14 */
 
     void init(u32);

@@ -109,7 +109,7 @@ void sscrnCameraInit(SUB_SCREEN* wk, CAMERA* camera)
 /* Is a key pressed that leads back to the game? */
 bool sscrnKey2Game(SUB_SCREEN* wk)
 {
-    if (wk->field_0x2c == 1) {
+    if (wk->open_flag == 1) {
         if (Key.trg & KEY_MENU) {
             return true;
         }
@@ -130,7 +130,7 @@ void dispScrollBar(u32 top, u32 disp_num, u32 num, ID_UNIT* bar, ID_UNIT* upper,
         rate = (float)disp_num / (float)num;
         bar->height = rate * (upper->pos.y - lower->pos.y);
         rate = (float)top / (float)num;
-        bar->pos.y = upper->field_0xd0.y - rate * (upper->pos.y - lower->pos.y);
+        bar->pos.y = upper->now_pos.y - rate * (upper->pos.y - lower->pos.y);
         bar->be_flag |= 8;
     } else {
         bar->be_flag &= ~8;
@@ -140,7 +140,7 @@ void dispScrollBar(u32 top, u32 disp_num, u32 num, ID_UNIT* bar, ID_UNIT* upper,
 /* The models of the screens lie in memory of their own. */
 void generalModelAlloc(SUB_SCREEN* wk)
 {
-    wk->field_0x38 |= 1;
+    wk->model_flag |= 1;
     sscrnModInfoMgr.roomInit();
     sscrnModInfoMgr.arrayAlloc(SS_MODEL_NUM);
     sscrnPartsMgr.roomInit();
@@ -181,14 +181,14 @@ void SubScreenTask()
     exit_init->setChild(0, exit_main);
 
     now = NULL;
-    if (wk->field_0x2c & 0x10) {
+    if (wk->open_flag & 0x10) {
         shop_init = new SsShopInit;
         shop_main = new SsShopMain;
         shop_init->setChild(0, shop_main);
         shop_main->setChild(0, exit_init);
         now = shop_init;
         now->init(wk);
-    } else if (wk->field_0x2c & 0x20) {
+    } else if (wk->open_flag & 0x20) {
         term_init = new SsTermInit;
         term_main = new SsTermMain;
         term_init->setChild(0, term_main);
@@ -232,31 +232,31 @@ void SubScreenTask()
         cap_main->setChild(0, item_init);
         cap_main->setChild(1, exit_init);
 
-        wk->field_0x280 = (u32*)(wk->field_0x230 + 0x182000);
+        wk->wep_data = (u32*)(wk->data_adr + 0x182000);
         if (pG->pl_type != 1) {
             char name[64];
 
             weaponFilename(name, WeaponId2WeaponNo(ItemMgr.weapon_id));
-            Dvd.ReadCheck(DvdReadN(name, (u32)wk->field_0x280, 0, 0, 0, 1, SOURCE_FILE, 0x1B7), NULL, NULL, NULL);
+            Dvd.ReadCheck(DvdReadN(name, (u32)wk->wep_data, 0, 0, 0, 1, SOURCE_FILE, 0x1B7), NULL, NULL, NULL);
         }
         generalModelAlloc(wk);
         playerModelInit();
 
-        if (wk->field_0x2c & 2) {
+        if (wk->open_flag & 2) {
             now = map_init;
             now->init(wk);
-        } else if (wk->field_0x2c & 4) {
-            wk->field_0x254 = wk->field_0x250;
+        } else if (wk->open_flag & 4) {
+            wk->pzzl_data = wk->read_buff;
             now = pzzl_main;
             now->init(wk);
-        } else if (wk->field_0x2c & 0x80) {
+        } else if (wk->open_flag & 0x80) {
             now = item_init;
             now->init(wk);
-        } else if (wk->field_0x2c & 0x40) {
+        } else if (wk->open_flag & 0x40) {
             now = file_init;
             now->init(wk);
         } else {
-            wk->field_0x254 = wk->field_0x250;
+            wk->pzzl_data = wk->read_buff;
             now = pzzl_main;
             now->init(wk);
         }
@@ -265,21 +265,21 @@ void SubScreenTask()
     wk->wep_step = 0;
     wk->wep_req_no = 0;
     TaskExec(4, (void*)weaponChangeTask, NULL);
-    while (wk->field_0x28) {
+    while (wk->is_run) {
         if (exit_init != now && exit_main != now && shop_init != now && shop_main != now && term_init != now
             && term_main != now) {
             if (weaponChangeMoveCheck()) {
-                float alpha = (float)wk->field_0x2da / (float)PLAYER_FADE_TIME;
+                float alpha = (float)wk->pl_fade_time / (float)PLAYER_FADE_TIME;
 
-                if (wk->field_0x2d9 == 0) {
-                    wk->field_0x2da--;
-                    if (wk->field_0x2da < 0) {
-                        wk->field_0x2da = 0;
+                if (wk->pl_fade_out == 0) {
+                    wk->pl_fade_time--;
+                    if (wk->pl_fade_time < 0) {
+                        wk->pl_fade_time = 0;
                     }
                 } else {
-                    wk->field_0x2da++;
-                    if (wk->field_0x2da > PLAYER_FADE_TIME) {
-                        wk->field_0x2da = PLAYER_FADE_TIME;
+                    wk->pl_fade_time++;
+                    if (wk->pl_fade_time > PLAYER_FADE_TIME) {
+                        wk->pl_fade_time = PLAYER_FADE_TIME;
                     }
                 }
                 if (g_pPl) {
@@ -331,7 +331,7 @@ void SubScreenTask()
         EspGenLoopMove();
         IdSub.trans();
         IdNum.trans();
-        if (!wk->field_0x44) {
+        if (!wk->model_off) {
             MapMgr.forEach((void (*)(cMap*))appendModelOt);
             MapMgr.forEach((void (*)(cMap*))LightSetModel2);
         }
@@ -376,7 +376,7 @@ void SsExitInit::move(SUB_SCREEN* wk)
     }
 }
 
-void SsExitMain::move(SUB_SCREEN* wk) { wk->field_0x28 = 0; }
+void SsExitMain::move(SUB_SCREEN* wk) { wk->is_run = 0; }
 
 void SsItemExamine::init(SUB_SCREEN* wk) { step = 0; }
 
@@ -417,28 +417,28 @@ void SsItemExamine::move(SUB_SCREEN* wk)
 
     switch (step) {
     case 0:
-        switch (itemType(wk->field_0x2b8->id)) {
+        switch (itemType(wk->examine_item->id)) {
         case ITEM_TYPE_WEAPON:
-            id = ItemMgr.weaponId(wk->field_0x2b8);
+            id = ItemMgr.weaponId(wk->examine_item);
             break;
         case ITEM_TYPE_PARTS:
-            if (wk->field_0x2b8->attached == 1) {
-                id = ItemMgr.weaponId(ItemMgr.at(wk->field_0x2b8->weapon_no));
+            if (wk->examine_item->attached == 1) {
+                id = ItemMgr.weaponId(ItemMgr.at(wk->examine_item->weapon_no));
             } else {
-                id = wk->field_0x2b8->id;
+                id = wk->examine_item->id;
             }
             break;
         default:
-            id = wk->field_0x2b8->id;
+            id = wk->examine_item->id;
             break;
         }
-        wk->field_0x2b0 = wk->field_0x2ac;
+        wk->examine_bin = wk->examine_buff;
         if (itemType(id) == ITEM_TYPE_13) {
             sprintf(bin_name, "SS/item/cap%02d.bin", id - 0xDB);
         } else {
             sprintf(bin_name, "SS/item/idm%03x.bin", modelFileNo(id));
         }
-        read_id = DvdReadN(bin_name, wk->field_0x2b0, 0, 0, 0, 0, SOURCE_FILE, 0x363);
+        read_id = DvdReadN(bin_name, wk->examine_bin, 0, 0, 0, 0, SOURCE_FILE, 0x363);
         step++;
     case 1:
         switch (Dvd.ReadCheck(read_id, &size, NULL, NULL)) {
@@ -449,7 +449,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
             if (rest) {
                 size += (u8)(0x20 - rest);
             }
-            wk->field_0x2b4 = wk->field_0x2ac + size;
+            wk->examine_tpl = wk->examine_buff + size;
             step++;
             break;
         default:
@@ -463,7 +463,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         } else {
             sprintf(tpl_name, "SS/item/idm%03x.tpl", modelFileNo(id));
         }
-        read_id = DvdReadN(tpl_name, wk->field_0x2b4, 0, 0, 0, 0, SOURCE_FILE, 0x396);
+        read_id = DvdReadN(tpl_name, wk->examine_tpl, 0, 0, 0, 0, SOURCE_FILE, 0x396);
         step++;
     case 3:
         switch (Dvd.ReadCheck(read_id, &size, NULL, NULL)) {
@@ -478,9 +478,9 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         }
         break;
     case 4: {
-        cModel* model = wk->field_0x2bc;
+        cModel* model = wk->examine_model;
 
-        model->modelInit(wk->field_0x2b0, wk->field_0x2b4);
+        model->modelInit(wk->examine_bin, wk->examine_tpl);
         model->be_flag |= 0x4000;
         model->light_info.init2(0, 1, &(Vec){ 0.0f, 0.0f, 0.0f }, &(Vec){ 10000.0f, 10000.0f, 0.0f }, 0x20);
         model->partsMatCalc();
@@ -489,12 +489,12 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         if (itemType(id) == ITEM_TYPE_WEAPON) {
             cItem* item = NULL;
 
-            switch (itemType(wk->field_0x2b8->id)) {
+            switch (itemType(wk->examine_item->id)) {
             case ITEM_TYPE_WEAPON:
-                item = wk->field_0x2b8;
+                item = wk->examine_item;
                 break;
             case ITEM_TYPE_PARTS:
-                item = ItemMgr.at(wk->field_0x2b8->weapon_no);
+                item = ItemMgr.at(wk->examine_item->weapon_no);
                 break;
             }
 
@@ -539,12 +539,12 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         if (is_special) {
             cItem* item = NULL;
 
-            switch (itemType(wk->field_0x2b8->id)) {
+            switch (itemType(wk->examine_item->id)) {
             case ITEM_TYPE_WEAPON:
-                item = wk->field_0x2b8;
+                item = wk->examine_item;
                 break;
             case ITEM_TYPE_PARTS:
-                item = ItemMgr.at(wk->field_0x2b8->weapon_no);
+                item = ItemMgr.at(wk->examine_item->weapon_no);
                 break;
             }
             /* the text for the best form of a weapon */
@@ -590,7 +590,7 @@ void SsItemExamine::move(SUB_SCREEN* wk)
         if (Key.trg & (KEY_CANCEL | KEY_DECIDE)) {
             examine.quit();
             LightMgr.offKind(0x7F);
-            wk->field_0x2bc->be_flag &= ~2;
+            wk->examine_model->be_flag &= ~2;
             change(0, wk);
             if (itemType(id) == ITEM_TYPE_13) {
                 SndStrReq(voice, 8, 0, 0);
@@ -621,64 +621,64 @@ void sscrnMainMenuInit(SUB_SCREEN* wk, bool is_on) { mainMenuDisp(wk, is_on); }
 int sscrnMainMenu(SUB_SCREEN* wk)
 {
     int ret = 0;
-    s8 old = wk->field_0x2d5;
+    s8 old = wk->menu_cursor;
 
     if (Key.trg & KEY_MENU) {
-        wk->field_0x2d4 = wk->field_0x2d5 = 4;
+        wk->screen_no = wk->menu_cursor = 4;
         ret = 1;
     } else if (Key.trg & KEY_CANCEL) {
-        if (wk->field_0x2d5 == 4) {
-            wk->field_0x2d4 = wk->field_0x2d5 = 4;
+        if (wk->menu_cursor == 4) {
+            wk->screen_no = wk->menu_cursor = 4;
             ret = 1;
         } else {
-            wk->field_0x2d5 = 4;
+            wk->menu_cursor = 4;
         }
     } else {
         if (Key.trg & (KEY_NEXT_SCREEN | KEY_PREV_SCREEN)) {
             bool is_change = false;
 
-            if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && wk->field_0x2c == 1) {
-                switch (wk->field_0x2d4) {
+            if (!SYS_CK(SYSTEM_FLAG_00) && !SYS_CK(SYSTEM_FLAG_01) && wk->open_flag == 1) {
+                switch (wk->screen_no) {
                 case 0:
                     if (Key.trg & KEY_NEXT_SCREEN) {
                         is_change = true;
-                        wk->field_0x2d5 = 1;
+                        wk->menu_cursor = 1;
                     }
                     break;
                 case 1:
                     if (Key.trg & KEY_PREV_SCREEN) {
-                        wk->field_0x2d5 = 0;
+                        wk->menu_cursor = 0;
                         is_change = true;
                     }
                     break;
                 }
             }
             if (is_change) {
-                wk->field_0x2d6 = wk->field_0x2d4;
-                wk->field_0x2d4 = wk->field_0x2d5;
+                wk->old_screen_no = wk->screen_no;
+                wk->screen_no = wk->menu_cursor;
                 return 1;
             }
         }
         if (Key.rep & KEY_UP) {
-            wk->field_0x2d5--;
+            wk->menu_cursor--;
         } else if (Key.rep & KEY_DOWN) {
-            wk->field_0x2d5++;
+            wk->menu_cursor++;
         } else if (Key.trg & KEY_DECIDE) {
-            if ((SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01)) && (wk->field_0x2d5 == 0 || wk->field_0x2d5 == 3)) {
+            if ((SYS_CK(SYSTEM_FLAG_00) || SYS_CK(SYSTEM_FLAG_01)) && (wk->menu_cursor == 0 || wk->menu_cursor == 3)) {
                 SndCall(0, 7, NULL, 0, 0, NULL);
             } else {
-                wk->field_0x2d6 = wk->field_0x2d4;
-                wk->field_0x2d4 = wk->field_0x2d5;
+                wk->old_screen_no = wk->screen_no;
+                wk->screen_no = wk->menu_cursor;
                 ret = 1;
-                if (wk->field_0x2d4 != 4) {
-                    wk->field_0x34 = 0;
+                if (wk->screen_no != 4) {
+                    wk->exit_flag = 0;
                     SndCall(0, 4, NULL, 0, 0, NULL);
                 }
             }
         }
     }
-    wk->field_0x2d5 = ROUND(wk->field_0x2d5, SS_MAIN_MENU_NUM - 1);
-    if (old != wk->field_0x2d5) {
+    wk->menu_cursor = ROUND(wk->menu_cursor, SS_MAIN_MENU_NUM - 1);
+    if (old != wk->menu_cursor) {
         mainMenuDisp(wk, true);
         SndCall(0, 0xA, NULL, 0, 0, NULL);
     }
@@ -695,7 +695,7 @@ static void mainMenuDisp(SUB_SCREEN* wk, bool is_on)
         unit->be_flag &= ~8;
     }
     if (is_on) {
-        unit = IdSub.unitPtr(wk->field_0x2d5, (ID_CLASS)0);
+        unit = IdSub.unitPtr(wk->menu_cursor, (ID_CLASS)0);
         unit->be_flag |= 8;
         IdSub.setTime(unit, 0);
     }
@@ -705,7 +705,7 @@ void idMainMenuFade(SUB_SCREEN* wk, bool is_in)
 {
     ID_UNIT* unit;
 
-    if (wk->field_0x2c != 0x10) {
+    if (wk->open_flag != 0x10) {
         unit = IdSub.unitPtr(7, (ID_CLASS)0);
         if (is_in) {
             unit->stop_flag &= 0xF0;
@@ -763,7 +763,7 @@ void sscrnModelClear(SUB_SCREEN* wk)
 /* The opposite of generalModelAlloc */
 void sscrnModelFree(SUB_SCREEN* wk)
 {
-    if (!(wk->field_0x38 & 1)) {
+    if (!(wk->model_flag & 1)) {
         return;
     }
     cModel::mm = &ModInfoMgr;
@@ -772,7 +772,7 @@ void sscrnModelFree(SUB_SCREEN* wk)
     sscrnModInfoMgr.arrayFree();
     sscrnPartsMgr.arrayFree();
     MapMgr.arrayFree();
-    wk->field_0x38 &= ~1;
+    wk->model_flag &= ~1;
 }
 
 void sscrnLightClear(SUB_SCREEN* wk)
@@ -953,7 +953,7 @@ static void weaponChangeTask()
             wep_no = wk->wep_req[req_no].no;
             wep_attached = wk->wep_req[req_no].attached;
             weaponFilename(name, wep_no);
-            read_id = DvdReadN(name, (u32)wk->field_0x280, 0, 0, 0, 0, SOURCE_FILE, 0x6FF);
+            read_id = DvdReadN(name, (u32)wk->wep_data, 0, 0, 0, 0, SOURCE_FILE, 0x6FF);
             if (read_id > 0) {
                 wk->wep_step++;
             }

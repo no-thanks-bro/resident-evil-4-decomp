@@ -144,7 +144,7 @@ public:
     u8 cap_result;                   /* 0x49: 1 = a cap, 2 = one of the four rare ones */
     int* table;                      /* 0x4C */
     _ITEM_SAVE_DATA* item;           /* 0x50 */
-    int item_size;                   /* 0x54: SubScreenWk.field_0x32e */
+    int item_size;                   /* 0x54: SubScreenWk.case_size */
     cEmDoor* door[2];                /* 0x58 */
     u32 bgm;                         /* 0x60 */
     cEm* merchant;                   /* 0x64 */
@@ -882,7 +882,7 @@ int R22C_WORK::weaponSelect(s16 no)
         }
         itemCheck();
         ItemMgr.clear();
-        SubScreenWk.field_0x32e = SubScreenWk.field_0x32f = ItemMgr.set_range(0);
+        SubScreenWk.case_size = SubScreenWk.new_case_size = ItemMgr.set_range(0);
         itemCopy();
         pl->weaponRelease();
         if (ask) {
@@ -905,7 +905,7 @@ int R22C_WORK::weaponSelect(s16 no)
         }
         itemCheck();
         ItemMgr.clear();
-        SubScreenWk.field_0x32e = SubScreenWk.field_0x32f = ItemMgr.set_range(1);
+        SubScreenWk.case_size = SubScreenWk.new_case_size = ItemMgr.set_range(1);
         itemCopy();
         pl->weaponRelease();
         if (ask) {
@@ -944,7 +944,7 @@ void R22C_WORK::itemSave()
     item = (_ITEM_SAVE_DATA*)mem_alloc(ItemMgr.saveDataSize(), NULL, 0, true, 13, 16);
     if (item) {
         ItemMgr.save(item);
-        item_size = SubScreenWk.field_0x32e;
+        item_size = SubScreenWk.case_size;
     }
 }
 
@@ -1045,7 +1045,7 @@ static void returnWeapon()
     SPF_ON(STOP_FLAG_03);
     pWork->itemCheck();
     ItemMgr.clear();
-    SubScreenWk.field_0x32e = SubScreenWk.field_0x32f = pWork->item_size;
+    SubScreenWk.case_size = SubScreenWk.new_case_size = pWork->item_size;
     ItemMgr.load(pWork->item);
     Mem_free(pWork->item);
     pWork->item = NULL;
@@ -1845,7 +1845,7 @@ int ResultScreen::move(u32 skip)
         is_end = 0;
         break;
     case 1:
-        is_end = unit0->field_0xac <= 0;
+        is_end = unit0->ang_frame <= 0;
         break;
     }
     num = pWork->hit_num;

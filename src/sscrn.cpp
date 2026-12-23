@@ -85,10 +85,10 @@ void SubScreenAramRead(u8 wait)
     u32 sync = wait == 0;
     int id;
 
-    wk->field_0x234 = 0;
+    wk->data_size = 0;
     data_read_cancel = 0;
     id = DvdRead(ss_cmmn_dat[pSys->language], SS_DATA_ADR, 0, 0, 0, sync, SOURCE_FILE, 0xE8);
-    wk->field_0x240 = wk->field_0x234;
+    wk->cmmn_ofs = wk->data_size;
     while (Dvd.ReadCheck(id, &mram_size, &aram_size, NULL) != 1) {
         TaskSleep(1);
         if (data_read_cancel || TaskStatus(3)) {
@@ -98,20 +98,20 @@ void SubScreenAramRead(u8 wait)
             TaskExit();
         }
     }
-    wk->field_0x234 += (mram_size + 0x1F) & ~0x1F;
+    wk->data_size += (mram_size + 0x1F) & ~0x1F;
 
     switch (pG->pl_type) {
     case 0:
     case 1:
-        id = DvdRead(ss_pzzl_dat[pSys->language], wk->field_0x234 + SS_DATA_ADR, 0, 0, 0, sync,
+        id = DvdRead(ss_pzzl_dat[pSys->language], wk->data_size + SS_DATA_ADR, 0, 0, 0, sync,
             SOURCE_FILE, 0x116);
         break;
     default:
-        id = DvdRead(omk_pzzl_dat[pSys->language], wk->field_0x234 + SS_DATA_ADR, 0, 0, 0, sync,
+        id = DvdRead(omk_pzzl_dat[pSys->language], wk->data_size + SS_DATA_ADR, 0, 0, 0, sync,
             SOURCE_FILE, 0x119);
         break;
     }
-    wk->field_0x244 = wk->field_0x234;
+    wk->pzzl_ofs = wk->data_size;
     while (Dvd.ReadCheck(id, &mram_size, &aram_size, NULL) != 1) {
         TaskSleep(1);
         if (data_read_cancel || TaskStatus(3)) {
@@ -121,7 +121,7 @@ void SubScreenAramRead(u8 wait)
             TaskExit();
         }
     }
-    wk->field_0x234 += (mram_size + 0x1F) & ~0x1F;
+    wk->data_size += (mram_size + 0x1F) & ~0x1F;
     data_read = 0;
     data_read_exec = 0;
 }
@@ -133,8 +133,8 @@ void SubScreenDllRead()
     u32 aram_size;
     int id = DvdRead(0x174, 0, 0, 0, 0, 9, SOURCE_FILE, 0x177);
 
-    Dvd.ReadCheck(id, &mram_size, &aram_size, &wk->field_0x3dc);
-    DLL_Link((OSModuleHeader*)wk->field_0x3dc, (void*)wk->field_0x3dc);
+    Dvd.ReadCheck(id, &mram_size, &aram_size, &wk->dll);
+    DLL_Link((OSModuleHeader*)wk->dll, (void*)wk->dll);
 }
 
 /* The folder of the language in the path of the data. */
@@ -184,9 +184,9 @@ void SubScreenGameInit()
     wk->field_0x248 = 0;
     SubScreenAramRead(0);
     SubScreenDllRead();
-    wk->field_0x32f = 0;
-    wk->field_0x32e = 0;
-    wk->save.field_0x00 = 0;
+    wk->new_case_size = 0;
+    wk->case_size = 0;
+    wk->save.mark_hidden = 0;
     memset(pG->field_0xb344, 0, 0x44);
     pG->ope_mdt_no = 0x18;
     SubScreenRoomInit();
@@ -196,26 +196,26 @@ void SubScreenRoomInit()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    wk->field_0x2c = 0;
-    wk->field_0x30 = 0;
-    wk->field_0x34 = 0;
-    wk->field_0x3c = 0;
+    wk->open_flag = 0;
+    wk->attr = 0;
+    wk->exit_flag = 0;
+    wk->wait_time = 0;
     if (ItemMgr.search(0x7C)) {
-        wk->field_0x32e = 0;
+        wk->case_size = 0;
     }
     if (ItemMgr.search(0x7D)) {
-        wk->field_0x32e = 1;
+        wk->case_size = 1;
     }
     if (ItemMgr.search(0x7E)) {
-        wk->field_0x32e = 2;
+        wk->case_size = 2;
     }
     if (ItemMgr.search(0x7F)) {
-        wk->field_0x32e = 3;
+        wk->case_size = 3;
     }
-    wk->field_0x32f = wk->field_0x32e;
+    wk->new_case_size = wk->case_size;
     if (pG->pl_type == 1) {
-        wk->field_0x32f = 0;
-        wk->field_0x32e = 0;
+        wk->new_case_size = 0;
+        wk->case_size = 0;
     }
     STA_ON(STATUS_FLAG_06);
     STA_OFF(STATUS_FLAG_0D);
@@ -225,15 +225,15 @@ void SubScreenRoomInit()
 
 void SubScreenWait(int time)
 {
-    SubScreenWk.field_0x3c = time;
+    SubScreenWk.wait_time = time;
 }
 
 void SubScreenWait2(int time)
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->field_0x3c < time) {
-        wk->field_0x3c = time;
+    if (wk->wait_time < time) {
+        wk->wait_time = time;
     }
 }
 
@@ -252,17 +252,17 @@ void SubScreenCall()
         return;
     }
     if (pPL->subScrCheck() == 1) {
-        if (--wk->field_0x3c > 0) {
+        if (--wk->wait_time > 0) {
             return;
         }
-        wk->field_0x3c = 0;
+        wk->wait_time = 0;
         if (Key.trg & 0x100000) {
             SubScreenOpen((SS_OPEN_FLAG)1, SS_ATTR_FLAG_0);
         } else if ((Key.trg & 0x200000) && !STA_CK(STATUS_FLAG_4A)) {
             SubScreenOpen((SS_OPEN_FLAG)2, SS_ATTR_FLAG_0);
         }
     }
-    if (wk->field_0x2c) {
+    if (wk->open_flag) {
         STA_OFF(STATUS_FLAG_06);
         if (!TaskExec(1, (void*)SubScreenExec, NULL)) {
             subscreenClose();
@@ -310,17 +310,17 @@ int SubScreenOpen(SS_OPEN_FLAG open, SS_ATTR_FLAG attr)
         return 0;
     }
     STA_ON(STATUS_FLAG_45);
-    wk->field_0x2c = open;
-    wk->field_0x30 = attr;
-    wk->field_0x34 = 0;
-    wk->field_0x40 = 0;
+    wk->open_flag = open;
+    wk->attr = attr;
+    wk->exit_flag = 0;
+    wk->is_got = 0;
     if (attr & 1) {
         SceEventStart(false);
     } else {
         if (STA_CK(STATUS_FLAG_2A)) {
-            wk->field_0x30 |= 2;
+            wk->attr |= 2;
         }
-        wk->field_0x50 = pG->stop_flag[0];
+        wk->old_stop_flag = pG->stop_flag[0];
         Flg_set(pG->stop_flag, 0xFFFFFFFF);
         KeyStop(0x540EFCF1000);
         SPF_OFF(STOP_FLAG_19);
@@ -333,14 +333,14 @@ void subscreenClose()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->field_0x30 & 1) {
+    if (wk->attr & 1) {
         SceEventEnd(0);
-        wk->field_0x30 = 0;
+        wk->attr = 0;
     } else {
-        pG->stop_flag[0] = wk->field_0x50;
-        wk->field_0x30 = 0;
+        pG->stop_flag[0] = wk->old_stop_flag;
+        wk->attr = 0;
     }
-    wk->field_0x2c = 0;
+    wk->open_flag = 0;
     STA_OFF(STATUS_FLAG_45);
 }
 
@@ -348,11 +348,11 @@ int subscreenOpenSndCk()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->field_0x2c & 0x20) {
+    if (wk->open_flag & 0x20) {
         return 0;
     }
-    if (wk->field_0x2c & 0x40) {
-        switch (wk->field_0x37a) {
+    if (wk->open_flag & 0x40) {
+        switch (wk->get_id) {
         case 0x106:
         case 0x107:
         case 0x108:
@@ -387,24 +387,24 @@ void SubScreenExec()
             if (subscreenOpenSndCk()) {
                 SndCall(0, 2, NULL, 0, 0, NULL);
             }
-            wk->field_0x2d9 = 0;
-            wk->field_0x2da = 0;
+            wk->pl_fade_out = 0;
+            wk->pl_fade_time = 0;
             if (pSUB && pSUB->id == 3) {
-                wk->field_0x22c = SubCharCheckHealing();
+                wk->sub_healing = SubCharCheckHealing();
             } else {
-                wk->field_0x22c = 0;
+                wk->sub_healing = 0;
             }
             STA_ON(STATUS_FLAG_0D);
             STA_OFF(STATUS_FLAG_17);
             SPF_ON(STOP_FLAG_17);
             SPF_OFF(STOP_FLAG_04);
-            wk->field_0x1a0 = pPL->mat;
+            wk->pl_mat = pPL->mat;
             if (pSUB) {
-                wk->field_0x1e0 = pSUB->mat;
+                wk->sub_mat = pSUB->mat;
             }
             wk->camera = pG->camera;
-            wk->field_0x220 = subscreenMapNo();
-            wk->field_0x222 = subscreenRoomNo(pG->room_no);
+            wk->map_no = subscreenMapNo();
+            wk->room_no = subscreenRoomNo(pG->room_no);
             FadeOut(0, 3);
             step++;
         case 1:
@@ -418,7 +418,7 @@ void SubScreenExec()
                 ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)0x2C);
 
                 g_r22c_disp = 1;
-                g_r22c_time = unit->field_0xa6;
+                g_r22c_time = unit->path_frame;
                 IdTexRelease((TEX_OWNER)6);
                 IdSys.kill(0xFF, (ID_CLASS)0x2C);
             }
@@ -429,35 +429,35 @@ void SubScreenExec()
             if (STA_CK(STATUS_FLAG_19)) {
                 CamCtrl.saveScopeParam();
                 CamCtrl.endScope();
-                wk->field_0x224 = 1;
+                wk->scope = 1;
                 if (STA_CK(STATUS_FLAG_25)) {
-                    wk->field_0x224 = 2;
+                    wk->scope = 2;
                     STA_OFF(STATUS_FLAG_25);
                 }
             } else {
-                wk->field_0x224 = 0;
+                wk->scope = 0;
             }
             if (STA_CK(STATUS_FLAG_15)) {
-                CamCtrl.GetBinocularIDAddr(wk->field_0x284, wk->field_0x288);
+                CamCtrl.GetBinocularIDAddr(wk->binocular_id0, wk->binocular_id1);
                 CamCtrl.LowerBinocular();
-                wk->field_0x225 = 1;
+                wk->binocular = 1;
             } else {
-                wk->field_0x225 = 0;
+                wk->binocular = 0;
             }
             if (ItemMgr.num(0xFE)) {
-                wk->field_0x228 = 1;
+                wk->is_costume = 1;
             } else {
-                wk->field_0x228 = 0;
+                wk->is_costume = 0;
             }
-            wk->field_0x227 = 0;
+            wk->is_reload = 0;
             if (itemType(ItemMgr.weapon_id) == 3) {
                 if (pG->pl_type != 1) {
-                    wk->field_0x227 = 1;
+                    wk->is_reload = 1;
                 }
             }
-            wk->field_0x3e4 = 0;
-            wk->field_0x3e8 = 0;
-            wk->field_0x54 = pG->disp_flag[0];
+            wk->pl_mot_reset = 0;
+            wk->sub_mot_reset = 0;
+            wk->old_disp_flag = pG->disp_flag[0];
             Flg_set(pG->disp_flag, 0xFFFFFFFF);
             DPF_OFF(DISP_FLAG_0F);
             DPF_OFF(DISP_FLAG_12);
@@ -476,7 +476,7 @@ void SubScreenExec()
             if (SYS_CK(SYSTEM_FLAG_01)) {
                 IdTexRelease((TEX_OWNER)6);
             }
-            if (wk->field_0x2c == 0x20) {
+            if (wk->open_flag == 0x20) {
                 PS2VIF1::VIF1Vu1SetMpg((MPGTYPE)8, (MPGSETTING)1);
                 STA_ON(STATUS_FLAG_09);
             } else {
@@ -487,7 +487,7 @@ void SubScreenExec()
             systemVISetBlack(0);
             DPF_ON(DISP_FLAG_15);
             FadeKill((FADE_NO)1);
-            switch (wk->field_0x2c) {
+            switch (wk->open_flag) {
             case 0x02:
             case 0x10:
             case 0x20:
@@ -501,53 +501,53 @@ void SubScreenExec()
             wk->field_0x226 = STA_CK(STATUS_FLAG_23); /* always 0: the bit does not fit into the byte */
             STA_OFF(STATUS_FLAG_23);
             TaskSuspend(0);
-            wk->field_0x230 = SS_DATA_ADR;
+            wk->data_adr = SS_DATA_ADR;
             DC.active = false;
-            if (wk->field_0x2c & 0x10) {
-                wk->field_0x238 = wk->field_0x234 + 0x50000;
-            } else if (wk->field_0x2c & 0x20) {
-                wk->field_0x238 = wk->field_0x244;
+            if (wk->open_flag & 0x10) {
+                wk->heap_ofs = wk->data_size + 0x50000;
+            } else if (wk->open_flag & 0x20) {
+                wk->heap_ofs = wk->pzzl_ofs;
             } else {
-                wk->field_0x238 = wk->field_0x244 + 0xE8000;
+                wk->heap_ofs = wk->pzzl_ofs + 0xE8000;
             }
-            if (wk->field_0x2c & 0x30) {
-                MemCreateHeap(12, (void*)(wk->field_0x230 + wk->field_0x238), (void*)(wk->field_0x230 + 0x1A8000));
+            if (wk->open_flag & 0x30) {
+                MemCreateHeap(12, (void*)(wk->data_adr + wk->heap_ofs), (void*)(wk->data_adr + 0x1A8000));
             } else {
-                MemCreateHeap(12, (void*)(wk->field_0x230 + wk->field_0x238), (void*)(wk->field_0x230 + 0x182000));
+                MemCreateHeap(12, (void*)(wk->data_adr + wk->heap_ofs), (void*)(wk->data_adr + 0x182000));
             }
             MemSetCurrentHeap(12);
             if (wk->field_0x248 >= 0) {
-                wk->field_0x248 = wk->field_0x23c + wk->field_0x230;
-                wk->field_0x24c = (u32*)(wk->field_0x240 + wk->field_0x230);
-                wk->field_0x250 = (u32*)(wk->field_0x244 + wk->field_0x230);
+                wk->field_0x248 = wk->field_0x23c + wk->data_adr;
+                wk->cmmn_data = (u32*)(wk->cmmn_ofs + wk->data_adr);
+                wk->read_buff = (u32*)(wk->pzzl_ofs + wk->data_adr);
             }
             cMes.DeleteAll();
             if (isJapanese()) {
-                cMes.setupFont(28, 28, (u8*)DataAdr(wk->field_0x24c, 4), 3);
+                cMes.setupFont(28, 28, (u8*)DataAdr(wk->cmmn_data, 4), 3);
             }
             cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)2);
             cMes.setLayout(7, (MessageControl::LAYOUT_TYPE)2);
-            if (wk->field_0x2c == 0x20) {
+            if (wk->open_flag == 0x20) {
                 IdSub.gameInit(0x80);
             } else {
                 IdSub.gameInit(0x200);
             }
-            IdTexDataLoad(DataAdr(wk->field_0x24c, 6), (TEX_OWNER)8);
-            if (wk->field_0x2c == 0x20) {
+            IdTexDataLoad(DataAdr(wk->cmmn_data, 6), (TEX_OWNER)8);
+            if (wk->open_flag == 0x20) {
                 IdNum.gameInit(0);
             } else {
                 IdNum.gameInit(0x1B2);
             }
             ssPrim.init(0x10000);
-            if (wk->field_0x2c != 0x20) {
-                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 7), 0xFF, (ID_CLASS)2, 13, 7, 0);
-                if (!(wk->field_0x2c & 0x10)) {
-                    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 11), 0xFF, (ID_CLASS)0, 8, 0, 0);
+            if (wk->open_flag != 0x20) {
+                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 7), 0xFF, (ID_CLASS)2, 13, 7, 0);
+                if (!(wk->open_flag & 0x10)) {
+                    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 11), 0xFF, (ID_CLASS)0, 8, 0, 0);
                 }
-                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 17), 0xFF, (ID_CLASS)4, 13, 9, 0);
-                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 9), 0xFF, (ID_CLASS)1, 3, 3, 0);
+                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 17), 0xFF, (ID_CLASS)4, 13, 9, 0);
+                IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 9), 0xFF, (ID_CLASS)1, 3, 3, 0);
             }
-            switch (wk->field_0x2c) {
+            switch (wk->open_flag) {
             case 0x02:
                 IdSys.dispSw((ID_CLASS)0x21, false);
                 IdSys.dispSw((ID_CLASS)0x32, false);
@@ -570,7 +570,7 @@ void SubScreenExec()
                 IdSub.dispSw((ID_CLASS)0, true);
                 break;
             }
-            switch (wk->field_0x2c) {
+            switch (wk->open_flag) {
             case 0x04:
             case 0x40:
             case 0x80:
@@ -581,16 +581,16 @@ void SubScreenExec()
                 break;
             }
             Cckpt.life_meter.fix(0);
-            if (wk->field_0x2c != 0x20) {
-                wk->field_0x2ac = 0xBE0800;
+            if (wk->open_flag != 0x20) {
+                wk->examine_buff = 0xBE0800;
             }
-            if (wk->field_0x2c == 2) {
-                wk->field_0x2d4 = wk->field_0x2d5 = 2;
+            if (wk->open_flag == 2) {
+                wk->screen_no = wk->menu_cursor = 2;
             } else {
-                wk->field_0x2d4 = wk->field_0x2d5 = 1;
+                wk->screen_no = wk->menu_cursor = 1;
             }
-            wk->field_0x28 = 1;
-            wk->field_0x44 = 0;
+            wk->is_run = 1;
+            wk->model_off = 0;
             wk->exit_func = NULL;
             LightMgr.inSscrn();
             LightMgr.create(cLightMgr::LIT_TYPE_0, 9, -2, 0);
@@ -600,7 +600,7 @@ void SubScreenExec()
             step++;
         case 5:
             SPF_OFF(STOP_FLAG_00);
-            TaskChain((void*)((OSModuleHeader*)wk->field_0x3dc)->prolog, NULL);
+            TaskChain((void*)((OSModuleHeader*)wk->dll)->prolog, NULL);
             break;
         }
         TaskSleep(1);
@@ -611,10 +611,10 @@ void SubScreenReleaseDll()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->field_0x3dc) {
-        DLL_Unlink((OSModuleHeader*)wk->field_0x3dc);
-        Mem_free((void*)wk->field_0x3dc);
-        wk->field_0x3dc = 0;
+    if (wk->dll) {
+        DLL_Unlink((OSModuleHeader*)wk->dll);
+        Mem_free((void*)wk->dll);
+        wk->dll = 0;
         wk->field_0x248 = 0;
     }
 }
@@ -658,7 +658,7 @@ void SubScreenExit()
     for (;;) {
         switch (step) {
         case 0:
-            if (!(wk->field_0x34 & 8)) {
+            if (!(wk->exit_flag & 8)) {
                 SndCall(0, 3, NULL, 0, 0, NULL);
             }
             cMes.Delete(0);
@@ -680,11 +680,11 @@ void SubScreenExit()
             switch (pG->pl_type) {
             case 0:
             case 1:
-                id = DvdRead(ss_pzzl_dat[pSys->language], wk->field_0x244 + SS_DATA_ADR, 0, 0, 0, 1,
+                id = DvdRead(ss_pzzl_dat[pSys->language], wk->pzzl_ofs + SS_DATA_ADR, 0, 0, 0, 1,
                     SOURCE_FILE, 0x585);
                 break;
             default:
-                id = DvdRead(omk_pzzl_dat[pSys->language], wk->field_0x244 + SS_DATA_ADR, 0, 0, 0, 1,
+                id = DvdRead(omk_pzzl_dat[pSys->language], wk->pzzl_ofs + SS_DATA_ADR, 0, 0, 0, 1,
                     SOURCE_FILE, 0x589);
                 break;
             }
@@ -713,7 +713,7 @@ void SubScreenExit()
                     change = true;
                 }
                 if (change) {
-                    if (wk->field_0x30 & 2) {
+                    if (wk->attr & 2) {
                         ItemMgr.arm(NULL);
                         wep_no = equipNo();
                         wep_type = equipType();
@@ -727,8 +727,8 @@ void SubScreenExit()
                     pl->weaponLoad(wep_no, wep_type);
                     pG->field_0x7ee4 = wep_level;
                     pl->weaponInit();
-                    wk->field_0x224 = 0;
-                    wk->field_0x227 = 0;
+                    wk->scope = 0;
+                    wk->is_reload = 0;
                 }
             }
             do {
@@ -739,11 +739,11 @@ void SubScreenExit()
 
             if (pG->pl_type == 0) {
                 if (ItemMgr.num(0xFE)) {
-                    if (wk->field_0x228 == 0) {
+                    if (wk->is_costume == 0) {
                         costume = true;
                     }
                 } else {
-                    if (wk->field_0x228 == 1) {
+                    if (wk->is_costume == 1) {
                         costume = true;
                     }
                 }
@@ -752,18 +752,18 @@ void SubScreenExit()
                 PlSetCostume();
                 PlChangeData();
             }
-            if (wk->field_0x3e4) {
+            if (wk->pl_mot_reset) {
                 PlMotionReset();
             }
-            if (wk->field_0x3e8) {
+            if (wk->sub_mot_reset) {
                 SubCharMotionReset();
             }
             systemVISetBlack(1);
             systemVISetBlack(0);
             pG->camera = wk->camera;
             View.move();
-            pG->disp_flag[0] = wk->field_0x54;
-            if (!wk->field_0x225) {
+            pG->disp_flag[0] = wk->old_disp_flag;
+            if (!wk->binocular) {
                 SPF_OFF(STOP_FLAG_00);
             }
             STA_OFF(STATUS_FLAG_3E);
@@ -779,18 +779,18 @@ void SubScreenExit()
             IdSys.dispSw((ID_CLASS)0x32, true);
             IdSys.dispSw((ID_CLASS)0x34, true);
             Cckpt.life_meter.fix(0);
-            if (wk->field_0x224) {
+            if (wk->scope) {
                 CamCtrl.startScope(NULL, NULL);
                 CamCtrl.loadScopeParam();
             }
-            if (wk->field_0x225) {
+            if (wk->binocular) {
                 Vec pos = { -38027.0f, 1891.0f, 11114.0f };
                 Vec target = { -3573.0f, 2400.0f, 2113.0f };
 
-                CamCtrl.HoldBinocular(wk->field_0x284, wk->field_0x288, &pos, &target);
+                CamCtrl.HoldBinocular(wk->binocular_id0, wk->binocular_id1, &pos, &target);
                 CamCtrl.SetBinocularRange(-0.05992f, 0.2645f, -0.2532f, 0.14943f);
             }
-            if (wk->field_0x227 && ItemMgr.bulletNumCurrent()) {
+            if (wk->is_reload && ItemMgr.bulletNumCurrent()) {
                 PlReloadBullet();
             }
             cMes.roomInit();
@@ -804,15 +804,15 @@ void SubScreenExit()
             STA_ON(STATUS_FLAG_06);
             STA_ON(STATUS_FLAG_17);
             STA_OFF(STATUS_FLAG_45);
-            LightMgr.outSscrn(wk->field_0x224 == 2 ? 2 : CamCtrl.area_no != -1);
-            if (wk->field_0x30 & 1) {
+            LightMgr.outSscrn(wk->scope == 2 ? 2 : CamCtrl.area_no != -1);
+            if (wk->attr & 1) {
                 SceEventEnd(0);
-                wk->field_0x2c = 0;
+                wk->open_flag = 0;
             } else {
-                pG->stop_flag[0] = wk->field_0x50;
-                wk->field_0x2c = 0;
+                pG->stop_flag[0] = wk->old_stop_flag;
+                wk->open_flag = 0;
             }
-            wk->field_0x30 = 0;
+            wk->attr = 0;
             if (isJapanese()) {
                 cMes.setupFont(28, 28, (u8*)pG->field_0x44, 2);
             }
@@ -851,7 +851,7 @@ void OpeSetMdtNo(OpeMdtNo no)
 
 int OpeMdtSetInit()
 {
-    int no = SubScreenWk.field_0x39c;
+    int no = SubScreenWk.ope_mdt_no;
 
     OpeSetMdtNo((OpeMdtNo)no);
     return no;
@@ -869,7 +869,7 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
     cPlayer* pl = pPL;
     SUB_SCREEN* wk = &SubScreenWk;
 
-    wk->field_0x3d0 = 0;
+    wk->ope_cancel = 0;
 
     int snd_tbl[24] = {
         3, 3, 0x33, 3, 0x33, 3, 3, 0x33, 3, 0x33, 0x33, 3, 3, 3, 0x33, 3, 3, 3, 3, 0x33, 3, 3, 3, 3,
@@ -882,10 +882,10 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
     }
     SceEventStart(false);
     SYS_ON(SYSTEM_FLAG_15);
-    wk->field_0x39c = no;
+    wk->ope_mdt_no = no;
     wk->ope_obj = NULL;
     OpeMdtSetInit();
-    wk->field_0x3a0 = SndStrPlayBlock(1, snd_tbl[no], 0.0f);
+    wk->ope_str_id = SndStrPlayBlock(1, snd_tbl[no], 0.0f);
 
     if (mode != 1) {
         pl->beginEvent(0);
@@ -893,8 +893,8 @@ void OpeSetOpenTerm(OpeMdtNo no, u32 mode, float x, float y, float z, float ang)
         pl->be_flag |= 0x200000;
         PlSetEyeMode(1);
         if (x != 0.0f) {
-            wk->field_0x3b0 = pPL->pos;
-            wk->field_0x3c0 = pPL->ang;
+            wk->ope_old_pos = pPL->pos;
+            wk->ope_old_ang = pPL->ang;
             pPL->setPos(x, y, z);
             pPL->setAng(0.0f, ang, 0.0f);
         }
@@ -957,8 +957,8 @@ open:
 end:
     OpeSetOpenTermEnd();
     if (x != 0.0f) {
-        pPL->setPos(wk->field_0x3b0);
-        pPL->setAng(wk->field_0x3c0);
+        pPL->setPos(wk->ope_old_pos);
+        pPL->setAng(wk->ope_old_ang);
     }
     SYS_OFF(SYSTEM_FLAG_15);
     SceEventEnd(0);
@@ -966,7 +966,7 @@ end:
 
 void OpeSetOpenTermCancel()
 {
-    SubScreenWk.field_0x3d0 = 1;
+    SubScreenWk.ope_cancel = 1;
 }
 
 /* The player puts the radio away. */
@@ -975,7 +975,7 @@ void OpeSetOpenTermEnd()
     SUB_SCREEN* wk = &SubScreenWk;
     cPlayer* pl = pPL;
 
-    SndStrStopBlock(wk->field_0x3a0);
+    SndStrStopBlock(wk->ope_str_id);
     if (wk->ope_obj) {
         ObjMgr.destroy(wk->ope_obj);
         pl->setLeftHand(99);

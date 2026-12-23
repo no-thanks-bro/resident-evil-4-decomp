@@ -219,8 +219,8 @@ void idR330::move()
         }
         unit = IdSys.unitPtr(no, (ID_CLASS)0x2C);
         float v = (float)(count % line_time[i]) / line_time[i];
-        unit->field_0x178 = v;
-        unit->field_0x17c = v + 1.0f;
+        unit->v0 = v;
+        unit->v1 = v + 1.0f;
     }
 
     int num;
@@ -232,9 +232,9 @@ void idR330::move()
         break;
     case 1: {
         ID_UNIT* unit = IdSys.unitPtr(20, (ID_CLASS)0x2C);
-        num = (int)(Hermite_1CurveCalc(unit->field_0x1a4, unit->field_0xa8) * 100.0f);
+        num = (int)(Hermite_1CurveCalc(unit->scale_time, unit->scale_frame) * 100.0f);
         unit = IdSys.unitPtr(21, (ID_CLASS)0x2C);
-        num2 = (int)(Hermite_1CurveCalc(unit->field_0x1a4, unit->field_0xa8) * 100.0f);
+        num2 = (int)(Hermite_1CurveCalc(unit->scale_time, unit->scale_frame) * 100.0f);
         break;
     }
     case 2:

@@ -155,8 +155,8 @@ static void itemNameDisp(SUB_SCREEN* wk)
     int x, y;
     s8 font_h;
 
-    x = (int)((unit->field_0xd0.x + 320.0f) * 0.8f);
-    y = (int)((240.0f - unit->field_0xd0.y) * 0.8f);
+    x = (int)((unit->now_pos.x + 320.0f) * 0.8f);
+    y = (int)((240.0f - unit->now_pos.y) * 0.8f);
     font_h = cMes.getFontHeight(0);
     y -= font_h / 2;
     if (item->isFree()) {
@@ -173,7 +173,7 @@ static void itemCameraInit(SUB_SCREEN* wk, CAMERA* camera) { sscrnCameraInit(wk,
 
 void SsItemInit::init(SUB_SCREEN* wk)
 {
-    if (wk->field_0x2c == 0x80) {
+    if (wk->open_flag == 0x80) {
         step = 2;
     } else {
         step = 0;
@@ -189,13 +189,13 @@ void SsItemInit::move(SUB_SCREEN* wk)
     switch (step) {
     case 0:
         if (wk->exit_func(wk) == 1) {
-            if (wk->field_0x2d6 == 2) {
-                wk->field_0x44 = 1;
+            if (wk->old_screen_no == 2) {
+                wk->model_off = 1;
             }
             IdSubErase();
             IdNumErase();
             IdFreeBuffer();
-            IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, ID_MENU, 5, 2, 0);
+            IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_MENU, 5, 2, 0);
             wait = 0;
             step++;
         }
@@ -211,11 +211,11 @@ void SsItemInit::move(SUB_SCREEN* wk)
         IdSub.dispSw((ID_CLASS)2, true);
         IdSys.dispSw((ID_CLASS)0x34, true);
         sscrnDataFilename(wk, "ss_item.dat");
-        read_id = DvdReadN(wk->path, (u32)wk->field_0x250, 0, 0, 0, 0, SOURCE_FILE, 0xD5);
+        read_id = DvdReadN(wk->path, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0xD5);
         if (read_id <= 0) {
             break;
         }
-        if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x80) {
+        if (wk->old_screen_no == 2 && wk->open_flag != 0x80) {
             sscrnModelFree(wk);
             generalModelAlloc(wk);
             playerModelInit();
@@ -227,7 +227,7 @@ void SsItemInit::move(SUB_SCREEN* wk)
         } else {
             sscrnModelClear(wk);
         }
-        wk->field_0x44 = 0;
+        wk->model_off = 0;
         step++;
     case 3: {
         u32 mram_size;
@@ -236,17 +236,17 @@ void SsItemInit::move(SUB_SCREEN* wk)
         if (Dvd.ReadCheck(read_id, &mram_size, &aram_size, NULL) != 1) {
             break;
         }
-        wk->field_0x258 = wk->field_0x250;
+        wk->item_data = wk->read_buff;
         step++;
     }
     case 4:
-        if (wk->field_0x2c == 0x80) {
+        if (wk->open_flag == 0x80) {
             FadeSet(0, (_GXColor){ 0, 0, 0, 0xFF }, (_GXColor){ 0, 0, 0, 0 }, 5, 0, 0x80000000);
         }
         change(0, wk);
         break;
     }
-    if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x80) {
+    if (wk->old_screen_no == 2 && wk->open_flag != 0x80) {
         if (g_pPl) {
             g_pPl->alpha2 = 0.0f;
         }
@@ -276,13 +276,13 @@ void SsItemMain::init(SUB_SCREEN* wk)
     now = select;
 
     itemCameraInit(wk, &pG->camera);
-    IdTexDataLoad(DataAdr(wk->field_0x258, 5), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->item_data, 5), (TEX_OWNER)9);
     if (IdSub.setCk(ID_MENU) == 0) {
-        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, ID_MENU, 5, 2, 0);
+        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_MENU, 5, 2, 0);
     }
-    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x258, 7), 0xFF, ID_ITEM, 5, 6, 0);
+    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->item_data, 7), 0xFF, ID_ITEM, 5, 6, 0);
     for (int i = 0; i < NUM_NUM; i++) {
-        IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 8), 0xFF, (ID_CLASS)(i + ID_NUM), 5, 5, 0);
+        IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 8), 0xFF, (ID_CLASS)(i + ID_NUM), 5, 5, 0);
     }
     numRetain(NUM_NUM);
     for (int i = 0; i < NUM_NUM; i++) {
@@ -296,7 +296,7 @@ void SsItemMain::init(SUB_SCREEN* wk)
             IdNum.unitParent(unit, IdNum.unitPtr(0, (ID_CLASS)id_class));
         }
     }
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x258, 6), 0xFF, ID_COMMAND, 5, 4, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->item_data, 6), 0xFF, ID_COMMAND, 5, 4, 0);
     for (int i = 0; i < ROW_NUM; i++) {
         ID_UNIT* unit[16];
         s8 num;
@@ -306,7 +306,7 @@ void SsItemMain::init(SUB_SCREEN* wk)
             unit[j]->stop_flag |= 0xF;
         }
     }
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 16), 0xFF, ID_NAME, 13, 1, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 16), 0xFF, ID_NAME, 13, 1, 0);
     IdSub.unitPtr(0, ID_NAME)->be_flag &= ~8;
     IdSub.unitPtr(2, ID_NAME)->be_flag &= ~8;
     IdSub.unitPtr(0x60, ID_COMMAND)->stop_flag |= 0xF;
@@ -315,12 +315,12 @@ void SsItemMain::init(SUB_SCREEN* wk)
     IdSub.unitPtr(0x70, ID_COMMAND)->stop_flag |= 0xF;
     IdSub.unitPtr(0x71, ID_COMMAND)->be_flag &= ~8;
     IdSub.unitPtr(0x72, ID_COMMAND)->be_flag &= ~8;
-    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 18));
-    if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x80) {
-        wk->field_0x2d9 = 0;
-        wk->field_0x2da = 10;
+    sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
+    if (wk->old_screen_no == 2 && wk->open_flag != 0x80) {
+        wk->pl_fade_out = 0;
+        wk->pl_fade_time = 10;
     }
-    MesData.setAddr(DataAdr(wk->field_0x258, 4), 2, 1);
+    MesData.setAddr(DataAdr(wk->item_data, 4), 2, 1);
     wk->item = (SS_ITEM_WORK*)mem_alloc(sizeof(SS_ITEM_WORK), NULL, 0, true, 13, 16);
     memset(wk->item, 0, sizeof(SS_ITEM_WORK));
     sscrnMainMenuInit(wk, false);
@@ -343,7 +343,7 @@ void SsItemMain::move(SUB_SCREEN* wk)
     if (now != examine && step == 0) {
         itemNameDisp(wk);
     }
-    wk->field_0x2d7 = 0;
+    wk->cursor_type = 0;
     switch (step) {
     case 0:
         after = now->exec(wk);
@@ -351,17 +351,17 @@ void SsItemMain::move(SUB_SCREEN* wk)
             switch (((ItemSelect*)now)->result) {
             case 2:
                 step = 1;
-                wk->field_0x34 |= 2;
+                wk->exit_flag |= 2;
                 sscrnMainMenuInit(wk, true);
                 break;
             case 1:
-                wk->field_0x34 |= 2;
+                wk->exit_flag |= 2;
                 change(5, wk);
                 break;
             default:
-                if (wk->field_0x2c != 0x80 && after == now && (Key.trg & KEY_NEXT_SCREEN)) {
-                    wk->field_0x34 = 0;
-                    wk->field_0x2d6 = 0;
+                if (wk->open_flag != 0x80 && after == now && (Key.trg & KEY_NEXT_SCREEN)) {
+                    wk->exit_flag = 0;
+                    wk->old_screen_no = 0;
                     change(0, wk);
                 }
                 break;
@@ -370,11 +370,11 @@ void SsItemMain::move(SUB_SCREEN* wk)
         if (now == command) {
             switch (((ItemCommand*)now)->result) {
             case 1:
-                wk->field_0x34 |= 2;
+                wk->exit_flag |= 2;
                 change(5, wk);
                 break;
             case 2:
-                wk->field_0x34 |= 2;
+                wk->exit_flag |= 2;
                 g_row_bak = wk->item->row;
                 g_src0_bak = wk->item->src[0];
                 g_src1_bak = wk->item->src[1];
@@ -387,7 +387,7 @@ void SsItemMain::move(SUB_SCREEN* wk)
         break;
     case 1:
         if (sscrnMainMenu(wk)) {
-            switch (wk->field_0x2d4) {
+            switch (wk->screen_no) {
             case 1:
                 change(0, wk);
                 break;
@@ -439,10 +439,10 @@ static void itemFrameOut(SUB_SCREEN* wk)
     unit = IdSub.unitPtr(5, ID_COMMAND);
     unit->stop_flag |= 4;
     unit = IdNum.unitPtr(0x40, ID_ITEM);
-    unit->field_0x198 = g_p_path_org[0];
-    unit->field_0x1a0 = g_p_hrmt_org[0];
-    unit->field_0x19c = g_p_spln_org[0];
-    FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
+    unit->path = g_p_path_org[0];
+    unit->path_time = g_p_hrmt_org[0];
+    unit->path_curve = g_p_spln_org[0];
+    FuncPathParametrize(unit->path, unit->path_curve);
     if (g_path_change) {
         unit->stop_flag &= ~1;
         unit->pos = g_pos_ini[0];
@@ -453,10 +453,10 @@ static void itemFrameOut(SUB_SCREEN* wk)
     }
     unit->stop_flag |= 1;
     unit = IdNum.unitPtr(0x50, ID_ITEM);
-    unit->field_0x198 = g_p_path_org[1];
-    unit->field_0x1a0 = g_p_hrmt_org[1];
-    unit->field_0x19c = g_p_spln_org[1];
-    FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
+    unit->path = g_p_path_org[1];
+    unit->path_time = g_p_hrmt_org[1];
+    unit->path_curve = g_p_spln_org[1];
+    FuncPathParametrize(unit->path, unit->path_curve);
     if (g_path_change) {
         unit->stop_flag &= ~1;
         unit->pos = g_pos_ini[1];
@@ -468,9 +468,9 @@ static void itemFrameOut(SUB_SCREEN* wk)
     unit->stop_flag |= 1;
     unit = IdSub.unitPtr(1, ID_NAME);
     unit->stop_flag |= 1;
-    if (wk->field_0x2d5 == 2) {
+    if (wk->menu_cursor == 2) {
         Cckpt.life_meter.frameOut();
-        wk->field_0x2d9 = 1;
+        wk->pl_fade_out = 1;
     }
 }
 
@@ -630,13 +630,13 @@ static void pathInit(SUB_SCREEN* wk)
             unit = IdNum.unitPtr(0x50, ID_ITEM);
             break;
         }
-        g_p_path_org[i] = unit->field_0x198;
-        g_p_hrmt_org[i] = unit->field_0x1a0;
-        g_p_spln_org[i] = unit->field_0x19c;
+        g_p_path_org[i] = unit->path;
+        g_p_hrmt_org[i] = unit->path_time;
+        g_p_spln_org[i] = unit->path_curve;
         g_pos_ini[i] = unit->pos;
         IdSub.setTime(unit, 15);
         IdSub.movePos(unit);
-        g_pos_end[i] = unit->field_0xd0;
+        g_pos_end[i] = unit->now_pos;
         IdSub.setTime(unit, 0);
         g_action[i] = ROW_MOVE;
         pictureDisp(wk, i);
@@ -665,17 +665,17 @@ static void rowMove(SUB_SCREEN* wk, int row)
         unit->pos = g_pos_end[row];
         switch (g_action[row]) {
         case ROW_LEFT:
-            unit->field_0x198 = IdNum.unitPtr(6, ID_ITEM)->field_0x198;
-            unit->field_0x1a0 = IdNum.unitPtr(6, ID_ITEM)->field_0x1a0;
-            unit->field_0x19c = IdNum.unitPtr(6, ID_ITEM)->field_0x19c;
+            unit->path = IdNum.unitPtr(6, ID_ITEM)->path;
+            unit->path_time = IdNum.unitPtr(6, ID_ITEM)->path_time;
+            unit->path_curve = IdNum.unitPtr(6, ID_ITEM)->path_curve;
             break;
         case ROW_RIGHT:
-            unit->field_0x198 = IdNum.unitPtr(7, ID_ITEM)->field_0x198;
-            unit->field_0x1a0 = IdNum.unitPtr(7, ID_ITEM)->field_0x1a0;
-            unit->field_0x19c = IdNum.unitPtr(7, ID_ITEM)->field_0x19c;
+            unit->path = IdNum.unitPtr(7, ID_ITEM)->path;
+            unit->path_time = IdNum.unitPtr(7, ID_ITEM)->path_time;
+            unit->path_curve = IdNum.unitPtr(7, ID_ITEM)->path_curve;
             break;
         }
-        FuncPathParametrize(unit->field_0x198, unit->field_0x19c);
+        FuncPathParametrize(unit->path, unit->path_curve);
         IdSub.setTime(unit, 0);
         unit->end_flag &= ~1;
         pictureDisp(wk, row);
@@ -702,7 +702,7 @@ static int cursorMove(SUB_SCREEN* wk, int is_second)
     int ret = 0;
     int i;
 
-    if (wk->field_0x2c == 0x80) {
+    if (wk->open_flag == 0x80) {
         work->row = 0;
     } else if (is_second == 0) {
         s8 old_row = work->row;
@@ -760,7 +760,7 @@ static int cursorMove(SUB_SCREEN* wk, int is_second)
                 } else {
                     g_action[work->row] = ROW_RIGHT;
                 }
-                wk->field_0x2d8 = 1;
+                wk->cursor_flag = 1;
                 SndCall(0, 6, NULL, 0, 0, NULL);
             }
         }
@@ -799,7 +799,7 @@ void ItemSelect::move(SUB_SCREEN* wk)
     int i;
 
     result = 0;
-    wk->field_0x2d7 = 1;
+    wk->cursor_type = 1;
     if (sscrnKey2Game(wk)) {
         result = 1;
         return;
@@ -845,7 +845,7 @@ void ItemCommand::init(SUB_SCREEN* wk)
     step = 0;
     old_cursor = 1;
     result = 0;
-    wk->field_0x2dc = 0;
+    wk->command_cursor = 0;
     SndCall(0, 4, NULL, 0, 0, NULL);
 }
 
@@ -854,7 +854,7 @@ void ItemCommand::move(SUB_SCREEN* wk)
     static int command = COMMAND_USE;
     SS_ITEM_WORK* work = wk->item;
 
-    wk->field_0x2d7 = 1;
+    wk->cursor_type = 1;
     switch (step) {
     case 0:
         if (Key.trg & KEY_CANCEL) {
@@ -868,7 +868,7 @@ void ItemCommand::move(SUB_SCREEN* wk)
 
             switch (work->row) {
             case 0:
-                switch (wk->field_0x2dc) {
+                switch (wk->command_cursor) {
                 case 0:
                     command = COMMAND_USE;
                     break;
@@ -881,7 +881,7 @@ void ItemCommand::move(SUB_SCREEN* wk)
                 }
                 break;
             case 1:
-                switch (wk->field_0x2dc) {
+                switch (wk->command_cursor) {
                 case 0:
                     command = COMMAND_EXAMINE;
                     break;
@@ -906,8 +906,8 @@ void ItemCommand::move(SUB_SCREEN* wk)
                 ret = ItemMgr.use(g_p_Item);
                 break;
             case COMMAND_EXAMINE:
-                wk->field_0x2bc = MapMgr.at(2);
-                wk->field_0x2b8 = g_p_Item;
+                wk->examine_model = MapMgr.at(2);
+                wk->examine_item = g_p_Item;
                 if (g_p_Item->id == 0xA2) {
                     result = 2;
                     return;
@@ -930,23 +930,23 @@ void ItemCommand::move(SUB_SCREEN* wk)
             SndCall(0, 7, NULL, 0, 0, NULL);
         }
         if (Key.rep & KEY_UP) {
-            wk->field_0x2dc--;
+            wk->command_cursor--;
         } else if (Key.rep & KEY_DOWN) {
-            wk->field_0x2dc++;
+            wk->command_cursor++;
         }
-        wk->field_0x2dc = wk->field_0x2dc < 0 ? num - 1 : wk->field_0x2dc > num - 1 ? 0 : wk->field_0x2dc;
+        wk->command_cursor = wk->command_cursor < 0 ? num - 1 : wk->command_cursor > num - 1 ? 0 : wk->command_cursor;
         if (Key.rep & (KEY_UP | KEY_DOWN)) {
             SndCall(0, 0xA, NULL, 0, 0, NULL);
         }
-        if (old_cursor != wk->field_0x2dc) {
+        if (old_cursor != wk->command_cursor) {
             for (int i = 0; i < num; i++) {
-                if (i == wk->field_0x2dc) {
+                if (i == wk->command_cursor) {
                     unit[i * 2 + 4]->be_flag |= 8;
                 } else {
                     unit[i * 2 + 4]->be_flag &= ~8;
                 }
             }
-            old_cursor = wk->field_0x2dc;
+            old_cursor = wk->command_cursor;
         }
         break;
     case 1: {
@@ -967,7 +967,7 @@ void ItemCommand::move(SUB_SCREEN* wk)
             confirm[i]->be_flag |= 8;
             confirm[i]->stop_flag &= 0xF0;
         }
-        line = unit[wk->field_0x2dc * 2 + 4];
+        line = unit[wk->command_cursor * 2 + 4];
         PSVECAdd(&line->pos, &line->parent->pos, &confirm[0]->pos);
         step = 2;
     }
@@ -1076,7 +1076,7 @@ void ItemCombine::move(SUB_SCREEN* wk)
     SS_ITEM_WORK* work = wk->item;
     int row = work->row;
 
-    wk->field_0x2d7 = 2;
+    wk->cursor_type = 2;
     if (Key.trg & KEY_CANCEL) {
         int dist = work->src[row] - work->first[row];
 

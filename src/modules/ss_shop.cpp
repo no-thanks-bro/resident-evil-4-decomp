@@ -429,9 +429,9 @@ inline int getModelNum(pzlPlayer* player) { return player->piece_num + 5; }
 
 static void modelInit(SUB_SCREEN* wk)
 {
-    pzlPlayer* player = wk->field_0x330;
+    pzlPlayer* player = wk->pzl_player;
 
-    wk->field_0x38 |= 1;
+    wk->model_flag |= 1;
     sscrnModInfoMgr.roomInit();
     sscrnModInfoMgr.arrayAlloc(getModelNum(player));
     sscrnPartsMgr.roomInit();
@@ -481,9 +481,9 @@ void SsShopInit::move(SUB_SCREEN* wk)
     case 2:
         sscrnModelFree(wk);
         sscrnLightClear(wk);
-        wk->field_0x274 = (u32*)(wk->field_0x234 + wk->field_0x230);
+        wk->shop_data = (u32*)(wk->data_size + wk->data_adr);
         sscrnDataFilename(wk, "ss_shop.dat");
-        read_id = DvdReadN(wk->path, (u32)wk->field_0x274, 0, 0, 0, 0, SOURCE_FILE, 426);
+        read_id = DvdReadN(wk->path, (u32)wk->shop_data, 0, 0, 0, 0, SOURCE_FILE, 426);
         if (read_id <= 0) {
             break;
         }
@@ -494,7 +494,7 @@ void SsShopInit::move(SUB_SCREEN* wk)
         if (Dvd.ReadCheck(read_id, &size, &adr, NULL) != 1) {
             break;
         }
-        wk->field_0x254 = wk->field_0x250;
+        wk->pzzl_data = wk->read_buff;
         step++;
     case 4:
         FadeSet(0, (_GXColor){ 0, 0, 0, 0xFF }, (_GXColor){ 0, 0, 0, 0 }, 5, 0, 0x80000000);
@@ -556,32 +556,32 @@ void SsShopMain::init(SUB_SCREEN* wk)
     buy_puzzle_end->setChild(1, buy_menu);
     case_change->setChild(0, buy_menu);
 
-    wk->field_0x398 = new Merchant(&merchantChar);
+    wk->merchant = new Merchant(&merchantChar);
     for (i = 0; i < 5; i++) {
         g_ssQueue[i] = (MES_CHAR*)mem_alloc(0x2000, NULL, 0, true, 13, 16);
     }
     setShopMsgQueue(true);
     puzzleCameraInit(wk, &pG->camera);
-    IdTexDataLoad(DataAdr(wk->field_0x254, 410), (TEX_OWNER)9);
-    IdTexDataLoad(DataAdr(wk->field_0x274, 4), (TEX_OWNER)9);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, ID_SHOP_BACK, 5, 6, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x254, 411), 0xFF, ID_SHOP_CASE, 8, 0, 0);
+    IdTexDataLoad(DataAdr(wk->pzzl_data, 410), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->shop_data, 4), (TEX_OWNER)9);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_SHOP_BACK, 5, 6, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->pzzl_data, 411), 0xFF, ID_SHOP_CASE, 8, 0, 0);
     tempSpaceDisp(false);
     for (i = 0; i < 62; i++) {
         if (i == 0) {
-            IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 8), 0xFF, ID_SHOP_NUMBER, 13, 8, 0);
+            IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 8), 0xFF, ID_SHOP_NUMBER, 13, 8, 0);
         } else {
-            IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 8), 0xFF, (ID_CLASS)(ID_SHOP_NUMBER + i), 13, 9, 0);
+            IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 8), 0xFF, (ID_CLASS)(ID_SHOP_NUMBER + i), 13, 9, 0);
         }
     }
     numRetain(62);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x274, 6), 0xFF, ID_SHOP_LIST, 13, 7, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 6), 0xFF, ID_SHOP_LIST, 13, 7, 0);
     for (i = 0; i < LINE_NUM; i++) {
-        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x274, 8), 0xFF, (ID_CLASS)(ID_SHOP_PRICE + i), 13, 5, 0);
+        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 8), 0xFF, (ID_CLASS)(ID_SHOP_PRICE + i), 13, 5, 0);
     }
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x274, 7), 0xFF, ID_SHOP_ITEM, 13, 4, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x274, 9), 0xFF, ID_SHOP_TOTAL, 13, 3, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x274, 5), 0xFF, ID_SHOP_TOP, 15, 1, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 7), 0xFF, ID_SHOP_ITEM, 13, 4, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 9), 0xFF, ID_SHOP_TOTAL, 13, 3, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->shop_data, 5), 0xFF, ID_SHOP_TOP, 15, 1, 0);
     IdSub.unitPtr(0x52, ID_SHOP_TOP)->be_flag &= ~8;
     IdSub.unitPtr(0x56, ID_SHOP_TOP)->be_flag &= ~8;
     IdSub.unitPtr(0x57, ID_SHOP_TOP)->be_flag &= ~8;
@@ -602,10 +602,10 @@ void SsShopMain::init(SUB_SCREEN* wk)
     unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0xF4, ID_SHOP_TOP);
     unit->stop_flag |= 0xF;
-    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 18));
-    wk->field_0x330 = new pzlPlayer;
-    if (!wk->field_0x330->init(wk->field_0x32e)) {
-        delete wk->field_0x330;
+    sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
+    wk->pzl_player = new pzlPlayer;
+    if (!wk->pzl_player->init(wk->case_size)) {
+        delete wk->pzl_player;
     }
     modelInit(wk);
     pieceModelInit(wk);
@@ -613,8 +613,8 @@ void SsShopMain::init(SUB_SCREEN* wk)
     wk->shop->back = 0;
     now = top_menu;
     now->init(wk);
-    MesData.setData(0, DataAdr(wk->field_0x24c, 5), 1);
-    MesData.setData(2, DataAdr(wk->field_0x254, 404), 1);
+    MesData.setData(0, DataAdr(wk->cmmn_data, 5), 1);
+    MesData.setData(2, DataAdr(wk->pzzl_data, 404), 1);
     voiceInit(wk);
 }
 
@@ -626,15 +626,15 @@ void SsShopMain::move(SUB_SCREEN* wk)
     clearZ(wk);
     pieceModelDisp(wk);
     pzzlCursorDisp(wk, true);
-    wk->field_0x2d7 = 0;
+    wk->cursor_type = 0;
     state = now;
     state->move(wk);
     next_state = state->next;
-    wk->field_0x330->save();
-    wk->field_0x398->makeList();
-    wk->field_0x398->save(merchantChar.data);
+    wk->pzl_player->save();
+    wk->merchant->makeList();
+    wk->merchant->save(merchantChar.data);
     if (now == top_menu && top_menu->is_end == true) {
-        wk->field_0x34 |= 0x10000;
+        wk->exit_flag |= 0x10000;
         change(0, wk);
     }
     now = next_state;
@@ -642,7 +642,7 @@ void SsShopMain::move(SUB_SCREEN* wk)
 
 void SsShopMain::quit(SUB_SCREEN* wk)
 {
-    delete wk->field_0x330;
+    delete wk->pzl_player;
     Mem_free(wk->shop);
     setShopMsgQueue(false);
     for (int i = 0; i < 5; i++) {
@@ -654,7 +654,7 @@ void SsShopMain::quit(SUB_SCREEN* wk)
 /* What the merchant says when the shop opens; false = nothing */
 static bool getTopMes(int* num, int* mes)
 {
-    Merchant* merchant = SubScreenWk.field_0x398;
+    Merchant* merchant = SubScreenWk.merchant;
 
     if (SYS_CK(SYSTEM_FLAG_13)) {
         *num = 0;
@@ -760,7 +760,7 @@ static u16 getItemMesNo(cItem* item)
 
 void ShopTopMenu::init(SUB_SCREEN* wk)
 {
-    wk->field_0x398->makeList();
+    wk->merchant->makeList();
     for (int i = 0; i < LINE_NUM; i++) {
         dispPrice(ID_SHOP_PRICE + i, 0, 0, NULL, 0);
     }
@@ -833,7 +833,7 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
             if (leave == 0) {
                 switch (cursor) {
                 case 0:
-                    if (wk->field_0x398->exerciseItemNum() != 0) {
+                    if (wk->merchant->exerciseItemNum() != 0) {
                         change(0, wk);
                     } else {
                         ok = false;
@@ -843,7 +843,7 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
                     change(1, wk);
                     break;
                 case 2:
-                    if (wk->field_0x398->levelupItemNum() != 0) {
+                    if (wk->merchant->levelupItemNum() != 0) {
                         change(2, wk);
                     } else {
                         ok = false;
@@ -948,13 +948,13 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
         unit->be_flag &= ~8;
     }
     unit = IdSub.unitPtr(0x56, ID_SHOP_TOP);
-    if (wk->field_0x398->stockNew()) {
+    if (wk->merchant->stockNew()) {
         unit->be_flag |= 8;
     } else {
         unit->be_flag &= ~8;
     }
     unit = IdSub.unitPtr(0x57, ID_SHOP_TOP);
-    if (wk->field_0x398->levelNew()) {
+    if (wk->merchant->levelNew()) {
         unit->be_flag |= 8;
     } else {
         unit->be_flag &= ~8;
@@ -964,7 +964,7 @@ void ShopTopMenu::move(SUB_SCREEN* wk)
 static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     int top = shop->list_top;
 
     for (int i = 0; i < LINE_NUM; i++) {
@@ -999,7 +999,7 @@ static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
         ID_UNIT* name_unit = IdSub.unitPtr(line, ID_SHOP_LIST);
         if (i == shop->cursor) {
             ID_UNIT* unit = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
-            PSVECAdd(&line_unit->parent->field_0xd0, &line_unit->pos, &unit->pos);
+            PSVECAdd(&line_unit->parent->now_pos, &line_unit->pos, &unit->pos);
         }
         ID_UNIT* cursor = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
         if (on) {
@@ -1018,7 +1018,7 @@ static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
         }
         {
             Vec pos;
-            PSVECAdd(&name_unit->parent->field_0xd0, &name_unit->pos, &pos);
+            PSVECAdd(&name_unit->parent->now_pos, &name_unit->pos, &pos);
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             u8 no = line + 8;
@@ -1042,7 +1042,7 @@ static void dispSellList(SUB_SCREEN* wk, int line_num, bool on)
         {
             Vec pos;
             ID_UNIT* unit = IdSub.unitPtr(0x40 + line, ID_SHOP_LIST);
-            PSVECAdd(&unit->parent->field_0xd0, &unit->pos, &pos);
+            PSVECAdd(&unit->parent->now_pos, &unit->pos, &pos);
             dispPrice(ID_SHOP_PRICE + line, num, price, &pos, disp_num | disp_price);
         }
     }
@@ -1072,11 +1072,11 @@ static void adjustCursor(SUB_SCREEN* wk)
 void SellMenuSelect::init(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     ID_UNIT* unit;
 
     merchant->makeList();
-    shop->list_num = wk->field_0x398->exerciseItemNum();
+    shop->list_num = wk->merchant->exerciseItemNum();
     unit = IdSub.unitPtr(0xFA, ID_SHOP_ITEM);
     unit->be_flag |= 8;
     unit->stop_flag &= 0xF0;
@@ -1096,7 +1096,7 @@ void SellMenuSelect::init(SUB_SCREEN* wk)
 void SellMenuSelect::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
 
     if (shop->list_num > 0) {
         moveItemModel();
@@ -1160,7 +1160,7 @@ void SellItemNum::init(SUB_SCREEN* wk)
 void SellItemNum::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     ID_UNIT* unit;
     int num_min = 1;
 
@@ -1290,7 +1290,7 @@ void SellItemNum::move(SUB_SCREEN* wk)
 void SellConfirm::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
 
     dispSellList(wk, LINE_NUM, true);
     {
@@ -1334,7 +1334,7 @@ void SellConfirm::move(SUB_SCREEN* wk)
                 ItemMgr.arm(NULL);
             }
         }
-        wk->field_0x330->rehash();
+        wk->pzl_player->rehash();
         voicePlay(wk, msg_tbl[8].voice);
         SndCall(0, 0x25, NULL, 0, 0, NULL);
         break;
@@ -1353,7 +1353,7 @@ void SellConfirm::quit(SUB_SCREEN* wk)
 static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     int top = shop->list_top;
 
     for (int i = 0; i < LINE_NUM; i++) {
@@ -1375,12 +1375,12 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
         }
         u16 id;
         int price;
-        u8 color = wk->field_0x398->stockNum(info->id) >= wk->field_0x398->sellUnit(info->id) ? 0 : 6;
+        u8 color = wk->merchant->stockNum(info->id) >= wk->merchant->sellUnit(info->id) ? 0 : 6;
         ID_UNIT* line_unit = IdSub.unitPtr(0x40 + line, ID_SHOP_LIST);
         ID_UNIT* name_unit = IdSub.unitPtr(line, ID_SHOP_LIST);
         if (i == shop->cursor) {
             ID_UNIT* unit = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
-            PSVECAdd(&line_unit->parent->field_0xd0, &line_unit->pos, &unit->pos);
+            PSVECAdd(&line_unit->parent->now_pos, &line_unit->pos, &unit->pos);
         }
         ID_UNIT* cursor = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
         if (on) {
@@ -1390,10 +1390,10 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
         }
         id = info->id;
         price = merchant->sellPrice(id, 1);
-        int num = wk->field_0x398->stockNum(info->id);
+        int num = wk->merchant->stockNum(info->id);
         {
             Vec pos;
-            PSVECAdd(&name_unit->parent->field_0xd0, &name_unit->pos, &pos);
+            PSVECAdd(&name_unit->parent->now_pos, &name_unit->pos, &pos);
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             u8 no = line + 8;
@@ -1401,7 +1401,7 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
             cMes.MesSet(id, x, y, 0x200A8, no, color, 4);
             cMes.setOt(no, 13, 6);
         }
-        if (wk->field_0x398->stockNew(info->id)) {
+        if (wk->merchant->stockNew(info->id)) {
             IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= 8;
         }
         if (info->id == 0x40) {
@@ -1418,7 +1418,7 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
         {
             Vec pos;
             ID_UNIT* unit = IdSub.unitPtr(0x40 + line, ID_SHOP_LIST);
-            PSVECAdd(&unit->parent->field_0xd0, &unit->pos, &pos);
+            PSVECAdd(&unit->parent->now_pos, &unit->pos, &pos);
             int flag;
             if (num != 0) {
                 flag = disp_price;
@@ -1433,11 +1433,11 @@ static void dispBuyList(SUB_SCREEN* wk, int line_num, bool on)
 void BuyMenuSelect::init(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     ID_UNIT* unit;
 
     merchant->makeList();
-    shop->list_num = wk->field_0x398->sellingItemNum();
+    shop->list_num = wk->merchant->sellingItemNum();
     unit = IdSub.unitPtr(0xFA, ID_SHOP_ITEM);
     unit->be_flag |= 8;
     unit->stop_flag &= 0xF0;
@@ -1455,7 +1455,7 @@ void BuyMenuSelect::init(SUB_SCREEN* wk)
 void BuyMenuSelect::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
 
     moveItemModel();
     dispItemMes(merchant->sellingItemNo(shop->cursor)->id);
@@ -1475,7 +1475,7 @@ void BuyMenuSelect::move(SUB_SCREEN* wk)
     case 1: {
         if (Key.trg & KEY_OK) {
             u16 id = merchant->sellingItemNo(shop->cursor)->id;
-            if (wk->field_0x398->stockNum(id) >= wk->field_0x398->sellUnit(id)) {
+            if (wk->merchant->stockNum(id) >= wk->merchant->sellUnit(id)) {
                 shop->buy_id = id;
                 change(0, wk);
                 break;
@@ -1512,8 +1512,8 @@ void BuyMenuSelect::quit(SUB_SCREEN* wk)
 
 void BuyItemNum::init(SUB_SCREEN* wk)
 {
-    unit = wk->field_0x398->sellUnit(wk->shop->buy_id);
-    stock = wk->field_0x398->stockNum(wk->shop->buy_id);
+    unit = wk->merchant->sellUnit(wk->shop->buy_id);
+    stock = wk->merchant->stockNum(wk->shop->buy_id);
     wk->shop->num = unit;
     step = 0;
 }
@@ -1553,7 +1553,7 @@ end:
 void BuyItemNum::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     ID_UNIT* unit;
     itemPiece* piece;
 
@@ -1634,10 +1634,10 @@ void BuyItemNum::move(SUB_SCREEN* wk)
                     ItemMgr.construct(&shop->buy_item, shop->buy_id);
                     shop->buy_item.flag |= 1;
                     shop->buy_item.num = shop->num;
-                    wk->field_0x330->appendExtraPiece(&shop->buy_item);
-                    wk->field_0x330->inHandExtraPiece();
-                    putBesideCase(wk->field_0x330);
-                    piece = (itemPiece*)wk->field_0x330->extra;
+                    wk->pzl_player->appendExtraPiece(&shop->buy_item);
+                    wk->pzl_player->inHandExtraPiece();
+                    putBesideCase(wk->pzl_player);
+                    piece = (itemPiece*)wk->pzl_player->extra;
                     pieceModelSet(piece);
                     pieceModelOrientation(wk, piece);
                     wk->field_0x334 = 1;
@@ -1679,7 +1679,7 @@ void BuyItemNum::quit(SUB_SCREEN* wk)
 /* Gives up the piece of an item that is not bought after all. */
 static bool cancelPiece(SUB_SCREEN* wk)
 {
-    if (wk->field_0x330->extra && wk->field_0x330->removeExtraPiece()) {
+    if (wk->pzl_player->extra && wk->pzl_player->removeExtraPiece()) {
         return true;
     }
     return false;
@@ -1691,7 +1691,7 @@ static bool buyItem(SUB_SCREEN* wk)
     SS_SHOP_WORK* shop = wk->shop;
     bool is_case = false;
 
-    wk->field_0x398->sell(shop->buy_id, shop->num, &pG->money);
+    wk->merchant->sell(shop->buy_id, shop->num, &pG->money);
     ItemMgr.get(shop->buy_id, shop->num);
     if (shop->in_case) {
         cItem* item = ItemMgr.get_item;
@@ -1700,36 +1700,36 @@ static bool buyItem(SUB_SCREEN* wk)
             item->y = shop->buy_item.y;
             item->rot = shop->buy_item.rot;
             item->board = shop->buy_item.board;
-            wk->field_0x330->extra->item = item;
+            wk->pzl_player->extra->item = item;
         }
     } else if (ItemMgr.get_item) {
         switch (ItemMgr.get_item->id) {
         case 0x7C:
-            wk->field_0x32f = 0;
+            wk->new_case_size = 0;
             is_case = true;
             break;
         case 0x7D:
-            wk->field_0x32f = 1;
+            wk->new_case_size = 1;
             is_case = true;
             break;
         case 0x7E:
-            wk->field_0x32f = 2;
+            wk->new_case_size = 2;
             is_case = true;
             break;
         case 0x7F:
-            wk->field_0x32f = 3;
+            wk->new_case_size = 3;
             is_case = true;
             break;
         }
     }
-    wk->field_0x330->save();
+    wk->pzl_player->save();
     return is_case;
 }
 
 void BuyConfirm::init(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
 
     if (shop->puzzle_end == 0) {
         if (pG->money >= merchant->sellPrice(shop->buy_id, shop->num)) {
@@ -1820,9 +1820,9 @@ void BuyConfirm::move(SUB_SCREEN* wk)
         voicePlay(wk, msg_tbl[0x15].voice);
         break;
     case 3:
-        wk->field_0x330->side_board->rmPiece(wk->field_0x330->extra);
-        wk->field_0x330->inHandExtraPiece();
-        wk->field_0x330->board = wk->field_0x330->side_board;
+        wk->pzl_player->side_board->rmPiece(wk->pzl_player->extra);
+        wk->pzl_player->inHandExtraPiece();
+        wk->pzl_player->board = wk->pzl_player->side_board;
         change(2, wk);
         IdSub.unitPtr(0xF9, ID_SHOP_ITEM)->stop_flag |= 0xF;
         break;
@@ -1841,7 +1841,7 @@ void BuyPuzzleEnd::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
 
-    if (wk->field_0x330->item_case->search(wk->field_0x330->extra)) {
+    if (wk->pzl_player->item_case->search(wk->pzl_player->extra)) {
         buyItem(wk);
         change(1, wk);
         voicePlay(wk, msg_tbl[0x15].voice);
@@ -1860,7 +1860,7 @@ void BuyPuzzleEnd::quit(SUB_SCREEN* wk)
 static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     int top = shop->list_top;
 
     for (int i = 0; i < LINE_NUM; i++) {
@@ -1896,7 +1896,7 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
         ID_UNIT* name_unit = IdSub.unitPtr(line, ID_SHOP_LIST);
         if (i == shop->cursor) {
             ID_UNIT* unit = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
-            PSVECAdd(&line_unit->parent->field_0xd0, &line_unit->pos, &unit->pos);
+            PSVECAdd(&line_unit->parent->now_pos, &line_unit->pos, &unit->pos);
         }
         ID_UNIT* cursor = IdSub.unitPtr(0x3F, ID_SHOP_LIST);
         if (on) {
@@ -1907,7 +1907,7 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
         u16 id = info->id;
         {
             Vec pos;
-            PSVECAdd(&name_unit->parent->field_0xd0, &name_unit->pos, &pos);
+            PSVECAdd(&name_unit->parent->now_pos, &name_unit->pos, &pos);
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             u8 no = line + 8;
@@ -1915,7 +1915,7 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
             cMes.MesSet(id, x, y, 0x200A8, no, color, 4);
             cMes.setOt(no, 13, 6);
         }
-        if (wk->field_0x398->levelNew(info->id)) {
+        if (wk->merchant->levelNew(info->id)) {
             IdSub.unitPtr(0x80 + line, ID_SHOP_LIST)->be_flag |= 8;
         }
         if (i == shop->cursor) {
@@ -1936,7 +1936,7 @@ static void dispLvUpList(SUB_SCREEN* wk, int line_num, bool on)
 static void dispLvUpItem(SUB_SCREEN* wk, bool on)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     ID_UNIT* value_unit = NULL;
     ID_UNIT* level_unit = NULL;
     ID_UNIT* next_unit = NULL;
@@ -1974,7 +1974,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
         {
             Vec pos;
             unit = IdSub.unitPtr(kind, ID_SHOP_LIST);
-            PSVECAdd(&unit->parent->field_0xd0, &unit->pos, &pos);
+            PSVECAdd(&unit->parent->now_pos, &unit->pos, &pos);
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             int no = kind + 8;
@@ -2093,7 +2093,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
         if (level <= level_max && level <= WeaponId2MaxLevel(item->id, kind)) {
             Vec pos;
             ID_UNIT* unit = IdSub.unitPtr(0x40 + kind, ID_SHOP_LIST);
-            PSVECAdd(&unit->parent->field_0xd0, &unit->pos, &pos);
+            PSVECAdd(&unit->parent->now_pos, &unit->pos, &pos);
             dispPrice(ID_SHOP_PRICE + kind, 0, merchant->levelupPrice(item, kind, level), &pos, disp_price);
         } else {
             dispPrice(ID_SHOP_PRICE + kind, 0, 0, NULL, 0);
@@ -2102,7 +2102,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
     if (merchant->specialTunable(item)) {
         Vec pos;
         ID_UNIT* price_unit = IdSub.unitPtr(0x44, ID_SHOP_LIST);
-        PSVECAdd(&price_unit->parent->field_0xd0, &price_unit->pos, &pos);
+        PSVECAdd(&price_unit->parent->now_pos, &price_unit->pos, &pos);
         int price = 0;
         for (int i = 0; i < KIND_NUM; i++) {
             int level_max = merchant->levelMax(item->id, i);
@@ -2114,7 +2114,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
         {
             Vec pos;
             unit = IdSub.unitPtr(4, ID_SHOP_LIST);
-            PSVECAdd(&unit->parent->field_0xd0, &unit->pos, &pos);
+            PSVECAdd(&unit->parent->now_pos, &unit->pos, &pos);
             int x = (int)((pos.x + 320.0f) * 0.8f);
             int y = (int)((240.0f - pos.y) * 0.8f);
             cMes.setLayout(12, (MessageControl::LAYOUT_TYPE)6);
@@ -2129,7 +2129,7 @@ static void dispLvUpItem(SUB_SCREEN* wk, bool on)
 void LvUpMenuSelect::init(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     ID_UNIT* unit;
 
     shop->list_num = merchant->levelupItemNum();
@@ -2150,7 +2150,7 @@ void LvUpMenuSelect::init(SUB_SCREEN* wk)
 void LvUpMenuSelect::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
 
     moveItemModel();
     cItem* item = merchant->levelupItemPtr(shop->cursor);
@@ -2265,7 +2265,7 @@ void LvUpItemSelect::init(SUB_SCREEN* wk)
 void LvUpItemSelect::move(SUB_SCREEN* wk)
 {
     SS_SHOP_WORK* shop = wk->shop;
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     cItem* item = merchant->levelupItemPtr(shop->cursor);
 
     dispLevel(item, item->id, true, 1);
@@ -2364,7 +2364,7 @@ void LvUpItemSelect::move(SUB_SCREEN* wk)
 
 void LvUpConfirm::init(SUB_SCREEN* wk)
 {
-    Merchant* merchant = wk->field_0x398;
+    Merchant* merchant = wk->merchant;
     SS_SHOP_WORK* shop = wk->shop;
 
     level[0] = shop->item->powerLevel();
@@ -2860,9 +2860,9 @@ static void moveItemModel()
     Vec scrn;
     Vec pos;
 
-    scrn.x = unit->field_0x10[3][0];
-    scrn.y = unit->field_0x10[3][1];
-    scrn.z = unit->field_0x10[3][2];
+    scrn.x = unit->mat[3][0];
+    scrn.y = unit->mat[3][1];
+    scrn.z = unit->mat[3][2];
     getWorldPos(&scrn, &pos);
     mod->pos.x = pos.x;
     mod->pos.y = pos.y;

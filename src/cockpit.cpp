@@ -327,8 +327,8 @@ void LifeMeter::move()
         wave->g1 = (u8)color2[1];
         wave->b1 = (u8)color2[2];
         wave->a1 = 0xFF;
-        wave->field_0x1a8 = pl_color->field_0x1a8;
-        wave->field_0xaf |= 4;
+        wave->color_time = pl_color->color_time;
+        wave->loop_flag |= 4;
     }
     switch (getSubLifeLevel()) {
     case 0:
@@ -352,8 +352,8 @@ void LifeMeter::move()
         wave->g1 = (u8)sub_color2[1];
         wave->b1 = (u8)sub_color2[2];
         wave->a1 = 0xFF;
-        wave->field_0x1a8 = sub_color_unit->field_0x1a8;
-        wave->field_0xaf |= 4;
+        wave->color_time = sub_color_unit->color_time;
+        wave->loop_flag |= 4;
     }
 
     {
@@ -433,7 +433,7 @@ void LifeMeter::fix(u32 in)
         unit->stop_flag |= 0xF;
         IdSys.setTime(unit, 0);
     } else {
-        HERMITE_1_PTR* path = unit->field_0x1a0;
+        HERMITE_1_PTR* path = unit->path_time;
         u8 time = (u8)path->point[path->num - 1].time;
 
         unit->stop_flag &= 0xF0;
@@ -1103,7 +1103,7 @@ void CountDown::save(COUNT_DOWN_SAVE* save)
         if (unit->be_flag & 8) {
             save->is_disp = 1;
             save->field_0x0c = unit->stop_flag;
-            save->time = unit->field_0xaa;
+            save->time = unit->color_frame;
             disp(false);
         }
     }

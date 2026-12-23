@@ -149,7 +149,7 @@ void setEasyExt3(char* ext)
 
 int OptionOpenCheck()
 {
-    if (SubScreenWk.field_0x3c > 0 || STA_CK(STATUS_FLAG_15)) {
+    if (SubScreenWk.wait_time > 0 || STA_CK(STATUS_FLAG_15)) {
         return 0;
     }
     if (STA_CK(STATUS_FLAG_19)) {
@@ -178,7 +178,7 @@ void OptionScreen::init(u32 t)
     IdSys.set((_ID_FILE_HEADER*)OptData(9), 0xFF, (ID_CLASS)ID_OPTION_BACK, 13, 4, 0);
     if (type) {
         ID_UNIT* unit = IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK);
-        HERMITE_1_PTR* path = unit->field_0x1a8;
+        HERMITE_1_PTR* path = unit->color_time;
 
         IdSys.setTime(unit, path->point[path->num - 1].time);
     }
@@ -329,9 +329,9 @@ static int topMove(OptionScreen* opt)
             break;
         }
         if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_01)) {
-            opt->field_0x13 = 1;
+            opt->wide = 1;
         } else {
-            opt->field_0x13 = 0;
+            opt->wide = 0;
         }
         opt->screen = 1;
         opt->line = 0;
@@ -535,7 +535,7 @@ static int retryMove(OptionScreen* opt)
             IdSys.set((_ID_FILE_HEADER*)OptData(9), 0xFF, (ID_CLASS)ID_OPTION_BACK, 13, 4, 0);
 
             ID_UNIT* back = IdSys.unitPtr(0, (ID_CLASS)ID_OPTION_BACK);
-            HERMITE_1_PTR* path = back->field_0x1a8;
+            HERMITE_1_PTR* path = back->color_time;
 
             IdSys.setTime(back, path->point[path->num - 1].time);
             IdSys.kill(0xFF, (ID_CLASS)ID_OPTION);
@@ -863,9 +863,9 @@ static int screenMove(OptionScreen* opt)
         optionSe(0x39);
         if (opt->line != 1) {
             if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_01)) {
-                opt->field_0x13 = 1;
+                opt->wide = 1;
             } else {
-                opt->field_0x13 = 0;
+                opt->wide = 0;
             }
         }
     } else if (Key.trg & KEY_OK) {
@@ -873,7 +873,7 @@ static int screenMove(OptionScreen* opt)
         case 0:
             break;
         case 1:
-            if (opt->field_0x13) {
+            if (opt->wide) {
                 Flg_on(&pSys->field_0x00, SAVE_FLAG_01);
             } else {
                 Flg_off(&pSys->field_0x00, SAVE_FLAG_01);
@@ -903,14 +903,14 @@ static int screenMove(OptionScreen* opt)
             break;
         }
         case 1:
-            old = opt->field_0x13;
+            old = opt->wide;
             if (Key.trg & KEY_LEFT) {
-                opt->field_0x13 = 1;
+                opt->wide = 1;
             }
             if (Key.trg & KEY_RIGHT) {
-                opt->field_0x13 = 0;
+                opt->wide = 0;
             }
-            if (old != opt->field_0x13) {
+            if (old != opt->wide) {
                 optionSe(0x35);
                 goto disp;
             }
@@ -929,9 +929,9 @@ static int screenMove(OptionScreen* opt)
         if (old != opt->line) {
             if (opt->line != 1) {
                 if (Flg_ck(&pSys->field_0x00, SAVE_FLAG_01)) {
-                    opt->field_0x13 = 1;
+                    opt->wide = 1;
                 } else {
-                    opt->field_0x13 = 0;
+                    opt->wide = 0;
                 }
             }
             optionSe(0x34);
@@ -1001,7 +1001,7 @@ disp:
             setColor(unit, 0xFF, 0xFF, 0xFF, 0xFF);
         }
     }
-    if (opt->field_0x13) {
+    if (opt->wide) {
         off = IdSys.unitPtr(0xF3, (ID_CLASS)ID_OPTION);
         on = IdSys.unitPtr(0xF2, (ID_CLASS)ID_OPTION);
     } else {

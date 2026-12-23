@@ -632,12 +632,12 @@ int getAreaNo(u32 room)
         case 0x304:
         case 0x305:
             area = AREA_3B;
-            if (SubScreenWk.field_0x2c == 2 && SubScreenWk.field_0x30 && room == 0x304) {
+            if (SubScreenWk.open_flag == 2 && SubScreenWk.attr && room == 0x304) {
                 area = AREA_3C;
             }
             break;
         case 0x306:
-            if (SubScreenWk.field_0x1a0[3][1] >= 2000.0f) {
+            if (SubScreenWk.pl_mat[3][1] >= 2000.0f) {
                 area = AREA_3C;
             } else {
                 area = AREA_3B;
@@ -861,7 +861,7 @@ void markPlayerDisp(SUB_SCREEN* wk, bool on)
         unit->be_flag &= ~8;
     } else {
         unit = IdSub.unitPtr(0, ID_MAP_MARK);
-        setPlayerMark(unit, wk->field_0x2e0);
+        setPlayerMark(unit, wk->pl_map_mat);
         unit->be_flag |= 8;
         unit = IdSub.unitPtr(1, ID_MAP_MARK);
         if (pSUB && pSUB->id == 3) {
@@ -888,9 +888,9 @@ void markGoalInit(SUB_SCREEN* wk)
 
     map->goal = new (map->model_work[0]) cModel;
     if (area_mark[map->area].goal) {
-        map->goal->modelInit(DataAdr(wk->field_0x268, 6), DataAdr(wk->field_0x264, 16));
+        map->goal->modelInit(DataAdr(wk->map_data2, 6), DataAdr(wk->map_data, 16));
     } else {
-        map->goal->modelInit(DataAdr(wk->field_0x264, 15), DataAdr(wk->field_0x264, 16));
+        map->goal->modelInit(DataAdr(wk->map_data, 15), DataAdr(wk->map_data, 16));
     }
     SetMarkModel(map->goal);
 }
@@ -993,9 +993,9 @@ void markMerchantInit(SUB_SCREEN* wk)
 
     map->merchant = new (map->model_work[1]) cModel;
     if (area_mark[map->area].merchant) {
-        map->merchant->modelInit(DataAdr(wk->field_0x268, 7), DataAdr(wk->field_0x264, 16));
+        map->merchant->modelInit(DataAdr(wk->map_data2, 7), DataAdr(wk->map_data, 16));
     } else {
-        map->merchant->modelInit(DataAdr(wk->field_0x264, 15), DataAdr(wk->field_0x264, 16));
+        map->merchant->modelInit(DataAdr(wk->map_data, 15), DataAdr(wk->map_data, 16));
     }
     SetMarkModel(map->merchant);
 }
@@ -1135,9 +1135,9 @@ void markTreasureInit(SUB_SCREEN* wk)
 
     map->treasure = new (map->model_work[2]) cModel;
     if (area_mark[map->area].treasure) {
-        map->treasure->modelInit(DataAdr(wk->field_0x268, 8), DataAdr(wk->field_0x264, 16));
+        map->treasure->modelInit(DataAdr(wk->map_data2, 8), DataAdr(wk->map_data, 16));
     } else {
-        map->treasure->modelInit(DataAdr(wk->field_0x264, 15), DataAdr(wk->field_0x264, 16));
+        map->treasure->modelInit(DataAdr(wk->map_data, 15), DataAdr(wk->map_data, 16));
     }
     {
         cModel* model = map->treasure;
@@ -1262,9 +1262,9 @@ void markCoinInit(SUB_SCREEN* wk)
 
     map->coin = new (map->model_work[3]) cModel;
     if (area_mark[map->area].coin) {
-        map->coin->modelInit(DataAdr(wk->field_0x268, 9), DataAdr(wk->field_0x264, 16));
+        map->coin->modelInit(DataAdr(wk->map_data2, 9), DataAdr(wk->map_data, 16));
     } else {
-        map->coin->modelInit(DataAdr(wk->field_0x264, 15), DataAdr(wk->field_0x264, 16));
+        map->coin->modelInit(DataAdr(wk->map_data, 15), DataAdr(wk->map_data, 16));
     }
     {
         cModel* model = map->coin;
@@ -1318,7 +1318,7 @@ void markCoinDisp(SUB_SCREEN* wk, bool on)
             unit = IdNum.unitPtr(i, ID_MAP_COIN);
             if (i < map->coin_num && (getCoinPos(wk, i, &pos), mapPos2screenPos(&pos, &scrn))) {
                 unit->pos = scrn;
-                if (checkCoin(wk->field_0x220, i)) {
+                if (checkCoin(wk->map_no, i)) {
                     unit->be_flag |= 8;
                 } else {
                     unit->be_flag &= ~8;
@@ -1335,7 +1335,7 @@ void markCoinDisp(SUB_SCREEN* wk, bool on)
         }
         rest = 0;
         for (int j = 0; j < map->coin_num; j++) {
-            if (checkCoin(wk->field_0x220, j)) {
+            if (checkCoin(wk->map_no, j)) {
                 rest++;
             }
         }
@@ -1370,9 +1370,9 @@ void markSaveInit(SUB_SCREEN* wk)
 
     map->save = new (map->model_work[4]) cModel;
     if (area_mark[map->area].save) {
-        map->save->modelInit(DataAdr(wk->field_0x268, 10), DataAdr(wk->field_0x264, 16));
+        map->save->modelInit(DataAdr(wk->map_data2, 10), DataAdr(wk->map_data, 16));
     } else {
-        map->save->modelInit(DataAdr(wk->field_0x264, 15), DataAdr(wk->field_0x264, 16));
+        map->save->modelInit(DataAdr(wk->map_data, 15), DataAdr(wk->map_data, 16));
     }
     {
         cModel* model = map->save;
@@ -1851,30 +1851,30 @@ static int getRoomState(u16 room)
     }
     switch (room) {
     case 0x217:
-        return room == SubScreenWk.field_0x222 ? ROOM_NOW : ROOM_HIDDEN;
+        return room == SubScreenWk.room_no ? ROOM_NOW : ROOM_HIDDEN;
     case 0x227:
-        if (SubScreenWk.field_0x222 == 0x228) {
+        if (SubScreenWk.room_no == 0x228) {
             return ROOM_HIDDEN;
         }
         break;
     case 0x228:
-        if (SubScreenWk.field_0x222 == 0x227) {
+        if (SubScreenWk.room_no == 0x227) {
             return ROOM_HIDDEN;
         }
         break;
     case 0x30F:
-        if (SubScreenWk.field_0x222 == 0x334) {
+        if (SubScreenWk.room_no == 0x334) {
             return ROOM_NOW;
         }
         break;
     case 0x334:
-        if (SubScreenWk.field_0x222 == 0x30F) {
+        if (SubScreenWk.room_no == 0x30F) {
             return ROOM_NOW;
         }
         break;
     case 0x509:
-        if (SubScreenWk.field_0x222 == 0x507) {
-            if (SubScreenWk.field_0x322 == 1) {
+        if (SubScreenWk.room_no == 0x507) {
+            if (SubScreenWk.pl_floor == 1) {
                 return ROOM_NOW;
             }
             return !RoomData.checkPassed(0x509, 0) ? ROOM_NOT_PASSED : ROOM_PASSED;
@@ -1883,11 +1883,11 @@ static int getRoomState(u16 room)
     case 0x507:
         break;
     }
-    if (SCF_CK((SCENARIO_FLAG)flag->field_0x04)) {
+    if (SCF_CK((SCENARIO_FLAG)flag->hide_flag)) {
         return ROOM_HIDDEN;
     }
     /* The village has two rooms with the same number in the map. */
-    if (SubScreenWk.field_0x222 == 0x214) {
+    if (SubScreenWk.room_no == 0x214) {
         if (SCF_CK(SCENARIO_FLAG_21)) {
             if (room == 0x814) {
                 return ROOM_NOW;
@@ -1895,7 +1895,7 @@ static int getRoomState(u16 room)
         } else if (room == 0x214) {
             return ROOM_NOW;
         }
-    } else if (room == SubScreenWk.field_0x222) {
+    } else if (room == SubScreenWk.room_no) {
         return ROOM_NOW;
     }
     if (room == 0x814) {
@@ -1904,8 +1904,8 @@ static int getRoomState(u16 room)
         no = room;
     }
     passed = RoomData.checkPassed(no, 0);
-    if (SCF_CK((SCENARIO_FLAG)flag->field_0x08) || passed) {
-        if (SCF_CK((SCENARIO_FLAG)flag->field_0x0c)) {
+    if (SCF_CK((SCENARIO_FLAG)flag->show_flag) || passed) {
+        if (SCF_CK((SCENARIO_FLAG)flag->clear_flag)) {
             return ROOM_CLEARED;
         } else if (passed) {
             return ROOM_PASSED;
@@ -1939,72 +1939,72 @@ int mapDataInit_St1(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x100;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x101;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x102;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x103;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x104;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x105;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     p->room = 0x106;
-    p->data = (u32*)DataAdr(wk->field_0x268, 17);
+    p->data = (u32*)DataAdr(wk->map_data2, 17);
     p++;
     p->room = 0x107;
-    p->data = (u32*)DataAdr(wk->field_0x268, 18);
+    p->data = (u32*)DataAdr(wk->map_data2, 18);
     p++;
     p->room = 0x108;
-    p->data = (u32*)DataAdr(wk->field_0x268, 19);
+    p->data = (u32*)DataAdr(wk->map_data2, 19);
     p++;
     p->room = 0x109;
-    p->data = (u32*)DataAdr(wk->field_0x268, 20);
+    p->data = (u32*)DataAdr(wk->map_data2, 20);
     p++;
     p->room = 0x10A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 21);
+    p->data = (u32*)DataAdr(wk->map_data2, 21);
     p++;
     p->room = 0x10B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 22);
+    p->data = (u32*)DataAdr(wk->map_data2, 22);
     p++;
     p->room = 0x10C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 23);
+    p->data = (u32*)DataAdr(wk->map_data2, 23);
     p++;
     p->room = 0x10D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 24);
+    p->data = (u32*)DataAdr(wk->map_data2, 24);
     p->ang = -40.0f;
     p++;
     p->room = 0x10E;
-    p->data = (u32*)DataAdr(wk->field_0x268, 25);
+    p->data = (u32*)DataAdr(wk->map_data2, 25);
     p++;
     p->room = 0x10F;
-    p->data = (u32*)DataAdr(wk->field_0x268, 26);
+    p->data = (u32*)DataAdr(wk->map_data2, 26);
     p++;
     p->room = 0x117;
-    p->data = (u32*)DataAdr(wk->field_0x268, 27);
+    p->data = (u32*)DataAdr(wk->map_data2, 27);
     p->ang = -70.0f;
     p++;
     p->room = 0x11C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 28);
+    p->data = (u32*)DataAdr(wk->map_data2, 28);
     p++;
     p->room = 0x11D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 29);
+    p->data = (u32*)DataAdr(wk->map_data2, 29);
     p++;
     p->room = 0x11E;
-    p->data = (u32*)DataAdr(wk->field_0x268, 30);
+    p->data = (u32*)DataAdr(wk->map_data2, 30);
     p++;
     p->room = 0x11F;
-    p->data = (u32*)DataAdr(wk->field_0x268, 31);
+    p->data = (u32*)DataAdr(wk->map_data2, 31);
     p++;
     p->room = 0x200;
-    p->data = (u32*)DataAdr(wk->field_0x268, 32);
+    p->data = (u32*)DataAdr(wk->map_data2, 32);
     p++;
     return p - g_map_data;
 }
@@ -2014,89 +2014,89 @@ int mapDataInit_St2A(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x200;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x201;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x202;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x203;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x204;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x205;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     p->room = 0x206;
-    p->data = (u32*)DataAdr(wk->field_0x268, 17);
+    p->data = (u32*)DataAdr(wk->map_data2, 17);
     p++;
     p->room = 0x207;
-    p->data = (u32*)DataAdr(wk->field_0x268, 18);
+    p->data = (u32*)DataAdr(wk->map_data2, 18);
     p++;
     p->room = 0x208;
-    p->data = (u32*)DataAdr(wk->field_0x268, 19);
+    p->data = (u32*)DataAdr(wk->map_data2, 19);
     p++;
     p->room = 0x209;
-    p->data = (u32*)DataAdr(wk->field_0x268, 20);
+    p->data = (u32*)DataAdr(wk->map_data2, 20);
     p++;
     p->room = 0x20A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 21);
+    p->data = (u32*)DataAdr(wk->map_data2, 21);
     p++;
     p->room = 0x20B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 22);
+    p->data = (u32*)DataAdr(wk->map_data2, 22);
     p++;
     p->room = 0x20C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 23);
+    p->data = (u32*)DataAdr(wk->map_data2, 23);
     p++;
     p->room = 0x20D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 24);
+    p->data = (u32*)DataAdr(wk->map_data2, 24);
     p++;
     p->room = 0x20E;
-    p->data = (u32*)DataAdr(wk->field_0x268, 25);
+    p->data = (u32*)DataAdr(wk->map_data2, 25);
     p++;
     p->room = 0x20F;
-    p->data = (u32*)DataAdr(wk->field_0x268, 26);
+    p->data = (u32*)DataAdr(wk->map_data2, 26);
     p++;
     p->room = 0x210;
-    p->data = (u32*)DataAdr(wk->field_0x268, 27);
+    p->data = (u32*)DataAdr(wk->map_data2, 27);
     p++;
     p->room = 0x211;
-    p->data = (u32*)DataAdr(wk->field_0x268, 28);
+    p->data = (u32*)DataAdr(wk->map_data2, 28);
     p++;
     p->room = 0x212;
-    p->data = (u32*)DataAdr(wk->field_0x268, 29);
+    p->data = (u32*)DataAdr(wk->map_data2, 29);
     p++;
     p->room = 0x213;
-    p->data = (u32*)DataAdr(wk->field_0x268, 30);
+    p->data = (u32*)DataAdr(wk->map_data2, 30);
     p++;
     p->room = 0x214;
-    p->data = (u32*)DataAdr(wk->field_0x268, 31);
+    p->data = (u32*)DataAdr(wk->map_data2, 31);
     p++;
     p->room = 0x215;
-    p->data = (u32*)DataAdr(wk->field_0x268, 32);
+    p->data = (u32*)DataAdr(wk->map_data2, 32);
     p++;
     p->room = 0x216;
-    p->data = (u32*)DataAdr(wk->field_0x268, 33);
+    p->data = (u32*)DataAdr(wk->map_data2, 33);
     p++;
     p->room = 0x217;
-    p->data = (u32*)DataAdr(wk->field_0x268, 34);
+    p->data = (u32*)DataAdr(wk->map_data2, 34);
     p++;
     p->room = 0x218;
-    p->data = (u32*)DataAdr(wk->field_0x268, 35);
+    p->data = (u32*)DataAdr(wk->map_data2, 35);
     p++;
     p->room = 0x219;
-    p->data = (u32*)DataAdr(wk->field_0x268, 36);
+    p->data = (u32*)DataAdr(wk->map_data2, 36);
     p++;
     p->room = 0x222;
-    p->data = (u32*)DataAdr(wk->field_0x268, 37);
+    p->data = (u32*)DataAdr(wk->map_data2, 37);
     p->ang = -90.0f;
     p++;
     p->room = 0x814;
-    p->data = (u32*)DataAdr(wk->field_0x268, 38);
+    p->data = (u32*)DataAdr(wk->map_data2, 38);
     p++;
     return p - g_map_data;
 }
@@ -2106,40 +2106,40 @@ int mapDataInit_St2B(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x21D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x220;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x221;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x223;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x224;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x225;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     p->room = 0x226;
-    p->data = (u32*)DataAdr(wk->field_0x268, 17);
+    p->data = (u32*)DataAdr(wk->map_data2, 17);
     p->ang = -90.0f;
     p++;
     p->room = 0x227;
-    p->data = (u32*)DataAdr(wk->field_0x268, 18);
+    p->data = (u32*)DataAdr(wk->map_data2, 18);
     p->ang = -90.0f;
     p++;
     p->room = 0x228;
-    p->data = (u32*)DataAdr(wk->field_0x268, 19);
+    p->data = (u32*)DataAdr(wk->map_data2, 19);
     p->ang = -90.0f;
     p++;
     p->room = 0x229;
-    p->data = (u32*)DataAdr(wk->field_0x268, 20);
+    p->data = (u32*)DataAdr(wk->map_data2, 20);
     p++;
     p->room = 0x22A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 21);
+    p->data = (u32*)DataAdr(wk->map_data2, 21);
     p->ang = -90.0f;
     p++;
     return p - g_map_data;
@@ -2150,11 +2150,11 @@ int mapDataInit_St2C(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x21A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p->ang = -90.0f;
     p++;
     p->room = 0x21B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p->ang = -90.0f;
     p++;
     return p - g_map_data;
@@ -2165,7 +2165,7 @@ int mapDataInit_St3A(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x300;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2175,19 +2175,19 @@ int mapDataInit_St3B(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x301;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x303;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x304;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x305;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x306;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     return p - g_map_data;
 }
@@ -2197,28 +2197,28 @@ int mapDataInit_St3C(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x306;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x307;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x308;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x309;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x30A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x30B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     p->room = 0x30C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 17);
+    p->data = (u32*)DataAdr(wk->map_data2, 17);
     p++;
     p->room = 0x30E;
-    p->data = (u32*)DataAdr(wk->field_0x268, 18);
+    p->data = (u32*)DataAdr(wk->map_data2, 18);
     p++;
     return p - g_map_data;
 }
@@ -2228,22 +2228,22 @@ int mapDataInit_St3D(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x310;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x311;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x30D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x30F;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x312;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x334;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     return p - g_map_data;
 }
@@ -2253,43 +2253,43 @@ int mapDataInit_St3E(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x315;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x316;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x317;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x318;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x31A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x31B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     p->room = 0x31D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 17);
+    p->data = (u32*)DataAdr(wk->map_data2, 17);
     p++;
     p->room = 0x31C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 18);
+    p->data = (u32*)DataAdr(wk->map_data2, 18);
     p++;
     p->room = 0x320;
-    p->data = (u32*)DataAdr(wk->field_0x268, 19);
+    p->data = (u32*)DataAdr(wk->map_data2, 19);
     p++;
     p->room = 0x321;
-    p->data = (u32*)DataAdr(wk->field_0x268, 20);
+    p->data = (u32*)DataAdr(wk->map_data2, 20);
     p++;
     p->room = 0x325;
-    p->data = (u32*)DataAdr(wk->field_0x268, 21);
+    p->data = (u32*)DataAdr(wk->map_data2, 21);
     p++;
     p->room = 0x326;
-    p->data = (u32*)DataAdr(wk->field_0x268, 22);
+    p->data = (u32*)DataAdr(wk->map_data2, 22);
     p++;
     p->room = 0x327;
-    p->data = (u32*)DataAdr(wk->field_0x268, 23);
+    p->data = (u32*)DataAdr(wk->map_data2, 23);
     p++;
     return p - g_map_data;
 }
@@ -2299,19 +2299,19 @@ int mapDataInit_St3F(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x329;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x330;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x331;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x332;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x333;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     return p - g_map_data;
 }
@@ -2321,7 +2321,7 @@ int mapDataInit_St4A(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x400;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2331,7 +2331,7 @@ int mapDataInit_St4B(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x402;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2341,7 +2341,7 @@ int mapDataInit_St4C(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x403;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2351,7 +2351,7 @@ int mapDataInit_St4D(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x404;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2361,7 +2361,7 @@ int mapDataInit_St4E(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x405;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2371,7 +2371,7 @@ int mapDataInit_St4F(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x406;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2381,28 +2381,28 @@ int mapDataInit_St4G(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x40A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x40B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x40C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x40D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x40E;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x40F;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     p->room = 0x410;
-    p->data = (u32*)DataAdr(wk->field_0x268, 17);
+    p->data = (u32*)DataAdr(wk->map_data2, 17);
     p++;
     p->room = 0x411;
-    p->data = (u32*)DataAdr(wk->field_0x268, 18);
+    p->data = (u32*)DataAdr(wk->map_data2, 18);
     p++;
     return p - g_map_data;
 }
@@ -2412,16 +2412,16 @@ int mapDataInit_St5A(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x500;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x501;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x502;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x503;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p->ang = -70.0f;
     p++;
     return p - g_map_data;
@@ -2432,31 +2432,31 @@ int mapDataInit_St5B(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x504;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x505;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x506;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x507;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x508;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     p->room = 0x509;
-    p->data = (u32*)DataAdr(wk->field_0x268, 16);
+    p->data = (u32*)DataAdr(wk->map_data2, 16);
     p++;
     p->room = 0x50A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 17);
+    p->data = (u32*)DataAdr(wk->map_data2, 17);
     p++;
     p->room = 0x50B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 18);
+    p->data = (u32*)DataAdr(wk->map_data2, 18);
     p++;
     p->room = 0x520;
-    p->data = (u32*)DataAdr(wk->field_0x268, 19);
+    p->data = (u32*)DataAdr(wk->map_data2, 19);
     p++;
     return p - g_map_data;
 }
@@ -2466,19 +2466,19 @@ int mapDataInit_St5C(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x50C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x50D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x50E;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x50F;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x510;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     return p - g_map_data;
 }
@@ -2488,10 +2488,10 @@ int mapDataInit_St5D(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x512;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x514;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     return p - g_map_data;
 }
@@ -2501,7 +2501,7 @@ int mapDataInit_St5E(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x513;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     return p - g_map_data;
 }
@@ -2511,13 +2511,13 @@ int mapDataInit_St5F(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x515;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x516;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x517;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     return p - g_map_data;
 }
@@ -2527,19 +2527,19 @@ int mapDataInit_St5G(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x518;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x519;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x51A;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     p->room = 0x51B;
-    p->data = (u32*)DataAdr(wk->field_0x268, 14);
+    p->data = (u32*)DataAdr(wk->map_data2, 14);
     p++;
     p->room = 0x51C;
-    p->data = (u32*)DataAdr(wk->field_0x268, 15);
+    p->data = (u32*)DataAdr(wk->map_data2, 15);
     p++;
     return p - g_map_data;
 }
@@ -2549,13 +2549,13 @@ int mapDataInit_St5H(SUB_SCREEN* wk)
     MAP_DATA* p = g_map_data;
 
     p->room = 0x51D;
-    p->data = (u32*)DataAdr(wk->field_0x268, 11);
+    p->data = (u32*)DataAdr(wk->map_data2, 11);
     p++;
     p->room = 0x51E;
-    p->data = (u32*)DataAdr(wk->field_0x268, 12);
+    p->data = (u32*)DataAdr(wk->map_data2, 12);
     p++;
     p->room = 0x51F;
-    p->data = (u32*)DataAdr(wk->field_0x268, 13);
+    p->data = (u32*)DataAdr(wk->map_data2, 13);
     p++;
     return p - g_map_data;
 }
@@ -2645,13 +2645,13 @@ static void mapDataInit(SUB_SCREEN* wk)
         g_data_num = mapDataInit_St5H(wk);
         break;
     }
-    wk->field_0x321 = 0;
+    wk->room_model_num = 0;
     wk->map->room_idx = -1;
     for (int i = 0; i < g_data_num; i++) {
         MAP_DATA* map = &g_map_data[i];
 
-        wk->field_0x321 += getMapModelNum(map);
-        if (wk->field_0x222 == map->room) {
+        wk->room_model_num += getMapModelNum(map);
+        if (wk->room_no == map->room) {
             wk->map->room_idx = i;
         }
     }
@@ -2660,7 +2660,7 @@ static void mapDataInit(SUB_SCREEN* wk)
 /* The models of the screen come from managers of their own. */
 static void mapManagerInit(SUB_SCREEN* wk)
 {
-    wk->field_0x38 |= 1;
+    wk->model_flag |= 1;
     sscrnModInfoMgr.roomInit();
     sscrnModInfoMgr.arrayAlloc(0x80);
     sscrnPartsMgr.roomInit();
@@ -2719,7 +2719,7 @@ static void mapModelInit(SUB_SCREEN* wk)
         for (j = 0; j < num; j++) {
             MapMgr.create(i, no);
             model = MapMgr.at(no);
-            model->modelInit(getMapModel(&g_map_data[i], j), DataAdr(wk->field_0x264, 14));
+            model->modelInit(getMapModel(&g_map_data[i], j), DataAdr(wk->map_data, 14));
             if (g_map_data[i].room == 0x10E) {
                 model->sca.x = 10.0f;
                 model->sca.y = 10.0f;
@@ -2737,7 +2737,7 @@ static void mapModelInit(SUB_SCREEN* wk)
     }
 
     if (wk->map->room_idx == -1) {
-        PSMTXIdentity(wk->field_0x2e0);
+        PSMTXIdentity(wk->pl_map_mat);
     } else {
         u32 wide;
 
@@ -2756,16 +2756,16 @@ static void mapModelInit(SUB_SCREEN* wk)
             wide = 0;
             break;
         }
-        mapPositionCheck(room_sat, map_sat, wk->field_0x1a0,
-            MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->mat, wk->field_0x2e0,
+        mapPositionCheck(room_sat, map_sat, wk->pl_mat,
+            MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->mat, wk->pl_map_mat,
             g_map_data[wk->map->room_idx].ang, getMapModelNum(&g_map_data[wk->map->room_idx]) - 1, wide);
         if (pSUB && pSUB->id == 3) {
-            mapPositionCheck(room_sat, map_sat, wk->field_0x1e0,
+            mapPositionCheck(room_sat, map_sat, wk->sub_mat,
                 MapMgr.room(wk->map->room_idx, 0)->getPartsPtr(0)->mat, wk->map->sub_mat,
                 g_map_data[wk->map->room_idx].ang, getMapModelNum(&g_map_data[wk->map->room_idx]) - 1, wide);
         }
     }
-    wk->field_0x322 = RoundFloat(wk->field_0x2e0[3][1] / 100.0f);
+    wk->pl_floor = RoundFloat(wk->pl_map_mat[3][1] / 100.0f);
 
     no = 0;
     for (i = 0; i < g_data_num; i++) {
@@ -2782,7 +2782,7 @@ static void mapModelInit(SUB_SCREEN* wk)
                 cParts* parts = model->getPartsPtr(0);
                 s8 floor = (int)(parts->mat[3][1] / 100.0f + 0.5f);
 
-                if (floor == wk->field_0x322) {
+                if (floor == wk->pl_floor) {
                     state = 0;
                 } else {
                     state = floor + 5;
@@ -2952,15 +2952,15 @@ static void doorModelInit(SUB_SCREEN* wk)
 {
     u8 num = Door_info_tbl[wk->map->area].num;
     MAP_DOOR_INFO* info = Door_info_tbl[wk->map->area].info;
-    s8 start = wk->field_0x321;
+    s8 start = wk->room_model_num;
 
     for (int i = 0; i < num; i++) {
-        u32 tex = DataAdr(wk->field_0x264, 13);
+        u32 tex = DataAdr(wk->map_data, 13);
         cMap* model;
 
         MapMgr.create(info[i].parts, start + i);
         model = MapMgr.at(start + i);
-        model->modelInit(info[i].parts == -1 ? DataAdr(wk->field_0x268, 4) : DataAdr(wk->field_0x264, 12), tex);
+        model->modelInit(info[i].parts == -1 ? DataAdr(wk->map_data2, 4) : DataAdr(wk->map_data, 12), tex);
         if (info[i].parts == -1) {
             model->partsMatCalc();
             model->partsWorldCalc();
@@ -2980,7 +2980,7 @@ static void doorModelInit(SUB_SCREEN* wk)
 /* Open doors, closed ones and those the player has a key for have different colors. */
 static void doorColorMove(SUB_SCREEN* wk)
 {
-    s8 start = wk->field_0x321;
+    s8 start = wk->room_model_num;
     u8 num = Door_info_tbl[wk->map->area].num;
     MAP_DOOR_INFO* info = Door_info_tbl[wk->map->area].info;
     ID_UNIT* color[3];
@@ -3143,15 +3143,15 @@ static void setFocusPoint(SUB_SCREEN* wk, CAMERA_POINT* point)
     Vec size;
     float height;
 
-    if ((wk->field_0x2c == 2 && wk->field_0x30 & 1) || DBG_CK(DEBUG_FLAG_63)) {
+    if ((wk->open_flag == 2 && wk->attr & 1) || DBG_CK(DEBUG_FLAG_63)) {
         switch (wk->map->area) {
         case AREA_4A:
         case AREA_4B:
         case AREA_4C:
         case AREA_4D:
-            p0.x = wk->field_0x2e0[3][0];
-            p0.y = wk->field_0x2e0[3][1];
-            p0.z = wk->field_0x2e0[3][2];
+            p0.x = wk->pl_map_mat[3][0];
+            p0.y = wk->pl_map_mat[3][1];
+            p0.z = wk->pl_map_mat[3][2];
             p1 = p0;
             p1.x -= focus_size_st4.x * 0.5f;
             p1.z += focus_size_st4.z * 0.5f;
@@ -3159,16 +3159,16 @@ static void setFocusPoint(SUB_SCREEN* wk, CAMERA_POINT* point)
             p0.z -= focus_size_st4.z * 0.5f;
             break;
         default:
-            p0.x = wk->field_0x2e0[3][0];
-            p0.y = wk->field_0x2e0[3][1];
-            p0.z = wk->field_0x2e0[3][2];
+            p0.x = wk->pl_map_mat[3][0];
+            p0.y = wk->pl_map_mat[3][1];
+            p0.z = wk->pl_map_mat[3][2];
             getGoalPos(wk, &p1);
             break;
         }
     } else {
-        p0.x = wk->field_0x2e0[3][0];
-        p0.y = wk->field_0x2e0[3][1];
-        p0.z = wk->field_0x2e0[3][2];
+        p0.x = wk->pl_map_mat[3][0];
+        p0.y = wk->pl_map_mat[3][1];
+        p0.z = wk->pl_map_mat[3][2];
         p1 = p0;
         p1.x -= focus_size.x * 0.5f;
         p1.z += focus_size.z * 0.5f;
@@ -3359,7 +3359,7 @@ public:
 
 void SsMapInit::init(SUB_SCREEN* wk)
 {
-    if (wk->field_0x2c == 2) {
+    if (wk->open_flag == 2) {
         step = 2;
     } else {
         step = 0;
@@ -3376,13 +3376,13 @@ void SsMapInit::move(SUB_SCREEN* wk)
         if (wk->exit_func(wk) != 1) {
             break;
         }
-        if (wk->field_0x2d6 == 2) {
-            wk->field_0x44 = 1;
+        if (wk->old_screen_no == 2) {
+            wk->model_off = 1;
         }
         IdSubErase();
         IdNumErase();
         IdFreeBuffer();
-        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, ID_MAP_FADE, 8, 1, 0);
+        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_MAP_FADE, 8, 1, 0);
         init_wait = 0;
         step++;
         break;
@@ -3395,10 +3395,10 @@ void SsMapInit::move(SUB_SCREEN* wk)
         IdSys.dispSw((ID_CLASS)0x21, false);
         IdSys.dispSw((ID_CLASS)0x32, false);
         sscrnDataFilename(wk, "ss_map.dat");
-        if (wk->field_0x2c == 2) {
-            map_read_id = DvdReadN((char*)wk, (u32)wk->field_0x250, 0, 0, 0, 1, SOURCE_FILE, 0x12BD);
+        if (wk->open_flag == 2) {
+            map_read_id = DvdReadN((char*)wk, (u32)wk->read_buff, 0, 0, 0, 1, SOURCE_FILE, 0x12BD);
         } else {
-            map_read_id = DvdReadN((char*)wk, (u32)wk->field_0x250, 0, 0, 0, 0, SOURCE_FILE, 0x12C0);
+            map_read_id = DvdReadN((char*)wk, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0x12C0);
         }
         if (map_read_id <= 0) {
             break;
@@ -3413,7 +3413,7 @@ void SsMapInit::move(SUB_SCREEN* wk)
         g_pBl = NULL;
         g_bl_flag = 0;
         IdAllocBuffer();
-        wk->field_0x44 = 0;
+        wk->model_off = 0;
         step++;
     case 3: {
         u32 mram_size;
@@ -3422,12 +3422,12 @@ void SsMapInit::move(SUB_SCREEN* wk)
         if (Dvd.ReadCheck(map_read_id, &mram_size, &aram_size, NULL) != 1) {
             break;
         }
-        wk->field_0x264 = wk->field_0x250;
-        wk->field_0x268 = (u32*)((u32)wk->field_0x250 + mram_size);
+        wk->map_data = wk->read_buff;
+        wk->map_data2 = (u32*)((u32)wk->read_buff + mram_size);
         step++;
     }
     case 4:
-        if (wk->field_0x2c == 2) {
+        if (wk->open_flag == 2) {
             FadeIn(0, 5);
         }
         change(0, wk);
@@ -3468,31 +3468,31 @@ void SsMapMain::init(SUB_SCREEN* wk)
     mode_select->setChild(1, read);
     now = focus;
 
-    IdTexDataLoad(DataAdr(wk->field_0x264, 4), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->map_data, 4), (TEX_OWNER)9);
     if (!IdSub.setCk(ID_MAP_FADE)) {
-        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, ID_MAP_FADE, 8, 1, 0);
+        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, ID_MAP_FADE, 8, 1, 0);
     }
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 5), 0xFF, ID_MAP_COLOR, 3, 2, 0);
-    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 10), 0xFF, ID_MAP_COIN, 5, 6, 0);
-    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 9), 0xFF, ID_MAP_TREASURE, 5, 6, 0);
-    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 8), 0xFF, ID_MAP_MARK, 5, 6, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 6), 0xFF, ID_MAP_MARK, 5, 5, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 7), 0xFF, ID_MAP_WINDOW, 8, 2, 0);
-    if (wk->field_0x222 == 0x22C) {
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 5), 0xFF, ID_MAP_COLOR, 3, 2, 0);
+    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 10), 0xFF, ID_MAP_COIN, 5, 6, 0);
+    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 9), 0xFF, ID_MAP_TREASURE, 5, 6, 0);
+    IdNum.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 8), 0xFF, ID_MAP_MARK, 5, 6, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 6), 0xFF, ID_MAP_MARK, 5, 5, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 7), 0xFF, ID_MAP_WINDOW, 8, 2, 0);
+    if (wk->room_no == 0x22C) {
         IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->be_flag |= 8;
     } else {
         IdSub.unitPtr(0xFD, ID_MAP_WINDOW)->be_flag &= ~8;
     }
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x264, 11), 0xFF, ID_MAP_GUIDE, 13, 8, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->map_data, 11), 0xFF, ID_MAP_GUIDE, 13, 8, 0);
     IdSub.unitPtr(0x10, ID_MAP_WINDOW)->stop_flag |= 0xF;
     IdSub.unitPtr(0x10, ID_MAP_WINDOW)->be_flag &= ~8;
     IdSub.unitPtr(0, ID_MAP_WINDOW)->be_flag &= ~8;
     IdSub.unitPtr(0, ID_MAP_WINDOW)->stop_flag |= 0xF;
-    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 19));
+    sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 19));
 
     wk->map = (SS_MAP_WORK*)mem_alloc(sizeof(SS_MAP_WORK), NULL, 0, true, 13, 16);
     setMapWindow(wk);
-    wk->map->area = getAreaNo(wk->field_0x222);
+    wk->map->area = getAreaNo(wk->room_no);
     mapCameraInit(wk, &pG->camera);
     g_Camera_bak = pG->camera;
 
@@ -3529,8 +3529,8 @@ static int checkPlayerMark()
 {
     SUB_SCREEN* wk = &SubScreenWk;
 
-    if (wk->field_0x2c == 2 && wk->field_0x30 & 1) {
-        return wk->field_0x222 != 0x304;
+    if (wk->open_flag == 2 && wk->attr & 1) {
+        return wk->room_no != 0x304;
     }
     return 1;
 }
@@ -3645,21 +3645,21 @@ void SsMapMain::move(SUB_SCREEN* wk)
     switch (state) {
     case 0:
         if (now == read) {
-            if (wk->field_0x2c == 2) {
+            if (wk->open_flag == 2) {
                 if (Key.trg & 0x40200000) {
-                    wk->field_0x34 |= 4;
+                    wk->exit_flag |= 4;
                     change(4, wk);
                     break;
                 }
             } else {
                 if (Key.trg & 0x100000) {
-                    wk->field_0x34 |= 4;
+                    wk->exit_flag |= 4;
                     change(4, wk);
                     break;
                 }
                 if (Key.trg & 0x40000000) {
                     state = 1;
-                    wk->field_0x34 |= 4;
+                    wk->exit_flag |= 4;
                     sscrnMainMenuInit(wk, true);
                     SndCall(0, 0xA, NULL, 0, 0, NULL);
                     break;
@@ -3675,7 +3675,7 @@ void SsMapMain::move(SUB_SCREEN* wk)
         break;
     case 1:
         if (sscrnMainMenu(wk)) {
-            switch (wk->field_0x2d4) {
+            switch (wk->screen_no) {
             case 1:
                 change(0, wk);
                 break;
@@ -3708,7 +3708,7 @@ void SsMapMain::move(SUB_SCREEN* wk)
 
         dispAreaName(wk);
         getMapFilename(wk->map->area, name);
-        read_id = DvdReadN(name, (u32)wk->field_0x268, 0, 0, 0, 0, SOURCE_FILE, 0x14A2);
+        read_id = DvdReadN(name, (u32)wk->map_data2, 0, 0, 0, 0, SOURCE_FILE, 0x14A2);
         if (read_id <= 0) {
             break;
         }
@@ -3806,7 +3806,7 @@ void SsMapMain::quit(SUB_SCREEN* wk)
     markCoinQuit(wk);
     markSaveQuit(wk);
     Mem_free(wk->map);
-    wk->field_0x34 |= 4;
+    wk->exit_flag |= 4;
     mapFadeStart(wk);
     wk->exit_func = mapFadeCheck;
 }
@@ -3828,7 +3828,7 @@ static int mapFadeCheck(SUB_SCREEN* wk)
     ID_UNIT* unit = IdSub.unitPtr(0, ID_MAP_WINDOW);
 
     pG->camera = g_Camera_bak;
-    if (unit->field_0xa6 == 15) {
+    if (unit->path_frame == 15) {
         sscrnModelFree(wk);
         IdSub.unitPtr(1, ID_MAP_WINDOW)->be_flag &= ~8;
         IdSub.kill(0xFF, ID_MAP_COLOR);
@@ -3920,16 +3920,16 @@ void MapModeSelect::init(SUB_SCREEN* wk)
     map->mode = 0;
     unit = IdSub.unitPtr(0x20, ID_MAP_WINDOW);
     unit->pos = IdSub.unitPtr(0x60, ID_MAP_WINDOW)->pos;
-    unit->field_0xa6 = unit->field_0xa8 = unit->field_0xaa = unit->field_0xac = 0;
+    unit->path_frame = unit->scale_frame = unit->color_frame = unit->ang_frame = 0;
 
     /* The lines that can be chosen are not dark. */
     if (SCF_CK(SCENARIO_FLAG_31)) {
         unit = IdSub.unitPtr(0x61, ID_MAP_WINDOW);
         unit->be_flag &= ~8;
     }
-    if (wk->field_0x222 != 0x22C
-        && ((wk->field_0x220 == 1 && ItemMgr.num(0xA9, ITEM_CHAR_TYPE_0)) || (wk->field_0x220 == 2 && ItemMgr.num(0x54, ITEM_CHAR_TYPE_0))
-            || (wk->field_0x220 == 3 && ItemMgr.num(0x55, ITEM_CHAR_TYPE_0)) || (wk->map->area == AREA_5A && ItemMgr.num(0x10B))
+    if (wk->room_no != 0x22C
+        && ((wk->map_no == 1 && ItemMgr.num(0xA9, ITEM_CHAR_TYPE_0)) || (wk->map_no == 2 && ItemMgr.num(0x54, ITEM_CHAR_TYPE_0))
+            || (wk->map_no == 3 && ItemMgr.num(0x55, ITEM_CHAR_TYPE_0)) || (wk->map->area == AREA_5A && ItemMgr.num(0x10B))
             || (wk->map->area == AREA_5B && ItemMgr.num(0x10C)) || (wk->map->area == AREA_5C && ItemMgr.num(0x10D))
             || (wk->map->area == AREA_5D && ItemMgr.num(0x10E)) || (wk->map->area == AREA_5E && ItemMgr.num(0x10E))
             || (wk->map->area == AREA_5F && ItemMgr.num(0x10E)) || (wk->map->area == AREA_5G && ItemMgr.num(0x10F))
@@ -3952,7 +3952,7 @@ static int isMarkHidden(SUB_SCREEN* wk, s8 no)
 {
     int bit = 1 << no;
 
-    if (wk->save.field_0x00 & bit) {
+    if (wk->save.mark_hidden & bit) {
         return 1;
     }
     return 0;
@@ -3961,12 +3961,12 @@ static int isMarkHidden(SUB_SCREEN* wk, s8 no)
 static void changeMarkHidden(SUB_SCREEN* wk, s8 no)
 {
     int bit = 1 << no;
-    u8 hidden = wk->save.field_0x00;
+    u8 hidden = wk->save.mark_hidden;
 
     if (hidden & bit) {
-        wk->save.field_0x00 = hidden & ~bit;
+        wk->save.mark_hidden = hidden & ~bit;
     } else {
-        wk->save.field_0x00 |= 1 << no;
+        wk->save.mark_hidden |= 1 << no;
     }
 }
 
@@ -4084,7 +4084,7 @@ void MapModeSelect::move(SUB_SCREEN* wk)
         if (old != map->mode) {
             unit = IdSub.unitPtr(0x20, ID_MAP_WINDOW);
             unit->pos = IdSub.unitPtr(map->mode + 0x60, ID_MAP_WINDOW)->pos;
-            unit->field_0xa6 = unit->field_0xa8 = unit->field_0xaa = unit->field_0xac = 0;
+            unit->path_frame = unit->scale_frame = unit->color_frame = unit->ang_frame = 0;
             SndCall(0, 6, NULL, 0, 0, NULL);
         }
     }

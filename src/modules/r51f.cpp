@@ -230,7 +230,7 @@ static void setPictures(MovieBrowser* movie, int cursor, int restart, int redraw
             float rate = (float)ROW_NUM / row_num[movie->category];
             bar->height = rate * (upper->pos.y - lower->pos.y);
             rate = (float)movie->top / row_num[movie->category];
-            bar->pos.y = upper->field_0xd0.y - rate * (upper->pos.y - lower->pos.y);
+            bar->pos.y = upper->now_pos.y - rate * (upper->pos.y - lower->pos.y);
             bar->be_flag |= 8;
         } else {
             bar->be_flag &= ~8;

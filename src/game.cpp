@@ -866,8 +866,8 @@ static void diedemo(void* arg)
                     continue_yes = 0;
                 }
                 if (old != continue_yes) {
-                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->field_0xaa = 0;
-                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->field_0xaa = 0;
+                    IdSys.unitPtr(0, (ID_CLASS)0x2E)->color_frame = 0;
+                    IdSys.unitPtr(1, (ID_CLASS)0x2E)->color_frame = 0;
                     SndCall(0, 6, NULL, 0, 0, NULL);
                 }
                 if (continue_yes) {

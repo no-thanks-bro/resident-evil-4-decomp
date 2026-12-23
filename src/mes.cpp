@@ -184,7 +184,7 @@ void MessageFont::create(short w, short h, void* file, s8* tbl)
     header->field_0x02 = Unite_size(tex_height);
     if (tex_palette->num == 1) {
         tex = header;
-        field_0x00 = 1;
+        state = 1;
         space = tbl;
         width = w;
         height = h;
@@ -195,7 +195,7 @@ u16* MessageData::getAddr(int no, int kind)
 {
     u32 data;
 
-    if (field_0x18[kind] == 0) {
+    if (single[kind] == 0) {
         data = adr[kind] + ((u32*)adr[kind])[language + 1];
         if (((s32*)data)[1] - 1 < no) {
             return NULL;
@@ -212,7 +212,7 @@ int MessageData::getMesNum(int kind)
 {
     u32 data;
 
-    if (field_0x18[kind] == 0) {
+    if (single[kind] == 0) {
         data = adr[kind] + ((u32*)adr[kind])[language + 1];
     } else {
         data = adr[kind];
@@ -536,7 +536,7 @@ void MessageControl::MesSet(u32 mes_no, int x, int y, u32 attr, int no, u8 color
     if (no == 15) {
         font = &MesFont[1];
     }
-    if (font->field_0x00 & 1) {
+    if (font->state & 1) {
         Message* m = &mes[no];
 
         m->init(mes_no, x, y, attr, color, font);
@@ -584,7 +584,7 @@ void Message::init(u32 no, int px, int py, u32 at, u8 col, MessageFont* f)
     color = mes_col_tbl[col];
     attr = at;
     wait = 0;
-    field_0x6e = 0;
+    key_wait = 0;
     queue_ptr = queue;
     result = 0;
     old_text = NULL;
@@ -594,7 +594,7 @@ void Message::init(u32 no, int px, int py, u32 at, u8 col, MessageFont* f)
     field_0x71 = -1;
     scale_x = 1.0f;
     scale_y = 1.0f;
-    field_0xf4 = -1;
+    speaker = -1;
     number_no = 0;
     if (at & ATTR_AT_ONCE) {
         speed = 0;
@@ -1018,7 +1018,7 @@ int Message::code00()
     wait = 0;
     sel_num = 0;
     old_speed = 0;
-    field_0x70 = 0;
+    key_step = 0;
     blink = 0;
     skip = 0;
     number_no = 0;
@@ -1141,16 +1141,16 @@ int Message::code08()
     if (attrCk(ATTR_NO_KEY)) {
         return MES_NEXT;
     }
-    if (field_0x70 == 0) {
+    if (key_step == 0) {
         if (attrCk(ATTR_SEL_LAST)) {
             sel_no = sel_num - 1;
             putSelCursol();
         }
-        field_0x70 = 1;
+        key_step = 1;
         return MES_WAIT;
     }
-    if (field_0x6e != 0) {
-        field_0x6e--;
+    if (key_wait != 0) {
+        key_wait--;
         return MES_WAIT;
     }
     if (sel_num != 0) {
@@ -1408,7 +1408,7 @@ int Message::code11()
 
 int Message::code12()
 {
-    field_0xf4 = *++text;
+    speaker = *++text;
     return MES_NEXT;
 }
 

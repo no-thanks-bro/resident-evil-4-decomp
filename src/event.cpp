@@ -567,7 +567,7 @@ int Event::ExePacket_SetMdt(Event* event)
 
     if (EvtMgr.GetBin(&adr, p->name[0], 0)) {
         MesData.adr[1] = adr;
-        MesData.field_0x18[1] = 0;
+        MesData.single[1] = 0;
         event->FlgOnStatus(EVT_STATUS_18);
     }
     return 1;

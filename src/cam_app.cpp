@@ -440,8 +440,8 @@ void IdScope::move(void* p)
         ID_UNIT* unit0 = IdSys.unitPtr(1, (ID_CLASS)ID_SCOPE);
         ID_UNIT* unit1 = IdSys.unitPtr(2, (ID_CLASS)ID_SCOPE);
 
-        unit0->field_0x1ac = NULL;
-        unit1->field_0x1ac = NULL;
+        unit0->ang_time = NULL;
+        unit1->ang_time = NULL;
         unit0->ang.x = unit0->ang.y = 0.0f;
         unit0->ang.z = sway_x_from + (sway_x_to - sway_x_from) * x;
         unit1->ang.x = unit1->ang.y = 0.0f;
@@ -463,17 +463,17 @@ void IdScope::move(void* p)
 
 void IdScope::save(void*)
 {
-    zoom = IdSys.unitPtr(0, (ID_CLASS)ID_SCOPE)->field_0xa6;
-    number = IdSys.unitPtr(0x10, (ID_CLASS)ID_SCOPE)->field_0xa8;
+    zoom = IdSys.unitPtr(0, (ID_CLASS)ID_SCOPE)->path_frame;
+    number = IdSys.unitPtr(0x10, (ID_CLASS)ID_SCOPE)->scale_frame;
 }
 
 void IdScope::load(void*)
 {
-    IdSys.unitPtr(0, (ID_CLASS)ID_SCOPE)->field_0xa6 = zoom;
-    IdSys.unitPtr(0x10, (ID_CLASS)ID_SCOPE)->field_0xa8 = number;
-    IdSys.unitPtr(0x11, (ID_CLASS)ID_SCOPE)->field_0xa8 = number;
-    IdSys.unitPtr(0x12, (ID_CLASS)ID_SCOPE)->field_0xa8 = number;
-    IdSys.unitPtr(0x13, (ID_CLASS)ID_SCOPE)->field_0xa8 = number;
+    IdSys.unitPtr(0, (ID_CLASS)ID_SCOPE)->path_frame = zoom;
+    IdSys.unitPtr(0x10, (ID_CLASS)ID_SCOPE)->scale_frame = number;
+    IdSys.unitPtr(0x11, (ID_CLASS)ID_SCOPE)->scale_frame = number;
+    IdSys.unitPtr(0x12, (ID_CLASS)ID_SCOPE)->scale_frame = number;
+    IdSys.unitPtr(0x13, (ID_CLASS)ID_SCOPE)->scale_frame = number;
 }
 
 void IdScope::quit(void*)
@@ -692,8 +692,8 @@ void IdBinocular::move(void* p)
     getAxis(dir, cam->mtx, 2);
     f32 ang = (PI * 1.5f - Vu0Atan2f(-dir.x, -dir.z)) / PI;
     unit = IdSys.unitPtr(0, (ID_CLASS)ID_BINOCULAR);
-    unit->field_0x170 = ang;
-    unit->field_0x174 = ang + 1.0f;
+    unit->u0 = ang;
+    unit->u1 = ang + 1.0f;
     f32 left = ang - 0.5f;
     f32 right = ang + 0.5f;
     int num = 0;
@@ -734,15 +734,15 @@ void IdBinocular::move(void* p)
     }
     gauge_rate = 1.0f - ((f32)now - power[0]) / (power[1] - power[0]);
     unit = IdSys.unitPtr(0x35, (ID_CLASS)ID_BINOCULAR);
-    unit->field_0x178 = gauge_rate;
-    unit->field_0x17c = 1.0f;
+    unit->v0 = gauge_rate;
+    unit->v1 = 1.0f;
     unit->pos = field_0x50;
     unit->pos.y -= field_0x60 * gauge_rate * gauge_move;
     unit->height = (1.0f - gauge_rate) * field_0x60 * gauge_size;
     f32 top = (field_0x60 * 0.5f * 0.5f + unit->pos.y) * 2.0f;
     for (i = 0; i < 4; i++) {
         unit = IdSys.unitPtr(i + 5, (ID_CLASS)ID_BINOCULAR);
-        if (top < unit->field_0xd0.y) {
+        if (top < unit->now_pos.y) {
             unit->be_flag &= ~8;
         } else {
             unit->be_flag |= 8;

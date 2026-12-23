@@ -333,7 +333,7 @@ void ItemExamine::idSet()
     }
     switch (mode) {
     case 1: {
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 15), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 15), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
         if (itemType(id) == ITEM_TYPE_WEAPON && id != 0x52 && id != 0x41) {
             int num = 0;
             int lamp_no = 0;
@@ -419,8 +419,8 @@ void ItemExamine::idSet()
         break;
     }
     case 2:
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->field_0x270, 8), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->field_0x270, 9), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 8), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 9), 0xFF, (ID_CLASS)0x27, 0xF, 3, 0);
         break;
     }
     switch (mode) {
@@ -429,7 +429,7 @@ void ItemExamine::idSet()
         id_sys->set((_ID_FILE_HEADER*)DataAdr(pG->core_data, 30), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
         break;
     case 2:
-        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->field_0x270, 7), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
+        id_sys->set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 7), 0xFF, (ID_CLASS)0x26, 0xD, 0, 0);
         break;
     }
 }

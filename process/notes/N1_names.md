@@ -32,6 +32,8 @@ So take as many as are clear in one landing, one landing per class or two. Style
 - Not clear: `cModel` 0x11F, 0x154, 0x3B4 (1 = no correction for a scale that differs by axis), `cEm` 0x4C2, `cAtariInfo` 0x2A, 0x30, 0x60, `YARARE_INFO` 0x34 (a square of a distance, only `GetWepTargetList`), `cSubChar` 0x754.
 - `EM2B_WORK` 0x744 (while it runs, r_no[1] = 6 is allowed; looks like a wait the wrong way round); `EM2C_WORK` 0x66C, 0x670, 0x828 (only written), 0x680 (only counts down);
   `EM2D_WORK` 0x683 (effects ended at death, nothing makes them), 0x685 (only written).
+- The screens (N7), not clear: `SUB_SCREEN` 0x23C (never written) and 0x248 (its sum with the address), 0x226 (`STATUS_FLAG_23` before), 0x32D, 0x334 (one write each); `ID_UNIT` 0x05, 0x07 and
+  the same two in `ID_DATA_1`, `ID_DATA_2` (0x06, 0x08), `IDSystem` 0x08 (the largest 0x05 of its units); `Message` 0x71 (command 0x0D sets it, nobody reads it); `OptionScreen` 0x0E (`SAVE_FLAG_05`, how the knife is raised).
 
 ## Sharing out the rest
 

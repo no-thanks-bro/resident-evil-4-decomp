@@ -163,10 +163,10 @@ static inline void lineReset(TITLE_WORK* work)
     if (work->num >= 2 && (Key.trg & (KEY_UP | KEY_DOWN))) {
         for (int i = 0; i < work->num; i++) {
             ID_UNIT* unit = work->unit[i];
-            unit->field_0xac = 0;
-            unit->field_0xa8 = 0;
-            unit->field_0xaa = 0;
-            unit->field_0xa6 = 0;
+            unit->ang_frame = 0;
+            unit->scale_frame = 0;
+            unit->color_frame = 0;
+            unit->path_frame = 0;
         }
     }
 }
@@ -732,7 +732,7 @@ static void levelMesInit(TITLE_WORK* work)
         break;
     }
     MesData.adr[2] = DataAdr(pG->core_data, 10);
-    MesData.field_0x18[2] = 0;
+    MesData.single[2] = 0;
     cMes.setFontSize(0, level_mes_w, level_mes_h);
     cMes.setCharSpace(0, level_mes_char_space);
     cMes.setLineSpace(0, level_mes_line_space);
@@ -947,7 +947,7 @@ static void titleMain(TITLE_WORK* work)
             IdSys.kill(0xFF, (ID_CLASS)ID_TITLE);
             IdSys.kill(0xFF, (ID_CLASS)ID_TITLE_MENU);
             MesData.adr[2] = DataAdr(pG->core_data, 10);
-            MesData.field_0x18[2] = 0;
+            MesData.single[2] = 0;
             OptScrn.init(1);
             IdTexDataLoad(DataAdr(pG->core_data, 29), (TEX_OWNER)4);
             IdTexDataLoad(TitleData(12), (TEX_OWNER)6);
@@ -1317,7 +1317,7 @@ static void copyColor(int from, int to, ID_CLASS cls)
     dst->g0 = src->g0;
     dst->b0 = src->b0;
     dst->a0 = src->a0;
-    dst->field_0x1a8 = src->field_0x1a8;
+    dst->color_time = src->color_time;
 }
 
 /* The number in the name is that of the menu. */

@@ -367,8 +367,8 @@ static void moveCursor(AdasReport* report, bool restart)
     for (int i = 0; i < 2; i++) {
         unit = IdSys.unitPtr(i - 3, (ID_CLASS)ID_ADA_REPORT);
         int dir = i == 0 ? -1 : 1;
-        unit->field_0x178 = dir * ((float)(report->timer % scroll_time[i]) / scroll_time[i]);
-        unit->field_0x17c = unit->field_0x178 + 1.0f;
+        unit->v0 = dir * ((float)(report->timer % scroll_time[i]) / scroll_time[i]);
+        unit->v1 = unit->v0 + 1.0f;
     }
 }
 
@@ -640,7 +640,7 @@ static int moveText(AdasReport* report)
             cMes.setupFont(28, 28, (u8*)report->font, 3);
         }
         MesData.adr[2] = report->mes;
-        MesData.field_0x18[2] = 0;
+        MesData.single[2] = 0;
         cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)7);
         mes_attr = 0x1030054;
         page = -1;

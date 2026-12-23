@@ -57,7 +57,7 @@ u16 cap_tbl[CAP_NUM] = {
 
 void SsCapInit::init(SUB_SCREEN* wk)
 {
-    if (wk->field_0x2c == 0x100) {
+    if (wk->open_flag == 0x100) {
         step = 2;
     } else {
         step = 0;
@@ -86,7 +86,7 @@ void SsCapInit::move(SUB_SCREEN* wk)
         IdSub.dispSw((ID_CLASS)0, false);
         IdSys.dispSw((ID_CLASS)0x34, false);
         sscrnDataFilename(wk, "ss_cap.dat");
-        read_id = DvdReadN(wk->path, (u32)wk->field_0x250, 0, 0, 0, 0, SOURCE_FILE, 0x71);
+        read_id = DvdReadN(wk->path, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0x71);
         if (read_id <= 0) {
             break;
         }
@@ -95,14 +95,14 @@ void SsCapInit::move(SUB_SCREEN* wk)
         IdFreeBuffer();
         sscrnModelClear(wk);
         sscrnLightClear(wk);
-        wk->field_0x2d9 = 1;
-        wk->field_0x2da = 0;
+        wk->pl_fade_out = 1;
+        wk->pl_fade_time = 0;
         step++;
     case 3:
         if (Dvd.ReadCheck(read_id, &mram_size, &aram_size, NULL) != 1) {
             break;
         }
-        wk->field_0x270 = wk->field_0x250;
+        wk->cap_data = wk->read_buff;
         step++;
     case 4:
         FadeIn(0, 5);
@@ -117,17 +117,17 @@ void SsCapMain::init(SUB_SCREEN* wk)
     examine = new SsItemExamine;
     select->setChild(0, examine);
     examine->setChild(0, select);
-    IdTexDataLoad(DataAdr(wk->field_0x270, 5), (TEX_OWNER)9);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x270, 6), 0xFF, ID_CAP, 5, 6, 0);
-    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 20));
-    MesData.setAddr(DataAdr(wk->field_0x270, 4), 2, 1);
+    IdTexDataLoad(DataAdr(wk->cap_data, 5), (TEX_OWNER)9);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cap_data, 6), 0xFF, ID_CAP, 5, 6, 0);
+    sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 20));
+    MesData.setAddr(DataAdr(wk->cap_data, 4), 2, 1);
     sscrnMainMenuInit(wk, false);
     step = 0;
     wk->cap = (SS_CAP_WORK*)mem_alloc(sizeof(SS_CAP_WORK), NULL, 0, true, 13, 16);
     wk->cap->x = 0;
     wk->cap->y = 0;
     wk->cap->no = 0;
-    if (wk->field_0x2c == 0x100) {
+    if (wk->open_flag == 0x100) {
         now = examine;
     } else {
         now = select;
@@ -143,11 +143,11 @@ void SsCapMain::move(SUB_SCREEN* wk)
         if (now == select) {
             switch (((CapSelect*)now)->result) {
             case 1:
-                wk->field_0x34 |= 0x80000;
+                wk->exit_flag |= 0x80000;
                 change(0, wk);
                 break;
             case 2:
-                wk->field_0x34 |= 0x80000;
+                wk->exit_flag |= 0x80000;
                 change(1, wk);
                 break;
             }
@@ -160,7 +160,7 @@ void SsCapMain::move(SUB_SCREEN* wk)
 void SsCapMain::quit(SUB_SCREEN* wk)
 {
     sscrnLightClear(wk);
-    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 18));
+    sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
     if (((CapSelect*)select)->result == 1) {
         capFadeOut(wk);
         wk->exit_func = capExit;
@@ -176,15 +176,15 @@ void SsCapMain::quit(SUB_SCREEN* wk)
 static void capFadeOut(SUB_SCREEN* wk)
 {
     FadeOut(0, 7);
-    wk->field_0x2d6 = 0;
+    wk->old_screen_no = 0;
 }
 
 static int capExit(SUB_SCREEN* wk)
 {
     if (!FadeCheck(0)) {
         IdSub.dispSw((ID_CLASS)0, true);
-        wk->field_0x2d9 = 0;
-        wk->field_0x2da = 0;
+        wk->pl_fade_out = 0;
+        wk->pl_fade_time = 0;
         Cckpt.life_meter.fix(0);
         FadeIn(0, 7);
         g_cap_bak = 1;
@@ -235,9 +235,9 @@ void CapSelect::move(SUB_SCREEN* wk)
         return;
     }
     if (Key.trg & KEY_DECIDE) {
-        wk->field_0x2b8 = ItemMgr.search(cap_tbl[cap->no]);
-        if (wk->field_0x2b8) {
-            wk->field_0x2bc = MapMgr.at(2);
+        wk->examine_item = ItemMgr.search(cap_tbl[cap->no]);
+        if (wk->examine_item) {
+            wk->examine_model = MapMgr.at(2);
             change(0, wk);
             SndCall(0, 0x1A, NULL, 0, 0, NULL);
         }

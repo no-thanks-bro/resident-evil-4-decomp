@@ -298,7 +298,7 @@ static int fileLineNum(int kind)
     int num = fileNum(kind);
 
     if (!SYS_CK(SYSTEM_FLAG_13)) {
-        if (kind == wk->field_0x220 - 1) {
+        if (kind == wk->map_no - 1) {
             num++;
         }
     }
@@ -417,37 +417,37 @@ static void logAddrInit(SUB_SCREEN* wk)
 {
     u32* adr = log_addr;
 
-    *adr++ = DataAdr(wk->field_0x26c, 10);
-    *adr++ = DataAdr(wk->field_0x26c, 11);
-    *adr++ = DataAdr(wk->field_0x26c, 12);
-    *adr++ = DataAdr(wk->field_0x26c, 13);
-    *adr++ = DataAdr(wk->field_0x26c, 14);
-    *adr++ = DataAdr(wk->field_0x26c, 15);
-    *adr++ = DataAdr(wk->field_0x26c, 16);
-    *adr++ = DataAdr(wk->field_0x26c, 17);
-    *adr++ = DataAdr(wk->field_0x26c, 18);
-    *adr++ = DataAdr(wk->field_0x26c, 19);
-    *adr++ = DataAdr(wk->field_0x26c, 20);
-    *adr++ = DataAdr(wk->field_0x26c, 21);
-    *adr++ = DataAdr(wk->field_0x26c, 22);
-    *adr++ = DataAdr(wk->field_0x26c, 23);
-    *adr++ = DataAdr(wk->field_0x26c, 24);
-    *adr++ = DataAdr(wk->field_0x26c, 25);
-    *adr++ = DataAdr(wk->field_0x26c, 26);
-    *adr++ = DataAdr(wk->field_0x26c, 27);
-    *adr++ = DataAdr(wk->field_0x26c, 28);
-    *adr++ = DataAdr(wk->field_0x26c, 29);
-    *adr++ = DataAdr(wk->field_0x26c, 30);
-    *adr++ = DataAdr(wk->field_0x26c, 31);
-    *adr++ = DataAdr(wk->field_0x26c, 32);
-    *adr++ = DataAdr(wk->field_0x26c, 33);
+    *adr++ = DataAdr(wk->file_data, 10);
+    *adr++ = DataAdr(wk->file_data, 11);
+    *adr++ = DataAdr(wk->file_data, 12);
+    *adr++ = DataAdr(wk->file_data, 13);
+    *adr++ = DataAdr(wk->file_data, 14);
+    *adr++ = DataAdr(wk->file_data, 15);
+    *adr++ = DataAdr(wk->file_data, 16);
+    *adr++ = DataAdr(wk->file_data, 17);
+    *adr++ = DataAdr(wk->file_data, 18);
+    *adr++ = DataAdr(wk->file_data, 19);
+    *adr++ = DataAdr(wk->file_data, 20);
+    *adr++ = DataAdr(wk->file_data, 21);
+    *adr++ = DataAdr(wk->file_data, 22);
+    *adr++ = DataAdr(wk->file_data, 23);
+    *adr++ = DataAdr(wk->file_data, 24);
+    *adr++ = DataAdr(wk->file_data, 25);
+    *adr++ = DataAdr(wk->file_data, 26);
+    *adr++ = DataAdr(wk->file_data, 27);
+    *adr++ = DataAdr(wk->file_data, 28);
+    *adr++ = DataAdr(wk->file_data, 29);
+    *adr++ = DataAdr(wk->file_data, 30);
+    *adr++ = DataAdr(wk->file_data, 31);
+    *adr++ = DataAdr(wk->file_data, 32);
+    *adr++ = DataAdr(wk->file_data, 33);
 }
 
 static void fileCameraInit(SUB_SCREEN* wk, CAMERA* camera) { sscrnCameraInit(wk, camera); }
 
 void SsFileInit::init(SUB_SCREEN* wk)
 {
-    if (wk->field_0x2c == 0x40) {
+    if (wk->open_flag == 0x40) {
         step = 2;
     } else {
         step = 0;
@@ -464,13 +464,13 @@ void SsFileInit::move(SUB_SCREEN* wk)
     switch (step) {
     case 0:
         if (wk->exit_func(wk) == 1) {
-            if (wk->field_0x2d6 == 2) {
-                wk->field_0x44 = 1;
+            if (wk->old_screen_no == 2) {
+                wk->model_off = 1;
             }
             IdSubErase();
             IdNumErase();
             IdFreeBuffer();
-            IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, (ID_CLASS)0x14, 5, 6, 0);
+            IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, (ID_CLASS)0x14, 5, 6, 0);
             time = 0;
             step++;
         }
@@ -486,11 +486,11 @@ void SsFileInit::move(SUB_SCREEN* wk)
         IdSys.dispSw((ID_CLASS)0x32, true);
         IdSub.dispSw((ID_CLASS)2, true);
         sscrnDataFilename(wk, "ss_file.dat");
-        read_id = DvdReadN(wk->path, (u32)wk->field_0x250, 0, 0, 0, 0, SOURCE_FILE, 0x269);
+        read_id = DvdReadN(wk->path, (u32)wk->read_buff, 0, 0, 0, 0, SOURCE_FILE, 0x269);
         if (read_id <= 0) {
             break;
         }
-        if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x40) {
+        if (wk->old_screen_no == 2 && wk->open_flag != 0x40) {
             sscrnModelFree(wk);
             generalModelAlloc(wk);
             playerModelInit();
@@ -501,22 +501,22 @@ void SsFileInit::move(SUB_SCREEN* wk)
         } else {
             sscrnModelClear(wk);
         }
-        wk->field_0x44 = 0;
+        wk->model_off = 0;
         step++;
     case 3:
         if (Dvd.ReadCheck(read_id, &mram_size, &aram_size, NULL) != 1) {
             break;
         }
-        wk->field_0x26c = wk->field_0x250;
+        wk->file_data = wk->read_buff;
         step++;
     case 4:
-        if (wk->field_0x2c == 0x40) {
+        if (wk->open_flag == 0x40) {
             FadeIn(0, 5);
         }
         change(0, wk);
         break;
     }
-    if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x40) {
+    if (wk->old_screen_no == 2 && wk->open_flag != 0x40) {
         if (g_pPl) {
             g_pPl->alpha2 = 0.0f;
         }
@@ -599,42 +599,42 @@ void SsFileMain::init(SUB_SCREEN* wk)
     select->setChild(0, display);
     display->setChild(0, select);
     fileCameraInit(wk, &pG->camera);
-    IdTexDataLoad(DataAdr(wk->field_0x26c, 6), (TEX_OWNER)9);
+    IdTexDataLoad(DataAdr(wk->file_data, 6), (TEX_OWNER)9);
     if (!IdSub.setCk((ID_CLASS)0x14)) {
-        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x24c, 12), 0xFF, (ID_CLASS)0x14, 5, 6, 0);
+        IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->cmmn_data, 12), 0xFF, (ID_CLASS)0x14, 5, 6, 0);
     }
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x26c, 7), 0xFF, ID_FILE, 3, 2, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x26c, 9), 0xFF, ID_PAPER, 13, 4, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x26c, 8), 0xFF, ID_PAGE, 13, 2, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->file_data, 7), 0xFF, ID_FILE, 3, 2, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->file_data, 9), 0xFF, ID_PAPER, 13, 4, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->file_data, 8), 0xFF, ID_PAGE, 13, 2, 0);
     IdSub.unitPtr(0, ID_PAPER)->be_flag &= ~8;
     IdSub.unitPtr(0, ID_PAGE)->be_flag &= ~8;
     IdSub.unitPtr(0, ID_PAGE)->stop_flag |= 0xF;
     IdSub.unitPtr(4, ID_PAGE)->be_flag &= ~8;
-    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 18));
-    if (wk->field_0x2d6 == 2 && wk->field_0x2c != 0x40) {
-        wk->field_0x2d9 = 0;
-        wk->field_0x2da = 10;
+    sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 18));
+    if (wk->old_screen_no == 2 && wk->open_flag != 0x40) {
+        wk->pl_fade_out = 0;
+        wk->pl_fade_time = 10;
     }
-    MesData.setAddr(DataAdr(wk->field_0x24c, 5), 0, 1);
-    MesData.setAddr(DataAdr(wk->field_0x26c, 5), 2, 1);
+    MesData.setAddr(DataAdr(wk->cmmn_data, 5), 0, 1);
+    MesData.setAddr(DataAdr(wk->file_data, 5), 2, 1);
     sscrnMainMenuInit(wk, false);
     step = 0;
     wk->file = (SS_FILE_WORK*)mem_alloc(sizeof(SS_FILE_WORK), NULL, 0, true, 13, 16);
     wk->file->step = 0;
-    wk->file->kind = firstKind(wk->field_0x220);
+    wk->file->kind = firstKind(wk->map_no);
     wk->file->line = 0;
     wk->file->top = 0;
     wk->file->is_log = 0;
     wk->file->is_found = 0;
     wk->file->is_ex = 0;
-    wk->field_0x27c = (s32)mem_alloc(0x20800, NULL, 0, true, 13, 16);
+    wk->file_tpl = (s32)mem_alloc(0x20800, NULL, 0, true, 13, 16);
     cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)2);
-    if (wk->field_0x2c == 0x40) {
-        int no = fileNo(wk->field_0x37a);
+    if (wk->open_flag == 0x40) {
+        int no = fileNo(wk->get_id);
 
-        ItemMgr.get(wk->field_0x37a, 0);
-        wk->field_0x40 = 1;
-        switch (wk->field_0x37a) {
+        ItemMgr.get(wk->get_id, 0);
+        wk->is_got = 1;
+        switch (wk->get_id) {
         case 0xAC:
         case 0xAE:
         case 0xB4:
@@ -642,7 +642,7 @@ void SsFileMain::init(SUB_SCREEN* wk)
             break;
         }
         if (pSys->language == 0) {
-            cMes.setupFont(0x1C, 0x1C, (u8*)DataAdr(wk->field_0x26c, 4), 2);
+            cMes.setupFont(0x1C, 0x1C, (u8*)DataAdr(wk->file_data, 4), 2);
         }
         FILE_SET(wk->file, no);
         wk->file->is_log = 0;
@@ -650,12 +650,12 @@ void SsFileMain::init(SUB_SCREEN* wk)
         if (isEnglishUS() && wk->file->mes_no == 0x3F) {
             wk->file->mes_no = 0x9D;
         }
-        if (isExFile(wk->field_0x37a)) {
+        if (isExFile(wk->get_id)) {
             wk->file->is_ex = 1;
         } else {
             wk->file->is_ex = 0;
         }
-        switch (wk->field_0x37a) {
+        switch (wk->get_id) {
         case 0x106:
         case 0x107:
         case 0x108:
@@ -690,19 +690,19 @@ void SsFileMain::move(SUB_SCREEN* wk)
             switch (((FileSelect*)now)->result) {
             case 2:
                 step = 1;
-                wk->field_0x34 |= 0x10;
+                wk->exit_flag |= 0x10;
                 sscrnMainMenuInit(wk, true);
                 SndCall(0, 0xA, NULL, 0, 0, NULL);
                 break;
             case 1:
-                wk->field_0x34 |= 0x10;
+                wk->exit_flag |= 0x10;
                 change(4, wk);
                 break;
             }
         }
         if (now == display) {
             if (((MessageDisplay*)now)->result == 1) {
-                wk->field_0x34 |= 0x10;
+                wk->exit_flag |= 0x10;
                 change(4, wk);
             }
         }
@@ -710,7 +710,7 @@ void SsFileMain::move(SUB_SCREEN* wk)
         break;
     case 1:
         if (sscrnMainMenu(wk)) {
-            switch (wk->field_0x2d4) {
+            switch (wk->screen_no) {
             case 1:
                 change(0, wk);
                 break;
@@ -755,7 +755,7 @@ void SsFileMain::quit(SUB_SCREEN* wk)
 {
     delete select;
     delete display;
-    Mem_free((void*)wk->field_0x27c);
+    Mem_free((void*)wk->file_tpl);
     Mem_free(wk->file);
     fileFadeOut(wk);
     wk->exit_func = fileExit;
@@ -764,9 +764,9 @@ void SsFileMain::quit(SUB_SCREEN* wk)
 static void fileFadeOut(SUB_SCREEN* wk)
 {
     IdSub.unitPtr(0, ID_FILE)->stop_flag |= 1;
-    if (wk->field_0x2d5 == 2) {
+    if (wk->menu_cursor == 2) {
         Cckpt.life_meter.frameOut();
-        wk->field_0x2d9 = 1;
+        wk->pl_fade_out = 1;
     }
 }
 
@@ -903,7 +903,7 @@ void FileSelect::move(SUB_SCREEN* wk)
         switch (file->step) {
         case 0:
             if (Key.trg & (KEY_CANCEL | KEY_LIST_LEFT)) {
-                if (wk->field_0x2c != 0x40) {
+                if (wk->open_flag != 0x40) {
                     file->step = 2;
                     result = 2;
                 }
@@ -921,8 +921,8 @@ void FileSelect::move(SUB_SCREEN* wk)
                 }
                 if (pG->field_0x7ebc) {
                     file->kind = CLAMP(file->kind, 0, 2);
-                } else if (wk->field_0x220 > 0) {
-                    file->kind = CLAMP(file->kind, 0, wk->field_0x220 - 1);
+                } else if (wk->map_no > 0) {
+                    file->kind = CLAMP(file->kind, 0, wk->map_no - 1);
                 } else {
                     file->kind = 0;
                 }
@@ -967,7 +967,7 @@ void FileSelect::move(SUB_SCREEN* wk)
                     }
                     if (id != FILE_NONE) {
                         cMes.DeleteAll();
-                        MesData.setAddr(DataAdr(wk->field_0x26c, 5), 2, 1);
+                        MesData.setAddr(DataAdr(wk->file_data, 5), 2, 1);
                         int no = fileNo(id);
                         FILE_SET(file, no);
                         file->no = no;
@@ -1034,12 +1034,12 @@ void OpeMesName(SUB_SCREEN* wk)
         y = (int)((name_y + 240.0f) * 0.8f);
     }
     u32 name[4] = { 0x3B, 0x3C, 0x3D, 0x3E };
-    s8 no = cMes.getMes(0)->field_0xf4;
+    s8 no = cMes.getMes(0)->speaker;
 
     if (no == -1) {
         return;
     }
-    if (no != wk->field_0x3d8) {
+    if (no != wk->speaker) {
         if (no < 4) {
             u32 attr = wk->file->attr;
 
@@ -1048,7 +1048,7 @@ void OpeMesName(SUB_SCREEN* wk)
             attr &= ~0x10000;
             cMes.MesSet(name[no], x, y, attr, 1, wk->file->color, 3);
         }
-        wk->field_0x3d8 = no;
+        wk->speaker = no;
     }
 }
 
@@ -1076,7 +1076,7 @@ void MessageDisplay::init(SUB_SCREEN* wk)
     x = (int)((pos->pos.x + 320.0f) * 0.8f);
     y = (int)((240.0f - pos->pos.y) * 0.8f);
     if (pSys->language == 0) {
-        cMes.setupFont(0x1C, 0x1C, (u8*)DataAdr(wk->field_0x26c, 4), 2);
+        cMes.setupFont(0x1C, 0x1C, (u8*)DataAdr(wk->file_data, 4), 2);
     }
     switch (wk->file->layout) {
     case 0:
@@ -1088,7 +1088,7 @@ void MessageDisplay::init(SUB_SCREEN* wk)
     case 2:
         cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)4);
         cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)4);
-        wk->field_0x3d8 = -1;
+        wk->speaker = -1;
         cMes.setSpeaker(0, -1);
         break;
     }
@@ -1189,7 +1189,7 @@ void MessageDisplay::move(SUB_SCREEN* wk)
         step = 2;
         break;
     case 2:
-        if (IdSub.unitPtr(0, ID_PAGE)->field_0xaa == 0) {
+        if (IdSub.unitPtr(0, ID_PAGE)->color_frame == 0) {
             change(0, wk);
         }
         break;
@@ -1213,7 +1213,7 @@ void MessageDisplay::move(SUB_SCREEN* wk)
             if (tpl != TPL_NONE) {
                 float w = Screen.w;
 
-                ss_Draw_tpl(wk->field_0x27c, 0, tpl_x, tpl_y, (int)w, 0x150, 13, 3);
+                ss_Draw_tpl(wk->file_tpl, 0, tpl_x, tpl_y, (int)w, 0x150, 13, 3);
             }
         }
         break;
@@ -1224,7 +1224,7 @@ void MessageDisplay::move(SUB_SCREEN* wk)
         sprintf(tpl_name, "SS/___/f%02dA.tpl", no);
         setLangExt3(&tpl_name[3]);
         tpl_name[10] = tpl + 'a' - 1;
-        tpl_id = DvdReadN(tpl_name, wk->field_0x27c, 0, 0, 0, 0, SOURCE_FILE, 0x7A1);
+        tpl_id = DvdReadN(tpl_name, wk->file_tpl, 0, 0, 0, 0, SOURCE_FILE, 0x7A1);
         tpl_step = 2;
         tpl_now = tpl;
         break;

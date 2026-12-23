@@ -925,7 +925,7 @@ static void itemGetTask(SCE_AT_DATA* at)
         cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
         cMes.mes[0].item_no = item->id;
         if (itemKind(item->id) == 7) {
-            cMes.mes[0].field_0x6e = 30;
+            cMes.mes[0].key_wait = 30;
         }
         select = 0;
         break;
@@ -1010,8 +1010,8 @@ static void itemGetTask(SCE_AT_DATA* at)
         if (!SubScreenOpen((SS_OPEN_FLAG)0x40, (SS_ATTR_FLAG)0)) {
             SceSleep(1);
         }
-        SubScreenWk.field_0x37a = item->id;
-        SubScreenWk.field_0x37c = 1;
+        SubScreenWk.get_id = item->id;
+        SubScreenWk.get_num = 1;
         sscrn = 1;
         break;
     case 11:
@@ -1052,13 +1052,13 @@ static void itemGetTask(SCE_AT_DATA* at)
         }
         if (!cancel) {
             if (cMes.mes[0].result == 1) {
-                ret = PutInCase(item->id, item->num, SubScreenWk.field_0x32e);
+                ret = PutInCase(item->id, item->num, SubScreenWk.case_size);
                 if (ret != 1) {
                     if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
                         SceSleep(1);
                     }
-                    SubScreenWk.field_0x37a = item->id;
-                    SubScreenWk.field_0x37c = item->num;
+                    SubScreenWk.get_id = item->id;
+                    SubScreenWk.get_num = item->num;
                     sscrn = 1;
                 }
             } else if (cMes.mes[0].result == 2) {
@@ -1096,10 +1096,10 @@ static void itemGetTask(SCE_AT_DATA* at)
     EffectEspgenDelete(1, 0x3B, model);
     EffectEfmDelete(1, 0x3B, model);
     if (sscrn) {
-        while (SubScreenWk.field_0x34 == 0) {
+        while (SubScreenWk.exit_flag == 0) {
             SceSleep(1);
         }
-        if (SubScreenWk.field_0x40 == 0) {
+        if (SubScreenWk.is_got == 0) {
             itemGetCancel(at, item);
             return;
         }
@@ -1184,7 +1184,7 @@ static void itemFullTask(SCE_AT_DATA* at)
         cMes.MesSet(0x15, 100, y, 0x11, 0, 0, 4);
         cMes.mes[0].item_no = item->id;
         if (itemKind(item->id) == 7) {
-            cMes.mes[0].field_0x6e = 30;
+            cMes.mes[0].key_wait = 30;
         }
         select = 0;
         break;
@@ -1269,8 +1269,8 @@ static void itemFullTask(SCE_AT_DATA* at)
         if (!SubScreenOpen((SS_OPEN_FLAG)0x40, (SS_ATTR_FLAG)0)) {
             SceSleep(1);
         }
-        SubScreenWk.field_0x37a = item->id;
-        SubScreenWk.field_0x37c = 1;
+        SubScreenWk.get_id = item->id;
+        SubScreenWk.get_num = 1;
         sscrn = 1;
         break;
     case 11:
@@ -1291,13 +1291,13 @@ static void itemFullTask(SCE_AT_DATA* at)
         }
         if (!cancel) {
             if (cMes.mes[0].result == 1) {
-                ret = PutInCase(item->id, item->num, SubScreenWk.field_0x32e);
+                ret = PutInCase(item->id, item->num, SubScreenWk.case_size);
                 if (ret != 1) {
                     if (!SubScreenOpen((SS_OPEN_FLAG)4, (SS_ATTR_FLAG)0)) {
                         SceSleep(1);
                     }
-                    SubScreenWk.field_0x37a = item->id;
-                    SubScreenWk.field_0x37c = item->num;
+                    SubScreenWk.get_id = item->id;
+                    SubScreenWk.get_num = item->num;
                     sscrn = 1;
                 }
             } else if (cMes.mes[0].result == 2) {
@@ -1324,10 +1324,10 @@ static void itemFullTask(SCE_AT_DATA* at)
     }
 
     if (sscrn) {
-        while (SubScreenWk.field_0x34 == 0) {
+        while (SubScreenWk.exit_flag == 0) {
             SceSleep(1);
         }
-        if (SubScreenWk.field_0x40 == 0) {
+        if (SubScreenWk.is_got == 0) {
             itemFullEnd();
             return;
         }

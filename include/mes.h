@@ -22,7 +22,7 @@ public:
 /* A set of characters: a picture with cells of one size */
 class MessageFont {
 public:
-    s32 field_0x00;                  /* 0x00: 1 = ready */
+    s32 state;                       /* 0x00: 1 = ready */
     TEXPalette* tex_palette;         /* 0x04 */
     TEXHeader* tex;                  /* 0x08 */
     u8 field_0x0c[0xc];              /* 0x0C */
@@ -42,7 +42,7 @@ class MessageData {
 public:
     s32 language;                    /* 0x00: which of the texts in a file */
     u32 adr[5];                      /* 0x04: the text data */
-    s32 field_0x18[5];               /* 0x18: 1 = the file has only one language */
+    s32 single[5];                   /* 0x18: 1 = the file has only one language */
     s32 field_0x2c;                  /* 0x2C */
     /* size 0x30 */
 
@@ -53,12 +53,12 @@ public:
     void setAddr(u32 data, int no, int single = 0)
     {
         adr[no] = data;
-        field_0x18[no] = single;
+        this->single[no] = single;
     }
     void setData(int no, u32 data, int type)
     {
         adr[no] = data;
-        field_0x18[no] = type;
+        single[no] = type;
     }
 };
 
@@ -102,8 +102,8 @@ public:
     s16 line_width[MES_LINE_NUM];    /* 0x4A */
     s16 max_width;                   /* 0x6A */
     u8 field_0x6c[0x2];              /* 0x6C */
-    s16 field_0x6e;                  /* 0x6E */
-    s8 field_0x70;                   /* 0x70 */
+    s16 key_wait;                    /* 0x6E: frames until the keys count */
+    s8 key_step;                     /* 0x70: of the command that waits for a key: 0 = its first frame */
     s8 field_0x71;                   /* 0x71 */
     s8 line;                         /* 0x72 */
     u8 field_0x73[0x1];              /* 0x73 */
@@ -137,7 +137,7 @@ public:
     s8 result;                       /* 0xF1: the choice, from 1 on */
     s8 sel_no;                       /* 0xF2 */
     s8 blink;                        /* 0xF3 */
-    s8 field_0xf4;                   /* 0xF4: who speaks, -1 = nobody */
+    s8 speaker;                      /* 0xF4: who speaks, -1 = nobody */
     s8 number_no;                    /* 0xF5 */
     u8 field_0xf6[0x2];              /* 0xF6 */
     /* 0xF8: virtual table */
@@ -224,7 +224,7 @@ public:
     int getSelect(int no) { return mes[no].result; }
     void setCursor(int no, int line) { getMes(no)->sel_no = line; }
     int getFontHeight(int no) { return getMes(no)->getHeight(); }
-    void setSpeaker(int no, s8 speaker) { getMes(no)->field_0xf4 = speaker; }
+    void setSpeaker(int no, s8 speaker) { getMes(no)->speaker = speaker; }
     void setLanguage(u8);
     void setupFont(short, short, u8*, u8);
     int loadFont(short, short, int, u8);

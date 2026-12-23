@@ -185,6 +185,155 @@ ID_UNIT field_0x94 child           # the first one
 ID_UNIT field_0x98 prev_unit       # the one in front of it with the same parent
 ID_UNIT field_0x9c next_unit       # the one behind it with the same parent
 ID_UNIT field_0xa0 tex_no          # 0xFF = none
+ID_UNIT field_0x01 link_no           # what its children have as their parent_no
+ID_UNIT field_0x02 id_class          # the ID_CLASS it was set with
+ID_UNIT field_0x03 no                # its number in the class, for unitPtr()
+ID_UNIT field_0x04 type              # 1 = only moves its children, 2 = is not drawn
+ID_UNIT field_0x06 parent_no         # 0xFF = none
+ID_UNIT field_0x10 mat               # with the one of its parent
+ID_UNIT field_0x50 local_mat         # the same, as the parent sees it
+ID_UNIT field_0xa1 tex_no2           # a second texture, for the shimmer
+ID_UNIT field_0xa3 ptn_no2           # which picture of it
+ID_UNIT field_0xa4 next_ptn          # the picture of the next frame
+ID_UNIT field_0xa5 next_ptn2         # and of the second texture
+ID_UNIT field_0xa6 path_frame        # where it is in path_time
+ID_UNIT field_0xa8 scale_frame       # in scale_time
+ID_UNIT field_0xaa color_frame       # in color_time
+ID_UNIT field_0xac ang_frame         # in ang_time
+ID_UNIT field_0xae vtx_type          # & 0xF: 0 = pos is the middle, 1 to 4 = one of the corners
+ID_UNIT field_0xaf loop_flag         # begins again at the end: 1 = its way, 2 = scale, 4 = color, 8 = angle
+ID_UNIT field_0xb0 scale_axis        # 0x10 = only x, 0x20 = only y is scaled
+ID_UNIT field_0xb1 ang_axis          # which angle ang_time gives: 0 = x, 1 = y, 2 = z
+ID_UNIT field_0xb4 ot_type
+ID_UNIT field_0xb5 ot_no
+ID_UNIT field_0xb6 trans_type        # 0 = common, 1 = negative, 2, 3 = shimmer
+ID_UNIT field_0xb7 trans_arg         # for the shimmer: how strong it is
+ID_UNIT field_0xb8 blend_type        # how it is mixed with the picture
+ID_UNIT field_0xd0 now_pos           # pos and where it is on its way
+ID_UNIT field_0x160 now_ang          # ang, one of its axes from ang_time
+ID_UNIT field_0x170 u0               # the part of the texture that is shown
+ID_UNIT field_0x174 u1
+ID_UNIT field_0x178 v0
+ID_UNIT field_0x17c v1
+ID_UNIT field_0x198 path
+ID_UNIT field_0x19c path_curve
+ID_UNIT field_0x1a0 path_time        # how far it is on its way, by the frame
+ID_UNIT field_0x1a4 scale_time       # its scale by the frame
+ID_UNIT field_0x1a8 color_time       # between the two colors, by the frame
+ID_UNIT field_0x1ac ang_time         # its angle by the frame
+ID_DATA_1 field_0x05 link_no         # what its children have as their parent
+ID_DATA_1 field_0x09 type
+ID_DATA_1 field_0x0b tex_no
+ID_DATA_1 field_0x0c vtx_type
+ID_DATA_1 field_0x0d loop_flag
+ID_DATA_1 field_0x0e scale_axis
+ID_DATA_1 field_0x0f ang_axis
+ID_DATA_1 field_0x7c blend_type
+ID_DATA_1 field_0x7d stop_flag
+ID_DATA_1 field_0x7e trans_type
+ID_DATA_1 field_0x7f tex_no2
+ID_DATA_1 field_0x80 anm_flag
+ID_DATA_1 field_0x81 trans_arg
+ID_DATA_2 field_0x05 link_no         # what its children have as their parent
+ID_DATA_2 field_0x09 type
+ID_DATA_2 field_0x0b tex_no
+ID_DATA_2 field_0x0c vtx_type
+ID_DATA_2 field_0x0d loop_flag
+ID_DATA_2 field_0x0e scale_axis
+ID_DATA_2 field_0x0f ang_axis
+ID_DATA_2 field_0x80 blend_type
+ID_DATA_2 field_0x81 stop_flag
+ID_DATA_2 field_0x82 trans_type
+ID_DATA_2 field_0x83 tex_no2
+ID_DATA_2 field_0x84 anm_flag
+ID_DATA_2 field_0x85 trans_arg
+IDSystem field_0x00 unit_num         # places for units
+IDSystem field_0x04 use_num          # units in use
+IDSystem field_0x0c set_flag         # a bit for each class: it is there
+IDSystem field_0x2c hide_flag        # it is not drawn
+IDSystem field_0x4c root             # the first one without a parent
+IDSystem field_0x50 unit_buff        # all units
+Message field_0x6e key_wait          # frames until the keys count
+Message field_0x70 key_step          # of the command that waits for a key: 0 = its first frame
+Message field_0xf4 speaker           # who speaks, -1 = nobody
+MessageData field_0x18 single        # 1 = the file has only one language
+MessageFont field_0x00 state         # 1 = ready
+OptionScreen field_0x13 wide         # 1 = the television is a wide one
+SSCRN_SAVE_DATA field_0x00 mark_hidden # a bit for each kind of mark on the map: it is not shown
+MAP_DISP_FLAG field_0x04 hide_flag   # the SCENARIO_FLAG that takes it off the map
+MAP_DISP_FLAG field_0x08 show_flag   # and the one that shows it although the player was not there
+MAP_DISP_FLAG field_0x0c clear_flag  # and the one that makes it ROOM_CLEARED
+SUB_SCREEN field_0x28 is_run         # 0 = the task ends
+SUB_SCREEN field_0x2c open_flag      # which screen was called: 1 = the case, 2 = the map, 0x10 = the shop ...
+SUB_SCREEN field_0x30 attr           # SS_ATTR_FLAG: 1 = the game waits as in an event
+SUB_SCREEN field_0x34 exit_flag      # which screen it was left from, 0 = still open
+SUB_SCREEN field_0x38 model_flag     # 0x1 = the models of the screens have their memory
+SUB_SCREEN field_0x3c wait_time      # until it can be opened
+SUB_SCREEN field_0x40 is_got         # 1 = the player keeps the thing he found
+SUB_SCREEN field_0x44 model_off      # 1 = the models are not drawn
+SUB_SCREEN field_0x50 old_stop_flag  # what stood in pG->stop_flag
+SUB_SCREEN field_0x54 old_disp_flag  # and in pG->disp_flag
+SUB_SCREEN field_0x1a0 pl_mat        # of the player in the game
+SUB_SCREEN field_0x1e0 sub_mat       # of his partner
+SUB_SCREEN field_0x220 map_no        # subscreenMapNo()
+SUB_SCREEN field_0x222 room_no       # subscreenRoomNo()
+SUB_SCREEN field_0x224 scope         # the player looked through a scope; 2 = STATUS_FLAG_25 was set too
+SUB_SCREEN field_0x225 binocular     # he looked through the binocular
+SUB_SCREEN field_0x227 is_reload     # the weapon is loaded again when the screen closes
+SUB_SCREEN field_0x228 is_costume    # he had item 0xFE, which changes his costume
+SUB_SCREEN field_0x22c sub_healing   # SubCharCheckHealing()
+SUB_SCREEN field_0x230 data_adr      # the memory of the screens
+SUB_SCREEN field_0x234 data_size     # what the files that are always there take of it
+SUB_SCREEN field_0x238 heap_ofs      # where the heap begins in it
+SUB_SCREEN field_0x240 cmmn_ofs      # where the common file is in it
+SUB_SCREEN field_0x244 pzzl_ofs      # and the file of the case
+SUB_SCREEN field_0x24c cmmn_data     # the data file for all screens
+SUB_SCREEN field_0x250 read_buff     # each screen reads its data file to here
+SUB_SCREEN field_0x254 pzzl_data     # the data file of the case
+SUB_SCREEN field_0x258 item_data     # the data file of the key items
+SUB_SCREEN field_0x25c term_data     # the data file of the radio
+SUB_SCREEN field_0x264 map_data      # the data file of the map
+SUB_SCREEN field_0x268 map_data2     # a second one behind it
+SUB_SCREEN field_0x26c file_data     # the data file of the files
+SUB_SCREEN field_0x270 cap_data      # the data file of the bottle caps
+SUB_SCREEN field_0x274 shop_data     # the data file of the shop
+SUB_SCREEN field_0x278 call_data     # the data file of the call
+SUB_SCREEN field_0x27c file_tpl      # memory for the picture in a file
+SUB_SCREEN field_0x280 wep_data      # the data file of the weapon in the hand
+SUB_SCREEN field_0x284 binocular_id0 # for HoldBinocular()
+SUB_SCREEN field_0x288 binocular_id1
+SUB_SCREEN field_0x2ac examine_buff  # memory for the model that is looked at
+SUB_SCREEN field_0x2b0 examine_bin
+SUB_SCREEN field_0x2b4 examine_tpl   # behind it
+SUB_SCREEN field_0x2b8 examine_item
+SUB_SCREEN field_0x2bc examine_model
+SUB_SCREEN field_0x2d4 screen_no     # the line of the main menu that is open, 4 = back to the game
+SUB_SCREEN field_0x2d5 menu_cursor   # the line the cursor is on
+SUB_SCREEN field_0x2d6 old_screen_no # the one before
+SUB_SCREEN field_0x2d7 cursor_type   # in the case: 0 = none, 1 = a piece, 2 = the second one for a combination
+SUB_SCREEN field_0x2d8 cursor_flag   # its movement begins again: 1 = it has moved, 2 = another state
+SUB_SCREEN field_0x2d9 pl_fade_out   # the player on the screens fades: 0 = in, 1 = out
+SUB_SCREEN field_0x2da pl_fade_time  # 0 = all there, PLAYER_FADE_TIME = gone
+SUB_SCREEN field_0x2dc command_cursor # the line in the list of commands
+SUB_SCREEN field_0x2e0 pl_map_mat    # pl_mat on the map
+SUB_SCREEN field_0x321 room_model_num # models of the rooms on the map; those of the doors come behind
+SUB_SCREEN field_0x322 pl_floor      # the floor the player is on, by the height on the map
+SUB_SCREEN field_0x32e case_size
+SUB_SCREEN field_0x32f new_case_size # differs when a larger one was bought
+SUB_SCREEN field_0x330 pzl_player    # the case with its pieces
+SUB_SCREEN field_0x37a get_id        # the item that was found
+SUB_SCREEN field_0x37c get_num       # how many
+SUB_SCREEN field_0x380 get_item      # it, beside the case
+SUB_SCREEN field_0x398 merchant
+SUB_SCREEN field_0x39c ope_mdt_no    # which call
+SUB_SCREEN field_0x3a0 ope_str_id    # the ringing
+SUB_SCREEN field_0x3b0 ope_old_pos   # of the player before the call
+SUB_SCREEN field_0x3c0 ope_old_ang
+SUB_SCREEN field_0x3d0 ope_cancel    # 1 = the player did not answer
+SUB_SCREEN field_0x3d8 speaker       # whose name is shown over the text of a file, -1 = nobody
+SUB_SCREEN field_0x3dc dll           # the module of the screens
+SUB_SCREEN field_0x3e4 pl_mot_reset  # PlMotionReset() when the screen closes
+SUB_SCREEN field_0x3e8 sub_mot_reset # and SubCharMotionReset()
 GLOBAL_WORK sce_at_flag loop_flag  # flags of the room for one turn of the main loop, cleared by SceAtWorkLoopInit
 EM10_WORK field_0x0 work_vec0            # what it is depends on r_no[1]: a place, a way or a scale
 EM10_WORK field_0x10 set_pos             # where it was set, for setReset()

@@ -20,7 +20,7 @@ void tvModeWide(TV_MODE_WORK* wk)
     switch (wk->r_no_1) {
     case 0:
         MesData.adr[0] = DataAdr(pG->core_data, 28);
-        MesData.field_0x18[0] = 0;
+        MesData.single[0] = 0;
         cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)3);
         cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)3);
         cMes.getMes(0)->setLineSpace(mes_space);

@@ -16,9 +16,9 @@ struct MAP_DATA {
 /* Shows a room only after something has happened */
 struct MAP_DISP_FLAG {
     u16 room;                        /* 0x00 */
-    int field_0x04;                  /* 0x04 */
-    int field_0x08;                  /* 0x08 */
-    int field_0x0c;                  /* 0x0C */
+    int hide_flag;                   /* 0x04: the SCENARIO_FLAG that takes it off the map */
+    int show_flag;                   /* 0x08: and the one that shows it although the player was not there */
+    int clear_flag;                  /* 0x0C: and the one that makes it ROOM_CLEARED */
 };
 
 /* The first state: waits for the data. */

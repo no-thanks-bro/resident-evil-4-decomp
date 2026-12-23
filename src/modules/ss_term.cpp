@@ -191,7 +191,7 @@ void SsTermMain::OpeMdtSetSub(int str_no, OpeMesSeq* seq, u8* mes)
     ope.str_no = str_no;
     ope.seq = seq;
     ope.mes = mes;
-    MesData.setAddr(DataAdr(wk->field_0x24c, 5), 0, 1);
+    MesData.setAddr(DataAdr(wk->cmmn_data, 5), 0, 1);
     MesData.setAddr((u32)ope.mes, 2);
     ope.seq_no = 0;
     ope.disp_time = 0;
@@ -207,7 +207,7 @@ static void waitMotionSet(u32* data, int frame);
 int SsTermMain::OpeMesMove()
 {
     if (ope.time == 0 && ope.str_id == 0xFFFFFFFF && ope.str_no) {
-        SndStrStopBlock(SubScreenWk.field_0x3a0);
+        SndStrStopBlock(SubScreenWk.ope_str_id);
         ope.str_id = SndStrReq(1, ope.str_no, 1, 0, 0, 0.0f);
         ope.flagOn(OPE_STR_WAIT);
         return 0;
@@ -225,7 +225,7 @@ int SsTermMain::OpeMesMove()
 
         ope.flagOff(OPE_STR_WAIT);
         FadeKillAll();
-        callMotionSet(SubScreenWk.field_0x278, 10);
+        callMotionSet(SubScreenWk.call_data, 10);
         is_model = 1;
         unit = IdSub.unitPtr(0x13, ID_TERM);
         IdSub.setTime(unit, 0);
@@ -256,7 +256,7 @@ int SsTermMain::OpeMesMove()
 
         ID_UNIT* unit;
 
-        switch (SubScreenWk.field_0x39c) {
+        switch (SubScreenWk.ope_mdt_no) {
         case 13:
             if (picture_time[0] == ope.time) {
                 unit = IdSub.unitPtr(0x12, ID_TERM);
@@ -350,7 +350,7 @@ void SsTermMain::OpeMesName()
     }
 
     int name[4] = { 0x3B, 0x3C, 0x3D, 0x3E };
-    int speaker = cMes.getMes(0)->field_0xf4;
+    int speaker = cMes.getMes(0)->speaker;
 
     if (speaker != -1 && speaker != ope.speaker) {
         if (speaker < 4) {
@@ -436,7 +436,7 @@ static void waitMotionSet(u32* data, int frame)
     cModel* model;
 
     model = MapMgr.at(MODEL_TEL);
-    MotionSetCore(model, &model->motion, (void*)DataAdr(wk->field_0x25c, 13), NULL, frame, 0x8004, 0);
+    MotionSetCore(model, &model->motion, (void*)DataAdr(wk->term_data, 13), NULL, frame, 0x8004, 0);
     model = MapMgr.at(MODEL_HUNNIGAN);
     MotionSetCore(model, &model->motion, (void*)DataAdr(data, 4), NULL, frame, 0x8004, 0);
 }
@@ -459,7 +459,7 @@ void SsTermInit::move(SUB_SCREEN* wk)
         IdSub.dispSw((ID_CLASS)2, false);
         sscrnModelFree(wk);
         sscrnLightClear(wk);
-        wk->field_0x25c = (u32*)(wk->field_0x244 + wk->field_0x230);
+        wk->term_data = (u32*)(wk->pzzl_ofs + wk->data_adr);
         sscrnDataFilename(wk, "ss_term.dat");
         read_id = DvdReadN(wk->path, 0xBE0800, 0, 0, 0, 1, SOURCE_FILE, 0x4E0);
         IdSubErase();
@@ -469,7 +469,7 @@ void SsTermInit::move(SUB_SCREEN* wk)
     case 3: {
         u32 adr;
         Dvd.ReadCheck(read_id, NULL, NULL, &adr);
-        wk->field_0x25c = (u32*)adr;
+        wk->term_data = (u32*)adr;
         step++;
     }
     case 4: {
@@ -481,14 +481,14 @@ void SsTermInit::move(SUB_SCREEN* wk)
     case 5: {
         char path[32];
         u32 adr;
-        callFilename(path, wk->field_0x39c);
+        callFilename(path, wk->ope_mdt_no);
         read_id = DvdReadN(path, 0xC80800, 0, 0, 0, 1, SOURCE_FILE, 0x51C);
         Dvd.ReadCheck(read_id, NULL, NULL, &adr);
-        wk->field_0x278 = (u32*)adr;
+        wk->call_data = (u32*)adr;
         step++;
     }
     case 6:
-        if (wk->field_0x2c == 0x20) {
+        if (wk->open_flag == 0x20) {
             FadeIn(0, 5);
         }
         change(0, wk);
@@ -498,7 +498,7 @@ void SsTermInit::move(SUB_SCREEN* wk)
 
 static void termModelAlloc(SUB_SCREEN* wk)
 {
-    wk->field_0x38 |= 1;
+    wk->model_flag |= 1;
     sscrnModInfoMgr.roomInit();
     sscrnModInfoMgr.arrayAlloc(TERM_MODEL_NUM);
     sscrnPartsMgr.roomInit();
@@ -534,16 +534,16 @@ void SsTermMain::init(SUB_SCREEN* wk)
 {
     ID_UNIT* unit;
 
-    IdTexDataLoad(DataAdr(wk->field_0x25c, 5), (TEX_OWNER)9);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x25c, 8), 0xFF, ID_TERM_BACK, 5, 5, 0);
-    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->field_0x25c, 9), 0xFF, ID_TERM, 8, 2, 0);
+    IdTexDataLoad(DataAdr(wk->term_data, 5), (TEX_OWNER)9);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->term_data, 8), 0xFF, ID_TERM_BACK, 5, 5, 0);
+    IdSub.set((_ID_FILE_HEADER*)DataAdr(wk->term_data, 9), 0xFF, ID_TERM, 8, 2, 0);
     unit = IdSub.unitPtr(0x12, ID_TERM);
     unit->be_flag &= ~8;
     unit->stop_flag |= 0xF;
     unit = IdSub.unitPtr(0x15, ID_TERM);
     unit->be_flag &= ~8;
     unit->stop_flag |= 0xF;
-    if (SubScreenWk.field_0x39c != 14) {
+    if (SubScreenWk.ope_mdt_no != 14) {
         unit = IdSub.unitPtr(0x16, ID_TERM);
         unit->be_flag &= ~8;
         unit->stop_flag |= 0xF;
@@ -560,7 +560,7 @@ void SsTermMain::init(SUB_SCREEN* wk)
     SndCall(0, 0x14, NULL, 0, 0, NULL);
     step = 0;
     if (pSys->language == 0) {
-        cMes.setupFont(28, 28, (u8*)DataAdr(wk->field_0x25c, 4), 2);
+        cMes.setupFont(28, 28, (u8*)DataAdr(wk->term_data, 4), 2);
     }
     cMes.setLayout(0, (MessageControl::LAYOUT_TYPE)4);
     cMes.setLayout(1, (MessageControl::LAYOUT_TYPE)4);
@@ -570,7 +570,7 @@ void SsTermMain::init(SUB_SCREEN* wk)
     ope.speaker = -1;
     cMes.setSpeaker(0, -1);
     IdAllocBuffer();
-    sscrnLightCreate(wk, DataAdr(wk->field_0x24c, 21));
+    sscrnLightCreate(wk, DataAdr(wk->cmmn_data, 21));
     termCameraInit(wk, &pG->camera);
     termModelAlloc(wk);
     g_pPl = MapMgr.at(MODEL_TEL);
@@ -579,8 +579,8 @@ void SsTermMain::init(SUB_SCREEN* wk)
     g_wp_flag = 0;
     g_pBl = NULL;
     g_bl_flag = 0;
-    tel00ModelInit(MapMgr.at(MODEL_TEL), wk->field_0x278);
-    hunniganModelInit(MapMgr.at(MODEL_HUNNIGAN), wk->field_0x278, hunniganType(wk->field_0x39c));
+    tel00ModelInit(MapMgr.at(MODEL_TEL), wk->call_data);
+    hunniganModelInit(MapMgr.at(MODEL_HUNNIGAN), wk->call_data, hunniganType(wk->ope_mdt_no));
     is_model = 0;
     is_skip = 0;
 
@@ -603,7 +603,7 @@ void SsTermMain::init(SUB_SCREEN* wk)
     MapMgr.at(MODEL_TEL)->pos = pos;
     MapMgr.at(MODEL_TEL)->ang = tel;
     MapMgr.at(MODEL_TEL)->matUpdate();
-    waitMotionSet(wk->field_0x278, 0);
+    waitMotionSet(wk->call_data, 0);
     is_model = 1;
 }
 
@@ -613,7 +613,7 @@ void SsTermMain::move(SUB_SCREEN* wk)
         if (is_skip == 0 && ope.flagCk(OPE_SKIP)) {
             ID_UNIT* unit;
 
-            waitMotionSet(wk->field_0x278, 10);
+            waitMotionSet(wk->call_data, 10);
             ClrShape(MapMgr.at(MODEL_TEL));
             ClrShape(MapMgr.at(MODEL_HUNNIGAN));
             is_skip = 1;
@@ -643,7 +643,7 @@ void SsTermMain::move(SUB_SCREEN* wk)
             OpeMesName();
             if (is_end == 1 || (Key.trg & KEY_SKIP)) {
                 OpeSndStrStop();
-                wk->field_0x34 |= 8;
+                wk->exit_flag |= 8;
                 cMes.DeleteAll();
                 change(0, wk);
             }
@@ -654,5 +654,5 @@ void SsTermMain::move(SUB_SCREEN* wk)
 void SsTermMain::quit(SUB_SCREEN* wk)
 {
     SndCall(0, 0x15, NULL, 0, 0, NULL);
-    wk->field_0x34 |= 8;
+    wk->exit_flag |= 8;
 }
