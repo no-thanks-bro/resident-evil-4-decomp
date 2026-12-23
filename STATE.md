@@ -5,8 +5,7 @@ who has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
 
-1. The hanging assembler is cured (`process/notes/T3_hang.md`). Containers of lanes 5, 11, 12, 13 are still the old ones, without the shared
-   cache: when such a lane is idle, `.lanes/N/tools/dk.sh --reset` (without `--wipe`).
+1. The hanging assembler is cured (`process/notes/T3_hang.md`). All lanes have new containers with the shared cache.
 2. Ask the user the open questions below, together, in one message; do not wait for the answer.
 3. Fill the lanes from `process/queue.md`: next open are G17, G18, G19 (rooms; wait for `process/notes/G16_rooms.md` of lane 4), then the tail: what is
    marked "for the tail" there and the parked functions, by a fresh agent each. How a big enemy file goes: `process/notes/G1_em39.md`.

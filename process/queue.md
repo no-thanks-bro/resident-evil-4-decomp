@@ -114,7 +114,7 @@ relatives; the next agent goes on where the last one stopped.
 | D19 | done (for the tail, registers: `combine` 98.6% `load` 97.3% of `item`, `pieceNum` 81.3% `PutInCase` 97.6% of `pzl`) | items: `item` `pzl` |
 | D21 | done (for the tail: `buyupPrice` of `merchant` 61%, `MercSysMoveStart` of `mercenaries` 94.4%, both: what is moved out of a loop) | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
 | D20 | lane 9, 2nd session (`sce_com` `EtcModel` complete; `event` 106 of 137, the long ones are open; parked `construct` 84.9% `SetEvt(u32)` 72.9%) | scenario: `event` |
-| D22 | open | sound: `ps2snd` (108 functions, 26 KB) |
+| D22 | lane 11 | sound: `ps2snd` (108 functions, 26 KB) |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
 
@@ -130,7 +130,7 @@ relatives; the next agent goes on where the last one stopped.
 | G6 | done | `em36` 58 |
 | G7 | done | `em35` 57 |
 | G8 | done (for the tail: `Em3fSeMove` 67%, one constant in two registers; `Em3fNextAct` 91.4%; `process/notes/G8_em3f.md`) | `em3f` 50 |
-| G9 | lane 11 | `em38` 31, `em22` 31, `em3c` 26 |
+| G9 | done | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | lane 12, 2nd session (`em3a` `em25` `em2f` complete) | `em4e` 17 (`-O0`), `em21` 15 |
 | G11 | done (`process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
