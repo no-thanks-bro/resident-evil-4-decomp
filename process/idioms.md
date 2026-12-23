@@ -172,4 +172,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] `addiu v1,s0,1; subu v0,v1,v0` where ours makes `addiu v0,v0,-1; subu v0,s0,v0`, or a value gets a new register instead of its operand's ->
   the variable is one of the whole function, used again further down (`max` in pzlPlayer::movePiece); the same for two loops' `i`, `j` (pzlBoard::putPiece).
 - [flow] `bnel v0; b end; li v0,0` for `if (!f()) return false;` -> `if (f()) { ...; return true; } else { return false; }` (pzlPlayer::putPiece, relPiece).
-- [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.
+- [code] `lb; negu; sll 24; sra 24` where ours loads with `lbu` -> `x * -1`, not `-x` (pzlPiece::size_x; its registers: `s8 size;` set in every case and in `default:`, one `return size;`); `lb; sll 24; ...` -> an `int` variable, then an `s8` one from it.

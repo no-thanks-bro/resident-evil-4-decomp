@@ -54,8 +54,8 @@ public:
     void init(pieceData*);
     float ver0_x();
     float ver0_y();
-    int size_x();
-    int size_y();
+    s8 size_x();
+    s8 size_y();
     void snap();
     bool shape(s8, s8);
 };

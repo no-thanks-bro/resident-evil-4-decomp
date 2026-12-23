@@ -226,9 +226,68 @@ float pzlPiece::ver0_y()
     return y - ofs_y;
 }
 
-INCLUDE_ASM(size_x__8pzlPiece);
+/* How far the piece goes from its first cell; less than 0: to the left, or up. */
+s8 pzlPiece::size_x()
+{
+    s8 size;
 
-INCLUDE_ASM(size_y__8pzlPiece);
+    if (data == NULL) {
+        return 0;
+    }
+    switch (dir) {
+    case 0:
+    case 6:
+        size = data->w;
+        break;
+    case 1:
+    case 5:
+        size = data->h * -1;
+        break;
+    case 2:
+    case 4:
+        size = data->w * -1;
+        break;
+    case 3:
+    case 7:
+        size = data->h;
+        break;
+    default:
+        size = 0;
+        break;
+    }
+    return size;
+}
+
+s8 pzlPiece::size_y()
+{
+    s8 size;
+
+    if (data == NULL) {
+        return 0;
+    }
+    switch (dir) {
+    case 0:
+    case 4:
+        size = data->h;
+        break;
+    case 1:
+    case 7:
+        size = data->w;
+        break;
+    case 2:
+    case 6:
+        size = data->h * -1;
+        break;
+    case 3:
+    case 5:
+        size = data->w * -1;
+        break;
+    default:
+        size = 0;
+        break;
+    }
+    return size;
+}
 
 /* Puts the first cell exactly on a cell of the board. */
 void pzlPiece::snap()
