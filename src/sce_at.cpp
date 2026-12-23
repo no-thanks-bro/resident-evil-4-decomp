@@ -1717,7 +1717,7 @@ static void ashleyHideMove()
             continue;
         }
         if (at->hide.step != 0) {
-            goto found;
+            goto found; /* FAKE: with `break` and a test for NULL the loop comes out in another form */
         }
     }
     return;

@@ -1034,18 +1034,17 @@ static int isSndFile(int no)
     int prev = no - 1;
     strcpy(snd, DVDIndexToName(prev >> 12, prev & 0xFFF));
     strcpy(name + strlen(name) - 3, "SND");
-    if (strcmp(name, snd) == 0) {
-        return 1;
-    }
-    char* end = name + strlen(name);
-    if (strcmp(end - 7, "LOW.SND") == 0) {
-        strcpy(end - 7, ".SND");
-        if (strcmp(name, snd) == 0) {
-            goto found; /* FAKE: a second "return 1" would be joined with the first */
+    if (strcmp(name, snd) != 0) {
+        char* end = name + strlen(name);
+        if (strcmp(end - 7, "LOW.SND") == 0) {
+            strcpy(end - 7, ".SND");
+            if (strcmp(name, snd) != 0) {
+                return 0;
+            }
+        } else {
+            return 0;
         }
     }
-    return 0;
-found:
     return 1;
 }
 

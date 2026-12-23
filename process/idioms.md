@@ -317,3 +317,8 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   operands that die there, last operand first, and the scheduler sorts those notes by the operands (nothing done before it matters). A value behind `"0"(p)` in the list gets no wish from it: `: "=&r"(p) : "0"(p), "r"(lo), ..`
   (StoreQuad, InsertPacketThermo). With 128-bit instructions the order is ours to choose; the helpers of ordinary instructions have a fixed text.
 - [code] `mov.s x, lim; sub.s x, x, y` where ours has one `sub.s x, lim, y`, `lim` being a negated variable -> the negation is written as a product, `-1.0f * max - y` (ItemExamine::move; cam_app has one too).
+
+- [regs] A constant that only matches through a variable of its own (`u8 dir = 1; ... wk->dir = dir;`) -> an inline function with that value as a parameter,
+  used at all places of the unit: `setOpenDir(wk, 0)` / `setOpenDir(wk, 1)` (SetDoor).
+- [flow] A second `return 1;` that needs a `goto found` because the compiler joins it with the first -> turn the tests round: each failure returns 0, one
+  `return 1;` at the end (isSndFile). `goto end` over an assertion -> flat `if (result >= 0)` steps, the assertion in the last `else` (ealMidSeqPlay).

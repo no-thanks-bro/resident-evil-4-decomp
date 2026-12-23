@@ -127,6 +127,9 @@ static inline int isInWay(EM_DOOR_WORK* wk, Vec* v)
     return ret;
 }
 
+/* The side to which the door is open */
+inline void setOpenDir(EM_DOOR_WORK* wk, u8 dir) { wk->dir = dir; }
+
 cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
 {
     cEmDoor* em = (cEmDoor*)EmMgr.createBack(0x51);
@@ -212,14 +215,13 @@ cEmDoor* SetDoor(u32 model, u32 tpl, tagVec* pos, tagVec* ang, u8 type, u8 etc)
         em->hp = 0;
     }
     if (em->hp <= 0) {
-        u8 dir = 1; /* FAKE: a variable for the one */
         em->setRno(1, 4, 0, 0);
         em->clearStatus((EM_STATUS)5);
         if (flg && *flg & 0xC0) {
             if (*flg & 0x40) {
-                wk->dir = 0;
+                setOpenDir(wk, 0);
             } else {
-                wk->dir = dir;
+                setOpenDir(wk, 1);
             }
             em->setRno(1, 9, 0, 0);
         }
@@ -1518,9 +1520,9 @@ static void r1_open(cEmDoor* em)
         em->hp = 1000;
         ang = ABSF(Muku(&em->pos, &wk->open_pos, wk->base_ang, PI));
         if (ang > PI / 2) {
-            wk->dir = 0;
+            setOpenDir(wk, 0);
         } else {
-            wk->dir = 1;
+            setOpenDir(wk, 1);
         }
         dropArrows(em);
         em->r_no[2]++;
@@ -1672,9 +1674,9 @@ static void r1_down(cEmDoor* em)
         wk->field_0x4f4 = 150;
         breakAll(em);
         if (ABSF(Muku(&em->pos, &wk->open_pos, wk->base_ang, PI)) > PI / 2) {
-            wk->dir = 0;
+            setOpenDir(wk, 0);
         } else {
-            wk->dir = 1;
+            setOpenDir(wk, 1);
         }
         u16* flg = GetEtcFlgPtr(wk->etc, pG->room_no);
         if (flg) {
@@ -1925,10 +1927,10 @@ static void r1_openLock(cEmDoor* em)
         em->em_flag |= 0x10000000;
         wk->timer = 20;
         if (em->r_no[3]) {
-            wk->dir = 1;
+            setOpenDir(wk, 1);
             ang = wk->base_ang - PI / 2;
         } else {
-            wk->dir = 0;
+            setOpenDir(wk, 0);
             ang = wk->base_ang + PI / 2;
         }
         em->ang.y = ang;

@@ -125,16 +125,15 @@ int ealMidSeqPlay(int seq_no, u8* data) {
     seq->pos = data;
     if (result >= 0) {
         result = readHeader(seq);
-        if (result >= 0) {
-            result = readTrackHeader(seq);
-            if (result >= 0) {
-                seq->state = SEQ_PLAY;
-                goto end;
-            }
-        }
     }
-    CSE_ASSERT(false, 0x12B);
-end:
+    if (result >= 0) {
+        result = readTrackHeader(seq);
+    }
+    if (result >= 0) {
+        seq->state = SEQ_PLAY;
+    } else {
+        CSE_ASSERT(false, 0x12B);
+    }
     EIntr();
     return result;
 }
