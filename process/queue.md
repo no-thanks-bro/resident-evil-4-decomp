@@ -40,7 +40,7 @@ write in other stretches of the same file at the same time. A stretch is more th
 
 | part | E1 | E2 | E3 | E4 | E5 | E6 | E7 | E8 | E9 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| state | lane 12 | done | lane 2 | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | lane 10 | lane 4 | lane 3 | lane 16 |
+| state | lane 12 | done | lane 2 | done (`Em10_R1_33` parked) | done (`Dm_0F` parked) | lane 10 | lane 4 | done (`Em10ActBtnCk` parked) | lane 16 |
 
 ## Gate before the mass work
 
@@ -64,8 +64,8 @@ parked and the unit goes on.
 | C6 | done (left: `obj_wep`, data of `obj18`, `cObj05` move; with D4) | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
 | C7 | done (left: `dmg`, with D15) | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
 | C8 | done (9 functions parked) | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
-| C9 | open | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
-| C10 | lane 1, 2nd session | game system, middle: `sce_cable` `sce_sys` `est`, `DrawTexture` in `main_sub` (`stage` `roomdata` done; `act_btn` `scr_smd` `main_sub` but for parked functions) |
+| C9 | lane 1 | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
+| C10 | done (3 parked) | game system, middle: `sce_cable` `sce_sys` `est`, `DrawTexture` in `main_sub` (`stage` `roomdata` done; `act_btn` `scr_smd` `main_sub` but for parked functions) |
 | C11 | done (left: `movie_browser` `foot_shadow` `tv_mode` and parked ones, with D12) | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | done | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
 | C13 | done | `ps2pad` `ps2dvd`, the data of `ps2scheduler`, then `ps2sofdec` `ps2card` |
@@ -77,7 +77,7 @@ relatives; the next agent goes on where the last one stopped.
 | --- | --- | --- |
 | D1 | done (`filter0a_bokashi`, `FilterInit`, float `draw_scrn` parked) | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
 | D2 | lane 9 | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
-| D3 | open | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
+| D3 | lane 3 | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 :| D4 | lane 5 | the rest of C6, then objects:: `obj01` `obj15` `obj12` `obj41` `obj1b` `obj09` |
 | D5 | open | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
 | D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |

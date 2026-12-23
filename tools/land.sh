@@ -7,7 +7,8 @@
 #   tools/land.sh --main "<what>" <paths...>         the main session: commits only these paths
 #                                                    (docs and planning; nothing is built)
 #
-# Env: COAUTHOR="Co-Authored-By: ..."   commit trailer
+# The credit line at the end of each commit is the one of process/coauthor.txt; it is added where it is missing.
+# Env:
 #      ALLOW_PROTECTED=1                only when the task itself says to change a protected file
 #
 # Last line: "RESULT: LANDED <hash> | <message>"  or  "RESULT: NOT LANDED - <why>" (work stays
@@ -29,7 +30,12 @@ take() {   # one landing at a time; a lock older than 30 minutes belongs to a de
         sleep 2
     done; HELD=1
 }
-msgargs() { ARGS=(-m "$1"); [ -n "${COAUTHOR:-}" ] && ARGS+=(-m "$COAUTHOR"); return 0; }
+CREDIT="$(head -1 process/coauthor.txt 2>/dev/null || true)"
+msgargs() { ARGS=(-m "$1"); [ -n "$CREDIT" ] && ARGS+=(-m "$CREDIT"); return 0; }
+uncredited() {   # the commits of the lane without the credit line
+    local c; [ -n "$CREDIT" ] || return 0
+    for c in $(git rev-list "$(git merge-base main HEAD)..HEAD"); do git log -1 --format=%B "$c" | grep -qxF "$CREDIT" || echo "$c"; done
+}
 
 if [ "${1:-}" = --main ]; then
     [ "$ROOT" = "$MAIN" ] || no "--main is for the main folder"
@@ -68,6 +74,11 @@ if ! git diff --cached --quiet; then
     git commit -q "${ARGS[@]}" || no "git commit failed (a PERSONAL CHECK FAIL names the file and line)"
 fi
 [ "$(git rev-list --count main..HEAD)" -gt 0 ] || no "nothing to land"
+if [ -n "$(uncredited)" ]; then
+    export CREDIT
+    git rebase -q "$(git merge-base main HEAD)" --exec 'git log -1 --format=%B | grep -qxF "$CREDIT" || git log -1 --format=%B | git interpret-trailers --trailer "$CREDIT" | git commit -q --amend -F -' ||
+        no "could not add the credit line to the commits"
+fi
 # A rebase continued by hand stores the local time zone, which the push refuses: store UTC.
 if git log --format=%cd --date=format:%z main..HEAD | grep -qvx -F '+0000'; then
     git rebase -q --force-rebase "$(git merge-base main HEAD)" || no "could not store the commit times in UTC"
