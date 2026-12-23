@@ -21,7 +21,7 @@ part with `grep -n -A14 "Part F3:" process/queue.md`. Delete done parts at each 
 | T1 | done | F11 | landing time |
 | S1 | done | C1 | why globals are loaded late |
 | T2 | done (`process/notes/T2_store.md`) | T1 | one store of finished compile results for all lanes: the PC is at full load |
-| W1 | open, 3rd session (left: `pl_wep` 03 04 08 15 17 27 38 39 40 49 54; `moveFire` of 33 parked; next 08, 04, 54 after `pl_wep44`) | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
+| W1 | lane 7, 3rd session (left: `pl_wep` 03 04 08 15 17 27 38 39 40 49 54; `moveFire` of 33 parked; next 08, 04, 54 after `pl_wep44`) | F8 | the other weapon files (`pl_handgun` `pl_machine` `pl_adabow` `pl_rifle` `pl_shotgun` `pl_rocket` done) |
 | A1 | done | - | the six allowed asm helpers |
 | M1 | done | F9 | the math units; the second progress number |
 | M2 | done | F6 | the sound engine `cselib` (C) |
@@ -32,7 +32,7 @@ phase, so parts F2, F3, F4 and F6 may change protected files: they land with `AL
 run `tools/selftest.py` (must end `SELFTEST OK`) and say in the report what they changed. Never
 `config/checksums.sha1`.
 
-### Part A3 (open, 2nd session; the texts are in, 20 functions of `ABSF` / `LIMIT_ANGLE` done; left: the users of `AddST`, list in `process/leads.md`): two corrected helper texts and the texture coordinate helper
+### Part A3 (shared out: `eff_sys` `esp_sub` with D3, `cloth` with D13, all others with D2; the texts are in, 20 functions of `ABSF` / `LIMIT_ANGLE` done; left: the users of `AddST`, list in `process/leads.md`): two corrected helper texts and the texture coordinate helper
 Allowed by the user on 2026-12-23 (`STATE.md`, "Decisions"). Build them in, then finish the functions that waited: first those parked with
 `ABSF` / `LIMIT_ANGLE`, then the 21 users of the texture coordinate helper in units no lane holds.
 
@@ -79,21 +79,21 @@ relatives; the next agent goes on where the last one stopped.
 | part | state | units |
 | --- | --- | --- |
 | D1 | done (`filter0a_bokashi`, `FilterInit`, float `draw_scrn` parked) | the other filters: `filter0a` `filter01` `filter03` `filter07` `filter` |
-| D2 | open, last session (left: `draw_line` parked, should go in now; `Esp04_Trans` `Esp16_Trans` `EspStrip_draw_poly` `draw_strip_poly` with `AddST`; `Esp08_Trans`, `func_00289970`) | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
-| D3 | open, 2nd session (left: `eff_sys` 5 parked and two `create_screen_tex…` with `AddST`; `esp_sub`) | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
+| D2 | lane 9, last session (left: `draw_line` parked, should go in now; `Esp04_Trans` `Esp16_Trans` `EspStrip_draw_poly` `draw_strip_poly` with `AddST`; `Esp08_Trans`, `func_00289970`) | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
+| D3 | lane 3, 2nd session (left: `eff_sys` 5 parked and two `create_screen_tex…` with `AddST`; `esp_sub`) | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 | D4 | done | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
 | D5 | open, 2nd session (`obj_gondola` done) | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
 | D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
-| D7 | open, 2nd session (`em_cloth` `em_dmg` done, `em_box` but for `checkAction`: try the new `ABSF`) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
+| D7 | lane 10, 2nd session (`em_cloth` `em_dmg` done, `em_box` but for `checkAction`: try the new `ABSF`) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | open | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
-| D10 | open (the four files stand as skeletons, no function done; begin with the small ones of `pl_wep`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
+| D10 | lane 1 (the four files stand as skeletons, no function done; begin with the small ones of `pl_wep`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | open (skeleton stands, notes in `process/leads.md`) | `pl_npc` |
-| D12 | open, 3rd session (`cam_ctrl` 59 of 76, 15 drafts parked; first `r0_Pan` `r0_Track` `r0_RailPan`; `cam_app` not begun) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
-| D13 | open, last session (`ClothAtSet` done; `clothTrans` with `AddST`, `PenClothMove3`, `MotionHokan`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
-| D14 | open, 2nd session (`atari` but for `hitCheckSphere`; `at_check` `sce_at` not begun) | hits: `atari` `at_check` `sce_at` |
+| D12 | lane 11, 3rd session (`cam_ctrl` 59 of 76, 15 drafts parked; first `r0_Pan` `r0_Track` `r0_RailPan`; `cam_app` not begun) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
+| D13 | lane 13, last session (`ClothAtSet` done; `clothTrans` with `AddST`, `PenClothMove3`, `MotionHokan`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
+| D14 | lane 2, 2nd session (`atari` but for `hitCheckSphere`; `at_check` `sce_at` not begun) | hits: `atari` `at_check` `sce_at` |
 | D15 | open, 3rd session (left in `dvd`: `readMain`, `func_001B4C20`, `ErrCheck`; parked `roomInit`, `main`, `LinkQueue`, `readCheckMain`) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
-| D16 | open, 2nd session (`libgpu` done, `ps2otw` 18 of 20, `ps2_dealtim2` 19 of 24: next `BuildTex`; then `trans` `trans_light` `ps2trans` `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
+| D16 | lane 15, 2nd session (`libgpu` done, `ps2otw` 18 of 20, `ps2_dealtim2` 19 of 24: next `BuildTex`; then `trans` `trans_light` `ps2trans` `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | open | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
 | D19 | open | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |
@@ -105,9 +105,9 @@ relatives; the next agent goes on where the last one stopped.
 
 | part | state | files |
 | --- | --- | --- |
-| G1 | open, 2nd session (90 of 151; `process/notes/G1_em39.md`; first the five drafts 04 0D 0E 0F 16) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
-| G2 | open, 2nd session (`em2c` 46 done, 8 parked, about 61 left; `em2d`: copy the finished helpers first; `process/notes/G2_em2c.md`) | `em2d` 76, `em2c` 72 (76% alike) |
-| G3 | open, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
+| G1 | lane 14, 2nd session (90 of 151; `process/notes/G1_em39.md`; first the five drafts 04 0D 0E 0F 16) | `em39` 106 (writes `process/notes/G1_em39.md`: read it before G2 to G9) |
+| G2 | lane 12, 2nd session (`em2c` 46 done, 8 parked, about 61 left; `em2d`: copy the finished helpers first; `process/notes/G2_em2c.md`) | `em2d` 76, `em2c` 72 (76% alike) |
+| G3 | lane 4, 2nd session (28 of 125; `process/notes/G3_em2b.md`; next the attack states 05 to 0C) | `em2b` 70 |
 | G4 | open | `em32` 63 |
 | G5 | open | `em31` 58 |
 | G6 | open | `em36` 58 |

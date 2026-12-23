@@ -1,12 +1,11 @@
 # State
 
-**Where we are: 31.54% in matching C/C++ (3,235 functions, 2026-12-23). The session was ended by the user; no lane is
-running, everything is landed, nothing of value stands only in a lane.**
+**Where we are: 31.54% in matching C/C++ (3,235 functions, 2026-12-23). Second session running since then with 12 lanes:
+which lane has which part stands in `process/queue.md`.**
 
 ## Next steps (for the new chat)
 
-1. Before the lanes start: `process/parked/tools/cc_retry.patch` (the assembler hangs now and then and fails a landing; the patch
-   starts it again). It was only tried alone and makes all stored results anew: put it in, selftest, `verify.sh --clean`, land.
+1. Done (fecd707): a hanging assembler is stopped and started again (`run_limited` in `tools/cc.py`).
 2. Then fill the lanes from `process/queue.md`. First what is nearly finished or was freed by the new helper texts: A3 rest, D2, D13, D7,
    D3, W1; then G1, G2, G3 (each has its note with table and stretches), D10 to D16, C3, D5; then the parts not begun.
    `tools/draft0.py` now also makes drafts for enemies with a file of their own: 12 states of `em39` took 3 turns, 10 minutes.
