@@ -1,0 +1,34 @@
+#include "include_asm.h"
+
+INCLUDE_ASM(R118Init__Fv);
+
+INCLUDE_ASM(R118Main__Fv);
+
+INCLUDE_ASM(func_0000DD08);
+
+INCLUDE_ASM(func_0000DD58);
+
+INCLUDE_ASM(func_0000DE48);
+
+INCLUDE_ASM(func_0000DF48);
+
+INCLUDE_ASM(func_0000E0C8);
+
+INCLUDE_ASM(func_0000E1A8);
+
+INCLUDE_ASM(func_0000E2C0);
+
+INCLUDE_ASM(func_0000E390);
+
+INCLUDE_ASM(func_0000E448);
+
+INCLUDE_ASM(func_0000E510);
+
+INCLUDE_ASM(func_0000E6B8);
+
+/* inline functions */
+INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+
+INCLUDE_ASM(create__t8cManager1Z6cLight);
+
+INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
