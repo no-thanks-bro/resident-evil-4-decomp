@@ -1,11 +1,11 @@
 # State
 
-**Where we are: 99.91% in matching C/C++ (10,192 of 10,194 functions, 2026-12-23, fourth session running). The last two, `roomInit` (lane 7) and `MercSysMoveStart` (lane 3), match in their lanes and wait to be landed.**
+**Where we are: 100% in matching C/C++ (10,194 of 10,194 functions, 2026-12-23, fourth session), checked by `tools/verify.sh --clean` at 9c370bfe: 136 of 136 files identical, 0 violations, 71 `FAKE`, 70 `GUESS`. What runs now is polish: names for numbers (R), forced places (H6), the finish (Z1).**
 
 ## Next steps (for the new chat)
 
-1. The K parts in `process/queue.md` (the last functions), beside them the names of members (N), the `FAKE` places (H6) and the finish (Z1). After a cut-off look at `tools/lane.sh status` first.
-2. The user wants the end as soon as possible: the last functions first, then `process/notes/Z1_finish.md`.
+1. Let the running R, H6, N11 and Z1 parts of `process/queue.md` land; start no new kinds of polish. After a cut-off look at `tools/lane.sh status` first.
+2. The user wants the end as soon as possible: then the steps of `process/notes/Z1_finish.md`; before the process files are deleted, the user says yes once.
 3. Lanes: 12 when the 5-hour limit is fresh. Look at the limit (`get_usage`) every hour: 12 lanes use about 0.7% a minute, 9 about 0.4%; do not refill when it would run out.
    Never the same file in two parts; when a part is split, tell the running agent at once (`SendMessage`), and agents take on only files that their part names.
 4. Docker Desktop was found stopped once in this session, cause not known; several agents started it (that starts the user's other containers too: leave them alone).

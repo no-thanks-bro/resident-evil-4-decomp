@@ -18,7 +18,6 @@ Where the tool finds nothing, the cause is usually not in the function but in a 
 
 | part | state | functions |
 | --- | --- | --- |
-| K4 | lane 3, 2nd session | `MercSysMoveStart` of `mercenaries` (97.0%): ours keeps the address of `pSys` in `$fp` over the loop, the game does not; the conditions for that are calculated in the parked head |
 | H6d | lane 13 | the marks in `src/modules/` once more, with the causes found on the evening of 2026-12-23 (last twenty entries of `process/idioms.md`: a block that stands twice, a value written out in place of a variable, a local pointer set in front of an `if`, a local that is only stored, an out parameter of a small inline, order of operands). First the newest marks (`em31` `em3f` `r502` `r209` `r20d`), then `em10` (3, never compiled in another form), then the others; for each at most ten forms and one run of `tools/permute.py` (`-j 4`, five minutes) |
 | H6e | lane 6 | the marks of the last functions: `fade` (`draw`: the two packets and their test are `PUT_FRAME` of `esp_sub`; make one shared inline or macro of it that `esp_sub`, `fade` and others use with their own values, so that nothing is made up; `TAG_PTR` by the same way as in the effects), `pl_wep` (`dmg->flag \|= 0x20` in two arms: which condition do the matched functions around it and the other hit tests ask there?), `main` (two loops that run once: a macro of the original?) |
 | H6 | two halves: H6a done = `src/modules/`, but for files another lane holds; H6b lane 2, 2nd session = the files of the boot ELF; not tried yet: `ps2gx` (2), `filter09`, `found = pSceAtSys->corner` in `sce_at`, the marks in `include/global.h` and `include/model.h`, `searchEm`, `combine`, `PutInCase`, `SubScreenExit`, and 17 `goto` lines without a mark in files that lanes held; 17 others were tried twice: leave them | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) and the three `while` for `if` of `r30d`; then `0.69f - 1.42f` in `r506` (only the sum is known, the two numbers are invented: look at the sister rooms, else say so in the code); then every `goto` without a mark (54 lines on 2026-12-23): it stays plain where a programmer would write it (a common end, a way out of nested loops), it becomes structured code where that matches too, else it gets its `FAKE` |
@@ -43,7 +42,8 @@ How a part goes, the tool, and what was left out on purpose: `process/notes/N1_n
 | N6 | done | the other enemies: 40 uses without a name left |
 | N7 | done | the screens: 41 uses without a name left |
 | N8 | done | the state of the game, the save data, the scenes: 34 uses without a name left |
-| N9 | lane 14 | `cModel` (first split `field_0x15c_b`: it is four members) `cModelInfo` `cModelData` `cPlayer` `cSubChar` `cPl...` `cObjWep`, the other `cObj...` |
+| N9 | done | models, player, objects: about 150 uses without a name left |
+| N11 | lane 14 | `cParts` 0x210 / 0x220 / 0x230: the saved position, angle and scale, also in the fixed text of `SavePoseM` (`tools/check_rules.py`, `tools/selftest.py`): decided by the main session, only the words change |
 | N10 | done | lights, textures, cameras, effects, cloth, sound: 282 uses without a name left (only set and never read, or two meanings) |
 
 ## The finish
