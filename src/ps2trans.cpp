@@ -63,7 +63,6 @@ void InsertPacketThermo(cModel* model);
 void InsertPacketSCRThermo(cModel* model);
 
 extern const u64 alpha_tbl[];
-extern u8 gxCsScale[2];
 extern TEXHeader blend_tex; /* the picture that TexBlend() puts in place of another one */
 extern f32 pos_scale;       /* the size of one step in the numbers of a shape */
 extern f32 nrm_scale;

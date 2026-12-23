@@ -5,7 +5,7 @@
 #include "types.h"
 #include "libc.h"
 #include "main_mem.h"
-#include "new.h"
+#include "new_place.h"
 
 /* The game's allocator: the memory comes from its own heap. */
 template <class T> class cAllocator {

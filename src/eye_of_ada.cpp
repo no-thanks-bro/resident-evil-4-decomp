@@ -1,7 +1,7 @@
 #include "eye_of_ada.h"
 #include "cockpit.h"
 #include "dvd.h"
-#include "fade.h"
+#include "fade_white.h"
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
@@ -222,6 +222,13 @@ int IDAdaResult::omake_move()
         timer = omake_time;
     }
     return 0;
+}
+
+/* The last film of the reports by itself */
+void AdaMoviePlay()
+{
+    ScreenReSize(512, 448);
+    Sofdec.Initialize("movie/r333s20.sfd", 0);
 }
 
 void AdasReport::read()

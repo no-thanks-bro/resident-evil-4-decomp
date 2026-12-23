@@ -2,6 +2,7 @@
 #define FILTER_H
 
 #include "types.h"
+#include "new.h"
 #include "vector.h"
 
 class OTW;

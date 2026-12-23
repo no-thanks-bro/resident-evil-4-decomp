@@ -1,6 +1,7 @@
-#include "filter.h"
+#include "new.h"
+#include "vector_at.h"
+#include "fade_white.h"
 #include "trans_light.h"
-#include "include_asm.h"
 #include "global.h"
 #include "libc.h"
 #include "light.h"
@@ -11,8 +12,11 @@
 #include "vu0math.h"
 
 static const _GXColor black = { 0, 0, 0, 0 };
+static const _GXColor white = { 0xFF, 0xFF, 0xFF, 0xFF };
 
 _GXLightObj lightObjBlack;
+
+u8 gxCsScale[4] = { 2, 2, 2, 2 };
 
 /* The model whose lights are set */
 static Vec model_pos;
@@ -47,6 +51,12 @@ void LightSetInit()
     GXInitLightPos(&lightObjBlack, 0.0f, 0.0f, 0.0f);
     GXInitLightDir(&lightObjBlack, 0.0f, 0.0f, 1.0f);
     GXInitLightAttn(&lightObjBlack, 1.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f);
+}
+
+/* All that has no light of its own is white. */
+void LightSetWhite(u32 chan)
+{
+    GXSetChanAmbColor(chan, white);
 }
 
 /* Sets the lights that fall on a model, and the colour that it has without them. */
@@ -383,5 +393,3 @@ void LightDisable()
     GXSetChanMatColor(4, color);
     GXSetChanAmbColor(4, color);
 }
-
-INCLUDE_DATA

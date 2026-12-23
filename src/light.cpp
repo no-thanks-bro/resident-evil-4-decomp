@@ -22,6 +22,7 @@
 #include "ps2vif1.h"
 #include "scr_smd.h"
 #include "sub.h"
+#include "trans_light.h"
 #include "view.h"
 
 cLightMgr LightMgr;
@@ -32,8 +33,6 @@ static cLight* save_active;
 
 /* The fog that hokanMove goes to */
 static LIGHT_FOG next_fog;
-
-extern u8 gxCsScale[2];
 
 static void light_move(cLight* light);
 static bool check_hit(cModel* model, cLight* light);

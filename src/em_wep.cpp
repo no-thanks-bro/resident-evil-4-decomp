@@ -25,7 +25,6 @@
 #include "sce_at.h"
 #include "sub.h"
 #include "vu0math.h"
-#include "include_asm.h"
 
 /* The weapon falls as three points that keep their distances. */
 struct EM_WEP_POINT {
@@ -2522,5 +2521,3 @@ void cEmWep::setParentMatCalc(u32 mode)
     }
     partsWorldCalc();
 }
-
-INCLUDE_DATA

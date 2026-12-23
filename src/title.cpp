@@ -1,12 +1,16 @@
 #include "title.h"
+#include "vector_at.h"
+#include "new.h"
+#include "text_max.h"
+#include "noname.h"
+#include "fade_white.h"
 #include "card.h"
+#include "debug.h"
 #include "dvd.h"
-#include "fade.h"
 #include "game.h"
 #include "global.h"
 #include "id_sys.h"
 #include "id_tex.h"
-#include "include_asm.h"
 #include "item.h"
 #include "libc.h"
 #include "main.h"
@@ -137,12 +141,6 @@ static inline int titleVoice(u16 no)
     return SndCall(6, no, NULL, 0, 0, NULL);
 }
 
-/* The picture goes to white. */
-static inline void FadeOutWhite(u32 no, u32 time)
-{
-    FadeSet(no, (_GXColor){ 0, 0, 0, 0 }, (_GXColor){ 0xFF, 0xFF, 0xFF, 0xFF }, time, 0, 0);
-}
-
 static inline void unitOn(u8 no, int cls)
 {
     IdSys.unitPtr(no, (ID_CLASS)cls)->field_0x00 |= 8;
@@ -266,6 +264,12 @@ static void backInit(TITLE_WORK* work, int time)
 
 /* The data file of the title in each language */
 static u32 title_file_tbl[] = { 0x8F3, 0x572, 0x572, 0x69C, 0x641, 0x5CD, 0x6F7, 0x572, 0x572 };
+
+/* A file is missing. */
+static inline void titleReadError()
+{
+    HALT(0xF0);
+}
 
 static void titleLoad(TITLE_WORK* work)
 {
@@ -2004,5 +2008,3 @@ static int isExtraNew(u32 no)
     }
     return 0;
 }
-
-INCLUDE_DATA

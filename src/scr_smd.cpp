@@ -1,6 +1,5 @@
 #include "scr_smd.h"
 #include "global.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "light.h"
 #include "main_mem.h"
@@ -274,6 +273,31 @@ static void setSmxData(cObjScr* obj, SMX_DATA* data)
     }
 }
 
+/* For the tools: the name of a way to move */
+const char* SmxGetTypeName(u8 type)
+{
+    switch (type) {
+    case 0:
+        return "NORMAL";
+    case 1:
+        return "ROTATE";
+    case 2:
+        return "SWING ROT";
+    case 3:
+        return "----";
+    default:
+        return "MIRROR";
+    }
+}
+
+/* ... and the version of a file that they write */
+void SmxSetVersion(cSmxData* smx)
+{
+    static const u8 version = 0x10;
+
+    memcpy(&smx->version, &version, sizeof(version));
+}
+
 cObj* SmdGetObjPtr(int no)
 {
     if ((u32)no >= SMD_GROUP_NUM) {
@@ -416,5 +440,3 @@ cObj* SetObjSmd(u32 bin, u32 tpl, const tagVec& pos, const tagVec& ang, u8 light
     }
     return NULL;
 }
-
-INCLUDE_DATA

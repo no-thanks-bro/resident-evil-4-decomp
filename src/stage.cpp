@@ -4,7 +4,6 @@
 #include "em_item.h"
 #include "global.h"
 #include "id_sys.h"
-#include "include_asm.h"
 #include "libc.h"
 #include "main_mem.h"
 #include "merchant.h"
@@ -21,6 +20,72 @@ static int emListFile[] = {
     0x426, 0x427, 0x428, 0x429, 0x42A, 0x42B, 0x42C, 0x42D, 0x42E, 0x42F,
     0x43B, 0x43C, 0x43D, 0x43E, 0x43F, 0x440, 0x441, 0x442, 0x443
 };
+
+/* The number of texts in the two tables of names */
+static int nameNum[] = { 0x90, 0 };
+
+/* The number of a list by its name */
+int getEmListNo(const char* name)
+{
+    if (strcmp(name, "1st-1") == 0) {
+        return 0;
+    }
+    if (strcmp(name, "1st-2") == 0) {
+        return 1;
+    }
+    if (strcmp(name, "2st-1") == 0) {
+        return 2;
+    }
+    if (strcmp(name, "2st-2") == 0) {
+        return 3;
+    }
+    if (strcmp(name, "2st-3") == 0) {
+        return 4;
+    }
+    if (strcmp(name, "2st-4") == 0) {
+        return 5;
+    }
+    if (strcmp(name, "3st-1") == 0) {
+        return 6;
+    }
+    if (strcmp(name, "3st-2") == 0) {
+        return 7;
+    }
+    if (strcmp(name, "dummy") == 0) {
+        return 8;
+    }
+    if (strcmp(name, "biox") == 0) {
+        return 9;
+    }
+    if (strcmp(name, "ada") == 0) {
+        return 10;
+    }
+    if (strcmp(name, "etc") == 0) {
+        return 11;
+    }
+    if (strcmp(name, "etc2") == 0) {
+        return 12;
+    }
+    if (strcmp(name, "ps2-st1") == 0) {
+        return 13;
+    }
+    if (strcmp(name, "ps2-st2") == 0) {
+        return 14;
+    }
+    if (strcmp(name, "ps2-st3") == 0) {
+        return 15;
+    }
+    if (strcmp(name, "ps2-st4") == 0) {
+        return 16;
+    }
+    if (strcmp(name, "ps2-st5") == 0) {
+        return 17;
+    }
+    if (strcmp(name, "ps2-tgs") == 0) {
+        return 18;
+    }
+    return 0;
+}
 
 /* The number of the list of enemies for a room, -1 = none */
 int checkEmListNo(u16 room)
@@ -137,6 +202,18 @@ int checkEmListNo(u16 room)
 static int getEmListFile(int no)
 {
     return emListFile[no];
+}
+
+/* A text for a number, for the tests of the programmers. */
+const char* StageGetName(const char** tbl, int kind, int no)
+{
+    if (tbl == NULL) {
+        return "...no string";
+    }
+    if (no >= 0 && no < nameNum[kind]) {
+        return tbl[no];
+    }
+    return "?????";
 }
 
 void StageSet()
@@ -353,5 +430,3 @@ void SubMissionCheck()
         break;
     }
 }
-
-INCLUDE_DATA
