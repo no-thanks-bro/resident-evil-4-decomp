@@ -68,7 +68,7 @@ struct SUB_SCREEN {
     s32 field_0x248;                 /* 0x248 */
     u32* field_0x24c;                /* 0x24C */
     u32* field_0x250;                /* 0x250 */
-    void* field_0x254;               /* 0x254 */
+    u32* field_0x254;                /* 0x254: the data file of the case */
     void* field_0x258;               /* 0x258 */
     void* field_0x25c;               /* 0x25C */
     s32 field_0x260;                 /* 0x260 */

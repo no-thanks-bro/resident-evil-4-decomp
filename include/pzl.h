@@ -47,6 +47,7 @@ public:
     cModel* model;                   /* 0x28 */
 
     bool isFree() { return (flag ^ 1) & 1; }
+    bool isInHand() { return (state >> 1) & 1; }
 
     void orientation(s8);
     void rotate(ROTATE_DIR);
@@ -58,6 +59,10 @@ public:
     s8 size_y();
     void snap();
     bool shape(s8, s8);
+};
+
+/* A piece as the screens know it */
+class itemPiece : public pzlPiece {
 };
 
 /* A field of cells: the case, and the one beside it. */
@@ -82,6 +87,8 @@ public:
     s8 out_side;                     /* 0x53: where a piece is completely outside, the same */
 
     static float m_grid_size;        /* of a cell in the world */
+
+    static float getGridSize() { return m_grid_size; }
 
     bool init(u8, u8, u8);
     void quit();
@@ -119,6 +126,8 @@ public:
 
     bool init(u32);
     void quit();
+    int getArrayNum() { return piece_num; }
+    pzlPiece* getArray(int i) { return &piece[i]; }
     int pieceNum();
     pzlPiece* piecePtr(int);
     pzlPiece* piecePtr(cItem*);
