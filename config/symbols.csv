@@ -279,3 +279,4 @@ main,0x41f0c0,blkPtr
 main,0x41f0c8,blkPtrBak
 main,0x41f100,blkWork
 main,0x41f900,blkWorkBak
+main,0x235610,Obj01_Fall__FP6cObj01
