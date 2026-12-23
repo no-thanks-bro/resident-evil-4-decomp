@@ -2,7 +2,8 @@
    `&esp->otw` (the game 0x180) and of the outer loop's next `i` (0x184).
    Decided: next_x, next_s, next_y, next_t in variables, but `x += step_x;` at the end; first `y`, then `t`.
    Tried: i and j declared at the top (92%), only i (98.12%), i in front of y or of tex, `for (...; i++, y += step_x)`,
-   a pointer to the OTW (92.81%). */
+   a pointer to the OTW (92.81%), and 25 more forms
+   that change no instruction (small inline functions, other places of the declarations). Esp16_Trans has the same thing left. */
 /* What the effects that are drawn in parts have in their work */
 struct ESP_DIVIDED_WORK {
     u32 num;             /* 0x00: parts in a line, and lines */

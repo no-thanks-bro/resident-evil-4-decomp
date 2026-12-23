@@ -1,10 +1,7 @@
-/* Esp16_Trans__FP4cEsp, main:0x28ff08, 1736 bytes. 98.85% [regs] with the right helper: only two stack places are exchanged (&esp->otw 0xD4,
-   esp->mat 0xD8); 86.56% with the helpers of today: they keep the addresses of all four numbers in front of the loop, the game only those of s.
-   Tried for the two places: 29 forms of the statements (none changes them); they are made by the compiler (gcse), so the count of instructions decides.
-   The packet helpers it needs are the ones that work on the member itself. AppendST has to be
-       inline void AppendST(OTW* otw, f32 s, f32 t) { asm(<the text of AddST, with otw->vif1_ptr in place of p>); }
-   tools/check_rules.py allows the statement of AddST only with the operand name `p`; a reference `u128*& p = otw->vif1_ptr`, a nested call
-   or a copy in a variable give other code (60 to 87%). */
+/* Esp16_Trans__FP4cEsp, main:0x28ff08, 1736 bytes. 98.85% (434 of 434 instructions) with the AppendST of vu0packet.h: only two stack places
+   are exchanged (&esp->otw 0xD4, esp->mat 0xD8). The same thing is left in EspTransDivided (../esp_sub/).
+   They are made by the compiler (gcse), their order follows its hash table. Tried without effect: 29 forms of the statements, PutQuad in place
+   of AppendQuad for the last one to all of the quadwords, `eop` in a variable, register numbers in variables, all variables at the top. */
 /* more includes: "camera.h" "global.h" "vu0packet.h" */
 /* Draws the string as a strip that is turned to the camera; it grows by a point in each frame. */
 void Esp16_Trans(cEsp* esp)

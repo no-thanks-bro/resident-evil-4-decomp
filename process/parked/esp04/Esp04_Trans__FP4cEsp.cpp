@@ -1,10 +1,7 @@
-/* Esp04_Trans__FP4cEsp, main:0x286728, 1876 bytes. 78% with the helpers of today, 77% [flow] / 71% [code] with the right ones, all of it frame places and
-   registers: the operations are the same. Left: `w` lies on the stack in the game (0x7C($sp), behind num_x 0x74 and num_y 0x78) and `bottom` in s6, ours the other
-   way round; EndGifTag has its stack place at 0x60, the game uses 0x50 again. Tried: where `left` gets its value, the loops with the step in the head.
-   The packet helpers it needs are the ones that work on the member itself. AppendST has to be
-       inline void AppendST(OTW* otw, f32 s, f32 t) { asm(<the text of AddST, with otw->vif1_ptr in place of p>); }
-   tools/check_rules.py allows the statement of AddST only with the operand name `p`; a reference `u128*& p = otw->vif1_ptr`, a nested call
-   or a copy in a variable give other code (60 to 87%). */
+/* Esp04_Trans__FP4cEsp, main:0x286728, 1876 bytes. 82.55% (470 of 469 instructions) with the AppendST of vu0packet.h: the operations are the
+   same but for `w`, which lies on the stack in the game (0x7C($sp), behind num_x 0x74 and num_y 0x78) with `bottom` in s6, ours the other
+   way round. Tried: where `left` gets its value, the loops with the step in the head, w and h declared at the top; PutQuad in place of
+   AppendQuad in front of the loop (71%), `y += h;` for `y = bottom;` (79%). */
 /* more includes: "ps2otw.h" "vu0packet.h" */
 /* Writes a DMA tag for everything behind it, if there is something, and ends the packet. */
 static inline void EndDmaTag(OTW* otw, u64* tag, u64 adr)
