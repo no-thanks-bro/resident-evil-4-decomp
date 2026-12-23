@@ -74,3 +74,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `include/st1.h` declares the rooms of the village; the table of the rooms needs `roomdata.h` in front of `read.h` (else `swl/swr`).
 - `x = fRand0_1() * A + B` that goes through a second register (`mul.s f0; add.s f20, f0, f1`; ours has `f20` in both) = the local is `const float x`.
 - `draft_room.py r100 --file` grows without end (5.7 GB after 4 minutes, no output): draft that room function by function.
+- A pointer of a loop (`em = &pWork->em[no]`) whose address is made in `v0`/`v1` and only then goes to `s0` (ours has `lw s0; sll s0`): one variable, declared
+  at the top of the function, for several loops (r216).
+- `lw obj; <address of a table>; lwc1 x; li y; lwc1 z; lwc1 ang` in front of the first store: all are arguments of one inline function
+  (`setPosAng(em, x, y, z, ang)`, r216).
+- `evt->getFrame() == evt->getMaxFrame() - 10` (the frame is loaded first); with the members themselves the order is the other one (r228).
+- A constant kept in an `s` register from the top of a function to a loop, and written out in the calls between: `u32 item = 0x80;` (r21b).
+- The door that the two push open together stands in r210 and r219.
