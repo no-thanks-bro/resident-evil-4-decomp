@@ -87,7 +87,7 @@ relatives; the next agent goes on where the last one stopped.
 | D6 | done | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | done (`SetRack` of `em_rack` parked at 97.9%) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | done (for the tail: `r1_fly` 97.1%, `setBomb` 94.3% of `em_mine`, `openWay` 96.1% of `em_rock`; their helpers get `static` back then) | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
-| D9 | lane 3, 3rd session (`em_atck`: 7 left, a draft stands in the lane; `LifeDownSet2` 97%, `SetDoor` of `em_door` 90%) | the rest of `em_atck`; then the tail of the enemy parts: `SetRack` of `em_rack` 97.9%, `r1_fly` 97.1% `setBomb` 94.3% of `em_mine`, `em_switch` |
+| D9 | done (for the tail: `setBomb` 97.2%, `r1_fly` 97.1% of `em_mine`) | enemy parts: `em_door` `em_wep` `em_atck` `em_rack` `em_switch` |
 | D10 | done (`pl_class` `player` `pl_sub` complete; for the tail: `PlWepHitCheck2` `searchEm` `PlSetLockPitch` of `pl_wep`, the data of `pl_sub`) | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | done | `pl_npc` |
 | D12 | done (for the tail: `HermiteExport` 97.0%, `IdScope::move` 99.5%; the data of `cam_app`) | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
@@ -125,7 +125,8 @@ relatives; the next agent goes on where the last one stopped.
 | G20 | done (for the tail: two parked functions of `ss_shop`) | screens: `ss_shop` |
 | G21 | done | screens: `ss_pzzl` `ss_term` `ss_model` |
 | G15 | done | screens: `ss_main` `ss_item` `ss_file` `ss_cap` `ss_lib` |
-| G16 | lane 4, 3rd session (`sce_obj` `st1` and 15 rooms complete) | rooms of the village left: `r100` `r101` `r104` to `r106` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
+| G16 | lane 4, 3rd session | rooms of the village left, small ones first, without those of G27 |
+| G27 | lane 3 | the big rooms of the village: `r101`, `r100`, `r11c`, `r10c`, in this order |
 | G17 | lane 13, 3rd session (`getKeyAt` of `r206` parked, 86.4%, for the tail) | rooms of the castle, first half, what is left: `r201` and `r202` (same size, probably copies), `r214` `r212` `r20e` `r20d` `r208` `r209`, in this order |
 | G22 | lane 16, 3rd session (`moveLever` of `r224` parked, 99.1%, for the tail) | rooms of the castle, second half, what is left: `r21a` `r21d` `r223` `r227` `r222` `r221` `r22c` `r226`, in this order |
 | G18 | lane 10, 3rd session (`keyTask` of `r306` parked, about 70%, for the tail) | rooms of the island, first half, what is left: `r30f` with `r334` (95% alike, 24 KB each), `r311` `r310` `r317` `r30b` `r318` `r300`, in this order |
