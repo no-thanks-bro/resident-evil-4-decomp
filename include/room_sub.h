@@ -27,6 +27,20 @@ inline void setPosAng(cModel* model, const Vec& pos, const Vec& ang)
     model->setAng(ang);
 }
 
+inline void setPosAng(cModel* model, float x, float y, float z, float ang_y)
+{
+    Vec v;
+
+    v.x = x;
+    v.y = y;
+    v.z = z;
+    model->setPos(v);
+    v.x = 0.0f;
+    v.y = ang_y;
+    v.z = 0.0f;
+    model->setAng(v);
+}
+
 inline void setPosAng(cEmWrap* em, float x, float y, float z, float ang_y)
 {
     Vec v;

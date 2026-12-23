@@ -198,3 +198,11 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Loops over a fixed table with `slt i, s2`: `int num = 25; for (int i = 0; i < num; i++)`, one `num` for the loops of the function (r31b).
 - A `u8` of the stack that is loaded where it is used (`lbu t1, 0x108(sp)`) = the parameter is `int` (r31b). `abs.s f0, f0` = `fabsf`.
 - `ff ff ff ff 0 0 0 0` (`fade_white.h`) at the end of a room belongs to the next one: a start of `.rodata` at an address with 8 at the end is suspicious (r31a, r31b).
+
+## Found with r104, r105, r117
+
+- `beq no, 1; beqz no; beq no, 2` without a `slti` in front = `switch` over a `u32` (r104).
+- A pointer to a member in an `s` register for two calls in a row = both calls in one condition, `if (em.isAlive() == 0 || em.ckFindPL() == 1)`; the other way round:
+  ours keeps `&em[0]` in `s` registers over the calls and the game makes it anew: `else { if (a != 1 || b != 1) { return false; } ... }` instead of
+  `else if (a == 1 && b == 1) { ... } else { return false; }` (r104).
+- `sltu s1, zero, v0` in the delay slot of `bnez v0`: `bool skip = FLAG_CK(..) != 0; if (FLAG_CK(..) == 0)`, the flag asked twice (r104).

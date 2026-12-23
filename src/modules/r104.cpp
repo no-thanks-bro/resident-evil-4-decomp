@@ -1,68 +1,750 @@
-#include "include_asm.h"
+#include "new.h"
+#include "noname.h"
+#include "fade_white.h"
+#include "flag_rsf.h"
+#include "EtcModel.h"
+#include "act_btn.h"
+#include "cam_ctrl.h"
+#include "em.h"
+#include "em_door.h"
+#include "em_wrap.h"
+#include "event.h"
+#include "global.h"
+#include "item.h"
+#include "light.h"
+#include "main_mem.h"
+#include "mes.h"
+#include "model.h"
+#include "player.h"
+#include "ps2snd.h"
+#include "read.h"
+#include "rnd.h"
+#include "room_sub.h"
+#include "roomdata.h"
+#include "sce_at.h"
+#include "sce_com.h"
+#include "sce_sys.h"
+#include "scr_smd.h"
+#include "sscrn.h"
+#include "st1.h"
 
-INCLUDE_ASM(R104Init__Fv);
+/* Three enemies that come back when all of them are dead */
+struct EM_RESET_DATA {
+    u32 em_no[3];                    /* 0x00: lines in the list of enemies */
+    int flag_no;                     /* 0x0C: flag of the room that is cleared at the start */
+    int flag_no2;                    /* 0x10: the one instead of it when this one is on */
+    int end_flag;                    /* 0x14: when it is on, nothing is cleared */
+    u32 set_flag;                    /* 0x18: they are there (until the player leaves the room) */
+    int stop_flag;                   /* 0x1C: they do not come any more */
+    /* size 0x20 */
+};
 
-INCLUDE_ASM(R104Main__Fv);
+class EmReset {
+public:
+    EM_RESET_DATA data;              /* 0x00 */
+    int count;                       /* 0x20: how often they came */
+    int no;                          /* 0x24 */
+    cEmWrap em[3];                   /* 0x28 */
+    /* size 0x4C */
 
-INCLUDE_ASM(func_00008E68);
+    void init(EM_RESET_DATA& d, int n);
+    bool set();
+};
 
-INCLUDE_ASM(func_00008FE0);
+struct EM_PATROL_DATA {
+    u32 em_no;                       /* 0x00 */
+    Vec pos;                         /* 0x10 */
+    int mode;                        /* 0x20 */
+    /* size 0x30 */
+};
 
-INCLUDE_ASM(func_00009098);
+/* An enemy that walks to and fro between his place and another one. */
+class cPatrol104 {
+public:
+    int on;                          /* 0x00 */
+    cEmWrap em;                      /* 0x04 */
+    u32 num;                         /* 0x10 */
+    u32 now;                         /* 0x14 */
+    Vec pos[2];                      /* 0x20 */
+    int mode;                        /* 0x40: 1 = he goes away when the others come, 2 = he attacks */
+    /* size 0x50 */
 
-INCLUDE_ASM(func_00009198);
+    void getNextTarget(tagVec& target);
+    void init(EM_PATROL_DATA& data);
+    void move();
+};
 
-INCLUDE_ASM(func_000091C0);
+struct R104_WORK {
+    u8 field_0x00[4];                /* 0x000 */
+    u32 em_num;                      /* 0x004 */
+    u32 field_0x08;                  /* 0x008 */
+    EmReset reset[4];                /* 0x00C */
+    u32 str_id;                      /* 0x13C: the sound of the scene */
+    cEmDoor* door[2];                /* 0x140 */
+    cEmWrap em;                      /* 0x148 */
+    SCE_TASK* bgm_task;              /* 0x154 */
+};
 
-INCLUDE_ASM(func_000091E0);
+static R104_WORK* pWork;
 
-INCLUDE_ASM(func_00009308);
+EM_RESET_DATA em_reset_data[4] = {
+    { { 0xD9, 0xDA, 0xDB }, 2, 3, 4, 1, 24 },
+    { { 0xDC, 0xDD, 0xDE }, 5, 6, 7, 2, 25 },
+    { { 0xDF, 0xE0, 0xE1 }, 8, 9, 10, 3, 26 },
+    { { 0xE2, 0xE3, 0xE4 }, 11, 12, 13, 4, 27 }
+};
+EM_PATROL_DATA em_patrol_data[6] = {
+    { 0xF0, { 16350.0f, 70.0f, -4050.0f }, 0 },
+    { 0xF1, { 31430.0f, 6740.0f, -16170.0f }, 2 },
+    { 0xF3, { 28880.0f, 7900.0f, -29940.0f }, 1 },
+    { 0xF4, { 4690.0f, -1950.0f, -4430.0f }, 0 },
+    { 0xF6, { 11080.0f, -90.0f, -18990.0f }, 1 },
+    { 0xF7, { 24710.0f, 3570.0f, -27760.0f }, 2 }
+};
 
-INCLUDE_ASM(func_00009330);
+static void bgmTask();
+static void reserveTask();
+static void openLid(u32 no, int opened);
+static void setOpenedLid(int no);
+static void openLidTask(int no);
+static void openDoor(u32 no, int opened);
+static void setOpenedDoor(int no);
+static void openDoorTask(int no);
+static void patrolTask();
+static void sceneEnd();
+static void sceneTask();
+static void keyTask();
+static void lockTask();
+static int getArea();
+static void setReset(int area);
+static void emTask();
+static void event20Task();
+static void event10Task();
+static void event00Task();
+static void actBtnFunc();
+static void exitFunc();
+static void Evt_R104S00_Func(Event* evt, u32 no);
+static void Evt_R104S01_Func(Event* evt, u32 no);
 
-INCLUDE_ASM(getNextTarget__10cPatrol104R6tagVec);
+void R104Init()
+{
+    pWork = (R104_WORK*)mem_calloc(sizeof(R104_WORK), NULL, 0, true, 13, 16);
+    STA_ON(STATUS_FLAG_53);
+    if (getRoomEtcDoor(1, &pWork->door[0], 1)) {
+        if (getRoomEtcDoor(2, &pWork->door[1], 1)) {
+            pWork->door[0]->setDoor(pWork->door[1]);
+        }
+        pWork->door[0]->setAddColor(0x28, 0x28, 0x28);
+        pWork->door[1]->setAddColor(0x28, 0x28, 0x28);
+    }
+    EvtMgr.SetFunc("evt_r104s00_func", (u32)Evt_R104S00_Func);
+    EvtMgr.SetFunc("evt_r104s01_func", (u32)Evt_R104S01_Func);
+    if (DebugTrg(1) == 1) {
+        RSF_ON(pG->room_no, 1);
+    }
+    EmReadSearch(0x13, NULL, 0);
+    if (!RSF_CK(pG->room_no, 1)) {
+        SceExec(20, (void*)event00Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    } else {
+        SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(20, (void*)patrolTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    if (!RSF_CK(pG->room_no, 21)) {
+        SceAtDataSet_exec(0x11, (SCE_LEVEL)20, 0, (void*)event10Task, NULL, 1);
+    }
+    if (!RSF_CK(pG->room_no, 22)) {
+        if (RSF_CK(pG->room_no, 1)) {
+            EvtMgr.EvtReadMram("event/evd/r104s20.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
+        }
+        SceAtDataSet_exec(0x12, (SCE_LEVEL)20, 0, (void*)event20Task, NULL, 1);
+    }
+    SceAtSetEnable(0x97, true);
+    cModel* item = SceAtItemModelPtr(0x97);
+    if (item) {
+        item->light_info.flag = (item->light_info.flag & ~0x20) | 0x10;
+        item->setNoSuspend(true);
+    }
+    if (!Flg_ck(pG->door_flag, 9)) {
+        SceAtSetEnable(0x97, false);
+        SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lockTask, NULL, 1);
+        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    if (!RSF_CK(pG->room_no, 14)) {
+        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)sceneTask, NULL, 1);
+    }
+    if (!RSF_CK(pG->room_no, 15)) {
+        SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)reserveTask, NULL, 1);
+    }
+    SceSetItemEvent(11, 0x84, 16, 7, (void*)openDoorTask, (void*)setOpenedDoor, (void*)0, false);
+    SceSetItemEvent(12, 0x8E, 17, 8, (void*)openDoorTask, (void*)setOpenedDoor, (void*)1, false);
+    SceSetItemEvent(13, 0x89, 18, 9, (void*)openDoorTask, (void*)setOpenedDoor, (void*)2, false);
+    SceSetItemEvent(15, 0x8F, 19, 10, (void*)openLidTask, (void*)setOpenedLid, (void*)0, false);
+    SceSetItemEvent(16, 0x90, 20, 11, (void*)openLidTask, (void*)setOpenedLid, (void*)1, false);
+    pWork->bgm_task = SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    if (!RSF_CK(pG->room_no, 23)) {
+        SceAtSetDoorFunc(0, (void*)exitFunc, NULL);
+    }
+}
 
-INCLUDE_ASM(init__10cPatrol104R14EM_PATROL_DATA);
+void R104Main()
+{
+    if (RSF_CK(pG->room_no, 22)) {
+        if (Flg_ck(pG->field_0x1d0, 0)) {
+            pWork->em.setTrans(true);
+            pWork->em.setMove(true);
+        } else {
+            pWork->em.setTrans(false);
+            pWork->em.setMove(false);
+        }
+    }
+}
 
-INCLUDE_ASM(move__10cPatrol104);
+/* The music plays from the first enemy that finds the player to the last one that is dead. */
+static void bgmTask()
+{
+    while (SceCkFindPL(NULL) != 1) {
+        SceSleep(1);
+    }
+    SndRoomStrStart(1, 3, true);
+    for (;;) {
+        if (RSF_CK(pG->room_no, 24) && RSF_CK(pG->room_no, 25) && RSF_CK(pG->room_no, 26) && RSF_CK(pG->room_no, 27) &&
+            RSF_CK(pG->room_no, 15) && RSF_CK(pG->room_no, 29) && RSF_CK(pG->room_no, 30)) {
+            break;
+        }
+        SceSleep(1);
+    }
+    while (SceCountEmAlive(0x10, 0x20) != 0) {
+        SceSleep(1);
+    }
+    SndRoomStrStop(3);
+    SceExit();
+}
 
-INCLUDE_ASM(func_00009550);
+static void reserveTask()
+{
+    RSF_ON(pG->room_no, 15);
+    pG->em_list[0xFC].flag |= 1;
+    pG->em_list[0xFD].flag |= 1;
+    setEm(0xFC, -1, false, true, true);
+    setEm(0xFD, -1, false, true, true);
+    pWork->em_num += 2;
+    SceExit();
+}
 
-INCLUDE_ASM(func_00009620);
+static void openLid(u32 no, int opened)
+{
+    cObj* obj = NULL;
+    float ang = 0.0f;
 
-INCLUDE_ASM(func_00009690);
+    switch (no) {
+    case 0:
+        obj = SmdGetObjPtr(0x36);
+        ang = 1.7f;
+        break;
+    case 1:
+        obj = SmdGetObjPtr(0x38);
+        ang = 1.7f;
+        break;
+    default:
+        SceExit();
+        break;
+    }
+    if (obj) {
+        obj->be_flag |= 0x20;
+        if (opened == 1) {
+            obj->parts->ang.z = ang;
+        } else {
+            ang /= 30.0f;
+            SndCall(6, 0x5B, NULL, 0, 0, NULL);
+            for (int i = 0; i < 30; i++) {
+                if (obj) {
+                    obj->parts->ang.z += ang;
+                }
+                SceSleep(1);
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(func_000097A8);
+static void setOpenedLid(int no)
+{
+    openLid(no, 1);
+    SceExit();
+}
 
-INCLUDE_ASM(func_000098C0);
+static void openLidTask(int no)
+{
+    openLid(no, 0);
+}
 
-INCLUDE_ASM(init__7EmResetR13EM_RESET_DATAi);
+static void openDoor(u32 no, int opened)
+{
+    cObj* obj = NULL;
+    float ang = 0.0f;
 
-INCLUDE_ASM(set__7EmReset);
+    switch (no) {
+    case 0:
+        obj = SmdGetObjPtr(0x29);
+        ang = -2.0943952f;
+        break;
+    case 1:
+        obj = SmdGetObjPtr(0x2A);
+        ang = -2.7925267f;
+        break;
+    case 2:
+        obj = SmdGetObjPtr(0x2B);
+        ang = -2.7925267f;
+        break;
+    default:
+        SceExit();
+        break;
+    }
+    if (obj) {
+        obj->be_flag |= 0x20;
+        if (opened == 1) {
+            obj->parts->ang.y = ang;
+        } else {
+            ang /= 30.0f;
+            SndCall(6, 0x1C, NULL, 0, 0, NULL);
+            for (int i = 0; i < 30; i++) {
+                if (obj) {
+                    obj->parts->ang.y += ang;
+                }
+                SceSleep(1);
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(func_00009DA0);
+static void setOpenedDoor(int no)
+{
+    openDoor(no, 1);
+    SceExit();
+}
 
-INCLUDE_ASM(func_00009E28);
+static void openDoorTask(int no)
+{
+    openDoor(no, 0);
+}
 
-INCLUDE_ASM(func_00009F38);
+void cPatrol104::getNextTarget(tagVec& target)
+{
+    now++;
+    if (now >= num) {
+        now = 0;
+    }
+    target = pos[now];
+}
 
-INCLUDE_ASM(func_0000A1F0);
+void cPatrol104::init(EM_PATROL_DATA& data)
+{
+    em.setPtr(data.em_no, -1, false);
+    if (em.isAlive() == 1) {
+        on = 1;
+        em.getPos(pos[0]);
+        pos[1] = data.pos;
+        num = 2;
+        now = 1;
+        mode = data.mode;
+        em.setGoto(&data.pos, 6);
+    } else {
+        on = 0;
+    }
+}
 
-INCLUDE_ASM(func_0000A400);
+void cPatrol104::move()
+{
+    if (!on) {
+        return;
+    }
+    if (RSF_CK(pG->room_no, 15)) {
+        if (mode == 1) {
+            em.destroy();
+            return;
+        }
+        if (mode == 2) {
+            em.setFindPL();
+            on = 0;
+            return;
+        }
+    }
+    if (em.isAlive() == 0 || em.ckFindPL() == 1) {
+        on = 0;
+        return;
+    }
+    if (em.ckGoto() == 0) {
+        Vec target;
 
-INCLUDE_ASM(func_0000A490);
+        getNextTarget(target);
+        em.setGoto(&target, 6);
+    }
+}
 
-INCLUDE_ASM(func_0000A818);
+static void patrolTask()
+{
+    SceSleep(1);
+    u32 num = 6;
+    cPatrol104 patrol[6];
+    for (u32 i = 0; i < num; i++) {
+        patrol[i].init(em_patrol_data[i]);
+    }
+    SceSleep(1);
+    for (;;) {
+        for (u32 i = 0; i < num; i++) {
+            patrol[i].move();
+        }
+        SceSleep(1);
+    }
+}
 
-INCLUDE_ASM(func_0000A838);
+static void sceneEnd()
+{
+    SndStrReq(pWork->str_id, 4, 0x32, 0);
+    CamCtrl.Comeback(0);
+    SPF_OFF(STOP_FLAG_03);
+    SceEventEnd(0);
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000A880);
+static void sceneTask()
+{
+    RSF_ON(pG->room_no, 14);
+    if (SceCkFindPL(NULL) == 1) {
+        SceExit();
+    }
+    pWork->str_id = SndStrReq(0, 0x15, 0x80000003, 0, 0, 0.0f);
+    SceSetEventCancel(true, (void*)sceneEnd, NULL, -1, true);
+    SceEventStart(true);
+    SPF_ON(STOP_FLAG_03);
+    STA_OFF(STATUS_FLAG_23);
+    CamCtrl.CutCall(4);
+    while (CamCtrl.IsMotionEnd() == 0) {
+        SceSleep(1);
+    }
+    sceneEnd();
+}
 
-INCLUDE_ASM(func_0000AAF8);
+/* The two halves of the emblem are one: the door opens. */
+static void keyTask()
+{
+    while (ItemMgr.check(0xA6) != 1) {
+        SceSleep(1);
+    }
+    SceEventStart(false);
+    CamCtrl.CutCall(12);
+    SceSleep(20);
+    SceAtSetEnable(0x97, true);
+    SndCall(6, 3, NULL, 0, 0, NULL);
+    SceMesSet(1, 0, 1, 100, mesBottom());
+    Flg_on(pG->door_flag, 9);
+    SceAtDataReset(0);
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceExit();
+}
 
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+static void lockTask()
+{
+    SceUpCut(0, 12, 2, (UP_CUT_ATTR)4);
+    if (ItemMgr.num(0xA6) == 0) {
+        if (ItemMgr.num(0xA4) == 1 && ItemMgr.num(0xA5) == 1) {
+            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        } else {
+            CamCtrl.Comeback(0);
+        }
+    } else {
+        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+    }
+    SceExit();
+}
 
-INCLUDE_ASM(create__t8cManager1Z6cLight);
+void EmReset::init(EM_RESET_DATA& d, int n)
+{
+    data.em_no[0] = d.em_no[0];
+    data.em_no[1] = d.em_no[1];
+    data.em_no[2] = d.em_no[2];
+    data.flag_no = d.flag_no;
+    data.flag_no2 = d.flag_no2;
+    data.end_flag = d.end_flag;
+    data.set_flag = d.set_flag;
+    data.stop_flag = d.stop_flag;
+    count = 0;
+    no = n;
+    if (!RSF_CK(pG->room_no, data.end_flag)) {
+        if (RSF_CK(pG->room_no, data.flag_no2)) {
+            RSF_OFF(pG->room_no, data.flag_no2);
+        } else {
+            RSF_OFF(pG->room_no, data.flag_no);
+        }
+    }
+}
 
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
+bool EmReset::set()
+{
+    if (count >= 2) {
+        RSF_ON(pG->room_no, data.stop_flag);
+        return false;
+    }
+    if (RSF_CK(pG->room_no, data.stop_flag)) {
+        return false;
+    }
+    if (!RMF_CK(data.set_flag)) {
+        em[0].setEm(data.em_no[0], -1, false, false, true);
+        em[1].setEm(data.em_no[1], -1, false, false, true);
+        em[2].setEm(data.em_no[2], -1, false, false, true);
+        RMF_ON(data.set_flag);
+        count = 0;
+    } else {
+        if (em[0].ckResetEnable() != 1 || em[1].ckResetEnable() != 1 || em[2].ckResetEnable() != 1) {
+            return false;
+        }
+        em[0].setReset();
+        em[1].setReset();
+        em[2].setReset();
+    }
+    count++;
+    return true;
+}
+
+/* The part of the village where the player is, -1 = none */
+static int getArea()
+{
+    if (SceAtHitCheck(4) == 1) {
+        return 0;
+    }
+    if (SceAtHitCheck(5) == 1) {
+        return 1;
+    }
+    if (SceAtHitCheck(6) == 1 || SceAtHitCheck(7) == 1) {
+        return 2;
+    }
+    if (SceAtHitCheck(8) == 1) {
+        return 3;
+    }
+    return -1;
+}
+
+static void setReset(int area)
+{
+    switch (area) {
+    case 0:
+        if (pWork->reset[2].set() != 1) {
+            pWork->reset[3].set();
+        }
+        break;
+    case 1:
+        if (pWork->reset[3].set() != 1) {
+            pWork->reset[2].set();
+        }
+        break;
+    case 2:
+        if (pWork->reset[0].set() != 1) {
+            pWork->reset[1].set();
+        }
+        break;
+    case 3:
+        if (pWork->reset[1].set() != 1) {
+            pWork->reset[0].set();
+        }
+        break;
+    }
+}
+
+static void emTask()
+{
+    SceSleep(1);
+    pWork->em_num = SceCountEmAlive(0x10, 0x20);
+    if (pWork->em_num < 11) {
+        pWork->em_num = 10;
+    }
+    pWork->field_0x08 = 0;
+    for (u32 i = 0; i < 4; i++) {
+        pWork->reset[i].init(em_reset_data[i], i);
+    }
+    for (;;) {
+        SceSleep(1);
+        if (!RSF_CK(pG->room_no, 15)) {
+            continue;
+        }
+        u32 num = SceCountEmAlive(0x10, 0x20);
+        if (SceAtHitCheck(3) == 1) {
+            pWork->reset[1].count = 2;
+            RSF_ON(pG->room_no, 5);
+            RSF_ON(pG->room_no, 6);
+            RSF_ON(pG->room_no, 7);
+        }
+        if (!RSF_CK(pG->room_no, 29) && SceAtHitCheck(0x15) == 1) {
+            EmFarDeleteNoWrap(7, 0);
+            RSF_ON(pG->room_no, 29);
+            setEm(0xF8, -1, false, true, true);
+            setEm(0xF9, -1, false, true, true);
+            continue;
+        }
+        if (!RSF_CK(pG->room_no, 30) && num < 8 && (SceAtHitCheck(0x16) == 1 || SceAtHitCheck(0x17) == 1)) {
+            RSF_ON(pG->room_no, 30);
+            setEm(0xF2, -1, false, true, true);
+            setEm(0xFE, -1, false, true, true);
+            continue;
+        }
+        int area = getArea();
+        if (area >= 0 && num < 7) {
+            setReset(area);
+        }
+    }
+}
+
+static void event20Task()
+{
+    while (SceCheckEventStart() == 0) {
+        SceSleep(1);
+    }
+    SndRoomStrStop(3);
+    SceKill(pWork->bgm_task);
+    RSF_ON(pG->room_no, 22);
+    EvtMgr.EvtReadExec("event/evd/r104s20.evd", 0, 0);
+    FadeOut(1, 0);
+    cEm* em = setEm(0x5E, -1, false, true, true);
+    pWork->em.setPtr(em, true);
+    setPosAng(pPL, -11843.0f, 0.0f, 12672.0f, 0.5f);
+    FadeOut(1, 0);
+    SubScreenOpen((SS_OPEN_FLAG)0x10, (SS_ATTR_FLAG)0);
+    SceSleep(1);
+    pWork->bgm_task = SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExit();
+}
+
+static void event10Task()
+{
+    while (SceCheckEventStart() == 0) {
+        SceSleep(1);
+    }
+    SCF_ON(SCENARIO_FLAG_31);
+    RSF_ON(pG->room_no, 21);
+    EvtMgr.EvtReadExec("event/evd/r104s10.evd", 0, 0);
+    SceExit();
+}
+
+static void event00Task()
+{
+    RSF_ON(pG->room_no, 1);
+    /* which of the two buttons has to be pressed */
+    if (Rnd() & 0x80) {
+        RMF_ON(5);
+    } else {
+        RMF_OFF(5);
+    }
+    bool skip = SYS_CK(SYSTEM_FLAG_19) != 0;
+    if (SYS_CK(SYSTEM_FLAG_19) == 0) {
+        SceEventStart(false);
+        SYS_ON(SYSTEM_FLAG_15);
+        if (pWork->door[0]) {
+            pWork->door[0]->setOpenLock(1);
+        }
+        if (pWork->door[1]) {
+            pWork->door[1]->setOpenLock(0);
+        }
+        EvtMgr.DivEvent(true);
+        if (EvtMgr.EvtReadExec("event/evd/r104s00.evd", 0, 0x20) &&
+            (!RMF_CK(8) || EvtMgr.EvtReadExec("event/evd/r104s00c.evd", 0, 0x20))) {
+            SYS_ON(SYSTEM_FLAG_15);
+            if (RMF_CK(0)) {
+                EvtMgr.EvtReadExec("event/evd/r104s01.evd", 0, 0x20);
+            } else {
+                SYS_OFF(SYSTEM_FLAG_19);
+                EvtMgr.EvtReadExec("event/evd/r104s02.evd", 0, 2);
+                for (;;) {
+                    SceSleep(1);
+                }
+            }
+        }
+        if (pWork->door[0]) {
+            pWork->door[0]->setNormal();
+        }
+        if (pWork->door[1]) {
+            pWork->door[1]->setNormal();
+        }
+        EvtMgr.DivEvent(false);
+        SceEventEnd(0);
+    }
+    setEm(0xF0, -1, false, true, true);
+    setEm(0xF1, -1, false, true, true);
+    setEm(0xF3, -1, false, true, true);
+    setEm(0xF4, -1, false, true, true);
+    setEm(0xF6, -1, false, true, true);
+    setEm(0xF7, -1, false, true, true);
+    setEm(0xFB, -1, false, true, true);
+    SceExec(20, (void*)patrolTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SndBgmTblSet(0x104, 3);
+    FadeKill((FADE_NO)2);
+    if (!skip) {
+        STA_OFF(STATUS_FLAG_73);
+        OpeSetOpenTerm((OpeMdtNo)4, 0, 0.0f, 0.0f, 0.0f, 0.0f);
+    }
+    SndRoomBgmVolSet(0, 0x28, 0);
+    SceExit();
+}
+
+static void actBtnFunc()
+{
+    RMF_ON(0);
+}
+
+static void exitFunc()
+{
+    SndBgmTblSet(0x104, 1);
+    RSF_ON(pG->room_no, 23);
+}
+
+static void Evt_R104S00_Func(Event* evt, u32 no)
+{
+    switch (evt->func_no) {
+    case EVT_FUNC_BEGIN:
+        if (RMF_CK(8)) {
+            evt->CancelCut(30);
+        }
+        break;
+    case EVT_FUNC_MOVE:
+        switch (evt->cut) {
+        case 0:
+            if (evt->frame == 0) {
+                FadeOut(2, 0);
+            }
+            if (evt->frame == 120) {
+                FadeIn(2, 60);
+            }
+            break;
+        case 30:
+            evt->CancelNoSet();
+            SPF_OFF(STOP_FLAG_17);
+            if (!RMF_CK(0)) {
+                evt->ActBtnInit();
+                if (!RMF_CK(5)) {
+                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4,
+                               (ACTION_FUNC_TYPE)0, NULL);
+                } else {
+                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3,
+                               (ACTION_FUNC_TYPE)0, NULL);
+                }
+            } else {
+                evt->CancelSet();
+            }
+            break;
+        }
+        break;
+    case EVT_FUNC_END:
+        break;
+    case 3:
+        if (!evt->FlgCkStatus((Event::EvtStatusFlag)17)) {
+            RMF_ON(8);
+        }
+        break;
+    }
+}
+
+static void Evt_R104S01_Func(Event* evt, u32 no)
+{
+    if (evt->func_no == EVT_FUNC_END) {
+        FadeOut(2, 0);
+    }
+}
