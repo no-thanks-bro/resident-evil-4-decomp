@@ -1,4 +1,9 @@
-/* 95.29% [order]: only $s3 / $s4 are swapped (on / the address of pG). on needs one more use that the later passes remove; with field_0x00 = on it is 99.29%, but then the result of SceAtCheckSystemItemSet is not kept. */
+/* 98.83% [flow]: this version has all registers right and one jump too many in case 1.
+   With the plain form of case 1 (if dead: { if (!(flag & 1)) { list_em ? pos : on = 0 } } else on = 0) the code has the
+   same 425 instructions in the same order and only $s3 / $s4 are swapped (on / the address of pG, 95.29%): on needs one
+   more use, one that is gone in the finished code (two equal branches that are joined at the end?).
+   `on = 1` directly in front of the switch gives the registers too (98.82%), but the game sets it at the very top.
+   No difference: bool / u8 / s8 / u32 for on, u32 for ret_id, other orders of the big condition. */
 static inline int etcBreakCk(SCE_AT_DATA* at, SCE_AT_DATA_ITEM* item, cEm** em)
 {
     if (getRoomEtcBreak(at->field_0x47, em, 1)) {
@@ -28,21 +33,26 @@ void itemCreate(SCE_AT_DATA* at)
     cEm* em = NULL;
     int on = 1;
     int player;
+    int ret_id;
 
     if (modeOff(at)) {
         SceAtSetEnable(at->id, false);
         return;
     }
+
     item = (SCE_AT_DATA_ITEM_EX*)&at->item;
     if (pG->field_0x7eea == 0) {
             player = 1;
         } else {
             player = 2;
         }
+
     switch (at->field_0x46) {
     case 1: {
         cEm* list_em = GetEmPtrFromList(at->field_0x47);
+        on = 0;
         if (CkEmDie(at->field_0x47)) {
+            on = 1;
             if (!(item->flag & 1)) {
                 if (list_em) {
                     item->pos = list_em->pos;
@@ -50,8 +60,6 @@ void itemCreate(SCE_AT_DATA* at)
                     on = 0;
                 }
             }
-        } else {
-            on = 0;
         }
         break;
     }
@@ -100,7 +108,7 @@ void itemCreate(SCE_AT_DATA* at)
             int no = saveItemFree();
             if (no >= 0) {
                 pG->save_item[no].field_0x04 = pG->room_no;
-                pG->save_item[no].field_0x00 = 1;
+                pG->save_item[no].field_0x00 = ret_id;
                 pG->save_item[no].field_0x01 = at->id;
                 pG->save_item[no].field_0x06 = id;
                 pG->save_item[no].field_0x08 = num;
