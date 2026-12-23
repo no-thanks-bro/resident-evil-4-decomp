@@ -69,6 +69,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - Pointers in single words of the stack that are read again after each call (no `s` register, not 8-byte aligned) = separate variables handed as `&x` to an inline
   function (`setStay(&em0, obj)`, r11e).
 - A constant in an `s` register before `FlgOnStatus`: `evt->CancelCut(n)`. A second function `case 3:` of `evt->func_no` = the event was cancelled.
+- `vector<FILTER*>::reserve` among the inline functions at the end = `filter.h` (it brings "vector" with it; r101).
+- A call at the end of two branches that the game has once and ours twice (`b` behind the call): the line after it stands in both branches (r101 `gateEnd`).
+- 0x10 or 0x20 bytes of the stack that nothing uses: `Vec` variables that the function declares and no longer needs (r101 `bellTask`).
+- `pPL->cCoord::matUpdate(); CamCtrl.qfps.setPlayerLocation(..); CamCtrl.roomInit();` puts the camera behind a player who was moved (r101).
 
 ## Found with the castle
 
