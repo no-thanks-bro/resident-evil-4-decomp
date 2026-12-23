@@ -1,7 +1,11 @@
-/* Esp04_Trans__FP4cEsp, main:0x286728, 1876 bytes. 82.55% (470 of 469 instructions) with the AppendST of vu0packet.h: the operations are the
-   same but for `w`, which lies on the stack in the game (0x7C($sp), behind num_x 0x74 and num_y 0x78) with `bottom` in s6, ours the other
-   way round. Tried: where `left` gets its value, the loops with the step in the head, w and h declared at the top; PutQuad in place of
-   AppendQuad in front of the loop (71%), `y += h;` for `y = bottom;` (79%). */
+/* Esp04_Trans__FP4cEsp, main:0x286728, 1876 bytes: 98.29% (469 of 469 instructions, same operations) as it stands, and a full MATCH when the
+   helper AppendST of vu0packet.h names its operands in another order: "0"(otw->vif1_ptr), "r"(&s), "r"(&t), "r"(reg), so the register number
+   last (the six instructions stay the same: lw 0(%2), lw 0(%3), sw, sw, sd %4, addiu). Reason: in the loop both the number 2 and the address of s
+   have lost their register and are loaded again for the asm; the compiler does that in the order of the operands, and the game has
+   the address in $a0 and the 2 in $a1. Tested: with that order in AddST and AppendST all 12 units that use them match as before.
+   The text of the helper is fixed in tools/check_rules.py, so the change needs a yes from the main session and the user.
+   Tried in place of it, without gain: the register number as a variable at five places, AddST on the member, on references, a pointer to the OTW.
+   What the other places needed: `y += h;` for `y = bottom;`, `inv_w` behind EspTexSet(), `left = x;` behind the first test of the loop. */
 /* more includes: "ps2otw.h" "vu0packet.h" */
 /* Writes a DMA tag for everything behind it, if there is something, and ends the packet. */
 static inline void EndDmaTag(OTW* otw, u64* tag, u64 adr)
@@ -13,11 +17,13 @@ static inline void EndDmaTag(OTW* otw, u64* tag, u64 adr)
     }
 }
 
+
 void Esp04_Trans(cEsp* esp)
 {
     ESP04_WORK* wk = &((cEsp04*)esp)->work;
     _GXColor color;
-    float px[2], py[2], s[2], t[2];
+    float px[2], py[2];
+    float s[2], t[2];
     cAnm* anm;
     int num_x, num_y;
 
@@ -57,12 +63,12 @@ void Esp04_Trans(cEsp* esp)
         num_y = 1;
         y = (int)esp->pos.y;
     }
-    float inv_w = size / w;
     h = (int)(h * (4.0f / 3.0f));
     y = (int)((y - 224) * (4.0f / 3.0f)) + 224;
     int num = 0;
 
     EspTexSet(esp->tex_id, esp->anm_no, esp);
+    float inv_w = size / w;
     esp->otw.Open();
     u64* dma_tag = BeginTag(&esp->otw);
     u64* gif_tag = BeginTag(&esp->otw);
@@ -74,12 +80,12 @@ void Esp04_Trans(cEsp* esp)
     float inv_h = size / h;
     for (int j = 0; j < num_y; j++) {
         int bottom = y + h;
-        s16 left = x;
 
         if (bottom < 0 || y > 448) {
-            y = bottom;
+            y += h;
             continue;
         }
+        s16 left = x;
         py[0] = y + 1824;
         py[1] = bottom + 1824;
         t[0] = s0;
@@ -116,7 +122,7 @@ void Esp04_Trans(cEsp* esp)
             AppendQuad(&esp->otw, SCE_GS_SET_XYZ((u32)px[1] << 4, (u32)py[1] << 4, 0xFFFFFF), SCE_GS_XYZ2);
             left = right;
         }
-        y = bottom;
+        y += h;
     }
     if (num > 0) {
         u64 adr = 0;

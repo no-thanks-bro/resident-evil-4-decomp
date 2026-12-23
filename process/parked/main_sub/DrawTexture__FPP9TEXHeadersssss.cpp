@@ -1,3 +1,11 @@
+/* Third attempt (2026-12-23), no gain, but the numbers of the allocation (-O2, lreg: uses / length; priority = floor(log2(uses)) * uses / length):
+   ours: y0 3/55 (54.5), 0xE 4/164 (48.8), x0 3/89 (33.7), 0 4/238 (33.6), 2 7/426 (32.9), y1 27.3, x1 24.0, nop 22.4, z 22.2, 1 3/256 (11.7).
+   The game's registers follow when 0 comes before y0 and 1 comes between y0 and x0, all others as they are: that is at least 7 uses for the 0
+   and 5 or 6 for the 1, with the same instructions. A shorter life does not do it. So look for uses that are counted and joined later (combine).
+   The numbers 2 and 1 come from the arguments of the first AppendGifTag(&otw, 2, 1, 0xE), as u32: with u64 or int arguments, or the macro
+   itself, they are loaded in the two branches (80%), but then y0 x0 y1 x1 z have the game's registers.
+   Tried: 81 pairs of 9 forms of the tag (first one, those of the branches), 14 ways to put the tag together, 9 of the quadword helper
+   (references, u32, u8, a struct), AppendST with its operands in another order. */
 /* Tried without effect: 240 random combinations (AppendQuad, WriteQuad or PutQuad for each quadword, prim and rgbaq at four
  * places, a variable for the depth, for s0 and s1, nop for 0): 423 instructions, the game has 421. */
 /* DrawTexture, src/main_sub.cpp. Not a match yet: 91.49%, 423 instructions, the original 421. Needs libgraph.h, vu0packet.h.

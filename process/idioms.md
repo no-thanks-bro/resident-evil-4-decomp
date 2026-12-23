@@ -288,3 +288,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] all operations right, only the saved registers dealt out differently; `lreg.py` says a variable lives in one block (`local`) or has too few uses -> the source has the same code in both arms of an `if`:
   `if (em->hp <= 0) { X } else { X }`. At `-O1` the arms are joined after the registers are given and the test goes too, but only when X does not end with a call. Try several conditions with
   `try.py --variants`: a loaded member can leave its load behind (Em31DamageCk2, FAKE).
+- [regs/code] `-O2`: a variable (`w`) sits in a saved register and `bottom << 16` on the stack, the game keeps `bottom` in the register and `w` on the stack; `y` is `s16`, stepped at the end of
+  the loop and in front of a `continue` -> `y += h;`, not `y = bottom;`: two equal shifts of one variable are moved up in front of the inner loop (Esp04_Trans).
+- [regs] `(float)w` in both arms of an `if`, in a saved float register (`$f20`) though no call lies between it and its `div.s` -> the division stands behind the next call in the source, the compiler moved it up (Esp04_Trans).
