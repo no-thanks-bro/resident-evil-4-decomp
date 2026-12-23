@@ -68,7 +68,7 @@ parked and the unit goes on.
 | C6 | done (left: `obj_wep`, data of `obj18`, `cObj05` move; with D4) | objects, middle: `obj1d` `obj18` `obj08` `obj05` `obj00` `obj10` `obj_missile` `obj_wep` |
 | C7 | done (left: `dmg`, with D15) | game system, small: `item_model` `data_swap` `eprintf` `cons` `ssprim` `hermite` `quake` `ctrl` `ctrl12` `cdataswap` `se_at` `flr_at` `fade` `cinesco` `atari_info` `dmg` `area` `TexRender` `TexSys` `shape` |
 | C8 | done (9 functions parked) | enemy parts, small: `em_obj` `em_bar` `em_hit` `em_set` `em_switch` `em` `em_torch` `em_item` |
-| C9 | lane 1 | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
+| C9 | done (`catchCheck` parked, waits for A3) | player: `pl_leon` `pl_ashley` `pl_push` `pl_damage` `pl_event` |
 | C10 | done (3 parked) | game system, middle: `sce_cable` `sce_sys` `est`, `DrawTexture` in `main_sub` (`stage` `roomdata` done; `act_btn` `scr_smd` `main_sub` but for parked functions) |
 | C11 | done (left: `movie_browser` `foot_shadow` `tv_mode` and parked ones, with D12) | view and input: `camera` `view` `pad` `light_area` `movie_browser` `foot_shadow` `tv_mode` `ctrl14` |
 | C12 | done | the base classes: `model` (51 functions), then `atari_info` if C7 has left it |
@@ -88,7 +88,7 @@ relatives; the next agent goes on where the last one stopped.
 | D7 | lane 10 | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | lane 10, after D7 | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
-| D10 | open | player: `pl_wep` `pl_sub` `pl_class` `player` |
+| D10 | lane 1 | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | lane 6 | `pl_npc` |
 | D12 | lane 11, 2nd session | camera: `cam_ctrl` `cam_app`, two functions of `cam_qfps` (`movie_browser` done; `tv_mode`, `foot_shadow` but for parked ones) |
 | D13 | lane 6, 3rd session, then D11 | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
