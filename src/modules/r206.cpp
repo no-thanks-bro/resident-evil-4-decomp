@@ -695,13 +695,14 @@ static void ashleyTask()
     int is_back = false;
     int wave = 1;
 
-    for (;;) {
+    do {
         if (!is_back && !(SubCharGetStatus() & 0x800000)) {
             is_back = true;
             SubCharMoveTo(0.0f, 0.0f, -2300.0f, 193.0f, 0);
         }
-        if (!pWork->em[7].isActive()) {
-            goto dead;
+        bool active = pWork->em[7].isActive();
+        if (!active) {
+            break;
         }
         if ((u32)SceCountEmAlive(0x10, 0x20) < 3) {
             pWork->em[7].setGoto(&pSUB->pos, 8);
@@ -726,24 +727,22 @@ static void ashleyTask()
                 pWork->em[13].setFindPL();
                 pWork->em[12].setBeFlag(0x10000, true);
                 pWork->em[13].setBeFlag(0x10000, true);
-                goto dead;
+                break;
             }
             wave++;
         }
         SceSleep(1);
-    }
-dead:
-    for (;;) {
+    } while (1);
+    do {
         if (!is_back && !(SubCharGetStatus() & 0x800000)) {
             is_back = true;
             SubCharMoveTo(0.0f, 0.0f, -2300.0f, 193.0f, 0);
         }
         if (SceCountEmAlive(0x10, 0x20) == 0) {
-            goto clear;
+            break;
         }
         SceSleep(1);
-    }
-clear:
+    } while (1);
 
     SCE_AT_DATA* at = getKeyAt();
 

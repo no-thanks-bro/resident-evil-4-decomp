@@ -1367,7 +1367,7 @@ static void bridge2End()
 
         pWork->em[21].em.setEm(0xA1, 3, true, false, false);
         pWork->em[22].em.setEm(0xA2, 3, true, false, false);
-        for (;;) {
+        while (1) {
             if (SceAtHitCheck(0x25)) {
                 getRoomEtcDoor(0x21, &door, 1);
                 if (door && door->hp > 0 && !(door->em_flag & 0x10000000)) {
@@ -1375,12 +1375,11 @@ static void bridge2End()
                 }
                 pWork->em[21].em.setFlag(1);
                 pWork->em[22].em.setFlag(1);
-                goto end; /* FAKE: with break the loop is turned round */
+                break;
             }
             SceSleep(1);
         }
     }
-end:
     SceExit();
 }
 

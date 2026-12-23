@@ -1069,7 +1069,7 @@ void cLanternUnit::throwLantern(cLanternUnit* unit)
     count = 0;
     for (;;) {
         if (!(PlGetStatus() & 0x20000) || MotionGetState(pPL) == 4) {
-            goto end;
+            break;
         }
         if (unit->target) {
             pos = unit->target->pos;
@@ -1118,7 +1118,6 @@ void cLanternUnit::throwLantern(cLanternUnit* unit)
         }
         SceSleep(1);
     }
-end:
     pPL->dmg_info.clear();
     pPL->endEvent(2);
     SceExit();
