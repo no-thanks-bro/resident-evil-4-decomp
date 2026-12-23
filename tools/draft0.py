@@ -188,6 +188,8 @@ def context(img, f, ty, names, ret):
             continue
         q = dm.parse(next((r[2] for r in img.relocs(f) if isinstance(r[2], str) and re.sub(r'[$.]', '_', r[2]) == n), n))
         a = m[3].replace('tagVec', 'Vec')
+        if a.strip() == '...':   # LogErr(...) is no C: m2c would stop
+            a = ''
         k = ret.get((q.cls, q.base)) if q and q.base else None
         r = m[1].strip()
         if k and re.match(r'\w+\**$', k) and k not in ('void', 'T', 'T*'):

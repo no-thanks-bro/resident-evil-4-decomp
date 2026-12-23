@@ -204,6 +204,21 @@ struct SYSTEM_SAVE {
     u8 field_0x2c[0xC];      /* 0x2C */
 };
 
+/* A point of the file "EMI". */
+struct EMI_POINT {
+    Vec pos;                 /* 0x00 */
+    u8 field_0x10[4];        /* 0x10 */
+    u8 type;                 /* 0x14: 1 = for the enemies */
+    u8 kind;                 /* 0x15: 3 = they walk from one to the other */
+    u8 field_0x16[0x2A];     /* 0x16 */
+};
+
+struct EMI_DATA {
+    s32 num;                 /* 0x00 */
+    u8 field_0x04[0xC];      /* 0x04 */
+    EMI_POINT point[1];      /* 0x10 */
+};
+
 /* The state of the game that all files share. */
 struct GLOBAL_WORK {
     u8 field_0x00[4];        /* 0x00 */
@@ -254,7 +269,7 @@ struct GLOBAL_WORK {
     u32* field_0x7e0c;       /* 0x7E0C: camera data */
     u32* field_0x7e10;       /* 0x7E10: camera data of the room */
     ROUTE_DATA* route;       /* 0x7E14: the ways the enemies can go */
-    u32* field_0x7e18;       /* 0x7E18: the file "EMI" of the room */
+    EMI_DATA* emi;           /* 0x7E18: the file "EMI" of the room */
     u32* field_0x7e1c;       /* 0x7E1C: the file "OSD" of the room */
     u8 field_0x7e20[0x10];   /* 0x7E20 */
     Vec sound_pos;           /* 0x7E30: where the enemies hear a sound from */

@@ -11,4 +11,7 @@
         *(int*)0x11111111 = 0;                          \
     }
 
+/* Does nothing in the finished game. */
+inline void LogErr(...) {}
+
 #endif
