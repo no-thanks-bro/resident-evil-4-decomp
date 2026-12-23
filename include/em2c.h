@@ -4,6 +4,7 @@
 #include "types.h"
 #include "vec.h"
 #include "at_check.h"
+#include "camera.h"
 #include "em.h"
 #include "em_cloth.h"
 #include "motion.h"
@@ -59,11 +60,9 @@ struct EM2C_WORK {
     CLOTH_INFO cloth;                 /* 0x498 */
     float field_0x4f8;                /* 0x4F8 */
     float field_0x4fc;                /* 0x4FC */
-    u8 field_0x500[0x140];            /* 0x500 */
-    s32 field_0x640;                  /* 0x640 */
-    float field_0x644;                /* 0x644 */
-    float field_0x648;                /* 0x648 */
-    u8 field_0x64c[0x20];             /* 0x64C */
+    CAMERA camera;                    /* 0x500 */
+    Vec field_0x640;                  /* 0x640 */
+    u8 field_0x650[0x1c];             /* 0x650 */
     s32 field_0x66c;                  /* 0x66C */
     s32 field_0x670;                  /* 0x670 */
     s32 field_0x674;                  /* 0x674 */

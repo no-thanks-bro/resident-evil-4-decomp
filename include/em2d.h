@@ -4,18 +4,19 @@
 #include "types.h"
 #include "vec.h"
 #include "at_check.h"
+#include "camera.h"
 #include "em.h"
 #include "motion.h"
 
 class cCtrl;
 class cPlayer;
 
-/* What the flying insects has in addition to every enemy. */
+/* What em2d, a flying insect, has in addition to every enemy. */
 struct EM2D_WORK {
     u32 flag;                         /* 0x0 */
     s32 field_0x4;                    /* 0x4 */
     s32 field_0x8;                    /* 0x8 */
-    s32 field_0xc;                    /* 0xC */
+    u32 field_0xc;                    /* 0xC */
     float field_0x10;                 /* 0x10 */
     u8 field_0x14[0xc];               /* 0x14 */
     Vec field_0x20;                   /* 0x20 */
@@ -49,17 +50,16 @@ struct EM2D_WORK {
     float field_0x454;                /* 0x454 */
     u8 field_0x458[0x8];              /* 0x458 */
     Vec field_0x460;                  /* 0x460 */
-    u8 field_0x470[0x20];             /* 0x470 */
+    Vec field_0x470;                  /* 0x470 */
+    Vec field_0x480;                  /* 0x480 */
     u8 field_0x490;                   /* 0x490 */
     u8 field_0x491[0x3];              /* 0x491 */
     s32 field_0x494;                  /* 0x494 */
     float field_0x498;                /* 0x498 */
     float field_0x49c;                /* 0x49C */
-    u8 field_0x4a0[0x140];            /* 0x4A0 */
-    s32 field_0x5e0;                  /* 0x5E0 */
-    float field_0x5e4;                /* 0x5E4 */
-    float field_0x5e8;                /* 0x5E8 */
-    u8 field_0x5ec[0x14];             /* 0x5EC */
+    CAMERA camera;                    /* 0x4A0 */
+    Vec field_0x5e0;                  /* 0x5E0 */
+    u8 field_0x5f0[0x10];             /* 0x5F0 */
     float field_0x600;                /* 0x600 */
     float field_0x604;                /* 0x604 */
     float field_0x608;                /* 0x608 */
@@ -72,7 +72,7 @@ struct EM2D_WORK {
     s32 field_0x624;                  /* 0x624 */
     s32 field_0x628;                  /* 0x628 */
     s32 field_0x62c;                  /* 0x62C */
-    s32 field_0x630;                  /* 0x630 */
+    u32 field_0x630;                  /* 0x630 */
     s32 field_0x634;                  /* 0x634 */
     float field_0x638;                /* 0x638 */
     u8 field_0x63c[0x4];              /* 0x63C */

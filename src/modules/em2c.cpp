@@ -125,7 +125,7 @@ void Em2cDoorCk(cEm2c* em);
 void Em2cClothSet(cEm2c* em);
 void Em2cClothMove(cEm2c* em);
 void Em2cFootMove(cEm2c* em);
-void Em2cFootEffSet(cEm2c* em, u32 parts);
+void Em2cFootEffSet(cEm2c* em);
 void Em2cHandSeCall(cEm2c* em);
 void Em2cBodySeCall(cEm2c* em);
 bool Em2cFallCk(cEm2c* em);
@@ -854,7 +854,7 @@ void Em2cClothMove(cEm2c* em)
 
 INCLUDE_ASM(Em2cFootMove__FP5cEm2c);
 
-void Em2cFootEffSet(cEm2c* em, u32 no)
+void Em2cFootEffSet(cEm2c* em)
 {
     em->getPartsPtr(0);
     SndCall(8, 4, &em->pos, em->id, 0, em);
