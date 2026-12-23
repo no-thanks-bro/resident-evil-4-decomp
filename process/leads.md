@@ -414,7 +414,7 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   An inline member that other files call by `jal` is used in the class by one that stands in front of it (`Event::FlgOnCancel` before `FlgOnStatus`).
   `cModel`: `setAddColor` stands in front of `setNoSuspend`, `isNoSuspend()` behind it, `setRno` has a form with three numbers. The order of the first
   includes shows too: `event`, `sce_at` have `light.h` in front of the filters. Still to do in units that are not complete (the build does not
-  say it there yet): `examine`, `filter0a`, `game`, `main` need the same order; `esp1a` has a `light.h` that the game's file did not include.
+  say it there yet): `examine`, `main` need the same order (`filter0a`, `game` have it now); `esp1a` has a `light.h` that the game's file did not include.
 - Units whose leftovers still lack `27bd0040 27bd0010` (`deadstrip.py -v`) very likely include `light.h`: EtcModel, data_swap, dvd, em, the `em_...` of main, em_set, esp_efm, espgen, espgen45, est,
   flr_at, geometry, pl_sub, read, sce_sys, se_at, stage, title. Add it when you work there.
 - `rules: ... has no user` / `is not in the game's symbol table` (`tools/check_rules.py`): the message says what to write. `--list` shows every FAKE and GUESS place with its number.
