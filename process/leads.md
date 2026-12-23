@@ -417,3 +417,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
   without optimisation its constants are those of `angle.h`, `manager.h`, `est.h`, the first 17 of `light.h` with one more 0 behind the first 0, then `0x10, 0x1E, 6, 0x3D, 0x10` and 60 bytes of a table that stands in
   no header yet, then the last 7 of `light.h`. `em10` (em40:0x8a908) has the same row without the extra 0; `em4e` has it without the table. So `light.h` is several headers in truth.
 - `ps2snd`: 107 of 108; `SndCall` parked at 99.69% (one test whose result is known). `SND_SEQ` was the same struct as `SND_STR`, only that one is left.
+- Players and partners (`pl_hunk`, `sub_leon`, `sub_ashley`): text of `pl_wesker` and `sub_ada`; an enemy without special habits (`pl03`): text of `em30` (its way to the player stands word for word in em2f, em30, em38, pl03). An effect with an empty work struct (`struct ESP0D_WORK {}`) is 0x160 bytes, without one 0x150.

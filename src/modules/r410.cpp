@@ -1,9 +1,45 @@
-#include "include_asm.h"
+#include "flag_rsf.h"
+#include "global.h"
+#include "main_mem.h"
+#include "sce_com.h"
+#include "sce_sys.h"
+#include "st4.h"
 
-INCLUDE_ASM(R410Init__Fv);
+struct R410_WORK {
+};
 
-INCLUDE_ASM(R410Main__Fv);
+static R410_WORK* pWork;
 
-INCLUDE_ASM(func_00013DA8);
+static void openedBox(int item);
+static void openBox(int item);
 
-INCLUDE_ASM(func_00013E08);
+void R410Init()
+{
+    pWork = (R410_WORK*)mem_calloc(sizeof(R410_WORK), NULL, 0, true, 13, 16);
+    SceSetItemEvent(2, 0x82, 0, 3, (void*)openedBox, (void*)openBox, (void*)0xF, false);
+    SceSetItemEvent(3, 0x80, 1, 4, (void*)openedBox, (void*)openBox, (void*)0x14, false);
+}
+
+void R410Main()
+{
+}
+
+/* A box that is open already */
+static void openedBox(int item)
+{
+    if (item == 0xF) {
+        OpenBoxMain((OpenBoxType)0, false, 6, 0xF, 0x10, -1);
+    } else {
+        OpenBoxMain((OpenBoxType)9, false, 0x18, item, -1, -1);
+    }
+}
+
+static void openBox(int item)
+{
+    if (item == 0xF) {
+        OpenBoxMain((OpenBoxType)0, true, 6, 0xF, 0x10, -1);
+    } else {
+        OpenBoxMain((OpenBoxType)9, true, 0x18, item, -1, -1);
+    }
+    SceExit();
+}

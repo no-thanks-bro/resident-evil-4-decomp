@@ -1,26 +1,55 @@
-#include "include_asm.h"
+#include "em.h"
+#include "global.h"
+#include "pl_class.h"
+#include "pl_npc.h"
+#include "pl_sub.h"
 
-INCLUDE_ASM(Pl10Init__FP3cEm);
+/* Leon as the partner: only the frame of one */
+class cSubLeon : public cSubChar {
+public:
+    cSubLeon();
+    virtual void modelSet();
+    virtual void setHand(u32);
+    virtual void initCloth() { PlClothSetLeon(this, &leonHair, &leonJacket, &leonHolster); }
+    virtual void moveCloth() { PlClothMoveLeon(this, &leonHair, &leonJacket, &leonHolster); }
 
-INCLUDE_ASM(__8cSubLeon);
+    void equipWeapon();
+};
 
-INCLUDE_ASM(modelSet__8cSubLeon);
+void Pl10Init(cEm* em)
+{
+    cSubLeon* leon = new (em) cSubLeon;
 
-INCLUDE_ASM(setHand__8cSubLeonUi);
+    leon->modelSet();
+    leon->init();
+    STA_OFF(STATUS_FLAG_2E);
+}
 
-INCLUDE_ASM(equipWeapon__8cSubLeon);
+cSubLeon::cSubLeon()
+{
+}
 
-INCLUDE_ASM(_prolog);
+void cSubLeon::modelSet()
+{
+}
 
-INCLUDE_ASM(_epilog);
+void cSubLeon::setHand(u32)
+{
+}
 
-INCLUDE_ASM(_unresolved);
+void cSubLeon::equipWeapon()
+{
+}
 
-/* inline functions */
-INCLUDE_ASM(_$_8cSubLeon);
+extern "C" void _prolog()
+{
+    EmInitFunc = Pl10Init;
+}
 
-INCLUDE_ASM(__tf8cSubLeon);
+extern "C" void _epilog()
+{
+}
 
-INCLUDE_ASM(initCloth__8cSubLeon);
-
-INCLUDE_ASM(moveCloth__8cSubLeon);
+extern "C" void _unresolved()
+{
+}
