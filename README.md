@@ -41,7 +41,7 @@ the hashes of the original (`config/checksums.sha1`) and every function that is 
 The first run takes some minutes, and so does the first call of `tools/card.py`.
 
 To work on one function: `tools/dk.sh python3 tools/card.py FUNC` shows all that is known about it,
-`tools/dk.sh python3 tools/try.py src/x.cpp -f FUNC` compiles it and shows what differs. All tools: [docs/tools.md](docs/tools.md).
+`tools/dk.sh python3 tools/try.py src/x.cpp -f FUNC` compiles it and shows what differs. All tools: [docs/tools.md](docs/tools.md). What the numbered files (`emNN`, `rNNN`, ...) are: [docs/files.md](docs/files.md).
 
 The compiler is SN Systems' GCC 2.95.3, build 1.36, the closest one publicly available, with two changes: for the
 C++ code the build makes a copy of it in which two optimisation rules are switched off (five bytes together, see
