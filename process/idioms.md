@@ -218,3 +218,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [regs] a variable that is set to a constant counts its length twice (lreg.py) and gets a later register than in the game -> its address was taken by an inline, `keep(far_dis, far, dis, j)` with
   `u32& far` (EmFarDeleteNoWrap): then the constant is not noted and the length is single.
 - [code] `return p->isX();` of a `bool` inline gives `dsll32; dsra32`, the game has the plain test -> `return p->isX() != false;` (cEmWrap::isDamage). Two separate `return 0;` -> each test with its own early return (isAlive).
+- [flow] A search loop entered by `b`, the steps at its top and the block for "found" inside it -> `for (;; i++) { if (end) { break; } if (*p != x) { p++; } else { ...; break; } }`; a variable declared inside that block stops
+  the turning of the loop: declare it in front (SndBgmTblSet).
+- [regs] `li 2` (or another small constant) kept in a saved register for a whole loop, the game loads it at each use: one of the stores goes through a variable set in each branch, `a = 2; param.attr = a;` (SndSeMove, FAKE). The same
+  form stops `movn` for `if (x) { y = 1; }`.
+- [regs] `lui a0; sw zero, sym+0x1C(a0)` where ours uses `v0`: the pointer variable of the other blocks of the function is used here too, `map = SpuMap; map += 7; map[0] = 0;` (nextRoomBgmCheck).
+- [code] `lhu` and `lh` of the same global, and it is loaded again though nothing was stored: one side reads it by `*(s16*)&x`, a cast of the value keeps it in a register (Snd_rnd, FAKE).

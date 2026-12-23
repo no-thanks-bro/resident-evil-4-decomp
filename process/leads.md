@@ -416,3 +416,4 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `em10_set` to `em20_set` complete (they were in no part of the queue): generated from the asm. The small file behind `em10` is `em10_light` (31 modules, code complete, `INCLUDE_DATA`):
   without optimisation its constants are those of `angle.h`, `manager.h`, `est.h`, the first 17 of `light.h` with one more 0 behind the first 0, then `0x10, 0x1E, 6, 0x3D, 0x10` and 60 bytes of a table that stands in
   no header yet, then the last 7 of `light.h`. `em10` (em40:0x8a908) has the same row without the extra 0; `em4e` has it without the table. So `light.h` is several headers in truth.
+- `ps2snd`: 107 of 108; `SndCall` parked at 99.69% (one test whose result is known). `SND_SEQ` was the same struct as `SND_STR`, only that one is left.

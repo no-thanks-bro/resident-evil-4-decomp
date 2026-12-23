@@ -9,31 +9,19 @@ struct tagVec;
 struct SE_AT;
 struct SE_AT_FILE;
 
-/* A piece of music of the sequencer; one for each of the two banks 3 and 4 */
-struct SND_SEQ {
-    u8 used;    /* 0x0 */
-    u8 stop;    /* 0x1: it was stopped */
-    s8 vol;     /* 0x2 */
-    s8 vol_def; /* 0x3: the volume it has by itself */
-    u32 seq_no; /* 0x4 */
-    s16 no;     /* 0x8 */
-    u8 field_0xa[2];
-    u8 mute;    /* 0xC: the volume of before, 0 = not mute */
-    u8 field_0xd;
-    s8 vol_to;  /* 0xE: where the volume goes */
-    s8 vol_add; /* 0xF: by how much in a frame, 0 = it is there */
-};
-
-/* A piece of music or a sound that is read while it plays */
+/* A piece of music that is played: from sequence data, or read while it plays (then also a sound) */
 struct SND_STR {
     u8 used;    /* 0x0 */
     u8 stop;    /* 0x1: it was stopped or is silent */
     s8 vol;     /* 0x2 */
-    s8 vol_def; /* 0x3 */
-    u32 id;     /* 0x4: the player, an index of adxcs */
+    s8 vol_def; /* 0x3: the volume it has by itself */
+    u32 id;     /* 0x4: the sequence, or the player as an index of adxcs */
     s16 no;     /* 0x8 */
     u16 type;   /* 0xA: 0 = music, 1 = the others */
-    u32 field_0xc;
+    u8 mute;    /* 0xC: the volume of before, 0 = not mute */
+    u8 field_0xd;
+    s8 vol_to;  /* 0xE: where the volume goes */
+    s8 vol_add; /* 0xF: by how much in a frame, 0 = it is there */
 };
 
 /* A sound whose volume, direction and pitch are calculated while it plays */
@@ -99,7 +87,7 @@ struct SND_STB {
 struct SND_WORK {
     u8 field_0x00[0x20];
     u32 blk_flag[1];        /* 0x20: a bit for each block that is there */
-    SND_SEQ seq[2];         /* 0x24 */
+    SND_STR seq[2];         /* 0x24 */
     SND_STR str[4];         /* 0x44 */
     u32 bgm_hd_end;         /* 0x84: the music's headers lie in front of it */
     u32 bgm_bd_end;         /* 0x88 */

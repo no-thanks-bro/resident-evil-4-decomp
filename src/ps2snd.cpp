@@ -202,18 +202,17 @@ int bdInitExec = 0;
 int bdInitExec2 = 0;
 int bdInitReqExec = 0;
 
-s8 SndCalcDistVol(SND_CURVE* curve, float dist, float vol);
-s16 SndCalcDistPitch(SND_CURVE* curve, float dist);
-bool SndWallCheck(tagVec* pos);
+static s8 SndCalcDistVol(SND_CURVE* curve, float dist, float vol);
+static s16 SndCalcDistPitch(SND_CURVE* curve, float dist);
+static bool SndWallCheck(tagVec* pos);
 void SndSetRndSe(u16 blk, u16* no);
-s8 SndStrGetFree();
-SND_STR* SndStrSearch(int type, int no);
-SND_STR* SndStrSearch(u32 id);
+static s8 SndStrGetFree();
+static SND_STR* SndStrSearch(int type, int no);
+static SND_STR* SndStrSearch(u32 id);
 void SndCalcPos(float* ang, float* ang_x, float* dist, tagVec* pos);
-void nextRoomStrCheck();
-void SndSeMove();
-void SndCseBdInitTask(void*);
-void SndAdxStart(ADXCS adxcs, int type, int no);
+static void SndSeMove();
+static void SndCseBdInitTask(void*);
+static void SndAdxStart(ADXCS adxcs, int type, int no);
 void SndSeqFadeOutAll_sec(u8, u8);
 
 /* Does the sound still play? */
@@ -266,9 +265,23 @@ SND_SIT* Snd_get_sit_adrs(u16 blk, u16 no)
     return &sit[no];
 }
 
-s16 snd_random = 3383;
+u16 snd_random = 3383;
 
-INCLUDE_ASM(Snd_rnd);
+int Snd_rnd()
+{
+    u16 x = snd_random;
+    int old = *(s16*)&snd_random; /* FAKE: read a second time as a signed number */
+    int next = old * 3;
+    int val;
+
+    x = val = ((next + (x >> 8)) & 0xFF) << 8 | (next & 0xFF);
+    if (snd_random == *(s16*)&val) { /* FAKE: the same number as signed */
+        snd_random++;
+    } else {
+        snd_random = x;
+    }
+    return x >> 8;
+}
 
 /* By how much a volume must change in a frame to get to another one in that time. */
 int SndSeqVolCalc(s8 now, s8 to, int time)
@@ -430,7 +443,7 @@ s8 SndGetDistVol(s8 vol, s8 no, float dist)
     return vol;
 }
 
-s8 SndCalcDistVol(SND_CURVE* curve, float dist, float vol)
+static s8 SndCalcDistVol(SND_CURVE* curve, float dist, float vol)
 {
     SND_CURVE_POINT* p = curve->point;
     u32 i;
@@ -461,7 +474,7 @@ s16 SndGetDistPitch(s8 no, float dist)
     return 0;
 }
 
-s16 SndCalcDistPitch(SND_CURVE* curve, float dist)
+static s16 SndCalcDistPitch(SND_CURVE* curve, float dist)
 {
     SND_CURVE_POINT* p = curve->point;
     u32 i;
@@ -512,7 +525,7 @@ void SndSetWallVol(SND_SIT* sit, s8* vol, s8* vol2, tagVec* pos)
     }
 }
 
-bool SndWallCheck(tagVec* pos)
+static bool SndWallCheck(tagVec* pos)
 {
     Vec from;
     Vec to;
@@ -741,23 +754,43 @@ void FootSeCall(u16 no, tagVec* pos, u8 vol, u32 flag)
     SndCall(5, no, pos, 0, vol | flag, NULL);
 }
 
-INCLUDE_ASM(DoorSeCall__FUs);
-
-static inline bool SndIsAudible(s8 vol, s8 vol2)
+int DoorSeCall(u16 close)
 {
-    if (vol && vol2) {
-        return true;
-    }
-    return false;
-}
+    static u8 se_tbl[12] = { 100, 102, 104, 106, 117, 119, 121, 123, 125, 127, 129, 131 };
+    u16 no = 0xFFFF;
 
-/* From 0 to range */
-static inline s16 SndGetRandom(s16 range)
-{
-    if (range <= 16) {
-        return Snd_rnd() % (range + 1);
+    if (pG->room_no == 0x10E && pG->next_room_no == 0x10E && pG->field_0x7ed0 != 0) {
+        return 0;
     }
-    return (u8)(Snd_rnd() % 17u) * (range / 16);
+    if (pG->room_no == 0x31D && pG->room_no_old == 0x31B && close) {
+        pG->field_0x7e91 = 0;
+        return 0;
+    }
+    SND_DSE* dse = (SND_DSE*)GetDataExt(pG->room_data, "DSE", 0);
+    Flg_off(pSnd->blk_flag, 7);
+    if (dse && dse->num) {
+        for (u32 i = 0; i < dse->num; i++) {
+            if (close == 0) {
+                if (dse->item[i].room == pG->next_room_no) {
+                    no = dse->item[i].no[pG->field_0x7e91];
+                    break;
+                }
+            } else {
+                if (dse->item[i].room == pG->room_no_old) {
+                    no = dse->item[i].no[pG->field_0x7e91];
+                    pG->field_0x7e91 = 0;
+                    break;
+                }
+            }
+        }
+        if (no != 0xFFFF) {
+            pSnd->door_no = no;
+            u32 guid = SndCall(6, close + se_tbl[no], NULL, 0, 0, NULL);
+            doorse_guid = guid;
+            return guid;
+        }
+    }
+    return 0;
 }
 
 INCLUDE_ASM(SndCall__FUsUsP6tagVecUcUiP6cModel);
@@ -1047,7 +1080,7 @@ int SndStrStatusCk(u32 id, u32 mask)
 }
 
 /* A player that is free, or else one that was stopped */
-s8 SndStrGetFree()
+static s8 SndStrGetFree()
 {
     int i;
 
@@ -1064,7 +1097,7 @@ s8 SndStrGetFree()
     return 0;
 }
 
-SND_STR* SndStrSearch(int type, int no)
+static SND_STR* SndStrSearch(int type, int no)
 {
     for (int i = 0; i < SND_STR_NUM; i++) {
         if (pSnd->str[i].used) {
@@ -1077,7 +1110,7 @@ SND_STR* SndStrSearch(int type, int no)
     return NULL;
 }
 
-SND_STR* SndStrSearch(u32 id)
+static SND_STR* SndStrSearch(u32 id)
 {
     for (int i = 0; i < SND_STR_NUM; i++) {
         if (pSnd->str[i].used) {
@@ -1124,10 +1157,141 @@ struct FLR_BGM {
 };
 
 /* Every frame */
-INCLUDE_ASM(SndWatcher__Fv);
+void SndWatcher()
+{
+    u32 i;
+    SND_STR* str;
+
+    if (STA_CK(STATUS_FLAG_03)) {
+        return;
+    }
+    if (!SPF_CK(STOP_FLAG_14)) {
+        SndSeMove();
+        SeAtCheck();
+    }
+    for (i = 0; i < 2; i++) {
+    }
+    i = pG->field_0x8240[0] & 1;
+    str = &pSnd->seq[i];
+    if (str->used == 1 && str->vol != str->vol_to && str->vol_add) {
+        if (str->vol < str->vol_to) {
+            int vol = str->vol + str->vol_add;
+            if (vol >= 0x80) {
+                str->vol = 0x7F;
+            } else {
+                str->vol = vol;
+            }
+            if (str->vol >= str->vol_to) {
+                str->vol = str->vol_to;
+                str->vol_add = 0;
+            }
+        } else {
+            int vol = str->vol + str->vol_add;
+            if (vol >= 0x80) {
+                str->vol = 0x7F;
+            } else {
+                str->vol = vol;
+            }
+            if (str->vol <= str->vol_to) {
+                str->vol = str->vol_to;
+                str->vol_add = 0;
+            }
+        }
+        ealMidSeqSetSongVol(str->id, str->vol);
+    }
+    for (i = 0; i < SND_STR_NUM; i++) {
+        str = &pSnd->str[i];
+        if (str->used == 1) {
+            int stat = ADXCS_GetStat(adxcs[str->id]);
+            if (stat == ADXCS_STAT_PLAYEND || stat == ADXCS_STAT_STOP || stat == ADXCS_STAT_ERROR) {
+                memset(str, 0, sizeof(SND_STR));
+            }
+        }
+    }
+    for (i = 0; i < 32; i++) {
+        if (pSnd->em_call[i].used) {
+            SND_EM_CALL* call = &pSnd->em_call[i];
+            call->cnt--;
+            if (call->cnt == 0) {
+                memset(call, 0, sizeof(SND_EM_CALL));
+            }
+        }
+    }
+    if (STA_CK(STATUS_FLAG_0D)) {
+        return;
+    }
+    if (STA_CK(STATUS_FLAG_74)) {
+        return;
+    }
+    if (STA_CK(STATUS_FLAG_0B)) {
+        return;
+    }
+    if (pSnd->field_0x90 == 0) {
+        return;
+    }
+    FLR_AT* flr = FlrAtCheck(2, &pPL->pos, 0xFF);
+    if (flr) {
+        FLR_BGM* bgm = (FLR_BGM*)flr->field_0x44;
+        for (i = 0; i < 2; i++) {
+            if (bgm->on >> i & 1) {
+                if (pSnd->flr_id[i] != flr->id) {
+                    int ret;
+                    if (bgm->set >> i & 1) {
+                        ret = SndRoomBgmVolSet(i, bgm->vol[i], bgm->time[i]);
+                    } else {
+                        ret = SndRoomBgmVolReset(i, bgm->time[i]);
+                    }
+                    pSnd->flr_id[i] = ret == 1 ? flr->id : -1;
+                }
+            }
+        }
+        if (bgm->on & 0x10) {
+            if (bgm->set & 0x10) {
+                if (bgm->str_time) {
+                    SndStrReq(bgm->type, bgm->no, 0x80000003, bgm->str_time, 0, 0.0f);
+                } else {
+                    SndStrReq(bgm->type, bgm->no, 0x80000003, 0, 0, 0.0f);
+                }
+            } else {
+                if (bgm->str_time) {
+                    SndStrReq(bgm->type, bgm->no, 4, bgm->str_time, 0, 0.0f);
+                } else {
+                    SndStrReq(bgm->type, bgm->no, 8, 0, 0, 0.0f);
+                }
+            }
+        }
+    }
+}
 
 /* What plays stops, unless the next room has the same. */
-INCLUDE_ASM(nextRoomStrCheck__Fv);
+static void nextRoomStrCheck()
+{
+    ROOM_SAVE* save = RoomData.getRoomSavePtr2(pG->next_room_no);
+
+    for (int i = 0; i < SND_STR_NUM; i++) {
+        SND_STR* str = &pSnd->str[i];
+        int stop = 0;
+        if (save == NULL) {
+            stop = 1;
+        } else {
+            u16 no = save->str[0];
+            if (str->used) {
+                if (!(no & 0x8000) || (no & 0xFF) != str->no) {
+                    stop = 1;
+                } else if (!(no & 0x4000)) {
+                    stop = 1;
+                }
+            }
+        }
+        if (stop == 1) {
+            if (SndStrStatusCk(str->type, str->no, 0x10)) {
+                SndStrReq(i, -1, 4, 400, 0, 0.0f);
+            } else {
+                SndStrReq(str->id, 8, 0, 0);
+            }
+        }
+    }
+}
 
 /* The memory that the music in block 3 needs */
 static const u32 bgm_size[17] = {
@@ -1135,7 +1299,106 @@ static const u32 bgm_size[17] = {
     133280, 104768, 161312, 0, 0, 194944, 146528, 68416
 };
 
-INCLUDE_ASM(nextRoomBgmCheck__FUs);
+void nextRoomBgmCheck(u16 room)
+{
+    int change = 1;
+    u16 bgm;
+    u32* map;
+    ROOM_SAVE* save = RoomData.getRoomSavePtr2(room);
+
+    if (save == NULL) {
+        return;
+    }
+    for (int i = 0; i < 2; i++) {
+        SND_STR* seq = &pSnd->seq[i];
+        if (i == 0) {
+            if (save) {
+                bgm = save->bgm[0];
+                if (bgm & 0x8000) {
+                    if ((bgm & 0xFF) == pSnd->bgm_blk[0]) {
+                        change = 0;
+                        if (!(bgm & 0x4000)) {
+                            if (seq->used) {
+                                SndRoomBgmVolSet(0, 0, 1);
+                                seq->stop = 1;
+                            }
+                        }
+                    }
+                } else {
+                    map = SpuMap;
+                    map += 7;
+                    map[0] = 0;
+                    CseChangeMemMapPage(0);
+                }
+            }
+            if (change == 1) {
+                pSnd->bgm_blk[i] = 0xFF;
+                SndBlkOff(i + 3);
+                bgm = save->bgm[0];
+                if (bgm & 0x8000) {
+                    switch (bgm & 0xFF) {
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                    case 7:
+                    case 8:
+                    case 9:
+                    case 11:
+                    case 15:
+                    case 16:
+                        map = SpuMap;
+                        map += 7;
+                        map[0] = bgm_size[bgm & 0xFF];
+                        map[1] = 0x27800;
+                        CseChangeMemMapPage(0);
+                        break;
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 10:
+                    case 12:
+                    case 13:
+                    case 14:
+                        map = SpuMap;
+                        map += 7;
+                        map[0] = bgm_size[bgm & 0xFF];
+                        map[1] = 0;
+                        CseChangeMemMapPage(0);
+                        break;
+                    }
+                }
+                if (seq->used) {
+                    ealMidSeqStop(i);
+                    seq->stop = 1;
+                }
+            } else {
+                if (pG->room_no == 0x210 && room == pG->room_no) {
+                    SndRoomBgmStop(0, 0);
+                }
+            }
+        } else {
+            if (seq->used) {
+                ealMidSeqStop(i);
+                seq->stop = 1;
+            }
+            bgm = save->bgm[0] >> 16;
+            if (bgm & 0x8000) {
+                map = SpuMap;
+                map += 8;
+                map[0] = bgm_size[bgm & 0xFF];
+                CseChangeMemMapPage(0);
+            } else {
+                map = SpuMap;
+                map += 8;
+                map[0] = 0;
+                CseChangeMemMapPage(0);
+            }
+            pSnd->bgm_blk[i] = 0xFF;
+            SndBlkOff(i + 3);
+        }
+    }
+}
 
 void nextRoomBgmPreCheck(u16 room)
 {
@@ -1246,9 +1509,9 @@ void SndRoomBgmLoad()
     for (int i = 0; i < 2; i++) {
         u16 bgm = pSnd->bgm_tbl[0] >> (i * 16);
         if (bgm & 0x8000) {
-            SND_SEQ* seq = &pSnd->seq[i];
+            SND_STR* seq = &pSnd->seq[i];
             if (seq->stop) {
-                memset(seq, 0, sizeof(SND_SEQ));
+                memset(seq, 0, sizeof(SND_STR));
             }
             SndBgmLoad2(bgm & 0xFF, i);
         }
@@ -1304,7 +1567,7 @@ int SndRoomBgmStart(u8 i, s8 vol)
     u16 no = bgm >> 8 & 3;
 
     if (bgm & 0x8000) {
-        SND_SEQ* seq = &pSnd->seq[i];
+        SND_STR* seq = &pSnd->seq[i];
         if (seq->used == 0 || no != seq->no) {
             SndCall(i + 3, no, NULL, 0, vol, NULL);
             seq->stop = 0;
@@ -1312,7 +1575,7 @@ int SndRoomBgmStart(u8 i, s8 vol)
             if (vol == 0) {
                 vol = seq->vol_def;
             }
-            if (ealMidSeqSetSongVol(seq->seq_no, vol) == 0) {
+            if (ealMidSeqSetSongVol(seq->id, vol) == 0) {
                 seq->vol = vol;
                 seq->mute = 0;
             }
@@ -1325,23 +1588,23 @@ int SndRoomBgmStart(u8 i, s8 vol)
 
 void SndRoomBgmStop(u8 i, int time)
 {
-    SND_SEQ* seq = &pSnd->seq[i];
+    SND_STR* seq = &pSnd->seq[i];
 
     if (seq->used == 1 && seq->stop == 0) {
         seq->stop = 1;
         if (time) {
             ealMidSeqStop(i);
-            memset(seq, 0, sizeof(SND_SEQ));
+            memset(seq, 0, sizeof(SND_STR));
         } else {
             ealMidSeqStop(i);
-            memset(seq, 0, sizeof(SND_SEQ));
+            memset(seq, 0, sizeof(SND_STR));
         }
     }
 }
 
 int SndRoomBgmVolSet(u8 i, int vol, int time)
 {
-    SND_SEQ* seq = &pSnd->seq[i];
+    SND_STR* seq = &pSnd->seq[i];
     int ret = 0;
 
     if (seq->used == 1 && seq->stop == 0) {
@@ -1356,11 +1619,11 @@ int SndRoomBgmVolSet(u8 i, int vol, int time)
 
 int SndRoomBgmVolReset(u8 i, int time)
 {
-    SND_SEQ* seq = &pSnd->seq[i];
+    SND_STR* seq = &pSnd->seq[i];
     int ret = 0;
 
     if (seq->used == 1 && seq->stop == 0) {
-        if (SndRoomBgmVolSet(seq->seq_no, seq->vol_def, time)) {
+        if (SndRoomBgmVolSet(seq->id, seq->vol_def, time)) {
             ret = 1;
         }
     }
@@ -1369,7 +1632,7 @@ int SndRoomBgmVolReset(u8 i, int time)
 
 int SndRoomBgmMute(u8 i, bool on, s8 sec)
 {
-    SND_SEQ* seq = &pSnd->seq[i];
+    SND_STR* seq = &pSnd->seq[i];
     int ret = 0;
     int time;
 
@@ -1382,12 +1645,12 @@ int SndRoomBgmMute(u8 i, bool on, s8 sec)
         if (on == true) {
             if (seq->mute == 0) {
                 seq->mute = seq->vol_add == 0 ? seq->vol : seq->vol_to;
-                SndRoomBgmVolSet(seq->seq_no, 1, time);
+                SndRoomBgmVolSet(seq->id, 1, time);
             }
             ret = 1;
         } else {
             if (seq->mute) {
-                SndRoomBgmVolSet(seq->seq_no, seq->mute, time);
+                SndRoomBgmVolSet(seq->id, seq->mute, time);
                 ret = 1;
             }
             seq->mute = 0;
@@ -1596,15 +1859,163 @@ void SndCalcPos(float* ang, float* ang_x, float* dist, tagVec* pos)
 }
 
 /* Every frame: the volume, direction and pitch of the sounds that move */
-INCLUDE_ASM(SndSeMove__Fv);
+static void SndSeMove()
+{
+    SND_SE_CALC calc;
+    SE_PARAM param;
+    float ang;
+    float dist;
+
+    memset(&calc, 0, sizeof(calc));
+    for (u32 i = 0; i < SND_SE_NUM; i++) {
+        SND_SE* se = &pSnd->se[i];
+        if (se->flag == 0) {
+            continue;
+        }
+        if ((pG->field_0x8240[0] & 1) != (i & 1)) {
+            continue;
+        }
+        if (--sndcalc_wait_cnt < 0) {
+            sndcalc_wait_cnt = 0;
+            if ((pG->field_0x8240[0] & 7) == (i & 7)) {
+                if (CseBH4CheckVoiceStatusByGUID(se->guid) == 0) {
+                    if (se->guid2) {
+                        SndStop(se->guid2, 0);
+                    }
+                    memset(se, 0, sizeof(SND_SE));
+                    continue;
+                }
+            }
+        }
+        if (se->flag & 0x40) {
+            continue;
+        }
+        SND_SIT* sit = Snd_get_sit_adrs(se->blk, se->no);
+        if (se->model) {
+            if (se->model->isAlive()) {
+                SndCalcPos(&ang, NULL, &dist, se->pos_p);
+                se->pos.x = se->pos_p->x;
+                se->pos.y = se->pos_p->y;
+                se->pos.z = se->pos_p->z;
+            } else {
+                SndCalcPos(&ang, NULL, &dist, &se->pos);
+            }
+        } else if (se->pos_p) {
+            SndCalcPos(&ang, NULL, &dist, se->pos_p);
+            se->pos.x = se->pos_p->x;
+            se->pos.y = se->pos_p->y;
+            se->pos.z = se->pos_p->z;
+        } else {
+            SndCalcPos(&ang, NULL, &dist, &se->pos);
+        }
+        if (se->floor) {
+            calc.vol = sit->vol;
+            calc.vol2 = sit->vol2;
+            SndSetFloorVol(sit, &calc.vol, &calc.vol2);
+        } else {
+            if (se->dist) {
+                calc.vol = SndGetDistVol(sit->vol, se->vol_curve, dist);
+                calc.vol2 = SndGetDistVol(sit->vol2, se->vol2_curve, dist);
+                SndSetWallVol(sit, &calc.vol, &calc.vol2, &se->pos);
+                SndSetAreaVol(sit, &calc.vol, &calc.vol2, &se->pos);
+                SndSetFloorVol(sit, &calc.vol, &calc.vol2);
+                calc.pitch = SndGetDistPitch(se->pitch_curve, dist);
+            }
+            if (se->dir) {
+                if (sit->pan < 0) {
+                    calc.pan = SndGetPan(ang);
+                } else {
+                    calc.pan = sit->pan;
+                }
+                if (sit->pan2 < 0) {
+                    calc.pan2 = SndGetPan2(ang);
+                } else {
+                    calc.pan2 = sit->pan2;
+                }
+            }
+        }
+        memset(&param, 0, sizeof(param));
+        if (se->floor) {
+            param.flag = SE_FLAG_VOL;
+        } else {
+            if (se->dist) {
+                param.flag = SE_FLAG_VOL;
+            }
+            if (calc.pitch) {
+                param.flag |= SE_FLAG_PITCH;
+            }
+            if (se->dir) {
+                param.flag |= SE_FLAG_PAN;
+            }
+        }
+        if (pSys->field_0x0c == CSE_SOUND_SURROUND && sit->kind) {
+            u8 attr; /* FAKE: a direct store of the numbers keeps the 2 in a register for the whole loop */
+            if (sit->attr == -1) {
+                attr = 0xF;
+                param.attr = attr;
+            } else {
+                attr = 2;
+                param.attr = attr;
+            }
+            if (calc.pan2 < 0x40) {
+                param.attr |= 0x80;
+            }
+            if (calc.pan > 0x40) {
+                param.attr |= 0x40;
+            }
+            param.vol = calc.vol2;
+        } else {
+            param.vol = calc.vol;
+        }
+        param.pan = calc.pan;
+        param.pitch = calc.pitch;
+        param.song_vol = 0x7F;
+        param.song_pan = 0x7F;
+        param.flag |= SE_FLAG_GUID;
+        param.guid = se->guid;
+        mlSeSetRealTimeParam(&param);
+        if (param.flag & SE_FLAG_VOL) {
+            se->vol = param.vol;
+        }
+        if (sit->flag & 0x2000) {
+            sit++;
+            param.flag = 0;
+            if (se->floor) {
+                param.flag = SE_FLAG_VOL;
+            } else {
+                if (se->dist) {
+                    param.flag = SE_FLAG_VOL;
+                }
+                if (calc.pitch) {
+                    param.flag |= SE_FLAG_PITCH;
+                }
+                if (se->dir) {
+                    param.flag |= SE_FLAG_PAN;
+                }
+            }
+            if (pSys->field_0x0c == CSE_SOUND_SURROUND && sit->kind) {
+                param.vol = calc.vol2;
+            } else {
+                param.vol = calc.vol;
+            }
+            param.pan = calc.pan;
+            param.pitch = calc.pitch;
+            param.song_vol = 0x7F;
+            param.song_pan = 0x7F;
+            param.flag |= SE_FLAG_GUID;
+            param.guid = se->guid2;
+            mlSeSetRealTimeParam(&param);
+        }
+    }
+}
 
 void SndAllStop()
 {
     CseSeStopAll();
     ealMidSeqStop(0);
     ealMidSeqStop(1);
-    memset(&pSnd->seq[0], 0, sizeof(SND_SEQ));
-    memset(&pSnd->seq[1], 0, sizeof(SND_SEQ));
+    memset(&pSnd->seq[0], 0, sizeof(SND_STR));
+    memset(&pSnd->seq[1], 0, sizeof(SND_STR));
     for (int i = 0; i < SND_STR_NUM; i++) {
         if (pSnd->str[i].used) {
             SndStrReq(pSnd->str[i].id, 8, 0, 0);
@@ -1714,10 +2125,86 @@ void SndSePauseAll(u32 on)
 }
 
 /* The music of a room from now on: one of the cases of its table */
-INCLUDE_ASM(SndBgmTblSet__FUsUc);
+int SndBgmTblSet(u16 room, u8 no)
+{
+    ROOM_SAVE* save = RoomData.getRoomSavePtr2(room);
+    SND_BGM_TBL* tbl = NULL;
+    int ret = 0;
+
+    if (save) {
+        u16* p = (u16*)((u32)SndMem.bgm + SndMem.bgm->room);
+        u8 i = 0;
+        u32* data;
+        for (;; i++) {
+            if (*p == 0xFFFF) {
+                break;
+            }
+            if (*p != room) {
+                p++;
+            } else {
+                data = (u32*)((u32)SndMem.bgm + SndMem.bgm->data);
+                tbl = (SND_BGM_TBL*)((u32)data + data[i]);
+                break;
+            }
+        }
+        if (tbl) {
+            for (u8 i = 0; i < tbl->num; i++) {
+                if (tbl->item[i].no == no) {
+                    for (u8 j = 0; j < 6; j++) {
+                        save->bgm[j] = tbl->item[i].bgm[j];
+                        save->str[j] = tbl->item[i].str[j];
+                        if (room == pG->room_no) {
+                            pSnd->bgm_tbl[j] = tbl->item[i].bgm[j];
+                            pSnd->str_tbl[j] = tbl->item[i].str[j];
+                        }
+                    }
+                    ret = 1;
+                    break;
+                }
+            }
+        }
+    }
+    return ret;
+}
 
 /* The same without remembering it */
-INCLUDE_ASM(SndBgmTblSet2__FUsUc);
+int SndBgmTblSet2(u16 room, u8 no)
+{
+    ROOM_SAVE* save = RoomData.getRoomSavePtr2(room);
+    SND_BGM_TBL* tbl = NULL;
+    int ret = 0;
+
+    if (save) {
+        u16* p = (u16*)((u32)SndMem.bgm + SndMem.bgm->room);
+        u8 i = 0;
+        u32* data;
+        for (;; i++) {
+            if (*p == 0xFFFF) {
+                break;
+            }
+            if (*p != room) {
+                p++;
+            } else {
+                data = (u32*)((u32)SndMem.bgm + SndMem.bgm->data);
+                tbl = (SND_BGM_TBL*)((u32)data + data[i]);
+                break;
+            }
+        }
+        if (tbl) {
+            for (u8 i = 0; i < tbl->num; i++) {
+                if (tbl->item[i].no == no) {
+                    for (u8 j = 0; j < 6; j++) {
+                        pSnd->bgm_tbl[j] = tbl->item[i].bgm[j];
+                        pSnd->str_tbl[j] = tbl->item[i].str[j];
+                    }
+                    ret = 1;
+                    break;
+                }
+            }
+        }
+    }
+    return ret;
+}
 
 /* kind: 1 = the first piece of music, 2 = the second, 4 = the stream */
 void SndBgmTblSetEnable(u32 kind, bool keep)
@@ -1889,7 +2376,39 @@ void SndBlkInit(u32 blk, u32 id, u32 no)
 }
 
 /* Lists of the sounds of which one is taken at random */
-INCLUDE_ASM(SndSetSBL__FUi);
+void SndSetSBL(u32 blk)
+{
+    u32 num = sitsize[blk] / sizeof(SND_SIT);
+    u32* ofs = (u32*)sblBuf[blk];
+    u16* p = (u16*)(ofs + 32);
+    u32 j;
+
+    *ofs = 0;
+    for (int i = 1; i < 32; i++) {
+        SND_SIT* sit = (SND_SIT*)sitBuf[blk];
+        int cnt = 0;
+        ofs++;
+        for (j = 0; j < num; j++) {
+            if (i == sit[j].rnd) {
+                cnt++;
+            }
+        }
+        if (cnt == 0) {
+            *ofs = 0;
+        } else {
+            *ofs = (u32)p - (u32)sblBuf[blk];
+            u16* head = p;
+            *p++ = 0;
+            *p++ = 0xFFFF;
+            for (j = 0; j < num; j++) {
+                if (i == sit[j].rnd) {
+                    (*head)++;
+                    *p++ = j;
+                }
+            }
+        }
+    }
+}
 
 void SndBgmLoad2(u16 no, u32 blk)
 {
@@ -2117,7 +2636,7 @@ void SndCseBdInitReq(u32 blk, u32 size, u32 adr)
 }
 
 /* Task 4: works off the list */
-void SndCseBdInitTask(void*)
+static void SndCseBdInitTask(void*)
 {
     bdInitReqExec = 1;
     while (bdList[0].adr) {
@@ -2137,7 +2656,7 @@ void SndCseBdInitTask(void*)
 }
 
 /* A piece that is in the seamless movies too is played from there, where the next bytes of the disc are. */
-void SndAdxStart(ADXCS player, int type, int no)
+static void SndAdxStart(ADXCS player, int type, int no)
 {
     static u16 fno_old = 0;
     int dir = 0;
