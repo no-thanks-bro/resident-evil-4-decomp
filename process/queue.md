@@ -100,7 +100,7 @@ relatives; the next agent goes on where the last one stopped.
 | D19 | done (for the tail, registers: `combine` 98.6% `load` 97.3% of `item`, `pieceNum` 81.3% `PutInCase` 97.6% of `pzl`) | items: `item` `pzl` |
 | D21 | done (for the tail: `buyupPrice` of `merchant` 61%, `MercSysMoveStart` of `mercenaries` 94.4%, both: what is moved out of a loop) | trade and modes: `merchant` (60 functions) `mercenaries` (33) `eye_of_ada` (28) |
 | D20 | done (left: the `.rodata` of `event` is still `INCLUDE_DATA`: try `noname.h`, `fade_white.h`, `vector_at.h`; with D22) | scenario: `sce_com` `event` `EtcModel` |
-| D22 | lane 11, 2nd session (98 of 108) | sound: `ps2snd`; then the `.rodata` of `event` (D20), then the 25 copies of `cManager<cModelInfo>` `cManager<cParts>` and others at the end of `game.cpp` that nothing calls yet |
+| D22 | done (for the tail: `SndCall` of `ps2snd` 99.7%, two instructions) | sound: `ps2snd`; the data of `event`; the class copies of `game` |
 
 ### Module files (290 open, `config/module_units.csv`; sizes in KB)
 
@@ -147,7 +147,7 @@ unit as it is now. New causes have been found since most were parked (`process/i
 | --- | --- | --- |
 | H1 | lane 12 | what is left in `em10` (about 26 lines of `INCLUDE_ASM`), `em_wrap` (4), `em31` (1), `em3f` (`Em3fNextAct`), `em2b` (what does not wait) |
 | H2 | lane 1 | effects: `esp_sub` (11) `esp04` `esp08` (2) `esp16`, then `DrawTexture` of `main_sub`, `esp12` `esp18` `esp19` `esp1a` |
-| H3 | open | system: `ps2trans` (5) `ps2gx` (4) `ps2_dealtim2` `ps2sofdec` `pad` `rnd` `sub` `tv_mode` (2) `main` `fade` `cdataswap` `cons` |
+| H3 | lane 11 | system: `SndCall` of `ps2snd` (99.7%), `ps2trans` (5) `ps2gx` (4) `ps2_dealtim2` `ps2sofdec` `pad` `rnd` `sub` `tv_mode` (2) `main` `fade` `cdataswap` `cons` |
 | H4 | open | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
 | H5 | lane 7 | items, player, screens: first the `GUESS` mark for data nothing reads (`ss_term` two zero vectors, `ss_map` two zero words, `eye_of_ada` `unused_0` to `unused_2`); then `pl_wep` (3) `item` (`combine`) `pzl` (2) `mercenaries` `examine` (2) `sscrn` (2) `act_btn` `ss_shop` (what is left) `id_sys` (`IdShimmerTrans`) |
 | H6 | open, last | every `FAKE` place (`python tools/check_rules.py --list`): look for the natural form with what is known now; begin with `itemCreate` of `sce_at` (`on++`) |
