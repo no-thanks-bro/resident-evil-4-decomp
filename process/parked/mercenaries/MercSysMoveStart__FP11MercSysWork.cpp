@@ -3,7 +3,12 @@
    ours has one register for both and moves `pSys` out of the loop. loop.c joins the two addresses in ours.
    Tried: the message as macro, as inline function (this is better: the 0x150 stays in the loop) and as every mixture
    of both, inline functions for the flags, for the steps and for the end of the camera object, `do`/`for`/`while (1)`,
-   the flag number in a variable. Next idea: a longer loop body or a `Message*` that lives on behind the loop. */
+   the flag number in a variable. Also
+   without effect: `do { } while (0)` around the messages, the body of the loop or of `case 1` as an inline function,
+   a pointer or `y` in a variable, a parameter for the number of lines or for two lines.
+   Seen: both differences are one: `combine_movables` of loop.c joins nothing here in the original (then `pSys` alone
+   is not worth moving). It skips registers that are set twice or also used outside the loop. Next idea: a source form
+   in which the address lives in such a register. */
 int MercSysMoveStart(MercSysWork* work)
 {
     if (work == NULL) {
