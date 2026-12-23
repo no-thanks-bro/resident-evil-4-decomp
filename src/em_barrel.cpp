@@ -1,0 +1,45 @@
+#include "em_barrel.h"
+#include "include_asm.h"
+
+INCLUDE_ASM(SetBarrel__FUiUiP6tagVecT2UcUc);
+
+INCLUDE_ASM(SetR227Barrel__FP6tagVecT0);
+
+INCLUDE_ASM(func_001C9B68);
+
+INCLUDE_ASM(func_001C9CF0);
+
+INCLUDE_ASM(func_001C9EF0);
+
+INCLUDE_ASM(move__9cEmBarrel);
+
+INCLUDE_ASM(func_001CA158);
+
+INCLUDE_ASM(func_001CA170);
+
+INCLUDE_ASM(func_001CA1A8);
+
+INCLUDE_ASM(func_001CA240);
+
+INCLUDE_ASM(func_001CA340);
+
+INCLUDE_ASM(func_001CA7B8);
+
+INCLUDE_ASM(func_001CA868);
+
+INCLUDE_ASM(setEff__9cEmBarrelUc);
+
+INCLUDE_ASM(func_001CAA60);
+
+INCLUDE_ASM(func_001CAD08);
+
+INCLUDE_ASM(func_001CAF10);
+
+INCLUDE_ASM(func_001CAFF8);
+
+INCLUDE_ASM(func_001CB188);
+
+/* inline functions */
+INCLUDE_ASM(_$_9cEmBarrel);
+
+INCLUDE_ASM(__tf9cEmBarrel);

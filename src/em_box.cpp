@@ -27,9 +27,9 @@ static void r1_stand(cEmBox* em);
 static void r1_broken(cEmBox* em);
 static void clearAt(cEmBox* em);
 static void initYarare(cEmBox* em);
-void checkAction(cEmBox* em);
+static void checkAction(cEmBox* em);
 static int isBoxNear(cEmBox* em);
-void pushButton(cEmBox* em);
+static void pushButton(cEmBox* em);
 static void dropItem(cEmBox* em);
 
 static void (*box_r0_tbl[4])(cEmBox*) = { r0_init, r0_move };
@@ -498,7 +498,38 @@ void cEmBox::setItem(u32 item, u32 num, u16 a, u16 b, s8)
     p->field_0x2aa = b;
 }
 
-INCLUDE_ASM(checkAction__FP6cEmBox);
+/* In some rooms the player can look at it. */
+static void checkAction(cEmBox* em)
+{
+    EM_BOX_WORK* wk = &em->wk;
+    Mtx mat;
+    Vec v;
+    Vec from;
+    Vec to;
+
+    if (em->hp <= 0) {
+        return;
+    }
+    if (ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) > PI / 4) {
+        return;
+    }
+    PSMTXInverse(em->field_0x10, mat);
+    PSMTXMultVec(mat, &pPL->pos, &v);
+    if (v.x > wk->w + 1000.0f || v.x < -(wk->w + 1000.0f) || v.y > wk->h + 0.0f || v.y < -(wk->h + 2000.0f)
+        || v.z > wk->d + 1000.0f || v.z < -(wk->d + 1000.0f)) {
+        return;
+    }
+    from = em->pos;
+    to = pPL->pos;
+    from.y += 200.0f;
+    to.y = from.y;
+    if (EatMgr.hitCheck(from, to, NULL, NULL, 0, 0)) {
+        return;
+    }
+    if (pG->room_no == 0x100 || pG->room_no == 0x101 || pG->room_no == 0x103 || pG->room_no == 0x106) {
+        ActBtn.set((ACTION_TYPE)1, (SCE_PRIORITY)5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, (ACTION_FUNC_TYPE)0, NULL);
+    }
+}
 
 /* Is there another box or barrel beside it? */
 static int isBoxNear(cEmBox* em)
@@ -524,7 +555,7 @@ static inline void setMes(u32 no)
     cMes.MesSet(no, 100, 336 - space - height - 1, 1, 0, 0, 4);
 }
 
-void pushButton(cEmBox* em)
+static void pushButton(cEmBox* em)
 {
     switch (em->field_0x11d) {
     case 0:
