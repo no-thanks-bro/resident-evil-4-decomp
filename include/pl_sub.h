@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+struct CLOTH_AT;
 struct CLOTH_INFO;
 class cEm;
 class cPlayer;
@@ -36,6 +37,12 @@ void PlClothSetGirl(cEm*, CLOTH_INFO*, CLOTH_INFO*, CLOTH_INFO*, u32);
 void PlClothMoveGirl(cEm*, CLOTH_INFO*, CLOTH_INFO*, CLOTH_INFO*);
 void PlClothSetLuis(cEm*, CLOTH_INFO*);
 void PlClothMoveLuis(cEm*, CLOTH_INFO*);
+/* Ada's hair, the same with each of her clothes */
+extern float adaHairMax[14];
+extern float adaHairWindS[14];
+extern float adaHairWindR[14];
+extern CLOTH_AT adaHairAt[6];
+
 void PlClothSetAda4(cEm*, CLOTH_INFO*, CLOTH_INFO*, CLOTH_INFO*, u32);
 void PlClothMoveAda4(cEm*, CLOTH_INFO*, CLOTH_INFO*, CLOTH_INFO*);
 void PlSelect(u8);
