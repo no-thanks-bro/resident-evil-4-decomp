@@ -435,6 +435,14 @@ inline u32 CkEmDie(u32 no)
     return 0;
 }
 
+/* This enemy does not come again. */
+inline void SetEmDie(u32 no)
+{
+    if (pG->em_list_no >= 0) {
+        Flg_on(pG->em_die_flag[pG->em_list_no], no);
+    }
+}
+
 /* This enemy can come again. */
 inline void ClearEmDie(u32 no)
 {

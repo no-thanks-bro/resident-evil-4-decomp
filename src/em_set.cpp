@@ -7,13 +7,6 @@
 
 cEm* errEm = NULL; /* what the functions return when there is no enemy */
 
-inline void SetEmDie(u32 no)
-{
-    if (pG->em_list_no >= 0) {
-        Flg_on(pG->em_die_flag[pG->em_list_no], no);
-    }
-}
-
 inline cEm* CreateEm(u32 id)
 {
     if (id == 0xF || id == 0x25) {

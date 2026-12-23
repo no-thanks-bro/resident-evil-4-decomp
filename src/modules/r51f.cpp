@@ -463,7 +463,7 @@ static void moveList(MovieBrowser* movie)
                 } else {
                     movie->cursor_x--;
                 }
-                goto moved;
+                goto moved; /* FAKE: the two `goto`; nested `if` and `else` do not give the same code */
             }
             if (Key.rep & 0x4000000) {
                 movie->cursor_x++;
