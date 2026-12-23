@@ -39,11 +39,11 @@ struct OBJ04_WORK {
     u8 parent_time;       /* 0x80: when it leaves the parent; 0xFF = never */
     u8 parts_no;          /* 0x81 */
     u8 stop;              /* 0x82: 1 = lies still */
+    u8 motion_no;         /* 0x83 */
     u32 flag;             /* 0x84: 0x1 = hits the floor, 0x2 = hits walls too, 0x8 = has a motion */
     float floor_height;   /* 0x88: over the floor */
     u8 field_0x8c[4];     /* 0x8C */
-    float friction;       /* 0x90 */
-    float bounce;         /* 0x94 */
+    Vec rate;             /* 0x90: what is left of the speed: x = along the ground, y = upwards */
 };
 
 /* A model as an effect. */

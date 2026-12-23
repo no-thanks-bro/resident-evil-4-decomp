@@ -320,6 +320,26 @@ public:
             be_flag &= ~0x800;
         }
     }
+    static bool isZero(u8 a, u8 b)
+    {
+        if (a) {
+            return false;
+        }
+        return b == 0;
+    }
+    /* A color that is added to the whole model; none when all are 0 */
+    void setAddColor(u8 r, u8 g, u8 b)
+    {
+        /* FAKE: only with the first color tested apart from the other two */
+        if (r == 0 && isZero(g, b)) {
+            be_flag &= ~0x8;
+        } else {
+            be_flag |= 0x8;
+        }
+        field_0x161 = r;
+        field_0x162 = g;
+        field_0x163 = b;
+    }
 
     cModelInfo* modelInit(u32, u32);
     bool initJoint(cModelData*);

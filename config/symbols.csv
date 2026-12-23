@@ -393,3 +393,11 @@ main,0x32532c,timer_handler
 main,0x325330,reset_button
 main,0x325331,reset_count
 main,0x431a5c,system_vcnt
+main,0x1ebe50,EfmDeleteEventSub__FP4cObj
+main,0x1ec4b8,Efm04Set__FP4cObjP10cEspSeqTblP11cEffectCorePUiP6cModelPA3_A3_fUifP6tagVec
+main,0x1eccd0,Efm05Set__FP4cObjP10cEspSeqTblP11cEffectCorePUiP6cModelPA3_A3_fUif
+main,0x1ed3e0,Efm09Set__FP4cObjP10cEspSeqTblP11cEffectCorePUiP6cModelPA3_A3_fUif
+main,0x1eda20,EfmSetTexRender__FP4cObjUi
+main,0x322be4,box_mass_rate
+main,0x322be8,box_inertia_rate
+main,0x4234b8,efm_blend_tbl

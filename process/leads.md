@@ -224,3 +224,6 @@ used up or has become an entry in `process/idioms.md`. This file merges by itsel
 - `x.member` of the static object with `this` in a register of its own (`addu a1, a1, a0`, a0 = the object) = an inline member function (`PS2SET::put_disp_env_no`).
 - `lb` on a member that is stored with `sh`: an inline function that returns `s8` (`Message::getLineSpace`).
 - `if (pG->x > n) pG->y = A; else pG->y = B;` is `beqz; lui; li A; b; li B; lw pG`, a ternary is not. A sum or product that is needed after several calls: compute all sizes first, then add (`cGameSave::alloc`).
+- `esp_efm` complete (effects that are models: `OBJ04_WORK`, `OBJ05_WORK`, `OBJ09_WORK`; `ObjMgr.forEachSlot(f)` in `manager.h` goes over all slots). `cModel::setAddColor(r, g, b)`: `sltiu v,b,1; movn v,zero,g` = a test in an inline function of its own that returns early.
+- [flow] `beq x, 0xFE; slti x, 0xFF; bnez` with the test for the range below placed directly in front of its body: a `switch` with separate bodies in the order `0xFF`, the range (`0xFD` ... `0xF8`), `0xFE`; the equal ends join by themselves (parts_no of an effect, Efm04Set).
+- `1.0f` / `255` stores in an odd order in a block of constants: try the groups in another order as a whole (size, start colour, colour, rates: SetEffModel); a float from a `u8` member just written gives `mtc1; cvt.s.w` of the constant.

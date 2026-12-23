@@ -116,7 +116,7 @@ void cObj04::move()
                 dir.y = -normal.y;
                 dir.z = -normal.z;
                 C_VECReflect(&field_0x120, &dir, &reflect);
-                PSVECScale(&reflect, &field_0x120, speed * w->bounce);
+                PSVECScale(&reflect, &field_0x120, speed * w->rate.y);
                 PSVECScale(&w->ang_speed, &w->ang_speed, -0.8f);
             }
         } else if (w->flag & 1) {
@@ -125,9 +125,9 @@ void cObj04::move()
             float height = w->floor_height;
             if (pos.y - height < floor) {
                 hit = 1;
-                field_0x120.x *= w->friction;
-                field_0x120.y *= -w->bounce;
-                field_0x120.z *= w->friction;
+                field_0x120.x *= w->rate.x;
+                field_0x120.y *= -w->rate.y;
+                field_0x120.z *= w->rate.x;
                 pos.y = floor + height;
                 PSVECScale(&w->ang_speed, &w->ang_speed, Obj04_ang_rate);
             }

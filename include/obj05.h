@@ -41,9 +41,7 @@ struct OBJ05_WORK {
     float gravity;        /* 0x84 */
     float speed_rate;     /* 0x88 */
     u32 floor_height;     /* 0x8C: over the floor */
-    float friction;       /* 0x90 */
-    float bounce;         /* 0x94 */
-    u8 field_0x98[8];     /* 0x98 */
+    Vec rate;             /* 0x90: what is left of the speed: x = along the ground, y = upwards */
     u32 seed;             /* 0xA0 */
 };
 

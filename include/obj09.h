@@ -4,36 +4,30 @@
 #include "types.h"
 #include "vec.h"
 #include "obj.h"
+#include "esp_array.h"
 
 class cObj;
 
+/* A box that moves like a solid body. */
+struct OBJ09_WORK {
+    cEffectCore core;     /* 0x00 */
+    float mass;           /* 0x0C */
+    Vec inertia;          /* 0x10: around each axis */
+    u8 field_0x20[0x10];  /* 0x20 */
+    Vec old_pos;          /* 0x30 */
+    Vec pos;              /* 0x40 */
+    Mtx mat;              /* 0x50: how it is turned */
+    Vec momentum;         /* 0x90: speed * mass */
+    Vec field_0xa0;       /* 0xA0 */
+    Vec size;             /* 0xB0 */
+    Vec field_0xc0;       /* 0xC0 */
+    Vec field_0xd0;       /* 0xD0 */
+    Vec ang_speed;        /* 0xE0 */
+};
+
 class cObj09 : public cObj {
 public:
-    u8 field_0x3f0[0xc];             /* 0x3F0 */
-    float field_0x3fc;               /* 0x3FC */
-    u8 field_0x400[0x20];            /* 0x400 */
-    Vec field_0x420;                 /* 0x420 */
-    Vec field_0x430;                 /* 0x430 */
-    float field_0x440;               /* 0x440 ? */
-    float field_0x444;               /* 0x444 ? */
-    float field_0x448;               /* 0x448 ? */
-    float field_0x44c;               /* 0x44C ? */
-    float field_0x450;               /* 0x450 ? */
-    float field_0x454;               /* 0x454 ? */
-    float field_0x458;               /* 0x458 ? */
-    float field_0x45c;               /* 0x45C ? */
-    float field_0x460;               /* 0x460 ? */
-    float field_0x464;               /* 0x464 ? */
-    float field_0x468;               /* 0x468 ? */
-    float field_0x46c;               /* 0x46C ? */
-    u8 field_0x470[0x10];            /* 0x470 */
-    Vec field_0x480;                 /* 0x480 */
-    Vec field_0x490;                 /* 0x490 */
-    Vec field_0x4a0;                 /* 0x4A0 ? */
-    Vec field_0x4b0;                 /* 0x4B0 ? */
-    Vec field_0x4c0;                 /* 0x4C0 ? */
-    Vec field_0x4d0;                 /* 0x4D0 ? */
-    /* size 0x4E0 or more */
+    OBJ09_WORK wk; /* 0x3F0 */
 
     virtual void move();
 };

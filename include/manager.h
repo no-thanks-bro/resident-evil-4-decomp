@@ -54,6 +54,13 @@ public:
     void beginEvent(u32 no);
     void endEvent(u32 no);
     void forEach(void (*func)(T*));
+    /* The same for all slots, used or not */
+    void forEachSlot(void (*func)(T*))
+    {
+        for (u32 i = 0; i < num; i++) {
+            func(fastAt(i));
+        }
+    }
 };
 
 template <class T> cManager<T>::cManager(u32 unit_size, u8 destroy_type)
