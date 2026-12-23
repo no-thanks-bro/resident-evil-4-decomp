@@ -57,6 +57,57 @@ public:
     float bound;                          /* 0x130: how much speed is left when it hits the ground */
     /* size 0x140 */
 
+    static void clear(Vec& v)
+    {
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 0.0f;
+    }
+    cSceObj()
+    {
+        step = 0;
+        reverse = 0;
+        type = 0;
+        model = NULL;
+        time = 0;
+        start_time = 0;
+        mid_time = 0;
+        end_time = 0;
+        clear(speed);
+        clear(ang_speed);
+        clear(org_pos);
+        clear(org_ang);
+        clear(move_pos);
+        clear(move_ang);
+        clear(src_pos);
+        clear(dst_pos);
+        clear(src_ang);
+        clear(dst_ang);
+        clear(start_accel);
+        clear(end_accel);
+        clear(start_ang_accel);
+        clear(end_ang_accel);
+        start_rate = 0.0f;
+        end_rate = 0.0f;
+        org_start_rate = 0.0f;
+        org_end_rate = 0.0f;
+        for (u32 i = 0; i < SCE_OBJ_CHILD_MAX; i++) {
+            child[i] = NULL;
+        }
+    }
+
+    /* This model goes with it. */
+    void addChild(cModel* m)
+    {
+        if (m) {
+            for (u32 i = 0; i < SCE_OBJ_CHILD_MAX; i++) {
+                if (child[i] == NULL) {
+                    child[i] = m;
+                    break;
+                }
+            }
+        }
+    }
     int move();
     int move1();
     int move2();
