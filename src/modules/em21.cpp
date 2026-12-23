@@ -13,7 +13,6 @@
 #include "light.h"
 #include "math.h"
 #include "motion.h"
-#include "new.h"
 #include "pad.h"
 #include "pl_sub.h"
 #include "player.h"

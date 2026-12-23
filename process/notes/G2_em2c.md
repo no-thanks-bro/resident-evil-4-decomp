@@ -21,7 +21,7 @@ function in one file, copy it to the other and change what differs.
 
 ## State
 
-`em2d`: complete, with its data. `em2c`: all but `Em2cDoorShockCk` (parked, waits for a decision); its data come with it.
+`em2d`: complete, with its data. `em2c`: all but `Em2cDoorShockCk` (parked, waits for a decision); its data are right (`try.py --data`).
 
 What helped, beyond `process/idioms.md`:
 - Two attacks in one state: `float ang` / `max` are declared in the block of each attack, not once at the top (`R1_08`).

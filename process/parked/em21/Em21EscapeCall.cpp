@@ -1,5 +1,7 @@
 /* Em21EscapeCall, em21: 87.88%, code. Two widths: `li 1` for the compare of r_no[0] and for the store stand in two registers, ours in one
-   (process/notes/S3_widths.md); waits for the decision on the compiler. The flow is right (order of the tests 4, 0, 2). */
+   (process/notes/S3_widths.md); waits for the decision on the compiler. The flow is right (order of the tests 4, 0, 2).
+   Also tried: setRno, inline setters with u8, int and u32, an inline check, a switch. With this text in place all other bytes of the module
+   are the game's, its data too: only this function is missing. */
 /* The other dogs near it run away too. */
 static void Em21EscapeCall(cEm21* em)
 {
