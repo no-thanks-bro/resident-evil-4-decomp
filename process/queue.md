@@ -132,15 +132,16 @@ relatives; the next agent goes on where the last one stopped.
 | G14 | done | screens: `ss_map` 43 |
 | G20 | done (for the tail: two parked functions of `ss_shop`) | screens: `ss_shop` |
 | G21 | done | screens: `ss_pzzl` `ss_term` `ss_model` |
-| G15 | lane 2, 2nd session (`ss_lib` `ss_cap` begun, headers stand unlanded in the lane) | screens: `ss_main` (71 functions) `ss_item` (50) `ss_file` (51); `ss_model`, `ss_term`: lane 7 |
+| G15 | done | screens: `ss_main` `ss_item` `ss_file` `ss_cap` `ss_lib` |
 | G16 | lane 4, 3rd session (`sce_obj` `st1` and 15 rooms complete) | rooms of the village left: `r100` `r101` `r104` to `r106` `r10c` `r10f` `r117` `r119` `r11b` to `r11f`, small ones first |
 | G17 | lane 13, 2nd session | rooms of the castle, first half: `r200` to `r215`, small ones first |
-| G22 | lane 16, 2nd session | rooms of the castle, second half: `r216` to `r22c`, small ones first |
+| G22 | lane 16, 3rd session (`moveLever` of `r224` parked, 99.1%, for the tail) | rooms of the castle, second half, what is left: `r21a` `r21d` `r223` `r227` `r222` `r221` `r22c` `r226`, in this order |
 | G18 | lane 10, 2nd session | rooms of the island, first half: `r300` to `r318`, small ones first (`r30f` and `r334` are 95% alike: take `r334` with it) |
 | G23 | lane 14, 2nd session | rooms of the island, second half: `r319` to `r333`, small ones first |
 | G19 | done | rooms `r400` to `r40f` |
 | G25 | lane 1 | files no part had named: `em10_set` to `em17_set`, `em19_set` to `em20_set` (16 near-copies of `em4f_set` and `em40_set`, 2 KB each), `r410` `r411` `st4` (`include/st4.h` is ready), `st3` `st5` and the rest of `st2` (tables of the rooms, model: `st1`; their rooms land in other lanes meanwhile), players `pl03` `pl_hunk` `sub_leon` `sub_ashley`; and in the main file `espgen40` `filter05` `light04` `at_eff_info` `esp0d` `esp0f` `esp13` (20 functions, almost all tiny) |
-| G24 | lane 5, 2nd session | rooms `r500` to `r532`, small ones first |
+| G24 | lane 5, 2nd session | rooms `r500` to `r532`, small ones first, without those of G26 |
+| G26 | lane 2 | the big rooms of stage 5: `r503` and `r508` (same size, probably copies), `r51e`, `r518`, `r500`, `r502`, `r513` |
 
 ## The tail
 
