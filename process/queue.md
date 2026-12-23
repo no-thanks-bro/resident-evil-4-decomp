@@ -90,7 +90,7 @@ relatives; the next agent goes on where the last one stopped.
 | D10 | open | player: `pl_wep` `pl_sub` `pl_class` `player` |
 | D11 | open | `pl_npc` |
 :| D12 | lane 11 | the rest of C11, then camera and movement:: `cam_qfps` `cam_app` `cam_ctrl` |
-| D13 | lane 6 | ways and bones: `path` `ik` `route` `cloth` `motion` `pen_cloth` |
+| D13 | lane 6, 2nd session | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | open | hits: `atari` `at_check` `sce_at` |
 | D15 | lane 8 | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
 | D16 | open | drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
