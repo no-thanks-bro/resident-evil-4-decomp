@@ -3,6 +3,13 @@
 
 #include "types.h"
 
+/* Files compiled without optimisation keep these in .rodata, behind those of angle.h. The names are ours. */
+const int CONST_4 = 4;          // meaning not known
+const u8 MANAGER_DELETE = 0;    // cManager::type: a unit is removed at once,
+const u8 MANAGER_MARK_600 = 1;  // or only marked and removed later
+const u8 MANAGER_MARK_200 = 2;
+const int CONST_1 = 1;          // meaning not known
+
 /* A pool of units of one kind: an array of slots, and a list of those that are in use. T is a cUnit. */
 template <class T> class cManager {
 public:
@@ -228,16 +235,16 @@ template <class T> inline void cManager<T>::destroy(T* unit)
         removeList(unit);
     }
     switch (type) {
-    case 0:
+    case MANAGER_DELETE:
         if (unit->isAlive()) {
             delete unit;
             unit->be_flag = 0;
         }
         break;
-    case 1:
+    case MANAGER_MARK_600:
         unit->be_flag |= 0x600;
         break;
-    case 2:
+    case MANAGER_MARK_200:
         unit->be_flag |= 0x200;
         break;
     }

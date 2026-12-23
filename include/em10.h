@@ -378,6 +378,9 @@ public:
     (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->y - (b)->y) * ((a)->y - (b)->y) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
 #define SQ_DIST_XZ(a, b) (((a)->x - (b)->x) * ((a)->x - (b)->x) + ((a)->z - (b)->z) * ((a)->z - (b)->z))
 
+/* Gives an enemy of this kind its models and weapons: each module sets its own. */
+extern void (*Em10_set_func)(cEm*);
+
 void Em10SetSeTbl(cEm*, u32);
 void Em1fClothSet(cEm*, CLOTH_INFO*);
 void Em1fClothMove(cEm*, CLOTH_INFO*);

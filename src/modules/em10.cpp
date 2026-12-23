@@ -417,7 +417,7 @@ void Em10MercPointSet(cEm10* em);
 
 typedef void (*Em10Func)(cEm10* em);
 
-Em10Func Em10_set_func;
+void (*Em10_set_func)(cEm*);
 
 /* By r_no[0]. */
 static Em10Func Em10_R0_tbl[] = {

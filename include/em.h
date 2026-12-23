@@ -137,6 +137,9 @@ public:
     int isBattle();
     void destroyAll();
     cEm* getEmPtr(u8 id, cEm* em);
+
+    /* Makes the enemy in the place of p into one of the class T. */
+    template <class T> T* cknew(void* p) { return new (p) T; }
 };
 
 int IsGanado(int);
