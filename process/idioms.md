@@ -380,3 +380,6 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   `do { } while (0)` around the statement of the third value does it, FAKE; at depth 2 it took two of them (`main`, after 50 forms and a random search; the block in front of it in both arms of an `if` on a register matches as well, but each real condition tried left its load).
 - [regs/code] A loop needs about 10 instructions more for the loop pass (constants moved out, two `$s` swapped) and only a senseless `if` around a call gives them -> members read through a getter of the element inside a getter of
   the manager, `int M::getX(int no) { return getE(no)->getX(); }` with `s8 E::getX()`: the shifts of the narrow type vanish later. Try all pairs of `s8` `s16` `int` in one `--variants` run (tvModeWide: 256 forms, 101 matched).
+- [regs/order] in a loop `li s5, 2` stands in front of it for the first use, but for a second use (`beqz x; li s0, 2` in its slot, used behind the call in the branch) it is made in every round -> each use has a variable of its own that is set
+  in front of its `if`: `int closed1 = 2; if (flag) { if (b->ckStatus() == closed1) ...`. The loop pass leaves a named variable where it is when a jump stands before it and its use lies in another block; set inside the branch, or as a
+  plain number, it moves out (barredTask of r206).

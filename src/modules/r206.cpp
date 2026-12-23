@@ -246,18 +246,16 @@ static void barredTask()
 {
     cEmBarred* barred0;
     cEmBarred* barred1;
-    int st;
 
-    st = getRoomEtcBarred(0x10, &barred0, 1);
-    if (st == true && getRoomEtcBarred(0x11, &barred1, 1) == true) {
+    if (getRoomEtcBarred(0x10, &barred0, 1) == true && getRoomEtcBarred(0x11, &barred1, 1) == true) {
         barred0->setClosed();
         barred1->setClosed();
         for (;;) {
             u32* flag = pG->loop_flag;
-            int open = 2;
+            int closed0 = 2;
 
             if (Flg_ck(flag, 0)) {
-                if (barred0->ckStatus() == open) {
+                if (barred0->ckStatus() == closed0) {
                     barred0->setOpen(0);
                 }
             } else {
@@ -265,9 +263,11 @@ static void barredTask()
                     barred0->setClose(0);
                 }
             }
-            if (Flg_ck(pG->loop_flag, 1)) {
-                st = 2; /* FAKE: in the variable of the result above, to have it made again each time */
-                if (barred1->ckStatus() == st) {
+            flag = pG->loop_flag;
+            int closed1 = 2;
+
+            if (Flg_ck(flag, 1)) {
+                if (barred1->ckStatus() == closed1) {
                     barred1->setOpen(0);
                 }
             } else {
