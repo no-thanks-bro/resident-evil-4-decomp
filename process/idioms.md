@@ -252,3 +252,9 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] `tbl[a][b].x` of a class member: the game has `b * size + (a * row + this)`, ours adds `this` a second time or last -> the element has accessors, `tbl[a][b].getX()` / `.setX(v)`; the return type counts
   (`s8`, not `int`), `.pos` of the same element is read directly (cPuzzle20e, r20e). Try accessors of the element before pointer forms.
 - [flow] A search loop is a real loop (its top is aligned) but keeps its constants inside, ours moves them out into saved registers; `goto` keeps them but is not aligned -> `do { p = next(p); if (p == NULL) { break; } if (ok) { return p; } } while (1); return NULL;` (getKeyAt, r206).
+
+- [code] a number goes from its float register into a packet by `mfc1`, and near its assignment a pointer is loaded a second time, or a sum of
+  constants is not joined -> `*(u32*)&x` on the local itself as the argument: until the first pass is over `x` counts as memory. The
+  variables spilled last lie on the stack in the order of their first `&` (Esp08_Trans).
+- [order] `-O2`: a constant stays inside one loop, ours moves it out -> the loop must be a few instructions longer when loop.c looks: a copy
+  such as `ta = t0;` in both arms of an `if` counts and costs nothing in the end; count with `cc1plus -dL` ("real insns") (Esp08_Trans).
