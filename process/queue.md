@@ -93,7 +93,7 @@ relatives; the next agent goes on where the last one stopped.
 | D13 | done (`cloth` `route` `ik` complete; for the tail: `MotionHokan` 97.5%, `getKeySS` 94%, `PenClothMove3`, `PathGetMatEm`, `HermiteInterpolation` not tried; `MotionMove`, `getKeyFF`: `process/leads.md`) | ways and bones: `motion`, the rest of `cloth`, `pen_cloth` (`ik` done; `path` `route` but for 4 parked) |
 | D14 | lane 2, 3rd session (22 of `sce_at`, first `areaWorldCalc` `SceAtItemHitCheck`; `At_em_sphere_sphere_ck`; `hitCheckSphere`) | hits: `atari` `at_check` `sce_at` |
 | D15 | done (for the tail: `roomInit` 99.9%, `main` 98.9%) | `dmg`, then loading: `datactrl` `read` `dvd` `main` `game` |
-| D16 | lane 15, 3rd session (left: `ps2trans` 19 functions; `setModel2` `versionUp` of `light`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` not allowed) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
+| D16 | open, for the tail (`ps2trans` 9 of 19; 4 wait for the matrix copy, `STATE.md`; 6 need helpers of vector instructions, which are allowed as small named helpers: list in `process/leads.md`; `set_disp_env` parked; `InsCLT` `InsCLTNonTexture` wait; the data of `light`) | the users of `AddTag` that wait (`process/leads.md`), then drawing: `trans` `trans_light` `ps2otw` `ps2_dealtim2` `ps2trans` `light` |
 | D17 | lane 11 | screens: `id_tex` `examine` `sscrn` (`ssprim` is really its end: join them, `process/leads.md`) `cockpit` `option` `title` |
 | D18 | open | screens: `mes` `id_sys` `mc` `card` |
 | D19 | lane 8 | items and modes: `item` `pzl` `merchant` `mercenaries` `eye_of_ada` |

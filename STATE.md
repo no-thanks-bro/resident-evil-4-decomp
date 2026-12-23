@@ -25,8 +25,12 @@ that joins one constant of two widths in a loop (`process/leads.md`, "One consta
 Question for the user (not asked yet, **not allowed until a yes**): ordinary instructions inside the vector helpers of `esp_sub`: one `sw $8` at the end of
 the length in `cEsp::CommonMove`; loops with `add`, `addi`, `and`, `bnez` in `EspCalcVertex2D` and `EspCalcVertex3D`. Show the exact text first.
 
+Question for the user (not asked yet, **not allowed until a yes**): two copy helpers: a matrix (`lq` x4, `sq` x4, `addiu 64`; 4 functions of `ps2trans`,
+two of them, `Trans_before` and `UpdateMtx`, match with it) and `lq` x3, `sq` x3 (`MotionMove`). No plain C++ form gives them (tested).
+Best asked together with the other helper questions here, each with its exact text and what it brings.
+
 Question for the user, only when it is worth it: a helper for `InsCLT` and `InsCLTNonTexture` (`lq, dsll32, or, sq, addiu 0x80`,
-452 bytes). **Not allowed until a yes.** `MotionMove` and `getKeyFF` hold two more such sequences (`process/leads.md`): count them first.
+452 bytes). **Not allowed until a yes.** `getKeyFF`: `lwl/lwr` x4, `sw` x4, only there.
 
 ## What is known (measured during the set-up, December 2026)
 
