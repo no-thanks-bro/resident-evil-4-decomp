@@ -1,37 +1,22 @@
-/* draw (static, 0x20a000): best 70.05%, 186 of 187 instructions, [code] +lw -sq -lq, with the volatile store below; 47.6% without it.
-   Each quadword is a StoreQuad() (its pointer is the member of a small struct: the stores to 0x30(sp)); the two tags at the end go through
-   such a struct as well (TAG_PTR). With that everything from the second packet on has the right operations.
-   What is left is the first packet. When the compiler has to LOAD the pointer again after `otw.vif1_ptr = tag + 4` (volatile store or read, a store
-   as f32) nearly all registers and the order fall into place, but the `lw v0, 0xC(sp)` stays; in the game it is not there, so it was a load that
-   was deleted after the registers were given (right behind `sw v0, 0xC(sp)`). Then also one register more is saved: tag in s1, the counter
-   63 + i * 64 in t8.
-   Does not hide the value from the compiler (47.6%): a pointer to the OTW or a reference to the member, set at the top, in front of or behind Open();
-   BeginTag() in both forms; a local pointer; memcpy; PutQuad / WriteQuad for the first packet; do-while. An if with two equal arms: 36 to 40%.
-   An empty asm that clobbers memory: 50%. The kind of the counter, the place of `gif`, the way to write i * 64 + 63: no difference (int: worse).
-   Next idea: what makes `cse` forget one store to a member without making it volatile. */
+/* draw (static, 0x20a000): best 82.01%, 189 of 187 instructions, [code] +daddu +lw, with the volatile store below; 48.7% without it.
+   New: the two tags at the end are written in the function itself, AddQuad(gif, ...) and AddTag(tag, ...), not in inline functions of their own (their stack
+   place is 0x30 then). With that all saved registers (s1 to s7) and t1 to t9 are the game's. Left, both in the first packet:
+   - `lw v0, 0xC(sp)`: in the game it is not there, but it was until the registers were given. The scheduling and the registers show it, and so does
+     `sw v0, 0xC(sp)` behind `sw 0x30`;
+   - `lw v0; daddu s1, v0`, in the game `lw s1`: goes when the tags are written through a struct (`{ TAG_PTR next; next.p = gif; AddQuad(next.p, ...); }`), but then
+     one saved register less (62.6%).
+   The registers of the first packet alone also come out with an asm that has "=r" in place of "=&r" (a0 v1 a2 a1, no copy of the pointer, no lw), but then all
+   constants behind it get too few registers (55%): so it is the load, not the constraint.
+   Does not keep the load (45 to 56%): "+r", "=rm", "g", "m" for the pointer; a pointer or reference to the OTW or to the member, set before the if, for the tags,
+   for the first packet or for all; p as a local, with its asm straight in the function; the store or the first packet twice, in both arms of an if (tag, gif, f, a colour):
+   all 7 saved registers go, because the block for the first scheduling must reach from Open() to the loop; the same with a flag that is known (`int on = 1`).
+   cse and the second cse both must miss `sw 0xC; lw 0xC`, the clean-up after the registers finds it.
+   Next idea: a label that is still there for the second cse but gone before the first scheduling. */
 #include "vu0packet.h"
-
-struct TAG_PTR {
-    u64* p;
-};
 
 static inline u64 makeGifTag(u64 num, u64 last, u64 regs)
 {
     return num | last << 15 | regs << 60;
-}
-
-static inline void StoreGif(u64* tag, u64 lo, u64 hi)
-{
-    TAG_PTR next;
-    next.p = tag;
-    AddQuad(next.p, lo, hi);
-}
-
-static inline void StoreDma(u64* tag, u64 lo, u32 z, u32 w)
-{
-    TAG_PTR next;
-    next.p = tag;
-    AddTag(next.p, lo, z, w);
 }
 
 void draw(void* data)
@@ -62,8 +47,8 @@ void draw(void* data)
     }
     u32 size = ((u32)otw.vif1_ptr - (u32)gif) >> 4;
     u64 num = size;
-    StoreGif(gif, makeGifTag(size - 1, 1, 1), 0xE);
-    StoreDma(tag, num | 0x10000000, 0x10000000, size | 0x50000000);
+    AddQuad(gif, makeGifTag(size - 1, 1, 1), 0xE);
+    AddTag(tag, num | 0x10000000, 0x10000000, size | 0x50000000);
     otw.Close();
     SetScissorState();
 }
