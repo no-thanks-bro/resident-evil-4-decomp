@@ -44,7 +44,8 @@ struct MercSysInitWork {
     u32 extra_mes;                   /* 0x58 */
     u32 all_extra_mes;               /* 0x5C */
     s32 field_0x60;                  /* 0x60 */
-    /* size 0x70 */
+    u8 field_0x64[0x1C];             /* 0x64 */
+    /* size 0x80 */
 };
 
 /* The best of a stage */
