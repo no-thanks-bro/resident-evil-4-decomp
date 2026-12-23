@@ -16629,7 +16629,356 @@ void Em10_R1_Dm_03(cEm10* em)
     Em10SetHandModel(em, 0);
 }
 
-INCLUDE_ASM(Em10_R1_Dm_04__FP5cEm10);
+void Em10_R1_Dm_04(cEm10* em)
+{
+    EM10_WORK* wk = &em->wk;
+    Vec pos;
+    float ang;
+    float floor;
+    s32 flag;
+    Vec speed;
+    Vec rot;
+
+    switch (em->r_no[2]) {
+    case 0:
+        wk->flag &= ~0x8000000;
+        Em10HandAngReset(em);
+        Em10SetBodyModel(em, 0);
+        Em10DispSubModel(em, 0);
+        if (wk->field_0x3f3 != 4) {
+            wk->field_0x3f3 = 3;
+        }
+        if (wk->field_0x3f4 != 4) {
+            wk->field_0x3f4 = 3;
+        }
+        wk->timer = 0;
+        if (em->r_no[3] != 0) {
+            wk->timer = 1;
+        }
+        em->r_no[3] = Rnd() & 1;
+        if (em->r_no[3] != 0) {
+            flag = 1;
+        } else {
+            flag = 0x41;
+        }
+        ang = Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
+        ang = ABSF(ang);
+        wk->field_0xf8 = 1.0f;
+        if (!(Rnd() % 10 < 7 && em->hp <= 0)) {
+            if (ang < (PI / 2.0f)) {
+                if ((Rnd() & 1) || (wk->flag & 0x80)) {
+                    MotionSetCore(em, &em->motion, EmMotion(em, 67), EmMotion(em, 68), 3, flag, 0);
+                    em->ang.y += Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
+                    wk->flag &= ~0x20;
+                    wk->field_0x90.x = 0.0f;
+                    wk->field_0x90.y = -100.0f;
+                    wk->field_0x90.z = -100.0f;
+                } else {
+                    MotionSetCore(em, &em->motion, EmMotion(em, 63), EmMotion(em, 64), 3, flag, 0);
+                    em->ang.y += Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
+                    wk->flag |= 0x20;
+                    wk->field_0x90.x = 0.0f;
+                    wk->field_0x90.y = -100.0f;
+                    wk->field_0x90.z = -100.0f;
+                }
+            } else if (Rnd() & 1) {
+                MotionSetCore(em, &em->motion, EmMotion(em, 75), EmMotion(em, 76), 3, flag, 0);
+                em->ang.y += Muku(&em->dmg_info.pos, &em->pos, em->ang.y, PI);
+                wk->flag |= 0x20;
+                wk->field_0x90.x = 0.0f;
+                wk->field_0x90.y = -100.0f;
+                wk->field_0x90.z = 100.0f;
+            } else {
+                MotionSetCore(em, &em->motion, EmMotion(em, 77), EmMotion(em, 78), 3, flag, 0);
+                em->ang.y += Muku(&em->dmg_info.pos, &em->pos, em->ang.y, PI);
+                wk->flag &= ~0x20;
+                wk->field_0x90.x = 0.0f;
+                wk->field_0x90.y = -100.0f;
+                wk->field_0x90.z = 100.0f;
+            }
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        } else {
+            if (ang < (PI / 2.0f) && Rnd() % 10 >= 7) {
+                MotionSetCore(em, &em->motion, EmMotion(em, 65), EmMotion(em, 66), 3, flag, 0);
+                wk->flag &= ~0x20;
+                wk->field_0x90.x = 0.0f;
+                wk->field_0x90.y = -200.0f;
+                wk->field_0x90.z = -100.0f;
+            } else {
+                MotionSetCore(em, &em->motion, EmMotion(em, 59), EmMotion(em, 60), 3, flag, 0);
+                wk->flag |= 0x20;
+                if (em->r_no[3] == 1) {
+                    wk->field_0xf8 = 2.0f;
+                }
+                wk->field_0x90.x = 0.0f;
+                wk->field_0x90.y = -200.0f;
+                wk->field_0x90.z = -100.0f;
+            }
+            em->ang.y += Muku(&em->pos, &em->dmg_info.pos, em->ang.y, PI);
+            em->ang.y = LIMIT_ANGLE(em->ang.y);
+        }
+        Em10DamageVoice(em, wk->field_0x404, wk->field_0x3fc);
+        em->setWeaponFall();
+        if (wk->shield) {
+            wk->shield->setFall(NULL, 20.0f);
+            wk->shield = NULL;
+        }
+        if (wk->parasite && wk->parasite->ckAtkEnable()) {
+            wk->parasite->setDamage();
+        }
+        if (wk->parasite_em) {
+            if (wk->parasite_em->ckAtkEnable()) {
+                wk->parasite_em->setDamage();
+            }
+        }
+        Em10DownEffSet(em, 1);
+        SndStop(wk->field_0x324, 0);
+        wk->field_0x100 = 0;
+        wk->field_0x3f2 = 0;
+        wk->field_0xec = 0;
+        em->r_no[2]++;
+    case 1:
+        if (wk->field_0x3f2 == 0) {
+            em->atari_info.flag |= 4;
+            wk->field_0x3f1 = 2;
+            em->dmg_info.set(0, 2);
+        }
+        if (em->motion.field_0xcc & 0x80) {
+            wk->flag |= 0x10;
+            wk->flag |= 0x1000000;
+            em->setStatus(EM_STATUS_3);
+        }
+        if (em->motion.field_0xcc & 0x10) {
+            wk->flag |= 0x80000;
+            em->setStatus(EM_STATUS_3);
+        }
+        if (em->motion.field_0xcc & 1) {
+            if (ChkWaterEffectEnable(em->pos)) {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x32, 0, 0, em, NULL);
+            } else {
+                EstSet(em, 0xFFFFFFFF, NULL, NULL, 0x10, 0x1A, 0, 0, em, NULL);
+            }
+        }
+        if (em->motion.field_0xcc & 2) {
+            Em10DownEffSet(em, 1);
+        }
+        MotionGetSpeed(em, &em->motion, 0, &speed, &rot);
+        PSVECScale(&speed, &speed, wk->field_0xf8);
+        MotionAddSpeed(em, &em->motion, &speed, &rot);
+        if (wk->field_0x100 == 0) {
+            Em10LandEffSet(em);
+            if (CheckInWater(em, 0)) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        }
+        pos = em->pos;
+        pos.y = em->old_pos.y;
+        floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+        if ((wk->flag & 0x80000) && (wk->field_0x3f2 == 0) && (em->pos.y < (floor + 50.0f))) {
+            em->pos.y = floor;
+        }
+        if (wk->field_0x3f2 != 0) {
+            wk->flag &= ~0x80000;
+        }
+        if (MotionMove(em, NULL)) {
+            if (em->pos.y < -99000.0f) {
+                em->hp = 0;
+            }
+            if (em->hp <= 0) {
+                em->r_no[0] = 3;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                break;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1E;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (wk->timer != 0) {
+            cParts* parts = em->getPartsPtr(0);
+            if (!(em->motion.field_0xcc & 0x80)) {
+                parts->field_0x50[1][3] *= 1.5f;
+            }
+        }
+        if (wk->field_0x3f2 == 1) {
+            if (em->pos.y > floor + 300.0f) {
+                em->r_no[2]++;
+                LogErr(0, 0, "YAMANOUCHI ni sugu RENRAKU!! Em10 floor error!!");
+                break;
+            }
+            pos.x = 0.0f;
+            pos.y = 0.0f;
+            pos.z = -100.0f;
+            PSMTXMultVec(em->field_0x10, &pos, &pos);
+            pos.y = em->old_pos.y;
+            floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+            if (em->pos.y > floor + 300.0f) {
+                em->r_no[2]++;
+                LogErr(0, 0, "YAMANOUCHI ni sugu RENRAKU!! Em10 floor error!!");
+                break;
+            }
+            pos.x = 50.0f;
+            pos.y = 0.0f;
+            pos.z = -50.0f;
+            PSMTXMultVec(em->field_0x10, &pos, &pos);
+            pos.y = em->old_pos.y;
+            floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+            if (em->pos.y > floor + 300.0f) {
+                em->r_no[2]++;
+                LogErr(0, 0, "YAMANOUCHI ni sugu RENRAKU!! Em10 floor error!!");
+                break;
+            }
+        }
+        if (em->motion.field_0xcc & 4) {
+            if (em->pos.y > floor + 300.0f) {
+                em->r_no[2]++;
+                break;
+            }
+            pos.x = 0.0f;
+            pos.y = 0.0f;
+            pos.z = -100.0f;
+            PSMTXMultVec(em->field_0x10, &pos, &pos);
+            pos.y = em->old_pos.y;
+            floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+            if (em->pos.y > floor + 300.0f) {
+                em->r_no[2]++;
+                break;
+            }
+            pos.x = 50.0f;
+            pos.y = 0.0f;
+            pos.z = -50.0f;
+            PSMTXMultVec(em->field_0x10, &pos, &pos);
+            pos.y = em->old_pos.y;
+            floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+            if (em->pos.y > floor + 300.0f) {
+                em->r_no[2]++;
+                break;
+            }
+            wk->flag &= ~0x80000;
+            wk->field_0x3f2 = 1;
+        }
+        break;
+    case 2:
+        if (em->r_no[3] != 0) {
+            flag = 1;
+        } else {
+            flag = 0x41;
+        }
+        if (wk->flag & 0x20) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 91), EmMotion(em, 94), 3, flag, 0);
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 83), NULL, 3, flag, 0);
+        }
+        em->r_no[2]++;
+    case 3:
+        em->atari_info.flag |= 4;
+        wk->field_0x3f1 = 2;
+        wk->field_0xec++;
+        em->dmg_info.set(0, 2);
+        if (em->motion.field_0xcc & 0x10) {
+            wk->flag |= 0x80000;
+            em->setStatus(EM_STATUS_3);
+        }
+        wk->field_0x90.y -= 20.0f;
+        PSMTXMultVecSR(em->field_0x10, &wk->field_0x90, &pos);
+        PSVECAdd(&em->pos, &pos, &em->pos);
+        if (wk->field_0x100 == 0) {
+            Em10LandEffSet(em);
+            if (CheckInWater(em, 0)) {
+                wk->field_0x100 = 1;
+                if (pG->room_no == 0x311) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, NULL, 1, 3, 0, 0, NULL, NULL);
+                    SndCall(6, 0xA, &em->pos, 0, 0, em);
+                } else {
+                    EstSetEm10WaterFall(em);
+                    SndCall(6, 0x16, &em->pos, 0, 0, em);
+                }
+            }
+        }
+        pos = em->pos;
+        pos.y = em->old_pos.y;
+        floor = SatMgr.getFloor(&pos, NULL, 600.0f, 100000.0f, 0);
+        pos.x += 10.0f;
+        if (em->pos.y < floor) {
+            em->pos.y = floor;
+            wk->field_0x90.y = 0.0f;
+            em->r_no[2]++;
+            MotionMove(em, NULL);
+            if (wk->field_0xec > 60) {
+                em->hp = 0;
+            } else {
+                SndCall(8, 0x77, &em->pos, em->id, 0, em);
+                if (ChkWaterEffectEnable(em->pos)) {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x31, 0, 0, NULL, NULL);
+                } else {
+                    EstSet(NULL, 0xFFFFFFFF, &em->pos, &em->ang, 0x10, 0x17, 0, 0, NULL, NULL);
+                }
+            }
+            wk->flag &= ~0x80000;
+            break;
+        }
+        MotionMove(em, NULL);
+        break;
+    case 4:
+        if (em->r_no[3] != 0) {
+            flag = 1;
+        } else {
+            flag = 0x41;
+        }
+        if (wk->flag & 0x20) {
+            MotionSetCore(em, &em->motion, EmMotion(em, 91), EmMotion(em, 93), 3, flag, 0);
+        } else {
+            MotionSetCore(em, &em->motion, EmMotion(em, 84), NULL, 3, flag, 0);
+        }
+        s32 damage;
+        damage = wk->field_0xec * 50;
+        if (em->field_0x11d == 6) {
+            damage = 0;
+        }
+        LifeDownSet2(em, damage, 0, 0);
+        if (em->pos.y < -99000.0f) {
+            em->hp = 0;
+        }
+        em->r_no[2]++;
+    case 5:
+        wk->flag |= 0x10;
+        wk->flag |= 0x1000000;
+        em->setStatus(EM_STATUS_3);
+        if (MotionMove(em, NULL)) {
+            if (em->hp <= 0) {
+                em->r_no[0] = 3;
+                em->r_no[1] = 0;
+                em->r_no[2] = 0;
+                em->r_no[3] = 1;
+                break;
+            }
+            em->r_no[0] = 1;
+            em->r_no[1] = 0x1E;
+            em->r_no[2] = 0;
+            em->r_no[3] = 0;
+            break;
+        }
+        if (em->r_no[3] == 2) {
+            cParts* parts = em->getPartsPtr(0);
+            if (!(em->motion.field_0xcc & 0x80)) {
+                parts->field_0x50[1][3] *= 1.5f;
+            }
+        }
+        break;
+    }
+    Em10SetHandModel(em, 0);
+    Em10DmgAreaSet(em, 800.0f);
+}
 
 void Em10_R1_Dm_05(cEm10* em)
 {
