@@ -111,7 +111,7 @@ relatives; the next agent goes on where the last one stopped.
 | G4 | done (for the tail: `Em32JumpPosCk` 89.6%; `process/notes/G4_em32.md`) | `em32` 63 |
 | G5 | done (for the tail: `Em31DamageCk2`, registers; `process/notes/G5_em31.md`) | `em31` 58 |
 | G6 | done | `em36` 58 |
-| G7 | lane 12 | `em35` 57 |
+| G7 | done | `em35` 57 |
 | G8 | lane 4 | `em3f` 50 |
 | G9 | open | `em38` 31, `em22` 31, `em3c` 26 |
 | G10 | open | `em3a` 21, `em25` 19, `em2f` 19, `em4e` 17, `em21` 15 |
