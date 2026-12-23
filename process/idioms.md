@@ -262,3 +262,4 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
 - [code] ours loads the object's pointer again behind a store to another object, the game keeps it -> both stores in one statement: `esp->x = (s16)(tbl->y = LIMIT(...));` (EspSeqSet).
 - [flow] a `return 0;` that keeps a block of its own (`bnez; b end; v0 = 0`) while another condition goes straight to the end -> only that other one sets a result variable
   (`else { ret = 0; }`), the block is a plain `return` (EspEstSetSelect).
+- [code] `mtc1 $zero, $f21` where ours copies an equal constant from another register (`mov.s $f21, $f22`; the same with `li` / `daddu`): a label stood between the two and is gone in the finished code -> an `if` in front that sets the same variable to a value that is overwritten at once, `if (p->target) { ang = 1.0f; } ang = 0.0f;` (throwLantern, r20d, FAKE).

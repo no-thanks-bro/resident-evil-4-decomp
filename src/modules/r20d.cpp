@@ -1,4 +1,3 @@
-#include "include_asm.h"
 #include "fade_white.h"
 #include "flag_rsf.h"
 #include "EtcModel.h"
@@ -1044,7 +1043,86 @@ int cLanternUnit::checkTargetPoint(tagVec& pos)
     return 4;
 }
 
-INCLUDE_ASM(throwLantern__12cLanternUnitP12cLanternUnit);
+/* The player takes it, turns to the enemy and throws. */
+void cLanternUnit::throwLantern(cLanternUnit* unit)
+{
+    Vec pos;
+    Vec pos_old;
+    float ang;
+    int count;
+
+    unit->state = STATE_THROW;
+    unit->step = 0;
+    pPL->beginEvent(0);
+    pPL->atari_info.onSca();
+    pPL->dmg_info.set(0, 0x80);
+    unit->target = unit->getTargetPos(pos);
+    pPL->cModel::motionSet(unit->motion[0], 10, 0, 1, 0);
+    float add = 0.0f;
+    unit->em->be_flag |= 0x20;
+    pos_old = pos;
+    /* FAKE: some test that sets a number nobody reads stood here; what it tested and set is not known */
+    if (unit->target) {
+        ang = 1.0f;
+    }
+    ang = 0.0f;
+    count = 0;
+    for (;;) {
+        if (!(PlGetStatus() & 0x20000) || MotionGetState(pPL) == 4) {
+            goto end;
+        }
+        if (unit->target) {
+            pos = unit->target->pos;
+        }
+        switch (unit->step) {
+        case 0:
+            ang = Muku(&pPL->pos, &unit->em->pos, pPL->ang.y, PI);
+            pPL->ang.y = LIMIT_ANGLE(ang + pPL->ang.y);
+            unit->step++;
+        case 1:
+            if (MotionCheckCrossFrame(&pPL->motion, 10.0f) == 1) {
+                Vec em_pos = { -132.59999f, -245.22f, -174.37f };
+                Vec em_ang = { 1.5118269f, -0.35282877f, -1.6762177f };
+
+                unit->em->pos = em_pos;
+                unit->em->ang = em_ang;
+                unit->em->setParent(pPL, 10, 0);
+                count = 0;
+                unit->step++;
+                float pl_ang = LIMIT_ANGLE(add + pPL->ang.y);
+                ang = Muku(&pPL->pos, &pos, pl_ang, PI) / 15.0f;
+                pos_old = pos;
+            }
+            break;
+        case 2:
+            pPL->ang.y = LIMIT_ANGLE(ang + pPL->ang.y);
+            if (count == 15) {
+                unit->step++;
+            }
+            count++;
+            break;
+        case 3:
+            if (MotionCheckCrossFrame(&pPL->motion, 33.0f) == 1) {
+                unit->setThrowLantern(pos);
+                SndCall(1, 0xF, NULL, 0, 0, NULL);
+                SndCall(1, 0x11, NULL, 0, 0, NULL);
+                unit->state = STATE_END;
+                unit->step++;
+            }
+            break;
+        case 4:
+            break;
+        }
+        if (unit->em) {
+            unit->em->matUpdate();
+        }
+        SceSleep(1);
+    }
+end:
+    pPL->dmg_info.clear();
+    pPL->endEvent(2);
+    SceExit();
+}
 
 /* It flies to a place in a curve and burns there. */
 void cLanternUnit::setThrowLantern(tagVec& target_pos)
