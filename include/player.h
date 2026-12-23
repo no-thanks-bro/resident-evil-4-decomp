@@ -49,7 +49,7 @@ public:
     cEm* field_0x62c;                /* 0x62C */
     cEm* field_0x630;                /* 0x630 ? */
     cObjSpear* field_0x634;          /* 0x634 ? */
-    u8 field_0x638[0x4];             /* 0x638 */
+    float field_0x638;               /* 0x638 */
     s32 field_0x63c;                 /* 0x63C */
     u8 field_0x640[0x2];             /* 0x640 */
     u8 field_0x642;                  /* 0x642 ? */
