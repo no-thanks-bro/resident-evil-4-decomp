@@ -155,4 +155,7 @@ extern MerchantCharacter merchantChar;
 extern MERCHANT_DATA merchantData[MERCHANT_NUM];
 extern STOCK_INFO stock_1st_mission[];
 
+extern STOCK_INFO stock_2st_first[];
+extern LEVEL_INFO level_r200[];
+
 #endif

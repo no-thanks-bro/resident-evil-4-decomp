@@ -1,0 +1,226 @@
+#include "flag_rsf.h"
+#include "atari.h"
+#include "cam_ctrl.h"
+#include "eff_sys.h"
+#include "em_wrap.h"
+#include "est.h"
+#include "global.h"
+#include "item.h"
+#include "light.h"
+#include "main_mem.h"
+#include "ps2snd.h"
+#include "sce_at.h"
+#include "sce_com.h"
+#include "sce_sys.h"
+#include "scr_smd.h"
+#include "sscrn.h"
+
+struct R211_WORK {
+    int se_id;                       /* 0x00 */
+};
+
+static R211_WORK* pWork;
+
+static void doorLook();
+static void grailLook(int no);
+static void grailTask(int no);
+static void doorEvent();
+static void doorEventEnd();
+static void openBox(int no);
+static void setBoxOpen(int no);
+
+/* The two grails, when they stand in their places. */
+Vec seihai_pos[2] = { { 12229.0f, 1469.0f, -20709.0f }, { 6244.0f, 1403.0f, -20920.0f } };
+Vec seihai_ang = { 0.0f, 0.0f, 0.0f };
+
+inline bool isEasy() { return pG->field_0x7ec9 == 0; }
+
+void R211Init()
+{
+    pWork = (R211_WORK*)mem_calloc(sizeof(R211_WORK), NULL, 0, true, 13, 16);
+    if (isEasy() == true) {
+        RSF_ON(pG->room_no, 0);
+        Vec zero = { 0.0f, 0.0f, 0.0f };
+        SmdSetTrans(0x20, 1);
+        SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero, &zero, 1);
+    } else {
+        SmdSetTrans(0x20, 0);
+    }
+    if (RSF_CK(pG->room_no, 0)) {
+        RMF_ON(0);
+        SceAtSetEnable(4, false);
+        cObj* obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), seihai_pos[0], seihai_ang, 0x10, true);
+        if (obj) {
+            obj->be_flag |= 0x4000;
+            obj->setNoSuspend(1);
+        }
+    } else {
+        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)grailLook, NULL, 1);
+        SceExec(20, (void*)grailTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        if (ItemMgr.num(0x6E)) {
+            RMF_ON(0);
+        }
+    }
+    if (RSF_CK(pG->room_no, 1)) {
+        RMF_ON(1);
+        SceAtSetEnable(5, false);
+        cObj* obj = SetObjSmd(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), seihai_pos[1], seihai_ang, 0x10, true);
+        if (obj) {
+            obj->be_flag |= 0x4000;
+            obj->setNoSuspend(1);
+        }
+    } else {
+        SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)grailLook, (void*)1, 1);
+        SceExec(20, (void*)grailTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        if (ItemMgr.num(0x6F)) {
+            RMF_ON(1);
+        }
+    }
+    if (RSF_CK(pG->room_no, 2)) {
+        SmdGetObjPtr(0x1B)->be_flag &= ~0x2;
+    } else {
+        SceAtDataSet_exec(0, (SCE_LEVEL)0x14, 0, (void*)doorLook, NULL, 1);
+    }
+    if (RMF_CK(0) && RMF_CK(1)) {
+        setEm(0xAA, -1, false, true, false);
+        setEm(0xAB, -1, false, true, false);
+        setEm(0xAC, -1, false, true, false);
+        setEm(0xAD, -1, false, true, false);
+        setEm(0xAE, -1, false, true, false);
+        setEm(0xAF, -1, false, true, false);
+    }
+    SceSetItemEvent(7, 0x80, 3, 6, (void*)openBox, (void*)setBoxOpen, NULL, false);
+    SceSetItemEvent(8, 0x84, 4, 5, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
+}
+
+void R211Main()
+{
+}
+
+static void doorLook()
+{
+    SceUpCut(3, -1, 2, (UP_CUT_ATTR)0);
+    SceExit();
+}
+
+/* The place of a grail: opens the items when the player has it. */
+static void grailLook(int no)
+{
+    switch (no) {
+    case 0:
+        SceUpCut(0, 8, -1, (UP_CUT_ATTR)0);
+        if (ItemMgr.num(0x6E)) {
+            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        }
+        break;
+    case 1:
+        SceUpCut(0, 7, -1, (UP_CUT_ATTR)0);
+        if (ItemMgr.num(0x6F)) {
+            SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+        }
+        break;
+    }
+    SceExit();
+}
+
+/* Waits until the player uses a grail, and puts it into its place. */
+static void grailTask(int no)
+{
+    u16 item = no ? 0x6F : 0x6E;
+    cObj* obj;
+
+    while (!ItemMgr.check(item)) {
+        SceSleep(1);
+    }
+    switch (no) {
+    case 0:
+        SceAtSetEnable(4, false);
+        RSF_ON(pG->room_no, 0);
+        obj = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), seihai_pos[0], seihai_ang, 0x10, true);
+        obj->be_flag |= 0x4000;
+        obj->setNoSuspend(1);
+        SceUpCut(1, 10, 7, (UP_CUT_ATTR)0);
+        break;
+    case 1:
+        SceAtSetEnable(5, false);
+        RSF_ON(pG->room_no, 1);
+        obj = SetObjSmd(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), seihai_pos[1], seihai_ang, 0x10, true);
+        obj->be_flag |= 0x4000;
+        obj->setNoSuspend(1);
+        SceUpCut(2, 9, 7, (UP_CUT_ATTR)0);
+        break;
+    }
+    if (RSF_CK(pG->room_no, 0) && RSF_CK(pG->room_no, 1)) {
+        SceSleep(30);
+        doorEvent();
+    }
+    SceExit();
+}
+
+/* The door goes up. */
+static void doorEvent()
+{
+    cObj* obj = SmdGetObjPtr(0x1B);
+
+    SceEventStart(true);
+    CamCtrl.CutCall(4);
+    pWork->se_id = RoomSeCall(0, &obj->pos, 0, 0, NULL);
+    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, 2, NULL, NULL);
+    RMF_OFF(10);
+    SceSetEventCancel(true, (void*)doorEventEnd, NULL, 10, true);
+    while (obj->pos.y < 4600.0f) {
+        obj->pos.y += 30.0f;
+        obj->matUpdate();
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    RoomSeCall(1, &obj->pos, 0, 0, NULL);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    doorEventEnd();
+}
+
+static void doorEventEnd()
+{
+    cObj* obj = SmdGetObjPtr(0x1B);
+
+    obj->be_flag &= ~0x2;
+    if (RMF_CK(10)) {
+        RoomSeCall(1, &obj->pos, 0, 0, NULL);
+        EffectEspDelete(1, 2, NULL, NULL);
+        EffectEspgenDelete(1, 2, NULL);
+        EffectEfmDelete(1, 2, NULL);
+    }
+    CamCtrl.Comeback(0);
+    RSF_ON(pG->room_no, 2);
+    Flg_on(pG->door_flag, 61);
+    SceAtDataReset(0);
+    SceEventEnd(0);
+    SceExit();
+}
+
+static void openBox(int no)
+{
+    switch (no) {
+    case 0:
+        OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x7A, 0x79, -1);
+        break;
+    case 1:
+        OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x7B, 0x7C, -1);
+        break;
+    }
+}
+
+static void setBoxOpen(int no)
+{
+    switch (no) {
+    case 0:
+        OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x7A, 0x79, -1);
+        break;
+    case 1:
+        OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x7B, 0x7C, -1);
+        break;
+    }
+    SceExit();
+}

@@ -1,0 +1,36 @@
+#include "include_asm.h"
+
+INCLUDE_ASM(R203Init__Fv);
+
+INCLUDE_ASM(R203Main__Fv);
+
+INCLUDE_ASM(func_0000DFF0);
+
+INCLUDE_ASM(func_0000E058);
+
+INCLUDE_ASM(func_0000E0E0);
+
+INCLUDE_ASM(func_0000E1E0);
+
+INCLUDE_ASM(func_0000E578);
+
+INCLUDE_ASM(func_0000E6B0);
+
+INCLUDE_ASM(func_0000E868);
+
+INCLUDE_ASM(func_0000E898);
+
+INCLUDE_ASM(func_0000E8D0);
+
+INCLUDE_ASM(func_0000E900);
+
+INCLUDE_ASM(func_0000E938);
+
+INCLUDE_ASM(Evt_R203S00_Func__FP5EventUi);
+
+/* inline functions */
+INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+
+INCLUDE_ASM(create__t8cManager1Z6cLight);
+
+INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
