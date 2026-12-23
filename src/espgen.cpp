@@ -12,7 +12,6 @@
 #include "esp_sub.h"
 #include "global.h"
 #include "libc.h"
-#include "include_asm.h"
 #include "main_mem.h"
 #include "new.h"
 
@@ -321,4 +320,31 @@ int EspgenSetFreeWork(cEspgen* gen, cEspSeqTbl* tbl, cEspSeqHead* head, cModel* 
     return ret;
 }
 
-INCLUDE_ASM(EspgenSeqSet__FP11cEspSeqHeadUiP11cEffectCoreP6cModelUiPA3_A3_fP6tagVecT6P14ESPSEQ_CONTROLi);
+/* Makes the generator of one line of an effect file. */
+int EspgenSeqSet(cEspSeqHead* head, u32 no, cEffectCore* core, cModel* model, u32 parts_no, float ((*mat)[4])[4], tagVec* pos, tagVec* ang,
+                 ESPSEQ_CONTROL* ctrl, int use_pos)
+{
+    cEspSeqTbl* tbl = &head->tbl[no];
+    cEspgen* gen;
+    int ret;
+
+    if (GetEspgenIdMax() <= tbl->gen_id && tbl->gen_id != 0xFF) {
+        return 0;
+    }
+    if (tbl->gen_id == 0xFF) {
+        EspGenSetMoveLoop(tbl->gen_life);
+        return 1;
+    }
+    if (!PullEspEspgen(&gen, core->field_0x00, core->field_0x02, core->field_0x04, core->owner, core->field_0x03, 0)) {
+        return 0;
+    }
+    gen->id = tbl->gen_id;
+    gen->field_0x0e = tbl->field_0x10a;
+    if (EspgenSetFreeWork(gen, tbl, head, model, parts_no, mat, pos, ang, ctrl, use_pos)) {
+        ret = 1;
+    } else {
+        PushEspgen(gen);
+        ret = 0;
+    }
+    return ret;
+}
