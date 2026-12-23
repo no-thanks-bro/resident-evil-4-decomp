@@ -1208,3 +1208,5 @@ main,0x15db10,plFall__FP7cPlayer
 main,0x161880,subAction__Fv
 main,0x1633e0,getOverPos__FP8cSubCharR6tagVecT1
 main,0x164258,moveWater__FP8cSubChar
+main,0x2711f8,itemEventTask__FP10ITEM_EVENT
+main,0x2733a8,setFullLife__Fv

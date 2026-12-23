@@ -6,6 +6,7 @@
 #include "fade.h"
 #include "global.h"
 #include "gx.h"
+#include "include_asm.h"
 #include "libc.h"
 #include "libgpu.h"
 #include "main_mem.h"
@@ -495,3 +496,5 @@ static int checkEventCancel()
     SubScreenWait(20);
     return 1;
 }
+
+INCLUDE_DATA

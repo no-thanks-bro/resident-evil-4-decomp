@@ -154,3 +154,7 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   (`cornerMove`). A label with two jumps ends what the compiler knows; `if (a || b) X;` alone has only one.
 - **Two constants in `$v0` / `$v1` the wrong way round in front of two stores, no order helps**: one of them is a variable that is set
   in two blocks (`one = 1; ... one = 1;`): it gets its register after the others (`SceAtCheckSystemItemSet`).
+- [order] The constants of a loop (`li i, 9`, hoisted addresses) stand behind the last call in front of the loop, ours one or two calls earlier: something with a loop note stands between, `do { for (...) { } } while (0);` (SceElevator). Mark it FAKE.
+- [flow] `b` into the middle of an endless loop, whose increments and `SceSleep(1)` stand at its top, the exit test at the end -> `for (;; speed += a, SceSleep(1)) { ...; if (end) { break; } }`, not `while (1)` (SceElevator).
+- [regs] A symbol's address built anew at each use (`lui a3; addiu a3, a3`), twice for one `if (p) p->flag |= x;` -> a local pointer set once at the top, `CLOTH_INFO* cloth = &leonJacket;`, that found no register (SceElevator). It also shifts the numbers of all scratch registers behind it.
+- [regs] `neg f20, f21` where ours has `neg f20, f20` after `add = speed;` -> a variable of its own in each loop, not one for the function (SceElevator).

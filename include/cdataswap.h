@@ -12,6 +12,8 @@ public:
     u32 field_0x04;
     u32 field_0x08;
     u32 field_0x0c;
+    u8 field_0x10[0x8];
+    /* size 0x18 */
 
     cDataSwap();
 

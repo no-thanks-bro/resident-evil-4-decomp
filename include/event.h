@@ -123,8 +123,7 @@ public:
 
 class EventMgr : public cManager<Event> {
 public:
-    char field_0x1c;                 /* 0x1C */
-    u8 field_0x1d[0x2f];             /* 0x1D */
+    char name[0x30];                 /* 0x1C */
     u8 field_0x4c;                   /* 0x4C */
     u8 field_0x4d;                   /* 0x4D */
     u8 field_0x4e[0x3e];             /* 0x4E */

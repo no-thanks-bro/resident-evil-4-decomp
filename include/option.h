@@ -50,7 +50,8 @@ class ChapterEnd {
 public:
     u32* field_0x00;                 /* 0x00 ? */
     s32 field_0x04;                  /* 0x04 */
-    /* size 0x8 or more */
+    s32 field_0x08;                  /* 0x08 */
+    /* size 0xC */
 
     void init(u32*, CHAPTER_NO);
     int move();

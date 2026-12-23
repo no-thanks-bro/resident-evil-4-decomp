@@ -15,21 +15,23 @@ enum SAVE_FREE_WORK { SAVE_FREE_WORK_0 };
 
 enum UP_CUT_ATTR { UP_CUT_ATTR_0 };
 
+/* A lift: a part of the room that the player rides on */
 struct ElevatorParam {
-    s32 field_0x00;                  /* 0x00 */
-    s32 field_0x04;                  /* 0x04 */
+    s32 type;                        /* 0x00: 0 = arrives from below, 1 = leaves upwards, 2 = arrives from above, 3 = leaves
+                                        downwards */
+    s32 obj_no;                      /* 0x04 */
     u8 field_0x08[0x8];              /* 0x08 */
-    Vec field_0x10;                  /* 0x10 */
-    Vec field_0x20;                  /* 0x20 */
-    Vec field_0x30;                  /* 0x30 */
-    s32 field_0x40;                  /* 0x40 ? */
-    u16 field_0x44;                  /* 0x44 */
+    Vec pos;                         /* 0x10: where the lift stands */
+    Vec pl_pos;                      /* 0x20 */
+    Vec pl_ang;                      /* 0x30 */
+    s32 cut_no;                      /* 0x40: the camera, -1 = none */
+    u16 se_move;                     /* 0x44 */
     u8 field_0x46[0x2];              /* 0x46 */
-    u16 field_0x48;                  /* 0x48 */
+    u16 se_stop;                     /* 0x48 */
     u8 field_0x4a[0x6];              /* 0x4A */
-    Vec field_0x50;                  /* 0x50 */
-    Vec field_0x60;                  /* 0x60 */
-    u16 field_0x70;                  /* 0x70 */
+    Vec next_pos;                    /* 0x50: in the room where it goes */
+    Vec next_ang;                    /* 0x60 */
+    u16 next_room;                   /* 0x70 */
     /* size 0x80 or more */
 };
 

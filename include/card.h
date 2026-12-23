@@ -70,7 +70,6 @@ public:
     s32 field_0x374;                 /* 0x374 */
     u8 field_0x378[0x44];            /* 0x378 */
     cDataSwap field_0x3bc;           /* 0x3BC */
-    u8 field_0x3cc[0x8];             /* 0x3CC */
     s32 field_0x3d4;                 /* 0x3D4 ? */
     s32 field_0x3d8;                 /* 0x3D8 ? */
     s32 field_0x3dc;                 /* 0x3DC */
