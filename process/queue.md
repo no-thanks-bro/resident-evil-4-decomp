@@ -125,7 +125,7 @@ relatives; the next agent goes on where the last one stopped.
 | G7 | done | `em35` 57 |
 | G8 | done (for the tail: `Em3fSeMove` 67%, one constant in two registers; `Em3fNextAct` 91.4%; `process/notes/G8_em3f.md`) | `em3f` 50 |
 | G9 | done | `em38` 31, `em22` 31, `em3c` 26 |
-| G10 | lane 12, 3rd session (all complete but for `em21`: 2 functions) | `em21`; then the tail of `em2c` `em2d` (`process/notes/G2_em2c.md`: `Em2cInit` `Em2dInit` first, the ones made by the classes) |
+| G10 | done (`em2d` complete; `Em2cDoorShockCk` and `Em21EscapeCall` wait, see the tail) | `em3a` `em25` `em2f` `em4e` `em21`, the tail of `em2c` `em2d` |
 | G11 | done (`process/notes/G11_enemies.md`) | `em29` `em3d` `em23` `em2a` `em27` `em3b` `em28` `em24` `em09` `emmark` `em18` `em26` `em34` `em30` `em2e` (each 5 to 13) |
 | G12 | done (4 of `em_wrap` parked) | `em40_set` to `em4f_set` (almost all copies of `em4f_set`), `em_wrap` 9 |
 | G13 | done | players of the modules: `pl0e` 18, `pl_ada`, `pl_wesker` |
@@ -140,3 +140,19 @@ relatives; the next agent goes on where the last one stopped.
 | G23 | lane 14, 2nd session | rooms of the island, second half: `r319` to `r333`, small ones first |
 | G19 | lane 1, 2nd session | rooms `r400` to `r40f`, small ones first |
 | G24 | lane 5, 2nd session | rooms `r500` to `r532`, small ones first |
+
+## The tail
+
+Functions that stalled once. A fresh agent each, whole small groups; read the parked text's head and `process/leads.md`, then write the function new against the
+unit as it is now. New causes have been found since most were parked (`process/idioms.md`: read it once here). Two approaches failed = leave it, with what was learned.
+
+**Not to be touched, they wait for a rule of the compiler that is not allowed (`process/notes/S3_widths.md`):** `Em2bBreakCk` `Em2bHouseBreak` `Em2bHouseRush`
+`Em2bPlHouseBreak` `Em2bTreeHitHouse` `Em10AimAngSet` `Em10TurnSet` `Em10DoorCk` `Em39WarpCk` `Em3fSeMove` `Em2cDoorShockCk` `Em32JumpPosCk` `openWay` `cItemMgr::load` `Em21EscapeCall`.
+
+| part | state | functions |
+| --- | --- | --- |
+| H1 | lane 12 | what is left in `em10` (about 26 lines of `INCLUDE_ASM`), `em_wrap` (4), `em31` (1), `em3f` (`Em3fNextAct`), `em2b` (what does not wait) |
+| H2 | open | effects: `esp_sub` (11) `esp04` `esp08` (2) `esp16`, then `DrawTexture` of `main_sub`, `esp12` `esp18` `esp19` `esp1a` |
+| H3 | open | system: `ps2trans` (5) `ps2gx` (4) `ps2_dealtim2` `ps2sofdec` `pad` `rnd` `sub` `tv_mode` (2) `main` `fade` `cdataswap` `cons` |
+| H4 | open | view, ways, hits: `motion` (3) `path` `pen_cloth` `at_check` `atari` `cam_app` `cam_ctrl` `camera` `light_area` (2) `filter` `filter0a` `game` (`roomInit`) |
+| H5 | open | items, player, screens: `pl_wep` (3) `item` (`combine`) `pzl` (2) `merchant` `mercenaries` `examine` (2) `sscrn` (2) `act_btn` `ss_shop` (2) `id_sys` (`IdShimmerTrans`) |
