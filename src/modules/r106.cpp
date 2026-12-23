@@ -75,19 +75,19 @@ void R106Init()
     SceSetItemEvent(6, 0x85, 0, 6, (void*)doorOpen, (void*)doorOpened, (void*)0, false);
     SceSetItemEvent(7, 0x86, 1, 7, (void*)doorOpen, (void*)doorOpened, (void*)1, false);
     if (!SCF_CK(SCENARIO_FLAG_0A)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)chapterEndTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)chapterEndTask, NULL, 1);
         EmReadSearch(0x12, NULL, 0);
         EmReadSearch(0x29, NULL, 0);
         EmReadSearch(0x2A, NULL, 0);
         EmReadSearch(0x2E, NULL, 0);
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)bgmTask, (void*)1, 1);
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)bgmTask, (void*)0, 1);
-        SceExec(20, (void*)objTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bgmTask, (void*)1, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)bgmTask, (void*)0, 1);
+        SceExec(SCE_TASK_ANY, (void*)objTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(14, false);
     }
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)emGotoTask0, NULL, 1);
-    SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)emGotoTask1, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)emGotoTask0, NULL, 1);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)emGotoTask1, NULL, 1);
     if (!RSF_CK(pG->room_no, 2)) {
         setRock();
     }
@@ -210,7 +210,7 @@ static void setRock()
         list.character = 1;
         EmSetEvent(&list);
     }
-    SceExec(20, (void*)rockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)rockTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 static void emGotoTask0()
@@ -419,9 +419,9 @@ static void objTask()
             Vec se_pos = { 157059.0f, -9245.0f, -43597.0f };
 
             SndCall(6, 4, &se_pos, 0, 0, NULL);
-            SceExec(20, (void*)shakeTask0, parts0, 0, (SCE_PRIORITY)2, NULL);
-            SceExec(20, (void*)shakeTask1, parts2, 0, (SCE_PRIORITY)2, NULL);
-            SceExec(20, (void*)shakeTask2, parts1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)shakeTask0, parts0, 0, SCE_PRIORITY_2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)shakeTask1, parts2, 0, SCE_PRIORITY_2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)shakeTask2, parts1, 0, SCE_PRIORITY_2, NULL);
             wait = (u8)(Rnd() >> 2) + 5;
         }
         wait--;

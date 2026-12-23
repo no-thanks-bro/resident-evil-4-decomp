@@ -47,7 +47,7 @@ void R329Init()
     EvtMgr.SetFunc("evt_r329s99_func", (u32)Evt_R329S00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
         STA_ON(STATUS_FLAG_65);
-        SceExec(20, (void*)eventS00, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)eventS00, NULL, 0, SCE_PRIORITY_2, NULL);
         EmReadSearch(GetEmIdFromList(0x95), NULL, 0);
         SmdSetTrans(0x30, 1);
         SmdSetTrans(0x31, 1);

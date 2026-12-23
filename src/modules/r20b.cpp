@@ -98,7 +98,7 @@ void R20bInit()
         door0->setDoor(door1);
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
         SmdSetTrans(0x51, 1);
         SmdSetTrans(0x52, 0);
         SmdSetTrans(0x53, 0);
@@ -127,8 +127,8 @@ void R20bInit()
     }
     SceAtSetEnable(0x8C, false);
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)lockTask, NULL, 1);
-        SceExec(20, (void*)gateTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)lockTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(5, false);
         SmdSetTrans(0x8F, 0);
@@ -140,15 +140,15 @@ void R20bInit()
     SceSetItemEvent(0x18, 0x8D, 0x13, 0xB, (void*)boxFirst, (void*)boxOpen, (void*)0x8D, false);
     if (isEasy() != true) {
         if (!RSF_CK(pG->room_no, 17)) {
-            SceAtDataSet_exec(0x16, (SCE_LEVEL)20, 0, (void*)operatorTask, NULL, 1);
+            SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)operatorTask, NULL, 1);
         }
         if (!RSF_CK(pG->room_no, 21)) {
-            SceExec(20, (void*)viewTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)viewTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (!STA_CK(STATUS_FLAG_65)) {
             pWork->time = 0;
-            SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-            SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     SmdSetTrans(0xA1, 0);
@@ -269,19 +269,19 @@ static void operatorTask()
 static void boxOpen(int no)
 {
     if (no == 0x86) {
-        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x87, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, 0x87, -1, -1);
     }
     if (no == 0x89) {
-        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x88, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, 0x88, -1, -1);
     }
     if (no == 0x84) {
-        OpenBoxMain((OpenBoxType)6, true, 0x5B, 0x89, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_Z_MINUS, true, 0x5B, 0x89, -1, -1);
     }
     if (no == 0x87) {
-        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x8A, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, 0x8A, -1, -1);
     }
     if (no == 0x8D) {
-        OpenBoxMain((OpenBoxType)0x17, true, 0x19, 0x9E, 0x9F, -1);
+        OpenBoxMain(OPEN_BOX_DOORS_WIDE, true, 0x19, 0x9E, 0x9F, -1);
     }
     SceExit();
 }
@@ -289,19 +289,19 @@ static void boxOpen(int no)
 static void boxFirst(int no)
 {
     if (no == 0x86) {
-        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x87, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, 0x87, -1, -1);
     }
     if (no == 0x89) {
-        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x88, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, 0x88, -1, -1);
     }
     if (no == 0x84) {
-        OpenBoxMain((OpenBoxType)6, false, 0x5B, 0x89, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_Z_MINUS, false, 0x5B, 0x89, -1, -1);
     }
     if (no == 0x87) {
-        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x8A, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, 0x8A, -1, -1);
     }
     if (no == 0x8D) {
-        OpenBoxMain((OpenBoxType)0x17, false, 0x19, 0x9E, 0x9F, -1);
+        OpenBoxMain(OPEN_BOX_DOORS_WIDE, false, 0x19, 0x9E, 0x9F, -1);
     }
 }
 

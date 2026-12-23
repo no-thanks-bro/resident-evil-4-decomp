@@ -28,18 +28,18 @@ void R410Main()
 static void openedBox(int item)
 {
     if (item == 0xF) {
-        OpenBoxMain((OpenBoxType)0, false, 6, 0xF, 0x10, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 6, 0xF, 0x10, -1);
     } else {
-        OpenBoxMain((OpenBoxType)9, false, 0x18, item, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, false, 0x18, item, -1, -1);
     }
 }
 
 static void openBox(int item)
 {
     if (item == 0xF) {
-        OpenBoxMain((OpenBoxType)0, true, 6, 0xF, 0x10, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 6, 0xF, 0x10, -1);
     } else {
-        OpenBoxMain((OpenBoxType)9, true, 0x18, item, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, true, 0x18, item, -1, -1);
     }
     SceExit();
 }

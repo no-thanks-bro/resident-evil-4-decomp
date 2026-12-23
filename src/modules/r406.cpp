@@ -60,25 +60,25 @@ void R406Init()
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)setEnemiesItem, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEnemiesItem, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)setEnemy, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)setEnemy, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)setEnemies, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)setEnemies, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 6)) {
-        SceAtDataSet_exec(0xB, (SCE_LEVEL)0x14, 0, (void*)findPlayer2, NULL, 1);
+        SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)findPlayer2, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(0xC, (SCE_LEVEL)0x14, 0, (void*)findPlayer, NULL, 1);
+        SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)findPlayer, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 5)) {
-        SceExec(20, (void*)setEnemyAt, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEnemyAt, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceExec(20, (void*)blastTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)blastTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(5, false);
         cObj* wall = SmdGetObjPtr(0x2D);
@@ -95,8 +95,8 @@ void R406Init()
     pWork->lid.setEndPos();
     SceSetItemEvent(6, 0x82, 4, 5, (void*)openBox, (void*)setBoxOpen, NULL, false);
     pWork->set_num = 0;
-    SceExec(20, (void*)setEnemiesTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(0xE, (SCE_LEVEL)0x14, 0, (void*)changeEnemies, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)setEnemiesTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)changeEnemies, NULL, 1);
     if (!RSF_CK(pG->room_no, 9)) {
         EstSet(SmdGetObjPtr(1), -1, NULL, NULL, 1, 1, 1, 2, NULL, NULL);
         pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(1)->pos, &SmdGetObjPtr(1)->ang, 0);
@@ -123,7 +123,7 @@ static void openBoxMain(int no, bool opened)
 {
     switch (no) {
     case 0:
-        OpenBoxMain((OpenBoxType)9, opened, 0x5B, 0x2E, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, opened, 0x5B, 0x2E, -1, -1);
         break;
     }
 }

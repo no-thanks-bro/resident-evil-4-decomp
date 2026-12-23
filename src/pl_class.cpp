@@ -494,7 +494,7 @@ static void actFance()
 
 static void actWindow(cEmWindow* em)
 {
-    SceExec(0x14, (void*)cEmWindow::ExeWindowEvent, em, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)cEmWindow::ExeWindowEvent, em, 2, SCE_PRIORITY_2, NULL);
     PlFanceFlag = 1;
 }
 
@@ -704,48 +704,48 @@ int cPlayer::actionSelect()
     }
     wallCheck(this);
     if (push->catchCheck()) {
-        ActBtn.set((ACTION_TYPE)6, (SCE_PRIORITY)2, (void*)actPush, NULL, 0x10, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)6, SCE_PRIORITY_2, (void*)actPush, NULL, 0x10, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (fallCheck(this)) {
-        ActBtn.set((ACTION_TYPE)4, (SCE_PRIORITY)2, (void*)actFall, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)4, SCE_PRIORITY_2, (void*)actFall, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (fanceCheck(this)) {
-        ActBtn.set((ACTION_TYPE)5, (SCE_PRIORITY)2, (void*)actFance, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)5, SCE_PRIORITY_2, (void*)actFance, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (jumpCheck(this)) {
-        ActBtn.set((ACTION_TYPE)5, (SCE_PRIORITY)2, (void*)actJump, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)5, SCE_PRIORITY_2, (void*)actJump, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
     if (windowCheck(this, &dir, &window)) {
         if (window->ChkStatus() & 1) {
             if (dir == 2) {
-                ActBtn.set((ACTION_TYPE)2, (SCE_PRIORITY)2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)2, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)5, (SCE_PRIORITY)2, (void*)actFance, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)5, SCE_PRIORITY_2, (void*)actFance, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             }
         } else {
             if (dir == 0) {
-                ActBtn.set((ACTION_TYPE)2, (SCE_PRIORITY)2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)2, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             }
             if (dir == 1) {
-                ActBtn.set((ACTION_TYPE)3, (SCE_PRIORITY)2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)3, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             }
             if (dir == 2) {
-                ActBtn.set((ACTION_TYPE)2, (SCE_PRIORITY)2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)2, SCE_PRIORITY_2, (void*)actWindow, window, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
     }
     switch (stepCheck(this)) {
     case 1:
-        ActBtn.set((ACTION_TYPE)8, (SCE_PRIORITY)2, (void*)actStepUp, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)8, SCE_PRIORITY_2, (void*)actStepUp, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 2:
-        ActBtn.set((ACTION_TYPE)9, (SCE_PRIORITY)2, (void*)actStepDown, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)9, SCE_PRIORITY_2, (void*)actStepDown, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 3:
-        ActBtn.set((ACTION_TYPE)8, (SCE_PRIORITY)2, (void*)actStepUp2, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)8, SCE_PRIORITY_2, (void*)actStepUp2, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     case 4:
-        ActBtn.set((ACTION_TYPE)0x40, (SCE_PRIORITY)2, (void*)actStepDown2, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x40, SCE_PRIORITY_2, (void*)actStepDown2, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         break;
     }
     checkXbutton();

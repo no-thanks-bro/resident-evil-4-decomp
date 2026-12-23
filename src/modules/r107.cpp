@@ -45,22 +45,22 @@ void R107Init()
     if ((getRoomEtcDoor(0, &door, 1) != 0) && (getRoomEtcDoor(0x15, &door2, 1) != 0)) {
         door->setDoor(door2);
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 0)) {
         RSF_ON(pG->room_no, 0);
     }
     SceSetItemEvent(3, 0x92, 1, 0xB, (void*)openShelf, (void*)openedShelf, NULL, false);
     SceSetItemEvent(5, 0x93, 2, 0xC, (void*)openShelf, (void*)openedShelf, (void*)1, false);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    SceExec(20, (void*)setWaterTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)setWaterTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)setEmTask0, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)setEmTask0, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)setEmTask1, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)setEmTask1, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 5)) {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)setEmTask2, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)setEmTask2, NULL, 1);
     }
     EmReadSearch(GetEmIdFromList(0xEF) & 0xFF, NULL, 0);
     EmReadSearch(GetEmIdFromList(0xA5) & 0xFF, NULL, 0);

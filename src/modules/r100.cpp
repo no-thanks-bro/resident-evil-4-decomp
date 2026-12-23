@@ -207,7 +207,7 @@ void R100Init()
         setCarFallen();
         setLateEnemies();
         SceAtSetEnable(1, true);
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)bridgeTask, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)bridgeTask, NULL, 1);
     } else {
         SetSstDispFlag(0x11, 0);
         pos.x = -102497.0f;
@@ -250,7 +250,7 @@ void R100Init()
     }
     if (!RSF_CK(pG->room_no, 3)) {
         SceAtSetEnable(10, true);
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)houseTask, NULL, 2);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)houseTask, NULL, 2);
     } else {
         cEm* em = pWork->man;
         if (em && em != errEm) {
@@ -261,21 +261,21 @@ void R100Init()
             em->em_flag |= 1;
         }
     }
-    SceExec(20, (void*)windowTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)musicTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(0x15, (SCE_LEVEL)20, 0, (void*)movieTask, NULL, 1);
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)carMes, NULL, 1);
-    SceAtDataSet_exec(0x19, (SCE_LEVEL)20, 0, (void*)policeTask0, NULL, 1);
-    SceAtDataSet_exec(0x1A, (SCE_LEVEL)20, 0, (void*)policeTask1, NULL, 1);
-    SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)doorMes, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)windowTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)movieTask, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)carMes, NULL, 1);
+    SceAtDataSet_exec(0x19, SCE_LEVEL_ANY, 0, (void*)policeTask0, NULL, 1);
+    SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)policeTask1, NULL, 1);
+    SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)doorMes, NULL, 1);
     SceAtSetEnable(11, false);
-    SceAtDataSet_exec(0x1B, (SCE_LEVEL)20, 0, (void*)policeTask2, NULL, 1);
+    SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)policeTask2, NULL, 1);
     if (RSF_CK(pG->room_no, 10)) {
         SceAtSetEnable(12, false);
         SceAtSetEnable(0x19, false);
         SceAtSetEnable(0x1A, false);
-        SceAtDataSet_exec(0x18, (SCE_LEVEL)20, 0, (void*)cliffMes, NULL, 1);
+        SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)cliffMes, NULL, 1);
         SceAtSetEnable(0x1C, true);
         SceAtSetEnable(0x1E, false);
     } else {
@@ -285,14 +285,14 @@ void R100Init()
     if (!RSF_CK(pG->room_no, 13)) {
         RSF_ON(pG->room_no, 13);
         SeAtSetOnOff(2, 0);
-        SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info0);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info1);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)5, &eff_info2);
-    SceAtDataSet_exec(0x16, (SCE_LEVEL)20, 0, (void*)radioTask, NULL, 1);
-    SceAtDataSet_exec(0x22, (SCE_LEVEL)20, 0, (void*)volumeUp, NULL, 1);
-    SceAtDataSet_exec(0x23, (SCE_LEVEL)20, 0, (void*)volumeReset, NULL, 1);
+    SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)radioTask, NULL, 1);
+    SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)volumeUp, NULL, 1);
+    SceAtDataSet_exec(0x23, SCE_LEVEL_ANY, 0, (void*)volumeReset, NULL, 1);
     if (SCF_CK(SCENARIO_FLAG_5A)) {
         SceAtSetEnable(1, false);
     }
@@ -703,14 +703,14 @@ static void manDeadTask(cEm* em)
     area[3].x = -750.0f;
     area[3].y = 0.0f;
     area[3].z = -750.0f;
-    SceAtCreateExecAt(em, area, 1000.0f, 1, 8, 1, 1, area[0].y, area[0].y, 1, (SCE_LEVEL)20, (void*)manMes, NULL, 2);
+    SceAtCreateExecAt(em, area, 1000.0f, 1, 8, 1, 1, area[0].y, area[0].y, 1, SCE_LEVEL_ANY, (void*)manMes, NULL, 2);
     SceAtSetEnable(1, true);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)bridgeTask, NULL, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)bridgeTask, NULL, 1);
     SetSstDispFlag(0x11, 1);
     SceAtSetEnable(12, false);
     SceAtSetEnable(0x19, false);
     SceAtSetEnable(0x1A, false);
-    SceAtDataSet_exec(0x18, (SCE_LEVEL)20, 0, (void*)cliffMes, NULL, 1);
+    SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)cliffMes, NULL, 1);
     SceAtSetEnable(0x1C, true);
     SceAtSetEnable(0x1E, false);
     RSF_ON(pG->room_no, 10);
@@ -989,7 +989,7 @@ static void radioStrTask()
 static void radioTask()
 {
     RMF_OFF(2);
-    SceExec(20, (void*)radioStrTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)radioStrTask, NULL, 2, SCE_PRIORITY_2, NULL);
     SceUpCut(0x2F, 11, -1, (UP_CUT_ATTR)0);
     RMF_ON(2);
     SceExit();

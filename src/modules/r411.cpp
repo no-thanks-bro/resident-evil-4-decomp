@@ -33,15 +33,15 @@ void R411Init()
     pWork = (R411_WORK*)mem_calloc(sizeof(R411_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 0)) {
         lockDoor();
-        SceAtDataSet_exec(0xF, (SCE_LEVEL)0x14, 0, (void*)enemyEvent, NULL, 1);
+        SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)enemyEvent, NULL, 1);
     } else if (!RSF_CK(pG->room_no, 3)) {
         lockDoor();
-        SceExec(20, (void*)waitEnemies, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)waitEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(0xF, false);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)setTwoEnemies, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)setTwoEnemies, NULL, 1);
     }
     EmReadSearch(GetEmIdFromList(0xE1) & 0xFF, NULL, 0);
 }
@@ -79,7 +79,7 @@ static void waitEnemies()
     if (getRoomEtcDoor(1, &door, 1)) {
         door->setNormal();
     }
-    SceExec(20, (void*)setLastEnemies, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)setLastEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -134,7 +134,7 @@ static void enemyEvent()
     em3.setEm(0xE4, -1, false, true, true);
     em4.setEm(0xE5, -1, false, true, true);
     SceAtDataReset(0xF);
-    SceExec(20, (void*)waitEnemies, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)waitEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventStart(false);
     em0.setNoSuspend(true);
     em1.setNoSuspend(true);

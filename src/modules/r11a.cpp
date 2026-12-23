@@ -37,7 +37,7 @@ void R11aInit()
         setEm(0x16, -1, false, true, true);
         setEm(0x18, -1, false, true, true);
     }
-    SceExec(20, (void*)setEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)setEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R11aMain()

@@ -118,7 +118,7 @@ void R11cInit()
 
     pWork = (R11C_WORK*)mem_calloc(sizeof(R11C_WORK), NULL, 0, true, 13, 16);
     STA_ON(STATUS_FLAG_53);
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 0, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 2, NULL, NULL);
@@ -167,7 +167,7 @@ void R11cInit()
         rack->setRange(0.0f, 10000.0f, 0.0f, 10000.0f);
     }
     if (!SCF_CK(SCENARIO_FLAG_0E)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)fightTask, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)fightTask, NULL, 1);
         subCharSet();
         if (!CkEmDie(0xC8)) {
             pWork->man = EmSetFromList2(0xC8, 0);
@@ -201,7 +201,7 @@ void R11cInit()
     EvtMgr.SetFunc("evt_r11cs10_func", (u32)Evt_R11CS10_Func);
     EvtMgr.SetFunc("evt_r11cs20_func", (u32)Evt_R11CS20_Func);
     if (!SCF_CK(SCENARIO_FLAG_2E)) {
-        SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)openTermTask, NULL, 1);
+        SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)openTermTask, NULL, 1);
     }
     FlrAtSetDefVal(0, 0, 3);
     if (!SCF_CK(SCENARIO_FLAG_0E) && !RoomData.checkPassed(pG->room_no, 0)) {
@@ -627,7 +627,7 @@ static void gateInit()
             gate0->pos.y += 3600.0f;
             gate1->pos.y += 3600.0f;
         } else {
-            SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)leverTask, NULL, 2);
+            SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)leverTask, NULL, 2);
             if (!RSF_CK(pG->room_no, 1)) {
                 gate0->pos.y = 0.0f;
                 gate1->pos.y = 0.0f;
@@ -797,8 +797,8 @@ static void leverMove(int dir, int only_lever)
         SceSleep(1);
     }
     if (!only_lever) {
-        pWork->gear_task = SceExec(20, (void*)gearTask, (void*)dir, 0, (SCE_PRIORITY)2, NULL);
-        pWork->weight_task = SceExec(20, (void*)weightTask, (void*)dir, 0, (SCE_PRIORITY)2, NULL);
+        pWork->gear_task = SceExec(SCE_TASK_ANY, (void*)gearTask, (void*)dir, 0, SCE_PRIORITY_2, NULL);
+        pWork->weight_task = SceExec(SCE_TASK_ANY, (void*)weightTask, (void*)dir, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -892,7 +892,7 @@ static void leverTask()
         Flg_on(pG->door_flag, 0x30);
         if (RSF_CK(pG->room_no, 1) && !RSF_CK(pG->room_no, 2)) {
             leverMove(-1, 1);
-            SceExec(20, (void*)leverBackTask, (void*)-1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)leverBackTask, (void*)-1, 0, SCE_PRIORITY_2, NULL);
         } else {
             SceSetEventCancel(true, (void*)leverEnd, (void*)-1, 3, true);
             leverMove(-1, 0);
@@ -907,12 +907,12 @@ static void leverTask()
             CamCtrl.CutCall(6);
             gateOpen(0x33);
             if (RSF_CK(pG->room_no, 1)) {
-                pWork->gate_task = SceExec(20, (void*)gateCloseTask, (void*)0x34, 0, (SCE_PRIORITY)2, NULL);
+                pWork->gate_task = SceExec(SCE_TASK_ANY, (void*)gateCloseTask, (void*)0x34, 0, SCE_PRIORITY_2, NULL);
             }
             while (!CamCtrl.IsMotionEnd()) {
                 SceSleep(1);
             }
-            SceExec(20, (void*)leverBackTask, (void*)-1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)leverBackTask, (void*)-1, 0, SCE_PRIORITY_2, NULL);
             SceSetEventCancel(false, NULL, NULL, -1, true);
             leverEnd(-1);
             return;
@@ -923,7 +923,7 @@ static void leverTask()
         Flg_off(pG->door_flag, 0x30);
         if (RSF_CK(pG->room_no, 1) && RSF_CK(pG->room_no, 2)) {
             leverMove(1, 1);
-            SceExec(20, (void*)leverBackTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)leverBackTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
         } else {
             SceSetEventCancel(true, (void*)leverEnd, (void*)1, 3, true);
             leverMove(1, 0);
@@ -938,12 +938,12 @@ static void leverTask()
             CamCtrl.CutCall(7);
             gateOpen(0x34);
             if (RSF_CK(pG->room_no, 1)) {
-                pWork->gate_task = SceExec(20, (void*)gateCloseTask, (void*)0x33, 0, (SCE_PRIORITY)2, NULL);
+                pWork->gate_task = SceExec(SCE_TASK_ANY, (void*)gateCloseTask, (void*)0x33, 0, SCE_PRIORITY_2, NULL);
             }
             while (!CamCtrl.IsMotionEnd()) {
                 SceSleep(1);
             }
-            SceExec(20, (void*)leverBackTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)leverBackTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
             SceSetEventCancel(false, NULL, NULL, -1, true);
             leverEnd(1);
             return;

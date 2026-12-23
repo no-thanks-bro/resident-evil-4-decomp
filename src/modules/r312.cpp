@@ -25,7 +25,7 @@ void R312Main()
 static void openBox(int no)
 {
     if (no == 0x82) {
-        OpenBoxMain((OpenBoxType)1, true, 28, 56, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, true, 28, 56, -1, -1);
     }
     SceExit();
 }
@@ -33,6 +33,6 @@ static void openBox(int no)
 static void setOpenedBox(int no)
 {
     if (no == 0x82) {
-        OpenBoxMain((OpenBoxType)1, false, 28, 56, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, false, 28, 56, -1, -1);
     }
 }

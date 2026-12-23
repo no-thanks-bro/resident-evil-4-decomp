@@ -40,18 +40,18 @@ void R102Init()
     pWork = (R102_WORK*)mem_calloc(sizeof(R102_WORK), NULL, 0, true, 13, 16);
     Espgen42SetNoWater(1);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)openLidTask, NULL, 2);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)openLidTask, NULL, 2);
     } else {
         SmdGetObjPtr(0x25)->parts->ang.z = -2.46091f;
         SmdGetObjPtr(0x25)->be_flag |= 0x20;
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)evt00Task, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)evt00Task, NULL, 1);
         EmReadSearch(0x18, NULL, 0);
     }
-    SceExec(20, (void*)r102_checkBgm, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)lampTask0, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)lampTask1, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)r102_checkBgm, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lampTask0, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lampTask1, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R102Main()

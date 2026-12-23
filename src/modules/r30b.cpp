@@ -112,7 +112,7 @@ void R30bInit()
     EvtMgr.SetFunc("evt_r30bs00_func", (u32)Evt_R30BS00_Func);
     if (STA_CK(STATUS_FLAG_65)) {
         if (!RSF_CK(pG->room_no, 0)) {
-            SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)startEvent, NULL, 1);
+            SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
         }
         SceAtSetEnable(2, false);
         SceAtSetEnable(3, true);
@@ -121,8 +121,8 @@ void R30bInit()
         SceAtSetEnable(3, false);
     }
     if (!STA_CK(STATUS_FLAG_65) && !RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)craneTask, NULL, 1);
-        SceAtDataSet_exec(16, (SCE_LEVEL)20, 0, (void*)enterCrane, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)craneTask, NULL, 1);
+        SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)enterCrane, NULL, 1);
         SceAtSetEnable(6, false);
     } else {
         SceAtSetEnable(6, true);
@@ -169,13 +169,13 @@ void R30bInit()
         setPatrol();
     } else {
         EmReadSearch(GetEmIdFromList(0x35) & 0xFF, NULL, 0);
-        SceExec(20, (void*)setEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (!RSF_CK(pG->room_no, 3)) {
-            SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)gateEvent, NULL, 1);
+            SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)gateEvent, NULL, 1);
         }
     }
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)lever, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)lever, NULL, 1);
     if (RSF_CK(pG->room_no, 5)) {
         setGate(1);
     } else {
@@ -191,7 +191,7 @@ void R30bMain()
 static void openBoxEnd(int no)
 {
     if (no == 0x80) {
-        OpenBoxMain((OpenBoxType)2, true, 28, 29, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, true, 28, 29, -1, -1);
     }
     SceExit();
 }
@@ -199,7 +199,7 @@ static void openBoxEnd(int no)
 static void openBox(int no)
 {
     if (no == 0x80) {
-        OpenBoxMain((OpenBoxType)2, false, 28, 29, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, false, 28, 29, -1, -1);
     }
 }
 
@@ -460,7 +460,7 @@ static void enterCrane()
     SceAtSetEnable(16, false);
     if (RMF_CK(0) && !RMF_CK(1) && !RSF_CK(pG->room_no, 2)) {
         RMF_ON(1);
-        SceExec(20, (void*)attackTaskNear, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)attackTaskNear, NULL, 0, SCE_PRIORITY_2, NULL);
         RSF_ON(pG->room_no, 2);
         SceAtSetEnable(4, false);
         SceAtSetEnable(6, true);
@@ -504,7 +504,7 @@ static void craneTask()
     if (SceCkFindPL(NULL) == 1) {
         SceMesSet(3, 0, 1, 100, mesBottom());
         RMF_ON(1);
-        SceExec(20, (void*)attackTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)attackTask, NULL, 0, SCE_PRIORITY_2, NULL);
         RSF_ON(pG->room_no, 2);
         SceAtSetEnable(4, false);
         SceAtSetEnable(6, true);
@@ -535,7 +535,7 @@ static void craneTask()
         crane->pos.z = hook->pos.z;
         switch (crane->step) {
         case 0:
-            ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)15,
+            ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)15,
                        ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (Key.trg & 0x40000000) {
@@ -613,7 +613,7 @@ static void craneTask()
                 }
                 if (!RMF_CK(0)) {
                     RMF_ON(0);
-                    SceExec(20, (void*)searchTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)searchTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
                 crane->step++;
             }
@@ -643,7 +643,7 @@ static void craneTask()
             if (CalcMovePosDist(&crane->pos, &pos, crane_speed) == 1) {
                 if (!RMF_CK(1) && pWork->time > 700) {
                     RMF_ON(1);
-                    SceExec(20, (void*)attackTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)attackTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
                 stopCraneSe();
                 MotionSetCore(hook, &hook->motion, (void*)DataAdr(pG->room_data, 34), NULL, 0, 1, 0);

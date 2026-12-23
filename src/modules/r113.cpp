@@ -62,17 +62,17 @@ void R113Init()
     cEmRack* rack;
 
     pWork = (R113_WORK*)mem_calloc(sizeof(R113_WORK), NULL, 0, true, 13, 16);
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 4, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 3, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)doorTask, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
     if (!Flg_ck(pG->door_flag, 4) && STA_CK(STATUS_FLAG_65)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorAshleyTask, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)doorAshleyTask, NULL, 1);
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
-    SceExec(20, (void*)r103_initCesspit, &cesspit, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)r103_initCesspit, &cesspit, 0, SCE_PRIORITY_2, NULL);
     r103_setSubMissionTarget(8);
     if (getRoomEtcRack(6, &rack, 1)) {
         rack->setRange(0.0f, 3000.0f, 0.0f, 3000.0f);
@@ -85,7 +85,7 @@ void R113Init()
     if (!Flg_ck(pG->item_flag, 20)) {
         pWork->core_kind = EspPullCoreKind();
         EstSet(NULL, -1, NULL, NULL, 1, 6, 1, pWork->core_kind, NULL, NULL);
-        SceAtDataSet_exec(0x82, (SCE_LEVEL)20, 0, (void*)treasureTask, NULL, 1);
+        SceAtDataSet_exec(0x82, SCE_LEVEL_ANY, 0, (void*)treasureTask, NULL, 1);
     }
 }
 
@@ -122,7 +122,7 @@ void r113_openShelf_main(_SHELF_SMD* smd, bool opened)
             right->parts->ang.y = RAD(110.0f);
         } else {
             SndCall(6, 0x1A, NULL, 0, 0, NULL);
-            SceExec(20, (void*)r113_checkInRoom, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)r113_checkInRoom, NULL, 0, SCE_PRIORITY_2, NULL);
             for (int i = 0; i < 30; i++) {
                 if (left) {
                     left->parts->ang.y += RAD(-110.0f) / 30.0f;
@@ -296,7 +296,7 @@ static void sceneTask()
 static void doorAshleyTask()
 {
     if (CheckAshleyActive() == 1) {
-        ActBtn.set((ACTION_TYPE)0x16, (SCE_PRIORITY)5, (void*)sceneTask, NULL, 0x80, (ActionButton::DISP_FLAG)1,
+        ActBtn.set((ACTION_TYPE)0x16, SCE_PRIORITY_5, (void*)sceneTask, NULL, 0x80, (ActionButton::DISP_FLAG)1,
                    ACTION_FUNC_TYPE_TASK, NULL);
     }
     SceExit();

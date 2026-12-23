@@ -835,10 +835,10 @@ static void r1_drop2(cEmRock* em)
                 switch (wk->button) {
                 case 0:
                 default:
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     break;
                 case 1:
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)avoidAct, em, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     break;
                 }
             }
@@ -1322,7 +1322,7 @@ static void plRun(cPlayer* pl)
             MotionMove(pl, NULL);
         } else {
             cameraStart((cEmRock*)pl->catch_em);
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
             if (MotionMove(pl, NULL)) {
                 pl->r_no[2]++;
             }
@@ -1428,12 +1428,12 @@ static void plRun(cPlayer* pl)
         }
         if (pl->work6 && wk->pushed == 0) {
             if (pl->work7) {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)jumpAct, pl, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             }
         } else {
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }

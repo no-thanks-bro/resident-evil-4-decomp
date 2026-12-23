@@ -128,19 +128,19 @@ void R10cInit()
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 3, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)waterTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)waterTask, NULL, 2, SCE_PRIORITY_2, NULL);
     setTexBlend();
-    SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)warpTask, NULL, 1);
-    SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)warpTask, (void*)1, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)warpTask, NULL, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)warpTask, (void*)1, 1);
     if (!RSF_CK(pG->room_no, 5)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)gateEventTask, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)gateEventTask, NULL, 1);
     } else {
         SmdGetObjPtr(12)->setMove(true);
         SmdGetObjPtr(12)->parts->ang.z = -1.6f;
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)emEventTask, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)emEventTask, NULL, 1);
     }
     /* FAKE: the value is not used; the three questions are in the game, but not which flags they ask for */
     float box_y;
@@ -153,9 +153,9 @@ void R10cInit()
     if (RSF_CK(pG->room_no, 13)) {
         box_y = -16601.0f;
     }
-    SceExec(20, (void*)boxTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)bgmTask, NULL, 2, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(0x80, (SCE_LEVEL)20, 0, (void*)coverTask, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)boxTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)coverTask, NULL, 1);
     SceAtPtr(0x80)->act_type = 1;
     if (RSF_CK(pG->room_no, 8)) {
         SceAtSetEnable(7, false);
@@ -188,7 +188,7 @@ void R10cInit()
         SceAtSetEnable(13, false);
         eatChange();
         if (!RSF_CK(pG->room_no, 9)) {
-            SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)dryEventTask, NULL, 1);
+            SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)dryEventTask, NULL, 1);
         }
     } else {
         SetSstDispFlag(9, 0);
@@ -583,7 +583,7 @@ static void gateEventEnd()
     SceAtSetEnable(0x11, false);
     SceAtSetEnable(0x12, false);
     pWork->time = 0;
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)dryEventTask, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)dryEventTask, NULL, 1);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_4F);
@@ -956,7 +956,7 @@ static void boxTask()
         YarareInitCube(pWork->hit2, 0.0f, 450.0f, 0.0f, 500.0f, 1500.0f, 500.0f, 0, 1);
     } else {
         SmdSetTrans(0x6A, 0);
-        SceExec(20, (void*)boxFallTask, SmdGetObjPtr(0x61), 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x61), 0, SCE_PRIORITY_2, NULL);
         cObj* box = SmdGetObjPtr(0x61);
         box->pos.x = 93412.0f;
         box->pos.y = -16601.0f;
@@ -971,7 +971,7 @@ static void boxTask()
         YarareInitCube(pWork->hit5, 0.0f, 450.0f, 0.0f, 500.0f, 1500.0f, 500.0f, 0, 1);
     } else {
         SmdSetTrans(0x6B, 0);
-        SceExec(20, (void*)boxFallTask, SmdGetObjPtr(0x62), 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x62), 0, SCE_PRIORITY_2, NULL);
         cObj* box = SmdGetObjPtr(0x62);
         box->pos.x = 93412.0f;
         box->pos.y = -16601.0f;
@@ -986,7 +986,7 @@ static void boxTask()
         YarareInitCube(pWork->hit8, 0.0f, 450.0f, 0.0f, 500.0f, 1500.0f, 500.0f, 0, 1);
     } else {
         SmdSetTrans(0x6C, 0);
-        SceExec(20, (void*)boxFallTask, SmdGetObjPtr(0x63), 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x63), 0, SCE_PRIORITY_2, NULL);
         cObj* box = SmdGetObjPtr(0x63);
         box->pos.x = 93412.0f;
         box->pos.y = -16601.0f;
@@ -1079,7 +1079,7 @@ static void boxTask()
                 SmdSetTrans(0x6A, 0);
                 SndCall(6, 1, &SmdGetObjPtr(0x61)->pos, 0, 0, NULL);
                 EstSet(NULL, -1, &SmdGetObjPtr(0x61)->pos, NULL, 1, 10, 0, 0, NULL, NULL);
-                SceExec(20, (void*)boxFallTask, SmdGetObjPtr(0x61), 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x61), 0, SCE_PRIORITY_2, NULL);
                 RSF_ON(pG->room_no, 14);
             }
         }
@@ -1091,7 +1091,7 @@ static void boxTask()
                 SmdSetTrans(0x6B, 0);
                 SndCall(6, 1, &SmdGetObjPtr(0x62)->pos, 0, 0, NULL);
                 EstSet(NULL, -1, &SmdGetObjPtr(0x62)->pos, NULL, 1, 10, 0, 0, NULL, NULL);
-                SceExec(20, (void*)boxFallTask, SmdGetObjPtr(0x62), 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x62), 0, SCE_PRIORITY_2, NULL);
                 RSF_ON(pG->room_no, 15);
             }
         }
@@ -1103,7 +1103,7 @@ static void boxTask()
                 SmdSetTrans(0x6C, 0);
                 SndCall(6, 1, &SmdGetObjPtr(0x63)->pos, 0, 0, NULL);
                 EstSet(NULL, -1, &SmdGetObjPtr(0x63)->pos, NULL, 1, 10, 0, 0, NULL, NULL);
-                SceExec(20, (void*)boxFallTask, SmdGetObjPtr(0x63), 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)boxFallTask, SmdGetObjPtr(0x63), 0, SCE_PRIORITY_2, NULL);
                 RSF_ON(pG->room_no, 16);
             }
         }

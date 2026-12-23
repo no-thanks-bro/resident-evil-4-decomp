@@ -52,7 +52,7 @@ void R40dInit()
     if (!RSF_CK(pG->room_no, 0)) {
         setLamp(0, 1);
         setLamp(1, 1);
-        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)useSwitch, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
         SceAtSetEnable(3, false);
         SceAtSetEnable(4, false);
     } else {
@@ -62,21 +62,21 @@ void R40dInit()
         if (!RSF_CK(pG->room_no, 1)) {
             setLamp(0, 0);
             setLamp(1, 0);
-            SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)useSwitch, NULL, 1);
+            SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
             if (pWork->door[0]) {
                 pWork->door[0]->setLockMode(1);
             }
             if (pWork->door[1]) {
                 pWork->door[1]->setLockMode(1);
             }
-            pWork->se_task = SceExec(20, (void*)switchSeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            pWork->se_task = SceExec(SCE_TASK_ANY, (void*)switchSeTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             setLamp(0, 1);
             setLamp(1, 1);
             SceAtSetEnable(3, false);
             SceAtSetEnable(4, false);
             if (!RSF_CK(pG->room_no, 4)) {
-                SceExec(20, (void*)ambushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
     }
@@ -86,7 +86,7 @@ void R40dInit()
         if (item) {
             item->setNoSuspend(1);
         }
-        SceAtDataSet_exec(7, (SCE_LEVEL)0x14, 0, (void*)lookItem, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)lookItem, NULL, 1);
     }
     SceSetItemEvent(8, 0x83, 6, -1, (void*)openLid, (void*)setLidOpen, (void*)1, false);
 }
@@ -99,7 +99,7 @@ static void moveLid(int no, bool opened)
 {
     switch (no) {
     case 1:
-        OpenBoxMain((OpenBoxType)9, opened, 0x18, 0x30, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, opened, 0x18, 0x30, -1, -1);
         break;
     }
 }
@@ -142,7 +142,7 @@ static void lookItem()
     SceSleep(1);
     if (SceAtItemFlgCk(0x81) == 1) {
         SceAtSetEnable(7, false);
-        SceExec(20, (void*)closeDoors, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)closeDoors, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
@@ -240,7 +240,7 @@ static void openDoorsEnd()
     }
     SceEventEnd(0);
     setEnemiesOpen();
-    SceExec(20, (void*)ambushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -351,7 +351,7 @@ static void closeDoorsEnd()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     setEnemiesClose();
-    pWork->se_task = SceExec(20, (void*)switchSeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->se_task = SceExec(SCE_TASK_ANY, (void*)switchSeTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -359,7 +359,7 @@ static void closeDoors()
 {
     RSF_ON(pG->room_no, 0);
     SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
-    SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)useSwitch, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
     SceAtSetEnable(3, true);
     SceAtSetEnable(4, true);
     if (pWork->door[0]) {

@@ -27,7 +27,7 @@ void R51aInit()
     EvtMgr.SetFunc("evt_r325s00_func", (u32)Evt_R325S00_Func);
     EvtMgr.SetFunc("evt_r325s99_func", (u32)Evt_R325S00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)R325EventS00, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)R325EventS00, NULL, 1);
         SceAtSetEnable(4, false);
     } else {
         SceAtSetEnable(4, true);

@@ -98,16 +98,16 @@ void R51eInit()
                DataAdr(pG->room_data, 72), DataAdr(pG->room_data, 68), DataAdr(pG->room_data, 73), DataAdr(pG->room_data, 69));
     WireSetMot((WireIdEnum)8, DataAdr(pG->room_data, 74), DataAdr(pG->room_data, 75), 0, 0, 0, 0, 0, 0);
     EmReadSearch(GetEmIdFromList(98), NULL, 0);
-    SceAtDataSet_exec(20, (SCE_LEVEL)20, 0, (void*)atCountStart, NULL, 1);
-    SceAtDataSet_exec(21, (SCE_LEVEL)20, 0, (void*)atEnemy0, NULL, 1);
-    SceAtDataSet_exec(22, (SCE_LEVEL)20, 0, (void*)atEnemy1, NULL, 1);
-    SceAtDataSet_exec(23, (SCE_LEVEL)20, 0, (void*)atEnemy2, NULL, 1);
-    SceAtDataSet_exec(24, (SCE_LEVEL)20, 0, (void*)atEnemy3, NULL, 1);
-    SceAtDataSet_exec(25, (SCE_LEVEL)20, 0, (void*)atEnemy4, NULL, 1);
-    SceAtDataSet_exec(26, (SCE_LEVEL)20, 0, (void*)atEnemy5, NULL, 1);
-    SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(145, (SCE_LEVEL)20, 0, (void*)endTask, NULL, 1);
-    SceAtDataSet_exec(27, (SCE_LEVEL)20, 0, (void*)jumpTask, NULL, 1);
+    SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)atCountStart, NULL, 1);
+    SceAtDataSet_exec(21, SCE_LEVEL_ANY, 0, (void*)atEnemy0, NULL, 1);
+    SceAtDataSet_exec(22, SCE_LEVEL_ANY, 0, (void*)atEnemy1, NULL, 1);
+    SceAtDataSet_exec(23, SCE_LEVEL_ANY, 0, (void*)atEnemy2, NULL, 1);
+    SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)atEnemy3, NULL, 1);
+    SceAtDataSet_exec(25, SCE_LEVEL_ANY, 0, (void*)atEnemy4, NULL, 1);
+    SceAtDataSet_exec(26, SCE_LEVEL_ANY, 0, (void*)atEnemy5, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(145, SCE_LEVEL_ANY, 0, (void*)endTask, NULL, 1);
+    SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)jumpTask, NULL, 1);
     EvtMgr.SetFunc("evt_r61es10_func", (u32)Evt_R61ES10_Func);
     SeAtSetOnOff(0, 0);
     SeAtSetOnOff(1, 0);
@@ -130,7 +130,7 @@ static void startTask()
         SceSleep(1);
         EvtMgr.EvtReadExec("event/evd/r51es00.evd", 0, 0);
     }
-    SceExec(20, (void*)bossTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 9, 1, 4, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 4, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 5, NULL, NULL);
@@ -169,7 +169,7 @@ static void endTask()
     }
     STA_ON(STATUS_FLAG_73);
     SetGameTime();
-    SceExec(20, (void*)ending, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ending, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -209,7 +209,7 @@ static void countTask()
         if (pWork->count_down.isTimeOut() == true) {
             pWork->count_down.countEnd();
             SndEventStrStop(0);
-            SceExec(20, (void*)timeOutTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)timeOutTask, NULL, 0, SCE_PRIORITY_2, NULL);
             STA_OFF(STATUS_FLAG_4E);
             SceExit();
             break;
@@ -244,7 +244,7 @@ static void countStartTask()
     }
     SceSleep(15);
     SceEventEnd(0);
-    SceExec(20, (void*)countTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)countTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em[1].setEm(98, -1, true, true, true);
     pWork->em[2].setEm(99, -1, true, true, true);
     SceExit();
@@ -305,7 +305,7 @@ static void timeOutEnd()
 
 static void atCountStart()
 {
-    SceExec(20, (void*)countStartTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)countStartTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

@@ -63,7 +63,7 @@ void R225Init()
 {
     pWork = (R225_WORK*)mem_calloc(sizeof(R225_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)turnWheel, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)turnWheel, NULL, 1);
         SceAtSetEnable(5, false);
         SceAtSetEnable(6, false);
         SceAtSetEnable(0xA, true);
@@ -75,8 +75,8 @@ void R225Init()
         SmdGetObjPtr(0x27)->pos.x = 1393.0f;
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(0xC, (SCE_LEVEL)20, 0, (void*)lookWall, NULL, 1);
-        SceExec(20, (void*)waitKey, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)lookWall, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)waitKey, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0xD, true);
     } else {
         SmdGetObjPtr(0x25)->be_flag |= 0x20;
@@ -97,10 +97,10 @@ void R225Init()
         SceAtSetEnable(8, false);
         SceAtSetEnable(0xB, true);
     }
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)SceElevator_r225, &elevator_leave, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)SceElevator_r225, &elevator_leave, 1);
     if (pG->room_no_old == 0x226) {
         if (!SYS_CK(SYSTEM_FLAG_0C) && !SYS_CK(SYSTEM_FLAG_17)) {
-            SceExec(20, (void*)SceElevator_r225, &elevator_arrive, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)SceElevator_r225, &elevator_arrive, 0, SCE_PRIORITY_2, NULL);
         }
     }
     if (!SceAtItemFlgCk(0x89)) {
@@ -115,14 +115,14 @@ void R225Init()
             item->light_info.flag |= 0x10;
         }
     }
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)liftLeave, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)liftLeave, NULL, 1);
     if (pG->room_no_old == 0x21D) {
         if (!SYS_CK(SYSTEM_FLAG_0C) && !SYS_CK(SYSTEM_FLAG_17)) {
-            SceExec(20, (void*)liftTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(0x10, (SCE_LEVEL)20, 0, (void*)startLook, NULL, 1);
+        SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)startLook, NULL, 1);
     }
     Vec pos;
     Vec ang;
@@ -270,7 +270,7 @@ static void turnWheel()
                 power = WHEEL_POWER_MAX - 1;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->wheel->motionPause();

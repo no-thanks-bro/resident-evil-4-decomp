@@ -23,11 +23,11 @@ void R31dMain()
 
 static void setOpenedBox()
 {
-    OpenBoxMain((OpenBoxType)0, false, 26, 53, 54, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, false, 26, 53, 54, -1);
 }
 
 static void openBox()
 {
-    OpenBoxMain((OpenBoxType)0, true, 26, 53, 54, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, true, 26, 53, 54, -1);
     SceExit();
 }

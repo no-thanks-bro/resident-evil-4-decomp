@@ -381,7 +381,7 @@ void SceExecCheckCondition()
     while ((u32)cond != OT_END) {
         if ((u32)cond > (u32)condOt && checkCondition(cond) == 1) {
             if (cond->func) {
-                SceExec(cond->task_no, cond->func, cond->arg, cond->attr, (SCE_PRIORITY)2, NULL);
+                SceExec(cond->task_no, cond->func, cond->arg, cond->attr, SCE_PRIORITY_2, NULL);
             }
             DelPrim(condOt, &cond->tag);
             Mem_free(cond);
@@ -452,7 +452,7 @@ static void cancelEvent()
         }
     }
     if (SceSys.cancel_func) {
-        SceExec(no, (void*)SceSys.cancel_func, SceSys.cancel_arg, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(no, (void*)SceSys.cancel_func, SceSys.cancel_arg, 2, SCE_PRIORITY_2, NULL);
     }
     FadeIn(10);
 }

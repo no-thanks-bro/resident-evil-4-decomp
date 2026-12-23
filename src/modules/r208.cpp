@@ -228,13 +228,13 @@ void R208Init()
         pWork->em[7].setEm(1, 2, false, true, true);
         pWork->em[8].setEm(0x11, 2, false, true, true);
     }
-    SceAtDataSet_exec(6, (SCE_LEVEL)0x14, 0, (void*)enterBack, NULL, 1);
-    SceAtDataSet_exec(7, (SCE_LEVEL)0x14, 0, (void*)enterBack, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)0x14, 0, (void*)enterSide, NULL, 1);
-    SceAtDataSet_exec(9, (SCE_LEVEL)0x14, 0, (void*)enterSide, NULL, 1);
-    SceAtDataSet_exec(0x15, (SCE_LEVEL)0x14, 0, (void*)enterGate, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)enterBack, NULL, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)enterBack, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)enterSide, NULL, 1);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)enterSide, NULL, 1);
+    SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)enterGate, NULL, 1);
     if (!RSF_CK(pG->room_no, 14)) {
-        SceAtDataSet_exec(0x10, (SCE_LEVEL)0x14, 0, (void*)doorEvent, NULL, 1);
+        SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)doorEvent, NULL, 1);
     }
     pWork->bridge = EatMgr.create(DataAdr(pG->room_data, 5), 0, &bridge_pos, &pos_zero, 3);
     if (RSF_CK(pG->room_no, 5)) {
@@ -242,7 +242,7 @@ void R208Init()
         SmdSetTrans(0x4F, 1);
         SceAtSetEnable(0xD, true);
         if (!RSF_CK(pG->room_no, 6)) {
-            SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)lookHandle, NULL, 1);
+            SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)lookHandle, NULL, 1);
         } else {
             SmdGetObjPtr(0x21)->be_flag |= 0x20;
             SmdGetObjPtr(0x21)->ang.x = RAD(120.0f);
@@ -253,11 +253,11 @@ void R208Init()
         SmdSetTrans(0x4E, 0);
         SmdSetTrans(0x4F, 0);
         SceAtSetEnable(0xD, false);
-        SceExec(20, (void*)startEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 9)) {
-        SceAtDataSet_exec(0xE, (SCE_LEVEL)0x14, 0, (void*)doorTask, NULL, 1);
-        SceAtDataSet_exec(0x16, (SCE_LEVEL)0x14, 0, (void*)doorTask, NULL, 1);
+        SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
+        SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
         RMF_ON(3);
     } else {
         SceAtSetEnable(0x1D, false);
@@ -291,9 +291,9 @@ void R208Init()
         pWork->em[26].setEm(0xAE, 2, false, true, true);
     }
     if (RSF_CK(pG->room_no, 12)) {
-        SceExec(20, (void*)deleteEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)deleteEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceExec(20, (void*)handleStopTask, NULL, 4, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)handleStopTask, NULL, 4, SCE_PRIORITY_2, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 7, 0xC01, 0, NULL, NULL);
 }
 
@@ -310,7 +310,7 @@ void R208Main()
     if (!RSF_CK(pG->room_no, 5)) {
         if ((RMF_CK(6) && RMF_CK(7)) || DebugTrg(0)) {
             RSF_ON(pG->room_no, 5);
-            SceExec(20, (void*)handleEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)handleEvent, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     /* The gates are open as long as somebody stands in front of them. */
@@ -624,7 +624,7 @@ static void ashleyHandle(cSubChar* sub)
                     float speed = 0.0014f;
                     bridge->ang.x += speed;
                 } else {
-                    SceExec(20, (void*)bridgeEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)bridgeEvent, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_OFF(4);
                     sub->setRno(0, 0, 0, 0);
                     SubCharCtrl((SCC_MODE)1, 0);
@@ -633,7 +633,7 @@ static void ashleyHandle(cSubChar* sub)
                 pWork->door_time[0]++;
                 if (pWork->door_time[0] > time) {
                     RMF_ON(1);
-                    SceExec(20, (void*)door0Event, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)door0Event, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_OFF(0);
                     sub->setRno(0, 0, 0, 0);
                     SubCharCtrl((SCC_MODE)1, 0);
@@ -651,7 +651,7 @@ static void ashleyHandle(cSubChar* sub)
                 pWork->door_time[1]++;
                 if (pWork->door_time[1] > time) {
                     RMF_ON(2);
-                    SceExec(20, (void*)door1Event, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)door1Event, NULL, 0, SCE_PRIORITY_2, NULL);
                     RMF_ON(0);
                     sub->setRno(0, 0, 0, 0);
                     SubCharCtrl((SCC_MODE)1, 0);
@@ -1035,7 +1035,7 @@ static void handleEvent()
     SmdGetObjPtr(0x4E)->be_flag |= 0x20;
     SmdGetObjPtr(0x4F)->be_flag |= 0x20;
     SceAtSetEnable(0xD, true);
-    SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)lookHandle, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)lookHandle, NULL, 1);
     SceSetEventCancel(true, (void*)handleEventEnd, NULL, -1, true);
     pWork->se_handle = SndCall(6, 0, &SmdGetObjPtr(0x4E)->pos, 0, 0, NULL);
     for (float y = 2751.0f; y < 4000.0f;) {
@@ -1065,9 +1065,9 @@ static void lookHandle()
         sel = SceMesGetSelection();
     }
     if (sel == 1) {
-        SceExec(20, (void*)handleTask, NULL, 4, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)handleTask, NULL, 4, SCE_PRIORITY_2, NULL);
     } else if (sel == 2) {
-        SceExec(20, (void*)ashleyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(2, true);
     }
@@ -1173,7 +1173,7 @@ static void handleTask()
             SmdGetObjPtr(0x21)->ang.x += (speed + 1) * 0.00068f;
             pWork->bridge->setCoord(bridge_pos, SmdGetObjPtr(0x21)->ang);
         } else {
-            SceExec(20, (void*)bridgeEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)bridgeEvent, NULL, 0, SCE_PRIORITY_2, NULL);
             SceSleep(1);
             break;
         }
@@ -1184,7 +1184,7 @@ static void handleTask()
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->handle->motionPause();
@@ -1289,7 +1289,7 @@ static void doorTask()
     SceAtSetEnable(0x16, false);
     throwEvent();
     RSF_ON(pG->room_no, 13);
-    SceExec(20, (void*)guardTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)guardTask, NULL, 0, SCE_PRIORITY_2, NULL);
     R208_setEm(0x16);
     R208_setEm(0x19);
     R208_setEm(0x17);

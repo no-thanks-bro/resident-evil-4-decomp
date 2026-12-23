@@ -26,7 +26,7 @@ void R509Init()
     SceAtSetEnable(5, false);
     SceAtSetEnable(10, false);
     SceAtSetEnable(11, false);
-    SceAtDataSet_exec(13, (SCE_LEVEL)20, 0, (void*)missionEnd, NULL, 1);
+    SceAtDataSet_exec(13, SCE_LEVEL_ANY, 0, (void*)missionEnd, NULL, 1);
 }
 
 void R509Main()

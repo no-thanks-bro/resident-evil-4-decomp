@@ -95,10 +95,10 @@ void R307Init()
         window->SetEnableFence(false, (cEmWindow::EnableFenceFlag)0);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)emEvent, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emEvent, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)itemEvent, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
     } else {
         SceAtSetEnable(2, false);
         cObj* obj = SmdGetObjPtr(6);
@@ -107,7 +107,7 @@ void R307Init()
         }
         EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);
         if (!CkEmDie(0x32)) {
-            SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         SceAtSetEnable(7, false);
         SceAtSetEnable(8, false);
@@ -323,7 +323,7 @@ static void initPanel()
     pWork->door_kind = EspPullCoreKind();
     getRoomEtcBarred(0x32, &pWork->door, 1);
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)panelTask, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)panelTask, NULL, 1);
         if (pWork->door) {
             pWork->door->setLockMode(1);
             EstSet(pWork->door, -1, NULL, NULL, 1, 1, 1, pWork->door_kind, NULL, NULL);
@@ -408,7 +408,7 @@ static void emEvent()
 
 static void setAppear()
 {
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)appearTask, NULL, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)appearTask, NULL, 1);
     cEmWrap em;
     em.setPtr(0x32, -1, true);
     if (em.getPtr()) {
@@ -437,7 +437,7 @@ static void appearTask()
     em.setFlag(1);
     SceAtSetEnable(2, false);
     em.setNoSuspend(false);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pG->em_list[0x32] = pG->em_list[0x33];
     EmListSetAlive(0x32, true);
     SceExit();

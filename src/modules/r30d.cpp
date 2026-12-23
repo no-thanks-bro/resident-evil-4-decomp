@@ -110,7 +110,7 @@ void R30dInit()
         pWork->switch_time[i] = 0;
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(20, (SCE_LEVEL)20, 0, (void*)liftDoor, NULL, 1);
+        SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)liftDoor, NULL, 1);
     } else {
         cEmBarred* door2;
         getRoomEtcBarred(13, &door2, 1);
@@ -119,7 +119,7 @@ void R30dInit()
         }
     }
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(24, (SCE_LEVEL)20, 0, (void*)ashleyTask, NULL, 1);
+        SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)ashleyTask, NULL, 1);
     } else {
         cEmBarred* door2;
         getRoomEtcBarred(13, &door2, 1);
@@ -128,9 +128,9 @@ void R30dInit()
         }
     }
     if (!Flg_ck(pG->door_flag, 21)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)lookGate, NULL, 1);
-        SceAtDataSet_exec(16, (SCE_LEVEL)20, 0, (void*)crankTask, NULL, 1);
-        SceAtDataSet_exec(17, (SCE_LEVEL)20, 0, (void*)crankTask, NULL, 4);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookGate, NULL, 1);
+        SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)crankTask, NULL, 1);
+        SceAtDataSet_exec(17, SCE_LEVEL_ANY, 0, (void*)crankTask, NULL, 4);
         EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 3, NULL, NULL);
     } else {
         setLampEffects();
@@ -155,7 +155,7 @@ void R30dInit()
         pWork->em[1].setEm(0x5C, -1, false, true, true);
         pWork->em[1].setAng(0.0f, pWork->em[1].getAngY() + PI, 0.0f);
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R30dMain()
@@ -193,13 +193,13 @@ void R30dMain()
 static void setBoxOpen(int no)
 {
     if (no == 0x80) {
-        OpenBoxMain((OpenBoxType)0, true, 0x1C, 0x1A, 0x1B, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 0x1C, 0x1A, 0x1B, -1);
     }
     if (no == 0x81) {
-        OpenBoxMain((OpenBoxType)1, true, 0, 0x1C, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, true, 0, 0x1C, -1, -1);
     }
     if (no == 0x87) {
-        OpenBoxMain((OpenBoxType)1, true, 0x1C, 0x3E, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, true, 0x1C, 0x3E, -1, -1);
     }
     SceExit();
 }
@@ -207,13 +207,13 @@ static void setBoxOpen(int no)
 static void openBox(int no)
 {
     if (no == 0x80) {
-        OpenBoxMain((OpenBoxType)0, false, 0x1C, 0x1A, 0x1B, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 0x1C, 0x1A, 0x1B, -1);
     }
     if (no == 0x81) {
-        OpenBoxMain((OpenBoxType)1, false, 0, 0x1C, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, false, 0, 0x1C, -1, -1);
     }
     if (no == 0x87) {
-        OpenBoxMain((OpenBoxType)1, false, 0x1C, 0x3E, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, false, 0x1C, 0x3E, -1, -1);
     }
 }
 
@@ -414,7 +414,7 @@ static void crankTask()
                 while (MotionGetState(pPL)) {
                     pPL->cModel::motionSet(DataAdr(pG->room_data, 34), 5, 0, 5, 0);
                     pSUB->cModel::motionSet(DataAdr(pG->room_data, 37), 5, 0, 5, 0);
-                    pWork->lamp_task = SceExec(20, (void*)lampTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    pWork->lamp_task = SceExec(SCE_TASK_ANY, (void*)lampTask, NULL, 0, SCE_PRIORITY_2, NULL);
                     crank->step++;
                     break;
                 }
@@ -424,7 +424,7 @@ static void crankTask()
                     crank->mode = CRANK_MISS;
                     crank->step = 0;
                 } else {
-                    ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1,
+                    ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1,
                                ACTION_FUNC_TYPE_CALL, NULL);
                     if (Key.trg & 0x10000000000) {
                         pPL->cModel::motionSet(DataAdr(pG->room_data, 35), 5, 0, 1, 0);

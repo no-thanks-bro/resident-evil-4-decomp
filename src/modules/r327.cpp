@@ -133,7 +133,7 @@ void R327Init()
         for (u32 i = 0; i < 9; i++) {
             setRoomEm(first_tbl[i].no, first_tbl[i].list_no);
         }
-        SceExec(20, (void*)addEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)addEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (RSF_CK(pG->room_no, 0) && RSF_CK(pG->room_no, 1)) {
         SceAtSetEnable(5, false);
@@ -144,16 +144,16 @@ void R327Init()
         EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
     } else {
         if (!RSF_CK(pG->room_no, 0)) {
-            SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)checkSlot, (void*)0, 1);
+            SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)checkSlot, (void*)0, 1);
         } else {
             EstSet(NULL, -1, NULL, NULL, 1, 0, 1, 5, NULL, NULL);
         }
         if (!RSF_CK(pG->room_no, 1)) {
-            SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)checkSlot, (void*)1, 1);
+            SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)checkSlot, (void*)1, 1);
         } else {
             EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
         }
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)checkGate, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)checkGate, NULL, 1);
     }
     if (RSF_CK(pG->room_no, 12)) {
         EstSet(NULL, -1, NULL, NULL, 1, 2, 1, 2, NULL, NULL);
@@ -163,12 +163,12 @@ void R327Init()
         EstSet(NULL, -1, NULL, NULL, 1, 5, 1, 3, NULL, NULL);
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceExec(20, (void*)leaderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)leaderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceExec(20, (void*)routeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)routeTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 11)) {
-        SceAtDataSet_exec(0x18, (SCE_LEVEL)20, 0, (void*)checkCardPlace, NULL, 1);
-        SceExec(20, (void*)cardTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)checkCardPlace, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)cardTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (RSF_CK(pG->room_no, 13)) {
             EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 4, NULL, NULL);
         } else {
@@ -184,9 +184,9 @@ void R327Init()
     SceSetItemEvent(0x14, -1, 7, 0x12, (void*)openBox, (void*)setBoxOpen, (void*)0x4E, false);
     SceSetItemEvent(0x16, 0x87, 9, 0x14, (void*)openBox, (void*)setBoxOpen, (void*)0x79, false);
     SceSetItemEvent(0x1A, 0x89, 14, 0x16, (void*)openBox, (void*)setBoxOpen, (void*)0x6A, false);
-    SceAtDataSet_exec(0x1B, (SCE_LEVEL)20, 0, (void*)autoSave, NULL, 1);
-    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)autoSave, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R327Main()
@@ -408,14 +408,14 @@ static void checkSlot(int no)
     if (RSF_CK(pG->room_no, 12)) {
         SceUpCut(4, -1, -1, (UP_CUT_ATTR)0);
     } else if (!RSF_CK(pG->room_no, 13)) {
-        SceExec(20, (void*)cardScene, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)cardScene, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceEventStart(true);
         SceMesSet(1, 0, 1, 100, mesBottom());
         if (SceMesGetSelection() == 1) {
             RoomSeCall(0, NULL, 0, 0, NULL);
             SceSleep(5);
-            SceExec(20, (void*)useCard, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)useCard, (void*)no, 0, SCE_PRIORITY_2, NULL);
         }
         SceEventEnd(0);
     }
@@ -456,7 +456,7 @@ static void useCardEnd()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     if (RSF_CK(pG->room_no, 0) && RSF_CK(pG->room_no, 1)) {
-        SceExec(20, (void*)openGate, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)openGate, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
 }
@@ -533,7 +533,7 @@ static void ambushEnd(bool side)
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SceExec(20, (void*)reinforceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)reinforceTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -542,7 +542,7 @@ static void checkGate()
     if (RSF_CK(pG->room_no, 13)) {
         SceUpCut(0, -1, 2, (UP_CUT_ATTR)0);
     } else {
-        SceExec(20, (void*)cardScene, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)cardScene, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
 }
@@ -655,7 +655,7 @@ static void cardTask()
     EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 4, NULL, NULL);
     SceUpCut(3, 9, 0x1D, (UP_CUT_ATTR)0);
     SceAtSetEnable(0x18, false);
-    SceExec(20, (void*)lampTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lampTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -805,7 +805,7 @@ static void cardSceneEnd()
     SceEventEnd(0);
     ObjMgr.destroy(pWork->card);
     pWork->card = NULL;
-    SceExec(20, (void*)ambushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -858,7 +858,7 @@ static void openBox(int no)
 {
     switch (no) {
     case 0x68:
-        OpenBoxMain((OpenBoxType)8, false, 0x18, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, false, 0x18, no, -1, -1);
         break;
     case 0x48:
     case 0x4A:
@@ -867,10 +867,10 @@ static void openBox(int no)
     case 0x78:
     case 0x79:
     case 0x7A:
-        OpenBoxMain((OpenBoxType)1, false, 0x1C, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, false, 0x1C, no, -1, -1);
         break;
     case 0x6A:
-        OpenBoxMain((OpenBoxType)0, false, 0x1C, no, 0x6B, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 0x1C, no, 0x6B, -1);
         break;
     }
 }
@@ -879,7 +879,7 @@ static void setBoxOpen(int no)
 {
     switch (no) {
     case 0x68:
-        OpenBoxMain((OpenBoxType)8, true, -1, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, true, -1, no, -1, -1);
         break;
     case 0x48:
     case 0x4A:
@@ -888,10 +888,10 @@ static void setBoxOpen(int no)
     case 0x78:
     case 0x79:
     case 0x7A:
-        OpenBoxMain((OpenBoxType)1, true, -1, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_MINUS, true, -1, no, -1, -1);
         break;
     case 0x6A:
-        OpenBoxMain((OpenBoxType)0, false, -1, no, 0x6B, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, -1, no, 0x6B, -1);
         break;
     }
     SceExit();

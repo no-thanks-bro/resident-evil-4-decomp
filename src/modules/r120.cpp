@@ -31,7 +31,7 @@ void R120Init()
     EvtMgr.SetFunc("evt_r120s00_func", (u32)Evt_R120S00_Func);
     EvtMgr.SetFunc("evt_r120s01_func", (u32)Evt_R120S01_Func);
     EvtMgr.SetFunc("evt_r120s99_func", (u32)Evt_R120S99_Func);
-    SceExec(20, (void*)R120Event, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)R120Event, NULL, 0, SCE_PRIORITY_2, NULL);
     TexRenderInit(&pWork->tex_render, 0x100, (RTX_REPTYPE)1);
 }
 

@@ -66,7 +66,7 @@ void R51fInit()
         pWork->report->read();
         pWork->report->room_init(0);
     }
-    SceExec(20, (void*)browserTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)browserTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R51fMain()

@@ -60,8 +60,8 @@ void R103Init()
 
     pWork = (R103_WORK*)mem_calloc(sizeof(R103_WORK), NULL, 0, true, 13, 16);
     SCF_ON(SCENARIO_FLAG_13);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)r103_initCesspit, &cesspit, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)r103_initCesspit, &cesspit, 0, SCE_PRIORITY_2, NULL);
     r103_setSubMissionTarget(8);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
     if (getRoomEtcRack(6, &rack, 1)) {
@@ -73,7 +73,7 @@ void R103Init()
     if (!Flg_ck(pG->item_flag, 20)) {
         pWork->core_kind = EspPullCoreKind();
         EstSet(NULL, -1, NULL, NULL, 1, 6, 1, pWork->core_kind, NULL, NULL);
-        SceAtDataSet_exec(0x80, (SCE_LEVEL)20, 0, (void*)treasureTask, NULL, 1);
+        SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)treasureTask, NULL, 1);
     }
     SceAtSetActColor(2, (SCEAT_ACT_COL)1);
 }
@@ -284,7 +284,7 @@ void r103_checkCesspit0(_DATA_WORK* work)
     if (SCF_CK(SCENARIO_FLAG_1B)) {
         SceAtSetEnable(work->item_at, false);
     }
-    SceAtDataSet_exec(work->close_at, (SCE_LEVEL)20, 0, (void*)closeCoverTask, work, 1);
+    SceAtDataSet_exec(work->close_at, SCE_LEVEL_ANY, 0, (void*)closeCoverTask, work, 1);
     SceAtSetEnable(work->closed_at, false);
     r103_checkCesspit1(work);
 }
@@ -351,15 +351,15 @@ void r103_initCesspit(_DATA_WORK* work)
     SceAtSetEnable(work->dirty_item_at, true);
     SmdGetObjPtr(work->cover_smd)->be_flag |= 0x20;
     if (!SCF_CK(SCENARIO_FLAG_1A)) {
-        SceExec(20, (void*)fallTask, work, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)r103_checkCesspit0, work, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)fallTask, work, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)r103_checkCesspit0, work, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(work->pit_at, false);
         SceAtSetEnable(work->item_at, true);
     } else {
         SmdGetObjPtr(work->lid_smd)->be_flag &= ~2;
         if (!SCF_CK(SCENARIO_FLAG_25)) {
             SmdGetObjPtr(work->cover_smd)->parts->ang.x = 1.12f;
-            SceAtDataSet_exec(work->close_at, (SCE_LEVEL)20, 0, (void*)closeCoverTask, work, 1);
+            SceAtDataSet_exec(work->close_at, SCE_LEVEL_ANY, 0, (void*)closeCoverTask, work, 1);
             SceAtSetEnable(work->closed_at, false);
             if (SCF_CK(SCENARIO_FLAG_1B)) {
                 SceAtSetEnable(work->item_at, true);
@@ -371,12 +371,12 @@ void r103_initCesspit(_DATA_WORK* work)
             } else {
                 SceAtSetEnable(work->pit_at, true);
             }
-            SceExec(20, (void*)r103_checkCesspit1, work, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)r103_checkCesspit1, work, 0, SCE_PRIORITY_2, NULL);
         } else {
             SmdGetObjPtr(work->cover_smd)->parts->ang.x = -1.83f;
             SceAtSetEnable(work->pit_at, false);
             if (!SceAtItemFlgCk(work->item_at)) {
-                SceExec(20, (void*)r103_checkCesspit2, work, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)r103_checkCesspit2, work, 0, SCE_PRIORITY_2, NULL);
             }
         }
     }

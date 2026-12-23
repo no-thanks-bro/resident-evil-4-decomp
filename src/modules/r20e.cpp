@@ -246,7 +246,7 @@ void R20eInit()
     initPuzzle();
     if (pG->pl_type == 1) {
         if (!SceAtItemFlgCk(0x80)) {
-            SceAtDataSet_exec(6, (SCE_LEVEL)0x14, 0, (void*)itemEvent, NULL, 1);
+            SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
             SceAtSetEnable(0x80, true);
             cModel* model = SceAtItemModelPtr(0x80);
             model->light_info.flag |= 0x4;
@@ -267,8 +267,8 @@ void R20eInit()
     SceSetItemEvent(2, 0x81, 0, 2, (void*)openBox, (void*)setBoxOpen, NULL, false);
     SceSetItemEvent(3, 0x83, 1, 3, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
     SceSetItemEvent(4, 0x82, 2, 4, (void*)openLid, (void*)setLidOpen, NULL, false);
-    SceAtDataSet_exec(7, (SCE_LEVEL)0x14, 0, (void*)crawlTask, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)1, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)crawlTask, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)1, 1);
     cObj* obj = SmdGetObjPtr(0x43);
     if (obj) {
         obj->be_flag &= ~0x2;
@@ -509,10 +509,10 @@ static void rackTask()
 
 static void initFence()
 {
-    SceAtDataSet_exec(9, (SCE_LEVEL)0x14, 0, (void*)leverEvent, NULL, 1);
-    SceAtDataSet_exec(0xA, (SCE_LEVEL)0x14, 0, (void*)leverEvent, (void*)1, 1);
-    SceAtDataSet_exec(0xB, (SCE_LEVEL)0x14, 0, (void*)leverEvent, (void*)2, 1);
-    SceExec(20, (void*)rackTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)leverEvent, NULL, 1);
+    SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)leverEvent, (void*)1, 1);
+    SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)leverEvent, (void*)2, 1);
+    SceExec(SCE_TASK_ANY, (void*)rackTask, NULL, 0, SCE_PRIORITY_2, NULL);
     for (u32 i = 0; i < 3; i++) {
         pWork->fence[i].init(&fence_data[i]);
     }
@@ -728,7 +728,7 @@ static void keyEvent()
     while (!SceAtItemFlgCk(0x85)) {
         SceSleep(1);
     }
-    SceExec(20, (void*)moveDoorTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)moveDoorTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
 
     cEmWrap em0;
     cEmWrap em1;
@@ -815,7 +815,7 @@ static void itemEventEnd()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceAtSetEnable(6, true);
-    SceAtDataSet_exec(6, (SCE_LEVEL)0x14, 0, (void*)keyEvent, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)keyEvent, NULL, 1);
     SceExit();
 }
 
@@ -1058,8 +1058,8 @@ static void puzzleEvent()
                 SceSleep(1);
             }
             RSF_ON(pG->room_no, 3);
-            SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)lookPuzzle, NULL, 1);
-            SceExec(20, (void*)pieceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookPuzzle, NULL, 1);
+            SceExec(SCE_TASK_ANY, (void*)pieceTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceMesSet(1, 0, 1, 100, mesBottom());
             break;
         }
@@ -1132,14 +1132,14 @@ static void initPuzzle()
 {
     pWork->puzzle.init();
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)puzzleEvent, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)puzzleEvent, NULL, 1);
         SceAtSetEnable(0xD, false);
         moveDoor(0, 1);
     } else {
         pWork->puzzle.setEnd();
         if (!RSF_CK(pG->room_no, 4)) {
-            SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)lookPuzzle, NULL, 1);
-            SceExec(20, (void*)pieceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookPuzzle, NULL, 1);
+            SceExec(SCE_TASK_ANY, (void*)pieceTask, NULL, 0, SCE_PRIORITY_2, NULL);
             moveDoor(0, 1);
         } else {
             pWork->puzzle.showLast();

@@ -31,12 +31,12 @@ void R331Init()
     EvtMgr.SetFunc("evt_r331s00_func", (u32)Evt_R331S00_Func);
     EvtMgr.SetFunc("evt_r331s10_func", (u32)Evt_R331S10_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)eventS00, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)eventS00, NULL, 1);
     }
     if (SCF_CK(SCENARIO_FLAG_36)) {
         SndBgmTblSetDisable(3, false);
         SndBgmTblSet(0x331, 2);
-        SceExec(20, (void*)eventS10, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)eventS10, NULL, 2, SCE_PRIORITY_2, NULL);
         st3_startCountDown();
     } else {
         SndBgmTblSetEnable(3, false);

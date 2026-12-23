@@ -47,20 +47,20 @@ void R316Init()
     EvtMgr.SetFunc("evt_r316s00_func", (u32)Evt_R316S00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
         EvtMgr.EvtReadMram("event/evd/r316s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)1, 0);
-        SceExec(20, (void*)startEvent, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 2, SCE_PRIORITY_2, NULL);
     } else if (!RSF_CK(pG->room_no, 2)) {
-        SceExec(20, (void*)ambushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)exitTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)exitTask, NULL, 1);
         cEmDoor* door;
         if (getRoomEtcDoor(0xD, &door, 1)) {
             door->setCloseLock();
         }
     }
-    SceExec(20, (void*)insideTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)insideTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     cEmWindow* window;
     if (getRoomEtcWindow(0x10, &window, 1)) {
         window->light_info.mask &= ~0x10;
@@ -95,7 +95,7 @@ static void moveBox(int no, bool now)
 {
     switch (no) {
     case 0:
-        OpenBoxMain((OpenBoxType)2, now, 0x1C, 0x3F, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, now, 0x1C, 0x3F, -1, -1);
         break;
     }
 }
@@ -219,7 +219,7 @@ static void startEvent()
     EvtMgr.EvtReadExec("event/evd/r316s00.evd", 0, 0);
     EvtMgr.EvtPosSet(764.56f, 34.8707f, -3105.97f, -0.86099f);
     SceSetChapterEnd((CHAPTER_NO)15, -1);
-    SceExec(20, (void*)ambushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
     FadeOut(1, 0);
     SubScreenOpen((SS_OPEN_FLAG)2, (SS_ATTR_FLAG)0);
     SceExit();

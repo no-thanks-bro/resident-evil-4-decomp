@@ -85,10 +85,10 @@ void R11eInit()
     pWork = (R11E_WORK*)mem_calloc(sizeof(R11E_WORK), NULL, 0, true, 13, 16);
     EmReadSearch(0x2B, NULL, 0);
     if (!Flg_ck(pG->door_flag, 12)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)lockTask, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lockTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceExec(20, (void*)breakTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)breakTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->sat[0] = SatMgr.create(DataAdr(pG->room_data, 40), 0, &wall_pos[0], &wall_ang[0], 0);
     pWork->sat[1] = SatMgr.create(DataAdr(pG->room_data, 40), 0, &wall_pos[1], &wall_ang[1], 0);
     pWork->sat[2] = SatMgr.create(DataAdr(pG->room_data, 42), 0, &wall_pos[2], &wall_ang[2], 0);
@@ -125,12 +125,12 @@ void R11eInit()
     if (RSF_CK(pG->room_no, 3)) {
         deleteDoor1();
     }
-    SceExec(20, (void*)rockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)rockTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 6)) {
         pWork->str_id = SndStrReq(1, 0x4C, 0x80000001, 0, 0, 0.0f);
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)sceneTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     }
-    SceExec(20, (void*)bgmTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
 }
 
 /* Ashley sees the rock above her. */

@@ -786,13 +786,13 @@ void R22cInit()
         pWork->game = GAME_D;
         break;
     }
-    SceExec(20, (void*)merchantTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)curtainTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)gameTask, NULL, 1);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)highScoreTask, NULL, 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)giveUpTask, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)merchantTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)curtainTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)gameTask, NULL, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)highScoreTask, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)giveUpTask, NULL, 1);
     SceAtSetEnable(10, false);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)leaveTask, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)leaveTask, NULL, 1);
     SceAtSetActColor(2, (SCEAT_ACT_COL)1);
     if (getRoomEtcDoor(0, &pWork->door[0], 1) && getRoomEtcDoor(1, &pWork->door[1], 1)) {
         pWork->door[0]->setDoor(pWork->door[1]);
@@ -806,7 +806,7 @@ void R22cInit()
     obj = SmdGetObjPtr(2);
     obj->be_flag &= ~2;
     hideObj(3);
-    SceExec(20, (void*)ashleyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     setDay();
 }
 
@@ -1304,7 +1304,7 @@ static void rangePlay()
             if (pWork->combo >= 5 && pWork->state == RANGE_PLAY) {
                 pWork->combo = 0;
                 if (!RMF_CK(1)) {
-                    SceExec(20, (void*)bonusTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)bonusTask, NULL, 0, SCE_PRIORITY_2, NULL);
                     pWork->wait = 3;
                 }
             }
@@ -1541,7 +1541,7 @@ static void merchantTask()
     em = EmSetEvent(&list);
     pWork->merchant = em;
     em->dmg_info.set(0, 0x80);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)talkMerchant, NULL, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)talkMerchant, NULL, 1);
     SceSleep(10);
 
     cEmWrap wrap;
@@ -1688,7 +1688,7 @@ void R22cHitEffect(R22C_EFF_TYPE type)
     case R22C_EFF_TYPE_0:
         if (!(pWork->flag & RANGE_EFF_3)) {
             pWork->flag |= RANGE_EFF_3;
-            pWork->task = SceExec(20, (void*)effectTask3, NULL, 0, (SCE_PRIORITY)2, NULL);
+            pWork->task = SceExec(SCE_TASK_ANY, (void*)effectTask3, NULL, 0, SCE_PRIORITY_2, NULL);
             pWork->eff_wait = 480;
         }
         break;
@@ -1701,7 +1701,7 @@ void R22cHitEffect(R22C_EFF_TYPE type)
         break;
     case R22C_EFF_TYPE_2:
         if (!(pWork->flag & RANGE_EFF_1)) {
-            pWork->task = SceExec(20, (void*)effectTask1, NULL, 0, (SCE_PRIORITY)2, NULL);
+            pWork->task = SceExec(SCE_TASK_ANY, (void*)effectTask1, NULL, 0, SCE_PRIORITY_2, NULL);
             pWork->flag |= RANGE_EFF_1;
             pWork->eff_wait = 1200;
         }
@@ -1709,7 +1709,7 @@ void R22cHitEffect(R22C_EFF_TYPE type)
     case R22C_EFF_TYPE_4:
         if (!(pWork->flag & RANGE_EFF_4)) {
             pWork->flag |= RANGE_EFF_4;
-            pWork->task = SceExec(20, (void*)effectTask4, NULL, 0, (SCE_PRIORITY)2, NULL);
+            pWork->task = SceExec(SCE_TASK_ANY, (void*)effectTask4, NULL, 0, SCE_PRIORITY_2, NULL);
             pWork->eff_wait = 300;
         }
         break;
@@ -1723,7 +1723,7 @@ void R22cHitEffect(R22C_EFF_TYPE type)
         if (pWork->flag & RANGE_NIGHT) {
             if (!(pWork->flag & RANGE_SHIP)) {
                 pWork->flag |= RANGE_SHIP;
-                pWork->task = SceExec(20, (void*)shipTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                pWork->task = SceExec(SCE_TASK_ANY, (void*)shipTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 pWork->eff_wait = 450;
                 break;
             }

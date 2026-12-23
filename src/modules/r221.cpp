@@ -92,7 +92,7 @@ static void meetBoss()
     boss.setPtr(EM_BOSS, -1, false);
     boss.setFlag(1);
     RMF_ON(10);
-    SceExec(20, (void*)bossBgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bossBgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -208,7 +208,7 @@ static void moveShutter(int open, int at_once)
         } else {
             SceAtSetEnable(0x17, true);
             SceAtSetEnable(0x18, true);
-            SceAtDataSet_exec(0x18, (SCE_LEVEL)20, 0, (void*)pushSwitch, NULL, 1);
+            SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)pushSwitch, NULL, 1);
             Flg_off(pG->door_flag, 88);
         }
         if (at_once == 1) {
@@ -290,7 +290,7 @@ static void windowMovie()
     Vec pos = { -23572.0f, 3000.0f, -5848.0f };
     SndCall(6, 0x10, &pos, 0, 0, NULL);
     if (isJapanese() == true) {
-        SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lookWindow, NULL, 1);
+        SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookWindow, NULL, 1);
     } else {
         SceAtSetEnable(0, false);
     }
@@ -451,7 +451,7 @@ static void moveLift(u32 mode)
         obj.setReverse(true);
     }
     if (ride == 1) {
-        SceExec(20, (void*)ropeTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)ropeTask, NULL, 2, SCE_PRIORITY_2, NULL);
     }
     if (leave == 0) {
         if (ride == 1) {
@@ -477,7 +477,7 @@ static void moveLift(u32 mode)
             SceAtExecute(15);
         }
     } else {
-        pWork->rope_stop = SceExec(20, (void*)ropeTask, (void*)1, 2, (SCE_PRIORITY)2, NULL);
+        pWork->rope_stop = SceExec(SCE_TASK_ANY, (void*)ropeTask, (void*)1, 2, SCE_PRIORITY_2, NULL);
         SndCall(6, 1, NULL, 0, 0, NULL);
         pWork->se_lift_start = 0;
         pWork->se_lift = 0;
@@ -712,7 +712,7 @@ static void appearBoss()
         boss.setEm(EM_BOSS, -1, true, true, true);
         SceAtSetEmItem(boss.getPtr(), 0x85);
         if (!RMF_CK(7)) {
-            SceExec(20, (void*)bossBgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)bossBgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     if (boss.getPtr()) {
@@ -763,7 +763,7 @@ static void waitBossTask()
     CamCtrl.clearAttachCamera();
     boss.setFlag(1);
     boss.setNoSuspend(true);
-    SceExec(20, (void*)bossBgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bossBgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     while (!boss.ckFlag(8)) {
         SceSleep(1);
     }
@@ -807,7 +807,7 @@ static void callLiftEnd()
             SndStop(pWork->se_shutter, 0);
         }
         if (!RMF_CK(3)) {
-            pWork->rope_start = SceExec(20, (void*)ropeTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+            pWork->rope_start = SceExec(SCE_TASK_ANY, (void*)ropeTask, NULL, 2, SCE_PRIORITY_2, NULL);
         }
         if (pWork->se_lift_start == 0) {
             cObj* lift = SmdGetObjPtr(0x41);
@@ -825,8 +825,8 @@ static void callLiftEnd()
     cMes.DeleteAll();
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SceExec(20, (void*)waitBossTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)liftTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)waitBossTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(0xD, false);
     SceExit();
 }
@@ -864,7 +864,7 @@ static void callLift()
     if (lift) {
         pWork->se_lift_start = SndCall(6, 0, &lift->pos, 0, 0, NULL);
     }
-    pWork->rope_start = SceExec(20, (void*)ropeTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+    pWork->rope_start = SceExec(SCE_TASK_ANY, (void*)ropeTask, NULL, 2, SCE_PRIORITY_2, NULL);
     RMF_ON(3);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -918,7 +918,7 @@ static void lookLiftDoor()
 {
     if (!RSF_CK(pG->room_no, 5)) {
         if (!RSF_CK(pG->room_no, 4)) {
-            SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)startChase, NULL, 1);
+            SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)startChase, NULL, 1);
         }
         SceEventStart(false);
         SceMesSet(0, 0, 1, 100, mesBottom());
@@ -941,7 +941,7 @@ static void lookLiftDoor()
 static void enterCorridor()
 {
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)startChase, NULL, 1);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)startChase, NULL, 1);
     }
     SceExit();
 }
@@ -950,20 +950,20 @@ static void initLift()
 {
     initLever();
     if (!RSF_CK(pG->room_no, 5)) {
-        SceAtDataSet_exec(0xD, (SCE_LEVEL)20, 0, (void*)callLift, NULL, 1);
+        SceAtDataSet_exec(0xD, SCE_LEVEL_ANY, 0, (void*)callLift, NULL, 1);
     } else {
         moveLever(1);
     }
     initShutter();
     if (!RSF_CK(pG->room_no, 9)) {
-        SceAtDataSet_exec(0x1A, (SCE_LEVEL)20, 0, (void*)windowMovie, NULL, 1);
+        SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)windowMovie, NULL, 1);
         cObj* after = SmdGetObjPtr(0x45);
         if (after) {
             after->be_flag &= ~2;
         }
     } else {
         if (isJapanese() == true) {
-            SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lookWindow, NULL, 1);
+            SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookWindow, NULL, 1);
         } else {
             SceAtSetEnable(0, false);
         }
@@ -993,15 +993,15 @@ static void initLift()
             lift->be_flag &= ~2;
             pWork->lift_y = lift->pos.y;
         }
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)lookLiftDoor, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)lookLiftDoor, NULL, 1);
         if (RSF_CK(pG->room_no, 5)) {
-            SceExec(20, (void*)liftTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         moveLiftDoor(0, 1);
     } else {
         if (pG->room_no_old == 0x220 && !SYS_CK(SYSTEM_FLAG_17) && !SYS_CK(SYSTEM_FLAG_0C)) {
             moveLiftDoor(0, 1);
-            SceExec(20, (void*)moveLift, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)moveLift, (void*)1, 0, SCE_PRIORITY_2, NULL);
         } else {
             moveLiftDoor(1, 1);
         }
@@ -1015,11 +1015,11 @@ static void initLift()
         setLiftLamp(7);
         setLiftLamp(8);
     }
-    SceAtDataSet_exec(0x16, (SCE_LEVEL)20, 0, (void*)rideLift, NULL, 1);
+    SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)rideLift, NULL, 1);
     SceAtSetActColor(0x16, (SCEAT_ACT_COL)1);
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)startChase, NULL, 1);
-        SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)enterCorridor, NULL, 1);
+        SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)startChase, NULL, 1);
+        SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)enterCorridor, NULL, 1);
     } else {
         if (!RSF_CK(pG->room_no, 3)) {
             setEm(EM_BOSS_HIDDEN, -1, true, true, true);
@@ -1028,7 +1028,7 @@ static void initLift()
             boss.setEm(EM_BOSS, -1, false, true, true);
         }
         if (!ckEmDie(5, EM_BOSS)) {
-            SceAtDataSet_exec(0x19, (SCE_LEVEL)20, 0, (void*)meetBoss, NULL, 1);
+            SceAtDataSet_exec(0x19, SCE_LEVEL_ANY, 0, (void*)meetBoss, NULL, 1);
         }
     }
     EmReadSearch(0x2C, NULL, 0);
@@ -1076,25 +1076,25 @@ static void initTanks()
         SceAtPtr(0x10)->hit_type |= 0x80;
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)fallTank, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)fallTank, NULL, 1);
     } else {
         SceAtSetEnable(0x12, false);
         pWork->tank[0]->be_flag &= ~2;
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)fallTank, (void*)1, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)1, 1);
     } else {
         SceAtSetEnable(0x13, false);
         pWork->tank[1]->be_flag &= ~2;
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)fallTank, (void*)2, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)2, 1);
     } else {
         SceAtSetEnable(0x14, false);
         pWork->tank[2]->be_flag &= ~2;
     }
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(0x10, (SCE_LEVEL)20, 0, (void*)fallTank, (void*)3, 1);
+        SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)fallTank, (void*)3, 1);
     } else {
         SceAtSetEnable(0x15, false);
         pWork->tank[3]->be_flag &= ~2;
@@ -1175,7 +1175,7 @@ static void fallTank(u32 no)
         pos.y = 0.0f;
         pos.z = -1793.51f;
         SceAtSetEnable(0x12, false);
-        SceExec(20, (void*)tankSeTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)tankSeTask, NULL, 2, SCE_PRIORITY_2, NULL);
         break;
     case 1:
         tank = pWork->tank[1];
@@ -1193,8 +1193,8 @@ static void fallTank(u32 no)
         pos.y = 0.0f;
         pos.z = -1350.1799f;
         SceAtSetEnable(0x13, false);
-        SceExec(20, (void*)tankSeTask, (void*)1, 2, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)footSeTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)tankSeTask, (void*)1, 2, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)footSeTask, NULL, 2, SCE_PRIORITY_2, NULL);
         break;
     case 2:
         tank = pWork->tank[2];
@@ -1212,7 +1212,7 @@ static void fallTank(u32 no)
         pos.y = 0.0f;
         pos.z = -1793.51f;
         SceAtSetEnable(0x14, false);
-        SceExec(20, (void*)tankSeTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)tankSeTask, NULL, 2, SCE_PRIORITY_2, NULL);
         break;
     case 3:
         tank = pWork->tank[3];
@@ -1230,8 +1230,8 @@ static void fallTank(u32 no)
         pos.y = 0.0f;
         pos.z = -1350.1799f;
         SceAtSetEnable(0x15, false);
-        SceExec(20, (void*)tankSeTask, (void*)1, 2, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)footSeTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)tankSeTask, (void*)1, 2, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)footSeTask, NULL, 2, SCE_PRIORITY_2, NULL);
         break;
     }
     u32 kind_gas = EspPullCoreKind();
@@ -1287,7 +1287,7 @@ static void fallTank(u32 no)
     EffectEfmDelete(0, kind_gas, NULL);
     EffectEspgenDelete(0, kind_floor, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, est_end, 0, 0, NULL, NULL);
-    SceExec(20, (void*)clearTankTask, tank, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)clearTankTask, tank, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

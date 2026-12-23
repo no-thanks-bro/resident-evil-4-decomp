@@ -70,9 +70,9 @@ void R10aInit()
 {
     pWork = (R10A_WORK*)mem_calloc(sizeof(R10A_WORK), NULL, 0, true, 13, 16);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)bgmTask, NULL, 1);
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)bgmTask, NULL, 1);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)setEmTask, NULL, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bgmTask, NULL, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)bgmTask, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
     if (!RSF_CK(pG->room_no, 2)) {
         Vec pos;
         Vec ang;

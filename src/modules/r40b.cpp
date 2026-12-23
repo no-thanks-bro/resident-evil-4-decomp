@@ -36,7 +36,7 @@ void R40bInit()
         obj->be_flag &= ~0x2;
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)setEnemies, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!Flg_ck(pG->item_flag, 28)) {
         SceAtSetEnable(0x81, true);
@@ -44,7 +44,7 @@ void R40bInit()
         if (item) {
             item->setNoSuspend(1);
         }
-        SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)lookItem, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookItem, NULL, 1);
     }
 }
 

@@ -1429,7 +1429,7 @@ static void r1_grenadeThrow(cEmWep* em)
         return;
     }
     if (wk->bomb_timer < 25 && em->pl_dist < 36000000.0f && wk->avoid == 0) {
-        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)pushAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)pushAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
     }
     wk->speed.y -= 15.0f;
     PSVECAdd(&em->pos, &wk->speed, &em->pos);

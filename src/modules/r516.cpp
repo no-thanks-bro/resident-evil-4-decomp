@@ -48,15 +48,15 @@ void R516Init()
     EmReadSearch(0x1E, NULL, 0);
     if (!RSF_CK(pG->room_no, 2)) {
         RSF_ON(pG->room_no, 2);
-        SceExec(20, (void*)playerTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)playerTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)enemyTask0, NULL, 1);
-    SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)enemyTask1, NULL, 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)enemyTask2, NULL, 1);
-    SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)enemyTask3, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)enemyTask0, NULL, 1);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)enemyTask1, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)enemyTask2, NULL, 1);
+    SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)enemyTask3, NULL, 1);
     SceSetItemEvent(7, 0x84, 3, 2, (void*)openBox, (void*)setOpenedBox, NULL, false);
-    SceExec(20, (void*)lightTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lightTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (getRoomEtcWindow(16, &window, 1)) {
         window->light_info.mask &= ~0x10;
     }
@@ -158,7 +158,7 @@ static void playerTask()
 static void openBoxSub(int no, bool opened)
 {
     if (no == 0) {
-        OpenBoxMain((OpenBoxType)2, opened, 28, 63, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, opened, 28, 63, -1, -1);
     }
 }
 

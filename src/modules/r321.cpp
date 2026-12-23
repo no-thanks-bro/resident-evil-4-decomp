@@ -32,7 +32,7 @@ void R321Init()
     DBG_ON(DEBUG_FLAG_2A);
     pWork = (R321_WORK*)mem_calloc(sizeof(R321_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)eventS00, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventS00, NULL, 1);
         EvtMgr.EvtReadMram("event/evd/r321s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
     } else {
         SmdSetTrans(15, 0);

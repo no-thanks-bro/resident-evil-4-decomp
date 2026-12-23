@@ -26,10 +26,10 @@ void R112Init()
 {
     pWork = (R112_WORK*)mem_calloc(sizeof(R112_WORK), NULL, 0, true, 13, 16);
     Espgen42SetNoWater(1);
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)r102_checkBgm, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)lampTask0, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)lampTask1, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)r102_checkBgm, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lampTask0, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lampTask1, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R112Main()

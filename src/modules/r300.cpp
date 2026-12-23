@@ -288,7 +288,7 @@ void R300Init()
     }
     if (!RSF_CK(pG->room_no, FLAG_START)) {
         RSF_ON(pG->room_no, FLAG_START);
-        SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else if (SYS_CK(SYSTEM_FLAG_0C)) {
         if (!RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
             SndRoomStrStart(1, 0, true);
@@ -299,11 +299,11 @@ void R300Init()
         memset(pG->save_item, 0, sizeof(pG->save_item));
     }
     if (!RSF_CK(pG->room_no, FLAG_ASHLEY)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)ashleyTask, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)ashleyTask, NULL, 1);
         pWork->se_wait = (u8)(Rnd() % 60);
     }
     if (!RSF_CK(pG->room_no, FLAG_FOUND)) {
-        SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)emSetTask, NULL, 1);
+        SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)emSetTask, NULL, 1);
     }
     if (RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
         SmdGetObjPtr(0x42)->be_flag |= 0x20;
@@ -313,20 +313,20 @@ void R300Init()
         SmdGetObjPtr(0x3D)->ang.y = pWork->mirror_ang[1] = mirror1_ang[2];
         RMF_ON(ROOM_LASER1);
         pWork->count = 1;
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(6, false);
         SceAtSetEnable(7, false);
     } else {
         pWork->mirror_ang[0] = mirror0_ang[0];
         pWork->mirror_ang[1] = 0.85f;
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)mirror0Task, NULL, 1);
-        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)mirror1Task, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)mirror0Task, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)mirror1Task, NULL, 1);
         if (RSF_CK(pG->room_no, FLAG_LASER)) {
-            SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)mirror0MesTask, NULL, 1);
-            SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)mirror1MesTask, NULL, 1);
-            SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)laserMesTask, NULL, 1);
+            SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)mirror0MesTask, NULL, 1);
+            SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)mirror1MesTask, NULL, 1);
+            SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)laserMesTask, NULL, 1);
         } else {
-            SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)laserTask, NULL, 1);
+            SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)laserTask, NULL, 1);
         }
     }
     if (RSF_CK(pG->room_no, FLAG_LASER)) {
@@ -335,11 +335,11 @@ void R300Init()
     pWork->light_pos = light_start;
     setLight(SmdGetObjPtr(0x37), light_start, SmdGetObjPtr(0x36));
     if (!RSF_CK(pG->room_no, FLAG_JUMP)) {
-        SceAtDataSet_exec(13, (SCE_LEVEL)20, 0, (void*)jumpTask, NULL, 1);
-        SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)jumpTask, NULL, 1);
+        SceAtDataSet_exec(13, SCE_LEVEL_ANY, 0, (void*)jumpTask, NULL, 1);
+        SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)jumpTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, FLAG_EM_SET)) {
-        SceAtDataSet_exec(16, (SCE_LEVEL)20, 0, (void*)emSetTask2, NULL, 1);
+        SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)emSetTask2, NULL, 1);
     } else {
         cEmWrap em[2];
 
@@ -622,14 +622,14 @@ static void endFound()
     em2.setGoto(&pPL->pos, 12);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
 /* The searchlight finds the player. */
 static void foundTask()
 {
-    SceExec(20, (void*)sirenTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)sirenTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SndRoomStrStop(3);
     SndBgmTblSet(0x300, 1);
     SndRoomStrStart(1, 0, true);
@@ -690,7 +690,7 @@ static void emSetTask()
     setEm(7, -1, true, true, true);
     setEm(11, -1, true, true, true);
     if (!RSF_CK(pG->room_no, FLAG_LIGHT_BROKEN)) {
-        SceExec(20, (void*)foundTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)foundTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
 }
@@ -828,7 +828,7 @@ static void mirror0Task()
         RMF_OFF(ROOM_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
-            ActBtn.set((ACTION_TYPE)0x42, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x42, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (pWork->count == 0) {
                 if (Key.trg & 0x40000000) {
@@ -845,7 +845,7 @@ static void mirror0Task()
                 SndCall(6, 0x12, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);
             }
             if (RMF_CK(ROOM_DOOR_OPEN)) {
-                SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             }
             if (pWork->mirror_ang[0] > 3.92f) {
@@ -919,7 +919,7 @@ static void mirror1Task()
         RMF_OFF(ROOM_DOOR_OPEN);
         pWork->camera = pG->camera;
         for (;;) {
-            ActBtn.set((ACTION_TYPE)0x42, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x42, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)11, ACTION_FUNC_TYPE_CALL, NULL);
             SPF_OFF(STOP_FLAG_17);
             if (pWork->count == 0) {
                 if (Key.trg & 0x40000000) {
@@ -936,7 +936,7 @@ static void mirror1Task()
                 SndCall(6, 0x12, &SmdGetObjPtr(0x42)->pos, 0, 0, NULL);
             }
             if (RMF_CK(ROOM_DOOR_OPEN)) {
-                SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             }
             if (pWork->mirror_ang[1] > 1.26f) {
@@ -1086,9 +1086,9 @@ static void endLaser()
 {
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)mirror0MesTask, NULL, 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)mirror1MesTask, NULL, 1);
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)laserMesTask, NULL, 1);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)mirror0MesTask, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)mirror1MesTask, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)laserMesTask, NULL, 1);
     SceAtSetEnable(11, false);
     SceExit();
 }
@@ -1150,7 +1150,7 @@ static void endJump()
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_46);
     pPL->setPos(pWork->pl_pos);
-    SceExec(20, (void*)nextEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)nextEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -1167,7 +1167,7 @@ static void jumpTask()
         SndRoomStrStop(3);
         SndBgmTblSet(0x300, 1);
         SndRoomStrStart(1, 0, true);
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceEventStart(true);
     STA_ON(STATUS_FLAG_46);

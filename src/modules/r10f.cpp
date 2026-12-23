@@ -82,14 +82,14 @@ void R10fInit()
 {
     pWork = (R10F_WORK*)mem_calloc(sizeof(R10F_WORK), NULL, 0, true, 13, 16);
     if (!Flg_ck(pG->door_flag, 8)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)lockTask, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)lockTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!Flg_ck(pG->door_flag, 15)) {
-        SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lockTask, (void*)0x11D, 1);
+        SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lockTask, (void*)0x11D, 1);
     }
     if (!Flg_ck(pG->door_flag, 12)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)lockTask, (void*)0x11E, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)lockTask, (void*)0x11E, 1);
     }
     Vec pos;
     Vec ang;
@@ -112,12 +112,12 @@ void R10fInit()
         }
     }
     SeAtSetOnOff(4, 0);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)rideTask, (void*)0, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)rideTask, (void*)1, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)0, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)1, 1);
     if (!RSF_CK(pG->room_no, 0)) {
         cEm10* em;
 
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)getOffTask, (void*)1, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)getOffTask, (void*)1, 1);
         em = (cEm10*)EmSetFromList2(0x32, 1);
         if (em) {
             em->route_ck = 0;
@@ -140,9 +140,9 @@ void R10fInit()
     SceSetItemEvent(12, 0x8D, 3, 14, (void*)openBox, (void*)openedBox, (void*)0x38, false);
     SceSetItemEvent(14, 0x87, 4, 16, (void*)openShelf, (void*)openedShelf, (void*)0x5E, false);
     if (!RSF_CK(pG->room_no, 6)) {
-        SceAtDataSet_exec(0x16, (SCE_LEVEL)20, 0, (void*)setEmTask, NULL, 1);
+        SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
     }
-    SceExec(20, (void*)farEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)farEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R10fMain()
@@ -308,7 +308,7 @@ static void rideTask(int side)
         }
         pWork->ride_no = 0;
         pWork->gondola[0]->setRidePL();
-        SceExec(20, (void*)gondolaEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gondolaEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     door->setNoSuspend(0);
     ObjMgr.destroy(door);
@@ -479,7 +479,7 @@ static void useKey()
     ang.z = 0.0f;
     pl->setAng(ang);
     SndStrReq(1, 0xE3, 0x80000003, 0, 0, 0.0f);
-    SCE_TASK* task = SceExec(20, (void*)keyCamTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SCE_TASK* task = SceExec(SCE_TASK_ANY, (void*)keyCamTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(30);
     while (MotionGetState(pl) != 4) {
         SceSleep(1);
@@ -554,22 +554,22 @@ static void lockTask(u32 room)
 
 static void openBox(int smd)
 {
-    OpenBoxMain((OpenBoxType)0, false, 0x1C, -1, smd, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, false, 0x1C, -1, smd, -1);
 }
 
 static void openedBox(int smd)
 {
-    OpenBoxMain((OpenBoxType)0, true, 0x1C, -1, smd, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, true, 0x1C, -1, smd, -1);
     SceExit();
 }
 
 static void openShelf(int smd)
 {
-    OpenBoxMain((OpenBoxType)3, false, 0x5B, smd, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, smd, -1, -1);
 }
 
 static void openedShelf(int smd)
 {
-    OpenBoxMain((OpenBoxType)3, true, 0x5B, smd, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, smd, -1, -1);
     SceExit();
 }

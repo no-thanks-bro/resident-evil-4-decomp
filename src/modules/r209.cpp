@@ -251,14 +251,14 @@ void R209Init()
     pWork->gate[1].setOpened();
     if (!RSF_CK(pG->room_no, 2) && getRoomEtcDoor(9, &pWork->key_door, 1) == 1) {
         pWork->key_door->setCloseLock();
-        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)keyDoorTask, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)keyDoorTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 4)) {
         EmReadSearch(0x1A, NULL, 0);
         EvtMgr.SetFunc("evt_r209s00_func", (u32)evtFunc);
         getRoomEtcDoor(4, &pWork->hall_door, 1);
-        SceExec(20, (void*)hallTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)hallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 3)) {
         Vec pos = { 0.0f, -2.0f, 180.0f };
@@ -278,9 +278,9 @@ void R209Init()
         pWork->em[2].em.setEm(0x7C, 3, true, false, false);
         getRoomEtcDoor(2, &pWork->door[0], 1);
         getRoomEtcDoor(3, &pWork->door[1], 1);
-        SceAtDataSet_exec(10, (SCE_LEVEL)0x14, 0, (void*)leaderEventTask, NULL, 1);
-        SceAtDataSet_exec(0x16, (SCE_LEVEL)0x14, 0, (void*)liftWallTask, NULL, 1);
-        SceAtDataSet_exec(13, (SCE_LEVEL)0x14, 0, (void*)stopStr, (void*)13, 1);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)leaderEventTask, NULL, 1);
+        SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)liftWallTask, NULL, 1);
+        SceAtDataSet_exec(13, SCE_LEVEL_ANY, 0, (void*)stopStr, (void*)13, 1);
         pWork->str_id = SndStrReq(0, 0x14, 0x80000003, 0, 0, 0.0f);
         SceAtSetEnable(0x8F, false);
     }
@@ -308,12 +308,12 @@ void R209Init()
         }
         SceAtSetEnable(0x21, false);
     } else {
-        SceAtDataSet_exec(0x1E, (SCE_LEVEL)0x14, 0, (void*)panelTask, NULL, 1);
+        SceAtDataSet_exec(0x1E, SCE_LEVEL_ANY, 0, (void*)panelTask, NULL, 1);
         if (isJapanese() == true) {
-            SceAtDataSet_exec(0x2E, (SCE_LEVEL)0x14, 0, (void*)lookPanel, (void*)0, 1);
-            SceAtDataSet_exec(0x2F, (SCE_LEVEL)0x14, 0, (void*)lookPanel, (void*)1, 1);
-            SceAtDataSet_exec(0x30, (SCE_LEVEL)0x14, 0, (void*)lookPanel, (void*)2, 1);
-            SceAtDataSet_exec(0x31, (SCE_LEVEL)0x14, 0, (void*)lookPanel, (void*)3, 1);
+            SceAtDataSet_exec(0x2E, SCE_LEVEL_ANY, 0, (void*)lookPanel, (void*)0, 1);
+            SceAtDataSet_exec(0x2F, SCE_LEVEL_ANY, 0, (void*)lookPanel, (void*)1, 1);
+            SceAtDataSet_exec(0x30, SCE_LEVEL_ANY, 0, (void*)lookPanel, (void*)2, 1);
+            SceAtDataSet_exec(0x31, SCE_LEVEL_ANY, 0, (void*)lookPanel, (void*)3, 1);
         }
     }
     SmdGetObjPtr(2)->be_flag &= ~2;
@@ -398,7 +398,7 @@ void R209Main()
         } else {
             if (RSF_CK(pG->room_no, 1) && !RSF_CK(pG->room_no, 7) && RMF_CK(10)) {
                 RSF_ON(pG->room_no, 7);
-                SceExec(20, (void*)gatlingTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)gatlingTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if (pWork->leader.em.ckGoto() != 1) {
                 pWork->leader.pos_no = -1;
@@ -539,7 +539,7 @@ static void leaderEventEnd()
         SceSleep(1);
     }
     leaderGoto(5, 1);
-    SceExec(20, (void*)leaderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)leaderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -599,7 +599,7 @@ static void door0Task(int at)
                 pWork->em[0].em.setEm(0x79, 3, false, false, false);
             } else {
                 pWork->leader.em.setPos(leader_pos[1]);
-                SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)leaderBackTask, NULL, 1);
+                SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)leaderBackTask, NULL, 1);
                 pWork->em[0].em.setEm(0x79, 3, false, false, false);
             }
         }
@@ -696,7 +696,7 @@ static void door1Task(int at)
             if (leader_side == 1) {
                 leaderGoto(2, 1);
             } else if (pWork->task[0] == NULL) {
-                pWork->task[0] = SceExec(20, (void*)leaderWayTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                pWork->task[0] = SceExec(SCE_TASK_ANY, (void*)leaderWayTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         while (pWork->door[1]->em_flag & 0x10000000) {
@@ -824,10 +824,10 @@ static void liftWallEnd()
     em->getPtr()->atari_info.onOba();
     em->setNoSuspend(false);
     pWork->leader_obj->setNoSuspend(false);
-    SceAtDataSet_exec(0x1A, (SCE_LEVEL)0x14, 0, (void*)door0Task, (void*)0x1A, 1);
-    SceAtDataSet_exec(0x19, (SCE_LEVEL)0x14, 0, (void*)door0Task, (void*)0x19, 1);
-    SceAtDataSet_exec(0x1D, (SCE_LEVEL)0x14, 0, (void*)door1Task, (void*)0x1D, 1);
-    SceAtDataSet_exec(0x1C, (SCE_LEVEL)0x14, 0, (void*)door1Task, (void*)0x1C, 1);
+    SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)door0Task, (void*)0x1A, 1);
+    SceAtDataSet_exec(0x19, SCE_LEVEL_ANY, 0, (void*)door0Task, (void*)0x19, 1);
+    SceAtDataSet_exec(0x1D, SCE_LEVEL_ANY, 0, (void*)door1Task, (void*)0x1D, 1);
+    SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)door1Task, (void*)0x1C, 1);
     Flg_on(pG->door_flag, 0x4E);
     SceEventEnd(0);
     while (em->ckGoto() == 1) {
@@ -928,7 +928,7 @@ static void gatlingEnd()
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_46);
     pWork->leader.em.setFlag(1);
-    SceExec(20, (void*)leaderDeadTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)leaderDeadTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -1016,10 +1016,10 @@ static void hallTask()
         pWork->em[16].is_set = 1;
         pWork->em[16].on = 1;
     }
-    SceAtDataSet_exec(0x15, (SCE_LEVEL)0x14, 0, (void*)bridgeTask, NULL, 1);
-    SceExec(20, (void*)boxTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)hallEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)bridgeTask, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)boxTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)hallEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->gate[0].setClosed();
     pWork->gate[1].setClosed();
     CamCtrl.Comeback(0);
@@ -1040,21 +1040,21 @@ static void hallEmTask()
         switch (step) {
         case 0:
             if (num < 3) {
-                SceExec(20, (void*)hallDoorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)hallDoorTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 step++;
             }
             break;
         case 1:
             if (isEasy() == true) {
                 if (pWork->em_num == 0) {
-                    SceExec(20, (void*)doorEmTask, (void*)4, 0, (SCE_PRIORITY)2, NULL);
-                    SceExec(20, (void*)doorEmTask, (void*)5, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)4, 0, SCE_PRIORITY_2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)5, 0, SCE_PRIORITY_2, NULL);
                     step++;
                 }
             } else {
                 if (pWork->em_num < 3) {
-                    SceExec(20, (void*)doorEmTask, (void*)4, 0, (SCE_PRIORITY)2, NULL);
-                    SceExec(20, (void*)doorEmTask, (void*)5, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)4, 0, SCE_PRIORITY_2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)5, 0, SCE_PRIORITY_2, NULL);
                     step++;
                 }
             }
@@ -1107,7 +1107,7 @@ static void hallEmTask()
                     lift_no = 1;
                 }
                 if (call) {
-                    SceExec(20, (void*)liftTask, (void*)lift_no, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)liftTask, (void*)lift_no, 0, SCE_PRIORITY_2, NULL);
                 }
             }
         }
@@ -1121,10 +1121,10 @@ static void hallDoorTask()
 {
     pWork->task[0] = pWork->task[1] = pWork->task[2] = pWork->task[3] = NULL;
     SceEventStart(true);
-    pWork->task[1] = SceExec(20, (void*)doorEmTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+    pWork->task[1] = SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
     if (pG->not_easy) {
-        pWork->task[0] = SceExec(20, (void*)doorEmTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
-        pWork->task[2] = SceExec(20, (void*)doorEmTask, (void*)2, 0, (SCE_PRIORITY)2, NULL);
+        pWork->task[0] = SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
+        pWork->task[2] = SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)2, 0, SCE_PRIORITY_2, NULL);
     }
     RMF_OFF(11);
     SceSetEventCancel(true, (void*)hallDoorEnd, NULL, 11, true);
@@ -1132,7 +1132,7 @@ static void hallDoorTask()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    pWork->task[3] = SceExec(20, (void*)doorEmTask, (void*)3, 0, (SCE_PRIORITY)2, NULL);
+    pWork->task[3] = SceExec(SCE_TASK_ANY, (void*)doorEmTask, (void*)3, 0, SCE_PRIORITY_2, NULL);
     CamCtrl.CutCall(0x13);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -1163,7 +1163,7 @@ static void hallDoorEnd()
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SceExec(20, (void*)routeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)routeTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -1279,7 +1279,7 @@ static void bridgeEnd()
     SceEventEnd(0);
     pWork->bridge_sat = SatMgr.create(DataAdr(pG->room_data, 5), 0, &zero_vec, &zero_vec, 3);
     pWork->bridge_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &zero_vec, &zero_vec, 2);
-    SceExec(20, (void*)hitDeleteTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)hitDeleteTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(0x15, false);
     SceExit();
 }
@@ -1303,7 +1303,7 @@ static void boxTask()
             SceSleep(1);
         }
     }
-    SceAtDataSet_exec(0x1B, (SCE_LEVEL)0x14, 0, (void*)bridge2Task, NULL, 1);
+    SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)bridge2Task, NULL, 1);
     SceExit();
 }
 
@@ -1433,7 +1433,7 @@ static void liftEnd()
     pWork->lift_em[0].setFlag(1);
     pWork->lift_em[1].setFlag(1);
     SceSleep(150);
-    SceExec(20, (void*)liftCloseTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)liftCloseTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -1911,13 +1911,13 @@ static void doorEmTask(int no)
 
 static void openBox(int no)
 {
-    OpenBoxMain((OpenBoxType)3, false, 0x5B, no, -1, -1);
-    SceAtDataSet_exec(0x82, (SCE_LEVEL)0x14, 0, (void*)gateTask, NULL, 1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, no, -1, -1);
+    SceAtDataSet_exec(0x82, SCE_LEVEL_ANY, 0, (void*)gateTask, NULL, 1);
 }
 
 static void setOpenedBox(int no)
 {
-    OpenBoxMain((OpenBoxType)3, true, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, no, -1, -1);
     SceExit();
 }
 

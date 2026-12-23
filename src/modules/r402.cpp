@@ -89,10 +89,10 @@ void R402Init()
     setEnemy(0x2C, 0xA5, 0);
     setEnemy(0x2D, 0xA6, 0);
     setEnemy(0x2E, 0xA7, 0);
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     initGate();
-    SceAtDataSet_exec(0x10, (SCE_LEVEL)0x14, 0, (void*)useLever, NULL, 1);
-    SceAtDataSet_exec(0xF, (SCE_LEVEL)0x14, 0, (void*)setAmbush, NULL, 1);
+    SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)useLever, NULL, 1);
+    SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)setAmbush, NULL, 1);
     SceAtSetEnable(0x11, false);
 
     cObjLadder* ladder;
@@ -179,13 +179,13 @@ static void setLadder(u32 no)
 static void setBoxOpen(int no)
 {
     if (no == 0x80) {
-        OpenBoxMain((OpenBoxType)9, true, 0x5B, 0x3D, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, true, 0x5B, 0x3D, -1, -1);
     }
     if (no == 0x81) {
-        OpenBoxMain((OpenBoxType)9, true, 0x5B, 0x3E, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, true, 0x5B, 0x3E, -1, -1);
     }
     if (no == 0x82) {
-        OpenBoxMain((OpenBoxType)9, true, 0x5B, 0x3C, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, true, 0x5B, 0x3C, -1, -1);
     }
     SceExit();
 }
@@ -193,13 +193,13 @@ static void setBoxOpen(int no)
 static void openBox(int no)
 {
     if (no == 0x80) {
-        OpenBoxMain((OpenBoxType)9, false, 0x5B, 0x3D, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, false, 0x5B, 0x3D, -1, -1);
     }
     if (no == 0x81) {
-        OpenBoxMain((OpenBoxType)9, false, 0x5B, 0x3E, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, false, 0x5B, 0x3E, -1, -1);
     }
     if (no == 0x82) {
-        OpenBoxMain((OpenBoxType)9, false, 0x5B, 0x3C, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, false, 0x5B, 0x3C, -1, -1);
     }
 }
 
@@ -266,7 +266,7 @@ static void setAmbush()
     }
     SceEventStart(true);
     SceSetEventCancel(true, (void*)ambushEnd, NULL, -1, true);
-    SceExec(20, (void*)gateTask, (void*)1, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gateTask, (void*)1, 2, SCE_PRIORITY_2, NULL);
     CamCtrl.CutCall(11);
     for (j = 0; j < 20; j++) {
         SceSleep(1);
@@ -283,7 +283,7 @@ static void setAmbush()
 
 static void ambushEnd()
 {
-    SceExec(20, (void*)gateTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 2, SCE_PRIORITY_2, NULL);
     pWork->em[0x5D].setPos(Pos228);
     pWork->em[0x5E].setPos(Pos229);
     pWork->em[0x5F].setPos(Pos230);
@@ -584,13 +584,13 @@ static void enemyTask()
                 if (!RMF_CK(22)) {
                     if (MercSysWk.kill_cnt >= 20 && (pWork->em[0x38].isActive() != 1 || !RMF_CK(47))) {
                         RMF_ON(22);
-                        SceExec(20, (void*)openDoorL, NULL, 0, (SCE_PRIORITY)2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)openDoorL, NULL, 0, SCE_PRIORITY_2, NULL);
                     }
                 } else if (!RMF_CK(23)) {
                     if (pWork->door_wait >= 150) {
                         if (MercSysWk.kill_cnt >= 90) {
                             RMF_ON(23);
-                            SceExec(20, (void*)openDoorR, NULL, 0, (SCE_PRIORITY)2, NULL);
+                            SceExec(SCE_TASK_ANY, (void*)openDoorR, NULL, 0, SCE_PRIORITY_2, NULL);
                         }
                     } else {
                         pWork->door_wait++;

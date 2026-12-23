@@ -113,7 +113,7 @@ void R227Init()
         } else {
             RMF_OFF(1);
         }
-        SceExec(20, (void*)startScene, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startScene, NULL, 0, SCE_PRIORITY_2, NULL);
         EvtMgr.SetFunc("evt_r227s00_func", (u32)evtFunc00);
         EvtMgr.SetFunc("evt_r227s01_func", (u32)evtFunc01);
         EvtMgr.SetFunc("evt_r227s02_func", (u32)evtFunc02);
@@ -169,10 +169,10 @@ static void openBox(int no, bool opened)
 {
     switch (no) {
     case 0:
-        OpenBoxMain((OpenBoxType)8, opened, 0x5B, 0xBC, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, opened, 0x5B, 0xBC, -1, -1);
         break;
     case 1:
-        OpenBoxMain((OpenBoxType)8, opened, 0x5B, 0xA1, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, opened, 0x5B, 0xA1, -1, -1);
         break;
     }
 }
@@ -427,9 +427,9 @@ static void liftEnemyTask()
     if (pG->not_easy) {
         pWork->em[17].setEm(0x86, -1, true, true, true);
     }
-    SceExec(20, (void*)fallTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)fallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(360);
-    SceExec(20, (void*)resetTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)resetTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -490,7 +490,7 @@ static void useLift()
     SceAtSetEnable(0xD, true);
     SceAtSetEnable(0xF, true);
     SceAtSetEnable(0x14, true);
-    SceExec(20, (void*)liftEnemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)liftEnemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SndCall(6, 9, &pWork->lift->pos, 0, 0, NULL);
 
     float y = 0.0f;
@@ -562,7 +562,7 @@ static void initLift()
             SceAtSetEnable(0x14, false);
             SceAtSetParent(0xE, pWork->lift, 0);
             SceAtSetParent(3, pWork->lift, 0);
-            SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)useLift, NULL, 1);
+            SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)useLift, NULL, 1);
         } else {
             SceAtSetEnable(0xA, true);
             SceAtSetEnable(0xB, true);
@@ -570,15 +570,15 @@ static void initLift()
             SceAtSetEnable(0xD, false);
             SceAtSetEnable(0x10, false);
             setLiftY(0.0f);
-            SceExec(20, (void*)liftStay, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)liftStay, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (getRoomEtcRack(5, &pWork->rack[0], 1) && !RSF_CK(pG->room_no, 1)) {
             pWork->rack[0]->setRange(0.0f, 0.0f, 3000.0f, 0.0f);
-            SceExec(20, (void*)rackTask0, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)rackTask0, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (getRoomEtcRack(9, &pWork->rack[1], 1) && !RSF_CK(pG->room_no, 2)) {
             pWork->rack[1]->setRange(0.0f, 0.0f, 0.0f, 3000.0f);
-            SceExec(20, (void*)rackTask1, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)rackTask1, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         for (u32 i = 0; i < BOX_MAX; i++) {
             if (getRoomEtcBox(barrel_tbl[i], &pWork->box[i], 1)) {
@@ -593,7 +593,7 @@ static void initLift()
 static void setEnemyAgain()
 {
     SceSleep(1);
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em[5].setPtr(0xF0, -1, false);
     pWork->em[6].setPtr(0xF1, -1, false);
     pWork->em[7].setPtr(0xF2, -1, false);
@@ -615,7 +615,7 @@ static void setEnemyAgain()
 static void lookEnemy()
 {
     RSF_ON(pG->room_no, 8);
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em[5].setEm(0xF0, -1, false, true, true);
     pWork->em[6].setEm(0xF1, -1, false, true, true);
     pWork->em[7].setEm(0xF2, -1, false, true, true);
@@ -742,19 +742,19 @@ static void lookSwitch()
 static void setEnemyEvent()
 {
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)lookSwitch, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)lookSwitch, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 8)) {
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)lookEnemy, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)lookEnemy, NULL, 1);
     } else {
-        SceExec(20, (void*)setEnemyAgain, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEnemyAgain, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
 static void initGondola()
 {
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)useGondola, (void*)0, 1);
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)useGondola, (void*)1, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)useGondola, (void*)0, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)useGondola, (void*)1, 1);
 
     cObj* obj = SmdGetObjPtr(0xA2);
     Vec move = { 0.0f, 6850.0f, 0.0f };
@@ -863,9 +863,9 @@ static void evtFunc00(Event* evt, u32 arg)
                 if (evt->frame >= 16) {
                     evt->ActBtnInit();
                     if (!RMF_CK(1)) {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)pushButton, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 }
             } else {

@@ -63,10 +63,10 @@ void R10bInit()
     cObj1c* obj;
 
     pWork = (R10B_WORK*)mem_calloc(sizeof(R10B_WORK), NULL, 0, true, 13, 16);
-    SceExec(20, (void*)bossTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 2, SCE_PRIORITY_2, NULL);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)evt00Task, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)evt00Task, NULL, 1);
     }
     EvtMgr.SetFunc("evt_r10bs00_func", (u32)Evt_R10BS00_Func);
     EvtMgr.SetFunc("evt_r10bs10_func", (u32)Evt_R10BS10_Func);
@@ -194,7 +194,7 @@ static void bossTask()
             EvtMgr.EvtPosSet(123990.0f, -50000.0f, 1733.15f, 0.77766f);
             GamePointBossReset();
             pWork->boss = EmSetFromList2(0xA1, 1);
-            SceExec(20, (void*)bossDeadTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)bossDeadTask, NULL, 0, SCE_PRIORITY_2, NULL);
             CamCtrl.Comeback(0);
             LightMgr.update(0, 0);
             FadeIn(1, 40);

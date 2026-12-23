@@ -74,17 +74,17 @@ void R108Init()
 {
     SYS_OFF(SYSTEM_FLAG_14);
     pWork = (R108_WORK*)mem_calloc(sizeof(R108_WORK), NULL, 0, true, 13, 16);
-    SceExec(20, (void*)battleTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)battleTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     r108_initPuzzle(0x31, 0x32, 0x33, 2);
-    SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)doorTask, NULL, 1);
-    SceExec(20, (void*)bellTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EmReadSearch(0x17, NULL, 0);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)termTask, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)termTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(18, (SCE_LEVEL)20, 0, (void*)sceneTask, NULL, 1);
+        SceAtDataSet_exec(18, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     }
     SceAtSetActColor(4, (SCEAT_ACT_COL)1);
 }
@@ -254,12 +254,12 @@ void r108_initPuzzle(u32 dial, u32 left, u32 right, u32 mes)
         item->setNoSuspend(1);
     }
     if (!SCF_CK(SCENARIO_FLAG_10)) {
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)puzzleTask, NULL, 1);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)puzzleTask, NULL, 1);
     } else {
         pDoorL->pos.x += 220.0f;
         pDoorR->pos.x -= 220.0f;
         if (!Flg_ck(pG->item_flag, 1)) {
-            SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)itemTask, NULL, 1);
+            SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
             SceAtPtr(10)->act_type = 0x28;
         }
     }
@@ -362,7 +362,7 @@ static void puzzleTask()
         if (solved == true) {
             openDoor();
             SCF_ON(SCENARIO_FLAG_10);
-            SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)itemTask, NULL, 1);
+            SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
             SceAtPtr(10)->act_type = 0x28;
             break;
         }

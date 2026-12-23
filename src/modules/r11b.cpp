@@ -60,7 +60,7 @@ static const AtEffInfo eff_info = {
 
 void R11bInit()
 {
-    SceExec(20, (void*)boatTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)boatTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SCF_ON(SCENARIO_FLAG_1C);
     SCF_ON(SCENARIO_FLAG_1E);
     SCF_ON(SCENARIO_FLAG_27);
@@ -69,13 +69,13 @@ void R11bInit()
     Flg_off(pG->door_flag, 0x23);
     pWork = (R11B_WORK*)mem_calloc(sizeof(R11B_WORK), NULL, 0, true, 13, 16);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EvtMgr.SetFunc("evt_r11bs00_func", (u32)Evt_R11BS00_Func);
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 2, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
     if (RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)waitTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)waitTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     EM_LIST* list = &pG->em_list[0x3C];
     list->set_no = 0;
@@ -99,7 +99,7 @@ void R11bInit()
             pWork->boat->setAng(ang);
             if (!RSF_CK(pG->room_no, 0)) {
                 RSF_ON(pG->room_no, 0);
-                SceExec(20, (void*)evt00Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)evt00Task, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
     }
@@ -109,8 +109,8 @@ void R11bInit()
         setEmAlive();
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)emSceneTask, NULL, 1);
-        SceExec(20, (void*)bgmTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emSceneTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
     }
     Vec pos;
     Vec ang;
@@ -182,7 +182,7 @@ void R11bInit()
     pWork->em_shore[5].setPtr(0x58, -1, false);
     pWork->em_shore[6].setPtr(0x59, -1, false);
     pWork->em_shore[7].setPtr(0x5A, -1, false);
-    SceExec(20, (void*)R11bEmSet, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)R11bEmSet, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R11bMain()
@@ -379,7 +379,7 @@ static void evt00Task()
     SYS_OFF(SYSTEM_FLAG_15);
     STA_OFF(STATUS_FLAG_34);
     SndBgmTblSet(0x11B, 1);
-    SceExec(20, (void*)waitTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)waitTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!skip) {
         OpeSetOpenTerm((OpeMdtNo)8, 0, 0.0f, 0.0f, 0.0f, 0.0f);
     }

@@ -21,9 +21,9 @@ void R30eInit()
     pWork = (R30E_WORK*)mem_calloc(sizeof(R30E_WORK), NULL, 0, true, 13, 16);
     setEnemies();
     if (!SCF_CK(SCENARIO_FLAG_4D)) {
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
-        SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 

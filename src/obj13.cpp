@@ -514,7 +514,7 @@ static void Ladder_ClimbCk(cObjLadder* obj)
     if (ABSF(vec.y) > 500.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)8, (SCE_PRIORITY)5, (void*)Ladder_ClimbAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set((ACTION_TYPE)8, SCE_PRIORITY_5, (void*)Ladder_ClimbAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Ladder_ClimbAct(cObjLadder* obj)
@@ -963,9 +963,9 @@ static void Ladder_PushCk(cObjLadder* obj)
         return;
     }
     if (wk->flag & 4) {
-        ActBtn.set((ACTION_TYPE)0xA, (SCE_PRIORITY)5, (void*)Ladder_PushAct, obj, 0x20, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0xA, SCE_PRIORITY_5, (void*)Ladder_PushAct, obj, 0x20, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     } else {
-        ActBtn.set((ACTION_TYPE)0xA, (SCE_PRIORITY)5, (void*)Ladder_PushAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0xA, SCE_PRIORITY_5, (void*)Ladder_PushAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 
@@ -1084,7 +1084,7 @@ static void Ladder_ResetCk(cObjLadder* obj)
     if (ABSF(obj->pos.y - pPL->pos.y) > 500.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)0xB, (SCE_PRIORITY)5, (void*)Ladder_ResetAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set((ACTION_TYPE)0xB, SCE_PRIORITY_5, (void*)Ladder_ResetAct, obj, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Ladder_ResetAct(cObjLadder* obj)

@@ -54,8 +54,8 @@ void R211Init()
             obj->setNoSuspend(1);
         }
     } else {
-        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)grailLook, NULL, 1);
-        SceExec(20, (void*)grailTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)grailLook, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)grailTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (ItemMgr.num(0x6E)) {
             RMF_ON(0);
         }
@@ -69,8 +69,8 @@ void R211Init()
             obj->setNoSuspend(1);
         }
     } else {
-        SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)grailLook, (void*)1, 1);
-        SceExec(20, (void*)grailTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)grailLook, (void*)1, 1);
+        SceExec(SCE_TASK_ANY, (void*)grailTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
         if (ItemMgr.num(0x6F)) {
             RMF_ON(1);
         }
@@ -78,7 +78,7 @@ void R211Init()
     if (RSF_CK(pG->room_no, 2)) {
         SmdGetObjPtr(0x1B)->be_flag &= ~0x2;
     } else {
-        SceAtDataSet_exec(0, (SCE_LEVEL)0x14, 0, (void*)doorLook, NULL, 1);
+        SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
     }
     if (RMF_CK(0) && RMF_CK(1)) {
         setEm(0xAA, -1, false, true, false);
@@ -203,10 +203,10 @@ static void openBox(int no)
 {
     switch (no) {
     case 0:
-        OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x7A, 0x79, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 0x1A, 0x7A, 0x79, -1);
         break;
     case 1:
-        OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x7B, 0x7C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 0x1A, 0x7B, 0x7C, -1);
         break;
     }
 }
@@ -215,10 +215,10 @@ static void setBoxOpen(int no)
 {
     switch (no) {
     case 0:
-        OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x7A, 0x79, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 0x1A, 0x7A, 0x79, -1);
         break;
     case 1:
-        OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x7B, 0x7C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 0x1A, 0x7B, 0x7C, -1);
         break;
     }
     SceExit();

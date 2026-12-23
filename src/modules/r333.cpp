@@ -86,25 +86,25 @@ void R333Init()
     EstSet(NULL, -1, NULL, NULL, 1, 11, 1, 2, NULL, NULL);
     EvtMgr.SetFunc("evt_r333s00_func", (u32)Evt_R333S00_Func);
     EvtMgr.SetFunc("evt_r333s10_func", (u32)Evt_R333S10_Func);
-    SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)useKey, NULL, 1);
-    SceExec(20, (void*)waitKey, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)dummyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)hitSound, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)useKey, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)waitKey, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)dummyTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)hitSound, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)R333EventS00, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)R333EventS00, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)R333EventS10, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)R333EventS10, NULL, 1);
     }
     pWork->str_id = 0xFFFFFFFF;
     if (!RSF_CK(pG->room_no, 3)) {
         pWork->str_id = SndStrReq(1, 0x3A, 0x80000001, 0, 0, 0.0f);
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)doorCut, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)doorCut, NULL, 1);
     } else {
         EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 5, NULL, NULL);
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(17, (SCE_LEVEL)20, 0, (void*)saveContinue, NULL, 1);
+        SceAtDataSet_exec(17, SCE_LEVEL_ANY, 0, (void*)saveContinue, NULL, 1);
     }
 
     pWork->boat.setEm(0xFE, -1, true, true, true);
@@ -114,12 +114,12 @@ void R333Init()
     setTexBlend();
     SPF_ON(STOP_FLAG_0D);
     DPF_ON(DISP_FLAG_07);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)splash07, NULL, 1);
-    SceAtDataSet_exec(16, (SCE_LEVEL)20, 0, (void*)splash0A, NULL, 1);
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)rockFall05, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)rockFall04, NULL, 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)rockFall02, NULL, 1);
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)rockFall03, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)splash07, NULL, 1);
+    SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)splash0A, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)rockFall05, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)rockFall04, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)rockFall02, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)rockFall03, NULL, 1);
     SmdSetTrans(0x70, 0);
     SmdSetTrans(0x74, 0);
     SmdSetTrans(0x78, 0);
@@ -177,7 +177,7 @@ void R333EventS00()
     DPF_ON(DISP_FLAG_07);
     SceSleep(15);
     for (u32 i = 0; i < 150; i++) {
-        ActBtn.set((ACTION_TYPE)0x31, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0x10, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x31, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0x10, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     SceExit();
@@ -204,7 +204,7 @@ void R333EventS10()
     FadeOut(2, 0);
     SceSleep(90);
     SetGameTime();
-    SceExec(20, (void*)ending, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ending, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventEnd(0);
     SceExit();
 }

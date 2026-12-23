@@ -35,7 +35,7 @@ void R315Init()
     pWork = (R315_WORK*)mem_calloc(sizeof(R315_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 0)) {
         RSF_ON(pG->room_no, 0);
-        SceExec(20, (void*)startEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceSetItemEvent(4, 0x83, 1, 4, (void*)openLocker, (void*)setLockerOpen, (void*)0x14, false);
     SceSetItemEvent(3, 0x82, 3, 3, (void*)openDoor, (void*)setDoorOpen, (void*)0x1F, false);
@@ -118,12 +118,12 @@ static void startEvent()
 
 static void openLocker(int no)
 {
-    OpenBoxMain((OpenBoxType)7, false, 0x18, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, false, 0x18, no, -1, -1);
 }
 
 static void setLockerOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)7, true, -1, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, true, -1, no, -1, -1);
     SceExit();
 }
 

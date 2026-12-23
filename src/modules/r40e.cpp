@@ -60,26 +60,26 @@ void R40eInit()
     if (!RSF_CK(pG->room_no, 2)) {
         EmReadSearch((u8)GetEmIdFromList(0xDD), NULL, 0);
         if (!RSF_CK(pG->room_no, 1)) {
-            SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)bossEvent, NULL, 1);
+            SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bossEvent, NULL, 1);
         } else {
-            SceExec(20, (void*)bossTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         pWork->lift.setReverse(true);
         SceAtSetEnable(5, true);
     } else {
         SceAtSetEnable(5, false);
         if (!Flg_ck(pG->item_flag, 27)) {
-            SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     EvtMgr.SetFunc("evt_r40es00_func", (u32)Evt_R40ES00_Func);
     EvtMgr.SetFunc("evt_r40es99_func", (u32)Evt_R40ES00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)escape, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)escape, NULL, 1);
     }
     TexRenderInit(&pWork->rnd, 0, (RTX_REPTYPE)1);
     if (!RSF_CK(pG->room_no, 3)) {
-        SceExec(20, (void*)startEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -178,7 +178,7 @@ static void moveLift(u32 no)
             belt->model_info->tex_speed_u = -0.05f;
         }
     }
-    SceExec(20, (void*)liftCamera, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)liftCamera, (void*)no, 0, SCE_PRIORITY_2, NULL);
     switch (no) {
     case 0:
     case 1:
@@ -221,8 +221,8 @@ static void liftTask(u32 no)
 
 static void initLift()
 {
-    SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)liftTask, NULL, 1);
-    SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)liftTask, (void*)1, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)liftTask, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)liftTask, (void*)1, 1);
     cObj* obj = SmdGetObjPtr(9);
     Vec move = { 0.0f, 11656.0f, 0.0f };
     pWork->lift.initMove1_pos(obj, 210, move, 20.0f, 20.0f);
@@ -240,7 +240,7 @@ static void bossEventEnd()
     pPL->setNoSuspend(0);
     pG->em_list[0xDD] = pG->em_list[0xDE];
     EmListSetAlive(0xDD, true);
-    SceExec(20, (void*)bossTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -278,7 +278,7 @@ static void bossTask()
         SceSleep(1);
     }
     SndRoomStrStop(3);
-    SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(60);
     RSF_ON(pG->room_no, 2);
     moveLift(2);
@@ -314,7 +314,7 @@ static void escape()
     SndRoomBgmStop(1, 0);
     EvtMgr.EvtReadExec("event/evd/r40es00.evd", 0, 0);
     SceSleep(1);
-    SceExec(20, (void*)endingTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)endingTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventEnd(0);
     SceExit();
 }

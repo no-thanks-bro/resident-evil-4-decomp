@@ -36,12 +36,12 @@ static void setOpenedBox(u32 no);
 void R326Init()
 {
     pWork = (R326_WORK*)mem_calloc(sizeof(R326_WORK), NULL, 0, true, 13, 16);
-    SceExec(20, (void*)objTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)objTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(3, 0x80, 0, 3, (void*)setOpenedBox, (void*)openBox, NULL, false);
     SceSetItemEvent(4, 0x81, 1, 4, (void*)setOpenedBox, (void*)openBox, (void*)1, false);
     SceSetItemEvent(5, -1, 2, 5, (void*)setOpenedBox, (void*)openBox, (void*)2, false);
     PlRegistMotion(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-    SceExec(20, (void*)subCharTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)subCharTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R326Main()
@@ -53,7 +53,7 @@ static void subCharTask()
     SceSleep(1);
     if (pSUB) {
         SubCharRegistMotion(DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38));
-        SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)subCharLook, NULL, 1);
+        SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)subCharLook, NULL, 1);
     }
     SceExit();
 }

@@ -115,8 +115,8 @@ void R317Init()
         pWork->level = 0;
     }
     R317Elevator2Init();
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)SceElevator2Main, &elevator_up, 1);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)SceElevator2Main, &elevator_down, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)SceElevator2Main, &elevator_up, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)SceElevator2Main, &elevator_down, 1);
     EvtMgr.SetFunc("evt_r317s00_func", (u32)Evt_R317S00_Func);
     EvtMgr.SetFunc("evt_r317s01_func", (u32)Evt_R317S01_Func);
     EvtMgr.SetFunc("evt_r317s02_func", (u32)Evt_R317S02_Func);
@@ -135,14 +135,14 @@ void R317Init()
     EvtMgr.SetFunc("evt_r317s99_func", (u32)Evt_R317S05_Func);
     if (!RSF_CK(pG->room_no, 0)) {
         if (!RSF_CK(pG->room_no, 2)) {
-            SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)R317EventS00, NULL, 1);
+            SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)R317EventS00, NULL, 1);
         } else {
-            SceExec(20, (void*)R317EventS00, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)R317EventS00, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     EstSet(NULL, -1, NULL, NULL, 1, 0, 0x2001, 3, NULL, NULL);
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)saveGame, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)saveGame, NULL, 1);
     }
     SCF_ON(SCENARIO_FLAG_4F);
 }
@@ -559,7 +559,7 @@ void Evt_R317S00_Func(Event* evt, u32)
             if (RMF_CK(0)) {
                 int disp = !RMF_CK(10) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, (void*)pushButton0, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton0, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -606,7 +606,7 @@ void Evt_R317S01_Func(Event* evt, u32)
             if (RMF_CK(4)) {
                 int disp = !RMF_CK(14) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, (void*)pushButton4, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton4, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -661,7 +661,7 @@ void Evt_R317S03_Func(Event* evt, u32)
             if (RMF_CK(5)) {
                 int disp = !RMF_CK(15) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, (void*)pushButton5, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton5, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -732,7 +732,7 @@ void Evt_R317S07_Func(Event* evt, u32)
             if (RMF_CK(1)) {
                 int disp = !RMF_CK(11) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, (void*)pushButton1, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton1, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -784,7 +784,7 @@ void Evt_R317S09_Func(Event* evt, u32)
             if (RMF_CK(2)) {
                 int disp = !RMF_CK(12) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, (void*)pushButton2, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton2, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -836,7 +836,7 @@ void Evt_R317S11_Func(Event* evt, u32)
             if (RMF_CK(3)) {
                 int disp = !RMF_CK(13) ? 4 : 3;
                 evt->ActBtnInit();
-                ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, (void*)pushButton3, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
+                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)pushButton3, NULL, 0x42, (ActionButton::DISP_FLAG)disp,
                            ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
@@ -893,7 +893,7 @@ void Evt_R317S13_Func(Event* evt, u32)
                 disp = RMF_CK(16) ? 2 : 13;
             }
             evt->ActBtnInit();
-            ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)disp, ACTION_FUNC_TYPE_CALL,
+            ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)disp, ACTION_FUNC_TYPE_CALL,
                        NULL);
             int level = pWork->level;
             int num = 17;

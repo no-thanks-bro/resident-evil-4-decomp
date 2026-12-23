@@ -20,7 +20,7 @@ void R22bInit()
     pWork = (R22B_WORK*)mem_calloc(sizeof(R22B_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r22bs00_func", (u32)Evt_R22bS00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)R22bEventS00, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)R22bEventS00, NULL, 2, SCE_PRIORITY_2, NULL);
         EvtMgr.EvtReadMram("event/evd/r22bs00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
     }
 }

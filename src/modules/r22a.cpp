@@ -40,20 +40,20 @@ static void liftUp();
 void R22aInit()
 {
     pWork = (R22A_WORK*)mem_calloc(sizeof(R22A_WORK), NULL, 0, true, 13, 16);
-    SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)ladderTask, NULL, 1);
-    SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)ladderTask, (void*)1, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)ladderTask, NULL, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ladderTask, (void*)1, 1);
     EvtMgr.SetFunc("evt_r22as00_func", (u32)Evt_R22AS00_Func);
     EvtMgr.SetFunc("evt_r22as99_func", (u32)Evt_R22AS00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
         SceAtSetEnable(6, true);
-        SceAtDataSet_exec(6, (SCE_LEVEL)0x14, 0, (void*)R22A_Event, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)R22A_Event, NULL, 1);
         EvtMgr.EvtReadMram("event/evd/r22as00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
     } else {
         SceAtSetEnable(6, false);
     }
     SmdSetTrans(0x50, 0);
-    SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)liftDown, NULL, 1);
-    SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)liftUp, NULL, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)liftDown, NULL, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)liftUp, NULL, 1);
     if (SYS_CK(SYSTEM_FLAG_17)) {
         SmdGetObjPtr(0x4F)->be_flag |= 0x20;
         SmdGetObjPtr(0x4F)->pos.y = -8500.0f;

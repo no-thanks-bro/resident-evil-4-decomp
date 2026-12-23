@@ -41,11 +41,11 @@ void R30aInit()
         SndBgmTblSetDisable(3, false);
         SCF_OFF(SCENARIO_FLAG_34);
         if (!RSF_CK(pG->room_no, 0)) {
-            SceExec(20, (void*)startEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     } else {
         if (!RSF_CK(pG->room_no, 1)) {
-            SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)ambushEvent, NULL, 1);
+            SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ambushEvent, NULL, 1);
             EvtMgr.EvtReadMram("event/evd/r30as10.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         }
         initLift();
@@ -106,7 +106,7 @@ static void moveLift(u32 no)
             belt->model_info->tex_speed_u = -0.05f;
         }
     }
-    SceExec(20, (void*)liftCamera, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)liftCamera, (void*)no, 0, SCE_PRIORITY_2, NULL);
     pWork->lift.addChild(pPL);
     pPL->setNoSuspend(1);
     if (no == 0) {
@@ -159,8 +159,8 @@ static void moveLift(u32 no)
 
 static void initLift()
 {
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)moveLift, NULL, 1);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)moveLift, (void*)1, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)moveLift, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)moveLift, (void*)1, 1);
     SceAtSetEnable(5, false);
     SceAtSetEnable(6, true);
     cObj* obj = SmdGetObjPtr(9);

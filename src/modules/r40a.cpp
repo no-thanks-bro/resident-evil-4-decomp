@@ -27,30 +27,30 @@ static void playerLand();
 
 static void openLid(int no)
 {
-    OpenBoxMain((OpenBoxType)7, false, 0x18, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, false, 0x18, no, -1, -1);
 }
 
 static void setLidOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)7, true, -1, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, true, -1, no, -1, -1);
     SceExit();
 }
 
 static void openShelf(int no)
 {
     if (no == 0x19) {
-        OpenBoxMain((OpenBoxType)0, false, 3, 0x19, 0x1A, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 3, 0x19, 0x1A, -1);
     } else {
-        OpenBoxMain((OpenBoxType)0, false, 3, 0x1B, 0x1C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 3, 0x1B, 0x1C, -1);
     }
 }
 
 static void setShelfOpen(int no)
 {
     if (no == 0x19) {
-        OpenBoxMain((OpenBoxType)0, true, -1, 0x19, 0x1A, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, -1, 0x19, 0x1A, -1);
     } else {
-        OpenBoxMain((OpenBoxType)0, true, -1, 0x1B, 0x1C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, -1, 0x1B, 0x1C, -1);
     }
     SceExit();
 }
@@ -59,15 +59,15 @@ void R40aInit()
 {
     pWork = (R40A_WORK*)mem_calloc(sizeof(R40A_WORK), NULL, 0, true, 13, 16);
     EmReadSearch(0x1F, NULL, 0);
-    SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)setEnemiesAt, NULL, 1);
-    SceExec(20, (void*)setEnemiesItem, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)setEnemiesAt, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)setEnemiesItem, NULL, 0, SCE_PRIORITY_2, NULL);
     if (pG->room_no_old == 0x407) {
         cEmWrap em;
         em.setEm(0x65, -1, true, true, true);
         em.setFlag(1);
     }
     if (pG->room_no_old == 0x406) {
-        SceExec(20, (void*)playerLand, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)playerLand, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceSetItemEvent(8, 0x80, 1, 9, (void*)openLid, (void*)setLidOpen, (void*)0x17, false);
     SceSetItemEvent(9, 0x87, 2, 8, (void*)openShelf, (void*)setShelfOpen, (void*)0x19, false);

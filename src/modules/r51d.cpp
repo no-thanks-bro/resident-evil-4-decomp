@@ -49,7 +49,7 @@ void R51dInit()
     EmReadSearch(GetEmIdFromList(0), NULL, 0);
     SceAtSetActColor(6, (SCEAT_ACT_COL)1);
     SceAtSetActColor(7, (SCEAT_ACT_COL)1);
-    SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R51dMain()
@@ -123,7 +123,7 @@ static void startEnd()
         em->em_flag |= 3;
         em->atari_info.on();
     }
-    SceExec(20, (void*)endTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)endTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventEnd(0);
     SceExit();
 }

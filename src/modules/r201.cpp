@@ -99,7 +99,7 @@ void R201Init()
         SceAtSetActColor(0x25, (SCEAT_ACT_COL)1);
     }
     if (!SceAtItemFlgCk(0x80)) {
-        SceAtDataSet_exec(0x20, (SCE_LEVEL)0x14, 0, (void*)itemEvent, NULL, 1);
+        SceAtDataSet_exec(0x20, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
         SceAtSetEnable(0x80, true);
         cModel* item = SceAtItemModelPtr(0x80);
         if (item) {
@@ -108,7 +108,7 @@ void R201Init()
     }
     SceAtSetEnable(0x29, false);
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(0xF, (SCE_LEVEL)0x14, 0, (void*)prisonerEvent, NULL, 1);
+        SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)prisonerEvent, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 0)) {
         cEmWrap em;
@@ -117,7 +117,7 @@ void R201Init()
         if (em.getPtr()) {
             ((cEm10*)em.getPtr())->setEvtMotion(DataAdr(pG->room_data, 32), 0, DataAdr(pG->room_data, 33), 0);
         }
-        SceAtDataSet_exec(0x10, (SCE_LEVEL)0x14, 0, (void*)prisonerTask, NULL, 1);
+        SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)prisonerTask, NULL, 1);
     } else {
         cObj* obj = SmdGetObjPtr(0x57);
         if (obj) {
@@ -125,15 +125,15 @@ void R201Init()
         }
         if (SYS_CK(SYSTEM_FLAG_17) || pG->room_no_old == 0x203 || pG->room_no_old == 0xFFF) {
             if (RSF_CK(pG->room_no, 5)) {
-                SceAtDataSet_exec(0xC, (SCE_LEVEL)0x14, 0, (void*)chaseTask, NULL, 1);
+                SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)chaseTask, NULL, 1);
             }
         }
     }
     pWork->gate_y = SmdGetObjPtr(0x53)->pos.y;
     if (!Flg_ck(pG->door_flag, 16)) {
         moveGate(0, 1);
-        SceAtDataSet_exec(0xB, (SCE_LEVEL)0x14, 0, (void*)lookGate, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)lookGate, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else if (RSF_CK(pG->room_no, 1)) {
         moveGate(1, 1);
     } else {
@@ -146,7 +146,7 @@ void R201Init()
         if (!RSF_CK(pG->room_no, 5)) {
             pWork->barred->setClosed();
             pWork->sw->setClosed();
-            SceExec(20, (void*)fireTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)fireTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             pWork->barred->setOpened();
             pWork->sw->setOpened();
@@ -160,12 +160,12 @@ void R201Init()
     if (!SCF_CK(SCENARIO_FLAG_0F)) {
         pWork->evd = DC.setData(EvtMgr.NameChange("evd/r201s00.evd"));
         EmReadSearch(0x1B, NULL, 0);
-        SceAtDataSet_exec(8, (SCE_LEVEL)0x14, 0, (void*)startEvent, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
     } else {
         EmReadSearch(0x1B, NULL, 0);
     }
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(9, (SCE_LEVEL)0x14, 0, (void*)knockTask, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)knockTask, NULL, 1);
     }
     Vec pos;
     Vec ang;
@@ -187,7 +187,7 @@ void R201Init()
         ang.z = 0.0f;
         pWork->bell[1] = SetObjBell(DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), &pos, &ang);
     }
-    SceExec(20, (void*)bellTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(0x26, 0x8F, 0xC, 0x10, (void*)openBoxTask, (void*)setOpenedBox, NULL, false);
     SceSetItemEvent(0x27, 0x90, 0xD, 0x11, (void*)openBoxTask, (void*)setOpenedBox, (void*)1, false);
     SceAtPtr(0x26)->act_type = 1;
@@ -203,7 +203,7 @@ static void openBox(int no, bool opened)
 {
     switch (no) {
     case 0: {
-        OpenBoxMain((OpenBoxType)0x15, opened, 0x15, 0x63, -1, -1);
+        OpenBoxMain(OPEN_BOX_FALL_TILT, opened, 0x15, 0x63, -1, -1);
         cObj* obj = SmdGetObjPtr(0x63);
         if (obj) {
             obj->pos.x = 4569.0f;
@@ -220,7 +220,7 @@ static void openBox(int no, bool opened)
         break;
     }
     case 1: {
-        OpenBoxMain((OpenBoxType)0x16, opened, 0x15, 0x40, -1, -1);
+        OpenBoxMain(OPEN_BOX_FALL, opened, 0x15, 0x40, -1, -1);
         cObj* obj = SmdGetObjPtr(0x40);
         if (obj) {
             obj->pos.x = 24520.0f;
@@ -337,7 +337,7 @@ static void setWall()
 {
     if (!RSF_CK(pG->room_no, 9)) {
         moveWall(1, 1);
-        SceAtDataSet_exec(0x22, (SCE_LEVEL)0x14, 0, (void*)wallCloseEvent, NULL, 1);
+        SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)wallCloseEvent, NULL, 1);
     } else if (RSF_CK(pG->room_no, 6) && RSF_CK(pG->room_no, 7) && RSF_CK(pG->room_no, 8)) {
         moveWall(1, 1);
         SceAtSetEnable(0x94, false);
@@ -348,8 +348,8 @@ static void setWall()
         moveWall(0, 1);
     }
     setPieces();
-    SceExec(20, (void*)pieceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(0x1B, (SCE_LEVEL)0x14, 0, (void*)lookPieces, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)pieceTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)lookPieces, NULL, 1);
 }
 
 /* The wall goes down or up; `now` = without the movement. */
@@ -684,7 +684,7 @@ static void moveGate(int open, int now)
         } else {
             SndCall(6, 0x26, NULL, 0, 0, NULL);
         }
-        SceExec(20, (void*)gateAtTask, (void*)open, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gateAtTask, (void*)open, 0, SCE_PRIORITY_2, NULL);
         if (open == true) {
             EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 10, 1, 0, NULL, NULL);
         } else {
@@ -750,7 +750,7 @@ static void chaseTask()
     pWork->em[0].setPtr(0x57, 2, false);
     pWork->em[1].setPtr(0x5B, 2, false);
     pWork->em[2].setPtr(0x5C, 2, false);
-    SceExec(20, (void*)chaseTask2, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)chaseTask2, NULL, 0, SCE_PRIORITY_2, NULL);
     AreaGetCenterPos(pos, SceAtPtr(0xD)->area);
     pWork->em[0].setGoto(&pos, 2);
     while (pWork->em[0].ckGoto()) {
@@ -782,7 +782,7 @@ static void fireStopEnd()
     SceEventEnd(0);
     pPL->setNoSuspend(0);
     if (RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(0xC, (SCE_LEVEL)0x14, 0, (void*)chaseTask, NULL, 1);
+        SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)chaseTask, NULL, 1);
     }
     SceExit();
 }
@@ -853,7 +853,7 @@ static void prisonerTask()
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 0, 0, NULL, NULL);
     SndRoomStrStart(1, 0, true);
     SceAtSetEnable(0x29, true);
-    SceAtDataSet_exec(0x11, (SCE_LEVEL)0x14, 0, (void*)gateCloseEvent, NULL, 1);
+    SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)gateCloseEvent, NULL, 1);
     SceSleep(17);
     cObj* obj = SmdGetObjPtr(0x57);
     if (obj) {
@@ -884,7 +884,7 @@ static void prisonerTask()
     SceAtSetEnable(0x11, false);
     SndRoomStrStop(3);
     if (RSF_CK(pG->room_no, 5)) {
-        SceAtDataSet_exec(0xC, (SCE_LEVEL)0x14, 0, (void*)chaseTask, NULL, 1);
+        SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)chaseTask, NULL, 1);
     }
     SceExit();
 }
@@ -961,7 +961,7 @@ static void fireTask(int stop)
         do {
             if (pWork->sw && pWork->sw->ckOpen() == true) {
                 SndCall(6, 0x23, NULL, 0, 0, NULL);
-                SceExec(20, (void*)fireStopEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)fireStopEvent, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             }
             SceSleep(1);

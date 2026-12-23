@@ -75,7 +75,7 @@ bool cEmPatrol::SetPatrol(int no, tagVec* pos, int num, u8 level, bool flag)
     if (!SetControl(no, pos, num, flag)) {
         return false;
     }
-    SceExec(20, (void*)TaskMove, this, level, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)TaskMove, this, level, SCE_PRIORITY_2, NULL);
     return true;
 }
 
@@ -104,7 +104,7 @@ bool cEmRouteRun::SetRouteRun(int no, tagVec* pos, int num, u8 level, bool flag)
     if (!SetControl(no, pos, num, flag)) {
         return false;
     }
-    SceExec(20, (void*)TaskMove, this, level, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)TaskMove, this, level, SCE_PRIORITY_2, NULL);
     return true;
 }
 
@@ -113,7 +113,7 @@ bool cEmRouteRun::SetRouteRun2(int no, tagVec* pos, int num, u8 level, bool flag
     if (!SetControl(no, pos, num, flag)) {
         return false;
     }
-    SceExec(20, (void*)TaskMove2, this, level, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)TaskMove2, this, level, SCE_PRIORITY_2, NULL);
     return true;
 }
 
@@ -172,7 +172,7 @@ bool cEmGuard::SetGuard(int no, tagVec* pos, int num, float ang, bool (*func)(cE
     if (!SetControl(no, pos, num, flag)) {
         return false;
     }
-    SceExec(20, (void*)TaskMove, this, level, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)TaskMove, this, level, SCE_PRIORITY_2, NULL);
     this->ang = ang;
     guard_r = em.getGuard_r();
     this->func = func;
@@ -244,7 +244,7 @@ bool cEmRouteExec::SetRouteExec(int no, TarWork* tbl, int num, u8 level, bool fl
     if (!SetControl(no, tbl, num, flag)) {
         return false;
     }
-    SceExec(20, (void*)TaskMove, this, level, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)TaskMove, this, level, SCE_PRIORITY_2, NULL);
     return true;
 }
 

@@ -88,7 +88,7 @@ void R117Init()
     cEmDoor* door;
 
     pWork = (R117_WORK*)mem_calloc(sizeof(R117_WORK), NULL, 0, true, 13, 16);
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->chandelier = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), chandelier_pos, chandelier_ang, 0x10, true);
     pWork->chandelier->be_flag |= 0x1000;
     initLight();
@@ -97,8 +97,8 @@ void R117Init()
             door->setCloseLock();
         }
         EmReadSearch(3, NULL, 0);
-        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)event00Task, NULL, 1);
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)jumpTask, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)event00Task, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)jumpTask, NULL, 1);
         EvtMgr.SetFunc("evt_r117s00_func", (u32)Evt_R117S00_Func);
         EvtMgr.SetFunc("evt_r117s10_func", (u32)Evt_R117S10_Func);
         pWork->em_module = SearchEmModule(3);
@@ -140,7 +140,7 @@ static void initLight()
             }
         }
     } else {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 8, (void*)lightTask, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 8, (void*)lightTask, NULL, 1);
         if (!RSF_CK(pG->room_no, 2)) {
             pWork->light_rot[0] = 2;
             pWork->light_rot[1] = 3;
@@ -318,7 +318,7 @@ static void event00Task()
         SceAtExecute(0x8F);
         SceSleep(1);
     }
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)event10Task, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)event10Task, NULL, 1);
     if (getRoomEtcDoor(0, &door, 1) != 0) {
         door->setNormal();
     }
@@ -610,7 +610,7 @@ static void jumpTask()
             RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
         }
         if (can_jump) {
-            ActBtn.set((ACTION_TYPE)0x3E, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x3E, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             if (Key.trg & 0x10000000000) {
                 if (pPL->pos.z >= -1000.0f) {
                     x = -606.0f;

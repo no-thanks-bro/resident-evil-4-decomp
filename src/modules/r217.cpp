@@ -106,20 +106,20 @@ void R217Init()
         }
         SeAtSetOnOff(0, 0);
         SeAtSetOnOff(1, 0);
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)startEvent, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
         EmReadSearch(0x11, NULL, 0);
     } else {
         EmReadSearch(0x11, NULL, 0);
         SmdGetObjPtr(0x88)->be_flag |= 0x20;
         SmdGetObjPtr(0x88)->parts->ang.x = 1.6f;
         SceAtSetEnable(5, false);
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)areaTask, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)areaTask, NULL, 1);
         for (u32 i = 0; i < 3; i++) {
             pWork->em[i].setEm(em_list_tbl[i], -1, false, true, true);
         }
     }
     if (!SCF_CK(SCENARIO_FLAG_21)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)lookTask, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lookTask, NULL, 1);
     } else {
         SmdGetObjPtr(0x26)->be_flag |= 0x20;
         SmdGetObjPtr(0x26)->pos.y = 6790.0f;
@@ -130,7 +130,7 @@ void R217Main()
 {
     if (SCF_CK(SCENARIO_FLAG_21) && !RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0)) {
         RSF_ON(pG->room_no, 1);
-        SceExec(20, (void*)secondTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)secondTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     int count = 0;
     for (u32 i = 0; i < TARGET_MAX; i++) {
@@ -393,8 +393,8 @@ static void startEventEnd()
             PSVECScale(&pWork->speed[i], &((cObjScr*)SmdGetObjPtr(turn_obj[i]))->rotate.speed, 1.0f);
             SmdGetObjPtr(turn_obj[i])->be_flag |= 0x20;
         }
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)setEmTask, NULL, 1);
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)areaTask, NULL, 1);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)areaTask, NULL, 1);
         SceAtSetEnable(5, false);
         GameSave.save(pSaveData, -1);
         SceSleep(90);
@@ -426,25 +426,25 @@ static void startEvent()
     if (!RSF_CK(pG->room_no, 8)) {
         CamCtrl.CutCall(6);
         SndCall(6, 3, NULL, 0, 0, NULL);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(9);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(4);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(5);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(6);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(3);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(9);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(4);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(6);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceSleep(5);
-        SceExec(20, (void*)jerkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)jerkTask, NULL, 0, SCE_PRIORITY_2, NULL);
         while (!CamCtrl.IsMotionEnd()) {
             SceSleep(1);
         }

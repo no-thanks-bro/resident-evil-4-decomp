@@ -130,18 +130,18 @@ void R206Init()
         Vec pos = { 0.0f, 0.0f, 900.0f };
 
         SubCharInit(1, pos, -3.14f);
-        SceExec(20, (void*)ashleyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)barredTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)barredTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         shackleSet();
     }
     if (RSF_CK(pG->room_no, 4) && !RSF_CK(pG->room_no, 9)) {
         FadeOut(1, 0);
-        SceExec(20, (void*)changePlayer, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)changePlayer, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (pG->room_no_old == 0x20D && !RSF_CK(pG->room_no, 4)) {
         RSF_ON(pG->room_no, 4);
-        SceExec(20, (void*)event20Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)event20Task, NULL, 0, SCE_PRIORITY_2, NULL);
         SCF_ON(SCENARIO_FLAG_23);
         STA_ON(STATUS_FLAG_65);
     }
@@ -149,19 +149,19 @@ void R206Init()
     EvtMgr.SetFunc("evt_r206s10_func", (u32)Evt_R206S10_Func);
     EvtMgr.SetFunc("evt_r206s20_func", (u32)Evt_R206S20_Func);
     SmdSetTrans(8, 0);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)mesEnd, NULL, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)mesEnd, NULL, 1);
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)mesDoor, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)mesDoor, NULL, 1);
     }
     if (RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)mesShackle, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)mesShackle, NULL, 1);
         SmdSetTrans(0xC, 0);
         SmdSetTrans(0xD, 0);
         SmdSetTrans(0xE, 0);
-        SceExec(20, (void*)keyAtOff, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)keyAtOff, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 6)) {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)ashleyCall, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)ashleyCall, NULL, 1);
     }
     TexRenderInit(&pWork->tex_render, 0, (RTX_REPTYPE)2);
 }
@@ -186,7 +186,7 @@ static void event20Task()
     EvtMgr.EvtPosSet(-129.028f, 8000.0f, -19090.3f, 1.2882f);
     SceSetChapterEnd((CHAPTER_NO)9, -1);
     FadeOut(1, 0);
-    SceExec(20, (void*)changePlayer, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)changePlayer, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -603,7 +603,7 @@ static void ashleyTask()
     pWork->em[0].setBeFlag(0x10000, true);
     pWork->em[1].setBeFlag(0x10000, true);
     pWork->em[2].setBeFlag(0x10000, true);
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)mesDoor, NULL, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)mesDoor, NULL, 1);
     SceSleep(1);
     while (countEnemy()) {
         SceSleep(1);
@@ -658,7 +658,7 @@ static void ashleyTask()
         pWork->key->setNoSuspend(1);
         OyaSetObj00(pWork->key, pWork->em[7].getPtr(), 2);
         pWork->key_eff = EspPullCoreKind();
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     pWork->em[4].setNoSuspend(true);
     pWork->em[5].setNoSuspend(true);
@@ -689,7 +689,7 @@ static void ashleyTask()
     pWork->em[5].setNoSuspend(false);
     pWork->em[6].setNoSuspend(false);
     pWork->em[7].setNoSuspend(false);
-    SceExec(20, (void*)carrierTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)carrierTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SubCharMoveTo(4316.0f, 0.0f, -6652.0f, 193.0f, 0);
 
     int is_back = false;
@@ -947,7 +947,7 @@ static void shackleSet()
 
 static void boxMain(int no, bool is_open)
 {
-    OpenBoxMain((OpenBoxType)0x15, is_open, 0x15, 9, -1, -1);
+    OpenBoxMain(OPEN_BOX_FALL_TILT, is_open, 0x15, 9, -1, -1);
 
     cObj* obj = SmdGetObjPtr(9);
 

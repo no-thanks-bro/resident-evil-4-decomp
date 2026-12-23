@@ -59,13 +59,13 @@ void R30cInit()
         pWork->door->setKey((KEY_FLAG)0x13);
     }
     if (!Flg_ck(pG->door_flag, 19)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)lookLock, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)lookLock, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     EvtMgr.SetFunc("evt_r30cs00_func", (u32)Evt_R30CS00_Func);
     EmReadSearch(GetEmIdFromList(0x53), NULL, 0);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)meetEvent, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)meetEvent, NULL, 1);
         SubCharInit(1, pPL->pos, pPL->ang.y);
         SubCharCtrl((SCC_MODE)5, 0);
         if (ItemMgr.num(0x83) || Flg_ck(pG->door_flag, 19)) {
@@ -80,9 +80,9 @@ void R30cInit()
             pSUB->atari_info.offSca();
             pSUB->atari_info.offOba();
             pSUB->cModel::motionSet(DataAdr(pG->room_data, 35), 0, 0, 0, 0);
-            pWork->ashley_task = SceExec(20, (void*)ashleyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            pWork->ashley_task = SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
             if (!RSF_CK(pG->room_no, 1)) {
-                SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)showAshley, NULL, 1);
+                SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)showAshley, NULL, 1);
             }
         }
         pWork->ashley = pSUB;
@@ -92,10 +92,10 @@ void R30cInit()
         pWork->em[1].setEm(0x50, 6, false, true, false);
     } else {
         if (!RSF_CK(pG->room_no, 3)) {
-            SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)itemEvent, NULL, 1);
+            SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
             pWork->str_id = SndStrReq(1, 0xEF, 0x80000001, 0, 0, 0.0f);
         }
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceSetItemEvent(7, 0x80, 2, 3, (void*)openShelf, (void*)setShelfOpen, (void*)15, false);
     if (!RSF_CK(pG->room_no, 3)) {
@@ -167,7 +167,7 @@ static void meetEvent()
         pWork->em[1].destroy();
         setEm(0x57, 6, true, true, true);
     }
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)itemEvent, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)itemEvent, NULL, 1);
     pWork->str_id = SndStrReq(1, 0xEF, 0x80000001, 0, 0, 0.0f);
     SceExit();
 }
@@ -337,7 +337,7 @@ static void endItemEvent(cObj* obj)
     setEm(0x62, 6, true, true, true);
     setEm(0x67, 6, true, true, true);
     setEm(0x68, 6, true, true, true);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)startBgm, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)startBgm, NULL, 1);
     SceExit();
 }
 
@@ -355,18 +355,18 @@ static void setItemModel(u32 no, cModel* model)
 
 static void openShelf()
 {
-    OpenBoxMain((OpenBoxType)0, false, 6, 15, 16, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, false, 6, 15, 16, -1);
 }
 
 static void setShelfOpen()
 {
-    OpenBoxMain((OpenBoxType)0, true, 6, 15, 16, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, true, 6, 15, 16, -1);
     SceExit();
 }
 
 static void startBgm()
 {
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

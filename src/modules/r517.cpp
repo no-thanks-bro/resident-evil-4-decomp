@@ -27,11 +27,11 @@ static void escapeOk();
 void R517Init()
 {
     pWork = (R517_WORK*)mem_calloc(sizeof(R517_WORK), NULL, 0, true, 13, 16);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
     EvtMgr.SetFunc("evt_r617s01_func", (u32)Evt_R617S01_Func);
     Vec pos = { 0.0f, 10825.0f, 0.0f };
     SmdGetObjPtr(42)->setPos(pos);
-    SceExec(20, (void*)seTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)seTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SeAtSetOnOff(1, 0);
 }
 
@@ -117,9 +117,9 @@ static void Evt_R617S01_Func(Event* evt, u32 arg)
                 if (!RMF_CK(0)) {
                     evt->ActBtnInit();
                     if (!RMF_CK(5)) {
-                        ActBtn.set((ACTION_TYPE)0x41, (SCE_PRIORITY)5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x41, (SCE_PRIORITY)5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x41, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 } else {
                     evt->CancelSet();

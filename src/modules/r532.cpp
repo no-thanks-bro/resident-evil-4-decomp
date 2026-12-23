@@ -53,20 +53,20 @@ void R532Init()
 {
     pWork = (R532_WORK*)mem_calloc(sizeof(R532_WORK), NULL, 0, true, 13, 16);
     pG->em10_jump_motion = DataAdr(pG->room_data, 48);
-    SceExec(19, (void*)R532Last, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(19, (void*)R532Last, NULL, 0, SCE_PRIORITY_2, NULL);
     WireSetMot((WireIdEnum)9, DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 46), 0, 0, 0, 0, 0, 0);
     setGondolas();
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)rideTask, (void*)0, 1);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)rideTask, (void*)1, 1);
-    SceAtDataSet_exec(17, (SCE_LEVEL)20, 0, (void*)rideTask, (void*)2, 1);
-    SceExec(20, (void*)enemyTask0, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)enemyTask1, NULL, 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)enemyTask2, NULL, 1);
-    SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)enemyTask3, NULL, 1);
-    SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)enemyTask4, NULL, 1);
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)enemyTask5, NULL, 1);
-    SceAtDataSet_exec(13, (SCE_LEVEL)20, 0, (void*)enemyTask6, NULL, 1);
-    SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)enemyTask7, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)0, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)1, 1);
+    SceAtDataSet_exec(17, SCE_LEVEL_ANY, 0, (void*)rideTask, (void*)2, 1);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask0, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)enemyTask1, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)enemyTask2, NULL, 1);
+    SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)enemyTask3, NULL, 1);
+    SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)enemyTask4, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)enemyTask5, NULL, 1);
+    SceAtDataSet_exec(13, SCE_LEVEL_ANY, 0, (void*)enemyTask6, NULL, 1);
+    SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)enemyTask7, NULL, 1);
 }
 
 void R532Main()

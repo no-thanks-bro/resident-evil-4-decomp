@@ -54,7 +54,7 @@ void R50aInit()
     initParts();
     WireSetMot((WireIdEnum)3, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 37), DataAdr(pG->pl_data, 146));
     EmReadSearch(0x2B, NULL, 0);
-    SceExec(20, (void*)breakTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)breakTask, NULL, 0, SCE_PRIORITY_2, NULL);
     Vec gate_pos0 = { 13389.0f, -56.0f, 38152.0f };
     Vec gate_pos1 = { 20505.0f, -56.0f, 36293.0f };
     Vec wall_pos0 = { 1579.0f, 0.0f, 35259.0f };
@@ -92,11 +92,11 @@ void R50aInit()
     }
     if (!RSF_CK(pG->room_no, 6)) {
         pWork->str = SndStrReq(1, 0x4C, 0x80000001, 0, 0, 0.0f);
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
     }
-    SceExec(20, (void*)bgmTask, NULL, 2, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)upCut, NULL, 1);
-    SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)waitTask, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)upCut, NULL, 1);
+    SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)waitTask, NULL, 1);
     SceAtSetEnable(10, false);
 }
 

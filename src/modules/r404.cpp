@@ -49,7 +49,7 @@ void R404Init()
     pWork = (R404_WORK*)mem_calloc(sizeof(R404_WORK), NULL, 0, true, 13, 16);
     STA_ON(STATUS_FLAG_53);
     pWork->em_id = 0;
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     {
         Vec pos = { 0.0f, 0.0f, 0.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
@@ -63,7 +63,7 @@ void R404Init()
     pWork->rope->motion.seq_speed = 0.0f;
     pWork->rope->be_flag |= 0x1000;
     pWork->rope->setNoSuspend(0);
-    SceAtDataSet_exec(0, (SCE_LEVEL)0x14, 0, (void*)slideRope, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)slideRope, NULL, 1);
 
     u32 no = setStart();
     MercSysInitWork init;
@@ -173,13 +173,13 @@ static void openBoxMain(u32 no, bool opened)
 {
     switch (no) {
     case 1:
-        OpenBoxMain((OpenBoxType)8, opened, 0x5B, 0x74, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, opened, 0x5B, 0x74, -1, -1);
         break;
     case 2:
-        OpenBoxMain((OpenBoxType)9, opened, 0x5B, 0x75, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, opened, 0x5B, 0x75, -1, -1);
         break;
     case 3:
-        OpenBoxMain((OpenBoxType)7, opened, 0x5B, 0x76, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, opened, 0x5B, 0x76, -1, -1);
         break;
     }
 }

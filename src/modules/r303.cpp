@@ -39,7 +39,7 @@ void R303Init()
     pWork = (R303_WORK*)mem_calloc(sizeof(R303_WORK), NULL, 0, true, 13, 16);
     Espgen42SetNoWater(1);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)fallTask, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)fallTask, NULL, 1);
     } else {
         SmdGetObjPtr(11)->setPos(end_pos);
         SmdGetObjPtr(11)->setAng(end_ang);
@@ -48,7 +48,7 @@ void R303Init()
     SceSetItemEvent(7, 0x81, 4, 3, (void*)openLocker, (void*)setLockerOpen, (void*)0x19, false);
     SceSetItemEvent(8, 0x83, 5, 2, (void*)openBox, (void*)setBoxOpen, (void*)0x1B, false);
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)voiceTask, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)voiceTask, NULL, 1);
     }
     SCF_ON(SCENARIO_FLAG_4A);
 }
@@ -87,23 +87,23 @@ static void setLidOpen()
 
 static void openLocker(int no)
 {
-    OpenBoxMain((OpenBoxType)7, false, 0x18, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, false, 0x18, no, -1, -1);
 }
 
 static void setLockerOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)7, true, -1, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, true, -1, no, -1, -1);
     SceExit();
 }
 
 static void openBox(int no)
 {
-    OpenBoxMain((OpenBoxType)8, false, 4, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, false, 4, no, -1, -1);
 }
 
 static void setBoxOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)8, true, -1, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, true, -1, no, -1, -1);
     SceExit();
 }
 

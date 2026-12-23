@@ -149,10 +149,10 @@ void R214Init()
     }
     if (pG->part == 2) {
         pWork->is_gate_event = 1;
-        SceExec(20, (void*)gateEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gateEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         if (!RSF_CK(pG->room_no, 5)) {
-            SceAtDataSet_exec(0x12, (SCE_LEVEL)0x14, 0, (void*)startEvent, NULL, 1);
+            SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
         }
         if (isEasy() == true) {
             setLight();
@@ -167,7 +167,7 @@ void R214Init()
     if (getRoomEtcBarred(0x12, &barred, 1)) {
         barred->light_info.mask &= ~0x40;
     }
-    SceExec(20, (void*)songTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)songTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R214Main()
@@ -178,7 +178,7 @@ void R214Main()
         SmdGetObjPtr(0x15)->matUpdate();
         SmdGetObjPtr(0x16)->ang.y = 0.0f;
         SmdGetObjPtr(0x16)->matUpdate();
-        SceExec(20, (void*)gateEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)gateEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!Flg_ck(pG->loop_flag, 0)) {
         if (!RMF_CK(2)) {
@@ -238,7 +238,7 @@ static void setEmLeon()
         em.setPtr(0xED, -1, false);
         em.setPos(pos[0]);
         if (!RSF_CK(pG->room_no, 0)) {
-            SceAtDataSet_exec(9, (SCE_LEVEL)0x14, 0, (void*)watchEvent, NULL, 1);
+            SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)watchEvent, NULL, 1);
         } else {
             setCatapult(catapult_data);
         }
@@ -255,7 +255,7 @@ static void setEmLeon()
             }
         }
         if (!RSF_CK(pG->room_no, 1)) {
-            SceAtDataSet_exec(0xD, (SCE_LEVEL)0x14, 0, (void*)hallEvent, NULL, 1);
+            SceAtDataSet_exec(0xD, SCE_LEVEL_ANY, 0, (void*)hallEvent, NULL, 1);
             num += 7;
         } else {
             for (u32 i = 0; i < 7; i++) {
@@ -264,7 +264,7 @@ static void setEmLeon()
                 }
             }
             if (!RSF_CK(pG->room_no, 4)) {
-                SceExec(20, (void*)hallEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)hallEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         if (num < 4) {
@@ -317,7 +317,7 @@ static void setLight()
     pWork->lever.setVibration(3, 3, 2.0f, 0.0f, 2.0f);
     if (!SCF_CK(SCENARIO_FLAG_21)) {
         setGate(0);
-        SceAtDataSet_exec(0x1B, (SCE_LEVEL)0x14, 0, (void*)leverTask, NULL, 1);
+        SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)leverTask, NULL, 1);
     } else {
         setGate(1);
         pWork->lever.setEndPos();
@@ -348,7 +348,7 @@ static void setLightObj(int on)
         SceAtPtr(7)->mes.mes_no = 1;
         SceAtSetActColor(3, (SCEAT_ACT_COL)0);
         SceAtPtr(3)->type = 2;
-        SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)lookDoor, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)lookDoor, NULL, 1);
     } else {
         SmdSetTrans(0x2B, 1);
         SmdSetTrans(0x2C, 0);
@@ -487,7 +487,7 @@ static void hallEventEnd()
     setPosAng(&pWork->hall_em[3], pWork->pos[3], pWork->ang_y[3]);
     setPosAng(&pWork->hall_em[4], pWork->pos[4], pWork->ang_y[4]);
     SceEventEnd(0);
-    SceExec(20, (void*)hallEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)hallEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -699,7 +699,7 @@ static void setCatapult(const CATAPULT_DATA* data)
         pWork->catapult[i].setNewArea(12, 12);
     }
     setNextCatapult();
-    pWork->catapult_task = SceExec(20, (void*)catapultTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->catapult_task = SceExec(SCE_TASK_ANY, (void*)catapultTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void cCatapult214::setNewArea(int area_, int hit_area_)
@@ -748,7 +748,7 @@ void cCatapult214::move()
         timer--;
         break;
     case 1:
-        SceExec(20, (void*)setRockTask, this, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setRockTask, this, 0, SCE_PRIORITY_2, NULL);
         ready = 0;
         step = 2;
         break;
@@ -795,7 +795,7 @@ void cCatapult214::move()
         timer--;
         break;
     case 7:
-        SceExec(20, (void*)throwRockTask, this, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)throwRockTask, this, 0, SCE_PRIORITY_2, NULL);
         step = 8;
         break;
     case 8:
@@ -947,7 +947,7 @@ static void gateEvent()
     cObj* right = SmdGetObjPtr(0x16);
 
     SceEventStart(false);
-    SceExec(8, (void*)gateCutTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(8, (void*)gateCutTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(30);
     SceSetEventCancel(true, (void*)gateEventEnd, NULL, -1, true);
     while (left->ang.y < PI / 2.0f) {

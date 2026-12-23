@@ -268,7 +268,7 @@ void R513Init()
     pWork = (R513_WORK*)mem_calloc(sizeof(R513_WORK), NULL, 0, true, 13, 16);
     loadCallNum(&pWork->call_num0);
     pG->em10_jump_motion = DataAdr(pG->room_data, 48);
-    SceExec(19, (void*)R513Last, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(19, (void*)R513Last, NULL, 0, SCE_PRIORITY_2, NULL);
     WireSetMot((WireIdEnum)5, DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 46), 0, 0, 0, 0, 0, 0);
     WireSetMot((WireIdEnum)10, DataAdr(pG->room_data, 83), DataAdr(pG->room_data, 82), 0, 0, 0, 0, 0, 0);
     WireSetMot((WireIdEnum)11, DataAdr(pG->room_data, 85), DataAdr(pG->room_data, 84), 0, 0, 0, 0, 0, 0);
@@ -284,18 +284,18 @@ void R513Init()
         SeAtSetOnOff(1, 0);
         SeAtSetOnOff(2, 0);
     }
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)rideGon, (void*)0, 1);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)rideGon, (void*)1, 1);
-    SceAtDataSet_exec(17, (SCE_LEVEL)20, 0, (void*)rideGon, (void*)2, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)rideGon, (void*)0, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)rideGon, (void*)1, 1);
+    SceAtDataSet_exec(17, SCE_LEVEL_ANY, 0, (void*)rideGon, (void*)2, 1);
     if (!RSF_CK(pG->room_no, 5)) {
-        SceExec(20, (void*)startEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)atEnemy0, NULL, 1);
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)atEnemy1, NULL, 1);
-        SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)atEnemy2, NULL, 1);
-        SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)atEnemy3, NULL, 1);
-        SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)atEnemy4, NULL, 1);
-        SceAtDataSet_exec(13, (SCE_LEVEL)20, 0, (void*)atEnemy5, NULL, 1);
-        SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)atEnemy6, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)startEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)atEnemy0, NULL, 1);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)atEnemy1, NULL, 1);
+        SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)atEnemy2, NULL, 1);
+        SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)atEnemy3, NULL, 1);
+        SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)atEnemy4, NULL, 1);
+        SceAtDataSet_exec(13, SCE_LEVEL_ANY, 0, (void*)atEnemy5, NULL, 1);
+        SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)atEnemy6, NULL, 1);
     } else {
         pWork->em[EM_AFTER_FALL].setEm(32, -1, true, true, true);
     }
@@ -311,20 +311,20 @@ void R513Init()
     obj->be_flag |= 2;
     obj = SmdGetObjPtr(0xAF);
     obj->be_flag |= 2;
-    SceAtDataSet_exec(21, (SCE_LEVEL)20, 0, (void*)battery0Task, NULL, 1);
+    SceAtDataSet_exec(21, SCE_LEVEL_ANY, 0, (void*)battery0Task, NULL, 1);
     if (!RSF_CK(pG->room_no, 9)) {
         SceAtSetEnable(21, false);
-        SceExec(20, (void*)key0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceAtDataSet_exec(23, (SCE_LEVEL)20, 0, (void*)atKey0, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)key0Task, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceAtDataSet_exec(23, SCE_LEVEL_ANY, 0, (void*)atKey0, NULL, 1);
     } else {
         SceAtSetEnable(23, false);
         setKey0();
     }
-    SceAtDataSet_exec(22, (SCE_LEVEL)20, 0, (void*)battery1Task, NULL, 1);
+    SceAtDataSet_exec(22, SCE_LEVEL_ANY, 0, (void*)battery1Task, NULL, 1);
     if (!RSF_CK(pG->room_no, 10)) {
         SceAtSetEnable(22, false);
-        SceExec(20, (void*)key1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceAtDataSet_exec(24, (SCE_LEVEL)20, 0, (void*)atKey1, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)key1Task, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)atKey1, NULL, 1);
     } else {
         SceAtSetEnable(24, false);
     }
@@ -345,12 +345,12 @@ void R513Init()
         SeAtSetOnOff(3, 0);
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(18, (SCE_LEVEL)20, 0, (void*)atTower0, NULL, 1);
+        SceAtDataSet_exec(18, SCE_LEVEL_ANY, 0, (void*)atTower0, NULL, 1);
     } else if (!RSF_CK(pG->room_no, 11)) {
         startTower0Em();
-        SceExec(20, (void*)tower0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)tower0Task, NULL, 0, SCE_PRIORITY_2, NULL);
         pWork->area = -1;
-        pWork->area0_task = SceExec(20, (void*)area0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+        pWork->area0_task = SceExec(SCE_TASK_ANY, (void*)area0Task, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 4)) {
         SceAtSetEnable(27, false);
@@ -358,7 +358,7 @@ void R513Init()
         SceAtSetEnable(35, false);
         SceAtSetEnable(36, false);
         SceAtSetEnable(37, false);
-        SceAtDataSet_exec(19, (SCE_LEVEL)20, 0, (void*)atTower1, NULL, 1);
+        SceAtDataSet_exec(19, SCE_LEVEL_ANY, 0, (void*)atTower1, NULL, 1);
     }
     if (RSF_CK(pG->room_no, 5)) {
         cEmBox* box;
@@ -373,11 +373,11 @@ void R513Init()
         box->pos.y -= 1000000.0f;
         SmdGetObjPtr(0xAF)->be_flag &= ~2;
     } else {
-        SceAtDataSet_exec(20, (SCE_LEVEL)20, 0, (void*)atFall, NULL, 1);
+        SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)atFall, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 3, 1, 2, NULL, NULL);
     }
     if (!RSF_CK(pG->room_no, 12)) {
-        SceExec(20, (void*)saveTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)saveTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (RSF_CK(pG->room_no, 3) && !RSF_CK(pG->room_no, 5)) {
         SndRoomStrStart(1, 0, true);
@@ -898,7 +898,7 @@ static void setBattery1Em()
 static void setOpenedBox(int obj_no)
 {
     if (obj_no == 0xAD) {
-        OpenBoxMain((OpenBoxType)5, true, 91, 2, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_Z_PLUS, true, 91, 2, -1, -1);
     }
     SceExit();
 }
@@ -906,7 +906,7 @@ static void setOpenedBox(int obj_no)
 static void openBox(int obj_no)
 {
     if (obj_no == 0xAD) {
-        OpenBoxMain((OpenBoxType)5, false, 91, 2, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_Z_PLUS, false, 91, 2, -1, -1);
     }
 }
 
@@ -1277,13 +1277,13 @@ static void area0Task()
             switch (pWork->area) {
             case 0:
             default:
-                SceExec(20, (void*)snipe0Task, (void*)0, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)snipe0Task, (void*)0, 0, SCE_PRIORITY_2, NULL);
                 break;
             case 5:
-                SceExec(20, (void*)snipe0Task, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)snipe0Task, (void*)1, 0, SCE_PRIORITY_2, NULL);
                 break;
             case 6:
-                SceExec(20, (void*)snipe0Task, (void*)2, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)snipe0Task, (void*)2, 0, SCE_PRIORITY_2, NULL);
                 break;
             }
         }
@@ -1314,16 +1314,16 @@ static void area1Task()
             switch (pWork->area) {
             case 1:
             default:
-                SceExec(20, (void*)snipe1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)snipe1Task, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             case 2:
-                SceExec(20, (void*)snipe2Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)snipe2Task, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             case 3:
-                SceExec(20, (void*)snipe3Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)snipe3Task, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             case 4:
-                SceExec(20, (void*)snipe4Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)snipe4Task, NULL, 0, SCE_PRIORITY_2, NULL);
                 break;
             }
         }
@@ -1462,7 +1462,7 @@ static void battery0Task()
     }
     closeTower0Eat();
     pWork->area = -1;
-    pWork->area0_task = SceExec(20, (void*)area0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->area0_task = SceExec(SCE_TASK_ANY, (void*)area0Task, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->setPos(pWork->pl_pos);
     endBattery(0);
     SceExit();
@@ -1533,7 +1533,7 @@ static void battery1Task()
     aimBattery1();
     if (!RMF_CK(4)) {
         RMF_ON(4);
-        pWork->tower1_task = SceExec(20, (void*)tower1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+        pWork->tower1_task = SceExec(SCE_TASK_ANY, (void*)tower1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     openEat();
     for (;;) {
@@ -1556,7 +1556,7 @@ static void battery1Task()
     }
     STA_OFF(STATUS_FLAG_4E);
     pWork->area = -1;
-    pWork->area1_task = SceExec(20, (void*)area1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->area1_task = SceExec(SCE_TASK_ANY, (void*)area1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->setPos(pWork->pl_pos);
     endBattery(1);
     if (RMF_CK(5)) {
@@ -1800,12 +1800,12 @@ static void tower0Task()
     }
     if (is_last) {
         RMF_ON(8);
-        SceExec(20, (void*)breakBattery0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)breakBattery0Task, NULL, 0, SCE_PRIORITY_2, NULL);
         while (!RMF_CK(6)) {
             SceSleep(1);
         }
     }
-    SceExec(20, (void*)gonTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gonTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!is_last) {
         endBattery(0);
     }
@@ -1845,7 +1845,7 @@ static void tower1Task()
                     RMF_ON(1);
                     KeyStop(0x20000000);
                     SceSleep(30);
-                    SceExec(20, (void*)alarmStartTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)alarmStartTask, NULL, 0, SCE_PRIORITY_2, NULL);
                     break;
                 }
             }
@@ -2052,7 +2052,7 @@ static void tower0Begin()
         pWork->eff_kind = EspPullCoreKind();
         EstSet(item, -1, NULL, NULL, 0, 45, 0xC01, pWork->eff_kind, NULL, NULL);
     }
-    SceExec(20, (void*)tower0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)tower0Task, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->beginEvent(0);
     pPL->setNoSuspend(true);
     pPL->be_flag |= 0x200000;
@@ -2075,7 +2075,7 @@ static void tower0End()
     }
     startTower0Em();
     pWork->area = -1;
-    pWork->area0_task = SceExec(20, (void*)area0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->area0_task = SceExec(SCE_TASK_ANY, (void*)area0Task, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->endEvent(0);
     pPL->setNoSuspend(false);
     EvtMgr.EvtPosSet(6530.0f, -11000.0f, -2810.0f, PI / 2.0f);
@@ -2102,7 +2102,7 @@ static void atTower0()
     tower0Begin();
     CamCtrl.CutCall(26);
     SceSleep(75);
-    SceExec(20, (void*)showEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)showEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
@@ -2245,12 +2245,12 @@ static void tower1End()
         }
     }
     pWork->area = -1;
-    pWork->area1_task = SceExec(20, (void*)area1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->area1_task = SceExec(SCE_TASK_ANY, (void*)area1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     pPL->setNoSuspend(false);
-    SceExec(20, (void*)getKey1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(33, (SCE_LEVEL)20, 0, (void*)atEnemy1, NULL, 1);
-    SceAtDataSet_exec(34, (SCE_LEVEL)20, 0, (void*)atEnemy2, NULL, 1);
-    SceExec(20, (void*)farDeleteTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)getKey1Task, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(33, SCE_LEVEL_ANY, 0, (void*)atEnemy1, NULL, 1);
+    SceAtDataSet_exec(34, SCE_LEVEL_ANY, 0, (void*)atEnemy2, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)farDeleteTask, NULL, 0, SCE_PRIORITY_2, NULL);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();
@@ -2452,7 +2452,7 @@ static void atFall()
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
-    pWork->fall_task = SceExec(20, (void*)fallTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->fall_task = SceExec(SCE_TASK_ANY, (void*)fallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     CamCtrl.CutCall(24);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
@@ -2502,7 +2502,7 @@ static void key0Task()
     SceAtSetEnable(21, true);
     SceAtSetEnable(23, false);
     SceEventEnd(0);
-    SceExec(20, (void*)battery0Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)battery0Task, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -2549,7 +2549,7 @@ static void key1Task()
     SceAtSetEnable(22, true);
     SceAtSetEnable(24, false);
     SceEventEnd(0);
-    SceExec(20, (void*)battery1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)battery1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -2596,9 +2596,9 @@ static void alarmCancel()
 static void alarmEnd()
 {
     EstSet(NULL, -1, NULL, NULL, 1, 28, 0, 0, NULL, NULL);
-    SceExec(20, (void*)alarmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)countTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    pWork->eff_task = SceExec(20, (void*)effTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)alarmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)countTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    pWork->eff_task = SceExec(SCE_TASK_ANY, (void*)effTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (pWork->str_id) {
         SndStrReq(pWork->str_id, 8, 0, 0);
     }
@@ -2638,7 +2638,7 @@ static void countTask()
                 Cckpt.stopCountDown();
                 Cckpt.getCountDown()->frameOut();
                 run = false;
-                SceExec(20, (void*)atFall, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)atFall, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             break;
         }

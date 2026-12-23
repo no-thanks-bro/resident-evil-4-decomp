@@ -87,7 +87,7 @@ void cActionButton::move()
                             ((void (*)(void*, void*))wk->func)(wk->arg, wk->model);
                             break;
                         case ACTION_FUNC_TYPE_TASK:
-                            SceExec(20, wk->func, wk->arg, level, (SCE_PRIORITY)wk->prio, wk->model);
+                            SceExec(SCE_TASK_ANY, wk->func, wk->arg, level, (SCE_PRIORITY)wk->prio, wk->model);
                             break;
                         case ACTION_FUNC_TYPE_SCE_AT: {
                             SCE_AT_DATA* at = (SCE_AT_DATA*)wk->arg;

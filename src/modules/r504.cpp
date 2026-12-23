@@ -53,29 +53,29 @@ void R504Init()
     if (!SCF_CK(SCENARIO_FLAG_C1)) {
         EmReadSearch(0x15, NULL, 0);
         if (!RSF_CK(pG->room_no, 0)) {
-            SceAtDataSet_exec(28, (SCE_LEVEL)20, 0, (void*)villagerTask, NULL, 1);
+            SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)villagerTask, NULL, 1);
         }
         if (!RSF_CK(pG->room_no, 1)) {
-            SceExec(20, (void*)findTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)findTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         setVillagers();
     } else {
         EmReadSearch(0x44, NULL, 0);
         if (!RSF_CK(pG->room_no, 3)) {
-            SceAtDataSet_exec(33, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+            SceAtDataSet_exec(33, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
         } else {
-            SceExec(20, (void*)soldierTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)soldierTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (!RSF_CK(pG->room_no, 9)) {
-            SceAtDataSet_exec(29, (SCE_LEVEL)20, 0, (void*)enemyTask, NULL, 1);
+            SceAtDataSet_exec(29, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
         }
         setSoldiers();
     }
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lockedTask, NULL, 1);
-    SceAtDataSet_exec(25, (SCE_LEVEL)20, 0, (void*)upCut, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lockedTask, NULL, 1);
+    SceAtDataSet_exec(25, SCE_LEVEL_ANY, 0, (void*)upCut, NULL, 1);
     Vec pos = { -2880.0f, 1550.0f, 2810.0f };
     SndCall(6, 0x58, &pos, 0, 0, NULL);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->ladder[0] = initLadder(5);
     pWork->ladder[1] = initLadder(6);
     pWork->ladder[2] = initLadder(7);
@@ -462,7 +462,7 @@ static void bossDeadTask(cEm* em)
     area[3].x = -750.0f;
     area[3].y = 0.0f;
     area[3].z = -750.0f;
-    SceAtCreateExecAt(em, area, 1000.0f, 1, 8, 1, 1, area[0].y, area[0].y, 1, (SCE_LEVEL)20, (void*)bossMesTask, NULL, 2);
+    SceAtCreateExecAt(em, area, 1000.0f, 1, 8, 1, 1, area[0].y, area[0].y, 1, SCE_LEVEL_ANY, (void*)bossMesTask, NULL, 2);
     SceExit();
 }
 

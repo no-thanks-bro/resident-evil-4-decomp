@@ -130,18 +130,18 @@ void R105Init()
     SceSetItemEvent(14, 0x88, 9, 11, (void*)openBox, (void*)openedBox, (void*)0x88, false);
     SceSetItemEvent(15, 0x8B, 10, 10, (void*)openBox, (void*)openedBox, (void*)0x8B, false);
     if (!RSF_CK(pG->room_no, 12)) {
-        SceAtDataSet_exec(0x1A, (SCE_LEVEL)20, 0, (void*)itemTask, NULL, 1);
+        SceAtDataSet_exec(0x1A, SCE_LEVEL_ANY, 0, (void*)itemTask, NULL, 1);
     }
-    SceExec(20, (void*)emptyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emptyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)4, &eff_info);
     if (!Flg_ck(pG->door_flag, 6)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)takeTask, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
     } else {
         SmdSetTrans(0x23, 0);
     }
     if (!RSF_CK(pG->room_no, 0)) {
         initPuzzle();
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)puzzleTask, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)puzzleTask, NULL, 1);
         cObj* obj = SmdGetObjPtr(0x22);
         if (obj) {
             obj->overlay_kind = 1;
@@ -168,7 +168,7 @@ void R105Init()
     } else {
         setEnemy();
         if (!RSF_CK(pG->room_no, 11)) {
-            SceExec(20, (void*)openTermTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)openTermTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     if (getRoomEtcWindow(5, &window, 1) != 0) {
@@ -179,7 +179,7 @@ void R105Init()
     if (getRoomEtcDoor(1, &door, 1) != 0) {
         door->light_info.flag = 4;
     }
-    SceExec(20, (void*)cesspitTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)cesspitTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R105Main()
@@ -191,7 +191,7 @@ void R105Main()
         RMF_ON(1);
         if (!RSF_CK(pG->room_no, 1) || !RSF_CK(pG->room_no, 2)) {
             SceAtSetEnable(8, true);
-            SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+            SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
             if (door) {
                 door->setCloseLock();
             }
@@ -202,19 +202,19 @@ void R105Main()
 static void openedBox(int item)
 {
     if (item == 0x92) {
-        OpenBoxMain((OpenBoxType)0, true, 0x19, 0x2B, 0x2C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 0x19, 0x2B, 0x2C, -1);
     }
     if (item == 0x94) {
-        OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x35, 0x36, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 0x1A, 0x35, 0x36, -1);
     }
     if (item == 0x8B) {
-        OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x37, 0x38, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 0x1A, 0x37, 0x38, -1);
     }
     if (item == 0x88) {
-        OpenBoxMain((OpenBoxType)11, true, 0x18, 0x39, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID90_X_PLUS, true, 0x18, 0x39, -1, -1);
     }
     if (item == 0x93) {
-        OpenBoxMain((OpenBoxType)16, true, 0x1B, 0x3B, -1, 0x93);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_MINUS, true, 0x1B, 0x3B, -1, 0x93);
     }
     SceExit();
 }
@@ -222,19 +222,19 @@ static void openedBox(int item)
 static void openBox(int item)
 {
     if (item == 0x92) {
-        OpenBoxMain((OpenBoxType)0, false, 0x19, 0x2B, 0x2C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 0x19, 0x2B, 0x2C, -1);
     }
     if (item == 0x94) {
-        OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x35, 0x36, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 0x1A, 0x35, 0x36, -1);
     }
     if (item == 0x8B) {
-        OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x37, 0x38, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 0x1A, 0x37, 0x38, -1);
     }
     if (item == 0x88) {
-        OpenBoxMain((OpenBoxType)11, false, 0x18, 0x39, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID90_X_PLUS, false, 0x18, 0x39, -1, -1);
     }
     if (item == 0x93) {
-        OpenBoxMain((OpenBoxType)16, false, 0x1B, 0x3B, -1, 0x93);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_MINUS, false, 0x1B, 0x3B, -1, 0x93);
     }
 }
 
@@ -607,7 +607,7 @@ static void setEnemy()
     pWork->em[9].setEm(0x6D, -1, false, true, true);
     pWork->em[10].setEm(0x6E, -1, false, true, true);
     pWork->em[11].setEm(0x59, -1, false, true, true);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 static void bgmTask()
@@ -758,7 +758,7 @@ void r105_checkCesspit0()
     if (RSF_CK(pG->room_no, 5)) {
         SceAtSetEnable(0x8D, false);
     }
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)cesspitUpTask, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)cesspitUpTask, NULL, 1);
     SceAtSetEnable(9, false);
     r105_checkCesspit1();
 }
@@ -826,15 +826,15 @@ static void cesspitTask()
     SceAtSetEnable(0x9B, true);
     SmdGetObjPtr(0x30)->be_flag |= 0x20;
     if (!RSF_CK(pG->room_no, 4)) {
-        SceExec(20, (void*)cesspitDownTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)r105_checkCesspit0, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)cesspitDownTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)r105_checkCesspit0, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x8D, true);
     } else {
         SmdGetObjPtr(0x31)->be_flag &= ~2;
         if (!RSF_CK(pG->room_no, 3)) {
             SmdGetObjPtr(0x30)->parts->ang.z = 0.69f;
-            SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)cesspitUpTask, NULL, 1);
+            SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)cesspitUpTask, NULL, 1);
             SceAtSetEnable(9, false);
             if (RSF_CK(pG->room_no, 5)) {
                 SceAtSetEnable(0x8D, true);
@@ -846,12 +846,12 @@ static void cesspitTask()
             } else {
                 SceAtSetEnable(0x11, true);
             }
-            SceExec(20, (void*)r105_checkCesspit1, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)r105_checkCesspit1, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             SmdGetObjPtr(0x30)->parts->ang.z = -0.72999996f;
             SceAtSetEnable(0x11, false);
             if (SceAtItemFlgCk(0x8D) == 0) {
-                SceExec(20, (void*)r105_checkCesspit2, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)r105_checkCesspit2, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
     }

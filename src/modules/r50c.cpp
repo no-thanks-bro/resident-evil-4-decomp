@@ -35,7 +35,7 @@ void R50cInit()
     Vec pos = { 0.0f, 0.0f, 900.0f };
 
     pWork = (R50C_WORK*)mem_calloc(sizeof(R50C_WORK), NULL, 0, true, 13, 16);
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)missionEnd, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)missionEnd, NULL, 1);
     EvtMgr.SetFunc("evt_r206s00_func", (u32)Evt_R206S00_Func);
     EvtMgr.SetFunc("evt_r60cs00_func", (u32)Evt_R60cS00_Func);
     EvtMgr.SetFunc("evt_r60cs01_func", (u32)Evt_R60cS01_Func);
@@ -44,7 +44,7 @@ void R50cInit()
     pSUB->cModel::motionSet(DataAdr(pG->room_data, 32), 0, 0, 5, 0);
     pSUB->dmg_info.time = 128;
     pSUB->setPos(pos);
-    SceExec(20, (void*)voiceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)voiceTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(10, false);
     SceAtSetEnable(11, false);
 }

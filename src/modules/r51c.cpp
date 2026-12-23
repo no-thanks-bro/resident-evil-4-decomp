@@ -66,8 +66,8 @@ void R51cInit()
     pWork = (R51C_WORK*)mem_calloc(sizeof(R51C_WORK), NULL, 0, true, 13, 16);
     EmReadSearch(0x39, NULL, 0);
     EmReadSearch(0x18, NULL, 0);
-    SceAtDataSet_exec(0x21, (SCE_LEVEL)20, 0, (void*)doorTask, NULL, 1);
-    SceAtDataSet_exec(0x1F, (SCE_LEVEL)20, 0, (void*)battleTask, NULL, 1);
+    SceAtDataSet_exec(0x21, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
+    SceAtDataSet_exec(0x1F, SCE_LEVEL_ANY, 0, (void*)battleTask, NULL, 1);
     WireSetMot((WireIdEnum)6, DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 34));
     SceAtSetActColor(0x21, (SCEAT_ACT_COL)1);
     EffSetRoomSeFunc(r51cSeFunc00, 0);
@@ -166,10 +166,10 @@ static void battleTask()
                 } else {
                     if (frame == 150) {
                         pWork->em[1].getPtr()->em_flag |= 1;
-                        SceExec(20, (void*)voiceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-                        SceExec(20, (void*)battleSeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-                        SceExec(20, (void*)farSeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-                        SceExec(20, (void*)effectTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)voiceTask, NULL, 0, SCE_PRIORITY_2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)battleSeTask, NULL, 0, SCE_PRIORITY_2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)farSeTask, NULL, 0, SCE_PRIORITY_2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)effectTask, NULL, 0, SCE_PRIORITY_2, NULL);
                     }
                     if (frame <= 150) {
                         frame++;

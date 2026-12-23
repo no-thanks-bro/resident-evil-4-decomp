@@ -96,12 +96,12 @@ void R400Init()
 
 static void openBox(int no)
 {
-    OpenBoxMain((OpenBoxType)3, false, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, no, -1, -1);
 }
 
 static void setBoxOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)3, true, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, no, -1, -1);
     SceExit();
 }
 

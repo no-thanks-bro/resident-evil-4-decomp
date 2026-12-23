@@ -64,7 +64,7 @@ void R50eInit()
     }
     EmReadSearch(GetEmIdFromList(0), NULL, 0);
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(30, (SCE_LEVEL)20, 0, (void*)enemyTask, NULL, 1);
+        SceAtDataSet_exec(30, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
     }
     SceAtSetEnable(28, false);
     SmdSetTrans(0xA6, 0);
@@ -98,10 +98,10 @@ void R50eInit()
         SeAtSetOnOff(1, 0);
         EvtMgr.SetFunc("evt_r60es00_func", (u32)evtR60es00);
         EvtMgr.SetFunc("evt_r60es01_func", (u32)evtR60es01);
-        SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SndBgmTblSet(0x50E, 1);
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 1)) {
         cEmDoor* left;
@@ -110,10 +110,10 @@ void R50eInit()
         getRoomEtcDoor(8, &right, 1);
         left->setCloseLock();
         right->setCloseLock();
-        SceAtDataSet_exec(31, (SCE_LEVEL)20, 0, (void*)lockedTask, NULL, 1);
+        SceAtDataSet_exec(31, SCE_LEVEL_ANY, 0, (void*)lockedTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 5)) {
-        SceAtDataSet_exec(32, (SCE_LEVEL)20, 0, (void*)saveTask, NULL, 1);
+        SceAtDataSet_exec(32, SCE_LEVEL_ANY, 0, (void*)saveTask, NULL, 1);
     }
     cEmDoor* left;
     cEmDoor* right;
@@ -219,19 +219,19 @@ static void startTask()
 static void setOpenedBox(int item)
 {
     if (item == 0x86) {
-        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x87, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, 0x87, -1, -1);
     }
     if (item == 0x89) {
-        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x88, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, 0x88, -1, -1);
     }
     if (item == 0x84) {
-        OpenBoxMain((OpenBoxType)6, true, 0x5B, 0x89, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_Z_MINUS, true, 0x5B, 0x89, -1, -1);
     }
     if (item == 0x87) {
-        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x8A, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, true, 0x5B, 0x8A, -1, -1);
     }
     if (item == 0x90) {
-        OpenBoxMain((OpenBoxType)0x17, true, 0x19, 0x9E, 0x9F, -1);
+        OpenBoxMain(OPEN_BOX_DOORS_WIDE, true, 0x19, 0x9E, 0x9F, -1);
     }
     SceExit();
 }
@@ -239,19 +239,19 @@ static void setOpenedBox(int item)
 static void openBox(int item)
 {
     if (item == 0x86) {
-        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x87, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, 0x87, -1, -1);
     }
     if (item == 0x89) {
-        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x88, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, 0x88, -1, -1);
     }
     if (item == 0x84) {
-        OpenBoxMain((OpenBoxType)6, false, 0x5B, 0x89, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_Z_MINUS, false, 0x5B, 0x89, -1, -1);
     }
     if (item == 0x87) {
-        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x8A, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_PLUS, false, 0x5B, 0x8A, -1, -1);
     }
     if (item == 0x90) {
-        OpenBoxMain((OpenBoxType)0x17, false, 0x19, 0x9E, 0x9F, -1);
+        OpenBoxMain(OPEN_BOX_DOORS_WIDE, false, 0x19, 0x9E, 0x9F, -1);
     }
 }
 
@@ -303,7 +303,7 @@ static void enemyEnd()
     pWork->em[6].setNoSuspend(false);
     pWork->em[7].setNoSuspend(false);
     pWork->em[8].setNoSuspend(false);
-    SceExec(20, (void*)waitTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)waitTask, NULL, 0, SCE_PRIORITY_2, NULL);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceExit();
@@ -348,7 +348,7 @@ static void waitTask()
         }
         SceSleep(1);
     }
-    SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -413,7 +413,7 @@ static void doorEnd()
     pWork->em[13].setNoSuspend(false);
     pWork->em[14].setNoSuspend(false);
     CamCtrl.Comeback(0);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventEnd(0);
     SceExit();
 }

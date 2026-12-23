@@ -219,7 +219,7 @@ static void r1_stand(cEmBar* em)
     em->be_flag |= 0x4000;
     if (em->pl_dist < 25000000.0f && wk->used == 0) {
         if (ABSF(Muku(&em->pos, &pPL->pos, em->ang.y, PI)) < PI / 2) {
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)pushButton, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)pushButton, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
     }
     checkBomb(em);

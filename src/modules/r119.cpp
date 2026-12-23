@@ -106,7 +106,7 @@ void R119Init()
     EvtMgr.SetFunc("evt_r119s10_func", (u32)Evt_R119S10_Func);
     EvtMgr.SetFunc("evt_r119s20_func", (u32)Evt_R119S20_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)bossTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)bossTask, NULL, 1);
         SmdSetTrans(0x2C, 0);
         SceAtSetEnable(5, false);
     } else {
@@ -117,7 +117,7 @@ void R119Init()
     SmdGetObjPtr(0x2C)->be_flag |= 0x20;
     SmdGetObjPtr(0x25)->be_flag |= 0x20;
     SmdGetObjPtr(0x24)->be_flag |= 0x20;
-    SceExec(20, (void*)hutTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)hutTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->sat[0] = SatMgr.create(DataAdr(pG->room_data, 31), 0, &hut_pos[0], &hut_ang[0], 0);
     pWork->sat[1] = SatMgr.create(DataAdr(pG->room_data, 31), 0, &hut_pos[1], &hut_ang[1], 0);
     pWork->sat[2] = SatMgr.create(DataAdr(pG->room_data, 31), 0, &hut_pos[2], &hut_ang[2], 0);
@@ -152,7 +152,7 @@ void R119Init()
         SceAtSetEnable(0xA0, false);
         SceAtSetEnable(0xA1, false);
     }
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(3, false);
     SceAtSetEnable(4, false);
     Vec pos;
@@ -307,12 +307,12 @@ static void bossTask()
             }
             if (time > 900 && pl->checkEvent() == 1 && !(pWork->boss->em_flag & 0x10) && !((cEm2b*)pWork->boss)->ckSit()) {
                 RMF_ON(6);
-                SceExec(20, (void*)helperTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)helperTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         if (((cEm2b*)pWork->boss)->ckParasite() && !RMF_CK(7)) {
             RMF_ON(7);
-            SceExec(20, (void*)parasiteTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)parasiteTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         SceSleep(1);
     }

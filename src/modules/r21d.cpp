@@ -161,15 +161,15 @@ void R21dInit()
             item->light_info.flag |= 0x10;
         }
     }
-    SceAtDataSet_exec(0xC, (SCE_LEVEL)20, 0, (void*)liftLeave, NULL, 1);
+    SceAtDataSet_exec(0xC, SCE_LEVEL_ANY, 0, (void*)liftLeave, NULL, 1);
     if (pG->room_no_old == 0x225) {
         if (!SYS_CK(SYSTEM_FLAG_17) && !SYS_CK(SYSTEM_FLAG_0C)) {
-            SceExec(20, (void*)liftTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     PlRegistMotion(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 35),
                    DataAdr(pG->room_data, 36), DataAdr(pG->room_data, 37), DataAdr(pG->room_data, 38));
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EmReadSearch(GetEmIdFromList(0x14) & 0xFF, NULL, 0);
 }
 
@@ -251,7 +251,7 @@ static void resetEnemy()
         if (pWork->em[i].ckResetEnable() == true) {
             if (pWork->is_reset[i] != 1) {
                 pWork->is_reset[i] = 1;
-                SceExec(20, (void*)resetTask, (void*)i, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)resetTask, (void*)i, 0, SCE_PRIORITY_2, NULL);
                 pWork->set_count++;
             }
             break;
@@ -327,9 +327,9 @@ static void initEnemy()
     for (u32 i = 0; i < ENEMY_MAX; i++) {
         pWork->is_reset[i] = 0;
     }
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(0xD, (SCE_LEVEL)20, 0, (void*)setUpperEnemy, NULL, 1);
-    SceAtDataSet_exec(0x10, (SCE_LEVEL)20, 0, (void*)setUpperEnemy, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(0xD, SCE_LEVEL_ANY, 0, (void*)setUpperEnemy, NULL, 1);
+    SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)setUpperEnemy, NULL, 1);
 }
 
 /* The wall that melts in the light of both mirrors */
@@ -474,7 +474,7 @@ static void mirrorEnd(u32 num)
         setMirrorEnemy1();
         break;
     case 2:
-        SceExec(20, (void*)rushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)rushTask, NULL, 0, SCE_PRIORITY_2, NULL);
         setWall(1);
         EffectEspDelete(0, pWork->core_kind, NULL, NULL);
         EffectEspgenDelete(0, pWork->core_kind, NULL);
@@ -564,13 +564,13 @@ static void initMirror()
     pWork->mirror[1].initMove1_pos(obj1, 2, move, 0.0f, 0.0f);
     if (!RSF_CK(pG->room_no, 7) || !RSF_CK(pG->room_no, 8)) {
         if (!RSF_CK(pG->room_no, 7)) {
-            SceAtDataSet_exec(0xE, (SCE_LEVEL)20, 0, (void*)lookMirror, (void*)0, 1);
+            SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)lookMirror, (void*)0, 1);
             LightMgr.offKind(1);
         } else {
             turnMirror(0, 1);
         }
         if (!RSF_CK(pG->room_no, 8)) {
-            SceAtDataSet_exec(0xF, (SCE_LEVEL)20, 0, (void*)lookMirror, (void*)1, 1);
+            SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)lookMirror, (void*)1, 1);
             LightMgr.offKind(2);
         } else {
             turnMirror(1, 1);
@@ -640,9 +640,9 @@ static void lookGate()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     SceAtSetEnable(0x12, false);
-    SceExec(20, (void*)trapTask, NULL, 6, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)trapTask, NULL, 6, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 9)) {
-        SceAtDataSet_exec(0x15, (SCE_LEVEL)20, 0, (void*)lookLever, NULL, 1);
+        SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)lookLever, NULL, 1);
     }
     GameSave.save(pSaveData, -1);
     SceExit();
@@ -658,14 +658,14 @@ static void initGate()
         pWork->gate[1].initMove1_pos(obj1, 60, move, 20.0f, 0.0f);
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(0x13, (SCE_LEVEL)20, 0, (void*)lookGate, NULL, 1);
+        SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)lookGate, NULL, 1);
     } else {
         pWork->gate[0].setReverse(true);
         pWork->gate[1].setReverse(true);
         SceAtSetEnable(0x12, false);
-        SceExec(20, (void*)trapTask, NULL, 6, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)trapTask, NULL, 6, SCE_PRIORITY_2, NULL);
         if (!RSF_CK(pG->room_no, 9)) {
-            SceAtDataSet_exec(0x15, (SCE_LEVEL)20, 0, (void*)lookLever, NULL, 1);
+            SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)lookLever, NULL, 1);
         }
     }
     initLever();
@@ -838,7 +838,7 @@ static void trapTask()
     }
     SceSleep(1);
     if (RSF_CK(pG->room_no, 9)) {
-        SceExec(20, (void*)stopTrap, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)stopTrap, NULL, 2, SCE_PRIORITY_2, NULL);
     }
     while (!RSF_CK(pG->room_no, 4)) {
         for (i = 0; i < TRAP_NUM; i++) {
@@ -857,7 +857,7 @@ static void lookLeverEnd()
     if (RMF_CK(0)) {
         pWork->lever.setEndPos();
         if (!RMF_CK(1)) {
-            SceExec(20, (void*)stopTrap, NULL, 2, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)stopTrap, NULL, 2, SCE_PRIORITY_2, NULL);
         }
     }
     CamCtrl.Comeback(0);
@@ -890,7 +890,7 @@ static void lookLever()
         SceSleep(1);
     }
     RMF_ON(1);
-    SceExec(20, (void*)stopTrap, NULL, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)stopTrap, NULL, 2, SCE_PRIORITY_2, NULL);
     SceSleep(150);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);

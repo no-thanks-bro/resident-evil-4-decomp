@@ -80,9 +80,9 @@ void R223Init()
 {
     pWork = (R223_WORK*)mem_calloc(sizeof(R223_WORK), NULL, 0, true, 13, 16);
     RSF_ON(pG->room_no, 6);
-    SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)lookLever, NULL, 1);
-    SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)lookButton, NULL, 1);
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)lookNothing, NULL, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)lookLever, NULL, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)lookButton, NULL, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)lookNothing, NULL, 1);
     {
         Vec pos = { 0.0f, 0.0f, 0.0f };
         Vec ang = { 0.0f, 0.0f, 0.0f };
@@ -109,15 +109,15 @@ void R223Init()
         AreaGetCenterPos(pos, SceAtPtr(0xB)->area);
         pWork->em[16].setGoto(&pos, 7);
     }
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 9)) {
         SceAtSetEnable(0x80, false);
     }
-    SceAtDataSet_exec(0x80, (SCE_LEVEL)20, 0, (void*)takeItem, NULL, 1);
+    SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)takeItem, NULL, 1);
     if (!RSF_CK(pG->room_no, 10)) {
-        SceAtDataSet_exec(0x11, (SCE_LEVEL)20, 0, (void*)lookRock, NULL, 1);
-        SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)rockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)lookRock, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)rockTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x12, false);
@@ -125,7 +125,7 @@ void R223Init()
         SceAtSetEnable(0x14, false);
         SmdGetObjPtr(OBJ_ROCK)->be_flag &= ~2;
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (RSF_CK(pG->room_no, 7)) {
         float down;
 
@@ -348,7 +348,7 @@ static void pullLever1()
         SceMesSet(3, 0x20, 1, 100, mesBottom());
     } else if (!RSF_CK(pG->room_no, 7)) {
         RSF_ON(pG->room_no, 7);
-        SceExec(20, (void*)lever1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)lever1Task, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceMesSet(5, 0x20, 1, 100, mesBottom());
     }
@@ -601,7 +601,7 @@ static void enemyTask()
         if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0) && ckButton() == true) {
             RSF_ON(pG->room_no, 1);
             if (pG->level >= 4) {
-                SceExec(20, (void*)jumpDownTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)jumpDownTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         count++;
@@ -748,7 +748,7 @@ static void itemTask()
     pWork->item_obj->setPos(-650.0f, 800.0f, -32100.0f);
     pWork->item_obj->be_flag |= 2;
     RSF_ON(pG->room_no, 10);
-    SceExec(20, (void*)bombTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bombTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

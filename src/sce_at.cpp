@@ -1360,7 +1360,7 @@ static int atItem(SCE_AT_DATA* at, cModel* model)
 
     KeyClear(0x540EFCF1000ULL);
     if (itemModelRead(at) == 1) {
-        task = SceExec(7, (void*)itemGetTask, at, 0, (SCE_PRIORITY)15, NULL);
+        task = SceExec(7, (void*)itemGetTask, at, 0, SCE_PRIORITY_15, NULL);
         if (task) {
             SceSys.item_get = 1;
             task->task->attr |= 2;
@@ -1368,7 +1368,7 @@ static int atItem(SCE_AT_DATA* at, cModel* model)
         }
         return 1;
     } else {
-        task = SceExec(7, (void*)itemFullTask, at, 0, (SCE_PRIORITY)15, NULL);
+        task = SceExec(7, (void*)itemFullTask, at, 0, SCE_PRIORITY_15, NULL);
         if (task) {
             SceSys.item_get = 1;
             task->task->attr |= 2;
@@ -1414,7 +1414,7 @@ static int atMes(SCE_AT_DATA* at, cModel* model)
     SCE_AT_DATA_MES* mes = &at->mes;
 
     if (mes->cut_no) {
-        SceExec(7, (void*)SceAtSetMesThred, mes, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(7, (void*)SceAtSetMesThred, mes, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetMes(mes);
     }
@@ -1622,7 +1622,7 @@ static int atLadder(SCE_AT_DATA* at, cModel* model)
     ladderPos(&at->ladder, pos, ang);
     PlSetLadder(pos, ang, at->ladder.step);
     if (at->ladder.cut_no[0]) {
-        SceSys.ladder_task = (s32)SceExec(7, (void*)ladderCamTask, at, 0, (SCE_PRIORITY)2, NULL);
+        SceSys.ladder_task = (s32)SceExec(7, (void*)ladderCamTask, at, 0, SCE_PRIORITY_2, NULL);
     }
     return 0;
 }
@@ -1729,7 +1729,7 @@ found:
         if (SubCharGetStatus() & 0x8000000) {
             if (at->hide.func) {
                 SceKill((void* (*)(void*))at->hide.func);
-                SceExec(20, at->hide.func, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, at->hide.func, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             at->hide.step++;
             pSceAtSys->hide_on = 1;
@@ -1747,7 +1747,7 @@ found:
             SCE_TASK* task = NULL;
             if (at->hide.func) {
                 SceKill((void* (*)(void*))at->hide.func);
-                task = SceExec(20, at->hide.func, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+                task = SceExec(SCE_TASK_ANY, at->hide.func, (void*)1, 0, SCE_PRIORITY_2, NULL);
             }
             Flg_off(pG->stop_flag, 0);
             SubCharCtrlHide(pPL->pos, 0);
@@ -1795,7 +1795,7 @@ static int atPlMove(SCE_AT_DATA* at, cModel* model)
 
 static int atWire(SCE_AT_DATA* at, cModel* model)
 {
-    SceExec(0x14, (void*)SceAdaHookShot, at, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)SceAdaHookShot, at, 0, SCE_PRIORITY_2, NULL);
     return 0;
 }
 

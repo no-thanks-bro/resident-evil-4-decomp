@@ -124,10 +124,10 @@ void R216Init()
         pWork->pole[1].setOpened();
         pWork->pole[2].setOpened();
     } else {
-        SceAtDataSet_exec(0x80, (SCE_LEVEL)20, 0, (void*)closeTask, NULL, 1);
+        SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)closeTask, NULL, 1);
         pWork->em[12].em.setEm(0xE8, -1, false, true, true);
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)areaTask, (void*)1, 1);
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)areaTask, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)areaTask, (void*)1, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)areaTask, NULL, 1);
     }
 }
 
@@ -173,7 +173,7 @@ static void closeTask()
         SceSleep(1);
     }
     RMF_OFF(4);
-    pWork->cam_task = SceExec(20, (void*)cameraTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->cam_task = SceExec(SCE_TASK_ANY, (void*)cameraTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->pole[0].setOpen();
     pWork->pole[1].setOpen();
     pWork->pole[2].setOpen();
@@ -212,7 +212,7 @@ static void closeEventEnd()
         SceSleep(1);
     }
     CamCtrl.Comeback(0);
-    SceExec(20, (void*)battleTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)battleTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em[6].em.setNoSuspend(false);
     pWork->em[7].em.setNoSuspend(false);
     pWork->em[8].em.setNoSuspend(false);
@@ -278,12 +278,12 @@ static void battleTask()
             }
         }
         if (dead == 6) {
-            SceExec(20, (void*)openTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)openTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceExit();
         } else if (dead == 3) {
             if (!RMF_CK(3)) {
                 RMF_ON(3);
-                SceExec(20, (void*)secondTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)secondTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         SceSleep(1);

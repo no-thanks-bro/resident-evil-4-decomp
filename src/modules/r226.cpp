@@ -133,11 +133,11 @@ void R226Init()
     pWork = (R226_WORK*)mem_calloc(sizeof(R226_WORK), NULL, 0, true, 13, 16);
     pWork->robo = NULL;
     EmReadSearch(GetEmIdFromList(0xB9), NULL, 0);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)SceElevator, &elevator_leave, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)SceElevator, &elevator_leave, 1);
     SceAtSetActColor(0, (SCEAT_ACT_COL)1);
     if ((!SYS_CK(SYSTEM_FLAG_0C) || !RSF_CK(pG->room_no, 17)) && !SYS_CK(SYSTEM_FLAG_17)) {
         if (pG->room_no_old == 0x225) {
-            SceExec(20, (void*)SceElevator, &elevator_arrive, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)SceElevator, &elevator_arrive, 0, SCE_PRIORITY_2, NULL);
         }
     }
     cEmDoor* door;
@@ -158,8 +158,8 @@ void R226Init()
     pWork->eat[3] = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 3);
     SmdSetTrans(0x47, 0);
     if (!RSF_CK(pG->room_no, 13)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)startRobo, NULL, 1);
-        SceAtDataSet_exec(0x22, (SCE_LEVEL)20, 0, (void*)waitDoor, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)startRobo, NULL, 1);
+        SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)waitDoor, NULL, 1);
         SceAtSetEnable(0x11, false);
         SceAtSetEnable(0x16, false);
         Vec robo_pos = { 1180.0f, 1000.0f, -16560.0f };
@@ -192,7 +192,7 @@ void R226Init()
         }
     }
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(0x12, (SCE_LEVEL)20, 0, (void*)pullLever, NULL, 1);
+        SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)pullLever, NULL, 1);
         cObj* wall = SmdGetObjPtr(0x3D);
         if (wall) {
             wall->setPos(wall->pos.x, -1000.0f, wall->pos.z);
@@ -208,7 +208,7 @@ void R226Init()
         setSat(pWork->eat[1], true);
     }
     if (!RSF_CK(pG->room_no, 8)) {
-        SceAtDataSet_exec(0x13, (SCE_LEVEL)20, 0, (void*)pullLever, (void*)1, 1);
+        SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)pullLever, (void*)1, 1);
         cObj* wall = SmdGetObjPtr(0x3E);
         if (wall) {
             wall->setPos(wall->pos.x, -1000.0f, wall->pos.z);
@@ -229,7 +229,7 @@ void R226Init()
         SceAtSetEnable(0x23, false);
     }
     if (!RSF_CK(pG->room_no, 9)) {
-        SceAtDataSet_exec(0x17, (SCE_LEVEL)20, 0, (void*)ambush, NULL, 1);
+        SceAtDataSet_exec(0x17, SCE_LEVEL_ANY, 0, (void*)ambush, NULL, 1);
         cObj* wall = SmdGetObjPtr(0x3D);
         if (wall) {
             wall->setPos(wall->pos.x, 1000.0f, wall->pos.z);
@@ -247,14 +247,14 @@ void R226Init()
             lever->setAng(lever->ang.x, lever->ang.y, -PI / 2);
         }
     } else if (!RSF_CK(pG->room_no, 13)) {
-        SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SndRoomStrStart(1, 0, true);
         RMF_ON(35);
     }
     if (!RSF_CK(pG->room_no, 10)) {
-        SceAtDataSet_exec(0x18, (SCE_LEVEL)20, 0, (void*)lookRobo, NULL, 1);
+        SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)lookRobo, NULL, 1);
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->door_time = 0;
     initBridgeCam();
     pWork->str = STR_NONE;
@@ -267,7 +267,7 @@ void R226Main()
         pWork->door_time++;
         if (pWork->door_time >= 600) {
             pWork->door_time = 0;
-            SceExec(20, (void*)caughtTask, NULL, 4, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)caughtTask, NULL, 4, SCE_PRIORITY_2, NULL);
         }
     }
     if (RMF_CK(32) && !RMF_CK(34)) {
@@ -411,9 +411,9 @@ static void ambush()
     CamCtrl.CutCall(8);
     EstSet(NULL, -1, NULL, NULL, 1, 0x1F, 1, 2, NULL, NULL);
     pWork->str = SndStrPlayBlock(1, 0x2B, 0.0f);
-    SceExec(20, (void*)wallDown, (void*)0x3D, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)wallDown, (void*)0x3D, 0, SCE_PRIORITY_2, NULL);
     SceSleep(30);
-    SceExec(20, (void*)wallDown, (void*)0x3E, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)wallDown, (void*)0x3E, 0, SCE_PRIORITY_2, NULL);
     SceSleep(60);
     SceSleep(10);
     while (!CamCtrl.IsMotionEnd()) {
@@ -503,7 +503,7 @@ static void ambushEnd()
         }
         pWork->em[EmWrapTbl[i]].setNoSuspend(false);
     }
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     wk->mode = 1;
     wk->step = 0;
     robo->SetEndEvent(0);
@@ -788,7 +788,7 @@ static void waitDoor()
 
 static void startBridge()
 {
-    SceExec(20, (void*)bridgeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bridgeTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventEnd(0);
     SceExit();
 }
@@ -992,26 +992,26 @@ static void passageMove(cPlayer* pl)
         checkPillar(robo, 14, -4500.0f, 11, 0);
         if (!RMF_CK(2)) {
             ButtonCount(&pWork->run_power, &pWork->run_level_old, &pWork->run_level, &pWork->run_wait, 10, 5, 3, 5, DataAdr(pG->room_data, 44), seq);
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         } else {
             int push = 0;
 
             switch (wk->button) {
             default:
             case 0:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                 if (((Key.trg & KEY_BUTTON_A) && (Key.on & KEY_BUTTON_B)) || ((Key.on & KEY_BUTTON_A) && (Key.trg & KEY_BUTTON_B))) {
                     push = 1;
                 }
                 break;
             case 1:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)9, ACTION_FUNC_TYPE_TASK, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)9, ACTION_FUNC_TYPE_TASK, NULL);
                 if (Key.trg & KEY_BUTTON_A) {
                     push = 1;
                 }
                 break;
             case 2:
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)10, ACTION_FUNC_TYPE_TASK, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)10, ACTION_FUNC_TYPE_TASK, NULL);
                 if (Key.trg & KEY_BUTTON_B) {
                     push = 1;
                 }
@@ -1038,7 +1038,7 @@ static void passageMove(cPlayer* pl)
             RMF_OFF(3);
             if (RMF_CK(4)) {
                 pl->r_no[2] = 5;
-                SceExec(20, (void*)passageEnd, robo, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)passageEnd, robo, 0, SCE_PRIORITY_2, NULL);
                 EndPlDamage();
             } else {
                 pl->r_no[2] = 1;
@@ -1085,7 +1085,7 @@ static void bridgeMove(cPlayer* pl)
         if (RMF_CK(31)) {
             RMF_ON(33);
         } else if (RMF_CK(30)) {
-            ActBtn.set((ACTION_TYPE)0xC, (SCE_PRIORITY)5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+            ActBtn.set((ACTION_TYPE)0xC, SCE_PRIORITY_5, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
             if (((Key.trg & KEY_BUTTON_A) && (Key.on & KEY_BUTTON_B)) || ((Key.on & KEY_BUTTON_A) && (Key.trg & KEY_BUTTON_B))) {
                 SndCall(1, 0x43, &pl->pos, 0, 0, NULL);
                 RMF_OFF(2);
@@ -1095,7 +1095,7 @@ static void bridgeMove(cPlayer* pl)
             }
         } else {
             ButtonCount(&pWork->run_power, &pWork->run_level_old, &pWork->run_level, &pWork->run_wait, 10, 5, 3, 5, DataAdr(pG->room_data, 44), seq);
-            ActBtn.set((ACTION_TYPE)0x18, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x18, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         for (int i = 0; i < num; i++) {
             if (RMF_CK(break_flag[i]) && RMF_CK(stand_flag[i])) {
@@ -1121,7 +1121,7 @@ static void bridgeMove(cPlayer* pl)
             if (Key.trg & KEY_PUSH) {
                 pWork->hang_count++;
             }
-            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (model->motion.seq_frame > 9.7f && model->motion.seq_frame < 10.3f) {
             SndCall(1, 0x10, &pPL->pos, 0, 0, NULL);
@@ -1145,7 +1145,7 @@ static void bridgeMove(cPlayer* pl)
         if (Key.trg & KEY_PUSH) {
             pWork->hang_count++;
         }
-        ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         MotionMove(pl, NULL);
         pWork->hang_time++;
         if (pWork->hang_time > 90) {
@@ -1333,7 +1333,7 @@ static void checkPillar(cObjRobo* robo, int no, float ofs_x, int flag, int butto
 
         if (pillar && pPL->pos.x < pillar->pos.x + ofs_x) {
             wk->button = button;
-            SceExec(20, (void*)pillarTask, (void*)no, 6, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)pillarTask, (void*)no, 6, SCE_PRIORITY_2, NULL);
             RMF_ON(flag);
         }
     }

@@ -249,9 +249,9 @@ void R31bInit()
     createDoor(3);
     if (!RSF_CK(pG->room_no, 2)) {
         createShutter(0);
-        SceAtDataSet_exec(0x11, (SCE_LEVEL)20, 0, (void*)leverTask, (void*)0, 1);
-        SceAtDataSet_exec(0x12, (SCE_LEVEL)20, 0, (void*)leverTask, (void*)1, 1);
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorTask, (void*)0, 1);
+        SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)0, 1);
+        SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)1, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)doorTask, (void*)0, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 6, 1, 4, NULL, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 0x12, 1, 0x50, NULL, NULL);
         EstSet(NULL, -1, NULL, NULL, 1, 0x13, 1, 0x51, NULL, NULL);
@@ -266,9 +266,9 @@ void R31bInit()
         int target = 3;
 
         createShutter(1);
-        SceAtDataSet_exec(0x15, (SCE_LEVEL)20, 0, (void*)leverTask, (void*)2, 1);
-        SceAtDataSet_exec(0x16, (SCE_LEVEL)20, 0, (void*)leverTask, (void*)3, 1);
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)doorTask, (void*)1, 1);
+        SceAtDataSet_exec(0x15, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)2, 1);
+        SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)3, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)doorTask, (void*)1, 1);
         obj = SmdGetObjPtr(0xC1);
         if (obj) {
             int sat = 8;
@@ -293,10 +293,10 @@ void R31bInit()
     }
     if (!RSF_CK(pG->room_no, 8)) {
         createShutter(2);
-        SceAtDataSet_exec(0x1C, (SCE_LEVEL)20, 0, (void*)leverTask, (void*)4, 1);
-        SceAtDataSet_exec(0x1D, (SCE_LEVEL)20, 0, (void*)leverTask, (void*)5, 1);
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)doorTask, (void*)2, 1);
-        SceAtDataSet_exec(0x22, (SCE_LEVEL)20, 0, (void*)ropeTask, NULL, 1);
+        SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)4, 1);
+        SceAtDataSet_exec(0x1D, SCE_LEVEL_ANY, 0, (void*)leverTask, (void*)5, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)doorTask, (void*)2, 1);
+        SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)ropeTask, NULL, 1);
         obj = SmdGetObjPtr(0x93);
         if (obj) {
             int sat = 11;
@@ -328,7 +328,7 @@ void R31bInit()
         cEmDoor* door;
 
         createShutter(3);
-        SceAtDataSet_exec(0x23, (SCE_LEVEL)20, 0, (void*)gateTask, NULL, 1);
+        SceAtDataSet_exec(0x23, SCE_LEVEL_ANY, 0, (void*)gateTask, NULL, 1);
         getRoomEtcDoor(4, &door, 1);
         if (door) {
             door->setCloseLock();
@@ -350,8 +350,8 @@ void R31bInit()
         setSatCoord(obj, sat);
     }
     Flg_on(pG->door_flag, 0x69);
-    SceAtDataSet_exec(0xF, (SCE_LEVEL)20, 0, (void*)gondolaTask, (void*)0, 1);
-    SceAtDataSet_exec(0x10, (SCE_LEVEL)20, 0, (void*)gondolaTask, (void*)1, 1);
+    SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)gondolaTask, (void*)0, 1);
+    SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)gondolaTask, (void*)1, 1);
     obj = SmdGetObjPtr(GONDOLA_OBJ);
     if (obj) {
         int no;
@@ -375,12 +375,12 @@ void R31bInit()
         }
     }
     if (!RSF_CK(pG->room_no, 12)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)bossTask, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bossTask, NULL, 1);
     } else {
-        SceExec(20, (void*)setBossTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setBossTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RMF_CK(27)) {
-        SceAtDataSet_exec(0x25, (SCE_LEVEL)20, 0, (void*)messageTask, NULL, 1);
+        SceAtDataSet_exec(0x25, SCE_LEVEL_ANY, 0, (void*)messageTask, NULL, 1);
     }
     pWork->lever_num = 0;
     EstSet(NULL, -1, NULL, NULL, 1, 3, 0x2001, 3, NULL, NULL);
@@ -446,10 +446,10 @@ void R31bMain()
                 setPanel(no, 0);
             }
             if (!RSF_CK(pG->room_no, 23) && Flg_ck(pG->loop_flag, 0)) {
-                SceExec(20, (void*)shutterEscape, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)shutterEscape, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if (!RSF_CK(pG->room_no, 11) && RSF_CK(pG->room_no, 28) && em->hp <= 0) {
-                SceExec(20, (void*)bossDie, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)bossDie, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
     }
@@ -631,7 +631,7 @@ static void pullLeverEnd(int no, int block, int flag, int door, int need, int ne
         setLight(light);
         deleteEffect(1, eff);
         EstSet(NULL, -1, NULL, NULL, 1, block + 0xE, 1, block + 0x56, NULL, NULL);
-        SceExec(20, (void*)clockTask, (void*)block, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)clockTask, (void*)block, 0, SCE_PRIORITY_2, NULL);
     }
     deleteEffect(1, no + 0x50);
     cEm32* em = (cEm32*)pWork->boss.getPtr();
@@ -650,7 +650,7 @@ static void pullLeverEnd(int no, int block, int flag, int door, int need, int ne
                 pWork->se = 0;
             }
         }
-        SceExec(20, (void*)bossLook, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bossLook, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (block == 2 && all) {
         lightOn();
@@ -809,7 +809,7 @@ static void startClock(int no, int flag, int time)
         }
         if (Cckpt.getCountDown()->isEnd() == true && !RMF_CK(3)) {
             RMF_ON(0);
-            SceExec(20, (void*)fallTask, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)fallTask, (void*)no, 0, SCE_PRIORITY_2, NULL);
             break;
         }
         if (i % 90 == 0) {
@@ -965,7 +965,7 @@ static void openDoorEnd(int no, int next, int light, int door0, int door1, int s
             fallEnd(no);
             return;
         }
-        SceExec(20, (void*)fallTask, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)fallTask, (void*)no, 0, SCE_PRIORITY_2, NULL);
     }
     pPL->setNoSuspend(0);
     CamCtrl.Comeback(0);
@@ -1780,7 +1780,7 @@ static void checkTarget(int no, int flag, int target)
 {
     if (!RSF_CK(pG->room_no, flag) && pWork->target[target] && pWork->target[target]->ckStatus() == 1) {
         SndCall(6, 8, &pWork->target[target]->pos, 0, 0, NULL);
-        SceExec(20, (void*)shutterTask, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)shutterTask, (void*)no, 0, SCE_PRIORITY_2, NULL);
     }
 }
 

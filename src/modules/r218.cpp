@@ -43,7 +43,7 @@ void R218Init()
     SceAtSetEnable(2, false);
     if (!RSF_CK(pG->room_no, 0)) {
         EmReadSearch(0x1C, NULL, 0);
-        SceExec(20, (void*)closeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)closeTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(2, true);
     } else {
         cObj* fence0 = SmdGetObjPtr(0x28);
@@ -61,7 +61,7 @@ void R218Init()
         pG->em_list[1].pos_y = 1;
         pG->em_list[1].pos_z = 0;
     } else if (!RSF_CK(pG->room_no, 3)) {
-        SceExec(20, (void*)setEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     Vec pos;
     Vec ang;
@@ -83,7 +83,7 @@ void R218Init()
         ang.z = 0.0f;
         pWork->bell[1] = SetObjBell(DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), &pos, &ang);
     }
-    SceExec(20, (void*)bellTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R218Main()
@@ -220,7 +220,7 @@ static void closeEventEnd()
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SceExec(20, (void*)openTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)openTask, NULL, 0, SCE_PRIORITY_2, NULL);
     Flg_off(pG->door_flag, 60);
     Flg_off(pG->door_flag, 87);
     SceExit();

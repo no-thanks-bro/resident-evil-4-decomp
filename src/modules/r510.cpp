@@ -81,19 +81,19 @@ void R510Init()
     }
     if (!RSF_CK(pG->room_no, 0)) {
         EmReadSearch(2, NULL, 0);
-        SceExec(20, (void*)leonTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)eventS00, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)leonTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)eventS00, NULL, 1);
     } else {
-        SceExec(20, (void*)leonShotTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)leonShotTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
 
     cEmDoor* door;
     getRoomEtcDoor(15, &door, 1);
     if (door) {
         door->setLock(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0);
     }
-    SceExec(20, (void*)doorMesTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)doorMesTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R510Main()
@@ -194,7 +194,7 @@ static void leonTask()
     for (;;) {
         wait--;
         if (wait <= 0) {
-            SceExec(20, (void*)shotTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)shotTask, NULL, 0, SCE_PRIORITY_2, NULL);
             wait = (u8)(Rnd() % 30) + 50;
         }
         if (RMF_CK(1)) {
@@ -229,7 +229,7 @@ static void leonTask()
     for (;;) {
         wait--;
         if (wait <= 0) {
-            SceExec(20, (void*)shotTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)shotTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
             wait = (u8)(Rnd() % 30) + 50;
         }
         pWork->leon->setPos(53360.0f, 3500.0f, 10540.0f);
@@ -252,7 +252,7 @@ static void leonShotTask()
     for (;;) {
         wait--;
         if (wait <= 0) {
-            SceExec(20, (void*)shotTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)shotTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
             wait = (u8)(Rnd() % 30) + 50;
         }
         SceSleep(1);

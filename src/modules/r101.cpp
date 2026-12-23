@@ -109,7 +109,7 @@ void R101Init()
     pWork->em_num = 0;
     if (!SCF_CK(SCENARIO_FLAG_12)) {
         SCF_ON(SCENARIO_FLAG_12);
-        SceExec(20, (void*)saveTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)saveTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     EvtMgr.SetFunc("evt_r101s21_func", (u32)Evt_R101S21_Func);
     EvtMgr.SetFunc("evt_r101s30_func", (u32)Evt_R101S30_Func);
@@ -151,20 +151,20 @@ void R101Init()
     ang.z = 0.0f;
     pos.y = 1550.0f;
     SndCall(6, 0x58, &pos, 0, 0, NULL);
-    SceAtDataSet_exec(0x20, (SCE_LEVEL)20, 0, (void*)bridgeTask, NULL, 1);
+    SceAtDataSet_exec(0x20, SCE_LEVEL_ANY, 0, (void*)bridgeTask, NULL, 1);
     if (!RSF_CK(pG->room_no, 7)) {
         if (!RSF_CK(pG->room_no, 11)) {
-            SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)ambushTask, NULL, 1);
+            SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
         }
         if (!RSF_CK(pG->room_no, 6)) {
-            SceExec(20, (void*)findTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-            SceAtDataSet_exec(0x13, (SCE_LEVEL)20, 0, (void*)talkTask, NULL, 1);
+            SceExec(SCE_TASK_ANY, (void*)findTask, NULL, 0, SCE_PRIORITY_2, NULL);
+            SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)talkTask, NULL, 1);
             EmReadSearch(0x26, NULL, 0);
-            SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)binocularTask, NULL, 1);
+            SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)binocularTask, NULL, 1);
         } else {
-            SceExec(20, (void*)fightTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-            SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)gateMes0, NULL, 1);
-            SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)gateMes1, NULL, 1);
+            SceExec(SCE_TASK_ANY, (void*)fightTask, NULL, 0, SCE_PRIORITY_2, NULL);
+            SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)gateMes0, NULL, 1);
+            SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)gateMes1, NULL, 1);
         }
         if (!RSF_CK(pG->room_no, 8)) {
             EmReadSearch(0x15, NULL, 0);
@@ -174,14 +174,14 @@ void R101Init()
             if (getRoomEtcWindow(0x13, &window, 1)) {
                 window->SetEnableDamage(false);
             }
-            SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)houseTask, NULL, 2);
-            SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)houseTask, NULL, 2);
+            SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
-        SceExec(20, (void*)torchTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)torchTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
-        SceExec(20, (void*)rackTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)rackTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (!RSF_CK(pG->room_no, 10)) {
-            SceExec(20, (void*)openTermTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)openTermTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (SCF_CK(SCENARIO_FLAG_0A)) {
             if (!RSF_CK(pG->room_no, 9)) {
@@ -202,15 +202,15 @@ void R101Init()
                 pG->em_list[0x49].flag |= 1;
                 pG->em_list[0x4A].flag |= 1;
             }
-            SceExec(20, (void*)findTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)findTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
         }
     }
     if (!Flg_ck(pG->door_flag, 6)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)doorMes, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)doorMes, NULL, 1);
     }
     if (!Flg_ck(pG->door_flag, 2)) {
-        SceAtDataSet_exec(0x19, (SCE_LEVEL)20, 0, (void*)keyDoorTask, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0x19, SCE_LEVEL_ANY, 0, (void*)keyDoorTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceAtSetEnable(0xA3, true);
     RoomData.getRoomSavePtr(pG->room_no);
@@ -305,12 +305,12 @@ static void fightTask()
         int alive = SceCountEmAlive(0x10, 0x20);
         if (!RSF_CK(pG->room_no, 3) && SceCountEmAlive(0x10, 0x20) < 5) {
             RSF_ON(pG->room_no, 3);
-            SceExec(20, (void*)gateTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
             continue;
         }
         if (RSF_CK(pG->room_no, 15) && !RSF_CK(pG->room_no, 2) && SceCountEmAlive(0x10, 0x20) < 5) {
             RSF_ON(pG->room_no, 2);
-            SceExec(20, (void*)reinforceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)reinforceTask, NULL, 0, SCE_PRIORITY_2, NULL);
             continue;
         }
         if (RSF_CK(pG->room_no, 7)) {
@@ -319,21 +319,21 @@ static void fightTask()
         if (!RSF_CK(pG->room_no, 8)) {
             if (pWork->em_num - alive >= 15 || time > 11700) {
                 setFightEnd();
-                SceExec(20, (void*)bellTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 RMF_ON(3);
                 break;
             }
         } else {
             if (pWork->em_num - alive >= 18 || time > 13500) {
                 setFightEnd();
-                SceExec(20, (void*)bellTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 RMF_ON(3);
                 break;
             }
         }
         if (DebugTrg(0) == 1) {
             setFightEnd();
-            SceExec(20, (void*)bellTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)bellTask, NULL, 0, SCE_PRIORITY_2, NULL);
             RMF_ON(3);
             break;
         }
@@ -749,7 +749,7 @@ static void findTask(int again)
         }
         break;
     case 1:
-        SceExec(20, (void*)musicTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
         break;
     }
     SceExit();
@@ -796,11 +796,11 @@ static void startFight()
     Flg_off(pG->door_flag, 0x1E);
     Flg_off(pG->door_flag, 0x22);
     SceAtSetEnable(7, false);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)gateMes0, NULL, 1);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)gateMes1, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)gateMes0, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)gateMes1, NULL, 1);
     SndRoomStrStart(1, 3, true);
-    SceExec(20, (void*)fightTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)rackTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)fightTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)rackTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

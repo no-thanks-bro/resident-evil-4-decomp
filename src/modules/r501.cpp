@@ -39,15 +39,15 @@ void R501Init()
     SceAtSetActColor(0, (SCEAT_ACT_COL)1);
     Espgen42SetNoWater(1);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)openLidTask, NULL, 2);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)openLidTask, NULL, 2);
     } else {
         SmdGetObjPtr(37)->parts->ang.z = -2.46091f;
         SmdGetObjPtr(37)->be_flag |= 0x20;
     }
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)enemyTask0, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)enemyTask1, NULL, 1);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)battleTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)enemyTask0, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)enemyTask1, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)battleTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R501Main()

@@ -133,7 +133,7 @@ inline void execLaser(int no)
         SceKill(pWork->laser_task);
         pWork->laser_task = NULL;
     }
-    pWork->laser_task = SceExec(20, (void*)laserTask, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+    pWork->laser_task = SceExec(SCE_TASK_ANY, (void*)laserTask, (void*)no, 0, SCE_PRIORITY_2, NULL);
 }
 
 /* A beam has hit him. */
@@ -150,19 +150,19 @@ void R318Init()
     SceAtSetEnable(11, false);
     SceAtSetEnable(15, false);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)startTask, NULL, 1);
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)switchTask, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)switchTask, NULL, 1);
     }
-    SceExec(20, (void*)doorTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)doorTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)doorTask, (void*)2, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)SceElevator, &elevator_leave, 1);
+    SceExec(SCE_TASK_ANY, (void*)doorTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)doorTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)doorTask, (void*)2, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)SceElevator, &elevator_leave, 1);
     SceAtSetActColor(1, (SCEAT_ACT_COL)1);
     if (pG->room_no_old == 0x31A) {
-        SceExec(20, (void*)SceElevator, &elevator_arrive, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)SceElevator, &elevator_arrive, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)talkTask, NULL, 1);
+        SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)talkTask, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 8, 0x2001, 5, NULL, NULL);
 
@@ -590,7 +590,7 @@ static void startTask()
 /* Also when the scene is skipped: then the beams have not been started yet. */
 static void startEnd()
 {
-    SceExec(20, (void*)laserCtrlTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)laserCtrlTask, NULL, 0, SCE_PRIORITY_2, NULL);
     closeDoor(0);
     deleteEffect(0x2001, 2);
     if (!RMF_CK(26)) {
@@ -819,7 +819,7 @@ static void laserTask(int no)
                                 }
                                 RMF_ON(15);
                             }
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                             if (IS_ESCAPE_KEY()) {
                                 RMF_ON(13);
                                 SetPlDamage(NULL, escapeMove3);
@@ -861,7 +861,7 @@ static void laserTask(int no)
                             range *= 1.2f;
                         }
                         if (fabsf(parts->world.x - pPL->pos.x) <= range) {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                             if (IS_ESCAPE_KEY()) {
                                 RMF_ON(13);
                                 switch (no) {
@@ -940,7 +940,7 @@ static void stopLaser(int no)
     RMF_OFF(14);
     RMF_ON(12);
     if (no == 4) {
-        SceExec(20, (void*)clearTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)clearTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -1036,7 +1036,7 @@ static void escapeMove3(cPlayer* pl)
         pl->dmg_info.time = 120;
         pWork->escape_count++;
         if (pWork->escape_count > 32) {
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
             if (IS_ESCAPE_KEY()) {
                 pl->r_no[2]++;
                 break;

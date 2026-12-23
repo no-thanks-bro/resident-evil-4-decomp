@@ -144,19 +144,19 @@ void R104Init()
     }
     EmReadSearch(0x13, NULL, 0);
     if (!RSF_CK(pG->room_no, 1)) {
-        SceExec(20, (void*)event00Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)event00Task, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
-        SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)patrolTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)patrolTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 21)) {
-        SceAtDataSet_exec(0x11, (SCE_LEVEL)20, 0, (void*)event10Task, NULL, 1);
+        SceAtDataSet_exec(0x11, SCE_LEVEL_ANY, 0, (void*)event10Task, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 22)) {
         if (RSF_CK(pG->room_no, 1)) {
             EvtMgr.EvtReadMram("event/evd/r104s20.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         }
-        SceAtDataSet_exec(0x12, (SCE_LEVEL)20, 0, (void*)event20Task, NULL, 1);
+        SceAtDataSet_exec(0x12, SCE_LEVEL_ANY, 0, (void*)event20Task, NULL, 1);
     }
     SceAtSetEnable(0x97, true);
     cModel* item = SceAtItemModelPtr(0x97);
@@ -166,21 +166,21 @@ void R104Init()
     }
     if (!Flg_ck(pG->door_flag, 9)) {
         SceAtSetEnable(0x97, false);
-        SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lockTask, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lockTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 14)) {
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)sceneTask, NULL, 1);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 15)) {
-        SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)reserveTask, NULL, 1);
+        SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)reserveTask, NULL, 1);
     }
     SceSetItemEvent(11, 0x84, 16, 7, (void*)openDoorTask, (void*)setOpenedDoor, (void*)0, false);
     SceSetItemEvent(12, 0x8E, 17, 8, (void*)openDoorTask, (void*)setOpenedDoor, (void*)1, false);
     SceSetItemEvent(13, 0x89, 18, 9, (void*)openDoorTask, (void*)setOpenedDoor, (void*)2, false);
     SceSetItemEvent(15, 0x8F, 19, 10, (void*)openLidTask, (void*)setOpenedLid, (void*)0, false);
     SceSetItemEvent(16, 0x90, 20, 11, (void*)openLidTask, (void*)setOpenedLid, (void*)1, false);
-    pWork->bgm_task = SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->bgm_task = SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 23)) {
         SceAtSetDoorFunc(0, (void*)exitFunc, NULL);
     }
@@ -609,7 +609,7 @@ static void event20Task()
     FadeOut(1, 0);
     SubScreenOpen((SS_OPEN_FLAG)0x10, (SS_ATTR_FLAG)0);
     SceSleep(1);
-    pWork->bgm_task = SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->bgm_task = SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -673,8 +673,8 @@ static void event00Task()
     setEm(0xF6, -1, false, true, true);
     setEm(0xF7, -1, false, true, true);
     setEm(0xFB, -1, false, true, true);
-    SceExec(20, (void*)patrolTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)patrolTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SndBgmTblSet(0x104, 3);
     FadeKill((FADE_NO)2);
     if (!skip) {
@@ -720,10 +720,10 @@ static void Evt_R104S00_Func(Event* evt, u32 no)
             if (!RMF_CK(0)) {
                 evt->ActBtnInit();
                 if (!RMF_CK(5)) {
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4,
+                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)4,
                                ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3,
+                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x42, (ActionButton::DISP_FLAG)3,
                                ACTION_FUNC_TYPE_CALL, NULL);
                 }
             } else {

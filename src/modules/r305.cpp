@@ -67,7 +67,7 @@ void R305Init()
     if (RSF_CK(pG->room_no, 1)) {
         pWork->shutter.setOpened();
     } else {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)shutterTask, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)shutterTask, NULL, 1);
     }
     if (RSF_CK(pG->room_no, 0)) {
         setEm(0x47, 6, false, true, false);
@@ -84,7 +84,7 @@ void R305Init()
             pWork->em[1].getAng(pWork->ang[1]);
         }
         setEm(0xBC, 6, false, true, false);
-        SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceAtSetDoorFunc(1, (void*)leaveRoom, NULL);
     SceSetItemEvent(6, 0x81, 2, 1, (void*)openBox, (void*)setBoxOpen, (void*)0x14, false);
@@ -134,13 +134,13 @@ static void openBox(u32 no)
 {
     switch (no) {
     case 0x14:
-        OpenBoxMain((OpenBoxType)0, false, 2, 0x14, 0x15, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 2, 0x14, 0x15, -1);
         break;
     case 0x17:
-        OpenBoxMain((OpenBoxType)15, false, 1, no, -1, 0x86);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, false, 1, no, -1, 0x86);
         break;
     case 0x16:
-        OpenBoxMain((OpenBoxType)18, false, 1, no, -1, 0x85);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_MINUS, false, 1, no, -1, 0x85);
         break;
     }
 }
@@ -149,13 +149,13 @@ static void setBoxOpen(u32 no)
 {
     switch (no) {
     case 0x14:
-        OpenBoxMain((OpenBoxType)0, true, 2, 0x14, 0x15, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, 2, 0x14, 0x15, -1);
         break;
     case 0x17:
-        OpenBoxMain((OpenBoxType)15, true, 1, no, -1, 0x86);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, true, 1, no, -1, 0x86);
         break;
     case 0x16:
-        OpenBoxMain((OpenBoxType)18, true, 1, no, -1, 0x85);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_MINUS, true, 1, no, -1, 0x85);
         break;
     }
     SceExit();

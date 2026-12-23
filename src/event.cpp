@@ -1212,7 +1212,7 @@ void Event::ExecActBtn()
 {
     if (act_btn.on == 1) {
         ActBtnInit();
-        ActBtn.set(act_btn.type, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set(act_btn.type, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         SPF_OFF(STOP_FLAG_17);
         if (Key.trg & 0x10000000000) {
             act_btn.count++;

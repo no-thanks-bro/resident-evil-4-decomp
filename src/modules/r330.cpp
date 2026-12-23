@@ -58,7 +58,7 @@ void R330Init()
     }
     EvtMgr.SetFunc("evt_r330s00_func", (u32)Evt_R330S00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)R330EventS00Main, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)R330EventS00Main, NULL, 1);
         cEmBarred* em;
         cEmBarred* em2;
         if (getRoomEtcBarred(10, &em, 1)) {

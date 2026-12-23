@@ -27,10 +27,10 @@ void R31aInit()
 {
     pWork = (R31A_WORK*)mem_calloc(sizeof(R31A_WORK), NULL, 0, true, 13, 16);
     Espgen42SetNoWater(1);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)SceElevator, &lift_leave, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)SceElevator, &lift_leave, 1);
     SceAtSetActColor(0, (SCEAT_ACT_COL)1);
     if (!SYS_CK(SYSTEM_FLAG_17) && pG->room_no_old == 0x318) {
-        SceExec(20, (void*)SceElevator, &lift_arrive, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)SceElevator, &lift_arrive, 0, SCE_PRIORITY_2, NULL);
     }
     SCF_ON(SCENARIO_FLAG_50);
 }

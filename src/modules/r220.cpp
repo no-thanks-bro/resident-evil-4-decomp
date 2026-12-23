@@ -149,10 +149,10 @@ static void initLift()
 {
     if ((pG->room_no_old == 0x221 || pG->room_no_old == 0x22B) && !SYS_CK(SYSTEM_FLAG_17) && !SYS_CK(SYSTEM_FLAG_0C)) {
         moveDoor(0, 1);
-        SceExec(20, (void*)liftTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)liftTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
     } else {
         moveDoor(1, 1);
     }
-    SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)liftStart, NULL, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)liftStart, NULL, 1);
     SceAtSetActColor(3, (SCEAT_ACT_COL)1);
 }

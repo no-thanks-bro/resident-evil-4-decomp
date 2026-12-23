@@ -24,7 +24,7 @@ void R325Init()
     EvtMgr.SetFunc("evt_r325s00_func", (u32)Evt_R325S00_Func);
     EvtMgr.SetFunc("evt_r325s99_func", (u32)Evt_R325S00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)R325EventS00, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)R325EventS00, NULL, 1);
     }
     TexRenderInit(&pWork->tex_render[0], 0xE0, (RTX_REPTYPE)2);
     TexRenderInit(&pWork->tex_render[1], 0xE0, (RTX_REPTYPE)2);

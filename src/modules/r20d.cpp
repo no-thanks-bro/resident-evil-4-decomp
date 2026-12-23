@@ -174,23 +174,23 @@ void R20dInit()
                                    DataAdr(pG->room_data, 62), DataAdr(pG->room_data, 63), DataAdr(pG->room_data, 64));
         initFence();
         initHandle();
-        SceExec(20, (void*)destroyEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)destroyEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (!RSF_CK(pG->room_no, 0)) {
-            SceExec(20, (void*)switchTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)switchTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
-            SceExec(20, (void*)switchTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)switchTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
         }
-        SceAtDataSet_exec(6, (SCE_LEVEL)0x14, 0, (void*)crawlTask, NULL, 1);
-        SceAtDataSet_exec(7, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)1, 1);
-        SceAtDataSet_exec(8, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)2, 1);
-        SceAtDataSet_exec(9, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)3, 1);
-        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)4, 1);
-        SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)5, 1);
-        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)6, 1);
-        SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)7, 1);
-        SceAtDataSet_exec(0x1C, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)8, 1);
-        SceAtDataSet_exec(0x1D, (SCE_LEVEL)0x14, 0, (void*)crawlTask, (void*)9, 1);
-        SceAtDataSet_exec(0x10, (SCE_LEVEL)0x14, 0, (void*)changePlayer, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)crawlTask, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)1, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)2, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)3, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)4, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)5, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)6, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)7, 1);
+        SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)8, 1);
+        SceAtDataSet_exec(0x1D, SCE_LEVEL_ANY, 0, (void*)crawlTask, (void*)9, 1);
+        SceAtDataSet_exec(0x10, SCE_LEVEL_ANY, 0, (void*)changePlayer, NULL, 1);
     } else {
         cObj* obj = SmdGetObjPtr(0x18);
         if (obj) {
@@ -207,7 +207,7 @@ void R20dInit()
     SceSetItemEvent(0x15, 0x80, 5, 5, (void*)openDrawer, (void*)setDrawerOpen, NULL, false);
     SceSetItemEvent(0x16, 0x83, 6, 7, (void*)openDrawer, (void*)setDrawerOpen, (void*)1, false);
     SceSetItemEvent(0x17, 0x86, 7, 8, (void*)openDrawer, (void*)setDrawerOpen, (void*)2, false);
-    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetActColor(0x1B, (SCEAT_ACT_COL)1);
     Flg_on(pG->door_flag, 83);
 }
@@ -446,17 +446,17 @@ static void initHandle()
     pWork->handle[1] = SetObjSmd(DataAdr(pG->room_data, 41), DataAdr(pG->room_data, 42), pos1, ang, 0x10, true);
     pWork->handle[2] = SetObjSmd(DataAdr(pG->room_data, 41), DataAdr(pG->room_data, 42), pos2, ang, 0x10, true);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(0, (SCE_LEVEL)0x14, 0, (void*)handleTask, NULL, 1);
+        SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)handleTask, NULL, 1);
     } else {
         pWork->fence[0].move(1.0f);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)handleTask, (void*)1, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)handleTask, (void*)1, 1);
     } else {
         pWork->fence[1].move(1.0f);
     }
     if (!RSF_CK(pG->room_no, 8)) {
-        SceAtDataSet_exec(0xE, (SCE_LEVEL)0x14, 0, (void*)handleTask, (void*)2, 1);
+        SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)handleTask, (void*)2, 1);
     } else {
         pWork->fence[2].move(1.0f);
     }
@@ -605,7 +605,7 @@ static void handleTask(u32 no)
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     FadeIn(1, 5);
@@ -698,7 +698,7 @@ static void initFence()
     for (u32 i = 0; i < pWork->fence_num; i++) {
         pWork->fence[i].init(&fence_data[i]);
     }
-    SceAtDataSet_exec(0x19, (SCE_LEVEL)0x14, 0, (void*)openFence, NULL, 1);
+    SceAtDataSet_exec(0x19, SCE_LEVEL_ANY, 0, (void*)openFence, NULL, 1);
 }
 
 static void dieDemo()
@@ -734,7 +734,7 @@ static void gateTask()
 
 static void openGate()
 {
-    SceExec(20, (void*)gateTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
     RSF_ON(pG->room_no, 2);
     Flg_on(pG->door_flag, 63);
     SceAtSetEnable(0xD, false);
@@ -839,9 +839,9 @@ static void initStatue()
     }
     if (pG->pl_type == 1) {
         if (!RSF_CK(pG->room_no, 2)) {
-            SceAtDataSet_exec(0xD, (SCE_LEVEL)0x14, 0, (void*)turnStatue, NULL, 1);
-            SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-            SceAtDataSet_exec(0x13, (SCE_LEVEL)0x14, 0, (void*)dieDemo, NULL, 1);
+            SceAtDataSet_exec(0xD, SCE_LEVEL_ANY, 0, (void*)turnStatue, NULL, 1);
+            SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
+            SceAtDataSet_exec(0x13, SCE_LEVEL_ANY, 0, (void*)dieDemo, NULL, 1);
             SceAtSetEnable(0x13, false);
         } else {
             SmdGetObjPtr(0x17)->pos.y = 4000.0f;
@@ -948,7 +948,7 @@ void cLantern::initLantern(u32 eff_data, u32 motion0, u32 motion1, u32 motion2, 
             num++;
         }
     }
-    SceExec(20, (void*)checkLantern, this, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)checkLantern, this, 0, SCE_PRIORITY_2, NULL);
 }
 
 void cLantern::checkLantern(cLantern* lantern)
@@ -992,7 +992,7 @@ void cLanternUnit::check()
     pl_pos.y = pos.y;
     if (PSVECSquareDistance(&pl_pos, &pos) < 1000000.0f) {
         if (!EatMgr.hitCheck(pos, pl_pos, NULL, NULL, 0, 0)) {
-            ActBtn.set((ACTION_TYPE)0x17, (SCE_PRIORITY)5, (void*)throwLantern, this, 0, (ActionButton::DISP_FLAG)1,
+            ActBtn.set((ACTION_TYPE)0x17, SCE_PRIORITY_5, (void*)throwLantern, this, 0, (ActionButton::DISP_FLAG)1,
                        ACTION_FUNC_TYPE_TASK, NULL);
         }
     }

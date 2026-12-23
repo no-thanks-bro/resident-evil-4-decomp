@@ -2312,9 +2312,9 @@ static void Em2c_R1_0A(cEm2c* em)
         } else if (wk->work0 && wk->atk_hit == 0) {
             wk->work0--;
             if (ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) < RAD(60.0f)) {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em2cActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         if (wk->timer) {
@@ -2388,7 +2388,7 @@ static void Em2c_R1_0B(cEm2c* em)
             wk->work1--;
         } else if (wk->work0 && wk->atk_hit == 0) {
             wk->work0--;
-            ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (MotionMove(em, NULL)) {
             if (wk->atk_hit == 0) {
@@ -2457,7 +2457,7 @@ static void Em2c_R1_0C(cEm2c* em)
             wk->work1--;
         } else if (wk->work0 && wk->work2 == 0) {
             wk->work0--;
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em2cActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (MotionMove(em, NULL)) {
             if (wk->atk_hit == 0) {
@@ -3051,9 +3051,9 @@ static void Em2c_R1_14(cEm2c* em)
         if (wk->timer < wk->work0) {
             if (wk->act_end == 0 && em->r_no[3] == 0) {
                 if (wk->work2) {
-                    ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid4, em, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em2cActAvoid4, em, 2, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                 } else {
-                    ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid, em, 2, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                    ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em2cActAvoid, em, 2, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                 }
             } else if (wk->act_end) {
                 wk->timer = 0;
@@ -3085,7 +3085,7 @@ static void Em2c_R1_14(cEm2c* em)
         if (wk->timer) {
             wk->timer--;
             if (wk->act_end == 0 && em->r_no[3] == 0) {
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid, em, 2, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em2cActAvoid, em, 2, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         if (em->motion.seq_flag & 1) {
@@ -4047,7 +4047,7 @@ static void Em2c_R1_21(cEm2c* em)
         }
         if (wk->timer < 18) {
             if (wk->act_end == 0) {
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             }
         } else if (Em2cHideCk(em)) {
             em->r_no[3] = 0;
@@ -4082,7 +4082,7 @@ static void Em2c_R1_21(cEm2c* em)
         if (wk->timer) {
             wk->timer--;
             if (wk->act_end == 0) {
-                ActBtn.set((ACTION_TYPE)0x13, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x13, SCE_PRIORITY_11, (void*)Em2cActAvoid, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         if (em->motion.seq_flag & 1) {
@@ -4340,7 +4340,7 @@ static void Em2c_R1_24(cEm2c* em)
         MotionMove(em, NULL);
         if (wk->timer < 18) {
             if (wk->act_end == 0) {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid3, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em2cActAvoid3, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             }
         } else if ((em->em_flag & 0x40000000) && Em2cHideCk(em)) {
             em->r_no[2] = 0;
@@ -4393,7 +4393,7 @@ static void Em2c_R1_24(cEm2c* em)
         if (wk->timer) {
             wk->timer--;
             if (wk->act_end == 0) {
-                ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em2cActAvoid3, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em2cActAvoid3, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         if (em->motion.seq_flag & 1) {
@@ -4926,7 +4926,7 @@ static void Em2c_R1_Dm_05(cEm2c* em)
         }
         if (em->pl_dist < 2250000.0f && wk->act_end == 0
             && ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) < RAD(45.0f)) {
-            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em2cActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em2cActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }
@@ -5134,7 +5134,7 @@ static void Em2c_R1_Dm_07(cEm2c* em)
         }
         if (em->pl_dist < 2250000.0f && wk->act_end == 0 && wk->freeze_time
             && ABSF(Muku(&pPL->pos, &em->pos, pPL->ang.y, PI)) < RAD(45.0f)) {
-            ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em2cActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em2cActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         }
         break;
     }

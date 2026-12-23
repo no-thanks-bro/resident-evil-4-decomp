@@ -89,15 +89,15 @@ void R311Init()
     SubCharInit(1, pPL->pos, pPL->ang.y);
     STA_ON(STATUS_FLAG_65);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     initShutter();
     initBall();
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (getRoomEtcDoor(4, &door, 1) && getRoomEtcDoor(5, &door2, 1)) {
         door->setDoor(door2);
     }
-    SceExec(20, (void*)shutterCheckTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)gatherTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)shutterCheckTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gatherTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EmReadSearch(GetEmIdFromList(0xF7) & 0xFF, NULL, 0);
     EstSet(NULL, -1, NULL, NULL, 1, 4, 0x901, 0, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 5, 0xA01, 0, NULL, NULL);
@@ -284,7 +284,7 @@ static void skipGuards()
         SceKill(pWork->shutter_task);
     }
     if (pWork->is_shutter_up == 1) {
-        SceExec(20, (void*)shutterTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)shutterTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
     }
     wrap.setEm(0xF0, -1, false, true, true);
     wrap.destroy();
@@ -312,7 +312,7 @@ static void moveGuards()
         em[i].setPtr(guard_no[i], -1, false);
     }
     if (em[0].isAlive() == true || em[1].isAlive() == true || em[2].isAlive() == true || em[3].isAlive() == true) {
-        pWork->shutter_task = SceExec(20, (void*)shutterTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        pWork->shutter_task = SceExec(SCE_TASK_ANY, (void*)shutterTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
         SceSleep(20);
         em[0].setGoto(&pos, 1);
         SceSleep(10);
@@ -322,7 +322,7 @@ static void moveGuards()
         SceSleep(15);
         em[3].setGoto(&pos, 1);
         SceSleep(30);
-        SceExec(20, (void*)shutterTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)shutterTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
     }
     SceSleep(30);
     em[4].setGoto(&pos, 11);
@@ -364,7 +364,7 @@ static void enemyTask()
                 em[i].setNoSuspend(true);
             }
             pWork->shutter_task = NULL;
-            pWork->guard_task = SceExec(20, (void*)guardTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            pWork->guard_task = SceExec(SCE_TASK_ANY, (void*)guardTask, NULL, 0, SCE_PRIORITY_2, NULL);
             while (!CamCtrl.IsMotionEnd()) {
                 if (is_skip == 1 || (Key.trg & 0x20000000)) {
                     FadeIn(0, 10);
@@ -560,7 +560,7 @@ static void ballTask()
         SceSleep(1);
         SndCall(6, 1, &pWork->ball->pos, 0, 0, NULL);
         pWork->ball->motionSet(DataAdr(pG->room_data, 34), 10, 0, 1, 0);
-        SCE_TASK* task = SceExec(20, (void*)ballHitTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SCE_TASK* task = SceExec(SCE_TASK_ANY, (void*)ballHitTask, NULL, 0, SCE_PRIORITY_2, NULL);
         pWork->hit_num++;
         switch (pWork->hit_num) {
         case 1:
@@ -587,7 +587,7 @@ static void ballTask()
             SceEventEnd(0);
             break;
         case 2:
-            SceExec(20, (void*)ballDamageTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)ballDamageTask, NULL, 2, SCE_PRIORITY_2, NULL);
             EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);
             break;
         case 3:
@@ -671,7 +671,7 @@ static void ashleyLeverTask()
         case 1:
             if (MotionGetState(pSUB) == 4) {
                 pSUB->cModel::motionSet(DataAdr(pG->room_data, 42), 10, 0, 1, 0);
-                SceExec(20, (void*)ballTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)ballTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 step++;
             }
             break;
@@ -728,12 +728,12 @@ static void leverEvent()
                     SubCharCtrl((SCC_MODE)1, 0);
                     pSUB->atari_info.setPriority(cAtariInfo::PRIORITY_0);
                 }
-                SceExec(20, (void*)ballTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)ballTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             break;
         case 2:
             if (pWork->ashley_task == NULL) {
-                pWork->ashley_task = SceExec(20, (void*)ashleyLeverTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                pWork->ashley_task = SceExec(SCE_TASK_ANY, (void*)ashleyLeverTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             break;
         case -1:
@@ -759,7 +759,7 @@ static void leverEvent()
         if (pWork->ashley_task) {
             SceKill(pWork->ashley_task);
         }
-        SceExec(20, (void*)ballTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)ballTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
 }
@@ -784,7 +784,7 @@ static void initBall()
     pWork->ashley_task = NULL;
     pWork->core_kind = 0;
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)leverEvent, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)leverEvent, NULL, 1);
         SceAtSetEnable(0, false);
         pWork->hit_num = 0;
         pWork->core_kind = EspPullCoreKind();

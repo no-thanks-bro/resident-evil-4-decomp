@@ -2453,7 +2453,7 @@ static void Em2dKickBtnSet(cEm2d* em, u32 no)
     if (ABSF(em->pos.y - pPL->pos.y) > 700.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)7, (SCE_PRIORITY)0xB, (void*)Em2dActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set((ACTION_TYPE)7, SCE_PRIORITY_11, (void*)Em2dActKick, em, 1, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Em2dActKick(cEm* em)

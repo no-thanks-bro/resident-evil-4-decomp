@@ -44,7 +44,7 @@ void R512Init()
     }
     if (!RSF_CK(pG->room_no, 0)) {
         EvtMgr.SetFunc("evt_r30as00_func", (u32)Evt_R30AS00_Func);
-        SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SndBgmTblSet(0x512, 1);
         SndRoomStrStart(1, 0, true);
@@ -52,12 +52,12 @@ void R512Init()
     PlRegistMotion(0, 0, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34));
     EmReadSearch(0x1F, NULL, 0);
     setEnemies();
-    SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)enemyTask0, NULL, 1);
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)enemyTask1, NULL, 1);
-    SceAtDataSet_exec(13, (SCE_LEVEL)20, 0, (void*)enemyTask2, NULL, 1);
-    SceAtDataSet_exec(14, (SCE_LEVEL)20, 0, (void*)enemyTask3, NULL, 1);
-    SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)enemyTask4, NULL, 1);
-    SceAtDataSet_exec(16, (SCE_LEVEL)20, 0, (void*)enemyTask5, NULL, 1);
+    SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)enemyTask0, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)enemyTask1, NULL, 1);
+    SceAtDataSet_exec(13, SCE_LEVEL_ANY, 0, (void*)enemyTask2, NULL, 1);
+    SceAtDataSet_exec(14, SCE_LEVEL_ANY, 0, (void*)enemyTask3, NULL, 1);
+    SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)enemyTask4, NULL, 1);
+    SceAtDataSet_exec(16, SCE_LEVEL_ANY, 0, (void*)enemyTask5, NULL, 1);
 }
 
 void R512Main()

@@ -41,14 +41,14 @@ void R304Init()
     pWork = (R304_WORK*)mem_calloc(sizeof(R304_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r304s00_func", (u32)Evt_R304S00_Func);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)R304EventS00, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)R304EventS00, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 0, 0, 0, NULL, NULL);
     } else {
         SeAtSetOnOff(0, 0);
         EstSet(NULL, -1, NULL, NULL, 1, 1, 0, 0, NULL, NULL);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)ambushTask, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
     }
     if (pG->room_no_old == 0x305) {
         if (pWork->em.setEm(0x25, 6, false, true, true) == true) {
@@ -110,22 +110,22 @@ void Evt_R304S00_Func(Event* evt, u32 arg)
 
 static void setLockerOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)7, false, 0x18, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, false, 0x18, no, -1, -1);
 }
 
 static void openLocker(int no)
 {
-    OpenBoxMain((OpenBoxType)7, true, 0x18, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, true, 0x18, no, -1, -1);
     SceExit();
 }
 
 static void setBoxOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)2, false, 0x1C, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, false, 0x1C, no, -1, -1);
 }
 
 static void openBox(int no)
 {
-    OpenBoxMain((OpenBoxType)2, true, 0x1C, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, true, 0x1C, no, -1, -1);
     SceExit();
 }

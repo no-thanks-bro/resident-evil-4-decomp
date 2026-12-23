@@ -353,7 +353,7 @@ static void Em18TalkCk(cEm18* em)
         }
         break;
     }
-    ActBtn.set(ACTION_TYPE_0, (SCE_PRIORITY)2, (void*)Em18ActTalk, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set(ACTION_TYPE_0, SCE_PRIORITY_2, (void*)Em18ActTalk, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 static void Em18ActTalk(cEm18* em)

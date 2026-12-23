@@ -23,7 +23,7 @@ void R10eInit()
         if (pG->room_no_old == 0x10E && SYS_CK(SYSTEM_FLAG_17) == 0) {
             SceAtSetEnable(4, false);
             SceAtSetEnable(5, false);
-            SceExec(20, (void*)openDoor, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)openDoor, NULL, 0, SCE_PRIORITY_2, NULL);
             if (pG->part == 2) {
                 RSF_OFF(pG->room_no, 0);
                 EmSetFromList2(0x10, 1);

@@ -145,12 +145,12 @@ void R30fInit()
     SceAtSetEnable(19, false);
     SceAtSetEnable(17, false);
     SceAtSetEnable(18, false);
-    SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)switchEnemyTask, NULL, 1);
+    SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)switchEnemyTask, NULL, 1);
     if (RSF_CK(pG->room_no, 1)) {
         start = 2;
         changeArea(2);
         pWork->truck_no = 2;
-        SceExec(20, (void*)bullTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bullTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (RSF_CK(pG->room_no, 0)) {
             EstSet(NULL, -1, NULL, NULL, 1, 0, 0x801, 3, NULL, NULL);
         } else {
@@ -185,8 +185,8 @@ void R30fInit()
         }
     }
     EstSet(pWork->bull, -1, NULL, NULL, 1, 17, 0x801, 0, NULL, NULL);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)bullTask, NULL, 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)leverEvent, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)bullTask, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)leverEvent, NULL, 1);
     {
         Vec zero = { 0.0f, 0.0f, 0.0f };
         pWork->truck = SetObjSmd(DataAdr(pG->room_data, 21), DataAdr(pG->room_data, 22), zero, zero, 0x10, true);
@@ -248,7 +248,7 @@ void R30fMain()
         SndStrReq(1, 0xE9, 0x80000003, 0, 0, 0.0f);
     }
     if (BULL_FRAME(2, 510)) {
-        SceExec(20, (void*)lookBackEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)lookBackEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (BULL_FRAME(2, 620)) {
         setem((EMW_NO)82, 1);
@@ -323,13 +323,13 @@ void R30fMain()
         changeArea(3);
     }
     if (BULL_FRAME(4, 1830)) {
-        SceExec(20, (void*)liftDownEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)liftDownEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (pWork->bull->r_no[0] == 5) {
         if (pWork->lift_time == 0) {
             destroyEmInArea(4);
             destroyEmFar();
-            SceExec(20, (void*)liftTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)liftTask, NULL, 0, SCE_PRIORITY_2, NULL);
             pWork->lift_time++;
         }
         if (RMF_CK(7)) {
@@ -366,7 +366,7 @@ void R30fMain()
                 pWork->bull->be_flag &= ~0x20;
                 if (!RMF_CK(19)) {
                     RMF_ON(19);
-                    SceExec(20, (void*)nextRoomTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)nextRoomTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
                 RMF_ON(4);
                 changeArea(4);
@@ -386,7 +386,7 @@ void R30fMain()
         cPlayer* pl = pPL;
         if (RMF_CK(6) && !RMF_CK(11) && pl->checkEvent() == 1 && pPL->pos.y > -8800.0f) {
             RMF_ON(11);
-            SceExec(20, (void*)doorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)doorTask, NULL, 0, SCE_PRIORITY_2, NULL);
             SceAtSetEnable(6, false);
             SceAtSetEnable(12, false);
             SceAtSetEnable(16, false);
@@ -472,11 +472,11 @@ void R30fMain()
     }
     if (pWork->bull->r_no[0] == 4 && (u32)pWork->bull->getMoveFrameToLift() > 768 && !RMF_CK(13)) {
         RMF_ON(13);
-        SceExec(20, (void*)truckTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)truckTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (pWork->bull->r_no[0] == 4 && (u32)pWork->bull->getMoveFrameToLift() >= 1459 && !RMF_CK(14)) {
         RMF_ON(14);
-        SceExec(20, (void*)truckTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)truckTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -731,13 +731,13 @@ static void truckTask()
                 }
                 if (pWork->truck_no == 1) {
                     pWork->truck->motionSet(DataAdr(pG->room_data, 36), 0, 0, 1, 0);
-                    SceExec(20, (void*)truckCrashEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)truckCrashEvent, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
                 if (pWork->truck_no == 2) {
                     pWork->truck->motionSet(DataAdr(pG->room_data, 20), 0, 0, 0x200, 0);
                     EstSet(pWork->truck, -1, NULL, NULL, 1, 20, 0, 0, pWork->truck, NULL);
                     truckExplode();
-                    SceExec(20, (void*)truckDeadTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)truckDeadTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 }
                 if (pWork->truck_no == 0) {
                     SndCall(6, 20, &pWork->truck->parts->next_parts->world, 0, 0x80000000, NULL);
@@ -918,19 +918,19 @@ static void bullTask()
         }
         if (pWork->bull->ckBreak1st() && !RMF_CK(0)) {
             RMF_ON(0);
-            SceExec(20, (void*)breakGate1, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)breakGate1, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (pWork->bull->ckBreak2nd() && !RMF_CK(1)) {
             RMF_ON(1);
-            SceExec(20, (void*)breakGate2, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)breakGate2, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (pWork->bull->ckBreak3rd() && !RMF_CK(2)) {
             RMF_ON(2);
-            SceExec(20, (void*)breakGate3, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)breakGate3, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (pWork->bull->ckBreak4th() && !RMF_CK(3)) {
             RMF_ON(3);
-            SceExec(20, (void*)breakGate4, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)breakGate4, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         if (pWork->bull->ckLift()) {
             pWork->bull->setAdjustMode(0, liftAdjust);
@@ -947,7 +947,7 @@ static void bullTask()
         if (pWork->bull->ckTruckGo()) {
             if (is_truck == 0) {
                 is_truck = 1;
-                SceExec(20, (void*)truckTask, NULL, 4, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)truckTask, NULL, 4, SCE_PRIORITY_2, NULL);
             }
             if (pWork->truck_hp <= 0) {
                 pWork->bull->setBreakTruck();
@@ -1221,7 +1221,7 @@ static void liftTask()
     SceAtSetEnable(16, true);
     SceAtSetEnable(17, true);
     SceAtSetEnable(18, true);
-    SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)jumpToBull, NULL, 1);
+    SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)jumpToBull, NULL, 1);
     int time = 0;
     int is_shut = 0;
     while (!RMF_CK(11)) {

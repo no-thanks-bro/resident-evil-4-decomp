@@ -144,17 +144,17 @@ void R213Init()
     if (!RSF_CK(pG->room_no, 0)) {
         EmReadSearch(GetEmIdFromList(0xC4), NULL, 0);
         SceAtSetEnable(2, true);
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
     } else {
         SceAtSetEnable(2, false);
-        SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     nestInit();
     SceSetItemEvent(0xA, 0x81, 9, 9, (void*)boxFirst, (void*)boxOpen, (void*)0x81, false);
     SceSetItemEvent(0xB, 0x84, 10, 12, (void*)boxFirst, (void*)boxOpen, (void*)0x84, false);
     SceSetItemEvent(0xC, 0x90, 11, 13, (void*)boxFirst, (void*)boxOpen, (void*)0x90, false);
     bridgeInit();
-    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SetSstAddAreaFlag(0x800);
 }
 
@@ -165,13 +165,13 @@ void R213Main()
 static void boxOpen(int no)
 {
     if (no == 0x81) {
-        OpenBoxMain((OpenBoxType)4, true, 0x5B, 0x42, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_MINUS, true, 0x5B, 0x42, -1, -1);
     }
     if (no == 0x84) {
-        OpenBoxMain((OpenBoxType)0x12, true, 0x1B, 0x44, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_MINUS, true, 0x1B, 0x44, -1, -1);
     }
     if (no == 0x90) {
-        OpenBoxMain((OpenBoxType)0x12, true, 0x1B, 0x45, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_MINUS, true, 0x1B, 0x45, -1, -1);
     }
     SceExit();
 }
@@ -179,13 +179,13 @@ static void boxOpen(int no)
 static void boxFirst(int no)
 {
     if (no == 0x81) {
-        OpenBoxMain((OpenBoxType)4, false, 0x5B, 0x42, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_MINUS, false, 0x5B, 0x42, -1, -1);
     }
     if (no == 0x84) {
-        OpenBoxMain((OpenBoxType)0x12, false, 0x1B, 0x44, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_MINUS, false, 0x1B, 0x44, -1, -1);
     }
     if (no == 0x90) {
-        OpenBoxMain((OpenBoxType)0x12, false, 0x1B, 0x45, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_MINUS, false, 0x1B, 0x45, -1, -1);
     }
 }
 
@@ -223,7 +223,7 @@ static void nestInit()
         obj->model_info->setSpecular(0xFF, 0xFF, 0xFF);
     }
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 1, 2, NULL, NULL);
-    SceExec(20, (void*)nestTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)nestTask, NULL, 0, SCE_PRIORITY_2, NULL);
     cObj* nest = SmdGetObjPtr(0x12);
     if (nest) {
         pWork->hit[0] = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &nest->pos, NULL, 3);
@@ -307,7 +307,7 @@ static void nestTask()
                 hit->hp -= damage;
                 if (hit->hp <= 0) {
                     hit->hp = 0;
-                    SceExec(20, (void*)nestFall, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)nestFall, NULL, 0, SCE_PRIORITY_2, NULL);
                     SceExit();
                 }
             }
@@ -424,7 +424,7 @@ static void enemyTask()
 static void bridgeInit()
 {
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)leverPull, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)leverPull, NULL, 1);
         leverSet(false);
     } else {
         leverSet(true);
@@ -433,7 +433,7 @@ static void bridgeInit()
     chainInit(1, 0x41, 2, 4);
     countCut();
     if (!RSF_CK(pG->room_no, 7)) {
-        SceExec(20, (void*)bridgeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bridgeTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (!RSF_CK(pG->room_no, 1)) {
             bridgeSet(BRIDGE_UP);
         } else {
@@ -611,7 +611,7 @@ static void bridgeTask()
             if (RSF_CK(pG->room_no, 4) && !is_cut[1]) {
                 is_right = true;
             }
-            SceExec(20, (void*)chainCut, (void*)is_right, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)chainCut, (void*)is_right, 0, SCE_PRIORITY_2, NULL);
         }
         if (RSF_CK(pG->room_no, 3) && RSF_CK(pG->room_no, 4)) {
             SceExit();
@@ -861,7 +861,7 @@ static void chainCutEnd()
 {
     bridgeSet(BRIDGE_HALF);
     if (RSF_CK(pG->room_no, 3) && RSF_CK(pG->room_no, 4)) {
-        SceExec(20, (void*)bridgeFall, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bridgeFall, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     CamCtrl.Comeback(0);
     SceEventEnd(0);
@@ -934,7 +934,7 @@ static void eventTask()
     STA_OFF(STATUS_FLAG_65);
     EvtMgr.EvtReadExec("event/evd/r213s00.evd", 0, 0);
     EvtMgr.EvtPosSet(63.1873f, -0.00109f, -47515.3f, -1.76429f);
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

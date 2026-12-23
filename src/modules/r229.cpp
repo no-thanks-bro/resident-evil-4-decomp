@@ -45,16 +45,16 @@ void R229Init()
     SYS_OFF(SYSTEM_FLAG_15);
     pWork = (R229_WORK*)mem_calloc(sizeof(R229_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)movieEvent, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)movieEvent, NULL, 1);
     }
     /* GUESS: this part is switched off in the game; known are only the two texts and that it uses the two functions */
     if (0) {
         EvtMgr.EvtReadMram("event/evd/r229s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         EvtMgr.SetFunc("evt_r229s00_func", (u32)Evt_R229S00_Func);
-        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)bossEvent, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)bossEvent, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceExec(20, (void*)radioTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)radioTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     setTexBlend();
     PlRegistRoomEff(pl_eff_room);

@@ -69,18 +69,18 @@ void R301Init()
 {
     pWork = (R301_WORK*)mem_calloc(sizeof(R301_WORK), NULL, 0, true, 13, 16);
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
-    SceExec(20, (void*)emTask0, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emTask0, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)emTask5, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)emTask5, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)emTask1, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)emTask1, NULL, 1);
     }
     PlRegistMotion(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0, 0, 0, 0, 0,
                    DataAdr(pG->room_data, 34), DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36),
                    DataAdr(pG->room_data, 37));
     if (!RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)breakWallTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)breakWallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(2, false);
         cObj* wall = SmdGetObjPtr(0x2D);
@@ -91,7 +91,7 @@ void R301Init()
     SceSetItemEvent(10, 0x80, 4, 5, (void*)setOpenedBox, (void*)openBoxTask, NULL, false);
     EspDataLoad(DataAdr(pG->room_data, 33), 0xCE, ESP_DATALOAD_FLG_0);
     initGate();
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 9)) {
         EstSet(SmdGetObjPtr(1), -1, NULL, NULL, 1, 1, 1, 2, NULL, NULL);
         pWork->hit = SetEmHit(DataAdr(pG->core_data, 8), DataAdr(pG->core_data, 9), &SmdGetObjPtr(1)->pos,
@@ -197,7 +197,7 @@ static void initGate()
         pWork->gate.initMove1_pos(obj, 90, pos, 20.0f, 0.0f);
         pWork->gate.setVibration(5, 5, 1.0f, 0.4f, 2.0f);
         if (!RSF_CK(pG->room_no, 5)) {
-            SceAtDataSet_exec(15, (SCE_LEVEL)20, 0, (void*)openGateTask, NULL, 1);
+            SceAtDataSet_exec(15, SCE_LEVEL_ANY, 0, (void*)openGateTask, NULL, 1);
         } else {
             pWork->gate.setEndPos();
             SceAtSetEnable(16, false);
@@ -209,9 +209,9 @@ static void initGate()
 static void reinforceTask()
 {
     SceSleep(90);
-    SceExec(20, (void*)emTask2, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emTask2, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(300);
-    SceExec(20, (void*)emTask3, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emTask3, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -239,7 +239,7 @@ static void emTask1()
         }
     }
     em.setFlag(1);
-    SceExec(20, (void*)reinforceTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)reinforceTask, NULL, 0, SCE_PRIORITY_2, NULL);
     for (;;) {
         if (!em.isActive()) {
             SceExit();
@@ -335,7 +335,7 @@ found:
 next:;
     }
     SceSleep(90);
-    SceExec(20, (void*)emTask0_2, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emTask0_2, NULL, 0, SCE_PRIORITY_2, NULL);
     if (em.isActive() == true) {
         do {
             if (em.isActive()) {
@@ -350,7 +350,7 @@ next:;
         } while (1);
     }
     SceSleep(300);
-    SceExec(20, (void*)emTask4, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emTask4, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -397,7 +397,7 @@ static void emTask2()
     em.setGoto(&pos, 1);
     AreaGetCenterPos(pos, SceAtPtr(7)->area);
     em2.setGoto(&pos, 11);
-    SceExec(20, (void*)ckFallTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ckFallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     u32 no[4] = { 0x1A, 0x1B, 0x1E, 0x1F };
     int set = 0;
     int set2 = 0;
@@ -647,7 +647,7 @@ static void openBox(int kind, bool opened)
 {
     switch (kind) {
     case 0:
-        OpenBoxMain((OpenBoxType)9, opened, 0x5B, 0x2E, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, opened, 0x5B, 0x2E, -1, -1);
         break;
     }
 }

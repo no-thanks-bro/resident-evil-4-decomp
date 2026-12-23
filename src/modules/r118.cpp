@@ -59,7 +59,7 @@ void R118Init()
         SmdGetObjPtr(KageTbl[i])->be_flag &= ~2;
         SmdGetObjPtr(KageTbl[i])->light_info.flag = 0;
     }
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EstSet(pPL, -1, NULL, NULL, 3, 2, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 5, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
@@ -71,8 +71,8 @@ void R118Init()
     }
     if (!Flg_ck(pG->door_flag, 3)) {
         SceAtSetEnable(0x80, false);
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)doorTask, NULL, 1);
-        SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (SCF_CK(SCENARIO_FLAG_0B)) {
         pG->em_list[0x82].flag &= ~1;
@@ -84,15 +84,15 @@ void R118Init()
         EmSetFromList2(0x7C, 1);
         EmSetFromList2(0x7E, 1);
         EmSetFromList2(0x7F, 1);
-        SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SndRoomStrStart(1, 5, true);
         if (!RSF_CK(pG->room_no, 0)) {
-            SceExec(20, (void*)sceneTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)sceneTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         EspDataLoad(DataAdr(pG->room_data, 31), 0xCE, ESP_DATALOAD_FLG_0);
         pWork->em.setEm(0x78, -1, false, true, true);
         if (!RSF_CK(pG->room_no, 1)) {
-            SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)ashleyTask, NULL, 1);
+            SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)ashleyTask, NULL, 1);
         }
         SceAtSetEnable(1, false);
         SmdSetTrans(0x26, 0);
@@ -101,7 +101,7 @@ void R118Init()
         SceAtSetEnable(8, false);
         SceAtSetEnable(2, false);
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     r108_initPuzzle(0x31, 0x32, 0x33, 2);
     FlrAtSetDefVal(0, 0, 3);
 }
@@ -164,7 +164,7 @@ static void ashleyTask()
     if (em.isActive() == true) {
         SceAtSetEnable(9, false);
         pWork->se_id = SndCall(6, 0, NULL, 0, 0, NULL);
-        SceExec(20, (void*)ashleyMesTask, NULL, 4, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)ashleyMesTask, NULL, 4, SCE_PRIORITY_2, NULL);
         SceMesSet(8, 0xB0, 1, 100, mesBottom());
         SceSleep(90);
         cMes.DeleteAll();

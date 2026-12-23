@@ -66,8 +66,8 @@ static void bgmTask();
 void R224Init()
 {
     pWork = (R224_WORK*)mem_calloc(sizeof(R224_WORK), NULL, 0, true, 13, 16);
-    SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)slideDown, NULL, 1);
-    SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)useLever, NULL, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)slideDown, NULL, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)useLever, NULL, 1);
     SceAtSetEnable(0xA, false);
     static const AtEffInfo eff_info = {
         1, 0xD6, 1, 1, 0x27, 0xD6, 1, 0xD6, 1, 0xD6, 1, 0xD6, 1, 1, 0x27, 1, 0x27
@@ -91,7 +91,7 @@ void R224Init()
     SceAtSetEnable(5, false);
     SceAtSetEnable(6, false);
     SceAtSetEnable(7, true);
-    SceExec(20, (void*)bgmTask, NULL, 2, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 2, SCE_PRIORITY_2, NULL);
     PlRegistMotion(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     pos.x = 5113.53f;
     pos.y = 0.0f;
@@ -117,7 +117,7 @@ void R224Init()
         cObj* gate = SmdGetObjPtr(0x12);
         gate->be_flag |= 0x20;
         gate->pos.y = 4700.0f;
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)startScene, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)startScene, NULL, 1);
     }
     STA_ON(STATUS_FLAG_55);
     EstSet(NULL, -1, NULL, NULL, 1, 0x29, 0x801, 0, NULL, NULL);
@@ -128,9 +128,9 @@ void R224Main()
 {
     if (RMF_CK(2)) {
         RMF_OFF(2);
-        ActBtn.set((ACTION_TYPE)0x1B, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x1B, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         if (Key.trg & 0x10000000000) {
-            SceExec(20, (void*)slideDown, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)slideDown, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
 }
@@ -160,8 +160,8 @@ static void endStart()
     pWork->em[0].getPtr()->atari_info.on();
     pWork->em[1].getPtr()->atari_info.on();
     RMF_ON(5);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lookGate, NULL, 1);
-    SceExec(20, (void*)waitAllDead, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookGate, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)waitAllDead, NULL, 0, SCE_PRIORITY_2, NULL);
     GamePointBossReset();
     pWork->em[0].getPtr()->atari_info.on();
     pWork->em[1].getPtr()->atari_info.on();
@@ -183,7 +183,7 @@ static void startScene()
     pWork->pl_pos = pPL->pos;
     pPL->setPos(3000.0f, 0.0f, 0.0f);
     SceEventStart(false);
-    SceExec(20, (void*)gateCamera, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gateCamera, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em[0].setEm(200, -1, true, true, true);
     pWork->em[1].setEm(201, -1, true, true, true);
     pWork->em[0].setNoSuspend(true);
@@ -473,7 +473,7 @@ static void useLever()
                     pWork->cam = pG->camera;
                 }
             } else if (state == 1) {
-                ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
                 CAMERA* cam = &pWork->cam;
                 float rot = 0.0f;
                 pos.x = cam->target.x - cam->pos.x;
@@ -495,11 +495,11 @@ static void useLever()
                 if (Key.trg & 0x10000000000) {
                     pPL->cModel::motionSet(DataAdr(pG->room_data, 40), 5, 0, 1, 0);
                     wait = (u32)MotionGetMaxFrame(&pPL->motion);
-                    SceExec(20, (void*)moveLever, NULL, 0, (SCE_PRIORITY)2, NULL);
+                    SceExec(SCE_TASK_ANY, (void*)moveLever, NULL, 0, SCE_PRIORITY_2, NULL);
                     state = 2;
                     if (!RMF_CK(1)) {
                         RMF_ON(1);
-                        SceExec(20, (void*)dropGiant, NULL, 0, (SCE_PRIORITY)2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)dropGiant, NULL, 0, SCE_PRIORITY_2, NULL);
                     }
                 }
             } else {
@@ -563,7 +563,7 @@ static void closeGate()
 {
     SndCall(6, 2, &SmdGetObjPtr(0x16)->pos, 0, 0, NULL);
     SndCall(6, 6, &SmdGetObjPtr(0x12)->pos, 0, 0, NULL);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lookGate, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookGate, NULL, 1);
     SceAtSetEnable(0xA, true);
     SceAtSetEnable(8, true);
     float end0 = 2767.0f;

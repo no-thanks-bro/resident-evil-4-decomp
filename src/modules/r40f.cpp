@@ -29,9 +29,9 @@ void R40fInit()
 {
     pWork = (R40F_WORK*)mem_calloc(sizeof(R40F_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(9, (SCE_LEVEL)0x14, 0, (void*)gateClose, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)gateClose, NULL, 1);
     }
-    SceAtDataSet_exec(8, (SCE_LEVEL)0x14, 0, (void*)useSwitch, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)useSwitch, NULL, 1);
     if (RSF_CK(pG->room_no, 5)) {
         EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
         setGate(1);
@@ -40,7 +40,7 @@ void R40fInit()
         setGate(0);
     }
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(0xE, (SCE_LEVEL)0x14, 0, (void*)setEnemies, NULL, 1);
+        SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)setEnemies, NULL, 1);
     }
     SmdSetTrans(0x15, 0);
 }

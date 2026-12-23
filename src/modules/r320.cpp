@@ -257,7 +257,7 @@ void R320Init()
     if (!SCF_CK(SCENARIO_FLAG_43) && !RSF_CK(pG->room_no, 23)) {
         RSF_ON(pG->room_no, 23);
         SCF_ON(SCENARIO_FLAG_43);
-        SceExec(20, (void*)streamTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)streamTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     cEmWindow* window;
     if (getRoomEtcWindow(0x1E, &window, 1)) {
@@ -380,11 +380,11 @@ void R320Init()
         }
     }
     if (!RSF_CK(pG->room_no, 24)) {
-        SceAtDataSet_exec(0x33, (SCE_LEVEL)20, 0, (void*)termTask, NULL, 1);
+        SceAtDataSet_exec(0x33, SCE_LEVEL_ANY, 0, (void*)termTask, NULL, 1);
     }
     EmReadSearch(0x1D, NULL, 0);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)startTask, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
         pos.x = 41700.0f;
         pos.y = 13500.0f;
         pos.z = 27200.0f;
@@ -395,7 +395,7 @@ void R320Init()
         pWork->gatling[5]->setBreakMode(1);
         pWork->gatling[5]->setNoSuspend(1);
     } else {
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (!SCF_CK(SCENARIO_FLAG_40)) {
             pWork->heli.setEm(0x64, -1, true, true, true);
             setFreeFire((cEm3d*)pWork->heli.getPtr());
@@ -417,25 +417,25 @@ void R320Init()
         hideTower();
     }
     if (!RSF_CK(pG->room_no, 8)) {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)gatlingTask1, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)gatlingTask1, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 9)) {
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)ambushTask1, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)ambushTask1, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 10)) {
-        SceAtDataSet_exec(0xA, (SCE_LEVEL)20, 0, (void*)ambushTask2, NULL, 1);
+        SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)ambushTask2, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 11)) {
-        SceAtDataSet_exec(0xB, (SCE_LEVEL)20, 0, (void*)gatlingTask2, NULL, 1);
+        SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)gatlingTask2, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 12)) {
-        SceAtDataSet_exec(0xE, (SCE_LEVEL)20, 0, (void*)doorTask, NULL, 1);
+        SceAtDataSet_exec(0xE, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 13)) {
-        SceAtDataSet_exec(0xF, (SCE_LEVEL)20, 0, (void*)fortTask, NULL, 1);
+        SceAtDataSet_exec(0xF, SCE_LEVEL_ANY, 0, (void*)fortTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 14)) {
-        SceAtDataSet_exec(0x14, (SCE_LEVEL)20, 0, (void*)gatlingTask3, NULL, 1);
+        SceAtDataSet_exec(0x14, SCE_LEVEL_ANY, 0, (void*)gatlingTask3, NULL, 1);
     }
     if (RSF_CK(pG->room_no, 1)) {
         EatMgr.destroy(pWork->eat_way[2]);
@@ -483,7 +483,7 @@ void R320Init()
     SmdGetObjPtr(0x2F)->be_flag |= 0x20;
     SmdGetObjPtr(0x30)->be_flag |= 0x20;
     if (!RSF_CK(pG->room_no, 15)) {
-        SceAtDataSet_exec(0x1B, (SCE_LEVEL)20, 0, (void*)leverTask1, NULL, 1);
+        SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)leverTask1, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 3, NULL, NULL);
     } else {
         SmdGetObjPtr(0x2E)->parts->ang.z = -1.24f;
@@ -491,11 +491,11 @@ void R320Init()
         openGate(1);
     }
     if (!RSF_CK(pG->room_no, 16)) {
-        SceAtDataSet_exec(0x1C, (SCE_LEVEL)20, 0, (void*)leverTask2, NULL, 1);
+        SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)leverTask2, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 0xA, 1, 4, NULL, NULL);
     if (!RSF_CK(pG->room_no, 17)) {
-        SceAtDataSet_exec(0x1D, (SCE_LEVEL)20, 0, (void*)leverTask3, NULL, 1);
+        SceAtDataSet_exec(0x1D, SCE_LEVEL_ANY, 0, (void*)leverTask3, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 0xC, 1, 5, NULL, NULL);
     cObj* gate = SmdGetObjPtr(0x2B);
@@ -503,26 +503,26 @@ void R320Init()
     gate->pos.y = 10961.0f;
     SceAtSetEnable(0x20, false);
     if (!RSF_CK(pG->room_no, 16) || !RSF_CK(pG->room_no, 17)) {
-        SceAtDataSet_exec(0x2E, (SCE_LEVEL)20, 0, (void*)closeTowerGate, NULL, 1);
+        SceAtDataSet_exec(0x2E, SCE_LEVEL_ANY, 0, (void*)closeTowerGate, NULL, 1);
     }
-    SceAtDataSet_exec(0x1E, (SCE_LEVEL)20, 0, (void*)ropeTask, NULL, 1);
+    SceAtDataSet_exec(0x1E, SCE_LEVEL_ANY, 0, (void*)ropeTask, NULL, 1);
     if (!RSF_CK(pG->room_no, 22)) {
-        SceAtDataSet_exec(0x2D, (SCE_LEVEL)20, 0, (void*)shutterTask, NULL, 1);
+        SceAtDataSet_exec(0x2D, SCE_LEVEL_ANY, 0, (void*)shutterTask, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 0x13, 1, 6, NULL, NULL);
     } else {
-        SceExec(20, (void*)shutterOpenTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)shutterOpenTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     hideTower();
     if (RSF_CK(pG->room_no, 14)) {
         setTowerGatling();
     }
     if (RSF_CK(pG->room_no, 18) && SYS_CK(SYSTEM_FLAG_0C)) {
-        SceExec(20, (void*)destroyEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)destroyEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (!SCF_CK(SCENARIO_FLAG_40)) {
             pWork->heli.setEm(0x64, -1, true, true, true);
             setFreeFire((cEm3d*)pWork->heli.getPtr());
         }
-        SceAtDataSet_exec(0x2B, (SCE_LEVEL)20, 0, (void*)addEmTask, NULL, 1);
+        SceAtDataSet_exec(0x2B, SCE_LEVEL_ANY, 0, (void*)addEmTask, NULL, 1);
         showTower();
     }
     Vec rope_pos = { 0.0f, 0.0f, 0.0f };
@@ -540,7 +540,7 @@ void R320Init()
             barrel->atari_info.flag &= ~0x200;
         }
     }
-    SceAtDataSet_exec(0x31, (SCE_LEVEL)20, 0, (void*)lookGateTask, NULL, 1);
+    SceAtDataSet_exec(0x31, SCE_LEVEL_ANY, 0, (void*)lookGateTask, NULL, 1);
     if (RSF_CK(pG->room_no, 14)) {
         showTower();
         SceAtSetEnable(0x31, false);
@@ -555,9 +555,9 @@ void R320Init()
             pWork->gatling[4]->setBreak();
         }
     }
-    SceAtDataSet_exec(0x37, (SCE_LEVEL)20, 0, (void*)addEmTask1, NULL, 1);
-    SceAtDataSet_exec(0x38, (SCE_LEVEL)20, 0, (void*)addEmTask2, NULL, 1);
-    SceAtDataSet_exec(0x39, (SCE_LEVEL)20, 0, (void*)addEmTask3, NULL, 1);
+    SceAtDataSet_exec(0x37, SCE_LEVEL_ANY, 0, (void*)addEmTask1, NULL, 1);
+    SceAtDataSet_exec(0x38, SCE_LEVEL_ANY, 0, (void*)addEmTask2, NULL, 1);
+    SceAtDataSet_exec(0x39, SCE_LEVEL_ANY, 0, (void*)addEmTask3, NULL, 1);
 }
 
 static void destroyEmTask()
@@ -592,7 +592,7 @@ static void startTask()
     }
     hideTower();
     FadeIn(2, 10);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -705,35 +705,35 @@ void R320Main()
         if (!RSF_CK(pG->room_no, 1) && Flg_ck(pG->loop_flag, 0) && RSF_CK(pG->room_no, 8) && pWork->em[0].isActive()) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
-                SceExec(20, (void*)missileTask1, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)missileTask1, NULL, 0, SCE_PRIORITY_2, NULL);
                 pWork->missile_time = 0;
             }
         }
         if (!RSF_CK(pG->room_no, 2) && Flg_ck(pG->loop_flag, 1) && RSF_CK(pG->room_no, 10)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
-                SceExec(20, (void*)missileTask2, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)missileTask2, NULL, 0, SCE_PRIORITY_2, NULL);
                 pWork->missile_time = 0;
             }
         }
         if (!RSF_CK(pG->room_no, 3) && Flg_ck(pG->loop_flag, 2) && RSF_CK(pG->room_no, 9)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
-                SceExec(20, (void*)missileTask3, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)missileTask3, NULL, 0, SCE_PRIORITY_2, NULL);
                 pWork->missile_time = 0;
             }
         }
         if (!RSF_CK(pG->room_no, 4) && Flg_ck(pG->loop_flag, 4) && RSF_CK(pG->room_no, 11)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
-                SceExec(20, (void*)missileTask4, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)missileTask4, NULL, 0, SCE_PRIORITY_2, NULL);
                 pWork->missile_time = 0;
             }
         }
         if (Flg_ck(pG->loop_flag, 5) && !RSF_CK(pG->room_no, 7) && RSF_CK(pG->room_no, 14)) {
             pWork->missile_time++;
             if (pWork->missile_time > getMissileTime(getBreakNum())) {
-                SceExec(20, (void*)missileTask5, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)missileTask5, NULL, 0, SCE_PRIORITY_2, NULL);
                 pWork->missile_time = 0;
             }
         }
@@ -1501,7 +1501,7 @@ static void leverTask1()
     if (SceCountEmAliveV2(0x10, 0x20) < 9) {
         setEm(43, 0x40);
     }
-    SceAtDataSet_exec(0x2B, (SCE_LEVEL)20, 0, (void*)addEmTask, NULL, 1);
+    SceAtDataSet_exec(0x2B, SCE_LEVEL_ANY, 0, (void*)addEmTask, NULL, 1);
     SceExit();
 }
 
@@ -1670,8 +1670,8 @@ static void closeTowerGate()
     }
     SceEventStart(true);
     CamCtrl.CutCall(0x1F);
-    SceExec(20, (void*)leverBackTask2, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)leverBackTask3, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)leverBackTask2, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)leverBackTask3, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(15);
     deleteEffect(1, 4);
     deleteEffect(1, 5);
@@ -1710,7 +1710,7 @@ static void missileTask1()
     if (heli) {
         heli->setTarget(0, 12000.0f);
     }
-    SceExec(20, (void*)breakTask1, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)breakTask1, NULL, 0, SCE_PRIORITY_2, NULL);
     addBreakNum();
     SceExit();
 }
@@ -1725,7 +1725,7 @@ static void missileTask2()
             heli->setTarget(1, 24000.0f);
         }
         RMF_ON(1);
-        SceExec(20, (void*)breakTask2, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)breakTask2, NULL, 0, SCE_PRIORITY_2, NULL);
         addBreakNum();
     }
     SceExit();
@@ -1740,7 +1740,7 @@ static void missileTask3()
         if (heli) {
             heli->setTarget(2, 24000.0f);
         }
-        SceExec(20, (void*)breakTask3, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)breakTask3, NULL, 0, SCE_PRIORITY_2, NULL);
         addBreakNum();
     }
     SceExit();
@@ -1753,7 +1753,7 @@ static void missileTask4()
     if (heli) {
         heli->setTarget(3, 24000.0f);
     }
-    SceExec(20, (void*)breakTask4, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)breakTask4, NULL, 0, SCE_PRIORITY_2, NULL);
     addBreakNum();
     SceExit();
 }
@@ -1767,20 +1767,20 @@ static void missileTask5()
         if (!RSF_CK(pG->room_no, 5) && !RSF_CK(pG->room_no, 6)) {
             if (fRand0_1() > 0.5f) {
                 heli->setTarget(4, 3000.0f);
-                SceExec(20, (void*)breakTask5, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)breakTask5, NULL, 0, SCE_PRIORITY_2, NULL);
             } else {
                 heli->setTarget(5, 3000.0f);
-                SceExec(20, (void*)breakTask6, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)breakTask6, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         } else if (!RSF_CK(pG->room_no, 5)) {
             heli->setTarget(4, 3000.0f);
-            SceExec(20, (void*)breakTask5, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)breakTask5, NULL, 0, SCE_PRIORITY_2, NULL);
         } else if (!RSF_CK(pG->room_no, 6)) {
             heli->setTarget(5, 12000.0f);
-            SceExec(20, (void*)breakTask6, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)breakTask6, NULL, 0, SCE_PRIORITY_2, NULL);
         } else if (!RSF_CK(pG->room_no, 7)) {
             heli->setTarget(6, 5000.0f);
-            SceExec(20, (void*)breakTask7, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)breakTask7, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             SceExit();
         }
@@ -1871,7 +1871,7 @@ static void breakTask2()
     pWork->heli.setNoSuspend(false);
     STA_OFF(STATUS_FLAG_46);
     pWork->heli_wait = 150;
-    SceAtDataSet_exec(0x30, (SCE_LEVEL)20, 0, (void*)ambushTask1, NULL, 1);
+    SceAtDataSet_exec(0x30, SCE_LEVEL_ANY, 0, (void*)ambushTask1, NULL, 1);
     SceExit();
 }
 

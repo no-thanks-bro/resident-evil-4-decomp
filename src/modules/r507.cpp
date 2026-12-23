@@ -69,11 +69,11 @@ void R507Init()
     initPlaces();
     EmReadSearch(0x12, NULL, 0);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)placeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceAtDataSet_exec(20, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
-        SceAtDataSet_exec(24, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
-        SceAtDataSet_exec(25, (SCE_LEVEL)20, 0, (void*)eventStartTask, NULL, 1);
-        SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)placeTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
+        SceAtDataSet_exec(24, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
+        SceAtDataSet_exec(25, SCE_LEVEL_ANY, 0, (void*)eventStartTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
         if (getRoomEtcDoor(8, &door, 1)) {
             door->setCloseLock();
         }
@@ -84,7 +84,7 @@ void R507Init()
         if (!RSF_CK(pG->room_no, 4)) {
             EmSetSub((EM_WRAP_NO)0, (EM_LIST_NO)0x96, 0, pWork->event_em);
             EmSetSub((EM_WRAP_NO)1, (EM_LIST_NO)0x97, 0, pWork->event_em);
-            SceAtDataSet_exec(27, (SCE_LEVEL)20, 0, (void*)eventEmTask, NULL, 1);
+            SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)eventEmTask, NULL, 1);
         } else {
             EmSetSub((EM_WRAP_NO)2, (EM_LIST_NO)0x84, 0, pWork->event_em);
             EmSetSub((EM_WRAP_NO)3, (EM_LIST_NO)0x86, 0, pWork->event_em);
@@ -95,7 +95,7 @@ void R507Init()
             EmSetSub((EM_WRAP_NO)8, (EM_LIST_NO)0x8B, 0, pWork->event_em);
         }
         if (!RSF_CK(pG->room_no, 5)) {
-            SceAtDataSet_exec(28, (SCE_LEVEL)20, 0, (void*)findTask, NULL, 1);
+            SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)findTask, NULL, 1);
         } else {
             pWork->event_em[2].setFindPL();
             pWork->event_em[3].setFindPL();
@@ -120,8 +120,8 @@ void R507Init()
     if (em) {
         em->setBeetle(DataAdr(pG->room_data, 38), DataAdr(pG->room_data, 40), DataAdr(pG->room_data, 39));
     }
-    SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)bgmTask, (void*)1, 1);
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)bgmTask, (void*)0, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bgmTask, (void*)1, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)bgmTask, (void*)0, 1);
 }
 
 void R507Main()
@@ -385,9 +385,9 @@ static void eventTask()
     setPosAng(pPL, 119682.0f, -7720.0f, -26880.0f, 2.0f);
     RSF_ON(pG->room_no, 3);
     GameSave.save(pSaveData, -1);
-    SceAtDataSet_exec(27, (SCE_LEVEL)20, 0, (void*)eventEmTask, NULL, 1);
+    SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)eventEmTask, NULL, 1);
     SceAtSetEnable(27, true);
-    SceAtDataSet_exec(28, (SCE_LEVEL)20, 0, (void*)findTask, NULL, 1);
+    SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)findTask, NULL, 1);
     SceAtSetEnable(28, true);
     SceExit();
 }
@@ -409,7 +409,7 @@ static void enemyTask()
 
 static void eventStartTask()
 {
-    SceExec(20, (void*)eventTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)eventTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(25, false);
     SceExit();
 }

@@ -31,7 +31,7 @@ void R215Init()
     EvtMgr.SetFunc("evt_r215s02_func", (u32)Evt_R215S02_Func);
     if (!RSF_CK(pG->room_no, 0)) {
         EvtMgr.EvtReadMram("event/evd/r215s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
-        SceExec(20, (void*)R215_Event, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)R215_Event, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -93,7 +93,7 @@ void Evt_R215S00_Func(Event* evt, u32 arg)
         case 10:
             evt->ActBtnInit();
             if (RMF_CK(0)) {
-                ActBtn.set((ACTION_TYPE)0x30, (SCE_PRIORITY)5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x30, SCE_PRIORITY_5, (void*)escapeOk, NULL, 0x42, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
             } else {
                 evt->CancelSet();
             }

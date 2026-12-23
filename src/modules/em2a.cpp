@@ -487,7 +487,7 @@ static void Em2aSubCatch()
             pos0.y += 200.0f;
             pos1.y += 200.0f;
             if (!SatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0)) {
-                ActBtn.set((ACTION_TYPE)0x15, (SCE_PRIORITY)5, (void*)Em2aActHelp, sub, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+                ActBtn.set((ACTION_TYPE)0x15, SCE_PRIORITY_5, (void*)Em2aActHelp, sub, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             }
         }
         if (sub->work0) {

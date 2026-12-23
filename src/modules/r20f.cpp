@@ -88,20 +88,20 @@ void R20fInit()
             setSat(pWork->sat[2], false);
             setSat(pWork->eat[1], false);
             setSat(pWork->eat[2], false);
-            SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)gateEvent, NULL, 1);
+            SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)gateEvent, NULL, 1);
         }
         gate->matUpdate();
         valve->matUpdate();
     }
     if (checkEmListNo(pG->room_no) == 3 && !STA_CK(STATUS_FLAG_65)) {
         EmReadSearch(GetEmIdFromList(0xED), NULL, 0);
-        SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (STA_CK(STATUS_FLAG_65)) {
         SmdSetTrans(0x10, 0);
         SceAtSetEnable(8, false);
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R20fMain()

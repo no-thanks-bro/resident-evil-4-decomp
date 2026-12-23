@@ -85,7 +85,7 @@ static void openLockBox(OpenBoxType type, bool opened, short se_no, int obj_no, 
 static void setBoxOpen(int no)
 {
     if (no == 0x80) {
-        openLockBox((OpenBoxType)19, true, 10, 0x15, 0x14, -1, 9);
+        openLockBox(OPEN_BOX_DOOR_Y_MINUS_2, true, 10, 0x15, 0x14, -1, 9);
     }
     SceExit();
 }
@@ -93,6 +93,6 @@ static void setBoxOpen(int no)
 static void openBox(int no)
 {
     if (no == 0x80) {
-        openLockBox((OpenBoxType)19, false, 10, 0x15, 0x14, -1, 9);
+        openLockBox(OPEN_BOX_DOOR_Y_MINUS_2, false, 10, 0x15, 0x14, -1, 9);
     }
 }

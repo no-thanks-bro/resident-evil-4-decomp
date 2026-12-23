@@ -40,17 +40,17 @@ void R514Init()
         getRoomEtcDoor(8, &pWork->door, 1);
         if (pWork->door) {
             pWork->door->setCloseLock();
-            SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)doorLook, NULL, 1);
+            SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
         } else {
             SceAtSetEnable(10, false);
         }
     } else {
         SceAtSetEnable(10, false);
     }
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)enemyTask0, NULL, 1);
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)enemyTask1, NULL, 1);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)enemyTask2, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)enemyTask3, NULL, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)enemyTask0, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)enemyTask1, NULL, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)enemyTask2, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)enemyTask3, NULL, 1);
     EmSetSub((EM_WRAP_NO)0, (EM_LIST_NO)40, 0, pWork->em);
     EmSetSub((EM_WRAP_NO)1, (EM_LIST_NO)43, 0, pWork->em);
 }

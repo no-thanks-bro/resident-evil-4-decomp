@@ -64,20 +64,20 @@ void R405Init()
     EvtMgr.SetFunc("evt_r405s00_func", (u32)Evt_R405S00_Func);
     EvtMgr.SetFunc("evt_r405s99_func", (u32)Evt_R405S00_Func);
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)0x14, 0, (void*)openGate, NULL, 1);
-        SceAtDataSet_exec(8, (SCE_LEVEL)0x14, 0, (void*)openGate, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)openGate, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)openGate, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(9, (SCE_LEVEL)0x14, 0, (void*)setEnemies, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)setEnemies, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(0xA, (SCE_LEVEL)0x14, 0, (void*)saveGame, NULL, 1);
+        SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)saveGame, NULL, 1);
     }
     if (SYS_CK(SYSTEM_FLAG_0C) && RSF_CK(pG->room_no, 3)) {
         SndRoomStrStart(1, 0, true);
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)startEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     EatMgr.registEffInfo((EAT_EFFECT_TYPE)2, &eff_info);
     if (pG->pl_type == 2) {
@@ -92,9 +92,9 @@ void R405Init()
         SmdGetObjPtr(0x42)->pos.y += 3000.0f;
     }
     if (pG->room_no_old == 0x406) {
-        SceExec(20, (void*)deleteEnemies, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)deleteEnemies, NULL, 0, SCE_PRIORITY_2, NULL);
     } else if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(0xB, (SCE_LEVEL)0x14, 0, (void*)deleteEnemies, NULL, 1);
+        SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)deleteEnemies, NULL, 1);
     }
 }
 
@@ -175,7 +175,7 @@ static void openGate()
     SndRoomStrStop(3);
     SndBgmTblSet(0x405, 1);
     SndRoomStrStart(1, 0, true);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
 
     cEmWrap em1;
     cEmWrap em2;

@@ -148,8 +148,8 @@ inline void setItemModel(u32 at)
 void R502Init()
 {
     pWork = (R502_WORK*)mem_calloc(sizeof(R502_WORK), NULL, 0, true, 13, 16);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EmReadSearch(0x42, NULL, 0);
     SceAtSetEnable(0xA8, false);
     SceAtSetEnable(0xA9, false);
@@ -159,7 +159,7 @@ void R502Init()
     SceAtSetEnable(0x1E, false);
     r502_initPuzzle(0x31, 0x32, 0x33, 2);
     if (!RSF_CK(pG->room_no, FLAG_CREST_SET)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)crestTask, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)crestTask, NULL, 1);
         SceAtSetEnable(0x18, false);
         SceAtSetEnable(0x96, false);
     } else {
@@ -175,7 +175,7 @@ void R502Init()
         }
     } else if (RSF_CK(pG->room_no, FLAG_DIAL_DONE)) {
         if (RSF_CK(pG->room_no, FLAG_DOOR_OPEN)) {
-            SceAtDataSet_exec(0xA, (SCE_LEVEL)20, 0, (void*)takeTask, NULL, 1);
+            SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
             SceAtPtr(0xA)->act_type = 0x28;
             float width = DOOR_WIDTH;
             cObj* door0 = SmdGetObjPtr(0x32);
@@ -187,24 +187,24 @@ void R502Init()
         Flg_on(pG->item_flag, 116);
     }
     if (!RSF_CK(pG->room_no, FLAG_GROUP_A)) {
-        SceAtDataSet_exec(0x1C, (SCE_LEVEL)20, 0, (void*)groupTaskA, NULL, 1);
+        SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)groupTaskA, NULL, 1);
     }
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)ambushSet, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)ambushSet, NULL, 1);
     if (!RSF_CK(pG->room_no, FLAG_AMBUSH)) {
         SceAtSetEnable(0x1D, false);
     }
-    SceAtDataSet_exec(0x1D, (SCE_LEVEL)20, 0, (void*)ambushTask, NULL, 1);
+    SceAtDataSet_exec(0x1D, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
     SceAtSetEnable(2, false);
     SceAtSetEnable(0x14, false);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)mesTask, NULL, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)mesTask, NULL, 1);
     if (!RSF_CK(pG->room_no, FLAG_GROUP_B)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)groupTaskB, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)groupTaskB, NULL, 1);
     }
     SceAtSetEnable(0x1B, false);
-    SceExec(20, (void*)gotoTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)targetTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)scenarioTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gotoTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)targetTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)scenarioTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetActColor(4, (SCEAT_ACT_COL)1);
     SmdGetObjPtr(200)->be_flag &= ~2;
     SmdGetObjPtr(200)->pos.y -= GATE_HEIGHT;
@@ -482,7 +482,7 @@ static void takeTask()
     item->pos.x = item->pos.y = item->pos.z = 0.0f;
     SceAtExecute(0x82);
     SceAtSetEnable(0xA, false);
-    SceAtDataSet_exec(0xA, (SCE_LEVEL)20, 0, (void*)dialTask, NULL, 1);
+    SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)dialTask, NULL, 1);
     SceAtPtr(0xA)->act_type = 1;
     gateStart(0);
     RSF_ON(pG->room_no, FLAG_TAKEN);
@@ -524,7 +524,7 @@ void r502_initPuzzle(u32 obj_no, u32 door_no0, u32 door_no1, u32 mes)
     }
     SceAtSetEnable(at, true);
     setItemModel(at);
-    SceAtDataSet_exec(0xA, (SCE_LEVEL)20, 0, (void*)dialTask, NULL, 1);
+    SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)dialTask, NULL, 1);
 }
 
 /* Turns the dial by some places; the lamp where it stops goes on or off. */
@@ -630,7 +630,7 @@ static void dialTask()
         LightMgr.endEvent();
         CamCtrl.CutCall(5);
         moveDoor(0);
-        SceAtDataSet_exec(0xA, (SCE_LEVEL)20, 0, (void*)takeTask, NULL, 1);
+        SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
         SceAtPtr(0xA)->act_type = 0x28;
         CamCtrl.Comeback(0);
         SceEventEnd(0);
@@ -677,7 +677,7 @@ static void dialTask()
             RSF_ON(pG->room_no, FLAG_DIAL_DONE);
             moveDoor(0);
             SceAtSetEnable(2, true);
-            SceAtDataSet_exec(0xA, (SCE_LEVEL)20, 0, (void*)takeTask, NULL, 1);
+            SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
             SceAtPtr(0xA)->act_type = 0x28;
             break;
         }
@@ -813,7 +813,7 @@ static void foundTask()
                     found = 1;
                     RSF_ON(pG->room_no, FLAG_FOUND);
                     if (pWork->em[20].getPtr()->r_no[0] == 1 || pWork->em[20].getPtr()->r_no[1] == 14) {
-                        SceExec(20, (void*)foundEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)foundEvent, NULL, 0, SCE_PRIORITY_2, NULL);
                         while (!RMF_CK(MFLAG_FOUND_END)) {
                             SceSleep(1);
                         }
@@ -910,7 +910,7 @@ static void groupTaskB()
     SceSleep(1);
     pWork->em[7].setEm(0x56, -1, false, true, true);
     SceSleep(2);
-    SceExec(20, (void*)foundTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)foundTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -1080,30 +1080,30 @@ static void initAgain()
     SceAtSetEnable(0x15, false);
     SceAtSetEnable(0x16, false);
     if (!RSF_CK(pG->room_no, FLAG_GROUP_B)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)groupTaskAgainB, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)groupTaskAgainB, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, FLAG_GROUP_A)) {
-        SceAtDataSet_exec(0x1C, (SCE_LEVEL)20, 0, (void*)groupTaskAgainA, NULL, 1);
+        SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)groupTaskAgainA, NULL, 1);
     }
-    SceAtDataSet_exec(0x22, (SCE_LEVEL)20, 0, (void*)groupTaskAgain, NULL, 1);
-    SceExec(20, (void*)lastTaskAgain, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(0x22, SCE_LEVEL_ANY, 0, (void*)groupTaskAgain, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)lastTaskAgain, NULL, 0, SCE_PRIORITY_2, NULL);
     SmdGetObjPtr(200)->be_flag &= ~2;
     SmdGetObjPtr(200)->pos.y -= GATE_HEIGHT;
     SceAtSetEnable(0x14, false);
     SceAtSetEnable(0x1B, false);
-    SceExec(20, (void*)targetTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)scenarioTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)targetTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)scenarioTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(0x8C, false);
     SceAtPtr(0xA)->act_type = 0x28;
-    SceAtDataSet_exec(0xA, (SCE_LEVEL)20, 0, (void*)takeTaskAgain, NULL, 1);
+    SceAtDataSet_exec(0xA, SCE_LEVEL_ANY, 0, (void*)takeTaskAgain, NULL, 1);
     SmdGetObjPtr(0x32)->pos.x += width;
     SmdGetObjPtr(0x33)->pos.x -= width;
     SmdGetObjPtr(0x32)->be_flag |= 0x20;
     SmdGetObjPtr(0x33)->be_flag |= 0x20;
-    SceExec(20, (void*)crestTaskAgain, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)crestTaskAgain, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetActColor(4, (SCEAT_ACT_COL)1);
     if (!RSF_CK(pG->room_no, FLAG_CREST_SET)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)crestTask, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)crestTask, NULL, 1);
         SceAtSetEnable(0x18, false);
         SceAtSetEnable(0x96, false);
         SceAtSetEnable(0x82, true);
@@ -1120,9 +1120,9 @@ static void initAgain()
         SceAtSetEnable(0x96, true);
         setCrestModel();
     }
-    SceAtDataSet_exec(0x21, (SCE_LEVEL)20, 0, (void*)ambushTask, NULL, 1);
+    SceAtDataSet_exec(0x21, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
     SceAtSetEnable(0x21, false);
-    SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)mesTask, NULL, 1);
+    SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)mesTask, NULL, 1);
     pWork->em[FS_WP[0]].setEm(FS_NO[0], -1, false, true, true);
     pWork->em[FS_WP[1]].setEm(FS_NO[1], -1, false, true, true);
     pWork->em[FS_WP[2]].setEm(FS_NO[2], -1, false, true, true);
@@ -1202,7 +1202,7 @@ static void groupTaskAgainA()
 
 static void groupTaskAgainB()
 {
-    SceExec(20, (void*)deleteFirstEm, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)deleteFirstEm, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->em[6].setEm(0x55, -1, false, true, true);
     SceSleep(1);
     pWork->em[7].setEm(0x56, -1, false, true, true);
@@ -1296,5 +1296,5 @@ static void gateStart(int down)
     } else {
         CamCtrl.CutCall(0x14);
     }
-    SceExec(20, (void*)gateMove, (void*)down, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)gateMove, (void*)down, 0, SCE_PRIORITY_2, NULL);
 }

@@ -48,16 +48,16 @@ void R200Init()
 {
     pWork = (R200_WORK*)mem_calloc(sizeof(R200_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 4)) {
-        SceExec(20, (void*)startEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)bridgeEvent, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)bridgeEvent, NULL, 1);
         EvtMgr.EvtReadMram("event/evd/r200s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
         EmReadSearch(3, NULL, 0);
         EmReadSearch(0x12, NULL, 0);
         EmReadSearch(0x3B, NULL, 0);
         if (!RSF_CK(pG->room_no, 0)) {
-            SceAtDataSet_exec(0, (SCE_LEVEL)0x14, 0, (void*)torchEvent, NULL, 1);
+            SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)torchEvent, NULL, 1);
             SceAtSetEnable(0x8A, false);
         }
     } else {
@@ -191,7 +191,7 @@ static void gateLook()
 
 static void setGate()
 {
-    SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)gateLook, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)gateLook, NULL, 1);
     memset(pG->save_item, 0, sizeof(pG->save_item));
 }
 
@@ -255,7 +255,7 @@ static void torchEventEnd()
     Vec ang = { 0.0f, 0.0f, 0.0f };
     SatMgr.create(DataAdr(pG->room_data, 5), 0, &pos, &ang, 1);
     EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 1);
-    SceExec(20, (void*)ambushTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ambushTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

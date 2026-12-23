@@ -74,7 +74,7 @@ void R403Init()
     pWork->rope->motion.seq_speed = 0.0f;
     pWork->rope->be_flag |= 0x1000;
     pWork->rope->setNoSuspend(0);
-    SceAtDataSet_exec(0xB, (SCE_LEVEL)0x14, 0, (void*)slideRope, NULL, 1);
+    SceAtDataSet_exec(0xB, SCE_LEVEL_ANY, 0, (void*)slideRope, NULL, 1);
 
     MercSysInitWork init;
     memset(&init, 0, sizeof(init));
@@ -119,12 +119,12 @@ void R403Init()
 
 static void openBox(int no)
 {
-    OpenBoxMain((OpenBoxType)8, false, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, false, 0x5B, no, -1, -1);
 }
 
 static void setBoxOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)8, true, -1, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, true, -1, no, -1, -1);
     SceExit();
 }
 

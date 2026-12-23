@@ -136,7 +136,7 @@ void R212Init()
     pWork->ceiling_door.setOpened();
     pWork->drill_door.setOpened();
     initRoom();
-    SceExec(20, (void*)lockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lockTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(11, 0x81, 3, 10, (void*)openBox, (void*)setBoxOpen, (void*)6, false);
     SceSetItemEvent(12, 0x80, 4, 11, (void*)openBox, (void*)setBoxOpen, (void*)62, false);
 }
@@ -148,9 +148,9 @@ static void initRoom()
     ceiling->be_flag &= ~0x2;
     pWork->ceiling_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &ceiling->pos, &ceiling->ang, 2);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)startEvent, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
         EvtMgr.SetFunc("evt_r212s00_func", (u32)Evt_R212S00_Func);
-        SceExec(20, (void*)chainTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)chainTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceAtSetEnable(9, false);
     if (getRoomEtcRack(5, &pWork->rack[0], 1)) {
@@ -179,7 +179,7 @@ static void initRoom()
             }
         }
     } else {
-        SceExec(20, (void*)switchEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)switchEvent, NULL, 0, SCE_PRIORITY_2, NULL);
         if (!STA_CK(STATUS_FLAG_65)) {
             STA_ON(STATUS_FLAG_65);
             SubCharInit(1, pPL->pos, pPL->ang.y);
@@ -208,7 +208,7 @@ static void initRoom()
             em = (cEm10*)pWork->em[1].getPtr();
             em->setDrill(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 34), drill, 1);
         }
-        SceExec(20, (void*)drillEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)drillEvent, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         int smd_no[3] = { 0x2A, 0x2B, 0x2C };
         float pos_z[3] = { 13363.0f, 15384.0f, 16017.0f };
@@ -367,8 +367,8 @@ static void startEvent()
         SubCharCtrl(SCC_MODE_1, 0);
     }
     pWork->entrance.setClosed();
-    SceExec(20, (void*)ceilingTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(0, (SCE_LEVEL)0x14, 0, (void*)lookCeiling, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)ceilingTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookCeiling, NULL, 1);
     SceEventEnd(0);
     SceExit();
 }
@@ -395,7 +395,7 @@ static void ceilingTask()
     chain->be_flag |= 0x20;
     shade->be_flag |= 0x1020;
     QuakeExec(0, 0, 3000, 5.0f, 2);
-    SceExec(20, (void*)ceilingCallTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ceilingCallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     u32 time = 0;
     do {
         if (time % 10 == 0) {
@@ -500,7 +500,7 @@ static void lookDoor()
     SceMesSet(2, 0, 1, 100, mesBottom());
     if (!RMF_CK(7)) {
         RMF_ON(7);
-        SceExec(20, (void*)lookCallTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)lookCallTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
 }
@@ -643,8 +643,8 @@ static void drillEventEnd()
     CamCtrl.Comeback(0);
     SceEventEnd(0);
     pWork->drill_room_eat->flag &= ~0x4;
-    SceExec(20, (void*)drillTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)drillStopTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)drillTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)drillStopTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -801,7 +801,7 @@ void cR212Door::init(u32 no)
             break;
         case SMD_CEILING:
             height = 2400.0f;
-            SceAtDataSet_exec(10, (SCE_LEVEL)0x14, 0, (void*)lookDoor, NULL, 1);
+            SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)lookDoor, NULL, 1);
             door_flag = 0x4D;
             break;
         case SMD_DRILL:
@@ -1010,10 +1010,10 @@ static void openBox(int no)
 {
     switch (no) {
     case 6:
-        OpenBoxMain((OpenBoxType)4, false, 0x5B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_MINUS, false, 0x5B, no, -1, -1);
         break;
     case 62:
-        OpenBoxMain((OpenBoxType)0x11, false, 0x1B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_PLUS, false, 0x1B, no, -1, -1);
         break;
     }
 }
@@ -1022,10 +1022,10 @@ static void setBoxOpen(int no)
 {
     switch (no) {
     case 6:
-        OpenBoxMain((OpenBoxType)4, true, 0x5B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_LID_X_MINUS, true, 0x5B, no, -1, -1);
         break;
     case 62:
-        OpenBoxMain((OpenBoxType)0x11, true, 0x1B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_Z_PLUS, true, 0x1B, no, -1, -1);
         break;
     }
     SceExit();

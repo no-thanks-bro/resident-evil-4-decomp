@@ -120,7 +120,7 @@ static void bossTask()
             if (em && em->ckDown() == true) {
                 RSF_ON(pG->room_no, 2);
                 pWork->down_task = NULL;
-                pWork->down_task = SceExec(20, (void*)bossDownTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                pWork->down_task = SceExec(SCE_TASK_ANY, (void*)bossDownTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         SceSleep(1);
@@ -210,7 +210,7 @@ static void bossEvent()
     setEm(0x30, -1, true, true, true);
     setEm(0x31, -1, true, true, true);
     setEm(0x32, -1, true, true, true);
-    SceExec(20, (void*)bossTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -224,7 +224,7 @@ static void setRoom()
         EmReadSearch(GetEmIdFromList(0x2C), NULL, 0);
         EmReadSearch(GetEmIdFromList(0x2E), NULL, 0);
         EvtMgr.EvtReadMram("event/evd/r228s00.evd", 0, NULL, (EventMgr::EvtReadBlockType)0, 0);
-        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)bossEvent, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)bossEvent, NULL, 1);
         SceAtSetEnable(8, false);
         cObj* obj = SmdGetObjPtr(1);
         if (obj) {
@@ -246,7 +246,7 @@ static void setRoom()
             pWork->fence_open[1]->be_flag &= ~0x2;
         }
         if (!RSF_CK(pG->room_no, 1)) {
-            SceExec(20, (void*)bossTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)bossTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
     pWork->sat = NULL;

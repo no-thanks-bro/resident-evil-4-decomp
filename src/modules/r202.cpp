@@ -135,11 +135,11 @@ void R202Init()
     if (!RSF_CK(pG->room_no, 1)) {
         setCatapult();
         if (!RSF_CK(pG->room_no, 2)) {
-            SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)towerEvent, NULL, 1);
+            SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)towerEvent, NULL, 1);
             setTower(0);
         } else {
             setTower(1);
-            SceExec(20, (void*)songTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)songTask, NULL, 0, SCE_PRIORITY_2, NULL);
             RMF_ON(0);
             pWork->leader.setPtr(0x2A, 2, false);
             pWork->leader.setFlag(1);
@@ -167,12 +167,12 @@ void R202Init()
         pWork->gate_wall->pos.y -= 7539.0f;
         pos.y = -7539.0f;
         pWork->gate_eat->setCoord(pos, ang);
-        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)handleTask, NULL, 4);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)handleTask, NULL, 4);
         SceAtSetEnable(0x15, true);
         SceAtSetEnable(0x16, false);
         setPatrol();
     } else if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)ambushTask, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
         SmdGetObjPtr(0x25)->be_flag |= 2;
         SmdGetObjPtr(0x6A)->be_flag &= ~2;
         SceAtSetEnable(0x15, false);
@@ -207,10 +207,10 @@ void R202Init()
     SceSetItemEvent(0x13, 0x81, 4, 6, (void*)openBoxTask, (void*)setOpenedBox, NULL, false);
     SceSetItemEvent(0x14, 0x83, 5, 7, (void*)openBoxTask, (void*)setOpenedBox, (void*)1, false);
     if (!RSF_CK(pG->room_no, 6)) {
-        SceAtDataSet_exec(0x17, (SCE_LEVEL)0x14, 0, (void*)setEmTask, NULL, 1);
+        SceAtDataSet_exec(0x17, SCE_LEVEL_ANY, 0, (void*)setEmTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(0x18, (SCE_LEVEL)0x14, 0, (void*)startEvent, NULL, 1);
+        SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)startEvent, NULL, 1);
     }
 }
 
@@ -372,10 +372,10 @@ static void setPatrol()
     pWork->patrol[1].pos[0] = pos2;
     pWork->patrol[1].pos[1] = pos3;
     if (pWork->patrol[0].isAlive() == true) {
-        SceExec(20, (void*)patrolTask, &pWork->patrol[0], 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)patrolTask, &pWork->patrol[0], 0, SCE_PRIORITY_2, NULL);
     }
     if (pWork->patrol[1].isAlive() == true) {
-        SceExec(20, (void*)patrolTask, &pWork->patrol[1], 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)patrolTask, &pWork->patrol[1], 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -465,7 +465,7 @@ static void ambushTask()
         }
     }
     SceSleep(30);
-    SceExec(20, (void*)songTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)songTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -595,7 +595,7 @@ static void handleTask()
                 power = 159;
             }
         }
-        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x2A, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         SceSleep(1);
     }
     pWork->handle->motionPause();
@@ -611,7 +611,7 @@ static void handleTask()
         RSF_ON(pG->room_no, 0);
         SndCall(6, 8, NULL, 0, 0, NULL);
         SceSleep(30);
-        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)ambushTask, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)ambushTask, NULL, 1);
     } else {
         SceAtSetEnable(2, true);
     }
@@ -654,7 +654,7 @@ static void towerEventEnd()
 
         pWork->leader.setFlag(1);
         pWork->catapult[2].step = 5;
-        SceExec(20, (void*)towerTask, rock, 4, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)towerTask, rock, 4, SCE_PRIORITY_2, NULL);
     }
     pWork->leader.setNoSuspend(false);
     pWork->catapult[2].em.setNoSuspend(false);
@@ -695,7 +695,7 @@ static void towerEvent()
     RMF_ON(6);
     pWork->leader.setFlag(1);
     pWork->catapult[2].step = 5;
-    SceExec(20, (void*)towerTask, rock, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)towerTask, rock, 0, SCE_PRIORITY_2, NULL);
     SceSleep(60);
     SceSetEventCancel(false, NULL, NULL, -1, true);
     towerEventEnd();
@@ -752,9 +752,9 @@ static void setCatapult()
     pWork->catapult[0].speed = 7000.0f;
     pWork->catapult[2].timer = 0;
     if (!RSF_CK(pG->room_no, 2)) {
-        pWork->no_damage_task = SceExec(20, (void*)noDamageTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        pWork->no_damage_task = SceExec(SCE_TASK_ANY, (void*)noDamageTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    pWork->catapult_task = SceExec(20, (void*)catapultTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    pWork->catapult_task = SceExec(SCE_TASK_ANY, (void*)catapultTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void cCatapult::setNewArea(int area_, int hit_area_)
@@ -849,7 +849,7 @@ void cCatapult::move()
         timer--;
         break;
     case 1:
-        set_task = SceExec(20, (void*)setRockTask, this, 0, (SCE_PRIORITY)2, NULL);
+        set_task = SceExec(SCE_TASK_ANY, (void*)setRockTask, this, 0, SCE_PRIORITY_2, NULL);
         ready = 0;
         step = 2;
         break;
@@ -907,7 +907,7 @@ void cCatapult::move()
         timer--;
         break;
     case 7:
-        throw_task = SceExec(20, (void*)throwRockTask, this, 0, (SCE_PRIORITY)2, NULL);
+        throw_task = SceExec(SCE_TASK_ANY, (void*)throwRockTask, this, 0, SCE_PRIORITY_2, NULL);
         step = 8;
         break;
     case 8:

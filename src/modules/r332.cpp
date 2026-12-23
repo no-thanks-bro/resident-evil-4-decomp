@@ -140,7 +140,7 @@ void R332Init()
     pWork->field_0x68 = 0;
     pWork->hatch_task[0] = NULL;
     pWork->hatch_task[1] = NULL;
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)SceElevator, &lift, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)SceElevator, &lift, 1);
     SceAtSetActColor(0, (SCEAT_ACT_COL)1);
     EvtMgr.SetFunc("evt_r332s00_func", (u32)Evt_R332S00_Func);
     EvtMgr.SetFunc("evt_r332s10_func", (u32)Evt_R332S10_Func);
@@ -149,7 +149,7 @@ void R332Init()
     EvtMgr.SetFunc("evt_r332s98_func", (u32)Evt_R332S10_Func);
     EvtMgr.SetFunc("evt_r332s99_func", (u32)Evt_R332S20_Func);
     if (!SCF_CK(SCENARIO_FLAG_36)) {
-        SceExec(20, (void*)eventS00, NULL, 2, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)eventS00, NULL, 2, SCE_PRIORITY_2, NULL);
         u32 size;
         const char* file = strstr("event/evd/r332s00.evd", "evd/");
         if (file) {
@@ -166,7 +166,7 @@ void R332Init()
         EmReadSearch(GetEmIdFromList(0xA9) & 0xFF, NULL, 0);
         SmdSetTrans(7, 0);
     } else {
-        SceExec(20, (void*)arriveTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)arriveTask, NULL, 0, SCE_PRIORITY_2, NULL);
         st3_startCountDown();
         SceAtSetEnable(0, true);
         SceAtSetEnable(9, false);
@@ -235,8 +235,8 @@ void R332Init()
         }
     }
     if (!SCF_CK(SCENARIO_FLAG_36)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)craneTask, (void*)0, 1);
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)craneTask, (void*)1, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)craneTask, (void*)0, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)craneTask, (void*)1, 1);
     }
 
     Vec pillar_pos[PILLAR_NUM] = {
@@ -260,17 +260,17 @@ void R332Main()
         if (saddler) {
             if (!RSF_CK(pG->room_no, 3) && RMF_CK(4)) {
                 RSF_ON(pG->room_no, 3);
-                SceExec(20, (void*)dieTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)dieTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
             if (!RSF_CK(pG->room_no, 4) && saddler->hp <= 0) {
                 RSF_ON(pG->room_no, 4);
-                SceExec(20, (void*)dieTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)dieTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
             if (!RSF_CK(pG->room_no, 2) && (saddler->ckRocketEnable() || DebugTrg(1))) {
                 RSF_ON(pG->room_no, 2);
-                SceExec(20, (void*)eventS20, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)eventS20, NULL, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
         }
@@ -278,7 +278,7 @@ void R332Main()
         if (body) {
             if (!RSF_CK(pG->room_no, 5) && body->ckDownEnable() == true) {
                 RSF_ON(pG->room_no, 5);
-                SceExec(20, (void*)downTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)downTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 return;
             }
         }
@@ -419,7 +419,7 @@ static void jumpMove(cPlayer* pl)
             if (Key.trg & 0x10000000000) {
                 pWork->push_count++;
             }
-            ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         }
         if (model->motion.seq_frame > 9.7f && model->motion.seq_frame < 10.3f) {
             SndCall(1, 0x10, &pPL->pos, 0, 0, NULL);
@@ -447,7 +447,7 @@ static void jumpMove(cPlayer* pl)
         if (Key.trg & 0x10000000000) {
             pWork->push_count++;
         }
-        ActBtn.set((ACTION_TYPE)0x19, (SCE_PRIORITY)12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x19, SCE_PRIORITY_12, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, ACTION_FUNC_TYPE_CALL, NULL);
         MotionMove(pl, NULL);
         pWork->hang_time++;
         if (pWork->hang_time > 90) {
@@ -721,7 +721,7 @@ static void hatchTask(int no)
             if (RMF_CK(on_flag) && pWork->hatch[no].timer >= 120) {
                 pWork->side = getHatchSide();
                 if (pWork->side != 4) {
-                    ActBtn.set((ACTION_TYPE)12, (SCE_PRIORITY)12, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
+                    ActBtn.set((ACTION_TYPE)12, SCE_PRIORITY_12, NULL, NULL, 0x42, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_TASK, NULL);
                     if (((Key.trg & 0x400000) && (Key.on & 0x800000)) || ((Key.on & 0x400000) && (Key.trg & 0x800000))) {
                         SetPlDamage(NULL, jumpMove);
                         RMF_ON(3);
@@ -756,7 +756,7 @@ static void hatchTask(int no)
     } else {
         setHatch(no, 0);
     }
-    pWork->hatch_task[no] = SceExec(20, (void*)hatchTask, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+    pWork->hatch_task[no] = SceExec(SCE_TASK_ANY, (void*)hatchTask, (void*)no, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -917,7 +917,7 @@ static void dieEnd(int type)
     EffectEspDelete(0x2001, 7, NULL, NULL);
     EffectEspgenDelete(0x2001, 7, NULL);
     EffectEfmDelete(0x2001, 7, NULL);
-    SceExec(20, (void*)eventS10, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)eventS10, NULL, 0, SCE_PRIORITY_2, NULL);
     SYS_OFF(SYSTEM_FLAG_15);
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_46);
@@ -1061,7 +1061,7 @@ static void craneTask(int no)
             }
             break;
         case 2: {
-            ActBtn.set((ACTION_TYPE)0x14, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+            ActBtn.set((ACTION_TYPE)0x14, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
             CAMERA* cam = &pWork->camera;
             float turn = 0.0f;
             Vec dir;
@@ -1095,7 +1095,7 @@ static void craneTask(int no)
             if (Key.trg & 0x10000000000) {
                 pPL->dmg_info.set(0, 0x80);
                 pPL->cModel::motionSet(DataAdr(pG->room_data, 54), 5, 0, 0x200, 0);
-                SceExec(20, (void*)craneDown, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)craneDown, (void*)no, 0, SCE_PRIORITY_2, NULL);
                 loop = 0;
                 step++;
             }
@@ -1151,7 +1151,7 @@ static void craneTask(int no)
         craneEnd(no, at);
     }
     if (!RSF_CK(pG->room_no, broken_flag)) {
-        SceExec(20, (void*)craneUp, (void*)no, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)craneUp, (void*)no, 0, SCE_PRIORITY_2, NULL);
     }
     RMF_OFF(hit_flag);
     SceExit();
@@ -1203,8 +1203,8 @@ static void eventS00End()
     }
     setHatch(0, 0);
     setHatch(1, 0);
-    pWork->hatch_task[0] = SceExec(20, (void*)hatchTask, (void*)0, 0, (SCE_PRIORITY)2, NULL);
-    pWork->hatch_task[1] = SceExec(20, (void*)hatchTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+    pWork->hatch_task[0] = SceExec(SCE_TASK_ANY, (void*)hatchTask, (void*)0, 0, SCE_PRIORITY_2, NULL);
+    pWork->hatch_task[1] = SceExec(SCE_TASK_ANY, (void*)hatchTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
     pPL->setNoSuspend(0);
     pPL->setPos(-32900.0f, 15811.0f, 47140.0f);
     pPL->setAng(0.0f, 0.766f, 0.0f);

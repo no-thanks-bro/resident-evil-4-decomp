@@ -137,7 +137,7 @@ void st3_checkCountDown()
                 SCF_ON(SCENARIO_FLAG_56);
                 ScenarioTaskAllOff();
                 Sofdec.PlayCancel();
-                SceExec(20, (void*)st3_dieDemoEvent, NULL, 2, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)st3_dieDemoEvent, NULL, 2, SCE_PRIORITY_2, NULL);
             }
         }
     }

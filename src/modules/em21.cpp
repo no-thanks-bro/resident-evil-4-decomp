@@ -577,7 +577,7 @@ static void Em21_R1_05(cEm21* em)
     if (em->pl_dist > 9000000.0f) {
         return;
     }
-    ActBtn.set((ACTION_TYPE)0x15, (SCE_PRIORITY)5, (void*)Em21ActHelp, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set((ACTION_TYPE)0x15, SCE_PRIORITY_5, (void*)Em21ActHelp, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
 }
 
 /* The player frees it. */

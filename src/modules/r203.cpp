@@ -80,25 +80,25 @@ void R203Init()
         setEm(0x29, -1, false, true, false);
         if (pG->not_easy) {
             if (pWork->em[0].setEm(0x34, 2, false, true, false) == true) {
-                SceExec(20, (void*)wanderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)wanderTask, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if (pWork->em[1].setEm(0x35, 2, false, true, false) == true) {
-                SceExec(20, (void*)wanderTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)wanderTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
             }
             if (pWork->em[2].setEm(0x36, 2, false, true, false) == true) {
-                SceExec(20, (void*)wanderTask, (void*)2, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)wanderTask, (void*)2, 0, SCE_PRIORITY_2, NULL);
             }
         }
     } else if (pG->not_easy) {
         for (u32 i = 0; i < 7; i++) {
             pWork->em[tbl[i].no].setEm(tbl[i].id, 2, false, true, false);
         }
-        SceAtDataSet_exec(0x8A, (SCE_LEVEL)0x14, 0, (void*)ambush, NULL, 1);
-        SceExec(20, (void*)gatherTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0x8A, SCE_LEVEL_ANY, 0, (void*)ambush, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)gatherTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!Flg_ck(pG->door_flag, 14)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)0x14, 0, (void*)lockLook, NULL, 1);
-        SceExec(20, (void*)lockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)lockLook, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)lockTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 3)) {
         if (!STA_CK(STATUS_FLAG_65)) {
@@ -106,10 +106,10 @@ void R203Init()
             SubCharInit(1, pPL->pos, pPL->ang.y);
             SubCharCtrl(SCC_MODE_1, 0);
         }
-        SceAtDataSet_exec(3, (SCE_LEVEL)0x14, 0, (void*)ashleyEvent, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ashleyEvent, NULL, 1);
         EvtMgr.SetFunc("evt_r203s00_func", (u32)Evt_R203S00_Func);
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(7, 0x8A, 4, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x17, false);
     SceSetItemEvent(8, 0x88, 6, 4, (void*)openBox2, (void*)setBoxOpen2, NULL, false);
 }
@@ -253,23 +253,23 @@ static void ashleyEvent()
 
 static void openBox(int no)
 {
-    OpenBoxMain((OpenBoxType)5, false, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_Z_PLUS, false, 0x5B, no, -1, -1);
 }
 
 static void setBoxOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)5, true, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_Z_PLUS, true, 0x5B, no, -1, -1);
     SceExit();
 }
 
 static void openBox2()
 {
-    OpenBoxMain((OpenBoxType)0, false, 0x1A, 0x1B, 0x1A, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, false, 0x1A, 0x1B, 0x1A, -1);
 }
 
 static void setBoxOpen2()
 {
-    OpenBoxMain((OpenBoxType)0, true, 0x1A, 0x1B, 0x1A, -1);
+    OpenBoxMain(OPEN_BOX_DOORS, true, 0x1A, 0x1B, 0x1A, -1);
     SceExit();
 }
 

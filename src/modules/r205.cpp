@@ -96,10 +96,10 @@ void R205Init()
     STA_ON(STATUS_FLAG_35);
     pWork = (R205_WORK*)mem_calloc(sizeof(R205_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 12)) {
-        SceAtDataSet_exec(0x1C, (SCE_LEVEL)20, 0, (void*)saveGame, NULL, 1);
+        SceAtDataSet_exec(0x1C, SCE_LEVEL_ANY, 0, (void*)saveGame, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)drainWater, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)drainWater, NULL, 1);
         SetSstDispFlag(0xC, 1);
         SetSstDispFlag(0xD, 0);
         SceAtSetEnable(0x11, false);
@@ -119,11 +119,11 @@ void R205Init()
     pWork->blood[1] = NULL;
     pWork->blood[2] = SmdGetObjPtr(0x6C);
     pWork->blood[3] = SmdGetObjPtr(0x6D);
-    SceExec(20, (void*)bladeTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)bladeHit, &pWork->blade[0], 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)bladeHit, &pWork->blade[1], 1);
-    SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)bladeHit, &pWork->blade[2], 1);
-    SceAtDataSet_exec(18, (SCE_LEVEL)20, 0, (void*)bladeHit, &pWork->blade[3], 1);
+    SceExec(SCE_TASK_ANY, (void*)bladeTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)bladeHit, &pWork->blade[0], 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)bladeHit, &pWork->blade[1], 1);
+    SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)bladeHit, &pWork->blade[2], 1);
+    SceAtDataSet_exec(18, SCE_LEVEL_ANY, 0, (void*)bladeHit, &pWork->blade[3], 1);
     EmReadSearch(0x2D, NULL, 0);
     if (!pWork->em[6].em.setEm(0x6C, -1, false, true, true)) {
         pWork->em[6].dead = true;
@@ -151,7 +151,7 @@ void R205Init()
     if (getRoomEtcDoor(0x14, &pWork->door[1], 1) && !RSF_CK(pG->room_no, 2)) {
         pWork->door[1]->setCloseLock();
     }
-    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
 
     Vec pos = { 0.0f, -425.0f, 0.0f };
     for (i = 0; i < BLADE_MAX; i++) {
@@ -454,7 +454,7 @@ static void drainWaterEnd()
     SceAtSetEnable(0x11, true);
     SndRoomStrVolReset(350);
     SceAtSetEnable(0x15, false);
-    SceAtDataSet_exec(0x1B, (SCE_LEVEL)20, 0, (void*)lastEnemy, NULL, 1);
+    SceAtDataSet_exec(0x1B, SCE_LEVEL_ANY, 0, (void*)lastEnemy, NULL, 1);
     SceExit();
 }
 
@@ -490,12 +490,12 @@ static void changeBgm()
 
 static void boxFirst(int no)
 {
-    OpenBoxMain((OpenBoxType)4, false, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_MINUS, false, 0x5B, no, -1, -1);
 }
 
 static void boxOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)4, true, 0x5B, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_X_MINUS, true, 0x5B, no, -1, -1);
     SceExit();
 }
 

@@ -1133,7 +1133,7 @@ void PlGachaMove()
 {
     cPlayer* pl = pPL;
 
-    ActBtn.set((ACTION_TYPE)0x2B, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0xB, ACTION_FUNC_TYPE_CALL, NULL);
+    ActBtn.set((ACTION_TYPE)0x2B, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)0xB, ACTION_FUNC_TYPE_CALL, NULL);
     if (Key.trg & 0xF) {
         pl->gacha_num++;
     }

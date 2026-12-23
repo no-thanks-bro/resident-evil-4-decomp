@@ -136,12 +136,12 @@ void R11dInit()
     STA_ON(STATUS_FLAG_35);
     EmReadSearch(GetEmIdFromList(0xE6), NULL, 0);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)emTask, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)emTask, NULL, 1);
     } else {
-        SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!Flg_ck(pG->door_flag, 15)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)takeTask, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)takeTask, NULL, 1);
     } else {
         SmdGetObjPtr(0x20)->be_flag &= ~2;
     }
@@ -150,14 +150,14 @@ void R11dInit()
     SceAtDataSet_hide(4, (void*)hideFunc1);
     SceAtDataSet_hide(5, (void*)hideFunc2);
     if (!RSF_CK(pG->room_no, 2)) {
-        SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
-        SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 3)) {
         SmdGetObjPtr(0x1A)->be_flag &= ~2;
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)sceneTask, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)sceneTask, NULL, 1);
     } else {
         setSceneEm();
     }
@@ -165,8 +165,8 @@ void R11dInit()
         if (getRoomEtcDoor(0x26, &pWork->door, 1)) {
             pWork->door->setKey((KEY_FLAG)0xB);
         }
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)lockTask, NULL, 1);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)lockTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         closeExit();
     }
@@ -175,13 +175,13 @@ void R11dInit()
         ladder->setCamera(12);
     }
     if (!RSF_CK(pG->room_no, 6)) {
-        SceAtDataSet_exec(0x16, (SCE_LEVEL)20, 0, (void*)patrolTask, NULL, 1);
+        SceAtDataSet_exec(0x16, SCE_LEVEL_ANY, 0, (void*)patrolTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(0x17, (SCE_LEVEL)20, 0, (void*)yardTask, NULL, 1);
+        SceAtDataSet_exec(0x17, SCE_LEVEL_ANY, 0, (void*)yardTask, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 9)) {
-        SceAtDataSet_exec(0x19, (SCE_LEVEL)20, 0, (void*)gotoTask, NULL, 1);
+        SceAtDataSet_exec(0x19, SCE_LEVEL_ANY, 0, (void*)gotoTask, NULL, 1);
     }
     pWork->em_dc.setEm(0xDC, -1, false, true, true);
     pWork->em_df.setEm(0xDF, -1, false, true, true);
@@ -189,7 +189,7 @@ void R11dInit()
     pWork->em_e1.setEm(0xE1, -1, false, true, true);
     pWork->em_e3.setEm(0xE3, -1, false, true, true);
     pWork->em_e4.setEm(0xE4, -1, false, true, true);
-    SceExec(20, (void*)reserveTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)reserveTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R11dMain()
@@ -339,7 +339,7 @@ static void setItemEm()
         }
         pWork->item_core = EspPullCoreKind();
         EstSet(obj, -1, NULL, NULL, 0, 0x2D, 0x801, pWork->item_core, NULL, NULL);
-        SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -472,8 +472,8 @@ static void startEnd()
     SndStrReq(pWork->str_id, 4, 0x32, 0);
     CamCtrl.Comeback(0);
     SceEventEnd(0);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     GameSave.save(pSaveData, -1);
     SceExit();
 }

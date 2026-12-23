@@ -99,12 +99,12 @@ void R21bInit()
         SmdGetObjPtr(0xAF)->be_flag &= ~0x2;
         SceAtSetEnable(3, false);
     } else {
-        SceAtDataSet_exec(0x80, (SCE_LEVEL)20, 0, (void*)openTask, NULL, 1);
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)doorTask, NULL, 1);
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)stopEvent, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)setEmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-        SceExec(20, (void*)setEmTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)openTask, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)doorTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)stopEvent, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEmTask, NULL, 0, SCE_PRIORITY_2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEmTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
     }
     PlRegistMotion(0, 0, 0, 0, 0, 0, 0, 0, DataAdr(pG->room_data, 42), DataAdr(pG->room_data, 43),
                    DataAdr(pG->room_data, 44), DataAdr(pG->room_data, 45));
@@ -115,10 +115,10 @@ void R21bInit()
 void R21bMain()
 {
     if (pWork->hit[0]->ckStatus() == 1) {
-        SceExec(20, (void*)switchTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)switchTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (pWork->trolley->ckStop() == 1 && pWork->hit[1] && pWork->hit[1]->ckStatus() == 1) {
-        SceExec(20, (void*)switchTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)switchTask, (void*)1, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -148,7 +148,7 @@ static void setEmTask(int no)
         SceSleep(1);
     } while (wait);
     if (no >= 1 && no <= 5 && no != 3) {
-        SceExec(20, (void*)setEmTask, (void*)(no + 1), 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)setEmTask, (void*)(no + 1), 0, SCE_PRIORITY_2, NULL);
     }
     SceExit();
 }
@@ -192,7 +192,7 @@ static void stopTask()
         SceSleep(1);
     }
     SceSleep(30);
-    SceExec(20, (void*)setEmTask, (void*)4, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)setEmTask, (void*)4, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -368,6 +368,6 @@ static void stopEventEnd()
     CamCtrl.Comeback(0);
     SndSePause(0, -1);
     SceEventEnd(0);
-    SceExec(20, (void*)stopTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)stopTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }

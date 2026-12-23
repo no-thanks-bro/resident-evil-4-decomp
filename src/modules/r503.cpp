@@ -87,11 +87,11 @@ void R503Init()
     closeDoor();
     pWork->door_pos[0] = SmdGetObjPtr(1)->pos;
     pWork->door_pos[1] = SmdGetObjPtr(2)->pos;
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)mesTask0, NULL, 1);
-    SceAtDataSet_exec(17, (SCE_LEVEL)20, 0, (void*)mesTask1, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)mesTask0, NULL, 1);
+    SceAtDataSet_exec(17, SCE_LEVEL_ANY, 0, (void*)mesTask1, NULL, 1);
     SceAtSetEnable(19, false);
-    SceExec(20, (void*)seAreaTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)musicTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)seAreaTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)musicTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 static void puzzleInit()
@@ -116,7 +116,7 @@ static void puzzleInit()
             }
         }
     } else {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 8, (void*)puzzleTask, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 8, (void*)puzzleTask, NULL, 1);
         if (!RSF_CK(pG->room_no, FLAG_LIGHT_ON)) {
             pWork->light_pos[0] = 1;
             pWork->light_pos[1] = 3;

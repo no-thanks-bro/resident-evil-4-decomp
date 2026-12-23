@@ -90,9 +90,9 @@ void R204Init()
 {
     pWork = (R204_WORK*)mem_calloc(sizeof(R204_WORK), NULL, 0, true, 13, 16);
     EvtMgr.SetFunc("evt_r204s00_func", (u32)Evt_R204S00_Func);
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)eventTask, NULL, 1);
     if (RSF_CK(pG->room_no, 0) && !RSF_CK(pG->room_no, 7)) {
-        SceExec(20, (void*)operatorTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)operatorTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     getRoomEtcSwitch(8, &pWork->sw, 1);
     getRoomEtcBarred(11, &pWork->barred0, 1);
@@ -131,13 +131,13 @@ void R204Init()
         pWork->rope[1] = SetObjSmd(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), pos, rope_ang1, 16, true);
         pWork->rope[1]->be_flag |= 0x1000;
     }
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)rope0, NULL, 1);
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)rope1, NULL, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)rope0, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)rope1, NULL, 1);
     if ((pG->room_no_old == 0x205 && pG->part == 1) || DebugTrg(1)) {
         SCF_ON(SCENARIO_FLAG_2D);
         readEmList(1);
         if (!RSF_CK(pG->room_no, 1)) {
-            SceExec(20, (void*)viewTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)viewTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         RSF_ON(pG->room_no, 1);
     }
@@ -150,7 +150,7 @@ void R204Init()
         }
         if (!RSF_CK(pG->room_no, 2)) {
             pWork->str_no = SndStrReq(1, 0x32, 0x80000003, 0, 0, 0.0f);
-            SceExec(20, (void*)torchTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)torchTask, NULL, 0, SCE_PRIORITY_2, NULL);
             for (u32 i = 0; i < R204_EM_NUM; i++) {
                 if (i == 5 || i == 9) {
                     continue;
@@ -259,7 +259,7 @@ void R204Init()
         SceAtSetEnable(0xF, false);
     }
     SceSetRoomExitFunc((void*)roomExit, NULL);
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 static void roomExit()
@@ -331,7 +331,7 @@ void R204Main()
     if (!RSF_CK(pG->room_no, 6)) {
         if (pWork->sw->ckSwitch() == 1 || DebugTrg(0)) {
             RSF_ON(pG->room_no, 6);
-            SceExec(20, (void*)switchTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)switchTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
 }
@@ -614,12 +614,12 @@ static void enemyTask()
                         }
                     }
                     if (pWork->time >= 450 && is_through == true) {
-                        SceExec(20, (void*)gateTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                        SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
                     }
                     if (pWork->time > 300) {
                         SmdGetObjPtr(0x39)->pos.y -= GATE_HEIGHT / 750.0f;
                         if (!RMF_CK(2) && SmdGetObjPtr(0x39)->pos.y < 1800.0f) {
-                            SceExec(20, (void*)gateTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                            SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
                         }
                     }
                 }
@@ -634,7 +634,7 @@ static void enemyTask()
             pWork->time++;
         }
         if (num && !RMF_CK(2) && pPL->pos.y < 3000.0f && pPL->pos.z < -25000.0f) {
-            SceExec(20, (void*)gateTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)gateTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
         SceSleep(1);
     }
@@ -745,7 +745,7 @@ static void rope0()
         if (MotionGetState(pPL) & 1) {
             RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
         }
-        ActBtn.set((ACTION_TYPE)0x3E, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x3E, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         u32 frame = (u32)MotionGetCurrentFrame(&pPL->motion);
         if (Key.trg & 0x10000000000) {
             if (frame < 5 || frame > 70) {
@@ -841,7 +841,7 @@ static void rope1()
         if (MotionGetState(pPL) & 1) {
             RoomSeCall(0x13, &pPL->pos, 0, 0, NULL);
         }
-        ActBtn.set((ACTION_TYPE)0x3E, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x3E, SCE_PRIORITY_5, NULL, NULL, 2, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
         u32 frame = (u32)MotionGetCurrentFrame(&pPL->motion);
         if (Key.trg & 0x10000000000) {
             if (frame < 5 || frame > 70) {

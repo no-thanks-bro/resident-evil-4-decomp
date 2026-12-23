@@ -45,7 +45,7 @@ void R111Init()
         rack->pos.z = 8925.0f;
         rack->setRange(2000.0f, 800.0f, 0.0f, 4400.0f);
     }
-    SceExec(20, (void*)thunderTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)thunderTask, NULL, 0, SCE_PRIORITY_2, NULL);
     EstSet(pPL, -1, NULL, NULL, 1, 0, 0x800, 0, NULL, NULL);
     EstSet(pPL, -1, NULL, NULL, 3, 1, 0x800, 0, NULL, NULL);
     STA_ON(STATUS_FLAG_35);
@@ -56,7 +56,7 @@ void R111Init()
         window->SetBreakModel();
     }
     FlrAtSetDefVal(0, 0, 3);
-    SceExec(20, (void*)R111EmSet, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)R111EmSet, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R111Main()

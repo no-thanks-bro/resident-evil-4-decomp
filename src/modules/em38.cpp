@@ -1103,15 +1103,15 @@ void Em38_R1_09(cEm38* em)
             if ((pPL->pos.x < -3000.0f && em->type == 1) || (pPL->pos.x > 3000.0f && em->type == 2)) {
                 if (pPL->r_no[0] == 4) {
                     if (wk->button_type) {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 } else {
                     if (wk->button_type) {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 }
             }
@@ -1211,15 +1211,15 @@ void Em38_R1_0A(cEm38* em)
             if ((pPL->pos.x < 4000.0f && em->type == 1) || (pPL->pos.x > -4000.0f && em->type == 2)) {
                 if (pPL->r_no[0] == 4) {
                     if (wk->button_type) {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 } else {
                     if (wk->button_type) {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                     } else {
-                        ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                        ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                     }
                 }
             }
@@ -1318,29 +1318,29 @@ void Em38_R1_0B(cEm38* em)
                 if (pPL->r_no[0] == 4) {
                     if (em->type == 1) {
                         if (wk->button_type) {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid3, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                         } else {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid3, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                         }
                     } else {
                         if (wk->button_type) {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                         } else {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 3, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                         }
                     }
                 } else {
                     if (em->type == 1) {
                         if (wk->button_type) {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid3, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                         } else {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid3, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid3, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                         }
                     } else {
                         if (wk->button_type) {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)3, ACTION_FUNC_TYPE_CALL, NULL);
                         } else {
-                            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)0xB, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
+                            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_11, (void*)Em38ActAvoid2, em, 1, (ActionButton::DISP_FLAG)4, ACTION_FUNC_TYPE_CALL, NULL);
                         }
                     }
                 }

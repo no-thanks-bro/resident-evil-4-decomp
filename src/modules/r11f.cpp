@@ -65,7 +65,7 @@ void R11fInit()
     pWork = (R11F_WORK*)mem_calloc(sizeof(R11F_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 0)) {
         EmReadSearch(0x35, NULL, 0);
-        SceAtDataSet_exec(0x18, (SCE_LEVEL)20, 0, (void*)bossTask, NULL, 1);
+        SceAtDataSet_exec(0x18, SCE_LEVEL_ANY, 0, (void*)bossTask, NULL, 1);
         EvtMgr.SetFunc("evt_r11fs00_func", (u32)Evt_R11FS00_Func);
         EvtMgr.SetFunc("evt_r11fs01_func", (u32)Evt_R11FS01_Func);
         EvtMgr.SetFunc("evt_r11fs02_func", (u32)Evt_R11FS02_Func);
@@ -117,7 +117,7 @@ void R11fInit()
         em->setBeetle(DataAdr(pG->room_data, 45), DataAdr(pG->room_data, 47), DataAdr(pG->room_data, 46));
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)smdTask, NULL, 1);
+        SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)smdTask, NULL, 1);
     }
     SmdSetTrans(0x10, 0);
     SmdSetTrans(0x13, 1);
@@ -219,7 +219,7 @@ static void bossTask()
     EffectEfmDelete(1, 3, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 0, 0xA01, 0, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 4, 0x801, 2, NULL, NULL);
-    SceExec(20, (void*)upperTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)upperTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SeAtSetOnOff(0, 1);
     SeAtSetOnOff(1, 1);
     SceExit();
@@ -272,7 +272,7 @@ void Evt_R11FS00_Func(Event* evt, u32 no)
             evt->CancelSet();
         } else {
             evt->ActBtnInit();
-            ActBtn.set((ACTION_TYPE)0x25, (SCE_PRIORITY)5, (void*)actBtnFunc, NULL, 0x46, (ActionButton::DISP_FLAG)button,
+            ActBtn.set((ACTION_TYPE)0x25, SCE_PRIORITY_5, (void*)actBtnFunc, NULL, 0x46, (ActionButton::DISP_FLAG)button,
                        ACTION_FUNC_TYPE_TASK, NULL);
             SPF_OFF(STOP_FLAG_17);
         }
@@ -375,7 +375,7 @@ static void upperEnd()
     if (pWork->boss[0].isActive()) {
         Cckpt.life_meter.boss = pWork->boss[0].getPtr();
     }
-    SceExec(20, (void*)deadTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)deadTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -388,7 +388,7 @@ static void deadTask()
     ((cEm35*)pWork->boss[0].getPtr())->setDiePose();
     SndRoomStrStop(2);
     EvtMgr.EvtReadExec("event/evd/r11fs10.evd", 0, 0xA0);
-    SceAtDataSet_exec(0x80, (SCE_LEVEL)20, 0, (void*)endTask, NULL, 1);
+    SceAtDataSet_exec(0x80, SCE_LEVEL_ANY, 0, (void*)endTask, NULL, 1);
     SceEventEnd(0);
     SceExit();
 }
@@ -442,7 +442,7 @@ static void endTask()
     Vec sub_pos = { 44154.0f, -8000.0f, -48080.0f };
     SubCharInit(1, sub_pos, 2.987f);
     SubCharCtrl((SCC_MODE)0, 0);
-    SceExec(20, (void*)ashleyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ashleyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

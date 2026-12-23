@@ -41,13 +41,13 @@ void R20aInit()
             pWork->door = NULL;
         } else {
             pWork->door->setCloseLock();
-            SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)doorLook, NULL, 1);
+            SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
         }
     } else {
         SceAtSetEnable(2, false);
         SceAtSetEnable(5, false);
     }
-    SceExec(20, (void*)doorLockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)doorLockTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(7, 0x88, 2, 9, (void*)openBox, (void*)setBoxOpen, (void*)0x21, false);
     SceSetItemEvent(8, 0x90, 3, 0xA, (void*)openBox, (void*)setBoxOpen, (void*)0x23, false);
     SceSetItemEvent(0xC, 0x8A, 4, 0xB, (void*)openBox, (void*)setBoxOpen, (void*)0x26, false);
@@ -163,7 +163,7 @@ static void doorEventEnd()
 static void doorButton()
 {
     if (PSVECSquareDistance(&pPL->pos, &pSUB->pos) < 25000000.0f) {
-        ActBtn.set((ACTION_TYPE)0x16, (SCE_PRIORITY)5, (void*)doorEvent, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_TASK, NULL);
+        ActBtn.set((ACTION_TYPE)0x16, SCE_PRIORITY_5, (void*)doorEvent, NULL, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_TASK, NULL);
     }
     SceExit();
 }
@@ -172,7 +172,7 @@ static void doorLook()
 {
     SceUpCut(0, 6, 3, (UP_CUT_ATTR)0);
     if (STA_CK(STATUS_FLAG_65)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)doorButton, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)doorButton, NULL, 1);
     }
     SceExit();
 }
@@ -181,15 +181,15 @@ static void openBox(int no)
 {
     switch (no) {
     case 0x21:
-        OpenBoxMain((OpenBoxType)8, false, 0x5B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, false, 0x5B, no, -1, -1);
         break;
     case 0x23:
     case 0x26:
     case 0x27:
-        OpenBoxMain((OpenBoxType)9, false, 0x5B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, false, 0x5B, no, -1, -1);
         break;
     case 0x2A:
-        OpenBoxMain((OpenBoxType)15, false, 0x1B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, false, 0x1B, no, -1, -1);
         break;
     }
 }
@@ -198,15 +198,15 @@ static void setBoxOpen(int no)
 {
     switch (no) {
     case 0x21:
-        OpenBoxMain((OpenBoxType)8, true, 0x5B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, true, 0x5B, no, -1, -1);
         break;
     case 0x23:
     case 0x26:
     case 0x27:
-        OpenBoxMain((OpenBoxType)9, true, 0x5B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, true, 0x5B, no, -1, -1);
         break;
     case 0x2A:
-        OpenBoxMain((OpenBoxType)15, true, 0x1B, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, true, 0x1B, no, -1, -1);
         break;
     }
     SceExit();

@@ -39,18 +39,18 @@ void R309Init()
     pWork = (R309_WORK*)mem_calloc(sizeof(R309_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 1)) {
         EmReadSearch(0x36, NULL, 0);
-        SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)startTask, NULL, 1);
+        SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
     } else {
-        SceExec(20, (void*)keyTask, (void*)0x34, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, (void*)0x34, 0, SCE_PRIORITY_2, NULL);
         if (CkEmDie(0x34)) {
             EmListSetAlive(0x34, false);
         }
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSetItemEvent(2, 0x81, 0, 4, (void*)openBox, (void*)setBoxOpen, NULL, false);
     SceSetItemEvent(4, 0x85, 3, 5, (void*)openBox, (void*)setBoxOpen, (void*)1, false);
     if (!RSF_CK(pG->room_no, 4)) {
-        SceExec(20, (void*)bgmTblTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTblTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
 }
 
@@ -79,7 +79,7 @@ static void endStart()
     if (!pWork->em.isAlive()) {
         pWork->em.setEm(0x34, -1, true, true, true);
         pWork->em.setFlag(1);
-        SceExec(20, (void*)keyTask, (void*)0x34, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, (void*)0x34, 0, SCE_PRIORITY_2, NULL);
     } else {
         pWork->em.setNoSuspend(false);
     }
@@ -110,7 +110,7 @@ static void startTask()
     pWork->em.setEm(0x34, -1, true, true, true);
     pWork->em.setFlag(1);
     pWork->em.setNoSuspend(true);
-    SceExec(20, (void*)keyTask, (void*)0x34, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)keyTask, (void*)0x34, 0, SCE_PRIORITY_2, NULL);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);
     }
@@ -192,11 +192,11 @@ static void openBoxSub(int no, bool opened)
                 SceSleep(15);
             }
         }
-        OpenBoxMain((OpenBoxType)2, opened, 1, 200, -1, -1);
+        OpenBoxMain(OPEN_BOX_DOOR_Y_PLUS, opened, 1, 200, -1, -1);
         break;
     }
     case 1:
-        OpenBoxMain((OpenBoxType)9, opened, 0x18, 0x30, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, opened, 0x18, 0x30, -1, -1);
         break;
     }
 }

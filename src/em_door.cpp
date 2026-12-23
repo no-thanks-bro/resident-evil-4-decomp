@@ -3037,9 +3037,9 @@ static void setActBtn(cEmDoor* em)
         return;
     }
     if (wk->pair && v.x < -250.0f && wk->pair->ckOpen() == 0) {
-        ActBtn.set((ACTION_TYPE)0x10, (SCE_PRIORITY)5, (void*)pushButtonPair, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x10, SCE_PRIORITY_5, (void*)pushButtonPair, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     } else {
-        ActBtn.set((ACTION_TYPE)0x10, (SCE_PRIORITY)5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
+        ActBtn.set((ACTION_TYPE)0x10, SCE_PRIORITY_5, (void*)pushButton, em, 0, (ActionButton::DISP_FLAG)1, ACTION_FUNC_TYPE_CALL, NULL);
     }
 }
 

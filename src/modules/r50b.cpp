@@ -45,7 +45,7 @@ void R50bInit()
     setPlaces();
     EmReadSearch(0x16, NULL, 0);
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(25, (SCE_LEVEL)20, 0, (void*)startTask, NULL, 1);
+        SceAtDataSet_exec(25, SCE_LEVEL_ANY, 0, (void*)startTask, NULL, 1);
     }
     if (RSF_CK(pG->room_no, 1)) {
         SndBgmTblSet(0x50B, 1);
@@ -59,7 +59,7 @@ void R50bInit()
     if (hit) {
         hit->setBeetle(DataAdr(pG->room_data, 33), DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 34));
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
 
     cEmDoor* door;
     cEmDoor* door2;
@@ -108,7 +108,7 @@ static void setCarrier()
             }
             pWork->est_id = EspPullCoreKind();
             EstSet(obj, 0xFFFFFFFF, NULL, NULL, 0, 0x2D, 0x801, pWork->est_id, NULL, NULL);
-            SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
         }
     }
 }
@@ -138,8 +138,8 @@ static void startEnd()
         ((cEm10*)em)->setFindPL();
     }
     SceSleep(1);
-    SceAtDataSet_exec(26, (SCE_LEVEL)20, 0, (void*)enemyTask, NULL, 1);
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)doorLook, NULL, 1);
+    SceAtDataSet_exec(26, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
     RMF_OFF(2);
     SceExit();
 }

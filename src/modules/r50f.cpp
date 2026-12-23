@@ -139,17 +139,17 @@ void R50fInit()
         gratingUp();
         if (RSF_CK(pG->room_no, 3)) {
             gratingDown(false);
-            SceExec(20, (void*)enemyBack, NULL, 0, (SCE_PRIORITY)2, NULL);
-            SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)enemyBack, NULL, 0, SCE_PRIORITY_2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
-            SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)ambush, NULL, 1);
+            SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)ambush, NULL, 1);
         }
         obj->matUpdate();
     }
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)keyholeTask, NULL, 1);
+        SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)keyholeTask, NULL, 1);
         if (RSF_CK(pG->room_no, 0)) {
-            SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
         } else {
             SceAtSetEnable(11, false);
         }
@@ -172,7 +172,7 @@ void R50fInit()
         pWork->door[0].setOpened();
         SmdSetTrans(0x17, 0);
     }
-    OpenBoxMain((OpenBoxType)6, true, 0x5B, 0x11, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_Z_MINUS, true, 0x5B, 0x11, -1, -1);
 }
 
 void R50fMain()
@@ -318,7 +318,7 @@ static void ambush()
     SndSeStopDoor();
     SndBlkStop(0);
     SndBlkStop(1);
-    SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)strTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventStart(false);
     SceSetEventCancel(true, (void*)ambushEnd, NULL, -1, true);
     CamCtrl.CutCall(6);
@@ -415,7 +415,7 @@ static void ambushEnd()
         sendEnemy(i);
     }
     if (!RSF_CK(pG->room_no, 6)) {
-        SceExec(20, (void*)sendTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)sendTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceEventEnd(0);
     SceExit();
@@ -480,7 +480,7 @@ static void keyholeTask()
         SceMesSet(4, 0, 1, 100, mesBottom());
         turnLid(false);
         SceAtSetEnable(11, true);
-        SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     SceMesSet(5, 0, 1, 100, mesBottom());
     if (RSF_CK(pG->room_no, 0)) {

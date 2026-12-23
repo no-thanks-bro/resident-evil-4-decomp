@@ -220,10 +220,10 @@ void R222Init()
     pWork->eat->setCoord(pWork->pos, pWork->ang);
     if (!RSF_CK(pG->room_no, 4)) {
         RSF_ON(pG->room_no, 4);
-        SceExec(20, (void*)startScene, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startScene, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (!RSF_CK(pG->room_no, 5)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)lookLid, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)lookLid, NULL, 1);
     } else {
         pWork->em[1].setEm(0x14, -1, true, true, true);
         pWork->em[2].setEm(0x15, -1, true, true, true);
@@ -234,7 +234,7 @@ void R222Init()
             pWork->em[2].destroy();
         }
     }
-    SceExec(20, (void*)chainTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)chainTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceAtSetEnable(0x80, true);
     cModel* item = SceAtItemModelPtr(0x80);
     if (item) {
@@ -247,17 +247,17 @@ void R222Init()
     STA_ON(STATUS_FLAG_55);
     EstSet(NULL, -1, NULL, NULL, 1, 0x11, 0xC01, 0, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 0x13, 0xC01, 0, NULL, NULL);
-    SceExec(20, (void*)effectTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)effectTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 static void boxOpen(int obj)
 {
-    OpenBoxMain((OpenBoxType)5, false, 0x5B, obj, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_Z_PLUS, false, 0x5B, obj, -1, -1);
 }
 
 static void boxOpened(int obj)
 {
-    OpenBoxMain((OpenBoxType)5, true, -1, obj, -1, -1);
+    OpenBoxMain(OPEN_BOX_LID_Z_PLUS, true, -1, obj, -1, -1);
     SceExit();
 }
 
@@ -375,14 +375,14 @@ static void chainTask()
             }
             if (pWork->hp[0] <= 0 || pWork->hp[1] <= 0) {
                 pWork->em[0].setHp(0);
-                SceExec(20, (void*)fallCage, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)fallCage, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if (!RSF_CK(pG->room_no, 3) && RMF_CK(0)) {
                 RSF_ON(pG->room_no, 3);
-                SceExec(20, (void*)lookCage, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)lookCage, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if ((pWork->em[0].isAlive() == true && pWork->em[0].ckResetEnable()) || pWork->em[0].getPosY() < -10000.0f) {
-                SceExec(20, (void*)fallCage, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)fallCage, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         if (!RSF_CK(pG->room_no, 1)) {
@@ -398,10 +398,10 @@ static void chainTask()
             }
             if (pWork->hp[2] <= 0 || pWork->hp[3] <= 0) {
                 pWork->em[1].setHp(0);
-                SceExec(20, (void*)fallLid0, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)fallLid0, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if ((pWork->em[1].isAlive() == true && pWork->em[1].ckResetEnable()) || pWork->em[1].getPosY() < -10000.0f) {
-                SceExec(20, (void*)fallLid0, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)fallLid0, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         if (!RSF_CK(pG->room_no, 2)) {
@@ -417,10 +417,10 @@ static void chainTask()
             }
             if (pWork->hp[4] <= 0 || pWork->hp[5] <= 0) {
                 pWork->em[2].setHp(0);
-                SceExec(20, (void*)fallLid1, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)fallLid1, NULL, 0, SCE_PRIORITY_2, NULL);
             }
             if ((pWork->em[2].isAlive() == true && pWork->em[2].ckResetEnable()) || pWork->em[2].getPosY() < -10000.0f) {
-                SceExec(20, (void*)fallLid1, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)fallLid1, NULL, 0, SCE_PRIORITY_2, NULL);
             }
         }
         SceSleep(1);
@@ -579,7 +579,7 @@ static void fallLid0()
             SndCall(6, 0xE, &pos, 0, 0, NULL);
         }
     }
-    SceExec(20, (void*)openGate0, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)openGate0, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -660,7 +660,7 @@ static void fallLid1()
             SndCall(6, 0xE, &pos, 0, 0, NULL);
         }
     }
-    SceExec(20, (void*)openGate1, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)openGate1, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

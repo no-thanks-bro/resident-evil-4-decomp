@@ -29,12 +29,12 @@ void R515Main()
 
 static void openBox(int no)
 {
-    OpenBoxMain((OpenBoxType)7, false, 24, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, false, 24, no, -1, -1);
 }
 
 static void setOpenedBox(int no)
 {
-    OpenBoxMain((OpenBoxType)7, true, -1, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, true, -1, no, -1, -1);
     SceExit();
 }
 

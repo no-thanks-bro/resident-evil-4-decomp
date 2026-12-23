@@ -88,26 +88,26 @@ void R210Init()
         SmdGetObjPtr(0x21)->pos.z = lift_bottom;
         SmdGetObjPtr(0x20)->pos.z = lift_bottom;
     }
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)leaveAlone, NULL, 1);
-    SceAtDataSet_exec(9, (SCE_LEVEL)20, 0, (void*)waitHere, NULL, 1);
-    SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)comeAlong, NULL, 1);
-    SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorPush, NULL, 1);
-    SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)doorPush, (void*)1, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)leaveAlone, NULL, 1);
+    SceAtDataSet_exec(9, SCE_LEVEL_ANY, 0, (void*)waitHere, NULL, 1);
+    SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)comeAlong, NULL, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)doorPush, NULL, 1);
+    SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)doorPush, (void*)1, 1);
     if (!SYS_CK(SYSTEM_FLAG_17)) {
         if (pG->room_no_old == 0x210 && pG->part == 1) {
-            SceExec(20, (void*)doorArrive, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)doorArrive, NULL, 0, SCE_PRIORITY_2, NULL);
         } else if (pG->room_no_old == 0x210 && pG->part == 2) {
-            SceExec(20, (void*)doorArrive, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)doorArrive, (void*)1, 0, SCE_PRIORITY_2, NULL);
         }
     }
     if (pSUB) {
         pSUB->atari_info.flag &= ~0x1000;
         pSUB->atari_info.flag |= 0x2000;
     }
-    SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)liftDown, NULL, 1);
-    SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)liftUp, NULL, 1);
-    SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)liftReset, NULL, 1);
-    SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)liftReset, NULL, 1);
+    SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)liftDown, NULL, 1);
+    SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)liftUp, NULL, 1);
+    SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)liftReset, NULL, 1);
+    SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)liftReset, NULL, 1);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 0, 0xC01, 0, NULL, NULL);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 1, 0x901, 0, NULL, NULL);
     EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 2, 0xA01, 0, NULL, NULL);

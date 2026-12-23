@@ -122,7 +122,7 @@ void R518Init()
     DBG_ON(DEBUG_FLAG_2A);
     setPlace();
     if (!RSF_CK(pG->room_no, 0)) {
-        SceExec(20, (void*)startTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)startTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SndBgmTblSet(0x518, 1);
         SndRoomBgmStart(0, 0);
@@ -131,26 +131,26 @@ void R518Init()
         EmSetSub((EM_WRAP_NO)0, (EM_LIST_NO)40, 0, pWork->em);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)atEnemy0, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)atEnemy0, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 2)) {
-        SceAtDataSet_exec(6, (SCE_LEVEL)20, 0, (void*)atEnemy1, NULL, 1);
+        SceAtDataSet_exec(6, SCE_LEVEL_ANY, 0, (void*)atEnemy1, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)atEnemy2, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)atEnemy2, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 4)) {
-        SceAtDataSet_exec(8, (SCE_LEVEL)20, 0, (void*)atBarrel, NULL, 1);
+        SceAtDataSet_exec(8, SCE_LEVEL_ANY, 0, (void*)atBarrel, NULL, 1);
         SeAtSetOnOff(3, 0);
     }
     if (!RSF_CK(pG->room_no, 6)) {
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)atWall, NULL, 1);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)atWall, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 7)) {
-        SceAtDataSet_exec(11, (SCE_LEVEL)20, 0, (void*)atEnemy3, NULL, 1);
+        SceAtDataSet_exec(11, SCE_LEVEL_ANY, 0, (void*)atEnemy3, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 8)) {
-        SceAtDataSet_exec(12, (SCE_LEVEL)20, 0, (void*)atEnemy4, NULL, 1);
+        SceAtDataSet_exec(12, SCE_LEVEL_ANY, 0, (void*)atEnemy4, NULL, 1);
     }
     cEmWindow* window;
     if (getRoomEtcWindow(0x1E, &window, 1)) {
@@ -175,7 +175,7 @@ void R518Init()
     SmdGetObjPtr(OBJ_LEVER1)->be_flag |= 0x20;
     SmdGetObjPtr(OBJ_LEVER2)->be_flag |= 0x20;
     if (!RSF_CK(pG->room_no, 11)) {
-        SceAtDataSet_exec(27, (SCE_LEVEL)20, 0, (void*)atLever0, NULL, 1);
+        SceAtDataSet_exec(27, SCE_LEVEL_ANY, 0, (void*)atLever0, NULL, 1);
         EstSet(NULL, -1, NULL, NULL, 1, 7, 1, 3, NULL, NULL);
     } else if (!RSF_CK(pG->room_no, 6)) {
         SmdGetObjPtr(OBJ_LEVER0)->parts->ang.z = LEVER_DOWN;
@@ -183,11 +183,11 @@ void R518Init()
         openWall0(true);
     }
     if (!RSF_CK(pG->room_no, 12)) {
-        SceAtDataSet_exec(28, (SCE_LEVEL)20, 0, (void*)atLever1, NULL, 1);
+        SceAtDataSet_exec(28, SCE_LEVEL_ANY, 0, (void*)atLever1, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 4, NULL, NULL);
     if (!RSF_CK(pG->room_no, 13)) {
-        SceAtDataSet_exec(29, (SCE_LEVEL)20, 0, (void*)atLever2, NULL, 1);
+        SceAtDataSet_exec(29, SCE_LEVEL_ANY, 0, (void*)atLever2, NULL, 1);
     }
     EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 5, NULL, NULL);
     SmdGetObjPtr(OBJ_LEVER1)->parts->ang.z = LEVER_DOWN;
@@ -195,7 +195,7 @@ void R518Init()
     EstSet(NULL, -1, NULL, NULL, 1, 10, 1, 4, NULL, NULL);
     EstSet(NULL, -1, NULL, NULL, 1, 12, 1, 5, NULL, NULL);
     openWall1(true);
-    SceAtDataSet_exec(30, (SCE_LEVEL)20, 0, (void*)ropeTask, NULL, 1);
+    SceAtDataSet_exec(30, SCE_LEVEL_ANY, 0, (void*)ropeTask, NULL, 1);
     if (!RSF_CK(pG->room_no, 15)) {
         EstSet(NULL, -1, NULL, NULL, 1, 19, 1, 6, NULL, NULL);
     } else {
@@ -224,7 +224,7 @@ void R518Init()
         showObj();
         SceAtSetEnable(49, false);
     }
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)mesTask, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)mesTask, NULL, 1);
     if (pG->room_no_old != 0x519 && RSF_CK(pG->room_no, 14) && SYS_CK(SYSTEM_FLAG_0C)) {
         setPosAng(pPL, 82984.0f, 10468.0f, 5357.0f, -2.28f);
         showObj();
@@ -566,8 +566,8 @@ static void closeWall1()
     Flg_off(pG->door_flag, 152);
     CamCtrl.CutCall(31);
     EstSet(NULL, -1, NULL, NULL, 1, 26, 1, 7, NULL, NULL);
-    SceExec(20, (void*)lever1Task, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)lever2Task, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lever1Task, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)lever2Task, NULL, 0, SCE_PRIORITY_2, NULL);
     SceSleep(15);
     EffectEspDelete(1, 4, NULL, NULL);
     EffectEspgenDelete(1, 4, NULL);
@@ -793,7 +793,7 @@ static void barrelEnd()
     SceSleep(1);
     pWork->crane_em[3].setEm(126, -1, true, true, true);
     pWork->crane_em_set = 0xF;
-    SceExec(20, (void*)craneTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)craneTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -812,7 +812,7 @@ static void atBarrel()
     SceEventStart(false);
     EstSet(NULL, -1, NULL, NULL, 1, 21, 1, 2, NULL, NULL);
     SceSetEventCancel(true, (void*)barrelEnd, NULL, 0, true);
-    SceExec(20, (void*)barrelFall, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)barrelFall, NULL, 0, SCE_PRIORITY_2, NULL);
     CamCtrl.CutCall(40);
     while (!CamCtrl.IsMotionEnd()) {
         SceSleep(1);

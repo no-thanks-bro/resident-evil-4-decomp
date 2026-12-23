@@ -39,14 +39,14 @@ void R306Init()
         pWork->door[0]->setDoor(pWork->door[1]);
     }
     if (!Flg_ck(pG->door_flag, 18)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)keyLook, NULL, 1);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)keyLook, NULL, 1);
     } else {
         SceAtSetEnable(6, false);
     }
-    SceExec(20, (void*)keyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)keyTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!Flg_ck(pG->door_flag, 23)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)cardLook, NULL, 1);
-        SceExec(20, (void*)cardTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)cardLook, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)cardTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     if (Flg_ck(pG->item_flag, 26)) {
         EstSet(NULL, -1, NULL, NULL, 1, 1, 1, 0, NULL, NULL);
@@ -77,7 +77,7 @@ void R306Init()
             pWork->em[0].setAng(0.0f, ang, 0.0f);
         }
         SndBgmTblSet(0x306, 1);
-        SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SndRoomStrStart(1, 0, true);
     }
@@ -88,30 +88,30 @@ void R306Init()
 
 static void openLocker(int no)
 {
-    OpenBoxMain((OpenBoxType)7, false, 0x18, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, false, 0x18, no, -1, -1);
 }
 
 static void setLockerOpen(int no)
 {
-    OpenBoxMain((OpenBoxType)7, true, -1, no, -1, -1);
+    OpenBoxMain(OPEN_BOX_PARTS_X_PLUS, true, -1, no, -1, -1);
     SceExit();
 }
 
 static void openShelf(int no)
 {
     if (no == 0x19) {
-        OpenBoxMain((OpenBoxType)0, false, 3, 0x19, 0x1A, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 3, 0x19, 0x1A, -1);
     } else {
-        OpenBoxMain((OpenBoxType)0, false, 3, 0x1B, 0x1C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, false, 3, 0x1B, 0x1C, -1);
     }
 }
 
 static void setShelfOpen(int no)
 {
     if (no == 0x19) {
-        OpenBoxMain((OpenBoxType)0, true, -1, 0x19, 0x1A, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, -1, 0x19, 0x1A, -1);
     } else {
-        OpenBoxMain((OpenBoxType)0, true, -1, 0x1B, 0x1C, -1);
+        OpenBoxMain(OPEN_BOX_DOORS, true, -1, 0x1B, 0x1C, -1);
     }
     SceExit();
 }

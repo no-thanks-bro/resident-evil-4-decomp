@@ -127,14 +127,14 @@ void R21aInit()
         window->be_flag &= ~2;
     }
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)lookKeyDoor, NULL, 1);
-        SceExec(20, (void*)openKeyDoor, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)lookKeyDoor, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)openKeyDoor, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         SceAtSetEnable(3, false);
         SmdSetTrans(OBJ_KEY_DOOR, 0);
     }
     if (!RSF_CK(pG->room_no, 1)) {
-        SceAtDataSet_exec(7, (SCE_LEVEL)20, 0, (void*)startTrap, NULL, 1);
+        SceAtDataSet_exec(7, SCE_LEVEL_ANY, 0, (void*)startTrap, NULL, 1);
         SceAtSetEnable(8, false);
         SmdSetTrans(OBJ_SHUTTER, 0);
         cObj* obj = SmdGetObjPtr(OBJ_CEILING);
@@ -163,8 +163,8 @@ void R21aInit()
             setTrapEnd();
         }
     }
-    SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     pWork->field_0x3b8 = 0;
     for (int i = 0; i < 32; i++) {
         pWork->time[i] = 0;
@@ -178,10 +178,10 @@ void R21aMain()
 static void setOpenedBox(int item)
 {
     if (item == 0x84) {
-        OpenBoxMain((OpenBoxType)0xF, true, 0xB, 0x27, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, true, 0xB, 0x27, -1, -1);
     }
     if (item == 0x85) {
-        OpenBoxMain((OpenBoxType)0xF, true, 0xB, 0x42, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, true, 0xB, 0x42, -1, -1);
     }
     SceExit();
 }
@@ -194,16 +194,16 @@ static void openBox(int item)
         EstSet(NULL, -1, NULL, NULL, 1, 0x11, 1, 0, NULL, NULL);
     }
     if (item == 0x84) {
-        OpenBoxMain((OpenBoxType)0xF, false, 0xB, 0x27, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, false, 0xB, 0x27, -1, -1);
     }
     if (item == 0x85) {
-        OpenBoxMain((OpenBoxType)0xF, false, 0xB, 0x42, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, false, 0xB, 0x42, -1, -1);
     }
     if (item == 0x88) {
-        OpenBoxMain((OpenBoxType)0xF, false, 0xB, 0x42, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, false, 0xB, 0x42, -1, -1);
     }
     if (item == 0x89) {
-        OpenBoxMain((OpenBoxType)0xF, false, 0xB, 0x42, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, false, 0xB, 0x42, -1, -1);
     }
 }
 
@@ -477,7 +477,7 @@ static void startTrapEnd()
         pWork->em[14].setEm(0x65, -1, false, true, true);
         pWork->em[14].setNoSuspend(false);
     }
-    SceExec(20, (void*)ceilingTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)ceilingTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceEventEnd(0);
     SceExit();
 }
@@ -603,7 +603,7 @@ static void ceilingTask()
             obj->setPos(obj->pos.x, obj->pos.y - speed, obj->pos.z);
             if (obj->pos.y <= 0.0f) {
                 DiedemoExec(0x46, 0);
-                SceExec(20, (void*)crushTask, (void*)(int)speed, 4, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)crushTask, (void*)(int)speed, 4, SCE_PRIORITY_2, NULL);
                 SceExit();
             }
             break;
@@ -630,7 +630,7 @@ static void ceilingTask()
             EffectEspDelete(1, 6, NULL, NULL);
             EffectEspgenDelete(1, 6, NULL);
             EffectEfmDelete(1, 6, NULL);
-            SceExec(20, (void*)stopTrap, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(SCE_TASK_ANY, (void*)stopTrap, NULL, 0, SCE_PRIORITY_2, NULL);
             SceExit();
         }
         if (!pWork->em[13].isActive() && !RMF_CK(5)) {

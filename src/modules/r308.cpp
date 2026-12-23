@@ -56,7 +56,7 @@ void R308Init()
     SceSetItemEvent(3, 0x80, 1, 3, (void*)openBox, (void*)setBoxOpen, (void*)0x80, true);
     pWork->se_id = 0xFFFFFFFF;
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(1, (SCE_LEVEL)20, 0, (void*)switchTask, NULL, 1);
+        SceAtDataSet_exec(1, SCE_LEVEL_ANY, 0, (void*)switchTask, NULL, 1);
         SceAtSetEnable(3, false);
         SceAtSetEnable(2, true);
         EstSet(NULL, -1, NULL, NULL, 1, 0, 0x2001, 2, NULL, NULL);
@@ -67,21 +67,21 @@ void R308Init()
     }
     EmReadSearch(GetEmIdFromList(0x58), NULL, 0);
     if (!RSF_CK(pG->room_no, 2)) {
-        SceExec(20, (void*)waitItem, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)waitItem, NULL, 0, SCE_PRIORITY_2, NULL);
     } else {
         openDoor();
         pWork->em.setEm(0x58, -1, false, true, true);
         pWork->em.setFlag(1);
     }
     if (!RSF_CK(pG->room_no, 3)) {
-        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)lookLock, NULL, 1);
-        SceExec(20, (void*)lockTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(4, SCE_LEVEL_ANY, 0, (void*)lookLock, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)lockTask, NULL, 0, SCE_PRIORITY_2, NULL);
         SceAtSetEnable(0x83, false);
     }
     if (getRoomEtcBarred(0, &barred, 1)) {
         barred->setNoClose();
     }
-    SceExec(20, (void*)bgmTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)bgmTask, NULL, 0, SCE_PRIORITY_2, NULL);
     if (!RSF_CK(pG->room_no, 0)) {
         pWork->se_id = SndCall(6, 2, NULL, 0, 0, NULL);
     }
@@ -147,7 +147,7 @@ static void openLockBox(OpenBoxType type, bool opened, short se_no, int obj_no, 
 static void setBoxOpen(int no)
 {
     if (no == 0x80) {
-        openLockBox((OpenBoxType)19, true, 10, 21, 20, -1, 9);
+        openLockBox(OPEN_BOX_DOOR_Y_MINUS_2, true, 10, 21, 20, -1, 9);
     }
     SceExit();
 }
@@ -155,7 +155,7 @@ static void setBoxOpen(int no)
 static void openBox(int no)
 {
     if (no == 0x80) {
-        openLockBox((OpenBoxType)19, false, 10, 21, 20, -1, 9);
+        openLockBox(OPEN_BOX_DOOR_Y_MINUS_2, false, 10, 21, 20, -1, 9);
     }
 }
 
@@ -204,7 +204,7 @@ static void waitItem()
     while (ItemMgr.num(0xC5) == 0) {
         SceSleep(1);
     }
-    SceExec(20, (void*)emTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)emTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 
@@ -218,7 +218,7 @@ static void emTask()
     SceEventStart(false);
     STA_ON(STATUS_FLAG_46);
     pWork->time = 0;
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)lookDoor, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)lookDoor, NULL, 1);
     SceMesCamSndSet(5, 4, 6, (UP_CUT_ATTR)0);
     SceSetEventCancel(true, (void*)endEm, NULL, -1, true);
     CamCtrl.CutCall(5);
@@ -246,7 +246,7 @@ static void endEm()
 
     EM_LIST* list = &pG->em_list[0x58];
     list->set_no = 0;
-    SceExec(20, (void*)timeTask, NULL, 1, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)timeTask, NULL, 1, SCE_PRIORITY_2, NULL);
     openDoor();
     SceEventEnd(0);
     STA_OFF(STATUS_FLAG_46);
@@ -280,7 +280,7 @@ static void timeTask()
             SceSleep(1);
         }
     }
-    SceExec(20, (void*)talkTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceExec(SCE_TASK_ANY, (void*)talkTask, NULL, 0, SCE_PRIORITY_2, NULL);
     SceExit();
 }
 

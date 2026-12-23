@@ -44,8 +44,8 @@ void R51bInit()
     SceSetItemEvent(4, 0x81, 1, 4, (void*)openDoor, (void*)setOpenedDoor, (void*)1, false);
     if (!RSF_CK(pG->room_no, 5)) {
         EmReadSearch(GetEmIdFromList(180), NULL, 0);
-        SceAtDataSet_exec(10, (SCE_LEVEL)20, 0, (void*)enemyTask, NULL, 1);
-        SceExec(20, (void*)guardTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceAtDataSet_exec(10, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
+        SceExec(SCE_TASK_ANY, (void*)guardTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
     PlRegistMotion(DataAdr(pG->room_data, 35), DataAdr(pG->room_data, 36), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
 
@@ -62,12 +62,12 @@ void R51bInit()
             PSVECAdd(&obj->pos, &pos, &obj->pos);
             PSVECAdd(&obj->parts->ang, &ang, &obj->parts->ang);
         }
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)breakTask, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)breakTask, NULL, 1);
         SceAtSetEnable(6, false);
     } else {
-        SceExec(20, (void*)seTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)seTask, NULL, 0, SCE_PRIORITY_2, NULL);
     }
-    SceAtDataSet_exec(0, (SCE_LEVEL)20, 0, (void*)doorLook, NULL, 1);
+    SceAtDataSet_exec(0, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
 }
 
 void R51bMain()
@@ -241,7 +241,7 @@ static void guardTask()
             cEmWrap wrap;
             wrap.setPtr(em, true);
             if (!wrap.isActive()) {
-                SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+                SceExec(SCE_TASK_ANY, (void*)enemyTask, NULL, 0, SCE_PRIORITY_2, NULL);
                 SceAtSetEnable(10, false);
                 break;
             }

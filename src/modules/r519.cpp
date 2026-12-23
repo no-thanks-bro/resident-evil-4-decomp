@@ -27,7 +27,7 @@ void R519Init()
     DBG_ON(DEBUG_FLAG_2A);
     pWork = (R519_WORK*)mem_calloc(sizeof(R519_WORK), NULL, 0, true, 13, 16);
     if (!RSF_CK(pG->room_no, 0)) {
-        SceAtDataSet_exec(5, (SCE_LEVEL)20, 0, (void*)enemyTask, NULL, 1);
+        SceAtDataSet_exec(5, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
     }
     EmReadSearch(0x1F, NULL, 0);
     SceAtSetEnable(2, false);

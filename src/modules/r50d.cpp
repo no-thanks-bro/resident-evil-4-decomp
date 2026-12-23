@@ -39,7 +39,7 @@ void R50dInit()
         pWork->door = NULL;
     } else {
         pWork->door->setCloseLock();
-        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)doorLook, NULL, 1);
+        SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)doorLook, NULL, 1);
     }
     if (!RSF_CK(pG->room_no, 7)) {
         SceAtSetEnable(5, false);
@@ -55,9 +55,9 @@ void R50dInit()
     } else if (pG->room_no_old == 0x50F) {
         initFromR50f();
     }
-    SceAtDataSet_exec(21, (SCE_LEVEL)20, 0, (void*)deleteEnemies, NULL, 1);
-    SceAtDataSet_exec(20, (SCE_LEVEL)20, 0, (void*)enemyTask, NULL, 1);
-    SceExec(20, (void*)itemTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    SceAtDataSet_exec(21, SCE_LEVEL_ANY, 0, (void*)deleteEnemies, NULL, 1);
+    SceAtDataSet_exec(20, SCE_LEVEL_ANY, 0, (void*)enemyTask, NULL, 1);
+    SceExec(SCE_TASK_ANY, (void*)itemTask, NULL, 0, SCE_PRIORITY_2, NULL);
 }
 
 void R50dMain()
@@ -81,15 +81,15 @@ static void openBox(int no)
 {
     switch (no) {
     case 33:
-        OpenBoxMain((OpenBoxType)8, false, 91, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, false, 91, no, -1, -1);
         break;
     case 35:
     case 38:
     case 39:
-        OpenBoxMain((OpenBoxType)9, false, 91, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, false, 91, no, -1, -1);
         break;
     case 42:
-        OpenBoxMain((OpenBoxType)15, false, 27, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, false, 27, no, -1, -1);
         break;
     }
 }
@@ -98,15 +98,15 @@ static void setOpenedBox(int no)
 {
     switch (no) {
     case 33:
-        OpenBoxMain((OpenBoxType)8, true, 91, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_X_MINUS, true, 91, no, -1, -1);
         break;
     case 35:
     case 38:
     case 39:
-        OpenBoxMain((OpenBoxType)9, true, 91, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_PARTS_Z_PLUS, true, 91, no, -1, -1);
         break;
     case 42:
-        OpenBoxMain((OpenBoxType)15, true, 27, no, -1, -1);
+        OpenBoxMain(OPEN_BOX_SLIDE_X_PLUS, true, 27, no, -1, -1);
         break;
     }
     SceExit();

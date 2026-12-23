@@ -41,12 +41,12 @@ void R219Init()
     SmdGetObjPtr(0x27)->field_0x15f = 0x10;
     SmdGetObjPtr(0x27)->overlay_rate = 0x40;
     pPL->ot_kind = 1;
-    SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)doorPush, NULL, 1);
-    SceAtDataSet_exec(3, (SCE_LEVEL)20, 0, (void*)doorPush, (void*)1, 1);
+    SceAtDataSet_exec(2, SCE_LEVEL_ANY, 0, (void*)doorPush, NULL, 1);
+    SceAtDataSet_exec(3, SCE_LEVEL_ANY, 0, (void*)doorPush, (void*)1, 1);
     if (pG->room_no_old == 0x219 && pG->part == 1) {
-        SceExec(20, (void*)doorArrive, NULL, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)doorArrive, NULL, 0, SCE_PRIORITY_2, NULL);
     } else if (pG->room_no_old == 0x219 && pG->part == 2) {
-        SceExec(20, (void*)doorArrive, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+        SceExec(SCE_TASK_ANY, (void*)doorArrive, (void*)1, 0, SCE_PRIORITY_2, NULL);
     }
     if ((pG->room_no_old == 0x219 && pG->part == 2) || pG->room_no_old == 0x201) {
         SndRoomBgmStart(0, 0);
@@ -252,7 +252,7 @@ void R219Main()
 
 static void openBox(int no, bool opened)
 {
-    OpenBoxMain((OpenBoxType)0x15, opened, 0x15, 0x17, -1, -1);
+    OpenBoxMain(OPEN_BOX_FALL_TILT, opened, 0x15, 0x17, -1, -1);
     cObj* lid = SmdGetObjPtr(0x17);
     if (lid) {
         lid->pos.x = -85522.0f;
