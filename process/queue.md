@@ -82,8 +82,8 @@ relatives; the next agent goes on where the last one stopped.
 | D2 | open, for the tail (left: `Esp04_Trans` `Esp16_Trans` with lane 3; `DrawTexture` of `main_sub` 91.5%; `Esp08_Trans`, `func_00289970` not begun) | effects, large: `esp03` `esp04` `esp01` `esp16` `esp09` `esp08` `esp4e` `esp42` `esp43` |
 | D3 | lane 3, 3rd session (`esp_sub`, then `Esp16_Trans` `Esp04_Trans`; `create_screen_tex` and `_sci` wait for the user's answer, `STATE.md`) | the effect system: `esp_array` `esp_call` `esp_efm` `eff_sys` `esp_sub` |
 | D4 | done | objects: `obj41` `obj1b` `obj09` (`obj01` `obj15` `obj12` done) |
-| D5 | lane 5, 2nd session (`obj_gondola` done) | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
-| D6 | open | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
+| D5 | done | objects: `obj_gondola` `obj_rocket` `obj_battery` `obj_pillar` `obj_trolley` `obj_robo` |
+| D6 | lane 5 | objects: `obj_subwep` `obj_bull` `obj16` `obj13` |
 | D7 | done (`SetRack` of `em_rack` parked at 97.9%) | enemy parts: `em_cloth` `em_box` `em_rack` `em_tree` `em_barrel` `em_shield` |
 | D8 | lane 10 | enemy parts: `em_barred` `em_window` `em_mine` `em_rock` |
 | D9 | open | enemy parts: `em_door` `em_wep` `em_atck` |
