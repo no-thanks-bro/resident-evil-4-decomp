@@ -199,6 +199,7 @@ start,unit,name_from,start_from,opt
 0x281e70,cinesco,guess,names,1
 0x2822d0,cloth,symbol,constants,2
 0x2834d0,cons,guess,init,2
+0x283560,cstring,guess,leftovers,2
 0x283590,data_swap,guess,leftovers,2
 0x283700,em_obj,guess,leftovers,2?
 0x283ba0,esp00,guess,constants,2

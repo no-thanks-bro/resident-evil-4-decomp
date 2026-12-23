@@ -311,3 +311,5 @@ in its own block (`bool hit = true;` in both); they share one stack place at `-O
   anyway, `if (reload) { x = f(); } else { x = f(); }`: test and copy are gone in the finished code, but the uses count twice. FAKE when nothing explains it (cItemMgr::combine).
 - [regs] only the registers of float constants are dealt out differently in straight code -> their order is refs x log2(refs) / life right after the first scheduling (`.lreg`); work out which life must be shorter. A calculation that
   the game shows at the top may stand far below in the source, step by step: `half = fovy * 0.5f; (four statements) half *= PI; half /= 180.0f;` (CamPos2ScrnVec).
+- [regs] the last block loads its value by `sll v0; addu v0; lw v0` where ours has `v1` for the address, and `beql` before it -> the result goes into a variable, `u32 ret; if (a || !b) { ret = x; } else { ret = y; } return ret;`,
+  while the first guard returns directly (ConsGetRoomValue).
