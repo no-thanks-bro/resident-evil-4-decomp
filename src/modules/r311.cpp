@@ -746,7 +746,8 @@ static void leverEvent()
         SceUpCut(2, 9, -1, (UP_CUT_ATTR)0);
     } else {
         SceUpCut(0, 9, -1, (UP_CUT_ATTR)0);
-        switch (SceMesGetSelection()) {
+        int sel = SceMesGetSelection();
+        switch (sel) {
         case 1:
             break;
         case -1:

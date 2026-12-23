@@ -272,6 +272,18 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `li s1, 0` of a loop behind the constants of the loop: the step is a `float accel = -15.0f;` in front of the loop (r222).
 - `bgtz v0, end; addiu v0, v0, -1` with one `sw` for both ways: `if (x > 0) { x--; } else { ...; x = 210; }`, not `if (x <= 0)` (r222).
 
+## Found with r209
+
+- `SceMesGetSelection()` returns `s8` (the header has it now): `daddu s0, v0` without `sll; sra` = `s8 sel = SceMesGetSelection();`, handed on as it is.
+  Where a jump table takes the answer without `sll; sra`: `int sel = SceMesGetSelection(); switch (sel)`.
+- `lui %hi(pWork)` made anew behind some calls in one branch of an `if`/`else`, ours keeps it in an `s` register from the test: that branch
+  is the **second** one in the source (a label stands in front of it), also when the first one was joined with an equal block further on (door0Task).
+- `x = 1` stored through a register that an earlier test loaded, with a jump into the same store further down: both tests are written the same way round (`if (x == 0) { side = 1; } else { .. }`).
+- An address made anew in the middle of straight code and a counter that is 0 but not folded: something with a loop note and no code stands there, `do { } while (0)`
+  (setRouteA; FAKE). Around real code it doubles the uses of the variables in it and turns the registers.
+- A loop whose block with the exit is long and stays in front, `SceSleep; b top` at the end: `goto end` out of it (bridge2End).
+- `mult; lw pWork; addu s0, v0; lw 0x6A4` for a member of an array element: an inline member function (`turn_door[door].satOn()`).
+
 ## Found with r104, r105, r117
 
 - `beq no, 1; beqz no; beq no, 2` without a `slti` in front = `switch` over a `u32` (r104).
