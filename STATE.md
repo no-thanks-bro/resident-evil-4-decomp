@@ -1,21 +1,16 @@
 # State
 
-**Where we are: 94.06% in matching C/C++ (9,749 of 10,194 functions, 2026-12-23). The third session is over: no agent is running, everything is landed but
-`r22c` in lane 12 (step 1).**
+**Where we are: 98.96% in matching C/C++ (10,156 of 10,194 functions, 2026-12-23, fourth session running). All rooms are written; 38 single functions are left.**
 
 ## Next steps (for the new chat)
 
-1. **Lane 12 holds unlanded work: do not reset or drop it.** `src/modules/r22c.cpp` is written, all 59 functions; its agent was cut off by a network error (HTTP 403) before
-   the end. By its last words everything matches, not checked again. Open: `s8 SceMesGetSelection()` (its change in `include/sce_com.h` and `src/sce_com.cpp`) breaks
-   `leverEvent` of `r311`; the start of `.rodata` of `r22c` in `config/module_sections.csv` is off. `git diff` there, then sync, solve both, land.
-2. Rooms not written yet: `r20d` `r208` `r209` (G17), `r300` `r318` (G18), `r502` `r513` (G26), about 158 KB. How a room goes: `process/notes/G16_rooms.md`.
-3. Then "The tail" of the queue: H2 to H5 and H7, last H6, the `FAKE` places and the `goto`s without a mark. All files of the game were compared with the queue: none is unnamed.
-4. Lanes: 12. With 16 the 5-hour usage limit was reached after about 3.5 hours and all agents were cut off. The PC itself carries 14 to 16.
+1. "The tail" in `process/queue.md`: every function left belongs to a part there. A running part names its lane; after a cut-off look at `tools/lane.sh status` first.
+2. H6: the `FAKE` places; then "Names of members" at the end of the queue (the big job after 100%).
+3. Lanes: 12 when the 5-hour limit is fresh. Look at the limit (`get_usage`) every hour: 12 lanes use about 0.7% a minute, 9 about 0.4%; do not refill when it would run out.
    Never the same file in two parts; when a part is split, tell the running agent at once (`SendMessage`), and agents take on only files that their part names.
-5. If the main session's shell stands in `.lanes/fix` after a landing: tell every new agent the full path of its lane.
-6. `tools/verify.sh --clean` stopped once after 3 seconds ("did not come to its end") while another tool ran in the main folder; cause not known, the next run passed.
-   Keep the whole output if it happens again. `tools/progress.py --units` takes minutes under load: do not wait for it.
-7. Small things for the tail: the "WRONG after ..." notes of `deadstrip.py -v` (list in `process/leads.md`); `GlobalSwitch` in `include/global.h`.
+4. Docker Desktop was found stopped once in this session, cause not known; several agents started it (that starts the user's other containers too: leave them alone).
+5. `tools/verify.sh --clean` stopped once after 3 seconds ("did not come to its end") in the third session; keep the whole output if it happens again.
+6. A unit with an `INCLUDE_ASM` left takes its data from the game too: its own data is only checked when the last function matches.
 
 ## Open questions for the user (none is allowed before a yes)
 
@@ -142,3 +137,5 @@ Build: `tools/dk.sh --build`, `python tools/extract.py`, `tools/verify.sh`.
   second checkpoint: too many came with the tail), 27 `GUESS` places, both counted by `check_rules.py --list`. 15 functions wait for the second compiler rule.
 - 2026-12-23, end of the third session: 94.06% (9,749 functions; it began at 52.55%). `verify.sh --clean` on 12a38fc: PASS, 136 of 136. 148 of the 160 room files have
   no `INCLUDE_ASM` left. 60 `FAKE`, 37 `GUESS`. Decided: a `goto` that only serves the match carries `FAKE`; the check gets an exception for the unused static of `r503` (G26).
+- 2026-12-23, fourth session, first checkpoint: 98.96% (10,156 functions), 8 to 13 lanes. `verify.sh` PASS, 136 of 136. All rooms are written. The second compiler rule and three
+  vector helpers (allowed today) are in: all 16 functions that waited match, none was lost. 0 "WRONG after ..." left. 19 `goto` became structured code. Read: `em2b`, `r513`: real C++.
