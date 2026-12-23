@@ -3,6 +3,15 @@
 
 #include "types.h"
 
+/* Files of effects */
+enum {
+    EST_COMMON = 0,
+    EST_ROOM = 1,       /* the effects of the room */
+    EST_SST = 0xD4,
+    EST_CORE = 0xD5,
+    EST_NONE = 0xD6
+};
+
 class AtEffInfo {
 public:
     s32 field_0x00;                  /* 0x00 ? */
@@ -22,8 +31,7 @@ public:
     s32 field_0x38;                  /* 0x38 ? */
     s32 field_0x3c;                  /* 0x3C */
     s32 field_0x40;                  /* 0x40 */
-    s32 field_0x44;                  /* 0x44 */
-    /* size 0x48 */
+    /* size 0x44 */
 
     int getWepEff(u8, u32&, u32&) const;
 };

@@ -60,7 +60,7 @@ void cEmObj::setSatMain()
     Vec v[4];
 
     if (p->sat) {
-        p->sat->field_0x2a &= ~4;
+        p->sat->flag &= ~4;
     }
     v[0].x = p->sat_pos.x - p->sat_size.x;
     v[0].y = p->sat_pos.y;
@@ -77,7 +77,7 @@ void cEmObj::setSatMain()
     if (p->sat == NULL) {
         p->sat = SatMgr.create(&pos, &ang, v, p->sat_size.y, p->sat_attr, p->sat_flag);
     } else {
-        p->sat->field_0x2a |= 4;
+        p->sat->flag |= 4;
         p->sat->setCoord(pos, ang);
     }
 }
@@ -85,7 +85,7 @@ void cEmObj::setSatMain()
 void cEmObj::clrSat()
 {
     if (wk.sat) {
-        wk.sat->field_0x2a &= ~4;
+        wk.sat->flag &= ~4;
     }
     wk.flag &= ~2;
 }
@@ -112,7 +112,7 @@ void cEmObj::setEatMain()
     Vec v[4];
 
     if (p->eat) {
-        p->eat->field_0x2a &= ~4;
+        p->eat->flag &= ~4;
     }
     v[0].x = p->eat_pos.x - p->eat_size.x;
     v[0].y = p->eat_pos.y;
@@ -129,7 +129,7 @@ void cEmObj::setEatMain()
     if (p->eat == NULL) {
         p->eat = EatMgr.create(&pos, &ang, v, p->eat_size.y, p->eat_attr, p->eat_flag);
     } else {
-        p->eat->field_0x2a |= 4;
+        p->eat->flag |= 4;
         p->eat->setCoord(pos, ang);
     }
 }
@@ -137,7 +137,7 @@ void cEmObj::setEatMain()
 void cEmObj::clrEat()
 {
     if (wk.eat) {
-        wk.eat->field_0x2a &= ~4;
+        wk.eat->flag &= ~4;
     }
     wk.flag &= ~4;
 }

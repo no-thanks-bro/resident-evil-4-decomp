@@ -23,13 +23,6 @@
 #define ESP_SIZE 0x1D0
 #define SST_NUM 32
 
-enum {
-    EST_COMMON = 0,
-    EST_ROOM = 1,       /* the effects of the room */
-    EST_SST = 0xD4,
-    EST_NONE = 0xD6
-};
-
 struct EST_TABLE {
     u32 num;
     u32 ofs[1];

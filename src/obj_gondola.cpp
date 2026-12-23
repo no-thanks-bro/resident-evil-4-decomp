@@ -287,7 +287,7 @@ static void Gondola_Fall(cObjGondola* obj)
     }
 }
 
-inline void SatFlagOff(cSat* sat, u32 flag) { sat->field_0x2a &= ~flag; }
+inline void SatFlagOff(cSat* sat, u32 flag) { sat->flag &= ~flag; }
 
 /* The floor and walls of this frame do not count any more. */
 static void Gondola_SatClear(cObjGondola* obj)
@@ -379,7 +379,7 @@ static void Gondola_SatSet(cObjGondola* obj)
         vtx[3].y = y;
         vtx[3].z = -d + z;
         if (wk->sat[i]) {
-            wk->sat[i]->field_0x2a |= 4;
+            wk->sat[i]->flag |= 4;
             wk->sat[i]->setCoord(pos, ang);
         } else {
             wk->sat[i] = SatMgr.create(&pos, &ang, vtx, h, 0, 0x100);

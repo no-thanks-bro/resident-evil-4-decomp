@@ -27,8 +27,6 @@
 #define ESP_SYSTEM_SIZE 0x9C00
 #define CORE_KIND_SYSTEM 0x5F /* the kinds below are given out by no one */
 
-enum { EST_COMMON = 0, EST_ROOM = 1, EST_CORE = 0xD5 };
-
 cEsp g_DmyEsp;
 cCoord g_EffParentWorld;
 cCoord* pEffParentWorld;

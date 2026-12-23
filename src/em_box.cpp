@@ -448,10 +448,10 @@ static void clearAt(cEmBox* em)
     EM_BOX_WORK* wk = &em->wk;
 
     if (wk->sat) {
-        wk->sat->field_0x2a &= ~4;
+        wk->sat->flag &= ~4;
     }
     if (wk->eat) {
-        wk->eat->field_0x2a &= ~4;
+        wk->eat->flag &= ~4;
     }
 }
 

@@ -67,8 +67,6 @@
 
 #define SE_FUNC_NUM 8
 
-enum { EST_COMMON = 0 };
-
 static TEXBLEND_TBL em2d_blend_tbl[4];
 void (*pSeFunc[SE_FUNC_NUM])(tagVec*);
 TexRenderMng* g_pMgr;
