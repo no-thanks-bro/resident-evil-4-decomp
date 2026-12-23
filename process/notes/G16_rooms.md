@@ -54,6 +54,10 @@ Define the work memory (below), run it again: the members get their names. Copy 
 
 ## Found with the village
 
+- A global read again behind a second test (`pG` twice in a row in the asm of one condition chain) can be an inner loop: `while (RMF_CK(2)) { SceSleep(1); } if (wait == 0) ...` instead of an `if` around it (r11d).
+- A float constant loaded into `$f20` before the `int` locals: a local `float range = 30000.0f;` in front of them, given to an inline (r11d).
+- Virtual slots of an enemy: `cEm10`, 8 bytes each from `setNoSuspend` 0x30, `setItem` 0x38, `checkThrow` 0x48, `setHand` 0x50 ... `setFindPL` 0x68, `setR11DMotion` 0xC0, `ckTakeAway` 0x118 (r11d).
+- Two loops with one counter: declare `u32 i;` once in front, not in each `for` (r11d).
 - `Global.member = pWork->x` with `lw pWork; lui Global; lw x`: `WORK* work = pWork; Global.member = work->x;` (r119).
 - `Vec v = { ... }` in an inline function gets its address in an `s` register when it is used twice; written out in the function it does not (r119).
 - The giant (`em2b.h`): `setPos(&pos, ang)`, `setEventDie()`, `ckParasite()`, `ckSit()`; the walls he breaks set the flags `RMF_CK(0)` on (r119, r11e).
