@@ -18,7 +18,7 @@ struct EM39_WORK {
     s32 field_0x4;                    /* 0x04 */
     s32 field_0x8;                    /* 0x08 */
     s32 field_0xc;                    /* 0x0C */
-    s32 field_0x10;                   /* 0x10 */
+    u32 field_0x10;                   /* 0x10 */
     s32 field_0x14;                   /* 0x14 */
     float field_0x18;                 /* 0x18 */
     u8 field_0x1c[0x4];               /* 0x1C */
@@ -98,10 +98,10 @@ struct EM39_WORK {
     u32 field_0x854;                  /* 0x854 */
     u8 field_0x858[0x8];              /* 0x858 */
     MOTION_INFO motion2;              /* 0x860 */
-    s32 field_0x950;                  /* 0x950 */
-    s32 field_0x954;                  /* 0x954 */
-    s32 field_0x958;                  /* 0x958 */
-    s32 field_0x95c;                  /* 0x95C */
+    void* field_0x950;                /* 0x950 */
+    void* field_0x954;                /* 0x954 */
+    void* field_0x958;                /* 0x958 */
+    void* field_0x95c;                /* 0x95C */
     u8 field_0x960[0x10];             /* 0x960 */
     MOTION_INFO field_0x970;          /* 0x970 */
     u32 field_0xa60;                  /* 0xA60 */
