@@ -49,7 +49,8 @@ struct EM39_WORK {
     u8 field_0x548[0x8];              /* 0x548 */
     float field_0x550;                /* 0x550 */
     float pl_ang;                     /* 0x554: angle to the player, without sign */
-    u8 field_0x558[0x8];              /* 0x558 */
+    float field_0x558;                /* 0x558 */
+    u8 field_0x55c[0x4];              /* 0x55C */
     Vec field_0x560;                  /* 0x560 */
     u8 field_0x570[0x10];             /* 0x570 */
     Vec field_0x580;                  /* 0x580 */
