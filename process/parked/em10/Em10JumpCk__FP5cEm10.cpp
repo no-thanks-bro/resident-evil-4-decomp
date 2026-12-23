@@ -1,9 +1,6 @@
-// Em10JumpCk (em10 0x37070, em40 0x5ba00): MATCH at -O0, 98.77% at -O1 [code]: one lwc1 missing. The game loads em->pos.y again
-// for `height`, ours keeps the value of `floor = em->pos.y - floor` (first pass of cse, no store and no label between the two).
-// An empty `do { } while (0);` in front of `height` gives the MATCH at -O1, but six words too many at -O0, so it is not that.
-// Tried without any change: nested ifs, height outside, bool ok, the comparisons turned round, `+ -floor`, a cast of em.
-// Next: what else ends the reach of cse at -O1 and gives no code at -O0; or a rule of the game's compiler that the copy
-// with the late loads does not have yet.
+// Em10JumpCk (em10 0x37070, em40 0x5ba00): MATCH at -O0, 98.77% at -O1 [code]: one lwc1 missing, em->pos.y is loaded again for `height`.
+// It waits for the text of ABSF (process/notes/S2_helpers.md): with "memory" and without `volatile` in the helper this very
+// source is a MATCH at both levels (measured, all other finished functions of em10 stayed). Nothing to change here.
 
 bool Em10JumpCk(cEm10* em)
 {

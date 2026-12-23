@@ -1,9 +1,9 @@
 // Em10DoorCk (em10 0x35078, em40 0x581a0): MATCH at -O0, 82.92% at -O1 [calls].
-// At -O1 the constant 1 (`ckOpen() == 1` and `r_no[0] = 1`) is moved out of the loop into $s7 in ours, the game
-// loads it each time; the second call of Em10OtherWaitCk is then not shared with the first one.
-// Tried without any change: door, dw, pos, i, dis, ang in and outside the loop, order of default / case 0, `return false` in
-// the cases, a variable for the state, `break` instead of `else`.
-// Next: something that makes the loop longer for the compiler, or the uses of the constant fewer, with the same -O0 code.
+// One cause at -O1: the constant 1 (`ckOpen() == 1`, `r_no[0] = 1`) is moved out of the loop into $s7, the game loads it each time.
+// All else follows from it (`if (Em10OtherWaitCk(em) == true)`, wrong at -O0, leaves only that difference).
+// No change from: door, dw, pos, i, dis, ang in and outside the loop, order of default / case 0, `return false` or `else` in the
+// cases, without case 3, a variable or another width for the state, the other text of ABSF (process/notes/S2_helpers.md).
+// Next: what makes the loop longer for the compiler, or the uses of the constant fewer, with the same -O0 code.
 
 bool Em10DoorCk(cEm10* em, u32 mode)
 {

@@ -8,7 +8,7 @@ the texts are fixed in `tools/check_rules.py`, and only the user can allow anoth
 | --- | --- | --- | --- | --- | --- |
 | `LIMIT_ANGLE` | `: "$8", "$9", "$10", "$f6", "$f7", "$f8"` | also `"$f4"` | 0 | 136 of 136 | 6: `Em10_R1_01`, `15`, `1B`, `33` (`-O1`; `-O0` matched before and still does), `rotate` (em_item), `cEsp0e::SetFreeWork` |
 | `ABSF` | `asm volatile(... : "=&f"(x) : "f"(x))` | without `volatile` | 0 | 136 of 136 | 2: `r1_beetle` (em_hit), `cObj05::move` (written with `ABSF` for `fabsf`); `checkAction` 78%, `cEsp14::SetFreeWork` falls from 94% to 87% |
-| `ABSF` | the same | without `volatile`, with `"memory"` | 0 | 136 of 136 | 4: the two above, `checkAction` (em_switch), `cEsp14::SetFreeWork` |
+| `ABSF` | the same | without `volatile`, with `"memory"` | 0 | 136 of 136 | 5: the two above, `checkAction` (em_switch), `cEsp14::SetFreeWork`, `Em10JumpCk` (`-O1`; a member is loaded again behind the helper) |
 | packet, texture coordinates | not allowed | `lw $8, 0(s); lw $9, 0(t); sw; sw; sd; addiu 16` | - | - | not tried in functions; see below |
 
 - One text for each explains everything that was tried: no difference by file, level or macro against function.
