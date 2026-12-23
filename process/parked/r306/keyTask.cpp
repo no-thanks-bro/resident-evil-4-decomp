@@ -1,7 +1,7 @@
 /* 70% (69 of 71 instructions), class code: only registers and one copy are missing. The original holds &cMes.mes[0] in two
    registers in front of the loop, `s3 = ...; s1 = s3`, one for each message; ours joins the two (loop.c, combine_movables).
    Tried: every mix of getMes(0) / mes[0] / ->height / getHeight(), a variable for the message or for y, inline functions, nested
-   loops, continue. `->line_space` in one of the two keeps two registers but one is then `cMes` without the 4. */
+   loops, continue; later 54 more (pointer variable, macro, while, goto, do, switch, nested forms): none better. `->line_space` in one of the two keeps two registers but one is then `cMes` without the 4. */
 /* Waits until the player uses the card at the lock. */
 static void keyTask()
 {

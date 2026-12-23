@@ -159,3 +159,8 @@ Define the work memory (below), run it again: the members get their names. Copy 
 - `Vec pos` in the same stack place as the two colours of a fade: the `FadeSet` stands in an inline function (r206 changePlayer).
 - `atari_info`: `off()/on()` = 0x300, `offOba()/onOba()` = 0x200. One `for (u32 i ...)` for each loop, no shared `u32 i` at the top.
 - A table value loaded before `pG->room_no`: `inline u32 isAgain(GLOBAL_WORK* g, int no) { return RSF_CK(g->room_no, no); }` (r205).
+- A loop with its test at the top and `b top` at the bottom, where `for (;;) { if (c) { break; } SceSleep(1); }` puts the `SceSleep` in front: the exit stands in an
+  `else`: `if (!c) { SceSleep(1); } else { break; }`, both exits of a loop the same way; for a loop with `isActive()` also `do { } while (1)` (r301).
+- Registers of the block behind a `break` are not taken out of the loop (`lui v0, pPL` stands in it): the block was moved behind the loop; the same with
+  `for (;;) { if (ok) { ...; break; } SceSleep(1); }` instead of `while (!ok) { SceSleep(1); } ...` (r301).
+- `getRoomSavePtr` called before the constructors of `cEmWrap`: `RSF_ON` stands above the declarations (r301).
