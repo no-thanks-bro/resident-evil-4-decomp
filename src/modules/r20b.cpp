@@ -1,42 +1,594 @@
-#include "include_asm.h"
+#include "noname.h"
+#include "fade_white.h"
+#include "flag_rsf.h"
+#include "EtcModel.h"
+#include "cam_ctrl.h"
+#include "em.h"
+#include "em_box.h"
+#include "em_door.h"
+#include "em_set.h"
+#include "em_wrap.h"
+#include "est.h"
+#include "event.h"
+#include "global.h"
+#include "item.h"
+#include "light.h"
+#include "main_mem.h"
+#include "player.h"
+#include "ps2snd.h"
+#include "read.h"
+#include "rnd.h"
+#include "room.h"
+#include "room_sub.h"
+#include "roomdata.h"
+#include "sce_at.h"
+#include "sce_com.h"
+#include "sce_sys.h"
+#include "scr_smd.h"
+#include "sscrn.h"
 
-INCLUDE_ASM(R20bInit__Fv);
+enum { R20B_EM_MAX = 18 };
 
-INCLUDE_ASM(R20bMain__Fv);
+struct R20B_WORK {
+    cEmWrap em[R20B_EM_MAX];         /* 0x000 */
+    int time;                        /* 0x0D8: since the first box was opened */
+    u8 field_0x0dc[0x8D8];           /* 0x0DC */
+    u32 str_no;                      /* 0x9B4: the voice of the first view */
+    u8 field_0x9b8[0x8];             /* 0x9B8 */
+};
 
-INCLUDE_ASM(func_00013FD0);
+static R20B_WORK* pWork;
 
-INCLUDE_ASM(func_000140E0);
+static void viewTask();
+static void viewCancel();
+static void viewEnd();
+static void setTransUpper(int is_on);
+static void operatorTask();
+static void boxOpen(int no);
+static void boxFirst(int no);
+static void enemyTask();
+static int countEnemy();
+static void strTask();
+static void lockTask();
+static void gateTask();
+static void gateEnd();
+static void eventTask();
+void Evt_R20BS00_Func(Event* evt, u32 arg1);
 
-INCLUDE_ASM(func_000141E0);
+void R20bInit()
+{
+    cEmBox* box;
+    cEmDoor* door0;
+    cEmDoor* door1;
+    cEmDoor* door;
 
-INCLUDE_ASM(func_00014218);
+    pWork = (R20B_WORK*)mem_calloc(sizeof(R20B_WORK), NULL, 0, true, 13, 16);
+    if (isEasy() == true) {
+        RSF_ON(pG->room_no, 1);
+        SmdSetTrans(0x86, 0);
+        SmdSetTrans(0x87, 0);
+        SmdSetTrans(0x88, 0);
+        SmdSetTrans(0x89, 0);
+        SmdSetTrans(0x8A, 0);
+        SceAtSetEnable(0x80, false);
+        SceAtSetEnable(0x81, false);
+        SceAtSetEnable(0x82, false);
+        SceAtSetEnable(0x88, false);
+        if (getRoomEtcBox(9, &box, 1)) {
+            EmMgr.destroy(box);
+        }
+        if (getRoomEtcBox(10, &box, 1)) {
+            EmMgr.destroy(box);
+        }
+        if (getRoomEtcBox(14, &box, 1)) {
+            EmMgr.destroy(box);
+        }
+        if (getRoomEtcBox(15, &box, 1)) {
+            EmMgr.destroy(box);
+        }
+    } else {
+        SceAtSetEnable(0x1C, false);
+        SmdSetTrans(0xA6, 0);
+    }
+    EvtMgr.SetFunc("evt_r20bs00_func", (u32)Evt_R20BS00_Func);
+    EvtMgr.SetFunc("evt_r20bs99_func", (u32)Evt_R20BS00_Func);
+    RMF_OFF(0);
+    setTransUpper(true);
+    if (getRoomEtcDoor(3, &door0, 1) && getRoomEtcDoor(8, &door1, 1)) {
+        door0->setDoor(door1);
+    }
+    if (!RSF_CK(pG->room_no, 0)) {
+        SceAtDataSet_exec(2, (SCE_LEVEL)20, 0, (void*)eventTask, NULL, 1);
+        SmdSetTrans(0x51, 1);
+        SmdSetTrans(0x52, 0);
+        SmdSetTrans(0x53, 0);
+    } else {
+        SmdSetTrans(0x51, 0);
+        SmdSetTrans(0x52, 1);
+        SmdSetTrans(0x53, 1);
+        SceAtSetEnable(0x1B, false);
+    }
+    if (!STA_CK(STATUS_FLAG_65)) {
+        EmReadSearch(GetEmIdFromList(0x11), NULL, 0);
+    }
+    getRoomEtcDoor(6, &door, 1);
+    if (door) {
+        door->setLock(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0);
+    }
+    getRoomEtcDoor(7, &door, 1);
+    if (door) {
+        door->setLock(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), 0, 0);
+    }
+    SceAtSetEnable(0x8C, true);
+    cModel* item = SceAtItemModelPtr(0x8C);
+    if (item) {
+        item->light_info.flag = (item->light_info.flag & ~0x20) | 0x10;
+        item->setNoSuspend(1);
+    }
+    SceAtSetEnable(0x8C, false);
+    if (!RSF_CK(pG->room_no, 1)) {
+        SceAtDataSet_exec(4, (SCE_LEVEL)20, 0, (void*)lockTask, NULL, 1);
+        SceExec(20, (void*)gateTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    } else {
+        SceAtSetEnable(5, false);
+        SmdSetTrans(0x8F, 0);
+    }
+    SceSetItemEvent(0x12, 0x86, 0xD, 6, (void*)boxFirst, (void*)boxOpen, (void*)0x86, false);
+    SceSetItemEvent(0x13, 0x89, 0xE, 9, (void*)boxFirst, (void*)boxOpen, (void*)0x89, false);
+    SceSetItemEvent(0x14, 0x84, 0xF, 8, (void*)boxFirst, (void*)boxOpen, (void*)0x84, false);
+    SceSetItemEvent(0x15, 0x87, 0x10, 7, (void*)boxFirst, (void*)boxOpen, (void*)0x87, false);
+    SceSetItemEvent(0x18, 0x8D, 0x13, 0xB, (void*)boxFirst, (void*)boxOpen, (void*)0x8D, false);
+    if (isEasy() != true) {
+        if (!RSF_CK(pG->room_no, 17)) {
+            SceAtDataSet_exec(0x16, (SCE_LEVEL)20, 0, (void*)operatorTask, NULL, 1);
+        }
+        if (!RSF_CK(pG->room_no, 21)) {
+            SceExec(20, (void*)viewTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        }
+        if (!STA_CK(STATUS_FLAG_65)) {
+            pWork->time = 0;
+            SceExec(20, (void*)enemyTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            SceExec(20, (void*)strTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+        }
+    }
+    SmdSetTrans(0xA1, 0);
+    SetSstAddAreaFlag(0x800);
+    pWork->str_no = 0xFFFFFFFF;
+    if (Flg_ck(pG->em_die_flag[3], 2) || Flg_ck(pG->em_die_flag[4], 16)) {
+        switch (pG->em_list_no) {
+        case 3:
+            EmListSetAlive(2, false);
+            break;
+        case 4:
+            EmListSetAlive(0x10, false);
+            break;
+        }
+    }
+}
 
-INCLUDE_ASM(func_000143C0);
+void R20bMain()
+{
+    if (Flg_ck(pG->field_0x1d0, 12) || pPL->pos.y <= 100.0f) {
+        if (!RMF_CK(0)) {
+            RMF_ON(0);
+            setTransUpper(false);
+        }
+    } else {
+        if (RMF_CK(0)) {
+            RMF_OFF(0);
+            setTransUpper(true);
+        }
+    }
+}
 
-INCLUDE_ASM(func_00014448);
+/* The view of the room when the player comes in for the first time */
+static void viewTask()
+{
+    if (RSF_CK(pG->room_no, 21)) {
+        SceExit();
+    }
+    RSF_ON(pG->room_no, 21);
+    SceEventStart(true);
+    SceSetEventCancel(true, (void*)viewCancel, NULL, -1, true);
+    pWork->str_no = SndStrReq(0, 0x15, 0x80000003, 0, 0, 0.0f);
+    CamCtrl.CutCall(1);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    viewEnd();
+}
 
-INCLUDE_ASM(func_00014530);
+static void viewCancel()
+{
+    FadeOut(0, 0);
+    if (pWork->str_no != 0xFFFFFFFF) {
+        SndStrStopBlock(pWork->str_no);
+        pWork->str_no = 0xFFFFFFFF;
+    }
+    FadeIn(0, 10);
+    viewEnd();
+}
 
-INCLUDE_ASM(func_00014618);
+static void viewEnd()
+{
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceExit();
+}
 
-INCLUDE_ASM(func_000152F8);
+/* The upper floor is not drawn while the player is below it. */
+static void setTransUpper(int is_on)
+{
+    int i;
 
-INCLUDE_ASM(func_00015370);
+    SmdSetTrans(0x33, is_on);
+    SmdSetTrans(0x34, is_on);
+    SmdSetTrans(0x46, is_on);
+    SmdSetTrans(0x4B, is_on);
+    SmdSetTrans(0x50, is_on);
+    SmdSetTrans(0x54, is_on);
+    SmdSetTrans(0x55, is_on);
+    SmdSetTrans(0x56, is_on);
+    SmdSetTrans(0x59, is_on);
+    SmdSetTrans(0x5A, is_on);
+    for (i = 0x5C; i <= 0x60; i++) {
+        SmdSetTrans(i, is_on);
+    }
+    for (i = 0x63; i <= 0x66; i++) {
+        SmdSetTrans(i, is_on);
+    }
+    for (i = 0x68; i <= 0x6A; i++) {
+        SmdSetTrans(i, is_on);
+    }
+    for (i = 0x6D; i <= 0x72; i++) {
+        SmdSetTrans(i, is_on);
+    }
+    for (i = 0x76; i <= 0x7E; i++) {
+        SmdSetTrans(i, is_on);
+    }
+    for (i = 0x80; i <= 0x82; i++) {
+        SmdSetTrans(i, is_on);
+    }
+    for (i = 0x91; i <= 0x93; i++) {
+        SmdSetTrans(i, is_on);
+    }
+    for (i = 0x9C; i <= 0xA0; i++) {
+        SmdSetTrans(i, is_on);
+    }
+}
 
-INCLUDE_ASM(func_000153D8);
+static void operatorTask()
+{
+    SceAtSetEnable(0x16, false);
+    RSF_ON(pG->room_no, 17);
+    OpeSetOpenTerm((OpeMdtNo)15, 0, 34050.0f, 4000.0f, -7340.0f, 2.45f);
+    SceExit();
+}
 
-INCLUDE_ASM(func_000154A8);
+static void boxOpen(int no)
+{
+    if (no == 0x86) {
+        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x87, -1, -1);
+    }
+    if (no == 0x89) {
+        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x88, -1, -1);
+    }
+    if (no == 0x84) {
+        OpenBoxMain((OpenBoxType)6, true, 0x5B, 0x89, -1, -1);
+    }
+    if (no == 0x87) {
+        OpenBoxMain((OpenBoxType)3, true, 0x5B, 0x8A, -1, -1);
+    }
+    if (no == 0x8D) {
+        OpenBoxMain((OpenBoxType)0x17, true, 0x19, 0x9E, 0x9F, -1);
+    }
+    SceExit();
+}
 
-INCLUDE_ASM(func_00015700);
+static void boxFirst(int no)
+{
+    if (no == 0x86) {
+        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x87, -1, -1);
+    }
+    if (no == 0x89) {
+        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x88, -1, -1);
+    }
+    if (no == 0x84) {
+        OpenBoxMain((OpenBoxType)6, false, 0x5B, 0x89, -1, -1);
+    }
+    if (no == 0x87) {
+        OpenBoxMain((OpenBoxType)3, false, 0x5B, 0x8A, -1, -1);
+    }
+    if (no == 0x8D) {
+        OpenBoxMain((OpenBoxType)0x17, false, 0x19, 0x9E, 0x9F, -1);
+    }
+}
 
-INCLUDE_ASM(func_00015758);
+/* Sends the enemies, one group after the other, by the places the player reaches and what he takes. */
+static void enemyTask()
+{
+    SceSleep(1);
+    if (RSF_CK(pG->room_no, 3)) {
+        pWork->em[2].setEm(4, -1, false, true, true);
+        pWork->em[3].setEm(5, -1, false, true, true);
+        pWork->em[2].setFlag(1);
+        pWork->em[3].setFlag(1);
+    }
+    if (RSF_CK(pG->room_no, 4)) {
+        pWork->em[4].setEm(6, -1, false, true, true);
+        pWork->em[4].setFlag(1);
+    }
+    for (;;) {
+        if (Flg_ck(pG->field_0x1d0, 0) && !RSF_CK(pG->room_no, 2)) {
+            RSF_ON(pG->room_no, 2);
+            pWork->em[0].setEm(0x11, -1, false, true, true);
+            pWork->em[0].setFlag(1);
+            pWork->em[4].setEm(6, -1, false, true, true);
+            pWork->em[2].setEm(4, -1, false, true, true);
+            pWork->em[3].setEm(5, -1, false, true, true);
+        }
+        if ((Flg_ck(pG->field_0x1d0, 1) || Flg_ck(pG->field_0x1d0, 2)) && !RSF_CK(pG->room_no, 3)) {
+            RSF_ON(pG->room_no, 3);
+            pWork->em[2].setEm(4, -1, false, true, true);
+            pWork->em[3].setEm(5, -1, false, true, true);
+            pWork->em[2].setFlag(1);
+            pWork->em[3].setFlag(1);
+        }
 
-INCLUDE_ASM(Evt_R20BS00_Func__FP5EventUi);
+        int is_damage = false;
+        if (pWork->em[2].isActive()) {
+            is_damage = pWork->em[2].getHp() < pWork->em[2].getHpMax();
+        }
+        if (pWork->em[3].isActive()) {
+            if (pWork->em[3].getHp() < pWork->em[3].getHpMax()) {
+                is_damage = true;
+            }
+        }
+        if ((Flg_ck(pG->field_0x1d0, 9) || is_damage == true) && !RSF_CK(pG->room_no, 9)) {
+            RSF_ON(pG->room_no, 9);
+            if (pWork->em[2].isActive() || pWork->em[3].isActive()) {
+                cEmDoor* door;
+                getRoomEtcDoor(6, &door, 1);
+                Vec pos = { 17000.0f, 87.0f, -3600.0f };
+                if (door) {
+                    door->setOpen(&pos, 0, 0, 1);
+                }
+            }
+        }
+        if ((Flg_ck(pG->field_0x1d0, 3) || Flg_ck(pG->field_0x1d0, 4)) && !RSF_CK(pG->room_no, 4)) {
+            RSF_ON(pG->room_no, 4);
+            pWork->em[4].setEm(6, -1, false, true, true);
+            pWork->em[4].setFlag(1);
+        }
+        if (Flg_ck(pG->field_0x1d0, 11) && !RSF_CK(pG->room_no, 11)) {
+            RSF_ON(pG->room_no, 11);
+            if (pWork->em[4].isActive()) {
+                cEmDoor* door;
+                getRoomEtcDoor(7, &door, 1);
+                Vec pos = { -1100.0f, 0.0f, -39000.0f };
+                if (door) {
+                    door->setOpen(&pos, 0, 0, 1);
+                }
+            }
+        }
+        if (countEnemy() < 5 && Flg_ck(pG->field_0x1d0, 6) && !RSF_CK(pG->room_no, 6)) {
+            RSF_ON(pG->room_no, 6);
+            pWork->em[8].setEm(0x17, -1, false, true, true);
+            pWork->em[8].setFlag(1);
+        }
+        if (countEnemy() < 4 && Flg_ck(pG->field_0x1d0, 5) && !RSF_CK(pG->room_no, 5)) {
+            RSF_ON(pG->room_no, 5);
 
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+            u8 no = Rnd() % 6;
+            switch (no) {
+            case 0:
+                pWork->em[5].setEm(0x14, -1, false, true, true);
+                break;
+            case 2:
+                pWork->em[7].setEm(0x16, -1, false, true, true);
+                break;
+            case 3:
+                pWork->em[5].setEm(0x14, -1, false, true, true);
+                break;
+            case 1:
+            case 4:
+                pWork->em[6].setEm(0x15, -1, false, true, true);
+                break;
+            case 5:
+                pWork->em[7].setEm(0x16, -1, false, true, true);
+                break;
+            }
+            pWork->em[5].setFlag(1);
+            pWork->em[6].setFlag(1);
+            pWork->em[7].setFlag(1);
+        }
+        if (SceAtItemFlgCk(0x81) == true && Flg_ck(pG->field_0x1d0, 7) && !RSF_CK(pG->room_no, 7) && countEnemy() < 5) {
+            RSF_ON(pG->room_no, 7);
+            pWork->em[9].setEm(0x1A, -1, false, true, true);
+            pWork->em[9].setFlag(1);
+            pWork->em[10].setEm(0x1B, -1, false, true, true);
+            pWork->em[10].setFlag(1);
+        }
+        if (SceAtItemFlgCk(0x81) == true && Flg_ck(pG->field_0x1d0, 7) && !RSF_CK(pG->room_no, 20) && countEnemy() < 5) {
+            RSF_ON(pG->room_no, 20);
 
-INCLUDE_ASM(create__t8cManager1Z6cLight);
+            u8 no = Rnd() % 3;
+            switch (no) {
+            case 0:
+                pWork->em[17].setEm(0x1C, -1, false, true, true);
+                pWork->em[11].setEm(0xD, -1, false, true, true);
+                break;
+            case 1:
+                pWork->em[17].setEm(0x1C, -1, false, true, true);
+                pWork->em[12].setEm(0xE, -1, false, true, true);
+                break;
+            case 2:
+                pWork->em[11].setEm(0xD, -1, false, true, true);
+                pWork->em[12].setEm(0xE, -1, false, true, true);
+                break;
+            }
+            pWork->em[11].setFlag(1);
+            pWork->em[12].setFlag(1);
+        }
+        if (countEnemy() < 5 && SceAtItemFlgCk(0x86) == true && !RSF_CK(pG->room_no, 12)) {
+            RSF_ON(pG->room_no, 12);
+            pWork->em[16].setEm(0x19, -1, false, true, true);
+            pWork->em[16].setFlag(1);
+        }
+        if (countEnemy() < 5 && SceAtItemFlgCk(0x86) == true && !RSF_CK(pG->room_no, 10)) {
+            pWork->time++;
+            if (pWork->time > 150) {
+                RSF_ON(pG->room_no, 10);
+                pWork->em[15].setEm(0x18, -1, false, true, true);
+                pWork->em[15].setFlag(1);
+            }
+        }
 
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
+        int is_open = false;
+        cEmDoor* door;
+        getRoomEtcDoor(6, &door, 1);
+        if (door) {
+            is_open = door->ckOpen() == true;
+        }
+        getRoomEtcDoor(7, &door, 1);
+        if (door) {
+            if (door->ckOpen() == true) {
+                is_open = true;
+            }
+        }
+        if (countEnemy() < 4 && is_open == true && Flg_ck(pG->field_0x1d0, 8) && !RSF_CK(pG->room_no, 8)) {
+            RSF_ON(pG->room_no, 8);
+            switch (Rnd() & 1) {
+            case 0:
+                pWork->em[13].setEm(0xA, -1, false, true, true);
+                break;
+            case 1:
+                pWork->em[14].setEm(0xB, -1, false, true, true);
+                break;
+            }
+            pWork->em[13].setFlag(1);
+            pWork->em[14].setFlag(1);
+        }
+        SceSleep(1);
+    }
+}
+
+static int countEnemy()
+{
+    int num = 0;
+
+    for (int i = 0; i < R20B_EM_MAX; i++) {
+        if (pWork->em[i].isActive() == true) {
+            num++;
+        }
+    }
+    return num;
+}
+
+/* The music plays as long as an enemy sees the player. */
+static void strTask()
+{
+    int is_play = 0;
+
+    for (;;) {
+        if (SceCkFindPL(NULL) == 1) {
+            if (is_play == 0) {
+                SndRoomStrStart(1, 0, true);
+                is_play = 1;
+            }
+        } else if (is_play == 1) {
+            SndRoomStrStop(3);
+            is_play = 0;
+        }
+        SceSleep(1);
+    }
+}
+
+/* The place for the crest: opens the case when the player has it, whole or in parts. */
+static void lockTask()
+{
+    if (RSF_CK(pG->room_no, 1)) {
+        SceExit();
+    }
+    SceUpCut(1, 4, 2, (UP_CUT_ATTR)4);
+    if (ItemMgr.num(0x7A) || (ItemMgr.num(0x3A) && ItemMgr.num(0x69))) {
+        SubScreenOpen((SS_OPEN_FLAG)0x80, (SS_ATTR_FLAG)1);
+    } else {
+        CamCtrl.Comeback(0);
+        SceExit();
+    }
+    SceExit();
+}
+
+/* The gate goes up as soon as the crest has been used. */
+static void gateTask()
+{
+    if (RSF_CK(pG->room_no, 1)) {
+        SceExit();
+    }
+    while (ItemMgr.check(0x7A) != true) {
+        SceSleep(1);
+    }
+    SceEventStart(true);
+    Flg_on(pG->door_flag, 55);
+    RSF_ON(pG->room_no, 1);
+    SceAtSetEnable(4, false);
+    SceAtSetEnable(0x19, false);
+    SceAtSetEnable(0x8C, true);
+    SndCall(6, 0, NULL, 0, 0, NULL);
+    CamCtrl.CutCall(4);
+    SceMesSet(2, 0x20, 1, 100, mesBottom());
+    SceSetEventCancel(true, (void*)gateEnd, NULL, -1, true);
+    CamCtrl.CutCall(5);
+    cObj* gate = SmdGetObjPtr(0x8F);
+    cModel* item = SceAtItemModelPtr(0x8C);
+    if (gate && item) {
+        SndCall(6, 1, NULL, 0, 0, NULL);
+        gate->be_flag |= 0x20;
+        for (int i = 0; i < 60; i++) {
+            float y = i * 4000.0f / 60.0f + 4000.0f;
+            item->pos.y += y - gate->pos.y;
+            gate->pos.y = y;
+            SceSleep(1);
+        }
+    }
+    SceSleep(30);
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    gateEnd();
+}
+
+static void gateEnd()
+{
+    SceAtSetEnable(5, false);
+    SmdSetTrans(0x8F, 0);
+    SceAtSetEnable(0x8C, false);
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceExit();
+}
+
+static void eventTask()
+{
+    if (RSF_CK(pG->room_no, 0)) {
+        SceExit();
+    }
+    RSF_ON(pG->room_no, 0);
+    SceAtSetEnable(2, false);
+    SceDestroyEm(0x22, 0x22);
+    SceSleep(1);
+    EvtMgr.EvtReadExec("event/evd/r20bs00.evd", 0, 0);
+    EvtMgr.EvtPosSet(32128.6f, 3999.99f, 1743.32f, -2.86485f);
+    SceSetChapterEnd((CHAPTER_NO)7, -1);
+    SceExit();
+}
+
+void Evt_R20BS00_Func(Event* evt, u32 arg1)
+{
+    if (evt->func_no == EVT_FUNC_END) {
+        SmdSetTrans(0x51, 0);
+        SmdSetTrans(0x52, 1);
+        SmdSetTrans(0x53, 1);
+        SceAtSetEnable(0x1B, false);
+    }
+}
