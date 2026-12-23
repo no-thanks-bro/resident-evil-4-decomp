@@ -1,72 +1,1057 @@
-#include "include_asm.h"
+#include "new.h"
+#include "flag_rsf.h"
+#include "act_btn.h"
+#include "area.h"
+#include "atari.h"
+#include "atari_info.h"
+#include "cam_ctrl.h"
+#include "eff_sys.h"
+#include "em.h"
+#include "em_rock.h"
+#include "em_set.h"
+#include "em_wrap.h"
+#include "est.h"
+#include "global.h"
+#include "light.h"
+#include "main_mem.h"
+#include "model.h"
+#include "motion.h"
+#include "obj.h"
+#include "pad.h"
+#include "pl_npc.h"
+#include "pl_sub.h"
+#include "pl_wep.h"
+#include "player.h"
+#include "ps2mtx.h"
+#include "ps2snd.h"
+#include "read.h"
+#include "rnd.h"
+#include "room_sub.h"
+#include "roomdata.h"
+#include "route.h"
+#include "sce_at.h"
+#include "sce_com.h"
+#include "sce_sys.h"
+#include "scr_smd.h"
+#include "st2.h"
+#include "sub.h"
+#include "ps2scheduler.h"
+#include "vu0math.h"
 
-INCLUDE_ASM(R202Init__Fv);
+#define CATAPULT_NUM 4
+#define CATAPULT_AREA_MAX 4
 
-INCLUDE_ASM(R202Main__Fv);
+/* A catapult and the one who serves it. */
+class cCatapult {
+public:
+    u32 em_no;                       /* 0x00: his line in the list of the stage */
+    cEmWrap em;                      /* 0x04 */
+    cEmRock* rock;                   /* 0x10 */
+    cObj* obj;                       /* 0x14 */
+    u32 step;                        /* 0x18 */
+    int timer;                       /* 0x1C */
+    u8 thrown;                       /* 0x20 */
+    u8 ready;                        /* 0x21: the rock lies on it */
+    u8 is_target;                    /* 0x22: it throws at `target`, not at the player */
+    Vec target;                      /* 0x30 */
+    u8 on;                           /* 0x40 */
+    u8 field_0x41;                   /* 0x41 */
+    s8 area[CATAPULT_AREA_MAX];      /* 0x42: where the player must be */
+    s8 hit_area[CATAPULT_AREA_MAX];  /* 0x46: where the rock comes down then, -1 = near him */
+    u8 area_num;                     /* 0x4A */
+    u8 area_no;                      /* 0x4B: the one in which he is */
+    u8 is_near;                      /* 0x4C: the player is where this one throws first */
+    u8 is_next;                      /* 0x4D: it may throw as well */
+    float speed;                     /* 0x50 */
+    SCE_TASK* set_task;              /* 0x54 */
+    SCE_TASK* throw_task;            /* 0x58 */
+    u8 is_eff;                       /* 0x5C: the rock burns */
 
-INCLUDE_ASM(func_0000AD20);
+    void setNewArea(int area_, int hit_area_);
+    void move();
+    int checkHitArea();
+    void setRock();
+    void throwRock();
+};
 
-INCLUDE_ASM(func_0000AD70);
+/* One who goes from one place to another and back. */
+class cPatrol : public cEmWrap {
+public:
+    u32 pos_no;                      /* 0x0C */
+    Vec pos[2];                      /* 0x10 */
 
-INCLUDE_ASM(func_0000AE60);
+    void getNextTarget(tagVec& target);
+};
 
-INCLUDE_ASM(func_0000AF08);
+struct R202_WORK {
+    cCatapult catapult[CATAPULT_NUM]; /* 0x00 */
+    int wait;                        /* 0x180: until the next rock */
+    cObj* gate[2];                   /* 0x184 */
+    cObj* handle;                    /* 0x18C */
+    cObj* gate_wall;                 /* 0x190 */
+    cObj* tower;                     /* 0x194 */
+    float gate_y[3];                 /* 0x198: how high they are when the gate is open */
+    SCE_TASK* catapult_task;         /* 0x1A4 */
+    u8 field_0x1a8[0x28];            /* 0x1A8 */
+    cEmWrap leader;                  /* 0x1D0 */
+    cPatrol patrol[2];               /* 0x1E0 */
+    u32 str_id;                      /* 0x240 */
+    cSat* gate_eat;                  /* 0x244 */
+    SCE_TASK* no_damage_task;        /* 0x248 */
+};
 
-INCLUDE_ASM(func_0000B068);
+static R202_WORK* pWork;
 
-INCLUDE_ASM(func_0000B090);
+static void startEventEnd();
+static void startEvent();
+static void setEmTask();
+static void openBox(int no, bool opened);
+static void setOpenedBox(int no);
+static void openBoxTask(int no);
+static void songTask(int is_again);
+static void patrolTask(cEmWrap* em);
+static void setPatrol();
+static void ambushTask();
+static void handleTask();
+static void setTower(int broken);
+static void towerTask(cEmRock* rock);
+static void towerEventEnd();
+static void towerEvent();
+static void noDamageTask();
+static void setCatapult();
+static void catapultTask();
+static void deleteCatapult();
+static void setNextCatapult();
+static void setRockTask(cCatapult* catapult);
+static void throwRockTask(cCatapult* catapult);
+static void getPosNearPlayer(Vec* pos);
 
-INCLUDE_ASM(func_0000B0B0);
+static const Vec handle_pos = { 19974.0f, 11555.0f, -21476.0f };
+static const Vec rock_pos = { 0.0f, 800.0f, -2400.0f };
 
-INCLUDE_ASM(getNextTarget__7cPatrolR6tagVec);
+void R202Init()
+{
+    pWork = (R202_WORK*)mem_calloc(sizeof(R202_WORK), NULL, 0, true, 13, 16);
+    if (!RSF_CK(pG->room_no, 1)) {
+        setCatapult();
+        if (!RSF_CK(pG->room_no, 2)) {
+            SceAtDataSet_exec(5, (SCE_LEVEL)0x14, 0, (void*)towerEvent, NULL, 1);
+            setTower(0);
+        } else {
+            setTower(1);
+            SceExec(20, (void*)songTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+            RMF_ON(0);
+            pWork->leader.setPtr(0x2A, 2, false);
+            pWork->leader.setFlag(1);
+        }
+    } else {
+        setTower(1);
+    }
+    Vec handle_ang = { 0.0f, 0.0f, 0.0f };
+    pWork->handle = SetObjSmd(DataAdr(pG->room_data, 42), DataAdr(pG->room_data, 43), handle_pos, handle_ang, 0x10, true);
+    pWork->gate[0] = SmdGetObjPtr(0x33);
+    pWork->gate[1] = SmdGetObjPtr(0x34);
+    pWork->gate_wall = SmdGetObjPtr(0x68);
+    pWork->gate[0]->be_flag |= 0x20;
+    pWork->gate[1]->be_flag |= 0x20;
+    pWork->gate_wall->be_flag |= 0x20;
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec ang = { 0.0f, 0.0f, 0.0f };
+    pWork->gate_eat = EatMgr.create(DataAdr(pG->room_data, 18), 0, &pos, &ang, 1);
+    if (!RSF_CK(pG->room_no, 0)) {
+        pWork->gate_y[1] = pWork->gate[1]->pos.y;
+        pWork->gate_y[0] = pWork->gate[0]->pos.y;
+        pWork->gate_y[2] = pWork->gate_wall->pos.y;
+        pWork->gate[1]->pos.y -= 7539.0f;
+        pWork->gate[0]->pos.y -= 7539.0f;
+        pWork->gate_wall->pos.y -= 7539.0f;
+        pos.y = -7539.0f;
+        pWork->gate_eat->setCoord(pos, ang);
+        SceAtDataSet_exec(2, (SCE_LEVEL)0x14, 0, (void*)handleTask, NULL, 4);
+        SceAtSetEnable(0x15, true);
+        SceAtSetEnable(0x16, false);
+        setPatrol();
+    } else if (!RSF_CK(pG->room_no, 1)) {
+        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)ambushTask, NULL, 1);
+        SmdGetObjPtr(0x25)->be_flag |= 2;
+        SmdGetObjPtr(0x6A)->be_flag &= ~2;
+        SceAtSetEnable(0x15, false);
+        SceAtSetEnable(0x16, false);
+        setPatrol();
+    } else {
+        SceAtSetEnable(3, false);
+        SmdGetObjPtr(0x25)->be_flag &= ~2;
+        SmdGetObjPtr(0x6A)->be_flag |= 2;
+        SceAtSetEnable(0x11, false);
+        SceAtSetEnable(0x15, false);
+        SceAtSetEnable(0x16, true);
+        if (Flg_ck(pG->em_die_flag[2], 48) || Flg_ck(pG->em_die_flag[3], 48) || Flg_ck(pG->em_die_flag[4], 30)) {
+            switch (pG->em_list_no) {
+            case 2:
+                EmListSetAlive(0x30, false);
+                break;
+            case 3:
+                EmListSetAlive(0x30, false);
+                break;
+            case 4:
+                EmListSetAlive(0x1E, false);
+                break;
+            }
+        }
+    }
+    pWork->tower = ObjMgr.create(2);
+    pWork->tower->pos.x = 20221.0f;
+    pWork->tower->pos.y = 0.0f;
+    pWork->tower->pos.z = -26500.0f;
+    pWork->tower->atari_info.init(0.0f, 0.0f, 0.0f, 0.0f, 3000.0f, 3000.0f, 50000.0f, 0, 0x10, 0);
+    SceSetItemEvent(0x13, 0x81, 4, 6, (void*)openBoxTask, (void*)setOpenedBox, NULL, false);
+    SceSetItemEvent(0x14, 0x83, 5, 7, (void*)openBoxTask, (void*)setOpenedBox, (void*)1, false);
+    if (!RSF_CK(pG->room_no, 6)) {
+        SceAtDataSet_exec(0x17, (SCE_LEVEL)0x14, 0, (void*)setEmTask, NULL, 1);
+    }
+    if (!RSF_CK(pG->room_no, 7)) {
+        SceAtDataSet_exec(0x18, (SCE_LEVEL)0x14, 0, (void*)startEvent, NULL, 1);
+    }
+}
 
-INCLUDE_ASM(func_0000B1D0);
+void R202Main()
+{
+}
 
-INCLUDE_ASM(func_0000B2D8);
+static void startEventEnd()
+{
+    SndStrReq(pWork->str_id, 4, 200, 0);
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000B530);
+static void startEvent()
+{
+    RSF_ON(pG->room_no, 7);
+    SceSetEventCancel(true, (void*)startEventEnd, NULL, -1, true);
+    pWork->str_id = SndStrReq(0, 0x18, 0x80000003, 0, 0, 0.0f);
+    SceEventStart(true);
+    EffectEventDelete();
+    CamCtrl.CutCall(8);
+    while (!CamCtrl.IsMotionEnd()) {
+        SceSleep(1);
+    }
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    startEventEnd();
+}
 
-INCLUDE_ASM(func_0000BAD8);
+static void setEmTask()
+{
+    RSF_ON(pG->room_no, 6);
+    cEmWrap em0;
+    cEmWrap em1;
+    em0.setEm(0x49, 2, false, true, true);
+    em1.setEm(0x4A, 2, false, true, true);
+    em0.setFindPL();
+    em1.setFindPL();
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000C2E8);
+/* The two boxes; `opened` = without the movement. */
+static void openBox(int no, bool opened)
+{
+    cObj* obj = NULL;
+    Vec ang = { 0.0f, 0.0f, 0.0f };
 
-INCLUDE_ASM(func_0000C3C0);
+    switch (no) {
+    case 0:
+        obj = SmdGetObjPtr(0x7A);
+        ang.x = -1.7f;
+        break;
+    case 1:
+        obj = SmdGetObjPtr(0x7C);
+        ang.z = 1.7f;
+        break;
+    default:
+        SceExit();
+        break;
+    }
+    if (obj) {
+        obj->be_flag |= 0x20;
+        if (opened == true) {
+            obj->parts->ang = ang;
+        } else {
+            Vec add;
 
-INCLUDE_ASM(func_0000C470);
+            PSVECScale(&ang, &add, 1.0f / 30.0f);
+            SndCall(6, 0x5B, NULL, 0, 0, NULL);
+            for (int i = 0; i < 30; i++) {
+                if (obj) {
+                    PSVECAdd(&obj->parts->ang, &add, &obj->parts->ang);
+                }
+                SceSleep(1);
+            }
+        }
+    }
+}
 
-INCLUDE_ASM(func_0000C598);
+static void setOpenedBox(int no)
+{
+    openBox(no, true);
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000C7D0);
+static void openBoxTask(int no)
+{
+    openBox(no, false);
+}
 
-INCLUDE_ASM(func_0000C820);
+/* The song goes on until all of them are dead. */
+static void songTask(int is_again)
+{
+    if (!is_again) {
+        while (SceCkFindPL(NULL) != true) {
+            SceSleep(1);
+        }
+        SndRoomStrStart(1, 3, true);
+        for (;;) {
+            if (RSF_CK(pG->room_no, 1)) {
+                goto end;
+            }
+            SceSleep(1);
+        }
+    }
+end:
+    while (SceCountEmAlive(0x10, 0x20)) {
+        SceSleep(1);
+    }
+    SndRoomStrStop(3);
+    SceExit();
+}
 
-INCLUDE_ASM(setNewArea__9cCatapultii);
+void cPatrol::getNextTarget(tagVec& target)
+{
+    pos_no++;
+    if (pos_no >= 2) {
+        pos_no = 0;
+    }
+    target = pos[pos_no];
+}
 
-INCLUDE_ASM(func_0000CBA0);
+static void patrolTask(cEmWrap* em)
+{
+    cPatrol* patrol = (cPatrol*)em;
+    Vec pos;
 
-INCLUDE_ASM(func_0000CD38);
+    patrol->getNextTarget(pos);
+    em->setGoto(&pos, 6);
+    SceSleep(1);
+    while (!RSF_CK(pG->room_no, 1)) {
+        if (em->isAlive() == true) {
+            if (em->ckFindPL() == true) {
+                break;
+            }
+            if (!em->ckGoto()) {
+                patrol->getNextTarget(pos);
+                em->setGoto(&pos, 6);
+            }
+        }
+        SceSleep(1);
+    }
+    SceExit();
+}
 
-INCLUDE_ASM(func_0000CE10);
+static void setPatrol()
+{
+    Vec pos0 = { 13401.0f, 3200.0f, -22270.0f };
+    Vec pos1 = { 6305.0f, 3200.0f, -22288.0f };
+    Vec pos2 = { 6564.0f, 3200.0f, -23599.0f };
+    Vec pos3 = { 13910.0f, 3200.0f, -23208.0f };
 
-INCLUDE_ASM(move__9cCatapult);
+    pWork->patrol[0].setEm(0x2C, 2, false, true, true);
+    pWork->patrol[0].pos_no = 1;
+    pWork->patrol[0].pos[0] = pos0;
+    pWork->patrol[0].pos[1] = pos1;
+    pWork->patrol[1].setEm(0x32, 2, false, true, true);
+    pWork->patrol[1].pos_no = 0;
+    pWork->patrol[1].pos[0] = pos2;
+    pWork->patrol[1].pos[1] = pos3;
+    if (pWork->patrol[0].isAlive() == true) {
+        SceExec(20, (void*)patrolTask, &pWork->patrol[0], 0, (SCE_PRIORITY)2, NULL);
+    }
+    if (pWork->patrol[1].isAlive() == true) {
+        SceExec(20, (void*)patrolTask, &pWork->patrol[1], 0, (SCE_PRIORITY)2, NULL);
+    }
+}
 
-INCLUDE_ASM(checkHitArea__9cCatapult);
+/* The gate behind the player breaks, more enemies come in. */
+static void ambushTask()
+{
+    SceEventStart(false);
+    RSF_ON(pG->room_no, 1);
+    Flg_on(pG->door_flag, 50);
+    deleteCatapult();
+    pPL->setNoSuspend(1);
+    if (pSUB) {
+        if (!(SubCharGetStatus() & 0x2000000)) {
+            pSUB->setNoSuspend(1);
+            pSUB->endEvent(0);
+        } else {
+            RMF_ON(7);
+            if (RouteCkPosToPosDis(&pPL->pos, &pSUB->pos) > 10000.0f) {
+                RMF_ON(8);
+            } else if (SceAtHitCheck(0x19) == true) {
+                RMF_ON(9);
+            } else {
+                RMF_ON(10);
+            }
+        }
+    }
+    CamCtrl.CutCall(5);
+    SceSleep(20);
+    SceAtSetEnable(0x11, false);
+    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 4, 1, 0, NULL, NULL);
+    SndCall(6, 9, NULL, 0, 0, NULL);
+    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 5, 1, 0, NULL, NULL);
+    SceSleep(35);
+    SndCall(6, 10, NULL, 0, 0, NULL);
+    SmdGetObjPtr(0x25)->be_flag &= ~2;
+    SceSleep(10);
+    if (!RMF_CK(7)) {
+        if (SceAtHitCheck(0x10) == true && pSUB) {
+            Vec pos = pSUB->pos;
 
-INCLUDE_ASM(func_0000D218);
+            pos.z -= 100.0f;
+            pSUB->hp = 1;
+            PlWepHitCheck2(NULL, &pos, &pos, 0x12, 3, 5000.0f);
+            SceSleep(10);
+            if (pSUB->hp <= 0) {
+                SceExit();
+            }
+        }
+    }
+    SceSleep(60);
+    SmdGetObjPtr(0x6A)->be_flag |= 2;
+    SceSleep(60);
+    SceDestroyEm(0x10, 0x20);
+    MODULE_DAT* module = SearchEmModule(0x11);
+    if (module) {
+        EspDataRelease(0x10, 0, 1);
+        InitModule(module);
+    }
+    if (pSUB && RMF_CK(7)) {
+        EmMgr.destroy(pSUB);
+    }
+    SceSleep(2);
+    setEm(0x30, 2, false, true, true);
+    EmListSetAlive(0x30, true);
+    if (RMF_CK(7)) {
+        SubCharInit(1, pPL->pos, pPL->ang.y);
+        SubCharCtrl((SCC_MODE)1, 0);
+    }
+    CamCtrl.Comeback(0);
+    SceAtSetEnable(3, false);
+    SceAtSetEnable(0x16, true);
+    pPL->setNoSuspend(0);
+    if (pSUB) {
+        pSUB->setNoSuspend(0);
+    }
+    SceEventEnd(0);
+    if (pSUB) {
+        if (RMF_CK(7)) {
+            if (RMF_CK(8)) {
+                pSUB->setPos(-6366.0f, 6600.0f, -39153.0f);
+            } else if (RMF_CK(9)) {
+                pSUB->setPos(pPL->pos);
+            } else {
+                pSUB->setPos(3215.0f, 9032.0f, -27553.0f);
+            }
+            SubCharCtrl((SCC_MODE)1, 0);
+        }
+    }
+    SceSleep(30);
+    SceExec(20, (void*)songTask, (void*)1, 0, (SCE_PRIORITY)2, NULL);
+    SceExit();
+}
 
-INCLUDE_ASM(setRock__9cCatapult);
+/* The player turns the handle and lifts the gate, the faster the quicker he presses the button. */
+static void handleTask()
+{
+    SceAtSetEnable(2, false);
 
-INCLUDE_ASM(func_0000D460);
+    int power = 0;
+    int speed_old = 0;
+    int count = 0;
 
-INCLUDE_ASM(throwRock__9cCatapult);
+    pPL->beginEvent(0);
+    PlSetHand(1, 0);
+    pWork->handle->beginEvent(0);
+    pPL->cModel::motionSet(DataAdr(pG->room_data, 33), 3, 0, 5, DataAdr(pG->room_data, 34));
+    pWork->handle->motionSet(DataAdr(pG->room_data, 44), 3, 0, 5, DataAdr(pG->room_data, 45));
+    CamCtrl.CutCall(3);
 
-INCLUDE_ASM(func_0000D760);
+    {
+        Vec pos = { 516.5f, 0.0f, -500.0f };
 
-/* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
+        PSMTXMultVec(pWork->handle->field_0x10, &pos, &pos);
+        pos.y = pPL->pos.y;
+        pPL->ang.y = pWork->handle->ang.y - PI / 2.0f;
+        setPosAng(pPL, pos, pPL->ang);
+    }
+    for (;;) {
+        if (!(PlGetStatus() & 0x20000) || (Key.trg & 0x40000000)) {
+            break;
+        }
+        if (STA_CK(STATUS_FLAG_0B)) {
+            break;
+        }
+        count++;
+        if (count > 8) {
+            count = 8;
+            power -= 5;
+            if (power < 0) {
+                power = 0;
+            }
+        }
+        int speed = power / 20;
+        if (speed > 7) {
+            speed = 7;
+        }
+        if (speed != speed_old) {
+            u16* seq;
+            u32 handle_seq;
 
-INCLUDE_ASM(create__t8cManager1Z6cLight);
+            speed_old = speed;
+            switch (speed) {
+            case 0:
+            default:
+                seq = (u16*)DataAdr(pG->room_data, 34);
+                handle_seq = DataAdr(pG->room_data, 45);
+                break;
+            case 1:
+                seq = (u16*)DataAdr(pG->room_data, 35);
+                handle_seq = DataAdr(pG->room_data, 46);
+                break;
+            case 2:
+                seq = (u16*)DataAdr(pG->room_data, 36);
+                handle_seq = DataAdr(pG->room_data, 47);
+                break;
+            case 3:
+                seq = (u16*)DataAdr(pG->room_data, 37);
+                handle_seq = DataAdr(pG->room_data, 48);
+                break;
+            case 4:
+                seq = (u16*)DataAdr(pG->room_data, 38);
+                handle_seq = DataAdr(pG->room_data, 49);
+                break;
+            case 5:
+                seq = (u16*)DataAdr(pG->room_data, 39);
+                handle_seq = DataAdr(pG->room_data, 50);
+                break;
+            case 6:
+                seq = (u16*)DataAdr(pG->room_data, 40);
+                handle_seq = DataAdr(pG->room_data, 51);
+                break;
+            case 7:
+                seq = (u16*)DataAdr(pG->room_data, 41);
+                handle_seq = DataAdr(pG->room_data, 52);
+                break;
+            }
+            float rate = pPL->motion.field_0xd4 / pPL->motion.field_0xdc;
+            u32 max = *seq;
+            u32 frame = (u32)(max * rate) + 1;
+            if (frame >= max) {
+                frame = 0;
+            }
+            pPL->cModel::motionSet(DataAdr(pG->room_data, 33), 3, frame, 5, (u32)seq);
+            pWork->handle->motionSet(DataAdr(pG->room_data, 44), 3, frame, 5, handle_seq);
+        }
+        if (MotionCheckCrossFrame(&pPL->motion, 0.0f) == 1) {
+            SndCall(6, 0x35, NULL, 0, 0, NULL);
+            SndCall(6, 7, NULL, 0, 0, NULL);
+        }
+        if (MotionCheckCrossFrame(&pPL->motion, 50.0f) == 1) {
+            SndCall(6, 0x35, NULL, 0, 0, NULL);
+            SndCall(6, 7, NULL, 0, 0, NULL);
+        }
+        if (MotionCheckCrossFrame(&pPL->motion, 100.0f) == 1) {
+            SndCall(6, 0x35, NULL, 0, 0, NULL);
+            SndCall(6, 7, NULL, 0, 0, NULL);
+        }
+        pWork->gate[1]->pos.y += (speed + 1) * 3.0f;
+        pWork->gate[0]->pos.y += (speed + 1) * 3.0f;
+        pWork->gate_wall->pos.y += (speed + 1) * 3.0f;
+        Vec pos = { 0.0f, 0.0f, 0.0f };
+        Vec ang = { 0.0f, 0.0f, 0.0f };
+        pos.y = pWork->gate[1]->pos.y - pWork->gate_y[1];
+        pWork->gate_eat->setCoord(pos, ang);
+        if (pWork->gate[1]->pos.y > pWork->gate_y[1]) {
+            pWork->gate[1]->pos.y = pWork->gate_y[1];
+            pWork->gate[0]->pos.y = pWork->gate_y[0];
+            pWork->gate_wall->pos.y = pWork->gate_y[2];
+            pos.y = 0.0f;
+            pWork->gate_eat->setCoord(pos, ang);
+            break;
+        }
+        if (Key.trg & 0x10000000000) {
+            power += count;
+            count = 0;
+            if (power > 159) {
+                power = 159;
+            }
+        }
+        ActBtn.set((ACTION_TYPE)0x2A, (SCE_PRIORITY)5, NULL, NULL, 2, (ActionButton::DISP_FLAG)2, (ACTION_FUNC_TYPE)0, NULL);
+        SceSleep(1);
+    }
+    pWork->handle->motionPause();
+    PlSetHand(0, 0);
+    pPL->endEvent(2);
+    pWork->handle->endEvent(0);
+    if (STA_CK(STATUS_FLAG_0B)) {
+        SceExit();
+    }
+    SceAtSetEnable(0x15, false);
+    if (pWork->gate[1]->pos.y == pWork->gate_y[1]) {
+        EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 3, 0, 0, NULL, NULL);
+        RSF_ON(pG->room_no, 0);
+        SndCall(6, 8, NULL, 0, 0, NULL);
+        SceSleep(30);
+        SceAtDataSet_exec(4, (SCE_LEVEL)0x14, 0, (void*)ambushTask, NULL, 1);
+    } else {
+        SceAtSetEnable(2, true);
+    }
+    CamCtrl.Comeback(0);
+    SceExit();
+}
 
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
+/* The tower before or after the rock has hit it */
+static void setTower(int broken)
+{
+    if (broken == true) {
+        SmdGetObjPtr(0x2C)->be_flag &= ~2;
+        SmdGetObjPtr(0x6E)->be_flag &= ~2;
+        SmdGetObjPtr(0x6D)->be_flag |= 2;
+        SmdGetObjPtr(0x70)->be_flag |= 2;
+    } else {
+        SmdGetObjPtr(0x2C)->be_flag |= 2;
+        SmdGetObjPtr(0x6E)->be_flag |= 2;
+        SmdGetObjPtr(0x6D)->be_flag &= ~2;
+        SmdGetObjPtr(0x70)->be_flag &= ~2;
+    }
+}
 
-INCLUDE_ASM(create__t8cManager1Z4cObjUi);
+/* Waits until the rock has hit the tower. */
+static void towerTask(cEmRock* rock)
+{
+    while (rock->checkStatus((EM_STATUS)5) == true) {
+        SceSleep(1);
+    }
+    setTower(1);
+    EstSet(NULL, 0xFFFFFFFF, NULL, NULL, 1, 6, 0, 0, NULL, NULL);
+    SndCall(6, 11, NULL, 0, 0, NULL);
+    SceExit();
+}
+
+static void towerEventEnd()
+{
+    if (!RMF_CK(6)) {
+        cEmRock* rock = pWork->catapult[2].rock;
+
+        pWork->leader.setFlag(1);
+        pWork->catapult[2].step = 5;
+        SceExec(20, (void*)towerTask, rock, 4, (SCE_PRIORITY)2, NULL);
+    }
+    pWork->leader.setNoSuspend(false);
+    pWork->catapult[2].em.setNoSuspend(false);
+    pWork->catapult[2].rock->setNoSuspend(0);
+    pWork->catapult_task->task->attr &= ~2;
+    if (pWork->no_damage_task) {
+        SceKill(pWork->no_damage_task);
+    }
+    CamCtrl.Comeback(0);
+    SceEventEnd(0);
+    SceSleep(60);
+    pWork->catapult[2].is_target = 0;
+    SceExit();
+}
+
+/* The first rock hits the tower before the player. */
+static void towerEvent()
+{
+    RSF_ON(pG->room_no, 2);
+    SceSetEventCancel(true, (void*)towerEventEnd, NULL, -1, true);
+    pWork->leader.setPtr(0x2A, 2, false);
+    SceEventStart(true);
+    CamCtrl.CutCall(4);
+    SndRoomStrStart(1, 0, true);
+    pWork->leader.setNoSuspend(true);
+    pWork->catapult[2].em.setNoSuspend(true);
+    pWork->catapult[2].rock->setNoSuspend(1);
+    pWork->catapult_task->task->attr |= 2;
+    pWork->catapult[2].target.x = 21929.0f;
+    pWork->catapult[2].target.y = 5598.0f;
+    pWork->catapult[2].target.z = -37644.0f;
+    pWork->catapult[2].is_target = 1;
+    pWork->catapult[2].is_near = 1;
+    RMF_ON(0);
+    cEmRock* rock = pWork->catapult[2].rock;
+    EstSet(rock, 0xFFFFFFFF, NULL, NULL, 1, 0, 1, rock->wk.esp_no, rock, NULL);
+    SceSleep(60);
+    RMF_ON(6);
+    pWork->leader.setFlag(1);
+    pWork->catapult[2].step = 5;
+    SceExec(20, (void*)towerTask, rock, 0, (SCE_PRIORITY)2, NULL);
+    SceSleep(60);
+    SceSetEventCancel(false, NULL, NULL, -1, true);
+    towerEventEnd();
+}
+
+/* Until the first rock flies nothing happens to the one who throws it. */
+static void noDamageTask()
+{
+    for (;;) {
+        if (pWork->catapult[2].em.getPtr()) {
+            pWork->catapult[2].em.getPtr()->dmg_info.time = 2;
+        }
+        SceSleep(1);
+    }
+}
+
+struct CATAPULT_DATA {
+    int smd_no;
+    float ang;
+    u32 em_no;
+};
+
+static void setCatapult()
+{
+    const CATAPULT_DATA tbl[CATAPULT_NUM] = {
+        { 0x40, -13.0f * (PI / 180.0f), 0x2F },
+        { 0x41, 7.57f * (PI / 180.0f), 0x2B },
+        { 0x42, 90.74f * (PI / 180.0f), 0x2E },
+        { 0x43, 193.43f * (PI / 180.0f), 0x21 },
+    };
+
+    for (u32 i = 0; i < CATAPULT_NUM; i++) {
+        pWork->catapult[i].on = 1;
+        pWork->catapult[i].field_0x41 = 1;
+        pWork->catapult[i].obj = SmdGetObjPtr(tbl[i].smd_no);
+        pWork->catapult[i].obj->be_flag |= 0x20;
+        pWork->catapult[i].obj->ang.y = LIMIT_ANGLE(tbl[i].ang);
+        pWork->catapult[i].step = 0;
+        pWork->catapult[i].timer = 0;
+        pWork->catapult[i].thrown = 0;
+        pWork->catapult[i].area_num = 0;
+        pWork->catapult[i].speed = 3500.0f;
+        pWork->catapult[i].em_no = tbl[i].em_no;
+        pWork->catapult[i].set_task = NULL;
+        pWork->catapult[i].throw_task = NULL;
+    }
+    pWork->catapult[1].setNewArea(6, 7);
+    pWork->catapult[2].setNewArea(6, 14);
+    pWork->catapult[3].setNewArea(6, 15);
+    pWork->catapult[3].setNewArea(8, 9);
+    pWork->catapult[1].setNewArea(10, 11);
+    pWork->catapult[0].setNewArea(10, 18);
+    pWork->catapult[0].setNewArea(12, -1);
+    pWork->catapult[0].speed = 7000.0f;
+    pWork->catapult[2].timer = 0;
+    if (!RSF_CK(pG->room_no, 2)) {
+        pWork->no_damage_task = SceExec(20, (void*)noDamageTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+    }
+    pWork->catapult_task = SceExec(20, (void*)catapultTask, NULL, 0, (SCE_PRIORITY)2, NULL);
+}
+
+void cCatapult::setNewArea(int area_, int hit_area_)
+{
+    if (area_num < CATAPULT_AREA_MAX) {
+        area[area_num] = area_;
+        hit_area[area_num] = hit_area_;
+        area_num++;
+    }
+}
+
+static void catapultTask()
+{
+    SceSleep(1);
+    for (u32 i = 0; i < CATAPULT_NUM; i++) {
+        pWork->catapult[i].em.setPtr(pWork->catapult[i].em_no, 2, false);
+    }
+
+    int yard_no = 1; /* FAKE: the number as a variable of its own */
+
+    for (;;) {
+        int no = 0;
+
+        if (SceAtHitCheck(6) == true) {
+            no = 2;
+        }
+        if (SceAtHitCheck(8) == true) {
+            no = 3;
+        }
+        if (SceAtHitCheck(10) == true) {
+            no = yard_no;
+        }
+        if (SceAtHitCheck(12) == true) {
+            no = 0;
+        }
+        for (u32 i = 0; i < CATAPULT_NUM; i++) {
+            if (no == i) {
+                pWork->catapult[i].is_near = 1;
+            } else {
+                pWork->catapult[i].is_near = 0;
+            }
+            pWork->catapult[i].move();
+        }
+        pWork->wait--;
+        if (RSF_CK(pG->room_no, 1)) {
+            break;
+        }
+        SceSleep(1);
+    }
+    SceExit();
+}
+
+static void deleteCatapult()
+{
+    for (u32 i = 0; i < CATAPULT_NUM; i++) {
+        if (pWork->catapult[i].rock && pWork->catapult[i].rock->isAlive() == true) {
+            EmMgr.destroy(pWork->catapult[i].rock);
+        }
+        if (pWork->catapult[i].set_task) {
+            SceKill(pWork->catapult[i].set_task);
+        }
+        if (pWork->catapult[i].throw_task) {
+            SceKill(pWork->catapult[i].throw_task);
+        }
+    }
+}
+
+/* All of them may throw once now. */
+static void setNextCatapult()
+{
+    for (u32 i = 0; i < CATAPULT_NUM; i++) {
+        pWork->catapult[i].is_next = 1;
+    }
+}
+
+void cCatapult::move()
+{
+    if (!em.isActive() || !em.checkStatus((EM_STATUS)5) || em.getHp() <= 0) {
+        if (is_eff) {
+            EffectEspgenDelete(0, rock->wk.esp_no, rock);
+            EstSet(rock, 0xFFFFFFFF, NULL, NULL, 1, 7, 0, 0, rock, NULL);
+            is_eff = 0;
+        }
+        return;
+    }
+    if (!on) {
+        return;
+    }
+    switch (step) {
+    case 0:
+        if (timer <= 0) {
+            step = 1;
+        }
+        timer--;
+        break;
+    case 1:
+        set_task = SceExec(20, (void*)setRockTask, this, 0, (SCE_PRIORITY)2, NULL);
+        ready = 0;
+        step = 2;
+        break;
+    case 2:
+        if (ready == true && RMF_CK(0)) {
+            step = 3;
+        }
+        break;
+    case 3:
+        if (is_near == true) {
+            if (pWork->leader.isActive()) {
+                Vec pos;
+
+                em.getPos(pos);
+                SndCall(6, 2, &pos, 0, 0, NULL);
+            }
+        }
+        rock->setEffAlways(1, 0);
+        step = 4;
+        timer = 60;
+        is_eff = 1;
+        break;
+    case 4:
+        if (timer <= 0) {
+            if (pWork->wait <= 0) {
+                if (checkHitArea() == true) {
+                    if (is_near == true || is_next == true) {
+                        is_next = 0;
+                        pWork->wait = 15;
+                        step = 5;
+                    }
+                }
+            }
+        }
+        timer--;
+        break;
+    case 5:
+        if (is_near == true) {
+            if (pWork->leader.isActive()) {
+                Vec pos;
+
+                em.getPos(pos);
+                SndCall(6, 3, &pos, 0, 0, NULL);
+            }
+            setNextCatapult();
+        }
+        pWork->wait = 15;
+        timer = 30;
+        step = 6;
+        break;
+    case 6:
+        if (timer <= 0) {
+            step = 7;
+        }
+        timer--;
+        break;
+    case 7:
+        throw_task = SceExec(20, (void*)throwRockTask, this, 0, (SCE_PRIORITY)2, NULL);
+        step = 8;
+        break;
+    case 8:
+        if (thrown == true) {
+            thrown = true;
+            timer = (u8)(Rnd() / 10);
+            step = 0;
+            is_eff = 0;
+        }
+        break;
+    }
+}
+
+int cCatapult::checkHitArea()
+{
+    for (int i = 0; i < area_num; i++) {
+        if (SceAtHitCheck(area[i]) == true) {
+            area_no = i;
+            return true;
+        }
+    }
+    return false;
+}
+
+/* He takes a rock and lays it on the catapult. */
+static void setRockTask(cCatapult* catapult)
+{
+    Vec pos = { 0.0f, 0.0f, 0.0f };
+    Vec ang = { 0.0f, 0.0f, 0.0f };
+
+    catapult->em.setFlag(1);
+    catapult->em.motionSet(DataAdr(pG->room_data, 53), 10, 0, 1, 0);
+    SceSleep(54);
+    if (catapult->em.getHp() > 0) {
+        catapult->rock = SetRock(DataAdr(pG->room_data, 31), DataAdr(pG->room_data, 32), &pos, &ang, 0);
+        if (catapult->em.getPtr()) {
+            catapult->rock->setParent(catapult->em.getPtr(), 10, 0);
+        }
+        for (u32 i = 0; i < 50; i++) {
+            if (catapult->em.getHp() <= 0) {
+                catapult->rock->setTransMode(0);
+                goto end;
+            }
+            SceSleep(1);
+        }
+        if (catapult->em.checkStatus((EM_STATUS)5)) {
+            catapult->setRock();
+            catapult->obj->parts->ang.x = 0.0f;
+            for (u32 i = 0; i < 10; i++) {
+                catapult->obj->parts->ang.x += -0.024137001f;
+                SceSleep(1);
+            }
+            catapult->ready = 1;
+        }
+    }
+end:
+    catapult->set_task = NULL;
+    SceExit();
+}
+
+void cCatapult::setRock()
+{
+    Vec pos = (Vec){ rock_pos.x / obj->sca.x, rock_pos.y / obj->sca.y, rock_pos.z / obj->sca.z };
+
+    rock->pos = pos;
+    rock->setParent((cEm*)obj, 0, 0);
+}
+
+/* The arm goes up, the rock flies, the arm falls back and springs a few times. */
+static void throwRockTask(cCatapult* catapult)
+{
+    catapult->obj->parts->ang.x = -0.24137f;
+    for (int i = 0; i < 10; i++) {
+        catapult->obj->parts->ang.x += 0.13986999f;
+        SceSleep(1);
+    }
+    catapult->throwRock();
+
+    float speed = -PI / 45.0f;
+    float end = -0.24137f;
+    for (;;) {
+        catapult->obj->parts->ang.x += speed;
+        speed += -PI / 90.0f;
+        if (catapult->obj->parts->ang.x < end) {
+            catapult->obj->parts->ang.x = -0.24137f;
+            break;
+        }
+        SceSleep(1);
+    }
+    for (int i = 0; i < 4; i++) {
+        end *= 0.5f;
+        speed *= -0.5f;
+        for (;;) {
+            catapult->obj->parts->ang.x += speed;
+            speed += -PI / 90.0f;
+            if (catapult->obj->parts->ang.x < end && speed < 0.0f) {
+                catapult->obj->parts->ang.x = end;
+                break;
+            }
+            SceSleep(1);
+        }
+    }
+    catapult->throw_task = NULL;
+    SceExit();
+}
+
+void cCatapult::throwRock()
+{
+    Vec start;
+    Vec end;
+    Vec dir;
+
+    start.x = rock->parts->field_0x10[3][0];
+    start.y = rock->parts->field_0x10[3][1];
+    start.z = rock->parts->field_0x10[3][2];
+    if (is_target == true) {
+        end = target;
+    } else {
+        int no = hit_area[area_no];
+
+        if (no >= 0) {
+            AreaGetInsidePos(end, SceAtPtr(no)->area);
+        } else {
+            getPosNearPlayer(&end);
+        }
+    }
+    CalcParabolaVector(dir, start, end, speed);
+    rock->setThrow2(&dir, NULL);
+    thrown = 1;
+}
+
+/* A place in front of the player or behind him, not farther than the next wall */
+static void getPosNearPlayer(Vec* pos)
+{
+    Vec front = { 0.0f, 0.0f, 1000.0f };
+    Vec back = { 0.0f, 0.0f, -1000.0f };
+
+    PSMTXMultVec(pPL->field_0x10, &front, &front);
+    PSMTXMultVec(pPL->field_0x10, &back, &back);
+    SatMgr.hitCheck(pPL->pos, front, &front, NULL, 0, 0);
+    PSVECSubtract(&front, &back, &front);
+    PSVECScale(&front, &front, fRand0_1());
+    PSVECAdd(&front, &back, pos);
+}
