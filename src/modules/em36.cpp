@@ -1,4 +1,5 @@
-#include "include_asm.h"
+#include "new.h"
+#include "light.h"
 #include "flag.h"
 #include "global.h"
 #include "vu0math.h"
@@ -58,94 +59,94 @@
 
 /* The functions of this file in their order; Em36_R1_1B = the state r_no[1] 0x1B. */
 void Em36Init(cEm* em);
-void Em36DamageCk(cEm36* em);
-void Em36_R0_Init(cEm36* em);
-void Em36_R0_Move(cEm36* em);
-void Em36_R1_ck_none(cEm36* em);
-void Em36_R1_1A(cEm36* em);
-void Em36_R1_1B(cEm36* em);
-void Em36_R1_1C(cEm36* em);
-void Em36_R1_1D(cEm36* em);
-void Em36_R1_1E(cEm36* em);
-void Em36_R1_00(cEm36* em);
-void Em36_R1_01(cEm36* em);
-void Em36_R1_02(cEm36* em);
-void Em36_R1_03(cEm36* em);
-void Em36_R1_04(cEm36* em);
-void Em36_R1_05(cEm36* em);
-void Em36_R1_06(cEm36* em);
-void Em36_R1_07(cEm36* em);
-void Em36_R1_08(cEm36* em);
-void Em36_R1_09(cEm36* em);
-void Em36PlDamage_00(cPlayer* pl);
-void Em36SubDamage_00();
-void Em36_R1_ck_0A(cEm36* em);
-void Em36_R1_0A(cEm36* em);
-void Em36_R1_0B(cEm36* em);
-void Em36PlCatch_00(cPlayer* pl);
-void Em36_R1_ck_0C(cEm36* em);
-void Em36_R1_0C(cEm36* em);
-void Em36_R1_0D(cEm36* em);
-void Em36PlCatch_01(cPlayer* pl);
-void Em36_R1_0E(cEm36* em);
-void Em36PlCatch_02(cPlayer* pl);
-void Em36_R1_ck_0F(cEm36* em);
-void Em36_R1_0F(cEm36* em);
-void Em36_R1_17(cEm36* em);
-void Em36_R1_18(cEm36* em);
-void Em36_R1_19(cEm36* em);
-void Em36_R1_10(cEm36* em);
-void Em36_R1_11(cEm36* em);
-void Em36_R1_12(cEm36* em);
-void Em36_R1_13(cEm36* em);
-void Em36_R1_ck_14(cEm36* em);
-void Em36_R1_14(cEm36* em);
-void Em36_R1_15(cEm36* em);
-void Em36PlCatch_03(cPlayer* pl);
-void Em36_R1_16(cEm36* em);
-void Em36_R0_Damage(cEm36* em);
-void Em36_R1_Dm_00(cEm36* em);
-void Em36_R1_Dm_01(cEm36* em);
-void Em36_R1_Dm_02(cEm36* em);
-void Em36_R1_Dm_03(cEm36* em);
-void Em36_R1_Dm_04(cEm36* em);
-void Em36_R1_Dm_05(cEm36* em);
-void Em36_R0_Die(cEm36* em);
-void Em36_R1_Die_00(cEm36* em);
-void Em36_R1_Die_01(cEm36* em);
-void Em36RouteCk(cEm36* em);
-void Em36WaistMove(cEm36* em);
-bool Em36PartsHitCk(cEm36* em, u32 no, int parts);
-bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old);
-int Em36HitPartsNo(cEm36* em);
-int Em36PartsBreak(cEm36* em);
-bool Em36CrawlCk(cEm36* em);
-void Em36PartsRevive(cEm36* em);
-void Em36YarareSwitch(cEm36* em);
-bool Em36CatchCk(cEm36* em);
-bool Em36CatchCk2(cEm36* em);
-bool Em36CatchCk3(cEm36* em);
-bool Em36WallBetweenCk(cEm36* em);
-void Em36ParasiteSet(cEm36* em);
-void Em36ParasiteMove(cEm36* em);
-void Em36FloorMove(cEm36* em);
-int Em36GetDamage(cEm36* em);
-void Em36HitEffSet(cEm36* em, u32 no);
-void Em36DoorCk(cEm36* em);
-bool Em36NextAct(cEm36* em);
-void Em36SetPartsModel(cEm36* em, u32 no, u32 type);
-void Em36EffMove(cEm36* em);
-void Em36PartsLost(cEm36* em, u32 no);
-void Em36BloodSet(cEm36* em);
-bool Em36FindCk(cEm36* em);
-bool Em36WallCk(cEm36* em);
-bool Em36WallAngCk(cEm36* em);
-void Em36BreathSe(cEm36* em);
-void Em36MotionVoice(cEm36* em);
-void Em36SetVoice(cEm36* em, u32 no, u32 wait);
-void Em36NeedleMove(cEm36* em);
-bool Em36FlashCk(cEm36* em);
-void Em36ScaleMove(cEm36* em);
+static void Em36DamageCk(cEm36* em);
+static void Em36_R0_Init(cEm36* em);
+static void Em36_R0_Move(cEm36* em);
+static void Em36_R1_ck_none(cEm36* em);
+static void Em36_R1_1A(cEm36* em);
+static void Em36_R1_1B(cEm36* em);
+static void Em36_R1_1C(cEm36* em);
+static void Em36_R1_1D(cEm36* em);
+static void Em36_R1_1E(cEm36* em);
+static void Em36_R1_00(cEm36* em);
+static void Em36_R1_01(cEm36* em);
+static void Em36_R1_02(cEm36* em);
+static void Em36_R1_03(cEm36* em);
+static void Em36_R1_04(cEm36* em);
+static void Em36_R1_05(cEm36* em);
+static void Em36_R1_06(cEm36* em);
+static void Em36_R1_07(cEm36* em);
+static void Em36_R1_08(cEm36* em);
+static void Em36_R1_09(cEm36* em);
+static void Em36PlDamage_00(cPlayer* pl);
+static void Em36SubDamage_00();
+static void Em36_R1_ck_0A(cEm36* em);
+static void Em36_R1_0A(cEm36* em);
+static void Em36_R1_0B(cEm36* em);
+static void Em36PlCatch_00(cPlayer* pl);
+static void Em36_R1_ck_0C(cEm36* em);
+static void Em36_R1_0C(cEm36* em);
+static void Em36_R1_0D(cEm36* em);
+static void Em36PlCatch_01(cPlayer* pl);
+static void Em36_R1_0E(cEm36* em);
+static void Em36PlCatch_02(cPlayer* pl);
+static void Em36_R1_ck_0F(cEm36* em);
+static void Em36_R1_0F(cEm36* em);
+static void Em36_R1_17(cEm36* em);
+static void Em36_R1_18(cEm36* em);
+static void Em36_R1_19(cEm36* em);
+static void Em36_R1_10(cEm36* em);
+static void Em36_R1_11(cEm36* em);
+static void Em36_R1_12(cEm36* em);
+static void Em36_R1_13(cEm36* em);
+static void Em36_R1_ck_14(cEm36* em);
+static void Em36_R1_14(cEm36* em);
+static void Em36_R1_15(cEm36* em);
+static void Em36PlCatch_03(cPlayer* pl);
+static void Em36_R1_16(cEm36* em);
+static void Em36_R0_Damage(cEm36* em);
+static void Em36_R1_Dm_00(cEm36* em);
+static void Em36_R1_Dm_01(cEm36* em);
+static void Em36_R1_Dm_02(cEm36* em);
+static void Em36_R1_Dm_03(cEm36* em);
+static void Em36_R1_Dm_04(cEm36* em);
+static void Em36_R1_Dm_05(cEm36* em);
+static void Em36_R0_Die(cEm36* em);
+static void Em36_R1_Die_00(cEm36* em);
+static void Em36_R1_Die_01(cEm36* em);
+static void Em36RouteCk(cEm36* em);
+static void Em36WaistMove(cEm36* em);
+static bool Em36PartsHitCk(cEm36* em, u32 no, int parts);
+static bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old);
+static int Em36HitPartsNo(cEm36* em);
+static int Em36PartsBreak(cEm36* em);
+static bool Em36CrawlCk(cEm36* em);
+static void Em36PartsRevive(cEm36* em);
+static void Em36YarareSwitch(cEm36* em);
+static bool Em36CatchCk(cEm36* em);
+static bool Em36CatchCk2(cEm36* em);
+static bool Em36CatchCk3(cEm36* em);
+static bool Em36WallBetweenCk(cEm36* em);
+static void Em36ParasiteSet(cEm36* em);
+static void Em36ParasiteMove(cEm36* em);
+static void Em36FloorMove(cEm36* em);
+static int Em36GetDamage(cEm36* em);
+static void Em36HitEffSet(cEm36* em, u32 no);
+static void Em36DoorCk(cEm36* em);
+static bool Em36NextAct(cEm36* em);
+static void Em36SetPartsModel(cEm36* em, u32 no, u32 type);
+static void Em36EffMove(cEm36* em);
+static void Em36PartsLost(cEm36* em, u32 no);
+static void Em36BloodSet(cEm36* em);
+static bool Em36FindCk(cEm36* em);
+static bool Em36WallCk(cEm36* em);
+static bool Em36WallAngCk(cEm36* em);
+static void Em36BreathSe(cEm36* em);
+static void Em36MotionVoice(cEm36* em);
+static void Em36SetVoice(cEm36* em, u32 no, u32 wait);
+static void Em36NeedleMove(cEm36* em);
+static bool Em36FlashCk(cEm36* em);
+static void Em36ScaleMove(cEm36* em);
 
 /* Whether the motion of a model is at this frame. */
 #define FRAME(m, n) ((m)->motion.field_0xd4 > (n) - 0.3f && (m)->motion.field_0xd4 < (n) + 0.3f)
@@ -335,7 +336,7 @@ void Em36Init(cEm* em)
     em36->motion.state |= 0x00800000;
 }
 
-void Em36DamageCk(cEm36* em)
+static void Em36DamageCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     YARARE_INFO* yarare;
@@ -773,7 +774,7 @@ void cEm36::move()
     Em36NeedleMove(em);
 }
 
-void Em36_R0_Init(cEm36* em)
+static void Em36_R0_Init(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     u32 i;
@@ -939,17 +940,17 @@ void Em36_R0_Init(cEm36* em)
     Em36_R0_Move(em);
 }
 
-void Em36_R0_Move(cEm36* em)
+static void Em36_R0_Move(cEm36* em)
 {
     Em36_R1_tbl[em->r_no[1] * 2](em);
     Em36_R1_tbl[em->r_no[1] * 2 + 1](em);
 }
 
-void Em36_R1_ck_none(cEm36* em)
+static void Em36_R1_ck_none(cEm36* em)
 {
 }
 
-void Em36_R1_1A(cEm36* em)
+static void Em36_R1_1A(cEm36* em)
 {
     em->dmg_info.time = 2;
     switch (em->r_no[2]) {
@@ -967,7 +968,7 @@ void Em36_R1_1A(cEm36* em)
     }
 }
 
-void Em36_R1_1B(cEm36* em)
+static void Em36_R1_1B(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1008,7 +1009,7 @@ void Em36_R1_1B(cEm36* em)
     }
 }
 
-void Em36_R1_1C(cEm36* em)
+static void Em36_R1_1C(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1033,7 +1034,7 @@ void Em36_R1_1C(cEm36* em)
     }
 }
 
-void Em36_R1_1D(cEm36* em)
+static void Em36_R1_1D(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1090,7 +1091,7 @@ void Em36_R1_1D(cEm36* em)
     }
 }
 
-void Em36_R1_1E(cEm36* em)
+static void Em36_R1_1E(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1159,7 +1160,7 @@ void Em36_R1_1E(cEm36* em)
     }
 }
 
-void Em36_R1_00(cEm36* em)
+static void Em36_R1_00(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1195,7 +1196,7 @@ void Em36_R1_00(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_01(cEm36* em)
+static void Em36_R1_01(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1283,7 +1284,7 @@ void Em36_R1_01(cEm36* em)
     }
 }
 
-void Em36_R1_02(cEm36* em)
+static void Em36_R1_02(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1350,7 +1351,7 @@ void Em36_R1_02(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_03(cEm36* em)
+static void Em36_R1_03(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -1395,7 +1396,7 @@ void Em36_R1_03(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_04(cEm36* em)
+static void Em36_R1_04(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -1457,7 +1458,7 @@ void Em36_R1_04(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_05(cEm36* em)
+static void Em36_R1_05(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Mtx mat;
@@ -1495,7 +1496,7 @@ void Em36_R1_05(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_06(cEm36* em)
+static void Em36_R1_06(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1532,7 +1533,7 @@ void Em36_R1_06(cEm36* em)
     }
 }
 
-void Em36_R1_07(cEm36* em)
+static void Em36_R1_07(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     u32 flag;
@@ -1560,7 +1561,7 @@ void Em36_R1_07(cEm36* em)
     }
 }
 
-void Em36_R1_08(cEm36* em)
+static void Em36_R1_08(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -1672,7 +1673,7 @@ void Em36_R1_08(cEm36* em)
     }
 }
 
-void Em36_R1_09(cEm36* em)
+static void Em36_R1_09(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -1710,7 +1711,7 @@ void Em36_R1_09(cEm36* em)
     }
 }
 
-void Em36PlDamage_00(cPlayer* pl)
+static void Em36PlDamage_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -1755,7 +1756,7 @@ void Em36PlDamage_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em36SubDamage_00()
+static void Em36SubDamage_00()
 {
     cSubChar* sub = (cSubChar*)pSUB;
 
@@ -1788,7 +1789,7 @@ void Em36SubDamage_00()
     sub->field_0x480 = sub->field_0x484;
 }
 
-void Em36_R1_ck_0A(cEm36* em)
+static void Em36_R1_ck_0A(cEm36* em)
 {
     if (em->hp <= 0) {
         return;
@@ -1802,7 +1803,7 @@ void Em36_R1_ck_0A(cEm36* em)
     }
 }
 
-void Em36_R1_0A(cEm36* em)
+static void Em36_R1_0A(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -1868,7 +1869,7 @@ void Em36_R1_0A(cEm36* em)
     }
 }
 
-void Em36_R1_0B(cEm36* em)
+static void Em36_R1_0B(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     int end;
@@ -1995,7 +1996,7 @@ void Em36_R1_0B(cEm36* em)
     }
 }
 
-void Em36PlCatch_00(cPlayer* pl)
+static void Em36PlCatch_00(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -2062,7 +2063,7 @@ void Em36PlCatch_00(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em36_R1_ck_0C(cEm36* em)
+static void Em36_R1_ck_0C(cEm36* em)
 {
     if (em->hp > 0 && (em->motion.field_0xcc & 2) && Em36CatchCk3(em)) {
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
@@ -2070,7 +2071,7 @@ void Em36_R1_ck_0C(cEm36* em)
     }
 }
 
-void Em36_R1_0C(cEm36* em)
+static void Em36_R1_0C(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -2133,7 +2134,7 @@ void Em36_R1_0C(cEm36* em)
     }
 }
 
-void Em36_R1_0D(cEm36* em)
+static void Em36_R1_0D(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -2185,7 +2186,7 @@ void Em36_R1_0D(cEm36* em)
     }
 }
 
-void Em36PlCatch_01(cPlayer* pl)
+static void Em36PlCatch_01(cPlayer* pl)
 {
     STA_ON(STATUS_FLAG_30);
     pl->dmg_info.set(0, 10);
@@ -2226,7 +2227,7 @@ void Em36PlCatch_01(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em36_R1_0E(cEm36* em)
+static void Em36_R1_0E(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     int end;
@@ -2275,7 +2276,7 @@ void Em36_R1_0E(cEm36* em)
     }
 }
 
-void Em36PlCatch_02(cPlayer* pl)
+static void Em36PlCatch_02(cPlayer* pl)
 {
     int end;
     int first = 1; /* FAKE: not used, it only keeps the 1 of the switch in a register */
@@ -2323,7 +2324,7 @@ void Em36PlCatch_02(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em36_R1_ck_0F(cEm36* em)
+static void Em36_R1_ck_0F(cEm36* em)
 {
     if (em->hp > 0 && (em->motion.field_0xcc & 2) && Em36CatchCk2(em)) {
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
@@ -2331,7 +2332,7 @@ void Em36_R1_ck_0F(cEm36* em)
     }
 }
 
-void Em36_R1_0F(cEm36* em)
+static void Em36_R1_0F(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -2385,7 +2386,7 @@ void Em36_R1_0F(cEm36* em)
     }
 }
 
-void Em36_R1_17(cEm36* em)
+static void Em36_R1_17(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -2445,7 +2446,7 @@ void Em36_R1_17(cEm36* em)
     }
 }
 
-void Em36_R1_18(cEm36* em)
+static void Em36_R1_18(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -2504,7 +2505,7 @@ void Em36_R1_18(cEm36* em)
     }
 }
 
-void Em36_R1_19(cEm36* em)
+static void Em36_R1_19(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -2563,7 +2564,7 @@ void Em36_R1_19(cEm36* em)
     }
 }
 
-void Em36_R1_10(cEm36* em)
+static void Em36_R1_10(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -2654,7 +2655,7 @@ void Em36_R1_10(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_11(cEm36* em)
+static void Em36_R1_11(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -2731,7 +2732,7 @@ void Em36_R1_11(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_12(cEm36* em)
+static void Em36_R1_12(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -2812,7 +2813,7 @@ void Em36_R1_12(cEm36* em)
     Em36BreathSe(em);
 }
 
-void Em36_R1_13(cEm36* em)
+static void Em36_R1_13(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -2838,7 +2839,7 @@ void Em36_R1_13(cEm36* em)
     }
 }
 
-void Em36_R1_ck_14(cEm36* em)
+static void Em36_R1_ck_14(cEm36* em)
 {
     if (em->hp > 0 && (em->motion.field_0xcc & 2) && Em36CatchCk2(em)) {
         VibSetData(DataAdr(pG->field_0x50, 7), 7, 1);
@@ -2846,7 +2847,7 @@ void Em36_R1_ck_14(cEm36* em)
     }
 }
 
-void Em36_R1_14(cEm36* em)
+static void Em36_R1_14(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -2883,7 +2884,7 @@ void Em36_R1_14(cEm36* em)
     }
 }
 
-void Em36_R1_15(cEm36* em)
+static void Em36_R1_15(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     int end;
@@ -2965,7 +2966,7 @@ void Em36_R1_15(cEm36* em)
     }
 }
 
-void Em36PlCatch_03(cPlayer* pl)
+static void Em36PlCatch_03(cPlayer* pl)
 {
     int end;
 
@@ -3031,7 +3032,7 @@ void Em36PlCatch_03(cPlayer* pl)
     pl->field_0x480 = pl->field_0x484;
 }
 
-void Em36_R1_16(cEm36* em)
+static void Em36_R1_16(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3065,7 +3066,7 @@ void Em36_R1_16(cEm36* em)
     }
 }
 
-void Em36_R0_Damage(cEm36* em)
+static void Em36_R0_Damage(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3073,7 +3074,7 @@ void Em36_R0_Damage(cEm36* em)
     Em36_Dm_tbl[em->r_no[1]](em);
 }
 
-void Em36_R1_Dm_00(cEm36* em)
+static void Em36_R1_Dm_00(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     float ang;
@@ -3189,7 +3190,7 @@ void Em36_R1_Dm_00(cEm36* em)
     }
 }
 
-void Em36_R1_Dm_01(cEm36* em)
+static void Em36_R1_Dm_01(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3266,7 +3267,7 @@ void Em36_R1_Dm_01(cEm36* em)
     }
 }
 
-void Em36_R1_Dm_02(cEm36* em)
+static void Em36_R1_Dm_02(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3334,7 +3335,7 @@ void Em36_R1_Dm_02(cEm36* em)
     }
 }
 
-void Em36_R1_Dm_03(cEm36* em)
+static void Em36_R1_Dm_03(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3366,7 +3367,7 @@ void Em36_R1_Dm_03(cEm36* em)
     }
 }
 
-void Em36_R1_Dm_04(cEm36* em)
+static void Em36_R1_Dm_04(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3434,7 +3435,7 @@ void Em36_R1_Dm_04(cEm36* em)
     }
 }
 
-void Em36_R1_Dm_05(cEm36* em)
+static void Em36_R1_Dm_05(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3479,7 +3480,7 @@ void Em36_R1_Dm_05(cEm36* em)
     }
 }
 
-void Em36_R0_Die(cEm36* em)
+static void Em36_R0_Die(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3487,7 +3488,7 @@ void Em36_R0_Die(cEm36* em)
     Em36_Die_tbl[em->r_no[1]](em);
 }
 
-void Em36_R1_Die_00(cEm36* em)
+static void Em36_R1_Die_00(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3618,7 +3619,7 @@ void Em36_R1_Die_00(cEm36* em)
     }
 }
 
-void Em36_R1_Die_01(cEm36* em)
+static void Em36_R1_Die_01(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -3749,7 +3750,7 @@ void Em36_R1_Die_01(cEm36* em)
     }
 }
 
-void Em36RouteCk(cEm36* em)
+static void Em36RouteCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos0;
@@ -3837,19 +3838,19 @@ void Em36RouteCk(cEm36* em)
     }
 }
 
-void Em36WaistMove(cEm36* em)
+static void Em36WaistMove(cEm36* em)
 {
     Vec ang;
 }
 
-bool Em36PartsHitCk(cEm36* em, u32 no, int parts)
+static bool Em36PartsHitCk(cEm36* em, u32 no, int parts)
 {
     cParts* p = em->getPartsPtr(parts);
 
     return Em36AtkHitCk(em, no, &p->world, &p->field_0xa0);
 }
 
-bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old)
+static bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old)
 {
     EM36_WORK* wk = &em->wk;
     int hit;
@@ -3895,7 +3896,7 @@ bool Em36AtkHitCk(cEm36* em, u32 no, Vec* pos, Vec* old)
     return false;
 }
 
-int Em36HitPartsNo(cEm36* em)
+static int Em36HitPartsNo(cEm36* em)
 {
     if (em->dmg_info.yarare == NULL) {
         return 0;
@@ -3930,7 +3931,7 @@ int Em36HitPartsNo(cEm36* em)
     }
 }
 
-int Em36PartsBreak(cEm36* em)
+static int Em36PartsBreak(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     cParts* parts;
@@ -4019,7 +4020,7 @@ int Em36PartsBreak(cEm36* em)
     return 1;
 }
 
-bool Em36CrawlCk(cEm36* em)
+static bool Em36CrawlCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -4039,7 +4040,7 @@ bool Em36CrawlCk(cEm36* em)
     return false;
 }
 
-void Em36PartsRevive(cEm36* em)
+static void Em36PartsRevive(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     cParts* parts;
@@ -4092,7 +4093,7 @@ void Em36PartsRevive(cEm36* em)
     }
 }
 
-void Em36YarareSwitch(cEm36* em)
+static void Em36YarareSwitch(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -4148,7 +4149,7 @@ void Em36YarareSwitch(cEm36* em)
     }
 }
 
-bool Em36CatchCk(cEm36* em)
+static bool Em36CatchCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Mtx inv;
@@ -4240,7 +4241,7 @@ bool Em36CatchCk(cEm36* em)
     return true;
 }
 
-bool Em36CatchCk2(cEm36* em)
+static bool Em36CatchCk2(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Mtx inv;
@@ -4332,7 +4333,7 @@ bool Em36CatchCk2(cEm36* em)
     return true;
 }
 
-bool Em36CatchCk3(cEm36* em)
+static bool Em36CatchCk3(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos0;
@@ -4412,7 +4413,7 @@ bool Em36CatchCk3(cEm36* em)
     return true;
 }
 
-bool Em36WallBetweenCk(cEm36* em)
+static bool Em36WallBetweenCk(cEm36* em)
 {
     Vec pos0 = em->pos;
     Vec pos1 = pPL->pos;
@@ -4425,9 +4426,87 @@ bool Em36WallBetweenCk(cEm36* em)
     return EatMgr.hitCheck(pos0, pos1, NULL, NULL, 0, 0) != 0;
 }
 
-INCLUDE_ASM(Em36ParasiteSet__FP5cEm36);
+static void Em36ParasiteSet(cEm36* em)
+{
+    EM36_WORK* wk = &em->wk;
+    EM_LIST* list = &pG->em_list[em->list_no];
+    int hp = 0;
+    u8 no0;
+    u8 no1;
+    u32 i;
 
-void Em36ParasiteMove(cEm36* em)
+    no0 = Rnd() & 3;
+    no1 = Rnd() & 3;
+    if (Rnd() % 10 >= 5 || pG->rank >= 8) {
+        no1 = no0;
+    }
+    if (pG->rank < 3) {
+        if (Rnd() % 10 < 5) {
+            no0 = 2;
+            i = 0; /* FAKE: not needed, but without it the branch becomes a conditional move */
+        } else {
+            no0 = 3;
+        }    }
+    if (em->field_0x4ac & 0x04000000) {
+        if (!(em->field_0x4ac & 0xF8000000)) {
+            em->field_0x4ac |= 0x08000000;
+        }
+    }
+    for (i = 0; i < 5; i++) {
+        EM36_PARASITE* parasite = &wk->parasite[i];
+        u32 bit = 0x80000000 >> i;
+        if (em->field_0x4ac & 0x04000000) {
+            if (!(em->field_0x4ac & bit)) {
+                continue;
+            }
+        } else {
+            em->field_0x4ac &= ~bit;
+            switch (em->field_0x11d) {
+            case 0:
+            case 1:
+                if (i != no0 && i != no1 && (pG->rank >= 10 || i != 4)) {
+                    break;
+                }
+                continue;
+            }
+        }
+        parasite->obj = SetObj00(DataAdr(em->field_0x480, 129), DataAdr(em->field_0x480, 130), &Em36_parasite_pos[i], &Em36_parasite_ang[i]);
+        if (parasite->obj) {
+            parasite->obj->light_info.flag = 0x80;
+            OyaSetObj00(parasite->obj, em, Em36_parasite_parts[i]);
+            MotSetObj00(parasite->obj, DataAdr(em->field_0x480, 131), 4, 0);
+            parasite->obj->atari_info.off();
+        }
+        parasite->hp = 1000;
+        switch (i) {
+        case 0:
+        default:
+            parasite->yarare = 0;
+            break;
+        case 1:
+            parasite->yarare = 1;
+            break;
+        case 2:
+            parasite->yarare = 2;
+            break;
+        case 3:
+            parasite->yarare = 3;
+            break;
+        case 4:
+            parasite->yarare = 4;
+            break;
+        }
+        wk->yarare[parasite->yarare].field_0x2c |= 1;
+        hp += 1000;
+        em->field_0x4ac |= bit;
+    }
+    em->field_0x4ac |= 0x04000000;
+    list->field_0x04 = em->field_0x4ac;
+    em->hp = hp;
+    em->max_hp = hp;
+}
+
+static void Em36ParasiteMove(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     u32 i;
@@ -4454,7 +4533,7 @@ void Em36ParasiteMove(cEm36* em)
     }
 }
 
-void Em36FloorMove(cEm36* em)
+static void Em36FloorMove(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos0;
@@ -4526,7 +4605,7 @@ void Em36FloorMove(cEm36* em)
     TransMatrix(em->field_0x10, em->pos);
 }
 
-int Em36GetDamage(cEm36* em)
+static int Em36GetDamage(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     EM_LIST* list = &pG->em_list[em->list_no];
@@ -4582,7 +4661,7 @@ void cEm36::setR307Appear()
     em->r_no[3] = 0;
 }
 
-void Em36HitEffSet(cEm36* em, u32 no)
+static void Em36HitEffSet(cEm36* em, u32 no)
 {
     EM36_WORK* wk = &em->wk;
     YARARE_INFO* yarare = em->dmg_info.yarare;
@@ -4642,7 +4721,7 @@ void Em36HitEffSet(cEm36* em, u32 no)
     EstSet(em, -1, NULL, NULL, 0x2D, eff, 1, wk->field_0x973, em, NULL);
 }
 
-void Em36DoorCk(cEm36* em)
+static void Em36DoorCk(cEm36* em)
 {
     EM_DOOR_WORK* dw;
     Vec pos;
@@ -4708,7 +4787,7 @@ void Em36DoorCk(cEm36* em)
     }
 }
 
-bool Em36NextAct(cEm36* em)
+static bool Em36NextAct(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -4848,7 +4927,7 @@ bool Em36NextAct(cEm36* em)
     return false;
 }
 
-void Em36SetPartsModel(cEm36* em, u32 no, u32 type)
+static void Em36SetPartsModel(cEm36* em, u32 no, u32 type)
 {
     EM36_WORK* wk = &em->wk;
     cModelInfo* info;
@@ -4993,7 +5072,7 @@ void Em36SetPartsModel(cEm36* em, u32 no, u32 type)
     }
 }
 
-void Em36EffMove(cEm36* em)
+static void Em36EffMove(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     u32 no;
@@ -5159,7 +5238,7 @@ void Em36EffMove(cEm36* em)
     }
 }
 
-void Em36PartsLost(cEm36* em, u32 no)
+static void Em36PartsLost(cEm36* em, u32 no)
 {
     EM36_WORK* wk = &em->wk;
     u32 i;
@@ -5172,7 +5251,7 @@ void Em36PartsLost(cEm36* em, u32 no)
     }
 }
 
-void Em36BloodSet(cEm36* em)
+static void Em36BloodSet(cEm36* em)
 {
     Vec pos;
     Vec nrm;
@@ -5244,7 +5323,7 @@ void Em36BloodSet(cEm36* em)
     }
 }
 
-bool Em36FindCk(cEm36* em)
+static bool Em36FindCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     u32 find = 0;
@@ -5316,7 +5395,7 @@ void cEm36::setFindPL()
     wk->flag |= 0x200;
 }
 
-bool Em36WallCk(cEm36* em)
+static bool Em36WallCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec nrm;
@@ -5346,7 +5425,7 @@ bool Em36WallCk(cEm36* em)
     return false;
 }
 
-bool Em36WallAngCk(cEm36* em)
+static bool Em36WallAngCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos0;
@@ -5425,7 +5504,7 @@ bool Em36WallAngCk(cEm36* em)
     return true;
 }
 
-void Em36BreathSe(cEm36* em)
+static void Em36BreathSe(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
 
@@ -5437,7 +5516,7 @@ void Em36BreathSe(cEm36* em)
     }
 }
 
-void Em36MotionVoice(cEm36* em)
+static void Em36MotionVoice(cEm36* em)
 {
     if (em->motion.se_no) {
         u32 no = em->motion.se_no - 1;
@@ -5459,7 +5538,7 @@ void Em36MotionVoice(cEm36* em)
     }
 }
 
-void Em36SetVoice(cEm36* em, u32 no, u32 wait)
+static void Em36SetVoice(cEm36* em, u32 no, u32 wait)
 {
     EM36_WORK* wk = &em->wk;
     cParts* parts;
@@ -5470,7 +5549,7 @@ void Em36SetVoice(cEm36* em, u32 no, u32 wait)
     wk->voice_wait = wait;
 }
 
-void Em36NeedleMove(cEm36* em)
+static void Em36NeedleMove(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec one;
@@ -5539,7 +5618,7 @@ void Em36NeedleMove(cEm36* em)
     }
 }
 
-bool Em36FlashCk(cEm36* em)
+static bool Em36FlashCk(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     Vec pos;
@@ -5578,7 +5657,7 @@ bool Em36FlashCk(cEm36* em)
     return true;
 }
 
-void Em36ScaleMove(cEm36* em)
+static void Em36ScaleMove(cEm36* em)
 {
     EM36_WORK* wk = &em->wk;
     cParts* parts;
@@ -5602,6 +5681,3 @@ void Em36ScaleMove(cEm36* em)
 }
 
 /* inline functions */
-INCLUDE_ASM(create__t8cManager1Z6cLightUi);
-INCLUDE_ASM(create__t8cManager1Z6cLight);
-INCLUDE_ASM(create__t8cManager1Z6cLightUiUi);
